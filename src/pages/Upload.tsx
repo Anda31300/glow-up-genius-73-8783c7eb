@@ -7,7 +7,6 @@ import MobileNav from "@/components/MobileNav";
 import { EnhancementFlow } from "@/components/EnhancementFlow";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -15,7 +14,6 @@ import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 
 const Upload = () => {
   const navigate = useNavigate();
-  const { user, initialized } = useAuth();
   const { t } = useLanguage();
   const [step, setStep] = useState<'upload' | 'category' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
@@ -25,12 +23,7 @@ const Upload = () => {
   const [result, setResult] = useState<any>(null);
   const [analyzing, setAnalyzing] = useState(false);
 
-  useEffect(() => {
-    if (initialized && !user) {
-      toast.error(t('upload.errors.signInRequired'));
-      navigate("/auth");
-    }
-  } , [user, initialized, navigate, t]);
+  // No auth check needed anymore
 
   // Safety fallback: auto-unblock analyzing after 35s
   useEffect(() => {
@@ -65,16 +58,6 @@ const Upload = () => {
     
     try {
       console.log('Starting image analysis...');
-      
-      // Ensure we have a valid auth session and pass the JWT explicitly
-      const { data: sessionData } = await supabase.auth.getSession();
-      const accessToken = sessionData.session?.access_token;
-      if (!accessToken) {
-        toast.error(t('upload.errors.sessionExpired'));
-        setStep('upload');
-        return;
-      }
-
       console.log('Calling analyze-image function...');
       
       // Abort after 30s to get faster feedback
@@ -92,9 +75,6 @@ const Upload = () => {
           derivatives: derivs,
           language: navigator.language.split('-')[0] || 'en'
         },
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
         signal: controller.signal,
       } as any);
 
@@ -111,33 +91,9 @@ const Upload = () => {
         throw new Error('Invalid response from analysis service');
       }
 
-      console.log('Saving to history...');
-
-      // Store history ID for later updates
-      const historyInsert: any = {
-        user_id: user!.id,
-        image_url: imageData,
-        category: cat,
-        sub_category: subCat,
-        derivatives: derivs,
-        score_original: data.score,
-        explanation: data.explanation,
-        advice: data.advice
-      };
-
-      const { data: historyData, error: historyError } = await supabase
-        .from('history')
-        .insert(historyInsert)
-        .select()
-        .single();
-
-      if (historyError) {
-        console.error('History insert error:', historyError);
-        throw historyError;
-      }
-
       console.log('Analysis complete!');
-      setResult({ ...data, historyId: historyData.id });
+      // Use a temporary ID since we're not saving to database
+      setResult({ ...data, historyId: 'temp-' + Date.now() });
       setStep('result');
       toast.success(t('upload.success.analysisComplete'));
 
@@ -172,13 +128,6 @@ const Upload = () => {
     setResult(null);
   };
 
-  if (!initialized) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background pb-20">
