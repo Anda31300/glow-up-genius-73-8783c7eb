@@ -7,7 +7,6 @@ import MobileNav from "@/components/MobileNav";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Share2 } from "lucide-react";
-import html2canvas from "html2canvas";
 
 const BeforeAfter = () => {
   const [searchParams] = useSearchParams();
@@ -45,50 +44,29 @@ const BeforeAfter = () => {
   };
 
   const shareToSocial = async (platform: 'tiktok' | 'instagram') => {
-    try {
-      // Capture the before/after section as screenshot
-      const element = document.getElementById('before-after-content');
-      if (!element) return;
-
-      const canvas = await html2canvas(element, {
-        backgroundColor: '#000000',
-        scale: 2
-      });
-      
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-
-        const description = `J'ai amélioré ma photo en un clic grâce à #GlowRate 🚀✨`;
-        
-        if (navigator.share) {
-          try {
-            const file = new File([blob], 'glowrate-before-after.png', { type: 'image/png' });
-            await navigator.share({
-              title: 'GlowRate Before/After',
-              text: description,
-              files: [file]
-            });
-            toast.success("Partagé avec succès !");
-          } catch (error: any) {
-            if (error.name !== 'AbortError') {
-              console.error('Share error:', error);
-              toast.error("Erreur lors du partage");
-            }
-          }
-        } else {
-          // Fallback: download image
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = 'glowrate-before-after.png';
-          a.click();
-          URL.revokeObjectURL(url);
-          toast.success("Image téléchargée !");
+    const description = `J'ai amélioré ma photo en un clic grâce à #GlowRate 🚀✨`;
+    const shareUrl = window.location.href;
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'GlowRate Before/After',
+          text: description,
+          url: shareUrl
+        });
+        toast.success("Partagé avec succès !");
+      } catch (error: any) {
+        if (error.name !== 'AbortError') {
+          console.error('Share error:', error);
+          // Fallback to copying link
+          navigator.clipboard.writeText(`${description} ${shareUrl}`);
+          toast.success("Lien copié !");
         }
-      }, 'image/png');
-    } catch (error) {
-      console.error('Screenshot error:', error);
-      toast.error("Erreur lors de la capture");
+      }
+    } else {
+      // Fallback: copy to clipboard
+      navigator.clipboard.writeText(`${description} ${shareUrl}`);
+      toast.success("Lien copié dans le presse-papiers !");
     }
   };
 
