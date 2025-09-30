@@ -202,6 +202,15 @@ const Upload = () => {
                 </div>
               </div>
 
+              <div className="mb-6">
+                <h4 className="font-semibold mb-3 text-center">Image originale</h4>
+                <img 
+                  src={imageData} 
+                  alt="Original" 
+                  className="w-full rounded-lg border-2 border-border shadow-sm"
+                />
+              </div>
+
               <div className="space-y-4">
                 <div>
                   <h4 className="font-semibold mb-2">Explanation</h4>

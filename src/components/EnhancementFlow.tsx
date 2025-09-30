@@ -167,8 +167,8 @@ export const EnhancementFlow = ({
             ) : (
               <>
                 {iterationCount === 0 
-                  ? "Générer 4 versions (10 crédits)" 
-                  : `Générer 2 versions (5 crédits) - ${iterationCount}/5`}
+                  ? "Améliorer 🪄" 
+                  : `Continuer l'amélioration (${iterationCount}/5)`}
               </>
             )}
           </Button>
