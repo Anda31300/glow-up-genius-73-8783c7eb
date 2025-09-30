@@ -8,7 +8,7 @@ import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp } from "lucide-
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
-import { getPendingHistory, clearPendingByIds } from "@/lib/pendingQueue";
+import { getPendingHistory, clearPendingByIds, cleanupOldPending, removeDuplicates } from "@/lib/pendingQueue";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -55,9 +55,11 @@ const History = () => {
   const loadHistory = async () => {
     setLoading(true);
     try {
+      // Cleanup old pending items (older than 7 days)
+      cleanupOldPending(7);
+      
       // Load pending from localStorage
       const pending = getPendingHistory();
-      setPendingHistory(pending);
 
       // Load from DB if backend is up (excluding heavy image data)
       if (backendUp && user) {
@@ -69,9 +71,26 @@ const History = () => {
           .limit(50);
 
         if (error) throw error;
-        setHistory(data || []);
+        
+        const dbHistory = data || [];
+        setHistory(dbHistory);
+        
+        // Remove duplicates: pending items that already exist in DB
+        const dbImageUrls = dbHistory.map(item => item.image_url);
+        removeDuplicates(dbImageUrls);
+        
+        // Reload pending after cleanup
+        const cleanedPending = getPendingHistory();
+        setPendingHistory(cleanedPending);
+        
+        // Auto-sync remaining pending items if any
+        if (cleanedPending.length > 0) {
+          console.log('[History] Auto-syncing pending items...');
+          await syncPending();
+        }
       } else {
         setHistory([]);
+        setPendingHistory(pending);
       }
     } catch (error: any) {
       console.error("Error loading history:", error);

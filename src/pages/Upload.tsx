@@ -170,7 +170,7 @@ const Upload = () => {
         } catch (dbErr) {
           console.warn('[Upload] DB insert failed, using localStorage:', dbErr);
           const pending = addPendingHistory({
-            imageUrl: imageData,
+            imageUrl: imageUrl, // Use Storage URL, not base64
             category: cat,
             subCategory: subCat,
             score: data.score,
@@ -183,7 +183,7 @@ const Upload = () => {
       } else {
         console.log('[Upload] Backend down or no user, saving locally');
         const pending = addPendingHistory({
-          imageUrl: imageData,
+          imageUrl: imageUrl, // Use Storage URL, not base64
           category: cat,
           subCategory: subCat,
           score: data.score,

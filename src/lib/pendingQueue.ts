@@ -59,3 +59,39 @@ export const clearAllPending = () => {
     console.error('[PendingQueue] Failed to clear all:', e);
   }
 };
+
+export const cleanupOldPending = (daysOld: number = 7) => {
+  try {
+    const pending = getPendingHistory();
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - daysOld);
+    
+    const filtered = pending.filter(item => {
+      const itemDate = new Date(item.timestamp);
+      return itemDate > cutoff;
+    });
+    
+    const removed = pending.length - filtered.length;
+    if (removed > 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+      console.log(`[PendingQueue] Cleaned up ${removed} old items`);
+    }
+  } catch (e) {
+    console.error('[PendingQueue] Failed to cleanup:', e);
+  }
+};
+
+export const removeDuplicates = (dbImageUrls: string[]) => {
+  try {
+    const pending = getPendingHistory();
+    const filtered = pending.filter(item => !dbImageUrls.includes(item.imageUrl));
+    
+    const removed = pending.length - filtered.length;
+    if (removed > 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+      console.log(`[PendingQueue] Removed ${removed} duplicates`);
+    }
+  } catch (e) {
+    console.error('[PendingQueue] Failed to remove duplicates:', e);
+  }
+};
