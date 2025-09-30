@@ -152,7 +152,7 @@ export const EnhancementFlow = ({
 
   return (
     <div className="space-y-6">
-      {enhancedImages.length === 0 && iterationCount < MAX_ITERATIONS && (
+      {iterationCount === 0 && enhancedImages.length === 0 && (
         <Card className="p-6 text-center">
           <Button
             onClick={generateEnhancements}
@@ -165,22 +165,9 @@ export const EnhancementFlow = ({
                 Génération en cours...
               </>
             ) : (
-              <>
-                {iterationCount === 0 
-                  ? "Améliorer 🪄" 
-                  : `Continuer l'amélioration (${iterationCount}/5)`}
-              </>
+              "Améliorer 🪄"
             )}
           </Button>
-          {iterationCount > 0 && selectedImage && (
-            <Button
-              onClick={validateImage}
-              variant="outline"
-              className="mt-4 ml-4"
-            >
-              Valider cette photo
-            </Button>
-          )}
         </Card>
       )}
 
