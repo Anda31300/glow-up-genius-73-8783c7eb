@@ -13,7 +13,7 @@ import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 
 const Upload = () => {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, initialized } = useAuth();
   const [step, setStep] = useState<'upload' | 'category' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
   const [category, setCategory] = useState("");
@@ -23,11 +23,11 @@ const Upload = () => {
   const [analyzing, setAnalyzing] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (initialized && !user) {
       toast.error("Please sign in to use this feature");
       navigate("/auth");
     }
-  }, [user, authLoading, navigate]);
+  }, [user, initialized, navigate]);
 
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
@@ -114,7 +114,7 @@ const Upload = () => {
     setResult(null);
   };
 
-  if (authLoading) {
+  if (!initialized) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />

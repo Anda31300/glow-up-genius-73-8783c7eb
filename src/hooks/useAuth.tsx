@@ -6,6 +6,7 @@ export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
     // Set up auth state listener FIRST
@@ -14,32 +15,28 @@ export const useAuth = () => {
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
+        setInitialized(true);
         console.log('[useAuth] onAuthStateChange:', event, 'hasSession:', !!session);
       }
     );
 
-    // Safety timeout to avoid infinite loading in rare cases
-    const timeoutId = setTimeout(() => {
-      console.warn('[useAuth] Fallback timeout reached, forcing loading=false');
-      setLoading(false);
-    }, 3000);
-
     // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-      console.log('[useAuth] getSession resolved. hasSession:', !!session);
-      clearTimeout(timeoutId);
-    }).catch((e) => {
-      console.error('[useAuth] getSession error:', e);
-      setLoading(false);
-      clearTimeout(timeoutId);
-    });
+    supabase.auth.getSession()
+      .then(({ data: { session } }) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        setLoading(false);
+        setInitialized(true);
+        console.log('[useAuth] getSession resolved. hasSession:', !!session);
+      })
+      .catch((e) => {
+        console.error('[useAuth] getSession error:', e);
+        setLoading(false);
+        setInitialized(true);
+      });
 
     return () => {
       subscription.unsubscribe();
-      clearTimeout(timeoutId);
     };
   }, []);
 
@@ -49,5 +46,5 @@ export const useAuth = () => {
     setSession(null);
   };
 
-  return { user, session, loading, signOut };
+  return { user, session, loading, initialized, signOut };
 };
