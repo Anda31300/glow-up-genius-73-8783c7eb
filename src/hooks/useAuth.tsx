@@ -14,17 +14,33 @@ export const useAuth = () => {
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
+        console.log('[useAuth] onAuthStateChange:', event, 'hasSession:', !!session);
       }
     );
+
+    // Safety timeout to avoid infinite loading in rare cases
+    const timeoutId = setTimeout(() => {
+      console.warn('[useAuth] Fallback timeout reached, forcing loading=false');
+      setLoading(false);
+    }, 3000);
 
     // THEN check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+      console.log('[useAuth] getSession resolved. hasSession:', !!session);
+      clearTimeout(timeoutId);
+    }).catch((e) => {
+      console.error('[useAuth] getSession error:', e);
+      setLoading(false);
+      clearTimeout(timeoutId);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+      clearTimeout(timeoutId);
+    };
   }, []);
 
   const signOut = async () => {
