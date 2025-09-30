@@ -14,16 +14,279 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      gift_cards: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          credits: number
+          expires_at: string | null
+          id: string
+          used_at: string | null
+          used_by: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          credits: number
+          expires_at?: string | null
+          id?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          credits?: number
+          expires_at?: string | null
+          id?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_cards_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gift_cards_used_by_fkey"
+            columns: ["used_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      history: {
+        Row: {
+          advice: string | null
+          category: string
+          chosen_improved_url: string | null
+          created_at: string
+          derivatives: string[] | null
+          explanation: string
+          final_score: number | null
+          id: string
+          image_url: string
+          improved_images: Json | null
+          improvement_count: number
+          manual_selection: Json | null
+          score_original: number
+          sub_category: string
+          user_id: string
+        }
+        Insert: {
+          advice?: string | null
+          category: string
+          chosen_improved_url?: string | null
+          created_at?: string
+          derivatives?: string[] | null
+          explanation: string
+          final_score?: number | null
+          id?: string
+          image_url: string
+          improved_images?: Json | null
+          improvement_count?: number
+          manual_selection?: Json | null
+          score_original: number
+          sub_category: string
+          user_id: string
+        }
+        Update: {
+          advice?: string | null
+          category?: string
+          chosen_improved_url?: string | null
+          created_at?: string
+          derivatives?: string[] | null
+          explanation?: string
+          final_score?: number | null
+          id?: string
+          image_url?: string
+          improved_images?: Json | null
+          improvement_count?: number
+          manual_selection?: Json | null
+          score_original?: number
+          sub_category?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moderation_queue: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          image_url: string
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["moderation_status"]
+          sub_category: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          image_url: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["moderation_status"]
+          sub_category: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["moderation_status"]
+          sub_category?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_queue_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_queue_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          birth_date: string | null
+          country: string | null
+          created_at: string
+          credits: number
+          email: string
+          id: string
+          language: string
+          ratings_this_month: number
+          role: Database["public"]["Enums"]["user_role"]
+          subscription_status: Database["public"]["Enums"]["subscription_status"]
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          birth_date?: string | null
+          country?: string | null
+          created_at?: string
+          credits?: number
+          email: string
+          id: string
+          language?: string
+          ratings_this_month?: number
+          role?: Database["public"]["Enums"]["user_role"]
+          subscription_status?: Database["public"]["Enums"]["subscription_status"]
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          birth_date?: string | null
+          country?: string | null
+          created_at?: string
+          credits?: number
+          email?: string
+          id?: string
+          language?: string
+          ratings_this_month?: number
+          role?: Database["public"]["Enums"]["user_role"]
+          subscription_status?: Database["public"]["Enums"]["subscription_status"]
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      promo_codes: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          current_uses: number
+          discount_percent: number
+          expires_at: string | null
+          id: string
+          influencer_percent: number | null
+          max_uses: number | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          current_uses?: number
+          discount_percent: number
+          expires_at?: string | null
+          id?: string
+          influencer_percent?: number | null
+          max_uses?: number | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          current_uses?: number
+          discount_percent?: number
+          expires_at?: string | null
+          id?: string
+          influencer_percent?: number | null
+          max_uses?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promo_codes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      reset_monthly_ratings: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
-      [_ in never]: never
+      moderation_status: "pending" | "approved" | "rejected"
+      subscription_status:
+        | "freemium"
+        | "basic"
+        | "standard"
+        | "pro"
+        | "ultra"
+        | "inactive"
+      user_role: "user" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +413,17 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      moderation_status: ["pending", "approved", "rejected"],
+      subscription_status: [
+        "freemium",
+        "basic",
+        "standard",
+        "pro",
+        "ultra",
+        "inactive",
+      ],
+      user_role: ["user", "admin"],
+    },
   },
 } as const
