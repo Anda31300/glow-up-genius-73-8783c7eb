@@ -48,15 +48,6 @@ const Upload = () => {
     setAnalyzing(true);
     
     try {
-      // Ensure we have a valid auth session and pass the JWT explicitly
-      const { data: sessionData } = await supabase.auth.getSession();
-      const accessToken = sessionData.session?.access_token;
-      if (!accessToken) {
-        toast.error("Session expirée. Veuillez vous reconnecter.");
-        setStep('upload');
-        return;
-      }
-
       const { data, error } = await supabase.functions.invoke('analyze-image', {
         body: {
           imageBase64: imageData.split(',')[1], // Remove data:image/...;base64, prefix
@@ -64,14 +55,8 @@ const Upload = () => {
           subCategory: subCat,
           derivatives: derivs,
           language: navigator.language.split('-')[0] || 'en'
-        },
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
+        }
       });
-
-      if (error) throw error;
-
 
       if (error) throw error;
 
