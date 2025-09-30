@@ -43,14 +43,44 @@ const BeforeAfter = () => {
     }
   };
 
-  const shareToSocial = async (platform: 'tiktok' | 'instagram') => {
+  const downloadImage = () => {
+    const link = document.createElement('a');
+    link.href = historyData.chosen_improved_url;
+    link.download = `glowrate-enhanced-${Date.now()}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success("Image téléchargée !");
+  };
+
+  const shareToSocial = async () => {
     const description = `J'ai amélioré ma photo en un clic grâce à #GlowRate 🚀✨`;
     const shareUrl = window.location.href;
     
+    // Try to convert data URL to File for better sharing
+    try {
+      const response = await fetch(historyData.chosen_improved_url);
+      const blob = await response.blob();
+      const file = new File([blob], 'glowrate-enhanced.jpg', { type: 'image/jpeg' });
+      
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'GlowRate - Ma photo améliorée',
+          text: description,
+          files: [file]
+        });
+        toast.success("Partagé avec succès !");
+        return;
+      }
+    } catch (error) {
+      console.log('File sharing not supported, falling back to URL share');
+    }
+    
+    // Fallback to URL sharing
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'GlowRate Before/After',
+          title: 'GlowRate - Ma photo améliorée',
           text: description,
           url: shareUrl
         });
@@ -58,13 +88,11 @@ const BeforeAfter = () => {
       } catch (error: any) {
         if (error.name !== 'AbortError') {
           console.error('Share error:', error);
-          // Fallback to copying link
           navigator.clipboard.writeText(`${description} ${shareUrl}`);
           toast.success("Lien copié !");
         }
       }
     } else {
-      // Fallback: copy to clipboard
       navigator.clipboard.writeText(`${description} ${shareUrl}`);
       toast.success("Lien copié dans le presse-papiers !");
     }
@@ -112,13 +140,13 @@ const BeforeAfter = () => {
               <div className="space-y-4">
                 <div className="text-center">
                   <p className="text-sm text-muted-foreground mb-2">Avant</p>
-                  <div className="relative">
+                  <div className="relative aspect-square">
                     <img
                       src={historyData.image_url}
                       alt="Original"
-                      className="w-full rounded-lg border-2 border-border"
+                      className="w-full h-full object-cover rounded-lg border-2 border-border"
                     />
-                    <div className="absolute top-4 left-4 bg-background/80 backdrop-blur-sm px-3 py-1 rounded-full">
+                    <div className="absolute top-4 left-4 bg-background/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
                       <span className="text-2xl font-bold">{historyData.score_original}/10</span>
                     </div>
                   </div>
@@ -128,18 +156,18 @@ const BeforeAfter = () => {
               <div className="space-y-4">
                 <div className="text-center">
                   <p className="text-sm text-primary font-medium mb-2">Après</p>
-                  <div className="relative">
+                  <div className="relative aspect-square">
                     <img
                       src={historyData.chosen_improved_url}
                       alt="Enhanced"
-                      className="w-full rounded-lg border-2 border-primary shadow-coral"
+                      className="w-full h-full object-cover rounded-lg border-2 border-primary shadow-coral"
                     />
-                    <div className="absolute top-4 left-4 bg-primary/90 backdrop-blur-sm px-3 py-1 rounded-full text-white">
-                      <span className="text-2xl font-bold">{historyData.final_score}/10</span>
+                    <div className="absolute top-4 left-4 bg-primary/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
+                      <span className="text-2xl font-bold text-white">{historyData.final_score}/10</span>
                     </div>
                     {scoreImprovement > 0 && (
-                      <div className="absolute top-4 right-4 bg-green-500/90 backdrop-blur-sm px-2 py-1 rounded-full text-white text-sm font-bold">
-                        +{scoreImprovement}
+                      <div className="absolute top-4 right-4 bg-green-500/95 backdrop-blur-sm px-3 py-2 rounded-full shadow-lg">
+                        <span className="text-sm font-bold text-white">+{scoreImprovement}</span>
                       </div>
                     )}
                   </div>
@@ -167,18 +195,17 @@ const BeforeAfter = () => {
 
           <div className="grid md:grid-cols-2 gap-4">
             <Button
-              onClick={() => shareToSocial('tiktok')}
+              onClick={shareToSocial}
               className="gradient-hero text-white"
             >
               <Share2 className="w-4 h-4 mr-2" />
-              Partager sur TikTok
+              Partager sur les réseaux
             </Button>
             <Button
-              onClick={() => shareToSocial('instagram')}
-              className="gradient-hero text-white"
+              onClick={downloadImage}
+              variant="outline"
             >
-              <Share2 className="w-4 h-4 mr-2" />
-              Partager sur Instagram
+              Télécharger l'image
             </Button>
           </div>
 
