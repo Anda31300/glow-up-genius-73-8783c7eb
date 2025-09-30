@@ -43,38 +43,52 @@ const BeforeAfter = () => {
     }
   };
 
-  const downloadImage = () => {
-    const url =
-      historyData?.chosen_improved_url ||
-      historyData?.final_image ||
-      historyData?.finalImage ||
-      historyData?.enhanced_image_url ||
-      (historyData?.all_generated_images?.length
-        ? historyData.all_generated_images[
-            historyData.all_generated_images.length - 1
-          ]?.url
-        : undefined);
+  const downloadImage = async () => {
+    const url = enhancedUrl;
 
     if (!url) {
       toast.error("Aucune image finale trouvée.");
       return;
     }
 
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `glowrate-enhanced-${Date.now()}.jpg`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Image téléchargée !");
+    try {
+      // Convert base64 data URL to blob
+      let blob: Blob;
+      if (url.startsWith('data:')) {
+        const response = await fetch(url);
+        blob = await response.blob();
+      } else {
+        const response = await fetch(url);
+        blob = await response.blob();
+      }
+
+      // Create download link
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `glowrate-enhanced-${Date.now()}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+      toast.success("Image téléchargée !");
+    } catch (error) {
+      console.error('Download error:', error);
+      toast.error("Erreur lors du téléchargement");
+    }
   };
   const shareToSocial = async () => {
     const description = `J'ai amélioré ma photo en un clic grâce à #GlowRate 🚀✨`;
     const shareUrl = window.location.href;
     
-    // Try to convert data URL to File for better sharing
+    if (!enhancedUrl) {
+      toast.error("Aucune image à partager");
+      return;
+    }
+
+    // Convert image to blob/file for sharing
     try {
-      const response = await fetch(historyData.chosen_improved_url);
+      const response = await fetch(enhancedUrl);
       const blob = await response.blob();
       const file = new File([blob], 'glowrate-enhanced.jpg', { type: 'image/jpeg' });
       
@@ -88,7 +102,7 @@ const BeforeAfter = () => {
         return;
       }
     } catch (error) {
-      console.log('File sharing not supported, falling back to URL share');
+      console.log('File sharing not supported or failed:', error);
     }
     
     // Fallback to URL sharing
@@ -181,14 +195,22 @@ const BeforeAfter = () => {
                 <div className="text-center">
                   <p className="text-sm text-primary font-medium mb-2">Après</p>
                   <div className="relative aspect-square">
-                    <img
-                      src={historyData.chosen_improved_url}
-                      alt="Enhanced"
-                      className="w-full h-full object-cover rounded-lg border-2 border-primary shadow-coral"
-                    />
-                    <div className="absolute top-4 left-4 bg-primary/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
-                      <span className="text-2xl font-bold text-white">{historyData.final_score}/10</span>
-                    </div>
+                    {enhancedUrl ? (
+                      <img
+                        src={enhancedUrl}
+                        alt="Enhanced"
+                        className="w-full h-full object-cover rounded-lg border-2 border-primary shadow-coral"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-muted rounded-lg border-2 border-border">
+                        <p className="text-muted-foreground">Aucune image améliorée</p>
+                      </div>
+                    )}
+                    {finalScore && (
+                      <div className="absolute top-4 left-4 bg-primary/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
+                        <span className="text-2xl font-bold text-white">{finalScore}/10</span>
+                      </div>
+                    )}
                     {scoreImprovement > 0 && (
                       <div className="absolute top-4 right-4 bg-green-500/95 backdrop-blur-sm px-3 py-2 rounded-full shadow-lg">
                         <span className="text-sm font-bold text-white">+{scoreImprovement}</span>
