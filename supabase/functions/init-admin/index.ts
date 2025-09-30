@@ -33,17 +33,10 @@ serve(async (req) => {
       .single();
 
     if (existingProfile) {
-      // Update password for existing admin
-      const { error: updateError } = await supabase.auth.admin.updateUserById(
-        existingProfile.id,
-        { password: adminPassword }
-      );
-
-      if (updateError) throw updateError;
-
+      // Admin already exists - don't reset password to avoid invalidating sessions
       return new Response(
         JSON.stringify({ 
-          message: "Admin password updated successfully",
+          message: "Admin already exists",
           email: adminEmail,
         }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
