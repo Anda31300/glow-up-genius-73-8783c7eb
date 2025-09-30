@@ -165,7 +165,7 @@ export const EnhancementFlow = ({
                 Génération en cours...
               </>
             ) : (
-              "Améliorer 🪄"
+              "Améliorer 🪄 (-10 crédits)"
             )}
           </Button>
         </Card>

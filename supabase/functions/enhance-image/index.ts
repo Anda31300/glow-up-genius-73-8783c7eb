@@ -123,9 +123,13 @@ The final image should clearly show that EVERY instruction was followed.`;
         }
 
         const aiData = await aiResponse.json();
+        console.log(`Nano Banana ${num} response:`, JSON.stringify(aiData).substring(0, 500));
         const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
         
-        if (!imageUrl) throw new Error(`No image returned for Nano Banana ${num}`);
+        if (!imageUrl) {
+          console.error(`No image in response for Nano Banana ${num}. Full response:`, JSON.stringify(aiData));
+          throw new Error(`No image returned for Nano Banana ${num}`);
+        }
 
         return {
           name: `Variante #${num}`,
@@ -163,9 +167,13 @@ The final image should clearly show that EVERY instruction was followed.`;
         }
 
         const aiData = await aiResponse.json();
+        console.log(`Qwen Edit ${num} response:`, JSON.stringify(aiData).substring(0, 500));
         const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
         
-        if (!imageUrl) throw new Error(`No image returned for Qwen Edit ${num}`);
+        if (!imageUrl) {
+          console.error(`No image in response for Qwen Edit ${num}. Full response:`, JSON.stringify(aiData));
+          throw new Error(`No image returned for Qwen Edit ${num}`);
+        }
 
         return {
           name: `Variante #${num + 2}`,
@@ -211,9 +219,13 @@ The final image should clearly show that EVERY instruction was followed.`;
         }
 
         const aiData = await aiResponse.json();
+        console.log(`${selectedModel} ${num} response:`, JSON.stringify(aiData).substring(0, 500));
         const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
         
-        if (!imageUrl) throw new Error(`No image returned for ${selectedModel} ${num}`);
+        if (!imageUrl) {
+          console.error(`No image in response for ${selectedModel} ${num}. Full response:`, JSON.stringify(aiData));
+          throw new Error(`No image returned for ${selectedModel} ${num}`);
+        }
 
         return {
           name: `Variante #${num}`,
