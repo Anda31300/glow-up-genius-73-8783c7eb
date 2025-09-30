@@ -27,6 +27,7 @@ serve(async (req) => {
     // Get user from auth header
     console.log('Checking authorization...');
     const authHeader = req.headers.get('authorization');
+    console.log('Auth header present:', !!authHeader, 'len:', authHeader?.length || 0);
     
     if (!authHeader) {
       console.error('Auth error: No authorization header');
@@ -39,11 +40,11 @@ serve(async (req) => {
     // Create client with ANON key to verify user JWT
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } }
+      Deno.env.get('SUPABASE_ANON_KEY')!
     );
 
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
 
     if (userError || !user) {
       console.error('Auth error:', userError?.message || 'No user');
