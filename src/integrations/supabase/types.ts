@@ -65,52 +65,64 @@ export type Database = {
       history: {
         Row: {
           advice: string | null
+          all_generated_images: Json | null
           category: string
           chosen_improved_url: string | null
           created_at: string
           derivatives: string[] | null
+          enhancement_iterations: number | null
           explanation: string
           final_score: number | null
           id: string
           image_url: string
           improved_images: Json | null
           improvement_count: number
+          iteration_scores: Json | null
           manual_selection: Json | null
           score_original: number
+          selected_model: string | null
           sub_category: string
           user_id: string
         }
         Insert: {
           advice?: string | null
+          all_generated_images?: Json | null
           category: string
           chosen_improved_url?: string | null
           created_at?: string
           derivatives?: string[] | null
+          enhancement_iterations?: number | null
           explanation: string
           final_score?: number | null
           id?: string
           image_url: string
           improved_images?: Json | null
           improvement_count?: number
+          iteration_scores?: Json | null
           manual_selection?: Json | null
           score_original: number
+          selected_model?: string | null
           sub_category: string
           user_id: string
         }
         Update: {
           advice?: string | null
+          all_generated_images?: Json | null
           category?: string
           chosen_improved_url?: string | null
           created_at?: string
           derivatives?: string[] | null
+          enhancement_iterations?: number | null
           explanation?: string
           final_score?: number | null
           id?: string
           image_url?: string
           improved_images?: Json | null
           improvement_count?: number
+          iteration_scores?: Json | null
           manual_selection?: Json | null
           score_original?: number
+          selected_model?: string | null
           sub_category?: string
           user_id?: string
         }

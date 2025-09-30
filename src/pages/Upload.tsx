@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
 import MobileNav from "@/components/MobileNav";
+import { EnhancementFlow } from "@/components/EnhancementFlow";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
@@ -215,127 +216,25 @@ const Upload = () => {
                 )}
               </div>
 
-              <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={handleReset}
-                >
-                  Analyze Another
-                </Button>
-                <Button
-                  className="flex-1 gradient-hero text-white"
-                  onClick={async () => {
-                    setAnalyzing(true);
-                    try {
-                      const { data: enhanceData, error: enhanceError } = await supabase.functions.invoke('enhance-image', {
-                        body: {
-                          imageBase64: imageData.split(',')[1],
-                          category,
-                          subCategory,
-                          advice: result.advice
-                        }
-                      });
+              <Button
+                variant="outline"
+                className="w-full mb-4"
+                onClick={handleReset}
+              >
+                Analyser une autre photo
+              </Button>
 
-                      if (enhanceError) throw enhanceError;
-                      
-                      toast.success("3 versions générées avec succès !");
-                      setResult({ ...result, enhancedImages: enhanceData.enhancedImages });
-                    } catch (error: any) {
-                      console.error('Enhancement error:', error);
-                      toast.error(error.message || "Failed to enhance image");
-                    } finally {
-                      setAnalyzing(false);
-                    }
-                  }}
-                  disabled={analyzing || result.enhancedImages}
-                >
-                  {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                  {result.enhancedImages ? "✓ Enhanced" : "Générer 3 versions (10 crédits)"}
-                </Button>
-              </div>
-
-              {result.enhancedImages && (
-                <div className="space-y-6">
-                  <div className="border-t border-border pt-6">
-                    <h4 className="font-semibold mb-4 text-center">Choisissez votre version préférée</h4>
-                    <div className="grid md:grid-cols-3 gap-4">
-                      {result.enhancedImages.map((enhanced: any, idx: number) => (
-                        <div 
-                          key={idx}
-                          className="space-y-2 cursor-pointer group"
-                          onClick={async () => {
-                            const newScore = Math.min(10, result.score + 2);
-                            await supabase
-                              .from('history')
-                              .update({ 
-                                chosen_improved_url: enhanced.url,
-                                final_score: newScore,
-                                improved_images: result.enhancedImages
-                              })
-                              .eq('id', result.historyId);
-                            
-                            setResult({ ...result, selectedEnhanced: enhanced, finalScore: newScore });
-                            toast.success(`Version ${enhanced.name} sélectionnée !`);
-                          }}
-                        >
-                          <div className="relative">
-                            <p className="text-sm font-medium text-center mb-2">{enhanced.name}</p>
-                            <img 
-                              src={enhanced.url} 
-                              alt={enhanced.name}
-                              className={`w-full rounded-lg border-2 transition-smooth ${
-                                result.selectedEnhanced?.name === enhanced.name 
-                                  ? 'border-primary shadow-coral scale-105' 
-                                  : 'border-border group-hover:border-primary'
-                              }`}
-                            />
-                            {result.selectedEnhanced?.name === enhanced.name && (
-                              <div className="absolute top-2 right-2 bg-primary text-white px-2 py-1 rounded-full text-xs font-bold">
-                                ✓ Choisi
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {result.selectedEnhanced && (
-                    <div className="space-y-4">
-                      <div className="border-t border-border pt-6">
-                        <h4 className="font-semibold mb-4">Avant & Après</h4>
-                        <div className="grid md:grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <p className="text-sm text-muted-foreground">Original (Score: {result.score}/10)</p>
-                            <img 
-                              src={imageData} 
-                              alt="Original" 
-                              className="w-full rounded-lg border-2 border-border"
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <p className="text-sm text-primary font-medium">{result.selectedEnhanced.name} (Score: {result.finalScore}/10)</p>
-                            <img 
-                              src={result.selectedEnhanced.url} 
-                              alt="Enhanced" 
-                              className="w-full rounded-lg border-2 border-primary shadow-coral"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => navigate("/history")}
-                      >
-                        Voir l'historique
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              )}
+              <EnhancementFlow
+                historyId={result.historyId}
+                originalImageUrl={imageData}
+                category={category}
+                subCategory={subCategory}
+                advice={result.advice}
+                originalScore={result.score}
+                onComplete={(finalData) => {
+                  navigate(`/before-after?id=${result.historyId}`);
+                }}
+              />
             </Card>
           </div>
         )}

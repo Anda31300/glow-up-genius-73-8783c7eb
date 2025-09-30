@@ -12,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, category, subCategory, advice } = await req.json();
+    const { imageBase64, category, subCategory, advice, isFirstIteration, selectedModel, historyId } = await req.json();
     
     if (!imageBase64) {
       return new Response(
@@ -53,7 +53,8 @@ serve(async (req) => {
 
     // Check credits (admin has unlimited)
     const isAdmin = profile.role === 'admin';
-    if (!isAdmin && profile.credits <= 0) {
+    const creditsNeeded = isFirstIteration ? 10 : 5;
+    if (!isAdmin && profile.credits < creditsNeeded) {
       return new Response(
         JSON.stringify({ error: 'Insufficient credits. Please purchase more credits or upgrade your plan.' }),
         { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -65,78 +66,151 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // Build enhancement prompts - 3 variations
-    const variations = [
-      {
-        name: "Professional",
-        prompt: `Improve this ${category} - ${subCategory} image with SUBTLE professional enhancements: ${advice || 'Better lighting, improved colors, enhanced clarity'}. IMPORTANT: Keep the same subject, same composition, same scene - only enhance the existing photo quality. Do NOT change objects or replace the scene.`
-      },
-      {
-        name: "Artistic", 
-        prompt: `Improve this ${category} - ${subCategory} image with SUBTLE artistic style: ${advice || 'Creative lighting, enhanced mood, artistic color grading'}. IMPORTANT: Keep the same subject, same composition, same scene - only enhance the existing photo aesthetically. Do NOT change objects or replace the scene.`
-      },
-      {
-        name: "Natural",
-        prompt: `Improve this ${category} - ${subCategory} image with SUBTLE natural enhancement: ${advice || 'Soft natural lighting, authentic colors, gentle improvements'}. IMPORTANT: Keep the same subject, same composition, same scene - only improve photo quality naturally. Do NOT change objects or replace the scene.`
-      }
-    ];
+    const basePrompt = `Improve this ${category} - ${subCategory} image: ${advice || 'Better lighting, improved colors, enhanced clarity'}. IMPORTANT: Keep the same subject, same composition, same scene - only enhance quality.`;
 
-    console.log('Generating 3 enhancement variations...');
+    let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
-    // Generate all 3 variations in parallel
-    const enhancementPromises = variations.map(async (variation) => {
-      const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'google/gemini-2.5-flash-image-preview',
-          messages: [
-            {
-              role: 'user',
-              content: [
-                { type: 'text', text: variation.prompt },
-                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-              ]
-            }
-          ],
-          modalities: ['image', 'text']
-        }),
+    if (isFirstIteration) {
+      // First iteration: Generate 2 images with Nano Banana + 2 with Qwen Edit (4 total)
+      console.log('First iteration: generating 4 images (2 Nano Banana + 2 Qwen Edit)...');
+      
+      const nanoBananaPromises = [1, 2].map(async (num) => {
+        const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'google/gemini-2.5-flash-image-preview',
+            messages: [
+              {
+                role: 'user',
+                content: `Generate a new enhanced version of this image. ${basePrompt}`
+              }
+            ],
+            modalities: ['image', 'text']
+          }),
+        });
+
+        if (!aiResponse.ok) {
+          const errorText = await aiResponse.text();
+          console.error(`Nano Banana ${num} error:`, aiResponse.status, errorText);
+          throw new Error(`Nano Banana ${num} error: ${aiResponse.status}`);
+        }
+
+        const aiData = await aiResponse.json();
+        const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+        
+        if (!imageUrl) throw new Error(`No image returned for Nano Banana ${num}`);
+
+        return {
+          name: `Nano Banana ${num}`,
+          imageUrl,
+          model: 'nano_banana'
+        };
       });
 
-      if (!aiResponse.ok) {
-        const errorText = await aiResponse.text();
-        console.error(`AI error for ${variation.name}:`, aiResponse.status, errorText);
-        throw new Error(`AI error for ${variation.name}: ${aiResponse.status} - ${errorText}`);
-      }
+      const qwenEditPromises = [1, 2].map(async (num) => {
+        const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'google/gemini-2.5-flash-image-preview',
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: basePrompt },
+                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                ]
+              }
+            ],
+            modalities: ['image', 'text']
+          }),
+        });
 
-      const aiData = await aiResponse.json();
-      console.log(`AI response for ${variation.name}:`, JSON.stringify(aiData).substring(0, 200));
+        if (!aiResponse.ok) {
+          const errorText = await aiResponse.text();
+          console.error(`Qwen Edit ${num} error:`, aiResponse.status, errorText);
+          throw new Error(`Qwen Edit ${num} error: ${aiResponse.status}`);
+        }
+
+        const aiData = await aiResponse.json();
+        const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+        
+        if (!imageUrl) throw new Error(`No image returned for Qwen Edit ${num}`);
+
+        return {
+          name: `Qwen Edit ${num}`,
+          imageUrl,
+          model: 'qwen_edit'
+        };
+      });
+
+      enhancedImages = await Promise.all([...nanoBananaPromises, ...qwenEditPromises]);
       
-      const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    } else {
+      // Subsequent iterations: Generate 2 images with selected model
+      console.log(`Subsequent iteration: generating 2 images with ${selectedModel}...`);
       
-      if (!imageUrl) {
-        console.error(`No image in response for ${variation.name}:`, JSON.stringify(aiData));
-        throw new Error(`No image returned for ${variation.name}`);
-      }
+      const promises = [1, 2].map(async (num) => {
+        const isNanoBanana = selectedModel === 'nano_banana';
+        
+        const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'google/gemini-2.5-flash-image-preview',
+            messages: [
+              {
+                role: 'user',
+                content: isNanoBanana 
+                  ? `Generate a new enhanced version of this image. ${basePrompt}`
+                  : [
+                      { type: 'text', text: basePrompt },
+                      { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                    ]
+              }
+            ],
+            modalities: ['image', 'text']
+          }),
+        });
 
-      return {
-        name: variation.name,
-        imageUrl
-      };
-    });
+        if (!aiResponse.ok) {
+          const errorText = await aiResponse.text();
+          console.error(`${selectedModel} ${num} error:`, aiResponse.status, errorText);
+          throw new Error(`${selectedModel} ${num} error: ${aiResponse.status}`);
+        }
 
-    const enhancedImages = await Promise.all(enhancementPromises);
-    
-    console.log('Successfully generated 3 variations');
+        const aiData = await aiResponse.json();
+        const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+        
+        if (!imageUrl) throw new Error(`No image returned for ${selectedModel} ${num}`);
 
-    // Deduct credits if not admin (10 credits for 3 versions)
+        return {
+          name: `${isNanoBanana ? 'Nano Banana' : 'Qwen Edit'} ${num}`,
+          imageUrl,
+          model: selectedModel
+        };
+      });
+
+      enhancedImages = await Promise.all(promises);
+    }
+
+    console.log(`Successfully generated ${enhancedImages.length} variations`);
+
+    // Deduct credits if not admin
     if (!isAdmin) {
       await supabase
         .from('profiles')
-        .update({ credits: profile.credits - 10 })
+        .update({ credits: profile.credits - creditsNeeded })
         .eq('id', user.id);
     }
 
@@ -144,7 +218,8 @@ serve(async (req) => {
       JSON.stringify({ 
         enhancedImages: enhancedImages.map(img => ({
           name: img.name,
-          url: img.imageUrl
+          url: img.imageUrl,
+          model: img.model
         }))
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

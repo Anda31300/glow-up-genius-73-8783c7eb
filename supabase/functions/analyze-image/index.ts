@@ -144,6 +144,7 @@ Respond in ${language || 'English'} with a JSON object containing:
             ]
           }
         ],
+        temperature: 0
       }),
     });
 
