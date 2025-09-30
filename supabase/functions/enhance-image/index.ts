@@ -86,7 +86,10 @@ serve(async (req) => {
             messages: [
               {
                 role: 'user',
-                content: `Generate a new enhanced version of this image. ${basePrompt}`
+                content: [
+                  { type: 'text', text: `CRITICAL: DO NOT change the objects, food, or content. Only enhance lighting, colors, and visual quality. ${basePrompt}` },
+                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                ]
               }
             ],
             modalities: ['image', 'text']
@@ -171,12 +174,13 @@ serve(async (req) => {
             messages: [
               {
                 role: 'user',
-                content: isNanoBanana 
-                  ? `Generate a new enhanced version of this image. ${basePrompt}`
-                  : [
-                      { type: 'text', text: basePrompt },
-                      { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-                    ]
+                content: [
+                  { type: 'text', text: isNanoBanana 
+                    ? `CRITICAL: DO NOT change the objects, food, or content. Only enhance lighting, colors, and visual quality. ${basePrompt}`
+                    : basePrompt 
+                  },
+                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                ]
               }
             ],
             modalities: ['image', 'text']
