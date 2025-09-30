@@ -1,9 +1,12 @@
 import { ArrowRight, Sparkles, Zap, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import ExamplesSection from "./ExamplesSection";
 
 const HeroSection = () => {
   const navigate = useNavigate();
+  const [showExamples, setShowExamples] = useState(false);
   
   return (
     <section className="relative min-h-[70vh] flex flex-col items-center justify-center px-4 py-16 overflow-hidden">
@@ -44,6 +47,7 @@ const HeroSection = () => {
             size="lg"
             variant="outline"
             className="border-2 font-semibold px-8 py-6 text-lg"
+            onClick={() => setShowExamples(true)}
           >
             View Examples
           </Button>
@@ -84,6 +88,8 @@ const HeroSection = () => {
           })}
         </div>
       </div>
+
+      <ExamplesSection open={showExamples} onOpenChange={setShowExamples} />
     </section>
   );
 };

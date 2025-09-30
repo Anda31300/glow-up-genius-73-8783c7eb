@@ -28,7 +28,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
       toast.success("Image uploaded successfully!");
     };
     reader.readAsDataURL(file);
-  }, []);
+  }, [onUpload]);
   
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
