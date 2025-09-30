@@ -66,7 +66,21 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    const basePrompt = `Improve this ${category} - ${subCategory} image: ${advice || 'Better lighting, improved colors, enhanced clarity'}. IMPORTANT: Keep the same subject, same composition, same scene - only enhance quality.`;
+    // Build comprehensive prompt that emphasizes ALL advice points
+    const adviceText = advice || 'Better lighting, improved colors, enhanced clarity';
+    const basePrompt = `You are an expert photo editor. Your task is to improve this ${category} - ${subCategory} image by following ALL of these instructions carefully:
+
+${adviceText}
+
+CRITICAL REQUIREMENTS:
+- Follow EVERY single point mentioned in the instructions above
+- If the advice mentions simplifying or cleaning the background, blur it heavily or make it much less distracting
+- If the advice mentions focus/sharpness on the subject, ensure the main subject is crystal clear
+- If the advice mentions lighting, adjust brightness, contrast, and color temperature
+- If the advice mentions composition or angle, subtly adjust the framing while keeping the same subject
+- Apply ALL improvements mentioned, not just some of them
+
+Remember: The goal is to follow ALL the specific advice given, not just general enhancement.`;
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
@@ -87,7 +101,7 @@ serve(async (req) => {
               {
                 role: 'user',
                 content: [
-                  { type: 'text', text: `CRITICAL: DO NOT change the objects, food, or content. Only enhance lighting, colors, and visual quality. ${basePrompt}` },
+                  { type: 'text', text: basePrompt },
                   { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
                 ]
               }
@@ -175,10 +189,7 @@ serve(async (req) => {
               {
                 role: 'user',
                 content: [
-                  { type: 'text', text: isNanoBanana 
-                    ? `CRITICAL: DO NOT change the objects, food, or content. Only enhance lighting, colors, and visual quality. ${basePrompt}`
-                    : basePrompt 
-                  },
+                  { type: 'text', text: basePrompt },
                   { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
                 ]
               }
