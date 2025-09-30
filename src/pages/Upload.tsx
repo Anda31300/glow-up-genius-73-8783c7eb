@@ -227,18 +227,8 @@ const Upload = () => {
 
                       if (enhanceError) throw enhanceError;
                       
-                      // Update history with enhanced image
-                      const newScore = Math.min(10, result.score + 2);
-                      await supabase
-                        .from('history')
-                        .update({ 
-                          chosen_improved_url: enhanceData.enhancedImage,
-                          final_score: newScore
-                        })
-                        .eq('id', result.historyId);
-                      
-                      toast.success("Image enhanced successfully!");
-                      setResult({ ...result, enhancedImage: enhanceData.enhancedImage, finalScore: newScore });
+                      toast.success("3 versions générées avec succès !");
+                      setResult({ ...result, enhancedImages: enhanceData.enhancedImages });
                     } catch (error: any) {
                       console.error('Enhancement error:', error);
                       toast.error(error.message || "Failed to enhance image");
@@ -246,44 +236,92 @@ const Upload = () => {
                       setAnalyzing(false);
                     }
                   }}
-                  disabled={analyzing || result.enhancedImage}
+                  disabled={analyzing || result.enhancedImages}
                 >
                   {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                  {result.enhancedImage ? "✓ Enhanced" : "Enhance Image"}
+                  {result.enhancedImages ? "✓ Enhanced" : "Générer 3 versions (10 crédits)"}
                 </Button>
               </div>
 
-              {result.enhancedImage && (
-                <div className="space-y-4">
+              {result.enhancedImages && (
+                <div className="space-y-6">
                   <div className="border-t border-border pt-6">
-                    <h4 className="font-semibold mb-4">Before & After</h4>
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <p className="text-sm text-muted-foreground">Original</p>
-                        <img 
-                          src={imageData} 
-                          alt="Original" 
-                          className="w-full rounded-lg border-2 border-border"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <p className="text-sm text-primary font-medium">Enhanced by AI</p>
-                        <img 
-                          src={result.enhancedImage} 
-                          alt="Enhanced" 
-                          className="w-full rounded-lg border-2 border-primary shadow-coral"
-                        />
-                      </div>
+                    <h4 className="font-semibold mb-4 text-center">Choisissez votre version préférée</h4>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      {result.enhancedImages.map((enhanced: any, idx: number) => (
+                        <div 
+                          key={idx}
+                          className="space-y-2 cursor-pointer group"
+                          onClick={async () => {
+                            const newScore = Math.min(10, result.score + 2);
+                            await supabase
+                              .from('history')
+                              .update({ 
+                                chosen_improved_url: enhanced.url,
+                                final_score: newScore,
+                                improved_images: result.enhancedImages
+                              })
+                              .eq('id', result.historyId);
+                            
+                            setResult({ ...result, selectedEnhanced: enhanced, finalScore: newScore });
+                            toast.success(`Version ${enhanced.name} sélectionnée !`);
+                          }}
+                        >
+                          <div className="relative">
+                            <p className="text-sm font-medium text-center mb-2">{enhanced.name}</p>
+                            <img 
+                              src={enhanced.url} 
+                              alt={enhanced.name}
+                              className={`w-full rounded-lg border-2 transition-smooth ${
+                                result.selectedEnhanced?.name === enhanced.name 
+                                  ? 'border-primary shadow-coral scale-105' 
+                                  : 'border-border group-hover:border-primary'
+                              }`}
+                            />
+                            {result.selectedEnhanced?.name === enhanced.name && (
+                              <div className="absolute top-2 right-2 bg-primary text-white px-2 py-1 rounded-full text-xs font-bold">
+                                ✓ Choisi
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                  
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => navigate("/history")}
-                  >
-                    View History
-                  </Button>
+
+                  {result.selectedEnhanced && (
+                    <div className="space-y-4">
+                      <div className="border-t border-border pt-6">
+                        <h4 className="font-semibold mb-4">Avant & Après</h4>
+                        <div className="grid md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <p className="text-sm text-muted-foreground">Original (Score: {result.score}/10)</p>
+                            <img 
+                              src={imageData} 
+                              alt="Original" 
+                              className="w-full rounded-lg border-2 border-border"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <p className="text-sm text-primary font-medium">{result.selectedEnhanced.name} (Score: {result.finalScore}/10)</p>
+                            <img 
+                              src={result.selectedEnhanced.url} 
+                              alt="Enhanced" 
+                              className="w-full rounded-lg border-2 border-primary shadow-coral"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={() => navigate("/history")}
+                      >
+                        Voir l'historique
+                      </Button>
+                    </div>
+                  )}
                 </div>
               )}
             </Card>

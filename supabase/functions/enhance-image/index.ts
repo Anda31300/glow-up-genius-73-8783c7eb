@@ -65,71 +65,84 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // Build enhancement prompt based on category and advice
-    const enhancementPrompt = `Transform this ${category} - ${subCategory} image with these improvements: ${advice || 'Enhance lighting, improve angle, increase clarity, optimize colors, professional quality'}. Make it look dramatically better while keeping the same subject and composition.`;
-
-    console.log('Enhancement prompt:', enhancementPrompt);
-
-    // Call Lovable AI image generation with the original image
-    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
+    // Build enhancement prompts - 3 variations
+    const variations = [
+      {
+        name: "Professional",
+        prompt: `Transform this ${category} - ${subCategory} with PROFESSIONAL quality: ${advice || 'Perfect studio lighting, optimal angle, crystal clarity, vibrant professional colors'}. Ultra high resolution.`
       },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash-image-preview',
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: enhancementPrompt },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-            ]
-          }
-        ],
-        modalities: ['image', 'text']
-      }),
+      {
+        name: "Artistic", 
+        prompt: `Transform this ${category} - ${subCategory} with ARTISTIC style: ${advice || 'Creative lighting effects, unique perspective, enhanced mood, artistic color grading'}. Ultra high resolution.`
+      },
+      {
+        name: "Natural",
+        prompt: `Transform this ${category} - ${subCategory} with NATURAL enhancement: ${advice || 'Soft natural lighting, authentic colors, gentle improvements, realistic feel'}. Ultra high resolution.`
+      }
+    ];
+
+    console.log('Generating 3 enhancement variations...');
+
+    // Generate all 3 variations in parallel
+    const enhancementPromises = variations.map(async (variation) => {
+      const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'google/gemini-2.5-flash-image-preview',
+          messages: [
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: variation.prompt },
+                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+              ]
+            }
+          ],
+          modalities: ['image', 'text']
+        }),
+      });
+
+      if (!aiResponse.ok) {
+        const errorText = await aiResponse.text();
+        throw new Error(`AI error for ${variation.name}: ${errorText}`);
+      }
+
+      const aiData = await aiResponse.json();
+      const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+      
+      if (!imageUrl) {
+        throw new Error(`No image returned for ${variation.name}`);
+      }
+
+      return {
+        name: variation.name,
+        imageUrl
+      };
     });
 
-    if (!aiResponse.ok) {
-      const errorText = await aiResponse.text();
-      console.error('AI Gateway error:', aiResponse.status, errorText);
-      
-      if (aiResponse.status === 429) {
-        return new Response(
-          JSON.stringify({ error: 'AI service rate limit reached. Please try again later.' }),
-          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      
-      if (aiResponse.status === 402) {
-        return new Response(
-          JSON.stringify({ error: 'Payment required. Please add credits to your Lovable AI workspace.' }),
-          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      
-      throw new Error(`AI Gateway error: ${errorText}`);
-    }
-
-    const aiData = await aiResponse.json();
-    const enhancedImageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    const enhancedImages = await Promise.all(enhancementPromises);
     
-    if (!enhancedImageUrl) {
-      throw new Error('No enhanced image returned from AI');
-    }
+    console.log('Successfully generated 3 variations');
 
-    // Deduct credit if not admin
+    // Deduct credits if not admin (10 credits for 3 versions)
     if (!isAdmin) {
       await supabase
         .from('profiles')
-        .update({ credits: profile.credits - 1 })
+        .update({ credits: profile.credits - 10 })
         .eq('id', user.id);
     }
 
     return new Response(
-      JSON.stringify({ enhancedImage: enhancedImageUrl }),
+      JSON.stringify({ 
+        enhancedImages: enhancedImages.map(img => ({
+          name: img.name,
+          url: img.imageUrl
+        }))
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

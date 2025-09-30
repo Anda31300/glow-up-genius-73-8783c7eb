@@ -4,7 +4,7 @@ import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, Settings, CreditCard, LogIn, LogOut, Crown } from "lucide-react";
+import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -118,10 +118,25 @@ const Profile = () => {
             </Card>
 
             <div className="space-y-3">
-              <Button variant="outline" className="w-full justify-start">
+              <Button 
+                variant="outline" 
+                className="w-full justify-start"
+                onClick={() => navigate("/settings")}
+              >
                 <Settings className="w-4 h-4 mr-2" />
                 Settings
               </Button>
+
+              {profile?.role === 'admin' && (
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start border-primary text-primary hover:bg-primary/10"
+                  onClick={() => navigate("/admin")}
+                >
+                  <Shield className="w-4 h-4 mr-2" />
+                  Admin Panel
+                </Button>
+              )}
               
               <Button 
                 variant="outline" 
