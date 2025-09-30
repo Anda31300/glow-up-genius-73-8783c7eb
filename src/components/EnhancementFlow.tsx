@@ -35,6 +35,8 @@ export const EnhancementFlow = ({
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [iterationScores, setIterationScores] = useState<number[]>([originalScore]);
   const [allGeneratedImages, setAllGeneratedImages] = useState<any[]>([]);
+  const [currentAdvice, setCurrentAdvice] = useState(advice);
+  const [currentExplanation, setCurrentExplanation] = useState("");
 
   const MAX_ITERATIONS = 5;
 
@@ -51,7 +53,7 @@ export const EnhancementFlow = ({
           imageBase64,
           category,
           subCategory,
-          advice,
+          advice: currentAdvice,
           isFirstIteration,
           selectedModel,
           historyId
@@ -88,9 +90,13 @@ export const EnhancementFlow = ({
       if (analysisError) throw analysisError;
 
       const newScore = analysisData.score;
+      const newAdvice = analysisData.advice || currentAdvice;
+      const newExplanation = analysisData.explanation || "";
       const newIteration = iterationCount + 1;
 
       setCurrentScore(newScore);
+      setCurrentAdvice(newAdvice);
+      setCurrentExplanation(newExplanation);
       setSelectedImage(image.url);
       setSelectedModel(image.model);
       setIterationCount(newIteration);
@@ -103,6 +109,8 @@ export const EnhancementFlow = ({
         .update({
           chosen_improved_url: image.url,
           final_score: newScore,
+          advice: newAdvice,
+          explanation: newExplanation,
           selected_model: image.model,
           enhancement_iterations: newIteration,
           iteration_scores: [...iterationScores, newScore],
@@ -237,6 +245,21 @@ export const EnhancementFlow = ({
                 <p className="text-2xl font-bold">{iterationCount}/5</p>
               </div>
             </div>
+
+            {currentExplanation && (
+              <div className="bg-muted/50 rounded-lg p-4">
+                <h5 className="font-semibold mb-2 text-sm">Analyse</h5>
+                <p className="text-sm text-muted-foreground">{currentExplanation}</p>
+              </div>
+            )}
+
+            {currentAdvice && (
+              <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
+                <h5 className="font-semibold mb-2 text-sm text-primary">Conseils pour améliorer</h5>
+                <p className="text-sm text-muted-foreground">{currentAdvice}</p>
+              </div>
+            )}
+
             {canContinue && (
               <Button
                 onClick={generateEnhancements}
