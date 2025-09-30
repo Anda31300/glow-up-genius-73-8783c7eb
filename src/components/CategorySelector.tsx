@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { 
   Camera, Users, Shirt, Pizza, Package, Palette, 
   Mountain, Home, PartyPopper, Dumbbell, Dog, Megaphone
@@ -94,6 +95,7 @@ interface CategorySelectorProps {
 }
 
 const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("");
   const [selectedDerivatives, setSelectedDerivatives] = useState<string[]>([]);
@@ -128,7 +130,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
     <div className="space-y-6">
       {/* Category Selection */}
       <div className="space-y-3">
-        <Label className="text-base font-semibold">1. Choose Category</Label>
+        <Label className="text-base font-semibold">1. {t('category.chooseCategory')}</Label>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {Object.entries(categories).map(([key, data]) => {
             const Icon = data.icon;
@@ -154,7 +156,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       {/* Subcategory Selection */}
       {selectedCategory && (
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-          <Label className="text-base font-semibold">2. Choose Focus</Label>
+          <Label className="text-base font-semibold">2. {t('category.chooseFocus')}</Label>
           <div className="flex flex-wrap gap-2">
             {categories[selectedCategory].subCategories.map((sub) => (
               <Badge
@@ -175,7 +177,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       {/* Derivatives Selection */}
       {selectedCategory && selectedSubCategory && (
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-          <Label className="text-base font-semibold">3. Purpose (Optional)</Label>
+          <Label className="text-base font-semibold">3. {t('category.purpose')}</Label>
           <div className="flex flex-wrap gap-2">
             {categories[selectedCategory].derivatives.map((deriv) => (
               <Badge
@@ -199,7 +201,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
           className="w-full gradient-hero text-white font-semibold animate-in fade-in slide-in-from-bottom-2 duration-300"
           onClick={handleConfirm}
         >
-          Continue to Analysis
+          {t('category.continueAnalysis')}
         </Button>
       )}
     </div>

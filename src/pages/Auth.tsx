@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import Logo from "@/components/Logo";
 import { LogIn, UserPlus, Mail, Lock, User, Calendar, Globe } from "lucide-react";
@@ -28,6 +29,7 @@ const loginSchema = z.object({
 
 const Auth = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   
   // Sign up state
@@ -140,19 +142,19 @@ const Auth = () => {
       <main className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md p-8 gradient-card shadow-elegant">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold mb-2">Welcome to GlowRate</h1>
-            <p className="text-muted-foreground">Your AI image coach awaits</p>
+            <h1 className="text-3xl font-bold mb-2">{t('auth.signIn')}</h1>
+            <p className="text-muted-foreground">{t('hero.subtitle')}</p>
           </div>
 
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="login">
                 <LogIn className="w-4 h-4 mr-2" />
-                Login
+                {t('auth.signIn')}
               </TabsTrigger>
               <TabsTrigger value="signup">
                 <UserPlus className="w-4 h-4 mr-2" />
-                Sign Up
+                {t('auth.signUp')}
               </TabsTrigger>
             </TabsList>
 
@@ -161,12 +163,12 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="login-email">
                     <Mail className="w-4 h-4 inline mr-2" />
-                    Email
+                    {t('auth.email')}
                   </Label>
                   <Input
                     id="login-email"
                     type="email"
-                    placeholder="your@email.com"
+                    placeholder={t('auth.email').toLowerCase()}
                     value={loginData.email}
                     onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
                     required
@@ -176,7 +178,7 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="login-password">
                     <Lock className="w-4 h-4 inline mr-2" />
-                    Password
+                    {t('auth.password')}
                   </Label>
                   <Input
                     id="login-password"
@@ -193,7 +195,7 @@ const Auth = () => {
                   className="w-full gradient-hero text-white font-semibold"
                   disabled={loading}
                 >
-                  {loading ? "Signing in..." : "Sign In"}
+                  {loading ? `${t('auth.signInButton')}...` : t('auth.signInButton')}
                 </Button>
 
                 <div className="relative">
@@ -228,12 +230,12 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="signup-email">
                     <Mail className="w-4 h-4 inline mr-2" />
-                    Email
+                    {t('auth.email')}
                   </Label>
                   <Input
                     id="signup-email"
                     type="email"
-                    placeholder="your@email.com"
+                    placeholder={t('auth.email').toLowerCase()}
                     value={signUpData.email}
                     onChange={(e) => setSignUpData({ ...signUpData, email: e.target.value })}
                     required
@@ -243,12 +245,12 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="signup-username">
                     <User className="w-4 h-4 inline mr-2" />
-                    Username
+                    {t('settings.username')}
                   </Label>
                   <Input
                     id="signup-username"
                     type="text"
-                    placeholder="cooluser123"
+                    placeholder={t('settings.usernamePlaceholder')}
                     value={signUpData.username}
                     onChange={(e) => setSignUpData({ ...signUpData, username: e.target.value })}
                     required
@@ -258,7 +260,7 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="signup-password">
                     <Lock className="w-4 h-4 inline mr-2" />
-                    Password
+                    {t('auth.password')}
                   </Label>
                   <Input
                     id="signup-password"
@@ -269,7 +271,7 @@ const Auth = () => {
                     required
                   />
                   <p className="text-xs text-muted-foreground">
-                    Min 8 chars, 1 uppercase, 1 number
+                    Min 8 {t('settings.username').toLowerCase()}, 1 uppercase, 1 number
                   </p>
                 </div>
 
@@ -290,12 +292,12 @@ const Auth = () => {
                 <div className="space-y-2">
                   <Label htmlFor="signup-country">
                     <Globe className="w-4 h-4 inline mr-2" />
-                    Country
+                    {t('settings.country')}
                   </Label>
                   <Input
                     id="signup-country"
                     type="text"
-                    placeholder="Your country"
+                    placeholder={t('settings.countryPlaceholder')}
                     value={signUpData.country}
                     onChange={(e) => setSignUpData({ ...signUpData, country: e.target.value })}
                     required
@@ -307,7 +309,7 @@ const Auth = () => {
                   className="w-full gradient-hero text-white font-semibold"
                   disabled={loading}
                 >
-                  {loading ? "Creating account..." : "Create Account"}
+                  {loading ? `${t('auth.signUpButton')}...` : t('auth.signUpButton')}
                 </Button>
 
                 <div className="relative">

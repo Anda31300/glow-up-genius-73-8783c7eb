@@ -5,12 +5,14 @@ import { Card } from "@/components/ui/card";
 import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
-import { ArrowLeft, Share2 } from "lucide-react";
+import { ArrowLeft, Share2, Download } from "lucide-react";
 
 const BeforeAfter = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const historyId = searchParams.get("id");
   const [historyData, setHistoryData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -56,7 +58,7 @@ const BeforeAfter = () => {
       setHistoryData(data);
     } catch (error: any) {
       console.error('Error loading history:', error);
-      toast.error("Erreur lors du chargement");
+      toast.error(t('beforeAfter.errors.loadFailed'));
       navigate("/history");
     } finally {
       setLoading(false);
@@ -65,7 +67,7 @@ const BeforeAfter = () => {
 
   const downloadImage = async () => {
     if (!enhancedUrl) {
-      toast.error("Aucune image finale trouvée.");
+      toast.error(t('beforeAfter.errors.noFinalImage'));
       return;
     }
 
@@ -96,22 +98,20 @@ const BeforeAfter = () => {
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(blobUrl);
-      toast.success("Image téléchargée !");
+      toast.success(t('beforeAfter.downloadButton'));
     } catch (error) {
       console.error('Download error:', error);
-      toast.error("Erreur lors du téléchargement");
+      toast.error(t('beforeAfter.errors.downloadFailed'));
     }
   };
   const shareToSocial = async () => {
-    const description = `J'ai amélioré ma photo en un clic grâce à #GlowRate 🚀✨`;
     const shareUrl = window.location.href;
     
     if (!enhancedUrl) {
-      toast.error("Aucune image à partager");
+      toast.error(t('beforeAfter.errors.noFinalImage'));
       return;
     }
 
-    // Convert image to blob/file for sharing
     try {
       const response = await fetch(enhancedUrl);
       const blob = await response.blob();
@@ -119,36 +119,34 @@ const BeforeAfter = () => {
       
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
-          title: 'GlowRate - Ma photo améliorée',
-          text: description,
+          title: t('beforeAfter.shareTitle'),
+          text: t('beforeAfter.shareDescription'),
           files: [file]
         });
-        toast.success("Partagé avec succès !");
+        toast.success(t('beforeAfter.shareButton'));
         return;
       }
     } catch (error) {
       console.log('File sharing not supported or failed:', error);
     }
     
-    // Fallback to URL sharing
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'GlowRate - Ma photo améliorée',
-          text: description,
+          title: t('beforeAfter.shareTitle'),
+          text: t('beforeAfter.shareDescription'),
           url: shareUrl
         });
-        toast.success("Partagé avec succès !");
+        toast.success(t('beforeAfter.shareButton'));
       } catch (error: any) {
         if (error.name !== 'AbortError') {
           console.error('Share error:', error);
-          navigator.clipboard.writeText(`${description} ${shareUrl}`);
-          toast.success("Lien copié !");
+          toast.error(t('beforeAfter.errors.shareFailed'));
         }
       }
     } else {
-      navigator.clipboard.writeText(`${description} ${shareUrl}`);
-      toast.success("Lien copié dans le presse-papiers !");
+      navigator.clipboard.writeText(shareUrl);
+      toast.success(t('beforeAfter.shareButton'));
     }
   };
 
@@ -192,9 +190,9 @@ const BeforeAfter = () => {
       <main className="container py-8">
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="text-center">
-            <h1 className="text-3xl font-bold mb-2">Avant & Après</h1>
+            <h1 className="text-3xl font-bold mb-2">{t('beforeAfter.title')}</h1>
             <p className="text-muted-foreground">
-              Résultat de {improvements} amélioration{improvements > 1 ? 's' : ''}
+              {improvements} {improvements > 1 ? t('enhancement.continueButton') : t('enhancement.iteration')}
             </p>
           </div>
 
@@ -202,7 +200,7 @@ const BeforeAfter = () => {
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div className="text-center">
-                  <p className="text-sm text-muted-foreground mb-2">Avant</p>
+                  <p className="text-sm text-muted-foreground mb-2">{t('beforeAfter.before')}</p>
                   <div className="relative aspect-square">
                     <img
                       src={historyData.image_url}
@@ -218,7 +216,7 @@ const BeforeAfter = () => {
 
               <div className="space-y-4">
                 <div className="text-center">
-                  <p className="text-sm text-primary font-medium mb-2">Après</p>
+                  <p className="text-sm text-primary font-medium mb-2">{t('beforeAfter.after')}</p>
                   <div className="relative aspect-square">
                     {enhancedUrl ? (
                       <img
@@ -228,7 +226,7 @@ const BeforeAfter = () => {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-muted rounded-lg border-2 border-border">
-                        <p className="text-muted-foreground">Aucune image améliorée</p>
+                        <p className="text-muted-foreground">{t('beforeAfter.noImageFound')}</p>
                       </div>
                     )}
                     {finalScore && (
@@ -271,14 +269,15 @@ const BeforeAfter = () => {
               disabled={!enhancedUrl}
             >
               <Share2 className="w-4 h-4 mr-2" />
-              Partager sur les réseaux
+              {t('beforeAfter.shareButton')}
             </Button>
             <Button
               onClick={downloadImage}
               variant="outline"
               disabled={!enhancedUrl}
             >
-              Télécharger l'image
+              <Download className="w-4 h-4 mr-2" />
+              {t('beforeAfter.downloadButton')}
             </Button>
           </div>
 
@@ -287,7 +286,7 @@ const BeforeAfter = () => {
             className="w-full"
             onClick={() => navigate("/")}
           >
-            Analyser une nouvelle photo
+            {t('upload.result.analyzeAnother')}
           </Button>
         </div>
       </main>

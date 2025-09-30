@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Upload, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 
 interface UploadZoneProps {
@@ -8,16 +9,17 @@ interface UploadZoneProps {
 }
 
 const UploadZone = ({ onUpload }: UploadZoneProps) => {
+  const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
   
   const handleFile = useCallback((file: File) => {
     if (!file.type.startsWith("image/")) {
-      toast.error("Please upload an image file");
+      toast.error(t('uploadZone.errors.invalidFile'));
       return;
     }
     
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("Image size must be less than 10MB");
+      toast.error(t('uploadZone.errors.tooLarge'));
       return;
     }
     
@@ -25,10 +27,10 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
     reader.onload = (e) => {
       const base64 = e.target?.result as string;
       onUpload(base64);
-      toast.success("Image uploaded successfully!");
+      toast.success(t('uploadZone.success'));
     };
     reader.readAsDataURL(file);
-  }, [onUpload]);
+  }, [onUpload, t]);
   
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -79,13 +81,13 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
               
               <div className="space-y-2">
                 <p className="text-lg font-semibold">
-                  {isDragging ? "Drop your image here" : "Upload an image"}
+                  {isDragging ? t('uploadZone.drop') : t('uploadZone.upload')}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  Drag & drop or click to browse
+                  {t('uploadZone.dragDrop')}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Supports: JPG, PNG, WEBP (Max 10MB)
+                  {t('uploadZone.supports')}
                 </p>
               </div>
               
@@ -94,7 +96,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
                 variant="outline"
                 className="mt-4"
               >
-                Choose File
+                {t('uploadZone.chooseFile')}
               </Button>
             </div>
           </div>

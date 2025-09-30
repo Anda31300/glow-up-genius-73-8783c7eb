@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
@@ -25,6 +26,7 @@ export const EnhancementFlow = ({
   originalScore,
   onComplete
 }: EnhancementFlowProps) => {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [enhancing, setEnhancing] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -64,10 +66,10 @@ export const EnhancementFlow = ({
 
       setEnhancedImages(data.enhancedImages);
       setAllGeneratedImages(prev => [...prev, ...data.enhancedImages]);
-      toast.success(`${data.enhancedImages.length} versions générées !`);
+      toast.success(t('enhancement.generating').replace('...', ` ${data.enhancedImages.length}!`));
     } catch (error: any) {
       console.error('Enhancement error:', error);
-      toast.error(error.message || "Failed to enhance image");
+      toast.error(error.message || t('enhancement.errors.enhancementFailed'));
     } finally {
       setEnhancing(false);
     }
@@ -118,7 +120,7 @@ export const EnhancementFlow = ({
         })
         .eq('id', historyId);
 
-      toast.success(`Score: ${newScore}/10`);
+      toast.success(`${t('upload.result.score')}: ${newScore}/10`);
 
       // Check if done
       if (newScore === 10 || newIteration >= MAX_ITERATIONS) {
@@ -132,7 +134,7 @@ export const EnhancementFlow = ({
       }
     } catch (error: any) {
       console.error('Analysis error:', error);
-      toast.error(error.message || "Failed to analyze image");
+      toast.error(error.message || t('enhancement.errors.analysisFailed'));
     } finally {
       setAnalyzing(false);
     }
@@ -162,10 +164,10 @@ export const EnhancementFlow = ({
             {enhancing ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                Génération en cours...
+                {t('enhancement.generating')}
               </>
             ) : (
-              "Améliorer 🪄 (-10 crédits)"
+              `${t('enhancement.generateButton')} 🪄 (-10 ${t('profile.credits').toLowerCase()})`
             )}
           </Button>
         </Card>
@@ -174,11 +176,11 @@ export const EnhancementFlow = ({
       {enhancedImages.length > 0 && (
         <Card className="p-6">
           <h4 className="font-semibold mb-4 text-center">
-            Choisissez votre version préférée
+            {t('enhancement.selectImage')}
           </h4>
           <div className={`grid ${enhancedImages.length === 4 ? 'md:grid-cols-3' : 'md:grid-cols-3'} gap-4`}>
             <div className="space-y-2">
-              <p className="text-sm font-medium text-center text-muted-foreground">Original</p>
+              <p className="text-sm font-medium text-center text-muted-foreground">{t('beforeAfter.before')}</p>
               <div className="relative">
                 <img
                   src={selectedImage || originalImageUrl}
@@ -215,7 +217,7 @@ export const EnhancementFlow = ({
 
       {selectedImage && enhancedImages.length === 0 && (
         <Card className="p-6">
-          <h4 className="font-semibold mb-4">Image sélectionnée</h4>
+          <h4 className="font-semibold mb-4">{t('enhancement.selectImage')}</h4>
           <div className="space-y-4">
             <img
               src={selectedImage}
@@ -224,25 +226,25 @@ export const EnhancementFlow = ({
             />
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Score actuel</p>
+                <p className="text-sm text-muted-foreground">{t('beforeAfter.score')}</p>
                 <p className="text-2xl font-bold text-primary">{currentScore}/10</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Améliorations</p>
+                <p className="text-sm text-muted-foreground">{t('enhancement.iteration')}</p>
                 <p className="text-2xl font-bold">{iterationCount}/5</p>
               </div>
             </div>
 
             {currentExplanation && (
               <div className="bg-muted/50 rounded-lg p-4">
-                <h5 className="font-semibold mb-2 text-sm">Analyse</h5>
+                <h5 className="font-semibold mb-2 text-sm">{t('enhancement.explanation')}</h5>
                 <p className="text-sm text-muted-foreground">{currentExplanation}</p>
               </div>
             )}
 
             {currentAdvice && (
               <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-                <h5 className="font-semibold mb-2 text-sm text-primary">Conseils pour améliorer</h5>
+                <h5 className="font-semibold mb-2 text-sm text-primary">{t('enhancement.advice')}</h5>
                 <p className="text-sm text-muted-foreground">{currentAdvice}</p>
               </div>
             )}
@@ -256,10 +258,10 @@ export const EnhancementFlow = ({
                 {enhancing ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                    Génération en cours...
+                    {t('enhancement.generating')}
                   </>
                 ) : (
-                  `Continuer l'amélioration (${iterationCount}/5)`
+                  `${t('enhancement.continueButton')} (${iterationCount}/5)`
                 )}
               </Button>
             )}
@@ -268,7 +270,7 @@ export const EnhancementFlow = ({
               variant="outline"
               className="w-full"
             >
-              Valider et voir le résultat final
+              {t('enhancement.validateButton')}
             </Button>
           </div>
         </Card>
