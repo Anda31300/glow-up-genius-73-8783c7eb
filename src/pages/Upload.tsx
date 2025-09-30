@@ -8,13 +8,18 @@ import { EnhancementFlow } from "@/components/EnhancementFlow";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
-
+import { useAuth } from "@/hooks/useAuth";
+import { useBackendStatus } from "@/hooks/useBackendStatus";
+import { addPendingHistory } from "@/lib/pendingQueue";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 
 const Upload = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const { backendUp } = useBackendStatus();
   const [step, setStep] = useState<'upload' | 'category' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
   const [category, setCategory] = useState("");
@@ -22,8 +27,6 @@ const Upload = () => {
   const [derivatives, setDerivatives] = useState<string[]>([]);
   const [result, setResult] = useState<any>(null);
   const [analyzing, setAnalyzing] = useState(false);
-
-  // No auth check needed anymore
 
   // Safety fallback: auto-unblock analyzing after 60s
   useEffect(() => {
@@ -97,8 +100,61 @@ const Upload = () => {
       }
 
       console.log('Analysis complete!');
-      // Use a temporary ID since we're not saving to database
-      setResult({ ...data, historyId: 'temp-' + Date.now() });
+      
+      // Save to history (DB or localStorage fallback)
+      let historyId = 'temp-' + Date.now();
+      if (backendUp && user) {
+        try {
+          const { data: insertData, error } = await Promise.race([
+            supabase.from('history').insert({
+              user_id: user.id,
+              image_url: imageData,
+              category: cat,
+              sub_category: subCat,
+              score_original: data.score,
+              explanation: data.explanation,
+              advice: data.advice,
+              derivatives: derivs,
+            }).select().single(),
+            new Promise((_, reject) => 
+              setTimeout(() => reject(new Error('DB timeout')), 3000)
+            )
+          ]) as any;
+          
+          if (!error && insertData) {
+            historyId = insertData.id;
+            console.log('[Upload] Saved to history DB:', historyId);
+          } else {
+            throw error;
+          }
+        } catch (dbErr) {
+          console.warn('[Upload] DB insert failed, using localStorage:', dbErr);
+          const pending = addPendingHistory({
+            imageUrl: imageData,
+            category: cat,
+            subCategory: subCat,
+            score: data.score,
+            explanation: data.explanation,
+            advice: data.advice,
+            derivatives: derivs,
+          });
+          if (pending) historyId = pending.id;
+        }
+      } else {
+        console.log('[Upload] Backend down or no user, saving locally');
+        const pending = addPendingHistory({
+          imageUrl: imageData,
+          category: cat,
+          subCategory: subCat,
+          score: data.score,
+          explanation: data.explanation,
+          advice: data.advice,
+          derivatives: derivs,
+        });
+        if (pending) historyId = pending.id;
+      }
+      
+      setResult({ ...data, historyId });
       setStep('result');
       toast.success(t('upload.success.analysisComplete'));
 
