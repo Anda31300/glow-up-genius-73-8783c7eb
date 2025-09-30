@@ -1,5 +1,4 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -22,98 +21,6 @@ serve(async (req) => {
         JSON.stringify({ error: 'Missing required fields' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
-    }
-
-    // Get user from auth header
-    console.log('Checking authorization...');
-    const authHeader = req.headers.get('authorization');
-    console.log('Auth header present:', !!authHeader, 'len:', authHeader?.length || 0);
-
-    if (!authHeader) {
-      console.error('Auth error: No authorization header');
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Decode JWT locally (platform already verified it)
-    const token = authHeader.replace('Bearer ', '');
-    let userId: string | null = null;
-    let tokenRole: string | null = null;
-    try {
-      const payloadPart = token.split('.')[1];
-      const payloadJson = atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/'));
-      const payload = JSON.parse(payloadJson);
-      userId = payload.sub || payload.user_id || null;
-      tokenRole = payload.role || null;
-      console.log('JWT decoded role:', tokenRole, 'userId present:', !!userId);
-    } catch (e) {
-      console.error('Failed to decode JWT:', e);
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    if (tokenRole !== 'authenticated' || !userId) {
-      console.error('Auth error: token is not an authenticated user');
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-    console.log('User authenticated:', userId);
-
-    // Create admin client for database operations
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    );
-
-    // Check user's profile and credits
-    console.log('Fetching user profile...');
-    
-    let profile;
-    try {
-      const { data, error: profileError } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .single();
-
-      if (profileError) {
-        console.error('Profile query error:', profileError);
-        throw new Error(`Database error: ${profileError.message}`);
-      }
-
-      if (!data) {
-        console.error('No profile found for user:', userId);
-        return new Response(
-          JSON.stringify({ error: 'Profile not found. Please sign out and sign in again.' }),
-          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      profile = data;
-      console.log('Profile loaded:', { role: profile.role, subscription: profile.subscription_status, ratings: profile.ratings_this_month });
-    } catch (dbError: any) {
-      console.error('Database connection error:', dbError);
-      return new Response(
-        JSON.stringify({ error: 'Database connection error. Please try again.' }),
-        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Check if user is admin or has ratings left (only if profile loaded)
-    const isAdmin = profile?.role === 'admin';
-    if (!isAdmin && profile) {
-      if (profile.subscription_status === 'freemium' && profile.ratings_this_month >= 5) {
-        return new Response(
-          JSON.stringify({ error: 'Monthly rating limit reached. Please upgrade your plan.' }),
-          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
     }
 
     // Build prompt based on category and context
@@ -214,17 +121,6 @@ Respond in ${language || 'English'} with a JSON object containing:
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     const result = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(content);
     console.log('Analysis result:', { score: result.score });
-
-    // Update user's ratings count if not admin and profile available
-    if (!isAdmin && profile) {
-      if (profile.subscription_status === 'freemium') {
-        console.log('Updating ratings count for user...');
-        await supabase
-          .from('profiles')
-          .update({ ratings_this_month: profile.ratings_this_month + 1 })
-          .eq('id', userId);
-      }
-    }
 
     console.log('=== Analysis completed successfully ===');
     return new Response(
