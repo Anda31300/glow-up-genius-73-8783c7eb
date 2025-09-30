@@ -18,13 +18,13 @@ const categories: Record<string, CategoryData> = {
   "Selfie/Portrait": {
     name: "Selfie/Portrait",
     icon: Camera,
-    subCategories: ["Full Picture", "Face", "Upper Body", "Full Body", "Outfit", "Make-up", "Hairstyle"],
+    subCategories: ["Full Image", "Face", "Upper Body", "Full Body", "Outfit", "Make-up", "Hairstyle"],
     derivatives: ["Social Media", "Dating Apps", "Portfolio", "LinkedIn", "Events"]
   },
   "Couple/Group": {
     name: "Couple/Group",
     icon: Users,
-    subCategories: ["Full Picture", "Faces Only", "Upper Body", "Group Composition"],
+    subCategories: ["Full Image", "Faces Only", "Upper Body", "Group Composition"],
     derivatives: ["Social Media", "Events", "Dating", "Portfolio"]
   },
   "Fashion/Outfit": {

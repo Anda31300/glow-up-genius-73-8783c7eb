@@ -17,27 +17,36 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
   const examples = [
     {
       id: 1,
-      category: "Portrait",
+      category: "Selfie/Portrait",
+      subCategory: "Face",
+      derivatives: ["Social Media", "LinkedIn"],
       before: portraitBefore,
       after: portraitAfter,
-      score: 92,
-      improvements: ["✨ Lumière studio parfaite", "📐 Angle flatté optimisé", "🎨 Couleurs éclatantes"]
+      scoreBefore: 6.5,
+      scoreAfter: 8.5,
+      improvements: ["Enhanced natural lighting on face", "Better skin tone balance", "Improved sharpness and clarity", "Professional subtle color grading"]
     },
     {
       id: 2,
-      category: "Paysage",
+      category: "Nature/Landscape",
+      subCategory: "Full View",
+      derivatives: ["Travel", "Social Media"],
       before: landscapeBefore,
       after: landscapeAfter,
-      score: 95,
-      improvements: ["🌅 Lumière golden hour", "🎯 Horizon parfaitement nivelé", "💎 Détails cristallins"]
+      scoreBefore: 7.0,
+      scoreAfter: 9.2,
+      improvements: ["Enhanced color vibrancy", "Reduced haze for clarity", "Improved natural contrast", "Warmer golden tones"]
     },
     {
       id: 3,
-      category: "Produit",
+      category: "Products",
+      subCategory: "Full Product",
+      derivatives: ["Marketplace", "E-commerce"],
       before: productBefore,
       after: productAfter,
-      score: 90,
-      improvements: ["💡 Éclairage professionnel", "🎯 Focus ultra-précis", "🏆 Qualité e-commerce"]
+      scoreBefore: 6.0,
+      scoreAfter: 8.8,
+      improvements: ["Better exposure showing details", "Improved angle for appeal", "Cleaner background presentation", "Professional lighting enhancement"]
     }
   ];
 
@@ -54,17 +63,27 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
         <div className="space-y-8 py-4">
           {examples.map((example) => (
             <div key={example.id} className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold">{example.category}</h3>
-                <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full">
-                  <Star className="w-4 h-4 text-primary fill-primary" />
-                  <span className="font-bold text-primary">{example.score}/100</span>
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="space-y-1">
+                  <h3 className="text-xl font-semibold">{example.category}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                      {example.subCategory}
+                    </span>
+                    {example.derivatives.map((deriv, i) => (
+                      <span key={i} className="text-xs bg-secondary/10 text-secondary px-2 py-1 rounded">
+                        {deriv}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-muted-foreground">Avant</p>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    Avant (Score: {example.scoreBefore}/10)
+                  </p>
                   <div className="relative aspect-video rounded-lg overflow-hidden border-2 border-border">
                     <img 
                       src={example.before} 
@@ -75,7 +94,9 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-primary">Après amélioration AI</p>
+                  <p className="text-sm font-medium text-primary">
+                    Après amélioration AI (Score: {example.scoreAfter}/10)
+                  </p>
                   <div className="relative aspect-video rounded-lg overflow-hidden border-2 border-primary shadow-coral">
                     <img 
                       src={example.after} 
@@ -88,13 +109,14 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
 
               <div className="space-y-2">
                 <p className="text-sm font-semibold">Améliorations appliquées:</p>
-                <ul className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {example.improvements.map((improvement, idx) => (
                     <li 
                       key={idx}
-                      className="text-sm px-3 py-2 bg-primary/5 border border-primary/20 rounded-lg"
+                      className="text-sm px-3 py-2 bg-primary/5 border border-primary/20 rounded-lg flex items-start gap-2"
                     >
-                      ✨ {improvement}
+                      <span className="text-primary mt-0.5">✓</span>
+                      <span>{improvement}</span>
                     </li>
                   ))}
                 </ul>

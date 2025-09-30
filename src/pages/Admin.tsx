@@ -9,6 +9,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft } from "lucide-react";
+import UsersManagement from "@/components/admin/UsersManagement";
+import GiftCardsManagement from "@/components/admin/GiftCardsManagement";
+import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -190,30 +193,15 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="users">
-            <Card className="p-12 text-center">
-              <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">
-                Gestion des utilisateurs à implémenter
-              </p>
-            </Card>
+            <UsersManagement />
           </TabsContent>
 
           <TabsContent value="gifts">
-            <Card className="p-12 text-center">
-              <Gift className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">
-                Gestion des gift cards à implémenter
-              </p>
-            </Card>
+            <GiftCardsManagement />
           </TabsContent>
 
           <TabsContent value="promos">
-            <Card className="p-12 text-center">
-              <Tag className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground">
-                Gestion des promo codes à implémenter
-              </p>
-            </Card>
+            <PromoCodesManagement />
           </TabsContent>
         </Tabs>
       </main>

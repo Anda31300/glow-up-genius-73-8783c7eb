@@ -69,15 +69,15 @@ serve(async (req) => {
     const variations = [
       {
         name: "Professional",
-        prompt: `Transform this ${category} - ${subCategory} with PROFESSIONAL quality: ${advice || 'Perfect studio lighting, optimal angle, crystal clarity, vibrant professional colors'}. Ultra high resolution.`
+        prompt: `Improve this ${category} - ${subCategory} image with SUBTLE professional enhancements: ${advice || 'Better lighting, improved colors, enhanced clarity'}. IMPORTANT: Keep the same subject, same composition, same scene - only enhance the existing photo quality. Do NOT change objects or replace the scene.`
       },
       {
         name: "Artistic", 
-        prompt: `Transform this ${category} - ${subCategory} with ARTISTIC style: ${advice || 'Creative lighting effects, unique perspective, enhanced mood, artistic color grading'}. Ultra high resolution.`
+        prompt: `Improve this ${category} - ${subCategory} image with SUBTLE artistic style: ${advice || 'Creative lighting, enhanced mood, artistic color grading'}. IMPORTANT: Keep the same subject, same composition, same scene - only enhance the existing photo aesthetically. Do NOT change objects or replace the scene.`
       },
       {
         name: "Natural",
-        prompt: `Transform this ${category} - ${subCategory} with NATURAL enhancement: ${advice || 'Soft natural lighting, authentic colors, gentle improvements, realistic feel'}. Ultra high resolution.`
+        prompt: `Improve this ${category} - ${subCategory} image with SUBTLE natural enhancement: ${advice || 'Soft natural lighting, authentic colors, gentle improvements'}. IMPORTANT: Keep the same subject, same composition, same scene - only improve photo quality naturally. Do NOT change objects or replace the scene.`
       }
     ];
 
@@ -108,13 +108,17 @@ serve(async (req) => {
 
       if (!aiResponse.ok) {
         const errorText = await aiResponse.text();
-        throw new Error(`AI error for ${variation.name}: ${errorText}`);
+        console.error(`AI error for ${variation.name}:`, aiResponse.status, errorText);
+        throw new Error(`AI error for ${variation.name}: ${aiResponse.status} - ${errorText}`);
       }
 
       const aiData = await aiResponse.json();
+      console.log(`AI response for ${variation.name}:`, JSON.stringify(aiData).substring(0, 200));
+      
       const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
       
       if (!imageUrl) {
+        console.error(`No image in response for ${variation.name}:`, JSON.stringify(aiData));
         throw new Error(`No image returned for ${variation.name}`);
       }
 
