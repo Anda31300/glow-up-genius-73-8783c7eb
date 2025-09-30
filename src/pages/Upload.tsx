@@ -25,7 +25,7 @@ const Upload = () => {
 
   // No auth check needed anymore
 
-  // Safety fallback: auto-unblock analyzing after 35s
+  // Safety fallback: auto-unblock analyzing after 60s
   useEffect(() => {
     if (step === 'analyzing' && analyzing) {
       const id = setTimeout(() => {
@@ -33,7 +33,7 @@ const Upload = () => {
         setAnalyzing(false);
         setStep('category');
         toast.error(t('upload.errors.timeout'));
-      }, 35000);
+      }, 60000);
       return () => clearTimeout(id);
     }
   }, [step, analyzing, t]);
@@ -60,9 +60,9 @@ const Upload = () => {
       console.log('Starting image analysis...');
       console.log('Calling analyze-image function...');
       
-      // Abort after 30s to get faster feedback
+      // Abort after 55s to allow AI analysis to complete
       const controller = new AbortController();
-      const abortId = setTimeout(() => controller.abort(), 30000);
+      const abortId = setTimeout(() => controller.abort(), 55000);
 
       // Support both data URLs and raw base64 strings
       const payloadBase64 = imageData.includes(',') ? imageData.split(',')[1] : imageData;
