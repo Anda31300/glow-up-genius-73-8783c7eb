@@ -44,15 +44,30 @@ const BeforeAfter = () => {
   };
 
   const downloadImage = () => {
+    const url =
+      historyData?.chosen_improved_url ||
+      historyData?.final_image ||
+      historyData?.finalImage ||
+      historyData?.enhanced_image_url ||
+      (historyData?.all_generated_images?.length
+        ? historyData.all_generated_images[
+            historyData.all_generated_images.length - 1
+          ]?.url
+        : undefined);
+
+    if (!url) {
+      toast.error("Aucune image finale trouvée.");
+      return;
+    }
+
     const link = document.createElement('a');
-    link.href = historyData.chosen_improved_url;
+    link.href = url;
     link.download = `glowrate-enhanced-${Date.now()}.jpg`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     toast.success("Image téléchargée !");
   };
-
   const shareToSocial = async () => {
     const description = `J'ai amélioré ma photo en un clic grâce à #GlowRate 🚀✨`;
     const shareUrl = window.location.href;
@@ -109,7 +124,16 @@ const BeforeAfter = () => {
   if (!historyData) return null;
 
   const improvements = historyData.iteration_scores?.length || 1;
-  const scoreImprovement = historyData.final_score - historyData.score_original;
+  const finalScore = historyData?.final_score ?? historyData?.finalScore ?? historyData?.iteration_scores?.[historyData.iteration_scores.length - 1];
+  const scoreImprovement = (typeof finalScore === 'number' ? finalScore : 0) - (historyData?.score_original ?? 0);
+  const enhancedUrl =
+    historyData?.chosen_improved_url ||
+    historyData?.final_image ||
+    historyData?.finalImage ||
+    historyData?.enhanced_image_url ||
+    (historyData?.all_generated_images && historyData.all_generated_images.length > 0
+      ? historyData.all_generated_images[historyData.all_generated_images.length - 1]?.url
+      : undefined);
 
   return (
     <div className="min-h-screen bg-background pb-20">
