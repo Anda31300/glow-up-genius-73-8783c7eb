@@ -14,8 +14,6 @@ export const useAuth = () => {
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
-        setLoading(false);
-        setInitialized(true);
         console.log('[useAuth] onAuthStateChange:', event, 'hasSession:', !!session);
       }
     );
