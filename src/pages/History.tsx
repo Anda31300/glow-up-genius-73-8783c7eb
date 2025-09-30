@@ -59,13 +59,14 @@ const History = () => {
       const pending = getPendingHistory();
       setPendingHistory(pending);
 
-      // Load from DB if backend is up
+      // Load from DB if backend is up (excluding heavy image data)
       if (backendUp && user) {
         const { data, error } = await supabase
           .from("history")
-          .select("*")
+          .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url")
           .eq("user_id", user.id)
-          .order("created_at", { ascending: false });
+          .order("created_at", { ascending: false })
+          .limit(50);
 
         if (error) throw error;
         setHistory(data || []);
@@ -111,6 +112,28 @@ const History = () => {
       toast.error("Échec de la synchronisation");
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const loadVariants = async (historyId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('history')
+        .select('all_generated_images, improved_images')
+        .eq('id', historyId)
+        .single();
+
+      if (error) throw error;
+      
+      // Update the history item with the variants
+      setHistory(prev => prev.map(item => 
+        item.id === historyId 
+          ? { ...item, all_generated_images: data.all_generated_images, improved_images: data.improved_images }
+          : item
+      ));
+    } catch (error) {
+      console.error("Error loading variants:", error);
+      toast.error("Impossible de charger les variantes");
     }
   };
 
@@ -292,11 +315,19 @@ const History = () => {
                       </div>
 
                       {hasVariants && (
-                        <Collapsible open={isOpen} onOpenChange={(open) => setExpandedItems(prev => ({ ...prev, [item.id]: open }))}>
+                        <Collapsible 
+                          open={isOpen} 
+                          onOpenChange={(open) => {
+                            setExpandedItems(prev => ({ ...prev, [item.id]: open }));
+                            if (open && !item.all_generated_images && !item.improved_images) {
+                              loadVariants(item.id);
+                            }
+                          }}
+                        >
                           <CollapsibleTrigger asChild>
                             <Button variant="outline" className="w-full">
                               {isOpen ? <ChevronUp className="w-4 h-4 mr-2" /> : <ChevronDown className="w-4 h-4 mr-2" />}
-                              {isOpen ? 'Masquer' : 'Voir'} les variantes ({variants.length})
+                              {isOpen ? 'Masquer' : 'Voir'} les variantes {variants.length > 0 && `(${variants.length})`}
                             </Button>
                           </CollapsibleTrigger>
                           <CollapsibleContent className="mt-4">

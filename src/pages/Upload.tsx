@@ -101,6 +101,46 @@ const Upload = () => {
 
       console.log('Analysis complete!');
       
+      // Upload image to Storage first
+      let imageUrl = imageData; // Fallback to base64 if upload fails
+      if (backendUp && user) {
+        try {
+          // Extract base64 data
+          const base64Data = imageData.split(',')[1];
+          const byteCharacters = atob(base64Data);
+          const byteNumbers = new Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          const blob = new Blob([byteArray], { type: 'image/jpeg' });
+          
+          // Generate unique filename
+          const timestamp = Date.now();
+          const randomStr = Math.random().toString(36).substring(7);
+          const filename = `${user.id}/original-${timestamp}-${randomStr}.jpg`;
+          
+          // Upload to Storage
+          const { data: uploadData, error: uploadError } = await supabase.storage
+            .from('generated-images')
+            .upload(filename, blob, {
+              contentType: 'image/jpeg',
+              cacheControl: '3600',
+              upsert: false
+            });
+          
+          if (!uploadError && uploadData) {
+            const { data: { publicUrl } } = supabase.storage
+              .from('generated-images')
+              .getPublicUrl(filename);
+            imageUrl = publicUrl;
+            console.log('[Upload] Image uploaded to Storage:', imageUrl);
+          }
+        } catch (uploadErr) {
+          console.warn('[Upload] Failed to upload image to Storage:', uploadErr);
+        }
+      }
+
       // Save to history (DB or localStorage fallback)
       let historyId = 'temp-' + Date.now();
       if (backendUp && user) {
@@ -108,7 +148,7 @@ const Upload = () => {
           const { data: insertData, error } = await Promise.race([
             supabase.from('history').insert({
               user_id: user.id,
-              image_url: imageData,
+              image_url: imageUrl,
               category: cat,
               sub_category: subCat,
               score_original: data.score,

@@ -262,6 +262,56 @@ The final image should clearly show that EVERY instruction was followed.`;
 
     console.log(`Successfully generated ${enhancedImages.length} variations`);
 
+    // Upload images to Storage and get URLs
+    const uploadedImages = [];
+    for (const img of enhancedImages) {
+      try {
+        // Extract base64 data from data URL
+        const base64Data = img.imageUrl.split(',')[1];
+        const buffer = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+        
+        // Generate unique filename
+        const timestamp = Date.now();
+        const randomStr = Math.random().toString(36).substring(7);
+        const filename = `${user.id}/${timestamp}-${randomStr}.png`;
+        
+        // Upload to Storage
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from('generated-images')
+          .upload(filename, buffer, {
+            contentType: 'image/png',
+            cacheControl: '3600',
+            upsert: false
+          });
+        
+        if (uploadError) {
+          console.error('Storage upload error:', uploadError);
+          continue;
+        }
+        
+        // Get public URL
+        const { data: { publicUrl } } = supabase.storage
+          .from('generated-images')
+          .getPublicUrl(filename);
+        
+        uploadedImages.push({
+          name: img.name,
+          url: publicUrl,
+          model: img.model
+        });
+        
+        console.log(`Uploaded image to Storage: ${publicUrl}`);
+      } catch (uploadErr) {
+        console.error('Error uploading image:', uploadErr);
+        // Fallback to base64 if upload fails
+        uploadedImages.push({
+          name: img.name,
+          url: img.imageUrl,
+          model: img.model
+        });
+      }
+    }
+
     // Deduct credits if not admin
     if (!isAdmin) {
       await supabase
@@ -272,11 +322,7 @@ The final image should clearly show that EVERY instruction was followed.`;
 
     return new Response(
       JSON.stringify({ 
-        enhancedImages: enhancedImages.map(img => ({
-          name: img.name,
-          url: img.imageUrl,
-          model: img.model
-        }))
+        enhancedImages: uploadedImages
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
