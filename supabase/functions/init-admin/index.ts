@@ -28,18 +28,29 @@ serve(async (req) => {
     // Check if admin already exists
     const { data: existingProfile } = await supabase
       .from("profiles")
-      .select("id")
+      .select("id, email")
       .eq("email", adminEmail)
       .single();
 
     if (existingProfile) {
+      // Update password for existing admin
+      const { error: updateError } = await supabase.auth.admin.updateUserById(
+        existingProfile.id,
+        { password: adminPassword }
+      );
+
+      if (updateError) throw updateError;
+
       return new Response(
-        JSON.stringify({ message: "Admin account already exists" }),
+        JSON.stringify({ 
+          message: "Admin password updated successfully",
+          email: adminEmail,
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Create admin user
+    // Create new admin user
     const { data: authData, error: authError } = await supabase.auth.admin.createUser({
       email: adminEmail,
       password: adminPassword,
