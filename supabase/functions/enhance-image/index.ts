@@ -108,7 +108,7 @@ serve(async (req) => {
         if (!imageUrl) throw new Error(`No image returned for Nano Banana ${num}`);
 
         return {
-          name: `Nano Banana ${num}`,
+          name: `Variante #${num}`,
           imageUrl,
           model: 'nano_banana'
         };
@@ -148,7 +148,7 @@ serve(async (req) => {
         if (!imageUrl) throw new Error(`No image returned for Qwen Edit ${num}`);
 
         return {
-          name: `Qwen Edit ${num}`,
+          name: `Variante #${num + 2}`,
           imageUrl,
           model: 'qwen_edit'
         };
@@ -199,7 +199,7 @@ serve(async (req) => {
         if (!imageUrl) throw new Error(`No image returned for ${selectedModel} ${num}`);
 
         return {
-          name: `${isNanoBanana ? 'Nano Banana' : 'Qwen Edit'} ${num}`,
+          name: `Variante #${num}`,
           imageUrl,
           model: selectedModel
         };
