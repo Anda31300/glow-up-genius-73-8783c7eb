@@ -8,6 +8,7 @@ import { EnhancementFlow } from "@/components/EnhancementFlow";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
@@ -15,6 +16,7 @@ import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 const Upload = () => {
   const navigate = useNavigate();
   const { user, initialized } = useAuth();
+  const { t } = useLanguage();
   const [step, setStep] = useState<'upload' | 'category' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
   const [category, setCategory] = useState("");
@@ -25,10 +27,10 @@ const Upload = () => {
 
   useEffect(() => {
     if (initialized && !user) {
-      toast.error("Please sign in to use this feature");
+      toast.error(t('upload.errors.signInRequired'));
       navigate("/auth");
     }
-  }, [user, initialized, navigate]);
+  }, [user, initialized, navigate, t]);
 
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
@@ -53,7 +55,7 @@ const Upload = () => {
       const { data: sessionData } = await supabase.auth.getSession();
       const accessToken = sessionData.session?.access_token;
       if (!accessToken) {
-        toast.error("Session expirée. Veuillez vous reconnecter.");
+        toast.error(t('upload.errors.sessionExpired'));
         setStep('upload');
         return;
       }
@@ -95,11 +97,11 @@ const Upload = () => {
 
       setResult({ ...data, historyId: historyData.id });
       setStep('result');
-      toast.success("Analysis complete!");
+      toast.success(t('upload.success.analysisComplete'));
 
     } catch (error: any) {
       console.error('Analysis error:', error);
-      toast.error(error.message || "Failed to analyze image");
+      toast.error(error.message || t('upload.errors.analysisFailed'));
       setStep('category');
     } finally {
       setAnalyzing(false);
@@ -144,16 +146,16 @@ const Upload = () => {
       <main className="container py-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold mb-2">
-            {step === 'upload' && "Upload Your Image"}
-            {step === 'category' && "Select Category"}
-            {step === 'analyzing' && "Analyzing..."}
-            {step === 'result' && "Your Results"}
+            {step === 'upload' && t('upload.title.upload')}
+            {step === 'category' && t('upload.title.category')}
+            {step === 'analyzing' && t('upload.title.analyzing')}
+            {step === 'result' && t('upload.title.result')}
           </h1>
           <p className="text-muted-foreground">
-            {step === 'upload' && "Get instant AI-powered analysis"}
-            {step === 'category' && "Help us understand your image"}
-            {step === 'analyzing' && "AI is reviewing your image"}
-            {step === 'result' && `Score: ${result?.score}/10`}
+            {step === 'upload' && t('upload.subtitle.upload')}
+            {step === 'category' && t('upload.subtitle.category')}
+            {step === 'analyzing' && t('upload.subtitle.analyzing')}
+            {step === 'result' && `${t('upload.result.score')}: ${result?.score}/10`}
           </p>
         </div>
 
@@ -180,9 +182,9 @@ const Upload = () => {
               <Sparkles className="w-10 h-10 text-primary" />
             </div>
             <div>
-              <h3 className="text-xl font-semibold mb-2">AI Analysis in Progress</h3>
+              <h3 className="text-xl font-semibold mb-2">{t('upload.analyzing.title')}</h3>
               <p className="text-muted-foreground">
-                Our AI is carefully analyzing your {category} image...
+                {t('upload.analyzing.description')} {category} {t('upload.analyzing.imageSuffix')}
               </p>
             </div>
             <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
@@ -194,7 +196,7 @@ const Upload = () => {
             <Card className="p-8 space-y-6">
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-2xl font-bold">Score</h3>
+                  <h3 className="text-2xl font-bold">{t('upload.result.score')}</h3>
                   <p className="text-muted-foreground">{category} • {subCategory}</p>
                 </div>
                 <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
@@ -203,7 +205,7 @@ const Upload = () => {
               </div>
 
               <div className="mb-6">
-                <h4 className="font-semibold mb-3">Image originale</h4>
+                <h4 className="font-semibold mb-3">{t('upload.result.originalImage')}</h4>
                 <img 
                   src={imageData} 
                   alt="Original" 
@@ -213,13 +215,13 @@ const Upload = () => {
 
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-semibold mb-2">Explanation</h4>
+                  <h4 className="font-semibold mb-2">{t('upload.result.explanation')}</h4>
                   <p className="text-muted-foreground">{result.explanation}</p>
                 </div>
 
                 {result.advice && (
                   <div>
-                    <h4 className="font-semibold mb-2">Improvement Tips</h4>
+                    <h4 className="font-semibold mb-2">{t('upload.result.tips')}</h4>
                     <p className="text-muted-foreground">{result.advice}</p>
                   </div>
                 )}
@@ -230,7 +232,7 @@ const Upload = () => {
                 className="w-full mb-4"
                 onClick={handleReset}
               >
-                Analyser une autre photo
+                {t('upload.result.analyzeAnother')}
               </Button>
 
               <EnhancementFlow

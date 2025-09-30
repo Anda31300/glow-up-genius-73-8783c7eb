@@ -8,17 +8,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import type { Language } from "@/lib/translations";
 
 const Settings = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t, setLanguage } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState({
     username: "",
-    language: "fr",
+    language: "en" as Language,
     country: ""
   });
 
@@ -40,7 +43,7 @@ const Settings = () => {
 
       setProfile({
         username: data.username || "",
-        language: data.language || "fr",
+        language: (data.language as Language) || "en",
         country: data.country || ""
       });
     } catch (error: any) {
@@ -58,10 +61,11 @@ const Settings = () => {
 
       if (error) throw error;
 
-      toast.success("Paramètres sauvegardés !");
+      setLanguage(profile.language);
+      toast.success(t('settings.success'));
     } catch (error: any) {
       console.error('Error saving settings:', error);
-      toast.error("Erreur lors de la sauvegarde");
+      toast.error(t('settings.error'));
     } finally {
       setLoading(false);
     }
@@ -83,31 +87,31 @@ const Settings = () => {
       </header>
       
       <main className="container py-8 max-w-2xl">
-        <h1 className="text-3xl font-bold mb-6">Paramètres</h1>
+        <h1 className="text-3xl font-bold mb-6">{t('settings.title')}</h1>
         
         <Card className="p-6 space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="username">Nom d'utilisateur</Label>
+            <Label htmlFor="username">{t('settings.username')}</Label>
             <Input
               id="username"
               value={profile.username}
               onChange={(e) => setProfile({ ...profile, username: e.target.value })}
-              placeholder="Votre nom d'utilisateur"
+              placeholder={t('settings.usernamePlaceholder')}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="language">Langue</Label>
+            <Label htmlFor="language">{t('settings.language')}</Label>
             <Select
               value={profile.language}
-              onValueChange={(value) => setProfile({ ...profile, language: value })}
+              onValueChange={(value) => setProfile({ ...profile, language: value as Language })}
             >
               <SelectTrigger id="language">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="fr">🇫🇷 Français</SelectItem>
                 <SelectItem value="en">🇬🇧 English</SelectItem>
+                <SelectItem value="fr">🇫🇷 Français</SelectItem>
                 <SelectItem value="es">🇪🇸 Español</SelectItem>
                 <SelectItem value="de">🇩🇪 Deutsch</SelectItem>
               </SelectContent>
@@ -115,12 +119,12 @@ const Settings = () => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="country">Pays</Label>
+            <Label htmlFor="country">{t('settings.country')}</Label>
             <Input
               id="country"
               value={profile.country}
               onChange={(e) => setProfile({ ...profile, country: e.target.value })}
-              placeholder="France"
+              placeholder={t('settings.countryPlaceholder')}
             />
           </div>
 
@@ -130,7 +134,7 @@ const Settings = () => {
             className="w-full gradient-hero text-white"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
-            Sauvegarder
+            {t('settings.saveButton')}
           </Button>
         </Card>
       </main>

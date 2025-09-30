@@ -1,15 +1,17 @@
 import { Home, Upload, History, User } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const MobileNav = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useLanguage();
   
   const navItems = [
-    { icon: Home, label: "Home", path: "/" },
-    { icon: Upload, label: "Upload", path: "/upload" },
-    { icon: History, label: "History", path: "/history" },
-    { icon: User, label: "Profile", path: "/profile" },
+    { icon: Home, label: t('nav.home'), path: "/" },
+    { icon: Upload, label: t('nav.upload'), path: "/upload" },
+    { icon: History, label: t('nav.history'), path: "/history" },
+    { icon: User, label: t('nav.profile'), path: "/profile" },
   ];
   
   return (

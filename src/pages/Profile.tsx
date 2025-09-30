@@ -6,12 +6,14 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { User, Settings, CreditCard, LogIn, LogOut, Crown, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, loading, signOut } = useAuth();
+  const { t } = useLanguage();
   const [profile, setProfile] = useState<any>(null);
 
   useEffect(() => {
@@ -38,9 +40,11 @@ const Profile = () => {
   };
 
   const handleSignOut = async () => {
-    await signOut();
-    toast.success("Signed out successfully");
-    navigate("/");
+    if (window.confirm(t('profile.logoutConfirm'))) {
+      await signOut();
+      toast.success(t('profile.logout'));
+      navigate("/");
+    }
   };
 
   if (loading) {
@@ -60,7 +64,7 @@ const Profile = () => {
       </header>
       
       <main className="container py-8 space-y-6">
-        <h1 className="text-3xl font-bold">Profile</h1>
+        <h1 className="text-3xl font-bold">{t('profile.title')}</h1>
         
         {!user ? (
           <Card className="p-8 text-center space-y-4">
@@ -91,12 +95,12 @@ const Profile = () => {
                   <User className="w-10 h-10 text-primary" />
                 </div>
                 <div className="flex-1">
-                  <h2 className="text-2xl font-bold">{profile?.username || 'User'}</h2>
+                  <h2 className="text-2xl font-bold">{profile?.username || t('nav.profile')}</h2>
                   <p className="text-muted-foreground">{user.email}</p>
                   <div className="flex items-center gap-2 mt-2">
                     <Crown className="w-4 h-4 text-primary" />
                     <span className="text-sm font-medium capitalize">
-                      {profile?.subscription_status || 'freemium'} Plan
+                      {profile?.subscription_status || 'freemium'}
                     </span>
                   </div>
                 </div>
@@ -104,15 +108,19 @@ const Profile = () => {
 
               <div className="grid grid-cols-2 gap-4 pt-4 border-t">
                 <div>
-                  <p className="text-sm text-muted-foreground">Credits</p>
+                  <p className="text-sm text-muted-foreground">{t('profile.credits')}</p>
                   <p className="text-2xl font-bold text-primary">{profile?.credits || 0}</p>
+                  <p className="text-xs text-muted-foreground">{t('profile.creditsRemaining')}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Ratings This Month</p>
-                  <p className="text-2xl font-bold text-secondary">
-                    {profile?.ratings_this_month || 0}
-                    {profile?.subscription_status === 'freemium' && '/5'}
-                  </p>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => navigate("/plans")}
+                  >
+                    {t('profile.buyCredits')}
+                  </Button>
                 </div>
               </div>
             </Card>
@@ -124,7 +132,7 @@ const Profile = () => {
                 onClick={() => navigate("/settings")}
               >
                 <Settings className="w-4 h-4 mr-2" />
-                Settings
+                {t('profile.settings')}
               </Button>
 
               {profile?.role === 'admin' && (
@@ -137,15 +145,6 @@ const Profile = () => {
                   Admin Panel
                 </Button>
               )}
-              
-              <Button 
-                variant="outline" 
-                className="w-full justify-start"
-                onClick={() => navigate("/plans")}
-              >
-                <CreditCard className="w-4 h-4 mr-2" />
-                Subscription Plans
-              </Button>
 
               <Button 
                 variant="outline" 
@@ -153,7 +152,7 @@ const Profile = () => {
                 onClick={handleSignOut}
               >
                 <LogOut className="w-4 h-4 mr-2" />
-                Sign Out
+                {t('profile.logout')}
               </Button>
             </div>
           </>

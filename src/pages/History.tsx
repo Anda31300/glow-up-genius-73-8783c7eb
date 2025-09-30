@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Clock, Star, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
@@ -24,12 +25,13 @@ interface HistoryItem {
 const History = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!authLoading && !user) {
-      toast.error("Please sign in to view history");
+      toast.error(t('upload.errors.signInRequired'));
       navigate("/auth");
       return;
     }
@@ -37,7 +39,7 @@ const History = () => {
     if (user) {
       loadHistory();
     }
-  }, [user, authLoading, navigate]);
+  }, [user, authLoading, navigate, t]);
 
   const loadHistory = async () => {
     try {
@@ -52,7 +54,7 @@ const History = () => {
       setHistory(data || []);
     } catch (error: any) {
       console.error('Error loading history:', error);
-      toast.error("Failed to load history");
+      toast.error(t('history.title'));
     } finally {
       setLoading(false);
     }
@@ -74,13 +76,14 @@ const History = () => {
       </header>
       
       <main className="container py-8">
-        <h1 className="text-3xl font-bold mb-6">Historique</h1>
+        <h1 className="text-3xl font-bold mb-6">{t('history.title')}</h1>
         
         {history.length === 0 ? (
           <Card className="p-12 text-center">
             <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">{t('history.empty')}</h3>
             <p className="text-muted-foreground">
-              Votre historique d'analyses apparaîtra ici
+              {t('history.emptyDescription')}
             </p>
           </Card>
         ) : (
@@ -90,7 +93,7 @@ const History = () => {
                 <div className="flex flex-col md:flex-row gap-6">
                   <div className="md:w-1/3 space-y-4">
                     <div className="space-y-2">
-                      <p className="text-sm text-muted-foreground">Original</p>
+                      <p className="text-sm text-muted-foreground">{t('beforeAfter.before')}</p>
                       <img 
                         src={item.image_url} 
                         alt="Original" 
@@ -100,7 +103,7 @@ const History = () => {
                     
                     {item.chosen_improved_url && (
                       <div className="space-y-2">
-                        <p className="text-sm text-primary font-medium">Améliorée par AI</p>
+                        <p className="text-sm text-primary font-medium">{t('beforeAfter.after')}</p>
                         <img 
                           src={item.chosen_improved_url} 
                           alt="Enhanced" 
@@ -124,13 +127,13 @@ const History = () => {
 
                     <div className="space-y-3">
                       <div>
-                        <h4 className="font-semibold mb-1">Explication</h4>
+                        <h4 className="font-semibold mb-1">{t('upload.result.explanation')}</h4>
                         <p className="text-sm text-muted-foreground">{item.explanation}</p>
                       </div>
 
                       {item.advice && (
                         <div>
-                          <h4 className="font-semibold mb-1">Conseils d'amélioration</h4>
+                          <h4 className="font-semibold mb-1">{t('upload.result.tips')}</h4>
                           <p className="text-sm text-muted-foreground">{item.advice}</p>
                         </div>
                       )}

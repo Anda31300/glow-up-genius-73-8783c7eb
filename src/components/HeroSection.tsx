@@ -2,10 +2,12 @@ import { ArrowRight, Sparkles, Zap, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import ExamplesSection from "./ExamplesSection";
 
 const HeroSection = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [showExamples, setShowExamples] = useState(false);
   
   return (
@@ -20,17 +22,17 @@ const HeroSection = () => {
       <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8">
         <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-full">
           <Sparkles className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium text-primary">Powered by AI</span>
+          <span className="text-sm font-medium text-primary">{t('hero.badge')}</span>
         </div>
         
         <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-          Your <span className="text-primary">AI Image Coach</span>
+          {t('hero.title')} <span className="text-primary">{t('hero.titleHighlight')}</span>
           <br />
-          & One-Tap Enhancer
+          {t('hero.titleLine2')}
         </h1>
         
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-          Get instant AI-powered ratings, personalized tips, and magical one-tap enhancements for any image
+          {t('hero.subtitle')}
         </p>
         
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
@@ -39,7 +41,7 @@ const HeroSection = () => {
             className="gradient-hero text-white font-semibold px-8 py-6 text-lg shadow-elegant hover:shadow-coral transition-smooth group"
             onClick={() => navigate("/upload")}
           >
-            Start Rating Now
+            {t('hero.startButton')}
             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-smooth" />
           </Button>
           
@@ -49,7 +51,7 @@ const HeroSection = () => {
             className="border-2 font-semibold px-8 py-6 text-lg"
             onClick={() => setShowExamples(true)}
           >
-            View Examples
+            {t('hero.examplesButton')}
           </Button>
         </div>
         
@@ -58,18 +60,18 @@ const HeroSection = () => {
           {[
             {
               icon: Sparkles,
-              title: "AI Analysis",
-              description: "Get detailed insights on any image"
+              title: t('hero.features.analysis.title'),
+              description: t('hero.features.analysis.description')
             },
             {
               icon: Zap,
-              title: "One-Tap Magic",
-              description: "Enhance images instantly with AI"
+              title: t('hero.features.magic.title'),
+              description: t('hero.features.magic.description')
             },
             {
               icon: TrendingUp,
-              title: "Track Progress",
-              description: "See your improvements over time"
+              title: t('hero.features.progress.title'),
+              description: t('hero.features.progress.description')
             }
           ].map((feature, index) => {
             const Icon = feature.icon;
