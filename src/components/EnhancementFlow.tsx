@@ -181,7 +181,20 @@ export const EnhancementFlow = ({
           <h4 className="font-semibold mb-4 text-center">
             Choisissez votre version préférée
           </h4>
-          <div className={`grid ${enhancedImages.length === 4 ? 'md:grid-cols-2' : 'md:grid-cols-2'} gap-4`}>
+          <div className={`grid ${enhancedImages.length === 4 ? 'md:grid-cols-3' : 'md:grid-cols-3'} gap-4`}>
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-center text-muted-foreground">Original</p>
+              <div className="relative">
+                <img
+                  src={selectedImage || originalImageUrl}
+                  alt="Original"
+                  className="w-full rounded-lg border-2 border-border"
+                />
+                <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm px-3 py-1 rounded-full">
+                  <span className="text-sm font-bold">{iterationCount === 0 ? originalScore : currentScore}/10</span>
+                </div>
+              </div>
+            </div>
             {enhancedImages.map((image: any, idx: number) => (
               <div
                 key={idx}
