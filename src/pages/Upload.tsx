@@ -32,7 +32,7 @@ const Upload = () => {
     }
   } , [user, initialized, navigate, t]);
 
-  // Safety fallback: auto-unblock analyzing after 35s
+  // Safety fallback: auto-unblock analyzing after 60s
   useEffect(() => {
     if (step === 'analyzing' && analyzing) {
       const id = setTimeout(() => {
@@ -40,7 +40,7 @@ const Upload = () => {
         setAnalyzing(false);
         setStep('category');
         toast.error(t('upload.errors.timeout'));
-      }, 35000);
+      }, 60000);
       return () => clearTimeout(id);
     }
   }, [step, analyzing, t]);
@@ -77,9 +77,9 @@ const Upload = () => {
 
       console.log('Calling analyze-image function...');
       
-      // Abort after 25s to avoid indefinite hanging
+      // Abort after 55s to match edge function timeout (50s) + buffer
       const controller = new AbortController();
-      const abortId = setTimeout(() => controller.abort(), 25000);
+      const abortId = setTimeout(() => controller.abort(), 55000);
 
       // Support both data URLs and raw base64 strings
       const payloadBase64 = imageData.includes(',') ? imageData.split(',')[1] : imageData;
