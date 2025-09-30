@@ -4,7 +4,7 @@ import MobileNav from "@/components/MobileNav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Star, Loader2, RefreshCw } from "lucide-react";
+import { Clock, Star, Loader2, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
@@ -12,6 +12,7 @@ import { getPendingHistory, clearPendingByIds } from "@/lib/pendingQueue";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 interface HistoryItem {
   id: string;
@@ -24,6 +25,8 @@ interface HistoryItem {
   explanation: string;
   advice: string;
   chosen_improved_url: string | null;
+  all_generated_images?: any;
+  improved_images?: any;
 }
 
 const History = () => {
@@ -35,6 +38,7 @@ const History = () => {
   const [pendingHistory, setPendingHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -107,6 +111,23 @@ const History = () => {
       toast.error("Échec de la synchronisation");
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const selectVariant = async (historyId: string, variantUrl: string) => {
+    try {
+      const { error } = await supabase
+        .from('history')
+        .update({ chosen_improved_url: variantUrl })
+        .eq('id', historyId);
+
+      if (error) throw error;
+      
+      toast.success("Variante sélectionnée !");
+      navigate(`/before-after?id=${historyId}`);
+    } catch (error) {
+      console.error("Error selecting variant:", error);
+      toast.error("Impossible de sélectionner cette variante");
     }
   };
 
@@ -213,70 +234,118 @@ const History = () => {
               </Card>
             ))}
             
-            {history.map((item) => (
-              <Card key={item.id} className="p-6">
-                <div className="flex flex-col md:flex-row gap-6">
-                  <div className="md:w-1/3 space-y-4">
-                    <div className="space-y-2">
-                      <p className="text-sm text-muted-foreground">{t('beforeAfter.before')}</p>
-                      <img 
-                        src={item.image_url} 
-                        alt="Original" 
-                        className="w-full rounded-lg border-2 border-border"
-                      />
-                    </div>
-                    
-                    {item.chosen_improved_url && (
+            {history.map((item) => {
+              const variants = item.all_generated_images || item.improved_images || [];
+              const hasVariants = Array.isArray(variants) && variants.length > 0;
+              const isOpen = expandedItems[item.id] || false;
+
+              return (
+                <Card key={item.id} className="p-6">
+                  <div className="flex flex-col md:flex-row gap-6">
+                    <div className="md:w-1/3 space-y-4">
                       <div className="space-y-2">
-                        <p className="text-sm text-primary font-medium">{t('beforeAfter.after')}</p>
+                        <p className="text-sm text-muted-foreground">{t('beforeAfter.before')}</p>
                         <img 
-                          src={item.chosen_improved_url} 
-                          alt="Enhanced" 
-                          className="w-full rounded-lg border-2 border-primary shadow-coral"
+                          src={item.image_url} 
+                          alt="Original" 
+                          className="w-full rounded-lg border-2 border-border"
                         />
                       </div>
-                    )}
-                  </div>
-
-                  <div className="flex-1 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="text-xl font-bold">{item.category}</h3>
-                        <p className="text-sm text-muted-foreground">{item.sub_category}</p>
-                      </div>
-                      <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full">
-                        <Star className="w-4 h-4 text-primary fill-primary" />
-                        <span className="font-bold text-primary">{item.final_score || item.score_original}/10</span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <div>
-                        <h4 className="font-semibold mb-1">{t('upload.result.explanation')}</h4>
-                        <p className="text-sm text-muted-foreground">{item.explanation}</p>
-                      </div>
-
-                      {item.advice && (
-                        <div>
-                          <h4 className="font-semibold mb-1">{t('upload.result.tips')}</h4>
-                          <p className="text-sm text-muted-foreground">{item.advice}</p>
+                      
+                      {item.chosen_improved_url && (
+                        <div className="space-y-2">
+                          <p className="text-sm text-primary font-medium">{t('beforeAfter.after')}</p>
+                          <img 
+                            src={item.chosen_improved_url} 
+                            alt="Enhanced" 
+                            className="w-full rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
+                            onClick={() => navigate(`/before-after?id=${item.id}`)}
+                          />
                         </div>
                       )}
                     </div>
 
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(item.created_at).toLocaleDateString('fr-FR', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </p>
+                    <div className="flex-1 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="text-xl font-bold">{item.category}</h3>
+                          <p className="text-sm text-muted-foreground">{item.sub_category}</p>
+                        </div>
+                        <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full">
+                          <Star className="w-4 h-4 text-primary fill-primary" />
+                          <span className="font-bold text-primary">{item.final_score || item.score_original}/10</span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div>
+                          <h4 className="font-semibold mb-1">{t('upload.result.explanation')}</h4>
+                          <p className="text-sm text-muted-foreground">{item.explanation}</p>
+                        </div>
+
+                        {item.advice && (
+                          <div>
+                            <h4 className="font-semibold mb-1">{t('upload.result.tips')}</h4>
+                            <p className="text-sm text-muted-foreground">{item.advice}</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {hasVariants && (
+                        <Collapsible open={isOpen} onOpenChange={(open) => setExpandedItems(prev => ({ ...prev, [item.id]: open }))}>
+                          <CollapsibleTrigger asChild>
+                            <Button variant="outline" className="w-full">
+                              {isOpen ? <ChevronUp className="w-4 h-4 mr-2" /> : <ChevronDown className="w-4 h-4 mr-2" />}
+                              {isOpen ? 'Masquer' : 'Voir'} les variantes ({variants.length})
+                            </Button>
+                          </CollapsibleTrigger>
+                          <CollapsibleContent className="mt-4">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                              {variants.map((variant: any, idx: number) => {
+                                const variantUrl = variant?.url || variant;
+                                return (
+                                  <div 
+                                    key={idx}
+                                    className="relative aspect-square cursor-pointer group"
+                                    onClick={() => selectVariant(item.id, variantUrl)}
+                                  >
+                                    <img 
+                                      src={variantUrl}
+                                      alt={`Variante ${idx + 1}`}
+                                      className="w-full h-full object-cover rounded-lg border-2 border-border group-hover:border-primary transition-all"
+                                    />
+                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all rounded-lg flex items-center justify-center">
+                                      <span className="text-white opacity-0 group-hover:opacity-100 font-semibold">
+                                        Sélectionner
+                                      </span>
+                                    </div>
+                                    {variant?.score && (
+                                      <div className="absolute top-2 right-2 bg-primary/90 px-2 py-1 rounded-full text-xs font-bold text-white">
+                                        {variant.score}/10
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </CollapsibleContent>
+                        </Collapsible>
+                      )}
+
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(item.created_at).toLocaleDateString('fr-FR', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
           </div>
         )}
       </main>
