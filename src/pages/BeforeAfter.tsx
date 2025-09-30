@@ -22,6 +22,26 @@ const BeforeAfter = () => {
     }
 
     loadHistoryData();
+
+    // Realtime subscription to update the "Après" image as soon as it's saved
+    const channel = supabase
+      .channel(`history-row-${historyId}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'history', filter: `id=eq.${historyId}` },
+        (payload) => {
+          // @ts-ignore - payload.new is present on UPDATE/INSERT
+          const updated = payload?.new;
+          if (updated) {
+            setHistoryData((prev: any) => ({ ...prev, ...updated }));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [historyId]);
 
   const loadHistoryData = async () => {
@@ -30,7 +50,7 @@ const BeforeAfter = () => {
         .from('history')
         .select('*')
         .eq('id', historyId)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       setHistoryData(data);
@@ -54,11 +74,17 @@ const BeforeAfter = () => {
     try {
       // Convert base64 data URL to blob
       let blob: Blob;
+      let extension = 'jpg';
       if (url.startsWith('data:')) {
+        const mimeMatch = url.match(/^data:(image\/[a-zA-Z+]+);base64,/);
+        const mime = mimeMatch?.[1] || 'image/jpeg';
+        extension = mime.split('/')[1].replace('+xml', '');
         const response = await fetch(url);
         blob = await response.blob();
       } else {
         const response = await fetch(url);
+        const contentType = response.headers.get('content-type') || 'image/jpeg';
+        extension = contentType.split('/')[1] || 'jpg';
         blob = await response.blob();
       }
 
@@ -66,7 +92,8 @@ const BeforeAfter = () => {
       const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = blobUrl;
-      link.download = `glowrate-enhanced-${Date.now()}.jpg`;
+      link.download = `glowrate-enhanced-${Date.now()}.${extension}`;
+      link.rel = 'noopener';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -243,6 +270,7 @@ const BeforeAfter = () => {
             <Button
               onClick={shareToSocial}
               className="gradient-hero text-white"
+              disabled={!enhancedUrl}
             >
               <Share2 className="w-4 h-4 mr-2" />
               Partager sur les réseaux
@@ -250,6 +278,7 @@ const BeforeAfter = () => {
             <Button
               onClick={downloadImage}
               variant="outline"
+              disabled={!enhancedUrl}
             >
               Télécharger l'image
             </Button>
