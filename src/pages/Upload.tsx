@@ -8,7 +8,7 @@ import { EnhancementFlow } from "@/components/EnhancementFlow";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { supabase } from "@/integrations/supabase/client";
+
 import { toast } from "sonner";
 import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 
@@ -67,25 +67,30 @@ const Upload = () => {
       // Support both data URLs and raw base64 strings
       const payloadBase64 = imageData.includes(',') ? imageData.split(',')[1] : imageData;
 
-      const { data, error } = await supabase.functions.invoke('analyze-image', {
-        body: {
+      const resp = await fetch('https://ckqnnzdwjujgiotknmsg.functions.supabase.co/analyze-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           imageBase64: payloadBase64,
           category: cat,
           subCategory: subCat,
           derivatives: derivs,
-          language: navigator.language.split('-')[0] || 'en'
-        },
+          language: navigator.language.split('-')[0] || 'en',
+        }),
         signal: controller.signal,
-      } as any);
+      });
+
+      if (!resp.ok) {
+        const errJson = await resp.json().catch(() => null);
+        const msg = errJson?.error || `Request failed (${resp.status})`;
+        throw new Error(msg);
+      }
+
+      const data = await resp.json();
 
       clearTimeout(abortId);
 
-      console.log('Analysis response:', { data, error });
-
-      if (error) {
-        console.error('API error:', error);
-        throw error;
-      }
+      console.log('Analysis response:', data);
 
       if (!data || !data.score) {
         throw new Error('Invalid response from analysis service');
