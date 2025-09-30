@@ -1,10 +1,13 @@
 import { useCallback, useState } from "react";
-import { Upload, Image as ImageIcon, X } from "lucide-react";
+import { Upload, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
-const UploadZone = () => {
-  const [preview, setPreview] = useState<string | null>(null);
+interface UploadZoneProps {
+  onUpload: (base64: string) => void;
+}
+
+const UploadZone = ({ onUpload }: UploadZoneProps) => {
   const [isDragging, setIsDragging] = useState(false);
   
   const handleFile = useCallback((file: File) => {
@@ -20,7 +23,8 @@ const UploadZone = () => {
     
     const reader = new FileReader();
     reader.onload = (e) => {
-      setPreview(e.target?.result as string);
+      const base64 = e.target?.result as string;
+      onUpload(base64);
       toast.success("Image uploaded successfully!");
     };
     reader.readAsDataURL(file);
@@ -39,36 +43,9 @@ const UploadZone = () => {
     if (file) handleFile(file);
   }, [handleFile]);
   
-  const clearPreview = () => {
-    setPreview(null);
-  };
-  
   return (
     <div className="w-full max-w-2xl mx-auto">
-      {preview ? (
-        <div className="relative rounded-2xl overflow-hidden shadow-elegant">
-          <img 
-            src={preview} 
-            alt="Preview" 
-            className="w-full h-auto object-contain max-h-96"
-          />
-          <Button
-            size="icon"
-            variant="destructive"
-            className="absolute top-4 right-4"
-            onClick={clearPreview}
-          >
-            <X className="w-4 h-4" />
-          </Button>
-          
-          <div className="p-6 space-y-4">
-            <Button className="w-full gradient-hero text-white font-semibold">
-              Analyze Image
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <label
+      <label
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
@@ -122,9 +99,8 @@ const UploadZone = () => {
             </div>
           </div>
         </label>
-      )}
-    </div>
-  );
-};
-
-export default UploadZone;
+      </div>
+    );
+  };
+  
+  export default UploadZone;
