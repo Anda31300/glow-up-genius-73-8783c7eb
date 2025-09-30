@@ -9,10 +9,14 @@ import History from "./pages/History";
 import Profile from "./pages/Profile";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import { useInitAdmin } from "./hooks/useInitAdmin";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  useInitAdmin();
+  
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -30,6 +34,7 @@ const App = () => (
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;

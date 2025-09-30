@@ -2,3 +2,6 @@ project_id = "ckqnnzdwjujgiotknmsg"
 
 [functions.analyze-image]
 verify_jwt = true
+
+[functions.init-admin]
+verify_jwt = false
