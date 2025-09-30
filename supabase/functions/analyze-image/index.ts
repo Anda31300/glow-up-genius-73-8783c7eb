@@ -105,9 +105,9 @@ serve(async (req) => {
       );
     }
 
-    // Check if user is admin or has ratings left
-    const isAdmin = profile.role === 'admin';
-    if (!isAdmin) {
+    // Check if user is admin or has ratings left (only if profile loaded)
+    const isAdmin = profile?.role === 'admin';
+    if (!isAdmin && profile) {
       if (profile.subscription_status === 'freemium' && profile.ratings_this_month >= 5) {
         return new Response(
           JSON.stringify({ error: 'Monthly rating limit reached. Please upgrade your plan.' }),
@@ -215,8 +215,8 @@ Respond in ${language || 'English'} with a JSON object containing:
     const result = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(content);
     console.log('Analysis result:', { score: result.score });
 
-    // Update user's ratings count if not admin
-    if (!isAdmin) {
+    // Update user's ratings count if not admin and profile available
+    if (!isAdmin && profile) {
       if (profile.subscription_status === 'freemium') {
         console.log('Updating ratings count for user...');
         await supabase
