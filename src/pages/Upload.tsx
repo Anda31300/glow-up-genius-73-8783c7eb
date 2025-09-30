@@ -30,9 +30,9 @@ const Upload = () => {
       toast.error(t('upload.errors.signInRequired'));
       navigate("/auth");
     }
-  }, [user, initialized, navigate, t]);
+  } , [user, initialized, navigate, t]);
 
-  // Safety fallback: auto-unblock analyzing after 65s
+  // Safety fallback: auto-unblock analyzing after 35s
   useEffect(() => {
     if (step === 'analyzing' && analyzing) {
       const id = setTimeout(() => {
@@ -40,7 +40,7 @@ const Upload = () => {
         setAnalyzing(false);
         setStep('category');
         toast.error(t('upload.errors.timeout'));
-      }, 65000);
+      }, 35000);
       return () => clearTimeout(id);
     }
   }, [step, analyzing, t]);
@@ -77,16 +77,14 @@ const Upload = () => {
 
       console.log('Calling analyze-image function...');
       
-      // Create a timeout promise
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('timeout')), 60000);
-      });
+      // Abort after 25s to avoid indefinite hanging
+      const controller = new AbortController();
+      const abortId = setTimeout(() => controller.abort(), 25000);
 
       // Support both data URLs and raw base64 strings
       const payloadBase64 = imageData.includes(',') ? imageData.split(',')[1] : imageData;
 
-      // Race between the API call and timeout
-      const apiPromise = supabase.functions.invoke('analyze-image', {
+      const { data, error } = await supabase.functions.invoke('analyze-image', {
         body: {
           imageBase64: payloadBase64,
           category: cat,
@@ -97,9 +95,10 @@ const Upload = () => {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
-      });
+        signal: controller.signal,
+      } as any);
 
-      const { data, error } = await Promise.race([apiPromise, timeoutPromise]) as any;
+      clearTimeout(abortId);
 
       console.log('Analysis response:', { data, error });
 
@@ -147,7 +146,9 @@ const Upload = () => {
       
       let errorMessage = t('upload.errors.analysisFailed');
       
-      if (error.message?.includes('Failed to fetch')) {
+      if (error.name === 'AbortError') {
+        errorMessage = t('upload.errors.timeout');
+      } else if (error.message?.includes('Failed to fetch')) {
         errorMessage = t('upload.errors.network');
       } else if (error.message?.includes('timeout')) {
         errorMessage = t('upload.errors.timeout');
