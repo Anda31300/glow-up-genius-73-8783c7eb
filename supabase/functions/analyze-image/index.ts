@@ -73,20 +73,37 @@ serve(async (req) => {
 
     // Check user's profile and credits
     console.log('Fetching user profile...');
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
+    
+    let profile;
+    try {
+      const { data, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
 
-    if (profileError || !profile) {
-      console.error('Profile error:', profileError?.message || 'No profile found');
+      if (profileError) {
+        console.error('Profile query error:', profileError);
+        throw new Error(`Database error: ${profileError.message}`);
+      }
+
+      if (!data) {
+        console.error('No profile found for user:', userId);
+        return new Response(
+          JSON.stringify({ error: 'Profile not found. Please sign out and sign in again.' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      profile = data;
+      console.log('Profile loaded:', { role: profile.role, subscription: profile.subscription_status, ratings: profile.ratings_this_month });
+    } catch (dbError: any) {
+      console.error('Database connection error:', dbError);
       return new Response(
-        JSON.stringify({ error: 'Profile not found' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ error: 'Database connection error. Please try again.' }),
+        { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-    console.log('Profile loaded:', { role: profile.role, subscription: profile.subscription_status, ratings: profile.ratings_this_month });
 
     // Check if user is admin or has ratings left
     const isAdmin = profile.role === 'admin';
@@ -126,27 +143,45 @@ Respond in ${language || 'English'} with a JSON object containing:
 
     // Call Gemini via Lovable AI
     console.log('Calling Lovable AI Gateway...');
-    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-pro',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: 'Please analyze this image and provide your rating.' },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-            ]
-          }
-        ],
-        temperature: 0
-      }),
-    });
+    
+    let aiResponse;
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 50000); // 50s timeout
+
+      aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'google/gemini-2.5-flash',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            {
+              role: 'user',
+              content: [
+                { type: 'text', text: 'Please analyze this image and provide your rating.' },
+                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+              ]
+            }
+          ]
+        }),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+    } catch (fetchError: any) {
+      console.error('AI Gateway fetch error:', fetchError);
+      if (fetchError.name === 'AbortError') {
+        return new Response(
+          JSON.stringify({ error: 'AI analysis timeout. Please try again with a smaller image.' }),
+          { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      throw new Error(`Failed to connect to AI service: ${fetchError.message}`);
+    }
 
     console.log('AI Response status:', aiResponse.status);
 

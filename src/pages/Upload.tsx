@@ -51,6 +51,8 @@ const Upload = () => {
     setAnalyzing(true);
     
     try {
+      console.log('Starting image analysis...');
+      
       // Ensure we have a valid auth session and pass the JWT explicitly
       const { data: sessionData } = await supabase.auth.getSession();
       const accessToken = sessionData.session?.access_token;
@@ -60,9 +62,17 @@ const Upload = () => {
         return;
       }
 
-      const { data, error } = await supabase.functions.invoke('analyze-image', {
+      console.log('Calling analyze-image function...');
+      
+      // Create a timeout promise
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Request timeout - please try again')), 60000);
+      });
+
+      // Race between the API call and timeout
+      const apiPromise = supabase.functions.invoke('analyze-image', {
         body: {
-          imageBase64: imageData.split(',')[1], // Remove data:image/...;base64, prefix
+          imageBase64: imageData.split(',')[1],
           category: cat,
           subCategory: subCat,
           derivatives: derivs,
@@ -73,7 +83,20 @@ const Upload = () => {
         },
       });
 
-      if (error) throw error;
+      const { data, error } = await Promise.race([apiPromise, timeoutPromise]) as any;
+
+      console.log('Analysis response:', { data, error });
+
+      if (error) {
+        console.error('API error:', error);
+        throw error;
+      }
+
+      if (!data || !data.score) {
+        throw new Error('Invalid response from analysis service');
+      }
+
+      console.log('Saving to history...');
 
       // Store history ID for later updates
       const historyInsert: any = {
@@ -93,15 +116,30 @@ const Upload = () => {
         .select()
         .single();
 
-      if (historyError) throw historyError;
+      if (historyError) {
+        console.error('History insert error:', historyError);
+        throw historyError;
+      }
 
+      console.log('Analysis complete!');
       setResult({ ...data, historyId: historyData.id });
       setStep('result');
       toast.success(t('upload.success.analysisComplete'));
 
     } catch (error: any) {
       console.error('Analysis error:', error);
-      toast.error(error.message || t('upload.errors.analysisFailed'));
+      
+      let errorMessage = t('upload.errors.analysisFailed');
+      
+      if (error.message?.includes('Failed to fetch')) {
+        errorMessage = 'Network error - please check your connection and try again';
+      } else if (error.message?.includes('timeout')) {
+        errorMessage = 'Request timeout - the analysis is taking too long. Please try again';
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      toast.error(errorMessage);
       setStep('category');
     } finally {
       setAnalyzing(false);
