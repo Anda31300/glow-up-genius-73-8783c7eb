@@ -12,9 +12,12 @@ serve(async (req) => {
   }
 
   try {
+    console.log('=== Analyze Image Request Started ===');
     const { imageBase64, category, subCategory, derivatives, manualSelection, language } = await req.json();
+    console.log('Request data:', { category, subCategory, derivatives, language, hasImage: !!imageBase64 });
     
     if (!imageBase64 || !category || !subCategory) {
+      console.error('Missing required fields:', { hasImage: !!imageBase64, category, subCategory });
       return new Response(
         JSON.stringify({ error: 'Missing required fields' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -22,6 +25,7 @@ serve(async (req) => {
     }
 
     // Get user from auth header
+    console.log('Checking authorization...');
     const authHeader = req.headers.get('authorization');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -31,13 +35,16 @@ serve(async (req) => {
     const { data: { user }, error: userError } = await supabase.auth.getUser(token);
 
     if (userError || !user) {
+      console.error('Auth error:', userError?.message || 'No user');
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    console.log('User authenticated:', user.id);
 
     // Check user's profile and credits
+    console.log('Fetching user profile...');
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('*')
@@ -45,11 +52,13 @@ serve(async (req) => {
       .single();
 
     if (profileError || !profile) {
+      console.error('Profile error:', profileError?.message || 'No profile found');
       return new Response(
         JSON.stringify({ error: 'Profile not found' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    console.log('Profile loaded:', { role: profile.role, subscription: profile.subscription_status, ratings: profile.ratings_this_month });
 
     // Check if user is admin or has ratings left
     const isAdmin = profile.role === 'admin';
@@ -88,6 +97,7 @@ Respond in ${language || 'English'} with a JSON object containing:
     }
 
     // Call Gemini via Lovable AI
+    console.log('Calling Lovable AI Gateway...');
     const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -109,6 +119,8 @@ Respond in ${language || 'English'} with a JSON object containing:
       }),
     });
 
+    console.log('AI Response status:', aiResponse.status);
+
     if (!aiResponse.ok) {
       const errorText = await aiResponse.text();
       console.error('AI Gateway error:', aiResponse.status, errorText);
@@ -124,19 +136,25 @@ Respond in ${language || 'English'} with a JSON object containing:
     }
 
     const aiData = await aiResponse.json();
+    console.log('AI response received, parsing content...');
     const content = aiData.choices?.[0]?.message?.content;
     
     if (!content) {
+      console.error('No content in AI response:', JSON.stringify(aiData).substring(0, 200));
       throw new Error('No response from AI');
     }
+    console.log('Content preview:', content.substring(0, 100));
 
     // Parse JSON response
+    console.log('Parsing JSON response...');
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     const result = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(content);
+    console.log('Analysis result:', { score: result.score });
 
     // Update user's ratings count if not admin
     if (!isAdmin) {
       if (profile.subscription_status === 'freemium') {
+        console.log('Updating ratings count for user...');
         await supabase
           .from('profiles')
           .update({ ratings_this_month: profile.ratings_this_month + 1 })
@@ -144,6 +162,7 @@ Respond in ${language || 'English'} with a JSON object containing:
       }
     }
 
+    console.log('=== Analysis completed successfully ===');
     return new Response(
       JSON.stringify(result),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
