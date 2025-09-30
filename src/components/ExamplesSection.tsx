@@ -1,6 +1,12 @@
 import { X, Star } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import portraitBefore from "@/assets/example-portrait-before.jpg";
+import portraitAfter from "@/assets/example-portrait-after.jpg";
+import landscapeBefore from "@/assets/example-landscape-before.jpg";
+import landscapeAfter from "@/assets/example-landscape-after.jpg";
+import productBefore from "@/assets/example-product-before.jpg";
+import productAfter from "@/assets/example-product-after.jpg";
 
 interface ExamplesSectionProps {
   open: boolean;
@@ -12,26 +18,26 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
     {
       id: 1,
       category: "Portrait",
-      before: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=50",
-      after: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80",
-      score: 85,
-      improvements: ["Better lighting", "Enhanced clarity", "Balanced colors"]
+      before: portraitBefore,
+      after: portraitAfter,
+      score: 92,
+      improvements: ["✨ Lumière studio parfaite", "📐 Angle flatté optimisé", "🎨 Couleurs éclatantes"]
     },
     {
       id: 2,
-      category: "Landscape",
-      before: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=50",
-      after: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80",
-      score: 92,
-      improvements: ["Vibrant colors", "Sharp details", "Perfect contrast"]
+      category: "Paysage",
+      before: landscapeBefore,
+      after: landscapeAfter,
+      score: 95,
+      improvements: ["🌅 Lumière golden hour", "🎯 Horizon parfaitement nivelé", "💎 Détails cristallins"]
     },
     {
       id: 3,
-      category: "Product",
-      before: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=50",
-      after: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80",
-      score: 88,
-      improvements: ["Clean background", "Enhanced focus", "Professional look"]
+      category: "Produit",
+      before: productBefore,
+      after: productAfter,
+      score: 90,
+      improvements: ["💡 Éclairage professionnel", "🎯 Focus ultra-précis", "🏆 Qualité e-commerce"]
     }
   ];
 

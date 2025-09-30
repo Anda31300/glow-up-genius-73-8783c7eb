@@ -60,12 +60,8 @@ const Upload = () => {
 
       if (error) throw error;
 
-      setResult(data);
-      setStep('result');
-      toast.success("Analysis complete!");
-
-      // Save to history
-      await supabase.from('history').insert({
+      // Store history ID for later updates
+      const historyInsert: any = {
         user_id: user!.id,
         image_url: imageData,
         category: cat,
@@ -74,7 +70,19 @@ const Upload = () => {
         score_original: data.score,
         explanation: data.explanation,
         advice: data.advice
-      });
+      };
+
+      const { data: historyData, error: historyError } = await supabase
+        .from('history')
+        .insert(historyInsert)
+        .select()
+        .single();
+
+      if (historyError) throw historyError;
+
+      setResult({ ...data, historyId: historyData.id });
+      setStep('result');
+      toast.success("Analysis complete!");
 
     } catch (error: any) {
       console.error('Analysis error:', error);
@@ -205,11 +213,79 @@ const Upload = () => {
                 </Button>
                 <Button
                   className="flex-1 gradient-hero text-white"
-                  onClick={() => navigate("/history")}
+                  onClick={async () => {
+                    setAnalyzing(true);
+                    try {
+                      const { data: enhanceData, error: enhanceError } = await supabase.functions.invoke('enhance-image', {
+                        body: {
+                          imageBase64: imageData.split(',')[1],
+                          category,
+                          subCategory,
+                          advice: result.advice
+                        }
+                      });
+
+                      if (enhanceError) throw enhanceError;
+                      
+                      // Update history with enhanced image
+                      const newScore = Math.min(10, result.score + 2);
+                      await supabase
+                        .from('history')
+                        .update({ 
+                          chosen_improved_url: enhanceData.enhancedImage,
+                          final_score: newScore
+                        })
+                        .eq('id', result.historyId);
+                      
+                      toast.success("Image enhanced successfully!");
+                      setResult({ ...result, enhancedImage: enhanceData.enhancedImage, finalScore: newScore });
+                    } catch (error: any) {
+                      console.error('Enhancement error:', error);
+                      toast.error(error.message || "Failed to enhance image");
+                    } finally {
+                      setAnalyzing(false);
+                    }
+                  }}
+                  disabled={analyzing || result.enhancedImage}
                 >
-                  View History
+                  {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                  {result.enhancedImage ? "✓ Enhanced" : "Enhance Image"}
                 </Button>
               </div>
+
+              {result.enhancedImage && (
+                <div className="space-y-4">
+                  <div className="border-t border-border pt-6">
+                    <h4 className="font-semibold mb-4">Before & After</h4>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">Original</p>
+                        <img 
+                          src={imageData} 
+                          alt="Original" 
+                          className="w-full rounded-lg border-2 border-border"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <p className="text-sm text-primary font-medium">Enhanced by AI</p>
+                        <img 
+                          src={result.enhancedImage} 
+                          alt="Enhanced" 
+                          className="w-full rounded-lg border-2 border-primary shadow-coral"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => navigate("/history")}
+                  >
+                    View History
+                  </Button>
+                </div>
+              )}
             </Card>
           </div>
         )}
