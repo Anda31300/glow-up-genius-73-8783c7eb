@@ -32,6 +32,19 @@ const Upload = () => {
     }
   }, [user, initialized, navigate, t]);
 
+  // Safety fallback: auto-unblock analyzing after 65s
+  useEffect(() => {
+    if (step === 'analyzing' && analyzing) {
+      const id = setTimeout(() => {
+        console.warn('Analysis timeout safeguard fired');
+        setAnalyzing(false);
+        setStep('category');
+        toast.error(t('upload.errors.timeout'));
+      }, 65000);
+      return () => clearTimeout(id);
+    }
+  }, [step, analyzing, t]);
+
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
     setStep('category');
@@ -66,13 +79,16 @@ const Upload = () => {
       
       // Create a timeout promise
       const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Request timeout - please try again')), 60000);
+        setTimeout(() => reject(new Error('timeout')), 60000);
       });
+
+      // Support both data URLs and raw base64 strings
+      const payloadBase64 = imageData.includes(',') ? imageData.split(',')[1] : imageData;
 
       // Race between the API call and timeout
       const apiPromise = supabase.functions.invoke('analyze-image', {
         body: {
-          imageBase64: imageData.split(',')[1],
+          imageBase64: payloadBase64,
           category: cat,
           subCategory: subCat,
           derivatives: derivs,
@@ -132,9 +148,9 @@ const Upload = () => {
       let errorMessage = t('upload.errors.analysisFailed');
       
       if (error.message?.includes('Failed to fetch')) {
-        errorMessage = 'Network error - please check your connection and try again';
+        errorMessage = t('upload.errors.network');
       } else if (error.message?.includes('timeout')) {
-        errorMessage = 'Request timeout - the analysis is taking too long. Please try again';
+        errorMessage = t('upload.errors.timeout');
       } else if (error.message) {
         errorMessage = error.message;
       }

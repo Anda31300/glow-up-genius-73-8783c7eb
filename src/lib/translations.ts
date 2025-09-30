@@ -69,6 +69,8 @@ export const translations = {
         signInRequired: 'Please sign in to use this feature',
         sessionExpired: 'Session expired. Please log in again.',
         analysisFailed: 'Failed to analyze image',
+        network: 'Network error - please check your connection and try again',
+        timeout: 'Request timeout - the analysis is taking too long. Please try again',
       },
       success: {
         analysisComplete: 'Analysis complete!',
@@ -259,6 +261,8 @@ export const translations = {
         signInRequired: 'Veuillez vous connecter pour utiliser cette fonctionnalité',
         sessionExpired: 'Session expirée. Veuillez vous reconnecter.',
         analysisFailed: 'Échec de l\'analyse de l\'image',
+        network: 'Erreur réseau - veuillez vérifier votre connexion et réessayer',
+        timeout: 'Délai d\'attente dépassé - l\'analyse est trop longue. Veuillez réessayer',
       },
       success: {
         analysisComplete: 'Analyse terminée !',
@@ -449,6 +453,8 @@ export const translations = {
         signInRequired: 'Por favor, inicia sesión para usar esta función',
         sessionExpired: 'Sesión expirada. Por favor, inicia sesión de nuevo.',
         analysisFailed: 'Error al analizar la imagen',
+        network: 'Error de red: verifica tu conexión e inténtalo nuevamente',
+        timeout: 'Tiempo de espera agotado: el análisis está tardando demasiado. Inténtalo de nuevo',
       },
       success: {
         analysisComplete: '¡Análisis completo!',
@@ -639,6 +645,8 @@ export const translations = {
         signInRequired: 'Bitte melden Sie sich an, um diese Funktion zu nutzen',
         sessionExpired: 'Sitzung abgelaufen. Bitte melden Sie sich erneut an.',
         analysisFailed: 'Bildanalyse fehlgeschlagen',
+        network: 'Netzwerkfehler - bitte Verbindung prüfen und erneut versuchen',
+        timeout: 'Zeitüberschreitung - die Analyse dauert zu lange. Bitte erneut versuchen',
       },
       success: {
         analysisComplete: 'Analyse abgeschlossen!',
