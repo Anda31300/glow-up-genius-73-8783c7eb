@@ -78,10 +78,30 @@ export const EnhancementFlow = ({
   const selectImage = async (image: any) => {
     setAnalyzing(true);
     try {
+      // Convert image URL to base64
+      let imageBase64: string;
+      if (image.url.startsWith('data:')) {
+        // It's already a data URL
+        imageBase64 = image.url.split(',')[1];
+      } else {
+        // It's a Supabase Storage URL, fetch and convert to base64
+        const response = await fetch(image.url);
+        const blob = await response.blob();
+        const base64 = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const result = reader.result as string;
+            resolve(result.split(',')[1]);
+          };
+          reader.readAsDataURL(blob);
+        });
+        imageBase64 = base64;
+      }
+
       // Re-analyze with Gemini
       const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
         body: {
-          imageBase64: image.url.split(',')[1],
+          imageBase64,
           category,
           subCategory,
           derivatives: [],
