@@ -28,7 +28,7 @@ serve(async (req) => {
     console.log('Checking authorization...');
     const authHeader = req.headers.get('authorization');
     console.log('Auth header present:', !!authHeader, 'len:', authHeader?.length || 0);
-    
+
     if (!authHeader) {
       console.error('Auth error: No authorization header');
       return new Response(
@@ -37,23 +37,33 @@ serve(async (req) => {
       );
     }
 
-    // Create client with ANON key to verify user JWT
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_ANON_KEY')!
-    );
-
+    // Decode JWT locally (platform already verified it)
     const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
-
-    if (userError || !user) {
-      console.error('Auth error:', userError?.message || 'No user');
+    let userId: string | null = null;
+    let tokenRole: string | null = null;
+    try {
+      const payloadPart = token.split('.')[1];
+      const payloadJson = atob(payloadPart.replace(/-/g, '+').replace(/_/g, '/'));
+      const payload = JSON.parse(payloadJson);
+      userId = payload.sub || payload.user_id || null;
+      tokenRole = payload.role || null;
+      console.log('JWT decoded role:', tokenRole, 'userId present:', !!userId);
+    } catch (e) {
+      console.error('Failed to decode JWT:', e);
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-    console.log('User authenticated:', user.id);
+
+    if (tokenRole !== 'authenticated' || !userId) {
+      console.error('Auth error: token is not an authenticated user');
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    console.log('User authenticated:', userId);
 
     // Create admin client for database operations
     const supabase = createClient(
@@ -66,7 +76,7 @@ serve(async (req) => {
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('*')
-      .eq('id', user.id)
+      .eq('id', userId)
       .single();
 
     if (profileError || !profile) {
@@ -176,7 +186,7 @@ Respond in ${language || 'English'} with a JSON object containing:
         await supabase
           .from('profiles')
           .update({ ratings_this_month: profile.ratings_this_month + 1 })
-          .eq('id', user.id);
+          .eq('id', userId);
       }
     }
 
