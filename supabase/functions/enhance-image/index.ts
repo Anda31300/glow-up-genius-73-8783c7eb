@@ -68,19 +68,25 @@ serve(async (req) => {
 
     // Build comprehensive prompt that emphasizes ALL advice points
     const adviceText = advice || 'Better lighting, improved colors, enhanced clarity';
-    const basePrompt = `You are an expert photo editor. Your task is to improve this ${category} - ${subCategory} image by following ALL of these instructions carefully:
+    const basePrompt = `You are a professional image editor. Your task is to modify this ${category} - ${subCategory} image by executing EVERY instruction below with precision.
 
+===MANDATORY INSTRUCTIONS TO EXECUTE===
 ${adviceText}
+===END OF INSTRUCTIONS===
 
-CRITICAL REQUIREMENTS:
-- Follow EVERY single point mentioned in the instructions above
-- If the advice mentions simplifying or cleaning the background, blur it heavily or make it much less distracting
-- If the advice mentions focus/sharpness on the subject, ensure the main subject is crystal clear
-- If the advice mentions lighting, adjust brightness, contrast, and color temperature
-- If the advice mentions composition or angle, subtly adjust the framing while keeping the same subject
-- Apply ALL improvements mentioned, not just some of them
+EXECUTION CHECKLIST - YOU MUST COMPLETE ALL ITEMS:
+1. READ each instruction in the list above carefully
+2. EXECUTE each instruction completely - no partial application
+3. SPECIAL ATTENTION to these common instructions:
+   • Background cleaning/simplification → Apply aggressive blur or remove distracting elements entirely
+   • Background removal/whitening → Replace background with clean, simple backdrop
+   • Subject sharpness → Ensure main subject is in perfect focus
+   • Lighting adjustments → Modify brightness, contrast, warmth as specified
+   • Composition changes → Adjust framing, angle, or positioning as requested
 
-Remember: The goal is to follow ALL the specific advice given, not just general enhancement.`;
+CRITICAL: If the advice mentions MULTIPLE improvements (e.g., "clean background AND sharpen subject"), you MUST apply ALL of them, not just one.
+
+The final image should clearly show that EVERY instruction was followed.`;
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 

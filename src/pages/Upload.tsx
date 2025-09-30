@@ -192,7 +192,7 @@ const Upload = () => {
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6">
             <Card className="p-8 space-y-6">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-2xl font-bold">Score</h3>
                   <p className="text-muted-foreground">{category} • {subCategory}</p>
@@ -203,11 +203,11 @@ const Upload = () => {
               </div>
 
               <div className="mb-6">
-                <h4 className="font-semibold mb-3 text-center">Image originale</h4>
+                <h4 className="font-semibold mb-3">Image originale</h4>
                 <img 
                   src={imageData} 
                   alt="Original" 
-                  className="w-full rounded-lg border-2 border-border shadow-sm"
+                  className="w-full rounded-lg border-2 border-border"
                 />
               </div>
 
