@@ -272,6 +272,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      is_admin: {
+        Args: { user_id: string }
+        Returns: boolean
+      }
       reset_monthly_ratings: {
         Args: Record<PropertyKey, never>
         Returns: undefined
