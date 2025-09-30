@@ -95,146 +95,169 @@ The final image should clearly show that EVERY instruction was followed.`;
       console.log('First iteration: generating 4 images (2 Nano Banana + 2 Qwen Edit)...');
       
       const nanoBananaPromises = [1, 2].map(async (num) => {
-        const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'google/gemini-2.5-flash-image-preview',
-            messages: [
-              {
-                role: 'user',
-                content: [
-                  { type: 'text', text: basePrompt },
-                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-                ]
-              }
-            ],
-            modalities: ['image', 'text']
-          }),
-        });
+        try {
+          const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: 'google/gemini-2.5-flash-image-preview',
+              messages: [
+                {
+                  role: 'user',
+                  content: [
+                    { type: 'text', text: basePrompt },
+                    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                  ]
+                }
+              ],
+              modalities: ['image', 'text']
+            }),
+          });
 
-        if (!aiResponse.ok) {
-          const errorText = await aiResponse.text();
-          console.error(`Nano Banana ${num} error:`, aiResponse.status, errorText);
-          throw new Error(`Nano Banana ${num} error: ${aiResponse.status}`);
+          if (!aiResponse.ok) {
+            const errorText = await aiResponse.text();
+            console.error(`Nano Banana ${num} error:`, aiResponse.status, errorText);
+            return null;
+          }
+
+          const aiData = await aiResponse.json();
+          console.log(`Nano Banana ${num} response:`, JSON.stringify(aiData).substring(0, 500));
+          const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+          
+          if (!imageUrl) {
+            console.error(`No image in response for Nano Banana ${num}. Full response:`, JSON.stringify(aiData));
+            return null;
+          }
+
+          return {
+            name: `Variante #${num}`,
+            imageUrl,
+            model: 'nano_banana'
+          };
+        } catch (error) {
+          console.error(`Nano Banana ${num} exception:`, error);
+          return null;
         }
-
-        const aiData = await aiResponse.json();
-        console.log(`Nano Banana ${num} response:`, JSON.stringify(aiData).substring(0, 500));
-        const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-        
-        if (!imageUrl) {
-          console.error(`No image in response for Nano Banana ${num}. Full response:`, JSON.stringify(aiData));
-          throw new Error(`No image returned for Nano Banana ${num}`);
-        }
-
-        return {
-          name: `Variante #${num}`,
-          imageUrl,
-          model: 'nano_banana'
-        };
       });
 
       const qwenEditPromises = [1, 2].map(async (num) => {
-        const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'google/gemini-2.5-flash-image-preview',
-            messages: [
-              {
-                role: 'user',
-                content: [
-                  { type: 'text', text: basePrompt },
-                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-                ]
-              }
-            ],
-            modalities: ['image', 'text']
-          }),
-        });
+        try {
+          const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: 'google/gemini-2.5-flash-image-preview',
+              messages: [
+                {
+                  role: 'user',
+                  content: [
+                    { type: 'text', text: basePrompt },
+                    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                  ]
+                }
+              ],
+              modalities: ['image', 'text']
+            }),
+          });
 
-        if (!aiResponse.ok) {
-          const errorText = await aiResponse.text();
-          console.error(`Qwen Edit ${num} error:`, aiResponse.status, errorText);
-          throw new Error(`Qwen Edit ${num} error: ${aiResponse.status}`);
+          if (!aiResponse.ok) {
+            const errorText = await aiResponse.text();
+            console.error(`Qwen Edit ${num} error:`, aiResponse.status, errorText);
+            return null;
+          }
+
+          const aiData = await aiResponse.json();
+          console.log(`Qwen Edit ${num} response:`, JSON.stringify(aiData).substring(0, 500));
+          const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+          
+          if (!imageUrl) {
+            console.error(`No image in response for Qwen Edit ${num}. Full response:`, JSON.stringify(aiData));
+            return null;
+          }
+
+          return {
+            name: `Variante #${num + 2}`,
+            imageUrl,
+            model: 'qwen_edit'
+          };
+        } catch (error) {
+          console.error(`Qwen Edit ${num} exception:`, error);
+          return null;
         }
-
-        const aiData = await aiResponse.json();
-        console.log(`Qwen Edit ${num} response:`, JSON.stringify(aiData).substring(0, 500));
-        const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-        
-        if (!imageUrl) {
-          console.error(`No image in response for Qwen Edit ${num}. Full response:`, JSON.stringify(aiData));
-          throw new Error(`No image returned for Qwen Edit ${num}`);
-        }
-
-        return {
-          name: `Variante #${num + 2}`,
-          imageUrl,
-          model: 'qwen_edit'
-        };
       });
 
-      enhancedImages = await Promise.all([...nanoBananaPromises, ...qwenEditPromises]);
+      const allImages = await Promise.all([...nanoBananaPromises, ...qwenEditPromises]);
+      enhancedImages = allImages.filter(img => img !== null) as { name: string; imageUrl: string; model: string }[];
+      
+      if (enhancedImages.length === 0) {
+        throw new Error('Failed to generate any valid images. Please try again.');
+      }
       
     } else {
       // Subsequent iterations: Generate 2 images with selected model
       console.log(`Subsequent iteration: generating 2 images with ${selectedModel}...`);
       
       const promises = [1, 2].map(async (num) => {
-        const isNanoBanana = selectedModel === 'nano_banana';
-        
-        const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'google/gemini-2.5-flash-image-preview',
-            messages: [
-              {
-                role: 'user',
-                content: [
-                  { type: 'text', text: basePrompt },
-                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-                ]
-              }
-            ],
-            modalities: ['image', 'text']
-          }),
-        });
+        try {
+          const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: 'google/gemini-2.5-flash-image-preview',
+              messages: [
+                {
+                  role: 'user',
+                  content: [
+                    { type: 'text', text: basePrompt },
+                    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                  ]
+                }
+              ],
+              modalities: ['image', 'text']
+            }),
+          });
 
-        if (!aiResponse.ok) {
-          const errorText = await aiResponse.text();
-          console.error(`${selectedModel} ${num} error:`, aiResponse.status, errorText);
-          throw new Error(`${selectedModel} ${num} error: ${aiResponse.status}`);
+          if (!aiResponse.ok) {
+            const errorText = await aiResponse.text();
+            console.error(`${selectedModel} ${num} error:`, aiResponse.status, errorText);
+            return null;
+          }
+
+          const aiData = await aiResponse.json();
+          console.log(`${selectedModel} ${num} response:`, JSON.stringify(aiData).substring(0, 500));
+          const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+          
+          if (!imageUrl) {
+            console.error(`No image in response for ${selectedModel} ${num}. Full response:`, JSON.stringify(aiData));
+            return null;
+          }
+
+          return {
+            name: `Variante #${num}`,
+            imageUrl,
+            model: selectedModel
+          };
+        } catch (error) {
+          console.error(`${selectedModel} ${num} exception:`, error);
+          return null;
         }
-
-        const aiData = await aiResponse.json();
-        console.log(`${selectedModel} ${num} response:`, JSON.stringify(aiData).substring(0, 500));
-        const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-        
-        if (!imageUrl) {
-          console.error(`No image in response for ${selectedModel} ${num}. Full response:`, JSON.stringify(aiData));
-          throw new Error(`No image returned for ${selectedModel} ${num}`);
-        }
-
-        return {
-          name: `Variante #${num}`,
-          imageUrl,
-          model: selectedModel
-        };
       });
 
-      enhancedImages = await Promise.all(promises);
+      const allImages = await Promise.all(promises);
+      enhancedImages = allImages.filter(img => img !== null) as { name: string; imageUrl: string; model: string }[];
+      
+      if (enhancedImages.length === 0) {
+        throw new Error('Failed to generate any valid images. Please try again.');
+      }
     }
 
     console.log(`Successfully generated ${enhancedImages.length} variations`);
