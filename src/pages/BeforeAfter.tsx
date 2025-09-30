@@ -64,17 +64,16 @@ const BeforeAfter = () => {
   };
 
   const downloadImage = async () => {
-    const url = enhancedUrl;
-
-    if (!url) {
+    if (!enhancedUrl) {
       toast.error("Aucune image finale trouvée.");
       return;
     }
 
     try {
-      // Convert base64 data URL to blob
+      const url = enhancedUrl;
       let blob: Blob;
       let extension = 'jpg';
+      
       if (url.startsWith('data:')) {
         const mimeMatch = url.match(/^data:(image\/[a-zA-Z+]+);base64,/);
         const mime = mimeMatch?.[1] || 'image/jpeg';
@@ -88,7 +87,6 @@ const BeforeAfter = () => {
         blob = await response.blob();
       }
 
-      // Create download link
       const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = blobUrl;
