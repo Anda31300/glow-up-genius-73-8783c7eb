@@ -61,32 +61,44 @@ const History = () => {
       // Load pending from localStorage
       const pending = getPendingHistory();
 
-      // Load from DB if backend is up (excluding heavy image data)
-      if (backendUp && user) {
-        const { data, error } = await supabase
-          .from("history")
-          .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url")
-          .eq("user_id", user.id)
-          .order("created_at", { ascending: false })
-          .limit(50);
+      // Always try to load from DB if user is authenticated
+      if (user) {
+        try {
+          const { data, error } = await supabase
+            .from("history")
+            .select("id, created_at, image_url, category, sub_category, score_original, final_score, explanation, advice, chosen_improved_url")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(50);
 
-        if (error) throw error;
-        
-        const dbHistory = data || [];
-        setHistory(dbHistory);
-        
-        // Remove duplicates: pending items that already exist in DB
-        const dbImageUrls = dbHistory.map(item => item.image_url);
-        removeDuplicates(dbImageUrls);
-        
-        // Reload pending after cleanup
-        const cleanedPending = getPendingHistory();
-        setPendingHistory(cleanedPending);
-        
-        // Auto-sync remaining pending items if any
-        if (cleanedPending.length > 0) {
-          console.log('[History] Auto-syncing pending items...');
-          await syncPending();
+          if (!error && data) {
+            const dbHistory = data || [];
+            setHistory(dbHistory);
+            
+            // Remove duplicates: pending items that already exist in DB
+            const dbImageUrls = dbHistory.map(item => item.image_url);
+            removeDuplicates(dbImageUrls);
+            
+            // Reload pending after cleanup
+            const cleanedPending = getPendingHistory();
+            setPendingHistory(cleanedPending);
+            
+            // Auto-sync remaining pending items if any and backend is up
+            if (cleanedPending.length > 0 && backendUp) {
+              console.log('[History] Auto-syncing pending items...');
+              await syncPending();
+            }
+          } else {
+            // DB failed, show pending only
+            console.warn('[History] Failed to load from DB:', error);
+            setHistory([]);
+            setPendingHistory(pending);
+          }
+        } catch (dbError) {
+          // DB failed, show pending only
+          console.warn('[History] DB access error:', dbError);
+          setHistory([]);
+          setPendingHistory(pending);
         }
       } else {
         setHistory([]);
@@ -94,7 +106,7 @@ const History = () => {
       }
     } catch (error: any) {
       console.error("Error loading history:", error);
-      toast.error(t('history.title'));
+      toast.error('Erreur lors du chargement de l\'historique');
     } finally {
       setLoading(false);
     }
