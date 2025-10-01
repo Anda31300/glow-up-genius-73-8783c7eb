@@ -299,22 +299,39 @@ const History = () => {
                     <div className="md:w-1/3 space-y-4">
                       <div className="space-y-2">
                         <p className="text-sm text-muted-foreground">{t('beforeAfter.before')}</p>
-                        <img 
-                          src={item.image_url} 
-                          alt="Original" 
-                          className="w-full rounded-lg border-2 border-border"
-                        />
+                        <div className="relative">
+                          <img 
+                            src={item.image_url} 
+                            alt="Original" 
+                            className="w-full rounded-lg border-2 border-border"
+                          />
+                          <div className="absolute top-4 left-4 bg-background/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
+                            <span className="text-xl font-bold">{item.score_original}/10</span>
+                          </div>
+                        </div>
                       </div>
                       
                       {item.chosen_improved_url && (
                         <div className="space-y-2">
                           <p className="text-sm text-primary font-medium">{t('beforeAfter.after')}</p>
-                          <img 
-                            src={item.chosen_improved_url} 
-                            alt="Enhanced" 
-                            className="w-full rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
-                            onClick={() => navigate(`/before-after?id=${item.id}`)}
-                          />
+                          <div className="relative">
+                            <img 
+                              src={item.chosen_improved_url} 
+                              alt="Enhanced" 
+                              className="w-full rounded-lg border-2 border-primary shadow-coral cursor-pointer hover:opacity-90 transition-opacity"
+                              onClick={() => navigate(`/before-after?id=${item.id}`)}
+                            />
+                            {item.final_score && (
+                              <div className="absolute top-4 left-4 bg-primary/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
+                                <span className="text-xl font-bold text-white">{item.final_score}/10</span>
+                              </div>
+                            )}
+                            {item.final_score && item.final_score > item.score_original && (
+                              <div className="absolute top-4 right-4 bg-green-500/95 backdrop-blur-sm px-3 py-2 rounded-full shadow-lg">
+                                <span className="text-sm font-bold text-white">+{item.final_score - item.score_original}</span>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
