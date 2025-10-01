@@ -54,15 +54,21 @@ const History = () => {
 
   const loadHistory = async () => {
     setLoading(true);
+    console.log('[History] Starting to load history...');
+    console.log('[History] User:', user?.id);
+    console.log('[History] Backend up:', backendUp);
+    
     try {
       // Cleanup old pending items (older than 7 days)
       cleanupOldPending(7);
       
       // Load pending from localStorage
       const pending = getPendingHistory();
+      console.log('[History] Pending items:', pending.length);
 
       // Always try to load from DB if user is authenticated
       if (user) {
+        console.log('[History] User authenticated, loading from DB...');
         try {
           const { data, error } = await supabase
             .from("history")
@@ -70,6 +76,8 @@ const History = () => {
             .eq("user_id", user.id)
             .order("created_at", { ascending: false })
             .limit(50);
+
+          console.log('[History] DB query result:', { data, error });
 
           if (!error && data) {
             const dbHistory = data || [];
