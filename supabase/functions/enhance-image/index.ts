@@ -167,21 +167,26 @@ Applique les conseils de manière visible pour améliorer la qualité, MAIS pré
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
-    // Helper function to generate a single image with retry
-    const generateSingleImage = async (modelType: 'nano_banana' | 'qwen_edit', attemptNum: number, maxRetries = 2): Promise<{ name: string; imageUrl: string; model: string } | null> => {
+    // Helper function to generate a single image with simple retry
+    const generateSingleImage = async (
+      modelType: 'nano_banana' | 'qwen_edit',
+      attemptNum: number,
+      maxRetries: number = 1
+    ): Promise<{ name: string; imageUrl: string; model: string } | null> => {
+      
       for (let retry = 0; retry <= maxRetries; retry++) {
+        if (retry > 0) {
+          console.log(`Retry ${retry}/${maxRetries} for ${modelType} attempt ${attemptNum}`);
+        }
+        
+        console.log(`Starting ${modelType} generation ${attemptNum}...`);
+        
         try {
-          if (retry > 0) {
-            console.log(`Retry ${retry}/${maxRetries} for ${modelType} attempt ${attemptNum}`);
-          }
-          
-          console.log(`Starting ${modelType} generation ${attemptNum}...`);
-          
           const controller = new AbortController();
           const timeoutId = setTimeout(() => {
-            console.error(`${modelType} ${attemptNum} timeout after 60s`);
+            console.error(`${modelType} ${attemptNum} timeout after 30s`);
             controller.abort();
-          }, 60000);
+          }, 30000); // Reduced to 30s
           
           const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
             method: 'POST',
@@ -214,7 +219,7 @@ Applique les conseils de manière visible pour améliorer la qualité, MAIS pré
             if (aiResponse.status === 429 || aiResponse.status === 402) {
               console.error(`Rate limit or payment issue for ${modelType} ${attemptNum}`);
               if (retry === maxRetries) return null;
-              await new Promise(resolve => setTimeout(resolve, 1000 * (retry + 1))); // Backoff
+              await new Promise(resolve => setTimeout(resolve, 2000)); // Backoff
               continue;
             }
             return null;
@@ -232,7 +237,7 @@ Applique les conseils de manière visible pour améliorer la qualité, MAIS pré
               hasImages: !!aiData.choices?.[0]?.message?.images,
             });
             if (retry < maxRetries) {
-              await new Promise(resolve => setTimeout(resolve, 500));
+              await new Promise(resolve => setTimeout(resolve, 1000));
               continue;
             }
             return null;
@@ -259,54 +264,67 @@ Applique les conseils de manière visible pour améliorer la qualité, MAIS pré
       return null;
     };
 
+    // Generate exactly 4 images in a controlled manner
     if (isFirstIteration) {
-      // First iteration: Generate images until we have 4 valid ones
-      console.log('First iteration: generating 4 images with retry logic...');
+      console.log('First iteration: generating 4 images...');
       
-      const targetCount = 4;
-      let attemptNum = 0;
-      
-      while (enhancedImages.length < targetCount && attemptNum < 10) {
-        attemptNum++;
-        const modelType = attemptNum % 2 === 1 ? 'nano_banana' : 'qwen_edit';
-        
-        const result = await generateSingleImage(modelType, enhancedImages.length + 1);
+      // Generate 4 images alternating between models
+      for (let i = 1; i <= 4; i++) {
+        const modelType = i % 2 === 1 ? 'nano_banana' : 'qwen_edit';
+        const result = await generateSingleImage(modelType, i, 1); // 1 retry max
         if (result) {
           enhancedImages.push(result);
-          console.log(`Progress: ${enhancedImages.length}/${targetCount} images generated`);
+          console.log(`Progress: ${enhancedImages.length}/4 images generated`);
+        } else {
+          console.warn(`Failed to generate image ${i}, skipping...`);
+        }
+      }
+      
+      // If we have less than 4, try to fill up with additional attempts
+      let extraAttempts = 0;
+      while (enhancedImages.length < 4 && extraAttempts < 4) {
+        extraAttempts++;
+        const modelType = extraAttempts % 2 === 1 ? 'nano_banana' : 'qwen_edit';
+        console.log(`Extra attempt ${extraAttempts} to reach 4 images...`);
+        const result = await generateSingleImage(modelType, 4 + extraAttempts, 0); // No retries for extra attempts
+        if (result) {
+          enhancedImages.push(result);
+          console.log(`Progress: ${enhancedImages.length}/4 images generated`);
         }
       }
       
       if (enhancedImages.length === 0) {
-        throw new Error('Failed to generate any valid images. Please try again.');
-      }
-      
-      if (enhancedImages.length < targetCount) {
-        console.warn(`Warning: Only generated ${enhancedImages.length} images out of ${targetCount} target`);
+        throw new Error('Impossible de générer des images. Veuillez réessayer.');
       }
       
     } else {
-      // Subsequent iterations: Try to generate 4 images with selected model
       console.log(`Subsequent iteration: generating 4 images with ${selectedModel}...`);
       
-      const targetCount = 4;
-      let attemptNum = 0;
-      
-      while (enhancedImages.length < targetCount && attemptNum < 10) {
-        attemptNum++;
-        const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', enhancedImages.length + 1);
+      // Generate 4 images with selected model
+      for (let i = 1; i <= 4; i++) {
+        const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', i, 1);
         if (result) {
           enhancedImages.push(result);
-          console.log(`Progress: ${enhancedImages.length}/${targetCount} images generated`);
+          console.log(`Progress: ${enhancedImages.length}/4 images generated`);
+        } else {
+          console.warn(`Failed to generate image ${i}, skipping...`);
+        }
+      }
+      
+      // If we have less than 4, try to fill up with additional attempts
+      let extraAttempts = 0;
+      while (enhancedImages.length < 4 && extraAttempts < 4) {
+        extraAttempts++;
+        console.log(`Extra attempt ${extraAttempts} to reach 4 images...`);
+        const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', 4 + extraAttempts, 0);
+        if (result) {
+          enhancedImages.push(result);
+          console.log(`Progress: ${enhancedImages.length}/4 images generated`);
         }
       }
       
       if (enhancedImages.length === 0) {
-        throw new Error('Failed to generate any valid images. Please try again.');
-      }
-      
-      if (enhancedImages.length < targetCount) {
-        console.warn(`Warning: Only generated ${enhancedImages.length} images out of ${targetCount} target`);
+        throw new Error('Impossible de générer des images. Veuillez réessayer.');
       }
     }
 
