@@ -293,9 +293,17 @@ export const EnhancementFlow = ({
         scores: iterationScores,
         historyId: finalHistoryId,
       });
-
+      
       // Ensure navigation even if parent handler changes
       navigate(`/before-after?id=${finalHistoryId}`, { state: { fallbackData } });
+      // Hard fallback in case client-side routing is blocked for any reason
+      setTimeout(() => {
+        const isOnBeforeAfter = window.location.pathname.includes('/before-after');
+        if (!isOnBeforeAfter) {
+          window.location.assign(`/before-after?id=${finalHistoryId}`);
+        }
+      }, 150);
+
     } catch (e) {
       console.error('validateImage error:', e);
       onComplete({
