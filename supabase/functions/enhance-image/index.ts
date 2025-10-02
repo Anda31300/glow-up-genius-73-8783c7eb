@@ -130,286 +130,183 @@ serve(async (req) => {
 
     const basePrompt = `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
+🚨 RÈGLE ABSOLUE - NON NÉGOCIABLE 🚨
+PRÉSERVATION DE L'IDENTITÉ :
+• Si c'est une PERSONNE : le visage, les traits, la morphologie DOIVENT rester IDENTIQUES et RECONNAISSABLES
+• Si c'est un OBJET : la forme, le type, les caractéristiques DOIVENT rester les MÊMES
+• Si c'est un ANIMAL : l'espèce, l'apparence DOIVENT être PRÉSERVÉES
+• Le sujet doit être IMMÉDIATEMENT RECONNAISSABLE comme étant exactement la même personne/objet/animal
+
 FOCUS PRINCIPAL: ${subCategory}
 → Toutes les modifications doivent cibler EXCLUSIVEMENT ce focus. N'altère pas les zones hors focus.
 
 📋 CONSEILS À APPLIQUER :
 ${structuredInstructions}
 
-🎯 DIRECTIVES D'APPLICATION :
-• Applique chaque conseil de manière VISIBLE mais PROPORTIONNÉE
-• Les modifications doivent être claires à l'œil mais naturelles
-• Respecte l'esprit et la composition générale de l'image originale
-• Ne change PAS complètement la pose, le cadrage ou l'ambiance sauf si explicitement demandé
-• Concentre-toi sur l'amélioration des éléments mentionnés dans les conseils et UNIQUEMENT sur le focus indiqué (${subCategory})
+🎯 MODIFICATIONS AUTORISÉES :
+• Améliorer la LUMIÈRE, les COULEURS, la NETTETÉ, le CONTRASTE
+• Ajuster l'EXPOSITION, la BALANCE DES BLANCS
+• Affiner les DÉTAILS VISUELS sans changer les traits
+• Optimiser la COMPOSITION en suivant les conseils
+• Ajuster légèrement la POSTURE ou l'EXPRESSION (sans changer l'identité)
 
-✅ EXEMPLES DE MODIFICATIONS APPROPRIÉES :
-• "Rendre plus dynamique" → Ajuste légèrement la posture, ajoute de l'énergie à l'expression (ne change PAS complètement la pose)
-• "Améliorer luminosité" → Augmentation de 20-30% (pas 50%+)
-• "Nettoyer fond" → Floute/unifie les éléments parasites (ne remplace PAS tout le fond)
-• "Retirer ombre" → Supprime l'ombre spécifique mentionnée
-• "Sourire plus accrocheur" → Expression plus chaleureuse (ne change PAS le visage)
+❌ MODIFICATIONS STRICTEMENT INTERDITES :
+• Changer le VISAGE, les TRAITS DU VISAGE, la FORME DU CORPS
+• Remplacer le sujet par une autre personne/objet
+• Modifier l'IDENTITÉ ou l'APPARENCE FONDAMENTALE
+• Créer un visage ou un corps différent
+
+✅ EXEMPLES CORRECTS :
+• "Rendre plus dynamique" → Ajuste légèrement la posture (SANS changer le visage ou le corps)
+• "Améliorer luminosité" → Augmentation de 20-30%
+• "Sourire plus accrocheur" → Expression plus chaleureuse (SANS changer les traits du visage)
 • "Meilleure composition" → Recadrage léger, ajustement de l'équilibre
 
-❌ À ÉVITER :
-• Changements drastiques non demandés (pose complètement différente, fond psychédélique, etc.)
-• Transformations qui changent l'identité de l'image
-• Modifications extrêmes quand le conseil suggère un ajustement
-• Ajout d'éléments non mentionnés dans les conseils
-
 🎨 PRINCIPE CLÉ :
-Applique les conseils de manière fidèle et visible, mais garde l'essence de l'image originale. L'objectif est d'AMÉLIORER, pas de TRANSFORMER complètement.`;
+Applique les conseils de manière visible pour améliorer la qualité, MAIS préserve ABSOLUMENT l'identité du sujet. Une personne doit rester la même personne, un objet doit rester le même objet.`;
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
+    // Helper function to generate a single image with retry
+    const generateSingleImage = async (modelType: 'nano_banana' | 'qwen_edit', attemptNum: number, maxRetries = 2): Promise<{ name: string; imageUrl: string; model: string } | null> => {
+      for (let retry = 0; retry <= maxRetries; retry++) {
+        try {
+          if (retry > 0) {
+            console.log(`Retry ${retry}/${maxRetries} for ${modelType} attempt ${attemptNum}`);
+          }
+          
+          console.log(`Starting ${modelType} generation ${attemptNum}...`);
+          
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => {
+            console.error(`${modelType} ${attemptNum} timeout after 60s`);
+            controller.abort();
+          }, 60000);
+          
+          const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              model: 'google/gemini-2.5-flash-image-preview',
+              messages: [
+                {
+                  role: 'user',
+                  content: [
+                    { type: 'text', text: basePrompt },
+                    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                  ]
+                }
+              ],
+              modalities: ['image', 'text']
+            }),
+            signal: controller.signal,
+          });
+          
+          clearTimeout(timeoutId);
+
+          if (!aiResponse.ok) {
+            const errorText = await aiResponse.text();
+            console.error(`${modelType} ${attemptNum} error:`, aiResponse.status, errorText);
+            
+            if (aiResponse.status === 429 || aiResponse.status === 402) {
+              console.error(`Rate limit or payment issue for ${modelType} ${attemptNum}`);
+              if (retry === maxRetries) return null;
+              await new Promise(resolve => setTimeout(resolve, 1000 * (retry + 1))); // Backoff
+              continue;
+            }
+            return null;
+          }
+
+          const aiData = await aiResponse.json();
+          console.log(`${modelType} ${attemptNum} response received, size:`, JSON.stringify(aiData).length);
+          const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+          
+          if (!imageUrl) {
+            console.error(`No image in response for ${modelType} ${attemptNum}. Response structure:`, {
+              hasChoices: !!aiData.choices,
+              choicesLength: aiData.choices?.length,
+              hasMessage: !!aiData.choices?.[0]?.message,
+              hasImages: !!aiData.choices?.[0]?.message?.images,
+            });
+            if (retry < maxRetries) {
+              await new Promise(resolve => setTimeout(resolve, 500));
+              continue;
+            }
+            return null;
+          }
+
+          console.log(`${modelType} ${attemptNum} completed successfully`);
+          return {
+            name: `Variante #${attemptNum}`,
+            imageUrl,
+            model: modelType
+          };
+        } catch (error: any) {
+          console.error(`${modelType} ${attemptNum} exception:`, error);
+          if (error.name === 'AbortError') {
+            console.error(`${modelType} ${attemptNum} was aborted due to timeout`);
+          }
+          if (retry < maxRetries) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            continue;
+          }
+          return null;
+        }
+      }
+      return null;
+    };
+
     if (isFirstIteration) {
-      // First iteration: Generate 2 images with Nano Banana + 2 with Qwen Edit (4 total)
-      console.log('First iteration: generating 4 images (2 Nano Banana + 2 Qwen Edit)...');
+      // First iteration: Generate images until we have 4 valid ones
+      console.log('First iteration: generating 4 images with retry logic...');
       
-      const nanoBananaPromises = [1, 2].map(async (num) => {
-        try {
-          console.log(`Starting Nano Banana generation ${num}...`);
-          
-          // Add timeout to prevent hanging
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => {
-            console.error(`Nano Banana ${num} timeout after 60s`);
-            controller.abort();
-          }, 60000); // 60s timeout
-          
-          const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              model: 'google/gemini-2.5-flash-image-preview',
-              messages: [
-                {
-                  role: 'user',
-                  content: [
-                    { type: 'text', text: basePrompt },
-                    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-                  ]
-                }
-              ],
-              modalities: ['image', 'text']
-            }),
-            signal: controller.signal,
-          });
-          
-          clearTimeout(timeoutId);
-
-          if (!aiResponse.ok) {
-            const errorText = await aiResponse.text();
-            console.error(`Nano Banana ${num} error:`, aiResponse.status, errorText);
-            
-            if (aiResponse.status === 429) {
-              console.error(`Rate limit hit for Nano Banana ${num}`);
-            } else if (aiResponse.status === 402) {
-              console.error(`Payment required for Nano Banana ${num}`);
-            }
-            return null;
-          }
-
-          const aiData = await aiResponse.json();
-          console.log(`Nano Banana ${num} response received, size:`, JSON.stringify(aiData).length);
-          const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-          
-          if (!imageUrl) {
-            console.error(`No image in response for Nano Banana ${num}. Response structure:`, {
-              hasChoices: !!aiData.choices,
-              choicesLength: aiData.choices?.length,
-              hasMessage: !!aiData.choices?.[0]?.message,
-              hasImages: !!aiData.choices?.[0]?.message?.images,
-            });
-            return null;
-          }
-
-          console.log(`Nano Banana ${num} completed successfully`);
-          return {
-            name: `Variante #${num}`,
-            imageUrl,
-            model: 'nano_banana'
-          };
-        } catch (error: any) {
-          console.error(`Nano Banana ${num} exception:`, error);
-          if (error.name === 'AbortError') {
-            console.error(`Nano Banana ${num} was aborted due to timeout`);
-          }
-          return null;
+      const targetCount = 4;
+      let attemptNum = 0;
+      
+      while (enhancedImages.length < targetCount && attemptNum < 10) {
+        attemptNum++;
+        const modelType = attemptNum % 2 === 1 ? 'nano_banana' : 'qwen_edit';
+        
+        const result = await generateSingleImage(modelType, enhancedImages.length + 1);
+        if (result) {
+          enhancedImages.push(result);
+          console.log(`Progress: ${enhancedImages.length}/${targetCount} images generated`);
         }
-      });
-
-      const qwenEditPromises = [1, 2].map(async (num) => {
-        try {
-          console.log(`Starting Qwen Edit generation ${num}...`);
-          
-          // Add timeout to prevent hanging
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => {
-            console.error(`Qwen Edit ${num} timeout after 60s`);
-            controller.abort();
-          }, 60000); // 60s timeout
-          
-          const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              model: 'google/gemini-2.5-flash-image-preview',
-              messages: [
-                {
-                  role: 'user',
-                  content: [
-                    { type: 'text', text: basePrompt },
-                    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-                  ]
-                }
-              ],
-              modalities: ['image', 'text']
-            }),
-            signal: controller.signal,
-          });
-          
-          clearTimeout(timeoutId);
-
-          if (!aiResponse.ok) {
-            const errorText = await aiResponse.text();
-            console.error(`Qwen Edit ${num} error:`, aiResponse.status, errorText);
-            
-            if (aiResponse.status === 429) {
-              console.error(`Rate limit hit for Qwen Edit ${num}`);
-            } else if (aiResponse.status === 402) {
-              console.error(`Payment required for Qwen Edit ${num}`);
-            }
-            return null;
-          }
-
-          const aiData = await aiResponse.json();
-          console.log(`Qwen Edit ${num} response received, size:`, JSON.stringify(aiData).length);
-          const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-          
-          if (!imageUrl) {
-            console.error(`No image in response for Qwen Edit ${num}. Response structure:`, {
-              hasChoices: !!aiData.choices,
-              choicesLength: aiData.choices?.length,
-              hasMessage: !!aiData.choices?.[0]?.message,
-              hasImages: !!aiData.choices?.[0]?.message?.images,
-            });
-            return null;
-          }
-
-          console.log(`Qwen Edit ${num} completed successfully`);
-          return {
-            name: `Variante #${num + 2}`,
-            imageUrl,
-            model: 'qwen_edit'
-          };
-        } catch (error: any) {
-          console.error(`Qwen Edit ${num} exception:`, error);
-          if (error.name === 'AbortError') {
-            console.error(`Qwen Edit ${num} was aborted due to timeout`);
-          }
-          return null;
-        }
-      });
-
-      const allImages = await Promise.all([...nanoBananaPromises, ...qwenEditPromises]);
-      enhancedImages = allImages.filter(img => img !== null) as { name: string; imageUrl: string; model: string }[];
+      }
       
       if (enhancedImages.length === 0) {
         throw new Error('Failed to generate any valid images. Please try again.');
       }
       
-    } else {
-      // Subsequent iterations: Generate 2 images with selected model
-      console.log(`Subsequent iteration: generating 2 images with ${selectedModel}...`);
+      if (enhancedImages.length < targetCount) {
+        console.warn(`Warning: Only generated ${enhancedImages.length} images out of ${targetCount} target`);
+      }
       
-      const promises = [1, 2].map(async (num) => {
-        try {
-          console.log(`Starting ${selectedModel} generation ${num}...`);
-          
-          // Add timeout to prevent hanging
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => {
-            console.error(`${selectedModel} ${num} timeout after 60s`);
-            controller.abort();
-          }, 60000); // 60s timeout
-          
-          const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              model: 'google/gemini-2.5-flash-image-preview',
-              messages: [
-                {
-                  role: 'user',
-                  content: [
-                    { type: 'text', text: basePrompt },
-                    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-                  ]
-                }
-              ],
-              modalities: ['image', 'text']
-            }),
-            signal: controller.signal,
-          });
-          
-          clearTimeout(timeoutId);
-
-          if (!aiResponse.ok) {
-            const errorText = await aiResponse.text();
-            console.error(`${selectedModel} ${num} error:`, aiResponse.status, errorText);
-            
-            if (aiResponse.status === 429) {
-              console.error(`Rate limit hit for ${selectedModel} ${num}`);
-            } else if (aiResponse.status === 402) {
-              console.error(`Payment required for ${selectedModel} ${num}`);
-            }
-            return null;
-          }
-
-          const aiData = await aiResponse.json();
-          console.log(`${selectedModel} ${num} response received, size:`, JSON.stringify(aiData).length);
-          const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-          
-          if (!imageUrl) {
-            console.error(`No image in response for ${selectedModel} ${num}. Response structure:`, {
-              hasChoices: !!aiData.choices,
-              choicesLength: aiData.choices?.length,
-              hasMessage: !!aiData.choices?.[0]?.message,
-              hasImages: !!aiData.choices?.[0]?.message?.images,
-            });
-            return null;
-          }
-
-          console.log(`${selectedModel} ${num} completed successfully`);
-          return {
-            name: `Variante #${num}`,
-            imageUrl,
-            model: selectedModel
-          };
-        } catch (error: any) {
-          console.error(`${selectedModel} ${num} exception:`, error);
-          if (error.name === 'AbortError') {
-            console.error(`${selectedModel} ${num} was aborted due to timeout`);
-          }
-          return null;
+    } else {
+      // Subsequent iterations: Try to generate 4 images with selected model
+      console.log(`Subsequent iteration: generating 4 images with ${selectedModel}...`);
+      
+      const targetCount = 4;
+      let attemptNum = 0;
+      
+      while (enhancedImages.length < targetCount && attemptNum < 10) {
+        attemptNum++;
+        const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', enhancedImages.length + 1);
+        if (result) {
+          enhancedImages.push(result);
+          console.log(`Progress: ${enhancedImages.length}/${targetCount} images generated`);
         }
-      });
-
-      const allImages = await Promise.all(promises);
-      enhancedImages = allImages.filter(img => img !== null) as { name: string; imageUrl: string; model: string }[];
+      }
       
       if (enhancedImages.length === 0) {
         throw new Error('Failed to generate any valid images. Please try again.');
+      }
+      
+      if (enhancedImages.length < targetCount) {
+        console.warn(`Warning: Only generated ${enhancedImages.length} images out of ${targetCount} target`);
       }
     }
 
