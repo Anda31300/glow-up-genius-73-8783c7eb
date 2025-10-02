@@ -191,9 +191,6 @@ const BeforeAfter = () => {
         <div className="max-w-4xl mx-auto space-y-8">
           <div className="text-center">
             <h1 className="text-3xl font-bold mb-2">{t('beforeAfter.title')}</h1>
-            <p className="text-muted-foreground">
-              {improvements} {improvements > 1 ? t('enhancement.continueButton') : t('enhancement.iteration')}
-            </p>
           </div>
 
           <Card className="p-8" id="before-after-content">
