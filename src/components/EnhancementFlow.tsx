@@ -209,15 +209,16 @@ export const EnhancementFlow = ({
       toast.success(`${t('upload.result.score')}: ${newScore}/10`);
 
       // Check if done
-      if (newScore === 10 || newIteration >= MAX_ITERATIONS) {
-        onComplete({
-          finalImage: image.url,
-          finalScore: newScore,
-          originalScore,
-          iterations: newIteration,
-          scores: [...iterationScores, newScore]
-        });
-      }
+        if (newScore === 10 || newIteration >= MAX_ITERATIONS) {
+          onComplete({
+            finalImage: image.url,
+            finalScore: newScore,
+            originalScore,
+            iterations: newIteration,
+            scores: [...iterationScores, newScore],
+            historyId,
+          });
+        }
     } catch (error: any) {
       console.error('Analysis error:', error);
       toast.error(error.message || t('enhancement.errors.analysisFailed'));
@@ -226,14 +227,66 @@ export const EnhancementFlow = ({
     }
   };
 
-  const validateImage = () => {
-    onComplete({
-      finalImage: selectedImage || originalImageUrl,
-      finalScore: currentScore,
-      originalScore,
-      iterations: iterationCount,
-      scores: iterationScores
-    });
+  const validateImage = async () => {
+    try {
+      const finalUrl = selectedImage || originalImageUrl;
+      let finalHistoryId = historyId;
+
+      // If we only have a temporary id, create a real history row now
+      if (finalHistoryId.startsWith('temp-')) {
+        const { data: userRes } = await supabase.auth.getUser();
+        const userId = userRes?.user?.id;
+        if (userId) {
+          const { data: insertData, error: insertErr } = await supabase
+            .from('history')
+            .insert({
+              user_id: userId,
+              image_url: originalImageUrl,
+              category,
+              sub_category: subCategory,
+              score_original: iterationScores?.[0] ?? currentScore,
+              advice: currentAdvice,
+              explanation: currentExplanation,
+            })
+            .select('*')
+            .maybeSingle();
+          if (!insertErr && insertData?.id) finalHistoryId = insertData.id;
+        }
+      }
+
+      // Persist chosen image and scores
+      if (!finalHistoryId.startsWith('temp-')) {
+        const updateData: any = {
+          chosen_improved_url: finalUrl,
+          final_score: currentScore,
+          advice: currentAdvice,
+          explanation: currentExplanation,
+          selected_model: selectedModel,
+          enhancement_iterations: iterationCount,
+          iteration_scores: iterationScores,
+        };
+        await supabase.from('history').update(updateData).eq('id', finalHistoryId);
+      }
+
+      onComplete({
+        finalImage: finalUrl,
+        finalScore: currentScore,
+        originalScore,
+        iterations: iterationCount,
+        scores: iterationScores,
+        historyId: finalHistoryId,
+      });
+    } catch (e) {
+      console.error('validateImage error:', e);
+      onComplete({
+        finalImage: selectedImage || originalImageUrl,
+        finalScore: currentScore,
+        originalScore,
+        iterations: iterationCount,
+        scores: iterationScores,
+        historyId,
+      });
+    }
   };
 
   const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;

@@ -98,6 +98,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       {/* Category Selection */}
       <div className="space-y-3">
         <Label className="text-base font-semibold">1. {t('category.chooseCategory')}</Label>
+        <p className="text-xs text-destructive">Choisissez le contexte global de l'image.</p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {categoryKeys.map((key) => {
             const Icon = categoryIcons[key];
@@ -124,19 +125,25 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       {selectedCategory && (
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <Label className="text-base font-semibold">2. {t('category.chooseFocus')}</Label>
+          <p className="text-xs text-destructive">{t('category.chooseFocus')} — L'IA analysera et améliorera UNIQUEMENT ce focus.</p>
           <div className="flex flex-wrap gap-2">
-            {(t(`category.subCategories.${selectedCategory}`) as any as string[]).map((sub: string, idx: number) => (
-              <Badge
-                key={idx}
-                variant={selectedSubCategory === sub ? "default" : "outline"}
-                className={`cursor-pointer transition-smooth hover:scale-105 ${
-                  selectedSubCategory === sub ? "bg-primary" : ""
-                }`}
-                onClick={() => handleSubCategorySelect(sub)}
-              >
-                {sub}
-              </Badge>
-            ))}
+            {(() => {
+              const list = (t(`category.subCategories.${selectedCategory}`) as any as string[]) || [];
+              const backgroundLabel = (t('manual.areas.background') as string) || 'Arrière-plan';
+              const merged = list.includes(backgroundLabel) ? list : [...list, backgroundLabel];
+              return merged.map((sub: string, idx: number) => (
+                <Badge
+                  key={idx}
+                  variant={selectedSubCategory === sub ? "default" : "outline"}
+                  className={`cursor-pointer transition-smooth hover:scale-105 ${
+                    selectedSubCategory === sub ? "bg-primary" : ""
+                  }`}
+                  onClick={() => handleSubCategorySelect(sub)}
+                >
+                  {sub}
+                </Badge>
+              ));
+            })()}
           </div>
         </div>
       )}
@@ -145,6 +152,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       {selectedCategory && selectedSubCategory && (
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <Label className="text-base font-semibold">3. {t('category.purpose')}</Label>
+          <p className="text-xs text-destructive">Ces usages aident l'IA à adapter son jugement et ses conseils.</p>
           <div className="flex flex-wrap gap-2">
             {(t(`category.derivatives.${selectedCategory}`) as any as string[]).map((deriv: string, idx: number) => (
               <Badge

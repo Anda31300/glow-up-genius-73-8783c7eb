@@ -100,17 +100,18 @@ serve(async (req) => {
 4. Be concise but comprehensive
 5. Score should prioritize matching the category/subcategory/derivatives over pure aesthetics
 6. Use half-point precision to provide more accurate ratings
+7. CRITICAL: All analysis and advice must focus primarily on the selected Focus: ${subCategory}. Avoid suggestions outside this focus unless necessary.
 
 Category: ${category}
-Subcategory: ${subCategory}
+Subcategory (Focus): ${subCategory}
 ${derivatives?.length ? `Purpose: ${derivatives.join(', ')}` : ''}
 ${manualSelection ? `Focus Area: User has highlighted a specific area of interest` : ''}
 
 Respond in ${language || 'English'} with a JSON object containing:
 {
   "score": <number 1-10 with 0.5 increments, e.g., 7.5>,
-  "explanation": "<detailed explanation of the score, highlighting positives>",
-  "advice": "<specific, actionable tips for improvement>"
+  "explanation": "<detailed explanation of the score, highlighting positives, tied to the Focus>",
+  "advice": "<specific, actionable tips for improvement strictly tied to the Focus>"
 }`;
 
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');

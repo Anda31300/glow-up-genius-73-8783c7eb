@@ -387,7 +387,8 @@ const Upload = () => {
                 advice={result.advice}
                 originalScore={result.score}
                 onComplete={(finalData) => {
-                  navigate(`/before-after?id=${result.historyId}`);
+                  const id = finalData?.historyId || result.historyId;
+                  navigate(`/before-after?id=${id}`);
                 }}
               />
             </Card>

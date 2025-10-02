@@ -108,6 +108,9 @@ serve(async (req) => {
 
     const basePrompt = `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
+FOCUS PRINCIPAL: ${subCategory}
+→ Toutes les modifications doivent cibler EXCLUSIVEMENT ce focus. N'altère pas les zones hors focus.
+
 📋 CONSEILS À APPLIQUER :
 ${structuredInstructions}
 
@@ -116,7 +119,7 @@ ${structuredInstructions}
 • Les modifications doivent être claires à l'œil mais naturelles
 • Respecte l'esprit et la composition générale de l'image originale
 • Ne change PAS complètement la pose, le cadrage ou l'ambiance sauf si explicitement demandé
-• Concentre-toi sur l'amélioration des éléments mentionnés dans les conseils
+• Concentre-toi sur l'amélioration des éléments mentionnés dans les conseils et UNIQUEMENT sur le focus indiqué (${subCategory})
 
 ✅ EXEMPLES DE MODIFICATIONS APPROPRIÉES :
 • "Rendre plus dynamique" → Ajuste légèrement la posture, ajoute de l'énergie à l'expression (ne change PAS complètement la pose)
@@ -505,10 +508,109 @@ Applique les conseils de manière fidèle et visible, mais garde l'essence de l'
       }
     }
 
-    // Persist generated images to history so Before/After can show something even before selection
+    // Evaluate each generated image: must be better than or equal to the original AND show real changes
+    let originalScore = 0;
+    let originalUrl = '';
     try {
       if (historyId) {
-        console.log(`[enhance-image] Updating history ${historyId} with ${uploadedImages.length} generated images...`);
+        const { data: hist } = await supabase
+          .from('history')
+          .select('score_original, image_url, sub_category, category')
+          .eq('id', historyId)
+          .maybeSingle();
+        if (hist) {
+          originalScore = Number(hist.score_original) || 0;
+          originalUrl = hist.image_url || '';
+        }
+      }
+    } catch (e) {
+      console.warn('[enhance-image] Could not load original score/url for filtering:', e);
+    }
+
+    async function urlToBase64(url: string): Promise<string> {
+      const res = await fetch(url);
+      const buf = new Uint8Array(await res.arrayBuffer());
+      // Base64 encode
+      let binary = '';
+      for (let i = 0; i < buf.length; i++) binary += String.fromCharCode(buf[i]);
+      return btoa(binary);
+    }
+
+    async function rateImage(base64: string): Promise<number> {
+      try {
+        const aiResp = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${LOVABLE_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'google/gemini-2.5-flash',
+            messages: [
+              { role: 'system', content: `Tu notes l'image sur 10 (demi-points possibles) en priorisant la catégorie ${category} et le focus ${subCategory}. Retourne UNIQUEMENT un JSON: {"score": number}` },
+              { role: 'user', content: [ { type: 'text', text: 'Note cette image' }, { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${base64}` } } ] }
+            ]
+          })
+        });
+        if (!aiResp.ok) return 0;
+        const aiData = await aiResp.json();
+        const content = aiData.choices?.[0]?.message?.content || '{}';
+        const match = content.match(/\{[\s\S]*\}/);
+        const parsed = match ? JSON.parse(match[0]) : JSON.parse(content);
+        return Number(parsed.score) || 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    const accepted: { name: string; url: string; model: string }[] = [];
+    for (const img of uploadedImages) {
+      try {
+        const base64 = img.url.startsWith('data:') ? img.url.split(',')[1] : await urlToBase64(img.url);
+        const score = await rateImage(base64);
+
+        // Validate visible change using our validation function (public)
+        let isValid = true;
+        try {
+          const { data: valRes } = await supabase.functions.invoke('validate-improvements', {
+            body: {
+              originalImageUrl: originalUrl || `data:image/jpeg;base64,${imageBase64}`,
+              enhancedImageUrl: img.url,
+              expectedImprovements: structuredInstructions,
+            }
+          });
+          if (valRes) {
+            isValid = !!valRes.isValid && (valRes.similarityScore ?? 0) <= 85;
+          }
+        } catch (e) {
+          console.warn('[enhance-image] Validation skipped due to error:', e);
+          // Fall back to score-only check
+          isValid = true;
+        }
+
+        if (isValid && score >= originalScore && (originalScore === 0 || score - originalScore >= 0.5)) {
+          accepted.push(img);
+        }
+      } catch (e) {
+        console.warn('[enhance-image] Skipping image due to evaluation error:', e);
+      }
+    }
+
+    // If none accepted, keep the highest scoring image only if >= original score
+    if (accepted.length === 0 && uploadedImages.length > 0) {
+      const withScores: { img: any; score: number }[] = [];
+      for (const img of uploadedImages) {
+        const base64 = img.url.startsWith('data:') ? img.url.split(',')[1] : await urlToBase64(img.url);
+        const s = await rateImage(base64);
+        withScores.push({ img, score: s });
+      }
+      withScores.sort((a, b) => b.score - a.score);
+      if (withScores[0] && withScores[0].score >= originalScore) {
+        accepted.push(withScores[0].img);
+      }
+    }
+
+    // Persist accepted images to history
+    try {
+      if (historyId) {
+        console.log(`[enhance-image] Updating history ${historyId} with ${accepted.length} accepted images...`);
         const { data: existingHistory, error: fetchErr } = await supabase
           .from('history')
           .select('all_generated_images')
@@ -519,7 +621,7 @@ Applique les conseils de manière fidèle et visible, mais garde l'essence de l'
           console.error('[enhance-image] Failed to fetch existing history:', fetchErr);
         } else {
           const existing = Array.isArray(existingHistory?.all_generated_images) ? existingHistory!.all_generated_images : [];
-          const merged = [...existing, ...uploadedImages].filter((item, index, arr) =>
+          const merged = [...existing, ...accepted].filter((item, index, arr) =>
             item && item.url && index === arr.findIndex((x: any) => x?.url === item.url)
           );
 
@@ -531,12 +633,12 @@ Applique les conseils de manière fidèle et visible, mais garde l'essence de l'
           if (updateErr) {
             console.error('[enhance-image] Failed to update history with generated images:', updateErr);
           } else {
-            console.log('[enhance-image] History updated with generated images');
+            console.log('[enhance-image] History updated with accepted images');
           }
         }
       }
     } catch (persistErr) {
-      console.error('[enhance-image] Unexpected error while persisting generated images:', persistErr);
+      console.error('[enhance-image] Unexpected error while persisting accepted images:', persistErr);
     }
 
     // Deduct credits if not admin
@@ -547,9 +649,16 @@ Applique les conseils de manière fidèle et visible, mais garde l'essence de l'
         .eq('id', user.id);
     }
 
+    if (accepted.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Aucune amélioration significative. Essayez un autre focus ou ajustez les conseils.' }),
+        { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     return new Response(
       JSON.stringify({ 
-        enhancedImages: uploadedImages
+        enhancedImages: accepted
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
