@@ -1,12 +1,12 @@
 import { X, Star } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import portraitBefore from "@/assets/example-portrait-before.jpg";
-import portraitAfter from "@/assets/example-portrait-after.jpg";
-import landscapeBefore from "@/assets/example-landscape-before.jpg";
-import landscapeAfter from "@/assets/example-landscape-after.jpg";
-import productBefore from "@/assets/example-product-before.jpg";
-import productAfter from "@/assets/example-product-after.jpg";
+import portraitBefore from "@/assets/example-portrait-before-new.jpg";
+import portraitAfter from "@/assets/example-portrait-after-new.jpg";
+import landscapeBefore from "@/assets/example-landscape-before-new.jpg";
+import landscapeAfter from "@/assets/example-landscape-after-new.jpg";
+import productBefore from "@/assets/example-product-before-new.jpg";
+import productAfter from "@/assets/example-product-after-new.jpg";
 
 interface ExamplesSectionProps {
   open: boolean;
@@ -22,9 +22,9 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       derivatives: ["Social Media", "LinkedIn"],
       before: portraitBefore,
       after: portraitAfter,
-      scoreBefore: 6.5,
-      scoreAfter: 8.5,
-      improvements: ["Enhanced natural lighting on face", "Better skin tone balance", "Improved sharpness and clarity", "Professional subtle color grading"]
+      scoreBefore: 5.5,
+      scoreAfter: 9.5,
+      improvements: ["Arrière-plan encombré → Bokeh professionnel", "Éclairage plat → Lumière directionnelle flatteuse", "Teint terne → Tons de peau vibrants et sains", "Détails flous → Netteté professionnelle parfaite"]
     },
     {
       id: 2,
@@ -33,9 +33,9 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       derivatives: ["Travel", "Social Media"],
       before: landscapeBefore,
       after: landscapeAfter,
-      scoreBefore: 7.0,
-      scoreAfter: 9.2,
-      improvements: ["Enhanced color vibrancy", "Reduced haze for clarity", "Improved natural contrast", "Warmer golden tones"]
+      scoreBefore: 5.0,
+      scoreAfter: 9.8,
+      improvements: ["Ciel gris terne → Golden hour dramatique", "Couleurs fades → Saturation vibrante professionnelle", "Avant-plan encombré → Composition épurée", "Contraste faible → Dynamique spectaculaire"]
     },
     {
       id: 3,
@@ -44,9 +44,9 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       derivatives: ["Marketplace", "E-commerce"],
       before: productBefore,
       after: productAfter,
-      scoreBefore: 6.0,
-      scoreAfter: 8.8,
-      improvements: ["Better exposure showing details", "Improved angle for appeal", "Cleaner background presentation", "Professional lighting enhancement"]
+      scoreBefore: 4.5,
+      scoreAfter: 9.5,
+      improvements: ["Surface désordonnée → Fond blanc premium", "Éclairage amateur → Studio professionnel", "Ombres indésirables → Ombres parfaites", "Apparence ordinaire → Produit luxueux et désirable"]
     }
   ];
 
