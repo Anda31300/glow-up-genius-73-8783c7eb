@@ -70,26 +70,19 @@ const Upload = () => {
       // Support both data URLs and raw base64 strings
       const payloadBase64 = imageData.includes(',') ? imageData.split(',')[1] : imageData;
 
-      const resp = await fetch('https://ckqnnzdwjujgiotknmsg.functions.supabase.co/analyze-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { data, error } = await supabase.functions.invoke('analyze-image', {
+        body: {
           imageBase64: payloadBase64,
           category: cat,
           subCategory: subCat,
           derivatives: derivs,
           language,
-        }),
-        signal: controller.signal,
+        },
       });
 
-      if (!resp.ok) {
-        const errJson = await resp.json().catch(() => null);
-        const msg = errJson?.error || `Request failed (${resp.status})`;
-        throw new Error(msg);
+      if (error) {
+        throw new Error(error.message || `Request failed`);
       }
-
-      const data = await resp.json();
 
       clearTimeout(abortId);
 
