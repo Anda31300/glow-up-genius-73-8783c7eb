@@ -246,7 +246,7 @@ const BeforeAfter = () => {
 
             <div className="mt-8 p-4 bg-muted/50 rounded-lg">
               <h3 className="font-semibold mb-2">{t('beforeAfter.improvementsSummary')}</h3>
-              <p className="text-sm text-muted-foreground">{historyData.advice}</p>
+              <p className="text-sm text-muted-foreground">{historyData.explanation}</p>
               <div className="mt-4 flex items-center gap-4 text-sm">
                 <div>
                   <span className="text-muted-foreground">{t('beforeAfter.categoryLabel')}: </span>
