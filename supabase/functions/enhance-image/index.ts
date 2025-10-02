@@ -51,9 +51,9 @@ serve(async (req) => {
       );
     }
 
-    // Check credits (admin has unlimited)
+    // Check credits (admin has unlimited, all others need 10 credits per enhancement)
     const isAdmin = profile.role === 'admin';
-    const creditsNeeded = isFirstIteration ? 10 : 5;
+    const creditsNeeded = 10; // Always 10 credits per enhancement (regardless of iteration)
     if (!isAdmin && profile.credits < creditsNeeded) {
       return new Response(
         JSON.stringify({ error: 'Insufficient credits. Please purchase more credits or upgrade your plan.' }),
