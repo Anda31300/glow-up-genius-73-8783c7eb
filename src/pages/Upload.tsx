@@ -13,7 +13,7 @@ import { useBackendStatus } from "@/hooks/useBackendStatus";
 import { addPendingHistory } from "@/lib/pendingQueue";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, Sparkles, Loader2, Zap } from "lucide-react";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -27,6 +27,33 @@ const Upload = () => {
   const [derivatives, setDerivatives] = useState<string[]>([]);
   const [result, setResult] = useState<any>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [userCredits, setUserCredits] = useState<number | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      loadUserProfile();
+    }
+  }, [user]);
+
+  const loadUserProfile = async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('credits, role')
+        .eq('id', user.id)
+        .single();
+
+      if (error) throw error;
+
+      setUserCredits(data.credits);
+      setIsAdmin(data.role === 'admin');
+    } catch (error) {
+      console.error('Error loading profile:', error);
+    }
+  };
 
   // Safety fallback: auto-unblock analyzing after 60s
   useEffect(() => {
@@ -324,6 +351,25 @@ const Upload = () => {
                   </div>
                 )}
               </div>
+
+              {user && userCredits !== null && (
+                <Card className="p-4 bg-primary/5 border-primary/20 mb-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-5 h-5 text-primary" />
+                      <div>
+                        <p className="text-sm font-medium">{t('upload.creditsAvailable')}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {isAdmin ? t('upload.unlimitedCredits') : t('upload.costPerEnhancement')}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-2xl font-bold text-primary">
+                      {isAdmin ? '∞' : userCredits}
+                    </p>
+                  </div>
+                </Card>
+              )}
 
               <Button
                 variant="outline"

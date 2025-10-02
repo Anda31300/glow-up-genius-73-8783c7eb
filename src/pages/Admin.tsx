@@ -15,7 +15,7 @@ import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
 
 const Admin = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, initialized } = useAuth();
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [stats, setStats] = useState({
@@ -26,8 +26,10 @@ const Admin = () => {
   });
 
   useEffect(() => {
-    checkAdmin();
-  }, [user]);
+    if (initialized) {
+      checkAdmin();
+    }
+  }, [initialized, user]);
 
   const checkAdmin = async () => {
     if (!user) {

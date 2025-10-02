@@ -75,6 +75,9 @@ export const translations = {
       success: {
         analysisComplete: 'Analysis complete!',
       },
+      creditsAvailable: 'Credits Available',
+      unlimitedCredits: 'Unlimited credits (Admin)',
+      costPerEnhancement: '10 credits per enhancement',
     },
     settings: {
       title: 'Settings',
@@ -321,6 +324,9 @@ export const translations = {
       success: {
         analysisComplete: 'Analyse terminée !',
       },
+      creditsAvailable: 'Crédits Disponibles',
+      unlimitedCredits: 'Crédits illimités (Admin)',
+      costPerEnhancement: '10 crédits par amélioration',
     },
     settings: {
       title: 'Paramètres',

@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { RedeemCodeCard } from "@/components/RedeemCodeCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -139,6 +140,13 @@ const Settings = () => {
             {t('settings.saveButton')}
           </Button>
         </Card>
+
+        {user && (
+          <div className="mt-6">
+            <h2 className="text-2xl font-bold mb-4">Codes & Promos</h2>
+            <RedeemCodeCard />
+          </div>
+        )}
       </main>
       
       <MobileNav />
