@@ -97,14 +97,36 @@ serve(async (req) => {
     }
 
     // Build balanced prompt for visible but proportionate changes
-    const adviceText = advice || 'Améliorer la qualité visuelle de manière équilibrée';
+    const normalizeAdvice = (input: unknown): string => {
+      if (typeof input === 'string') return input;
+      if (Array.isArray(input)) return input.filter(Boolean).join('. ');
+      if (input && typeof input === 'object') {
+        try {
+          const obj = input as Record<string, unknown>;
+          if (typeof obj.text === 'string') return obj.text;
+          if (Array.isArray(obj.points)) {
+            return (obj.points as unknown[])
+              .filter((p): p is string => typeof p === 'string')
+              .join('. ');
+          }
+          const strings = Object.values(obj).filter((v): v is string => typeof v === 'string');
+          if (strings.length) return strings.join('. ');
+        } catch (_) {}
+      }
+      return '';
+    };
+
+    const adviceText: string = normalizeAdvice(advice) || 'Améliorer la qualité visuelle de manière équilibrée';
     
-    // Parse individual advice points
-    const advicePoints = adviceText.split(/[.,;]/).filter((p: string) => p.trim().length > 0);
-    const structuredInstructions = advicePoints.map((point: string, idx: number) => {
-      const trimmed = point.trim();
-      return `${idx + 1}. ${trimmed}`;
-    }).join('\n');
+    // Parse individual advice points safely
+    const advicePoints = adviceText
+      .split(/[.,;]/)
+      .map((p: string) => p.trim())
+      .filter((p: string) => p.length > 0);
+
+    const structuredInstructions = advicePoints.length
+      ? advicePoints.map((point: string, idx: number) => `${idx + 1}. ${point}`).join('\n')
+      : '1. Améliorer la netteté\n2. Optimiser la luminosité et le contraste\n3. Respecter le focus défini';
 
     const basePrompt = `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
