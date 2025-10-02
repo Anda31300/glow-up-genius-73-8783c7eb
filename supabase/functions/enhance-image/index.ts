@@ -23,6 +23,8 @@ serve(async (req) => {
 
     // Get user from auth header
     const authHeader = req.headers.get('authorization');
+    console.log('[enhance-image] Auth header present:', !!authHeader);
+    
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -30,12 +32,23 @@ serve(async (req) => {
     const token = authHeader?.replace('Bearer ', '');
     const { data: { user }, error: userError } = await supabase.auth.getUser(token);
 
-    if (userError || !user) {
+    if (userError) {
+      console.error('[enhance-image] Auth error:', userError);
       return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
+        JSON.stringify({ error: 'Authentication failed. Please log in again.' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    if (!user) {
+      console.error('[enhance-image] No user found');
+      return new Response(
+        JSON.stringify({ error: 'User not authenticated. Please log in.' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log('[enhance-image] User authenticated:', user.id);
 
     // Check user's profile and credits
     const { data: profile, error: profileError } = await supabase
@@ -44,19 +57,36 @@ serve(async (req) => {
       .eq('id', user.id)
       .single();
 
-    if (profileError || !profile) {
+    if (profileError) {
+      console.error('[enhance-image] Profile error:', profileError);
       return new Response(
-        JSON.stringify({ error: 'Profile not found' }),
+        JSON.stringify({ error: 'Failed to load user profile. Please try again.' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!profile) {
+      console.error('[enhance-image] No profile found for user:', user.id);
+      return new Response(
+        JSON.stringify({ error: 'User profile not found. Please contact support.' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     // Check credits (admin has unlimited, all others need 10 credits per enhancement)
     const isAdmin = profile.role === 'admin';
+    console.log('[enhance-image] User role:', profile.role, 'isAdmin:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
+    
     const creditsNeeded = 10; // Always 10 credits per enhancement (regardless of iteration)
     if (!isAdmin && profile.credits < creditsNeeded) {
+      const remainingCredits = profile.credits;
+      console.log('[enhance-image] Insufficient credits. User has:', remainingCredits, 'needs:', creditsNeeded);
       return new Response(
-        JSON.stringify({ error: 'Insufficient credits. Please purchase more credits or upgrade your plan.' }),
+        JSON.stringify({ 
+          error: profile.subscription_status === 'freemium' 
+            ? `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Please upgrade your plan to continue.`
+            : `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Your credits will reset at the start of next month.`
+        }),
         { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
