@@ -516,6 +516,40 @@ Si la réponse est NON ou "peut-être" → Recommence avec plus d'intensité
       }
     }
 
+    // Persist generated images to history so Before/After can show something even before selection
+    try {
+      if (historyId) {
+        console.log(`[enhance-image] Updating history ${historyId} with ${uploadedImages.length} generated images...`);
+        const { data: existingHistory, error: fetchErr } = await supabase
+          .from('history')
+          .select('all_generated_images')
+          .eq('id', historyId)
+          .maybeSingle();
+
+        if (fetchErr) {
+          console.error('[enhance-image] Failed to fetch existing history:', fetchErr);
+        } else {
+          const existing = Array.isArray(existingHistory?.all_generated_images) ? existingHistory!.all_generated_images : [];
+          const merged = [...existing, ...uploadedImages].filter((item, index, arr) =>
+            item && item.url && index === arr.findIndex((x: any) => x?.url === item.url)
+          );
+
+          const { error: updateErr } = await supabase
+            .from('history')
+            .update({ all_generated_images: merged })
+            .eq('id', historyId);
+
+          if (updateErr) {
+            console.error('[enhance-image] Failed to update history with generated images:', updateErr);
+          } else {
+            console.log('[enhance-image] History updated with generated images');
+          }
+        }
+      }
+    } catch (persistErr) {
+      console.error('[enhance-image] Unexpected error while persisting generated images:', persistErr);
+    }
+
     // Deduct credits if not admin
     if (!isAdmin) {
       await supabase
