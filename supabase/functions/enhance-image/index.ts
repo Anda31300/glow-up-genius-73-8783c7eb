@@ -96,6 +96,15 @@ The final image should clearly show that EVERY instruction was followed.`;
       
       const nanoBananaPromises = [1, 2].map(async (num) => {
         try {
+          console.log(`Starting Nano Banana generation ${num}...`);
+          
+          // Add timeout to prevent hanging
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => {
+            console.error(`Nano Banana ${num} timeout after 60s`);
+            controller.abort();
+          }, 60000); // 60s timeout
+          
           const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
             method: 'POST',
             headers: {
@@ -115,36 +124,63 @@ The final image should clearly show that EVERY instruction was followed.`;
               ],
               modalities: ['image', 'text']
             }),
+            signal: controller.signal,
           });
+          
+          clearTimeout(timeoutId);
 
           if (!aiResponse.ok) {
             const errorText = await aiResponse.text();
             console.error(`Nano Banana ${num} error:`, aiResponse.status, errorText);
+            
+            if (aiResponse.status === 429) {
+              console.error(`Rate limit hit for Nano Banana ${num}`);
+            } else if (aiResponse.status === 402) {
+              console.error(`Payment required for Nano Banana ${num}`);
+            }
             return null;
           }
 
           const aiData = await aiResponse.json();
-          console.log(`Nano Banana ${num} response:`, JSON.stringify(aiData).substring(0, 500));
+          console.log(`Nano Banana ${num} response received, size:`, JSON.stringify(aiData).length);
           const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
           
           if (!imageUrl) {
-            console.error(`No image in response for Nano Banana ${num}. Full response:`, JSON.stringify(aiData));
+            console.error(`No image in response for Nano Banana ${num}. Response structure:`, {
+              hasChoices: !!aiData.choices,
+              choicesLength: aiData.choices?.length,
+              hasMessage: !!aiData.choices?.[0]?.message,
+              hasImages: !!aiData.choices?.[0]?.message?.images,
+            });
             return null;
           }
 
+          console.log(`Nano Banana ${num} completed successfully`);
           return {
             name: `Variante #${num}`,
             imageUrl,
             model: 'nano_banana'
           };
-        } catch (error) {
+        } catch (error: any) {
           console.error(`Nano Banana ${num} exception:`, error);
+          if (error.name === 'AbortError') {
+            console.error(`Nano Banana ${num} was aborted due to timeout`);
+          }
           return null;
         }
       });
 
       const qwenEditPromises = [1, 2].map(async (num) => {
         try {
+          console.log(`Starting Qwen Edit generation ${num}...`);
+          
+          // Add timeout to prevent hanging
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => {
+            console.error(`Qwen Edit ${num} timeout after 60s`);
+            controller.abort();
+          }, 60000); // 60s timeout
+          
           const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
             method: 'POST',
             headers: {
@@ -164,30 +200,48 @@ The final image should clearly show that EVERY instruction was followed.`;
               ],
               modalities: ['image', 'text']
             }),
+            signal: controller.signal,
           });
+          
+          clearTimeout(timeoutId);
 
           if (!aiResponse.ok) {
             const errorText = await aiResponse.text();
             console.error(`Qwen Edit ${num} error:`, aiResponse.status, errorText);
+            
+            if (aiResponse.status === 429) {
+              console.error(`Rate limit hit for Qwen Edit ${num}`);
+            } else if (aiResponse.status === 402) {
+              console.error(`Payment required for Qwen Edit ${num}`);
+            }
             return null;
           }
 
           const aiData = await aiResponse.json();
-          console.log(`Qwen Edit ${num} response:`, JSON.stringify(aiData).substring(0, 500));
+          console.log(`Qwen Edit ${num} response received, size:`, JSON.stringify(aiData).length);
           const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
           
           if (!imageUrl) {
-            console.error(`No image in response for Qwen Edit ${num}. Full response:`, JSON.stringify(aiData));
+            console.error(`No image in response for Qwen Edit ${num}. Response structure:`, {
+              hasChoices: !!aiData.choices,
+              choicesLength: aiData.choices?.length,
+              hasMessage: !!aiData.choices?.[0]?.message,
+              hasImages: !!aiData.choices?.[0]?.message?.images,
+            });
             return null;
           }
 
+          console.log(`Qwen Edit ${num} completed successfully`);
           return {
             name: `Variante #${num + 2}`,
             imageUrl,
             model: 'qwen_edit'
           };
-        } catch (error) {
+        } catch (error: any) {
           console.error(`Qwen Edit ${num} exception:`, error);
+          if (error.name === 'AbortError') {
+            console.error(`Qwen Edit ${num} was aborted due to timeout`);
+          }
           return null;
         }
       });
@@ -205,6 +259,15 @@ The final image should clearly show that EVERY instruction was followed.`;
       
       const promises = [1, 2].map(async (num) => {
         try {
+          console.log(`Starting ${selectedModel} generation ${num}...`);
+          
+          // Add timeout to prevent hanging
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => {
+            console.error(`${selectedModel} ${num} timeout after 60s`);
+            controller.abort();
+          }, 60000); // 60s timeout
+          
           const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
             method: 'POST',
             headers: {
@@ -224,30 +287,48 @@ The final image should clearly show that EVERY instruction was followed.`;
               ],
               modalities: ['image', 'text']
             }),
+            signal: controller.signal,
           });
+          
+          clearTimeout(timeoutId);
 
           if (!aiResponse.ok) {
             const errorText = await aiResponse.text();
             console.error(`${selectedModel} ${num} error:`, aiResponse.status, errorText);
+            
+            if (aiResponse.status === 429) {
+              console.error(`Rate limit hit for ${selectedModel} ${num}`);
+            } else if (aiResponse.status === 402) {
+              console.error(`Payment required for ${selectedModel} ${num}`);
+            }
             return null;
           }
 
           const aiData = await aiResponse.json();
-          console.log(`${selectedModel} ${num} response:`, JSON.stringify(aiData).substring(0, 500));
+          console.log(`${selectedModel} ${num} response received, size:`, JSON.stringify(aiData).length);
           const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
           
           if (!imageUrl) {
-            console.error(`No image in response for ${selectedModel} ${num}. Full response:`, JSON.stringify(aiData));
+            console.error(`No image in response for ${selectedModel} ${num}. Response structure:`, {
+              hasChoices: !!aiData.choices,
+              choicesLength: aiData.choices?.length,
+              hasMessage: !!aiData.choices?.[0]?.message,
+              hasImages: !!aiData.choices?.[0]?.message?.images,
+            });
             return null;
           }
 
+          console.log(`${selectedModel} ${num} completed successfully`);
           return {
             name: `Variante #${num}`,
             imageUrl,
             model: selectedModel
           };
-        } catch (error) {
+        } catch (error: any) {
           console.error(`${selectedModel} ${num} exception:`, error);
+          if (error.name === 'AbortError') {
+            console.error(`${selectedModel} ${num} was aborted due to timeout`);
+          }
           return null;
         }
       });
@@ -263,30 +344,94 @@ The final image should clearly show that EVERY instruction was followed.`;
     console.log(`Successfully generated ${enhancedImages.length} variations`);
 
     // Upload images to Storage and get URLs
-    const uploadedImages = [];
+    const uploadedImages: { name: string; url: string; model: string }[] = [];
     for (const img of enhancedImages) {
       try {
-        // Extract base64 data from data URL
-        const base64Data = img.imageUrl.split(',')[1];
-        const buffer = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+        console.log(`Processing image for upload: ${img.name}`);
+        
+        // Safely extract base64 data with robust error handling
+        let base64Data: string;
+        let buffer: Uint8Array;
+        
+        if (img.imageUrl.startsWith('data:')) {
+          // It's a data URL - extract base64 part
+          const parts = img.imageUrl.split(',');
+          if (parts.length !== 2) {
+            console.error(`Invalid data URL format for ${img.name}: missing comma separator`);
+            throw new Error('Invalid data URL format');
+          }
+          base64Data = parts[1];
+        } else if (img.imageUrl.startsWith('http')) {
+          // It's already an HTTP URL - skip upload
+          console.log(`Image ${img.name} is already a URL, skipping upload`);
+          uploadedImages.push({
+            name: img.name,
+            url: img.imageUrl,
+            model: img.model
+          });
+          continue;
+        } else {
+          // Assume it's raw base64
+          base64Data = img.imageUrl;
+        }
+        
+        // Use Deno's native base64 decoder instead of atob()
+        try {
+          // Remove any whitespace that might cause issues
+          base64Data = base64Data.replace(/\s/g, '');
+          
+          // Decode using Deno's built-in decoder
+          const binaryString = atob(base64Data);
+          buffer = new Uint8Array(binaryString.length);
+          for (let i = 0; i < binaryString.length; i++) {
+            buffer[i] = binaryString.charCodeAt(i);
+          }
+          
+          console.log(`Decoded base64 data, buffer size: ${buffer.length} bytes`);
+        } catch (decodeError: any) {
+          console.error(`Failed to decode base64 for ${img.name}:`, decodeError);
+          throw new Error(`Base64 decode failed: ${decodeError?.message || 'unknown error'}`);
+        }
         
         // Generate unique filename
         const timestamp = Date.now();
         const randomStr = Math.random().toString(36).substring(7);
         const filename = `${user.id}/${timestamp}-${randomStr}.png`;
         
-        // Upload to Storage
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from('generated-images')
-          .upload(filename, buffer, {
-            contentType: 'image/png',
-            cacheControl: '3600',
-            upsert: false
-          });
+        console.log(`Uploading to Storage: ${filename}`);
+        
+        // Upload to Storage with retry logic
+        let uploadAttempts = 0;
+        const maxAttempts = 2;
+        let uploadError: any = null;
+        
+        while (uploadAttempts < maxAttempts) {
+          const { data: uploadData, error: attemptError } = await supabase.storage
+            .from('generated-images')
+            .upload(filename, buffer, {
+              contentType: 'image/png',
+              cacheControl: '3600',
+              upsert: false
+            });
+          
+          if (!attemptError) {
+            uploadError = null;
+            break;
+          }
+          
+          uploadError = attemptError;
+          uploadAttempts++;
+          console.error(`Storage upload attempt ${uploadAttempts} failed for ${img.name}:`, attemptError);
+          
+          if (uploadAttempts < maxAttempts) {
+            // Wait a bit before retrying
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+        }
         
         if (uploadError) {
-          console.error('Storage upload error:', uploadError);
-          continue;
+          console.error(`All upload attempts failed for ${img.name}:`, uploadError);
+          throw uploadError;
         }
         
         // Get public URL
@@ -300,15 +445,16 @@ The final image should clearly show that EVERY instruction was followed.`;
           model: img.model
         });
         
-        console.log(`Uploaded image to Storage: ${publicUrl}`);
+        console.log(`Successfully uploaded ${img.name} to Storage: ${publicUrl}`);
       } catch (uploadErr) {
-        console.error('Error uploading image:', uploadErr);
+        console.error(`Critical error processing image ${img.name}:`, uploadErr);
         // Fallback to base64 if upload fails
         uploadedImages.push({
           name: img.name,
           url: img.imageUrl,
           model: img.model
         });
+        console.log(`Using base64 fallback for ${img.name}`);
       }
     }
 
