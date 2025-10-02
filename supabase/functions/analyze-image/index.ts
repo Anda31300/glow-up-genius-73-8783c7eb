@@ -94,11 +94,12 @@ serve(async (req) => {
 
     // Build prompt based on category and context
     const systemPrompt = `You are an expert image analyst for GlowRate. Your role is to:
-1. Rate images on a scale of 1-10 based on how well they match their intended category and purpose
+1. Rate images on a scale of 1-10 with 0.5 increments (1.0, 1.5, 2.0, 2.5, ..., 9.5, 10.0) based on how well they match their intended category and purpose
 2. Always find positive aspects in the image
 3. Provide constructive, actionable advice for improvement
 4. Be concise but comprehensive
 5. Score should prioritize matching the category/subcategory/derivatives over pure aesthetics
+6. Use half-point precision to provide more accurate ratings
 
 Category: ${category}
 Subcategory: ${subCategory}
@@ -107,7 +108,7 @@ ${manualSelection ? `Focus Area: User has highlighted a specific area of interes
 
 Respond in ${language || 'English'} with a JSON object containing:
 {
-  "score": <number 1-10>,
+  "score": <number 1-10 with 0.5 increments, e.g., 7.5>,
   "explanation": "<detailed explanation of the score, highlighting positives>",
   "advice": "<specific, actionable tips for improvement>"
 }`;

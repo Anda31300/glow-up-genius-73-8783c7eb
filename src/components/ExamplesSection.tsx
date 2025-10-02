@@ -34,7 +34,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       before: landscapeBefore,
       after: landscapeAfter,
       scoreBefore: 5.0,
-      scoreAfter: 9.8,
+      scoreAfter: 9.5,
       improvements: ["Ciel gris terne → Golden hour dramatique", "Couleurs fades → Saturation vibrante professionnelle", "Avant-plan encombré → Composition épurée", "Contraste faible → Dynamique spectaculaire"]
     },
     {
