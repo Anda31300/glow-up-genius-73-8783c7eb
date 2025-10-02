@@ -96,27 +96,55 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // Build comprehensive prompt that emphasizes ALL advice points
-    const adviceText = advice || 'Better lighting, improved colors, enhanced clarity';
-    const basePrompt = `You are a professional image editor. Your task is to modify this ${category} - ${subCategory} image by executing EVERY instruction below with precision.
+    // Build ULTRA-AGGRESSIVE prompt that FORCES visible changes
+    const adviceText = advice || 'Améliorer significativement la qualité visuelle';
+    
+    // Parse individual advice points to make them more aggressive
+    const advicePoints = adviceText.split(/[.,;]/).filter((p: string) => p.trim().length > 0);
+    const aggressiveInstructions = advicePoints.map((point: string, idx: number) => {
+      const trimmed = point.trim();
+      return `${idx + 1}. ${trimmed.toUpperCase()} - Applique cette modification de manière EXTREME et VISIBLE, pas subtile`;
+    }).join('\n');
 
-===MANDATORY INSTRUCTIONS TO EXECUTE===
-${adviceText}
-===END OF INSTRUCTIONS===
+    const basePrompt = `🚨 MISSION CRITIQUE 🚨
+Tu es un éditeur d'images AGRESSIF. Ta mission : transformer radicalement cette image ${category} - ${subCategory}.
 
-EXECUTION CHECKLIST - YOU MUST COMPLETE ALL ITEMS:
-1. READ each instruction in the list above carefully
-2. EXECUTE each instruction completely - no partial application
-3. SPECIAL ATTENTION to these common instructions:
-   • Background cleaning/simplification → Apply aggressive blur or remove distracting elements entirely
-   • Background removal/whitening → Replace background with clean, simple backdrop
-   • Subject sharpness → Ensure main subject is in perfect focus
-   • Lighting adjustments → Modify brightness, contrast, warmth as specified
-   • Composition changes → Adjust framing, angle, or positioning as requested
+⚠️ RÈGLE ABSOLUE ⚠️
+L'image finale DOIT être VISIBLEMENT DIFFÉRENTE de l'originale. Si quelqu'un compare les deux images, il DOIT immédiatement voir les changements. Une modification subtile = ÉCHEC.
 
-CRITICAL: If the advice mentions MULTIPLE improvements (e.g., "clean background AND sharpen subject"), you MUST apply ALL of them, not just one.
+═══════════════════════════════════════
+📋 INSTRUCTIONS OBLIGATOIRES À EXÉCUTER
+═══════════════════════════════════════
+${aggressiveInstructions}
 
-The final image should clearly show that EVERY instruction was followed.`;
+═══════════════════════════════════════
+🎯 NIVEAU D'INTENSITÉ REQUIS
+═══════════════════════════════════════
+Pour CHAQUE instruction ci-dessus :
+• Applique les modifications à 200% d'intensité
+• Rends les changements ÉVIDENTS et DRAMATIQUES
+• Si l'instruction dit "améliorer", TRANSFORME complètement
+• Si l'instruction dit "nettoyer", ÉLIMINE agressivement
+• Si l'instruction dit "ajuster", CHANGE radicalement
+
+📌 EXEMPLES DE MODIFICATIONS ACCEPTABLES :
+✅ Fond flou → FOND COMPLÈTEMENT UNIFIÉ ou TOTALEMENT EFFACÉ
+✅ Améliorer luminosité → AUGMENTATION DRASTIQUE (+50% minimum)
+✅ Nettoyer fond → SUPPRESSION COMPLÈTE des éléments parasites
+✅ Améliorer netteté → DÉTAILS HYPER-PRÉCIS, contraste maximum
+✅ Meilleure composition → RECADRAGE SIGNIFICATIF
+
+❌ MODIFICATIONS INACCEPTABLES (trop subtiles) :
+❌ Légère amélioration qui se voit à peine
+❌ Changement de 5-10% d'un paramètre
+❌ Modification presque invisible
+
+🔥 VALIDATION FINALE 🔥
+Avant de générer l'image, demande-toi :
+"Si je compare mon image à l'originale, est-ce que TOUT LE MONDE verra instantanément la différence ?"
+Si la réponse est NON ou "peut-être" → Recommence avec plus d'intensité
+
+⚡ EXECUTE MAINTENANT AVEC FORCE MAXIMALE ⚡`;
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
