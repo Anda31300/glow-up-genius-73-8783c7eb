@@ -12,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, category, subCategory, advice, isFirstIteration, selectedModel, historyId } = await req.json();
+    const { imageBase64, category, subCategory, advice, isFirstIteration, selectedModel, historyId, language } = await req.json();
     
     if (!imageBase64) {
       return new Response(

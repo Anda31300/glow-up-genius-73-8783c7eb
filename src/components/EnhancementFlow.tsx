@@ -26,7 +26,7 @@ export const EnhancementFlow = ({
   originalScore,
   onComplete
 }: EnhancementFlowProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [enhancing, setEnhancing] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -46,9 +46,34 @@ export const EnhancementFlow = ({
     setEnhancing(true);
     try {
       const isFirstIteration = iterationCount === 0;
-      const imageBase64 = selectedImage 
-        ? selectedImage.split(',')[1] 
-        : originalImageUrl.split(',')[1];
+      let imageBase64: string;
+      const toBase64FromUrl = async (url: string) => {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        return await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
+          reader.readAsDataURL(blob);
+        });
+      };
+
+      if (selectedImage) {
+        if (selectedImage.startsWith('data:')) {
+          imageBase64 = selectedImage.split(',')[1];
+        } else if (selectedImage.startsWith('http')) {
+          imageBase64 = await toBase64FromUrl(selectedImage);
+        } else {
+          imageBase64 = selectedImage;
+        }
+      } else {
+        if (originalImageUrl.startsWith('data:')) {
+          imageBase64 = originalImageUrl.split(',')[1];
+        } else if (originalImageUrl.startsWith('http')) {
+          imageBase64 = await toBase64FromUrl(originalImageUrl);
+        } else {
+          imageBase64 = originalImageUrl;
+        }
+      }
 
       const { data, error } = await supabase.functions.invoke('enhance-image', {
         body: {
@@ -58,7 +83,8 @@ export const EnhancementFlow = ({
           advice: currentAdvice,
           isFirstIteration,
           selectedModel,
-          historyId
+          historyId,
+          language
         }
       });
 
@@ -105,7 +131,7 @@ export const EnhancementFlow = ({
           category,
           subCategory,
           derivatives: [],
-          language: navigator.language.split('-')[0] || 'fr'
+          language
         }
       });
 
@@ -218,10 +244,10 @@ export const EnhancementFlow = ({
                 className="space-y-2 cursor-pointer group"
                 onClick={() => !analyzing && selectImage(image)}
               >
-                <p className="text-sm font-medium text-center">{image.name}</p>
+                <p className="text-sm font-medium text-center">#{idx + 1}</p>
                 <img
                   src={image.url}
-                  alt={image.name}
+                  alt={`#${idx + 1}`}
                   className="w-full rounded-lg border-2 border-border group-hover:border-primary transition-smooth"
                 />
                 {analyzing && (
