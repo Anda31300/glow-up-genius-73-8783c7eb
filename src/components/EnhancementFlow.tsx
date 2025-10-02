@@ -42,6 +42,34 @@ export const EnhancementFlow = ({
 
   const MAX_ITERATIONS = 5;
 
+  // Resize helper for faster uploads and faster AI processing
+  const blobToResizedBase64 = async (blob: Blob, maxDim = 1280, quality = 0.92): Promise<string> => {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.onload = () => resolve(image);
+      image.onerror = (e) => reject(e);
+      image.src = URL.createObjectURL(blob);
+    });
+
+    const { width, height } = img;
+    const scale = Math.min(1, maxDim / Math.max(width, height));
+    const targetW = Math.max(1, Math.round(width * scale));
+    const targetH = Math.max(1, Math.round(height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas not supported');
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+    URL.revokeObjectURL(img.src);
+    return dataUrl.split(',')[1]; // return pure base64
+  };
+
+
   const generateEnhancements = async () => {
     setEnhancing(true);
     try {
@@ -50,13 +78,9 @@ export const EnhancementFlow = ({
       const toBase64FromUrl = async (url: string) => {
         const response = await fetch(url);
         const blob = await response.blob();
-        return await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve((reader.result as string).split(',')[1]);
-          reader.readAsDataURL(blob);
-        });
+        // Resize to speed up uploads + inference
+        return await blobToResizedBase64(blob, 1280, 0.9);
       };
-
       if (selectedImage) {
         if (selectedImage.startsWith('data:')) {
           imageBase64 = selectedImage.split(',')[1];
@@ -113,14 +137,7 @@ export const EnhancementFlow = ({
         // It's a Supabase Storage URL, fetch and convert to base64
         const response = await fetch(image.url);
         const blob = await response.blob();
-        const base64 = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const result = reader.result as string;
-            resolve(result.split(',')[1]);
-          };
-          reader.readAsDataURL(blob);
-        });
+        const base64 = await blobToResizedBase64(blob, 1280, 0.9);
         imageBase64 = base64;
       }
 
@@ -294,6 +311,12 @@ export const EnhancementFlow = ({
         historyId: finalHistoryId,
       });
       
+      // Persist fallback in sessionStorage to survive hard navigations or mobile browser quirks
+      try {
+        sessionStorage.setItem(`beforeAfterFallback:${finalHistoryId}`, JSON.stringify(fallbackData));
+        sessionStorage.setItem('beforeAfterFallback:last', JSON.stringify(fallbackData));
+      } catch {}
+      
       // Ensure navigation even if parent handler changes
       navigate(`/before-after?id=${finalHistoryId}`, { state: { fallbackData } });
       // Hard fallback in case client-side routing is blocked for any reason
@@ -303,7 +326,6 @@ export const EnhancementFlow = ({
           window.location.assign(`/before-after?id=${finalHistoryId}`);
         }
       }, 150);
-
     } catch (e) {
       console.error('validateImage error:', e);
       onComplete({

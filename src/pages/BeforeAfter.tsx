@@ -16,22 +16,41 @@ const BeforeAfter = () => {
   const { t } = useLanguage();
   const historyId = searchParams.get("id");
   const fallbackDataFromNav = (location.state as any)?.fallbackData;
+  const fallbackDataFromSession = (() => {
+    try {
+      const byId = historyId ? sessionStorage.getItem(`beforeAfterFallback:${historyId}`) : null;
+      const last = sessionStorage.getItem('beforeAfterFallback:last');
+      return byId ? JSON.parse(byId) : last ? JSON.parse(last) : null;
+    } catch {
+      return null;
+    }
+  })();
   const [historyData, setHistoryData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-
 useEffect(() => {
-  if (!historyId && !fallbackDataFromNav) {
+  // Persist the navigation fallback into session for robustness
+  if (fallbackDataFromNav) {
+    try {
+      const key = `beforeAfterFallback:${fallbackDataFromNav.id || historyId || 'last'}`;
+      sessionStorage.setItem(key, JSON.stringify(fallbackDataFromNav));
+      sessionStorage.setItem('beforeAfterFallback:last', JSON.stringify(fallbackDataFromNav));
+    } catch {}
+  }
+
+  const effectiveFallback = fallbackDataFromNav || fallbackDataFromSession;
+
+  if (!historyId && !effectiveFallback) {
     navigate("/history");
     return;
   }
 
-  if (!historyId && fallbackDataFromNav) {
-    setHistoryData(fallbackDataFromNav);
+  if (!historyId && effectiveFallback) {
+    setHistoryData(effectiveFallback);
     setLoading(false);
     return;
   }
 
-  loadHistoryData();
+  loadHistoryData(effectiveFallback);
 
   // Realtime subscription to update the "Après" image as soon as it's saved
   if (historyId) {
@@ -42,7 +61,7 @@ useEffect(() => {
         { event: '*', schema: 'public', table: 'history', filter: `id=eq.${historyId}` },
         (payload) => {
           // @ts-ignore - payload.new is present on UPDATE/INSERT
-          const updated = payload?.new;
+          const updated = (payload as any)?.new;
           if (updated) {
             setHistoryData((prev: any) => ({ ...prev, ...updated }));
           }
@@ -54,9 +73,9 @@ useEffect(() => {
       supabase.removeChannel(channel);
     };
   }
-}, [historyId, fallbackDataFromNav]);
+}, [historyId, fallbackDataFromNav, fallbackDataFromSession]);
 
-  const loadHistoryData = async () => {
+  const loadHistoryData = async (fallback?: any) => {
     try {
       const { data, error } = await supabase
         .from('history')
@@ -65,20 +84,26 @@ useEffect(() => {
         .maybeSingle();
 
       if (error) throw error;
-      setHistoryData(data);
-    } catch (error: any) {
-      console.error('Error loading history:', error);
-      if (fallbackDataFromNav) {
-        setHistoryData(fallbackDataFromNav);
+      if (data) {
+        setHistoryData(data);
+      } else if (fallback) {
+        setHistoryData(fallback);
       } else {
         toast.error(t('beforeAfter.errors.loadFailed'));
-        navigate("/history");
+        navigate('/history');
+      }
+    } catch (error: any) {
+      console.error('Error loading history:', error);
+      if (fallback) {
+        setHistoryData(fallback);
+      } else {
+        toast.error(t('beforeAfter.errors.loadFailed'));
+        navigate('/history');
       }
     } finally {
       setLoading(false);
     }
   };
-
   const downloadImage = async () => {
     if (!enhancedUrl) {
       toast.error(t('beforeAfter.errors.noFinalImage'));
