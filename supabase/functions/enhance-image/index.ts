@@ -96,55 +96,44 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // Build ULTRA-AGGRESSIVE prompt that FORCES visible changes
-    const adviceText = advice || 'Améliorer significativement la qualité visuelle';
+    // Build balanced prompt for visible but proportionate changes
+    const adviceText = advice || 'Améliorer la qualité visuelle de manière équilibrée';
     
-    // Parse individual advice points to make them more aggressive
+    // Parse individual advice points
     const advicePoints = adviceText.split(/[.,;]/).filter((p: string) => p.trim().length > 0);
-    const aggressiveInstructions = advicePoints.map((point: string, idx: number) => {
+    const structuredInstructions = advicePoints.map((point: string, idx: number) => {
       const trimmed = point.trim();
-      return `${idx + 1}. ${trimmed.toUpperCase()} - Applique cette modification de manière EXTREME et VISIBLE, pas subtile`;
+      return `${idx + 1}. ${trimmed}`;
     }).join('\n');
 
-    const basePrompt = `🚨 MISSION CRITIQUE 🚨
-Tu es un éditeur d'images AGRESSIF. Ta mission : transformer radicalement cette image ${category} - ${subCategory}.
+    const basePrompt = `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
-⚠️ RÈGLE ABSOLUE ⚠️
-L'image finale DOIT être VISIBLEMENT DIFFÉRENTE de l'originale. Si quelqu'un compare les deux images, il DOIT immédiatement voir les changements. Une modification subtile = ÉCHEC.
+📋 CONSEILS À APPLIQUER :
+${structuredInstructions}
 
-═══════════════════════════════════════
-📋 INSTRUCTIONS OBLIGATOIRES À EXÉCUTER
-═══════════════════════════════════════
-${aggressiveInstructions}
+🎯 DIRECTIVES D'APPLICATION :
+• Applique chaque conseil de manière VISIBLE mais PROPORTIONNÉE
+• Les modifications doivent être claires à l'œil mais naturelles
+• Respecte l'esprit et la composition générale de l'image originale
+• Ne change PAS complètement la pose, le cadrage ou l'ambiance sauf si explicitement demandé
+• Concentre-toi sur l'amélioration des éléments mentionnés dans les conseils
 
-═══════════════════════════════════════
-🎯 NIVEAU D'INTENSITÉ REQUIS
-═══════════════════════════════════════
-Pour CHAQUE instruction ci-dessus :
-• Applique les modifications à 200% d'intensité
-• Rends les changements ÉVIDENTS et DRAMATIQUES
-• Si l'instruction dit "améliorer", TRANSFORME complètement
-• Si l'instruction dit "nettoyer", ÉLIMINE agressivement
-• Si l'instruction dit "ajuster", CHANGE radicalement
+✅ EXEMPLES DE MODIFICATIONS APPROPRIÉES :
+• "Rendre plus dynamique" → Ajuste légèrement la posture, ajoute de l'énergie à l'expression (ne change PAS complètement la pose)
+• "Améliorer luminosité" → Augmentation de 20-30% (pas 50%+)
+• "Nettoyer fond" → Floute/unifie les éléments parasites (ne remplace PAS tout le fond)
+• "Retirer ombre" → Supprime l'ombre spécifique mentionnée
+• "Sourire plus accrocheur" → Expression plus chaleureuse (ne change PAS le visage)
+• "Meilleure composition" → Recadrage léger, ajustement de l'équilibre
 
-📌 EXEMPLES DE MODIFICATIONS ACCEPTABLES :
-✅ Fond flou → FOND COMPLÈTEMENT UNIFIÉ ou TOTALEMENT EFFACÉ
-✅ Améliorer luminosité → AUGMENTATION DRASTIQUE (+50% minimum)
-✅ Nettoyer fond → SUPPRESSION COMPLÈTE des éléments parasites
-✅ Améliorer netteté → DÉTAILS HYPER-PRÉCIS, contraste maximum
-✅ Meilleure composition → RECADRAGE SIGNIFICATIF
+❌ À ÉVITER :
+• Changements drastiques non demandés (pose complètement différente, fond psychédélique, etc.)
+• Transformations qui changent l'identité de l'image
+• Modifications extrêmes quand le conseil suggère un ajustement
+• Ajout d'éléments non mentionnés dans les conseils
 
-❌ MODIFICATIONS INACCEPTABLES (trop subtiles) :
-❌ Légère amélioration qui se voit à peine
-❌ Changement de 5-10% d'un paramètre
-❌ Modification presque invisible
-
-🔥 VALIDATION FINALE 🔥
-Avant de générer l'image, demande-toi :
-"Si je compare mon image à l'originale, est-ce que TOUT LE MONDE verra instantanément la différence ?"
-Si la réponse est NON ou "peut-être" → Recommence avec plus d'intensité
-
-⚡ EXECUTE MAINTENANT AVEC FORCE MAXIMALE ⚡`;
+🎨 PRINCIPE CLÉ :
+Applique les conseils de manière fidèle et visible, mais garde l'essence de l'image originale. L'objectif est d'AMÉLIORER, pas de TRANSFORMER complètement.`;
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
