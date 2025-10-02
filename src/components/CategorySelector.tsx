@@ -9,85 +9,47 @@ import {
 } from "lucide-react";
 
 interface CategoryData {
+  key: string;
   name: string;
   icon: any;
   subCategories: string[];
   derivatives: string[];
 }
 
-const categories: Record<string, CategoryData> = {
-  "Selfie/Portrait": {
-    name: "Selfie/Portrait",
-    icon: Camera,
-    subCategories: ["Full Image", "Face", "Upper Body", "Full Body", "Outfit", "Make-up", "Hairstyle"],
-    derivatives: ["Social Media", "Dating Apps", "Portfolio", "LinkedIn", "Events"]
-  },
-  "Couple/Group": {
-    name: "Couple/Group",
-    icon: Users,
-    subCategories: ["Full Image", "Faces Only", "Upper Body", "Group Composition"],
-    derivatives: ["Social Media", "Events", "Dating", "Portfolio"]
-  },
-  "Fashion/Outfit": {
-    name: "Fashion/Outfit",
-    icon: Shirt,
-    subCategories: ["Full Outfit", "Upper", "Lower", "Flat Lay", "Accessories", "Footwear"],
-    derivatives: ["Social Media", "Lookbook", "E-commerce", "Ads"]
-  },
-  "Food/Beverage": {
-    name: "Food/Beverage",
-    icon: Pizza,
-    subCategories: ["Full Dish", "Close-up", "Drink", "Dessert", "Ingredients", "Table Setting"],
-    derivatives: ["Social Media", "Restaurant Menu", "Blogging", "Ads"]
-  },
-  "Products": {
-    name: "Products",
-    icon: Package,
-    subCategories: ["Full Product", "Close-up", "Packaging", "Lifestyle/In-use"],
-    derivatives: ["Marketplace", "E-commerce", "Ads", "Catalog"]
-  },
-  "Creative Art": {
-    name: "Creative Art",
-    icon: Palette,
-    subCategories: ["Full Scene", "Detail", "Medium-specific", "Texture"],
-    derivatives: ["Portfolio", "Social Media", "Merch", "Book Cover"]
-  },
-  "Nature/Landscape": {
-    name: "Nature/Landscape",
-    icon: Mountain,
-    subCategories: ["Full View", "Landmark", "Scenic Detail", "Golden Hour"],
-    derivatives: ["Travel", "Tourism", "Social Media", "Real Estate"]
-  },
-  "Architecture": {
-    name: "Architecture",
-    icon: Home,
-    subCategories: ["Exterior", "Interior Room", "Detail", "Staging"],
-    derivatives: ["Real Estate", "Portfolio", "Airbnb", "Hotels"]
-  },
-  "Events": {
-    name: "Events",
-    icon: PartyPopper,
-    subCategories: ["Group Shot", "Couple Highlight", "Speaker", "Candids"],
-    derivatives: ["Social Media", "Event Promo", "Album"]
-  },
-  "Sports/Fitness": {
-    name: "Sports/Fitness",
-    icon: Dumbbell,
-    subCategories: ["Action Shot", "Pose/Form", "Equipment", "Progress"],
-    derivatives: ["Social Media", "Coaching", "Sports Ads"]
-  },
-  "Pets/Animals": {
-    name: "Pets/Animals",
-    icon: Dog,
-    subCategories: ["Pet Portrait", "Owner+Pet", "Action", "Breed Detail"],
-    derivatives: ["Social Media", "Adoption", "Pet Ads"]
-  },
-  "Ads/Marketing": {
-    name: "Ads/Marketing",
-    icon: Megaphone,
-    subCategories: ["Product Ad", "Lifestyle", "Banner", "Story/Vertical"],
-    derivatives: ["Facebook Ads", "Instagram Ads", "TikTok Ads", "Branding"]
-  }
+const categoryKeys = [
+  'selfie', 'couple', 'fashion', 'food', 'products', 'creative',
+  'nature', 'architecture', 'events', 'sports', 'pets', 'ads'
+];
+
+const categoryIcons: Record<string, any> = {
+  selfie: Camera,
+  couple: Users,
+  fashion: Shirt,
+  food: Pizza,
+  products: Package,
+  creative: Palette,
+  nature: Mountain,
+  architecture: Home,
+  events: PartyPopper,
+  sports: Dumbbell,
+  pets: Dog,
+  ads: Megaphone,
+};
+
+// English keys for backend compatibility
+const categoryKeysMap: Record<string, string> = {
+  selfie: "Selfie/Portrait",
+  couple: "Couple/Group",
+  fashion: "Fashion/Outfit",
+  food: "Food/Beverage",
+  products: "Products",
+  creative: "Creative Art",
+  nature: "Nature/Landscape",
+  architecture: "Architecture",
+  events: "Events",
+  sports: "Sports/Fitness",
+  pets: "Pets/Animals",
+  ads: "Ads/Marketing",
 };
 
 interface CategorySelectorProps {
@@ -100,8 +62,8 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("");
   const [selectedDerivatives, setSelectedDerivatives] = useState<string[]>([]);
 
-  const handleCategorySelect = (category: string) => {
-    setSelectedCategory(category);
+  const handleCategorySelect = (categoryKey: string) => {
+    setSelectedCategory(categoryKey);
     setSelectedSubCategory("");
     setSelectedDerivatives([]);
   };
@@ -120,7 +82,12 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
 
   const handleConfirm = () => {
     if (selectedCategory && selectedSubCategory) {
-      onSelect(selectedCategory, selectedSubCategory, selectedDerivatives);
+      // Send English keys to backend
+      onSelect(
+        categoryKeysMap[selectedCategory],
+        selectedSubCategory,
+        selectedDerivatives
+      );
     }
   };
 
@@ -132,8 +99,8 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       <div className="space-y-3">
         <Label className="text-base font-semibold">1. {t('category.chooseCategory')}</Label>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {Object.entries(categories).map(([key, data]) => {
-            const Icon = data.icon;
+          {categoryKeys.map((key) => {
+            const Icon = categoryIcons[key];
             const isSelected = selectedCategory === key;
             
             return (
@@ -146,7 +113,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
                 onClick={() => handleCategorySelect(key)}
               >
                 <Icon className="w-6 h-6" />
-                <span className="text-xs text-center">{data.name}</span>
+                <span className="text-xs text-center">{t(`category.categories.${key}`)}</span>
               </Button>
             );
           })}
@@ -158,9 +125,9 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <Label className="text-base font-semibold">2. {t('category.chooseFocus')}</Label>
           <div className="flex flex-wrap gap-2">
-            {categories[selectedCategory].subCategories.map((sub) => (
+            {(t(`category.subCategories.${selectedCategory}`) as any as string[]).map((sub: string, idx: number) => (
               <Badge
-                key={sub}
+                key={idx}
                 variant={selectedSubCategory === sub ? "default" : "outline"}
                 className={`cursor-pointer transition-smooth hover:scale-105 ${
                   selectedSubCategory === sub ? "bg-primary" : ""
@@ -179,9 +146,9 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
         <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <Label className="text-base font-semibold">3. {t('category.purpose')}</Label>
           <div className="flex flex-wrap gap-2">
-            {categories[selectedCategory].derivatives.map((deriv) => (
+            {(t(`category.derivatives.${selectedCategory}`) as any as string[]).map((deriv: string, idx: number) => (
               <Badge
-                key={deriv}
+                key={idx}
                 variant={selectedDerivatives.includes(deriv) ? "default" : "outline"}
                 className={`cursor-pointer transition-smooth hover:scale-105 ${
                   selectedDerivatives.includes(deriv) ? "bg-secondary" : ""

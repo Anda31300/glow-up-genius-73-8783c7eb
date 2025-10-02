@@ -17,7 +17,7 @@ import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 
 const Upload = () => {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user } = useAuth();
   const { backendUp } = useBackendStatus();
   const [step, setStep] = useState<'upload' | 'category' | 'analyzing' | 'result'>('upload');
@@ -78,7 +78,7 @@ const Upload = () => {
           category: cat,
           subCategory: subCat,
           derivatives: derivs,
-          language: navigator.language.split('-')[0] || 'en',
+          language,
         }),
         signal: controller.signal,
       });
