@@ -114,6 +114,8 @@ const Settings = () => {
                 <SelectItem value="fr">🇫🇷 Français</SelectItem>
                 <SelectItem value="es">🇪🇸 Español</SelectItem>
                 <SelectItem value="de">🇩🇪 Deutsch</SelectItem>
+                <SelectItem value="pt">🇵🇹 Português</SelectItem>
+                <SelectItem value="it">🇮🇹 Italiano</SelectItem>
               </SelectContent>
             </Select>
           </div>

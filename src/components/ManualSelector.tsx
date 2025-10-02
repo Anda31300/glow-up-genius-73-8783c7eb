@@ -3,23 +3,34 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { ZoomIn, Move, Droplet, Palette, Sun } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ManualSelectorProps {
   onSelect: (selection: any) => void;
   imageUrl: string;
 }
 
-const focusOptions = [
-  { id: "lighting", label: "Lighting", icon: Sun },
-  { id: "colors", label: "Colors", icon: Palette },
-  { id: "sharpness", label: "Sharpness", icon: ZoomIn },
-  { id: "composition", label: "Composition", icon: Move },
-  { id: "saturation", label: "Saturation", icon: Droplet },
-];
-
 const ManualSelector = ({ onSelect, imageUrl }: ManualSelectorProps) => {
+  const { t } = useLanguage();
   const [selectedAreas, setSelectedAreas] = useState<string[]>([]);
   const [selectedFocus, setSelectedFocus] = useState<string[]>([]);
+
+  const focusOptions = [
+    { id: "lighting", label: t('manual.focus.lighting'), icon: Sun },
+    { id: "colors", label: t('manual.focus.colors'), icon: Palette },
+    { id: "sharpness", label: t('manual.focus.sharpness'), icon: ZoomIn },
+    { id: "composition", label: t('manual.focus.composition'), icon: Move },
+    { id: "saturation", label: t('manual.focus.saturation'), icon: Droplet },
+  ];
+
+  const areaOptions = [
+    { id: "background", label: t('manual.areas.background') },
+    { id: "foreground", label: t('manual.areas.foreground') },
+    { id: "subject", label: t('manual.areas.subject') },
+    { id: "leftSide", label: t('manual.areas.leftSide') },
+    { id: "rightSide", label: t('manual.areas.rightSide') },
+    { id: "center", label: t('manual.areas.center') },
+  ];
 
   const toggleArea = (area: string) => {
     setSelectedAreas(prev =>
@@ -51,25 +62,25 @@ const ManualSelector = ({ onSelect, imageUrl }: ManualSelectorProps) => {
       </div>
 
       <div className="space-y-3">
-        <Label className="text-base font-semibold">Areas to Enhance (Optional)</Label>
+        <Label className="text-base font-semibold">{t('manual.areasToEnhance')}</Label>
         <div className="flex flex-wrap gap-2">
-          {["Background", "Foreground", "Subject", "Left Side", "Right Side", "Center"].map((area) => (
+          {areaOptions.map((area) => (
             <Badge
-              key={area}
-              variant={selectedAreas.includes(area) ? "default" : "outline"}
+              key={area.id}
+              variant={selectedAreas.includes(area.id) ? "default" : "outline"}
               className={`cursor-pointer transition-smooth hover:scale-105 ${
-                selectedAreas.includes(area) ? "bg-primary" : ""
+                selectedAreas.includes(area.id) ? "bg-primary" : ""
               }`}
-              onClick={() => toggleArea(area)}
+              onClick={() => toggleArea(area.id)}
             >
-              {area}
+              {area.label}
             </Badge>
           ))}
         </div>
       </div>
 
       <div className="space-y-3">
-        <Label className="text-base font-semibold">What to Improve</Label>
+        <Label className="text-base font-semibold">{t('manual.whatToImprove')}</Label>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {focusOptions.map((option) => {
             const Icon = option.icon;
@@ -97,7 +108,7 @@ const ManualSelector = ({ onSelect, imageUrl }: ManualSelectorProps) => {
         onClick={handleConfirm}
         disabled={selectedFocus.length === 0}
       >
-        Apply Manual Enhancements (15 crédits)
+        {t('manual.applyButton')} (15 {t('profile.credits').toLowerCase()})
       </Button>
     </div>
   );

@@ -245,15 +245,15 @@ const BeforeAfter = () => {
             </div>
 
             <div className="mt-8 p-4 bg-muted/50 rounded-lg">
-              <h3 className="font-semibold mb-2">Résumé des améliorations</h3>
+              <h3 className="font-semibold mb-2">{t('beforeAfter.improvementsSummary')}</h3>
               <p className="text-sm text-muted-foreground">{historyData.advice}</p>
               <div className="mt-4 flex items-center gap-4 text-sm">
                 <div>
-                  <span className="text-muted-foreground">Catégorie: </span>
+                  <span className="text-muted-foreground">{t('beforeAfter.categoryLabel')}: </span>
                   <span className="font-medium">{historyData.category}</span>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Modèle: </span>
+                  <span className="text-muted-foreground">{t('beforeAfter.modelLabel')}: </span>
                   <span className="font-medium">
                     {historyData.selected_model === 'nano_banana' ? 'Nano Banana' : 'Qwen Edit'}
                   </span>
