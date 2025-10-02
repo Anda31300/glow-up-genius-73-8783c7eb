@@ -230,6 +230,7 @@ export const EnhancementFlow = ({
   };
 
   const validateImage = async () => {
+    let fallbackData: any = null;
     try {
       const finalUrl = selectedImage || originalImageUrl;
       let finalHistoryId = historyId;
@@ -270,6 +271,20 @@ export const EnhancementFlow = ({
         await supabase.from('history').update(updateData).eq('id', finalHistoryId);
       }
 
+      // Build fallback data for BeforeAfter page in case DB read fails or ID is temporary
+      fallbackData = {
+        id: finalHistoryId,
+        image_url: originalImageUrl,
+        chosen_improved_url: finalUrl,
+        score_original: iterationScores?.[0] ?? currentScore,
+        final_score: currentScore,
+        category,
+        sub_category: subCategory,
+        selected_model: selectedModel,
+        explanation: currentExplanation,
+        iteration_scores: iterationScores,
+      };
+
       onComplete({
         finalImage: finalUrl,
         finalScore: currentScore,
@@ -280,7 +295,7 @@ export const EnhancementFlow = ({
       });
 
       // Ensure navigation even if parent handler changes
-      navigate(`/before-after?id=${finalHistoryId}`);
+      navigate(`/before-after?id=${finalHistoryId}`, { state: { fallbackData } });
     } catch (e) {
       console.error('validateImage error:', e);
       onComplete({

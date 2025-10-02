@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Logo from "@/components/Logo";
@@ -12,20 +12,29 @@ import { ArrowLeft, Share2, Download } from "lucide-react";
 const BeforeAfter = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useLanguage();
   const historyId = searchParams.get("id");
+  const fallbackDataFromNav = (location.state as any)?.fallbackData;
   const [historyData, setHistoryData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!historyId) {
-      navigate("/history");
-      return;
-    }
+useEffect(() => {
+  if (!historyId && !fallbackDataFromNav) {
+    navigate("/history");
+    return;
+  }
 
-    loadHistoryData();
+  if (!historyId && fallbackDataFromNav) {
+    setHistoryData(fallbackDataFromNav);
+    setLoading(false);
+    return;
+  }
 
-    // Realtime subscription to update the "Après" image as soon as it's saved
+  loadHistoryData();
+
+  // Realtime subscription to update the "Après" image as soon as it's saved
+  if (historyId) {
     const channel = supabase
       .channel(`history-row-${historyId}`)
       .on(
@@ -44,7 +53,8 @@ const BeforeAfter = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [historyId]);
+  }
+}, [historyId, fallbackDataFromNav]);
 
   const loadHistoryData = async () => {
     try {
@@ -58,8 +68,12 @@ const BeforeAfter = () => {
       setHistoryData(data);
     } catch (error: any) {
       console.error('Error loading history:', error);
-      toast.error(t('beforeAfter.errors.loadFailed'));
-      navigate("/history");
+      if (fallbackDataFromNav) {
+        setHistoryData(fallbackDataFromNav);
+      } else {
+        toast.error(t('beforeAfter.errors.loadFailed'));
+        navigate("/history");
+      }
     } finally {
       setLoading(false);
     }
