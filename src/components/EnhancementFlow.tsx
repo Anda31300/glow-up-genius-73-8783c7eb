@@ -210,6 +210,8 @@ export const EnhancementFlow = ({
 
       // Check if done
         if (newScore === 10 || newIteration >= MAX_ITERATIONS) {
+          // Navigate immediately to ensure the Before/After page opens
+          navigate(`/before-after?id=${historyId}`);
           onComplete({
             finalImage: image.url,
             finalScore: newScore,
@@ -276,6 +278,9 @@ export const EnhancementFlow = ({
         scores: iterationScores,
         historyId: finalHistoryId,
       });
+
+      // Ensure navigation even if parent handler changes
+      navigate(`/before-after?id=${finalHistoryId}`);
     } catch (e) {
       console.error('validateImage error:', e);
       onComplete({
@@ -286,6 +291,7 @@ export const EnhancementFlow = ({
         scores: iterationScores,
         historyId,
       });
+      navigate(`/before-after?id=${historyId}`);
     }
   };
 
