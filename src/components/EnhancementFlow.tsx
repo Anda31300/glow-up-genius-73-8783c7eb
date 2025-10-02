@@ -169,7 +169,8 @@ export const EnhancementFlow = ({
         console.log("Improvements summary generated:", improvementsSummary);
       }
 
-      // Update history
+      // Update history (robust, without large payloads)
+      const newIterationScores = [...iterationScores, newScore];
       const updateData: any = {
         chosen_improved_url: image.url,
         final_score: newScore,
@@ -177,18 +178,33 @@ export const EnhancementFlow = ({
         explanation: newExplanation,
         selected_model: image.model,
         enhancement_iterations: newIteration,
-        iteration_scores: [...iterationScores, newScore],
-        all_generated_images: allGeneratedImages
+        iteration_scores: newIterationScores,
       };
 
       if (improvementsSummary) {
         updateData.improvements_summary = improvementsSummary;
       }
 
-      await supabase
+      // Primary update with full data
+      const { data: updatedRow, error: updateError } = await supabase
         .from('history')
         .update(updateData)
-        .eq('id', historyId);
+        .eq('id', historyId)
+        .select('*')
+        .maybeSingle();
+
+      if (updateError) {
+        console.error('History update failed (full payload):', updateError);
+        // Fallback to minimal update to guarantee chosen image is saved
+        const { error: minimalErr } = await supabase
+          .from('history')
+          .update({ chosen_improved_url: image.url, final_score: newScore, selected_model: image.model })
+          .eq('id', historyId);
+        if (minimalErr) {
+          console.error('History minimal update also failed:', minimalErr);
+          toast.error(t('beforeAfter.errors.loadFailed'));
+        }
+      }
 
       toast.success(`${t('upload.result.score')}: ${newScore}/10`);
 

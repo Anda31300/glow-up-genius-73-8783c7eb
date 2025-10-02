@@ -161,16 +161,14 @@ const BeforeAfter = () => {
   if (!historyData) return null;
 
   const improvements = historyData.iteration_scores?.length || 1;
-  const finalScore = historyData?.final_score ?? historyData?.finalScore ?? historyData?.iteration_scores?.[historyData.iteration_scores.length - 1];
+  const finalScore = historyData?.final_score ?? historyData?.finalScore ?? (Array.isArray(historyData?.iteration_scores) ? historyData.iteration_scores[historyData.iteration_scores.length - 1] : undefined);
   const scoreImprovement = (typeof finalScore === 'number' ? finalScore : 0) - (historyData?.score_original ?? 0);
-  const enhancedUrl =
-    historyData?.chosen_improved_url ||
-    historyData?.final_image ||
-    historyData?.finalImage ||
-    historyData?.enhanced_image_url ||
-    (historyData?.all_generated_images && historyData.all_generated_images.length > 0
-      ? historyData.all_generated_images[historyData.all_generated_images.length - 1]?.url
-      : undefined);
+
+  // Pick the exact chosen image if present, otherwise a safe fallback
+  const generatedList = Array.isArray(historyData?.all_generated_images) ? historyData.all_generated_images : [];
+  const lastGenerated = generatedList.length > 0 ? generatedList[generatedList.length - 1]?.url : undefined;
+  const enhancedUrl = historyData?.chosen_improved_url
+    || (lastGenerated && lastGenerated !== historyData?.image_url ? lastGenerated : undefined);
 
   return (
     <div className="min-h-screen bg-background pb-20">
