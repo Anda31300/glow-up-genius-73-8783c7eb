@@ -151,19 +151,43 @@ export const EnhancementFlow = ({
       setIterationScores(prev => [...prev, newScore]);
       setEnhancedImages([]);
 
+      // Generate improvements summary by comparing original and enhanced images
+      console.log("Generating improvements summary...");
+      const { data: summaryData, error: summaryError } = await supabase.functions.invoke('summarize-improvements', {
+        body: {
+          originalImageUrl,
+          enhancedImageUrl: image.url,
+          category,
+          language
+        }
+      });
+
+      const improvementsSummary = summaryError ? null : summaryData?.summary;
+      if (summaryError) {
+        console.error("Error generating summary:", summaryError);
+      } else {
+        console.log("Improvements summary generated:", improvementsSummary);
+      }
+
       // Update history
+      const updateData: any = {
+        chosen_improved_url: image.url,
+        final_score: newScore,
+        advice: newAdvice,
+        explanation: newExplanation,
+        selected_model: image.model,
+        enhancement_iterations: newIteration,
+        iteration_scores: [...iterationScores, newScore],
+        all_generated_images: allGeneratedImages
+      };
+
+      if (improvementsSummary) {
+        updateData.improvements_summary = improvementsSummary;
+      }
+
       await supabase
         .from('history')
-        .update({
-          chosen_improved_url: image.url,
-          final_score: newScore,
-          advice: newAdvice,
-          explanation: newExplanation,
-          selected_model: image.model,
-          enhancement_iterations: newIteration,
-          iteration_scores: [...iterationScores, newScore],
-          all_generated_images: allGeneratedImages
-        })
+        .update(updateData)
         .eq('id', historyId);
 
       toast.success(`${t('upload.result.score')}: ${newScore}/10`);

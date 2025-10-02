@@ -77,6 +77,7 @@ export type Database = {
           image_url: string
           improved_images: Json | null
           improvement_count: number
+          improvements_summary: string | null
           iteration_scores: Json | null
           manual_selection: Json | null
           score_original: number
@@ -98,6 +99,7 @@ export type Database = {
           image_url: string
           improved_images?: Json | null
           improvement_count?: number
+          improvements_summary?: string | null
           iteration_scores?: Json | null
           manual_selection?: Json | null
           score_original: number
@@ -119,6 +121,7 @@ export type Database = {
           image_url?: string
           improved_images?: Json | null
           improvement_count?: number
+          improvements_summary?: string | null
           iteration_scores?: Json | null
           manual_selection?: Json | null
           score_original?: number
