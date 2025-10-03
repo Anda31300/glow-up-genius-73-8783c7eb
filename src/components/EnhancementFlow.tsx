@@ -547,9 +547,6 @@ export const EnhancementFlow = ({
     setPendingRegressionData(null);
     setEnhancedImages([]);
     setSelectedImage(null);
-    
-    // Automatically restart generation
-    await generateEnhancements();
   };
 
   const handleChooseAnotherVariant = () => {
