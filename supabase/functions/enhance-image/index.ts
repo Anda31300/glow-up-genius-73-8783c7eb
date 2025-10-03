@@ -869,6 +869,10 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
       })}\n\n`));
     };
 
+    // Préparer l'image originale en base64 pour les analyses ultérieures
+    const originalImageBase64 = imageBase64;
+    console.log('[enhance-image] Original image prepared for instant scoring');
+
     // Start generation in background
     (async () => {
       try {
@@ -1060,6 +1064,55 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           }
         }
 
+        // Analyser toutes les variantes AVANT de les envoyer (calcul instantané des scores)
+        console.log('[enhance-image] Analyzing all variants for instant scoring...');
+        const variantsWithScores = await Promise.all(
+          uploadedImages.map(async (img, idx) => {
+            try {
+              console.log(`[enhance-image] Analyzing variant ${idx + 1}/${uploadedImages.length}...`);
+              
+              // Convertir l'URL en base64 pour analyze-image
+              let variantImageBase64: string;
+              if (img.url.startsWith('data:')) {
+                variantImageBase64 = img.url.split(',')[1];
+              } else {
+                const imageResponse = await fetch(img.url);
+                const imageBlob = await imageResponse.blob();
+                const imageBuffer = await imageBlob.arrayBuffer();
+                variantImageBase64 = btoa(
+                  new Uint8Array(imageBuffer).reduce((data, byte) => data + String.fromCharCode(byte), '')
+                );
+              }
+
+              // Appeler analyze-image avec le service role key pour éviter les problèmes RLS
+              const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
+                body: {
+                  imageBase64: variantImageBase64,
+                  originalImageBase64, // Pour la préservation d'identité
+                  category,
+                  subCategory,
+                  derivatives: [],
+                  language: language || 'fr'
+                }
+              });
+
+              if (analysisError) {
+                console.error(`[enhance-image] Error analyzing variant ${idx + 1}:`, analysisError);
+                return { ...img, scores: null };
+              }
+
+              console.log(`[enhance-image] Variant ${idx + 1} analyzed successfully:`, analysisData?.final_score);
+              return { ...img, scores: analysisData };
+              
+            } catch (error) {
+              console.error(`[enhance-image] Error analyzing variant ${idx + 1}:`, error);
+              return { ...img, scores: null };
+            }
+          })
+        );
+
+        console.log('[enhance-image] All variants analyzed, scores ready');
+
         // Deduct credits only after successful generation and upload
         if (!isAdmin && uploadedImages.length > 0) {
           console.log(`[enhance-image] Deducting ${creditsNeeded} credits from user ${user.id}`);
@@ -1076,10 +1129,10 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           }
         }
 
-        // Send final result
+        // Send final result avec les scores pré-calculés
         await writer.write(encoder.encode(`data: ${JSON.stringify({ 
           type: 'complete',
-          enhancedImages: uploadedImages 
+          enhancedImages: variantsWithScores 
         })}\n\n`));
         
       } catch (error: any) {

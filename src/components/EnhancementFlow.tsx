@@ -333,93 +333,140 @@ export const EnhancementFlow = ({
               setEnhancedImages(tempImages);
               setAllGeneratedImages(prev => [...prev, ...tempImages]);
               
-              // Validation post-génération : vérifier qu'au moins 1 variante améliore le score
-              if (tempImages.length > 0) {
-                console.log('[EnhancementFlow] Validating all variants...');
+              // Vérifier si les scores sont déjà inclus (pré-calculés côté backend)
+              const hasPreCalculatedScores = tempImages.length > 0 && tempImages[0].scores;
+              
+              if (hasPreCalculatedScores) {
+                console.log('[EnhancementFlow] ✅ Scores already included from backend');
                 
-                try {
-                  // Get original image base64 for comparative preservation
-                  let originalImageBase64: string;
-                  if (originalImageUrl.startsWith('data:')) {
-                    originalImageBase64 = originalImageUrl.split(',')[1];
-                  } else if (originalImageUrl.startsWith('http')) {
-                    originalImageBase64 = await toBase64FromUrl(originalImageUrl);
-                  } else {
-                    originalImageBase64 = originalImageUrl;
-                  }
-
-                  // Analyser rapidement toutes les variantes avec l'image originale pour la préservation
-                  const scorePromises = tempImages.map(async (img: any, idx: number) => {
-                    try {
-                      const imageBase64 = img.url.startsWith('data:') 
-                        ? img.url.split(',')[1]
-                        : await toBase64FromUrl(img.url);
-                      
-                      const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
-                        body: {
-                          imageBase64,
-                          originalImageBase64, // NOUVEAU: passer l'image originale pour comparaison
-                          category,
-                          subCategory,
-                          derivatives: [],
-                          language
-                        }
-                      });
-                      
-                      if (analysisError) throw analysisError;
-                      const finalScore = analysisData?.final_score ?? analysisData?.score ?? 0;
-                      return {
-                        idx,
-                        score: typeof finalScore === 'number' ? finalScore : 0,
-                        scores: analysisData
-                      };
-                    } catch (error) {
-                      console.error('[EnhancementFlow] Error analyzing variant:', error);
-                      return { idx, score: 0, scores: null };
-                    }
-                  });
+                // Extraire les scores pré-calculés
+                const scoreMap = new Map<number, any>(
+                  tempImages.map((img: any, idx: number) => [idx, img.scores] as [number, any])
+                );
+                setVariantScores(scoreMap);
+                
+                // Validation immédiate
+                const allScores = tempImages.map((img: any) => {
+                  const finalScore = img.scores?.final_score ?? img.scores?.score ?? 0;
+                  return typeof finalScore === 'number' ? finalScore : 0;
+                });
+                const bestScore = Math.max(...allScores);
+                
+                console.log('[EnhancementFlow] Pre-calculated validation results:', {
+                  currentScore,
+                  allScores,
+                  bestScore,
+                  hasImprovement: bestScore > currentScore
+                });
+                
+                // Si AUCUNE variante n'améliore le score → afficher le dialog de choix
+                if (bestScore <= currentScore) {
+                  console.log('[EnhancementFlow] No improvement detected, showing choice dialog...');
                   
-                  const allResults = await Promise.all(scorePromises);
-                  const allScores = allResults.map(r => r.score);
-                  const bestScore = Math.max(...allScores);
-                  
-                  // Stocker les scores de chaque variante
-                  const scoreMap = new Map(allResults.map(r => [r.idx, r.scores]));
-                  setVariantScores(scoreMap);
-                  
-                  console.log('[EnhancementFlow] Validation results:', {
-                    currentScore,
-                    allScores,
+                  setPendingRegressionData({
+                    type: 'no_improvement_initial',
                     bestScore,
-                    hasImprovement: bestScore > currentScore
+                    allVariants: tempImages,
+                    variantScores: scoreMap,
+                    previousScore: currentScore
                   });
                   
-                  // Si AUCUNE variante n'améliore le score → afficher le dialog de choix
-                  if (bestScore <= currentScore) {
-                    console.log('[EnhancementFlow] No improvement detected, showing choice dialog...');
-                    
-                    // Préparer les données pour le dialog
-                    setPendingRegressionData({
-                      type: 'no_improvement_initial',
-                      bestScore,
-                      allVariants: tempImages,
-                      variantScores: scoreMap,
-                      previousScore: currentScore
-                    });
-                    
-                    setShowRegressionDialog(true);
-                    setEnhancing(false);
-                    return;
-                  } else {
-                    toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
-                  }
-                } catch (validationError) {
-                  console.error('[EnhancementFlow] Validation error:', validationError);
-                  // En cas d'erreur de validation, on affiche quand même les images
+                  setShowRegressionDialog(true);
+                  setEnhancing(false);
+                  return;
+                } else {
                   toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
                 }
+                
               } else {
-                toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
+                // FALLBACK : Si les scores ne sont pas inclus (ancienne méthode)
+                console.log('[EnhancementFlow] ⚠️ Scores not included, calculating asynchronously...');
+                
+                if (tempImages.length > 0) {
+                  try {
+                    // Get original image base64 for comparative preservation
+                    let originalImageBase64: string;
+                    if (originalImageUrl.startsWith('data:')) {
+                      originalImageBase64 = originalImageUrl.split(',')[1];
+                    } else if (originalImageUrl.startsWith('http')) {
+                      originalImageBase64 = await toBase64FromUrl(originalImageUrl);
+                    } else {
+                      originalImageBase64 = originalImageUrl;
+                    }
+
+                    // Analyser rapidement toutes les variantes avec l'image originale pour la préservation
+                    const scorePromises = tempImages.map(async (img: any, idx: number) => {
+                      try {
+                        const imageBase64 = img.url.startsWith('data:') 
+                          ? img.url.split(',')[1]
+                          : await toBase64FromUrl(img.url);
+                        
+                        const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
+                          body: {
+                            imageBase64,
+                            originalImageBase64, // NOUVEAU: passer l'image originale pour comparaison
+                            category,
+                            subCategory,
+                            derivatives: [],
+                            language
+                          }
+                        });
+                        
+                        if (analysisError) throw analysisError;
+                        const finalScore = analysisData?.final_score ?? analysisData?.score ?? 0;
+                        return {
+                          idx,
+                          score: typeof finalScore === 'number' ? finalScore : 0,
+                          scores: analysisData
+                        };
+                      } catch (error) {
+                        console.error('[EnhancementFlow] Error analyzing variant:', error);
+                        return { idx, score: 0, scores: null };
+                      }
+                    });
+                    
+                    const allResults = await Promise.all(scorePromises);
+                    const allScores = allResults.map(r => r.score);
+                    const bestScore = Math.max(...allScores);
+                    
+                    // Stocker les scores de chaque variante
+                    const scoreMap = new Map(allResults.map(r => [r.idx, r.scores]));
+                    setVariantScores(scoreMap);
+                    
+                    console.log('[EnhancementFlow] Validation results:', {
+                      currentScore,
+                      allScores,
+                      bestScore,
+                      hasImprovement: bestScore > currentScore
+                    });
+                    
+                    // Si AUCUNE variante n'améliore le score → afficher le dialog de choix
+                    if (bestScore <= currentScore) {
+                      console.log('[EnhancementFlow] No improvement detected, showing choice dialog...');
+                      
+                      // Préparer les données pour le dialog
+                      setPendingRegressionData({
+                        type: 'no_improvement_initial',
+                        bestScore,
+                        allVariants: tempImages,
+                        variantScores: scoreMap,
+                        previousScore: currentScore
+                      });
+                      
+                      setShowRegressionDialog(true);
+                      setEnhancing(false);
+                      return;
+                    } else {
+                      toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
+                    }
+                  } catch (validationError) {
+                    console.error('[EnhancementFlow] Validation error:', validationError);
+                    // En cas d'erreur de validation, on affiche quand même les images
+                    toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
+                  }
+                } else {
+                  toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
+                }
               }
             } else if (data.type === 'error') {
               throw new Error(data.error);
