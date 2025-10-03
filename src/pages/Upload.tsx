@@ -456,7 +456,7 @@ const Upload = () => {
                 className="w-full gradient-hero text-white font-semibold h-auto py-3 md:py-4 text-sm sm:text-base px-4 sm:px-6"
               >
                 {language === 'fr' 
-                  ? 'Générer des Améliorations 🪄 (-10 crédits)'
+                  ? 'Générer les Améliorations 🪄 (-10 crédits)'
                   : 'Generate Enhancements 🪄 (-10 credits)'
                 }
               </Button>

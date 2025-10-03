@@ -103,9 +103,10 @@ export default function Enhance() {
 
         {/* Enhancement Flow with auto-start */}
         <EnhancementFlow
-          historyId={historyData.id}
+          historyId={historyData.historyId || historyData.id}
           originalImageUrl={historyData.image_url}
           category={historyData.category}
+          subCategory={historyData.sub_category || historyData.subCategory}
           advice={historyData.advice}
           originalScore={historyData.score_original}
           onComplete={handleComplete}
