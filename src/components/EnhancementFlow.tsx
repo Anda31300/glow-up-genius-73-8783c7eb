@@ -867,6 +867,31 @@ export const EnhancementFlow = ({
 
   return (
     <div className="space-y-6">
+      {autoStart && enhancedImages.length === 0 && (
+        <Card className="p-6 text-center space-y-4">
+          {(enhancing || generationProgress) ? (
+            <>
+              <div className="flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{t('enhancement.generating')}</span>
+              </div>
+              {generationProgress && (
+                <div className="text-sm text-muted-foreground">
+                  {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total} {t('enhancement.imagesText')}
+                </div>
+              )}
+            </>
+          ) : (
+            <Button
+              onClick={generateEnhancements}
+              className="w-full gradient-hero text-white h-auto py-3 md:py-4 text-sm sm:text-base px-4"
+            >
+              {`${t('enhancement.generateButton')} 🪄 (-10 ${t('profile.credits').toLowerCase()})`}
+            </Button>
+          )}
+        </Card>
+      )}
+
       {!autoStart && iterationCount === 0 && enhancedImages.length === 0 && (
         <Card className="p-6 text-center space-y-4">
           <Button
@@ -890,6 +915,7 @@ export const EnhancementFlow = ({
           )}
         </Card>
       )}
+
 
       {enhancedImages.length > 0 && (
         <Card className="p-6">
