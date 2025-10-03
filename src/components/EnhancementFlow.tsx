@@ -365,8 +365,20 @@ export const EnhancementFlow = ({
               setEnhancedImages(tempImages);
               setAllGeneratedImages(prev => [...prev, ...tempImages]);
               
-              // Vérifier si les scores sont déjà inclus (pré-calculés côté backend)
-              const hasPreCalculatedScores = tempImages.length > 0 && tempImages[0].scores;
+              // Vérifier si les scores sont déjà inclus (pré-calculés côté backend) - VALIDATION STRICTE
+              const hasPreCalculatedScores = tempImages.length > 0 && 
+                tempImages[0].scores && 
+                tempImages[0].scores.final_score !== null && 
+                tempImages[0].scores.final_score !== undefined &&
+                typeof tempImages[0].scores.final_score === 'number';
+              
+              console.log('[EnhancementFlow] Pre-calculated scores check:', {
+                hasImages: tempImages.length > 0,
+                hasScoresObject: tempImages[0]?.scores !== undefined,
+                hasFinalScore: tempImages[0]?.scores?.final_score !== null,
+                finalScoreType: typeof tempImages[0]?.scores?.final_score,
+                result: hasPreCalculatedScores
+              });
               
               if (hasPreCalculatedScores) {
                 console.log('[EnhancementFlow] ✅ Scores already included from backend');
@@ -412,7 +424,12 @@ export const EnhancementFlow = ({
                 
               } else {
                 // FALLBACK : Si les scores ne sont pas inclus (ancienne méthode)
-                console.log('[EnhancementFlow] ⚠️ Scores not included, calculating asynchronously...');
+                console.log('[EnhancementFlow] ⚠️ Scores not included or invalid, calculating asynchronously...', {
+                  hasImages: tempImages.length > 0,
+                  firstImageScores: tempImages[0]?.scores,
+                  scoresAreNull: tempImages[0]?.scores === null,
+                  finalScore: tempImages[0]?.scores?.final_score
+                });
                 
                 if (tempImages.length > 0) {
                   try {

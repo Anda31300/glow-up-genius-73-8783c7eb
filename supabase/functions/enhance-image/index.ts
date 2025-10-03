@@ -49,6 +49,17 @@ serve(async (req) => {
     }
 
     console.log('[enhance-image] User authenticated:', user.id);
+    
+    // 🔐 Conserver le JWT pour le propager aux appels internes
+    const userJWT = authHeader;
+    if (!userJWT) {
+      console.error('[enhance-image] No JWT found despite successful authentication');
+      return new Response(
+        JSON.stringify({ error: 'Authentication token missing' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    console.log('[enhance-image] JWT preserved for internal calls');
 
     // Check user's profile and credits
     const { data: profile, error: profileError } = await supabase
@@ -1084,7 +1095,7 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
                 );
               }
 
-              // Appeler analyze-image avec le service role key pour éviter les problèmes RLS
+              // Appeler analyze-image avec propagation du JWT utilisateur
               const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
                 body: {
                   imageBase64: variantImageBase64,
@@ -1093,11 +1104,19 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
                   subCategory,
                   derivatives: [],
                   language: language || 'fr'
+                },
+                headers: {
+                  Authorization: userJWT // 🚀 PROPAGATION DU JWT
                 }
               });
 
               if (analysisError) {
-                console.error(`[enhance-image] Error analyzing variant ${idx + 1}:`, analysisError);
+                console.error(`[enhance-image] Error analyzing variant ${idx + 1}:`, {
+                  error: analysisError,
+                  message: analysisError.message,
+                  status: analysisError.context?.status,
+                  statusText: analysisError.context?.statusText
+                });
                 return { ...img, scores: null };
               }
 
