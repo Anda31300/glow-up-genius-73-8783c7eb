@@ -171,6 +171,10 @@ export default function Enhance() {
             subCategory={historyData.sub_category || historyData.subCategory}
             advice={historyData.advice}
             originalScore={historyData.score_original}
+            originalTheme={historyData.score_theme}
+            originalTechnical={historyData.score_technical}
+            originalAesthetic={historyData.score_aesthetic}
+            originalPreservation={historyData.score_preservation}
             onComplete={handleComplete}
             autoStart={true}
           />

@@ -635,6 +635,19 @@ PRÉSERVATION DE L'IDENTITÉ :
 • Le sujet doit être IMMÉDIATEMENT RECONNAISSABLE comme étant exactement la même personne/objet/animal
 ${validatedImprovements}
 
+🎯 PONDÉRATION DES FACTEURS DE SCORING :
+• Pertinence Thématique : 15% du score final
+• Qualité Technique : 20% du score final
+• Attrait Esthétique : 25% du score final
+• Préservation Identité : 40% du score final
+
+⚖️ PRINCIPE CLÉ : ÉQUILIBRE
+L'objectif est d'augmenter le SCORE FINAL en améliorant TOUS les facteurs de manière équilibrée.
+Préserver l'identité est important (40%), MAIS il ne faut PAS négliger les autres facteurs (60% au total).
+Un score de préservation à 10/10 ne sert à rien si les autres facteurs stagnent ou régressent.
+
+FORMULE DU SCORE FINAL : (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)
+
 ✅ EXEMPLES CONCRETS DE MODIFICATIONS QUI AUGMENTENT LE SCORE :
 
 FOCUS "${subCategory}" :
