@@ -546,6 +546,10 @@ export const EnhancementFlow = ({
     setShowRegressionDialog(false);
     setPendingRegressionData(null);
     setEnhancedImages([]);
+    setSelectedImage(null);
+    
+    // Automatically restart generation
+    await generateEnhancements();
   };
 
   const handleChooseAnotherVariant = () => {
