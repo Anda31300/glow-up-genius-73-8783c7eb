@@ -205,6 +205,7 @@ ${manualSelection ? `Focus Area: User has highlighted a specific area of interes
 - Prioritize preservation (avoid suggestions that alter identity)
 - Focus on the selected subcategory (${subCategory})
 - Be specific and actionable
+${language === 'fr' ? `- **IMPÉRATIF FRANÇAIS**: Utilise TOUJOURS un ton impersonnel et général. Ne t'adresse JAMAIS directement à l'utilisateur avec "vous", "essayez", "tenez", etc. Utilise des formulations comme "il est préférable de", "l'utilisation de", "un éclairage", etc.` : ''}
 
 Respond in ${language || 'English'} with a JSON object:
 {

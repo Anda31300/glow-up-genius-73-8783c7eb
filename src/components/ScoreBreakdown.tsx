@@ -88,10 +88,10 @@ export const ScoreBreakdown = ({
             </div>
             <p className="text-xs text-muted-foreground mb-1 text-center leading-tight">
               {score.icon && <span className="text-lg block">{score.icon}</span>}
-              <span className="block px-1 min-h-[2.5rem] flex items-center justify-center">
+              <span className="block px-1 min-h-[2.75rem] flex flex-col items-center justify-center text-center">
                 {score.label.includes('Esthétique') || score.label.includes('Aesthetic') 
                   ? score.label.split(' ').map((word, i) => (
-                      <span key={i} className="block">{word}</span>
+                      <span key={i}>{word}</span>
                     ))
                   : score.label
                 }
@@ -161,10 +161,10 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
     <div className="space-y-1 py-2 px-4 bg-card rounded-lg border">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">{label}</span>
-        <div className="flex items-center gap-2">
-          <div className="flex flex-col items-center gap-0.5">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/50 rounded">
             <span className="text-sm text-muted-foreground">{before.toFixed(1)}</span>
-            <span className="text-xs text-muted-foreground">↓</span>
+            <span className="text-xs text-muted-foreground">→</span>
             <span className="text-sm font-semibold">{after.toFixed(1)}</span>
           </div>
           <span className={`text-sm font-semibold ${
