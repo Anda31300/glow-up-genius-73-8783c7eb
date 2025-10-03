@@ -264,10 +264,16 @@ ${manualSelection ? `Focus Area: User has highlighted a specific area of interes
 
 **SCORING PHILOSOPHY**: "Good" is 7/10, not 9/10. Reserve high scores for truly exceptional work.
 
+
 **CRITICAL for advice**: 
 - Prioritize preservation (avoid suggestions that alter identity)
 - Focus on the selected subcategory (${subCategory})
 - Be specific and actionable
+- **FORMAT REQUIREMENT**: Structure advice as a NUMBERED LIST with line breaks
+  * Each piece of advice must be on a NEW LINE
+  * Start each line with a number: "1. ", "2. ", "3. ", etc.
+  * Give 2-4 distinct, concrete pieces of advice
+  * Each advice should be 1-2 sentences max
 ${language === 'fr' ? `- **IMPÉRATIF FRANÇAIS**: Utilise TOUJOURS un ton impersonnel et général. Ne t'adresse JAMAIS directement à l'utilisateur avec "vous", "essayez", "tenez", etc. Utilise des formulations comme "il est préférable de", "l'utilisation de", "un éclairage", etc.` : ''}
 
 Respond in ${language || 'English'} with a JSON object:
@@ -278,7 +284,13 @@ Respond in ${language || 'English'} with a JSON object:
   "identity_preservation": <number 0-10, e.g., 6.5>,
   "final_score": <calculated: (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)>,
   "explanation": "<detailed explanation addressing all 4 dimensions>",
-  "advice": "<actionable tips prioritizing identity preservation and the Focus>"
+  "advice": "<2-4 actionable tips, FORMATTED AS:\n1. First specific tip\n2. Second specific tip\n3. Third specific tip>"
+}
+
+**EXAMPLE of properly formatted advice**:
+{
+  ...
+  "advice": "1. Pour améliorer la qualité technique, utiliser un éclairage plus doux.\n2. Réduire les ombres marquées sous le sujet avec un réflecteur.\n3. Recentrer légèrement la composition selon la règle des tiers."
 }`;
 
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');

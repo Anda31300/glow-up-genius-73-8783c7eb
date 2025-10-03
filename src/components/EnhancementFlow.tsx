@@ -900,6 +900,25 @@ export const EnhancementFlow = ({
 
   return (
     <div className="space-y-6">
+      {currentIterationFocus && currentIterationFocus.length > 0 && (
+        <Card className="p-4 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20">
+          <h4 className="font-semibold mb-3 flex items-center gap-2">
+            🎯 {language === 'fr' ? 'Améliorations recherchées' : 'Target Improvements'}
+          </h4>
+          <ul className="space-y-2 text-sm">
+            {currentIterationFocus.map(goal => (
+              <li key={goal.factor} className="flex items-start gap-2">
+                <span className="text-muted-foreground">-</span>
+                <span className={goal.priority === 'critical' ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}>
+                  {goal.priority === 'critical' ? '🚨' : '⚡'} <strong>{goal.label}</strong>: {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
+                  <span className="text-muted-foreground italic ml-2">({goal.rationale})</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       {autoStart && enhancedImages.length === 0 && (
         <Card className="p-6 text-center space-y-4">
           {(enhancing || generationProgress) ? (
@@ -1132,15 +1151,37 @@ export const EnhancementFlow = ({
                   💡 {t('enhancement.nextAdviceTitle')}
                 </h5>
                 <div className="text-sm space-y-1">
-                  {currentAdvice.split('\n').filter(line => line.trim()).map((line, idx) => {
-                    const cleaned = line.trim().replace(/^\d+[\.)]\s*/, '').replace(/^[-•]\s*/, '');
-                    return (
-                      <div key={idx} className="flex gap-2 leading-relaxed">
-                        <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
-                        <span>{cleaned}</span>
-                      </div>
-                    );
-                  })}
+                  {(() => {
+                    // Essayer de détecter si c'est déjà numéroté
+                    const lines = currentAdvice.split('\n').filter(line => line.trim());
+                    
+                    // Si une seule ligne très longue (>200 chars), essayer de découper par phrases
+                    if (lines.length === 1 && lines[0].length > 200) {
+                      // Découper par points suivis de majuscules
+                      const sentences = lines[0]
+                        .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
+                        .map(s => s.trim())
+                        .filter(s => s.length > 10);
+                      
+                      return sentences.map((sentence, idx) => (
+                        <div key={idx} className="flex gap-2 leading-relaxed">
+                          <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
+                          <span>{sentence.endsWith('.') ? sentence : sentence + '.'}</span>
+                        </div>
+                      ));
+                    }
+                    
+                    // Sinon, comportement normal
+                    return lines.map((line, idx) => {
+                      const cleaned = line.trim().replace(/^\d+[\.)]\s*/, '').replace(/^[-•]\s*/, '');
+                      return (
+                        <div key={idx} className="flex gap-2 leading-relaxed">
+                          <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
+                          <span>{cleaned}</span>
+                        </div>
+                      );
+                    });
+                  })()}
                 </div>
               </Card>
             )}
