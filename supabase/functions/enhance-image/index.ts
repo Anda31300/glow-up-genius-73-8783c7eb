@@ -153,8 +153,29 @@ PRÉSERVATION DE L'IDENTITÉ :
 • Si c'est un ANIMAL : l'espèce, l'apparence DOIVENT être PRÉSERVÉES
 • Le sujet doit être IMMÉDIATEMENT RECONNAISSABLE comme étant exactement la même personne/objet/animal
 ${validatedImprovements}
-🎯 OBJECTIF STRICT : Chaque amélioration doit être PROGRESSIVE et améliorer le SCORE.
-Le score doit AUGMENTER à chaque itération. Si tu ne peux pas améliorer significativement le score, n'applique AUCUNE modification et conserve l'image telle quelle.
+
+✅ EXEMPLES CONCRETS DE MODIFICATIONS QUI AUGMENTENT LE SCORE :
+
+FOCUS "Visage" (Portrait) :
+• Éclaircir le visage de 35-45% (sans surexposer)
+• Adoucir les ombres sous les yeux de 40%
+• Augmenter la netteté du regard de 30%
+• Réchauffer la température de couleur de +200K
+
+FOCUS "Corps complet" (Portrait) :
+• Ajuster la posture : redresser légèrement les épaules (+5-10°)
+• Améliorer l'équilibre gauche-droite (symétrie corporelle)
+• Renforcer la présence : contraste +25%, saturation +15%
+
+FOCUS "Produit" (Lifestyle) :
+• Isoler visuellement le produit : flouter légèrement l'arrière-plan (-30%)
+• Augmenter la netteté du produit de 40%
+• Corriger la balance des blancs (produit doit être fidèle à la réalité)
+• Contraste +30% sur les contours du produit
+
+🎯 RÈGLE ABSOLUE : Chaque modification doit être VISIBLE et MESURABLE.
+L'objectif est d'augmenter le score de AU MOINS +0.5 point (sur 10).
+Les modifications doivent être AUDACIEUSES mais rester NATURELLES.
 
 FOCUS PRINCIPAL: ${subCategory}
 → Toutes les modifications doivent cibler EXCLUSIVEMENT ce focus. N'altère pas les zones hors focus.
@@ -162,12 +183,13 @@ FOCUS PRINCIPAL: ${subCategory}
 📋 NOUVEAUX CONSEILS À APPLIQUER :
 ${structuredInstructions}
 
-🎯 MODIFICATIONS AUTORISÉES :
-• Améliorer la LUMIÈRE, les COULEURS, la NETTETÉ, le CONTRASTE
-• Ajuster l'EXPOSITION, la BALANCE DES BLANCS
-• Affiner les DÉTAILS VISUELS sans changer les traits
-• Optimiser la COMPOSITION en suivant les conseils
-• Ajuster légèrement la POSTURE ou l'EXPRESSION (sans changer l'identité)
+🎯 MODIFICATIONS OBLIGATOIRES (applique au moins 3 de ces actions) :
+• LUMIÈRE : Ajuster l'exposition globale de ±30-40%
+• COULEURS : Saturation +20-30% OU balance des blancs ±300K
+• NETTETÉ : Affiner les détails de 35-45% (focus uniquement)
+• CONTRASTE : Augmenter de 25-35% pour plus de profondeur
+• COMPOSITION : Recadrer ou ajuster l'angle de 5-15° si nécessaire
+• EXPRESSION/POSTURE : Améliorer légèrement (si pertinent pour le focus)
 
 ❌ MODIFICATIONS STRICTEMENT INTERDITES :
 • Changer le VISAGE, les TRAITS DU VISAGE, la FORME DU CORPS
@@ -183,7 +205,7 @@ ${structuredInstructions}
 • "Meilleure composition" → Recadrage léger, ajustement de l'équilibre
 
 🎨 PRINCIPE CLÉ :
-Applique les conseils de manière visible pour améliorer la qualité et le SCORE, MAIS préserve ABSOLUMENT l'identité du sujet ET les améliorations déjà validées.`;
+Applique les conseils de manière AUDACIEUSE et VISIBLE. L'image modifiée doit être NETTEMENT différente de l'originale tout en préservant l'identité du sujet.`;
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
@@ -215,7 +237,9 @@ Applique les conseils de manière visible pour améliorer la qualité et le SCOR
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              model: 'google/gemini-2.5-flash-image-preview',
+              model: isFirstIteration 
+                ? 'google/gemini-2.5-flash-image-preview'
+                : 'google/gemini-2.5-pro',
               messages: [
                 {
                   role: 'user',
@@ -225,7 +249,7 @@ Applique les conseils de manière visible pour améliorer la qualité et le SCOR
                   ]
                 }
               ],
-              modalities: ['image', 'text']
+              ...(isFirstIteration ? { modalities: ['image', 'text'] } : {})
             }),
             signal: controller.signal,
           });

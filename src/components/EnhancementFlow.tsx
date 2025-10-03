@@ -163,9 +163,82 @@ export const EnhancementFlow = ({
             if (data.type === 'progress') {
               setGenerationProgress({ current: data.current, total: data.total });
             } else if (data.type === 'complete') {
-              setEnhancedImages(data.enhancedImages);
-              setAllGeneratedImages(prev => [...prev, ...data.enhancedImages]);
-              toast.success(t('enhancement.generating').replace('...', ` ${data.enhancedImages.length}!`));
+              const tempImages = data.enhancedImages;
+              setEnhancedImages(tempImages);
+              setAllGeneratedImages(prev => [...prev, ...tempImages]);
+              
+              // Validation post-génération : vérifier qu'au moins 1 variante améliore le score
+              if (isFirstIteration && tempImages.length > 0) {
+                console.log('[EnhancementFlow] Validating all variants...');
+                
+                try {
+                  // Analyser rapidement toutes les variantes
+                  const scorePromises = tempImages.map(async (img: any) => {
+                    try {
+                      const imageBase64 = img.url.startsWith('data:') 
+                        ? img.url.split(',')[1]
+                        : await toBase64FromUrl(img.url);
+                      
+                      const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
+                        body: {
+                          imageBase64,
+                          category,
+                          subCategory,
+                          derivatives: [],
+                          language
+                        }
+                      });
+                      
+                      if (analysisError) throw analysisError;
+                      return analysisData?.score || 0;
+                    } catch (error) {
+                      console.error('[EnhancementFlow] Error analyzing variant:', error);
+                      return 0;
+                    }
+                  });
+                  
+                  const allScores = await Promise.all(scorePromises);
+                  const bestScore = Math.max(...allScores);
+                  
+                  console.log('[EnhancementFlow] Validation results:', {
+                    currentScore,
+                    allScores,
+                    bestScore,
+                    hasImprovement: bestScore > currentScore
+                  });
+                  
+                  // Si AUCUNE variante n'améliore le score → remboursement automatique
+                  if (bestScore <= currentScore) {
+                    console.log('[EnhancementFlow] No improvement detected, refunding credits...');
+                    
+                    const { error: refundError } = await supabase.functions.invoke('refund-credits', {
+                      body: { amount: 10 }
+                    });
+                    
+                    if (refundError) {
+                      console.error('[EnhancementFlow] Refund error:', refundError);
+                      toast.error('Erreur lors du remboursement');
+                    } else {
+                      toast.error(t('enhancement.noImprovementRefund'), {
+                        description: t('enhancement.noImprovementRefundDesc')
+                      });
+                      
+                      // Réinitialiser l'état pour permettre une nouvelle tentative
+                      setEnhancedImages([]);
+                      setEnhancing(false);
+                      return;
+                    }
+                  } else {
+                    toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
+                  }
+                } catch (validationError) {
+                  console.error('[EnhancementFlow] Validation error:', validationError);
+                  // En cas d'erreur de validation, on affiche quand même les images
+                  toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
+                }
+              } else {
+                toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
+              }
             } else if (data.type === 'error') {
               throw new Error(data.error);
             }

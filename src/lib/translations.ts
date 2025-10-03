@@ -166,6 +166,8 @@ export const translations = {
         analysisFailed: 'Analysis failed',
         saveFailed: 'Failed to save final image',
       },
+      noImprovementRefund: 'No improvement possible',
+      noImprovementRefundDesc: 'All 4 variants had lower scores. 10 credits refunded automatically.',
       regressionDialog: {
         titleRegression: 'Regression Detected',
         titleStagnation: 'Stagnation Detected',
@@ -444,6 +446,8 @@ export const translations = {
         analysisFailed: 'Échec de l\'analyse',
         saveFailed: 'Échec de la sauvegarde de l\'image finale',
       },
+      noImprovementRefund: 'Aucune amélioration possible',
+      noImprovementRefundDesc: 'Les 4 variantes avaient un score inférieur. 10 crédits remboursés automatiquement.',
       regressionDialog: {
         titleRegression: 'Régression détectée',
         titleStagnation: 'Stagnation détectée',
@@ -719,6 +723,8 @@ export const translations = {
         analysisFailed: 'Error en el análisis',
         saveFailed: 'Error al guardar la imagen final',
       },
+      noImprovementRefund: 'No se pudo mejorar',
+      noImprovementRefundDesc: 'Las 4 variantes tuvieron puntuaciones más bajas. 10 créditos reembolsados automáticamente.',
       regressionDialog: {
         titleRegression: 'Regresión Detectada',
         titleStagnation: 'Estancamiento Detectado',
@@ -994,6 +1000,8 @@ export const translations = {
         analysisFailed: 'Analyse fehlgeschlagen',
         saveFailed: 'Fehler beim Speichern des Endbildes',
       },
+      noImprovementRefund: 'Keine Verbesserung möglich',
+      noImprovementRefundDesc: 'Alle 4 Varianten hatten niedrigere Bewertungen. 10 Credits erstattet.',
       regressionDialog: {
         titleRegression: 'Regression Erkannt',
         titleStagnation: 'Stagnation Erkannt',
@@ -1269,6 +1277,8 @@ export const translations = {
         analysisFailed: 'Falha na análise',
         saveFailed: 'Falha ao salvar a imagem final',
       },
+      noImprovementRefund: 'Nenhuma melhoria possível',
+      noImprovementRefundDesc: 'Todas as 4 variantes tiveram pontuações mais baixas. 10 créditos reembolsados automaticamente.',
       regressionDialog: {
         titleRegression: 'Regressão Detectada',
         titleStagnation: 'Estagnação Detectada',
@@ -1544,6 +1554,8 @@ export const translations = {
         analysisFailed: "Fallimento nell'analisi",
         saveFailed: "Fallimento nel salvare l'immagine finale",
       },
+      noImprovementRefund: 'Nessun miglioramento possibile',
+      noImprovementRefundDesc: 'Tutte e 4 le varianti avevano punteggi inferiori. 10 crediti rimborsati automaticamente.',
       regressionDialog: {
         titleRegression: 'Regressione Rilevata',
         titleStagnation: 'Stagnazione Rilevata',
