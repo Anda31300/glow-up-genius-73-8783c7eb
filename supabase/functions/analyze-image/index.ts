@@ -15,6 +15,45 @@ async function computeImageHash(base64Image: string): Promise<string> {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Fonction pour normaliser et valider les scores de l'IA
+function normalizeAIResponse(rawResult: any): any {
+  // Map FR/EN key variants to canonical keys
+  const theme = rawResult.theme_relevance ?? rawResult.pertinence_thematique ?? null;
+  const technical = rawResult.technical_quality ?? rawResult.qualite_technique ?? null;
+  const aesthetic = rawResult.aesthetic_appeal ?? rawResult.attrait_esthetique ?? null;
+  const preservation = rawResult.identity_preservation ?? rawResult.preservation_identite ?? null;
+  
+  // Convert to numbers, clamp 0-10, round to 0.5 increments
+  const clampAndRound = (val: any): number => {
+    const num = parseFloat(val);
+    if (!Number.isFinite(num)) return 5.0; // fallback
+    const clamped = Math.max(0, Math.min(10, num));
+    return Math.round(clamped * 2) / 2; // round to 0.5
+  };
+
+  const themeScore = theme !== null ? clampAndRound(theme) : null;
+  const technicalScore = technical !== null ? clampAndRound(technical) : null;
+  const aestheticScore = aesthetic !== null ? clampAndRound(aesthetic) : null;
+  const preservationScore = preservation !== null ? clampAndRound(preservation) : null;
+
+  // Recalculate final_score if missing or invalid
+  let finalScore = parseFloat(rawResult.final_score ?? rawResult.score);
+  if (!Number.isFinite(finalScore) && themeScore !== null && technicalScore !== null && aestheticScore !== null && preservationScore !== null) {
+    finalScore = (themeScore * 0.15) + (technicalScore * 0.20) + (aestheticScore * 0.25) + (preservationScore * 0.40);
+    finalScore = Math.round(finalScore * 100) / 100; // 2 decimals
+  }
+
+  return {
+    theme_relevance: themeScore,
+    technical_quality: technicalScore,
+    aesthetic_appeal: aestheticScore,
+    identity_preservation: preservationScore,
+    final_score: Number.isFinite(finalScore) ? finalScore : 5.0,
+    explanation: rawResult.explanation || '',
+    advice: rawResult.advice || ''
+  };
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -104,49 +143,44 @@ serve(async (req) => {
     }
 
     if (cachedAnalysis) {
-      console.log('[analyze-image] ✅ Cache HIT - Returning cached analysis WITHOUT deducting credits');
+      console.log('[analyze-image] ✅ Cache HIT found');
       
-      // Support legacy cache and new 4-factor cache
-      const response = cachedAnalysis.theme_relevance !== undefined ? {
-        theme_relevance: parseFloat(cachedAnalysis.theme_relevance),
-        technical_quality: parseFloat(cachedAnalysis.technical_quality),
-        aesthetic_appeal: parseFloat(cachedAnalysis.aesthetic_appeal),
-        identity_preservation: parseFloat(cachedAnalysis.identity_preservation),
-        final_score: parseFloat(cachedAnalysis.final_score || cachedAnalysis.score),
-        explanation: cachedAnalysis.explanation,
-        advice: cachedAnalysis.advice,
-        cached: true
-      } : cachedAnalysis.adherence_score !== undefined ? {
-        // Legacy 3-factor format
-        adherence_score: parseFloat(cachedAnalysis.adherence_score),
-        aesthetic_score: parseFloat(cachedAnalysis.aesthetic_score),
-        preservation_score: parseFloat(cachedAnalysis.preservation_score),
-        final_score: parseFloat(cachedAnalysis.final_score || cachedAnalysis.score),
-        explanation: cachedAnalysis.explanation,
-        advice: cachedAnalysis.advice,
-        cached: true
-      } : {
-        // Very old single score format
-        score: parseFloat(cachedAnalysis.score),
-        explanation: cachedAnalysis.explanation,
-        advice: cachedAnalysis.advice,
-        cached: true
-      };
+      // Check if 4-factor scores are complete
+      const theme = cachedAnalysis.theme_relevance;
+      const tech = cachedAnalysis.technical_quality;
+      const aesthetic = cachedAnalysis.aesthetic_appeal;
+      const preservation = cachedAnalysis.identity_preservation;
       
-      return new Response(
-        JSON.stringify(response),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      const has4Factors = theme !== null && theme !== undefined && !isNaN(parseFloat(theme)) &&
+                          tech !== null && tech !== undefined && !isNaN(parseFloat(tech)) &&
+                          aesthetic !== null && aesthetic !== undefined && !isNaN(parseFloat(aesthetic)) &&
+                          preservation !== null && preservation !== undefined && !isNaN(parseFloat(preservation));
+      
+      if (!has4Factors) {
+        console.log('[analyze-image] ⚠️ Cache HIT but 4-factor incomplete -> Backfilling WITHOUT deducting credits');
+        // Continue to AI analysis below (will not deduct credits because we'll skip the deduction)
+      } else {
+        // Cache is complete, return normalized result
+        console.log('[analyze-image] ✅ Cache HIT complete - Returning cached analysis WITHOUT deducting credits');
+        const normalized = normalizeAIResponse(cachedAnalysis);
+        return new Response(
+          JSON.stringify({ ...normalized, cached: true }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
-    console.log('[analyze-image] ❌ Cache MISS - Calling AI');
+    const isBackfill = cachedAnalysis !== null && cachedAnalysis !== undefined;
+    if (!isBackfill) {
+      console.log('[analyze-image] ❌ Cache MISS - Calling AI');
+    }
 
-    // NOW check credits (only for non-cached analysis)
+    // NOW check credits (only for non-cached and non-backfill analysis)
     const isAdmin = profile.role === 'admin';
     const isFreemium = profile.subscription_status === 'freemium';
     console.log('[analyze-image] User role:', profile.role, 'isAdmin:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
     
-    if (!isAdmin && isFreemium && profile.credits < 1) {
+    if (!isBackfill && !isAdmin && isFreemium && profile.credits < 1) {
       const remainingCredits = profile.credits;
       console.log('[analyze-image] Insufficient credits. Freemium user has:', remainingCredits);
       return new Response(
@@ -307,8 +341,11 @@ Respond in ${language || 'English'} with a JSON object:
     // Parse JSON response
     console.log('Parsing JSON response...');
     const jsonMatch = content.match(/\{[\s\S]*\}/);
-    const result = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(content);
-    console.log('[analyze-image] 4-factor scores:', {
+    const rawResult = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(content);
+    
+    // Normalize the AI response
+    const result = normalizeAIResponse(rawResult);
+    console.log('[analyze-image] Normalized 4-factor scores:', {
       theme: result.theme_relevance,
       technical: result.technical_quality,
       aesthetic: result.aesthetic_appeal,
@@ -316,37 +353,58 @@ Respond in ${language || 'English'} with a JSON object:
       final: result.final_score
     });
 
-    // Deduct 1 credit only for freemium users (not admin)
-    if (!isAdmin && isFreemium) {
+    // Deduct 1 credit only for freemium users (not admin) and NOT for backfill
+    if (!isBackfill && !isAdmin && isFreemium) {
       await supabase
         .from('profiles')
         .update({ credits: profile.credits - 1 })
         .eq('id', user.id);
       console.log('Deducted 1 credit from freemium user');
+    } else if (isBackfill) {
+      console.log('Backfill operation - NO credit deduction');
     }
 
-    // Stocker le résultat dans le cache pour les prochaines analyses
+    // Stocker ou mettre à jour le résultat dans le cache
     try {
-      await supabase
-        .from('image_analysis_cache')
-        .insert({
-          image_hash: imageHash,
-          category,
-          sub_category: subCategory,
-          derivatives: derivatives || [],
-          score: result.final_score || result.score, // Support legacy format
-          theme_relevance: result.theme_relevance,
-          technical_quality: result.technical_quality,
-          aesthetic_appeal: result.aesthetic_appeal,
-          identity_preservation: result.identity_preservation,
-          final_score: result.final_score,
-          explanation: result.explanation,
-          advice: result.advice,
-          language: language || 'en'
-        });
-      console.log('[analyze-image] ✅ Result cached successfully');
+      if (isBackfill) {
+        // Update existing cache entry with complete 4-factor scores
+        await supabase
+          .from('image_analysis_cache')
+          .update({
+            score: result.final_score,
+            theme_relevance: result.theme_relevance,
+            technical_quality: result.technical_quality,
+            aesthetic_appeal: result.aesthetic_appeal,
+            identity_preservation: result.identity_preservation,
+            final_score: result.final_score,
+            explanation: result.explanation,
+            advice: result.advice,
+          })
+          .eq('id', cachedAnalysis.id);
+        console.log('[analyze-image] ✅ Cache backfilled successfully');
+      } else {
+        // Insert new cache entry
+        await supabase
+          .from('image_analysis_cache')
+          .insert({
+            image_hash: imageHash,
+            category,
+            sub_category: subCategory,
+            derivatives: derivatives || [],
+            score: result.final_score,
+            theme_relevance: result.theme_relevance,
+            technical_quality: result.technical_quality,
+            aesthetic_appeal: result.aesthetic_appeal,
+            identity_preservation: result.identity_preservation,
+            final_score: result.final_score,
+            explanation: result.explanation,
+            advice: result.advice,
+            language: language || 'en'
+          });
+        console.log('[analyze-image] ✅ Result cached successfully');
+      }
     } catch (cacheInsertError) {
-      console.error('[analyze-image] Failed to cache result:', cacheInsertError);
+      console.error('[analyze-image] Failed to cache/update result:', cacheInsertError);
       // Ne pas bloquer la réponse si le cache échoue
     }
 

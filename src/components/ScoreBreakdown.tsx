@@ -99,7 +99,7 @@ export const ScoreBreakdown = ({
             </p>
             <div className="flex items-baseline justify-center gap-1">
               <span className={`text-3xl font-bold bg-gradient-to-br ${score.gradient} bg-clip-text text-transparent`}>
-                {score.value?.toFixed(1)}
+                {score.value != null && Number.isFinite(score.value) ? score.value.toFixed(1) : '—'}
               </span>
               <span className="text-sm text-muted-foreground">/10</span>
             </div>
@@ -107,7 +107,7 @@ export const ScoreBreakdown = ({
             <div className="mt-2 h-1.5 bg-muted/50 rounded-full overflow-hidden">
               <div 
                 className={`h-full bg-gradient-to-r ${score.barGradient} transition-all duration-500`}
-                style={{ width: `${Math.min(100, (score.value! / 10) * 100)}%` }}
+                style={{ width: score.value != null && Number.isFinite(score.value) ? `${Math.min(100, (score.value / 10) * 100)}%` : '0%' }}
               />
             </div>
           </div>
@@ -120,7 +120,7 @@ export const ScoreBreakdown = ({
           {t.finalScore}
         </p>
         <p className="text-7xl font-bold text-center bg-gradient-to-br from-primary to-primary/60 bg-clip-text text-transparent">
-          {finalScore.toFixed(2)}
+          {finalScore.toFixed(1)}
         </p>
         <p className="text-xs text-muted-foreground text-center mt-2">
           {t.weightedFormula}
@@ -162,9 +162,9 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">{label}</span>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-2 py-1 bg-muted/50 rounded">
+          <div className="flex flex-col items-center gap-0.5 px-2 py-1 bg-muted/50 rounded">
             <span className="text-sm text-muted-foreground">{before.toFixed(1)}</span>
-            <span className="text-xs text-muted-foreground">→</span>
+            <span className="text-xs text-muted-foreground">↓</span>
             <span className="text-sm font-semibold">{after.toFixed(1)}</span>
           </div>
           <span className={`text-sm font-semibold ${

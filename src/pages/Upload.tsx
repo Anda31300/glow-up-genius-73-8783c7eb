@@ -378,7 +378,12 @@ const Upload = () => {
                   aestheticScore={result.aesthetic_appeal}
                   preservationScore={result.identity_preservation}
                   finalScore={result.final_score || result.score || 0}
-                  showLegacyScore={result.theme_relevance === undefined}
+                  showLegacyScore={
+                    !Number.isFinite(result.theme_relevance) ||
+                    !Number.isFinite(result.technical_quality) ||
+                    !Number.isFinite(result.aesthetic_appeal) ||
+                    !Number.isFinite(result.identity_preservation)
+                  }
                 />
               </div>
 
