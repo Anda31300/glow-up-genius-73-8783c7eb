@@ -378,10 +378,36 @@ Respond in ${language || 'English'} with a JSON object:
     }
     console.log('Content preview:', content.substring(0, 100));
 
-    // Parse JSON response
+    // Parse JSON response - with sanitization for control characters
     console.log('Parsing JSON response...');
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    const rawResult = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(content);
+    
+    // Function to sanitize JSON strings by escaping control characters
+    function sanitizeJsonString(str: string): string {
+      const jsonMatch = str.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) return str;
+      
+      let json = jsonMatch[0];
+      
+      // Escape control characters in JSON string values
+      // Pattern: "key": "value with\ncontrol chars"
+      json = json.replace(
+        /"([^"]+)":\s*"([^"]*(?:[\n\r\t][^"]*)*?)"/g,
+        (match, key, value) => {
+          const escaped = value
+            .replace(/\n/g, '\\n')
+            .replace(/\r/g, '\\r')
+            .replace(/\t/g, '\\t')
+            .replace(/\f/g, '\\f')
+            .replace(/\b/g, '\\b');
+          return `"${key}": "${escaped}"`;
+        }
+      );
+      
+      return json;
+    }
+    
+    const sanitizedContent = sanitizeJsonString(content);
+    const rawResult = JSON.parse(sanitizedContent);
     
     // Normalize the AI response
     const result = normalizeAIResponse(rawResult);

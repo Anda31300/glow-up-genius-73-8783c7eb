@@ -477,14 +477,28 @@ export const EnhancementFlow = ({
     const newTechnical = analysisData.technical_quality;
     const newAesthetic = analysisData.aesthetic_appeal || analysisData.aesthetic_score;
     const newPreservation = analysisData.identity_preservation || analysisData.preservation_score;
-    console.log("📊 New score:", newScore, "Previous score:", currentScore);
+    
+    // Enhanced debugging logs
+    console.log("📊 Score comparison details:", {
+      newScore: newScore.toFixed(1),
+      currentScore: currentScore.toFixed(1),
+      variantBadgeScore: image.score?.toFixed(1),
+      allIterationScores: iterationScores.map(s => s.toFixed(1)),
+      variantScoresMap: Array.from(variantScores.entries()).map(([idx, data]) => ({
+        idx,
+        finalScore: (data.final_score ?? data.score)?.toFixed(1)
+      }))
+    });
 
-    // Check if score improved
-    const scoreImproved = newScore > currentScore;
-    const scoreStagnated = newScore === currentScore;
+    // Check if score improved with tolerance
+    const SCORE_TOLERANCE = 0.05; // 0.05 tolerance for floating point comparison
+    const scoreImproved = newScore > (currentScore + SCORE_TOLERANCE);
+    const scoreStagnated = Math.abs(newScore - currentScore) <= SCORE_TOLERANCE;
 
-    if (!scoreImproved) {
-      console.log("⚠️ Score did not improve. Showing regression dialog...");
+    console.log(`📊 Score evaluation: improved=${scoreImproved}, stagnated=${scoreStagnated}`);
+
+    if (!scoreImproved && !scoreStagnated) {
+      console.log("⚠️ Score decreased. Showing regression dialog...");
       
       // Store pending data for later processing
       setPendingRegressionData({
@@ -841,11 +855,21 @@ export const EnhancementFlow = ({
       toast.error(t('enhancement.regressionDialog.options.retry.toastError'));
     }
     
-    // Reset state to allow retry
+    // Reset all states to allow clean retry
+    console.log("🔄 Resetting states before retry:", {
+      currentSelectedImage: selectedImage,
+      enhancedImagesCount: enhancedImages.length,
+      lastGeneratedVariantsCount: lastGeneratedVariants.length
+    });
+    
     setShowRegressionDialog(false);
     setPendingRegressionData(null);
     setEnhancedImages([]);
+    setLastGeneratedVariants([]);
     setSelectedImage(null);
+    setVariantScores(new Map());
+    
+    console.log("✅ All states reset for retry");
   };
 
   const handleChooseAnotherVariant = () => {
@@ -1038,7 +1062,7 @@ export const EnhancementFlow = ({
                     alt={`#${idx + 1}`}
                     className="w-full rounded-lg border-2 border-border group-hover:border-primary transition-smooth"
                   />
-                  {/* Score final sur chaque variante - Cercle minimaliste */}
+                  {/* Score total sur chaque variante - Cercle minimaliste */}
                   <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm shadow-lg border border-primary/20">
                     {variantScores.get(idx) ? (
                       <span className="font-bold text-primary">
