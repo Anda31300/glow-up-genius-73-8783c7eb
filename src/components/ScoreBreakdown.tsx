@@ -38,32 +38,32 @@ export const ScoreBreakdown = ({
     {
       label: t.theme,
       value: themeScore,
-      gradient: "from-indigo-400 via-indigo-500 to-indigo-600",
-      barGradient: "from-indigo-400 to-indigo-600",
+      gradient: "from-orange-300 via-orange-500 to-orange-700",
+      barGradient: "from-orange-400 to-orange-700",
       weight: 15,
       tooltip: t.themeTooltip
     },
     {
       label: t.technical,
       value: technicalScore,
-      gradient: "from-blue-400 via-blue-500 to-blue-600",
-      barGradient: "from-blue-400 to-blue-600",
+      gradient: "from-blue-300 via-blue-500 to-blue-700",
+      barGradient: "from-blue-400 to-blue-700",
       weight: 20,
       tooltip: t.technicalTooltip
     },
     {
       label: t.aesthetic,
       value: aestheticScore,
-      gradient: "from-purple-400 via-purple-500 to-purple-600",
-      barGradient: "from-purple-400 to-purple-600",
+      gradient: "from-purple-300 via-purple-500 to-purple-700",
+      barGradient: "from-purple-400 to-purple-700",
       weight: 25,
       tooltip: t.aestheticTooltip
     },
     {
       label: isComparative ? t.preservationVsStarting : t.preservation,
       value: preservationScore,
-      gradient: "from-green-400 via-green-500 to-green-600",
-      barGradient: "from-green-400 to-green-600",
+      gradient: "from-green-300 via-green-500 to-green-700",
+      barGradient: "from-green-400 to-green-700",
       weight: 40,
       emphasis: true,
       tooltip: isComparative ? t.preservationComparativeTooltip : t.preservationTooltip,
@@ -78,7 +78,7 @@ export const ScoreBreakdown = ({
         {scores.map((score) => (
           <div 
             key={score.label}
-            className={`relative bg-card rounded-lg border p-4 transition-all min-w-0 overflow-hidden ${
+            className={`relative bg-card rounded-lg border py-3 px-3.5 transition-all min-w-0 overflow-hidden ${
               score.emphasis ? 'ring-2 ring-primary/20' : ''
             }`}
             title={`${score.tooltip}\nCe facteur compte pour ${score.weight}% dans le score final`}
@@ -138,14 +138,14 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
 
   // Mapper le label à sa couleur de barre
   const barColorMap: Record<string, string> = {
-    'Thématique': 'from-indigo-400 to-indigo-600',
-    'Theme': 'from-indigo-400 to-indigo-600',
-    'Technique': 'from-blue-400 to-blue-600',
-    'Technical': 'from-blue-400 to-blue-600',
-    'Esthétique': 'from-purple-400 to-purple-600',
-    'Aesthetic': 'from-purple-400 to-purple-600',
-    'Préservation': 'from-green-400 to-green-600',
-    'Preservation': 'from-green-400 to-green-600',
+    'Thématique': 'from-orange-400 to-orange-700',
+    'Theme': 'from-orange-400 to-orange-700',
+    'Technique': 'from-blue-400 to-blue-700',
+    'Technical': 'from-blue-400 to-blue-700',
+    'Esthétique': 'from-purple-400 to-purple-700',
+    'Aesthetic': 'from-purple-400 to-purple-700',
+    'Préservation': 'from-green-400 to-green-700',
+    'Preservation': 'from-green-400 to-green-700',
   };
 
   const barGradient = barColorMap[label] || 'from-primary/50 to-primary';
