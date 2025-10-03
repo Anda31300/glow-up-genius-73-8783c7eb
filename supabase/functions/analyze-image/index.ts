@@ -6,6 +6,15 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Fonction pour calculer le hash SHA-256 d'une image
+async function computeImageHash(base64Image: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(base64Image);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -92,6 +101,49 @@ serve(async (req) => {
       );
     }
 
+    // Calculer le hash de l'image pour le cache
+    const imageHash = await computeImageHash(imageBase64);
+    console.log('[analyze-image] Image hash:', imageHash.substring(0, 16) + '...');
+
+    // Chercher dans le cache
+    const { data: cachedAnalysis, error: cacheError } = await supabase
+      .from('image_analysis_cache')
+      .select('*')
+      .eq('image_hash', imageHash)
+      .eq('category', category)
+      .eq('sub_category', subCategory)
+      .maybeSingle();
+
+    if (cacheError) {
+      console.error('[analyze-image] Cache lookup error:', cacheError);
+      // Continue sans cache en cas d'erreur
+    }
+
+    if (cachedAnalysis) {
+      console.log('[analyze-image] ✅ Cache HIT - Returning cached analysis');
+      
+      // Déduire 1 crédit même pour le cache (analyse = crédit)
+      if (!isAdmin && isFreemium) {
+        await supabase
+          .from('profiles')
+          .update({ credits: profile.credits - 1 })
+          .eq('id', user.id);
+        console.log('Deducted 1 credit (cached result)');
+      }
+      
+      return new Response(
+        JSON.stringify({
+          score: parseFloat(cachedAnalysis.score),
+          explanation: cachedAnalysis.explanation,
+          advice: cachedAnalysis.advice,
+          cached: true
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log('[analyze-image] ❌ Cache MISS - Calling AI');
+
     // Build prompt based on category and context
     const systemPrompt = `You are an expert image analyst for GlowRate. Your role is to:
 1. Rate images on a scale of 1-10 with 0.5 increments (1.0, 1.5, 2.0, 2.5, ..., 9.5, 10.0) based on how well they match their intended category and purpose
@@ -135,6 +187,7 @@ Respond in ${language || 'English'} with a JSON object containing:
         },
         body: JSON.stringify({
           model: 'google/gemini-2.5-flash',
+          temperature: 0,
           messages: [
             { role: 'system', content: systemPrompt },
             {
@@ -200,6 +253,26 @@ Respond in ${language || 'English'} with a JSON object containing:
         .update({ credits: profile.credits - 1 })
         .eq('id', user.id);
       console.log('Deducted 1 credit from freemium user');
+    }
+
+    // Stocker le résultat dans le cache pour les prochaines analyses
+    try {
+      await supabase
+        .from('image_analysis_cache')
+        .insert({
+          image_hash: imageHash,
+          category,
+          sub_category: subCategory,
+          derivatives: derivatives || [],
+          score: result.score,
+          explanation: result.explanation,
+          advice: result.advice,
+          language: language || 'en'
+        });
+      console.log('[analyze-image] ✅ Result cached successfully');
+    } catch (cacheInsertError) {
+      console.error('[analyze-image] Failed to cache result:', cacheInsertError);
+      // Ne pas bloquer la réponse si le cache échoue
     }
 
     console.log('=== Analysis completed successfully ===');

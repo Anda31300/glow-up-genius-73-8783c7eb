@@ -139,6 +139,45 @@ export type Database = {
           },
         ]
       }
+      image_analysis_cache: {
+        Row: {
+          advice: string
+          category: string
+          created_at: string | null
+          derivatives: Json | null
+          explanation: string
+          id: string
+          image_hash: string
+          language: string
+          score: number
+          sub_category: string
+        }
+        Insert: {
+          advice: string
+          category: string
+          created_at?: string | null
+          derivatives?: Json | null
+          explanation: string
+          id?: string
+          image_hash: string
+          language?: string
+          score: number
+          sub_category: string
+        }
+        Update: {
+          advice?: string
+          category?: string
+          created_at?: string | null
+          derivatives?: Json | null
+          explanation?: string
+          id?: string
+          image_hash?: string
+          language?: string
+          score?: number
+          sub_category?: string
+        }
+        Relationships: []
+      }
       moderation_queue: {
         Row: {
           category: string
