@@ -166,6 +166,7 @@ export const translations = {
       explanationTitle: 'Score Explanation',
       nextAdviceTitle: 'Priority Advice for Next Iteration',
       targetImprovementsTitle: 'Target Improvements',
+      targetImprovements: 'Target Improvements for This Enhancement',
       noExplanation: 'No explanation available for this iteration.',
       noAdvice: 'No advice available for this iteration.',
       errors: {
@@ -482,6 +483,7 @@ export const translations = {
       selectImage: 'Sélectionner cette image',
       scoresPanel: 'Panneau des scores',
       targetImprovementsTitle: 'Améliorations recherchées',
+      targetImprovements: 'Améliorations Visées pour Cette Amélioration',
       selectedImage: 'Image sélectionnée',
       analyzing: 'Analyse en cours...',
       newScore: 'Nouveau Score',

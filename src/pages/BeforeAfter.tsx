@@ -243,7 +243,7 @@ useEffect(() => {
                       className="w-full h-full object-cover rounded-lg border-2 border-border"
                     />
                     <div className="absolute top-4 left-4 bg-background/95 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg">
-                      <span className="text-2xl font-bold">{historyData.score_original}/10</span>
+                      <span className="text-2xl font-bold">{historyData.score_original.toFixed(1)}/10</span>
                     </div>
                   </div>
                 </div>

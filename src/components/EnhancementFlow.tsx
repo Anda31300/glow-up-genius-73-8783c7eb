@@ -958,28 +958,58 @@ export const EnhancementFlow = ({
       )}
 
       {autoStart && enhancedImages.length === 0 && (
-        <Card className="p-6 text-center space-y-4">
-          {(enhancing || generationProgress) ? (
-            <>
-              <div className="flex items-center justify-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>{t('enhancement.generating')}</span>
-              </div>
-              {generationProgress && (
-                <div className="text-sm text-muted-foreground">
-                  {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total} {t('enhancement.imagesText')}
-                </div>
-              )}
-            </>
-          ) : (
-            <Button
-              onClick={generateEnhancements}
-              className="w-full gradient-hero text-white h-auto py-3 md:py-4 text-sm sm:text-base px-4"
-            >
-              {`${t('enhancement.generateButton')} 🪄 (-10 ${t('profile.credits').toLowerCase()})`}
-            </Button>
+        <div className="space-y-4">
+          {/* Récapitulatif des améliorations visées */}
+          {currentIterationFocus && currentIterationFocus.length > 0 && (enhancing || generationProgress) && (
+            <Card className="p-6 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20">
+              <h4 className="font-semibold mb-4 text-center">
+                🎯 {t('enhancement.targetImprovements')}
+              </h4>
+              <ul className="space-y-3">
+                {currentIterationFocus.map(goal => (
+                  <li key={goal.factor} className="flex items-start gap-3 p-3 bg-background/50 rounded-lg">
+                    <span className={goal.priority === 'critical' ? 'text-red-500' : 'text-yellow-500'}>
+                      {goal.priority === 'critical' ? '🚨' : '⚡'}
+                    </span>
+                    <div className="flex-1">
+                      <div className="font-semibold">{goal.label}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
+                      </div>
+                      <div className="text-xs text-muted-foreground italic mt-1">
+                        {goal.rationale}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
-        </Card>
+
+          {/* Loader et bouton de génération */}
+          <Card className="p-6 text-center space-y-4">
+            {(enhancing || generationProgress) ? (
+              <>
+                <div className="flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>{t('enhancement.generating')}</span>
+                </div>
+                {generationProgress && (
+                  <div className="text-sm text-muted-foreground">
+                    {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total} {t('enhancement.imagesText')}
+                  </div>
+                )}
+              </>
+            ) : (
+              <Button
+                onClick={generateEnhancements}
+                className="w-full gradient-hero text-white h-auto py-3 md:py-4 text-sm sm:text-base px-4"
+              >
+                {`${t('enhancement.generateButton')} 🪄 (-10 ${t('profile.credits').toLowerCase()})`}
+              </Button>
+            )}
+          </Card>
+        </div>
       )}
 
 
@@ -989,6 +1019,25 @@ export const EnhancementFlow = ({
           <h4 className="font-semibold mb-4 text-center">
             {t('enhancement.scoresPanel')}
           </h4>
+
+          {/* Score total avec évolution */}
+          {iterationCount > 0 && (
+            <div className="mb-4 flex items-center justify-center gap-3">
+              <div className="bg-background border-2 border-border px-6 py-3 rounded-xl shadow-lg">
+                <div className="text-sm text-muted-foreground mb-1">{t('scores.totalScore')}</div>
+                <div className="text-3xl font-bold text-primary">
+                  {currentScore.toFixed(1)}/10
+                </div>
+              </div>
+              {currentScore > originalScore && (
+                <div className="bg-green-500/95 backdrop-blur-sm px-4 py-3 rounded-xl shadow-lg">
+                  <div className="text-xl font-bold text-white">
+                    +{(currentScore - originalScore).toFixed(1)}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
           
           <div className="mb-6">
             <ScoreBreakdown
