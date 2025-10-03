@@ -1,0 +1,118 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { EnhancementFlow } from "@/components/EnhancementFlow";
+import Logo from "@/components/Logo";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export default function Enhance() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [historyData, setHistoryData] = useState<any>(null);
+
+  useEffect(() => {
+    const loadHistoryData = async () => {
+      if (!id) {
+        setError("ID manquant");
+        setLoading(false);
+        return;
+      }
+
+      // Try to use state data first (faster)
+      if (location.state?.historyId === id) {
+        setHistoryData(location.state);
+        setLoading(false);
+        return;
+      }
+
+      // Otherwise fetch from database
+      try {
+        const { data, error: fetchError } = await supabase
+          .from("history")
+          .select("*")
+          .eq("id", id)
+          .single();
+
+        if (fetchError) throw fetchError;
+        if (!data) throw new Error("Historique introuvable");
+
+        setHistoryData(data);
+      } catch (err: any) {
+        console.error("Error loading history:", err);
+        setError(err.message || "Erreur de chargement");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadHistoryData();
+  }, [id, location.state]);
+
+  const handleComplete = () => {
+    navigate(`/before-after?id=${id}`);
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="mb-4 flex justify-center">
+            <Logo />
+          </div>
+          <p className="text-muted-foreground">Chargement...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !historyData) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="mb-4 flex justify-center">
+            <Logo />
+          </div>
+          <p className="text-destructive">{error || "Données introuvables"}</p>
+          <Button onClick={() => navigate("/history")}>
+            Retour à l'historique
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+      <div className="container max-w-6xl mx-auto px-4 py-8">
+        {/* Header with back button */}
+        <div className="flex items-center gap-4 mb-8">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => navigate(-1)}
+            className="shrink-0"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <Logo />
+        </div>
+
+        {/* Enhancement Flow with auto-start */}
+        <EnhancementFlow
+          historyId={historyData.id}
+          originalImageUrl={historyData.image_url}
+          category={historyData.category}
+          advice={historyData.advice}
+          originalScore={historyData.score_original}
+          onComplete={handleComplete}
+          autoStart={true}
+        />
+      </div>
+    </div>
+  );
+}
+

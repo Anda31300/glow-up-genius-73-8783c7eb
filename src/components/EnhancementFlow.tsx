@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Loader2, TrendingDown, Minus } from "lucide-react";
@@ -32,7 +32,7 @@ interface EnhancementFlowProps {
   historyId: string;
   originalImageUrl: string;
   category: string;
-  subCategory: string;
+  subCategory?: string;
   advice: string;
   originalScore: number;
   originalTheme?: number;
@@ -40,6 +40,7 @@ interface EnhancementFlowProps {
   originalAesthetic?: number;
   originalPreservation?: number;
   onComplete: (finalData: any) => void;
+  autoStart?: boolean;
 }
 
 export const EnhancementFlow = ({
@@ -53,7 +54,8 @@ export const EnhancementFlow = ({
   originalTechnical,
   originalAesthetic,
   originalPreservation,
-  onComplete
+  onComplete,
+  autoStart = false
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
@@ -90,6 +92,13 @@ export const EnhancementFlow = ({
   const [currentIterationFocus, setCurrentIterationFocus] = useState<AdaptiveGoal[] | null>(null);
 
   const MAX_ITERATIONS = 5;
+
+  // Auto-start enhancement if requested
+  useEffect(() => {
+    if (autoStart && iterationCount === 0 && enhancedImages.length === 0 && !enhancing) {
+      generateEnhancements();
+    }
+  }, [autoStart]);
 
   // Resize helper for faster uploads and faster AI processing
   const blobToResizedBase64 = async (blob: Blob, maxDim = 1280, quality = 0.92): Promise<string> => {
@@ -826,12 +835,12 @@ export const EnhancementFlow = ({
 
   return (
     <div className="space-y-6">
-      {iterationCount === 0 && enhancedImages.length === 0 && (
+      {!autoStart && iterationCount === 0 && enhancedImages.length === 0 && (
         <Card className="p-6 text-center space-y-4">
           <Button
             onClick={generateEnhancements}
             disabled={enhancing}
-            className="gradient-hero text-white"
+            className="w-full gradient-hero text-white h-auto py-3 md:py-4 text-sm sm:text-base px-4"
           >
             {enhancing ? (
               <>

@@ -15,6 +15,7 @@ import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import AdminDiagnostics from "./pages/AdminDiagnostics";
 import BeforeAfter from "./pages/BeforeAfter";
+import Enhance from "./pages/Enhance";
 import NotFound from "./pages/NotFound";
 import { useInitAdmin } from "./hooks/useInitAdmin";
 
@@ -42,6 +43,7 @@ const App = () => {
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
           <Route path="/before-after" element={<BeforeAfter />} />
+          <Route path="/enhance/:id" element={<Enhance />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

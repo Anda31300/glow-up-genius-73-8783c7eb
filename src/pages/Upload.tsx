@@ -40,7 +40,6 @@ const Upload = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [showEnhancement, setShowEnhancement] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -399,18 +398,26 @@ const Upload = () => {
                 />
               </div>
 
-              {/* Explication et Conseils */}
-              <div className="space-y-4">
-                <div>
-                  <h4 className="font-semibold mb-2">{t('upload.result.explanation')}</h4>
-                  <p className="text-muted-foreground">{result.explanation}</p>
-                </div>
+              {/* Explication et Conseils - Style minimaliste avec encadrés */}
+              <div className="space-y-3">
+                {/* Encadré Explication */}
+                <Card className="p-4 bg-secondary/30 border-secondary/50">
+                  <h4 className="font-semibold text-sm mb-2">{t('upload.result.explanation')}</h4>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {result.explanation}
+                  </p>
+                </Card>
 
+                {/* Encadré Conseils */}
                 {result.advice && (
-                  <div>
-                    <h4 className="font-semibold mb-2">{t('upload.result.tips')}</h4>
-                    <p className="text-muted-foreground">{result.advice}</p>
-                  </div>
+                  <Card className="p-4 bg-red-50/50 dark:bg-red-950/20 border-red-200/50 dark:border-red-900/30">
+                    <h4 className="font-semibold text-sm mb-2 text-red-600 dark:text-red-400">
+                      {t('upload.result.tips')}
+                    </h4>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {result.advice}
+                    </p>
+                  </Card>
                 )}
               </div>
 
@@ -435,37 +442,24 @@ const Upload = () => {
               )}
 
               {/* Bouton gradient "Générer des Améliorations" */}
-              {!showEnhancement && (
-                <Button
-                  onClick={() => setShowEnhancement(true)}
-                  className="w-full bg-gradient-to-r from-blue-600 to-pink-600 hover:from-blue-700 hover:to-pink-700 text-white font-semibold py-6 text-lg"
-                >
-                  {language === 'fr' 
-                    ? 'Générer des Améliorations 🪄 (-10 crédits)'
-                    : 'Generate Enhancements 🪄 (-10 credits)'
+              <Button
+                onClick={() => navigate(`/enhance/${result.historyId}`, {
+                  state: {
+                    historyId: result.historyId,
+                    image_url: imageData,
+                    category: category,
+                    sub_category: subCategory,
+                    advice: result.advice,
+                    score_original: result.final_score || result.score
                   }
-                </Button>
-              )}
-
-              {/* EnhancementFlow (conditionnel) */}
-              {showEnhancement && (
-                <EnhancementFlow
-                  historyId={result.historyId}
-                  originalImageUrl={imageData}
-                  category={category}
-                  subCategory={subCategory}
-                  advice={result.advice}
-                  originalScore={result.final_score || result.score || 0}
-                  originalTheme={result.theme_relevance}
-                  originalTechnical={result.technical_quality}
-                  originalAesthetic={result.aesthetic_appeal}
-                  originalPreservation={result.identity_preservation}
-                  onComplete={(finalData) => {
-                    const id = finalData?.historyId || result.historyId;
-                    navigate(`/before-after?id=${id}`);
-                  }}
-                />
-              )}
+                })}
+                className="w-full gradient-hero text-white font-semibold h-auto py-3 md:py-4 text-sm sm:text-base px-4 sm:px-6"
+              >
+                {language === 'fr' 
+                  ? 'Générer des Améliorations 🪄 (-10 crédits)'
+                  : 'Generate Enhancements 🪄 (-10 credits)'
+                }
+              </Button>
 
               {/* Bouton "Analyser une autre photo" */}
               <Button
