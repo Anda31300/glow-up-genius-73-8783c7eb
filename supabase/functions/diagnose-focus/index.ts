@@ -91,63 +91,265 @@ const subCategoryFrToEn: Record<string, string> = {
   'Story/Vertical': 'Story/Vertical',
 };
 
-// Focus examples mapping (condensed version from enhance-image)
-const focusExamples: Record<string, string[]> = {
-  'Full Image': [
-    'Adjust overall exposure and white balance for uniform lighting',
-    'Correct lens distortion and perspective issues',
-    'Balance brightness across all regions of the frame',
-  ],
-  'Face': [
-    'Smooth skin texture while keeping natural details',
-    'Brighten under-eye area and reduce dark circles',
-    'Enhance eye clarity and catchlight intensity',
-    'Balance facial highlights and shadows',
-  ],
-  'Upper Body': [
-    'Define shoulder and chest contours through lighting',
-    'Enhance fabric texture and clothing details',
-    'Balance skin tone across face, neck, and arms',
-  ],
-  'Full Body': [
-    'Balance lighting between upper and lower body',
-    'Enhance body proportions through perspective correction',
-    'Improve outfit visibility and texture across full frame',
-  ],
-  'Outfit': [
-    'Enhance fabric texture and material details',
-    'Increase color saturation for clothing vibrancy',
-    'Add definition to garment folds and structure',
-  ],
-  'Make-up': [
-    'Intensify lip color and definition',
-    'Enhance eyeshadow pigmentation and blending',
-    'Brighten highlighter and contour definition',
-  ],
-  'Hairstyle': [
-    'Add definition to hair strands and texture',
-    'Enhance hair color depth and shine',
-    'Increase contrast between hair sections',
-  ],
-  'Faces Only': [
-    'Balance lighting across multiple faces uniformly',
-    'Enhance eye contact and expression clarity',
-    'Smooth skin tones while maintaining individual features',
-  ],
-  'Group Composition': [
-    'Balance exposure across all group members',
-    'Enhance depth of field for clear focus on subjects',
-    'Correct perspective distortion for natural proportions',
-  ],
-  'Background': [
-    'Slightly blur background to emphasize subjects',
-    'Reduce background brightness by 15-25%',
-    'Adjust background color saturation to complement subjects',
-    'Increase background contrast subtly',
-  ],
+// Focus examples mapping (EXACT copy from enhance-image for consistency)
+const focusExamples: Record<string, string> = {
+  // ===== SELFIE/PORTRAIT =====
+  'Full Image': `• Équilibrer l'exposition globale : ±30-40%
+• Ajuster le contraste pour plus de profondeur : +25-35%
+• Améliorer la saturation des couleurs : +20-30%
+• Augmenter la netteté générale : +35-45%`,
+  
+  'Face': `• Éclaircir le visage de 35-45% (sans surexposer)
+• Adoucir les ombres sous les yeux de 40%
+• Augmenter la netteté du regard de 30%
+• Réchauffer la température de couleur de +200K`,
+  
+  'Upper Body': `• Équilibrer l'éclairage entre le visage et le haut du corps
+• Améliorer la posture : redresser légèrement les épaules (+5-10°)
+• Renforcer la présence : contraste +25%, saturation +15%
+• Affiner les détails vestimentaires : netteté +30%`,
+  
+  'Full Body': `• Ajuster la posture : redresser légèrement les épaules (+5-10°)
+• Améliorer l'équilibre gauche-droite (symétrie corporelle)
+• Renforcer la présence : contraste +25%, saturation +15%
+• Harmoniser l'éclairage sur toute la silhouette`,
+  
+  'Outfit': `• Augmenter la netteté des textures vestimentaires : +40%
+• Améliorer les couleurs du vêtement : saturation +25%
+• Corriger les plis et ajuster le tombé naturel
+• Contraste +30% sur les détails du tissu`,
+  
+  'Make-up': `• Intensifier légèrement le maquillage des yeux : +20-25%
+• Améliorer l'uniformité du teint : lissage +15%
+• Renforcer la définition des lèvres : contraste +20%
+• Ajuster la balance des couleurs pour un rendu naturel`,
+  
+  'Hairstyle': `• Augmenter la définition des mèches : netteté +35%
+• Améliorer le volume et la texture : contraste +25%
+• Harmoniser la couleur des cheveux : saturation +20%
+• Adoucir les reflets pour un rendu naturel`,
+  
+  // ===== COUPLE/GROUP =====
+  'Group Composition': `• Équilibrer la disposition des personnes (symétrie ou asymétrie intentionnelle)
+• Ajuster l'espacement entre les sujets (+/- 10-15%)
+• Harmoniser les niveaux de luminosité entre les visages (±15%)
+• Renforcer la cohésion visuelle : palette de couleurs unifiée
+• Guider le regard : contraste +20% sur les visages principaux`,
+  
+  'Faces Only': `• Éclaircir tous les visages de manière uniforme : +35-40%
+• Harmoniser les teints entre les personnes
+• Augmenter la netteté des regards : +30%
+• Équilibrer les ombres entre les visages : ±20%`,
+  
+  'Upper Body Group': `• Équilibrer l'exposition entre tous les bustes : ±20%
+• Harmoniser les postures du groupe
+• Renforcer la cohésion visuelle : saturation +20%
+• Améliorer la netteté des vêtements et visages : +30%`,
+  
+  'Full Body Group': `• Ajuster les postures pour une composition harmonieuse
+• Équilibrer l'éclairage sur tous les corps : ±25%
+• Renforcer la présence du groupe : contraste +25%
+• Créer une profondeur naturelle : flouter légèrement l'arrière-plan`,
+  
+  // ===== FASHION =====
+  'Full Product': `• Isoler visuellement le produit : flouter légèrement l'arrière-plan (-30%)
+• Maximiser la netteté du vêtement : +45%
+• Corriger la balance des blancs pour fidélité des couleurs
+• Contraste +30% sur les contours et détails`,
+  
+  'Garment Details': `• Maximiser la netteté des textures et motifs : +50%
+• Améliorer la définition des coutures et finitions : +40%
+• Renforcer les couleurs du tissu : saturation +30%
+• Augmenter le contraste pour révéler les détails : +35%`,
+  
+  'Complete Look': `• Équilibrer l'attention entre vêtement, accessoires et personne
+• Harmoniser l'éclairage sur l'ensemble du look : ±25%
+• Renforcer la cohésion stylistique : palette unifiée
+• Netteté du vêtement : +40%, accessoires : +35%`,
+  
+  'Accessories': `• Maximiser la netteté des accessoires : +45%
+• Faire ressortir les détails (bijoux, sacs, chaussures) : contraste +35%
+• Améliorer l'éclat des matériaux (métal, cuir) : +30%
+• Harmoniser avec le reste du look : balance cohérente`,
+  
+  'Fabrics and Textures': `• Révéler la structure du tissu : netteté +50%
+• Améliorer la perception tactile : contraste micro-détails +40%
+• Renforcer les couleurs du textile : saturation +25%
+• Mettre en valeur le tombé et les plis naturels`,
+  
+  // ===== PRODUCT =====
+  'Full View': `• Centrer le produit : recadrage optimal
+• Maximiser la netteté : +45%
+• Équilibrer l'exposition pour révéler tous les détails : ±30%
+• Arrière-plan neutre : désaturation -30%, flou +20%`,
+  
+  'Close-up': `• Maximiser la netteté des micro-détails : +50%
+• Augmenter le contraste pour la profondeur : +40%
+• Corriger la balance des blancs pour fidélité absolue
+• Améliorer la texture et les reflets : +35%`,
+  
+  'Product in Context': `• Équilibrer l'attention entre produit (principal) et contexte
+• Netteté du produit : +45%, environnement : +15%
+• Harmoniser l'éclairage produit/décor
+• Créer une profondeur naturelle : flou progressif sur l'arrière-plan`,
+  
+  'Product Details': `• Zoomer sur les caractéristiques clés (logo, texture, finition)
+• Netteté maximale : +50%
+• Contraste pour révéler les détails : +40%
+• Éclairage directionnel pour mettre en valeur`,
+  
+  'Packaging': `• Maximiser la lisibilité du texte et logo : +45%
+• Corriger la perspective si nécessaire (packaging droit)
+• Améliorer les couleurs de la marque : fidélité +100%
+• Netteté des bords et coins : +40%`,
+  
+  // ===== FOOD =====
+  'Full Dish': `• Améliorer l'appétence visuelle : saturation +30%, contraste +25%
+• Réchauffer les tons : température +300K
+• Augmenter la netteté du plat principal : +40%
+• Flouter légèrement l'arrière-plan : -20%`,
+  
+  'Ingredients': `• Mettre en valeur la fraîcheur : couleurs vives +35%
+• Maximiser les détails des textures : netteté +45%
+• Améliorer le contraste entre ingrédients : +30%
+• Créer de la profondeur : éclairage directionnel`,
+  
+  'Texture': `• Révéler la structure (croquant, moelleux, juteux) : macro-netteté +50%
+• Augmenter le contraste pour la perception tactile : +40%
+• Améliorer l'éclairage pour les reflets et reliefs
+• Saturation ciblée pour l'appétence : +35%`,
+  
+  'Presentation': `• Équilibrer la composition du dressage
+• Harmoniser l'éclairage entre plat et décor : ±25%
+• Renforcer l'esthétique culinaire : contraste +30%
+• Guider le regard vers le plat : arrière-plan -20%`,
+  
+  // ===== CREATIVE =====
+  'Overall Concept': `• Renforcer l'idée créative principale : contraste +30%
+• Équilibrer tous les éléments visuels : exposition ±25%
+• Améliorer la cohérence artistique : palette harmonisée
+• Augmenter l'impact visuel : saturation +25%, netteté +35%`,
+  
+  'Key Elements': `• Faire ressortir les éléments clés : contraste +40%, netteté +45%
+• Flouter ou atténuer les éléments secondaires : -25%
+• Créer une hiérarchie visuelle claire
+• Guider le regard : éclairage directionnel`,
+  
+  'Mood': `• Renforcer l'ambiance émotionnelle : température de couleur ±500K
+• Ajuster le contraste selon le mood (doux → -10%, dramatique → +40%)
+• Modifier la saturation (mélancolique → -20%, joyeux → +30%)
+• Harmoniser tous les éléments pour l'ambiance cible`,
+  
+  // ===== NATURE =====
+  'Landscape View': `• Augmenter la saturation du ciel et végétation : +30%
+• Améliorer le contraste entre plans : premier plan +35%, arrière-plan +20%
+• Renforcer la netteté des éléments clés : +40%
+• Équilibrer l'exposition entre zones claires et sombres : ±30%`,
+  
+  'Natural Details': `• Maximiser la netteté des micro-détails naturels : +50%
+• Révéler les textures (écorce, feuilles, roches) : contraste +40%
+• Améliorer les couleurs naturelles : saturation +25%
+• Créer de la profondeur : flou d'arrière-plan +30%`,
+  
+  'Wildlife': `• Maximiser la netteté de l'animal : +50%
+• Éclaircir les yeux et le regard : +40%
+• Améliorer les détails du pelage/plumage : contraste +35%
+• Flouter l'arrière-plan pour isoler l'animal : +40%`,
+  
+  'Flora': `• Intensifier les couleurs des fleurs/plantes : saturation +35%
+• Maximiser les détails des pétales/feuilles : netteté +45%
+• Créer un bokeh naturel : arrière-plan flou +40%
+• Améliorer la fraîcheur : température légèrement froide -100K`,
+  
+  'Water': `• Améliorer la transparence et les reflets : contraste +30%
+• Renforcer le bleu/turquoise : saturation ciblée +35%
+• Augmenter la netteté des vagues/ondulations : +40%
+• Équilibrer l'exposition eau/ciel : ±25%`,
+  
+  'Sky': `• Intensifier les couleurs du ciel : saturation +35%
+• Améliorer le contraste nuages/ciel : +30%
+• Renforcer le dramatisme (si coucher de soleil) : +40%
+• Équilibrer l'exposition entre ciel et terre : ±30%`,
+  
+  'Mountains': `• Augmenter la netteté des sommets : +45%
+• Améliorer le contraste entre plans de montagnes : +35%
+• Renforcer la texture des reliefs : +40%
+• Intensifier les couleurs naturelles : saturation +25%`,
+  
+  // ===== ARCHITECTURE =====
+  'Facade': `• Corriger les perspectives (lignes verticales droites)
+• Maximiser la netteté des détails architecturaux : +45%
+• Améliorer le contraste des textures (pierre, verre, métal) : +35%
+• Équilibrer l'exposition entre zones d'ombre et de lumière : ±30%`,
+  
+  'Interior': `• Équilibrer l'éclairage entre fenêtres et intérieur : ±35%
+• Corriger les perspectives (lignes droites)
+• Améliorer les détails de décoration : netteté +40%
+• Renforcer l'ambiance : température de couleur ajustée`,
+  
+  // ===== EVENTS =====
+  'Key Moment': `• Maximiser la netteté du moment principal : +50%
+• Isoler visuellement l'action : arrière-plan flou +30%
+• Améliorer l'éclairage des protagonistes : +35%
+• Renforcer l'émotion : contraste +30%, saturation +25%`,
+  
+  'Crowd': `• Équilibrer l'exposition sur l'ensemble de la foule : ±25%
+• Améliorer la lisibilité des visages : netteté +35%
+• Créer une profondeur : contraste graduel entre plans
+• Harmoniser les couleurs pour une cohésion visuelle`,
+  
+  'Event Details': `• Maximiser la netteté des détails événementiels : +45%
+• Améliorer la lisibilité (textes, décorations) : contraste +35%
+• Renforcer les couleurs thématiques : saturation +30%
+• Créer un focus clair : flou partiel si nécessaire`,
+  
+  // ===== SPORTS =====
+  'Action Shot': `• Renforcer le dynamisme : contraste +35%, netteté +45%
+• Améliorer la lisibilité du mouvement (motion blur léger si approprié)
+• Ajuster l'exposition pour capturer l'action : ±40%
+• Intensifier les couleurs pour l'énergie : +30%`,
+  
+  'Athlete': `• Maximiser la netteté de l'athlète : +50%
+• Améliorer les détails du corps en action : contraste +35%
+• Flouter l'arrière-plan pour isoler : +40%
+• Renforcer la présence : saturation +25%`,
+  
+  // ===== PETS =====
+  'Full Pet': `• Maximiser la netteté de l'animal : +45%
+• Éclaircir et faire ressortir le regard : +40%
+• Améliorer les détails du pelage/plumage : contraste +35%
+• Flouter l'arrière-plan pour isoler : +35%`,
+  
+  'Pet Details': `• Zoomer sur les caractéristiques (yeux, truffe, pattes)
+• Netteté maximale : +50%
+• Révéler les textures (poils, écailles) : contraste +40%
+• Créer une intimité : profondeur de champ réduite`,
+  
+  // ===== ADS =====
+  'Main Message': `• Maximiser la lisibilité du message : contraste texte +40%
+• Améliorer la hiérarchie visuelle (titre > sous-titre > CTA)
+• Renforcer l'impact : couleurs vives +30%
+• Guider le regard : éclairage directionnel`,
+  
+  'Featured Product': `• Isoler visuellement le produit : premier plan net +50%, arrière-plan flou +30%
+• Maximiser l'attractivité : éclairage studio, contraste +35%
+• Corriger la balance des blancs pour fidélité
+• Créer le désir : saturation ciblée +30%`,
+  
+  'Ad Context': `• Équilibrer produit (focus principal) et contexte lifestyle
+• Harmoniser l'éclairage entre tous les éléments
+• Créer une ambiance cohérente : palette unifiée
+• Renforcer le storytelling visuel : composition équilibrée`,
+  
+  // ===== COMMUN =====
+  'Background': `• Flouter légèrement l'arrière-plan : profondeur de champ +40%
+• Assombrir l'arrière-plan de 15-25% (pour faire ressortir les sujets)
+• Désaturer l'arrière-plan de 20-30% (couleurs plus neutres)
+• Nettoyer les distractions visuelles : réduire le bruit de 30%
+• Harmoniser la température de couleur (cohérence avec les sujets)`,
 };
 
-const defaultFocusExamples = focusExamples['Face'];
+const defaultFocusExamples = focusExamples['Face'] || focusExamples['Full Image'];
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -242,56 +444,71 @@ serve(async (req) => {
         const normalizedSubCategory = subCategoryFrToEn[subCategory] || subCategory;
         console.log(`[diagnose-focus] SubCategory: "${subCategory}" → Normalized: "${normalizedSubCategory}"`);
         
-        // Get specific examples for this focus
-        const focusSpecific = (focusExamples[normalizedSubCategory] || defaultFocusExamples).join('\n• ');
+        // Get specific examples for this focus (already formatted with bullets)
+        const focusSpecific = focusExamples[normalizedSubCategory] || defaultFocusExamples;
         console.log(`[diagnose-focus] FOCUS examples found: ${!!focusExamples[normalizedSubCategory]}`);
         
-        // Adapt intensity based on focus
-        let intensityGuidance = '';
-        if (normalizedSubCategory === 'Background') {
-          intensityGuidance = `
-🔧 INTENSITÉS SPÉCIFIQUES POUR L'ARRIÈRE-PLAN :
-• Légère réduction de luminosité : -15 à -25%
-• Ajustement subtil de saturation : -10 à +10%
-• Flou doux pour mise au point : +5 à +15%
-• Contraste modéré : +10 à +20%
+        // Modification intensity (same logic as enhance-image)
+        const modificationIntensity = normalizedSubCategory === 'Background'
+          ? {
+              light: '±15-25%',
+              saturation: '-20 à -30%',
+              sharpness: '-10 à -15%',
+              contrast: '+10-15%',
+            }
+          : {
+              light: '±30-40%',
+              saturation: '+20-30%',
+              sharpness: '+35-45%',
+              contrast: '+25-35%',
+            };
 
-⚠️ ATTENTION : Les modifications doivent rester subtiles pour ne pas dénaturer l'arrière-plan.`;
-        } else {
-          intensityGuidance = `
-🔧 INTENSITÉS DE MODIFICATION :
-• Luminosité : ±30-40%
-• Saturation : ±25-35%
-• Netteté : +25-40%
-• Contraste : ±25-35%
+        // Build prompt (EXACT structure as enhance-image)
+        const prompt = `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory}.
 
-💡 Applique des modifications FORTES et VISIBLES pour améliorer nettement ce focus.`;
-        }
+🚨 RÈGLE ABSOLUE - NON NÉGOCIABLE 🚨
+PRÉSERVATION DE L'IDENTITÉ :
+• Si c'est une PERSONNE : le visage, les traits, la morphologie DOIVENT rester IDENTIQUES et RECONNAISSABLES
+• Si c'est un OBJET : la forme, le type, les caractéristiques DOIVENT rester les MÊMES
+• Si c'est un ANIMAL : l'espèce, l'apparence DOIVENT être PRÉSERVÉES
+• Le sujet doit être IMMÉDIATEMENT RECONNAISSABLE comme étant exactement la même personne/objet/animal
 
-        const prompt = `Tu es un éditeur d'images professionnel utilisant un AI image generator. Tu dois améliorer cette image ${category} en te concentrant EXCLUSIVEMENT sur : ${normalizedSubCategory}.
+✅ EXEMPLES CONCRETS DE MODIFICATIONS QUI AUGMENTENT LE SCORE :
 
-🎯 FOCUS EXCLUSIF : ${normalizedSubCategory}
-${language === 'fr' ? 'Sous-catégorie' : 'Sub-category'}: ${subCategory}
+FOCUS "${subCategory}" :
+${focusSpecific}
 
-📋 EXEMPLES CONCRETS POUR CE FOCUS :
-• ${focusSpecific}
+🎯 RÈGLE ABSOLUE : Chaque modification doit être VISIBLE et MESURABLE.
+L'objectif est d'augmenter le score de AU MOINS +0.5 point (sur 10).
+Les modifications doivent être AUDACIEUSES mais rester NATURELLES.
 
-${intensityGuidance}
+FOCUS PRINCIPAL: ${subCategory}
+→ Toutes les modifications doivent cibler EXCLUSIVEMENT ce focus. N'altère pas les zones hors focus.
 
-✅ ACTIONS OBLIGATOIRES (minimum 3) :
-1. Ajuster la lumière et l'exposition pour ce focus
-2. Optimiser les couleurs et la saturation
-3. Améliorer la netteté et les détails
-4. Corriger le contraste
-5. Affiner la composition si pertinent
+🎯 MODIFICATIONS OBLIGATOIRES (applique au moins 3 de ces actions) :
+• LUMIÈRE : Ajuster l'exposition globale de ${modificationIntensity.light}
+• COULEURS : Saturation ${modificationIntensity.saturation} OU balance des blancs ±300K
+• NETTETÉ : Affiner les détails de ${modificationIntensity.sharpness} (focus uniquement)
+• CONTRASTE : Augmenter de ${modificationIntensity.contrast} pour plus de profondeur
+• COMPOSITION : Recadrer ou ajuster l'angle de 5-15° si nécessaire
+• EXPRESSION/POSTURE : Améliorer légèrement (si pertinent pour le focus)
 
-❌ INTERDICTIONS ABSOLUES :
-• NE PAS modifier l'identité du sujet (visage, corps, forme générale)
-• NE PAS altérer les zones hors du focus spécifié
-• NE PAS ajouter ou supprimer d'éléments
-• NE PAS changer la pose ou l'expression
+❌ MODIFICATIONS STRICTEMENT INTERDITES :
+• Changer le VISAGE, les TRAITS DU VISAGE, la FORME DU CORPS
+• Remplacer le sujet par une autre personne/objet
+• Modifier l'IDENTITÉ ou l'APPARENCE FONDAMENTALE
+• Créer un visage ou un corps différent
 
-🎯 OBJECTIF : Applique des modifications MESURABLES et VISIBLES qui améliorent SIGNIFICATIVEMENT la qualité de "${normalizedSubCategory}".`;
+✅ EXEMPLES CORRECTS :
+• "Rendre plus dynamique" → Ajuste légèrement la posture (SANS changer le visage ou le corps)
+• "Améliorer luminosité" → Augmentation de 20-30%
+• "Sourire plus accrocheur" → Expression plus chaleureuse (SANS changer les traits du visage)
+• "Meilleure composition" → Recadrage léger, ajustement de l'équilibre
+
+🎨 PRINCIPE CLÉ :
+Applique des modifications AUDACIEUSES et VISIBLES. L'image modifiée doit être NETTEMENT différente de l'originale tout en préservant l'identité du sujet.`;
+        
+        console.log(`[diagnose-focus] Using modificationIntensity:`, modificationIntensity);
 
 
         const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
