@@ -25,6 +25,11 @@ export function sanitizeAiText(text: string | undefined | null): string {
   // Remove ASCII control characters except newline
   cleaned = cleaned.replace(/[\x00-\x08\x0B-\x0C\x0E-\x1F\x7F]/g, "");
   
+  // Fix malformed escape sequences from AI (e.g., \bn → \n)
+  cleaned = cleaned.replace(/\\bn/g, "\n");
+  cleaned = cleaned.replace(/\\br/g, "\r");
+  cleaned = cleaned.replace(/\\bt/g, "\t");
+  
   // Decode escaped newlines \\n → \n
   cleaned = cleaned.replace(/\\n/g, "\n");
   
