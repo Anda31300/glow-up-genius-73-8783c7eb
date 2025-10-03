@@ -30,6 +30,7 @@ export interface AdaptiveGoal {
   zone: string; // Rouge/Orange/Jaune/Vert/Bleu
   confidence: number; // 0-1
   projectedIterations?: number; // Estimation du nombre d'itérations nécessaires
+  isRecoveryMode?: boolean; // 🚀 FLAG SPÉCIAL pour mode recovery ultra-agressif
 }
 
 export interface IterationLog {
@@ -303,20 +304,27 @@ export function calculateAdaptiveGoal(
     };
   }
 
-  // ========== CAS 8 : Régression forte 🔥 ==========
+  // ========== CAS 8 : Régression forte 🔥 + SOLUTION 1 ==========
   if (lastDelta < -0.5) {
-    const strongRecoveryTarget = Math.max(scores[scores.length - 2], current + 0.8);
+    // Trouver le meilleur score précédent (avec fallback sécurisé)
+    const previousBestScore = scores.length > 1 
+      ? Math.max(...scores.slice(0, -1)) 
+      : (current + 1.0); // Fallback si pas d'historique
+    
+    const strongRecoveryTarget = previousBestScore + 1.5; // 🚀 OVERCOMPENSATION
+    
     return {
       factor,
       label,
       current,
       goal: Math.min(strongRecoveryTarget, ABSOLUTE_CEILING),
       priority: 'critical',
-      rationale: `🔥 URGENCE : régression forte (${lastDelta.toFixed(2)})`,
+      rationale: `🔥 URGENCE : régression forte (${lastDelta.toFixed(2)}) - MODE RECOVERY ACTIVÉ`,
       color,
       zone: zoneInfo.name,
-      confidence: 0.5, // Confidence très réduite
-      projectedIterations: Math.ceil((strongRecoveryTarget - current) / 0.6)
+      confidence: 0.85, // Confiance élevée pour forcer breakthrough
+      projectedIterations: Math.ceil((strongRecoveryTarget - current) / 0.8),
+      isRecoveryMode: true // 🚀 FLAG SPÉCIAL pour activer le mode ultra-agressif
     };
   }
 
@@ -424,7 +432,9 @@ function getActionInstructions(goal: AdaptiveGoal): string {
  */
 export function generateDynamicPrompt(
   goals: AdaptiveGoal[],
-  language: string = 'fr'
+  language: string = 'fr',
+  shouldReducePreservation: boolean = false,
+  preservationReducedOnce: boolean = false
 ): string {
   // Filtrer les goals avec des scores invalides
   const validGoals = goals.filter(g => 
@@ -477,6 +487,58 @@ export function generateDynamicPrompt(
   prompt += language === 'fr'
     ? `📋 Stratégie : ${strategy}\n\n`
     : `📋 Strategy: ${strategy}\n\n`;
+
+  // ========== SOLUTION 3 : Réduction Stratégique Préservation ==========
+  if (shouldReducePreservation) {
+    prompt += language === 'fr'
+      ? `\n🎯 AJUSTEMENT STRATÉGIQUE : Préservation très haute (>9.0) mais critères faibles.\n`
+      : `\n🎯 STRATEGIC ADJUSTMENT: Preservation very high (>9.0) but criteria low.\n`;
+    
+    prompt += language === 'fr'
+      ? `   → Réduire Préservation à 8.8/10 pour libérer Theme/Technical/Aesthetic.\n`
+      : `   → Reduce Preservation to 8.8/10 to free Theme/Technical/Aesthetic.\n`;
+    
+    prompt += language === 'fr'
+      ? `   → Conserver l'identité, mais permettre ajustements audacieux.\n\n`
+      : `   → Keep identity, but allow bolder adjustments.\n\n`;
+  }
+
+  // ========== SOLUTION 1 : Mode Recovery Ultra-Agressif ==========
+  const hasRecoveryMode = goals.some(g => g.isRecoveryMode);
+  if (hasRecoveryMode) {
+    prompt += language === 'fr'
+      ? `\n🚨 ⚡ MODE RECOVERY ACTIVÉ ⚡ 🚨\n\n`
+      : `\n🚨 ⚡ RECOVERY MODE ACTIVATED ⚡ 🚨\n\n`;
+    
+    prompt += language === 'fr'
+      ? `❗ RÉGRESSION FORTE DÉTECTÉE. INSTRUCTIONS SPÉCIALES :\n\n`
+      : `❗ STRONG REGRESSION DETECTED. SPECIAL INSTRUCTIONS:\n\n`;
+    
+    prompt += language === 'fr'
+      ? `1. 🔥 OVERCOMPENSATION : Viser score SUPÉRIEUR au meilleur précédent (+1.5 min)\n`
+      : `1. 🔥 OVERCOMPENSATION: Aim HIGHER than previous best (+1.5 min)\n`;
+    
+    prompt += language === 'fr'
+      ? `2. ⚡ IGNORER LIMITES HABITUELLES : Breakthrough obligatoire\n`
+      : `2. ⚡ IGNORE USUAL LIMITS: Breakthrough required\n`;
+    
+    prompt += language === 'fr'
+      ? `3. 🎯 AJUSTEMENTS SPECTACULAIRES : +40-60% sur TOUS critères\n`
+      : `3. 🎯 SPECTACULAR ADJUSTMENTS: +40-60% on ALL criteria\n`;
+    
+    prompt += language === 'fr'
+      ? `4. 🚀 LIBERTÉ CRÉATIVE x1.5 : Multiplier intensité par 1.5x\n`
+      : `4. 🚀 CREATIVE FREEDOM x1.5: Multiply intensity by 1.5x\n`;
+    
+    // Si recovery + réduction préservation → cible conservatrice
+    if (shouldReducePreservation) {
+      prompt += language === 'fr'
+        ? `5. 🛡️ PRÉSERVATION AJUSTÉE : Viser 8.8/10 (conservateur car recovery actif)\n\n`
+        : `5. 🛡️ ADJUSTED PRESERVATION: Aim 8.8/10 (conservative due to recovery)\n\n`;
+    } else {
+      prompt += '\n';
+    }
+  }
 
   if (criticalGoals.length > 0) {
     prompt += language === 'fr' ? '🚨 OBJECTIFS CRITIQUES :\n' : '🚨 CRITICAL OBJECTIVES:\n';

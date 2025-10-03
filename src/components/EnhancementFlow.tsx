@@ -117,6 +117,7 @@ export const EnhancementFlow = ({
   const [currentIterationFocus, setCurrentIterationFocus] = useState<AdaptiveGoal[] | null>(null);
   const [enhancementDone, setEnhancementDone] = useState(false);
   const [iterationLogs, setIterationLogs] = useState<IterationLog[]>([]);
+  const [preservationReducedOnce, setPreservationReducedOnce] = useState(false);
 
   const MAX_ITERATIONS = 5;
 
@@ -225,7 +226,38 @@ export const EnhancementFlow = ({
           calculateAdaptiveGoal(validatedHistory, 'preservation', labels)
         ];
 
-        dynamicPrompt = generateDynamicPrompt(adaptiveGoals, language);
+        // ========== SOLUTION 3 : Détection conditions ==========
+        let shouldReducePreservation = false;
+        
+        const currentPreservation = validatedHistory[validatedHistory.length - 1].preservation;
+        const currentThemeVal = validatedHistory[validatedHistory.length - 1].theme;
+        const currentTechnicalVal = validatedHistory[validatedHistory.length - 1].technical;
+        const currentAestheticVal = validatedHistory[validatedHistory.length - 1].aesthetic;
+        
+        const lowScoreCriteria = [
+          currentThemeVal < 7.5,
+          currentTechnicalVal < 7.5,
+          currentAestheticVal < 7.5
+        ].filter(Boolean).length;
+        
+        if (!preservationReducedOnce && currentPreservation > 9.0 && lowScoreCriteria >= 2) {
+          shouldReducePreservation = true;
+          setPreservationReducedOnce(true);
+          console.log('[Solution 3] Réduction Préservation activée', {
+            preservation: currentPreservation,
+            lowScoreCriteria,
+            theme: currentThemeVal,
+            technical: currentTechnicalVal,
+            aesthetic: currentAestheticVal
+          });
+        }
+
+        dynamicPrompt = generateDynamicPrompt(
+          adaptiveGoals, 
+          language,
+          shouldReducePreservation,
+          preservationReducedOnce
+        );
         console.log('[AdaptiveSystem] Dynamic prompt:', dynamicPrompt);
 
         // Stocker pour affichage UI (uniquement critical + high)
