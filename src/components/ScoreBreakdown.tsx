@@ -86,9 +86,9 @@ export const ScoreBreakdown = ({
             <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-br from-primary to-primary/70 text-primary-foreground text-[10px] px-2 py-0.5 rounded-full font-semibold shadow-sm">
               {score.weight}%
             </div>
-            <p className="text-xs text-muted-foreground mb-1 text-center flex items-center justify-center gap-1 truncate">
-              {score.icon && <span className="text-lg">{score.icon}</span>}
-              <span className="truncate">{score.label}</span>
+            <p className="text-xs text-muted-foreground mb-1 text-center">
+              {score.icon && <span className="text-lg block">{score.icon}</span>}
+              <span className="block break-words leading-tight px-1">{score.label}</span>
             </p>
             <div className="flex items-baseline justify-center gap-1">
               <span className={`text-3xl font-bold bg-gradient-to-br ${score.gradient} bg-clip-text text-transparent`}>
@@ -97,7 +97,7 @@ export const ScoreBreakdown = ({
               <span className="text-sm text-muted-foreground">/10</span>
             </div>
             {/* Visual bar */}
-            <div className="mt-2 h-1.5 bg-muted/30 rounded-full overflow-hidden">
+            <div className="mt-2 h-1.5 bg-muted/50 rounded-full overflow-hidden">
               <div 
                 className={`h-full bg-gradient-to-r ${score.barGradient} transition-all duration-500`}
                 style={{ width: `${Math.min(100, (score.value! / 10) * 100)}%` }}
@@ -167,7 +167,7 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
       </div>
       
       {/* Barre de progression colorée */}
-      <div className="h-1.5 bg-muted/30 rounded-full overflow-hidden">
+      <div className="h-1.5 bg-muted/50 rounded-full overflow-hidden">
         <div 
           className={`h-full bg-gradient-to-r ${barGradient} transition-all duration-500 ease-out`}
           style={{ width: `${Math.min(100, (after / 10) * 100)}%` }}
