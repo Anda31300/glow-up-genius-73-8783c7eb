@@ -852,20 +852,31 @@ export const EnhancementFlow = ({
 
       {enhancedImages.length > 0 && (
         <Card className="p-6">
-          <h4 className="font-semibold mb-4 text-center">
-            {t('enhancement.scoresPanel')}
+          <h4 className="font-semibold mb-4 text-center text-muted-foreground">
+            {t('enhancement.scoreEvolution')}
           </h4>
           
-          {/* Affichage des scores de l'image actuelle (avant amélioration) */}
-          <div className="mb-6">
-            <ScoreBreakdown
-              themeScore={currentTheme || originalTheme}
-              technicalScore={currentTechnical || originalTechnical}
-              aestheticScore={currentAesthetic || originalAesthetic}
-              preservationScore={currentPreservation || originalPreservation}
-              finalScore={iterationCount === 0 ? originalScore : currentScore}
-              showLegacyScore={currentTheme === undefined && originalTheme === undefined}
-              isComparative={false}
+          {/* Évolution des scores intelligents */}
+          <div className="space-y-3 mb-6">
+            <ScoreDelta 
+              label={t('scores.theme')}
+              before={originalTheme || 0}
+              after={currentTheme || originalTheme || 0}
+            />
+            <ScoreDelta 
+              label={t('scores.technical')}
+              before={originalTechnical || 0}
+              after={currentTechnical || originalTechnical || 0}
+            />
+            <ScoreDelta 
+              label={t('scores.aesthetic')}
+              before={originalAesthetic || 0}
+              after={currentAesthetic || originalAesthetic || 0}
+            />
+            <ScoreDelta 
+              label={t('scores.preservation')}
+              before={originalPreservation || 0}
+              after={currentPreservation || originalPreservation || 0}
             />
           </div>
 
