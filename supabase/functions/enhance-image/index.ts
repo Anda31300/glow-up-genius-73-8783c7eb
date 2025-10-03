@@ -264,193 +264,236 @@ Applique les conseils de manière visible pour améliorer la qualité, MAIS pré
       return null;
     };
 
-    // Generate exactly 4 images in a controlled manner
-    if (isFirstIteration) {
-      console.log('First iteration: generating 4 images...');
-      
-      // Generate 4 images alternating between models
-      for (let i = 1; i <= 4; i++) {
-        const modelType = i % 2 === 1 ? 'nano_banana' : 'qwen_edit';
-        const result = await generateSingleImage(modelType, i, 1); // 1 retry max
-        if (result) {
-          enhancedImages.push(result);
-          console.log(`Progress: ${enhancedImages.length}/4 images generated`);
-        } else {
-          console.warn(`Failed to generate image ${i}, skipping...`);
-        }
-      }
-      
-      // If we have less than 4, try to fill up with additional attempts
-      let extraAttempts = 0;
-      while (enhancedImages.length < 4 && extraAttempts < 4) {
-        extraAttempts++;
-        const modelType = extraAttempts % 2 === 1 ? 'nano_banana' : 'qwen_edit';
-        console.log(`Extra attempt ${extraAttempts} to reach 4 images...`);
-        const result = await generateSingleImage(modelType, 4 + extraAttempts, 0); // No retries for extra attempts
-        if (result) {
-          enhancedImages.push(result);
-          console.log(`Progress: ${enhancedImages.length}/4 images generated`);
-        }
-      }
-      
-      if (enhancedImages.length === 0) {
-        throw new Error('Impossible de générer des images. Veuillez réessayer.');
-      }
-      
-    } else {
-      console.log(`Subsequent iteration: generating 2 images with ${selectedModel}...`);
-      
-      // Generate 2 images with selected model
-      for (let i = 1; i <= 2; i++) {
-        const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', i, 1);
-        if (result) {
-          enhancedImages.push(result);
-          console.log(`Progress: ${enhancedImages.length}/2 images generated`);
-        } else {
-          console.warn(`Failed to generate image ${i}, skipping...`);
-        }
-      }
-      
-      // If we have less than 2, try to fill up with additional attempts
-      let extraAttempts = 0;
-      while (enhancedImages.length < 2 && extraAttempts < 2) {
-        extraAttempts++;
-        console.log(`Extra attempt ${extraAttempts} to reach 2 images...`);
-        const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', 2 + extraAttempts, 0);
-        if (result) {
-          enhancedImages.push(result);
-          console.log(`Progress: ${enhancedImages.length}/2 images generated`);
-        }
-      }
-      
-      if (enhancedImages.length === 0) {
-        throw new Error('Impossible de générer des images. Veuillez réessayer.');
-      }
-    }
+    // Setup SSE stream
+    const stream = new TransformStream();
+    const writer = stream.writable.getWriter();
+    const encoder = new TextEncoder();
+    
+    const sendProgress = async (current: number, total: number) => {
+      await writer.write(encoder.encode(`data: ${JSON.stringify({ 
+        type: 'progress',
+        current,
+        total 
+      })}\n\n`));
+    };
 
-    console.log(`Successfully generated ${enhancedImages.length} variations`);
-
-    // Upload images to Storage and get URLs
-    const uploadedImages: { name: string; url: string; model: string }[] = [];
-    for (const img of enhancedImages) {
+    // Start generation in background
+    (async () => {
       try {
-        console.log(`Processing image for upload: ${img.name}`);
+        const expectedCount = isFirstIteration ? 4 : 2;
         
-        // Safely extract base64 data with robust error handling
-        let base64Data: string;
-        let buffer: Uint8Array;
-        
-        if (img.imageUrl.startsWith('data:')) {
-          // It's a data URL - extract base64 part
-          const parts = img.imageUrl.split(',');
-          if (parts.length !== 2) {
-            console.error(`Invalid data URL format for ${img.name}: missing comma separator`);
-            throw new Error('Invalid data URL format');
+        // Generate images
+        if (isFirstIteration) {
+          console.log('First iteration: generating 4 images...');
+          
+          // Generate 4 images alternating between models
+          for (let i = 1; i <= 4; i++) {
+            const modelType = i % 2 === 1 ? 'nano_banana' : 'qwen_edit';
+            const result = await generateSingleImage(modelType, i, 1); // 1 retry max
+            if (result) {
+              enhancedImages.push(result);
+              console.log(`Progress: ${enhancedImages.length}/4 images generated`);
+              await sendProgress(enhancedImages.length, 4);
+            } else {
+              console.warn(`Failed to generate image ${i}, skipping...`);
+            }
           }
-          base64Data = parts[1];
-        } else if (img.imageUrl.startsWith('http')) {
-          // It's already an HTTP URL - skip upload
-          console.log(`Image ${img.name} is already a URL, skipping upload`);
-          uploadedImages.push({
-            name: img.name,
-            url: img.imageUrl,
-            model: img.model
-          });
-          continue;
+          
+          // If we have less than 4, try to fill up with additional attempts
+          let extraAttempts = 0;
+          while (enhancedImages.length < 4 && extraAttempts < 4) {
+            extraAttempts++;
+            const modelType = extraAttempts % 2 === 1 ? 'nano_banana' : 'qwen_edit';
+            console.log(`Extra attempt ${extraAttempts} to reach 4 images...`);
+            const result = await generateSingleImage(modelType, 4 + extraAttempts, 0); // No retries for extra attempts
+            if (result) {
+              enhancedImages.push(result);
+              console.log(`Progress: ${enhancedImages.length}/4 images generated`);
+              await sendProgress(enhancedImages.length, 4);
+            }
+          }
+          
+          if (enhancedImages.length === 0) {
+            throw new Error('Impossible de générer des images. Veuillez réessayer.');
+          }
+          
         } else {
-          // Assume it's raw base64
-          base64Data = img.imageUrl;
-        }
-        
-        // Use Deno's native base64 decoder instead of atob()
-        try {
-          // Remove any whitespace that might cause issues
-          base64Data = base64Data.replace(/\s/g, '');
+          console.log(`Subsequent iteration: generating 2 images with ${selectedModel}...`);
           
-          // Decode using Deno's built-in decoder
-          const binaryString = atob(base64Data);
-          buffer = new Uint8Array(binaryString.length);
-          for (let i = 0; i < binaryString.length; i++) {
-            buffer[i] = binaryString.charCodeAt(i);
+          // Generate 2 images with selected model
+          for (let i = 1; i <= 2; i++) {
+            const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', i, 1);
+            if (result) {
+              enhancedImages.push(result);
+              console.log(`Progress: ${enhancedImages.length}/2 images generated`);
+              await sendProgress(enhancedImages.length, 2);
+            } else {
+              console.warn(`Failed to generate image ${i}, skipping...`);
+            }
           }
           
-          console.log(`Decoded base64 data, buffer size: ${buffer.length} bytes`);
-        } catch (decodeError: any) {
-          console.error(`Failed to decode base64 for ${img.name}:`, decodeError);
-          throw new Error(`Base64 decode failed: ${decodeError?.message || 'unknown error'}`);
-        }
-        
-        // Generate unique filename
-        const timestamp = Date.now();
-        const randomStr = Math.random().toString(36).substring(7);
-        const filename = `${user.id}/${timestamp}-${randomStr}.png`;
-        
-        console.log(`Uploading to Storage: ${filename}`);
-        
-        // Upload to Storage with retry logic
-        let uploadAttempts = 0;
-        const maxAttempts = 2;
-        let uploadError: any = null;
-        
-        while (uploadAttempts < maxAttempts) {
-          const { data: uploadData, error: attemptError } = await supabase.storage
-            .from('generated-images')
-            .upload(filename, buffer, {
-              contentType: 'image/png',
-              cacheControl: '3600',
-              upsert: false
-            });
-          
-          if (!attemptError) {
-            uploadError = null;
-            break;
+          // If we have less than 2, try to fill up with additional attempts
+          let extraAttempts = 0;
+          while (enhancedImages.length < 2 && extraAttempts < 2) {
+            extraAttempts++;
+            console.log(`Extra attempt ${extraAttempts} to reach 2 images...`);
+            const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', 2 + extraAttempts, 0);
+            if (result) {
+              enhancedImages.push(result);
+              console.log(`Progress: ${enhancedImages.length}/2 images generated`);
+              await sendProgress(enhancedImages.length, 2);
+            }
           }
           
-          uploadError = attemptError;
-          uploadAttempts++;
-          console.error(`Storage upload attempt ${uploadAttempts} failed for ${img.name}:`, attemptError);
-          
-          if (uploadAttempts < maxAttempts) {
-            // Wait a bit before retrying
-            await new Promise(resolve => setTimeout(resolve, 1000));
+          if (enhancedImages.length === 0) {
+            throw new Error('Impossible de générer des images. Veuillez réessayer.');
           }
         }
-        
-        if (uploadError) {
-          console.error(`All upload attempts failed for ${img.name}:`, uploadError);
-          throw uploadError;
-        }
-        
-        // Get public URL
-        const { data: { publicUrl } } = supabase.storage
-          .from('generated-images')
-          .getPublicUrl(filename);
-        
-        uploadedImages.push({
-          name: img.name,
-          url: publicUrl,
-          model: img.model
-        });
-        
-        console.log(`Successfully uploaded ${img.name} to Storage: ${publicUrl}`);
-      } catch (uploadErr) {
-        console.error(`Critical error processing image ${img.name}:`, uploadErr);
-        // Fallback to base64 if upload fails
-        uploadedImages.push({
-          name: img.name,
-          url: img.imageUrl,
-          model: img.model
-        });
-        console.log(`Using base64 fallback for ${img.name}`);
-      }
-    }
 
-    // Immediately return the generated images to keep the function fast and avoid CPU timeouts
-    // Scoring/validation will be handled on the client after user selection
-    return new Response(
-      JSON.stringify({ enhancedImages: uploadedImages }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+        console.log(`Successfully generated ${enhancedImages.length} variations`);
+
+
+        // Upload images to Storage and get URLs
+        const uploadedImages: { name: string; url: string; model: string }[] = [];
+        for (const img of enhancedImages) {
+          try {
+            console.log(`Processing image for upload: ${img.name}`);
+            
+            // Safely extract base64 data with robust error handling
+            let base64Data: string;
+            let buffer: Uint8Array;
+            
+            if (img.imageUrl.startsWith('data:')) {
+              // It's a data URL - extract base64 part
+              const parts = img.imageUrl.split(',');
+              if (parts.length !== 2) {
+                console.error(`Invalid data URL format for ${img.name}: missing comma separator`);
+                throw new Error('Invalid data URL format');
+              }
+              base64Data = parts[1];
+            } else if (img.imageUrl.startsWith('http')) {
+              // It's already an HTTP URL - skip upload
+              console.log(`Image ${img.name} is already a URL, skipping upload`);
+              uploadedImages.push({
+                name: img.name,
+                url: img.imageUrl,
+                model: img.model
+              });
+              continue;
+            } else {
+              // Assume it's raw base64
+              base64Data = img.imageUrl;
+            }
+            
+            // Use Deno's native base64 decoder instead of atob()
+            try {
+              // Remove any whitespace that might cause issues
+              base64Data = base64Data.replace(/\s/g, '');
+              
+              // Decode using Deno's built-in decoder
+              const binaryString = atob(base64Data);
+              buffer = new Uint8Array(binaryString.length);
+              for (let i = 0; i < binaryString.length; i++) {
+                buffer[i] = binaryString.charCodeAt(i);
+              }
+              
+              console.log(`Decoded base64 data, buffer size: ${buffer.length} bytes`);
+            } catch (decodeError: any) {
+              console.error(`Failed to decode base64 for ${img.name}:`, decodeError);
+              throw new Error(`Base64 decode failed: ${decodeError?.message || 'unknown error'}`);
+            }
+            
+            // Generate unique filename
+            const timestamp = Date.now();
+            const randomStr = Math.random().toString(36).substring(7);
+            const filename = `${user.id}/${timestamp}-${randomStr}.png`;
+            
+            console.log(`Uploading to Storage: ${filename}`);
+            
+            // Upload to Storage with retry logic
+            let uploadAttempts = 0;
+            const maxAttempts = 2;
+            let uploadError: any = null;
+            
+            while (uploadAttempts < maxAttempts) {
+              const { data: uploadData, error: attemptError } = await supabase.storage
+                .from('generated-images')
+                .upload(filename, buffer, {
+                  contentType: 'image/png',
+                  cacheControl: '3600',
+                  upsert: false
+                });
+              
+              if (!attemptError) {
+                uploadError = null;
+                break;
+              }
+              
+              uploadError = attemptError;
+              uploadAttempts++;
+              console.error(`Storage upload attempt ${uploadAttempts} failed for ${img.name}:`, attemptError);
+              
+              if (uploadAttempts < maxAttempts) {
+                // Wait a bit before retrying
+                await new Promise(resolve => setTimeout(resolve, 1000));
+              }
+            }
+            
+            if (uploadError) {
+              console.error(`All upload attempts failed for ${img.name}:`, uploadError);
+              throw uploadError;
+            }
+            
+            // Get public URL
+            const { data: { publicUrl } } = supabase.storage
+              .from('generated-images')
+              .getPublicUrl(filename);
+            
+            uploadedImages.push({
+              name: img.name,
+              url: publicUrl,
+              model: img.model
+            });
+            
+            console.log(`Successfully uploaded ${img.name} to Storage: ${publicUrl}`);
+          } catch (uploadErr) {
+            console.error(`Critical error processing image ${img.name}:`, uploadErr);
+            // Fallback to base64 if upload fails
+            uploadedImages.push({
+              name: img.name,
+              url: img.imageUrl,
+              model: img.model
+            });
+            console.log(`Using base64 fallback for ${img.name}`);
+          }
+        }
+
+        // Send final result
+        await writer.write(encoder.encode(`data: ${JSON.stringify({ 
+          type: 'complete',
+          enhancedImages: uploadedImages 
+        })}\n\n`));
+        
+      } catch (error: any) {
+        console.error('Error in generation:', error);
+        await writer.write(encoder.encode(`data: ${JSON.stringify({ 
+          type: 'error',
+          error: error.message || 'Generation failed' 
+        })}\n\n`));
+      } finally {
+        await writer.close();
+      }
+    })();
+
+    // Return SSE stream
+    return new Response(stream.readable, {
+      headers: {
+        ...corsHeaders,
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
+    });
 
 
   } catch (error) {

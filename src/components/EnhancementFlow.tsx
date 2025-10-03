@@ -102,25 +102,60 @@ export const EnhancementFlow = ({
         }
       }
 
-      const { data, error } = await supabase.functions.invoke('enhance-image', {
-        body: {
-          imageBase64,
-          category,
-          subCategory,
-          advice: currentAdvice,
-          isFirstIteration,
-          selectedModel,
-          historyId,
-          language
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session?.access_token}`,
+          },
+          body: JSON.stringify({
+            imageBase64,
+            category,
+            subCategory,
+            advice: currentAdvice,
+            isFirstIteration,
+            selectedModel,
+            historyId,
+            language
+          })
         }
-      });
+      );
 
-      if (error) throw error;
+      if (!response.ok) throw new Error('Enhancement request failed');
 
-      setEnhancedImages(data.enhancedImages);
-      setAllGeneratedImages(prev => [...prev, ...data.enhancedImages]);
-      setGenerationProgress({ current: data.enhancedImages.length, total: expectedCount });
-      toast.success(t('enhancement.generating').replace('...', ` ${data.enhancedImages.length}!`));
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      
+      if (!reader) throw new Error('No response stream');
+
+      let buffer = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = JSON.parse(line.slice(6));
+            
+            if (data.type === 'progress') {
+              setGenerationProgress({ current: data.current, total: data.total });
+            } else if (data.type === 'complete') {
+              setEnhancedImages(data.enhancedImages);
+              setAllGeneratedImages(prev => [...prev, ...data.enhancedImages]);
+              toast.success(t('enhancement.generating').replace('...', ` ${data.enhancedImages.length}!`));
+            } else if (data.type === 'error') {
+              throw new Error(data.error);
+            }
+          }
+        }
+      }
     } catch (error: any) {
       console.error('Enhancement error:', error);
       toast.error(error.message || t('enhancement.errors.enhancementFailed'));
