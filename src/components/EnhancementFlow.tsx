@@ -868,6 +868,18 @@ export const EnhancementFlow = ({
             />
           </div>
 
+          {/* Image Originale */}
+          <div className="mb-6">
+            <h4 className="font-semibold mb-3 text-center">
+              {language === 'fr' ? 'Image Originale' : 'Original Image'}
+            </h4>
+            <img 
+              src={originalImageUrl} 
+              alt="Original" 
+              className="w-full rounded-lg border-2 border-border"
+            />
+          </div>
+
           {/* Focus de cette itération (pendant la génération) */}
           {enhancing && currentIterationFocus && currentIterationFocus.length > 0 && (
             <Card className="p-4 border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-secondary/5 mb-6">

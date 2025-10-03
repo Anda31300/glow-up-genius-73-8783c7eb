@@ -387,56 +387,6 @@ const Upload = () => {
                 />
               </div>
 
-              <div className="mb-6">
-                <h4 className="font-semibold mb-3">{t('upload.result.originalImage')}</h4>
-                <img 
-                  src={imageData} 
-                  alt="Original" 
-                  className="w-full rounded-lg border-2 border-border"
-                />
-              </div>
-
-              <div className="space-y-4">
-                <div>
-                  <h4 className="font-semibold mb-2">{t('upload.result.explanation')}</h4>
-                  <p className="text-muted-foreground">{result.explanation}</p>
-                </div>
-
-                {result.advice && (
-                  <div>
-                    <h4 className="font-semibold mb-2">{t('upload.result.tips')}</h4>
-                    <p className="text-muted-foreground">{result.advice}</p>
-                  </div>
-                )}
-              </div>
-
-              {user && userCredits !== null && (
-                <Card className="p-4 bg-primary/5 border-primary/20 mb-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Zap className="w-5 h-5 text-primary" />
-                      <div>
-                        <p className="text-sm font-medium">{t('upload.creditsAvailable')}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {isAdmin ? t('upload.unlimitedCredits') : t('upload.costPerEnhancement')}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="text-2xl font-bold text-primary">
-                      {isAdmin ? '∞' : userCredits}
-                    </p>
-                  </div>
-                </Card>
-              )}
-
-              <Button
-                variant="outline"
-                className="w-full mb-4"
-                onClick={handleReset}
-              >
-                {t('upload.result.analyzeAnother')}
-              </Button>
-
               <EnhancementFlow
                 historyId={result.historyId}
                 originalImageUrl={imageData}
@@ -453,6 +403,14 @@ const Upload = () => {
                   navigate(`/before-after?id=${id}`);
                 }}
               />
+
+              <Button
+                variant="outline"
+                className="w-full mt-6"
+                onClick={handleReset}
+              >
+                {t('upload.result.analyzeAnother')}
+              </Button>
             </Card>
           </div>
         )}
