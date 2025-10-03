@@ -78,12 +78,12 @@ export const ScoreBreakdown = ({
         {scores.map((score) => (
           <div 
             key={score.label}
-            className={`relative bg-card rounded-lg border py-3 px-3.5 transition-all min-w-0 overflow-hidden ${
+            className={`relative bg-card rounded-lg border pt-5 pb-3 px-3.5 transition-all min-w-0 overflow-visible ${
               score.emphasis ? 'ring-2 ring-primary/20' : ''
             }`}
             title={`${score.tooltip}\nCe facteur compte pour ${score.weight}% dans le score final`}
           >
-            <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-gradient-to-br from-primary to-primary/70 text-primary-foreground text-[10px] px-2 py-0.5 rounded-full font-semibold shadow-sm">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-br from-primary to-primary/70 text-primary-foreground text-[10px] px-2 py-0.5 rounded-full font-semibold shadow-sm">
               {score.weight}%
             </div>
             <p className="text-xs text-muted-foreground mb-1 text-center flex items-center justify-center gap-1 truncate">
@@ -97,7 +97,7 @@ export const ScoreBreakdown = ({
               <span className="text-sm text-muted-foreground">/10</span>
             </div>
             {/* Visual bar */}
-            <div className="mt-2 h-1.5 bg-secondary rounded-full overflow-hidden">
+            <div className="mt-2 h-1.5 bg-muted/30 rounded-full overflow-hidden">
               <div 
                 className={`h-full bg-gradient-to-r ${score.barGradient} transition-all duration-500`}
                 style={{ width: `${Math.min(100, (score.value! / 10) * 100)}%` }}
@@ -167,7 +167,7 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
       </div>
       
       {/* Barre de progression colorée */}
-      <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+      <div className="h-1.5 bg-muted/30 rounded-full overflow-hidden">
         <div 
           className={`h-full bg-gradient-to-r ${barGradient} transition-all duration-500 ease-out`}
           style={{ width: `${Math.min(100, (after / 10) * 100)}%` }}
