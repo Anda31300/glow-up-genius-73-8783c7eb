@@ -372,7 +372,7 @@ serve(async (req) => {
 • Harmoniser tous les éléments pour l'ambiance cible`,
       
       // ===== NATURE =====
-      'Full View': `• Augmenter la saturation du ciel et végétation : +30%
+      'Landscape View': `• Augmenter la saturation du ciel et végétation : +30%
 • Améliorer le contraste entre plans : premier plan +35%, arrière-plan +20%
 • Renforcer la netteté des éléments clés : +40%
 • Équilibrer l'exposition entre zones claires et sombres : ±30%`,

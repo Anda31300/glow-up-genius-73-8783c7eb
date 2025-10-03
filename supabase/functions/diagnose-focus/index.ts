@@ -37,6 +37,118 @@ const frenchSubCategoriesMap: Record<string, string[]> = {
   'Ads/Marketing': ['Pub produit', 'Lifestyle', 'Bannière', 'Story/Vertical'],
 };
 
+// FR→EN normalization mapping
+const subCategoryFrToEn: Record<string, string> = {
+  'Image complète': 'Full Image',
+  'Visage': 'Face',
+  'Buste': 'Upper Body',
+  'Corps entier': 'Full Body',
+  'Tenue': 'Outfit',
+  'Maquillage': 'Make-up',
+  'Coiffure': 'Hairstyle',
+  'Visages uniquement': 'Faces Only',
+  'Composition de groupe': 'Group Composition',
+  'Arrière-plan': 'Background',
+  'Tenue complète': 'Full Outfit',
+  'Haut': 'Upper',
+  'Bas': 'Lower',
+  'Accessoires': 'Accessories',
+  'Chaussures': 'Footwear',
+  'Plat entier': 'Full Dish',
+  'Gros plan': 'Close-up',
+  'Boisson': 'Drink',
+  'Dessert': 'Dessert',
+  'Ingrédients': 'Ingredients',
+  'Mise en place': 'Table Setting',
+  'Produit entier': 'Full Product',
+  'Emballage': 'Packaging',
+  'Lifestyle/En usage': 'Lifestyle/In-use',
+  'Scène complète': 'Full Scene',
+  'Détail': 'Detail',
+  'Spécifique au médium': 'Medium-specific',
+  'Texture': 'Texture',
+  'Vue complète': 'Full View',
+  'Monument': 'Landmark',
+  'Détail scénique': 'Scenic Detail',
+  'Heure dorée': 'Golden Hour',
+  'Extérieur': 'Exterior',
+  'Intérieur pièce': 'Interior Room',
+  'Mise en scène': 'Staging',
+  'Photo de groupe': 'Group Shot',
+  'Couple en vedette': 'Couple Highlight',
+  'Orateur': 'Speaker',
+  'Candides': 'Candids',
+  "Plan d'action": 'Action Shot',
+  'Pose/Forme': 'Pose/Form',
+  'Équipement': 'Equipment',
+  'Progrès': 'Progress',
+  "Portrait d'animal": 'Pet Portrait',
+  'Propriétaire+Animal': 'Owner+Pet',
+  'Action': 'Action',
+  'Détail de race': 'Breed Detail',
+  'Pub produit': 'Product Ad',
+  'Bannière': 'Banner',
+  'Story/Vertical': 'Story/Vertical',
+};
+
+// Focus examples mapping (condensed version from enhance-image)
+const focusExamples: Record<string, string[]> = {
+  'Full Image': [
+    'Adjust overall exposure and white balance for uniform lighting',
+    'Correct lens distortion and perspective issues',
+    'Balance brightness across all regions of the frame',
+  ],
+  'Face': [
+    'Smooth skin texture while keeping natural details',
+    'Brighten under-eye area and reduce dark circles',
+    'Enhance eye clarity and catchlight intensity',
+    'Balance facial highlights and shadows',
+  ],
+  'Upper Body': [
+    'Define shoulder and chest contours through lighting',
+    'Enhance fabric texture and clothing details',
+    'Balance skin tone across face, neck, and arms',
+  ],
+  'Full Body': [
+    'Balance lighting between upper and lower body',
+    'Enhance body proportions through perspective correction',
+    'Improve outfit visibility and texture across full frame',
+  ],
+  'Outfit': [
+    'Enhance fabric texture and material details',
+    'Increase color saturation for clothing vibrancy',
+    'Add definition to garment folds and structure',
+  ],
+  'Make-up': [
+    'Intensify lip color and definition',
+    'Enhance eyeshadow pigmentation and blending',
+    'Brighten highlighter and contour definition',
+  ],
+  'Hairstyle': [
+    'Add definition to hair strands and texture',
+    'Enhance hair color depth and shine',
+    'Increase contrast between hair sections',
+  ],
+  'Faces Only': [
+    'Balance lighting across multiple faces uniformly',
+    'Enhance eye contact and expression clarity',
+    'Smooth skin tones while maintaining individual features',
+  ],
+  'Group Composition': [
+    'Balance exposure across all group members',
+    'Enhance depth of field for clear focus on subjects',
+    'Correct perspective distortion for natural proportions',
+  ],
+  'Background': [
+    'Slightly blur background to emphasize subjects',
+    'Reduce background brightness by 15-25%',
+    'Adjust background color saturation to complement subjects',
+    'Increase background contrast subtly',
+  ],
+};
+
+const defaultFocusExamples = focusExamples['Face'];
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -126,24 +238,61 @@ serve(async (req) => {
       console.log(`[diagnose-focus] Testing sub-category: ${subCategory}`);
       
       try {
-        // Generate 1 variant for this sub-category
-        const prompt = `Tu es un éditeur d'images professionnel. Améliore cette image ${category} en te concentrant UNIQUEMENT sur : ${subCategory}.
+        // Normalize sub-category to English
+        const normalizedSubCategory = subCategoryFrToEn[subCategory] || subCategory;
+        console.log(`[diagnose-focus] SubCategory: "${subCategory}" → Normalized: "${normalizedSubCategory}"`);
+        
+        // Get specific examples for this focus
+        const focusSpecific = (focusExamples[normalizedSubCategory] || defaultFocusExamples).join('\n• ');
+        console.log(`[diagnose-focus] FOCUS examples found: ${!!focusExamples[normalizedSubCategory]}`);
+        
+        // Adapt intensity based on focus
+        let intensityGuidance = '';
+        if (normalizedSubCategory === 'Background') {
+          intensityGuidance = `
+🔧 INTENSITÉS SPÉCIFIQUES POUR L'ARRIÈRE-PLAN :
+• Légère réduction de luminosité : -15 à -25%
+• Ajustement subtil de saturation : -10 à +10%
+• Flou doux pour mise au point : +5 à +15%
+• Contraste modéré : +10 à +20%
 
-🎯 FOCUS EXCLUSIF : ${subCategory}
-Toutes tes modifications doivent cibler UNIQUEMENT ce focus. N'altère pas les autres zones.
+⚠️ ATTENTION : Les modifications doivent rester subtiles pour ne pas dénaturer l'arrière-plan.`;
+        } else {
+          intensityGuidance = `
+🔧 INTENSITÉS DE MODIFICATION :
+• Luminosité : ±30-40%
+• Saturation : ±25-35%
+• Netteté : +25-40%
+• Contraste : ±25-35%
 
-✅ MODIFICATIONS AUTORISÉES POUR CE FOCUS :
-• Ajuster la luminosité, le contraste, la netteté
-• Améliorer les couleurs et la saturation
-• Corriger la composition si nécessaire
-• Optimiser la qualité visuelle
+💡 Applique des modifications FORTES et VISIBLES pour améliorer nettement ce focus.`;
+        }
+
+        const prompt = `Tu es un éditeur d'images professionnel utilisant un AI image generator. Tu dois améliorer cette image ${category} en te concentrant EXCLUSIVEMENT sur : ${normalizedSubCategory}.
+
+🎯 FOCUS EXCLUSIF : ${normalizedSubCategory}
+${language === 'fr' ? 'Sous-catégorie' : 'Sub-category'}: ${subCategory}
+
+📋 EXEMPLES CONCRETS POUR CE FOCUS :
+• ${focusSpecific}
+
+${intensityGuidance}
+
+✅ ACTIONS OBLIGATOIRES (minimum 3) :
+1. Ajuster la lumière et l'exposition pour ce focus
+2. Optimiser les couleurs et la saturation
+3. Améliorer la netteté et les détails
+4. Corriger le contraste
+5. Affiner la composition si pertinent
 
 ❌ INTERDICTIONS ABSOLUES :
-• Ne pas changer l'identité du sujet (visage, corps, forme)
-• Ne pas modifier les zones hors focus
-• Ne pas remplacer des éléments
+• NE PAS modifier l'identité du sujet (visage, corps, forme générale)
+• NE PAS altérer les zones hors du focus spécifié
+• NE PAS ajouter ou supprimer d'éléments
+• NE PAS changer la pose ou l'expression
 
-Applique des modifications VISIBLES et MESURABLES qui augmentent clairement la qualité de ce focus spécifique.`;
+🎯 OBJECTIF : Applique des modifications MESURABLES et VISIBLES qui améliorent SIGNIFICATIVEMENT la qualité de "${normalizedSubCategory}".`;
+
 
         const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
           method: 'POST',
@@ -227,15 +376,15 @@ Applique des modifications VISIBLES et MESURABLES qui augmentent clairement la q
         const delta = variantScore - originalScore;
         
         let status;
-        if (delta > 0.2) {
+        if (delta > 0.1) {
           status = '✅ Improved';
-        } else if (delta >= -0.2) {
+        } else if (delta >= -0.1) {
           status = '⚠️ Stagnation';
         } else {
           status = '❌ Regression';
         }
 
-        console.log(`[diagnose-focus] ${subCategory}: original=${originalScore}, variant=${variantScore}, delta=${delta}`);
+        console.log(`[diagnose-focus] ${subCategory}: original=${originalScore}, variant=${variantScore}, delta=${delta.toFixed(2)}`);
 
         results.push({
           subCategory,
