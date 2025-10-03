@@ -74,6 +74,11 @@ export const translations = {
         explanation: 'Explanation',
         tips: 'Improvement Tips',
         analyzeAnother: 'Analyze Another Photo',
+        tabs: {
+          summary: 'Summary',
+          scores: 'Scores',
+          advice: 'Advice'
+        }
       },
       errors: {
         signInRequired: 'Please sign in to use this feature',
@@ -166,6 +171,8 @@ export const translations = {
       scoresPanel: 'Scores Panel',
       selectedImage: 'Selected Image',
       analyzing: 'Analyzing...',
+      selectVariant: 'Select Variant',
+      variantsGenerated: 'variants generated',
       newScore: 'New Score',
       explanation: 'Explanation',
       advice: 'Next Steps',
@@ -421,6 +428,13 @@ export const translations = {
         explanation: 'Explication',
         tips: 'Conseils d\'Amélioration',
         analyzeAnother: 'Analyser une autre photo',
+        enhanceButton: '🪄 Améliorer mon image',
+        newAnalysis: 'Nouvelle analyse',
+        tabs: {
+          summary: 'Résumé',
+          scores: 'Scores',
+          advice: 'Conseils'
+        }
       },
       errors: {
         signInRequired: 'Veuillez vous connecter pour utiliser cette fonctionnalité',
@@ -514,7 +528,13 @@ export const translations = {
       targetImprovementsTitle: 'Améliorations recherchées',
       targetImprovements: 'Améliorations Visées pour Cette Amélioration',
       selectedImage: 'Image sélectionnée',
+      analyzing: 'Analyse...',
+      selectVariant: 'Sélectionner la variante',
+      variantsGenerated: 'variantes générées',
+      selectedImage: 'Image sélectionnée',
       analyzing: 'Analyse en cours...',
+      selectVariant: 'Sélectionner la variante',
+      variantsGenerated: 'variantes générées',
       newScore: 'Nouveau Score',
       explanation: 'Explication',
       advice: 'Prochaines Étapes',

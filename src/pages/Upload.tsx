@@ -10,6 +10,10 @@ import { EnhancementFlow } from "@/components/EnhancementFlow";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
@@ -18,6 +22,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Sparkles, Loader2, Zap } from "lucide-react";
 import { sanitizeAiText } from "@/lib/utils";
+import { ImageViewer } from "@/components/ImageViewer";
+import { CompactScoreCard } from "@/components/CompactScoreCard";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -373,7 +379,8 @@ const Upload = () => {
 
         {step === 'category' && imageData && (
           <div className="space-y-6 animate-fade-in">
-            <div className="max-w-md mx-auto relative">
+            {/* Image preview compacte */}
+            <div className="max-w-xs mx-auto relative">
               <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
                 <span className="text-xs font-semibold uppercase">
                   {language === 'fr' ? '📷 Avant' : '📷 Before'}
@@ -382,10 +389,31 @@ const Upload = () => {
               <img 
                 src={imageData} 
                 alt="Preview" 
-                className="w-full rounded-2xl shadow-elegant"
+                className="w-full rounded-2xl shadow-elegant max-h-[40vh] object-cover"
               />
+              <ImageViewer src={imageData} alt="Preview" />
             </div>
-            <CategorySelector onSelect={handleCategorySelect} />
+            
+            {/* Drawer pour CategorySelector sur mobile */}
+            <div className="block md:hidden">
+              <Drawer>
+                <DrawerTrigger asChild>
+                  <Button className="w-full gradient-hero text-white" size="lg">
+                    {t('upload.category.select')}
+                  </Button>
+                </DrawerTrigger>
+                <DrawerContent className="max-h-[80vh]">
+                  <ScrollArea className="h-full px-4 py-6">
+                    <CategorySelector onSelect={handleCategorySelect} />
+                  </ScrollArea>
+                </DrawerContent>
+              </Drawer>
+            </div>
+            
+            {/* CategorySelector normal sur desktop */}
+            <div className="hidden md:block">
+              <CategorySelector onSelect={handleCategorySelect} />
+            </div>
           </div>
         )}
 
@@ -414,111 +442,143 @@ const Upload = () => {
 
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-            <Card className="p-8 space-y-6">
-              {/* Image Originale */}
-              <div className="mb-6 relative">
-                <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
-                  <span className="text-xs font-semibold uppercase">
-                    {language === 'fr' ? '📷 Avant' : '📷 Before'}
-                  </span>
-                </div>
-                <h4 className="font-semibold mb-3">{t('upload.result.originalImage')}</h4>
-                <img 
-                  src={imageData} 
-                  alt="Original" 
-                  className="w-full rounded-lg border-2 border-border"
-                />
-              </div>
+            <Card className="p-6">
+              <Tabs defaultValue="summary" className="w-full">
+                <TabsList className="grid w-full grid-cols-3 mb-6">
+                  <TabsTrigger value="summary">📸 {t('upload.result.tabs.summary')}</TabsTrigger>
+                  <TabsTrigger value="scores">📊 {t('upload.result.tabs.scores')}</TabsTrigger>
+                  <TabsTrigger value="advice">💡 {t('upload.result.tabs.advice')}</TabsTrigger>
+                </TabsList>
 
-              {/* Scores */}
-              <div className="mb-8">
-                <ScoreBreakdown
-                  themeScore={result.theme_relevance}
-                  technicalScore={result.technical_quality}
-                  aestheticScore={result.aesthetic_appeal}
-                  preservationScore={result.identity_preservation}
-                  finalScore={result.final_score || result.score || 0}
-                  showLegacyScore={
-                    !Number.isFinite(result.theme_relevance) ||
-                    !Number.isFinite(result.technical_quality) ||
-                    !Number.isFinite(result.aesthetic_appeal) ||
-                    !Number.isFinite(result.identity_preservation)
-                  }
-                />
-              </div>
+                {/* Tab 1: Résumé */}
+                <TabsContent value="summary" className="space-y-4">
+                  {/* Image compacte */}
+                  <div className="relative">
+                    <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
+                      <span className="text-xs font-semibold uppercase">
+                        {language === 'fr' ? '📷 Avant' : '📷 Before'}
+                      </span>
+                    </div>
+                    <img 
+                      src={imageData} 
+                      alt="Original" 
+                      className="w-full max-h-[40vh] object-cover rounded-lg border-2 border-border"
+                    />
+                    <ImageViewer src={imageData} alt="Original" />
+                  </div>
 
-              {/* Explication et Conseils - Style minimaliste avec encadrés */}
-              <div className="space-y-3">
-                {/* Encadré Explication */}
-                <Card className="p-4 bg-secondary/30 border-secondary/50">
-                  <h4 className="font-semibold text-sm mb-2">{t('upload.result.explanation')}</h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                    {sanitizeAiText(result.explanation)}
-                  </p>
-                </Card>
+                  {/* Score global avec badge évolution */}
+                  <div className="flex justify-center py-4">
+                    <CompactScoreCard 
+                      score={result.final_score || result.score || 0}
+                      label={t('upload.result.score')}
+                    />
+                  </div>
 
-                {/* Encadré Conseils */}
-                {result.advice && (
-                  <Card className="p-4 bg-red-50/50 dark:bg-red-950/20 border-red-200/50 dark:border-red-900/30">
-                    <h4 className="font-semibold text-sm mb-2 text-red-600 dark:text-red-400">
-                      {t('upload.result.tips')}
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                      {sanitizeAiText(result.advice)}
-                    </p>
-                  </Card>
-                )}
-              </div>
-
-              {/* Crédits disponibles */}
-              {user && userCredits !== null && (
-                <Card className="p-4 bg-primary/5 border-primary/20">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Zap className="w-5 h-5 text-primary" />
-                      <div>
-                        <p className="text-sm font-medium">{t('upload.creditsAvailable')}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {isAdmin ? t('upload.unlimitedCredits') : t('upload.costPerEnhancement')}
+                  {/* Crédits disponibles */}
+                  {user && userCredits !== null && (
+                    <Card className="p-4 bg-primary/5 border-primary/20">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Zap className="w-5 h-5 text-primary" />
+                          <div>
+                            <p className="text-sm font-medium">{t('upload.creditsAvailable')}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {isAdmin ? t('upload.unlimitedCredits') : t('upload.costPerEnhancement')}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-2xl font-bold text-primary">
+                          {isAdmin ? '∞' : userCredits}
                         </p>
                       </div>
-                    </div>
-                    <p className="text-2xl font-bold text-primary">
-                      {isAdmin ? '∞' : userCredits}
-                    </p>
-                  </div>
-                </Card>
-              )}
+                    </Card>
+                  )}
 
-              {/* Bouton gradient "Générer des Améliorations" */}
-              <Button
-                onClick={() => navigate(`/enhance/${result.historyId}`, {
-                  state: {
-                    historyId: result.historyId,
-                    image_url: originalImageUrl || imageData, // Prefer Storage URL over base64
-                    category: category,
-                    sub_category: subCategory,
-                    advice: result.advice,
-                    score_original: result.final_score || result.score
-                  }
-                })}
-                className="w-full gradient-hero text-white font-semibold h-auto py-3 md:py-4 text-sm sm:text-base px-4 sm:px-6"
-              >
-                {language === 'fr' 
-                  ? 'Générer les Améliorations 🪄 (-10 crédits)'
-                  : 'Generate Enhancements 🪄 (-10 credits)'
-                }
-              </Button>
+                  {/* CTA principal */}
+                  <Button
+                    onClick={() => navigate(`/enhance/${result.historyId}`, {
+                      state: {
+                        historyId: result.historyId,
+                        image_url: originalImageUrl || imageData,
+                        category: category,
+                        sub_category: subCategory,
+                        advice: result.advice,
+                        score_original: result.final_score || result.score
+                      }
+                    })}
+                    className="w-full gradient-hero text-white font-semibold sticky bottom-0"
+                    size="lg"
+                  >
+                    {language === 'fr' 
+                      ? 'Générer les Améliorations 🪄 (-10 crédits)'
+                      : 'Generate Enhancements 🪄 (-10 credits)'
+                    }
+                  </Button>
+                </TabsContent>
 
-              {/* Bouton "Analyser une autre photo" */}
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={handleReset}
-              >
-                {t('upload.result.analyzeAnother')}
-              </Button>
+                {/* Tab 2: Scores détaillés */}
+                <TabsContent value="scores" className="space-y-4">
+                  <ScoreBreakdown
+                    themeScore={result.theme_relevance}
+                    technicalScore={result.technical_quality}
+                    aestheticScore={result.aesthetic_appeal}
+                    preservationScore={result.identity_preservation}
+                    finalScore={result.final_score || result.score || 0}
+                    showLegacyScore={
+                      !Number.isFinite(result.theme_relevance) ||
+                      !Number.isFinite(result.technical_quality) ||
+                      !Number.isFinite(result.aesthetic_appeal) ||
+                      !Number.isFinite(result.identity_preservation)
+                    }
+                  />
+                </TabsContent>
+
+                {/* Tab 3: Conseils */}
+                <TabsContent value="advice" className="space-y-4">
+                  <Accordion type="single" collapsible defaultValue="explanation">
+                    {/* Explication */}
+                    <AccordionItem value="explanation">
+                      <AccordionTrigger className="text-sm font-semibold">
+                        📝 {t('upload.result.explanation')}
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <ScrollArea className="max-h-[40vh] pr-4">
+                          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                            {sanitizeAiText(result.explanation)}
+                          </p>
+                        </ScrollArea>
+                      </AccordionContent>
+                    </AccordionItem>
+
+                    {/* Conseils */}
+                    {result.advice && (
+                      <AccordionItem value="advice">
+                        <AccordionTrigger className="text-sm font-semibold">
+                          💡 {t('upload.result.tips')}
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <ScrollArea className="max-h-[40vh] pr-4">
+                            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                              {sanitizeAiText(result.advice)}
+                            </p>
+                          </ScrollArea>
+                        </AccordionContent>
+                      </AccordionItem>
+                    )}
+                  </Accordion>
+                </TabsContent>
+              </Tabs>
             </Card>
+
+            <Button
+              onClick={handleReset}
+              variant="outline"
+              className="w-full"
+              size="lg"
+            >
+              {t('upload.result.analyzeAnother')}
+            </Button>
           </div>
         )}
       </main>

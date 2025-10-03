@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
 import { Progress } from "@/components/ui/progress";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   ScoreHistory,
   AdaptiveGoal,
@@ -30,6 +32,7 @@ import {
 import { translations } from "@/lib/translations";
 import { sanitizeAiText } from "@/lib/utils";
 import { ZoneVisualization } from "@/components/ZoneVisualization";
+import { VariantCarousel } from "@/components/VariantCarousel";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -1035,160 +1038,17 @@ export const EnhancementFlow = ({
 
       {enhancedImages.length > 0 && (
         <Card className="p-6">
-          <h4 className="font-semibold mb-4 text-center">
-            {t('enhancement.scoresPanel')}
-          </h4>
-
-          {/* Score total avec évolution */}
-          {iterationCount > 0 && (
-            <div className="mb-4 flex items-center justify-center gap-3">
-              <div className="bg-background border-2 border-border px-6 py-3 rounded-xl shadow-lg">
-                <div className="text-sm text-muted-foreground mb-1">{t('scores.totalScore')}</div>
-                <div className="text-3xl font-bold text-primary">
-                  {currentScore.toFixed(1)}/10
-                </div>
-              </div>
-              {currentScore > originalScore && (
-                <div className="bg-green-500/95 backdrop-blur-sm px-4 py-3 rounded-xl shadow-lg">
-                  <div className="text-xl font-bold text-white">
-                    +{(currentScore - originalScore).toFixed(1)}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          <h3 className="font-semibold mb-4 text-center">
+            🎨 {enhancedImages.length} {t('enhancement.variantsGenerated')}
+          </h3>
           
-          <div className="mb-6">
-            <ScoreBreakdown
-              themeScore={currentTheme || originalTheme}
-              technicalScore={currentTechnical || originalTechnical}
-              aestheticScore={currentAesthetic || originalAesthetic}
-              preservationScore={currentPreservation || originalPreservation}
-              finalScore={iterationCount === 0 ? originalScore : currentScore}
-              showLegacyScore={currentTheme === undefined && originalTheme === undefined}
-              isComparative={false}
-            />
-          </div>
-
-          {/* Image Originale ou Sélectionnée */}
-          <div className="mb-6">
-            <h4 className="font-semibold mb-3 text-center">
-              {iterationCount === 0 
-                ? (language === 'fr' ? 'Image Originale' : 'Original Image')
-                : (language === 'fr' ? 'Image Sélectionnée' : 'Selected Image')
-              }
-              {iterationCount > 0 && currentScore !== null && (
-                <span className="block text-sm text-muted-foreground mt-1">
-                  Score: {currentScore.toFixed(1)}/10
-                </span>
-              )}
-            </h4>
-            <img 
-              src={iterationCount === 0 ? originalImageUrl : selectedImage} 
-              alt={iterationCount === 0 ? "Original" : "Selected"} 
-              className="w-full rounded-lg border-2 border-border"
-            />
-          </div>
-
-          {/* Focus de cette itération (pendant la génération) */}
-          {enhancing && currentIterationFocus && currentIterationFocus.length > 0 && (
-            <Card className="p-4 border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-secondary/5 mb-6">
-              <div className="space-y-3">
-                <h4 className="font-semibold text-center flex items-center justify-center gap-2 text-sm">
-                  🎯 {language === 'fr' ? 'Focus de cette itération' : 'This iteration focus'}
-                </h4>
-                
-                {currentIterationFocus.map(goal => (
-                  <div
-                    key={goal.factor}
-                    className={`rounded-lg border-l-4 p-3 ${
-                      goal.priority === 'critical'
-                        ? 'bg-red-50 border-red-500 dark:bg-red-950/20'
-                        : 'bg-yellow-50 border-yellow-500 dark:bg-yellow-950/20'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className={`font-semibold text-sm ${
-                        goal.priority === 'critical' ? 'text-red-700 dark:text-red-400' : 'text-yellow-700 dark:text-yellow-400'
-                      }`}>
-                        {goal.priority === 'critical' ? '🚨' : '⚡'} {goal.label}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground italic">{goal.rationale}</p>
-                  </div>
-                ))}
-                
-                {generationProgress && (
-                  <div className="text-center text-xs text-muted-foreground pt-2 border-t">
-                    {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total}
-                  </div>
-                )}
-              </div>
-            </Card>
-          )}
-
-          <div className="grid md:grid-cols-3 gap-4">
-            {enhancedImages.map((image: any, idx: number) => (
-              <div
-                key={idx}
-                className="space-y-2 cursor-pointer group"
-                onClick={() => !analyzing && selectImage(image, idx)}
-              >
-                <p className="text-sm font-medium text-center">#{idx + 1}</p>
-                <div className="relative">
-                  <img
-                    src={image.url}
-                    alt={`#${idx + 1}`}
-                    className="w-full rounded-lg border-2 border-border group-hover:border-primary transition-smooth"
-                  />
-                  {/* Score total sur chaque variante - Cercle minimaliste */}
-                  <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm shadow-lg border border-primary/20">
-                    {variantScores.get(idx) ? (
-                      <span className="font-bold text-primary">
-                        {getVariantScore(variantScores.get(idx)).toFixed(1)}/10
-                      </span>
-                    ) : (
-                      <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                    )}
-                  </div>
-                  
-                  {/* Sub-scores chips */}
-                  {variantScores.get(idx) && (
-                    <div className="absolute bottom-2 left-2 right-2 flex gap-1 flex-wrap">
-                      {variantScores.get(idx)?.score_theme !== undefined && (
-                        <div className="bg-background/95 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-primary/20">
-                          {t('scores.short.theme')}: {variantScores.get(idx).score_theme.toFixed(1)}
-                        </div>
-                      )}
-                      {variantScores.get(idx)?.score_technical !== undefined && (
-                        <div className="bg-background/95 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-primary/20">
-                          {t('scores.short.technical')}: {variantScores.get(idx).score_technical.toFixed(1)}
-                        </div>
-                      )}
-                      {variantScores.get(idx)?.score_aesthetic !== undefined && (
-                        <div className="bg-background/95 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-primary/20">
-                          {t('scores.short.aesthetic')}: {variantScores.get(idx).score_aesthetic.toFixed(1)}
-                        </div>
-                      )}
-                      {variantScores.get(idx)?.score_preservation !== undefined && (
-                        <div className="bg-background/95 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-primary/20">
-                          {t('scores.short.preservation')}: {variantScores.get(idx).score_preservation.toFixed(1)}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-                {analyzing && (
-                  <div className="flex items-center justify-center">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <VariantCarousel 
+            variants={enhancedImages}
+            variantScores={variantScores}
+            currentScore={currentScore}
+            onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
+            isAnalyzing={analyzing}
+          />
         </Card>
       )}
 
@@ -1267,111 +1127,123 @@ export const EnhancementFlow = ({
             
             {/* TAB 2: Détails */}
             <TabsContent value="details" className="space-y-4">
-              {/* Évolution des scores */}
-              {iterationCount > 0 && (
-                <div className="space-y-3">
-                  <h5 className="text-sm font-semibold text-center">
-                    📊 {t('scores.evolution')}
-                  </h5>
-                  <ScoreDelta 
-                    label={t('scores.theme')}
-                    before={iterationCount === 1 ? (originalTheme ?? originalScore) : (previousTheme ?? currentTheme ?? originalScore)}
-                    after={currentTheme ?? originalScore}
-                  />
-                  <ScoreDelta 
-                    label={t('scores.technical')}
-                    before={iterationCount === 1 ? (originalTechnical ?? originalScore) : (previousTechnical ?? currentTechnical ?? originalScore)}
-                    after={currentTechnical ?? originalScore}
-                  />
-                  <ScoreDelta 
-                    label={t('scores.aesthetic')}
-                    before={iterationCount === 1 ? (originalAesthetic ?? originalScore) : (previousAesthetic ?? currentAesthetic ?? originalScore)}
-                    after={currentAesthetic ?? originalScore}
-                  />
-                  <ScoreDelta 
-                    label={t('scores.preservation')}
-                    before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
-                    after={currentPreservation ?? originalScore}
-                  />
-                </div>
-              )}
-              
-              {/* Explication */}
-              {currentExplanation && (
-                <Card className="p-4 bg-muted/50 border-primary/20">
-                  <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                    📝 {t('enhancement.explanationTitle')}
-                  </h5>
-                  <div className="text-sm text-muted-foreground space-y-1">
-                    {currentExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
-                      <p key={idx} className="leading-relaxed">
-                        {line.trim().startsWith('-') || line.trim().startsWith('•') 
-                          ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
-                          : line.trim()
-                        }
-                      </p>
-                    ))}
-                  </div>
-                </Card>
-              )}
-              
-              {/* Conseils */}
-              {currentAdvice && (
-                <Card className="p-4 bg-primary/5 border-primary/30">
-                  <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                    💡 {t('enhancement.nextAdviceTitle')}
-                  </h5>
-                  <div className="text-sm space-y-1">
-                    {(() => {
-                      const parseAdvice = (advice: string): string[] => {
-                        if (!advice) return [];
-                        
-                        const sanitized = sanitizeAiText(advice);
-                        let lines = sanitized.split('\n').map(l => l.trim()).filter(l => l);
-                        
-                        if (lines.some(l => /^\d+\.\s/.test(l))) {
-                          return lines.map(l => l.replace(/^\d+\.\s*/, '').trim());
-                        }
-                        
-                        if (lines.some(l => /^[-•]\s/.test(l))) {
-                          return lines.map(l => l.replace(/^[-•]\s*/, '').trim());
-                        }
-                        
-                        if (lines.length === 1 && lines[0].length > 150) {
-                          const sentences = lines[0]
-                            .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
-                            .map(s => s.trim())
-                            .filter(s => s.length > 10)
-                            .map(s => s.endsWith('.') ? s : s + '.');
-                          
-                          if (sentences.length > 1) {
-                            return sentences;
-                          }
-                        }
-                        
-                        return lines.length > 0 ? lines : [sanitized];
-                      };
-                      
-                      const adviceItems = parseAdvice(currentAdvice);
-                      
-                      if (adviceItems.length === 0) {
-                        return (
-                          <div className="text-sm text-muted-foreground italic whitespace-pre-line">
-                            {currentAdvice}
-                          </div>
-                        );
-                      }
-                      
-                      return adviceItems.map((item, idx) => (
-                        <div key={idx} className="flex gap-2 leading-relaxed">
-                          <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
-                          <span>{item}</span>
+              <Accordion type="single" collapsible defaultValue="scores">
+                {/* Évolution des scores */}
+                {iterationCount > 0 && (
+                  <AccordionItem value="scores">
+                    <AccordionTrigger className="text-sm font-semibold">
+                      📊 {t('scores.evolution')}
+                    </AccordionTrigger>
+                    <AccordionContent className="space-y-3 pt-3">
+                      <ScoreDelta 
+                        label={t('scores.theme')}
+                        before={iterationCount === 1 ? (originalTheme ?? originalScore) : (previousTheme ?? currentTheme ?? originalScore)}
+                        after={currentTheme ?? originalScore}
+                      />
+                      <ScoreDelta 
+                        label={t('scores.technical')}
+                        before={iterationCount === 1 ? (originalTechnical ?? originalScore) : (previousTechnical ?? currentTechnical ?? originalScore)}
+                        after={currentTechnical ?? originalScore}
+                      />
+                      <ScoreDelta 
+                        label={t('scores.aesthetic')}
+                        before={iterationCount === 1 ? (originalAesthetic ?? originalScore) : (previousAesthetic ?? currentAesthetic ?? originalScore)}
+                        after={currentAesthetic ?? originalScore}
+                      />
+                      <ScoreDelta 
+                        label={t('scores.preservation')}
+                        before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
+                        after={currentPreservation ?? originalScore}
+                      />
+                    </AccordionContent>
+                  </AccordionItem>
+                )}
+                
+                {/* Explication */}
+                {currentExplanation && (
+                  <AccordionItem value="explanation">
+                    <AccordionTrigger className="text-sm font-semibold">
+                      📝 {t('enhancement.explanationTitle')}
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <ScrollArea className="max-h-[30vh] pr-4">
+                        <div className="text-sm text-muted-foreground space-y-1">
+                          {currentExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
+                            <p key={idx} className="leading-relaxed">
+                              {line.trim().startsWith('-') || line.trim().startsWith('•') 
+                                ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
+                                : line.trim()
+                              }
+                            </p>
+                          ))}
                         </div>
-                      ));
-                    })()}
-                  </div>
-                </Card>
-              )}
+                      </ScrollArea>
+                    </AccordionContent>
+                  </AccordionItem>
+                )}
+                
+                {/* Conseils */}
+                {currentAdvice && (
+                  <AccordionItem value="advice">
+                    <AccordionTrigger className="text-sm font-semibold">
+                      💡 {t('enhancement.nextAdviceTitle')}
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <ScrollArea className="max-h-[30vh] pr-4">
+                        <div className="text-sm space-y-1">
+                          {(() => {
+                            const parseAdvice = (advice: string): string[] => {
+                              if (!advice) return [];
+                              
+                              const sanitized = sanitizeAiText(advice);
+                              let lines = sanitized.split('\n').map(l => l.trim()).filter(l => l);
+                              
+                              if (lines.some(l => /^\d+\.\s/.test(l))) {
+                                return lines.map(l => l.replace(/^\d+\.\s*/, '').trim());
+                              }
+                              
+                              if (lines.some(l => /^[-•]\s/.test(l))) {
+                                return lines.map(l => l.replace(/^[-•]\s*/, '').trim());
+                              }
+                              
+                              if (lines.length === 1 && lines[0].length > 150) {
+                                const sentences = lines[0]
+                                  .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
+                                  .map(s => s.trim())
+                                  .filter(s => s.length > 10)
+                                  .map(s => s.endsWith('.') ? s : s + '.');
+                                
+                                if (sentences.length > 1) {
+                                  return sentences;
+                                }
+                              }
+                              
+                              return lines.length > 0 ? lines : [sanitized];
+                            };
+                            
+                            const adviceItems = parseAdvice(currentAdvice);
+                            
+                            if (adviceItems.length === 0) {
+                              return (
+                                <div className="text-sm text-muted-foreground italic whitespace-pre-line">
+                                  {currentAdvice}
+                                </div>
+                              );
+                            }
+                            
+                            return adviceItems.map((item, idx) => (
+                              <div key={idx} className="flex gap-2 leading-relaxed">
+                                <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
+                                <span>{item}</span>
+                              </div>
+                            ));
+                          })()}
+                        </div>
+                      </ScrollArea>
+                    </AccordionContent>
+                  </AccordionItem>
+                )}
+              </Accordion>
             </TabsContent>
           </Tabs>
         </Card>
