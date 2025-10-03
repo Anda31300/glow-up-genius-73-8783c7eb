@@ -443,7 +443,7 @@ export const translations = {
       },
     },
     enhancement: {
-      generateButton: 'Générer des Améliorations',
+      generateButton: 'Générer les Améliorations',
       selectModel: 'Sélectionner le Modèle IA',
       iteration: 'Itération',
       generating: 'Génération des améliorations...',

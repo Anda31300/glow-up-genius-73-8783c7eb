@@ -31,18 +31,27 @@ export default function Enhance() {
 
       // Otherwise fetch from database
       try {
+        console.log('[Enhance] Loading history for id:', id);
         const { data, error: fetchError } = await supabase
           .from("history")
           .select("*")
           .eq("id", id)
-          .single();
+          .maybeSingle();
 
-        if (fetchError) throw fetchError;
-        if (!data) throw new Error("Historique introuvable");
+        if (fetchError) {
+          console.error('[Enhance] Fetch error:', fetchError);
+          throw fetchError;
+        }
+        
+        if (!data) {
+          console.warn('[Enhance] No data found for id:', id);
+          throw new Error("Historique introuvable");
+        }
 
+        console.log('[Enhance] Data loaded successfully:', data);
         setHistoryData(data);
       } catch (err: any) {
-        console.error("Error loading history:", err);
+        console.error("[Enhance] Error loading history:", err);
         setError(err.message || "Erreur de chargement");
       } finally {
         setLoading(false);

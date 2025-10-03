@@ -59,6 +59,10 @@ export const EnhancementFlow = ({
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  
+  // Early validation of required props
+  const hasRequiredProps = historyId && originalImageUrl && category;
+  
   const [enhancing, setEnhancing] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [enhancedImages, setEnhancedImages] = useState<any[]>([]);
@@ -90,15 +94,17 @@ export const EnhancementFlow = ({
     }
   ]);
   const [currentIterationFocus, setCurrentIterationFocus] = useState<AdaptiveGoal[] | null>(null);
+  const [enhancementDone, setEnhancementDone] = useState(false);
 
   const MAX_ITERATIONS = 5;
 
   // Auto-start enhancement if requested
   useEffect(() => {
-    if (autoStart && iterationCount === 0 && enhancedImages.length === 0 && !enhancing) {
+    if (autoStart && hasRequiredProps && !enhancing && iterationCount === 0 && enhancedImages.length === 0) {
+      console.log('[EnhancementFlow] Auto-starting enhancement with:', { historyId, category, subCategory });
       generateEnhancements();
     }
-  }, [autoStart]);
+  }, [autoStart, hasRequiredProps]);
 
   // Resize helper for faster uploads and faster AI processing
   const blobToResizedBase64 = async (blob: Blob, maxDim = 1280, quality = 0.92): Promise<string> => {
@@ -832,6 +838,32 @@ export const EnhancementFlow = ({
   };
 
   const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;
+
+  // If required props are missing, show error
+  if (!hasRequiredProps) {
+    return (
+      <Card className="max-w-2xl mx-auto">
+        <div className="p-8 text-center space-y-4">
+          <h3 className="text-xl font-semibold text-destructive">
+            {language === 'fr' ? 'Données manquantes' : 'Missing Data'}
+          </h3>
+          <p className="text-muted-foreground">
+            {language === 'fr' 
+              ? "Les informations nécessaires pour lancer l'amélioration sont incomplètes."
+              : "Required information to start enhancement is incomplete."}
+          </p>
+          <Button onClick={() => navigate('/history')} variant="outline">
+            {language === 'fr' ? 'Retour à l\'historique' : 'Back to History'}
+          </Button>
+        </div>
+      </Card>
+    );
+  }
+
+  // If enhancement is done (validated), don't show anything
+  if (enhancementDone) {
+    return null;
+  }
 
   return (
     <div className="space-y-6">

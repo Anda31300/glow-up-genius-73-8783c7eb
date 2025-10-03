@@ -23,6 +23,7 @@ const Upload = () => {
   const { backendUp } = useBackendStatus();
   const [step, setStep] = useState<'upload' | 'category' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
+  const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
@@ -187,6 +188,7 @@ const Upload = () => {
               .from('generated-images')
               .getPublicUrl(filename);
             imageUrl = publicUrl;
+            setOriginalImageUrl(publicUrl); // Store the Storage URL for later use
             console.log('[Upload] Image uploaded to Storage:', imageUrl);
           }
         } catch (uploadErr) {
@@ -446,7 +448,7 @@ const Upload = () => {
                 onClick={() => navigate(`/enhance/${result.historyId}`, {
                   state: {
                     historyId: result.historyId,
-                    image_url: imageData,
+                    image_url: originalImageUrl || imageData, // Prefer Storage URL over base64
                     category: category,
                     sub_category: subCategory,
                     advice: result.advice,
