@@ -131,13 +131,24 @@ serve(async (req) => {
         console.log('Deducted 1 credit (cached result)');
       }
       
+      // Support legacy cache (single score) and new multidimensional cache
+      const response = cachedAnalysis.adherence_score !== undefined ? {
+        adherence_score: parseFloat(cachedAnalysis.adherence_score),
+        aesthetic_score: parseFloat(cachedAnalysis.aesthetic_score),
+        preservation_score: parseFloat(cachedAnalysis.preservation_score),
+        final_score: parseFloat(cachedAnalysis.final_score || cachedAnalysis.score),
+        explanation: cachedAnalysis.explanation,
+        advice: cachedAnalysis.advice,
+        cached: true
+      } : {
+        score: parseFloat(cachedAnalysis.score),
+        explanation: cachedAnalysis.explanation,
+        advice: cachedAnalysis.advice,
+        cached: true
+      };
+      
       return new Response(
-        JSON.stringify({
-          score: parseFloat(cachedAnalysis.score),
-          explanation: cachedAnalysis.explanation,
-          advice: cachedAnalysis.advice,
-          cached: true
-        }),
+        JSON.stringify(response),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -145,25 +156,49 @@ serve(async (req) => {
     console.log('[analyze-image] ❌ Cache MISS - Calling AI');
 
     // Build prompt based on category and context
-    const systemPrompt = `You are an expert image analyst for GlowRate. Your role is to:
-1. Rate images on a scale of 1-10 with 0.5 increments (1.0, 1.5, 2.0, 2.5, ..., 9.5, 10.0) based on how well they match their intended category and purpose
-2. Always find positive aspects in the image
-3. Provide constructive, actionable advice for improvement
-4. Be concise but comprehensive
-5. Score should prioritize matching the category/subcategory/derivatives over pure aesthetics
-6. Use half-point precision to provide more accurate ratings
-7. CRITICAL: All analysis and advice must focus primarily on the selected Focus: ${subCategory}. Avoid suggestions outside this focus unless necessary.
+    const systemPrompt = `You are an expert image analyst for GlowRate. Your role is to provide MULTIDIMENSIONAL scoring:
+
+**SCORING FRAMEWORK (use 0.5 increments: 1.0, 1.5, 2.0, ..., 9.5, 10.0):**
+
+1. **ADHERENCE SCORE (0-10)**: How well does the image respect the selected Focus (${subCategory})?
+   - Does it match the category/subcategory/derivatives?
+   - Are the key elements properly addressed?
+
+2. **AESTHETIC SCORE (0-10)**: Visual quality according to societal beauty standards
+   - Composition, lighting, colors, technical quality
+   - Professional appearance and visual appeal
+
+3. **PRESERVATION SCORE (0-10)**: Identity preservation of subjects/objects (MOST CRITICAL - 40% weight)
+   - For portraits: facial features, expression, identity recognition
+   - For objects: shape, texture, recognizability
+   - For scenes: composition integrity, key elements preservation
+   - PRIORITY: Preserve what makes the subject identifiable and authentic
+
+**Before scoring, think step-by-step:**
+- Does the image respect the Focus (${subCategory})?
+- Is the aesthetic quality acceptable by societal standards?
+- Is the subject's identity/essence well preserved?
+
+**FINAL SCORE FORMULA**: (adherence × 0.30) + (aesthetic × 0.30) + (preservation × 0.40)
 
 Category: ${category}
 Subcategory (Focus): ${subCategory}
 ${derivatives?.length ? `Purpose: ${derivatives.join(', ')}` : ''}
 ${manualSelection ? `Focus Area: User has highlighted a specific area of interest` : ''}
 
-Respond in ${language || 'English'} with a JSON object containing:
+**CRITICAL for advice**: 
+- Prioritize preservation (avoid suggestions that alter identity)
+- Focus on the selected subcategory (${subCategory})
+- Be specific and actionable
+
+Respond in ${language || 'English'} with a JSON object:
 {
-  "score": <number 1-10 with 0.5 increments, e.g., 7.5>,
-  "explanation": "<detailed explanation of the score, highlighting positives, tied to the Focus>",
-  "advice": "<specific, actionable tips for improvement strictly tied to the Focus>"
+  "adherence_score": <number 0-10, e.g., 7.5>,
+  "aesthetic_score": <number 0-10, e.g., 8.0>,
+  "preservation_score": <number 0-10, e.g., 6.5>,
+  "final_score": <calculated: (adherence × 0.30) + (aesthetic × 0.30) + (preservation × 0.40)>,
+  "explanation": "<detailed explanation addressing all 3 dimensions>",
+  "advice": "<actionable tips prioritizing identity preservation and the Focus>"
 }`;
 
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
@@ -244,7 +279,12 @@ Respond in ${language || 'English'} with a JSON object containing:
     console.log('Parsing JSON response...');
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     const result = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(content);
-    console.log('Analysis result:', { score: result.score });
+    console.log('[analyze-image] Multidimensional scores:', {
+      adherence: result.adherence_score,
+      aesthetic: result.aesthetic_score,
+      preservation: result.preservation_score,
+      final: result.final_score
+    });
 
     // Deduct 1 credit only for freemium users (not admin)
     if (!isAdmin && isFreemium) {
@@ -264,7 +304,11 @@ Respond in ${language || 'English'} with a JSON object containing:
           category,
           sub_category: subCategory,
           derivatives: derivatives || [],
-          score: result.score,
+          score: result.final_score || result.score, // Support legacy format
+          adherence_score: result.adherence_score,
+          aesthetic_score: result.aesthetic_score,
+          preservation_score: result.preservation_score,
+          final_score: result.final_score,
           explanation: result.explanation,
           advice: result.advice,
           language: language || 'en'

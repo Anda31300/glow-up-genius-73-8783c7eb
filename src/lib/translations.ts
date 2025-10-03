@@ -280,6 +280,16 @@ export const translations = {
         saturation: 'Saturation',
       },
     },
+    scores: {
+      adherence: 'Focus Adherence',
+      aesthetic: 'Aesthetic Quality',
+      preservation: 'Identity Preservation',
+      finalScore: 'Final Score',
+      adherenceTooltip: 'How well the image respects the selected focus/category',
+      aestheticTooltip: 'Visual quality according to societal beauty standards',
+      preservationTooltip: 'Identity preservation of subjects/objects (40% weight)',
+      weightedFormula: '(Adherence × 30%) + (Aesthetic × 30%) + (Preservation × 40%)',
+    },
   },
   fr: {
     common: {
@@ -560,6 +570,16 @@ export const translations = {
         saturation: 'Saturation',
       },
     },
+    scores: {
+      adherence: 'Respect du Focus',
+      aesthetic: 'Qualité Esthétique',
+      preservation: 'Préservation Identité',
+      finalScore: 'Score Final',
+      adherenceTooltip: 'Respect de la catégorie/focus sélectionné',
+      aestheticTooltip: 'Qualité visuelle selon standards sociétaux',
+      preservationTooltip: 'Préservation de l\'identité des sujets/objets (poids 40%)',
+      weightedFormula: '(Respect × 30%) + (Esthétique × 30%) + (Préservation × 40%)',
+    },
   },
   es: {
     common: {
@@ -837,8 +857,17 @@ export const translations = {
         saturation: 'Saturación',
       },
     },
+    scores: {
+      adherence: 'Adhesión al Enfoque',
+      aesthetic: 'Calidad Estética',
+      preservation: 'Preservación de Identidad',
+      finalScore: 'Puntuación Final',
+      adherenceTooltip: 'Qué tan bien la imagen respeta la categoría/enfoque seleccionado',
+      aestheticTooltip: 'Calidad visual según estándares estéticos sociales',
+      preservationTooltip: 'Preservación de la identidad de sujetos/objetos (peso 40%)',
+      weightedFormula: '(Adhesión × 30%) + (Estética × 30%) + (Preservación × 40%)',
+    },
   },
-  de: {
     common: {
       save: 'Speichern',
       cancel: 'Abbrechen',
@@ -1114,8 +1143,17 @@ export const translations = {
         saturation: 'Sättigung',
       },
     },
+    scores: {
+      adherence: 'Fokus-Einhaltung',
+      aesthetic: 'Ästhetische Qualität',
+      preservation: 'Identitätsbewahrung',
+      finalScore: 'Endbewertung',
+      adherenceTooltip: 'Wie gut das Bild die ausgewählte Kategorie/den Fokus respektiert',
+      aestheticTooltip: 'Visuelle Qualität nach gesellschaftlichen Schönheitsstandards',
+      preservationTooltip: 'Identitätsbewahrung von Personen/Objekten (Gewichtung 40%)',
+      weightedFormula: '(Einhaltung × 30%) + (Ästhetik × 30%) + (Bewahrung × 40%)',
+    },
   },
-  pt: {
     common: {
       save: 'Salvar',
       cancel: 'Cancelar',
@@ -1390,6 +1428,16 @@ export const translations = {
         composition: 'Composição',
         saturation: 'Saturação',
       },
+    },
+    scores: {
+      adherence: 'Aderência ao Foco',
+      aesthetic: 'Qualidade Estética',
+      preservation: 'Preservação de Identidade',
+      finalScore: 'Pontuação Final',
+      adherenceTooltip: 'Quão bem a imagem respeita a categoria/foco selecionado',
+      aestheticTooltip: 'Qualidade visual segundo padrões estéticos sociais',
+      preservationTooltip: 'Preservação da identidade de sujeitos/objetos (peso 40%)',
+      weightedFormula: '(Aderência × 30%) + (Estética × 30%) + (Preservação × 40%)',
     },
   },
   it: {
@@ -1667,6 +1715,16 @@ export const translations = {
         composition: 'Composizione',
         saturation: 'Saturazione',
       },
+    },
+    scores: {
+      adherence: 'Aderenza al Focus',
+      aesthetic: 'Qualità Estetica',
+      preservation: 'Preservazione Identità',
+      finalScore: 'Punteggio Finale',
+      adherenceTooltip: 'Quanto bene l\'immagine rispetta la categoria/focus selezionato',
+      aestheticTooltip: 'Qualità visiva secondo standard estetici sociali',
+      preservationTooltip: 'Preservazione dell\'identità di soggetti/oggetti (peso 40%)',
+      weightedFormula: '(Aderenza × 30%) + (Estetica × 30%) + (Preservazione × 40%)',
     },
   },
 };

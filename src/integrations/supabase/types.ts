@@ -72,6 +72,9 @@ export type Database = {
           derivatives: string[] | null
           enhancement_iterations: number | null
           explanation: string
+          final_adherence: number | null
+          final_aesthetic: number | null
+          final_preservation: number | null
           final_score: number | null
           id: string
           image_url: string
@@ -79,8 +82,12 @@ export type Database = {
           improvement_count: number
           improvements_summary: string | null
           iteration_scores: Json | null
+          iteration_scores_detailed: Json | null
           manual_selection: Json | null
+          score_adherence: number | null
+          score_aesthetic: number | null
           score_original: number
+          score_preservation: number | null
           selected_model: string | null
           sub_category: string
           user_id: string
@@ -94,6 +101,9 @@ export type Database = {
           derivatives?: string[] | null
           enhancement_iterations?: number | null
           explanation: string
+          final_adherence?: number | null
+          final_aesthetic?: number | null
+          final_preservation?: number | null
           final_score?: number | null
           id?: string
           image_url: string
@@ -101,8 +111,12 @@ export type Database = {
           improvement_count?: number
           improvements_summary?: string | null
           iteration_scores?: Json | null
+          iteration_scores_detailed?: Json | null
           manual_selection?: Json | null
+          score_adherence?: number | null
+          score_aesthetic?: number | null
           score_original: number
+          score_preservation?: number | null
           selected_model?: string | null
           sub_category: string
           user_id: string
@@ -116,6 +130,9 @@ export type Database = {
           derivatives?: string[] | null
           enhancement_iterations?: number | null
           explanation?: string
+          final_adherence?: number | null
+          final_aesthetic?: number | null
+          final_preservation?: number | null
           final_score?: number | null
           id?: string
           image_url?: string
@@ -123,8 +140,12 @@ export type Database = {
           improvement_count?: number
           improvements_summary?: string | null
           iteration_scores?: Json | null
+          iteration_scores_detailed?: Json | null
           manual_selection?: Json | null
+          score_adherence?: number | null
+          score_aesthetic?: number | null
           score_original?: number
+          score_preservation?: number | null
           selected_model?: string | null
           sub_category?: string
           user_id?: string

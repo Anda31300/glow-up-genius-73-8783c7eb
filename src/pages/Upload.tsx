@@ -5,6 +5,7 @@ import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
 import MobileNav from "@/components/MobileNav";
 import { EnhancementFlow } from "@/components/EnhancementFlow";
+import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -25,7 +26,16 @@ const Upload = () => {
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<{
+    score?: number;
+    adherence_score?: number;
+    aesthetic_score?: number;
+    preservation_score?: number;
+    final_score?: number;
+    explanation: string;
+    advice: string;
+    historyId: string;
+  } | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -125,7 +135,7 @@ const Upload = () => {
 
       console.log('Analysis response:', data);
 
-      if (!data || !data.score) {
+      if (!data || (!data.score && !data.final_score)) {
         throw new Error('Invalid response from analysis service');
       }
 
@@ -181,7 +191,10 @@ const Upload = () => {
               image_url: imageUrl,
               category: cat,
               sub_category: subCat,
-              score_original: data.score,
+              score_original: data.final_score || data.score,
+              score_adherence: data.adherence_score,
+              score_aesthetic: data.aesthetic_score,
+              score_preservation: data.preservation_score,
               explanation: data.explanation,
               advice: data.advice,
               derivatives: derivs,
@@ -203,7 +216,7 @@ const Upload = () => {
             imageUrl: imageUrl, // Use Storage URL, not base64
             category: cat,
             subCategory: subCat,
-            score: data.score,
+            score: data.final_score || data.score,
             explanation: data.explanation,
             advice: data.advice,
             derivatives: derivs,
@@ -216,7 +229,7 @@ const Upload = () => {
           imageUrl: imageUrl, // Use Storage URL, not base64
           category: cat,
           subCategory: subCat,
-          score: data.score,
+          score: data.final_score || data.score,
           explanation: data.explanation,
           advice: data.advice,
           derivatives: derivs,
@@ -290,7 +303,7 @@ const Upload = () => {
             {step === 'upload' && t('upload.subtitle.upload')}
             {step === 'category' && t('upload.subtitle.category')}
             {step === 'analyzing' && t('upload.subtitle.analyzing')}
-            {step === 'result' && `${t('upload.result.score')}: ${result?.score}/10`}
+            {step === 'result' && `${t('upload.result.score')}: ${(result?.final_score || result?.score)?.toFixed(1)}/10`}
           </p>
         </div>
 
@@ -329,14 +342,15 @@ const Upload = () => {
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6">
             <Card className="p-8 space-y-6">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="text-2xl font-bold">{t('upload.result.score')}</h3>
-                  <p className="text-muted-foreground">{category} • {subCategory}</p>
-                </div>
-                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
-                  <span className="text-3xl font-bold text-primary">{result.score}</span>
-                </div>
+              {/* Multidimensional Score Display */}
+              <div className="mb-8">
+                <ScoreBreakdown
+                  adherenceScore={result.adherence_score}
+                  aestheticScore={result.aesthetic_score}
+                  preservationScore={result.preservation_score}
+                  finalScore={result.final_score || result.score || 0}
+                  showLegacyScore={result.adherence_score === undefined}
+                />
               </div>
 
               <div className="mb-6">
@@ -395,7 +409,10 @@ const Upload = () => {
                 category={category}
                 subCategory={subCategory}
                 advice={result.advice}
-                originalScore={result.score}
+                originalScore={result.final_score || result.score || 0}
+                originalAdherence={result.adherence_score}
+                originalAesthetic={result.aesthetic_score}
+                originalPreservation={result.preservation_score}
                 onComplete={(finalData) => {
                   const id = finalData?.historyId || result.historyId;
                   navigate(`/before-after?id=${id}`);

@@ -1,0 +1,140 @@
+import { useLanguage } from "@/contexts/LanguageContext";
+import { translations } from "@/lib/translations";
+
+interface ScoreBreakdownProps {
+  adherenceScore?: number;
+  aestheticScore?: number;
+  preservationScore?: number;
+  finalScore: number;
+  showLegacyScore?: boolean;
+}
+
+export const ScoreBreakdown = ({
+  adherenceScore,
+  aestheticScore,
+  preservationScore,
+  finalScore,
+  showLegacyScore = false
+}: ScoreBreakdownProps) => {
+  const { language } = useLanguage();
+  const t = translations[language].scores;
+
+  // If multidimensional scores are not available, show legacy single score
+  if (showLegacyScore || adherenceScore === undefined) {
+    return (
+      <div className="text-center">
+        <p className="text-sm text-muted-foreground mb-2">{t.finalScore}</p>
+        <p className="text-6xl font-bold text-primary">{finalScore.toFixed(1)}</p>
+        <p className="text-xs text-muted-foreground mt-2">/10</p>
+      </div>
+    );
+  }
+
+  const scores = [
+    {
+      label: t.adherence,
+      value: adherenceScore,
+      color: "bg-blue-500",
+      textColor: "text-blue-600",
+      weight: 30,
+      tooltip: t.adherenceTooltip
+    },
+    {
+      label: t.aesthetic,
+      value: aestheticScore,
+      color: "bg-purple-500",
+      textColor: "text-purple-600",
+      weight: 30,
+      tooltip: t.aestheticTooltip
+    },
+    {
+      label: t.preservation,
+      value: preservationScore,
+      color: "bg-green-500",
+      textColor: "text-green-600",
+      weight: 40,
+      emphasis: true,
+      tooltip: t.preservationTooltip
+    }
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Individual Dimension Scores */}
+      <div className="grid grid-cols-3 gap-4">
+        {scores.map((score) => (
+          <div 
+            key={score.label}
+            className={`relative bg-card rounded-lg border p-4 transition-all ${
+              score.emphasis ? 'ring-2 ring-primary/20' : ''
+            }`}
+            title={score.tooltip}
+          >
+            {score.emphasis && (
+              <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs px-2 py-0.5 rounded-full">
+                {score.weight}%
+              </div>
+            )}
+            <p className="text-xs text-muted-foreground mb-1 text-center">{score.label}</p>
+            <div className="flex items-baseline justify-center gap-1">
+              <span className={`text-3xl font-bold ${score.textColor}`}>
+                {score.value?.toFixed(1)}
+              </span>
+              <span className="text-sm text-muted-foreground">/10</span>
+            </div>
+            {/* Visual bar */}
+            <div className="mt-2 h-1.5 bg-secondary rounded-full overflow-hidden">
+              <div 
+                className={`h-full ${score.color} transition-all duration-500`}
+                style={{ width: `${(score.value! / 10) * 100}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Final Score (Weighted Average) */}
+      <div className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-xl border-2 border-primary/20 p-6">
+        <p className="text-sm text-muted-foreground mb-2 text-center font-medium">
+          {t.finalScore}
+        </p>
+        <p className="text-7xl font-bold text-center bg-gradient-to-br from-primary to-primary/60 bg-clip-text text-transparent">
+          {finalScore.toFixed(2)}
+        </p>
+        <p className="text-xs text-muted-foreground text-center mt-2">
+          {t.weightedFormula}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+interface ScoreDeltaProps {
+  label: string;
+  before: number;
+  after: number;
+  color?: string;
+}
+
+export const ScoreDelta = ({ label, before, after, color = "text-primary" }: ScoreDeltaProps) => {
+  const delta = after - before;
+  const deltaPercent = ((delta / before) * 100).toFixed(1);
+  const isImprovement = delta > 0;
+  const isRegression = delta < 0;
+
+  return (
+    <div className="flex items-center justify-between py-2 px-4 bg-card rounded-lg border">
+      <span className="text-sm font-medium">{label}</span>
+      <div className="flex items-center gap-3">
+        <span className="text-sm text-muted-foreground">
+          {before.toFixed(1)} → {after.toFixed(1)}
+        </span>
+        <span className={`text-sm font-semibold ${
+          isImprovement ? 'text-green-600' : isRegression ? 'text-red-600' : 'text-muted-foreground'
+        }`}>
+          {isImprovement && '+'}{delta.toFixed(1)} ({isImprovement && '+'}{deltaPercent}%)
+        </span>
+      </div>
+    </div>
+  );
+};

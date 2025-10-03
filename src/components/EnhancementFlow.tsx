@@ -27,6 +27,9 @@ interface EnhancementFlowProps {
   subCategory: string;
   advice: string;
   originalScore: number;
+  originalAdherence?: number;
+  originalAesthetic?: number;
+  originalPreservation?: number;
   onComplete: (finalData: any) => void;
 }
 
@@ -37,6 +40,9 @@ export const EnhancementFlow = ({
   subCategory,
   advice,
   originalScore,
+  originalAdherence,
+  originalAesthetic,
+  originalPreservation,
   onComplete
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
@@ -47,6 +53,9 @@ export const EnhancementFlow = ({
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [iterationCount, setIterationCount] = useState(0);
   const [currentScore, setCurrentScore] = useState(originalScore);
+  const [currentAdherence, setCurrentAdherence] = useState(originalAdherence);
+  const [currentAesthetic, setCurrentAesthetic] = useState(originalAesthetic);
+  const [currentPreservation, setCurrentPreservation] = useState(originalPreservation);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [iterationScores, setIterationScores] = useState<number[]>([originalScore]);
   const [allGeneratedImages, setAllGeneratedImages] = useState<any[]>([]);
@@ -190,7 +199,7 @@ export const EnhancementFlow = ({
                       });
                       
                       if (analysisError) throw analysisError;
-                      return analysisData?.score || 0;
+                      return analysisData?.final_score || analysisData?.score || 0;
                     } catch (error) {
                       console.error('[EnhancementFlow] Error analyzing variant:', error);
                       return 0;
@@ -291,7 +300,10 @@ export const EnhancementFlow = ({
     }
 
     console.log("✅ Analysis data received:", analysisData);
-    const newScore = analysisData.score;
+    const newScore = analysisData.final_score || analysisData.score;
+    const newAdherence = analysisData.adherence_score;
+    const newAesthetic = analysisData.aesthetic_score;
+    const newPreservation = analysisData.preservation_score;
     console.log("📊 New score:", newScore, "Previous score:", currentScore);
 
     // Check if score improved
@@ -318,6 +330,9 @@ export const EnhancementFlow = ({
       const newIteration = iterationCount + 1;
 
       setCurrentScore(newScore);
+      setCurrentAdherence(newAdherence);
+      setCurrentAesthetic(newAesthetic);
+      setCurrentPreservation(newPreservation);
       setCurrentAdvice(newAdvice);
       setCurrentExplanation(newExplanation);
       setSelectedImage(image.url);
@@ -349,6 +364,9 @@ export const EnhancementFlow = ({
       const updateData: any = {
         chosen_improved_url: image.url,
         final_score: newScore,
+        final_adherence: newAdherence,
+        final_aesthetic: newAesthetic,
+        final_preservation: newPreservation,
         advice: newAdvice,
         explanation: newExplanation,
         selected_model: image.model,
@@ -437,6 +455,9 @@ export const EnhancementFlow = ({
         const updateData: any = {
           chosen_improved_url: finalUrl,
           final_score: currentScore,
+          final_adherence: currentAdherence,
+          final_aesthetic: currentAesthetic,
+          final_preservation: currentPreservation,
           advice: currentAdvice,
           explanation: currentExplanation,
           selected_model: selectedModel,
