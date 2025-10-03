@@ -2,25 +2,29 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { translations } from "@/lib/translations";
 
 interface ScoreBreakdownProps {
-  adherenceScore?: number;
+  themeScore?: number;
+  technicalScore?: number;
   aestheticScore?: number;
   preservationScore?: number;
   finalScore: number;
   showLegacyScore?: boolean;
+  isComparative?: boolean;
 }
 
 export const ScoreBreakdown = ({
-  adherenceScore,
+  themeScore,
+  technicalScore,
   aestheticScore,
   preservationScore,
   finalScore,
-  showLegacyScore = false
+  showLegacyScore = false,
+  isComparative = false
 }: ScoreBreakdownProps) => {
   const { language } = useLanguage();
   const t = translations[language].scores;
 
-  // If multidimensional scores are not available, show legacy single score
-  if (showLegacyScore || adherenceScore === undefined) {
+  // If 4-factor scores are not available, show legacy single score
+  if (showLegacyScore || themeScore === undefined) {
     return (
       <div className="text-center">
         <p className="text-sm text-muted-foreground mb-2">{t.finalScore}</p>
@@ -32,36 +36,45 @@ export const ScoreBreakdown = ({
 
   const scores = [
     {
-      label: t.adherence,
-      value: adherenceScore,
+      label: t.theme,
+      value: themeScore,
+      color: "bg-indigo-500",
+      textColor: "text-indigo-600",
+      weight: 15,
+      tooltip: t.themeTooltip
+    },
+    {
+      label: t.technical,
+      value: technicalScore,
       color: "bg-blue-500",
       textColor: "text-blue-600",
-      weight: 30,
-      tooltip: t.adherenceTooltip
+      weight: 20,
+      tooltip: t.technicalTooltip
     },
     {
       label: t.aesthetic,
       value: aestheticScore,
       color: "bg-purple-500",
       textColor: "text-purple-600",
-      weight: 30,
+      weight: 25,
       tooltip: t.aestheticTooltip
     },
     {
-      label: t.preservation,
+      label: isComparative ? t.preservationVsStarting : t.preservation,
       value: preservationScore,
       color: "bg-green-500",
       textColor: "text-green-600",
       weight: 40,
       emphasis: true,
-      tooltip: t.preservationTooltip
+      tooltip: isComparative ? t.preservationComparativeTooltip : t.preservationTooltip,
+      icon: isComparative ? "⟷" : undefined
     }
   ];
 
   return (
     <div className="space-y-6">
       {/* Individual Dimension Scores */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-4 gap-4">
         {scores.map((score) => (
           <div 
             key={score.label}
@@ -75,7 +88,10 @@ export const ScoreBreakdown = ({
                 {score.weight}%
               </div>
             )}
-            <p className="text-xs text-muted-foreground mb-1 text-center">{score.label}</p>
+            <p className="text-xs text-muted-foreground mb-1 text-center flex items-center justify-center gap-1">
+              {score.icon && <span className="text-lg">{score.icon}</span>}
+              {score.label}
+            </p>
             <div className="flex items-baseline justify-center gap-1">
               <span className={`text-3xl font-bold ${score.textColor}`}>
                 {score.value?.toFixed(1)}

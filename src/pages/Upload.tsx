@@ -28,9 +28,10 @@ const Upload = () => {
   const [derivatives, setDerivatives] = useState<string[]>([]);
   const [result, setResult] = useState<{
     score?: number;
-    adherence_score?: number;
-    aesthetic_score?: number;
-    preservation_score?: number;
+    theme_relevance?: number;
+    technical_quality?: number;
+    aesthetic_appeal?: number;
+    identity_preservation?: number;
     final_score?: number;
     explanation: string;
     advice: string;
@@ -192,9 +193,11 @@ const Upload = () => {
               category: cat,
               sub_category: subCat,
               score_original: data.final_score || data.score,
+              score_theme: data.theme_relevance,
+              score_technical: data.technical_quality,
               score_adherence: data.adherence_score,
-              score_aesthetic: data.aesthetic_score,
-              score_preservation: data.preservation_score,
+              score_aesthetic: data.aesthetic_appeal || data.aesthetic_score,
+              score_preservation: data.identity_preservation || data.preservation_score,
               explanation: data.explanation,
               advice: data.advice,
               derivatives: derivs,
@@ -342,14 +345,14 @@ const Upload = () => {
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6">
             <Card className="p-8 space-y-6">
-              {/* Multidimensional Score Display */}
               <div className="mb-8">
                 <ScoreBreakdown
-                  adherenceScore={result.adherence_score}
-                  aestheticScore={result.aesthetic_score}
-                  preservationScore={result.preservation_score}
+                  themeScore={result.theme_relevance}
+                  technicalScore={result.technical_quality}
+                  aestheticScore={result.aesthetic_appeal}
+                  preservationScore={result.identity_preservation}
                   finalScore={result.final_score || result.score || 0}
-                  showLegacyScore={result.adherence_score === undefined}
+                  showLegacyScore={result.theme_relevance === undefined}
                 />
               </div>
 
@@ -410,9 +413,10 @@ const Upload = () => {
                 subCategory={subCategory}
                 advice={result.advice}
                 originalScore={result.final_score || result.score || 0}
-                originalAdherence={result.adherence_score}
-                originalAesthetic={result.aesthetic_score}
-                originalPreservation={result.preservation_score}
+                originalTheme={result.theme_relevance}
+                originalTechnical={result.technical_quality}
+                originalAesthetic={result.aesthetic_appeal}
+                originalPreservation={result.identity_preservation}
                 onComplete={(finalData) => {
                   const id = finalData?.historyId || result.historyId;
                   navigate(`/before-after?id=${id}`);

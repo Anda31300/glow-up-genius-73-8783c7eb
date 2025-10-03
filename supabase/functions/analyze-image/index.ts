@@ -131,8 +131,18 @@ serve(async (req) => {
         console.log('Deducted 1 credit (cached result)');
       }
       
-      // Support legacy cache (single score) and new multidimensional cache
-      const response = cachedAnalysis.adherence_score !== undefined ? {
+      // Support legacy cache and new 4-factor cache
+      const response = cachedAnalysis.theme_relevance !== undefined ? {
+        theme_relevance: parseFloat(cachedAnalysis.theme_relevance),
+        technical_quality: parseFloat(cachedAnalysis.technical_quality),
+        aesthetic_appeal: parseFloat(cachedAnalysis.aesthetic_appeal),
+        identity_preservation: parseFloat(cachedAnalysis.identity_preservation),
+        final_score: parseFloat(cachedAnalysis.final_score || cachedAnalysis.score),
+        explanation: cachedAnalysis.explanation,
+        advice: cachedAnalysis.advice,
+        cached: true
+      } : cachedAnalysis.adherence_score !== undefined ? {
+        // Legacy 3-factor format
         adherence_score: parseFloat(cachedAnalysis.adherence_score),
         aesthetic_score: parseFloat(cachedAnalysis.aesthetic_score),
         preservation_score: parseFloat(cachedAnalysis.preservation_score),
@@ -141,6 +151,7 @@ serve(async (req) => {
         advice: cachedAnalysis.advice,
         cached: true
       } : {
+        // Very old single score format
         score: parseFloat(cachedAnalysis.score),
         explanation: cachedAnalysis.explanation,
         advice: cachedAnalysis.advice,
@@ -160,15 +171,19 @@ serve(async (req) => {
 
 **SCORING FRAMEWORK (use 0.5 increments: 1.0, 1.5, 2.0, ..., 9.5, 10.0):**
 
-1. **ADHERENCE SCORE (0-10)**: How well does the image respect the selected Focus (${subCategory})?
+1. **THEME RELEVANCE (0-10, 15% weight)**: How well does the image respect the selected Focus (${subCategory})?
    - Does it match the category/subcategory/derivatives?
-   - Are the key elements properly addressed?
+   - Are the key thematic elements properly addressed?
 
-2. **AESTHETIC SCORE (0-10)**: Visual quality according to societal beauty standards
-   - Composition, lighting, colors, technical quality
-   - Professional appearance and visual appeal
+2. **TECHNICAL QUALITY (0-10, 20% weight)**: Application and execution of technical Focus
+   - Correct application of Focus technique (bokeh, lighting, composition, etc.)
+   - Quality of execution of technical instructions
 
-3. **PRESERVATION SCORE (0-10)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} (MOST CRITICAL - 40% weight)
+3. **AESTHETIC APPEAL (0-10, 25% weight)**: Visual quality according to societal beauty standards
+   - Composition, lighting, colors, visual harmony
+   - Professional appearance and overall visual appeal
+
+4. **IDENTITY PRESERVATION (0-10, 40% weight)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} (MOST CRITICAL)
 ${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMAGE provided below**
    - For portraits: Is it still the SAME PERSON? Same facial features, expression, recognizable identity?
    - For objects: Same shape, texture, recognizability as the original?
@@ -181,10 +196,11 @@ ${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMA
 
 **Before scoring, think step-by-step:**
 - Does the image respect the Focus (${subCategory})?
-- Is the aesthetic quality acceptable by societal standards?
+- Is the technical quality well executed?
+- Is the aesthetic appeal high by societal standards?
 - Is the subject's identity/essence well preserved?
 
-**FINAL SCORE FORMULA**: (adherence × 0.30) + (aesthetic × 0.30) + (preservation × 0.40)
+**FINAL SCORE FORMULA**: (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)
 
 Category: ${category}
 Subcategory (Focus): ${subCategory}
@@ -198,11 +214,12 @@ ${manualSelection ? `Focus Area: User has highlighted a specific area of interes
 
 Respond in ${language || 'English'} with a JSON object:
 {
-  "adherence_score": <number 0-10, e.g., 7.5>,
-  "aesthetic_score": <number 0-10, e.g., 8.0>,
-  "preservation_score": <number 0-10, e.g., 6.5>,
-  "final_score": <calculated: (adherence × 0.30) + (aesthetic × 0.30) + (preservation × 0.40)>,
-  "explanation": "<detailed explanation addressing all 3 dimensions>",
+  "theme_relevance": <number 0-10, e.g., 7.5>,
+  "technical_quality": <number 0-10, e.g., 8.0>,
+  "aesthetic_appeal": <number 0-10, e.g., 7.0>,
+  "identity_preservation": <number 0-10, e.g., 6.5>,
+  "final_score": <calculated: (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)>,
+  "explanation": "<detailed explanation addressing all 4 dimensions>",
   "advice": "<actionable tips prioritizing identity preservation and the Focus>"
 }`;
 
@@ -296,10 +313,11 @@ Respond in ${language || 'English'} with a JSON object:
     console.log('Parsing JSON response...');
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     const result = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(content);
-    console.log('[analyze-image] Multidimensional scores:', {
-      adherence: result.adherence_score,
-      aesthetic: result.aesthetic_score,
-      preservation: result.preservation_score,
+    console.log('[analyze-image] 4-factor scores:', {
+      theme: result.theme_relevance,
+      technical: result.technical_quality,
+      aesthetic: result.aesthetic_appeal,
+      preservation: result.identity_preservation,
       final: result.final_score
     });
 
@@ -322,9 +340,10 @@ Respond in ${language || 'English'} with a JSON object:
           sub_category: subCategory,
           derivatives: derivatives || [],
           score: result.final_score || result.score, // Support legacy format
-          adherence_score: result.adherence_score,
-          aesthetic_score: result.aesthetic_score,
-          preservation_score: result.preservation_score,
+          theme_relevance: result.theme_relevance,
+          technical_quality: result.technical_quality,
+          aesthetic_appeal: result.aesthetic_appeal,
+          identity_preservation: result.identity_preservation,
           final_score: result.final_score,
           explanation: result.explanation,
           advice: result.advice,

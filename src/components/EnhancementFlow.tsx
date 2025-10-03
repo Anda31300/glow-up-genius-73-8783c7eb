@@ -28,7 +28,8 @@ interface EnhancementFlowProps {
   subCategory: string;
   advice: string;
   originalScore: number;
-  originalAdherence?: number;
+  originalTheme?: number;
+  originalTechnical?: number;
   originalAesthetic?: number;
   originalPreservation?: number;
   onComplete: (finalData: any) => void;
@@ -41,7 +42,8 @@ export const EnhancementFlow = ({
   subCategory,
   advice,
   originalScore,
-  originalAdherence,
+  originalTheme,
+  originalTechnical,
   originalAesthetic,
   originalPreservation,
   onComplete
@@ -54,7 +56,8 @@ export const EnhancementFlow = ({
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [iterationCount, setIterationCount] = useState(0);
   const [currentScore, setCurrentScore] = useState(originalScore);
-  const [currentAdherence, setCurrentAdherence] = useState(originalAdherence);
+  const [currentTheme, setCurrentTheme] = useState(originalTheme);
+  const [currentTechnical, setCurrentTechnical] = useState(originalTechnical);
   const [currentAesthetic, setCurrentAesthetic] = useState(originalAesthetic);
   const [currentPreservation, setCurrentPreservation] = useState(originalPreservation);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -336,9 +339,10 @@ export const EnhancementFlow = ({
 
     console.log("✅ Analysis data received:", analysisData);
     const newScore = analysisData.final_score || analysisData.score;
-    const newAdherence = analysisData.adherence_score;
-    const newAesthetic = analysisData.aesthetic_score;
-    const newPreservation = analysisData.preservation_score;
+    const newTheme = analysisData.theme_relevance || analysisData.adherence_score;
+    const newTechnical = analysisData.technical_quality;
+    const newAesthetic = analysisData.aesthetic_appeal || analysisData.aesthetic_score;
+    const newPreservation = analysisData.identity_preservation || analysisData.preservation_score;
     console.log("📊 New score:", newScore, "Previous score:", currentScore);
 
     // Check if score improved
@@ -365,7 +369,8 @@ export const EnhancementFlow = ({
       const newIteration = iterationCount + 1;
 
       setCurrentScore(newScore);
-      setCurrentAdherence(newAdherence);
+      setCurrentTheme(newTheme);
+      setCurrentTechnical(newTechnical);
       setCurrentAesthetic(newAesthetic);
       setCurrentPreservation(newPreservation);
       setCurrentAdvice(newAdvice);
@@ -399,7 +404,8 @@ export const EnhancementFlow = ({
       const updateData: any = {
         chosen_improved_url: image.url,
         final_score: newScore,
-        final_adherence: newAdherence,
+        final_theme: newTheme,
+        final_technical: newTechnical,
         final_aesthetic: newAesthetic,
         final_preservation: newPreservation,
         advice: newAdvice,
@@ -490,7 +496,8 @@ export const EnhancementFlow = ({
         const updateData: any = {
           chosen_improved_url: finalUrl,
           final_score: currentScore,
-          final_adherence: currentAdherence,
+          final_theme: currentTheme,
+          final_technical: currentTechnical,
           final_aesthetic: currentAesthetic,
           final_preservation: currentPreservation,
           advice: currentAdvice,
@@ -755,16 +762,20 @@ export const EnhancementFlow = ({
                     {variantScores.get(idx) ? (
                       <div className="space-y-1">
                         <div className="flex items-center gap-1">
-                          <span className="text-blue-600 font-semibold">A:</span>
-                          <span className="font-bold">{variantScores.get(idx).adherence_score?.toFixed(1)}</span>
+                          <span className="text-indigo-600 font-semibold">T:</span>
+                          <span className="font-bold">{variantScores.get(idx).theme_relevance?.toFixed(1) || variantScores.get(idx).adherence_score?.toFixed(1)}</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="text-purple-600 font-semibold">E:</span>
-                          <span className="font-bold">{variantScores.get(idx).aesthetic_score?.toFixed(1)}</span>
+                          <span className="text-blue-600 font-semibold">Tc:</span>
+                          <span className="font-bold">{variantScores.get(idx).technical_quality?.toFixed(1) || '-'}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-purple-600 font-semibold">A:</span>
+                          <span className="font-bold">{variantScores.get(idx).aesthetic_appeal?.toFixed(1) || variantScores.get(idx).aesthetic_score?.toFixed(1)}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           <span className="text-green-600 font-semibold">P:</span>
-                          <span className="font-bold">{variantScores.get(idx).preservation_score?.toFixed(1)}</span>
+                          <span className="font-bold">{variantScores.get(idx).identity_preservation?.toFixed(1) || variantScores.get(idx).preservation_score?.toFixed(1)}</span>
                         </div>
                       </div>
                     ) : (
@@ -794,21 +805,28 @@ export const EnhancementFlow = ({
             />
             {/* Affichage multidimensionnel des scores */}
             <ScoreBreakdown
-              adherenceScore={currentAdherence}
+              themeScore={currentTheme}
+              technicalScore={currentTechnical}
               aestheticScore={currentAesthetic}
               preservationScore={currentPreservation}
               finalScore={currentScore}
-              showLegacyScore={!currentAdherence}
+              showLegacyScore={currentTheme === undefined}
+              isComparative={true}
             />
             
             {/* Évolution des scores par rapport à l'original */}
-            {currentAdherence && (
+            {currentTheme && (
               <div className="space-y-2 bg-muted/30 rounded-lg p-4">
                 <h5 className="font-semibold text-sm">{t('scores.evolution')}</h5>
                 <ScoreDelta 
-                  label={t('scores.adherence')} 
-                  before={originalAdherence || originalScore} 
-                  after={currentAdherence} 
+                  label={t('scores.theme')} 
+                  before={originalTheme || originalScore} 
+                  after={currentTheme} 
+                />
+                <ScoreDelta 
+                  label={t('scores.technical')} 
+                  before={originalTechnical || originalScore} 
+                  after={currentTechnical} 
                 />
                 <ScoreDelta 
                   label={t('scores.aesthetic')} 
@@ -816,7 +834,7 @@ export const EnhancementFlow = ({
                   after={currentAesthetic} 
                 />
                 <ScoreDelta 
-                  label={t('scores.preservation')} 
+                  label={t('scores.preservation')}
                   before={originalPreservation || originalScore} 
                   after={currentPreservation} 
                 />

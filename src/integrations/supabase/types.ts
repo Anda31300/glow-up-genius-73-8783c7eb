@@ -76,6 +76,8 @@ export type Database = {
           final_aesthetic: number | null
           final_preservation: number | null
           final_score: number | null
+          final_technical: number | null
+          final_theme: number | null
           id: string
           image_url: string
           improved_images: Json | null
@@ -88,6 +90,8 @@ export type Database = {
           score_aesthetic: number | null
           score_original: number
           score_preservation: number | null
+          score_technical: number | null
+          score_theme: number | null
           selected_model: string | null
           sub_category: string
           user_id: string
@@ -105,6 +109,8 @@ export type Database = {
           final_aesthetic?: number | null
           final_preservation?: number | null
           final_score?: number | null
+          final_technical?: number | null
+          final_theme?: number | null
           id?: string
           image_url: string
           improved_images?: Json | null
@@ -117,6 +123,8 @@ export type Database = {
           score_aesthetic?: number | null
           score_original: number
           score_preservation?: number | null
+          score_technical?: number | null
+          score_theme?: number | null
           selected_model?: string | null
           sub_category: string
           user_id: string
@@ -134,6 +142,8 @@ export type Database = {
           final_aesthetic?: number | null
           final_preservation?: number | null
           final_score?: number | null
+          final_technical?: number | null
+          final_theme?: number | null
           id?: string
           image_url?: string
           improved_images?: Json | null
@@ -146,6 +156,8 @@ export type Database = {
           score_aesthetic?: number | null
           score_original?: number
           score_preservation?: number | null
+          score_technical?: number | null
+          score_theme?: number | null
           selected_model?: string | null
           sub_category?: string
           user_id?: string
@@ -163,39 +175,51 @@ export type Database = {
       image_analysis_cache: {
         Row: {
           advice: string
+          aesthetic_appeal: number | null
           category: string
           created_at: string | null
           derivatives: Json | null
           explanation: string
           id: string
+          identity_preservation: number | null
           image_hash: string
           language: string
           score: number
           sub_category: string
+          technical_quality: number | null
+          theme_relevance: number | null
         }
         Insert: {
           advice: string
+          aesthetic_appeal?: number | null
           category: string
           created_at?: string | null
           derivatives?: Json | null
           explanation: string
           id?: string
+          identity_preservation?: number | null
           image_hash: string
           language?: string
           score: number
           sub_category: string
+          technical_quality?: number | null
+          theme_relevance?: number | null
         }
         Update: {
           advice?: string
+          aesthetic_appeal?: number | null
           category?: string
           created_at?: string | null
           derivatives?: Json | null
           explanation?: string
           id?: string
+          identity_preservation?: number | null
           image_hash?: string
           language?: string
           score?: number
           sub_category?: string
+          technical_quality?: number | null
+          theme_relevance?: number | null
         }
         Relationships: []
       }
