@@ -242,7 +242,6 @@ export type Database = {
           id: string
           language: string
           ratings_this_month: number
-          role: Database["public"]["Enums"]["user_role"]
           subscription_status: Database["public"]["Enums"]["subscription_status"]
           updated_at: string
           username: string
@@ -256,7 +255,6 @@ export type Database = {
           id: string
           language?: string
           ratings_this_month?: number
-          role?: Database["public"]["Enums"]["user_role"]
           subscription_status?: Database["public"]["Enums"]["subscription_status"]
           updated_at?: string
           username: string
@@ -270,7 +268,6 @@ export type Database = {
           id?: string
           language?: string
           ratings_this_month?: number
-          role?: Database["public"]["Enums"]["user_role"]
           subscription_status?: Database["public"]["Enums"]["subscription_status"]
           updated_at?: string
           username?: string
@@ -321,11 +318,42 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["user_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       is_admin: {
         Args: { user_id: string }
         Returns: boolean

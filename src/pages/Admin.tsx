@@ -38,15 +38,15 @@ const Admin = () => {
     }
 
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single();
+      // ✅ Use secure server-side role checking
+      const { data, error } = await supabase.rpc('has_role', {
+        _user_id: user.id,
+        _role: 'admin'
+      });
 
       if (error) throw error;
 
-      if (data.role !== 'admin') {
+      if (!data) {
         toast.error("Accès refusé : Admin uniquement");
         navigate("/");
         return;

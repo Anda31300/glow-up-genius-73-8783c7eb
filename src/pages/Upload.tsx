@@ -40,16 +40,26 @@ const Upload = () => {
     if (!user) return;
     
     try {
-      const { data, error } = await supabase
+      // Load credits from profiles
+      const { data: profileData, error: profileError } = await supabase
         .from('profiles')
-        .select('credits, role')
+        .select('credits')
         .eq('id', user.id)
         .single();
 
-      if (error) throw error;
+      if (profileError) throw profileError;
 
-      setUserCredits(data.credits);
-      setIsAdmin(data.role === 'admin');
+      setUserCredits(profileData.credits);
+
+      // Check admin status using secure function
+      const { data: isAdminData, error: adminError } = await supabase.rpc('has_role', {
+        _user_id: user.id,
+        _role: 'admin'
+      });
+
+      if (adminError) throw adminError;
+      
+      setIsAdmin(isAdminData || false);
     } catch (error) {
       console.error('Error loading profile:', error);
     }

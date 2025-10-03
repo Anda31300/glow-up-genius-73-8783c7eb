@@ -25,18 +25,32 @@ const Profile = () => {
   const loadProfile = async () => {
     if (!user) return;
     
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single();
+    // Load profile and roles
+    const [profileResult, rolesResult] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single(),
+      supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+    ]);
 
-    if (error) {
-      console.error('Error loading profile:', error);
+    if (profileResult.error) {
+      console.error('Error loading profile:', profileResult.error);
       return;
     }
 
-    setProfile(data);
+    // Combine profile with roles
+    const profileWithRoles = {
+      ...profileResult.data,
+      roles: rolesResult.data?.map(r => r.role) || [],
+      role: rolesResult.data?.[0]?.role || 'user' // For compatibility
+    };
+
+    setProfile(profileWithRoles);
   };
 
   const handleSignOut = async () => {

@@ -20,13 +20,26 @@ const UsersManagement = () => {
 
   const loadUsers = async () => {
     try {
-      const { data, error } = await supabase
+      // Join profiles with user_roles to fetch user roles securely
+      const { data: profiles, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select(`
+          *,
+          user_roles (
+            role
+          )
+        `)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setUsers(data || []);
+
+      // Transform to include role for compatibility
+      const usersWithRoles = (profiles as any[])?.map((p: any) => ({
+        ...p,
+        role: (p.user_roles as any[])?.[0]?.role || 'user'
+      })) || [];
+
+      setUsers(usersWithRoles);
     } catch (error) {
       console.error('Error loading users:', error);
       toast.error("Erreur lors du chargement des utilisateurs");
@@ -37,12 +50,25 @@ const UsersManagement = () => {
 
   const updateUserRole = async (userId: string, newRole: "admin" | "user") => {
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ role: newRole })
-        .eq('id', userId);
+      // Delete all existing roles for this user
+      const { error: deleteError } = await supabase
+        .from('user_roles')
+        .delete()
+        .eq('user_id', userId);
+      
+      if (deleteError) throw deleteError;
 
-      if (error) throw error;
+      // Insert the new role
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error: insertError } = await supabase
+        .from('user_roles')
+        .insert({
+          user_id: userId,
+          role: newRole,
+          assigned_by: user?.id
+        });
+
+      if (insertError) throw insertError;
       
       toast.success("Rôle mis à jour");
       loadUsers();
