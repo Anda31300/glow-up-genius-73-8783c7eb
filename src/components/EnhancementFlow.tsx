@@ -1,11 +1,21 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { Loader2, TrendingDown, Minus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface EnhancementFlowProps {
   historyId: string;
@@ -40,6 +50,8 @@ export const EnhancementFlow = ({
   const [currentAdvice, setCurrentAdvice] = useState(advice);
   const [currentExplanation, setCurrentExplanation] = useState("");
   const [generationProgress, setGenerationProgress] = useState<{ current: number; total: number } | null>(null);
+  const [showRegressionDialog, setShowRegressionDialog] = useState(false);
+  const [pendingRegressionData, setPendingRegressionData] = useState<any>(null);
 
   const MAX_ITERATIONS = 5;
 
@@ -201,6 +213,26 @@ export const EnhancementFlow = ({
     console.log("✅ Analysis data received:", analysisData);
     const newScore = analysisData.score;
     console.log("📊 New score:", newScore, "Previous score:", currentScore);
+
+    // Check if score improved
+    const scoreImproved = newScore > currentScore;
+    const scoreStagnated = newScore === currentScore;
+
+    if (!scoreImproved) {
+      console.log("⚠️ Score did not improve. Showing regression dialog...");
+      
+      // Store pending data for later processing
+      setPendingRegressionData({
+        image,
+        analysisData,
+        newScore,
+      });
+      
+      // Show the dialog
+      setShowRegressionDialog(true);
+      return; // Exit early, wait for user choice
+    }
+
       const newAdvice = analysisData.advice || currentAdvice;
       const newExplanation = analysisData.explanation || "";
       const newIteration = iterationCount + 1;
@@ -386,6 +418,129 @@ export const EnhancementFlow = ({
     }
   };
 
+  const handleContinueAnyway = async () => {
+    console.log("✅ User chose to continue anyway. Keeping credits deducted.");
+    setShowRegressionDialog(false);
+    
+    if (!pendingRegressionData) return;
+    
+    const { image, analysisData, newScore } = pendingRegressionData;
+    const newAdvice = analysisData.advice || currentAdvice;
+    const newExplanation = analysisData.explanation || "";
+    const newIteration = iterationCount + 1;
+
+    setCurrentScore(newScore);
+    setCurrentAdvice(newAdvice);
+    setCurrentExplanation(newExplanation);
+    setSelectedImage(image.url);
+    setSelectedModel(image.model);
+    setIterationCount(newIteration);
+    setIterationScores(prev => [...prev, newScore]);
+    setEnhancedImages([]);
+
+    // Generate improvements summary
+    console.log("Generating improvements summary...");
+    const { data: summaryData, error: summaryError } = await supabase.functions.invoke('summarize-improvements', {
+      body: {
+        originalImageUrl,
+        enhancedImageUrl: image.url,
+        category,
+        language
+      }
+    });
+
+    const improvementsSummary = summaryError ? null : summaryData?.summary;
+    if (summaryError) {
+      console.error("Error generating summary:", summaryError);
+    } else {
+      console.log("Improvements summary generated:", improvementsSummary);
+    }
+
+    // Update history
+    const newIterationScores = [...iterationScores, newScore];
+    const updateData: any = {
+      chosen_improved_url: image.url,
+      final_score: newScore,
+      advice: newAdvice,
+      explanation: newExplanation,
+      selected_model: image.model,
+      enhancement_iterations: newIteration,
+      iteration_scores: newIterationScores,
+    };
+
+    if (improvementsSummary) {
+      updateData.improvements_summary = improvementsSummary;
+    }
+
+    const { data: updatedRow, error: updateError } = await supabase
+      .from('history')
+      .update(updateData)
+      .eq('id', historyId)
+      .select('*')
+      .maybeSingle();
+
+    if (updateError) {
+      console.error('History update failed (full payload):', updateError);
+      const { error: minimalErr } = await supabase
+        .from('history')
+        .update({ chosen_improved_url: image.url, final_score: newScore, selected_model: image.model })
+        .eq('id', historyId);
+      if (minimalErr) {
+        console.error('History minimal update also failed:', minimalErr);
+        toast.error(t('beforeAfter.errors.loadFailed'));
+      }
+    }
+
+    toast.success(`${t('upload.result.score')}: ${newScore}/10`);
+
+    // Check if done
+    if (newScore === 10 || newIteration >= MAX_ITERATIONS) {
+      navigate(`/before-after?id=${historyId}`);
+      onComplete({
+        finalImage: image.url,
+        finalScore: newScore,
+        originalScore,
+        iterations: newIteration,
+        scores: [...iterationScores, newScore],
+        historyId,
+      });
+    }
+
+    setPendingRegressionData(null);
+  };
+
+  const handleRetryWithRefund = async () => {
+    console.log("🔄 User chose to retry. Initiating refund...");
+    
+    try {
+      const { data: refundData, error: refundError } = await supabase.functions.invoke('refund-credits', {
+        body: { amount: 10 }
+      });
+
+      if (refundError) {
+        console.error("❌ Refund error:", refundError);
+        toast.error("Erreur lors du remboursement. Contactez le support.");
+      } else {
+        console.log("✅ Refund successful. New balance:", refundData.newBalance);
+        toast.success(
+          "💰 Vos 10 crédits ont été remboursés automatiquement.",
+          {
+            duration: 5000,
+            description: "Vous pouvez maintenant réessayer de générer de nouvelles améliorations."
+          }
+        );
+      }
+    } catch (refundErr) {
+      console.error("❌ Refund exception:", refundErr);
+      toast.error("Erreur lors du remboursement. Contactez le support.");
+    }
+    
+    // Reset state to allow retry
+    setShowRegressionDialog(false);
+    setPendingRegressionData(null);
+    setEnhancedImages([]);
+  };
+
   const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;
 
   return (
@@ -523,6 +678,73 @@ export const EnhancementFlow = ({
           </div>
         </Card>
       )}
+
+      {/* Regression Dialog */}
+      <AlertDialog open={showRegressionDialog} onOpenChange={setShowRegressionDialog}>
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              {pendingRegressionData?.newScore < currentScore ? (
+                <>
+                  <TrendingDown className="w-5 h-5 text-destructive" />
+                  Régression détectée
+                </>
+              ) : (
+                <>
+                  <Minus className="w-5 h-5 text-warning" />
+                  Stagnation détectée
+                </>
+              )}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-3 text-left">
+              <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
+                <span className="text-sm text-muted-foreground">Score précédent</span>
+                <span className="text-lg font-bold">{currentScore}/10</span>
+              </div>
+              <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
+                <span className="text-sm text-muted-foreground">Nouveau score</span>
+                <span className={`text-lg font-bold ${
+                  pendingRegressionData?.newScore < currentScore 
+                    ? 'text-destructive' 
+                    : 'text-warning'
+                }`}>
+                  {pendingRegressionData?.newScore}/10
+                </span>
+              </div>
+              
+              <div className="pt-2 space-y-2">
+                <p className="text-sm">
+                  {pendingRegressionData?.newScore < currentScore 
+                    ? "Le score a diminué par rapport à l'itération précédente."
+                    : "Le score n'a pas progressé par rapport à l'itération précédente."
+                  }
+                </p>
+                <p className="text-sm font-medium">
+                  Vous avez deux options :
+                </p>
+                <ul className="text-sm space-y-1 list-disc list-inside">
+                  <li><strong>Continuer quand même</strong> : Accepter cette image et conserver les 10 crédits déduits</li>
+                  <li><strong>Réessayer</strong> : Rejeter cette image, être remboursé de 10 crédits, et générer de nouvelles variantes</li>
+                </ul>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+            <AlertDialogCancel 
+              onClick={handleRetryWithRefund}
+              className="sm:w-1/2"
+            >
+              🔄 Réessayer (remboursé)
+            </AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleContinueAnyway}
+              className="sm:w-1/2"
+            >
+              ✅ Continuer quand même
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

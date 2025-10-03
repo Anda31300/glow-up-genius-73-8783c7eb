@@ -128,6 +128,22 @@ serve(async (req) => {
       ? advicePoints.map((point: string, idx: number) => `${idx + 1}. ${point}`).join('\n')
       : '1. Améliorer la netteté\n2. Optimiser la luminosité et le contraste\n3. Respecter le focus défini';
 
+    // Extract validated improvements from history if available
+    let validatedImprovements = '';
+    if (historyId && !isFirstIteration) {
+      console.log('[enhance-image] Fetching validated improvements from history:', historyId);
+      const { data: historyData } = await supabase
+        .from('history')
+        .select('improvements_summary')
+        .eq('id', historyId)
+        .maybeSingle();
+      
+      if (historyData?.improvements_summary) {
+        validatedImprovements = `\n\n✅ AMÉLIORATIONS DÉJÀ VALIDÉES (À PRÉSERVER ABSOLUMENT) :\n${historyData.improvements_summary}\n\nCes améliorations ont déjà été validées et DOIVENT être conservées dans toutes les itérations suivantes.\n`;
+        console.log('[enhance-image] Found validated improvements:', validatedImprovements);
+      }
+    }
+
     const basePrompt = `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
 🚨 RÈGLE ABSOLUE - NON NÉGOCIABLE 🚨
@@ -136,11 +152,14 @@ PRÉSERVATION DE L'IDENTITÉ :
 • Si c'est un OBJET : la forme, le type, les caractéristiques DOIVENT rester les MÊMES
 • Si c'est un ANIMAL : l'espèce, l'apparence DOIVENT être PRÉSERVÉES
 • Le sujet doit être IMMÉDIATEMENT RECONNAISSABLE comme étant exactement la même personne/objet/animal
+${validatedImprovements}
+🎯 OBJECTIF STRICT : Chaque amélioration doit être PROGRESSIVE et améliorer le SCORE.
+Le score doit AUGMENTER à chaque itération. Si tu ne peux pas améliorer significativement le score, n'applique AUCUNE modification et conserve l'image telle quelle.
 
 FOCUS PRINCIPAL: ${subCategory}
 → Toutes les modifications doivent cibler EXCLUSIVEMENT ce focus. N'altère pas les zones hors focus.
 
-📋 CONSEILS À APPLIQUER :
+📋 NOUVEAUX CONSEILS À APPLIQUER :
 ${structuredInstructions}
 
 🎯 MODIFICATIONS AUTORISÉES :
@@ -155,6 +174,7 @@ ${structuredInstructions}
 • Remplacer le sujet par une autre personne/objet
 • Modifier l'IDENTITÉ ou l'APPARENCE FONDAMENTALE
 • Créer un visage ou un corps différent
+• Régresser sur des améliorations déjà validées
 
 ✅ EXEMPLES CORRECTS :
 • "Rendre plus dynamique" → Ajuste légèrement la posture (SANS changer le visage ou le corps)
@@ -163,7 +183,7 @@ ${structuredInstructions}
 • "Meilleure composition" → Recadrage léger, ajustement de l'équilibre
 
 🎨 PRINCIPE CLÉ :
-Applique les conseils de manière visible pour améliorer la qualité, MAIS préserve ABSOLUMENT l'identité du sujet. Une personne doit rester la même personne, un objet doit rester le même objet.`;
+Applique les conseils de manière visible pour améliorer la qualité et le SCORE, MAIS préserve ABSOLUMENT l'identité du sujet ET les améliorations déjà validées.`;
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
@@ -465,6 +485,22 @@ Applique les conseils de manière visible pour améliorer la qualité, MAIS pré
               model: img.model
             });
             console.log(`Using base64 fallback for ${img.name}`);
+          }
+        }
+
+        // Deduct credits only after successful generation and upload
+        if (!isAdmin && uploadedImages.length > 0) {
+          console.log(`[enhance-image] Deducting ${creditsNeeded} credits from user ${user.id}`);
+          const { error: creditError } = await supabase
+            .from('profiles')
+            .update({ credits: profile.credits - creditsNeeded })
+            .eq('id', user.id);
+          
+          if (creditError) {
+            console.error('[enhance-image] Failed to deduct credits:', creditError);
+            // Don't throw - generation succeeded, just log the issue
+          } else {
+            console.log(`[enhance-image] Credits deducted successfully. New balance: ${profile.credits - creditsNeeded}`);
           }
         }
 

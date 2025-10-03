@@ -17,3 +17,6 @@ verify_jwt = true
 
 [functions.validate-improvements]
 verify_jwt = false
+
+[functions.refund-credits]
+verify_jwt = true
