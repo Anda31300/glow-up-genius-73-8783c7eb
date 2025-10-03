@@ -12,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, category, subCategory, advice, isFirstIteration, selectedModel, historyId, language } = await req.json();
+    const { imageBase64, category, subCategory, advice, dynamicPrompt, isFirstIteration, selectedModel, historyId, language } = await req.json();
     
     if (!imageBase64) {
       return new Response(
@@ -617,7 +617,10 @@ serve(async (req) => {
           contrast: '+25-35%',
         };
 
-    const basePrompt = `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
+    // Construire le prompt avec le focus dynamique si présent
+    let fullPrompt = dynamicPrompt ? `${dynamicPrompt}\n\n` : '';
+    
+    fullPrompt += `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
 🚨 RÈGLE ABSOLUE - NON NÉGOCIABLE 🚨
 PRÉSERVATION DE L'IDENTITÉ :
@@ -701,7 +704,7 @@ Applique les conseils de manière AUDACIEUSE et VISIBLE. L'image modifiée doit 
                 {
                   role: 'user',
                   content: [
-                    { type: 'text', text: basePrompt },
+                    { type: 'text', text: fullPrompt },
                     { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
                   ]
                 }

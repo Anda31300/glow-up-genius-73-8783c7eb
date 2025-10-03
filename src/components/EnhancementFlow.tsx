@@ -17,6 +17,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
+import {
+  ScoreHistory,
+  AdaptiveGoal,
+  calculateAdaptiveGoal,
+  generateDynamicPrompt
+} from "@/lib/adaptivePrompts";
+import { translations } from "@/lib/translations";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -70,6 +77,17 @@ export const EnhancementFlow = ({
   const [pendingRegressionData, setPendingRegressionData] = useState<any>(null);
   const [lastGeneratedVariants, setLastGeneratedVariants] = useState<any[]>([]);
   const [variantScores, setVariantScores] = useState<Map<number, any>>(new Map());
+  const [scoreHistory, setScoreHistory] = useState<ScoreHistory[]>([
+    {
+      iteration: 0,
+      theme: originalTheme || originalScore,
+      technical: originalTechnical || originalScore,
+      aesthetic: originalAesthetic || originalScore,
+      preservation: originalPreservation || originalScore,
+      final: originalScore
+    }
+  ]);
+  const [currentIterationFocus, setCurrentIterationFocus] = useState<AdaptiveGoal[] | null>(null);
 
   const MAX_ITERATIONS = 5;
 
@@ -103,10 +121,43 @@ export const EnhancementFlow = ({
 
   const generateEnhancements = async () => {
     setEnhancing(true);
+    setCurrentIterationFocus(null); // RESET du focus
     const expectedCount = iterationCount === 0 ? 4 : 2;
     setGenerationProgress({ current: 0, total: expectedCount });
     try {
       const isFirstIteration = iterationCount === 0;
+      
+      // ========== GÉNÉRATION DU PROMPT DYNAMIQUE ==========
+      let dynamicPrompt = "";
+      let adaptiveGoals: AdaptiveGoal[] | null = null;
+
+      if (iterationCount > 0 && scoreHistory.length >= 2) {
+        console.log('[AdaptiveSystem] Calculating adaptive goals...', scoreHistory);
+        
+        const t = translations[language].scores;
+        const labels = {
+          theme: t.theme,
+          technical: t.technical,
+          aesthetic: t.aesthetic,
+          preservation: t.preservation
+        };
+
+        adaptiveGoals = [
+          calculateAdaptiveGoal(scoreHistory, 'theme', labels),
+          calculateAdaptiveGoal(scoreHistory, 'technical', labels),
+          calculateAdaptiveGoal(scoreHistory, 'aesthetic', labels),
+          calculateAdaptiveGoal(scoreHistory, 'preservation', labels)
+        ];
+
+        dynamicPrompt = generateDynamicPrompt(adaptiveGoals, language);
+        console.log('[AdaptiveSystem] Dynamic prompt:', dynamicPrompt);
+
+        // Stocker pour affichage UI (uniquement critical + high)
+        setCurrentIterationFocus(
+          adaptiveGoals.filter(g => g.priority === 'critical' || g.priority === 'high')
+        );
+      }
+      
       let imageBase64: string;
       const toBase64FromUrl = async (url: string) => {
         const response = await fetch(url);
@@ -146,6 +197,7 @@ export const EnhancementFlow = ({
             category,
             subCategory,
             advice: currentAdvice,
+            dynamicPrompt,  // ← NOUVEAU
             isFirstIteration,
             selectedModel,
             historyId,
@@ -284,7 +336,10 @@ export const EnhancementFlow = ({
       toast.error(error.message || t('enhancement.errors.enhancementFailed'));
     } finally {
       setEnhancing(false);
-      setTimeout(() => setGenerationProgress(null), 2000);
+      setTimeout(() => {
+        setGenerationProgress(null);
+        setCurrentIterationFocus(null); // Nettoyer après 2s
+      }, 2000);
     }
   };
 
@@ -439,6 +494,19 @@ export const EnhancementFlow = ({
           toast.error(t('beforeAfter.errors.loadFailed'));
         }
       }
+
+      // Mettre à jour l'historique des scores
+      setScoreHistory(prev => [
+        ...prev,
+        {
+          iteration: iterationCount + 1,
+          theme: newTheme || currentTheme || originalTheme || newScore,
+          technical: newTechnical || currentTechnical || originalTechnical || newScore,
+          aesthetic: newAesthetic || currentAesthetic || originalAesthetic || newScore,
+          preservation: newPreservation || currentPreservation || originalPreservation || newScore,
+          final: newScore
+        }
+      ]);
 
       toast.success(`${t('upload.result.score')}: ${newScore}/10`);
 
@@ -744,6 +812,46 @@ export const EnhancementFlow = ({
             />
           </div>
 
+          {/* Focus de cette itération (pendant la génération) */}
+          {enhancing && currentIterationFocus && currentIterationFocus.length > 0 && (
+            <Card className="p-4 border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-secondary/5 mb-6">
+              <div className="space-y-3">
+                <h4 className="font-semibold text-center flex items-center justify-center gap-2 text-sm">
+                  🎯 {language === 'fr' ? 'Focus de cette itération' : 'This iteration focus'}
+                </h4>
+                
+                {currentIterationFocus.map(goal => (
+                  <div
+                    key={goal.factor}
+                    className={`rounded-lg border-l-4 p-3 ${
+                      goal.priority === 'critical'
+                        ? 'bg-red-50 border-red-500 dark:bg-red-950/20'
+                        : 'bg-yellow-50 border-yellow-500 dark:bg-yellow-950/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className={`font-semibold text-sm ${
+                        goal.priority === 'critical' ? 'text-red-700 dark:text-red-400' : 'text-yellow-700 dark:text-yellow-400'
+                      }`}>
+                        {goal.priority === 'critical' ? '🚨' : '⚡'} {goal.label}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground italic">{goal.rationale}</p>
+                  </div>
+                ))}
+                
+                {generationProgress && (
+                  <div className="text-center text-xs text-muted-foreground pt-2 border-t">
+                    {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total}
+                  </div>
+                )}
+              </div>
+            </Card>
+          )}
+
           <div className={`grid ${enhancedImages.length === 4 ? 'md:grid-cols-3' : 'md:grid-cols-3'} gap-4`}>
             <div className="space-y-2">
               <p className="text-sm font-medium text-center text-muted-foreground">{t('beforeAfter.before')}</p>
@@ -771,14 +879,14 @@ export const EnhancementFlow = ({
                     alt={`#${idx + 1}`}
                     className="w-full rounded-lg border-2 border-border group-hover:border-primary transition-smooth"
                   />
-                  {/* Score final sur chaque variante */}
-                  <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm shadow-lg">
+                  {/* Score final sur chaque variante - Cercle minimaliste */}
+                  <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm shadow-lg border border-primary/20">
                     {variantScores.get(idx) ? (
-                      <span className="font-bold">
-                        {variantScores.get(idx).final_score?.toFixed(1) || variantScores.get(idx).score?.toFixed(1)}/10
+                      <span className="font-bold text-primary">
+                        {(variantScores.get(idx)?.final_score ?? variantScores.get(idx)?.score ?? 0).toFixed(1)}/10
                       </span>
                     ) : (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin text-primary" />
                     )}
                   </div>
                 </div>

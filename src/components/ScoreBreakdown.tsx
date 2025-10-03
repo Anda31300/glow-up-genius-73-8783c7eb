@@ -134,22 +134,46 @@ interface ScoreDeltaProps {
 
 export const ScoreDelta = ({ label, before, after, color = "text-primary" }: ScoreDeltaProps) => {
   const delta = after - before;
-  const deltaPercent = ((delta / before) * 100).toFixed(1);
+  const deltaPercent = before > 0 ? ((delta / before) * 100).toFixed(1) : '0.0';
   const isImprovement = delta > 0;
   const isRegression = delta < 0;
 
+  // Mapper le label à sa couleur de barre
+  const barColorMap: Record<string, string> = {
+    'Thématique': 'from-indigo-400 to-indigo-600',
+    'Theme': 'from-indigo-400 to-indigo-600',
+    'Technique': 'from-blue-400 to-blue-600',
+    'Technical': 'from-blue-400 to-blue-600',
+    'Esthétique': 'from-purple-400 to-purple-600',
+    'Aesthetic': 'from-purple-400 to-purple-600',
+    'Préservation': 'from-green-400 to-green-600',
+    'Preservation': 'from-green-400 to-green-600',
+  };
+
+  const barGradient = barColorMap[label] || 'from-primary/50 to-primary';
+
   return (
-    <div className="flex items-center justify-between py-2 px-4 bg-card rounded-lg border">
-      <span className="text-sm font-medium">{label}</span>
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-muted-foreground">
-          {before.toFixed(1)} → {after.toFixed(1)}
-        </span>
-        <span className={`text-sm font-semibold ${
-          isImprovement ? 'text-green-600' : isRegression ? 'text-red-600' : 'text-muted-foreground'
-        }`}>
-          {isImprovement && '+'}{delta.toFixed(1)} ({isImprovement && '+'}{deltaPercent}%)
-        </span>
+    <div className="space-y-1 py-2 px-4 bg-card rounded-lg border">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium">{label}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted-foreground">
+            {before.toFixed(1)} → {after.toFixed(1)}
+          </span>
+          <span className={`text-sm font-semibold ${
+            isImprovement ? 'text-green-600' : isRegression ? 'text-red-600' : 'text-muted-foreground'
+          }`}>
+            {isImprovement && '+'}{delta.toFixed(1)} ({isImprovement && '+'}{deltaPercent}%)
+          </span>
+        </div>
+      </div>
+      
+      {/* Barre de progression colorée */}
+      <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+        <div 
+          className={`h-full bg-gradient-to-r ${barGradient} transition-all duration-500 ease-out`}
+          style={{ width: `${Math.min(100, (after / 10) * 100)}%` }}
+        />
       </div>
     </div>
   );
