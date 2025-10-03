@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import ProgressStepper from "@/components/ProgressStepper";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
+import { Progress } from "@/components/ui/progress";
 import {
   ScoreHistory,
   AdaptiveGoal,
@@ -902,24 +904,27 @@ export const EnhancementFlow = ({
 
   return (
     <div className="space-y-6">
-      {currentIterationFocus && currentIterationFocus.length > 0 && (
-        <Card className="p-4 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20">
-          <h4 className="font-semibold mb-3 flex items-center gap-2">
-            🎯 {language === 'fr' ? 'Améliorations recherchées' : 'Target Improvements'}
-          </h4>
-          <ul className="space-y-2 text-sm">
-            {currentIterationFocus.map(goal => (
-              <li key={goal.factor} className="flex items-start gap-2">
-                <span className="text-muted-foreground">-</span>
-                <span className={goal.priority === 'critical' ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}>
-                  {goal.priority === 'critical' ? '🚨' : '⚡'} <strong>{goal.label}</strong>: {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
-                  <span className="text-muted-foreground italic ml-2">({goal.rationale})</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+      <ProgressStepper currentStep={4} />
+      
+      <div className="animate-fade-in space-y-6">
+        {currentIterationFocus && currentIterationFocus.length > 0 && (
+          <Card className="p-4 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20 animate-scale-in">
+            <h4 className="font-semibold mb-3 flex items-center gap-2">
+              🎯 {language === 'fr' ? 'Améliorations recherchées' : 'Target Improvements'}
+            </h4>
+            <ul className="space-y-2 text-sm">
+              {currentIterationFocus.map(goal => (
+                <li key={goal.factor} className="flex items-start gap-2">
+                  <span className="text-muted-foreground">-</span>
+                  <span className={goal.priority === 'critical' ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}>
+                    {goal.priority === 'critical' ? '🚨' : '⚡'} <strong>{goal.label}</strong>: {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
+                    <span className="text-muted-foreground italic ml-2">({goal.rationale})</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
 
       {autoStart && enhancedImages.length === 0 && (
         <div className="space-y-4">
@@ -959,8 +964,21 @@ export const EnhancementFlow = ({
                   <span>{t('enhancement.generating')}</span>
                 </div>
                 {generationProgress && (
-                  <div className="text-sm text-muted-foreground">
-                    {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total} {t('enhancement.imagesText')}
+                  <div className="space-y-2 mt-4">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">
+                        {t('enhancement.generatingProgress')}
+                      </span>
+                      <span className="font-semibold text-primary">
+                        {generationProgress.current}/{generationProgress.total}
+                      </span>
+                    </div>
+                    
+                    {/* Visual progress bar */}
+                    <Progress 
+                      value={(generationProgress.current / generationProgress.total) * 100} 
+                      className="h-2"
+                    />
                   </div>
                 )}
               </>
@@ -1433,6 +1451,7 @@ export const EnhancementFlow = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </div>
     </div>
   );
 };

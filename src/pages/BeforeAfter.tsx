@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Logo from "@/components/Logo";
 import MobileNav from "@/components/MobileNav";
+import ProgressStepper from "@/components/ProgressStepper";
+import CreditsCounter from "@/components/CreditsCounter";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
@@ -211,19 +213,24 @@ useEffect(() => {
     || (lastGenerated && lastGenerated !== historyData?.image_url ? lastGenerated : undefined);
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-background pb-20 animate-fade-in">
       <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-lg border-b border-border">
-        <div className="container py-4 flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => navigate("/history")}
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <Logo />
+        <div className="container py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate("/history")}
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <Logo />
+          </div>
+          <CreditsCounter />
         </div>
       </header>
+
+      <ProgressStepper currentStep={5} />
 
       <main className="container py-8">
         <div className="max-w-4xl mx-auto space-y-8">

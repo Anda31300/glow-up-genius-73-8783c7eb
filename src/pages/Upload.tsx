@@ -4,6 +4,8 @@ import Logo from "@/components/Logo";
 import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
 import MobileNav from "@/components/MobileNav";
+import ProgressStepper from "@/components/ProgressStepper";
+import CreditsCounter from "@/components/CreditsCounter";
 import { EnhancementFlow } from "@/components/EnhancementFlow";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { Button } from "@/components/ui/button";
@@ -42,6 +44,7 @@ const Upload = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [currentTip, setCurrentTip] = useState(0);
 
   useEffect(() => {
     if (user) {
@@ -90,6 +93,17 @@ const Upload = () => {
       return () => clearTimeout(id);
     }
   }, [step, analyzing, t]);
+
+  // Rotating tips during analysis
+  useEffect(() => {
+    if (step !== 'analyzing') return;
+    const tips = t('upload.analyzing.tips');
+    if (!Array.isArray(tips)) return;
+    const interval = setInterval(() => {
+      setCurrentTip((prev) => (prev + 1) % tips.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [step, t]);
 
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
@@ -305,23 +319,35 @@ const Upload = () => {
   };
 
 
+  const getStepperStep = (): 1 | 2 | 3 | 4 | 5 => {
+    if (step === 'upload') return 1;
+    if (step === 'category') return 2;
+    if (step === 'analyzing') return 3;
+    return 3;
+  };
+
   return (
     <div className="min-h-screen bg-background pb-20">
       <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-lg border-b border-border">
-        <div className="container py-4 flex items-center gap-4">
-          {step !== 'upload' && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setStep(step === 'category' ? 'upload' : 'category')}
-              disabled={analyzing}
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-          )}
-          <Logo />
+        <div className="container py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {step !== 'upload' && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setStep(step === 'category' ? 'upload' : 'category')}
+                disabled={analyzing}
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            )}
+            <Logo />
+          </div>
+          <CreditsCounter />
         </div>
       </header>
+
+      {step !== 'upload' && <ProgressStepper currentStep={getStepperStep()} />}
       
       <main className="container py-8">
         <div className="text-center mb-8">
@@ -340,12 +366,19 @@ const Upload = () => {
         </div>
 
         {step === 'upload' && (
-          <UploadZone onUpload={handleImageUpload} />
+          <div className="animate-fade-in">
+            <UploadZone onUpload={handleImageUpload} />
+          </div>
         )}
 
         {step === 'category' && imageData && (
-          <div className="space-y-6">
-            <div className="max-w-md mx-auto">
+          <div className="space-y-6 animate-fade-in">
+            <div className="max-w-md mx-auto relative">
+              <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
+                <span className="text-xs font-semibold uppercase">
+                  {language === 'fr' ? '📷 Avant' : '📷 Before'}
+                </span>
+              </div>
               <img 
                 src={imageData} 
                 alt="Preview" 
@@ -357,7 +390,7 @@ const Upload = () => {
         )}
 
         {step === 'analyzing' && (
-          <Card className="max-w-2xl mx-auto p-12 text-center space-y-6">
+          <Card className="max-w-2xl mx-auto p-12 text-center space-y-6 animate-fade-in">
             <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto animate-pulse">
               <Sparkles className="w-10 h-10 text-primary" />
             </div>
@@ -367,15 +400,28 @@ const Upload = () => {
                 {t('upload.analyzing.description')} {category} {t('upload.analyzing.imageSuffix')}
               </p>
             </div>
+
+            {/* Dynamic micro-tip */}
+            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 min-h-[60px] flex items-center justify-center">
+              <p className="text-sm text-muted-foreground italic">
+                💡 {Array.isArray(t('upload.analyzing.tips')) ? (t('upload.analyzing.tips') as any)[currentTip] : ''}
+              </p>
+            </div>
+            
             <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
           </Card>
         )}
 
         {step === 'result' && result && (
-          <div className="max-w-2xl mx-auto space-y-6">
+          <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
             <Card className="p-8 space-y-6">
               {/* Image Originale */}
-              <div className="mb-6">
+              <div className="mb-6 relative">
+                <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
+                  <span className="text-xs font-semibold uppercase">
+                    {language === 'fr' ? '📷 Avant' : '📷 Before'}
+                  </span>
+                </div>
                 <h4 className="font-semibold mb-3">{t('upload.result.originalImage')}</h4>
                 <img 
                   src={imageData} 

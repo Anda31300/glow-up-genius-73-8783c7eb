@@ -57,6 +57,16 @@ export const translations = {
         title: 'AI Analysis in Progress',
         description: 'Our AI is carefully analyzing your',
         imageSuffix: 'image...',
+        tips: [
+          "Our AI examines composition, lighting, and clarity in detail...",
+          "We're analyzing colors, contrast, and visual harmony...",
+          "Checking technical quality: sharpness, noise, and exposure...",
+          "Evaluating aesthetic appeal and emotional impact...",
+          "Comparing with thousands of similar high-quality images...",
+          "Identifying areas for potential improvement...",
+          "Our neural networks are processing your image...",
+          "Almost there! Finalizing the analysis..."
+        ]
       },
       result: {
         score: 'Score',
@@ -306,6 +316,13 @@ export const translations = {
         saturation: 'Saturation',
       },
     },
+    stepper: {
+      upload: "Upload",
+      category: "Category",
+      analysis: "Analysis",
+      enhance: "Enhance",
+      compare: "Compare"
+    },
     scores: {
       theme: 'Theme Relevance',
       technical: 'Technical Quality',
@@ -385,6 +402,16 @@ export const translations = {
         title: 'Analyse IA en Cours',
         description: 'Notre IA analyse soigneusement votre image de',
         imageSuffix: '...',
+        tips: [
+          "Notre IA examine la composition, l'éclairage et la netteté en détail...",
+          "Nous analysons les couleurs, le contraste et l'harmonie visuelle...",
+          "Vérification de la qualité technique : netteté, bruit et exposition...",
+          "Évaluation de l'attrait esthétique et de l'impact émotionnel...",
+          "Comparaison avec des milliers d'images similaires de haute qualité...",
+          "Identification des zones d'amélioration potentielles...",
+          "Nos réseaux de neurones traitent votre image...",
+          "Presque terminé ! Finalisation de l'analyse..."
+        ]
       },
       result: {
         score: 'Score',
@@ -633,6 +660,13 @@ export const translations = {
         composition: 'Composition',
         saturation: 'Saturation',
       },
+    },
+    stepper: {
+      upload: "Upload",
+      category: "Catégorie",
+      analysis: "Analyse",
+      enhance: "Amélioration",
+      compare: "Comparaison"
     },
     scores: {
       theme: 'Pertinence Thématique',
