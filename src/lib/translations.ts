@@ -163,6 +163,10 @@ export const translations = {
       validateButton: 'Validate Final Image',
       maxIterations: 'Maximum iterations reached',
       perfectScore: 'Perfect score achieved!',
+      explanationTitle: 'Score Explanation',
+      nextAdviceTitle: 'Priority Advice for Next Iteration',
+      noExplanation: 'No explanation available for this iteration.',
+      noAdvice: 'No advice available for this iteration.',
       errors: {
         enhancementFailed: 'Enhancement failed',
         analysisFailed: 'Analysis failed',
@@ -314,6 +318,12 @@ export const translations = {
       preservationTooltip: 'Identity preservation of subjects/objects',
       preservationComparativeTooltip: 'Identity preservation compared to the starting picture',
       weightedFormula: '(Theme × 15%) + (Tech × 20%) + (Aesthetic × 25%) + (Preservation × 40%)',
+      short: {
+        theme: 'T',
+        technical: 'Tech',
+        aesthetic: 'Esth',
+        preservation: 'Prsrv',
+      },
     },
   },
   fr: {
@@ -477,6 +487,10 @@ export const translations = {
       continueButton: 'Continuer l\'Amélioration',
       validateButton: 'Valider l\'Image Finale',
       maxIterations: 'Nombre maximum d\'itérations atteint',
+      explanationTitle: 'Explication de la note',
+      nextAdviceTitle: 'Conseils prioritaires pour la prochaine itération',
+      noExplanation: 'Aucune explication disponible pour cette itération.',
+      noAdvice: 'Aucun conseil disponible pour cette itération.',
       perfectScore: 'Score parfait atteint !',
       errors: {
         enhancementFailed: 'Échec de l\'amélioration',
@@ -629,6 +643,12 @@ export const translations = {
       preservationTooltip: 'Préservation de l\'identité des sujets/objets',
       preservationComparativeTooltip: 'Préservation de l\'identité par rapport à la photo de départ',
       weightedFormula: '(Thème × 15%) + (Tech × 20%) + (Esthét × 25%) + (Préserv × 40%)',
+      short: {
+        theme: 'T',
+        technical: 'Tech',
+        aesthetic: 'Esth',
+        preservation: 'Prsrv',
+      },
     },
   },
   es: {

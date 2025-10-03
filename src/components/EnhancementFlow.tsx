@@ -977,7 +977,7 @@ export const EnhancementFlow = ({
               }
               {iterationCount > 0 && currentScore !== null && (
                 <span className="block text-sm text-muted-foreground mt-1">
-                  Score: {currentScore.toFixed(1)}/100
+                  Score: {currentScore.toFixed(1)}/10
                 </span>
               )}
             </h4>
@@ -1052,6 +1052,32 @@ export const EnhancementFlow = ({
                       <Loader2 className="w-4 h-4 animate-spin text-primary" />
                     )}
                   </div>
+                  
+                  {/* Sub-scores chips */}
+                  {variantScores.get(idx) && (
+                    <div className="absolute bottom-2 left-2 right-2 flex gap-1 flex-wrap">
+                      {variantScores.get(idx)?.score_theme !== undefined && (
+                        <div className="bg-background/95 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-primary/20">
+                          {t('scores.short.theme')}: {variantScores.get(idx).score_theme.toFixed(1)}
+                        </div>
+                      )}
+                      {variantScores.get(idx)?.score_technical !== undefined && (
+                        <div className="bg-background/95 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-primary/20">
+                          {t('scores.short.technical')}: {variantScores.get(idx).score_technical.toFixed(1)}
+                        </div>
+                      )}
+                      {variantScores.get(idx)?.score_aesthetic !== undefined && (
+                        <div className="bg-background/95 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-primary/20">
+                          {t('scores.short.aesthetic')}: {variantScores.get(idx).score_aesthetic.toFixed(1)}
+                        </div>
+                      )}
+                      {variantScores.get(idx)?.score_preservation !== undefined && (
+                        <div className="bg-background/95 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-primary/20">
+                          {t('scores.short.preservation')}: {variantScores.get(idx).score_preservation.toFixed(1)}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
                 {analyzing && (
                   <div className="flex items-center justify-center">
@@ -1101,6 +1127,45 @@ export const EnhancementFlow = ({
                   after={currentPreservation ?? originalScore}
                 />
               </div>
+            )}
+
+            {/* Explication de la note */}
+            {currentExplanation && (
+              <Card className="p-4 bg-muted/50 border-primary/20 mb-4">
+                <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                  📝 {t('enhancement.explanationTitle')}
+                </h5>
+                <div className="text-sm text-muted-foreground space-y-1">
+                  {currentExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
+                    <p key={idx} className="leading-relaxed">
+                      {line.trim().startsWith('-') || line.trim().startsWith('•') 
+                        ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
+                        : line.trim()
+                      }
+                    </p>
+                  ))}
+                </div>
+              </Card>
+            )}
+
+            {/* Conseils prioritaires pour la prochaine itération */}
+            {currentAdvice && (
+              <Card className="p-4 bg-primary/5 border-primary/30 mb-4">
+                <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                  💡 {t('enhancement.nextAdviceTitle')}
+                </h5>
+                <div className="text-sm space-y-1">
+                  {currentAdvice.split('\n').filter(line => line.trim()).map((line, idx) => {
+                    const cleaned = line.trim().replace(/^\d+[\.)]\s*/, '').replace(/^[-•]\s*/, '');
+                    return (
+                      <div key={idx} className="flex gap-2 leading-relaxed">
+                        <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
+                        <span>{cleaned}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
             )}
 
             <div className="flex justify-between items-center pt-2">
