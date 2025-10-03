@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Loader2, TrendingDown, Minus } from "lucide-react";
@@ -7,6 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import ProgressStepper from "@/components/ProgressStepper";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -64,6 +65,7 @@ export const EnhancementFlow = ({
 }: EnhancementFlowProps) => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
+  const selectedImageRef = useRef<HTMLDivElement>(null);
   
   // Early validation of required props
   const hasRequiredProps = historyId && originalImageUrl && category;
@@ -517,6 +519,14 @@ export const EnhancementFlow = ({
       setIterationCount(newIteration);
       setIterationScores(prev => [...prev, newScore]);
       setEnhancedImages([]);
+
+      // Scroll vers le haut après sélection
+      setTimeout(() => {
+        selectedImageRef.current?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start' 
+        });
+      }, 100);
 
       // Generate improvements summary by comparing original and enhanced images
       console.log("Generating improvements summary...");
@@ -1183,19 +1193,41 @@ export const EnhancementFlow = ({
       )}
 
       {selectedImage && enhancedImages.length === 0 && (
-        <Card className="p-6">
-          <h4 className="font-semibold mb-4">{t('enhancement.selectedImage')}</h4>
-          <div className="space-y-4">
-            <img
-              src={selectedImage}
-              alt="Selected"
-              className="w-full rounded-lg border-2 border-primary"
-            />
-
-            {/* Visualisation des zones + Évolution des scores intelligents */}
-            {iterationCount > 0 && (
-              <div className="space-y-4 mb-4">
-                {/* Zone Visualization */}
+        <Card ref={selectedImageRef} className="p-6">
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsTrigger value="overview">🎯 {t('enhancement.tabOverview')}</TabsTrigger>
+              <TabsTrigger value="details">📊 {t('enhancement.tabDetails')}</TabsTrigger>
+            </TabsList>
+            
+            {/* TAB 1: Vue d'ensemble */}
+            <TabsContent value="overview" className="space-y-4">
+              {/* Compteurs en haut */}
+              <div className="flex justify-between items-center bg-muted/50 p-3 rounded-lg">
+                <div>
+                  <p className="text-xs text-muted-foreground">{t('enhancement.iteration')}</p>
+                  <p className="text-xl font-bold">{iterationCount}/5</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground">{t('upload.result.score')}</p>
+                  <p className="text-xl font-bold text-primary">{currentScore.toFixed(1)}/10</p>
+                </div>
+              </div>
+              
+              {/* Image sélectionnée */}
+              <div>
+                <h4 className="text-sm font-semibold mb-2 text-center">
+                  {iterationCount === 0 ? t('upload.result.originalImage') : t('enhancement.selectedImage')}
+                </h4>
+                <img 
+                  src={iterationCount === 0 ? originalImageUrl : selectedImage} 
+                  alt="Selected" 
+                  className="w-full rounded-lg border-2 border-primary"
+                />
+              </div>
+              
+              {/* ZoneVisualization */}
+              {iterationCount > 0 && (
                 <ZoneVisualization
                   currentScore={currentScore}
                   currentTheme={currentTheme}
@@ -1204,133 +1236,10 @@ export const EnhancementFlow = ({
                   currentPreservation={currentPreservation}
                   goals={currentIterationFocus || []}
                 />
-                
-                <h5 className="text-sm font-semibold text-center text-muted-foreground">
-                  {t('scores.evolution')}
-                </h5>
-                <ScoreDelta 
-                  label={t('scores.theme')}
-                  before={iterationCount === 1 ? (originalTheme ?? originalScore) : (previousTheme ?? currentTheme ?? originalScore)}
-                  after={currentTheme ?? originalScore}
-                />
-                <ScoreDelta 
-                  label={t('scores.technical')}
-                  before={iterationCount === 1 ? (originalTechnical ?? originalScore) : (previousTechnical ?? currentTechnical ?? originalScore)}
-                  after={currentTechnical ?? originalScore}
-                />
-                <ScoreDelta 
-                  label={t('scores.aesthetic')}
-                  before={iterationCount === 1 ? (originalAesthetic ?? originalScore) : (previousAesthetic ?? currentAesthetic ?? originalScore)}
-                  after={currentAesthetic ?? originalScore}
-                />
-                <ScoreDelta 
-                  label={t('scores.preservation')}
-                  before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
-                  after={currentPreservation ?? originalScore}
-                />
-              </div>
-            )}
-
-            {/* Explication de la note */}
-            {currentExplanation && (
-              <Card className="p-4 bg-muted/50 border-primary/20 mb-4">
-                <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                  📝 {t('enhancement.explanationTitle')}
-                </h5>
-                <div className="text-sm text-muted-foreground space-y-1">
-                  {currentExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
-                    <p key={idx} className="leading-relaxed">
-                      {line.trim().startsWith('-') || line.trim().startsWith('•') 
-                        ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
-                        : line.trim()
-                      }
-                    </p>
-                  ))}
-                </div>
-              </Card>
-            )}
-
-            {/* Conseils prioritaires pour la prochaine itération */}
-            {currentAdvice && (
-              <Card className="p-4 bg-primary/5 border-primary/30 mb-4">
-                <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                  💡 {t('enhancement.nextAdviceTitle')}
-                </h5>
-                <div className="text-sm space-y-1">
-                  {(() => {
-                    // Fonction robuste de parsing des conseils
-                    const parseAdvice = (advice: string): string[] => {
-                      if (!advice) return [];
-                      
-                      // Nettoyer TOUS les caractères Unicode invisibles d'abord
-                      const sanitized = sanitizeAiText(advice);
-                      
-                      // Séparer par sauts de ligne
-                      let lines = sanitized.split('\n').map(l => l.trim()).filter(l => l);
-                      
-                      // Si déjà numéroté correctement (1., 2., etc.)
-                      if (lines.some(l => /^\d+\.\s/.test(l))) {
-                        return lines.map(l => l.replace(/^\d+\.\s*/, '').trim());
-                      }
-                      
-                      // Si tirets ou puces
-                      if (lines.some(l => /^[-•]\s/.test(l))) {
-                        return lines.map(l => l.replace(/^[-•]\s*/, '').trim());
-                      }
-                      
-                      // Si une seule ligne longue (>150 chars), découper par phrases
-                      if (lines.length === 1 && lines[0].length > 150) {
-                        const sentences = lines[0]
-                          .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
-                          .map(s => s.trim())
-                          .filter(s => s.length > 10)
-                          .map(s => s.endsWith('.') ? s : s + '.');
-                        
-                        // Retourner les phrases si on a réussi à en trouver plusieurs
-                        if (sentences.length > 1) {
-                          return sentences;
-                        }
-                      }
-                      
-                      // Par défaut, retourner les lignes telles quelles
-                      return lines.length > 0 ? lines : [sanitized];
-                    };
-                    
-                    const adviceItems = parseAdvice(currentAdvice);
-                    
-                    // Fallback gracieux si le parsing échoue complètement
-                    if (adviceItems.length === 0) {
-                      return (
-                        <div className="text-sm text-muted-foreground italic whitespace-pre-line">
-                          {currentAdvice}
-                        </div>
-                      );
-                    }
-                    
-                    return adviceItems.map((item, idx) => (
-                      <div key={idx} className="flex gap-2 leading-relaxed">
-                        <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
-                        <span>{item}</span>
-                      </div>
-                    ));
-                  })()}
-                </div>
-              </Card>
-            )}
-
-            <div className="flex justify-between items-center pt-2">
-              <div>
-                <p className="text-sm text-muted-foreground">{t('enhancement.iteration')}</p>
-                <p className="text-2xl font-bold">{iterationCount}/5</p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-muted-foreground">{t('upload.result.score')}</p>
-                <p className="text-2xl font-bold text-primary">{currentScore.toFixed(1)}/10</p>
-              </div>
-            </div>
-
-            {canContinue && (
-              <>
+              )}
+              
+              {/* Boutons d'action */}
+              {canContinue && (
                 <Button
                   onClick={generateEnhancements}
                   disabled={enhancing}
@@ -1345,21 +1254,126 @@ export const EnhancementFlow = ({
                     `${t('enhancement.continueButton')} (${iterationCount}/5)`
                   )}
                 </Button>
-                {generationProgress && (
-                  <div className="text-sm text-muted-foreground text-center">
-                    {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total} {t('enhancement.imagesText')}
+              )}
+              
+              <Button
+                onClick={validateImage}
+                variant="outline"
+                className="w-full"
+              >
+                {t('enhancement.validateButton')}
+              </Button>
+            </TabsContent>
+            
+            {/* TAB 2: Détails */}
+            <TabsContent value="details" className="space-y-4">
+              {/* Évolution des scores */}
+              {iterationCount > 0 && (
+                <div className="space-y-3">
+                  <h5 className="text-sm font-semibold text-center">
+                    📊 {t('scores.evolution')}
+                  </h5>
+                  <ScoreDelta 
+                    label={t('scores.theme')}
+                    before={iterationCount === 1 ? (originalTheme ?? originalScore) : (previousTheme ?? currentTheme ?? originalScore)}
+                    after={currentTheme ?? originalScore}
+                  />
+                  <ScoreDelta 
+                    label={t('scores.technical')}
+                    before={iterationCount === 1 ? (originalTechnical ?? originalScore) : (previousTechnical ?? currentTechnical ?? originalScore)}
+                    after={currentTechnical ?? originalScore}
+                  />
+                  <ScoreDelta 
+                    label={t('scores.aesthetic')}
+                    before={iterationCount === 1 ? (originalAesthetic ?? originalScore) : (previousAesthetic ?? currentAesthetic ?? originalScore)}
+                    after={currentAesthetic ?? originalScore}
+                  />
+                  <ScoreDelta 
+                    label={t('scores.preservation')}
+                    before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
+                    after={currentPreservation ?? originalScore}
+                  />
+                </div>
+              )}
+              
+              {/* Explication */}
+              {currentExplanation && (
+                <Card className="p-4 bg-muted/50 border-primary/20">
+                  <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                    📝 {t('enhancement.explanationTitle')}
+                  </h5>
+                  <div className="text-sm text-muted-foreground space-y-1">
+                    {currentExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
+                      <p key={idx} className="leading-relaxed">
+                        {line.trim().startsWith('-') || line.trim().startsWith('•') 
+                          ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
+                          : line.trim()
+                        }
+                      </p>
+                    ))}
                   </div>
-                )}
-              </>
-            )}
-            <Button
-              onClick={validateImage}
-              variant="outline"
-              className="w-full"
-            >
-              {t('enhancement.validateButton')}
-            </Button>
-          </div>
+                </Card>
+              )}
+              
+              {/* Conseils */}
+              {currentAdvice && (
+                <Card className="p-4 bg-primary/5 border-primary/30">
+                  <h5 className="text-sm font-semibold mb-2 flex items-center gap-2">
+                    💡 {t('enhancement.nextAdviceTitle')}
+                  </h5>
+                  <div className="text-sm space-y-1">
+                    {(() => {
+                      const parseAdvice = (advice: string): string[] => {
+                        if (!advice) return [];
+                        
+                        const sanitized = sanitizeAiText(advice);
+                        let lines = sanitized.split('\n').map(l => l.trim()).filter(l => l);
+                        
+                        if (lines.some(l => /^\d+\.\s/.test(l))) {
+                          return lines.map(l => l.replace(/^\d+\.\s*/, '').trim());
+                        }
+                        
+                        if (lines.some(l => /^[-•]\s/.test(l))) {
+                          return lines.map(l => l.replace(/^[-•]\s*/, '').trim());
+                        }
+                        
+                        if (lines.length === 1 && lines[0].length > 150) {
+                          const sentences = lines[0]
+                            .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
+                            .map(s => s.trim())
+                            .filter(s => s.length > 10)
+                            .map(s => s.endsWith('.') ? s : s + '.');
+                          
+                          if (sentences.length > 1) {
+                            return sentences;
+                          }
+                        }
+                        
+                        return lines.length > 0 ? lines : [sanitized];
+                      };
+                      
+                      const adviceItems = parseAdvice(currentAdvice);
+                      
+                      if (adviceItems.length === 0) {
+                        return (
+                          <div className="text-sm text-muted-foreground italic whitespace-pre-line">
+                            {currentAdvice}
+                          </div>
+                        );
+                      }
+                      
+                      return adviceItems.map((item, idx) => (
+                        <div key={idx} className="flex gap-2 leading-relaxed">
+                          <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
+                          <span>{item}</span>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                </Card>
+              )}
+            </TabsContent>
+          </Tabs>
         </Card>
       )}
 

@@ -179,6 +179,8 @@ export const translations = {
       targetImprovements: 'Target Improvements for This Enhancement',
       noExplanation: 'No explanation available for this iteration.',
       noAdvice: 'No advice available for this iteration.',
+      tabOverview: 'Overview',
+      tabDetails: 'Details',
       errors: {
         enhancementFailed: 'Enhancement failed',
         analysisFailed: 'Analysis failed',
@@ -523,6 +525,8 @@ export const translations = {
       nextAdviceTitle: 'Conseils prioritaires pour la prochaine itération',
       noExplanation: 'Aucune explication disponible pour cette itération.',
       noAdvice: 'Aucun conseil disponible pour cette itération.',
+      tabOverview: 'Vue d\'ensemble',
+      tabDetails: 'Détails',
       perfectScore: 'Score parfait atteint !',
       errors: {
         enhancementFailed: 'Échec de l\'amélioration',
@@ -850,6 +854,8 @@ export const translations = {
       validateButton: 'Validar Imagen Final',
       maxIterations: 'Número máximo de iteraciones alcanzado',
       perfectScore: '¡Puntuación perfecta alcanzada!',
+      tabOverview: 'Resumen',
+      tabDetails: 'Detalles',
       errors: {
         enhancementFailed: 'Error en la mejora',
         analysisFailed: 'Error en el análisis',
@@ -1143,6 +1149,8 @@ export const translations = {
       validateButton: 'Endbild Validieren',
       maxIterations: 'Maximale Anzahl von Iterationen erreicht',
       perfectScore: 'Perfekte Bewertung erreicht!',
+      tabOverview: 'Übersicht',
+      tabDetails: 'Details',
       errors: {
         enhancementFailed: 'Verbesserung fehlgeschlagen',
         analysisFailed: 'Analyse fehlgeschlagen',
@@ -1437,6 +1445,8 @@ export const translations = {
       validateButton: 'Validar Imagem Final',
       maxIterations: 'Número máximo de iterações atingido',
       perfectScore: 'Pontuação perfeita atingida!',
+      tabOverview: 'Visão Geral',
+      tabDetails: 'Detalhes',
       errors: {
         enhancementFailed: 'Falha no aprimoramento',
         analysisFailed: 'Falha na análise',
@@ -1731,6 +1741,8 @@ export const translations = {
       validateButton: 'Valida Immagine Finale',
       maxIterations: 'Numero massimo di iterazioni raggiunto',
       perfectScore: 'Punteggio perfetto raggiunto!',
+      tabOverview: 'Panoramica',
+      tabDetails: 'Dettagli',
       errors: {
         enhancementFailed: 'Fallimento nel miglioramento',
         analysisFailed: "Fallimento nell'analisi",
