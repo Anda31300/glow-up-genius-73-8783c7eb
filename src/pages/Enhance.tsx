@@ -1,3 +1,4 @@
+import React from "react";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,6 +6,29 @@ import { EnhancementFlow } from "@/components/EnhancementFlow";
 import Logo from "@/components/Logo";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getPendingHistory } from "@/lib/pendingQueue";
+
+class EnhancementErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error: any, info: any) {
+    console.error('[Enhance] Render error:', error, info);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="text-center space-y-4">
+          <div className="mb-4 flex justify-center">
+            <Logo />
+          </div>
+          <p className="text-destructive">Une erreur s'est produite lors de l'affichage.</p>
+          <Button onClick={() => (window.location.href = '/history')}>Retour à l'historique</Button>
+        </div>
+      );
+    }
+    return this.props.children as any;
+  }
+}
 
 export default function Enhance() {
   const { id } = useParams<{ id: string }>();
@@ -24,10 +48,38 @@ export default function Enhance() {
 
       // Try to use state data first (faster)
       if (location.state?.historyId === id) {
+        console.log('[Enhance] Using navigation state data');
         setHistoryData(location.state);
         setLoading(false);
         return;
       }
+
+      // Local pending fallback helper
+      const tryPending = () => {
+        try {
+          const pending = getPendingHistory();
+          const item = pending.find(p => p.id === id);
+          if (item) {
+            console.log('[Enhance] Loaded from pending queue:', id);
+            const mapped = {
+              id,
+              historyId: id,
+              image_url: item.imageUrl,
+              category: item.category,
+              sub_category: (item as any).subCategory,
+              advice: item.advice,
+              score_original: item.score
+            };
+            setHistoryData(mapped);
+            return true;
+          }
+        } catch (e) {
+          console.warn('[Enhance] Pending queue read error:', e);
+        }
+        return false;
+      };
+
+      if (tryPending()) { setLoading(false); return; }
 
       // Otherwise fetch from database
       try {
@@ -45,6 +97,7 @@ export default function Enhance() {
         
         if (!data) {
           console.warn('[Enhance] No data found for id:', id);
+          if (tryPending()) { setLoading(false); return; }
           throw new Error("Historique introuvable");
         }
 
@@ -110,17 +163,18 @@ export default function Enhance() {
           <Logo />
         </div>
 
-        {/* Enhancement Flow with auto-start */}
-        <EnhancementFlow
-          historyId={historyData.historyId || historyData.id}
-          originalImageUrl={historyData.image_url}
-          category={historyData.category}
-          subCategory={historyData.sub_category || historyData.subCategory}
-          advice={historyData.advice}
-          originalScore={historyData.score_original}
-          onComplete={handleComplete}
-          autoStart={true}
-        />
+        <EnhancementErrorBoundary>
+          <EnhancementFlow
+            historyId={historyData.historyId || historyData.id}
+            originalImageUrl={historyData.image_url}
+            category={historyData.category}
+            subCategory={historyData.sub_category || historyData.subCategory}
+            advice={historyData.advice}
+            originalScore={historyData.score_original}
+            onComplete={handleComplete}
+            autoStart={true}
+          />
+        </EnhancementErrorBoundary>
       </div>
     </div>
   );
