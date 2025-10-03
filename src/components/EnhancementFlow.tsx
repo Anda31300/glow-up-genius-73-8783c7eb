@@ -17,6 +17,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+// IMPORTANT: Always use the translation system (t() function) for all user-facing text!
+// Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
+
 interface EnhancementFlowProps {
   historyId: string;
   originalImageUrl: string;
@@ -523,20 +526,20 @@ export const EnhancementFlow = ({
 
       if (refundError) {
         console.error("❌ Refund error:", refundError);
-        toast.error("Erreur lors du remboursement. Contactez le support.");
+        toast.error(t('enhancement.regressionDialog.options.retry.toastError'));
       } else {
         console.log("✅ Refund successful. New balance:", refundData.newBalance);
         toast.success(
-          "💰 Vos 10 crédits ont été remboursés automatiquement.",
+          t('enhancement.regressionDialog.options.retry.toastSuccess'),
           {
             duration: 5000,
-            description: "Vous pouvez maintenant réessayer de générer de nouvelles améliorations."
+            description: t('enhancement.regressionDialog.options.retry.toastDescription')
           }
         );
       }
     } catch (refundErr) {
       console.error("❌ Refund exception:", refundErr);
-      toast.error("Erreur lors du remboursement. Contactez le support.");
+      toast.error(t('enhancement.regressionDialog.options.retry.toastError'));
     }
     
     // Reset state to allow retry
@@ -554,7 +557,7 @@ export const EnhancementFlow = ({
     setEnhancedImages(lastGeneratedVariants);
     setSelectedImage(null);
     
-    toast.info("Veuillez sélectionner une autre variante parmi celles générées.");
+    toast.info(t('enhancement.regressionDialog.options.chooseVariant.toast'));
   };
 
   const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;
@@ -579,7 +582,7 @@ export const EnhancementFlow = ({
           </Button>
           {generationProgress && (
             <div className="text-sm text-muted-foreground">
-              Génération: {generationProgress.current}/{generationProgress.total} images
+              {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total} {t('enhancement.imagesText')}
             </div>
           )}
         </Card>
@@ -679,7 +682,7 @@ export const EnhancementFlow = ({
                 </Button>
                 {generationProgress && (
                   <div className="text-sm text-muted-foreground text-center">
-                    Génération: {generationProgress.current}/{generationProgress.total} images
+                    {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total} {t('enhancement.imagesText')}
                   </div>
                 )}
               </>
@@ -703,22 +706,22 @@ export const EnhancementFlow = ({
               {pendingRegressionData?.newScore < currentScore ? (
                 <>
                   <TrendingDown className="w-5 h-5 text-destructive" />
-                  Régression détectée
+                  {t('enhancement.regressionDialog.titleRegression')}
                 </>
               ) : (
                 <>
                   <Minus className="w-5 h-5 text-warning" />
-                  Stagnation détectée
+                  {t('enhancement.regressionDialog.titleStagnation')}
                 </>
               )}
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-3 text-left">
               <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                <span className="text-sm text-muted-foreground">Score précédent</span>
+                <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.previousScore')}</span>
                 <span className="text-lg font-bold">{currentScore}/10</span>
               </div>
               <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                <span className="text-sm text-muted-foreground">Nouveau score</span>
+                <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.newScore')}</span>
                 <span className={`text-lg font-bold ${
                   pendingRegressionData?.newScore < currentScore 
                     ? 'text-destructive' 
@@ -731,17 +734,17 @@ export const EnhancementFlow = ({
               <div className="pt-2 space-y-2">
                 <p className="text-sm">
                   {pendingRegressionData?.newScore < currentScore 
-                    ? "Le score a diminué par rapport à l'itération précédente."
-                    : "Le score n'a pas progressé par rapport à l'itération précédente."
+                    ? t('enhancement.regressionDialog.descriptionRegression')
+                    : t('enhancement.regressionDialog.descriptionStagnation')
                   }
                 </p>
                 <p className="text-sm font-medium">
-                  Vous avez trois options :
+                  {t('enhancement.regressionDialog.optionsTitle')}
                 </p>
                 <ul className="text-sm space-y-1 list-disc list-inside">
-                  <li><strong>Continuer quand même</strong> : Accepter cette image et conserver les 10 crédits déduits</li>
-                  <li><strong>Choisir une autre variante</strong> : Sélectionner une des autres images générées (sans remboursement)</li>
-                  <li><strong>Réessayer</strong> : Rejeter toutes les variantes, être remboursé de 10 crédits, et générer de nouvelles images</li>
+                  <li><strong>{t('enhancement.regressionDialog.options.continue.button').replace('✅ ', '')}</strong> : {t('enhancement.regressionDialog.options.continue.description')}</li>
+                  <li><strong>{t('enhancement.regressionDialog.options.chooseVariant.button').replace('🖼️ ', '')}</strong> : {t('enhancement.regressionDialog.options.chooseVariant.description')}</li>
+                  <li><strong>{t('enhancement.regressionDialog.options.retry.button').replace('🔄 ', '')}</strong> : {t('enhancement.regressionDialog.options.retry.description')}</li>
                 </ul>
               </div>
             </AlertDialogDescription>
@@ -751,19 +754,19 @@ export const EnhancementFlow = ({
               onClick={handleRetryWithRefund}
               className="sm:w-full"
             >
-              🔄 Réessayer (remboursé)
+              {t('enhancement.regressionDialog.options.retry.button')}
             </AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleChooseAnotherVariant}
               className="sm:w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground"
             >
-              🖼️ Choisir une autre variante
+              {t('enhancement.regressionDialog.options.chooseVariant.button')}
             </AlertDialogAction>
             <AlertDialogAction 
               onClick={handleContinueAnyway}
               className="sm:w-full"
             >
-              ✅ Continuer quand même
+              {t('enhancement.regressionDialog.options.continue.button')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
