@@ -431,64 +431,30 @@ export const EnhancementFlow = ({
     }
   };
 
-  const selectImage = async (image: any) => {
+  const selectImage = async (image: any, variantIndex: number) => {
     // Save current variants before clearing them
     setLastGeneratedVariants([...enhancedImages]);
     
     setAnalyzing(true);
     try {
-      // Convert image URL to base64
-      let imageBase64: string;
-      if (image.url.startsWith('data:')) {
-        // It's already a data URL
-        imageBase64 = image.url.split(',')[1];
-      } else {
-        // It's a Supabase Storage URL, fetch and convert to base64
-        const response = await fetch(image.url);
-        const blob = await response.blob();
-        const base64 = await blobToResizedBase64(blob, 1280, 0.9);
-        imageBase64 = base64;
+      // Récupérer les scores pré-calculés de la variante sélectionnée
+      const preCalculatedScores = variantScores.get(variantIndex);
+      
+      if (!preCalculatedScores) {
+        console.error("❌ No pre-calculated scores found for variant", variantIndex);
+        throw new Error("Pre-calculated scores not found");
       }
 
-    // Get original image base64 for comparative preservation
-    let originalImageBase64: string;
-    if (originalImageUrl.startsWith('data:')) {
-      originalImageBase64 = originalImageUrl.split(',')[1];
-    } else if (originalImageUrl.startsWith('http')) {
-      const response = await fetch(originalImageUrl);
-      const blob = await response.blob();
-      originalImageBase64 = await blobToResizedBase64(blob, 1280, 0.9);
-    } else {
-      originalImageBase64 = originalImageUrl;
-    }
-
-    // Re-analyze with Gemini, passing original image for preservation comparison
-    console.log("🔍 Analyzing selected image...", { category, subCategory });
-    const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
-      body: {
-        imageBase64,
-        originalImageBase64, // NOUVEAU: passer l'image originale pour comparaison
-        category,
-        subCategory,
-        derivatives: [],
-        language
-      }
-    });
-
-    if (analysisError) {
-      console.error("❌ Analysis error:", analysisError);
-      throw analysisError;
-    }
-
-    console.log("✅ Analysis data received:", analysisData);
+      console.log("✅ Using pre-calculated scores:", preCalculatedScores);
     
-    // Safely extract scores with proper type checking
-    const rawScore = analysisData.final_score ?? analysisData.score;
-    const newScore = typeof rawScore === 'number' ? rawScore : currentScore;
-    const newTheme = analysisData.theme_relevance ?? analysisData.adherence_score;
-    const newTechnical = analysisData.technical_quality;
-    const newAesthetic = analysisData.aesthetic_appeal ?? analysisData.aesthetic_score;
-    const newPreservation = analysisData.identity_preservation ?? analysisData.preservation_score;
+      // Utiliser les scores pré-calculés (garantit la cohérence avec le score affiché dans le cercle)
+      const newScore = getVariantScore(preCalculatedScores);
+      const newTheme = preCalculatedScores.theme_relevance ?? preCalculatedScores.adherence_score ?? currentTheme;
+      const newTechnical = preCalculatedScores.technical_quality ?? currentTechnical;
+      const newAesthetic = preCalculatedScores.aesthetic_appeal ?? preCalculatedScores.aesthetic_score ?? currentAesthetic;
+      const newPreservation = preCalculatedScores.identity_preservation ?? preCalculatedScores.preservation_score ?? currentPreservation;
+      const newAdvice = preCalculatedScores.advice ?? currentAdvice;
+      const newExplanation = preCalculatedScores.explanation ?? "";
     
     // Enhanced debugging logs
     console.log("📊 Score comparison details:", {
@@ -509,7 +475,7 @@ export const EnhancementFlow = ({
     const scoreImproved = safeNewScore > (safeCurrentScore + SCORE_TOLERANCE);
     const scoreStagnated = Math.abs(safeNewScore - safeCurrentScore) <= SCORE_TOLERANCE;
 
-    console.log(`📊 Score evaluation: improved=${scoreImproved}, stagnated=${scoreStagnated}`);
+    console.log(`📊 Score evaluation (pre-calculated): improved=${scoreImproved}, stagnated=${scoreStagnated}, newScore=${newScore.toFixed(1)}, currentScore=${currentScore.toFixed(1)}`);
 
     if (!scoreImproved && !scoreStagnated) {
       console.log("⚠️ Score decreased. Showing regression dialog...");
@@ -517,7 +483,7 @@ export const EnhancementFlow = ({
       // Store pending data for later processing
       setPendingRegressionData({
         image,
-        analysisData,
+        analysisData: preCalculatedScores,
         newScore,
       });
       
@@ -526,8 +492,6 @@ export const EnhancementFlow = ({
       return; // Exit early, wait for user choice
     }
 
-      const newAdvice = analysisData.advice || currentAdvice;
-      const newExplanation = analysisData.explanation || "";
       const newIteration = iterationCount + 1;
 
       // Sauvegarder les scores actuels avant de les mettre à jour
@@ -1116,7 +1080,7 @@ export const EnhancementFlow = ({
               <div
                 key={idx}
                 className="space-y-2 cursor-pointer group"
-                onClick={() => !analyzing && selectImage(image)}
+                onClick={() => !analyzing && selectImage(image, idx)}
               >
                 <p className="text-sm font-medium text-center">#{idx + 1}</p>
                 <div className="relative">
