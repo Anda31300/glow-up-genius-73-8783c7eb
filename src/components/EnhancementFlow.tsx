@@ -52,6 +52,7 @@ export const EnhancementFlow = ({
   const [generationProgress, setGenerationProgress] = useState<{ current: number; total: number } | null>(null);
   const [showRegressionDialog, setShowRegressionDialog] = useState(false);
   const [pendingRegressionData, setPendingRegressionData] = useState<any>(null);
+  const [lastGeneratedVariants, setLastGeneratedVariants] = useState<any[]>([]);
 
   const MAX_ITERATIONS = 5;
 
@@ -178,6 +179,9 @@ export const EnhancementFlow = ({
   };
 
   const selectImage = async (image: any) => {
+    // Save current variants before clearing them
+    setLastGeneratedVariants([...enhancedImages]);
+    
     setAnalyzing(true);
     try {
       // Convert image URL to base64
@@ -541,6 +545,18 @@ export const EnhancementFlow = ({
     setEnhancedImages([]);
   };
 
+  const handleChooseAnotherVariant = () => {
+    console.log("🖼️ User chose to select another variant");
+    setShowRegressionDialog(false);
+    setPendingRegressionData(null);
+    
+    // Restore the variants from the current iteration
+    setEnhancedImages(lastGeneratedVariants);
+    setSelectedImage(null);
+    
+    toast.info("Veuillez sélectionner une autre variante parmi celles générées.");
+  };
+
   const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;
 
   return (
@@ -720,11 +736,12 @@ export const EnhancementFlow = ({
                   }
                 </p>
                 <p className="text-sm font-medium">
-                  Vous avez deux options :
+                  Vous avez trois options :
                 </p>
                 <ul className="text-sm space-y-1 list-disc list-inside">
                   <li><strong>Continuer quand même</strong> : Accepter cette image et conserver les 10 crédits déduits</li>
-                  <li><strong>Réessayer</strong> : Rejeter cette image, être remboursé de 10 crédits, et générer de nouvelles variantes</li>
+                  <li><strong>Choisir une autre variante</strong> : Sélectionner une des autres images générées (sans remboursement)</li>
+                  <li><strong>Réessayer</strong> : Rejeter toutes les variantes, être remboursé de 10 crédits, et générer de nouvelles images</li>
                 </ul>
               </div>
             </AlertDialogDescription>
@@ -732,13 +749,19 @@ export const EnhancementFlow = ({
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">
             <AlertDialogCancel 
               onClick={handleRetryWithRefund}
-              className="sm:w-1/2"
+              className="sm:w-full"
             >
               🔄 Réessayer (remboursé)
             </AlertDialogCancel>
             <AlertDialogAction 
+              onClick={handleChooseAnotherVariant}
+              className="sm:w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground"
+            >
+              🖼️ Choisir une autre variante
+            </AlertDialogAction>
+            <AlertDialogAction 
               onClick={handleContinueAnyway}
-              className="sm:w-1/2"
+              className="sm:w-full"
             >
               ✅ Continuer quand même
             </AlertDialogAction>
