@@ -64,6 +64,13 @@ export const EnhancementFlow = ({
   // Early validation of required props
   const hasRequiredProps = historyId && originalImageUrl && category;
   
+  // Helper function to safely extract score from variant data
+  const getVariantScore = (variantData: any): number => {
+    if (!variantData) return 0;
+    const score = variantData.final_score ?? variantData.score ?? 0;
+    return typeof score === 'number' ? score : 0;
+  };
+  
   const [enhancing, setEnhancing] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [enhancedImages, setEnhancedImages] = useState<any[]>([]);
@@ -340,9 +347,10 @@ export const EnhancementFlow = ({
                       });
                       
                       if (analysisError) throw analysisError;
+                      const finalScore = analysisData?.final_score ?? analysisData?.score ?? 0;
                       return {
                         idx,
-                        score: analysisData?.final_score || analysisData?.score || 0,
+                        score: typeof finalScore === 'number' ? finalScore : 0,
                         scores: analysisData
                       };
                     } catch (error) {
@@ -473,28 +481,33 @@ export const EnhancementFlow = ({
     }
 
     console.log("✅ Analysis data received:", analysisData);
-    const newScore = analysisData.final_score || analysisData.score;
-    const newTheme = analysisData.theme_relevance || analysisData.adherence_score;
+    
+    // Safely extract scores with proper type checking
+    const rawScore = analysisData.final_score ?? analysisData.score;
+    const newScore = typeof rawScore === 'number' ? rawScore : currentScore;
+    const newTheme = analysisData.theme_relevance ?? analysisData.adherence_score;
     const newTechnical = analysisData.technical_quality;
-    const newAesthetic = analysisData.aesthetic_appeal || analysisData.aesthetic_score;
-    const newPreservation = analysisData.identity_preservation || analysisData.preservation_score;
+    const newAesthetic = analysisData.aesthetic_appeal ?? analysisData.aesthetic_score;
+    const newPreservation = analysisData.identity_preservation ?? analysisData.preservation_score;
     
     // Enhanced debugging logs
     console.log("📊 Score comparison details:", {
-      newScore: newScore.toFixed(1),
-      currentScore: currentScore.toFixed(1),
-      variantBadgeScore: image.score?.toFixed(1),
-      allIterationScores: iterationScores.map(s => s.toFixed(1)),
+      newScore: typeof newScore === 'number' ? newScore.toFixed(1) : 'N/A',
+      currentScore: typeof currentScore === 'number' ? currentScore.toFixed(1) : 'N/A',
+      variantBadgeScore: typeof image.score === 'number' ? image.score.toFixed(1) : 'N/A',
+      allIterationScores: iterationScores.map(s => typeof s === 'number' ? s.toFixed(1) : 'N/A'),
       variantScoresMap: Array.from(variantScores.entries()).map(([idx, data]) => ({
         idx,
-        finalScore: (data.final_score ?? data.score)?.toFixed(1)
+        finalScore: getVariantScore(data).toFixed(1)
       }))
     });
 
     // Check if score improved with tolerance
     const SCORE_TOLERANCE = 0.05; // 0.05 tolerance for floating point comparison
-    const scoreImproved = newScore > (currentScore + SCORE_TOLERANCE);
-    const scoreStagnated = Math.abs(newScore - currentScore) <= SCORE_TOLERANCE;
+    const safeNewScore = typeof newScore === 'number' ? newScore : 0;
+    const safeCurrentScore = typeof currentScore === 'number' ? currentScore : 0;
+    const scoreImproved = safeNewScore > (safeCurrentScore + SCORE_TOLERANCE);
+    const scoreStagnated = Math.abs(safeNewScore - safeCurrentScore) <= SCORE_TOLERANCE;
 
     console.log(`📊 Score evaluation: improved=${scoreImproved}, stagnated=${scoreStagnated}`);
 
@@ -1067,7 +1080,7 @@ export const EnhancementFlow = ({
                   <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm shadow-lg border border-primary/20">
                     {variantScores.get(idx) ? (
                       <span className="font-bold text-primary">
-                        {(variantScores.get(idx)?.final_score ?? variantScores.get(idx)?.score ?? 0).toFixed(1)}/10
+                        {getVariantScore(variantScores.get(idx)).toFixed(1)}/10
                       </span>
                     ) : (
                       <Loader2 className="w-4 h-4 animate-spin text-primary" />
