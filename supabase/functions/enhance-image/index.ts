@@ -480,14 +480,130 @@ serve(async (req) => {
 • Harmoniser la température de couleur (cohérence avec les sujets)`,
     };
 
-    // Normaliser subCategory (français → anglais) avant de chercher dans focusExamples
-    const normalizedSubCategory = subCategoryFrToEn[subCategory] || subCategory;
-    const focusSpecific = focusExamples[normalizedSubCategory] || focusExamples['Face'];
+    // ====== CATEGORY-SENSITIVE MAPPING FR→EN ======
+    const getCategorySpecificMapping = (cat: string): Record<string, string> => {
+      const mappings: Record<string, Record<string, string>> = {
+        'Selfie/Portrait': {
+          'Image complète': 'Full Image',
+          'Visage': 'Face',
+          'Haut du corps': 'Upper Body',
+          'Buste': 'Upper Body',
+          'Corps entier': 'Full Body',
+          'Tenue': 'Outfit',
+          'Maquillage': 'Make-up',
+          'Coiffure': 'Hairstyle',
+        },
+        'Couple/Group': {
+          'Image complète': 'Full Body Group',
+          'Visages uniquement': 'Faces Only',
+          'Haut du corps': 'Upper Body Group',
+          'Buste': 'Upper Body Group',
+          'Composition de groupe': 'Group Composition',
+          'Arrière-plan': 'Background',
+        },
+        'Fashion/Outfit': {
+          'Tenue complète': 'Complete Look',
+          'Haut': 'Complete Look',
+          'Bas': 'Complete Look',
+          'Flat Lay': 'Complete Look',
+          'Accessoires': 'Accessories',
+          'Chaussures': 'Accessories',
+        },
+        'Food/Beverage': {
+          'Plat complet': 'Full Dish',
+          'Plat entier': 'Full Dish',
+          'Gros plan': 'Texture',
+          'Boisson': 'Full Dish',
+          'Dessert': 'Full Dish',
+          'Ingrédients': 'Ingredients',
+          'Dressage de table': 'Presentation',
+          'Mise en place': 'Presentation',
+        },
+        'Products': {
+          'Produit complet': 'Full View',
+          'Produit entier': 'Full View',
+          'Gros plan': 'Close-up',
+          'Emballage': 'Packaging',
+          'Style de vie/Utilisation': 'Product in Context',
+          'Lifestyle/En usage': 'Product in Context',
+        },
+        'Creative Art': {
+          'Scène complète': 'Overall Concept',
+          'Détail': 'Key Elements',
+          'Spécifique au médium': 'Overall Concept',
+          'Texture': 'Key Elements',
+        },
+        'Nature/Landscape': {
+          'Vue complète': 'Landscape View',
+          'Monument': 'Mountains',
+          'Détail pittoresque': 'Natural Details',
+          'Détail scénique': 'Natural Details',
+          'Heure dorée': 'Sky',
+        },
+        'Architecture': {
+          'Extérieur': 'Facade',
+          'Intérieur': 'Interior',
+          'Intérieur pièce': 'Interior',
+          'Détail': 'Facade',
+          'Mise en scène': 'Interior',
+          'Staging': 'Interior',
+        },
+        'Events': {
+          'Photo de groupe': 'Crowd',
+          'Mise en valeur du couple': 'Key Moment',
+          'Couple en vedette': 'Key Moment',
+          'Orateur': 'Key Moment',
+          'Spontanés': 'Event Details',
+          'Candides': 'Event Details',
+        },
+        'Sports/Fitness': {
+          'Action': 'Action Shot',
+          "Plan d'action": 'Action Shot',
+          'Pose/Forme': 'Athlete',
+          'Équipement': 'Action Shot',
+          'Progrès': 'Athlete',
+        },
+        'Pets/Animals': {
+          'Portrait d\'animal': 'Full Pet',
+          'Propriétaire+Animal': 'Full Pet',
+          'Owner+Pet': 'Full Pet',
+          'Action': 'Full Pet',
+          'Détail de race': 'Pet Details',
+          'Breed Detail': 'Pet Details',
+        },
+        'Ads/Marketing': {
+          'Publicité produit': 'Featured Product',
+          'Pub produit': 'Featured Product',
+          'Style de vie': 'Ad Context',
+          'Bannière': 'Main Message',
+          'Story/Vertical': 'Main Message',
+        },
+      };
+      
+      return mappings[cat] || {};
+    };
+
+    const getEffectiveFocusKey = (cat: string, subCat: string): string => {
+      const categoryMapping = getCategorySpecificMapping(cat);
+      const mapped = categoryMapping[subCat];
+      
+      // Fallback to generic FR→EN mapping if category-specific not found
+      const normalized = mapped || subCategoryFrToEn[subCat] || subCat;
+      
+      console.log(`[enhance-image] Category "${cat}" / SubCategory "${subCat}" → Effective: "${normalized}"`);
+      
+      return normalized;
+    };
+
+    const effectiveFocusKey = getEffectiveFocusKey(category, subCategory);
+    const focusSpecific = focusExamples[effectiveFocusKey] 
+      || focusExamples['Faces Only'] 
+      || focusExamples['Full Image'];
     
-    console.log(`[enhance-image] SubCategory: "${subCategory}" → Normalized: "${normalizedSubCategory}"`);
+    console.log(`[enhance-image] FOCUS examples found: ${!!focusExamples[effectiveFocusKey]}`);
 
     // Ajustements d'intensité selon le focus
-    const modificationIntensity = normalizedSubCategory === 'Background'
+    const modificationIntensity = effectiveFocusKey === 'Background'
       ? {
           light: '±15-25%',
           saturation: '-20 à -30%',

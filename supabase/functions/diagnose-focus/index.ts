@@ -440,16 +440,130 @@ serve(async (req) => {
       console.log(`[diagnose-focus] Testing sub-category: ${subCategory}`);
       
       try {
-        // Normalize sub-category to English
-        const normalizedSubCategory = subCategoryFrToEn[subCategory] || subCategory;
-        console.log(`[diagnose-focus] SubCategory: "${subCategory}" → Normalized: "${normalizedSubCategory}"`);
+        // ====== CATEGORY-SENSITIVE MAPPING FR→EN (same as enhance-image) ======
+        const getCategorySpecificMapping = (cat: string): Record<string, string> => {
+          const mappings: Record<string, Record<string, string>> = {
+            'Selfie/Portrait': {
+              'Image complète': 'Full Image',
+              'Visage': 'Face',
+              'Haut du corps': 'Upper Body',
+              'Buste': 'Upper Body',
+              'Corps entier': 'Full Body',
+              'Tenue': 'Outfit',
+              'Maquillage': 'Make-up',
+              'Coiffure': 'Hairstyle',
+            },
+            'Couple/Group': {
+              'Image complète': 'Full Body Group',
+              'Visages uniquement': 'Faces Only',
+              'Haut du corps': 'Upper Body Group',
+              'Buste': 'Upper Body Group',
+              'Composition de groupe': 'Group Composition',
+              'Arrière-plan': 'Background',
+            },
+            'Fashion/Outfit': {
+              'Tenue complète': 'Complete Look',
+              'Haut': 'Complete Look',
+              'Bas': 'Complete Look',
+              'Flat Lay': 'Complete Look',
+              'Accessoires': 'Accessories',
+              'Chaussures': 'Accessories',
+            },
+            'Food/Beverage': {
+              'Plat complet': 'Full Dish',
+              'Plat entier': 'Full Dish',
+              'Gros plan': 'Texture',
+              'Boisson': 'Full Dish',
+              'Dessert': 'Full Dish',
+              'Ingrédients': 'Ingredients',
+              'Dressage de table': 'Presentation',
+              'Mise en place': 'Presentation',
+            },
+            'Products': {
+              'Produit complet': 'Full View',
+              'Produit entier': 'Full View',
+              'Gros plan': 'Close-up',
+              'Emballage': 'Packaging',
+              'Style de vie/Utilisation': 'Product in Context',
+              'Lifestyle/En usage': 'Product in Context',
+            },
+            'Creative Art': {
+              'Scène complète': 'Overall Concept',
+              'Détail': 'Key Elements',
+              'Spécifique au médium': 'Overall Concept',
+              'Texture': 'Key Elements',
+            },
+            'Nature/Landscape': {
+              'Vue complète': 'Landscape View',
+              'Monument': 'Mountains',
+              'Détail pittoresque': 'Natural Details',
+              'Détail scénique': 'Natural Details',
+              'Heure dorée': 'Sky',
+            },
+            'Architecture': {
+              'Extérieur': 'Facade',
+              'Intérieur': 'Interior',
+              'Intérieur pièce': 'Interior',
+              'Détail': 'Facade',
+              'Mise en scène': 'Interior',
+              'Staging': 'Interior',
+            },
+            'Events': {
+              'Photo de groupe': 'Crowd',
+              'Mise en valeur du couple': 'Key Moment',
+              'Couple en vedette': 'Key Moment',
+              'Orateur': 'Key Moment',
+              'Spontanés': 'Event Details',
+              'Candides': 'Event Details',
+            },
+            'Sports/Fitness': {
+              'Action': 'Action Shot',
+              "Plan d'action": 'Action Shot',
+              'Pose/Forme': 'Athlete',
+              'Équipement': 'Action Shot',
+              'Progrès': 'Athlete',
+            },
+            'Pets/Animals': {
+              'Portrait d\'animal': 'Full Pet',
+              'Propriétaire+Animal': 'Full Pet',
+              'Owner+Pet': 'Full Pet',
+              'Action': 'Full Pet',
+              'Détail de race': 'Pet Details',
+              'Breed Detail': 'Pet Details',
+            },
+            'Ads/Marketing': {
+              'Publicité produit': 'Featured Product',
+              'Pub produit': 'Featured Product',
+              'Style de vie': 'Ad Context',
+              'Bannière': 'Main Message',
+              'Story/Vertical': 'Main Message',
+            },
+          };
+          
+          return mappings[cat] || {};
+        };
+
+        const getEffectiveFocusKey = (cat: string, subCat: string): string => {
+          const categoryMapping = getCategorySpecificMapping(cat);
+          const mapped = categoryMapping[subCat];
+          
+          // Fallback to generic FR→EN mapping if category-specific not found
+          const normalized = mapped || subCategoryFrToEn[subCat] || subCat;
+          
+          console.log(`[diagnose-focus] Category "${cat}" / SubCategory "${subCat}" → Effective: "${normalized}"`);
+          
+          return normalized;
+        };
+
+        const effectiveFocusKey = getEffectiveFocusKey(category, subCategory);
+        const focusSpecific = focusExamples[effectiveFocusKey] 
+          || focusExamples['Faces Only'] 
+          || focusExamples['Full Image'];
         
-        // Get specific examples for this focus (already formatted with bullets)
-        const focusSpecific = focusExamples[normalizedSubCategory] || defaultFocusExamples;
-        console.log(`[diagnose-focus] FOCUS examples found: ${!!focusExamples[normalizedSubCategory]}`);
+        console.log(`[diagnose-focus] FOCUS examples found: ${!!focusExamples[effectiveFocusKey]}`);
         
         // Modification intensity (same logic as enhance-image)
-        const modificationIntensity = normalizedSubCategory === 'Background'
+        const modificationIntensity = effectiveFocusKey === 'Background'
           ? {
               light: '±15-25%',
               saturation: '-20 à -30%',
@@ -508,7 +622,7 @@ FOCUS PRINCIPAL: ${subCategory}
 🎨 PRINCIPE CLÉ :
 Applique des modifications AUDACIEUSES et VISIBLES. L'image modifiée doit être NETTEMENT différente de l'originale tout en préservant l'identité du sujet.`;
         
-        console.log(`[diagnose-focus] Using modificationIntensity:`, modificationIntensity);
+        console.log(`[diagnose-focus] Using modificationIntensity:`, JSON.stringify(modificationIntensity));
 
 
         const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
