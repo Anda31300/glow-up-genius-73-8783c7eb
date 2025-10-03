@@ -910,64 +910,17 @@ export const EnhancementFlow = ({
               alt="Selected"
               className="w-full rounded-lg border-2 border-primary"
             />
-            {/* Affichage multidimensionnel des scores */}
-            <ScoreBreakdown
-              themeScore={currentTheme}
-              technicalScore={currentTechnical}
-              aestheticScore={currentAesthetic}
-              preservationScore={currentPreservation}
-              finalScore={currentScore}
-              showLegacyScore={currentTheme === undefined}
-              isComparative={true}
-            />
-            
-            {/* Évolution des scores par rapport à l'original */}
-            {currentTheme && (
-              <div className="space-y-2 bg-muted/30 rounded-lg p-4">
-                <h5 className="font-semibold text-sm">{t('scores.evolution')}</h5>
-                <ScoreDelta 
-                  label={t('scores.theme')} 
-                  before={originalTheme || originalScore} 
-                  after={currentTheme} 
-                />
-                <ScoreDelta 
-                  label={t('scores.technical')} 
-                  before={originalTechnical || originalScore} 
-                  after={currentTechnical} 
-                />
-                <ScoreDelta 
-                  label={t('scores.aesthetic')} 
-                  before={originalAesthetic || originalScore} 
-                  after={currentAesthetic} 
-                />
-                <ScoreDelta 
-                  label={t('scores.preservation')}
-                  before={originalPreservation || originalScore} 
-                  after={currentPreservation} 
-                />
-              </div>
-            )}
 
             <div className="flex justify-between items-center pt-2">
               <div>
                 <p className="text-sm text-muted-foreground">{t('enhancement.iteration')}</p>
                 <p className="text-2xl font-bold">{iterationCount}/5</p>
               </div>
+              <div className="text-right">
+                <p className="text-sm text-muted-foreground">{t('upload.result.score')}</p>
+                <p className="text-2xl font-bold text-primary">{currentScore}/10</p>
+              </div>
             </div>
-
-            {currentExplanation && (
-              <div className="bg-muted/50 rounded-lg p-4">
-                <h5 className="font-semibold mb-2 text-sm">{t('enhancement.explanation')}</h5>
-                <p className="text-sm text-muted-foreground">{currentExplanation}</p>
-              </div>
-            )}
-
-            {currentAdvice && (
-              <div className="bg-primary/5 rounded-lg p-4 border border-primary/20">
-                <h5 className="font-semibold mb-2 text-sm text-primary">{t('enhancement.advice')}</h5>
-                <p className="text-sm text-muted-foreground">{currentAdvice}</p>
-              </div>
-            )}
 
             {canContinue && (
               <>
