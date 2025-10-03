@@ -51,6 +51,7 @@ const Upload = () => {
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [currentTip, setCurrentTip] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -120,6 +121,7 @@ const Upload = () => {
     setCategory(cat);
     setSubCategory(subCat);
     setDerivatives(derivs);
+    setDrawerOpen(false); // Fermer le drawer
     setStep('analyzing');
     
     // Call analyze API
@@ -396,9 +398,13 @@ const Upload = () => {
             
             {/* Drawer pour CategorySelector sur mobile */}
             <div className="block md:hidden">
-              <Drawer>
+              <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
                 <DrawerTrigger asChild>
-                  <Button className="w-full gradient-hero text-white" size="lg">
+                  <Button 
+                    className="w-full gradient-hero text-white" 
+                    size="lg"
+                    onClick={() => setDrawerOpen(true)}
+                  >
                     {t('upload.category.select')}
                   </Button>
                 </DrawerTrigger>

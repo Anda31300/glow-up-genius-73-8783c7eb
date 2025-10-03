@@ -242,6 +242,7 @@ export const translations = {
       },
     },
     category: {
+      select: 'Choose category',
       title: 'What type of image is this?',
       chooseCategory: 'Choose Category',
       chooseFocus: 'Choose Focus',
@@ -598,6 +599,7 @@ export const translations = {
       },
     },
     category: {
+      select: 'Choisir la catégorie',
       title: 'Quel type d\'image est-ce ?',
       chooseCategory: 'Choisir la Catégorie',
       chooseFocus: 'Choisir le Focus',
@@ -908,6 +910,7 @@ export const translations = {
       },
     },
     category: {
+      select: 'Elegir categoría',
       title: '¿Qué tipo de imagen es esta?',
       chooseCategory: 'Elegir Categoría',
       chooseFocus: 'Elegir Enfoque',
@@ -1203,6 +1206,7 @@ export const translations = {
       },
     },
     category: {
+      select: 'Kategorie auswählen',
       title: 'Welche Art von Bild ist dies?',
       chooseCategory: 'Kategorie Auswählen',
       chooseFocus: 'Fokus Auswählen',
@@ -1499,6 +1503,7 @@ export const translations = {
       },
     },
     category: {
+      select: 'Escolher categoria',
       title: 'Que tipo de imagem é esta?',
       chooseCategory: 'Escolher Categoria',
       chooseFocus: 'Escolher Foco',
@@ -1795,6 +1800,7 @@ export const translations = {
       },
     },
     category: {
+      select: 'Scegli categoria',
       title: 'Che tipo di immagine è questa?',
       chooseCategory: 'Scegli Categoria',
       chooseFocus: 'Scegli Focus',
