@@ -64,6 +64,12 @@ const ZONE_COLORS = {
  * Détecte la zone d'un score donné
  */
 export function detectZone(score: number): keyof typeof ZONE_COLORS {
+  // Valider le score d'entrée
+  if (typeof score !== 'number' || isNaN(score) || score === null || score === undefined) {
+    console.warn('[detectZone] Invalid score:', score, '- defaulting to red zone');
+    return 'red';
+  }
+  
   if (score < CRITICAL_THRESHOLD) return 'red';
   if (score < MEDIOCRE_THRESHOLD) return 'orange';
   if (score < EXCELLENCE_THRESHOLD) return 'yellow';
@@ -75,6 +81,11 @@ export function detectZone(score: number): keyof typeof ZONE_COLORS {
  * Récupère les infos d'une zone
  */
 export function getZoneInfo(zone: keyof typeof ZONE_COLORS) {
+  // Vérifier que la zone existe
+  if (!ZONE_COLORS[zone]) {
+    console.warn('[getZoneInfo] Invalid zone:', zone, '- defaulting to red');
+    return ZONE_COLORS.red;
+  }
   return ZONE_COLORS[zone];
 }
 
@@ -88,7 +99,14 @@ export function calculateAdaptiveGoal(
   labels: { theme: string; technical: string; aesthetic: string; preservation: string }
 ): AdaptiveGoal {
   const scores = history.map(h => h[factor]);
-  const current = scores[scores.length - 1];
+  let current = scores[scores.length - 1];
+  
+  // Valider current
+  if (typeof current !== 'number' || isNaN(current) || current === null || current === undefined) {
+    console.warn('[calculateAdaptiveGoal] Invalid current score for', factor, '- defaulting to 0');
+    current = 0;
+  }
+  
   const label = labels[factor];
   
   // Détection de la zone actuelle
@@ -350,7 +368,16 @@ export function prioritizeByGap(goals: AdaptiveGoal[]): AdaptiveGoal[] {
 function getActionInstructions(goal: AdaptiveGoal): string {
   const { factor, current, goal: targetGoal, priority, zone } = goal;
   const gap = targetGoal - current;
-  const zoneInfo = getZoneInfo(zone.toLowerCase() as keyof typeof ZONE_COLORS);
+  
+  // Sécuriser l'accès à zone.toLowerCase()
+  const zoneLower = (typeof zone === 'string' ? zone.toLowerCase() : 'red') as keyof typeof ZONE_COLORS;
+  const zoneInfo = getZoneInfo(zoneLower);
+  
+  // Vérifier que zoneInfo est valide avant de l'utiliser
+  if (!zoneInfo) {
+    console.error('[getActionInstructions] Invalid zoneInfo for goal:', goal);
+    return `Objectif : ${targetGoal.toFixed(2)}/10 (+${gap.toFixed(2)})`;
+  }
 
   if (priority === 'critical') {
     const actionMap: Record<string, string> = {
@@ -399,7 +426,22 @@ export function generateDynamicPrompt(
   goals: AdaptiveGoal[],
   language: string = 'fr'
 ): string {
-  const sortedGoals = goals.sort(
+  // Filtrer les goals avec des scores invalides
+  const validGoals = goals.filter(g => 
+    typeof g.current === 'number' && 
+    !isNaN(g.current) && 
+    g.current !== null && 
+    g.current !== undefined
+  );
+
+  if (validGoals.length === 0) {
+    console.error('[generateDynamicPrompt] No valid goals provided');
+    return language === 'fr' 
+      ? '\n\n🎯 Objectif : Amélioration générale de l\'image.\n'
+      : '\n\n🎯 Goal: General image improvement.\n';
+  }
+
+  const sortedGoals = validGoals.sort(
     (a, b) => PRIORITY_WEIGHTS[b.priority] - PRIORITY_WEIGHTS[a.priority]
   );
 
@@ -407,21 +449,34 @@ export function generateDynamicPrompt(
   const highGoals = sortedGoals.filter(g => g.priority === 'high');
   
   // Calcul du score moyen actuel
-  const avgScore = goals.reduce((sum, g) => sum + g.current, 0) / goals.length;
+  const avgScore = validGoals.reduce((sum, g) => sum + g.current, 0) / validGoals.length;
   const avgZone = detectZone(avgScore);
   const avgZoneInfo = getZoneInfo(avgZone);
+  
+  // Vérifier que avgZoneInfo est valide
+  if (!avgZoneInfo || !avgZoneInfo.strategy) {
+    console.error('[generateDynamicPrompt] Invalid avgZoneInfo');
+    return language === 'fr' 
+      ? '\n\n🎯 Amélioration en cours...\n'
+      : '\n\n🎯 Improvement in progress...\n';
+  }
+
+  // Utiliser des fallbacks pour les propriétés
+  const emoji = avgZoneInfo.emoji || '🔵';
+  const name = avgZoneInfo.name || 'Zone inconnue';
+  const strategy = avgZoneInfo.strategy || 'Amélioration générale';
 
   let prompt = language === 'fr' 
     ? `\n\n🎯 CONTEXTE DE CETTE ITÉRATION :\n\n`
     : `\n\n🎯 THIS ITERATION CONTEXT:\n\n`;
   
   prompt += language === 'fr'
-    ? `${avgZoneInfo.emoji} Zone actuelle : ${avgZoneInfo.name.toUpperCase()} (Score moyen: ${avgScore.toFixed(2)}/10)\n`
-    : `${avgZoneInfo.emoji} Current zone: ${avgZoneInfo.name.toUpperCase()} (Average score: ${avgScore.toFixed(2)}/10)\n`;
+    ? `${emoji} Zone actuelle : ${name.toUpperCase()} (Score moyen: ${avgScore.toFixed(2)}/10)\n`
+    : `${emoji} Current zone: ${name.toUpperCase()} (Average score: ${avgScore.toFixed(2)}/10)\n`;
   
   prompt += language === 'fr'
-    ? `📋 Stratégie : ${avgZoneInfo.strategy}\n\n`
-    : `📋 Strategy: ${avgZoneInfo.strategy}\n\n`;
+    ? `📋 Stratégie : ${strategy}\n\n`
+    : `📋 Strategy: ${strategy}\n\n`;
 
   if (criticalGoals.length > 0) {
     prompt += language === 'fr' ? '🚨 OBJECTIFS CRITIQUES :\n' : '🚨 CRITICAL OBJECTIVES:\n';

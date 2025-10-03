@@ -208,11 +208,21 @@ export const EnhancementFlow = ({
           preservation: t.preservation
         };
 
+        // Valider que scoreHistory contient des scores valides
+        const validatedHistory = scoreHistory.map(entry => ({
+          ...entry,
+          theme: typeof entry.theme === 'number' && !isNaN(entry.theme) ? entry.theme : 0,
+          technical: typeof entry.technical === 'number' && !isNaN(entry.technical) ? entry.technical : 0,
+          aesthetic: typeof entry.aesthetic === 'number' && !isNaN(entry.aesthetic) ? entry.aesthetic : 0,
+          preservation: typeof entry.preservation === 'number' && !isNaN(entry.preservation) ? entry.preservation : 0,
+          final: typeof entry.final === 'number' && !isNaN(entry.final) ? entry.final : 0
+        }));
+
         adaptiveGoals = [
-          calculateAdaptiveGoal(scoreHistory, 'theme', labels),
-          calculateAdaptiveGoal(scoreHistory, 'technical', labels),
-          calculateAdaptiveGoal(scoreHistory, 'aesthetic', labels),
-          calculateAdaptiveGoal(scoreHistory, 'preservation', labels)
+          calculateAdaptiveGoal(validatedHistory, 'theme', labels),
+          calculateAdaptiveGoal(validatedHistory, 'technical', labels),
+          calculateAdaptiveGoal(validatedHistory, 'aesthetic', labels),
+          calculateAdaptiveGoal(validatedHistory, 'preservation', labels)
         ];
 
         dynamicPrompt = generateDynamicPrompt(adaptiveGoals, language);
@@ -899,6 +909,11 @@ export const EnhancementFlow = ({
     setVariantScores(new Map());
     
     console.log("✅ All states reset for retry");
+    
+    // Relancer la génération immédiatement après le reset
+    setTimeout(() => {
+      generateEnhancements();
+    }, 100);
   };
 
   const handleChooseAnotherVariant = () => {
@@ -1166,7 +1181,7 @@ export const EnhancementFlow = ({
                       📝 {t('enhancement.explanationTitle')}
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ScrollArea className="max-h-[30vh] pr-4">
+                      <ScrollArea className="max-h-[50vh] overflow-y-auto pr-4">
                         <div className="text-sm text-muted-foreground space-y-1">
                           {currentExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
                             <p key={idx} className="leading-relaxed">
@@ -1189,7 +1204,7 @@ export const EnhancementFlow = ({
                       💡 {t('enhancement.nextAdviceTitle')}
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ScrollArea className="max-h-[30vh] pr-4">
+                      <ScrollArea className="max-h-[50vh] overflow-y-auto pr-4">
                         <div className="text-sm space-y-1">
                           {(() => {
                             const parseAdvice = (advice: string): string[] => {

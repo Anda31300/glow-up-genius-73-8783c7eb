@@ -56,15 +56,6 @@ export const VariantCarousel = ({
                     </span>
                   </div>
                   
-                  {/* Badge modèle en haut à gauche (si disponible) */}
-                  {variant.model && (
-                    <div className="absolute top-2 left-2 bg-secondary/90 backdrop-blur-sm px-2 py-1 rounded-full">
-                      <span className="text-xs font-semibold uppercase">
-                        {variant.model.split('/').pop()}
-                      </span>
-                    </div>
-                  )}
-                  
                   {/* Badge amélioration (si meilleur que le score actuel) */}
                   {scoreDisplay > currentScore && (
                     <div className="absolute top-2 right-12 bg-green-500/90 backdrop-blur-sm px-2 py-1 rounded-full">
