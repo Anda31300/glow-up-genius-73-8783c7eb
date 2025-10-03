@@ -1176,35 +1176,65 @@ export const EnhancementFlow = ({
                 </h5>
                 <div className="text-sm space-y-1">
                   {(() => {
-                    // Essayer de détecter si c'est déjà numéroté
-                    const lines = currentAdvice.split('\n').filter(line => line.trim());
-                    
-                    // Si une seule ligne très longue (>200 chars), essayer de découper par phrases
-                    if (lines.length === 1 && lines[0].length > 200) {
-                      // Découper par points suivis de majuscules
-                      const sentences = lines[0]
-                        .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
-                        .map(s => s.trim())
-                        .filter(s => s.length > 10);
+                    // Fonction robuste de parsing des conseils
+                    const parseAdvice = (advice: string): string[] => {
+                      if (!advice) return [];
                       
-                      return sentences.map((sentence, idx) => (
-                        <div key={idx} className="flex gap-2 leading-relaxed">
-                          <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
-                          <span>{sentence.endsWith('.') ? sentence : sentence + '.'}</span>
-                        </div>
-                      ));
-                    }
+                      // Nettoyer les double escape sequences (\\n → \n, \\r → '')
+                      const cleaned = advice
+                        .replace(/\\\\n/g, '\n')
+                        .replace(/\\n/g, '\n')
+                        .replace(/\\r/g, '')
+                        .replace(/\\t/g, ' ');
+                      
+                      // Séparer par sauts de ligne
+                      let lines = cleaned.split('\n').map(l => l.trim()).filter(l => l);
+                      
+                      // Si déjà numéroté correctement (1., 2., etc.)
+                      if (lines.some(l => /^\d+\.\s/.test(l))) {
+                        return lines.map(l => l.replace(/^\d+\.\s*/, '').trim());
+                      }
+                      
+                      // Si tirets ou puces
+                      if (lines.some(l => /^[-•]\s/.test(l))) {
+                        return lines.map(l => l.replace(/^[-•]\s*/, '').trim());
+                      }
+                      
+                      // Si une seule ligne longue (>150 chars), découper par phrases
+                      if (lines.length === 1 && lines[0].length > 150) {
+                        const sentences = lines[0]
+                          .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
+                          .map(s => s.trim())
+                          .filter(s => s.length > 10)
+                          .map(s => s.endsWith('.') ? s : s + '.');
+                        
+                        // Retourner les phrases si on a réussi à en trouver plusieurs
+                        if (sentences.length > 1) {
+                          return sentences;
+                        }
+                      }
+                      
+                      // Par défaut, retourner les lignes telles quelles
+                      return lines.length > 0 ? lines : [advice];
+                    };
                     
-                    // Sinon, comportement normal
-                    return lines.map((line, idx) => {
-                      const cleaned = line.trim().replace(/^\d+[\.)]\s*/, '').replace(/^[-•]\s*/, '');
+                    const adviceItems = parseAdvice(currentAdvice);
+                    
+                    // Fallback gracieux si le parsing échoue complètement
+                    if (adviceItems.length === 0) {
                       return (
-                        <div key={idx} className="flex gap-2 leading-relaxed">
-                          <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
-                          <span>{cleaned}</span>
+                        <div className="text-sm text-muted-foreground italic">
+                          {currentAdvice}
                         </div>
                       );
-                    });
+                    }
+                    
+                    return adviceItems.map((item, idx) => (
+                      <div key={idx} className="flex gap-2 leading-relaxed">
+                        <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
+                        <span>{item}</span>
+                      </div>
+                    ));
                   })()}
                 </div>
               </Card>

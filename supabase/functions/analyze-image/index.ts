@@ -269,11 +269,14 @@ ${manualSelection ? `Focus Area: User has highlighted a specific area of interes
 - Prioritize preservation (avoid suggestions that alter identity)
 - Focus on the selected subcategory (${subCategory})
 - Be specific and actionable
-- **FORMAT REQUIREMENT**: Structure advice as a NUMBERED LIST with line breaks
-  * Each piece of advice must be on a NEW LINE
-  * Start each line with a number: "1. ", "2. ", "3. ", etc.
+- **FORMAT REQUIREMENT - MANDATORY**: Structure advice as a NUMBERED LIST with line breaks between each item
+  * **EACH piece of advice MUST be on a SEPARATE LINE**
+  * **ALWAYS start each line with a number followed by period and space: "1. ", "2. ", "3. "**
+  * **Use \\n (newline character) to separate each numbered item**
   * Give 2-4 distinct, concrete pieces of advice
   * Each advice should be 1-2 sentences max
+  * **EXAMPLE FORMAT** (notice the \\n between each item):
+    "advice": "1. Un éclairage plus doux permettrait de réduire les ombres marquées.\\n2. Un cadrage plus large incluant l'environnement donnerait du contexte.\\n3. Un arrière-plan neutre mettrait mieux en valeur le sujet principal."
 ${language === 'fr' ? `- **IMPÉRATIF FRANÇAIS**: Utilise TOUJOURS un ton impersonnel et général. Ne t'adresse JAMAIS directement à l'utilisateur avec "vous", "essayez", "tenez", etc. Utilise des formulations comme "il est préférable de", "l'utilisation de", "un éclairage", etc.` : ''}
 
 Respond in ${language || 'English'} with a JSON object:
@@ -378,36 +381,37 @@ Respond in ${language || 'English'} with a JSON object:
     }
     console.log('Content preview:', content.substring(0, 100));
 
-    // Parse JSON response - with sanitization for control characters
+    // Parse JSON response with multiple fallback strategies
     console.log('Parsing JSON response...');
     
-    // Function to sanitize JSON strings by escaping control characters
-    function sanitizeJsonString(str: string): string {
-      const jsonMatch = str.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) return str;
-      
-      let json = jsonMatch[0];
-      
-      // Escape control characters in JSON string values
-      // Pattern: "key": "value with\ncontrol chars"
-      json = json.replace(
-        /"([^"]+)":\s*"([^"]*(?:[\n\r\t][^"]*)*?)"/g,
-        (match, key, value) => {
-          const escaped = value
-            .replace(/\n/g, '\\n')
-            .replace(/\r/g, '\\r')
-            .replace(/\t/g, '\\t')
-            .replace(/\f/g, '\\f')
-            .replace(/\b/g, '\\b');
-          return `"${key}": "${escaped}"`;
+    let rawResult;
+    try {
+      // Strategy 1: Direct parse
+      rawResult = JSON.parse(content);
+    } catch (e1) {
+      console.log('Direct parse failed, trying JSON extraction...');
+      try {
+        // Strategy 2: Extract JSON block and retry
+        const jsonMatch = content.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          rawResult = JSON.parse(jsonMatch[0]);
+        } else {
+          throw new Error('No JSON found in content');
         }
-      );
-      
-      return json;
+      } catch (e2) {
+        console.log('JSON extraction failed, trying sanitization...');
+        // Strategy 3: Clean control chars and retry
+        const cleaned = content
+          .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F]/g, '')
+          .match(/\{[\s\S]*\}/)?.[0];
+        
+        if (!cleaned) {
+          throw new Error('Failed to extract valid JSON after sanitization');
+        }
+        
+        rawResult = JSON.parse(cleaned);
+      }
     }
-    
-    const sanitizedContent = sanitizeJsonString(content);
-    const rawResult = JSON.parse(sanitizedContent);
     
     // Normalize the AI response
     const result = normalizeAIResponse(rawResult);
@@ -418,6 +422,11 @@ Respond in ${language || 'English'} with a JSON object:
       preservation: result.identity_preservation,
       final: result.final_score
     });
+    
+    // Debug logs for advice formatting
+    console.log('📝 Raw advice from AI:', rawResult.advice);
+    console.log('📝 Advice length:', rawResult.advice?.length);
+    console.log('📝 Advice line count:', rawResult.advice?.split('\n').length);
 
     // Deduct 1 credit only for freemium users (not admin) and NOT for backfill
     if (!isBackfill && !isAdmin && isFreemium) {
