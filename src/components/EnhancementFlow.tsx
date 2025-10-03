@@ -24,6 +24,7 @@ import {
   generateDynamicPrompt
 } from "@/lib/adaptivePrompts";
 import { translations } from "@/lib/translations";
+import { sanitizeAiText } from "@/lib/utils";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -527,8 +528,8 @@ export const EnhancementFlow = ({
       setCurrentTechnical(newTechnical);
       setCurrentAesthetic(newAesthetic);
       setCurrentPreservation(newPreservation);
-      setCurrentAdvice(newAdvice);
-      setCurrentExplanation(newExplanation);
+      setCurrentAdvice(sanitizeAiText(newAdvice));
+      setCurrentExplanation(sanitizeAiText(newExplanation));
       setSelectedImage(image.url);
       setSelectedModel(image.model);
       setIterationCount(newIteration);
@@ -1180,15 +1181,11 @@ export const EnhancementFlow = ({
                     const parseAdvice = (advice: string): string[] => {
                       if (!advice) return [];
                       
-                      // Nettoyer les double escape sequences (\\n → \n, \\r → '')
-                      const cleaned = advice
-                        .replace(/\\\\n/g, '\n')
-                        .replace(/\\n/g, '\n')
-                        .replace(/\\r/g, '')
-                        .replace(/\\t/g, ' ');
+                      // Nettoyer TOUS les caractères Unicode invisibles d'abord
+                      const sanitized = sanitizeAiText(advice);
                       
                       // Séparer par sauts de ligne
-                      let lines = cleaned.split('\n').map(l => l.trim()).filter(l => l);
+                      let lines = sanitized.split('\n').map(l => l.trim()).filter(l => l);
                       
                       // Si déjà numéroté correctement (1., 2., etc.)
                       if (lines.some(l => /^\d+\.\s/.test(l))) {
@@ -1215,7 +1212,7 @@ export const EnhancementFlow = ({
                       }
                       
                       // Par défaut, retourner les lignes telles quelles
-                      return lines.length > 0 ? lines : [advice];
+                      return lines.length > 0 ? lines : [sanitized];
                     };
                     
                     const adviceItems = parseAdvice(currentAdvice);
@@ -1223,7 +1220,7 @@ export const EnhancementFlow = ({
                     // Fallback gracieux si le parsing échoue complètement
                     if (adviceItems.length === 0) {
                       return (
-                        <div className="text-sm text-muted-foreground italic">
+                        <div className="text-sm text-muted-foreground italic whitespace-pre-line">
                           {currentAdvice}
                         </div>
                       );

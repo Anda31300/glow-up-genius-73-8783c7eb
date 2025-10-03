@@ -15,6 +15,7 @@ import { addPendingHistory } from "@/lib/pendingQueue";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Sparkles, Loader2, Zap } from "lucide-react";
+import { sanitizeAiText } from "@/lib/utils";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -405,8 +406,8 @@ const Upload = () => {
                 {/* Encadré Explication */}
                 <Card className="p-4 bg-secondary/30 border-secondary/50">
                   <h4 className="font-semibold text-sm mb-2">{t('upload.result.explanation')}</h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {result.explanation}
+                  <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                    {sanitizeAiText(result.explanation)}
                   </p>
                 </Card>
 
@@ -416,8 +417,8 @@ const Upload = () => {
                     <h4 className="font-semibold text-sm mb-2 text-red-600 dark:text-red-400">
                       {t('upload.result.tips')}
                     </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {result.advice}
+                    <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                      {sanitizeAiText(result.advice)}
                     </p>
                   </Card>
                 )}

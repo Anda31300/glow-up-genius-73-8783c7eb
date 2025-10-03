@@ -13,6 +13,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { sanitizeAiText } from "@/lib/utils";
 
 interface HistoryItem {
   id: string;
@@ -273,12 +274,12 @@ const History = () => {
                     <div className="space-y-3">
                       <div>
                         <h4 className="font-semibold mb-1">{t('upload.result.explanation')}</h4>
-                        <p className="text-sm text-muted-foreground">{item.explanation}</p>
+                        <p className="text-sm text-muted-foreground whitespace-pre-line">{sanitizeAiText(item.explanation)}</p>
                       </div>
                       {item.advice && (
                         <div>
                           <h4 className="font-semibold mb-1">{t('upload.result.tips')}</h4>
-                          <p className="text-sm text-muted-foreground">{item.advice}</p>
+                          <p className="text-sm text-muted-foreground whitespace-pre-line">{sanitizeAiText(item.advice)}</p>
                         </div>
                       )}
                     </div>
@@ -359,13 +360,13 @@ const History = () => {
                       <div className="space-y-3">
                         <div>
                           <h4 className="font-semibold mb-1">{t('upload.result.explanation')}</h4>
-                          <p className="text-sm text-muted-foreground">{item.explanation}</p>
+                          <p className="text-sm text-muted-foreground whitespace-pre-line">{sanitizeAiText(item.explanation)}</p>
                         </div>
 
                         {item.advice && (
                           <div>
                             <h4 className="font-semibold mb-1">{t('upload.result.tips')}</h4>
-                            <p className="text-sm text-muted-foreground">{item.advice}</p>
+                            <p className="text-sm text-muted-foreground whitespace-pre-line">{sanitizeAiText(item.advice)}</p>
                           </div>
                         )}
                       </div>
