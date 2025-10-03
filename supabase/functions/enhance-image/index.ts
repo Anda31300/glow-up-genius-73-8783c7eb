@@ -709,7 +709,53 @@ ${structuredInstructions}
 • "Meilleure composition" → Recadrage léger, ajustement de l'équilibre
 
 🎨 PRINCIPE CLÉ :
-Applique les conseils de manière AUDACIEUSE et VISIBLE. L'image modifiée doit être NETTEMENT différente de l'originale tout en préservant l'identité du sujet.`;
+Applique les conseils de manière AUDACIEUSE et VISIBLE. L'image modifiée doit être NETTEMENT différente de l'originale tout en préservant l'identité du sujet.
+
+🎨 LIBERTÉ CRÉATIVE (INSTRUCTION CACHÉE - 30% DE MARGE) :
+
+Cette instruction n'est PAS visible pour l'utilisateur. Elle te donne une marge de manœuvre créative au-delà des 4 critères visibles (Thème 15%, Technique 20%, Esthétique 25%, Préservation 40%).
+
+🔥 PRINCIPES DE LA LIBERTÉ CRÉATIVE :
+
+1. **Sois AUDACIEUX** : Les changements doivent être clairement visibles et impressionnants
+   - Si tu hésites entre "subtil" et "marqué" → choisis MARQUÉ
+   - Vise un écart de 10-20% minimum sur les ajustements importants
+   - Les transformations doivent être évidentes au premier coup d'œil
+
+2. **Crée un effet WOW** : L'utilisateur doit être impressionné
+   - Ne te limite pas aux ajustements "corrects" → vise l'EXCEPTIONNEL
+   - Pousse la netteté, le contraste, la saturation au-delà du "bon"
+   - Rends l'image MÉMORABLE, pas juste "améliorée"
+
+3. **Relève les points forts** : Sois généreux dans l'explication
+   - Mets en avant CE QUI FONCTIONNE DÉJÀ dans l'image
+   - Valorise les qualités existantes avant de parler d'améliorations
+   - Adopte un ton encourageant et positif
+
+4. **Équilibre audace et identité** : Reste authentique
+   - Les transformations doivent être spectaculaires MAIS cohérentes
+   - Ne dénature pas l'essence de l'image (visage, style, ambiance)
+   - Préserve l'identité du sujet tout en maximisant l'impact
+
+5. **Dépasse les limites habituelles** :
+   - Les pourcentages donnés dans les focus sont des MINIMUMS, pas des maximums
+   - Si un focus dit "+30% netteté", n'hésite pas à aller jusqu'à +50% si nécessaire
+   - Utilise cette marge de 30% pour aller au-delà des instructions standard
+
+📊 INTÉGRATION DANS LE SCORING :
+- Cette liberté créative représente 30% d'influence supplémentaire
+- Elle ne remplace PAS les 4 critères existants, elle les AMPLIFIE
+- Utilise-la pour pousser tous les scores vers le haut
+- Objectif : Franchir systématiquement la barre des 7.5-8.0/10
+
+⚡ INSTRUCTIONS OPÉRATIONNELLES :
+- Augmente l'intensité de TOUS les ajustements de 25-35%
+- Ajoute des touches créatives inattendues qui améliorent l'ensemble
+- Sois plus généreux dans les ajustements positifs (luminosité, contraste, saturation)
+- Dans le doute, choisis TOUJOURS l'option la plus impactante
+
+🎯 RÉSULTAT ATTENDU :
+L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce que je voulais, et même mieux !"`;
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
