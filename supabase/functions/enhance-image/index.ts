@@ -144,6 +144,103 @@ serve(async (req) => {
       }
     }
 
+    // Mapping des exemples par sous-catégorie
+    const focusExamples: Record<string, string> = {
+      'Full Image': `• Équilibrer l'exposition globale : ±30-40%
+• Ajuster le contraste pour plus de profondeur : +25-35%
+• Améliorer la saturation des couleurs : +20-30%
+• Augmenter la netteté générale : +35-45%`,
+      
+      'Face': `• Éclaircir le visage de 35-45% (sans surexposer)
+• Adoucir les ombres sous les yeux de 40%
+• Augmenter la netteté du regard de 30%
+• Réchauffer la température de couleur de +200K`,
+      
+      'Bust': `• Équilibrer l'éclairage entre le visage et le haut du corps
+• Améliorer la posture : redresser légèrement les épaules (+5-10°)
+• Renforcer la présence : contraste +25%, saturation +15%
+• Affiner les détails vestimentaires : netteté +30%`,
+      
+      'Full Body': `• Ajuster la posture : redresser légèrement les épaules (+5-10°)
+• Améliorer l'équilibre gauche-droite (symétrie corporelle)
+• Renforcer la présence : contraste +25%, saturation +15%
+• Harmoniser l'éclairage sur toute la silhouette`,
+      
+      'Outfit': `• Augmenter la netteté des textures vestimentaires : +40%
+• Améliorer les couleurs du vêtement : saturation +25%
+• Corriger les plis et ajuster le tombé naturel
+• Contraste +30% sur les détails du tissu`,
+      
+      'Makeup': `• Intensifier légèrement le maquillage des yeux : +20-25%
+• Améliorer l'uniformité du teint : lissage +15%
+• Renforcer la définition des lèvres : contraste +20%
+• Ajuster la balance des couleurs pour un rendu naturel`,
+      
+      'Hair': `• Augmenter la définition des mèches : netteté +35%
+• Améliorer le volume et la texture : contraste +25%
+• Harmoniser la couleur des cheveux : saturation +20%
+• Adoucir les reflets pour un rendu naturel`,
+      
+      'Background': `• Flouter légèrement l'arrière-plan : profondeur de champ +40%
+• Assombrir l'arrière-plan de 15-25% (pour faire ressortir les sujets)
+• Désaturer l'arrière-plan de 20-30% (couleurs plus neutres)
+• Nettoyer les distractions visuelles : réduire le bruit de 30%
+• Harmoniser la température de couleur (cohérence avec les sujets)`,
+      
+      'Group Composition': `• Équilibrer la disposition des personnes (symétrie ou asymétrie intentionnelle)
+• Ajuster l'espacement entre les sujets (+/- 10-15%)
+• Harmoniser les niveaux de luminosité entre les visages (±15%)
+• Renforcer la cohésion visuelle : palette de couleurs unifiée
+• Guider le regard : contraste +20% sur les visages principaux`,
+      
+      'Faces Only': `• Éclaircir tous les visages de manière uniforme : +35-40%
+• Harmoniser les teints entre les personnes
+• Augmenter la netteté des regards : +30%
+• Équilibrer les ombres entre les visages : ±20%`,
+      
+      'Product': `• Isoler visuellement le produit : flouter légèrement l'arrière-plan (-30%)
+• Augmenter la netteté du produit de 40%
+• Corriger la balance des blancs (produit doit être fidèle à la réalité)
+• Contraste +30% sur les contours du produit`,
+      
+      'Product + Context': `• Équilibrer l'attention entre produit et contexte
+• Netteté du produit : +40%, contexte : +15%
+• Harmoniser l'éclairage produit/environnement
+• Créer une profondeur de champ naturelle`,
+      
+      'Object Closeup': `• Maximiser la netteté des détails : +45%
+• Augmenter le contraste pour la profondeur : +35%
+• Corriger la balance des blancs pour la fidélité
+• Améliorer la texture et les reflets : +30%`,
+      
+      'Landscape': `• Augmenter la saturation du ciel : +25-30%
+• Améliorer le contraste entre premier plan et arrière-plan : +30%
+• Renforcer la netteté des éléments clés : +35%
+• Équilibrer l'exposition entre zones claires et sombres : ±25%`,
+      
+      'Action': `• Renforcer le dynamisme : contraste +30%, netteté +40%
+• Améliorer la lisibilité du mouvement
+• Ajuster l'exposition pour capturer l'action : ±35%
+• Intensifier les couleurs pour l'énergie : +25%`,
+    };
+
+    const focusSpecific = focusExamples[subCategory] || focusExamples['Face'];
+
+    // Ajustements d'intensité selon le focus
+    const modificationIntensity = subCategory === 'Background' 
+      ? {
+          light: '±15-25%',
+          saturation: '-20 à -30%',
+          sharpness: '-10 à -15%',
+          contrast: '+10-15%',
+        }
+      : {
+          light: '±30-40%',
+          saturation: '+20-30%',
+          sharpness: '+35-45%',
+          contrast: '+25-35%',
+        };
+
     const basePrompt = `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
 🚨 RÈGLE ABSOLUE - NON NÉGOCIABLE 🚨
@@ -156,22 +253,8 @@ ${validatedImprovements}
 
 ✅ EXEMPLES CONCRETS DE MODIFICATIONS QUI AUGMENTENT LE SCORE :
 
-FOCUS "Visage" (Portrait) :
-• Éclaircir le visage de 35-45% (sans surexposer)
-• Adoucir les ombres sous les yeux de 40%
-• Augmenter la netteté du regard de 30%
-• Réchauffer la température de couleur de +200K
-
-FOCUS "Corps complet" (Portrait) :
-• Ajuster la posture : redresser légèrement les épaules (+5-10°)
-• Améliorer l'équilibre gauche-droite (symétrie corporelle)
-• Renforcer la présence : contraste +25%, saturation +15%
-
-FOCUS "Produit" (Lifestyle) :
-• Isoler visuellement le produit : flouter légèrement l'arrière-plan (-30%)
-• Augmenter la netteté du produit de 40%
-• Corriger la balance des blancs (produit doit être fidèle à la réalité)
-• Contraste +30% sur les contours du produit
+FOCUS "${subCategory}" :
+${focusSpecific}
 
 🎯 RÈGLE ABSOLUE : Chaque modification doit être VISIBLE et MESURABLE.
 L'objectif est d'augmenter le score de AU MOINS +0.5 point (sur 10).
@@ -184,10 +267,10 @@ FOCUS PRINCIPAL: ${subCategory}
 ${structuredInstructions}
 
 🎯 MODIFICATIONS OBLIGATOIRES (applique au moins 3 de ces actions) :
-• LUMIÈRE : Ajuster l'exposition globale de ±30-40%
-• COULEURS : Saturation +20-30% OU balance des blancs ±300K
-• NETTETÉ : Affiner les détails de 35-45% (focus uniquement)
-• CONTRASTE : Augmenter de 25-35% pour plus de profondeur
+• LUMIÈRE : Ajuster l'exposition globale de ${modificationIntensity.light}
+• COULEURS : Saturation ${modificationIntensity.saturation} OU balance des blancs ±300K
+• NETTETÉ : Affiner les détails de ${modificationIntensity.sharpness} (focus uniquement)
+• CONTRASTE : Augmenter de ${modificationIntensity.contrast} pour plus de profondeur
 • COMPOSITION : Recadrer ou ajuster l'angle de 5-15° si nécessaire
 • EXPRESSION/POSTURE : Améliorer légèrement (si pertinent pour le focus)
 
