@@ -39,6 +39,7 @@ export const EnhancementFlow = ({
   const [allGeneratedImages, setAllGeneratedImages] = useState<any[]>([]);
   const [currentAdvice, setCurrentAdvice] = useState(advice);
   const [currentExplanation, setCurrentExplanation] = useState("");
+  const [generationProgress, setGenerationProgress] = useState<{ current: number; total: number } | null>(null);
 
   const MAX_ITERATIONS = 5;
 
@@ -72,6 +73,8 @@ export const EnhancementFlow = ({
 
   const generateEnhancements = async () => {
     setEnhancing(true);
+    const expectedCount = iterationCount === 0 ? 4 : 2;
+    setGenerationProgress({ current: 0, total: expectedCount });
     try {
       const isFirstIteration = iterationCount === 0;
       let imageBase64: string;
@@ -116,12 +119,14 @@ export const EnhancementFlow = ({
 
       setEnhancedImages(data.enhancedImages);
       setAllGeneratedImages(prev => [...prev, ...data.enhancedImages]);
+      setGenerationProgress({ current: data.enhancedImages.length, total: expectedCount });
       toast.success(t('enhancement.generating').replace('...', ` ${data.enhancedImages.length}!`));
     } catch (error: any) {
       console.error('Enhancement error:', error);
       toast.error(error.message || t('enhancement.errors.enhancementFailed'));
     } finally {
       setEnhancing(false);
+      setTimeout(() => setGenerationProgress(null), 2000);
     }
   };
 
@@ -345,7 +350,7 @@ export const EnhancementFlow = ({
   return (
     <div className="space-y-6">
       {iterationCount === 0 && enhancedImages.length === 0 && (
-        <Card className="p-6 text-center">
+        <Card className="p-6 text-center space-y-4">
           <Button
             onClick={generateEnhancements}
             disabled={enhancing}
@@ -360,6 +365,11 @@ export const EnhancementFlow = ({
               `${t('enhancement.generateButton')} 🪄 (-10 ${t('profile.credits').toLowerCase()})`
             )}
           </Button>
+          {generationProgress && (
+            <div className="text-sm text-muted-foreground">
+              Génération: {generationProgress.current}/{generationProgress.total} images
+            </div>
+          )}
         </Card>
       )}
 
@@ -440,20 +450,27 @@ export const EnhancementFlow = ({
             )}
 
             {canContinue && (
-              <Button
-                onClick={generateEnhancements}
-                disabled={enhancing}
-                className="w-full gradient-hero text-white"
-              >
-                {enhancing ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                    {t('enhancement.generating')}
-                  </>
-                ) : (
-                  `${t('enhancement.continueButton')} (${iterationCount}/5)`
+              <>
+                <Button
+                  onClick={generateEnhancements}
+                  disabled={enhancing}
+                  className="w-full gradient-hero text-white"
+                >
+                  {enhancing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      {t('enhancement.generating')}
+                    </>
+                  ) : (
+                    `${t('enhancement.continueButton')} (${iterationCount}/5)`
+                  )}
+                </Button>
+                {generationProgress && (
+                  <div className="text-sm text-muted-foreground text-center">
+                    Génération: {generationProgress.current}/{generationProgress.total} images
+                  </div>
                 )}
-              </Button>
+              </>
             )}
             <Button
               onClick={validateImage}

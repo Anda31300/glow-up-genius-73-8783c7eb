@@ -298,28 +298,28 @@ Applique les conseils de manière visible pour améliorer la qualité, MAIS pré
       }
       
     } else {
-      console.log(`Subsequent iteration: generating 4 images with ${selectedModel}...`);
+      console.log(`Subsequent iteration: generating 2 images with ${selectedModel}...`);
       
-      // Generate 4 images with selected model
-      for (let i = 1; i <= 4; i++) {
+      // Generate 2 images with selected model
+      for (let i = 1; i <= 2; i++) {
         const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', i, 1);
         if (result) {
           enhancedImages.push(result);
-          console.log(`Progress: ${enhancedImages.length}/4 images generated`);
+          console.log(`Progress: ${enhancedImages.length}/2 images generated`);
         } else {
           console.warn(`Failed to generate image ${i}, skipping...`);
         }
       }
       
-      // If we have less than 4, try to fill up with additional attempts
+      // If we have less than 2, try to fill up with additional attempts
       let extraAttempts = 0;
-      while (enhancedImages.length < 4 && extraAttempts < 4) {
+      while (enhancedImages.length < 2 && extraAttempts < 2) {
         extraAttempts++;
-        console.log(`Extra attempt ${extraAttempts} to reach 4 images...`);
-        const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', 4 + extraAttempts, 0);
+        console.log(`Extra attempt ${extraAttempts} to reach 2 images...`);
+        const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', 2 + extraAttempts, 0);
         if (result) {
           enhancedImages.push(result);
-          console.log(`Progress: ${enhancedImages.length}/4 images generated`);
+          console.log(`Progress: ${enhancedImages.length}/2 images generated`);
         }
       }
       
