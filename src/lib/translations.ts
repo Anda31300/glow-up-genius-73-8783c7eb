@@ -868,8 +868,8 @@ export const translations = {
       weightedFormula: '(Adhesión × 30%) + (Estética × 30%) + (Preservación × 40%)',
     },
   },
+  de: {
     common: {
-      save: 'Speichern',
       cancel: 'Abbrechen',
       delete: 'Löschen',
       edit: 'Bearbeiten',
@@ -1154,6 +1154,7 @@ export const translations = {
       weightedFormula: '(Einhaltung × 30%) + (Ästhetik × 30%) + (Bewahrung × 40%)',
     },
   },
+  pt: {
     common: {
       save: 'Salvar',
       cancel: 'Cancelar',
