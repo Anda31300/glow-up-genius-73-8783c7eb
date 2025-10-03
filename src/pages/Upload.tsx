@@ -105,6 +105,18 @@ const Upload = () => {
   };
 
   const analyzeImage = async (cat: string, subCat: string, derivs: string[]) => {
+    // Check credits BEFORE starting
+    if (!isAdmin && userCredits !== null && userCredits < 1) {
+      toast.error(t('upload.errors.insufficientCredits') || 'Crédits insuffisants: 1 requis pour analyser.', {
+        description: 'Consultez nos offres pour continuer',
+        action: {
+          label: 'Voir les offres',
+          onClick: () => navigate('/plans')
+        }
+      });
+      return;
+    }
+    
     setAnalyzing(true);
     
     try {
@@ -248,6 +260,20 @@ const Upload = () => {
       console.error('Analysis error:', error);
       
       let errorMessage = t('upload.errors.analysisFailed');
+      
+      // Check for credit/payment errors
+      if (error.message?.includes('non-2xx') || error.message?.includes('Insufficient credit')) {
+        errorMessage = 'Crédits insuffisants: 1 requis pour analyser.';
+        toast.error(errorMessage, {
+          description: 'Consultez nos offres pour continuer',
+          action: {
+            label: 'Voir les offres',
+            onClick: () => navigate('/plans')
+          }
+        });
+        setStep('category');
+        return;
+      }
       
       if (error.name === 'AbortError') {
         errorMessage = t('upload.errors.timeout');

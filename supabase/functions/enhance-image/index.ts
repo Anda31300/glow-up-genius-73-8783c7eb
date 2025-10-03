@@ -81,11 +81,16 @@ serve(async (req) => {
     if (!isAdmin && profile.credits < creditsNeeded) {
       const remainingCredits = profile.credits;
       console.log('[enhance-image] Insufficient credits. User has:', remainingCredits, 'needs:', creditsNeeded);
+      
+      // Return proper JSON error with 402 status
       return new Response(
         JSON.stringify({ 
           error: profile.subscription_status === 'freemium' 
             ? `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Please upgrade your plan to continue.`
-            : `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Your credits will reset at the start of next month.`
+            : `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Your credits will reset at the start of next month.`,
+          code: 'INSUFFICIENT_CREDITS',
+          required: creditsNeeded,
+          available: remainingCredits
         }),
         { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );

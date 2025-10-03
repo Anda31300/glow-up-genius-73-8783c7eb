@@ -85,23 +85,7 @@ serve(async (req) => {
       );
     }
 
-    // Check credits: only freemium users need 1 credit per analysis
-    const isAdmin = profile.role === 'admin';
-    const isFreemium = profile.subscription_status === 'freemium';
-    console.log('[analyze-image] User role:', profile.role, 'isAdmin:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
-    
-    if (!isAdmin && isFreemium && profile.credits < 1) {
-      const remainingCredits = profile.credits;
-      console.log('[analyze-image] Insufficient credits. Freemium user has:', remainingCredits);
-      return new Response(
-        JSON.stringify({ 
-          error: `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each analysis requires 1 credit. Please upgrade your plan to continue.`
-        }),
-        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Calculer le hash de l'image pour le cache
+    // Calculer le hash de l'image pour le cache FIRST (before credit check)
     const imageHash = await computeImageHash(imageBase64);
     console.log('[analyze-image] Image hash:', imageHash.substring(0, 16) + '...');
 
@@ -120,16 +104,7 @@ serve(async (req) => {
     }
 
     if (cachedAnalysis) {
-      console.log('[analyze-image] ✅ Cache HIT - Returning cached analysis');
-      
-      // Déduire 1 crédit même pour le cache (analyse = crédit)
-      if (!isAdmin && isFreemium) {
-        await supabase
-          .from('profiles')
-          .update({ credits: profile.credits - 1 })
-          .eq('id', user.id);
-        console.log('Deducted 1 credit (cached result)');
-      }
+      console.log('[analyze-image] ✅ Cache HIT - Returning cached analysis WITHOUT deducting credits');
       
       // Support legacy cache and new 4-factor cache
       const response = cachedAnalysis.theme_relevance !== undefined ? {
@@ -165,6 +140,25 @@ serve(async (req) => {
     }
 
     console.log('[analyze-image] ❌ Cache MISS - Calling AI');
+
+    // NOW check credits (only for non-cached analysis)
+    const isAdmin = profile.role === 'admin';
+    const isFreemium = profile.subscription_status === 'freemium';
+    console.log('[analyze-image] User role:', profile.role, 'isAdmin:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
+    
+    if (!isAdmin && isFreemium && profile.credits < 1) {
+      const remainingCredits = profile.credits;
+      console.log('[analyze-image] Insufficient credits. Freemium user has:', remainingCredits);
+      return new Response(
+        JSON.stringify({ 
+          error: `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each analysis requires 1 credit. Please upgrade your plan to continue.`,
+          code: 'INSUFFICIENT_CREDITS',
+          required: 1,
+          available: remainingCredits
+        }),
+        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Build prompt based on category and context
     const systemPrompt = `You are an expert image analyst for GlowRate. Your role is to provide MULTIDIMENSIONAL scoring:

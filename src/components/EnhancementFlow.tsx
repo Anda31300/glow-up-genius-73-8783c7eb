@@ -120,6 +120,35 @@ export const EnhancementFlow = ({
 
 
   const generateEnhancements = async () => {
+    // Check credits BEFORE starting (get fresh profile data)
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('credits')
+        .eq('id', session.user.id)
+        .single();
+      
+      // Check admin status
+      const { data: isUserAdmin } = await supabase.rpc('has_role', {
+        _user_id: session.user.id,
+        _role: 'admin'
+      });
+      
+      const userCreditsAvailable = profile?.credits || 0;
+      
+      if (!isUserAdmin && userCreditsAvailable < 10) {
+        toast.error('Crédits insuffisants: 10 requis pour améliorer.', {
+          description: `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}`,
+          action: {
+            label: 'Recharger mes crédits',
+            onClick: () => window.location.href = '/plans'
+          }
+        });
+        return;
+      }
+    }
+    
     setEnhancing(true);
     setCurrentIterationFocus(null); // RESET du focus
     const expectedCount = iterationCount === 0 ? 4 : 2;
@@ -206,7 +235,23 @@ export const EnhancementFlow = ({
         }
       );
 
-      if (!response.ok) throw new Error('Enhancement request failed');
+      if (!response.ok) {
+        // Check for credit errors (402 Payment Required)
+        if (response.status === 402) {
+          const errorData = await response.json().catch(() => null);
+          const errorMsg = errorData?.error || 'Crédits insuffisants: 10 requis pour améliorer.';
+          toast.error(errorMsg, {
+            description: 'Rechargez vos crédits pour continuer',
+            action: {
+              label: 'Recharger',
+              onClick: () => window.location.href = '/plans'
+            }
+          });
+          setEnhancing(false);
+          return;
+        }
+        throw new Error('Enhancement request failed');
+      }
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
@@ -333,7 +378,19 @@ export const EnhancementFlow = ({
       }
     } catch (error: any) {
       console.error('Enhancement error:', error);
-      toast.error(error.message || t('enhancement.errors.enhancementFailed'));
+      
+      // Handle network/fetch errors that might indicate credit issues
+      if (error.message?.includes('402') || error.message?.includes('Payment Required')) {
+        toast.error('Crédits insuffisants: 10 requis pour améliorer.', {
+          description: 'Rechargez vos crédits pour continuer',
+          action: {
+            label: 'Recharger',
+            onClick: () => window.location.href = '/plans'
+          }
+        });
+      } else {
+        toast.error(error.message || t('enhancement.errors.enhancementFailed'));
+      }
     } finally {
       setEnhancing(false);
       setTimeout(() => {
