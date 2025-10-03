@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,11 +41,33 @@ interface DiagnosticData {
 const AdminDiagnostics = () => {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
-  const { user, profile } = useAuth();
+  const { user, loading } = useAuth();
+  const [profile, setProfile] = useState<any>(null);
   const [imageBase64, setImageBase64] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [diagnosticData, setDiagnosticData] = useState<DiagnosticData | null>(null);
+
+  // Load user profile
+  useEffect(() => {
+    if (user) {
+      supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single()
+        .then(({ data }) => setProfile(data));
+    }
+  }, [user]);
+
+  // Show loading while checking auth
+  if (loading || (user && !profile)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
+  }
 
   // Check if user is admin
   if (!user || profile?.role !== 'admin') {
@@ -181,7 +203,7 @@ const AdminDiagnostics = () => {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>Upload Image</Label>
-              <UploadZone onImageUpload={handleImageUpload} />
+              <UploadZone onUpload={handleImageUpload} />
             </div>
 
             <div className="space-y-2">
