@@ -950,14 +950,22 @@ export const EnhancementFlow = ({
             />
           </div>
 
-          {/* Image Originale */}
+          {/* Image Originale ou Sélectionnée */}
           <div className="mb-6">
             <h4 className="font-semibold mb-3 text-center">
-              {language === 'fr' ? 'Image Originale' : 'Original Image'}
+              {iterationCount === 0 
+                ? (language === 'fr' ? 'Image Originale' : 'Original Image')
+                : (language === 'fr' ? 'Image Sélectionnée' : 'Selected Image')
+              }
+              {iterationCount > 0 && currentScore !== null && (
+                <span className="block text-sm text-muted-foreground mt-1">
+                  Score: {currentScore.toFixed(1)}/100
+                </span>
+              )}
             </h4>
             <img 
-              src={originalImageUrl} 
-              alt="Original" 
+              src={iterationCount === 0 ? originalImageUrl : selectedImage} 
+              alt={iterationCount === 0 ? "Original" : "Selected"} 
               className="w-full rounded-lg border-2 border-border"
             />
           </div>
@@ -1052,27 +1060,27 @@ export const EnhancementFlow = ({
             {iterationCount > 0 && (
               <div className="space-y-3 mb-4">
                 <h5 className="text-sm font-semibold text-center text-muted-foreground">
-                  {t('enhancement.scoreEvolution')}
+                  {t('scores.evolution')}
                 </h5>
                 <ScoreDelta 
                   label={t('scores.theme')}
-                  before={originalTheme || 0}
-                  after={currentTheme || 0}
+                  before={originalTheme ?? originalScore}
+                  after={currentTheme ?? originalScore}
                 />
                 <ScoreDelta 
                   label={t('scores.technical')}
-                  before={originalTechnical || 0}
-                  after={currentTechnical || 0}
+                  before={originalTechnical ?? originalScore}
+                  after={currentTechnical ?? originalScore}
                 />
                 <ScoreDelta 
                   label={t('scores.aesthetic')}
-                  before={originalAesthetic || 0}
-                  after={currentAesthetic || 0}
+                  before={originalAesthetic ?? originalScore}
+                  after={currentAesthetic ?? originalScore}
                 />
                 <ScoreDelta 
                   label={t('scores.preservation')}
-                  before={originalPreservation || 0}
-                  after={currentPreservation || 0}
+                  before={originalPreservation ?? originalScore}
+                  after={currentPreservation ?? originalScore}
                 />
               </div>
             )}
