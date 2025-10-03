@@ -405,11 +405,11 @@ const Upload = () => {
                     size="lg"
                     onClick={() => setDrawerOpen(true)}
                   >
-                    {t('upload.category.select')}
+                    {t('upload.category.select') || 'Choisir la catégorie'}
                   </Button>
                 </DrawerTrigger>
-                <DrawerContent className="max-h-[80vh]">
-                  <ScrollArea className="max-h-[70vh] px-4 py-6">
+                <DrawerContent className="max-h-[90vh]">
+                  <ScrollArea className="h-[70vh] px-4 py-6">
                     <CategorySelector onSelect={handleCategorySelect} />
                   </ScrollArea>
                 </DrawerContent>

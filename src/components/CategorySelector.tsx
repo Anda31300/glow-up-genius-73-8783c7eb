@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -61,6 +61,26 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>("");
   const [selectedDerivatives, setSelectedDerivatives] = useState<string[]>([]);
+  const subCategoryRef = useRef<HTMLDivElement>(null);
+  const derivativesRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to subcategory section when category is selected
+  useEffect(() => {
+    if (selectedCategory && subCategoryRef.current) {
+      setTimeout(() => {
+        subCategoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }, [selectedCategory]);
+
+  // Auto-scroll to derivatives section when subcategory is selected
+  useEffect(() => {
+    if (selectedSubCategory && derivativesRef.current) {
+      setTimeout(() => {
+        derivativesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }, [selectedSubCategory]);
 
   const handleCategorySelect = (categoryKey: string) => {
     setSelectedCategory(categoryKey);
@@ -123,7 +143,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
 
       {/* Subcategory Selection */}
       {selectedCategory && (
-        <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div ref={subCategoryRef} className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <Label className="text-base font-semibold">2. {t('category.chooseFocus')}</Label>
           <p className="text-xs text-destructive">{t('category.chooseFocus')} — L'IA analysera et améliorera UNIQUEMENT ce focus.</p>
           <div className="flex flex-wrap gap-2">
@@ -150,7 +170,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
 
       {/* Derivatives Selection */}
       {selectedCategory && selectedSubCategory && (
-        <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+        <div ref={derivativesRef} className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <Label className="text-base font-semibold">3. {t('category.purpose')}</Label>
           <p className="text-xs text-destructive">Ces usages aident l'IA à adapter son jugement et ses conseils.</p>
           <div className="flex flex-wrap gap-2">
