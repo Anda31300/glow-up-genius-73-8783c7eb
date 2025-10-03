@@ -990,43 +990,6 @@ export const EnhancementFlow = ({
               </ul>
             </Card>
           )}
-
-          {/* Loader et bouton de génération */}
-          <Card className="p-6 text-center space-y-4">
-            {(enhancing || generationProgress) ? (
-              <>
-                <div className="flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{t('enhancement.generating')}</span>
-                </div>
-                {generationProgress && (
-                  <div className="space-y-2 mt-4">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">
-                        {t('enhancement.generatingProgress')}
-                      </span>
-                      <span className="font-semibold text-primary">
-                        {generationProgress.current}/{generationProgress.total}
-                      </span>
-                    </div>
-                    
-                    {/* Visual progress bar */}
-                    <Progress 
-                      value={(generationProgress.current / generationProgress.total) * 100} 
-                      className="h-2"
-                    />
-                  </div>
-                )}
-              </>
-            ) : (
-              <Button
-                onClick={generateEnhancements}
-                className="w-full gradient-hero text-white h-auto py-3 md:py-4 text-sm sm:text-base px-4"
-              >
-                {`${t('enhancement.generateButton')} 🪄 (-10 ${t('profile.credits').toLowerCase()})`}
-              </Button>
-            )}
-          </Card>
         </div>
       )}
 

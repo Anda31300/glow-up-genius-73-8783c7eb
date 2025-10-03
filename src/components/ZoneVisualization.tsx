@@ -20,14 +20,21 @@ export const ZoneVisualization = ({
   currentPreservation,
   goals
 }: ZoneVisualizationProps) => {
-  const zone = detectZone(currentScore);
+  // Validation du score (défaut à 0 si undefined/null)
+  const validScore = currentScore ?? 0;
+  const zone = detectZone(validScore);
   const zoneInfo = getZoneInfo(zone);
+  
+  // Protection contre zoneInfo invalide
+  if (!zoneInfo) {
+    return null;
+  }
   
   // Calculer le score moyen des facteurs si disponibles
   const factorScores = [currentTheme, currentTechnical, currentAesthetic, currentPreservation].filter(s => s !== undefined) as number[];
   const avgFactorScore = factorScores.length > 0 
     ? factorScores.reduce((sum, s) => sum + s, 0) / factorScores.length
-    : currentScore;
+    : validScore;
 
   // Filtrer les goals critiques et high priority
   const priorityGoals = goals.filter(g => g.priority === 'critical' || g.priority === 'high');
@@ -86,7 +93,7 @@ export const ZoneVisualization = ({
             <div className="w-[15%] bg-accent/20" />
             <div className="w-[15%] bg-primary/20" />
             <div className="w-[15%] bg-secondary/20" />
-            <div className="w-[5%] bg-primary/30" />
+            <div className="w-[5%] bg-foreground/30" />
           </div>
           
           {/* Curseur de score actuel */}
