@@ -40,6 +40,7 @@ const Upload = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [userCredits, setUserCredits] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [showEnhancement, setShowEnhancement] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -371,6 +372,17 @@ const Upload = () => {
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6">
             <Card className="p-8 space-y-6">
+              {/* Image Originale */}
+              <div className="mb-6">
+                <h4 className="font-semibold mb-3">{t('upload.result.originalImage')}</h4>
+                <img 
+                  src={imageData} 
+                  alt="Original" 
+                  className="w-full rounded-lg border-2 border-border"
+                />
+              </div>
+
+              {/* Scores */}
               <div className="mb-8">
                 <ScoreBreakdown
                   themeScore={result.theme_relevance}
@@ -387,26 +399,78 @@ const Upload = () => {
                 />
               </div>
 
-              <EnhancementFlow
-                historyId={result.historyId}
-                originalImageUrl={imageData}
-                category={category}
-                subCategory={subCategory}
-                advice={result.advice}
-                originalScore={result.final_score || result.score || 0}
-                originalTheme={result.theme_relevance}
-                originalTechnical={result.technical_quality}
-                originalAesthetic={result.aesthetic_appeal}
-                originalPreservation={result.identity_preservation}
-                onComplete={(finalData) => {
-                  const id = finalData?.historyId || result.historyId;
-                  navigate(`/before-after?id=${id}`);
-                }}
-              />
+              {/* Explication et Conseils */}
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-semibold mb-2">{t('upload.result.explanation')}</h4>
+                  <p className="text-muted-foreground">{result.explanation}</p>
+                </div>
 
+                {result.advice && (
+                  <div>
+                    <h4 className="font-semibold mb-2">{t('upload.result.tips')}</h4>
+                    <p className="text-muted-foreground">{result.advice}</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Crédits disponibles */}
+              {user && userCredits !== null && (
+                <Card className="p-4 bg-primary/5 border-primary/20">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-5 h-5 text-primary" />
+                      <div>
+                        <p className="text-sm font-medium">{t('upload.creditsAvailable')}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {isAdmin ? t('upload.unlimitedCredits') : t('upload.costPerEnhancement')}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-2xl font-bold text-primary">
+                      {isAdmin ? '∞' : userCredits}
+                    </p>
+                  </div>
+                </Card>
+              )}
+
+              {/* Bouton gradient "Générer des Améliorations" */}
+              {!showEnhancement && (
+                <Button
+                  onClick={() => setShowEnhancement(true)}
+                  className="w-full bg-gradient-to-r from-blue-600 to-pink-600 hover:from-blue-700 hover:to-pink-700 text-white font-semibold py-6 text-lg"
+                >
+                  {language === 'fr' 
+                    ? 'Générer des Améliorations 🪄 (-10 crédits)'
+                    : 'Generate Enhancements 🪄 (-10 credits)'
+                  }
+                </Button>
+              )}
+
+              {/* EnhancementFlow (conditionnel) */}
+              {showEnhancement && (
+                <EnhancementFlow
+                  historyId={result.historyId}
+                  originalImageUrl={imageData}
+                  category={category}
+                  subCategory={subCategory}
+                  advice={result.advice}
+                  originalScore={result.final_score || result.score || 0}
+                  originalTheme={result.theme_relevance}
+                  originalTechnical={result.technical_quality}
+                  originalAesthetic={result.aesthetic_appeal}
+                  originalPreservation={result.identity_preservation}
+                  onComplete={(finalData) => {
+                    const id = finalData?.historyId || result.historyId;
+                    navigate(`/before-after?id=${id}`);
+                  }}
+                />
+              )}
+
+              {/* Bouton "Analyser une autre photo" */}
               <Button
                 variant="outline"
-                className="w-full mt-6"
+                className="w-full"
                 onClick={handleReset}
               >
                 {t('upload.result.analyzeAnother')}
