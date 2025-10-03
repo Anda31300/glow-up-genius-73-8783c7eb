@@ -181,20 +181,26 @@ export const EnhancementFlow = ({
         imageBase64 = base64;
       }
 
-      // Re-analyze with Gemini
-      const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
-        body: {
-          imageBase64,
-          category,
-          subCategory,
-          derivatives: [],
-          language
-        }
-      });
+    // Re-analyze with Gemini
+    console.log("🔍 Analyzing selected image...", { category, subCategory });
+    const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
+      body: {
+        imageBase64,
+        category,
+        subCategory,
+        derivatives: [],
+        language
+      }
+    });
 
-      if (analysisError) throw analysisError;
+    if (analysisError) {
+      console.error("❌ Analysis error:", analysisError);
+      throw analysisError;
+    }
 
-      const newScore = analysisData.score;
+    console.log("✅ Analysis data received:", analysisData);
+    const newScore = analysisData.score;
+    console.log("📊 New score:", newScore, "Previous score:", currentScore);
       const newAdvice = analysisData.advice || currentAdvice;
       const newExplanation = analysisData.explanation || "";
       const newIteration = iterationCount + 1;
