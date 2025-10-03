@@ -22,8 +22,8 @@ serve(async (req) => {
 
   try {
     console.log('=== Analyze Image Request Started ===');
-    const { imageBase64, category, subCategory, derivatives, manualSelection, language } = await req.json();
-    console.log('Request data:', { category, subCategory, derivatives, language, hasImage: !!imageBase64 });
+    const { imageBase64, originalImageBase64, category, subCategory, derivatives, manualSelection, language } = await req.json();
+    console.log('Request data:', { category, subCategory, derivatives, language, hasImage: !!imageBase64, hasOriginal: !!originalImageBase64 });
     
     if (!imageBase64 || !category || !subCategory) {
       console.error('Missing required fields:', { hasImage: !!imageBase64, category, subCategory });
@@ -168,11 +168,16 @@ serve(async (req) => {
    - Composition, lighting, colors, technical quality
    - Professional appearance and visual appeal
 
-3. **PRESERVATION SCORE (0-10)**: Identity preservation of subjects/objects (MOST CRITICAL - 40% weight)
-   - For portraits: facial features, expression, identity recognition
+3. **PRESERVATION SCORE (0-10)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} (MOST CRITICAL - 40% weight)
+${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMAGE provided below**
+   - For portraits: Is it still the SAME PERSON? Same facial features, expression, recognizable identity?
+   - For objects: Same shape, texture, recognizability as the original?
+   - For scenes: Same composition integrity, key elements preserved as the original?
+   - **CRITICAL**: If the subject has changed (different person, drastically different composition), score MUST be LOW (<6)
+   - **PRIORITY**: Measure how well the image preserves the ORIGINAL subject's identity and authenticity` : `   - For portraits: facial features, expression, identity recognition
    - For objects: shape, texture, recognizability
    - For scenes: composition integrity, key elements preservation
-   - PRIORITY: Preserve what makes the subject identifiable and authentic
+   - PRIORITY: Preserve what makes the subject identifiable and authentic`}
 
 **Before scoring, think step-by-step:**
 - Does the image respect the Focus (${subCategory})?
@@ -228,8 +233,20 @@ Respond in ${language || 'English'} with a JSON object:
             {
               role: 'user',
               content: [
-                { type: 'text', text: 'Please analyze this image and provide your rating.' },
-                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+                { 
+                  type: 'text', 
+                  text: originalImageBase64 
+                    ? 'Please analyze the ENHANCED image (first image below) and compare it with the ORIGINAL image (second image below) for the preservation score.' 
+                    : 'Please analyze this image and provide your rating.' 
+                },
+                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } },
+                ...(originalImageBase64 ? [
+                  { 
+                    type: 'text', 
+                    text: 'ORIGINAL IMAGE for comparison (use this for preservation scoring):' 
+                  },
+                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${originalImageBase64}` } }
+                ] : [])
               ]
             }
           ]

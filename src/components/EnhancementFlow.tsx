@@ -16,6 +16,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -65,6 +66,7 @@ export const EnhancementFlow = ({
   const [showRegressionDialog, setShowRegressionDialog] = useState(false);
   const [pendingRegressionData, setPendingRegressionData] = useState<any>(null);
   const [lastGeneratedVariants, setLastGeneratedVariants] = useState<any[]>([]);
+  const [variantScores, setVariantScores] = useState<Map<number, any>>(new Map());
 
   const MAX_ITERATIONS = 5;
 
@@ -181,8 +183,18 @@ export const EnhancementFlow = ({
                 console.log('[EnhancementFlow] Validating all variants...');
                 
                 try {
-                  // Analyser rapidement toutes les variantes
-                  const scorePromises = tempImages.map(async (img: any) => {
+                  // Get original image base64 for comparative preservation
+                  let originalImageBase64: string;
+                  if (originalImageUrl.startsWith('data:')) {
+                    originalImageBase64 = originalImageUrl.split(',')[1];
+                  } else if (originalImageUrl.startsWith('http')) {
+                    originalImageBase64 = await toBase64FromUrl(originalImageUrl);
+                  } else {
+                    originalImageBase64 = originalImageUrl;
+                  }
+
+                  // Analyser rapidement toutes les variantes avec l'image originale pour la préservation
+                  const scorePromises = tempImages.map(async (img: any, idx: number) => {
                     try {
                       const imageBase64 = img.url.startsWith('data:') 
                         ? img.url.split(',')[1]
@@ -191,6 +203,7 @@ export const EnhancementFlow = ({
                       const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
                         body: {
                           imageBase64,
+                          originalImageBase64, // NOUVEAU: passer l'image originale pour comparaison
                           category,
                           subCategory,
                           derivatives: [],
@@ -199,15 +212,24 @@ export const EnhancementFlow = ({
                       });
                       
                       if (analysisError) throw analysisError;
-                      return analysisData?.final_score || analysisData?.score || 0;
+                      return {
+                        idx,
+                        score: analysisData?.final_score || analysisData?.score || 0,
+                        scores: analysisData
+                      };
                     } catch (error) {
                       console.error('[EnhancementFlow] Error analyzing variant:', error);
-                      return 0;
+                      return { idx, score: 0, scores: null };
                     }
                   });
                   
-                  const allScores = await Promise.all(scorePromises);
+                  const allResults = await Promise.all(scorePromises);
+                  const allScores = allResults.map(r => r.score);
                   const bestScore = Math.max(...allScores);
+                  
+                  // Stocker les scores de chaque variante
+                  const scoreMap = new Map(allResults.map(r => [r.idx, r.scores]));
+                  setVariantScores(scoreMap);
                   
                   console.log('[EnhancementFlow] Validation results:', {
                     currentScore,
@@ -282,11 +304,24 @@ export const EnhancementFlow = ({
         imageBase64 = base64;
       }
 
-    // Re-analyze with Gemini
+    // Get original image base64 for comparative preservation
+    let originalImageBase64: string;
+    if (originalImageUrl.startsWith('data:')) {
+      originalImageBase64 = originalImageUrl.split(',')[1];
+    } else if (originalImageUrl.startsWith('http')) {
+      const response = await fetch(originalImageUrl);
+      const blob = await response.blob();
+      originalImageBase64 = await blobToResizedBase64(blob, 1280, 0.9);
+    } else {
+      originalImageBase64 = originalImageUrl;
+    }
+
+    // Re-analyze with Gemini, passing original image for preservation comparison
     console.log("🔍 Analyzing selected image...", { category, subCategory });
     const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
       body: {
         imageBase64,
+        originalImageBase64, // NOUVEAU: passer l'image originale pour comparaison
         category,
         subCategory,
         derivatives: [],
@@ -709,11 +744,34 @@ export const EnhancementFlow = ({
                 onClick={() => !analyzing && selectImage(image)}
               >
                 <p className="text-sm font-medium text-center">#{idx + 1}</p>
-                <img
-                  src={image.url}
-                  alt={`#${idx + 1}`}
-                  className="w-full rounded-lg border-2 border-border group-hover:border-primary transition-smooth"
-                />
+                <div className="relative">
+                  <img
+                    src={image.url}
+                    alt={`#${idx + 1}`}
+                    className="w-full rounded-lg border-2 border-border group-hover:border-primary transition-smooth"
+                  />
+                  {/* Mini-scores sur chaque variante */}
+                  <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm p-2 rounded-lg text-xs shadow-lg">
+                    {variantScores.get(idx) ? (
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1">
+                          <span className="text-blue-600 font-semibold">A:</span>
+                          <span className="font-bold">{variantScores.get(idx).adherence_score?.toFixed(1)}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-purple-600 font-semibold">E:</span>
+                          <span className="font-bold">{variantScores.get(idx).aesthetic_score?.toFixed(1)}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="text-green-600 font-semibold">P:</span>
+                          <span className="font-bold">{variantScores.get(idx).preservation_score?.toFixed(1)}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    )}
+                  </div>
+                </div>
                 {analyzing && (
                   <div className="flex items-center justify-center">
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -734,11 +792,38 @@ export const EnhancementFlow = ({
               alt="Selected"
               className="w-full rounded-lg border-2 border-primary"
             />
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">{t('beforeAfter.score')}</p>
-                <p className="text-2xl font-bold text-primary">{currentScore}/10</p>
+            {/* Affichage multidimensionnel des scores */}
+            <ScoreBreakdown
+              adherenceScore={currentAdherence}
+              aestheticScore={currentAesthetic}
+              preservationScore={currentPreservation}
+              finalScore={currentScore}
+              showLegacyScore={!currentAdherence}
+            />
+            
+            {/* Évolution des scores par rapport à l'original */}
+            {currentAdherence && (
+              <div className="space-y-2 bg-muted/30 rounded-lg p-4">
+                <h5 className="font-semibold text-sm">{t('scores.evolution')}</h5>
+                <ScoreDelta 
+                  label={t('scores.adherence')} 
+                  before={originalAdherence || originalScore} 
+                  after={currentAdherence} 
+                />
+                <ScoreDelta 
+                  label={t('scores.aesthetic')} 
+                  before={originalAesthetic || originalScore} 
+                  after={currentAesthetic} 
+                />
+                <ScoreDelta 
+                  label={t('scores.preservation')} 
+                  before={originalPreservation || originalScore} 
+                  after={currentPreservation} 
+                />
               </div>
+            )}
+
+            <div className="flex justify-between items-center pt-2">
               <div>
                 <p className="text-sm text-muted-foreground">{t('enhancement.iteration')}</p>
                 <p className="text-2xl font-bold">{iterationCount}/5</p>
