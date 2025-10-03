@@ -90,6 +90,9 @@ export const translations = {
       success: {
         analysisComplete: 'Analysis complete!',
       },
+      category: {
+        select: 'Choose category',
+      },
       creditsAvailable: 'Credits Available',
       unlimitedCredits: 'Unlimited credits (Admin)',
       costPerEnhancement: '10 credits per enhancement',
@@ -447,6 +450,9 @@ export const translations = {
       success: {
         analysisComplete: 'Analyse terminée !',
       },
+      category: {
+        select: 'Choisir la catégorie',
+      },
       creditsAvailable: 'Crédits Disponibles',
       unlimitedCredits: 'Crédits illimités (Admin)',
       costPerEnhancement: '10 crédits par amélioration',
@@ -787,6 +793,9 @@ export const translations = {
       success: {
         analysisComplete: '¡Análisis completo!',
       },
+      category: {
+        select: 'Elegir categoría',
+      },
     },
     settings: {
       title: 'Configuración',
@@ -1082,6 +1091,9 @@ export const translations = {
       },
       success: {
         analysisComplete: 'Analyse abgeschlossen!',
+      },
+      category: {
+        select: 'Kategorie auswählen',
       },
     },
     settings: {
@@ -1380,6 +1392,9 @@ export const translations = {
       success: {
         analysisComplete: 'Análise concluída!',
       },
+      category: {
+        select: 'Escolher categoria',
+      },
     },
     settings: {
       title: 'Configurações',
@@ -1676,6 +1691,9 @@ export const translations = {
       },
       success: {
         analysisComplete: 'Analisi completata!',
+      },
+      category: {
+        select: 'Scegli categoria',
       },
     },
     settings: {

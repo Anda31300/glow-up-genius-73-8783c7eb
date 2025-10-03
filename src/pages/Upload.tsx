@@ -409,7 +409,7 @@ const Upload = () => {
                   </Button>
                 </DrawerTrigger>
                 <DrawerContent className="max-h-[80vh]">
-                  <ScrollArea className="h-full px-4 py-6">
+                  <ScrollArea className="max-h-[70vh] px-4 py-6">
                     <CategorySelector onSelect={handleCategorySelect} />
                   </ScrollArea>
                 </DrawerContent>
