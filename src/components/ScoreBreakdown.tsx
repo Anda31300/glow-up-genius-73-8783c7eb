@@ -38,32 +38,32 @@ export const ScoreBreakdown = ({
     {
       label: t.theme,
       value: themeScore,
-      color: "bg-indigo-500",
-      textColor: "text-indigo-600",
+      gradient: "from-indigo-400 via-indigo-500 to-indigo-600",
+      barGradient: "from-indigo-400 to-indigo-600",
       weight: 15,
       tooltip: t.themeTooltip
     },
     {
       label: t.technical,
       value: technicalScore,
-      color: "bg-blue-500",
-      textColor: "text-blue-600",
+      gradient: "from-blue-400 via-blue-500 to-blue-600",
+      barGradient: "from-blue-400 to-blue-600",
       weight: 20,
       tooltip: t.technicalTooltip
     },
     {
       label: t.aesthetic,
       value: aestheticScore,
-      color: "bg-purple-500",
-      textColor: "text-purple-600",
+      gradient: "from-purple-400 via-purple-500 to-purple-600",
+      barGradient: "from-purple-400 to-purple-600",
       weight: 25,
       tooltip: t.aestheticTooltip
     },
     {
       label: isComparative ? t.preservationVsStarting : t.preservation,
       value: preservationScore,
-      color: "bg-green-500",
-      textColor: "text-green-600",
+      gradient: "from-green-400 via-green-500 to-green-600",
+      barGradient: "from-green-400 to-green-600",
       weight: 40,
       emphasis: true,
       tooltip: isComparative ? t.preservationComparativeTooltip : t.preservationTooltip,
@@ -74,26 +74,24 @@ export const ScoreBreakdown = ({
   return (
     <div className="space-y-6">
       {/* Individual Dimension Scores */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         {scores.map((score) => (
           <div 
             key={score.label}
-            className={`relative bg-card rounded-lg border p-4 transition-all ${
+            className={`relative bg-card rounded-lg border p-4 transition-all min-w-0 overflow-hidden ${
               score.emphasis ? 'ring-2 ring-primary/20' : ''
             }`}
-            title={score.tooltip}
+            title={`${score.tooltip}\nCe facteur compte pour ${score.weight}% dans le score final`}
           >
-            {score.emphasis && (
-              <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs px-2 py-0.5 rounded-full">
-                {score.weight}%
-              </div>
-            )}
-            <p className="text-xs text-muted-foreground mb-1 text-center flex items-center justify-center gap-1">
+            <div className="absolute -top-2 left-1/2 -translate-x-1/2 bg-gradient-to-br from-primary to-primary/70 text-primary-foreground text-[10px] px-2 py-0.5 rounded-full font-semibold shadow-sm">
+              {score.weight}%
+            </div>
+            <p className="text-xs text-muted-foreground mb-1 text-center flex items-center justify-center gap-1 truncate">
               {score.icon && <span className="text-lg">{score.icon}</span>}
-              {score.label}
+              <span className="truncate">{score.label}</span>
             </p>
             <div className="flex items-baseline justify-center gap-1">
-              <span className={`text-3xl font-bold ${score.textColor}`}>
+              <span className={`text-3xl font-bold bg-gradient-to-br ${score.gradient} bg-clip-text text-transparent`}>
                 {score.value?.toFixed(1)}
               </span>
               <span className="text-sm text-muted-foreground">/10</span>
@@ -101,8 +99,8 @@ export const ScoreBreakdown = ({
             {/* Visual bar */}
             <div className="mt-2 h-1.5 bg-secondary rounded-full overflow-hidden">
               <div 
-                className={`h-full ${score.color} transition-all duration-500`}
-                style={{ width: `${(score.value! / 10) * 100}%` }}
+                className={`h-full bg-gradient-to-r ${score.barGradient} transition-all duration-500`}
+                style={{ width: `${Math.min(100, (score.value! / 10) * 100)}%` }}
               />
             </div>
           </div>

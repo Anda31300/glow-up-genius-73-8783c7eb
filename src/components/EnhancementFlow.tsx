@@ -796,7 +796,7 @@ export const EnhancementFlow = ({
       {enhancedImages.length > 0 && (
         <Card className="p-6">
           <h4 className="font-semibold mb-4 text-center">
-            {t('enhancement.selectImage')}
+            {t('enhancement.scoresPanel')}
           </h4>
           
           {/* Affichage des scores de l'image actuelle (avant amélioration) */}
@@ -903,7 +903,7 @@ export const EnhancementFlow = ({
 
       {selectedImage && enhancedImages.length === 0 && (
         <Card className="p-6">
-          <h4 className="font-semibold mb-4">{t('enhancement.selectImage')}</h4>
+          <h4 className="font-semibold mb-4">{t('enhancement.selectedImage')}</h4>
           <div className="space-y-4">
             <img
               src={selectedImage}
