@@ -1257,7 +1257,7 @@ export const EnhancementFlow = ({
               </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">{t('upload.result.score')}</p>
-                <p className="text-2xl font-bold text-primary">{currentScore}/10</p>
+                <p className="text-2xl font-bold text-primary">{currentScore.toFixed(1)}/10</p>
               </div>
             </div>
 
@@ -1347,7 +1347,7 @@ export const EnhancementFlow = ({
                 <>
                   <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
                     <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.previousScore')}</span>
-                    <span className="text-lg font-bold">{currentScore}/10</span>
+                    <span className="text-lg font-bold">{currentScore.toFixed(1)}/10</span>
                   </div>
                   <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
                     <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.newScore')}</span>
@@ -1356,7 +1356,7 @@ export const EnhancementFlow = ({
                         ? 'text-destructive' 
                         : 'text-warning'
                     }`}>
-                      {pendingRegressionData?.newScore}/10
+                      {pendingRegressionData?.newScore.toFixed(1)}/10
                     </span>
                   </div>
                   <div className="pt-2 space-y-2">
