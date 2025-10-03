@@ -1,6 +1,13 @@
 // ============================================
 // SYSTÈME ADAPTATIF INTELLIGENT DE PROMPTS
+// Avec zones colorées + ajustements scientifiques
 // ============================================
+
+export interface ScoreWithConfidence {
+  value: number;
+  confidence?: number; // 0-1, défaut 0.8
+  margin?: number; // ±marge d'erreur estimée
+}
 
 export interface ScoreHistory {
   iteration: number;
@@ -9,6 +16,7 @@ export interface ScoreHistory {
   aesthetic: number;
   preservation: number;
   final: number;
+  isExploration?: boolean; // true si c'était une itération d'exploration
 }
 
 export interface AdaptiveGoal {
@@ -19,13 +27,60 @@ export interface AdaptiveGoal {
   priority: 'critical' | 'high' | 'medium' | 'low';
   rationale: string;
   color: string; // Pour l'affichage UI
+  zone: string; // Rouge/Orange/Jaune/Vert/Bleu
+  confidence: number; // 0-1
+  projectedIterations?: number; // Estimation du nombre d'itérations nécessaires
 }
 
-const ULTIMATE_CEILING = 8.5;
+export interface IterationLog {
+  iteration: number;
+  zone: string;
+  goals: AdaptiveGoal[];
+  actualDelta: number;
+  isExploration: boolean;
+  confidence: number;
+  timestamp: number;
+}
+
+// ========== CONSTANTES SYSTÈME ==========
+const ABSOLUTE_CEILING = 10.0;
+const PERFECTION_THRESHOLD = 9.5;
+const EXCELLENCE_THRESHOLD = 8.0;
+const MEDIOCRE_THRESHOLD = 6.5;
+const CRITICAL_THRESHOLD = 5.0;
+
 const PRIORITY_WEIGHTS = { critical: 4, high: 3, medium: 2, low: 1 };
+
+// Zones colorées avec seuils et stratégies
+const ZONE_COLORS = {
+  red: { min: 0, max: 5, name: 'Rouge', color: 'destructive', emoji: '🔴', strategy: 'Transformation radicale' },
+  orange: { min: 5, max: 6.5, name: 'Orange', color: 'accent', emoji: '🟠', strategy: 'Amélioration forte' },
+  yellow: { min: 6.5, max: 8, name: 'Jaune', color: 'primary', emoji: '🟡', strategy: 'Optimisation ciblée' },
+  green: { min: 8, max: 9.5, name: 'Vert', color: 'secondary', emoji: '🟢', strategy: 'Perfectionnement subtil' },
+  blue: { min: 9.5, max: 10, name: 'Bleu', color: 'primary', emoji: '🔵', strategy: 'Maintien excellence' }
+};
+
+/**
+ * Détecte la zone d'un score donné
+ */
+export function detectZone(score: number): keyof typeof ZONE_COLORS {
+  if (score < CRITICAL_THRESHOLD) return 'red';
+  if (score < MEDIOCRE_THRESHOLD) return 'orange';
+  if (score < EXCELLENCE_THRESHOLD) return 'yellow';
+  if (score < PERFECTION_THRESHOLD) return 'green';
+  return 'blue';
+}
+
+/**
+ * Récupère les infos d'une zone
+ */
+export function getZoneInfo(zone: keyof typeof ZONE_COLORS) {
+  return ZONE_COLORS[zone];
+}
 
 /**
  * Calcule un goal adaptatif intelligent pour un facteur donné
+ * Avec intégration des zones colorées + exploration + confidence + anti-stagnation
  */
 export function calculateAdaptiveGoal(
   history: ScoreHistory[],
@@ -35,170 +90,310 @@ export function calculateAdaptiveGoal(
   const scores = history.map(h => h[factor]);
   const current = scores[scores.length - 1];
   const label = labels[factor];
+  
+  // Détection de la zone actuelle
+  const zone = detectZone(current);
+  const zoneInfo = getZoneInfo(zone);
+
+  // Confidence par défaut (peut être ajustée)
+  let confidence = 0.8;
 
   // Couleur par facteur (pour UI)
   const colorMap = {
-    theme: 'indigo',
-    technical: 'blue',
-    aesthetic: 'purple',
-    preservation: 'green'
+    theme: 'primary',
+    technical: 'secondary',
+    aesthetic: 'accent',
+    preservation: 'muted'
   };
   const color = colorMap[factor];
 
-  // ========== CAS 1 : Plafond atteint ==========
-  if (current >= ULTIMATE_CEILING) {
+  // ========== CAS 1 : Plafond absolu atteint ==========
+  if (current >= ABSOLUTE_CEILING) {
     return {
       factor,
       label,
       current,
-      goal: ULTIMATE_CEILING,
+      goal: ABSOLUTE_CEILING,
       priority: 'low',
-      rationale: `Plafond atteint (${ULTIMATE_CEILING}/10)`,
-      color
+      rationale: 'Perfection absolue atteinte',
+      color,
+      zone: zoneInfo.name,
+      confidence: 1.0,
+      projectedIterations: 0
     };
   }
 
-  // ========== CAS 2 : 1ère itération (baseline) ==========
-  if (history.length < 2) {
+  // ========== CAS 2 : Exploration aléatoire (10% de chance) ==========
+  if (history.length >= 2 && Math.random() < 0.10) {
+    const explorationGoal = current + (0.5 + Math.random() * 1.0);
     return {
       factor,
       label,
       current,
-      goal: Math.min(current + 0.4, ULTIMATE_CEILING),
+      goal: Math.min(explorationGoal, ABSOLUTE_CEILING),
       priority: 'medium',
-      rationale: 'Première itération (goal baseline)',
-      color
+      rationale: '🔬 Exploration (test de nouvelles stratégies)',
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.6, // Confidence réduite en exploration
+      projectedIterations: Math.ceil((explorationGoal - current) / 0.4)
+    };
+  }
+
+  // ========== CAS 3 : 1ère itération (baseline) ==========
+  if (history.length < 2) {
+    const baselineGoal = zone === 'red' ? current + 1.0 : current + 0.5;
+    return {
+      factor,
+      label,
+      current,
+      goal: Math.min(baselineGoal, ABSOLUTE_CEILING),
+      priority: zone === 'red' ? 'critical' : 'medium',
+      rationale: 'Première itération (baseline)',
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.7,
+      projectedIterations: Math.ceil(baselineGoal / 0.5)
     };
   }
 
   // ========== ANALYSE HISTORIQUE (2+ itérations) ==========
   const deltas: number[] = [];
   for (let i = 1; i < scores.length; i++) {
-    deltas.push(scores[i] - scores[i - 1]);
+    // Exclure les itérations d'exploration du calcul de moyenne
+    if (!history[i].isExploration) {
+      deltas.push(scores[i] - scores[i - 1]);
+    }
+  }
+
+  if (deltas.length === 0) {
+    // Fallback si toutes les itérations étaient en exploration
+    const fallbackGoal = current + 0.4;
+    return {
+      factor,
+      label,
+      current,
+      goal: Math.min(fallbackGoal, ABSOLUTE_CEILING),
+      priority: 'medium',
+      rationale: 'Calcul adaptatif (données limitées)',
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.6,
+      projectedIterations: Math.ceil((fallbackGoal - current) / 0.4)
+    };
   }
 
   const lastDelta = deltas[deltas.length - 1];
   const avgDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
   const isAccelerating = deltas.length >= 2 && deltas[deltas.length - 1] > deltas[deltas.length - 2];
 
-  // ========== CAS 3 : Accélération détectée 🚀 ==========
+  // ========== ANTI-STAGNATION : Détection de stagnation (3+ itérations sans progrès) ==========
+  const recentDeltas = deltas.slice(-3);
+  const stagnationThreshold = zone === 'blue' ? 0.1 : zone === 'green' ? 0.2 : 0.3;
+  const isStagnant = recentDeltas.length >= 3 && 
+    recentDeltas.every(d => Math.abs(d) < stagnationThreshold);
+
+  if (isStagnant) {
+    return {
+      factor,
+      label,
+      current,
+      goal: Math.min(PERFECTION_THRESHOLD, ABSOLUTE_CEILING),
+      priority: 'critical',
+      rationale: `⚠️ Anti-stagnation : ${recentDeltas.length} itérations bloquées`,
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.5, // Confidence faible en stagnation
+      projectedIterations: Math.ceil((PERFECTION_THRESHOLD - current) / 0.5)
+    };
+  }
+
+  // ========== CAS 4 : Accélération détectée 🚀 ==========
   if (isAccelerating && lastDelta > 0) {
-    const ambitiousGoal = current + (lastDelta * 1.5);
+    const zoneBoostMap = { red: 2.0, orange: 1.8, yellow: 1.5, green: 1.2, blue: 1.1 };
+    const boostMultiplier = zoneBoostMap[zone];
+    const ambitiousGoal = current + (lastDelta * boostMultiplier);
+    
     return {
       factor,
       label,
       current,
-      goal: Math.min(ambitiousGoal, ULTIMATE_CEILING),
-      priority: 'high',
-      rationale: `Accélération (+${lastDelta.toFixed(1)} → +${(lastDelta * 1.5).toFixed(1)})`,
-      color
+      goal: Math.min(ambitiousGoal, ABSOLUTE_CEILING),
+      priority: zone === 'red' || zone === 'orange' ? 'critical' : 'high',
+      rationale: `🚀 Accélération (+${lastDelta.toFixed(2)} → ×${boostMultiplier})`,
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.85,
+      projectedIterations: Math.ceil((ambitiousGoal - current) / (lastDelta * boostMultiplier))
     };
   }
 
-  // ========== CAS 4 : Progression stable 📈 ==========
-  if (avgDelta > 0.2 && lastDelta > 0) {
+  // ========== CAS 5 : Progression stable 📈 ==========
+  if (avgDelta > 0.15 && lastDelta > 0) {
+    const zoneBoostMap = { red: 1.5, orange: 1.3, yellow: 1.2, green: 1.1, blue: 1.05 };
+    const boostMultiplier = zoneBoostMap[zone];
+    const steadyGoal = current + (lastDelta * boostMultiplier);
+    
     return {
       factor,
       label,
       current,
-      goal: Math.min(current + (lastDelta * 1.2), ULTIMATE_CEILING),
-      priority: 'medium',
-      rationale: 'Progression stable, on consolide',
-      color
+      goal: Math.min(steadyGoal, ABSOLUTE_CEILING),
+      priority: zone === 'red' ? 'critical' : zone === 'orange' ? 'high' : 'medium',
+      rationale: `📈 Progression stable (moy: +${avgDelta.toFixed(2)})`,
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.8,
+      projectedIterations: Math.ceil((steadyGoal - current) / (lastDelta * boostMultiplier))
     };
   }
 
-  // ========== CAS 5 : Stagnation ⚠️ ==========
-  if (Math.abs(lastDelta) < 0.3) {
+  // ========== CAS 6 : Stagnation légère (pas assez pour anti-stagnation) ⚠️ ==========
+  if (Math.abs(lastDelta) < 0.2) {
+    const zoneRelaunchMap = { red: 0.8, orange: 0.6, yellow: 0.5, green: 0.3, blue: 0.2 };
+    const relaunchBoost = zoneRelaunchMap[zone];
+    const relaunchGoal = current + relaunchBoost;
+    
     return {
       factor,
       label,
       current,
-      goal: Math.min(current + 0.4, ULTIMATE_CEILING),
-      priority: 'high',
-      rationale: 'Stagnation détectée, relance',
-      color
+      goal: Math.min(relaunchGoal, ABSOLUTE_CEILING),
+      priority: zone === 'red' || zone === 'orange' ? 'high' : 'medium',
+      rationale: `⚠️ Relance (stagnation: ${lastDelta.toFixed(2)})`,
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.7,
+      projectedIterations: Math.ceil(relaunchBoost / 0.4)
     };
   }
 
-  // ========== CAS 6 : Régression légère 🚨 ==========
+  // ========== CAS 7 : Régression légère 🚨 ==========
   if (lastDelta < 0 && lastDelta >= -0.5) {
-    const recoveryTarget = scores[scores.length - 2] + (Math.abs(lastDelta) * 0.5);
+    const recoveryTarget = scores[scores.length - 2] + (Math.abs(lastDelta) * 0.7);
     return {
       factor,
       label,
       current,
-      goal: Math.min(recoveryTarget, ULTIMATE_CEILING),
+      goal: Math.min(recoveryTarget, ABSOLUTE_CEILING),
       priority: 'critical',
-      rationale: `Récupération après ${lastDelta.toFixed(1)}`,
-      color
+      rationale: `🚨 Récupération après ${lastDelta.toFixed(2)}`,
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.6, // Confidence réduite après régression
+      projectedIterations: Math.ceil((recoveryTarget - current) / 0.5)
     };
   }
 
-  // ========== CAS 7 : Régression forte 🔥 ==========
+  // ========== CAS 8 : Régression forte 🔥 ==========
   if (lastDelta < -0.5) {
+    const strongRecoveryTarget = Math.max(scores[scores.length - 2], current + 0.8);
     return {
       factor,
       label,
       current,
-      goal: Math.min(scores[scores.length - 2], ULTIMATE_CEILING),
+      goal: Math.min(strongRecoveryTarget, ABSOLUTE_CEILING),
       priority: 'critical',
-      rationale: `Récupération urgente (${lastDelta.toFixed(1)})`,
-      color
+      rationale: `🔥 URGENCE : régression forte (${lastDelta.toFixed(2)})`,
+      color,
+      zone: zoneInfo.name,
+      confidence: 0.5, // Confidence très réduite
+      projectedIterations: Math.ceil((strongRecoveryTarget - current) / 0.6)
     };
   }
 
   // ========== FALLBACK ==========
+  const fallbackGoal = current + 0.3;
   return {
     factor,
     label,
     current,
-    goal: Math.min(current + 0.3, ULTIMATE_CEILING),
+    goal: Math.min(fallbackGoal, ABSOLUTE_CEILING),
     priority: 'medium',
-    rationale: 'Objectif par défaut',
-    color
+    rationale: 'Objectif adaptatif standard',
+    color,
+    zone: zoneInfo.name,
+    confidence: 0.75,
+    projectedIterations: Math.ceil(0.3 / 0.3)
   };
 }
 
 /**
- * Génère les instructions spécifiques par facteur et priorité
+ * Re-priorise les goals en fonction de l'écart au goal (gap)
+ * Tout en préservant les priorités critiques si l'écart est substantiel
+ */
+export function prioritizeByGap(goals: AdaptiveGoal[]): AdaptiveGoal[] {
+  const criticalGoals = goals.filter(g => g.priority === 'critical');
+  const nonCriticalGoals = goals.filter(g => g.priority !== 'critical');
+  
+  // Si un goal critique a un gap > 0.5, on le garde critique
+  const substantialCritical = criticalGoals.filter(g => (g.goal - g.current) > 0.5);
+  const minorCritical = criticalGoals.filter(g => (g.goal - g.current) <= 0.5);
+  
+  // Re-prioriser les non-critiques + mineurs par gap
+  const toReprioritize = [...nonCriticalGoals, ...minorCritical];
+  toReprioritize.sort((a, b) => (b.goal - b.current) - (a.goal - a.current));
+  
+  // Assigner des nouvelles priorités
+  toReprioritize.forEach((goal, idx) => {
+    if (idx === 0) goal.priority = 'high';
+    else if (idx === 1) goal.priority = 'medium';
+    else goal.priority = 'low';
+  });
+  
+  return [...substantialCritical, ...toReprioritize];
+}
+
+/**
+ * Génère les instructions spécifiques par facteur, priorité et zone
  */
 function getActionInstructions(goal: AdaptiveGoal): string {
-  const { factor, current, goal: targetGoal, priority } = goal;
+  const { factor, current, goal: targetGoal, priority, zone } = goal;
   const gap = targetGoal - current;
+  const zoneInfo = getZoneInfo(zone.toLowerCase() as keyof typeof ZONE_COLORS);
 
   if (priority === 'critical') {
+    const actionMap: Record<string, string> = {
+      red: '🔥 TRANSFORMATION RADICALE',
+      orange: '⚡ AMÉLIORATION FORTE',
+      yellow: '🎯 CORRECTION CIBLÉE',
+      green: '🔧 AJUSTEMENT SUBTIL',
+      blue: '✨ MAINTIEN PERFECTION'
+    };
+    const action = actionMap[zone.toLowerCase()] || '⚠️ PRIORITÉ ABSOLUE';
+    
     switch (factor) {
       case 'theme':
-        return `⚠️ PRIORITÉ ABSOLUE : Stabiliser le thème. Gap actuel : ${gap.toFixed(1)} points. Revenir aux fondamentaux de la catégorie.`;
+        return `${action} : Stabiliser le thème. Gap : ${gap.toFixed(2)}. ${zoneInfo.strategy}.`;
       case 'technical':
-        return `⚠️ PRIORITÉ ABSOLUE : Corriger les défauts techniques. Gap : ${gap.toFixed(1)}. Focus sur netteté et exposition.`;
+        return `${action} : Corriger la technique. Gap : ${gap.toFixed(2)}. Focus netteté/exposition.`;
       case 'aesthetic':
-        return `⚠️ PRIORITÉ ABSOLUE : Restaurer l'esthétique. Gap : ${gap.toFixed(1)}. Simplifier les modifications.`;
+        return `${action} : Restaurer l'esthétique. Gap : ${gap.toFixed(2)}. Harmoniser couleurs.`;
       case 'preservation':
-        return `⚠️ PRIORITÉ ABSOLUE : Préserver l'identité. Gap : ${gap.toFixed(1)}. Réduire l'intensité des changements.`;
+        return `${action} : Préserver l'identité. Gap : ${gap.toFixed(2)}. Réduire intensité.`;
     }
   }
 
   if (priority === 'high') {
     switch (factor) {
       case 'theme':
-        return `⚡ Relancer le thème : viser +${gap.toFixed(1)} points via des ajustements ciblés sur les éléments clés.`;
+        return `⚡ Relancer le thème : +${gap.toFixed(2)} via ajustements clés.`;
       case 'technical':
-        return `⚡ Améliorer la technique : viser +${gap.toFixed(1)} points via optimisation de la netteté et du contraste.`;
+        return `⚡ Améliorer la technique : +${gap.toFixed(2)} via netteté/contraste.`;
       case 'aesthetic':
-        return `⚡ Booster l'esthétique : viser +${gap.toFixed(1)} points via harmonisation des couleurs.`;
+        return `⚡ Booster l'esthétique : +${gap.toFixed(2)} via harmonisation.`;
       case 'preservation':
-        return `⚡ Consolider la préservation : viser +${gap.toFixed(1)} points en gardant les traits essentiels.`;
+        return `⚡ Consolider la préservation : +${gap.toFixed(2)} en gardant traits essentiels.`;
     }
   }
 
   // Medium/Low : instructions douces
-  return `Objectif : atteindre ${targetGoal.toFixed(1)}/10 (+${gap.toFixed(1)})`;
+  return `Objectif : ${targetGoal.toFixed(2)}/10 (+${gap.toFixed(2)})`;
 }
 
 /**
  * Génère le prompt dynamique complet pour NanoBanana
+ * Avec contexte de zone + stratégie + goals priorisés
  */
 export function generateDynamicPrompt(
   goals: AdaptiveGoal[],
@@ -210,15 +405,28 @@ export function generateDynamicPrompt(
 
   const criticalGoals = sortedGoals.filter(g => g.priority === 'critical');
   const highGoals = sortedGoals.filter(g => g.priority === 'high');
+  
+  // Calcul du score moyen actuel
+  const avgScore = goals.reduce((sum, g) => sum + g.current, 0) / goals.length;
+  const avgZone = detectZone(avgScore);
+  const avgZoneInfo = getZoneInfo(avgZone);
 
   let prompt = language === 'fr' 
-    ? '\n\n🎯 FOCUS DE CETTE ITÉRATION :\n\n'
-    : '\n\n🎯 THIS ITERATION FOCUS:\n\n';
+    ? `\n\n🎯 CONTEXTE DE CETTE ITÉRATION :\n\n`
+    : `\n\n🎯 THIS ITERATION CONTEXT:\n\n`;
+  
+  prompt += language === 'fr'
+    ? `${avgZoneInfo.emoji} Zone actuelle : ${avgZoneInfo.name.toUpperCase()} (Score moyen: ${avgScore.toFixed(2)}/10)\n`
+    : `${avgZoneInfo.emoji} Current zone: ${avgZoneInfo.name.toUpperCase()} (Average score: ${avgScore.toFixed(2)}/10)\n`;
+  
+  prompt += language === 'fr'
+    ? `📋 Stratégie : ${avgZoneInfo.strategy}\n\n`
+    : `📋 Strategy: ${avgZoneInfo.strategy}\n\n`;
 
   if (criticalGoals.length > 0) {
-    prompt += language === 'fr' ? '🚨 CRITIQUES :\n' : '🚨 CRITICAL:\n';
+    prompt += language === 'fr' ? '🚨 OBJECTIFS CRITIQUES :\n' : '🚨 CRITICAL OBJECTIVES:\n';
     criticalGoals.forEach(g => {
-      prompt += `- ${g.label}: ${g.current.toFixed(1)} → ${g.goal.toFixed(1)} (${g.rationale})\n`;
+      prompt += `- ${g.label}: ${g.current.toFixed(2)} → ${g.goal.toFixed(2)} (${g.zone}, confiance: ${(g.confidence * 100).toFixed(0)}%)\n`;
       prompt += `  ${getActionInstructions(g)}\n`;
     });
   }
@@ -226,15 +434,15 @@ export function generateDynamicPrompt(
   if (highGoals.length > 0) {
     prompt += language === 'fr' ? '\n⚡ HAUTE PRIORITÉ :\n' : '\n⚡ HIGH PRIORITY:\n';
     highGoals.forEach(g => {
-      prompt += `- ${g.label}: ${g.current.toFixed(1)} → ${g.goal.toFixed(1)} (${g.rationale})\n`;
+      prompt += `- ${g.label}: ${g.current.toFixed(2)} → ${g.goal.toFixed(2)} (${g.zone})\n`;
       prompt += `  ${getActionInstructions(g)}\n`;
     });
   }
 
   if (criticalGoals.length === 0 && highGoals.length === 0) {
     prompt += language === 'fr' 
-      ? '✅ Tous les facteurs sont stables. Maintenir la qualité.\n'
-      : '✅ All factors are stable. Maintain quality.\n';
+      ? `✅ Tous les facteurs sont stables dans la zone ${avgZoneInfo.name}. ${avgZoneInfo.strategy}.\n`
+      : `✅ All factors are stable in ${avgZoneInfo.name} zone. ${avgZoneInfo.strategy}.\n`;
   }
 
   return prompt;

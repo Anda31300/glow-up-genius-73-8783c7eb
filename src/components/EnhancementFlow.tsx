@@ -23,10 +23,12 @@ import {
   ScoreHistory,
   AdaptiveGoal,
   calculateAdaptiveGoal,
-  generateDynamicPrompt
+  generateDynamicPrompt,
+  IterationLog
 } from "@/lib/adaptivePrompts";
 import { translations } from "@/lib/translations";
 import { sanitizeAiText } from "@/lib/utils";
+import { ZoneVisualization } from "@/components/ZoneVisualization";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -109,6 +111,7 @@ export const EnhancementFlow = ({
   ]);
   const [currentIterationFocus, setCurrentIterationFocus] = useState<AdaptiveGoal[] | null>(null);
   const [enhancementDone, setEnhancementDone] = useState(false);
+  const [iterationLogs, setIterationLogs] = useState<IterationLog[]>([]);
 
   const MAX_ITERATIONS = 5;
 
@@ -575,17 +578,50 @@ export const EnhancementFlow = ({
       }
 
       // Mettre à jour l'historique des scores
-      setScoreHistory(prev => [
-        ...prev,
-        {
+      const newScoreHistoryEntry = {
+        iteration: iterationCount + 1,
+        theme: newTheme || currentTheme || originalTheme || newScore,
+        technical: newTechnical || currentTechnical || originalTechnical || newScore,
+        aesthetic: newAesthetic || currentAesthetic || originalAesthetic || newScore,
+        preservation: newPreservation || currentPreservation || originalPreservation || newScore,
+        final: newScore,
+        isExploration: false // sera true seulement si c'était une exploration
+      };
+      
+      setScoreHistory(prev => [...prev, newScoreHistoryEntry]);
+
+      // Recalculer les goals pour le logging A/B
+      if (iterationCount > 0 && scoreHistory.length >= 1) {
+        const updatedHistory = [...scoreHistory, newScoreHistoryEntry];
+        const t = translations[language].scores;
+        const labels = {
+          theme: t.theme,
+          technical: t.technical,
+          aesthetic: t.aesthetic,
+          preservation: t.preservation
+        };
+
+        const calculatedGoals = [
+          calculateAdaptiveGoal(updatedHistory, 'theme', labels),
+          calculateAdaptiveGoal(updatedHistory, 'technical', labels),
+          calculateAdaptiveGoal(updatedHistory, 'aesthetic', labels),
+          calculateAdaptiveGoal(updatedHistory, 'preservation', labels)
+        ];
+
+        // Logger pour A/B testing
+        const iterationLog: IterationLog = {
           iteration: iterationCount + 1,
-          theme: newTheme || currentTheme || originalTheme || newScore,
-          technical: newTechnical || currentTechnical || originalTechnical || newScore,
-          aesthetic: newAesthetic || currentAesthetic || originalAesthetic || newScore,
-          preservation: newPreservation || currentPreservation || originalPreservation || newScore,
-          final: newScore
-        }
-      ]);
+          zone: calculatedGoals[0].zone, // Zone du premier goal (représentatif)
+          goals: calculatedGoals,
+          actualDelta: newScore - currentScore,
+          isExploration: false,
+          confidence: calculatedGoals.reduce((sum, g) => sum + g.confidence, 0) / calculatedGoals.length,
+          timestamp: Date.now()
+        };
+        
+        setIterationLogs(prev => [...prev, iterationLog]);
+        console.log('[AdaptiveSystem] Iteration logged:', iterationLog);
+      }
 
       toast.success(`${t('upload.result.score')}: ${newScore}/10`);
 
@@ -1165,9 +1201,19 @@ export const EnhancementFlow = ({
               className="w-full rounded-lg border-2 border-primary"
             />
 
-            {/* Évolution des scores intelligents */}
+            {/* Visualisation des zones + Évolution des scores intelligents */}
             {iterationCount > 0 && (
-              <div className="space-y-3 mb-4">
+              <div className="space-y-4 mb-4">
+                {/* Zone Visualization */}
+                <ZoneVisualization
+                  currentScore={currentScore}
+                  currentTheme={currentTheme}
+                  currentTechnical={currentTechnical}
+                  currentAesthetic={currentAesthetic}
+                  currentPreservation={currentPreservation}
+                  goals={currentIterationFocus || []}
+                />
+                
                 <h5 className="text-sm font-semibold text-center text-muted-foreground">
                   {t('scores.evolution')}
                 </h5>
