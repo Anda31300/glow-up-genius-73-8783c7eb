@@ -852,31 +852,19 @@ export const EnhancementFlow = ({
 
       {enhancedImages.length > 0 && (
         <Card className="p-6">
-          <h4 className="font-semibold mb-4 text-center text-muted-foreground">
-            {t('enhancement.scoreEvolution')}
+          <h4 className="font-semibold mb-4 text-center">
+            {t('enhancement.scoresPanel')}
           </h4>
           
-          {/* Évolution des scores intelligents */}
-          <div className="space-y-3 mb-6">
-            <ScoreDelta 
-              label={t('scores.theme')}
-              before={originalTheme || 0}
-              after={currentTheme || originalTheme || 0}
-            />
-            <ScoreDelta 
-              label={t('scores.technical')}
-              before={originalTechnical || 0}
-              after={currentTechnical || originalTechnical || 0}
-            />
-            <ScoreDelta 
-              label={t('scores.aesthetic')}
-              before={originalAesthetic || 0}
-              after={currentAesthetic || originalAesthetic || 0}
-            />
-            <ScoreDelta 
-              label={t('scores.preservation')}
-              before={originalPreservation || 0}
-              after={currentPreservation || originalPreservation || 0}
+          <div className="mb-6">
+            <ScoreBreakdown
+              themeScore={currentTheme || originalTheme}
+              technicalScore={currentTechnical || originalTechnical}
+              aestheticScore={currentAesthetic || originalAesthetic}
+              preservationScore={currentPreservation || originalPreservation}
+              finalScore={iterationCount === 0 ? originalScore : currentScore}
+              showLegacyScore={currentTheme === undefined && originalTheme === undefined}
+              isComparative={false}
             />
           </div>
 
@@ -920,20 +908,7 @@ export const EnhancementFlow = ({
             </Card>
           )}
 
-          <div className={`grid ${enhancedImages.length === 4 ? 'md:grid-cols-3' : 'md:grid-cols-3'} gap-4`}>
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-center text-muted-foreground">{t('beforeAfter.before')}</p>
-              <div className="relative">
-                <img
-                  src={selectedImage || originalImageUrl}
-                  alt="Original"
-                  className="w-full rounded-lg border-2 border-border"
-                />
-                <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm px-3 py-1 rounded-full">
-                  <span className="text-sm font-bold">{iterationCount === 0 ? originalScore : currentScore}/10</span>
-                </div>
-              </div>
-            </div>
+          <div className="grid md:grid-cols-3 gap-4">
             {enhancedImages.map((image: any, idx: number) => (
               <div
                 key={idx}
