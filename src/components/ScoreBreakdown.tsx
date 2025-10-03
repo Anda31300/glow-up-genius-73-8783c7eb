@@ -86,9 +86,16 @@ export const ScoreBreakdown = ({
             <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gradient-to-br from-primary to-primary/70 text-primary-foreground text-[10px] px-2 py-0.5 rounded-full font-semibold shadow-sm">
               {score.weight}%
             </div>
-            <p className="text-xs text-muted-foreground mb-1 text-center">
+            <p className="text-xs text-muted-foreground mb-1 text-center leading-tight">
               {score.icon && <span className="text-lg block">{score.icon}</span>}
-              <span className="block break-words leading-tight px-1">{score.label}</span>
+              <span className="block px-1 min-h-[2.5rem] flex items-center justify-center">
+                {score.label.includes('Esthétique') || score.label.includes('Aesthetic') 
+                  ? score.label.split(' ').map((word, i) => (
+                      <span key={i} className="block">{word}</span>
+                    ))
+                  : score.label
+                }
+              </span>
             </p>
             <div className="flex items-baseline justify-center gap-1">
               <span className={`text-3xl font-bold bg-gradient-to-br ${score.gradient} bg-clip-text text-transparent`}>
@@ -154,10 +161,12 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
     <div className="space-y-1 py-2 px-4 bg-card rounded-lg border">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">{label}</span>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">
-            {before.toFixed(1)} → {after.toFixed(1)}
-          </span>
+        <div className="flex items-center gap-2">
+          <div className="flex flex-col items-center gap-0.5">
+            <span className="text-sm text-muted-foreground">{before.toFixed(1)}</span>
+            <span className="text-xs text-muted-foreground">↓</span>
+            <span className="text-sm font-semibold">{after.toFixed(1)}</span>
+          </div>
           <span className={`text-sm font-semibold ${
             isImprovement ? 'text-green-600' : isRegression ? 'text-red-600' : 'text-muted-foreground'
           }`}>

@@ -50,19 +50,20 @@ serve(async (req) => {
 
 IMPORTANT: Tu dois décrire les CHANGEMENTS CONCRETS qui ont été effectués, pas ce qui pourrait être fait.
 
-Exemples de ce que tu DOIS écrire:
-- "Amélioration de la luminosité globale de l'image"
-- "Ajustement de la composition pour mieux cadrer le sujet"
-- "Augmentation de la netteté des détails"
-- "Correction de la balance des blancs pour des tons plus naturels"
-- "Réduction du bruit dans les zones sombres"
+CRITICAL: Utilise TOUJOURS un ton impersonnel et général. Ne t'adresse JAMAIS directement à l'utilisateur avec "vous", "essayez", etc.
 
-Ce que tu NE DOIS PAS écrire:
-- "On pourrait améliorer..."
-- "Pour améliorer l'image..."
-- "Il serait possible de..."
+Exemples de ton CORRECT (impersonnel/général):
+- "Pour améliorer la qualité technique d'une photo, il est généralement préférable d'utiliser une source de lumière uniforme"
+- "Un éclairage doux et frontal est particulièrement adapté pour ce type de photo"
+- "L'augmentation de la netteté des détails contribue à renforcer la clarté"
+- "La correction de la balance des blancs permet d'obtenir des tons plus naturels"
 
-Réponds uniquement avec un texte descriptif en français, 2-3 phrases maximum, décrivant les améliorations concrètes qui ont été appliquées.`
+Exemples de ton INCORRECT (à éviter):
+- "Pour améliorer votre photo, essayez de..."
+- "Vous devriez utiliser un éclairage..."
+- "Tenez le téléphone plus haut..."
+
+Réponds uniquement avec un texte descriptif en français, 2-3 phrases maximum, en utilisant un ton impersonnel et général.`
       : `You are an image analysis expert. Your task is to compare two images (original and enhanced) and generate a concrete, factual summary of the improvements that have been applied.
 
 IMPORTANT: Describe the CONCRETE CHANGES that were made, not what could be done.
