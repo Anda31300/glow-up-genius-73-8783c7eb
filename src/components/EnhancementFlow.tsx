@@ -730,6 +730,20 @@ export const EnhancementFlow = ({
           <h4 className="font-semibold mb-4 text-center">
             {t('enhancement.selectImage')}
           </h4>
+          
+          {/* Affichage des scores de l'image actuelle (avant amélioration) */}
+          <div className="mb-6">
+            <ScoreBreakdown
+              themeScore={currentTheme || originalTheme}
+              technicalScore={currentTechnical || originalTechnical}
+              aestheticScore={currentAesthetic || originalAesthetic}
+              preservationScore={currentPreservation || originalPreservation}
+              finalScore={iterationCount === 0 ? originalScore : currentScore}
+              showLegacyScore={currentTheme === undefined && originalTheme === undefined}
+              isComparative={false}
+            />
+          </div>
+
           <div className={`grid ${enhancedImages.length === 4 ? 'md:grid-cols-3' : 'md:grid-cols-3'} gap-4`}>
             <div className="space-y-2">
               <p className="text-sm font-medium text-center text-muted-foreground">{t('beforeAfter.before')}</p>
@@ -757,27 +771,12 @@ export const EnhancementFlow = ({
                     alt={`#${idx + 1}`}
                     className="w-full rounded-lg border-2 border-border group-hover:border-primary transition-smooth"
                   />
-                  {/* Mini-scores sur chaque variante */}
-                  <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm p-2 rounded-lg text-xs shadow-lg">
+                  {/* Score final sur chaque variante */}
+                  <div className="absolute top-2 right-2 bg-background/95 backdrop-blur-sm px-3 py-1.5 rounded-lg text-sm shadow-lg">
                     {variantScores.get(idx) ? (
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1">
-                          <span className="text-indigo-600 font-semibold">T:</span>
-                          <span className="font-bold">{variantScores.get(idx).theme_relevance?.toFixed(1) || variantScores.get(idx).adherence_score?.toFixed(1)}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-blue-600 font-semibold">Tc:</span>
-                          <span className="font-bold">{variantScores.get(idx).technical_quality?.toFixed(1) || '-'}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-purple-600 font-semibold">A:</span>
-                          <span className="font-bold">{variantScores.get(idx).aesthetic_appeal?.toFixed(1) || variantScores.get(idx).aesthetic_score?.toFixed(1)}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-green-600 font-semibold">P:</span>
-                          <span className="font-bold">{variantScores.get(idx).identity_preservation?.toFixed(1) || variantScores.get(idx).preservation_score?.toFixed(1)}</span>
-                        </div>
-                      </div>
+                      <span className="font-bold">
+                        {variantScores.get(idx).final_score?.toFixed(1) || variantScores.get(idx).score?.toFixed(1)}/10
+                      </span>
                     ) : (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     )}
