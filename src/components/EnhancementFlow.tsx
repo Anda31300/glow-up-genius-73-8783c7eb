@@ -968,6 +968,35 @@ export const EnhancementFlow = ({
               className="w-full rounded-lg border-2 border-primary"
             />
 
+            {/* Évolution des scores intelligents */}
+            {iterationCount > 0 && (
+              <div className="space-y-3 mb-4">
+                <h5 className="text-sm font-semibold text-center text-muted-foreground">
+                  {t('enhancement.scoreEvolution')}
+                </h5>
+                <ScoreDelta 
+                  label={t('scores.theme')}
+                  before={originalTheme || 0}
+                  after={currentTheme || 0}
+                />
+                <ScoreDelta 
+                  label={t('scores.technical')}
+                  before={originalTechnical || 0}
+                  after={currentTechnical || 0}
+                />
+                <ScoreDelta 
+                  label={t('scores.aesthetic')}
+                  before={originalAesthetic || 0}
+                  after={currentAesthetic || 0}
+                />
+                <ScoreDelta 
+                  label={t('scores.preservation')}
+                  before={originalPreservation || 0}
+                  after={currentPreservation || 0}
+                />
+              </div>
+            )}
+
             <div className="flex justify-between items-center pt-2">
               <div>
                 <p className="text-sm text-muted-foreground">{t('enhancement.iteration')}</p>
