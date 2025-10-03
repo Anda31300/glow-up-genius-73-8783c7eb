@@ -925,29 +925,6 @@ export const EnhancementFlow = ({
         </Card>
       )}
 
-      {!autoStart && iterationCount === 0 && enhancedImages.length === 0 && (
-        <Card className="p-6 text-center space-y-4">
-          <Button
-            onClick={generateEnhancements}
-            disabled={enhancing}
-            className="w-full gradient-hero text-white h-auto py-3 md:py-4 text-sm sm:text-base px-4"
-          >
-            {enhancing ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                {t('enhancement.generating')}
-              </>
-            ) : (
-              `${t('enhancement.generateButton')} 🪄 (-10 ${t('profile.credits').toLowerCase()})`
-            )}
-          </Button>
-          {generationProgress && (
-            <div className="text-sm text-muted-foreground">
-              {t('enhancement.generatingProgress')}: {generationProgress.current}/{generationProgress.total} {t('enhancement.imagesText')}
-            </div>
-          )}
-        </Card>
-      )}
 
 
       {enhancedImages.length > 0 && (

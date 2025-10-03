@@ -270,7 +270,7 @@ useEffect(() => {
                     )}
                     {scoreImprovement > 0 && (
                       <div className="absolute top-4 right-4 bg-green-500/95 backdrop-blur-sm px-3 py-2 rounded-full shadow-lg">
-                        <span className="text-sm font-bold text-white">+{scoreImprovement}</span>
+                        <span className="text-sm font-bold text-white">+{scoreImprovement.toFixed(1)}</span>
                       </div>
                     )}
                   </div>

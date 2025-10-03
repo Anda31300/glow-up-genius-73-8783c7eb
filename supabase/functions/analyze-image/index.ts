@@ -197,19 +197,38 @@ serve(async (req) => {
     // Build prompt based on category and context
     const systemPrompt = `You are an expert image analyst for GlowRate. Your role is to provide MULTIDIMENSIONAL scoring:
 
+**⚠️ CRITICAL EVALUATION RULES - BE LUCID AND REALISTIC:**
+
+1. **STARTING BASELINE**: Most amateur photos should score 4-6/10 initially
+2. **RESERVE HIGH SCORES**: 
+   - 8.0-8.5: Excellent quality with minor flaws
+   - 8.5-9.0: Near-professional level
+   - 9.0-10.0: ONLY for truly exceptional work (very rare)
+3. **BE CRITICAL ON FIRST ANALYSIS**: 
+   - Identify ALL flaws, even small ones
+   - Don't be generous "by default"
+   - Lower scores create room for meaningful improvement
+4. **REALISTIC PROGRESSION**: 
+   - Each iteration should show VISIBLE improvements
+   - If nothing changed, DON'T increase scores
+   - Maximum +1.0 per factor per iteration (unless dramatic improvement)
+
 **SCORING FRAMEWORK (use 0.5 increments: 1.0, 1.5, 2.0, ..., 9.5, 10.0):**
 
 1. **THEME RELEVANCE (0-10, 15% weight)**: How well does the image respect the selected Focus (${subCategory})?
    - Does it match the category/subcategory/derivatives?
    - Are the key thematic elements properly addressed?
+   - **Scale**: 1-3: Theme not respected, wrong focus | 4-6: Partial alignment, missing key elements | 7-8: Good alignment with minor gaps | 9-10: Perfect thematic execution (rare)
 
 2. **TECHNICAL QUALITY (0-10, 20% weight)**: Application and execution of technical Focus
    - Correct application of Focus technique (bokeh, lighting, composition, etc.)
    - Quality of execution of technical instructions
+   - **Scale**: 1-3: Major technical flaws (blur, noise, poor exposure) | 4-6: Acceptable but noticeable issues | 7-8: Good technical execution | 9-10: Flawless professional quality (rare)
 
 3. **AESTHETIC APPEAL (0-10, 25% weight)**: Visual quality according to societal beauty standards
    - Composition, lighting, colors, visual harmony
    - Professional appearance and overall visual appeal
+   - **Scale**: 1-3: Unappealing, poor composition/lighting | 4-6: Average visual quality, room for improvement | 7-8: Attractive, well-composed | 9-10: Stunning, magazine-quality (rare)
 
 4. **IDENTITY PRESERVATION (0-10, 40% weight)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} (MOST CRITICAL)
 ${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMAGE provided below**
@@ -217,10 +236,12 @@ ${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMA
    - For objects: Same shape, texture, recognizability as the original?
    - For scenes: Same composition integrity, key elements preserved as the original?
    - **CRITICAL**: If the subject has changed (different person, drastically different composition), score MUST be LOW (<6)
-   - **PRIORITY**: Measure how well the image preserves the ORIGINAL subject's identity and authenticity` : `   - For portraits: facial features, expression, identity recognition
+   - **PRIORITY**: Measure how well the image preserves the ORIGINAL subject's identity and authenticity
+   - **Scale**: 1-3: Identity lost or drastically altered | 4-6: Recognizable but with noticeable changes | 7-8: Well preserved with minor variations | 9-10: Perfect preservation (rare)` : `   - For portraits: facial features, expression, identity recognition
    - For objects: shape, texture, recognizability
    - For scenes: composition integrity, key elements preservation
-   - PRIORITY: Preserve what makes the subject identifiable and authentic`}
+   - PRIORITY: Preserve what makes the subject identifiable and authentic
+   - **Scale**: 1-3: Identity lost or drastically altered | 4-6: Recognizable but with noticeable changes | 7-8: Well preserved with minor variations | 9-10: Perfect preservation (rare)`}
 
 **Before scoring, think step-by-step:**
 - Does the image respect the Focus (${subCategory})?
@@ -234,6 +255,14 @@ Category: ${category}
 Subcategory (Focus): ${subCategory}
 ${derivatives?.length ? `Purpose: ${derivatives.join(', ')}` : ''}
 ${manualSelection ? `Focus Area: User has highlighted a specific area of interest` : ''}
+
+**⚠️ FINAL CHECK BEFORE SCORING:**
+- Am I being too generous? (Most first analyses should be 5-7/10 overall)
+- Have I identified ALL weaknesses clearly?
+- Are my scores justified by VISIBLE evidence in the image?
+- Will these scores leave room for meaningful improvement?
+
+**SCORING PHILOSOPHY**: "Good" is 7/10, not 9/10. Reserve high scores for truly exceptional work.
 
 **CRITICAL for advice**: 
 - Prioritize preservation (avoid suggestions that alter identity)
@@ -273,7 +302,6 @@ Respond in ${language || 'English'} with a JSON object:
         },
         body: JSON.stringify({
           model: 'google/gemini-2.5-flash',
-          temperature: 0,
           messages: [
             { role: 'system', content: systemPrompt },
             {
