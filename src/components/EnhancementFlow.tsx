@@ -73,6 +73,10 @@ export const EnhancementFlow = ({
   const [currentTechnical, setCurrentTechnical] = useState(originalTechnical);
   const [currentAesthetic, setCurrentAesthetic] = useState(originalAesthetic);
   const [currentPreservation, setCurrentPreservation] = useState(originalPreservation);
+  const [previousTheme, setPreviousTheme] = useState<number | null>(null);
+  const [previousTechnical, setPreviousTechnical] = useState<number | null>(null);
+  const [previousAesthetic, setPreviousAesthetic] = useState<number | null>(null);
+  const [previousPreservation, setPreviousPreservation] = useState<number | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [iterationScores, setIterationScores] = useState<number[]>([originalScore]);
   const [allGeneratedImages, setAllGeneratedImages] = useState<any[]>([]);
@@ -241,7 +245,15 @@ export const EnhancementFlow = ({
             category,
             subCategory,
             advice: currentAdvice,
-            dynamicPrompt,  // ← NOUVEAU
+            explanation: currentExplanation,
+            lastScores: {
+              theme: currentTheme,
+              technical: currentTechnical,
+              aesthetic: currentAesthetic,
+              preservation: currentPreservation,
+              final: currentScore
+            },
+            dynamicPrompt,
             isFirstIteration,
             selectedModel,
             historyId,
@@ -294,7 +306,7 @@ export const EnhancementFlow = ({
               setAllGeneratedImages(prev => [...prev, ...tempImages]);
               
               // Validation post-génération : vérifier qu'au moins 1 variante améliore le score
-              if (isFirstIteration && tempImages.length > 0) {
+              if (tempImages.length > 0) {
                 console.log('[EnhancementFlow] Validating all variants...');
                 
                 try {
@@ -489,6 +501,12 @@ export const EnhancementFlow = ({
       const newAdvice = analysisData.advice || currentAdvice;
       const newExplanation = analysisData.explanation || "";
       const newIteration = iterationCount + 1;
+
+      // Sauvegarder les scores actuels avant de les mettre à jour
+      setPreviousTheme(currentTheme);
+      setPreviousTechnical(currentTechnical);
+      setPreviousAesthetic(currentAesthetic);
+      setPreviousPreservation(currentPreservation);
 
       setCurrentScore(newScore);
       setCurrentTheme(newTheme);
@@ -1064,22 +1082,22 @@ export const EnhancementFlow = ({
                 </h5>
                 <ScoreDelta 
                   label={t('scores.theme')}
-                  before={originalTheme ?? originalScore}
+                  before={iterationCount === 1 ? (originalTheme ?? originalScore) : (previousTheme ?? currentTheme ?? originalScore)}
                   after={currentTheme ?? originalScore}
                 />
                 <ScoreDelta 
                   label={t('scores.technical')}
-                  before={originalTechnical ?? originalScore}
+                  before={iterationCount === 1 ? (originalTechnical ?? originalScore) : (previousTechnical ?? currentTechnical ?? originalScore)}
                   after={currentTechnical ?? originalScore}
                 />
                 <ScoreDelta 
                   label={t('scores.aesthetic')}
-                  before={originalAesthetic ?? originalScore}
+                  before={iterationCount === 1 ? (originalAesthetic ?? originalScore) : (previousAesthetic ?? currentAesthetic ?? originalScore)}
                   after={currentAesthetic ?? originalScore}
                 />
                 <ScoreDelta 
                   label={t('scores.preservation')}
-                  before={originalPreservation ?? originalScore}
+                  before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
                   after={currentPreservation ?? originalScore}
                 />
               </div>

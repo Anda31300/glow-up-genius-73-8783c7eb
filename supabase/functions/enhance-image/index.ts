@@ -12,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, category, subCategory, advice, dynamicPrompt, isFirstIteration, selectedModel, historyId, language } = await req.json();
+    const { imageBase64, category, subCategory, advice, explanation, lastScores, dynamicPrompt, isFirstIteration, selectedModel, historyId, language } = await req.json();
     
     if (!imageBase64) {
       return new Response(
@@ -624,6 +624,30 @@ serve(async (req) => {
 
     // Construire le prompt avec le focus dynamique si présent
     let fullPrompt = dynamicPrompt ? `${dynamicPrompt}\n\n` : '';
+    
+    // Ajouter le contexte de l'itération précédente si disponible
+    if (!isFirstIteration && explanation && lastScores) {
+      fullPrompt += `📋 CONTEXTE DE L'ITÉRATION PRÉCÉDENTE :
+
+🔢 SCORES DE L'IMAGE ACTUELLE (que tu dois améliorer) :
+• Pertinence Thématique : ${lastScores.theme?.toFixed(1)}/10
+• Qualité Technique : ${lastScores.technical?.toFixed(1)}/10
+• Attrait Esthétique : ${lastScores.aesthetic?.toFixed(1)}/10
+• Préservation Identité : ${lastScores.preservation?.toFixed(1)}/10
+• SCORE FINAL : ${lastScores.final?.toFixed(1)}/10
+
+📝 ANALYSE DÉTAILLÉE DE L'IMAGE ACTUELLE :
+${explanation}
+
+💡 CONSEILS PRIORITAIRES À APPLIQUER :
+${adviceText}
+
+⚠️ ATTENTION : Tu dois appliquer CES conseils précisément, avec des changements visibles et mesurables.
+Les modifications doivent cibler les zones identifiées comme faibles dans l'analyse ci-dessus.
+SANS régression des autres facteurs, et en visant les objectifs dynamiques prioritaires définis en haut.
+
+`;
+    }
     
     fullPrompt += `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
