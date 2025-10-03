@@ -252,7 +252,7 @@ Applique des modifications VISIBLES et MESURABLES qui augmentent clairement la q
           variantScore: null,
           delta: null,
           status: '❌ Error',
-          error: error.message
+          error: error instanceof Error ? error.message : 'Unknown error'
         });
       }
     }
@@ -297,7 +297,7 @@ Applique des modifications VISIBLES et MESURABLES qui augmentent clairement la q
   } catch (error) {
     console.error('[diagnose-focus] Error:', error);
     return new Response(
-      JSON.stringify({ error: error.message || 'Internal server error' }),
+      JSON.stringify({ error: error instanceof Error ? error.message : 'Internal server error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

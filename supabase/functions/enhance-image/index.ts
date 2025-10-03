@@ -237,9 +237,7 @@ Applique les conseils de manière AUDACIEUSE et VISIBLE. L'image modifiée doit 
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              model: isFirstIteration 
-                ? 'google/gemini-2.5-flash-image-preview'
-                : 'google/gemini-2.5-pro',
+              model: 'google/gemini-2.5-flash-image-preview', // Nano banana pour TOUTES les itérations
               messages: [
                 {
                   role: 'user',
