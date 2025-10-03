@@ -170,6 +170,24 @@ export const translations = {
       },
       noImprovementRefund: 'No improvement possible',
       noImprovementRefundDesc: 'All 4 variants had lower scores. 10 credits refunded automatically.',
+      noImprovementDialog: {
+        title: 'No Improvement Detected',
+        currentScore: 'Current score',
+        bestVariantScore: 'Best variant score',
+        description: 'None of the 4 generated variants improved your image\'s score.',
+        optionsTitle: 'You have two options:',
+        selectVariantToast: 'Please select one of the 4 variants below.',
+        options: {
+          choose: {
+            description: 'Select one of the 4 variants anyway (keep credits)',
+            button: '🖼️ Choose a Variant',
+          },
+          retry: {
+            description: 'Reject all variants, get refunded 10 credits, and retry',
+            button: '🔄 Retry (refunded)',
+          },
+        },
+      },
       regressionDialog: {
         titleRegression: 'Regression Detected',
         titleStagnation: 'Stagnation Detected',
@@ -467,6 +485,24 @@ export const translations = {
       },
       noImprovementRefund: 'Aucune amélioration possible',
       noImprovementRefundDesc: 'Les 4 variantes avaient un score inférieur. 10 crédits remboursés automatiquement.',
+      noImprovementDialog: {
+        title: 'Aucune amélioration détectée',
+        currentScore: 'Score actuel',
+        bestVariantScore: 'Meilleur score de variante',
+        description: 'Aucune des 4 variantes générées n\'a amélioré le score de votre image.',
+        optionsTitle: 'Vous avez deux options :',
+        selectVariantToast: 'Veuillez sélectionner une des 4 variantes ci-dessous.',
+        options: {
+          choose: {
+            description: 'Sélectionner une des 4 variantes quand même (conserve les crédits)',
+            button: '🖼️ Choisir une variante',
+          },
+          retry: {
+            description: 'Rejeter toutes les variantes, être remboursé de 10 crédits, et réessayer',
+            button: '🔄 Réessayer (remboursé)',
+          },
+        },
+      },
       regressionDialog: {
         titleRegression: 'Régression détectée',
         titleStagnation: 'Stagnation détectée',

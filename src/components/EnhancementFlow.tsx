@@ -353,27 +353,22 @@ export const EnhancementFlow = ({
                     hasImprovement: bestScore > currentScore
                   });
                   
-                  // Si AUCUNE variante n'améliore le score → remboursement automatique
+                  // Si AUCUNE variante n'améliore le score → afficher le dialog de choix
                   if (bestScore <= currentScore) {
-                    console.log('[EnhancementFlow] No improvement detected, refunding credits...');
+                    console.log('[EnhancementFlow] No improvement detected, showing choice dialog...');
                     
-                    const { error: refundError } = await supabase.functions.invoke('refund-credits', {
-                      body: { amount: 10 }
+                    // Préparer les données pour le dialog
+                    setPendingRegressionData({
+                      type: 'no_improvement_initial',
+                      bestScore,
+                      allVariants: tempImages,
+                      variantScores: scoreMap,
+                      previousScore: currentScore
                     });
                     
-                    if (refundError) {
-                      console.error('[EnhancementFlow] Refund error:', refundError);
-                      toast.error('Erreur lors du remboursement');
-                    } else {
-                      toast.error(t('enhancement.noImprovementRefund'), {
-                        description: t('enhancement.noImprovementRefundDesc')
-                      });
-                      
-                      // Réinitialiser l'état pour permettre une nouvelle tentative
-                      setEnhancedImages([]);
-                      setEnhancing(false);
-                      return;
-                    }
+                    setShowRegressionDialog(true);
+                    setEnhancing(false);
+                    return;
                   } else {
                     toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
                   }
@@ -707,6 +702,16 @@ export const EnhancementFlow = ({
     
     if (!pendingRegressionData) return;
     
+    // Handle "no_improvement_initial" case
+    if (pendingRegressionData.type === 'no_improvement_initial') {
+      console.log("🖼️ User chose to select from initial variants");
+      setEnhancedImages(pendingRegressionData.allVariants);
+      setVariantScores(pendingRegressionData.variantScores);
+      setPendingRegressionData(null);
+      toast.info(t('enhancement.noImprovementDialog.selectVariantToast'));
+      return;
+    }
+    
     const { image, analysisData, newScore } = pendingRegressionData;
     const newAdvice = analysisData.advice || currentAdvice;
     const newExplanation = analysisData.explanation || "";
@@ -828,6 +833,16 @@ export const EnhancementFlow = ({
   const handleChooseAnotherVariant = () => {
     console.log("🖼️ User chose to select another variant");
     setShowRegressionDialog(false);
+    
+    // Handle "no_improvement_initial" case
+    if (pendingRegressionData?.type === 'no_improvement_initial') {
+      setEnhancedImages(pendingRegressionData.allVariants);
+      setVariantScores(pendingRegressionData.variantScores);
+      setPendingRegressionData(null);
+      toast.info(t('enhancement.noImprovementDialog.selectVariantToast'));
+      return;
+    }
+    
     setPendingRegressionData(null);
     
     // Restore the variants from the current iteration
@@ -1107,12 +1122,17 @@ export const EnhancementFlow = ({
         </Card>
       )}
 
-      {/* Regression Dialog */}
+      {/* Regression/No Improvement Dialog */}
       <AlertDialog open={showRegressionDialog} onOpenChange={setShowRegressionDialog}>
         <AlertDialogContent className="max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2">
-              {pendingRegressionData?.newScore < currentScore ? (
+              {pendingRegressionData?.type === 'no_improvement_initial' ? (
+                <>
+                  <Minus className="w-5 h-5 text-warning" />
+                  {t('enhancement.noImprovementDialog.title')}
+                </>
+              ) : pendingRegressionData?.newScore < currentScore ? (
                 <>
                   <TrendingDown className="w-5 h-5 text-destructive" />
                   {t('enhancement.regressionDialog.titleRegression')}
@@ -1125,58 +1145,105 @@ export const EnhancementFlow = ({
               )}
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-3 text-left">
-              <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.previousScore')}</span>
-                <span className="text-lg font-bold">{currentScore}/10</span>
-              </div>
-              <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.newScore')}</span>
-                <span className={`text-lg font-bold ${
-                  pendingRegressionData?.newScore < currentScore 
-                    ? 'text-destructive' 
-                    : 'text-warning'
-                }`}>
-                  {pendingRegressionData?.newScore}/10
-                </span>
-              </div>
-              
-              <div className="pt-2 space-y-2">
-                <p className="text-sm">
-                  {pendingRegressionData?.newScore < currentScore 
-                    ? t('enhancement.regressionDialog.descriptionRegression')
-                    : t('enhancement.regressionDialog.descriptionStagnation')
-                  }
-                </p>
-                <p className="text-sm font-medium">
-                  {t('enhancement.regressionDialog.optionsTitle')}
-                </p>
-                <ul className="text-sm space-y-1 list-disc list-inside">
-                  <li><strong>{t('enhancement.regressionDialog.options.continue.button').replace('✅ ', '')}</strong> : {t('enhancement.regressionDialog.options.continue.description')}</li>
-                  <li><strong>{t('enhancement.regressionDialog.options.chooseVariant.button').replace('🖼️ ', '')}</strong> : {t('enhancement.regressionDialog.options.chooseVariant.description')}</li>
-                  <li><strong>{t('enhancement.regressionDialog.options.retry.button').replace('🔄 ', '')}</strong> : {t('enhancement.regressionDialog.options.retry.description')}</li>
-                </ul>
-              </div>
+              {pendingRegressionData?.type === 'no_improvement_initial' ? (
+                <>
+                  <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
+                    <span className="text-sm text-muted-foreground">{t('enhancement.noImprovementDialog.currentScore')}</span>
+                    <span className="text-lg font-bold">{pendingRegressionData?.previousScore}/10</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
+                    <span className="text-sm text-muted-foreground">{t('enhancement.noImprovementDialog.bestVariantScore')}</span>
+                    <span className="text-lg font-bold text-warning">
+                      {pendingRegressionData?.bestScore}/10
+                    </span>
+                  </div>
+                  <div className="pt-2 space-y-2">
+                    <p className="text-sm">
+                      {t('enhancement.noImprovementDialog.description')}
+                    </p>
+                    <p className="text-sm font-medium">
+                      {t('enhancement.noImprovementDialog.optionsTitle')}
+                    </p>
+                    <ul className="text-sm space-y-1 list-disc list-inside">
+                      <li><strong>{t('enhancement.noImprovementDialog.options.choose.button').replace('🖼️ ', '')}</strong> : {t('enhancement.noImprovementDialog.options.choose.description')}</li>
+                      <li><strong>{t('enhancement.noImprovementDialog.options.retry.button').replace('🔄 ', '')}</strong> : {t('enhancement.noImprovementDialog.options.retry.description')}</li>
+                    </ul>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
+                    <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.previousScore')}</span>
+                    <span className="text-lg font-bold">{currentScore}/10</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
+                    <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.newScore')}</span>
+                    <span className={`text-lg font-bold ${
+                      pendingRegressionData?.newScore < currentScore 
+                        ? 'text-destructive' 
+                        : 'text-warning'
+                    }`}>
+                      {pendingRegressionData?.newScore}/10
+                    </span>
+                  </div>
+                  <div className="pt-2 space-y-2">
+                    <p className="text-sm">
+                      {pendingRegressionData?.newScore < currentScore 
+                        ? t('enhancement.regressionDialog.descriptionRegression')
+                        : t('enhancement.regressionDialog.descriptionStagnation')
+                      }
+                    </p>
+                    <p className="text-sm font-medium">
+                      {t('enhancement.regressionDialog.optionsTitle')}
+                    </p>
+                    <ul className="text-sm space-y-1 list-disc list-inside">
+                      <li><strong>{t('enhancement.regressionDialog.options.continue.button').replace('✅ ', '')}</strong> : {t('enhancement.regressionDialog.options.continue.description')}</li>
+                      <li><strong>{t('enhancement.regressionDialog.options.chooseVariant.button').replace('🖼️ ', '')}</strong> : {t('enhancement.regressionDialog.options.chooseVariant.description')}</li>
+                      <li><strong>{t('enhancement.regressionDialog.options.retry.button').replace('🔄 ', '')}</strong> : {t('enhancement.regressionDialog.options.retry.description')}</li>
+                    </ul>
+                  </div>
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-            <AlertDialogCancel 
-              onClick={handleRetryWithRefund}
-              className="sm:w-full"
-            >
-              {t('enhancement.regressionDialog.options.retry.button')}
-            </AlertDialogCancel>
-            <AlertDialogAction 
-              onClick={handleChooseAnotherVariant}
-              className="sm:w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground"
-            >
-              {t('enhancement.regressionDialog.options.chooseVariant.button')}
-            </AlertDialogAction>
-            <AlertDialogAction 
-              onClick={handleContinueAnyway}
-              className="sm:w-full"
-            >
-              {t('enhancement.regressionDialog.options.continue.button')}
-            </AlertDialogAction>
+            {pendingRegressionData?.type === 'no_improvement_initial' ? (
+              <>
+                <AlertDialogCancel 
+                  onClick={handleRetryWithRefund}
+                  className="sm:w-full"
+                >
+                  {t('enhancement.noImprovementDialog.options.retry.button')}
+                </AlertDialogCancel>
+                <AlertDialogAction 
+                  onClick={handleChooseAnotherVariant}
+                  className="sm:w-full"
+                >
+                  {t('enhancement.noImprovementDialog.options.choose.button')}
+                </AlertDialogAction>
+              </>
+            ) : (
+              <>
+                <AlertDialogCancel 
+                  onClick={handleRetryWithRefund}
+                  className="sm:w-full"
+                >
+                  {t('enhancement.regressionDialog.options.retry.button')}
+                </AlertDialogCancel>
+                <AlertDialogAction 
+                  onClick={handleChooseAnotherVariant}
+                  className="sm:w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground"
+                >
+                  {t('enhancement.regressionDialog.options.chooseVariant.button')}
+                </AlertDialogAction>
+                <AlertDialogAction 
+                  onClick={handleContinueAnyway}
+                  className="sm:w-full"
+                >
+                  {t('enhancement.regressionDialog.options.continue.button')}
+                </AlertDialogAction>
+              </>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
