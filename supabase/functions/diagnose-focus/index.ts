@@ -347,6 +347,7 @@ serve(async (req) => {
         // Step 2: Run diagnostic for each sub-category, derivative, and mode
         let testCounter = 0;
         let consecutiveErrors = 0;
+        const completedSubCategories: string[] = [];
 
         for (const subCategory of allSubCategories) {
           for (const derivative of derivatives) {
@@ -507,6 +508,23 @@ Apply the intensity parameters specified above while preserving the original com
               }
             }
           }
+          
+          // Sub-category completed - write partial results to DB
+          if (!completedSubCategories.includes(subCategory)) {
+            completedSubCategories.push(subCategory);
+            console.log(`[diagnose-focus] ✅ Sub-category "${subCategory}" completed (${completedSubCategories.length}/${allSubCategories.length})`);
+            
+            await supabase.from('diagnostic_jobs').update({
+              results: {
+                categoryTested: category,
+                language,
+                inProgress: true,
+                completedSubCategories: [...completedSubCategories],
+                partialResults: [...results]
+              },
+              updated_at: new Date().toISOString()
+            }).eq('id', jobId);
+          }
         }
 
         // Step 3: Generate summary and save results
@@ -530,6 +548,8 @@ Apply the intensity parameters specified above while preserving the original com
             totalTests: testCounter,
             executionTime: `${executionTime}s`,
             results,
+            inProgress: false,
+            completedSubCategories: allSubCategories,
             summary: {
               totalCombinations,
               improving,

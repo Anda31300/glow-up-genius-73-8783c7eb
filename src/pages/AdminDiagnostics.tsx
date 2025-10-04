@@ -73,6 +73,8 @@ const AdminDiagnostics = () => {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [jobHistory, setJobHistory] = useState<any[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [partialResults, setPartialResults] = useState<SubCategoryDerivativeResult[]>([]);
+  const [completedSubCategories, setCompletedSubCategories] = useState<string[]>([]);
 
   const loadJobHistory = async () => {
     setLoadingHistory(true);
@@ -254,8 +256,16 @@ const AdminDiagnostics = () => {
           total: (data as any).progress_total || 0
         });
         
+        // Check for partial results
+        if ((data as any).results?.inProgress && (data as any).results?.partialResults) {
+          setPartialResults((data as any).results.partialResults);
+          setCompletedSubCategories((data as any).results.completedSubCategories || []);
+        }
+        
         if ((data as any).status === 'completed') {
           setDiagnosticData((data as any).results);
+          setPartialResults([]);
+          setCompletedSubCategories([]);
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
@@ -263,6 +273,8 @@ const AdminDiagnostics = () => {
           toast.success('✅ Diagnostic complete!');
           loadJobHistory();
         } else if ((data as any).status === 'failed') {
+          setPartialResults([]);
+          setCompletedSubCategories([]);
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
@@ -314,6 +326,8 @@ const AdminDiagnostics = () => {
     setIsLoading(true);
     setDiagnosticData(null);
     setProgress({ current: 0, total: 0 });
+    setPartialResults([]);
+    setCompletedSubCategories([]);
 
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -587,6 +601,85 @@ const AdminDiagnostics = () => {
             )}
           </CardContent>
         </Card>
+
+        {/* Progressive Results Display */}
+        {jobId && partialResults.length > 0 && completedSubCategories.length > 0 && (
+          <Card className="border-2 border-primary/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Loader2 className="w-5 h-5 animate-spin" />
+                🔄 Partial Results ({completedSubCategories.length} Sub-Categories Completed)
+              </CardTitle>
+              <CardDescription>
+                Results are displayed as each sub-category completes (all derivatives × 3 modes)
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {completedSubCategories.map(subCat => {
+                const subCatResults = partialResults.filter(r => r.subCategory === subCat);
+                const modes = ['subtle', 'balanced', 'intense'] as const;
+                
+                return (
+                  <div key={subCat} className="p-4 border-2 border-green-500/30 rounded-lg bg-green-50/10">
+                    <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
+                      <span className="text-green-600">✅</span>
+                      {subCat}
+                    </h3>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {modes.map(mode => {
+                        const modeResults = subCatResults.filter(r => r.mode === mode);
+                        const modeLabel = mode === 'subtle' ? '🔹 Subtil' : 
+                                         mode === 'balanced' ? '🔸 Modéré' : 
+                                         '🔶 Intensif';
+                        
+                        return (
+                          <div key={mode} className="border rounded-lg p-3 bg-card">
+                            <h4 className="font-semibold mb-3 text-center border-b pb-2">
+                              {modeLabel}
+                            </h4>
+                            <div className="space-y-2">
+                              {modeResults.map(r => {
+                                const statusIcon = r.status === 'improving' ? '🟢' : 
+                                                  r.status === 'plateau' ? '🟡' : 
+                                                  r.status === 'regressing' ? '🔴' : '⚠️';
+                                const statusColor = r.status === 'improving' ? 'text-green-600' : 
+                                                   r.status === 'plateau' ? 'text-yellow-600' : 
+                                                   r.status === 'regressing' ? 'text-red-600' : 'text-gray-600';
+                                
+                                return (
+                                  <div key={r.derivative} className="text-sm p-2 rounded bg-background/50">
+                                    <div className="font-medium text-xs text-muted-foreground mb-1">
+                                      {r.derivative}
+                                    </div>
+                                    <div className={`flex items-center justify-between ${statusColor}`}>
+                                      <span className="flex items-center gap-1">
+                                        {statusIcon}
+                                        <span className="text-xs">{r.status}</span>
+                                      </span>
+                                      <span className="font-bold">
+                                        {r.bestScore?.toFixed(2) || 'N/A'}
+                                      </span>
+                                    </div>
+                                    {r.plateauAt && (
+                                      <div className="text-xs text-muted-foreground mt-1">
+                                        Plateau @ iter {r.plateauAt}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Job History */}
         <Card>
