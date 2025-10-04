@@ -75,6 +75,9 @@ const AdminDiagnostics = () => {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [partialResults, setPartialResults] = useState<SubCategoryDerivativeResult[]>([]);
   const [completedSubCategories, setCompletedSubCategories] = useState<string[]>([]);
+  const [currentSubCategory, setCurrentSubCategory] = useState<string | null>(null);
+  const [derivativesDone, setDerivativesDone] = useState(0);
+  const [derivativesTotal, setDerivativesTotal] = useState(0);
 
   const loadJobHistory = async () => {
     setLoadingHistory(true);
@@ -260,12 +263,18 @@ const AdminDiagnostics = () => {
         if ((data as any).results?.inProgress && (data as any).results?.partialResults) {
           setPartialResults((data as any).results.partialResults);
           setCompletedSubCategories((data as any).results.completedSubCategories || []);
+          setCurrentSubCategory((data as any).results.currentSubCategory || null);
+          setDerivativesDone((data as any).results.derivativesDone || 0);
+          setDerivativesTotal((data as any).results.derivativesTotal || 0);
         }
         
         if ((data as any).status === 'completed') {
           setDiagnosticData((data as any).results);
           setPartialResults([]);
           setCompletedSubCategories([]);
+          setCurrentSubCategory(null);
+          setDerivativesDone(0);
+          setDerivativesTotal(0);
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
@@ -275,6 +284,9 @@ const AdminDiagnostics = () => {
         } else if ((data as any).status === 'failed') {
           setPartialResults([]);
           setCompletedSubCategories([]);
+          setCurrentSubCategory(null);
+          setDerivativesDone(0);
+          setDerivativesTotal(0);
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
@@ -328,6 +340,9 @@ const AdminDiagnostics = () => {
     setProgress({ current: 0, total: 0 });
     setPartialResults([]);
     setCompletedSubCategories([]);
+    setCurrentSubCategory(null);
+    setDerivativesDone(0);
+    setDerivativesTotal(0);
 
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -584,6 +599,8 @@ const AdminDiagnostics = () => {
                       ⏱️ This may take {quickMode ? '15-25' : '45-75'} minutes (with 3 intensity modes).
                       <br />
                       💡 <strong>You can close this page</strong> and come back later - the diagnostic will continue in the background.
+                      <br />
+                      📊 First results expected around ~9 tests in Quick mode (then every ~9 iterations)
                     </p>
                     {jobId && (
                       <Button 
@@ -603,27 +620,50 @@ const AdminDiagnostics = () => {
         </Card>
 
         {/* Progressive Results Display */}
-        {jobId && partialResults.length > 0 && completedSubCategories.length > 0 && (
+        {jobId && partialResults.length > 0 && (
           <Card className="border-2 border-primary/20">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Loader2 className="w-5 h-5 animate-spin" />
-                🔄 Partial Results ({completedSubCategories.length} Sub-Categories Completed)
+                🔄 Partial Results
               </CardTitle>
               <CardDescription>
-                Results are displayed as each sub-category completes (all derivatives × 3 modes)
+                Results are displayed as each derivative completes (~9 tests in Quick mode)
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {completedSubCategories.map(subCat => {
+              {/* Group results by sub-category */}
+              {Array.from(new Set(partialResults.map(r => r.subCategory))).map(subCat => {
                 const subCatResults = partialResults.filter(r => r.subCategory === subCat);
                 const modes = ['subtle', 'balanced', 'intense'] as const;
+                const isCompleted = completedSubCategories.includes(subCat);
+                const isInProgress = currentSubCategory === subCat;
                 
                 return (
-                  <div key={subCat} className="p-4 border-2 border-green-500/30 rounded-lg bg-green-50/10">
+                  <div 
+                    key={subCat} 
+                    className={`p-4 border-2 rounded-lg ${
+                      isCompleted 
+                        ? 'border-green-500/30 bg-green-50/10' 
+                        : isInProgress 
+                        ? 'border-yellow-500/30 bg-yellow-50/10' 
+                        : 'border-gray-300/30 bg-gray-50/10'
+                    }`}
+                  >
                     <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-                      <span className="text-green-600">✅</span>
+                      {isCompleted ? (
+                        <span className="text-green-600">✅</span>
+                      ) : isInProgress ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-yellow-600" />
+                      ) : (
+                        <span className="text-gray-400">⏳</span>
+                      )}
                       {subCat}
+                      {isInProgress && (
+                        <Badge variant="outline" className="ml-2 text-xs">
+                          {derivativesDone}/{derivativesTotal} derivatives
+                        </Badge>
+                      )}
                     </h3>
                     
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -359,8 +359,11 @@ serve(async (req) => {
         let testCounter = 0;
         let consecutiveErrors = 0;
         const completedSubCategories: string[] = [];
+        let currentSubCategoryDerivativesDone = 0;
 
         for (const subCategory of allSubCategories) {
+          currentSubCategoryDerivativesDone = 0; // Reset for each sub-category
+          
           for (const derivative of derivatives) {
             for (const mode of modes) {
               // Check timeout
@@ -522,6 +525,32 @@ Apply the intensity parameters specified above while preserving the original com
                   status: 'error'
                 });
               }
+            }
+            
+            // Derivative completed (all 3 modes) - write partial update
+            currentSubCategoryDerivativesDone++;
+            console.log(`[diagnose-focus] 📦 Derivative "${derivative}" completed for "${subCategory}" (${currentSubCategoryDerivativesDone}/${derivatives.length})`);
+            
+            try {
+              const { error: derivativeUpdateError } = await supabase.from('diagnostic_jobs').update({
+                results: {
+                  categoryTested: category,
+                  language,
+                  inProgress: true,
+                  currentSubCategory: subCategory,
+                  derivativesDone: currentSubCategoryDerivativesDone,
+                  derivativesTotal: derivatives.length,
+                  completedSubCategories: [...completedSubCategories],
+                  partialResults: [...results]
+                },
+                updated_at: new Date().toISOString()
+              }).eq('id', jobId);
+              
+              if (derivativeUpdateError) {
+                console.warn('[diagnose-focus] ⚠️ Failed to write derivative partial update:', derivativeUpdateError);
+              }
+            } catch (error) {
+              console.warn('[diagnose-focus] ⚠️ Exception writing derivative update:', error);
             }
           }
           
