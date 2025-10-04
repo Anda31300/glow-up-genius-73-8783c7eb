@@ -722,9 +722,9 @@ export const EnhancementFlow = ({
       
       const mode = enhancementMode || 'balanced'; // fallback to balanced
       const thresholds = {
-        intense: 2.5,
-        balanced: 2.0,
-        subtle: 1.5
+        intense: 2.0,
+        balanced: 1.5,
+        subtle: 1.0
       };
       const threshold = thresholds[mode];
       
@@ -1291,6 +1291,7 @@ export const EnhancementFlow = ({
                 currentAesthetic={currentAesthetic}
                 currentPreservation={currentPreservation}
                 goals={currentIterationFocus || []}
+                enhancementMode={enhancementMode}
               />
               )}
               

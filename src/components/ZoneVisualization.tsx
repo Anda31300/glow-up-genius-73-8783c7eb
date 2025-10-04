@@ -10,6 +10,7 @@ interface ZoneVisualizationProps {
   currentAesthetic?: number;
   currentPreservation?: number;
   goals: AdaptiveGoal[];
+  enhancementMode?: 'intense' | 'balanced' | 'subtle';
 }
 
 export const ZoneVisualization = ({
@@ -19,7 +20,8 @@ export const ZoneVisualization = ({
   currentTechnical,
   currentAesthetic,
   currentPreservation,
-  goals
+  goals,
+  enhancementMode
 }: ZoneVisualizationProps) => {
   // Validation du score (défaut à 0 si undefined/null)
   const validScore = currentScore ?? 0;
@@ -30,15 +32,17 @@ export const ZoneVisualization = ({
   if (!zoneInfo) {
     return null;
   }
-  
-  // Calculer le score moyen des facteurs si disponibles
-  const factorScores = [currentTheme, currentTechnical, currentAesthetic, currentPreservation].filter(s => s !== undefined) as number[];
-  const avgFactorScore = factorScores.length > 0 
-    ? factorScores.reduce((sum, s) => sum + s, 0) / factorScores.length
-    : validScore;
 
-  // Calculer le gain depuis l'original
-  const gainFromOriginal = originalScore ? (avgFactorScore - originalScore) : 0;
+  // Calculer le gain depuis l'original (utiliser currentScore directement pour la précision)
+  const gainFromOriginal = originalScore ? (validScore - originalScore) : 0;
+  
+  // Mapping des modes d'amélioration
+  const modeLabels = {
+    intense: 'Intense 🔥',
+    balanced: 'Équilibré ⚖️',
+    subtle: 'Subtil 🌿'
+  };
+  const modeLabel = enhancementMode ? modeLabels[enhancementMode] : zoneInfo.strategy;
 
   // Filtrer les goals critiques et high priority
   const priorityGoals = goals.filter(g => g.priority === 'critical' || g.priority === 'high');
@@ -57,7 +61,7 @@ export const ZoneVisualization = ({
     return 'bg-foreground';
   };
 
-  const cursorColor = getZoneColor(avgFactorScore);
+  const cursorColor = getZoneColor(validScore);
 
   return (
     <Card className={`p-6 bg-card/50 backdrop-blur-sm border-2 transition-colors ${
@@ -82,7 +86,7 @@ export const ZoneVisualization = ({
         </div>
         <div className="text-right">
           <div className="text-2xl font-bold text-foreground">
-            {avgFactorScore.toFixed(2)}
+            {validScore.toFixed(2)}
           </div>
           <p className="text-xs text-muted-foreground">Score actuel</p>
         </div>
@@ -108,7 +112,7 @@ export const ZoneVisualization = ({
       }`}>
         <p className="text-sm font-medium text-foreground flex items-center gap-2">
           <Target className="w-4 h-4" />
-          Stratégie : <span className="font-bold">{zoneInfo.strategy}</span>
+          Mode d'amélioration : <span className="font-bold">{modeLabel}</span>
         </p>
       </div>
 
@@ -117,17 +121,17 @@ export const ZoneVisualization = ({
         <div className="relative h-10 bg-muted/50 rounded-full overflow-hidden border-2 border-border/30">
           {/* Segments de zones en arrière-plan */}
           <div className="absolute inset-0 flex">
-            <div className="w-[50%] bg-destructive/30" />
-            <div className="w-[15%] bg-accent/30" />
-            <div className="w-[15%] bg-primary/30" />
-            <div className="w-[15%] bg-secondary/30" />
-            <div className="w-[5%] bg-foreground/20" />
+            <div className="w-[50%] bg-destructive" />
+            <div className="w-[15%] bg-accent" />
+            <div className="w-[15%] bg-primary" />
+            <div className="w-[15%] bg-secondary" />
+            <div className="w-[5%] bg-foreground/30" />
           </div>
           
           {/* Curseur de score actuel - couleur synchronisée avec la zone */}
           <div 
             className={`absolute top-0 bottom-0 w-2 ${cursorColor} shadow-xl transition-all duration-500`}
-            style={{ left: `${(avgFactorScore / 10) * 100}%` }}
+            style={{ left: `${(validScore / 10) * 100}%` }}
           >
             <div className={`absolute -top-1 -left-2.5 w-7 h-7 ${cursorColor} rounded-full border-4 border-background shadow-xl animate-pulse`} />
           </div>
