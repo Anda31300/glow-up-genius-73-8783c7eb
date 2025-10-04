@@ -471,15 +471,10 @@ Apply the intensity parameters specified above while preserving the original com
                     error: error instanceof Error ? error.message : String(error)
                   });
                   
-                  // Check if too many consecutive errors
+                  // Check if too many consecutive errors - reset and continue instead of stopping
                   if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
-                    console.error('[diagnose-focus] Too many consecutive errors, stopping');
-                    await supabase.from('diagnostic_jobs').update({
-                      status: 'failed',
-                      error_message: `Too many consecutive errors (${consecutiveErrors})`,
-                      updated_at: new Date().toISOString()
-                    }).eq('id', jobId);
-                    return;
+                    console.warn(`[diagnose-focus] ⚠️ ${consecutiveErrors} consecutive errors reached for ${subCategory} × ${derivative} × ${mode}, resetting counter and continuing`);
+                    consecutiveErrors = 0;
                   }
                   
                   break; // Skip to next combination
@@ -504,6 +499,16 @@ Apply the intensity parameters specified above while preserving the original com
                   plateauAt,
                   bestIteration: bestIter.iterationNumber,
                   bestScore: bestIter.score
+                });
+              } else {
+                // No successful iterations - record as error
+                console.warn(`[diagnose-focus] ⚠️ No successful iterations for ${subCategory} × ${derivative} × ${mode}`);
+                results.push({
+                  subCategory,
+                  derivative,
+                  mode,
+                  iterations: [],
+                  status: 'error'
                 });
               }
             }
