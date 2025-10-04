@@ -71,6 +71,34 @@ const AdminDiagnostics = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'improving' | 'plateau' | 'regressing'>('all');
   const [subCategoryFilter, setSubCategoryFilter] = useState<string>('all');
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [jobHistory, setJobHistory] = useState<any[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+
+  const loadJobHistory = async () => {
+    setLoadingHistory(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { data: jobs, error } = await (supabase as any)
+        .from('diagnostic_jobs')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      
+      if (error) {
+        console.error('[loadJobHistory] Error:', error);
+        toast.error('Failed to load job history');
+        return;
+      }
+      
+      setJobHistory(jobs || []);
+    } catch (error) {
+      console.error('[loadJobHistory] Exception:', error);
+    } finally {
+      setLoadingHistory(false);
+    }
+  };
 
   const checkForRunningJobs = async () => {
     try {
@@ -159,6 +187,7 @@ const AdminDiagnostics = () => {
 
     checkAdmin();
     checkForRunningJobs();
+    loadJobHistory();
   }, []);
 
   // Cleanup polling on unmount
@@ -295,6 +324,7 @@ const AdminDiagnostics = () => {
         setJobId(data.jobId);
         startPolling(data.jobId);
         toast.success("Diagnostic started! Job ID: " + data.jobId.slice(0, 8));
+        loadJobHistory(); // Refresh history
       }
 
     } catch (error: any) {
@@ -532,6 +562,99 @@ const AdminDiagnostics = () => {
                   </div>
                 </AlertDescription>
               </Alert>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Job History */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>📜 Diagnostic History</CardTitle>
+                <CardDescription>
+                  View your previous diagnostic jobs
+                </CardDescription>
+              </div>
+              <Button 
+                onClick={loadJobHistory} 
+                variant="outline" 
+                size="sm"
+                disabled={loadingHistory}
+              >
+                {loadingHistory ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  "Refresh"
+                )}
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {jobHistory.length === 0 ? (
+              <p className="text-muted-foreground text-center py-4">No diagnostic history yet</p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Progress</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {jobHistory.map((job) => (
+                    <TableRow key={job.id}>
+                      <TableCell className="font-mono text-xs">
+                        {new Date(job.created_at).toLocaleString()}
+                      </TableCell>
+                      <TableCell>{job.category}</TableCell>
+                      <TableCell>
+                        {job.status === 'completed' && (
+                          <Badge className="bg-green-600">✓ Completed</Badge>
+                        )}
+                        {job.status === 'running' && (
+                          <Badge className="bg-blue-600">⏳ Running</Badge>
+                        )}
+                        {job.status === 'failed' && (
+                          <Badge className="bg-red-600">✗ Failed</Badge>
+                        )}
+                        {job.status === 'pending' && (
+                          <Badge variant="outline">⏸ Pending</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {job.progress_total > 0 ? (
+                          <span className="text-sm">
+                            {job.progress_current}/{job.progress_total}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground text-sm">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {job.status === 'completed' && job.results && (
+                          <Button 
+                            onClick={() => {
+                              setDiagnosticData(job.results);
+                              toast.success('Results loaded');
+                            }}
+                            size="sm"
+                            variant="outline"
+                          >
+                            View Results
+                          </Button>
+                        )}
+                        {job.status === 'failed' && job.error_message && (
+                          <span className="text-xs text-red-600">{job.error_message}</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             )}
           </CardContent>
         </Card>
