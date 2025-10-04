@@ -51,43 +51,35 @@ serve(async (req) => {
 IMPORTANT: Tu dois décrire les CHANGEMENTS CONCRETS qui ont été effectués, pas ce qui pourrait être fait.
 
 FORMAT OBLIGATOIRE:
-Tu dois répondre UNIQUEMENT avec une liste numérotée de 3 points maximum.
-Chaque point doit faire maximum 10 mots.
-Format exact attendu:
-1. Premier changement concret (max 10 mots)
-2. Deuxième changement concret (max 10 mots)
-3. Troisième changement concret (max 10 mots)
+1. Une liste numérotée de 3 points maximum (max 10 mots par point)
+2. Une ligne vide
+3. Un paragraphe court (2-3 phrases, max 50 mots) expliquant pourquoi ces améliorations améliorent le rendu global
 
-Exemples CORRECTS:
+Exemple attendu:
 1. Luminosité améliorée de 30%
 2. Arrière-plan simplifié et harmonisé
 3. Netteté renforcée sur le sujet
 
-Exemples INCORRECTS (trop longs):
-1. Pour améliorer la qualité technique d'une photo, la luminosité a été augmentée significativement
+Ces ajustements techniques renforcent la qualité visuelle de l'image en améliorant la lisibilité du sujet principal et en créant une composition plus équilibrée et professionnelle.
 
-AUCUN texte supplémentaire, AUCUNE introduction, UNIQUEMENT la liste numérotée.`
+Ne fournis AUCUN autre texte que ce format exact.`
       : `You are an image analysis expert. Your task is to compare two images (original and enhanced) and generate a concise summary of the improvements that have been applied.
 
 IMPORTANT: Describe the CONCRETE CHANGES that were made, not what could be done.
 
 MANDATORY FORMAT:
-You must respond ONLY with a numbered list of maximum 3 points.
-Each point must be maximum 10 words.
-Expected exact format:
-1. First concrete change (max 10 words)
-2. Second concrete change (max 10 words)
-3. Third concrete change (max 10 words)
+1. A numbered list of maximum 3 points (max 10 words per point)
+2. An empty line
+3. A short paragraph (2-3 sentences, max 50 words) explaining why these improvements enhance the overall rendering
 
-CORRECT examples:
+Expected example:
 1. Brightness improved by 30%
 2. Background simplified and harmonized
 3. Sharpness enhanced on main subject
 
-INCORRECT examples (too long):
-1. To improve the technical quality of the photo, brightness was significantly increased
+These technical adjustments strengthen the visual quality of the image by improving the main subject's readability and creating a more balanced and professional composition.
 
-NO additional text, NO introduction, ONLY the numbered list.`;
+Provide NO other text than this exact format.`;
 
     const userPrompt = language === "fr"
       ? `Compare ces deux images et décris les améliorations concrètes qui ont été appliquées pour passer de l'image originale à l'image améliorée. Catégorie: ${category || "Non spécifiée"}`

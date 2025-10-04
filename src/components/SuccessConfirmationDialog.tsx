@@ -27,7 +27,7 @@ export const SuccessConfirmationDialog = ({
   onContinue,
   onStop
 }: SuccessConfirmationDialogProps) => {
-  const formattedSummary = formatSummary(summary);
+  const { points, explanation } = formatSummary(summary);
   
   const modeEmojis = {
     intense: '🔥',
@@ -47,17 +47,22 @@ export const SuccessConfirmationDialog = ({
               Vous avez gagné <strong className="text-primary">+{gain.toFixed(1)} points</strong> par rapport à votre image originale.
             </p>
             
-            {formattedSummary.length > 0 && (
-              <div className="space-y-2">
+            {points.length > 0 && (
+              <div className="space-y-3">
                 <p className="font-medium text-foreground">Améliorations réalisées :</p>
                 <ul className="space-y-1 text-sm text-muted-foreground">
-                  {formattedSummary.map((item, idx) => (
+                  {points.map((item, idx) => (
                     <li key={idx} className="flex gap-2">
                       <span className="font-medium text-foreground">{idx + 1}.</span>
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
+                {explanation && (
+                  <p className="text-xs text-muted-foreground italic pt-2 border-t border-border/50">
+                    {explanation}
+                  </p>
+                )}
               </div>
             )}
             

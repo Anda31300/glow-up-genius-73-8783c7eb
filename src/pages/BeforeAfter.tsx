@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { ArrowLeft, Share2, Download } from "lucide-react";
-import { sanitizeAiText } from "@/lib/utils";
+import { sanitizeAiText, formatSummary } from "@/lib/utils";
 
 const BeforeAfter = () => {
   const [searchParams] = useSearchParams();
@@ -289,10 +289,36 @@ useEffect(() => {
             </div>
 
             <div className="mt-8 p-4 bg-muted/50 rounded-lg">
-              <h3 className="font-semibold mb-2">{t('beforeAfter.improvementsSummary')}</h3>
-              <p className="text-sm text-muted-foreground whitespace-pre-line">
-                {sanitizeAiText(historyData.improvements_summary || historyData.explanation)}
-              </p>
+              <h3 className="font-semibold mb-3">{t('beforeAfter.improvementsSummary')}</h3>
+              
+              {(() => {
+                const { points, explanation } = formatSummary(
+                  historyData.improvements_summary || historyData.explanation
+                );
+                
+                return points.length > 0 ? (
+                  <div className="space-y-3">
+                    <ul className="space-y-2 text-sm">
+                      {points.map((item, idx) => (
+                        <li key={idx} className="flex gap-2">
+                          <span className="font-semibold text-foreground">{idx + 1}.</span>
+                          <span className="text-muted-foreground">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {explanation && (
+                      <p className="text-xs text-muted-foreground italic pt-2 border-t border-border/30">
+                        {explanation}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground whitespace-pre-line">
+                    {sanitizeAiText(historyData.explanation)}
+                  </p>
+                );
+              })()}
+              
               <div className="mt-4 flex items-center gap-4 text-sm">
                 <div>
                   <span className="text-muted-foreground">{t('beforeAfter.categoryLabel')}: </span>
