@@ -94,6 +94,18 @@ const Upload = () => {
   };
 
   const analyzeImage = async (cat: string, subCat: string, derivs: string[]) => {
+    // Check if user is authenticated
+    if (!user) {
+      toast.error('Veuillez vous connecter pour analyser une image', {
+        action: {
+          label: 'Se connecter',
+          onClick: () => navigate('/auth')
+        }
+      });
+      setStep('category');
+      return;
+    }
+
     // Check credits BEFORE starting (wait for loading to finish)
     if (!creditsLoading && !isAdmin && credits !== null && credits < 1) {
       toast.error(t('upload.errors.insufficientCredits') || 'Crédits insuffisants: 1 requis pour analyser.', {
@@ -103,6 +115,7 @@ const Upload = () => {
           onClick: () => navigate('/plans')
         }
       });
+      setStep('category');
       return;
     }
     
@@ -249,12 +262,12 @@ const Upload = () => {
     } catch (error: any) {
       console.error('Analysis error:', error);
       
-      let errorMessage = t('upload.errors.analysisFailed');
+      const status = error?.status;
+      const message = error?.message || '';
       
-      // Check for credit/payment errors
-      if (error.message?.includes('non-2xx') || error.message?.includes('Insufficient credit')) {
-        errorMessage = 'Crédits insuffisants: 1 requis pour analyser.';
-        toast.error(errorMessage, {
+      // 1. Check for insufficient credits (402 or explicit credit message)
+      if (status === 402 || /INSUFFICIENT_CREDITS/i.test(message)) {
+        toast.error('Crédits insuffisants: 1 requis pour analyser.', {
           description: 'Consultez nos offres pour continuer',
           action: {
             label: 'Voir les offres',
@@ -265,14 +278,33 @@ const Upload = () => {
         return;
       }
       
+      // 2. Check for authentication errors (401/403 or auth-related messages)
+      if (
+        status === 401 || 
+        status === 403 || 
+        /Authentication failed|invalid claim|bad_jwt|missing sub claim/i.test(message)
+      ) {
+        toast.error('Session expirée ou invalide. Veuillez vous reconnecter.', {
+          action: {
+            label: 'Se connecter',
+            onClick: () => navigate('/auth')
+          }
+        });
+        setStep('category');
+        return;
+      }
+      
+      // 3. Handle other specific errors
+      let errorMessage = t('upload.errors.analysisFailed');
+      
       if (error.name === 'AbortError') {
         errorMessage = t('upload.errors.timeout');
-      } else if (error.message?.includes('Failed to fetch')) {
+      } else if (message.includes('Failed to fetch')) {
         errorMessage = t('upload.errors.network');
-      } else if (error.message?.includes('timeout')) {
+      } else if (message.includes('timeout')) {
         errorMessage = t('upload.errors.timeout');
-      } else if (error.message) {
-        errorMessage = error.message;
+      } else if (message) {
+        errorMessage = message;
       }
       
       toast.error(errorMessage);
