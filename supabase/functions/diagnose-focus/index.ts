@@ -58,7 +58,7 @@ interface DiagnosticState {
   derivativeIndex: number;
   modeIndex: number;
   iterationNumber: number;
-  currentImageBase64: string;
+  currentImagePath: string;  // Store path instead of base64 to avoid index size limit
   consecutiveErrors: number;
   originalScore: number;
 }
@@ -347,13 +347,24 @@ serve(async (req) => {
       
       originalScore = originalAnalysis.score;
       
-      // Create initial state
+      // Upload original image to bucket
+      const originalImagePath = await uploadImageToBucket(
+        supabase,
+        jobId,
+        'original',
+        'original',
+        'original',
+        0,
+        imageBase64
+      );
+      
+      // Create initial state with image path instead of base64
       state = {
         subCategoryIndex: 0,
         derivativeIndex: 0,
         modeIndex: 0,
         iterationNumber: 1,
-        currentImageBase64: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64,
+        currentImagePath: originalImagePath,  // Store path instead of base64
         consecutiveErrors: 0,
         originalScore
       };
@@ -396,7 +407,7 @@ serve(async (req) => {
         let shouldContinue = true;
 
         while (shouldContinue && iterationsProcessed < CHUNK_SIZE) {
-          const { subCategoryIndex, derivativeIndex, modeIndex, iterationNumber, currentImageBase64, consecutiveErrors, originalScore } = state!;
+          const { subCategoryIndex, derivativeIndex, modeIndex, iterationNumber, currentImagePath, consecutiveErrors, originalScore } = state!;
           
           // Check if we've completed all work
           if (subCategoryIndex >= allSubCategories.length) {
@@ -454,6 +465,24 @@ serve(async (req) => {
             if (existingIter) {
               console.log(`[diagnose-focus] ⏭️ Iteration already exists, skipping`);
             } else {
+              // Download image from bucket
+              const pathInBucket = currentImagePath.split('/diagnostics/')[1];
+              const { data: imageBlob, error: downloadError } = await supabase.storage
+                .from('diagnostics')
+                .download(pathInBucket);
+              
+              if (downloadError) {
+                console.error('[diagnose-focus] Failed to download image:', downloadError);
+                throw downloadError;
+              }
+              
+              // Convert blob to base64
+              const arrayBuffer = await imageBlob.arrayBuffer();
+              const uint8Array = new Uint8Array(arrayBuffer);
+              let binary = '';
+              uint8Array.forEach((byte: number) => binary += String.fromCharCode(byte));
+              const currentImageBase64 = btoa(binary);
+              
               // Generate variant
               const intensityParams = getIntensityParameters(subCategory, mode);
               const intensityPrompt = formatIntensityForPrompt(intensityParams);
@@ -541,8 +570,8 @@ serve(async (req) => {
                 await logDiagnostic(supabase, jobId!, 'warning', `Fallback score used`, { subCategory, derivative, mode, iteration: iterationNumber });
               }
               
-              // Update state for next iteration
-              state!.currentImageBase64 = genImageBase64;
+              // Update state with new image path for next iteration
+              state!.currentImagePath = imagePath;
               state!.consecutiveErrors = 0;
             }
             
@@ -550,9 +579,13 @@ serve(async (req) => {
             if (iterationNumber < validatedMaxIterations) {
               state!.iterationNumber++;
             } else {
-              // Move to next mode
+              // Move to next mode - reset to original image
               state!.iterationNumber = 1;
-              state!.currentImageBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64; // Reset to original
+              // Get original image path from bucket
+              const { data: urlData } = supabase.storage
+                .from('diagnostics')
+                .getPublicUrl(`${jobId}/original/original/original/iter-0.jpg`);
+              state!.currentImagePath = urlData.publicUrl;
               
               if (modeIndex < modes.length - 1) {
                 state!.modeIndex++;
@@ -615,7 +648,11 @@ serve(async (req) => {
               state!.iterationNumber++;
             } else {
               state!.iterationNumber = 1;
-              state!.currentImageBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+              // Reset to original image path
+              const { data: urlData } = supabase.storage
+                .from('diagnostics')
+                .getPublicUrl(`${jobId}/original/original/original/iter-0.jpg`);
+              state!.currentImagePath = urlData.publicUrl;
               
               if (modeIndex < modes.length - 1) {
                 state!.modeIndex++;
