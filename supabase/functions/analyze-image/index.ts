@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getContextualWeights, adjustWeightsForMode, formatWeights } from "../../../src/lib/contextualWeights.ts";
+import { getContextualWeights, adjustWeightsForMode, formatWeights } from "../_shared/contextualWeights.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

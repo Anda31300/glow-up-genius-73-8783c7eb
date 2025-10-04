@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { generateContextualPrompt } from "../../../src/lib/promptGenerator.ts";
-import { getIntensityParameters, getIntensityMode } from "../../../src/lib/intensityMatrix.ts";
+import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
+import { getIntensityParameters, getIntensityMode } from "../_shared/intensityMatrix.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
