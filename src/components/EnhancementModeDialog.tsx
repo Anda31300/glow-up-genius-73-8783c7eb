@@ -16,9 +16,9 @@ interface EnhancementModeDialogProps {
 export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogProps) => {
   return (
     <AlertDialog open={open}>
-      <AlertDialogContent className="max-w-[95vw] sm:max-w-xl lg:max-w-2xl mx-4">
+      <AlertDialogContent className="max-w-[92vw] sm:max-w-xl lg:max-w-2xl mx-3 sm:mx-0 max-h-[80vh] overflow-y-auto p-4 sm:p-6">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-2xl text-center mb-6">
+          <AlertDialogTitle className="text-xl sm:text-2xl text-center mb-4 sm:mb-6">
             Quel style d'amélioration préférez-vous ?
           </AlertDialogTitle>
           <AlertDialogDescription className="sr-only">
@@ -26,16 +26,16 @@ export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogP
           </AlertDialogDescription>
         </AlertDialogHeader>
         
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           <Button
             variant="outline"
-            className="w-full h-auto py-6 px-6 flex flex-col items-start gap-2 hover:bg-destructive/10 hover:border-destructive transition-all"
+            className="w-full h-auto py-4 px-4 sm:py-6 sm:px-6 flex flex-col items-start gap-2 hover:bg-destructive/10 hover:border-destructive transition-all"
             onClick={() => onSelect('intense')}
           >
             <div className="flex items-center gap-3 w-full">
-              <Flame className="w-6 h-6 text-destructive shrink-0" />
+              <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-destructive shrink-0" />
               <div className="flex-1 text-left">
-                <div className="font-bold text-lg text-foreground">INTENSE</div>
+                <div className="font-bold text-base sm:text-lg text-foreground">INTENSE</div>
                 <div className="text-sm text-muted-foreground">Transformations audacieuses et visibles</div>
               </div>
             </div>
@@ -46,13 +46,13 @@ export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogP
 
           <Button
             variant="outline"
-            className="w-full h-auto py-6 px-6 flex flex-col items-start gap-2 hover:bg-primary/10 hover:border-primary transition-all border-2 border-primary/50"
+            className="w-full h-auto py-4 px-4 sm:py-6 sm:px-6 flex flex-col items-start gap-2 hover:bg-primary/10 hover:border-primary transition-all border-2 border-primary/50"
             onClick={() => onSelect('balanced')}
           >
             <div className="flex items-center gap-3 w-full">
-              <Scale className="w-6 h-6 text-primary shrink-0" />
+              <Scale className="w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0" />
               <div className="flex-1 text-left">
-                <div className="font-bold text-lg text-foreground flex items-center gap-2">
+                <div className="font-bold text-base sm:text-lg text-foreground flex items-center gap-2">
                   ÉQUILIBRÉ
                   <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded">Recommandé</span>
                 </div>
@@ -66,13 +66,13 @@ export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogP
 
           <Button
             variant="outline"
-            className="w-full h-auto py-6 px-6 flex flex-col items-start gap-2 hover:bg-secondary/10 hover:border-secondary transition-all"
+            className="w-full h-auto py-4 px-4 sm:py-6 sm:px-6 flex flex-col items-start gap-2 hover:bg-secondary/10 hover:border-secondary transition-all"
             onClick={() => onSelect('subtle')}
           >
             <div className="flex items-center gap-3 w-full">
-              <Leaf className="w-6 h-6 text-secondary shrink-0" />
+              <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-secondary shrink-0" />
               <div className="flex-1 text-left">
-                <div className="font-bold text-lg text-foreground">SUBTIL</div>
+                <div className="font-bold text-base sm:text-lg text-foreground">SUBTIL</div>
                 <div className="text-sm text-muted-foreground">Améliorations discrètes, proche de l'original</div>
               </div>
             </div>
