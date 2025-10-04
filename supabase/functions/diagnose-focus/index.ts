@@ -213,9 +213,9 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, category, language = 'en', maxIterations = 5 } = await req.json();
+    const { imageBase64, category: reqCategory, language = 'en', maxIterations = 5, jobId: resumeJobId, resume = false } = await req.json();
     
-    if (!imageBase64 || !category) {
+    if ((!imageBase64 || !reqCategory) && !resume) {
       return new Response(
         JSON.stringify({ error: 'Missing required fields: imageBase64, category' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
