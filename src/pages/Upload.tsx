@@ -522,7 +522,7 @@ const Upload = () => {
                         📝 {t('upload.result.explanation')}
                       </AccordionTrigger>
                       <AccordionContent>
-                        <ScrollArea className="max-h-[40vh] pr-4">
+                        <ScrollArea className="max-h-[65vh] pr-4">
                           <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
                             {sanitizeAiText(result.explanation)}
                           </p>
@@ -537,7 +537,7 @@ const Upload = () => {
                           💡 {t('upload.result.tips')}
                         </AccordionTrigger>
                         <AccordionContent>
-                          <ScrollArea className="max-h-[40vh] pr-4">
+                          <ScrollArea className="max-h-[65vh] pr-4">
                             <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
                               {sanitizeAiText(result.advice)}
                             </p>
