@@ -787,9 +787,9 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => {
-            console.error(`${modelType} ${attemptNum} timeout after 30s`);
+            console.error(`${modelType} ${attemptNum} timeout after 90s`);
             controller.abort();
-          }, 30000); // Reduced to 30s
+          }, 90000); // 90s pour génération d'images complexes
           
           const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
             method: 'POST',
@@ -798,7 +798,7 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              model: 'google/gemini-2.5-flash-image-preview', // Nano banana pour TOUTES les itérations
+              model: 'google/gemini-2.5-flash-image-preview',
               messages: [
                 {
                   role: 'user',
@@ -808,7 +808,7 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
                   ]
                 }
               ],
-              ...(isFirstIteration ? { modalities: ['image', 'text'] } : {})
+              modalities: ['image', 'text'] // TOUJOURS inclure pour forcer la génération d'image
             }),
             signal: controller.signal,
           });
@@ -830,17 +830,38 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
 
           const aiData = await aiResponse.json();
           console.log(`${modelType} ${attemptNum} response received, size:`, JSON.stringify(aiData).length);
-          const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+          
+          // Extraction robuste de l'image - essayer plusieurs formats
+          let imageUrl: string | undefined;
+          
+          // Format 1: message.images[].image_url.url (format principal Gemini)
+          imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+          
+          // Format 2: message.content[] avec type image_url
+          if (!imageUrl && aiData.choices?.[0]?.message?.content) {
+            const contentArray = aiData.choices[0].message.content;
+            if (Array.isArray(contentArray)) {
+              const imageContent = contentArray.find((item: any) => item?.type === 'image_url');
+              imageUrl = imageContent?.image_url?.url;
+            }
+          }
           
           if (!imageUrl) {
-            console.error(`No image in response for ${modelType} ${attemptNum}. Response structure:`, {
+            // Logger la réponse COMPLÈTE pour diagnostic
+            console.error(`No image in response for ${modelType} ${attemptNum}.`);
+            console.error('Full API response:', JSON.stringify(aiData, null, 2));
+            console.error('Response structure:', {
               hasChoices: !!aiData.choices,
               choicesLength: aiData.choices?.length,
               hasMessage: !!aiData.choices?.[0]?.message,
               hasImages: !!aiData.choices?.[0]?.message?.images,
+              hasContent: !!aiData.choices?.[0]?.message?.content,
+              messageKeys: aiData.choices?.[0]?.message ? Object.keys(aiData.choices[0].message) : [],
+              textResponse: aiData.choices?.[0]?.message?.content
             });
+            
             if (retry < maxRetries) {
-              await new Promise(resolve => setTimeout(resolve, 1000));
+              await new Promise(resolve => setTimeout(resolve, 2000)); // Augmenté à 2s
               continue;
             }
             return null;
@@ -891,12 +912,11 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
         
         // Generate images
         if (isFirstIteration) {
-          console.log('First iteration: generating 4 images...');
+          console.log('First iteration: generating 4 images with nano_banana only...');
           
-          // Generate 4 images alternating between models
+          // Generate 4 images avec uniquement nano_banana (le seul modèle qui marche vraiment)
           for (let i = 1; i <= 4; i++) {
-            const modelType = i % 2 === 1 ? 'nano_banana' : 'qwen_edit';
-            const result = await generateSingleImage(modelType, i, 1); // 1 retry max
+            const result = await generateSingleImage('nano_banana', i, 1); // 1 retry max
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
@@ -910,9 +930,8 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           let extraAttempts = 0;
           while (enhancedImages.length < 4 && extraAttempts < 4) {
             extraAttempts++;
-            const modelType = extraAttempts % 2 === 1 ? 'nano_banana' : 'qwen_edit';
             console.log(`Extra attempt ${extraAttempts} to reach 4 images...`);
-            const result = await generateSingleImage(modelType, 4 + extraAttempts, 0); // No retries for extra attempts
+            const result = await generateSingleImage('nano_banana', 4 + extraAttempts, 1); // 1 retry pour les extras aussi
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
@@ -925,11 +944,11 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           }
           
         } else {
-          console.log(`Subsequent iteration: generating 2 images with ${selectedModel}...`);
+          console.log(`Subsequent iteration: generating 2 images with nano_banana (forced)...`);
           
-          // Generate 2 images with selected model
+          // Generate 2 images avec nano_banana (toujours, peu importe selectedModel)
           for (let i = 1; i <= 2; i++) {
-            const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', i, 1);
+            const result = await generateSingleImage('nano_banana', i, 1);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/2 images generated`);
@@ -944,7 +963,7 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           while (enhancedImages.length < 2 && extraAttempts < 2) {
             extraAttempts++;
             console.log(`Extra attempt ${extraAttempts} to reach 2 images...`);
-            const result = await generateSingleImage(selectedModel as 'nano_banana' | 'qwen_edit', 2 + extraAttempts, 0);
+            const result = await generateSingleImage('nano_banana', 2 + extraAttempts, 1); // 1 retry pour les extras
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/2 images generated`);
