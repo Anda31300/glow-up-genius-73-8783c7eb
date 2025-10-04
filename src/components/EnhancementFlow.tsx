@@ -395,6 +395,12 @@ export const EnhancementFlow = ({
       let watchdogTimer: NodeJS.Timeout | null = null;
       const WATCHDOG_TIMEOUT = 75000; // 75s
       
+      // ✅ STALLED-PROGRESS WATCHDOG: detect if current=0 persists
+      let stalledProgressTimer: NodeJS.Timeout | null = null;
+      let zeroProgressCount = 0;
+      let lastProgressCurrent = -1;
+      const STALLED_TIMEOUT = 60000; // 60s cumulés
+      
       const resetWatchdog = () => {
         if (watchdogTimer) clearTimeout(watchdogTimer);
         watchdogTimer = setTimeout(() => {
@@ -404,18 +410,42 @@ export const EnhancementFlow = ({
           setGenerationProgress(null);
           toast.error(language === 'fr' 
             ? "La génération a pris trop de temps. Veuillez réessayer." 
-            : "Generation took too long. Please try again."
-          );
+            : "Generation took too long. Please try again.", {
+            action: {
+              label: language === 'fr' ? 'Réessayer' : 'Retry',
+              onClick: () => generateEnhancements()
+            }
+          });
         }, WATCHDOG_TIMEOUT);
       };
       
+      const resetStalledWatchdog = () => {
+        if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+        stalledProgressTimer = setTimeout(() => {
+          console.error("[Stalled Watchdog] Progress stuck at 0 for 60s, interrupting...");
+          reader.cancel();
+          setEnhancing(false);
+          setGenerationProgress(null);
+          toast.error(language === 'fr' 
+            ? "La génération semble bloquée. Veuillez réessayer." 
+            : "Generation appears stuck. Please try again.", {
+            action: {
+              label: language === 'fr' ? 'Réessayer' : 'Retry',
+              onClick: () => generateEnhancements()
+            }
+          });
+        }, STALLED_TIMEOUT);
+      };
+      
       resetWatchdog();
+      resetStalledWatchdog();
 
       let buffer = '';
       while (true) {
         const { done, value } = await reader.read();
         if (done) {
           if (watchdogTimer) clearTimeout(watchdogTimer);
+          if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
           break;
         }
 
@@ -432,6 +462,40 @@ export const EnhancementFlow = ({
             if (data.type === 'progress') {
               setGenerationProgress({ current: data.current, total: data.total });
               
+              // ✅ STALLED-PROGRESS DETECTION: if current=0 repeats 3 times or persists for 60s cumulative
+              if (data.current === 0) {
+                if (lastProgressCurrent === 0) {
+                  zeroProgressCount++;
+                  console.log(`[Stalled Progress] 0/N received ${zeroProgressCount} times`);
+                  
+                  if (zeroProgressCount >= 3) {
+                    console.error("[Stalled Progress] 3 consecutive 0/N heartbeats, interrupting...");
+                    reader.cancel();
+                    if (watchdogTimer) clearTimeout(watchdogTimer);
+                    if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+                    setEnhancing(false);
+                    setGenerationProgress(null);
+                    toast.error(language === 'fr' 
+                      ? "La génération semble bloquée. Veuillez réessayer." 
+                      : "Generation appears stuck. Please try again.", {
+                      action: {
+                        label: language === 'fr' ? 'Réessayer' : 'Retry',
+                        onClick: () => generateEnhancements()
+                      }
+                    });
+                    return;
+                  }
+                } else {
+                  zeroProgressCount = 1;
+                  resetStalledWatchdog(); // Start 60s timer
+                }
+              } else {
+                // Progress advancing, reset counters
+                zeroProgressCount = 0;
+                if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+              }
+              lastProgressCurrent = data.current;
+              
               // ✅ SHOW RETRY MESSAGE if current=0 repeats (heartbeat)
               if (data.current === 0 && data.message === 'Nouvelle tentative…') {
                 console.log("[SSE] Heartbeat received, new attempt in progress...");
@@ -441,12 +505,13 @@ export const EnhancementFlow = ({
               console.error("[SSE] Error received:", data.code, data.error);
               
               if (watchdogTimer) clearTimeout(watchdogTimer);
+              if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
               setEnhancing(false);
               setGenerationProgress(null);
               setCurrentIterationFocus(null);
               
               let errorMessage = data.error;
-              if (data.code === 'NO_IMAGE_RETURNED') {
+              if (data.code === 'NO_IMAGE_RETURNED' || data.code === 'NO_IMAGE_RETURNED_TIMEOUT') {
                 errorMessage = language === 'fr' 
                   ? "Impossible de générer des images pour le moment. Veuillez réessayer." 
                   : "Unable to generate images at this time. Please try again.";
@@ -465,7 +530,7 @@ export const EnhancementFlow = ({
               }
               
               toast.error(errorMessage, {
-                action: data.code === 'NO_IMAGE_RETURNED' ? {
+                action: (data.code === 'NO_IMAGE_RETURNED' || data.code === 'NO_IMAGE_RETURNED_TIMEOUT') ? {
                   label: language === 'fr' ? 'Réessayer' : 'Retry',
                   onClick: () => generateEnhancements()
                 } : undefined

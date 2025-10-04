@@ -816,12 +816,13 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
-    // 🔥 DEFINITIVE FIX: Helper function with IMAGE_SAFETY handling
+    // 🔥 DEFINITIVE FIX: Helper function with IMAGE_SAFETY handling + GLOBAL TIMEOUT
     const generateSingleImage = async (
       modelType: 'nano_banana' | 'qwen_edit',
       attemptNum: number,
       maxRetries: number = 1,
-      useSafePrompt: boolean = false
+      useSafePrompt: boolean = false,
+      globalStartTime: number = Date.now()
     ): Promise<{ name: string; imageUrl: string; model: string } | null> => {
       
       for (let retry = 0; retry <= maxRetries; retry++) {
@@ -829,7 +830,8 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           console.log(`Retry ${retry}/${maxRetries} for ${modelType} attempt ${attemptNum}${useSafePrompt ? ' (safe-edit mode)' : ''}`);
         }
         
-        console.log(`Starting ${modelType} generation ${attemptNum}${useSafePrompt ? ' (safe-edit mode)' : ''}...`);
+        const elapsedTime = Date.now() - globalStartTime;
+        console.log(`Starting ${modelType} generation ${attemptNum}${useSafePrompt ? ' (safe-edit mode)' : ''}... (elapsed: ${(elapsedTime / 1000).toFixed(1)}s)`);
         
         // 🛡️ Safe-edit prompt for IMAGE_SAFETY retry
         const promptToUse = useSafePrompt 
@@ -841,9 +843,9 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => {
-            console.error(`${modelType} ${attemptNum} timeout after 90s`);
+            console.error(`${modelType} ${attemptNum} timeout after 45s`);
             controller.abort();
-          }, 90000);
+          }, 45000); // Réduit de 90s à 45s
           
           const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
             method: 'POST',
@@ -912,8 +914,8 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
               const reason = isImageSafety ? 'IMAGE_SAFETY' : 'STOP_WITHOUT_IMAGE';
               console.log(`[${reason}] Retrying ${modelType} ${attemptNum} with ultra-safe prompt...`);
               await new Promise(resolve => setTimeout(resolve, 2000));
-              // Recursive call with safe prompt
-              return generateSingleImage(modelType, attemptNum, Math.min(maxRetries, 2), true);
+              // Recursive call with safe prompt (pass globalStartTime)
+              return generateSingleImage(modelType, attemptNum, Math.min(maxRetries, 1), true, globalStartTime);
             }
             
             if (retry < maxRetries) {
@@ -963,10 +965,13 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
     };
     
     // ✅ HEARTBEAT TIMER to send progress even if no images are generated
+    let attemptCounter = 0;
     const heartbeatTimer = setInterval(() => {
       if (Date.now() - lastHeartbeatTime > HEARTBEAT_INTERVAL) {
         try {
-          sendProgress(enhancedImages.length, isFirstIteration ? 4 : 2, 'Nouvelle tentative…');
+          attemptCounter++;
+          const message = attemptCounter <= 1 ? 'Génération en cours…' : 'Nouvelle tentative…';
+          sendProgress(enhancedImages.length, isFirstIteration ? 4 : 2, message);
         } catch (e) {
           console.error("[Heartbeat] Error sending progress:", e);
         }
@@ -980,15 +985,24 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
     // Start generation in background
     (async () => {
       try {
+        const globalStartTime = Date.now();
+        const MAX_RUN_MS = isFirstIteration ? 70000 : 50000; // 70s première itération, 50s ensuite
         const expectedCount = isFirstIteration ? 4 : 2;
+        const MAX_ATTEMPTS = isFirstIteration ? 3 : 2; // Limite de tentatives initiales
         
         // Generate images
         if (isFirstIteration) {
-          console.log('First iteration: generating 4 images with nano_banana only...');
+          console.log('First iteration: generating up to 4 images with nano_banana...');
           
-          // Generate 4 images avec uniquement nano_banana (le seul modèle qui marche vraiment)
-          for (let i = 1; i <= 4; i++) {
-            const result = await generateSingleImage('nano_banana', i, 1); // 1 retry max
+          // Generate jusqu'à 4 images avec nano_banana
+          for (let i = 1; i <= MAX_ATTEMPTS; i++) {
+            // Check global timeout
+            if (Date.now() - globalStartTime > MAX_RUN_MS) {
+              console.log(`[GLOBAL TIMEOUT] Stopping after ${((Date.now() - globalStartTime) / 1000).toFixed(1)}s`);
+              break;
+            }
+            
+            const result = await generateSingleImage('nano_banana', i, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
@@ -996,14 +1010,20 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
             } else {
               console.warn(`Failed to generate image ${i}, skipping...`);
             }
+            
+            // Arrêt anticipé si 0 image après 2 tentatives
+            if (i >= 2 && enhancedImages.length === 0) {
+              console.log(`[EARLY STOP] No images after ${i} attempts, stopping...`);
+              break;
+            }
           }
           
-          // If we have less than 4, try to fill up with additional attempts
+          // If we have less than 4 and time remaining, try extra attempts
           let extraAttempts = 0;
-          while (enhancedImages.length < 4 && extraAttempts < 4) {
+          while (enhancedImages.length < 4 && extraAttempts < 2 && (Date.now() - globalStartTime < MAX_RUN_MS)) {
             extraAttempts++;
             console.log(`Extra attempt ${extraAttempts} to reach 4 images...`);
-            const result = await generateSingleImage('nano_banana', 4 + extraAttempts, 1); // 1 retry pour les extras aussi
+            const result = await generateSingleImage('nano_banana', MAX_ATTEMPTS + extraAttempts, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
@@ -1012,15 +1032,30 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           }
           
           if (enhancedImages.length === 0) {
-            throw new Error('Impossible de générer des images. Veuillez réessayer.');
+            // ✅ EMIT STRUCTURED ERROR instead of throw
+            console.error('[NO_IMAGE_RETURNED] Failed to generate any images after all attempts');
+            await writer.write(encoder.encode(`data: ${JSON.stringify({ 
+              type: 'error',
+              code: 'NO_IMAGE_RETURNED',
+              error: 'Impossible de générer des images. Veuillez réessayer.'
+            })}\n\n`));
+            try { await writer.close(); } catch (e) { console.error('Writer close error:', e); }
+            clearInterval(heartbeatTimer);
+            return;
           }
           
         } else {
-          console.log(`Subsequent iteration: generating 2 images with nano_banana (forced)...`);
+          console.log(`Subsequent iteration: generating up to 2 images with nano_banana...`);
           
-          // Generate 2 images avec nano_banana (toujours, peu importe selectedModel)
-          for (let i = 1; i <= 2; i++) {
-            const result = await generateSingleImage('nano_banana', i, 1);
+          // Generate jusqu'à 2 images avec nano_banana
+          for (let i = 1; i <= MAX_ATTEMPTS; i++) {
+            // Check global timeout
+            if (Date.now() - globalStartTime > MAX_RUN_MS) {
+              console.log(`[GLOBAL TIMEOUT] Stopping after ${((Date.now() - globalStartTime) / 1000).toFixed(1)}s`);
+              break;
+            }
+            
+            const result = await generateSingleImage('nano_banana', i, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/2 images generated`);
@@ -1028,14 +1063,18 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
             } else {
               console.warn(`Failed to generate image ${i}, skipping...`);
             }
+            
+            // Arrêt anticipé si 0 image après 2 tentatives
+            if (i >= 2 && enhancedImages.length === 0) {
+              console.log(`[EARLY STOP] No images after ${i} attempts, stopping...`);
+              break;
+            }
           }
           
-          // If we have less than 2, try to fill up with additional attempts
-          let extraAttempts = 0;
-          while (enhancedImages.length < 2 && extraAttempts < 2) {
-            extraAttempts++;
-            console.log(`Extra attempt ${extraAttempts} to reach 2 images...`);
-            const result = await generateSingleImage('nano_banana', 2 + extraAttempts, 1); // 1 retry pour les extras
+          // If we have less than 2 and time remaining, try one extra attempt
+          if (enhancedImages.length < 2 && (Date.now() - globalStartTime < MAX_RUN_MS)) {
+            console.log(`Extra attempt to reach 2 images...`);
+            const result = await generateSingleImage('nano_banana', MAX_ATTEMPTS + 1, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/2 images generated`);
@@ -1044,7 +1083,16 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           }
           
           if (enhancedImages.length === 0) {
-            throw new Error('Impossible de générer des images. Veuillez réessayer.');
+            // ✅ EMIT STRUCTURED ERROR instead of throw
+            console.error('[NO_IMAGE_RETURNED] Failed to generate any images after all attempts');
+            await writer.write(encoder.encode(`data: ${JSON.stringify({ 
+              type: 'error',
+              code: 'NO_IMAGE_RETURNED',
+              error: 'Impossible de générer des images. Veuillez réessayer.'
+            })}\n\n`));
+            try { await writer.close(); } catch (e) { console.error('Writer close error:', e); }
+            clearInterval(heartbeatTimer);
+            return;
           }
         }
 

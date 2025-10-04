@@ -52,10 +52,29 @@ export const ZoneVisualization = ({
     ? Math.round(priorityGoals.reduce((sum, g) => sum + (g.projectedIterations || 0), 0) / priorityGoals.length)
     : 0;
 
-  // Calculer la cible dynamique basée sur les goals prioritaires
-  const targetScore = priorityGoals.length > 0
-    ? priorityGoals.reduce((sum, g) => sum + g.goal, 0) / priorityGoals.length
-    : 9.5; // Fallback si pas de goals
+  // ✅ CALCULER LA CIBLE DYNAMIQUE basée sur les goals prioritaires OU la zone actuelle
+  const targetScore = (() => {
+    if (priorityGoals.length > 0) {
+      // Avec goals: moyenne pondérée par priorité
+      const weights = { critical: 4, high: 3, medium: 2, low: 1 };
+      const weightedSum = priorityGoals.reduce((sum, g) => {
+        const weight = weights[g.priority] || 1;
+        return sum + (g.goal * weight);
+      }, 0);
+      const totalWeight = priorityGoals.reduce((sum, g) => sum + (weights[g.priority] || 1), 0);
+      const target = weightedSum / totalWeight;
+      // Clamp entre currentScore+0.3 et 9.8
+      return Math.min(Math.max(target, validScore + 0.3), 9.8);
+    } else {
+      // Sans goals: target dynamique basée sur la zone
+      const step = zone === 'red' || zone === 'orange' ? 0.8
+        : zone === 'yellow' ? 0.6
+        : zone === 'green' ? 0.4
+        : 0.2; // blue
+      const target = Math.min(zoneInfo.max, validScore + step);
+      return Math.min(target, 9.8); // Clamp global à 9.8
+    }
+  })();
 
   // Couleurs par zone pour le curseur (alignées sur les zones définies)
   const getZoneColor = (score: number): string => {
@@ -131,6 +150,20 @@ export const ZoneVisualization = ({
             <div className="w-[15%] bg-yellow-400" />    {/* Jaune: 6.5-8 (15%) */}
             <div className="w-[15%] bg-green-500" />     {/* Vert: 8-9.5 (15%) */}
             <div className="w-[5%] bg-blue-500" />       {/* Bleu: 9.5-10 (5%) */}
+          </div>
+          
+          {/* ✅ MINI-LABELS aux ruptures de couleurs */}
+          <div className="absolute top-1/2 -translate-y-1/2 left-[50%] -translate-x-1/2 text-xs font-bold text-white/80 drop-shadow-md z-5">
+            5.0
+          </div>
+          <div className="absolute top-1/2 -translate-y-1/2 left-[65%] -translate-x-1/2 text-xs font-bold text-white/80 drop-shadow-md z-5">
+            6.5
+          </div>
+          <div className="absolute top-1/2 -translate-y-1/2 left-[80%] -translate-x-1/2 text-xs font-bold text-white/80 drop-shadow-md z-5">
+            8.0
+          </div>
+          <div className="absolute top-1/2 -translate-y-1/2 left-[95%] -translate-x-1/2 text-xs font-bold text-white/80 drop-shadow-md z-5">
+            9.5
           </div>
           
           {/* Curseur de score actuel - couleur synchronisée avec la zone */}
