@@ -1445,6 +1445,31 @@ export const EnhancementFlow = ({
         </Card>
       )}
 
+      {/* Enhancement Mode Dialog */}
+      <EnhancementModeDialog 
+        open={showModeDialog}
+        onSelect={handleModeSelect}
+      />
+
+      {/* Success Confirmation Dialog */}
+      {successDialogData && (
+        <SuccessConfirmationDialog
+          open={showSuccessDialog}
+          gain={successDialogData.gain}
+          summary={successDialogData.summary}
+          mode={enhancementMode || 'balanced'}
+          onContinue={() => {
+            setShowSuccessDialog(false);
+            setSuccessDialogData(null);
+          }}
+          onStop={() => {
+            setShowSuccessDialog(false);
+            setSuccessDialogData(null);
+            validateImage();
+          }}
+        />
+      )}
+
       {/* Regression/No Improvement Dialog */}
       <AlertDialog open={showRegressionDialog} onOpenChange={setShowRegressionDialog}>
         <AlertDialogContent className="max-w-md">
