@@ -72,6 +72,68 @@ const AdminDiagnostics = () => {
   const [subCategoryFilter, setSubCategoryFilter] = useState<string>('all');
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
+  const checkForRunningJobs = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { data: jobs, error } = await (supabase as any)
+        .from('diagnostic_jobs')
+        .eq('user_id', session.user.id)
+        .eq('status', 'running')
+        .order('created_at', { ascending: false })
+        .limit(1);
+      
+      if (error) {
+        console.error('[checkForRunningJobs] Error:', error);
+        return;
+      }
+      
+      if (jobs && jobs.length > 0) {
+        const runningJob = jobs[0];
+        const jobAge = Date.now() - new Date(runningJob.created_at).getTime();
+        const lastUpdate = Date.now() - new Date(runningJob.updated_at).getTime();
+        const MAX_JOB_AGE = 25 * 60 * 1000; // 25 minutes
+        
+        // Check if job is too old (zombie)
+        if (jobAge > MAX_JOB_AGE) {
+          console.warn('[checkForRunningJobs] Job is too old, marking as failed');
+          await (supabase as any)
+            .from('diagnostic_jobs')
+            .update({
+              status: 'failed',
+              error_message: 'Job timeout - exceeded maximum duration'
+            })
+            .eq('id', runningJob.id);
+          
+          toast.error('Previous diagnostic timed out');
+          return;
+        }
+        
+        console.log('[checkForRunningJobs] Found running job:', runningJob.id);
+        
+        // Restore state
+        setJobId(runningJob.id);
+        setProgress({
+          current: runningJob.progress_current || 0,
+          total: runningJob.progress_total || 0
+        });
+        
+        // Resume polling
+        startPolling(runningJob.id);
+        
+        // Check if stalled (no update in 3+ minutes)
+        if (lastUpdate > 3 * 60 * 1000) {
+          toast.warning(`⚠️ Diagnostic appears stalled (${Math.round(lastUpdate / 60000)} min since last update)`);
+        } else {
+          toast.info(`🔄 Resuming diagnostic (${runningJob.progress_current || 0}/${runningJob.progress_total || 0} tests)`);
+        }
+      }
+    } catch (error) {
+      console.error('[checkForRunningJobs] Exception:', error);
+    }
+  };
+
   useEffect(() => {
     const checkAdmin = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -96,6 +158,7 @@ const AdminDiagnostics = () => {
     };
 
     checkAdmin();
+    checkForRunningJobs();
   }, []);
 
   // Cleanup polling on unmount
@@ -162,6 +225,34 @@ const AdminDiagnostics = () => {
     }, 2000);
     
     setPollingInterval(interval);
+  };
+
+  const cancelAndRelaunch = async () => {
+    if (!jobId) return;
+    
+    try {
+      await (supabase as any)
+        .from('diagnostic_jobs')
+        .update({
+          status: 'failed',
+          error_message: 'Cancelled by user - job appeared stalled'
+        })
+        .eq('id', jobId);
+      
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+        setPollingInterval(null);
+      }
+      
+      setJobId(null);
+      toast.success('Previous job cancelled');
+      
+      // Relaunch immediately
+      setTimeout(() => runDiagnostic(), 500);
+    } catch (error: any) {
+      console.error('[cancelAndRelaunch] Error:', error);
+      toast.error('Failed to cancel job: ' + error.message);
+    }
   };
 
   const runDiagnostic = async () => {
@@ -428,6 +519,16 @@ const AdminDiagnostics = () => {
                       <br />
                       💡 <strong>You can close this page</strong> and come back later - the diagnostic will continue in the background.
                     </p>
+                    {jobId && progress.current > 0 && (
+                      <Button 
+                        onClick={cancelAndRelaunch}
+                        variant="destructive"
+                        size="sm"
+                        className="mt-2"
+                      >
+                        Cancel & Relaunch
+                      </Button>
+                    )}
                   </div>
                 </AlertDescription>
               </Alert>

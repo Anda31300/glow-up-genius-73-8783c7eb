@@ -245,6 +245,33 @@ serve(async (req) => {
     
     console.log('[diagnose-focus] ✅ Admin user authenticated:', user.id);
     
+    // ================== CLEANUP OLD RUNNING JOBS ==================
+    // Mark any old "running" jobs for this user as failed (>25 min old)
+    const { data: oldJobs } = await supabase
+      .from('diagnostic_jobs')
+      .select('id, created_at')
+      .eq('user_id', user.id)
+      .eq('status', 'running');
+    
+    if (oldJobs && oldJobs.length > 0) {
+      const now = Date.now();
+      const MAX_JOB_AGE = 25 * 60 * 1000; // 25 minutes
+      
+      for (const job of oldJobs) {
+        const jobAge = now - new Date(job.created_at).getTime();
+        if (jobAge > MAX_JOB_AGE) {
+          console.warn(`[diagnose-focus] Marking stale job as failed: ${job.id}`);
+          await supabase
+            .from('diagnostic_jobs')
+            .update({
+              status: 'failed',
+              error_message: 'Stale job auto-failed - exceeded maximum duration'
+            })
+            .eq('id', job.id);
+        }
+      }
+    }
+    
     // Create job ID and insert into database
     const jobId = crypto.randomUUID();
     const startTime = Date.now();
