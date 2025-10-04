@@ -124,10 +124,13 @@ function detectBreakthroughLevel(
  * Calcule un goal adaptatif intelligent pour un facteur donné
  * Avec intégration des zones colorées + exploration + confidence + anti-stagnation
  */
+import { getContextualWeights } from './contextualWeights';
+
 export function calculateAdaptiveGoal(
   history: ScoreHistory[],
   factor: 'theme' | 'technical' | 'aesthetic' | 'preservation',
-  labels: { theme: string; technical: string; aesthetic: string; preservation: string }
+  labels: { theme: string; technical: string; aesthetic: string; preservation: string },
+  context?: { category: string; subCategory: string; derivative?: string }
 ): AdaptiveGoal {
   const scores = history.map(h => h[factor]);
   let current = scores[scores.length - 1];
@@ -155,6 +158,47 @@ export function calculateAdaptiveGoal(
     preservation: 'muted'
   };
   const color = colorMap[factor];
+
+  // 🎯 Si contexte fourni, ajuster les priorités selon les poids contextuels
+  if (context) {
+    const contextWeights = getContextualWeights(context);
+    const factorWeight = contextWeights[factor];
+    
+    console.log(`[AdaptiveGoal] 📊 ${factor} weight in context ${context.category}/${context.subCategory}: ${(factorWeight * 100).toFixed(0)}%`);
+    
+    // 📊 Si ce facteur a un poids élevé dans ce contexte, augmenter sa priorité
+    if (factorWeight >= 0.50 && zone === 'red') {
+      // Facteur dominant + zone critique = PRIORITÉ MAXIMALE
+      return {
+        factor,
+        label,
+        current,
+        goal: Math.min(current + 1.5, ABSOLUTE_CEILING),
+        priority: 'critical',
+        rationale: `🔥 FACTEUR CRITIQUE pour ${context.category}/${context.subCategory} (poids: ${(factorWeight * 100).toFixed(0)}%)`,
+        color,
+        zone: zoneInfo.name,
+        confidence: 0.95,
+        projectedIterations: 1
+      };
+    }
+    
+    // Augmenter la priorité si le poids est significatif
+    if (factorWeight >= 0.40 && zone === 'orange') {
+      return {
+        factor,
+        label,
+        current,
+        goal: Math.min(current + 1.2, ABSOLUTE_CEILING),
+        priority: 'critical',
+        rationale: `⚡ FACTEUR PRIORITAIRE pour ce contexte (poids: ${(factorWeight * 100).toFixed(0)}%)`,
+        color,
+        zone: zoneInfo.name,
+        confidence: 0.90,
+        projectedIterations: 2
+      };
+    }
+  }
 
   // ========== CAS 1 : Plafond absolu atteint ==========
   if (current >= ABSOLUTE_CEILING) {
