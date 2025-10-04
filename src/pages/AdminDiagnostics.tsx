@@ -128,7 +128,7 @@ const AdminDiagnostics = () => {
 
   const startPolling = (jobId: string) => {
     const interval = setInterval(async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase as any)
         .from('diagnostic_jobs')
         .select('*')
         .eq('id', jobId)
