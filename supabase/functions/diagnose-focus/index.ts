@@ -67,7 +67,6 @@ interface DiagnosticState {
 async function analyzeWithRetry(
   supabase: any,
   params: any,
-  authHeader: string,
   maxRetries = 2
 ): Promise<any> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -265,13 +264,11 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     let user: any = null;
-    const isInternalCall = !authHeader && apikeyHeader === supabaseKey && existingJobId;
-
-    if (isInternalCall) {
-      // Internal self-call: verify apikey matches service role key + jobId exists
+    
+    // Check if this is an internal self-call (no JWT, but apikey + resuming existing job)
+    if (!authHeader && apikeyHeader === supabaseKey && existingJobId) {
       console.log('[diagnose-focus] Internal resume path detected');
       
-      // Fetch job to get user_id
       const { data: job, error: jobError } = await supabase
         .from('diagnostic_jobs')
         .select('user_id')
@@ -285,39 +282,9 @@ serve(async (req) => {
         );
       }
       
-      // For internal calls, we just need the user_id for tracking
       user = { id: job.user_id };
-      
-    } else if (!existingJobId) {
-      // External call creating new job: require JWT auth + admin role
-      const token = authHeader?.replace('Bearer ', '');
-      const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
-
-      if (userError || !authUser) {
-        return new Response(
-          JSON.stringify({ error: 'Authentication required' }),
-          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
-      // Admin check
-      const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', {
-        _user_id: authUser.id,
-        _role: 'admin'
-      });
-
-      if (roleError || !isAdmin) {
-        console.error('[diagnose-focus] Admin check failed:', roleError);
-        return new Response(
-          JSON.stringify({ error: 'Admin access required' }),
-          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      
-      user = authUser;
-      
     } else {
-      // External call resuming job: require JWT auth + admin role
+      // External call: require JWT + admin role
       const token = authHeader?.replace('Bearer ', '');
       const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
 
@@ -328,7 +295,6 @@ serve(async (req) => {
         );
       }
 
-      // Admin check
       const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', {
         _user_id: authUser.id,
         _role: 'admin'
@@ -398,8 +364,7 @@ serve(async (req) => {
           subCategory: allSubCategories[0],
           derivatives: [derivatives[0]],
           language
-        },
-        '' // No auth header for internal analyze calls
+        }
       );
       
       originalScore = originalAnalysis.score;
@@ -595,8 +560,8 @@ serve(async (req) => {
                   subCategory,
                   derivatives: [derivative],
                   language
-        }
-      );
+                }
+              );
 
               const score = analysis.final_score;
               const delta = iterationNumber === 1 ? score - originalScore : 0; // Delta calculation needs previous iteration
