@@ -158,56 +158,74 @@ serve(async (req) => {
       );
     }
 
-    // Get user from auth header
+    // Get auth headers
     const authHeader = req.headers.get('authorization');
-    console.log('[analyze-image] Auth header present:', !!authHeader);
+    const apikeyHeader = req.headers.get('apikey');
     
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const token = authHeader?.replace('Bearer ', '');
-    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
-
-    if (userError) {
-      console.error('[analyze-image] Auth error:', userError);
-      return new Response(
-        JSON.stringify({ error: 'Authentication failed. Please log in again.' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // Enhanced internal call detection: accept both apikey header AND Authorization: Bearer <service_key>
+    const isInternal = apikeyHeader === supabaseKey || authHeader === `Bearer ${supabaseKey}`;
+    
+    if (isInternal) {
+      console.log('[analyze-image] ✅ Internal call detected (skip user auth/credits)');
+    } else {
+      console.log('[analyze-image] 🔒 External call (require user auth)');
     }
 
-    if (!user) {
-      console.error('[analyze-image] No user found');
-      return new Response(
-        JSON.stringify({ error: 'User not authenticated. Please log in.' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    let user: any = null;
+    let profile: any = null;
 
-    console.log('[analyze-image] User authenticated:', user.id);
+    if (!isInternal) {
+      // External call: require user authentication
+      const token = authHeader?.replace('Bearer ', '');
+      const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
 
-    // Check user's profile and credits (only freemium users need credits for analysis)
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single();
+      if (userError) {
+        console.error('[analyze-image] Auth error:', userError);
+        return new Response(
+          JSON.stringify({ error: 'Authentication failed. Please log in again.' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
 
-    if (profileError) {
-      console.error('[analyze-image] Profile error:', profileError);
-      return new Response(
-        JSON.stringify({ error: 'Failed to load user profile. Please try again.' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+      if (!authUser) {
+        console.error('[analyze-image] No user found');
+        return new Response(
+          JSON.stringify({ error: 'User not authenticated. Please log in.' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
 
-    if (!profile) {
-      console.error('[analyze-image] No profile found for user:', user.id);
-      return new Response(
-        JSON.stringify({ error: 'User profile not found. Please contact support.' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      user = authUser;
+      console.log('[analyze-image] User authenticated:', user.id);
+
+      // Check user's profile and credits (only freemium users need credits for analysis)
+      const { data: profileData, error: profileError } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      if (profileError) {
+        console.error('[analyze-image] Profile error:', profileError);
+        return new Response(
+          JSON.stringify({ error: 'Failed to load user profile. Please try again.' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      if (!profileData) {
+        console.error('[analyze-image] No profile found for user:', user.id);
+        return new Response(
+          JSON.stringify({ error: 'User profile not found. Please contact support.' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      profile = profileData;
     }
 
     // Calculer le hash de l'image pour le cache FIRST (before credit check)
@@ -269,32 +287,37 @@ serve(async (req) => {
       console.log('[analyze-image] ❌ Cache MISS - Calling AI');
     }
 
-    // NOW check credits (only for non-cached and non-backfill analysis)
-    // 🔐 DEFINITIVE FIX: Check admin status using has_role RPC (not profile.role)
-    const { data: isAdminData, error: roleError } = await supabase.rpc('has_role', {
-      _user_id: user.id,
-      _role: 'admin'
-    });
-    
-    const isAdmin = isAdminData === true;
-    if (roleError) {
-      console.error('[analyze-image] Role check error:', roleError);
-    }
-    const isFreemium = profile.subscription_status === 'freemium';
-    console.log('[analyze-image] Admin check:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
-    
-    if (!isBackfill && !isAdmin && isFreemium && profile.credits < 1) {
-      const remainingCredits = profile.credits;
-      console.log('[analyze-image] Insufficient credits. Freemium user has:', remainingCredits);
-      return new Response(
-        JSON.stringify({ 
-          error: `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each analysis requires 1 credit. Please upgrade your plan to continue.`,
-          code: 'INSUFFICIENT_CREDITS',
-          required: 1,
-          available: remainingCredits
-        }),
-        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // Credit check only for external calls (skip for internal)
+    if (!isInternal) {
+      // NOW check credits (only for non-cached and non-backfill analysis)
+      // 🔐 DEFINITIVE FIX: Check admin status using has_role RPC (not profile.role)
+      const { data: isAdminData, error: roleError } = await supabase.rpc('has_role', {
+        _user_id: user.id,
+        _role: 'admin'
+      });
+      
+      const isAdmin = isAdminData === true;
+      if (roleError) {
+        console.error('[analyze-image] Role check error:', roleError);
+      }
+      const isFreemium = profile.subscription_status === 'freemium';
+      console.log('[analyze-image] Admin check:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
+      
+      if (!isBackfill && !isAdmin && isFreemium && profile.credits < 1) {
+        const remainingCredits = profile.credits;
+        console.log('[analyze-image] Insufficient credits. Freemium user has:', remainingCredits);
+        return new Response(
+          JSON.stringify({ 
+            error: `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each analysis requires 1 credit. Please upgrade your plan to continue.`,
+            code: 'INSUFFICIENT_CREDITS',
+            required: 1,
+            available: remainingCredits
+          }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    } else {
+      console.log('[analyze-image] 🔓 Internal call - Skipping credit check');
     }
 
     // 🎯 Règles d'évaluation dynamiques selon le mode
@@ -582,15 +605,27 @@ Respond in ${language || 'English'} with a JSON object:
     console.log('📝 Advice length:', rawResult.advice?.length);
     console.log('📝 Advice line count:', rawResult.advice?.split('\n').length);
 
-    // Deduct 1 credit only for freemium users (not admin) and NOT for backfill
-    if (!isBackfill && !isAdmin && isFreemium) {
-      await supabase
-        .from('profiles')
-        .update({ credits: profile.credits - 1 })
-        .eq('id', user.id);
-      console.log('Deducted 1 credit from freemium user');
+    // Deduct 1 credit only for external calls (freemium users, not admin) and NOT for backfill
+    if (!isInternal && !isBackfill && user && profile) {
+      const { data: isAdminData } = await supabase.rpc('has_role', {
+        _user_id: user.id,
+        _role: 'admin'
+      });
+      
+      const isAdmin = isAdminData === true;
+      const isFreemium = profile.subscription_status === 'freemium';
+      
+      if (!isAdmin && isFreemium) {
+        await supabase
+          .from('profiles')
+          .update({ credits: profile.credits - 1 })
+          .eq('id', user.id);
+        console.log('Deducted 1 credit from freemium user');
+      }
     } else if (isBackfill) {
       console.log('Backfill operation - NO credit deduction');
+    } else if (isInternal) {
+      console.log('Internal call - NO credit deduction');
     }
 
     // Stocker ou mettre à jour le résultat dans le cache

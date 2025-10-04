@@ -265,9 +265,21 @@ serve(async (req) => {
 
     let user: any = null;
     
-    // Check if this is an internal self-call (no JWT, but apikey + resuming existing job)
-    if (!authHeader && apikeyHeader === supabaseKey && existingJobId) {
-      console.log('[diagnose-focus] Internal resume path detected');
+    // Enhanced internal call detection: accept both apikey header AND Authorization: Bearer <service_key>
+    const isInternal = existingJobId && (
+      apikeyHeader === supabaseKey || 
+      authHeader === `Bearer ${supabaseKey}`
+    );
+    
+    console.log('[diagnose-focus] Request type:', {
+      hasAuthHeader: !!authHeader,
+      hasApikey: !!apikeyHeader,
+      hasJobId: !!existingJobId,
+      isInternal
+    });
+    
+    if (isInternal) {
+      console.log('[diagnose-focus] ✅ Internal self-call detected (skip auth)');
       
       const { data: job, error: jobError } = await supabase
         .from('diagnostic_jobs')
@@ -284,6 +296,7 @@ serve(async (req) => {
       
       user = { id: job.user_id };
     } else {
+      console.log('[diagnose-focus] 🔒 External call (require JWT + admin)');
       // External call: require JWT + admin role
       const token = authHeader?.replace('Bearer ', '');
       const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
