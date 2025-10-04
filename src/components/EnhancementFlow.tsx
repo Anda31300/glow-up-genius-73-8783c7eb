@@ -254,25 +254,34 @@ export const EnhancementFlow = ({
         }
 
         // 🚀 Détection du MODE PERCÉE (Breakthrough Mode)
-        // Si au moins un goal a le flag isRecoveryMode (maintenant activé par stagnation),
-        // on active le breakthrough mode pour des prompts ultra-créatifs
-        const breakthroughModeDetected = adaptiveGoals.some(g => g.isRecoveryMode === true);
+        const breakthroughGoals = adaptiveGoals.filter(g => g.isBreakthroughMode === true);
+        const breakthroughModeDetected = breakthroughGoals.length > 0;
+        
+        // Déterminer le niveau maximal de percée
+        const breakthroughLevels = breakthroughGoals.map(g => g.breakthroughLevel).filter(Boolean);
+        const breakthroughLevel = breakthroughLevels.includes('hard') ? 'hard' 
+          : breakthroughLevels.includes('medium') ? 'medium' 
+          : breakthroughLevels.includes('soft') ? 'soft' 
+          : null;
+        
         setIsBreakthroughMode(breakthroughModeDetected); // Store for analyze-image call
         
-        if (breakthroughModeDetected) {
-          console.log('[🚀 BREAKTHROUGH MODE] Stagnation détectée - Activation des prompts ultra-créatifs + poids esthétique 50%');
+        if (breakthroughModeDetected && breakthroughLevel) {
+          console.log(`[🚀 BREAKTHROUGH MODE ${breakthroughLevel.toUpperCase()}] Stagnation détectée - Activation prompts créatifs`);
         }
+
+        // Détection mode recovery
+        const isRecoveryMode = adaptiveGoals.some(g => g.isRecoveryMode === true);
 
         dynamicPrompt = generateDynamicPrompt(
           adaptiveGoals, 
           language,
           shouldReducePreservation,
-          preservationReducedOnce,
-          breakthroughModeDetected // 🚀 Passer le flag breakthrough
+          preservationReducedOnce
         );
         console.log('[AdaptiveSystem] Dynamic prompt:', dynamicPrompt);
 
-        // Stocker pour affichage UI (uniquement critical + high)
+        // Stocker pour affichage UI (uniquement critical + high) + flags pour analyze-image
         setCurrentIterationFocus(
           adaptiveGoals.filter(g => g.priority === 'critical' || g.priority === 'high')
         );
@@ -462,6 +471,15 @@ export const EnhancementFlow = ({
                           ? img.url.split(',')[1]
                           : await toBase64FromUrl(img.url);
                         
+                        // Récupérer les flags depuis adaptiveGoals
+                        const breakthroughGoals = adaptiveGoals?.filter(g => g.isBreakthroughMode === true) || [];
+                        const breakthroughLevels = breakthroughGoals.map(g => g.breakthroughLevel).filter(Boolean);
+                        const breakthroughLevel = breakthroughLevels.includes('hard') ? 'hard' 
+                          : breakthroughLevels.includes('medium') ? 'medium' 
+                          : breakthroughLevels.includes('soft') ? 'soft' 
+                          : null;
+                        const isRecoveryMode = adaptiveGoals?.some(g => g.isRecoveryMode === true) || false;
+                        
                         const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
                           body: {
                             imageBase64,
@@ -470,7 +488,9 @@ export const EnhancementFlow = ({
                             subCategory,
                             derivatives: [],
                             language,
-                            isBreakthroughMode // 🚀 Passer le mode breakthrough pour ajuster les poids de scoring
+                            isRecoveryMode, // 🔥 Mode recovery
+                            isBreakthroughMode, // 🚀 Mode breakthrough
+                            breakthroughLevel // 🎯 Niveau de percée (soft/medium/hard)
                           }
                         });
                         

@@ -16,7 +16,12 @@ async function computeImageHash(base64Image: string): Promise<string> {
 }
 
 // Fonction pour normaliser et valider les scores de l'IA
-function normalizeAIResponse(rawResult: any, isRecoveryMode: boolean = false, isBreakthroughMode: boolean = false): any {
+function normalizeAIResponse(
+  rawResult: any, 
+  isRecoveryMode: boolean = false, 
+  isBreakthroughMode: boolean = false,
+  breakthroughLevel: 'soft' | 'medium' | 'hard' | null = null
+): any {
   // Map FR/EN key variants to canonical keys
   const theme = rawResult.theme_relevance ?? rawResult.pertinence_thematique ?? null;
   const technical = rawResult.technical_quality ?? rawResult.qualite_technique ?? null;
@@ -39,28 +44,51 @@ function normalizeAIResponse(rawResult: any, isRecoveryMode: boolean = false, is
   // 🎯 DETERMINISTIC RECALCULATION - Always recalculate final_score with correct weights
   // This prevents score paradoxes where sub-scores increase but final decreases
   
-  // 🚀 MODE PERCÉE: Poids ultra-créatifs pour casser les plateaux
+  // 🚀 MODE PERCÉE PROGRESSIF: Poids selon niveau de percée
   let preservationWeight: number;
   let aestheticWeight: number;
   let technicalWeight: number;
   const themeWeight = 0.15; // constant
   
-  if (isBreakthroughMode) {
-    // Mode Percée: Créativité maximale, préservation minimale
-    preservationWeight = 0.15;
-    aestheticWeight = 0.50;
+  // 🔥🚀 PRIORITÉ 1 : Combined (Recovery + Breakthrough)
+  if (isRecoveryMode && isBreakthroughMode) {
+    preservationWeight = 0.25;
+    aestheticWeight = 0.40;
     technicalWeight = 0.20;
-    console.log('[analyze-image] 🚀 MODE PERCÉE - Poids ultra-créatifs: Préservation 15%, Esthétique 50%, Technique 20%, Thème 15%');
-  } else if (isRecoveryMode) {
-    // Recovery Mode: Équilibrage
+    console.log('[analyze-image] 🔥🚀 MODE COMBINÉ (Recovery + Breakthrough) - Poids: P:25% A:40% T:20% Th:15%');
+  }
+  // 🚀 PRIORITÉ 2 : Breakthrough seul (par niveau)
+  else if (isBreakthroughMode && breakthroughLevel) {
+    if (breakthroughLevel === 'hard') {
+      preservationWeight = 0.28;
+      aestheticWeight = 0.37;
+      technicalWeight = 0.20;
+      console.log('[analyze-image] 🔴 MODE PERCÉE INTENSE - Poids: P:28% A:37% T:20% Th:15%');
+    } else if (breakthroughLevel === 'medium') {
+      preservationWeight = 0.32;
+      aestheticWeight = 0.33;
+      technicalWeight = 0.20;
+      console.log('[analyze-image] 🟡 MODE PERCÉE MODÉRÉE - Poids: P:32% A:33% T:20% Th:15%');
+    } else { // soft
+      preservationWeight = 0.35;
+      aestheticWeight = 0.30;
+      technicalWeight = 0.20;
+      console.log('[analyze-image] 🟢 MODE PERCÉE DOUCE - Poids: P:35% A:30% T:20% Th:15%');
+    }
+  }
+  // 🔥 PRIORITÉ 3 : Recovery seul
+  else if (isRecoveryMode) {
     preservationWeight = 0.30;
     aestheticWeight = 0.30;
     technicalWeight = 0.25;
-  } else {
-    // Mode Normal
+    console.log('[analyze-image] 🔥 MODE RECOVERY - Poids: P:30% A:30% T:25% Th:15%');
+  }
+  // ⚪ NORMAL
+  else {
     preservationWeight = 0.40;
     aestheticWeight = 0.25;
     technicalWeight = 0.20;
+    console.log('[analyze-image] ⚪ MODE NORMAL - Poids: P:40% A:25% T:20% Th:15%');
   }
   
   let finalScoreRecalculated: number | null = null;
@@ -78,7 +106,9 @@ function normalizeAIResponse(rawResult: any, isRecoveryMode: boolean = false, is
   if (Number.isFinite(aiFinalScore) && finalScoreRecalculated !== null) {
     const diff = Math.abs(aiFinalScore - finalScoreRecalculated);
     if (diff > 0.15) { // Tolerance threshold
-      const modeLabel = isBreakthroughMode ? '🚀 Breakthrough' : (isRecoveryMode ? 'Recovery' : 'Normal');
+      const modeLabel = isBreakthroughMode && breakthroughLevel 
+        ? `🚀 Breakthrough ${breakthroughLevel}` 
+        : (isRecoveryMode ? '🔥 Recovery' : '⚪ Normal');
       console.log(`[analyze-image] ⚠️ AI_FINAL_INCONSISTENT: AI gave ${aiFinalScore} but formula gives ${finalScoreRecalculated} (diff: ${diff.toFixed(2)})`);
       console.log(`[analyze-image] Sub-scores: theme=${themeScore}, tech=${technicalScore}, aes=${aestheticScore}, pres=${preservationScore}`);
       console.log(`[analyze-image] Weights (${modeLabel}): theme=${themeWeight}, tech=${technicalWeight}, aes=${aestheticWeight}, pres=${preservationWeight}`);
@@ -103,8 +133,29 @@ serve(async (req) => {
 
   try {
     console.log('=== Analyze Image Request Started ===');
-    const { imageBase64, originalImageBase64, category, subCategory, derivatives, manualSelection, language, isRecoveryMode, isBreakthroughMode } = await req.json();
-    console.log('Request data:', { category, subCategory, derivatives, language, hasImage: !!imageBase64, hasOriginal: !!originalImageBase64, isRecoveryMode, isBreakthroughMode });
+    const { 
+      imageBase64, 
+      originalImageBase64, 
+      category, 
+      subCategory, 
+      derivatives, 
+      manualSelection, 
+      language, 
+      isRecoveryMode, 
+      isBreakthroughMode,
+      breakthroughLevel 
+    } = await req.json();
+    console.log('Request data:', { 
+      category, 
+      subCategory, 
+      derivatives, 
+      language, 
+      hasImage: !!imageBase64, 
+      hasOriginal: !!originalImageBase64, 
+      isRecoveryMode, 
+      isBreakthroughMode,
+      breakthroughLevel 
+    });
     
     if (!imageBase64 || !category || !subCategory) {
       console.error('Missing required fields:', { hasImage: !!imageBase64, category, subCategory });
@@ -204,7 +255,7 @@ serve(async (req) => {
       } else {
         // Cache is complete, return normalized result
         console.log('[analyze-image] ✅ Cache HIT complete - Returning cached analysis WITHOUT deducting credits');
-        const normalized = normalizeAIResponse(cachedAnalysis, isRecoveryMode, isBreakthroughMode);
+        const normalized = normalizeAIResponse(cachedAnalysis, isRecoveryMode, isBreakthroughMode, breakthroughLevel);
         return new Response(
           JSON.stringify({ ...normalized, cached: true }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -485,22 +536,13 @@ Respond in ${language || 'English'} with a JSON object:
     }
     
     // Normalize the AI response with Recovery/Breakthrough Mode context
-    const result = normalizeAIResponse(rawResult, isRecoveryMode, isBreakthroughMode);
+    const result = normalizeAIResponse(rawResult, isRecoveryMode, isBreakthroughMode, breakthroughLevel);
     
-    // 🔍 Debug logs pour Recovery/Breakthrough Mode
-    console.log('[analyze-image] AI scoring context:', {
-      isRecoveryMode,
+    console.log('[analyze-image] Scoring complete:', { 
+      final_score: result.final_score,
+      isRecoveryMode, 
       isBreakthroughMode,
-      weights: isBreakthroughMode 
-        ? { preservation: '15%', aesthetic: '50%', technical: '20%', theme: '15%' }
-        : (isRecoveryMode 
-          ? { preservation: '30%', aesthetic: '30%', technical: '25%', theme: '15%' }
-          : { preservation: '40%', aesthetic: '25%', technical: '20%', theme: '15%' }),
-      formula: isBreakthroughMode
-        ? '🚀 BREAKTHROUGH: (theme×0.15)+(tech×0.20)+(aes×0.50)+(pres×0.15)'
-        : (isRecoveryMode 
-          ? '(theme×0.15)+(tech×0.25)+(aes×0.30)+(pres×0.30)'
-          : '(theme×0.15)+(tech×0.20)+(aes×0.25)+(pres×0.40)')
+      breakthroughLevel 
     });
     
     console.log('[analyze-image] Normalized 4-factor scores:', {

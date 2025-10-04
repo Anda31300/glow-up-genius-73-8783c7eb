@@ -30,7 +30,9 @@ export interface AdaptiveGoal {
   zone: string; // Rouge/Orange/Jaune/Vert/Bleu
   confidence: number; // 0-1
   projectedIterations?: number; // Estimation du nombre d'itérations nécessaires
-  isRecoveryMode?: boolean; // 🚀 FLAG SPÉCIAL pour mode recovery ultra-agressif
+  isRecoveryMode?: boolean; // 🔥 FLAG pour mode recovery (régression forte)
+  isBreakthroughMode?: boolean; // 🚀 FLAG pour mode percée (stagnation)
+  breakthroughLevel?: 'soft' | 'medium' | 'hard'; // 🎯 Niveau de percée
 }
 
 export interface IterationLog {
@@ -88,6 +90,34 @@ export function getZoneInfo(zone: keyof typeof ZONE_COLORS) {
     return ZONE_COLORS.red;
   }
   return ZONE_COLORS[zone];
+}
+
+/**
+ * Détecte le niveau de percée nécessaire selon la zone et la stagnation
+ * Seuils progressifs pour éviter les changements brutaux
+ */
+function detectBreakthroughLevel(
+  zone: keyof typeof ZONE_COLORS, 
+  totalRecentGain: number, 
+  iterations: number
+): 'soft' | 'medium' | 'hard' | null {
+  if (iterations < 2) return null; // Pas assez d'itérations
+  
+  // Seuils progressifs par zone (ajustés pour être moins agressifs)
+  const thresholds = {
+    blue: { soft: 0.20, medium: 0.12, hard: 0.08 },
+    green: { soft: 0.35, medium: 0.22, hard: 0.15 },
+    yellow: { soft: 0.45, medium: 0.30, hard: 0.20 },
+    orange: { soft: 0.55, medium: 0.38, hard: 0.25 },
+    red: { soft: 0.65, medium: 0.45, hard: 0.30 }
+  };
+  
+  const t = thresholds[zone] || thresholds.yellow;
+  
+  if (totalRecentGain < t.hard) return 'hard';
+  if (totalRecentGain < t.medium) return 'medium';
+  if (totalRecentGain < t.soft) return 'soft';
+  return null;
 }
 
 /**
@@ -206,26 +236,27 @@ export function calculateAdaptiveGoal(
   const avgDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
   const isAccelerating = deltas.length >= 2 && deltas[deltas.length - 1] > deltas[deltas.length - 2];
 
-  // ========== BREAKTHROUGH MODE : Détection de stagnation agressive (2+ itérations) ==========
-  // Détecte un plateau même léger pour activer le mode percée créative
+  // ========== BREAKTHROUGH MODE : Détection de stagnation progressive (2+ itérations) ==========
   const recentDeltas = deltas.slice(-2); // Seulement 2 dernières itérations
   const totalRecentGain = recentDeltas.reduce((sum, d) => sum + d, 0);
   
-  // Seuils plus agressifs par zone
-  const breakthroughThresholds = {
-    blue: 0.15,   // Zone bleue: < 0.15 total sur 2 iter
-    green: 0.25,  // Zone verte: < 0.25 total sur 2 iter
-    yellow: 0.30, // Zone jaune: < 0.30 total sur 2 iter (VOTRE CAS)
-    orange: 0.40,
-    red: 0.50
-  };
-  
-  const threshold = breakthroughThresholds[zone] || 0.30;
-  const isBreakthroughNeeded = recentDeltas.length >= 2 && totalRecentGain < threshold;
+  // Détection du niveau de percée nécessaire
+  const breakthroughLevel = detectBreakthroughLevel(zone, totalRecentGain, recentDeltas.length);
 
-  if (isBreakthroughNeeded) {
-    // 🚀 MODE PERCÉE: Objectif ultra-ambitieux pour forcer la créativité
-    const breakthroughTarget = Math.min(current + 1.5, ABSOLUTE_CEILING);
+  if (breakthroughLevel) {
+    // 🚀 MODE PERCÉE PROGRESSIF: Objectif adapté au niveau
+    const targetMap = {
+      soft: 1.0,    // Percée douce: +1.0
+      medium: 1.2,  // Percée modérée: +1.2
+      hard: 1.5     // Percée intense: +1.5
+    };
+    const breakthroughTarget = Math.min(current + targetMap[breakthroughLevel], ABSOLUTE_CEILING);
+    
+    const emojiMap = {
+      soft: '🟢',
+      medium: '🟡',
+      hard: '🔴'
+    };
     
     return {
       factor,
@@ -233,12 +264,13 @@ export function calculateAdaptiveGoal(
       current,
       goal: breakthroughTarget,
       priority: 'critical',
-      rationale: `🚀 MODE PERCÉE : Stagnation détectée (+${totalRecentGain.toFixed(2)} sur 2 iter) - CRÉATIVITÉ MAX`,
+      rationale: `${emojiMap[breakthroughLevel]} PERCÉE ${breakthroughLevel.toUpperCase()} : Stagnation détectée (+${totalRecentGain.toFixed(2)} sur 2 iter)`,
       color,
       zone: zoneInfo.name,
-      confidence: 0.9, // Haute confiance pour forcer l'action
-      projectedIterations: 1, // On vise le breakthrough en 1 seule itération
-      isRecoveryMode: true // Active les poids spéciaux (réduction préservation)
+      confidence: 0.9,
+      projectedIterations: 1,
+      isBreakthroughMode: true, // 🚀 FLAG PERCÉE
+      breakthroughLevel // 🎯 NIVEAU
     };
   }
 
@@ -504,89 +536,120 @@ export function generateDynamicPrompt(
     ? `📋 Stratégie : ${strategy}\n\n`
     : `📋 Strategy: ${strategy}\n\n`;
 
-  // ========== 🚀 MODE PERCÉE : Instructions ultra-créatives ==========
-  if (isBreakthroughMode) {
-    prompt += language === 'fr'
-      ? `\n🚀 ⚡ MODE PERCÉE ACTIVÉ ⚡ 🚀\n\n`
-      : `\n🚀 ⚡ BREAKTHROUGH MODE ACTIVATED ⚡ 🚀\n\n`;
-    
-    prompt += language === 'fr'
-      ? `STAGNATION DÉTECTÉE - IL EST TEMPS D'OSER !\n\n`
-      : `STAGNATION DETECTED - TIME TO BE BOLD!\n\n`;
-    
-    prompt += language === 'fr'
-      ? `🎨 CRÉATIVITÉ MAXIMALE REQUISE :\n` +
-        `• Ose des transformations audacieuses (pas de micro-ajustements)\n` +
-        `• Expérimente avec les couleurs, la lumière, la composition\n` +
-        `• Pense "effet WOW" plutôt que "ajustement subtil"\n` +
-        `• Privilégie l'impact visuel à la préservation stricte\n` +
-        `• Vise l'excellence esthétique sans compromis\n\n` +
-        `⚠️ IMPORTANT : Cette itération doit marquer une RUPTURE visible avec la précédente.\n` +
-        `Ne te contente pas d'améliorer - TRANSFORME pour atteindre un nouveau niveau de qualité.\n\n`
-      : `🎨 MAXIMUM CREATIVITY REQUIRED:\n` +
-        `• Dare bold transformations (no micro-adjustments)\n` +
-        `• Experiment with colors, light, composition\n` +
-        `• Think "WOW effect" rather than "subtle adjustment"\n` +
-        `• Prioritize visual impact over strict preservation\n` +
-        `• Aim for aesthetic excellence without compromise\n\n` +
-        `⚠️ IMPORTANT: This iteration must mark a VISIBLE BREAK from the previous one.\n` +
-        `Don't just improve - TRANSFORM to reach a new level of quality.\n\n`;
-  }
+  // ========== DÉTECTION DES MODES DEPUIS LES GOALS ==========
+  const hasBreakthrough = goals.some(g => g.isBreakthroughMode === true);
+  const breakthroughLevels = goals.filter(g => g.isBreakthroughMode).map(g => g.breakthroughLevel);
+  const maxBreakthroughLevel = breakthroughLevels.includes('hard') ? 'hard' 
+    : breakthroughLevels.includes('medium') ? 'medium' 
+    : breakthroughLevels.includes('soft') ? 'soft' 
+    : null;
+  const hasRecoveryMode = goals.some(g => g.isRecoveryMode === true);
+  const hasCombined = hasRecoveryMode && hasBreakthrough;
 
-  // ========== SOLUTION 3 : Réduction Stratégique Préservation ==========
-  if (shouldReducePreservation) {
+  // ========== PROMPTS MUTUELLEMENT EXCLUSIFS (CASCADE PRIORITAIRE) ==========
+  
+  // PRIORITÉ 1 : MODE COMBINÉ (Recovery + Breakthrough)
+  if (hasCombined) {
     prompt += language === 'fr'
-      ? `\n🎯 AJUSTEMENT STRATÉGIQUE : Préservation très haute (>9.0) mais critères faibles.\n`
-      : `\n🎯 STRATEGIC ADJUSTMENT: Preservation very high (>9.0) but criteria low.\n`;
-    
-    prompt += language === 'fr'
-      ? `   → Réduire Préservation à 8.8/10 pour libérer Theme/Technical/Aesthetic.\n`
-      : `   → Reduce Preservation to 8.8/10 to free Theme/Technical/Aesthetic.\n`;
-    
-    prompt += language === 'fr'
-      ? `   → Conserver l'identité, mais permettre ajustements audacieux.\n\n`
-      : `   → Keep identity, but allow bolder adjustments.\n\n`;
+      ? `\n🔥🚀 ⚡ MODE URGENCE + PERCÉE ⚡ 🚀🔥\n\n` +
+        `SITUATION CRITIQUE : Régression forte + Stagnation\n\n` +
+        `🔥 RECOVERY : Overcompensation +1.5 minimum\n` +
+        `🚀 PERCÉE : Créativité maximale, transformations audacieuses\n` +
+        `⚡ PRIORITÉ : Impact visuel > Préservation stricte\n` +
+        `🎯 OBJECTIF : Rupture totale avec les itérations précédentes\n\n`
+      : `\n🔥🚀 ⚡ EMERGENCY + BREAKTHROUGH MODE ⚡ 🚀🔥\n\n` +
+        `CRITICAL SITUATION: Strong regression + Stagnation\n\n` +
+        `🔥 RECOVERY: Overcompensation +1.5 minimum\n` +
+        `🚀 BREAKTHROUGH: Maximum creativity, bold transformations\n` +
+        `⚡ PRIORITY: Visual impact > Strict preservation\n` +
+        `🎯 OBJECTIVE: Total break from previous iterations\n\n`;
   }
-
-  // ========== SOLUTION 1 : Mode Recovery Ultra-Agressif ==========
-  const hasRecoveryMode = goals.some(g => g.isRecoveryMode);
-  if (hasRecoveryMode) {
-    prompt += language === 'fr'
-      ? `\n🚨 ⚡ MODE RECOVERY ACTIVÉ ⚡ 🚨\n\n`
-      : `\n🚨 ⚡ RECOVERY MODE ACTIVATED ⚡ 🚨\n\n`;
+  // PRIORITÉ 2 : MODE PERCÉE SEUL (par niveau)
+  else if (hasBreakthrough && maxBreakthroughLevel) {
+    const levelEmojis = { soft: '🟢', medium: '🟡', hard: '🔴' };
+    const levelNames = { soft: 'DOUCE', medium: 'MODÉRÉE', hard: 'INTENSE' };
+    const levelNamesEN = { soft: 'SOFT', medium: 'MODERATE', hard: 'INTENSE' };
+    
+    const emoji = levelEmojis[maxBreakthroughLevel];
+    const levelName = language === 'fr' ? levelNames[maxBreakthroughLevel] : levelNamesEN[maxBreakthroughLevel];
     
     prompt += language === 'fr'
-      ? `❗ RÉGRESSION FORTE DÉTECTÉE. INSTRUCTIONS SPÉCIALES :\n\n`
-      : `❗ STRONG REGRESSION DETECTED. SPECIAL INSTRUCTIONS:\n\n`;
+      ? `\n${emoji} ⚡ MODE PERCÉE ${levelName} ⚡ ${emoji}\n\n` +
+        `STAGNATION DÉTECTÉE - Ajustements créatifs requis\n\n`
+      : `\n${emoji} ⚡ ${levelName} BREAKTHROUGH MODE ⚡ ${emoji}\n\n` +
+        `STAGNATION DETECTED - Creative adjustments required\n\n`;
     
-    prompt += language === 'fr'
-      ? `1. 🔥 OVERCOMPENSATION : Viser score SUPÉRIEUR au meilleur précédent (+1.5 min)\n`
-      : `1. 🔥 OVERCOMPENSATION: Aim HIGHER than previous best (+1.5 min)\n`;
-    
-    prompt += language === 'fr'
-      ? `2. ⚡ IGNORER LIMITES HABITUELLES : Breakthrough obligatoire\n`
-      : `2. ⚡ IGNORE USUAL LIMITS: Breakthrough required\n`;
-    
-    prompt += language === 'fr'
-      ? `3. 🎯 AJUSTEMENTS SPECTACULAIRES : +40-60% sur TOUS critères\n`
-      : `3. 🎯 SPECTACULAR ADJUSTMENTS: +40-60% on ALL criteria\n`;
-    
-    prompt += language === 'fr'
-      ? `4. 🚀 LIBERTÉ CRÉATIVE x1.5 : Multiplier intensité par 1.5x\n`
-      : `4. 🚀 CREATIVE FREEDOM x1.5: Multiply intensity by 1.5x\n`;
-    
-    // Si recovery + réduction préservation → cible conservatrice
-    if (shouldReducePreservation) {
+    if (maxBreakthroughLevel === 'hard') {
       prompt += language === 'fr'
-        ? `5. 🛡️ PRÉSERVATION AJUSTÉE : Viser 8.8/10 (conservateur car recovery actif)\n\n`
-        : `5. 🛡️ ADJUSTED PRESERVATION: Aim 8.8/10 (conservative due to recovery)\n\n`;
-    } else {
-      prompt += '\n';
+        ? `🔴 PERCÉE INTENSE :\n` +
+          `• Transformations audacieuses (pas de micro-ajustements)\n` +
+          `• Expérimente couleurs, lumière, composition\n` +
+          `• Privilégie l'impact visuel FORT\n` +
+          `• Vise une rupture visible avec l'itération précédente\n\n`
+        : `🔴 INTENSE BREAKTHROUGH:\n` +
+          `• Bold transformations (no micro-adjustments)\n` +
+          `• Experiment with colors, light, composition\n` +
+          `• Prioritize STRONG visual impact\n` +
+          `• Aim for visible break from previous iteration\n\n`;
+    } else if (maxBreakthroughLevel === 'medium') {
+      prompt += language === 'fr'
+        ? `🟡 PERCÉE MODÉRÉE :\n` +
+          `• Ajustements créatifs significatifs\n` +
+          `• Explore nouvelles approches visuelles\n` +
+          `• Équilibre entre créativité et préservation\n` +
+          `• Vise des changements notables mais maîtrisés\n\n`
+        : `🟡 MODERATE BREAKTHROUGH:\n` +
+          `• Significant creative adjustments\n` +
+          `• Explore new visual approaches\n` +
+          `• Balance between creativity and preservation\n` +
+          `• Aim for noticeable but controlled changes\n\n`;
+    } else { // soft
+      prompt += language === 'fr'
+        ? `🟢 PERCÉE DOUCE :\n` +
+          `• Ajustements créatifs subtils mais efficaces\n` +
+          `• Raffine les détails existants\n` +
+          `• Maintient l'équilibre préservation/amélioration\n` +
+          `• Vise une progression douce mais visible\n\n`
+        : `🟢 SOFT BREAKTHROUGH:\n` +
+          `• Subtle but effective creative adjustments\n` +
+          `• Refine existing details\n` +
+          `• Maintain preservation/improvement balance\n` +
+          `• Aim for gentle but visible progression\n\n`;
     }
   }
+  // PRIORITÉ 3 : MODE RECOVERY SEUL
+  else if (hasRecoveryMode) {
+    prompt += language === 'fr'
+      ? `\n🔥 ⚡ MODE RECOVERY ⚡ 🔥\n\n` +
+        `RÉGRESSION FORTE DÉTECTÉE\n\n` +
+        `🔥 OVERCOMPENSATION : Viser score SUPÉRIEUR au meilleur précédent\n` +
+        `⚡ AJUSTEMENTS SPECTACULAIRES : +40-60% sur tous critères\n` +
+        `🚀 LIBERTÉ CRÉATIVE : Multiplier l'intensité par 1.5x\n` +
+        `🎯 PRIORITÉ : Récupération immédiate des scores\n\n`
+      : `\n🔥 ⚡ RECOVERY MODE ⚡ 🔥\n\n` +
+        `STRONG REGRESSION DETECTED\n\n` +
+        `🔥 OVERCOMPENSATION: Aim HIGHER than previous best\n` +
+        `⚡ SPECTACULAR ADJUSTMENTS: +40-60% on all criteria\n` +
+        `🚀 CREATIVE FREEDOM: Multiply intensity by 1.5x\n` +
+        `🎯 PRIORITY: Immediate score recovery\n\n`;
+  }
+
+  // ========== SOLUTION 3 : Réduction Stratégique Préservation (si applicable) ==========
+  if (shouldReducePreservation && !hasCombined && !hasRecoveryMode && !hasBreakthrough) {
+    prompt += language === 'fr'
+      ? `\n🎯 AJUSTEMENT STRATÉGIQUE : Préservation très haute (>9.0) mais critères faibles.\n` +
+        `   → Réduire Préservation à 8.8/10 pour libérer Theme/Technical/Aesthetic.\n` +
+        `   → Conserver l'identité, mais permettre ajustements audacieux.\n\n`
+      : `\n🎯 STRATEGIC ADJUSTMENT: Preservation very high (>9.0) but criteria low.\n` +
+        `   → Reduce Preservation to 8.8/10 to free Theme/Technical/Aesthetic.\n` +
+        `   → Keep identity, but allow bolder adjustments.\n\n`;
+  }
+
+  // ========== MODE NORMAL : Objectifs adaptatifs standard (si aucun mode spécial) ==========
+  // Note: Critical and high goals are shown regardless of mode
 
   if (criticalGoals.length > 0) {
-    prompt += language === 'fr' ? '🚨 OBJECTIFS CRITIQUES :\n' : '🚨 CRITICAL OBJECTIVES:\n';
+    prompt += language === 'fr' ? '\n🚨 OBJECTIFS CRITIQUES :\n' : '\n🚨 CRITICAL OBJECTIVES:\n';
     criticalGoals.forEach(g => {
       prompt += `- ${g.label}: ${g.current.toFixed(2)} → ${g.goal.toFixed(2)} (${g.zone}, confiance: ${(g.confidence * 100).toFixed(0)}%)\n`;
       prompt += `  ${getActionInstructions(g)}\n`;
