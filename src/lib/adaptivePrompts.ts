@@ -103,11 +103,11 @@ function detectBreakthroughLevel(
 ): 'soft' | 'medium' | 'hard' | null {
   if (iterations < 2) return null; // Pas assez d'itérations
   
-  // Seuils progressifs par zone (ajustés pour être moins agressifs)
+  // Seuils progressifs par zone (ajustés pour progression stable)
   const thresholds = {
     blue: { soft: 0.20, medium: 0.12, hard: 0.08 },
     green: { soft: 0.35, medium: 0.22, hard: 0.15 },
-    yellow: { soft: 0.45, medium: 0.30, hard: 0.20 },
+    yellow: { soft: 0.40, medium: 0.25, hard: 0.12 }, // ✅ Seuils plus stricts pour éviter HARD trop tôt
     orange: { soft: 0.55, medium: 0.38, hard: 0.25 },
     red: { soft: 0.65, medium: 0.45, hard: 0.30 }
   };
@@ -236,8 +236,8 @@ export function calculateAdaptiveGoal(
   const avgDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
   const isAccelerating = deltas.length >= 2 && deltas[deltas.length - 1] > deltas[deltas.length - 2];
 
-  // ========== BREAKTHROUGH MODE : Détection de stagnation progressive (2+ itérations) ==========
-  const recentDeltas = deltas.slice(-2); // Seulement 2 dernières itérations
+  // ========== BREAKTHROUGH MODE : Détection de stagnation progressive (3+ itérations) ==========
+  const recentDeltas = deltas.slice(-3); // ✅ 3 dernières itérations pour vision plus large
   const totalRecentGain = recentDeltas.reduce((sum, d) => sum + d, 0);
   
   // Détection du niveau de percée nécessaire
@@ -252,6 +252,16 @@ export function calculateAdaptiveGoal(
     };
     const breakthroughTarget = Math.min(current + targetMap[breakthroughLevel], ABSOLUTE_CEILING);
     
+    // 🛡️ PRUDENT CEILING : Si on est proche du plafond de zone ET en mode HARD, on freine
+    let finalGoal = breakthroughTarget;
+    const distanceToNextZone = zoneInfo.max - current;
+    if (breakthroughLevel === 'hard' && distanceToNextZone < 0.5) {
+      // On réduit l'objectif pour éviter de dépasser le plafond de zone
+      const prudentTarget = current + (distanceToNextZone * 0.7); // 70% de la distance restante
+      finalGoal = Math.min(breakthroughTarget, prudentTarget);
+      console.log(`[AdaptiveGoal] 🛡️ Prudent Ceiling activé: ${breakthroughTarget.toFixed(2)} → ${finalGoal.toFixed(2)}`);
+    }
+    
     const emojiMap = {
       soft: '🟢',
       medium: '🟡',
@@ -262,9 +272,9 @@ export function calculateAdaptiveGoal(
       factor,
       label,
       current,
-      goal: breakthroughTarget,
+      goal: finalGoal, // ✅ Utiliser le goal ajusté
       priority: 'critical',
-      rationale: `${emojiMap[breakthroughLevel]} PERCÉE ${breakthroughLevel.toUpperCase()} : Stagnation détectée (+${totalRecentGain.toFixed(2)} sur 2 iter)`,
+      rationale: `${emojiMap[breakthroughLevel]} PERCÉE ${breakthroughLevel.toUpperCase()} : Stagnation détectée (+${totalRecentGain.toFixed(2)} sur 3 iter)`,
       color,
       zone: zoneInfo.name,
       confidence: 0.9,

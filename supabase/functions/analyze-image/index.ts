@@ -60,18 +60,18 @@ function normalizeAIResponse(
   // 🚀 PRIORITÉ 2 : Breakthrough seul (par niveau)
   else if (isBreakthroughMode && breakthroughLevel) {
     if (breakthroughLevel === 'hard') {
-      preservationWeight = 0.22; // ✅ 28% → 22%
-      aestheticWeight = 0.43;    // ✅ 37% → 43%
+      preservationWeight = 0.24; // ✅ 22% → 24% (plus prudent)
+      aestheticWeight = 0.41;    // ✅ 43% → 41% (moins agressif)
       technicalWeight = 0.20;
-      console.log('[analyze-image] 🔴 MODE PERCÉE INTENSE - Poids: P:22% A:43% T:20% Th:15%');
+      console.log('[analyze-image] 🔴 MODE PERCÉE INTENSE - Poids: P:24% A:41% T:20% Th:15%');
     } else if (breakthroughLevel === 'medium') {
-      preservationWeight = 0.25; // ✅ 32% → 25%
-      aestheticWeight = 0.40;    // ✅ 33% → 40%
+      preservationWeight = 0.25; // ✅ Garder 25%
+      aestheticWeight = 0.40;    // ✅ Garder 40%
       technicalWeight = 0.20;
       console.log('[analyze-image] 🟡 MODE PERCÉE MODÉRÉE - Poids: P:25% A:40% T:20% Th:15%');
     } else { // soft
-      preservationWeight = 0.28; // ✅ 35% → 28%
-      aestheticWeight = 0.37;    // ✅ 30% → 37%
+      preservationWeight = 0.28; // ✅ Garder 28%
+      aestheticWeight = 0.37;    // ✅ Garder 37%
       technicalWeight = 0.20;
       console.log('[analyze-image] 🟢 MODE PERCÉE DOUCE - Poids: P:28% A:37% T:20% Th:15%');
     }
