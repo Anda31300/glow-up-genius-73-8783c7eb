@@ -63,6 +63,9 @@ const AdminDiagnostics = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [diagnosticData, setDiagnosticData] = useState<DiagnosticData | null>(null);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
+  const [quickMode, setQuickMode] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'improving' | 'plateau' | 'regressing'>('all');
+  const [subCategoryFilter, setSubCategoryFilter] = useState<string>('all');
 
   // Check admin role with secure RPC
   useEffect(() => {
@@ -153,7 +156,8 @@ const AdminDiagnostics = () => {
         body: {
           imageBase64: imageBase64.split(',')[1],
           category: selectedCategory,
-          language
+          language,
+          maxIterations: quickMode ? 3 : 5
         },
         headers: {
           authorization: `Bearer ${sessionData.session.access_token}`
@@ -239,6 +243,25 @@ const AdminDiagnostics = () => {
     return "text-red-600";
   };
 
+  const getFilteredResults = () => {
+    if (!diagnosticData) return [];
+    
+    let filtered = diagnosticData.results;
+    
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(r => r.status === statusFilter);
+    }
+    
+    if (subCategoryFilter !== 'all') {
+      filtered = filtered.filter(r => r.subCategory === subCategoryFilter);
+    }
+    
+    return filtered;
+  };
+
+  const filteredResults = getFilteredResults();
+  const uniqueSubCategories = [...new Set(diagnosticData?.results.map(r => r.subCategory) || [])];
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       <div className="container max-w-7xl mx-auto p-4 md:p-8 space-y-6">
@@ -253,9 +276,11 @@ const AdminDiagnostics = () => {
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Admin
             </Button>
-            <h1 className="text-3xl font-bold">🔍 Multi-Focus Diagnostics (5 Iterations)</h1>
+            <h1 className="text-3xl font-bold">
+              🔍 Multi-Focus Diagnostics {quickMode ? '(⚡ Quick Mode - 3 Iterations)' : '(5 Iterations)'}
+            </h1>
             <p className="text-muted-foreground mt-2">
-              Test all sub-categories × derivatives with 5 iterations to detect score plateaus and regressions
+              Test all sub-categories × derivatives to detect score plateaus and regressions
             </p>
           </div>
         </div>
@@ -290,6 +315,33 @@ const AdminDiagnostics = () => {
               </Select>
             </div>
 
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Test Mode</Label>
+                <Badge variant="outline" className="text-xs">
+                  {quickMode ? '~5-8 min' : '~15-25 min'}
+                </Badge>
+              </div>
+              <Select value={quickMode ? 'quick' : 'full'} onValueChange={(v) => setQuickMode(v === 'quick')}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="full">
+                    🔍 Full Test (5 iterations) - Best accuracy
+                  </SelectItem>
+                  <SelectItem value="quick">
+                    ⚡ Quick Test (3 iterations) - Faster validation
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                {quickMode 
+                  ? 'Quick mode runs 3 iterations per combination for faster results' 
+                  : 'Full mode runs 5 iterations to better detect plateaus'}
+              </p>
+            </div>
+
             <Button
               onClick={runDiagnostic}
               disabled={!imageBase64 || !selectedCategory || isLoading}
@@ -313,7 +365,8 @@ const AdminDiagnostics = () => {
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <AlertTitle>Diagnostic in Progress</AlertTitle>
                 <AlertDescription>
-                  Testing all combinations with 5 iterations each. This may take 10-20 minutes...
+                  Testing all combinations with {quickMode ? 3 : 5} iterations each. 
+                  This may take {quickMode ? '5-10' : '15-25'} minutes...
                   {progress.total > 0 && (
                     <div className="mt-2 space-y-1">
                       <Progress value={(progress.current / progress.total) * 100} />
@@ -334,7 +387,14 @@ const AdminDiagnostics = () => {
             {/* Summary */}
             <Card>
               <CardHeader>
-                <CardTitle>📊 Summary</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  📊 Summary
+                  {(statusFilter !== 'all' || subCategoryFilter !== 'all') && (
+                    <Badge className="bg-primary/20">
+                      {filteredResults.length} filtered
+                    </Badge>
+                  )}
+                </CardTitle>
                 <CardDescription>
                   Category: {diagnosticData.categoryTested} | Total Tests: {diagnosticData.totalTests} | Execution Time: {diagnosticData.executionTime}
                 </CardDescription>
@@ -391,9 +451,68 @@ const AdminDiagnostics = () => {
             {/* Detailed Results */}
             <Card>
               <CardHeader>
-                <CardTitle>📋 Detailed Results</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  📋 Detailed Results
+                  {(statusFilter !== 'all' || subCategoryFilter !== 'all') && (
+                    <Badge className="bg-primary/20">
+                      {filteredResults.length} filtered
+                    </Badge>
+                  )}
+                </CardTitle>
               </CardHeader>
               <CardContent>
+                <div className="flex flex-wrap gap-4 mb-4 items-center">
+                  <div className="space-y-2">
+                    <Label>Filter by Status</Label>
+                    <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as any)}>
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All ({diagnosticData.results.length})</SelectItem>
+                        <SelectItem value="improving">🟢 Improving ({diagnosticData.summary.improving})</SelectItem>
+                        <SelectItem value="plateau">🟡 Plateau ({diagnosticData.summary.plateau})</SelectItem>
+                        <SelectItem value="regressing">🔴 Regressing ({diagnosticData.summary.regressing})</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label>Filter by Sub-category</Label>
+                    <Select value={subCategoryFilter} onValueChange={setSubCategoryFilter}>
+                      <SelectTrigger className="w-[200px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Sub-categories</SelectItem>
+                        {uniqueSubCategories.map(sub => (
+                          <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  {(statusFilter !== 'all' || subCategoryFilter !== 'all') && (
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => {
+                        setStatusFilter('all');
+                        setSubCategoryFilter('all');
+                      }}
+                      className="mt-6"
+                    >
+                      Clear Filters
+                    </Button>
+                  )}
+                  
+                  <div className="ml-auto mt-6">
+                    <Badge variant="outline" className="text-sm">
+                      Showing {filteredResults.length} of {diagnosticData.results.length} results
+                    </Badge>
+                  </div>
+                </div>
+
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -404,9 +523,10 @@ const AdminDiagnostics = () => {
                       <TableHead className="text-center">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody>
-                    {diagnosticData.results.map((result, idx) => (
-                      <Collapsible key={idx} asChild>
+                     <TableBody>
+                      {filteredResults.length > 0 ? (
+                        filteredResults.map((result, idx) => (
+                          <Collapsible key={idx} asChild>
                         <>
                           <TableRow>
                             <TableCell className="font-medium">
@@ -467,9 +587,16 @@ const AdminDiagnostics = () => {
                             </TableRow>
                           </CollapsibleContent>
                         </>
-                      </Collapsible>
-                    ))}
-                  </TableBody>
+                          </Collapsible>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                            No results match the current filters
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
                 </Table>
               </CardContent>
             </Card>

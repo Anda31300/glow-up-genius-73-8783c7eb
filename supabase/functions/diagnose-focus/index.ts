@@ -145,7 +145,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, category, language = 'en' } = await req.json();
+    const { imageBase64, category, language = 'en', maxIterations = 5 } = await req.json();
     
     if (!imageBase64 || !category) {
       return new Response(
@@ -194,7 +194,7 @@ serve(async (req) => {
     const startTime = Date.now();
     const rawLogs: string[] = [];
     const results: SubCategoryDerivativeResult[] = [];
-    const maxIterations = 5;
+    const validatedMaxIterations = Math.min(Math.max(maxIterations, 1), 5);
     const TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes
 
     // Get sub-categories and derivatives
@@ -205,16 +205,16 @@ serve(async (req) => {
       throw new Error(`No sub-categories found for category: ${category}`);
     }
 
-    const totalTests = allSubCategories.length * derivatives.length * maxIterations;
-
+    const totalTests = allSubCategories.length * derivatives.length * validatedMaxIterations;
+    
     console.log(`[diagnose-focus] 🎯 Testing: ${category}`);
-    console.log(`[diagnose-focus] 📊 ${allSubCategories.length} sub-categories × ${derivatives.length} derivatives × ${maxIterations} iterations = ${totalTests} total tests`);
+    console.log(`[diagnose-focus] 📊 ${allSubCategories.length} sub-categories × ${derivatives.length} derivatives × ${validatedMaxIterations} iterations = ${totalTests} total tests`);
 
     rawLogs.push(`=== DIAGNOSTIC START: ${category} ===`);
     rawLogs.push(`Timestamp: ${new Date().toISOString()}`);
     rawLogs.push(`Sub-categories: ${allSubCategories.join(', ')}`);
     rawLogs.push(`Derivatives: ${derivatives.join(', ')}`);
-    rawLogs.push(`Max iterations: ${maxIterations}`);
+    rawLogs.push(`Max iterations: ${validatedMaxIterations}`);
     rawLogs.push('');
 
     // Analyze original image first
@@ -259,11 +259,11 @@ serve(async (req) => {
         let previousScore = originalScore;
         let previousImageBase64 = `data:image/jpeg;base64,${imageBase64}`;
         
-        // 5 ITERATIONS
-        for (let i = 1; i <= maxIterations; i++) {
+        // ITERATIONS WITH VALIDATED MAX
+        for (let i = 1; i <= validatedMaxIterations; i++) {
           testCounter++;
-          console.log(`[diagnose-focus] 🔄 Test ${testCounter}/${totalTests}: Iteration ${i}/${maxIterations}`);
-          rawLogs.push(`\n--- ITERATION ${i} ---`);
+          console.log(`[diagnose-focus] 🔄 Test ${testCounter}/${totalTests}: Iteration ${i}/${validatedMaxIterations}`);
+          rawLogs.push(`\n--- ITERATION ${i}/${validatedMaxIterations} ---`);
           
           try {
             // Generate variant
