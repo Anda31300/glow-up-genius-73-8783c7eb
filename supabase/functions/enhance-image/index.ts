@@ -1095,7 +1095,14 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
                 );
               }
 
-              // Appeler analyze-image avec propagation du JWT utilisateur
+              // 🔍 Détecter le Recovery Mode dans le prompt dynamique
+              const hasRecoveryMode = dynamicPrompt?.includes('MODE RECOVERY ACTIVÉ') || 
+                                      dynamicPrompt?.includes('RECOVERY MODE ACTIVATED') ||
+                                      false;
+              
+              console.log(`[enhance-image] Analyzing variant ${idx + 1} - Recovery Mode: ${hasRecoveryMode}`);
+              
+              // Appeler analyze-image avec propagation du JWT utilisateur + Recovery Mode flag
               const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
                 body: {
                   imageBase64: variantImageBase64,
@@ -1103,7 +1110,8 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
                   category,
                   subCategory,
                   derivatives: [],
-                  language: language || 'fr'
+                  language: language || 'fr',
+                  isRecoveryMode: hasRecoveryMode // 🚀 FLAG RECOVERY MODE
                 },
                 headers: {
                   Authorization: userJWT // 🚀 PROPAGATION DU JWT

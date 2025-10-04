@@ -36,9 +36,13 @@ function normalizeAIResponse(rawResult: any): any {
   const aestheticScore = aesthetic !== null ? clampAndRound(aesthetic) : null;
   const preservationScore = preservation !== null ? clampAndRound(preservation) : null;
 
-  // Recalculate final_score if missing or invalid
+  // Recalculate final_score with dynamic weights (passed from analyze function)
   let finalScore = parseFloat(rawResult.final_score ?? rawResult.score);
+  
+  // Note: Weights are applied by the AI based on the prompt context (Recovery Mode or Normal Mode)
+  // We keep the standard formula here as fallback for recalculation if needed
   if (!Number.isFinite(finalScore) && themeScore !== null && technicalScore !== null && aestheticScore !== null && preservationScore !== null) {
+    // Use default weights for recalculation (AI should have already applied correct weights)
     finalScore = (themeScore * 0.15) + (technicalScore * 0.20) + (aestheticScore * 0.25) + (preservationScore * 0.40);
     finalScore = Math.round(finalScore * 100) / 100; // 2 decimals
   }
@@ -61,8 +65,8 @@ serve(async (req) => {
 
   try {
     console.log('=== Analyze Image Request Started ===');
-    const { imageBase64, originalImageBase64, category, subCategory, derivatives, manualSelection, language } = await req.json();
-    console.log('Request data:', { category, subCategory, derivatives, language, hasImage: !!imageBase64, hasOriginal: !!originalImageBase64 });
+    const { imageBase64, originalImageBase64, category, subCategory, derivatives, manualSelection, language, isRecoveryMode } = await req.json();
+    console.log('Request data:', { category, subCategory, derivatives, language, hasImage: !!imageBase64, hasOriginal: !!originalImageBase64, isRecoveryMode });
     
     if (!imageBase64 || !category || !subCategory) {
       console.error('Missing required fields:', { hasImage: !!imageBase64, category, subCategory });
@@ -194,10 +198,24 @@ serve(async (req) => {
       );
     }
 
-    // Build prompt based on category and context
-    const systemPrompt = `You are an expert image analyst for GlowRate. Your role is to provide MULTIDIMENSIONAL scoring:
+    // 🎯 Règles d'évaluation dynamiques selon le mode
+    const evaluationRules = isRecoveryMode 
+      ? `**🚨 RECOVERY MODE - SPECIAL EVALUATION RULES:**
 
-**⚠️ CRITICAL EVALUATION RULES - BE LUCID AND REALISTIC:**
+1. **CONTEXT**: The image generator received aggressive recovery instructions to escape a regression loop
+2. **EXPECTED CHANGES**: Dramatic improvements (+40-60% adjustments), creative freedom multiplied by 1.5x
+3. **ADJUSTED EXPECTATIONS**:
+   - **ACCEPT** changes up to +2.0 per factor per iteration (vs usual +1.0)
+   - **TOLERATE** Preservation scores between 8.5-9.0 (vs usual 9.0+)
+   - **PRIORITIZE** final visual quality over perfect identity preservation
+4. **PRESERVATION ADJUSTMENT**: 
+   - If Preservation is 8.5-9.0 AND other factors improved significantly → This is SUCCESS
+   - DO NOT penalize Preservation 8.8/10 if Theme/Technical/Aesthetic are 8.5+ (balanced tradeoff)
+5. **SCORING PHILOSOPHY IN RECOVERY MODE**: 
+   - "Bold transformation with controlled identity preservation" = HIGH SCORE
+   - Focus on overall quality breakthrough, not strict baseline adherence`
+      
+      : `**⚠️ CRITICAL EVALUATION RULES - BE LUCID AND REALISTIC:**
 
 1. **STARTING BASELINE**: Most amateur photos should score 4-6/10 initially
 2. **RESERVE HIGH SCORES**: 
@@ -211,7 +229,22 @@ serve(async (req) => {
 4. **REALISTIC PROGRESSION**: 
    - Each iteration should show VISIBLE improvements
    - If nothing changed, DON'T increase scores
-   - Maximum +1.0 per factor per iteration (unless dramatic improvement)
+   - Maximum +1.0 per factor per iteration (unless dramatic improvement)`;
+
+    // 🎯 Poids dynamiques selon le mode
+    const preservationWeight = isRecoveryMode ? 0.30 : 0.40;
+    const aestheticWeight = isRecoveryMode ? 0.30 : 0.25;
+    const technicalWeight = isRecoveryMode ? 0.25 : 0.20;
+    
+    const weightDistribution = isRecoveryMode
+      ? `**RECOVERY MODE WEIGHT DISTRIBUTION**: (theme × 0.15) + (technical × 0.25) + (aesthetic × 0.30) + (preservation × 0.30)
+     → Preservation reduced to 30% to allow bold transformations while rewarding aesthetic improvements`
+      : `**FINAL SCORE FORMULA**: (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)`;
+
+    // Build prompt based on category and context
+    const systemPrompt = `You are a professional image quality analyst for a photo enhancement service. Your role is to evaluate images based on 4 key dimensions and provide actionable feedback.
+
+${evaluationRules}
 
 **SCORING FRAMEWORK (use 0.5 increments: 1.0, 1.5, 2.0, ..., 9.5, 10.0):**
 
@@ -220,17 +253,17 @@ serve(async (req) => {
    - Are the key thematic elements properly addressed?
    - **Scale**: 1-3: Theme not respected, wrong focus | 4-6: Partial alignment, missing key elements | 7-8: Good alignment with minor gaps | 9-10: Perfect thematic execution (rare)
 
-2. **TECHNICAL QUALITY (0-10, 20% weight)**: Application and execution of technical Focus
+2. **TECHNICAL QUALITY (0-10, ${technicalWeight * 100}% weight)**: Application and execution of technical Focus
    - Correct application of Focus technique (bokeh, lighting, composition, etc.)
    - Quality of execution of technical instructions
    - **Scale**: 1-3: Major technical flaws (blur, noise, poor exposure) | 4-6: Acceptable but noticeable issues | 7-8: Good technical execution | 9-10: Flawless professional quality (rare)
 
-3. **AESTHETIC APPEAL (0-10, 25% weight)**: Visual quality according to societal beauty standards
+3. **AESTHETIC APPEAL (0-10, ${aestheticWeight * 100}% weight)**: Visual quality according to societal beauty standards
    - Composition, lighting, colors, visual harmony
    - Professional appearance and overall visual appeal
    - **Scale**: 1-3: Unappealing, poor composition/lighting | 4-6: Average visual quality, room for improvement | 7-8: Attractive, well-composed | 9-10: Stunning, magazine-quality (rare)
 
-4. **IDENTITY PRESERVATION (0-10, 40% weight)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} (MOST CRITICAL)
+4. **IDENTITY PRESERVATION (0-10, ${preservationWeight * 100}% weight)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} ${isRecoveryMode ? '(Balanced with transformation goals)' : '(MOST CRITICAL)'}
 ${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMAGE provided below**
    - For portraits: Is it still the SAME PERSON? Same facial features, expression, recognizable identity?
    - For objects: Same shape, texture, recognizability as the original?
@@ -249,7 +282,7 @@ ${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMA
 - Is the aesthetic appeal high by societal standards?
 - Is the subject's identity/essence well preserved?
 
-**FINAL SCORE FORMULA**: (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)
+${weightDistribution}
 
 Category: ${category}
 Subcategory (Focus): ${subCategory}
@@ -285,7 +318,7 @@ Respond in ${language || 'English'} with a JSON object:
   "technical_quality": <number 0-10, e.g., 8.0>,
   "aesthetic_appeal": <number 0-10, e.g., 7.0>,
   "identity_preservation": <number 0-10, e.g., 6.5>,
-  "final_score": <calculated: (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)>,
+  "final_score": <calculated: (theme × 0.15) + (technical × ${technicalWeight}) + (aesthetic × ${aestheticWeight}) + (preservation × ${preservationWeight})>,
   "explanation": "<detailed explanation addressing all 4 dimensions>",
   "advice": "<2-4 actionable tips, FORMATTED AS:\n1. First specific tip\n2. Second specific tip\n3. Third specific tip>"
 }
@@ -415,6 +448,21 @@ Respond in ${language || 'English'} with a JSON object:
     
     // Normalize the AI response
     const result = normalizeAIResponse(rawResult);
+    
+    // 🔍 Debug logs pour Recovery Mode
+    console.log('[analyze-image] AI scoring context:', {
+      isRecoveryMode,
+      weights: {
+        preservation: isRecoveryMode ? '30%' : '40%',
+        aesthetic: isRecoveryMode ? '30%' : '25%',
+        technical: isRecoveryMode ? '25%' : '20%',
+        theme: '15%'
+      },
+      formula: isRecoveryMode 
+        ? '(theme×0.15)+(tech×0.25)+(aes×0.30)+(pres×0.30)'
+        : '(theme×0.15)+(tech×0.20)+(aes×0.25)+(pres×0.40)'
+    });
+    
     console.log('[analyze-image] Normalized 4-factor scores:', {
       theme: result.theme_relevance,
       technical: result.technical_quality,
