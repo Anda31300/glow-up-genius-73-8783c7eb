@@ -7,61 +7,86 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, ArrowLeft, Search, AlertCircle, CheckCircle2, AlertTriangle } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Loader2, ArrowLeft, Search, AlertCircle, CheckCircle2, ChevronDown, Download } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import UploadZone from "@/components/UploadZone";
 
-interface DiagnosticResult {
+interface IterationResult {
+  iterationNumber: number;
+  score: number;
+  delta: number;
+  theme_relevance: number;
+  technical_quality: number;
+  aesthetic_appeal: number;
+  identity_preservation: number;
+  timestamp: string;
+}
+
+interface SubCategoryDerivativeResult {
   subCategory: string;
-  originalScore: number;
-  variantScore: number | null;
-  delta: number | null;
-  status: string;
-  error?: string;
+  derivative: string;
+  iterations: IterationResult[];
+  status: 'improving' | 'plateau' | 'regressing' | 'error';
+  plateauAt?: number;
+  bestIteration?: number;
+  bestScore?: number;
 }
 
 interface DiagnosticData {
   categoryTested: string;
   language: string;
-  originalScore: number;
-  results: DiagnosticResult[];
+  totalTests: number;
+  executionTime: string;
+  results: SubCategoryDerivativeResult[];
   summary: {
-    total: number;
-    successful: number;
-    improved: number;
-    regression: number;
-    stagnation: number;
-    problematic: string[];
+    totalCombinations: number;
+    improving: number;
+    plateau: number;
+    regressing: number;
+    avgPlateauIteration: number;
   };
+  rawLogs: string[];
 }
 
 const AdminDiagnostics = () => {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const { user, loading } = useAuth();
-  const [profile, setProfile] = useState<any>(null);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [imageBase64, setImageBase64] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [diagnosticData, setDiagnosticData] = useState<DiagnosticData | null>(null);
+  const [progress, setProgress] = useState({ current: 0, total: 0 });
 
-  // Load user profile
+  // Check admin role with secure RPC
   useEffect(() => {
     if (user) {
-      supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single()
-        .then(({ data }) => setProfile(data));
+      supabase.rpc('has_role', {
+        _user_id: user.id,
+        _role: 'admin'
+      }).then(({ data, error }) => {
+        if (error) {
+          console.error('Admin check error:', error);
+          setIsAdmin(false);
+        } else {
+          setIsAdmin(!!data);
+          if (!data) {
+            toast.error("Admin access required");
+            navigate('/admin');
+          }
+        }
+      });
     }
-  }, [user]);
+  }, [user, navigate]);
 
   // Show loading while checking auth
-  if (loading || (user && !profile)) {
+  if (loading || (user && isAdmin === null)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin" />
@@ -69,8 +94,8 @@ const AdminDiagnostics = () => {
     );
   }
 
-  // Check if user is admin
-  if (!user || profile?.role !== 'admin') {
+  // Access denied
+  if (!user || !isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <Alert className="max-w-md">
@@ -115,6 +140,7 @@ const AdminDiagnostics = () => {
 
     setIsLoading(true);
     setDiagnosticData(null);
+    setProgress({ current: 0, total: 0 });
 
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -151,24 +177,66 @@ const AdminDiagnostics = () => {
     }
   };
 
-  const getDeltaColor = (delta: number | null) => {
-    if (delta === null) return "text-muted-foreground";
-    if (delta > 0.2) return "text-green-600";
-    if (delta >= -0.2) return "text-yellow-600";
-    return "text-red-600";
+  const exportToCSV = () => {
+    if (!diagnosticData) return;
+
+    const headers = ['Category', 'SubCategory', 'Derivative', 'Iter', 'Score', 'Delta', 'Status', 'Preservation', 'Aesthetic', 'Technical', 'Theme'];
+    const rows = diagnosticData.results.flatMap(result =>
+      result.iterations.map(iter => [
+        diagnosticData.categoryTested,
+        result.subCategory,
+        result.derivative,
+        iter.iterationNumber,
+        iter.score.toFixed(2),
+        iter.delta.toFixed(2),
+        result.status,
+        iter.identity_preservation.toFixed(2),
+        iter.aesthetic_appeal.toFixed(2),
+        iter.technical_quality.toFixed(2),
+        iter.theme_relevance.toFixed(2),
+      ])
+    );
+
+    const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `diagnostic_${diagnosticData.categoryTested}_${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportRawLogs = () => {
+    if (!diagnosticData) return;
+
+    const logs = diagnosticData.rawLogs.join('\n');
+    const blob = new Blob([logs], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `diagnostic_logs_${diagnosticData.categoryTested}_${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const getStatusBadge = (status: string) => {
-    if (status.includes('Improved')) {
-      return <Badge variant="default" className="bg-green-600">✅ Improved</Badge>;
+    if (status === 'improving') {
+      return <Badge className="bg-green-600">🟢 Improving</Badge>;
     }
-    if (status.includes('Stagnation')) {
-      return <Badge variant="secondary">⚠️ Stagnation</Badge>;
+    if (status === 'plateau') {
+      return <Badge className="bg-yellow-600">🟡 Plateau</Badge>;
     }
-    if (status.includes('Regression')) {
-      return <Badge variant="destructive">❌ Regression</Badge>;
+    if (status === 'regressing') {
+      return <Badge className="bg-red-600">🔴 Regressing</Badge>;
     }
-    return <Badge variant="outline">{status}</Badge>;
+    return <Badge variant="outline">⚠️ Error</Badge>;
+  };
+
+  const getDeltaColor = (delta: number) => {
+    if (delta > 0.1) return "text-green-600";
+    if (delta >= -0.1) return "text-yellow-600";
+    return "text-red-600";
   };
 
   return (
@@ -185,9 +253,9 @@ const AdminDiagnostics = () => {
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Admin
             </Button>
-            <h1 className="text-3xl font-bold">🔍 Multi-Focus Diagnostics</h1>
+            <h1 className="text-3xl font-bold">🔍 Multi-Focus Diagnostics (5 Iterations)</h1>
             <p className="text-muted-foreground mt-2">
-              Test all sub-categories to identify which ones cause score regressions
+              Test all sub-categories × derivatives with 5 iterations to detect score plateaus and regressions
             </p>
           </div>
         </div>
@@ -245,7 +313,15 @@ const AdminDiagnostics = () => {
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <AlertTitle>Diagnostic in Progress</AlertTitle>
                 <AlertDescription>
-                  Testing all sub-categories. This may take 30-60 seconds...
+                  Testing all combinations with 5 iterations each. This may take 10-20 minutes...
+                  {progress.total > 0 && (
+                    <div className="mt-2 space-y-1">
+                      <Progress value={(progress.current / progress.total) * 100} />
+                      <p className="text-sm">
+                        {progress.current}/{progress.total} tests ({Math.round((progress.current / progress.total) * 100)}%)
+                      </p>
+                    </div>
+                  )}
                 </AlertDescription>
               </Alert>
             )}
@@ -259,81 +335,139 @@ const AdminDiagnostics = () => {
             <Card>
               <CardHeader>
                 <CardTitle>📊 Summary</CardTitle>
+                <CardDescription>
+                  Category: {diagnosticData.categoryTested} | Total Tests: {diagnosticData.totalTests} | Execution Time: {diagnosticData.executionTime}
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                   <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Total Tested</p>
-                    <p className="text-2xl font-bold">{diagnosticData.summary.total}</p>
+                    <p className="text-sm text-muted-foreground">Total Combinations</p>
+                    <p className="text-2xl font-bold">{diagnosticData.summary.totalCombinations}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">✅ Improvements</p>
+                    <p className="text-sm text-muted-foreground">🟢 Improving</p>
                     <p className="text-2xl font-bold text-green-600">
-                      {diagnosticData.summary.improved} ({Math.round(diagnosticData.summary.improved / diagnosticData.summary.successful * 100)}%)
+                      {diagnosticData.summary.improving} ({Math.round(diagnosticData.summary.improving / diagnosticData.summary.totalCombinations * 100)}%)
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">⚠️ Stagnations</p>
+                    <p className="text-sm text-muted-foreground">🟡 Plateau</p>
                     <p className="text-2xl font-bold text-yellow-600">
-                      {diagnosticData.summary.stagnation} ({Math.round(diagnosticData.summary.stagnation / diagnosticData.summary.successful * 100)}%)
+                      {diagnosticData.summary.plateau} ({Math.round(diagnosticData.summary.plateau / diagnosticData.summary.totalCombinations * 100)}%)
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">❌ Regressions</p>
+                    <p className="text-sm text-muted-foreground">🔴 Regressing</p>
                     <p className="text-2xl font-bold text-red-600">
-                      {diagnosticData.summary.regression} ({Math.round(diagnosticData.summary.regression / diagnosticData.summary.successful * 100)}%)
+                      {diagnosticData.summary.regressing} ({Math.round(diagnosticData.summary.regressing / diagnosticData.summary.totalCombinations * 100)}%)
                     </p>
                   </div>
                 </div>
 
-                {diagnosticData.summary.problematic.length > 0 && (
-                  <Alert variant="destructive" className="mt-4">
+                <div className="flex gap-2">
+                  <Button onClick={exportToCSV} variant="outline" size="sm">
+                    <Download className="w-4 h-4 mr-2" />
+                    Export CSV
+                  </Button>
+                  <Button onClick={exportRawLogs} variant="outline" size="sm">
+                    <Download className="w-4 h-4 mr-2" />
+                    Export Raw Logs
+                  </Button>
+                </div>
+
+                {diagnosticData.summary.avgPlateauIteration > 0 && (
+                  <Alert className="mt-4">
                     <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>🔴 Problematic Sub-categories</AlertTitle>
+                    <AlertTitle>📈 Avg Plateau Iteration</AlertTitle>
                     <AlertDescription>
-                      {diagnosticData.summary.problematic.join(', ')}
+                      On average, scores plateau at iteration {diagnosticData.summary.avgPlateauIteration.toFixed(1)}
                     </AlertDescription>
                   </Alert>
                 )}
               </CardContent>
             </Card>
 
-            {/* Detailed Results Table */}
+            {/* Detailed Results */}
             <Card>
               <CardHeader>
                 <CardTitle>📋 Detailed Results</CardTitle>
-                <CardDescription>
-                  Category: {diagnosticData.categoryTested} | Original Score: {diagnosticData.originalScore.toFixed(2)}
-                </CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Sub-category</TableHead>
-                      <TableHead className="text-center">Original Score</TableHead>
-                      <TableHead className="text-center">Variant Score</TableHead>
-                      <TableHead className="text-center">Delta</TableHead>
+                      <TableHead>Sub-category × Derivative</TableHead>
                       <TableHead className="text-center">Status</TableHead>
+                      <TableHead className="text-center">Best Score (Iter)</TableHead>
+                      <TableHead className="text-center">Plateau At</TableHead>
+                      <TableHead className="text-center">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {diagnosticData.results.map((result, idx) => (
-                      <TableRow key={idx}>
-                        <TableCell className="font-medium">{result.subCategory}</TableCell>
-                        <TableCell className="text-center">
-                          {result.originalScore?.toFixed(2) || 'N/A'}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {result.variantScore?.toFixed(2) || 'N/A'}
-                        </TableCell>
-                        <TableCell className={`text-center font-semibold ${getDeltaColor(result.delta)}`}>
-                          {result.delta !== null ? (result.delta > 0 ? '+' : '') + result.delta.toFixed(2) : 'N/A'}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {getStatusBadge(result.status)}
-                        </TableCell>
-                      </TableRow>
+                      <Collapsible key={idx} asChild>
+                        <>
+                          <TableRow>
+                            <TableCell className="font-medium">
+                              <strong>{result.subCategory}</strong> × {result.derivative}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {getStatusBadge(result.status)}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {result.bestScore?.toFixed(2)} (Iter {result.bestIteration})
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {result.plateauAt ? `Iter ${result.plateauAt}` : 'N/A'}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <CollapsibleTrigger asChild>
+                                <Button variant="ghost" size="sm">
+                                  <ChevronDown className="w-4 h-4" />
+                                </Button>
+                              </CollapsibleTrigger>
+                            </TableCell>
+                          </TableRow>
+                          <CollapsibleContent asChild>
+                            <TableRow>
+                              <TableCell colSpan={5}>
+                                <div className="p-4 bg-muted/50 rounded-lg">
+                                  <h4 className="font-semibold mb-2">Iteration Details:</h4>
+                                  <Table>
+                                    <TableHeader>
+                                      <TableRow>
+                                        <TableHead>Iter</TableHead>
+                                        <TableHead>Score</TableHead>
+                                        <TableHead>Delta</TableHead>
+                                        <TableHead>Preservation</TableHead>
+                                        <TableHead>Aesthetic</TableHead>
+                                        <TableHead>Technical</TableHead>
+                                        <TableHead>Theme</TableHead>
+                                      </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                      {result.iterations.map((iter) => (
+                                        <TableRow key={iter.iterationNumber}>
+                                          <TableCell>{iter.iterationNumber}</TableCell>
+                                          <TableCell className="font-semibold">{iter.score.toFixed(2)}</TableCell>
+                                          <TableCell className={`font-semibold ${getDeltaColor(iter.delta)}`}>
+                                            {iter.delta > 0 ? '+' : ''}{iter.delta.toFixed(2)}
+                                          </TableCell>
+                                          <TableCell>{iter.identity_preservation.toFixed(1)}</TableCell>
+                                          <TableCell>{iter.aesthetic_appeal.toFixed(1)}</TableCell>
+                                          <TableCell>{iter.technical_quality.toFixed(1)}</TableCell>
+                                          <TableCell>{iter.theme_relevance.toFixed(1)}</TableCell>
+                                        </TableRow>
+                                      ))}
+                                    </TableBody>
+                                  </Table>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          </CollapsibleContent>
+                        </>
+                      </Collapsible>
                     ))}
                   </TableBody>
                 </Table>
@@ -345,16 +479,23 @@ const AdminDiagnostics = () => {
               <CheckCircle2 className="h-4 w-4" />
               <AlertTitle>💡 Recommendations</AlertTitle>
               <AlertDescription>
-                {diagnosticData.summary.regression > 0 ? (
-                  <p>
-                    The problem is not isolated to "Background". {diagnosticData.summary.regression} sub-categories show regressions.
-                    Consider implementing a <strong>global improvement</strong> to generation prompts.
-                  </p>
-                ) : (
-                  <p>
-                    Excellent! All sub-categories show improvements. The current prompt strategy is working well.
-                  </p>
-                )}
+                <ul className="list-disc list-inside space-y-1 mt-2">
+                  {diagnosticData.summary.regressing > 0 && (
+                    <li className="text-red-600">
+                      ⚠️ {diagnosticData.summary.regressing} combinations show regressions → Review intensityMatrix
+                    </li>
+                  )}
+                  {diagnosticData.summary.plateau > 0 && (
+                    <li className="text-yellow-600">
+                      ⚠️ {diagnosticData.summary.plateau} combinations plateau early → Consider increasing modifications for later iterations
+                    </li>
+                  )}
+                  {diagnosticData.summary.improving > diagnosticData.summary.totalCombinations * 0.6 && (
+                    <li className="text-green-600">
+                      ✅ Good calibration: {Math.round(diagnosticData.summary.improving / diagnosticData.summary.totalCombinations * 100)}% combinations still improving at iteration 5
+                    </li>
+                  )}
+                </ul>
               </AlertDescription>
             </Alert>
           </>
