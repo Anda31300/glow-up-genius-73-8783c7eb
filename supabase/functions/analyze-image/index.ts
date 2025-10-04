@@ -269,9 +269,18 @@ serve(async (req) => {
     }
 
     // NOW check credits (only for non-cached and non-backfill analysis)
-    const isAdmin = profile.role === 'admin';
+    // 🔐 DEFINITIVE FIX: Check admin status using has_role RPC (not profile.role)
+    const { data: isAdminData, error: roleError } = await supabase.rpc('has_role', {
+      _user_id: user.id,
+      _role: 'admin'
+    });
+    
+    const isAdmin = isAdminData === true;
+    if (roleError) {
+      console.error('[analyze-image] Role check error:', roleError);
+    }
     const isFreemium = profile.subscription_status === 'freemium';
-    console.log('[analyze-image] User role:', profile.role, 'isAdmin:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
+    console.log('[analyze-image] Admin check:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
     
     if (!isBackfill && !isAdmin && isFreemium && profile.credits < 1) {
       const remainingCredits = profile.credits;

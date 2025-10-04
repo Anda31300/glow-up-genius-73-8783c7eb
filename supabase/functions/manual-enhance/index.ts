@@ -52,7 +52,18 @@ serve(async (req) => {
     }
 
     // Check credits (admin has unlimited)
-    const isAdmin = profile.role === 'admin';
+    // 🔐 DEFINITIVE FIX: Check admin status using has_role RPC (not profile.role)
+    const { data: isAdminData, error: roleError } = await supabase.rpc('has_role', {
+      _user_id: user.id,
+      _role: 'admin'
+    });
+    
+    const isAdmin = isAdminData === true;
+    if (roleError) {
+      console.error('[manual-enhance] Role check error:', roleError);
+    }
+    console.log('[manual-enhance] Admin check:', isAdmin, 'credits:', profile.credits);
+    
     if (!isAdmin && profile.credits < 15) {
       return new Response(
         JSON.stringify({ error: 'Insufficient credits. Please purchase more credits or upgrade your plan.' }),

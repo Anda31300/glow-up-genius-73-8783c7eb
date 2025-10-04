@@ -84,9 +84,17 @@ serve(async (req) => {
       );
     }
 
-    // Check credits (admin has unlimited, all others need 10 credits per enhancement)
-    const isAdmin = profile.role === 'admin';
-    console.log('[enhance-image] User role:', profile.role, 'isAdmin:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
+    // 🔐 DEFINITIVE FIX: Check admin status using has_role RPC (not profile.role)
+    const { data: isAdminData, error: roleError } = await supabase.rpc('has_role', {
+      _user_id: user.id,
+      _role: 'admin'
+    });
+    
+    const isAdmin = isAdminData === true;
+    if (roleError) {
+      console.error('[enhance-image] Role check error:', roleError);
+    }
+    console.log('[enhance-image] Admin check:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
     
     const creditsNeeded = 10; // Always 10 credits per enhancement (regardless of iteration)
     if (!isAdmin && profile.credits < creditsNeeded) {
@@ -770,26 +778,34 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
-    // Helper function to generate a single image with simple retry
+    // 🔥 DEFINITIVE FIX: Helper function with IMAGE_SAFETY handling
     const generateSingleImage = async (
       modelType: 'nano_banana' | 'qwen_edit',
       attemptNum: number,
-      maxRetries: number = 1
+      maxRetries: number = 1,
+      useSafePrompt: boolean = false
     ): Promise<{ name: string; imageUrl: string; model: string } | null> => {
       
       for (let retry = 0; retry <= maxRetries; retry++) {
         if (retry > 0) {
-          console.log(`Retry ${retry}/${maxRetries} for ${modelType} attempt ${attemptNum}`);
+          console.log(`Retry ${retry}/${maxRetries} for ${modelType} attempt ${attemptNum}${useSafePrompt ? ' (safe-edit mode)' : ''}`);
         }
         
-        console.log(`Starting ${modelType} generation ${attemptNum}...`);
+        console.log(`Starting ${modelType} generation ${attemptNum}${useSafePrompt ? ' (safe-edit mode)' : ''}...`);
+        
+        // 🛡️ Safe-edit prompt for IMAGE_SAFETY retry
+        const promptToUse = useSafePrompt 
+          ? fullPrompt.replace(/audacieux|audace|dramatique|intense|spectaculaire/gi, 'subtil')
+              .replace(/\+\s*(\d+)%/g, (_, num) => `+${Math.floor(parseInt(num) * 0.6)}%`)
+              + '\n\n⚠️ IMPORTANT: Apply only conservative, subtle edits. Preserve the original image as much as possible.'
+          : fullPrompt;
         
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => {
             console.error(`${modelType} ${attemptNum} timeout after 90s`);
             controller.abort();
-          }, 90000); // 90s pour génération d'images complexes
+          }, 90000);
           
           const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
             method: 'POST',
@@ -803,12 +819,12 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
                 {
                   role: 'user',
                   content: [
-                    { type: 'text', text: fullPrompt },
+                    { type: 'text', text: promptToUse },
                     { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
                   ]
                 }
               ],
-              modalities: ['image', 'text'] // TOUJOURS inclure pour forcer la génération d'image
+              modalities: ['image', 'text']
             }),
             signal: controller.signal,
           });
@@ -847,21 +863,31 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           }
           
           if (!imageUrl) {
-            // Logger la réponse COMPLÈTE pour diagnostic
+            // 🔥 DEFINITIVE FIX: Check for IMAGE_SAFETY and retry with safe-edit prompt
+            const nativeFinishReason = aiData.choices?.[0]?.finish_reason || aiData.choices?.[0]?.native_finish_reason;
+            const isImageSafety = nativeFinishReason === 'IMAGE_SAFETY';
+            
             console.error(`No image in response for ${modelType} ${attemptNum}.`);
-            console.error('Full API response:', JSON.stringify(aiData, null, 2));
+            console.error('Native finish reason:', nativeFinishReason);
             console.error('Response structure:', {
               hasChoices: !!aiData.choices,
               choicesLength: aiData.choices?.length,
               hasMessage: !!aiData.choices?.[0]?.message,
               hasImages: !!aiData.choices?.[0]?.message?.images,
               hasContent: !!aiData.choices?.[0]?.message?.content,
-              messageKeys: aiData.choices?.[0]?.message ? Object.keys(aiData.choices[0].message) : [],
-              textResponse: aiData.choices?.[0]?.message?.content
+              finishReason: nativeFinishReason
             });
             
+            // Si IMAGE_SAFETY et pas encore en mode safe, réessayer avec prompt conservateur
+            if (isImageSafety && !useSafePrompt && retry < maxRetries) {
+              console.log(`[IMAGE_SAFETY] Retrying ${modelType} ${attemptNum} with safe-edit prompt...`);
+              await new Promise(resolve => setTimeout(resolve, 2000));
+              // Recursive call with safe prompt
+              return generateSingleImage(modelType, attemptNum, 1, true);
+            }
+            
             if (retry < maxRetries) {
-              await new Promise(resolve => setTimeout(resolve, 2000)); // Augmenté à 2s
+              await new Promise(resolve => setTimeout(resolve, 2000));
               continue;
             }
             return null;
