@@ -85,10 +85,10 @@ function normalizeAIResponse(
   }
   // ⚪ NORMAL
   else {
-    preservationWeight = 0.40;
-    aestheticWeight = 0.25;
+    preservationWeight = 0.35;
+    aestheticWeight = 0.30;
     technicalWeight = 0.20;
-    console.log('[analyze-image] ⚪ MODE NORMAL - Poids: P:40% A:25% T:20% Th:15%');
+    console.log('[analyze-image] ⚪ MODE NORMAL - Poids: P:35% A:30% T:20% Th:15%');
   }
   
   let finalScoreRecalculated: number | null = null;
