@@ -92,10 +92,10 @@ const AdminDiagnostics = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      // 🔧 PHASE 4: Limit to 50 jobs for SQL optimization
+      // 🔧 PHASE 4: Limit to 50 jobs for SQL optimization + exclude large state column
       const { data: jobs, error } = await (supabase as any)
         .from('diagnostic_jobs')
-        .select('*')
+        .select('id, user_id, status, category, language, progress_current, progress_total, error_message, created_at, updated_at')
         .eq('user_id', session.user.id)
         .order('created_at', { ascending: false })
         .limit(50);
