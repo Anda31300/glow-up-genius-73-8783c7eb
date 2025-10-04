@@ -612,14 +612,70 @@ export const EnhancementFlow = ({
     setAnalyzing(true);
     try {
       // Récupérer les scores pré-calculés de la variante sélectionnée
-      const preCalculatedScores = variantScores.get(variantIndex);
+      let preCalculatedScores = variantScores.get(variantIndex);
       
-      if (!preCalculatedScores) {
-        console.error("❌ No pre-calculated scores found for variant", variantIndex);
-        throw new Error("Pre-calculated scores not found");
+      // ✅ ANALYSE À LA DEMANDE si le score est manquant ou invalide
+      if (!preCalculatedScores || typeof (preCalculatedScores.final_score ?? preCalculatedScores.score) !== 'number') {
+        console.warn(`⚠️ Score manquant pour variante ${variantIndex}, analyse à la demande...`);
+        
+        try {
+          // Convertir URL -> base64 pour l'analyse
+          const toBase64FromUrl = async (url: string) => {
+            const response = await fetch(url);
+            const blob = await response.blob();
+            return await blobToResizedBase64(blob, 1280, 0.9);
+          };
+          
+          const variantImageBase64 = image.url.startsWith('data:') 
+            ? image.url.split(',')[1]
+            : await toBase64FromUrl(image.url);
+          
+          const originalImageBase64 = originalImageUrl.startsWith('data:')
+            ? originalImageUrl.split(',')[1]
+            : await toBase64FromUrl(originalImageUrl);
+          
+          // Appel analyze-image
+          const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
+            body: {
+              imageBase64: variantImageBase64,
+              originalImageBase64,
+              category,
+              subCategory,
+              derivatives: [],
+              language,
+              isRecoveryMode: false,
+              isBreakthroughMode: false,
+              breakthroughLevel: null
+            }
+          });
+          
+          if (analysisError) {
+            console.error("[selectImage] Échec de l'analyse à la demande:", analysisError);
+            toast.error(language === 'fr' 
+              ? "Impossible d'analyser cette variante. Veuillez en choisir une autre." 
+              : "Unable to analyze this variant. Please choose another one."
+            );
+            setAnalyzing(false);
+            return;
+          }
+          
+          // Mettre à jour variantScores avec le résultat
+          preCalculatedScores = analysisData;
+          setVariantScores(prev => new Map(prev).set(variantIndex, analysisData));
+          console.log("✅ Analyse à la demande réussie:", analysisData);
+          
+        } catch (onDemandError) {
+          console.error("[selectImage] Erreur lors de l'analyse à la demande:", onDemandError);
+          toast.error(language === 'fr' 
+            ? "Une erreur s'est produite. Veuillez réessayer." 
+            : "An error occurred. Please try again."
+          );
+          setAnalyzing(false);
+          return;
+        }
+      } else {
+        console.log("✅ Using pre-calculated scores:", preCalculatedScores);
       }
-
-      console.log("✅ Using pre-calculated scores:", preCalculatedScores);
     
       // Utiliser les scores pré-calculés (garantit la cohérence avec le score affiché dans le cercle)
       const newScore = getVariantScore(preCalculatedScores);
@@ -1121,11 +1177,25 @@ export const EnhancementFlow = ({
   const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;
 
   // Vérifier si les scores des variantes sont prêts pour l'affichage
-  const scoresReady = enhancedImages.length > 0 && 
+  // ✅ Robustesse : vérifier les scores inline OU dans variantScores
+  const hasInlineScores = enhancedImages.length > 0 && 
     enhancedImages.every(img => {
       const inlineScore = (img as any)?.scores?.final_score ?? (img as any)?.scores?.score;
       return typeof inlineScore === 'number';
     });
+  
+  const hasVariantScores = variantScores.size >= enhancedImages.length || 
+    (variantScores.size > 0 && Array.from(variantScores.values()).some(s => s && typeof (s.final_score ?? s.score) === 'number'));
+  
+  const scoresReady = enhancedImages.length > 0 && (hasInlineScores || hasVariantScores);
+  
+  console.log('[EnhancementFlow] Scores ready check:', {
+    enhancedImagesCount: enhancedImages.length,
+    hasInlineScores,
+    variantScoresSize: variantScores.size,
+    hasVariantScores,
+    scoresReady
+  });
 
   // If required props are missing, show error
   if (!hasRequiredProps) {
@@ -1254,7 +1324,7 @@ export const EnhancementFlow = ({
         </Card>
       )}
 
-      {!scoresReady && enhancedImages.length > 0 && (
+      {!scoresReady && enhancedImages.length > 0 && variantScores.size === 0 && (
         <Card className="p-6">
           <div className="flex items-center justify-center gap-3 p-6 bg-muted/30 rounded-lg">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />
