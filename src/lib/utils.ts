@@ -44,3 +44,36 @@ export function sanitizeAiText(text: string | undefined | null): string {
   
   return cleaned;
 }
+
+/**
+ * Format AI-generated summary text into a numbered list
+ * Expected format: "1. Item one 2. Item two 3. Item three"
+ * Or line-separated: "1. Item\n2. Item\n3. Item"
+ * Returns array of summary items (max 3)
+ */
+export function formatSummary(summary: string | undefined | null): string[] {
+  if (!summary) return [];
+  
+  // Clean the text first
+  const cleaned = sanitizeAiText(summary);
+  
+  // Try to split by numbered format (1., 2., 3., etc.)
+  const numberedRegex = /\d+\.\s*([^.\n]+)/g;
+  const matches = [...cleaned.matchAll(numberedRegex)];
+  
+  if (matches.length > 0) {
+    return matches
+      .map(match => match[1].trim())
+      .filter(item => item.length > 0)
+      .slice(0, 3); // Max 3 items
+  }
+  
+  // Fallback: try to split by newlines or sentences
+  const sentences = cleaned
+    .split(/[.\n]/)
+    .map(s => s.trim())
+    .filter(s => s.length > 10 && s.length < 100) // Reasonable length
+    .slice(0, 3);
+  
+  return sentences;
+}

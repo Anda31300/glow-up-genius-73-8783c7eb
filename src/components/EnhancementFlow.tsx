@@ -33,6 +33,8 @@ import { translations } from "@/lib/translations";
 import { sanitizeAiText } from "@/lib/utils";
 import { ZoneVisualization } from "@/components/ZoneVisualization";
 import { VariantCarousel } from "@/components/VariantCarousel";
+import { EnhancementModeDialog } from "./EnhancementModeDialog";
+import { SuccessConfirmationDialog } from "./SuccessConfirmationDialog";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -119,16 +121,33 @@ export const EnhancementFlow = ({
   const [iterationLogs, setIterationLogs] = useState<IterationLog[]>([]);
   const [preservationReducedOnce, setPreservationReducedOnce] = useState(false);
   const [isBreakthroughMode, setIsBreakthroughMode] = useState(false); // 🚀 Track breakthrough mode for scoring
+  
+  // New states for enhancement mode system
+  const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(null);
+  const [showModeDialog, setShowModeDialog] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
 
   const MAX_ITERATIONS = 5;
 
   // Auto-start enhancement if requested
   useEffect(() => {
     if (autoStart && hasRequiredProps && !enhancing && iterationCount === 0 && enhancedImages.length === 0) {
-      console.log('[EnhancementFlow] Auto-starting enhancement with:', { historyId, category, subCategory });
-      generateEnhancements();
+      console.log('[EnhancementFlow] Auto-starting - showing mode dialog');
+      setShowModeDialog(true);
     }
   }, [autoStart, hasRequiredProps]);
+
+  // Handle mode selection
+  const handleModeSelect = (mode: 'intense' | 'balanced' | 'subtle') => {
+    console.log('[EnhancementFlow] Mode selected:', mode);
+    setEnhancementMode(mode);
+    setShowModeDialog(false);
+    // Start enhancement after mode selection
+    setTimeout(() => {
+      generateEnhancements(mode);
+    }, 100);
+  };
 
   // Resize helper for faster uploads and faster AI processing
   const blobToResizedBase64 = async (blob: Blob, maxDim = 1280, quality = 0.92): Promise<string> => {
@@ -158,7 +177,12 @@ export const EnhancementFlow = ({
   };
 
 
-  const generateEnhancements = async () => {
+  const generateEnhancements = async (modeOverride?: 'intense' | 'balanced' | 'subtle') => {
+    const activeMode = modeOverride || enhancementMode;
+    if (!activeMode) {
+      console.error('[EnhancementFlow] No enhancement mode set');
+      return;
+    }
     // Check credits BEFORE starting (get fresh profile data)
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
@@ -259,7 +283,7 @@ export const EnhancementFlow = ({
         
         // Déterminer le niveau maximal de percée
         const breakthroughLevels = breakthroughGoals.map(g => g.breakthroughLevel).filter(Boolean);
-        const breakthroughLevel = breakthroughLevels.includes('hard') ? 'hard' 
+        const breakthroughLevel = breakthroughLevels.includes('intense') ? 'intense' 
           : breakthroughLevels.includes('medium') ? 'medium' 
           : breakthroughLevels.includes('soft') ? 'soft' 
           : null;
@@ -338,7 +362,8 @@ export const EnhancementFlow = ({
             isFirstIteration,
             selectedModel,
             historyId,
-            language
+            language,
+            enhancementMode: activeMode
           })
         }
       );
@@ -474,7 +499,7 @@ export const EnhancementFlow = ({
                         // Récupérer les flags depuis adaptiveGoals
                         const breakthroughGoals = adaptiveGoals?.filter(g => g.isBreakthroughMode === true) || [];
                         const breakthroughLevels = breakthroughGoals.map(g => g.breakthroughLevel).filter(Boolean);
-                        const breakthroughLevel = breakthroughLevels.includes('hard') ? 'hard' 
+                        const breakthroughLevel = breakthroughLevels.includes('intense') ? 'intense' 
                           : breakthroughLevels.includes('medium') ? 'medium' 
                           : breakthroughLevels.includes('soft') ? 'soft' 
                           : null;
@@ -686,6 +711,32 @@ export const EnhancementFlow = ({
         console.error("Error generating summary:", summaryError);
       } else {
         console.log("Improvements summary generated:", improvementsSummary);
+      }
+
+      // ✅ Check gain and show success dialog if threshold met
+      const factorScores = [newTheme, newTechnical, newAesthetic, newPreservation].filter(s => s !== undefined) as number[];
+      const avgScore = factorScores.length > 0 
+        ? factorScores.reduce((sum, s) => sum + s, 0) / factorScores.length
+        : newScore;
+      const totalGain = avgScore - originalScore;
+      
+      const mode = enhancementMode || 'balanced'; // fallback to balanced
+      const thresholds = {
+        intense: 2.5,
+        balanced: 2.0,
+        subtle: 1.5
+      };
+      const threshold = thresholds[mode];
+      
+      if (totalGain >= threshold && iterationCount > 0) {
+        console.log(`[EnhancementFlow] Gain threshold met: ${totalGain.toFixed(1)} >= ${threshold}. Showing success dialog.`);
+        setSuccessDialogData({
+          gain: totalGain,
+          summary: improvementsSummary || currentExplanation || ""
+        });
+        setShowSuccessDialog(true);
+        setAnalyzing(false);
+        return; // Exit early, wait for user decision
       }
 
       // Update history (robust, without large payloads)
@@ -1232,20 +1283,21 @@ export const EnhancementFlow = ({
               
               {/* ZoneVisualization */}
               {iterationCount > 0 && (
-                <ZoneVisualization
-                  currentScore={currentScore}
-                  currentTheme={currentTheme}
-                  currentTechnical={currentTechnical}
-                  currentAesthetic={currentAesthetic}
-                  currentPreservation={currentPreservation}
-                  goals={currentIterationFocus || []}
-                />
+              <ZoneVisualization
+                currentScore={currentScore}
+                originalScore={originalScore}
+                currentTheme={currentTheme}
+                currentTechnical={currentTechnical}
+                currentAesthetic={currentAesthetic}
+                currentPreservation={currentPreservation}
+                goals={currentIterationFocus || []}
+              />
               )}
               
               {/* Boutons d'action */}
               {canContinue && (
                 <Button
-                  onClick={generateEnhancements}
+                  onClick={() => generateEnhancements()}
                   disabled={enhancing}
                   className="w-full gradient-hero text-white"
                 >

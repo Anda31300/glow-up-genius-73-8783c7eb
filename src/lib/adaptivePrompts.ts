@@ -32,7 +32,7 @@ export interface AdaptiveGoal {
   projectedIterations?: number; // Estimation du nombre d'itérations nécessaires
   isRecoveryMode?: boolean; // 🔥 FLAG pour mode recovery (régression forte)
   isBreakthroughMode?: boolean; // 🚀 FLAG pour mode percée (stagnation)
-  breakthroughLevel?: 'soft' | 'medium' | 'hard'; // 🎯 Niveau de percée
+  breakthroughLevel?: 'soft' | 'medium' | 'intense'; // 🎯 Niveau de percée
 }
 
 export interface IterationLog {
@@ -100,21 +100,21 @@ function detectBreakthroughLevel(
   zone: keyof typeof ZONE_COLORS, 
   totalRecentGain: number, 
   iterations: number
-): 'soft' | 'medium' | 'hard' | null {
+): 'soft' | 'medium' | 'intense' | null {
   if (iterations < 2) return null; // Pas assez d'itérations
   
   // Seuils progressifs par zone (ajustés pour progression stable)
   const thresholds = {
-    blue: { soft: 0.20, medium: 0.12, hard: 0.08 },
-    green: { soft: 0.35, medium: 0.22, hard: 0.15 },
-    yellow: { soft: 0.40, medium: 0.25, hard: 0.12 }, // ✅ Seuils plus stricts pour éviter HARD trop tôt
-    orange: { soft: 0.55, medium: 0.38, hard: 0.25 },
-    red: { soft: 0.65, medium: 0.45, hard: 0.30 }
+    blue: { soft: 0.20, medium: 0.12, intense: 0.08 },
+    green: { soft: 0.35, medium: 0.22, intense: 0.15 },
+    yellow: { soft: 0.40, medium: 0.25, intense: 0.12 }, // ✅ Seuils plus stricts pour éviter INTENSE trop tôt
+    orange: { soft: 0.55, medium: 0.38, intense: 0.25 },
+    red: { soft: 0.65, medium: 0.45, intense: 0.30 }
   };
   
   const t = thresholds[zone] || thresholds.yellow;
   
-  if (totalRecentGain < t.hard) return 'hard';
+  if (totalRecentGain < t.intense) return 'intense';
   if (totalRecentGain < t.medium) return 'medium';
   if (totalRecentGain < t.soft) return 'soft';
   return null;
@@ -252,10 +252,10 @@ export function calculateAdaptiveGoal(
     };
     const breakthroughTarget = Math.min(current + targetMap[breakthroughLevel], ABSOLUTE_CEILING);
     
-    // 🛡️ PRUDENT CEILING : Si on est proche du plafond de zone ET en mode HARD, on freine
+    // 🛡️ PRUDENT CEILING : Si on est proche du plafond de zone ET en mode INTENSE, on freine
     let finalGoal = breakthroughTarget;
     const distanceToNextZone = zoneInfo.max - current;
-    if (breakthroughLevel === 'hard' && distanceToNextZone < 0.5) {
+    if (breakthroughLevel === 'intense' && distanceToNextZone < 0.5) {
       // On réduit l'objectif pour éviter de dépasser le plafond de zone
       const prudentTarget = current + (distanceToNextZone * 0.7); // 70% de la distance restante
       finalGoal = Math.min(breakthroughTarget, prudentTarget);
@@ -549,7 +549,7 @@ export function generateDynamicPrompt(
   // ========== DÉTECTION DES MODES DEPUIS LES GOALS ==========
   const hasBreakthrough = goals.some(g => g.isBreakthroughMode === true);
   const breakthroughLevels = goals.filter(g => g.isBreakthroughMode).map(g => g.breakthroughLevel);
-  const maxBreakthroughLevel = breakthroughLevels.includes('hard') ? 'hard' 
+  const maxBreakthroughLevel = breakthroughLevels.includes('intense') ? 'intense' 
     : breakthroughLevels.includes('medium') ? 'medium' 
     : breakthroughLevels.includes('soft') ? 'soft' 
     : null;
@@ -576,9 +576,9 @@ export function generateDynamicPrompt(
   }
   // PRIORITÉ 2 : MODE PERCÉE SEUL (par niveau)
   else if (hasBreakthrough && maxBreakthroughLevel) {
-    const levelEmojis = { soft: '🟢', medium: '🟡', hard: '🔴' };
-    const levelNames = { soft: 'DOUCE', medium: 'MODÉRÉE', hard: 'INTENSE' };
-    const levelNamesEN = { soft: 'SOFT', medium: 'MODERATE', hard: 'INTENSE' };
+    const levelEmojis = { soft: '🟢', medium: '🟡', intense: '🔴' };
+    const levelNames = { soft: 'DOUCE', medium: 'MODÉRÉE', intense: 'INTENSE' };
+    const levelNamesEN = { soft: 'SOFT', medium: 'MODERATE', intense: 'INTENSE' };
     
     const emoji = levelEmojis[maxBreakthroughLevel];
     const levelName = language === 'fr' ? levelNames[maxBreakthroughLevel] : levelNamesEN[maxBreakthroughLevel];
@@ -589,7 +589,7 @@ export function generateDynamicPrompt(
       : `\n${emoji} ⚡ ${levelName} BREAKTHROUGH MODE ⚡ ${emoji}\n\n` +
         `STAGNATION DETECTED - Creative adjustments required\n\n`;
     
-    if (maxBreakthroughLevel === 'hard') {
+    if (maxBreakthroughLevel === 'intense') {
       prompt += language === 'fr'
         ? `🔴 PERCÉE INTENSE :\n` +
           `• Transformations audacieuses (pas de micro-ajustements)\n` +

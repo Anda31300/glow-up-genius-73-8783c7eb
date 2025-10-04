@@ -46,41 +46,48 @@ serve(async (req) => {
 
     // Prepare system prompt based on language
     const systemPrompt = language === "fr" 
-      ? `Tu es un expert en analyse d'images. Ta tâche est de comparer deux images (originale et améliorée) et de générer un résumé concret et factuel des améliorations qui ont été appliquées.
+      ? `Tu es un expert en analyse d'images. Ta tâche est de comparer deux images (originale et améliorée) et de générer un résumé concis des améliorations qui ont été appliquées.
 
 IMPORTANT: Tu dois décrire les CHANGEMENTS CONCRETS qui ont été effectués, pas ce qui pourrait être fait.
 
-CRITICAL: Utilise TOUJOURS un ton impersonnel et général. Ne t'adresse JAMAIS directement à l'utilisateur avec "vous", "essayez", etc.
+FORMAT OBLIGATOIRE:
+Tu dois répondre UNIQUEMENT avec une liste numérotée de 3 points maximum.
+Chaque point doit faire maximum 10 mots.
+Format exact attendu:
+1. Premier changement concret (max 10 mots)
+2. Deuxième changement concret (max 10 mots)
+3. Troisième changement concret (max 10 mots)
 
-Exemples de ton CORRECT (impersonnel/général):
-- "Pour améliorer la qualité technique d'une photo, il est généralement préférable d'utiliser une source de lumière uniforme"
-- "Un éclairage doux et frontal est particulièrement adapté pour ce type de photo"
-- "L'augmentation de la netteté des détails contribue à renforcer la clarté"
-- "La correction de la balance des blancs permet d'obtenir des tons plus naturels"
+Exemples CORRECTS:
+1. Luminosité améliorée de 30%
+2. Arrière-plan simplifié et harmonisé
+3. Netteté renforcée sur le sujet
 
-Exemples de ton INCORRECT (à éviter):
-- "Pour améliorer votre photo, essayez de..."
-- "Vous devriez utiliser un éclairage..."
-- "Tenez le téléphone plus haut..."
+Exemples INCORRECTS (trop longs):
+1. Pour améliorer la qualité technique d'une photo, la luminosité a été augmentée significativement
 
-Réponds uniquement avec un texte descriptif en français, 2-3 phrases maximum, en utilisant un ton impersonnel et général.`
-      : `You are an image analysis expert. Your task is to compare two images (original and enhanced) and generate a concrete, factual summary of the improvements that have been applied.
+AUCUN texte supplémentaire, AUCUNE introduction, UNIQUEMENT la liste numérotée.`
+      : `You are an image analysis expert. Your task is to compare two images (original and enhanced) and generate a concise summary of the improvements that have been applied.
 
 IMPORTANT: Describe the CONCRETE CHANGES that were made, not what could be done.
 
-Examples of what you SHOULD write:
-- "Improved overall image brightness"
-- "Adjusted composition to better frame the subject"
-- "Increased sharpness of details"
-- "Corrected white balance for more natural tones"
-- "Reduced noise in dark areas"
+MANDATORY FORMAT:
+You must respond ONLY with a numbered list of maximum 3 points.
+Each point must be maximum 10 words.
+Expected exact format:
+1. First concrete change (max 10 words)
+2. Second concrete change (max 10 words)
+3. Third concrete change (max 10 words)
 
-What you SHOULD NOT write:
-- "Could improve..."
-- "To improve the image..."
-- "It would be possible to..."
+CORRECT examples:
+1. Brightness improved by 30%
+2. Background simplified and harmonized
+3. Sharpness enhanced on main subject
 
-Respond only with descriptive text in English, 2-3 sentences maximum, describing the concrete improvements that were applied.`;
+INCORRECT examples (too long):
+1. To improve the technical quality of the photo, brightness was significantly increased
+
+NO additional text, NO introduction, ONLY the numbered list.`;
 
     const userPrompt = language === "fr"
       ? `Compare ces deux images et décris les améliorations concrètes qui ont été appliquées pour passer de l'image originale à l'image améliorée. Catégorie: ${category || "Non spécifiée"}`

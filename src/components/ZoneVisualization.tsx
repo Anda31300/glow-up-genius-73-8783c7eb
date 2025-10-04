@@ -1,10 +1,10 @@
 import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { AdaptiveGoal, detectZone, getZoneInfo } from "@/lib/adaptivePrompts";
-import { TrendingUp, Target } from "lucide-react";
+import { TrendingUp, Target, Award } from "lucide-react";
 
 interface ZoneVisualizationProps {
   currentScore: number;
+  originalScore?: number;
   currentTheme?: number;
   currentTechnical?: number;
   currentAesthetic?: number;
@@ -14,6 +14,7 @@ interface ZoneVisualizationProps {
 
 export const ZoneVisualization = ({
   currentScore,
+  originalScore,
   currentTheme,
   currentTechnical,
   currentAesthetic,
@@ -36,6 +37,9 @@ export const ZoneVisualization = ({
     ? factorScores.reduce((sum, s) => sum + s, 0) / factorScores.length
     : validScore;
 
+  // Calculer le gain depuis l'original
+  const gainFromOriginal = originalScore ? (avgFactorScore - originalScore) : 0;
+
   // Filtrer les goals critiques et high priority
   const priorityGoals = goals.filter(g => g.priority === 'critical' || g.priority === 'high');
   
@@ -44,17 +48,25 @@ export const ZoneVisualization = ({
     ? Math.round(priorityGoals.reduce((sum, g) => sum + (g.projectedIterations || 0), 0) / priorityGoals.length)
     : 0;
 
-  // Couleurs de la barre de progression par zone
-  const getProgressBarColor = (score: number): string => {
+  // Couleurs par zone pour le curseur
+  const getZoneColor = (score: number): string => {
     if (score < 5) return 'bg-destructive';
     if (score < 6.5) return 'bg-accent';
     if (score < 8) return 'bg-primary';
     if (score < 9.5) return 'bg-secondary';
-    return 'bg-primary';
+    return 'bg-foreground';
   };
 
+  const cursorColor = getZoneColor(avgFactorScore);
+
   return (
-    <Card className="p-6 bg-card/50 backdrop-blur-sm border-border/50">
+    <Card className={`p-6 bg-card/50 backdrop-blur-sm border-2 transition-colors ${
+      zone === 'red' ? 'border-destructive/50' :
+      zone === 'orange' ? 'border-accent/50' :
+      zone === 'yellow' ? 'border-primary/50' :
+      zone === 'green' ? 'border-secondary/50' :
+      'border-foreground/50'
+    }`}>
       {/* En-tête de zone */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
@@ -76,43 +88,59 @@ export const ZoneVisualization = ({
         </div>
       </div>
 
+      {/* Gain depuis l'original */}
+      {originalScore && gainFromOriginal !== 0 && (
+        <div className="mb-4 p-3 bg-primary/10 rounded-lg border border-primary/20 flex items-center gap-2">
+          <Award className="w-5 h-5 text-primary shrink-0" />
+          <p className="text-sm font-medium text-foreground">
+            Gain depuis l'original : <span className="text-primary text-lg">+{gainFromOriginal.toFixed(2)} pts</span>
+          </p>
+        </div>
+      )}
+
       {/* Stratégie */}
-      <div className="mb-4 p-3 bg-muted/30 rounded-lg border border-border/30">
+      <div className={`mb-4 p-3 rounded-lg border ${
+        zone === 'red' ? 'bg-destructive/10 border-destructive/30' :
+        zone === 'orange' ? 'bg-accent/10 border-accent/30' :
+        zone === 'yellow' ? 'bg-primary/10 border-primary/30' :
+        zone === 'green' ? 'bg-secondary/10 border-secondary/30' :
+        'bg-muted/30 border-border/30'
+      }`}>
         <p className="text-sm font-medium text-foreground flex items-center gap-2">
           <Target className="w-4 h-4" />
-          Stratégie : <span className="text-primary">{zoneInfo.strategy}</span>
+          Stratégie : <span className="font-bold">{zoneInfo.strategy}</span>
         </p>
       </div>
 
       {/* Barre de progression visuelle 0-10 */}
       <div className="mb-6">
-        <div className="relative h-8 bg-muted/50 rounded-full overflow-hidden border border-border/30">
+        <div className="relative h-10 bg-muted/50 rounded-full overflow-hidden border-2 border-border/30">
           {/* Segments de zones en arrière-plan */}
           <div className="absolute inset-0 flex">
-            <div className="w-[50%] bg-destructive/20" />
-            <div className="w-[15%] bg-accent/20" />
-            <div className="w-[15%] bg-primary/20" />
-            <div className="w-[15%] bg-secondary/20" />
-            <div className="w-[5%] bg-foreground/30" />
+            <div className="w-[50%] bg-destructive/30" />
+            <div className="w-[15%] bg-accent/30" />
+            <div className="w-[15%] bg-primary/30" />
+            <div className="w-[15%] bg-secondary/30" />
+            <div className="w-[5%] bg-foreground/20" />
           </div>
           
-          {/* Curseur de score actuel */}
+          {/* Curseur de score actuel - couleur synchronisée avec la zone */}
           <div 
-            className="absolute top-0 bottom-0 w-1 bg-foreground shadow-lg transition-all duration-500"
+            className={`absolute top-0 bottom-0 w-2 ${cursorColor} shadow-xl transition-all duration-500`}
             style={{ left: `${(avgFactorScore / 10) * 100}%` }}
           >
-            <div className="absolute -top-1 -left-2 w-5 h-5 bg-foreground rounded-full border-2 border-background shadow-lg" />
+            <div className={`absolute -top-1 -left-2.5 w-7 h-7 ${cursorColor} rounded-full border-4 border-background shadow-xl animate-pulse`} />
           </div>
         </div>
         
         {/* Légende des zones */}
-        <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-          <span>0</span>
-          <span>5</span>
-          <span>6.5</span>
-          <span>8</span>
-          <span>9.5</span>
-          <span>10</span>
+        <div className="flex justify-between mt-2 px-1">
+          <span className="text-xs font-medium text-destructive">0</span>
+          <span className="text-xs font-medium text-destructive">5</span>
+          <span className="text-xs font-medium text-accent">6.5</span>
+          <span className="text-xs font-medium text-primary">8</span>
+          <span className="text-xs font-medium text-secondary">9.5</span>
+          <span className="text-xs font-medium text-foreground">10</span>
         </div>
       </div>
 
@@ -129,20 +157,31 @@ export const ZoneVisualization = ({
           )}
 
           <div className="space-y-2">
-            <p className="text-sm font-medium text-foreground">Objectifs prioritaires :</p>
+            <p className="text-sm font-medium text-foreground mb-3">Objectifs prioritaires :</p>
             {priorityGoals.map((goal, idx) => (
-              <div key={idx} className="flex items-center justify-between p-2 bg-muted/20 rounded-lg border border-border/20">
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-foreground">{goal.label}</p>
-                  <p className="text-xs text-muted-foreground">{goal.rationale}</p>
-                </div>
-                <div className="text-right ml-4">
-                  <p className="text-sm font-bold text-foreground">
-                    {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {goal.priority === 'critical' ? '🚨 Critique' : '⚡ Haute'}
-                  </p>
+              <div key={idx} className={`p-3 rounded-lg border-2 transition-all ${
+                goal.priority === 'critical' 
+                  ? 'bg-destructive/10 border-destructive/30' 
+                  : 'bg-primary/10 border-primary/30'
+              }`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`text-lg ${goal.priority === 'critical' ? '🚨' : '⚡'}`}>
+                        {goal.priority === 'critical' ? '🚨' : '⚡'}
+                      </span>
+                      <p className="text-sm font-bold text-foreground">{goal.label}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{goal.rationale}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-base font-bold text-foreground whitespace-nowrap">
+                      {goal.current.toFixed(1)} <span className="text-muted-foreground">→</span> {goal.goal.toFixed(1)}
+                    </p>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {goal.priority === 'critical' ? 'Critique' : 'Haute'}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
