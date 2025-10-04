@@ -108,18 +108,37 @@ function normalizeAIResponse(
   };
 }
 
-// 🛡️ PHASE 1: Robust JSON sanitization to prevent parsing errors
+// 🛡️ PHASE 1: Robust JSON sanitization (no negative lookbehind for Deno)
 function sanitizeJSONString(text: string): string {
-  return text
-    // Remove markdown code blocks
+  // Remove markdown code blocks
+  let cleaned = text
     .replace(/```json\s*/g, '')
-    .replace(/```\s*/g, '')
-    // Escape unescaped newlines, carriage returns, tabs
-    .replace(/(?<!\\)\n/g, '\\n')
-    .replace(/(?<!\\)\r/g, '\\r')
-    .replace(/(?<!\\)\t/g, '\\t')
-    // Remove other invalid control characters
-    .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F]/g, '');
+    .replace(/```\s*/g, '');
+  
+  // Character-by-character escape (no lookbehind needed)
+  let result = '';
+  let i = 0;
+  while (i < cleaned.length) {
+    const char = cleaned[i];
+    const prevChar = i > 0 ? cleaned[i - 1] : '';
+    
+    // If \n, \r, \t NOT already escaped, escape them
+    if (char === '\n' && prevChar !== '\\') {
+      result += '\\n';
+    } else if (char === '\r' && prevChar !== '\\') {
+      result += '\\r';
+    } else if (char === '\t' && prevChar !== '\\') {
+      result += '\\t';
+    } else if (char.charCodeAt(0) >= 0 && char.charCodeAt(0) <= 31 && char !== '\n' && char !== '\r' && char !== '\t') {
+      // Remove other control characters
+      continue;
+    } else {
+      result += char;
+    }
+    i++;
+  }
+  
+  return result;
 }
 
 serve(async (req) => {
@@ -439,10 +458,11 @@ Respond in ${language || 'English'} with a JSON object:
     // Call Gemini via Lovable AI
     console.log('Calling Lovable AI Gateway...');
     
+    // STEP 6: 30s timeout protection
     let aiResponse;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 50000); // 50s timeout
+      const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
 
       aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
         method: 'POST',
@@ -516,35 +536,40 @@ Respond in ${language || 'English'} with a JSON object:
     }
     console.log('Content preview:', content.substring(0, 100));
 
-    // Parse JSON response with multiple fallback strategies
+    // STEP 3 & 5: Parse JSON with detailed logging and optimized strategies
     console.log('Parsing JSON response...');
+    console.log('[DEBUG] Raw content (first 500 chars):', content.substring(0, 500));
     
     let rawResult;
     try {
       // Strategy 1: Sanitize then parse
-      rawResult = JSON.parse(sanitizeJSONString(content));
-    } catch (e1) {
+      const sanitized = sanitizeJSONString(content);
+      console.log('[DEBUG] Sanitized content (first 500 chars):', sanitized.substring(0, 500));
+      rawResult = JSON.parse(sanitized);
+    } catch (e1: any) {
+      console.error('[DEBUG] Strategy 1 failed:', e1.message);
       console.log('Direct parse failed, trying JSON extraction...');
       try {
-        // Strategy 2: Extract JSON block, sanitize, parse
+        // Strategy 2: Extract JSON block FIRST, then sanitize, then parse
         const jsonMatch = content.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          rawResult = JSON.parse(sanitizeJSONString(jsonMatch[0]));
-        } else {
+        if (!jsonMatch) {
           throw new Error('No JSON found in content');
         }
-      } catch (e2) {
+        const sanitized = sanitizeJSONString(jsonMatch[0]);
+        console.log('[DEBUG] Strategy 2 - Extracted & sanitized (first 500):', sanitized.substring(0, 500));
+        rawResult = JSON.parse(sanitized);
+      } catch (e2: any) {
+        console.error('[DEBUG] Strategy 2 failed:', e2.message);
         console.log('JSON extraction failed, trying deep sanitization...');
-        // Strategy 3: Remove control chars, extract, sanitize, parse
-        const cleaned = content
-          .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F]/g, '')
-          .match(/\{[\s\S]*\}/)?.[0];
-        
-        if (!cleaned) {
-          throw new Error('Failed to extract valid JSON after sanitization');
+        // Strategy 3: Extract JSON FIRST, THEN sanitize, THEN parse
+        const jsonMatch = content.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) {
+          throw new Error('Failed to extract JSON from content');
         }
         
-        rawResult = JSON.parse(sanitizeJSONString(cleaned));
+        const sanitized = sanitizeJSONString(jsonMatch[0]);
+        console.log('[DEBUG] Strategy 3 - Deep sanitized (first 500):', sanitized.substring(0, 500));
+        rawResult = JSON.parse(sanitized);
       }
     }
     

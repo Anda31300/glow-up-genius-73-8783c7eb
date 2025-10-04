@@ -1189,6 +1189,12 @@ const AdminDiagnostics = () => {
                                     <span className={getDeltaColor(iter.delta)}>
                                       Delta: {iter.delta >= 0 ? '+' : ''}{iter.delta.toFixed(2)}
                                     </span>
+                                    {/* STEP 7: Show fallback badge */}
+                                    {(iter as any).fallback && (
+                                      <Badge variant="outline" className="ml-2 text-yellow-600 border-yellow-600">
+                                        ⚠️ Fallback
+                                      </Badge>
+                                    )}
                                   </div>
                                 ))}
                               </div>

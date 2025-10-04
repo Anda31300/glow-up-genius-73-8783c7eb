@@ -58,6 +58,7 @@ interface IterationResult {
   imageUrl: string;
   score: number;
   delta: number;
+  fallback?: boolean;  // STEP 4: Track if fallback score was used
   analysis: {
     theme_relevance: number;
     technical_quality: number;
@@ -123,12 +124,12 @@ function detectPlateauIteration(iterations: IterationResult[]): number | undefin
   return undefined;
 }
 
-// 🛡️ PHASE 2: Circuit Breaker for Cloudflare 520/503 errors
+// 🛡️ PHASE 2: Circuit Breaker (STEP 2: Reduced from 5 to 2 retries)
 async function analyzeWithRetry(
   supabase: any,
   payload: any,
   authHeader: string,
-  maxRetries = 5
+  maxRetries = 2  // ← STEP 2: Reduced from 5 to 2 for faster failures
 ): Promise<any> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
@@ -435,6 +436,7 @@ serve(async (req) => {
         console.log(`[diagnose-focus] 🎯 Testing: ${category}`);
 
         let originalScore = 5.0; // Fallback score
+        let originalAnalysisFallback = false;
         try {
           const originalAnalysis = await analyzeWithRetry(
             supabase,
@@ -446,18 +448,32 @@ serve(async (req) => {
               language
             },
             authHeader!,
-            5 // 5 retries for initial analysis
+            2 // STEP 2: Reduced to 2 retries
           );
           
           originalScore = originalAnalysis.score;
+          originalAnalysisFallback = originalAnalysis.fallback || false;
           console.log(`[diagnose-focus] Original score: ${originalScore.toFixed(2)}`);
+          
+          // STEP 4: Log fallback if used
+          if (originalAnalysisFallback) {
+            rawLogs.push({
+              timestamp: new Date().toISOString(),
+              level: 'warning',
+              message: 'Original analysis used fallback score',
+              score: originalScore,
+              fallback: true
+            });
+          }
         } catch (error: any) {
           console.error('[diagnose-focus] ⚠️ Initial analysis failed, using fallback score 5.0:', error.message);
+          originalAnalysisFallback = true;
           rawLogs.push({
             type: 'initial_analysis_error',
             error: error.message,
             fallback_score: 5.0,
-            timestamp: new Date().toISOString()
+            timestamp: new Date().toISOString(),
+            fallback: true
           });
           // Continue with fallback score instead of failing entire job
         }
@@ -573,14 +589,28 @@ Apply the intensity parameters specified above while preserving the original com
 
                   const score = analysis.score;
                   const delta = i === 1 ? score - originalScore : score - iterations[i - 2].score;
+                  const isFallback = analysis.fallback || false;
                   
-                  console.log(`[diagnose-focus] ✅ Iter ${i}: ${score.toFixed(2)} (${delta >= 0 ? '+' : ''}${delta.toFixed(2)})`);
+                  console.log(`[diagnose-focus] ✅ Iter ${i}: ${score.toFixed(2)} (${delta >= 0 ? '+' : ''}${delta.toFixed(2)})${isFallback ? ' [FALLBACK]' : ''}`);
+                  
+                  // STEP 4: Log fallback usage
+                  if (isFallback) {
+                    rawLogs.push({
+                      timestamp: new Date().toISOString(),
+                      level: 'warning',
+                      message: `Fallback score used for ${subCategory} × ${derivative} × ${mode} × Iter ${i}`,
+                      score,
+                      fallback: true,
+                      context: { subCategory, derivative, mode, iteration: i }
+                    });
+                  }
                   
                   iterations.push({
                     iterationNumber: i,
                     imageUrl: generatedImageUrl,
                     score,
                     delta,
+                    fallback: isFallback,  // STEP 4: Track fallback status
                     analysis: {
                       theme_relevance: analysis.theme_relevance,
                       technical_quality: analysis.technical_quality,
