@@ -391,10 +391,35 @@ export const EnhancementFlow = ({
       
       if (!reader) throw new Error('No response stream');
 
+      // ✅ WATCHDOG TIMER to detect absence of SSE messages
+      let watchdogTimer: NodeJS.Timeout | null = null;
+      const WATCHDOG_TIMEOUT = 75000; // 75s
+      
+      const resetWatchdog = () => {
+        if (watchdogTimer) clearTimeout(watchdogTimer);
+        watchdogTimer = setTimeout(() => {
+          console.error("[Watchdog] No SSE messages received for 75s, interrupting...");
+          reader.cancel();
+          setEnhancing(false);
+          setGenerationProgress(null);
+          toast.error(language === 'fr' 
+            ? "La génération a pris trop de temps. Veuillez réessayer." 
+            : "Generation took too long. Please try again."
+          );
+        }, WATCHDOG_TIMEOUT);
+      };
+      
+      resetWatchdog();
+
       let buffer = '';
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done) {
+          if (watchdogTimer) clearTimeout(watchdogTimer);
+          break;
+        }
+
+        resetWatchdog(); // Reset watchdog on each message received
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
@@ -406,6 +431,47 @@ export const EnhancementFlow = ({
             
             if (data.type === 'progress') {
               setGenerationProgress({ current: data.current, total: data.total });
+              
+              // ✅ SHOW RETRY MESSAGE if current=0 repeats (heartbeat)
+              if (data.current === 0 && data.message === 'Nouvelle tentative…') {
+                console.log("[SSE] Heartbeat received, new attempt in progress...");
+              }
+            } else if (data.type === 'error') {
+              // ✅ HANDLE STRUCTURED ERROR EVENTS
+              console.error("[SSE] Error received:", data.code, data.error);
+              
+              if (watchdogTimer) clearTimeout(watchdogTimer);
+              setEnhancing(false);
+              setGenerationProgress(null);
+              setCurrentIterationFocus(null);
+              
+              let errorMessage = data.error;
+              if (data.code === 'NO_IMAGE_RETURNED') {
+                errorMessage = language === 'fr' 
+                  ? "Impossible de générer des images pour le moment. Veuillez réessayer." 
+                  : "Unable to generate images at this time. Please try again.";
+              } else if (data.code === 'IMAGE_SAFETY_BLOCKED') {
+                errorMessage = language === 'fr' 
+                  ? "La génération a été bloquée pour des raisons de sécurité. Veuillez réessayer avec une autre image." 
+                  : "Generation was blocked for safety reasons. Please try again with a different image.";
+              } else if (data.code === 'RATE_LIMIT') {
+                errorMessage = language === 'fr' 
+                  ? "Trop de requêtes. Veuillez patienter quelques instants." 
+                  : "Too many requests. Please wait a moment.";
+              } else if (data.code === 'PAYMENT_REQUIRED') {
+                errorMessage = language === 'fr' 
+                  ? "Crédits insuffisants. Veuillez recharger votre compte." 
+                  : "Insufficient credits. Please top up your account.";
+              }
+              
+              toast.error(errorMessage, {
+                action: data.code === 'NO_IMAGE_RETURNED' ? {
+                  label: language === 'fr' ? 'Réessayer' : 'Retry',
+                  onClick: () => generateEnhancements()
+                } : undefined
+              });
+              
+              return; // Stop SSE processing
             } else if (data.type === 'complete') {
               const tempImages = data.enhancedImages;
               setEnhancedImages(tempImages);
@@ -575,12 +641,12 @@ export const EnhancementFlow = ({
                   toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
                 }
               }
-            } else if (data.type === 'error') {
-              throw new Error(data.error);
             }
           }
         }
       }
+      
+      if (watchdogTimer) clearTimeout(watchdogTimer);
     } catch (error: any) {
       console.error('Enhancement error:', error);
       

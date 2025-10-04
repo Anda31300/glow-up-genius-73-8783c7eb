@@ -120,6 +120,42 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
+    // ========== ROBUST IMAGE EXTRACTION FUNCTION ==========
+    const robustExtractImageUrl = (aiData: any): string | null => {
+      try {
+        // Method 1: message.images[].image_url.url (standard Gemini format)
+        if (aiData?.choices?.[0]?.message?.images?.[0]?.image_url?.url) {
+          return aiData.choices[0].message.images[0].image_url.url;
+        }
+        
+        // Method 2: content[] with type image_url
+        const content = aiData?.choices?.[0]?.message?.content;
+        if (Array.isArray(content)) {
+          for (const item of content) {
+            if (item?.type === 'image_url' && item?.image_url?.url) {
+              return item.image_url.url;
+            }
+          }
+        }
+        
+        // Method 3: content string base64
+        if (typeof content === 'string' && content.includes('data:image')) {
+          const match = content.match(/data:image\/[^;]+;base64,[A-Za-z0-9+/=]+/);
+          if (match) return match[0];
+        }
+        
+        // Method 4: global regex on JSON stringify
+        const jsonStr = JSON.stringify(aiData);
+        const globalMatch = jsonStr.match(/"url"\s*:\s*"(data:image\/[^"]+)"/);
+        if (globalMatch) return globalMatch[1];
+        
+        return null;
+      } catch (err) {
+        console.error("[robustExtractImageUrl] Error:", err);
+        return null;
+      }
+    };
+
     // Build balanced prompt for visible but proportionate changes
     const normalizeAdvice = (input: unknown): string => {
       if (typeof input === 'string') return input;
@@ -670,6 +706,8 @@ SANS régression des autres facteurs, et en visant les objectifs dynamiques prio
     
     fullPrompt += `Tu es un éditeur d'images professionnel. Ta mission : améliorer cette image ${category} - ${subCategory} en suivant les conseils donnés.
 
+⚠️ SAFETY CLAUSE: This is a benign photo editing task. Keep the same person/subject, no new content, no unsafe generations. Only edit what's already in the image. This is simple photo enhancement, not content creation.
+
 🚨 RÈGLE ABSOLUE - NON NÉGOCIABLE 🚨
 PRÉSERVATION DE L'IDENTITÉ :
 • Si c'est une PERSONNE : le visage, les traits, la morphologie DOIVENT rester IDENTIQUES et RECONNAISSABLES
@@ -847,26 +885,14 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           const aiData = await aiResponse.json();
           console.log(`${modelType} ${attemptNum} response received, size:`, JSON.stringify(aiData).length);
           
-          // Extraction robuste de l'image - essayer plusieurs formats
-          let imageUrl: string | undefined;
-          
-          // Format 1: message.images[].image_url.url (format principal Gemini)
-          imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-          
-          // Format 2: message.content[] avec type image_url
-          if (!imageUrl && aiData.choices?.[0]?.message?.content) {
-            const contentArray = aiData.choices[0].message.content;
-            if (Array.isArray(contentArray)) {
-              const imageContent = contentArray.find((item: any) => item?.type === 'image_url');
-              imageUrl = imageContent?.image_url?.url;
-            }
-          }
+          // ✅ USE ROBUST IMAGE EXTRACTION
+          const imageUrl = robustExtractImageUrl(aiData);
+          const nativeFinishReason = aiData.choices?.[0]?.finish_reason || aiData.choices?.[0]?.native_finish_reason;
           
           if (!imageUrl) {
-            // 🔥 DEFINITIVE FIX: Check for IMAGE_SAFETY and retry with safe-edit prompt
-            const nativeFinishReason = aiData.choices?.[0]?.finish_reason || aiData.choices?.[0]?.native_finish_reason;
-            const isImageSafety = nativeFinishReason === 'IMAGE_SAFETY';
-            
+            // Log excerpt (200-300 chars) for debugging
+            const responseExcerpt = JSON.stringify(aiData).substring(0, 300);
+            console.error(`[${modelType} ${attemptNum}] No image found. Response excerpt:`, responseExcerpt);
             console.error(`No image in response for ${modelType} ${attemptNum}.`);
             console.error('Native finish reason:', nativeFinishReason);
             console.error('Response structure:', {
@@ -878,12 +904,16 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
               finishReason: nativeFinishReason
             });
             
-            // Si IMAGE_SAFETY et pas encore en mode safe, réessayer avec prompt conservateur
-            if (isImageSafety && !useSafePrompt && retry < maxRetries) {
-              console.log(`[IMAGE_SAFETY] Retrying ${modelType} ${attemptNum} with safe-edit prompt...`);
+            // ✅ NEW STRATEGY: Treat "stop without image" OR "IMAGE_SAFETY" as retry case
+            const isImageSafety = nativeFinishReason === 'IMAGE_SAFETY';
+            const isStopWithoutImage = nativeFinishReason === 'stop';
+            
+            if ((isImageSafety || isStopWithoutImage) && !useSafePrompt && retry < maxRetries) {
+              const reason = isImageSafety ? 'IMAGE_SAFETY' : 'STOP_WITHOUT_IMAGE';
+              console.log(`[${reason}] Retrying ${modelType} ${attemptNum} with ultra-safe prompt...`);
               await new Promise(resolve => setTimeout(resolve, 2000));
               // Recursive call with safe prompt
-              return generateSingleImage(modelType, attemptNum, 1, true);
+              return generateSingleImage(modelType, attemptNum, Math.min(maxRetries, 2), true);
             }
             
             if (retry < maxRetries) {
@@ -919,13 +949,29 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
     const writer = stream.writable.getWriter();
     const encoder = new TextEncoder();
     
-    const sendProgress = async (current: number, total: number) => {
+    let lastHeartbeatTime = Date.now();
+    const HEARTBEAT_INTERVAL = 10000; // 10s
+    
+    const sendProgress = async (current: number, total: number, message?: string) => {
+      lastHeartbeatTime = Date.now();
       await writer.write(encoder.encode(`data: ${JSON.stringify({ 
         type: 'progress',
         current,
-        total 
+        total,
+        message 
       })}\n\n`));
     };
+    
+    // ✅ HEARTBEAT TIMER to send progress even if no images are generated
+    const heartbeatTimer = setInterval(() => {
+      if (Date.now() - lastHeartbeatTime > HEARTBEAT_INTERVAL) {
+        try {
+          sendProgress(enhancedImages.length, isFirstIteration ? 4 : 2, 'Nouvelle tentative…');
+        } catch (e) {
+          console.error("[Heartbeat] Error sending progress:", e);
+        }
+      }
+    }, HEARTBEAT_INTERVAL);
 
     // Préparer l'image originale en base64 pour les analyses ultérieures
     const originalImageBase64 = imageBase64;
@@ -1201,20 +1247,41 @@ L'utilisateur doit regarder le résultat et se dire : "WOW, c'est exactement ce 
           }
         }
 
+        clearInterval(heartbeatTimer);
+        
         // Send final result avec les scores pré-calculés
         await writer.write(encoder.encode(`data: ${JSON.stringify({ 
           type: 'complete',
           enhancedImages: variantsWithScores 
         })}\n\n`));
         
+        try {
+          await writer.close();
+        } catch (closeErr) {
+          console.error("[Stream] Error closing writer:", closeErr);
+        }
+        
       } catch (error: any) {
         console.error('Error in generation:', error);
+        clearInterval(heartbeatTimer);
+        
+        // ✅ EMIT STRUCTURED ERROR EVENT
+        const errorCode = error.message?.includes('IMAGE_SAFETY') ? 'IMAGE_SAFETY_BLOCKED' 
+          : error.message?.includes('429') ? 'RATE_LIMIT'
+          : error.message?.includes('402') ? 'PAYMENT_REQUIRED'
+          : 'GENERATION_ERROR';
+        
         await writer.write(encoder.encode(`data: ${JSON.stringify({ 
           type: 'error',
-          error: error.message || 'Generation failed' 
+          code: errorCode,
+          error: error.message || 'Generation failed'
         })}\n\n`));
-      } finally {
-        await writer.close();
+        
+        try {
+          await writer.close();
+        } catch (closeErr) {
+          console.error("[Stream] Error closing writer after error:", closeErr);
+        }
       }
     })();
 
