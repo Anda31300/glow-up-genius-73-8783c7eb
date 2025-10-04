@@ -213,7 +213,7 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, category, language = 'en', maxIterations = 5 } = await req.json();
+    const { imageBase64, category, language = 'en', maxIterations = 5, resumeFromJobId } = await req.json();
     
     if (!imageBase64 || !category) {
       return new Response(
@@ -256,6 +256,46 @@ serve(async (req) => {
     
     console.log('[diagnose-focus] ✅ Admin user authenticated:', user.id);
     
+    // ================== RESUME MODE CHECK ==================
+    let resumedResults: SubCategoryDerivativeResult[] = [];
+    let resumedCompletedSubCategories: string[] = [];
+    let completedCombinationsSet = new Set<string>();
+    
+    if (resumeFromJobId) {
+      console.log(`[diagnose-focus] 🔄 RESUME MODE: Loading from job ${resumeFromJobId}`);
+      
+      const { data: oldJob, error: oldJobError } = await supabase
+        .from('diagnostic_jobs')
+        .select('results')
+        .eq('id', resumeFromJobId)
+        .single();
+      
+      if (!oldJobError && oldJob && oldJob.results) {
+        const oldResults = oldJob.results;
+        
+        if (oldResults.inProgress && oldResults.partialResults) {
+          resumedResults = oldResults.partialResults;
+          resumedCompletedSubCategories = oldResults.completedSubCategories || [];
+          
+          // Build set of completed combinations: "subCat|deriv|mode"
+          for (const result of resumedResults) {
+            const key = `${result.subCategory}|${result.derivative}|${result.mode}`;
+            completedCombinationsSet.add(key);
+          }
+          
+          console.log(`[diagnose-focus] ✅ Resumed ${resumedResults.length} partial results, ${completedCombinationsSet.size} combinations to skip`);
+        } else if (oldResults.results) {
+          // Fully completed job - load all results
+          resumedResults = oldResults.results;
+          for (const result of resumedResults) {
+            const key = `${result.subCategory}|${result.derivative}|${result.mode}`;
+            completedCombinationsSet.add(key);
+          }
+          console.log(`[diagnose-focus] ✅ Resumed ${resumedResults.length} completed results`);
+        }
+      }
+    }
+    
     // ================== CLEANUP OLD RUNNING JOBS ==================
     // Mark any old "running" jobs for this user as failed (>25 min old)
     const { data: oldJobs } = await supabase
@@ -287,7 +327,7 @@ serve(async (req) => {
     const jobId = crypto.randomUUID();
     const startTime = Date.now();
     
-    const results: SubCategoryDerivativeResult[] = [];
+    const results: SubCategoryDerivativeResult[] = [...resumedResults];
     const rawLogs: any[] = [];
     
     // Calculate total tests with modes
@@ -356,9 +396,9 @@ serve(async (req) => {
         console.log(`[diagnose-focus] Original score: ${originalScore.toFixed(2)}`);
         
         // Step 2: Run diagnostic for each sub-category, derivative, and mode
-        let testCounter = 0;
+        let testCounter = resumedResults.length * validatedMaxIterations; // Start from resumed count
         let consecutiveErrors = 0;
-        const completedSubCategories: string[] = [];
+        const completedSubCategories: string[] = [...resumedCompletedSubCategories];
         let currentSubCategoryDerivativesDone = 0;
 
         for (const subCategory of allSubCategories) {
@@ -366,6 +406,13 @@ serve(async (req) => {
           
           for (const derivative of derivatives) {
             for (const mode of modes) {
+              // Skip if already completed (resume mode)
+              const comboKey = `${subCategory}|${derivative}|${mode}`;
+              if (completedCombinationsSet.has(comboKey)) {
+                console.log(`[diagnose-focus] ⏭️ Skipping completed: ${comboKey}`);
+                continue;
+              }
+              
               // Check timeout
               if (Date.now() - startTime > TIMEOUT_MS) {
                 console.warn('[diagnose-focus] ⏱️ Global timeout reached');
@@ -605,7 +652,8 @@ Apply the intensity parameters specified above while preserving the original com
               regressing,
               avgPlateauIteration: avgPlateauIteration.toFixed(1)
             },
-            rawLogs
+            rawLogs,
+            ...(resumeFromJobId ? { resumed: true, prev_job_id: resumeFromJobId } : {})
           },
           progress_current: testCounter,
           updated_at: new Date().toISOString()

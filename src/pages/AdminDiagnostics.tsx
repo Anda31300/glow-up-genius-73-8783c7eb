@@ -78,8 +78,7 @@ const AdminDiagnostics = () => {
   const [currentSubCategory, setCurrentSubCategory] = useState<string | null>(null);
   const [derivativesDone, setDerivativesDone] = useState(0);
   const [derivativesTotal, setDerivativesTotal] = useState(0);
-  const [lastUpdateTimestamp, setLastUpdateTimestamp] = useState<number | null>(null);
-  const [relaunchAttempts, setRelaunchAttempts] = useState(0);
+  const relaunchAttemptsRef = React.useRef(0);
 
   const loadJobHistory = async () => {
     setLoadingHistory(true);
@@ -122,7 +121,7 @@ const AdminDiagnostics = () => {
         const storedData = localStorage.getItem(`diagnostic_${storedJobId}`);
         if (storedData) {
           const { relaunchAttempts: attempts } = JSON.parse(storedData);
-          setRelaunchAttempts(attempts || 0);
+          relaunchAttemptsRef.current = attempts || 0;
         }
       }
 
@@ -169,7 +168,6 @@ const AdminDiagnostics = () => {
         
         // Restore state
         setJobId(runningJob.id);
-        setLastUpdateTimestamp(Date.now());
         setProgress({
           current: runningJob.progress_current || 0,
           total: runningJob.progress_total || 0
@@ -189,7 +187,7 @@ const AdminDiagnostics = () => {
         localStorage.removeItem('diagnosticJobId');
         localStorage.removeItem(`diagnostic_${storedJobId}`);
         setJobId(null);
-        setRelaunchAttempts(0);
+        relaunchAttemptsRef.current = 0;
       }
     } catch (error) {
       console.error('[checkForRunningJobs] Exception:', error);
@@ -253,23 +251,27 @@ const AdminDiagnostics = () => {
     setDiagnosticData(null);
   };
 
-  const autoRelaunchJob = async (oldJobId: string) => {
+  const autoRelaunchJob = async (oldJobId: string, quickMode: boolean) => {
     try {
-      // Retrieve metadata from localStorage
       const storedData = localStorage.getItem(`diagnostic_${oldJobId}`);
       if (!storedData) {
         toast.error('Cannot auto-relaunch: missing job data');
         return;
       }
 
-      const { imageBase64: storedImage, category, language: storedLang, quickMode: storedQuickMode, relaunchAttempts: attempts } = JSON.parse(storedData);
+      const { imageBase64: storedImage, category, language: storedLang, quickMode: storedQuickMode } = JSON.parse(storedData);
       
+      const newAttempts = relaunchAttemptsRef.current + 1;
+      relaunchAttemptsRef.current = newAttempts;
+
+      toast.info(`🔄 Auto-relaunching from last progress... (attempt ${newAttempts}/2)`);
+
       // Cancel old job
       await (supabase as any)
         .from('diagnostic_jobs')
         .update({
           status: 'failed',
-          error_message: `Auto-relaunched due to stall (attempt ${attempts + 1})`
+          error_message: `Auto-relaunched due to stall (attempt ${newAttempts})`
         })
         .eq('id', oldJobId);
 
@@ -278,25 +280,20 @@ const AdminDiagnostics = () => {
         setPollingInterval(null);
       }
 
-      // Increment relaunch attempts
-      const newAttempts = attempts + 1;
-      setRelaunchAttempts(newAttempts);
-
-      toast.info(`🔄 Auto-relaunching... (attempt ${newAttempts}/3)`);
-
-      // Relaunch with same parameters
       const { data: sessionData } = await supabase.auth.getSession();
       if (!sessionData.session) {
         toast.error("Session expired. Please log in again.");
         return;
       }
 
+      // CRITICAL: Pass resumeFromJobId to backend for resume support
       const { data, error } = await supabase.functions.invoke('diagnose-focus', {
         body: {
           imageBase64: storedImage.includes(',') ? storedImage.split(',')[1] : storedImage,
           category,
           language: storedLang,
-          maxIterations: storedQuickMode ? 3 : 5
+          maxIterations: storedQuickMode ? 3 : 5,
+          resumeFromJobId: oldJobId  // Backend will load partial results
         },
         headers: {
           authorization: `Bearer ${sessionData.session.access_token}`
@@ -309,7 +306,7 @@ const AdminDiagnostics = () => {
         return;
       }
 
-      // Update localStorage with new jobId and incremented attempts
+      // Update localStorage
       localStorage.setItem(`diagnostic_${data.jobId}`, JSON.stringify({
         imageBase64: storedImage,
         category,
@@ -319,15 +316,13 @@ const AdminDiagnostics = () => {
         relaunchAttempts: newAttempts
       }));
       
-      // Clean old job data
       localStorage.removeItem(`diagnostic_${oldJobId}`);
       localStorage.setItem('diagnosticJobId', data.jobId);
 
       setJobId(data.jobId);
-      setLastUpdateTimestamp(Date.now());
-      startPolling(data.jobId);
+      startPolling(data.jobId, quickMode);
       
-      toast.success(`✅ Job relaunched! New ID: ${data.jobId.slice(0, 8)}`);
+      toast.success(`✅ Resuming from last checkpoint`);
       loadJobHistory();
     } catch (error: any) {
       console.error('[autoRelaunchJob] Exception:', error);
@@ -335,8 +330,14 @@ const AdminDiagnostics = () => {
     }
   };
 
-  const startPolling = (jobId: string) => {
+  const startPolling = (jobId: string, quickMode: boolean = false) => {
     let previousUpdatedAt: string | null = null;
+    let lastUpdateMs = Date.now();
+    let hasObservedUpdate = false;
+
+    // Stall thresholds: 4min quick, 6min full
+    const STALL_MS = quickMode ? 4 * 60 * 1000 : 6 * 60 * 1000;
+    const MAX_AUTO_RELAUNCHES = 2;
 
     const interval = setInterval(async () => {
       const { data, error } = await (supabase as any)
@@ -354,27 +355,30 @@ const AdminDiagnostics = () => {
         // Check if updated_at actually changed
         const currentUpdatedAt = (data as any).updated_at;
         if (currentUpdatedAt !== previousUpdatedAt) {
-          setLastUpdateTimestamp(Date.now());
+          lastUpdateMs = Date.now();
           previousUpdatedAt = currentUpdatedAt;
+          hasObservedUpdate = true;
         }
 
-        // Watchdog: check for stall (90 seconds without update)
-        if (lastUpdateTimestamp) {
-          const timeSinceUpdate = Date.now() - lastUpdateTimestamp;
-          if (timeSinceUpdate > 90000 && relaunchAttempts < 3) {
+        // Watchdog: only activate after observing first update
+        if (hasObservedUpdate) {
+          const timeSinceUpdate = Date.now() - lastUpdateMs;
+          
+          if (timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current < MAX_AUTO_RELAUNCHES) {
             console.warn('[watchdog] Stall detected, auto-relaunching...');
             clearInterval(interval);
             setPollingInterval(null);
-            await autoRelaunchJob(jobId);
+            await autoRelaunchJob(jobId, quickMode);
             return;
-          } else if (timeSinceUpdate > 90000 && relaunchAttempts >= 3) {
+          } else if (timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current >= MAX_AUTO_RELAUNCHES) {
             console.error('[watchdog] Max relaunch attempts reached, stopping');
             clearInterval(interval);
             setPollingInterval(null);
             setJobId(null);
+            relaunchAttemptsRef.current = 0;
             localStorage.removeItem('diagnosticJobId');
             localStorage.removeItem(`diagnostic_${jobId}`);
-            toast.error('❌ Diagnostic failed after 3 auto-relaunch attempts. Please try manually.');
+            toast.error('❌ Diagnostic stalled after 2 auto-relaunch attempts. Please try "Cancel & Relaunch".');
             return;
           }
         }
@@ -400,7 +404,7 @@ const AdminDiagnostics = () => {
           setCurrentSubCategory(null);
           setDerivativesDone(0);
           setDerivativesTotal(0);
-          setRelaunchAttempts(0);
+          relaunchAttemptsRef.current = 0;
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
@@ -414,7 +418,7 @@ const AdminDiagnostics = () => {
           setCurrentSubCategory(null);
           setDerivativesDone(0);
           setDerivativesTotal(0);
-          setRelaunchAttempts(0);
+          relaunchAttemptsRef.current = 0;
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
@@ -433,13 +437,16 @@ const AdminDiagnostics = () => {
     if (!jobId) return;
     
     try {
+      const oldJobId = jobId;
+      const storedData = localStorage.getItem(`diagnostic_${oldJobId}`);
+      
       await (supabase as any)
         .from('diagnostic_jobs')
         .update({
           status: 'failed',
-          error_message: 'Cancelled by user - job appeared stalled'
+          error_message: 'Cancelled by user for manual relaunch'
         })
-        .eq('id', jobId);
+        .eq('id', oldJobId);
       
       if (pollingInterval) {
         clearInterval(pollingInterval);
@@ -447,16 +454,62 @@ const AdminDiagnostics = () => {
       }
       
       setJobId(null);
-      setRelaunchAttempts(0);
-      localStorage.removeItem('diagnosticJobId');
-      localStorage.removeItem(`diagnostic_${jobId}`);
-      toast.success('Previous job cancelled');
+      relaunchAttemptsRef.current = 0; // Reset attempts for manual relaunch
+      toast.success('Previous job cancelled, resuming...');
       
-      // Relaunch immediately
-      setTimeout(() => runDiagnostic(), 500);
+      // Relaunch with resume support
+      if (storedData) {
+        const { imageBase64: storedImage, category, language: storedLang, quickMode: storedQuickMode } = JSON.parse(storedData);
+        
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) {
+          toast.error("Session expired. Please log in again.");
+          return;
+        }
+
+        // Pass resumeFromJobId for backend to load partial results
+        const { data, error } = await supabase.functions.invoke('diagnose-focus', {
+          body: {
+            imageBase64: storedImage.includes(',') ? storedImage.split(',')[1] : storedImage,
+            category,
+            language: storedLang,
+            maxIterations: storedQuickMode ? 3 : 5,
+            resumeFromJobId: oldJobId  // Resume from last checkpoint
+          },
+          headers: {
+            authorization: `Bearer ${sessionData.session.access_token}`
+          }
+        });
+
+        if (error || !data?.jobId) {
+          console.error('Manual relaunch error:', error);
+          toast.error("Relaunch failed: " + error?.message);
+          return;
+        }
+
+        localStorage.setItem(`diagnostic_${data.jobId}`, JSON.stringify({
+          imageBase64: storedImage,
+          category,
+          language: storedLang,
+          quickMode: storedQuickMode,
+          startedAt: Date.now(),
+          relaunchAttempts: 0
+        }));
+        
+        localStorage.removeItem(`diagnostic_${oldJobId}`);
+        localStorage.setItem('diagnosticJobId', data.jobId);
+
+        setJobId(data.jobId);
+        startPolling(data.jobId, storedQuickMode);
+        toast.success('✅ Resuming from last checkpoint');
+        loadJobHistory();
+      } else {
+        // Fallback: start fresh
+        setTimeout(() => runDiagnostic(), 500);
+      }
     } catch (error: any) {
       console.error('[cancelAndRelaunch] Error:', error);
-      toast.error('Failed to cancel job: ' + error.message);
+      toast.error('Failed to relaunch: ' + error.message);
     }
   };
 
@@ -474,7 +527,7 @@ const AdminDiagnostics = () => {
     setCurrentSubCategory(null);
     setDerivativesDone(0);
     setDerivativesTotal(0);
-    setRelaunchAttempts(0);
+    relaunchAttemptsRef.current = 0;
 
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -514,9 +567,8 @@ const AdminDiagnostics = () => {
         }));
         
         setJobId(data.jobId);
-        setLastUpdateTimestamp(Date.now());
         localStorage.setItem('diagnosticJobId', data.jobId);
-        startPolling(data.jobId);
+        startPolling(data.jobId, quickMode);
         toast.success("Diagnostic started! Job ID: " + data.jobId.slice(0, 8));
         loadJobHistory(); // Refresh history
       }
@@ -729,9 +781,9 @@ const AdminDiagnostics = () => {
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <AlertTitle>
                   {jobId ? `🔄 Diagnostic Running (Job: ${jobId.slice(0, 8)}...)` : 'Starting Diagnostic...'}
-                  {relaunchAttempts > 0 && (
+                  {relaunchAttemptsRef.current > 0 && (
                     <Badge variant="outline" className="ml-2 text-xs">
-                      🔄 Auto-relaunched {relaunchAttempts}x
+                      🔄 Auto-relaunched {relaunchAttemptsRef.current}x
                     </Badge>
                   )}
                 </AlertTitle>
