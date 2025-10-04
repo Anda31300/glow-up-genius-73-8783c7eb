@@ -342,14 +342,13 @@ const AdminDiagnostics = () => {
     let lastUpdateMs = Date.now();
     let hasObservedUpdate = false;
 
-    // 🔧 PHASE 5: Increased stall thresholds: 8min quick, 15min full
     const STALL_MS = quickMode ? 8 * 60 * 1000 : 15 * 60 * 1000;
     const MAX_AUTO_RELAUNCHES = 2;
 
     const interval = setInterval(async () => {
       const { data, error } = await (supabase as any)
         .from('diagnostic_jobs')
-        .select('*')
+        .select('id, status, progress_current, progress_total, error_message, updated_at')
         .eq('id', jobId)
         .single();
       
@@ -367,11 +366,11 @@ const AdminDiagnostics = () => {
           hasObservedUpdate = true;
         }
 
-        // 🔧 PHASE 5: Update "Last update: X sec/min ago" display
+        // Update "Last update: X sec/min ago" display
         const timeSinceUpdate = Date.now() - lastUpdateMs;
         setLastUpdateTimeSec(Math.floor(timeSinceUpdate / 1000));
 
-        // 🔧 PHASE 5: Watchdog with stricter conditions
+        // Watchdog with stricter conditions
         if (hasObservedUpdate && !inFlightRef.current) {
           
           if (autoRelaunchEnabled && timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current < MAX_AUTO_RELAUNCHES) {
@@ -404,22 +403,22 @@ const AdminDiagnostics = () => {
           total: (data as any).progress_total || 0
         });
         
-        // Check for partial results
-        if ((data as any).results?.inProgress && (data as any).results?.partialResults) {
-          setPartialResults((data as any).results.partialResults);
-          setCompletedSubCategories((data as any).results.completedSubCategories || []);
-          setCurrentSubCategory((data as any).results.currentSubCategory || null);
-          setDerivativesDone((data as any).results.derivativesDone || 0);
-          setDerivativesTotal((data as any).results.derivativesTotal || 0);
-        }
-        
         if ((data as any).status === 'completed') {
-          setDiagnosticData((data as any).results);
-          setPartialResults([]);
-          setCompletedSubCategories([]);
-          setCurrentSubCategory(null);
-          setDerivativesDone(0);
-          setDerivativesTotal(0);
+          // Load iterations from diagnostic_iterations table
+          const { data: iterations } = await supabase
+            .from('diagnostic_iterations')
+            .select('*')
+            .eq('job_id', jobId)
+            .order('sub_category', { ascending: true })
+            .order('derivative', { ascending: true })
+            .order('mode', { ascending: true })
+            .order('iteration', { ascending: true });
+          
+          setDiagnosticData({
+            ...data,
+            iterations: iterations || []
+          });
+          
           relaunchAttemptsRef.current = 0;
           inFlightRef.current = false;
           clearInterval(interval);
@@ -430,11 +429,6 @@ const AdminDiagnostics = () => {
           toast.success('✅ Diagnostic complete!');
           loadJobHistory();
         } else if ((data as any).status === 'failed') {
-          setPartialResults([]);
-          setCompletedSubCategories([]);
-          setCurrentSubCategory(null);
-          setDerivativesDone(0);
-          setDerivativesTotal(0);
           relaunchAttemptsRef.current = 0;
           inFlightRef.current = false;
           clearInterval(interval);

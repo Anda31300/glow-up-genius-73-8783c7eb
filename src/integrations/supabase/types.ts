@@ -14,6 +14,71 @@ export type Database = {
   }
   public: {
     Tables: {
+      diagnostic_iterations: {
+        Row: {
+          aesthetic_appeal: number | null
+          created_at: string | null
+          delta: number
+          derivative: string
+          explanation: string | null
+          id: string
+          identity_preservation: number | null
+          image_path: string
+          is_fallback: boolean | null
+          iteration: number
+          job_id: string
+          mode: string
+          score: number
+          sub_category: string
+          technical_quality: number | null
+          theme_relevance: number | null
+        }
+        Insert: {
+          aesthetic_appeal?: number | null
+          created_at?: string | null
+          delta: number
+          derivative: string
+          explanation?: string | null
+          id?: string
+          identity_preservation?: number | null
+          image_path: string
+          is_fallback?: boolean | null
+          iteration: number
+          job_id: string
+          mode: string
+          score: number
+          sub_category: string
+          technical_quality?: number | null
+          theme_relevance?: number | null
+        }
+        Update: {
+          aesthetic_appeal?: number | null
+          created_at?: string | null
+          delta?: number
+          derivative?: string
+          explanation?: string | null
+          id?: string
+          identity_preservation?: number | null
+          image_path?: string
+          is_fallback?: boolean | null
+          iteration?: number
+          job_id?: string
+          mode?: string
+          score?: number
+          sub_category?: string
+          technical_quality?: number | null
+          theme_relevance?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnostic_iterations_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "diagnostic_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       diagnostic_jobs: {
         Row: {
           category: string
@@ -25,6 +90,7 @@ export type Database = {
           progress_current: number | null
           progress_total: number | null
           results: Json | null
+          state: Json | null
           status: string
           updated_at: string | null
           user_id: string
@@ -39,6 +105,7 @@ export type Database = {
           progress_current?: number | null
           progress_total?: number | null
           results?: Json | null
+          state?: Json | null
           status?: string
           updated_at?: string | null
           user_id: string
@@ -53,11 +120,47 @@ export type Database = {
           progress_current?: number | null
           progress_total?: number | null
           results?: Json | null
+          state?: Json | null
           status?: string
           updated_at?: string | null
           user_id?: string
         }
         Relationships: []
+      }
+      diagnostic_logs: {
+        Row: {
+          context: Json | null
+          created_at: string | null
+          id: string
+          job_id: string
+          level: string
+          message: string
+        }
+        Insert: {
+          context?: Json | null
+          created_at?: string | null
+          id?: string
+          job_id: string
+          level: string
+          message: string
+        }
+        Update: {
+          context?: Json | null
+          created_at?: string | null
+          id?: string
+          job_id?: string
+          level?: string
+          message?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnostic_logs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "diagnostic_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       gift_cards: {
         Row: {
