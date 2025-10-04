@@ -40,7 +40,7 @@ export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogP
               </div>
             </div>
             <div className="text-xs text-muted-foreground pl-9">
-              → Gains rapides (+2 à +3 pts attendus)
+              → Gains significatifs (+1.75 à +2.5 pts attendus)
             </div>
           </Button>
 
@@ -60,7 +60,7 @@ export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogP
               </div>
             </div>
             <div className="text-xs text-muted-foreground pl-9">
-              → Gains progressifs (+1.5 à +2.5 pts attendus)
+              → Gains modérés (+1.25 à +2 pts attendus)
             </div>
           </Button>
 
@@ -77,7 +77,7 @@ export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogP
               </div>
             </div>
             <div className="text-xs text-muted-foreground pl-9">
-              → Gains légers (+1 à +2 pts attendus)
+              → Gains discrets (+0.75 à +1.5 pts attendus)
             </div>
           </Button>
         </div>
