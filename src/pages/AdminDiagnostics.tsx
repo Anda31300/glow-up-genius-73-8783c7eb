@@ -686,9 +686,12 @@ const AdminDiagnostics = () => {
           relaunchAttempts: 0
         }));
         
+        console.log('[runDiagnostic] ✅ Job started:', data.jobId);
         setJobId(data.jobId);
         localStorage.setItem('diagnosticJobId', data.jobId);
+        console.log('[runDiagnostic] 🔄 Starting polling for job:', data.jobId);
         startPolling(data.jobId, quickMode);
+        console.log('[runDiagnostic] ✅ Polling initiated');
         toast.success("Diagnostic started! Job ID: " + data.jobId.slice(0, 8));
         loadJobHistory(); // Refresh history
       }

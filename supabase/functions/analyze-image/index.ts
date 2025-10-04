@@ -108,37 +108,15 @@ function normalizeAIResponse(
   };
 }
 
-// 🛡️ PHASE 1: Robust JSON sanitization (no negative lookbehind for Deno)
+// 🛡️ PHASE 4: Simplified JSON sanitization - Only remove markdown, let JSON.parse handle the rest
 function sanitizeJSONString(text: string): string {
-  // Remove markdown code blocks
-  let cleaned = text
+  // Only remove markdown code blocks and trim
+  // The AI returns valid JSON with proper escaping already
+  // Newlines in JSON structure are valid - we should NOT escape them
+  return text
     .replace(/```json\s*/g, '')
-    .replace(/```\s*/g, '');
-  
-  // Character-by-character escape (no lookbehind needed)
-  let result = '';
-  let i = 0;
-  while (i < cleaned.length) {
-    const char = cleaned[i];
-    const prevChar = i > 0 ? cleaned[i - 1] : '';
-    
-    // If \n, \r, \t NOT already escaped, escape them
-    if (char === '\n' && prevChar !== '\\') {
-      result += '\\n';
-    } else if (char === '\r' && prevChar !== '\\') {
-      result += '\\r';
-    } else if (char === '\t' && prevChar !== '\\') {
-      result += '\\t';
-    } else if (char.charCodeAt(0) >= 0 && char.charCodeAt(0) <= 31 && char !== '\n' && char !== '\r' && char !== '\t') {
-      // Remove other control characters
-      continue;
-    } else {
-      result += char;
-    }
-    i++;
-  }
-  
-  return result;
+    .replace(/```\s*/g, '')
+    .trim();
 }
 
 serve(async (req) => {
