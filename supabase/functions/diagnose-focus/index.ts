@@ -375,6 +375,11 @@ serve(async (req) => {
                 testCounter++;
                 console.log(`[diagnose-focus] 🔄 Test ${testCounter}/${totalTests}: Iteration ${i}/${validatedMaxIterations}`);
                 
+                // Update heartbeat before heavy operations
+                await supabase.from('diagnostic_jobs').update({
+                  updated_at: new Date().toISOString()
+                }).eq('id', jobId);
+                
                 try {
                   // Generate enhanced variant with intensity prompt
                   const variantPayload = {

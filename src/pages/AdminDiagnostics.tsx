@@ -82,6 +82,7 @@ const AdminDiagnostics = () => {
 
       const { data: jobs, error } = await (supabase as any)
         .from('diagnostic_jobs')
+        .select('*')
         .eq('user_id', session.user.id)
         .order('created_at', { ascending: false })
         .limit(20);
@@ -105,8 +106,15 @@ const AdminDiagnostics = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
+      // Check localStorage first for immediate UI feedback
+      const storedJobId = localStorage.getItem('diagnosticJobId');
+      if (storedJobId) {
+        setJobId(storedJobId);
+      }
+
       const { data: jobs, error } = await (supabase as any)
         .from('diagnostic_jobs')
+        .select('*')
         .eq('user_id', session.user.id)
         .eq('status', 'running')
         .order('created_at', { ascending: false })
@@ -134,11 +142,15 @@ const AdminDiagnostics = () => {
             })
             .eq('id', runningJob.id);
           
+          localStorage.removeItem('diagnosticJobId');
           toast.error('Previous diagnostic timed out');
           return;
         }
         
         console.log('[checkForRunningJobs] Found running job:', runningJob.id);
+        
+        // Sync with localStorage
+        localStorage.setItem('diagnosticJobId', runningJob.id);
         
         // Restore state
         setJobId(runningJob.id);
@@ -156,6 +168,10 @@ const AdminDiagnostics = () => {
         } else {
           toast.info(`🔄 Resuming diagnostic (${runningJob.progress_current || 0}/${runningJob.progress_total || 0} tests)`);
         }
+      } else if (storedJobId) {
+        // localStorage has a jobId but DB doesn't show running job - clean up
+        localStorage.removeItem('diagnosticJobId');
+        setJobId(null);
       }
     } catch (error) {
       console.error('[checkForRunningJobs] Exception:', error);
@@ -243,12 +259,16 @@ const AdminDiagnostics = () => {
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
+          localStorage.removeItem('diagnosticJobId');
           toast.success('✅ Diagnostic complete!');
+          loadJobHistory();
         } else if ((data as any).status === 'failed') {
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
+          localStorage.removeItem('diagnosticJobId');
           toast.error('❌ Diagnostic failed: ' + ((data as any).error_message || 'Unknown error'));
+          loadJobHistory();
         }
       }
     }, 2000);
@@ -274,6 +294,7 @@ const AdminDiagnostics = () => {
       }
       
       setJobId(null);
+      localStorage.removeItem('diagnosticJobId');
       toast.success('Previous job cancelled');
       
       // Relaunch immediately
@@ -322,6 +343,7 @@ const AdminDiagnostics = () => {
 
       if (data?.jobId) {
         setJobId(data.jobId);
+        localStorage.setItem('diagnosticJobId', data.jobId);
         startPolling(data.jobId);
         toast.success("Diagnostic started! Job ID: " + data.jobId.slice(0, 8));
         loadJobHistory(); // Refresh history
@@ -549,7 +571,7 @@ const AdminDiagnostics = () => {
                       <br />
                       💡 <strong>You can close this page</strong> and come back later - the diagnostic will continue in the background.
                     </p>
-                    {jobId && progress.current > 0 && (
+                    {jobId && (
                       <Button 
                         onClick={cancelAndRelaunch}
                         variant="destructive"
