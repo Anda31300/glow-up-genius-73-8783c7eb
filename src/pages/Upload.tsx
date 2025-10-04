@@ -94,8 +94,8 @@ const Upload = () => {
   };
 
   const analyzeImage = async (cat: string, subCat: string, derivs: string[]) => {
-    // Check credits BEFORE starting
-    if (!isAdmin && credits !== null && credits < 1) {
+    // Check credits BEFORE starting (wait for loading to finish)
+    if (!creditsLoading && !isAdmin && credits !== null && credits < 1) {
       toast.error(t('upload.errors.insufficientCredits') || 'Crédits insuffisants: 1 requis pour analyser.', {
         description: 'Consultez nos offres pour continuer',
         action: {
@@ -369,8 +369,16 @@ const Upload = () => {
                     className="w-full gradient-hero text-white" 
                     size="lg"
                     onClick={() => setDrawerOpen(true)}
+                    disabled={creditsLoading}
                   >
-                    {t('upload.category.select') || 'Choisir la catégorie'}
+                    {creditsLoading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        {language === 'fr' ? 'Chargement...' : 'Loading...'}
+                      </>
+                    ) : (
+                      t('upload.category.select') || 'Choisir la catégorie'
+                    )}
                   </Button>
                 </DrawerTrigger>
                 <DrawerContent className="max-h-[90vh]">
