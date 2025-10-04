@@ -77,7 +77,8 @@ export const translations = {
         tabs: {
           summary: 'Summary',
           scores: 'Scores',
-          advice: '📝 Explanation / 💡 Tips'
+          advice: '📝 Explanation / 💡 Tips',
+          adviceShort: '💡 Tips'
         }
       },
       errors: {
@@ -437,7 +438,8 @@ export const translations = {
         tabs: {
           summary: 'Résumé',
           scores: 'Scores',
-          advice: '📝 Explication / 💡 Conseils'
+          advice: '📝 Explication / 💡 Conseils',
+          adviceShort: '💡 Conseils'
         }
       },
       errors: {
