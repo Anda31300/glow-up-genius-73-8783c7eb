@@ -123,27 +123,35 @@ function detectPlateauIteration(iterations: IterationResult[]): number | undefin
   return undefined;
 }
 
-// Helper to analyze image with retry logic
+// Helper to analyze image with retry logic - ENHANCED
 async function analyzeWithRetry(
   supabase: any,
   payload: any,
   authHeader: string,
-  maxRetries = 2
+  maxRetries = 5
 ): Promise<any> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
+      const backoff = Math.min(1000 * Math.pow(2, attempt - 1), 10000);
+      const jitter = Math.random() * 500;
+      
       const response = await supabase.functions.invoke('analyze-image', {
         body: payload,
         headers: { authorization: authHeader }
       });
       
       if (response.error) {
+        console.error(`[analyze-retry] Attempt ${attempt}/${maxRetries} failed:`, {
+          message: response.error.message,
+          status: response.error.status
+        });
+        
         if (attempt < maxRetries) {
-          console.warn(`[analyze-retry] Attempt ${attempt} failed, retrying...`);
-          await new Promise(resolve => setTimeout(resolve, 1000));
+          console.warn(`[analyze-retry] Retrying in ${backoff + jitter}ms...`);
+          await new Promise(resolve => setTimeout(resolve, backoff + jitter));
           continue;
         }
-        throw new Error(response.error.message || 'Analysis failed');
+        throw new Error(response.error.message || 'Analysis failed after retries');
       }
       
       const analysis = response.data;
@@ -165,10 +173,15 @@ async function analyzeWithRetry(
       
       return analysis;
       
-    } catch (error) {
+    } catch (error: any) {
+      console.error(`[analyze-retry] Attempt ${attempt}/${maxRetries} exception:`, error.message);
+      
       if (attempt === maxRetries) throw error;
-      console.warn(`[analyze-retry] Attempt ${attempt} exception, retrying...`);
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      const backoff = Math.min(1000 * Math.pow(2, attempt - 1), 10000);
+      const jitter = Math.random() * 500;
+      console.warn(`[analyze-retry] Retrying in ${backoff + jitter}ms...`);
+      await new Promise(resolve => setTimeout(resolve, backoff + jitter));
     }
   }
 }
@@ -376,33 +389,56 @@ serve(async (req) => {
           throw new Error('LOVABLE_API_KEY not configured');
         }
 
-        // Step 1: Analyze original image
+        // Step 1: Analyze original image with robustness
         console.log('[diagnose-focus] Analyzing original image...');
         console.log(`[diagnose-focus] 🎯 Testing: ${category}`);
 
-        const originalAnalysis = await analyzeWithRetry(
-          supabase,
-          {
-            imageBase64: imageBase64,
-            category,
-            subCategory: allSubCategories[0],
-            derivatives: [derivatives[0]],
-            language
-          },
-          authHeader!
-        );
-        
-        const originalScore = originalAnalysis.score;
-        console.log(`[diagnose-focus] Original score: ${originalScore.toFixed(2)}`);
+        let originalScore = 5.0; // Fallback score
+        try {
+          const originalAnalysis = await analyzeWithRetry(
+            supabase,
+            {
+              imageBase64: imageBase64,
+              category,
+              subCategory: allSubCategories[0],
+              derivatives: [derivatives[0]],
+              language
+            },
+            authHeader!,
+            5 // 5 retries for initial analysis
+          );
+          
+          originalScore = originalAnalysis.score;
+          console.log(`[diagnose-focus] Original score: ${originalScore.toFixed(2)}`);
+        } catch (error: any) {
+          console.error('[diagnose-focus] ⚠️ Initial analysis failed, using fallback score 5.0:', error.message);
+          rawLogs.push({
+            type: 'initial_analysis_error',
+            error: error.message,
+            fallback_score: 5.0,
+            timestamp: new Date().toISOString()
+          });
+          // Continue with fallback score instead of failing entire job
+        }
         
         // Step 2: Run diagnostic for each sub-category, derivative, and mode
-        let testCounter = resumedResults.length * validatedMaxIterations; // Start from resumed count
+        // Calculate accurate testCounter from resumed iterations
+        let testCounter = 0;
+        for (const result of resumedResults) {
+          testCounter += result.iterations.length;
+        }
+        
         let consecutiveErrors = 0;
         const completedSubCategories: string[] = [...resumedCompletedSubCategories];
         let currentSubCategoryDerivativesDone = 0;
 
         for (const subCategory of allSubCategories) {
           currentSubCategoryDerivativesDone = 0; // Reset for each sub-category
+          
+          // HEARTBEAT: Update at start of each sub-category
+          await supabase.from('diagnostic_jobs').update({
+            updated_at: new Date().toISOString()
+          }).eq('id', jobId);
           
           for (const derivative of derivatives) {
             for (const mode of modes) {
@@ -521,16 +557,36 @@ Apply the intensity parameters specified above while preserving the original com
                   }).eq('id', jobId);
                   
                 } catch (error) {
-                  consecutiveErrors++;
-                  console.error(`[diagnose-focus] ❌ Error at iteration ${i}:`, error);
-                  
-                  rawLogs.push({
+                  const errorDetails: any = {
                     subCategory,
                     derivative,
                     mode,
                     iteration: i,
-                    error: error instanceof Error ? error.message : String(error)
-                  });
+                    error: error instanceof Error ? error.message : String(error),
+                    timestamp: new Date().toISOString()
+                  };
+                  
+                  // Capture HTTP status if available
+                  if ((error as any).status) {
+                    errorDetails.statusCode = (error as any).status;
+                  }
+                  
+                  rawLogs.push(errorDetails);
+                  
+                  consecutiveErrors++;
+                  console.error(`[diagnose-focus] ❌ Error at iteration ${i} (${consecutiveErrors}/${MAX_CONSECUTIVE_ERRORS}):`, error);
+                  
+                  if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+                    console.error(`[diagnose-focus] ❌ Max consecutive errors reached`);
+                    
+                    // Don't throw - mark job as failed gracefully
+                    await supabase.from('diagnostic_jobs').update({
+                      status: 'failed',
+                      error_message: `Too many consecutive errors (${MAX_CONSECUTIVE_ERRORS})`,
+                      updated_at: new Date().toISOString()
+                    }).eq('id', jobId);
+                    return;
+                  }
                   
                   // Check if too many consecutive errors - reset and continue instead of stopping
                   if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
@@ -659,11 +715,19 @@ Apply the intensity parameters specified above while preserving the original com
           updated_at: new Date().toISOString()
         }).eq('id', jobId);
         
-      } catch (error) {
+      } catch (error: any) {
         console.error('[diagnose-focus] Job processing error:', error);
+        
+        const errorMsg = error.message || 'Unknown error during processing';
+        rawLogs.push({
+          type: 'job_fatal_error',
+          error: errorMsg,
+          timestamp: new Date().toISOString()
+        });
+        
         await supabase.from('diagnostic_jobs').update({
           status: 'failed',
-          error_message: error instanceof Error ? error.message : 'Unknown error during processing',
+          error_message: errorMsg,
           updated_at: new Date().toISOString()
         }).eq('id', jobId);
       }

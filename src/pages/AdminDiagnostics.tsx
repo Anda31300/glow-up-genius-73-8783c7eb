@@ -79,6 +79,8 @@ const AdminDiagnostics = () => {
   const [derivativesDone, setDerivativesDone] = useState(0);
   const [derivativesTotal, setDerivativesTotal] = useState(0);
   const relaunchAttemptsRef = React.useRef(0);
+  const inFlightRef = React.useRef(false);
+  const [lastUpdateTimeSec, setLastUpdateTimeSec] = React.useState(0);
 
   const loadJobHistory = async () => {
     setLoadingHistory(true);
@@ -335,8 +337,8 @@ const AdminDiagnostics = () => {
     let lastUpdateMs = Date.now();
     let hasObservedUpdate = false;
 
-    // Stall thresholds: 4min quick, 6min full
-    const STALL_MS = quickMode ? 4 * 60 * 1000 : 6 * 60 * 1000;
+    // Increased stall thresholds: 6min quick, 10min full
+    const STALL_MS = quickMode ? 6 * 60 * 1000 : 10 * 60 * 1000;
     const MAX_AUTO_RELAUNCHES = 2;
 
     const interval = setInterval(async () => {
@@ -360,15 +362,20 @@ const AdminDiagnostics = () => {
           hasObservedUpdate = true;
         }
 
-        // Watchdog: only activate after observing first update
-        if (hasObservedUpdate) {
-          const timeSinceUpdate = Date.now() - lastUpdateMs;
+        // Update UI with time since last update
+        const timeSinceUpdate = Date.now() - lastUpdateMs;
+        setLastUpdateTimeSec(Math.floor(timeSinceUpdate / 1000));
+
+        // Watchdog: only activate after observing first update + use inFlightRef
+        if (hasObservedUpdate && !inFlightRef.current) {
           
           if (timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current < MAX_AUTO_RELAUNCHES) {
             console.warn('[watchdog] Stall detected, auto-relaunching...');
+            inFlightRef.current = true;
             clearInterval(interval);
             setPollingInterval(null);
             await autoRelaunchJob(jobId, quickMode);
+            inFlightRef.current = false;
             return;
           } else if (timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current >= MAX_AUTO_RELAUNCHES) {
             console.error('[watchdog] Max relaunch attempts reached, stopping');
@@ -376,6 +383,7 @@ const AdminDiagnostics = () => {
             setPollingInterval(null);
             setJobId(null);
             relaunchAttemptsRef.current = 0;
+            inFlightRef.current = false;
             localStorage.removeItem('diagnosticJobId');
             localStorage.removeItem(`diagnostic_${jobId}`);
             toast.error('❌ Diagnostic stalled after 2 auto-relaunch attempts. Please try "Cancel & Relaunch".');
@@ -405,6 +413,7 @@ const AdminDiagnostics = () => {
           setDerivativesDone(0);
           setDerivativesTotal(0);
           relaunchAttemptsRef.current = 0;
+          inFlightRef.current = false;
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
@@ -419,6 +428,7 @@ const AdminDiagnostics = () => {
           setDerivativesDone(0);
           setDerivativesTotal(0);
           relaunchAttemptsRef.current = 0;
+          inFlightRef.current = false;
           clearInterval(interval);
           setPollingInterval(null);
           setJobId(null);
@@ -791,7 +801,14 @@ const AdminDiagnostics = () => {
                   <div className="space-y-2">
                     {progress.total > 0 && (
                       <>
-                        <p>Testing {progress.current} / {progress.total} combinations</p>
+                        <p>
+                          Testing {progress.current} / {progress.total} combinations
+                          {lastUpdateTimeSec > 0 && (
+                            <span className="ml-2 text-muted-foreground text-xs">
+                              • Last update: {lastUpdateTimeSec < 60 ? `${lastUpdateTimeSec}s` : `${Math.floor(lastUpdateTimeSec / 60)}m ${lastUpdateTimeSec % 60}s`} ago
+                            </span>
+                          )}
+                        </p>
                         <Progress value={(progress.current / progress.total) * 100} />
                       </>
                     )}
