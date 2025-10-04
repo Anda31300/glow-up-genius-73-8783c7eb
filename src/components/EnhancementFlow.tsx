@@ -118,6 +118,7 @@ export const EnhancementFlow = ({
   const [enhancementDone, setEnhancementDone] = useState(false);
   const [iterationLogs, setIterationLogs] = useState<IterationLog[]>([]);
   const [preservationReducedOnce, setPreservationReducedOnce] = useState(false);
+  const [isBreakthroughMode, setIsBreakthroughMode] = useState(false); // 🚀 Track breakthrough mode for scoring
 
   const MAX_ITERATIONS = 5;
 
@@ -252,11 +253,22 @@ export const EnhancementFlow = ({
           });
         }
 
+        // 🚀 Détection du MODE PERCÉE (Breakthrough Mode)
+        // Si au moins un goal a le flag isRecoveryMode (maintenant activé par stagnation),
+        // on active le breakthrough mode pour des prompts ultra-créatifs
+        const breakthroughModeDetected = adaptiveGoals.some(g => g.isRecoveryMode === true);
+        setIsBreakthroughMode(breakthroughModeDetected); // Store for analyze-image call
+        
+        if (breakthroughModeDetected) {
+          console.log('[🚀 BREAKTHROUGH MODE] Stagnation détectée - Activation des prompts ultra-créatifs + poids esthétique 50%');
+        }
+
         dynamicPrompt = generateDynamicPrompt(
           adaptiveGoals, 
           language,
           shouldReducePreservation,
-          preservationReducedOnce
+          preservationReducedOnce,
+          breakthroughModeDetected // 🚀 Passer le flag breakthrough
         );
         console.log('[AdaptiveSystem] Dynamic prompt:', dynamicPrompt);
 
@@ -457,7 +469,8 @@ export const EnhancementFlow = ({
                             category,
                             subCategory,
                             derivatives: [],
-                            language
+                            language,
+                            isBreakthroughMode // 🚀 Passer le mode breakthrough pour ajuster les poids de scoring
                           }
                         });
                         

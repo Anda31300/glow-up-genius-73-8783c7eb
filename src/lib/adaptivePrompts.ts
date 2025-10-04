@@ -206,24 +206,39 @@ export function calculateAdaptiveGoal(
   const avgDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
   const isAccelerating = deltas.length >= 2 && deltas[deltas.length - 1] > deltas[deltas.length - 2];
 
-  // ========== ANTI-STAGNATION : Détection de stagnation (3+ itérations sans progrès) ==========
-  const recentDeltas = deltas.slice(-3);
-  const stagnationThreshold = zone === 'blue' ? 0.1 : zone === 'green' ? 0.2 : 0.3;
-  const isStagnant = recentDeltas.length >= 3 && 
-    recentDeltas.every(d => Math.abs(d) < stagnationThreshold);
+  // ========== BREAKTHROUGH MODE : Détection de stagnation agressive (2+ itérations) ==========
+  // Détecte un plateau même léger pour activer le mode percée créative
+  const recentDeltas = deltas.slice(-2); // Seulement 2 dernières itérations
+  const totalRecentGain = recentDeltas.reduce((sum, d) => sum + d, 0);
+  
+  // Seuils plus agressifs par zone
+  const breakthroughThresholds = {
+    blue: 0.15,   // Zone bleue: < 0.15 total sur 2 iter
+    green: 0.25,  // Zone verte: < 0.25 total sur 2 iter
+    yellow: 0.30, // Zone jaune: < 0.30 total sur 2 iter (VOTRE CAS)
+    orange: 0.40,
+    red: 0.50
+  };
+  
+  const threshold = breakthroughThresholds[zone] || 0.30;
+  const isBreakthroughNeeded = recentDeltas.length >= 2 && totalRecentGain < threshold;
 
-  if (isStagnant) {
+  if (isBreakthroughNeeded) {
+    // 🚀 MODE PERCÉE: Objectif ultra-ambitieux pour forcer la créativité
+    const breakthroughTarget = Math.min(current + 1.5, ABSOLUTE_CEILING);
+    
     return {
       factor,
       label,
       current,
-      goal: Math.min(PERFECTION_THRESHOLD, ABSOLUTE_CEILING),
+      goal: breakthroughTarget,
       priority: 'critical',
-      rationale: `⚠️ Anti-stagnation : ${recentDeltas.length} itérations bloquées`,
+      rationale: `🚀 MODE PERCÉE : Stagnation détectée (+${totalRecentGain.toFixed(2)} sur 2 iter) - CRÉATIVITÉ MAX`,
       color,
       zone: zoneInfo.name,
-      confidence: 0.5, // Confidence faible en stagnation
-      projectedIterations: Math.ceil((PERFECTION_THRESHOLD - current) / 0.5)
+      confidence: 0.9, // Haute confiance pour forcer l'action
+      projectedIterations: 1, // On vise le breakthrough en 1 seule itération
+      isRecoveryMode: true // Active les poids spéciaux (réduction préservation)
     };
   }
 
@@ -434,7 +449,8 @@ export function generateDynamicPrompt(
   goals: AdaptiveGoal[],
   language: string = 'fr',
   shouldReducePreservation: boolean = false,
-  preservationReducedOnce: boolean = false
+  preservationReducedOnce: boolean = false,
+  isBreakthroughMode: boolean = false // 🚀 Nouveau paramètre
 ): string {
   // Filtrer les goals avec des scores invalides
   const validGoals = goals.filter(g => 
@@ -487,6 +503,35 @@ export function generateDynamicPrompt(
   prompt += language === 'fr'
     ? `📋 Stratégie : ${strategy}\n\n`
     : `📋 Strategy: ${strategy}\n\n`;
+
+  // ========== 🚀 MODE PERCÉE : Instructions ultra-créatives ==========
+  if (isBreakthroughMode) {
+    prompt += language === 'fr'
+      ? `\n🚀 ⚡ MODE PERCÉE ACTIVÉ ⚡ 🚀\n\n`
+      : `\n🚀 ⚡ BREAKTHROUGH MODE ACTIVATED ⚡ 🚀\n\n`;
+    
+    prompt += language === 'fr'
+      ? `STAGNATION DÉTECTÉE - IL EST TEMPS D'OSER !\n\n`
+      : `STAGNATION DETECTED - TIME TO BE BOLD!\n\n`;
+    
+    prompt += language === 'fr'
+      ? `🎨 CRÉATIVITÉ MAXIMALE REQUISE :\n` +
+        `• Ose des transformations audacieuses (pas de micro-ajustements)\n` +
+        `• Expérimente avec les couleurs, la lumière, la composition\n` +
+        `• Pense "effet WOW" plutôt que "ajustement subtil"\n` +
+        `• Privilégie l'impact visuel à la préservation stricte\n` +
+        `• Vise l'excellence esthétique sans compromis\n\n` +
+        `⚠️ IMPORTANT : Cette itération doit marquer une RUPTURE visible avec la précédente.\n` +
+        `Ne te contente pas d'améliorer - TRANSFORME pour atteindre un nouveau niveau de qualité.\n\n`
+      : `🎨 MAXIMUM CREATIVITY REQUIRED:\n` +
+        `• Dare bold transformations (no micro-adjustments)\n` +
+        `• Experiment with colors, light, composition\n` +
+        `• Think "WOW effect" rather than "subtle adjustment"\n` +
+        `• Prioritize visual impact over strict preservation\n` +
+        `• Aim for aesthetic excellence without compromise\n\n` +
+        `⚠️ IMPORTANT: This iteration must mark a VISIBLE BREAK from the previous one.\n` +
+        `Don't just improve - TRANSFORM to reach a new level of quality.\n\n`;
+  }
 
   // ========== SOLUTION 3 : Réduction Stratégique Préservation ==========
   if (shouldReducePreservation) {

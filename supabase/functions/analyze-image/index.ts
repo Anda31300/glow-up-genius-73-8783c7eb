@@ -16,7 +16,7 @@ async function computeImageHash(base64Image: string): Promise<string> {
 }
 
 // Fonction pour normaliser et valider les scores de l'IA
-function normalizeAIResponse(rawResult: any, isRecoveryMode: boolean = false): any {
+function normalizeAIResponse(rawResult: any, isRecoveryMode: boolean = false, isBreakthroughMode: boolean = false): any {
   // Map FR/EN key variants to canonical keys
   const theme = rawResult.theme_relevance ?? rawResult.pertinence_thematique ?? null;
   const technical = rawResult.technical_quality ?? rawResult.qualite_technique ?? null;
@@ -38,10 +38,30 @@ function normalizeAIResponse(rawResult: any, isRecoveryMode: boolean = false): a
 
   // 🎯 DETERMINISTIC RECALCULATION - Always recalculate final_score with correct weights
   // This prevents score paradoxes where sub-scores increase but final decreases
-  const preservationWeight = isRecoveryMode ? 0.30 : 0.40;
-  const aestheticWeight = isRecoveryMode ? 0.30 : 0.25;
-  const technicalWeight = isRecoveryMode ? 0.25 : 0.20;
+  
+  // 🚀 MODE PERCÉE: Poids ultra-créatifs pour casser les plateaux
+  let preservationWeight: number;
+  let aestheticWeight: number;
+  let technicalWeight: number;
   const themeWeight = 0.15; // constant
+  
+  if (isBreakthroughMode) {
+    // Mode Percée: Créativité maximale, préservation minimale
+    preservationWeight = 0.15;
+    aestheticWeight = 0.50;
+    technicalWeight = 0.20;
+    console.log('[analyze-image] 🚀 MODE PERCÉE - Poids ultra-créatifs: Préservation 15%, Esthétique 50%, Technique 20%, Thème 15%');
+  } else if (isRecoveryMode) {
+    // Recovery Mode: Équilibrage
+    preservationWeight = 0.30;
+    aestheticWeight = 0.30;
+    technicalWeight = 0.25;
+  } else {
+    // Mode Normal
+    preservationWeight = 0.40;
+    aestheticWeight = 0.25;
+    technicalWeight = 0.20;
+  }
   
   let finalScoreRecalculated: number | null = null;
   if (themeScore !== null && technicalScore !== null && aestheticScore !== null && preservationScore !== null) {
@@ -58,9 +78,10 @@ function normalizeAIResponse(rawResult: any, isRecoveryMode: boolean = false): a
   if (Number.isFinite(aiFinalScore) && finalScoreRecalculated !== null) {
     const diff = Math.abs(aiFinalScore - finalScoreRecalculated);
     if (diff > 0.15) { // Tolerance threshold
+      const modeLabel = isBreakthroughMode ? '🚀 Breakthrough' : (isRecoveryMode ? 'Recovery' : 'Normal');
       console.log(`[analyze-image] ⚠️ AI_FINAL_INCONSISTENT: AI gave ${aiFinalScore} but formula gives ${finalScoreRecalculated} (diff: ${diff.toFixed(2)})`);
       console.log(`[analyze-image] Sub-scores: theme=${themeScore}, tech=${technicalScore}, aes=${aestheticScore}, pres=${preservationScore}`);
-      console.log(`[analyze-image] Weights (${isRecoveryMode ? 'Recovery' : 'Normal'}): theme=${themeWeight}, tech=${technicalWeight}, aes=${aestheticWeight}, pres=${preservationWeight}`);
+      console.log(`[analyze-image] Weights (${modeLabel}): theme=${themeWeight}, tech=${technicalWeight}, aes=${aestheticWeight}, pres=${preservationWeight}`);
     }
   }
 
@@ -82,8 +103,8 @@ serve(async (req) => {
 
   try {
     console.log('=== Analyze Image Request Started ===');
-    const { imageBase64, originalImageBase64, category, subCategory, derivatives, manualSelection, language, isRecoveryMode } = await req.json();
-    console.log('Request data:', { category, subCategory, derivatives, language, hasImage: !!imageBase64, hasOriginal: !!originalImageBase64, isRecoveryMode });
+    const { imageBase64, originalImageBase64, category, subCategory, derivatives, manualSelection, language, isRecoveryMode, isBreakthroughMode } = await req.json();
+    console.log('Request data:', { category, subCategory, derivatives, language, hasImage: !!imageBase64, hasOriginal: !!originalImageBase64, isRecoveryMode, isBreakthroughMode });
     
     if (!imageBase64 || !category || !subCategory) {
       console.error('Missing required fields:', { hasImage: !!imageBase64, category, subCategory });
@@ -183,7 +204,7 @@ serve(async (req) => {
       } else {
         // Cache is complete, return normalized result
         console.log('[analyze-image] ✅ Cache HIT complete - Returning cached analysis WITHOUT deducting credits');
-        const normalized = normalizeAIResponse(cachedAnalysis, isRecoveryMode);
+        const normalized = normalizeAIResponse(cachedAnalysis, isRecoveryMode, isBreakthroughMode);
         return new Response(
           JSON.stringify({ ...normalized, cached: true }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -463,21 +484,23 @@ Respond in ${language || 'English'} with a JSON object:
       }
     }
     
-    // Normalize the AI response with Recovery Mode context
-    const result = normalizeAIResponse(rawResult, isRecoveryMode);
+    // Normalize the AI response with Recovery/Breakthrough Mode context
+    const result = normalizeAIResponse(rawResult, isRecoveryMode, isBreakthroughMode);
     
-    // 🔍 Debug logs pour Recovery Mode
+    // 🔍 Debug logs pour Recovery/Breakthrough Mode
     console.log('[analyze-image] AI scoring context:', {
       isRecoveryMode,
-      weights: {
-        preservation: isRecoveryMode ? '30%' : '40%',
-        aesthetic: isRecoveryMode ? '30%' : '25%',
-        technical: isRecoveryMode ? '25%' : '20%',
-        theme: '15%'
-      },
-      formula: isRecoveryMode 
-        ? '(theme×0.15)+(tech×0.25)+(aes×0.30)+(pres×0.30)'
-        : '(theme×0.15)+(tech×0.20)+(aes×0.25)+(pres×0.40)'
+      isBreakthroughMode,
+      weights: isBreakthroughMode 
+        ? { preservation: '15%', aesthetic: '50%', technical: '20%', theme: '15%' }
+        : (isRecoveryMode 
+          ? { preservation: '30%', aesthetic: '30%', technical: '25%', theme: '15%' }
+          : { preservation: '40%', aesthetic: '25%', technical: '20%', theme: '15%' }),
+      formula: isBreakthroughMode
+        ? '🚀 BREAKTHROUGH: (theme×0.15)+(tech×0.20)+(aes×0.50)+(pres×0.15)'
+        : (isRecoveryMode 
+          ? '(theme×0.15)+(tech×0.25)+(aes×0.30)+(pres×0.30)'
+          : '(theme×0.15)+(tech×0.20)+(aes×0.25)+(pres×0.40)')
     });
     
     console.log('[analyze-image] Normalized 4-factor scores:', {
