@@ -542,7 +542,7 @@ serve(async (req) => {
                 authHeader!
               );
 
-              const score = analysis.score;
+              const score = analysis.final_score;
               const delta = iterationNumber === 1 ? score - originalScore : 0; // Delta calculation needs previous iteration
               const isFallback = analysis.fallback || false;
               
