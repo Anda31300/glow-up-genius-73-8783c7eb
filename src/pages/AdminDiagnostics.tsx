@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Switch } from "@/components/ui/switch";
 import { Loader2, ArrowLeft, Search, AlertCircle, ChevronDown, ChevronUp, Download } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -81,6 +82,9 @@ const AdminDiagnostics = () => {
   const relaunchAttemptsRef = React.useRef(0);
   const inFlightRef = React.useRef(false);
   const [lastUpdateTimeSec, setLastUpdateTimeSec] = React.useState(0);
+  const [autoRelaunchEnabled, setAutoRelaunchEnabled] = useState(
+    localStorage.getItem('autoRelaunchEnabled') !== 'false' // true by default
+  );
 
   const loadJobHistory = async () => {
     setLoadingHistory(true);
@@ -370,7 +374,7 @@ const AdminDiagnostics = () => {
         // 🔧 PHASE 5: Watchdog with stricter conditions
         if (hasObservedUpdate && !inFlightRef.current) {
           
-          if (timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current < MAX_AUTO_RELAUNCHES) {
+          if (autoRelaunchEnabled && timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current < MAX_AUTO_RELAUNCHES) {
             console.warn(`[watchdog] ⚠️ Stall detected (${(timeSinceUpdate/60000).toFixed(1)} min since last update), auto-relaunching...`);
             inFlightRef.current = true;
             clearInterval(interval);
@@ -378,6 +382,9 @@ const AdminDiagnostics = () => {
             await autoRelaunchJob(jobId, quickMode);
             inFlightRef.current = false;
             return;
+          } else if (!autoRelaunchEnabled && timeSinceUpdate > STALL_MS) {
+            console.warn('[watchdog] Auto-relaunch disabled by user');
+            toast.warning('⚠️ Diagnostic stalled. Use "Cancel & Relaunch" manually.');
           } else if (timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current >= MAX_AUTO_RELAUNCHES) {
             console.error('[watchdog] Max relaunch attempts reached, stopping');
             clearInterval(interval);
@@ -521,6 +528,114 @@ const AdminDiagnostics = () => {
     } catch (error: any) {
       console.error('[cancelAndRelaunch] Error:', error);
       toast.error('Failed to relaunch: ' + error.message);
+    }
+  };
+
+  const cancelDiagnosticCompletely = async () => {
+    if (!jobId) return;
+    
+    if (!confirm('⚠️ Cancel this diagnostic completely? It will NOT restart.')) {
+      return;
+    }
+    
+    try {
+      // Update job status to failed
+      await (supabase as any)
+        .from('diagnostic_jobs')
+        .update({
+          status: 'failed',
+          error_message: 'Cancelled by user (no relaunch)'
+        })
+        .eq('id', jobId);
+      
+      // Stop polling
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+        setPollingInterval(null);
+      }
+      
+      // Reset all states
+      setJobId(null);
+      setProgress({ current: 0, total: 0 });
+      setPartialResults([]);
+      setCompletedSubCategories([]);
+      setCurrentSubCategory(null);
+      setDerivativesDone(0);
+      setDerivativesTotal(0);
+      relaunchAttemptsRef.current = 0;
+      inFlightRef.current = false;
+      
+      // Clean localStorage
+      localStorage.removeItem('diagnosticJobId');
+      localStorage.removeItem(`diagnostic_${jobId}`);
+      
+      toast.success('✅ Diagnostic cancelled successfully');
+      loadJobHistory();
+    } catch (error: any) {
+      console.error('[cancelCompletely] Error:', error);
+      toast.error('Failed to cancel: ' + error.message);
+    }
+  };
+
+  const deleteJob = async (jobId: string) => {
+    if (!confirm('⚠️ Delete this diagnostic job? This cannot be undone.')) {
+      return;
+    }
+    
+    try {
+      const { error } = await (supabase as any)
+        .from('diagnostic_jobs')
+        .delete()
+        .eq('id', jobId);
+      
+      if (error) throw error;
+      
+      toast.success('✅ Job deleted');
+      loadJobHistory();
+    } catch (error: any) {
+      console.error('[deleteJob] Error:', error);
+      toast.error('Failed to delete: ' + error.message);
+    }
+  };
+
+  const forceStopAllJobs = async () => {
+    if (!confirm('⚠️ FORCE STOP ALL RUNNING DIAGNOSTICS? This is irreversible.')) {
+      return;
+    }
+    
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) return;
+      
+      // Stop all running/pending jobs for current user
+      const { error } = await (supabase as any)
+        .from('diagnostic_jobs')
+        .update({
+          status: 'failed',
+          error_message: 'Force stopped by admin'
+        })
+        .eq('user_id', sessionData.session.user.id)
+        .in('status', ['running', 'pending']);
+      
+      if (error) throw error;
+      
+      // Clean local state
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+        setPollingInterval(null);
+      }
+      
+      setJobId(null);
+      setProgress({ current: 0, total: 0 });
+      setPartialResults([]);
+      relaunchAttemptsRef.current = 0;
+      localStorage.removeItem('diagnosticJobId');
+      
+      toast.success('✅ All running diagnostics stopped');
+      loadJobHistory();
+    } catch (error: any) {
+      console.error('[forceStopAll] Error:', error);
+      toast.error('Failed to stop jobs: ' + error.message);
     }
   };
 
@@ -721,6 +836,13 @@ const AdminDiagnostics = () => {
               Test all sub-categories × derivatives × intensity modes to detect score plateaus
             </p>
           </div>
+          <Button
+            onClick={forceStopAllJobs}
+            variant="destructive"
+            size="sm"
+          >
+            🚨 Force Stop All
+          </Button>
         </div>
 
         {/* Upload & Configuration */}
@@ -767,6 +889,23 @@ const AdminDiagnostics = () => {
                   <SelectItem value="full">🔬 Full Mode (5 iterations × 3 modes, ~45-75 min)</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="flex items-center gap-3 p-3 border rounded-lg bg-muted/30">
+              <Switch
+                checked={autoRelaunchEnabled}
+                onCheckedChange={(checked) => {
+                  setAutoRelaunchEnabled(checked);
+                  localStorage.setItem('autoRelaunchEnabled', String(checked));
+                  toast.success(checked ? '✅ Auto-relaunch enabled' : '⚠️ Auto-relaunch disabled');
+                }}
+              />
+              <div className="flex-1">
+                <Label className="font-medium">Auto-Relaunch on Stall</Label>
+                <p className="text-xs text-muted-foreground">
+                  Automatically restart if diagnostic stalls (max 2 attempts)
+                </p>
+              </div>
             </div>
 
             <Button
@@ -823,14 +962,22 @@ const AdminDiagnostics = () => {
                       🤖 <strong>Auto-watchdog enabled</strong> - Will auto-relaunch if stalled (max 3 attempts)
                     </p>
                     {jobId && (
-                      <Button 
-                        onClick={cancelAndRelaunch}
-                        variant="destructive"
-                        size="sm"
-                        className="mt-2"
-                      >
-                        Cancel & Relaunch (resets attempts)
-                      </Button>
+                      <div className="flex gap-2 mt-2">
+                        <Button 
+                          onClick={cancelAndRelaunch}
+                          variant="outline"
+                          size="sm"
+                        >
+                          🔄 Cancel & Relaunch
+                        </Button>
+                        <Button 
+                          onClick={cancelDiagnosticCompletely}
+                          variant="destructive"
+                          size="sm"
+                        >
+                          🛑 Cancel Completely
+                        </Button>
+                      </div>
                     )}
                   </div>
                 </AlertDescription>
@@ -1010,21 +1157,31 @@ const AdminDiagnostics = () => {
                         )}
                       </TableCell>
                       <TableCell>
-                        {job.status === 'completed' && job.results && (
-                          <Button 
-                            onClick={() => {
-                              setDiagnosticData(job.results);
-                              toast.success('Results loaded');
-                            }}
+                        <div className="flex gap-2">
+                          {job.status === 'completed' && job.results && (
+                            <Button 
+                              onClick={() => {
+                                setDiagnosticData(job.results);
+                                toast.success('Results loaded');
+                              }}
+                              size="sm"
+                              variant="outline"
+                            >
+                              View Results
+                            </Button>
+                          )}
+                          {job.status === 'failed' && job.error_message && (
+                            <span className="text-xs text-red-600">{job.error_message}</span>
+                          )}
+                          <Button
+                            onClick={() => deleteJob(job.id)}
                             size="sm"
-                            variant="outline"
+                            variant="ghost"
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
                           >
-                            View Results
+                            🗑️ Delete
                           </Button>
-                        )}
-                        {job.status === 'failed' && job.error_message && (
-                          <span className="text-xs text-red-600">{job.error_message}</span>
-                        )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
