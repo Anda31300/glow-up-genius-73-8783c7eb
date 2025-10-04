@@ -253,6 +253,37 @@ const AdminDiagnostics = () => {
     'Ads/Marketing'
   ];
 
+  // Frontend maps aligned with backend
+  const subCategoriesMap: Record<string, string[]> = {
+    'Selfie/Portrait': ['Full Image', 'Face', 'Upper Body', 'Full Body', 'Outfit', 'Make-up', 'Hairstyle'],
+    'Couple/Group': ['Full Image', 'Faces Only', 'Upper Body', 'Group Composition'],
+    'Fashion/Outfit': ['Full Outfit', 'Upper', 'Lower', 'Flat Lay', 'Accessories', 'Footwear'],
+    'Food/Beverage': ['Full Dish', 'Close-up', 'Drink', 'Dessert', 'Ingredients', 'Table Setting'],
+    'Products': ['Full Product', 'Close-up', 'Packaging', 'Lifestyle/In-use'],
+    'Creative Art': ['Full Scene', 'Detail', 'Medium-specific', 'Texture'],
+    'Nature/Landscape': ['Full View', 'Landmark', 'Scenic Detail', 'Golden Hour'],
+    'Architecture': ['Exterior', 'Interior Room', 'Detail', 'Staging'],
+    'Events': ['Group Shot', 'Couple Highlight', 'Speaker', 'Candids'],
+    'Sports/Fitness': ['Action Shot', 'Pose/Form', 'Equipment', 'Progress'],
+    'Pets/Animals': ['Pet Portrait', 'Owner+Pet', 'Action', 'Breed Detail'],
+    'Ads/Marketing': ['Product Ad', 'Lifestyle', 'Banner', 'Story/Vertical'],
+  };
+
+  const derivativesMap: Record<string, string[]> = {
+    'Selfie/Portrait': ['Social Media', 'Dating Apps', 'Portfolio', 'LinkedIn', 'Events'],
+    'Couple/Group': ['Social Media', 'Events', 'Dating', 'Portfolio'],
+    'Fashion/Outfit': ['Social Media', 'Lookbook', 'E-commerce', 'Ads'],
+    'Food/Beverage': ['Social Media', 'Restaurant Menu', 'Blogging', 'Ads'],
+    'Products': ['Marketplace', 'E-commerce', 'Ads', 'Catalog'],
+    'Creative Art': ['Portfolio', 'Social Media', 'Merch', 'Book Cover'],
+    'Nature/Landscape': ['Travel', 'Tourism', 'Social Media', 'Real Estate'],
+    'Architecture': ['Real Estate', 'Portfolio', 'Airbnb', 'Hotels'],
+    'Events': ['Social Media', 'Event Promo', 'Album'],
+    'Sports/Fitness': ['Social Media', 'Coaching', 'Sports Ads'],
+    'Pets/Animals': ['Social Media', 'Adoption', 'Pet Ads'],
+    'Ads/Marketing': ['Facebook Ads', 'Instagram Ads', 'TikTok Ads', 'Branding'],
+  };
+
   const handleImageUpload = (base64: string) => {
     setImageBase64(base64);
     setDiagnosticData(null);
@@ -348,7 +379,7 @@ const AdminDiagnostics = () => {
     const interval = setInterval(async () => {
       const { data, error } = await (supabase as any)
         .from('diagnostic_jobs')
-        .select('id, status, progress_current, progress_total, error_message, updated_at')
+        .select('id, status, progress_current, progress_total, error_message, updated_at, category, max_iterations, state, results')
         .eq('id', jobId)
         .single();
       
@@ -402,6 +433,121 @@ const AdminDiagnostics = () => {
           current: (data as any).progress_current || 0,
           total: (data as any).progress_total || 0
         });
+
+        // Fetch iterations and build partial results
+        const { data: iterations } = await supabase
+          .from('diagnostic_iterations')
+          .select('*')
+          .eq('job_id', jobId)
+          .order('sub_category', { ascending: true })
+          .order('derivative', { ascending: true })
+          .order('mode', { ascending: true })
+          .order('iteration', { ascending: true });
+
+        if (iterations && iterations.length > 0) {
+          const category = (data as any).category;
+          const maxIterations = (data as any).max_iterations || 5;
+          const state = (data as any).state;
+
+          // Group iterations by sub_category + derivative + mode
+          const grouped = new Map<string, any[]>();
+          iterations.forEach((iter: any) => {
+            const key = `${iter.sub_category}|${iter.derivative}|${iter.mode}`;
+            if (!grouped.has(key)) {
+              grouped.set(key, []);
+            }
+            grouped.get(key)!.push(iter);
+          });
+
+          // Build partial results for completed modes
+          const partialResultsArray: SubCategoryDerivativeResult[] = [];
+          grouped.forEach((iters, key) => {
+            const [subCategory, derivative, mode] = key.split('|');
+            
+            // Only show if mode is complete (has maxIterations)
+            if (iters.length === maxIterations) {
+              const iterationResults: IterationResult[] = iters.map((iter: any) => ({
+                iterationNumber: iter.iteration,
+                imageUrl: iter.image_path,
+                score: iter.score,
+                delta: iter.delta,
+                analysis: {
+                  theme_relevance: iter.theme_relevance || 0,
+                  technical_quality: iter.technical_quality || 0,
+                  aesthetic_appeal: iter.aesthetic_appeal || 0,
+                  identity_preservation: iter.identity_preservation || 0,
+                }
+              }));
+
+              const scores = iters.map((i: any) => i.score);
+              const bestScore = Math.max(...scores);
+              const bestIteration = iters.find((i: any) => i.score === bestScore)?.iteration || 1;
+              
+              // Determine status
+              const firstScore = scores[0];
+              const scoreDelta = bestScore - firstScore;
+              let status: 'improving' | 'plateau' | 'regressing' = 'plateau';
+              if (scoreDelta > 0.10) {
+                status = 'improving';
+              } else if (scoreDelta < -0.10) {
+                status = 'regressing';
+              }
+
+              partialResultsArray.push({
+                subCategory,
+                derivative,
+                mode: mode as 'intense' | 'balanced' | 'subtle',
+                iterations: iterationResults,
+                status,
+                bestScore,
+                bestIteration
+              });
+            }
+          });
+
+          setPartialResults(partialResultsArray);
+
+          // Calculate current subcategory and derivatives progress
+          if (state && category && subCategoriesMap[category] && derivativesMap[category]) {
+            const subCatIndex = state.subCategoryIndex || 0;
+            const currentSubCat = subCategoriesMap[category][subCatIndex] || null;
+            setCurrentSubCategory(currentSubCat);
+            setDerivativesTotal(derivativesMap[category].length);
+
+            // Count completed derivatives for current subcategory
+            // A derivative is complete when all 3 modes have maxIterations
+            const derivativesInCurrentSubCat = derivativesMap[category];
+            let completedCount = 0;
+            
+            derivativesInCurrentSubCat.forEach((deriv) => {
+              const modes = ['intense', 'balanced', 'subtle'];
+              const allModesComplete = modes.every((mode) => {
+                const key = `${currentSubCat}|${deriv}|${mode}`;
+                const modeIters = grouped.get(key);
+                return modeIters && modeIters.length === maxIterations;
+              });
+              
+              if (allModesComplete) {
+                completedCount++;
+              }
+            });
+            
+            setDerivativesDone(completedCount);
+
+            // Track completed subcategories
+            const completedSubCats: string[] = [];
+            subCategoriesMap[category].forEach((subCat, idx) => {
+              if (idx < subCatIndex) {
+                // Previous subcategories are complete
+                completedSubCats.push(subCat);
+              } else if (idx === subCatIndex && completedCount === derivativesInCurrentSubCat.length) {
+                // Current subcategory just completed
+                completedSubCats.push(subCat);
+              }
+            });
+            setCompletedSubCategories(completedSubCats);
+          }
+        }
         
         if ((data as any).status === 'completed') {
           // Load iterations from diagnostic_iterations table
