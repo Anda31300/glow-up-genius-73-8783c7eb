@@ -459,13 +459,13 @@ const AdminDiagnostics = () => {
             grouped.get(key)!.push(iter);
           });
 
-          // Build partial results for completed modes
+          // Build partial results - show as soon as mode has >= 1 iteration
           const partialResultsArray: SubCategoryDerivativeResult[] = [];
           grouped.forEach((iters, key) => {
             const [subCategory, derivative, mode] = key.split('|');
             
-            // Only show if mode is complete (has maxIterations)
-            if (iters.length === maxIterations) {
+            // Show mode as soon as it has at least 1 iteration
+            if (iters.length >= 1) {
               const iterationResults: IterationResult[] = iters.map((iter: any) => ({
                 iterationNumber: iter.iteration,
                 imageUrl: iter.image_path,
@@ -484,13 +484,20 @@ const AdminDiagnostics = () => {
               const bestIteration = iters.find((i: any) => i.score === bestScore)?.iteration || 1;
               
               // Determine status
-              const firstScore = scores[0];
-              const scoreDelta = bestScore - firstScore;
               let status: 'improving' | 'plateau' | 'regressing' = 'plateau';
-              if (scoreDelta > 0.10) {
-                status = 'improving';
-              } else if (scoreDelta < -0.10) {
-                status = 'regressing';
+              
+              if (iters.length === 1) {
+                // Only 1 iteration: not enough data to determine trend
+                status = 'plateau';
+              } else {
+                // 2+ iterations: calculate trend
+                const firstScore = scores[0];
+                const scoreDelta = bestScore - firstScore;
+                if (scoreDelta > 0.10) {
+                  status = 'improving';
+                } else if (scoreDelta < -0.10) {
+                  status = 'regressing';
+                }
               }
 
               partialResultsArray.push({

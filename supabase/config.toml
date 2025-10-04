@@ -4,7 +4,7 @@ project_id = "ckqnnzdwjujgiotknmsg"
 verify_jwt = false
 
 [functions.diagnose-focus]
-verify_jwt = true
+verify_jwt = false
 
 [functions.init-admin]
 verify_jwt = false

@@ -73,8 +73,7 @@ async function analyzeWithRetry(
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const { data, error } = await supabase.functions.invoke('analyze-image', {
-        body: params,
-        headers: { Authorization: authHeader }
+        body: params
       });
       
       if (error) {
@@ -259,33 +258,91 @@ serve(async (req) => {
 
     // Auth check
     const authHeader = req.headers.get('authorization');
+    const apikeyHeader = req.headers.get('apikey');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const lovableApiKey = Deno.env.get('LOVABLE_API_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const token = authHeader?.replace('Bearer ', '');
-    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+    let user: any = null;
+    const isInternalCall = !authHeader && apikeyHeader === supabaseKey && existingJobId;
 
-    if (userError || !user) {
-      return new Response(
-        JSON.stringify({ error: 'Authentication required' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    if (isInternalCall) {
+      // Internal self-call: verify apikey matches service role key + jobId exists
+      console.log('[diagnose-focus] Internal resume path detected');
+      
+      // Fetch job to get user_id
+      const { data: job, error: jobError } = await supabase
+        .from('diagnostic_jobs')
+        .select('user_id')
+        .eq('id', existingJobId)
+        .single();
+      
+      if (jobError || !job) {
+        return new Response(
+          JSON.stringify({ error: 'Job not found for internal call' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      // For internal calls, we just need the user_id for tracking
+      user = { id: job.user_id };
+      
+    } else if (!existingJobId) {
+      // External call creating new job: require JWT auth + admin role
+      const token = authHeader?.replace('Bearer ', '');
+      const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
 
-    // Admin check
-    const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', {
-      _user_id: user.id,
-      _role: 'admin'
-    });
+      if (userError || !authUser) {
+        return new Response(
+          JSON.stringify({ error: 'Authentication required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
 
-    if (roleError || !isAdmin) {
-      console.error('[diagnose-focus] Admin check failed:', roleError);
-      return new Response(
-        JSON.stringify({ error: 'Admin access required' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      // Admin check
+      const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', {
+        _user_id: authUser.id,
+        _role: 'admin'
+      });
+
+      if (roleError || !isAdmin) {
+        console.error('[diagnose-focus] Admin check failed:', roleError);
+        return new Response(
+          JSON.stringify({ error: 'Admin access required' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      user = authUser;
+      
+    } else {
+      // External call resuming job: require JWT auth + admin role
+      const token = authHeader?.replace('Bearer ', '');
+      const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
+
+      if (userError || !authUser) {
+        return new Response(
+          JSON.stringify({ error: 'Authentication required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // Admin check
+      const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', {
+        _user_id: authUser.id,
+        _role: 'admin'
+      });
+
+      if (roleError || !isAdmin) {
+        console.error('[diagnose-focus] Admin check failed:', roleError);
+        return new Response(
+          JSON.stringify({ error: 'Admin access required' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      user = authUser;
     }
 
     const validatedMaxIterations = Math.min(Math.max(maxIterations || 5, 1), 10);
@@ -342,7 +399,7 @@ serve(async (req) => {
           derivatives: [derivatives[0]],
           language
         },
-        authHeader!
+        '' // No auth header for internal analyze calls
       );
       
       originalScore = originalAnalysis.score;
@@ -538,9 +595,8 @@ serve(async (req) => {
                   subCategory,
                   derivatives: [derivative],
                   language
-                },
-                authHeader!
-              );
+        }
+      );
 
               const score = analysis.final_score;
               const delta = iterationNumber === 1 ? score - originalScore : 0; // Delta calculation needs previous iteration
@@ -679,7 +735,7 @@ serve(async (req) => {
         if (state!.subCategoryIndex < allSubCategories.length) {
           console.log('[diagnose-focus] 🔄 Self-reinvoking to continue...');
           
-          // Call self
+          // Call self (internal call without JWT, using service apikey)
           const { error: reinvokeError } = await supabase.functions.invoke('diagnose-focus', {
             body: {
               imageBase64,
@@ -688,7 +744,7 @@ serve(async (req) => {
               maxIterations: validatedMaxIterations,
               jobId
             },
-            headers: { Authorization: authHeader! }
+            headers: { apikey: supabaseKey }
           });
           
           if (reinvokeError) {
