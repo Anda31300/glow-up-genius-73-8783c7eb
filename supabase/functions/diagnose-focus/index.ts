@@ -137,14 +137,19 @@ async function analyzeWithRetry(
       
       const analysis = response.data;
       
-      // VALIDATION STRICTE
-      if (!analysis || typeof analysis.score !== 'number') {
+      // VALIDATION STRICTE - analyze-image retourne final_score
+      if (!analysis || typeof analysis.final_score !== 'number') {
         console.error('[analyze-retry] Invalid analysis data:', analysis);
-        throw new Error('Invalid analysis response - missing score');
+        throw new Error('Invalid analysis response - missing final_score');
       }
       
-      if (analysis.score === 0) {
+      if (analysis.final_score === 0) {
         console.warn('[analyze-retry] Score is 0 - potential error');
+      }
+      
+      // Normaliser pour compatibilité - ajouter score si absent
+      if (!analysis.score) {
+        analysis.score = analysis.final_score;
       }
       
       return analysis;
