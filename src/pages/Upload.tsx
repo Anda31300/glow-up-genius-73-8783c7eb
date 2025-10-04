@@ -426,7 +426,7 @@ const Upload = () => {
                 <TabsList className="grid w-full grid-cols-3 mb-6">
                   <TabsTrigger value="summary">📸 {t('upload.result.tabs.summary')}</TabsTrigger>
                   <TabsTrigger value="scores">📊 {t('upload.result.tabs.scores')}</TabsTrigger>
-                  <TabsTrigger value="advice">💡 {t('upload.result.tabs.advice')}</TabsTrigger>
+                  <TabsTrigger value="advice">{t('upload.result.tabs.advice')}</TabsTrigger>
                 </TabsList>
 
                 {/* Tab 1: Résumé */}
