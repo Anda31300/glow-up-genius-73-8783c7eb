@@ -52,13 +52,18 @@ export const ZoneVisualization = ({
     ? Math.round(priorityGoals.reduce((sum, g) => sum + (g.projectedIterations || 0), 0) / priorityGoals.length)
     : 0;
 
-  // Couleurs par zone pour le curseur
+  // Calculer la cible dynamique basée sur les goals prioritaires
+  const targetScore = priorityGoals.length > 0
+    ? priorityGoals.reduce((sum, g) => sum + g.goal, 0) / priorityGoals.length
+    : 9.5; // Fallback si pas de goals
+
+  // Couleurs par zone pour le curseur (alignées sur les zones définies)
   const getZoneColor = (score: number): string => {
-    if (score < 5) return 'bg-destructive';
-    if (score < 6.5) return 'bg-accent';
-    if (score < 8) return 'bg-primary';
-    if (score < 9.5) return 'bg-secondary';
-    return 'bg-foreground';
+    if (score < 5) return 'bg-red-500';
+    if (score < 6.5) return 'bg-orange-400';
+    if (score < 8) return 'bg-yellow-400';
+    if (score < 9.5) return 'bg-green-500';
+    return 'bg-blue-500';
   };
 
   const cursorColor = getZoneColor(validScore);
@@ -119,32 +124,47 @@ export const ZoneVisualization = ({
       {/* Barre de progression visuelle 0-10 */}
       <div className="mb-6">
         <div className="relative h-10 bg-muted/50 rounded-full overflow-hidden border-2 border-border/30">
-          {/* Segments de zones en arrière-plan */}
+          {/* Segments de zones en arrière-plan avec couleurs exactes */}
           <div className="absolute inset-0 flex">
-            <div className="w-[50%] bg-destructive" />
-            <div className="w-[15%] bg-accent" />
-            <div className="w-[15%] bg-primary" />
-            <div className="w-[15%] bg-secondary" />
-            <div className="w-[5%] bg-foreground/30" />
+            <div className="w-[50%] bg-red-500" />       {/* Rouge: 0-5 (50%) */}
+            <div className="w-[15%] bg-orange-400" />    {/* Orange: 5-6.5 (15%) */}
+            <div className="w-[15%] bg-yellow-400" />    {/* Jaune: 6.5-8 (15%) */}
+            <div className="w-[15%] bg-green-500" />     {/* Vert: 8-9.5 (15%) */}
+            <div className="w-[5%] bg-blue-500" />       {/* Bleu: 9.5-10 (5%) */}
           </div>
           
           {/* Curseur de score actuel - couleur synchronisée avec la zone */}
           <div 
-            className={`absolute top-0 bottom-0 w-2 ${cursorColor} shadow-xl transition-all duration-500`}
+            className={`absolute top-0 bottom-0 w-2 ${cursorColor} shadow-xl transition-all duration-500 z-20`}
             style={{ left: `${(validScore / 10) * 100}%` }}
           >
             <div className={`absolute -top-1 -left-2.5 w-7 h-7 ${cursorColor} rounded-full border-4 border-background shadow-xl animate-pulse`} />
           </div>
+
+          {/* Marqueur de cible dynamique 🎯 */}
+          <div 
+            className="absolute top-0 bottom-0 w-1 bg-blue-500 shadow-lg z-10"
+            style={{ left: `${(targetScore / 10) * 100}%` }}
+          >
+            <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex flex-col items-center">
+              <span className="text-xs font-bold text-blue-500 bg-background/90 px-2 py-0.5 rounded border border-blue-500/30 whitespace-nowrap">
+                🎯 Cible
+              </span>
+              <div className="w-0.5 h-2 bg-blue-500" />
+            </div>
+          </div>
         </div>
         
-        {/* Légende des zones */}
-        <div className="flex justify-between mt-2 px-1">
-          <span className="text-xs font-medium text-destructive">0</span>
-          <span className="text-xs font-medium text-destructive">5</span>
-          <span className="text-xs font-medium text-accent">6.5</span>
-          <span className="text-xs font-medium text-primary">8</span>
-          <span className="text-xs font-medium text-secondary">9.5</span>
-          <span className="text-xs font-medium text-foreground">10</span>
+        {/* Légende sous la jauge */}
+        <div className="flex items-center justify-center gap-6 mt-3 text-xs">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 bg-background border-2 border-foreground rounded-full shadow-md" />
+            <span className="font-medium text-muted-foreground">Votre score</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm">🎯</span>
+            <span className="font-medium text-blue-500">Cible ({targetScore.toFixed(1)})</span>
+          </div>
         </div>
       </div>
 

@@ -29,8 +29,15 @@ export const VariantCarousel = ({
       <CarouselContent className="-ml-2 md:-ml-4">
         {variants.map((variant, idx) => {
           const variantData = variantScores?.get(idx);
-          const score = variantData?.final_score ?? variantData?.score ?? currentScore;
+          // Utiliser en priorité le score inline de la variante si présent
+          const inlineScore = (variant as any)?.scores?.final_score ?? (variant as any)?.scores?.score;
+          const score = inlineScore ?? variantData?.final_score ?? variantData?.score ?? currentScore;
           const scoreDisplay = typeof score === 'number' ? score : currentScore;
+          
+          // Calculer le delta à partir des scores arrondis affichés
+          const displayedVariant = Number(scoreDisplay.toFixed(1));
+          const displayedCurrent = Number(currentScore.toFixed(1));
+          const improvement = displayedVariant - displayedCurrent;
           
           return (
             <CarouselItem key={idx} className="pl-2 md:pl-4 basis-4/5 sm:basis-3/4 md:basis-1/2">
@@ -57,10 +64,10 @@ export const VariantCarousel = ({
                   </div>
                   
                   {/* Badge amélioration (si meilleur que le score actuel) */}
-                  {scoreDisplay > currentScore && (
+                  {improvement > 0 && (
                     <div className="absolute top-2 right-12 bg-green-500/90 backdrop-blur-sm px-2 py-1 rounded-full">
                       <span className="text-white text-xs font-bold">
-                        +{(scoreDisplay - currentScore).toFixed(1)}
+                        +{improvement.toFixed(1)}
                       </span>
                     </div>
                   )}

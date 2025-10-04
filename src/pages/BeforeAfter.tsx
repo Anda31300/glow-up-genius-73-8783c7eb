@@ -204,7 +204,9 @@ useEffect(() => {
 
   const improvements = historyData.iteration_scores?.length || 1;
   const finalScore = historyData?.final_score ?? historyData?.finalScore ?? (Array.isArray(historyData?.iteration_scores) ? historyData.iteration_scores[historyData.iteration_scores.length - 1] : undefined);
-  const scoreImprovement = (typeof finalScore === 'number' ? finalScore : 0) - (historyData?.score_original ?? 0);
+  const displayedFinal = typeof finalScore === 'number' ? Number(finalScore.toFixed(1)) : 0;
+  const displayedOriginal = Number((historyData?.score_original ?? 0).toFixed(1));
+  const scoreImprovement = displayedFinal - displayedOriginal;
 
   // Pick the exact chosen image if present, otherwise a safe fallback
   const generatedList = Array.isArray(historyData?.all_generated_images) ? historyData.all_generated_images : [];

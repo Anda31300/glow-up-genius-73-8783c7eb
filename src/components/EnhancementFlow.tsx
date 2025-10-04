@@ -1120,6 +1120,13 @@ export const EnhancementFlow = ({
 
   const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;
 
+  // Vérifier si les scores des variantes sont prêts pour l'affichage
+  const scoresReady = enhancedImages.length > 0 && 
+    enhancedImages.every(img => {
+      const inlineScore = (img as any)?.scores?.final_score ?? (img as any)?.scores?.score;
+      return typeof inlineScore === 'number';
+    });
+
   // If required props are missing, show error
   if (!hasRequiredProps) {
     return (
@@ -1231,7 +1238,7 @@ export const EnhancementFlow = ({
 
 
 
-      {enhancedImages.length > 0 && (
+      {scoresReady && (
         <Card className="p-6">
           <h3 className="font-semibold mb-4 text-center">
             🎨 {enhancedImages.length} {t('enhancement.variantsGenerated')}
@@ -1244,6 +1251,17 @@ export const EnhancementFlow = ({
             onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
             isAnalyzing={analyzing}
           />
+        </Card>
+      )}
+
+      {!scoresReady && enhancedImages.length > 0 && (
+        <Card className="p-6">
+          <div className="flex items-center justify-center gap-3 p-6 bg-muted/30 rounded-lg">
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />
+            <p className="text-sm text-muted-foreground">
+              {language === 'fr' ? 'Calcul des scores...' : 'Calculating scores...'}
+            </p>
+          </div>
         </Card>
       )}
 
@@ -1363,7 +1381,7 @@ export const EnhancementFlow = ({
                       📝 {t('enhancement.explanationTitle')}
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ScrollArea className="max-h-[50vh] overflow-y-auto pr-4">
+                      <ScrollArea className="h-[60vh] sm:h-[65vh] overflow-y-auto pr-4">
                         <div className="text-sm text-muted-foreground space-y-1">
                           {currentExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
                             <p key={idx} className="leading-relaxed">
