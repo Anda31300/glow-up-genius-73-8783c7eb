@@ -42,6 +42,7 @@ export const useAuth = () => {
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);
+    setLoading(false);
   };
 
   return { user, session, loading, initialized, signOut };

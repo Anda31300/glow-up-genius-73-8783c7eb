@@ -16,6 +16,7 @@ import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
+import { useCredits } from "@/hooks/useCredits";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
 import { addPendingHistory } from "@/lib/pendingQueue";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +30,7 @@ const Upload = () => {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const { user } = useAuth();
+  const { credits, isAdmin, loading: creditsLoading } = useCredits();
   const { backendUp } = useBackendStatus();
   const [step, setStep] = useState<'upload' | 'category' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
@@ -48,45 +50,8 @@ const Upload = () => {
     historyId: string;
   } | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
-  const [userCredits, setUserCredits] = useState<number | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
   const [currentTip, setCurrentTip] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      loadUserProfile();
-    }
-  }, [user]);
-
-  const loadUserProfile = async () => {
-    if (!user) return;
-    
-    try {
-      // Load credits from profiles
-      const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
-        .select('credits')
-        .eq('id', user.id)
-        .single();
-
-      if (profileError) throw profileError;
-
-      setUserCredits(profileData.credits);
-
-      // Check admin status using secure function
-      const { data: isAdminData, error: adminError } = await supabase.rpc('has_role', {
-        _user_id: user.id,
-        _role: 'admin'
-      });
-
-      if (adminError) throw adminError;
-      
-      setIsAdmin(isAdminData || false);
-    } catch (error) {
-      console.error('Error loading profile:', error);
-    }
-  };
 
   // Safety fallback: auto-unblock analyzing after 60s
   useEffect(() => {
@@ -130,7 +95,7 @@ const Upload = () => {
 
   const analyzeImage = async (cat: string, subCat: string, derivs: string[]) => {
     // Check credits BEFORE starting
-    if (!isAdmin && userCredits !== null && userCredits < 1) {
+    if (!isAdmin && credits !== null && credits < 1) {
       toast.error(t('upload.errors.insufficientCredits') || 'Crédits insuffisants: 1 requis pour analyser.', {
         description: 'Consultez nos offres pour continuer',
         action: {
@@ -482,7 +447,7 @@ const Upload = () => {
                   </div>
 
                   {/* Crédits disponibles */}
-                  {user && userCredits !== null && (
+                  {user && credits !== null && (
                     <Card className="p-4 bg-primary/5 border-primary/20">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -495,7 +460,7 @@ const Upload = () => {
                           </div>
                         </div>
                         <p className="text-2xl font-bold text-primary">
-                          {isAdmin ? '∞' : userCredits}
+                          {isAdmin ? '∞' : credits}
                         </p>
                       </div>
                     </Card>
