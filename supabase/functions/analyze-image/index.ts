@@ -42,13 +42,10 @@ function normalizeAIResponse(
   const preservationScore = preservation !== null ? clampAndRound(preservation) : null;
 
   // 🎯 DETERMINISTIC RECALCULATION - Always recalculate final_score with correct weights
-  // This prevents score paradoxes where sub-scores increase but final decreases
-  
-  // 🚀 MODE PERCÉE PROGRESSIF: Poids selon niveau de percée
   let preservationWeight: number;
   let aestheticWeight: number;
   let technicalWeight: number;
-  const themeWeight = 0.15; // constant
+  const themeWeight = 0.15;
   
   // 🔥🚀 PRIORITÉ 1 : Combined (Recovery + Breakthrough)
   if (isRecoveryMode && isBreakthroughMode) {
