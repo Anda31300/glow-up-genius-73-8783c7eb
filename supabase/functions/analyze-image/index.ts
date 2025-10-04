@@ -52,43 +52,43 @@ function normalizeAIResponse(
   
   // 🔥🚀 PRIORITÉ 1 : Combined (Recovery + Breakthrough)
   if (isRecoveryMode && isBreakthroughMode) {
-    preservationWeight = 0.25;
-    aestheticWeight = 0.40;
+    preservationWeight = 0.20; // ✅ 25% → 20% (ultra-agressif)
+    aestheticWeight = 0.45;    // ✅ 40% → 45%
     technicalWeight = 0.20;
-    console.log('[analyze-image] 🔥🚀 MODE COMBINÉ (Recovery + Breakthrough) - Poids: P:25% A:40% T:20% Th:15%');
+    console.log('[analyze-image] 🔥🚀 MODE COMBINÉ (Recovery + Breakthrough) - Poids: P:20% A:45% T:20% Th:15%');
   }
   // 🚀 PRIORITÉ 2 : Breakthrough seul (par niveau)
   else if (isBreakthroughMode && breakthroughLevel) {
     if (breakthroughLevel === 'hard') {
-      preservationWeight = 0.28;
-      aestheticWeight = 0.37;
+      preservationWeight = 0.22; // ✅ 28% → 22%
+      aestheticWeight = 0.43;    // ✅ 37% → 43%
       technicalWeight = 0.20;
-      console.log('[analyze-image] 🔴 MODE PERCÉE INTENSE - Poids: P:28% A:37% T:20% Th:15%');
+      console.log('[analyze-image] 🔴 MODE PERCÉE INTENSE - Poids: P:22% A:43% T:20% Th:15%');
     } else if (breakthroughLevel === 'medium') {
-      preservationWeight = 0.32;
-      aestheticWeight = 0.33;
+      preservationWeight = 0.25; // ✅ 32% → 25%
+      aestheticWeight = 0.40;    // ✅ 33% → 40%
       technicalWeight = 0.20;
-      console.log('[analyze-image] 🟡 MODE PERCÉE MODÉRÉE - Poids: P:32% A:33% T:20% Th:15%');
+      console.log('[analyze-image] 🟡 MODE PERCÉE MODÉRÉE - Poids: P:25% A:40% T:20% Th:15%');
     } else { // soft
-      preservationWeight = 0.35;
-      aestheticWeight = 0.30;
+      preservationWeight = 0.28; // ✅ 35% → 28%
+      aestheticWeight = 0.37;    // ✅ 30% → 37%
       technicalWeight = 0.20;
-      console.log('[analyze-image] 🟢 MODE PERCÉE DOUCE - Poids: P:35% A:30% T:20% Th:15%');
+      console.log('[analyze-image] 🟢 MODE PERCÉE DOUCE - Poids: P:28% A:37% T:20% Th:15%');
     }
   }
   // 🔥 PRIORITÉ 3 : Recovery seul
   else if (isRecoveryMode) {
-    preservationWeight = 0.30;
-    aestheticWeight = 0.30;
-    technicalWeight = 0.25;
-    console.log('[analyze-image] 🔥 MODE RECOVERY - Poids: P:30% A:30% T:25% Th:15%');
+    preservationWeight = 0.25; // ✅ 30% → 25%
+    aestheticWeight = 0.40;    // ✅ 30% → 40%
+    technicalWeight = 0.25;    // ✅ Garder T:25% pour forcer la qualité
+    console.log('[analyze-image] 🔥 MODE RECOVERY - Poids: P:25% A:40% T:25% Th:10%');
   }
   // ⚪ NORMAL
   else {
-    preservationWeight = 0.35;
-    aestheticWeight = 0.30;
+    preservationWeight = 0.30; // ✅ 35% → 30%
+    aestheticWeight = 0.35;    // ✅ 30% → 35%
     technicalWeight = 0.20;
-    console.log('[analyze-image] ⚪ MODE NORMAL - Poids: P:35% A:30% T:20% Th:15%');
+    console.log('[analyze-image] ⚪ MODE NORMAL - Poids: P:30% A:35% T:20% Th:15%');
   }
   
   let finalScoreRecalculated: number | null = null;
