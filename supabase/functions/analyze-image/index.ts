@@ -16,7 +16,7 @@ async function computeImageHash(base64Image: string): Promise<string> {
 }
 
 // Fonction pour normaliser et valider les scores de l'IA
-function normalizeAIResponse(rawResult: any): any {
+function normalizeAIResponse(rawResult: any, isRecoveryMode: boolean = false): any {
   // Map FR/EN key variants to canonical keys
   const theme = rawResult.theme_relevance ?? rawResult.pertinence_thematique ?? null;
   const technical = rawResult.technical_quality ?? rawResult.qualite_technique ?? null;
@@ -36,15 +36,32 @@ function normalizeAIResponse(rawResult: any): any {
   const aestheticScore = aesthetic !== null ? clampAndRound(aesthetic) : null;
   const preservationScore = preservation !== null ? clampAndRound(preservation) : null;
 
-  // Recalculate final_score with dynamic weights (passed from analyze function)
-  let finalScore = parseFloat(rawResult.final_score ?? rawResult.score);
+  // 🎯 DETERMINISTIC RECALCULATION - Always recalculate final_score with correct weights
+  // This prevents score paradoxes where sub-scores increase but final decreases
+  const preservationWeight = isRecoveryMode ? 0.30 : 0.40;
+  const aestheticWeight = isRecoveryMode ? 0.30 : 0.25;
+  const technicalWeight = isRecoveryMode ? 0.25 : 0.20;
+  const themeWeight = 0.15; // constant
   
-  // Note: Weights are applied by the AI based on the prompt context (Recovery Mode or Normal Mode)
-  // We keep the standard formula here as fallback for recalculation if needed
-  if (!Number.isFinite(finalScore) && themeScore !== null && technicalScore !== null && aestheticScore !== null && preservationScore !== null) {
-    // Use default weights for recalculation (AI should have already applied correct weights)
-    finalScore = (themeScore * 0.15) + (technicalScore * 0.20) + (aestheticScore * 0.25) + (preservationScore * 0.40);
-    finalScore = Math.round(finalScore * 100) / 100; // 2 decimals
+  let finalScoreRecalculated: number | null = null;
+  if (themeScore !== null && technicalScore !== null && aestheticScore !== null && preservationScore !== null) {
+    finalScoreRecalculated = 
+      (themeScore * themeWeight) + 
+      (technicalScore * technicalWeight) + 
+      (aestheticScore * aestheticWeight) + 
+      (preservationScore * preservationWeight);
+    finalScoreRecalculated = Math.round(finalScoreRecalculated * 100) / 100; // 2 decimals
+  }
+
+  // Log AI's score vs our recalculated score for auditing
+  const aiFinalScore = parseFloat(rawResult.final_score ?? rawResult.score);
+  if (Number.isFinite(aiFinalScore) && finalScoreRecalculated !== null) {
+    const diff = Math.abs(aiFinalScore - finalScoreRecalculated);
+    if (diff > 0.15) { // Tolerance threshold
+      console.log(`[analyze-image] ⚠️ AI_FINAL_INCONSISTENT: AI gave ${aiFinalScore} but formula gives ${finalScoreRecalculated} (diff: ${diff.toFixed(2)})`);
+      console.log(`[analyze-image] Sub-scores: theme=${themeScore}, tech=${technicalScore}, aes=${aestheticScore}, pres=${preservationScore}`);
+      console.log(`[analyze-image] Weights (${isRecoveryMode ? 'Recovery' : 'Normal'}): theme=${themeWeight}, tech=${technicalWeight}, aes=${aestheticWeight}, pres=${preservationWeight}`);
+    }
   }
 
   return {
@@ -52,7 +69,7 @@ function normalizeAIResponse(rawResult: any): any {
     technical_quality: technicalScore,
     aesthetic_appeal: aestheticScore,
     identity_preservation: preservationScore,
-    final_score: Number.isFinite(finalScore) ? finalScore : 5.0,
+    final_score: finalScoreRecalculated ?? 5.0, // Always use our deterministic calculation
     explanation: rawResult.explanation || '',
     advice: rawResult.advice || ''
   };
@@ -166,7 +183,7 @@ serve(async (req) => {
       } else {
         // Cache is complete, return normalized result
         console.log('[analyze-image] ✅ Cache HIT complete - Returning cached analysis WITHOUT deducting credits');
-        const normalized = normalizeAIResponse(cachedAnalysis);
+        const normalized = normalizeAIResponse(cachedAnalysis, isRecoveryMode);
         return new Response(
           JSON.stringify({ ...normalized, cached: true }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -446,8 +463,8 @@ Respond in ${language || 'English'} with a JSON object:
       }
     }
     
-    // Normalize the AI response
-    const result = normalizeAIResponse(rawResult);
+    // Normalize the AI response with Recovery Mode context
+    const result = normalizeAIResponse(rawResult, isRecoveryMode);
     
     // 🔍 Debug logs pour Recovery Mode
     console.log('[analyze-image] AI scoring context:', {
