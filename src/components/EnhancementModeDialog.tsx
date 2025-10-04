@@ -16,7 +16,7 @@ interface EnhancementModeDialogProps {
 export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogProps) => {
   return (
     <AlertDialog open={open}>
-      <AlertDialogContent className="max-w-2xl">
+      <AlertDialogContent className="max-w-[95vw] sm:max-w-xl lg:max-w-2xl mx-4">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-2xl text-center mb-6">
             Quel style d'amélioration préférez-vous ?
