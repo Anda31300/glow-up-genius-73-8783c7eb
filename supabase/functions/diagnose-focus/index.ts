@@ -10,6 +10,17 @@ const corsHeaders = {
 const TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes
 const MAX_CONSECUTIVE_ERRORS = 5;
 
+// Log edge shutdowns for diagnostics
+addEventListener('beforeunload', (ev: any) => {
+  try {
+    // Some environments may not include detail
+    const reason = (ev as any)?.detail?.reason || 'unknown';
+    console.log('Function shutdown due to:', reason);
+  } catch {
+    console.log('Function shutdown event');
+  }
+});
+
 // Derivatives mapping by category
 const derivativesMap: Record<string, string[]> = {
   'Selfie/Portrait': ['Social Media', 'Dating Apps', 'Portfolio', 'LinkedIn', 'Events'],
@@ -519,7 +530,7 @@ Apply the intensity parameters specified above while preserving the original com
             completedSubCategories.push(subCategory);
             console.log(`[diagnose-focus] ✅ Sub-category "${subCategory}" completed (${completedSubCategories.length}/${allSubCategories.length})`);
             
-            await supabase.from('diagnostic_jobs').update({
+            const { error: partialUpdateError } = await supabase.from('diagnostic_jobs').update({
               results: {
                 categoryTested: category,
                 language,
@@ -529,6 +540,9 @@ Apply the intensity parameters specified above while preserving the original com
               },
               updated_at: new Date().toISOString()
             }).eq('id', jobId);
+            if (partialUpdateError) {
+              console.warn('[diagnose-focus] ⚠️ Failed to write partial sub-category results:', partialUpdateError);
+            }
           }
         }
 
@@ -578,8 +592,17 @@ Apply the intensity parameters specified above while preserving the original com
       }
     };
     
-    // Start background processing
-    processJob();
+    // Start background processing (keep function alive)
+    try {
+      const rt = (globalThis as any).EdgeRuntime;
+      if (rt && typeof rt.waitUntil === 'function') {
+        rt.waitUntil(processJob());
+      } else {
+        processJob();
+      }
+    } catch {
+      processJob();
+    }
     
     return response;
 
