@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      diagnostic_jobs: {
+        Row: {
+          category: string
+          created_at: string | null
+          error_message: string | null
+          id: string
+          language: string
+          max_iterations: number
+          progress_current: number | null
+          progress_total: number | null
+          results: Json | null
+          status: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          language: string
+          max_iterations?: number
+          progress_current?: number | null
+          progress_total?: number | null
+          results?: Json | null
+          status?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          language?: string
+          max_iterations?: number
+          progress_current?: number | null
+          progress_total?: number | null
+          results?: Json | null
+          status?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       gift_cards: {
         Row: {
           code: string

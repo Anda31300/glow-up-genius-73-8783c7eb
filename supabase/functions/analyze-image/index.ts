@@ -108,6 +108,20 @@ function normalizeAIResponse(
   };
 }
 
+// 🛡️ PHASE 1: Robust JSON sanitization to prevent parsing errors
+function sanitizeJSONString(text: string): string {
+  return text
+    // Remove markdown code blocks
+    .replace(/```json\s*/g, '')
+    .replace(/```\s*/g, '')
+    // Escape unescaped newlines, carriage returns, tabs
+    .replace(/(?<!\\)\n/g, '\\n')
+    .replace(/(?<!\\)\r/g, '\\r')
+    .replace(/(?<!\\)\t/g, '\\t')
+    // Remove other invalid control characters
+    .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F]/g, '');
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -507,21 +521,21 @@ Respond in ${language || 'English'} with a JSON object:
     
     let rawResult;
     try {
-      // Strategy 1: Direct parse
-      rawResult = JSON.parse(content);
+      // Strategy 1: Sanitize then parse
+      rawResult = JSON.parse(sanitizeJSONString(content));
     } catch (e1) {
       console.log('Direct parse failed, trying JSON extraction...');
       try {
-        // Strategy 2: Extract JSON block and retry
+        // Strategy 2: Extract JSON block, sanitize, parse
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
-          rawResult = JSON.parse(jsonMatch[0]);
+          rawResult = JSON.parse(sanitizeJSONString(jsonMatch[0]));
         } else {
           throw new Error('No JSON found in content');
         }
       } catch (e2) {
-        console.log('JSON extraction failed, trying sanitization...');
-        // Strategy 3: Clean control chars and retry
+        console.log('JSON extraction failed, trying deep sanitization...');
+        // Strategy 3: Remove control chars, extract, sanitize, parse
         const cleaned = content
           .replace(/[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F]/g, '')
           .match(/\{[\s\S]*\}/)?.[0];
@@ -530,7 +544,7 @@ Respond in ${language || 'English'} with a JSON object:
           throw new Error('Failed to extract valid JSON after sanitization');
         }
         
-        rawResult = JSON.parse(cleaned);
+        rawResult = JSON.parse(sanitizeJSONString(cleaned));
       }
     }
     

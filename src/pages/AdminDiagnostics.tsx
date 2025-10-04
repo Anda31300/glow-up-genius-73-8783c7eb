@@ -88,12 +88,13 @@ const AdminDiagnostics = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
+      // 🔧 PHASE 4: Limit to 50 jobs for SQL optimization
       const { data: jobs, error } = await (supabase as any)
         .from('diagnostic_jobs')
         .select('*')
         .eq('user_id', session.user.id)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(50);
       
       if (error) {
         console.error('[loadJobHistory] Error:', error);
@@ -337,8 +338,8 @@ const AdminDiagnostics = () => {
     let lastUpdateMs = Date.now();
     let hasObservedUpdate = false;
 
-    // Increased stall thresholds: 6min quick, 10min full
-    const STALL_MS = quickMode ? 6 * 60 * 1000 : 10 * 60 * 1000;
+    // 🔧 PHASE 5: Increased stall thresholds: 8min quick, 15min full
+    const STALL_MS = quickMode ? 8 * 60 * 1000 : 15 * 60 * 1000;
     const MAX_AUTO_RELAUNCHES = 2;
 
     const interval = setInterval(async () => {
@@ -362,15 +363,15 @@ const AdminDiagnostics = () => {
           hasObservedUpdate = true;
         }
 
-        // Update UI with time since last update
+        // 🔧 PHASE 5: Update "Last update: X sec/min ago" display
         const timeSinceUpdate = Date.now() - lastUpdateMs;
         setLastUpdateTimeSec(Math.floor(timeSinceUpdate / 1000));
 
-        // Watchdog: only activate after observing first update + use inFlightRef
+        // 🔧 PHASE 5: Watchdog with stricter conditions
         if (hasObservedUpdate && !inFlightRef.current) {
           
           if (timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current < MAX_AUTO_RELAUNCHES) {
-            console.warn('[watchdog] Stall detected, auto-relaunching...');
+            console.warn(`[watchdog] ⚠️ Stall detected (${(timeSinceUpdate/60000).toFixed(1)} min since last update), auto-relaunching...`);
             inFlightRef.current = true;
             clearInterval(interval);
             setPollingInterval(null);

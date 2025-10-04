@@ -123,7 +123,7 @@ function detectPlateauIteration(iterations: IterationResult[]): number | undefin
   return undefined;
 }
 
-// Helper to analyze image with retry logic - ENHANCED
+// 🛡️ PHASE 2: Circuit Breaker for Cloudflare 520/503 errors
 async function analyzeWithRetry(
   supabase: any,
   payload: any,
@@ -141,22 +141,47 @@ async function analyzeWithRetry(
       });
       
       if (response.error) {
+        const statusCode = response.error.status || 0;
+        const isInfraError = statusCode === 520 || statusCode === 503;
+        
         console.error(`[analyze-retry] Attempt ${attempt}/${maxRetries} failed:`, {
           message: response.error.message,
-          status: response.error.status
+          status: statusCode,
+          isInfraError
         });
+        
+        // For infrastructure errors (520, 503), wait longer and retry
+        if (isInfraError && attempt < maxRetries) {
+          const infraBackoff = 5000 + Math.random() * 5000; // 5-10s
+          console.warn(`[analyze-retry] Infrastructure error, retrying in ${(infraBackoff/1000).toFixed(1)}s...`);
+          await new Promise(resolve => setTimeout(resolve, infraBackoff));
+          continue;
+        }
         
         if (attempt < maxRetries) {
           console.warn(`[analyze-retry] Retrying in ${backoff + jitter}ms...`);
           await new Promise(resolve => setTimeout(resolve, backoff + jitter));
           continue;
         }
-        throw new Error(response.error.message || 'Analysis failed after retries');
+        
+        // Max retries reached - return fallback instead of throwing
+        console.warn('[analyze-retry] ⚠️ Max retries reached, returning fallback score 5.0');
+        return {
+          final_score: 5.0,
+          score: 5.0,
+          theme_relevance: 5.0,
+          technical_quality: 5.0,
+          aesthetic_appeal: 5.0,
+          identity_preservation: 5.0,
+          explanation: 'Analysis unavailable (infrastructure error)',
+          advice: 'Retry recommended',
+          fallback: true
+        };
       }
       
       const analysis = response.data;
       
-      // VALIDATION STRICTE - analyze-image retourne final_score
+      // VALIDATION STRICTE
       if (!analysis || typeof analysis.final_score !== 'number') {
         console.error('[analyze-retry] Invalid analysis data:', analysis);
         throw new Error('Invalid analysis response - missing final_score');
@@ -166,7 +191,6 @@ async function analyzeWithRetry(
         console.warn('[analyze-retry] Score is 0 - potential error');
       }
       
-      // Normaliser pour compatibilité - ajouter score si absent
       if (!analysis.score) {
         analysis.score = analysis.final_score;
       }
@@ -176,7 +200,21 @@ async function analyzeWithRetry(
     } catch (error: any) {
       console.error(`[analyze-retry] Attempt ${attempt}/${maxRetries} exception:`, error.message);
       
-      if (attempt === maxRetries) throw error;
+      if (attempt === maxRetries) {
+        // Return fallback instead of throwing
+        console.warn('[analyze-retry] ⚠️ Max retries reached after exceptions, returning fallback');
+        return {
+          final_score: 5.0,
+          score: 5.0,
+          theme_relevance: 5.0,
+          technical_quality: 5.0,
+          aesthetic_appeal: 5.0,
+          identity_preservation: 5.0,
+          explanation: 'Analysis unavailable (network error)',
+          advice: 'Retry recommended',
+          fallback: true
+        };
+      }
       
       const backoff = Math.min(1000 * Math.pow(2, attempt - 1), 10000);
       const jitter = Math.random() * 500;
@@ -290,13 +328,16 @@ serve(async (req) => {
           resumedResults = oldResults.partialResults;
           resumedCompletedSubCategories = oldResults.completedSubCategories || [];
           
-          // Build set of completed combinations: "subCat|deriv|mode"
+          // 🔧 PHASE 3: Granular resume by iteration, not just sub-category
+          // Build set of completed combinations: "subCat|deriv|mode|iter"
           for (const result of resumedResults) {
-            const key = `${result.subCategory}|${result.derivative}|${result.mode}`;
-            completedCombinationsSet.add(key);
+            for (const iter of result.iterations) {
+              const key = `${result.subCategory}|${result.derivative}|${result.mode}|${iter.iterationNumber}`;
+              completedCombinationsSet.add(key);
+            }
           }
           
-          console.log(`[diagnose-focus] ✅ Resumed ${resumedResults.length} partial results, ${completedCombinationsSet.size} combinations to skip`);
+          console.log(`[diagnose-focus] ✅ Resumed ${resumedResults.length} partial results, ${completedCombinationsSet.size} iterations to skip`);
         } else if (oldResults.results) {
           // Fully completed job - load all results
           resumedResults = oldResults.results;
@@ -442,12 +483,8 @@ serve(async (req) => {
           
           for (const derivative of derivatives) {
             for (const mode of modes) {
-              // Skip if already completed (resume mode)
-              const comboKey = `${subCategory}|${derivative}|${mode}`;
-              if (completedCombinationsSet.has(comboKey)) {
-                console.log(`[diagnose-focus] ⏭️ Skipping completed: ${comboKey}`);
-                continue;
-              }
+              // 🔧 PHASE 3: Resume will be checked per iteration below
+              const comboBaseKey = `${subCategory}|${derivative}|${mode}`;
               
               // Check timeout
               if (Date.now() - startTime > TIMEOUT_MS) {
@@ -470,6 +507,13 @@ serve(async (req) => {
               const intensityPrompt = formatIntensityForPrompt(intensityParams);
 
               for (let i = 1; i <= validatedMaxIterations; i++) {
+                // 🔧 PHASE 3: Skip completed iterations granularly
+                const iterKey = `${subCategory}|${derivative}|${mode}|${i}`;
+                if (completedCombinationsSet.has(iterKey)) {
+                  console.log(`[diagnose-focus] ⏭️ Skipping completed iteration: ${iterKey}`);
+                  continue;
+                }
+                
                 testCounter++;
                 console.log(`[diagnose-focus] 🔄 Test ${testCounter}/${totalTests}: Iteration ${i}/${validatedMaxIterations}`);
                 
@@ -550,9 +594,35 @@ Apply the intensity parameters specified above while preserving the original com
                   // Reset consecutive errors on success
                   consecutiveErrors = 0;
                   
-                  // Update progress in database
+                  // 🔧 PHASE 3: Save iteration immediately to partial results for granular resume
+                  const existingResultIndex = results.findIndex(r => 
+                    r.subCategory === subCategory && 
+                    r.derivative === derivative && 
+                    r.mode === mode
+                  );
+
+                  if (existingResultIndex >= 0) {
+                    results[existingResultIndex].iterations = [...iterations];
+                  } else {
+                    results.push({
+                      subCategory,
+                      derivative,
+                      mode,
+                      iterations: [...iterations],
+                      status: 'improving' // Temporary, will be updated later
+                    });
+                  }
+                  
+                  // Update progress + partial results in database
                   await supabase.from('diagnostic_jobs').update({
                     progress_current: testCounter,
+                    results: {
+                      categoryTested: category,
+                      language,
+                      inProgress: true,
+                      currentSubCategory: subCategory,
+                      partialResults: [...results]
+                    },
                     updated_at: new Date().toISOString()
                   }).eq('id', jobId);
                   
