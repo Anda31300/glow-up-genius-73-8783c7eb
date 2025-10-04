@@ -1,10 +1,14 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import { getIntensityParameters, formatIntensityForPrompt } from "../_shared/intensityMatrix.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+const TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes
+const MAX_CONSECUTIVE_ERRORS = 5;
 
 // Derivatives mapping by category
 const derivativesMap: Record<string, string[]> = {
@@ -40,18 +44,21 @@ const subCategoriesMap: Record<string, string[]> = {
 
 interface IterationResult {
   iterationNumber: number;
+  imageUrl: string;
   score: number;
   delta: number;
-  theme_relevance: number;
-  technical_quality: number;
-  aesthetic_appeal: number;
-  identity_preservation: number;
-  timestamp: string;
+  analysis: {
+    theme_relevance: number;
+    technical_quality: number;
+    aesthetic_appeal: number;
+    identity_preservation: number;
+  };
 }
 
 interface SubCategoryDerivativeResult {
   subCategory: string;
   derivative: string;
+  mode: 'intense' | 'balanced' | 'subtle';
   iterations: IterationResult[];
   status: 'improving' | 'plateau' | 'regressing' | 'error';
   plateauAt?: number;
@@ -103,6 +110,51 @@ function detectPlateauIteration(iterations: IterationResult[]): number | undefin
   }
   
   return undefined;
+}
+
+// Helper to analyze image with retry logic
+async function analyzeWithRetry(
+  supabase: any,
+  payload: any,
+  authHeader: string,
+  maxRetries = 2
+): Promise<any> {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await supabase.functions.invoke('analyze-image', {
+        body: payload,
+        headers: { authorization: authHeader }
+      });
+      
+      if (response.error) {
+        if (attempt < maxRetries) {
+          console.warn(`[analyze-retry] Attempt ${attempt} failed, retrying...`);
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          continue;
+        }
+        throw new Error(response.error.message || 'Analysis failed');
+      }
+      
+      const analysis = response.data;
+      
+      // VALIDATION STRICTE
+      if (!analysis || typeof analysis.score !== 'number') {
+        console.error('[analyze-retry] Invalid analysis data:', analysis);
+        throw new Error('Invalid analysis response - missing score');
+      }
+      
+      if (analysis.score === 0) {
+        console.warn('[analyze-retry] Score is 0 - potential error');
+      }
+      
+      return analysis;
+      
+    } catch (error) {
+      if (attempt === maxRetries) throw error;
+      console.warn(`[analyze-retry] Attempt ${attempt} exception, retrying...`);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
 }
 
 // AI call with retry logic for rate limiting
@@ -184,246 +236,290 @@ serve(async (req) => {
       );
     }
 
+    const validatedMaxIterations = Math.min(Math.max(maxIterations || 5, 1), 10);
+    
     console.log('[diagnose-focus] ✅ Admin user authenticated:', user.id);
-
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY not configured');
-    }
-
+    
+    // Create job ID and insert into database
+    const jobId = crypto.randomUUID();
     const startTime = Date.now();
-    const rawLogs: string[] = [];
+    
     const results: SubCategoryDerivativeResult[] = [];
-    const validatedMaxIterations = Math.min(Math.max(maxIterations, 1), 5);
-    const TIMEOUT_MS = 20 * 60 * 1000; // 20 minutes
-
-    // Get sub-categories and derivatives
+    const rawLogs: any[] = [];
+    
+    // Calculate total tests with modes
     const allSubCategories = subCategoriesMap[category] || [];
-    const derivatives = derivativesMap[category] || ['General'];
-
-    if (allSubCategories.length === 0) {
-      throw new Error(`No sub-categories found for category: ${category}`);
-    }
-
-    const totalTests = allSubCategories.length * derivatives.length * validatedMaxIterations;
+    const derivatives = derivativesMap[category] || [];
+    const modes: ('intense' | 'balanced' | 'subtle')[] = ['intense', 'balanced', 'subtle'];
     
-    console.log(`[diagnose-focus] 🎯 Testing: ${category}`);
-    console.log(`[diagnose-focus] 📊 ${allSubCategories.length} sub-categories × ${derivatives.length} derivatives × ${validatedMaxIterations} iterations = ${totalTests} total tests`);
-
-    rawLogs.push(`=== DIAGNOSTIC START: ${category} ===`);
-    rawLogs.push(`Timestamp: ${new Date().toISOString()}`);
-    rawLogs.push(`Sub-categories: ${allSubCategories.join(', ')}`);
-    rawLogs.push(`Derivatives: ${derivatives.join(', ')}`);
-    rawLogs.push(`Max iterations: ${validatedMaxIterations}`);
-    rawLogs.push('');
-
-    // Analyze original image first
-    console.log('[diagnose-focus] Analyzing original image...');
-    const originalAnalysisResponse = await supabase.functions.invoke('analyze-image', {
-      body: {
-        imageBase64,
+    const totalTests = allSubCategories.length * derivatives.length * modes.length * validatedMaxIterations;
+    
+    // Insert job into database
+    const { error: insertError } = await supabase
+      .from('diagnostic_jobs')
+      .insert({
+        id: jobId,
+        user_id: user.id,
         category,
-        subCategory: allSubCategories[0],
-        derivatives: [derivatives[0]],
         language,
-      },
-      headers: { authorization: authHeader! }
-    });
-
-    if (originalAnalysisResponse.error) {
-      throw new Error('Failed to analyze original image');
-    }
-
-    const originalScore = originalAnalysisResponse.data.score || 7.0;
-    console.log(`[diagnose-focus] Original score: ${originalScore.toFixed(2)}`);
-    rawLogs.push(`Original Score: ${originalScore.toFixed(2)}\n`);
-
-    // TRIPLE NESTED LOOP
-    let testCounter = 0;
+        max_iterations: validatedMaxIterations,
+        status: 'running',
+        progress_current: 0,
+        progress_total: totalTests
+      });
     
-    for (const subCategory of allSubCategories) {
-      for (const derivative of derivatives) {
-        // Check timeout
-        if (Date.now() - startTime > TIMEOUT_MS) {
-          console.warn('[diagnose-focus] ⏱️ Timeout reached, stopping early');
-          rawLogs.push('\n⚠️ TIMEOUT: Diagnostic stopped early');
-          break;
-        }
-
-        console.log(`[diagnose-focus] 🔍 Testing: ${subCategory} × ${derivative}`);
-        rawLogs.push(`\n========================================`);
-        rawLogs.push(`SUB-CATEGORY: ${subCategory} | DERIVATIVE: ${derivative}`);
-        rawLogs.push(`========================================`);
-        
-        const iterations: IterationResult[] = [];
-        let previousScore = originalScore;
-        let previousImageBase64 = `data:image/jpeg;base64,${imageBase64}`;
-        
-        // ITERATIONS WITH VALIDATED MAX
-        for (let i = 1; i <= validatedMaxIterations; i++) {
-          testCounter++;
-          console.log(`[diagnose-focus] 🔄 Test ${testCounter}/${totalTests}: Iteration ${i}/${validatedMaxIterations}`);
-          rawLogs.push(`\n--- ITERATION ${i}/${validatedMaxIterations} ---`);
-          
-          try {
-            // Generate variant
-            const variantPayload = {
-              model: 'google/gemini-2.5-flash-image-preview',
-              messages: [{
-                role: 'user',
-                content: [
-                  {
-                    type: 'text',
-                    text: `Enhance this ${category} image focusing on ${subCategory} for ${derivative} use case. Iteration ${i}/5. Make subtle but noticeable improvements while preserving the subject's identity and core characteristics.`
-                  },
-                  {
-                    type: 'image_url',
-                    image_url: { url: previousImageBase64 }
-                  }
-                ]
-              }],
-              modalities: ['image', 'text']
-            };
-            
-            const variantData = await callAIWithRetry(variantPayload, LOVABLE_API_KEY);
-            const generatedImageUrl = variantData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-            
-            if (!generatedImageUrl) {
-              throw new Error('No image generated');
-            }
-            
-            // Analyze variant
-            const analysisResponse = await supabase.functions.invoke('analyze-image', {
-              body: {
-                imageBase64: generatedImageUrl.split(',')[1],
-                category,
-                subCategory,
-                derivatives: [derivative],
-                language,
-              },
-              headers: { authorization: authHeader! }
-            });
-            
-            if (analysisResponse.error) {
-              throw new Error('Analysis failed');
-            }
-            
-            const analysis = analysisResponse.data;
-            const currentScore = analysis.score || 0;
-            const delta = currentScore - previousScore;
-            
-            const iterResult: IterationResult = {
-              iterationNumber: i,
-              score: parseFloat(currentScore.toFixed(2)),
-              delta: parseFloat(delta.toFixed(2)),
-              theme_relevance: analysis.theme_relevance || 0,
-              technical_quality: analysis.technical_quality || 0,
-              aesthetic_appeal: analysis.aesthetic_appeal || 0,
-              identity_preservation: analysis.identity_preservation || 0,
-              timestamp: new Date().toISOString()
-            };
-            
-            iterations.push(iterResult);
-            
-            // Ultra-detailed logs
-            rawLogs.push(`Score: ${currentScore.toFixed(2)} (${delta > 0 ? '+' : ''}${delta.toFixed(2)})`);
-            rawLogs.push(`  Theme Relevance:       ${(analysis.theme_relevance || 0).toFixed(2)}`);
-            rawLogs.push(`  Technical Quality:     ${(analysis.technical_quality || 0).toFixed(2)}`);
-            rawLogs.push(`  Aesthetic Appeal:      ${(analysis.aesthetic_appeal || 0).toFixed(2)}`);
-            rawLogs.push(`  Identity Preservation: ${(analysis.identity_preservation || 0).toFixed(2)}`);
-            
-            console.log(`[diagnose-focus] ✅ Iter ${i}: ${currentScore.toFixed(2)} (${delta > 0 ? '+' : ''}${delta.toFixed(2)})`);
-            
-            // Prepare for next iteration
-            previousScore = currentScore;
-            previousImageBase64 = generatedImageUrl;
-            
-            // Rate limiting
-            await new Promise(resolve => setTimeout(resolve, 300));
-            
-          } catch (error) {
-            console.error(`[diagnose-focus] ❌ Error at iteration ${i}:`, error);
-            rawLogs.push(`❌ ERROR: ${error instanceof Error ? error.message : 'Unknown error'}`);
-            
-            iterations.push({
-              iterationNumber: i,
-              score: previousScore,
-              delta: 0,
-              theme_relevance: 0,
-              technical_quality: 0,
-              aesthetic_appeal: 0,
-              identity_preservation: 0,
-              timestamp: new Date().toISOString(),
-            });
-            
-            break; // Skip to next derivative
-          }
-        }
-        
-        // Detect status and plateau
-        const status = detectStatus(iterations);
-        const plateauAt = detectPlateauIteration(iterations);
-        const bestIter = iterations.reduce((best, curr) => 
-          curr.score > best.score ? curr : best, iterations[0]);
-        
-        rawLogs.push(`\nSTATUS: ${status.toUpperCase()}`);
-        if (plateauAt) rawLogs.push(`PLATEAU DETECTED AT: Iteration ${plateauAt}`);
-        rawLogs.push(`BEST SCORE: ${bestIter.score.toFixed(2)} at Iteration ${bestIter.iterationNumber}`);
-        
-        results.push({
-          subCategory,
-          derivative,
-          iterations,
-          status,
-          plateauAt,
-          bestIteration: bestIter.iterationNumber,
-          bestScore: bestIter.score
-        });
-      }
+    if (insertError) {
+      console.error('[diagnose-focus] Failed to create job:', insertError);
+      throw new Error('Failed to create diagnostic job');
     }
-
-    const executionTime = ((Date.now() - startTime) / 1000).toFixed(1);
-    rawLogs.push(`\n=== DIAGNOSTIC COMPLETE ===`);
-    rawLogs.push(`Total execution time: ${executionTime}s`);
-    rawLogs.push(`Tests completed: ${testCounter}/${totalTests}`);
-
-    // Calculate summary
-    const totalCombinations = results.length;
-    const improving = results.filter(r => r.status === 'improving').length;
-    const plateau = results.filter(r => r.status === 'plateau').length;
-    const regressing = results.filter(r => r.status === 'regressing').length;
     
-    const plateauIterations = results
-      .filter(r => r.plateauAt !== undefined)
-      .map(r => r.plateauAt!);
-    const avgPlateauIteration = plateauIterations.length > 0
-      ? plateauIterations.reduce((a, b) => a + b, 0) / plateauIterations.length
-      : 0;
-
-    console.log('[diagnose-focus] ✅ Diagnostic complete');
-    console.log(`[diagnose-focus] 📊 Summary: ${improving} improving, ${plateau} plateau, ${regressing} regressing`);
-
-    return new Response(
-      JSON.stringify({
-        categoryTested: category,
-        language,
-        totalTests: testCounter,
-        executionTime: `${executionTime}s`,
-        results,
-        summary: {
-          totalCombinations,
-          improving,
-          plateau,
-          regressing,
-          avgPlateauIteration
-        },
-        rawLogs
-      }),
+    console.log(`[diagnose-focus] Job created: ${jobId}`);
+    console.log(`[diagnose-focus] 📊 ${allSubCategories.length} sub-categories × ${derivatives.length} derivatives × ${modes.length} modes × ${validatedMaxIterations} iterations = ${totalTests} total tests`);
+    
+    // Return job ID immediately (202 Accepted)
+    const response = new Response(
+      JSON.stringify({ jobId, status: 'started', totalTests }),
       { 
-        status: 200, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+        status: 202,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       }
     );
+    
+    // Continue processing in background
+    const processJob = async () => {
+      try {
+        const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+        if (!LOVABLE_API_KEY) {
+          throw new Error('LOVABLE_API_KEY not configured');
+        }
+
+        // Step 1: Analyze original image
+        console.log('[diagnose-focus] Analyzing original image...');
+        console.log(`[diagnose-focus] 🎯 Testing: ${category}`);
+
+        const originalAnalysis = await analyzeWithRetry(
+          supabase,
+          {
+            imageBase64: imageBase64,
+            category,
+            subCategory: allSubCategories[0],
+            derivatives: [derivatives[0]],
+            language
+          },
+          authHeader!
+        );
+        
+        const originalScore = originalAnalysis.score;
+        console.log(`[diagnose-focus] Original score: ${originalScore.toFixed(2)}`);
+        
+        // Step 2: Run diagnostic for each sub-category, derivative, and mode
+        let testCounter = 0;
+        let consecutiveErrors = 0;
+
+        for (const subCategory of allSubCategories) {
+          for (const derivative of derivatives) {
+            for (const mode of modes) {
+              // Check timeout
+              if (Date.now() - startTime > TIMEOUT_MS) {
+                console.warn('[diagnose-focus] ⏱️ Global timeout reached');
+                await supabase.from('diagnostic_jobs').update({
+                  status: 'failed',
+                  error_message: 'Diagnostic timeout (20 min exceeded)',
+                  updated_at: new Date().toISOString()
+                }).eq('id', jobId);
+                return;
+              }
+              
+              console.log(`[diagnose-focus] 🔍 Testing: ${subCategory} × ${derivative} × ${mode.toUpperCase()}`);
+              
+              const iterations: IterationResult[] = [];
+              let currentImageBase64 = imageBase64;
+              
+              // Get intensity parameters for this mode
+              const intensityParams = getIntensityParameters(subCategory, mode);
+              const intensityPrompt = formatIntensityForPrompt(intensityParams);
+
+              for (let i = 1; i <= validatedMaxIterations; i++) {
+                testCounter++;
+                console.log(`[diagnose-focus] 🔄 Test ${testCounter}/${totalTests}: Iteration ${i}/${validatedMaxIterations}`);
+                
+                try {
+                  // Generate enhanced variant with intensity prompt
+                  const variantPayload = {
+                    model: 'google/gemini-2.5-flash-image-preview',
+                    messages: [
+                      {
+                        role: 'user',
+                        content: [
+                          {
+                            type: 'text',
+                            text: `${intensityPrompt}
+
+Enhance this ${category} image focusing on ${subCategory} for ${derivative} use case in ${mode.toUpperCase()} mode.
+Iteration ${i}/${validatedMaxIterations}.
+
+Apply the intensity parameters specified above while preserving the original composition and identity of the subject.`
+                          },
+                          {
+                            type: 'image_url',
+                            image_url: {
+                              url: `data:image/jpeg;base64,${currentImageBase64}`
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    modalities: ['image', 'text']
+                  };
+
+                  const variantData = await callAIWithRetry(variantPayload, LOVABLE_API_KEY);
+                  const generatedImageUrl = variantData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+                  
+                  if (!generatedImageUrl) {
+                    throw new Error('No image generated');
+                  }
+                  
+                  // Analyze the variant with retry
+                  const analysis = await analyzeWithRetry(
+                    supabase,
+                    {
+                      imageBase64: generatedImageUrl.split(',')[1],
+                      category,
+                      subCategory,
+                      derivatives: [derivative],
+                      language
+                    },
+                    authHeader!
+                  );
+
+                  const score = analysis.score;
+                  const delta = i === 1 ? score - originalScore : score - iterations[i - 2].score;
+                  
+                  console.log(`[diagnose-focus] ✅ Iter ${i}: ${score.toFixed(2)} (${delta >= 0 ? '+' : ''}${delta.toFixed(2)})`);
+                  
+                  iterations.push({
+                    iterationNumber: i,
+                    imageUrl: generatedImageUrl,
+                    score,
+                    delta,
+                    analysis: {
+                      theme_relevance: analysis.theme_relevance,
+                      technical_quality: analysis.technical_quality,
+                      aesthetic_appeal: analysis.aesthetic_appeal,
+                      identity_preservation: analysis.identity_preservation
+                    }
+                  });
+                  
+                  currentImageBase64 = generatedImageUrl.split(',')[1];
+                  
+                  // Reset consecutive errors on success
+                  consecutiveErrors = 0;
+                  
+                  // Update progress in database
+                  await supabase.from('diagnostic_jobs').update({
+                    progress_current: testCounter,
+                    updated_at: new Date().toISOString()
+                  }).eq('id', jobId);
+                  
+                } catch (error) {
+                  consecutiveErrors++;
+                  console.error(`[diagnose-focus] ❌ Error at iteration ${i}:`, error);
+                  
+                  rawLogs.push({
+                    subCategory,
+                    derivative,
+                    mode,
+                    iteration: i,
+                    error: error instanceof Error ? error.message : String(error)
+                  });
+                  
+                  // Check if too many consecutive errors
+                  if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+                    console.error('[diagnose-focus] Too many consecutive errors, stopping');
+                    await supabase.from('diagnostic_jobs').update({
+                      status: 'failed',
+                      error_message: `Too many consecutive errors (${consecutiveErrors})`,
+                      updated_at: new Date().toISOString()
+                    }).eq('id', jobId);
+                    return;
+                  }
+                  
+                  break; // Skip to next combination
+                }
+              }
+
+              // Analyze results for this combination
+              if (iterations.length > 0) {
+                const status = detectStatus(iterations);
+                const plateauAt = detectPlateauIteration(iterations);
+                
+                const bestIter = iterations.reduce((best, curr) => 
+                  curr.score > best.score ? curr : best
+                );
+                
+                results.push({
+                  subCategory,
+                  derivative,
+                  mode,
+                  iterations,
+                  status,
+                  plateauAt,
+                  bestIteration: bestIter.iterationNumber,
+                  bestScore: bestIter.score
+                });
+              }
+            }
+          }
+        }
+
+        // Step 3: Generate summary and save results
+        const executionTime = ((Date.now() - startTime) / 1000).toFixed(2);
+        const totalCombinations = results.length;
+        const improving = results.filter(r => r.status === 'improving').length;
+        const plateau = results.filter(r => r.status === 'plateau').length;
+        const regressing = results.filter(r => r.status === 'regressing').length;
+        const avgPlateauIteration = results
+          .filter(r => r.plateauAt)
+          .reduce((sum, r) => sum + (r.plateauAt || 0), 0) / (plateau || 1);
+        
+        console.log('[diagnose-focus] ✅ Diagnostic complete');
+        
+        // Save final results to database
+        await supabase.from('diagnostic_jobs').update({
+          status: 'completed',
+          results: {
+            categoryTested: category,
+            language,
+            totalTests: testCounter,
+            executionTime: `${executionTime}s`,
+            results,
+            summary: {
+              totalCombinations,
+              improving,
+              plateau,
+              regressing,
+              avgPlateauIteration: avgPlateauIteration.toFixed(1)
+            },
+            rawLogs
+          },
+          progress_current: testCounter,
+          updated_at: new Date().toISOString()
+        }).eq('id', jobId);
+        
+      } catch (error) {
+        console.error('[diagnose-focus] Job processing error:', error);
+        await supabase.from('diagnostic_jobs').update({
+          status: 'failed',
+          error_message: error instanceof Error ? error.message : 'Unknown error during processing',
+          updated_at: new Date().toISOString()
+        }).eq('id', jobId);
+      }
+    };
+    
+    // Start background processing
+    processJob();
+    
+    return response;
 
   } catch (error: any) {
     console.error('[diagnose-focus] Error:', error);

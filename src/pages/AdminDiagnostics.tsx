@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,27 +9,29 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Loader2, ArrowLeft, Search, AlertCircle, CheckCircle2, ChevronDown, Download } from "lucide-react";
+import { Loader2, ArrowLeft, Search, AlertCircle, ChevronDown, ChevronUp, Download } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import UploadZone from "@/components/UploadZone";
 
 interface IterationResult {
   iterationNumber: number;
+  imageUrl: string;
   score: number;
   delta: number;
-  theme_relevance: number;
-  technical_quality: number;
-  aesthetic_appeal: number;
-  identity_preservation: number;
-  timestamp: string;
+  analysis: {
+    theme_relevance: number;
+    technical_quality: number;
+    aesthetic_appeal: number;
+    identity_preservation: number;
+  };
 }
 
 interface SubCategoryDerivativeResult {
   subCategory: string;
   derivative: string;
+  mode?: 'intense' | 'balanced' | 'subtle';
   iterations: IterationResult[];
   status: 'improving' | 'plateau' | 'regressing' | 'error';
   plateauAt?: number;
@@ -50,70 +52,59 @@ interface DiagnosticData {
     regressing: number;
     avgPlateauIteration: number;
   };
-  rawLogs: string[];
+  rawLogs: any[];
 }
 
 const AdminDiagnostics = () => {
   const navigate = useNavigate();
-  const { t, language } = useLanguage();
-  const { user, loading } = useAuth();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { language } = useLanguage();
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [imageBase64, setImageBase64] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(false);
   const [diagnosticData, setDiagnosticData] = useState<DiagnosticData | null>(null);
   const [progress, setProgress] = useState({ current: 0, total: 0 });
   const [quickMode, setQuickMode] = useState(false);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null);
+  const [modeFilter, setModeFilter] = useState<'all' | 'intense' | 'balanced' | 'subtle'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'improving' | 'plateau' | 'regressing'>('all');
   const [subCategoryFilter, setSubCategoryFilter] = useState<string>('all');
+  const [expandedRow, setExpandedRow] = useState<string | null>(null);
 
-  // Check admin role with secure RPC
   useEffect(() => {
-    if (user) {
-      supabase.rpc('has_role', {
-        _user_id: user.id,
-        _role: 'admin'
-      }).then(({ data, error }) => {
-        if (error) {
-          console.error('Admin check error:', error);
-          setIsAdmin(false);
-        } else {
-          setIsAdmin(!!data);
-          if (!data) {
-            toast.error("Admin access required");
-            navigate('/admin');
-          }
-        }
+    const checkAdmin = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setIsLoading(false);
+        return;
+      }
+
+      const { data, error } = await supabase.rpc('is_admin', {
+        user_id: session.user.id
       });
-    }
-  }, [user, navigate]);
 
-  // Show loading while checking auth
-  if (loading || (user && isAdmin === null)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin" />
-      </div>
-    );
-  }
+      if (error) {
+        console.error('Error checking admin status:', error);
+        setIsLoading(false);
+        return;
+      }
 
-  // Access denied
-  if (!user || !isAdmin) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Alert className="max-w-md">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Access Denied</AlertTitle>
-          <AlertDescription>
-            You need admin privileges to access this page.
-          </AlertDescription>
-          <Button onClick={() => navigate('/admin')} className="mt-4">
-            Back to Admin
-          </Button>
-        </Alert>
-      </div>
-    );
-  }
+      setIsAdmin(data || false);
+      setIsLoading(false);
+    };
+
+    checkAdmin();
+  }, []);
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      if (pollingInterval) {
+        clearInterval(pollingInterval);
+      }
+    };
+  }, [pollingInterval]);
 
   const categories = [
     'Selfie/Portrait',
@@ -135,6 +126,43 @@ const AdminDiagnostics = () => {
     setDiagnosticData(null);
   };
 
+  const startPolling = (jobId: string) => {
+    const interval = setInterval(async () => {
+      const { data, error } = await supabase
+        .from('diagnostic_jobs')
+        .select('*')
+        .eq('id', jobId)
+        .single();
+      
+      if (error) {
+        console.error('[polling] Error:', error);
+        return;
+      }
+      
+      if (data) {
+        setProgress({
+          current: (data as any).progress_current || 0,
+          total: (data as any).progress_total || 0
+        });
+        
+        if ((data as any).status === 'completed') {
+          setDiagnosticData((data as any).results);
+          clearInterval(interval);
+          setPollingInterval(null);
+          setJobId(null);
+          toast.success('✅ Diagnostic complete!');
+        } else if ((data as any).status === 'failed') {
+          clearInterval(interval);
+          setPollingInterval(null);
+          setJobId(null);
+          toast.error('❌ Diagnostic failed: ' + ((data as any).error_message || 'Unknown error'));
+        }
+      }
+    }, 2000);
+    
+    setPollingInterval(interval);
+  };
+
   const runDiagnostic = async () => {
     if (!imageBase64 || !selectedCategory) {
       toast.error("Please upload an image and select a category");
@@ -152,6 +180,7 @@ const AdminDiagnostics = () => {
         return;
       }
 
+      // Asynchronous call - get jobId immediately
       const { data, error } = await supabase.functions.invoke('diagnose-focus', {
         body: {
           imageBase64: imageBase64.split(',')[1],
@@ -170,8 +199,11 @@ const AdminDiagnostics = () => {
         return;
       }
 
-      setDiagnosticData(data);
-      toast.success("Diagnostic complete!");
+      if (data?.jobId) {
+        setJobId(data.jobId);
+        startPolling(data.jobId);
+        toast.success("Diagnostic started! Job ID: " + data.jobId.slice(0, 8));
+      }
 
     } catch (error: any) {
       console.error('Diagnostic exception:', error);
@@ -184,20 +216,21 @@ const AdminDiagnostics = () => {
   const exportToCSV = () => {
     if (!diagnosticData) return;
 
-    const headers = ['Category', 'SubCategory', 'Derivative', 'Iter', 'Score', 'Delta', 'Status', 'Preservation', 'Aesthetic', 'Technical', 'Theme'];
+    const headers = ['Category', 'SubCategory', 'Derivative', 'Mode', 'Iter', 'Score', 'Delta', 'Theme', 'Technical', 'Aesthetic', 'Preservation', 'Status'];
     const rows = diagnosticData.results.flatMap(result =>
       result.iterations.map(iter => [
         diagnosticData.categoryTested,
         result.subCategory,
         result.derivative,
+        result.mode?.toUpperCase() || 'N/A',
         iter.iterationNumber,
         iter.score.toFixed(2),
         iter.delta.toFixed(2),
-        result.status,
-        iter.identity_preservation.toFixed(2),
-        iter.aesthetic_appeal.toFixed(2),
-        iter.technical_quality.toFixed(2),
-        iter.theme_relevance.toFixed(2),
+        iter.analysis.theme_relevance?.toFixed(2) || 'N/A',
+        iter.analysis.technical_quality?.toFixed(2) || 'N/A',
+        iter.analysis.aesthetic_appeal?.toFixed(2) || 'N/A',
+        iter.analysis.identity_preservation?.toFixed(2) || 'N/A',
+        result.status
       ])
     );
 
@@ -206,35 +239,35 @@ const AdminDiagnostics = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `diagnostic_${diagnosticData.categoryTested}_${Date.now()}.csv`;
+    a.download = `diagnostic-${diagnosticData.categoryTested}-${new Date().toISOString()}.csv`;
     a.click();
-    URL.revokeObjectURL(url);
+    toast.success('CSV exported successfully!');
   };
 
   const exportRawLogs = () => {
     if (!diagnosticData) return;
 
-    const logs = diagnosticData.rawLogs.join('\n');
-    const blob = new Blob([logs], { type: 'text/plain' });
+    const logs = JSON.stringify(diagnosticData.rawLogs, null, 2);
+    const blob = new Blob([logs], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `diagnostic_logs_${diagnosticData.categoryTested}_${Date.now()}.txt`;
+    a.download = `diagnostic-logs-${diagnosticData.categoryTested}-${new Date().toISOString()}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    toast.success('Raw logs exported!');
   };
 
   const getStatusBadge = (status: string) => {
-    if (status === 'improving') {
-      return <Badge className="bg-green-600">🟢 Improving</Badge>;
+    switch (status) {
+      case 'improving':
+        return <Badge className="bg-green-600">🟢 Improving</Badge>;
+      case 'plateau':
+        return <Badge className="bg-yellow-600">🟡 Plateau</Badge>;
+      case 'regressing':
+        return <Badge className="bg-red-600">🔴 Regressing</Badge>;
+      default:
+        return <Badge variant="outline">⚠️ Error</Badge>;
     }
-    if (status === 'plateau') {
-      return <Badge className="bg-yellow-600">🟡 Plateau</Badge>;
-    }
-    if (status === 'regressing') {
-      return <Badge className="bg-red-600">🔴 Regressing</Badge>;
-    }
-    return <Badge variant="outline">⚠️ Error</Badge>;
   };
 
   const getDeltaColor = (delta: number) => {
@@ -256,11 +289,37 @@ const AdminDiagnostics = () => {
       filtered = filtered.filter(r => r.subCategory === subCategoryFilter);
     }
     
+    if (modeFilter !== 'all') {
+      filtered = filtered.filter(r => r.mode === modeFilter);
+    }
+    
     return filtered;
   };
 
-  const filteredResults = getFilteredResults();
-  const uniqueSubCategories = [...new Set(diagnosticData?.results.map(r => r.subCategory) || [])];
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Alert className="max-w-md">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Access Denied</AlertTitle>
+          <AlertDescription>
+            You need admin privileges to access this page.
+          </AlertDescription>
+          <Button onClick={() => navigate('/admin')} className="mt-4">
+            Back to Admin
+          </Button>
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
@@ -277,10 +336,10 @@ const AdminDiagnostics = () => {
               Back to Admin
             </Button>
             <h1 className="text-3xl font-bold">
-              🔍 Multi-Focus Diagnostics {quickMode ? '(⚡ Quick Mode - 3 Iterations)' : '(5 Iterations)'}
+              🔍 Multi-Focus Diagnostics
             </h1>
             <p className="text-muted-foreground mt-2">
-              Test all sub-categories × derivatives to detect score plateaus and regressions
+              Test all sub-categories × derivatives × intensity modes to detect score plateaus
             </p>
           </div>
         </div>
@@ -316,41 +375,30 @@ const AdminDiagnostics = () => {
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label>Test Mode</Label>
-                <Badge variant="outline" className="text-xs">
-                  {quickMode ? '~5-8 min' : '~15-25 min'}
-                </Badge>
-              </div>
-              <Select value={quickMode ? 'quick' : 'full'} onValueChange={(v) => setQuickMode(v === 'quick')}>
+              <Label>Test Mode</Label>
+              <Select
+                value={quickMode ? "quick" : "full"}
+                onValueChange={(v) => setQuickMode(v === "quick")}
+              >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="full">
-                    🔍 Full Test (5 iterations) - Best accuracy
-                  </SelectItem>
-                  <SelectItem value="quick">
-                    ⚡ Quick Test (3 iterations) - Faster validation
-                  </SelectItem>
+                  <SelectItem value="quick">⚡ Quick Mode (3 iterations × 3 modes, ~15-25 min)</SelectItem>
+                  <SelectItem value="full">🔬 Full Mode (5 iterations × 3 modes, ~45-75 min)</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">
-                {quickMode 
-                  ? 'Quick mode runs 3 iterations per combination for faster results' 
-                  : 'Full mode runs 5 iterations to better detect plateaus'}
-              </p>
             </div>
 
             <Button
               onClick={runDiagnostic}
-              disabled={!imageBase64 || !selectedCategory || isLoading}
+              disabled={!imageBase64 || !selectedCategory || isLoading || !!jobId}
               className="w-full gradient-hero text-white"
             >
-              {isLoading ? (
+              {isLoading || jobId ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Running Diagnostic...
+                  Running...
                 </>
               ) : (
                 <>
@@ -360,21 +408,26 @@ const AdminDiagnostics = () => {
               )}
             </Button>
 
-            {isLoading && (
+            {(isLoading || jobId) && (
               <Alert>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <AlertTitle>Diagnostic in Progress</AlertTitle>
+                <AlertTitle>
+                  {jobId ? `🔄 Diagnostic Running (Job: ${jobId.slice(0, 8)}...)` : 'Starting Diagnostic...'}
+                </AlertTitle>
                 <AlertDescription>
-                  Testing all combinations with {quickMode ? 3 : 5} iterations each. 
-                  This may take {quickMode ? '5-10' : '15-25'} minutes...
-                  {progress.total > 0 && (
-                    <div className="mt-2 space-y-1">
-                      <Progress value={(progress.current / progress.total) * 100} />
-                      <p className="text-sm">
-                        {progress.current}/{progress.total} tests ({Math.round((progress.current / progress.total) * 100)}%)
-                      </p>
-                    </div>
-                  )}
+                  <div className="space-y-2">
+                    {progress.total > 0 && (
+                      <>
+                        <p>Testing {progress.current} / {progress.total} combinations</p>
+                        <Progress value={(progress.current / progress.total) * 100} />
+                      </>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      ⏱️ This may take {quickMode ? '15-25' : '45-75'} minutes (with 3 intensity modes).
+                      <br />
+                      💡 <strong>You can close this page</strong> and come back later - the diagnostic will continue in the background.
+                    </p>
+                  </div>
                 </AlertDescription>
               </Alert>
             )}
@@ -387,16 +440,9 @@ const AdminDiagnostics = () => {
             {/* Summary */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  📊 Summary
-                  {(statusFilter !== 'all' || subCategoryFilter !== 'all') && (
-                    <Badge className="bg-primary/20">
-                      {filteredResults.length} filtered
-                    </Badge>
-                  )}
-                </CardTitle>
+                <CardTitle>📊 Summary</CardTitle>
                 <CardDescription>
-                  Category: {diagnosticData.categoryTested} | Total Tests: {diagnosticData.totalTests} | Execution Time: {diagnosticData.executionTime}
+                  Category: {diagnosticData.categoryTested} | Tests: {diagnosticData.totalTests} | Time: {diagnosticData.executionTime}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -432,36 +478,19 @@ const AdminDiagnostics = () => {
                   </Button>
                   <Button onClick={exportRawLogs} variant="outline" size="sm">
                     <Download className="w-4 h-4 mr-2" />
-                    Export Raw Logs
+                    Export Logs
                   </Button>
                 </div>
-
-                {diagnosticData.summary.avgPlateauIteration > 0 && (
-                  <Alert className="mt-4">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>📈 Avg Plateau Iteration</AlertTitle>
-                    <AlertDescription>
-                      On average, scores plateau at iteration {diagnosticData.summary.avgPlateauIteration.toFixed(1)}
-                    </AlertDescription>
-                  </Alert>
-                )}
               </CardContent>
             </Card>
 
             {/* Detailed Results */}
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  📋 Detailed Results
-                  {(statusFilter !== 'all' || subCategoryFilter !== 'all') && (
-                    <Badge className="bg-primary/20">
-                      {filteredResults.length} filtered
-                    </Badge>
-                  )}
-                </CardTitle>
+                <CardTitle>📋 Detailed Results</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex flex-wrap gap-4 mb-4 items-center">
+                <div className="flex flex-wrap gap-4 mb-4">
                   <div className="space-y-2">
                     <Label>Filter by Status</Label>
                     <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as any)}>
@@ -469,162 +498,109 @@ const AdminDiagnostics = () => {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All ({diagnosticData.results.length})</SelectItem>
-                        <SelectItem value="improving">🟢 Improving ({diagnosticData.summary.improving})</SelectItem>
-                        <SelectItem value="plateau">🟡 Plateau ({diagnosticData.summary.plateau})</SelectItem>
-                        <SelectItem value="regressing">🔴 Regressing ({diagnosticData.summary.regressing})</SelectItem>
+                        <SelectItem value="all">All Statuses</SelectItem>
+                        <SelectItem value="improving">🟢 Improving</SelectItem>
+                        <SelectItem value="plateau">🟡 Plateau</SelectItem>
+                        <SelectItem value="regressing">🔴 Regressing</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                  
+
                   <div className="space-y-2">
-                    <Label>Filter by Sub-category</Label>
+                    <Label>Filter by Sub-Category</Label>
                     <Select value={subCategoryFilter} onValueChange={setSubCategoryFilter}>
                       <SelectTrigger className="w-[200px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Sub-categories</SelectItem>
-                        {uniqueSubCategories.map(sub => (
+                        <SelectItem value="all">All Sub-Categories</SelectItem>
+                        {Array.from(new Set(diagnosticData.results.map(r => r.subCategory))).map(sub => (
                           <SelectItem key={sub} value={sub}>{sub}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
-                  
-                  {(statusFilter !== 'all' || subCategoryFilter !== 'all') && (
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => {
-                        setStatusFilter('all');
-                        setSubCategoryFilter('all');
-                      }}
-                      className="mt-6"
-                    >
-                      Clear Filters
-                    </Button>
-                  )}
-                  
-                  <div className="ml-auto mt-6">
-                    <Badge variant="outline" className="text-sm">
-                      Showing {filteredResults.length} of {diagnosticData.results.length} results
-                    </Badge>
+
+                  <div className="space-y-2">
+                    <Label>Filter by Intensity Mode</Label>
+                    <Select value={modeFilter} onValueChange={(v) => setModeFilter(v as any)}>
+                      <SelectTrigger className="w-[180px]">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Modes</SelectItem>
+                        <SelectItem value="intense">🔥 INTENSE</SelectItem>
+                        <SelectItem value="balanced">⚖️ BALANCED</SelectItem>
+                        <SelectItem value="subtle">🌿 SUBTLE</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Sub-category × Derivative</TableHead>
-                      <TableHead className="text-center">Status</TableHead>
-                      <TableHead className="text-center">Best Score (Iter)</TableHead>
-                      <TableHead className="text-center">Plateau At</TableHead>
-                      <TableHead className="text-center">Actions</TableHead>
+                      <TableHead>Sub-Category / Derivative / Mode</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Best Score</TableHead>
+                      <TableHead>Iterations</TableHead>
+                      <TableHead>Expand</TableHead>
                     </TableRow>
                   </TableHeader>
-                     <TableBody>
-                      {filteredResults.length > 0 ? (
-                        filteredResults.map((result, idx) => (
-                          <Collapsible key={idx} asChild>
-                        <>
-                          <TableRow>
-                            <TableCell className="font-medium">
-                              <strong>{result.subCategory}</strong> × {result.derivative}
-                            </TableCell>
-                            <TableCell className="text-center">
-                              {getStatusBadge(result.status)}
-                            </TableCell>
-                            <TableCell className="text-center">
-                              {result.bestScore?.toFixed(2)} (Iter {result.bestIteration})
-                            </TableCell>
-                            <TableCell className="text-center">
-                              {result.plateauAt ? `Iter ${result.plateauAt}` : 'N/A'}
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <CollapsibleTrigger asChild>
-                                <Button variant="ghost" size="sm">
-                                  <ChevronDown className="w-4 h-4" />
-                                </Button>
-                              </CollapsibleTrigger>
-                            </TableCell>
-                          </TableRow>
-                          <CollapsibleContent asChild>
-                            <TableRow>
-                              <TableCell colSpan={5}>
-                                <div className="p-4 bg-muted/50 rounded-lg">
-                                  <h4 className="font-semibold mb-2">Iteration Details:</h4>
-                                  <Table>
-                                    <TableHeader>
-                                      <TableRow>
-                                        <TableHead>Iter</TableHead>
-                                        <TableHead>Score</TableHead>
-                                        <TableHead>Delta</TableHead>
-                                        <TableHead>Preservation</TableHead>
-                                        <TableHead>Aesthetic</TableHead>
-                                        <TableHead>Technical</TableHead>
-                                        <TableHead>Theme</TableHead>
-                                      </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                      {result.iterations.map((iter) => (
-                                        <TableRow key={iter.iterationNumber}>
-                                          <TableCell>{iter.iterationNumber}</TableCell>
-                                          <TableCell className="font-semibold">{iter.score.toFixed(2)}</TableCell>
-                                          <TableCell className={`font-semibold ${getDeltaColor(iter.delta)}`}>
-                                            {iter.delta > 0 ? '+' : ''}{iter.delta.toFixed(2)}
-                                          </TableCell>
-                                          <TableCell>{iter.identity_preservation.toFixed(1)}</TableCell>
-                                          <TableCell>{iter.aesthetic_appeal.toFixed(1)}</TableCell>
-                                          <TableCell>{iter.technical_quality.toFixed(1)}</TableCell>
-                                          <TableCell>{iter.theme_relevance.toFixed(1)}</TableCell>
-                                        </TableRow>
-                                      ))}
-                                    </TableBody>
-                                  </Table>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          </CollapsibleContent>
-                        </>
-                          </Collapsible>
-                        ))
-                      ) : (
-                        <TableRow>
-                          <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                            No results match the current filters
+                  <TableBody>
+                    {getFilteredResults().map((result) => (
+                      <React.Fragment key={`${result.subCategory}-${result.derivative}-${result.mode}`}>
+                        <TableRow className="cursor-pointer hover:bg-muted/50" onClick={() => {
+                          setExpandedRow(expandedRow === `${result.subCategory}-${result.derivative}-${result.mode}` 
+                            ? null 
+                            : `${result.subCategory}-${result.derivative}-${result.mode}`
+                          );
+                        }}>
+                          <TableCell className="font-medium">
+                            {result.subCategory}
+                            <br />
+                            <span className="text-xs text-muted-foreground">
+                              {result.derivative} • {result.mode?.toUpperCase() || 'N/A'}
+                            </span>
+                          </TableCell>
+                          <TableCell>{getStatusBadge(result.status)}</TableCell>
+                          <TableCell>{result.bestScore?.toFixed(2)}</TableCell>
+                          <TableCell>{result.iterations.length}</TableCell>
+                          <TableCell>
+                            <Button variant="ghost" size="sm">
+                              {expandedRow === `${result.subCategory}-${result.derivative}-${result.mode}` ? (
+                                <ChevronUp className="h-4 w-4" />
+                              ) : (
+                                <ChevronDown className="h-4 w-4" />
+                              )}
+                            </Button>
                           </TableCell>
                         </TableRow>
-                      )}
-                    </TableBody>
+                        
+                        {expandedRow === `${result.subCategory}-${result.derivative}-${result.mode}` && (
+                          <TableRow>
+                            <TableCell colSpan={5} className="bg-muted/30">
+                              <div className="p-4 space-y-2">
+                                <h4 className="font-semibold mb-2">Iteration Details:</h4>
+                                {result.iterations.map((iter) => (
+                                  <div key={iter.iterationNumber} className="flex items-center gap-4 text-sm">
+                                    <span className="font-mono">Iter {iter.iterationNumber}:</span>
+                                    <span>Score: {iter.score.toFixed(2)}</span>
+                                    <span className={getDeltaColor(iter.delta)}>
+                                      Delta: {iter.delta >= 0 ? '+' : ''}{iter.delta.toFixed(2)}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </TableBody>
                 </Table>
               </CardContent>
             </Card>
-
-            {/* Recommendations */}
-            <Alert>
-              <CheckCircle2 className="h-4 w-4" />
-              <AlertTitle>💡 Recommendations</AlertTitle>
-              <AlertDescription>
-                <ul className="list-disc list-inside space-y-1 mt-2">
-                  {diagnosticData.summary.regressing > 0 && (
-                    <li className="text-red-600">
-                      ⚠️ {diagnosticData.summary.regressing} combinations show regressions → Review intensityMatrix
-                    </li>
-                  )}
-                  {diagnosticData.summary.plateau > 0 && (
-                    <li className="text-yellow-600">
-                      ⚠️ {diagnosticData.summary.plateau} combinations plateau early → Consider increasing modifications for later iterations
-                    </li>
-                  )}
-                  {diagnosticData.summary.improving > diagnosticData.summary.totalCombinations * 0.6 && (
-                    <li className="text-green-600">
-                      ✅ Good calibration: {Math.round(diagnosticData.summary.improving / diagnosticData.summary.totalCombinations * 100)}% combinations still improving at iteration 5
-                    </li>
-                  )}
-                </ul>
-              </AlertDescription>
-            </Alert>
           </>
         )}
       </div>
