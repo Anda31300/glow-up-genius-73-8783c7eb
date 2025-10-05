@@ -69,6 +69,13 @@ const AdminDiagnostics = () => {
   const [quickMode, setQuickMode] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
   const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null);
+  const [activeJobs, setActiveJobs] = useState<Map<string, {
+    status: string;
+    category: string;
+    progress: { current: number; total: number };
+    quickMode: boolean;
+    startedAt: number;
+  }>>(new Map());
   const [modeFilter, setModeFilter] = useState<'all' | 'intense' | 'balanced' | 'subtle'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'improving' | 'plateau' | 'regressing'>('all');
   const [subCategoryFilter, setSubCategoryFilter] = useState<string>('all');
@@ -120,18 +127,9 @@ const AdminDiagnostics = () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      // Check localStorage first for immediate UI feedback
-      const storedJobId = localStorage.getItem('diagnosticJobId');
-      if (storedJobId) {
-        setJobId(storedJobId);
-        
-        // Restore relaunch attempts from localStorage
-        const storedData = localStorage.getItem(`diagnostic_${storedJobId}`);
-        if (storedData) {
-          const { relaunchAttempts: attempts } = JSON.parse(storedData);
-          relaunchAttemptsRef.current = attempts || 0;
-        }
-      }
+      // Check localStorage for active jobs
+      const storedJobsStr = localStorage.getItem('activeJobIds');
+      let storedJobIds: string[] = storedJobsStr ? JSON.parse(storedJobsStr) : [];
 
       const { data: jobs, error } = await (supabase as any)
         .from('diagnostic_jobs')
@@ -139,64 +137,76 @@ const AdminDiagnostics = () => {
         .eq('user_id', session.user.id)
         .eq('status', 'running')
         .order('created_at', { ascending: false })
-        .limit(1);
+        .limit(5);
       
       if (error) {
         console.error('[checkForRunningJobs] Error:', error);
         return;
       }
       
+      const newActiveJobs = new Map();
+      const MAX_JOB_AGE = 25 * 60 * 1000;
+      
       if (jobs && jobs.length > 0) {
-        const runningJob = jobs[0];
-        const jobAge = Date.now() - new Date(runningJob.created_at).getTime();
-        const lastUpdate = Date.now() - new Date(runningJob.updated_at).getTime();
-        const MAX_JOB_AGE = 25 * 60 * 1000; // 25 minutes
-        
-        // Check if job is too old (zombie)
-        if (jobAge > MAX_JOB_AGE) {
-          console.warn('[checkForRunningJobs] Job is too old, marking as failed');
-          await (supabase as any)
-            .from('diagnostic_jobs')
-            .update({
-              status: 'failed',
-              error_message: 'Job timeout - exceeded maximum duration'
-            })
-            .eq('id', runningJob.id);
+        for (const job of jobs) {
+          const jobAge = Date.now() - new Date(job.created_at).getTime();
+          const lastUpdate = Date.now() - new Date(job.updated_at).getTime();
           
-          localStorage.removeItem('diagnosticJobId');
-          localStorage.removeItem(`diagnostic_${runningJob.id}`);
-          toast.error('Previous diagnostic timed out');
-          return;
+          // Clean up zombie jobs
+          if (jobAge > MAX_JOB_AGE) {
+            await (supabase as any)
+              .from('diagnostic_jobs')
+              .update({
+                status: 'failed',
+                error_message: 'Job timeout - exceeded maximum duration'
+              })
+              .eq('id', job.id);
+            
+            localStorage.removeItem(`diagnostic_${job.id}`);
+            continue;
+          }
+          
+          // Restore job data
+          const storedData = localStorage.getItem(`diagnostic_${job.id}`);
+          if (storedData) {
+            const { quickMode, startedAt } = JSON.parse(storedData);
+            newActiveJobs.set(job.id, {
+              status: 'running',
+              category: job.category,
+              progress: {
+                current: job.progress_current || 0,
+                total: job.progress_total || 0
+              },
+              quickMode,
+              startedAt
+            });
+          }
+          
+          if (lastUpdate > 3 * 60 * 1000) {
+            toast.warning(`⚠️ Diagnostic ${job.category} appears stalled`);
+          }
         }
         
-        console.log('[checkForRunningJobs] Found running job:', runningJob.id);
-        
-        // Sync with localStorage
-        localStorage.setItem('diagnosticJobId', runningJob.id);
-        
-        // Restore state
-        setJobId(runningJob.id);
-        setProgress({
-          current: runningJob.progress_current || 0,
-          total: runningJob.progress_total || 0
-        });
-        
-        // Resume polling
-        startPolling(runningJob.id);
-        
-        // Check if stalled (no update in 3+ minutes)
-        if (lastUpdate > 3 * 60 * 1000) {
-          toast.warning(`⚠️ Diagnostic appears stalled (${Math.round(lastUpdate / 60000)} min since last update)`);
-        } else {
-          toast.info(`🔄 Resuming diagnostic (${runningJob.progress_current || 0}/${runningJob.progress_total || 0} tests)`);
+        if (newActiveJobs.size > 0) {
+          setActiveJobs(newActiveJobs);
+          // Resume first job in UI for backward compatibility
+          const firstJobId = Array.from(newActiveJobs.keys())[0];
+          setJobId(firstJobId);
+          startPolling(firstJobId, newActiveJobs.get(firstJobId)?.quickMode || false);
+          toast.info(`🔄 Resuming ${newActiveJobs.size} diagnostic(s)`);
         }
-      } else if (storedJobId) {
-        // localStorage has a jobId but DB doesn't show running job - clean up
-        localStorage.removeItem('diagnosticJobId');
-        localStorage.removeItem(`diagnostic_${storedJobId}`);
-        setJobId(null);
-        relaunchAttemptsRef.current = 0;
       }
+      
+      // Clean up localStorage for jobs that no longer exist
+      storedJobIds.forEach(jobId => {
+        if (!jobs?.some(j => j.id === jobId)) {
+          localStorage.removeItem(`diagnostic_${jobId}`);
+        }
+      });
+      
+      const validJobIds = Array.from(newActiveJobs.keys());
+      localStorage.setItem('activeJobIds', JSON.stringify(validJobIds));
+      
     } catch (error) {
       console.error('[checkForRunningJobs] Exception:', error);
     }
