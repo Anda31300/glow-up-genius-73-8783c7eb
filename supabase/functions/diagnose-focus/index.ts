@@ -245,8 +245,12 @@ serve(async (req) => {
       category, 
       language = 'en', 
       maxIterations = 5,
-      jobId: existingJobId // If provided, resume existing job
+      jobId: existingJobId, // If provided, resume existing job
+      resumeFromJobId // Backward compatibility alias for jobId
     } = await req.json();
+    
+    // Accept both jobId and resumeFromJobId for compatibility
+    const finalJobId = existingJobId ?? resumeFromJobId;
     
     if (!imageBase64 || !category) {
       return new Response(
@@ -266,7 +270,7 @@ serve(async (req) => {
     let user: any = null;
     
     // Enhanced internal call detection: accept both apikey header AND Authorization: Bearer <service_key>
-    const isInternal = existingJobId && (
+    const isInternal = finalJobId && (
       apikeyHeader === supabaseKey || 
       authHeader === `Bearer ${supabaseKey}`
     );
@@ -274,7 +278,7 @@ serve(async (req) => {
     console.log('[diagnose-focus] Request type:', {
       hasAuthHeader: !!authHeader,
       hasApikey: !!apikeyHeader,
-      hasJobId: !!existingJobId,
+      hasJobId: !!finalJobId,
       isInternal
     });
     
@@ -284,7 +288,7 @@ serve(async (req) => {
       const { data: job, error: jobError } = await supabase
         .from('diagnostic_jobs')
         .select('user_id')
-        .eq('id', existingJobId)
+        .eq('id', finalJobId)
         .single();
       
       if (jobError || !job) {
@@ -329,7 +333,7 @@ serve(async (req) => {
     const derivatives = derivativesMap[category] || [];
     const modes: ('intense' | 'balanced' | 'subtle')[] = ['intense', 'balanced', 'subtle'];
     
-    let jobId = existingJobId;
+    let jobId = finalJobId;
     let state: DiagnosticState | null = null;
     let originalScore = 0;
 

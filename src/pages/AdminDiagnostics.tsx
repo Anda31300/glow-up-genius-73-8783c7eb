@@ -324,14 +324,14 @@ const AdminDiagnostics = () => {
         return;
       }
 
-      // CRITICAL: Pass resumeFromJobId to backend for resume support
+      // CRITICAL: Pass jobId to backend for resume support
       const { data, error } = await supabase.functions.invoke('diagnose-focus', {
         body: {
           imageBase64: storedImage.includes(',') ? storedImage.split(',')[1] : storedImage,
           category,
           language: storedLang,
           maxIterations: storedQuickMode ? 3 : 5,
-          resumeFromJobId: oldJobId  // Backend will load partial results
+          jobId: oldJobId  // Backend will load partial results from this jobId
         },
         headers: {
           authorization: `Bearer ${sessionData.session.access_token}`
@@ -405,11 +405,19 @@ const AdminDiagnostics = () => {
         if (hasObservedUpdate && !inFlightRef.current) {
           
           if (autoRelaunchEnabled && timeSinceUpdate > STALL_MS && relaunchAttemptsRef.current < MAX_AUTO_RELAUNCHES) {
-            console.warn(`[watchdog] ⚠️ Stall detected (${(timeSinceUpdate/60000).toFixed(1)} min since last update), auto-relaunching...`);
+            console.warn(`[watchdog] ⚠️ Stall detected (${(timeSinceUpdate/60000).toFixed(1)} min since last update), attempting resume...`);
             inFlightRef.current = true;
             clearInterval(interval);
             setPollingInterval(null);
-            await autoRelaunchJob(jobId, quickMode);
+            
+            // Try to resume first, then fallback to relaunch
+            try {
+              await resumeJob(jobId);
+            } catch (resumeError) {
+              console.error('[watchdog] Resume failed, falling back to relaunch:', resumeError);
+              await autoRelaunchJob(jobId, quickMode);
+            }
+            
             inFlightRef.current = false;
             return;
           } else if (!autoRelaunchEnabled && timeSinceUpdate > STALL_MS) {
@@ -632,14 +640,14 @@ const AdminDiagnostics = () => {
           return;
         }
 
-        // Pass resumeFromJobId for backend to load partial results
+        // Pass jobId for backend to load partial results
         const { data, error } = await supabase.functions.invoke('diagnose-focus', {
           body: {
             imageBase64: storedImage.includes(',') ? storedImage.split(',')[1] : storedImage,
             category,
             language: storedLang,
             maxIterations: storedQuickMode ? 3 : 5,
-            resumeFromJobId: oldJobId  // Resume from last checkpoint
+            jobId: oldJobId  // Resume from last checkpoint
           },
           headers: {
             authorization: `Bearer ${sessionData.session.access_token}`
@@ -675,6 +683,57 @@ const AdminDiagnostics = () => {
     } catch (error: any) {
       console.error('[cancelAndRelaunch] Error:', error);
       toast.error('Failed to relaunch: ' + error.message);
+    }
+  };
+
+  const resumeJob = async (existingJobId: string) => {
+    try {
+      const storedData = localStorage.getItem(`diagnostic_${existingJobId}`);
+      if (!storedData) {
+        toast.error('Cannot resume: missing job data');
+        return;
+      }
+
+      const { imageBase64: storedImage, category, language: storedLang, quickMode: storedQuickMode } = JSON.parse(storedData);
+
+      toast.info('🔄 Resuming diagnostic from last checkpoint...');
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        toast.error("Session expired. Please log in again.");
+        return;
+      }
+
+      // Call diagnose-focus with the existing jobId to resume
+      const { data, error } = await supabase.functions.invoke('diagnose-focus', {
+        body: {
+          imageBase64: storedImage.includes(',') ? storedImage.split(',')[1] : storedImage,
+          category,
+          language: storedLang,
+          maxIterations: storedQuickMode ? 3 : 5,
+          jobId: existingJobId  // Resume from this exact job
+        },
+        headers: {
+          authorization: `Bearer ${sessionData.session.access_token}`
+        }
+      });
+
+      if (error) {
+        console.error('Resume error:', error);
+        toast.error("Resume failed: " + error.message);
+        return;
+      }
+
+      // Should return the same jobId
+      if (data?.jobId && data.jobId === existingJobId) {
+        toast.success('✅ Diagnostic resumed successfully');
+        startPolling(existingJobId, storedQuickMode);
+      } else {
+        toast.error('Unexpected response from resume');
+      }
+    } catch (error: any) {
+      console.error('[resumeJob] Error:', error);
+      toast.error('Failed to resume: ' + error.message);
     }
   };
 
@@ -1113,6 +1172,13 @@ const AdminDiagnostics = () => {
                     </p>
                     {jobId && (
                       <div className="flex gap-2 mt-2">
+                        <Button 
+                          onClick={() => resumeJob(jobId)}
+                          variant="default"
+                          size="sm"
+                        >
+                          ▶️ Reprendre
+                        </Button>
                         <Button 
                           onClick={cancelAndRelaunch}
                           variant="outline"
