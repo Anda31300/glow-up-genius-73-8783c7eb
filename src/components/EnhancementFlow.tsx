@@ -138,8 +138,8 @@ export const EnhancementFlow = ({
   const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
   const [autoModeSelected, setAutoModeSelected] = useState(false); // 🎯 PHASE 4: Track si AUTO a été choisi
   
-  // 🎨 NEW: State for strategies (for "Combis" tab)
   const [currentStrategies, setCurrentStrategies] = useState<any[]>([]);
+  const [generationMessage, setGenerationMessage] = useState<string>(''); // 🎯 NEW: Message from backend during generation
 
   // 🎯 MAX ITERATIONS PAR MODE
   const getMaxIterations = (mode: string): number => {
@@ -180,11 +180,75 @@ export const EnhancementFlow = ({
 
   // Initialize currentStrategies from adviceCombinations if available
   useEffect(() => {
-    if (adviceCombinations && adviceCombinations.length > 0 && iterationCount === 0 && currentStrategies.length === 0) {
-      console.log('[EnhancementFlow] Initializing currentStrategies from adviceCombinations:', adviceCombinations);
-      setCurrentStrategies(adviceCombinations);
+    if (iterationCount === 0 && currentStrategies.length === 0 && hasRequiredProps && historyId) {
+      // Call prepare-variant-strategies to get the 4 distinct strategies
+      const prepareStrategies = async () => {
+        try {
+          console.log('[EnhancementFlow] Calling prepare-variant-strategies...');
+          const { data, error } = await supabase.functions.invoke('prepare-variant-strategies', {
+            body: {
+              historyId,
+              category,
+              subCategory,
+              derivatives: derivatives || [],
+              enhancementMode: enhancementMode || 'balanced',
+              language
+            }
+          });
+
+          if (error) {
+            console.error('[EnhancementFlow] prepare-variant-strategies error:', error);
+            // Fallback to adviceCombinations mapping
+            if (adviceCombinations && adviceCombinations.length > 0) {
+              console.log('[EnhancementFlow] Fallback: mapping adviceCombinations to UI format');
+              const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
+                strategyIndex: idx + 1,
+                strategyName: combo.label || `Combinaison ${idx + 1}`,
+                improvementApproach: combo.description || 'Amélioration ciblée',
+                combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
+                coherentPrompt: combo.description || ''
+              }));
+              setCurrentStrategies(mappedStrategies);
+            }
+            return;
+          }
+
+          if (data?.strategies) {
+            console.log('[EnhancementFlow] ✅ Received 4 precomputed strategies');
+            setCurrentStrategies(data.strategies);
+          } else {
+            console.warn('[EnhancementFlow] No strategies in response');
+            // Fallback
+            if (adviceCombinations && adviceCombinations.length > 0) {
+              const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
+                strategyIndex: idx + 1,
+                strategyName: combo.label || `Combinaison ${idx + 1}`,
+                improvementApproach: combo.description || 'Amélioration ciblée',
+                combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
+                coherentPrompt: combo.description || ''
+              }));
+              setCurrentStrategies(mappedStrategies);
+            }
+          }
+        } catch (err) {
+          console.error('[EnhancementFlow] Failed to prepare strategies:', err);
+          // Fallback to adviceCombinations
+          if (adviceCombinations && adviceCombinations.length > 0) {
+            const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
+              strategyIndex: idx + 1,
+              strategyName: combo.label || `Combinaison ${idx + 1}`,
+              improvementApproach: combo.description || 'Amélioration ciblée',
+              combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
+              coherentPrompt: combo.description || ''
+            }));
+            setCurrentStrategies(mappedStrategies);
+          }
+        }
+      };
+
+      prepareStrategies();
     }
-  }, [adviceCombinations, iterationCount]);
+  }, [iterationCount, hasRequiredProps, historyId, currentStrategies.length, adviceCombinations, category, subCategory, derivatives, enhancementMode, language]);
 
   /**
    * Détecte un plateau (scores consécutifs sans amélioration significative)
@@ -282,6 +346,7 @@ export const EnhancementFlow = ({
     
     setEnhancing(true);
     setCurrentIterationFocus(null); // RESET du focus
+    setGenerationMessage(''); // RESET message
     const expectedCount = iterationCount === 0 ? 4 : 2;
     setGenerationProgress({ current: 0, total: expectedCount });
     try {
@@ -413,30 +478,32 @@ export const EnhancementFlow = ({
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${session?.access_token}`,
           },
-          body: JSON.stringify({
-            imageBase64,
-            category,
-            subCategory,
-            derivatives: derivatives || [],
-            advice: currentAdvice,
-            explanation: currentExplanation,
-            lastScores: {
-              theme: currentTheme,
-              technical: currentTechnical,
-              aesthetic: currentAesthetic,
-              preservation: currentPreservation,
-              final: currentScore
-            },
-            dynamicPrompt,
-            isFirstIteration,
-            selectedModel,
-            historyId,
-            language,
-            enhancementMode: activeMode,
-            // 🎯 NEW: Pass adaptive goals and breakthrough mode to backend
-            adaptiveGoals: adaptiveGoals || null,
-            isBreakthroughMode: isBreakthroughMode || false
-          })
+            body: JSON.stringify({
+              imageBase64,
+              category,
+              subCategory,
+              derivatives: derivatives || [],
+              advice: currentAdvice,
+              explanation: currentExplanation,
+              lastScores: {
+                theme: currentTheme,
+                technical: currentTechnical,
+                aesthetic: currentAesthetic,
+                preservation: currentPreservation,
+                final: currentScore
+              },
+              dynamicPrompt,
+              isFirstIteration,
+              selectedModel,
+              historyId,
+              language,
+              enhancementMode: activeMode,
+              // 🎯 NEW: Pass adaptive goals and breakthrough mode to backend
+              adaptiveGoals: adaptiveGoals || null,
+              isBreakthroughMode: isBreakthroughMode || false,
+              // 🎨 NEW: Pass precomputed strategies if first iteration
+              precomputedStrategies: isFirstIteration && currentStrategies.length === 4 ? currentStrategies : undefined
+            })
         }
       );
 
@@ -534,17 +601,18 @@ export const EnhancementFlow = ({
             if (data.type === 'progress') {
               setGenerationProgress({ current: data.current, total: data.total });
               
+              // ✅ SHOW MESSAGE from backend
+              if (data.message) {
+                setGenerationMessage(data.message);
+                console.log("[SSE] Backend message:", data.message);
+              }
+              
               // Progress advancing, reset counters
               if (data.current > 0) {
                 zeroProgressCount = 0;
                 if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
               }
               lastProgressCurrent = data.current;
-              
-              // ✅ SHOW RETRY MESSAGE if current=0 repeats (heartbeat)
-              if (data.current === 0 && data.message === 'Nouvelle tentative…') {
-                console.log("[SSE] Heartbeat received, new attempt in progress...");
-              }
             } else if (data.type === 'error') {
               // ✅ HANDLE STRUCTURED ERROR EVENTS
               console.error("[SSE] Error received:", data.code, data.error);
@@ -1584,7 +1652,7 @@ export const EnhancementFlow = ({
                 <div className="space-y-2 mt-4">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">
-                      {t('enhancement.generatingProgress')}
+                      {generationMessage || t('enhancement.generatingProgress')}
                     </span>
                     <span className="font-semibold text-primary">
                       {generationProgress.current}/{generationProgress.total}
@@ -1596,6 +1664,13 @@ export const EnhancementFlow = ({
                     value={(generationProgress.current / generationProgress.total) * 100} 
                     className="h-2"
                   />
+                  
+                  {/* Additional message if progress is stuck at 0 */}
+                  {generationProgress.current === 0 && generationMessage && (
+                    <p className="text-xs text-center text-muted-foreground italic">
+                      {generationMessage}
+                    </p>
+                  )}
                 </div>
               )}
             </Card>
@@ -1724,17 +1799,17 @@ export const EnhancementFlow = ({
                         <div className="space-y-1 flex-1">
                           <h4 className="text-sm font-semibold flex items-center gap-2">
                             <span className="text-lg">{['🎨', '✨', '🌟', '💫'][idx]}</span>
-                            {language === 'fr' ? `Stratégie ${strategy.strategyIndex}` : `Strategy ${strategy.strategyIndex}`}: {strategy.name}
+                            {language === 'fr' ? `Stratégie ${strategy.strategyIndex || idx + 1}` : `Strategy ${strategy.strategyIndex || idx + 1}`}: {strategy.strategyName || strategy.name || `Combinaison ${idx + 1}`}
                           </h4>
                           <p className="text-xs text-muted-foreground">
-                            {strategy.approach}
+                            {strategy.improvementApproach || strategy.approach || ''}
                           </p>
                         </div>
                       </div>
                       
                       {/* ✅ Display ALL aspects (not limited to 4) */}
                       <div className="flex flex-wrap gap-1.5 mt-2">
-                        {strategy.aspects && strategy.aspects.map((aspect: string, aspectIdx: number) => (
+                        {(strategy.combinedAspects || strategy.aspects || []).map((aspect: string, aspectIdx: number) => (
                           <span 
                             key={aspectIdx}
                             className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
