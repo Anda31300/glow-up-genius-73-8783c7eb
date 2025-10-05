@@ -688,10 +688,53 @@ const AdminDiagnostics = () => {
 
   const resumeJob = async (existingJobId: string) => {
     try {
-      const storedData = localStorage.getItem(`diagnostic_${existingJobId}`);
+      // First, try to get job data from localStorage
+      let storedData = localStorage.getItem(`diagnostic_${existingJobId}`);
+      
+      // If not in localStorage, fetch from database
       if (!storedData) {
-        toast.error('Cannot resume: missing job data');
-        return;
+        const { data: job, error: jobError } = await (supabase as any)
+          .from('diagnostic_jobs')
+          .select('category, language, max_iterations, user_id')
+          .eq('id', existingJobId)
+          .single();
+        
+        if (jobError || !job) {
+          toast.error('Cannot resume: job not found');
+          return;
+        }
+        
+        // We need the original image - try to fetch from bucket
+        const { data: urlData } = supabase.storage
+          .from('diagnostics')
+          .getPublicUrl(`${existingJobId}/original/original/original/iter-0.jpg`);
+        
+        if (!urlData?.publicUrl) {
+          toast.error('Cannot resume: original image not found');
+          return;
+        }
+        
+        // Download the image to convert to base64
+        const response = await fetch(urlData.publicUrl);
+        const blob = await response.blob();
+        const base64Image = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+        
+        // Create stored data from DB info
+        storedData = JSON.stringify({
+          imageBase64: base64Image,
+          category: job.category,
+          language: job.language,
+          quickMode: job.max_iterations <= 3,
+          startedAt: Date.now(),
+          relaunchAttempts: 0
+        });
+        
+        // Save to localStorage for future use
+        localStorage.setItem(`diagnostic_${existingJobId}`, storedData);
       }
 
       const { imageBase64: storedImage, category, language: storedLang, quickMode: storedQuickMode } = JSON.parse(storedData);
@@ -726,8 +769,11 @@ const AdminDiagnostics = () => {
 
       // Should return the same jobId
       if (data?.jobId && data.jobId === existingJobId) {
+        setJobId(existingJobId);
+        localStorage.setItem('diagnosticJobId', existingJobId);
         toast.success('✅ Diagnostic resumed successfully');
         startPolling(existingJobId, storedQuickMode);
+        loadJobHistory();
       } else {
         toast.error('Unexpected response from resume');
       }
@@ -1386,8 +1432,20 @@ const AdminDiagnostics = () => {
                               View Results
                             </Button>
                           )}
+                          {(job.status === 'failed' || job.status === 'processing') && (
+                            <Button
+                              onClick={() => resumeJob(job.id)}
+                              size="sm"
+                              variant="outline"
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            >
+                              ▶️ Recovery
+                            </Button>
+                          )}
                           {job.status === 'failed' && job.error_message && (
-                            <span className="text-xs text-red-600">{job.error_message}</span>
+                            <span className="text-xs text-red-600 max-w-[200px] truncate" title={job.error_message}>
+                              {job.error_message}
+                            </span>
                           )}
                           <Button
                             onClick={() => deleteJob(job.id)}
