@@ -1586,24 +1586,24 @@ const AdminDiagnostics = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground">Total Combinations</p>
-                    <p className="text-2xl font-bold">{diagnosticData.summary.totalCombinations}</p>
+                    <p className="text-2xl font-bold">{diagnosticData.summary?.totalCombinations || 0}</p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground">🟢 Improving</p>
                     <p className="text-2xl font-bold text-green-600">
-                      {diagnosticData.summary.improving} ({Math.round(diagnosticData.summary.improving / diagnosticData.summary.totalCombinations * 100)}%)
+                      {diagnosticData.summary?.improving || 0} ({diagnosticData.summary?.totalCombinations ? Math.round((diagnosticData.summary.improving / diagnosticData.summary.totalCombinations) * 100) : 0}%)
                     </p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground">🟡 Plateau</p>
                     <p className="text-2xl font-bold text-yellow-600">
-                      {diagnosticData.summary.plateau} ({Math.round(diagnosticData.summary.plateau / diagnosticData.summary.totalCombinations * 100)}%)
+                      {diagnosticData.summary?.plateau || 0} ({diagnosticData.summary?.totalCombinations ? Math.round((diagnosticData.summary.plateau / diagnosticData.summary.totalCombinations) * 100) : 0}%)
                     </p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-sm text-muted-foreground">🔴 Regressing</p>
                     <p className="text-2xl font-bold text-red-600">
-                      {diagnosticData.summary.regressing} ({Math.round(diagnosticData.summary.regressing / diagnosticData.summary.totalCombinations * 100)}%)
+                      {diagnosticData.summary?.regressing || 0} ({diagnosticData.summary?.totalCombinations ? Math.round((diagnosticData.summary.regressing / diagnosticData.summary.totalCombinations) * 100) : 0}%)
                     </p>
                   </div>
                 </div>
