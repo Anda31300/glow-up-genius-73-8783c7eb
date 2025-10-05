@@ -211,7 +211,7 @@ You MUST specify which mode you chose in your response and explain why briefly.
     
     try {
       // Build intelligent prompt for Gemini to generate 4 distinct enhancement prompts
-      const promptGenSystemPrompt = `You are an expert AI image enhancement prompt generator. Your role is to create 4 DISTINCT, INTELLIGENT, and COHERENT enhancement prompts for an image editor AI (Nano Banana).
+      const promptGenSystemPrompt = `You are an expert AI image enhancement strategist. Your role is to analyze an image and create 4 INTELLIGENT IMPROVEMENT STRATEGIES (Alchemical Combinations) for an image editor AI (Nano Banana).
 
 ${autoModeInstructions}
 
@@ -220,69 +220,133 @@ ${autoModeInstructions}
 - Sub-category: ${storedSubCategory}
 - Derivative: ${derivatives?.[0] || 'None'}
 - Enhancement Mode: ${enhancementMode === 'auto' ? 'AUTO (you choose based on score)' : recipeIntensityMode}
-${enhancementMode !== 'auto' ? `- Mode Behavior: ${recipeIntensityMode === 'subtle' ? 'subtle changes' : recipeIntensityMode === 'balanced' ? 'visible but natural changes' : 'dramatic, bold transformations'}` : ''}
+${enhancementMode !== 'auto' ? `- Mode Behavior: ${recipeIntensityMode === 'subtle' ? 'subtle, refined changes' : recipeIntensityMode === 'balanced' ? 'visible but natural improvements' : 'dramatic, bold transformations'}` : ''}
+- Original Score: ${scoreOriginal ? scoreOriginal.toFixed(1) + '/10' : 'Unknown'}
 - Language: ${language || 'fr'}
 
-**CONTEXTUAL PRIORITIES (Critical for scoring):**
+**CONTEXTUAL PRIORITIES (Critical for your strategies):**
 - Preservation: ${(contextWeights.preservation * 100).toFixed(0)}% ${contextWeights.preservation >= 0.50 ? '(CRITICAL - preserve subject identity!)' : ''}
 - Aesthetic: ${(contextWeights.aesthetic * 100).toFixed(0)}%
 - Technical: ${(contextWeights.technical * 100).toFixed(0)}%
 - Theme: ${(contextWeights.theme * 100).toFixed(0)}%
 
-**ADVICE COMBINATIONS (Intelligent aspects to focus on):**
+**AVAILABLE IMPROVEMENT ASPECTS (Building blocks to combine):**
 ${adviceCombinations.map((combo: any, idx: number) => `${idx + 1}. ${combo.label} - ${combo.description} (Impact: ${combo.estimatedImpact})`).join('\n')}
 
-**YOUR TASK:**
-Generate 4 DISTINCT natural language prompts (in ${language || 'French'}), one for each advice combination above. Each prompt must:
+---
 
-1. **Be specific and actionable** for Nano Banana (Google Gemini image editor)
-2. **Focus on ONE primary aspect** from the advice combinations
-3. **Be visually DISTINCT** from the other prompts (different focus = different visual result)
-4. **Respect the ${recipeIntensityMode} mode intensity**:
-   - Subtle: Use terms like "légèrement", "subtilement", "ajuster doucement", percentages 5-15%
-   - Balanced: Use terms like "améliorer", "optimiser", "ajuster", percentages 15-35%
-   - Intense: Use terms like "transformer", "dramatiquement", "audacieusement", percentages 35-60%
-5. **Preserve subject identity** (especially if Preservation weight is ${(contextWeights.preservation * 100).toFixed(0)}%)
-6. **Be natural language, NOT technical parameters**
+## 🎯 YOUR MISSION: Create 4 ALCHEMICAL COMBINATIONS
 
-**FORMAT REQUIREMENTS:**
-- Each prompt should be 2-4 sentences
-- Use natural, descriptive language (like instructing a human editor)
-- Include specific percentages when relevant to ${recipeIntensityMode} mode
-- Mention what to PRESERVE explicitly if preservation is high
+Each combination must be an **intelligent improvement strategy** that combines 4-6 complementary aspects into a **coherent enhancement recipe**.
 
-**EXAMPLE (balanced mode, portrait):**
-"Remplacer l'arrière-plan par un bokeh flou et professionnel à 60% d'intensité. Créer un effet de profondeur de champ f/1.8 pour isoler le sujet. Préserver parfaitement les traits du visage et l'expression. Priorités: Aesthetic 35%, Preservation 40%."
+**CRITICAL RULES:**
+1. ✅ **COMBINE 4-6 aspects per strategy** (not 1 isolated aspect!)
+2. ✅ Each strategy must explore a **different improvement approach** to produce visually distinct results
+3. ✅ Aspects within a strategy must be **complementary** and work together coherently
+4. ✅ Adapt your strategies to the **specific image context** (category, scores, weights)
+5. ✅ Respect the **contextual priorities** (especially ${(contextWeights.preservation * 100).toFixed(0)}% Preservation)
+6. ✅ Apply the **${recipeIntensityMode} mode intensity** to the entire strategy
+
+**EXAMPLES OF INTELLIGENT STRATEGIES:**
+
+**Strategy 1: "Professional Cold Background + Studio Lighting"**
+- Combines: background_replacement (blue-grey gradient), lighting_adjustment (+35% exposure), contrast_enhancement (+30%), color_desaturation (-10%)
+- Approach: Creates a modern, corporate aesthetic with technical polish
+- Result: Cold, professional look with clean separation between subject and background
+
+**Strategy 2: "Warm Storytelling Ambiance"**
+- Combines: background_warm_bokeh, color_temperature (+500K oranges), vibrance_boost (+35%), soft_light_diffusion
+- Approach: Enhances emotional warmth and narrative depth
+- Result: Warm, inviting mood with cinematic feel
+
+**Strategy 3: "Natural HDR Detail Enhancement"**
+- Combines: hdr_shadow_lift (+30%), highlight_recovery (-15%), texture_sharpness (+25%), facial_expression_enhancement
+- Approach: Reveals details while keeping natural look
+- Result: Rich details without artificial feel
+
+**Strategy 4: "Bright High-Key Professional"**
+- Combines: background_pure_white, frontal_lighting (+40%), clarity_boost (+45%), overall_exposure (+25%)
+- Approach: Creates bright, optimistic LinkedIn-style portrait
+- Result: Ultra-clean, high-key professional headshot
+
+---
+
+## 🎨 INTENSITY MODE APPLICATION
+
+Apply the ${recipeIntensityMode} intensity **to your entire strategy** (not individual aspects):
+
+**Subtle Mode (Score 8.0-10.0):**
+- Percentages: 5-20%
+- Terms: "légèrement", "subtilement", "raffiner doucement"
+- Keep refinements natural and delicate
+
+**Balanced Mode (Score 6.0-7.9):**
+- Percentages: 20-40%
+- Terms: "améliorer", "optimiser", "ajuster visiblement"
+- Clear visible improvements without extremes
+
+**Intense Mode (Score 0.0-5.9):**
+- Percentages: 40-70%
+- Terms: "transformer", "dramatiquement", "audacieusement"
+- Bold, dramatic transformations
+
+---
+
+## 📋 OUTPUT FORMAT
 
 Respond with a JSON object:
+
 {
-  ${enhancementMode === 'auto' ? '"chosenMode": "<subtle|balanced|intense>",\n  "autoModeReasoning": "<1 sentence why you chose this mode>",\n  ' : ''}"prompts": [
+  ${enhancementMode === 'auto' ? '"chosenMode": "<subtle|balanced|intense>",\n  "autoModeReasoning": "<1 sentence>",\n  ' : ''}"strategies": [
     {
-      "variantIndex": 1,
-      "aspectFocus": "<aspect name from advice_combinations>",
-      "label": "<user-friendly label in ${language}>",
-      "prompt": "<natural language prompt for Nano Banana>"
+      "strategyIndex": 1,
+      "strategyName": "<Creative name describing the improvement approach>",
+      "improvementApproach": "<1 sentence: what this strategy aims to achieve>",
+      "combinedAspects": [
+        "<aspect 1 from advice_combinations>",
+        "<aspect 2>",
+        "<aspect 3>",
+        "<aspect 4>",
+        "<aspect 5 (optional)>",
+        "<aspect 6 (optional)>"
+      ],
+      "coherentPrompt": "<COMPLETE natural language instruction combining ALL aspects for Nano Banana, 3-5 sentences>"
     },
     {
-      "variantIndex": 2,
-      "aspectFocus": "<aspect name>",
-      "label": "<label>",
-      "prompt": "<prompt>"
+      "strategyIndex": 2,
+      "strategyName": "<Different approach>",
+      "improvementApproach": "<Different goal>",
+      "combinedAspects": [...],
+      "coherentPrompt": "..."
     },
     {
-      "variantIndex": 3,
-      "aspectFocus": "<aspect name>",
-      "label": "<label>",
-      "prompt": "<prompt>"
+      "strategyIndex": 3,
+      "strategyName": "<Another distinct approach>",
+      "improvementApproach": "<Another goal>",
+      "combinedAspects": [...],
+      "coherentPrompt": "..."
     },
     {
-      "variantIndex": 4,
-      "aspectFocus": "<aspect name>",
-      "label": "<label>",
-      "prompt": "<prompt>"
+      "strategyIndex": 4,
+      "strategyName": "<Final distinct approach>",
+      "improvementApproach": "<Final goal>",
+      "combinedAspects": [...],
+      "coherentPrompt": "..."
     }
   ]
-}`;
+}
+
+**PROMPT WRITING GUIDELINES:**
+- Write in ${language || 'French'}
+- Be SPECIFIC with exact percentages and adjustments
+- Combine ALL 4-6 aspects naturally in 3-5 sentences
+- Make aspects work together coherently (not random pile of changes)
+- If Preservation is ${(contextWeights.preservation * 100).toFixed(0)}%, explicitly mention preserving subject identity
+- Sound like instructing a skilled human photo editor
+
+**Example of a coherent combined prompt:**
+"Remplacer l'arrière-plan par un dégradé bleu-gris moderne et épuré (replacement 80%). Appliquer un éclairage de studio froid augmentant l'exposition de +35% avec contraste fort de +30%. Ajuster la température des couleurs vers le froid (+200K bleu) et désaturer légèrement de -10% pour une ambiance contemporaine. Accentuer la netteté du visage de +25% tout en préservant parfaitement les traits et l'expression naturelle. Priorité Preservation: ${(contextWeights.preservation * 100).toFixed(0)}%."
+`;
 
       console.log('[enhance-image] Calling Gemini to generate variant prompts...');
       const promptGenResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
@@ -314,7 +378,7 @@ Respond with a JSON object:
       if (generatedPrompts) {
         const parsed = JSON.parse(generatedPrompts);
         
-        // If auto mode, update the intensity mode based on Gemini's choice
+        // If auto mode, update intensity based on Gemini's choice
         if (enhancementMode === 'auto' && parsed.chosenMode) {
           recipeIntensityMode = parsed.chosenMode;
           console.log(`[enhance-image] 🤖 AUTO MODE: Gemini chose "${recipeIntensityMode}" intensity`);
@@ -323,13 +387,19 @@ Respond with a JSON object:
           }
         }
         
-        variantPrompts = parsed.prompts.map((p: any) => p.prompt);
-        console.log('[enhance-image] ✅ Generated 4 intelligent prompts via Gemini');
-        parsed.prompts.forEach((p: any, idx: number) => {
-          console.log(`  ${idx + 1}. ${p.label} (${p.aspectFocus})`);
+        // Extract prompts from alchemical strategies (not single aspects)
+        variantPrompts = parsed.strategies.map((strategy: any) => strategy.coherentPrompt);
+        
+        console.log('[enhance-image] ✅ Generated 4 alchemical strategies via Gemini');
+        console.log('[enhance-image] 🎨 Each strategy combines 4-6 aspects for distinct visual results\n');
+        
+        parsed.strategies.forEach((strategy: any, idx: number) => {
+          console.log(`  ${idx + 1}. ${strategy.strategyName}`);
+          console.log(`     Approach: ${strategy.improvementApproach}`);
+          console.log(`     Combines: ${strategy.combinedAspects.join(', ')}\n`);
         });
       } else {
-        throw new Error('No prompts generated by Gemini');
+        throw new Error('No strategies generated by Gemini');
       }
     } catch (error) {
       console.error('[enhance-image] ❌ Failed to generate prompts via Gemini:', error);
