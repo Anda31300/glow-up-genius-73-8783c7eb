@@ -65,11 +65,11 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
   // ===== LIGHTING =====
   "Lighting": {
     intense: {
-      exposure: "±2-3 stops",
-      temperature: "±2000-3500K",
-      highlights: "±60-80%",
-      shadows: "±60-80%",
-      description: "Transformation dramatique de l'éclairage, nouvelle direction de lumière, contraste fort"
+      exposure: "±1.2-1.8 stops",
+      temperature: "±1200-2200K",
+      highlights: "±40-60%",
+      shadows: "±40-60%",
+      description: "Transformation visible de l'éclairage, amélioration dramatique mais professionnelle"
     },
     balanced: {
       exposure: "±1-1.5 stops",
@@ -90,11 +90,11 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
   // ===== COLORS =====
   "Colors": {
     intense: {
-      saturation: "±50-80%",
-      vibrance: "±60-90%",
-      hue_shift: "±30-50°",
-      color_shift: "±40-60%",
-      description: "Palette de couleurs transformée, nouvelle ambiance chromatique, saturation forte"
+      saturation: "±30-50%",
+      vibrance: "±40-60%",
+      hue_shift: "±18-35°",
+      color_shift: "±25-45%",
+      description: "Transformation visible des couleurs, palette améliorée, saturation professionnelle"
     },
     balanced: {
       saturation: "±25-45%",
@@ -159,12 +159,12 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
   // ===== FULL PHOTO (combination) =====
   "Full Photo": {
     intense: {
-      exposure: "±1.5-2.5 stops",
-      saturation: "±40-70%",
-      amount: "120-200%",
-      blur: "+40-60%",
-      color_shift: "±30-50%",
-      description: "Transformation complète: éclairage, couleurs, netteté, composition"
+      exposure: "±1.0-1.6 stops",
+      saturation: "±25-45%",
+      amount: "100-160%",
+      blur: "+30-50%",
+      color_shift: "±20-38%",
+      description: "Transformation complète visible mais équilibrée: éclairage, couleurs, netteté, composition"
     },
     balanced: {
       exposure: "±0.7-1.3 stops",
@@ -187,10 +187,10 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
   // ===== STYLE/FILTERS =====
   "Style": {
     intense: {
-      color_shift: "±50-80%",
-      saturation: "±60-100%",
-      exposure: "±1.5-2.5 stops",
-      description: "Style artistique marqué, filtre créatif fort, identité visuelle distinctive"
+      color_shift: "±30-55%",
+      saturation: "±40-70%",
+      exposure: "±1.0-1.8 stops",
+      description: "Style artistique visible, filtre créatif professionnel, identité visuelle distinctive"
     },
     balanced: {
       color_shift: "±25-45%",
@@ -234,11 +234,11 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
   // ===== PORTRAIT STUDIO =====
   "Portrait Studio": {
     intense: {
-      exposure: "±1.8-2.8 stops",
-      highlights: "±70-90%",
-      shadows: "±60-85%",
-      amount: "100-180%",
-      description: "Éclairage studio professionnel, contraste dramatique, définition maximale"
+      exposure: "±1.2-2.0 stops",
+      highlights: "±50-70%",
+      shadows: "±45-65%",
+      amount: "80-150%",
+      description: "Éclairage studio professionnel, contraste visible et équilibré, définition optimale"
     },
     balanced: {
       exposure: "±0.8-1.5 stops",
@@ -259,11 +259,11 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
   // ===== DEFAULT (fallback) =====
   "default": {
     intense: {
-      exposure: "±1.5-2.5 stops",
-      saturation: "±40-65%",
-      amount: "100-180%",
-      color_shift: "±30-50%",
-      description: "Transformation forte et créative"
+      exposure: "±1.0-1.8 stops",
+      saturation: "±25-48%",
+      amount: "85-150%",
+      color_shift: "±20-38%",
+      description: "Transformation visible et professionnelle"
     },
     balanced: {
       exposure: "±0.7-1.3 stops",

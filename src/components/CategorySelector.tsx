@@ -16,9 +16,10 @@ interface CategoryData {
   derivatives: string[];
 }
 
+// PHASE 1: Simplified to 4 core categories for MVP
 const categoryKeys = [
-  'selfie', 'couple', 'fashion', 'food', 'products', 'creative',
-  'nature', 'architecture', 'events', 'sports', 'pets', 'ads'
+  'selfie', 'couple', 'fashion', 'products'
+  // Hidden for MVP phases: 'food', 'creative', 'nature', 'architecture', 'events', 'sports', 'pets', 'ads'
 ];
 
 const categoryIcons: Record<string, any> = {
