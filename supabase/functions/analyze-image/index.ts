@@ -136,13 +136,14 @@ serve(async (req) => {
       language, 
       isRecoveryMode, 
       isBreakthroughMode,
-      breakthroughLevel 
+      breakthroughLevel,
+      enhancementMode // 🎯 PHASE 1: Ajout du mode réel
     } = await req.json();
     console.log('Request data:', { 
       category, 
       subCategory, 
       derivatives, 
-      language, 
+      language,
       hasImage: !!imageBase64, 
       hasOriginal: !!originalImageBase64, 
       isRecoveryMode, 
@@ -385,9 +386,10 @@ serve(async (req) => {
 - IMPORTANT: Still preserve subject identity (portraits) and object recognizability (products)`
     };
 
-    // Déterminer le mode pour le contexte des advice
-    const enhancementModeForAdvice = isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced');
+    // 🎯 PHASE 1: Utiliser le vrai mode reçu depuis enhance-image
+    const enhancementModeForAdvice = enhancementMode || (isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced'));
     const adviceContext = modeAdviceContext[enhancementModeForAdvice] || modeAdviceContext.balanced;
+    console.log(`[analyze-image] 🎯 Enhancement mode for advice generation: ${enhancementModeForAdvice}`);
 
     // Build prompt based on category and context
     const systemPrompt = `You are a professional image quality analyst for a photo enhancement service. Your role is to evaluate images based on 4 key dimensions and provide actionable feedback.

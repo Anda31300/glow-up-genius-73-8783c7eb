@@ -128,6 +128,7 @@ export const EnhancementFlow = ({
   const [showModeDialog, setShowModeDialog] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
+  const [autoModeSelected, setAutoModeSelected] = useState(false); // 🎯 PHASE 4: Track si AUTO a été choisi
 
   // 🎯 MAX ITERATIONS PAR MODE
   const getMaxIterations = (mode: string): number => {
@@ -167,14 +168,39 @@ export const EnhancementFlow = ({
     return allStagnant;
   };
 
-  // Handle mode selection
-  const handleModeSelect = (mode: 'intense' | 'balanced' | 'subtle') => {
+  // 🎯 PHASE 4: Handle mode selection avec support AUTO
+  const handleModeSelect = (mode: 'intense' | 'balanced' | 'subtle' | 'auto') => {
     console.log('[EnhancementFlow] Mode selected:', mode);
-    setEnhancementMode(mode);
+    
+    let finalMode: 'intense' | 'balanced' | 'subtle';
+    
+    if (mode === 'auto') {
+      // 🤖 LOGIQUE AUTO: Choisir selon originalScore
+      if (originalScore < 6.0) {
+        finalMode = 'intense';  // Besoin de transformations fortes
+        console.log('[AUTO MODE] Score < 6.0 → INTENSE selected');
+      } else if (originalScore <= 7.5) {
+        finalMode = 'balanced'; // Juste milieu
+        console.log('[AUTO MODE] Score 6.0-7.5 → BALANCED selected');
+      } else {
+        finalMode = 'subtle';   // Déjà bon, juste polir
+        console.log('[AUTO MODE] Score > 7.5 → SUBTLE selected');
+      }
+      setAutoModeSelected(true);
+      toast.info(`Mode automatique: ${finalMode.toUpperCase()} sélectionné`, {
+        description: `Score original: ${originalScore.toFixed(1)}/10`
+      });
+    } else {
+      finalMode = mode;
+      setAutoModeSelected(false);
+    }
+    
+    setEnhancementMode(finalMode);
     setShowModeDialog(false);
+    
     // Start enhancement after mode selection
     setTimeout(() => {
-      generateEnhancements(mode);
+      generateEnhancements(finalMode);
     }, 100);
   };
 

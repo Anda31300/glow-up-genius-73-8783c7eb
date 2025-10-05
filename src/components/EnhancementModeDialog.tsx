@@ -6,11 +6,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Flame, Scale, Leaf } from "lucide-react";
+import { Flame, Scale, Leaf, Zap } from "lucide-react"; // 🎯 PHASE 4: Import Zap icon
 
 interface EnhancementModeDialogProps {
   open: boolean;
-  onSelect: (mode: 'intense' | 'balanced' | 'subtle') => void;
+  onSelect: (mode: 'intense' | 'balanced' | 'subtle' | 'auto') => void; // 🎯 PHASE 4: Ajout du mode AUTO
 }
 
 export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogProps) => {
@@ -27,6 +27,27 @@ export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogP
         </AlertDialogHeader>
         
         <div className="space-y-2 sm:space-y-3">
+          {/* 🎯 PHASE 4: MODE AUTOMATIQUE */}
+          <Button
+            variant="outline"
+            className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-blue-500/10 hover:border-blue-500 transition-all border-2 border-blue-500/30"
+            onClick={() => onSelect('auto')}
+          >
+            <div className="flex items-center gap-3 w-full">
+              <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 shrink-0" />
+              <div className="flex-1 text-left">
+                <div className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                  AUTOMATIQUE
+                  <span className="text-[10px] sm:text-xs bg-blue-500/20 text-blue-500 px-1.5 py-0.5 rounded">IA adaptative</span>
+                </div>
+                <div className="text-xs sm:text-sm text-muted-foreground">Le système choisit le meilleur mode</div>
+              </div>
+            </div>
+            <div className="text-[10px] sm:text-xs text-muted-foreground pl-7">
+              → Analyse le score et adapte automatiquement
+            </div>
+          </Button>
+
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-destructive/10 hover:border-destructive transition-all"

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 import { getIntensityParameters, getIntensityMode } from "../_shared/intensityMatrix.ts";
+import { getContextualWeights, adjustWeightsForMode } from "../_shared/contextualWeights.ts"; // 🎯 PHASE 2: Import weights
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -192,41 +193,14 @@ serve(async (req) => {
       return '';
     };
 
-    /**
-     * Amplifie ou réduit l'intensité des conseils selon le mode sélectionné
-     */
-    const amplifyAdviceForMode = (advice: string, mode: 'subtle' | 'balanced' | 'intense'): string => {
-      if (mode === 'balanced') return advice; // Pas de changement
-      
-      let modified = advice;
-      
-      if (mode === 'subtle') {
-        // Réduire l'intensité : remplacer les termes forts par des termes doux
-        modified = modified
-          .replace(/améliorer|renforcer|augmenter/gi, 'ajuster légèrement')
-          .replace(/dramatique|spectaculaire|audacieux/gi, 'subtil')
-          .replace(/\+\s*(\d+)%/g, (_, num) => `+${Math.floor(parseInt(num) * 0.4)}%`) // Réduire les %
-          .replace(/nettement|fortement|considérablement/gi, 'légèrement');
-      } else if (mode === 'intense') {
-        // Augmenter l'intensité : remplacer les termes doux par des termes forts
-        modified = modified
-          .replace(/ajuster|corriger/gi, 'transformer radicalement')
-          .replace(/légèrement|doucement|subtilement/gi, 'dramatiquement')
-          .replace(/\+\s*(\d+)%/g, (_, num) => `+${Math.floor(parseInt(num) * 1.8)}%`) // Augmenter les %
-          .replace(/améliorer/gi, 'maximiser intensément');
-      }
-      
-      console.log(`[amplifyAdviceForMode] ${mode.toUpperCase()}: "${advice.substring(0, 50)}..." → "${modified.substring(0, 50)}..."`);
-      return modified;
-    };
-
+    // 🎯 PHASE 3: SUPPRESSION de amplifyAdviceForMode() - Mode propagé directement à analyze-image
     const rawAdviceText: string = normalizeAdvice(advice) || 'Améliorer la qualité visuelle de manière équilibrée';
     
     // 🎯 Déterminer le mode d'intensité (intense/balanced/subtle)
     const intensityMode = getIntensityMode(enhancementMode);
     
-    // Amplifier ou réduire l'intensité des conseils selon le mode
-    const adviceText = amplifyAdviceForMode(rawAdviceText, intensityMode);
+    // Utiliser directement les advice bruts (le mode est propagé à analyze-image qui génère les advice adaptés)
+    const adviceText = rawAdviceText;
     
     // Parse individual advice points safely
     const advicePoints = adviceText
@@ -270,6 +244,34 @@ serve(async (req) => {
       advice: adviceText,
       language: language || 'fr'
     });
+    
+    // 🎯 PHASE 2: INJECTION DES CONTEXTUAL WEIGHTS DANS LE PROMPT NANO BANANA
+    const baseWeights = getContextualWeights({
+      category,
+      subCategory,
+      derivative: derivatives?.[0]
+    });
+    
+    const adjustedWeights = adjustWeightsForMode(baseWeights, 'normal');
+    
+    const weightsPrompt = `
+
+🎯 TRANSFORMATION PRIORITIES (STRICT ENFORCEMENT):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Preservation Score: ${(adjustedWeights.preservation * 100).toFixed(0)}% priority
+→ **CRITICAL**: Final Preservation MUST remain > ${(adjustedWeights.preservation * 8.5).toFixed(1)}/10
+→ If you degrade preservation below this threshold, the image will be REJECTED
+
+Aesthetic Appeal: ${(adjustedWeights.aesthetic * 100).toFixed(0)}% priority
+Technical Quality: ${(adjustedWeights.technical * 100).toFixed(0)}% priority
+Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
+
+⚠️ CONSTRAINT: Apply transformations WITHIN these priority bounds
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+`;
+    
+    fullPrompt += weightsPrompt;
+    console.log(`[enhance-image] 🎯 Injected contextual weights: P:${(adjustedWeights.preservation * 100).toFixed(0)}% A:${(adjustedWeights.aesthetic * 100).toFixed(0)}% T:${(adjustedWeights.technical * 100).toFixed(0)}% Th:${(adjustedWeights.theme * 100).toFixed(0)}%`);
     
     // 🛡️ PROTECTION FASHION INTENSE MODE
     if (category === 'Fashion' && intensityMode === 'intense') {
@@ -719,7 +721,8 @@ serve(async (req) => {
                   subCategory,
                   derivatives: [],
                   language: language || 'fr',
-                  isRecoveryMode: hasRecoveryMode // 🚀 FLAG RECOVERY MODE
+                  isRecoveryMode: hasRecoveryMode, // 🚀 FLAG RECOVERY MODE
+                  enhancementMode: intensityMode // 🎯 PHASE 1: Propagation du mode réel
                 },
                 headers: {
                   Authorization: userJWT // 🚀 PROPAGATION DU JWT
