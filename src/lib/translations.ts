@@ -191,6 +191,7 @@ export const translations = {
       noExplanation: 'No explanation available for this iteration.',
       noAdvice: 'No advice available for this iteration.',
       tabOverview: 'Overview',
+      tabCombis: 'Combis',
       tabDetails: 'Details',
       errors: {
         enhancementFailed: 'Enhancement failed',
@@ -551,6 +552,7 @@ export const translations = {
       noExplanation: 'Aucune explication disponible pour cette itération.',
       noAdvice: 'Aucun conseil disponible pour cette itération.',
       tabOverview: 'Vue d\'ensemble',
+      tabCombis: 'Combis',
       tabDetails: 'Détails',
       perfectScore: 'Score parfait atteint !',
       errors: {

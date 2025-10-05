@@ -292,7 +292,7 @@ export function calculateAdaptiveGoal(
     const targetMap = {
       soft: 1.0,    // Percée douce: +1.0
       medium: 1.2,  // Percée modérée: +1.2
-      hard: 1.5     // Percée intense: +1.5
+      intense: 1.5  // Percée intense: +1.5 (FIX: était "hard")
     };
     const breakthroughTarget = Math.min(current + targetMap[breakthroughLevel], ABSOLUTE_CEILING);
     

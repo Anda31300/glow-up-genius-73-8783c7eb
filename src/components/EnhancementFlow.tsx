@@ -135,6 +135,9 @@ export const EnhancementFlow = ({
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
   const [autoModeSelected, setAutoModeSelected] = useState(false); // 🎯 PHASE 4: Track si AUTO a été choisi
+  
+  // 🎨 NEW: State for strategies (for "Combis" tab)
+  const [currentStrategies, setCurrentStrategies] = useState<any[]>([]);
 
   // 🎯 MAX ITERATIONS PAR MODE
   const getMaxIterations = (mode: string): number => {
@@ -419,7 +422,10 @@ export const EnhancementFlow = ({
             selectedModel,
             historyId,
             language,
-            enhancementMode: activeMode
+            enhancementMode: activeMode,
+            // 🎯 NEW: Pass adaptive goals and breakthrough mode to backend
+            adaptiveGoals: adaptiveGoals || null,
+            isBreakthroughMode: isBreakthroughMode || false
           })
         }
       );
@@ -593,6 +599,10 @@ export const EnhancementFlow = ({
               });
               
               return; // Stop SSE processing
+            } else if (data.type === 'strategies') {
+              // 🎨 NEW: Receive strategies for "Combis" tab
+              console.log('[EnhancementFlow] Strategies received:', data.strategies);
+              setCurrentStrategies(data.strategies || []);
             } else if (data.type === 'complete') {
               const tempImages = data.enhancedImages;
               setEnhancedImages(tempImages);
@@ -978,48 +988,75 @@ export const EnhancementFlow = ({
         console.log("Improvements summary generated:", improvementsSummary);
       }
 
-      // ✅ Check gain and show success dialog if threshold met
       const factorScores = [newTheme, newTechnical, newAesthetic, newPreservation].filter(s => s !== undefined) as number[];
       const avgScore = factorScores.length > 0 
         ? factorScores.reduce((sum, s) => sum + s, 0) / factorScores.length
         : newScore;
       const totalGain = avgScore - originalScore;
       
-      // 🎯 SEUILS ADAPTATIFS PAR CATÉGORIE ET MODE
-      const getCategoryThreshold = (category: string, mode: string): number => {
-        const baseThresholds: Record<string, number> = {
-          'Selfie/Portrait': 1.5,    // ✅ Fonctionne très bien
-          'Couple/Group': 1.2,       // ⚠️ Plus difficile (plusieurs personnes)
-          'Fashion': 1.4,            // ⚠️ Préservation délicate
-          'Products': 0.9            // 🔴 Temporairement réduit (en cours de sauvegarde)
-        };
-        
-        const modeAdjustment: Record<string, number> = {
-          'subtle': -0.3,    // Moins de gain attendu
-          'balanced': 0,     // Baseline
-          'intense': +0.4    // Gain plus important attendu
-        };
-        
-        const base = baseThresholds[category] || 1.25; // Fallback
-        const adjustment = modeAdjustment[mode] || 0;
-        
-        return base + adjustment;
-      };
+      // 🎯 DYNAMIC TARGET SCORE from adaptiveGoals (if available)
+      const targetScore = currentIterationFocus && currentIterationFocus.length > 0
+        ? Math.max(...currentIterationFocus.map(g => g.goal))
+        : null;
       
-      const mode = enhancementMode || 'balanced'; // fallback to balanced
-      const threshold = getCategoryThreshold(category, mode);
+      console.log(`[EnhancementFlow] Success dialog check:`, {
+        totalGain: totalGain.toFixed(2),
+        finalScore: newScore.toFixed(2),
+        targetScore: targetScore?.toFixed(2) || 'N/A',
+        hasTarget: !!targetScore,
+        meetsTarget: targetScore ? newScore >= targetScore : false
+      });
       
-      console.log(`[EnhancementFlow] Adaptive threshold: ${category} + ${mode} = ${threshold.toFixed(2)}`);
-      
-      if (totalGain >= threshold && iterationCount > 0) {
-        console.log(`[EnhancementFlow] Gain threshold met: ${totalGain.toFixed(1)} >= ${threshold.toFixed(1)}. Showing success dialog.`);
+      // Show success dialog if:
+      // 1. We have a target score AND we've reached it
+      // 2. OR we have significant gain (fallback if no target)
+      if (iterationCount > 0 && targetScore && newScore >= targetScore) {
+        console.log(`[EnhancementFlow] 🎯 Target score reached! ${newScore.toFixed(1)} >= ${targetScore.toFixed(1)}`);
         setSuccessDialogData({
-          gain: totalGain,
+          gain: newScore - originalScore, // Total gain since start
           summary: improvementsSummary || currentExplanation || ""
         });
         setShowSuccessDialog(true);
         setAnalyzing(false);
         return; // Exit early, wait for user decision
+      }
+      
+      // Fallback: Show success if significant static threshold met (old behavior)
+      if (!targetScore && iterationCount > 0) {
+        // 🎯 SEUILS ADAPTATIFS PAR CATÉGORIE ET MODE (fallback only)
+        const getCategoryThreshold = (category: string, mode: string): number => {
+          const baseThresholds: Record<string, number> = {
+            'Selfie/Portrait': 1.5,
+            'Couple/Group': 1.2,
+            'Fashion': 1.4,
+            'Products': 0.9
+          };
+          
+          const modeAdjustment: Record<string, number> = {
+            'subtle': -0.3,
+            'balanced': 0,
+            'intense': +0.4
+          };
+          
+          const base = baseThresholds[category] || 1.25;
+          const adjustment = modeAdjustment[mode] || 0;
+          
+          return base + adjustment;
+        };
+        
+        const mode = enhancementMode || 'balanced';
+        const threshold = getCategoryThreshold(category, mode);
+        
+        if (totalGain >= threshold) {
+          console.log(`[EnhancementFlow] Static threshold met: ${totalGain.toFixed(1)} >= ${threshold.toFixed(1)}`);
+          setSuccessDialogData({
+            gain: totalGain,
+            summary: improvementsSummary || currentExplanation || ""
+          });
+          setShowSuccessDialog(true);
+          setAnalyzing(false);
+          return;
+        }
       }
 
       // Update history (robust, without large payloads)
@@ -1564,8 +1601,9 @@ export const EnhancementFlow = ({
       {selectedImage && enhancedImages.length === 0 && (
         <Card ref={selectedImageRef} className="p-6">
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsList className="grid w-full grid-cols-3 mb-4">
               <TabsTrigger value="overview">🎯 {t('enhancement.tabOverview')}</TabsTrigger>
+              <TabsTrigger value="combis">🧪 {t('enhancement.tabCombis')}</TabsTrigger>
               <TabsTrigger value="details">📊 {t('enhancement.tabDetails')}</TabsTrigger>
             </TabsList>
             
@@ -1636,7 +1674,55 @@ export const EnhancementFlow = ({
               </Button>
             </TabsContent>
             
-            {/* TAB 2: Détails */}
+            {/* TAB 2: Combis - Show all strategies with all aspects */}
+            <TabsContent value="combis" className="space-y-4">
+              {currentStrategies.length > 0 ? (
+                <div className="space-y-3">
+                  <p className="text-sm text-muted-foreground">
+                    {language === 'fr' 
+                      ? '4 stratégies d\'amélioration intelligentes combinant plusieurs aspects pour des résultats visuellement distincts.'
+                      : '4 intelligent improvement strategies combining multiple aspects for visually distinct results.'}
+                  </p>
+                  {currentStrategies.map((strategy: any, idx: number) => (
+                    <Card key={idx} className="p-4 space-y-2 border-l-4" style={{ borderLeftColor: idx === 0 ? 'hsl(var(--primary))' : idx === 1 ? 'hsl(var(--secondary))' : idx === 2 ? 'hsl(var(--accent))' : 'hsl(var(--muted))' }}>
+                      <div className="flex items-start justify-between">
+                        <div className="space-y-1 flex-1">
+                          <h4 className="text-sm font-semibold flex items-center gap-2">
+                            <span className="text-lg">{['🎨', '✨', '🌟', '💫'][idx]}</span>
+                            {language === 'fr' ? `Stratégie ${strategy.strategyIndex}` : `Strategy ${strategy.strategyIndex}`}: {strategy.name}
+                          </h4>
+                          <p className="text-xs text-muted-foreground">
+                            {strategy.approach}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {/* ✅ Display ALL aspects (not limited to 4) */}
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {strategy.aspects && strategy.aspects.map((aspect: string, aspectIdx: number) => (
+                          <span 
+                            key={aspectIdx}
+                            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
+                          >
+                            {aspect}
+                          </span>
+                        ))}
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-muted-foreground">
+                  <p className="text-sm">
+                    {language === 'fr' 
+                      ? 'Aucune stratégie disponible pour le moment. Les stratégies seront affichées lors de la première amélioration.'
+                      : 'No strategies available yet. Strategies will be displayed during the first enhancement.'}
+                  </p>
+                </div>
+              )}
+            </TabsContent>
+            
+            {/* TAB 3: Détails */}
             <TabsContent value="details" className="space-y-4">
               <Accordion type="single" collapsible defaultValue="scores">
                 {/* Évolution des scores */}
