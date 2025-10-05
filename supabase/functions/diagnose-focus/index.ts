@@ -666,7 +666,13 @@ serve(async (req) => {
               let delta = 0;
               if (iterationNumber === 1) {
                 // First iteration of this mode - compare with original score
-                delta = score - originalScore;
+                // CRITICAL FIX: Validate originalScore before calculating delta
+                if (typeof originalScore === 'number' && !isNaN(originalScore)) {
+                  delta = score - originalScore;
+                } else {
+                  console.error('[diagnose-focus] ⚠️ originalScore is invalid:', originalScore);
+                  delta = 0; // Fallback sécurisé
+                }
               } else {
                 // Get previous iteration score for this mode
                 const { data: prevIter } = await supabase
@@ -680,6 +686,12 @@ serve(async (req) => {
                   .maybeSingle();
                 
                 delta = prevIter ? score - prevIter.score : 0;
+              }
+              
+              // Final validation: ensure delta is never NaN
+              if (typeof delta !== 'number' || isNaN(delta)) {
+                console.error('[diagnose-focus] 🚨 Delta is NaN, using 0. score:', score, 'originalScore:', originalScore);
+                delta = 0;
               }
               
               // Insert into diagnostic_iterations (with upsert to avoid duplicates)
