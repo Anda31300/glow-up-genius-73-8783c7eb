@@ -326,51 +326,72 @@ export type Database = {
       image_analysis_cache: {
         Row: {
           advice: string
+          advice_combinations: Json | null
           aesthetic_appeal: number | null
           category: string
+          confidence: number | null
           created_at: string | null
           derivatives: Json | null
           explanation: string
           id: string
           identity_preservation: number | null
           image_hash: string
+          iteration_count: number | null
           language: string
+          reasoning: string | null
           score: number
           sub_category: string
+          suggested_mode: string | null
           technical_quality: number | null
           theme_relevance: number | null
+          variant_index: number | null
+          visual_quality_score: number | null
         }
         Insert: {
           advice: string
+          advice_combinations?: Json | null
           aesthetic_appeal?: number | null
           category: string
+          confidence?: number | null
           created_at?: string | null
           derivatives?: Json | null
           explanation: string
           id?: string
           identity_preservation?: number | null
           image_hash: string
+          iteration_count?: number | null
           language?: string
+          reasoning?: string | null
           score: number
           sub_category: string
+          suggested_mode?: string | null
           technical_quality?: number | null
           theme_relevance?: number | null
+          variant_index?: number | null
+          visual_quality_score?: number | null
         }
         Update: {
           advice?: string
+          advice_combinations?: Json | null
           aesthetic_appeal?: number | null
           category?: string
+          confidence?: number | null
           created_at?: string | null
           derivatives?: Json | null
           explanation?: string
           id?: string
           identity_preservation?: number | null
           image_hash?: string
+          iteration_count?: number | null
           language?: string
+          reasoning?: string | null
           score?: number
           sub_category?: string
+          suggested_mode?: string | null
           technical_quality?: number | null
           theme_relevance?: number | null
+          variant_index?: number | null
+          visual_quality_score?: number | null
         }
         Relationships: []
       }
