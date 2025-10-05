@@ -12,10 +12,36 @@ const CHUNK_SIZE = 30; // Process max 30 iterations per invocation
 const CHUNK_TIME_LIMIT_MS = 25000; // 25s per chunk before self-reinvoke
 const MAX_CONSECUTIVE_ERRORS = 3;
 
-addEventListener('beforeunload', (ev: any) => {
+// Global state tracker for emergency saves
+let globalJobState: {
+  jobId: string | null;
+  state: DiagnosticState | null;
+  supabase: any;
+} = {
+  jobId: null,
+  state: null,
+  supabase: null
+};
+
+addEventListener('beforeunload', async (ev: any) => {
   try {
     const reason = (ev as any)?.detail?.reason || 'unknown';
     console.log('Function shutdown due to:', reason);
+    
+    // Emergency state save on shutdown
+    if (globalJobState.jobId && globalJobState.state && globalJobState.supabase) {
+      console.log('[shutdown] 💾 Emergency save of job state...');
+      try {
+        await globalJobState.supabase.from('diagnostic_jobs').update({
+          state: globalJobState.state,
+          status: 'processing', // Keep as processing, not failed
+          updated_at: new Date().toISOString()
+        }).eq('id', globalJobState.jobId);
+        console.log('[shutdown] ✅ State saved successfully');
+      } catch (saveError) {
+        console.error('[shutdown] ❌ Failed to save state:', saveError);
+      }
+    }
   } catch {
     console.log('Function shutdown event');
   }
@@ -337,6 +363,9 @@ serve(async (req) => {
     let state: DiagnosticState | null = null;
     let originalScore = 0;
 
+    // Register global state for emergency saves
+    globalJobState.supabase = supabase;
+
     // ========== RESUME OR CREATE JOB ==========
     if (jobId) {
       // Resume existing job
@@ -364,6 +393,10 @@ serve(async (req) => {
           { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
+      
+      // Register state for emergency saves
+      globalJobState.jobId = jobId;
+      globalJobState.state = state;
       
       console.log(`[diagnose-focus] State loaded: subCat=${state.subCategoryIndex}, deriv=${state.derivativeIndex}, mode=${state.modeIndex}, iter=${state.iterationNumber}`);
       
@@ -397,6 +430,9 @@ serve(async (req) => {
         imageBase64
       );
       
+      // Register for emergency saves
+      globalJobState.jobId = jobId;
+      
       // Create initial state with image path instead of base64
       state = {
         subCategoryIndex: 0,
@@ -407,6 +443,9 @@ serve(async (req) => {
         consecutiveErrors: 0,
         originalScore
       };
+      
+      // Register state for emergency saves
+      globalJobState.state = state;
       
       const totalTests = allSubCategories.length * derivatives.length * modes.length * validatedMaxIterations;
       
@@ -608,9 +647,12 @@ serve(async (req) => {
                 await logDiagnostic(supabase, jobId!, 'warning', `Fallback score used`, { subCategory, derivative, mode, iteration: iterationNumber });
               }
               
-              // Update state with new image path for next iteration
+            // Update state with new image path for next iteration
               state!.currentImagePath = imagePath;
               state!.consecutiveErrors = 0;
+              
+              // Update global state for emergency saves
+              globalJobState.state = state;
             }
             
             // Move to next iteration/combination
@@ -649,11 +691,15 @@ serve(async (req) => {
                                    (modeIndex * validatedMaxIterations) +
                                    iterationNumber;
             
+            // Update DB and global state
             await supabase.from('diagnostic_jobs').update({
               progress_current: currentProgress,
               state,
               updated_at: new Date().toISOString()
             }).eq('id', jobId);
+            
+            // Update global state for emergency saves
+            globalJobState.state = state;
             
           } catch (error: any) {
             console.error(`[diagnose-focus] ❌ Error:`, error.message);
