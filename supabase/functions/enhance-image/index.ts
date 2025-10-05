@@ -168,6 +168,57 @@ serve(async (req) => {
       ];
     }
 
+    // ========== CREATE ALCHEMICAL RECIPES AND PROMPTS FOR VARIANTS ==========
+    console.log('[enhance-image] Creating 4 distinct alchemical recipes...');
+    const alchemicalRecipes: any[] = [];
+    const variantPrompts: string[] = [];
+    
+    // Determine intensity mode for recipes
+    const recipeIntensityMode = getIntensityMode(enhancementMode);
+    
+    // Create 4 distinct recipes from advice_combinations
+    for (let i = 0; i < Math.min(4, adviceCombinations.length); i++) {
+      const combo = adviceCombinations[i];
+      
+      try {
+        // Create alchemical combination
+        const recipe = createAlchemicalCombination(
+          combo.aspect,
+          {
+            category: storedCategory,
+            subCategory: storedSubCategory,
+            derivative: derivatives?.[0]
+          },
+          recipeIntensityMode,
+          getContextualWeights({
+            category: storedCategory,
+            subCategory: storedSubCategory,
+            derivative: derivatives?.[0]
+          })
+        );
+        
+        alchemicalRecipes.push(recipe);
+        
+        // Generate natural prompt from recipe
+        const naturalPrompt = generateNaturalPrompt(recipe, {
+          category: storedCategory,
+          subCategory: storedSubCategory,
+          language: language || 'fr'
+        });
+        
+        variantPrompts.push(naturalPrompt);
+        
+        console.log(`[enhance-image] Recipe ${i + 1}: ${recipe.label} | Focus: ${recipe.primaryFocus}`);
+      } catch (error) {
+        console.error(`[enhance-image] Error creating recipe ${i + 1}:`, error);
+        // Fallback to generic prompt if recipe generation fails
+        variantPrompts.push(`Améliorer l'image en se concentrant sur ${combo.label || combo.aspect}`);
+        alchemicalRecipes.push({ primaryFocus: combo.aspect, label: combo.label });
+      }
+    }
+    
+    console.log(`[enhance-image] Created ${alchemicalRecipes.length} recipes and ${variantPrompts.length} prompts`);
+
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     if (!LOVABLE_API_KEY) {
       throw new Error('LOVABLE_API_KEY not configured');
