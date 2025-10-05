@@ -363,10 +363,38 @@ serve(async (req) => {
      → Preservation reduced to 30% to allow bold transformations while rewarding aesthetic improvements`
       : `**FINAL SCORE FORMULA**: (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)`;
 
+    // 🎯 MODE-SPECIFIC ADVICE CONTEXT
+    const modeAdviceContext = {
+      subtle: `**SUBTLE MODE ACTIVE - ADVICE CONTEXT:**
+- User wants BARELY NOTICEABLE improvements
+- Suggest micro-adjustments: "légère amélioration", "ajustement subtil"
+- Example: "Augmenter très légèrement la luminosité (+5%)" NOT "Éclairer dramatiquement"
+- Avoid words: dramatique, radical, intense, spectaculaire, audacieux`,
+      
+      balanced: `**BALANCED MODE ACTIVE - ADVICE CONTEXT:**
+- User wants VISIBLE but NATURAL improvements
+- Suggest moderate changes: "amélioration visible", "ajustement équilibré"
+- Example: "Optimiser le contraste (+20%)" NOT "Contraste extrême"
+- Balance transformation with preservation`,
+      
+      intense: `**INTENSE MODE ACTIVE - ADVICE CONTEXT:**
+- User wants DRAMATIC, BOLD transformations
+- Suggest aggressive changes: "transformation marquée", "amélioration audacieuse"
+- Example: "Augmenter drastiquement la saturation (+40%)" NOT "légère amélioration"
+- Prioritize visual impact over subtle refinements
+- IMPORTANT: Still preserve subject identity (portraits) and object recognizability (products)`
+    };
+
+    // Déterminer le mode pour le contexte des advice
+    const enhancementModeForAdvice = isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced');
+    const adviceContext = modeAdviceContext[enhancementModeForAdvice] || modeAdviceContext.balanced;
+
     // Build prompt based on category and context
     const systemPrompt = `You are a professional image quality analyst for a photo enhancement service. Your role is to evaluate images based on 4 key dimensions and provide actionable feedback.
 
 ${evaluationRules}
+
+${adviceContext}
 
 **SCORING FRAMEWORK (use 0.5 increments: 1.0, 1.5, 2.0, ..., 9.5, 10.0):**
 

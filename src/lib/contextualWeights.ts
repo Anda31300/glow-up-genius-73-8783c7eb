@@ -85,60 +85,92 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     technical: 0.20,
     theme: 0.05
   },
+
+  // ===== COUPLE/GROUP CONTEXTS =====
+  
+  // Full Body: Multiple people require HIGH preservation
+  "Couple/Group|Full Body|": {
+    preservation: 0.65,  // Multiple identities to preserve
+    aesthetic: 0.25,
+    technical: 0.08,
+    theme: 0.02
+  },
+  "Couple/Group|Full Body|Dating Apps": {
+    preservation: 0.70,  // Dating: all faces must be recognizable
+    aesthetic: 0.22,
+    technical: 0.06,
+    theme: 0.02
+  },
+  
+  // Faces Only: MAXIMUM preservation (multiple faces)
+  "Couple/Group|Faces Only|": {
+    preservation: 0.75,  // All faces must remain identical
+    aesthetic: 0.18,
+    technical: 0.05,
+    theme: 0.02
+  },
+  
+  // Background: HIGH preservation (group composition matters)
+  "Couple/Group|Background|": {
+    preservation: 0.62,
+    aesthetic: 0.22,
+    technical: 0.12,
+    theme: 0.04
+  },
   
   // ===== PRODUCT CONTEXTS =====
   
-  // Full product: HIGH technical, LOW preservation
+  // Full product: HIGH preservation (product identity CRITICAL)
   "Product|Full Product|": {
-    preservation: 0.15,  // Product identity less critical than quality
-    aesthetic: 0.25,
-    technical: 0.50,     // Technical quality dominates
-    theme: 0.10
+    preservation: 0.45,  // ✅ Product must stay identifiable
+    aesthetic: 0.30,
+    technical: 0.20,     // ✅ Reduced from 0.50 - quality without deformation
+    theme: 0.05
   },
   "Product|Full Product|E-commerce": {
-    preservation: 0.10,  // E-commerce: technical perfection is paramount
-    aesthetic: 0.20,
-    technical: 0.60,     // Maximum technical quality
-    theme: 0.10
+    preservation: 0.50,  // ✅ E-commerce: identity is paramount
+    aesthetic: 0.28,
+    technical: 0.18,     // ✅ Reduced from 0.60 - prevent over-processing
+    theme: 0.04
   },
   
-  // Product background: MEDIUM technical, MEDIUM aesthetic
+  // Product background: MEDIUM preservation
   "Product|Background|": {
-    preservation: 0.20,
+    preservation: 0.40,  // ✅ Increased from 0.20
     aesthetic: 0.35,
-    technical: 0.35,
-    theme: 0.10
+    technical: 0.20,     // ✅ Reduced from 0.35
+    theme: 0.05
   },
   
-  // Product lighting: HIGH technical
+  // Product lighting: BALANCED preservation
   "Product|Lighting|": {
-    preservation: 0.15,
-    aesthetic: 0.25,
-    technical: 0.50,
-    theme: 0.10
+    preservation: 0.42,  // ✅ Increased from 0.15
+    aesthetic: 0.30,
+    technical: 0.23,     // ✅ Reduced from 0.50
+    theme: 0.05
   },
   
   // ===== FASHION CONTEXTS =====
   
-  // Complete look: HIGH aesthetic, MEDIUM preservation
+  // Complete look: HIGHER preservation (preserve clothing identity)
   "Fashion|Complete Look|": {
-    preservation: 0.30,
-    aesthetic: 0.45,     // Fashion: aesthetic is king
-    technical: 0.20,
+    preservation: 0.48,  // ✅ Increased from 0.30 to preserve garments
+    aesthetic: 0.35,     // ✅ Reduced compensatory
+    technical: 0.12,
     theme: 0.05
   },
   "Fashion|Complete Look|Editorial": {
-    preservation: 0.25,
-    aesthetic: 0.50,     // Editorial: maximum aesthetic
-    technical: 0.20,
+    preservation: 0.45,  // ✅ Increased from 0.25
+    aesthetic: 0.40,     // ✅ Reduced from 0.50
+    technical: 0.10,
     theme: 0.05
   },
   
-  // Style enhancement: HIGH aesthetic
+  // Style enhancement: HIGH preservation
   "Fashion|Style Enhancement|": {
-    preservation: 0.35,
-    aesthetic: 0.40,
-    technical: 0.20,
+    preservation: 0.50,  // ✅ Increased from 0.35
+    aesthetic: 0.32,     // ✅ Reduced from 0.40
+    technical: 0.13,
     theme: 0.05
   },
   
@@ -197,16 +229,22 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     technical: 0.15,
     theme: 0.05
   },
+  "Couple/Group": {
+    preservation: 0.65,
+    aesthetic: 0.23,
+    technical: 0.10,
+    theme: 0.02
+  },
   "Product": {
-    preservation: 0.15,
+    preservation: 0.45,  // ✅ Increased from 0.15
     aesthetic: 0.30,
-    technical: 0.45,
-    theme: 0.10
+    technical: 0.20,     // ✅ Reduced from 0.45
+    theme: 0.05
   },
   "Fashion": {
-    preservation: 0.30,
-    aesthetic: 0.45,
-    technical: 0.20,
+    preservation: 0.48,  // ✅ Increased from 0.30
+    aesthetic: 0.35,     // ✅ Reduced from 0.45
+    technical: 0.12,
     theme: 0.05
   },
   "Pets": {

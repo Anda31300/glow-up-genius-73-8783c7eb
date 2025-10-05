@@ -121,6 +121,7 @@ export const EnhancementFlow = ({
   const [iterationLogs, setIterationLogs] = useState<IterationLog[]>([]);
   const [preservationReducedOnce, setPreservationReducedOnce] = useState(false);
   const [isBreakthroughMode, setIsBreakthroughMode] = useState(false); // 🚀 Track breakthrough mode for scoring
+  const [plateauCount, setPlateauCount] = useState(0); // Compteur de stagnation
   
   // New states for enhancement mode system
   const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(null);
@@ -128,7 +129,17 @@ export const EnhancementFlow = ({
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
 
-  const MAX_ITERATIONS = 5;
+  // 🎯 MAX ITERATIONS PAR MODE
+  const getMaxIterations = (mode: string): number => {
+    const limits: Record<string, number> = {
+      'subtle': 3,    // Peu de transformations → converge vite
+      'balanced': 5,  // Standard
+      'intense': 7    // Transformations importantes → peut nécessiter plus d'itérations
+    };
+    return limits[mode] || 5;
+  };
+
+  const MAX_ITERATIONS = getMaxIterations(enhancementMode || 'balanced');
 
   // Auto-start enhancement if requested
   useEffect(() => {
@@ -137,6 +148,24 @@ export const EnhancementFlow = ({
       setShowModeDialog(true);
     }
   }, [autoStart, hasRequiredProps]);
+
+  /**
+   * Détecte un plateau (scores consécutifs sans amélioration significative)
+   */
+  const detectPlateau = (scores: number[]): boolean => {
+    if (scores.length < 4) return false; // Besoin de 4 scores minimum (original + 3 iterations)
+    
+    const last3 = scores.slice(-3);
+    const differences = last3.slice(1).map((score, i) => Math.abs(score - last3[i]));
+    
+    const allStagnant = differences.every(diff => diff < 0.15); // Seuil de stagnation : 0.15
+    
+    if (allStagnant) {
+      console.log(`[detectPlateau] ⚠️ Plateau détecté - derniers scores:`, last3);
+    }
+    
+    return allStagnant;
+  };
 
   // Handle mode selection
   const handleModeSelect = (mode: 'intense' | 'balanced' | 'subtle') => {
@@ -871,8 +900,30 @@ export const EnhancementFlow = ({
       setSelectedImage(image.url);
       setSelectedModel(image.model);
       setIterationCount(newIteration);
-      setIterationScores(prev => [...prev, newScore]);
+      const newIterationScores = [...iterationScores, newScore];
+      setIterationScores(newIterationScores);
       setEnhancedImages([]);
+
+      // 🛑 DÉTECTION DE PLATEAU
+      if (detectPlateau(newIterationScores)) {
+        const newPlateauCount = plateauCount + 1;
+        setPlateauCount(newPlateauCount);
+        
+        if (newPlateauCount >= 2) {
+          console.log(`[EnhancementFlow] 🛑 Arrêt automatique - plateau détecté ${newPlateauCount} fois`);
+          toast.info(language === 'fr'
+            ? "Amélioration maximale atteinte. Arrêt automatique."
+            : "Maximum improvement reached. Stopping automatically."
+          );
+          setEnhancementDone(true);
+          setAnalyzing(false);
+          return;
+        } else {
+          console.log(`[EnhancementFlow] ⚠️ Plateau détecté (${newPlateauCount}/2)`);
+        }
+      } else {
+        setPlateauCount(0); // Reset si amélioration
+      }
 
       // Scroll vers le haut après sélection
       setTimeout(() => {
@@ -907,16 +958,34 @@ export const EnhancementFlow = ({
         : newScore;
       const totalGain = avgScore - originalScore;
       
-      const mode = enhancementMode || 'balanced'; // fallback to balanced
-      const thresholds = {
-        intense: 1.75,
-        balanced: 1.25,
-        subtle: 0.75
+      // 🎯 SEUILS ADAPTATIFS PAR CATÉGORIE ET MODE
+      const getCategoryThreshold = (category: string, mode: string): number => {
+        const baseThresholds: Record<string, number> = {
+          'Selfie/Portrait': 1.5,    // ✅ Fonctionne très bien
+          'Couple/Group': 1.2,       // ⚠️ Plus difficile (plusieurs personnes)
+          'Fashion': 1.4,            // ⚠️ Préservation délicate
+          'Products': 0.9            // 🔴 Temporairement réduit (en cours de sauvegarde)
+        };
+        
+        const modeAdjustment: Record<string, number> = {
+          'subtle': -0.3,    // Moins de gain attendu
+          'balanced': 0,     // Baseline
+          'intense': +0.4    // Gain plus important attendu
+        };
+        
+        const base = baseThresholds[category] || 1.25; // Fallback
+        const adjustment = modeAdjustment[mode] || 0;
+        
+        return base + adjustment;
       };
-      const threshold = thresholds[mode];
+      
+      const mode = enhancementMode || 'balanced'; // fallback to balanced
+      const threshold = getCategoryThreshold(category, mode);
+      
+      console.log(`[EnhancementFlow] Adaptive threshold: ${category} + ${mode} = ${threshold.toFixed(2)}`);
       
       if (totalGain >= threshold && iterationCount > 0) {
-        console.log(`[EnhancementFlow] Gain threshold met: ${totalGain.toFixed(1)} >= ${threshold}. Showing success dialog.`);
+        console.log(`[EnhancementFlow] Gain threshold met: ${totalGain.toFixed(1)} >= ${threshold.toFixed(1)}. Showing success dialog.`);
         setSuccessDialogData({
           gain: totalGain,
           summary: improvementsSummary || currentExplanation || ""
@@ -927,7 +996,6 @@ export const EnhancementFlow = ({
       }
 
       // Update history (robust, without large payloads)
-      const newIterationScores = [...iterationScores, newScore];
       const updateData: any = {
         chosen_improved_url: image.url,
         final_score: newScore,

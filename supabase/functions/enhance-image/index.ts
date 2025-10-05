@@ -192,7 +192,41 @@ serve(async (req) => {
       return '';
     };
 
-    const adviceText: string = normalizeAdvice(advice) || 'Améliorer la qualité visuelle de manière équilibrée';
+    /**
+     * Amplifie ou réduit l'intensité des conseils selon le mode sélectionné
+     */
+    const amplifyAdviceForMode = (advice: string, mode: 'subtle' | 'balanced' | 'intense'): string => {
+      if (mode === 'balanced') return advice; // Pas de changement
+      
+      let modified = advice;
+      
+      if (mode === 'subtle') {
+        // Réduire l'intensité : remplacer les termes forts par des termes doux
+        modified = modified
+          .replace(/améliorer|renforcer|augmenter/gi, 'ajuster légèrement')
+          .replace(/dramatique|spectaculaire|audacieux/gi, 'subtil')
+          .replace(/\+\s*(\d+)%/g, (_, num) => `+${Math.floor(parseInt(num) * 0.4)}%`) // Réduire les %
+          .replace(/nettement|fortement|considérablement/gi, 'légèrement');
+      } else if (mode === 'intense') {
+        // Augmenter l'intensité : remplacer les termes doux par des termes forts
+        modified = modified
+          .replace(/ajuster|corriger/gi, 'transformer radicalement')
+          .replace(/légèrement|doucement|subtilement/gi, 'dramatiquement')
+          .replace(/\+\s*(\d+)%/g, (_, num) => `+${Math.floor(parseInt(num) * 1.8)}%`) // Augmenter les %
+          .replace(/améliorer/gi, 'maximiser intensément');
+      }
+      
+      console.log(`[amplifyAdviceForMode] ${mode.toUpperCase()}: "${advice.substring(0, 50)}..." → "${modified.substring(0, 50)}..."`);
+      return modified;
+    };
+
+    const rawAdviceText: string = normalizeAdvice(advice) || 'Améliorer la qualité visuelle de manière équilibrée';
+    
+    // 🎯 Déterminer le mode d'intensité (intense/balanced/subtle)
+    const intensityMode = getIntensityMode(enhancementMode);
+    
+    // Amplifier ou réduire l'intensité des conseils selon le mode
+    const adviceText = amplifyAdviceForMode(rawAdviceText, intensityMode);
     
     // Parse individual advice points safely
     const advicePoints = adviceText
@@ -220,9 +254,6 @@ serve(async (req) => {
       }
     }
 
-    // 🎯 Déterminer le mode d'intensité (intense/balanced/subtle)
-    const intensityMode = getIntensityMode(enhancementMode);
-    
     // 🎯 Récupérer les paramètres d'intensité pour ce contexte
     const intensityParams = getIntensityParameters(subCategory, intensityMode);
     
@@ -230,7 +261,7 @@ serve(async (req) => {
     console.log(`[enhance-image] 📊 Intensity Params:`, intensityParams);
     
     // 🚀 GÉNÉRATION DU PROMPT CONTEXTUEL ULTRA-PRÉCIS
-    const fullPrompt = generateContextualPrompt({
+    let fullPrompt = generateContextualPrompt({
       category,
       subCategory,
       derivatives: derivatives || [],
@@ -239,6 +270,16 @@ serve(async (req) => {
       advice: adviceText,
       language: language || 'fr'
     });
+    
+    // 🛡️ PROTECTION FASHION INTENSE MODE
+    if (category === 'Fashion' && intensityMode === 'intense') {
+      fullPrompt += '\n\n⚠️ CRITICAL FASHION CONSTRAINT:\n';
+      fullPrompt += '- PRESERVE clothing colors, patterns, and style EXACTLY as original\n';
+      fullPrompt += '- ONLY modify: lighting, shadows, background blur, pose refinement\n';
+      fullPrompt += '- DO NOT: change fabric color, alter patterns, modify garment style\n';
+      fullPrompt += '- Focus on enhancing the presentation, not transforming the outfit';
+      console.log('[enhance-image] 🛡️ Fashion INTENSE mode protection activated');
+    }
     
     console.log(`[enhance-image] 📝 Generated contextual prompt (${fullPrompt.length} chars)`);
 
