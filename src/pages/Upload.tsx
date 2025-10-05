@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Logo from "@/components/Logo";
 import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
+import { ModeSelector } from "@/components/ModeSelector";
 import MobileNav from "@/components/MobileNav";
 import ProgressStepper from "@/components/ProgressStepper";
 import CreditsCounter from "@/components/CreditsCounter";
@@ -32,12 +33,15 @@ const Upload = () => {
   const { user } = useAuth();
   const { credits, isAdmin, loading: creditsLoading } = useCredits();
   const { backendUp } = useBackendStatus();
-  const [step, setStep] = useState<'upload' | 'category' | 'analyzing' | 'result'>('upload');
+  const [step, setStep] = useState<'upload' | 'category' | 'mode' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
   const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
+  const [enhancementMode, setEnhancementMode] = useState<'subtle' | 'balanced' | 'intense'>('balanced');
+  const [suggestedMode, setSuggestedMode] = useState<'subtle' | 'balanced' | 'intense' | null>(null);
+  const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
   const [result, setResult] = useState<{
     score?: number;
     theme_relevance?: number;
@@ -82,18 +86,21 @@ const Upload = () => {
     setStep('category');
   };
 
-  const handleCategorySelect = async (cat: string, subCat: string, derivs: string[]) => {
+  const handleCategorySelect = (cat: string, subCat: string, derivs: string[]) => {
     setCategory(cat);
     setSubCategory(subCat);
     setDerivatives(derivs);
-    setDrawerOpen(false); // Fermer le drawer
-    setStep('analyzing');
-    
-    // Call analyze API
-    await analyzeImage(cat, subCat, derivs);
+    setDrawerOpen(false);
+    setStep('mode'); // Go to mode selection first
   };
 
-  const analyzeImage = async (cat: string, subCat: string, derivs: string[]) => {
+  const handleModeSelect = async (mode: 'subtle' | 'balanced' | 'intense') => {
+    setEnhancementMode(mode);
+    setStep('analyzing');
+    await analyzeImage(category, subCategory, derivatives, mode);
+  };
+
+  const analyzeImage = async (cat: string, subCat: string, derivs: string[], mode: 'subtle' | 'balanced' | 'intense') => {
     // Check if user is authenticated
     if (!user) {
       toast.error('Veuillez vous connecter pour analyser une image', {
@@ -139,6 +146,9 @@ const Upload = () => {
           subCategory: subCat,
           derivatives: derivs,
           language,
+          enhancementMode: mode, // Pass selected mode
+          variantIndex: 0,
+          iterationCount: 0,
         },
       });
 
@@ -152,6 +162,16 @@ const Upload = () => {
 
       if (!data || (!data.score && !data.final_score)) {
         throw new Error('Invalid response from analysis service');
+      }
+
+      // Store advice_combinations and suggested_mode
+      if (data.advice_combinations) {
+        setAdviceCombinations(data.advice_combinations);
+        console.log('[Upload] Received advice_combinations:', data.advice_combinations);
+      }
+      if (data.suggested_mode) {
+        setSuggestedMode(data.suggested_mode);
+        console.log('[Upload] Suggested mode:', data.suggested_mode);
       }
 
       console.log('Analysis complete!');
@@ -327,8 +347,9 @@ const Upload = () => {
   const getStepperStep = (): 1 | 2 | 3 | 4 | 5 => {
     if (step === 'upload') return 1;
     if (step === 'category') return 2;
-    if (step === 'analyzing') return 3;
-    return 3;
+    if (step === 'mode') return 3;
+    if (step === 'analyzing') return 4;
+    return 4;
   };
 
   return (
@@ -340,7 +361,11 @@ const Upload = () => {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setStep(step === 'category' ? 'upload' : 'category')}
+                onClick={() => {
+                  if (step === 'category') setStep('upload');
+                  else if (step === 'mode') setStep('category');
+                  else setStep('category');
+                }}
                 disabled={analyzing}
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -359,12 +384,14 @@ const Upload = () => {
           <h1 className="text-3xl font-bold mb-2">
             {step === 'upload' && t('upload.title.upload')}
             {step === 'category' && t('upload.title.category')}
+            {step === 'mode' && (language === 'fr' ? 'Mode d\'amélioration' : 'Enhancement Mode')}
             {step === 'analyzing' && t('upload.title.analyzing')}
             {step === 'result' && t('upload.title.result')}
           </h1>
           <p className="text-muted-foreground">
             {step === 'upload' && t('upload.subtitle.upload')}
             {step === 'category' && t('upload.subtitle.category')}
+            {step === 'mode' && (language === 'fr' ? 'Choisissez l\'intensité pour les 4 variantes' : 'Choose intensity for the 4 variants')}
             {step === 'analyzing' && t('upload.subtitle.analyzing')}
             {step === 'result' && `${t('upload.result.score')}: ${(result?.final_score || result?.score)?.toFixed(1)}/10`}
           </p>
@@ -428,6 +455,15 @@ const Upload = () => {
           </div>
         )}
 
+        {step === 'mode' && (
+          <div className="max-w-2xl mx-auto animate-fade-in">
+            <ModeSelector 
+              onSelect={handleModeSelect} 
+              suggestedMode={suggestedMode || undefined}
+            />
+          </div>
+        )}
+
         {step === 'analyzing' && (
           <Card className="max-w-2xl mx-auto p-12 text-center space-y-6 animate-fade-in">
             <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto animate-pulse">
@@ -459,8 +495,8 @@ const Upload = () => {
                   <TabsTrigger value="summary">📸 {t('upload.result.tabs.summary')}</TabsTrigger>
                   <TabsTrigger value="scores">📊 {t('upload.result.tabs.scores')}</TabsTrigger>
                   <TabsTrigger value="advice" className="text-xs sm:text-sm">
-                    <span className="hidden sm:inline">{t('upload.result.tabs.advice')}</span>
-                    <span className="inline sm:hidden">{t('upload.result.tabs.adviceShort')}</span>
+                    <span className="hidden sm:inline">{language === 'fr' ? 'Combinaisons' : 'Combinations'}</span>
+                    <span className="inline sm:hidden">{language === 'fr' ? 'Combis' : 'Combos'}</span>
                   </TabsTrigger>
                 </TabsList>
 
@@ -548,38 +584,61 @@ const Upload = () => {
                   />
                 </TabsContent>
 
-                {/* Tab 3: Conseils */}
+                {/* Tab 3: Combinaisons d'amélioration */}
                 <TabsContent value="advice" className="space-y-4">
-                  <Accordion type="single" collapsible defaultValue="explanation">
-                    {/* Explication */}
-                    <AccordionItem value="explanation">
+                  {/* Bannière explicative rouge */}
+                  <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4">
+                    <p className="text-sm text-center">
+                      {language === 'fr'
+                        ? '✨ Plan de 4 combinaisons intelligentes, adaptées sur-mesure pour votre image'
+                        : '✨ Plan of 4 intelligent combinations, custom-tailored for your image'
+                      }
+                    </p>
+                  </div>
+
+                  {/* Affichage des 4 combinaisons */}
+                  {adviceCombinations && adviceCombinations.length > 0 ? (
+                    <div className="space-y-4">
+                      {adviceCombinations.map((combo: any, idx: number) => (
+                        <Card key={idx} className="p-4 bg-card/50 hover:bg-card/80 transition-colors">
+                          <div className="flex items-start gap-3">
+                            <div className="bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold text-primary">
+                              {idx + 1}
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-semibold text-base mb-1">{combo.label}</h4>
+                              <p className="text-sm text-muted-foreground mb-2">{combo.description}</p>
+                              {combo.estimatedImpact && (
+                                <p className="text-xs text-primary font-medium">
+                                  {language === 'fr' ? 'Impact estimé : ' : 'Estimated impact: '}{combo.estimatedImpact}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <p>{language === 'fr' ? 'Aucune combinaison disponible' : 'No combinations available'}</p>
+                    </div>
+                  )}
+
+                  {/* Explication générale en accordéon (fermé par défaut) */}
+                  <Accordion type="single" collapsible>
+                    <AccordionItem value="why">
                       <AccordionTrigger className="text-sm font-semibold">
-                        📝 {t('upload.result.explanation')}
+                        💡 {language === 'fr' ? 'Pourquoi ces combinaisons ?' : 'Why these combinations?'}
                       </AccordionTrigger>
                       <AccordionContent>
-                        <ScrollArea className="h-[62vh] sm:h-[65vh] pr-4">
-                          <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                            {sanitizeAiText(result.explanation)}
-                          </p>
-                        </ScrollArea>
+                        <p className="text-sm text-muted-foreground leading-relaxed">
+                          {language === 'fr'
+                            ? `Les combinaisons ci-dessus ont été choisies intelligemment par l'IA en fonction de l'analyse de votre image et du mode "${enhancementMode}" sélectionné. Chacune des 4 variantes appliquera une recette unique pour des résultats distincts et optimisés.`
+                            : `The combinations above were intelligently chosen by AI based on your image analysis and the "${enhancementMode}" mode selected. Each of the 4 variants will apply a unique recipe for distinct and optimized results.`
+                          }
+                        </p>
                       </AccordionContent>
                     </AccordionItem>
-
-                    {/* Conseils */}
-                    {result.advice && (
-                      <AccordionItem value="advice">
-                        <AccordionTrigger className="text-sm font-semibold">
-                          💡 {t('upload.result.tips')}
-                        </AccordionTrigger>
-                        <AccordionContent>
-                          <ScrollArea className="h-[62vh] sm:h-[65vh] pr-4">
-                            <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
-                              {sanitizeAiText(result.advice)}
-                            </p>
-                          </ScrollArea>
-                        </AccordionContent>
-                      </AccordionItem>
-                    )}
                   </Accordion>
                 </TabsContent>
               </Tabs>

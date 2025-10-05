@@ -82,6 +82,15 @@ export function createAlchemicalCombination(
     combinedParams.amount = adjustParamByBudget(baseParams.amount, technicalBudget);
   }
   
+  // 🎯 INTENSE MODE: 30% chance d'inclure composition_reframe
+  if (mode === 'intense' && Math.random() < 0.3) {
+    const reframeParams = getIntensityParameters('composition_reframe', 'intense');
+    if (reframeParams.rotation) combinedParams.rotation = reframeParams.rotation;
+    if (reframeParams.crop) combinedParams.crop = reframeParams.crop;
+    if (reframeParams.perspective) combinedParams.perspective = reframeParams.perspective;
+    console.log('[AlchemyEngine] INTENSE MODE: Added composition_reframe to recipe');
+  }
+  
   // Calculate intensity distribution
   const intensityDistribution = calculateIntensityDistribution(
     primaryAspect,
@@ -242,7 +251,7 @@ function generateLabel(
     'studio_lighting': 'Lumière Studio',
     'color_enhancement': 'Couleurs Vives',
     'detail_sharpness': 'Netteté Max',
-    'composition_reframe': 'Recadrage',
+    'composition_reframe': 'Recadrage Dynamique',
     'perspective_adjustment': 'Perspective',
     'facial_confidence_lighting': 'Lumière Valorisante',
     'bokeh_depth': 'Bokeh Cinéma',
@@ -278,7 +287,7 @@ function generateDescription(
     'studio_lighting': 'Éclairage de studio valorisant',
     'color_enhancement': 'Couleurs vibrantes et modernes',
     'detail_sharpness': 'Netteté et détails premium',
-    'composition_reframe': 'Recadrage dynamique et équilibré',
+    'composition_reframe': 'Angle et cadrage optimisés pour impact visuel maximal',
     'perspective_adjustment': 'Perspective corrigée et harmonieuse',
     'Background': 'Modification du fond',
     'Lighting': 'Ajustement de l\'éclairage',

@@ -206,7 +206,29 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
     }
   },
   
-  // ===== OUTFIT/LOOK (NEW) =====
+  // ===== COMPOSITION REFRAME (NEW - For intense mode dynamic angles) =====
+  "Composition Reframe": {
+    intense: {
+      rotation: "±10-15°",
+      crop: "15-25%",
+      perspective: "±8-15%",
+      description: "Recadrage dynamique audacieux, angle ajusté, perspective optimisée pour composition impactante"
+    },
+    balanced: {
+      rotation: "±3-8°",
+      crop: "8-15%",
+      perspective: "±5-10%",
+      description: "Recadrage modéré, léger ajustement d'angle, composition améliorée"
+    },
+    subtle: {
+      rotation: "±1-3°",
+      crop: "2-6%",
+      perspective: "±2-5%",
+      description: "Micro-ajustements de cadrage, composition affinée"
+    }
+  },
+
+  // ===== OUTFIT/LOOK =====
   "Outfit": {
     intense: {
       exposure: "±1.2-1.8 stops",
@@ -351,7 +373,7 @@ function normalizeFocusName(focus: string): string {
     "Food Styling": "Food Styling",
     "Portrait Studio": "Portrait Studio",
     "Full Product": "Full Photo",
-    "Complete Look": "Style",
+    "Complete Look": "Full Photo",
     "Outfit": "Outfit",
     "Make-up": "Make-up",
     "Upper Body": "Portrait Studio",

@@ -206,6 +206,28 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
     }
   },
   
+  // ===== COMPOSITION REFRAME (NEW - For intense mode dynamic angles) =====
+  "Composition Reframe": {
+    intense: {
+      rotation: "±10-15°",
+      crop: "15-25%",
+      perspective: "±8-15%",
+      description: "Recadrage dynamique audacieux, angle ajusté, perspective optimisée pour composition impactante"
+    },
+    balanced: {
+      rotation: "±3-8°",
+      crop: "8-15%",
+      perspective: "±5-10%",
+      description: "Recadrage modéré, léger ajustement d'angle, composition améliorée"
+    },
+    subtle: {
+      rotation: "±1-3°",
+      crop: "2-6%",
+      perspective: "±2-5%",
+      description: "Micro-ajustements de cadrage, composition affinée"
+    }
+  },
+
   // ===== FOOD STYLING =====
   "Food Styling": {
     intense: {

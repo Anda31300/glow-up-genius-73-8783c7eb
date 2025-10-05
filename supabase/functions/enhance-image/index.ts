@@ -2,7 +2,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 import { getIntensityParameters, getIntensityMode } from "../_shared/intensityMatrix.ts";
-import { getContextualWeights, adjustWeightsForMode } from "../_shared/contextualWeights.ts"; // 🎯 PHASE 2: Import weights
+import { getContextualWeights, adjustWeightsForMode } from "../_shared/contextualWeights.ts";
+import { createAlchemicalCombination } from "../_shared/alchemyEngine.ts";
+import { generateNaturalPrompt } from "../_shared/naturalPromptGenerator.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -130,6 +132,40 @@ serve(async (req) => {
         }),
         { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
+    }
+
+    // ========== FETCH HISTORY DATA FOR ADVICE_COMBINATIONS ==========
+    console.log('[enhance-image] Fetching advice_combinations from history:', historyId);
+    let adviceCombinations: any[] = [];
+    let storedCategory = category;
+    let storedSubCategory = subCategory;
+    
+    if (historyId) {
+      const { data: historyData, error: historyError } = await supabase
+        .from('history')
+        .select('advice_combinations, category, sub_category')
+        .eq('id', historyId)
+        .maybeSingle();
+      
+      if (historyError) {
+        console.warn('[enhance-image] Could not fetch history:', historyError);
+      } else if (historyData) {
+        adviceCombinations = historyData.advice_combinations || [];
+        storedCategory = historyData.category || category;
+        storedSubCategory = historyData.sub_category || subCategory;
+        console.log('[enhance-image] Retrieved advice_combinations:', adviceCombinations.length);
+      }
+    }
+
+    // Fallback: If no advice_combinations, create generic ones
+    if (!adviceCombinations || adviceCombinations.length === 0) {
+      console.log('[enhance-image] No advice_combinations found, using generic fallback');
+      adviceCombinations = [
+        { aspect: 'professional_background', label: 'Fond Pro' },
+        { aspect: 'studio_lighting', label: 'Éclairage' },
+        { aspect: 'color_enhancement', label: 'Couleurs' },
+        { aspect: 'detail_sharpness', label: 'Netteté' }
+      ];
     }
 
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
@@ -287,10 +323,11 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
 
     let enhancedImages: { name: string; imageUrl: string; model: string }[] = [];
 
-    // 🔥 DEFINITIVE FIX: Helper function with IMAGE_SAFETY handling + GLOBAL TIMEOUT
-    const generateSingleImage = async (
+    // 🔥 DEFINITIVE FIX: Helper function with CUSTOM PROMPT support
+    const generateSingleImageWithPrompt = async (
       modelType: 'nano_banana' | 'qwen_edit',
       attemptNum: number,
+      promptToUse: string, // 🎯 NEW: Accept custom prompt
       maxRetries: number = 1,
       useSafePrompt: boolean = false,
       globalStartTime: number = Date.now()
@@ -305,18 +342,18 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
         console.log(`Starting ${modelType} generation ${attemptNum}${useSafePrompt ? ' (safe-edit mode)' : ''}... (elapsed: ${(elapsedTime / 1000).toFixed(1)}s)`);
         
         // 🛡️ Safe-edit prompt for IMAGE_SAFETY retry
-        const promptToUse = useSafePrompt 
-          ? fullPrompt.replace(/audacieux|audace|dramatique|intense|spectaculaire/gi, 'subtil')
+        const finalPrompt = useSafePrompt 
+          ? promptToUse.replace(/audacieux|audace|dramatique|intense|spectaculaire/gi, 'subtil')
               .replace(/\+\s*(\d+)%/g, (_, num) => `+${Math.floor(parseInt(num) * 0.6)}%`)
               + '\n\n⚠️ IMPORTANT: Apply only conservative, subtle edits. Preserve the original image as much as possible.'
-          : fullPrompt;
+          : promptToUse;
         
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => {
             console.error(`${modelType} ${attemptNum} timeout after 45s`);
             controller.abort();
-          }, 45000); // Réduit de 90s à 45s
+          }, 45000);
           
           const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
             method: 'POST',
@@ -330,7 +367,7 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
                 {
                   role: 'user',
                   content: [
-                    { type: 'text', text: promptToUse },
+                    { type: 'text', text: finalPrompt },
                     { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
                   ]
                 }
@@ -385,8 +422,8 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
               const reason = isImageSafety ? 'IMAGE_SAFETY' : 'STOP_WITHOUT_IMAGE';
               console.log(`[${reason}] Retrying ${modelType} ${attemptNum} with ultra-safe prompt...`);
               await new Promise(resolve => setTimeout(resolve, 2000));
-              // Recursive call with safe prompt (pass globalStartTime)
-              return generateSingleImage(modelType, attemptNum, Math.min(maxRetries, 1), true, globalStartTime);
+              // Recursive call with safe prompt
+              return generateSingleImageWithPrompt(modelType, attemptNum, promptToUse, Math.min(maxRetries, 1), true, globalStartTime);
             }
             
             if (retry < maxRetries) {
@@ -462,18 +499,21 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
         const MAX_ATTEMPTS = isFirstIteration ? 3 : 2; // Limite de tentatives initiales
         
         // Generate images
-        if (isFirstIteration) {
-          console.log('First iteration: generating up to 4 images with nano_banana...');
+        if (isFirstIteration && variantPrompts.length > 0) {
+          console.log('First iteration: generating 4 images with unique alchemical prompts...');
           
-          // Generate jusqu'à 4 images avec nano_banana
-          for (let i = 1; i <= MAX_ATTEMPTS; i++) {
+          // Generate jusqu'à 4 images avec 4 PROMPTS DISTINCTS
+          for (let i = 1; i <= Math.min(4, variantPrompts.length); i++) {
             // Check global timeout
             if (Date.now() - globalStartTime > MAX_RUN_MS) {
               console.log(`[GLOBAL TIMEOUT] Stopping after ${((Date.now() - globalStartTime) / 1000).toFixed(1)}s`);
               break;
             }
             
-            const result = await generateSingleImage('nano_banana', i, 1, false, globalStartTime);
+            const variantPrompt = variantPrompts[i - 1]; // Use distinct prompt for each variant
+            console.log(`[enhance-image] 🚀 Generating variant ${i}/4 with unique recipe: ${alchemicalRecipes[i - 1]?.primaryFocus}`);
+            
+            const result = await generateSingleImageWithPrompt('nano_banana', i, variantPrompt, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
@@ -489,12 +529,14 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
             }
           }
           
-          // If we have less than 4 and time remaining, try extra attempts
+          // If we have less than 4 and time remaining, try extra attempts with remaining recipes
           let extraAttempts = 0;
           while (enhancedImages.length < 4 && extraAttempts < 2 && (Date.now() - globalStartTime < MAX_RUN_MS)) {
             extraAttempts++;
-            console.log(`Extra attempt ${extraAttempts} to reach 4 images...`);
-            const result = await generateSingleImage('nano_banana', MAX_ATTEMPTS + extraAttempts, 1, false, globalStartTime);
+            const nextIdx = Math.min(enhancedImages.length, variantPrompts.length - 1);
+            const extraPrompt = variantPrompts[nextIdx];
+            console.log(`Extra attempt ${extraAttempts} to reach 4 images with recipe: ${alchemicalRecipes[nextIdx]?.primaryFocus}...`);
+            const result = await generateSingleImageWithPrompt('nano_banana', enhancedImages.length + 1, extraPrompt, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
@@ -516,9 +558,9 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
           }
           
         } else {
-          console.log(`Subsequent iteration: generating up to 2 images with nano_banana...`);
+          console.log(`Subsequent iteration: generating up to 2 images with nano_banana and fallback prompt...`);
           
-          // Generate jusqu'à 2 images avec nano_banana
+          // Generate jusqu'à 2 images avec nano_banana using fullPrompt (not alchemical)
           for (let i = 1; i <= MAX_ATTEMPTS; i++) {
             // Check global timeout
             if (Date.now() - globalStartTime > MAX_RUN_MS) {
@@ -526,7 +568,7 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
               break;
             }
             
-            const result = await generateSingleImage('nano_banana', i, 1, false, globalStartTime);
+            const result = await generateSingleImageWithPrompt('nano_banana', i, fullPrompt, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/2 images generated`);
@@ -545,7 +587,7 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
           // If we have less than 2 and time remaining, try one extra attempt
           if (enhancedImages.length < 2 && (Date.now() - globalStartTime < MAX_RUN_MS)) {
             console.log(`Extra attempt to reach 2 images...`);
-            const result = await generateSingleImage('nano_banana', MAX_ATTEMPTS + 1, 1, false, globalStartTime);
+            const result = await generateSingleImageWithPrompt('nano_banana', MAX_ATTEMPTS + 1, fullPrompt, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/2 images generated`);
