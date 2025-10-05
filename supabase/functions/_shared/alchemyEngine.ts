@@ -185,8 +185,9 @@ function calculateCoherenceScore(
   const hasColor = !!(params.saturation || params.vibrance);
   const hasSharpness = !!params.amount;
   const hasBackground = !!(params.blur || params.replacement);
+  const hasComposition = !!(params.crop || params.rotation || params.perspective);
   
-  const paramCount = [hasLighting, hasColor, hasSharpness, hasBackground].filter(Boolean).length;
+  const paramCount = [hasLighting, hasColor, hasSharpness, hasBackground, hasComposition].filter(Boolean).length;
   
   // Ideal is 2-3 complementary parameters
   if (paramCount >= 2 && paramCount <= 3) {
@@ -233,10 +234,20 @@ function generateLabel(
   const modeLabels = {
     subtle: 'Raffiné',
     balanced: 'Équilibré',
-    intense: 'Transformé'
+    intense: 'Audacieux'
   };
   
   const aspectLabels: Record<string, string> = {
+    'professional_background': 'Fond Pro',
+    'studio_lighting': 'Lumière Studio',
+    'color_enhancement': 'Couleurs Vives',
+    'detail_sharpness': 'Netteté Max',
+    'composition_reframe': 'Recadrage',
+    'perspective_adjustment': 'Perspective',
+    'facial_confidence_lighting': 'Lumière Valorisante',
+    'bokeh_depth': 'Bokeh Cinéma',
+    'outfit_refinement': 'Style',
+    'makeup_enhancement': 'Maquillage',
     'Background': 'Fond',
     'Arrière-plan': 'Fond',
     'Lighting': 'Lumière',
@@ -262,13 +273,27 @@ function generateDescription(
   mode: 'subtle' | 'balanced' | 'intense',
   distribution: Record<string, number>
 ): string {
-  const aspects = Object.keys(distribution).slice(0, 2).join(', ');
-  
-  const modeDescriptions = {
-    subtle: 'Ajustements délicats',
-    balanced: 'Améliorations visibles',
-    intense: 'Transformation marquée'
+  const aspectDescriptions: Record<string, string> = {
+    'professional_background': 'Arrière-plan professionnel neutre',
+    'studio_lighting': 'Éclairage de studio valorisant',
+    'color_enhancement': 'Couleurs vibrantes et modernes',
+    'detail_sharpness': 'Netteté et détails premium',
+    'composition_reframe': 'Recadrage dynamique et équilibré',
+    'perspective_adjustment': 'Perspective corrigée et harmonieuse',
+    'Background': 'Modification du fond',
+    'Lighting': 'Ajustement de l\'éclairage',
+    'Colors': 'Amélioration des couleurs',
+    'default': 'Amélioration visuelle'
   };
   
-  return `${modeDescriptions[mode]} : ${aspects}`;
+  const modeDescriptions = {
+    subtle: 'Raffinement délicat',
+    balanced: 'Amélioration équilibrée',
+    intense: 'Transformation audacieuse'
+  };
+  
+  const aspectDesc = aspectDescriptions[primaryAspect] || aspectDescriptions['default'];
+  const modeDesc = modeDescriptions[mode];
+  
+  return `${modeDesc} : ${aspectDesc}`;
 }

@@ -137,7 +137,9 @@ serve(async (req) => {
       isRecoveryMode, 
       isBreakthroughMode,
       breakthroughLevel,
-      enhancementMode // 🎯 PHASE 1: Ajout du mode réel
+      enhancementMode, // Mode actuel (subtle/balanced/intense)
+      variantIndex, // 🎯 NEW: Index de la variante pour cache discriminant
+      iterationCount // 🎯 NEW: Compteur d'itération pour cache discriminant
     } = await req.json();
     console.log('Request data:', { 
       category, 
@@ -229,17 +231,20 @@ serve(async (req) => {
       profile = profileData;
     }
 
-    // Calculer le hash de l'image pour le cache FIRST (before credit check)
+    // 🎯 CACHE DISCRIMINANT: Clé unique par variante et itération
     const imageHash = await computeImageHash(imageBase64);
-    console.log('[analyze-image] Image hash:', imageHash.substring(0, 16) + '...');
+    const cacheKey = `${imageHash}_${category}_${subCategory}_${variantIndex || 0}_${iterationCount || 0}`;
+    console.log('[analyze-image] Cache key:', cacheKey.substring(0, 40) + '...');
 
-    // Chercher dans le cache
+    // Chercher dans le cache avec la nouvelle clé discriminante
     const { data: cachedAnalysis, error: cacheError } = await supabase
       .from('image_analysis_cache')
       .select('*')
       .eq('image_hash', imageHash)
       .eq('category', category)
       .eq('sub_category', subCategory)
+      .eq('variant_index', variantIndex || 0)
+      .eq('iteration_count', iterationCount || 0)
       .maybeSingle();
 
     if (cacheError) {
@@ -476,6 +481,31 @@ ${manualSelection ? `Focus Area: User has highlighted a specific area of interes
 **SCORING PHILOSOPHY**: "Good" is 7/10, not 9/10. Reserve high scores for truly exceptional work.
 
 
+**🎯 NEW REQUIREMENT - INTELLIGENT VARIANT FOCUS (Alchemical System):**
+
+You must now provide **4 distinct "alchemical combination" examples** that will guide the creation of intelligent variants. Each combination represents a coherent recipe for enhancement, NOT random changes.
+
+**For each combination, specify:**
+1. **aspect** (technical name, e.g., "professional_background", "studio_lighting", "color_enhancement", "composition_reframe")
+2. **label** (user-friendly name in ${language}, e.g., "Arrière-plan Pro", "Éclairage Studio", "Couleurs Vives")
+3. **description** (why this aspect matters and what it will improve, 15-25 words)
+4. **priorityWeight** (0-1, how impactful this change will be relative to others)
+5. **estimatedImpact** (quantified impact prediction, e.g., "+0.8 aesthetic, +0.3 technical", "+1.2 theme, +0.5 aesthetic")
+
+**CRITICAL RULES for combinations:**
+- Each combination must be **VISUALLY DISTINCT** and target a **DIFFERENT PRIMARY ASPECT**
+- Combinations should align with the ${enhancementModeForAdvice} mode intensity
+- priorityWeight should sum to ~3.5-4.0 across all 4 combinations (balance importance)
+- Consider the context (${category}/${subCategory}) when suggesting aspects
+- Examples of valid aspects: professional_background, studio_lighting, color_enhancement, detail_sharpness, composition_reframe, perspective_adjustment, outfit_refinement, makeup_enhancement, facial_confidence_lighting, bokeh_depth
+
+**🎯 MODE SUGGESTION (for "Auto" mode):**
+Based on the image's current visual quality, suggest the optimal enhancement mode:
+- **suggestedMode**: "subtle" | "balanced" | "intense"
+- **confidence**: 0-1 (how confident you are in this recommendation)
+- **reasoning**: Brief explanation (20-30 words) of why this mode is optimal
+- **visualQualityScore**: 0-10 (current overall visual quality assessment)
+
 **CRITICAL for advice**: 
 - Prioritize according to the context weights above
 - Focus on the selected subcategory (${subCategory})
@@ -484,10 +514,10 @@ ${manualSelection ? `Focus Area: User has highlighted a specific area of interes
   * **EACH piece of advice MUST be on a SEPARATE LINE**
   * **ALWAYS start each line with a number followed by period and space: "1. ", "2. ", "3. "**
   * **Use \\n (newline character) to separate each numbered item**
-  * Give 2-4 distinct, concrete pieces of advice
+  * Give 2-4 distinct, concrete pieces of advice (quick tips)
   * Each advice should be 1-2 sentences max
   * **EXAMPLE FORMAT** (notice the \\n between each item):
-    "advice": "1. Un éclairage plus doux permettrait de réduire les ombres marquées.\\n2. Un cadrage plus large incluant l'environnement donnerait du contexte.\\n3. Un arrière-plan neutre mettrait mieux en valeur le sujet principal."
+    "advice_quick": "1. Un éclairage plus doux permettrait de réduire les ombres marquées.\\n2. Un cadrage plus large incluant l'environnement donnerait du contexte.\\n3. Un arrière-plan neutre mettrait mieux en valeur le sujet principal."
 ${language === 'fr' ? `- **IMPÉRATIF FRANÇAIS**: Utilise TOUJOURS un ton impersonnel et général. Ne t'adresse JAMAIS directement à l'utilisateur avec "vous", "essayez", "tenez", etc. Utilise des formulations comme "il est préférable de", "l'utilisation de", "un éclairage", etc.` : ''}
 
 Respond in ${language || 'English'} with a JSON object:
@@ -498,7 +528,41 @@ Respond in ${language || 'English'} with a JSON object:
   "identity_preservation": <number 0-10, e.g., 6.5>,
   "final_score": <calculated: (theme × ${contextualWeights.theme.toFixed(2)}) + (technical × ${contextualWeights.technical.toFixed(2)}) + (aesthetic × ${contextualWeights.aesthetic.toFixed(2)}) + (preservation × ${contextualWeights.preservation.toFixed(2)})>,
   "explanation": "<detailed explanation addressing all 4 dimensions>",
-  "advice": "<2-4 actionable tips, FORMATTED AS:\n1. First specific tip\n2. Second specific tip\n3. Third specific tip>"
+  "advice_quick": "<2-4 actionable tips, FORMATTED AS:\n1. First specific tip\n2. Second specific tip\n3. Third specific tip>",
+  "advice_combinations": [
+    {
+      "aspect": "professional_background",
+      "label": "Arrière-plan Pro",
+      "description": "Remplacer l'arrière-plan par un environnement professionnel neutre pour valoriser le sujet principal",
+      "priorityWeight": 0.9,
+      "estimatedImpact": "+0.8 aesthetic, +0.4 theme"
+    },
+    {
+      "aspect": "studio_lighting",
+      "label": "Éclairage Studio",
+      "description": "Appliquer un éclairage de type studio pour accentuer les volumes et réduire les ombres dures",
+      "priorityWeight": 1.0,
+      "estimatedImpact": "+1.0 technical, +0.6 aesthetic"
+    },
+    {
+      "aspect": "color_enhancement",
+      "label": "Couleurs Saturées",
+      "description": "Augmenter la saturation des couleurs pour un rendu plus vibrant et moderne",
+      "priorityWeight": 0.7,
+      "estimatedImpact": "+0.9 aesthetic, +0.2 theme"
+    },
+    {
+      "aspect": "detail_sharpness",
+      "label": "Netteté Premium",
+      "description": "Affiner les détails et textures pour un rendu ultra-net de qualité professionnelle",
+      "priorityWeight": 0.8,
+      "estimatedImpact": "+1.1 technical, +0.5 aesthetic"
+    }
+  ],
+  "suggestedMode": "balanced",
+  "confidence": 0.85,
+  "reasoning": "L'image présente une qualité correcte mais manque de finesse technique et d'impact esthétique. Le mode équilibré permettra des améliorations visibles sans risquer de perdre l'identité du sujet.",
+  "visualQualityScore": 6.2
 }
 
 **EXAMPLE of properly formatted advice**:
@@ -684,10 +748,10 @@ Respond in ${language || 'English'} with a JSON object:
       console.log('Internal call - NO credit deduction');
     }
 
-    // Stocker ou mettre à jour le résultat dans le cache
+    // Stocker ou mettre à jour le résultat dans le cache avec la nouvelle clé discriminante
     try {
       if (isBackfill) {
-        // Update existing cache entry with complete 4-factor scores
+        // Update existing cache entry with complete 4-factor scores + new fields
         await supabase
           .from('image_analysis_cache')
           .update({
@@ -698,12 +762,19 @@ Respond in ${language || 'English'} with a JSON object:
             identity_preservation: result.identity_preservation,
             final_score: result.final_score,
             explanation: result.explanation,
-            advice: result.advice,
+            advice: result.advice_quick || result.advice,
+            advice_combinations: result.advice_combinations || null,
+            suggested_mode: result.suggestedMode || null,
+            confidence: result.confidence || null,
+            reasoning: result.reasoning || null,
+            visual_quality_score: result.visualQualityScore || null,
+            variant_index: variantIndex || 0,
+            iteration_count: iterationCount || 0
           })
           .eq('id', cachedAnalysis.id);
         console.log('[analyze-image] ✅ Cache backfilled successfully');
       } else {
-        // Insert new cache entry
+        // Insert new cache entry with discriminant key
         await supabase
           .from('image_analysis_cache')
           .insert({
@@ -718,10 +789,17 @@ Respond in ${language || 'English'} with a JSON object:
             identity_preservation: result.identity_preservation,
             final_score: result.final_score,
             explanation: result.explanation,
-            advice: result.advice,
-            language: language || 'en'
+            advice: result.advice_quick || result.advice,
+            advice_combinations: result.advice_combinations || null,
+            suggested_mode: result.suggestedMode || null,
+            confidence: result.confidence || null,
+            reasoning: result.reasoning || null,
+            visual_quality_score: result.visualQualityScore || null,
+            language: language || 'en',
+            variant_index: variantIndex || 0,
+            iteration_count: iterationCount || 0
           });
-        console.log('[analyze-image] ✅ Result cached successfully');
+        console.log('[analyze-image] ✅ Result cached with discriminant key');
       }
     } catch (cacheInsertError) {
       console.error('[analyze-image] Failed to cache/update result:', cacheInsertError);
