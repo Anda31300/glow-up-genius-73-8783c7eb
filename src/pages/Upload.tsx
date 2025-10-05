@@ -96,7 +96,15 @@ const Upload = () => {
     setStep('mode'); // Go to mode selection first
   };
 
+  // Met à jour le mode sélectionné (sans changer le step)
+  const handleModeChange = (mode: 'auto' | 'subtle' | 'balanced' | 'intense') => {
+    console.log('[Upload] Mode changed:', mode);
+    setEnhancementMode(mode);
+  };
+
+  // Confirme le mode et passe à l'analyse
   const handleModeSelect = async (mode: 'auto' | 'subtle' | 'balanced' | 'intense') => {
+    console.log('[Upload] Mode confirmed, starting analysis:', mode);
     setEnhancementMode(mode);
     setStep('analyzing');
     await analyzeImage(category, subCategory, derivatives, mode);
@@ -487,7 +495,7 @@ const Upload = () => {
         {step === 'mode' && (
           <div className="max-w-2xl mx-auto space-y-4 animate-fade-in">
             <ModeSelector 
-              onSelect={handleModeSelect} 
+              onSelect={handleModeChange}
               suggestedMode={suggestedMode || undefined}
               currentMode={enhancementMode}
             />

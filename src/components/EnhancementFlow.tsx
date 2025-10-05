@@ -151,19 +151,23 @@ export const EnhancementFlow = ({
   // Auto-start enhancement if requested
   useEffect(() => {
     if (autoStart && hasRequiredProps && !enhancing && iterationCount === 0 && enhancedImages.length === 0) {
-      // Si mode déjà fourni (et pas 'auto'), générer directement
+      // Si mode déjà fourni (subtle/balanced/intense), générer directement
       if (enhancementMode) {
         console.log('[EnhancementFlow] Auto-starting with pre-selected mode:', enhancementMode);
         setTimeout(() => {
           generateEnhancements(enhancementMode);
         }, 100);
-      } else if (initialEnhancementMode === 'auto') {
-        // Mode auto : détermine le mode automatiquement puis lance
-        console.log('[EnhancementFlow] Auto mode - showing dialog to determine intensity');
-        setShowModeDialog(true);
-      } else {
-        // Pas de mode fourni : afficher le dialog
-        console.log('[EnhancementFlow] Auto-starting - showing mode dialog');
+      } 
+      // Mode auto : laisser Gemini décider automatiquement (pas de dialog!)
+      else if (initialEnhancementMode === 'auto') {
+        console.log('[EnhancementFlow] Auto mode - letting Gemini decide intensity automatically');
+        setTimeout(() => {
+          handleModeSelect('auto'); // Convertit 'auto' en mode réel puis lance
+        }, 100);
+      } 
+      // Pas de mode fourni : afficher le dialog
+      else {
+        console.log('[EnhancementFlow] No mode provided - showing mode dialog');
         setShowModeDialog(true);
       }
     }
