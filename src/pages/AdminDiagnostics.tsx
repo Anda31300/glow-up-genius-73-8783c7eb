@@ -1084,7 +1084,7 @@ const AdminDiagnostics = () => {
   };
 
   const exportToCSV = () => {
-    if (!diagnosticData) return;
+    if (!diagnosticData || !Array.isArray(diagnosticData.results)) return;
 
     const headers = ['Category', 'SubCategory', 'Derivative', 'Mode', 'Iter', 'Score', 'Delta', 'Theme', 'Technical', 'Aesthetic', 'Preservation', 'Status'];
     const rows = diagnosticData.results.flatMap(result =>
@@ -1147,7 +1147,7 @@ const AdminDiagnostics = () => {
   };
 
   const getFilteredResults = () => {
-    if (!diagnosticData) return [];
+    if (!diagnosticData || !Array.isArray(diagnosticData.results)) return [];
     
     let filtered = diagnosticData.results;
     
@@ -1651,7 +1651,7 @@ const AdminDiagnostics = () => {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">All Sub-Categories</SelectItem>
-                        {Array.from(new Set(diagnosticData.results.map(r => r.subCategory))).map(sub => (
+                        {Array.isArray(diagnosticData.results) && Array.from(new Set(diagnosticData.results.map(r => r.subCategory))).map(sub => (
                           <SelectItem key={sub} value={sub}>{sub}</SelectItem>
                         ))}
                       </SelectContent>
