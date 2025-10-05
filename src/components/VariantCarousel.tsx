@@ -13,6 +13,12 @@ interface VariantCarouselProps {
   currentScore: number;
   onSelect: (index: number) => void;
   isAnalyzing?: boolean;
+  strategies?: Array<{
+    strategyIndex: number;
+    name: string;
+    approach: string;
+    aspects: string[];
+  }>;
 }
 
 export const VariantCarousel = ({ 
@@ -20,7 +26,8 @@ export const VariantCarousel = ({
   variantScores,
   currentScore,
   onSelect, 
-  isAnalyzing = false 
+  isAnalyzing = false,
+  strategies
 }: VariantCarouselProps) => {
   const { t } = useLanguage();
   
@@ -72,6 +79,13 @@ export const VariantCarousel = ({
                     </div>
                   )}
                 </div>
+                
+                {/* 🧪 Strategy display (minimalist) */}
+                {strategies && strategies[idx] && (
+                  <div className="text-xs text-muted-foreground mb-2 px-2 py-1 bg-muted/30 rounded">
+                    <span className="font-semibold">🧪 Combinaison {idx + 1}:</span> {strategies[idx].name}
+                  </div>
+                )}
                 
                 {/* Bouton sélectionner */}
                 <Button 

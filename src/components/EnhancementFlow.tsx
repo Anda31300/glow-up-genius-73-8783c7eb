@@ -600,13 +600,19 @@ export const EnhancementFlow = ({
               
               return; // Stop SSE processing
             } else if (data.type === 'strategies') {
-              // 🎨 NEW: Receive strategies for "Combis" tab
-              console.log('[EnhancementFlow] Strategies received:', data.strategies);
+              // 🎨 Receive 4 combinations (1 per variant) for "Combis" tab
+              console.log('[EnhancementFlow] 4 combinations received:', data.strategies);
               setCurrentStrategies(data.strategies || []);
             } else if (data.type === 'complete') {
               const tempImages = data.enhancedImages;
               setEnhancedImages(tempImages);
               setAllGeneratedImages(prev => [...prev, ...tempImages]);
+              
+              // 🎨 Persist strategies from complete event (if present)
+              if (data.strategies && data.strategies.length > 0) {
+                console.log('[EnhancementFlow] Strategies from complete event:', data.strategies);
+                setCurrentStrategies(data.strategies);
+              }
               
               // Vérifier si les scores sont déjà inclus (pré-calculés côté backend) - VALIDATION STRICTE
               const hasPreCalculatedScores = tempImages.length > 0 && 
@@ -941,25 +947,70 @@ export const EnhancementFlow = ({
       setIterationScores(newIterationScores);
       setEnhancedImages([]);
 
-      // 🛑 DÉTECTION DE PLATEAU
+      // 🛑 HYBRID ESCALATION: Breakthrough → Auto-escalate
       if (detectPlateau(newIterationScores)) {
         const newPlateauCount = plateauCount + 1;
         setPlateauCount(newPlateauCount);
         
-        if (newPlateauCount >= 2) {
-          console.log(`[EnhancementFlow] 🛑 Arrêt automatique - plateau détecté ${newPlateauCount} fois`);
+        console.log(`[EnhancementFlow] ⚠️ Plateau détecté (${newPlateauCount} fois)`);
+        
+        // PHASE 1-3: Breakthrough soft → medium → intense
+        if (newPlateauCount <= 3) {
+          const breakthroughLevel = newPlateauCount === 1 ? 'soft' : newPlateauCount === 2 ? 'medium' : 'intense';
+          console.log(`[EnhancementFlow] 🚀 Activation Breakthrough ${breakthroughLevel.toUpperCase()}`);
           toast.info(language === 'fr'
-            ? "Amélioration maximale atteinte. Arrêt automatique."
-            : "Maximum improvement reached. Stopping automatically."
+            ? `Stagnation détectée - Activation du mode Breakthrough ${breakthroughLevel.toUpperCase()}`
+            : `Stagnation detected - Activating Breakthrough ${breakthroughLevel.toUpperCase()} mode`,
+            { duration: 3000 }
+          );
+          // Next iteration will have breakthrough flag active via adaptiveGoals
+        } 
+        // PHASE 4: Auto-escalate enhancement mode
+        else if (newPlateauCount === 4) {
+          const currentMode = enhancementMode || 'balanced';
+          const modeOrder: ('subtle' | 'balanced' | 'intense')[] = ['subtle', 'balanced', 'intense'];
+          const currentIndex = modeOrder.indexOf(currentMode);
+          
+          // If already at intense, suggest full restart
+          if (currentMode === 'intense') {
+            console.log(`[EnhancementFlow] 🛑 Déjà en mode intense - arrêt suggéré`);
+            toast.warning(language === 'fr'
+              ? "Mode intense déjà actif. Aucune amélioration possible - essayez une autre approche."
+              : "Already in intense mode. No improvement possible - try another approach.",
+              { duration: 5000 }
+            );
+            setEnhancementDone(true);
+            setAnalyzing(false);
+            return;
+          }
+          
+          // Auto-escalate to next mode
+          const nextMode = modeOrder[currentIndex + 1];
+          setEnhancementMode(nextMode);
+          setPlateauCount(0); // Reset plateau counter
+          
+          console.log(`[EnhancementFlow] ⚡ Auto-escalade: ${currentMode} → ${nextMode}`);
+          toast.success(language === 'fr'
+            ? `Auto-escalade activée: passage en mode ${nextMode.toUpperCase()}`
+            : `Auto-escalation activated: switching to ${nextMode.toUpperCase()} mode`,
+            { duration: 4000 }
+          );
+        }
+        // PHASE 5+: If still stagnating after auto-escalation, stop
+        else {
+          console.log(`[EnhancementFlow] 🛑 Arrêt automatique après auto-escalade`);
+          toast.info(language === 'fr'
+            ? "Amélioration maximale atteinte après auto-escalade. Arrêt automatique."
+            : "Maximum improvement reached after auto-escalation. Stopping automatically.",
+            { duration: 5000 }
           );
           setEnhancementDone(true);
           setAnalyzing(false);
           return;
-        } else {
-          console.log(`[EnhancementFlow] ⚠️ Plateau détecté (${newPlateauCount}/2)`);
         }
       } else {
-        setPlateauCount(0); // Reset si amélioration
+        // Score improved - reset plateau counter
+        setPlateauCount(0);
       }
 
       // Scroll vers le haut après sélection
@@ -1583,6 +1634,7 @@ export const EnhancementFlow = ({
             currentScore={currentScore}
             onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
             isAnalyzing={analyzing}
+            strategies={currentStrategies}
           />
         </Card>
       )}
@@ -1598,7 +1650,7 @@ export const EnhancementFlow = ({
         </Card>
       )}
 
-      {selectedImage && enhancedImages.length === 0 && (
+      {selectedImage && (
         <Card ref={selectedImageRef} className="p-6">
           <Tabs defaultValue="overview" className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-4">
