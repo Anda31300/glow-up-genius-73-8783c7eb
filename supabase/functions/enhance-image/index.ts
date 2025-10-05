@@ -137,11 +137,12 @@ serve(async (req) => {
     let adviceCombinations: any[] = [];
     let storedCategory = category;
     let storedSubCategory = subCategory;
+    let scoreOriginal: number | null = null;
     
     if (historyId) {
       const { data: historyData, error: historyError } = await supabase
         .from('history')
-        .select('advice_combinations, category, sub_category')
+        .select('advice_combinations, category, sub_category, score_original')
         .eq('id', historyId)
         .maybeSingle();
       
@@ -151,7 +152,9 @@ serve(async (req) => {
         adviceCombinations = historyData.advice_combinations || [];
         storedCategory = historyData.category || category;
         storedSubCategory = historyData.sub_category || subCategory;
+        scoreOriginal = historyData.score_original;
         console.log('[enhance-image] Retrieved advice_combinations:', adviceCombinations.length);
+        console.log('[enhance-image] Score original:', scoreOriginal);
       }
     }
 
@@ -183,18 +186,41 @@ serve(async (req) => {
       derivative: derivatives?.[0]
     });
     
-    // Get intensity mode
-    const recipeIntensityMode = getIntensityMode(enhancementMode);
+    // Get intensity mode (or let Gemini decide if auto)
+    let recipeIntensityMode = getIntensityMode(enhancementMode);
+    let autoModeInstructions = '';
+    
+    // 🤖 AUTO MODE: Let Gemini choose intensity based on score_original
+    if (enhancementMode === 'auto' && scoreOriginal !== null) {
+      autoModeInstructions = `
+🤖 **AUTO MODE ACTIVATED**
+
+You must FIRST analyze the original image score (${scoreOriginal.toFixed(2)}/10) and intelligently choose the best enhancement intensity:
+
+**SCORING RULES:**
+- Score 8.0-10.0 → Use "subtle" intensity (image is already excellent, only light refinements)
+- Score 6.0-7.9 → Use "balanced" intensity (good base, needs visible improvements)
+- Score 0.0-5.9 → Use "intense" intensity (significant improvements needed)
+
+**AFTER** choosing the intensity, generate 4 prompts using that chosen mode's guidelines.
+
+You MUST specify which mode you chose in your response and explain why briefly.
+`;
+      console.log('[enhance-image] 🤖 AUTO MODE: Gemini will choose intensity based on score:', scoreOriginal);
+    }
     
     try {
       // Build intelligent prompt for Gemini to generate 4 distinct enhancement prompts
       const promptGenSystemPrompt = `You are an expert AI image enhancement prompt generator. Your role is to create 4 DISTINCT, INTELLIGENT, and COHERENT enhancement prompts for an image editor AI (Nano Banana).
 
+${autoModeInstructions}
+
 **CONTEXT:**
 - Category: ${storedCategory}
 - Sub-category: ${storedSubCategory}
 - Derivative: ${derivatives?.[0] || 'None'}
-- Enhancement Mode: ${recipeIntensityMode} (${recipeIntensityMode === 'subtle' ? 'subtle changes' : recipeIntensityMode === 'balanced' ? 'visible but natural changes' : 'dramatic, bold transformations'})
+- Enhancement Mode: ${enhancementMode === 'auto' ? 'AUTO (you choose based on score)' : recipeIntensityMode}
+${enhancementMode !== 'auto' ? `- Mode Behavior: ${recipeIntensityMode === 'subtle' ? 'subtle changes' : recipeIntensityMode === 'balanced' ? 'visible but natural changes' : 'dramatic, bold transformations'}` : ''}
 - Language: ${language || 'fr'}
 
 **CONTEXTUAL PRIORITIES (Critical for scoring):**
@@ -230,7 +256,7 @@ Generate 4 DISTINCT natural language prompts (in ${language || 'French'}), one f
 
 Respond with a JSON object:
 {
-  "prompts": [
+  ${enhancementMode === 'auto' ? '"chosenMode": "<subtle|balanced|intense>",\n  "autoModeReasoning": "<1 sentence why you chose this mode>",\n  ' : ''}"prompts": [
     {
       "variantIndex": 1,
       "aspectFocus": "<aspect name from advice_combinations>",
@@ -287,6 +313,16 @@ Respond with a JSON object:
       
       if (generatedPrompts) {
         const parsed = JSON.parse(generatedPrompts);
+        
+        // If auto mode, update the intensity mode based on Gemini's choice
+        if (enhancementMode === 'auto' && parsed.chosenMode) {
+          recipeIntensityMode = parsed.chosenMode;
+          console.log(`[enhance-image] 🤖 AUTO MODE: Gemini chose "${recipeIntensityMode}" intensity`);
+          if (parsed.autoModeReasoning) {
+            console.log(`[enhance-image] 🤖 Reasoning: ${parsed.autoModeReasoning}`);
+          }
+        }
+        
         variantPrompts = parsed.prompts.map((p: any) => p.prompt);
         console.log('[enhance-image] ✅ Generated 4 intelligent prompts via Gemini');
         parsed.prompts.forEach((p: any, idx: number) => {

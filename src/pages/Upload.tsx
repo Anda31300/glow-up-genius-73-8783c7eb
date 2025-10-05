@@ -39,8 +39,8 @@ const Upload = () => {
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
-  const [enhancementMode, setEnhancementMode] = useState<'subtle' | 'balanced' | 'intense'>('balanced');
-  const [suggestedMode, setSuggestedMode] = useState<'subtle' | 'balanced' | 'intense' | null>(null);
+  const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('balanced');
+  const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
   const [result, setResult] = useState<{
     score?: number;
@@ -236,6 +236,9 @@ const Upload = () => {
               explanation: data.explanation,
               advice: data.advice,
               derivatives: derivs,
+              advice_combinations: data.advice_combinations || null,
+              suggested_mode: data.suggested_mode || null,
+              enhancement_mode: mode,
             }).select().single(),
             new Promise((_, reject) => 
               setTimeout(() => reject(new Error('DB timeout')), 3000)
@@ -460,6 +463,7 @@ const Upload = () => {
             <ModeSelector 
               onSelect={handleModeSelect} 
               suggestedMode={suggestedMode || undefined}
+              currentMode={enhancementMode}
             />
           </div>
         )}

@@ -216,12 +216,14 @@ export type Database = {
       history: {
         Row: {
           advice: string | null
+          advice_combinations: Json | null
           all_generated_images: Json | null
           category: string
           chosen_improved_url: string | null
           created_at: string
           derivatives: string[] | null
           enhancement_iterations: number | null
+          enhancement_mode: string | null
           explanation: string
           final_adherence: number | null
           final_aesthetic: number | null
@@ -245,16 +247,19 @@ export type Database = {
           score_theme: number | null
           selected_model: string | null
           sub_category: string
+          suggested_mode: string | null
           user_id: string
         }
         Insert: {
           advice?: string | null
+          advice_combinations?: Json | null
           all_generated_images?: Json | null
           category: string
           chosen_improved_url?: string | null
           created_at?: string
           derivatives?: string[] | null
           enhancement_iterations?: number | null
+          enhancement_mode?: string | null
           explanation: string
           final_adherence?: number | null
           final_aesthetic?: number | null
@@ -278,16 +283,19 @@ export type Database = {
           score_theme?: number | null
           selected_model?: string | null
           sub_category: string
+          suggested_mode?: string | null
           user_id: string
         }
         Update: {
           advice?: string | null
+          advice_combinations?: Json | null
           all_generated_images?: Json | null
           category?: string
           chosen_improved_url?: string | null
           created_at?: string
           derivatives?: string[] | null
           enhancement_iterations?: number | null
+          enhancement_mode?: string | null
           explanation?: string
           final_adherence?: number | null
           final_aesthetic?: number | null
@@ -311,6 +319,7 @@ export type Database = {
           score_theme?: number | null
           selected_model?: string | null
           sub_category?: string
+          suggested_mode?: string | null
           user_id?: string
         }
         Relationships: [
