@@ -3,8 +3,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 import { getIntensityParameters, getIntensityMode } from "../_shared/intensityMatrix.ts";
 import { getContextualWeights, adjustWeightsForMode } from "../_shared/contextualWeights.ts";
-import { createAlchemicalCombination } from "../_shared/alchemyEngine.ts";
-import { generateNaturalPrompt } from "../_shared/naturalPromptGenerator.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -168,61 +166,146 @@ serve(async (req) => {
       ];
     }
 
-    // ========== CREATE ALCHEMICAL RECIPES AND PROMPTS FOR VARIANTS ==========
-    console.log('[enhance-image] Creating 4 distinct alchemical recipes...');
-    const alchemicalRecipes: any[] = [];
-    const variantPrompts: string[] = [];
-    
-    // Determine intensity mode for recipes
-    const recipeIntensityMode = getIntensityMode(enhancementMode);
-    
-    // Create 4 distinct recipes from advice_combinations
-    for (let i = 0; i < Math.min(4, adviceCombinations.length); i++) {
-      const combo = adviceCombinations[i];
-      
-      try {
-        // Create alchemical combination
-        const recipe = createAlchemicalCombination(
-          combo.aspect,
-          {
-            category: storedCategory,
-            subCategory: storedSubCategory,
-            derivative: derivatives?.[0]
-          },
-          recipeIntensityMode,
-          getContextualWeights({
-            category: storedCategory,
-            subCategory: storedSubCategory,
-            derivative: derivatives?.[0]
-          })
-        );
-        
-        alchemicalRecipes.push(recipe);
-        
-        // Generate natural prompt from recipe
-        const naturalPrompt = generateNaturalPrompt(recipe, {
-          category: storedCategory,
-          subCategory: storedSubCategory,
-          language: language || 'fr'
-        });
-        
-        variantPrompts.push(naturalPrompt);
-        
-        console.log(`[enhance-image] Recipe ${i + 1}: ${recipe.label} | Focus: ${recipe.primaryFocus}`);
-      } catch (error) {
-        console.error(`[enhance-image] Error creating recipe ${i + 1}:`, error);
-        // Fallback to generic prompt if recipe generation fails
-        variantPrompts.push(`Améliorer l'image en se concentrant sur ${combo.label || combo.aspect}`);
-        alchemicalRecipes.push({ primaryFocus: combo.aspect, label: combo.label });
-      }
-    }
-    
-    console.log(`[enhance-image] Created ${alchemicalRecipes.length} recipes and ${variantPrompts.length} prompts`);
-
+    // Get LOVABLE_API_KEY early (needed for prompt generation)
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     if (!LOVABLE_API_KEY) {
       throw new Error('LOVABLE_API_KEY not configured');
     }
+
+    // ========== 🎯 GENERATE 4 INTELLIGENT DISTINCT PROMPTS VIA GEMINI ==========
+    console.log('[enhance-image] Generating 4 intelligent variant prompts via Gemini...');
+    let variantPrompts: string[] = [];
+    
+    // Get contextual weights for this image
+    const contextWeights = getContextualWeights({
+      category: storedCategory,
+      subCategory: storedSubCategory,
+      derivative: derivatives?.[0]
+    });
+    
+    // Get intensity mode
+    const recipeIntensityMode = getIntensityMode(enhancementMode);
+    
+    try {
+      // Build intelligent prompt for Gemini to generate 4 distinct enhancement prompts
+      const promptGenSystemPrompt = `You are an expert AI image enhancement prompt generator. Your role is to create 4 DISTINCT, INTELLIGENT, and COHERENT enhancement prompts for an image editor AI (Nano Banana).
+
+**CONTEXT:**
+- Category: ${storedCategory}
+- Sub-category: ${storedSubCategory}
+- Derivative: ${derivatives?.[0] || 'None'}
+- Enhancement Mode: ${recipeIntensityMode} (${recipeIntensityMode === 'subtle' ? 'subtle changes' : recipeIntensityMode === 'balanced' ? 'visible but natural changes' : 'dramatic, bold transformations'})
+- Language: ${language || 'fr'}
+
+**CONTEXTUAL PRIORITIES (Critical for scoring):**
+- Preservation: ${(contextWeights.preservation * 100).toFixed(0)}% ${contextWeights.preservation >= 0.50 ? '(CRITICAL - preserve subject identity!)' : ''}
+- Aesthetic: ${(contextWeights.aesthetic * 100).toFixed(0)}%
+- Technical: ${(contextWeights.technical * 100).toFixed(0)}%
+- Theme: ${(contextWeights.theme * 100).toFixed(0)}%
+
+**ADVICE COMBINATIONS (Intelligent aspects to focus on):**
+${adviceCombinations.map((combo: any, idx: number) => `${idx + 1}. ${combo.label} - ${combo.description} (Impact: ${combo.estimatedImpact})`).join('\n')}
+
+**YOUR TASK:**
+Generate 4 DISTINCT natural language prompts (in ${language || 'French'}), one for each advice combination above. Each prompt must:
+
+1. **Be specific and actionable** for Nano Banana (Google Gemini image editor)
+2. **Focus on ONE primary aspect** from the advice combinations
+3. **Be visually DISTINCT** from the other prompts (different focus = different visual result)
+4. **Respect the ${recipeIntensityMode} mode intensity**:
+   - Subtle: Use terms like "légèrement", "subtilement", "ajuster doucement", percentages 5-15%
+   - Balanced: Use terms like "améliorer", "optimiser", "ajuster", percentages 15-35%
+   - Intense: Use terms like "transformer", "dramatiquement", "audacieusement", percentages 35-60%
+5. **Preserve subject identity** (especially if Preservation weight is ${(contextWeights.preservation * 100).toFixed(0)}%)
+6. **Be natural language, NOT technical parameters**
+
+**FORMAT REQUIREMENTS:**
+- Each prompt should be 2-4 sentences
+- Use natural, descriptive language (like instructing a human editor)
+- Include specific percentages when relevant to ${recipeIntensityMode} mode
+- Mention what to PRESERVE explicitly if preservation is high
+
+**EXAMPLE (balanced mode, portrait):**
+"Remplacer l'arrière-plan par un bokeh flou et professionnel à 60% d'intensité. Créer un effet de profondeur de champ f/1.8 pour isoler le sujet. Préserver parfaitement les traits du visage et l'expression. Priorités: Aesthetic 35%, Preservation 40%."
+
+Respond with a JSON object:
+{
+  "prompts": [
+    {
+      "variantIndex": 1,
+      "aspectFocus": "<aspect name from advice_combinations>",
+      "label": "<user-friendly label in ${language}>",
+      "prompt": "<natural language prompt for Nano Banana>"
+    },
+    {
+      "variantIndex": 2,
+      "aspectFocus": "<aspect name>",
+      "label": "<label>",
+      "prompt": "<prompt>"
+    },
+    {
+      "variantIndex": 3,
+      "aspectFocus": "<aspect name>",
+      "label": "<label>",
+      "prompt": "<prompt>"
+    },
+    {
+      "variantIndex": 4,
+      "aspectFocus": "<aspect name>",
+      "label": "<label>",
+      "prompt": "<prompt>"
+    }
+  ]
+}`;
+
+      console.log('[enhance-image] Calling Gemini to generate variant prompts...');
+      const promptGenResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'google/gemini-2.5-flash',
+          messages: [
+            { role: 'system', content: promptGenSystemPrompt },
+            {
+              role: 'user',
+              content: `Generate 4 distinct, intelligent enhancement prompts based on the advice combinations and context provided. Make sure each prompt is tailored to the ${recipeIntensityMode} mode and produces visually different results.`
+            }
+          ],
+          response_format: { type: "json_object" }
+        }),
+      });
+
+      if (!promptGenResponse.ok) {
+        throw new Error(`Gemini prompt generation failed: ${promptGenResponse.status}`);
+      }
+
+      const promptGenData = await promptGenResponse.json();
+      const generatedPrompts = promptGenData.choices?.[0]?.message?.content;
+      
+      if (generatedPrompts) {
+        const parsed = JSON.parse(generatedPrompts);
+        variantPrompts = parsed.prompts.map((p: any) => p.prompt);
+        console.log('[enhance-image] ✅ Generated 4 intelligent prompts via Gemini');
+        parsed.prompts.forEach((p: any, idx: number) => {
+          console.log(`  ${idx + 1}. ${p.label} (${p.aspectFocus})`);
+        });
+      } else {
+        throw new Error('No prompts generated by Gemini');
+      }
+    } catch (error) {
+      console.error('[enhance-image] ❌ Failed to generate prompts via Gemini:', error);
+      // Fallback: create simple prompts from advice_combinations
+      console.log('[enhance-image] Using fallback simple prompts...');
+      variantPrompts = adviceCombinations.slice(0, 4).map((combo: any) => {
+        const intensityDesc = recipeIntensityMode === 'subtle' ? 'légèrement' : recipeIntensityMode === 'balanced' ? 'de manière équilibrée' : 'dramatiquement';
+        return `Améliorer l'image ${intensityDesc} en se concentrant sur: ${combo.description}. Préserver l'identité du sujet à ${(contextWeights.preservation * 100).toFixed(0)}%.`;
+      });
+    }
+    
+    console.log(`[enhance-image] Ready with ${variantPrompts.length} distinct prompts`);
 
     // ========== ROBUST IMAGE EXTRACTION FUNCTION ==========
     const robustExtractImageUrl = (aiData: any): string | null => {
@@ -562,7 +645,8 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
             }
             
             const variantPrompt = variantPrompts[i - 1]; // Use distinct prompt for each variant
-            console.log(`[enhance-image] 🚀 Generating variant ${i}/4 with unique recipe: ${alchemicalRecipes[i - 1]?.primaryFocus}`);
+            const aspectLabel = adviceCombinations[i - 1]?.label || `Variant ${i}`;
+            console.log(`[enhance-image] 🚀 Generating variant ${i}/4: ${aspectLabel}`);
             
             const result = await generateSingleImageWithPrompt('nano_banana', i, variantPrompt, 1, false, globalStartTime);
             if (result) {
@@ -586,7 +670,8 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
             extraAttempts++;
             const nextIdx = Math.min(enhancedImages.length, variantPrompts.length - 1);
             const extraPrompt = variantPrompts[nextIdx];
-            console.log(`Extra attempt ${extraAttempts} to reach 4 images with recipe: ${alchemicalRecipes[nextIdx]?.primaryFocus}...`);
+            const extraAspectLabel = adviceCombinations[nextIdx]?.label || `Extra variant`;
+            console.log(`Extra attempt ${extraAttempts} to reach 4 images: ${extraAspectLabel}...`);
             const result = await generateSingleImageWithPrompt('nano_banana', enhancedImages.length + 1, extraPrompt, 1, false, globalStartTime);
             if (result) {
               enhancedImages.push(result);
