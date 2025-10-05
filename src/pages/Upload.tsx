@@ -485,12 +485,23 @@ const Upload = () => {
         )}
 
         {step === 'mode' && (
-          <div className="max-w-2xl mx-auto animate-fade-in">
+          <div className="max-w-2xl mx-auto space-y-4 animate-fade-in">
             <ModeSelector 
               onSelect={handleModeSelect} 
               suggestedMode={suggestedMode || undefined}
               currentMode={enhancementMode}
             />
+            
+            {/* Bouton Continuer pour mode pré-sélectionné */}
+            <div className="flex justify-center">
+              <Button
+                onClick={() => handleModeSelect(enhancementMode)}
+                size="lg"
+                className="gradient-hero text-white font-semibold min-w-[200px]"
+              >
+                {language === 'fr' ? 'Continuer' : 'Continue'}
+              </Button>
+            </div>
           </div>
         )}
 
@@ -584,7 +595,8 @@ const Upload = () => {
                         category: category,
                         sub_category: subCategory,
                         advice: result.advice,
-                        score_original: result.final_score || result.score
+                        score_original: result.final_score || result.score,
+                        enhancement_mode: enhancementMode,
                       }
                     })}
                     className="w-full gradient-hero text-white font-semibold sticky bottom-0"

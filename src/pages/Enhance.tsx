@@ -49,7 +49,10 @@ export default function Enhance() {
       // Try to use state data first (faster)
       if (location.state?.historyId === id) {
         console.log('[Enhance] Using navigation state data');
-        setHistoryData(location.state);
+        setHistoryData({
+          ...location.state,
+          enhancement_mode: location.state.enhancement_mode || 'auto'
+        });
         setLoading(false);
         return;
       }
@@ -176,6 +179,7 @@ export default function Enhance() {
             originalTechnical={historyData.score_technical}
             originalAesthetic={historyData.score_aesthetic}
             originalPreservation={historyData.score_preservation}
+            enhancementMode={historyData.enhancement_mode}
             onComplete={handleComplete}
             autoStart={true}
           />

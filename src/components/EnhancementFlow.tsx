@@ -51,6 +51,7 @@ interface EnhancementFlowProps {
   originalTechnical?: number;
   originalAesthetic?: number;
   originalPreservation?: number;
+  enhancementMode?: 'auto' | 'subtle' | 'balanced' | 'intense';
   onComplete: (finalData: any) => void;
   autoStart?: boolean;
 }
@@ -67,6 +68,7 @@ export const EnhancementFlow = ({
   originalTechnical,
   originalAesthetic,
   originalPreservation,
+  enhancementMode: initialEnhancementMode,
   onComplete,
   autoStart = false
 }: EnhancementFlowProps) => {
@@ -126,7 +128,9 @@ export const EnhancementFlow = ({
   const [plateauCount, setPlateauCount] = useState(0); // Compteur de stagnation
   
   // New states for enhancement mode system
-  const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(null);
+  const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(
+    initialEnhancementMode === 'auto' ? null : (initialEnhancementMode || null)
+  );
   const [showModeDialog, setShowModeDialog] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
@@ -147,10 +151,23 @@ export const EnhancementFlow = ({
   // Auto-start enhancement if requested
   useEffect(() => {
     if (autoStart && hasRequiredProps && !enhancing && iterationCount === 0 && enhancedImages.length === 0) {
-      console.log('[EnhancementFlow] Auto-starting - showing mode dialog');
-      setShowModeDialog(true);
+      // Si mode déjà fourni (et pas 'auto'), générer directement
+      if (enhancementMode) {
+        console.log('[EnhancementFlow] Auto-starting with pre-selected mode:', enhancementMode);
+        setTimeout(() => {
+          generateEnhancements(enhancementMode);
+        }, 100);
+      } else if (initialEnhancementMode === 'auto') {
+        // Mode auto : détermine le mode automatiquement puis lance
+        console.log('[EnhancementFlow] Auto mode - showing dialog to determine intensity');
+        setShowModeDialog(true);
+      } else {
+        // Pas de mode fourni : afficher le dialog
+        console.log('[EnhancementFlow] Auto-starting - showing mode dialog');
+        setShowModeDialog(true);
+      }
     }
-  }, [autoStart, hasRequiredProps]);
+  }, [autoStart, hasRequiredProps, enhancementMode]);
 
   /**
    * Détecte un plateau (scores consécutifs sans amélioration significative)
