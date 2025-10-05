@@ -104,7 +104,14 @@ function normalizeAIResponse(
     identity_preservation: preservationScore,
     final_score: finalScoreRecalculated ?? 5.0, // Always use our deterministic calculation
     explanation: rawResult.explanation || '',
-    advice: rawResult.advice || ''
+    advice: rawResult.advice || '',
+    advice_quick: rawResult.advice_quick || rawResult.advice || '',
+    advice_combinations: rawResult.advice_combinations || null,
+    suggestedMode: rawResult.suggested_mode || rawResult.suggestedMode || null,
+    confidence: rawResult.confidence || null,
+    reasoning: rawResult.reasoning || rawResult.auto_mode_reasoning || null,
+    visualQualityScore: rawResult.visual_quality_score || rawResult.visualQualityScore || null,
+    autoModeReasoning: rawResult.auto_mode_reasoning || rawResult.autoModeReasoning || null
   };
 }
 

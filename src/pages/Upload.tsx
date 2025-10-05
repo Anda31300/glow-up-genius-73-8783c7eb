@@ -39,7 +39,7 @@ const Upload = () => {
   const [category, setCategory] = useState("");
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
-  const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('balanced');
+  const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
   const [result, setResult] = useState<{
@@ -281,6 +281,8 @@ const Upload = () => {
       }
       
       setResult({ ...data, historyId });
+      setAdviceCombinations(data.advice_combinations || []);
+      setSuggestedMode(data.suggestedMode || null);
       
       // Récupérer les données auto_chosen_mode si mode auto
       if (mode === 'auto' && historyId && backendUp) {
