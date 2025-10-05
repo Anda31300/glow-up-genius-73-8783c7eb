@@ -544,22 +544,52 @@ serve(async (req) => {
               console.log(`[diagnose-focus] ⏭️ Iteration already exists, skipping`);
             } else {
               // Download image from bucket
-              const pathInBucket = currentImagePath.split('/diagnostics/')[1];
-              const { data: imageBlob, error: downloadError } = await supabase.storage
-                .from('diagnostics')
-                .download(pathInBucket);
+              let currentImageBase64: string;
               
-              if (downloadError) {
-                console.error('[diagnose-focus] Failed to download image:', downloadError);
-                throw downloadError;
+              try {
+                const pathInBucket = currentImagePath.includes('/diagnostics/') 
+                  ? currentImagePath.split('/diagnostics/')[1]
+                  : currentImagePath;
+                  
+                console.log(`[diagnose-focus] Downloading image from bucket: ${pathInBucket}`);
+                
+                const { data: imageBlob, error: downloadError } = await supabase.storage
+                  .from('diagnostics')
+                  .download(pathInBucket);
+                
+                if (downloadError) {
+                  console.error('[diagnose-focus] Failed to download from bucket:', downloadError);
+                  throw downloadError;
+                }
+                
+                // Convert blob to base64
+                const arrayBuffer = await imageBlob.arrayBuffer();
+                const uint8Array = new Uint8Array(arrayBuffer);
+                let binary = '';
+                uint8Array.forEach((byte: number) => binary += String.fromCharCode(byte));
+                currentImageBase64 = btoa(binary);
+                
+              } catch (downloadErr) {
+                console.error('[diagnose-focus] ❌ Image download failed, trying to fetch from public URL');
+                
+                // Fallback: try to fetch from public URL
+                try {
+                  const response = await fetch(currentImagePath);
+                  if (!response.ok) throw new Error('Failed to fetch image from URL');
+                  
+                  const blob = await response.blob();
+                  const arrayBuffer = await blob.arrayBuffer();
+                  const uint8Array = new Uint8Array(arrayBuffer);
+                  let binary = '';
+                  uint8Array.forEach((byte: number) => binary += String.fromCharCode(byte));
+                  currentImageBase64 = btoa(binary);
+                  
+                  console.log('[diagnose-focus] ✅ Successfully fetched image from public URL');
+                } catch (fetchErr) {
+                  console.error('[diagnose-focus] ❌ Both download methods failed:', fetchErr);
+                  throw new Error('Failed to retrieve image: ' + downloadErr);
+                }
               }
-              
-              // Convert blob to base64
-              const arrayBuffer = await imageBlob.arrayBuffer();
-              const uint8Array = new Uint8Array(arrayBuffer);
-              let binary = '';
-              uint8Array.forEach((byte: number) => binary += String.fromCharCode(byte));
-              const currentImageBase64 = btoa(binary);
               
               // Generate variant
               const intensityParams = getIntensityParameters(subCategory, mode);
@@ -711,15 +741,17 @@ serve(async (req) => {
               subCategory,
               derivative,
               mode,
-              iteration: iterationNumber
+              iteration: iterationNumber,
+              currentImagePath: state!.currentImagePath
             });
             
             if (state!.consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
-              console.error(`[diagnose-focus] ❌ Max consecutive errors reached`);
+              console.error(`[diagnose-focus] ❌ Max consecutive errors reached (${MAX_CONSECUTIVE_ERRORS})`);
               
               await supabase.from('diagnostic_jobs').update({
                 status: 'failed',
-                error_message: `Too many consecutive errors (${MAX_CONSECUTIVE_ERRORS})`,
+                error_message: `Too many consecutive errors (${MAX_CONSECUTIVE_ERRORS}). Last error: ${error.message}`,
+                state,  // Save state even on failure so it can be resumed
                 updated_at: new Date().toISOString()
               }).eq('id', jobId);
               
@@ -727,7 +759,9 @@ serve(async (req) => {
               break;
             }
             
-            // Skip this iteration
+            // Skip this iteration and move to next
+            console.log(`[diagnose-focus] ⚠️ Skipping failed iteration, moving to next (errors: ${state!.consecutiveErrors}/${MAX_CONSECUTIVE_ERRORS})`);
+            
             if (iterationNumber < validatedMaxIterations) {
               state!.iterationNumber++;
             } else {
