@@ -218,6 +218,8 @@ export type Database = {
           advice: string | null
           advice_combinations: Json | null
           all_generated_images: Json | null
+          auto_chosen_mode: string | null
+          auto_mode_reasoning: string | null
           category: string
           chosen_improved_url: string | null
           created_at: string
@@ -254,6 +256,8 @@ export type Database = {
           advice?: string | null
           advice_combinations?: Json | null
           all_generated_images?: Json | null
+          auto_chosen_mode?: string | null
+          auto_mode_reasoning?: string | null
           category: string
           chosen_improved_url?: string | null
           created_at?: string
@@ -290,6 +294,8 @@ export type Database = {
           advice?: string | null
           advice_combinations?: Json | null
           all_generated_images?: Json | null
+          auto_chosen_mode?: string | null
+          auto_mode_reasoning?: string | null
           category?: string
           chosen_improved_url?: string | null
           created_at?: string

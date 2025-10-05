@@ -52,6 +52,8 @@ const Upload = () => {
     explanation: string;
     advice: string;
     historyId: string;
+    auto_chosen_mode?: string;
+    auto_mode_reasoning?: string;
   } | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [currentTip, setCurrentTip] = useState(0);
@@ -94,13 +96,13 @@ const Upload = () => {
     setStep('mode'); // Go to mode selection first
   };
 
-  const handleModeSelect = async (mode: 'subtle' | 'balanced' | 'intense') => {
+  const handleModeSelect = async (mode: 'auto' | 'subtle' | 'balanced' | 'intense') => {
     setEnhancementMode(mode);
     setStep('analyzing');
     await analyzeImage(category, subCategory, derivatives, mode);
   };
 
-  const analyzeImage = async (cat: string, subCat: string, derivs: string[], mode: 'subtle' | 'balanced' | 'intense') => {
+  const analyzeImage = async (cat: string, subCat: string, derivs: string[], mode: 'auto' | 'subtle' | 'balanced' | 'intense') => {
     // Check if user is authenticated
     if (!user) {
       toast.error('Veuillez vous connecter pour analyser une image', {
@@ -231,8 +233,8 @@ const Upload = () => {
               score_theme: data.theme_relevance,
               score_technical: data.technical_quality,
               score_adherence: data.adherence_score,
-              score_aesthetic: data.aesthetic_appeal || data.aesthetic_score,
-              score_preservation: data.identity_preservation || data.preservation_score,
+              score_aesthetic: data.aesthetic_appeal,
+              score_preservation: data.identity_preservation,
               explanation: data.explanation,
               advice: data.advice,
               derivatives: derivs,
@@ -279,6 +281,28 @@ const Upload = () => {
       }
       
       setResult({ ...data, historyId });
+      
+      // Récupérer les données auto_chosen_mode si mode auto
+      if (mode === 'auto' && historyId && backendUp) {
+        try {
+          const { data: autoData, error: autoError } = await supabase
+            .from('history')
+            .select('auto_chosen_mode, auto_mode_reasoning')
+            .eq('id', historyId)
+            .maybeSingle();
+          
+          if (!autoError && autoData) {
+            setResult(prev => prev ? {
+              ...prev,
+              auto_chosen_mode: autoData.auto_chosen_mode,
+              auto_mode_reasoning: autoData.auto_mode_reasoning
+            } : prev);
+          }
+        } catch (err) {
+          console.warn('[Upload] Failed to fetch auto mode data:', err);
+        }
+      }
+      
       setStep('result');
       toast.success(t('upload.success.analysisComplete'));
 
@@ -626,6 +650,33 @@ const Upload = () => {
                     <div className="text-center py-8 text-muted-foreground">
                       <p>{language === 'fr' ? 'Aucune combinaison disponible' : 'No combinations available'}</p>
                     </div>
+                   )}
+
+                  {/* Affichage du mode auto choisi par Gemini */}
+                  {enhancementMode === 'auto' && result?.auto_chosen_mode && (
+                    <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-2 border-blue-500/30">
+                      <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-lg bg-blue-500/20 shrink-0">
+                          <Sparkles className="w-5 h-5 text-blue-600" />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-blue-600 mb-1">
+                            {language === 'fr' ? '🤖 Mode Automatique' : '🤖 Automatic Mode'}
+                          </h4>
+                          <p className="text-sm mb-2">
+                            {language === 'fr' 
+                              ? `L'IA a choisi le mode "${result.auto_chosen_mode}" pour votre image` 
+                              : `AI chose "${result.auto_chosen_mode}" mode for your image`
+                            }
+                          </p>
+                          {result.auto_mode_reasoning && (
+                            <p className="text-xs text-muted-foreground italic">
+                              {result.auto_mode_reasoning}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </Card>
                   )}
 
                   {/* Explication générale en accordéon (fermé par défaut) */}
