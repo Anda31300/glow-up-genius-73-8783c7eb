@@ -354,16 +354,40 @@ serve(async (req) => {
    - If nothing changed, DON'T increase scores
    - Maximum +1.0 per factor per iteration (unless dramatic improvement)`;
 
-    // 🎯 Poids dynamiques selon le mode
-    const preservationWeight = isRecoveryMode ? 0.30 : 0.40;
-    const aestheticWeight = isRecoveryMode ? 0.30 : 0.25;
-    const technicalWeight = isRecoveryMode ? 0.25 : 0.20;
+    // 🎯 Poids contextuels dynamiques (remplacent les poids hardcodés)
+    const baseWeights = getContextualWeights({
+      category,
+      subCategory,
+      derivative: derivatives?.[0]
+    });
     
-    const weightDistribution = isRecoveryMode
-      ? `**RECOVERY MODE WEIGHT DISTRIBUTION**: (theme × 0.15) + (technical × 0.25) + (aesthetic × 0.30) + (preservation × 0.30)
-     → Preservation reduced to 30% to allow bold transformations while rewarding aesthetic improvements`
-      : `**FINAL SCORE FORMULA**: (theme × 0.15) + (technical × 0.20) + (aesthetic × 0.25) + (preservation × 0.40)`;
+    // Ajuster selon le mode (recovery/breakthrough/normal)
+    let mode: 'normal' | 'recovery' | 'breakthrough' = 'normal';
+    if (isRecoveryMode) mode = 'recovery';
+    else if (isBreakthroughMode) mode = 'breakthrough';
+    
+    const contextualWeights = adjustWeightsForMode(baseWeights, mode);
+    
+    console.log(`[analyze-image] 📊 Context Key: ${category}|${subCategory}|${derivatives?.[0] || ''}`);
+    console.log(`[analyze-image] 🎯 Contextual Weights (${mode}):`, formatWeights(contextualWeights));
+    
+    // Construire le bloc des priorités de scoring pour le prompt
+    const scoringPriorities = `
+📊 **SCORING PRIORITIES FOR THIS CONTEXT** (${category}/${subCategory}${derivatives?.[0] ? `/${derivatives[0]}` : ''}):
+- Preservation: ${(contextualWeights.preservation * 100).toFixed(0)}% ${contextualWeights.preservation >= 0.50 ? '(CRITIQUE - Identité du sujet/objet)' : ''}
+- Aesthetic: ${(contextualWeights.aesthetic * 100).toFixed(0)}%
+- Technical: ${(contextualWeights.technical * 100).toFixed(0)}%
+- Theme: ${(contextualWeights.theme * 100).toFixed(0)}%
 
+⚠️ **CRITICAL**: ${contextualWeights.preservation >= 0.50 
+  ? 'Preservation is PARAMOUNT - Do NOT reward changes that diminish subject identity'
+  : contextualWeights.aesthetic >= 0.40 
+    ? 'Aesthetic appeal is PRIMARY - Prioritize visual beauty and composition'
+    : 'Balance all factors with slight emphasis on preservation and aesthetics'}`;
+    
+    const weightDistribution = `**FINAL SCORE FORMULA** (Contextual Weights):
+(theme × ${contextualWeights.theme.toFixed(2)}) + (technical × ${contextualWeights.technical.toFixed(2)}) + (aesthetic × ${contextualWeights.aesthetic.toFixed(2)}) + (preservation × ${contextualWeights.preservation.toFixed(2)})`;
+    
     // 🎯 MODE-SPECIFIC ADVICE CONTEXT
     const modeAdviceContext = {
       subtle: `**SUBTLE MODE ACTIVE - ADVICE CONTEXT:**
@@ -387,8 +411,8 @@ serve(async (req) => {
     };
 
     // 🎯 PHASE 1: Utiliser le vrai mode reçu depuis enhance-image
-    const enhancementModeForAdvice = enhancementMode || (isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced'));
-    const adviceContext = modeAdviceContext[enhancementModeForAdvice] || modeAdviceContext.balanced;
+    const enhancementModeForAdvice: 'subtle' | 'balanced' | 'intense' = (enhancementMode as 'subtle' | 'balanced' | 'intense') || (isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced'));
+    const adviceContext = modeAdviceContext[enhancementModeForAdvice];
     console.log(`[analyze-image] 🎯 Enhancement mode for advice generation: ${enhancementModeForAdvice}`);
 
     // Build prompt based on category and context
@@ -396,26 +420,28 @@ serve(async (req) => {
 
 ${evaluationRules}
 
+${scoringPriorities}
+
 ${adviceContext}
 
 **SCORING FRAMEWORK (use 0.5 increments: 1.0, 1.5, 2.0, ..., 9.5, 10.0):**
 
-1. **THEME RELEVANCE (0-10, 15% weight)**: How well does the image respect the selected Focus (${subCategory})?
+1. **THEME RELEVANCE (0-10, ${(contextualWeights.theme * 100).toFixed(0)}% weight)**: How well does the image respect the selected Focus (${subCategory})?
    - Does it match the category/subcategory/derivatives?
    - Are the key thematic elements properly addressed?
    - **Scale**: 1-3: Theme not respected, wrong focus | 4-6: Partial alignment, missing key elements | 7-8: Good alignment with minor gaps | 9-10: Perfect thematic execution (rare)
 
-2. **TECHNICAL QUALITY (0-10, ${technicalWeight * 100}% weight)**: Application and execution of technical Focus
+2. **TECHNICAL QUALITY (0-10, ${(contextualWeights.technical * 100).toFixed(0)}% weight)**: Application and execution of technical Focus
    - Correct application of Focus technique (bokeh, lighting, composition, etc.)
    - Quality of execution of technical instructions
    - **Scale**: 1-3: Major technical flaws (blur, noise, poor exposure) | 4-6: Acceptable but noticeable issues | 7-8: Good technical execution | 9-10: Flawless professional quality (rare)
 
-3. **AESTHETIC APPEAL (0-10, ${aestheticWeight * 100}% weight)**: Visual quality according to societal beauty standards
+3. **AESTHETIC APPEAL (0-10, ${(contextualWeights.aesthetic * 100).toFixed(0)}% weight)**: Visual quality according to societal beauty standards
    - Composition, lighting, colors, visual harmony
    - Professional appearance and overall visual appeal
    - **Scale**: 1-3: Unappealing, poor composition/lighting | 4-6: Average visual quality, room for improvement | 7-8: Attractive, well-composed | 9-10: Stunning, magazine-quality (rare)
 
-4. **IDENTITY PRESERVATION (0-10, ${preservationWeight * 100}% weight)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} ${isRecoveryMode ? '(Balanced with transformation goals)' : '(MOST CRITICAL)'}
+4. **IDENTITY PRESERVATION (0-10, ${(contextualWeights.preservation * 100).toFixed(0)}% weight)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} ${mode === 'recovery' || mode === 'breakthrough' ? '(Balanced with transformation goals)' : '(HIGH PRIORITY)'}
 ${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMAGE provided below**
    - For portraits: Is it still the SAME PERSON? Same facial features, expression, recognizable identity?
    - For objects: Same shape, texture, recognizability as the original?
@@ -451,7 +477,7 @@ ${manualSelection ? `Focus Area: User has highlighted a specific area of interes
 
 
 **CRITICAL for advice**: 
-- Prioritize preservation (avoid suggestions that alter identity)
+- Prioritize according to the context weights above
 - Focus on the selected subcategory (${subCategory})
 - Be specific and actionable
 - **FORMAT REQUIREMENT - MANDATORY**: Structure advice as a NUMBERED LIST with line breaks between each item
@@ -470,7 +496,7 @@ Respond in ${language || 'English'} with a JSON object:
   "technical_quality": <number 0-10, e.g., 8.0>,
   "aesthetic_appeal": <number 0-10, e.g., 7.0>,
   "identity_preservation": <number 0-10, e.g., 6.5>,
-  "final_score": <calculated: (theme × 0.15) + (technical × ${technicalWeight}) + (aesthetic × ${aestheticWeight}) + (preservation × ${preservationWeight})>,
+  "final_score": <calculated: (theme × ${contextualWeights.theme.toFixed(2)}) + (technical × ${contextualWeights.technical.toFixed(2)}) + (aesthetic × ${contextualWeights.aesthetic.toFixed(2)}) + (preservation × ${contextualWeights.preservation.toFixed(2)})>,
   "explanation": "<detailed explanation addressing all 4 dimensions>",
   "advice": "<2-4 actionable tips, FORMATTED AS:\n1. First specific tip\n2. Second specific tip\n3. Third specific tip>"
 }

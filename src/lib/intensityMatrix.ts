@@ -206,6 +206,34 @@ const INTENSITY_MATRIX: Record<string, IntensityLevel> = {
     }
   },
   
+  // ===== OUTFIT/LOOK (NEW) =====
+  "Outfit": {
+    intense: {
+      exposure: "±1.2-1.8 stops",
+      saturation: "±35-55%",
+      amount: "100-180%",
+      color_shift: "±25-40%",
+      temperature: "±1200-2200K",
+      description: "Ambiance forte sculptant le vêtement, éclairage dramatique mais naturel, mise en valeur maximale sans modifier couleurs/patterns du vêtement, préservation stricte du visage"
+    },
+    balanced: {
+      exposure: "±0.8-1.4 stops",
+      saturation: "±25-45%",
+      amount: "70-130%",
+      color_shift: "±15-30%",
+      temperature: "±800-1600K",
+      description: "Ambiance perceptible mais naturelle, renfort contraste/texture sans sur-traitement, mise en valeur équilibrée, préservation visage/vêtements"
+    },
+    subtle: {
+      exposure: "±0.3-0.7 stops",
+      saturation: "±10-25%",
+      amount: "30-70%",
+      color_shift: "±5-15%",
+      temperature: "±300-800K",
+      description: "Micro-ajustements peau/lumière, rendu très proche de l'original, finesse maximale"
+    }
+  },
+  
   // ===== FOOD STYLING =====
   "Food Styling": {
     intense: {
@@ -323,7 +351,13 @@ function normalizeFocusName(focus: string): string {
     "Food Styling": "Food Styling",
     "Portrait Studio": "Portrait Studio",
     "Full Product": "Full Photo",
-    "Complete Look": "Full Photo"
+    "Complete Look": "Style",
+    "Outfit": "Outfit",
+    "Make-up": "Style",
+    "Upper Body": "Portrait Studio",
+    "Full Body": "Full Photo",
+    "Face": "Portrait Studio",
+    "Full Image": "Full Photo"
   };
   
   return mappings[focus] || focus;

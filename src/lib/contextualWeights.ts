@@ -85,6 +85,52 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     technical: 0.20,
     theme: 0.05
   },
+  
+  // Outfit/Style: HIGH preservation (garments + face)
+  "Selfie/Portrait|Outfit|": {
+    preservation: 0.55,  // Préserver vêtements ET visage
+    aesthetic: 0.28,
+    technical: 0.14,
+    theme: 0.03
+  },
+  "Selfie/Portrait|Outfit|LinkedIn": {
+    preservation: 0.60,  // Pro: identité stricte
+    aesthetic: 0.25,
+    technical: 0.12,
+    theme: 0.03
+  },
+  "Selfie/Portrait|Outfit|Social Media": {
+    preservation: 0.55,
+    aesthetic: 0.30,
+    technical: 0.12,
+    theme: 0.03
+  },
+  "Selfie/Portrait|Outfit|Dating": {
+    preservation: 0.65,  // Dating: naturel et attractif crucial
+    aesthetic: 0.25,
+    technical: 0.07,
+    theme: 0.03
+  },
+  
+  // Make-up: HIGH preservation (face identity critical)
+  "Selfie/Portrait|Make-up|": {
+    preservation: 0.50,
+    aesthetic: 0.30,
+    technical: 0.15,
+    theme: 0.05
+  },
+  "Selfie/Portrait|Make-up|Social Media": {
+    preservation: 0.52,
+    aesthetic: 0.32,
+    technical: 0.13,
+    theme: 0.03
+  },
+  "Selfie/Portrait|Make-up|Portfolio": {
+    preservation: 0.48,  // Portfolio: un peu plus de liberté créative
+    aesthetic: 0.35,
+    technical: 0.14,
+    theme: 0.03
+  },
 
   // ===== COUPLE/GROUP CONTEXTS =====
   

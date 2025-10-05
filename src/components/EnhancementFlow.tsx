@@ -44,6 +44,7 @@ interface EnhancementFlowProps {
   originalImageUrl: string;
   category: string;
   subCategory?: string;
+  derivatives?: string[];
   advice: string;
   originalScore: number;
   originalTheme?: number;
@@ -59,6 +60,7 @@ export const EnhancementFlow = ({
   originalImageUrl,
   category,
   subCategory,
+  derivatives = [],
   advice,
   originalScore,
   originalTheme,
@@ -404,6 +406,7 @@ export const EnhancementFlow = ({
             imageBase64,
             category,
             subCategory,
+            derivatives: derivatives || [],
             advice: currentAdvice,
             explanation: currentExplanation,
             lastScores: {

@@ -61,10 +61,13 @@ export function generateContextualPrompt(context: PromptContext): string {
     sections.push(buildAdviceSection(advice, language));
   }
   
-  // 5. PRESERVATION RULES
+  // 5. SPECIFIC SUBCATEGORY × MODE DIRECTIVES
+  sections.push(buildSubCategoryModeDirectives(subCategory, intensityMode, derivatives, language));
+  
+  // 6. PRESERVATION RULES
   sections.push(buildPreservationRules(category, subCategory, language));
   
-  // 6. QUALITY REQUIREMENTS
+  // 7. QUALITY REQUIREMENTS
   sections.push(buildQualityRequirements(category, language));
   
   // Join all sections
@@ -160,6 +163,82 @@ function buildValidatedSection(validatedImprovements: string, language: string):
  */
 function buildAdviceSection(advice: string, language: string): string {
   return `💡 CONSEILS D'AMÉLIORATION:\n${advice}`;
+}
+
+/**
+ * Build subcategory × mode specific directives
+ */
+function buildSubCategoryModeDirectives(
+  subCategory: string,
+  intensityMode: string,
+  derivatives: string[],
+  language: string
+): string {
+  let directives = '🎯 DIRECTIVES SPÉCIFIQUES:\n';
+  
+  // Background specific directives
+  if (subCategory === 'Arrière-plan' || subCategory === 'Background') {
+    if (intensityMode === 'intense') {
+      directives += '⚡ ARRIÈRE-PLAN INTENSE:\n';
+      directives += '- Si fond blanc/plat → PROPOSER un fond cohérent (couleurs complémentaires au sujet)\n';
+      directives += '- Le nouveau fond DOIT être RADICALEMENT différent de l\'original\n';
+      directives += '- Créer une NOUVELLE AMBIANCE forte et harmonieuse avec le sujet\n';
+      directives += '- Bokeh prononcé si approprié (séparation sujet/fond)\n';
+      directives += '- PRÉSERVER ABSOLUMENT le sujet/visage (aucune déformation)\n';
+    } else if (intensityMode === 'balanced') {
+      directives += '⚖️ ARRIÈRE-PLAN ÉQUILIBRÉ:\n';
+      directives += '- Changer significativement l\'ambiance du fond\n';
+      directives += '- Améliorer la profondeur et la séparation sujet/fond\n';
+      directives += '- Modifications perceptibles mais naturelles\n';
+      directives += '- Pas de déformation du sujet\n';
+    } else {
+      directives += '🍃 ARRIÈRE-PLAN SUBTIL:\n';
+      directives += '- Retouches minimes (teinte/lumière)\n';
+      directives += '- Pas de remplacement complet\n';
+      directives += '- Légère amélioration de la profondeur uniquement\n';
+    }
+  }
+  
+  // Outfit/Style specific directives
+  if (subCategory === 'Outfit' || subCategory === 'Make-up') {
+    if (intensityMode === 'intense') {
+      directives += '⚡ STYLE/OUTFIT INTENSE:\n';
+      directives += '- Ambiance FORTE sculptant le vêtement/maquillage\n';
+      directives += '- Lumière plus SCULPTÉE et dramatique mais naturelle\n';
+      directives += '- NE PAS changer couleur/pattern des vêtements\n';
+      directives += '- PRÉSERVER strictement le visage (traits, expression)\n';
+      directives += '- Mise en valeur maximale par l\'éclairage uniquement\n';
+    } else if (intensityMode === 'balanced') {
+      directives += '⚖️ STYLE/OUTFIT ÉQUILIBRÉ:\n';
+      directives += '- Ambiance perceptible mais naturelle\n';
+      directives += '- Renfort contraste/texture sans sur-traitement\n';
+      directives += '- Préserver couleurs et patterns originaux\n';
+      directives += '- Préserver le visage\n';
+    } else {
+      directives += '🍃 STYLE/OUTFIT SUBTIL:\n';
+      directives += '- Micro-ajustements peau/lumière\n';
+      directives += '- Rendu très proche de l\'original\n';
+      directives += '- Finesse maximale\n';
+    }
+  }
+  
+  // Derivative-specific directives
+  if (derivatives.length > 0) {
+    directives += '\n📱 USAGE SPÉCIFIQUE:\n';
+    for (const deriv of derivatives) {
+      if (deriv === 'LinkedIn' || deriv === 'Professional') {
+        directives += '- LINKEDIN/PRO: Fond neutre, éclairage doux, composition poitrine/visage, regard caméra si possible\n';
+      } else if (deriv === 'Dating' || deriv === 'Dating Apps') {
+        directives += '- DATING: Lumière chaude, fond harmonieux, naturel ET attrayant, authenticité\n';
+      } else if (deriv === 'E-commerce') {
+        directives += '- E-COMMERCE: Fond blanc/clean, pas de déformation produit, netteté maximale\n';
+      } else if (deriv === 'Social Media') {
+        directives += '- SOCIAL MEDIA: Esthétique forte, couleurs vibrantes, composition dynamique\n';
+      }
+    }
+  }
+  
+  return directives;
 }
 
 /**

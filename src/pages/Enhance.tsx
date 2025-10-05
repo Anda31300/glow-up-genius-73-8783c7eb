@@ -169,6 +169,7 @@ export default function Enhance() {
             originalImageUrl={historyData.image_url}
             category={historyData.category}
             subCategory={historyData.sub_category || historyData.subCategory}
+            derivatives={historyData.derivatives || []}
             advice={historyData.advice}
             originalScore={historyData.score_original}
             originalTheme={historyData.score_theme}
