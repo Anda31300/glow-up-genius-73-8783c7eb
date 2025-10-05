@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       diagnostic_iterations: {
         Row: {
+          advice: string | null
           aesthetic_appeal: number | null
           created_at: string | null
           delta: number
@@ -34,6 +35,7 @@ export type Database = {
           theme_relevance: number | null
         }
         Insert: {
+          advice?: string | null
           aesthetic_appeal?: number | null
           created_at?: string | null
           delta: number
@@ -52,6 +54,7 @@ export type Database = {
           theme_relevance?: number | null
         }
         Update: {
+          advice?: string | null
           aesthetic_appeal?: number | null
           created_at?: string | null
           delta?: number

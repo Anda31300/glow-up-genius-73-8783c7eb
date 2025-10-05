@@ -696,6 +696,7 @@ serve(async (req) => {
                 aesthetic_appeal: analysis.aesthetic_appeal,
                 identity_preservation: analysis.identity_preservation,
                 explanation: analysis.explanation,
+                advice: analysis.advice || 'No advice available',
                 is_fallback: isFallback,
                 image_path: imagePath
               }, {

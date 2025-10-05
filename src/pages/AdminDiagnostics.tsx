@@ -21,6 +21,7 @@ interface IterationResult {
   imageUrl: string;
   score: number;
   delta: number;
+  advice?: string;
   analysis: {
     theme_relevance: number;
     technical_quality: number;
@@ -1570,13 +1571,13 @@ const AdminDiagnostics = () => {
 
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Sub-Category / Derivative / Mode</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Best Score</TableHead>
-                      <TableHead>Iterations</TableHead>
-                      <TableHead>Expand</TableHead>
-                    </TableRow>
+                  <TableRow>
+                    <TableHead>Sub-Category / Derivative / Mode</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Best Score</TableHead>
+                    <TableHead>Iterations</TableHead>
+                    <TableHead>Expand</TableHead>
+                  </TableRow>
                   </TableHeader>
                   <TableBody>
                     {getFilteredResults().map((result) => (
@@ -1611,20 +1612,33 @@ const AdminDiagnostics = () => {
                         {expandedRow === `${result.subCategory}-${result.derivative}-${result.mode}` && (
                           <TableRow>
                             <TableCell colSpan={5} className="bg-muted/30">
-                              <div className="p-4 space-y-2">
+                              <div className="p-4 space-y-4">
                                 <h4 className="font-semibold mb-2">Iteration Details:</h4>
                                 {result.iterations.map((iter) => (
-                                  <div key={iter.iterationNumber} className="flex items-center gap-4 text-sm">
-                                    <span className="font-mono">Iter {iter.iterationNumber}:</span>
-                                    <span>Score: {iter.score.toFixed(2)}</span>
-                                    <span className={getDeltaColor(iter.delta)}>
-                                      Delta: {iter.delta >= 0 ? '+' : ''}{iter.delta.toFixed(2)}
-                                    </span>
-                                    {/* STEP 7: Show fallback badge */}
-                                    {(iter as any).fallback && (
-                                      <Badge variant="outline" className="ml-2 text-yellow-600 border-yellow-600">
-                                        ⚠️ Fallback
-                                      </Badge>
+                                  <div key={iter.iterationNumber} className="border-l-2 border-primary/30 pl-3 py-2 space-y-2">
+                                    <div className="flex items-center gap-4 text-sm">
+                                      <span className="font-mono font-semibold">Iter {iter.iterationNumber}:</span>
+                                      <span>Score: {iter.score.toFixed(2)}</span>
+                                      <span className={getDeltaColor(iter.delta)}>
+                                        Delta: {iter.delta >= 0 ? '+' : ''}{iter.delta.toFixed(2)}
+                                      </span>
+                                      {(iter as any).fallback && (
+                                        <Badge variant="outline" className="ml-2 text-yellow-600 border-yellow-600">
+                                          ⚠️ Fallback
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    {iter.advice && iter.advice !== 'No advice available' && (
+                                      <div className="text-sm pl-2">
+                                        <span className="font-medium text-primary">💡 Conseils:</span>
+                                        <div className="mt-1 text-muted-foreground whitespace-pre-wrap">
+                                          {iter.advice.split(/\d+\.\s+/).filter(Boolean).map((tip, idx) => (
+                                            <div key={idx} className="ml-4">
+                                              {idx + 1}. {tip.trim()}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </div>
                                     )}
                                   </div>
                                 ))}
