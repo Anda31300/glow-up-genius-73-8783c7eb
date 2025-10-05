@@ -158,11 +158,11 @@ export const EnhancementFlow = ({
           generateEnhancements(enhancementMode);
         }, 100);
       } 
-      // Mode auto : laisser Gemini décider automatiquement (pas de dialog!)
-      else if (initialEnhancementMode === 'auto') {
-        console.log('[EnhancementFlow] Auto mode - letting Gemini decide intensity automatically');
+      // Si un mode est déjà déterminé (incluant auto qui a été converti), l'utiliser directement
+      else if (enhancementMode) {
+        console.log('[EnhancementFlow] Using pre-determined mode:', enhancementMode);
         setTimeout(() => {
-          handleModeSelect('auto'); // Convertit 'auto' en mode réel puis lance
+          handleModeSelect(enhancementMode);
         }, 100);
       } 
       // Pas de mode fourni : afficher le dialog
@@ -192,38 +192,15 @@ export const EnhancementFlow = ({
   };
 
   // 🎯 PHASE 4: Handle mode selection avec support AUTO
-  const handleModeSelect = (mode: 'intense' | 'balanced' | 'subtle' | 'auto') => {
+  const handleModeSelect = (mode: 'intense' | 'balanced' | 'subtle') => {
     console.log('[EnhancementFlow] Mode selected:', mode);
     
-    let finalMode: 'intense' | 'balanced' | 'subtle';
-    
-    if (mode === 'auto') {
-      // 🤖 LOGIQUE AUTO: Choisir selon originalScore
-      if (originalScore < 6.0) {
-        finalMode = 'intense';  // Besoin de transformations fortes
-        console.log('[AUTO MODE] Score < 6.0 → INTENSE selected');
-      } else if (originalScore <= 7.5) {
-        finalMode = 'balanced'; // Juste milieu
-        console.log('[AUTO MODE] Score 6.0-7.5 → BALANCED selected');
-      } else {
-        finalMode = 'subtle';   // Déjà bon, juste polir
-        console.log('[AUTO MODE] Score > 7.5 → SUBTLE selected');
-      }
-      setAutoModeSelected(true);
-      toast.info(`Mode automatique: ${finalMode.toUpperCase()} sélectionné`, {
-        description: `Score original: ${originalScore.toFixed(1)}/10`
-      });
-    } else {
-      finalMode = mode;
-      setAutoModeSelected(false);
-    }
-    
-    setEnhancementMode(finalMode);
+    setEnhancementMode(mode);
     setShowModeDialog(false);
     
-    // Start enhancement after mode selection
+    // Start enhancement immediately
     setTimeout(() => {
-      generateEnhancements(finalMode);
+      generateEnhancements(mode);
     }, 100);
   };
 

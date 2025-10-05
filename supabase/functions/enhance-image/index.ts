@@ -321,24 +321,6 @@ Respond with a JSON object:
           if (parsed.autoModeReasoning) {
             console.log(`[enhance-image] 🤖 Reasoning: ${parsed.autoModeReasoning}`);
           }
-          
-          // Sauvegarder immédiatement dans history
-          if (historyId) {
-            console.log(`[enhance-image] Saving auto mode decision to history: ${recipeIntensityMode}`);
-            const { error: updateError } = await supabase
-              .from('history')
-              .update({
-                auto_chosen_mode: recipeIntensityMode,
-                auto_mode_reasoning: parsed.autoModeReasoning || null
-              })
-              .eq('id', historyId);
-            
-            if (updateError) {
-              console.error('[enhance-image] Failed to save auto mode decision:', updateError);
-            } else {
-              console.log('[enhance-image] ✅ Auto mode decision saved');
-            }
-          }
         }
         
         variantPrompts = parsed.prompts.map((p: any) => p.prompt);

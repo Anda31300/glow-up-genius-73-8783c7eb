@@ -174,7 +174,7 @@ const Upload = () => {
         throw new Error('Invalid response from analysis service');
       }
 
-      // Store advice_combinations and suggested_mode
+      // Store advice_combinations, suggested_mode, and determined_mode
       if (data.advice_combinations) {
         setAdviceCombinations(data.advice_combinations);
         console.log('[Upload] Received advice_combinations:', data.advice_combinations);
@@ -182,6 +182,23 @@ const Upload = () => {
       if (data.suggested_mode) {
         setSuggestedMode(data.suggested_mode);
         console.log('[Upload] Suggested mode:', data.suggested_mode);
+      }
+
+      // ✅ NOUVEAU: Stocker le mode déterminé et le raisonnement
+      if (data.determined_mode) {
+        const determinedMode = data.determined_mode;
+        console.log('[Upload] Determined mode:', determinedMode);
+        
+        // Si mode auto, afficher un toast explicatif
+        if (mode === 'auto' && data.auto_mode_reasoning) {
+          toast.success(`Mode automatique : ${determinedMode.toUpperCase()}`, {
+            description: data.auto_mode_reasoning,
+            duration: 6000,
+          });
+        }
+        
+        // Mettre à jour enhancementMode avec le mode déterminé
+        setEnhancementMode(determinedMode);
       }
 
       console.log('Analysis complete!');
@@ -248,7 +265,9 @@ const Upload = () => {
               derivatives: derivs,
               advice_combinations: data.advice_combinations || null,
               suggested_mode: data.suggested_mode || null,
-              enhancement_mode: mode,
+              enhancement_mode: data.determined_mode || mode,  // ✅ Utiliser determined_mode
+              auto_chosen_mode: data.determined_mode || null,   // ✅ NOUVEAU
+              auto_mode_reasoning: data.auto_mode_reasoning || null, // ✅ NOUVEAU
             }).select().single(),
             new Promise((_, reject) => 
               setTimeout(() => reject(new Error('DB timeout')), 3000)

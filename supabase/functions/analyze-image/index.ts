@@ -422,8 +422,13 @@ serve(async (req) => {
 - IMPORTANT: Still preserve subject identity (portraits) and object recognizability (products)`
     };
 
-    // 🎯 PHASE 1: Utiliser le vrai mode reçu depuis enhance-image
-    const enhancementModeForAdvice: 'subtle' | 'balanced' | 'intense' = (enhancementMode as 'subtle' | 'balanced' | 'intense') || (isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced'));
+    // Utiliser un mode par défaut pour la génération du prompt
+    // Pour 'auto', Gemini déterminera le mode optimal via suggestedMode
+    const enhancementModeForAdvice: 'subtle' | 'balanced' | 'intense' = 
+      (enhancementMode === 'auto') ? 'balanced' : 
+      (enhancementMode as 'subtle' | 'balanced' | 'intense') || 
+      (isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced'));
+    
     const adviceContext = modeAdviceContext[enhancementModeForAdvice];
     console.log(`[analyze-image] 🎯 Enhancement mode for advice generation: ${enhancementModeForAdvice}`);
 
@@ -501,14 +506,27 @@ You must now provide **4 distinct "alchemical combination" examples** that will 
 
 **CRITICAL RULES for combinations:**
 - Each combination must be **VISUALLY DISTINCT** and target a **DIFFERENT PRIMARY ASPECT**
-- Combinations should align with the ${enhancementModeForAdvice} mode intensity
+- Combinations should align with the ${enhancementMode === 'auto' ? 'suggested' : enhancementModeForAdvice} mode intensity
+- Each combination SHOULD include "intensity" field matching the mode
+- Each combination SHOULD include "parameters" object with SPECIFIC NUMERIC VALUES adjusted for the mode
 - priorityWeight should sum to ~3.5-4.0 across all 4 combinations (balance importance)
 - Consider the context (${category}/${subCategory}) when suggesting aspects
 - Examples of valid aspects: professional_background, studio_lighting, color_enhancement, detail_sharpness, composition_reframe, perspective_adjustment, outfit_refinement, makeup_enhancement, facial_confidence_lighting, bokeh_depth
 
-**🎯 MODE SUGGESTION (for "Auto" mode):**
-Based on the image's current visual quality, suggest the optimal enhancement mode:
-- **suggestedMode**: "subtle" | "balanced" | "intense"
+**🎯 MODE SUGGESTION AND COMBINATIONS:**
+${enhancementMode === 'auto' ? `
+This is AUTO MODE - you must suggest the optimal enhancement mode based on visual quality:
+- Analyze the current image quality (0-10 scale)
+- Suggest "subtle" (score >7.5), "balanced" (score 6-7.5), or "intense" (score <6)
+- Provide brief reasoning (20-30 words) for your suggestion
+- **CRITICAL**: Generate advice_combinations that ALIGN with your suggested mode intensity
+` : `
+Enhancement mode selected: **${enhancementModeForAdvice.toUpperCase()}**
+- Generate advice_combinations that ALIGN with this ${enhancementModeForAdvice} intensity level
+`}
+
+Base on the mode selected suggest optimal enhancement mode:
+- **suggestedMode**: "subtle" | "balanced" | "intense" ${enhancementMode === 'auto' ? '(REQUIRED - choose based on visual quality)' : '(can match user selection)'}
 - **confidence**: 0-1 (how confident you are in this recommendation)
 - **reasoning**: Brief explanation (20-30 words) of why this mode is optimal
 - **visualQualityScore**: 0-10 (current overall visual quality assessment)
@@ -542,28 +560,52 @@ Respond in ${language || 'English'} with a JSON object:
       "label": "Arrière-plan Pro",
       "description": "Remplacer l'arrière-plan par un environnement professionnel neutre pour valoriser le sujet principal",
       "priorityWeight": 0.9,
-      "estimatedImpact": "+0.8 aesthetic, +0.4 theme"
+      "estimatedImpact": "+0.8 aesthetic, +0.4 theme",
+      "intensity": "balanced",
+      "parameters": {
+        "background_blur": "+50%",
+        "background_replacement": "partial",
+        "edge_refinement": "+25%"
+      }
     },
     {
       "aspect": "studio_lighting",
       "label": "Éclairage Studio",
       "description": "Appliquer un éclairage de type studio pour accentuer les volumes et réduire les ombres dures",
       "priorityWeight": 1.0,
-      "estimatedImpact": "+1.0 technical, +0.6 aesthetic"
+      "estimatedImpact": "+1.0 technical, +0.6 aesthetic",
+      "intensity": "balanced",
+      "parameters": {
+        "exposure": "+20%",
+        "contrast": "+18%",
+        "shadow_lift": "+30%"
+      }
     },
     {
       "aspect": "color_enhancement",
       "label": "Couleurs Saturées",
       "description": "Augmenter la saturation des couleurs pour un rendu plus vibrant et moderne",
       "priorityWeight": 0.7,
-      "estimatedImpact": "+0.9 aesthetic, +0.2 theme"
+      "estimatedImpact": "+0.9 aesthetic, +0.2 theme",
+      "intensity": "balanced",
+      "parameters": {
+        "saturation": "+25%",
+        "vibrance": "+22%",
+        "color_temperature": "+150K"
+      }
     },
     {
       "aspect": "detail_sharpness",
       "label": "Netteté Premium",
       "description": "Affiner les détails et textures pour un rendu ultra-net de qualité professionnelle",
       "priorityWeight": 0.8,
-      "estimatedImpact": "+1.1 technical, +0.5 aesthetic"
+      "estimatedImpact": "+1.1 technical, +0.5 aesthetic",
+      "intensity": "balanced",
+      "parameters": {
+        "sharpness": "+30%",
+        "clarity": "+20%",
+        "texture": "+25%"
+      }
     }
   ],
   "suggestedMode": "balanced",
@@ -813,9 +855,40 @@ Respond in ${language || 'English'} with a JSON object:
       // Ne pas bloquer la réponse si le cache échoue
     }
 
+    // 🎯 Déterminer le mode final et le raisonnement
+    let determinedMode: 'subtle' | 'balanced' | 'intense';
+    let autoModeReasoning: string | null = null;
+
+    if (enhancementMode === 'auto') {
+      // Mode auto : utiliser la suggestion de Gemini
+      determinedMode = (result.suggestedMode as 'subtle' | 'balanced' | 'intense') || 'balanced';
+      const currentScore = result.final_score || result.score || 0;
+      
+      // Générer le raisonnement basé sur le score
+      if (currentScore < 6.0) {
+        autoModeReasoning = `Score actuel faible (${currentScore.toFixed(1)}/10) : transformations fortes recommandées`;
+      } else if (currentScore <= 7.5) {
+        autoModeReasoning = `Score actuel moyen (${currentScore.toFixed(1)}/10) : améliorations équilibrées recommandées`;
+      } else {
+        autoModeReasoning = `Score actuel élevé (${currentScore.toFixed(1)}/10) : raffinements subtils suffisants`;
+      }
+      
+      console.log(`[analyze-image] 🤖 AUTO MODE: Score ${currentScore.toFixed(1)} → Mode ${determinedMode.toUpperCase()}`);
+      console.log(`[analyze-image] 🤖 Reasoning: ${autoModeReasoning}`);
+    } else {
+      // Mode explicitement choisi par l'utilisateur
+      determinedMode = enhancementMode as 'subtle' | 'balanced' | 'intense';
+      console.log(`[analyze-image] 👤 USER MODE: ${determinedMode.toUpperCase()}`);
+    }
+
     console.log('=== Analysis completed successfully ===');
     return new Response(
-      JSON.stringify(result),
+      JSON.stringify({
+        ...result,
+        determined_mode: determinedMode,        // ✅ NOUVEAU: Mode réellement appliqué
+        auto_mode_reasoning: autoModeReasoning, // ✅ NOUVEAU: Explication du choix
+        enhancement_mode_applied: determinedMode, // ✅ NOUVEAU: Confirmation
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
