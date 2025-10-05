@@ -30,7 +30,7 @@ export const DiagnosticJobsManager: React.FC<DiagnosticJobsManagerProps> = ({
     <Card className="border-primary/20">
       <CardContent className="pt-6">
         <h3 className="font-semibold mb-4">
-          Active Diagnostics ({activeJobs.size}/5)
+          Active Diagnostics ({activeJobs.size}/4)
         </h3>
         <div className="space-y-3">
           {Array.from(activeJobs.entries()).map(([jobId, job]) => {
