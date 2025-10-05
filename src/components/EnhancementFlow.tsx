@@ -1650,9 +1650,9 @@ export const EnhancementFlow = ({
         </Card>
       )}
 
-      {selectedImage && (
+      {(selectedImage || currentStrategies.length > 0) && (
         <Card ref={selectedImageRef} className="p-6">
-          <Tabs defaultValue="overview" className="w-full">
+          <Tabs defaultValue={selectedImage ? "overview" : "combis"} className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-4">
               <TabsTrigger value="overview">🎯 {t('enhancement.tabOverview')}</TabsTrigger>
               <TabsTrigger value="combis">🧪 {t('enhancement.tabCombis')}</TabsTrigger>
