@@ -353,11 +353,15 @@ function normalizeFocusName(focus: string): string {
     "Full Product": "Full Photo",
     "Complete Look": "Style",
     "Outfit": "Outfit",
-    "Make-up": "Style",
+    "Make-up": "Make-up",
     "Upper Body": "Portrait Studio",
     "Full Body": "Full Photo",
     "Face": "Portrait Studio",
-    "Full Image": "Full Photo"
+    "Full Image": "Full Photo",
+    "professional_background": "Background",
+    "studio_lighting": "Lighting",
+    "color_enhancement": "Colors",
+    "detail_sharpness": "Sharpness"
   };
   
   return mappings[focus] || focus;
