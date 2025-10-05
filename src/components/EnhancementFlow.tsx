@@ -46,6 +46,7 @@ interface EnhancementFlowProps {
   subCategory?: string;
   derivatives?: string[];
   advice: string;
+  adviceCombinations?: any[];
   originalScore: number;
   originalTheme?: number;
   originalTechnical?: number;
@@ -63,6 +64,7 @@ export const EnhancementFlow = ({
   subCategory,
   derivatives = [],
   advice,
+  adviceCombinations,
   originalScore,
   originalTheme,
   originalTechnical,
@@ -175,6 +177,14 @@ export const EnhancementFlow = ({
       }
     }
   }, [autoStart, hasRequiredProps, enhancementMode]);
+
+  // Initialize currentStrategies from adviceCombinations if available
+  useEffect(() => {
+    if (adviceCombinations && adviceCombinations.length > 0 && iterationCount === 0 && currentStrategies.length === 0) {
+      console.log('[EnhancementFlow] Initializing currentStrategies from adviceCombinations:', adviceCombinations);
+      setCurrentStrategies(adviceCombinations);
+    }
+  }, [adviceCombinations, iterationCount]);
 
   /**
    * Détecte un plateau (scores consécutifs sans amélioration significative)
@@ -524,35 +534,8 @@ export const EnhancementFlow = ({
             if (data.type === 'progress') {
               setGenerationProgress({ current: data.current, total: data.total });
               
-              // ✅ STALLED-PROGRESS DETECTION: if current=0 repeats 3 times or persists for 60s cumulative
-              if (data.current === 0) {
-                if (lastProgressCurrent === 0) {
-                  zeroProgressCount++;
-                  console.log(`[Stalled Progress] 0/N received ${zeroProgressCount} times`);
-                  
-                  if (zeroProgressCount >= 3) {
-                    console.error("[Stalled Progress] 3 consecutive 0/N heartbeats, interrupting...");
-                    reader.cancel();
-                    if (watchdogTimer) clearTimeout(watchdogTimer);
-                    if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
-                    setEnhancing(false);
-                    setGenerationProgress(null);
-                    toast.error(language === 'fr' 
-                      ? "La génération semble bloquée. Veuillez réessayer." 
-                      : "Generation appears stuck. Please try again.", {
-                      action: {
-                        label: language === 'fr' ? 'Réessayer' : 'Retry',
-                        onClick: () => generateEnhancements()
-                      }
-                    });
-                    return;
-                  }
-                } else {
-                  zeroProgressCount = 1;
-                  resetStalledWatchdog(); // Start 60s timer
-                }
-              } else {
-                // Progress advancing, reset counters
+              // Progress advancing, reset counters
+              if (data.current > 0) {
                 zeroProgressCount = 0;
                 if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
               }

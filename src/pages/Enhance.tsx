@@ -174,6 +174,7 @@ export default function Enhance() {
             subCategory={historyData.sub_category || historyData.subCategory}
             derivatives={historyData.derivatives || []}
             advice={historyData.advice}
+            adviceCombinations={historyData.advice_combinations}
             originalScore={historyData.score_original}
             originalTheme={historyData.score_theme}
             originalTechnical={historyData.score_technical}
