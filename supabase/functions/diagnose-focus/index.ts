@@ -394,11 +394,21 @@ serve(async (req) => {
         );
       }
       
+      // CRITICAL: Reset consecutive errors counter on resume
+      state.consecutiveErrors = 0;
+      
       // Register state for emergency saves
       globalJobState.jobId = jobId;
       globalJobState.state = state;
       
       console.log(`[diagnose-focus] State loaded: subCat=${state.subCategoryIndex}, deriv=${state.derivativeIndex}, mode=${state.modeIndex}, iter=${state.iterationNumber}`);
+      
+      // Update job status to processing when resuming
+      await supabase.from('diagnostic_jobs').update({
+        status: 'processing',
+        state,
+        updated_at: new Date().toISOString()
+      }).eq('id', jobId);
       
     } else {
       // Create new job
@@ -650,11 +660,30 @@ serve(async (req) => {
               );
 
               const score = analysis.final_score;
-              const delta = iterationNumber === 1 ? score - originalScore : 0; // Delta calculation needs previous iteration
               const isFallback = analysis.fallback || false;
               
-              // Insert into diagnostic_iterations
-              await supabase.from('diagnostic_iterations').insert({
+              // Calculate delta: compare with previous iteration of same mode
+              let delta = 0;
+              if (iterationNumber === 1) {
+                // First iteration of this mode - compare with original score
+                delta = score - originalScore;
+              } else {
+                // Get previous iteration score for this mode
+                const { data: prevIter } = await supabase
+                  .from('diagnostic_iterations')
+                  .select('score')
+                  .eq('job_id', jobId)
+                  .eq('sub_category', subCategory)
+                  .eq('derivative', derivative)
+                  .eq('mode', mode)
+                  .eq('iteration', iterationNumber - 1)
+                  .maybeSingle();
+                
+                delta = prevIter ? score - prevIter.score : 0;
+              }
+              
+              // Insert into diagnostic_iterations (with upsert to avoid duplicates)
+              const { error: insertError } = await supabase.from('diagnostic_iterations').upsert({
                 job_id: jobId,
                 sub_category: subCategory,
                 derivative,
@@ -669,7 +698,14 @@ serve(async (req) => {
                 explanation: analysis.explanation,
                 is_fallback: isFallback,
                 image_path: imagePath
+              }, {
+                onConflict: 'job_id,sub_category,derivative,mode,iteration'
               });
+              
+              if (insertError) {
+                console.error('[diagnose-focus] ⚠️ Insert error:', insertError);
+                // Continue anyway - might be a duplicate which is fine
+              }
               
               console.log(`[diagnose-focus] ✅ Iter ${iterationNumber}: ${score.toFixed(2)} (delta: ${delta.toFixed(2)})${isFallback ? ' [FALLBACK]' : ''}`);
               
