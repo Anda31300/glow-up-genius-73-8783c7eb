@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { getIntensityParameters, formatIntensityForPrompt } from "../_shared/intensityMatrix.ts";
+import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -485,6 +486,27 @@ serve(async (req) => {
       }
       
       await logDiagnostic(supabase, jobId, 'info', `Job created: ${category} - ${totalTests} tests`, { originalScore });
+      
+      // ========== STORE ORIGINAL ANALYSIS AS ITERATION 0 ==========
+      console.log('[diagnose-focus] 💾 Storing original analysis as iteration 0');
+      await supabase.from('diagnostic_iterations').insert({
+        job_id: jobId,
+        sub_category: allSubCategories[0],
+        derivative: derivatives[0],
+        mode: 'balanced', // Default mode for original
+        iteration: 0, // Iteration 0 = original
+        score: originalScore,
+        delta: 0,
+        theme_relevance: originalAnalysis.theme_relevance,
+        technical_quality: originalAnalysis.technical_quality,
+        aesthetic_appeal: originalAnalysis.aesthetic_appeal,
+        identity_preservation: originalAnalysis.identity_preservation,
+        explanation: originalAnalysis.explanation,
+        advice: originalAnalysis.advice || 'No advice available',
+        is_fallback: originalAnalysis.fallback || false,
+        image_path: originalImagePath
+      });
+      console.log('[diagnose-focus] ✅ Original analysis stored as iteration 0');
     }
 
     // ========== PROCESS CHUNK ==========
@@ -601,10 +623,86 @@ serve(async (req) => {
                 }
               }
               
-              // Generate variant
-              const intensityParams = getIntensityParameters(subCategory, mode);
-              const intensityPrompt = formatIntensityForPrompt(intensityParams);
+              // ========== RETRIEVE VALIDATED IMPROVEMENTS ==========
+              let validatedImprovements = '';
+              if (iterationNumber > 1) {
+                console.log(`[diagnose-focus] Fetching validated improvements for ${mode} mode...`);
+                
+                // Récupérer TOUTES les itérations précédentes de ce mode
+                const { data: previousIterations } = await supabase
+                  .from('diagnostic_iterations')
+                  .select('advice, explanation')
+                  .eq('job_id', jobId)
+                  .eq('sub_category', subCategory)
+                  .eq('derivative', derivative)
+                  .eq('mode', mode)
+                  .lt('iteration', iterationNumber)
+                  .order('iteration', { ascending: true });
+                
+                if (previousIterations && previousIterations.length > 0) {
+                  // Combiner les advice des itérations précédentes (limité à 500 chars par advice)
+                  validatedImprovements = previousIterations
+                    .map((iter, idx) => {
+                      const iterAdvice = iter.advice || '';
+                      const truncated = iterAdvice.length > 500 
+                        ? iterAdvice.substring(0, 500) + '...' 
+                        : iterAdvice;
+                      return truncated ? `Iter ${idx + 1}: ${truncated}` : '';
+                    })
+                    .filter(Boolean)
+                    .join('\n');
+                  
+                  console.log(`[diagnose-focus] Found ${previousIterations.length} previous iterations with advice`);
+                }
+              }
               
+              // ========== RETRIEVE CURRENT ADVICE ==========
+              let currentAdvice = '';
+              if (iterationNumber === 1) {
+                // Pour la 1ère itération, utiliser les advice de l'analyse originale
+                const { data: originalIter } = await supabase
+                  .from('diagnostic_iterations')
+                  .select('advice')
+                  .eq('job_id', jobId)
+                  .eq('sub_category', subCategory)
+                  .eq('derivative', derivative)
+                  .eq('mode', mode)
+                  .eq('iteration', 0) // Iteration 0 = original analysis
+                  .maybeSingle();
+                
+                currentAdvice = originalIter?.advice || 'Améliorer la qualité générale de l\'image';
+              } else {
+                // Pour les itérations suivantes, utiliser les advice de l'itération précédente
+                const { data: prevIter } = await supabase
+                  .from('diagnostic_iterations')
+                  .select('advice')
+                  .eq('job_id', jobId)
+                  .eq('sub_category', subCategory)
+                  .eq('derivative', derivative)
+                  .eq('mode', mode)
+                  .eq('iteration', iterationNumber - 1)
+                  .maybeSingle();
+                
+                currentAdvice = prevIter?.advice || 'Améliorer la qualité générale de l\'image';
+              }
+              
+              console.log(`[diagnose-focus] Current advice length: ${currentAdvice.length} chars`);
+              console.log(`[diagnose-focus] Validated improvements length: ${validatedImprovements.length} chars`);
+              
+              // ========== 🚀 GÉNÉRATION DU PROMPT CONTEXTUEL (EXACTEMENT comme enhance-image) ==========
+              const fullPrompt = generateContextualPrompt({
+                category,
+                subCategory,
+                derivatives: [derivative],
+                enhancementMode: mode, // 'subtle', 'balanced', 'intense'
+                validatedImprovements,
+                advice: currentAdvice,
+                language
+              });
+              
+              console.log(`[diagnose-focus] 📝 Generated contextual prompt (${fullPrompt.length} chars)`);
+              
+              // Appel à l'API avec le VRAI prompt
               const variantPayload = {
                 model: 'google/gemini-2.5-flash-image-preview',
                 messages: [
@@ -613,7 +711,7 @@ serve(async (req) => {
                     content: [
                       {
                         type: 'text',
-                        text: `${intensityPrompt}\n\nEnhance this ${category} image focusing on ${subCategory} for ${derivative} use case in ${mode.toUpperCase()} mode.\nIteration ${iterationNumber}/${validatedMaxIterations}.\n\nApply the intensity parameters specified above while preserving the original composition and identity of the subject.`
+                        text: fullPrompt // ← LE VRAI PROMPT CONTEXTUEL
                       },
                       {
                         type: 'image_url',
