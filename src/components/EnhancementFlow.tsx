@@ -1072,7 +1072,21 @@ export const EnhancementFlow = ({
       setIterationCount(newIteration);
       const newIterationScores = [...iterationScores, newScore];
       setIterationScores(newIterationScores);
+      
+      console.log('[EnhancementFlow] 📊 Score update:', {
+        previous: currentScore,
+        new: newScore,
+        delta: newScore - currentScore,
+        theme: newTheme,
+        technical: newTechnical,
+        aesthetic: newAesthetic,
+        preservation: newPreservation,
+        iterationCount: newIteration
+      });
+      
+      // Réinitialiser les images améliorées et scores
       setEnhancedImages([]);
+      setVariantScores(new Map());
       
       // 🎯 PHASE 1: Force "Vue d'ensemble" tab after selection
       setActiveTab("overview");
@@ -1795,22 +1809,7 @@ export const EnhancementFlow = ({
 
 
 
-      {scoresReady && (
-        <Card className="p-6">
-          <h3 className="font-semibold mb-4 text-center">
-            🎨 {enhancedImages.length} {t('enhancement.variantsGenerated')}
-          </h3>
-          
-          <VariantCarousel 
-            variants={enhancedImages}
-            variantScores={variantScores}
-            currentScore={currentScore}
-            onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
-            isAnalyzing={analyzing}
-            strategies={currentStrategies}
-          />
-        </Card>
-      )}
+      {/* Variantes affichées uniquement dans les onglets, pas ici */}
 
       {!scoresReady && enhancedImages.length > 0 && variantScores.size === 0 && (
         <Card className="p-6">
@@ -1823,13 +1822,13 @@ export const EnhancementFlow = ({
         </Card>
       )}
 
-      {(selectedImage || currentStrategies.length > 0) && (
+      {(selectedImage || currentStrategies.length > 0 || scoresReady) && (
         <Card ref={selectedImageRef} className="p-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-4">
               <TabsTrigger value="overview">🎯 {t('enhancement.tabOverview')}</TabsTrigger>
               <TabsTrigger value="combis">
-                {iterationCount === 0 ? '🎨 4 Variantes' : '📈 Progression'}
+                {iterationCount === 0 ? '🪄 4 Variantes' : '🪄 Progression'}
               </TabsTrigger>
               <TabsTrigger value="details">📊 {t('enhancement.tabDetails')}</TabsTrigger>
             </TabsList>
@@ -1859,6 +1858,23 @@ export const EnhancementFlow = ({
                   className="w-full rounded-lg border-2 border-primary"
                 />
               </div>
+              
+              {/* Nouvelles variantes (itérations 2+) */}
+              {iterationCount > 0 && scoresReady && enhancedImages.length > 0 && (
+                <div className="space-y-3">
+                  <h4 className="text-sm font-semibold text-center">
+                    🎨 {enhancedImages.length} nouvelles variantes
+                  </h4>
+                  <VariantCarousel 
+                    variants={enhancedImages}
+                    variantScores={variantScores}
+                    currentScore={currentScore}
+                    onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
+                    isAnalyzing={analyzing}
+                    strategies={currentStrategies}
+                  />
+                </div>
+              )}
               
               {/* ZoneVisualization */}
               {iterationCount > 0 && (
@@ -1901,42 +1917,65 @@ export const EnhancementFlow = ({
               </Button>
             </TabsContent>
             
-            {/* TAB 2: Combis/Progression - Show strategies initially, then progress flow */}
+            {/* TAB 2: Combis/Progression - Show variants initially, then progress flow */}
             <TabsContent value="combis" className="space-y-4">
-              {iterationCount === 0 && currentStrategies.length > 0 ? (
+              {iterationCount === 0 ? (
                 <div className="space-y-4">
-                  <Card className="p-4 bg-muted/50">
-                    <p className="text-sm text-muted-foreground">
-                      Après analyse de <strong>votre</strong> photo, 4 combinaisons ont été créées automatiquement pour explorer des pistes distinctes adaptées à votre cas.
-                    </p>
-                  </Card>
-                  {currentStrategies.map((strategy: any, idx: number) => (
-                    <Card key={idx} className="p-4 space-y-2 border-l-4" style={{ borderLeftColor: idx === 0 ? 'hsl(var(--primary))' : idx === 1 ? 'hsl(var(--secondary))' : idx === 2 ? 'hsl(var(--accent))' : 'hsl(var(--muted))' }}>
-                      <div className="flex items-start justify-between">
-                        <div className="space-y-1 flex-1">
-                          <h4 className="text-sm font-semibold flex items-center gap-2">
-                            <span className="text-lg">{['🎨', '✨', '🌟', '💫'][idx]}</span>
-                            {language === 'fr' ? `Stratégie ${strategy.strategyIndex || idx + 1}` : `Strategy ${strategy.strategyIndex || idx + 1}`}: {strategy.strategyName || strategy.name || `Combinaison ${idx + 1}`}
-                          </h4>
-                          <p className="text-xs text-muted-foreground">
-                            {strategy.improvementApproach || strategy.approach || ''}
-                          </p>
-                        </div>
-                      </div>
+                  {/* Afficher les 4 variantes initiales */}
+                  {scoresReady && enhancedImages.length > 0 && (
+                    <div className="space-y-4">
+                      <h3 className="font-semibold text-center">
+                        🪄 {enhancedImages.length} {t('enhancement.variantsGenerated')}
+                      </h3>
                       
-                      {/* ✅ Display ALL aspects (not limited to 4) */}
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {(strategy.combinedAspects || strategy.aspects || []).map((aspect: any, aspectIdx: number) => (
-                          <span 
-                            key={aspectIdx}
-                            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
-                          >
-                            {typeof aspect === 'string' ? aspect : aspect.aspect || 'enhancement'}
-                          </span>
-                        ))}
-                      </div>
-                    </Card>
-                  ))}
+                      <VariantCarousel 
+                        variants={enhancedImages}
+                        variantScores={variantScores}
+                        currentScore={currentScore}
+                        onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
+                        isAnalyzing={analyzing}
+                        strategies={currentStrategies}
+                      />
+                    </div>
+                  )}
+                  
+                  {/* Afficher les stratégies en dessous */}
+                  {currentStrategies.length > 0 && (
+                    <div className="space-y-4 mt-6">
+                      <Card className="p-4 bg-muted/50">
+                        <p className="text-sm text-muted-foreground">
+                          Après analyse de <strong>votre</strong> photo, 4 combinaisons ont été créées automatiquement pour explorer des pistes distinctes adaptées à votre cas.
+                        </p>
+                      </Card>
+                      {currentStrategies.map((strategy: any, idx: number) => (
+                        <Card key={idx} className="p-4 space-y-2 border-l-4" style={{ borderLeftColor: idx === 0 ? 'hsl(var(--primary))' : idx === 1 ? 'hsl(var(--secondary))' : idx === 2 ? 'hsl(var(--accent))' : 'hsl(var(--muted))' }}>
+                          <div className="flex items-start justify-between">
+                            <div className="space-y-1 flex-1">
+                              <h4 className="text-sm font-semibold flex items-center gap-2">
+                                <span className="text-lg">{['🎨', '✨', '🌟', '💫'][idx]}</span>
+                                {language === 'fr' ? `Stratégie ${strategy.strategyIndex || idx + 1}` : `Strategy ${strategy.strategyIndex || idx + 1}`}: {strategy.strategyName || strategy.name || `Combinaison ${idx + 1}`}
+                              </h4>
+                              <p className="text-xs text-muted-foreground">
+                                {strategy.improvementApproach || strategy.approach || ''}
+                              </p>
+                            </div>
+                          </div>
+                          
+                          {/* ✅ Display ALL aspects (not limited to 4) */}
+                          <div className="flex flex-wrap gap-1.5 mt-2">
+                            {(strategy.combinedAspects || strategy.aspects || []).map((aspect: any, aspectIdx: number) => (
+                              <span 
+                                key={aspectIdx}
+                                className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
+                              >
+                                {typeof aspect === 'string' ? aspect : aspect.aspect || 'enhancement'}
+                              </span>
+                            ))}
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : iterationCount > 0 ? (
                 <IterationProgressFlow 

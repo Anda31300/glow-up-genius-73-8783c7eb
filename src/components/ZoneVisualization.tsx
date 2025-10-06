@@ -144,17 +144,18 @@ export const ZoneVisualization = ({
             className={`absolute top-0 bottom-0 w-1.5 ${cursorColor} shadow-lg transition-all duration-500 z-20`}
             style={{ left: `${(validScore / 10) * 100}%` }}
           >
-            <div className={`absolute -top-0.5 -left-2 w-5 h-5 ${cursorColor} rounded-full border-2 border-background shadow-lg`} />
+            <div className={`absolute -top-0.5 -left-1.5 w-3 h-3 ${cursorColor} rounded-full border-2 border-background shadow-lg`} />
           </div>
 
           {/* Marqueur de cible dynamique 🎯 */}
           <div 
-            className="absolute top-0 bottom-0 w-1 bg-blue-500 shadow-md z-10"
+            className="absolute top-0 bottom-0 w-0.5 bg-black dark:bg-white shadow-md z-10"
             style={{ left: `${(targetScore / 10) * 100}%` }}
           >
-            <div className="absolute -top-6 left-1/2 -translate-x-1/2 flex flex-col items-center">
-              <span className="text-xs font-bold text-blue-500 bg-background/90 px-1.5 py-0.5 rounded border border-blue-500/30 whitespace-nowrap">
-                🎯 {targetScore.toFixed(1)}
+            <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex flex-col items-center">
+              <span className="text-2xl mb-0.5">🎯</span>
+              <span className="text-xs font-bold text-foreground bg-background/90 px-1.5 py-0.5 rounded border border-border/30 whitespace-nowrap">
+                {targetScore.toFixed(1)}
               </span>
             </div>
           </div>
