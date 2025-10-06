@@ -5,6 +5,11 @@ import { getIntensityParameters, getIntensityMode } from "../_shared/intensityMa
 import { getContextualWeights, adjustWeightsForMode } from "../_shared/contextualWeights.ts";
 import { generateTargetedImprovementPrompts } from "../_shared/targetedReanalysis.ts";
 
+// Type declaration for EdgeRuntime
+declare const EdgeRuntime: {
+  waitUntil(promise: Promise<any>): void;
+};
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -771,7 +776,7 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
     console.log('[enhance-image] Original image prepared for instant scoring');
 
     // Start generation in background
-    (async () => {
+    EdgeRuntime.waitUntil((async () => {
       try {
         const globalStartTime = Date.now();
         const MAX_RUN_MS = isFirstIteration ? 70000 : 50000; // 70s première itération, 50s ensuite
@@ -1152,7 +1157,7 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
           console.error("[Stream] Error closing writer after error:", closeErr);
         }
       }
-    })();
+    })());
 
     // Return SSE stream
     return new Response(stream.readable, {
