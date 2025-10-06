@@ -53,6 +53,7 @@ interface EnhancementFlowProps {
   originalAesthetic?: number;
   originalPreservation?: number;
   enhancementMode?: 'auto' | 'subtle' | 'balanced' | 'intense';
+  initialExplanation?: string; // 🎯 NEW: Initial explanation from post-analysis
   onComplete: (finalData: any) => void;
   autoStart?: boolean;
 }
@@ -71,6 +72,7 @@ export const EnhancementFlow = ({
   originalAesthetic,
   originalPreservation,
   enhancementMode: initialEnhancementMode,
+  initialExplanation,
   onComplete,
   autoStart = false
 }: EnhancementFlowProps) => {
@@ -140,6 +142,7 @@ export const EnhancementFlow = ({
   
   const [currentStrategies, setCurrentStrategies] = useState<any[]>([]);
   const [generationMessage, setGenerationMessage] = useState<string>(''); // 🎯 NEW: Message from backend during generation
+  const [autoModeInfo, setAutoModeInfo] = useState<{ chosenMode?: string; reasoning?: string } | null>(null); // 🎯 NEW: AUTO mode info
 
   // 🎯 MAX ITERATIONS PAR MODE
   const getMaxIterations = (mode: string): number => {
@@ -185,13 +188,17 @@ export const EnhancementFlow = ({
       const prepareStrategies = async () => {
         try {
           console.log('[EnhancementFlow] Calling prepare-variant-strategies...');
+          // 🎯 FIX: Send correct mode (including 'auto' if applicable)
+          const modeToSend = initialEnhancementMode || enhancementMode || 'auto';
+          console.log('[EnhancementFlow] Sending mode to prepare-variant-strategies:', modeToSend);
+          
           const { data, error } = await supabase.functions.invoke('prepare-variant-strategies', {
             body: {
               historyId,
               category,
               subCategory,
               derivatives: derivatives || [],
-              enhancementMode: enhancementMode || 'balanced',
+              enhancementMode: modeToSend,
               language
             }
           });
@@ -216,6 +223,15 @@ export const EnhancementFlow = ({
           if (data?.strategies) {
             console.log('[EnhancementFlow] ✅ Received 4 precomputed strategies');
             setCurrentStrategies(data.strategies);
+            
+            // 🎯 Store AUTO mode info if present
+            if (data.chosenMode && data.autoModeReasoning) {
+              console.log('[EnhancementFlow] AUTO mode detected:', data.chosenMode);
+              setAutoModeInfo({
+                chosenMode: data.chosenMode,
+                reasoning: data.autoModeReasoning
+              });
+            }
           } else {
             console.warn('[EnhancementFlow] No strategies in response');
             // Fallback
@@ -538,7 +554,7 @@ export const EnhancementFlow = ({
       let stalledProgressTimer: NodeJS.Timeout | null = null;
       let zeroProgressCount = 0;
       let lastProgressCurrent = -1;
-      const STALLED_TIMEOUT = 60000; // 60s cumulés
+      const STALLED_TIMEOUT = 120000; // 🎯 FIX: 120s (extended from 60s to avoid premature interruption)
       
       const resetWatchdog = () => {
         if (watchdogTimer) clearTimeout(watchdogTimer);
@@ -561,7 +577,7 @@ export const EnhancementFlow = ({
       const resetStalledWatchdog = () => {
         if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
         stalledProgressTimer = setTimeout(() => {
-          console.error("[Stalled Watchdog] Progress stuck at 0 for 60s, interrupting...");
+          console.error("[Stalled Watchdog] Progress stuck at 0 for 120s, interrupting...");
           reader.cancel();
           setEnhancing(false);
           setGenerationProgress(null);
@@ -1787,12 +1803,44 @@ export const EnhancementFlow = ({
             {/* TAB 2: Combis - Show all strategies with all aspects */}
             <TabsContent value="combis" className="space-y-4">
               {currentStrategies.length > 0 ? (
-                <div className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    {language === 'fr' 
-                      ? '4 stratégies d\'amélioration intelligentes combinant plusieurs aspects pour des résultats visuellement distincts.'
-                      : '4 intelligent improvement strategies combining multiple aspects for visually distinct results.'}
-                  </p>
+                <div className="space-y-4">
+                  {/* 🎯 NEW: AI Intelligence Banner */}
+                  <Card className="p-4 bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/30">
+                    <div className="flex items-start gap-3">
+                      <span className="text-2xl">🧠</span>
+                      <div className="flex-1 space-y-2">
+                        <p className="text-sm font-semibold">
+                          {language === 'fr' 
+                            ? '4 combinaisons créées sur-mesure par IA'
+                            : '4 custom AI-crafted combinations'}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {language === 'fr' 
+                            ? 'Ces stratégies ont été automatiquement générées après l\'analyse de votre photo pour explorer des pistes d\'amélioration distinctes et optimales.'
+                            : 'These strategies were automatically generated after analyzing your photo to explore distinct and optimal improvement paths.'}
+                        </p>
+                        
+                        {/* 🎯 Show AUTO mode info if present */}
+                        {autoModeInfo && (
+                          <div className="mt-2 pt-2 border-t border-primary/20">
+                            <p className="text-xs">
+                              <span className="font-semibold">
+                                {language === 'fr' ? 'Mode retenu: ' : 'Selected mode: '}
+                              </span>
+                              <span className="text-primary font-bold uppercase">
+                                {autoModeInfo.chosenMode}
+                              </span>
+                            </p>
+                            {autoModeInfo.reasoning && (
+                              <p className="text-xs text-muted-foreground italic mt-1">
+                                {autoModeInfo.reasoning}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </Card>
                   {currentStrategies.map((strategy: any, idx: number) => (
                     <Card key={idx} className="p-4 space-y-2 border-l-4" style={{ borderLeftColor: idx === 0 ? 'hsl(var(--primary))' : idx === 1 ? 'hsl(var(--secondary))' : idx === 2 ? 'hsl(var(--accent))' : 'hsl(var(--muted))' }}>
                       <div className="flex items-start justify-between">
@@ -1834,7 +1882,65 @@ export const EnhancementFlow = ({
             
             {/* TAB 3: Détails */}
             <TabsContent value="details" className="space-y-4">
-              <Accordion type="single" collapsible defaultValue="scores">
+              <Accordion type="single" collapsible defaultValue={iterationCount === 0 ? "initial" : "scores"}>
+                {/* 🎯 NEW: Initial Analysis Summary (always visible) */}
+                <AccordionItem value="initial">
+                  <AccordionTrigger className="text-sm font-semibold">
+                    📋 {language === 'fr' ? 'Analyse initiale' : 'Initial Analysis'}
+                  </AccordionTrigger>
+                  <AccordionContent className="space-y-4 pt-3">
+                    {/* Original Scores */}
+                    <div className="space-y-2">
+                      <h5 className="text-xs font-semibold text-muted-foreground uppercase">
+                        {language === 'fr' ? 'Scores originaux' : 'Original Scores'}
+                      </h5>
+                      <ScoreBreakdown
+                        themeScore={originalTheme ?? originalScore}
+                        technicalScore={originalTechnical ?? originalScore}
+                        aestheticScore={originalAesthetic ?? originalScore}
+                        preservationScore={originalPreservation ?? originalScore}
+                        finalScore={originalScore}
+                      />
+                    </div>
+                    
+                    {/* Initial Explanation */}
+                    {initialExplanation && (
+                      <div className="space-y-2">
+                        <h5 className="text-xs font-semibold text-muted-foreground uppercase">
+                          {language === 'fr' ? 'Diagnostic' : 'Diagnosis'}
+                        </h5>
+                        <div className="text-sm text-muted-foreground space-y-1">
+                          {initialExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
+                            <p key={idx} className="leading-relaxed">
+                              {line.trim().startsWith('-') || line.trim().startsWith('•') 
+                                ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
+                                : line.trim()
+                              }
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Initial Advice */}
+                    {advice && (
+                      <div className="space-y-2">
+                        <h5 className="text-xs font-semibold text-muted-foreground uppercase">
+                          {language === 'fr' ? 'Conseils d\'amélioration' : 'Improvement Advice'}
+                        </h5>
+                        <div className="text-sm space-y-1">
+                          {advice.split('\n').filter(line => line.trim()).map((line, idx) => (
+                            <div key={idx} className="flex gap-2 leading-relaxed">
+                              <span className="text-primary font-semibold shrink-0">•</span>
+                              <span>{line.trim().replace(/^[-•]\s*/, '')}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </AccordionContent>
+                </AccordionItem>
+                
                 {/* Évolution des scores */}
                 {iterationCount > 0 && (
                   <AccordionItem value="scores">

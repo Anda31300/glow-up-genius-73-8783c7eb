@@ -181,6 +181,7 @@ export default function Enhance() {
             originalAesthetic={historyData.score_aesthetic}
             originalPreservation={historyData.score_preservation}
             enhancementMode={historyData.enhancement_mode}
+            initialExplanation={historyData.explanation}
             onComplete={handleComplete}
             autoStart={true}
           />
