@@ -148,6 +148,7 @@ export const EnhancementFlow = ({
   const [generationMessage, setGenerationMessage] = useState<string>(''); // 🎯 NEW: Message from backend during generation
   const [autoModeInfo, setAutoModeInfo] = useState<{ chosenMode?: string; reasoning?: string } | null>(null); // 🎯 NEW: AUTO mode info
   const [activeTab, setActiveTab] = useState<string>("overview"); // 🎯 PHASE 1: Control active tab
+  const [newVariantsHighlight, setNewVariantsHighlight] = useState(false); // 🎯 PHASE 1: Highlight new variants
 
   // 🎯 MAX ITERATIONS PAR MODE
   const getMaxIterations = (mode: string): number => {
@@ -186,7 +187,7 @@ export const EnhancementFlow = ({
     }
   }, [autoStart, hasRequiredProps, enhancementMode]);
 
-  // 🔄 PHASE 3: State persistence - Save state
+  // 🔄 PHASE 3: State persistence - Save state (including activeTab)
   useEffect(() => {
     if (historyId && iterationCount > 0) {
       const stateSnapshot = {
@@ -196,13 +197,14 @@ export const EnhancementFlow = ({
         variantScores: Array.from(variantScores.entries()),
         selectedImage,
         currentScore,
+        activeTab,
         timestamp: Date.now()
       };
       localStorage.setItem(`enhancement_state_${historyId}`, JSON.stringify(stateSnapshot));
     }
-  }, [iterationCount, enhancedImages, selectedImage, historyId, variantScores, currentScore]);
+  }, [iterationCount, enhancedImages, selectedImage, historyId, variantScores, currentScore, activeTab]);
 
-  // 🔄 PHASE 3: State persistence - Restore state on mount
+  // 🔄 PHASE 3: State persistence - Restore state on mount (including activeTab)
   useEffect(() => {
     const savedState = localStorage.getItem(`enhancement_state_${historyId}`);
     if (savedState) {
@@ -214,6 +216,7 @@ export const EnhancementFlow = ({
           setVariantScores(new Map(state.variantScores));
           setSelectedImage(state.selectedImage);
           setCurrentScore(state.currentScore);
+          if (state.activeTab) setActiveTab(state.activeTab);
           toast.success('État précédent restauré');
         }
       } catch (e) {
@@ -806,9 +809,9 @@ export const EnhancementFlow = ({
                   hasImprovement: bestScore > currentScore
                 });
                 
-                // Si AUCUNE variante n'améliore le score → afficher le dialog de choix
-                if (bestScore <= currentScore) {
-                  console.log('[EnhancementFlow] No improvement detected, showing choice dialog...');
+                // Si AUCUNE variante n'améliore le score de manière significative → afficher le dialog de choix
+                if (bestScore < currentScore + 0.10) {
+                  console.log('[EnhancementFlow] No significant improvement detected (< +0.10), showing choice dialog...');
                   
                   setPendingRegressionData({
                     type: 'no_improvement_initial',
@@ -904,9 +907,9 @@ export const EnhancementFlow = ({
                       hasImprovement: bestScore > currentScore
                     });
                     
-                    // Si AUCUNE variante n'améliore le score → afficher le dialog de choix
-                    if (bestScore <= currentScore) {
-                      console.log('[EnhancementFlow] No improvement detected, showing choice dialog...');
+                    // Si AUCUNE variante n'améliore le score de manière significative → afficher le dialog de choix
+                    if (bestScore < currentScore + 0.10) {
+                      console.log('[EnhancementFlow] No significant improvement detected (< +0.10), showing choice dialog...');
                       
                       // Préparer les données pour le dialog
                       setPendingRegressionData({
@@ -1718,7 +1721,7 @@ export const EnhancementFlow = ({
     scoresReady
   });
 
-  // Auto-scroll to variants when they appear
+  // Auto-scroll to variants when they appear + Highlight
   useEffect(() => {
     if (scoresReady && enhancedImages.length > 0 && variantsRef.current) {
       setTimeout(() => {
@@ -1727,6 +1730,10 @@ export const EnhancementFlow = ({
           block: 'start',
           inline: 'nearest'
         });
+        
+        // 🎯 Activate highlight for 1500ms
+        setNewVariantsHighlight(true);
+        setTimeout(() => setNewVariantsHighlight(false), 1500);
       }, 400);
     }
   }, [scoresReady, enhancedImages.length]);
@@ -1789,6 +1796,14 @@ export const EnhancementFlow = ({
 
         <ProgressStepper
           currentStep={Math.min(Math.max(1, iterationCount + 4), 5) as 1 | 2 | 3 | 4 | 5}
+          onStepClick={(step) => {
+            // 🎯 PHASE 3: Bidirectional navigation
+            if (step === 1) navigate('/');
+            else if (step === 2) navigate('/upload');
+            else if (step === 3) setActiveTab('details');
+            else if (step === 4) setActiveTab('combis');
+            else if (step === 5) setActiveTab('overview');
+          }}
         />
       
         <div className="animate-fade-in space-y-6">
@@ -1941,6 +1956,7 @@ export const EnhancementFlow = ({
                     currentScore={currentScore}
                     onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
                     isAnalyzing={analyzing}
+                    highlight={newVariantsHighlight}
                     strategies={currentStrategies}
                   />
                 </div>
@@ -2004,6 +2020,7 @@ export const EnhancementFlow = ({
                         currentScore={currentScore}
                         onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
                         isAnalyzing={analyzing}
+                        highlight={newVariantsHighlight}
                         strategies={currentStrategies}
                       />
                     </div>
@@ -2054,6 +2071,8 @@ export const EnhancementFlow = ({
                   enhancementMode={enhancementMode || 'balanced'}
                   currentScore={currentScore}
                   originalScore={originalScore}
+                  selectedImage={selectedImage}
+                  analyzing={analyzing}
                 />
               ) : (
                 <div className="text-center py-8 text-muted-foreground">

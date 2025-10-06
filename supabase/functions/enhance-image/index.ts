@@ -811,6 +811,103 @@ serve(async (req) => {
         );
 
         console.log('[enhance-image] All variants analyzed, scores ready');
+        
+        // 🎯 PHASE 7: Smart retry if no significant improvement
+        const currentScoreValue = lastScores?.final_score ?? scoreOriginal ?? 0;
+        const allScores = variantsWithScores
+          .map(v => v.scores?.final_score ?? v.scores?.score ?? 0)
+          .filter(s => typeof s === 'number');
+        const bestScore = allScores.length > 0 ? Math.max(...allScores) : 0;
+        
+        console.log('[enhance-image] Improvement check:', {
+          currentScore: currentScoreValue,
+          bestScore,
+          threshold: currentScoreValue + 0.10,
+          needsRetry: bestScore < currentScoreValue + 0.10
+        });
+        
+        // If no significant improvement and we have time, try one beauty-only recovery variant
+        if (!isFirstIteration && bestScore < currentScoreValue + 0.10 && (Date.now() - globalStartTime < MAX_RUN_MS - 15000)) {
+          console.log('[enhance-image] 🚀 Attempting beauty-only recovery variant...');
+          
+          const beautyPrompt = `BEAUTY-ONLY ENHANCEMENT (High Preservation):
+Subtly enhance ONLY these aspects while preserving the subject identity 100%:
+- Sharpness & micro-details (+20%)
+- Micro-contrast & clarity (+15%)
+- Natural color vibrancy (+10%)
+- Composition balance (minimal crop)
+DO NOT modify: facial features, skin texture authenticity, overall lighting scheme, background structure.
+Focus on technical polish, not transformation.`;
+          
+          try {
+            await sendProgress(variantsWithScores.length, variantsWithScores.length + 1);
+            const recoveryResult = await generateSingleImageWithPrompt('nano_banana', 1, beautyPrompt, variantsWithScores.length + 1, false, globalStartTime);
+            
+            if (recoveryResult) {
+              // Upload recovery image
+              const base64Data = recoveryResult.imageUrl.startsWith('data:') 
+                ? recoveryResult.imageUrl.split(',')[1] 
+                : recoveryResult.imageUrl;
+              const binaryString = atob(base64Data.replace(/\s/g, ''));
+              const buffer = new Uint8Array(binaryString.length);
+              for (let i = 0; i < binaryString.length; i++) {
+                buffer[i] = binaryString.charCodeAt(i);
+              }
+              
+              const timestamp = Date.now();
+              const randomStr = Math.random().toString(36).substring(7);
+              const filename = `${user.id}/${timestamp}-${randomStr}-recovery.png`;
+              
+              const { data: uploadData, error: uploadError } = await supabase.storage
+                .from('generated-images')
+                .upload(filename, buffer, { contentType: 'image/png', upsert: false });
+              
+              if (!uploadError && uploadData) {
+                const recoveryUrl = `${supabaseUrl}/storage/v1/object/public/generated-images/${uploadData.path}`;
+                
+                // Analyze recovery variant
+                const recoveryImageBase64 = await fetch(recoveryUrl).then(r => r.arrayBuffer()).then(buf => {
+                  const bytes = new Uint8Array(buf);
+                  const binaryStr = Array.from(bytes, b => String.fromCharCode(b)).join('');
+                  return `data:image/png;base64,${btoa(binaryStr)}`;
+                }).catch(() => `data:image/png;base64,${base64Data}`);
+                
+                const { data: recoveryAnalysis } = await supabase.functions.invoke('analyze-image', {
+                  body: {
+                    imageBase64: recoveryImageBase64,
+                    originalImageBase64: imageBase64,
+                    category,
+                    subCategory,
+                    derivatives: [],
+                    language: language || 'fr',
+                    isRecoveryMode: true,
+                    enhancementMode: intensityMode
+                  },
+                  headers: { Authorization: userJWT }
+                });
+                
+                const recoveryScore = recoveryAnalysis?.final_score ?? recoveryAnalysis?.score ?? 0;
+                console.log('[enhance-image] Recovery variant score:', recoveryScore);
+                
+                // Add recovery variant if it improves
+                if (recoveryScore > bestScore) {
+                  console.log('[enhance-image] ✅ Recovery variant improved! Adding to results.');
+                  variantsWithScores.push({
+                    name: recoveryResult.name,
+                    url: recoveryUrl,
+                    model: 'nano_banana',
+                    scores: recoveryAnalysis
+                  });
+                } else {
+                  console.log('[enhance-image] Recovery variant did not improve, discarding.');
+                }
+              }
+            }
+          } catch (recoveryError) {
+            console.error('[enhance-image] Recovery attempt failed:', recoveryError);
+            // Continue with existing variants
+          }
+        }
 
         // Deduct credits only after successful generation and upload
         if (!isAdmin && uploadedImages.length > 0) {

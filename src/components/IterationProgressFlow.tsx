@@ -8,6 +8,8 @@ interface IterationProgressFlowProps {
   enhancementMode?: 'intense' | 'balanced' | 'subtle';
   currentScore: number;
   originalScore: number;
+  selectedImage?: string | null;
+  analyzing?: boolean;
 }
 
 export const IterationProgressFlow = ({
@@ -15,7 +17,9 @@ export const IterationProgressFlow = ({
   maxIterations,
   enhancementMode,
   currentScore,
-  originalScore
+  originalScore,
+  selectedImage,
+  analyzing = false
 }: IterationProgressFlowProps) => {
   const progressPercentage = (currentIteration / maxIterations) * 100;
   const scoreGain = currentScore - originalScore;
@@ -144,8 +148,8 @@ export const IterationProgressFlow = ({
         </div>
       </Card>
 
-      {/* Prochaine étape - masqué après itération 1 */}
-      {currentIteration === 1 && currentIteration < maxIterations && (
+      {/* Prochaine étape - uniquement si pas de sélection et pas en cours d'analyse */}
+      {currentIteration === 1 && !selectedImage && !analyzing && currentIteration < maxIterations && (
         <Card className="p-6 bg-primary/5 border-2 border-primary/20">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">

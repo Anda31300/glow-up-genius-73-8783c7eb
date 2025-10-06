@@ -129,7 +129,7 @@ export const ZoneVisualization = ({
       )}
 
       {/* Barre de progression visuelle 0-10 - Simplifiée */}
-      <div className="mb-8">
+      <div className="mb-10">
         <div className="relative h-8 bg-muted/50 rounded-full overflow-hidden border border-border/30">
           {/* Segments de zones en arrière-plan avec couleurs exactes */}
           <div className="absolute inset-0 flex">
@@ -163,18 +163,22 @@ export const ZoneVisualization = ({
             })}
           </div>
           
-          {/* Curseur de score actuel */}
+          {/* Curseur de score actuel - Minimaliste */}
           <div 
-            className={`absolute top-0 bottom-0 w-1.5 ${cursorColor} shadow-lg transition-all duration-500 z-20`}
+            className={`absolute top-0 bottom-0 w-1 ${cursorColor} shadow-lg transition-all duration-500 z-20`}
             style={{ left: `${(validScore / 10) * 100}%` }}
+            title={`Score actuel: ${validScore.toFixed(2)}/10`}
+            aria-label={`Score actuel: ${validScore.toFixed(2)}/10`}
           >
-            <div className={`absolute -top-0.5 -left-1.5 w-3 h-3 ${cursorColor} rounded-full border-2 border-background shadow-lg`} />
+            <div className={`absolute -top-0.5 -left-1 w-2.5 h-2.5 ${cursorColor} rounded-full border-transparent shadow-lg`} />
           </div>
 
           {/* Marqueur de cible dynamique 🎯 - Minimaliste */}
           <div 
             className="absolute top-0 bottom-0 flex items-center z-10"
             style={{ left: `${(targetScore / 10) * 100}%` }}
+            title={`Cible: ${targetScore.toFixed(1)}/10`}
+            aria-label={`Cible: ${targetScore.toFixed(1)}/10`}
           >
             {/* Ligne fine semi-transparente */}
             <div className="w-0.5 h-full bg-gradient-to-b from-transparent via-foreground/60 to-transparent" />

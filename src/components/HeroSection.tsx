@@ -11,7 +11,7 @@ const HeroSection = () => {
   const [showExamples, setShowExamples] = useState(false);
   
   return (
-    <section className="relative min-h-[60vh] flex flex-col items-center justify-center px-4 py-8 overflow-hidden">
+    <section className="relative min-h-[55vh] flex flex-col items-center justify-center px-4 py-6 overflow-hidden">
       {/* Gradient background */}
       <div className="absolute inset-0 gradient-hero opacity-10" />
       
@@ -69,7 +69,7 @@ const HeroSection = () => {
         </div>
         
         {/* Features grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
           {[
             {
               icon: Sparkles,

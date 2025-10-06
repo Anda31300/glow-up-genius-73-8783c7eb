@@ -13,6 +13,7 @@ interface VariantCarouselProps {
   currentScore: number;
   onSelect: (index: number) => void;
   isAnalyzing?: boolean;
+  highlight?: boolean;
   strategies?: Array<{
     strategyIndex: number;
     name: string;
@@ -27,12 +28,13 @@ export const VariantCarousel = ({
   currentScore,
   onSelect, 
   isAnalyzing = false,
+  highlight = false,
   strategies
 }: VariantCarouselProps) => {
   const { t } = useLanguage();
   
   return (
-    <Carousel className="w-full">
+    <Carousel className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}>
       <CarouselContent className="-ml-2 md:-ml-4">
         {variants.map((variant, idx) => {
           const variantData = variantScores?.get(idx);
