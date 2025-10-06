@@ -803,28 +803,22 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
       }
     }, HEARTBEAT_INTERVAL);
     
-    // 🎨 EMIT STRATEGIES VIA SSE (non-blocking to avoid pre-Response deadlock)
+    // 🎨 EMIT STRATEGIES VIA SSE (P2-7: Send immediately without setTimeout)
     if (isFirstIteration && generatedStrategies.length > 0) {
       try {
-        console.log('[enhance-image] Scheduling strategies SSE (non-blocking)');
-        setTimeout(async () => {
-          try {
-            await writer.write(encoder.encode(`data: ${JSON.stringify({
-              type: 'strategies',
-              strategies: generatedStrategies.map((s: any) => ({
-                strategyIndex: s.strategyIndex,
-                name: s.strategyName,
-                approach: s.improvementApproach,
-                aspects: s.combinedAspects
-              }))
-            })}\n\n`));
-            console.log('[enhance-image] ✅ 4 combinations sent to frontend (1 per variant)');
-          } catch (emitErr) {
-            console.error('[enhance-image] ❌ Failed to emit strategies (async):', emitErr);
-          }
-        }, 0);
-      } catch (e) {
-        console.error('[enhance-image] ❌ Failed to schedule strategies emission:', e);
+        console.log('[enhance-image] 📤 Sending strategies SSE immediately');
+        await writer.write(encoder.encode(`data: ${JSON.stringify({
+          type: 'strategies',
+          strategies: generatedStrategies.map((s: any) => ({
+            strategyIndex: s.strategyIndex,
+            name: s.strategyName,
+            approach: s.improvementApproach,
+            aspects: s.combinedAspects
+          }))
+        })}\n\n`));
+        console.log('[enhance-image] ✅ 4 combinations sent to frontend (1 per variant)');
+      } catch (emitErr) {
+        console.error('[enhance-image] ❌ Failed to emit strategies:', emitErr);
       }
     }
 

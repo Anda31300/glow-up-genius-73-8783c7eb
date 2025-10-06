@@ -3,8 +3,6 @@
 // Avec zones colorées + ajustements scientifiques
 // ============================================
 
-import { getContextualWeights } from '../supabase/functions/_shared/contextualWeights';
-
 export interface ScoreWithConfidence {
   value: number;
   confidence?: number; // 0-1, défaut 0.8
@@ -163,8 +161,8 @@ export function calculateAdaptiveGoal(
   };
   const color = colorMap[factor];
 
-  // 🎯 Si contexte fourni, ajuster les priorités selon les poids contextuels
-  let contextWeights = context ? getContextualWeights(context) : { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
+  // 🎯 Default contextual weights (contextualWeights.ts was moved to backend only)
+  let contextWeights = context || { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
   
   // 🎯 P2: Si recette sélectionnée, ajuster les poids selon le PRIMARY AXIS
   if (selectedRecipe) {

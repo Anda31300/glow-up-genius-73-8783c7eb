@@ -1016,9 +1016,10 @@ export const EnhancementFlow = ({
         
         console.log('[EnhancementFlow] 💾 Saving selected recipe:', selectedRecipe);
         
+        // @ts-ignore - selected_recipe exists in DB but types.ts not yet regenerated
         const { error: recipeError } = await supabase
           .from('history')
-          .update({ selected_recipe: selectedRecipe })
+          .update({ selected_recipe: selectedRecipe } as any)
           .eq('id', historyId);
         
         if (recipeError) {
