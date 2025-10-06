@@ -392,6 +392,22 @@ export const EnhancementFlow = ({
           preservation: t.preservation
         };
 
+        // 🎯 P1-5: Fetch selected_recipe from DB if iterating
+        let selectedRecipeForAdaptive: any = null;
+        if (historyId) {
+          console.log('[EnhancementFlow] 📦 Fetching selected_recipe for adaptive iteration');
+          const { data: recipeData } = await supabase
+            .from('history')
+            .select('selected_recipe')
+            .eq('id', historyId)
+            .maybeSingle();
+          
+          if (recipeData?.selected_recipe) {
+            selectedRecipeForAdaptive = recipeData.selected_recipe;
+            console.log('[EnhancementFlow] 📦 Using selected recipe:', selectedRecipeForAdaptive);
+          }
+        }
+
         // Valider que scoreHistory contient des scores valides
         const validatedHistory = scoreHistory.map(entry => ({
           ...entry,
@@ -402,11 +418,14 @@ export const EnhancementFlow = ({
           final: typeof entry.final === 'number' && !isNaN(entry.final) ? entry.final : 0
         }));
 
+        // 🎯 P1-5: Pass context and selectedRecipe for dynamic weight adjustment
+        const contextInfo = category && subCategory ? { category, subCategory, derivative: derivatives?.[0] } : undefined;
+
         adaptiveGoals = [
-          calculateAdaptiveGoal(validatedHistory, 'theme', labels),
-          calculateAdaptiveGoal(validatedHistory, 'technical', labels),
-          calculateAdaptiveGoal(validatedHistory, 'aesthetic', labels),
-          calculateAdaptiveGoal(validatedHistory, 'preservation', labels)
+          calculateAdaptiveGoal(validatedHistory, 'theme', labels, contextInfo, selectedRecipeForAdaptive),
+          calculateAdaptiveGoal(validatedHistory, 'technical', labels, contextInfo, selectedRecipeForAdaptive),
+          calculateAdaptiveGoal(validatedHistory, 'aesthetic', labels, contextInfo, selectedRecipeForAdaptive),
+          calculateAdaptiveGoal(validatedHistory, 'preservation', labels, contextInfo, selectedRecipeForAdaptive)
         ];
 
         // ========== SOLUTION 3 : Détection conditions ==========

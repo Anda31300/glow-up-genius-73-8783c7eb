@@ -141,17 +141,18 @@ serve(async (req) => {
       );
     }
 
-    // ========== FETCH HISTORY DATA FOR ADVICE_COMBINATIONS ==========
-    console.log('[enhance-image] Fetching advice_combinations from history:', historyId);
+    // ========== FETCH HISTORY DATA FOR ADVICE_COMBINATIONS + SELECTED_RECIPE ==========
+    console.log('[enhance-image] Fetching advice_combinations + selected_recipe from history:', historyId);
     let adviceCombinations: any[] = [];
     let storedCategory = category;
     let storedSubCategory = subCategory;
     let scoreOriginal: number | null = null;
+    let selectedRecipe: any = null; // 🎯 P1-5: Retrieve selected recipe
     
     if (historyId) {
       const { data: historyData, error: historyError } = await supabase
         .from('history')
-        .select('advice_combinations, category, sub_category, score_original')
+        .select('advice_combinations, category, sub_category, score_original, selected_recipe')
         .eq('id', historyId)
         .maybeSingle();
       
@@ -162,8 +163,12 @@ serve(async (req) => {
         storedCategory = historyData.category || category;
         storedSubCategory = historyData.sub_category || subCategory;
         scoreOriginal = historyData.score_original;
+        selectedRecipe = historyData.selected_recipe; // 🎯 P1-5
         console.log('[enhance-image] Retrieved advice_combinations:', adviceCombinations.length);
         console.log('[enhance-image] Score original:', scoreOriginal);
+        if (selectedRecipe) {
+          console.log('[enhance-image] 📦 Selected recipe retrieved from history:', selectedRecipe);
+        }
       }
     }
 
@@ -826,13 +831,10 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
     const originalImageBase64 = imageBase64;
     console.log('[enhance-image] Original image prepared for instant scoring');
 
-    // Detect EdgeRuntime.waitUntil support
-    const hasEdgeWaitUntil = typeof EdgeRuntime !== 'undefined' && typeof EdgeRuntime.waitUntil === 'function';
-    console.log('[enhance-image] Background support:', { hasEdgeWaitUntil });
-
-    // Start generation in background - hybrid approach
-    const generationTask = (async () => {
-      console.log('[enhance-image] ▶️ Starting background generation task...');
+    // ✅ P0-MAIN: Remove EdgeRuntime.waitUntil - launch task as IIFE
+    // Start generation task immediately (IIFE)
+    (async () => {
+      console.log('[enhance-image] ✅ Generation task launched (IIFE)');
       try {
         const globalStartTime = Date.now();
         const MAX_RUN_MS = isFirstIteration ? 70000 : 50000; // 70s première itération, 50s ensuite
@@ -1240,19 +1242,7 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
           console.error("[Stream] Error closing writer after error:", closeErr);
         }
       }
-    })();
-
-    // Use EdgeRuntime.waitUntil if available, otherwise task runs directly
-    if (hasEdgeWaitUntil) {
-      try {
-        EdgeRuntime.waitUntil(generationTask);
-        console.log('[enhance-image] ✅ Background task registered with EdgeRuntime.waitUntil');
-      } catch (e) {
-        console.warn('[enhance-image] ⚠️ waitUntil failed, task running without it:', e);
-      }
-    } else {
-      console.log('[enhance-image] ℹ️ EdgeRuntime.waitUntil not available, task running directly');
-    }
+    })(); // ✅ P0-MAIN: IIFE auto-execution (EdgeRuntime.waitUntil removed)
 
     // Return SSE stream
     return new Response(stream.readable, {

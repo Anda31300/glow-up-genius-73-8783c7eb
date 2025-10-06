@@ -132,7 +132,7 @@ export function calculateAdaptiveGoal(
   factor: 'theme' | 'technical' | 'aesthetic' | 'preservation',
   labels: { theme: string; technical: string; aesthetic: string; preservation: string },
   context?: { category: string; subCategory: string; derivative?: string },
-  selectedRecipe?: { primaryAxis: string; selectedAspects: string[]; mode: string }
+  selectedRecipe?: any // 🎯 P1-5: Recipe of selected variant (used to adjust weights)
 ): AdaptiveGoal {
   const scores = history.map(h => h[factor]);
   let current = scores[scores.length - 1];
@@ -162,29 +162,35 @@ export function calculateAdaptiveGoal(
   const color = colorMap[factor];
 
   // 🎯 Default contextual weights (contextualWeights.ts was moved to backend only)
-  let contextWeights = context || { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
+  let contextWeights: Record<string, number> = { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
   
-  // 🎯 P2: Si recette sélectionnée, ajuster les poids selon le PRIMARY AXIS
-  if (selectedRecipe) {
+  // 🎯 P1-5: Si recette sélectionnée, ajuster les poids selon le PRIMARY AXIS
+  if (selectedRecipe?.primaryAxis) {
     const axisToFactorMap: Record<string, Record<string, number>> = {
-      'BACKGROUND': { theme: 1.2, aesthetic: 1.3 },
-      'LIGHTING': { technical: 1.3, aesthetic: 1.2 },
-      'COLORS': { aesthetic: 1.4, theme: 1.1 },
-      'SHARPNESS': { technical: 1.4 }
+      'BACKGROUND': { theme: 1.15, aesthetic: 1.20, preservation: 0.95 },
+      'LIGHTING': { technical: 1.25, aesthetic: 1.15, preservation: 0.95 },
+      'COLORS': { aesthetic: 1.30, theme: 1.10, preservation: 0.90 },
+      'SHARPNESS': { technical: 1.35, preservation: 0.90 }
     };
     
     const adjustments = axisToFactorMap[selectedRecipe.primaryAxis] || {};
     const factorAdjustment = adjustments[factor] || 1.0;
     
     if (factorAdjustment !== 1.0) {
-      console.log(`[AdaptiveGoal] 🎯 P2: Adjusting ${factor} weight by ${factorAdjustment}x due to PRIMARY AXIS ${selectedRecipe.primaryAxis}`);
+      console.log(`[AdaptiveGoal] 🔄 Adjusted ${factor} weight: ×${factorAdjustment.toFixed(2)} (PRIMARY AXIS: ${selectedRecipe.primaryAxis})`);
     }
     
     // Ajuster le poids contextuel
     const originalWeight = contextWeights[factor];
     contextWeights[factor] *= factorAdjustment;
     
-    console.log(`[AdaptiveGoal] ${factor}: ${(originalWeight * 100).toFixed(0)}% → ${(contextWeights[factor] * 100).toFixed(0)}% (PRIMARY AXIS: ${selectedRecipe.primaryAxis})`);
+    // Normaliser pour que la somme = 1.0
+    const totalWeight = Object.values(contextWeights).reduce((sum, w) => sum + w, 0);
+    Object.keys(contextWeights).forEach(key => {
+      contextWeights[key] /= totalWeight;
+    });
+    
+    console.log(`[AdaptiveGoal] ${factor}: ${(originalWeight * 100).toFixed(0)}% → ${(contextWeights[factor] * 100).toFixed(0)}%`);
   }
   
   if (context) {
