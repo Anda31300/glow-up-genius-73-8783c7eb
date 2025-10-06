@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 import { getIntensityParameters, getIntensityMode } from "../_shared/intensityMatrix.ts";
 import { getContextualWeights, adjustWeightsForMode } from "../_shared/contextualWeights.ts";
-import { generateTargetedImprovementPrompts } from "../_shared/targetedReanalysis.ts";
+import { generateTargetedImprovementPrompts, generateReinforcementPrompts } from "../_shared/targetedReanalysis.ts";
 
 // Type declaration for EdgeRuntime
 declare const EdgeRuntime: {
@@ -234,6 +234,17 @@ You MUST specify which mode you chose in your response and explain why briefly.
       }
       
       try {
+      // 🎨 P1: Define MODE INTENSITY MAP (propagate across all levels)
+      const modeIntensityMap = {
+        subtle: { range: '15-30%', preservation: 0.70, intensityLabel: 'RAFFINEMENT SUBTIL' },
+        balanced: { range: '35-60%', preservation: 0.50, intensityLabel: 'AMÉLIORATION ÉQUILIBRÉE' },
+        intense: { range: '60-85%', preservation: 0.35, intensityLabel: 'TRANSFORMATION AUDACIEUSE' }
+      };
+      const modeConfig = modeIntensityMap[recipeIntensityMode as keyof typeof modeIntensityMap] || modeIntensityMap.balanced;
+      const { range: intensityRange, preservation: modePreservation, intensityLabel } = modeConfig;
+      
+      console.log(`[enhance-image] 🎯 Mode: ${recipeIntensityMode} | Intensity: ${intensityRange} | Preservation: ${(modePreservation * 100).toFixed(0)}%`);
+      
       // Build intelligent prompt for Gemini to generate 4 distinct enhancement prompts
       const promptGenSystemPrompt = `You are an expert AI image enhancement strategist. Your role is to analyze an image and create 4 INTELLIGENT IMPROVEMENT STRATEGIES (Alchemical Combinations) for an image editor AI (Nano Banana).
 
@@ -247,6 +258,9 @@ ${autoModeInstructions}
 ${enhancementMode !== 'auto' ? `- Mode Behavior: ${recipeIntensityMode === 'subtle' ? 'subtle, refined changes' : recipeIntensityMode === 'balanced' ? 'visible but natural improvements' : 'dramatic, bold transformations'}` : ''}
 - Original Score: ${scoreOriginal ? scoreOriginal.toFixed(1) + '/10' : 'Unknown'}
 - Language: ${language || 'fr'}
+
+**MODE INTENSITY: ${intensityRange} (${recipeIntensityMode})**
+All transformations must fall within this intensity range.
 
 **CONTEXTUAL PRIORITIES (Critical for your strategies):**
 - Preservation: ${(contextWeights.preservation * 100).toFixed(0)}% ${contextWeights.preservation >= 0.50 ? '(CRITICAL - preserve subject identity!)' : ''}
@@ -263,34 +277,56 @@ ${adviceCombinations.map((combo: any, idx: number) => `${idx + 1}. ${combo.label
 
 Each combination must be an **intelligent improvement strategy** that produces a **visually distinct result**.
 
-**CRITICAL RULES:**
-1. ✅ Each strategy must explore a **different improvement approach** to produce visually distinct results
-2. ✅ Combine complementary aspects intelligently based on the image's needs
-3. ✅ Adapt your strategies to the **specific image context** (category, scores, weights)
-4. ✅ Respect the **contextual priorities** (especially ${(contextWeights.preservation * 100).toFixed(0)}% Preservation)
-5. ✅ Apply the **${recipeIntensityMode} mode intensity** to the entire strategy
+**MANDATORY STRUCTURE FOR EACH STRATEGY:**
+- Strategy 1: PRIMARY AXIS = BACKGROUND (75-80% focus)
+- Strategy 2: PRIMARY AXIS = LIGHTING (75-80% focus)  
+- Strategy 3: PRIMARY AXIS = COLORS (75-80% focus)
+- Strategy 4: PRIMARY AXIS = SHARPNESS (75-80% focus)
 
-**EXAMPLES OF INTELLIGENT STRATEGIES:**
+**ADAPTATION RULES:**
+1. SELECT improvement aspects from AVAILABLE_ASPECTS that match the PRIMARY AXIS
+2. ADAPT aesthetic choices to: ${storedCategory}/${storedSubCategory}/${derivatives?.[0] || 'None'}
+3. RESPECT contextual priorities: Preservation ${(contextWeights.preservation * 100).toFixed(0)}%, Aesthetic ${(contextWeights.aesthetic * 100).toFixed(0)}%, Technical ${(contextWeights.technical * 100).toFixed(0)}%, Theme ${(contextWeights.theme * 100).toFixed(0)}%
+4. APPLY mode intensity: ${intensityRange} (${recipeIntensityMode})
 
-**Strategy 1: "Professional Cold Background + Studio Lighting"**
-- Combines: background_replacement (blue-grey gradient), lighting_adjustment (+35% exposure), contrast_enhancement (+30%), color_desaturation (-10%)
-- Approach: Creates a modern, corporate aesthetic with technical polish
-- Result: Cold, professional look with clean separation between subject and background
+**FORBIDDEN:**
+- DO NOT mix primary axes (e.g., Strategy 1 must NOT focus on lighting)
+- DO NOT use fixed aesthetic values (adapt to image context)
+- DO NOT generate similar strategies
 
-**Strategy 2: "Warm Storytelling Ambiance"**
-- Combines: background_warm_bokeh, color_temperature (+500K oranges), vibrance_boost (+35%), soft_light_diffusion
-- Approach: Enhances emotional warmth and narrative depth
-- Result: Warm, inviting mood with cinematic feel
+**STRUCTURE EXAMPLES (ADAPT AESTHETICS TO CONTEXT):**
 
-**Strategy 3: "Natural HDR Detail Enhancement"**
-- Combines: hdr_shadow_lift (+30%), highlight_recovery (-15%), texture_sharpness (+25%), facial_expression_enhancement
-- Approach: Reveals details while keeping natural look
-- Result: Rich details without artificial feel
+**Example 1 - BACKGROUND AXIS (75% focus):**
+Structure: 75% background manipulation + 20% subject integration + 5% final polish
+Adaptation: SELECT background style based on:
+- Portrait → Professional gradient OR natural bokeh
+- Product → Clean solid OR contextual scene
+- Landscape → Sky enhancement OR foreground depth
+Instructions: "[Select appropriate background technique] + Integrate subject harmoniously"
 
-**Strategy 4: "Bright High-Key Professional"**
-- Combines: background_pure_white, frontal_lighting (+40%), clarity_boost (+45%), overall_exposure (+25%)
-- Approach: Creates bright, optimistic LinkedIn-style portrait
-- Result: Ultra-clean, high-key professional headshot
+**Example 2 - LIGHTING AXIS (80% focus):**
+Structure: 80% lighting transformation + 15% contrast/shadows + 5% color temperature
+Adaptation: SELECT lighting style based on:
+- Portrait → Soft flattering OR dramatic cinematic
+- Product → Studio sharp OR natural warm
+- Landscape → Golden hour OR moody dramatic
+Instructions: "[Select appropriate lighting] + Enhance contrast naturally"
+
+**Example 3 - COLORS AXIS (75% focus):**
+Structure: 75% color/saturation adjustments + 20% temperature/tone + 5% vibrancy
+Adaptation: SELECT color approach based on:
+- Portrait → Natural skin tones OR creative grading
+- Product → Accurate colors OR enhanced appeal
+- Landscape → Natural saturation OR cinematic palette
+Instructions: "[Select appropriate color treatment] + Balance temperature naturally"
+
+**Example 4 - SHARPNESS AXIS (70% focus):**
+Structure: 70% detail/texture enhancement + 25% clarity/definition + 5% edge refinement
+Adaptation: SELECT sharpness level based on:
+- Portrait → Soft skin with sharp eyes OR overall crisp
+- Product → Ultra-sharp details
+- Landscape → Sharp foreground with depth
+Instructions: "[Select appropriate sharpness level] + Enhance details naturally"
 
 ---
 
@@ -298,18 +334,18 @@ Each combination must be an **intelligent improvement strategy** that produces a
 
 Apply the ${recipeIntensityMode} intensity **to your entire strategy** (not individual aspects):
 
-**Subtle Mode (Score 8.0-10.0):**
-- Percentages: 5-20%
+**Subtle Mode (${intensityRange} for subtle):**
+- Percentages: 15-30%
 - Terms: "légèrement", "subtilement", "raffiner doucement"
 - Keep refinements natural and delicate
 
-**Balanced Mode (Score 6.0-7.9):**
-- Percentages: 20-40%
+**Balanced Mode (${intensityRange} for balanced):**
+- Percentages: 35-60%
 - Terms: "améliorer", "optimiser", "ajuster visiblement"
 - Clear visible improvements without extremes
 
-**Intense Mode (Score 0.0-5.9):**
-- Percentages: 40-70%
+**Intense Mode (${intensityRange} for intense):**
+- Percentages: 60-85%
 - Terms: "transformer", "dramatiquement", "audacieusement"
 - Bold, dramatic transformations
 
@@ -323,37 +359,47 @@ Respond with a JSON object:
   ${enhancementMode === 'auto' ? '"chosenMode": "<subtle|balanced|intense>",\n  "autoModeReasoning": "<1 sentence>",\n  ' : ''}"strategies": [
     {
       "strategyIndex": 1,
-      "strategyName": "<Creative name describing the improvement approach>",
-      "improvementApproach": "<1 sentence: what this strategy aims to achieve>",
+      "primaryAxis": "BACKGROUND",
+      "primaryFocus": 75-80,
+      "strategyName": "<Creative name for BACKGROUND-focused approach>",
+      "improvementApproach": "<1 sentence: what this BACKGROUND strategy achieves>",
       "combinedAspects": [
-        "<aspect 1 from advice_combinations>",
-        "<aspect 2>",
-        "<aspect 3>",
-        "<aspect 4>",
-        "<aspect 5 (optional)>",
-        "<aspect 6 (optional)>"
+        "<background aspect 1 from advice_combinations>",
+        "<background aspect 2>",
+        "<integration aspect 3>",
+        "<polish aspect 4>"
       ],
-      "coherentPrompt": "<COMPLETE natural language instruction combining ALL aspects for Nano Banana, 3-5 sentences>"
+      "contextualReasoning": "<Why these aspects for THIS image context>",
+      "coherentPrompt": "<COMPLETE natural language instruction for Nano Banana, 3-5 sentences, 75-80% background focus>"
     },
     {
       "strategyIndex": 2,
-      "strategyName": "<Different approach>",
-      "improvementApproach": "<Different goal>",
+      "primaryAxis": "LIGHTING",
+      "primaryFocus": 75-80,
+      "strategyName": "<Creative name for LIGHTING-focused approach>",
+      "improvementApproach": "<1 sentence: what this LIGHTING strategy achieves>",
       "combinedAspects": [...],
+      "contextualReasoning": "<Why these aspects for THIS image context>",
       "coherentPrompt": "..."
     },
     {
       "strategyIndex": 3,
-      "strategyName": "<Another distinct approach>",
-      "improvementApproach": "<Another goal>",
+      "primaryAxis": "COLORS",
+      "primaryFocus": 75-80,
+      "strategyName": "<Creative name for COLORS-focused approach>",
+      "improvementApproach": "<1 sentence: what this COLORS strategy achieves>",
       "combinedAspects": [...],
+      "contextualReasoning": "<Why these aspects for THIS image context>",
       "coherentPrompt": "..."
     },
     {
       "strategyIndex": 4,
-      "strategyName": "<Final distinct approach>",
-      "improvementApproach": "<Final goal>",
+      "primaryAxis": "SHARPNESS",
+      "primaryFocus": 70-80,
+      "strategyName": "<Creative name for SHARPNESS-focused approach>",
+      "improvementApproach": "<1 sentence: what this SHARPNESS strategy achieves>",
       "combinedAspects": [...],
+      "contextualReasoning": "<Why these aspects for THIS image context>",
       "coherentPrompt": "..."
     }
   ]
@@ -362,13 +408,14 @@ Respond with a JSON object:
 **PROMPT WRITING GUIDELINES:**
 - Write in ${language || 'French'}
 - Be SPECIFIC with exact percentages and adjustments
-- Combine ALL 4-6 aspects naturally in 3-5 sentences
+- Each prompt must FOCUS 75-80% on its PRIMARY AXIS
+- Adapt aesthetic choices to ${storedCategory}/${storedSubCategory}/${derivatives?.[0] || 'None'}
 - Make aspects work together coherently (not random pile of changes)
 - If Preservation is ${(contextWeights.preservation * 100).toFixed(0)}%, explicitly mention preserving subject identity
-- Sound like instructing a skilled human photo editor
+- Apply mode intensity: ${intensityRange}
 
-**Example of a coherent combined prompt:**
-"Remplacer l'arrière-plan par un dégradé bleu-gris moderne et épuré (replacement 80%). Appliquer un éclairage de studio froid augmentant l'exposition de +35% avec contraste fort de +30%. Ajuster la température des couleurs vers le froid (+200K bleu) et désaturer légèrement de -10% pour une ambiance contemporaine. Accentuer la netteté du visage de +25% tout en préservant parfaitement les traits et l'expression naturelle. Priorité Preservation: ${(contextWeights.preservation * 100).toFixed(0)}%."
+**Example of PRIMARY AXIS focus:**
+"[BACKGROUND 75%] Remplacer l'arrière-plan par un dégradé bleu-gris moderne et épuré adapté au contexte ${storedCategory} (replacement 80%). [INTEGRATION 20%] Appliquer un léger éclairage de studio pour harmoniser le sujet avec le nouveau fond (+25% exposition). [POLISH 5%] Accentuer la netteté des contours pour une séparation nette (+15%). Priorité Preservation: ${(contextWeights.preservation * 100).toFixed(0)}%. Intensité: ${intensityRange}."
 `;
 
       console.log('[enhance-image] Calling Gemini to generate variant prompts...');
@@ -859,11 +906,37 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
         } else {
           console.log(`Subsequent iteration: generating up to 2 images with nano_banana...`);
           
-          // 🎯 TARGETED RE-ANALYSIS: Generate prompts based on adaptiveGoals
-          let targetedPrompts: string[] = [];
-          if (adaptiveGoals && adaptiveGoals.length > 0) {
-            console.log('[enhance-image] 🔄 Calling Gemini for TARGETED re-analysis...');
-            targetedPrompts = await generateTargetedImprovementPrompts(
+          // 🎯 P0: PHASE 2 - Retrieve selected recipe from history
+          const { data: historyData, error: historyError } = await supabase
+            .from('history')
+            .select('selected_recipe, enhancement_mode')
+            .eq('id', historyId)
+            .single();
+          
+          if (historyError) {
+            console.error('[enhance-image] ❌ Failed to retrieve history data:', historyError);
+          }
+          
+          let reinforcementPrompts: string[] = [];
+          
+          // 🎯 P0: Use reinforcement prompts if recipe exists, otherwise fallback to targeted
+          if (historyData?.selected_recipe && adaptiveGoals && adaptiveGoals.length > 0) {
+            console.log('[enhance-image] 🔄 Calling Gemini for VARIANT REINFORCEMENT...');
+            console.log(`[enhance-image] Selected variant PRIMARY AXIS: ${historyData.selected_recipe.primaryAxis}`);
+            
+            reinforcementPrompts = await generateReinforcementPrompts(
+              imageBase64,
+              historyData.selected_recipe,
+              adaptiveGoals,
+              contextWeights,
+              historyData.enhancement_mode || intensityMode, // P1: Propagate mode
+              LOVABLE_API_KEY,
+              language || 'fr'
+            );
+          } else if (adaptiveGoals && adaptiveGoals.length > 0) {
+            // Fallback to generic targeted prompts if no recipe
+            console.log('[enhance-image] 🔄 Calling Gemini for TARGETED re-analysis (no recipe found)...');
+            reinforcementPrompts = await generateTargetedImprovementPrompts(
               imageBase64,
               adaptiveGoals,
               contextWeights,
@@ -873,9 +946,9 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
             );
           }
           
-          // Use targeted prompts or fallback to fullPrompt
-          const promptsToUse = targetedPrompts.length > 0 ? targetedPrompts : [fullPrompt, fullPrompt];
-          console.log(`[enhance-image] Using ${targetedPrompts.length > 0 ? 'TARGETED' : 'GENERIC'} prompts for subsequent iteration`);
+          // Use reinforcement/targeted prompts or fallback to fullPrompt
+          const promptsToUse = reinforcementPrompts.length > 0 ? reinforcementPrompts : [fullPrompt, fullPrompt];
+          console.log(`[enhance-image] Using ${reinforcementPrompts.length > 0 ? (historyData?.selected_recipe ? 'REINFORCEMENT' : 'TARGETED') : 'GENERIC'} prompts for subsequent iteration`);
           
           // Generate up to 2 images using the prompts
           for (let i = 0; i < Math.min(promptsToUse.length, 2); i++) {

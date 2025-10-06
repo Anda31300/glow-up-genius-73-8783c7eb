@@ -123,6 +123,8 @@ function detectBreakthroughLevel(
 /**
  * Calcule un goal adaptatif intelligent pour un facteur donné
  * Avec intégration des zones colorées + exploration + confidence + anti-stagnation
+ * 
+ * @param selectedRecipe - P2: Recipe of selected variant (optional, used to adjust weights based on PRIMARY AXIS)
  */
 import { getContextualWeights } from './contextualWeights';
 
@@ -130,7 +132,8 @@ export function calculateAdaptiveGoal(
   history: ScoreHistory[],
   factor: 'theme' | 'technical' | 'aesthetic' | 'preservation',
   labels: { theme: string; technical: string; aesthetic: string; preservation: string },
-  context?: { category: string; subCategory: string; derivative?: string }
+  context?: { category: string; subCategory: string; derivative?: string },
+  selectedRecipe?: { primaryAxis: string; selectedAspects: string[]; mode: string }
 ): AdaptiveGoal {
   const scores = history.map(h => h[factor]);
   let current = scores[scores.length - 1];
@@ -160,8 +163,32 @@ export function calculateAdaptiveGoal(
   const color = colorMap[factor];
 
   // 🎯 Si contexte fourni, ajuster les priorités selon les poids contextuels
+  let contextWeights = context ? getContextualWeights(context) : { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
+  
+  // 🎯 P2: Si recette sélectionnée, ajuster les poids selon le PRIMARY AXIS
+  if (selectedRecipe) {
+    const axisToFactorMap: Record<string, Record<string, number>> = {
+      'BACKGROUND': { theme: 1.2, aesthetic: 1.3 },
+      'LIGHTING': { technical: 1.3, aesthetic: 1.2 },
+      'COLORS': { aesthetic: 1.4, theme: 1.1 },
+      'SHARPNESS': { technical: 1.4 }
+    };
+    
+    const adjustments = axisToFactorMap[selectedRecipe.primaryAxis] || {};
+    const factorAdjustment = adjustments[factor] || 1.0;
+    
+    if (factorAdjustment !== 1.0) {
+      console.log(`[AdaptiveGoal] 🎯 P2: Adjusting ${factor} weight by ${factorAdjustment}x due to PRIMARY AXIS ${selectedRecipe.primaryAxis}`);
+    }
+    
+    // Ajuster le poids contextuel
+    const originalWeight = contextWeights[factor];
+    contextWeights[factor] *= factorAdjustment;
+    
+    console.log(`[AdaptiveGoal] ${factor}: ${(originalWeight * 100).toFixed(0)}% → ${(contextWeights[factor] * 100).toFixed(0)}% (PRIMARY AXIS: ${selectedRecipe.primaryAxis})`);
+  }
+  
   if (context) {
-    const contextWeights = getContextualWeights(context);
     const factorWeight = contextWeights[factor];
     
     console.log(`[AdaptiveGoal] 📊 ${factor} weight in context ${context.category}/${context.subCategory}: ${(factorWeight * 100).toFixed(0)}%`);
