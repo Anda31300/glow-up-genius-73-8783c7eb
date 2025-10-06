@@ -742,10 +742,19 @@ export const EnhancementFlow = ({
                 });
                 const bestScore = Math.max(...allScores);
                 
-                console.log('[EnhancementFlow] Pre-calculated validation results:', {
+                console.log('[EnhancementFlow] ✅ Pre-calculated scores details:', {
+                  iterationCount,
+                  variantCount: tempImages.length,
+                  scores: tempImages.map((img, idx) => ({
+                    index: idx,
+                    final_score: img.scores?.final_score,
+                    theme: img.scores?.theme,
+                    technical: img.scores?.technical,
+                    aesthetic: img.scores?.aesthetic,
+                    preservation: img.scores?.preservation
+                  })),
                   currentScore,
-                  allScores,
-                  bestScore,
+                  bestNewScore: bestScore,
                   hasImprovement: bestScore > currentScore
                 });
                 
