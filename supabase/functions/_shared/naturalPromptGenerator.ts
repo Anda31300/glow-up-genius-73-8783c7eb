@@ -40,10 +40,14 @@ export function generateNaturalPrompt(
   const { primaryFocus, modeApplied, intensityDistribution, parameters } = recipe;
   
   // 🎯 P1: DYNAMIC PRESERVATION ADJUSTMENT
-  // Variant 1 (index 0) = safe (60% preservation)
-  // Variants 2-4 (index 1-3) = exploratory (42% preservation)
+  // Mode multiplier: Intense = plus créatif (0.65), Balanced/Subtle = standard (1.0)
+  const modeMultiplier = modeApplied === 'intense' ? 0.65 : 1.0;
+  
+  // Variant 1 (index 0) = safe (60% preservation base)
+  // Variants 2-4 (index 1-3) = exploratory (42% preservation base)
+  // En mode intense, ces valeurs deviennent ~39% (safe) et ~27.3% (exploratory)
   const preservationMultiplier = variantIndex === 0 ? 1.2 : 0.85;
-  const adjustedPreservation = recipe.weightDistribution.preservation * preservationMultiplier;
+  const adjustedPreservation = recipe.weightDistribution.preservation * preservationMultiplier * modeMultiplier;
   
   console.log(`[naturalPromptGenerator] Variant ${variantIndex + 1}: Preservation ${(adjustedPreservation * 100).toFixed(0)}% (${variantIndex === 0 ? 'SAFE' : 'EXPLORATORY'})`);
   
@@ -71,7 +75,7 @@ export function generateNaturalPrompt(
   const modeIntensityMap = {
     subtle: '15-30%',
     balanced: '35-60%',
-    intense: '60-85%'
+    intense: '75-95%' // ✅ Permet transformations radicales (coucher de soleil, etc.)
   };
   const intensityRange = modeIntensityMap[mode];
   
@@ -94,6 +98,25 @@ ${primaryFocus} transformations
 
 **MODE INTENSITY:**
 ${mode}: ${intensityRange}
+
+**MODE RULES:**
+${mode === 'intense' ? `🔥 MODE INTENSE:
+- You CAN change the time of day (midday → golden hour, sunset, blue hour, night)
+- You CAN make dramatic atmospheric transformations
+- You CAN subtly adjust body posture, facial angle, camera perspective, framing
+- You MUST preserve facial identity (person must be recognizable)
+- PRIORITY: Maximum visual impact and aesthetic appeal` 
+: mode === 'balanced' ? `⚖️ MODE BALANCED:
+- DO NOT change the time of day - keep the same general lighting atmosphere
+- You CAN enhance colors significantly (more vibrant, saturated, turquoise blues, lush greens)
+- You CAN improve lighting quality (softer shadows, better highlights)
+- You MUST preserve all geometric elements (posture, angle, framing stay identical)
+- PRIORITY: Natural but enhanced look`
+: `🌿 MODE SUBTLE:
+- Make minimal, refined adjustments only
+- Preserve all geometry and atmosphere
+- Focus on technical corrections (exposure, white balance, minor sharpness)
+- PRIORITY: Keep natural appearance`}
 
 INSTRUCTIONS DÉTAILLÉES:
 ${instructions.map((instr, i) => `${i + 1}. ${instr}`).join('\n')}
@@ -130,17 +153,17 @@ function generateAspectInstruction(
     
     'lighting_adjustment': (i, m) =>
       m === 'intense'
-        ? `Modifier drastiquement l'éclairage (${i}% d'intensité). Ajouter des sources lumineuses, créer des ombres marquées, utiliser un éclairage de studio.`
+        ? `Transform lighting dramatically (${i}% intensity). You have FULL PERMISSION to change the time of day (e.g., midday → golden hour, sunset, blue hour). Add light sources, create dramatic shadows, use studio lighting. PRIORITY: Visual impact and atmosphere transformation.`
         : m === 'balanced'
-        ? `Optimiser l'éclairage (${i}% d'intensité) pour équilibrer les zones sombres et claires, adoucir les ombres dures.`
-        : `Ajuster délicatement l'éclairage (${i}% d'intensité) pour une meilleure exposition sans changements marqués.`,
+        ? `Optimize lighting (${i}% intensity) to balance shadows and highlights, soften harsh shadows. DO NOT change the time of day - keep the same general lighting atmosphere but improve it.`
+        : `Gently adjust lighting (${i}% intensity) for better exposure without major changes.`,
     
     'color_adjustment': (i, m) =>
       m === 'intense'
-        ? `Transformer les couleurs de manière audacieuse (${i}% d'intensité). Saturer fortement, créer des contrastes chromatiques marqués.`
+        ? `Transform colors boldly (${i}% intensity). Highly saturate, create dramatic chromatic contrasts, shift color tones completely if needed.`
         : m === 'balanced'
-        ? `Rehausser les couleurs (${i}% d'intensité) pour un rendu plus vibrant tout en restant naturel.`
-        : `Affiner subtilement les couleurs (${i}% d'intensité) pour une palette harmonisée.`,
+        ? `Enhance colors significantly (${i}% intensity) for a vibrant but natural look. Make blues more turquoise, greens more lush, skin tones warmer. Keep the overall color atmosphere realistic - no dramatic color grading.`
+        : `Subtly refine colors (${i}% intensity) for a harmonized palette.`,
     
     'sharpness_enhancement': (i, m) =>
       m === 'intense'
@@ -184,9 +207,15 @@ function generatePreservationInstruction(
   
   if (category === 'Selfie/Portrait' || category === 'Couple/Group') {
     if (isHighPreservation) {
-      return `PRÉSERVATION IDENTITAIRE (PRIORITÉ MAXIMALE): Les traits du visage, l'expression, et l'identité de la personne doivent rester PARFAITEMENT reconnaissables. Ne JAMAIS modifier la structure faciale, la forme du visage, ou les caractéristiques distinctives.`;
+      return `IDENTITY PRESERVATION (HIGH PRIORITY): The person's face, expression, and identity must remain PERFECTLY recognizable. You MAY make subtle micro-adjustments to facial angle, body posture, or framing if it significantly enhances the image, but the person must be instantly recognizable.`;
     } else {
-      return `PRÉSERVATION IDENTITAIRE (PRIORITÉ MOYENNE): Les traits du visage et l'expression doivent rester reconnaissables. Accepter des variations esthétiques si elles améliorent significativement l'attrait visuel.`;
+      return `IDENTITY PRESERVATION (MEDIUM PRIORITY - CREATIVE FREEDOM): The person's identity must remain recognizable, but you have FULL PERMISSION to:
+- Adjust body posture subtly (or more if it dramatically improves the image)
+- Change facial angle slightly to find a more flattering perspective
+- Modify camera perspective (closer, further, different angle) for better composition
+- Improve framing and cropping for stronger visual impact
+- Make subtle refinements to facial features (smoother skin, better symmetry) while preserving identity
+PRIORITY: Visual impact and aesthetic appeal. Be bold but keep the person recognizable.`;
     }
   } else if (category === 'Product') {
     return `PRÉSERVATION PRODUIT: La forme, la couleur, la texture, et les détails du produit doivent rester identiques. Ne modifier QUE l'éclairage, l'arrière-plan, ou la présentation.`;
