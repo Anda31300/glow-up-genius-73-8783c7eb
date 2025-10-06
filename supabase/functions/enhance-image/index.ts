@@ -243,15 +243,26 @@ serve(async (req) => {
     let variantPrompts: string[] = [];
     let generatedStrategies: any[] = [];
     if (isFirstIteration) {
-      if (precomputedStrategies && Array.isArray(precomputedStrategies) && precomputedStrategies.length === 4) {
-        console.log('[enhance-image] ✅ Using PRECOMPUTED strategies from frontend (4 recipes)');
-        variantPrompts = precomputedStrategies;
-        generatedStrategies = precomputedStrategies.map((prompt, idx) => ({
-          strategyIndex: idx,
-          strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-          improvementApproach: prompt.substring(0, 100),
-          combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
-        }));
+    if (precomputedStrategies && Array.isArray(precomputedStrategies) && precomputedStrategies.length === 4) {
+      console.log('[enhance-image] ✅ Using PRECOMPUTED strategies from frontend (4 recipes)');
+      
+      // 🔧 PHASE 1: Handle both string and object types
+      variantPrompts = precomputedStrategies.map((strategy: any) => {
+        if (typeof strategy === 'string') return strategy;
+        if (typeof strategy === 'object' && strategy.prompt) return strategy.prompt;
+        return JSON.stringify(strategy);
+      });
+      
+      generatedStrategies = precomputedStrategies.map((strategy: any, idx: number) => ({
+        strategyIndex: idx,
+        strategyName: (typeof strategy === 'object' && strategy.label) 
+          ? strategy.label 
+          : adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
+        improvementApproach: typeof variantPrompts[idx] === 'string' 
+          ? variantPrompts[idx].substring(0, 100) 
+          : 'N/A',
+        combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+      }));
       } else {
         console.log('[enhance-image] ⚠️ No precomputed strategies, generating 4 alchemical recipes with Gemini...');
         try {
@@ -268,7 +279,12 @@ serve(async (req) => {
                   role: "user",
                   content: [
                     { type: "text", text: `Generate 4 distinct image enhancement recipes based on:\n\n${fullPrompt}\n\nReturn ONLY a JSON array of 4 strings, each being a complete prompt.` },
-                    { type: "image_url", image_url: { url: imageBase64 } }
+                    { 
+                      type: "image_url", 
+                      image_url: { 
+                        url: imageBase64.startsWith('data:') ? imageBase64 : `data:image/jpeg;base64,${imageBase64}` 
+                      } 
+                    }
                   ]
                 }
               ],

@@ -24,7 +24,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       after: portraitAfter,
       scoreBefore: 5.5,
       scoreAfter: 9.5,
-      improvements: ["Arrière-plan encombré → Bokeh professionnel", "Éclairage plat → Lumière directionnelle flatteuse", "Teint terne → Tons de peau vibrants et sains", "Détails flous → Netteté professionnelle parfaite"]
+      improvements: ["Bokeh pro (Arrière-plan)", "Lumière directionnelle (+20%)", "Teint vibrant (+15%)", "Netteté chirurgicale"]
     },
     {
       id: 2,
@@ -35,7 +35,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       after: landscapeAfter,
       scoreBefore: 5.0,
       scoreAfter: 9.5,
-      improvements: ["Ciel gris terne → Golden hour dramatique", "Couleurs fades → Saturation vibrante professionnelle", "Avant-plan encombré → Composition épurée", "Contraste faible → Dynamique spectaculaire"]
+      improvements: ["Golden hour dramatique (+30%)", "Saturation vibrante (+25%)", "Composition épurée", "Contraste spectaculaire"]
     },
     {
       id: 3,
@@ -46,13 +46,13 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
       after: productAfter,
       scoreBefore: 4.5,
       scoreAfter: 9.5,
-      improvements: ["Surface désordonnée → Fond blanc premium", "Éclairage amateur → Studio professionnel", "Ombres indésirables → Ombres parfaites", "Apparence ordinaire → Produit luxueux et désirable"]
+      improvements: ["Fond blanc premium", "Studio professionnel (+35%)", "Ombres parfaites", "Rendu luxueux"]
     }
   ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold flex items-center gap-2">
             <Star className="w-6 h-6 text-primary" />
@@ -84,7 +84,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
                   <p className="text-sm font-medium text-muted-foreground">
                     Avant (Score: {example.scoreBefore}/10)
                   </p>
-                  <div className="relative aspect-video rounded-lg overflow-hidden border-2 border-border">
+                  <div className="relative aspect-square rounded-lg overflow-hidden border-2 border-border">
                     <img 
                       src={example.before} 
                       alt={`${example.category} avant`}
@@ -94,10 +94,15 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-primary">
-                    Après amélioration AI (Score: {example.scoreAfter}/10)
-                  </p>
-                  <div className="relative aspect-video rounded-lg overflow-hidden border-2 border-primary shadow-coral">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium text-primary">
+                      Après amélioration AI
+                    </p>
+                    <span className="text-xs font-bold bg-primary/10 text-primary px-2 py-1 rounded">
+                      +{(example.scoreAfter - example.scoreBefore).toFixed(1)} pts
+                    </span>
+                  </div>
+                  <div className="relative aspect-square rounded-lg overflow-hidden border-2 border-primary shadow-coral">
                     <img 
                       src={example.after} 
                       alt={`${example.category} après`}

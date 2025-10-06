@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2, TrendingDown, Minus } from "lucide-react";
+import { Loader2, TrendingDown, Minus, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
@@ -185,6 +185,42 @@ export const EnhancementFlow = ({
       }
     }
   }, [autoStart, hasRequiredProps, enhancementMode]);
+
+  // 🔄 PHASE 3: State persistence - Save state
+  useEffect(() => {
+    if (historyId && iterationCount > 0) {
+      const stateSnapshot = {
+        historyId,
+        iterationCount,
+        enhancedImages,
+        variantScores: Array.from(variantScores.entries()),
+        selectedImage,
+        currentScore,
+        timestamp: Date.now()
+      };
+      localStorage.setItem(`enhancement_state_${historyId}`, JSON.stringify(stateSnapshot));
+    }
+  }, [iterationCount, enhancedImages, selectedImage, historyId, variantScores, currentScore]);
+
+  // 🔄 PHASE 3: State persistence - Restore state on mount
+  useEffect(() => {
+    const savedState = localStorage.getItem(`enhancement_state_${historyId}`);
+    if (savedState) {
+      try {
+        const state = JSON.parse(savedState);
+        if (Date.now() - state.timestamp < 30 * 60 * 1000) {
+          setIterationCount(state.iterationCount);
+          setEnhancedImages(state.enhancedImages);
+          setVariantScores(new Map(state.variantScores));
+          setSelectedImage(state.selectedImage);
+          setCurrentScore(state.currentScore);
+          toast.success('État précédent restauré');
+        }
+      } catch (e) {
+        console.error('Error restoring state:', e);
+      }
+    }
+  }, [historyId]);
 
   // Initialize currentStrategies from preloaded dynamicStrategies or fetch them
   useEffect(() => {

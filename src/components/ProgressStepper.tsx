@@ -5,9 +5,10 @@ import { cn } from '@/lib/utils';
 
 interface ProgressStepperProps {
   currentStep: 1 | 2 | 3 | 4 | 5;
+  onStepClick?: (step: number) => void;
 }
 
-const ProgressStepper = React.memo(({ currentStep }: ProgressStepperProps) => {
+const ProgressStepper = React.memo(({ currentStep, onStepClick }: ProgressStepperProps) => {
   const { t } = useLanguage();
 
   const steps = [
@@ -37,12 +38,14 @@ const ProgressStepper = React.memo(({ currentStep }: ProgressStepperProps) => {
           return (
             <div key={step.number} className="flex flex-col items-center gap-2 flex-1">
               <div
+                onClick={() => onStepClick?.(step.number)}
                 className={cn(
                   "w-10 h-10 rounded-full border-2 flex items-center justify-center transition-all duration-300",
                   "relative z-10",
                   isPast && "bg-primary border-primary",
                   isActive && "bg-primary border-primary scale-110 shadow-lg shadow-primary/30",
-                  isFuture && "bg-background border-muted-foreground/30"
+                  isFuture && "bg-background border-muted-foreground/30",
+                  onStepClick && (isPast || isActive) && "cursor-pointer hover:scale-105"
                 )}
               >
                 {isPast ? (

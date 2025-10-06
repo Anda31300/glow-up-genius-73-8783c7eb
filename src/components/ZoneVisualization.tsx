@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { AdaptiveGoal, detectZone, getZoneInfo } from "@/lib/adaptivePrompts";
 import { TrendingUp, Target, Award } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { cn } from "@/lib/utils";
 
 interface ZoneVisualizationProps {
   currentScore: number;
@@ -140,13 +141,26 @@ export const ZoneVisualization = ({
           </div>
           
           {/* Repères numériques pour lecture précise */}
-          <div className="absolute -bottom-6 inset-x-0 flex justify-between text-[10px] text-muted-foreground font-medium px-0.5">
-            <span>0</span>
-            <span style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>5.0</span>
-            <span style={{ position: 'absolute', left: '65%', transform: 'translateX(-50%)' }}>6.5</span>
-            <span style={{ position: 'absolute', left: '80%', transform: 'translateX(-50%)' }}>8.0</span>
-            <span style={{ position: 'absolute', left: '95%', transform: 'translateX(-50%)' }}>9.5</span>
-            <span>10</span>
+          <div className="absolute -bottom-6 inset-x-0 flex justify-between text-[10px] font-medium px-0.5">
+            {[0, 5.0, 6.5, 8.0, 9.5, 10].map((value, idx) => {
+              const isInZone = currentScore >= value && currentScore < (idx < 5 ? [0, 5.0, 6.5, 8.0, 9.5, 10][idx + 1] : 11);
+              return (
+                <span 
+                  key={value}
+                  className={cn(
+                    "transition-all duration-300",
+                    isInZone ? "text-primary font-bold scale-110" : "text-muted-foreground"
+                  )}
+                  style={idx > 0 && idx < 5 ? { 
+                    position: 'absolute', 
+                    left: `${(value / 10) * 100}%`, 
+                    transform: 'translateX(-50%)' 
+                  } : {}}
+                >
+                  {value === 0 ? '0' : value === 10 ? '10' : value.toFixed(1)}
+                </span>
+              );
+            })}
           </div>
           
           {/* Curseur de score actuel */}
@@ -157,17 +171,21 @@ export const ZoneVisualization = ({
             <div className={`absolute -top-0.5 -left-1.5 w-3 h-3 ${cursorColor} rounded-full border-2 border-background shadow-lg`} />
           </div>
 
-          {/* Marqueur de cible dynamique 🎯 */}
+          {/* Marqueur de cible dynamique 🎯 - Minimaliste */}
           <div 
-            className="absolute top-0 bottom-0 w-0.5 bg-black dark:bg-white shadow-md z-10"
+            className="absolute top-0 bottom-0 flex items-center z-10"
             style={{ left: `${(targetScore / 10) * 100}%` }}
           >
-            <div className="absolute -top-8 left-1/2 -translate-x-1/2 flex flex-col items-center">
-              <span className="text-2xl mb-0.5">🎯</span>
-              <span className="text-xs font-bold text-foreground bg-background/90 px-1.5 py-0.5 rounded border border-border/30 whitespace-nowrap">
-                {targetScore.toFixed(1)}
-              </span>
-            </div>
+            {/* Ligne fine semi-transparente */}
+            <div className="w-0.5 h-full bg-gradient-to-b from-transparent via-foreground/60 to-transparent" />
+            
+            {/* Emoji cible flottante */}
+            <span 
+              className="absolute -top-6 -left-2 text-lg filter drop-shadow-lg"
+              style={{ textShadow: '0 0 4px rgba(0,0,0,0.3)' }}
+            >
+              🎯
+            </span>
           </div>
         </div>
         

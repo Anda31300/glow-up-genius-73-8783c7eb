@@ -21,9 +21,9 @@ export const translations = {
     hero: {
       badge: 'Powered by AI',
       title: 'Your',
-      titleHighlight: 'AI Image Coach',
+      titleHighlight: 'AI Image Alchemy',
       titleLine2: '& One-Tap Enhancer',
-      subtitle: 'Get instant AI-powered ratings, personalized tips, and magical one-tap enhancements for any image',
+      subtitle: 'Transform any image into a masterpiece in 4 taps—surgical precision, breathtaking results',
       startButton: 'Start Rating Now',
       examplesButton: 'View Examples',
       features: {
@@ -381,9 +381,9 @@ export const translations = {
     hero: {
       badge: 'Propulsé par IA',
       title: 'Votre',
-      titleHighlight: 'Coach Image IA',
+      titleHighlight: 'Alchimie d\'Image IA',
       titleLine2: '& Amélioration en Un Clic',
-      subtitle: 'Obtenez des notes instantanées, des conseils personnalisés et des améliorations magiques en un clic pour toute image',
+      subtitle: 'Transformez toute image en chef-d\'œuvre en 4 clics—précision chirurgicale, résultats époustouflants',
       startButton: 'Commencer Maintenant',
       examplesButton: 'Voir les Exemples',
       features: {

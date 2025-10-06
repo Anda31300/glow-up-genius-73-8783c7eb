@@ -11,7 +11,7 @@ const HeroSection = () => {
   const [showExamples, setShowExamples] = useState(false);
   
   return (
-    <section className="relative min-h-[70vh] flex flex-col items-center justify-center px-4 py-16 overflow-hidden">
+    <section className="relative min-h-[60vh] flex flex-col items-center justify-center px-4 py-8 overflow-hidden">
       {/* Gradient background */}
       <div className="absolute inset-0 gradient-hero opacity-10" />
       
@@ -55,8 +55,21 @@ const HeroSection = () => {
           </Button>
         </div>
         
+        {/* Process Steps - Minimalist */}
+        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6 flex-wrap">
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">1. Upload</span>
+          <ArrowRight className="w-3 h-3" />
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">2. Analyse</span>
+          <ArrowRight className="w-3 h-3" />
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">3. 4 Variantes</span>
+          <ArrowRight className="w-3 h-3" />
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">4. Itération</span>
+          <ArrowRight className="w-3 h-3" />
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">5. Validation</span>
+        </div>
+        
         {/* Features grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6">
           {[
             {
               icon: Sparkles,
@@ -78,10 +91,10 @@ const HeroSection = () => {
             return (
               <div 
                 key={index}
-                className="p-6 rounded-2xl gradient-card shadow-elegant transition-smooth hover:shadow-coral hover:scale-105"
+                className="p-4 rounded-2xl gradient-card shadow-elegant transition-smooth hover:shadow-coral hover:scale-105"
               >
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mb-4 mx-auto">
-                  <Icon className="w-6 h-6 text-primary" />
+                <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center mb-3 mx-auto">
+                  <Icon className="w-5 h-5 text-primary" />
                 </div>
                 <h3 className="font-semibold text-lg mb-2">{feature.title}</h3>
                 <p className="text-sm text-muted-foreground">{feature.description}</p>
