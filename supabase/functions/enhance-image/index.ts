@@ -775,8 +775,13 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
     const originalImageBase64 = imageBase64;
     console.log('[enhance-image] Original image prepared for instant scoring');
 
-    // Start generation in background
-    EdgeRuntime.waitUntil((async () => {
+    // Detect EdgeRuntime.waitUntil support
+    const hasEdgeWaitUntil = typeof EdgeRuntime !== 'undefined' && typeof EdgeRuntime.waitUntil === 'function';
+    console.log('[enhance-image] Background support:', { hasEdgeWaitUntil });
+
+    // Start generation in background - hybrid approach
+    const generationTask = (async () => {
+      console.log('[enhance-image] ▶️ Starting background generation task...');
       try {
         const globalStartTime = Date.now();
         const MAX_RUN_MS = isFirstIteration ? 70000 : 50000; // 70s première itération, 50s ensuite
@@ -1157,7 +1162,19 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
           console.error("[Stream] Error closing writer after error:", closeErr);
         }
       }
-    })());
+    })();
+
+    // Use EdgeRuntime.waitUntil if available, otherwise task runs directly
+    if (hasEdgeWaitUntil) {
+      try {
+        EdgeRuntime.waitUntil(generationTask);
+        console.log('[enhance-image] ✅ Background task registered with EdgeRuntime.waitUntil');
+      } catch (e) {
+        console.warn('[enhance-image] ⚠️ waitUntil failed, task running without it:', e);
+      }
+    } else {
+      console.log('[enhance-image] ℹ️ EdgeRuntime.waitUntil not available, task running directly');
+    }
 
     // Return SSE stream
     return new Response(stream.readable, {
