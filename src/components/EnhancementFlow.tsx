@@ -1003,6 +1003,35 @@ export const EnhancementFlow = ({
 
       const newIteration = iterationCount + 1;
 
+      // 🎯 P0-1: SAVE SELECTED RECIPE to database
+      const strategy = currentStrategies?.[variantIndex];
+      if (strategy) {
+        const selectedRecipe = {
+          primaryAxis: strategy.primaryAxis || strategy.strategyName || 'unknown',
+          selectedAspects: strategy.combinedAspects || strategy.aspects || [],
+          mode: enhancementMode || 'balanced',
+          intensityRange: enhancementMode === 'subtle' ? '15-30%' : enhancementMode === 'intense' ? '60-85%' : '35-60%',
+          preservationLevel: variantIndex === 0 ? 60 : 42
+        };
+        
+        console.log('[EnhancementFlow] 💾 Saving selected recipe:', selectedRecipe);
+        
+        const { error: recipeError } = await supabase
+          .from('history')
+          .update({ selected_recipe: selectedRecipe })
+          .eq('id', historyId);
+        
+        if (recipeError) {
+          console.error('[EnhancementFlow] ❌ Failed to save selected recipe:', recipeError);
+          toast.error(language === 'fr' 
+            ? 'Erreur lors de la sauvegarde de la stratégie' 
+            : 'Failed to save strategy'
+          );
+        } else {
+          console.log('[EnhancementFlow] ✅ Selected recipe saved successfully');
+        }
+      }
+
       // Sauvegarder les scores actuels avant de les mettre à jour
       setPreviousTheme(currentTheme);
       setPreviousTechnical(currentTechnical);

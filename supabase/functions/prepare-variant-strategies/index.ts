@@ -230,6 +230,38 @@ Respond with a JSON object:
 
     const parsed = JSON.parse(generatedPrompts);
     
+    // 🎯 P2-6: VALIDATE GEMINI OUTPUT
+    const strategies = parsed.strategies;
+    
+    if (!Array.isArray(strategies)) {
+      console.error('[prepare-variant-strategies] ❌ Invalid Gemini response: strategies is not an array');
+      throw new Error('Gemini did not return a valid strategies array');
+    }
+    
+    if (strategies.length !== 4) {
+      console.error(`[prepare-variant-strategies] ❌ Gemini returned ${strategies.length} strategies instead of 4`);
+      throw new Error(`Expected 4 strategies but received ${strategies.length}`);
+    }
+    
+    // Validate each strategy has required fields
+    const requiredFields = ['strategyIndex', 'strategyName', 'improvementApproach', 'combinedAspects', 'coherentPrompt'];
+    for (let i = 0; i < strategies.length; i++) {
+      const strategy = strategies[i];
+      for (const field of requiredFields) {
+        if (!strategy[field]) {
+          console.error(`[prepare-variant-strategies] ❌ Strategy ${i + 1} missing required field: ${field}`);
+          throw new Error(`Strategy ${i + 1} is missing required field: ${field}`);
+        }
+      }
+      
+      if (!Array.isArray(strategy.combinedAspects) || strategy.combinedAspects.length === 0) {
+        console.error(`[prepare-variant-strategies] ❌ Strategy ${i + 1} has invalid combinedAspects`);
+        throw new Error(`Strategy ${i + 1} has invalid combinedAspects array`);
+      }
+    }
+    
+    console.log('[prepare-variant-strategies] ✅ Validation passed: 4 valid strategies');
+    
     // If auto mode, include chosen mode in response
     const response: any = {
       strategies: parsed.strategies

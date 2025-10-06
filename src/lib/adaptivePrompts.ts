@@ -3,6 +3,8 @@
 // Avec zones colorées + ajustements scientifiques
 // ============================================
 
+import { getContextualWeights } from '../supabase/functions/_shared/contextualWeights';
+
 export interface ScoreWithConfidence {
   value: number;
   confidence?: number; // 0-1, défaut 0.8
@@ -126,7 +128,6 @@ function detectBreakthroughLevel(
  * 
  * @param selectedRecipe - P2: Recipe of selected variant (optional, used to adjust weights based on PRIMARY AXIS)
  */
-import { getContextualWeights } from './contextualWeights';
 
 export function calculateAdaptiveGoal(
   history: ScoreHistory[],

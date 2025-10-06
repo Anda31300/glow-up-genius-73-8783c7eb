@@ -1,21 +1,34 @@
 /**
  * NATURAL PROMPT GENERATOR
  * 
- * Translates AlchemicalCombination recipes into natural language prompts
+ * Translates enhancement strategies into natural language prompts
  * for Nano Banana (Gemini 2.5 Flash Image Preview) that understands
  * creative instructions, not technical parameters.
  */
 
-import type { AlchemicalCombination } from "./alchemyEngine.ts";
-
 /**
- * Convert an AlchemicalCombination into a natural language prompt
+ * Convert a strategy into a natural language prompt
  * that Nano Banana can understand and execute
  * 
  * @param variantIndex - 0 = safe variant (60% preservation), 1-3 = exploratory (42% preservation)
  */
 export function generateNaturalPrompt(
-  recipe: AlchemicalCombination,
+  recipe: {
+    primaryFocus: string;
+    label: string;
+    description: string;
+    parameters?: any;
+    intensityDistribution: Record<string, number>;
+    weightDistribution: {
+      preservation: number;
+      aesthetic: number;
+      technical: number;
+      theme: number;
+    };
+    coherenceScore: number;
+    modeApplied: 'subtle' | 'balanced' | 'intense';
+    globalIntensityLevel: number;
+  },
   context: {
     category: string;
     subCategory: string;
@@ -39,12 +52,12 @@ export function generateNaturalPrompt(
   
   // Sort aspects by intensity (highest first)
   const sortedAspects = Object.entries(intensityDistribution)
-    .sort(([, a], [, b]) => b - a)
+    .sort(([, a], [, b]) => (b as number) - (a as number))
     .slice(0, 3); // Top 3 aspects
   
   // Generate natural instructions for each aspect
   for (const [aspect, intensity] of sortedAspects) {
-    const instruction = generateAspectInstruction(aspect, intensity, modeApplied, parameters);
+    const instruction = generateAspectInstruction(aspect, intensity as number, modeApplied, parameters);
     if (instruction) instructions.push(instruction);
   }
   

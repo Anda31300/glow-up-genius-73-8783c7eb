@@ -644,8 +644,11 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
       promptToUse: string, // 🎯 NEW: Accept custom prompt
       maxRetries: number = 1,
       useSafePrompt: boolean = false,
-      globalStartTime: number = Date.now()
+      globalStartTime: number = Date.now(),
+      variantIndex: number = 0 // 🎯 P0-2: Accept variantIndex for dynamic preservation
     ): Promise<{ name: string; imageUrl: string; model: string } | null> => {
+      
+      console.log(`[generateSingleImageWithPrompt] Using variantIndex=${variantIndex} for preservation adjustment`);
       
       for (let retry = 0; retry <= maxRetries; retry++) {
         if (retry > 0) {
@@ -856,9 +859,10 @@ Theme Relevance: ${(adjustedWeights.theme * 100).toFixed(0)}% priority
             
             const variantPrompt = variantPrompts[i - 1]; // Use distinct prompt for each variant
             const aspectLabel = adviceCombinations[i - 1]?.label || `Variant ${i}`;
-            console.log(`[enhance-image] 🚀 Generating variant ${i}/4: ${aspectLabel}`);
+            const variantIndex = i - 1; // 🎯 P0-2: Pass variantIndex (0-3) for dynamic preservation
+            console.log(`[enhance-image] 🚀 Generating variant ${i}/4: ${aspectLabel} (variantIndex=${variantIndex})`);
             
-            const result = await generateSingleImageWithPrompt('nano_banana', i, variantPrompt, 1, false, globalStartTime);
+            const result = await generateSingleImageWithPrompt('nano_banana', i, variantPrompt, 1, false, globalStartTime, variantIndex);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
