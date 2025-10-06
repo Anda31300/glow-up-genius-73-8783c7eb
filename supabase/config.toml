@@ -1,13 +1,10 @@
 project_id = "ckqnnzdwjujgiotknmsg"
 
 [functions.analyze-image]
-verify_jwt = false
+verify_jwt = true
 
 [functions.diagnose-focus]
-verify_jwt = false
-
-[functions.init-admin]
-verify_jwt = false
+verify_jwt = true
 
 [functions.enhance-image]
 verify_jwt = true
@@ -22,7 +19,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.validate-improvements]
-verify_jwt = false
+verify_jwt = true
 
 [functions.refund-credits]
 verify_jwt = true

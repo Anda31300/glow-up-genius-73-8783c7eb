@@ -15,9 +15,20 @@ export const RedeemCodeCard = () => {
   const [loadingGift, setLoadingGift] = useState(false);
   const [loadingPromo, setLoadingPromo] = useState(false);
 
+  // Gift card format: GIFT-XXXX-XXXX
+  const GIFT_CARD_PATTERN = /^GIFT-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  const PROMO_CODE_PATTERN = /^[A-Z0-9]{4,20}$/;
+
   const handleRedeemGift = async () => {
-    if (!giftCode.trim()) {
+    const trimmedCode = giftCode.trim().toUpperCase();
+    
+    if (!trimmedCode) {
       toast.error("Veuillez entrer un code cadeau");
+      return;
+    }
+
+    if (!GIFT_CARD_PATTERN.test(trimmedCode)) {
+      toast.error("Format de code invalide. Format attendu: GIFT-XXXX-XXXX");
       return;
     }
 
@@ -27,7 +38,7 @@ export const RedeemCodeCard = () => {
       const { data: giftCard, error: findError } = await supabase
         .from('gift_cards')
         .select('*')
-        .eq('code', giftCode.toUpperCase())
+        .eq('code', trimmedCode)
         .single();
 
       if (findError || !giftCard) {
@@ -86,8 +97,15 @@ export const RedeemCodeCard = () => {
   };
 
   const handleRedeemPromo = async () => {
-    if (!promoCode.trim()) {
+    const trimmedCode = promoCode.trim().toUpperCase();
+    
+    if (!trimmedCode) {
       toast.error("Veuillez entrer un code promo");
+      return;
+    }
+
+    if (!PROMO_CODE_PATTERN.test(trimmedCode)) {
+      toast.error("Format de code promo invalide");
       return;
     }
 
@@ -96,7 +114,7 @@ export const RedeemCodeCard = () => {
       const { data: promo, error: findError } = await supabase
         .from('promo_codes')
         .select('*')
-        .eq('code', promoCode.toUpperCase())
+        .eq('code', trimmedCode)
         .single();
 
       if (findError || !promo) {

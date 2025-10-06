@@ -17,12 +17,10 @@ import AdminDiagnostics from "./pages/AdminDiagnostics";
 import BeforeAfter from "./pages/BeforeAfter";
 import Enhance from "./pages/Enhance";
 import NotFound from "./pages/NotFound";
-import { useInitAdmin } from "./hooks/useInitAdmin";
 
 const queryClient = new QueryClient();
 
 const App = () => {
-  useInitAdmin();
   const { backendUp } = useBackendStatus();
   
   return (
