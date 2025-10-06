@@ -555,6 +555,50 @@ export const EnhancementFlow = ({
         }
       }
 
+      // 🎯 FIX RACE CONDITION: Si première itération et pas de stratégies, les charger de manière synchrone
+      if (isFirstIteration && currentStrategies.length !== 4 && historyId) {
+        console.log('[EnhancementFlow] ⚠️ Race condition detected - fetching strategies synchronously before enhance-image');
+        try {
+          const modeToSend = initialEnhancementMode || enhancementMode || activeMode || 'auto';
+          const { data, error } = await supabase.functions.invoke('prepare-variant-strategies', {
+            body: {
+              historyId,
+              category,
+              subCategory,
+              derivatives: derivatives || [],
+              enhancementMode: modeToSend,
+              language
+            }
+          });
+
+          if (!error && data?.strategies && data.strategies.length === 4) {
+            console.log('[EnhancementFlow] ✅ Synchronously loaded 4 strategies before enhance-image');
+            setCurrentStrategies(data.strategies);
+            
+            if (data.chosenMode && data.autoModeReasoning) {
+              setAutoModeInfo({
+                chosenMode: data.chosenMode,
+                reasoning: data.autoModeReasoning
+              });
+            }
+          } else {
+            console.warn('[EnhancementFlow] ⚠️ Synchronous strategy fetch failed, using adviceCombinations fallback');
+            if (adviceCombinations && adviceCombinations.length > 0) {
+              const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
+                strategyIndex: idx + 1,
+                strategyName: combo.label || `Combinaison ${idx + 1}`,
+                improvementApproach: combo.description || 'Amélioration ciblée',
+                combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
+                coherentPrompt: combo.description || ''
+              }));
+              setCurrentStrategies(mappedStrategies);
+            }
+          }
+        } catch (error) {
+          console.error('[EnhancementFlow] Synchronous strategy fetch error:', error);
+        }
+      }
+
       const { data: { session } } = await supabase.auth.getSession();
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
@@ -745,10 +789,16 @@ export const EnhancementFlow = ({
               setEnhancedImages(tempImages);
               setAllGeneratedImages(prev => [...prev, ...tempImages]);
               
-              // 🎨 Persist strategies from complete event (if present)
+              // 🎨 FIX: Only set strategies from complete if we don't already have rich ones
               if (data.strategies && data.strategies.length > 0) {
                 console.log('[EnhancementFlow] Strategies from complete event:', data.strategies);
-                setCurrentStrategies(data.strategies);
+                // Only overwrite if currentStrategies is empty (avoid overwriting rich precomputed strategies)
+                if (currentStrategies.length === 0) {
+                  console.log('[EnhancementFlow] Using strategies from complete (no existing strategies)');
+                  setCurrentStrategies(data.strategies);
+                } else {
+                  console.log('[EnhancementFlow] Keeping existing rich strategies (not overwriting from complete)');
+                }
               }
               
               // 🎯 FIX: Auto-redirect to "Combis" tab when variants are ready

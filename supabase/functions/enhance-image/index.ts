@@ -268,7 +268,10 @@ serve(async (req) => {
           ? strategy.combinedAspects.map((asp: any) => 
               typeof asp === 'string' ? asp : (asp.aspect || 'enhancement')
             )
-          : [adviceCombinations[idx]?.aspect || 'general']
+          : [adviceCombinations[idx]?.aspect || 'general'],
+        coherentPrompt: (typeof strategy === 'object' && strategy.coherentPrompt) 
+          ? strategy.coherentPrompt 
+          : variantPrompts[idx] || fullPrompt
       }));
       } else {
         console.log('[enhance-image] ⚠️ No precomputed strategies, generating 4 alchemical recipes with Gemini...');
@@ -314,7 +317,8 @@ serve(async (req) => {
               strategyIndex: idx,
               strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
               improvementApproach: prompt.substring(0, 100),
-              combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+              combinedAspects: [adviceCombinations[idx]?.aspect || 'general'],
+              coherentPrompt: prompt
             }));
             console.log('[enhance-image] ✅ Generated 4 variant prompts via Gemini');
           } else {
@@ -323,8 +327,9 @@ serve(async (req) => {
             generatedStrategies = variantPrompts.map((prompt, idx) => ({
               strategyIndex: idx,
               strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-              improvementApproach: 'Fallback strategy',
-              combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+              improvementApproach: fullPrompt.substring(0, 100),
+              combinedAspects: [adviceCombinations[idx]?.aspect || 'general'],
+              coherentPrompt: fullPrompt
             }));
           }
         } catch (error) {
@@ -333,8 +338,9 @@ serve(async (req) => {
           generatedStrategies = variantPrompts.map((prompt, idx) => ({
             strategyIndex: idx,
             strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-            improvementApproach: 'Fallback strategy',
-            combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+            improvementApproach: fullPrompt.substring(0, 100),
+            combinedAspects: [adviceCombinations[idx]?.aspect || 'general'],
+            coherentPrompt: fullPrompt
           }));
         }
       }
@@ -948,7 +954,8 @@ Focus on technical polish, not transformation.`;
             strategyIndex: s.strategyIndex,
             name: s.strategyName,
             approach: s.improvementApproach,
-            aspects: s.combinedAspects
+            aspects: s.combinedAspects,
+            coherentPrompt: s.coherentPrompt
           })) : undefined
         })}\n\n`));
         
