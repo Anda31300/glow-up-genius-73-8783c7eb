@@ -730,11 +730,22 @@ export const EnhancementFlow = ({
               if (hasPreCalculatedScores) {
                 console.log('[EnhancementFlow] ✅ Scores already included from backend');
                 
-                // Extraire les scores pré-calculés
-                const scoreMap = new Map<number, any>(
-                  tempImages.map((img: any, idx: number) => [idx, img.scores] as [number, any])
-                );
+                // 🆕 EXTRACTION DES SCORES PRÉ-CALCULÉS avec logs détaillés
+                const scoreMap = new Map<number, any>();
+                tempImages.forEach((img: any, idx: number) => {
+                  if (img.scores) {
+                    scoreMap.set(idx, img.scores);
+                    console.log(`[EnhancementFlow] 📊 Score extracted for variant ${idx}:`, {
+                      final_score: img.scores.final_score,
+                      theme: img.scores.theme,
+                      technical: img.scores.technical,
+                      aesthetic: img.scores.aesthetic,
+                      preservation: img.scores.preservation
+                    });
+                  }
+                });
                 setVariantScores(scoreMap);
+                console.log('[EnhancementFlow] ✅ Scores map updated with', scoreMap.size, 'variants');
                 
                 // Validation immédiate
                 const allScores = tempImages.map((img: any) => {
