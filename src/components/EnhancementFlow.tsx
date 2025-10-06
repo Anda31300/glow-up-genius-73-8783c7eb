@@ -2052,21 +2052,28 @@ export const EnhancementFlow = ({
                                 {language === 'fr' ? `Stratégie ${strategy.strategyIndex || idx + 1}` : `Strategy ${strategy.strategyIndex || idx + 1}`}: {strategy.strategyName || strategy.name || `Combinaison ${idx + 1}`}
                               </h4>
                               <p className="text-xs text-muted-foreground">
-                                {strategy.improvementApproach || strategy.approach || ''}
+                                {strategy.improvementApproach || strategy.approach || 
+                                  (strategy.coherentPrompt ? strategy.coherentPrompt.substring(0, 100) + '...' : 'Amélioration ciblée')}
                               </p>
                             </div>
                           </div>
                           
                           {/* ✅ Display ALL aspects (not limited to 4) */}
                           <div className="flex flex-wrap gap-1.5 mt-2">
-                            {(strategy.combinedAspects || strategy.aspects || []).map((aspect: any, aspectIdx: number) => (
-                              <span 
-                                key={aspectIdx}
-                                className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
-                              >
-                                {typeof aspect === 'string' ? aspect : aspect.aspect || 'enhancement'}
-                              </span>
-                            ))}
+                            {(strategy.combinedAspects || strategy.aspects || []).map((aspect: any, aspectIdx: number) => {
+                              const aspectName = typeof aspect === 'string' 
+                                ? aspect 
+                                : (aspect.aspect || aspect.name || 'enhancement');
+                              
+                              return (
+                                <span 
+                                  key={aspectIdx}
+                                  className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
+                                >
+                                  {aspectName}
+                                </span>
+                              );
+                            })}
                           </div>
                         </Card>
                       ))}

@@ -261,9 +261,13 @@ serve(async (req) => {
           : adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
         improvementApproach: (typeof strategy === 'object' && strategy.improvementApproach) 
           ? strategy.improvementApproach 
-          : 'Amélioration ciblée',
-        combinedAspects: (typeof strategy === 'object' && strategy.combinedAspects) 
-          ? strategy.combinedAspects 
+          : (typeof strategy === 'object' && strategy.coherentPrompt)
+            ? strategy.coherentPrompt.substring(0, 120) + '...'
+            : 'Amélioration ciblée intelligente',
+        combinedAspects: Array.isArray(strategy.combinedAspects) 
+          ? strategy.combinedAspects.map((asp: any) => 
+              typeof asp === 'string' ? asp : (asp.aspect || 'enhancement')
+            )
           : [adviceCombinations[idx]?.aspect || 'general']
       }));
       } else {
