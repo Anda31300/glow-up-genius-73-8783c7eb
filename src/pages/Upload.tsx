@@ -139,24 +139,43 @@ const Upload = () => {
     setAnalyzing(true);
     
     try {
-      console.log('Starting image analysis...');
-      console.log('Calling analyze-image function...');
+      console.log('🚀 [Upload] Starting analysis - uploading image first for deterministic hash');
+      
+      // Upload image to storage FIRST for deterministic hash
+      const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
+      const blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
+      const fileName = `analysis-${Date.now()}.jpg`;
+      
+      const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('generated-images')
+        .upload(fileName, blob, {
+          contentType: 'image/jpeg',
+          cacheControl: '3600'
+        });
+
+      if (uploadError) {
+        console.error("❌ [Upload] Image upload failed:", uploadError);
+        throw uploadError;
+      }
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('generated-images')
+        .getPublicUrl(fileName);
+
+      console.log("✅ [Upload] Image uploaded, analyzing from URL:", publicUrl);
       
       // Abort after 55s to allow AI analysis to complete
       const controller = new AbortController();
       const abortId = setTimeout(() => controller.abort(), 55000);
 
-      // Support both data URLs and raw base64 strings
-      const payloadBase64 = imageData.includes(',') ? imageData.split(',')[1] : imageData;
-
       const { data, error } = await supabase.functions.invoke('analyze-image', {
         body: {
-          imageBase64: payloadBase64,
+          imageUrl: publicUrl,
           category: cat,
           subCategory: subCat,
           derivatives: derivs,
           language,
-          enhancementMode: mode, // Pass selected mode
+          enhancementMode: mode,
           variantIndex: 0,
           iterationCount: 0,
         },

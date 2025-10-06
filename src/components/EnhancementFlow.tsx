@@ -1605,11 +1605,43 @@ export const EnhancementFlow = ({
   }
 
   return (
-    <div className="space-y-6">
-      <ProgressStepper currentStep={4} />
+    <>
+      <div className="space-y-6">
+        {/* 🎯 Mode Selection Banner */}
+        {(enhancementMode || autoModeInfo) && (
+          <Card className="p-4 bg-primary/5 border-primary/20">
+            <div className="flex items-center gap-2 text-sm">
+              <span className="font-semibold">
+                {language === 'fr' ? 'Mode appliqué' : 'Applied Mode'}:
+              </span>
+              {autoModeInfo ? (
+                <div className="flex flex-col gap-1">
+                  <span className="font-medium text-primary">
+                    AUTO → {autoModeInfo.chosenMode?.toUpperCase()}
+                  </span>
+                  {autoModeInfo.reasoning && (
+                    <span className="text-xs text-muted-foreground">
+                      {autoModeInfo.reasoning}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <span className="font-medium text-primary">
+                  {enhancementMode?.toUpperCase()}
+                </span>
+              )}
+            </div>
+          </Card>
+        )}
+
+        <ProgressStepper
+          currentStep={iterationCount}
+          maxSteps={MAX_ITERATIONS}
+          currentScore={currentScore}
+          originalScore={originalScore}
+        />
       
       <div className="animate-fade-in space-y-6">
-        {currentIterationFocus && currentIterationFocus.length > 0 && (
           <Card className="p-4 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20 animate-scale-in">
             <h4 className="font-semibold mb-3 flex items-center gap-2">
               🎯 {language === 'fr' ? 'Améliorations recherchées' : 'Target Improvements'}
@@ -1804,42 +1836,10 @@ export const EnhancementFlow = ({
             <TabsContent value="combis" className="space-y-4">
               {currentStrategies.length > 0 ? (
                 <div className="space-y-4">
-                  {/* 🎯 NEW: AI Intelligence Banner */}
-                  <Card className="p-4 bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/30">
-                    <div className="flex items-start gap-3">
-                      <span className="text-2xl">🧠</span>
-                      <div className="flex-1 space-y-2">
-                        <p className="text-sm font-semibold">
-                          {language === 'fr' 
-                            ? '4 combinaisons créées sur-mesure par IA'
-                            : '4 custom AI-crafted combinations'}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {language === 'fr' 
-                            ? 'Ces stratégies ont été automatiquement générées après l\'analyse de votre photo pour explorer des pistes d\'amélioration distinctes et optimales.'
-                            : 'These strategies were automatically generated after analyzing your photo to explore distinct and optimal improvement paths.'}
-                        </p>
-                        
-                        {/* 🎯 Show AUTO mode info if present */}
-                        {autoModeInfo && (
-                          <div className="mt-2 pt-2 border-t border-primary/20">
-                            <p className="text-xs">
-                              <span className="font-semibold">
-                                {language === 'fr' ? 'Mode retenu: ' : 'Selected mode: '}
-                              </span>
-                              <span className="text-primary font-bold uppercase">
-                                {autoModeInfo.chosenMode}
-                              </span>
-                            </p>
-                            {autoModeInfo.reasoning && (
-                              <p className="text-xs text-muted-foreground italic mt-1">
-                                {autoModeInfo.reasoning}
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                  <Card className="p-4 bg-muted/50">
+                    <p className="text-sm text-muted-foreground">
+                      Après analyse de <strong>votre</strong> photo, 4 combinaisons ont été créées automatiquement pour explorer des pistes distinctes adaptées à votre cas.
+                    </p>
                   </Card>
                   {currentStrategies.map((strategy: any, idx: number) => (
                     <Card key={idx} className="p-4 space-y-2 border-l-4" style={{ borderLeftColor: idx === 0 ? 'hsl(var(--primary))' : idx === 1 ? 'hsl(var(--secondary))' : idx === 2 ? 'hsl(var(--accent))' : 'hsl(var(--muted))' }}>
@@ -1895,11 +1895,45 @@ export const EnhancementFlow = ({
                         {language === 'fr' ? 'Scores originaux' : 'Original Scores'}
                       </h5>
                       <ScoreBreakdown
-                        themeScore={originalTheme ?? originalScore}
-                        technicalScore={originalTechnical ?? originalScore}
-                        aestheticScore={originalAesthetic ?? originalScore}
-                        preservationScore={originalPreservation ?? originalScore}
+                        themeScore={
+                          originalTheme !== undefined && 
+                          originalTheme >= 0 && 
+                          originalTheme <= 10 && 
+                          isFinite(originalTheme) 
+                            ? originalTheme 
+                            : undefined
+                        }
+                        technicalScore={
+                          originalTechnical !== undefined && 
+                          originalTechnical >= 0 && 
+                          originalTechnical <= 10 && 
+                          isFinite(originalTechnical)
+                            ? originalTechnical 
+                            : undefined
+                        }
+                        aestheticScore={
+                          originalAesthetic !== undefined && 
+                          originalAesthetic >= 0 && 
+                          originalAesthetic <= 10 && 
+                          isFinite(originalAesthetic)
+                            ? originalAesthetic 
+                            : undefined
+                        }
+                        preservationScore={
+                          originalPreservation !== undefined && 
+                          originalPreservation >= 0 && 
+                          originalPreservation <= 10 && 
+                          isFinite(originalPreservation)
+                            ? originalPreservation 
+                            : undefined
+                        }
                         finalScore={originalScore}
+                        showLegacyScore={
+                          !(originalTheme !== undefined && originalTheme >= 0 && originalTheme <= 10 && isFinite(originalTheme)) ||
+                          !(originalTechnical !== undefined && originalTechnical >= 0 && originalTechnical <= 10 && isFinite(originalTechnical)) ||
+                          !(originalAesthetic !== undefined && originalAesthetic >= 0 && originalAesthetic <= 10 && isFinite(originalAesthetic)) ||
+                          !(originalPreservation !== undefined && originalPreservation >= 0 && originalPreservation <= 10 && isFinite(originalPreservation))
+                        }
                       />
                     </div>
                     

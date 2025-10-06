@@ -135,6 +135,7 @@ serve(async (req) => {
     console.log('=== Analyze Image Request Started ===');
     const { 
       imageBase64, 
+      imageUrl,
       originalImageBase64, 
       category, 
       subCategory, 
@@ -144,26 +145,27 @@ serve(async (req) => {
       isRecoveryMode, 
       isBreakthroughMode,
       breakthroughLevel,
-      enhancementMode, // Mode actuel (subtle/balanced/intense)
-      variantIndex, // 🎯 NEW: Index de la variante pour cache discriminant
-      iterationCount // 🎯 NEW: Compteur d'itération pour cache discriminant
+      enhancementMode,
+      variantIndex,
+      iterationCount
     } = await req.json();
     console.log('Request data:', { 
       category, 
       subCategory, 
       derivatives, 
       language,
-      hasImage: !!imageBase64, 
+      hasBase64: !!imageBase64,
+      hasImageUrl: !!imageUrl,
       hasOriginal: !!originalImageBase64, 
       isRecoveryMode, 
       isBreakthroughMode,
       breakthroughLevel 
     });
     
-    if (!imageBase64 || !category || !subCategory) {
-      console.error('Missing required fields:', { hasImage: !!imageBase64, category, subCategory });
+    if ((!imageBase64 && !imageUrl) || !category || !subCategory) {
+      console.error('Missing required fields:', { hasBase64: !!imageBase64, hasImageUrl: !!imageUrl, category, subCategory });
       return new Response(
-        JSON.stringify({ error: 'Missing required fields' }),
+        JSON.stringify({ error: 'Missing required fields: (imageBase64 or imageUrl) and category and subCategory' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -238,8 +240,35 @@ serve(async (req) => {
       profile = profileData;
     }
 
-    // 🎯 CACHE DISCRIMINANT: Clé unique par variante et itération
-    const imageHash = await computeImageHash(imageBase64);
+    // 🎯 DETERMINISTIC HASH: Compute from file bytes if URL provided
+    let imageHash: string;
+    let imageDataForAI: string;
+    
+    if (imageUrl) {
+      console.log('[analyze-image] 🌐 Downloading image from URL for deterministic hash:', imageUrl);
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        throw new Error(`Failed to download image: ${imageResponse.statusText}`);
+      }
+      const imageBytes = new Uint8Array(await imageResponse.arrayBuffer());
+      console.log('[analyze-image] 📦 Downloaded bytes:', imageBytes.length);
+      
+      // Calculate hash from actual file bytes (deterministic!)
+      const hashBuffer = await crypto.subtle.digest('SHA-256', imageBytes);
+      imageHash = Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+      
+      // Convert to base64 for AI
+      imageDataForAI = btoa(String.fromCharCode(...imageBytes));
+      console.log('[analyze-image] 🔐 Hash from file bytes (deterministic):', imageHash.substring(0, 16) + '...');
+    } else {
+      console.log('[analyze-image] 🔢 Computing hash from base64');
+      imageHash = await computeImageHash(imageBase64);
+      imageDataForAI = imageBase64;
+      console.log('[analyze-image] 🔐 Hash from base64:', imageHash.substring(0, 16) + '...');
+    }
+    
     const cacheKey = `${imageHash}_${category}_${subCategory}_${variantIndex || 0}_${iterationCount || 0}`;
     console.log('[analyze-image] Cache key:', cacheKey.substring(0, 40) + '...');
 
@@ -642,6 +671,7 @@ Respond in ${language || 'English'} with a JSON object:
         },
         body: JSON.stringify({
           model: 'google/gemini-2.5-flash',
+          temperature: 0,
           messages: [
             { role: 'system', content: systemPrompt },
             {
@@ -653,7 +683,7 @@ Respond in ${language || 'English'} with a JSON object:
                     ? 'Please analyze the ENHANCED image (first image below) and compare it with the ORIGINAL image (second image below) for the preservation score.' 
                     : 'Please analyze this image and provide your rating.' 
                 },
-                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } },
+                { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageDataForAI}` } },
                 ...(originalImageBase64 ? [
                   { 
                     type: 'text', 
