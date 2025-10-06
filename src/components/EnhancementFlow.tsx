@@ -35,6 +35,7 @@ import { ZoneVisualization } from "@/components/ZoneVisualization";
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { EnhancementModeDialog } from "./EnhancementModeDialog";
 import { SuccessConfirmationDialog } from "./SuccessConfirmationDialog";
+import { IterationProgressFlow } from "./IterationProgressFlow";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -145,6 +146,7 @@ export const EnhancementFlow = ({
   const [currentStrategies, setCurrentStrategies] = useState<any[]>([]);
   const [generationMessage, setGenerationMessage] = useState<string>(''); // 🎯 NEW: Message from backend during generation
   const [autoModeInfo, setAutoModeInfo] = useState<{ chosenMode?: string; reasoning?: string } | null>(null); // 🎯 NEW: AUTO mode info
+  const [activeTab, setActiveTab] = useState<string>("overview"); // 🎯 PHASE 1: Control active tab
 
   // 🎯 MAX ITERATIONS PAR MODE
   const getMaxIterations = (mode: string): number => {
@@ -1071,6 +1073,15 @@ export const EnhancementFlow = ({
       const newIterationScores = [...iterationScores, newScore];
       setIterationScores(newIterationScores);
       setEnhancedImages([]);
+      
+      // 🎯 PHASE 1: Force "Vue d'ensemble" tab after selection
+      setActiveTab("overview");
+      
+      // 🎯 PHASE 2: Clear strategies after first selection
+      if (iterationCount === 0) {
+        console.log('[EnhancementFlow] Clearing initial strategies after first selection');
+        setCurrentStrategies([]);
+      }
 
       // 🛑 HYBRID ESCALATION: Breakthrough → Auto-escalate
       if (detectPlateau(newIterationScores)) {
@@ -1814,10 +1825,12 @@ export const EnhancementFlow = ({
 
       {(selectedImage || currentStrategies.length > 0) && (
         <Card ref={selectedImageRef} className="p-6">
-          <Tabs defaultValue={selectedImage ? "overview" : "combis"} className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-4">
               <TabsTrigger value="overview">🎯 {t('enhancement.tabOverview')}</TabsTrigger>
-              <TabsTrigger value="combis">🧪 {t('enhancement.tabCombis')}</TabsTrigger>
+              <TabsTrigger value="combis">
+                {iterationCount === 0 ? '🎨 4 Variantes' : '📈 Progression'}
+              </TabsTrigger>
               <TabsTrigger value="details">📊 {t('enhancement.tabDetails')}</TabsTrigger>
             </TabsList>
             
@@ -1888,9 +1901,9 @@ export const EnhancementFlow = ({
               </Button>
             </TabsContent>
             
-            {/* TAB 2: Combis - Show all strategies with all aspects */}
+            {/* TAB 2: Combis/Progression - Show strategies initially, then progress flow */}
             <TabsContent value="combis" className="space-y-4">
-              {currentStrategies.length > 0 ? (
+              {iterationCount === 0 && currentStrategies.length > 0 ? (
                 <div className="space-y-4">
                   <Card className="p-4 bg-muted/50">
                     <p className="text-sm text-muted-foreground">
@@ -1925,6 +1938,14 @@ export const EnhancementFlow = ({
                     </Card>
                   ))}
                 </div>
+              ) : iterationCount > 0 ? (
+                <IterationProgressFlow 
+                  currentIteration={iterationCount}
+                  maxIterations={MAX_ITERATIONS}
+                  enhancementMode={enhancementMode || 'balanced'}
+                  currentScore={currentScore}
+                  originalScore={originalScore}
+                />
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
                   <p className="text-sm">
