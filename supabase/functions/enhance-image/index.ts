@@ -242,106 +242,92 @@ serve(async (req) => {
     // Generate variant prompts if first iteration
     let variantPrompts: string[] = [];
     let generatedStrategies: any[] = [];
+    
     if (isFirstIteration) {
-    if (precomputedStrategies && Array.isArray(precomputedStrategies) && precomputedStrategies.length === 4) {
-      console.log('[enhance-image] ✅ Using PRECOMPUTED strategies from frontend (4 recipes)');
-      
-      // 🎯 FIX: Use coherentPrompt and correct strategy fields
-      variantPrompts = precomputedStrategies.map((strategy: any) => {
-        if (typeof strategy === 'string') return strategy;
-        if (typeof strategy === 'object' && strategy.coherentPrompt) return strategy.coherentPrompt;
-        if (typeof strategy === 'object' && strategy.prompt) return strategy.prompt;
-        return JSON.stringify(strategy);
-      });
-      
-      generatedStrategies = precomputedStrategies.map((strategy: any, idx: number) => ({
-        strategyIndex: idx,
-        strategyName: (typeof strategy === 'object' && strategy.strategyName) 
-          ? strategy.strategyName 
-          : adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-        improvementApproach: (typeof strategy === 'object' && strategy.improvementApproach) 
-          ? strategy.improvementApproach 
-          : (typeof strategy === 'object' && strategy.coherentPrompt)
-            ? strategy.coherentPrompt.substring(0, 120) + '...'
-            : 'Amélioration ciblée intelligente',
-        combinedAspects: Array.isArray(strategy.combinedAspects) 
-          ? strategy.combinedAspects.map((asp: any) => 
-              typeof asp === 'string' ? asp : (asp.aspect || 'enhancement')
-            )
-          : [adviceCombinations[idx]?.aspect || 'general'],
-        coherentPrompt: (typeof strategy === 'object' && strategy.coherentPrompt) 
-          ? strategy.coherentPrompt 
-          : variantPrompts[idx] || fullPrompt
-      }));
+      if (precomputedStrategies && Array.isArray(precomputedStrategies) && precomputedStrategies.length === 4) {
+        console.log('[enhance-image] ✅ Using PRECOMPUTED strategies from frontend (4 recipes)');
+        
+        variantPrompts = precomputedStrategies.map((strategy: any) => {
+          if (typeof strategy === 'string') return strategy;
+          if (typeof strategy === 'object' && strategy.coherentPrompt) return strategy.coherentPrompt;
+          if (typeof strategy === 'object' && strategy.prompt) return strategy.prompt;
+          return JSON.stringify(strategy);
+        });
+        
+        generatedStrategies = precomputedStrategies.map((strategy: any, idx: number) => ({
+          strategyIndex: idx,
+          strategyName: (typeof strategy === 'object' && strategy.strategyName) 
+            ? strategy.strategyName 
+            : adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
+          improvementApproach: (typeof strategy === 'object' && strategy.improvementApproach) 
+            ? strategy.improvementApproach 
+            : (typeof strategy === 'object' && strategy.coherentPrompt)
+              ? strategy.coherentPrompt.substring(0, 120) + '...'
+              : 'Amélioration ciblée intelligente',
+          combinedAspects: Array.isArray(strategy.combinedAspects) 
+            ? strategy.combinedAspects.map((asp: any) => 
+                typeof asp === 'string' ? asp : (asp.aspect || 'enhancement')
+              )
+            : [adviceCombinations[idx]?.aspect || 'general'],
+          coherentPrompt: (typeof strategy === 'object' && strategy.coherentPrompt) 
+            ? strategy.coherentPrompt 
+            : variantPrompts[idx] || fullPrompt
+        }));
       } else {
-        console.log('[enhance-image] ⚠️ No precomputed strategies, generating 4 alchemical recipes with Gemini...');
+        console.log('[enhance-image] ⚠️ No precomputed strategies, calling prepare-variant-strategies internally...');
         try {
-          const geminiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${LOVABLE_API_KEY}`,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              model: "google/gemini-2.5-flash",
-              messages: [
-                {
-                  role: "user",
-                  content: [
-                    { type: "text", text: `Generate 4 distinct image enhancement recipes based on:\n\n${fullPrompt}\n\nReturn ONLY a JSON array of 4 strings, each being a complete prompt.` },
-                    { 
-                      type: "image_url", 
-                      image_url: { 
-                        url: imageBase64.startsWith('data:') ? imageBase64 : `data:image/jpeg;base64,${imageBase64}` 
-                      } 
-                    }
-                  ]
-                }
-              ],
-              temperature: 0.8
-            })
+          // Call prepare-variant-strategies internally to get structured strategies
+          const prepareResponse = await supabase.functions.invoke('prepare-variant-strategies', {
+            body: {
+              historyId,
+              category: storedCategory,
+              subCategory: storedSubCategory,
+              derivatives,
+              enhancementMode,
+              language
+            }
           });
 
-          if (!geminiResponse.ok) {
-            console.error('[enhance-image] Gemini API error:', await geminiResponse.text());
-            throw new Error('Gemini API failed');
+          if (prepareResponse.error) {
+            console.error('[enhance-image] prepare-variant-strategies error:', prepareResponse.error);
+            throw new Error('Failed to generate strategies');
           }
 
-          const geminiData = await geminiResponse.json();
-          const rawContent = geminiData.choices?.[0]?.message?.content || '[]';
-          const parsedStrategies = JSON.parse(rawContent.trim());
-          
-          if (Array.isArray(parsedStrategies) && parsedStrategies.length === 4) {
-            variantPrompts = parsedStrategies;
-            generatedStrategies = parsedStrategies.map((prompt, idx) => ({
+          const preparedData = prepareResponse.data;
+          if (preparedData && Array.isArray(preparedData.strategies) && preparedData.strategies.length === 4) {
+            console.log('[enhance-image] ✅ Generated 4 structured strategies via prepare-variant-strategies');
+            
+            variantPrompts = preparedData.strategies.map((s: any) => s.coherentPrompt);
+            generatedStrategies = preparedData.strategies.map((s: any, idx: number) => ({
               strategyIndex: idx,
-              strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-              improvementApproach: prompt.substring(0, 100),
-              combinedAspects: [adviceCombinations[idx]?.aspect || 'general'],
-              coherentPrompt: prompt
+              strategyName: s.strategyName || `Variant ${idx + 1}`,
+              improvementApproach: s.improvementApproach || s.coherentPrompt.substring(0, 120),
+              combinedAspects: Array.isArray(s.combinedAspects) 
+                ? s.combinedAspects.map((asp: any) => typeof asp === 'string' ? asp : asp.aspect)
+                : [adviceCombinations[idx]?.aspect || 'general'],
+              coherentPrompt: s.coherentPrompt
             }));
-            console.log('[enhance-image] ✅ Generated 4 variant prompts via Gemini');
           } else {
-            console.warn('[enhance-image] ⚠️ Gemini returned invalid format, using fullPrompt x4');
-            variantPrompts = [fullPrompt, fullPrompt, fullPrompt, fullPrompt];
-            generatedStrategies = variantPrompts.map((prompt, idx) => ({
-              strategyIndex: idx,
-              strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-              improvementApproach: fullPrompt.substring(0, 100),
-              combinedAspects: [adviceCombinations[idx]?.aspect || 'general'],
-              coherentPrompt: fullPrompt
-            }));
+            throw new Error('Invalid response from prepare-variant-strategies');
           }
         } catch (error) {
-          console.error('[enhance-image] Error generating variant prompts:', error);
-          variantPrompts = [fullPrompt, fullPrompt, fullPrompt, fullPrompt];
+          console.error('[enhance-image] ❌ Failed to call prepare-variant-strategies, using ultimate fallback');
+          // Ultimate fallback: synthesize multi-aspect strategies manually
+          const fallbackAxes = ['Background/Composition', 'Lighting/Contrast', 'Colors/Saturation', 'Details/Sharpness'];
+          variantPrompts = fallbackAxes.map((axis, idx) => {
+            const aspects = adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean);
+            return `${fullPrompt}\n\nFOCUS PRIMARY (70%): ${axis}\nASPECTS SECONDAIRES (30%): ${aspects.join(', ')}`;
+          });
+          
           generatedStrategies = variantPrompts.map((prompt, idx) => ({
             strategyIndex: idx,
-            strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-            improvementApproach: fullPrompt.substring(0, 100),
-            combinedAspects: [adviceCombinations[idx]?.aspect || 'general'],
-            coherentPrompt: fullPrompt
+            strategyName: fallbackAxes[idx],
+            improvementApproach: `Focus ${fallbackAxes[idx]} avec aspects secondaires`,
+            combinedAspects: adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean).slice(0, 3),
+            coherentPrompt: prompt
           }));
+          
+          console.log('[enhance-image] ⚠️ Using synthesized multi-aspect fallback strategies');
         }
       }
     }
@@ -450,6 +436,9 @@ serve(async (req) => {
       })}\n\n`));
     };
 
+    // ✅ HEARTBEAT TIMER to send progress even if no images are generated
+    let attemptCounter = 0;
+    
     // Return SSE stream immediately
     const responsePromise = new Response(stream.readable, {
       headers: {
@@ -459,9 +448,6 @@ serve(async (req) => {
         'Connection': 'keep-alive',
       },
     });
-
-    // ✅ HEARTBEAT TIMER to send progress even if no images are generated
-    let attemptCounter = 0;
     const heartbeatTimer = setInterval(() => {
       if (Date.now() - lastHeartbeatTime > HEARTBEAT_INTERVAL) {
         try {

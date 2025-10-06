@@ -143,6 +143,14 @@ Each combination must be an **intelligent improvement strategy** that produces a
 4. ✅ Respect the **contextual priorities** (especially ${(contextWeights.preservation * 100).toFixed(0)}% Preservation)
 5. ✅ Apply the **${recipeIntensityMode} mode intensity** to the entire strategy
 
+**🔥 MANDATORY DIVERGENCE RULES (4 FIXED PRIMARY AXES):**
+- **Variant 1**: PRIMARY AXIS = Background/Composition (70-75%) + Secondary mix (25-30%)
+- **Variant 2**: PRIMARY AXIS = Lighting/Contrast (70-75%) + Secondary mix (25-30%)
+- **Variant 3**: PRIMARY AXIS = Colors/Saturation (70-75%) + Secondary mix (25-30%)
+- **Variant 4**: PRIMARY AXIS = Details/Sharpness (70-75%) + Secondary mix (25-30%)
+
+Each variant MUST have **AT LEAST 3 combinedAspects** (primary + 2+ secondary) to create VISIBLE DIVERGENCE.
+
 ---
 
 **MODE-SPECIFIC TRANSFORMATION GUIDELINES:**
@@ -353,8 +361,10 @@ ${recipeIntensityMode === 'intense' ? `
       throw new Error(`Expected 4 strategies but received ${strategies.length}`);
     }
     
-    // Validate each strategy has required fields
+    // Validate each strategy has required fields + divergence signature
     const requiredFields = ['strategyIndex', 'strategyName', 'improvementApproach', 'combinedAspects', 'coherentPrompt'];
+    const expectedPrimaryAxes = ['Background/Composition', 'Lighting/Contrast', 'Colors/Saturation', 'Details/Sharpness'];
+    
     for (let i = 0; i < strategies.length; i++) {
       const strategy = strategies[i];
       for (const field of requiredFields) {
@@ -364,13 +374,14 @@ ${recipeIntensityMode === 'intense' ? `
         }
       }
       
-      if (!Array.isArray(strategy.combinedAspects) || strategy.combinedAspects.length === 0) {
-        console.error(`[prepare-variant-strategies] ❌ Strategy ${i + 1} has invalid combinedAspects`);
+      // 🎯 NEW: Validate minimum 3 combinedAspects for divergence
+      if (!Array.isArray(strategy.combinedAspects) || strategy.combinedAspects.length < 3) {
+        console.error(`[prepare-variant-strategies] ❌ Strategy ${i + 1} has <3 combinedAspects (got ${strategy.combinedAspects?.length || 0}), divergence insufficient`);
         throw new Error(`Strategy ${i + 1} has invalid combinedAspects array`);
       }
     }
     
-    console.log('[prepare-variant-strategies] ✅ Validation passed: 4 valid strategies');
+    console.log('[prepare-variant-strategies] ✅ Validation passed: 4 valid strategies with divergence');
     
     // If auto mode, include chosen mode in response
     const response: any = {

@@ -728,7 +728,16 @@ export const EnhancementFlow = ({
           if (line.startsWith('data: ')) {
             const data = JSON.parse(line.slice(6));
             
-            if (data.type === 'progress') {
+            if (data.type === 'strategies') {
+              // 🎯 NEW: Handle early "strategies" event (before images start)
+              if (Array.isArray(data.strategies) && data.strategies.length > 0) {
+                // Only set if we don't already have strategies (prevent overwrite)
+                if (currentStrategies.length === 0) {
+                  setCurrentStrategies(data.strategies);
+                  console.log('[SSE] Received strategies event (early):', data.strategies.length);
+                }
+              }
+            } else if (data.type === 'progress') {
               setGenerationProgress({ current: data.current, total: data.total });
               
               // ✅ SHOW MESSAGE from backend
@@ -780,10 +789,6 @@ export const EnhancementFlow = ({
               });
               
               return; // Stop SSE processing
-            } else if (data.type === 'strategies') {
-              // 🎨 Receive 4 combinations (1 per variant) for "Combis" tab
-              console.log('[EnhancementFlow] 4 combinations received:', data.strategies);
-              setCurrentStrategies(data.strategies || []);
             } else if (data.type === 'complete') {
               const tempImages = data.enhancedImages;
               setEnhancedImages(tempImages);
