@@ -42,6 +42,8 @@ const Upload = () => {
   const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
+  const [dynamicStrategies, setDynamicStrategies] = useState<any[]>([]);
+  const [loadingStrategies, setLoadingStrategies] = useState(false);
   const [result, setResult] = useState<{
     score?: number;
     theme_relevance?: number;
@@ -329,6 +331,35 @@ const Upload = () => {
       setResult({ ...data, historyId });
       setAdviceCombinations(data.advice_combinations || []);
       setSuggestedMode(data.suggestedMode || null);
+      
+      // 🎯 NOUVEAU: Générer les stratégies intelligentes immédiatement
+      setLoadingStrategies(true);
+      try {
+        console.log('[Upload] Calling prepare-variant-strategies after analysis...');
+        const { data: strategiesData, error: strategiesError } = await supabase.functions.invoke('prepare-variant-strategies', {
+          body: {
+            historyId,
+            category: cat,
+            subCategory: subCat,
+            derivatives: derivs,
+            enhancementMode: data.determined_mode || mode,
+            language
+          }
+        });
+
+        if (!strategiesError && strategiesData?.strategies) {
+          console.log('[Upload] ✅ Received dynamic strategies:', strategiesData.strategies);
+          setDynamicStrategies(strategiesData.strategies);
+        } else {
+          console.warn('[Upload] Failed to generate strategies, fallback to adviceCombinations');
+          setDynamicStrategies([]);
+        }
+      } catch (stratErr) {
+        console.error('[Upload] Strategy generation error:', stratErr);
+        setDynamicStrategies([]);
+      } finally {
+        setLoadingStrategies(false);
+      }
       
       // Récupérer les données auto_chosen_mode si mode auto
       if (mode === 'auto' && historyId && backendUp) {
@@ -636,13 +667,21 @@ const Upload = () => {
                   <Button
                     onClick={() => navigate(`/enhance/${result.historyId}`, {
                       state: {
-                        historyId: result.historyId,
-                        image_url: originalImageUrl || imageData,
+                        originalImageUrl: originalImageUrl || imageData,
                         category: category,
-                        sub_category: subCategory,
+                        subCategory: subCategory,
+                        derivatives: derivatives,
                         advice: result.advice,
-                        score_original: result.final_score || result.score,
-                        enhancement_mode: enhancementMode,
+                        adviceCombinations: adviceCombinations,
+                        dynamicStrategies: dynamicStrategies.length > 0 ? dynamicStrategies : undefined,
+                        originalScore: result.final_score || result.score,
+                        originalTheme: result.theme_relevance,
+                        originalTechnical: result.technical_quality,
+                        originalAesthetic: result.aesthetic_appeal,
+                        originalPreservation: result.identity_preservation,
+                        enhancementMode: result.auto_chosen_mode || enhancementMode,
+                        initialExplanation: result.explanation,
+                        autoStart: true
                       }
                     })}
                     className="w-full gradient-hero text-white font-semibold sticky bottom-0"
@@ -674,7 +713,7 @@ const Upload = () => {
 
                 {/* Tab 3: Combinaisons d'amélioration */}
                 <TabsContent value="advice" className="space-y-4">
-                  {/* Bannière explicative rouge */}
+                  {/* Bannière explicative */}
                   <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4">
                     <p className="text-sm text-center">
                       {language === 'fr'
@@ -684,8 +723,41 @@ const Upload = () => {
                     </p>
                   </div>
 
-                  {/* Affichage des 4 combinaisons */}
-                  {adviceCombinations && adviceCombinations.length > 0 ? (
+                  {/* Affichage des stratégies dynamiques */}
+                  {loadingStrategies ? (
+                    <div className="flex items-center justify-center py-8">
+                      <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                    </div>
+                  ) : dynamicStrategies && dynamicStrategies.length > 0 ? (
+                    <div className="space-y-4">
+                      {dynamicStrategies.map((strategy: any, idx: number) => (
+                        <Card key={idx} className="p-4 bg-card/50 hover:bg-card/80 transition-colors">
+                          <div className="flex items-start gap-3">
+                            <div className="bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold text-primary">
+                              {strategy.strategyIndex || idx + 1}
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-semibold text-base mb-1">
+                                {strategy.strategyName || `${language === 'fr' ? 'Stratégie' : 'Strategy'} ${idx + 1}`}
+                              </h4>
+                              <p className="text-sm text-muted-foreground mb-2">
+                                {strategy.improvementApproach || strategy.description || 'Amélioration ciblée'}
+                              </p>
+                              {strategy.combinedAspects && strategy.combinedAspects.length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-2">
+                                  {strategy.combinedAspects.slice(0, 3).map((aspect: string, i: number) => (
+                                    <span key={i} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">
+                                      {aspect}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : adviceCombinations && adviceCombinations.length > 0 ? (
                     <div className="space-y-4">
                       {adviceCombinations.map((combo: any, idx: number) => (
                         <Card key={idx} className="p-4 bg-card/50 hover:bg-card/80 transition-colors">

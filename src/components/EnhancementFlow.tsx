@@ -47,6 +47,7 @@ interface EnhancementFlowProps {
   derivatives?: string[];
   advice: string;
   adviceCombinations?: any[];
+  dynamicStrategies?: any[]; // 🎯 NEW: Pre-computed strategies from Upload
   originalScore: number;
   originalTheme?: number;
   originalTechnical?: number;
@@ -66,6 +67,7 @@ export const EnhancementFlow = ({
   derivatives = [],
   advice,
   adviceCombinations,
+  dynamicStrategies,
   originalScore,
   originalTheme,
   originalTechnical,
@@ -181,10 +183,17 @@ export const EnhancementFlow = ({
     }
   }, [autoStart, hasRequiredProps, enhancementMode]);
 
-  // Initialize currentStrategies from adviceCombinations if available
+  // Initialize currentStrategies from preloaded dynamicStrategies or fetch them
   useEffect(() => {
     if (iterationCount === 0 && currentStrategies.length === 0 && hasRequiredProps && historyId) {
-      // Call prepare-variant-strategies to get the 4 distinct strategies
+      // 🎯 PRIORITÉ 1: Utiliser les stratégies pré-calculées si disponibles
+      if (dynamicStrategies && dynamicStrategies.length > 0) {
+        console.log('[EnhancementFlow] ✅ Using preloaded dynamic strategies from Upload');
+        setCurrentStrategies(dynamicStrategies);
+        return;
+      }
+      
+      // 🎯 PRIORITÉ 2: Appeler prepare-variant-strategies si pas de stratégies pré-calculées
       const prepareStrategies = async () => {
         try {
           console.log('[EnhancementFlow] Calling prepare-variant-strategies...');
@@ -264,7 +273,7 @@ export const EnhancementFlow = ({
 
       prepareStrategies();
     }
-  }, [iterationCount, hasRequiredProps, historyId, currentStrategies.length, adviceCombinations, category, subCategory, derivatives, enhancementMode, language]);
+  }, [iterationCount, hasRequiredProps, historyId, currentStrategies.length, adviceCombinations, dynamicStrategies, category, subCategory, derivatives, enhancementMode, language]);
 
   /**
    * Détecte un plateau (scores consécutifs sans amélioration significative)
