@@ -745,9 +745,9 @@ const Upload = () => {
                               </p>
                               {strategy.combinedAspects && strategy.combinedAspects.length > 0 && (
                                 <div className="flex flex-wrap gap-1 mt-2">
-                                  {strategy.combinedAspects.slice(0, 3).map((aspect: string, i: number) => (
+                                  {strategy.combinedAspects.slice(0, 3).map((aspect: any, i: number) => (
                                     <span key={i} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">
-                                      {aspect}
+                                      {typeof aspect === 'string' ? aspect : aspect.aspect || 'enhancement'}
                                     </span>
                                   ))}
                                 </div>

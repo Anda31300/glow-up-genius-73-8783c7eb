@@ -1913,12 +1913,12 @@ export const EnhancementFlow = ({
                       
                       {/* ✅ Display ALL aspects (not limited to 4) */}
                       <div className="flex flex-wrap gap-1.5 mt-2">
-                        {(strategy.combinedAspects || strategy.aspects || []).map((aspect: string, aspectIdx: number) => (
+                        {(strategy.combinedAspects || strategy.aspects || []).map((aspect: any, aspectIdx: number) => (
                           <span 
                             key={aspectIdx}
                             className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
                           >
-                            {aspect}
+                            {typeof aspect === 'string' ? aspect : aspect.aspect || 'enhancement'}
                           </span>
                         ))}
                       </div>
