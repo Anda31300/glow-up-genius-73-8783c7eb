@@ -330,19 +330,26 @@ serve(async (req) => {
       try {
         console.log(`[Attempt ${attemptNumber}${isRetry ? ' RETRY' : ''}] Calling Lovable AI (${model})...`);
         
-        const requestBody: any = {
-          model: "google/gemini-2.5-flash-image-preview",
-          messages: [
-            {
-              role: "user",
-              content: [
-                { type: "text", text: prompt },
-                { type: "image_url", image_url: { url: imageBase64 } }
-              ]
-            }
-          ],
-          modalities: ["image", "text"]
-        };
+    // Ensure imageBase64 is a complete Data URL for Lovable AI API
+    const imageDataUrl = imageBase64.startsWith('data:') 
+      ? imageBase64 
+      : `data:image/jpeg;base64,${imageBase64}`;
+
+    console.log(`[Attempt ${attemptNumber}] Image format: ${imageDataUrl.substring(0, 50)}...`);
+
+    const requestBody: any = {
+      model: "google/gemini-2.5-flash-image-preview",
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: imageDataUrl } }
+          ]
+        }
+      ],
+      modalities: ["image", "text"]
+    };
 
         const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
           method: "POST",
