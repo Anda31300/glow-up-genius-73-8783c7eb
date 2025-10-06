@@ -36,6 +36,7 @@ import { VariantCarousel } from "@/components/VariantCarousel";
 import { EnhancementModeDialog } from "./EnhancementModeDialog";
 import { SuccessConfirmationDialog } from "./SuccessConfirmationDialog";
 import { IterationProgressFlow } from "./IterationProgressFlow";
+import { ReinforcementInfoCard } from "./ReinforcementInfoCard";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -149,6 +150,8 @@ export const EnhancementFlow = ({
   const [autoModeInfo, setAutoModeInfo] = useState<{ chosenMode?: string; reasoning?: string } | null>(null); // 🎯 NEW: AUTO mode info
   const [activeTab, setActiveTab] = useState<string>("overview"); // 🎯 PHASE 1: Control active tab
   const [newVariantsHighlight, setNewVariantsHighlight] = useState(false); // 🎯 PHASE 1: Highlight new variants
+  const [selectedStrategy, setSelectedStrategy] = useState<any>(null); // 🎯 NEW: Option C - Separate state for selected strategy
+  const [reinforcementInfo, setReinforcementInfo] = useState<any>(null); // 🎯 NEW: Reinforcement info for N+1 iterations
 
   // 🎯 MAX ITERATIONS PAR MODE
   const getMaxIterations = (mode: string): number => {
@@ -806,6 +809,12 @@ export const EnhancementFlow = ({
                 }
               }
               
+              // 🎯 NEW: Handle reinforcementInfo from N+1 iterations
+              if (data.reinforcementInfo) {
+                console.log('[EnhancementFlow] Received reinforcementInfo:', data.reinforcementInfo);
+                setReinforcementInfo(data.reinforcementInfo);
+              }
+              
               // 🎯 FIX: Auto-redirect to "Combis" tab when variants are ready
               if (tempImages.length > 0) {
                 console.log('[EnhancementFlow] 🎯 Auto-switching to "Combis" tab');
@@ -1215,10 +1224,11 @@ export const EnhancementFlow = ({
       // 🎯 PHASE 1: Force "Vue d'ensemble" tab after selection
       setActiveTab("overview");
       
-      // 🎯 PHASE 2: Clear strategies after first selection
-      if (iterationCount === 0) {
-        console.log('[EnhancementFlow] Clearing initial strategies after first selection');
-        setCurrentStrategies([]);
+      // 🎯 PHASE 3: Save selected strategy (Option C)
+      if (iterationCount === 0 && currentStrategies[variantIndex]) {
+        console.log('[EnhancementFlow] Saving selected strategy:', currentStrategies[variantIndex]);
+        setSelectedStrategy(currentStrategies[variantIndex]);
+        setCurrentStrategies([]); // Clear strategies after selection
       }
 
       // 🛑 HYBRID ESCALATION: Breakthrough → Auto-escalate
@@ -1871,6 +1881,16 @@ export const EnhancementFlow = ({
         />
       
         <div className="animate-fade-in space-y-6">
+          {/* 🎯 NEW: ReinforcementInfoCard for N+1 iterations */}
+          {reinforcementInfo && iterationCount > 0 && (
+            <>
+              <ReinforcementInfoCard 
+                reinforcementInfo={reinforcementInfo} 
+                selectedStrategy={selectedStrategy}
+              />
+            </>
+          )}
+          
           {currentIterationFocus && currentIterationFocus.length > 0 && (
             <Card className="p-4 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20 animate-scale-in">
               <h4 className="font-semibold mb-3 flex items-center gap-2">

@@ -43,7 +43,10 @@ export async function generateReinforcementPrompts(
   contextWeights: { theme: number; technical: number; aesthetic: number; preservation: number },
   mode: string,
   apiKey: string,
-  language: string = 'fr'
+  language: string = 'fr',
+  category?: string,
+  subCategory?: string,
+  derivatives?: string[]
 ): Promise<string[]> {
   try {
     // Extract critical and high priority goals
@@ -70,10 +73,34 @@ export async function generateReinforcementPrompts(
       console.log(`[generateReinforcementPrompts] 🚀 Breakthrough Mode: ${breakthroughLevel.toUpperCase()}`);
     }
 
+    // Build context-specific guidance
+    const contextGuidance = category && derivatives ? `
+IMAGE CONTEXT:
+- Category: ${category}
+- SubCategory: ${subCategory || 'N/A'}
+- Derivatives: ${derivatives.join(", ")}
+
+CONTEXT-SPECIFIC GUIDANCE:
+${category === 'Selfie/Portrait' && derivatives.includes('LinkedIn') 
+  ? '- Focus on professional studio lighting, clean backgrounds, confident expressions'
+  : category === 'Product' && derivatives.includes('E-commerce')
+  ? '- Focus on clean white backgrounds, soft shadows, vibrant colors, texture details'
+  : category === 'Selfie/Portrait' && derivatives.includes('Social Media')
+  ? '- Focus on vibrant colors, engaging atmosphere, dynamic lighting'
+  : '- Adapt enhancements to the specific image type and purpose'
+}
+` : '';
+
     // Build system prompt for Gemini
     const systemPrompt = `You are an expert AI image enhancement analyst specializing in VARIANT REINFORCEMENT. Your role is to:
 1. ANALYZE the current image and the selected variant's recipe
 2. GENERATE 2 reinforcement prompts that STRENGTHEN the variant while addressing adaptive goals
+
+${contextGuidance}
+
+REINFORCEMENT MODE: ${breakthroughLevel === 'soft' ? 'SUBTLE' : breakthroughLevel === 'medium' ? 'BALANCED' : breakthroughLevel === 'intense' ? 'INTENSE' : mode.toUpperCase()}
+- Apply the mode-specific constraints (intensity, permissions, preservation)
+- Stay coherent with the selected recipe's primary axis
 
 **SELECTED VARIANT RECIPE:**
 - Primary Axis: ${selectedRecipe.primaryAxis} (was 75-80% focus in initial variant)

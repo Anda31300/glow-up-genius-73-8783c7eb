@@ -559,7 +559,10 @@ serve(async (req) => {
               contextWeights,
               historyData.enhancement_mode || intensityMode, // P1: Propagate mode
               LOVABLE_API_KEY,
-              language || 'fr'
+              language || 'fr',
+              storedCategory,
+              storedSubCategory,
+              derivatives
             );
           } else if (adaptiveGoals && adaptiveGoals.length > 0) {
             // Fallback to generic targeted prompts if no recipe
@@ -932,7 +935,32 @@ Focus on technical polish, not transformation.`;
 
         clearInterval(heartbeatTimer);
         
-        // Send final result avec les scores pré-calculés + strategies (si première itération)
+        // 🎯 NEW: Build reinforcementInfo for N+1 iterations
+        let reinforcementInfo = null;
+        if (!isFirstIteration && selectedRecipe) {
+          reinforcementInfo = {
+            selectedRecipe: {
+              primaryAxis: selectedRecipe.primaryAxis,
+              label: selectedRecipe.label || selectedRecipe.primaryAxis,
+              combinedAspects: selectedRecipe.combinedAspects || selectedRecipe.selectedAspects || []
+            },
+            priorityGoals: adaptiveGoals
+              ? adaptiveGoals
+                  .filter((g: any) => g.priority === 'critical' || g.priority === 'high')
+                  .slice(0, 3)
+                  .map((g: any) => ({
+                    factor: g.factor,
+                    current: g.current,
+                    goal: g.goal,
+                    rationale: g.rationale
+                  }))
+              : [],
+            mode: enhancementMode || intensityMode,
+            breakthroughLevel: adaptiveGoals?.find((g: any) => g.isBreakthroughMode)?.breakthroughLevel || 'none'
+          };
+        }
+        
+        // Send final result avec les scores pré-calculés + strategies (si première itération) + reinforcementInfo (si N+1)
         await writer.write(encoder.encode(`data: ${JSON.stringify({ 
           type: 'complete',
           enhancedImages: variantsWithScores,
@@ -942,7 +970,8 @@ Focus on technical polish, not transformation.`;
             approach: s.improvementApproach,
             aspects: s.combinedAspects,
             coherentPrompt: s.coherentPrompt
-          })) : undefined
+          })) : undefined,
+          reinforcementInfo: !isFirstIteration && reinforcementInfo ? reinforcementInfo : undefined
         })}\n\n`));
         
         try {

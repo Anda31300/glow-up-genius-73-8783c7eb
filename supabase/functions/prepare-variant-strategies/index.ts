@@ -143,13 +143,14 @@ Each combination must be an **intelligent improvement strategy** that produces a
 4. ✅ Respect the **contextual priorities** (especially ${(contextWeights.preservation * 100).toFixed(0)}% Preservation)
 5. ✅ Apply the **${recipeIntensityMode} mode intensity** to the entire strategy
 
-**🔥 MANDATORY DIVERGENCE RULES (4 FIXED PRIMARY AXES):**
-- **Variant 1**: PRIMARY AXIS = Background/Composition (70-75%) + Secondary mix (25-30%)
-- **Variant 2**: PRIMARY AXIS = Lighting/Contrast (70-75%) + Secondary mix (25-30%)
-- **Variant 3**: PRIMARY AXIS = Colors/Saturation (70-75%) + Secondary mix (25-30%)
-- **Variant 4**: PRIMARY AXIS = Details/Sharpness (70-75%) + Secondary mix (25-30%)
-
-Each variant MUST have **AT LEAST 3 combinedAspects** (primary + 2+ secondary) to create VISIBLE DIVERGENCE.
+**🔥 CRITICAL DIVERGENCE REQUIREMENT:**
+- Each strategy MUST explore a DIFFERENT improvement direction (distinct primary focus)
+- Each strategy MUST produce VISUALLY DISTINCT results
+- Each strategy MUST have AT LEAST the minimum combinedAspects for the mode:
+  * SUBTLE: min 2 combinedAspects
+  * BALANCED: min 3 combinedAspects
+  * INTENSE: min 4 combinedAspects
+- DO NOT use fixed axes - intelligently adapt to the image's needs and context
 
 ---
 
@@ -157,25 +158,77 @@ Each variant MUST have **AT LEAST 3 combinedAspects** (primary + 2+ secondary) t
 
 ${recipeIntensityMode === 'intense' ? `
 🔥 **INTENSE MODE** - Be BOLD and RADICAL:
-- Lighting: FULL permission to change time of day (e.g., midday → sunset, golden hour, blue hour)
-- Colors: Dramatic saturation boosts (40-60%), bold chromatic contrasts
-- Geometry: Subtle adjustments allowed (facial angle, posture, framing) if it significantly improves the image
-- Preservation: Face identity MUST be recognizable, but visual impact is PRIORITY
-- Target: Radical atmospheric change with intelligent geometric refinement
+- Focus on DISTINCT technical corrections per strategy
+- Each must address a DIFFERENT aspect combination detected in the image
+- Intensity: 70-95% transformations
+- Minimum 4 combinedAspects per strategy
+- EXPANDED PERMISSIONS:
+  * Time of day transformation (day→golden hour, etc.)
+  * Subtle geometric/expression adjustments IF beneficial
+  * Atmospheric transformation (studio→outdoor, etc.)
+  * Subject identity MUST remain recognizable
+  
+Examples for ${category}${derivatives?.[0] ? ` (${derivatives[0]})` : ''}:
+${category === 'Selfie/Portrait' && derivatives?.includes('Social Media') ? `
+- Strategy 1: "Golden hour glow + vibrant BG transformation"
+- Strategy 2: "Cinematic contrast + dramatic shadows + color grading"
+- Strategy 3: "Hyperreal texture + depth enhancement + atmosphere shift"
+- Strategy 4: "Studio quality + flawless skin + professional lighting"
+` : category === 'Selfie/Portrait' && derivatives?.includes('LinkedIn') ? `
+- Strategy 1: "Professional studio transformation + executive lighting"
+- Strategy 2: "Corporate polish + background optimization"
+- Strategy 3: "Confident presence + dynamic contrast"
+- Strategy 4: "Premium clarity + strategic depth of field"
+` : `
+- Create 4 RADICALLY DISTINCT creative visions
+- Each exploring a DIFFERENT transformation direction
+- Bold, creative approach while preserving core identity
+`}
 ` : recipeIntensityMode === 'balanced' ? `
 ⚖️ **BALANCED MODE** - Visible but Natural:
-- Lighting: DO NOT change time of day - improve existing lighting atmosphere (+25-40% adjustments)
-- Colors: Significant enhancement (+25-35% saturation) but keep realistic - no color grading
-- Geometry: MUST preserve ALL geometric elements (posture, angle, framing stay identical)
-- Preservation: Strict preservation of subject and composition
-- Target: Vibrant colors and optimized lighting while maintaining same time of day
+- Generate 4 strategies exploring DISTINCT improvement directions
+- Adapt choices to IMAGE CONTEXT (category/subCategory/derivatives)
+- Each strategy must produce VISUALLY DIFFERENT results
+- Subtle time-of-day/geometry changes ONLY IF NECESSARY
+- Intensity: 35-60%
+- Minimum 3 combinedAspects per strategy
+
+Examples for ${category}${derivatives?.[0] ? ` (${derivatives[0]})` : ''}:
+${category === 'Selfie/Portrait' && derivatives?.includes('LinkedIn') ? `
+- Strategy 1: "Professional BG blur + studio lighting simulation"
+- Strategy 2: "Color pop + confident expression enhancement"
+- Strategy 3: "Cinematic mood + depth of field adjustment"
+- Strategy 4: "Clean background + crisp details emphasis"
+` : category === 'Product' && derivatives?.includes('E-commerce') ? `
+- Strategy 1: "Clean white BG + soft shadows"
+- Strategy 2: "Vibrant colors + texture details"
+- Strategy 3: "Luxury lighting + reflections"
+- Strategy 4: "Lifestyle context + natural ambiance"
+` : `
+- Explore DISTINCT improvement directions
+- Visually different results
+- Natural but noticeable changes
+`}
 ` : `
 🌱 **SUBTLE MODE** - Gentle and Refined:
-- Lighting: Minimal corrections (+10-15%), preserve atmosphere completely
-- Colors: Gentle saturation (+8-12%), natural color balance
-- Geometry: Zero geometric changes
-- Preservation: Maximum preservation of all elements
-- Target: Technical refinement with natural result
+- Generate 4 strategies focusing on DISTINCT technical corrections
+- Each must address a DIFFERENT technical weakness detected in the image
+- Avoid aspects that are already optimal (8.0-10.0 scores)
+- NO geometric/atmospheric changes
+- Intensity: 10-30% max
+- Minimum 2 combinedAspects per strategy
+
+Examples for ${category}${derivatives?.[0] ? ` (${derivatives[0]})` : ''}:
+${category === 'Selfie/Portrait' && derivatives?.includes('LinkedIn') ? `
+- Strategy 1: "Micro-exposure balance + skin tone warmth"
+- Strategy 2: "White balance correction + eye sharpness"
+- Strategy 3: "Shadow detail recovery + highlight smoothing"
+- Strategy 4: "Color cast removal + natural contrast boost"
+` : `
+- Focus on DISTINCT technical corrections
+- Address DIFFERENT weaknesses per strategy
+- Gentle, refined improvements only
+`}
 `}
 
 ---
@@ -348,7 +401,7 @@ ${recipeIntensityMode === 'intense' ? `
 
     const parsed = JSON.parse(generatedPrompts);
     
-    // 🎯 P2-6: VALIDATE GEMINI OUTPUT
+    // 🎯 INTELLIGENT DIVERGENCE VALIDATION
     const strategies = parsed.strategies;
     
     if (!Array.isArray(strategies)) {
@@ -361,7 +414,37 @@ ${recipeIntensityMode === 'intense' ? `
       throw new Error(`Expected 4 strategies but received ${strategies.length}`);
     }
     
-    // Validate each strategy has required fields + divergence signature
+    // Validation 1: Minimum combinedAspects per mode
+    const minAspectsPerMode: Record<string, number> = {
+      subtle: 2,
+      balanced: 3,
+      intense: 4
+    };
+    const minAspects = minAspectsPerMode[recipeIntensityMode] || 3;
+    
+    strategies.forEach((s: any, idx: number) => {
+      const aspectCount = Array.isArray(s.combinedAspects) ? s.combinedAspects.length : 0;
+      if (aspectCount < minAspects) {
+        console.error(`[prepare-variant-strategies] ❌ Strategy ${idx + 1} has only ${aspectCount} aspects (min ${minAspects} for ${recipeIntensityMode} mode)`);
+        throw new Error(`Strategy ${idx + 1} has insufficient aspects: ${aspectCount} < ${minAspects}`);
+      }
+    });
+    
+    // Validation 2: Divergence of strategyName
+    const strategyNameSet = new Set(strategies.map((s: any) => s.strategyName));
+    if (strategyNameSet.size < 4) {
+      console.error('[prepare-variant-strategies] ⚠️ DIVERGENCE WARNING: Strategy names are too similar');
+      console.log('[prepare-variant-strategies] Strategy names:', Array.from(strategyNameSet));
+    }
+    
+    // Logging détaillé
+    console.log(`[prepare-variant-strategies] ✅ Validation passed (${recipeIntensityMode} mode):`);
+    strategies.forEach((s: any, i: number) => {
+      console.log(`  ${i+1}. ${s.strategyName}`);
+      console.log(`     Aspects: ${s.combinedAspects?.length || 0} (${s.combinedAspects?.slice(0, 3).map((a: any) => typeof a === 'string' ? a : a.aspect).join(', ')}${s.combinedAspects?.length > 3 ? '...' : ''})`);
+    });
+    
+    // Validate each strategy has required fields
     const requiredFields = ['strategyIndex', 'strategyName', 'improvementApproach', 'combinedAspects', 'coherentPrompt'];
     const expectedPrimaryAxes = ['Background/Composition', 'Lighting/Contrast', 'Colors/Saturation', 'Details/Sharpness'];
     
