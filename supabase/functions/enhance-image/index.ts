@@ -226,6 +226,176 @@ serve(async (req) => {
       ? advicePoints.map((point: string, idx: number) => `${idx + 1}. ${point}`).join('\n')
       : '1. Améliorer la netteté\n2. Optimiser la luminosité et le contraste\n3. Respecter le focus défini';
 
+    // Generate full contextual prompt
+    const fullPrompt = generateContextualPrompt({
+      category: storedCategory,
+      subCategory: storedSubCategory,
+      derivatives: derivatives?.[0] ? [derivatives[0]] : [],
+      enhancementMode: enhancementMode || 'balanced',
+      validatedImprovements: explanation || undefined,
+      advice: adviceText,
+      language: language || 'fr'
+    });
+
+    console.log('[enhance-image] Full prompt generated, length:', fullPrompt.length);
+
+    // Generate variant prompts if first iteration
+    let variantPrompts: string[] = [];
+    let generatedStrategies: any[] = [];
+    if (isFirstIteration) {
+      if (precomputedStrategies && Array.isArray(precomputedStrategies) && precomputedStrategies.length === 4) {
+        console.log('[enhance-image] ✅ Using PRECOMPUTED strategies from frontend (4 recipes)');
+        variantPrompts = precomputedStrategies;
+        generatedStrategies = precomputedStrategies.map((prompt, idx) => ({
+          strategyIndex: idx,
+          strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
+          improvementApproach: prompt.substring(0, 100),
+          combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+        }));
+      } else {
+        console.log('[enhance-image] ⚠️ No precomputed strategies, generating 4 alchemical recipes with Gemini...');
+        try {
+          const geminiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model: "google/gemini-2.5-flash",
+              messages: [
+                {
+                  role: "user",
+                  content: [
+                    { type: "text", text: `Generate 4 distinct image enhancement recipes based on:\n\n${fullPrompt}\n\nReturn ONLY a JSON array of 4 strings, each being a complete prompt.` },
+                    { type: "image_url", image_url: { url: imageBase64 } }
+                  ]
+                }
+              ],
+              temperature: 0.8
+            })
+          });
+
+          if (!geminiResponse.ok) {
+            console.error('[enhance-image] Gemini API error:', await geminiResponse.text());
+            throw new Error('Gemini API failed');
+          }
+
+          const geminiData = await geminiResponse.json();
+          const rawContent = geminiData.choices?.[0]?.message?.content || '[]';
+          const parsedStrategies = JSON.parse(rawContent.trim());
+          
+          if (Array.isArray(parsedStrategies) && parsedStrategies.length === 4) {
+            variantPrompts = parsedStrategies;
+            generatedStrategies = parsedStrategies.map((prompt, idx) => ({
+              strategyIndex: idx,
+              strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
+              improvementApproach: prompt.substring(0, 100),
+              combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+            }));
+            console.log('[enhance-image] ✅ Generated 4 variant prompts via Gemini');
+          } else {
+            console.warn('[enhance-image] ⚠️ Gemini returned invalid format, using fullPrompt x4');
+            variantPrompts = [fullPrompt, fullPrompt, fullPrompt, fullPrompt];
+            generatedStrategies = variantPrompts.map((prompt, idx) => ({
+              strategyIndex: idx,
+              strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
+              improvementApproach: 'Fallback strategy',
+              combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+            }));
+          }
+        } catch (error) {
+          console.error('[enhance-image] Error generating variant prompts:', error);
+          variantPrompts = [fullPrompt, fullPrompt, fullPrompt, fullPrompt];
+          generatedStrategies = variantPrompts.map((prompt, idx) => ({
+            strategyIndex: idx,
+            strategyName: adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
+            improvementApproach: 'Fallback strategy',
+            combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+          }));
+        }
+      }
+    }
+
+    // Helper function to generate single image
+    const generateSingleImageWithPrompt = async (
+      model: string,
+      attemptNumber: number,
+      prompt: string,
+      retries: number,
+      isRetry: boolean,
+      startTime: number,
+      variantIndex?: number
+    ): Promise<{ imageUrl: string; model: string; name: string } | null> => {
+      try {
+        console.log(`[Attempt ${attemptNumber}${isRetry ? ' RETRY' : ''}] Calling Lovable AI (${model})...`);
+        
+        const requestBody: any = {
+          model: "google/gemini-2.5-flash-image-preview",
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: prompt },
+                { type: "image_url", image_url: { url: imageBase64 } }
+              ]
+            }
+          ],
+          modalities: ["image", "text"]
+        };
+
+        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error(`[Attempt ${attemptNumber}] API error (${response.status}):`, errorText);
+          
+          if (response.status === 429 && retries > 0) {
+            console.log(`[Attempt ${attemptNumber}] Rate limited, retrying in 2s...`);
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            return generateSingleImageWithPrompt(model, attemptNumber, prompt, retries - 1, true, startTime, variantIndex);
+          }
+          
+          return null;
+        }
+
+        const data = await response.json();
+        const generatedImageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+
+        if (!generatedImageUrl) {
+          console.error(`[Attempt ${attemptNumber}] No image in response`);
+          return null;
+        }
+
+        console.log(`[Attempt ${attemptNumber}] ✅ Image generated successfully`);
+        
+        return {
+          imageUrl: generatedImageUrl,
+          model: 'nano_banana',
+          name: `variant_${attemptNumber}_${Date.now()}.png`
+        };
+
+      } catch (error) {
+        console.error(`[Attempt ${attemptNumber}] Generation error:`, error);
+        if (retries > 0) {
+          console.log(`[Attempt ${attemptNumber}] Retrying (${retries} attempts left)...`);
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          return generateSingleImageWithPrompt(model, attemptNumber, prompt, retries - 1, true, startTime, variantIndex);
+        }
+        return null;
+      }
+    };
+
+    // Array to store generated images
+    const enhancedImages: { imageUrl: string; model: string; name: string }[] = [];
+
     // Create SSE stream
     const stream = new TransformStream();
     const writer = stream.writable.getWriter();
@@ -243,6 +413,16 @@ serve(async (req) => {
         message 
       })}\n\n`));
     };
+
+    // Return SSE stream immediately
+    const responsePromise = new Response(stream.readable, {
+      headers: {
+        ...corsHeaders,
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      },
+    });
 
     // ✅ HEARTBEAT TIMER to send progress even if no images are generated
     let attemptCounter = 0;
@@ -574,7 +754,7 @@ serve(async (req) => {
               const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
                 body: {
                   imageBase64: variantImageBase64,
-                  originalImageBase64, // Pour la préservation d'identité
+                  originalImageBase64: imageBase64, // Pour la préservation d'identité
                   category,
                   subCategory,
                   derivatives: [],
