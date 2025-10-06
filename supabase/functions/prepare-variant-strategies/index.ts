@@ -145,6 +145,87 @@ Each combination must be an **intelligent improvement strategy** that produces a
 
 ---
 
+**MODE-SPECIFIC TRANSFORMATION GUIDELINES:**
+
+${recipeIntensityMode === 'intense' ? `
+🔥 **INTENSE MODE** - Be BOLD and RADICAL:
+- Lighting: FULL permission to change time of day (e.g., midday → sunset, golden hour, blue hour)
+- Colors: Dramatic saturation boosts (40-60%), bold chromatic contrasts
+- Geometry: Subtle adjustments allowed (facial angle, posture, framing) if it significantly improves the image
+- Preservation: Face identity MUST be recognizable, but visual impact is PRIORITY
+- Target: Radical atmospheric change with intelligent geometric refinement
+` : recipeIntensityMode === 'balanced' ? `
+⚖️ **BALANCED MODE** - Visible but Natural:
+- Lighting: DO NOT change time of day - improve existing lighting atmosphere (+25-40% adjustments)
+- Colors: Significant enhancement (+25-35% saturation) but keep realistic - no color grading
+- Geometry: MUST preserve ALL geometric elements (posture, angle, framing stay identical)
+- Preservation: Strict preservation of subject and composition
+- Target: Vibrant colors and optimized lighting while maintaining same time of day
+` : `
+🌱 **SUBTLE MODE** - Gentle and Refined:
+- Lighting: Minimal corrections (+10-15%), preserve atmosphere completely
+- Colors: Gentle saturation (+8-12%), natural color balance
+- Geometry: Zero geometric changes
+- Preservation: Maximum preservation of all elements
+- Target: Technical refinement with natural result
+`}
+
+---
+
+## ⚠️ EXAMPLES - GOOD vs BAD Strategies
+
+### ❌ BAD EXAMPLE (TOO VAGUE):
+{
+  "strategyName": "Éclairage Dramatique",
+  "combinedAspects": ["lighting_adjustment", "color_adjustment"],
+  "coherentPrompt": "Améliore l'éclairage et les couleurs pour un rendu dramatique."
+}
+**PROBLEM**: No specific instructions, NanoBanana won't know WHAT to do!
+
+### ✅ GOOD EXAMPLE (ULTRA-SPECIFIC - ${recipeIntensityMode.toUpperCase()} MODE):
+{
+  "strategyName": "${recipeIntensityMode === 'intense' ? 'Transformation Golden Hour Cinématique' : recipeIntensityMode === 'balanced' ? 'Optimisation Lumière Naturelle Vibrante' : 'Correction Douce Exposition Équilibrée'}",
+  "combinedAspects": [
+    {
+      "aspect": "lighting_adjustment",
+      "specificInstruction": "${recipeIntensityMode === 'intense' 
+        ? 'Transformer éclairage de midi → golden hour sunset avec ciel rose/orange et rayons horizontaux dorés' 
+        : recipeIntensityMode === 'balanced' 
+          ? 'Optimiser éclairage naturel : rehausser luminosité générale +30%, adoucir ombres dures -40%, ajouter fill light subtil' 
+          : 'Correction exposition légère +12%, réduction douce ombres sous-exposées, balance des blancs naturelle'}",
+      "intensity": "${recipeIntensityMode === 'intense' ? '85%' : recipeIntensityMode === 'balanced' ? '55%' : '25%'}",
+      "visualEffect": "${recipeIntensityMode === 'intense' 
+        ? 'Atmosphère chaude dramatique, ombres longues orientées, halo doré' 
+        : recipeIntensityMode === 'balanced' 
+          ? 'Luminosité optimale, ombres douces mais présentes, ambiance naturelle améliorée' 
+          : 'Exposition équilibrée, détails préservés, aspect naturel raffiné'}"
+    },
+    {
+      "aspect": "color_adjustment",
+      "specificInstruction": "${recipeIntensityMode === 'intense' 
+        ? 'Saturation massive tons chauds +45%, boost oranges/roses, contraste chaud/froid +35%' 
+        : recipeIntensityMode === 'balanced' 
+          ? 'Saturation couleurs +25%, rendre bleus plus turquoise, verts plus lush, tons chair plus chauds, pas de color grading radical' 
+          : 'Correction saturation douce +10%, ajustement balance couleurs naturelles, tons chair naturels'}",
+      "intensity": "${recipeIntensityMode === 'intense' ? '80%' : recipeIntensityMode === 'balanced' ? '50%' : '20%'}",
+      "visualEffect": "${recipeIntensityMode === 'intense' 
+        ? 'Palette estivale hyperréaliste, contrastes chromatiques saisissants' 
+        : recipeIntensityMode === 'balanced' 
+          ? 'Couleurs vibrantes mais naturelles, palette équilibrée, pas de sur-saturation' 
+          : 'Couleurs fidèles avec légère amélioration, rendu naturel'}"
+    }
+  ],
+  "coherentPrompt": "${recipeIntensityMode === 'intense' 
+    ? 'Transforme cette photo de midi en une scène de golden hour cinématique : change l\'éclairage brutal vers un coucher de soleil avec ciel rose/orange et rayons dorés horizontaux (85% intensity). Sature massivement les tons chauds (+45%), booste les oranges/roses du ciel, crée des contrastes chauds/froids prononcés (+35%) pour une palette estivale hyperréaliste. Ajoute un léger ajustement d\'angle facial si ça améliore la composition. Préserve l\'identité du sujet mais privilégie l\'impact visuel maximal.' 
+    : recipeIntensityMode === 'balanced' 
+      ? 'Optimise l\'éclairage naturel sans changer l\'heure de la journée : rehausse la luminosité générale (+30%), adoucit les ombres dures (-40%), ajoute un fill light subtil (55% intensity). Sature les couleurs significativement (+25%) - rends les bleus plus turquoise, les verts plus lush, les tons chair plus chauds, mais garde une palette réaliste sans color grading radical (50% intensity). Préserve tous les éléments géométriques (posture, angle, cadrage identiques). Résultat : image vibrante, naturelle, professionnelle.' 
+      : 'Applique une correction douce d\'exposition (+12%) et réduis légèrement les ombres sous-exposées pour équilibrer la lumière (25% intensity). Ajuste la saturation des couleurs de manière subtile (+10%) pour améliorer les tons naturels sans sur-saturation (20% intensity). Préserve strictement tous les éléments géométriques et l\'atmosphère générale. Résultat : image techniquement corrigée, aspect naturel raffiné.'}"
+}
+
+**THIS is what NanoBanana needs: EXACT transformations, percentages, and visual targets!**
+
+---
+
 ## 📋 OUTPUT FORMAT
 
 Respond with a JSON object:
@@ -156,12 +237,20 @@ Respond with a JSON object:
       "strategyName": "<Creative name describing the improvement approach>",
       "improvementApproach": "<1 sentence: what this strategy aims to achieve>",
       "combinedAspects": [
-        "<aspect 1 from advice_combinations>",
-        "<aspect 2>",
-        "<aspect 3>",
-        "<aspect 4>"
+        {
+          "aspect": "<aspect_name>",
+          "specificInstruction": "<EXACT transformation with percentages and visual details>",
+          "intensity": "<percentage like 85%>",
+          "visualEffect": "<Expected visual result>"
+        },
+        {
+          "aspect": "<aspect_name_2>",
+          "specificInstruction": "<EXACT transformation>",
+          "intensity": "<percentage>",
+          "visualEffect": "<Expected result>"
+        }
       ],
-      "coherentPrompt": "<COMPLETE natural language instruction combining ALL aspects for image AI, 3-5 sentences>"
+      "coherentPrompt": "<ULTRA-DETAILED instruction for NanoBanana combining ALL aspects with EXACT transformations, percentages, visual effects, and preservation constraints. MUST include: EXACT transformation for each aspect (e.g., 'change midday → golden hour sunset'), PRECISE intensities/percentages (e.g., '+40% saturation', '85% intensity'), SPECIFIC visual effects expected (e.g., 'warm dramatic atmosphere, pink/orange sky'), CLEAR preservation rules (e.g., 'preserve face identity but allow subtle angle adjustment' for intense mode), TARGET RESULT described visually. Write 4-6 sentences with ALL technical details.>"
     },
     {
       "strategyIndex": 2,
@@ -190,9 +279,30 @@ Respond with a JSON object:
 **PROMPT WRITING GUIDELINES:**
 - Write in ${language || 'French'}
 - Be SPECIFIC with exact percentages and adjustments
-- Combine ALL aspects naturally in 3-5 sentences
+- Combine ALL aspects naturally in 4-6 sentences
 - Make aspects work together coherently
 - If Preservation is ${(contextWeights.preservation * 100).toFixed(0)}%, explicitly mention preserving subject identity
+
+**COHERENT PROMPT REQUIREMENTS FOR ${recipeIntensityMode.toUpperCase()} MODE:**
+
+${recipeIntensityMode === 'intense' ? `
+- MUST include EXACT atmospheric transformation (e.g., "change midday → golden hour sunset with pink/orange sky")
+- MUST specify BOLD intensities (70-95% range)
+- MUST mention permission for "subtle geometric adjustments (facial angle, posture, framing) if it enhances the image"
+- MUST state "preserve face identity but prioritize visual impact"
+` : recipeIntensityMode === 'balanced' ? `
+- MUST state "DO NOT change time of day - keep same lighting atmosphere but improve it"
+- MUST specify VISIBLE intensities (40-65% range)
+- MUST mention "enhance colors significantly (+25-30% saturation) but keep realistic - no dramatic color grading"
+- MUST state "preserve ALL geometric elements (posture, angle, framing stay identical)"
+` : `
+- MUST specify GENTLE corrections (15-35% range)
+- MUST state "preserve atmosphere, time of day, and all geometric elements"
+- MUST focus on "technical refinements" and "subtle improvements"
+- Result should be "naturally refined, not visibly transformed"
+`}
+
+**WRITE AS IF YOU'RE INSTRUCTING A PRECISE IMAGE EDITOR - GIVE EXACT ORDERS!**
 `;
 
     console.log('[prepare-variant-strategies] Calling Gemini to generate strategies...');
