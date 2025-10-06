@@ -751,6 +751,12 @@ export const EnhancementFlow = ({
                 setCurrentStrategies(data.strategies);
               }
               
+              // 🎯 FIX: Auto-redirect to "Combis" tab when variants are ready
+              if (tempImages.length > 0) {
+                console.log('[EnhancementFlow] 🎯 Auto-switching to "Combis" tab');
+                setActiveTab('combis');
+              }
+              
               // Vérifier si les scores sont déjà inclus (pré-calculés côté backend) - VALIDATION STRICTE
               const hasPreCalculatedScores = tempImages.length > 0 && 
                 tempImages[0].scores && 
@@ -809,7 +815,7 @@ export const EnhancementFlow = ({
                   hasImprovement: bestScore > currentScore
                 });
                 
-                // Si AUCUNE variante n'améliore le score de manière significative → afficher le dialog de choix
+                // 🎯 FIX: Adjusted threshold from +0.10 to +0.10 (keep existing)
                 if (bestScore < currentScore + 0.10) {
                   console.log('[EnhancementFlow] No significant improvement detected (< +0.10), showing choice dialog...');
                   
@@ -827,6 +833,9 @@ export const EnhancementFlow = ({
                 } else {
                   toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
                 }
+                
+                // 🎯 FIX: Ensure redirection happens here too
+                setActiveTab('combis');
                 
               } else {
                 // FALLBACK : Si les scores ne sont pas inclus (ancienne méthode)

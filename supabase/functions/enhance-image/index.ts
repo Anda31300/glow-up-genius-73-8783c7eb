@@ -246,22 +246,25 @@ serve(async (req) => {
     if (precomputedStrategies && Array.isArray(precomputedStrategies) && precomputedStrategies.length === 4) {
       console.log('[enhance-image] ✅ Using PRECOMPUTED strategies from frontend (4 recipes)');
       
-      // 🔧 PHASE 1: Handle both string and object types
+      // 🎯 FIX: Use coherentPrompt and correct strategy fields
       variantPrompts = precomputedStrategies.map((strategy: any) => {
         if (typeof strategy === 'string') return strategy;
+        if (typeof strategy === 'object' && strategy.coherentPrompt) return strategy.coherentPrompt;
         if (typeof strategy === 'object' && strategy.prompt) return strategy.prompt;
         return JSON.stringify(strategy);
       });
       
       generatedStrategies = precomputedStrategies.map((strategy: any, idx: number) => ({
         strategyIndex: idx,
-        strategyName: (typeof strategy === 'object' && strategy.label) 
-          ? strategy.label 
+        strategyName: (typeof strategy === 'object' && strategy.strategyName) 
+          ? strategy.strategyName 
           : adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-        improvementApproach: typeof variantPrompts[idx] === 'string' 
-          ? variantPrompts[idx].substring(0, 100) 
-          : 'N/A',
-        combinedAspects: [adviceCombinations[idx]?.aspect || 'general']
+        improvementApproach: (typeof strategy === 'object' && strategy.improvementApproach) 
+          ? strategy.improvementApproach 
+          : 'Amélioration ciblée',
+        combinedAspects: (typeof strategy === 'object' && strategy.combinedAspects) 
+          ? strategy.combinedAspects 
+          : [adviceCombinations[idx]?.aspect || 'general']
       }));
       } else {
         console.log('[enhance-image] ⚠️ No precomputed strategies, generating 4 alchemical recipes with Gemini...');
@@ -773,6 +776,9 @@ serve(async (req) => {
               
               console.log(`[enhance-image] Analyzing variant ${idx + 1} - Recovery Mode: ${hasRecoveryMode}`);
               
+              // 🎯 FIX: Pass variantIndex and iterationCount for cache stability
+              const iterationNumber = isFirstIteration ? 1 : (scoreOriginal ? 2 : 1);
+              
               // Appeler analyze-image avec propagation du JWT utilisateur + Recovery Mode flag
               const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
                 body: {
@@ -783,7 +789,9 @@ serve(async (req) => {
                   derivatives: [],
                   language: language || 'fr',
                   isRecoveryMode: hasRecoveryMode, // 🚀 FLAG RECOVERY MODE
-                  enhancementMode: intensityMode // 🎯 PHASE 1: Propagation du mode réel
+                  enhancementMode: intensityMode, // 🎯 PHASE 1: Propagation du mode réel
+                  variantIndex: idx, // 🎯 FIX: For cache stability
+                  iterationCount: iterationNumber // 🎯 FIX: For cache stability
                 },
                 headers: {
                   Authorization: userJWT // 🚀 PROPAGATION DU JWT
@@ -813,7 +821,8 @@ serve(async (req) => {
         console.log('[enhance-image] All variants analyzed, scores ready');
         
         // 🎯 PHASE 7: Smart retry if no significant improvement
-        const currentScoreValue = lastScores?.final_score ?? scoreOriginal ?? 0;
+        // 🔧 FIX: Use correct lastScores fields
+        const currentScoreValue = lastScores?.final ?? lastScores?.final_score ?? lastScores?.score ?? scoreOriginal ?? 0;
         const allScores = variantsWithScores
           .map(v => v.scores?.final_score ?? v.scores?.score ?? 0)
           .filter(s => typeof s === 'number');
