@@ -120,7 +120,7 @@ export const IterationProgressFlow = ({
           <StepItem 
             number={2}
             title="Génération de variantes"
-            description="Création de 2-4 versions optimisées selon vos objectifs"
+            description="4 combinaisons alchimiques sur mesure, générées selon la photo, la thématique et l'intensité choisie"
             completed={currentIteration >= 1}
           />
           <StepItem 
@@ -144,8 +144,8 @@ export const IterationProgressFlow = ({
         </div>
       </Card>
 
-      {/* Prochaine étape */}
-      {currentIteration < maxIterations && (
+      {/* Prochaine étape - masqué après itération 1 */}
+      {currentIteration === 1 && currentIteration < maxIterations && (
         <Card className="p-6 bg-primary/5 border-2 border-primary/20">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">

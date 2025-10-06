@@ -82,6 +82,7 @@ export const EnhancementFlow = ({
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const selectedImageRef = useRef<HTMLDivElement>(null);
+  const variantsRef = useRef<HTMLDivElement>(null);
   
   // Early validation of required props
   const hasRequiredProps = historyId && originalImageUrl && category;
@@ -1670,6 +1671,19 @@ export const EnhancementFlow = ({
     scoresReady
   });
 
+  // Auto-scroll to variants when they appear
+  useEffect(() => {
+    if (scoresReady && enhancedImages.length > 0 && variantsRef.current) {
+      setTimeout(() => {
+        variantsRef.current?.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start',
+          inline: 'nearest'
+        });
+      }, 400);
+    }
+  }, [scoresReady, enhancedImages.length]);
+
   // If required props are missing, show error
   if (!hasRequiredProps) {
     return (
@@ -1927,7 +1941,7 @@ export const EnhancementFlow = ({
             </TabsContent>
             
             {/* TAB 2: Combis/Progression - Show variants initially, then progress flow */}
-            <TabsContent value="combis" className="space-y-4">
+            <TabsContent value="combis" className="space-y-4" ref={variantsRef}>
               {iterationCount === 0 ? (
                 <div className="space-y-4">
                   {/* Afficher les 4 variantes initiales */}
@@ -2131,28 +2145,6 @@ export const EnhancementFlow = ({
                   </AccordionItem>
                 )}
                 
-                {/* Explication */}
-                {currentExplanation && (
-                  <AccordionItem value="explanation">
-                    <AccordionTrigger className="text-sm font-semibold">
-                      📝 {t('enhancement.explanationTitle')}
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <ScrollArea className="h-[60vh] sm:h-[65vh] overflow-y-auto pr-4">
-                        <div className="text-sm text-muted-foreground space-y-1">
-                          {currentExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
-                            <p key={idx} className="leading-relaxed">
-                              {line.trim().startsWith('-') || line.trim().startsWith('•') 
-                                ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
-                                : line.trim()
-                              }
-                            </p>
-                          ))}
-                        </div>
-                      </ScrollArea>
-                    </AccordionContent>
-                  </AccordionItem>
-                )}
                 
                 {/* Conseils */}
                 {currentAdvice && (

@@ -128,7 +128,7 @@ export const ZoneVisualization = ({
       )}
 
       {/* Barre de progression visuelle 0-10 - Simplifiée */}
-      <div className="mb-4">
+      <div className="mb-8">
         <div className="relative h-8 bg-muted/50 rounded-full overflow-hidden border border-border/30">
           {/* Segments de zones en arrière-plan avec couleurs exactes */}
           <div className="absolute inset-0 flex">
@@ -137,6 +137,16 @@ export const ZoneVisualization = ({
             <div className="w-[15%] bg-yellow-400" />
             <div className="w-[15%] bg-green-500" />
             <div className="w-[5%] bg-blue-500" />
+          </div>
+          
+          {/* Repères numériques pour lecture précise */}
+          <div className="absolute -bottom-6 inset-x-0 flex justify-between text-[10px] text-muted-foreground font-medium px-0.5">
+            <span>0</span>
+            <span style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)' }}>5.0</span>
+            <span style={{ position: 'absolute', left: '65%', transform: 'translateX(-50%)' }}>6.5</span>
+            <span style={{ position: 'absolute', left: '80%', transform: 'translateX(-50%)' }}>8.0</span>
+            <span style={{ position: 'absolute', left: '95%', transform: 'translateX(-50%)' }}>9.5</span>
+            <span>10</span>
           </div>
           
           {/* Curseur de score actuel */}
@@ -158,6 +168,21 @@ export const ZoneVisualization = ({
                 {targetScore.toFixed(1)}
               </span>
             </div>
+          </div>
+        </div>
+        
+        {/* Légende du panneau de score */}
+        <div className="flex items-center justify-center gap-6 mt-3 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <div className={`w-3 h-3 ${cursorColor} rounded-full border-2 border-background shadow-sm`} />
+            <span>Votre score</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
+              <div className="w-0.5 h-4 bg-black dark:bg-white" />
+              <span className="text-base">🎯</span>
+            </div>
+            <span>Cible</span>
           </div>
         </div>
       </div>
