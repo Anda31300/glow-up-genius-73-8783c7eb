@@ -259,8 +259,14 @@ serve(async (req) => {
         .map(b => b.toString(16).padStart(2, '0'))
         .join('');
       
-      // Convert to base64 for AI
-      imageDataForAI = btoa(String.fromCharCode(...imageBytes));
+      // Convert to base64 for AI (using chunks to avoid stack overflow)
+      const chunkSize = 8192;
+      let binaryString = '';
+      for (let i = 0; i < imageBytes.length; i += chunkSize) {
+        const chunk = imageBytes.slice(i, i + chunkSize);
+        binaryString += String.fromCharCode(...chunk);
+      }
+      imageDataForAI = btoa(binaryString);
       console.log('[analyze-image] 🔐 Hash from file bytes (deterministic):', imageHash.substring(0, 16) + '...');
     } else {
       console.log('[analyze-image] 🔢 Computing hash from base64');
