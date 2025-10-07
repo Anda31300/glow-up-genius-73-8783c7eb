@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
 import { ModeSelector } from "@/components/ModeSelector";
+import { ScoringModeToggle } from "@/components/ScoringModeToggle";
 import MobileNav from "@/components/MobileNav";
 import ProgressStepper from "@/components/ProgressStepper";
 import CreditsCounter from "@/components/CreditsCounter";
@@ -40,6 +41,7 @@ const Upload = () => {
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
   const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
+  const [scoringMode, setScoringMode] = useState<'faithful' | 'aesthetic'>('faithful');
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
   const [dynamicStrategies, setDynamicStrategies] = useState<any[]>([]);
@@ -178,6 +180,7 @@ const Upload = () => {
           derivatives: derivs,
           language,
           enhancementMode: mode,
+          scoringMode: scoringMode, // 🎯 Pass scoring mode to backend
           variantIndex: 0,
           iterationCount: 0,
         },
@@ -652,6 +655,14 @@ const Upload = () => {
               suggestedMode={suggestedMode || undefined}
               currentMode={enhancementMode}
             />
+            
+            {/* Scoring Mode Toggle */}
+            <div className="mt-6">
+              <ScoringModeToggle
+                mode={scoringMode}
+                onToggle={setScoringMode}
+              />
+            </div>
             
             {/* Bouton Continuer pour mode pré-sélectionné */}
             <div className="flex justify-center">

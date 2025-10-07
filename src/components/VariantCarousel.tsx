@@ -188,7 +188,6 @@ export const VariantCarousel = ({
                   )}
                 </div>
                 
-                {/* 🧪 Strategy display (enhanced) */}
                 {strategies && strategies[idx] && (
                   <div className="text-xs space-y-1 mb-2 px-3 py-2 bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg border border-primary/20">
                     <div className="font-semibold text-primary flex items-center gap-1">
@@ -196,9 +195,9 @@ export const VariantCarousel = ({
                       <span>Combinaison {idx + 1}: {strategies[idx].name}</span>
                     </div>
                     {strategies[idx].aspects && strategies[idx].aspects.length > 0 && (
-                      <div className="text-muted-foreground flex flex-wrap gap-1">
-                        {strategies[idx].aspects.slice(0, 3).map((aspect: string, i: number) => (
-                          <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 bg-white/50 rounded-full text-[10px]">
+                      <div className="text-muted-foreground flex flex-wrap gap-1 max-h-24 overflow-y-auto">
+                        {strategies[idx].aspects.map((aspect: string, i: number) => (
+                          <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 bg-white/50 rounded-full text-[10px] whitespace-nowrap">
                             {humanizeAspect(aspect)}
                           </span>
                         ))}

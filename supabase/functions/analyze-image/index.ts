@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getContextualWeights, adjustWeightsForMode, formatWeights } from "../_shared/contextualWeights.ts";
+import { getContextualWeights, adjustWeightsForMode, adjustWeightsForScoringMode, formatWeights } from "../_shared/contextualWeights.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -59,10 +59,15 @@ function normalizeAIResponse(
   if (context.isRecoveryMode) mode = 'recovery';
   else if (context.isBreakthroughMode) mode = 'breakthrough';
   
-  const weights = adjustWeightsForMode(baseWeights, mode);
+  let weights = adjustWeightsForMode(baseWeights, mode);
+  
+  // 🎨 Apply scoring mode (faithful vs aesthetic)
+  const scoringMode = context.scoringMode || 'faithful';
+  weights = adjustWeightsForScoringMode(weights, scoringMode);
   
   // 📊 Log contextual weights
   console.log(`[analyze-image] 🎯 Contextual Weights (${context.category}/${context.subCategory}):`, formatWeights(weights));
+  console.log(`[analyze-image] 🎨 Scoring Mode: ${scoringMode.toUpperCase()}`);
   if (mode !== 'normal') {
     console.log(`[analyze-image] 🔄 Mode ${mode.toUpperCase()} - Base:`, formatWeights(baseWeights), '→ Adjusted:', formatWeights(weights));
   }
