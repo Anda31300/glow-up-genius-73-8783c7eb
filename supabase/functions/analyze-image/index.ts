@@ -103,6 +103,7 @@ function normalizeAIResponse(
     aesthetic_appeal: aestheticScore,
     identity_preservation: preservationScore,
     final_score: finalScoreRecalculated ?? 5.0, // Always use our deterministic calculation
+    perceptual_similarity: rawResult.perceptual_similarity ?? null, // 🎯 NEW: LPIPS estimation
     explanation: rawResult.explanation || '',
     advice: rawResult.advice || '',
     advice_quick: rawResult.advice_quick || rawResult.advice || '',
@@ -548,6 +549,26 @@ You must now provide **4 distinct "alchemical combination" examples** that will 
 - Consider the context (${category}/${subCategory}) when suggesting aspects
 - Examples of valid aspects: professional_background, studio_lighting, color_enhancement, detail_sharpness, composition_reframe, perspective_adjustment, outfit_refinement, makeup_enhancement, facial_confidence_lighting, bokeh_depth
 
+**🎯 NEW REQUIREMENT - PERCEPTUAL SIMILARITY ESTIMATION (LPIPS Proxy):**
+
+You must estimate how perceptually similar the ENHANCED version of this image would be to the ORIGINAL:
+- Analyze the current image quality and identify what improvements are needed
+- Estimate how visually different an enhanced version would appear to a human viewer
+- Return a **perceptual_similarity** score (0-1):
+  * 0.0-0.2: Very similar (only minor corrections like exposure, white balance)
+  * 0.2-0.5: Moderately similar (noticeable improvements like better lighting, color saturation)
+  * 0.5-0.8: Quite different (significant changes like background blur, dramatic lighting)
+  * 0.8-1.0: Very different (major transformation like time-of-day change, complete style shift)
+
+**LPIPS Scoring Guidelines:**
+- Low quality image with clear improvement path → Higher LPIPS expected (0.4-0.7)
+- Good quality image needing minor refinements → Lower LPIPS expected (0.1-0.3)
+- Consider the selected ${enhancementModeForAdvice} mode: 
+  * subtle → expect low LPIPS (0.1-0.3)
+  * balanced → expect medium LPIPS (0.3-0.6)
+  * intense → expect high LPIPS (0.5-0.9)
+- This helps us validate that enhanced variants are meaningfully different from the original
+
 **🎯 MODE SUGGESTION AND COMBINATIONS:**
 ${enhancementMode === 'auto' ? `
 This is AUTO MODE - you must suggest the optimal enhancement mode based on visual quality:
@@ -587,6 +608,7 @@ Respond in ${language || 'English'} with a JSON object:
   "aesthetic_appeal": <number 0-10, e.g., 7.0>,
   "identity_preservation": <number 0-10, e.g., 6.5>,
   "final_score": <calculated: (theme × ${contextualWeights.theme.toFixed(2)}) + (technical × ${contextualWeights.technical.toFixed(2)}) + (aesthetic × ${contextualWeights.aesthetic.toFixed(2)}) + (preservation × ${contextualWeights.preservation.toFixed(2)})>,
+  "perceptual_similarity": <number 0-1, e.g., 0.45 - LPIPS proxy estimation>,
   "explanation": "<detailed explanation addressing all 4 dimensions>",
   "advice_quick": "<2-4 actionable tips, FORMATTED AS:\n1. First specific tip\n2. Second specific tip\n3. Third specific tip>",
   "advice_combinations": [
@@ -846,6 +868,7 @@ Respond in ${language || 'English'} with a JSON object:
             aesthetic_appeal: result.aesthetic_appeal,
             identity_preservation: result.identity_preservation,
             final_score: result.final_score,
+            perceptual_similarity: result.perceptual_similarity || null, // 🎯 NEW
             explanation: result.explanation,
             advice: result.advice_quick || result.advice,
             advice_combinations: result.advice_combinations || null,
@@ -873,6 +896,7 @@ Respond in ${language || 'English'} with a JSON object:
             aesthetic_appeal: result.aesthetic_appeal,
             identity_preservation: result.identity_preservation,
             final_score: result.final_score,
+            perceptual_similarity: result.perceptual_similarity || null, // 🎯 NEW: LPIPS estimation
             explanation: result.explanation,
             advice: result.advice_quick || result.advice,
             advice_combinations: result.advice_combinations || null,
@@ -921,6 +945,7 @@ Respond in ${language || 'English'} with a JSON object:
     return new Response(
       JSON.stringify({
         ...result,
+        perceptual_similarity: result.perceptual_similarity, // 🎯 NEW: Return LPIPS estimation
         determined_mode: determinedMode,        // ✅ NOUVEAU: Mode réellement appliqué
         auto_mode_reasoning: autoModeReasoning, // ✅ NOUVEAU: Explication du choix
         enhancement_mode_applied: determinedMode, // ✅ NOUVEAU: Confirmation

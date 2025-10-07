@@ -356,6 +356,7 @@ export type Database = {
           image_hash: string
           iteration_count: number | null
           language: string
+          perceptual_similarity: number | null
           reasoning: string | null
           score: number
           sub_category: string
@@ -379,6 +380,7 @@ export type Database = {
           image_hash: string
           iteration_count?: number | null
           language?: string
+          perceptual_similarity?: number | null
           reasoning?: string | null
           score: number
           sub_category: string
@@ -402,6 +404,7 @@ export type Database = {
           image_hash?: string
           iteration_count?: number | null
           language?: string
+          perceptual_similarity?: number | null
           reasoning?: string | null
           score?: number
           sub_category?: string

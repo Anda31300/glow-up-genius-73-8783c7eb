@@ -200,50 +200,27 @@ export const translations = {
       },
       noImprovementRefund: 'No improvement possible',
       noImprovementRefundDesc: 'All 4 variants had lower scores. 10 credits refunded automatically.',
-      noImprovementDialog: {
-        title: 'No Improvement Detected',
-        currentScore: 'Current score',
-        bestVariantScore: 'Best variant score',
-        description: 'None of the 4 generated variants improved your image\'s score.',
-        optionsTitle: 'You have two options:',
-        selectVariantToast: 'Please select one of the 4 variants below.',
-        options: {
-          choose: {
-            description: 'Select one of the 4 variants anyway (keep credits)',
-            button: '🖼️ Choose a Variant',
-          },
-          retry: {
-            description: 'Reject all variants, get refunded 10 credits, and retry',
-            button: '🔄 Retry (refunded)',
-          },
-        },
+      validationDialog: {
+        title: 'Insufficient Improvement',
+        phase1Message: 'Score gain (+{gain}) is below minimum required (+{target}). Backend already attempted 2 automatic retries.',
+        lpipsMessage: 'Generated image is too similar to previous (LPIPS: {lpips} < {threshold}) and score gain is low.',
+        refundNotice: 'Your credits have been automatically refunded.',
+      },
+      finalIteration: {
+        title: 'Final iteration reached',
+        description: 'You\'ve reached the 3rd and final enhancement. Validate your final image or choose another variant.',
+        finalizeButton: 'Validate and finalize',
+        reselectButton: 'Select another variant',
+      },
+      autoRetry: {
+        message: 'Automatic retry {attempt}/2 - Previous gain: +{previousGain}',
       },
       regressionDialog: {
-        titleRegression: 'Regression Detected',
-        titleStagnation: 'Stagnation Detected',
-        previousScore: 'Previous score',
-        newScore: 'New score',
-        descriptionRegression: 'The score decreased compared to the previous iteration.',
-        descriptionStagnation: 'The score did not improve compared to the previous iteration.',
-        optionsTitle: 'You have three options:',
-        options: {
-          continue: {
-            description: 'Accept this image and keep the 10 credits deducted',
-            button: '✅ Continue Anyway',
-          },
-          chooseVariant: {
-            description: 'Select one of the other generated images (no refund)',
-            button: '🖼️ Choose Another Variant',
-            toast: 'Please select another variant from the generated ones.',
-          },
-          retry: {
-            description: 'Reject all variants, get refunded 10 credits, and generate new images',
-            button: '🔄 Retry (refunded)',
-            toastSuccess: '💰 Your 10 credits have been refunded automatically.',
-            toastDescription: 'You can now retry generating new enhancements.',
-            toastError: 'Error during refund. Please contact support.',
-          },
-        },
+        title: 'Results validation',
+        description: 'New score ({new}) is lower than previous ({previous}).',
+        continue: 'Continue anyway',
+        chooseVariant: 'Choose another variant',
+        retry: 'Retry (refunded)',
       },
     },
     category: {

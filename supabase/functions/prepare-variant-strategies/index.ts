@@ -20,7 +20,8 @@ serve(async (req) => {
       subCategory, 
       derivatives,
       enhancementMode,
-      language
+      language,
+      iterationCount  // 🎯 NEW: Phase tracking
     } = await req.json();
     
     if (!historyId || !category) {
@@ -108,9 +109,31 @@ You MUST specify which mode you chose in your response and explain why briefly.
     }
 
     // Generate 4 strategies using Gemini
+    const currentIterationCount = iterationCount || 0; // Default to 0 if not provided
+    const currentPhase = currentIterationCount + 1; // Phase 1-3
+    
     const promptGenSystemPrompt = `You are an expert AI image enhancement strategist. Your role is to create 4 INTELLIGENT IMPROVEMENT STRATEGIES (Alchemical Combinations) for an image editor AI.
 
 ${autoModeInstructions}
+
+**CURRENT ITERATION**: ${currentPhase}/3
+**PHASE CALIBRATION**:
+${currentIterationCount === 0 ? `
+- Phase 1: EXPLORATION
+- Generate 4 distinct strategies (Lighting, Color, Background, Facial Harmony)
+- Preservation: 30% base, Intensity: 65-75%, Exploratory: 25% (1/4 variants)
+- All 4 strategies will be used to generate variants
+` : currentIterationCount === 1 ? `
+- Phase 2: REINFORCEMENT
+- Generate 4 strategies, but ONLY the 2 BEST will be selected (based on adaptiveGoals relevance)
+- Preservation: 25% base, Intensity: 70-80%, Exploratory: 50% (1/2 variants)
+- Focus on addressing gaps detected in Phase 1
+` : `
+- Phase 3: STABILIZATION
+- Generate 4 strategies, but ONLY the 2 BEST will be selected (based on adaptiveGoals relevance)
+- Preservation: 20% base, Intensity: 60-70%, Exploratory: 50% (1/2 variants)
+- Final refinement before iteration limit (3 max)
+`}
 
 **CONTEXT:**
 - Category: ${category}

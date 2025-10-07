@@ -37,8 +37,21 @@ serve(async (req) => {
       derivatives,
       adaptiveGoals,
       isBreakthroughMode,
-      precomputedStrategies
+      precomputedStrategies,
+      iterationCount,  // 🎯 NEW: Phase tracking
+      isOneShotMode    // 🎯 NEW: One-shot intense mode
     } = await req.json();
+    
+    // 🚫 SECURITY GUARD: Block attempts beyond 3 iterations
+    if (iterationCount >= 3) {
+      console.error('[enhance-image] Iteration limit reached:', iterationCount);
+      return new Response(
+        JSON.stringify({ 
+          error: 'Maximum iterations (3) reached. Please finalize your enhancement.' 
+        }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     
     if (!imageBase64) {
       return new Response(

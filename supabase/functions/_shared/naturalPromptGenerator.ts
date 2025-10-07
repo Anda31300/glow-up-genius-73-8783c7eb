@@ -6,11 +6,56 @@
  * creative instructions, not technical parameters.
  */
 
+// 🎯 PHASE CALIBRATION: Progressive system with 3 phases
+interface PhaseCalibration {
+  phase: number;
+  preservationBase: number;  // % preservation base
+  intensityRange: [number, number]; // [min, max] intensity
+  exploratoryWeight: number; // % de variantes exploratory
+  lpipsThreshold: number;    // Seuil LPIPS pour validation
+  scoreGainMin: number;      // Δscore minimum requis
+}
+
+const PHASE_CONFIGS: PhaseCalibration[] = [
+  // Phase 1 : Exploration large (4 variants)
+  {
+    phase: 1,
+    preservationBase: 0.30,      // 30% preservation
+    intensityRange: [0.65, 0.75], // Intensité 65-75%
+    exploratoryWeight: 0.25,     // 25% exploratory (1/4 variantes)
+    lpipsThreshold: 0.05,        // LPIPS < 0.05 = trop similaire
+    scoreGainMin: 0.3            // Δscore minimum +0.3
+  },
+  // Phase 2 : Renforcement ciblé (2 variants)
+  {
+    phase: 2,
+    preservationBase: 0.25,      // 25% preservation
+    intensityRange: [0.70, 0.80], // Intensité 70-80%
+    exploratoryWeight: 0.50,     // 50% exploratory (1/2 variantes)
+    lpipsThreshold: 0.07,        // LPIPS < 0.07 = trop similaire
+    scoreGainMin: 0.1            // Δscore minimum +0.1
+  },
+  // Phase 3 : Stabilisation finale (2 variants)
+  {
+    phase: 3,
+    preservationBase: 0.20,      // 20% preservation
+    intensityRange: [0.60, 0.70], // Intensité 60-70% (plus prudent)
+    exploratoryWeight: 0.50,     // 50% exploratory (1/2 variantes)
+    lpipsThreshold: 0.03,        // LPIPS < 0.03 = trop similaire
+    scoreGainMin: 0.05           // Δscore minimum +0.05
+  }
+];
+
+function getPhaseCalibration(iterationCount: number): PhaseCalibration {
+  return PHASE_CONFIGS[iterationCount] || PHASE_CONFIGS[2]; // Fallback Phase 3
+}
+
 /**
  * Convert a strategy into a natural language prompt
  * that Nano Banana can understand and execute
  * 
- * @param variantIndex - 0 = safe variant (60% preservation), 1-3 = exploratory (42% preservation)
+ * @param variantIndex - Phase 1: 0=safe, 1-3=exploratory. Phase 2-3: 0=safe, 1=exploratory
+ * @param iterationCount - Current iteration (0=Phase 1, 1=Phase 2, 2=Phase 3)
  */
 export function generateNaturalPrompt(
   recipe: {
@@ -35,21 +80,34 @@ export function generateNaturalPrompt(
     language: string;
   },
   mode: 'subtle' | 'balanced' | 'intense' = 'balanced',
-  variantIndex: number = 0
+  variantIndex: number = 0,
+  iterationCount: number = 0  // 🎯 NEW: Phase tracking
 ): string {
   const { primaryFocus, modeApplied, intensityDistribution, parameters } = recipe;
   
-  // 🎯 P1: DYNAMIC PRESERVATION ADJUSTMENT
+  // 🎯 PHASE-AWARE CALIBRATION
+  const phaseConfig = getPhaseCalibration(iterationCount);
+  console.log(`[NaturalPrompt] Phase ${phaseConfig.phase} calibration:`, phaseConfig);
+  
   // Mode multiplier: Intense = plus créatif (0.65), Balanced/Subtle = standard (1.0)
   const modeMultiplier = modeApplied === 'intense' ? 0.65 : 1.0;
   
-  // Variant 1 (index 0) = safe (60% preservation base)
-  // Variants 2-4 (index 1-3) = exploratory (42% preservation base)
-  // En mode intense, ces valeurs deviennent ~39% (safe) et ~27.3% (exploratory)
-  const preservationMultiplier = variantIndex === 0 ? 1.2 : 0.85;
-  const adjustedPreservation = recipe.weightDistribution.preservation * preservationMultiplier * modeMultiplier;
+  // Phase-aware variant adjustment
+  // Phase 1 (4 variants): variantIndex 0 = safe (+20%), 1-3 = exploratory (-15%)
+  // Phases 2-3 (2 variants): variantIndex 0 = safe (+20%), 1 = exploratory (-15%)
+  const isExploratory = variantIndex > 0;
+  const variantMultiplier = isExploratory ? 0.85 : 1.2;
   
-  console.log(`[naturalPromptGenerator] Variant ${variantIndex + 1}: Preservation ${(adjustedPreservation * 100).toFixed(0)}% (${variantIndex === 0 ? 'SAFE' : 'EXPLORATORY'})`);
+  // Apply phase preservation base
+  const adjustedPreservation = phaseConfig.preservationBase * variantMultiplier * modeMultiplier;
+  
+  // Apply phase intensity range
+  const [minIntensity, maxIntensity] = phaseConfig.intensityRange;
+  const intensityFactor = modeApplied === 'intense' ? maxIntensity : 
+                        modeApplied === 'subtle' ? minIntensity : 
+                        (minIntensity + maxIntensity) / 2;
+  
+  console.log(`[naturalPromptGenerator] Phase ${phaseConfig.phase}/3, Variant ${variantIndex + 1}: Preservation ${(adjustedPreservation * 100).toFixed(0)}%, Intensity ${(intensityFactor * 100).toFixed(0)}% (${isExploratory ? 'EXPLORATORY' : 'SAFE'})`);
   
   // Build natural language instructions based on intensity distribution
   const instructions: string[] = [];
@@ -71,24 +129,24 @@ export function generateNaturalPrompt(
     adjustedPreservation
   );
   
-  // 🎯 P1: MODE INTENSITY MAP
-  const modeIntensityMap = {
-    subtle: '15-30%',
-    balanced: '35-60%',
-    intense: '75-95%' // ✅ Permet transformations radicales (coucher de soleil, etc.)
-  };
-  const intensityRange = modeIntensityMap[mode];
-  
-  // Build final prompt
+  // Build final prompt with phase context
   const intensityLabel = {
     'intense': 'TRANSFORMATION AUDACIEUSE',
     'balanced': 'AMÉLIORATION ÉQUILIBRÉE',
     'subtle': 'RAFFINEMENT SUBTIL'
   }[modeApplied] || 'AMÉLIORATION';
   
-  const prompt = `${intensityLabel} - ${recipe.label}
+  const phaseLabel = phaseConfig.phase === 1 ? 'Exploration' : phaseConfig.phase === 2 ? 'Reinforcement' : 'Stabilization';
+  
+  const prompt = `${intensityLabel} - ${recipe.label} [Phase ${phaseConfig.phase}/3: ${phaseLabel}]
 
 ${recipe.description}
+
+**PHASE CONTEXT:**
+Phase ${phaseConfig.phase}/3 (${phaseLabel})
+- Preservation: ${(adjustedPreservation * 100).toFixed(0)}% (base: ${(phaseConfig.preservationBase * 100).toFixed(0)}%)
+- Global Intensity: ${(intensityFactor * 100).toFixed(0)}%
+- Variant Type: ${isExploratory ? 'EXPLORATORY' : 'SAFE'}
 
 **PRESERVATION (${(adjustedPreservation * 100).toFixed(0)}%):**
 ${preservationInstruction}
@@ -97,7 +155,7 @@ ${preservationInstruction}
 ${primaryFocus} transformations
 
 **MODE INTENSITY:**
-${mode}: ${intensityRange}
+${mode}: ${(intensityFactor * 100).toFixed(0)}% (Range: ${(minIntensity * 100).toFixed(0)}-${(maxIntensity * 100).toFixed(0)}%)
 
 **MODE RULES:**
 ${mode === 'intense' ? `🔥 MODE INTENSE:
@@ -122,10 +180,11 @@ INSTRUCTIONS DÉTAILLÉES:
 ${instructions.map((instr, i) => `${i + 1}. ${instr}`).join('\n')}
 
 CONTRAINTES:
-- Intensité globale: ${recipe.globalIntensityLevel}% (mode: ${mode} = ${intensityRange})
+- Intensité globale: ${recipe.globalIntensityLevel}% (mode: ${mode} = ${(intensityFactor * 100).toFixed(0)}%)
 - Cohérence: ${(recipe.coherenceScore * 100).toFixed(0)}% (tous les changements doivent fonctionner ensemble harmonieusement)
-- Préservation: ${(adjustedPreservation * 100).toFixed(0)}% priorité ${variantIndex === 0 ? '(VARIANTE SÛRE)' : '(VARIANTE EXPLORATOIRE)'}
+- Préservation: ${(adjustedPreservation * 100).toFixed(0)}% priorité ${isExploratory ? '(VARIANTE EXPLORATOIRE)' : '(VARIANTE SÛRE)'}
 - Esthétique: ${(recipe.weightDistribution.aesthetic * 100).toFixed(0)}% priorité
+- Phase: ${phaseConfig.phase}/3 - ${phaseLabel}
 
 IMPORTANT: Applique EXACTEMENT les instructions ci-dessus sans dévier. Ne fais PAS d'autres modifications que celles listées.`;
   
