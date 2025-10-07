@@ -607,7 +607,7 @@ ${recipeIntensityMode === 'intense' ? `
         if (!aspect.weightDistribution) {
           throw new Error(`Aspect "${aspect.aspect}" in strategy ${idx + 1} missing weightDistribution`);
         }
-        const sum = Object.values(aspect.weightDistribution).reduce((a: number, b: number) => a + b, 0);
+        const sum = (Object.values(aspect.weightDistribution) as number[]).reduce((a, b) => a + b, 0);
         if (Math.abs(sum - 1.0) > 0.01) {
           throw new Error(`Aspect "${aspect.aspect}" weights don't sum to 1.0 (sum: ${sum.toFixed(2)})`);
         }

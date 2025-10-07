@@ -33,8 +33,20 @@ export const VariantCarousel = ({
 }: VariantCarouselProps) => {
   const { t } = useLanguage();
   
-  // 🎯 Humaniser les aspects techniques
+  // 🎯 Humaniser les aspects techniques avec support des emojis de priorité
   const humanizeAspect = (aspect: string): string => {
+    // Extraire l'emoji de priorité si présent (🔥 = priority 1, ✨ = priority 3)
+    const priorityMatch = aspect.match(/^(🔥|✨)\s+(.+)$/);
+    if (priorityMatch) {
+      const [, emoji, cleanAspect] = priorityMatch;
+      const translated = humanizeAspectCore(cleanAspect);
+      return `${emoji} ${translated}`;
+    }
+    
+    return humanizeAspectCore(aspect);
+  };
+  
+  const humanizeAspectCore = (aspect: string): string => {
     const translations: Record<string, string> = {
       // Lighting
       'dynamic_lighting': 'Éclairage dynamique',
@@ -42,19 +54,23 @@ export const VariantCarousel = ({
       'dramatic_lighting': 'Éclairage dramatique',
       'natural_lighting': 'Éclairage naturel',
       'golden_hour': 'Heure dorée',
+      'Golden Hour': 'Heure dorée',
       'backlit': 'Contre-jour',
       'lighting_adjustment': 'Ajustement éclairage',
       'studio_lighting': 'Éclairage studio',
+      'cinematic_lighting': 'Éclairage cinématique',
       
       // Expression/Enhancement
       'expressive_enhancement': 'Expression rehaussée',
       'facial_harmony': 'Harmonie faciale',
       'skin_texture': 'Texture de peau',
+      'Texture de peau': 'Texture de peau',
       'portrait_refinement': 'Raffinement portrait',
       'energetic_expression': 'Expression énergique',
       
       // Color
       'vibrant_colors': 'Couleurs vibrantes',
+      'Couleurs Éclatantes': 'Couleurs éclatantes',
       'color_balance': 'Balance des couleurs',
       'warm_tones': 'Tons chauds',
       'cool_tones': 'Tons froids',
@@ -62,6 +78,7 @@ export const VariantCarousel = ({
       'vivid_palette': 'Palette vive',
       'color_adjustment': 'Ajustement couleurs',
       'color_enhancement': 'Renforcement couleurs',
+      'color_pop': 'Couleurs vives',
       
       // Background
       'background_clarity': 'Clarté arrière-plan',
@@ -71,32 +88,52 @@ export const VariantCarousel = ({
       'epic_landscape': 'Paysage épique',
       'background_optimization': 'Optimisation arrière-plan',
       'professional_background': 'Fond professionnel',
+      'Arrière-plan pro': 'Arrière-plan pro',
+      'background_blur': 'Flou arrière-plan',
       
       // Sharpness/Detail
       'detail_enhancement': 'Détails renforcés',
       'sharpness_boost': 'Netteté augmentée',
       'clarity_improvement': 'Clarté améliorée',
+      'Clarté Maximale': 'Clarté maximale',
       'ultra_sharp_details': 'Détails ultra-nets',
       'detail_sharpness': 'Netteté des détails',
       'sharpness_improvement': 'Amélioration netteté',
+      'micro_sharpness': 'Micro-netteté',
       
       // Composition
       'dynamic_framing': 'Recadrage dynamique',
+      'Recadrage Impactant': 'Recadrage impactant',
       'wide_framing': 'Cadrage large',
       'tight_framing': 'Cadrage serré',
       'composition': 'Composition',
       'composition_refinement': 'Raffinement composition',
       
-      // Technical
+      // Contrast
       'contrast_enhancement': 'Renforcement contraste',
+      'dramatic_shadows': 'Ombres dramatiques',
+      'cinematic_contrast': 'Contraste cinématique',
+      'shadow_recovery': 'Récupération ombres',
+      
+      // Technical
       'exposure_correction': 'Correction exposition',
       'white_balance': 'Balance des blancs',
       'noise_reduction': 'Réduction bruit',
+      
+      // Polish (aspects subtils)
+      'subtle_clarity': 'Clarté subtile',
+      'micro_saturation_boost': 'Micro-saturation',
+      'soft_shadows': 'Ombres douces',
+      'tone_refinement': 'Raffinement tons',
       
       // Product
       'product_highlighting': 'Mise en valeur produit',
       'professional_polish': 'Finition professionnelle',
       'texture_refinement': 'Raffinement texture',
+      'fabric_detail': 'Détails tissus',
+      
+      // Expression spécifiques
+      'Éclairage Dynamique': 'Éclairage dynamique',
     };
     
     return translations[aspect] || aspect.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
