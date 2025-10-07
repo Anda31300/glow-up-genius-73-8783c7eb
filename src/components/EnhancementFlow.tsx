@@ -152,6 +152,15 @@ export const EnhancementFlow = ({
   const [newVariantsHighlight, setNewVariantsHighlight] = useState(false); // 🎯 PHASE 1: Highlight new variants
   const [selectedStrategy, setSelectedStrategy] = useState<any>(null); // 🎯 NEW: Option C - Separate state for selected strategy
   const [reinforcementInfo, setReinforcementInfo] = useState<any>(null); // 🎯 NEW: Reinforcement info for N+1 iterations
+  
+  // 🎯 PHASE 5: Reinforcement Learning - Track user choices
+  const [scoringMode, setScoringMode] = useState<'faithful' | 'aesthetic'>('faithful');
+  const [userChoices, setUserChoices] = useState<{
+    iteration: number;
+    variantIndex: number;
+    scoringMode: 'faithful' | 'aesthetic';
+    intensityMode: 'subtle' | 'balanced' | 'intense';
+  }[]>([]);
 
   // 🎯 MAX ITERATIONS: 3 phases (0, 1, 2) - Système GlowRate calibré
   const getMaxIterations = (mode: string): number => {
@@ -174,9 +183,9 @@ export const EnhancementFlow = ({
       else if (enhancementMode) {
         console.log('[EnhancementFlow] Using pre-determined mode:', enhancementMode);
         setTimeout(() => {
-          handleModeSelect(enhancementMode);
+          handleModeSelect(enhancementMode, 'faithful');
         }, 100);
-      } 
+      }
       // Pas de mode fourni : afficher le dialog
       else {
         console.log('[EnhancementFlow] No mode provided - showing mode dialog');
@@ -248,7 +257,7 @@ export const EnhancementFlow = ({
               subCategory,
               derivatives: derivatives || [],
               enhancementMode: modeToSend,
-              scoringMode: 'faithful',  // 🎯 PHASE 3: Default to faithful for safety
+              scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
               language
             }
           });
@@ -334,17 +343,43 @@ export const EnhancementFlow = ({
     return allStagnant;
   };
 
-  // 🎯 PHASE 4: Handle mode selection avec support AUTO
-  const handleModeSelect = (mode: 'intense' | 'balanced' | 'subtle') => {
-    console.log('[EnhancementFlow] Mode selected:', mode);
+  // 🎯 PHASE 4: Handle mode selection avec support scoringMode
+  const handleModeSelect = (
+    mode: 'intense' | 'balanced' | 'subtle',
+    scoring: 'faithful' | 'aesthetic'
+  ) => {
+    console.log('[EnhancementFlow] Mode selected:', mode, '| Scoring:', scoring);
     
     setEnhancementMode(mode);
+    setScoringMode(scoring);
     setShowModeDialog(false);
+    
+    // 🎯 PHASE 7: Analytics - Log initial mode selection
+    console.log('[Analytics] Mode initial:', {
+      enhancementMode: mode,
+      scoringMode: scoring,
+      category,
+      timestamp: new Date().toISOString()
+    });
     
     // Start enhancement immediately
     setTimeout(() => {
       generateEnhancements(mode);
     }, 100);
+  };
+
+  // 🎯 PHASE 5: Analyze user tendency for reinforcement learning
+  const analyzeUserTendency = (): 'creative' | 'faithful' => {
+    if (userChoices.length === 0) return scoringMode === 'aesthetic' ? 'creative' : 'faithful';
+    
+    const creativeCount = userChoices.filter(c => c.scoringMode === 'aesthetic').length;
+    const faithfulCount = userChoices.filter(c => c.scoringMode === 'faithful').length;
+    
+    if (creativeCount === faithfulCount) {
+      return scoringMode === 'aesthetic' ? 'creative' : 'faithful';
+    }
+    
+    return creativeCount > faithfulCount ? 'creative' : 'faithful';
   };
 
   // Resize helper for faster uploads and faster AI processing
@@ -380,6 +415,48 @@ export const EnhancementFlow = ({
     if (!activeMode) {
       console.error('[EnhancementFlow] No enhancement mode set');
       return;
+    }
+    
+    // 🎯 PHASE 5: Reinforcement Learning - Analyze user tendency and switch mode if needed
+    if (iterationCount > 0) {
+      const tendency = analyzeUserTendency();
+      const lastTwoChoices = userChoices.slice(-2);
+      
+      let previousMode = scoringMode;
+      
+      if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.scoringMode === 'aesthetic')) {
+        if (scoringMode !== 'aesthetic') {
+          setScoringMode('aesthetic');
+          console.log('[Reinforcement] 🎨 Switching to CREATIVE mode based on user preference');
+          
+          // 🎯 PHASE 7: Analytics - Log mode switch
+          console.log('[Analytics] Mode switch:', {
+            from: previousMode,
+            to: 'aesthetic',
+            iteration: iterationCount,
+            reason: 'user_tendency',
+            timestamp: new Date().toISOString()
+          });
+          
+          toast.info('🎨 Mode créatif détecté - Variantes plus audacieuses à venir');
+        }
+      } else if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.scoringMode === 'faithful')) {
+        if (scoringMode !== 'faithful') {
+          setScoringMode('faithful');
+          console.log('[Reinforcement] 🛡️ Switching to FAITHFUL mode based on user preference');
+          
+          // 🎯 PHASE 7: Analytics - Log mode switch
+          console.log('[Analytics] Mode switch:', {
+            from: previousMode,
+            to: 'faithful',
+            iteration: iterationCount,
+            reason: 'user_tendency',
+            timestamp: new Date().toISOString()
+          });
+          
+          toast.info('🛡️ Mode fidèle détecté - Préservation renforcée');
+        }
+      }
     }
     // Check credits BEFORE starting (get fresh profile data)
     const { data: { session } } = await supabase.auth.getSession();
@@ -566,7 +643,7 @@ export const EnhancementFlow = ({
               subCategory,
               derivatives: derivatives || [],
               enhancementMode: modeToSend,
-              scoringMode: 'faithful',  // 🎯 PHASE 3: Default to faithful for safety
+              scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
               language
             }
           });
@@ -628,6 +705,7 @@ export const EnhancementFlow = ({
               historyId,
               language,
               enhancementMode: activeMode,
+              scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
               // 🎯 NEW: Pass adaptive goals and breakthrough mode to backend
               adaptiveGoals: adaptiveGoals || null,
               isBreakthroughMode: isBreakthroughMode || false,
@@ -1183,6 +1261,16 @@ export const EnhancementFlow = ({
           console.log('[EnhancementFlow] ✅ Selected recipe saved successfully');
         }
       }
+
+      // 🎯 PHASE 5: Track user choice for reinforcement learning
+      const choice = {
+        iteration: iterationCount,
+        variantIndex: variantIndex,
+        scoringMode: scoringMode,
+        intensityMode: enhancementMode || 'balanced'
+      };
+      setUserChoices(prev => [...prev, choice]);
+      console.log('[UserChoice] Tracked:', choice);
 
       // Sauvegarder les scores actuels avant de les mettre à jour
       setPreviousTheme(currentTheme);
@@ -1767,6 +1855,26 @@ export const EnhancementFlow = ({
     setSelectedImage(null);
     
     toast.info(t('enhancement.regressionDialog.options.chooseVariant.toast'));
+  };
+  
+  // 🎯 PHASE 7: Analytics - Log final score on completion
+  const handleFinish = () => {
+    console.log('[Analytics] Enhancement completed:', {
+      originalScore,
+      finalScore: currentScore,
+      gain: currentScore - originalScore,
+      iterations: iterationCount,
+      finalScoringMode: scoringMode,
+      category,
+      timestamp: new Date().toISOString()
+    });
+    
+    // Continue with existing finish logic
+    onComplete({ 
+      finalScore: currentScore,
+      finalImage: selectedImage || originalImageUrl,
+      iterations: iterationCount
+    });
   };
 
   const canContinue = currentScore < 10 && iterationCount < MAX_ITERATIONS;

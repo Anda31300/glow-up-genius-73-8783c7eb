@@ -15,7 +15,7 @@ interface ScoringModeToggleProps {
 export const ScoringModeToggle = ({ mode, onToggle }: ScoringModeToggleProps) => {
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium">Mode de notation</Label>
+      <Label className="text-sm font-medium">Type de rendu et notation</Label>
       
       <div className="grid grid-cols-2 gap-2 p-1 bg-muted/30 rounded-lg">
         {/* Fidèle Mode */}
@@ -50,7 +50,7 @@ export const ScoringModeToggle = ({ mode, onToggle }: ScoringModeToggleProps) =>
         >
           <Sparkles className="w-4 h-4" />
           <div className="text-left">
-            <div className="text-xs font-semibold">Esthétique</div>
+            <div className="text-xs font-semibold">Créatif</div>
           </div>
         </Button>
       </div>
@@ -59,7 +59,7 @@ export const ScoringModeToggle = ({ mode, onToggle }: ScoringModeToggleProps) =>
       <p className="text-[10px] text-destructive leading-tight">
         {mode === 'faithful' 
           ? '🛡️ Préserve l\'identité du sujet (visage, produit...) avant tout'
-          : '✨ Privilégie l\'impact visuel, accepte plus de transformations créatives'
+          : '✨ Rendu créatif : privilégie l\'impact visuel et les transformations audacieuses'
         }
       </p>
     </div>
