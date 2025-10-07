@@ -2003,7 +2003,7 @@ export const EnhancementFlow = ({
               <div className="flex justify-between items-center bg-muted/50 p-3 rounded-lg">
                 <div>
                   <p className="text-xs text-muted-foreground">{t('enhancement.iteration')}</p>
-                  <p className="text-xl font-bold">{iterationCount}/5</p>
+                  <p className="text-xl font-bold">{iterationCount}/{MAX_ITERATIONS}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-muted-foreground">{t('upload.result.score')}</p>
@@ -2068,7 +2068,7 @@ export const EnhancementFlow = ({
                       {t('enhancement.generating')}
                     </>
                   ) : (
-                    `${t('enhancement.continueButton')} (${iterationCount}/5)`
+                    `${t('enhancement.continueButton')} (${iterationCount}/{MAX_ITERATIONS})`
                   )}
                 </Button>
               )}
@@ -2391,33 +2391,34 @@ export const EnhancementFlow = ({
       )}
 
       {/* Regression/No Improvement Dialog */}
-      <AlertDialog open={showRegressionDialog} onOpenChange={setShowRegressionDialog}>
-        <AlertDialogContent className="max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2">
-              {pendingRegressionData?.type === 'no_improvement_initial' ? (
-                <>
-                  <Minus className="w-5 h-5 text-warning" />
-                  {t('enhancement.noImprovementDialog.title')}
-                </>
-              ) : pendingRegressionData?.newScore < currentScore ? (
-                <>
-                  <TrendingDown className="w-5 h-5 text-destructive" />
-                  {t('enhancement.regressionDialog.titleRegression')}
-                </>
-              ) : (
-                <>
-                  <Minus className="w-5 h-5 text-warning" />
-                  {t('enhancement.regressionDialog.titleStagnation')}
-                </>
-              )}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="space-y-3 text-left">
-              {pendingRegressionData?.type === 'no_improvement_initial' ? (
-                <>
-                  <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                    <span className="text-sm text-muted-foreground">{t('enhancement.noImprovementDialog.currentScore')}</span>
-                    <span className="text-lg font-bold">{pendingRegressionData?.previousScore}/10</span>
+      {t && (
+        <AlertDialog open={showRegressionDialog} onOpenChange={setShowRegressionDialog}>
+          <AlertDialogContent className="max-w-md">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                {pendingRegressionData?.type === 'no_improvement_initial' ? (
+                  <>
+                    <Minus className="w-5 h-5 text-warning" />
+                    {t('enhancement.noImprovementDialog.title')}
+                  </>
+                ) : pendingRegressionData?.newScore < currentScore ? (
+                  <>
+                    <TrendingDown className="w-5 h-5 text-destructive" />
+                    {t('enhancement.regressionDialog.titleRegression')}
+                  </>
+                ) : (
+                  <>
+                    <Minus className="w-5 h-5 text-warning" />
+                    {t('enhancement.regressionDialog.titleStagnation')}
+                  </>
+                )}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="space-y-3 text-left">
+                {pendingRegressionData?.type === 'no_improvement_initial' ? (
+                  <>
+                    <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
+                      <span className="text-sm text-muted-foreground">{t('enhancement.noImprovementDialog.currentScore')}</span>
+                      <span className="text-lg font-bold">{pendingRegressionData?.previousScore}/10</span>
                   </div>
                   <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
                     <span className="text-sm text-muted-foreground">{t('enhancement.noImprovementDialog.bestVariantScore')}</span>
@@ -2515,6 +2516,7 @@ export const EnhancementFlow = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      )}
       </div>
       </div>
     </>
