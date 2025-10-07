@@ -175,6 +175,7 @@ export default function Enhance() {
             derivatives={historyData.derivatives || []}
             advice={historyData.advice}
             adviceCombinations={historyData.advice_combinations}
+            dynamicStrategies={historyData.dynamic_strategies || location.state?.dynamicStrategies}
             originalScore={historyData.score_original}
             originalTheme={historyData.score_theme}
             originalTechnical={historyData.score_technical}

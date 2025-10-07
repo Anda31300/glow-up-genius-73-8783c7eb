@@ -43,6 +43,8 @@ export const VariantCarousel = ({
       'natural_lighting': 'Éclairage naturel',
       'golden_hour': 'Heure dorée',
       'backlit': 'Contre-jour',
+      'lighting_adjustment': 'Ajustement éclairage',
+      'studio_lighting': 'Éclairage studio',
       
       // Expression/Enhancement
       'expressive_enhancement': 'Expression rehaussée',
@@ -58,6 +60,8 @@ export const VariantCarousel = ({
       'cool_tones': 'Tons froids',
       'saturation_boost': 'Saturation renforcée',
       'vivid_palette': 'Palette vive',
+      'color_adjustment': 'Ajustement couleurs',
+      'color_enhancement': 'Renforcement couleurs',
       
       // Background
       'background_clarity': 'Clarté arrière-plan',
@@ -65,18 +69,29 @@ export const VariantCarousel = ({
       'depth_enhancement': 'Profondeur accentuée',
       'bokeh_effect': 'Effet bokeh',
       'epic_landscape': 'Paysage épique',
+      'background_optimization': 'Optimisation arrière-plan',
+      'professional_background': 'Fond professionnel',
       
       // Sharpness/Detail
       'detail_enhancement': 'Détails renforcés',
       'sharpness_boost': 'Netteté augmentée',
       'clarity_improvement': 'Clarté améliorée',
       'ultra_sharp_details': 'Détails ultra-nets',
+      'detail_sharpness': 'Netteté des détails',
+      'sharpness_improvement': 'Amélioration netteté',
       
       // Composition
       'dynamic_framing': 'Recadrage dynamique',
       'wide_framing': 'Cadrage large',
       'tight_framing': 'Cadrage serré',
       'composition': 'Composition',
+      'composition_refinement': 'Raffinement composition',
+      
+      // Technical
+      'contrast_enhancement': 'Renforcement contraste',
+      'exposure_correction': 'Correction exposition',
+      'white_balance': 'Balance des blancs',
+      'noise_reduction': 'Réduction bruit',
       
       // Product
       'product_highlighting': 'Mise en valeur produit',

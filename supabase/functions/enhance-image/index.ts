@@ -278,9 +278,11 @@ serve(async (req) => {
               ? strategy.coherentPrompt.substring(0, 120) + '...'
               : 'Amélioration ciblée intelligente',
           combinedAspects: Array.isArray(strategy.combinedAspects) 
-            ? strategy.combinedAspects.map((asp: any) => 
-                typeof asp === 'string' ? asp : (asp.aspect || 'enhancement')
-              )
+            ? strategy.combinedAspects.map((asp: any) => {
+                if (typeof asp === 'string') return asp;
+                // ✅ Préférer label/name avant aspect technique
+                return asp.label || asp.name || asp.aspect || 'enhancement';
+              })
             : [adviceCombinations[idx]?.aspect || 'general'],
           coherentPrompt: (typeof strategy === 'object' && strategy.coherentPrompt) 
             ? strategy.coherentPrompt 
