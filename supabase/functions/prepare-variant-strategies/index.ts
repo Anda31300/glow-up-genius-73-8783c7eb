@@ -1,7 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getContextualWeights } from "../_shared/contextualWeights.ts";
-import { getIntensityMode } from "../_shared/intensityMatrix.ts";
+import { getRenderIntensityWeights, getIntensityModeFromEnhancement, type RenderMode } from "../_shared/renderIntensityMatrix.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -20,6 +19,7 @@ serve(async (req) => {
       subCategory, 
       derivatives,
       enhancementMode,
+      scoringMode,  // 🎯 PHASE 3: creative/faithful
       language,
       iterationCount  // 🎯 NEW: Phase tracking
     } = await req.json();
@@ -73,14 +73,22 @@ serve(async (req) => {
       );
     }
 
-    // Get contextual weights
-    const contextWeights = getContextualWeights({
+    // 🎯 PHASE 3: Get contextual weights from 2D matrix
+    const renderMode: RenderMode = scoringMode === 'creative' ? 'creative' : 'faithful';
+    const intensityMode = getIntensityModeFromEnhancement(enhancementMode);
+    
+    const contextWeights = getRenderIntensityWeights({
       category,
       subCategory,
-      derivative: derivatives?.[0]
+      derivative: derivatives?.[0],
+      renderMode,
+      intensityMode
     });
     
-    let recipeIntensityMode = getIntensityMode(enhancementMode);
+    console.log(`[prepare-variant-strategies] 🎨 Render Mode: ${renderMode.toUpperCase()}, Intensity: ${intensityMode}`);
+    console.log(`[prepare-variant-strategies] 🎯 Context Weights: P:${(contextWeights.preservation*100).toFixed(0)}% A:${(contextWeights.aesthetic*100).toFixed(0)}% T:${(contextWeights.technical*100).toFixed(0)}% Th:${(contextWeights.theme*100).toFixed(0)}%`);
+    
+    let recipeIntensityMode = intensityMode;
     let autoModeInstructions = '';
     
     // AUTO MODE: Let Gemini choose intensity
@@ -139,12 +147,13 @@ ${currentIterationCount === 0 ? `
 - Category: ${category}
 - Sub-category: ${subCategory}
 - Derivative: ${derivatives?.[0] || 'None'}
+- 🎨 **Render Mode**: ${renderMode.toUpperCase()} ${renderMode === 'creative' ? '(artistic transformations allowed)' : '(strict preservation required)'}
 - Enhancement Mode: ${enhancementMode === 'auto' ? 'AUTO (you choose based on score)' : recipeIntensityMode}
 ${enhancementMode !== 'auto' ? `- Mode Behavior: ${recipeIntensityMode === 'subtle' ? 'subtle, refined changes' : recipeIntensityMode === 'balanced' ? 'visible but natural improvements' : 'dramatic, bold transformations'}` : ''}
 - Original Score: ${scoreOriginal.toFixed(1)}/10
 - Language: ${language || 'fr'}
 
-**CONTEXTUAL PRIORITIES:**
+**CONTEXTUAL PRIORITIES (from 2D Matrix):**
 - Preservation: ${(contextWeights.preservation * 100).toFixed(0)}% ${contextWeights.preservation >= 0.50 ? '(CRITICAL - preserve subject identity!)' : ''}
 - Aesthetic: ${(contextWeights.aesthetic * 100).toFixed(0)}%
 - Technical: ${(contextWeights.technical * 100).toFixed(0)}%
@@ -518,6 +527,25 @@ ${recipeIntensityMode === 'intense' ? `
 - MUST state "preserve atmosphere, time of day, and all geometric elements"
 - MUST focus on "technical refinements" and "subtle improvements"
 - Result should be "naturally refined, not visibly transformed"
+`}
+
+${renderMode === 'creative' ? `
+🎨 **CREATIVE MODE ACTIVATED**:
+- You have permission to make ARTISTIC TRANSFORMATIONS beyond simple corrections
+- Can reimagine lighting, atmosphere, color palettes for maximum visual impact
+- Allowed to change time of day, weather conditions, artistic style
+- Can apply dramatic color grading, cinematic effects, thematic overlays
+- Priority: AESTHETIC IMPACT > Strict preservation (but never change subject identity completely)
+- Example: "Transform flat lighting → golden hour sunset with warm orange tones and cinematic atmosphere"
+` : `
+🛡️ **FAITHFUL MODE ACTIVATED**:
+- You MUST maintain STRICT PRESERVATION of the original scene
+- NO time of day changes, NO weather changes, NO style transformations
+- Focus ONLY on technical corrections and quality improvements
+- Color adjustments must stay NATURAL and TRUE TO ORIGINAL
+- Lighting improvements must RESPECT existing light conditions
+- Priority: PRESERVATION > Dramatic visual changes
+- Example: "Enhance existing lighting by +15%, correct white balance, subtle clarity improvement"
 `}
 
 **WRITE AS IF YOU'RE INSTRUCTING A PRECISE IMAGE EDITOR - GIVE EXACT ORDERS!**

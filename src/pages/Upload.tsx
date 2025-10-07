@@ -346,6 +346,7 @@ const Upload = () => {
             subCategory: subCat,
             derivatives: derivs,
             enhancementMode: data.determined_mode || mode,
+            scoringMode: 'faithful',  // 🎯 PHASE 3: Default to faithful for safety
             language
           }
         });

@@ -248,6 +248,7 @@ export const EnhancementFlow = ({
               subCategory,
               derivatives: derivatives || [],
               enhancementMode: modeToSend,
+              scoringMode: 'faithful',  // 🎯 PHASE 3: Default to faithful for safety
               language
             }
           });
@@ -565,6 +566,7 @@ export const EnhancementFlow = ({
               subCategory,
               derivatives: derivatives || [],
               enhancementMode: modeToSend,
+              scoringMode: 'faithful',  // 🎯 PHASE 3: Default to faithful for safety
               language
             }
           });
