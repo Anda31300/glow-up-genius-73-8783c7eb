@@ -2,7 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 import { getIntensityParameters, getIntensityMode } from "../_shared/intensityMatrix.ts";
-import { getContextualWeights, adjustWeightsForMode } from "../_shared/contextualWeights.ts";
+import { ContextualWeights } from "../_shared/contextualWeights.ts";
+import { getRenderIntensityWeights, getIntensityModeFromEnhancement, RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { generateTargetedImprovementPrompts, generateReinforcementPrompts } from "../_shared/targetedReanalysis.ts";
 
 // Type declaration for EdgeRuntime
@@ -197,11 +198,16 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // Get contextual weights and intensity mode
-    const contextWeights = getContextualWeights({
+    // 🎯 NEW: Get contextual weights from 2D matrix (Phase 1)
+    const renderMode: RenderMode = 'balanced' as any; // TODO: Get from UI in Phase 4
+    const intensityMode = getIntensityModeFromEnhancement(enhancementMode);
+    
+    const contextWeights = getRenderIntensityWeights({
       category: storedCategory,
       subCategory: storedSubCategory,
-      derivative: derivatives?.[0]
+      derivative: derivatives?.[0],
+      renderMode: renderMode as RenderMode,
+      intensityMode
     });
     
     let recipeIntensityMode = getIntensityMode(enhancementMode);
@@ -227,7 +233,6 @@ serve(async (req) => {
     };
 
     const rawAdviceText: string = normalizeAdvice(advice) || 'Améliorer la qualité visuelle de manière équilibrée';
-    const intensityMode = getIntensityMode(enhancementMode);
     const adviceText = rawAdviceText;
     
     const advicePoints = adviceText

@@ -343,16 +343,14 @@ export function getContextualWeights(context: WeightContext): ContextualWeights 
 }
 
 /**
- * Adjust weights for specific modes (Recovery, Breakthrough)
+ * Adjust weights for special modes (Recovery, Breakthrough)
+ * NOTE: This is now ONLY used for Recovery/Breakthrough, NOT for faithful/creative
+ * The 2D matrix handles faithful/creative modes directly
  */
-export function adjustWeightsForMode(
+export function adjustWeightsForSpecialMode(
   baseWeights: ContextualWeights,
-  mode: 'normal' | 'recovery' | 'breakthrough'
+  mode: 'recovery' | 'breakthrough'
 ): ContextualWeights {
-  if (mode === 'normal') {
-    return baseWeights;
-  }
-  
   if (mode === 'recovery') {
     // Recovery mode: boost preservation significantly
     return {
@@ -374,48 +372,6 @@ export function adjustWeightsForMode(
   }
   
   return baseWeights;
-}
-
-/**
- * Adjust weights for SCORING MODE: "Fidèle" (faithful) vs "Esthétique" (aesthetic)
- * This is separate from enhancement intensity modes (subtle/balanced/intense)
- * 
- * MODE "FIDÈLE" (default):
- * - Uses base weights as-is
- * - Prioritizes subject preservation and fidelity
- * - Conservative transformations
- * 
- * MODE "ESTHÉTIQUE":
- * - Reduces preservation by ~30-40%
- * - Boosts aesthetic appeal by ~40-50%
- * - Allows more creative freedom
- * - Still maintains recognizability but prioritizes visual impact
- */
-export function adjustWeightsForScoringMode(
-  baseWeights: ContextualWeights,
-  scoringMode: 'faithful' | 'aesthetic'
-): ContextualWeights {
-  if (scoringMode === 'faithful') {
-    return baseWeights; // Use base weights unchanged
-  }
-  
-  // MODE "ESTHÉTIQUE": Shift focus from preservation to aesthetic
-  const preservationReduction = 0.65; // Reduce preservation to 65% of original
-  const aestheticBoost = 1.45;        // Boost aesthetic by 45%
-  
-  const newPreservation = baseWeights.preservation * preservationReduction;
-  const newAesthetic = Math.min(0.62, baseWeights.aesthetic * aestheticBoost); // Cap at 62%
-  
-  // Redistribute remaining weight to maintain sum = 1.0
-  const currentSum = newPreservation + newAesthetic + baseWeights.technical + baseWeights.theme;
-  const redistributionFactor = 1.0 / currentSum;
-  
-  return {
-    preservation: newPreservation * redistributionFactor,
-    aesthetic: newAesthetic * redistributionFactor,
-    technical: baseWeights.technical * redistributionFactor,
-    theme: baseWeights.theme * redistributionFactor
-  };
 }
 
 /**

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getContextualWeights, adjustWeightsForMode, adjustWeightsForScoringMode, formatWeights } from "../_shared/contextualWeights.ts";
+import { formatWeights, ContextualWeights, adjustWeightsForSpecialMode } from "../_shared/contextualWeights.ts";
+import { getRenderIntensityWeights, getIntensityModeFromEnhancement, RenderMode } from "../_shared/renderIntensityMatrix.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -48,29 +49,39 @@ function normalizeAIResponse(
   const aestheticScore = aesthetic !== null ? clampAndRound(aesthetic) : null;
   const preservationScore = preservation !== null ? clampAndRound(preservation) : null;
 
-  // 🎯 CONTEXTUAL WEIGHTS - Get weights based on category/subCategory/derivatives
-  const baseWeights = getContextualWeights({
+  // 🎯 NEW: Direct lookup in 2D matrix (Phase 1)
+  const renderMode: RenderMode = (context.scoringMode === 'aesthetic' ? 'creative' : 'faithful') as RenderMode;
+  const intensityMode = getIntensityModeFromEnhancement(undefined); // Default to 'balanced' for analysis
+  
+  let weights = getRenderIntensityWeights({
     category: context.category,
     subCategory: context.subCategory,
-    derivative: context.derivatives?.[0]
+    derivative: context.derivatives?.[0],
+    renderMode,
+    intensityMode
   });
   
-  // 🔄 Adjust weights according to mode (recovery/breakthrough/normal)
+  // 🔄 Special modes (Recovery/Breakthrough) still apply AFTER base matrix
   let mode: 'normal' | 'recovery' | 'breakthrough' = 'normal';
   if (context.isRecoveryMode) mode = 'recovery';
   else if (context.isBreakthroughMode) mode = 'breakthrough';
   
-  let weights = adjustWeightsForMode(baseWeights, mode);
-  
-  // 🎨 Apply scoring mode (faithful vs aesthetic)
-  const scoringMode = context.scoringMode || 'faithful';
-  weights = adjustWeightsForScoringMode(weights, scoringMode);
+  if (mode !== 'normal') {
+    weights = adjustWeightsForSpecialMode(weights, mode);
+  }
   
   // 📊 Log contextual weights
   console.log(`[analyze-image] 🎯 Contextual Weights (${context.category}/${context.subCategory}):`, formatWeights(weights));
-  console.log(`[analyze-image] 🎨 Scoring Mode: ${scoringMode.toUpperCase()}`);
+  console.log(`[analyze-image] 🎨 Render Mode: ${renderMode.toUpperCase()}`);
   if (mode !== 'normal') {
-    console.log(`[analyze-image] 🔄 Mode ${mode.toUpperCase()} - Base:`, formatWeights(baseWeights), '→ Adjusted:', formatWeights(weights));
+    console.log(`[analyze-image] 🔄 Mode ${mode.toUpperCase()} applied`);
+  }
+  
+  // 📊 Log contextual weights
+  console.log(`[analyze-image] 🎯 Contextual Weights (${context.category}/${context.subCategory}):`, formatWeights(weights));
+  console.log(`[analyze-image] 🎨 Render Mode: ${renderMode.toUpperCase()}`);
+  if (mode !== 'normal') {
+    console.log(`[analyze-image] 🔄 Mode ${mode.toUpperCase()} applied`);
   }
   
   // Additional breakthrough level adjustments if needed
@@ -408,22 +419,17 @@ serve(async (req) => {
    - If nothing changed, DON'T increase scores
    - Maximum +1.0 per factor per iteration (unless dramatic improvement)`;
 
-    // 🎯 Poids contextuels dynamiques (remplacent les poids hardcodés)
-    const baseWeights = getContextualWeights({
+    // 🎯 Use 2D matrix for weights
+    const contextualWeights = getRenderIntensityWeights({
       category,
       subCategory,
-      derivative: derivatives?.[0]
+      derivative: derivatives?.[0],
+      renderMode: 'faithful', // System prompt uses faithful mode
+      intensityMode: 'balanced'
     });
     
-    // Ajuster selon le mode (recovery/breakthrough/normal)
-    let mode: 'normal' | 'recovery' | 'breakthrough' = 'normal';
-    if (isRecoveryMode) mode = 'recovery';
-    else if (isBreakthroughMode) mode = 'breakthrough';
-    
-    const contextualWeights = adjustWeightsForMode(baseWeights, mode);
-    
     console.log(`[analyze-image] 📊 Context Key: ${category}|${subCategory}|${derivatives?.[0] || ''}`);
-    console.log(`[analyze-image] 🎯 Contextual Weights (${mode}):`, formatWeights(contextualWeights));
+    console.log(`[analyze-image] 🎯 Contextual Weights:`, formatWeights(contextualWeights));
     
     // Construire le bloc des priorités de scoring pour le prompt
     const scoringPriorities = `
