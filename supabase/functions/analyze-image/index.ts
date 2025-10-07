@@ -77,13 +77,6 @@ function normalizeAIResponse(
     console.log(`[analyze-image] 🔄 Mode ${mode.toUpperCase()} applied`);
   }
   
-  // 📊 Log contextual weights
-  console.log(`[analyze-image] 🎯 Contextual Weights (${context.category}/${context.subCategory}):`, formatWeights(weights));
-  console.log(`[analyze-image] 🎨 Render Mode: ${renderMode.toUpperCase()}`);
-  if (mode !== 'normal') {
-    console.log(`[analyze-image] 🔄 Mode ${mode.toUpperCase()} applied`);
-  }
-  
   // Additional breakthrough level adjustments if needed
   if (context.isBreakthroughMode && context.breakthroughLevel) {
     console.log(`[analyze-image] 🚀 Breakthrough Level: ${context.breakthroughLevel.toUpperCase()}`);

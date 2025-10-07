@@ -199,8 +199,13 @@ serve(async (req) => {
     }
 
     // 🎯 NEW: Get contextual weights from 2D matrix (Phase 1)
-    const renderMode: RenderMode = 'balanced' as any; // TODO: Get from UI in Phase 4
+    // Deduce renderMode from enhancementMode or default to 'faithful'
+    const renderMode: RenderMode = (enhancementMode && enhancementMode.includes('creative')) 
+      ? 'creative' 
+      : 'faithful';
     const intensityMode = getIntensityModeFromEnhancement(enhancementMode);
+    
+    console.log(`[enhance-image] 🎨 Deduced renderMode: ${renderMode}, intensityMode: ${intensityMode}`);
     
     const contextWeights = getRenderIntensityWeights({
       category: storedCategory,
