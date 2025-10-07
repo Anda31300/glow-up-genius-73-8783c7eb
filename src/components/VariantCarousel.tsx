@@ -33,6 +33,60 @@ export const VariantCarousel = ({
 }: VariantCarouselProps) => {
   const { t } = useLanguage();
   
+  // 🎯 Humaniser les aspects techniques
+  const humanizeAspect = (aspect: string): string => {
+    const translations: Record<string, string> = {
+      // Lighting
+      'dynamic_lighting': 'Éclairage dynamique',
+      'soft_lighting': 'Éclairage doux',
+      'dramatic_lighting': 'Éclairage dramatique',
+      'natural_lighting': 'Éclairage naturel',
+      'golden_hour': 'Heure dorée',
+      'backlit': 'Contre-jour',
+      
+      // Expression/Enhancement
+      'expressive_enhancement': 'Expression rehaussée',
+      'facial_harmony': 'Harmonie faciale',
+      'skin_texture': 'Texture de peau',
+      'portrait_refinement': 'Raffinement portrait',
+      'energetic_expression': 'Expression énergique',
+      
+      // Color
+      'vibrant_colors': 'Couleurs vibrantes',
+      'color_balance': 'Balance des couleurs',
+      'warm_tones': 'Tons chauds',
+      'cool_tones': 'Tons froids',
+      'saturation_boost': 'Saturation renforcée',
+      'vivid_palette': 'Palette vive',
+      
+      // Background
+      'background_clarity': 'Clarté arrière-plan',
+      'vibrant_landscape': 'Paysage vibrant',
+      'depth_enhancement': 'Profondeur accentuée',
+      'bokeh_effect': 'Effet bokeh',
+      'epic_landscape': 'Paysage épique',
+      
+      // Sharpness/Detail
+      'detail_enhancement': 'Détails renforcés',
+      'sharpness_boost': 'Netteté augmentée',
+      'clarity_improvement': 'Clarté améliorée',
+      'ultra_sharp_details': 'Détails ultra-nets',
+      
+      // Composition
+      'dynamic_framing': 'Recadrage dynamique',
+      'wide_framing': 'Cadrage large',
+      'tight_framing': 'Cadrage serré',
+      'composition': 'Composition',
+      
+      // Product
+      'product_highlighting': 'Mise en valeur produit',
+      'professional_polish': 'Finition professionnelle',
+      'texture_refinement': 'Raffinement texture',
+    };
+    
+    return translations[aspect] || aspect.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+  
   return (
     <Carousel className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}>
       <CarouselContent className="-ml-2 md:-ml-4">
@@ -82,10 +136,22 @@ export const VariantCarousel = ({
                   )}
                 </div>
                 
-                {/* 🧪 Strategy display (minimalist) */}
+                {/* 🧪 Strategy display (enhanced) */}
                 {strategies && strategies[idx] && (
-                  <div className="text-xs text-muted-foreground mb-2 px-2 py-1 bg-muted/30 rounded">
-                    <span className="font-semibold">🧪 Combinaison {idx + 1}:</span> {strategies[idx].name}
+                  <div className="text-xs space-y-1 mb-2 px-3 py-2 bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg border border-primary/20">
+                    <div className="font-semibold text-primary flex items-center gap-1">
+                      <span>🧪</span>
+                      <span>Combinaison {idx + 1}: {strategies[idx].name}</span>
+                    </div>
+                    {strategies[idx].aspects && strategies[idx].aspects.length > 0 && (
+                      <div className="text-muted-foreground flex flex-wrap gap-1">
+                        {strategies[idx].aspects.slice(0, 3).map((aspect: string, i: number) => (
+                          <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 bg-white/50 rounded-full text-[10px]">
+                            {humanizeAspect(aspect)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
                 

@@ -153,14 +153,9 @@ export const EnhancementFlow = ({
   const [selectedStrategy, setSelectedStrategy] = useState<any>(null); // 🎯 NEW: Option C - Separate state for selected strategy
   const [reinforcementInfo, setReinforcementInfo] = useState<any>(null); // 🎯 NEW: Reinforcement info for N+1 iterations
 
-  // 🎯 MAX ITERATIONS PAR MODE
+  // 🎯 MAX ITERATIONS: 3 phases (0, 1, 2) - Système GlowRate calibré
   const getMaxIterations = (mode: string): number => {
-    const limits: Record<string, number> = {
-      'subtle': 3,    // Peu de transformations → converge vite
-      'balanced': 5,  // Standard
-      'intense': 7    // Transformations importantes → peut nécessiter plus d'itérations
-    };
-    return limits[mode] || 5;
+    return 3; // Phase 0: 4 variantes | Phase 1: 2 variantes | Phase 2: 2 variantes
   };
 
   const MAX_ITERATIONS = getMaxIterations(enhancementMode || 'balanced');

@@ -97,6 +97,16 @@ export const translations = {
       creditsAvailable: 'Credits Available',
       unlimitedCredits: 'Unlimited credits (Admin)',
       costPerEnhancement: '10 credits per enhancement',
+      oneShot: {
+        title: 'Transformation Intense One-Shot',
+        description: 'Amélioration maximale en une seule étape, sans itération progressive',
+        button: '⚡ Lancer la transformation intense',
+        cost: 'Coût: 10 crédits',
+        starting: 'Transformation intense en cours...',
+        processing: 'Transformation en cours...',
+        success: 'Transformation réussie ! Redirection...',
+        error: 'Échec de la transformation intense'
+      }
     },
     settings: {
       title: 'Settings',
