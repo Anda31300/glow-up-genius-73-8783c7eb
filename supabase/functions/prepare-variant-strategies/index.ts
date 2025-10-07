@@ -208,84 +208,169 @@ Each combination must be an **intelligent improvement strategy** that produces a
 
 ---
 
-**MODE-SPECIFIC TRANSFORMATION GUIDELINES:**
+**RÈGLES DE STRUCTURE DES ASPECTS (Système de Priorités Intelligentes):**
 
 ${recipeIntensityMode === 'intense' ? `
-🔥 **INTENSE MODE** - Be BOLD and RADICAL:
-- Focus on DISTINCT technical corrections per strategy
-- Each must address a DIFFERENT aspect combination detected in the image
-- Intensity: 70-95% transformations
-- Minimum 4 combinedAspects per strategy
-- EXPANDED PERMISSIONS:
-  * Time of day transformation (day→golden hour, etc.)
-  * Subtle geometric/expression adjustments IF beneficial
-  * Atmospheric transformation (studio→outdoor, etc.)
-  * Subject identity MUST remain recognizable
+🔥 **INTENSE MODE** - Structure 4-6 aspects par stratégie:
+- **NOMBRE D'ASPECTS**: MINIMUM 4, MAXIMUM 6 aspects
+- **DISTRIBUTION OBLIGATOIRE**:
+  * 4 aspects FONDAMENTAUX (priority: 1) → Transformations majeures visibles
+  * 0-2 aspects POLISH (priority: 3) → Affinages subtils UNIQUEMENT si nécessaire
+  * NE PAS utiliser priority: 2 en mode intense
   
+- **Aspects Fondamentaux (priority: 1)**:
+  * Intensity: 0.70-0.95
+  * Impact visuel majeur et immédiatement perceptible
+  * Exemples: golden_hour, ultra_sharp_details, dramatic_lighting, professional_background
+  
+- **Aspects Polish (priority: 3)** - OPTIONNEL:
+  * Intensity: 0.10-0.30
+  * Affinages discrets pour optimiser le score final
+  * Exemples: subtle_clarity, micro_saturation_boost, soft_shadows, tone_refinement
+
+**PERMISSIONS ÉTENDUES EN INTENSE MODE**:
+- Transformation temporelle (jour→golden hour, etc.)
+- Ajustements géométriques/expression subtils SI bénéfiques
+- Transformation atmosphérique (studio→outdoor, etc.)
+- L'identité du sujet DOIT rester reconnaissable
+
 Examples for ${category}${derivatives?.[0] ? ` (${derivatives[0]})` : ''}:
 ${category === 'Selfie/Portrait' && derivatives?.includes('Social Media') ? `
-- Strategy 1: "Golden Hour Glow" → [golden_hour, warm_tones, background_blur, saturation_boost]
-- Strategy 2: "Cinematic Drama" → [dramatic_lighting, cinematic_contrast, depth_enhancement, cool_tones]
-- Strategy 3: "Hyperreal Texture" → [ultra_sharp_details, skin_texture, clarity_improvement, contrast_enhancement]
-- Strategy 4: "Studio Perfection" → [studio_lighting, professional_background, facial_harmony, color_balance]
-→ Notez la DIVERSITÉ des aspects!
-` : category === 'Selfie/Portrait' && derivatives?.includes('LinkedIn') ? `
-- Strategy 1: "Professional Studio" → [studio_lighting, professional_background, clarity_improvement, facial_harmony]
-- Strategy 2: "Corporate Polish" → [color_balance, detail_enhancement, background_blur, composition_refinement]
-- Strategy 3: "Confident Presence" → [dynamic_lighting, contrast_enhancement, sharpness_boost, warm_tones]
-- Strategy 4: "Premium Clarity" → [ultra_sharp_details, depth_enhancement, vibrant_colors, bokeh_effect]
-→ Chaque stratégie explore des aspects DIFFÉRENTS!
+- Strategy 1: "Golden Hour Cinématique" → 4 aspects P1: golden_hour, warm_tones, background_blur, saturation_boost
+- Strategy 2: "Drame Studio" → 4 aspects P1: dramatic_lighting, cinematic_contrast, depth_enhancement, cool_tones
+- Strategy 3: "Ultra-Netteté Pro" → 4 aspects P1: ultra_sharp_details, skin_texture, clarity_improvement, contrast_enhancement
+- Strategy 4: "Studio Parfait" → 4 aspects P1: studio_lighting, professional_background, facial_harmony, color_balance
+→ Chaque stratégie utilise 4 aspects DIFFÉRENTS de P1!
 ` : `
-- Create 4 RADICALLY DISTINCT creative visions
-- Each exploring a DIFFERENT transformation direction with UNIQUE aspects
-- Bold, creative approach while preserving core identity
+- Créer 4 visions RADICALEMENT DISTINCTES
+- Chacune explore une direction différente avec des aspects UNIQUES
+- Approche audacieuse tout en préservant l'identité
 `}
 ` : recipeIntensityMode === 'balanced' ? `
-⚖️ **BALANCED MODE** - Visible but Natural:
-- Generate 4 strategies exploring DISTINCT improvement directions
-- Adapt choices to IMAGE CONTEXT (category/subCategory/derivatives)
-- Each strategy must produce VISUALLY DIFFERENT results
-- Subtle time-of-day/geometry changes ONLY IF NECESSARY
-- Intensity: 35-60%
-- Minimum 3 combinedAspects per strategy
+⚖️ **BALANCED MODE** - Structure 3-5 aspects par stratégie:
+- **NOMBRE D'ASPECTS**: MINIMUM 3, MAXIMUM 5 aspects
+- **DISTRIBUTION OBLIGATOIRE**:
+  * 3 aspects MAJEURS (priority: 1) → Améliorations visibles et harmonieuses
+  * 0-2 aspects POLISH (priority: 3) → Optimisations finales UNIQUEMENT si nécessaire
+  * NE PAS utiliser priority: 2 en mode balanced
+  
+- **Aspects Majeurs (priority: 1)**:
+  * Intensity: 0.35-0.60
+  * Changements visibles mais harmonieux
+  * Exemples: soft_lighting, color_enhancement, background_blur
+  
+- **Aspects Polish (priority: 3)** - OPTIONNEL:
+  * Intensity: 0.10-0.25
+  * Touches finales discrètes
+  * Exemples: tone_refinement, white_balance, subtle_clarity
 
 Examples for ${category}${derivatives?.[0] ? ` (${derivatives[0]})` : ''}:
 ${category === 'Selfie/Portrait' && derivatives?.includes('LinkedIn') ? `
-- Strategy 1: "Professional BG blur + studio lighting simulation"
-- Strategy 2: "Color pop + confident expression enhancement"
-- Strategy 3: "Cinematic mood + depth of field adjustment"
-- Strategy 4: "Clean background + crisp details emphasis"
-` : category === 'Product' && derivatives?.includes('E-commerce') ? `
-- Strategy 1: "Clean white BG + soft shadows"
-- Strategy 2: "Vibrant colors + texture details"
-- Strategy 3: "Luxury lighting + reflections"
-- Strategy 4: "Lifestyle context + natural ambiance"
+- Strategy 1: "Pro Studio" → 3 aspects P1: studio_lighting, professional_background, clarity_improvement
+- Strategy 2: "Couleurs Vibrantes" → 3 aspects P1: color_balance, detail_enhancement, background_blur
+- Strategy 3: "Présence Dynamique" → 3 aspects P1: dynamic_lighting, contrast_enhancement, warm_tones
+- Strategy 4: "Netteté Premium" → 3 aspects P1: ultra_sharp_details, depth_enhancement, bokeh_effect
 ` : `
-- Explore DISTINCT improvement directions
-- Visually different results
-- Natural but noticeable changes
+- Explorer des directions d'amélioration DISTINCTES
+- Résultats visuellement différents
+- Changements naturels mais remarquables
 `}
 ` : `
-🌱 **SUBTLE MODE** - Gentle and Refined:
-- Generate 4 strategies focusing on DISTINCT technical corrections
-- Each must address a DIFFERENT technical weakness detected in the image
-- Avoid aspects that are already optimal (8.0-10.0 scores)
-- NO geometric/atmospheric changes
-- Intensity: 10-30% max
-- Minimum 2 combinedAspects per strategy
+🌱 **SUBTLE MODE** - Structure 2-4 aspects par stratégie:
+- **NOMBRE D'ASPECTS**: MINIMUM 2, MAXIMUM 4 aspects
+- **DISTRIBUTION OBLIGATOIRE**:
+  * 2 aspects PRINCIPAUX (priority: 1) → Corrections techniques ciblées
+  * 0-2 aspects POLISH (priority: 3) → Affinages légers UNIQUEMENT si nécessaire
+  * NE PAS utiliser priority: 2 en mode subtle
+  
+- **Aspects Principaux (priority: 1)**:
+  * Intensity: 0.10-0.30
+  * Corrections techniques ciblées et discrètes
+  * Exemples: white_balance, shadow_recovery, micro_sharpness
+  
+- **Aspects Polish (priority: 3)** - OPTIONNEL:
+  * Intensity: 0.05-0.15
+  * Micro-ajustements quasi invisibles
+  * Exemples: tone_refinement, subtle_clarity
 
 Examples for ${category}${derivatives?.[0] ? ` (${derivatives[0]})` : ''}:
 ${category === 'Selfie/Portrait' && derivatives?.includes('LinkedIn') ? `
-- Strategy 1: "Micro-exposure balance + skin tone warmth"
-- Strategy 2: "White balance correction + eye sharpness"
-- Strategy 3: "Shadow detail recovery + highlight smoothing"
-- Strategy 4: "Color cast removal + natural contrast boost"
+- Strategy 1: "Balance Micro" → 2 aspects P1: white_balance, shadow_recovery
+- Strategy 2: "Netteté Œil" → 2 aspects P1: micro_sharpness, tone_refinement
+- Strategy 3: "Récupération Ombres" → 2 aspects P1: shadow_recovery, clarity_improvement
+- Strategy 4: "Contraste Naturel" → 2 aspects P1: contrast_enhancement, color_balance
 ` : `
-- Focus on DISTINCT technical corrections
-- Address DIFFERENT weaknesses per strategy
-- Gentle, refined improvements only
+- Focus sur corrections techniques DISTINCTES
+- Aborder des faiblesses DIFFÉRENTES par stratégie
+- Améliorations douces et raffinées uniquement
 `}
 `}
+
+---
+
+**MATRICE ASPECT-POIDS (à utiliser pour weightDistribution):**
+Chaque aspect a des poids contextuels prédéfinis (P=preservation, A=aesthetic, T=technical, Th=theme).
+Vous DEVEZ utiliser ces poids exacts pour chaque aspect dans votre JSON de sortie:
+
+**Lighting:**
+- golden_hour: P:0.2, A:0.7, T:0.1, Th:0.0
+- studio_lighting: P:0.3, A:0.5, T:0.2, Th:0.0
+- dramatic_lighting: P:0.1, A:0.8, T:0.1, Th:0.0
+- soft_lighting: P:0.4, A:0.4, T:0.2, Th:0.0
+- natural_lighting: P:0.4, A:0.4, T:0.2, Th:0.0
+- dynamic_lighting: P:0.3, A:0.6, T:0.1, Th:0.0
+
+**Colors:**
+- warm_tones: P:0.3, A:0.6, T:0.1, Th:0.0
+- cool_tones: P:0.3, A:0.6, T:0.1, Th:0.0
+- vibrant_colors: P:0.2, A:0.7, T:0.1, Th:0.0
+- color_balance: P:0.4, A:0.3, T:0.3, Th:0.0
+- saturation_boost: P:0.3, A:0.6, T:0.1, Th:0.0
+- color_enhancement: P:0.3, A:0.5, T:0.2, Th:0.0
+
+**Details:**
+- skin_texture: P:0.6, A:0.2, T:0.2, Th:0.0
+- ultra_sharp_details: P:0.3, A:0.3, T:0.4, Th:0.0
+- clarity_improvement: P:0.4, A:0.2, T:0.4, Th:0.0
+- detail_enhancement: P:0.4, A:0.2, T:0.4, Th:0.0
+- sharpness_boost: P:0.4, A:0.2, T:0.4, Th:0.0
+- micro_sharpness: P:0.5, A:0.1, T:0.4, Th:0.0
+- texture_refinement: P:0.5, A:0.2, T:0.3, Th:0.0
+
+**Background:**
+- background_blur: P:0.5, A:0.4, T:0.1, Th:0.0
+- professional_background: P:0.4, A:0.3, T:0.2, Th:0.1
+- bokeh_effect: P:0.3, A:0.6, T:0.1, Th:0.0
+- depth_enhancement: P:0.4, A:0.5, T:0.1, Th:0.0
+- background_clarity: P:0.4, A:0.4, T:0.2, Th:0.0
+
+**Composition:**
+- dynamic_framing: P:0.2, A:0.6, T:0.2, Th:0.0
+- composition_refinement: P:0.5, A:0.3, T:0.2, Th:0.0
+- wide_framing: P:0.4, A:0.5, T:0.1, Th:0.0
+- tight_framing: P:0.4, A:0.5, T:0.1, Th:0.0
+
+**Contrast:**
+- contrast_enhancement: P:0.3, A:0.4, T:0.3, Th:0.0
+- dramatic_shadows: P:0.2, A:0.7, T:0.1, Th:0.0
+- cinematic_contrast: P:0.2, A:0.7, T:0.1, Th:0.0
+- shadow_recovery: P:0.4, A:0.2, T:0.4, Th:0.0
+
+**Polish (aspects subtils):**
+- subtle_clarity: P:0.5, A:0.2, T:0.3, Th:0.0
+- micro_saturation_boost: P:0.4, A:0.5, T:0.1, Th:0.0
+- soft_shadows: P:0.4, A:0.4, T:0.2, Th:0.0
+- tone_refinement: P:0.5, A:0.3, T:0.2, Th:0.0
+- white_balance: P:0.5, A:0.2, T:0.3, Th:0.0
+
+**Expression/Facial:**
+- expressive_enhancement: P:0.6, A:0.3, T:0.1, Th:0.0
+- facial_harmony: P:0.7, A:0.2, T:0.1, Th:0.0
+- energetic_expression: P:0.6, A:0.3, T:0.1, Th:0.0
+
+Si un aspect n'est pas listé ci-dessus, utilisez: P:0.25, A:0.25, T:0.25, Th:0.25
+
+---
 
 ---
 
@@ -356,14 +441,30 @@ Respond with a JSON object:
       "combinedAspects": [
         {
           "aspect": "<aspect_name>",
+          "label": "<Human readable label>",
+          "priority": <1 or 3>,
+          "intensity": <0.0-1.0>,
+          "weightDistribution": {
+            "preservation": <use exact weights from matrix above>,
+            "aesthetic": <use exact weights from matrix above>,
+            "technical": <use exact weights from matrix above>,
+            "theme": <use exact weights from matrix above>
+          },
           "specificInstruction": "<EXACT transformation with percentages and visual details>",
-          "intensity": "<percentage like 85%>",
           "visualEffect": "<Expected visual result>"
         },
         {
           "aspect": "<aspect_name_2>",
+          "label": "<Human readable label 2>",
+          "priority": <1 or 3>,
+          "intensity": <0.0-1.0>,
+          "weightDistribution": {
+            "preservation": <...>,
+            "aesthetic": <...>,
+            "technical": <...>,
+            "theme": <...>
+          },
           "specificInstruction": "<EXACT transformation>",
-          "intensity": "<percentage>",
           "visualEffect": "<Expected result>"
         }
       ],
@@ -470,20 +571,47 @@ ${recipeIntensityMode === 'intense' ? `
       throw new Error(`Expected 4 strategies but received ${strategies.length}`);
     }
     
-    // Validation 1: Minimum combinedAspects per mode
-    const minAspectsPerMode: Record<string, number> = {
-      subtle: 2,
-      balanced: 3,
-      intense: 4
+    // 🎯 VALIDATION 1: Aspect count and priority distribution
+    const aspectCountRules: Record<string, { min: number; max: number; minPriority1: number; maxPriority3: number }> = {
+      intense: { min: 4, max: 6, minPriority1: 4, maxPriority3: 2 },
+      balanced: { min: 3, max: 5, minPriority1: 3, maxPriority3: 2 },
+      subtle: { min: 2, max: 4, minPriority1: 2, maxPriority3: 2 }
     };
-    const minAspects = minAspectsPerMode[recipeIntensityMode] || 3;
+    const rules = aspectCountRules[recipeIntensityMode];
     
     strategies.forEach((s: any, idx: number) => {
       const aspectCount = Array.isArray(s.combinedAspects) ? s.combinedAspects.length : 0;
-      if (aspectCount < minAspects) {
-        console.error(`[prepare-variant-strategies] ❌ Strategy ${idx + 1} has only ${aspectCount} aspects (min ${minAspects} for ${recipeIntensityMode} mode)`);
-        throw new Error(`Strategy ${idx + 1} has insufficient aspects: ${aspectCount} < ${minAspects}`);
+      
+      if (aspectCount < rules.min) {
+        throw new Error(`Strategy ${idx + 1} has only ${aspectCount} aspects (minimum ${rules.min} for ${recipeIntensityMode} mode)`);
       }
+      
+      if (aspectCount > rules.max) {
+        console.warn(`⚠️ Strategy ${idx + 1} has ${aspectCount} aspects (recommended max: ${rules.max})`);
+      }
+      
+      // Count priorities
+      const priority1Count = s.combinedAspects.filter((a: any) => a.priority === 1).length;
+      const priority3Count = s.combinedAspects.filter((a: any) => a.priority === 3).length;
+      
+      if (priority1Count < rules.minPriority1) {
+        throw new Error(`Strategy ${idx + 1} has only ${priority1Count} priority-1 aspects (minimum ${rules.minPriority1})`);
+      }
+      
+      if (priority3Count > rules.maxPriority3) {
+        console.warn(`⚠️ Strategy ${idx + 1} has ${priority3Count} priority-3 aspects (recommended max: ${rules.maxPriority3})`);
+      }
+      
+      // Validate weightDistribution
+      s.combinedAspects.forEach((aspect: any) => {
+        if (!aspect.weightDistribution) {
+          throw new Error(`Aspect "${aspect.aspect}" in strategy ${idx + 1} missing weightDistribution`);
+        }
+        const sum = Object.values(aspect.weightDistribution).reduce((a: number, b: number) => a + b, 0);
+        if (Math.abs(sum - 1.0) > 0.01) {
+          throw new Error(`Aspect "${aspect.aspect}" weights don't sum to 1.0 (sum: ${sum.toFixed(2)})`);
+        }
+      });
     });
     
     // Validation 2: Divergence of strategyName

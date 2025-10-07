@@ -8,8 +8,27 @@
 import { IntensityParameters } from './intensityMatrix';
 
 /**
- * IntelligentVariantFocus: Gemini-determined aspects to vary
- * Replaces hardcoded mappings with AI-driven focus selection
+ * AspectWithPriority: Enhanced aspect with priority and intensity
+ * Links aspects to contextual weights for intelligent application
+ */
+export interface AspectWithPriority {
+  aspect: string;                    // "golden_hour", "skin_texture"
+  label: string;                     // "Golden Hour", "Texture de peau"
+  priority: 1 | 2 | 3;               // 1=fondamental, 2=complémentaire, 3=polish
+  intensity: number;                 // 0-1 : intensité d'application
+  weightDistribution: {              // 🎯 NEW: Lien avec contextualWeights
+    preservation: number;            // Ex: 0.2
+    aesthetic: number;               // Ex: 0.7
+    technical: number;               // Ex: 0.1
+    theme: number;                   // Ex: 0.0
+  };
+  specificInstruction: string;       // Instruction Gemini détaillée
+  visualEffect: string;              // Effet visuel attendu
+}
+
+/**
+ * IntelligentVariantFocus: Gemini-determined aspects to vary (LEGACY)
+ * Kept for backwards compatibility
  */
 export interface IntelligentVariantFocus {
   aspect: string;                    // e.g., "professional_background", "studio_lighting"
@@ -40,6 +59,13 @@ export interface AlchemicalCombination {
   description: string;               // What this combination does
   parameters: IntensityParameters;   // All applied settings (exposure, blur, etc.)
   intensityDistribution: Record<string, number>;  // How intensity is split across aspects
+  combinedAspects?: AspectWithPriority[];  // 🎯 NEW: Enhanced aspects with priorities
+  aspectCount?: {                    // 🎯 NEW: Comptage par priorité
+    priority1: number;
+    priority2: number;
+    priority3: number;
+    total: number;
+  };
   weightDistribution: {              // Contextual weight priorities
     preservation: number;
     aesthetic: number;
