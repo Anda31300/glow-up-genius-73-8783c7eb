@@ -35,6 +35,7 @@ serve(async (req) => {
       historyId, 
       language,
       enhancementMode,
+      scoringMode,  // ✅ PHASE 1: 'creative' ou 'faithful'
       derivatives,
       adaptiveGoals,
       isBreakthroughMode,
@@ -198,11 +199,8 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // 🎯 NEW: Get contextual weights from 2D matrix (Phase 1)
-    // Deduce renderMode from enhancementMode or default to 'faithful'
-    const renderMode: RenderMode = (enhancementMode && enhancementMode.includes('creative')) 
-      ? 'creative' 
-      : 'faithful';
+    // ✅ PHASE 1: CORRECTION CRITIQUE - Utiliser scoringMode directement
+    const renderMode: RenderMode = scoringMode === 'creative' ? 'creative' : 'faithful';
     const intensityMode = getIntensityModeFromEnhancement(enhancementMode);
     
     console.log(`[enhance-image] 🎨 Deduced renderMode: ${renderMode}, intensityMode: ${intensityMode}`);
@@ -309,6 +307,7 @@ serve(async (req) => {
               subCategory: storedSubCategory,
               derivatives,
               enhancementMode,
+              scoringMode,  // ✅ PHASE 1: Passer scoringMode
               language
             }
           });

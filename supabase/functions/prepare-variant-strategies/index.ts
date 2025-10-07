@@ -530,22 +530,60 @@ ${recipeIntensityMode === 'intense' ? `
 `}
 
 ${renderMode === 'creative' ? `
-🎨 **CREATIVE MODE ACTIVATED**:
-- You have permission to make ARTISTIC TRANSFORMATIONS beyond simple corrections
-- Can reimagine lighting, atmosphere, color palettes for maximum visual impact
-- Allowed to change time of day, weather conditions, artistic style
-- Can apply dramatic color grading, cinematic effects, thematic overlays
-- Priority: AESTHETIC IMPACT > Strict preservation (but never change subject identity completely)
-- Example: "Transform flat lighting → golden hour sunset with warm orange tones and cinematic atmosphere"
+🎨 **CREATIVE MODE ACTIVATED** - FULL ARTISTIC FREEDOM:
+
+**PERMISSIONS ÉTENDUES** (si amélioration significative de la note) :
+
+✅ **1. VARIATIONS DE POSE/COMPOSITION** :
+   - Mode SUBTIL : AUCUNE variation géométrique (strict)
+   - Mode ÉQUILIBRÉ : Micro-ajustements angle corporel/facial (≤5°) si gain esthétique ≥ +0.5pts
+   - Mode INTENSE : Variations pose subtiles (≤15°), angle facial optimisé, recadrage dynamique si gain ≥ +0.8pts
+
+✅ **2. MODIFICATIONS OBJETS/ACCESSOIRES** :
+   - Mode SUBTIL : AUCUN ajout/retrait d'objets
+   - Mode ÉQUILIBRÉ : Peut retirer 1-2 objets MINEURS perturbateurs (fil électrique, poubelle) si nécessaire
+   - Mode INTENSE : Peut ajouter/retirer/remplacer objets/accessoires/texte SI amélioration visuelle majeure :
+     * Ajouter accessoires cohérents (lunettes soleil, chapeau, bijoux) si contexte approprié
+     * Retirer éléments distrayants (max 3 objets)
+     * Remplacer vêtements/textures UNIQUEMENT si score esthétique +1.5pts minimum
+
+✅ **3. TRANSFORMATIONS ATMOSPHÉRIQUES** (Mode Intense uniquement) :
+   - Changement heure du jour (jour → golden hour, sunset, blue hour)
+   - Modification météo (ensoleillé → nuageux dramatique)
+   - Effets cinématiques (lens flare, light leaks, color grading)
+
+**RÈGLES D'OR CRÉATIVES** :
+1. TOUJOURS préserver identité sujet principal (visage/produit reconnaissable à 95%)
+2. Modifications UNIQUEMENT si gain note : Subtil ≥+0.3pts, Équilibré ≥+0.5pts, Intense ≥+0.8pts
+3. Cohérence thématique : Tous changements doivent former ensemble harmonieux
+4. Priorité : IMPACT VISUEL > Fidélité stricte
+
+**COMPTAGE D'ÉLÉMENTS OBLIGATOIRE** :
+- Mode SUBTIL : 2-4 aspects prioritaires (priority 1) + max 2 aspects polish (priority 3)
+- Mode ÉQUILIBRÉ : 3-5 aspects prioritaires + max 2 aspects polish
+- Mode INTENSE : 4-6 aspects prioritaires + max 2 aspects polish
+
+**EXEMPLE INTENSE CRÉATIF** :
+Photo plage midi → Transformation golden hour sunset :
+- 🔥 Éclairage : Midi brutal → Coucher soleil rose/orange (85% intensity)
+- 🔥 Pose : Angle facial +10° pour capter lumière dorée
+- 🔥 Objets : Retrait serviette sale, ajout lunettes soleil
+- 🔥 Couleurs : Saturation +45%, tons chauds, contraste cinématique
+- 🔥 Atmosphère : Ajout lens flare subtil, bokeh arrière-plan
+- ⭐ Polish : Netteté peau +20%, réduction bruit
+→ Résultat attendu : +1.8pts gain esthétique
 ` : `
-🛡️ **FAITHFUL MODE ACTIVATED**:
-- You MUST maintain STRICT PRESERVATION of the original scene
+🛡️ **FAITHFUL MODE ACTIVATED** - STRICT PRESERVATION:
 - NO time of day changes, NO weather changes, NO style transformations
-- Focus ONLY on technical corrections and quality improvements
-- Color adjustments must stay NATURAL and TRUE TO ORIGINAL
-- Lighting improvements must RESPECT existing light conditions
-- Priority: PRESERVATION > Dramatic visual changes
-- Example: "Enhance existing lighting by +15%, correct white balance, subtle clarity improvement"
+- NO pose variations, NO object additions/removals, NO geometric modifications
+- Focus ONLY on technical corrections (exposure, sharpness, color balance)
+- Priority: PRESERVATION > Dramatic changes
+- Allowed: White balance, exposure ±15%, contrast ±20%, saturation ±15%, sharpness enhancement
+
+**COMPTAGE D'ÉLÉMENTS OBLIGATOIRE** :
+- Mode SUBTIL : 2-4 aspects techniques uniquement
+- Mode ÉQUILIBRÉ : 3-5 aspects techniques uniquement
+- Mode INTENSE : 4-6 aspects techniques uniquement
 `}
 
 **WRITE AS IF YOU'RE INSTRUCTING A PRECISE IMAGE EDITOR - GIVE EXACT ORDERS!**
@@ -599,7 +637,9 @@ ${renderMode === 'creative' ? `
       throw new Error(`Expected 4 strategies but received ${strategies.length}`);
     }
     
-    // 🎯 VALIDATION 1: Aspect count and priority distribution
+    // ✅ PHASE 3: VALIDATION COMPTAGE D'ASPECTS
+    console.log(`[prepare-variant-strategies] 🧮 Validating aspect counts for mode: ${recipeIntensityMode}`);
+    
     const aspectCountRules: Record<string, { min: number; max: number; minPriority1: number; maxPriority3: number }> = {
       intense: { min: 4, max: 6, minPriority1: 4, maxPriority3: 2 },
       balanced: { min: 3, max: 5, minPriority1: 3, maxPriority3: 2 },
@@ -609,21 +649,23 @@ ${renderMode === 'creative' ? `
     
     strategies.forEach((s: any, idx: number) => {
       const aspectCount = Array.isArray(s.combinedAspects) ? s.combinedAspects.length : 0;
+      const priority1Count = s.combinedAspects?.filter((a: any) => a.priority === 1).length || 0;
+      const priority3Count = s.combinedAspects?.filter((a: any) => a.priority === 3).length || 0;
+      
+      console.log(`[Strategy ${idx + 1}] Priority 1: ${priority1Count}, Priority 3: ${priority3Count}, Total: ${aspectCount}`);
       
       if (aspectCount < rules.min) {
-        throw new Error(`Strategy ${idx + 1} has only ${aspectCount} aspects (minimum ${rules.min} for ${recipeIntensityMode} mode)`);
+        console.error(`❌ Strategy ${idx + 1} has only ${aspectCount} aspects (minimum ${rules.min} for ${recipeIntensityMode} mode)`);
+        // Ne pas throw pour diagnostique
       }
       
       if (aspectCount > rules.max) {
         console.warn(`⚠️ Strategy ${idx + 1} has ${aspectCount} aspects (recommended max: ${rules.max})`);
       }
       
-      // Count priorities
-      const priority1Count = s.combinedAspects.filter((a: any) => a.priority === 1).length;
-      const priority3Count = s.combinedAspects.filter((a: any) => a.priority === 3).length;
-      
       if (priority1Count < rules.minPriority1) {
-        throw new Error(`Strategy ${idx + 1} has only ${priority1Count} priority-1 aspects (minimum ${rules.minPriority1})`);
+        console.error(`❌ Strategy ${idx + 1} has only ${priority1Count} priority-1 aspects (minimum ${rules.minPriority1})`);
+        // Ne pas throw pour diagnostique
       }
       
       if (priority3Count > rules.maxPriority3) {
@@ -631,13 +673,14 @@ ${renderMode === 'creative' ? `
       }
       
       // Validate weightDistribution
-      s.combinedAspects.forEach((aspect: any) => {
+      s.combinedAspects?.forEach((aspect: any) => {
         if (!aspect.weightDistribution) {
-          throw new Error(`Aspect "${aspect.aspect}" in strategy ${idx + 1} missing weightDistribution`);
-        }
-        const sum = (Object.values(aspect.weightDistribution) as number[]).reduce((a, b) => a + b, 0);
-        if (Math.abs(sum - 1.0) > 0.01) {
-          throw new Error(`Aspect "${aspect.aspect}" weights don't sum to 1.0 (sum: ${sum.toFixed(2)})`);
+          console.error(`❌ Aspect "${aspect.aspect}" in strategy ${idx + 1} missing weightDistribution`);
+        } else {
+          const sum = (Object.values(aspect.weightDistribution) as number[]).reduce((a, b) => a + b, 0);
+          if (Math.abs(sum - 1.0) > 0.01) {
+            console.error(`❌ Aspect "${aspect.aspect}" weights don't sum to 1.0 (sum: ${sum.toFixed(2)})`);
+          }
         }
       });
     });

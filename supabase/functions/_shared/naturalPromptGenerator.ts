@@ -78,6 +78,7 @@ export function generateNaturalPrompt(
     category: string;
     subCategory: string;
     language: string;
+    renderMode?: 'creative' | 'faithful';  // ✅ PHASE 2: Ajouter renderMode
   },
   mode: 'subtle' | 'balanced' | 'intense' = 'balanced',
   variantIndex: number = 0,
@@ -157,24 +158,33 @@ ${primaryFocus} transformations
 **MODE INTENSITY:**
 ${mode}: ${(intensityFactor * 100).toFixed(0)}% (Range: ${(minIntensity * 100).toFixed(0)}-${(maxIntensity * 100).toFixed(0)}%)
 
-**MODE RULES:**
-${mode === 'intense' ? `🔥 MODE INTENSE:
-- You CAN change the time of day (midday → golden hour, sunset, blue hour, night)
-- You CAN make dramatic atmospheric transformations
-- You CAN subtly adjust body posture, facial angle, camera perspective, framing
-- You MUST preserve facial identity (person must be recognizable)
-- PRIORITY: Maximum visual impact and aesthetic appeal` 
-: mode === 'balanced' ? `⚖️ MODE BALANCED:
-- DO NOT change the time of day - keep the same general lighting atmosphere
-- You CAN enhance colors significantly (more vibrant, saturated, turquoise blues, lush greens)
-- You CAN improve lighting quality (softer shadows, better highlights)
-- You MUST preserve all geometric elements (posture, angle, framing stay identical)
-- PRIORITY: Natural but enhanced look`
-: `🌿 MODE SUBTLE:
-- Make minimal, refined adjustments only
-- Preserve all geometry and atmosphere
-- Focus on technical corrections (exposure, white balance, minor sharpness)
-- PRIORITY: Keep natural appearance`}
+**MODE RULES FOR IMAGE GENERATION:**
+${mode === 'intense' && context.renderMode === 'creative' ? `
+🔥 MODE INTENSE + CRÉATIF - MAXIMUM TRANSFORMATIONS:
+✅ PERMISSION: Change time of day (midday → golden hour, sunset, night)
+✅ PERMISSION: Adjust body posture subtly (≤15°) for better composition
+✅ PERMISSION: Remove 1-3 distracting objects (trash, wires, etc.)
+✅ PERMISSION: Add 1-2 contextual accessories (sunglasses, hat) if enhances aesthetic ≥+0.8pts
+✅ PERMISSION: Replace textures/clothing ONLY if massive improvement (≥+1.5pts)
+❌ FORBIDDEN: Change facial identity (person must be 95% recognizable)
+→ PRIORITY: Maximum visual impact while preserving subject identity
+` : mode === 'balanced' && context.renderMode === 'creative' ? `
+⚖️ MODE ÉQUILIBRÉ + CRÉATIF - MODERATE ENHANCEMENTS:
+✅ PERMISSION: Micro-adjust facial angle (≤5°) for better light
+✅ PERMISSION: Remove 1 minor distracting object if critical
+✅ PERMISSION: Enhance colors significantly (+25-30% saturation)
+❌ NO time of day changes
+❌ NO object additions
+❌ NO pose variations >5°
+→ PRIORITY: Natural but enhanced look
+` : mode === 'subtle' || context.renderMode === 'faithful' ? `
+🌿 MODE SUBTIL / FIDÈLE - TECHNICAL CORRECTIONS ONLY:
+❌ NO geometric modifications
+❌ NO object additions/removals
+❌ NO atmospheric transformations
+✅ ONLY: Technical corrections (exposure, white balance, sharpness, color balance)
+→ PRIORITY: Keep 100% natural appearance
+` : `⚖️ BALANCED TECHNICAL MODE`}
 
 INSTRUCTIONS DÉTAILLÉES:
 ${instructions.map((instr, i) => `${i + 1}. ${instr}`).join('\n')}

@@ -192,15 +192,36 @@ export const VariantCarousel = ({
                   <div className="text-xs space-y-1 mb-2 px-3 py-2 bg-gradient-to-r from-primary/5 to-primary/10 rounded-lg border border-primary/20">
                     <div className="font-semibold text-primary flex items-center gap-1">
                       <span>🧪</span>
-                      <span>Combinaison {idx + 1}: {strategies[idx].name}</span>
+                      <span>{strategies[idx].name || `Combinaison ${idx + 1}`}</span>
                     </div>
+                    
+                    {/* ✅ PHASE 4: Afficher l'approche détaillée */}
+                    {strategies[idx].approach && (
+                      <div className="text-muted-foreground text-[11px] leading-relaxed italic">
+                        "{strategies[idx].approach}"
+                      </div>
+                    )}
+                    
+                    {/* ✅ PHASE 4: Afficher les aspects avec leurs labels humanisés (priority 1 uniquement) */}
                     {strategies[idx].aspects && strategies[idx].aspects.length > 0 && (
-                      <div className="text-muted-foreground flex flex-wrap gap-1 max-h-24 overflow-y-auto">
-                        {strategies[idx].aspects.map((aspect: string, i: number) => (
-                          <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 bg-white/50 rounded-full text-[10px] whitespace-nowrap">
-                            {humanizeAspect(aspect)}
-                          </span>
-                        ))}
+                      <div className="text-muted-foreground flex flex-wrap gap-1 max-h-20 overflow-y-auto mt-2">
+                        {strategies[idx].aspects
+                          .filter((aspect: any) => {
+                            // Si c'est un objet avec priority, filtrer priority 1
+                            if (typeof aspect === 'object' && aspect.priority) {
+                              return aspect.priority === 1;
+                            }
+                            // Si c'est une string, l'afficher
+                            return true;
+                          })
+                          .map((aspect: any, i: number) => {
+                            const aspectStr = typeof aspect === 'object' ? (aspect.label || aspect.aspect) : aspect;
+                            return (
+                              <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 bg-white/50 rounded-full text-[10px]">
+                                🔥 {humanizeAspectCore(aspectStr)}
+                              </span>
+                            );
+                          })}
                       </div>
                     )}
                   </div>
