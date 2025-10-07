@@ -589,6 +589,19 @@ Photo plage midi → Transformation golden hour sunset :
 **WRITE AS IF YOU'RE INSTRUCTING A PRECISE IMAGE EDITOR - GIVE EXACT ORDERS!**
 `;
 
+    // 🎯 PHASE 6A: Ajouter Creative Budget au prompt
+    let budgetSection = '';
+    try {
+      const { calculateCreativeBudget, formatBudgetForPrompt } = await import('../_shared/creativeBudget.ts');
+      const budget = calculateCreativeBudget(renderMode, recipeIntensityMode);
+      budgetSection = `\n\n${formatBudgetForPrompt(budget)}\n`;
+      console.log('[prepare-variant-strategies] ✅ Creative Budget System integrated');
+    } catch (error) {
+      console.error('[prepare-variant-strategies] Creative Budget error:', error);
+    }
+
+    const finalSystemPrompt = promptGenSystemPrompt + budgetSection;
+
     console.log('[prepare-variant-strategies] Calling Gemini to generate strategies...');
     const promptGenResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
@@ -599,7 +612,7 @@ Photo plage midi → Transformation golden hour sunset :
       body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
-          { role: 'system', content: promptGenSystemPrompt },
+          { role: 'system', content: finalSystemPrompt },
           {
             role: 'user',
             content: `Generate 4 distinct, intelligent enhancement strategies based on the advice combinations and context provided. Make sure each is tailored to the ${recipeIntensityMode} mode and produces visually different results.`

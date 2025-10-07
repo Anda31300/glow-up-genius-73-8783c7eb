@@ -2479,6 +2479,7 @@ export const EnhancementFlow = ({
       <EnhancementModeDialog 
         open={showModeDialog}
         onSelect={handleModeSelect}
+        category={category}
       />
 
       {/* Success Confirmation Dialog */}

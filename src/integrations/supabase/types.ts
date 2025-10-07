@@ -556,6 +556,48 @@ export type Database = {
           },
         ]
       }
+      user_enhancement_preferences: {
+        Row: {
+          avg_score_gain: number | null
+          category: string
+          created_at: string | null
+          favorite_aspects: Json | null
+          id: string
+          last_enhancement_at: string | null
+          preferred_intensity: string | null
+          preferred_render_mode: string | null
+          total_enhancements: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          avg_score_gain?: number | null
+          category: string
+          created_at?: string | null
+          favorite_aspects?: Json | null
+          id?: string
+          last_enhancement_at?: string | null
+          preferred_intensity?: string | null
+          preferred_render_mode?: string | null
+          total_enhancements?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          avg_score_gain?: number | null
+          category?: string
+          created_at?: string | null
+          favorite_aspects?: Json | null
+          id?: string
+          last_enhancement_at?: string | null
+          preferred_intensity?: string | null
+          preferred_render_mode?: string | null
+          total_enhancements?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           assigned_at: string

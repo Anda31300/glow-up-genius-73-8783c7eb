@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -7,16 +7,68 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Flame, Scale, Leaf, Zap } from "lucide-react";
+import { Flame, Scale, Leaf, Zap, Sparkles } from "lucide-react";
 import { ScoringModeToggle } from "@/components/ScoringModeToggle";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 interface EnhancementModeDialogProps {
   open: boolean;
   onSelect: (mode: 'intense' | 'balanced' | 'subtle' | 'auto', scoringMode: 'faithful' | 'aesthetic') => void;
+  category?: string;
 }
 
-export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogProps) => {
+export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementModeDialogProps) => {
   const [scoringMode, setScoringMode] = useState<'faithful' | 'aesthetic'>('faithful');
+  const [recommendedMode, setRecommendedMode] = useState<string | null>(null);
+  const [recommendedIntensity, setRecommendedIntensity] = useState<string | null>(null);
+  const [confidence, setConfidence] = useState<number>(0);
+  const { toast } = useToast();
+
+  // 🎯 PHASE 6C: Charger les préférences utilisateur au montage
+  useEffect(() => {
+    if (!open || !category) return;
+
+    const loadPreferences = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+
+        const { data, error } = await supabase
+          .from('user_enhancement_preferences')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('category', category)
+          .maybeSingle();
+
+        if (error) {
+          console.error('[EnhancementModeDialog] Error loading preferences:', error);
+          return;
+        }
+
+        if (data && data.total_enhancements >= 3) {
+          setRecommendedMode(data.preferred_render_mode || null);
+          setRecommendedIntensity(data.preferred_intensity || null);
+          setConfidence(Math.min(data.total_enhancements / 10, 1.0));
+          
+          console.log('[EnhancementModeDialog] ✅ Loaded preferences:', {
+            mode: data.preferred_render_mode,
+            intensity: data.preferred_intensity,
+            enhancements: data.total_enhancements
+          });
+
+          // Auto-sélectionner le mode recommandé
+          if (data.preferred_render_mode === 'creative') {
+            setScoringMode('aesthetic');
+          }
+        }
+      } catch (error) {
+        console.error('[EnhancementModeDialog] Unexpected error:', error);
+      }
+    };
+
+    loadPreferences();
+  }, [open, category]);
 
   return (
     <AlertDialog open={open}>
@@ -29,6 +81,17 @@ export const EnhancementModeDialog = ({ open, onSelect }: EnhancementModeDialogP
             Choisissez le mode d'amélioration adapté à vos besoins
           </AlertDialogDescription>
         </AlertDialogHeader>
+        
+        {/* 🎯 PHASE 6C: Afficher recommandations basées sur historique */}
+        {recommendedMode && recommendedIntensity && confidence > 0.3 && (
+          <div className="mb-3 p-2 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
+            <div className="text-xs text-blue-900 dark:text-blue-100">
+              <strong>Suggestion basée sur votre historique :</strong> Mode {recommendedMode === 'creative' ? 'Créatif' : 'Fidèle'} + {recommendedIntensity === 'intense' ? 'Intense' : recommendedIntensity === 'balanced' ? 'Équilibré' : 'Subtil'} 
+              <span className="text-blue-600 dark:text-blue-400"> (confiance: {(confidence * 100).toFixed(0)}%)</span>
+            </div>
+          </div>
+        )}
         
         {/* 🎯 PHASE 4: Type de rendu et notation */}
         <div className="mb-4">

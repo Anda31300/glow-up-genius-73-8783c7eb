@@ -493,6 +493,38 @@ serve(async (req) => {
         const expectedCount = isFirstIteration ? 4 : 2;
         const MAX_ATTEMPTS = isFirstIteration ? 3 : 2; // Limite de tentatives initiales
         
+        // 🎯 PHASE 6B: Predictive Scoring (optional pre-check)
+        let predictions: any[] = [];
+        if (isFirstIteration && generatedStrategies && generatedStrategies.length > 0) {
+          console.log('[enhance-image] 🔮 Running predictive scoring...');
+          try {
+            const { predictScoreGain } = await import('../_shared/predictiveScoring.ts');
+            const predictionPromises = generatedStrategies.map(async (strategy: any, idx: number) => {
+              const prediction = await predictScoreGain({
+                category,
+                subCategory,
+                currentScore: scoreOriginal || 5.0,
+                renderMode,
+                intensityMode: enhancementMode || 'balanced',
+                strategy,
+                iterationCount: iterationCount || 0,
+              }, LOVABLE_API_KEY!);
+              prediction.strategyIndex = idx;
+              return prediction;
+            });
+            predictions = await Promise.all(predictionPromises);
+            
+            predictions.forEach((pred, idx) => {
+              console.log(`[Prediction ${idx + 1}] Gain: +${pred.predictedGain.toFixed(2)}pts, Risk: ${pred.riskLevel}, Confidence: ${(pred.confidence * 100).toFixed(0)}%`);
+              if (pred.shouldRegenerate) {
+                console.warn(`⚠️ Strategy ${idx + 1} flagged for regeneration: ${pred.reasoning}`);
+              }
+            });
+          } catch (error) {
+            console.error('[enhance-image] Predictive scoring error:', error);
+          }
+        }
+
         // Generate images
         if (isFirstIteration && variantPrompts.length > 0) {
           console.log('First iteration: generating 4 images with unique alchemical prompts...');
