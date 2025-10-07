@@ -386,8 +386,13 @@ serve(async (req) => {
       console.log('[analyze-image] 🔓 Internal call - Skipping credit check');
     }
 
+    // 🎯 Determine mode for evaluation rules
+    let mode: 'normal' | 'recovery' | 'breakthrough' = 'normal';
+    if (isRecoveryMode) mode = 'recovery';
+    else if (isBreakthroughMode) mode = 'breakthrough';
+    
     // 🎯 Règles d'évaluation dynamiques selon le mode
-    const evaluationRules = isRecoveryMode 
+    const evaluationRules = isRecoveryMode
       ? `**🚨 RECOVERY MODE - SPECIAL EVALUATION RULES:**
 
 1. **CONTEXT**: The image generator received aggressive recovery instructions to escape a regression loop
