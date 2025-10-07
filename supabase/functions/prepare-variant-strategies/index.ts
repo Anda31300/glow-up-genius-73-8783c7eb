@@ -177,6 +177,37 @@ Each combination must be an **intelligent improvement strategy** that produces a
 
 ---
 
+## 🎨 DIVERGENCE REQUIREMENTS - CRITICAL!
+
+**ASPECT DIVERSITY RULE:**
+- Each strategy MUST use AT LEAST 2-3 UNIQUE aspects NOT present in other strategies
+- Maximum 1-2 aspects can overlap between strategies
+- Example of GOOD diversity:
+  * Strategy 1: [dynamic_lighting, vibrant_colors, background_blur, facial_harmony]
+  * Strategy 2: [contrast_enhancement, depth_enhancement, texture_refinement, composition]
+  * Strategy 3: [golden_hour, saturation_boost, bokeh_effect, sharpness]
+  * Strategy 4: [studio_lighting, skin_texture, professional_background, clarity]
+  → Only "lighting" is common theme but with DIFFERENT aspects
+
+- Example of BAD diversity (❌ AVOID THIS):
+  * Strategy 1: [dynamic_lighting, vibrant_colors, clarity, framing]
+  * Strategy 2: [vibrant_colors, clarity, dynamic_lighting, framing]
+  * Strategy 3: [dynamic_lighting, vibrant_colors, framing, clarity]
+  * Strategy 4: [clarity, dynamic_lighting, framing, vibrant_colors]
+  → Same 4 aspects just reordered = NO REAL DIVERGENCE!
+
+**ASPECT POOL - Choose from these categories:**
+- **Lighting**: dynamic_lighting, soft_lighting, studio_lighting, golden_hour, dramatic_lighting, natural_lighting
+- **Color**: vibrant_colors, color_balance, warm_tones, cool_tones, saturation_boost, color_enhancement
+- **Detail**: detail_enhancement, sharpness_boost, clarity_improvement, ultra_sharp_details, detail_sharpness
+- **Background**: background_clarity, vibrant_landscape, depth_enhancement, bokeh_effect, background_blur, professional_background
+- **Composition**: dynamic_framing, wide_framing, tight_framing, composition_refinement
+- **Texture**: skin_texture, texture_refinement, fabric_detail
+- **Contrast**: contrast_enhancement, dramatic_shadows, cinematic_contrast
+- **Expression**: expressive_enhancement, facial_harmony, energetic_expression
+
+---
+
 **MODE-SPECIFIC TRANSFORMATION GUIDELINES:**
 
 ${recipeIntensityMode === 'intense' ? `
@@ -193,18 +224,20 @@ ${recipeIntensityMode === 'intense' ? `
   
 Examples for ${category}${derivatives?.[0] ? ` (${derivatives[0]})` : ''}:
 ${category === 'Selfie/Portrait' && derivatives?.includes('Social Media') ? `
-- Strategy 1: "Golden hour glow + vibrant BG transformation"
-- Strategy 2: "Cinematic contrast + dramatic shadows + color grading"
-- Strategy 3: "Hyperreal texture + depth enhancement + atmosphere shift"
-- Strategy 4: "Studio quality + flawless skin + professional lighting"
+- Strategy 1: "Golden Hour Glow" → [golden_hour, warm_tones, background_blur, saturation_boost]
+- Strategy 2: "Cinematic Drama" → [dramatic_lighting, cinematic_contrast, depth_enhancement, cool_tones]
+- Strategy 3: "Hyperreal Texture" → [ultra_sharp_details, skin_texture, clarity_improvement, contrast_enhancement]
+- Strategy 4: "Studio Perfection" → [studio_lighting, professional_background, facial_harmony, color_balance]
+→ Notez la DIVERSITÉ des aspects!
 ` : category === 'Selfie/Portrait' && derivatives?.includes('LinkedIn') ? `
-- Strategy 1: "Professional studio transformation + executive lighting"
-- Strategy 2: "Corporate polish + background optimization"
-- Strategy 3: "Confident presence + dynamic contrast"
-- Strategy 4: "Premium clarity + strategic depth of field"
+- Strategy 1: "Professional Studio" → [studio_lighting, professional_background, clarity_improvement, facial_harmony]
+- Strategy 2: "Corporate Polish" → [color_balance, detail_enhancement, background_blur, composition_refinement]
+- Strategy 3: "Confident Presence" → [dynamic_lighting, contrast_enhancement, sharpness_boost, warm_tones]
+- Strategy 4: "Premium Clarity" → [ultra_sharp_details, depth_enhancement, vibrant_colors, bokeh_effect]
+→ Chaque stratégie explore des aspects DIFFÉRENTS!
 ` : `
 - Create 4 RADICALLY DISTINCT creative visions
-- Each exploring a DIFFERENT transformation direction
+- Each exploring a DIFFERENT transformation direction with UNIQUE aspects
 - Bold, creative approach while preserving core identity
 `}
 ` : recipeIntensityMode === 'balanced' ? `
@@ -460,11 +493,36 @@ ${recipeIntensityMode === 'intense' ? `
       console.log('[prepare-variant-strategies] Strategy names:', Array.from(strategyNameSet));
     }
     
+    // Validation 3: Aspect divergence (CRITICAL)
+    const allAspects = strategies.map((s: any) => 
+      s.combinedAspects.map((a: any) => typeof a === 'string' ? a : (a.aspect || 'unknown'))
+    );
+
+    const aspectCounts = new Map<string, number>();
+    allAspects.flat().forEach((aspect: string) => {
+      aspectCounts.set(aspect, (aspectCounts.get(aspect) || 0) + 1);
+    });
+
+    // Maximum 2 stratégies peuvent partager le même aspect
+    const overusedAspects = Array.from(aspectCounts.entries())
+      .filter(([_, count]) => count > 2)
+      .map(([aspect]) => aspect);
+
+    if (overusedAspects.length > 0) {
+      console.error('[prepare-variant-strategies] ❌ ASPECT DIVERGENCE FAILURE');
+      console.error(`  Aspects sur-utilisés (>2 stratégies): ${overusedAspects.join(', ')}`);
+      throw new Error(
+        `DIVERGENCE FAILURE: Ces aspects sont sur-utilisés (>2 stratégies): ${overusedAspects.join(', ')}. ` +
+        `Chaque stratégie doit explorer des axes DIFFÉRENTS!`
+      );
+    }
+    
     // Logging détaillé
     console.log(`[prepare-variant-strategies] ✅ Validation passed (${recipeIntensityMode} mode):`);
     strategies.forEach((s: any, i: number) => {
       console.log(`  ${i+1}. ${s.strategyName}`);
       console.log(`     Aspects: ${s.combinedAspects?.length || 0} (${s.combinedAspects?.slice(0, 3).map((a: any) => typeof a === 'string' ? a : a.aspect).join(', ')}${s.combinedAspects?.length > 3 ? '...' : ''})`);
+      console.log(`     Approach: ${s.improvementApproach}`);
     });
     
     // Validate each strategy has required fields
