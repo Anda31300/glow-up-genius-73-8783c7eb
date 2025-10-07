@@ -159,32 +159,7 @@ ${primaryFocus} transformations
 ${mode}: ${(intensityFactor * 100).toFixed(0)}% (Range: ${(minIntensity * 100).toFixed(0)}-${(maxIntensity * 100).toFixed(0)}%)
 
 **MODE RULES FOR IMAGE GENERATION:**
-${mode === 'intense' && context.renderMode === 'creative' ? `
-🔥 MODE INTENSE + CRÉATIF - MAXIMUM TRANSFORMATIONS:
-✅ PERMISSION: Change time of day (midday → golden hour, sunset, night)
-✅ PERMISSION: Adjust body posture subtly (≤15°) for better composition
-✅ PERMISSION: Remove 1-3 distracting objects (trash, wires, etc.)
-✅ PERMISSION: Add 1-2 contextual accessories (sunglasses, hat) if enhances aesthetic ≥+0.8pts
-✅ PERMISSION: Replace textures/clothing ONLY if massive improvement (≥+1.5pts)
-❌ FORBIDDEN: Change facial identity (person must be 95% recognizable)
-→ PRIORITY: Maximum visual impact while preserving subject identity
-` : mode === 'balanced' && context.renderMode === 'creative' ? `
-⚖️ MODE ÉQUILIBRÉ + CRÉATIF - MODERATE ENHANCEMENTS:
-✅ PERMISSION: Micro-adjust facial angle (≤5°) for better light
-✅ PERMISSION: Remove 1 minor distracting object if critical
-✅ PERMISSION: Enhance colors significantly (+25-30% saturation)
-❌ NO time of day changes
-❌ NO object additions
-❌ NO pose variations >5°
-→ PRIORITY: Natural but enhanced look
-` : mode === 'subtle' || context.renderMode === 'faithful' ? `
-🌿 MODE SUBTIL / FIDÈLE - TECHNICAL CORRECTIONS ONLY:
-❌ NO geometric modifications
-❌ NO object additions/removals
-❌ NO atmospheric transformations
-✅ ONLY: Technical corrections (exposure, white balance, sharpness, color balance)
-→ PRIORITY: Keep 100% natural appearance
-` : `⚖️ BALANCED TECHNICAL MODE`}
+${generateModeRules(context.renderMode || 'faithful', mode)}
 
 INSTRUCTIONS DÉTAILLÉES:
 ${instructions.map((instr, i) => `${i + 1}. ${instr}`).join('\n')}
@@ -293,4 +268,80 @@ PRIORITY: Visual impact and aesthetic appeal. Be bold but keep the person recogn
   }
   
   return `PRÉSERVATION: Maintenir l'essence et l'identité du sujet principal malgré les améliorations.`;
+}
+
+/**
+ * 🎯 PHASE 6.1 - Generates mode-specific rules with conditional permissions
+ * Complete matrix for all 6 combinations of renderMode × intensityMode
+ */
+function generateModeRules(
+  renderMode: 'creative' | 'faithful',
+  intensityMode: 'subtle' | 'balanced' | 'intense'
+): string {
+  // FAITHFUL MODE - Technical corrections only
+  if (renderMode === 'faithful') {
+    if (intensityMode === 'subtle') {
+      return `🌿 FAITHFUL + SUBTLE - MINIMAL TECHNICAL CORRECTIONS:
+❌ NO geometric modifications (pose, angle, framing stay identical)
+❌ NO object additions/removals/replacements
+❌ NO atmospheric transformations (time, weather, style)
+✅ ONLY: Micro-corrections (exposure ±10%, white balance, subtle sharpness +5-15%)
+→ PRIORITY: Preserve 100% natural appearance, imperceptible improvements`;
+    }
+    if (intensityMode === 'balanced') {
+      return `🌿 FAITHFUL + BALANCED - MODERATE TECHNICAL CORRECTIONS:
+❌ NO geometric modifications (pose, angle, framing stay identical)
+❌ NO object additions/removals
+❌ NO time of day or atmospheric changes
+✅ ALLOWED: Technical corrections (exposure ±20%, contrast ±25%, saturation ±20%, sharpness enhancement)
+✅ ALLOWED: Shadow recovery, highlight correction, color balance optimization
+→ PRIORITY: Natural look with visible technical improvements`;
+    }
+    // Faithful + Intense
+    return `🌿 FAITHFUL + INTENSE - STRONG TECHNICAL CORRECTIONS:
+❌ NO geometric modifications (pose, angle, framing stay identical)
+❌ NO creative transformations (time, objects, atmosphere)
+✅ ALLOWED: Aggressive technical corrections (exposure ±30%, contrast ±35%, saturation ±30%)
+✅ ALLOWED: Strong sharpness enhancement (+40%), advanced detail recovery
+✅ ALLOWED: Dramatic shadow/highlight optimization, advanced color grading (within natural range)
+→ PRIORITY: Maximum technical quality while preserving original scene`;
+  }
+  
+  // CREATIVE MODE - Artistic transformations allowed
+  if (intensityMode === 'subtle') {
+    return `🎨 CREATIVE + SUBTLE - LIGHT CREATIVE ENHANCEMENTS:
+❌ NO geometric modifications (pose/angle stay identical)
+❌ NO object additions/removals
+❌ NO time of day changes
+✅ ALLOWED: Light creative enhancements (saturation +15-25%, color toning, subtle lighting adjustment)
+✅ ALLOWED: Subtle atmospheric effects (soft bokeh, gentle vignette, light color grading)
+✅ CONDITIONAL: Micro-facial angle adjustment (≤3°) ONLY IF aesthetic gain ≥+0.5pts
+→ PRIORITY: Natural enhanced look with subtle creative touch`;
+  }
+  
+  if (intensityMode === 'balanced') {
+    return `🎨 CREATIVE + BALANCED - MODERATE CREATIVE TRANSFORMATIONS:
+❌ NO time of day changes (keep same lighting atmosphere but enhance it)
+❌ NO object additions
+❌ NO pose variations >5°
+✅ ALLOWED: Significant color enhancement (+25-35% saturation, creative color grading)
+✅ ALLOWED: Moderate background modifications (blur, bokeh, depth enhancement)
+✅ CONDITIONAL: Micro-adjust facial angle (≤5°) ONLY IF aesthetic gain ≥+0.6pts
+✅ CONDITIONAL: Remove 1 minor distracting object ONLY IF critical for composition
+→ PRIORITY: Visibly enhanced natural look with creative flair`;
+  }
+  
+  // Creative + Intense
+  return `🔥 CREATIVE + INTENSE - MAXIMUM CREATIVE TRANSFORMATIONS:
+✅ FULL PERMISSION: Change time of day (midday → golden hour, sunset, blue hour, night) IF aesthetic gain ≥+0.8pts
+✅ FULL PERMISSION: Dramatic lighting transformations (studio, cinematic, atmospheric)
+✅ FULL PERMISSION: Bold color transformations (+40-60% saturation, dramatic color grading)
+✅ CONDITIONAL: Adjust body posture/angle (≤15°) IF aesthetic gain ≥+0.8pts
+✅ CONDITIONAL: Remove 1-3 distracting objects (trash, wires, clutter) IF improves composition
+✅ CONDITIONAL: Add 1-2 contextual accessories (sunglasses, hat, jewelry) IF aesthetic gain ≥+1.0pts
+✅ CONDITIONAL: Replace textures/clothing ONLY IF massive improvement ≥+1.5pts (rare, use sparingly)
+✅ ALLOWED: Atmospheric effects (lens flare, dramatic shadows, cinematic contrast, bokeh)
+❌ FORBIDDEN: Change facial identity (person must remain 95% recognizable)
+❌ FORBIDDEN: Add/remove people, change scene completely
+→ PRIORITY: Maximum visual impact and aesthetic transformation while preserving subject identity`;
 }

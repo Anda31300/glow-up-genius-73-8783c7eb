@@ -2178,7 +2178,7 @@ export const EnhancementFlow = ({
                       {t('enhancement.generating')}
                     </>
                   ) : (
-                    `${t('enhancement.continueButton')} (${iterationCount}/{MAX_ITERATIONS})`
+                    `${t('enhancement.continueButton')} (${iterationCount}/${MAX_ITERATIONS})`
                   )}
                 </Button>
               )}

@@ -1024,7 +1024,7 @@ Focus on technical polish, not transformation.`;
             strategyIndex: s.strategyIndex,
             name: s.strategyName,
             approach: s.improvementApproach,
-            aspects: s.combinedAspects,
+            combinedAspects: s.combinedAspects,
             coherentPrompt: s.coherentPrompt
           })) : undefined,
           reinforcementInfo: !isFirstIteration && reinforcementInfo ? reinforcementInfo : undefined

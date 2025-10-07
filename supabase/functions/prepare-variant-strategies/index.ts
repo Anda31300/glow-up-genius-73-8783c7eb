@@ -175,14 +175,52 @@ Each combination must be an **intelligent improvement strategy** that produces a
 4. ✅ Respect the **contextual priorities** (especially ${(contextWeights.preservation * 100).toFixed(0)}% Preservation)
 5. ✅ Apply the **${recipeIntensityMode} mode intensity** to the entire strategy
 
-**🔥 CRITICAL DIVERGENCE REQUIREMENT:**
-- Each strategy MUST explore a DIFFERENT improvement direction (distinct primary focus)
-- Each strategy MUST produce VISUALLY DISTINCT results
+**🔥 CRITICAL DIVERGENCE REQUIREMENT - MANDATORY!**
+
+You MUST create 4 strategies that explore COMPLETELY DIFFERENT improvement directions:
+
+**STRATEGY 1 - LIGHTING/ATMOSPHERE AXIS:**
+- Primary Focus: Lighting transformation, atmosphere, time of day (if intense+creative)
+- Main Aspects: golden_hour, dramatic_lighting, studio_lighting, soft_lighting, dynamic_lighting
+- Goal: Transform the lighting mood and atmosphere
+
+**STRATEGY 2 - COLOR/VIBRANCY AXIS:**
+- Primary Focus: Color enhancement, saturation, chromatic impact
+- Main Aspects: vibrant_colors, color_balance, warm_tones, saturation_boost, color_enhancement
+- Goal: Maximize color vibrancy and chromatic appeal
+
+**STRATEGY 3 - DETAIL/CLARITY AXIS:**
+- Primary Focus: Sharpness, details, texture, technical excellence
+- Main Aspects: ultra_sharp_details, clarity_improvement, detail_enhancement, texture_refinement, sharpness_boost
+- Goal: Achieve maximum technical sharpness and detail
+
+**STRATEGY 4 - COMPOSITION/BACKGROUND AXIS:**
+- Primary Focus: Background optimization, depth, framing, composition
+- Main Aspects: background_blur, bokeh_effect, depth_enhancement, professional_background, composition_refinement
+- Goal: Optimize composition and background separation
+
+**DIVERGENCE RULES:**
+- Each strategy MUST use AT LEAST 3-4 UNIQUE aspects NOT present in other strategies
+- Maximum 0-1 aspects can overlap between strategies
+- Each strategy MUST target a DIFFERENT improvement axis as defined above
 - Each strategy MUST have AT LEAST the minimum combinedAspects for the mode:
   * SUBTLE: min 2 combinedAspects
   * BALANCED: min 3 combinedAspects
   * INTENSE: min 4 combinedAspects
-- DO NOT use fixed axes - intelligently adapt to the image's needs and context
+
+**EXAMPLE OF GOOD DIVERGENCE (INTENSE MODE):**
+- Strategy 1 (Lighting): [golden_hour, warm_tones, dramatic_shadows, soft_lighting] → 4 aspects, lighting focus
+- Strategy 2 (Color): [vibrant_colors, saturation_boost, color_balance, cinematic_contrast] → 4 aspects, color focus
+- Strategy 3 (Detail): [ultra_sharp_details, clarity_improvement, texture_refinement, detail_enhancement] → 4 aspects, detail focus
+- Strategy 4 (Background): [background_blur, bokeh_effect, depth_enhancement, professional_background] → 4 aspects, composition focus
+→ ZERO aspect overlap = PERFECT DIVERGENCE!
+
+**EXAMPLE OF BAD DIVERGENCE (❌ AVOID!):**
+- Strategy 1: [dynamic_lighting, vibrant_colors, clarity, bokeh_effect]
+- Strategy 2: [vibrant_colors, clarity, dynamic_lighting, background_blur]
+- Strategy 3: [clarity, dynamic_lighting, vibrant_colors, bokeh_effect]
+- Strategy 4: [dynamic_lighting, clarity, vibrant_colors, background_blur]
+→ Same 4 aspects reordered = NO REAL DIVERGENCE!
 
 ---
 
@@ -589,18 +627,7 @@ Photo plage midi → Transformation golden hour sunset :
 **WRITE AS IF YOU'RE INSTRUCTING A PRECISE IMAGE EDITOR - GIVE EXACT ORDERS!**
 `;
 
-    // 🎯 PHASE 6A: Ajouter Creative Budget au prompt
-    let budgetSection = '';
-    try {
-      const { calculateCreativeBudget, formatBudgetForPrompt } = await import('../_shared/creativeBudget.ts');
-      const budget = calculateCreativeBudget(renderMode, recipeIntensityMode);
-      budgetSection = `\n\n${formatBudgetForPrompt(budget)}\n`;
-      console.log('[prepare-variant-strategies] ✅ Creative Budget System integrated');
-    } catch (error) {
-      console.error('[prepare-variant-strategies] Creative Budget error:', error);
-    }
-
-    const finalSystemPrompt = promptGenSystemPrompt + budgetSection;
+    const finalSystemPrompt = promptGenSystemPrompt;
 
     console.log('[prepare-variant-strategies] Calling Gemini to generate strategies...');
     const promptGenResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
