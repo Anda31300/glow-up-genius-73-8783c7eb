@@ -26,6 +26,7 @@ function normalizeAIResponse(
     isRecoveryMode: boolean;
     isBreakthroughMode: boolean;
     breakthroughLevel: 'soft' | 'medium' | 'hard' | null;
+    scoringMode?: 'faithful' | 'aesthetic';
   }
 ): any {
   // Map FR/EN key variants to canonical keys
