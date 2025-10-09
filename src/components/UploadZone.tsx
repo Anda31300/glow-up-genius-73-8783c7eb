@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
-import { Upload, Image as ImageIcon } from "lucide-react";
+import { Upload, Image as ImageIcon, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useImageCompression } from "@/hooks/useImageCompression";
+import { useCamera } from "@/hooks/useCamera";
 
 interface UploadZoneProps {
   onUpload: (base64: string) => void;
@@ -12,7 +13,8 @@ interface UploadZoneProps {
 const UploadZone = ({ onUpload }: UploadZoneProps) => {
   const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
-  const { compressImage, isCompressing, compressionProgress } = useImageCompression();
+  const { compressImage, isCompressing } = useImageCompression();
+  const { capturePhoto, isCapturing, isSupported: isCameraSupported } = useCamera();
   
   const handleFile = useCallback(async (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -60,6 +62,13 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
     if (file) handleFile(file);
   }, [handleFile]);
   
+  const handleCamera = useCallback(async () => {
+    const base64 = await capturePhoto();
+    if (base64) {
+      onUpload(base64);
+    }
+  }, [capturePhoto, onUpload]);
+  
   return (
     <div className="w-full max-w-2xl mx-auto">
       <label
@@ -76,11 +85,12 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
           <input
             type="file"
             accept="image/*"
+            capture="environment"
             onChange={handleChange}
             className="hidden"
           />
           
-          <div className={`p-12 border-2 border-dashed rounded-2xl transition-smooth ${
+          <div className={`p-8 md:p-12 border-2 border-dashed rounded-2xl transition-smooth ${
             isDragging 
               ? "border-primary bg-primary/5 shadow-coral" 
               : "border-border hover:border-primary hover:bg-primary/5"
@@ -106,13 +116,33 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
                 </p>
               </div>
               
-              <Button 
-                type="button"
-                variant="outline"
-                className="mt-4"
-              >
-                {t('uploadZone.chooseFile')}
-              </Button>
+              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto mt-2">
+                <Button 
+                  type="button"
+                  variant="outline"
+                  className="flex-1 sm:flex-none"
+                  disabled={isCompressing || isCapturing}
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  {t('uploadZone.chooseFile')}
+                </Button>
+                
+                {isCameraSupported && (
+                  <Button 
+                    type="button"
+                    variant="outline"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleCamera();
+                    }}
+                    className="flex-1 sm:flex-none"
+                    disabled={isCapturing || isCompressing}
+                  >
+                    <Camera className="w-4 h-4 mr-2" />
+                    {isCapturing ? 'Opening...' : 'Camera'}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </label>

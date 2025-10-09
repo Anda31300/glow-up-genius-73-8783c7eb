@@ -3,10 +3,12 @@ import HeroSection from "@/components/HeroSection";
 import MobileNav from "@/components/MobileNav";
 import CreditsCounter from "@/components/CreditsCounter";
 import { InstallPWA } from "@/components/InstallPWA";
+import { ThemeColorManager } from "@/components/ThemeColorManager";
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
+      <ThemeColorManager />
       <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-lg border-b border-border">
         <div className="container py-4 flex items-center justify-between gap-4">
           <Logo />
