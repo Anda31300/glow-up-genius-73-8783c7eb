@@ -2,6 +2,7 @@ import Logo from "@/components/Logo";
 import HeroSection from "@/components/HeroSection";
 import MobileNav from "@/components/MobileNav";
 import CreditsCounter from "@/components/CreditsCounter";
+import { InstallPWA } from "@/components/InstallPWA";
 
 const Index = () => {
   return (
@@ -18,6 +19,7 @@ const Index = () => {
       </main>
       
       <MobileNav />
+      <InstallPWA />
     </div>
   );
 };

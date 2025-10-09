@@ -3,6 +3,7 @@ import { Upload, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
+import { useImageCompression } from "@/hooks/useImageCompression";
 
 interface UploadZoneProps {
   onUpload: (base64: string) => void;
@@ -11,8 +12,9 @@ interface UploadZoneProps {
 const UploadZone = ({ onUpload }: UploadZoneProps) => {
   const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
+  const { compressImage, isCompressing, compressionProgress } = useImageCompression();
   
-  const handleFile = useCallback((file: File) => {
+  const handleFile = useCallback(async (file: File) => {
     if (!file.type.startsWith("image/")) {
       toast.error(t('uploadZone.errors.invalidFile'));
       return;
@@ -22,6 +24,19 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
       toast.error(t('uploadZone.errors.tooLarge'));
       return;
     }
+
+    // Compress if > 1MB
+    let processedFile = file;
+    if (file.size > 1024 * 1024 && !isCompressing) {
+      const reduction = Math.round((1 - processedFile.size / file.size) * 100);
+      processedFile = await compressImage(file, {
+        maxSizeMB: 2,
+        maxWidthOrHeight: 1920,
+      });
+      if (reduction > 10) {
+        console.log(`Image compressed by ${reduction}%`);
+      }
+    }
     
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -29,8 +44,8 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
       onUpload(base64);
       toast.success(t('uploadZone.success'));
     };
-    reader.readAsDataURL(file);
-  }, [onUpload, t]);
+    reader.readAsDataURL(processedFile);
+  }, [onUpload, t, compressImage, isCompressing]);
   
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
