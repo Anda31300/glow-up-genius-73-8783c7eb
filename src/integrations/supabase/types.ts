@@ -165,6 +165,57 @@ export type Database = {
           },
         ]
       }
+      enhancement_series: {
+        Row: {
+          category: string
+          created_at: string | null
+          derivatives: string[] | null
+          id: string
+          iterations: Json | null
+          locked_intensity_mode: string
+          locked_render_mode: string
+          locked_weights: Json
+          original_image_hash: string
+          original_perceptual_hash: string
+          original_score: number
+          sub_category: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          derivatives?: string[] | null
+          id?: string
+          iterations?: Json | null
+          locked_intensity_mode: string
+          locked_render_mode: string
+          locked_weights: Json
+          original_image_hash: string
+          original_perceptual_hash: string
+          original_score: number
+          sub_category: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          derivatives?: string[] | null
+          id?: string
+          iterations?: Json | null
+          locked_intensity_mode?: string
+          locked_render_mode?: string
+          locked_weights?: Json
+          original_image_hash?: string
+          original_perceptual_hash?: string
+          original_score?: number
+          sub_category?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       gift_cards: {
         Row: {
           code: string
@@ -356,6 +407,7 @@ export type Database = {
           image_hash: string
           iteration_count: number | null
           language: string
+          perceptual_hash: string | null
           perceptual_similarity: number | null
           reasoning: string | null
           score: number
@@ -380,6 +432,7 @@ export type Database = {
           image_hash: string
           iteration_count?: number | null
           language?: string
+          perceptual_hash?: string | null
           perceptual_similarity?: number | null
           reasoning?: string | null
           score: number
@@ -404,6 +457,7 @@ export type Database = {
           image_hash?: string
           iteration_count?: number | null
           language?: string
+          perceptual_hash?: string | null
           perceptual_similarity?: number | null
           reasoning?: string | null
           score?: number
