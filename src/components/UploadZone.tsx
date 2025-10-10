@@ -85,7 +85,6 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
           <input
             type="file"
             accept="image/*"
-            capture="environment"
             onChange={handleChange}
             className="hidden"
           />
