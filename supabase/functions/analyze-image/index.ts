@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formatWeights, ContextualWeights, adjustWeightsForSpecialMode } from "../_shared/contextualWeights.ts";
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, RenderMode } from "../_shared/renderIntensityMatrix.ts";
+import { computePerceptualHash, areSimilar } from "../_shared/perceptualHash.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -254,6 +255,7 @@ serve(async (req) => {
     // 🎯 DETERMINISTIC HASH: Compute from file bytes if URL provided
     let imageHash: string;
     let imageDataForAI: string;
+    let perceptualHash: string;
     
     if (imageUrl) {
       console.log('[analyze-image] 🌐 Downloading image from URL for deterministic hash:', imageUrl);
@@ -279,11 +281,19 @@ serve(async (req) => {
       }
       imageDataForAI = btoa(binaryString);
       console.log('[analyze-image] 🔐 Hash from file bytes (deterministic):', imageHash.substring(0, 16) + '...');
+      
+      // 🎯 NEW Phase 1.1: Compute perceptual hash
+      perceptualHash = await computePerceptualHash(imageDataForAI);
+      console.log('[analyze-image] 🎨 Perceptual hash:', perceptualHash.substring(0, 16) + '...');
     } else {
       console.log('[analyze-image] 🔢 Computing hash from base64');
       imageHash = await computeImageHash(imageBase64);
       imageDataForAI = imageBase64;
       console.log('[analyze-image] 🔐 Hash from base64:', imageHash.substring(0, 16) + '...');
+      
+      // 🎯 NEW Phase 1.1: Compute perceptual hash
+      perceptualHash = await computePerceptualHash(imageDataForAI);
+      console.log('[analyze-image] 🎨 Perceptual hash:', perceptualHash.substring(0, 16) + '...');
     }
     
     const cacheKey = `${imageHash}_${category}_${subCategory}_${variantIndex || 0}_${iterationCount || 0}`;
@@ -417,17 +427,61 @@ serve(async (req) => {
    - If nothing changed, DON'T increase scores
    - Maximum +1.0 per factor per iteration (unless dramatic improvement)`;
 
-    // 🎯 Use 2D matrix for weights
-    const contextualWeights = getRenderIntensityWeights({
-      category,
-      subCategory,
-      derivative: derivatives?.[0],
-      renderMode: 'faithful', // System prompt uses faithful mode
-      intensityMode: 'balanced'
-    });
+    // 🎯 PHASE 1.3: Search for existing enhancement series
+    let existingSeries: any = null;
+    let seriesId: string | null = null;
+    let lockedWeights: ContextualWeights | null = null;
+    
+    if (user && !isInternal) {
+      console.log('[analyze-image] 🔍 Searching for existing enhancement series...');
+      
+      // Search for series with similar perceptual hash
+      const { data: seriesData, error: seriesError } = await supabase
+        .from('enhancement_series')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('category', category)
+        .eq('sub_category', subCategory);
+      
+      if (seriesData && seriesData.length > 0) {
+        // Check for perceptual similarity
+        for (const series of seriesData) {
+          if (areSimilar(series.original_perceptual_hash, perceptualHash)) {
+            existingSeries = series;
+            seriesId = series.id;
+            lockedWeights = series.locked_weights as ContextualWeights;
+            console.log('[analyze-image] 🔒 Enhancement series found! Using locked weights');
+            console.log('[analyze-image] 🎯 Series ID:', seriesId);
+            break;
+          }
+        }
+      }
+      
+      if (seriesError) {
+        console.warn('[analyze-image] Series lookup error (non-blocking):', seriesError);
+      }
+    }
+    
+    // 🎯 Use locked weights from series OR calculate new weights
+    let contextualWeights: ContextualWeights;
+    
+    if (lockedWeights) {
+      // ✅ Series found → USE LOCKED WEIGHTS
+      contextualWeights = lockedWeights;
+      console.log('[analyze-image] 🔐 Using LOCKED weights from series:', formatWeights(contextualWeights));
+    } else {
+      // ❌ New image → Calculate weights and create series
+      contextualWeights = getRenderIntensityWeights({
+        category,
+        subCategory,
+        derivative: derivatives?.[0],
+        renderMode: 'faithful', // System prompt uses faithful mode
+        intensityMode: 'balanced'
+      });
+      console.log('[analyze-image] 🆕 New image, calculated fresh weights:', formatWeights(contextualWeights));
+    }
     
     console.log(`[analyze-image] 📊 Context Key: ${category}|${subCategory}|${derivatives?.[0] || ''}`);
-    console.log(`[analyze-image] 🎯 Contextual Weights:`, formatWeights(contextualWeights));
     
     // Construire le bloc des priorités de scoring pour le prompt
     const scoringPriorities = `
@@ -897,6 +951,7 @@ Respond in ${language || 'English'} with a JSON object:
           .from('image_analysis_cache')
           .insert({
             image_hash: imageHash,
+            perceptual_hash: perceptualHash, // 🎯 NEW Phase 1.1
             category,
             sub_category: subCategory,
             derivatives: derivatives || [],
@@ -906,7 +961,7 @@ Respond in ${language || 'English'} with a JSON object:
             aesthetic_appeal: result.aesthetic_appeal,
             identity_preservation: result.identity_preservation,
             final_score: result.final_score,
-            perceptual_similarity: result.perceptual_similarity || null, // 🎯 NEW: LPIPS estimation
+            perceptual_similarity: result.perceptual_similarity || null,
             explanation: result.explanation,
             advice: result.advice_quick || result.advice,
             advice_combinations: result.advice_combinations || null,
@@ -925,6 +980,96 @@ Respond in ${language || 'English'} with a JSON object:
       // Ne pas bloquer la réponse si le cache échoue
     }
 
+    // 🎯 PHASE 1.3 & 2.1: Update or create enhancement series + consistency validation
+    let seriesDetected = false;
+    let adjustedForConsistency = false;
+    let finalScoreToReturn = result.final_score;
+    
+    if (user && !isInternal && seriesId) {
+      // Series exists - update iterations and validate consistency
+      console.log('[analyze-image] 📝 Updating existing series with new iteration');
+      
+      const iterations = existingSeries.iterations || [];
+      const lastIteration = iterations.length > 0 ? iterations[iterations.length - 1] : null;
+      
+      // 🔒 PHASE 2.1: Consistency validation
+      if (lastIteration && lastIteration.score) {
+        const lastScore = parseFloat(lastIteration.score);
+        const scoreDelta = Math.abs(result.final_score - lastScore);
+        
+        if (scoreDelta > 0.2) {
+          console.warn('[analyze-image] ⚠️ Score inconsistency detected:', {
+            lastScore,
+            currentScore: result.final_score,
+            delta: scoreDelta.toFixed(2)
+          });
+          
+          // Adjust score to maintain consistency (±0.2 max)
+          const maxChange = 0.2;
+          const direction = result.final_score > lastScore ? 1 : -1;
+          finalScoreToReturn = lastScore + (direction * maxChange);
+          
+          console.log(`[analyze-image] 🔧 Score adjusted for consistency: ${result.final_score.toFixed(2)} → ${finalScoreToReturn.toFixed(2)}`);
+          adjustedForConsistency = true;
+        }
+      }
+      
+      // Add new iteration to series
+      iterations.push({
+        hash: imageHash,
+        perceptual_hash: perceptualHash,
+        score: finalScoreToReturn,
+        date: new Date().toISOString(),
+        image_url: imageUrl || null
+      });
+      
+      await supabase
+        .from('enhancement_series')
+        .update({
+          iterations,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', seriesId);
+      
+      seriesDetected = true;
+      console.log('[analyze-image] ✅ Series updated with new iteration');
+      
+    } else if (user && !isInternal && !seriesId) {
+      // New image - create enhancement series
+      console.log('[analyze-image] 🆕 Creating new enhancement series');
+      
+      const { data: newSeries, error: createError } = await supabase
+        .from('enhancement_series')
+        .insert({
+          user_id: user.id,
+          original_image_hash: imageHash,
+          original_perceptual_hash: perceptualHash,
+          original_score: result.final_score,
+          locked_weights: contextualWeights,
+          locked_render_mode: 'faithful',
+          locked_intensity_mode: enhancementMode === 'auto' ? 'balanced' : enhancementMode,
+          category,
+          sub_category: subCategory,
+          derivatives: derivatives || [],
+          iterations: [{
+            hash: imageHash,
+            perceptual_hash: perceptualHash,
+            score: result.final_score,
+            date: new Date().toISOString(),
+            image_url: imageUrl || null
+          }]
+        })
+        .select()
+        .maybeSingle();
+      
+      if (createError) {
+        console.error('[analyze-image] Failed to create series (non-blocking):', createError);
+      } else if (newSeries) {
+        seriesId = newSeries.id;
+        console.log('[analyze-image] ✅ New series created:', seriesId);
+      }
+    }
+    
     // 🎯 Déterminer le mode final et le raisonnement
     let determinedMode: 'subtle' | 'balanced' | 'intense';
     let autoModeReasoning: string | null = null;
@@ -932,7 +1077,7 @@ Respond in ${language || 'English'} with a JSON object:
     if (enhancementMode === 'auto') {
       // Mode auto : utiliser la suggestion de Gemini
       determinedMode = (result.suggestedMode as 'subtle' | 'balanced' | 'intense') || 'balanced';
-      const currentScore = result.final_score || result.score || 0;
+      const currentScore = finalScoreToReturn || result.score || 0;
       
       // Générer le raisonnement basé sur le score
       if (currentScore < 6.0) {
@@ -955,10 +1100,16 @@ Respond in ${language || 'English'} with a JSON object:
     return new Response(
       JSON.stringify({
         ...result,
-        perceptual_similarity: result.perceptual_similarity, // 🎯 NEW: Return LPIPS estimation
-        determined_mode: determinedMode,        // ✅ NOUVEAU: Mode réellement appliqué
-        auto_mode_reasoning: autoModeReasoning, // ✅ NOUVEAU: Explication du choix
-        enhancement_mode_applied: determinedMode, // ✅ NOUVEAU: Confirmation
+        final_score: finalScoreToReturn, // Use adjusted score if consistency check was applied
+        perceptual_similarity: result.perceptual_similarity,
+        determined_mode: determinedMode,
+        auto_mode_reasoning: autoModeReasoning,
+        enhancement_mode_applied: determinedMode,
+        series_detected: seriesDetected, // 🎯 NEW: Flag for frontend
+        series_id: seriesId, // 🎯 NEW: Series ID
+        original_score: existingSeries?.original_score || null, // 🎯 NEW: Original score from series
+        adjusted_for_consistency: adjustedForConsistency, // 🎯 NEW: Consistency flag
+        locked_weights: lockedWeights, // 🎯 NEW: Show locked weights if applicable
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

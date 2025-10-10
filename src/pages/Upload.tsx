@@ -208,6 +208,24 @@ const Upload = () => {
         console.log('[Upload] Suggested mode:', data.suggested_mode);
       }
 
+      // 🎯 PHASE 3.1: Check if series was detected
+      if (data.series_detected) {
+        console.log('[Upload] ✅ Enhancement series detected!');
+        toast.info('✅ Image déjà optimisée détectée', {
+          description: `Cette image a déjà été améliorée (score d'origine : ${data.original_score?.toFixed(1) || 'N/A'}). Les paramètres d'évaluation précédents sont appliqués pour garantir la cohérence.`,
+          duration: 8000,
+        });
+      }
+      
+      // 🎯 PHASE 2.1: Show if score was adjusted for consistency
+      if (data.adjusted_for_consistency) {
+        console.log('[Upload] 🔧 Score was adjusted for consistency');
+        toast.warning('Score ajusté pour cohérence', {
+          description: 'Le score a été ajusté légèrement pour maintenir la cohérence avec les analyses précédentes.',
+          duration: 5000,
+        });
+      }
+
       // ✅ NOUVEAU: Stocker le mode déterminé et le raisonnement
       if (data.determined_mode) {
         const determinedMode = data.determined_mode;
