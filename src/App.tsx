@@ -14,6 +14,7 @@ import Plans from "./pages/Plans";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import AdminDiagnostics from "./pages/AdminDiagnostics";
+import AdminScoringDiagnostics from "./pages/AdminScoringDiagnostics";
 import BeforeAfter from "./pages/BeforeAfter";
 import Enhance from "./pages/Enhance";
 import NotFound from "./pages/NotFound";
@@ -40,6 +41,7 @@ const App = () => {
           <Route path="/settings" element={<Settings />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
+          <Route path="/admin/scoring" element={<AdminScoringDiagnostics />} />
           <Route path="/before-after" element={<BeforeAfter />} />
           <Route path="/enhance/:id" element={<Enhance />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

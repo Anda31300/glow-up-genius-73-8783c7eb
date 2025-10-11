@@ -164,6 +164,43 @@ const Admin = () => {
           </Card>
         </div>
 
+        {/* Quick Access Tools */}
+        <div className="grid md:grid-cols-2 gap-4 mb-8">
+          <Card className="p-6">
+            <h3 className="font-semibold mb-2 flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-primary" />
+              Diagnostic du Scoring
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Analyser les inconsistances de score et les séries d'amélioration
+            </p>
+            <Button 
+              onClick={() => navigate('/admin/scoring')}
+              variant="outline"
+              className="w-full"
+            >
+              Ouvrir le Diagnostic
+            </Button>
+          </Card>
+          
+          <Card className="p-6">
+            <h3 className="font-semibold mb-2 flex items-center gap-2">
+              <Shield className="w-5 h-5 text-orange-500" />
+              Diagnostic des Jobs
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Analyser les jobs de diagnostic et les itérations
+            </p>
+            <Button 
+              onClick={() => navigate('/admin/diagnostics')}
+              variant="outline"
+              className="w-full"
+            >
+              Ouvrir les Diagnostics
+            </Button>
+          </Card>
+        </div>
+
         {/* Tabs */}
         <Tabs defaultValue="moderation" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
