@@ -12,7 +12,19 @@ serve(async (req) => {
   }
 
   try {
-    const { amount = 10 } = await req.json();
+    const body = await req.json();
+    
+    // ✅ SECURITY: Validate input with proper constraints
+    const amount = body.amount ?? 10;
+    
+    // Validate amount is a positive integer within reasonable bounds
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0 || amount > 1000 || !Number.isInteger(amount)) {
+      console.error('[refund-credits] Invalid amount:', amount);
+      return new Response(
+        JSON.stringify({ error: 'Invalid amount: must be a positive integer between 1 and 1000' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     
     const authHeader = req.headers.get('authorization');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -30,7 +42,29 @@ serve(async (req) => {
       );
     }
 
-    console.log(`[refund-credits] Refunding ${amount} credits to user ${user.id}`);
+    // ✅ SECURITY: Verify admin authorization before allowing refunds
+    const { data: isAdmin, error: roleError } = await supabase.rpc('has_role', {
+      _user_id: user.id,
+      _role: 'admin'
+    });
+
+    if (roleError) {
+      console.error('[refund-credits] Role check error:', roleError);
+      return new Response(
+        JSON.stringify({ error: 'Authorization check failed' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!isAdmin) {
+      console.error('[refund-credits] Unauthorized access attempt by user:', user.id);
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized: Admin access required' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log(`[refund-credits] Admin ${user.id} refunding ${amount} credits`);
 
     // Get current credits first
     const { data: profile, error: profileError } = await supabase

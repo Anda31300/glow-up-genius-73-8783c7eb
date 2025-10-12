@@ -13,11 +13,49 @@ serve(async (req) => {
   }
 
   try {
-    const { imageBase64, areas, focus, advice } = await req.json();
+    const body = await req.json();
+    const { imageBase64, areas, focus, advice } = body;
     
-    if (!imageBase64 || !focus || focus.length === 0) {
+    if (!imageBase64 || !focus || !Array.isArray(focus) || focus.length === 0) {
       return new Response(
         JSON.stringify({ error: 'Missing required data' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // ✅ SECURITY: Validate input arrays and strings
+    if (areas && (!Array.isArray(areas) || areas.length > 10)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid areas: must be an array with max 10 elements' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (focus.length > 10) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid focus: must be an array with max 10 elements' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Validate array element lengths
+    if (areas && areas.some((item: any) => typeof item !== 'string' || item.length > 200)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid areas: elements must be strings with max 200 characters' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (focus.some((item: any) => typeof item !== 'string' || item.length > 200)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid focus: elements must be strings with max 200 characters' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (advice && (typeof advice !== 'string' || advice.length > 1000)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid advice: must be a string with max 1000 characters' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

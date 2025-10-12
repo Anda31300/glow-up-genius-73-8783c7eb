@@ -13,6 +13,7 @@ serve(async (req) => {
   }
 
   try {
+    const body = await req.json();
     const { 
       historyId,
       category, 
@@ -22,11 +23,40 @@ serve(async (req) => {
       scoringMode,  // 🎯 PHASE 3: creative/faithful
       language,
       iterationCount  // 🎯 NEW: Phase tracking
-    } = await req.json();
+    } = body;
     
     if (!historyId || !category) {
       return new Response(
         JSON.stringify({ error: 'Missing required parameters' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // ✅ SECURITY: Validate input parameters
+    if (iterationCount !== undefined && (typeof iterationCount !== 'number' || !Number.isInteger(iterationCount) || iterationCount < 0 || iterationCount > 2)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid iterationCount: must be an integer between 0 and 2' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (category && (typeof category !== 'string' || category.length > 100)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid category: must be a string with max 100 characters' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (subCategory && (typeof subCategory !== 'string' || subCategory.length > 100)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid subCategory: must be a string with max 100 characters' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (derivatives && (!Array.isArray(derivatives) || derivatives.length > 10)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid derivatives: must be an array with max 10 elements' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

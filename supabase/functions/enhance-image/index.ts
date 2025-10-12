@@ -22,6 +22,7 @@ serve(async (req) => {
   }
 
   try {
+    const body = await req.json();
     const { 
       imageBase64, 
       category, 
@@ -42,7 +43,16 @@ serve(async (req) => {
       precomputedStrategies,
       iterationCount,  // 🎯 NEW: Phase tracking
       isOneShotMode    // 🎯 NEW: One-shot intense mode
-    } = await req.json();
+    } = body;
+    
+    // ✅ SECURITY: Validate iterationCount is a valid number
+    if (iterationCount !== undefined && (typeof iterationCount !== 'number' || !Number.isInteger(iterationCount) || iterationCount < 0 || iterationCount > 2)) {
+      console.error('[enhance-image] Invalid iterationCount:', iterationCount);
+      return new Response(
+        JSON.stringify({ error: 'Invalid iterationCount: must be an integer between 0 and 2' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
     
     // 🚫 SECURITY GUARD: Block attempts beyond 3 iterations
     if (iterationCount >= 3) {
