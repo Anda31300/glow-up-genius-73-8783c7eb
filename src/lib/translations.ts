@@ -232,6 +232,24 @@ export const translations = {
         chooseVariant: 'Choose another variant',
         retry: 'Retry (refunded)',
       },
+      noImprovementDialog: {
+        title: 'No Improvement Detected',
+        currentScore: 'Current Score',
+        bestVariantScore: 'Best Variant Score',
+        description: 'None of the 4 generated variants improved your image score.',
+        optionsTitle: 'You have two options:',
+        selectVariantToast: 'Please select one of the 4 variants below.',
+        options: {
+          choose: {
+            description: 'Select one of the 4 variants anyway (keeps credits)',
+            button: '🖼️ Choose a Variant',
+          },
+          retry: {
+            description: 'Reject all variants, get refunded 10 credits, and retry',
+            button: '🔄 Retry (refunded)',
+          },
+        },
+      },
     },
     category: {
       select: 'Choose category',
@@ -908,6 +926,24 @@ export const translations = {
           },
         },
       },
+      noImprovementDialog: {
+        title: 'No se Detectó Mejora',
+        currentScore: 'Puntuación Actual',
+        bestVariantScore: 'Mejor Puntuación de Variante',
+        description: 'Ninguna de las 4 variantes generadas mejoró la puntuación de tu imagen.',
+        optionsTitle: 'Tienes dos opciones:',
+        selectVariantToast: 'Por favor, selecciona una de las 4 variantes a continuación.',
+        options: {
+          choose: {
+            description: 'Seleccionar una de las 4 variantes de todos modos (conserva los créditos)',
+            button: '🖼️ Elegir una Variante',
+          },
+          retry: {
+            description: 'Rechazar todas las variantes, recibir reembolso de 10 créditos y reintentar',
+            button: '🔄 Reintentar (reembolsado)',
+          },
+        },
+      },
     },
     category: {
       select: 'Elegir categoría',
@@ -1204,6 +1240,24 @@ export const translations = {
             toastSuccess: '💰 Ihre 10 Guthaben wurden automatisch erstattet.',
             toastDescription: 'Sie können jetzt erneut versuchen, neue Verbesserungen zu generieren.',
             toastError: 'Fehler bei der Rückerstattung. Bitte kontaktieren Sie den Support.',
+          },
+        },
+      },
+      noImprovementDialog: {
+        title: 'Keine Verbesserung Erkannt',
+        currentScore: 'Aktuelle Bewertung',
+        bestVariantScore: 'Beste Varianten-Bewertung',
+        description: 'Keine der 4 generierten Varianten hat Ihre Bildbewertung verbessert.',
+        optionsTitle: 'Sie haben zwei Optionen:',
+        selectVariantToast: 'Bitte wählen Sie eine der 4 Varianten unten aus.',
+        options: {
+          choose: {
+            description: 'Wählen Sie trotzdem eine der 4 Varianten (behält Guthaben)',
+            button: '🖼️ Eine Variante Wählen',
+          },
+          retry: {
+            description: 'Alle Varianten ablehnen, 10 Guthaben erstattet bekommen und erneut versuchen',
+            button: '🔄 Erneut Versuchen (erstattet)',
           },
         },
       },
@@ -1507,6 +1561,24 @@ export const translations = {
           },
         },
       },
+      noImprovementDialog: {
+        title: 'Nenhuma Melhoria Detectada',
+        currentScore: 'Pontuação Atual',
+        bestVariantScore: 'Melhor Pontuação de Variante',
+        description: 'Nenhuma das 4 variantes geradas melhorou a pontuação da sua imagem.',
+        optionsTitle: 'Você tem duas opções:',
+        selectVariantToast: 'Por favor, selecione uma das 4 variantes abaixo.',
+        options: {
+          choose: {
+            description: 'Selecionar uma das 4 variantes mesmo assim (mantém os créditos)',
+            button: '🖼️ Escolher uma Variante',
+          },
+          retry: {
+            description: 'Rejeitar todas as variantes, receber reembolso de 10 créditos e tentar novamente',
+            button: '🔄 Tentar Novamente (reembolsado)',
+          },
+        },
+      },
     },
     category: {
       select: 'Escolher categoria',
@@ -1795,7 +1867,7 @@ export const translations = {
           },
           chooseVariant: {
             description: 'Selezionare una delle altre immagini generate (senza rimborso)',
-            button: '🖼️ Scegli Altra Variante',
+            button: '�16️ Scegli Altra Variante',
             toast: 'Per favore, seleziona un\'altra variante tra quelle generate.',
           },
           retry: {
@@ -1804,6 +1876,24 @@ export const translations = {
             toastSuccess: '💰 I tuoi 10 crediti sono stati rimborsati automaticamente.',
             toastDescription: 'Ora puoi riprovare a generare nuovi miglioramenti.',
             toastError: 'Errore durante il rimborso. Per favore, contatta il supporto.',
+          },
+        },
+      },
+      noImprovementDialog: {
+        title: 'Nessun Miglioramento Rilevato',
+        currentScore: 'Punteggio Attuale',
+        bestVariantScore: 'Miglior Punteggio Variante',
+        description: 'Nessuna delle 4 varianti generate ha migliorato il punteggio della tua immagine.',
+        optionsTitle: 'Hai due opzioni:',
+        selectVariantToast: 'Per favore, seleziona una delle 4 varianti qui sotto.',
+        options: {
+          choose: {
+            description: 'Selezionare una delle 4 varianti comunque (mantiene i crediti)',
+            button: '🖼️ Scegli una Variante',
+          },
+          retry: {
+            description: 'Rifiutare tutte le varianti, ricevere il rimborso di 10 crediti e riprovare',
+            button: '🔄 Riprova (rimborsato)',
           },
         },
       },
