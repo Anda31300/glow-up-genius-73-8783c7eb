@@ -67,7 +67,7 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
   const exactKey = formatWeightsKey(context);
   if (RENDER_INTENSITY_MATRIX[exactKey]) {
     console.log(`[renderIntensityMatrix] ✅ Exact match: ${exactKey}`);
-    return RENDER_INTENSITY_MATRIX[exactKey];
+    return validateWeights(RENDER_INTENSITY_MATRIX[exactKey]);
   }
   
   // 2. Try category + subCategory (without derivative)
@@ -75,7 +75,7 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
     const subCategoryKey = `${category}|${subCategory}||${renderMode}|${intensityMode}`;
     if (RENDER_INTENSITY_MATRIX[subCategoryKey]) {
       console.log(`[renderIntensityMatrix] ⚡ SubCategory match: ${subCategoryKey}`);
-      return RENDER_INTENSITY_MATRIX[subCategoryKey];
+      return validateWeights(RENDER_INTENSITY_MATRIX[subCategoryKey]);
     }
   }
   
@@ -84,7 +84,7 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
     const derivativeKey = `${category}||${derivative}|${renderMode}|${intensityMode}`;
     if (RENDER_INTENSITY_MATRIX[derivativeKey]) {
       console.log(`[renderIntensityMatrix] 🎯 Derivative match: ${derivativeKey}`);
-      return RENDER_INTENSITY_MATRIX[derivativeKey];
+      return validateWeights(RENDER_INTENSITY_MATRIX[derivativeKey]);
     }
   }
   
@@ -92,12 +92,45 @@ export function getRenderIntensityWeights(context: WeightLookupContext): Context
   const baseKey = `${category}|||${renderMode}|${intensityMode}`;
   if (RENDER_INTENSITY_MATRIX[baseKey]) {
     console.log(`[renderIntensityMatrix] 🔵 Base category match: ${baseKey}`);
-    return RENDER_INTENSITY_MATRIX[baseKey];
+    return validateWeights(RENDER_INTENSITY_MATRIX[baseKey]);
   }
   
   // 5. Ultimate fallback: Interpolation between faithful and creative
   console.log(`[renderIntensityMatrix] ⚠️ No match found, using interpolation for: ${exactKey}`);
   return interpolateWeights(context);
+}
+
+/**
+ * Validate and clamp weights to prevent negative values (PHASE 3.1)
+ */
+function validateWeights(weights: ContextualWeights): ContextualWeights {
+  // Clamp negative values to 0
+  const clamped = {
+    preservation: Math.max(0, weights.preservation),
+    aesthetic: Math.max(0, weights.aesthetic),
+    technical: Math.max(0, weights.technical),
+    theme: Math.max(0, weights.theme)
+  };
+  
+  // Re-normalize if sum ≠ 1.0
+  const sum = clamped.preservation + clamped.aesthetic + clamped.technical + clamped.theme;
+  if (sum === 0) {
+    // All weights were negative - return default balanced weights
+    console.error('[renderIntensityMatrix] All weights were negative, returning defaults');
+    return { preservation: 0.30, aesthetic: 0.35, technical: 0.25, theme: 0.10 };
+  }
+  
+  if (Math.abs(sum - 1.0) > 0.001) {
+    const scale = 1.0 / sum;
+    return {
+      preservation: clamped.preservation * scale,
+      aesthetic: clamped.aesthetic * scale,
+      technical: clamped.technical * scale,
+      theme: clamped.theme * scale
+    };
+  }
+  
+  return clamped;
 }
 
 /**
@@ -150,9 +183,12 @@ function interpolateWeights(context: WeightLookupContext): ContextualWeights {
     theme: interpolated.theme / sum
   };
   
-  console.log(`[renderIntensityMatrix] 🔄 Interpolated weights:`, formatWeights(normalized));
+  // 🆕 PHASE 3.1: Validate and clamp to prevent negative weights
+  const validated = validateWeights(normalized);
   
-  return normalized;
+  console.log(`[renderIntensityMatrix] 🔄 Interpolated weights:`, formatWeights(validated));
+  
+  return validated;
 }
 
 /**

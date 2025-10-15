@@ -20,6 +20,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
+import { useImageCompression } from "@/hooks/useImageCompression";
 import { addPendingHistory } from "@/lib/pendingQueue";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -34,6 +35,7 @@ const Upload = () => {
   const { user } = useAuth();
   const { credits, isAdmin, loading: creditsLoading } = useCredits();
   const { backendUp } = useBackendStatus();
+  const { compressImage } = useImageCompression();
   const [step, setStep] = useState<'upload' | 'category' | 'mode' | 'analyzing' | 'result'>('upload');
   const [imageData, setImageData] = useState<string>("");
   const [originalImageUrl, setOriginalImageUrl] = useState<string | null>(null);
@@ -142,56 +144,96 @@ const Upload = () => {
     
     setAnalyzing(true);
     
-    try {
-      console.log('🚀 [Upload] Starting analysis - uploading image first for deterministic hash');
-      
-      // Upload image to storage FIRST for deterministic hash
-      const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
-      const blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
-      const fileName = `analysis-${Date.now()}.jpg`;
-      
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('generated-images')
-        .upload(fileName, blob, {
-          contentType: 'image/jpeg',
-          cacheControl: '3600'
+    // 🆕 PHASE 1.2: Retry logic with adaptive timeout
+    const MAX_RETRIES = 2;
+    let attempt = 0;
+    let data: any = null;
+    let analyzeError: any = null;
+
+    while (attempt < MAX_RETRIES) {
+      try {
+        console.log(`🚀 [Upload] Starting analysis attempt ${attempt + 1}/${MAX_RETRIES} - uploading image first for deterministic hash`);
+        
+        // Upload image to storage FIRST for deterministic hash
+        const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
+        const blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
+        
+        // 🆕 PHASE 2.1: Compress image before upload
+        console.log('[Upload] Original blob size:', blob.size);
+        const compressedFile = await compressImage(
+          new File([blob], 'image.jpg', { type: 'image/jpeg' }),
+          { maxSizeMB: 2, maxWidthOrHeight: 1920 }
+        );
+        console.log('[Upload] Compressed size:', compressedFile.size);
+        
+        const fileName = `analysis-${Date.now()}.jpg`;
+        
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from('generated-images')
+          .upload(fileName, compressedFile, {
+            contentType: 'image/jpeg',
+            cacheControl: '3600'
+          });
+
+        if (uploadError) {
+          console.error("❌ [Upload] Image upload failed:", uploadError);
+          throw uploadError;
+        }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('generated-images')
+          .getPublicUrl(fileName);
+
+        console.log("✅ [Upload] Image uploaded, analyzing from URL:", publicUrl);
+        
+        // 🆕 PHASE 1.2: Adaptive timeout - 45s (aligned with backend 45s timeout)
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+        const response = await supabase.functions.invoke('analyze-image', {
+          body: {
+            imageUrl: publicUrl,
+            category: cat,
+            subCategory: subCat,
+            derivatives: derivs,
+            language,
+            enhancementMode: mode,
+            scoringMode: scoringMode,
+            variantIndex: 0,
+            iterationCount: 0,
+          },
         });
 
-      if (uploadError) {
-        console.error("❌ [Upload] Image upload failed:", uploadError);
-        throw uploadError;
+        clearTimeout(timeoutId);
+
+        if (response.error) {
+          // Check if it's a timeout that we should retry
+          if (response.error.name === 'AbortError' && attempt < MAX_RETRIES - 1) {
+            console.warn(`[Upload] Timeout on attempt ${attempt + 1}, retrying in 2s...`);
+            attempt++;
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            continue;
+          }
+          throw new Error(response.error.message || 'Request failed');
+        }
+
+        // Success - break out of retry loop
+        data = response.data;
+        break;
+
+      } catch (err: any) {
+        analyzeError = err;
+        if (attempt >= MAX_RETRIES - 1) {
+          // Last attempt failed, throw
+          throw err;
+        }
+        console.warn(`[Upload] Attempt ${attempt + 1} failed:`, err.message);
+        attempt++;
+        await new Promise(resolve => setTimeout(resolve, 2000));
       }
+    }
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('generated-images')
-        .getPublicUrl(fileName);
-
-      console.log("✅ [Upload] Image uploaded, analyzing from URL:", publicUrl);
-      
-      // Abort after 55s to allow AI analysis to complete
-      const controller = new AbortController();
-      const abortId = setTimeout(() => controller.abort(), 55000);
-
-      const { data, error } = await supabase.functions.invoke('analyze-image', {
-        body: {
-          imageUrl: publicUrl,
-          category: cat,
-          subCategory: subCat,
-          derivatives: derivs,
-          language,
-          enhancementMode: mode,
-          scoringMode: scoringMode, // 🎯 Pass scoring mode to backend
-          variantIndex: 0,
-          iterationCount: 0,
-        },
-      });
-
-      if (error) {
-        throw new Error(error.message || `Request failed`);
-      }
-
-      clearTimeout(abortId);
-
+    try {
       console.log('Analysis response:', data);
 
       if (!data || (!data.score && !data.final_score)) {
@@ -413,7 +455,17 @@ const Upload = () => {
       const status = error?.status;
       const message = error?.message || '';
       
-      // 1. Check for insufficient credits (402 or explicit credit message)
+      // 1. Check for Lovable AI credits exhausted (402 with specific message)
+      if (status === 402 || /LOVABLE_AI_CREDITS_EXHAUSTED/i.test(message)) {
+        toast.error('Les crédits AI du workspace sont épuisés', {
+          description: 'Contactez l\'administrateur pour recharger les crédits Lovable AI',
+          duration: 10000
+        });
+        setStep('category');
+        return;
+      }
+      
+      // 2. Check for insufficient user credits
       if (status === 402 || /INSUFFICIENT_CREDITS/i.test(message)) {
         toast.error('Crédits insuffisants: 1 requis pour analyser.', {
           description: 'Consultez nos offres pour continuer',

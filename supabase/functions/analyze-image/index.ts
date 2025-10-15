@@ -815,6 +815,23 @@ Respond in ${language || 'English'} with a JSON object:
         );
       }
       
+      // 🆕 PHASE 1.1: Handle 402 Payment Required (Lovable AI credits exhausted)
+      if (aiResponse.status === 402) {
+        const errorData = JSON.parse(errorText || '{}');
+        console.error('[analyze-image] Lovable AI credits exhausted:', errorData);
+        return new Response(
+          JSON.stringify({ 
+            error: 'LOVABLE_AI_CREDITS_EXHAUSTED',
+            message: 'Workspace AI credits exhausted. Please top up at Settings -> Workspace -> Usage.',
+            details: errorData
+          }),
+          { 
+            status: 402, 
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+          }
+        );
+      }
+      
       throw new Error(`AI Gateway error: ${errorText}`);
     }
 
@@ -859,9 +876,30 @@ Respond in ${language || 'English'} with a JSON object:
           throw new Error('Failed to extract JSON from content');
         }
         
-        const sanitized = sanitizeJSONString(jsonMatch[0]);
-        console.log('[DEBUG] Strategy 3 - Deep sanitized (first 500):', sanitized.substring(0, 500));
-        rawResult = JSON.parse(sanitized);
+        try {
+          const sanitized = sanitizeJSONString(jsonMatch[0]);
+          console.log('[DEBUG] Strategy 3 - Deep sanitized (first 500):', sanitized.substring(0, 500));
+          rawResult = JSON.parse(sanitized);
+        } catch (e3: any) {
+          console.error('[DEBUG] All JSON parsing strategies failed:', e3.message);
+          console.error('[DEBUG] Raw AI content:', content);
+          
+          // 🆘 PHASE 2.2: ULTIMATE FALLBACK - Return default scores if parsing fails
+          console.warn('[analyze-image] JSON parsing failed entirely, using fallback scores');
+          rawResult = {
+            theme_relevance: 5.0,
+            technical_quality: 5.0,
+            aesthetic_appeal: 5.0,
+            identity_preservation: 10.0,
+            final_score: 5.0,
+            explanation: "Unable to analyze image properly due to technical error. Please retry.",
+            advice: "Réessayez l'analyse. Si le problème persiste, contactez le support.",
+            reasoning: "JSON parsing failed after all strategies"
+          };
+          
+          // Log for monitoring
+          console.error('[analyze-image] CRITICAL: JSON parse failure. Returning fallback scores.');
+        }
       }
     }
     

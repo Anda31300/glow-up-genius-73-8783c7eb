@@ -38,6 +38,28 @@ export const useAuth = () => {
     };
   }, []);
 
+  // 🆕 PHASE 3.2: Preemptive JWT refresh 5 minutes before expiration
+  useEffect(() => {
+    if (!session || !session.expires_at) return;
+    
+    const expiresAt = session.expires_at;
+    const timeUntilExpiry = (expiresAt * 1000) - Date.now();
+    const refreshAt = timeUntilExpiry - (5 * 60 * 1000); // 5 min avant
+    
+    if (refreshAt > 0) {
+      const refreshTimer = setTimeout(async () => {
+        console.log('[useAuth] Refreshing session preemptively...');
+        try {
+          await supabase.auth.refreshSession();
+        } catch (err) {
+          console.error('[useAuth] Preemptive refresh failed:', err);
+        }
+      }, refreshAt);
+      
+      return () => clearTimeout(refreshTimer);
+    }
+  }, [session]);
+
   const signOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
