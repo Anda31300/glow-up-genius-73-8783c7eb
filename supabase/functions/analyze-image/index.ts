@@ -793,12 +793,13 @@ Respond in ${language || 'English'} with a JSON object:
       clearTimeout(timeoutId);
     } catch (fetchError: any) {
       console.error('AI Gateway fetch error:', fetchError);
-      if (fetchError.name === 'AbortError') {
-        return new Response(
-          JSON.stringify({ error: 'AI analysis timeout. Please try again with a smaller image.' }),
-          { status: 504, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
+       if (fetchError.name === 'AbortError') {
+         // Soft error with 200 to avoid non-2xx error paths on client
+         return new Response(
+           JSON.stringify({ ok: false, code: 'AI_TIMEOUT', message: 'AI analysis timeout. Please try again with a smaller image.', status: 504 }),
+           { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+         );
+       }
       throw new Error(`Failed to connect to AI service: ${fetchError.message}`);
     }
 
@@ -816,21 +817,24 @@ Respond in ${language || 'English'} with a JSON object:
       }
       
       // 🆕 PHASE 1.1: Handle 402 Payment Required (Lovable AI credits exhausted)
-      if (aiResponse.status === 402) {
-        const errorData = JSON.parse(errorText || '{}');
-        console.error('[analyze-image] Lovable AI credits exhausted:', errorData);
-        return new Response(
-          JSON.stringify({ 
-            error: 'LOVABLE_AI_CREDITS_EXHAUSTED',
-            message: 'Workspace AI credits exhausted. Please top up at Settings -> Workspace -> Usage.',
-            details: errorData
-          }),
-          { 
-            status: 402, 
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-          }
-        );
-      }
+       if (aiResponse.status === 402) {
+         const errorData = JSON.parse(errorText || '{}');
+         console.error('[analyze-image] Lovable AI credits exhausted:', errorData);
+         // Return a soft error with 200 to avoid non-2xx client errors
+         return new Response(
+           JSON.stringify({ 
+             ok: false,
+             code: 'LOVABLE_AI_CREDITS_EXHAUSTED',
+             message: 'Workspace AI credits exhausted. Please top up at Settings -> Workspace -> Usage.',
+             details: errorData,
+             status: 402
+           }),
+           { 
+             status: 200, 
+             headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+           }
+         );
+       }
       
       throw new Error(`AI Gateway error: ${errorText}`);
     }
@@ -1154,8 +1158,8 @@ Respond in ${language || 'English'} with a JSON object:
 
   } catch (error) {
     console.error('Error in analyze-image:', error);
-    return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : 'Internal server error' }),
+     return new Response(
+       JSON.stringify({ ok: false, code: 'INTERNAL_ERROR', message: error instanceof Error ? error.message : 'Internal server error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

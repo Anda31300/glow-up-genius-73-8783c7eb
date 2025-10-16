@@ -206,19 +206,28 @@ const Upload = () => {
 
         clearTimeout(timeoutId);
 
-        if (response.error) {
-          // Check if it's a timeout that we should retry
-          if (response.error.name === 'AbortError' && attempt < MAX_RETRIES - 1) {
-            console.warn(`[Upload] Timeout on attempt ${attempt + 1}, retrying in 2s...`);
-            attempt++;
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            continue;
+          if (response.error) {
+            // Check if it's a timeout that we should retry
+            if (response.error.name === 'AbortError' && attempt < MAX_RETRIES - 1) {
+              console.warn(`[Upload] Timeout on attempt ${attempt + 1}, retrying in 2s...`);
+              attempt++;
+              await new Promise(resolve => setTimeout(resolve, 2000));
+              continue;
+            }
+            const enrichedError: any = new Error(response.error.message || 'Request failed');
+            // Preserve HTTP status/code for downstream handlers
+            enrichedError.status = (response.error as any).status ?? (response.error as any).code ?? undefined;
+            throw enrichedError;
           }
-          throw new Error(response.error.message || 'Request failed');
-        }
 
         // Success - break out of retry loop
-        data = response.data;
+        data = response.data as any;
+        // Handle backend "soft" errors that return 200 with ok=false
+        if (data && data.ok === false) {
+          const softErr: any = new Error(data.message || 'Analysis failed');
+          softErr.status = data.status || data.code || undefined;
+          throw softErr;
+        }
         break;
 
       } catch (err: any) {

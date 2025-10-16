@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 import { Upload, Image as ImageIcon, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -15,6 +15,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
   const [isDragging, setIsDragging] = useState(false);
   const { compressImage, isCompressing } = useImageCompression();
   const { capturePhoto, isCapturing, isSupported: isCameraSupported } = useCamera();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Environment debugging log
   useEffect(() => {
@@ -97,9 +98,8 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => {
-            const fileInput = document.getElementById('file-input-upload') as HTMLInputElement;
-            if (fileInput && !isCompressing && !isCapturing) {
-              fileInput.click();
+            if (fileInputRef.current && !isCompressing && !isCapturing) {
+              fileInputRef.current.click();
             }
           }}
           className={`block cursor-pointer transition-smooth ${
@@ -108,6 +108,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
         >
           <input
             id="file-input-upload"
+            ref={fileInputRef}
             type="file"
             accept="image/*"
             onChange={handleChange}
@@ -149,9 +150,8 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    const fileInput = document.getElementById('file-input-upload') as HTMLInputElement;
-                    if (fileInput) {
-                      fileInput.click();
+                    if (fileInputRef.current) {
+                      fileInputRef.current.click();
                     }
                   }}
                 >

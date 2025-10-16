@@ -1013,21 +1013,30 @@ export const EnhancementFlow = ({
                           : null;
                         const isRecoveryMode = adaptiveGoals?.some(g => g.isRecoveryMode === true) || false;
                         
-                        const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
-                          body: {
-                            imageBase64,
-                            originalImageBase64, // NOUVEAU: passer l'image originale pour comparaison
-                            category,
-                            subCategory,
-                            derivatives: [],
-                            language,
-                            isRecoveryMode, // 🔥 Mode recovery
-                            isBreakthroughMode, // 🚀 Mode breakthrough
-                            breakthroughLevel // 🎯 Niveau de percée (soft/medium/hard)
-                          }
-                        });
-                        
-                        if (analysisError) throw analysisError;
+                         const { data: analysisData, error: analysisError } = await supabase.functions.invoke('analyze-image', {
+                           body: {
+                             imageBase64,
+                             originalImageBase64, // NOUVEAU: passer l'image originale pour comparaison
+                             category,
+                             subCategory,
+                             derivatives: [],
+                             language,
+                             isRecoveryMode, // 🔥 Mode recovery
+                             isBreakthroughMode, // 🚀 Mode breakthrough
+                             breakthroughLevel // 🎯 Niveau de percée (soft/medium/hard)
+                           }
+                         });
+                         
+                         if (analysisError) {
+                           const err: any = new Error(analysisError.message || 'Request failed');
+                           err.status = (analysisError as any).status ?? (analysisError as any).code ?? undefined;
+                           throw err;
+                         }
+                         if (analysisData && (analysisData as any).ok === false) {
+                           const err: any = new Error((analysisData as any).message || 'Analysis failed');
+                           err.status = (analysisData as any).status || (analysisData as any).code || undefined;
+                           throw err;
+                         }
                         const finalScore = analysisData?.final_score ?? analysisData?.score ?? 0;
                         return {
                           idx,
@@ -1156,6 +1165,16 @@ export const EnhancementFlow = ({
               breakthroughLevel: null
             }
           });
+          if (analysisError) {
+            const err: any = new Error(analysisError.message || 'Request failed');
+            err.status = (analysisError as any).status ?? (analysisError as any).code ?? undefined;
+            throw err;
+          }
+          if (analysisData && (analysisData as any).ok === false) {
+            const err: any = new Error((analysisData as any).message || 'Analysis failed');
+            err.status = (analysisData as any).status || (analysisData as any).code || undefined;
+            throw err;
+          }
           
           if (analysisError) {
             console.error("[selectImage] Échec de l'analyse à la demande:", analysisError);
