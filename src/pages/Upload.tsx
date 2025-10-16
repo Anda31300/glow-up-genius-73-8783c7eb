@@ -457,10 +457,23 @@ const Upload = () => {
       
       // 1. Check for Lovable AI credits exhausted (402 with specific message)
       if (status === 402 || /LOVABLE_AI_CREDITS_EXHAUSTED/i.test(message)) {
-        toast.error('Les crédits AI du workspace sont épuisés', {
-          description: 'Contactez l\'administrateur pour recharger les crédits Lovable AI',
-          duration: 10000
-        });
+        console.error('[Upload] AI Credits exhausted. User:', user?.id, 'Admin:', isAdmin);
+        
+        toast.error(
+          isAdmin 
+            ? 'Crédits Lovable AI épuisés - Rechargez dans Settings > Workspace > Usage' 
+            : 'Les crédits AI sont temporairement épuisés',
+          {
+            description: isAdmin 
+              ? 'Accédez aux paramètres Lovable pour ajouter des crédits' 
+              : 'Veuillez réessayer plus tard ou contacter un administrateur',
+            duration: 10000,
+            action: isAdmin ? {
+              label: 'Recharger',
+              onClick: () => window.open('https://lovable.dev/settings/workspace', '_blank')
+            } : undefined
+          }
+        );
         setStep('category');
         return;
       }

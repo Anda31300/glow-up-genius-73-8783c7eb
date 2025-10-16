@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { Upload, Image as ImageIcon, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -15,8 +15,26 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
   const [isDragging, setIsDragging] = useState(false);
   const { compressImage, isCompressing } = useImageCompression();
   const { capturePhoto, isCapturing, isSupported: isCameraSupported } = useCamera();
+
+  // Environment debugging log
+  useEffect(() => {
+    console.log('[UploadZone] Environment check:', {
+      isPWA: window.matchMedia('(display-mode: standalone)').matches,
+      isSecureContext: window.isSecureContext,
+      hasServiceWorker: 'serviceWorker' in navigator,
+      userAgent: navigator.userAgent,
+      cameraSupported: isCameraSupported
+    });
+  }, [isCameraSupported]);
   
   const handleFile = useCallback(async (file: File) => {
+    console.log('[UploadZone] File selected:', {
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      timestamp: new Date().toISOString()
+    });
+
     if (!file.type.startsWith("image/")) {
       toast.error(t('uploadZone.errors.invalidFile'));
       return;
@@ -71,18 +89,25 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
   
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <label
+      <div
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragging(true);
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
+          onClick={() => {
+            const fileInput = document.getElementById('file-input-upload') as HTMLInputElement;
+            if (fileInput && !isCompressing && !isCapturing) {
+              fileInput.click();
+            }
+          }}
           className={`block cursor-pointer transition-smooth ${
             isDragging ? "scale-105" : ""
           }`}
         >
           <input
+            id="file-input-upload"
             type="file"
             accept="image/*"
             onChange={handleChange}
@@ -121,6 +146,14 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
                   variant="outline"
                   className="flex-1 sm:flex-none"
                   disabled={isCompressing || isCapturing}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const fileInput = document.getElementById('file-input-upload') as HTMLInputElement;
+                    if (fileInput) {
+                      fileInput.click();
+                    }
+                  }}
                 >
                   <Upload className="w-4 h-4 mr-2" />
                   {t('uploadZone.chooseFile')}
@@ -144,7 +177,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
               </div>
             </div>
           </div>
-        </label>
+        </div>
       </div>
     );
   };
