@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      analysis_diagnostics: {
+        Row: {
+          auto_correction_applied: string | null
+          category: string
+          created_at: string | null
+          error_details: Json | null
+          error_type: string | null
+          execution_time_ms: number | null
+          id: string
+          image_dimensions: string | null
+          image_size_bytes: number
+          retry_count: number | null
+          sub_category: string
+          timeout_occurred: boolean | null
+          user_id: string | null
+        }
+        Insert: {
+          auto_correction_applied?: string | null
+          category: string
+          created_at?: string | null
+          error_details?: Json | null
+          error_type?: string | null
+          execution_time_ms?: number | null
+          id?: string
+          image_dimensions?: string | null
+          image_size_bytes: number
+          retry_count?: number | null
+          sub_category: string
+          timeout_occurred?: boolean | null
+          user_id?: string | null
+        }
+        Update: {
+          auto_correction_applied?: string | null
+          category?: string
+          created_at?: string | null
+          error_details?: Json | null
+          error_type?: string | null
+          execution_time_ms?: number | null
+          id?: string
+          image_dimensions?: string | null
+          image_size_bytes?: number
+          retry_count?: number | null
+          sub_category?: string
+          timeout_occurred?: boolean | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       diagnostic_iterations: {
         Row: {
           advice: string | null
@@ -678,7 +726,18 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      analysis_health_metrics: {
+        Row: {
+          auto_corrections: number | null
+          avg_execution_ms: number | null
+          avg_image_size_mb: number | null
+          error_count: number | null
+          hour: string | null
+          timeout_count: number | null
+          total_analyses: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
