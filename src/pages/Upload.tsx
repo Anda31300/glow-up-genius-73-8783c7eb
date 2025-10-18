@@ -158,13 +158,29 @@ const Upload = () => {
         const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
         const blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
         
-        // 🆕 PHASE 2.1: Compress image before upload
-        console.log('[Upload] Original blob size:', blob.size);
-        const compressedFile = await compressImage(
-          new File([blob], 'image.jpg', { type: 'image/jpeg' }),
-          { maxSizeMB: 2, maxWidthOrHeight: 1920 }
-        );
-        console.log('[Upload] Compressed size:', compressedFile.size);
+    // 🆕 PHASE 3.3: Adaptive compression based on size
+    console.log('[Upload] Original blob size:', blob.size);
+    
+    let compressionConfig = { maxSizeMB: 2, maxWidthOrHeight: 1920, initialQuality: 0.85 };
+    
+    if (blob.size > 5 * 1024 * 1024) {
+      // > 5MB: Ultra aggressive compression
+      compressionConfig = { maxSizeMB: 1, maxWidthOrHeight: 1280, initialQuality: 0.7 };
+      console.log('[Upload] 🔥 Large image detected (>5MB), applying ultra-aggressive compression');
+      toast.info('📦 Image optimisée pour analyse rapide', {
+        description: 'Compression automatique appliquée pour garantir une analyse fluide'
+      });
+    } else if (blob.size > 2 * 1024 * 1024) {
+      // > 2MB: Standard compression
+      compressionConfig = { maxSizeMB: 1.5, maxWidthOrHeight: 1600, initialQuality: 0.8 };
+      console.log('[Upload] 📦 Medium image detected (>2MB), applying standard compression');
+    }
+    
+    const compressedFile = await compressImage(
+      new File([blob], 'image.jpg', { type: 'image/jpeg' }),
+      compressionConfig
+    );
+    console.log('[Upload] Compressed size:', compressedFile.size, `(${((compressedFile.size / blob.size) * 100).toFixed(1)}% of original)`);
         
         const fileName = `analysis-${Date.now()}.jpg`;
         
@@ -186,9 +202,9 @@ const Upload = () => {
 
         console.log("✅ [Upload] Image uploaded, analyzing from URL:", publicUrl);
         
-        // 🆕 PHASE 1.2: Adaptive timeout - 45s (aligned with backend 45s timeout)
+        // 🆕 PHASE 1.2: Adaptive timeout - 75s (aligned with backend 60s + retry + network margin)
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 45000);
+        const timeoutId = setTimeout(() => controller.abort(), 75000);
 
         const response = await supabase.functions.invoke('analyze-image', {
           body: {
