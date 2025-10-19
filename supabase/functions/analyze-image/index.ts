@@ -930,18 +930,56 @@ Respond in ${language || 'English'} with a JSON object:
         );
       }
       
-      // 🆕 PHASE 1.1: Handle 402 Payment Required (Lovable AI credits exhausted)
+       // 🆕 PHASE 1.1: Handle 402 Payment Required (Lovable AI credits exhausted)
+       // Instead of returning an error, queue the job for later processing
        if (aiResponse.status === 402) {
          const errorData = JSON.parse(errorText || '{}');
-         console.error('[analyze-image] Lovable AI credits exhausted:', errorData);
-         // Return a soft error with 200 to avoid non-2xx client errors
+         console.error('[analyze-image] Lovable AI credits exhausted, queueing job:', errorData);
+         
+         diagnosticData.auto_correction_applied = 'queued_due_to_402';
+         
+         // Create job in analysis_queue
+         const { data: queueJob, error: queueError } = await supabase
+           .from('analysis_queue')
+           .insert({
+             user_id: user?.id || null,
+             image_url: imageUrl || '',
+             category,
+             sub_category: subCategory,
+             derivatives: derivatives || [],
+             language: language || 'en',
+             status: 'pending'
+           })
+           .select()
+           .single();
+           
+         if (queueError) {
+           console.error('[analyze-image] Failed to queue job:', queueError);
+           // Fallback to old error response
+           return new Response(
+             JSON.stringify({ 
+               ok: false,
+               code: 'LOVABLE_AI_CREDITS_EXHAUSTED',
+               message: 'Workspace AI credits exhausted. Please top up at Settings -> Workspace -> Usage.',
+               details: errorData,
+               status: 402
+             }),
+             { 
+               status: 200, 
+               headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+             }
+           );
+         }
+         
+         console.log('[analyze-image] ✅ Job queued successfully:', queueJob.id);
+         
+         // Return success with queued status (no credits deducted)
          return new Response(
            JSON.stringify({ 
-             ok: false,
-             code: 'LOVABLE_AI_CREDITS_EXHAUSTED',
-             message: 'Workspace AI credits exhausted. Please top up at Settings -> Workspace -> Usage.',
-             details: errorData,
-             status: 402
+             ok: true,
+             status: 'queued',
+             jobId: queueJob.id,
+             message: 'Analysis queued due to temporary AI capacity limits. Will be processed shortly.'
            }),
            { 
              status: 200, 

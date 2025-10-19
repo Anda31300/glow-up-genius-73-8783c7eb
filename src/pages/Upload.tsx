@@ -65,18 +65,91 @@ const Upload = () => {
   const [currentTip, setCurrentTip] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Safety fallback: auto-unblock analyzing after 60s
+  // Polling for queued jobs
+  const [queuedJobId, setQueuedJobId] = useState<string | null>(null);
+
   useEffect(() => {
-    if (step === 'analyzing' && analyzing) {
-      const id = setTimeout(() => {
-        console.warn('Analysis timeout safeguard fired');
+    if (!queuedJobId) return;
+    
+    let pollAttempts = 0;
+    const MAX_POLL_ATTEMPTS = 12; // 12 * 5s = 60s max polling
+    
+    const pollInterval = setInterval(async () => {
+      pollAttempts++;
+      
+      if (pollAttempts > MAX_POLL_ATTEMPTS) {
+        clearInterval(pollInterval);
+        setQueuedJobId(null);
+        setAnalyzing(false);
+        toast.info('Analyse en cours en arrière-plan', {
+          description: 'Votre demande est toujours en traitement. Consultez votre historique plus tard.'
+        });
+        navigate('/history');
+        return;
+      }
+      
+      const { data: job, error } = await supabase
+        .from('analysis_queue')
+        .select('*')
+        .eq('id', queuedJobId)
+        .single();
+        
+      if (error) {
+        console.error('[Upload] Poll error:', error);
+        return;
+      }
+      
+      if (job.status === 'completed' && job.result) {
+        clearInterval(pollInterval);
+        setQueuedJobId(null);
+        const data = job.result as any;
+        
+        // Process the result as if it came from the original analysis
+        if (data.advice_combinations) setAdviceCombinations(data.advice_combinations);
+        if (data.suggested_mode) setSuggestedMode(data.suggested_mode);
+        
+        const historyId = crypto.randomUUID();
+        addPendingHistory({
+          imageUrl: originalImageUrl || '',
+          category,
+          subCategory,
+          derivatives,
+          score: data.final_score || data.score || 0,
+          explanation: sanitizeAiText(data.explanation || ''),
+          advice: sanitizeAiText(data.advice || ''),
+        });
+
+        setResult({
+          score: data.score,
+          theme_relevance: data.theme_relevance,
+          technical_quality: data.technical_quality,
+          aesthetic_appeal: data.aesthetic_appeal,
+          identity_preservation: data.identity_preservation,
+          final_score: data.final_score || data.score,
+          explanation: sanitizeAiText(data.explanation || ''),
+          advice: sanitizeAiText(data.advice || ''),
+          historyId,
+          auto_chosen_mode: data.auto_chosen_mode,
+          auto_mode_reasoning: data.auto_mode_reasoning,
+        });
+
+        setAnalyzing(false);
+        setStep('result');
+        toast.success('✅ Analyse terminée');
+      } else if (job.status === 'failed') {
+        clearInterval(pollInterval);
+        setQueuedJobId(null);
         setAnalyzing(false);
         setStep('category');
-        toast.error(t('upload.errors.timeout'));
-      }, 60000);
-      return () => clearTimeout(id);
-    }
-  }, [step, analyzing, t]);
+        const errorLog = job.error_log as any;
+        toast.error('Erreur lors de l\'analyse', {
+          description: errorLog?.message || 'Une erreur est survenue'
+        });
+      }
+    }, 5000);
+    
+    return () => clearInterval(pollInterval);
+  }, [queuedJobId, user, category, subCategory, derivatives, language, originalImageUrl, navigate]);
 
   // Rotating tips during analysis
   useEffect(() => {
@@ -260,6 +333,17 @@ const Upload = () => {
 
     try {
       console.log('Analysis response:', data);
+
+      // 🆕 Check if analysis was queued due to AI credits exhaustion
+      if (data && data.status === 'queued' && data.jobId) {
+        console.log('[Upload] Analysis queued, job ID:', data.jobId);
+        setQueuedJobId(data.jobId);
+        toast.info('⏳ Analyse mise en file d\'attente', {
+          description: 'Crédits AI temporairement épuisés. Votre analyse est en attente et sera traitée automatiquement.',
+          duration: 10000
+        });
+        return; // Keep analyzing state, polling will handle it
+      }
 
       if (!data || (!data.score && !data.final_score)) {
         throw new Error('Invalid response from analysis service');
@@ -481,24 +565,15 @@ const Upload = () => {
       const message = error?.message || '';
       
       // 1. Check for Lovable AI credits exhausted (402 with specific message)
+      // Note: This should now be handled by queueing logic in the backend
+      // But keeping as fallback for any edge cases
       if (status === 402 || /LOVABLE_AI_CREDITS_EXHAUSTED/i.test(message)) {
-        console.error('[Upload] AI Credits exhausted. User:', user?.id, 'Admin:', isAdmin);
+        console.warn('[Upload] AI Credits exhausted - should have been queued by backend');
         
-        toast.error(
-          isAdmin 
-            ? 'Crédits Lovable AI épuisés - Rechargez dans Settings > Workspace > Usage' 
-            : 'Les crédits AI sont temporairement épuisés',
-          {
-            description: isAdmin 
-              ? 'Accédez aux paramètres Lovable pour ajouter des crédits' 
-              : 'Veuillez réessayer plus tard ou contacter un administrateur',
-            duration: 10000,
-            action: isAdmin ? {
-              label: 'Recharger',
-              onClick: () => window.open('https://lovable.dev/settings/workspace', '_blank')
-            } : undefined
-          }
-        );
+        toast.info('⏳ Analyse mise en file d\'attente', {
+          description: 'Crédits AI temporairement épuisés. Votre demande sera traitée dès que possible.',
+          duration: 8000
+        });
         setStep('category');
         return;
       }

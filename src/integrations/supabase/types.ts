@@ -62,6 +62,51 @@ export type Database = {
         }
         Relationships: []
       }
+      analysis_queue: {
+        Row: {
+          category: string
+          created_at: string | null
+          derivatives: Json | null
+          error_log: Json | null
+          id: string
+          image_url: string
+          language: string
+          result: Json | null
+          status: string
+          sub_category: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          derivatives?: Json | null
+          error_log?: Json | null
+          id?: string
+          image_url: string
+          language?: string
+          result?: Json | null
+          status?: string
+          sub_category: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          derivatives?: Json | null
+          error_log?: Json | null
+          id?: string
+          image_url?: string
+          language?: string
+          result?: Json | null
+          status?: string
+          sub_category?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       diagnostic_iterations: {
         Row: {
           advice: string | null
