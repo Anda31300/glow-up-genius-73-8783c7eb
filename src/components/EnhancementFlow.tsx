@@ -174,21 +174,21 @@ export const EnhancementFlow = ({
     if (autoStart && hasRequiredProps && !enhancing && iterationCount === 0 && enhancedImages.length === 0) {
       // Si mode déjà fourni (subtle/balanced/intense), générer directement
       if (enhancementMode) {
-        console.log('[EnhancementFlow] Auto-starting with pre-selected mode:', enhancementMode);
+        console.log('[EnhancementFlow] 🚀 Auto-starting with pre-selected mode:', enhancementMode);
         setTimeout(() => {
           generateEnhancements(enhancementMode);
         }, 100);
       } 
       // Si un mode est déjà déterminé (incluant auto qui a été converti), l'utiliser directement
       else if (enhancementMode) {
-        console.log('[EnhancementFlow] Using pre-determined mode:', enhancementMode);
+        console.log('[EnhancementFlow] 🎯 Using pre-determined mode:', enhancementMode);
         setTimeout(() => {
           handleModeSelect(enhancementMode, 'faithful');
         }, 100);
       }
       // Pas de mode fourni : afficher le dialog
       else {
-        console.log('[EnhancementFlow] No mode provided - showing mode dialog');
+        console.log('[EnhancementFlow] ⚠️ No mode provided - showing mode dialog');
         setShowModeDialog(true);
       }
     }

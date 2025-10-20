@@ -1,3 +1,9 @@
+/**
+ * DEPRECATED: This function is no longer used.
+ * The queuing system has been removed in favor of direct error handling.
+ * Kept for backwards compatibility only.
+ */
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
