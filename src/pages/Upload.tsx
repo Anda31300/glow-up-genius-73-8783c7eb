@@ -193,6 +193,9 @@ const Upload = () => {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 75000);
 
+        console.log('[Upload] 🔐 User authenticated:', !!user);
+        console.log('[Upload] 🔐 User ID:', user?.id);
+
         const response = await supabase.functions.invoke('analyze-image', {
           body: {
             imageUrl: publicUrl,

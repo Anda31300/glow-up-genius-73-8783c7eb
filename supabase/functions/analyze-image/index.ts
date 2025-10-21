@@ -173,6 +173,9 @@ async function optimizeImageForAI(base64Image: string): Promise<string> {
 }
 
 serve(async (req) => {
+  console.log('[analyze-image] ⚡ Function called at', new Date().toISOString());
+  console.log('[analyze-image] 🔐 Auth header present:', !!req.headers.get('authorization'));
+  
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -932,8 +935,7 @@ Respond in ${language || 'English'} with a JSON object:
       
       // Handle 402 Payment Required (Lovable AI credits exhausted)
       if (aiResponse.status === 402) {
-        const errorData = JSON.parse(errorText || '{}');
-        console.error('[analyze-image] Lovable AI credits exhausted:', errorData);
+        console.error('[analyze-image] Lovable AI credits exhausted:', errorText);
         
         diagnosticData.auto_correction_applied = 'credits_exhausted_402';
         
@@ -1285,12 +1287,16 @@ Respond in ${language || 'English'} with a JSON object:
     );
 
   } catch (error) {
-    console.error('Error in analyze-image:', error);
+    console.error('[analyze-image] ❌ UNHANDLED ERROR:', error);
+    console.error('[analyze-image] ❌ Stack:', error instanceof Error ? error.stack : 'No stack trace');
     
     // 🆕 PHASE 2.2: Log error diagnostics
     diagnosticData.execution_time_ms = Date.now() - startTime;
     diagnosticData.error_type = diagnosticData.error_type || 'internal_error';
-    diagnosticData.error_details = { message: error instanceof Error ? error.message : 'Unknown error' };
+    diagnosticData.error_details = { 
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined
+    };
     
     if (user) {
       diagnosticData.user_id = user.id;
@@ -1302,7 +1308,12 @@ Respond in ${language || 'English'} with a JSON object:
     }
     
      return new Response(
-       JSON.stringify({ ok: false, code: 'INTERNAL_ERROR', message: error instanceof Error ? error.message : 'Internal server error' }),
+       JSON.stringify({ 
+         ok: false, 
+         code: 'INTERNAL_ERROR', 
+         message: error instanceof Error ? error.message : 'Internal server error',
+         stack: error instanceof Error ? error.stack : undefined
+       }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
