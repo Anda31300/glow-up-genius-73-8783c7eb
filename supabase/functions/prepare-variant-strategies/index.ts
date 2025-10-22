@@ -8,6 +8,9 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
+  console.log('[prepare-variant-strategies] ⚡ Function called at', new Date().toISOString());
+  console.log('[prepare-variant-strategies] 🔐 Auth header present:', !!req.headers.get('authorization'));
+  
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -679,6 +682,22 @@ Photo plage midi → Transformation golden hour sunset :
       }),
     });
 
+    // Handle 402 Payment Required (Lovable AI credits exhausted)
+    if (promptGenResponse.status === 402) {
+      const errorText = await promptGenResponse.text();
+      console.error('[prepare-variant-strategies] 💳 Lovable AI credits exhausted:', errorText);
+      
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          code: 'LOVABLE_AI_CREDITS_EXHAUSTED',
+          message: 'Workspace AI credits exhausted. Please top up at Settings -> Workspace -> Usage.',
+          status: 402
+        }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
     if (!promptGenResponse.ok) {
       const errorText = await promptGenResponse.text();
       console.error('[prepare-variant-strategies] Gemini error:', promptGenResponse.status, errorText);
@@ -839,9 +858,14 @@ Photo plage midi → Transformation golden hour sunset :
     );
 
   } catch (error) {
-    console.error('[prepare-variant-strategies] Error:', error);
+    console.error('[prepare-variant-strategies] ❌ UNHANDLED ERROR:', error);
+    console.error('[prepare-variant-strategies] ❌ Stack:', error instanceof Error ? error.stack : 'No stack trace');
+    
     return new Response(
-      JSON.stringify({ error: error instanceof Error ? error.message : 'Internal server error' }),
+      JSON.stringify({ 
+        error: error instanceof Error ? error.message : 'Internal server error',
+        stack: error instanceof Error ? error.stack : undefined
+      }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

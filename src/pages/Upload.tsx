@@ -171,12 +171,24 @@ const Upload = () => {
         
         const fileName = `analysis-${Date.now()}.jpg`;
         
-        const { data: uploadData, error: uploadError } = await supabase.storage
+        console.log('[Upload] 📤 Uploading to storage...');
+        
+        // Wrap storage upload with 20s timeout
+        const uploadPromise = supabase.storage
           .from('generated-images')
           .upload(fileName, compressedFile, {
             contentType: 'image/jpeg',
             cacheControl: '3600'
           });
+        
+        const uploadTimeout = new Promise<never>((_, reject) => 
+          setTimeout(() => reject(new Error('UPLOAD_TIMEOUT')), 20000)
+        );
+        
+        const { data: uploadData, error: uploadError } = await Promise.race([
+          uploadPromise,
+          uploadTimeout
+        ]) as any;
 
         if (uploadError) {
           console.error("❌ [Upload] Image upload failed:", uploadError);
@@ -189,14 +201,12 @@ const Upload = () => {
 
         console.log("✅ [Upload] Image uploaded, analyzing from URL:", publicUrl);
         
-        // 🆕 PHASE 1.2: Adaptive timeout - 75s (aligned with backend 60s + retry + network margin)
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 75000);
-
         console.log('[Upload] 🔐 User authenticated:', !!user);
         console.log('[Upload] 🔐 User ID:', user?.id);
+        console.log('[Upload] 🚀 Invoking analyze-image...');
 
-        const response = await supabase.functions.invoke('analyze-image', {
+        // Wrap analyze-image invoke with 75s timeout using Promise.race
+        const invokePromise = supabase.functions.invoke('analyze-image', {
           body: {
             imageUrl: publicUrl,
             category: cat,
@@ -209,8 +219,12 @@ const Upload = () => {
             iterationCount: 0,
           },
         });
-
-        clearTimeout(timeoutId);
+        
+        const invokeTimeout = new Promise<never>((_, reject) => 
+          setTimeout(() => reject(new Error('ANALYZE_TIMEOUT')), 75000)
+        );
+        
+        const response = await Promise.race([invokePromise, invokeTimeout]) as any;
 
           if (response.error) {
             // Check if it's a timeout that we should retry
@@ -228,8 +242,25 @@ const Upload = () => {
 
         // Success - break out of retry loop
         data = response.data as any;
+        
         // Handle backend "soft" errors that return 200 with ok=false
         if (data && data.ok === false) {
+          // Check for 402 Payment Required immediately
+          if (data.status === 402 || data.code === 'LOVABLE_AI_CREDITS_EXHAUSTED') {
+            console.error('[Upload] 💳 Lovable AI credits exhausted');
+            toast.error('Crédits Lovable AI épuisés', {
+              description: 'Les crédits AI du workspace sont épuisés. Veuillez recharger vos crédits.',
+              action: {
+                label: 'Recharger les crédits',
+                onClick: () => window.open('https://lovable.dev/settings/workspace/usage', '_blank')
+              },
+              duration: 10000
+            });
+            setStep('category');
+            setAnalyzing(false);
+            return;
+          }
+          
           const softErr: any = new Error(data.message || 'Analysis failed');
           softErr.status = data.status || data.code || undefined;
           throw softErr;
@@ -321,14 +352,23 @@ const Upload = () => {
           const randomStr = Math.random().toString(36).substring(7);
           const filename = `${user.id}/original-${timestamp}-${randomStr}.jpg`;
           
-          // Upload to Storage
-          const { data: uploadData, error: uploadError } = await supabase.storage
+          // Upload to Storage with 20s timeout
+          const finalUploadPromise = supabase.storage
             .from('generated-images')
             .upload(filename, blob, {
               contentType: 'image/jpeg',
               cacheControl: '3600',
               upsert: false
             });
+          
+          const finalUploadTimeout = new Promise<never>((_, reject) => 
+            setTimeout(() => reject(new Error('FINAL_UPLOAD_TIMEOUT')), 20000)
+          );
+          
+          const { data: uploadData, error: uploadError } = await Promise.race([
+            finalUploadPromise,
+            finalUploadTimeout
+          ]) as any;
           
           if (!uploadError && uploadData) {
             const { data: { publicUrl } } = supabase.storage
@@ -415,36 +455,6 @@ const Upload = () => {
         score: data.final_score || data.score
       });
       
-      // 🎯 NOUVEAU: Générer les stratégies intelligentes immédiatement
-      setLoadingStrategies(true);
-      try {
-        console.log('[Upload] Calling prepare-variant-strategies after analysis...');
-        const { data: strategiesData, error: strategiesError } = await supabase.functions.invoke('prepare-variant-strategies', {
-          body: {
-            historyId,
-            category: cat,
-            subCategory: subCat,
-            derivatives: derivs,
-            enhancementMode: data.determined_mode || mode,
-            scoringMode: 'faithful',  // 🎯 PHASE 3: Default to faithful for safety
-            language
-          }
-        });
-
-        if (!strategiesError && strategiesData?.strategies) {
-          console.log('[Upload] ✅ Received dynamic strategies:', strategiesData.strategies);
-          setDynamicStrategies(strategiesData.strategies);
-        } else {
-          console.warn('[Upload] Failed to generate strategies, fallback to adviceCombinations');
-          setDynamicStrategies([]);
-        }
-      } catch (stratErr) {
-        console.error('[Upload] Strategy generation error:', stratErr);
-        setDynamicStrategies([]);
-      } finally {
-        setLoadingStrategies(false);
-      }
-      
       // Récupérer les données auto_chosen_mode si mode auto
       if (mode === 'auto' && historyId && backendUp) {
         try {
@@ -466,8 +476,54 @@ const Upload = () => {
         }
       }
       
+      // Move to result page IMMEDIATELY before generating strategies
       setStep('result');
       toast.success(t('upload.success.analysisComplete'));
+      
+      // 🎯 Generate strategies AFTER showing result (non-blocking)
+      setLoadingStrategies(true);
+      try {
+        console.log('[Upload] 🎨 Calling prepare-variant-strategies (non-blocking)...');
+        
+        // Wrap prepare-variant-strategies with 25s timeout
+        const strategiesPromise = supabase.functions.invoke('prepare-variant-strategies', {
+          body: {
+            historyId,
+            category: cat,
+            subCategory: subCat,
+            derivatives: derivs,
+            enhancementMode: data.determined_mode || mode,
+            scoringMode: 'faithful',
+            language
+          }
+        });
+        
+        const strategiesTimeout = new Promise<never>((_, reject) => 
+          setTimeout(() => reject(new Error('STRATEGIES_TIMEOUT')), 25000)
+        );
+        
+        const { data: strategiesData, error: strategiesError } = await Promise.race([
+          strategiesPromise,
+          strategiesTimeout
+        ]) as any;
+        
+        // Handle 402 Payment Required for strategies
+        if (strategiesError || (strategiesData?.ok === false && strategiesData?.status === 402)) {
+          console.warn('[Upload] 💳 Lovable AI credits exhausted for strategies (non-critical)');
+          setDynamicStrategies([]);
+        } else if (!strategiesError && strategiesData?.strategies) {
+          console.log('[Upload] ✅ Received dynamic strategies:', strategiesData.strategies);
+          setDynamicStrategies(strategiesData.strategies);
+        } else {
+          console.warn('[Upload] Failed to generate strategies, fallback to adviceCombinations');
+          setDynamicStrategies([]);
+        }
+      } catch (stratErr: any) {
+        console.warn('[Upload] Strategy generation failed (non-critical):', stratErr.message);
+        setDynamicStrategies([]);
+      } finally {
+        setLoadingStrategies(false);
+      }
 
     } catch (error: any) {
       console.error('Analysis error:', error);
