@@ -28,6 +28,8 @@ import { ArrowLeft, Sparkles, Loader2, Zap } from "lucide-react";
 import { sanitizeAiText } from "@/lib/utils";
 import { ImageViewer } from "@/components/ImageViewer";
 import { CompactScoreCard } from "@/components/CompactScoreCard";
+import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
+import { generateAnalyticalBlocks } from "@/lib/utils";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -1005,6 +1007,34 @@ const Upload = () => {
                       }
                     </p>
                   </div>
+
+                  {/* 🎯 NEW: Analytical Blocks Display */}
+                  {adviceCombinations && adviceCombinations.length > 0 && result && (
+                    <div className="mb-6">
+                      <AnalyticalBlocksDisplay
+                        blocks={generateAnalyticalBlocks(
+                          adviceCombinations,
+                          {
+                            preservation: 0.4,
+                            aesthetic: 0.25,
+                            technical: 0.2,
+                            theme: 0.15
+                          },
+                          category,
+                          subCategory,
+                          derivatives[0],
+                          result.auto_chosen_mode || enhancementMode,
+                          {
+                            theme: result.theme_relevance,
+                            technical: result.technical_quality,
+                            aesthetic: result.aesthetic_appeal,
+                            preservation: result.identity_preservation,
+                            final: result.final_score || result.score
+                          }
+                        )}
+                      />
+                    </div>
+                  )}
 
                   {/* Affichage des stratégies dynamiques */}
                   {loadingStrategies ? (

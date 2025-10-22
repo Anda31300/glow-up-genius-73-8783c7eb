@@ -237,6 +237,13 @@ export const translations = {
       tabOverview: 'Overview',
       tabCombis: '4 Combinations',
       tabDetails: 'Details',
+      iterationContext: {
+        title: 'Iteration Context',
+        subtitle: 'Learning from your choice',
+        learned: 'What we learned:',
+        strategy: 'Reinforcement strategy:',
+        currentScore: 'Current score',
+      },
       errors: {
         enhancementFailed: 'Enhancement failed',
         analysisFailed: 'Analysis failed',
@@ -399,6 +406,16 @@ export const translations = {
         technical: 'Tech',
         aesthetic: 'Esth',
         preservation: 'Prsrv',
+      },
+    },
+    analysis: {
+      blocks: {
+        title: '4 Analytical Combinations',
+        description: 'Each combination targets specific improvements',
+        rationale: 'Why this combination?',
+        decisionLogic: 'Decision Logic',
+        currentScores: 'Current Scores',
+        improvements: 'Targeted Improvements',
       },
     },
   },
@@ -623,6 +640,13 @@ export const translations = {
       tabCombis: '4 Combinaisons',
       tabDetails: 'Détails',
       perfectScore: 'Score parfait atteint !',
+      iterationContext: {
+        title: 'Contexte de l\'Itération',
+        subtitle: 'Apprenant de votre choix',
+        learned: 'Ce que nous avons appris :',
+        strategy: 'Stratégie de renforcement :',
+        currentScore: 'Score actuel',
+      },
       errors: {
         enhancementFailed: 'Échec de l\'amélioration',
         analysisFailed: 'Échec de l\'analyse',
@@ -788,6 +812,16 @@ export const translations = {
         technical: 'Tech',
         aesthetic: 'Esth',
         preservation: 'Prsrv',
+      },
+    },
+    analysis: {
+      blocks: {
+        title: '4 Combinaisons Analytiques',
+        description: 'Chaque combinaison cible des améliorations spécifiques',
+        rationale: 'Pourquoi cette combinaison ?',
+        decisionLogic: 'Logique de Décision',
+        currentScores: 'Scores Actuels',
+        improvements: 'Améliorations Ciblées',
       },
     },
   },

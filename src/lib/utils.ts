@@ -76,3 +76,122 @@ export function formatSummary(summary: string | undefined | null): {
   
   return { points, explanation };
 }
+
+/**
+ * AnalyticalBlock: Rich analytical data for each variant combination
+ */
+export interface AnalyticalBlock {
+  combinationIndex: number;
+  primaryFocus: string;
+  label: string;
+  // Decision logic
+  category: string;
+  subCategory: string;
+  derivative?: string;
+  intensityMode: string;
+  weightDistribution: {
+    preservation: number;
+    aesthetic: number;
+    technical: number;
+    theme: number;
+  };
+  // Scores context
+  currentScores: {
+    theme: number;
+    technical: number;
+    aesthetic: number;
+    preservation: number;
+    final: number;
+  };
+  // Refinement rationale
+  targetedImprovements: {
+    aspect: string;
+    reasoning: string;
+    expectedChange: string;
+  }[];
+  // Summary
+  overallRationale: string;
+}
+
+/**
+ * Generate analytical blocks from advice combinations
+ */
+export function generateAnalyticalBlocks(
+  adviceCombinations: any[],
+  contextualWeights: { preservation: number; aesthetic: number; technical: number; theme: number },
+  category: string,
+  subCategory: string,
+  derivative: string | undefined,
+  intensityMode: string,
+  currentScores: any
+): AnalyticalBlock[] {
+  return adviceCombinations.map((combo, idx) => ({
+    combinationIndex: idx,
+    primaryFocus: combo.aspect,
+    label: combo.label,
+    // Decision logic
+    category,
+    subCategory,
+    derivative,
+    intensityMode,
+    weightDistribution: contextualWeights,
+    // Scores context
+    currentScores,
+    // Refinement rationale
+    targetedImprovements: [{
+      aspect: combo.aspect,
+      reasoning: combo.description,
+      expectedChange: combo.estimatedImpact
+    }],
+    // Summary
+    overallRationale: `Cette combinaison cible ${combo.label} pour améliorer ${combo.estimatedImpact.split(', ').map((s: string) => s.trim()).join(' et ')}.`
+  }));
+}
+
+/**
+ * CoherenceCheck: Validation for text ↔ score ↔ metadata coherence
+ */
+export interface CoherenceCheck {
+  isCoherent: boolean;
+  warnings: string[];
+  metadata: {
+    lpips?: number;
+    deltaScore: number;
+    expectedImpact: string;
+  };
+}
+
+/**
+ * Validate coherence between strategy predictions and actual results
+ */
+export function validateCoherence(
+  strategy: any,
+  actualScore: number,
+  previousScore: number,
+  lpips?: number
+): CoherenceCheck {
+  const warnings: string[] = [];
+  const deltaScore = actualScore - previousScore;
+  const expectedImpact = strategy.estimatedImpact || '+0.5';
+  
+  // Parse expected impact (e.g., "+0.8 aesthetic, +0.3 technical")
+  const expectedGain = parseFloat(expectedImpact.match(/\+(\d+\.\d+)/)?.[1] || '0');
+  
+  // Check if actual gain matches expected
+  if (Math.abs(deltaScore - expectedGain) > 0.5) {
+    warnings.push(`Score gain (${deltaScore.toFixed(1)}) differs from expected (${expectedGain.toFixed(1)})`);
+  }
+  
+  // Check LPIPS coherence
+  if (lpips !== undefined) {
+    if (lpips < 0.05 && deltaScore > 0.3) {
+      warnings.push(`High score gain (+${deltaScore.toFixed(1)}) but low LPIPS (${lpips.toFixed(2)}) - image might be too similar`);
+    }
+  }
+  
+  return {
+    isCoherent: warnings.length === 0,
+    warnings,
+    metadata: { lpips, deltaScore, expectedImpact }
+  };
+}

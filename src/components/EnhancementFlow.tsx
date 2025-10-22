@@ -37,6 +37,7 @@ import { EnhancementModeDialog } from "./EnhancementModeDialog";
 import { SuccessConfirmationDialog } from "./SuccessConfirmationDialog";
 import { IterationProgressFlow } from "./IterationProgressFlow";
 import { ReinforcementInfoCard } from "./ReinforcementInfoCard";
+import { IterationExplanation } from "./IterationExplanation";
 
 // IMPORTANT: Always use the translation system (t() function) for all user-facing text!
 // Never hardcode strings directly in JSX. Add translations to src/lib/translations.ts first.
@@ -2013,6 +2014,19 @@ export const EnhancementFlow = ({
                 selectedStrategy={selectedStrategy}
               />
             </>
+          )}
+          
+          {/* 🎯 NEW: Iteration Explanation (N+1 Context) */}
+          {iterationCount > 0 && selectedImage && currentStrategies.length > 0 && (
+            <IterationExplanation
+              iterationCount={iterationCount}
+              selectedRecipe={currentStrategies[0]}
+              reinforcementInfo={{
+                primaryAxis: currentStrategies[0]?.primaryAxis || 'improvements',
+                priorityGoals: currentIterationFocus.filter(g => g.priority === 'critical' || g.priority === 'high')
+              }}
+              currentScore={currentScore}
+            />
           )}
           
           {currentIterationFocus && currentIterationFocus.length > 0 && (
