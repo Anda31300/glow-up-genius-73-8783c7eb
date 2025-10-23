@@ -137,6 +137,15 @@ export const EnhancementFlow = ({
   const [isBreakthroughMode, setIsBreakthroughMode] = useState(false); // 🚀 Track breakthrough mode for scoring
   const [plateauCount, setPlateauCount] = useState(0); // Compteur de stagnation
   
+  // 🎯 STABILITY SYSTEM STATE
+  const [highChangeBase, setHighChangeBase] = useState(false);
+  const [baselineScore, setBaselineScore] = useState(originalScore);
+  const [conservativeRetryUsed, setConservativeRetryUsed] = useState(false);
+  const [intensityCorrection, setIntensityCorrection] = useState(1.0);
+  const [preservationCorrection, setPreservationCorrection] = useState(0);
+  const [stableStateProfile, setStableStateProfile] = useState<any>(null);
+  const [microRecalibrationPulse, setMicroRecalibrationPulse] = useState(false);
+  
   // New states for enhancement mode system
   const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(
     initialEnhancementMode === 'auto' ? null : (initialEnhancementMode || null)
@@ -1235,6 +1244,50 @@ export const EnhancementFlow = ({
 
     console.log(`📊 Score evaluation (pre-calculated): improved=${scoreImproved}, stagnated=${scoreStagnated}, newScore=${newScore.toFixed(1)}, currentScore=${currentScore.toFixed(1)}`);
 
+    // 🎯 MONOTONIC ACCEPTANCE RULE
+    const REGRESSION_THRESHOLD = 0.02;
+    if (safeNewScore < safeCurrentScore - REGRESSION_THRESHOLD) {
+      console.log(`[Stability] ⚠️ Score regression detected: ${safeNewScore.toFixed(2)} < ${safeCurrentScore.toFixed(2)}`);
+      
+      // Log regression event
+      import('@/lib/utils').then(({ logStabilityEvent }) => {
+        logStabilityEvent({
+          iterationId: iterationCount,
+          baseId: historyId,
+          lpips: preCalculatedScores.perceptual_similarity ?? null,
+          deltaScore: safeNewScore - safeCurrentScore,
+          intensity: intensityCorrection,
+          preservation: preservationCorrection,
+          seed: null,
+          mode: enhancementMode || 'balanced',
+          decision: 'rejected',
+          outputScore: safeNewScore,
+          timestamp: new Date().toISOString()
+        });
+      });
+      
+      if (!conservativeRetryUsed && iterationCount > 0) {
+        setConservativeRetryUsed(true);
+        toast.warning(
+          language === 'fr'
+            ? 'Régression détectée. Réessai en mode conservateur...'
+            : 'Regression detected. Retrying in conservative mode...',
+          { duration: 3000 }
+        );
+        // Trigger regeneration (handled in generation step)
+        return;
+      }
+      
+      // Block selection if still regressing
+      toast.info(
+        language === 'fr'
+          ? 'Variante actuelle maintenue (pas de régression autorisée)'
+          : 'Current variant maintained (no regression allowed)',
+        { duration: 3000 }
+      );
+      return;
+    }
+
     if (!scoreImproved && !scoreStagnated) {
       console.log("⚠️ Score decreased. Showing regression dialog...");
       
@@ -1251,6 +1304,41 @@ export const EnhancementFlow = ({
     }
 
       const newIteration = iterationCount + 1;
+      
+      // 🎯 ADAPTIVE REFINEMENT MODE DETECTION
+      if (iterationCount === 0) {
+        const deltaScore = safeNewScore - originalScore;
+        
+        if (deltaScore >= 1.5) {
+          console.log(`[Stability] 🚀 HIGH-CHANGE BASE detected: Δscore = ${deltaScore.toFixed(2)}`);
+          setHighChangeBase(true);
+          setBaselineScore(safeNewScore);
+          
+          toast.success(
+            language === 'fr'
+              ? `Amélioration majeure détectée (+${deltaScore.toFixed(1)})! Mode raffinement progressif activé.`
+              : `Major improvement detected (+${deltaScore.toFixed(1)})! Progressive refinement mode activated.`,
+            { duration: 4000 }
+          );
+        }
+      }
+      
+      // Log acceptance event
+      import('@/lib/utils').then(({ logStabilityEvent }) => {
+        logStabilityEvent({
+          iterationId: iterationCount,
+          baseId: historyId,
+          lpips: preCalculatedScores.perceptual_similarity ?? null,
+          deltaScore: safeNewScore - safeCurrentScore,
+          intensity: intensityCorrection,
+          preservation: preservationCorrection,
+          seed: null,
+          mode: enhancementMode || 'balanced',
+          decision: 'accepted',
+          outputScore: safeNewScore,
+          timestamp: new Date().toISOString()
+        });
+      });
 
       // 🎯 P0-1: SAVE SELECTED RECIPE to database
       const strategy = currentStrategies?.[variantIndex];
@@ -1311,6 +1399,42 @@ export const EnhancementFlow = ({
       const newIterationScores = [...iterationScores, newScore];
       setIterationScores(newIterationScores);
       
+      // 🎯 PREDICTIVE LEARNING FEEDBACK - Convergence Detection
+      const recentDeltas = newIterationScores.slice(-3).map((score, idx, arr) => 
+        idx > 0 ? score - arr[idx - 1] : 0
+      ).slice(1);
+
+      if (recentDeltas.length === 3 && recentDeltas.every(d => Math.abs(d) < 0.05)) {
+        const avgLPIPS = Array.from(variantScores.values())
+          .map(s => s?.perceptual_similarity ?? 0)
+          .reduce((sum, v) => sum + v, 0) / Math.max(variantScores.size, 1);
+        
+        if (avgLPIPS < 0.1) {
+          console.log('[Stability] 🔒 STABLE STATE PROFILE detected - locking parameters');
+          
+          setStableStateProfile({
+            intensity: intensityCorrection,
+            preservation: preservationCorrection,
+            mode: enhancementMode,
+            lockedAt: new Date().toISOString()
+          });
+          
+          toast.success(
+            language === 'fr'
+              ? 'État stable atteint - paramètres optimaux verrouillés'
+              : 'Stable state reached - optimal parameters locked',
+            { duration: 3000 }
+          );
+        }
+      }
+
+      // Check for divergence after stable state
+      if (stableStateProfile && Math.abs(safeNewScore - safeCurrentScore) > 0.2) {
+        console.log('[Stability] ⚠️ Divergence after stable state - applying micro-recalibration pulse');
+        setMicroRecalibrationPulse(true);
+        setTimeout(() => setMicroRecalibrationPulse(false), 5000);
+      }
+      
       console.log('[EnhancementFlow] 📊 Score update:', {
         previous: currentScore,
         new: newScore,
@@ -1319,12 +1443,17 @@ export const EnhancementFlow = ({
         technical: newTechnical,
         aesthetic: newAesthetic,
         preservation: newPreservation,
-        iterationCount: newIteration
+        iterationCount: newIteration,
+        highChangeBase,
+        stableState: !!stableStateProfile
       });
       
       // Réinitialiser les images améliorées et scores
       setEnhancedImages([]);
       setVariantScores(new Map());
+      
+      // Reset conservative retry flag for next iteration
+      setConservativeRetryUsed(false);
       
       // 🎯 PHASE 1: Force "Vue d'ensemble" tab after selection
       setActiveTab("overview");

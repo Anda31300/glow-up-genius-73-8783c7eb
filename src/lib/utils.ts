@@ -106,6 +106,7 @@ export interface AnalyticalBlock {
   // Refinement rationale
   targetedImprovements: {
     aspect: string;
+    label?: string;  // 🎯 Optional label for human-readable display
     reasoning: string;
     expectedChange: string;
   }[];
@@ -140,6 +141,7 @@ export function generateAnalyticalBlocks(
     // Refinement rationale
     targetedImprovements: [{
       aspect: combo.aspect,
+      label: combo.label,  // 🎯 Add label for display
       reasoning: combo.description,
       expectedChange: combo.estimatedImpact
     }],
@@ -194,4 +196,101 @@ export function validateCoherence(
     warnings,
     metadata: { lpips, deltaScore, expectedImpact }
   };
+}
+
+// ============= ITERATIVE STABILITY SYSTEM =============
+
+export interface ModeCalibration {
+  lpipsTarget: number;
+  deltaScoreTolerance: number;
+  preservationWeight: number;
+  intensityFactor: number;
+}
+
+const MODE_CALIBRATIONS: Record<string, ModeCalibration> = {
+  subtle: {
+    lpipsTarget: 0.08,
+    deltaScoreTolerance: 0.01,
+    preservationWeight: 0.20,
+    intensityFactor: 0.8
+  },
+  balanced: {
+    lpipsTarget: 0.10,
+    deltaScoreTolerance: 0.02,
+    preservationWeight: 0.10,
+    intensityFactor: 1.0
+  },
+  intense: {
+    lpipsTarget: 0.14,
+    deltaScoreTolerance: 0.03,
+    preservationWeight: 0.05,
+    intensityFactor: 1.3
+  }
+};
+
+export function getModeCalibration(mode: string): ModeCalibration {
+  return MODE_CALIBRATIONS[mode] || MODE_CALIBRATIONS.balanced;
+}
+
+export function detectCalibrationDrift(
+  mode: string,
+  actualLPIPS: number,
+  actualDeltaScore: number,
+  expectedLPIPS: number,
+  expectedDeltaScore: number
+): { needsRecalibration: boolean; reason: string; adjustments: any } {
+  const calibration = getModeCalibration(mode);
+  
+  const lpipsDrift = Math.abs(actualLPIPS - expectedLPIPS);
+  const scoreDrift = Math.abs(actualDeltaScore - expectedDeltaScore);
+  
+  if (lpipsDrift > calibration.lpipsTarget * 1.2 || scoreDrift > calibration.deltaScoreTolerance * 2) {
+    return {
+      needsRecalibration: true,
+      reason: `LPIPS drift: ${lpipsDrift.toFixed(3)}, Score drift: ${scoreDrift.toFixed(3)}`,
+      adjustments: {
+        intensityCorrection: 1 - (lpipsDrift * 0.5),
+        preservationCorrection: scoreDrift * 0.1
+      }
+    };
+  }
+  
+  return { needsRecalibration: false, reason: 'Within tolerance', adjustments: null };
+}
+
+export interface StabilityLogEntry {
+  iterationId: number;
+  baseId: string;
+  lpips: number | null;
+  deltaScore: number;
+  intensity: number;
+  preservation: number;
+  seed: number | null;
+  mode: string;
+  decision: 'accepted' | 'rejected' | 'conservative_retry';
+  outputScore: number;
+  timestamp: string;
+}
+
+export function logStabilityEvent(entry: StabilityLogEntry) {
+  const existingLogs = JSON.parse(localStorage.getItem('stability_logs') || '[]');
+  existingLogs.push(entry);
+  
+  // Keep last 100 entries
+  if (existingLogs.length > 100) {
+    existingLogs.shift();
+  }
+  
+  localStorage.setItem('stability_logs', JSON.stringify(existingLogs));
+  console.log('[Stability Log]', entry);
+}
+
+export function getStabilityLogs(): StabilityLogEntry[] {
+  return JSON.parse(localStorage.getItem('stability_logs') || '[]');
+}
+
+export function calculateRegressionRate(): number {
+  const logs = getStabilityLogs();
+  const rejected = logs.filter(l => l.decision === 'rejected').length;
+  return logs.length > 0 ? (rejected / logs.length) * 100 : 0;
 }

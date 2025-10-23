@@ -42,7 +42,13 @@ serve(async (req) => {
       isBreakthroughMode,
       precomputedStrategies,
       iterationCount,  // 🎯 NEW: Phase tracking
-      isOneShotMode    // 🎯 NEW: One-shot intense mode
+      isOneShotMode,   // 🎯 NEW: One-shot intense mode
+      // 🎯 STABILITY PARAMETERS
+      highChangeBase,
+      isConservativeMode,
+      intensityCorrection,
+      preservationCorrection,
+      microRecalibrationPulse
     } = body;
     
     // ✅ SECURITY: Validate iterationCount is a valid number
@@ -374,8 +380,9 @@ serve(async (req) => {
       retries: number,
       isRetry: boolean,
       startTime: number,
-      variantIndex?: number
-    ): Promise<{ imageUrl: string; model: string; name: string } | null> => {
+      variantIndex?: number,
+      seed?: number  // 🎯 NEW: Optional deterministic seed
+    ): Promise<{ imageUrl: string; model: string; name: string; seed?: number } | null> => {
       try {
         console.log(`[Attempt ${attemptNumber}${isRetry ? ' RETRY' : ''}] Calling Lovable AI (${model})...`);
         
@@ -397,7 +404,9 @@ serve(async (req) => {
           ]
         }
       ],
-      modalities: ["image", "text"]
+      modalities: ["image", "text"],
+      // 🎯 Add seed if provided (for stability)
+      ...(seed !== undefined && { seed })
     };
 
         const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -435,7 +444,8 @@ serve(async (req) => {
         return {
           imageUrl: generatedImageUrl,
           model: 'nano_banana',
-          name: `variant_${attemptNumber}_${Date.now()}.png`
+          name: `variant_${attemptNumber}_${Date.now()}.png`,
+          seed
         };
 
       } catch (error) {

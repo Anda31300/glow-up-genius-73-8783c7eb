@@ -1014,7 +1014,7 @@ const Upload = () => {
                       <AnalyticalBlocksDisplay
                         blocks={generateAnalyticalBlocks(
                           adviceCombinations,
-                          result.contextualWeights || {
+                          (result as any).contextualWeights || {
                             preservation: 0.4,
                             aesthetic: 0.25,
                             technical: 0.2,

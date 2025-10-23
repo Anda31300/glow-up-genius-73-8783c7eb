@@ -90,25 +90,88 @@ export function generateNaturalPrompt(
   const phaseConfig = getPhaseCalibration(iterationCount);
   console.log(`[NaturalPrompt] Phase ${phaseConfig.phase} calibration:`, phaseConfig);
   
+  // 🎯 DYNAMIC INTENSITY SCHEDULER
+  const adaptiveIntensityMultiplier = (
+    lpipsValue: number | undefined,
+    currentScore: number | undefined,
+    originalScore: number | undefined
+  ): number => {
+    if (!currentScore || !originalScore) return 1.0;
+    
+    const deltaScore = currentScore - originalScore;
+    
+    // If large initial jump detected, reduce intensity
+    if (deltaScore >= 1.5 && iterationCount > 0) {
+      const lpipsAdjustment = lpipsValue ? (1 - lpipsValue * 0.6) : 0.85;
+      const progressAdjustment = Math.max(0.6, 1 - (deltaScore * 0.05));
+      
+      console.log(`[Stability] 📉 Adaptive intensity: LPIPS adj=${lpipsAdjustment.toFixed(2)}, Progress adj=${progressAdjustment.toFixed(2)}`);
+      
+      return lpipsAdjustment * progressAdjustment;
+    }
+    
+    return 1.0;
+  };
+  
+  // 🎯 DYNAMIC PRESERVATION BOOST
+  const preservationBoost = (
+    deltaScore: number | undefined,
+    iterationCount: number
+  ): number => {
+    if (!deltaScore || deltaScore < 1.5 || iterationCount === 0) return 0;
+    return deltaScore * 0.1; // +10% preservation per +1.0 score gain
+  };
+  
+  const deltaScore = context.currentScore && context.originalScore 
+    ? context.currentScore - context.originalScore 
+    : 0;
+  
+  const dynamicPreservationBoost = preservationBoost(deltaScore, iterationCount) + (context.preservationCorrection || 0);
+  
   // Mode multiplier: Intense = plus créatif (0.65), Balanced/Subtle = standard (1.0)
   const modeMultiplier = modeApplied === 'intense' ? 0.65 : 1.0;
   
   // Phase-aware variant adjustment
-  // Phase 1 (4 variants): variantIndex 0 = safe (+20%), 1-3 = exploratory (-15%)
-  // Phases 2-3 (2 variants): variantIndex 0 = safe (+20%), 1 = exploratory (-15%)
   const isExploratory = variantIndex > 0;
   const variantMultiplier = isExploratory ? 0.85 : 1.2;
   
-  // Apply phase preservation base
-  const adjustedPreservation = phaseConfig.preservationBase * variantMultiplier * modeMultiplier;
+  // Apply phase preservation base with dynamic boost
+  const adjustedPreservation = (phaseConfig.preservationBase + dynamicPreservationBoost) * variantMultiplier * modeMultiplier;
   
-  // Apply phase intensity range
+  // Apply phase intensity range with adaptive multiplier
   const [minIntensity, maxIntensity] = phaseConfig.intensityRange;
-  const intensityFactor = modeApplied === 'intense' ? maxIntensity : 
+  const baseIntensityFactor = modeApplied === 'intense' ? maxIntensity : 
                         modeApplied === 'subtle' ? minIntensity : 
                         (minIntensity + maxIntensity) / 2;
   
-  console.log(`[naturalPromptGenerator] Phase ${phaseConfig.phase}/3, Variant ${variantIndex + 1}: Preservation ${(adjustedPreservation * 100).toFixed(0)}%, Intensity ${(intensityFactor * 100).toFixed(0)}% (${isExploratory ? 'EXPLORATORY' : 'SAFE'})`);
+  const adaptiveMultiplier = adaptiveIntensityMultiplier(
+    context.lpipsValue, 
+    context.currentScore, 
+    context.originalScore
+  );
+  
+  const adaptiveMultiplier = (() => {
+    const lpipsValue = context.lpipsValue;
+    const currentScore = context.currentScore;
+    const originalScore = context.originalScore;
+    
+    if (!currentScore || !originalScore) return 1.0;
+    
+    const delta = currentScore - originalScore;
+    
+    if (delta >= 1.5 && iterationCount > 0) {
+      const lpipsAdjustment = lpipsValue ? (1 - lpipsValue * 0.6) : 0.85;
+      const progressAdjustment = Math.max(0.6, 1 - (delta * 0.05));
+      console.log(`[Stability] 📉 Adaptive intensity: LPIPS adj=${lpipsAdjustment.toFixed(2)}, Progress adj=${progressAdjustment.toFixed(2)}`);
+      return lpipsAdjustment * progressAdjustment;
+    }
+    return 1.0;
+  })();
+  
+  const intensityCorrection = context.intensityCorrection || 1.0;
+  const intensityFactor = baseIntensityFactor * adaptiveMultiplier * intensityCorrection;
+  
+  console.log(`[naturalPromptGenerator] Phase ${phaseConfig.phase}/3, Variant ${variantIndex + 1}: Preservation ${(adjustedPreservation * 100).toFixed(0)}% (boost: +${(dynamicPreservationBoost * 100).toFixed(0)}%), Intensity ${(intensityFactor * 100).toFixed(0)}% (${isExploratory ? 'EXPLORATORY' : 'SAFE'})`);
   
   // Build natural language instructions based on intensity distribution
   const instructions: string[] = [];
@@ -171,9 +234,41 @@ CONTRAINTES:
 - Esthétique: ${(recipe.weightDistribution.aesthetic * 100).toFixed(0)}% priorité
 - Phase: ${phaseConfig.phase}/3 - ${phaseLabel}
 
-IMPORTANT: Applique EXACTEMENT les instructions ci-dessus sans dévier. Ne fais PAS d'autres modifications que celles listées.`;
+**Résultat attendu:**
+${recipe.description}
+
+Quality requirements:
+- High-resolution rendering`;
+
+  let finalPrompt = prompt;
+
+  if (iterationCount > 0 && context.highChangeBase) {
+    finalPrompt += `
+
+**STRUCTURAL PRESERVATION (Critical):**
+- Preserve main subject geometry 100%
+- Maintain core lighting and colors
+- Focus on technical refinement only
+- Subtle improvements: micro-details, clarity, polish
+Goal: ${context.targetScore ? `${context.targetScore.toFixed(1)}/10` : 'progressive improvement'} | Current: ${context.currentScore ? context.currentScore.toFixed(1) : 'N/A'}/10`;
+    console.log('[Stability] 🛡️ Prompt stabilization applied');
+  }
+
+  if (context.isConservativeMode) {
+    finalPrompt += `
+
+**CONSERVATIVE MODE:**
+- Micro-contrast enhancement (+5-10%)
+- Detail sharpening (edges only, +10%)
+- NO structural transformations`;
+    console.log('[Stability] 🛡️ Conservative mode applied');
+  }
+
+  finalPrompt += `
+
+IMPORTANT: Applique EXACTEMENT les instructions ci-dessus sans dévier.`;
   
-  return prompt;
+  return finalPrompt;
 }
 
 /**
