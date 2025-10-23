@@ -86,7 +86,7 @@ export const AnalyticalBlocksDisplay = ({ blocks }: AnalyticalBlocksDisplayProps
                       <div key={i} className="p-2 bg-muted/50 rounded-md text-sm space-y-1">
                         <div className="flex items-center gap-2">
                           <Target className="w-3 h-3" />
-                          <span className="font-medium">{imp.aspect}</span>
+                          <span className="font-medium">{imp.label || imp.aspect}</span>
                         </div>
                         <p className="text-muted-foreground">{imp.reasoning}</p>
                         <Badge variant="outline" className="text-xs">{imp.expectedChange}</Badge>

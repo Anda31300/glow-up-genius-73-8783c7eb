@@ -2247,51 +2247,6 @@ export const EnhancementFlow = ({
                       />
                     </div>
                   )}
-                  
-                  {/* Afficher les stratégies en dessous */}
-                  {currentStrategies.length > 0 && (
-                    <div className="space-y-4 mt-6">
-                      <Card className="p-4 bg-muted/50">
-                        <p className="text-sm text-muted-foreground">
-                          Après analyse de <strong>votre</strong> photo, 4 combinaisons ont été créées automatiquement pour explorer des pistes distinctes adaptées à votre cas.
-                        </p>
-                      </Card>
-                      {currentStrategies.map((strategy: any, idx: number) => (
-                        <Card key={idx} className="p-4 space-y-2 border-l-4" style={{ borderLeftColor: idx === 0 ? 'hsl(var(--primary))' : idx === 1 ? 'hsl(var(--secondary))' : idx === 2 ? 'hsl(var(--accent))' : 'hsl(var(--muted))' }}>
-                          <div className="flex items-start justify-between">
-                            <div className="space-y-1 flex-1">
-                              <h4 className="text-sm font-semibold flex items-center gap-2">
-                                <span className="text-lg">{['🎨', '✨', '🌟', '💫'][idx]}</span>
-                                {language === 'fr' ? `Stratégie ${strategy.strategyIndex || idx + 1}` : `Strategy ${strategy.strategyIndex || idx + 1}`}: {strategy.strategyName || strategy.name || `Combinaison ${idx + 1}`}
-                              </h4>
-                              <p className="text-xs text-muted-foreground">
-                                {strategy.improvementApproach || strategy.approach || 
-                                  (strategy.coherentPrompt ? strategy.coherentPrompt.substring(0, 100) + '...' : 'Amélioration ciblée')}
-                              </p>
-                            </div>
-                          </div>
-                          
-                          {/* ✅ Display ALL aspects (not limited to 4) */}
-                          <div className="flex flex-wrap gap-1.5 mt-2">
-                            {(strategy.combinedAspects || strategy.aspects || []).map((aspect: any, aspectIdx: number) => {
-                              const aspectName = typeof aspect === 'string' 
-                                ? aspect 
-                                : (aspect.aspect || aspect.name || 'enhancement');
-                              
-                              return (
-                                <span 
-                                  key={aspectIdx}
-                                  className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary border border-primary/20"
-                                >
-                                  {aspectName}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
                 </div>
               ) : iterationCount > 0 ? (
                 <IterationProgressFlow 

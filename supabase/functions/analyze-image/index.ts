@@ -1282,6 +1282,7 @@ Respond in ${language || 'English'} with a JSON object:
         original_score: existingSeries?.original_score || null, // 🎯 NEW: Original score from series
         adjusted_for_consistency: adjustedForConsistency, // 🎯 NEW: Consistency flag
         locked_weights: lockedWeights, // 🎯 NEW: Show locked weights if applicable
+        contextualWeights: contextualWeights, // 🎯 NEW: Real weights for explanations
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

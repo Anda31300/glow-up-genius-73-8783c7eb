@@ -448,7 +448,7 @@ const Upload = () => {
         if (pending) historyId = pending.id;
       }
       
-      setResult({ ...data, historyId });
+      setResult({ ...data, historyId, contextualWeights: data.contextualWeights });
       setAdviceCombinations(data.advice_combinations || []);
       setSuggestedMode(data.suggestedMode || null);
       
@@ -1014,7 +1014,7 @@ const Upload = () => {
                       <AnalyticalBlocksDisplay
                         blocks={generateAnalyticalBlocks(
                           adviceCombinations,
-                          {
+                          result.contextualWeights || {
                             preservation: 0.4,
                             aesthetic: 0.25,
                             technical: 0.2,
@@ -1041,59 +1041,9 @@ const Upload = () => {
                     <div className="flex items-center justify-center py-8">
                       <Loader2 className="w-8 h-8 animate-spin text-primary" />
                     </div>
-                  ) : dynamicStrategies && dynamicStrategies.length > 0 ? (
-                    <div className="space-y-4">
-                      {dynamicStrategies.map((strategy: any, idx: number) => (
-                        <Card key={idx} className="p-4 bg-card/50 hover:bg-card/80 transition-colors">
-                          <div className="flex items-start gap-3">
-                            <div className="bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold text-primary">
-                              {strategy.strategyIndex || idx + 1}
-                            </div>
-                            <div className="flex-1">
-                              <h4 className="font-semibold text-base mb-1">
-                                {strategy.strategyName || `${language === 'fr' ? 'Stratégie' : 'Strategy'} ${idx + 1}`}
-                              </h4>
-                              <p className="text-sm text-muted-foreground mb-2">
-                                {strategy.improvementApproach || strategy.description || 'Amélioration ciblée'}
-                              </p>
-                              {strategy.combinedAspects && strategy.combinedAspects.length > 0 && (
-                                <div className="flex flex-wrap gap-1 mt-2">
-                                  {strategy.combinedAspects.slice(0, 3).map((aspect: any, i: number) => (
-                                    <span key={i} className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-full">
-                                      {typeof aspect === 'string' ? aspect : aspect.aspect || 'enhancement'}
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  ) : adviceCombinations && adviceCombinations.length > 0 ? (
-                    <div className="space-y-4">
-                      {adviceCombinations.map((combo: any, idx: number) => (
-                        <Card key={idx} className="p-4 bg-card/50 hover:bg-card/80 transition-colors">
-                          <div className="flex items-start gap-3">
-                            <div className="bg-primary/20 rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold text-primary">
-                              {idx + 1}
-                            </div>
-                            <div className="flex-1">
-                              <h4 className="font-semibold text-base mb-1">{combo.label}</h4>
-                              <p className="text-sm text-muted-foreground mb-2">{combo.description}</p>
-                              {combo.estimatedImpact && (
-                                <p className="text-xs text-primary font-medium">
-                                  {language === 'fr' ? 'Impact estimé : ' : 'Estimated impact: '}{combo.estimatedImpact}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
                   ) : (
                     <div className="text-center py-8 text-muted-foreground">
-                      <p>{language === 'fr' ? 'Aucune combinaison disponible' : 'No combinations available'}</p>
+                      <p>{language === 'fr' ? 'Combinaisons affichées ci-dessus' : 'Combinations displayed above'}</p>
                     </div>
                    )}
 
