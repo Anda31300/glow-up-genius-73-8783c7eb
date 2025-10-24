@@ -78,7 +78,15 @@ export function generateNaturalPrompt(
     category: string;
     subCategory: string;
     language: string;
-    renderMode?: 'creative' | 'faithful';  // ✅ PHASE 2: Ajouter renderMode
+    renderMode?: 'creative' | 'faithful';
+    lpipsValue?: number;
+    currentScore?: number;
+    originalScore?: number;
+    preservationCorrection?: number;
+    intensityCorrection?: number;
+    highChangeBase?: boolean;
+    targetScore?: number;
+    isConservativeMode?: boolean;
   },
   mode: 'subtle' | 'balanced' | 'intense' = 'balanced',
   variantIndex: number = 0,
@@ -149,24 +157,6 @@ export function generateNaturalPrompt(
     context.currentScore, 
     context.originalScore
   );
-  
-  const adaptiveMultiplier = (() => {
-    const lpipsValue = context.lpipsValue;
-    const currentScore = context.currentScore;
-    const originalScore = context.originalScore;
-    
-    if (!currentScore || !originalScore) return 1.0;
-    
-    const delta = currentScore - originalScore;
-    
-    if (delta >= 1.5 && iterationCount > 0) {
-      const lpipsAdjustment = lpipsValue ? (1 - lpipsValue * 0.6) : 0.85;
-      const progressAdjustment = Math.max(0.6, 1 - (delta * 0.05));
-      console.log(`[Stability] 📉 Adaptive intensity: LPIPS adj=${lpipsAdjustment.toFixed(2)}, Progress adj=${progressAdjustment.toFixed(2)}`);
-      return lpipsAdjustment * progressAdjustment;
-    }
-    return 1.0;
-  })();
   
   const intensityCorrection = context.intensityCorrection || 1.0;
   const intensityFactor = baseIntensityFactor * adaptiveMultiplier * intensityCorrection;
