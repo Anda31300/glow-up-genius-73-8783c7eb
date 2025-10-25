@@ -1291,9 +1291,14 @@ Respond in ${language || 'English'} with a JSON object:
     console.error('[analyze-image] ❌ UNHANDLED ERROR:', error);
     console.error('[analyze-image] ❌ Stack:', error instanceof Error ? error.stack : 'No stack trace');
     
+    // 🎯 ÉTAPE C: Diagnostics enrichis (utilise les variables disponibles dans le scope)
+    const isNetworkError = error instanceof Error && 
+      (error.message?.includes('fetch') || error.message?.includes('network') || error.message?.includes('timeout'));
+    const isTimeoutError = error instanceof Error && error.message?.includes('timeout');
+    
     // 🆕 PHASE 2.2: Log error diagnostics
     diagnosticData.execution_time_ms = Date.now() - startTime;
-    diagnosticData.error_type = diagnosticData.error_type || 'internal_error';
+    diagnosticData.error_type = isTimeoutError ? 'timeout' : (isNetworkError ? 'network_error' : 'internal_error');
     diagnosticData.error_details = { 
       message: error instanceof Error ? error.message : 'Unknown error',
       stack: error instanceof Error ? error.stack : undefined
@@ -1308,14 +1313,19 @@ Respond in ${language || 'English'} with a JSON object:
       }
     }
     
-     return new Response(
-       JSON.stringify({ 
-         ok: false, 
-         code: 'INTERNAL_ERROR', 
-         message: error instanceof Error ? error.message : 'Internal server error',
-         stack: error instanceof Error ? error.stack : undefined
-       }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    return new Response(
+      JSON.stringify({ 
+        ok: false, 
+        code: isTimeoutError ? 'AI_TIMEOUT' : (isNetworkError ? 'NETWORK' : 'INTERNAL_ERROR'),
+        message: error instanceof Error ? error.message : 'Internal server error',
+        stack: error instanceof Error ? error.stack : undefined,
+        diagnostics_hint: isTimeoutError || isNetworkError ? {
+          timeoutMs: 35000,
+          retries: diagnosticData.retry_count,
+          suggestion: isNetworkError ? 'check_connection_or_retry' : 'retry_later'
+        } : undefined
+      }),
+      { status: isTimeoutError ? 504 : (isNetworkError ? 503 : 500), headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

@@ -878,6 +878,27 @@ export const EnhancementFlow = ({
               
               return; // Stop SSE processing
             } else if (data.type === 'complete') {
+              // 🎯 ÉTAPE B: Gérer early convergence
+              if (data.context?.converged === true) {
+                console.log('[EnhancementFlow] 🎯 Early convergence détectée:', data.context.reason);
+                
+                if (watchdogTimer) clearTimeout(watchdogTimer);
+                if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+                setEnhancing(false);
+                setGenerationProgress(null);
+                
+                toast.success(language === 'fr' 
+                  ? 'Convergence atteinte : tous les objectifs sont optimaux !' 
+                  : 'Convergence reached: all goals are optimal!', {
+                  description: data.context.message || 'Les scores sont stables dans les zones optimales.',
+                  duration: 5000
+                });
+                
+                // Marquer comme done
+                setEnhancementDone(true);
+                return;
+              }
+              
               const tempImages = data.enhancedImages;
               setEnhancedImages(tempImages);
               setAllGeneratedImages(prev => [...prev, ...tempImages]);

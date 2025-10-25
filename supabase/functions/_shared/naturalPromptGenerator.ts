@@ -51,6 +51,72 @@ function getPhaseCalibration(iterationCount: number): PhaseCalibration {
 }
 
 /**
+ * 🎯 ÉTAPE A: HIÉRARCHIE DES MODES ADAPTATIFS
+ * Résout les conflits entre Recovery, High-Change Base, et Breakthrough
+ * Priorité: Recovery > High-Change > Breakthrough > Normal
+ */
+interface ModeHierarchyResult {
+  mode: 'recovery' | 'high-change' | 'breakthrough' | 'normal';
+  preservationAdjustment: number;
+  intensityAdjustment: number;
+  instructions: string;
+}
+
+export function resolveModeHierarchy(context: {
+  isRecoveryMode?: boolean;
+  highChangeBase?: boolean;
+  isBreakthroughMode?: boolean;
+  breakthroughLevel?: 'soft' | 'medium' | 'intense';
+  lastDelta?: number;
+}): ModeHierarchyResult {
+  const { isRecoveryMode, highChangeBase, isBreakthroughMode, breakthroughLevel, lastDelta = 0 } = context;
+  
+  // 🔥 PRIORITÉ 1: Recovery (régression détectée)
+  if (isRecoveryMode || lastDelta < -0.5) {
+    console.log('[ModeHierarchy] 🔥 RECOVERY MODE - Anti-régression activé');
+    return {
+      mode: 'recovery',
+      preservationAdjustment: 1.5,  // Boost préservation
+      intensityAdjustment: 0.6,      // Réduit intensité
+      instructions: 'MODE CONSERVATEUR : Micro-ajustements seulement, préservation 100% du sujet principal.'
+    };
+  }
+  
+  // 🛡️ PRIORITÉ 2: High-Change Base (stabilisation post-saut)
+  if (highChangeBase && !isBreakthroughMode) {
+    const delta = Math.abs(lastDelta);
+    const preservationBoost = Math.min(delta * 0.1, 0.2); // Cap à 0.2
+    console.log('[ModeHierarchy] 🛡️ HIGH-CHANGE BASE - Stabilisation (Δ=${delta.toFixed(2)})');
+    return {
+      mode: 'high-change',
+      preservationAdjustment: preservationBoost,
+      intensityAdjustment: 0.85,
+      instructions: 'MODE STABILISATION : Préserve géométrie et éclairage core, focus refinement technique.'
+    };
+  }
+  
+  // 🚀 PRIORITÉ 3: Breakthrough (créativité contrôlée)
+  if (isBreakthroughMode) {
+    const levelMultiplier = breakthroughLevel === 'intense' ? 1.5 : breakthroughLevel === 'medium' ? 1.2 : 1.0;
+    console.log('[ModeHierarchy] 🚀 BREAKTHROUGH MODE - Niveau: ${breakthroughLevel}');
+    return {
+      mode: 'breakthrough',
+      preservationAdjustment: -0.15 * levelMultiplier, // Réduit préservation
+      intensityAdjustment: 1.2,
+      instructions: 'MODE PERCÉE : Autorise transformations créatives modérées, mais garde identité reconnue.'
+    };
+  }
+  
+  // ⚪ Normal: Pas d'ajustement
+  return {
+    mode: 'normal',
+    preservationAdjustment: 0,
+    intensityAdjustment: 1.0,
+    instructions: ''
+  };
+}
+
+/**
  * Convert a strategy into a natural language prompt
  * that Nano Banana can understand and execute
  * 
@@ -87,6 +153,10 @@ export function generateNaturalPrompt(
     highChangeBase?: boolean;
     targetScore?: number;
     isConservativeMode?: boolean;
+    // 🎯 NEW: Flags pour hiérarchie des modes
+    isRecoveryMode?: boolean;
+    isBreakthroughMode?: boolean;
+    breakthroughLevel?: 'soft' | 'medium' | 'intense';
   },
   mode: 'subtle' | 'balanced' | 'intense' = 'balanced',
   variantIndex: number = 0,
@@ -134,7 +204,18 @@ export function generateNaturalPrompt(
     ? context.currentScore - context.originalScore 
     : 0;
   
-  const dynamicPreservationBoost = preservationBoost(deltaScore, iterationCount) + (context.preservationCorrection || 0);
+  // 🎯 ÉTAPE A: Résoudre la hiérarchie des modes
+  const hierarchyResult = resolveModeHierarchy({
+    isRecoveryMode: context.isRecoveryMode,
+    highChangeBase: context.highChangeBase,
+    isBreakthroughMode: context.isBreakthroughMode,
+    breakthroughLevel: context.breakthroughLevel,
+    lastDelta: deltaScore
+  });
+  
+  console.log(`[naturalPromptGenerator] Hiérarchie résolue: ${hierarchyResult.mode.toUpperCase()}`);
+  
+  const dynamicPreservationBoost = preservationBoost(deltaScore, iterationCount) + (context.preservationCorrection || 0) + hierarchyResult.preservationAdjustment;
   
   // Mode multiplier: Intense = plus créatif (0.65), Balanced/Subtle = standard (1.0)
   const modeMultiplier = modeApplied === 'intense' ? 0.65 : 1.0;
@@ -143,10 +224,10 @@ export function generateNaturalPrompt(
   const isExploratory = variantIndex > 0;
   const variantMultiplier = isExploratory ? 0.85 : 1.2;
   
-  // Apply phase preservation base with dynamic boost
+  // Apply phase preservation base with dynamic boost + hierarchy adjustment
   const adjustedPreservation = (phaseConfig.preservationBase + dynamicPreservationBoost) * variantMultiplier * modeMultiplier;
   
-  // Apply phase intensity range with adaptive multiplier
+  // Apply phase intensity range with adaptive multiplier + hierarchy adjustment
   const [minIntensity, maxIntensity] = phaseConfig.intensityRange;
   const baseIntensityFactor = modeApplied === 'intense' ? maxIntensity : 
                         modeApplied === 'subtle' ? minIntensity : 
@@ -158,7 +239,7 @@ export function generateNaturalPrompt(
     context.originalScore
   );
   
-  const intensityCorrection = context.intensityCorrection || 1.0;
+  const intensityCorrection = (context.intensityCorrection || 1.0) * hierarchyResult.intensityAdjustment;
   const intensityFactor = baseIntensityFactor * adaptiveMultiplier * intensityCorrection;
   
   console.log(`[naturalPromptGenerator] Phase ${phaseConfig.phase}/3, Variant ${variantIndex + 1}: Preservation ${(adjustedPreservation * 100).toFixed(0)}% (boost: +${(dynamicPreservationBoost * 100).toFixed(0)}%), Intensity ${(intensityFactor * 100).toFixed(0)}% (${isExploratory ? 'EXPLORATORY' : 'SAFE'})`);
@@ -192,7 +273,15 @@ export function generateNaturalPrompt(
   
   const phaseLabel = phaseConfig.phase === 1 ? 'Exploration' : phaseConfig.phase === 2 ? 'Reinforcement' : 'Stabilization';
   
-  const prompt = `${intensityLabel} - ${recipe.label} [Phase ${phaseConfig.phase}/3: ${phaseLabel}]
+  // 🎯 ÉTAPE A: Ajouter header de hiérarchie si mode actif
+  const hierarchyHeader = hierarchyResult.mode !== 'normal' 
+    ? `**HIÉRARCHIE ACTIVE : ${hierarchyResult.mode.toUpperCase()}**
+${hierarchyResult.instructions}
+
+` 
+    : '';
+  
+  const prompt = `${hierarchyHeader}${intensityLabel} - ${recipe.label} [Phase ${phaseConfig.phase}/3: ${phaseLabel}]
 
 ${recipe.description}
 
@@ -201,6 +290,7 @@ Phase ${phaseConfig.phase}/3 (${phaseLabel})
 - Preservation: ${(adjustedPreservation * 100).toFixed(0)}% (base: ${(phaseConfig.preservationBase * 100).toFixed(0)}%)
 - Global Intensity: ${(intensityFactor * 100).toFixed(0)}%
 - Variant Type: ${isExploratory ? 'EXPLORATORY' : 'SAFE'}
+- Mode Hierarchy: ${hierarchyResult.mode.toUpperCase()}
 
 **PRESERVATION (${(adjustedPreservation * 100).toFixed(0)}%):**
 ${preservationInstruction}

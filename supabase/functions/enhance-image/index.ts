@@ -197,6 +197,59 @@ serve(async (req) => {
         if (selectedRecipe) {
           console.log('[enhance-image] 📦 Selected recipe retrieved from history:', selectedRecipe);
         }
+        
+        // 🎯 ÉTAPE B: Check early convergence AVANT de générer
+        if (iterationCount > 0 && adaptiveGoals && adaptiveGoals.length > 0) {
+          const allGreenOrBlue = adaptiveGoals.every((g: any) => 
+            g.zone === 'green' || g.zone === 'blue'
+          );
+          
+          // Fetch recent score history for delta stability check
+          const { data: recentHistory } = await supabase
+            .from('history')
+            .select('score_final')
+            .eq('id', historyId)
+            .order('created_at', { ascending: false })
+            .limit(3);
+          
+          if (recentHistory && recentHistory.length >= 2) {
+            const recentDeltas = [];
+            for (let i = 1; i < recentHistory.length; i++) {
+              recentDeltas.push(Math.abs(recentHistory[i-1].score_final - recentHistory[i].score_final));
+            }
+            const isStable = recentDeltas.every(d => d < 0.05);
+            
+            if (allGreenOrBlue && isStable) {
+              console.log('[enhance-image] 🎯 EARLY CONVERGENCE: All goals green/blue + stable deltas');
+              
+              // Emit early convergence via SSE
+              const encoder = new TextEncoder();
+              const stream = new ReadableStream({
+                async start(controller) {
+                  controller.enqueue(encoder.encode(`data: ${JSON.stringify({
+                    type: 'complete',
+                    enhancedImages: [],
+                    context: {
+                      converged: true,
+                      reason: 'stable_state_profile',
+                      message: 'Convergence atteinte : tous les objectifs sont dans les zones optimales avec stabilité confirmée.'
+                    }
+                  })}\n\n`));
+                  controller.close();
+                }
+              });
+              
+              return new Response(stream, {
+                headers: {
+                  ...corsHeaders,
+                  'Content-Type': 'text/event-stream',
+                  'Cache-Control': 'no-cache',
+                  'Connection': 'keep-alive',
+                },
+              });
+            }
+          }
+        }
       }
     }
 

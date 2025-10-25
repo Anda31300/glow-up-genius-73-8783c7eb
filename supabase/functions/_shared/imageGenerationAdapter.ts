@@ -121,6 +121,70 @@ export const GEMINI_ADAPTER: ImageAdapter = {
 };
 
 /**
+ * 🎯 ÉTAPE E: QWEN ADAPTER (Qwen-Image Edit) - PLACEHOLDER ONLY
+ * 
+ * Characteristics:
+ * - Excellent at local editing and identity preservation
+ * - Strong performance on leaderboard benchmarks
+ * - Best for portrait and product editing
+ * - Supports creative mode primarily
+ * 
+ * NOTE: Implementation ready but NOT ACTIVE - awaiting user activation
+ */
+/* COMMENTED OUT - TO BE ACTIVATED LATER
+export const QWEN_ADAPTER: ImageAdapter = {
+  name: 'Qwen Image Edit',
+  description: 'Qwen-based editor - Best for portrait preservation and local edits',
+  supportedModes: ['creative', 'faithful'],
+  maxImageSize: 15 * 1024 * 1024, // 15MB
+  
+  formatPrompt(recipe, context, mode, variantIndex, iterationCount) {
+    // Qwen prefers shorter, more direct prompts (similar to DALL-E)
+    const intensityLabel = mode === 'intense' ? 'Dramatically enhance' : 
+                          mode === 'balanced' ? 'Improve' : 
+                          'Subtly refine';
+    
+    return `${intensityLabel} this ${context.category}: ${recipe.description}. Focus: ${recipe.primaryFocus}. Preserve subject identity.`;
+  },
+  
+  async generateImage(prompt, imageBase64, apiKey, options = {}) {
+    // TODO: Implement Qwen API call (via CometAPI or similar)
+    throw new Error('QWEN_ADAPTER not activated yet. Use GEMINI_ADAPTER for now.');
+  }
+};
+*/
+
+/**
+ * 🎯 ÉTAPE E: FLUX ADAPTER (Flux.1 Dev) - PLACEHOLDER ONLY
+ * 
+ * Characteristics:
+ * - Excellent aesthetic quality
+ * - Best for creative, artistic transformations
+ * - Higher latency but better visual results
+ * - Free tier available but unstable
+ * 
+ * NOTE: Implementation ready but NOT ACTIVE - awaiting user activation
+ */
+/* COMMENTED OUT - TO BE ACTIVATED LATER
+export const FLUX_ADAPTER: ImageAdapter = {
+  name: 'Flux.1 Dev',
+  description: 'Flux-based generator - Best for artistic, high-quality transformations',
+  supportedModes: ['creative'],
+  maxImageSize: 10 * 1024 * 1024, // 10MB
+  
+  formatPrompt(recipe, context, mode, variantIndex, iterationCount) {
+    // Flux prefers short, artistic prompts
+    return `${recipe.description}. ${recipe.primaryFocus}. High quality, professional look.`;
+  },
+  
+  async generateImage(prompt, imageBase64, apiKey, options = {}) {
+    // TODO: Implement Flux API call
+    throw new Error('FLUX_ADAPTER not activated yet. Use GEMINI_ADAPTER for now.');
+  }
+};
+*/
+
+/**
  * DALL-E ADAPTER (OpenAI DALL-E 3) - STRUCTURE ONLY
  * 
  * Characteristics:
@@ -189,10 +253,16 @@ export function getAdapter(modelName: string): ImageAdapter {
   const adapters: Record<string, ImageAdapter> = {
     'gemini': GEMINI_ADAPTER,
     'nano-banana': GEMINI_ADAPTER,
+    'nano_banana': GEMINI_ADAPTER,
     'gemini-2.5-flash-image-preview': GEMINI_ADAPTER,
     'dalle': DALLE_ADAPTER,
     'dalle3': DALLE_ADAPTER,
     'gpt-image-1': DALLE_ADAPTER,
+    // 🎯 ÉTAPE E: Adapters prêts pour activation future
+    // 'qwen': QWEN_ADAPTER,
+    // 'qwen-image-edit': QWEN_ADAPTER,
+    // 'flux': FLUX_ADAPTER,
+    // 'flux.1': FLUX_ADAPTER,
   };
   
   const adapter = adapters[modelName.toLowerCase()];

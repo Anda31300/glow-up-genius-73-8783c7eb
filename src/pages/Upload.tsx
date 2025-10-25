@@ -134,10 +134,11 @@ const Upload = () => {
     setAnalyzing(true);
     
     // 🆕 PHASE 1.2: Retry logic with adaptive timeout
-    const MAX_RETRIES = 2;
+    const MAX_RETRIES = 3; // 🎯 ÉTAPE C: Augmenté à 3 avec gestion intelligente
     let attempt = 0;
     let data: any = null;
     let analyzeError: any = null;
+    let shouldReduceImage = false; // 🎯 Flag pour proposition de réduction
 
     while (attempt < MAX_RETRIES) {
       try {
