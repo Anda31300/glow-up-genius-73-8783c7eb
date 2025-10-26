@@ -66,6 +66,12 @@ const Upload = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [currentTip, setCurrentTip] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [analysisProgress, setAnalysisProgress] = useState({
+    elapsedSeconds: 0,
+    attempt: 0,
+    maxAttempts: 2,
+    status: 'analyzing' as 'analyzing' | 'retrying' | 'compressing'
+  });
 
   // Rotating tips during analysis
   useEffect(() => {
@@ -132,13 +138,24 @@ const Upload = () => {
     }
     
     setAnalyzing(true);
+    const analysisStartTime = Date.now();
+    
+    // Timer pour feedback progressif
+    const progressInterval = setInterval(() => {
+      setAnalysisProgress(prev => ({
+        ...prev,
+        elapsedSeconds: prev.elapsedSeconds + 1
+      }));
+    }, 1000);
     
     // 🆕 PHASE 1.2: Retry logic with adaptive timeout
-    const MAX_RETRIES = 3; // 🎯 ÉTAPE C: Augmenté à 3 avec gestion intelligente
+    const MAX_RETRIES = 2; // ⚡ Réduit à 2 (2×75s = 2min30s max)
     let attempt = 0;
     let data: any = null;
     let analyzeError: any = null;
     let shouldReduceImage = false; // 🎯 Flag pour proposition de réduction
+    let blob: Blob | null = null;
+    let compressedFile: File | null = null;
 
     while (attempt < MAX_RETRIES) {
       try {
@@ -146,27 +163,22 @@ const Upload = () => {
         
         // Upload image to storage FIRST for deterministic hash
         const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
-        const blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
+        blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
         
     // 🆕 PHASE 3.3: Adaptive compression based on size
     console.log('[Upload] Original blob size:', blob.size);
     
     let compressionConfig = { maxSizeMB: 2, maxWidthOrHeight: 1920, initialQuality: 0.85 };
     
-    if (blob.size > 5 * 1024 * 1024) {
-      // > 5MB: Ultra aggressive compression
-      compressionConfig = { maxSizeMB: 1, maxWidthOrHeight: 1280, initialQuality: 0.7 };
-      console.log('[Upload] 🔥 Large image detected (>5MB), applying ultra-aggressive compression');
-      toast.info('📦 Image optimisée pour analyse rapide', {
-        description: 'Compression automatique appliquée pour garantir une analyse fluide'
-      });
-    } else if (blob.size > 2 * 1024 * 1024) {
-      // > 2MB: Standard compression
-      compressionConfig = { maxSizeMB: 1.5, maxWidthOrHeight: 1600, initialQuality: 0.8 };
-      console.log('[Upload] 📦 Medium image detected (>2MB), applying standard compression');
+    if (blob.size > 2 * 1024 * 1024) {
+      // > 2MB: Ultra aggressive compression (abaissé de 5MB à 2MB)
+      compressionConfig = { maxSizeMB: 0.8, maxWidthOrHeight: 1024, initialQuality: 0.75 };
+      console.log('[Upload] 🔥 Image >2MB détectée, compression ultra-proactive');
+      toast.info('📦 Compression intelligente appliquée');
+      setAnalysisProgress(prev => ({ ...prev, status: 'compressing' }));
     }
     
-    const compressedFile = await compressImage(
+    compressedFile = await compressImage(
       new File([blob], 'image.jpg', { type: 'image/jpeg' }),
       compressionConfig
     );
@@ -206,6 +218,19 @@ const Upload = () => {
         
         console.log('[Upload] 🔐 User authenticated:', !!user);
         console.log('[Upload] 🔐 User ID:', user?.id);
+        
+        // 🎯 DIAGNOSTIC LOG: Avant invocation
+        console.log('🎯 [DIAGNOSTIC] About to invoke analyze-image', {
+          timestamp: new Date().toISOString(),
+          imageUrl: publicUrl,
+          category: cat,
+          subCategory: subCat,
+          userId: user?.id,
+          authenticated: !!user,
+          attempt: attempt + 1,
+          maxAttempts: MAX_RETRIES
+        });
+        
         console.log('[Upload] 🚀 Invoking analyze-image...');
 
         // Wrap analyze-image invoke with 75s timeout using Promise.race
@@ -228,6 +253,16 @@ const Upload = () => {
         );
         
         const response = await Promise.race([invokePromise, invokeTimeout]) as any;
+        
+        // 🎯 DIAGNOSTIC LOG: Après réception
+        console.log('✅ [DIAGNOSTIC] analyze-image response received', {
+          timestamp: new Date().toISOString(),
+          hasData: !!response.data,
+          hasError: !!response.error,
+          dataKeys: response.data ? Object.keys(response.data) : [],
+          errorType: response.error?.name,
+          attempt: attempt + 1
+        });
 
           if (response.error) {
             // Check if it's a timeout that we should retry
@@ -272,11 +307,39 @@ const Upload = () => {
 
       } catch (err: any) {
         analyzeError = err;
+        
+        // 🎯 Fallback compression après timeout
+        if ((err.message?.includes('ANALYZE_TIMEOUT') || err.message?.includes('AI_TIMEOUT')) && attempt === 0) {
+          console.log('[Upload] ⏰ Timeout détecté, compression forcée à 1024px pour retry...');
+          setAnalysisProgress(prev => ({ ...prev, status: 'compressing', attempt: attempt + 1 }));
+          
+          // Re-compresser ultra-agressivement
+          const ultraCompressed = await compressImage(
+            new File([blob], 'image.jpg', { type: 'image/jpeg' }),
+            { maxSizeMB: 0.5, maxWidthOrHeight: 1024, initialQuality: 0.7 }
+          );
+          
+          // Re-upload avec nouvelle URL
+          const newFileName = `analysis-${Date.now()}-reduced.jpg`;
+          const { error: reuploadError } = await supabase.storage
+            .from('generated-images')
+            .upload(newFileName, ultraCompressed);
+          
+          if (!reuploadError) {
+            const { data: { publicUrl: newUrl } } = supabase.storage
+              .from('generated-images')
+              .getPublicUrl(newFileName);
+            console.log('[Upload] 📦 Image ré-uploadée (1024px):', newUrl);
+          }
+        }
+        
         if (attempt >= MAX_RETRIES - 1) {
           // Last attempt failed, throw
+          clearInterval(progressInterval);
           throw err;
         }
         console.warn(`[Upload] Attempt ${attempt + 1} failed:`, err.message);
+        setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'retrying' }));
         attempt++;
         await new Promise(resolve => setTimeout(resolve, 2000));
       }
@@ -284,6 +347,18 @@ const Upload = () => {
 
     try {
       console.log('[Upload] ✅ Analysis response received:', data);
+      
+      // 🎯 TELEMETRY
+      if (blob && compressedFile) {
+        console.log('[Upload] 📊 Telemetry', {
+          attempt: analysisProgress.attempt,
+          elapsedMs: Date.now() - analysisStartTime,
+          originalSizeMB: (blob.size / (1024 * 1024)).toFixed(2),
+          compressedSizeMB: (compressedFile.size / (1024 * 1024)).toFixed(2),
+          category: cat,
+          subCategory: subCat
+        });
+      }
 
       if (!data || (!data.score && !data.final_score)) {
         throw new Error('Invalid response from analysis service');
@@ -529,71 +604,99 @@ const Upload = () => {
       }
 
     } catch (error: any) {
-      console.error('Analysis error:', error);
+      console.error('[Upload] ❌ Analysis failed after retries:', error);
+      clearInterval(progressInterval);
       
       const status = error?.status;
-      const message = error?.message || '';
+      const msg = error?.message || '';
       
-      // 1. Check for Lovable AI credits exhausted (402)
-      if (status === 402 || /LOVABLE_AI_CREDITS_EXHAUSTED/i.test(message)) {
-        toast.error('Crédits Lovable AI épuisés', {
-          description: 'Les crédits AI du workspace sont épuisés. Veuillez recharger vos crédits.',
+      // 📊 TELEMETRY échec
+      console.log('[Upload] 📊 Telemetry (FAILED)', {
+        attempt: analysisProgress.attempt,
+        elapsedMs: Date.now() - analysisStartTime,
+        errorCode: msg,
+        status
+      });
+      
+      // 1. Timeout AI
+      if (msg.includes('AI_TIMEOUT') || msg.includes('ANALYZE_TIMEOUT')) {
+        toast.error('⏱️ Analyse trop longue', {
+          description: 'Votre image est complexe. Essayez avec une image plus légère (≤1024px).',
           action: {
-            label: 'Recharger les crédits',
+            label: '📷 Prendre une nouvelle photo',
+            onClick: () => {
+              setStep('upload');
+              setImageData(null);
+            }
+          },
+          duration: 10000
+        });
+      }
+      // 2. Crédits Lovable AI épuisés
+      else if (status === 402 || /LOVABLE_AI_CREDITS_EXHAUSTED/i.test(msg)) {
+        toast.error('💳 Crédits Lovable AI épuisés', {
+          description: 'Les crédits AI du workspace sont épuisés.',
+          action: {
+            label: 'Recharger',
             onClick: () => window.open('https://lovable.dev/settings/workspace/usage', '_blank')
           },
           duration: 10000
         });
-        setStep('category');
-        return;
       }
-      
-      // 2. Check for insufficient user credits
-      if (status === 402 || /INSUFFICIENT_CREDITS/i.test(message)) {
-        toast.error('Crédits insuffisants: 1 requis pour analyser.', {
-          description: 'Consultez nos offres pour continuer',
+      // 3. Crédits utilisateur insuffisants
+      else if (status === 402 || /INSUFFICIENT_CREDITS/i.test(msg)) {
+        toast.error('💰 Crédits insuffisants', {
+          description: '1 crédit requis pour analyser.',
           action: {
             label: 'Voir les offres',
             onClick: () => navigate('/plans')
-          }
+          },
+          duration: 10000
         });
-        setStep('category');
-        return;
       }
-      
-      // 2. Check for authentication errors (401/403 or auth-related messages)
-      if (
+      // 4. Erreur réseau
+      else if (msg.includes('NETWORK') || msg.includes('Failed to fetch') || msg.includes('UPLOAD_TIMEOUT')) {
+        toast.error('🌐 Problème de connexion', {
+          description: 'Vérifiez votre connexion internet et réessayez.',
+          action: {
+            label: 'Réessayer',
+            onClick: () => setStep('category')
+          },
+          duration: 8000
+        });
+      }
+      // 5. Erreur d'authentification
+      else if (
         status === 401 || 
         status === 403 || 
-        /Authentication failed|invalid claim|bad_jwt|missing sub claim/i.test(message)
+        /Authentication failed|invalid claim|bad_jwt|missing sub claim/i.test(msg)
       ) {
-        toast.error('Session expirée ou invalide. Veuillez vous reconnecter.', {
+        toast.error('🔐 Session expirée', {
+          description: 'Veuillez vous reconnecter.',
           action: {
             label: 'Se connecter',
             onClick: () => navigate('/auth')
-          }
+          },
+          duration: 8000
         });
-        setStep('category');
-        return;
+      }
+      // 6. Autre erreur
+      else {
+        toast.error('❌ Échec de l\'analyse', {
+          description: 'Une erreur inattendue s\'est produite.',
+          action: {
+            label: 'Recommencer',
+            onClick: () => setStep('upload')
+          },
+          duration: 8000
+        });
       }
       
-      // 3. Handle other specific errors
-      let errorMessage = t('upload.errors.analysisFailed');
-      
-      if (error.name === 'AbortError') {
-        errorMessage = t('upload.errors.timeout');
-      } else if (message.includes('Failed to fetch')) {
-        errorMessage = t('upload.errors.network');
-      } else if (message.includes('timeout')) {
-        errorMessage = t('upload.errors.timeout');
-      } else if (message) {
-        errorMessage = message;
-      }
-      
-      toast.error(errorMessage);
-      setStep('category');
+      setStep('category'); // Toujours revenir à category
     } finally {
+      clearInterval(progressInterval);
       setAnalyzing(false);
+      setAnalysisProgress({ elapsedSeconds: 0, attempt: 0, maxAttempts: 2, status: 'analyzing' });
     }
   };
 
@@ -840,6 +943,16 @@ const Upload = () => {
               <h3 className="text-xl font-semibold mb-2">{t('upload.analyzing.title')}</h3>
               <p className="text-muted-foreground">
                 {t('upload.analyzing.description')} {category} {t('upload.analyzing.imageSuffix')}
+              </p>
+              
+              {/* 🎯 Feedback progressif */}
+              <p className="text-sm text-muted-foreground mt-3 font-medium">
+                {analysisProgress.status === 'retrying' 
+                  ? `⏳ Nouvelle tentative (${analysisProgress.attempt}/${analysisProgress.maxAttempts})` 
+                  : analysisProgress.status === 'compressing'
+                  ? '📦 Optimisation automatique de l\'image...'
+                  : `🔍 Analyse en cours (${analysisProgress.elapsedSeconds}s / ~75s)`
+                }
               </p>
             </div>
 
