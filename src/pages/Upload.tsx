@@ -231,9 +231,12 @@ const Upload = () => {
           maxAttempts: MAX_RETRIES
         });
         
+        // Mettre à jour le statut UI
+        setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'analyzing' }));
+        
         console.log('[Upload] 🚀 Invoking analyze-image...');
 
-        // Wrap analyze-image invoke with 75s timeout using Promise.race
+        // Wrap analyze-image invoke with 90s timeout using Promise.race (increased from 75s)
         const invokePromise = supabase.functions.invoke('analyze-image', {
           body: {
             imageUrl: publicUrl,
@@ -249,7 +252,7 @@ const Upload = () => {
         });
         
         const invokeTimeout = new Promise<never>((_, reject) => 
-          setTimeout(() => reject(new Error('ANALYZE_TIMEOUT')), 75000)
+          setTimeout(() => reject(new Error('ANALYZE_TIMEOUT')), 90000)
         );
         
         const response = await Promise.race([invokePromise, invokeTimeout]) as any;
@@ -554,54 +557,27 @@ const Upload = () => {
         }
       }
       
-      // Move to result page IMMEDIATELY before generating strategies
-      setStep('result');
-      toast.success(t('upload.success.analysisComplete'));
-      
-      // 🎯 Generate strategies AFTER showing result (non-blocking)
-      setLoadingStrategies(true);
-      try {
-        console.log('[Upload] 🎨 Calling prepare-variant-strategies (non-blocking)...');
-        
-        // Wrap prepare-variant-strategies with 25s timeout
-        const strategiesPromise = supabase.functions.invoke('prepare-variant-strategies', {
-          body: {
-            historyId,
-            category: cat,
-            subCategory: subCat,
-            derivatives: derivs,
-            enhancementMode: data.determined_mode || mode,
-            scoringMode: 'faithful',
-            language
-          }
-        });
-        
-        const strategiesTimeout = new Promise<never>((_, reject) => 
-          setTimeout(() => reject(new Error('STRATEGIES_TIMEOUT')), 25000)
-        );
-        
-        const { data: strategiesData, error: strategiesError } = await Promise.race([
-          strategiesPromise,
-          strategiesTimeout
-        ]) as any;
-        
-        // Handle 402 Payment Required for strategies
-        if (strategiesError || (strategiesData?.ok === false && strategiesData?.status === 402)) {
-          console.warn('[Upload] 💳 Lovable AI credits exhausted for strategies (non-critical)');
-          setDynamicStrategies([]);
-        } else if (!strategiesError && strategiesData?.strategies) {
-          console.log('[Upload] ✅ Received dynamic strategies:', strategiesData.strategies);
-          setDynamicStrategies(strategiesData.strategies);
-        } else {
-          console.warn('[Upload] Failed to generate strategies, fallback to adviceCombinations');
-          setDynamicStrategies([]);
-        }
-      } catch (stratErr: any) {
-        console.warn('[Upload] Strategy generation failed (non-critical):', stratErr.message);
-        setDynamicStrategies([]);
-      } finally {
-        setLoadingStrategies(false);
-      }
+      // Navigate automatically to enhancement flow
+      console.log('[Upload] 🎯 Auto-navigating to enhancement flow');
+      navigate(`/enhance/${historyId}`, { 
+        state: { 
+          originalImageUrl: originalImageUrl || imageData, 
+          category: cat, 
+          subCategory: subCat, 
+          derivatives: derivs, 
+          advice: data.advice, 
+          adviceCombinations, 
+          dynamicStrategies: dynamicStrategies.length > 0 ? dynamicStrategies : undefined, 
+          originalScore: data.final_score || data.score, 
+          originalTheme: data.theme_relevance, 
+          originalTechnical: data.technical_quality, 
+          originalAesthetic: data.aesthetic_appeal, 
+          originalPreservation: data.identity_preservation, 
+          enhancementMode: data.determined_mode || mode, 
+          initialExplanation: data.explanation, 
+          autoStart: true 
+        } 
+      });
 
     } catch (error: any) {
       console.error('[Upload] ❌ Analysis failed after retries:', error);

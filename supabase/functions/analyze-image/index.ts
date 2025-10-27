@@ -819,7 +819,7 @@ Respond in ${language || 'English'} with a JSON object:
     const MAX_RETRIES = 2;
     let retryAttempt = 0;
     
-    while (retryAttempt <= MAX_RETRIES) {
+    while (retryAttempt < MAX_RETRIES) {
       try {
         const controller = new AbortController();
         const timeout = 60000 + (retryAttempt * 15000); // 60s, then 75s, then 90s
