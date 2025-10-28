@@ -252,16 +252,18 @@ export function generateNaturalPrompt(
     .sort(([, a], [, b]) => (b as number) - (a as number))
     .slice(0, 3); // Top 3 aspects
   
-  // Generate natural instructions for each aspect
+  // Generate natural instructions for each aspect (WITH renderMode)
   for (const [aspect, intensity] of sortedAspects) {
-    const instruction = generateAspectInstruction(aspect, intensity as number, modeApplied, parameters);
+    const instruction = generateAspectInstruction(aspect, intensity as number, modeApplied, parameters, context.renderMode || 'faithful');
     if (instruction) instructions.push(instruction);
   }
   
-  // Add preservation constraint based on adjusted preservation
+  // Add preservation constraint based on adjusted preservation (WITH renderMode + intensityMode)
   const preservationInstruction = generatePreservationInstruction(
     context.category,
-    adjustedPreservation
+    adjustedPreservation,
+    context.renderMode || 'faithful',
+    modeApplied
   );
   
   // Build final prompt with phase context
@@ -353,90 +355,140 @@ IMPORTANT: Applique EXACTEMENT les instructions ci-dessus sans dévier.`;
 
 /**
  * Generate natural instruction for a specific aspect
+ * NOW WITH FAITHFUL vs CREATIVE DIFFERENTIATION
  */
 function generateAspectInstruction(
   aspect: string,
   intensity: number,
   mode: 'subtle' | 'balanced' | 'intense',
-  params: any
+  params: any,
+  renderMode: 'faithful' | 'creative' = 'faithful'
 ): string | null {
   const intensityPct = Math.round(intensity * 100);
   
-  const instructions: Record<string, (i: number, m: string) => string> = {
-    'background_replacement': (i, m) => 
-      m === 'intense' 
-        ? `Remplacer/flouter l'arrière-plan à ${i}% d'intensité. Créer un bokeh dramatique ou un arrière-plan professionnel uni.`
-        : m === 'balanced'
-        ? `Flouter légèrement l'arrière-plan (${i}% d'intensité) pour isoler le sujet sans perdre le contexte.`
-        : `Adoucir subtilement l'arrière-plan (${i}% d'intensité) pour une légère séparation du sujet.`,
+  const instructions: Record<string, (i: number, m: string, rm: string) => string> = {
+    'background_replacement': (i, m, rm) => {
+      if (rm === 'faithful') {
+        return `Focus technique uniquement - correction exposition/netteté de l'arrière-plan existant (${i}% intensité), AUCUN remplacement ou bokeh créatif`;
+      }
+      // CREATIVE MODE
+      if (m === 'intense') {
+        return `Transformation complète arrière-plan (${i}% intensité) - PERMISSION COMPLÈTE de remplacer par décor optimal pour contexte (studio, nature, urbain) OU créer bokeh dramatique professionnel. Priorité: impact visuel maximum`;
+      }
+      if (m === 'balanced') {
+        return `Bokeh cinématique marqué (${i}% intensité) OU remplacement arrière-plan si incompatible au contexte (câbles, murs sales → fond cohérent/studio). Résultat doit être clairement amélioré`;
+      }
+      return `Créer bokeh artistique naturel (${i}% intensité) pour isoler sujet élégamment - résultat doit sembler naturel mais clairement amélioré`;
+    },
     
-    'lighting_adjustment': (i, m) =>
-      m === 'intense'
-        ? `Transform lighting dramatically (${i}% intensity). You have FULL PERMISSION to change the time of day (e.g., midday → golden hour, sunset, blue hour). Add light sources, create dramatic shadows, use studio lighting. PRIORITY: Visual impact and atmosphere transformation.`
-        : m === 'balanced'
-        ? `Optimize lighting (${i}% intensity) to balance shadows and highlights, soften harsh shadows. DO NOT change the time of day - keep the same general lighting atmosphere but improve it.`
-        : `Gently adjust lighting (${i}% intensity) for better exposure without major changes.`,
+    'lighting_adjustment': (i, m, rm) => {
+      if (rm === 'faithful') {
+        if (m === 'intense') {
+          return `Correction exposition poussée (${i}% intensité) - HDR merging, récupération ombres/hautes lumières maximale, AUCUN changement d'ambiance`;
+        }
+        if (m === 'balanced') {
+          return `Optimisation exposition/contraste (${i}% intensité) - balance ombres/hautes lumières technique, AUCUNE altération d'ambiance`;
+        }
+        return `Correction exposition légère (${i}% intensité) - ajustement technique pur sans altération d'ambiance`;
+      }
+      // CREATIVE MODE
+      if (m === 'intense') {
+        return `Transformation lumière dramatique (${i}% intensité) - PERMISSION COMPLÈTE de changer heure du jour (jour→sunset/blue hour), ajout sources lumineuses créatives, lens flare subtil, effets cinématiques. Priorité: impact atmosphérique maximum`;
+      }
+      if (m === 'balanced') {
+        return `Transformation ambiance lumière (${i}% intensité) - passage soft light → golden hour subtil, ajout éclairage de contour, dramatisation modérée. NE PAS changer heure du jour de façon dramatique`;
+      }
+      return `Harmonisation lumière (${i}% intensité) - ajout glow subtil, soft light naturel, ambiance légèrement optimisée`;
+    },
     
-    'color_adjustment': (i, m) =>
-      m === 'intense'
-        ? `Transform colors boldly (${i}% intensity). Highly saturate, create dramatic chromatic contrasts, shift color tones completely if needed.`
-        : m === 'balanced'
-        ? `Enhance colors significantly (${i}% intensity) for a vibrant but natural look. Make blues more turquoise, greens more lush, skin tones warmer. Keep the overall color atmosphere realistic - no dramatic color grading.`
-        : `Subtly refine colors (${i}% intensity) for a harmonized palette.`,
+    'color_adjustment': (i, m, rm) => {
+      if (rm === 'faithful') {
+        return `Correction colorimétrique technique (${i}% intensité) - balance des blancs, fidélité couleurs réelles, AUCUNE créativité`;
+      }
+      // CREATIVE MODE
+      if (m === 'intense') {
+        return `Transformation couleurs dramatique (${i}% intensité - +40-50% saturation) - color grading cinématique complet, contraste chromatique élevé, palette artistique audacieuse`;
+      }
+      if (m === 'balanced') {
+        return `Couleurs vibrantes (${i}% intensité - +20-30% saturation) - saturation perceptible, palette cinématique, tons chauds/froids accentués`;
+      }
+      return `Harmonisation couleurs (${i}% intensité - +10-15% saturation) - palette cohérente, couleurs naturelles mais optimisées`;
+    },
     
-    'sharpness_enhancement': (i, m) =>
+    'composition_reframe': (i, m, rm) => {
+      if (rm === 'faithful') {
+        return `Correction perspective technique uniquement (${i}% intensité) - AUCUN recadrage créatif`;
+      }
+      // CREATIVE MODE
+      if (m === 'intense') {
+        return `Recadrage créatif audacieux (${i}% intensité) - angles optimaux ±15°, compositions dramatiques, perspectives créatives`;
+      }
+      if (m === 'balanced') {
+        return `Recadrage dynamique (${i}% intensité) - optimisation composition avec rotation ±5°, cadrage éditorial`;
+      }
+      return `Micro-recadrage composition (${i}% intensité) - application règle des tiers, golden ratio subtil`;
+    },
+    
+    'sharpness_enhancement': (i, m, rm) =>
       m === 'intense'
         ? `Accentuer fortement les détails et textures (${i}% d'intensité). Créer un rendu ultra-net de type macro.`
         : m === 'balanced'
         ? `Améliorer la netteté (${i}% d'intensité) pour des détails plus crisp sans sur-traitement.`
         : `Affiner légèrement les détails (${i}% d'intensité) pour une définition subtile.`,
     
-    'composition_reframe': (i, m) =>
-      m === 'intense'
-        ? `Recadrer l'image de manière créative (${i}% d'intensité). Appliquer la règle des tiers, modifier l'angle de vue, ajuster les proportions.`
-        : m === 'balanced'
-        ? `Recentrer la composition (${i}% d'intensité) selon les principes photographiques classiques.`
-        : `Ajuster légèrement le cadrage (${i}% d'intensité) pour une meilleure balance visuelle.`,
-    
-    'perspective_adjustment': (i, m) =>
+    'perspective_adjustment': (i, m, rm) =>
       m === 'intense'
         ? `Modifier l'angle et la perspective (${i}% d'intensité). Créer une vue plus dynamique ou corriger les distorsions.`
         : m === 'balanced'
         ? `Ajuster la perspective (${i}% d'intensité) pour une vue plus équilibrée.`
         : `Corriger subtilement la perspective (${i}% d'intensité) sans changements majeurs.`,
     
-    'background_change': (i, m) => instructions['background_replacement'](i, m),
-    'lighting_change': (i, m) => instructions['lighting_adjustment'](i, m),
-    'saturation_change': (i, m) => instructions['color_adjustment'](i, m),
-    'ambient_lighting': (i, m) => instructions['lighting_adjustment'](i, m)
+    'background_change': (i, m, rm) => instructions['background_replacement'](i, m, rm),
+    'lighting_change': (i, m, rm) => instructions['lighting_adjustment'](i, m, rm),
+    'saturation_change': (i, m, rm) => instructions['color_adjustment'](i, m, rm),
+    'ambient_lighting': (i, m, rm) => instructions['lighting_adjustment'](i, m, rm)
   };
   
   const generator = instructions[aspect];
-  return generator ? generator(intensityPct, mode) : null;
+  return generator ? generator(intensityPct, mode, renderMode) : null;
 }
 
 /**
  * Generate preservation instruction based on category and preservation weight
+ * NOW WITH FAITHFUL vs CREATIVE DIFFERENTIATION
  */
 function generatePreservationInstruction(
   category: string,
-  preservationWeight: number
+  preservationWeight: number,
+  renderMode: 'faithful' | 'creative' = 'faithful',
+  intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced'
 ): string {
   const isHighPreservation = preservationWeight > 0.50;
+  const isPortrait = category === 'Selfie/Portrait' || category === 'Couple/Group';
   
-  if (category === 'Selfie/Portrait' || category === 'Couple/Group') {
-    if (isHighPreservation) {
-      return `IDENTITY PRESERVATION (HIGH PRIORITY): The person's face, expression, and identity must remain PERFECTLY recognizable. You MAY make subtle micro-adjustments to facial angle, body posture, or framing if it significantly enhances the image, but the person must be instantly recognizable.`;
-    } else {
-      return `IDENTITY PRESERVATION (MEDIUM PRIORITY - CREATIVE FREEDOM): The person's identity must remain recognizable, but you have FULL PERMISSION to:
-- Adjust body posture subtly (or more if it dramatically improves the image)
-- Change facial angle slightly to find a more flattering perspective
-- Modify camera perspective (closer, further, different angle) for better composition
-- Improve framing and cropping for stronger visual impact
-- Make subtle refinements to facial features (smoother skin, better symmetry) while preserving identity
-PRIORITY: Visual impact and aesthetic appeal. Be bold but keep the person recognizable.`;
+  if (isPortrait) {
+    if (renderMode === 'faithful') {
+      // FAITHFUL: Préservation identité 100% stricte pour tous niveaux
+      return `PRÉSERVATION IDENTITÉ 100% STRICTE (MODE FAITHFUL): AUCUNE modification pose, angle facial, géométrie corporelle. Le visage et l'expression doivent rester PARFAITEMENT identiques à l'original.`;
     }
-  } else if (category === 'Product') {
+    
+    // CREATIVE MODE: Préservation progressive selon intensité
+    if (intensityMode === 'intense') {
+      return `PRÉSERVATION IDENTITÉ SOUPLE (${(preservationWeight * 100).toFixed(0)}%): Variations pose ±15°, angles optimisés, recadrage dynamique AUTORISÉS si gain esthétique +0.8pts minimum. Identité reconnaissable à 95% minimum. Priorité: IMPACT VISUEL > Fidélité stricte.`;
+    }
+    if (intensityMode === 'balanced') {
+      return `PRÉSERVATION IDENTITÉ MODÉRÉE (${(preservationWeight * 100).toFixed(0)}%): Ajustements pose/angle ±5° autorisés UNIQUEMENT si gain esthétique +0.5pts minimum. Sujet doit rester immédiatement reconnaissable à 98%.`;
+    }
+    // subtle
+    return `PRÉSERVATION IDENTITÉ FORTE (${(preservationWeight * 100).toFixed(0)}%): Micro-ajustements angle si améliore nettement, mais sujet immédiatement reconnaissable à 99%. AUCUN changement de pose corporelle.`;
+  }
+  
+  // Non-portrait categories
+  if (isHighPreservation) {
+    return `PRÉSERVATION FORTE: Maintenir la forme, structure et identité du sujet principal (${(preservationWeight * 100).toFixed(0)}%). Modifications autorisées uniquement pour amélioration technique.`;
+  }
+  
+  if (category === 'Product') {
     return `PRÉSERVATION PRODUIT: La forme, la couleur, la texture, et les détails du produit doivent rester identiques. Ne modifier QUE l'éclairage, l'arrière-plan, ou la présentation.`;
   } else if (category === 'Fashion') {
     return `PRÉSERVATION TENUE: Les vêtements, motifs, couleurs, et style doivent être préservés. Modifier UNIQUEMENT l'éclairage, les ombres, ou l'arrière-plan.`;
@@ -448,75 +500,175 @@ PRIORITY: Visual impact and aesthetic appeal. Be bold but keep the person recogn
 /**
  * 🎯 PHASE 6.1 - Generates mode-specific rules with conditional permissions
  * Complete matrix for all 6 combinations of renderMode × intensityMode
+ * COMPLETELY REWRITTEN FOR FAITHFUL vs CREATIVE DIFFERENTIATION
  */
 function generateModeRules(
   renderMode: 'creative' | 'faithful',
   intensityMode: 'subtle' | 'balanced' | 'intense'
 ): string {
-  // FAITHFUL MODE - Technical corrections only
+  // FAITHFUL MODE - Photographe technique puriste
   if (renderMode === 'faithful') {
-    if (intensityMode === 'subtle') {
-      return `🌿 FAITHFUL + SUBTLE - MINIMAL TECHNICAL CORRECTIONS:
-❌ NO geometric modifications (pose, angle, framing stay identical)
-❌ NO object additions/removals/replacements
-❌ NO atmospheric transformations (time, weather, style)
-✅ ONLY: Micro-corrections (exposure ±10%, white balance, subtle sharpness +5-15%)
-→ PRIORITY: Preserve 100% natural appearance, imperceptible improvements`;
+    if (intensityMode === 'intense') {
+      return `**FAITHFUL INTENSE - Mode technique maximal**
+Corrections techniques poussées UNIQUEMENT:
+• Exposition ±35%, contraste/saturation ±30%
+• Netteté forte +30-40%, HDR merging possible
+• Correction perspective/distorsion
+• Réduction bruit avancée
+
+❌ INTERDICTIONS STRICTES:
+• AUCUN changement créatif (bokeh, effets, color grading)
+• AUCUNE modification géométrie sujet (pose, angle, recadrage créatif)
+• AUCUNE transformation atmosphérique
+
+🎯 Résultat: Version techniquement optimisée de l'original, sans créativité ajoutée`;
     }
+    
     if (intensityMode === 'balanced') {
-      return `🌿 FAITHFUL + BALANCED - MODERATE TECHNICAL CORRECTIONS:
-❌ NO geometric modifications (pose, angle, framing stay identical)
-❌ NO object additions/removals
-❌ NO time of day or atmospheric changes
-✅ ALLOWED: Technical corrections (exposure ±20%, contrast ±25%, saturation ±20%, sharpness enhancement)
-✅ ALLOWED: Shadow recovery, highlight correction, color balance optimization
-→ PRIORITY: Natural look with visible technical improvements`;
+      return `**FAITHFUL BALANCED - Mode technique standard**
+Corrections techniques visibles mais réalistes:
+• Exposition ±20%, contraste/saturation ±15%
+• Netteté modérée +15-25%
+• Correction perspective/distorsion
+• Balance des blancs
+
+❌ INTERDICTIONS STRICTES:
+• AUCUN changement créatif
+• AUCUNE modification géométrie sujet
+• AUCUNE transformation atmosphérique
+
+🎯 Résultat: Corrections techniques visibles mais réalistes`;
     }
-    // Faithful + Intense
-    return `🌿 FAITHFUL + INTENSE - STRONG TECHNICAL CORRECTIONS:
-❌ NO geometric modifications (pose, angle, framing stay identical)
-❌ NO creative transformations (time, objects, atmosphere)
-✅ ALLOWED: Aggressive technical corrections (exposure ±30%, contrast ±35%, saturation ±30%)
-✅ ALLOWED: Strong sharpness enhancement (+40%), advanced detail recovery
-✅ ALLOWED: Dramatic shadow/highlight optimization, advanced color grading (within natural range)
-→ PRIORITY: Maximum technical quality while preserving original scene`;
+    
+    // subtle
+    return `**FAITHFUL SUBTLE - Mode technique pur**
+Micro-corrections invisibles:
+• Exposition ±10%, balance blancs, réduction bruit
+• Netteté légère +5-10%
+
+❌ INTERDICTIONS STRICTES:
+• AUCUN changement créatif
+• AUCUN recadrage artistique
+• AUCUNE modification couleurs non-technique
+
+🎯 Résultat: Micro-corrections invisibles, image "naturellement corrigée"`;
   }
   
-  // CREATIVE MODE - Artistic transformations allowed
-  if (intensityMode === 'subtle') {
-    return `🎨 CREATIVE + SUBTLE - LIGHT CREATIVE ENHANCEMENTS:
-❌ NO geometric modifications (pose/angle stay identical)
-❌ NO object additions/removals
-❌ NO time of day changes
-✅ ALLOWED: Light creative enhancements (saturation +15-25%, color toning, subtle lighting adjustment)
-✅ ALLOWED: Subtle atmospheric effects (soft bokeh, gentle vignette, light color grading)
-✅ CONDITIONAL: Micro-facial angle adjustment (≤3°) ONLY IF aesthetic gain ≥+0.5pts
-→ PRIORITY: Natural enhanced look with subtle creative touch`;
+  // CREATIVE MODE - Artiste photographe avec liberté progressive
+  if (intensityMode === 'intense') {
+    return `**CREATIVE INTENSE - Transformation artistique complète**
+
+✅ PERMISSIONS ARTISTIQUES MAXIMALES (70-95% intensité):
+
+**Selfie/Portrait:**
+• Transformation décor complète si inadapté au dérivé
+• PERMISSION COMPLÈTE changement heure du jour (jour → sunset/golden hour/blue hour)
+• Variations pose/angle ±15° pour optimisation esthétique
+• Couleurs cinématiques dramatiques (+40-50% saturation)
+• Ajout 2-3 accessoires cohérents avec contexte
+• Effets lens flare, light leaks, bokeh créatif
+• Remplacement vêtements si gain esthétique +1.5pts minimum
+
+**Product:**
+• Studio professionnel haut de gamme complet
+• Éclairage dramatique complexe multi-sources
+• Angles optimaux ±15°
+• Post-production e-commerce avancée
+• Suppression TOUS défauts
+• Ajout packaging/contexte si pertinent
+
+**Fashion:**
+• Transformation éditorial magazine complète
+• Éclairage fashion dramatique
+• Poses/angles optimisés ±15°
+• Color grading magazine haute-couture
+• Ajout/remplacement accessoires mode cohérents
+
+**Nature/Food:**
+• Transformation atmosphérique complète
+• Changement météo/saison si pertinent esthétiquement
+• Effets cinématiques poussés (lens flare, light leaks)
+• Composition audacieuse
+• Couleurs hyper-saturées (+40-50%)
+
+❌ SEULE INTERDICTION:
+• Identité sujet principal doit rester reconnaissable à 95% minimum
+
+🎯 OBJECTIF: "Œuvre créative/artistique" - transformation audacieuse maximisant l'impact visuel`;
   }
   
   if (intensityMode === 'balanced') {
-    return `🎨 CREATIVE + BALANCED - MODERATE CREATIVE TRANSFORMATIONS:
-❌ NO time of day changes (keep same lighting atmosphere but enhance it)
-❌ NO object additions
-❌ NO pose variations >5°
-✅ ALLOWED: Significant color enhancement (+25-35% saturation, creative color grading)
-✅ ALLOWED: Moderate background modifications (blur, bokeh, depth enhancement)
-✅ CONDITIONAL: Micro-adjust facial angle (≤5°) ONLY IF aesthetic gain ≥+0.6pts
-✅ CONDITIONAL: Remove 1 minor distracting object ONLY IF critical for composition
-→ PRIORITY: Visibly enhanced natural look with creative flair`;
+    return `**CREATIVE BALANCED - Transformations clairement perceptibles**
+
+✅ PERMISSIONS ARTISTIQUES MARQUÉES (40-60% intensité):
+
+**Selfie/Portrait:**
+• Bokeh cinématique marqué
+• Couleurs vibrantes (+20-30% saturation)
+• Changement ambiance lumière (soft → golden hour subtil)
+• Recadrage dynamique (rotation ±5°)
+• Ajout 1 accessoire cohérent si gain esthétique +0.5pts minimum
+• Remplacement arrière-plan si incompatible (câbles, mur sale → fond propre/studio)
+
+**Product:**
+• Arrière-plan studio pro
+• Éclairage 3-points professionnel
+• Couleurs branding (+25%)
+• Rotation ±8°
+• Suppression 2-3 défauts
+• Ajout ombres/reflets professionnels
+
+**Fashion:**
+• Couleurs mode (+25-35%)
+• Éclairage studio optimisé
+• Recadrage éditorial
+• Ajout/retrait 1-2 accessoires
+
+**Nature/Food:**
+• Ambiance lumière transformée
+• Saturation intense (+30-40%)
+• Recadrage créatif
+• Suppression 3-4 éléments parasites
+
+❌ INTERDICTIONS:
+• Changement pose corporelle >5°
+• Changement heure du jour dramatique (jour → nuit)
+• Modifications structurelles majeures
+
+🎯 OBJECTIF: Photo "magazine/professionnelle" - transformations artistiques évidentes mais cohérentes`;
   }
   
-  // Creative + Intense
-  return `🔥 CREATIVE + INTENSE - MAXIMUM CREATIVE TRANSFORMATIONS:
-✅ FULL PERMISSION: Change time of day (midday → golden hour, sunset, blue hour, night) IF aesthetic gain ≥+0.8pts
-✅ FULL PERMISSION: Dramatic lighting transformations (studio, cinematic, atmospheric)
-✅ FULL PERMISSION: Bold color transformations (+40-60% saturation, dramatic color grading)
-✅ CONDITIONAL: Adjust body posture/angle (≤15°) IF aesthetic gain ≥+0.8pts
-✅ CONDITIONAL: Remove 1-3 distracting objects (trash, wires, clutter) IF improves composition
-✅ CONDITIONAL: Add 1-2 contextual accessories (sunglasses, hat, jewelry) IF aesthetic gain ≥+1.0pts
-✅ CONDITIONAL: Replace textures/clothing ONLY IF massive improvement ≥+1.5pts (rare, use sparingly)
-✅ ALLOWED: Atmospheric effects (lens flare, dramatic shadows, cinematic contrast, bokeh)
-❌ FORBIDDEN: Change facial identity (person must remain 95% recognizable)
-❌ FORBIDDEN: Add/remove people, change scene completely
-→ PRIORITY: Maximum visual impact and aesthetic transformation while preserving subject identity`;
+  // subtle
+  return `**CREATIVE SUBTLE - Améliorations visibles mais naturelles**
+
+✅ PERMISSIONS ARTISTIQUES DISCRÈTES (15-30% intensité):
+
+**Selfie/Portrait:**
+• Bokeh artistique naturel élégant
+• Harmonisation couleurs (+10-15% saturation)
+• Ajout glow/soft focus subtil
+• Micro-recadrage composition (règle des tiers, golden ratio)
+• Correction teint/peau douce
+• Éclairage de contour subtil
+
+**Product:**
+• Bokeh élégant
+• Couleurs optimisées (+15%)
+• Éclairage contour professionnel
+• Micro-rotation ±3°
+• Suppression 1-2 micro-défauts
+
+**Nature/Food:**
+• Bokeh artistique
+• Couleurs vivantes (+15-20%)
+• Golden hour subtil
+• Composition optimisée
+
+❌ INTERDICTIONS:
+• Changement pose/angle corporel
+• Remplacement décor (sauf si extrêmement inadapté)
+• Ajout accessoires
+• Changement heure du jour
+
+🎯 OBJECTIF: Photo "naturellement belle" - interventions discrètes mais clairement perceptibles`;
 }

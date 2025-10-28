@@ -601,60 +601,132 @@ ${recipeIntensityMode === 'intense' ? `
 `}
 
 ${renderMode === 'creative' ? `
-🎨 **CREATIVE MODE ACTIVATED** - FULL ARTISTIC FREEDOM:
+🎨 **CREATIVE MODE ACTIVATED** - PROGRESSIVE ARTISTIC FREEDOM:
 
-**PERMISSIONS ÉTENDUES** (si amélioration significative de la note) :
+**DIFFÉRENCIATION CLAIRE PAR INTENSITÉ:**
 
-✅ **1. VARIATIONS DE POSE/COMPOSITION** :
-   - Mode SUBTIL : AUCUNE variation géométrique (strict)
-   - Mode ÉQUILIBRÉ : Micro-ajustements angle corporel/facial (≤5°) si gain esthétique ≥ +0.5pts
-   - Mode INTENSE : Variations pose subtiles (≤15°), angle facial optimisé, recadrage dynamique si gain ≥ +0.8pts
+${recipeIntensityMode === 'subtle' ? `
+📘 **MODE CREATIVE SUBTLE** - Améliorations visibles mais naturelles (15-30% intensité)
 
-✅ **2. MODIFICATIONS OBJETS/ACCESSOIRES** :
-   - Mode SUBTIL : AUCUN ajout/retrait d'objets
-   - Mode ÉQUILIBRÉ : Peut retirer 1-2 objets MINEURS perturbateurs (fil électrique, poubelle) si nécessaire
-   - Mode INTENSE : Peut ajouter/retirer/remplacer objets/accessoires/texte SI amélioration visuelle majeure :
-     * Ajouter accessoires cohérents (lunettes soleil, chapeau, bijoux) si contexte approprié
-     * Retirer éléments distrayants (max 3 objets)
-     * Remplacer vêtements/textures UNIQUEMENT si score esthétique +1.5pts minimum
+✅ **PERMISSIONS ARTISTIQUES**:
+• Bokeh artistique naturel élégant
+• Harmonisation couleurs (+10-15% saturation)
+• Ajout glow/soft focus subtil
+• Micro-recadrage composition (règle des tiers, golden ratio)
+• Correction teint/peau douce (portraits)
+• Suppression 1 micro-défaut (produits)
+• Éclairage de contour subtil
 
-✅ **3. TRANSFORMATIONS ATMOSPHÉRIQUES** (Mode Intense uniquement) :
-   - Changement heure du jour (jour → golden hour, sunset, blue hour)
-   - Modification météo (ensoleillé → nuageux dramatique)
-   - Effets cinématiques (lens flare, light leaks, color grading)
+❌ **INTERDICTIONS**:
+• Changement pose/angle corporel
+• Remplacement décor (sauf si extrêmement inadapté)
+• Ajout accessoires
+• Changement heure du jour
 
-**RÈGLES D'OR CRÉATIVES** :
-1. TOUJOURS préserver identité sujet principal (visage/produit reconnaissable à 95%)
-2. Modifications UNIQUEMENT si gain note : Subtil ≥+0.3pts, Équilibré ≥+0.5pts, Intense ≥+0.8pts
-3. Cohérence thématique : Tous changements doivent former ensemble harmonieux
-4. Priorité : IMPACT VISUEL > Fidélité stricte
+🎯 **RÉSULTAT ATTENDU**: Photo "naturellement belle" - interventions discrètes mais clairement perceptibles
+` : recipeIntensityMode === 'balanced' ? `
+📗 **MODE CREATIVE BALANCED** - Transformations clairement perceptibles (40-60% intensité)
 
-**COMPTAGE D'ÉLÉMENTS OBLIGATOIRE** :
-- Mode SUBTIL : 2-4 aspects prioritaires (priority 1) + max 2 aspects polish (priority 3)
-- Mode ÉQUILIBRÉ : 3-5 aspects prioritaires + max 2 aspects polish
-- Mode INTENSE : 4-6 aspects prioritaires + max 2 aspects polish
+✅ **PERMISSIONS ARTISTIQUES**:
+• Bokeh cinématique marqué
+• Couleurs vibrantes (+20-30% saturation pour portraits/food, +25% produits)
+• Changement ambiance lumière (soft → golden hour subtil)
+• Recadrage dynamique (rotation ±5°)
+• Ajout 1 accessoire cohérent si gain esthétique +0.5pts minimum (portraits)
+• Remplacement arrière-plan si incompatible au contexte (câbles, mur sale → fond propre/studio)
+• Suppression 2-3 défauts (produits)
+• Ajout ombres/reflets professionnels (e-commerce)
+• Ajout/retrait 1-2 accessoires mode (fashion)
 
-**EXEMPLE INTENSE CRÉATIF** :
-Photo plage midi → Transformation golden hour sunset :
-- 🔥 Éclairage : Midi brutal → Coucher soleil rose/orange (85% intensity)
-- 🔥 Pose : Angle facial +10° pour capter lumière dorée
-- 🔥 Objets : Retrait serviette sale, ajout lunettes soleil
-- 🔥 Couleurs : Saturation +45%, tons chauds, contraste cinématique
-- 🔥 Atmosphère : Ajout lens flare subtil, bokeh arrière-plan
-- ⭐ Polish : Netteté peau +20%, réduction bruit
-→ Résultat attendu : +1.8pts gain esthétique
+❌ **INTERDICTIONS**:
+• Changement pose corporelle >5°
+• Changement heure du jour dramatique (jour → nuit)
+• Modifications structurelles majeures
+
+🎯 **RÉSULTAT ATTENDU**: Photo "magazine/professionnelle" - transformations artistiques évidentes mais cohérentes
 ` : `
-🛡️ **FAITHFUL MODE ACTIVATED** - STRICT PRESERVATION:
-- NO time of day changes, NO weather changes, NO style transformations
-- NO pose variations, NO object additions/removals, NO geometric modifications
-- Focus ONLY on technical corrections (exposure, sharpness, color balance)
-- Priority: PRESERVATION > Dramatic changes
-- Allowed: White balance, exposure ±15%, contrast ±20%, saturation ±15%, sharpness enhancement
+📕 **MODE CREATIVE INTENSE** - Transformation artistique complète (70-95% intensité)
 
-**COMPTAGE D'ÉLÉMENTS OBLIGATOIRE** :
-- Mode SUBTIL : 2-4 aspects techniques uniquement
-- Mode ÉQUILIBRÉ : 3-5 aspects techniques uniquement
-- Mode INTENSE : 4-6 aspects techniques uniquement
+✅ **PERMISSIONS ARTISTIQUES MAXIMALES**:
+
+**Portraits/Selfies**:
+• Transformation décor complète si inadapté au dérivé
+• PERMISSION COMPLÈTE changement heure du jour (jour → sunset/golden hour/blue hour)
+• Variations pose/angle ±15° pour optimisation
+• Couleurs cinématiques dramatiques (+40-50% saturation)
+• Ajout 2-3 accessoires cohérents avec contexte
+• Effets lens flare, light leaks, bokeh créatif
+• Remplacement vêtements si gain esthétique +1.5pts minimum
+
+**Produits**:
+• Studio professionnel haut de gamme complet
+• Éclairage dramatique complexe multi-sources
+• Angles optimaux ±15°
+• Post-production e-commerce avancée
+• Suppression TOUS défauts
+• Ajout packaging/contexte si pertinent
+
+**Fashion**:
+• Transformation éditorial magazine complète
+• Éclairage fashion dramatique
+• Poses/angles optimisés ±15°
+• Color grading magazine haute-couture
+• Ajout/remplacement accessoires mode cohérents
+• Styling complet si gain majeur
+
+**Nature/Food**:
+• Transformation atmosphérique complète
+• Changement météo/saison si pertinent esthétiquement
+• Effets cinématiques poussés (lens flare, light leaks, color grading)
+• Composition audacieuse
+• Couleurs hyper-saturées (+40-50%)
+• Ajout/suppression éléments majeurs (max 3-4)
+
+❌ **SEULE INTERDICTION**:
+• Identité sujet principal doit rester reconnaissable à 95% minimum
+
+🎯 **RÉSULTAT ATTENDU**: "Œuvre créative/artistique" - transformation audacieuse maximisant l'impact visuel
+`}
+
+**RÈGLES D'OR CRÉATIVES (tous niveaux)**:
+1. Modifications UNIQUEMENT si gain score prévisible: Subtil ≥+0.3pts, Équilibré ≥+0.5pts, Intense ≥+0.8pts
+2. Cohérence thématique: Tous changements doivent former ensemble harmonieux
+3. Priorité mode créatif: IMPACT VISUEL > Fidélité stricte
+4. Identité sujet: Toujours reconnaissable (95% minimum en Intense, 98% en Balanced, 99% en Subtle)
+
+` : `
+🛡️ **FAITHFUL MODE ACTIVATED** - STRICT TECHNICAL PRESERVATION:
+
+**PHILOSOPHIE**: Photographe technique puriste - Corriger les défauts sans altérer l'intention originale
+
+${recipeIntensityMode === 'subtle' ? `
+📘 **MODE FAITHFUL SUBTLE** - Micro-corrections invisibles
+• Correction exposition légère (±10%), balance blancs, réduction bruit
+• Netteté légère +5-10%
+• AUCUN changement créatif, recadrage artistique, modification couleurs non-technique
+
+🎯 **RÉSULTAT**: Image "naturellement corrigée" sans transformations visibles
+` : recipeIntensityMode === 'balanced' ? `
+📗 **MODE FAITHFUL BALANCED** - Corrections techniques standards
+• Corrections techniques visibles (exposition ±20%, contraste/saturation ±15%)
+• Netteté modérée +15-25%
+• Correction perspective/distorsion
+• AUCUN changement créatif, modification géométrie sujet
+
+🎯 **RÉSULTAT**: Version techniquement corrigée, réaliste
+` : `
+📕 **MODE FAITHFUL INTENSE** - Corrections techniques maximales
+• Corrections techniques poussées (exposition ±35%, contraste/saturation ±30%)
+• Netteté forte +30-40%, HDR merging possible
+• AUCUN ajout créatif, transformation artistique, modification composition
+
+🎯 **RÉSULTAT**: Version techniquement optimisée sans créativité ajoutée
+`}
+
+**COMPTAGE D'ÉLÉMENTS OBLIGATOIRE**:
+- Mode SUBTIL: 2-4 aspects techniques uniquement
+- Mode ÉQUILIBRÉ: 3-5 aspects techniques uniquement
+- Mode INTENSE: 4-6 aspects techniques uniquement
 `}
 
 **WRITE AS IF YOU'RE INSTRUCTING A PRECISE IMAGE EDITOR - GIVE EXACT ORDERS!**
