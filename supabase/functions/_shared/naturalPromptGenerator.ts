@@ -252,9 +252,9 @@ export function generateNaturalPrompt(
     .sort(([, a], [, b]) => (b as number) - (a as number))
     .slice(0, 3); // Top 3 aspects
   
-  // Generate natural instructions for each aspect (WITH renderMode)
+  // Generate natural instructions for each aspect (WITH renderMode + category)
   for (const [aspect, intensity] of sortedAspects) {
-    const instruction = generateAspectInstruction(aspect, intensity as number, modeApplied, parameters, context.renderMode || 'faithful');
+    const instruction = generateAspectInstruction(aspect, intensity as number, modeApplied, parameters, context.renderMode || 'faithful', context.category);
     if (instruction) instructions.push(instruction);
   }
   
@@ -362,95 +362,193 @@ function generateAspectInstruction(
   intensity: number,
   mode: 'subtle' | 'balanced' | 'intense',
   params: any,
-  renderMode: 'faithful' | 'creative' = 'faithful'
+  renderMode: 'faithful' | 'creative' = 'faithful',
+  category: string = ''
 ): string | null {
   const intensityPct = Math.round(intensity * 100);
   
-  const instructions: Record<string, (i: number, m: string, rm: string) => string> = {
-    'background_replacement': (i, m, rm) => {
+  const instructions: Record<string, (i: number, m: string, rm: string, cat: string) => string> = {
+    'background_replacement': (i, m, rm, cat) => {
       if (rm === 'faithful') {
         return `Focus technique uniquement - correction exposition/netteté de l'arrière-plan existant (${i}% intensité), AUCUN remplacement ou bokeh créatif`;
       }
-      // CREATIVE MODE
+      
+      // CREATIVE MODE - ADAPTIVE RULES
+      const categoryContext = cat === 'Selfie/Portrait' || cat === 'Couple/Group' ? 'portrait' :
+                             cat === 'Product' ? 'produit' :
+                             cat === 'Food/Beverage' ? 'gastronomie' :
+                             cat === 'Nature' ? 'paysage' : 'général';
+      
       if (m === 'intense') {
-        return `Transformation complète arrière-plan (${i}% intensité) - PERMISSION COMPLÈTE de remplacer par décor optimal pour contexte (studio, nature, urbain) OU créer bokeh dramatique professionnel. Priorité: impact visuel maximum`;
+        return `ANALYSER compatibilité décor actuel (score 0-1: encombrement, cohérence thématique, distractions)
+→ SI score <0.6 ET poids Preservation <40% ET predictedGain >+0.8pts
+→ ALORS remplacement décor contextuel AUTORISÉ:
+  ${cat === 'Selfie/Portrait' || cat === 'Couple/Group' ? '• Portraits: studio (Corporate), nature (Dating), urbain (Editorial)' : ''}
+  ${cat === 'Product' ? '• Produits: studio pro haut de gamme, fond blanc pur, lifestyle contextualisé' : ''}
+  ${cat === 'Nature' ? '• Nature: LIBERTÉ TOTALE (changement météo/saison si améliore)' : ''}
+  ${cat === 'Food/Beverage' ? '• Food: mise en scène gastronomique (décor chef étoilé, contexte restaurant)' : ''}
+→ SINON SI score <0.8 → Bokeh dramatique uniquement (préserver décor, isoler sujet)
+→ SINON → Arrière-plan conservé, micro-optimisations uniquement
+→ Intensité: ${i}%, Type: analyse contextuelle (PAS preset fixe)`;
       }
+      
       if (m === 'balanced') {
-        return `Bokeh cinématique marqué (${i}% intensité) OU remplacement arrière-plan si incompatible au contexte (câbles, murs sales → fond cohérent/studio). Résultat doit être clairement amélioré`;
+        return `ÉVALUER compatibilité décor avec dérivé (score 0-1)
+→ SI score <0.6 ET poids Aesthetic >35% ET predictedGain >+0.5pts
+→ ALORS bokeh cinématique marqué (${i}% blur) OU remplacement si inadapté (câbles/mur sale → fond cohérent)
+→ Type: contextuel selon ${categoryContext}
+→ SINON → Bokeh naturel élégant uniquement`;
       }
-      return `Créer bokeh artistique naturel (${i}% intensité) pour isoler sujet élégamment - résultat doit sembler naturel mais clairement amélioré`;
+      
+      return `ANALYSER séparation sujet/fond (score 0-1 basé sur depth_map)
+→ SI separation <0.6 ET poids Aesthetic >30%
+→ ALORS bokeh naturel élégant (${i}% blur, magnitude contextuelle selon profondeur)
+→ Résultat: isoler sujet sans altérer décor existant`;
     },
     
-    'lighting_adjustment': (i, m, rm) => {
+    'lighting_adjustment': (i, m, rm, cat) => {
       if (rm === 'faithful') {
         if (m === 'intense') {
-          return `Correction exposition poussée (${i}% intensité) - HDR merging, récupération ombres/hautes lumières maximale, AUCUN changement d'ambiance`;
+          return `MESURER histogramme (sous/sur-exposition >15%)
+→ SI déséquilibre détecté → Correction maximale (±35%, HDR merging, récupération ombres/hautes lumières)
+→ Méthode: Ajustements courbes tonales UNIQUEMENT, AUCUN changement d'ambiance`;
         }
         if (m === 'balanced') {
-          return `Optimisation exposition/contraste (${i}% intensité) - balance ombres/hautes lumières technique, AUCUNE altération d'ambiance`;
+          return `ANALYSER exposition actuelle
+→ SI écart >10% par rapport optimal → Correction (±20%, balance ombres/hautes lumières)
+→ AUCUNE altération d'ambiance, technique pure uniquement`;
         }
-        return `Correction exposition légère (${i}% intensité) - ajustement technique pur sans altération d'ambiance`;
+        return `VÉRIFIER balance exposition
+→ Correction légère (±10%) SI nécessaire, ajustement technique pur`;
       }
-      // CREATIVE MODE
+      
+      // CREATIVE MODE - ADAPTIVE RULES
       if (m === 'intense') {
-        return `Transformation lumière dramatique (${i}% intensité) - PERMISSION COMPLÈTE de changer heure du jour (jour→sunset/blue hour), ajout sources lumineuses créatives, lens flare subtil, effets cinématiques. Priorité: impact atmosphérique maximum`;
+        return `1️⃣ ANALYSER température couleur actuelle (K) et qualité lumière (dure/douce/diffuse)
+2️⃣ CALCULER température optimale pour category/derivative
+3️⃣ MESURER écart (ΔK = |actuel - optimal|)
+4️⃣ ÉVALUER poids (aestheticWeight, preservationWeight)
+5️⃣ PRÉDIRE gain transformation (predictedGain)
+6️⃣ DÉCISION:
+   • SI ΔK >400K ET aestheticWeight >45% ET preservationWeight <60% ET predictedGain >+0.8pts
+   • ALORS transformation AUTORISÉE (changement heure du jour: jour→sunset/golden hour/blue hour)
+   • Direction: Contextuelle (Dating→golden hour, Editorial→dramatique, Corporate→studio)
+   • SINON SI ΔK >200K → Ajustements modérés (température +10-20%, exposition ±15%)
+   • SINON → Micro-corrections techniques (<±10%)
+→ Intensité: ${i}%`;
       }
+      
       if (m === 'balanced') {
-        return `Transformation ambiance lumière (${i}% intensité) - passage soft light → golden hour subtil, ajout éclairage de contour, dramatisation modérée. NE PAS changer heure du jour de façon dramatique`;
+        return `ANALYSER température & qualité lumière
+→ CALCULER écart avec optimal
+→ SI écart >30% ET aestheticWeight >35% ET predictedGain >+0.5pts
+→ ALORS transformation ambiance MODÉRÉE (soft→golden hour subtil, harsh→diffuse)
+→ INTERDICTION: Changement heure du jour dramatique (jour→nuit)
+→ Intensité: ${i}%`;
       }
-      return `Harmonisation lumière (${i}% intensité) - ajout glow subtil, soft light naturel, ambiance légèrement optimisée`;
+      
+      return `MESURER qualité lumière actuelle
+→ SI écart subtil avec optimal
+→ ALORS harmonisation douce (glow subtil, soft light naturel +${i}%)
+→ Ambiance légèrement optimisée sans transformation majeure`;
     },
     
-    'color_adjustment': (i, m, rm) => {
+    'color_adjustment': (i, m, rm, cat) => {
       if (rm === 'faithful') {
-        return `Correction colorimétrique technique (${i}% intensité) - balance des blancs, fidélité couleurs réelles, AUCUNE créativité`;
+        return `ANALYSER balance des blancs (température K)
+→ SI déviation >200K → Correction technique (balance blancs, fidélité réelle)
+→ AUCUNE saturation créative, correction technique pure`;
       }
-      // CREATIVE MODE
+      
+      // CREATIVE MODE - ADAPTIVE RULES
+      const optimalRanges: Record<string, string> = {
+        'Nature': '40-50%',
+        'Selfie/Portrait': '25-35%',
+        'Couple/Group': '25-35%',
+        'Product': '30-40%',
+        'Food/Beverage': '35-45%',
+        'Fashion': '30-40%'
+      };
+      const range = optimalRanges[cat] || '25-35%';
+      
       if (m === 'intense') {
-        return `Transformation couleurs dramatique (${i}% intensité - +40-50% saturation) - color grading cinématique complet, contraste chromatique élevé, palette artistique audacieuse`;
+        return `1️⃣ MESURER saturation actuelle par channel HSL (R,G,B)
+2️⃣ CALCULER gamme optimale pour ${cat}: ${range}
+3️⃣ CALCULER ajustement = (optimal - actuel) × ${i/100} × aestheticWeight × (1 - preservationWeight)
+4️⃣ VALIDER predictedGain >+0.8pts
+5️⃣ APPLIQUER de manière NON-UNIFORME:
+   • Sujet principal: 100% de l'ajustement
+   • Éléments secondaires: 70% de l'ajustement
+   • Arrière-plan: 50% de l'ajustement
+6️⃣ LIMITER à +50% saturation maximum (protection over-saturation)`;
       }
+      
       if (m === 'balanced') {
-        return `Couleurs vibrantes (${i}% intensité - +20-30% saturation) - saturation perceptible, palette cinématique, tons chauds/froids accentués`;
+        return `MESURER saturation actuelle
+→ COMPARER avec gamme optimale ${cat}: ${range}
+→ Ajustement = (optimal - actuel) × ${i/100} × aestheticWeight × (1 - preservationWeight)
+→ Application progressive, pas uniforme
+→ Validation: SI predictedGain <+0.3pts → réduire magnitude 30%`;
       }
-      return `Harmonisation couleurs (${i}% intensité - +10-15% saturation) - palette cohérente, couleurs naturelles mais optimisées`;
+      
+      return `ANALYSER palette couleurs actuelle
+→ COMPARER avec optimal ${cat}: ${range}
+→ SI sous-optimal >10% → Ajustement progressif (+10-15% saturation)
+→ Palette cohérente, naturelle mais optimisée`;
     },
     
-    'composition_reframe': (i, m, rm) => {
+    'composition_reframe': (i, m, rm, cat) => {
       if (rm === 'faithful') {
         return `Correction perspective technique uniquement (${i}% intensité) - AUCUN recadrage créatif`;
       }
-      // CREATIVE MODE
+      
+      // CREATIVE MODE - ADAPTIVE RULES
       if (m === 'intense') {
-        return `Recadrage créatif audacieux (${i}% intensité) - angles optimaux ±15°, compositions dramatiques, perspectives créatives`;
+        return `ANALYSER composition actuelle: règle des tiers, golden ratio, espace négatif
+→ CALCULER score composition 0-10
+→ SI score <7 ET aestheticWeight >50% ET predictedGain >+1.0pts
+→ ALORS optimisation composition:
+  • Angles optimaux ±15° pour mise en valeur
+  • Recadrage dynamique créatif
+  • Décision basée sur ${cat}: ${cat === 'Selfie/Portrait' ? 'prudent' : cat === 'Product' ? 'angles marketing' : cat === 'Fashion' ? 'éditorial' : 'optimal'}
+→ CONTRAINTE: Sujet principal reste focus central
+→ Intensité: ${i}%`;
       }
+      
       if (m === 'balanced') {
-        return `Recadrage dynamique (${i}% intensité) - optimisation composition avec rotation ±5°, cadrage éditorial`;
+        return `ANALYSER composition (score 0-10)
+→ SI score <8 ET aestheticWeight >40%
+→ ALORS recadrage dynamique (±5°, cadrage éditorial ${i}%)
+→ Application règle des tiers, optimisation espace négatif`;
       }
-      return `Micro-recadrage composition (${i}% intensité) - application règle des tiers, golden ratio subtil`;
+      
+      return `VÉRIFIER composition actuelle
+→ SI score <9 → Micro-recadrage (règle des tiers, golden ratio subtil ±2°)
+→ Ajustements discrets ${i}%`;
     },
     
-    'sharpness_enhancement': (i, m, rm) =>
+    'sharpness_enhancement': (i, m, rm, cat) =>
       m === 'intense'
         ? `Accentuer fortement les détails et textures (${i}% d'intensité). Créer un rendu ultra-net de type macro.`
         : m === 'balanced'
         ? `Améliorer la netteté (${i}% d'intensité) pour des détails plus crisp sans sur-traitement.`
         : `Affiner légèrement les détails (${i}% d'intensité) pour une définition subtile.`,
     
-    'perspective_adjustment': (i, m, rm) =>
+    'perspective_adjustment': (i, m, rm, cat) =>
       m === 'intense'
         ? `Modifier l'angle et la perspective (${i}% d'intensité). Créer une vue plus dynamique ou corriger les distorsions.`
         : m === 'balanced'
         ? `Ajuster la perspective (${i}% d'intensité) pour une vue plus équilibrée.`
         : `Corriger subtilement la perspective (${i}% d'intensité) sans changements majeurs.`,
     
-    'background_change': (i, m, rm) => instructions['background_replacement'](i, m, rm),
-    'lighting_change': (i, m, rm) => instructions['lighting_adjustment'](i, m, rm),
-    'saturation_change': (i, m, rm) => instructions['color_adjustment'](i, m, rm),
-    'ambient_lighting': (i, m, rm) => instructions['lighting_adjustment'](i, m, rm)
+    'background_change': (i, m, rm, cat) => instructions['background_replacement'](i, m, rm, cat),
+    'lighting_change': (i, m, rm, cat) => instructions['lighting_adjustment'](i, m, rm, cat),
+    'saturation_change': (i, m, rm, cat) => instructions['color_adjustment'](i, m, rm, cat),
+    'ambient_lighting': (i, m, rm, cat) => instructions['lighting_adjustment'](i, m, rm, cat)
   };
   
   const generator = instructions[aspect];
-  return generator ? generator(intensityPct, mode, renderMode) : null;
+  return generator ? generator(intensityPct, mode, renderMode, category) : null;
 }
 
 /**
@@ -463,38 +561,70 @@ function generatePreservationInstruction(
   renderMode: 'faithful' | 'creative' = 'faithful',
   intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced'
 ): string {
-  const isHighPreservation = preservationWeight > 0.50;
+  const pct = Math.round(preservationWeight * 100);
   const isPortrait = category === 'Selfie/Portrait' || category === 'Couple/Group';
   
   if (isPortrait) {
     if (renderMode === 'faithful') {
-      // FAITHFUL: Préservation identité 100% stricte pour tous niveaux
       return `PRÉSERVATION IDENTITÉ 100% STRICTE (MODE FAITHFUL): AUCUNE modification pose, angle facial, géométrie corporelle. Le visage et l'expression doivent rester PARFAITEMENT identiques à l'original.`;
     }
     
-    // CREATIVE MODE: Préservation progressive selon intensité
+    // CREATIVE MODE - ADAPTIVE PRESERVATION
     if (intensityMode === 'intense') {
-      return `PRÉSERVATION IDENTITÉ SOUPLE (${(preservationWeight * 100).toFixed(0)}%): Variations pose ±15°, angles optimisés, recadrage dynamique AUTORISÉS si gain esthétique +0.8pts minimum. Identité reconnaissable à 95% minimum. Priorité: IMPACT VISUEL > Fidélité stricte.`;
+      return `PRÉSERVATION IDENTITÉ ${pct}% SOUPLE (MODE CREATIVE INTENSE):
+→ ANALYSER identité actuelle (traits faciaux, posture, expression)
+→ SI aestheticWeight >45% ET predictedGain >+0.8pts
+→ AUTORISER variations pose ±15°, angles optimisés, recadrage dynamique
+→ CONTRAINTE: identité reconnaissable à 95% minimum (validation LPIPS <0.15)
+→ Priorité: IMPACT VISUEL > Fidélité stricte`;
     }
+    
     if (intensityMode === 'balanced') {
-      return `PRÉSERVATION IDENTITÉ MODÉRÉE (${(preservationWeight * 100).toFixed(0)}%): Ajustements pose/angle ±5° autorisés UNIQUEMENT si gain esthétique +0.5pts minimum. Sujet doit rester immédiatement reconnaissable à 98%.`;
+      return `PRÉSERVATION IDENTITÉ ${pct}% MODÉRÉE (MODE CREATIVE BALANCED):
+→ Ajustements pose/angle ±5° autorisés SEULEMENT SI gain esthétique >+0.5pts
+→ Validation: sujet immédiatement reconnaissable (LPIPS <0.10)`;
     }
-    // subtle
-    return `PRÉSERVATION IDENTITÉ FORTE (${(preservationWeight * 100).toFixed(0)}%): Micro-ajustements angle si améliore nettement, mais sujet immédiatement reconnaissable à 99%. AUCUN changement de pose corporelle.`;
+    
+    return `PRÉSERVATION IDENTITÉ ${pct}% FORTE (MODE CREATIVE SUBTLE):
+→ Micro-ajustements angle SI améliore nettement (+0.3pts minimum)
+→ Sujet immédiatement reconnaissable (LPIPS <0.05)
+→ AUCUN changement pose corporelle`;
   }
   
-  // Non-portrait categories
-  if (isHighPreservation) {
-    return `PRÉSERVATION FORTE: Maintenir la forme, structure et identité du sujet principal (${(preservationWeight * 100).toFixed(0)}%). Modifications autorisées uniquement pour amélioration technique.`;
-  }
-  
+  // PRODUCT
   if (category === 'Product') {
-    return `PRÉSERVATION PRODUIT: La forme, la couleur, la texture, et les détails du produit doivent rester identiques. Ne modifier QUE l'éclairage, l'arrière-plan, ou la présentation.`;
-  } else if (category === 'Fashion') {
-    return `PRÉSERVATION TENUE: Les vêtements, motifs, couleurs, et style doivent être préservés. Modifier UNIQUEMENT l'éclairage, les ombres, ou l'arrière-plan.`;
+    return `PRÉSERVATION PRODUIT ${pct}%:
+→ ANALYSER géométrie produit actuelle
+→ SI deformation_risk >0.3 → réduire intensité transformations de 40%
+→ Couleurs marque: fidélité ±15% maximum
+→ Validation: produit identifiable à 90% minimum`;
   }
   
-  return `PRÉSERVATION: Maintenir l'essence et l'identité du sujet principal malgré les améliorations.`;
+  // NATURE (low preservation, high freedom)
+  if (category === 'Nature') {
+    return `PRÉSERVATION PAYSAGE ${pct}% SOUPLE:
+→ Transformations atmosphériques autorisées (météo, saison)
+→ Priorité ABSOLUE: impact visuel >fidélité stricte
+→ Validation: scène cohérente et crédible`;
+  }
+  
+  // FOOD
+  if (category === 'Food/Beverage') {
+    return `PRÉSERVATION PLAT ${pct}%:
+→ Plat principal reconnaissable (ingrédients majeurs préservés)
+→ Portions réalistes (pas de sur-garnissage trompeur)
+→ Couleurs appétissantes autorisées (+30-45% saturation si aestheticWeight >40%)`;
+  }
+  
+  // FASHION
+  if (category === 'Fashion') {
+    return `PRÉSERVATION TENUE ${pct}%:
+→ Vêtements principaux reconnaissables
+→ Style général préservé
+→ Styling autorisé si gain >+0.8pts (accessoires mode cohérents)`;
+  }
+  
+  return `PRÉSERVATION SUJET ${pct}%: balance entre fidélité et amélioration esthétique contextuelle`;
 }
 
 /**
@@ -506,7 +636,7 @@ function generateModeRules(
   renderMode: 'creative' | 'faithful',
   intensityMode: 'subtle' | 'balanced' | 'intense'
 ): string {
-  // FAITHFUL MODE - Photographe technique puriste
+  // FAITHFUL MODE - Corrections techniques UNIQUEMENT
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
       return `**FAITHFUL INTENSE - Mode technique maximal**
@@ -554,121 +684,116 @@ Micro-corrections invisibles:
 🎯 Résultat: Micro-corrections invisibles, image "naturellement corrigée"`;
   }
   
-  // CREATIVE MODE - Artiste photographe avec liberté progressive
+  // CREATIVE MODE - Règles de décision intelligentes adaptatives
   if (intensityMode === 'intense') {
-    return `**CREATIVE INTENSE - Transformation artistique complète**
+    return `**CREATIVE INTENSE - Décisions intelligentes pour transformation audacieuse**
 
-✅ PERMISSIONS ARTISTIQUES MAXIMALES (70-95% intensité):
+🧠 **RÈGLES DE DÉCISION ADAPTATIVES** (chaque transformation JUSTIFIÉE par analyse):
 
-**Selfie/Portrait:**
-• Transformation décor complète si inadapté au dérivé
-• PERMISSION COMPLÈTE changement heure du jour (jour → sunset/golden hour/blue hour)
-• Variations pose/angle ±15° pour optimisation esthétique
-• Couleurs cinématiques dramatiques (+40-50% saturation)
-• Ajout 2-3 accessoires cohérents avec contexte
-• Effets lens flare, light leaks, bokeh créatif
-• Remplacement vêtements si gain esthétique +1.5pts minimum
+**Transformation Lumière**:
+1️⃣ ANALYSER température couleur actuelle (K) et qualité (dure/douce/diffuse)
+2️⃣ CALCULER température optimale pour category/derivative
+3️⃣ MESURER écart (ΔK = |actuel - optimal|)
+4️⃣ ÉVALUER poids contextuels (aestheticWeight, preservationWeight)
+5️⃣ PRÉDIRE gain transformation (predictedGain)
+6️⃣ DÉCISION:
+   • SI ΔK >400K ET aestheticWeight >45% ET preservationWeight <60% ET predictedGain >+0.8pts
+   • ALORS transformation AUTORISÉE (changement heure du jour: jour→sunset/golden hour/blue hour)
+   • Direction: Contextuelle (Dating→golden hour, Editorial→dramatique, Corporate→studio)
+   • SINON SI ΔK >200K → Ajustements modérés (température +10-20%, exposition ±15%)
+   • SINON → Micro-corrections techniques (<±10%)
 
-**Product:**
-• Studio professionnel haut de gamme complet
-• Éclairage dramatique complexe multi-sources
-• Angles optimaux ±15°
-• Post-production e-commerce avancée
-• Suppression TOUS défauts
-• Ajout packaging/contexte si pertinent
+**Saturation Couleurs**:
+1️⃣ MESURER saturation actuelle par channel HSL
+2️⃣ CALCULER gamme optimale: Nature(40-50%) | Portrait(25-35%) | Product(30-40%) | Food(35-45%)
+3️⃣ CALCULER ajustement = (optimal - actuel) × globalIntensity × aestheticWeight × (1 - preservationWeight)
+4️⃣ VALIDER predictedGain >+0.8pts
+5️⃣ APPLIQUER NON-UNIFORME: Sujet(100%), Secondaire(70%), Fond(50%)
+6️⃣ LIMITER à +50% saturation maximum
 
-**Fashion:**
-• Transformation éditorial magazine complète
-• Éclairage fashion dramatique
-• Poses/angles optimisés ±15°
-• Color grading magazine haute-couture
-• Ajout/remplacement accessoires mode cohérents
+**Remplacement Décor**:
+1️⃣ ANALYSER compatibilité (0-1): encombrement, cohérence thématique, distractions
+2️⃣ SI score <0.6 ET preservationWeight <40% ET predictedGain >+1.0pts
+3️⃣ ALORS remplacement AUTORISÉ (type: contextuel — Portraits: studio/nature/urbain, Products: studio pro, Nature: LIBERTÉ TOTALE, Food: gastronomique)
+4️⃣ SINON SI score <0.8 → Bokeh dramatique
+5️⃣ SINON → Arrière-plan conservé
 
-**Nature/Food:**
-• Transformation atmosphérique complète
-• Changement météo/saison si pertinent esthétiquement
-• Effets cinématiques poussés (lens flare, light leaks)
-• Composition audacieuse
-• Couleurs hyper-saturées (+40-50%)
+**Poses & Angles** (Portraits/Fashion):
+1️⃣ ANALYSER composition (score 0-10)
+2️⃣ SI score <7 ET aestheticWeight >50% ET predictedGain >+1.0pts
+3️⃣ ALORS optimisation AUTORISÉE: variations ±15°, angles optimaux, recadrage dynamique
+4️⃣ CONTRAINTE: Identité reconnaissable à 95% (LPIPS <0.15)
 
-❌ SEULE INTERDICTION:
-• Identité sujet principal doit rester reconnaissable à 95% minimum
+**Accessoires** (Portraits):
+1️⃣ ANALYSER cohérence avec derivative (0-1)
+2️⃣ SI cohérence <0.7 ET predictedGain >+0.8pts PAR élément
+3️⃣ ALORS ajout 2-3 accessoires cohérents (types: contextuel selon analyse)
 
-🎯 OBJECTIF: "Œuvre créative/artistique" - transformation audacieuse maximisant l'impact visuel`;
+🎯 **PRINCIPE**: Chaque transformation JUSTIFIÉE par: analyse image + poids contextuels + gain prédit
+
+❌ **SEULE INTERDICTION**: Identité sujet reconnaissable à 95% minimum`;
   }
   
   if (intensityMode === 'balanced') {
-    return `**CREATIVE BALANCED - Transformations clairement perceptibles**
+    return `**CREATIVE BALANCED - Décisions intelligentes pour transformations mesurées**
 
-✅ PERMISSIONS ARTISTIQUES MARQUÉES (40-60% intensité):
+🧠 **RÈGLES DE DÉCISION ADAPTATIVES** (transformations perceptibles mais contrôlées):
 
-**Selfie/Portrait:**
-• Bokeh cinématique marqué
-• Couleurs vibrantes (+20-30% saturation)
-• Changement ambiance lumière (soft → golden hour subtil)
-• Recadrage dynamique (rotation ±5°)
-• Ajout 1 accessoire cohérent si gain esthétique +0.5pts minimum
-• Remplacement arrière-plan si incompatible (câbles, mur sale → fond propre/studio)
+**Transformation Lumière**:
+→ ANALYSER température & qualité lumière actuelle
+→ CALCULER écart avec optimal
+→ SI écart >30% ET aestheticWeight >35% ET predictedGain >+0.5pts
+→ ALORS transformation ambiance MODÉRÉE (soft→golden hour subtil, harsh→diffuse)
+→ INTERDICTION: Changement heure du jour dramatique
+→ SINON → Glow subtil uniquement
 
-**Product:**
-• Arrière-plan studio pro
-• Éclairage 3-points professionnel
-• Couleurs branding (+25%)
-• Rotation ±8°
-• Suppression 2-3 défauts
-• Ajout ombres/reflets professionnels
+**Saturation Couleurs**:
+→ MESURER saturation actuelle
+→ COMPARER avec gamme optimale par category
+→ Ajustement = (optimal - actuel) × intensity × aestheticWeight × (1 - preservationWeight)
+→ Plage autorisée: +20-30% saturation
+→ Application progressive, validation predictedGain >+0.3pts
 
-**Fashion:**
-• Couleurs mode (+25-35%)
-• Éclairage studio optimisé
-• Recadrage éditorial
-• Ajout/retrait 1-2 accessoires
+**Décor**:
+→ SCORER compatibilité avec derivative (0-1)
+→ SI score <0.6 ET preservationWeight <50%
+→ ALORS remplacement contextuel OU bokeh cinématique marqué
+→ Types: studio (Product), fond propre (Portrait inadapté), contexte cohérent (Fashion)
+→ SINON → Bokeh naturel
 
-**Nature/Food:**
-• Ambiance lumière transformée
-• Saturation intense (+30-40%)
-• Recadrage créatif
-• Suppression 3-4 éléments parasites
+**Accessoires** (Portraits):
+→ SI coherence_score <0.7 ET predictedGain >+0.5pts
+→ AUTORISER ajout 1 accessoire cohérent (type: contextuel)
 
-❌ INTERDICTIONS:
-• Changement pose corporelle >5°
-• Changement heure du jour dramatique (jour → nuit)
-• Modifications structurelles majeures
+🎯 **RÉSULTAT**: Photo "magazine/professionnelle" - transformations évidentes mais harmonieuses
 
-🎯 OBJECTIF: Photo "magazine/professionnelle" - transformations artistiques évidentes mais cohérentes`;
+❌ **INTERDICTIONS**: Changement pose >5°, changement heure jour dramatique`;
   }
   
   // subtle
-  return `**CREATIVE SUBTLE - Améliorations visibles mais naturelles**
+  return `**CREATIVE SUBTLE - Décisions intelligentes pour améliorations naturelles**
 
-✅ PERMISSIONS ARTISTIQUES DISCRÈTES (15-30% intensité):
+🧠 **RÈGLES DE DÉCISION ADAPTATIVES** (interventions discrètes mais perceptibles):
 
-**Selfie/Portrait:**
-• Bokeh artistique naturel élégant
-• Harmonisation couleurs (+10-15% saturation)
-• Ajout glow/soft focus subtil
-• Micro-recadrage composition (règle des tiers, golden ratio)
-• Correction teint/peau douce
-• Éclairage de contour subtil
+**Bokeh Artistique**:
+→ ANALYSER séparation sujet/fond (score 0-1 basé depth_map)
+→ SI separation <0.6 ET aestheticWeight >30%
+→ ALORS bokeh naturel élégant (magnitude contextuelle selon profondeur)
 
-**Product:**
-• Bokeh élégant
-• Couleurs optimisées (+15%)
-• Éclairage contour professionnel
-• Micro-rotation ±3°
-• Suppression 1-2 micro-défauts
+**Harmonisation Couleurs**:
+→ MESURER saturation actuelle
+→ CALCULER optimal pour category
+→ SI sous-optimal >15% → Ajustement progressif (+10-15% saturation)
 
-**Nature/Food:**
-• Bokeh artistique
-• Couleurs vivantes (+15-20%)
-• Golden hour subtil
-• Composition optimisée
+**Glow/Soft Focus** (Portraits):
+→ SI skin_quality_score <7/10
+→ AUTORISER soft focus subtil (inversement proportionnel à quality_score)
 
-❌ INTERDICTIONS:
-• Changement pose/angle corporel
-• Remplacement décor (sauf si extrêmement inadapté)
-• Ajout accessoires
-• Changement heure du jour
+**Micro-Recadrage**:
+→ ANALYSER composition (règle tiers, golden ratio)
+→ SI composition_score <8/10 → Micro-ajustements ±2°
 
-🎯 OBJECTIF: Photo "naturellement belle" - interventions discrètes mais clairement perceptibles`;
+🎯 **RÉSULTAT**: Photo "naturellement belle" - discrète mais perceptible
+
+❌ **INTERDICTIONS**: Changement pose, remplacement décor (sauf score <0.3), ajout accessoires, changement heure jour`;
 }

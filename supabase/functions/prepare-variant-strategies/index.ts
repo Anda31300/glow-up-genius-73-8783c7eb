@@ -606,86 +606,138 @@ ${renderMode === 'creative' ? `
 **DIFFÉRENCIATION CLAIRE PAR INTENSITÉ:**
 
 ${recipeIntensityMode === 'subtle' ? `
-📘 **MODE CREATIVE SUBTLE** - Améliorations visibles mais naturelles (15-30% intensité)
+📘 **MODE CREATIVE SUBTLE** - Améliorations naturelles guidées par l'analyse
 
-✅ **PERMISSIONS ARTISTIQUES**:
-• Bokeh artistique naturel élégant
-• Harmonisation couleurs (+10-15% saturation)
-• Ajout glow/soft focus subtil
-• Micro-recadrage composition (règle des tiers, golden ratio)
-• Correction teint/peau douce (portraits)
-• Suppression 1 micro-défaut (produits)
-• Éclairage de contour subtil
+🧠 **RÈGLES DE DÉCISION INTELLIGENTES** (interventions discrètes mais perceptibles):
 
-❌ **INTERDICTIONS**:
-• Changement pose/angle corporel
-• Remplacement décor (sauf si extrêmement inadapté)
-• Ajout accessoires
-• Changement heure du jour
+**Bokeh Artistique**:
+→ ANALYSER séparation sujet/fond (score 0-1 basé sur depth_map)
+→ SI separation <0.6 ET aestheticWeight >30%
+→ ALORS bokeh naturel élégant (magnitude contextuelle selon profondeur)
+→ Résultat: isoler sujet sans altérer décor
+
+**Harmonisation Couleurs**:
+→ MESURER saturation actuelle
+→ CALCULER optimal pour ${category} (Nature: 15-20%, Portrait: 10-15%, Product: 12-18%, Food: 15-20%)
+→ SI sous-optimal >15% → Ajustement progressif (+10-15% saturation)
+→ Palette cohérente, naturelle mais optimisée
+
+**Glow/Soft Focus** (Portraits):
+→ ANALYSER qualité peau (skin_quality_score 0-10)
+→ SI score <7/10
+→ AUTORISER soft focus subtil (magnitude inversement proportionnel à quality_score)
+
+**Micro-Recadrage**:
+→ ANALYSER composition (règle tiers, golden ratio, espace négatif)
+→ SI composition_score <8/10 → Micro-ajustements ±2°
+→ Application discrète
 
 🎯 **RÉSULTAT ATTENDU**: Photo "naturellement belle" - interventions discrètes mais clairement perceptibles
+
+❌ **INTERDICTIONS**: Changement pose/angle corporel, remplacement décor (sauf score <0.3), ajout accessoires, changement heure jour
 ` : recipeIntensityMode === 'balanced' ? `
-📗 **MODE CREATIVE BALANCED** - Transformations clairement perceptibles (40-60% intensité)
+📗 **MODE CREATIVE BALANCED** - Transformations mesurées guidées par l'analyse
 
-✅ **PERMISSIONS ARTISTIQUES**:
-• Bokeh cinématique marqué
-• Couleurs vibrantes (+20-30% saturation pour portraits/food, +25% produits)
-• Changement ambiance lumière (soft → golden hour subtil)
-• Recadrage dynamique (rotation ±5°)
-• Ajout 1 accessoire cohérent si gain esthétique +0.5pts minimum (portraits)
-• Remplacement arrière-plan si incompatible au contexte (câbles, mur sale → fond propre/studio)
-• Suppression 2-3 défauts (produits)
-• Ajout ombres/reflets professionnels (e-commerce)
-• Ajout/retrait 1-2 accessoires mode (fashion)
+🧠 **RÈGLES DE DÉCISION INTELLIGENTES** (transformations perceptibles mais contrôlées):
 
-❌ **INTERDICTIONS**:
-• Changement pose corporelle >5°
-• Changement heure du jour dramatique (jour → nuit)
-• Modifications structurelles majeures
+**Transformation Lumière**:
+→ ANALYSER température & qualité lumière actuelle
+→ CALCULER écart avec optimal pour ${category}/${derivatives?.[0] || 'derivative'}
+→ SI écart >30% ET aestheticWeight >35% ET predictedGain >+0.5pts
+→ ALORS transformation ambiance MODÉRÉE autorisée (soft→golden hour subtil, harsh→diffuse)
+→ INTERDICTION: Changement heure du jour dramatique (jour→nuit)
+→ SINON → Glow subtil, soft light naturel uniquement
 
-🎯 **RÉSULTAT ATTENDU**: Photo "magazine/professionnelle" - transformations artistiques évidentes mais cohérentes
+**Saturation Couleurs**:
+→ MESURER saturation actuelle par channel
+→ COMPARER avec gamme optimale (Nature: 30-40%, Portrait: 20-30%, Product: 25-35%, Food: 30-40%)
+→ Ajustement = (optimal - actuel) × intensity × aestheticWeight × (1 - preservationWeight)
+→ Plage autorisée: +20-30% saturation
+→ Application progressive, validation predictedGain >+0.3pts
+
+**Décor**:
+→ SCORER compatibilité avec derivative (0-1)
+→ SI score <0.6 ET preservationWeight <50%
+→ ALORS remplacement contextuel OU bokeh cinématique marqué
+→ Types: studio (Product), fond propre (Portrait inadapté), contexte cohérent (Fashion)
+→ SINON → Bokeh naturel élégant
+
+**Accessoires** (Portraits):
+→ ANALYSER cohérence avec derivative
+→ SI coherence_score <0.7 ET predictedGain >+0.5pts
+→ AUTORISER ajout 1 accessoire cohérent (type: contextuel selon analyse)
+
+🎯 **RÉSULTAT ATTENDU**: Photo "magazine/professionnelle" - transformations évidentes mais harmonieuses
+
+❌ **INTERDICTIONS**: Changement pose corporelle >5°, changement heure jour dramatique, modifications structurelles majeures
 ` : `
-📕 **MODE CREATIVE INTENSE** - Transformation artistique complète (70-95% intensité)
+📕 **MODE CREATIVE INTENSE** - Transformation audacieuse guidée par l'analyse
 
-✅ **PERMISSIONS ARTISTIQUES MAXIMALES**:
+🧠 **RÈGLES DE DÉCISION INTELLIGENTES** (chaque transformation JUSTIFIÉE par analyse):
 
-**Portraits/Selfies**:
-• Transformation décor complète si inadapté au dérivé
-• PERMISSION COMPLÈTE changement heure du jour (jour → sunset/golden hour/blue hour)
-• Variations pose/angle ±15° pour optimisation
-• Couleurs cinématiques dramatiques (+40-50% saturation)
-• Ajout 2-3 accessoires cohérents avec contexte
-• Effets lens flare, light leaks, bokeh créatif
-• Remplacement vêtements si gain esthétique +1.5pts minimum
+**Transformation Lumière**:
+1️⃣ ANALYSER température couleur actuelle (K) et qualité lumière (dure/douce/diffuse)
+2️⃣ CALCULER température optimale pour ${category}/${derivatives?.[0] || 'derivative'}
+3️⃣ MESURER écart (ΔK = |actuel - optimal|)
+4️⃣ ÉVALUER poids contextuels (aestheticWeight: ${(contextWeights.aesthetic * 100).toFixed(0)}%, preservationWeight: ${(contextWeights.preservation * 100).toFixed(0)}%)
+5️⃣ PRÉDIRE gain si transformation (predictedGain)
+6️⃣ DÉCISION:
+   • SI ΔK >400K ET aestheticWeight >45% ET preservationWeight <60% ET predictedGain >+0.8pts
+   • ALORS transformation AUTORISÉE (changement heure du jour possible: jour→sunset/golden hour/blue hour)
+   • Direction: Contextuelle selon derivative (Dating→golden hour, Editorial→dramatique, Corporate→studio)
+   • SINON SI ΔK >200K → Ajustements modérés uniquement (température +10-20%, exposition ±15%)
+   • SINON → Micro-corrections techniques (<±10%)
 
-**Produits**:
-• Studio professionnel haut de gamme complet
-• Éclairage dramatique complexe multi-sources
-• Angles optimaux ±15°
-• Post-production e-commerce avancée
-• Suppression TOUS défauts
-• Ajout packaging/contexte si pertinent
+**Saturation Couleurs**:
+1️⃣ MESURER saturation actuelle par channel HSL (R, G, B)
+2️⃣ CALCULER gamme optimale pour ${category}:
+   • Nature: 40-50% | Portrait: 25-35% | Product: 30-40% | Food: 35-45%
+3️⃣ CALCULER ajustement = (optimal - actuel) × globalIntensity × aestheticWeight × (1 - preservationWeight)
+4️⃣ VALIDER predictedGain >+0.8pts
+5️⃣ APPLIQUER de manière NON-UNIFORME:
+   • Sujet principal: 100% de l'ajustement
+   • Éléments secondaires: 70% de l'ajustement
+   • Arrière-plan: 50% de l'ajustement
+6️⃣ LIMITER à +50% saturation maximum (protection over-saturation)
 
-**Fashion**:
-• Transformation éditorial magazine complète
-• Éclairage fashion dramatique
-• Poses/angles optimisés ±15°
-• Color grading magazine haute-couture
-• Ajout/remplacement accessoires mode cohérents
-• Styling complet si gain majeur
+**Remplacement Décor**:
+1️⃣ ANALYSER compatibilité décor actuel avec ${derivatives?.[0] || 'derivative'}:
+   • Facteurs: encombrement, cohérence thématique, éléments parasites, pertinence contextuelle
+   • Score 0-1 (0=incompatible, 1=parfait)
+2️⃣ SI score <0.6 ET preservationWeight <40% ET predictedGain >+1.0pts
+3️⃣ ALORS remplacement AUTORISÉ par décor contextuel:
+   ${category === 'Selfie/Portrait' || category === 'Couple/Group' ? '• Portraits: studio (Corporate), nature (Dating/Outdoor), urbain (Editorial/Fashion)' : ''}
+   ${category === 'Product' ? '• Produits: studio professionnel haut de gamme, fond blanc pur, lifestyle contextualisé' : ''}
+   ${category === 'Nature' ? '• Nature: LIBERTÉ TOTALE (changement météo, saison, atmosphère si améliore)' : ''}
+   ${category === 'Food/Beverage' ? '• Food: mise en scène gastronomique (table décor chef étoilé, contexte restaurant)' : ''}
+4️⃣ SINON SI score <0.8 → Bokeh dramatique uniquement (préserver décor, isoler sujet)
+5️⃣ SINON → Arrière-plan conservé, micro-optimisations uniquement
 
-**Nature/Food**:
-• Transformation atmosphérique complète
-• Changement météo/saison si pertinent esthétiquement
-• Effets cinématiques poussés (lens flare, light leaks, color grading)
-• Composition audacieuse
-• Couleurs hyper-saturées (+40-50%)
-• Ajout/suppression éléments majeurs (max 3-4)
+**Poses & Angles** (Portraits/Fashion):
+1️⃣ ANALYSER composition actuelle (score 0-10)
+2️⃣ SI composition_score <7 ET aestheticWeight >50% ET predictedGain >+1.0pts
+3️⃣ ALORS optimisation pose/angle AUTORISÉE:
+   • Variations pose: ±15° maximum
+   • Angles optimaux pour mise en valeur
+   • Recadrage dynamique créatif
+4️⃣ CONTRAINTE ABSOLUE: Identité reconnaissable à 95% (validation LPIPS <0.15)
 
-❌ **SEULE INTERDICTION**:
-• Identité sujet principal doit rester reconnaissable à 95% minimum
+**Accessoires & Modifications**:
+1️⃣ ANALYSER cohérence actuelle avec ${derivatives?.[0] || 'derivative'} (score 0-1)
+2️⃣ SI cohérence <0.7 ET predictedGain >+0.8pts PAR élément ajouté
+3️⃣ ALORS ajout/modification AUTORISÉE:
+   ${category === 'Selfie/Portrait' ? '• Portraits: 2-3 accessoires cohérents (lunettes, bijoux, chapeau selon derivative)' : ''}
+   ${category === 'Fashion' ? '• Fashion: Styling complet (accessoires mode, ajustements vêtements)' : ''}
+   ${category === 'Food/Beverage' ? '• Food: 2-3 éléments contexte (herbes fraîches, ingrédients, vapeur si plat chaud)' : ''}
+4️⃣ Types déterminés par analyse contextuelle (PAS preset fixe)
 
-🎯 **RÉSULTAT ATTENDU**: "Œuvre créative/artistique" - transformation audacieuse maximisant l'impact visuel
+🎯 **PRINCIPE DIRECTEUR**: Chaque transformation doit être JUSTIFIÉE par:
+• Analyse de l'image actuelle (écart avec optimal)
+• Poids contextuels (preservation/aesthetic/technical pour ${category}/${derivatives?.[0] || 'derivative'})
+• Gain prédit (predictedGain >seuil)
+• Cohérence globale (tous changements harmonieux)
+
+❌ **SEULE INTERDICTION**: Identité sujet principal reconnaissable à 95% minimum (90% pour Nature)
 `}
 
 **RÈGLES D'OR CRÉATIVES (tous niveaux)**:
@@ -695,32 +747,60 @@ ${recipeIntensityMode === 'subtle' ? `
 4. Identité sujet: Toujours reconnaissable (95% minimum en Intense, 98% en Balanced, 99% en Subtle)
 
 ` : `
-🛡️ **FAITHFUL MODE ACTIVATED** - STRICT TECHNICAL PRESERVATION:
+🛡️ **FAITHFUL MODE ACTIVATED** - CORRECTIONS TECHNIQUES UNIQUEMENT:
 
-**PHILOSOPHIE**: Photographe technique puriste - Corriger les défauts sans altérer l'intention originale
+**PHILOSOPHIE**: Photographe technique puriste - Corriger défauts mesurables sans altérer intention originale
 
 ${recipeIntensityMode === 'subtle' ? `
-📘 **MODE FAITHFUL SUBTLE** - Micro-corrections invisibles
-• Correction exposition légère (±10%), balance blancs, réduction bruit
-• Netteté légère +5-10%
-• AUCUN changement créatif, recadrage artistique, modification couleurs non-technique
+📘 **MODE FAITHFUL SUBTLE** - Micro-corrections techniques
 
-🎯 **RÉSULTAT**: Image "naturellement corrigée" sans transformations visibles
+🔍 **RÈGLES DE DÉCISION TECHNIQUES**:
+• VÉRIFIER balance exposition
+• SI déséquilibre >10% → Correction légère (±10%, balance blancs, réduction bruit)
+• MESURER netteté (sharpness_score 0-10)
+• SI score <7 → Sharpening léger +5-10%
+• Méthode: Ajustements courbes tonales UNIQUEMENT
+
+❌ **INTERDICTIONS TOTALES**:
+• AUCUN changement créatif (bokeh, color grading, effets)
+• AUCUN recadrage artistique
+• AUCUNE modification couleurs non-technique
+
+🎯 **RÉSULTAT**: Image "naturellement corrigée" - micro-corrections invisibles
 ` : recipeIntensityMode === 'balanced' ? `
 📗 **MODE FAITHFUL BALANCED** - Corrections techniques standards
-• Corrections techniques visibles (exposition ±20%, contraste/saturation ±15%)
-• Netteté modérée +15-25%
-• Correction perspective/distorsion
-• AUCUN changement créatif, modification géométrie sujet
+
+🔍 **RÈGLES DE DÉCISION TECHNIQUES**:
+• ANALYSER exposition actuelle (histogramme)
+• SI écart >10% → Correction (±20%, contraste/saturation ±15%)
+• MESURER netteté (sharpness_score)
+• SI score <7 → Sharpening modéré +15-25%
+• VÉRIFIER perspective/distorsion → Correction si nécessaire
+• Méthode: Balance ombres/hautes lumières technique UNIQUEMENT
+
+❌ **INTERDICTIONS TOTALES**:
+• AUCUN changement créatif
+• AUCUNE modification géométrie sujet
+• AUCUNE transformation atmosphérique
 
 🎯 **RÉSULTAT**: Version techniquement corrigée, réaliste
 ` : `
 📕 **MODE FAITHFUL INTENSE** - Corrections techniques maximales
-• Corrections techniques poussées (exposition ±35%, contraste/saturation ±30%)
-• Netteté forte +30-40%, HDR merging possible
-• AUCUN ajout créatif, transformation artistique, modification composition
 
-🎯 **RÉSULTAT**: Version techniquement optimisée sans créativité ajoutée
+🔍 **RÈGLES DE DÉCISION TECHNIQUES**:
+• MESURER histogramme (sous/sur-exposition >15%)
+• SI déséquilibre → Correction maximale (±35%, HDR merging, récupération ombres/hautes lumières)
+• ANALYSER balance blancs (température K)
+• SI déviation >200K → Correction (contraste/saturation ±30%)
+• MESURER netteté → SI score <7 → Sharpening fort +30-40%
+• Méthode: Unsharp mask, edge enhancement UNIQUEMENT
+
+❌ **INTERDICTIONS TOTALES**:
+• AUCUN ajout créatif (bokeh, effets, color grading)
+• AUCUNE transformation artistique
+• AUCUNE modification composition/géométrie
+
+🎯 **RÉSULTAT**: Version techniquement optimisée, ZERO créativité ajoutée
 `}
 
 **COMPTAGE D'ÉLÉMENTS OBLIGATOIRE**:

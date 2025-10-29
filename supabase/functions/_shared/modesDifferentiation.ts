@@ -26,6 +26,34 @@ export interface ModePermissions {
   canReframe: boolean;
   maxReframeAngle: number; // degrees
   lightingChangeType: 'technical-only' | 'enhance-atmosphere' | 'transform-atmosphere' | 'full-creative';
+  
+  // 🆕 CRITÈRES DE DÉCISION ADAPTATIFS
+  lightingTransformationCriteria: {
+    requiresAnalysis: boolean;
+    minScoreGap: number; // Écart minimum entre actuel et optimal
+    contextualFactors: string[]; // Facteurs à analyser
+    decisionFormula: string; // Formule de décision
+  };
+  
+  saturationAdjustmentCriteria: {
+    baselineRangeByCategory: Record<string, [number, number]>; // Gamme par category
+    adjustmentFormula: string; // Formule d'ajustement
+    maxDeviation: number; // Maximum absolu
+    requiresPrediction: boolean; // Vérifier predictedGain avant application
+  };
+  
+  backgroundReplacementCriteria: {
+    compatibilityThreshold: number; // Score 0-1 minimum pour garder décor
+    replacementTypes: string[]; // Types de remplacement selon context
+    requiresLowPreservation: boolean; // Besoin preservation <X%
+    minPredictedGain: number; // Gain minimum requis
+  };
+  
+  compositionReframeCriteria: {
+    compositionScoreThreshold: number; // Score 0-10 minimum
+    maxAngleByMode: { subtle: number; balanced: number; intense: number };
+    requiresHighAesthetic: boolean; // Besoin aestheticWeight >X%
+  };
 }
 
 /**
@@ -58,42 +86,112 @@ export function getModePermissions(
     };
   }
   
-  // CREATIVE MODE - Liberté progressive selon intensité
+  // CREATIVE MODE - Liberté progressive avec critères adaptatifs
   switch (intensityMode) {
     case 'subtle':
       return {
-        canChangePose: false, // Aucun changement pose en subtle
+        canChangePose: false,
         maxPoseAngle: 0,
         canChangeBackground: true,
-        backgroundChangeType: 'blur-only', // Bokeh artistique uniquement
+        backgroundChangeType: 'blur-only',
         canChangeTimeOfDay: false,
         canAddAccessories: false,
         maxAccessories: 0,
         canModifyClothing: false,
-        saturationRange: [10, 15], // +10-15% saturation
+        saturationRange: [10, 15],
         canAddCreativeEffects: false,
-        preservationMinimum: 0.99, // 99% reconnaissance
+        preservationMinimum: 0.99,
         canReframe: true,
-        maxReframeAngle: 3, // Micro-recadrage
-        lightingChangeType: 'enhance-atmosphere' // Glow, soft light
+        maxReframeAngle: 3,
+        lightingChangeType: 'enhance-atmosphere',
+        
+        // CRITÈRES ADAPTATIFS
+        lightingTransformationCriteria: {
+          requiresAnalysis: true,
+          minScoreGap: 0.3,
+          contextualFactors: ['currentQuality', 'aestheticWeight'],
+          decisionFormula: "IF (light_quality_score < 7) AND (aestheticWeight > 0.30) THEN enhance_subtly"
+        },
+        
+        saturationAdjustmentCriteria: {
+          baselineRangeByCategory: {
+            'Nature': [15, 20],
+            'Selfie/Portrait': [10, 15],
+            'Couple/Group': [10, 15],
+            'Product': [12, 18],
+            'Food/Beverage': [15, 20],
+            'Fashion': [12, 18]
+          },
+          adjustmentFormula: "(optimal - current) × 0.5 × aestheticWeight",
+          maxDeviation: 20,
+          requiresPrediction: true
+        },
+        
+        backgroundReplacementCriteria: {
+          compatibilityThreshold: 0.3, // Seulement si très incompatible
+          replacementTypes: ['blur-only'],
+          requiresLowPreservation: false,
+          minPredictedGain: 0.5
+        },
+        
+        compositionReframeCriteria: {
+          compositionScoreThreshold: 8.0,
+          maxAngleByMode: { subtle: 2, balanced: 5, intense: 15 },
+          requiresHighAesthetic: false
+        }
       };
     
     case 'balanced':
       return {
-        canChangePose: isPortrait, // Micro-ajustements portraits uniquement
+        canChangePose: isPortrait,
         maxPoseAngle: 5,
         canChangeBackground: true,
-        backgroundChangeType: 'blur-or-replace', // Bokeh OU remplacement si incompatible
-        canChangeTimeOfDay: false, // Pas de changement dramatique
+        backgroundChangeType: 'blur-or-replace',
+        canChangeTimeOfDay: false,
         canAddAccessories: isPortrait,
-        maxAccessories: 1, // 1 accessoire cohérent
+        maxAccessories: 1,
         canModifyClothing: false,
-        saturationRange: isPortrait ? [20, 30] : [25, 35], // +20-30% portraits, +25-35% autres
+        saturationRange: isPortrait ? [20, 30] : [25, 35],
         canAddCreativeEffects: false,
-        preservationMinimum: 0.98, // 98% reconnaissance
+        preservationMinimum: 0.98,
         canReframe: true,
         maxReframeAngle: 5,
-        lightingChangeType: 'transform-atmosphere' // Golden hour subtil, éclairage contour
+        lightingChangeType: 'transform-atmosphere',
+        
+        // CRITÈRES ADAPTATIFS
+        lightingTransformationCriteria: {
+          requiresAnalysis: true,
+          minScoreGap: 0.5,
+          contextualFactors: ['derivative', 'currentTemp', 'aestheticWeight'],
+          decisionFormula: "IF (abs(currentTemp - optimalTemp) > 300K) AND (aestheticWeight > 0.35) AND (predictedGain > 0.5) THEN transform_moderate"
+        },
+        
+        saturationAdjustmentCriteria: {
+          baselineRangeByCategory: {
+            'Nature': [30, 40],
+            'Selfie/Portrait': [20, 30],
+            'Couple/Group': [20, 30],
+            'Product': [25, 35],
+            'Food/Beverage': [30, 40],
+            'Fashion': [25, 35]
+          },
+          adjustmentFormula: "(optimal - current) × 0.7 × aestheticWeight × (1 - preservationWeight)",
+          maxDeviation: 40,
+          requiresPrediction: true
+        },
+        
+        backgroundReplacementCriteria: {
+          compatibilityThreshold: 0.6,
+          replacementTypes: ['bokeh', 'contextual-replacement'],
+          requiresLowPreservation: true,
+          minPredictedGain: 0.7
+        },
+        
+        compositionReframeCriteria: {
+          compositionScoreThreshold: 7.5,
+          maxAngleByMode: { subtle: 2, balanced: 5, intense: 15 },
+          requiresHighAesthetic: true
+        }
       };
     
     case 'intense':
@@ -101,17 +199,52 @@ export function getModePermissions(
         canChangePose: isPortrait,
         maxPoseAngle: 15,
         canChangeBackground: true,
-        backgroundChangeType: 'full-transform', // Transformation complète
-        canChangeTimeOfDay: true, // Permission complète
+        backgroundChangeType: 'full-transform',
+        canChangeTimeOfDay: true,
         canAddAccessories: isPortrait,
-        maxAccessories: 3, // 2-3 accessoires
-        canModifyClothing: isPortrait, // Si gain +1.5pts minimum
-        saturationRange: [40, 50], // +40-50% saturation
-        canAddCreativeEffects: true, // Lens flare, light leaks
-        preservationMinimum: 0.95, // 95% reconnaissance
+        maxAccessories: 3,
+        canModifyClothing: isPortrait,
+        saturationRange: [40, 50],
+        canAddCreativeEffects: true,
+        preservationMinimum: 0.95,
         canReframe: true,
         maxReframeAngle: 15,
-        lightingChangeType: 'full-creative' // Changement heure, effets dramatiques
+        lightingChangeType: 'full-creative',
+        
+        // CRITÈRES ADAPTATIFS
+        lightingTransformationCriteria: {
+          requiresAnalysis: true,
+          minScoreGap: 0.8,
+          contextualFactors: ['derivative', 'currentTemp', 'aestheticWeight', 'preservationWeight'],
+          decisionFormula: "IF (abs(currentTemp - optimalTemp(derivative)) > 400K) AND (aestheticWeight > 0.45) AND (preservationWeight < 0.60) AND (predictedGain > 0.8) THEN transform_full"
+        },
+        
+        saturationAdjustmentCriteria: {
+          baselineRangeByCategory: {
+            'Nature': [40, 50],
+            'Selfie/Portrait': [25, 35],
+            'Couple/Group': [25, 35],
+            'Product': [30, 40],
+            'Food/Beverage': [35, 45],
+            'Fashion': [35, 45]
+          },
+          adjustmentFormula: "(optimal - current) × 0.9 × aestheticWeight × (1 - preservationWeight)",
+          maxDeviation: 50,
+          requiresPrediction: true
+        },
+        
+        backgroundReplacementCriteria: {
+          compatibilityThreshold: 0.6,
+          replacementTypes: ['studio', 'nature', 'urban', 'weather-change', 'lifestyle'],
+          requiresLowPreservation: true,
+          minPredictedGain: 1.0
+        },
+        
+        compositionReframeCriteria: {
+          compositionScoreThreshold: 7.0,
+          maxAngleByMode: { subtle: 2, balanced: 5, intense: 15 },
+          requiresHighAesthetic: true
+        }
       };
     
     default:
