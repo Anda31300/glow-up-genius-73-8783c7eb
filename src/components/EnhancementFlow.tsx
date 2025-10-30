@@ -260,6 +260,19 @@ export const EnhancementFlow = ({
           const modeToSend = initialEnhancementMode || enhancementMode || 'auto';
           console.log('[EnhancementFlow] Sending mode to prepare-variant-strategies:', modeToSend);
           
+          // 🎯 SOLUTION 1: Envoyer l'image pour analyse pré-génération
+          const imageToSend = await fetch(originalImageUrl)
+            .then(r => r.blob())
+            .then(blob => new Promise<string>((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const base64 = (reader.result as string).split(',')[1];
+                resolve(base64);
+              };
+              reader.readAsDataURL(blob);
+            }))
+            .catch(() => null);
+          
           const { data, error } = await supabase.functions.invoke('prepare-variant-strategies', {
             body: {
               historyId,
@@ -268,7 +281,8 @@ export const EnhancementFlow = ({
               derivatives: derivatives || [],
               enhancementMode: modeToSend,
               scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
-              language
+              language,
+              imageBase64: imageToSend  // 🎯 SOLUTION 1: Envoyer l'image
             }
           });
 
@@ -900,6 +914,17 @@ export const EnhancementFlow = ({
               }
               
               const tempImages = data.enhancedImages;
+              
+              // 🎯 SOLUTION 2: Valider correspondance recette → variante
+              tempImages.forEach((img: any, idx: number) => {
+                const strategy = currentStrategies.find(s => s.recipeId === img.recipeId);
+                if (!strategy && img.recipeId) {
+                  console.warn(`⚠️ Variante ${idx} (recipeId: ${img.recipeId}) sans recette associée!`);
+                } else if (strategy) {
+                  console.log(`✅ Variante ${idx} liée à recette "${strategy.strategyName}"`);
+                }
+              });
+              
               setEnhancedImages(tempImages);
               setAllGeneratedImages(prev => [...prev, ...tempImages]);
               
