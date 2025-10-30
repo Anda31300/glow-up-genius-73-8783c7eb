@@ -82,7 +82,35 @@ export function getModePermissions(
       preservationMinimum: 1.0, // 100% preservation stricte
       canReframe: false,
       maxReframeAngle: 0,
-      lightingChangeType: 'technical-only'
+      lightingChangeType: 'technical-only',
+      
+      // CRITÈRES TECHNIQUES UNIQUEMENT (pas de transformations créatives)
+      lightingTransformationCriteria: {
+        requiresAnalysis: true,
+        minScoreGap: 0,
+        contextualFactors: ['exposure', 'contrast', 'brightness'],
+        decisionFormula: `TECHNICAL_CORRECTIONS_ONLY: exposition ±${intensityMode === 'intense' ? '35' : intensityMode === 'balanced' ? '20' : '10'}%, contraste technique`
+      },
+      
+      saturationAdjustmentCriteria: {
+        baselineRangeByCategory: {}, // Pas d'ajustement créatif
+        adjustmentFormula: "white_balance_correction_only",
+        maxDeviation: intensityMode === 'intense' ? 30 : intensityMode === 'balanced' ? 15 : 10,
+        requiresPrediction: false
+      },
+      
+      backgroundReplacementCriteria: {
+        compatibilityThreshold: 1.0, // JAMAIS remplacer en faithful
+        replacementTypes: [],
+        requiresLowPreservation: false,
+        minPredictedGain: Infinity // Impossible
+      },
+      
+      compositionReframeCriteria: {
+        compositionScoreThreshold: 10.0, // Jamais recadrer
+        maxAngleByMode: { subtle: 0, balanced: 0, intense: 0 },
+        requiresHighAesthetic: false
+      }
     };
   }
   
