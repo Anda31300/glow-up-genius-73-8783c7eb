@@ -260,19 +260,6 @@ export const EnhancementFlow = ({
           const modeToSend = initialEnhancementMode || enhancementMode || 'auto';
           console.log('[EnhancementFlow] Sending mode to prepare-variant-strategies:', modeToSend);
           
-          // 🎯 SOLUTION 1: Envoyer l'image pour analyse pré-génération
-          const imageToSend = await fetch(originalImageUrl)
-            .then(r => r.blob())
-            .then(blob => new Promise<string>((resolve) => {
-              const reader = new FileReader();
-              reader.onloadend = () => {
-                const base64 = (reader.result as string).split(',')[1];
-                resolve(base64);
-              };
-              reader.readAsDataURL(blob);
-            }))
-            .catch(() => null);
-          
           const { data, error } = await supabase.functions.invoke('prepare-variant-strategies', {
             body: {
               historyId,
@@ -281,8 +268,7 @@ export const EnhancementFlow = ({
               derivatives: derivatives || [],
               enhancementMode: modeToSend,
               scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
-              language,
-              imageBase64: imageToSend  // 🎯 SOLUTION 1: Envoyer l'image
+              language
             }
           });
 

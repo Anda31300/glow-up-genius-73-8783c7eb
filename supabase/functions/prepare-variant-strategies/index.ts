@@ -25,8 +25,7 @@ serve(async (req) => {
       enhancementMode,
       scoringMode,  // 🎯 PHASE 3: creative/faithful
       language,
-      iterationCount,  // 🎯 NEW: Phase tracking
-      imageBase64  // 🎯 SOLUTION 1: Image pour analyse pré-génération
+      iterationCount  // 🎯 NEW: Phase tracking
     } = body;
     
     if (!historyId || !category) {
@@ -150,73 +149,6 @@ You MUST specify which mode you chose in your response and explain why briefly.
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // 🎯 SOLUTION 1: PRÉ-ANALYSE DE L'IMAGE AVANT GÉNÉRATION
-    let imageAnalysis: any = null;
-    
-    if (imageBase64) {
-      console.log('[prepare-variant-strategies] 🔬 Analysing image BEFORE strategy generation...');
-      
-      try {
-        const preAnalysisResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
-            messages: [{
-              role: 'user',
-              content: [
-                {
-                  type: 'text',
-                  text: `Analyse cette image et retourne un JSON strict avec ces métriques exactes (AUCUN texte additionnel):
-{
-  "currentTemp": <température couleur en Kelvin 2000-8000>,
-  "saturation": <saturation actuelle en % 0-100>,
-  "technical": <qualité technique 0-10>,
-  "backgroundScore": <compatibilité décor 0-1>,
-  "lightingQuality": <qualité lumière actuelle 0-10>,
-  "sharpness": <netteté actuelle 0-10>,
-  "needsImprovement": {
-    "lighting": <booléen>,
-    "color": <booléen>,
-    "background": <booléen>,
-    "sharpness": <booléen>
-  }
-}`
-                },
-                {
-                  type: 'image_url',
-                  image_url: {
-                    url: `data:image/jpeg;base64,${imageBase64}`
-                  }
-                }
-              ]
-            }]
-          })
-        });
-
-        if (preAnalysisResponse.ok) {
-          const preAnalysisData = await preAnalysisResponse.json();
-          const analysisText = preAnalysisData.choices?.[0]?.message?.content;
-          
-          if (analysisText) {
-            // Extraire le JSON de la réponse (au cas où il y aurait du texte autour)
-            const jsonMatch = analysisText.match(/\{[\s\S]*\}/);
-            if (jsonMatch) {
-              imageAnalysis = JSON.parse(jsonMatch[0]);
-              console.log('[prepare-variant-strategies] ✅ Image analysis:', imageAnalysis);
-            }
-          }
-        } else {
-          console.warn('[prepare-variant-strategies] ⚠️ Pre-analysis failed, continuing without analysis');
-        }
-      } catch (err) {
-        console.warn('[prepare-variant-strategies] ⚠️ Pre-analysis error:', err);
-        // Continue sans analyse si erreur
-      }
-    }
 
     // Generate 4 strategies using Gemini
     const currentIterationCount = iterationCount || 0; // Default to 0 if not provided
@@ -260,27 +192,6 @@ ${enhancementMode !== 'auto' ? `- Mode Behavior: ${recipeIntensityMode === 'subt
 - Aesthetic: ${(contextWeights.aesthetic * 100).toFixed(0)}%
 - Technical: ${(contextWeights.technical * 100).toFixed(0)}%
 - Theme: ${(contextWeights.theme * 100).toFixed(0)}%
-
-${imageAnalysis ? `
-**🔬 IMAGE ANALYSIS RESULTS** (use these to make ADAPTIVE DECISIONS):
-- Current color temperature: ${imageAnalysis.currentTemp}K ${imageAnalysis.currentTemp >= 5200 && imageAnalysis.currentTemp <= 5600 ? '(ALREADY OPTIMAL - DO NOT suggest golden hour!)' : imageAnalysis.currentTemp < 4500 ? '(TOO COLD - can benefit from warming)' : '(TOO WARM - avoid excessive warmth)'}
-- Current saturation: ${imageAnalysis.saturation}% ${imageAnalysis.saturation > 40 ? '(ALREADY HIGH - DO NOT suggest +30% saturation boost!)' : '(CAN BENEFIT from saturation boost)'}
-- Technical quality: ${imageAnalysis.technical}/10 ${imageAnalysis.technical < 6 ? '(PRIORITIZE technical corrections over creative changes!)' : '(SOLID BASE - creative changes allowed)'}
-- Background compatibility: ${imageAnalysis.backgroundScore} ${imageAnalysis.backgroundScore > 0.7 ? '(GOOD BACKGROUND - focus on other aspects like lighting/details)' : '(WEAK BACKGROUND - background replacement could help)'}
-- Lighting quality: ${imageAnalysis.lightingQuality}/10 ${imageAnalysis.lightingQuality < 6 ? '(NEEDS LIGHTING IMPROVEMENT)' : '(GOOD LIGHTING)'}
-- Sharpness: ${imageAnalysis.sharpness}/10 ${imageAnalysis.sharpness < 6 ? '(NEEDS SHARPNESS IMPROVEMENT)' : '(SHARP ENOUGH)'}
-
-**🎯 ADAPTIVE DECISION RULES** (CRITICAL - FOLLOW THESE):
-1. IF currentTemp is already optimal (5200-5600K) → DO NOT suggest "change to golden hour" or "warm tones"
-2. IF saturation >40% → DO NOT suggest "+30% saturation boost" or "vibrant colors"
-3. IF backgroundScore >0.7 → Focus on other aspects (lighting, details) instead of background replacement
-4. IF technical <6 → PRIORITIZE sharpness/clarity over creative changes
-5. IF lightingQuality <6 → PRIORITIZE lighting improvements
-6. IF sharpness <6 → PRIORITIZE sharpness/clarity improvements
-
-**NEEDS IMPROVEMENT FLAGS:**
-${imageAnalysis.needsImprovement ? Object.entries(imageAnalysis.needsImprovement).map(([aspect, needs]) => `- ${aspect}: ${needs ? 'YES ✅' : 'NO ❌'}`).join('\n') : ''}
-` : '(No image analysis available - generate generic strategies)'}
 
 **AVAILABLE IMPROVEMENT ASPECTS:**
 ${adviceCombinations.map((combo: any, idx: number) => `${idx + 1}. ${combo.label} - ${combo.description || ''} (Impact: ${combo.estimatedImpact || 'medium'})`).join('\n')}
