@@ -328,7 +328,7 @@ export const translations = {
         ads: ['Product Ad', 'Lifestyle', 'Banner', 'Story/Vertical'],
       },
       derivatives: {
-        selfie: ['Social Media', 'Dating Apps', 'Portfolio', 'LinkedIn', 'Events'],
+        selfie: ['Social Media', 'Dating Apps', 'Portfolio', 'LinkedIn', 'Events', 'Vacation'],
         couple: ['Social Media', 'Events', 'Dating', 'Portfolio'],
         fashion: ['Social Media', 'Lookbook', 'E-commerce', 'Ads'],
         food: ['Social Media', 'Restaurant Menu', 'Blogging', 'Ads'],
@@ -736,7 +736,7 @@ export const translations = {
         ads: ['Publicité produit', 'Style de vie', 'Bannière', 'Story/Vertical'],
       },
       derivatives: {
-        selfie: ['Réseaux sociaux', 'Applications de rencontre', 'Portfolio', 'LinkedIn', 'Événements'],
+        selfie: ['Réseaux sociaux', 'Applications de rencontre', 'Portfolio', 'LinkedIn', 'Événements', 'Vacances'],
         couple: ['Réseaux sociaux', 'Événements', 'Rencontres', 'Portfolio'],
         fashion: ['Réseaux sociaux', 'Lookbook', 'E-commerce', 'Publicités'],
         food: ['Réseaux sociaux', 'Menu restaurant', 'Blog', 'Publicités'],
@@ -1112,7 +1112,7 @@ export const translations = {
         ads: ['Anuncio de producto', 'Lifestyle', 'Banner', 'Story/Vertical'],
       },
       derivatives: {
-        selfie: ['Redes sociales', 'Apps de citas', 'Portfolio', 'LinkedIn', 'Eventos'],
+        selfie: ['Redes sociales', 'Apps de citas', 'Portfolio', 'LinkedIn', 'Eventos', 'Vacaciones'],
         couple: ['Redes sociales', 'Eventos', 'Citas', 'Portfolio'],
         fashion: ['Redes sociales', 'Lookbook', 'E-commerce', 'Anuncios'],
         food: ['Redes sociales', 'Menú restaurante', 'Blog', 'Anuncios'],
@@ -1438,7 +1438,7 @@ export const translations = {
         ads: ['Produktanzeige', 'Lifestyle', 'Banner', 'Story/Vertikal'],
       },
       derivatives: {
-        selfie: ['Social Media', 'Dating-Apps', 'Portfolio', 'LinkedIn', 'Veranstaltungen'],
+        selfie: ['Social Media', 'Dating-Apps', 'Portfolio', 'LinkedIn', 'Veranstaltungen', 'Urlaub'],
         couple: ['Social Media', 'Veranstaltungen', 'Dating', 'Portfolio'],
         fashion: ['Social Media', 'Lookbook', 'E-Commerce', 'Anzeigen'],
         food: ['Social Media', 'Restaurantmenü', 'Blogging', 'Anzeigen'],
@@ -1763,7 +1763,7 @@ export const translations = {
         ads: ['Anúncio de produto', 'Lifestyle', 'Banner', 'Story/Vertical'],
       },
       derivatives: {
-        selfie: ['Redes sociais', 'Apps de namoro', 'Portfólio', 'LinkedIn', 'Eventos'],
+        selfie: ['Redes sociais', 'Apps de namoro', 'Portfólio', 'LinkedIn', 'Eventos', 'Férias'],
         couple: ['Redes sociais', 'Eventos', 'Namoro', 'Portfólio'],
         fashion: ['Redes sociais', 'Lookbook', 'E-commerce', 'Anúncios'],
         food: ['Redes sociais', 'Menu de restaurante', 'Blog', 'Anúncios'],
@@ -2088,7 +2088,7 @@ export const translations = {
         ads: ['Annuncio prodotto', 'Lifestyle', 'Banner', 'Story/Verticale'],
       },
       derivatives: {
-        selfie: ['Social Media', 'App di dating', 'Portfolio', 'LinkedIn', 'Eventi'],
+        selfie: ['Social Media', 'App di dating', 'Portfolio', 'LinkedIn', 'Eventi', 'Vacanza'],
         couple: ['Social Media', 'Eventi', 'Dating', 'Portfolio'],
         fashion: ['Social Media', 'Lookbook', 'E-commerce', 'Annunci'],
         food: ['Social Media', 'Menu ristorante', 'Blog', 'Annunci'],

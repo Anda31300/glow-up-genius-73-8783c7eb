@@ -209,6 +209,14 @@ const DERIVATIVE_MODULATIONS: Record<string, Partial<ContextualWeights>> = {
   'Graduation': { preservation: 0.08 }, // +8% preservation
   'Family Event': { preservation: 0.06 }, // +6% preservation
   
+  // Vacation/Leisure derivatives
+  'Vacation': { aesthetic: 0.10, preservation: 0.03, technical: -0.02 }, // +10% aesthetic, +3% preservation, -2% technical
+  'Vacances': { aesthetic: 0.10, preservation: 0.03, technical: -0.02 }, // FR
+  'Vacaciones': { aesthetic: 0.10, preservation: 0.03, technical: -0.02 }, // ES
+  'Urlaub': { aesthetic: 0.10, preservation: 0.03, technical: -0.02 }, // DE
+  'Férias': { aesthetic: 0.10, preservation: 0.03, technical: -0.02 }, // PT
+  'Vacanza': { aesthetic: 0.10, preservation: 0.03, technical: -0.02 }, // IT
+  
   // Art derivatives
   'Art Print': { aesthetic: 0.12 }, // +12% aesthetic
   'Gallery': { aesthetic: 0.10 }, // +10% aesthetic
