@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, type RenderMode } from "../_shared/renderIntensityMatrix.ts";
+import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -106,6 +107,26 @@ serve(async (req) => {
       );
     }
 
+    // 🎯 DERIVATIVE CONSTRAINTS: Detect framing requirements
+    const framingConstraint = getFramingConstraint(derivatives?.[0] || '');
+    console.log('[prepare-variant-strategies] 🎯 Framing Constraint:', framingConstraint);
+    
+    let framingInstructions = '';
+    if (framingConstraint.mandatoryForAllStrategies) {
+      framingInstructions = `
+🎯 **MANDATORY FRAMING CONSTRAINT (CRITICAL!):**
+${framingConstraint.compositionRules}
+
+**THIS MUST BE APPLIED TO ALL 4 STRATEGIES WITHOUT EXCEPTION!**
+- Strategy 1 (Lighting): Apply lighting transformations + ${framingConstraint.type} framing
+- Strategy 2 (Color): Apply color transformations + ${framingConstraint.type} framing
+- Strategy 3 (Detail): Apply detail transformations + ${framingConstraint.type} framing
+- Strategy 4 (Composition): Apply composition transformations + ${framingConstraint.type} framing
+
+**VALIDATION RULE:** Every single strategy MUST respect the "${derivatives?.[0]}" framing. No exceptions!
+`;
+    }
+
     // 🎯 PHASE 3: Get contextual weights from 2D matrix
     const renderMode: RenderMode = scoringMode === 'creative' ? 'creative' : 'faithful';
     const intensityMode = getIntensityModeFromEnhancement(enhancementMode);
@@ -157,6 +178,8 @@ You MUST specify which mode you chose in your response and explain why briefly.
     const promptGenSystemPrompt = `You are an expert AI image enhancement strategist. Your role is to create 4 INTELLIGENT IMPROVEMENT STRATEGIES (Alchemical Combinations) for an image editor AI.
 
 ${autoModeInstructions}
+
+${framingInstructions}
 
 **CURRENT ITERATION**: ${currentPhase}/3
 **PHASE CALIBRATION**:
@@ -994,6 +1017,51 @@ ${recipeIntensityMode === 'subtle' ? `
     }
     
     console.log('[prepare-variant-strategies] ✅ Validation passed: 4 valid strategies with divergence');
+    
+    // 🎯 FRAMING CONSTRAINT VALIDATION: Inject framing into strategies that don't mention it
+    if (framingConstraint.mandatoryForAllStrategies) {
+      const framingKeywords = ['framing', 'crop', 'composition', 'cadrage', 'cadre', 'zoom', framingConstraint.type, derivatives?.[0]?.toLowerCase()];
+      strategies.forEach((strategy: any, idx: number) => {
+        const description = (strategy.improvementApproach || '').toLowerCase();
+        const hasFraming = framingKeywords.some(kw => description.includes(kw));
+        
+        if (!hasFraming) {
+          console.warn(`[prepare-variant-strategies] ⚠️ Strategy ${idx + 1} missing framing constraint! Injecting...`);
+          strategy.improvementApproach = `${strategy.improvementApproach} (FRAMING: ${framingConstraint.compositionRules})`;
+          
+          // Add composition aspect if not present
+          const hasCompositionAspect = strategy.combinedAspects?.some((a: any) => 
+            (typeof a === 'string' ? a : a.aspect).includes('composition') || 
+            (typeof a === 'string' ? a : a.aspect).includes('framing')
+          );
+          
+          if (!hasCompositionAspect) {
+            const framingAspect = {
+              aspect: 'composition_reframe',
+              label: 'Composition Reframe',
+              priority: 1,
+              intensity: 0.8,
+              weightDistribution: {
+                preservation: 0.2,
+                aesthetic: 0.5,
+                technical: 0.2,
+                theme: 0.1
+              },
+              specificInstruction: framingConstraint.compositionRules,
+              visualEffect: `Respect ${derivatives?.[0]} framing constraint`
+            };
+            
+            if (Array.isArray(strategy.combinedAspects)) {
+              strategy.combinedAspects.push(framingAspect);
+            } else {
+              strategy.combinedAspects = [framingAspect];
+            }
+          }
+        }
+      });
+      
+      console.log('[prepare-variant-strategies] 🎯 Framing constraint validated across all strategies');
+    }
     
     // If auto mode, include chosen mode in response
     const response: any = {

@@ -1061,11 +1061,12 @@ export const EnhancementFlow = ({
                              originalImageBase64, // NOUVEAU: passer l'image originale pour comparaison
                              category,
                              subCategory,
-                             derivatives: [],
+                             derivatives: derivatives || [],
                              language,
                              isRecoveryMode, // 🔥 Mode recovery
                              isBreakthroughMode, // 🚀 Mode breakthrough
-                             breakthroughLevel // 🎯 Niveau de percée (soft/medium/hard)
+                             breakthroughLevel, // 🎯 Niveau de percée (soft/medium/hard)
+                             scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful'
                            }
                          });
                          
@@ -1200,11 +1201,12 @@ export const EnhancementFlow = ({
               originalImageBase64,
               category,
               subCategory,
-              derivatives: [],
+              derivatives: derivatives || [],
               language,
               isRecoveryMode: false,
               isBreakthroughMode: false,
-              breakthroughLevel: null
+              breakthroughLevel: null,
+              scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful'
             }
           });
           if (analysisError) {

@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { formatWeights, ContextualWeights, adjustWeightsForSpecialMode } from "../_shared/contextualWeights.ts";
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { computePerceptualHash, areSimilar } from "../_shared/perceptualHash.ts";
+import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -91,6 +92,30 @@ function normalizeAIResponse(
       (technicalScore * weights.technical) + 
       (aestheticScore * weights.aesthetic) + 
       (preservationScore * weights.preservation);
+    
+    // 🎯 FRAMING CONSTRAINT ADJUSTMENT: Adapt scoring for framing derivatives
+    const framingConstraint = getFramingConstraint(context.derivatives?.[0] || '');
+    if (framingConstraint.mandatoryForAllStrategies) {
+      console.log(`[analyze-image] 🎯 Framing constraint detected: ${framingConstraint.type}, applying adjustment...`);
+      
+      // Ajuster le poids de préservation selon le constraint
+      const originalPreservation = weights.preservation;
+      weights.preservation = Math.max(0, Math.min(1, weights.preservation + framingConstraint.preservationAdjustment));
+      
+      // Compensation: redistribuer la différence sur aesthetic
+      const preservationDiff = weights.preservation - originalPreservation;
+      weights.aesthetic = Math.max(0, Math.min(1, weights.aesthetic - preservationDiff));
+      
+      // Recalculer le score avec les poids ajustés
+      finalScoreRecalculated = 
+        (themeScore * weights.theme) + 
+        (technicalScore * weights.technical) + 
+        (aestheticScore * weights.aesthetic) + 
+        (preservationScore * weights.preservation);
+      
+      console.log(`[analyze-image] 🎯 Adjusted weights for framing: P:${(weights.preservation*100).toFixed(0)}% (${preservationDiff > 0 ? '+' : ''}${(preservationDiff*100).toFixed(0)}%) A:${(weights.aesthetic*100).toFixed(0)}%`);
+    }
+    
     finalScoreRecalculated = Math.round(finalScoreRecalculated * 100) / 100; // 2 decimals
   }
 
@@ -207,7 +232,8 @@ serve(async (req) => {
       breakthroughLevel,
       enhancementMode,
       variantIndex,
-      iterationCount
+      iterationCount,
+      scoringMode
     } = await req.json();
     console.log('Request data:', { 
       category, 

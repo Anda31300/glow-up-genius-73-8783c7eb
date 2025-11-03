@@ -157,6 +157,7 @@ export function generateNaturalPrompt(
     isRecoveryMode?: boolean;
     isBreakthroughMode?: boolean;
     breakthroughLevel?: 'soft' | 'medium' | 'intense';
+    framingConstraint?: any; // 🆕 NEW: Framing constraint
   },
   mode: 'subtle' | 'balanced' | 'intense' = 'balanced',
   variantIndex: number = 0,
@@ -283,7 +284,19 @@ ${hierarchyResult.instructions}
 ` 
     : '';
   
+  // 🎯 FRAMING CONSTRAINT: Add framing section if present
+  const framingSection = context.framingConstraint?.mandatoryForAllStrategies
+    ? `
+
+**🎯 MANDATORY FRAMING (USER REQUEST - PRIORITY #1):**
+${context.framingConstraint.compositionRules}
+
+**CRITICAL:** This framing MUST be respected in the generated image. It is a user-specified requirement, not optional.
+`
+    : '';
+  
   const prompt = `${hierarchyHeader}${intensityLabel} - ${recipe.label} [Phase ${phaseConfig.phase}/3: ${phaseLabel}]
+${framingSection}
 
 ${recipe.description}
 
