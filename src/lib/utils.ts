@@ -273,20 +273,39 @@ export interface StabilityLogEntry {
 }
 
 export function logStabilityEvent(entry: StabilityLogEntry) {
-  const existingLogs = JSON.parse(localStorage.getItem('stability_logs') || '[]');
-  existingLogs.push(entry);
-  
-  // Keep last 100 entries
-  if (existingLogs.length > 100) {
-    existingLogs.shift();
+  try {
+    const existingLogs = JSON.parse(localStorage.getItem('stability_logs') || '[]');
+    existingLogs.push(entry);
+
+    // Keep last 100 entries
+    if (existingLogs.length > 100) {
+      existingLogs.shift();
+    }
+
+    localStorage.setItem('stability_logs', JSON.stringify(existingLogs));
+    console.log('[Stability Log]', entry);
+  } catch (error: any) {
+    if (error.name === 'QuotaExceededError') {
+      console.warn('[Stability Log] LocalStorage quota exceeded, clearing old entries');
+      try {
+        localStorage.removeItem('stability_logs');
+        localStorage.setItem('stability_logs', JSON.stringify([entry]));
+      } catch {
+        console.error('[Stability Log] Failed to write to localStorage after clearing');
+      }
+    } else {
+      console.error('[Stability Log] Unexpected error:', error);
+    }
   }
-  
-  localStorage.setItem('stability_logs', JSON.stringify(existingLogs));
-  console.log('[Stability Log]', entry);
 }
 
 export function getStabilityLogs(): StabilityLogEntry[] {
-  return JSON.parse(localStorage.getItem('stability_logs') || '[]');
+  try {
+    return JSON.parse(localStorage.getItem('stability_logs') || '[]');
+  } catch (error) {
+    console.error('[Stability Log] Failed to read from localStorage:', error);
+    return [];
+  }
 }
 
 export function calculateRegressionRate(): number {

@@ -24,7 +24,27 @@ export const addPendingHistory = (item: Omit<PendingHistoryItem, 'id' | 'timesta
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pending));
     console.log('[PendingQueue] Item added:', newItem.id);
     return newItem;
-  } catch (e) {
+  } catch (e: any) {
+    if (e.name === 'QuotaExceededError') {
+      console.warn('[PendingQueue] LocalStorage quota exceeded, clearing old items');
+      try {
+        // Try to cleanup old items and retry
+        cleanupOldPending(3); // Keep only last 3 days
+        const pending = getPendingHistory();
+        const newItem: PendingHistoryItem = {
+          ...item,
+          id: crypto.randomUUID(),
+          timestamp: new Date().toISOString(),
+        };
+        pending.push(newItem);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pending));
+        console.log('[PendingQueue] Item added after cleanup:', newItem.id);
+        return newItem;
+      } catch {
+        console.error('[PendingQueue] Failed to add item even after cleanup');
+        return null;
+      }
+    }
     console.error('[PendingQueue] Failed to add item:', e);
     return null;
   }

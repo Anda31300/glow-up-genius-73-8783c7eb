@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { translations, Language } from '@/lib/translations';
@@ -15,18 +15,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const { user } = useAuth();
   const [language, setLanguageState] = useState<Language>('en');
 
-  useEffect(() => {
-    if (user) {
-      loadUserLanguage();
-    }
-  }, [user]);
+  const loadUserLanguage = useCallback(async () => {
+    if (!user) return;
 
-  const loadUserLanguage = async () => {
     try {
       const { data, error } = await supabase
         .from('profiles')
         .select('language')
-        .eq('id', user!.id)
+        .eq('id', user.id)
         .single();
 
       if (!error && data?.language) {
@@ -35,7 +31,13 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch (error) {
       console.error('Error loading language:', error);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      loadUserLanguage();
+    }
+  }, [user, loadUserLanguage]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
