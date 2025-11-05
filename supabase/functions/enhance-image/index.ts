@@ -5,18 +5,20 @@ import { getIntensityParameters, getIntensityMode } from "../_shared/intensityMa
 import { ContextualWeights } from "../_shared/contextualWeights.ts";
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { generateTargetedImprovementPrompts, generateReinforcementPrompts } from "../_shared/targetedReanalysis.ts";
+import { deductCreditsAtomic } from "../_shared/creditManager.ts";
+import { validateIterationCount, validateEnhancementMode, validateScoringMode } from "../_shared/inputValidation.ts";
+import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 
 // Type declaration for EdgeRuntime
 declare const EdgeRuntime: {
   waitUntil(promise: Promise<any>): void;
 };
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+// CORS headers are now handled dynamically via getCorsHeaders()
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -51,22 +53,30 @@ serve(async (req) => {
       microRecalibrationPulse
     } = body;
     
-    // ✅ SECURITY: Validate iterationCount is a valid number
-    if (iterationCount !== undefined && (typeof iterationCount !== 'number' || !Number.isInteger(iterationCount) || iterationCount < 0 || iterationCount > 2)) {
+    // ✅ SECURITY: Comprehensive input validation
+    const iterationValidation = validateIterationCount(iterationCount);
+    if (!iterationValidation.valid) {
       console.error('[enhance-image] Invalid iterationCount:', iterationCount);
       return new Response(
-        JSON.stringify({ error: 'Invalid iterationCount: must be an integer between 0 and 2' }),
+        JSON.stringify({ error: iterationValidation.error }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-    
-    // 🚫 SECURITY GUARD: Block attempts beyond 3 iterations
-    if (iterationCount >= 3) {
-      console.error('[enhance-image] Iteration limit reached:', iterationCount);
+
+    const modeValidation = validateEnhancementMode(enhancementMode);
+    if (!modeValidation.valid) {
+      console.error('[enhance-image] Invalid enhancementMode:', enhancementMode);
       return new Response(
-        JSON.stringify({ 
-          error: 'Maximum iterations (3) reached. Please finalize your enhancement.' 
-        }),
+        JSON.stringify({ error: modeValidation.error }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const scoringValidation = validateScoringMode(scoringMode);
+    if (!scoringValidation.valid) {
+      console.error('[enhance-image] Invalid scoringMode:', scoringMode);
+      return new Response(
+        JSON.stringify({ error: scoringValidation.error }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -151,22 +161,42 @@ serve(async (req) => {
     }
     console.log('[enhance-image] Admin check:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
     
-    const creditsNeeded = 10; // Always 10 credits per enhancement (regardless of iteration)
-    if (!isAdmin && profile.credits < creditsNeeded) {
-      const remainingCredits = profile.credits;
-      console.log('[enhance-image] Insufficient credits. User has:', remainingCredits, 'needs:', creditsNeeded);
-      
-      return new Response(
-        JSON.stringify({ 
-          error: profile.subscription_status === 'freemium' 
-            ? `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Please upgrade your plan to continue.`
-            : `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Your credits will reset at the start of next month.`,
-          code: 'INSUFFICIENT_CREDITS',
-          required: creditsNeeded,
-          available: remainingCredits
-        }),
-        { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    // ✅ SECURITY FIX: Use atomic credit deduction to prevent race conditions
+    const creditsNeeded = 10;
+    const operationId = `enhance_${historyId}_${Date.now()}`;
+
+    if (!isAdmin) {
+      console.log('[enhance-image] Attempting atomic credit deduction...');
+      const creditResult = await deductCreditsAtomic(
+        supabase,
+        user.id,
+        creditsNeeded,
+        operationId
       );
+
+      if (!creditResult.success) {
+        console.log('[enhance-image] Credit deduction failed:', creditResult.errorCode);
+
+        const errorMessage = creditResult.errorCode === 'INSUFFICIENT_CREDITS'
+          ? (profile.subscription_status === 'freemium'
+              ? `Insufficient credits. You have ${creditResult.newBalance} credit${creditResult.newBalance !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Please upgrade your plan to continue.`
+              : `Insufficient credits. You have ${creditResult.newBalance} credit${creditResult.newBalance !== 1 ? 's' : ''} remaining. Each enhancement requires ${creditsNeeded} credits. Your credits will reset at the start of next month.`)
+          : 'Credit check failed. Please try again.';
+
+        return new Response(
+          JSON.stringify({
+            error: errorMessage,
+            code: creditResult.errorCode || 'CREDIT_ERROR',
+            required: creditsNeeded,
+            available: creditResult.newBalance
+          }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      console.log(`[enhance-image] ✅ Credits deducted atomically. New balance: ${creditResult.newBalance}`);
+      // Store the operation ID for potential refund
+      body.creditOperationId = operationId;
     }
 
     // Fetch history data
@@ -1062,21 +1092,9 @@ Focus on technical polish, not transformation.`;
           }
         }
 
-        // Deduct credits only after successful generation and upload
-        if (!isAdmin && uploadedImages.length > 0) {
-          console.log(`[enhance-image] Deducting ${creditsNeeded} credits from user ${user.id}`);
-          const { error: creditError } = await supabase
-            .from('profiles')
-            .update({ credits: profile.credits - creditsNeeded })
-            .eq('id', user.id);
-          
-          if (creditError) {
-            console.error('[enhance-image] Failed to deduct credits:', creditError);
-            // Don't throw - generation succeeded, just log the issue
-          } else {
-            console.log(`[enhance-image] Credits deducted successfully. New balance: ${profile.credits - creditsNeeded}`);
-          }
-        }
+        // ✅ FIXED: Credits already deducted atomically at the start
+        // No post-generation deduction needed (prevents race conditions)
+        console.log('[enhance-image] ✅ Image generation successful. Credits were deducted atomically before generation.');
 
         clearInterval(heartbeatTimer);
         
