@@ -84,13 +84,12 @@ echo "✅ Phase 1 complete"
 **English Section (lines 21-50):**
 ```typescript
 hero: {
-  badge: 'AI-Powered',  // was: 'Powered by AI'
-  title: 'Transform Photos',  // was: 'Your'
-  titleHighlight: 'into Masterpieces',  // was: 'AI Image Alchemy'
-  titleLine2: 'in 4 Simple Taps',  // was: '& One-Tap Enhancer'
-  subtitle: 'Upload. Analyze. Enhance. Perfect. AI-powered image coaching.',  // was: long hyperbolic text
-  startButton: 'Try it Free',  // was: 'Start Rating Now'
-  examplesButton: 'View Examples',  // ✅ keep
+  badge: 'AI Enhancement Engine',
+  title: 'Transform Any Photo',
+  titleHighlight: 'with AI',
+  subtitle: 'Get your photo score, then enhance it with AI automatically.',
+  startButton: 'Enhance Your Photo',
+  examplesButton: 'See Before & After',
   // ... rest stays same
 },
 ```
@@ -98,13 +97,12 @@ hero: {
 **French Section (lines 439-461):**
 ```typescript
 hero: {
-  badge: 'Propulsé par IA',  // ✅ keep
-  title: 'Transformez vos photos',  // was: 'Votre'
-  titleHighlight: 'en chef-d\'œuvre',  // was: 'Alchimie d\'Image IA'
-  titleLine2: 'en 4 clics simples',  // was: '& Amélioration en Un Clic'
-  subtitle: 'Upload. Analysez. Améliorez. Parfait. Coach IA pour vos images.',
-  startButton: 'Essayer Gratuitement',  // was: 'Commencer Maintenant'
-  examplesButton: 'Voir les Exemples',  // ✅ keep
+  badge: 'Moteur d\'Amélioration IA',
+  title: 'Transformez Vos Photos',
+  titleHighlight: 'avec l\'IA',
+  subtitle: 'Obtenez le score de votre photo, puis améliorez-la avec l\'IA automatiquement.',
+  startButton: 'Améliorer Votre Photo',
+  examplesButton: 'Voir Avant & Après',
 },
 ```
 

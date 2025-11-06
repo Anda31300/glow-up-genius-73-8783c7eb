@@ -22,8 +22,7 @@ export const translations = {
       badge: 'AI Enhancement Engine',
       title: 'Transform Any Photo',
       titleHighlight: 'with AI',
-      titleLine2: '',
-      subtitle: 'Get your photo score, then enhance it with AI—automatically',
+      subtitle: 'Get your photo score, then enhance it with AI automatically.',
       startButton: 'Enhance Your Photo',
       examplesButton: 'See Before & After',
       steps: {
@@ -449,8 +448,7 @@ export const translations = {
       badge: 'Moteur d\'Amélioration IA',
       title: 'Transformez Vos Photos',
       titleHighlight: 'avec l\'IA',
-      titleLine2: '',
-      subtitle: 'Obtenez le score de votre photo, puis améliorez-la avec l\'IA—automatiquement',
+      subtitle: 'Obtenez le score de votre photo, puis améliorez-la avec l\'IA automatiquement.',
       startButton: 'Améliorer Votre Photo',
       examplesButton: 'Voir Avant & Après',
       steps: {
@@ -871,8 +869,7 @@ export const translations = {
       badge: 'Motor de Mejora IA',
       title: 'Transforma Tus Fotos',
       titleHighlight: 'con IA',
-      titleLine2: '',
-      subtitle: 'Obtén la puntuación de tu foto y mejórala con IA—automáticamente',
+      subtitle: 'Obtén la puntuación de tu foto y mejórala con IA automáticamente.',
       startButton: 'Mejorar Tu Foto',
       examplesButton: 'Ver Antes y Después',
       steps: {
@@ -1233,8 +1230,7 @@ export const translations = {
       badge: 'KI-Verbesserungs-Engine',
       title: 'Verwandeln Sie Ihre Fotos',
       titleHighlight: 'mit KI',
-      titleLine2: '',
-      subtitle: 'Erhalten Sie Ihren Foto-Score und verbessern Sie ihn mit KI—automatisch',
+      subtitle: 'Erhalten Sie Ihren Foto-Score und verbessern Sie ihn mit KI automatisch.',
       startButton: 'Foto Verbessern',
       examplesButton: 'Vorher & Nachher',
       steps: {
@@ -1567,8 +1563,7 @@ export const translations = {
       badge: 'Motor de Aprimoramento IA',
       title: 'Transforme Suas Fotos',
       titleHighlight: 'com IA',
-      titleLine2: '',
-      subtitle: 'Obtenha a pontuação da sua foto e aprimore-a com IA—automaticamente',
+      subtitle: 'Obtenha a pontuação da sua foto e aprimore-a com IA automaticamente.',
       startButton: 'Aprimorar Sua Foto',
       examplesButton: 'Ver Antes e Depois',
       steps: {
@@ -1901,8 +1896,7 @@ export const translations = {
       badge: 'Motore di Miglioramento IA',
       title: 'Trasforma le Tue Foto',
       titleHighlight: 'con IA',
-      titleLine2: '',
-      subtitle: 'Ottieni il punteggio della tua foto e migliorala con IA—automaticamente',
+      subtitle: 'Ottieni il punteggio della tua foto e migliorala con IA automaticamente.',
       startButton: 'Migliora la Tua Foto',
       examplesButton: 'Vedi Prima e Dopo',
       steps: {
