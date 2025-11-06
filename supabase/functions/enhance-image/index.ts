@@ -485,47 +485,11 @@ serve(async (req) => {
 
     console.log(`[Attempt ${attemptNumber}] Image format: ${imageDataUrl.substring(0, 50)}...`);
 
-    const requestBody: any = {
-      model: "google/gemini-2.5-flash-image-preview",
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            { type: "image_url", image_url: { url: imageDataUrl } }
-          ]
-        }
-      ],
-      modalities: ["image", "text"],
-      // 🎯 Add seed if provided (for stability)
-      ...(seed !== undefined && { seed })
-    };
-
-        const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${LOVABLE_API_KEY}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(requestBody)
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error(`[Attempt ${attemptNumber}] API error (${response.status}):`, errorText);
-          
-          if (response.status === 429 && retries > 0) {
-            console.log(`[Attempt ${attemptNumber}] Rate limited, retrying in 2s...`);
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            return generateSingleImageWithPrompt(model, attemptNumber, prompt, retries - 1, true, startTime, variantIndex, seed, recipeId);
-          }
-          
-          return null;
-        }
-
-        const data = await response.json();
-        const generatedImageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-
+        // Call Google AI directly
+        const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
+        
+        const generatedImageUrl = await callGeminiImageGeneration(prompt, imageDataUrl);
+        
         if (!generatedImageUrl) {
           console.error(`[Attempt ${attemptNumber}] No image in response`);
           return null;

@@ -702,31 +702,10 @@ serve(async (req) => {
               
               console.log(`[diagnose-focus] 📝 Generated contextual prompt (${fullPrompt.length} chars)`);
               
-              // Appel à l'API avec le VRAI prompt
-              const variantPayload = {
-                model: 'google/gemini-2.5-flash-image-preview',
-                messages: [
-                  {
-                    role: 'user',
-                    content: [
-                      {
-                        type: 'text',
-                        text: fullPrompt // ← LE VRAI PROMPT CONTEXTUEL
-                      },
-                      {
-                        type: 'image_url',
-                        image_url: {
-                          url: `data:image/jpeg;base64,${currentImageBase64}`
-                        }
-                      }
-                    ]
-                  }
-                ],
-                modalities: ['image', 'text']
-              };
-
-              const variantData = await callAIWithRetry(variantPayload, lovableApiKey);
-              const generatedImageUrl = variantData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+              // Call Google AI directly
+              const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
+              
+              const generatedImageUrl = await callGeminiImageGeneration(fullPrompt, `data:image/jpeg;base64,${currentImageBase64}`);
               
               if (!generatedImageUrl) {
                 throw new Error('No image generated');

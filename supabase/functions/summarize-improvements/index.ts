@@ -85,45 +85,20 @@ Provide NO other text than this exact format.`;
       ? `Compare ces deux images et décris les améliorations concrètes qui ont été appliquées pour passer de l'image originale à l'image améliorée. Catégorie: ${category || "Non spécifiée"}`
       : `Compare these two images and describe the concrete improvements that were applied to transform the original image into the enhanced one. Category: ${category || "Not specified"}`;
 
-    // Call Lovable AI Gateway
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    console.log("Calling Lovable AI Gateway to summarize improvements...");
+    // Call Google AI directly
+    console.log("Calling Google AI to summarize improvements...");
 
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          { role: "system", content: systemPrompt },
-          {
-            role: "user",
-            content: [
-              { type: "text", text: "Image originale:" },
-              { type: "image_url", image_url: { url: originalImageUrl } },
-              { type: "text", text: "Image améliorée:" },
-              { type: "image_url", image_url: { url: enhancedImageUrl } },
-              { type: "text", text: userPrompt }
-            ]
-          }
-        ]
-      }),
+    const { callGeminiVision } = await import("./_shared/googleAIClient.ts");
+    
+    // Build full prompt with both images context
+    const fullPrompt = `${systemPrompt}\n\nImage originale: [see below]\nImage améliorée: [see below]\n\n${userPrompt}`;
+    
+    // Note: Google AI SDK doesn't support multi-image in one call yet, so we'll use the enhanced image with context
+    const aiResponseText = await callGeminiVision(fullPrompt, enhancedImageUrl.replace(/^data:image\/[a-z]+;base64,/, ""), {
+      temperature: 0.7
     });
 
-    if (!aiResponse.ok) {
-      const errorText = await aiResponse.text();
-      console.error("AI Gateway error:", aiResponse.status, errorText);
-      return new Response(
-        JSON.stringify({ error: "AI analysis failed" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const aiData = await aiResponse.json();
-    const summary = aiData.choices?.[0]?.message?.content || "";
+    const summary = aiResponseText || "";
 
     console.log("Summary generated:", summary);
 

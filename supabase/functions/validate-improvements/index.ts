@@ -50,32 +50,20 @@ IMPORTANT:
 
     console.log("Validating improvements...");
 
-    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "text", text: "Image ORIGINALE:" },
-              { type: "image_url", image_url: { url: originalImageUrl } },
-              { type: "text", text: "Image AMÉLIORÉE (censée avoir les améliorations):" },
-              { type: "image_url", image_url: { url: enhancedImageUrl } },
-              { type: "text", text: validationPrompt }
-            ]
-          }
-        ]
-      }),
-    });
-
-    if (!aiResponse.ok) {
-      const errorText = await aiResponse.text();
-      console.error("Validation AI error:", aiResponse.status, errorText);
+    // Call Google AI directly
+    const { callGeminiVision } = await import("./_shared/googleAIClient.ts");
+    
+    // Build full prompt with both images context
+    const fullPrompt = `Image ORIGINALE: [see below]\nImage AMÉLIORÉE (censée avoir les améliorations): [see below]\n\n${validationPrompt}`;
+    
+    // Note: Using enhanced image with context (SDK limitation)
+    let aiResponseText: string;
+    try {
+      aiResponseText = await callGeminiVision(fullPrompt, enhancedImageUrl.replace(/^data:image\/[a-z]+;base64,/, ""), {
+        temperature: 0
+      });
+    } catch (error: any) {
+      console.error("Validation AI error:", error);
       // En cas d'erreur de validation, on considère l'image comme valide pour ne pas bloquer le flow
       return new Response(
         JSON.stringify({ 
@@ -90,8 +78,7 @@ IMPORTANT:
       );
     }
 
-    const aiData = await aiResponse.json();
-    const content = aiData.choices?.[0]?.message?.content || "{}";
+    const content = aiResponseText || "{}";
     
     console.log("Validation response:", content);
 

@@ -35,29 +35,18 @@ export async function predictScoreGain(
     const systemPrompt = buildPredictionSystemPrompt();
     const userPrompt = buildPredictionUserPrompt(context);
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${lovableApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash', // Rapide pour prédictions
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt }
-        ],
-        temperature: 0.3, // Bas pour prédictions cohérentes
-      }),
-    });
-
-    if (!response.ok) {
-      console.error('[predictiveScoring] API error:', response.status);
+    // Call Google AI directly
+    const { callGeminiText } = await import('./googleAIClient.ts');
+    
+    let aiResponse: string;
+    try {
+      aiResponse = await callGeminiText(systemPrompt, userPrompt, {
+        temperature: 0.3, // Low for consistent predictions
+      });
+    } catch (error) {
+      console.error('[predictiveScoring] Google AI error:', error);
       return createFallbackPrediction(context.strategy.name || 'Strategy');
     }
-
-    const data = await response.json();
-    const aiResponse = data.choices?.[0]?.message?.content || '';
     
     return parsePredictionResponse(aiResponse, context.strategy.name || 'Strategy');
   } catch (error) {

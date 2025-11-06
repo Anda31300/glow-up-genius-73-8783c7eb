@@ -797,8 +797,8 @@ Respond in ${language || 'English'} with a JSON object:
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // Call Gemini via Lovable AI
-    console.log('Calling Lovable AI Gateway...');
+    // Call Google AI directly
+    console.log('Calling Google AI SDK...');
     
     // 🆕 PHASE 1.2: Auto-optimize image before AI call if too large
     const MAX_SAFE_SIZE = 1.5 * 1024 * 1024; // 1.5MB base64
@@ -809,54 +809,33 @@ Respond in ${language || 'English'} with a JSON object:
     }
     
     // 🆕 PHASE 1.1: 60s timeout (increased from 30s) + retry with exponential backoff
-    let aiResponse: Response | null = null;
+    const { callGeminiVision } = await import('../_shared/googleAIClient.ts');
+    let aiResponseText: string | null = null;
     const MAX_RETRIES = 2;
     let retryAttempt = 0;
     
     while (retryAttempt < MAX_RETRIES) {
       try {
-        const controller = new AbortController();
         const timeout = 60000 + (retryAttempt * 15000); // 60s, then 75s, then 90s
-        const timeoutId = setTimeout(() => controller.abort(), timeout);
-        
         console.log(`[analyze-image] AI call attempt ${retryAttempt + 1}/${MAX_RETRIES + 1} (timeout: ${timeout}ms)`);
 
-        aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            model: 'google/gemini-2.5-flash',
-            temperature: 0,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              {
-                role: 'user',
-                content: [
-                  { 
-                    type: 'text', 
-                    text: originalImageBase64 
-                      ? 'Please analyze the ENHANCED image (first image below) and compare it with the ORIGINAL image (second image below) for the preservation score.' 
-                      : 'Please analyze this image and provide your rating.' 
-                  },
-                  { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageDataForAI}` } },
-                  ...(originalImageBase64 ? [
-                    { 
-                      type: 'text', 
-                      text: 'ORIGINAL IMAGE for comparison (use this for preservation scoring):' 
-                    },
-                    { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${originalImageBase64}` } }
-                  ] : [])
-                ]
-              }
-            ]
-          }),
-          signal: controller.signal,
-        });
+        // Build full prompt including system and user context
+        const fullPrompt = originalImageBase64 
+          ? `${systemPrompt}\n\nPlease analyze the ENHANCED image (first image below) and compare it with the ORIGINAL image (second image below) for the preservation score.\n\nORIGINAL IMAGE for comparison (use this for preservation scoring):`
+          : `${systemPrompt}\n\nPlease analyze this image and provide your rating.`;
 
-        clearTimeout(timeoutId);
+        // Call with timeout
+        const timeoutPromise = new Promise<never>((_, reject) => 
+          setTimeout(() => reject(new Error('AI call timeout')), timeout)
+        );
+        
+        const aiPromise = originalImageBase64
+          ? callGeminiVision(fullPrompt, imageDataForAI, { temperature: 0 })
+          : callGeminiVision(fullPrompt, imageDataForAI, { temperature: 0 });
+
+        aiResponseText = await Promise.race([aiPromise, timeoutPromise]);
+        
+        console.log(`[analyze-image] ✅ AI call succeeded on attempt ${retryAttempt + 1}`);
         diagnosticData.retry_count = retryAttempt;
         break; // Success, exit retry loop
         
@@ -910,52 +889,15 @@ Respond in ${language || 'English'} with a JSON object:
       }
     }
     
-    if (!aiResponse) {
+    if (!aiResponseText) {
       throw new Error('Failed to get AI response after retries');
     }
 
-    console.log('AI Response status:', aiResponse.status);
-
-    if (!aiResponse.ok) {
-      const errorText = await aiResponse.text();
-      console.error('AI Gateway error:', aiResponse.status, errorText);
-      
-      if (aiResponse.status === 429) {
-        return new Response(
-          JSON.stringify({ error: 'AI service rate limit reached. Please try again later.' }),
-          { status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      
-      // Handle 402 Payment Required (Lovable AI credits exhausted)
-      if (aiResponse.status === 402) {
-        console.error('[analyze-image] Lovable AI credits exhausted:', errorText);
-        
-        diagnosticData.auto_correction_applied = 'credits_exhausted_402';
-        
-        return new Response(
-          JSON.stringify({ 
-            ok: false,
-            code: 'LOVABLE_AI_CREDITS_EXHAUSTED',
-            message: 'Workspace AI credits exhausted. Please top up at Settings -> Workspace -> Usage.',
-            status: 402
-          }),
-          { 
-            status: 200, // Soft error
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
-          }
-        );
-      }
-      
-      throw new Error(`AI Gateway error: ${errorText}`);
-    }
-
-    const aiData = await aiResponse.json();
     console.log('AI response received, parsing content...');
-    const content = aiData.choices?.[0]?.message?.content;
+    const content = aiResponseText;
     
     if (!content) {
-      console.error('No content in AI response:', JSON.stringify(aiData).substring(0, 200));
+      console.error('No content in AI response');
       throw new Error('No response from AI');
     }
     console.log('Content preview:', content.substring(0, 100));

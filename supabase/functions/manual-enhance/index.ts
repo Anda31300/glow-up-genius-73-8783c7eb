@@ -132,38 +132,12 @@ serve(async (req) => {
 
     console.log('Manual enhancement prompt:', prompt);
 
-    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash-image-preview',
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: prompt },
-              { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
-            ]
-          }
-        ],
-        modalities: ['image', 'text']
-      }),
-    });
-
-    if (!aiResponse.ok) {
-      const errorText = await aiResponse.text();
-      console.error('AI error:', aiResponse.status, errorText);
-      throw new Error(`AI error: ${aiResponse.status} - ${errorText}`);
-    }
-
-    const aiData = await aiResponse.json();
-    const imageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    // Call Google AI directly
+    const { callGeminiImageGeneration } = await import('./_shared/googleAIClient.ts');
+    const imageUrl = await callGeminiImageGeneration(prompt, `data:image/jpeg;base64,${imageBase64}`);
     
     if (!imageUrl) {
-      console.error('No image in response:', JSON.stringify(aiData));
+      console.error('No image in response');
       throw new Error('No image returned from AI');
     }
 

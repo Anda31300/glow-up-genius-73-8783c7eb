@@ -178,50 +178,24 @@ Respond with a JSON object:
   ]
 }`;
 
-    console.log('[generateReinforcementPrompts] Calling Gemini for reinforcement analysis...');
+    console.log('[generateReinforcementPrompts] Calling Google AI for reinforcement analysis...');
     
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: `Analyze this image and generate 2 reinforcement prompts that strengthen the ${selectedRecipe.primaryAxis} axis while addressing the adaptive goals. ${breakthroughLevel ? `Remember: BREAKTHROUGH MODE ${breakthroughLevel.toUpperCase()} is ACTIVE!` : ''}`
-              },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: `data:image/jpeg;base64,${imageBase64}`
-                }
-              }
-            ]
-          }
-        ],
-        response_format: { type: "json_object" }
-      }),
+    // Call Google AI directly
+    const { callGeminiVision } = await import('./googleAIClient.ts');
+    
+    const userPrompt = `Analyze this image and generate 2 reinforcement prompts that strengthen the ${selectedRecipe.primaryAxis} axis while addressing the adaptive goals. ${breakthroughLevel ? `Remember: BREAKTHROUGH MODE ${breakthroughLevel.toUpperCase()} is ACTIVE!` : ''}`;
+    
+    const fullPrompt = `${systemPrompt}\n\n${userPrompt}`;
+    
+    const aiResponseText = await callGeminiVision(fullPrompt, imageBase64, {
+      temperature: 0.8
     });
-
-    if (!response.ok) {
-      throw new Error(`Gemini API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
     
-    if (!content) {
-      throw new Error('No content in Gemini response');
+    if (!aiResponseText) {
+      throw new Error('No content in Google AI response');
     }
 
-    const parsed = JSON.parse(content);
+    const parsed = JSON.parse(aiResponseText);
     
     if (!parsed.reinforcementPrompts || parsed.reinforcementPrompts.length === 0) {
       throw new Error('No reinforcement prompts generated');
@@ -363,50 +337,24 @@ Respond with a JSON object:
   ]
 }`;
 
-    console.log('[targetedReanalysis] Calling Gemini for targeted analysis...');
+    console.log('[targetedReanalysis] Calling Google AI for targeted analysis...');
     
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: `Analyze this image and generate 2 targeted improvement prompts based on the priority goals and context provided. ${breakthroughLevel ? `Remember: BREAKTHROUGH MODE ${breakthroughLevel.toUpperCase()} is ACTIVE!` : ''}`
-              },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: `data:image/jpeg;base64,${imageBase64}`
-                }
-              }
-            ]
-          }
-        ],
-        response_format: { type: "json_object" }
-      }),
+    // Call Google AI directly
+    const { callGeminiVision } = await import('./googleAIClient.ts');
+    
+    const userPrompt = `Analyze this image and generate 2 targeted improvement prompts based on the priority goals and context provided. ${breakthroughLevel ? `Remember: BREAKTHROUGH MODE ${breakthroughLevel.toUpperCase()} is ACTIVE!` : ''}`;
+    
+    const fullPrompt = `${systemPrompt}\n\n${userPrompt}`;
+    
+    const aiResponseText = await callGeminiVision(fullPrompt, imageBase64, {
+      temperature: 0.8
     });
-
-    if (!response.ok) {
-      throw new Error(`Gemini API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
     
-    if (!content) {
-      throw new Error('No content in Gemini response');
+    if (!aiResponseText) {
+      throw new Error('No content in Google AI response');
     }
 
-    const parsed = JSON.parse(content);
+    const parsed = JSON.parse(aiResponseText);
     
     if (!parsed.targetedPrompts || parsed.targetedPrompts.length === 0) {
       throw new Error('No targeted prompts generated');
