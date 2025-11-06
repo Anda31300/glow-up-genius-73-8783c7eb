@@ -25,6 +25,7 @@ export const translations = {
       subtitle: 'Get your photo score, then enhance it with AI automatically.',
       startButton: 'Enhance Your Photo',
       examplesButton: 'See Before & After',
+      howItWorks: 'How it works',
       steps: {
         upload: 'Upload',
         analyze: 'Analyze',
@@ -451,6 +452,7 @@ export const translations = {
       subtitle: 'Obtenez le score de votre photo, puis améliorez-la avec l\'IA automatiquement.',
       startButton: 'Améliorer Votre Photo',
       examplesButton: 'Voir Avant & Après',
+      howItWorks: 'Comment ça marche',
       steps: {
         upload: 'Téléverser',
         analyze: 'Analyser',
@@ -872,6 +874,7 @@ export const translations = {
       subtitle: 'Obtén la puntuación de tu foto y mejórala con IA automáticamente.',
       startButton: 'Mejorar Tu Foto',
       examplesButton: 'Ver Antes y Después',
+      howItWorks: 'Cómo funciona',
       steps: {
         upload: 'Subir',
         analyze: 'Analizar',
@@ -1233,6 +1236,7 @@ export const translations = {
       subtitle: 'Erhalten Sie Ihren Foto-Score und verbessern Sie ihn mit KI automatisch.',
       startButton: 'Foto Verbessern',
       examplesButton: 'Vorher & Nachher',
+      howItWorks: 'So funktioniert es',
       steps: {
         upload: 'Hochladen',
         analyze: 'Analysieren',
@@ -1566,6 +1570,7 @@ export const translations = {
       subtitle: 'Obtenha a pontuação da sua foto e aprimore-a com IA automaticamente.',
       startButton: 'Aprimorar Sua Foto',
       examplesButton: 'Ver Antes e Depois',
+      howItWorks: 'Como funciona',
       steps: {
         upload: 'Enviar',
         analyze: 'Analisar',
@@ -1899,6 +1904,7 @@ export const translations = {
       subtitle: 'Ottieni il punteggio della tua foto e migliorala con IA automaticamente.',
       startButton: 'Migliora la Tua Foto',
       examplesButton: 'Vedi Prima e Dopo',
+      howItWorks: 'Come funziona',
       steps: {
         upload: 'Carica',
         analyze: 'Analizza',
