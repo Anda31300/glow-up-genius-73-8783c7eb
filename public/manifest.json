@@ -1,6 +1,7 @@
 {
   "name": "GlowRate",
   "short_name": "GlowRate",
+  "version": "2.0.20251106",
   "description": "Transform any photo into a masterpiece with AI",
   "start_url": "/",
   "display": "standalone",
