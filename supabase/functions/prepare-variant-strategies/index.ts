@@ -3,6 +3,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, type RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 
+// ✅ ISSUE #8 FIX: Define iteration limits as named constants
+const MAX_ITERATIONS = 2; // 0-indexed: allows iterations 0, 1, 2 (total of 3)
+const MAX_DERIVATIVES_LENGTH = 10;
+const MAX_STRING_LENGTH = 100;
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -37,30 +42,46 @@ serve(async (req) => {
     }
 
     // ✅ SECURITY: Validate input parameters
-    if (iterationCount !== undefined && (typeof iterationCount !== 'number' || !Number.isInteger(iterationCount) || iterationCount < 0 || iterationCount > 2)) {
+    if (iterationCount !== undefined && (typeof iterationCount !== 'number' || !Number.isInteger(iterationCount) || iterationCount < 0 || iterationCount > MAX_ITERATIONS)) {
       return new Response(
-        JSON.stringify({ error: 'Invalid iterationCount: must be an integer between 0 and 2' }),
+        JSON.stringify({ error: `Invalid iterationCount: must be an integer between 0 and ${MAX_ITERATIONS}` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (category && (typeof category !== 'string' || category.length > 100)) {
+    if (category && (typeof category !== 'string' || category.length > MAX_STRING_LENGTH)) {
       return new Response(
-        JSON.stringify({ error: 'Invalid category: must be a string with max 100 characters' }),
+        JSON.stringify({ error: `Invalid category: must be a string with max ${MAX_STRING_LENGTH} characters` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (subCategory && (typeof subCategory !== 'string' || subCategory.length > 100)) {
+    if (subCategory && (typeof subCategory !== 'string' || subCategory.length > MAX_STRING_LENGTH)) {
       return new Response(
-        JSON.stringify({ error: 'Invalid subCategory: must be a string with max 100 characters' }),
+        JSON.stringify({ error: `Invalid subCategory: must be a string with max ${MAX_STRING_LENGTH} characters` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    if (derivatives && (!Array.isArray(derivatives) || derivatives.length > 10)) {
+    // ✅ ISSUE #6 FIX: Validate derivatives array content, not just structure
+    if (derivatives && !Array.isArray(derivatives)) {
       return new Response(
-        JSON.stringify({ error: 'Invalid derivatives: must be an array with max 10 elements' }),
+        JSON.stringify({ error: 'Invalid derivatives: must be an array' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (derivatives && derivatives.length > MAX_DERIVATIVES_LENGTH) {
+      return new Response(
+        JSON.stringify({ error: `Invalid derivatives: maximum ${MAX_DERIVATIVES_LENGTH} elements allowed` }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Validate each element is a string with reasonable length
+    if (derivatives && !derivatives.every((d: any) => typeof d === 'string' && d.length > 0 && d.length <= MAX_STRING_LENGTH)) {
+      return new Response(
+        JSON.stringify({ error: `Invalid derivatives: each element must be a non-empty string with max ${MAX_STRING_LENGTH} characters` }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

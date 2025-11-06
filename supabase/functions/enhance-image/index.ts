@@ -16,6 +16,11 @@ declare const EdgeRuntime: {
 
 // CORS headers are now handled dynamically via getCorsHeaders()
 
+// ✅ Named constants for maintainability
+const MAX_ITERATIONS = 2; // 0-indexed: allows iterations 0, 1, 2 (total of 3)
+const CREDITS_PER_ENHANCEMENT = 10;
+const MAX_IMAGE_SIZE_MB = 15;
+
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
 
@@ -52,7 +57,7 @@ serve(async (req) => {
       preservationCorrection,
       microRecalibrationPulse
     } = body;
-    
+
     // ✅ SECURITY: Comprehensive input validation
     const iterationValidation = validateIterationCount(iterationCount);
     if (!iterationValidation.valid) {
@@ -160,9 +165,9 @@ serve(async (req) => {
       console.error('[enhance-image] Role check error:', roleError);
     }
     console.log('[enhance-image] Admin check:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
-    
+
     // ✅ SECURITY FIX: Use atomic credit deduction to prevent race conditions
-    const creditsNeeded = 10;
+    const creditsNeeded = CREDITS_PER_ENHANCEMENT;
     const operationId = `enhance_${historyId}_${Date.now()}`;
 
     if (!isAdmin) {
@@ -844,15 +849,26 @@ serve(async (req) => {
             try {
               // Remove any whitespace that might cause issues
               base64Data = base64Data.replace(/\s/g, '');
-              
+
+              // ✅ ISSUE #4 FIX: Validate size before decoding to prevent buffer overflow
+              const estimatedSizeBytes = (base64Data.length * 3) / 4;
+              const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
+
+              if (estimatedSizeBytes > MAX_IMAGE_SIZE_BYTES) {
+                const sizeMB = (estimatedSizeBytes / 1024 / 1024).toFixed(1);
+                const maxMB = (MAX_IMAGE_SIZE_BYTES / 1024 / 1024).toFixed(0);
+                console.error(`Image too large: ${sizeMB}MB (max ${maxMB}MB)`);
+                throw new Error(`Image too large: ${sizeMB}MB. Maximum allowed size is ${maxMB}MB.`);
+              }
+
               // Decode using Deno's built-in decoder
               const binaryString = atob(base64Data);
               buffer = new Uint8Array(binaryString.length);
               for (let i = 0; i < binaryString.length; i++) {
                 buffer[i] = binaryString.charCodeAt(i);
               }
-              
-              console.log(`Decoded base64 data, buffer size: ${buffer.length} bytes`);
+
+              console.log(`Decoded base64 data, buffer size: ${buffer.length} bytes (${(buffer.length / 1024 / 1024).toFixed(2)}MB)`);
             } catch (decodeError: any) {
               console.error(`Failed to decode base64 for ${img.name}:`, decodeError);
               throw new Error(`Base64 decode failed: ${decodeError?.message || 'unknown error'}`);
@@ -993,7 +1009,7 @@ serve(async (req) => {
         );
 
         console.log('[enhance-image] All variants analyzed, scores ready');
-        
+
         // 🎯 PHASE 7: Smart retry if no significant improvement
         // 🔧 FIX: Use correct lastScores fields
         const currentScoreValue = lastScores?.final ?? lastScores?.final_score ?? lastScores?.score ?? scoreOriginal ?? 0;
@@ -1001,14 +1017,17 @@ serve(async (req) => {
           .map(v => v.scores?.final_score ?? v.scores?.score ?? 0)
           .filter(s => typeof s === 'number');
         const bestScore = allScores.length > 0 ? Math.max(...allScores) : 0;
-        
+
         console.log('[enhance-image] Improvement check:', {
           currentScore: currentScoreValue,
           bestScore,
           threshold: currentScoreValue + 0.10,
           needsRetry: bestScore < currentScoreValue + 0.10
         });
-        
+
+        // ✅ ISSUE #1 FIX: Credits already deducted atomically at the start
+        // No need to deduct again here - this prevents double charging on retry
+
         // If no significant improvement and we have time, try one beauty-only recovery variant
         if (!isFirstIteration && bestScore < currentScoreValue + 0.10 && (Date.now() - globalStartTime < MAX_RUN_MS - 15000)) {
           console.log('[enhance-image] 🚀 Attempting beauty-only recovery variant...');
