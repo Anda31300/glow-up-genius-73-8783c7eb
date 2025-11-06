@@ -4,11 +4,11 @@ import { formatWeights, ContextualWeights, adjustWeightsForSpecialMode } from ".
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { computePerceptualHash, areSimilar } from "../_shared/perceptualHash.ts";
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
+import { validateCategory, validateSubCategory, validateDerivatives, validateLanguage } from "../_shared/inputValidation.ts";
+import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+import { optimizeImageForAI, validateImageData } from "../_shared/imageOptimizer.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+// CORS headers now handled dynamically via getCorsHeaders()
 
 // Fonction pour calculer le hash SHA-256 d'une image
 async function computeImageHash(base64Image: string): Promise<string> {
@@ -163,44 +163,12 @@ function sanitizeJSONString(text: string): string {
     .trim();
 }
 
-// 🆕 PHASE 1.2: Auto-resize function for AI payload optimization
-async function optimizeImageForAI(base64Image: string): Promise<string> {
-  const MAX_DIMENSION = 1280;
-  const TARGET_SIZE_MB = 1.5;
-  
-  try {
-    // Quick size check
-    const sizeInBytes = (base64Image.length * 3) / 4;
-    const sizeInMB = sizeInBytes / (1024 * 1024);
-    
-    if (sizeInMB <= TARGET_SIZE_MB) {
-      console.log(`[analyze-image] Image size OK (${sizeInMB.toFixed(2)}MB), no resize needed`);
-      return base64Image;
-    }
-    
-    console.log(`[analyze-image] ⚠️ Image too large (${sizeInMB.toFixed(2)}MB), resizing to ${MAX_DIMENSION}px...`);
-    
-    // Decode base64
-    const imageData = Uint8Array.from(atob(base64Image), c => c.charCodeAt(0));
-    
-    // Create a Blob and use browser-like canvas approach via Deno's image libraries
-    // For simplicity, we'll implement a basic resize that maintains aspect ratio
-    // In production, you'd use a proper image processing library
-    
-    // For now, return original (TODO: implement actual resize logic)
-    // This is a placeholder - in production use proper Deno image processing
-    console.log('[analyze-image] ⚠️ Image resize not yet implemented, using original');
-    return base64Image;
-  } catch (err) {
-    console.error('[analyze-image] Resize failed, using original:', err);
-    return base64Image;
-  }
-}
-
 serve(async (req) => {
   console.log('[analyze-image] ⚡ Function called at', new Date().toISOString());
   console.log('[analyze-image] 🔐 Auth header present:', !!req.headers.get('authorization'));
-  
+
+  const corsHeaders = getCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }

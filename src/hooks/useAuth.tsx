@@ -9,31 +9,46 @@ export const useAuth = () => {
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
+    let isMounted = true;
+
+    // FIXED: Get session FIRST, then set up listener to avoid race condition
+    const initAuth = async () => {
+      try {
+        // Step 1: Get current session synchronously
+        const { data: { session } } = await supabase.auth.getSession();
+
+        if (isMounted) {
+          setSession(session);
+          setUser(session?.user ?? null);
+          setLoading(false);
+          setInitialized(true);
+          console.log('[useAuth] Initial session loaded. hasSession:', !!session);
+        }
+      } catch (e) {
+        console.error('[useAuth] getSession error:', e);
+        if (isMounted) {
+          setLoading(false);
+          setInitialized(true);
+        }
+      }
+    };
+
+    // Step 2: Set up listener for subsequent changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        console.log('[useAuth] onAuthStateChange:', event, 'hasSession:', !!session);
+        if (isMounted) {
+          setSession(session);
+          setUser(session?.user ?? null);
+          console.log('[useAuth] onAuthStateChange:', event, 'hasSession:', !!session);
+        }
       }
     );
 
-    // THEN check for existing session
-    supabase.auth.getSession()
-      .then(({ data: { session } }) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
-        setInitialized(true);
-        console.log('[useAuth] getSession resolved. hasSession:', !!session);
-      })
-      .catch((e) => {
-        console.error('[useAuth] getSession error:', e);
-        setLoading(false);
-        setInitialized(true);
-      });
+    // Initialize auth state
+    initAuth();
 
     return () => {
+      isMounted = false;
       subscription.unsubscribe();
     };
   }, []);
