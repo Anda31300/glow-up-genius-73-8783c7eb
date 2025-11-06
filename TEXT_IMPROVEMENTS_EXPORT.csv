@@ -1,0 +1,49 @@
+Page,Element,Line,Original,Improved,Language,Reason,Overflow_Fix,Priority,Source_File
+Meta,Page Title,index.html:7,GlowRate - Your AI Image Coach,GlowRate - AI Photo Enhancement & Rating,EN,Better SEO keywords + clarity,N/A,CRITICAL,index.html
+Meta,Meta Description,index.html:8,Any image rated smart tips and instant one-tap glow-ups with AI-powered analysis,Rate and enhance any photo with AI. Get instant analysis smart tips and one-tap improvements.,EN,Better grammar + clearer value,N/A,CRITICAL,index.html
+Meta,App Name,manifest.json:2,Glow Up Genius,GlowRate,EN,Brand consistency with HTML title,N/A,CRITICAL,manifest.json
+Meta,App Description,manifest.json:4,AI-powered image enhancement with intelligent scoring and adaptive improvements,Transform any photo into a masterpiece with AI,EN,More user-focused + concise,Shortened 40%,HIGH,manifest.json
+Hero,Title,translations.ts:24-25,Your AI Image Alchemy & One-Tap Enhancer,Transform Photos into Masterpieces in 4 Taps,EN,More concrete + benefit-focused,Shortened 30%,HIGH,translations.ts
+Hero,Subtitle,translations.ts:26,Transform any image into a masterpiece in 4 taps—surgical precision breathtaking results,Upload. Analyze. Enhance. Perfect. AI-powered image coaching.,EN,Removes hyperbole + clearer structure,Shortened 51%,HIGH,translations.ts
+Hero,CTA Button,translations.ts:27,Start Rating Now,Try it Free,EN,Removes friction + more action-oriented,Shortened,MEDIUM,translations.ts
+Hero,Badge,translations.ts:22,Powered by AI,AI-Powered,EN,More concise,Shortened,LOW,translations.ts
+Hero,Subtitle (FR),translations.ts:444,Transformez toute image en chef-d'œuvre en 4 clics—précision chirurgicale résultats époustouflants,Upload. Analysez. Améliorez. Parfait. Coach IA pour vos images.,FR,Removes hyperbole + structure,Shortened 50%,HIGH,translations.ts
+Hero,CTA Button (FR),translations.ts:445,Commencer Maintenant,Essayer Gratuitement,FR,Less friction,Safe,MEDIUM,translations.ts
+Upload,Title,translations.ts:53,Upload Your Image,Start with Your Photo,EN,More inviting + less technical,Safe,MEDIUM,translations.ts
+Upload,Title (FR),translations.ts:464,Téléverser Votre Image,Ajoutez votre photo,FR,"Téléverser" too technical,Shortened,MEDIUM,translations.ts
+Upload,Analyzing Status,translations.ts:64,AI Analysis in Progress,Analyzing your photo...,EN,More conversational,Shortened,MEDIUM,translations.ts
+Upload,Analyzing Tip #1,translations.ts:68,Our AI examines composition lighting and clarity in detail...,Checking composition lighting and sharpness...,EN,Remove redundant "Our AI" + simpler,Shortened,LOW,translations.ts
+Upload,Error: signInRequired,translations.ts:92,Please sign in to use this feature,Sign in to continue,EN,Shorter + less formal,Shortened 60%,HIGH,translations.ts
+Upload,Error: analysisFailed,translations.ts:94,Failed to analyze image,Something went wrong — let's try again,EN,Human tone + actionable,Safe,HIGH,translations.ts
+Upload,Error: network,translations.ts:95,Network error - please check your connection and try again,Connection issue — check your internet and retry,EN,More concise,Shortened 35%,HIGH,translations.ts
+Upload,Error: analysisFailed (FR),translations.ts:507,Échec de l'analyse de l'image,Oups ça n'a pas marché — réessayons,FR,More human + friendly,Safe,HIGH,translations.ts
+Enhancement,Generate Button,translations.ts:212,Generate Enhancements,Create 4 Variants,EN,More specific + clear,Shortened,MEDIUM,translations.ts
+Enhancement,Generating Status,translations.ts:215,Generating enhancements...,Creating your variants...,EN,More conversational,Safe,MEDIUM,translations.ts
+Enhancement,Select Image CTA,translations.ts:218,Select this image,Choose this one,EN,More natural,Shortened,LOW,translations.ts
+Enhancement,Validate Button,translations.ts:228,Validate Final Image,Finalize & Save,EN,Clearer action,Shortened,MEDIUM,translations.ts
+Enhancement,Max Iterations,translations.ts:229,Maximum iterations reached,You've reached the final step,EN,Less technical,Safe,MEDIUM,translations.ts
+Enhancement,Perfect Score,translations.ts:230,Perfect score achieved!,Amazing! You've reached 100/100 🎉,EN,More celebratory + specific,Safe,LOW,translations.ts
+Results,Tab Label,translations.ts:87,📝 Explanation / 💡 Tips,💡 Insights & Tips,EN,Shorter + removes redundant emoji,Shortened 40%,MEDIUM,translations.ts
+Results,No Explanation,translations.ts:235,No explanation available for this iteration.,We're still analyzing — check back in a moment,EN,Less robotic + gives hope,Safe,MEDIUM,translations.ts
+Common,Loading,translations.ts:11,Loading...,Just a moment...,EN,More human,Safe,LOW,translations.ts
+Common,Error,translations.ts:12,Error,Oops!,EN,Friendlier,Shortened,LOW,translations.ts
+Common,Success,translations.ts:13,Success,Done!,EN,More casual,Shortened,LOW,translations.ts
+Profile,Buy Credits,translations.ts:180,Buy Credits,Get More Credits,EN,Less transactional,Safe,MEDIUM,translations.ts
+Profile,Credits Remaining,translations.ts:179,credits remaining,credits left,EN,More conversational,Shortened,LOW,translations.ts
+Hardcoded,Toast: Sign In,Upload.tsx:117,Veuillez vous connecter pour analyser une image,Connectez-vous pour continuer,FR,Shorter + less formal + MIGRATE TO translations.ts,Shortened 55%,CRITICAL,Upload.tsx
+Hardcoded,Toast: Insufficient Credits,Upload.tsx:129,Crédits insuffisants: 1 requis pour analyser.,Il vous faut 1 crédit pour analyser,FR,More natural + MIGRATE TO translations.ts,Shortened,CRITICAL,Upload.tsx
+Hardcoded,Toast: Compression,Upload.tsx:177,📦 Compression intelligente appliquée,✅ Image optimisée automatiquement,FR,Clearer benefit + MIGRATE TO translations.ts,Safe,HIGH,Upload.tsx
+Hardcoded,Toast: Analysis Timeout,Upload.tsx:626,⏱️ Analyse trop longue,🕐 Ça prend un peu de temps,FR,Less alarming + MIGRATE TO translations.ts,Shortened,HIGH,Upload.tsx
+Hardcoded,Toast: Image Too Heavy,Upload.tsx:627,Votre image est complexe. Essayez avec une image plus légère (≤1024px).,Votre image est lourde. Essayez avec une plus petite photo,FR,Simpler (avoid technical specs) + MIGRATE TO translations.ts,Shortened 40%,HIGH,Upload.tsx
+Hardcoded,Toast: Insufficient Credits,Upload.tsx:651,💰 Crédits insuffisants,⚠️ Pas assez de crédits,FR,More conversational + MIGRATE TO translations.ts,Shortened,HIGH,Upload.tsx
+Hardcoded,Camera: Not Supported,useCamera.tsx:21,Camera not supported on this device,Camera unavailable on this device,EN,Less technical + MIGRATE TO translations.ts,Shortened,HIGH,useCamera.tsx
+Hardcoded,Camera: Permission Denied,useCamera.tsx:70,Camera permission denied,Camera access denied,EN,More concise + MIGRATE TO translations.ts,Shortened,HIGH,useCamera.tsx
+Hardcoded,Camera: Capture Failed,useCamera.tsx:72,Failed to capture photo,Couldn't take photo,EN,More conversational + MIGRATE TO translations.ts,Shortened,HIGH,useCamera.tsx
+Hardcoded,Share: Not Supported,useShare.tsx:16,Sharing not supported on this device,Sharing unavailable,EN,More concise + MIGRATE TO translations.ts,Shortened 60%,HIGH,useShare.tsx
+Hardcoded,Share: Success,useShare.tsx:40,Shared successfully!,Shared!,EN,More concise + MIGRATE TO translations.ts,Shortened 50%,MEDIUM,useShare.tsx
+Hardcoded,Share: Failed,useShare.tsx:49,Failed to share,Couldn't share,EN,More conversational + MIGRATE TO translations.ts,Shortened,MEDIUM,useShare.tsx
+Hardcoded,Download: Success,useShare.tsx:68,Downloaded successfully!,Downloaded!,EN,More concise + MIGRATE TO translations.ts,Shortened 50%,MEDIUM,useShare.tsx
+Hardcoded,Download: Failed,useShare.tsx:72,Failed to download,Couldn't download,EN,More conversational + MIGRATE TO translations.ts,Shortened,MEDIUM,useShare.tsx
+Formula,Weighted Formula,translations.ts:403,(Theme × 15%) + (Tech × 20%) + (Aesthetic × 25%) + (Preservation × 40%),Use icon + modal for formula details,EN,Too long for mobile tooltip,Overflow risk,MEDIUM,translations.ts
+Validation,Dialog Message,translations.ts:256,Score gain (+{gain}) is below minimum required (+{target}). Backend already attempted 2 automatic retries.,Score gain too low. Auto-retry attempted.,EN,Too technical + too long,Shortened 61%,HIGH,translations.ts
+Validation,Adjustment Notice,translations.ts:393,Le score a été ajusté légèrement pour maintenir la cohérence avec les analyses précédentes.,Le score a été ajusté pour cohérence.,FR,Too long for toast,Shortened 58%,HIGH,translations.ts
