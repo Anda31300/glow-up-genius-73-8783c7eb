@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles, Zap, TrendingUp } from "lucide-react";
+import { ArrowRight, Sparkles, Zap, TrendingUp, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -9,9 +9,10 @@ const HeroSection = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [showExamples, setShowExamples] = useState(false);
+  const [showProcess, setShowProcess] = useState(false);
   
   return (
-    <section className="relative min-h-[calc(100vh-8rem)] flex flex-col items-center justify-center px-4 py-4 sm:py-6 overflow-hidden">
+    <section className="relative flex flex-col items-center justify-center px-4 py-8 sm:py-12 overflow-hidden">
       {/* Gradient background */}
       <div className="absolute inset-0 gradient-hero opacity-10" />
 
@@ -52,7 +53,41 @@ const HeroSection = () => {
             {t('hero.examplesButton')}
           </Button>
         </div>
-        
+
+        {/* Collapsible "How it works" - Mobile only */}
+        <div className="md:hidden mt-6 w-full max-w-md mx-auto">
+          <button
+            className="text-sm text-primary flex items-center gap-1.5 mx-auto hover:underline transition-smooth"
+            onClick={() => setShowProcess(!showProcess)}
+            aria-expanded={showProcess}
+          >
+            <span>{t('hero.howItWorks')}</span>
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showProcess ? 'rotate-180' : ''}`} />
+          </button>
+
+          {showProcess && (
+            <div className="mt-3 p-4 bg-primary/5 rounded-xl border border-primary/10 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+              {/* Process Steps */}
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground flex-wrap">
+                <span className="bg-primary/10 px-2.5 py-1 rounded-md whitespace-nowrap font-medium">1. {t('hero.steps.upload')}</span>
+                <ArrowRight className="w-3 h-3 text-primary/50" />
+                <span className="bg-primary/10 px-2.5 py-1 rounded-md whitespace-nowrap font-medium">2. {t('hero.steps.analyze')}</span>
+                <ArrowRight className="w-3 h-3 text-primary/50" />
+                <span className="bg-primary/10 px-2.5 py-1 rounded-md whitespace-nowrap font-medium">3. {t('hero.steps.variants')}</span>
+                <ArrowRight className="w-3 h-3 text-primary/50" />
+                <span className="bg-primary/10 px-2.5 py-1 rounded-md whitespace-nowrap font-medium">4. {t('hero.steps.validation')}</span>
+              </div>
+
+              {/* Key Features (compact version) */}
+              <div className="pt-2 border-t border-primary/10">
+                <p className="text-xs text-muted-foreground text-center leading-relaxed">
+                  <span className="text-primary font-semibold">AI Scoring (0-10)</span> → <span className="text-primary font-semibold">4 Variants</span> → <span className="text-primary font-semibold">Before & After</span>
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Process Steps - Hidden on mobile */}
         <div className="hidden md:flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6 flex-wrap">
           <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">1. {t('hero.steps.upload')}</span>
