@@ -1,4 +1,4 @@
-const CACHE_NAME = 'glow-up-genius-v1';
+const CACHE_NAME = 'glow-up-genius-v2-20251106';
 const OFFLINE_URL = '/';
 
 const STATIC_ASSETS = [
