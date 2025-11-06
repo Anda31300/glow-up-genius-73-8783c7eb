@@ -103,8 +103,9 @@ All colors MUST be HSL.
 @layer utilities {
   .animate-float {
     animation: float 3s ease-in-out infinite;
+    will-change: transform;
   }
-  
+
   @keyframes float {
     0%, 100% {
       transform: translateY(0px);
@@ -113,24 +114,56 @@ All colors MUST be HSL.
       transform: translateY(-10px);
     }
   }
-  
+
   .gradient-hero {
     background: var(--gradient-hero);
   }
-  
+
   .gradient-card {
     background: var(--gradient-card);
   }
-  
+
   .shadow-elegant {
     box-shadow: var(--shadow-elegant);
   }
-  
+
   .shadow-coral {
     box-shadow: var(--shadow-coral);
   }
-  
+
   .transition-smooth {
     transition: var(--transition-smooth);
+  }
+
+  /* Mobile performance optimizations */
+  @media (max-width: 768px) {
+    .animate-float {
+      animation-duration: 4s;
+      will-change: auto;
+    }
+
+    /* Reduce motion for better mobile performance */
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float {
+        animation: none;
+      }
+
+      .transition-smooth {
+        transition: none;
+      }
+    }
+
+    /* Optimize hover effects for touch devices */
+    .hover\:scale-\[1\.02\]:hover,
+    .hover\:scale-105:hover {
+      transform: none;
+    }
+  }
+
+  /* Add smooth scrolling for mobile webkit */
+  @supports (-webkit-overflow-scrolling: touch) {
+    * {
+      -webkit-overflow-scrolling: touch;
+    }
   }
 }
