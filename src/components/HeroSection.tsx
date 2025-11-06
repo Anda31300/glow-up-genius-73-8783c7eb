@@ -39,7 +39,7 @@ const HeroSection = () => {
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/20 rounded-full blur-3xl animate-float" />
       <div className="absolute bottom-20 right-10 w-40 h-40 bg-secondary/20 rounded-full blur-3xl animate-float" style={{ animationDelay: "1s" }} />
 
-      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-4 sm:space-y-6 md:space-y-8">
+      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-4 sm:space-y-6 md:space-y-8 overflow-x-hidden">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-primary/10 border border-primary/20 rounded-full">
           <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
           <span className="text-xs sm:text-sm font-medium text-primary">{t('hero.badge')}</span>
@@ -103,21 +103,19 @@ const HeroSection = () => {
               ].map((feature, index) => {
                 const Icon = feature.icon;
                 return (
-                  <CarouselItem key={index} className="pl-1 basis-[82%]">
-                    <div className="px-1">
-                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 p-6 shadow-lg backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:scale-[1.02]">
-                        {/* Decorative gradient orb */}
-                        <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
+                  <CarouselItem key={index} className="pl-1 basis-[85%]">
+                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 p-6 shadow-lg backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:scale-[1.02]">
+                      {/* Decorative gradient orb */}
+                      <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
 
-                        <div className="relative space-y-4">
-                          <div className="w-14 h-14 bg-gradient-to-br from-primary/20 to-primary/10 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-primary/20">
-                            <Icon className="w-7 h-7 text-primary" />
-                          </div>
+                      <div className="relative space-y-4">
+                        <div className="w-14 h-14 bg-gradient-to-br from-primary/20 to-primary/10 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-primary/20">
+                          <Icon className="w-7 h-7 text-primary" />
+                        </div>
 
-                          <div className="space-y-2">
-                            <h3 className="font-bold text-lg text-foreground">{feature.title}</h3>
-                            <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
-                          </div>
+                        <div className="space-y-2">
+                          <h3 className="font-bold text-lg text-foreground">{feature.title}</h3>
+                          <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
                         </div>
                       </div>
                     </div>
