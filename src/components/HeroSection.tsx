@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles, Zap, TrendingUp, ChevronDown } from "lucide-react";
+import { ArrowRight, Sparkles, Zap, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -9,7 +9,6 @@ const HeroSection = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [showExamples, setShowExamples] = useState(false);
-  const [showProcess, setShowProcess] = useState(false);
   
   return (
     <section className="relative flex flex-col items-center justify-center px-4 py-8 sm:py-12 overflow-hidden">
@@ -54,38 +53,41 @@ const HeroSection = () => {
           </Button>
         </div>
 
-        {/* Collapsible "How it works" - Mobile only */}
-        <div className="md:hidden mt-6 w-full max-w-md mx-auto">
-          <button
-            className="text-sm text-primary flex items-center gap-1.5 mx-auto hover:underline transition-smooth"
-            onClick={() => setShowProcess(!showProcess)}
-            aria-expanded={showProcess}
-          >
-            <span>{t('hero.howItWorks')}</span>
-            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showProcess ? 'rotate-180' : ''}`} />
-          </button>
-
-          {showProcess && (
-            <div className="mt-3 p-4 bg-primary/5 rounded-xl border border-primary/10 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-              {/* Process Steps */}
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground flex-wrap">
-                <span className="bg-primary/10 px-2.5 py-1 rounded-md whitespace-nowrap font-medium">1. {t('hero.steps.upload')}</span>
-                <ArrowRight className="w-3 h-3 text-primary/50" />
-                <span className="bg-primary/10 px-2.5 py-1 rounded-md whitespace-nowrap font-medium">2. {t('hero.steps.analyze')}</span>
-                <ArrowRight className="w-3 h-3 text-primary/50" />
-                <span className="bg-primary/10 px-2.5 py-1 rounded-md whitespace-nowrap font-medium">3. {t('hero.steps.variants')}</span>
-                <ArrowRight className="w-3 h-3 text-primary/50" />
-                <span className="bg-primary/10 px-2.5 py-1 rounded-md whitespace-nowrap font-medium">4. {t('hero.steps.validation')}</span>
+        {/* Features - Mobile compact version */}
+        <div className="md:hidden mt-8 w-full max-w-md mx-auto space-y-3">
+          {[
+            {
+              icon: Sparkles,
+              title: t('hero.features.analysis.title'),
+              description: t('hero.features.analysis.description')
+            },
+            {
+              icon: Zap,
+              title: t('hero.features.magic.title'),
+              description: t('hero.features.magic.description')
+            },
+            {
+              icon: TrendingUp,
+              title: t('hero.features.progress.title'),
+              description: t('hero.features.progress.description')
+            }
+          ].map((feature, index) => {
+            const Icon = feature.icon;
+            return (
+              <div
+                key={index}
+                className="flex items-start gap-3 p-3.5 rounded-xl bg-primary/5 border border-primary/10 transition-smooth hover:bg-primary/8"
+              >
+                <div className="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Icon className="w-4.5 h-4.5 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold text-sm mb-1 text-foreground">{feature.title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{feature.description}</p>
+                </div>
               </div>
-
-              {/* Key Features (compact version) */}
-              <div className="pt-2 border-t border-primary/10">
-                <p className="text-xs text-muted-foreground text-center leading-relaxed">
-                  <span className="text-primary font-semibold">AI Scoring (0-10)</span> → <span className="text-primary font-semibold">4 Variants</span> → <span className="text-primary font-semibold">Before & After</span>
-                </p>
-              </div>
-            </div>
-          )}
+            );
+          })}
         </div>
 
         {/* Process Steps - Hidden on mobile */}

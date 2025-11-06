@@ -25,7 +25,6 @@ export const translations = {
       subtitle: 'Get your photo score, then enhance it with AI automatically.',
       startButton: 'Enhance Your Photo',
       examplesButton: 'See Before & After',
-      howItWorks: 'How it works',
       steps: {
         upload: 'Upload',
         analyze: 'Analyze',
@@ -35,16 +34,16 @@ export const translations = {
       },
       features: {
         analysis: {
-          title: 'Photo Scoring (0-10)',
-          description: 'AI rates composition, lighting, and clarity',
+          title: 'Smart Analysis',
+          description: 'Instant AI-powered score from 0 to 10 for every photo',
         },
         magic: {
-          title: '4 AI Variants',
-          description: 'Get 4 enhanced versions—pick your favorite',
+          title: 'Intelligent Enhancement',
+          description: 'AI adapts each improvement to your image, automatically',
         },
         progress: {
-          title: 'Before & After',
-          description: 'Side-by-side comparison of your results',
+          title: 'Track Your Progress',
+          description: 'Watch your scores improve with before & after comparisons',
         },
       },
       examples: {
@@ -452,7 +451,6 @@ export const translations = {
       subtitle: 'Obtenez le score de votre photo, puis améliorez-la avec l\'IA automatiquement.',
       startButton: 'Améliorer Votre Photo',
       examplesButton: 'Voir Avant & Après',
-      howItWorks: 'Comment ça marche',
       steps: {
         upload: 'Téléverser',
         analyze: 'Analyser',
@@ -462,16 +460,16 @@ export const translations = {
       },
       features: {
         analysis: {
-          title: 'Notation Photo (0-10)',
-          description: 'L\'IA évalue la composition, l\'éclairage et la netteté',
+          title: 'Analyse Intelligente',
+          description: 'Score IA instantané de 0 à 10 pour chaque photo',
         },
         magic: {
-          title: '4 Variantes IA',
-          description: 'Obtenez 4 versions améliorées—choisissez votre préférée',
+          title: 'Amélioration Intelligente',
+          description: 'L\'IA adapte chaque amélioration à votre image, automatiquement',
         },
         progress: {
-          title: 'Avant & Après',
-          description: 'Comparaison côte à côte de vos résultats',
+          title: 'Suivez Vos Progrès',
+          description: 'Voyez vos scores s\'améliorer avec les comparaisons avant/après',
         },
       },
       examples: {
@@ -874,7 +872,6 @@ export const translations = {
       subtitle: 'Obtén la puntuación de tu foto y mejórala con IA automáticamente.',
       startButton: 'Mejorar Tu Foto',
       examplesButton: 'Ver Antes y Después',
-      howItWorks: 'Cómo funciona',
       steps: {
         upload: 'Subir',
         analyze: 'Analizar',
@@ -884,16 +881,16 @@ export const translations = {
       },
       features: {
         analysis: {
-          title: 'Puntuación de Fotos (0-10)',
-          description: 'La IA evalúa composición, iluminación y claridad',
+          title: 'Análisis Inteligente',
+          description: 'Puntuación IA instantánea de 0 a 10 para cada foto',
         },
         magic: {
-          title: '4 Variantes IA',
-          description: 'Obtén 4 versiones mejoradas—elige tu favorita',
+          title: 'Mejora Inteligente',
+          description: 'La IA adapta cada mejora a tu imagen, automáticamente',
         },
         progress: {
-          title: 'Antes y Después',
-          description: 'Comparación lado a lado de tus resultados',
+          title: 'Sigue Tu Progreso',
+          description: 'Observa cómo mejoran tus puntuaciones con comparaciones antes/después',
         },
       },
       examples: {
@@ -1236,7 +1233,6 @@ export const translations = {
       subtitle: 'Erhalten Sie Ihren Foto-Score und verbessern Sie ihn mit KI automatisch.',
       startButton: 'Foto Verbessern',
       examplesButton: 'Vorher & Nachher',
-      howItWorks: 'So funktioniert es',
       steps: {
         upload: 'Hochladen',
         analyze: 'Analysieren',
@@ -1246,16 +1242,16 @@ export const translations = {
       },
       features: {
         analysis: {
-          title: 'Foto-Bewertung (0-10)',
-          description: 'KI bewertet Komposition, Beleuchtung und Klarheit',
+          title: 'Intelligente Analyse',
+          description: 'Sofortige KI-Bewertung von 0 bis 10 für jedes Foto',
         },
         magic: {
-          title: '4 KI-Varianten',
-          description: 'Erhalten Sie 4 verbesserte Versionen—wählen Sie Ihre Favoriten',
+          title: 'Intelligente Verbesserung',
+          description: 'KI passt jede Verbesserung automatisch an Ihr Bild an',
         },
         progress: {
-          title: 'Vorher & Nachher',
-          description: 'Seite-an-Seite-Vergleich Ihrer Ergebnisse',
+          title: 'Verfolgen Sie Ihren Fortschritt',
+          description: 'Sehen Sie, wie sich Ihre Scores mit Vorher-Nachher-Vergleichen verbessern',
         },
       },
       examples: {
@@ -1570,7 +1566,6 @@ export const translations = {
       subtitle: 'Obtenha a pontuação da sua foto e aprimore-a com IA automaticamente.',
       startButton: 'Aprimorar Sua Foto',
       examplesButton: 'Ver Antes e Depois',
-      howItWorks: 'Como funciona',
       steps: {
         upload: 'Enviar',
         analyze: 'Analisar',
@@ -1580,16 +1575,16 @@ export const translations = {
       },
       features: {
         analysis: {
-          title: 'Pontuação de Fotos (0-10)',
-          description: 'IA avalia composição, iluminação e clareza',
+          title: 'Análise Inteligente',
+          description: 'Pontuação IA instantânea de 0 a 10 para cada foto',
         },
         magic: {
-          title: '4 Variantes IA',
-          description: 'Obtenha 4 versões aprimoradas—escolha sua favorita',
+          title: 'Aprimoramento Inteligente',
+          description: 'A IA adapta cada melhoria à sua imagem, automaticamente',
         },
         progress: {
-          title: 'Antes e Depois',
-          description: 'Comparação lado a lado dos seus resultados',
+          title: 'Acompanhe Seu Progresso',
+          description: 'Veja suas pontuações melhorarem com comparações antes/depois',
         },
       },
       examples: {
@@ -1904,7 +1899,6 @@ export const translations = {
       subtitle: 'Ottieni il punteggio della tua foto e migliorala con IA automaticamente.',
       startButton: 'Migliora la Tua Foto',
       examplesButton: 'Vedi Prima e Dopo',
-      howItWorks: 'Come funziona',
       steps: {
         upload: 'Carica',
         analyze: 'Analizza',
@@ -1914,16 +1908,16 @@ export const translations = {
       },
       features: {
         analysis: {
-          title: 'Valutazione Foto (0-10)',
-          description: 'IA valuta composizione, illuminazione e chiarezza',
+          title: 'Analisi Intelligente',
+          description: 'Punteggio IA istantaneo da 0 a 10 per ogni foto',
         },
         magic: {
-          title: '4 Varianti IA',
-          description: 'Ottieni 4 versioni migliorate—scegli la tua preferita',
+          title: 'Miglioramento Intelligente',
+          description: 'L\'IA adatta ogni miglioramento alla tua immagine, automaticamente',
         },
         progress: {
-          title: 'Prima e Dopo',
-          description: 'Confronto affiancato dei tuoi risultati',
+          title: 'Segui i Tuoi Progressi',
+          description: 'Guarda i tuoi punteggi migliorare con i confronti prima/dopo',
         },
       },
       examples: {
