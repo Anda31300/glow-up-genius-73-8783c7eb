@@ -57,15 +57,15 @@ const HeroSection = () => {
         
         {/* Process Steps - Minimalist */}
         <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6 flex-wrap">
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">1. Upload</span>
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">1. {t('hero.steps.upload')}</span>
           <ArrowRight className="w-3 h-3" />
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">2. Analyse</span>
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">2. {t('hero.steps.analyze')}</span>
           <ArrowRight className="w-3 h-3" />
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">3. 4 Variantes</span>
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">3. {t('hero.steps.variants')}</span>
           <ArrowRight className="w-3 h-3" />
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">4. Itération</span>
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">4. {t('hero.steps.iteration')}</span>
           <ArrowRight className="w-3 h-3" />
-          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">5. Validation</span>
+          <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">5. {t('hero.steps.validation')}</span>
         </div>
         
         {/* Features grid */}

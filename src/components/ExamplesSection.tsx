@@ -1,6 +1,7 @@
 import { X, Star } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/contexts/LanguageContext";
 import portraitBefore from "@/assets/example-portrait-before-new.jpg";
 import portraitAfter from "@/assets/example-portrait-after-new.jpg";
 import landscapeBefore from "@/assets/example-landscape-before-new.jpg";
@@ -14,6 +15,7 @@ interface ExamplesSectionProps {
 }
 
 const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
+  const { t } = useLanguage();
   const examples = [
     {
       id: 1,
@@ -56,7 +58,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold flex items-center gap-2">
             <Star className="w-6 h-6 text-primary" />
-            Exemples d'Amélioration AI
+            {t('hero.examples.dialogTitle')}
           </DialogTitle>
         </DialogHeader>
 
@@ -82,12 +84,12 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <p className="text-sm font-medium text-muted-foreground">
-                    Avant (Score: {example.scoreBefore}/10)
+                    {t('hero.examples.beforeLabel')} ({t('hero.examples.scoreLabel')}: {example.scoreBefore}/10)
                   </p>
                   <div className="relative aspect-square rounded-lg overflow-hidden border-2 border-border">
-                    <img 
-                      src={example.before} 
-                      alt={`${example.category} avant`}
+                    <img
+                      src={example.before}
+                      alt={`${example.category} ${t('hero.examples.beforeLabel').toLowerCase()}`}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -96,16 +98,16 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium text-primary">
-                      Après amélioration AI
+                      {t('hero.examples.afterLabel')}
                     </p>
                     <span className="text-xs font-bold bg-primary/10 text-primary px-2 py-1 rounded">
-                      +{(example.scoreAfter - example.scoreBefore).toFixed(1)} pts
+                      {t('hero.examples.pointsGain').replace('{points}', (example.scoreAfter - example.scoreBefore).toFixed(1))}
                     </span>
                   </div>
                   <div className="relative aspect-square rounded-lg overflow-hidden border-2 border-primary shadow-coral">
-                    <img 
-                      src={example.after} 
-                      alt={`${example.category} après`}
+                    <img
+                      src={example.after}
+                      alt={`${example.category} ${t('hero.examples.afterLabel').toLowerCase()}`}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -113,7 +115,7 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-semibold">Améliorations appliquées:</p>
+                <p className="text-sm font-semibold">{t('hero.examples.improvementsLabel')}</p>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
                   {example.improvements.map((improvement, idx) => (
                     <li 
@@ -134,12 +136,12 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
           ))}
 
           <div className="pt-4 text-center">
-            <Button 
+            <Button
               onClick={() => onOpenChange(false)}
               size="lg"
               className="gradient-hero text-white"
             >
-              Commencer maintenant
+              {t('hero.examples.startButton')}
             </Button>
           </div>
         </div>
