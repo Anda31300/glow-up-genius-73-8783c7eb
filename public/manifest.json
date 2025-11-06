@@ -1,7 +1,7 @@
 {
-  "name": "Glow Up Genius",
-  "short_name": "Glow Up",
-  "description": "AI-powered image enhancement with intelligent scoring and adaptive improvements",
+  "name": "GlowRate",
+  "short_name": "GlowRate",
+  "description": "Transform any photo into a masterpiece with AI",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0F172A",
