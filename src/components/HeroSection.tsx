@@ -11,52 +11,50 @@ const HeroSection = () => {
   const [showExamples, setShowExamples] = useState(false);
   
   return (
-    <section className="relative min-h-[55vh] flex flex-col items-center justify-center px-4 py-6 overflow-hidden">
+    <section className="relative min-h-[calc(100vh-8rem)] flex flex-col items-center justify-center px-4 py-4 sm:py-6 overflow-hidden">
       {/* Gradient background */}
       <div className="absolute inset-0 gradient-hero opacity-10" />
-      
+
       {/* Animated circles */}
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/20 rounded-full blur-3xl animate-float" />
       <div className="absolute bottom-20 right-10 w-40 h-40 bg-secondary/20 rounded-full blur-3xl animate-float" style={{ animationDelay: "1s" }} />
-      
-      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8">
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-full">
-          <Sparkles className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium text-primary">{t('hero.badge')}</span>
+
+      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-4 sm:space-y-6 md:space-y-8">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-primary/10 border border-primary/20 rounded-full">
+          <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
+          <span className="text-xs sm:text-sm font-medium text-primary">{t('hero.badge')}</span>
         </div>
-        
-        <h1 className="text-4xl md:text-6xl font-bold leading-tight">
+
+        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight px-2">
           {t('hero.title')} <span className="text-primary">{t('hero.titleHighlight')}</span>
-          <br />
-          {t('hero.titleLine2')}
         </h1>
-        
-        <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+
+        <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto px-2">
           {t('hero.subtitle')}
         </p>
         
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
-          <Button 
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center pt-2 sm:pt-4">
+          <Button
             size="lg"
-            className="gradient-hero text-white font-semibold px-8 py-6 text-lg shadow-elegant hover:shadow-coral transition-smooth group"
+            className="gradient-hero text-white font-semibold px-6 py-5 sm:px-8 sm:py-6 text-base sm:text-lg shadow-elegant hover:shadow-coral transition-smooth group w-full sm:w-auto"
             onClick={() => navigate("/upload")}
           >
             {t('hero.startButton')}
-            <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-smooth" />
+            <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-smooth" />
           </Button>
-          
-          <Button 
+
+          <Button
             size="lg"
             variant="outline"
-            className="border-2 font-semibold px-8 py-6 text-lg"
+            className="border-2 font-semibold px-6 py-5 sm:px-8 sm:py-6 text-base sm:text-lg w-full sm:w-auto"
             onClick={() => setShowExamples(true)}
           >
             {t('hero.examplesButton')}
           </Button>
         </div>
         
-        {/* Process Steps - Minimalist */}
-        <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6 flex-wrap">
+        {/* Process Steps - Hidden on mobile */}
+        <div className="hidden md:flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6 flex-wrap">
           <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">1. {t('hero.steps.upload')}</span>
           <ArrowRight className="w-3 h-3" />
           <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">2. {t('hero.steps.analyze')}</span>
@@ -67,9 +65,9 @@ const HeroSection = () => {
           <ArrowRight className="w-3 h-3" />
           <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">5. {t('hero.steps.validation')}</span>
         </div>
-        
-        {/* Features grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
+
+        {/* Features grid - Hidden on mobile */}
+        <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
           {[
             {
               icon: Sparkles,
