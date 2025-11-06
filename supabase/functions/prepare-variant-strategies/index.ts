@@ -2,21 +2,20 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, type RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
+import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 
 // ✅ ISSUE #8 FIX: Define iteration limits as named constants
 const MAX_ITERATIONS = 2; // 0-indexed: allows iterations 0, 1, 2 (total of 3)
 const MAX_DERIVATIVES_LENGTH = 10;
 const MAX_STRING_LENGTH = 100;
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
 serve(async (req) => {
   console.log('[prepare-variant-strategies] ⚡ Function called at', new Date().toISOString());
   console.log('[prepare-variant-strategies] 🔐 Auth header present:', !!req.headers.get('authorization'));
-  
+
+  // ✅ SECURITY FIX: Use dynamic CORS validation instead of wildcard
+  const corsHeaders = getCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -184,13 +183,6 @@ You MUST specify which mode you chose in your response and explain why briefly.
 `;
       console.log('[prepare-variant-strategies] AUTO MODE enabled');
     }
-
-    // Get LOVABLE_API_KEY
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY not configured');
-    }
-
 
     // Generate 4 strategies using Gemini
     const currentIterationCount = iterationCount || 0; // Default to 0 if not provided

@@ -1,6 +1,6 @@
 /**
  * PHASE 2.2: Diagnose Scoring Consistency
- * 
+ *
  * This edge function allows admins to analyze scoring inconsistencies
  * by comparing enhancement series iterations and detecting score anomalies.
  */
@@ -8,13 +8,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hammingDistance } from "../_shared/perceptualHash.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 
 serve(async (req) => {
+  // ✅ SECURITY FIX: Use dynamic CORS validation instead of wildcard
+  const corsHeaders = getCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }

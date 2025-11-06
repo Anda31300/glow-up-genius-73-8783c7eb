@@ -1,11 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 
 serve(async (req) => {
+  // ✅ SECURITY FIX: Use dynamic CORS validation instead of wildcard
+  const corsHeaders = getCorsHeaders(req);
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -20,8 +19,6 @@ serve(async (req) => {
       );
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    
     // Strict validation prompt
     const validationPrompt = `Tu es un validateur strict d'édition d'images. Compare ces deux images et vérifie si les améliorations suivantes ont été RÉELLEMENT appliquées:
 

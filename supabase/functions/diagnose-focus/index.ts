@@ -2,11 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { getIntensityParameters, formatIntensityForPrompt } from "../_shared/intensityMatrix.ts";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 
 // Chunking configuration
 const CHUNK_SIZE = 30; // Process max 30 iterations per invocation
@@ -262,15 +258,18 @@ async function logDiagnostic(
 }
 
 serve(async (req) => {
+  // ✅ SECURITY FIX: Use dynamic CORS validation instead of wildcard
+  const corsHeaders = getCorsHeaders(req);
+
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { 
-      imageBase64, 
-      category, 
-      language = 'en', 
+    const {
+      imageBase64,
+      category,
+      language = 'en',
       maxIterations = 5,
       jobId: existingJobId, // If provided, resume existing job
       resumeFromJobId // Backward compatibility alias for jobId
