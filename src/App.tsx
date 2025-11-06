@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MaintenanceBanner } from "@/components/MaintenanceBanner";
+import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
 import Index from "./pages/Index";
 import Upload from "./pages/Upload";
@@ -23,33 +24,35 @@ const queryClient = new QueryClient();
 
 const App = () => {
   const { backendUp } = useBackendStatus();
-  
+
   return (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <MaintenanceBanner show={!backendUp} />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/upload" element={<Upload />} />
-          <Route path="/history" element={<History />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/plans" element={<Plans />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
-          <Route path="/admin/scoring" element={<AdminScoringDiagnostics />} />
-          <Route path="/before-after" element={<BeforeAfter />} />
-          <Route path="/enhance/:id" element={<Enhance />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+  <GlobalErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <MaintenanceBanner show={!backendUp} />
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/upload" element={<Upload />} />
+            <Route path="/history" element={<History />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/plans" element={<Plans />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
+            <Route path="/admin/scoring" element={<AdminScoringDiagnostics />} />
+            <Route path="/before-after" element={<BeforeAfter />} />
+            <Route path="/enhance/:id" element={<Enhance />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </GlobalErrorBoundary>
   );
 };
 
