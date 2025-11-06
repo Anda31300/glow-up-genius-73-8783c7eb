@@ -1,14 +1,34 @@
 import { ArrowRight, Sparkles, Zap, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import ExamplesSection from "./ExamplesSection";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
 
 const HeroSection = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const [showExamples, setShowExamples] = useState(false);
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!api) {
+      return;
+    }
+
+    setCurrent(api.selectedScrollSnap());
+
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap());
+    });
+  }, [api]);
   
   return (
     <section className="relative flex flex-col items-center justify-center px-4 py-8 sm:py-12 overflow-hidden">
@@ -53,41 +73,75 @@ const HeroSection = () => {
           </Button>
         </div>
 
-        {/* Features - Mobile compact version */}
-        <div className="md:hidden mt-8 w-full max-w-md mx-auto space-y-3">
-          {[
-            {
-              icon: Sparkles,
-              title: t('hero.features.analysis.title'),
-              description: t('hero.features.analysis.description')
-            },
-            {
-              icon: Zap,
-              title: t('hero.features.magic.title'),
-              description: t('hero.features.magic.description')
-            },
-            {
-              icon: TrendingUp,
-              title: t('hero.features.progress.title'),
-              description: t('hero.features.progress.description')
-            }
-          ].map((feature, index) => {
-            const Icon = feature.icon;
-            return (
-              <div
+        {/* Features - Interactive Carousel (Mobile) */}
+        <div className="md:hidden mt-8 w-full">
+          <Carousel
+            setApi={setApi}
+            opts={{
+              align: "center",
+              loop: true,
+            }}
+            className="w-full"
+          >
+            <CarouselContent className="-ml-2 md:-ml-4">
+              {[
+                {
+                  icon: Sparkles,
+                  title: t('hero.features.analysis.title'),
+                  description: t('hero.features.analysis.description')
+                },
+                {
+                  icon: Zap,
+                  title: t('hero.features.magic.title'),
+                  description: t('hero.features.magic.description')
+                },
+                {
+                  icon: TrendingUp,
+                  title: t('hero.features.progress.title'),
+                  description: t('hero.features.progress.description')
+                }
+              ].map((feature, index) => {
+                const Icon = feature.icon;
+                return (
+                  <CarouselItem key={index} className="pl-2 md:pl-4 basis-[85%]">
+                    <div className="p-1">
+                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 p-6 shadow-lg backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:scale-[1.02]">
+                        {/* Decorative gradient orb */}
+                        <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
+
+                        <div className="relative space-y-4">
+                          <div className="w-14 h-14 bg-gradient-to-br from-primary/20 to-primary/10 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-primary/20">
+                            <Icon className="w-7 h-7 text-primary" />
+                          </div>
+
+                          <div className="space-y-2">
+                            <h3 className="font-bold text-lg text-foreground">{feature.title}</h3>
+                            <p className="text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </CarouselItem>
+                );
+              })}
+            </CarouselContent>
+          </Carousel>
+
+          {/* Pagination Dots */}
+          <div className="flex justify-center gap-2 mt-6">
+            {[0, 1, 2].map((index) => (
+              <button
                 key={index}
-                className="flex items-start gap-3 p-3.5 rounded-xl bg-primary/5 border border-primary/10 transition-smooth hover:bg-primary/8"
-              >
-                <div className="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Icon className="w-4.5 h-4.5 text-primary" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-sm mb-1 text-foreground">{feature.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{feature.description}</p>
-                </div>
-              </div>
-            );
-          })}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  current === index
+                    ? "w-8 bg-primary"
+                    : "w-2 bg-primary/30 hover:bg-primary/50"
+                }`}
+                onClick={() => api?.scrollTo(index)}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Process Steps - Hidden on mobile */}

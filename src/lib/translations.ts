@@ -35,15 +35,15 @@ export const translations = {
       features: {
         analysis: {
           title: 'Smart Analysis',
-          description: 'Instant AI-powered score from 0 to 10 for every photo',
+          description: 'Instant score from 0 to 10 for every photo',
         },
         magic: {
           title: 'Intelligent Enhancement',
-          description: 'AI adapts each improvement to your image, automatically',
+          description: 'AI-powered improvement adapted to your image',
         },
         progress: {
           title: 'Track Your Progress',
-          description: 'Watch your scores improve with before & after comparisons',
+          description: 'Compare before & after, watch your evolution',
         },
       },
       examples: {
@@ -461,15 +461,15 @@ export const translations = {
       features: {
         analysis: {
           title: 'Analyse Intelligente',
-          description: 'Score IA instantané de 0 à 10 pour chaque photo',
+          description: 'Score instantané de 0 à 10 pour chaque photo',
         },
         magic: {
           title: 'Amélioration Intelligente',
-          description: 'L\'IA adapte chaque amélioration à votre image, automatiquement',
+          description: 'Amélioration IA adaptée à votre image',
         },
         progress: {
           title: 'Suivez Vos Progrès',
-          description: 'Voyez vos scores s\'améliorer avec les comparaisons avant/après',
+          description: 'Comparez avant/après, suivez votre évolution',
         },
       },
       examples: {
@@ -882,15 +882,15 @@ export const translations = {
       features: {
         analysis: {
           title: 'Análisis Inteligente',
-          description: 'Puntuación IA instantánea de 0 a 10 para cada foto',
+          description: 'Puntuación instantánea de 0 a 10 para cada foto',
         },
         magic: {
           title: 'Mejora Inteligente',
-          description: 'La IA adapta cada mejora a tu imagen, automáticamente',
+          description: 'Mejora IA adaptada a tu imagen',
         },
         progress: {
           title: 'Sigue Tu Progreso',
-          description: 'Observa cómo mejoran tus puntuaciones con comparaciones antes/después',
+          description: 'Compara antes/después, observa tu evolución',
         },
       },
       examples: {
@@ -1243,15 +1243,15 @@ export const translations = {
       features: {
         analysis: {
           title: 'Intelligente Analyse',
-          description: 'Sofortige KI-Bewertung von 0 bis 10 für jedes Foto',
+          description: 'Sofortige Bewertung von 0 bis 10 für jedes Foto',
         },
         magic: {
           title: 'Intelligente Verbesserung',
-          description: 'KI passt jede Verbesserung automatisch an Ihr Bild an',
+          description: 'KI-Verbesserung angepasst an Ihr Bild',
         },
         progress: {
           title: 'Verfolgen Sie Ihren Fortschritt',
-          description: 'Sehen Sie, wie sich Ihre Scores mit Vorher-Nachher-Vergleichen verbessern',
+          description: 'Vergleichen Sie Vorher/Nachher, sehen Sie Ihre Entwicklung',
         },
       },
       examples: {
@@ -1576,15 +1576,15 @@ export const translations = {
       features: {
         analysis: {
           title: 'Análise Inteligente',
-          description: 'Pontuação IA instantânea de 0 a 10 para cada foto',
+          description: 'Pontuação instantânea de 0 a 10 para cada foto',
         },
         magic: {
           title: 'Aprimoramento Inteligente',
-          description: 'A IA adapta cada melhoria à sua imagem, automaticamente',
+          description: 'Melhoria IA adaptada à sua imagem',
         },
         progress: {
           title: 'Acompanhe Seu Progresso',
-          description: 'Veja suas pontuações melhorarem com comparações antes/depois',
+          description: 'Compare antes/depois, acompanhe sua evolução',
         },
       },
       examples: {
@@ -1909,15 +1909,15 @@ export const translations = {
       features: {
         analysis: {
           title: 'Analisi Intelligente',
-          description: 'Punteggio IA istantaneo da 0 a 10 per ogni foto',
+          description: 'Punteggio istantaneo da 0 a 10 per ogni foto',
         },
         magic: {
           title: 'Miglioramento Intelligente',
-          description: 'L\'IA adatta ogni miglioramento alla tua immagine, automaticamente',
+          description: 'Miglioramento IA adattato alla tua immagine',
         },
         progress: {
           title: 'Segui i Tuoi Progressi',
-          description: 'Guarda i tuoi punteggi migliorare con i confronti prima/dopo',
+          description: 'Confronta prima/dopo, osserva la tua evoluzione',
         },
       },
       examples: {
