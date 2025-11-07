@@ -24,22 +24,29 @@ export async function callGeminiText(
   userPrompt: string,
   options: { temperature?: number; model?: string } = {}
 ): Promise<string> {
+  console.log("[googleAIClient] callGeminiText - Using Google AI API directly");
   const modelName = options.model || "gemini-2.5-flash";
   const model = genAI.getGenerativeModel({ model: modelName });
   
-  const result = await model.generateContent({
-    contents: [
-      { 
-        role: "user", 
-        parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] 
+  try {
+    const result = await model.generateContent({
+      contents: [
+        { 
+          role: "user", 
+          parts: [{ text: `${systemPrompt}\n\n${userPrompt}` }] 
+        }
+      ],
+      generationConfig: {
+        temperature: options.temperature ?? 0.7,
       }
-    ],
-    generationConfig: {
-      temperature: options.temperature ?? 0.7,
-    }
-  });
-  
-  return result.response.text();
+    });
+    
+    console.log("[googleAIClient] callGeminiText - Success");
+    return result.response.text();
+  } catch (error: any) {
+    console.error("[googleAIClient] callGeminiText - Google AI Error:", error.message);
+    throw new Error(`Google AI API error: ${error.message}`);
+  }
 }
 
 /**
@@ -51,32 +58,42 @@ export async function callGeminiVision(
   imageBase64: string,
   options: { temperature?: number } = {}
 ): Promise<string> {
+  console.log("[googleAIClient] callGeminiVision - Using Google AI API directly");
   const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
   
   // Clean base64 data
   const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
   
-  const result = await model.generateContent({
-    contents: [
-      {
-        role: "user",
-        parts: [
-          { text: prompt },
-          {
-            inlineData: {
-              mimeType: "image/jpeg",
-              data: cleanBase64
+  try {
+    const result = await model.generateContent({
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { text: prompt },
+            {
+              inlineData: {
+                mimeType: "image/jpeg",
+                data: cleanBase64
+              }
             }
-          }
-        ]
+          ]
+        }
+      ],
+      generationConfig: {
+        temperature: options.temperature ?? 0.7,
       }
-    ],
-    generationConfig: {
-      temperature: options.temperature ?? 0.7,
+    });
+    
+    console.log("[googleAIClient] callGeminiVision - Success");
+    return result.response.text();
+  } catch (error: any) {
+    console.error("[googleAIClient] callGeminiVision - Google AI Error:", error.message);
+    if (error.message?.includes("429") || error.message?.includes("quota")) {
+      throw new Error("Google AI quota exceeded. Please check your Google Cloud Console quotas.");
     }
-  });
-  
-  return result.response.text();
+    throw new Error(`Google AI API error: ${error.message}`);
+  }
 }
 
 /**
@@ -89,6 +106,7 @@ export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string
 ): Promise<string> {
+  console.log("[googleAIClient] callGeminiImageGeneration - Using Google AI API directly");
   const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
   
   const parts: any[] = [{ text: prompt }];
@@ -110,28 +128,40 @@ export async function callGeminiImageGeneration(
     }
   };
   
-  const response = await fetch(`${endpoint}?key=${GOOGLE_AI_API_KEY}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`Google AI API error: ${response.status} - ${error}`);
+  try {
+    const response = await fetch(`${endpoint}?key=${GOOGLE_AI_API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    
+    if (!response.ok) {
+      const error = await response.text();
+      console.error("[googleAIClient] callGeminiImageGeneration - Error:", response.status, error);
+      
+      if (response.status === 429) {
+        throw new Error("Google AI quota exceeded. Please check your Google Cloud Console quotas.");
+      }
+      throw new Error(`Google AI API error: ${response.status} - ${error}`);
+    }
+    
+    const data = await response.json();
+    
+    // Extract base64 image from response
+    const imageData = data.candidates?.[0]?.content?.parts?.[0]?.inline_data?.data;
+    
+    if (!imageData) {
+      console.error("[googleAIClient] callGeminiImageGeneration - No image data in response");
+      throw new Error("No image data returned from Google AI API");
+    }
+    
+    console.log("[googleAIClient] callGeminiImageGeneration - Success");
+    // Return as data URL
+    return `data:image/jpeg;base64,${imageData}`;
+  } catch (error: any) {
+    console.error("[googleAIClient] callGeminiImageGeneration - Caught error:", error.message);
+    throw error;
   }
-  
-  const data = await response.json();
-  
-  // Extract base64 image from response
-  const imageData = data.candidates?.[0]?.content?.parts?.[0]?.inline_data?.data;
-  
-  if (!imageData) {
-    throw new Error("No image data returned from Google AI API");
-  }
-  
-  // Return as data URL
-  return `data:image/jpeg;base64,${imageData}`;
 }
 
 /**
