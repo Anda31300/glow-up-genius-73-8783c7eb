@@ -4,6 +4,7 @@ import MobileNav from "@/components/MobileNav";
 import CreditsCounter from "@/components/CreditsCounter";
 import { InstallPWA } from "@/components/InstallPWA";
 import { ThemeColorManager } from "@/components/ThemeColorManager";
+import { BuildStamp } from "@/components/BuildStamp";
 
 const Index = () => {
   return (
@@ -20,6 +21,7 @@ const Index = () => {
         <HeroSection />
       </main>
       
+      <BuildStamp />
       <MobileNav />
       <InstallPWA />
     </div>
