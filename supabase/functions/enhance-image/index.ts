@@ -1,3 +1,5 @@
+// 🔧 DEBUG DEPLOYMENT - Force redeploy 2025-01-09 15:30 UTC
+// Testing edge function deployment with Google AI API integration
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
