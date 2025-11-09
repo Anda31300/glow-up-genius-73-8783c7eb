@@ -97,70 +97,126 @@ export async function callGeminiVision(
 }
 
 /**
- * Image generation/editing via REST API (gemini-2.5-flash-image-preview)
- * Used for: enhancing images, manual edits, diagnostics
+ * Image generation/editing with intelligent fallback to Lovable AI Gateway
  * 
- * Note: SDK doesn't support image output yet, using REST API directly
+ * Strategy:
+ * 1. Try personal Google AI image-capable endpoints (Gemini 2.5 Flash Image, Imagen 3)
+ * 2. If they fail or don't return image data → automatic fallback to Lovable gateway
+ * 
+ * Used for: enhancing images, manual edits, diagnostics
  */
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string
 ): Promise<string> {
-  console.log("[googleAIClient] callGeminiImageGeneration - Using Google AI API directly");
-  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  console.log("[googleAIClient] callGeminiImageGeneration - Attempting personal Google AI image endpoints");
   
-  const parts: any[] = [{ text: prompt }];
+  const cleanBase64 = imageBase64 
+    ? imageBase64.replace(/^data:image\/[a-z]+;base64,/, "")
+    : undefined;
   
-  if (imageBase64) {
-    const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
-    parts.push({
-      inline_data: {
-        mime_type: "image/jpeg",
-        data: cleanBase64
+  // Strategy 1: Try Gemini 2.5 Flash Image endpoint
+  const imageEndpoints = [
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent",
+    "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict"
+  ];
+  
+  for (const endpoint of imageEndpoints) {
+    try {
+      console.log(`[googleAIClient] Trying endpoint: ${endpoint}`);
+      
+      const parts: any[] = [{ text: prompt }];
+      if (cleanBase64) {
+        parts.push({
+          inline_data: {
+            mime_type: "image/jpeg",
+            data: cleanBase64
+          }
+        });
       }
-    });
+      
+      const body = {
+        contents: [{ parts }],
+        generationConfig: {
+          responseMimeType: "image/jpeg"
+        }
+      };
+      
+      const response = await fetch(`${endpoint}?key=${GOOGLE_AI_API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        const imageData = data.candidates?.[0]?.content?.parts?.[0]?.inline_data?.data;
+        
+        if (imageData) {
+          console.log(`[googleAIClient] ✅ SUCCESS with personal endpoint: ${endpoint}`);
+          return `data:image/jpeg;base64,${imageData}`;
+        } else {
+          console.warn(`[googleAIClient] ⚠️ Endpoint returned 200 but no image data: ${endpoint}`);
+        }
+      } else {
+        const errorText = await response.text();
+        console.warn(`[googleAIClient] ⚠️ Endpoint failed (${response.status}): ${endpoint}`, errorText);
+      }
+    } catch (endpointError: any) {
+      console.warn(`[googleAIClient] ⚠️ Endpoint error: ${endpoint}`, endpointError.message);
+    }
   }
   
-  const body = {
-    contents: [{ parts }],
-    generationConfig: {
-      responseMimeType: "image/jpeg"
-    }
-  };
+  // Strategy 2: Fallback to Lovable AI Gateway (stable, always works)
+  console.log("[googleAIClient] 🔄 FALLBACK to Lovable AI Gateway (google/gemini-2.5-flash-image-preview)");
   
   try {
-    const response = await fetch(`${endpoint}?key=${GOOGLE_AI_API_KEY}`, {
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) {
+      throw new Error("LOVABLE_API_KEY not configured for fallback");
+    }
+    
+    const content: any[] = [{ type: "text", text: prompt }];
+    if (imageBase64) {
+      content.push({
+        type: "image_url",
+        image_url: { url: imageBase64 }
+      });
+    }
+    
+    const fallbackResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
+      headers: {
+        "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash-image-preview",
+        messages: [{ role: "user", content }],
+        modalities: ["image", "text"]
+      })
     });
     
-    if (!response.ok) {
-      const error = await response.text();
-      console.error("[googleAIClient] callGeminiImageGeneration - Error:", response.status, error);
-      
-      if (response.status === 429) {
-        throw new Error("Google AI quota exceeded. Please check your Google Cloud Console quotas.");
-      }
-      throw new Error(`Google AI API error: ${response.status} - ${error}`);
+    if (!fallbackResponse.ok) {
+      const fallbackError = await fallbackResponse.text();
+      console.error("[googleAIClient] Lovable fallback failed:", fallbackResponse.status, fallbackError);
+      throw new Error(`Lovable AI Gateway error: ${fallbackResponse.status} - ${fallbackError}`);
     }
     
-    const data = await response.json();
+    const fallbackData = await fallbackResponse.json();
+    const fallbackImageUrl = fallbackData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
     
-    // Extract base64 image from response
-    const imageData = data.candidates?.[0]?.content?.parts?.[0]?.inline_data?.data;
-    
-    if (!imageData) {
-      console.error("[googleAIClient] callGeminiImageGeneration - No image data in response");
-      throw new Error("No image data returned from Google AI API");
+    if (!fallbackImageUrl) {
+      console.error("[googleAIClient] Lovable fallback returned no image data");
+      throw new Error("No image data returned from Lovable AI Gateway");
     }
     
-    console.log("[googleAIClient] callGeminiImageGeneration - Success");
-    // Return as data URL
-    return `data:image/jpeg;base64,${imageData}`;
-  } catch (error: any) {
-    console.error("[googleAIClient] callGeminiImageGeneration - Caught error:", error.message);
-    throw error;
+    console.log("[googleAIClient] ✅ FALLBACK SUCCESS via Lovable AI Gateway");
+    return fallbackImageUrl;
+    
+  } catch (fallbackError: any) {
+    console.error("[googleAIClient] CRITICAL: Both personal and fallback strategies failed:", fallbackError.message);
+    throw new Error(`Image generation failed: ${fallbackError.message}`);
   }
 }
 

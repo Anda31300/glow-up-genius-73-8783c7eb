@@ -1,5 +1,5 @@
-// 🔧 DEBUG DEPLOYMENT - Force redeploy 2025-01-09 15:30 UTC
-// Testing edge function deployment with Google AI API integration
+// 🔧 OPERATIONAL LOG - Enhanced with intelligent fallback 2025-01-09 16:00 UTC
+// Personal Gemini API → Lovable AI Gateway fallback for image generation
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
@@ -487,17 +487,22 @@ serve(async (req) => {
 
     console.log(`[Attempt ${attemptNumber}] Image format: ${imageDataUrl.substring(0, 50)}...`);
 
-        // Call Google AI directly
+        // 🎯 TRACEABLE IMAGE GENERATION - Personal Gemini API with automatic Lovable fallback
+        console.log(`[Attempt ${attemptNumber}] 🚀 Initiating image generation (Personal API → Lovable fallback)`);
+        const operationId = `${historyId}_${attemptNumber}_${Date.now()}`;
+        console.log(`[Attempt ${attemptNumber}] Operation ID: ${operationId}`);
+        
+        // Call Google AI directly with intelligent fallback
         const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
         
         const generatedImageUrl = await callGeminiImageGeneration(prompt, imageDataUrl);
         
         if (!generatedImageUrl) {
-          console.error(`[Attempt ${attemptNumber}] No image in response`);
+          console.error(`[Attempt ${attemptNumber}] ❌ No image in response (operation: ${operationId})`);
           return null;
         }
 
-        console.log(`[Attempt ${attemptNumber}] ✅ Image generated successfully`);
+        console.log(`[Attempt ${attemptNumber}] ✅ Image generated successfully (operation: ${operationId})`);
         
         return {
           imageUrl: generatedImageUrl,
