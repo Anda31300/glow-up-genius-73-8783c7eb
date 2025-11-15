@@ -806,7 +806,7 @@ const Upload = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen pb-28">
       <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-lg border-b border-border">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
