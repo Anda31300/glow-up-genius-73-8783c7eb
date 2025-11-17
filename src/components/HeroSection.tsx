@@ -32,32 +32,29 @@ const HeroSection = () => {
   
   return (
     <section className="relative flex flex-col items-center justify-center px-4 h-[calc(100dvh-73px)] max-h-[calc(100dvh-73px)] overflow-hidden">
-      {/* Gradient background */}
-      <div className="absolute inset-0 gradient-hero opacity-10" />
+      {/* Animated circles - Reduced blur for better performance */}
+      <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl animate-float" />
+      <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl animate-float" style={{ animationDelay: "1s" }} />
 
-      {/* Animated circles */}
-      <div className="absolute top-20 left-10 w-32 h-32 bg-primary/20 rounded-full blur-3xl animate-float" />
-      <div className="absolute bottom-20 right-10 w-40 h-40 bg-secondary/20 rounded-full blur-3xl animate-float" style={{ animationDelay: "1s" }} />
-
-      <div className="relative z-10 max-w-4xl mx-auto text-center w-full overflow-x-hidden" style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(0.5rem, 2vh, 1.5rem)' }}>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-primary/10 border border-primary/20 rounded-full">
+      <div className="relative z-10 max-w-4xl mx-auto text-center w-full overflow-x-hidden" style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(0.5rem, 1.5vh, 1.25rem)' }}>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-primary/10 border border-primary/20 rounded-full mx-auto">
           <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
           <span className="text-xs sm:text-sm font-medium text-primary">{t('hero.badge')}</span>
         </div>
 
-        <h1 className="font-bold leading-tight px-2" style={{ fontSize: 'clamp(1.5rem, 4.5vh, 3.75rem)' }}>
+        <h1 className="font-bold leading-tight px-2" style={{ fontSize: 'clamp(1.75rem, 5vh, 3.75rem)' }}>
           {t('hero.title')} <span className="text-primary">{t('hero.titleHighlight')}</span>
         </h1>
 
-        <p className="text-muted-foreground max-w-2xl mx-auto px-2 leading-relaxed" style={{ fontSize: 'clamp(0.875rem, 2vh, 1.125rem)' }}>
+        <p className="text-muted-foreground max-w-2xl mx-auto px-2 leading-relaxed" style={{ fontSize: 'clamp(0.875rem, 1.8vh, 1.125rem)' }}>
           {t('hero.subtitle')}
         </p>
-        
-        <div className="flex flex-col sm:flex-row justify-center items-center w-full sm:w-auto" style={{ gap: 'clamp(0.5rem, 1.5vh, 1rem)' }}>
+
+        <div className="flex flex-col sm:flex-row justify-center items-center w-full sm:w-auto" style={{ gap: 'clamp(0.5rem, 1.2vh, 0.875rem)' }}>
           <Button
             size="lg"
-            className="gradient-hero text-white font-semibold shadow-elegant hover:shadow-coral transition-smooth group w-full sm:w-auto"
-            style={{ padding: 'clamp(0.75rem, 2vh, 1.5rem) clamp(1.25rem, 3vh, 2rem)', fontSize: 'clamp(0.875rem, 1.8vh, 1.125rem)' }}
+            className="gradient-hero text-white font-semibold shadow-glow hover:scale-105 transition-smooth group w-full sm:w-auto"
+            style={{ padding: 'clamp(0.625rem, 1.5vh, 1rem) clamp(1.25rem, 2.5vh, 1.75rem)', fontSize: 'clamp(0.875rem, 1.6vh, 1rem)' }}
             onClick={() => navigate("/upload")}
           >
             {t('hero.startButton')}
@@ -68,7 +65,7 @@ const HeroSection = () => {
             size="lg"
             variant="outline"
             className="border-2 font-semibold w-full sm:w-auto"
-            style={{ padding: 'clamp(0.75rem, 2vh, 1.5rem) clamp(1.25rem, 3vh, 2rem)', fontSize: 'clamp(0.875rem, 1.8vh, 1.125rem)' }}
+            style={{ padding: 'clamp(0.625rem, 1.5vh, 1rem) clamp(1.25rem, 2.5vh, 1.75rem)', fontSize: 'clamp(0.875rem, 1.6vh, 1rem)' }}
             onClick={() => setShowExamples(true)}
           >
             {t('hero.examplesButton')}
@@ -107,30 +104,27 @@ const HeroSection = () => {
                 return (
                   <CarouselItem key={index} className="pl-1 basis-[78%] sm:basis-[80%]">
                     <div
-                      className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border border-primary/20 shadow-lg backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:scale-[1.02] flex flex-col justify-between"
+                      className="relative overflow-hidden rounded-xl glass-card transition-all duration-300 hover:scale-[1.02] flex flex-col justify-between"
                       style={{
-                        minHeight: 'clamp(9rem, 20vh, 12rem)',
-                        maxHeight: 'clamp(9rem, 20vh, 12rem)',
-                        padding: 'clamp(0.75rem, 2vh, 1.25rem)'
+                        minHeight: 'clamp(8rem, 16vh, 10rem)',
+                        maxHeight: 'clamp(8rem, 16vh, 10rem)',
+                        padding: 'clamp(0.75rem, 1.5vh, 1rem)'
                       }}
                     >
-                      {/* Decorative gradient orb */}
-                      <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-
-                      <div className="relative flex flex-col items-center justify-between h-full" style={{ gap: 'clamp(0.5rem, 1.5vh, 1rem)' }}>
+                      <div className="relative flex flex-col items-center justify-between h-full" style={{ gap: 'clamp(0.375rem, 1vh, 0.75rem)' }}>
                         <div
-                          className="bg-gradient-to-br from-primary/20 to-primary/10 rounded-xl flex items-center justify-center backdrop-blur-sm border border-primary/20 flex-shrink-0"
+                          className="bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg flex items-center justify-center border border-primary/20 flex-shrink-0"
                           style={{
-                            width: 'clamp(2.5rem, 6vh, 3rem)',
-                            height: 'clamp(2.5rem, 6vh, 3rem)'
+                            width: 'clamp(2.25rem, 5vh, 2.75rem)',
+                            height: 'clamp(2.25rem, 5vh, 2.75rem)'
                           }}
                         >
-                          <Icon className="text-primary" style={{ width: 'clamp(1.25rem, 3vh, 1.5rem)', height: 'clamp(1.25rem, 3vh, 1.5rem)' }} />
+                          <Icon className="text-primary" style={{ width: 'clamp(1.125rem, 2.5vh, 1.375rem)', height: 'clamp(1.125rem, 2.5vh, 1.375rem)' }} />
                         </div>
 
-                        <div className="flex flex-col items-center flex-grow justify-center" style={{ gap: 'clamp(0.25rem, 0.75vh, 0.5rem)' }}>
-                          <h3 className="font-bold text-foreground text-center" style={{ fontSize: 'clamp(0.875rem, 2vh, 1rem)' }}>{feature.title}</h3>
-                          <p className="text-muted-foreground leading-relaxed text-center" style={{ fontSize: 'clamp(0.75rem, 1.5vh, 0.875rem)' }}>{feature.description}</p>
+                        <div className="flex flex-col items-center flex-grow justify-center" style={{ gap: 'clamp(0.25rem, 0.5vh, 0.375rem)' }}>
+                          <h3 className="font-bold text-foreground text-center" style={{ fontSize: 'clamp(0.875rem, 1.6vh, 1rem)' }}>{feature.title}</h3>
+                          <p className="text-muted-foreground leading-snug text-center" style={{ fontSize: 'clamp(0.75rem, 1.3vh, 0.875rem)' }}>{feature.description}</p>
                         </div>
                       </div>
                     </div>
@@ -141,14 +135,14 @@ const HeroSection = () => {
           </Carousel>
 
           {/* Pagination Dots */}
-          <div className="flex justify-center gap-2" style={{ marginTop: 'clamp(0.5rem, 1.5vh, 1rem)' }}>
+          <div className="flex justify-center gap-2" style={{ marginTop: 'clamp(0.375rem, 1vh, 0.75rem)' }}>
             {[0, 1, 2].map((index) => (
               <button
                 key={index}
-                className={`h-2 rounded-full transition-all duration-300 ${
+                className={`h-1.5 rounded-full transition-all duration-300 ${
                   current === index
-                    ? "w-8 bg-primary"
-                    : "w-2 bg-primary/30 hover:bg-primary/50"
+                    ? "w-6 bg-primary"
+                    : "w-1.5 bg-primary/30 hover:bg-primary/50"
                 }`}
                 onClick={() => api?.scrollTo(index)}
                 aria-label={`Go to slide ${index + 1}`}
@@ -171,7 +165,7 @@ const HeroSection = () => {
         </div>
 
         {/* Features grid - Hidden on mobile */}
-        <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
+        <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
           {[
             {
               icon: Sparkles,
@@ -191,15 +185,15 @@ const HeroSection = () => {
           ].map((feature, index) => {
             const Icon = feature.icon;
             return (
-              <div 
+              <div
                 key={index}
-                className="p-4 rounded-2xl gradient-card shadow-elegant transition-smooth hover:shadow-coral hover:scale-105"
+                className="p-5 rounded-2xl glass-card transition-smooth hover:scale-105 hover:shadow-glow"
               >
-                <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center mb-3 mx-auto">
-                  <Icon className="w-5 h-5 text-primary" />
+                <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-primary/10 rounded-xl flex items-center justify-center mb-4 mx-auto border border-primary/20">
+                  <Icon className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="font-semibold text-lg mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground">{feature.description}</p>
+                <h3 className="font-semibold text-lg mb-2 text-center">{feature.title}</h3>
+                <p className="text-sm text-muted-foreground text-center leading-relaxed">{feature.description}</p>
               </div>
             );
           })}

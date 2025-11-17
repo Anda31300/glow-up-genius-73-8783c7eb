@@ -10,15 +10,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RedeemCodeCard } from "@/components/RedeemCodeCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Sun, Moon, Monitor } from "lucide-react";
 import type { Language } from "@/lib/translations";
 
 const Settings = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t, setLanguage } = useLanguage();
+  const { theme, setTheme } = useTheme();
   const [loading, setLoading] = useState(false);
   const [profile, setProfile] = useState({
     username: "",
@@ -129,6 +131,36 @@ const Settings = () => {
               onChange={(e) => setProfile({ ...profile, country: e.target.value })}
               placeholder={t('settings.countryPlaceholder')}
             />
+          </div>
+
+          <div className="space-y-3 pt-4 border-t">
+            <Label>Appearance</Label>
+            <div className="grid grid-cols-3 gap-3">
+              <Button
+                variant={theme === 'light' ? 'default' : 'outline'}
+                onClick={() => setTheme('light')}
+                className={theme === 'light' ? 'gradient-hero text-white' : ''}
+              >
+                <Sun className="w-4 h-4 mr-2" />
+                Light
+              </Button>
+              <Button
+                variant={theme === 'dark' ? 'default' : 'outline'}
+                onClick={() => setTheme('dark')}
+                className={theme === 'dark' ? 'gradient-hero text-white' : ''}
+              >
+                <Moon className="w-4 h-4 mr-2" />
+                Dark
+              </Button>
+              <Button
+                variant={theme === 'system' ? 'default' : 'outline'}
+                onClick={() => setTheme('system')}
+                className={theme === 'system' ? 'gradient-hero text-white' : ''}
+              >
+                <Monitor className="w-4 h-4 mr-2" />
+                System
+              </Button>
+            </div>
           </div>
 
           <Button
