@@ -17,105 +17,109 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* GlowRate Spectra Light - Premium Gradient Palette */
-    --background: 260 100% 99%;  /* #FBFAFF - Spectra White */
-    --foreground: 240 20% 13%;   /* #1A1A26 */
+    /* CyberGlow Pro Light - Restrained Cyberpunk Palette */
+    --background: 230 100% 98%;  /* #F8F9FF - CG BG 1 */
+    --foreground: 220 20% 7%;    /* #0E1116 - CG Text */
 
     --card: 0 0% 100%;
-    --card-foreground: 240 20% 13%;
+    --card-foreground: 220 20% 7%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 20% 13%;
+    --popover-foreground: 220 20% 7%;
 
-    --primary: 230 100% 86%;      /* #B8C3FF - Lilac */
-    --primary-foreground: 240 20% 13%;
+    --primary: 210 100% 65%;      /* #4A9CFF - Blue Neon */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 100% 95%;    /* #E9F3FF - Spectra BG 2 */
-    --secondary-foreground: 240 20% 13%;
+    --secondary: 230 100% 95%;    /* #E8ECFF - CG BG 2 */
+    --secondary-foreground: 220 20% 7%;
 
-    --muted: 210 100% 95%;        /* #E9F3FF */
-    --muted-foreground: 231 10% 34%;  /* #4E5060 */
+    --muted: 230 100% 95%;        /* #E8ECFF */
+    --muted-foreground: 220 15% 40%;
 
-    --accent: 345 100% 95%;       /* #FFE3EC - Spectra Accent 1 */
-    --accent-foreground: 240 20% 13%;
+    --accent: 330 100% 65%;       /* #FF4FA0 - Rose Neon */
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 100% 92%;       /* #D7E7FF - Spectra Deep */
-    --input: 220 100% 92%;
-    --ring: 230 100% 86%;
+    --border: 230 100% 90%;       /* #CBD6FF - CG Accent 2 */
+    --input: 230 100% 90%;
+    --ring: 210 100% 65%;
 
     --radius: 1rem;
 
-    /* Spectra-specific tokens */
-    --spectra-bg-1: 270 100% 97%;     /* #F6F1FF */
-    --spectra-bg-2: 210 100% 95%;     /* #E9F3FF */
-    --spectra-accent-1: 345 100% 95%; /* #FFE3EC */
-    --spectra-accent-2: 15 100% 90%;  /* #FFD4C9 */
-    --spectra-deep: 220 100% 92%;     /* #D7E7FF */
-    --spectra-white: 260 100% 99%;    /* #FBFAFF */
+    /* CyberGlow-specific tokens */
+    --cg-bg-1: 230 100% 98%;      /* #F8F9FF */
+    --cg-bg-2: 230 100% 95%;      /* #E8ECFF */
+    --cg-accent-1: 340 100% 95%;  /* #FFE9F3 */
+    --cg-accent-2: 230 100% 90%;  /* #CBD6FF */
+    --cg-accent-neon-a: 330 100% 65%;  /* #FF4FA0 - Rose neon */
+    --cg-accent-neon-b: 210 100% 65%;  /* #4A9CFF - Blue neon */
+    --cg-text: 220 20% 7%;        /* #0E1116 */
+    --cg-surface: 0 0% 100%;      /* #FFFFFF */
 
-    /* Plasma layers for Spectra background */
-    --plasma-layer-1: 270 100% 97%;  /* #F6F1FF - Spectra BG 1 */
-    --plasma-layer-2: 210 100% 95%;  /* #E9F3FF - Spectra BG 2 */
-    --plasma-layer-3: 220 100% 92%;  /* #D7E7FF - Spectra Deep */
+    /* Background layers for animated gradient */
+    --cg-layer-1: 230 100% 98%;  /* #F8F9FF */
+    --cg-layer-2: 230 100% 95%;  /* #E8ECFF */
+    --cg-layer-3: 340 100% 95%;  /* #FFE9F3 */
 
-    /* Spectra gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(230 100% 86%) 0%, hsl(345 100% 95%) 50%, hsl(15 100% 90%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(270 100% 97%) 100%);
-    --shadow-elegant: 0 10px 40px -10px hsl(230 100% 86% / 0.25);
-    --shadow-glow: 0 8px 32px -8px hsl(345 100% 95% / 0.3);
+    /* CyberGlow gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(210 100% 65%) 0%, hsl(330 100% 65%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(230 100% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(210 100% 65% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(330 100% 65% / 0.35);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .dark {
-    /* GlowRate Spectra Dark - Premium Dark Mode */
-    --background: 230 29% 8%;     /* #0F111A - Spectra Dark 1 */
-    --foreground: 230 100% 86%;   /* #B8C3FF - Lilac */
+    /* CyberGlow Pro Dark - Restrained Cyberpunk Dark Mode */
+    --background: 230 22% 6%;     /* #0D0E14 - CG Dark 1 */
+    --foreground: 210 20% 98%;    /* #F9FAFB - CG Text Dark */
 
-    --card: 225 29% 13%;          /* #171B28 - Spectra Dark 2 */
-    --card-foreground: 230 100% 86%;
+    --card: 230 26% 11%;          /* #151725 - CG Dark 2 */
+    --card-foreground: 210 20% 98%;
 
-    --popover: 225 29% 13%;
-    --popover-foreground: 230 100% 86%;
+    --popover: 230 26% 11%;
+    --popover-foreground: 210 20% 98%;
 
-    --primary: 230 100% 86%;      /* #B8C3FF - Lilac Dark */
-    --primary-foreground: 230 29% 8%;
+    --primary: 205 100% 65%;      /* #4AB3FF - Blue Neon Dark */
+    --primary-foreground: 230 22% 6%;
 
-    --secondary: 220 34% 21%;     /* #23314A - Spectra Dark 3 */
-    --secondary-foreground: 230 100% 86%;
+    --secondary: 230 28% 17%;     /* #1F2336 - CG Dark 3 */
+    --secondary-foreground: 210 20% 98%;
 
-    --muted: 220 34% 21%;
-    --muted-foreground: 220 29% 38%;  /* #445780 - Spectra Dark 4 */
+    --muted: 230 28% 17%;
+    --muted-foreground: 230 15% 60%;
 
-    --accent: 15 100% 88%;        /* #FFCEC2 - Accent Dark */
-    --accent-foreground: 230 29% 8%;
+    --accent: 336 84% 60%;        /* #F04386 - Rose Neon Dark */
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 63% 31%;
-    --destructive-foreground: 230 100% 86%;
+    --destructive-foreground: 210 20% 98%;
 
-    --border: 220 34% 21%;        /* #23314A */
-    --input: 220 34% 21%;
-    --ring: 230 100% 86%;
+    --border: 230 26% 21%;        /* #272C43 - CG Dark 4 */
+    --input: 230 26% 21%;
+    --ring: 205 100% 65%;
 
-    /* Spectra-specific tokens (dark) */
-    --spectra-dark-1: 230 29% 8%;   /* #0F111A */
-    --spectra-dark-2: 225 29% 13%;  /* #171B28 */
-    --spectra-dark-3: 220 34% 21%;  /* #23314A */
-    --spectra-dark-4: 220 29% 38%;  /* #445780 */
-    --spectra-accent-dark: 15 100% 88%;  /* #FFCEC2 */
-    --spectra-lilac-dark: 230 100% 86%;  /* #B8C3FF */
+    /* CyberGlow-specific tokens (dark) */
+    --cg-dark-1: 230 22% 6%;      /* #0D0E14 */
+    --cg-dark-2: 230 26% 11%;     /* #151725 */
+    --cg-dark-3: 230 28% 17%;     /* #1F2336 */
+    --cg-dark-4: 230 26% 21%;     /* #272C43 */
+    --cg-accent-dark-a: 336 84% 60%;   /* #F04386 - Rose neon */
+    --cg-accent-dark-b: 205 100% 65%;  /* #4AB3FF - Blue neon */
+    --cg-text-dark: 210 20% 98%;  /* #F9FAFB */
+    --cg-surface-dark: 0 0% 100% / 0.03;  /* rgba(255,255,255,0.03) */
 
-    /* Plasma layers for dark Spectra background */
-    --plasma-layer-1: 225 29% 13%;  /* #171B28 - Spectra Dark 2 */
-    --plasma-layer-2: 220 34% 21%;  /* #23314A - Spectra Dark 3 */
-    --plasma-layer-3: 220 29% 38%;  /* #445780 - Spectra Dark 4 */
+    /* Background layers for dark animated gradient */
+    --cg-layer-1: 230 26% 11%;    /* #151725 */
+    --cg-layer-2: 230 28% 17%;    /* #1F2336 */
+    --cg-layer-3: 230 26% 21%;    /* #272C43 */
 
-    --gradient-hero: linear-gradient(135deg, hsl(230 100% 86%) 0%, hsl(15 100% 88%) 50%, hsl(345 100% 85%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(225 29% 13%) 0%, hsl(220 34% 21%) 100%);
-    --shadow-elegant: 0 10px 40px -10px hsl(230 100% 86% / 0.3);
-    --shadow-glow: 0 8px 32px -8px hsl(15 100% 88% / 0.35);
+    --gradient-hero: linear-gradient(135deg, hsl(205 100% 65%) 0%, hsl(336 84% 60%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(230 26% 11%) 0%, hsl(230 28% 17%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(205 100% 65% / 0.35);
+    --shadow-glow: 0 8px 32px -8px hsl(336 84% 60% / 0.4);
   }
 }
 
@@ -202,11 +206,11 @@ All colors MUST be HSL.
   }
 
   /* ========================================
-     GlowRate Clean Plasma Background - Multi-Layer Animated Gradients
-     Modern 4-Layer System with Smooth Organic Motion
+     CyberGlow Pro - Animated Breathing Gradient Background
+     GPU-friendly hue-rotate animation with subtle noise texture
      ======================================== */
 
-  /* Base Layer - Clean Foundation */
+  /* Base Layer - Animated Gradient Foundation */
   .plasma-bg {
     position: fixed;
     top: 0;
@@ -215,135 +219,45 @@ All colors MUST be HSL.
     bottom: 0;
     z-index: -1;
     overflow: hidden;
-    background: hsl(var(--background));
+    background: linear-gradient(
+      135deg,
+      hsl(var(--cg-layer-1)),
+      hsl(var(--cg-layer-2)),
+      hsl(var(--cg-layer-3))
+    );
+    background-size: 200% 200%;
+    animation: cg-breath 18s ease-in-out infinite;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Plasma Layer 1 - Large Organic Blob */
-  .plasma-layer-1 {
+  /* Noise texture overlay for subtle depth */
+  .plasma-bg::before {
+    content: '';
     position: absolute;
-    top: -20%;
-    left: -20%;
-    width: 70%;
-    height: 70%;
-    background: radial-gradient(ellipse at center, hsl(var(--plasma-layer-1)) 0%, transparent 70%);
-    filter: blur(80px);
-    opacity: 0.6;
-    animation: plasma-float-1 18s ease-in-out infinite;
-    mix-blend-mode: normal;
-    will-change: transform;
-  }
-
-  .dark .plasma-layer-1 {
-    opacity: 0.5;
-    mix-blend-mode: screen;
-  }
-
-  /* Plasma Layer 2 - Medium Glow */
-  .plasma-layer-2 {
-    position: absolute;
-    top: 20%;
-    right: -15%;
-    width: 60%;
-    height: 60%;
-    background: radial-gradient(circle at center, hsl(var(--plasma-layer-2)) 0%, transparent 65%);
-    filter: blur(70px);
-    opacity: 0.5;
-    animation: plasma-float-2 15s ease-in-out infinite reverse;
-    mix-blend-mode: normal;
-    will-change: transform;
-  }
-
-  .dark .plasma-layer-2 {
-    opacity: 0.45;
-    mix-blend-mode: screen;
-  }
-
-  /* Plasma Layer 3 - Accent Highlight */
-  .plasma-layer-3 {
-    position: absolute;
-    bottom: -10%;
-    left: 30%;
-    width: 50%;
-    height: 50%;
-    background: radial-gradient(ellipse at center, hsl(var(--plasma-layer-3)) 0%, transparent 60%);
-    filter: blur(60px);
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
     opacity: 0.4;
-    animation: plasma-float-3 20s ease-in-out infinite;
-    mix-blend-mode: normal;
-    will-change: transform;
+    mix-blend-mode: overlay;
+    pointer-events: none;
   }
 
-  .dark .plasma-layer-3 {
-    opacity: 0.35;
-    mix-blend-mode: screen;
-  }
-
-  /* Plasma Layer 4 - Subtle Accent Glow */
-  .plasma-layer-4 {
-    position: absolute;
-    top: 50%;
-    right: 20%;
-    width: 40%;
-    height: 40%;
-    background: radial-gradient(circle at center, hsl(var(--accent) / 0.3) 0%, transparent 55%);
-    filter: blur(50px);
-    opacity: 0.3;
-    animation: plasma-float-4 12s ease-in-out infinite;
-    mix-blend-mode: normal;
-    will-change: transform;
-  }
-
-  .dark .plasma-layer-4 {
+  .dark .plasma-bg::before {
     opacity: 0.25;
-    mix-blend-mode: plus-lighter;
   }
 
-  /* Smooth Organic Animations */
-  @keyframes plasma-float-1 {
-    0%, 100% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    33% {
-      transform: translate3d(-5%, 8%, 0) scale(1.05);
-    }
-    66% {
-      transform: translate3d(8%, -5%, 0) scale(0.95);
-    }
-  }
-
-  @keyframes plasma-float-2 {
-    0%, 100% {
-      transform: translate3d(0, 0, 0) scale(1);
+  /* Breathing animation with subtle hue shift */
+  @keyframes cg-breath {
+    0% {
+      background-position: 0% 50%;
+      filter: hue-rotate(0deg);
     }
     50% {
-      transform: translate3d(-8%, 6%, 0) scale(1.08);
+      background-position: 100% 50%;
+      filter: hue-rotate(6deg);
     }
-  }
-
-  @keyframes plasma-float-3 {
-    0%, 100% {
-      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
-    }
-    33% {
-      transform: translate3d(6%, -4%, 0) scale(1.03) rotate(2deg);
-    }
-    66% {
-      transform: translate3d(-6%, 4%, 0) scale(0.97) rotate(-2deg);
-    }
-  }
-
-  @keyframes plasma-float-4 {
-    0%, 100% {
-      transform: translate3d(0, 0, 0) scale(1);
-    }
-    25% {
-      transform: translate3d(5%, 5%, 0) scale(1.1);
-    }
-    50% {
-      transform: translate3d(-5%, -5%, 0) scale(0.9);
-    }
-    75% {
-      transform: translate3d(5%, -5%, 0) scale(1.05);
+    100% {
+      background-position: 0% 50%;
+      filter: hue-rotate(0deg);
     }
   }
 
@@ -352,10 +266,10 @@ All colors MUST be HSL.
   .depth-top-bar {
     position: relative;
     background: rgba(255, 255, 255, 0.35) !important;
-    backdrop-filter: blur(12px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-    border-bottom: 1px solid rgba(184, 195, 255, 0.25) !important;
-    box-shadow: 0 4px 24px rgba(184, 195, 255, 0.12) !important;
+    backdrop-filter: blur(14px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+    border-bottom: 1px solid rgba(74, 156, 255, 0.2) !important;
+    box-shadow: 0 4px 24px rgba(74, 156, 255, 0.15) !important;
   }
 
   .glass-top-bar::before,
@@ -363,27 +277,29 @@ All colors MUST be HSL.
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, rgba(246, 241, 255, 0.7), rgba(233, 243, 255, 0.5));
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    opacity: 0.7;
+    background: linear-gradient(to bottom, rgba(248, 249, 255, 0.72), rgba(232, 236, 255, 0.64));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0.85;
     pointer-events: none;
     z-index: -1;
+    mix-blend-mode: overlay;
   }
 
   .dark .glass-top-bar,
   .dark .depth-top-bar {
     background: rgba(0, 0, 0, 0.35) !important;
-    backdrop-filter: blur(12px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-    border-bottom: 1px solid rgba(184, 195, 255, 0.15) !important;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(14px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+    border-bottom: 1px solid rgba(74, 179, 255, 0.18) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6) !important;
   }
 
   .dark .glass-top-bar::before,
   .dark .depth-top-bar::before {
-    background: linear-gradient(to bottom, rgba(23, 27, 40, 0.8), rgba(35, 49, 74, 0.6));
-    opacity: 0.8;
+    background: linear-gradient(to bottom, rgba(21, 23, 37, 0.8), rgba(31, 35, 54, 0.72));
+    opacity: 0.85;
+    mix-blend-mode: overlay;
   }
 
   /* Glass UI - Bottom Navigation Bar with Enhanced Glass */
@@ -391,10 +307,10 @@ All colors MUST be HSL.
   .depth-bottom-bar {
     position: relative;
     background: rgba(255, 255, 255, 0.35) !important;
-    backdrop-filter: blur(12px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-    border-top: 1px solid rgba(184, 195, 255, 0.3) !important;
-    box-shadow: 0 -4px 24px rgba(184, 195, 255, 0.15) !important;
+    backdrop-filter: blur(14px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+    border-top: 1px solid rgba(74, 156, 255, 0.25) !important;
+    box-shadow: 0 -4px 24px rgba(74, 156, 255, 0.18) !important;
   }
 
   .glass-bottom-bar::before,
@@ -402,27 +318,29 @@ All colors MUST be HSL.
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(246, 241, 255, 0.7), rgba(233, 243, 255, 0.5));
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    opacity: 0.7;
+    background: linear-gradient(to top, rgba(248, 249, 255, 0.72), rgba(232, 236, 255, 0.64));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0.85;
     pointer-events: none;
     z-index: -1;
+    mix-blend-mode: overlay;
   }
 
   .dark .glass-bottom-bar,
   .dark .depth-bottom-bar {
     background: rgba(0, 0, 0, 0.35) !important;
-    backdrop-filter: blur(12px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
-    border-top: 1px solid rgba(184, 195, 255, 0.15) !important;
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(14px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
+    border-top: 1px solid rgba(74, 179, 255, 0.2) !important;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.6) !important;
   }
 
   .dark .glass-bottom-bar::before,
   .dark .depth-bottom-bar::before {
-    background: linear-gradient(to top, rgba(23, 27, 40, 0.8), rgba(35, 49, 74, 0.6));
-    opacity: 0.8;
+    background: linear-gradient(to top, rgba(21, 23, 37, 0.8), rgba(31, 35, 54, 0.72));
+    opacity: 0.85;
+    mix-blend-mode: overlay;
   }
 
   /* Glass Card - Soft Glow Shadow */
@@ -430,57 +348,37 @@ All colors MUST be HSL.
     background: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(229, 235, 255, 0.4);
-    box-shadow: 0 8px 32px rgba(75, 123, 255, 0.12), 0 2px 8px rgba(255, 143, 112, 0.08);
+    border: 1px solid rgba(203, 214, 255, 0.4);
+    box-shadow: 0 8px 32px rgba(74, 156, 255, 0.15), 0 2px 8px rgba(255, 79, 160, 0.1);
   }
 
   .dark .glass-card {
-    background: rgba(22, 32, 50, 0.6);
+    background: rgba(21, 23, 37, 0.6);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(44, 55, 80, 0.5);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(163, 181, 255, 0.15);
+    border: 1px solid rgba(39, 44, 67, 0.5);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(74, 179, 255, 0.18);
   }
 
-  /* Mobile Performance Optimizations for Plasma Background */
+  /* Mobile Performance Optimizations for CyberGlow Background */
   @media (max-width: 768px) {
-    .plasma-layer-1 {
+    .plasma-bg {
       animation-duration: 20s;
-      filter: blur(60px);
-      will-change: auto;
-    }
-
-    .plasma-layer-2 {
-      animation-duration: 17s;
-      filter: blur(55px);
-      will-change: auto;
-    }
-
-    .plasma-layer-3 {
-      animation-duration: 22s;
-      filter: blur(50px);
-      will-change: auto;
-    }
-
-    .plasma-layer-4 {
-      animation-duration: 14s;
-      filter: blur(40px);
       will-change: auto;
     }
   }
 
-  /* Reduced Motion Support */
+  /* Reduced Motion Support - Static Gradient Fallback */
   @media (prefers-reduced-motion: reduce) {
-    .plasma-layer-1,
-    .plasma-layer-2,
-    .plasma-layer-3,
-    .plasma-layer-4 {
+    .plasma-bg {
       animation: none !important;
+      background-position: 50% 50%;
+      filter: none;
     }
   }
 
   /* ========================================
-     GlowRate Spectra - Hero Positioning
+     CyberGlow Pro - Hero Positioning
      Exact placement: title up, logo centered, subtitle down
      ======================================== */
 
