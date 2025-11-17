@@ -74,7 +74,7 @@ const Settings = () => {
 
   return (
     <div className="min-h-screen pb-20">
-      <header className="sticky top-0 z-40 bg-card/80 backdrop-blur-lg border-b border-border">
+      <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center gap-4">
           <Button
             variant="ghost"
