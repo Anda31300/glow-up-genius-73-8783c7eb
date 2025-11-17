@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import Logo from "@/components/Logo";
 import ExamplesSection from "./ExamplesSection";
 import {
   Carousel,
@@ -42,11 +43,15 @@ const HeroSection = () => {
           <span className="text-xs sm:text-sm font-medium text-primary">{t('hero.badge')}</span>
         </div>
 
-        <h1 className="font-bold leading-tight px-2" style={{ fontSize: 'clamp(1.75rem, 5vh, 3.75rem)' }}>
+        <h1 className="hero-title font-bold leading-tight px-2" style={{ fontSize: 'clamp(1.75rem, 5vh, 3.75rem)' }}>
           {t('hero.title')} <span className="text-primary">{t('hero.titleHighlight')}</span>
         </h1>
 
-        <p className="text-muted-foreground max-w-2xl mx-auto px-2 leading-relaxed" style={{ fontSize: 'clamp(0.875rem, 1.8vh, 1.125rem)' }}>
+        <div className="glow-logo flex justify-center">
+          <Logo />
+        </div>
+
+        <p className="hero-subtitle text-muted-foreground max-w-2xl mx-auto px-2 leading-relaxed" style={{ fontSize: 'clamp(0.875rem, 1.8vh, 1.125rem)' }}>
           {t('hero.subtitle')}
         </p>
 
