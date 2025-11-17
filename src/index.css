@@ -17,8 +17,8 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* GlowRate Plasma Light - Clean Modern Palette */
-    --background: 270 100% 99%;  /* #FDFBFF */
+    /* GlowRate Spectra Light - Premium Gradient Palette */
+    --background: 260 100% 99%;  /* #FBFAFF - Spectra White */
     --foreground: 240 20% 13%;   /* #1A1A26 */
 
     --card: 0 0% 100%;
@@ -27,79 +27,95 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 240 20% 13%;
 
-    --primary: 228 100% 64%;      /* #4B7BFF - Blue */
-    --primary-foreground: 0 0% 100%;
+    --primary: 230 100% 86%;      /* #B8C3FF - Lilac */
+    --primary-foreground: 240 20% 13%;
 
-    --secondary: 228 100% 95%;    /* #E5EBFF - Plasma layer 1 */
+    --secondary: 210 100% 95%;    /* #E9F3FF - Spectra BG 2 */
     --secondary-foreground: 240 20% 13%;
 
-    --muted: 228 100% 95%;        /* #E5EBFF */
+    --muted: 210 100% 95%;        /* #E9F3FF */
     --muted-foreground: 231 10% 34%;  /* #4E5060 */
 
-    --accent: 11 100% 72%;        /* #FF8F70 - Accent plasma */
-    --accent-foreground: 0 0% 100%;
+    --accent: 345 100% 95%;       /* #FFE3EC - Spectra Accent 1 */
+    --accent-foreground: 240 20% 13%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 233 35% 92%;        /* #E4E6F2 */
-    --input: 233 35% 92%;
-    --ring: 228 100% 64%;
+    --border: 220 100% 92%;       /* #D7E7FF - Spectra Deep */
+    --input: 220 100% 92%;
+    --ring: 230 100% 86%;
 
     --radius: 1rem;
 
-    /* Plasma layers for background */
-    --plasma-layer-1: 228 100% 95%;  /* #E5EBFF */
-    --plasma-layer-2: 199 100% 91%;  /* #D2F0FF */
-    --plasma-layer-3: 233 100% 83%;  /* #AAB4FF */
+    /* Spectra-specific tokens */
+    --spectra-bg-1: 270 100% 97%;     /* #F6F1FF */
+    --spectra-bg-2: 210 100% 95%;     /* #E9F3FF */
+    --spectra-accent-1: 345 100% 95%; /* #FFE3EC */
+    --spectra-accent-2: 15 100% 90%;  /* #FFD4C9 */
+    --spectra-deep: 220 100% 92%;     /* #D7E7FF */
+    --spectra-white: 260 100% 99%;    /* #FBFAFF */
 
-    /* New Plasma gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(228 100% 64%) 0%, hsl(11 100% 72%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(228 100% 98%) 100%);
-    --shadow-elegant: 0 10px 40px -10px hsl(228 100% 64% / 0.25);
-    --shadow-glow: 0 8px 32px -8px hsl(11 100% 72% / 0.3);
+    /* Plasma layers for Spectra background */
+    --plasma-layer-1: 270 100% 97%;  /* #F6F1FF - Spectra BG 1 */
+    --plasma-layer-2: 210 100% 95%;  /* #E9F3FF - Spectra BG 2 */
+    --plasma-layer-3: 220 100% 92%;  /* #D7E7FF - Spectra Deep */
+
+    /* Spectra gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(230 100% 86%) 0%, hsl(345 100% 95%) 50%, hsl(15 100% 90%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(270 100% 97%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(230 100% 86% / 0.25);
+    --shadow-glow: 0 8px 32px -8px hsl(345 100% 95% / 0.3);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .dark {
-    /* GlowRate Plasma Dark - Premium Dark Mode */
-    --background: 225 42% 9%;     /* #0F1321 */
-    --foreground: 233 100% 97%;   /* #F6F7FF */
+    /* GlowRate Spectra Dark - Premium Dark Mode */
+    --background: 230 29% 8%;     /* #0F111A - Spectra Dark 1 */
+    --foreground: 230 100% 86%;   /* #B8C3FF - Lilac */
 
-    --card: 225 33% 14%;          /* #162032 */
-    --card-foreground: 233 100% 97%;
+    --card: 225 29% 13%;          /* #171B28 - Spectra Dark 2 */
+    --card-foreground: 230 100% 86%;
 
-    --popover: 225 33% 14%;
-    --popover-foreground: 233 100% 97%;
+    --popover: 225 29% 13%;
+    --popover-foreground: 230 100% 86%;
 
-    --primary: 228 100% 81%;      /* #A3B5FF - Lighter blue for dark mode */
-    --primary-foreground: 240 20% 13%;
+    --primary: 230 100% 86%;      /* #B8C3FF - Lilac Dark */
+    --primary-foreground: 230 29% 8%;
 
-    --secondary: 220 38% 19%;     /* #1E2B44 - Plasma layer 2 */
-    --secondary-foreground: 233 100% 97%;
+    --secondary: 220 34% 21%;     /* #23314A - Spectra Dark 3 */
+    --secondary-foreground: 230 100% 86%;
 
-    --muted: 220 38% 19%;
-    --muted-foreground: 226 48% 80%;  /* #B5C1E6 */
+    --muted: 220 34% 21%;
+    --muted-foreground: 220 29% 38%;  /* #445780 - Spectra Dark 4 */
 
-    --accent: 11 100% 76%;        /* #FF9A85 - Accent plasma dark */
-    --accent-foreground: 240 20% 13%;
+    --accent: 15 100% 88%;        /* #FFCEC2 - Accent Dark */
+    --accent-foreground: 230 29% 8%;
 
     --destructive: 0 63% 31%;
-    --destructive-foreground: 233 100% 97%;
+    --destructive-foreground: 230 100% 86%;
 
-    --border: 221 35% 23%;        /* #2C3750 */
-    --input: 221 35% 23%;
-    --ring: 228 100% 81%;
+    --border: 220 34% 21%;        /* #23314A */
+    --input: 220 34% 21%;
+    --ring: 230 100% 86%;
 
-    /* Plasma layers for dark background */
-    --plasma-layer-1: 225 33% 14%;  /* #162032 */
-    --plasma-layer-2: 220 38% 19%;  /* #1E2B44 */
-    --plasma-layer-3: 221 42% 25%;  /* #25375C */
+    /* Spectra-specific tokens (dark) */
+    --spectra-dark-1: 230 29% 8%;   /* #0F111A */
+    --spectra-dark-2: 225 29% 13%;  /* #171B28 */
+    --spectra-dark-3: 220 34% 21%;  /* #23314A */
+    --spectra-dark-4: 220 29% 38%;  /* #445780 */
+    --spectra-accent-dark: 15 100% 88%;  /* #FFCEC2 */
+    --spectra-lilac-dark: 230 100% 86%;  /* #B8C3FF */
 
-    --gradient-hero: linear-gradient(135deg, hsl(228 100% 81%) 0%, hsl(11 100% 76%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(225 33% 14%) 0%, hsl(220 38% 19%) 100%);
-    --shadow-elegant: 0 10px 40px -10px hsl(228 100% 81% / 0.3);
-    --shadow-glow: 0 8px 32px -8px hsl(11 100% 76% / 0.35);
+    /* Plasma layers for dark Spectra background */
+    --plasma-layer-1: 225 29% 13%;  /* #171B28 - Spectra Dark 2 */
+    --plasma-layer-2: 220 34% 21%;  /* #23314A - Spectra Dark 3 */
+    --plasma-layer-3: 220 29% 38%;  /* #445780 - Spectra Dark 4 */
+
+    --gradient-hero: linear-gradient(135deg, hsl(230 100% 86%) 0%, hsl(15 100% 88%) 50%, hsl(345 100% 85%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(225 29% 13%) 0%, hsl(220 34% 21%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(230 100% 86% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(15 100% 88% / 0.35);
   }
 }
 
@@ -331,42 +347,82 @@ All colors MUST be HSL.
     }
   }
 
-  /* Glass UI - Top Navigation Bar */
+  /* Glass UI - Top Navigation Bar with Depth Overlay */
   .glass-top-bar,
   .depth-top-bar {
-    background: rgba(255, 255, 255, 0.20) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border-bottom: 1px solid rgba(229, 235, 255, 0.3) !important;
-    box-shadow: 0 4px 24px rgba(75, 123, 255, 0.08) !important;
+    position: relative;
+    background: rgba(255, 255, 255, 0.35) !important;
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    border-bottom: 1px solid rgba(184, 195, 255, 0.25) !important;
+    box-shadow: 0 4px 24px rgba(184, 195, 255, 0.12) !important;
+  }
+
+  .glass-top-bar::before,
+  .depth-top-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(246, 241, 255, 0.7), rgba(233, 243, 255, 0.5));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0.7;
+    pointer-events: none;
+    z-index: -1;
   }
 
   .dark .glass-top-bar,
   .dark .depth-top-bar {
-    background: rgba(0, 0, 0, 0.25) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border-bottom: 1px solid rgba(163, 181, 255, 0.15) !important;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4) !important;
+    background: rgba(0, 0, 0, 0.35) !important;
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    border-bottom: 1px solid rgba(184, 195, 255, 0.15) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5) !important;
   }
 
-  /* Glass UI - Bottom Navigation Bar */
+  .dark .glass-top-bar::before,
+  .dark .depth-top-bar::before {
+    background: linear-gradient(to bottom, rgba(23, 27, 40, 0.8), rgba(35, 49, 74, 0.6));
+    opacity: 0.8;
+  }
+
+  /* Glass UI - Bottom Navigation Bar with Enhanced Glass */
   .glass-bottom-bar,
   .depth-bottom-bar {
-    background: rgba(255, 255, 255, 0.20) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border-top: 1px solid rgba(229, 235, 255, 0.3) !important;
-    box-shadow: 0 -4px 24px rgba(75, 123, 255, 0.08) !important;
+    position: relative;
+    background: rgba(255, 255, 255, 0.35) !important;
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    border-top: 1px solid rgba(184, 195, 255, 0.3) !important;
+    box-shadow: 0 -4px 24px rgba(184, 195, 255, 0.15) !important;
+  }
+
+  .glass-bottom-bar::before,
+  .depth-bottom-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(246, 241, 255, 0.7), rgba(233, 243, 255, 0.5));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0.7;
+    pointer-events: none;
+    z-index: -1;
   }
 
   .dark .glass-bottom-bar,
   .dark .depth-bottom-bar {
-    background: rgba(0, 0, 0, 0.25) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border-top: 1px solid rgba(163, 181, 255, 0.15) !important;
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4) !important;
+    background: rgba(0, 0, 0, 0.35) !important;
+    backdrop-filter: blur(12px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+    border-top: 1px solid rgba(184, 195, 255, 0.15) !important;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .dark .glass-bottom-bar::before,
+  .dark .depth-bottom-bar::before {
+    background: linear-gradient(to top, rgba(23, 27, 40, 0.8), rgba(35, 49, 74, 0.6));
+    opacity: 0.8;
   }
 
   /* Glass Card - Soft Glow Shadow */
@@ -420,6 +476,88 @@ All colors MUST be HSL.
     .plasma-layer-3,
     .plasma-layer-4 {
       animation: none !important;
+    }
+  }
+
+  /* ========================================
+     GlowRate Spectra - Hero Positioning
+     Exact placement: title up, logo centered, subtitle down
+     ======================================== */
+
+  .hero-title {
+    transform: translateY(-6%);
+    font-size: clamp(20px, 6.5vw, 40px);
+    line-height: 1.02;
+    text-align: center;
+  }
+
+  .glow-logo {
+    margin: 8px auto;
+    transform: scale(0.85);
+  }
+
+  .glow-logo > button {
+    pointer-events: auto;
+  }
+
+  .hero-subtitle {
+    margin-top: 10px;
+    font-size: clamp(12px, 3.2vw, 16px);
+    text-align: center;
+    max-width: 86%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ========================================
+     Zero-Scroll Enforcement for Home
+     Ensures content fits within viewport
+     ======================================== */
+
+  /* Main home wrapper - centered flexbox layout */
+  .min-h-screen {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Ensure hero section fits perfectly */
+  section[class*="hero"] {
+    flex-shrink: 0;
+    max-height: calc(100dvh - 73px);
+    overflow: hidden;
+  }
+
+  /* Progressive spacing reduction on small viewports */
+  @media (max-height: 700px) {
+    .glow-logo {
+      margin: 4px auto;
+    }
+
+    .hero-title {
+      transform: translateY(-8%);
+    }
+
+    .hero-subtitle {
+      margin-top: 6px;
+    }
+  }
+
+  @media (max-height: 600px) {
+    .glow-logo {
+      margin: 2px auto;
+      transform: scale(0.75);
+    }
+
+    .hero-title {
+      transform: translateY(-10%);
+      font-size: clamp(18px, 6vw, 36px);
+    }
+
+    .hero-subtitle {
+      margin-top: 4px;
+      font-size: clamp(11px, 3vw, 14px);
     }
   }
 }
