@@ -168,7 +168,12 @@ All colors MUST be HSL.
     }
   }
 
-  /* GlowRate Depth Mode - Animated Background System */
+  /* ========================================
+     GlowRate Depth Mode V2 - Premium Multi-Layer Cinematic Background
+     5-Layer System with Organic Shapes and AI Breathing Animation
+     ======================================== */
+
+  /* Base Layer - Deep Foundation */
   .depth-mode-bg {
     position: fixed;
     top: 0;
@@ -176,88 +181,197 @@ All colors MUST be HSL.
     right: 0;
     bottom: 0;
     z-index: -1;
-    background: linear-gradient(
-      135deg,
-      #FFE0D6 0%,
-      #E2E9FF 25%,
-      #F7F8FF 50%,
-      #E6BFB2 75%,
-      #C8D1F0 100%
-    );
-    background-size: 400% 400%;
-    animation: depth-breathing 18s ease-in-out infinite;
-    will-change: background-position;
+    overflow: hidden;
+    background: #1B1F34;
   }
 
   .dark .depth-mode-bg {
-    background: linear-gradient(
-      135deg,
-      #1A2235 0%,
-      #2A3048 25%,
-      #232A40 50%,
-      #FFBFA7 75%,
-      #FFD9C5 100%
-    );
-    background-size: 400% 400%;
+    background: #0E111C;
   }
 
-  @keyframes depth-breathing {
-    0% {
-      background-position: 0% 50%;
+  /* Layer 1 - Large Organic Blobs (::before) */
+  .depth-mode-bg::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background:
+      radial-gradient(ellipse at 20% 30%, #2C3152 0%, transparent 45%),
+      radial-gradient(ellipse at 80% 70%, #AEE6F8 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 90%, #F8DCEB 0%, transparent 40%);
+    filter: blur(80px);
+    opacity: 0.6;
+    animation: depth-layer-1 42s ease-in-out infinite;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dark .depth-mode-bg::before {
+    background:
+      radial-gradient(ellipse at 20% 30%, #20273F 0%, transparent 45%),
+      radial-gradient(ellipse at 80% 70%, #8CD4E6 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 90%, #FFBFA9 0%, transparent 40%);
+    opacity: 0.5;
+  }
+
+  /* Layer 2 - Medium Organic Forms (::after) */
+  .depth-mode-bg::after {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: -30%;
+    width: 160%;
+    height: 160%;
+    background:
+      radial-gradient(circle at 65% 20%, #D7D4F7 0%, transparent 35%),
+      radial-gradient(circle at 25% 60%, #AEE6F8 0%, transparent 40%),
+      radial-gradient(circle at 75% 85%, #2C3152 0%, transparent 38%);
+    filter: blur(60px);
+    opacity: 0.5;
+    animation: depth-layer-2 35s ease-in-out infinite reverse;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .dark .depth-mode-bg::after {
+    background:
+      radial-gradient(circle at 65% 20%, #EAD4E8 0%, transparent 35%),
+      radial-gradient(circle at 25% 60%, #8CD4E6 0%, transparent 40%),
+      radial-gradient(circle at 75% 85%, #20273F 0%, transparent 38%);
+    opacity: 0.45;
+  }
+
+  /* Layer 3, 4, 5 - Implemented via Multiple Background Images on Base */
+  .depth-mode-bg {
+    background-image:
+      /* Layer 3 - Small highlights */
+      radial-gradient(ellipse at 40% 45%, #F8DCEB 0%, transparent 25%),
+      radial-gradient(ellipse at 85% 35%, #AEE6F8 0%, transparent 30%),
+      /* Layer 4 - Depth accents */
+      radial-gradient(circle at 15% 75%, #D7D4F7 0%, transparent 28%),
+      radial-gradient(circle at 60% 15%, #2C3152 0%, transparent 32%),
+      /* Layer 5 - Atmospheric glow */
+      radial-gradient(ellipse at 90% 90%, #AEE6F8 0%, transparent 35%),
+      radial-gradient(ellipse at 10% 10%, #F8DCEB 0%, transparent 30%);
+    background-size:
+      180% 180%, 170% 170%,
+      150% 150%, 160% 160%,
+      200% 200%, 190% 190%;
+    background-position:
+      0% 0%, 100% 100%,
+      50% 50%, 0% 100%,
+      100% 0%, 0% 0%;
+    filter: blur(50px);
+    opacity: 0.7;
+    animation: depth-layer-345 28s ease-in-out infinite;
+  }
+
+  .dark .depth-mode-bg {
+    background-image:
+      /* Layer 3 - Small highlights */
+      radial-gradient(ellipse at 40% 45%, #FFBFA9 0%, transparent 25%),
+      radial-gradient(ellipse at 85% 35%, #8CD4E6 0%, transparent 30%),
+      /* Layer 4 - Depth accents */
+      radial-gradient(circle at 15% 75%, #EAD4E8 0%, transparent 28%),
+      radial-gradient(circle at 60% 15%, #20273F 0%, transparent 32%),
+      /* Layer 5 - Atmospheric glow */
+      radial-gradient(ellipse at 90% 90%, #8CD4E6 0%, transparent 35%),
+      radial-gradient(ellipse at 10% 10%, #FFBFA9 0%, transparent 30%);
+    opacity: 0.6;
+  }
+
+  /* Animations - Different speeds for depth effect */
+  @keyframes depth-layer-1 {
+    0%, 100% {
+      transform: translate3d(0%, 0%, 0) rotate(0deg) scale(1);
     }
     33% {
-      background-position: 100% 50%;
+      transform: translate3d(-8%, 5%, 0) rotate(2deg) scale(1.05);
     }
     66% {
-      background-position: 50% 100%;
-    }
-    100% {
-      background-position: 0% 50%;
+      transform: translate3d(5%, -8%, 0) rotate(-2deg) scale(0.98);
     }
   }
 
-  /* GlowRate Depth Mode - Top Bar Overlay */
+  @keyframes depth-layer-2 {
+    0%, 100% {
+      transform: translate3d(0%, 0%, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate3d(-5%, 8%, 0) rotate(-3deg);
+    }
+  }
+
+  @keyframes depth-layer-345 {
+    0%, 100% {
+      background-position: 0% 0%, 100% 100%, 50% 50%, 0% 100%, 100% 0%, 0% 0%;
+    }
+    33% {
+      background-position: 100% 50%, 0% 50%, 25% 75%, 100% 0%, 0% 100%, 50% 50%;
+    }
+    66% {
+      background-position: 50% 100%, 50% 0%, 75% 25%, 50% 50%, 50% 50%, 100% 100%;
+    }
+  }
+
+  /* Top Bar Overlay - Updated with new palette */
   .depth-top-bar {
-    background: rgba(227, 228, 240, 0.5) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border-bottom: 1px solid rgba(200, 209, 240, 0.3) !important;
+    background: rgba(44, 49, 82, 0.45) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid rgba(174, 230, 248, 0.2) !important;
+    box-shadow: 0 4px 24px rgba(27, 31, 52, 0.1) !important;
   }
 
   .dark .depth-top-bar {
-    background: rgba(16, 21, 34, 0.6) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border-bottom: 1px solid rgba(35, 42, 64, 0.5) !important;
+    background: rgba(14, 17, 28, 0.5) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid rgba(140, 212, 230, 0.15) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
   }
 
-  /* GlowRate Depth Mode - Bottom Bar Overlay */
+  /* Bottom Bar Overlay - Updated with new palette */
   .depth-bottom-bar {
-    background: rgba(227, 228, 240, 0.55) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border-top: 1px solid rgba(200, 209, 240, 0.3) !important;
+    background: rgba(44, 49, 82, 0.5) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-top: 1px solid rgba(174, 230, 248, 0.2) !important;
+    box-shadow: 0 -4px 24px rgba(27, 31, 52, 0.1) !important;
   }
 
   .dark .depth-bottom-bar {
-    background: rgba(16, 21, 34, 0.65) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border-top: 1px solid rgba(35, 42, 64, 0.5) !important;
+    background: rgba(14, 17, 28, 0.55) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-top: 1px solid rgba(140, 212, 230, 0.15) !important;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.3) !important;
   }
 
-  /* Performance optimization for mobile */
+  /* Mobile Performance Optimizations */
   @media (max-width: 768px) {
-    .depth-mode-bg {
-      animation-duration: 20s;
-      will-change: auto;
+    .depth-mode-bg::before {
+      animation-duration: 45s;
+      filter: blur(60px);
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .depth-mode-bg {
-        animation: none;
-        background-position: 0% 50%;
-      }
+    .depth-mode-bg::after {
+      animation-duration: 38s;
+      filter: blur(45px);
+    }
+
+    .depth-mode-bg {
+      animation-duration: 32s;
+      filter: blur(40px);
+    }
+  }
+
+  /* Reduced Motion Support */
+  @media (prefers-reduced-motion: reduce) {
+    .depth-mode-bg,
+    .depth-mode-bg::before,
+    .depth-mode-bg::after {
+      animation: none !important;
     }
   }
 }
