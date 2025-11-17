@@ -9,11 +9,13 @@ import { GoogleGenerativeAI } from "npm:@google/generative-ai@^0.21.0";
 
 const GOOGLE_AI_API_KEY = Deno.env.get("GOOGLE_AI_API_KEY");
 
+// Allow module to load even without GOOGLE_AI_API_KEY for image generation fallback
 if (!GOOGLE_AI_API_KEY) {
-  throw new Error("GOOGLE_AI_API_KEY is not configured");
+  console.warn("[googleAIClient] GOOGLE_AI_API_KEY not configured - image generation will use Lovable AI fallback");
 }
 
-const genAI = new GoogleGenerativeAI(GOOGLE_AI_API_KEY);
+// Only initialize if key exists (required for text/vision, optional for images with fallback)
+const genAI = GOOGLE_AI_API_KEY ? new GoogleGenerativeAI(GOOGLE_AI_API_KEY) : null;
 
 /**
  * Text-to-text generation (gemini-2.5-flash)
@@ -24,6 +26,10 @@ export async function callGeminiText(
   userPrompt: string,
   options: { temperature?: number; model?: string } = {}
 ): Promise<string> {
+  if (!genAI) {
+    throw new Error("GOOGLE_AI_API_KEY is required for text generation");
+  }
+
   console.log("[googleAIClient] callGeminiText - Using Google AI API directly");
   const modelName = options.model || "gemini-2.5-flash";
   const model = genAI.getGenerativeModel({ model: modelName });
@@ -58,6 +64,10 @@ export async function callGeminiVision(
   imageBase64: string,
   options: { temperature?: number } = {}
 ): Promise<string> {
+  if (!genAI) {
+    throw new Error("GOOGLE_AI_API_KEY is required for vision analysis");
+  }
+
   console.log("[googleAIClient] callGeminiVision - Using Google AI API directly");
   const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
   
