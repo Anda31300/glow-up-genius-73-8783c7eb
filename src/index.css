@@ -167,4 +167,97 @@ All colors MUST be HSL.
       -webkit-overflow-scrolling: touch;
     }
   }
+
+  /* GlowRate Depth Mode - Animated Background System */
+  .depth-mode-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    background: linear-gradient(
+      135deg,
+      #FFE0D6 0%,
+      #E2E9FF 25%,
+      #F7F8FF 50%,
+      #E6BFB2 75%,
+      #C8D1F0 100%
+    );
+    background-size: 400% 400%;
+    animation: depth-breathing 18s ease-in-out infinite;
+    will-change: background-position;
+  }
+
+  .dark .depth-mode-bg {
+    background: linear-gradient(
+      135deg,
+      #1A2235 0%,
+      #2A3048 25%,
+      #232A40 50%,
+      #FFBFA7 75%,
+      #FFD9C5 100%
+    );
+    background-size: 400% 400%;
+  }
+
+  @keyframes depth-breathing {
+    0% {
+      background-position: 0% 50%;
+    }
+    33% {
+      background-position: 100% 50%;
+    }
+    66% {
+      background-position: 50% 100%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  /* GlowRate Depth Mode - Top Bar Overlay */
+  .depth-top-bar {
+    background: rgba(227, 228, 240, 0.5) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgba(200, 209, 240, 0.3) !important;
+  }
+
+  .dark .depth-top-bar {
+    background: rgba(16, 21, 34, 0.6) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgba(35, 42, 64, 0.5) !important;
+  }
+
+  /* GlowRate Depth Mode - Bottom Bar Overlay */
+  .depth-bottom-bar {
+    background: rgba(227, 228, 240, 0.55) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-top: 1px solid rgba(200, 209, 240, 0.3) !important;
+  }
+
+  .dark .depth-bottom-bar {
+    background: rgba(16, 21, 34, 0.65) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-top: 1px solid rgba(35, 42, 64, 0.5) !important;
+  }
+
+  /* Performance optimization for mobile */
+  @media (max-width: 768px) {
+    .depth-mode-bg {
+      animation-duration: 20s;
+      will-change: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .depth-mode-bg {
+        animation: none;
+        background-position: 0% 50%;
+      }
+    }
+  }
 }

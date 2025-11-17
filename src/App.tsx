@@ -27,6 +27,7 @@ const App = () => {
 
   return (
   <GlobalErrorBoundary>
+    <div className="depth-mode-bg" />
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
