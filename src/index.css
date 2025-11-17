@@ -302,15 +302,15 @@ All colors MUST be HSL.
     mix-blend-mode: overlay;
   }
 
-  /* Glass UI - Bottom Navigation Bar with Ultra Premium Glass Effect */
+  /* Glass UI - Bottom Navigation Bar with True Glass Effect */
   .glass-bottom-bar,
   .depth-bottom-bar {
     position: fixed !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: blur(28px) saturate(180%) brightness(1.1) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.1) !important;
-    border-top: 1px solid rgba(74, 156, 255, 0.35) !important;
-    box-shadow: 0 -12px 40px rgba(74, 156, 255, 0.25), 0 -4px 12px rgba(255, 79, 160, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    backdrop-filter: blur(32px) saturate(180%) brightness(1.15) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(180%) brightness(1.15) !important;
+    border-top: 1px solid rgba(74, 156, 255, 0.4) !important;
+    box-shadow: 0 -12px 40px rgba(74, 156, 255, 0.25), 0 -4px 12px rgba(255, 79, 160, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
   }
 
   .glass-bottom-bar::before,
@@ -318,10 +318,10 @@ All colors MUST be HSL.
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(248, 249, 255, 0.95), rgba(232, 236, 255, 0.85));
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-    opacity: 0.95;
+    background: linear-gradient(to top, rgba(248, 249, 255, 0.15), rgba(232, 236, 255, 0.08));
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+    opacity: 0.12;
     pointer-events: none;
     z-index: -1;
     mix-blend-mode: overlay;
@@ -329,17 +329,17 @@ All colors MUST be HSL.
 
   .dark .glass-bottom-bar,
   .dark .depth-bottom-bar {
-    background: rgba(0, 0, 0, 0.08) !important;
-    backdrop-filter: blur(28px) saturate(180%) brightness(1.2) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.2) !important;
-    border-top: 1px solid rgba(74, 179, 255, 0.3) !important;
-    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.8), 0 -4px 12px rgba(74, 179, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    background: rgba(0, 0, 0, 0.05) !important;
+    backdrop-filter: blur(32px) saturate(180%) brightness(1.25) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(180%) brightness(1.25) !important;
+    border-top: 1px solid rgba(74, 179, 255, 0.35) !important;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.8), 0 -4px 12px rgba(74, 179, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
   }
 
   .dark .glass-bottom-bar::before,
   .dark .depth-bottom-bar::before {
-    background: linear-gradient(to top, rgba(21, 23, 37, 0.95), rgba(31, 35, 54, 0.88));
-    opacity: 0.95;
+    background: linear-gradient(to top, rgba(21, 23, 37, 0.2), rgba(31, 35, 54, 0.12));
+    opacity: 0.15;
     mix-blend-mode: overlay;
   }
 
@@ -418,30 +418,30 @@ All colors MUST be HSL.
   /* Logo - moved to position 1 (after badge, before title) - DOMINANT SIZE */
   .glow-logo {
     order: 1;
-    margin: 16px auto;
-    transform: scale(1.8);
+    margin: 8px auto;
+    transform: scale(1.5);
   }
 
   .glow-logo > button {
     pointer-events: auto;
   }
 
-  /* Title - moved to position 2 (after logo) - REDUCED SIZE */
+  /* Title - moved to position 2 (after logo) - VERY SMALL SIZE */
   .hero-title {
     order: 2;
     transform: translateY(0);
-    font-size: clamp(14px, 3.5vw, 22px);
-    line-height: 1.15;
+    font-size: clamp(11px, 2.5vw, 15px);
+    line-height: 1.2;
     text-align: center;
-    margin-top: 14px;
+    margin-top: 8px;
     font-weight: 600;
   }
 
   /* Subtitle - position 3 */
   .hero-subtitle {
     order: 3;
-    margin-top: 14px;
-    font-size: clamp(12px, 3.2vw, 16px);
+    margin-top: 8px;
+    font-size: clamp(10px, 2.5vw, 13px);
     text-align: center;
     max-width: 86%;
     margin-left: auto;
@@ -486,34 +486,35 @@ All colors MUST be HSL.
   /* Progressive spacing reduction on small viewports */
   @media (max-height: 700px) {
     .glow-logo {
-      margin: 12px auto;
-      transform: scale(1.6);
+      margin: 6px auto;
+      transform: scale(1.35);
     }
 
     .hero-title {
-      margin-top: 12px;
-      font-size: clamp(13px, 3.2vw, 20px);
+      margin-top: 6px;
+      font-size: clamp(10px, 2.3vw, 14px);
     }
 
     .hero-subtitle {
-      margin-top: 10px;
+      margin-top: 6px;
+      font-size: clamp(9px, 2.2vw, 12px);
     }
   }
 
   @media (max-height: 600px) {
     .glow-logo {
-      margin: 10px auto;
-      transform: scale(1.4);
+      margin: 4px auto;
+      transform: scale(1.2);
     }
 
     .hero-title {
-      margin-top: 10px;
-      font-size: clamp(12px, 3vw, 18px);
+      margin-top: 4px;
+      font-size: clamp(9px, 2vw, 13px);
     }
 
     .hero-subtitle {
-      margin-top: 8px;
-      font-size: clamp(11px, 3vw, 14px);
+      margin-top: 4px;
+      font-size: clamp(8px, 2vw, 11px);
     }
   }
 }
