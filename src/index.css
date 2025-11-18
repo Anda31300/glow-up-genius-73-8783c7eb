@@ -488,7 +488,6 @@ All colors MUST be HSL.
   section .max-w-4xl > .hidden {
     order: 6;
   }
-  }
 
   /* ========================================
      Zero-Scroll Enforcement for Home
@@ -598,4 +597,3 @@ All colors MUST be HSL.
       min-height: auto !important;
     }
   }
-}
