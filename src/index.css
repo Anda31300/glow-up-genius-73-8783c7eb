@@ -478,10 +478,10 @@ All colors MUST be HSL.
     gap: clamp(0.5rem, 1.2vh, 0.875rem) !important;
   }
 
-  /* Features carousel (mobile) - position 5 - raised 75% from bottom */
+  /* Features carousel (mobile) - position 5 - raised 90% from bottom */
   section .max-w-4xl > .md\:hidden {
     order: 5;
-    margin-bottom: 3rem !important;
+    margin-bottom: 3.45rem !important;
   }
 
   /* Steps and features grid (desktop) - position 6 */
