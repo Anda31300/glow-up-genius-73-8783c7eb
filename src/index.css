@@ -431,15 +431,16 @@ All colors MUST be HSL.
      Logo first, then title - Logo enlarged, title reduced
      ======================================== */
 
-  /* Hero badge - natural spacing from top */
+  /* Hero badge - lowered to show full border, almost touching top bar */
   section .max-w-4xl > .inline-flex:first-child {
     order: 0;
+    margin-top: 10px !important;
   }
 
   /* Logo - moved to position 1 (after badge, before title) - VERY DOMINANT SIZE */
   .glow-logo {
     order: 1;
-    margin: 16px auto;
+    margin: 8px auto 16px auto;
     transform: scale(2.2);
   }
 
@@ -458,10 +459,10 @@ All colors MUST be HSL.
     font-weight: 600;
   }
 
-  /* Subtitle - position 3 - natural spacing */
+  /* Subtitle - position 3 - closer to title (50% reduction) */
   .hero-subtitle {
     order: 3;
-    margin-top: 12px;
+    margin-top: 6px;
     font-size: clamp(8px, 2vw, 11px);
     text-align: center;
     max-width: 86%;
@@ -469,15 +470,17 @@ All colors MUST be HSL.
     margin-right: auto;
   }
 
-  /* CTA Buttons - position 4 - natural spacing */
+  /* CTA Buttons - position 4 - closer to subtitle (50% reduction) */
   section .max-w-4xl > .flex.flex-col {
     order: 4;
+    margin-top: -8px !important;
     gap: clamp(0.5rem, 1.2vh, 0.875rem) !important;
   }
 
-  /* Features carousel (mobile) - position 5 */
+  /* Features carousel (mobile) - position 5 - raised 25% from bottom */
   section .max-w-4xl > .md\:hidden {
     order: 5;
+    margin-bottom: 2rem !important;
   }
 
   /* Steps and features grid (desktop) - position 6 */
