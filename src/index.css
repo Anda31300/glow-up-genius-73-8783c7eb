@@ -431,10 +431,11 @@ All colors MUST be HSL.
      Logo first, then title - Logo enlarged, title reduced
      ======================================== */
 
-  /* Hero badge - lowered to show full border, almost touching top bar */
+/* Hero badge - lowered to show full border, almost touching top bar */
   section .max-w-4xl > .inline-flex:first-child {
     order: 0;
     margin-top: 10px !important;
+  }
   }
 
   /* Logo - moved to position 1 (after badge, before title) - VERY DOMINANT SIZE */
@@ -470,7 +471,7 @@ All colors MUST be HSL.
     margin-right: auto;
   }
 
-  /* CTA Buttons - position 4 - closer to subtitle (50% reduction) */
+/* CTA Buttons - position 4 - closer to subtitle (50% reduction) */
   section .max-w-4xl > .flex.flex-col {
     order: 4;
     margin-top: -8px !important;
@@ -486,6 +487,7 @@ All colors MUST be HSL.
   /* Steps and features grid (desktop) - position 6 */
   section .max-w-4xl > .hidden {
     order: 6;
+  }
   }
 
   /* ========================================

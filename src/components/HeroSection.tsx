@@ -78,7 +78,7 @@ const HeroSection = () => {
         </div>
 
         {/* Features - Interactive Carousel (Mobile) */}
-        <div className="md:hidden w-full max-w-full overflow-hidden">
+        <div className="md:hidden w-full max-w-full overflow-hidden hero-carousel-wrapper">
           <Carousel
             setApi={setApi}
             opts={{
