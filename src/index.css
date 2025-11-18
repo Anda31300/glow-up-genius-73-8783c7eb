@@ -491,26 +491,46 @@ All colors MUST be HSL.
 
   /* ========================================
      Zero-Scroll Enforcement for Home
-     Ensures content fits within viewport
+     FIXED: Remove overflow hidden to show all content
      ======================================== */
 
-  /* Main home wrapper - centered flexbox layout */
+  /* Main home wrapper - allow vertical expansion */
   .min-h-screen {
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow-x: hidden;
+    overflow-y: visible;
   }
 
-  /* Ensure hero section fits perfectly - adjusted for smaller header */
-  main > section {
-    height: calc(100dvh - 58.4px) !important;
-    max-height: calc(100dvh - 58.4px) !important;
+  /* Hero section - override Tailwind h-[calc(100dvh-73px)] and overflow-hidden */
+  main > section,
+  section.relative {
+    min-height: calc(100dvh - 58.4px) !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: hidden !important;
   }
 
   section[class*="hero"] {
     flex-shrink: 0;
-    overflow: hidden;
+    overflow: visible !important;
+  }
+
+  /* Hero inner container - remove height and overflow constraints */
+  section .max-w-4xl {
+    height: auto !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+    gap: clamp(8px, 2vh, 16px) !important;
+  }
+
+  /* Ensure carousel is always visible */
+  section .md\:hidden {
+    opacity: 1 !important;
+    visibility: visible !important;
+    display: block !important;
   }
 
   /* Progressive spacing reduction on small viewports */
@@ -538,6 +558,12 @@ All colors MUST be HSL.
     section .max-w-4xl > .flex.flex-col {
       margin-top: -3px;
     }
+
+    /* Allow content overflow on small screens */
+    main > section,
+    section.relative {
+      min-height: auto !important;
+    }
   }
 
   @media (max-height: 600px) {
@@ -563,6 +589,12 @@ All colors MUST be HSL.
 
     section .max-w-4xl > .flex.flex-col {
       margin-top: -2px;
+    }
+
+    /* Allow content overflow on very small screens */
+    main > section,
+    section.relative {
+      min-height: auto !important;
     }
   }
 }
