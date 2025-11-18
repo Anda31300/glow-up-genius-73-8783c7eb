@@ -485,7 +485,7 @@ All colors MUST be HSL.
      ======================================== */
 
   .hero-title {
-    transform: translateY(-6%);
+    transform: translateY(-3%);
     font-size: clamp(20px, 6.5vw, 40px);
     line-height: 1.02;
     text-align: center;
@@ -507,6 +507,10 @@ All colors MUST be HSL.
     max-width: 86%;
     margin-left: auto;
     margin-right: auto;
+  }
+
+  .hero-carousel-wrapper {
+    transform: translateY(-25%);
   }
 
   /* ========================================
