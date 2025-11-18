@@ -13,7 +13,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Save, Loader2, Sun, Moon, Monitor } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Sun, Moon, Sparkles, Palette } from "lucide-react";
 import type { Language } from "@/lib/translations";
 
 const Settings = () => {
@@ -135,30 +135,38 @@ const Settings = () => {
 
           <div className="space-y-3 pt-4 border-t">
             <Label>Appearance</Label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <Button
-                variant={theme === 'light' ? 'default' : 'outline'}
-                onClick={() => setTheme('light')}
-                className={theme === 'light' ? 'gradient-hero text-white' : ''}
+                variant={theme === 'pastel-light' ? 'default' : 'outline'}
+                onClick={() => setTheme('pastel-light')}
+                className={theme === 'pastel-light' ? 'gradient-hero text-white' : ''}
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                Pastel Light
+              </Button>
+              <Button
+                variant={theme === 'pastel-dark' ? 'default' : 'outline'}
+                onClick={() => setTheme('pastel-dark')}
+                className={theme === 'pastel-dark' ? 'gradient-hero text-white' : ''}
+              >
+                <Palette className="w-4 h-4 mr-2" />
+                Pastel Dark
+              </Button>
+              <Button
+                variant={theme === 'blue-light' ? 'default' : 'outline'}
+                onClick={() => setTheme('blue-light')}
+                className={theme === 'blue-light' ? 'gradient-hero text-white' : ''}
               >
                 <Sun className="w-4 h-4 mr-2" />
-                Light
+                Blue Light
               </Button>
               <Button
-                variant={theme === 'dark' ? 'default' : 'outline'}
-                onClick={() => setTheme('dark')}
-                className={theme === 'dark' ? 'gradient-hero text-white' : ''}
+                variant={theme === 'blue-dark' ? 'default' : 'outline'}
+                onClick={() => setTheme('blue-dark')}
+                className={theme === 'blue-dark' ? 'gradient-hero text-white' : ''}
               >
                 <Moon className="w-4 h-4 mr-2" />
-                Dark
-              </Button>
-              <Button
-                variant={theme === 'system' ? 'default' : 'outline'}
-                onClick={() => setTheme('system')}
-                className={theme === 'system' ? 'gradient-hero text-white' : ''}
-              >
-                <Monitor className="w-4 h-4 mr-2" />
-                System
+                Blue Dark
               </Button>
             </div>
           </div>

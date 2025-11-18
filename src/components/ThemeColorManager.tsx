@@ -1,12 +1,18 @@
 import { useEffect } from 'react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/contexts/ThemeContext';
 
 export const ThemeColorManager = () => {
-  const { resolvedTheme } = useTheme();
+  const { theme } = useTheme();
 
   useEffect(() => {
-    const themeColor = resolvedTheme === 'dark' ? '#0F172A' : '#FFFFFF';
-    
+    const themeColors = {
+      'blue-light': '#F8F9FF',
+      'blue-dark': '#0D0E14',
+      'pastel-light': '#FFF7FA',
+      'pastel-dark': '#14141A'
+    };
+    const themeColor = themeColors[theme] || themeColors['pastel-light'];
+
     // Update theme-color meta tag
     let metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (!metaThemeColor) {
@@ -23,8 +29,9 @@ export const ThemeColorManager = () => {
       metaAppleStatusBar.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
       document.head.appendChild(metaAppleStatusBar);
     }
-    metaAppleStatusBar.setAttribute('content', resolvedTheme === 'dark' ? 'black-translucent' : 'default');
-  }, [resolvedTheme]);
+    const isDark = theme === 'blue-dark' || theme === 'pastel-dark';
+    metaAppleStatusBar.setAttribute('content', isDark ? 'black-translucent' : 'default');
+  }, [theme]);
 
   return null;
 };
