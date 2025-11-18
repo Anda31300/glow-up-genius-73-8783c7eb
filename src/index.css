@@ -475,11 +475,9 @@ All colors MUST be HSL.
     gap: clamp(0.5rem, 1.2vh, 0.875rem) !important;
   }
 
-  /* Features carousel (mobile) - position 5 - ANCHORED TO BOTTOM */
+  /* Features carousel (mobile) - position 5 */
   section .max-w-4xl > .md\:hidden {
     order: 5;
-    margin-top: auto !important;
-    margin-bottom: 1rem !important;
   }
 
   /* Steps and features grid (desktop) - position 6 */
@@ -516,12 +514,12 @@ All colors MUST be HSL.
     overflow: visible !important;
   }
 
-  /* Hero inner container - carousel anchored to bottom, content grouped at top */
+  /* Hero inner container - elements distributed naturally across full height */
   section .max-w-4xl {
     min-height: calc(100dvh - 58.4px) !important;
     height: 100% !important;
     overflow: visible !important;
-    justify-content: flex-start !important;
+    justify-content: space-between !important;
   }
 
   /* Ensure carousel is always visible */
