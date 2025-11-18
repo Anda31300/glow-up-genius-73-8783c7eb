@@ -1,18 +1,15 @@
 /**
  * ThemeContext - Global theme management for GlowRate
  *
- * Provides light/dark/system theme modes with persistent storage.
- * Automatically syncs with system preferences and user settings.
+ * Provides Blue Light/Dark + Pastel Light/Dark theme modes with persistent storage.
  */
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
-export type ThemeMode = 'light' | 'dark' | 'system';
-export type ResolvedTheme = 'light' | 'dark';
+export type ThemeMode = 'blue-light' | 'blue-dark' | 'pastel-light' | 'pastel-dark';
 
 interface ThemeContextType {
   theme: ThemeMode;
-  resolvedTheme: ResolvedTheme;
   setTheme: (theme: ThemeMode) => void;
 }
 
@@ -21,40 +18,41 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_STORAGE_KEY = 'glowrate-theme-preference';
 
 /**
- * Get the system's preferred color scheme
- */
-const getSystemTheme = (): ResolvedTheme => {
-  if (typeof window === 'undefined') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-};
-
-/**
- * Resolve the actual theme to apply based on user preference
- */
-const resolveTheme = (theme: ThemeMode): ResolvedTheme => {
-  if (theme === 'system') {
-    return getSystemTheme();
-  }
-  return theme;
-};
-
-/**
  * Apply theme to the document element
  */
-const applyTheme = (theme: ResolvedTheme) => {
+const applyTheme = (theme: ThemeMode) => {
   const root = document.documentElement;
 
-  if (theme === 'dark') {
-    root.classList.add('dark');
-  } else {
-    root.classList.remove('dark');
+  // Remove all theme classes first
+  root.classList.remove('dark', 'theme-pastel-light', 'theme-pastel-dark');
+
+  // Apply appropriate class
+  switch (theme) {
+    case 'blue-dark':
+      root.classList.add('dark');
+      break;
+    case 'pastel-light':
+      root.classList.add('theme-pastel-light');
+      break;
+    case 'pastel-dark':
+      root.classList.add('theme-pastel-dark');
+      break;
+    case 'blue-light':
+    default:
+      // No class needed - uses :root defaults
+      break;
   }
 
   // Update meta theme-color for mobile browsers
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
-    const color = theme === 'dark' ? '#0D0E14' : '#F8F9FF';
-    metaThemeColor.setAttribute('content', color);
+    const colors = {
+      'blue-light': '#F8F9FF',
+      'blue-dark': '#0D0E14',
+      'pastel-light': '#FFF7FA',
+      'pastel-dark': '#14141A'
+    };
+    metaThemeColor.setAttribute('content', colors[theme]);
   }
 };
 
@@ -65,46 +63,24 @@ interface ThemeProviderProps {
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   children,
-  defaultTheme = 'system',
+  defaultTheme = 'pastel-light',
 }) => {
   // Initialize theme from localStorage or default
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     if (typeof window === 'undefined') return defaultTheme;
 
     const stored = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
+
+    // Migrate old 'light'/'dark'/'system' values to new theme names
+    if (stored === 'light' || stored === 'system') return 'pastel-light';
+    if (stored === 'dark') return 'pastel-dark';
+
     return stored || defaultTheme;
   });
 
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => resolveTheme(theme));
-
-  // Update resolved theme when theme changes
+  // Apply theme when it changes
   useEffect(() => {
-    const resolved = resolveTheme(theme);
-    setResolvedTheme(resolved);
-    applyTheme(resolved);
-  }, [theme]);
-
-  // Listen to system theme changes when in system mode
-  useEffect(() => {
-    if (theme !== 'system') return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const handleChange = (e: MediaQueryListEvent) => {
-      const newResolvedTheme = e.matches ? 'dark' : 'light';
-      setResolvedTheme(newResolvedTheme);
-      applyTheme(newResolvedTheme);
-    };
-
-    // Modern browsers
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleChange);
-      return () => mediaQuery.removeEventListener('change', handleChange);
-    } else {
-      // Legacy browsers
-      mediaQuery.addListener(handleChange);
-      return () => mediaQuery.removeListener(handleChange);
-    }
+    applyTheme(theme);
   }, [theme]);
 
   // Persist theme to localStorage and update state
@@ -115,7 +91,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
 
   const value: ThemeContextType = {
     theme,
-    resolvedTheme,
     setTheme,
   };
 

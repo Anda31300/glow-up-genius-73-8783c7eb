@@ -17,7 +17,7 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* CyberGlow Pro Light - Restrained Cyberpunk Palette */
+    /* Blue Light Theme - CyberGlow Pro Light - Restrained Cyberpunk Palette */
     --background: 230 100% 98%;  /* #F8F9FF - CG BG 1 */
     --foreground: 220 20% 7%;    /* #0E1116 - CG Text */
 
@@ -72,7 +72,7 @@ All colors MUST be HSL.
   }
 
   .dark {
-    /* CyberGlow Pro Dark - Restrained Cyberpunk Dark Mode */
+    /* Blue Dark Theme - CyberGlow Pro Dark - Restrained Cyberpunk Dark Mode */
     --background: 230 22% 6%;     /* #0D0E14 - CG Dark 1 */
     --foreground: 210 20% 98%;    /* #F9FAFB - CG Text Dark */
 
@@ -119,6 +119,117 @@ All colors MUST be HSL.
     --gradient-hero: linear-gradient(135deg, hsl(205 100% 65%) 0%, hsl(336 84% 60%) 100%);
     --gradient-card: linear-gradient(145deg, hsl(230 26% 11%) 0%, hsl(230 28% 17%) 100%);
     --shadow-elegant: 0 10px 40px -10px hsl(205 100% 65% / 0.35);
+    --shadow-glow: 0 8px 32px -8px hsl(336 84% 60% / 0.4);
+  }
+
+  .theme-pastel-light {
+    /* Pastel Light Theme - Original App Pastel Palette */
+    --background: 330 100% 98%;   /* #FFF7FA - Pastel BG 1 */
+    --foreground: 240 15% 6%;     /* #0E0E12 - Pastel Text */
+
+    --card: 0 0% 100%;            /* #FFFFFF - Pastel Card */
+    --card-foreground: 240 15% 6%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 15% 6%;
+
+    --primary: 340 88% 76%;       /* #F78DBA - Pastel Pink */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 342 100% 95%;    /* #FEE4ED - Pastel BG 2 */
+    --secondary-foreground: 240 15% 6%;
+
+    --muted: 342 100% 95%;
+    --muted-foreground: 240 11% 31%;  /* #4A4A56 - Pastel Text Soft */
+
+    --accent: 15 100% 90%;        /* #FFD9CE - Pastel Accent 1 */
+    --accent-foreground: 240 15% 6%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 204 100% 97%;       /* #EAF5FF - Pastel Accent 2 */
+    --input: 204 100% 97%;
+    --ring: 340 88% 76%;
+
+    --radius: 1rem;
+
+    /* Pastel-specific tokens */
+    --ptl-bg-1: 330 100% 98%;     /* #FFF7FA */
+    --ptl-bg-2: 342 100% 95%;     /* #FEE4ED */
+    --ptl-bg-3: 270 100% 97%;     /* #F3EEFF */
+    --ptl-card: 0 0% 100%;        /* #FFFFFF */
+    --ptl-accent-1: 15 100% 90%;  /* #FFD9CE */
+    --ptl-accent-2: 204 100% 97%; /* #EAF5FF */
+    --ptl-accent-strong: 208 100% 91%;  /* #D4E8FF */
+    --ptl-text: 240 15% 6%;       /* #0E0E12 */
+    --ptl-text-soft: 240 11% 31%; /* #4A4A56 */
+    --ptl-divider: 0 0% 0% / 0.06;
+
+    /* Background layers for animated gradient */
+    --cg-layer-1: 330 100% 98%;   /* #FFF7FA */
+    --cg-layer-2: 342 100% 95%;   /* #FEE4ED */
+    --cg-layer-3: 270 100% 97%;   /* #F3EEFF */
+
+    /* Pastel Light gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(340 88% 76%) 0%, hsl(15 100% 90%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(330 100% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(340 88% 76% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(15 100% 90% / 0.35);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-pastel-dark {
+    /* Pastel Dark Theme - Matched to Pastel Light */
+    --background: 240 23% 10%;    /* #14141A - Pastel Dark BG 1 */
+    --foreground: 240 38% 97%;    /* #F5F5FA - Pastel Dark Text */
+
+    --card: 240 20% 13%;          /* #1A1A22 - Pastel Dark Card */
+    --card-foreground: 240 38% 97%;
+
+    --popover: 240 20% 13%;
+    --popover-foreground: 240 38% 97%;
+
+    --primary: 330 100% 69%;      /* #FF5FA9 - Pastel Pink Dark */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 17% 13%;     /* #1C1C24 - Pastel Dark BG 2 */
+    --secondary-foreground: 240 38% 97%;
+
+    --muted: 240 17% 13%;
+    --muted-foreground: 237 32% 79%;  /* #BFC0D8 - Pastel Dark Text Soft */
+
+    --accent: 336 84% 60%;        /* #F04386 - Pastel Dark Accent 1 */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 240 38% 97%;
+
+    --border: 240 16% 16%;        /* #23232D - Pastel Dark BG 3 */
+    --input: 240 16% 16%;
+    --ring: 330 100% 69%;
+
+    /* Pastel Dark-specific tokens */
+    --ptd-bg-1: 240 23% 10%;      /* #14141A */
+    --ptd-bg-2: 240 17% 13%;      /* #1C1C24 */
+    --ptd-bg-3: 240 16% 16%;      /* #23232D */
+    --ptd-card: 240 20% 13%;      /* #1A1A22 */
+    --ptd-accent-1: 336 84% 60%;  /* #F04386 */
+    --ptd-accent-2: 205 100% 65%; /* #4AB3FF */
+    --ptd-accent-soft: 240 27% 54%;  /* #6E6EA8 */
+    --ptd-text: 240 38% 97%;      /* #F5F5FA */
+    --ptd-text-soft: 237 32% 79%; /* #BFC0D8 */
+    --ptd-divider: 0 0% 100% / 0.07;
+
+    /* Background layers for dark animated gradient */
+    --cg-layer-1: 240 17% 13%;    /* #1C1C24 */
+    --cg-layer-2: 240 16% 16%;    /* #23232D */
+    --cg-layer-3: 240 20% 13%;    /* #1A1A22 */
+
+    /* Pastel Dark gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(330 100% 69%) 0%, hsl(336 84% 60%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(240 20% 13%) 0%, hsl(240 17% 13%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(330 100% 69% / 0.35);
     --shadow-glow: 0 8px 32px -8px hsl(336 84% 60% / 0.4);
   }
 }
