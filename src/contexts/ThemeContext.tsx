@@ -53,7 +53,7 @@ const applyTheme = (theme: ResolvedTheme) => {
   // Update meta theme-color for mobile browsers
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
-    const color = theme === 'dark' ? '#0F1321' : '#FDFBFF';
+    const color = theme === 'dark' ? '#0D0E14' : '#F8F9FF';
     metaThemeColor.setAttribute('content', color);
   }
 };
