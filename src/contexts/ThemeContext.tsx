@@ -69,13 +69,19 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     if (typeof window === 'undefined') return defaultTheme;
 
-    const stored = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
 
     // Migrate old 'light'/'dark'/'system' values to new theme names
     if (stored === 'light' || stored === 'system') return 'pastel-light';
     if (stored === 'dark') return 'pastel-dark';
 
-    return stored || defaultTheme;
+    // Validate stored value is a valid ThemeMode
+    const validThemes: ThemeMode[] = ['blue-light', 'blue-dark', 'pastel-light', 'pastel-dark'];
+    if (stored && validThemes.includes(stored as ThemeMode)) {
+      return stored as ThemeMode;
+    }
+
+    return defaultTheme;
   });
 
   // Apply theme when it changes

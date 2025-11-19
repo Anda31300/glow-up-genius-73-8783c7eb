@@ -238,6 +238,10 @@ export async function* streamGeminiText(
   userPrompt: string,
   options: { temperature?: number } = {}
 ): AsyncGenerator<string> {
+  if (!genAI) {
+    throw new Error("GOOGLE_AI_API_KEY is required for streaming text generation");
+  }
+  
   const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
   
   const result = await model.generateContentStream({
