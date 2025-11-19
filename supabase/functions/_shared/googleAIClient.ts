@@ -56,7 +56,7 @@ export async function callGeminiText(
 }
 
 /**
- * Image analysis (gemini-2.5-flash with vision)
+ * Image analysis (gemini-2.0-flash-exp with vision)
  * Used for: analyzing images before enhancement
  */
 export async function callGeminiVision(
@@ -68,8 +68,8 @@ export async function callGeminiVision(
     throw new Error("GOOGLE_AI_API_KEY is required for vision analysis");
   }
 
-  console.log("[googleAIClient] callGeminiVision - Using Google AI API directly");
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+  console.log("[googleAIClient] callGeminiVision - Using gemini-2.0-flash-exp for image analysis");
+  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
   
   // Clean base64 data
   const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
@@ -109,8 +109,8 @@ export async function callGeminiVision(
 /**
  * Image generation/editing using Google AI SDK
  *
- * Uses Gemini 2.0 Flash Experimental with native image generation capability.
- * Model: gemini-2.0-flash-exp (supports responseMimeType: "image/jpeg")
+ * Uses gemini-2.5-flash-image model via the official SDK.
+ * Supports both text-to-image and image-to-image generation.
  *
  * Used for: enhancing images, manual edits, diagnostics
  */
@@ -122,19 +122,19 @@ export async function callGeminiImageGeneration(
     throw new Error("GOOGLE_AI_API_KEY is required for image generation");
   }
 
-  console.log("[googleAIClient] 🎨 Starting image generation with Gemini 2.0 Flash Exp");
+  console.log("[googleAIClient] callGeminiImageGeneration - Using gemini-2.5-flash-image via SDK");
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES' : 'NO'}`);
 
+  const cleanBase64 = imageBase64
+    ? imageBase64.replace(/^data:image\/[a-z]+;base64,/, "")
+    : undefined;
+
   try {
-    // Clean base64 if provided
-    const cleanBase64 = imageBase64
-      ? imageBase64.replace(/^data:image\/[a-z]+;base64,/, "")
-      : undefined;
+    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-image" });
 
     // Build content parts
     const parts: any[] = [{ text: prompt }];
-
     if (cleanBase64) {
       console.log(`[googleAIClient] Adding input image (base64 length: ${cleanBase64.length})`);
       parts.push({
@@ -145,97 +145,60 @@ export async function callGeminiImageGeneration(
       });
     }
 
-    // Try primary model: gemini-2.0-flash-exp (native image generation)
-    const models = [
-      "gemini-2.0-flash-exp",
-      "gemini-2.5-flash-image" // Fallback if available
-    ];
-
-    for (const modelName of models) {
-      try {
-        console.log(`[googleAIClient] Attempting with model: ${modelName}`);
-
-        const model = genAI.getGenerativeModel({
-          model: modelName
-        });
-
-        const result = await model.generateContent({
-          contents: [
-            {
-              role: "user",
-              parts: parts
-            }
-          ],
-          generationConfig: {
-            temperature: 0.4,
-            responseMimeType: "image/jpeg"
-          }
-        });
-
-        console.log("[googleAIClient] ✅ Generation completed, extracting image data...");
-
-        // Extract image data from response
-        const response = result.response;
-        const candidate = response.candidates?.[0];
-
-        if (!candidate) {
-          console.error("[googleAIClient] ❌ No candidates in response");
-          console.error("[googleAIClient] Response structure:", JSON.stringify(response, null, 2));
-          continue;
+    console.log("[googleAIClient] Calling Google AI SDK for image generation...");
+    const result = await model.generateContent({
+      contents: [
+        {
+          role: "user",
+          parts: parts
         }
-
-        // The image should be in the first part's inlineData
-        const imagePart = candidate.content?.parts?.[0];
-        const imageData = imagePart?.inlineData?.data;
-
-        if (imageData) {
-          const mimeType = imagePart.inlineData.mimeType || "image/jpeg";
-          console.log(`[googleAIClient] ✅ SUCCESS - Image extracted (${imageData.length} chars, ${mimeType})`);
-          return `data:${mimeType};base64,${imageData}`;
-        } else {
-          console.error("[googleAIClient] ❌ No image data in candidate");
-          console.error("[googleAIClient] Candidate structure:", JSON.stringify(candidate, null, 2));
-          continue;
-        }
-
-      } catch (modelError: any) {
-        console.error(`[googleAIClient] ⚠️ Model ${modelName} failed:`, modelError.message);
-
-        // Log detailed error for debugging
-        if (modelError.message?.includes("404")) {
-          console.error(`[googleAIClient] Model ${modelName} not found - might not be available with your API key`);
-        } else if (modelError.message?.includes("429")) {
-          console.error(`[googleAIClient] Rate limit exceeded - check your quota`);
-        } else if (modelError.message?.includes("400")) {
-          console.error(`[googleAIClient] Bad request - check prompt and configuration`);
-          console.error(`[googleAIClient] Error details:`, JSON.stringify(modelError, null, 2));
-        }
-
-        // Try next model
-        continue;
+      ],
+      generationConfig: {
+        temperature: 0.4,
+        responseMimeType: "image/jpeg"
       }
+    });
+
+    console.log("[googleAIClient] ✅ Generation completed, extracting image data...");
+
+    // Extract image data from response
+    const response = result.response;
+    const candidate = response.candidates?.[0];
+
+    if (!candidate) {
+      console.error("[googleAIClient] ❌ No candidates in response");
+      console.error("[googleAIClient] Response structure:", JSON.stringify(response, null, 2));
+      throw new Error("No candidates returned from Gemini API");
     }
 
-    // If we reach here, all models failed
-    throw new Error(
-      `Image generation failed with all available models. ` +
-      `Models tried: ${models.join(', ')}. ` +
-      `Check logs above for detailed error information. ` +
-      `Verify your GOOGLE_AI_API_KEY has access to image generation models.`
-    );
+    // The image should be in the first part's inlineData
+    const imagePart = candidate.content?.parts?.[0];
+    const imageData = imagePart?.inlineData?.data;
+
+    if (!imageData) {
+      console.error("[googleAIClient] ❌ No image data in candidate");
+      console.error("[googleAIClient] Candidate structure:", JSON.stringify(candidate, null, 2));
+      throw new Error("No image data returned from Gemini API");
+    }
+
+    const mimeType = imagePart.inlineData.mimeType || "image/jpeg";
+    console.log(`[googleAIClient] ✅ SUCCESS - Image extracted (${imageData.length} chars, ${mimeType})`);
+    return `data:${mimeType};base64,${imageData}`;
 
   } catch (error: any) {
-    console.error("[googleAIClient] 💥 CRITICAL ERROR in image generation:", error.message);
-    console.error("[googleAIClient] Stack trace:", error.stack);
+    console.error("[googleAIClient] ❌ Image generation error:", error.message);
 
-    // Provide helpful error message
-    if (error.message?.includes("API key")) {
-      throw new Error(`Google AI API key error: ${error.message}. Please verify your GOOGLE_AI_API_KEY.`);
-    } else if (error.message?.includes("quota")) {
-      throw new Error(`Google AI quota exceeded: ${error.message}. Check your Google Cloud Console quotas.`);
-    } else {
-      throw new Error(`Image generation failed: ${error.message}`);
+    // Provide detailed error messages
+    if (error.message?.includes("404")) {
+      throw new Error("Model gemini-2.5-flash-image not found. Verify your API key has access to this model.");
+    } else if (error.message?.includes("429")) {
+      throw new Error("Rate limit exceeded. Check your Google Cloud Console quotas.");
+    } else if (error.message?.includes("400")) {
+      console.error("[googleAIClient] Error details:", JSON.stringify(error, null, 2));
+      throw new Error(`Bad request to Gemini API: ${error.message}`);
     }
+
+    throw new Error(`Google AI API error: ${error.message}`);
   }
 }
 
