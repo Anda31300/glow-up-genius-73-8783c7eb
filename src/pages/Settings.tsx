@@ -13,7 +13,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Save, Loader2, Sun, Moon, Sparkles, Palette } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Sun, Moon, Sparkles, Palette, Heart } from "lucide-react";
 import type { Language } from "@/lib/translations";
 
 const Settings = () => {
@@ -136,6 +136,22 @@ const Settings = () => {
           <div className="space-y-3 pt-4 border-t">
             <Label>Appearance</Label>
             <div className="grid grid-cols-2 gap-3">
+              <Button
+                variant={theme === 'coral-light' ? 'default' : 'outline'}
+                onClick={() => setTheme('coral-light')}
+                className={theme === 'coral-light' ? 'gradient-hero text-white' : ''}
+              >
+                <Heart className="w-4 h-4 mr-2" />
+                GlowRate Coral Light
+              </Button>
+              <Button
+                variant={theme === 'coral-dark' ? 'default' : 'outline'}
+                onClick={() => setTheme('coral-dark')}
+                className={theme === 'coral-dark' ? 'gradient-hero text-white' : ''}
+              >
+                <Heart className="w-4 h-4 mr-2" />
+                GlowRate Coral Dark
+              </Button>
               <Button
                 variant={theme === 'pastel-light' ? 'default' : 'outline'}
                 onClick={() => setTheme('pastel-light')}

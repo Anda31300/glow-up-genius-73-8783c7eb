@@ -9,9 +9,11 @@ export const ThemeColorManager = () => {
       'blue-light': '#F8F9FF',
       'blue-dark': '#0D0E14',
       'pastel-light': '#FFF7FA',
-      'pastel-dark': '#14141A'
+      'pastel-dark': '#14141A',
+      'coral-light': '#FFF8F6',
+      'coral-dark': '#141417'
     };
-    const themeColor = themeColors[theme] || themeColors['pastel-light'];
+    const themeColor = themeColors[theme] || themeColors['coral-light'];
 
     // Update theme-color meta tag
     let metaThemeColor = document.querySelector('meta[name="theme-color"]');
@@ -29,7 +31,7 @@ export const ThemeColorManager = () => {
       metaAppleStatusBar.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
       document.head.appendChild(metaAppleStatusBar);
     }
-    const isDark = theme === 'blue-dark' || theme === 'pastel-dark';
+    const isDark = theme === 'blue-dark' || theme === 'pastel-dark' || theme === 'coral-dark';
     metaAppleStatusBar.setAttribute('content', isDark ? 'black-translucent' : 'default');
   }, [theme]);
 
