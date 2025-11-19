@@ -29,7 +29,7 @@ const App = () => {
 
   return (
   <GlobalErrorBoundary>
-    <ThemeProvider defaultTheme="system">
+    <ThemeProvider defaultTheme="pastel-light">
       <PlasmaBackground />
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
