@@ -154,8 +154,9 @@ export async function callGeminiImageGeneration(
         }
       ],
       generationConfig: {
-        temperature: 0.4,
-        responseMimeType: "image/jpeg"
+        temperature: 0.4
+        // Note: responseMimeType is NOT used for image generation
+        // Images are returned automatically in inlineData format
       }
     });
 
