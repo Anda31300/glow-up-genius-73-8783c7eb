@@ -232,6 +232,111 @@ All colors MUST be HSL.
     --shadow-elegant: 0 10px 40px -10px hsl(330 100% 69% / 0.35);
     --shadow-glow: 0 8px 32px -8px hsl(336 84% 60% / 0.4);
   }
+
+  .theme-coral-light {
+    /* GlowRate Coral Light Theme - DEFAULT THEME */
+    --background: 20 100% 98%;    /* #FFF8F6 - Coral BG 1 */
+    --foreground: 220 20% 7%;     /* #0F1115 - Coral Text */
+
+    --card: 0 0% 100%;            /* #FFFFFF - Coral Surface */
+    --card-foreground: 220 20% 7%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 20% 7%;
+
+    --primary: 5 100% 69%;        /* #FF6F61 - Coral Main */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 10 100% 96%;     /* #FFEDEA - Coral BG 2 */
+    --secondary-foreground: 220 20% 7%;
+
+    --muted: 10 100% 96%;
+    --muted-foreground: 229 10% 40%;  /* #5E6270 - Coral Muted Text */
+
+    --accent: 8 100% 73%;         /* #FF8A78 - Coral Soft */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 10 100% 94%;
+    --input: 10 100% 94%;
+    --ring: 5 100% 69%;
+
+    --radius: 1rem;
+
+    /* GlowRate Coral-specific tokens */
+    --gr-coral-main: 5 100% 69%;  /* #FF6F61 */
+    --gr-coral-soft: 8 100% 73%;  /* #FF8A78 */
+    --gr-bg-1: 20 100% 98%;       /* #FFF8F6 */
+    --gr-bg-2: 10 100% 96%;       /* #FFEDEA */
+    --gr-surface: 0 0% 100%;      /* #FFFFFF */
+    --gr-text: 220 20% 7%;        /* #0F1115 */
+    --gr-muted-text: 229 10% 40%; /* #5E6270 */
+
+    /* Background layers for animated gradient */
+    --cg-layer-1: 20 100% 98%;    /* #FFF8F6 */
+    --cg-layer-2: 10 100% 96%;    /* #FFEDEA */
+    --cg-layer-3: 15 100% 97%;    /* Blend */
+
+    /* Coral Light gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(5 100% 69%) 0%, hsl(8 100% 73%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(20 100% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(5 100% 69% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(5 100% 69% / 0.35);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-coral-dark {
+    /* GlowRate Coral Dark Theme */
+    --background: 240 9% 8%;      /* #141417 - Coral Dark BG 1 */
+    --foreground: 210 20% 98%;    /* #F9FAFB - Coral Dark Text */
+
+    --card: 240 11% 11%;          /* #1B1B1F - Coral Dark BG 2 */
+    --card-foreground: 210 20% 98%;
+
+    --popover: 240 11% 11%;
+    --popover-foreground: 210 20% 98%;
+
+    --primary: 5 100% 69%;        /* #FF6F61 - Coral Main */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 13% 13%;     /* #1F1F24 - Coral Dark Surface */
+    --secondary-foreground: 210 20% 98%;
+
+    --muted: 240 13% 13%;
+    --muted-foreground: 233 5% 57%;  /* #8D8E96 - Coral Dark Muted Text */
+
+    --accent: 5 100% 74%;         /* #FF867E - Coral Soft Dark */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 20% 98%;
+
+    --border: 240 12% 15%;
+    --input: 240 12% 15%;
+    --ring: 5 100% 69%;
+
+    /* GlowRate Coral Dark-specific tokens */
+    --gr-coral-main: 5 100% 69%;  /* #FF6F61 */
+    --gr-coral-soft: 5 100% 74%;  /* #FF867E */
+    --gr-bg-1: 240 9% 8%;         /* #141417 */
+    --gr-bg-2: 240 11% 11%;       /* #1B1B1F */
+    --gr-surface: 240 13% 13%;    /* #1F1F24 */
+    --gr-text: 210 20% 98%;       /* #F9FAFB */
+    --gr-muted-text: 233 5% 57%;  /* #8D8E96 */
+
+    /* Background layers for dark animated gradient */
+    --cg-layer-1: 240 11% 11%;    /* #1B1B1F */
+    --cg-layer-2: 240 9% 8%;      /* #141417 */
+    --cg-layer-3: 240 13% 12%;    /* #201F23 */
+
+    /* Coral Dark gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(5 100% 69%) 0%, hsl(5 100% 74%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(240 11% 11%) 0%, hsl(240 13% 13%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(5 100% 69% / 0.35);
+    --shadow-glow: 0 8px 32px -8px hsl(5 100% 69% / 0.4);
+  }
 }
 
 @layer base {
@@ -354,6 +459,20 @@ All colors MUST be HSL.
 
   .dark .plasma-bg::before {
     opacity: 0.25;
+  }
+
+  /* Coral Light Background - Premium Gradient */
+  .theme-coral-light .plasma-bg {
+    background: linear-gradient(135deg, #FFF8F6, #FFEDEA, #FFF4F1);
+    background-size: 200% 200%;
+    animation: cg-breath 18s ease-in-out infinite;
+  }
+
+  /* Coral Dark Background - Premium Gradient */
+  .theme-coral-dark .plasma-bg {
+    background: linear-gradient(135deg, #1B1B1F, #161618, #201F23);
+    background-size: 200% 200%;
+    animation: cg-breath 18s ease-in-out infinite;
   }
 
   /* Breathing animation with subtle hue shift */
@@ -503,6 +622,48 @@ All colors MUST be HSL.
     );
   }
 
+  /* Coral Light - Bottom Navigation Bar with Premium Glass Effect */
+  .theme-coral-light .glass-bottom-bar,
+  .theme-coral-light .depth-bottom-bar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 -8px 24px rgba(255, 111, 97, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    z-index: 50 !important;
+  }
+
+  .theme-coral-light .glass-bottom-bar::before,
+  .theme-coral-light .depth-bottom-bar::before {
+    background: linear-gradient(to top, rgba(255, 248, 246, 0.1), rgba(255, 237, 234, 0.05));
+    opacity: 0.15;
+  }
+
+  /* Coral Dark - Bottom Navigation Bar with Premium Glass Effect */
+  .theme-coral-dark .glass-bottom-bar,
+  .theme-coral-dark .depth-bottom-bar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    background: rgba(0, 0, 0, 0.20) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    z-index: 50 !important;
+  }
+
+  .theme-coral-dark .glass-bottom-bar::before,
+  .theme-coral-dark .depth-bottom-bar::before {
+    background: linear-gradient(to top, rgba(27, 27, 31, 0.15), rgba(22, 22, 24, 0.08));
+    opacity: 0.2;
+  }
+
   /* Glass Card - Soft Glow Shadow */
   .glass-card {
     background: rgba(255, 255, 255, 0.6);
@@ -539,20 +700,32 @@ All colors MUST be HSL.
 
   /* ========================================
      CyberGlow Pro - Hero Positioning
-     Logo first, then title - Logo enlarged, title reduced
+     Title first, then logo - Logo enlarged, title reduced
      ======================================== */
 
-/* Hero badge - lowered to show full border, almost touching top bar */
+  /* Hero badge - almost touching top bar with slight offset */
   section .max-w-4xl > .inline-flex:first-child {
     order: 0;
-    margin-top: 10px !important;
-  }
+    margin-top: 4px !important;
+    margin-bottom: 8px !important;
   }
 
-  /* Logo - moved to position 1 (after badge, before title) - VERY DOMINANT SIZE */
-  .glow-logo {
+  /* Title - moved to position 1 (after badge, before logo) - 50% REDUCTION */
+  .hero-title {
     order: 1;
-    margin: 8px auto 16px auto;
+    transform: translateY(0);
+    font-size: clamp(14px, 2.5vh, 30px) !important;
+    line-height: 1.3 !important;
+    text-align: center;
+    margin-top: 8px !important;
+    margin-bottom: 12px !important;
+    font-weight: 600;
+  }
+
+  /* Logo - moved to position 2 (after title) - VERY DOMINANT SIZE */
+  .glow-logo {
+    order: 2;
+    margin: 16px auto 8px auto !important;
     transform: scale(2.2);
   }
 
@@ -560,21 +733,11 @@ All colors MUST be HSL.
     pointer-events: auto;
   }
 
-  /* Title - moved to position 2 (after logo) - 50% REDUCTION WITH !important */
-  .hero-title {
-    order: 2;
-    transform: translateY(0);
-    font-size: clamp(14px, 2.5vh, 30px) !important;
-    line-height: 1.3 !important;
-    text-align: center;
-    margin-top: 12px;
-    font-weight: 600;
-  }
-
-  /* Subtitle - position 3 - raised 20% higher */
+  /* Subtitle - position 3 - tight spacing */
   .hero-subtitle {
     order: 3;
-    margin-top: 4.8px;
+    margin-top: 2px !important;
+    margin-bottom: 6px !important;
     font-size: clamp(8px, 2vw, 11px);
     text-align: center;
     max-width: 86%;
@@ -582,16 +745,18 @@ All colors MUST be HSL.
     margin-right: auto;
   }
 
-/* CTA Buttons - position 4 - raised 20% higher */
+  /* CTA Buttons - position 4 - tight spacing */
   section .max-w-4xl > .flex.flex-col {
     order: 4;
-    margin-top: -9.6px !important;
+    margin-top: 4px !important;
+    margin-bottom: 8px !important;
     gap: clamp(0.5rem, 1.2vh, 0.875rem) !important;
   }
 
-  /* Features carousel (mobile) - position 5 - raised 20% higher */
+  /* Features carousel (mobile) - position 5 - tight spacing */
   section .max-w-4xl > .md\:hidden {
     order: 5;
+    margin-top: 4px !important;
     margin-bottom: 4.14rem !important;
   }
 

@@ -6,7 +6,7 @@
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
-export type ThemeMode = 'blue-light' | 'blue-dark' | 'pastel-light' | 'pastel-dark';
+export type ThemeMode = 'blue-light' | 'blue-dark' | 'pastel-light' | 'pastel-dark' | 'coral-light' | 'coral-dark';
 
 interface ThemeContextType {
   theme: ThemeMode;
@@ -24,7 +24,7 @@ const applyTheme = (theme: ThemeMode) => {
   const root = document.documentElement;
 
   // Remove all theme classes first
-  root.classList.remove('dark', 'theme-pastel-light', 'theme-pastel-dark');
+  root.classList.remove('dark', 'theme-pastel-light', 'theme-pastel-dark', 'theme-coral-light', 'theme-coral-dark');
 
   // Apply appropriate class
   switch (theme) {
@@ -36,6 +36,12 @@ const applyTheme = (theme: ThemeMode) => {
       break;
     case 'pastel-dark':
       root.classList.add('theme-pastel-dark');
+      break;
+    case 'coral-light':
+      root.classList.add('theme-coral-light');
+      break;
+    case 'coral-dark':
+      root.classList.add('theme-coral-dark');
       break;
     case 'blue-light':
     default:
@@ -50,7 +56,9 @@ const applyTheme = (theme: ThemeMode) => {
       'blue-light': '#F8F9FF',
       'blue-dark': '#0D0E14',
       'pastel-light': '#FFF7FA',
-      'pastel-dark': '#14141A'
+      'pastel-dark': '#14141A',
+      'coral-light': '#FFF8F6',
+      'coral-dark': '#141417'
     };
     metaThemeColor.setAttribute('content', colors[theme]);
   }
@@ -63,7 +71,7 @@ interface ThemeProviderProps {
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   children,
-  defaultTheme = 'pastel-light',
+  defaultTheme = 'coral-light',
 }) => {
   // Initialize theme from localStorage or default
   const [theme, setThemeState] = useState<ThemeMode>(() => {
@@ -79,7 +87,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     if (stored === 'dark') return 'pastel-dark';
 
     // Validate stored value is a valid ThemeMode
-    const validThemes: ThemeMode[] = ['blue-light', 'blue-dark', 'pastel-light', 'pastel-dark'];
+    const validThemes: ThemeMode[] = ['blue-light', 'blue-dark', 'pastel-light', 'pastel-dark', 'coral-light', 'coral-dark'];
     if (validThemes.includes(stored as ThemeMode)) {
       return stored as ThemeMode;
     }
