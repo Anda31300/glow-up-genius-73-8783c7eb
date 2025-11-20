@@ -29,7 +29,7 @@ const App = () => {
 
   return (
   <GlobalErrorBoundary>
-    <ThemeProvider defaultTheme="pastel-light">
+    <ThemeProvider defaultTheme="coral-light">
       <div className="min-h-screen relative">
         <PlasmaBackground />
         
