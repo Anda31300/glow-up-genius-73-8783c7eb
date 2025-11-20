@@ -11,7 +11,7 @@ La variable d'environnement `GOOGLE_AI_API_KEY` n'est **PAS configurée** dans l
 ### Étape 1 : Accéder aux Secrets Supabase
 1. Allez sur votre Dashboard Supabase :
    ```
-   https://supabase.com/dashboard/project/ckqnnzdwjujgiotknmsg/settings/functions
+   https://supabase.com/dashboard/project/ebinwihfwaleyhifoocz/settings/functions
    ```
 
 2. Cliquez sur **"Secrets"** dans le menu latéral gauche
@@ -43,7 +43,7 @@ Si vous voulez vérifier que la clé est bien configurée :
 
 ### Option 1 : Via les logs Supabase
 ```
-https://supabase.com/dashboard/project/ckqnnzdwjujgiotknmsg/logs/edge-functions
+https://supabase.com/dashboard/project/ebinwihfwaleyhifoocz/logs/edge-functions
 ```
 - Cherchez les logs de `enhance-image`
 - Vous devriez voir : `[googleAIClient] callGeminiImageGeneration - Using gemini-2.5-flash-image via SDK`
@@ -52,7 +52,7 @@ https://supabase.com/dashboard/project/ckqnnzdwjujgiotknmsg/logs/edge-functions
 ### Option 2 : Via curl (avancé)
 ```bash
 curl -X POST \
-  https://ckqnnzdwjujgiotknmsg.supabase.co/functions/v1/enhance-image \
+  https://ebinwihfwaleyhifoocz.supabase.co/functions/v1/enhance-image \
   -H "Authorization: Bearer YOUR_ANON_KEY" \
   -H "Content-Type: application/json" \
   -d '{
