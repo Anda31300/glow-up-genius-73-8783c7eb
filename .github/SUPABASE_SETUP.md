@@ -4,7 +4,7 @@ Ce guide explique comment configurer le déploiement automatique des Edge Functi
 
 ## 📋 Prérequis
 
-- Un projet Supabase actif (ID: `ckqnnzdwjujgiotknmsg`)
+- Un projet Supabase actif (ID: `ebinwihfwaleyhifoocz`)
 - Un compte GitHub avec accès au repository
 
 ---
@@ -30,7 +30,7 @@ Ce guide explique comment configurer le déploiement automatique des Edge Functi
 
 ### Secret 2 : SUPABASE_PROJECT_REF
 - **Nom** : `SUPABASE_PROJECT_REF`
-- **Valeur** : `ckqnnzdwjujgiotknmsg`
+- **Valeur** : `ebinwihfwaleyhifoocz`
 
 ---
 
@@ -38,7 +38,7 @@ Ce guide explique comment configurer le déploiement automatique des Edge Functi
 
 1. Allez sur votre Dashboard Supabase :
    ```
-   https://supabase.com/dashboard/project/ckqnnzdwjujgiotknmsg/settings/functions
+   https://supabase.com/dashboard/project/ebinwihfwaleyhifoocz/settings/functions
    ```
 
 2. Cliquez sur **"Secrets"** dans le menu latéral
@@ -70,7 +70,7 @@ Vous pouvez aussi déclencher un déploiement manuel :
 
 Après le déploiement, vérifiez que vos fonctions sont actives :
 
-1. Allez sur https://supabase.com/dashboard/project/ckqnnzdwjujgiotknmsg/functions
+1. Allez sur https://supabase.com/dashboard/project/ebinwihfwaleyhifoocz/functions
 
 2. Vous devriez voir toutes vos fonctions listées :
    - `analyze-image`
@@ -86,7 +86,7 @@ Après le déploiement, vérifiez que vos fonctions sont actives :
 3. Testez une fonction :
    ```bash
    curl -X POST \
-     https://ckqnnzdwjujgiotknmsg.supabase.co/functions/v1/enhance-image \
+     https://ebinwihfwaleyhifoocz.supabase.co/functions/v1/enhance-image \
      -H "Authorization: Bearer YOUR_ANON_KEY" \
      -H "Content-Type: application/json" \
      -d '{"imageBase64": "..."}'
@@ -98,7 +98,7 @@ Après le déploiement, vérifiez que vos fonctions sont actives :
 
 Pour voir les logs des fonctions :
 ```
-https://supabase.com/dashboard/project/ckqnnzdwjujgiotknmsg/logs/edge-functions
+https://supabase.com/dashboard/project/ebinwihfwaleyhifoocz/logs/edge-functions
 ```
 
 ---
