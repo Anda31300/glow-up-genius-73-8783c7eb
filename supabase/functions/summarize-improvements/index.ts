@@ -87,7 +87,7 @@ Provide NO other text than this exact format.`;
     // Call Google AI directly
     console.log("Calling Google AI to summarize improvements...");
 
-    const { callGeminiVision } = await import("./_shared/googleAIClient.ts");
+    const { callGeminiVision } = await import("../_shared/googleAIClient.ts");
     
     // Build full prompt with both images context
     const fullPrompt = `${systemPrompt}\n\nImage originale: [see below]\nImage améliorée: [see below]\n\n${userPrompt}`;
