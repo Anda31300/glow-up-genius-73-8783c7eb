@@ -182,7 +182,7 @@ export async function callGeminiImageGeneration(
       throw new Error("No image data returned from Gemini API");
     }
 
-    const mimeType = imagePart.inlineData.mimeType || "image/jpeg";
+    const mimeType = imagePart.inlineData?.mimeType || "image/jpeg";
     console.log(`[googleAIClient] ✅ SUCCESS - Image extracted (${imageData.length} chars, ${mimeType})`);
     return `data:${mimeType};base64,${imageData}`;
 
