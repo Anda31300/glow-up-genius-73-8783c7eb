@@ -29,33 +29,39 @@ const App = () => {
 
   return (
   <GlobalErrorBoundary>
-    <ThemeProvider defaultTheme="coral-light">
-      <PlasmaBackground />
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <MaintenanceBanner show={!backendUp} />
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/upload" element={<Upload />} />
-              <Route path="/history" element={<History />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/plans" element={<Plans />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/admin" element={<Admin />} />
-              <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
-              <Route path="/admin/scoring" element={<AdminScoringDiagnostics />} />
-              <Route path="/before-after" element={<BeforeAfter />} />
-              <Route path="/enhance/:id" element={<Enhance />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-      </QueryClientProvider>
+    <ThemeProvider defaultTheme="pastel-light">
+      <div className="min-h-screen relative">
+        <PlasmaBackground />
+        
+        {/* Mobile viewport container - constrains app to 480px on desktop */}
+        <div className="mx-auto max-w-[480px] relative z-10 mobile-viewport-container">
+          <QueryClientProvider client={queryClient}>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <MaintenanceBanner show={!backendUp} />
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/upload" element={<Upload />} />
+                  <Route path="/history" element={<History />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/plans" element={<Plans />} />
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
+                  <Route path="/admin/scoring" element={<AdminScoringDiagnostics />} />
+                  <Route path="/before-after" element={<BeforeAfter />} />
+                  <Route path="/enhance/:id" element={<Enhance />} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </BrowserRouter>
+            </TooltipProvider>
+          </QueryClientProvider>
+        </div>
+      </div>
     </ThemeProvider>
   </GlobalErrorBoundary>
   );
