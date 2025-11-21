@@ -78,7 +78,7 @@ const HeroSection = () => {
         </div>
 
         {/* Features - Interactive Carousel (Mobile) */}
-        <div className="md:hidden w-full max-w-full overflow-hidden hero-carousel-wrapper">
+        <div className="w-full max-w-full overflow-hidden hero-carousel-wrapper">
           <Carousel
             setApi={setApi}
             opts={{
@@ -157,7 +157,7 @@ const HeroSection = () => {
         </div>
 
         {/* Process Steps - Hidden on mobile */}
-        <div className="hidden md:flex items-center justify-center gap-2 text-xs text-muted-foreground mt-6 flex-wrap">
+        <div className="hidden">
           <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">1. {t('hero.steps.upload')}</span>
           <ArrowRight className="w-3 h-3" />
           <span className="bg-primary/10 px-2 py-1 rounded whitespace-nowrap">2. {t('hero.steps.analyze')}</span>
@@ -170,7 +170,7 @@ const HeroSection = () => {
         </div>
 
         {/* Features grid - Hidden on mobile */}
-        <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+        <div className="hidden">
           {[
             {
               icon: Sparkles,

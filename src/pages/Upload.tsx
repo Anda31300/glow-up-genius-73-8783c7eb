@@ -874,7 +874,7 @@ const Upload = () => {
             </div>
             
             {/* Drawer pour CategorySelector sur mobile */}
-            <div className="block md:hidden">
+            <div className="block">
               <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
                 <DrawerTrigger asChild>
                   <Button 
@@ -902,7 +902,7 @@ const Upload = () => {
             </div>
             
             {/* CategorySelector normal sur desktop */}
-            <div className="hidden md:block">
+            <div className="hidden">
               <CategorySelector onSelect={handleCategorySelect} />
             </div>
           </div>
