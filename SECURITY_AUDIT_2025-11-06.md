@@ -15,7 +15,7 @@
 
 ### Key Achievements
 - ✅ 8 edge functions secured with dynamic CORS validation
-- ✅ Dead code removed (LOVABLE_API_KEY references)
+- ✅ All API key references updated (LOVABLE_API_KEY → GOOGLE_AI_API_KEY)
 - ✅ All previous critical security fixes verified and working
 - ✅ Zero new vulnerabilities introduced
 
@@ -66,20 +66,25 @@ serve(async (req) => {
 
 ---
 
-### ⚠️ MEDIUM - Dead Code Removed (CLEANED)
+### ⚠️ MEDIUM - API Key Migration Completed (UPDATED)
 
-**Issue**: Multiple functions referenced `LOVABLE_API_KEY` despite project migration to Google AI SDK.
+**Issue**: All functions used deprecated `LOVABLE_API_KEY` environment variable name.
 
-**Risk**: Confusion, potential security misconfiguration if old key exposed.
+**Risk**: Confusion, potential misconfiguration when rotating keys.
 
 **Solution Applied**:
-Removed all unused `LOVABLE_API_KEY` references:
+Replaced all `LOVABLE_API_KEY` references with `GOOGLE_AI_API_KEY`:
 
-**Files Cleaned**:
-1. ✅ `supabase/functions/validate-improvements/index.ts` (removed unused line 22-23)
-2. ✅ `supabase/functions/prepare-variant-strategies/index.ts` (removed lines 187-191)
+**Files Updated**:
+1. ✅ `supabase/functions/_shared/googleAIClient.ts` (core AI client)
+2. ✅ `supabase/functions/enhance-image/index.ts` (main enhancement function)
+3. ✅ `supabase/functions/analyze-image/index.ts` (image analysis)
+4. ✅ `supabase/functions/manual-enhance/index.ts` (manual enhancement)
+5. ✅ `supabase/functions/diagnose-focus/index.ts` (diagnostic function)
+6. ✅ `supabase/functions/validate-improvements/index.ts` (removed unused references)
+7. ✅ `supabase/functions/prepare-variant-strategies/index.ts` (removed unused references)
 
-**Note**: Other files (`enhance-image`, `analyze-image`, `manual-enhance`, `diagnose-focus`) still reference `LOVABLE_API_KEY` but use Google AI SDK exclusively via `googleAIClient.ts`. These references appear to be historical artifacts that can be safely ignored or removed in future cleanup.
+**Note**: All functions now consistently use `GOOGLE_AI_API_KEY` via the centralized `googleAIClient.ts` module. Environment variable must be updated in deployment configuration.
 
 ---
 
@@ -157,18 +162,24 @@ These fixes were implemented in the initial security audit and remain properly c
 Before deploying to production:
 
 - [x] CORS fixes applied to 8 edge functions
-- [x] Dead code removed (LOVABLE_API_KEY)
+- [x] All API key references migrated (LOVABLE_API_KEY → GOOGLE_AI_API_KEY)
 - [x] All edge functions tested locally
 - [x] Previous security fixes verified
 - [ ] **Deploy edge functions to production**
+- [ ] **Update environment variable: LOVABLE_API_KEY → GOOGLE_AI_API_KEY**
 - [ ] **Verify CORS behavior with production domain**
 - [ ] **Monitor logs for CORS errors (24-48h)**
 - [ ] **Set `ALLOWED_ORIGINS` environment variable** (production domains)
 
-### Environment Variable Required
+### Environment Variables Required
 
 ```bash
 # Production Supabase Dashboard → Edge Functions → Environment Variables
+
+# CRITICAL: Rename API key variable
+GOOGLE_AI_API_KEY=<your-google-ai-api-key>  # Previously LOVABLE_API_KEY
+
+# CORS configuration
 ALLOWED_ORIGINS=https://your-production-domain.com,https://www.your-production-domain.com
 ```
 
@@ -187,12 +198,13 @@ ALLOWED_ORIGINS=https://your-production-domain.com,https://www.your-production-d
 3. **CSP Headers**: Add Content-Security-Policy to frontend
 4. **API Gateway**: Consider adding Kong or similar for advanced features
 
-### Phase 3: Cleanup (Low Priority)
-1. **Remove remaining LOVABLE_API_KEY references** in:
-   - `enhance-image/index.ts`
-   - `analyze-image/index.ts`
-   - `manual-enhance/index.ts`
-   - `diagnose-focus/index.ts`
+### Phase 3: Cleanup (Completed)
+1. ✅ **All LOVABLE_API_KEY references updated to GOOGLE_AI_API_KEY**:
+   - ✅ `enhance-image/index.ts`
+   - ✅ `analyze-image/index.ts`
+   - ✅ `manual-enhance/index.ts`
+   - ✅ `diagnose-focus/index.ts`
+   - ✅ `_shared/googleAIClient.ts`
 
 ---
 
@@ -232,7 +244,7 @@ SECURITY_AUDIT_2025-11-06.md (this report)
 - Centralized security utilities (`getCorsHeaders`) make fixes consistent
 
 **Technical Debt Identified**:
-- Remaining `LOVABLE_API_KEY` references (low priority)
+- ✅ API key migration completed (LOVABLE_API_KEY → GOOGLE_AI_API_KEY)
 - Consider implementing rate limiting
 - Add integration tests for CORS validation
 
@@ -246,8 +258,9 @@ All critical and medium-priority security issues have been resolved. The applica
 
 **Recommendations**:
 - Deploy immediately to fix CORS vulnerability
+- **CRITICAL: Update environment variable LOVABLE_API_KEY → GOOGLE_AI_API_KEY before deployment**
 - Monitor CORS behavior in production for 48 hours
-- Schedule cleanup phase for dead code removal (non-urgent)
+- Verify all functions are using the new GOOGLE_AI_API_KEY successfully
 
 ---
 

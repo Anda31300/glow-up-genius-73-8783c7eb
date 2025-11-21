@@ -300,9 +300,9 @@ serve(async (req) => {
       ];
     }
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY not configured');
+    const GOOGLE_AI_API_KEY = Deno.env.get('GOOGLE_AI_API_KEY');
+    if (!GOOGLE_AI_API_KEY) {
+      throw new Error('GOOGLE_AI_API_KEY not configured');
     }
 
     // ✅ PHASE 1: CORRECTION CRITIQUE - Utiliser scoringMode directement
@@ -709,7 +709,7 @@ serve(async (req) => {
               adaptiveGoals,
               contextWeights,
               historyData.enhancement_mode || intensityMode, // P1: Propagate mode
-              LOVABLE_API_KEY,
+              GOOGLE_AI_API_KEY,
               language || 'fr',
               storedCategory,
               storedSubCategory,
@@ -723,7 +723,7 @@ serve(async (req) => {
               adaptiveGoals,
               contextWeights,
               isBreakthroughMode || false,
-              LOVABLE_API_KEY,
+              GOOGLE_AI_API_KEY,
               language || 'fr'
             );
           }
