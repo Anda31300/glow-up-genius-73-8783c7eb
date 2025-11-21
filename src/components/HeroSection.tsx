@@ -32,12 +32,12 @@ const HeroSection = () => {
   }, [api]);
   
   return (
-    <section className="relative flex flex-col items-center justify-center px-4 h-[calc(100dvh-73px)] max-h-[calc(100dvh-73px)] overflow-hidden safe-area-bottom">
+    <section className="relative flex flex-col items-center px-4 pt-6 pb-24 min-h-[calc(100dvh-72px)] safe-area-bottom">
       {/* Animated circles - Reduced blur for better performance */}
       <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl animate-float" />
       <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl animate-float" style={{ animationDelay: "1s" }} />
 
-      <div className="relative z-10 max-w-4xl mx-auto text-center w-full overflow-x-hidden h-full" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly' }}>
+      <div className="relative z-10 max-w-4xl mx-auto text-center w-full overflow-x-hidden flex flex-col justify-between flex-1">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-primary/10 border border-primary/20 rounded-full mx-auto">
           <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary" />
           <span className="text-xs sm:text-sm font-medium text-primary">{t('hero.badge')}</span>
