@@ -792,9 +792,9 @@ Respond in ${language || 'English'} with a JSON object:
   "advice": "1. Pour améliorer la qualité technique, utiliser un éclairage plus doux.\n2. Réduire les ombres marquées sous le sujet avec un réflecteur.\n3. Recentrer légèrement la composition selon la règle des tiers."
 }`;
 
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY not configured');
+    const GOOGLE_AI_API_KEY = Deno.env.get('GOOGLE_AI_API_KEY');
+    if (!GOOGLE_AI_API_KEY) {
+      throw new Error('GOOGLE_AI_API_KEY not configured');
     }
 
     // Call Google AI directly

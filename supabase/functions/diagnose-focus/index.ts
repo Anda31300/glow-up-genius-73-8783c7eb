@@ -290,7 +290,7 @@ serve(async (req) => {
     const apikeyHeader = req.headers.get('apikey');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const lovableApiKey = Deno.env.get('LOVABLE_API_KEY')!;
+    const googleAIApiKey = Deno.env.get('GOOGLE_AI_API_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     let user: any = null;

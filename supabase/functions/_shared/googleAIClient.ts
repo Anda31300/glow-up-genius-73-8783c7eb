@@ -1,15 +1,15 @@
 /**
  * LOVABLE AI CLIENT
- * 
+ *
  * Centralized helper for Lovable AI Gateway calls.
  * Provides access to Google Gemini and OpenAI models without managing API keys.
- * LOVABLE_API_KEY is automatically provided by the platform.
+ * GOOGLE_AI_API_KEY is automatically provided by the platform.
  */
 
-const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+const GOOGLE_AI_API_KEY = Deno.env.get("GOOGLE_AI_API_KEY");
 
-if (!LOVABLE_API_KEY) {
-  console.error("[lovableAIClient] LOVABLE_API_KEY not configured - AI calls will fail");
+if (!GOOGLE_AI_API_KEY) {
+  console.error("[lovableAIClient] GOOGLE_AI_API_KEY not configured - AI calls will fail");
 }
 
 const AI_GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
@@ -24,18 +24,18 @@ export async function callGeminiText(
   userPrompt: string,
   options: { temperature?: number; model?: string } = {}
 ): Promise<string> {
-  if (!LOVABLE_API_KEY) {
-    throw new Error("LOVABLE_API_KEY is required for text generation");
+  if (!GOOGLE_AI_API_KEY) {
+    throw new Error("GOOGLE_AI_API_KEY is required for text generation");
   }
 
   const model = options.model || "google/gemini-2.5-flash";
   console.log(`[lovableAIClient] callGeminiText - Using model: ${model}`);
-  
+
   try {
     const response = await fetch(AI_GATEWAY_URL, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+        "Authorization": `Bearer ${GOOGLE_AI_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -87,8 +87,8 @@ export async function callGeminiVision(
   imageBase64: string,
   options: { temperature?: number } = {}
 ): Promise<string> {
-  if (!LOVABLE_API_KEY) {
-    throw new Error("LOVABLE_API_KEY is required for vision analysis");
+  if (!GOOGLE_AI_API_KEY) {
+    throw new Error("GOOGLE_AI_API_KEY is required for vision analysis");
   }
 
   console.log("[lovableAIClient] callGeminiVision - Using google/gemini-2.5-pro");
@@ -100,7 +100,7 @@ export async function callGeminiVision(
     const response = await fetch(AI_GATEWAY_URL, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+        "Authorization": `Bearer ${GOOGLE_AI_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -191,14 +191,14 @@ export async function* streamGeminiText(
   userPrompt: string,
   options: { temperature?: number } = {}
 ): AsyncGenerator<string> {
-  if (!LOVABLE_API_KEY) {
-    throw new Error("LOVABLE_API_KEY is required for streaming text generation");
+  if (!GOOGLE_AI_API_KEY) {
+    throw new Error("GOOGLE_AI_API_KEY is required for streaming text generation");
   }
-  
+
   const response = await fetch(AI_GATEWAY_URL, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+      "Authorization": `Bearer ${GOOGLE_AI_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
