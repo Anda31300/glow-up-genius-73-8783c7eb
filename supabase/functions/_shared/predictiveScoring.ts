@@ -28,8 +28,7 @@ export interface PredictionContext {
  * Prédit le gain de score pour une stratégie donnée
  */
 export async function predictScoreGain(
-  context: PredictionContext,
-  lovableApiKey: string
+  context: PredictionContext
 ): Promise<ScorePrediction> {
   try {
     const systemPrompt = buildPredictionSystemPrompt();

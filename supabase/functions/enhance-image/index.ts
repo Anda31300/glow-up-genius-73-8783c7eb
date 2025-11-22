@@ -592,7 +592,7 @@ serve(async (req) => {
                 intensityMode: enhancementMode || 'balanced',
                 strategy,
                 iterationCount: iterationCount || 0,
-              }, LOVABLE_API_KEY!);
+              });
               prediction.strategyIndex = idx;
               return prediction;
             });
