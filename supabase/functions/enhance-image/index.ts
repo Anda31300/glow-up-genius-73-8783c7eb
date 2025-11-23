@@ -25,6 +25,8 @@ const CREDITS_PER_ENHANCEMENT = 10;
 const MAX_IMAGE_SIZE_MB = 15;
 
 serve(async (req) => {
+  console.log("DEPLOYMENT_FORCE_V2 - Fix Applied: " + new Date().toISOString());
+
   const corsHeaders = getCorsHeaders(req);
 
   if (req.method === 'OPTIONS') {

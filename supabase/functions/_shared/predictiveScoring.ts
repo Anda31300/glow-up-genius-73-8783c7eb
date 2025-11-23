@@ -7,6 +7,8 @@
  * 🔄 DEPLOY TIMESTAMP: 1763914367 - CRITICAL FIX: Guard clause for undefined weightDistribution
  */
 
+console.log("DEPLOYMENT_FORCE_V2 - predictiveScoring Fix Applied: " + new Date().toISOString());
+
 export interface ScorePrediction {
   strategyIndex: number;
   predictedGain: number;
