@@ -156,8 +156,9 @@ export async function callGeminiImageGeneration(
       input.image = imageBase64;
     }
 
-    // Créer la prédiction avec Nano Banana Pro (modèle officiel)
+    // Créer la prédiction avec Nano Banana (modèle officiel)
     console.log("[googleAIClient] Creating prediction with Replicate (official model)...");
+    console.log("[googleAIClient] Testing with 'google/nano-banana' model name...");
     const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
       method: "POST",
       headers: {
@@ -165,7 +166,7 @@ export async function callGeminiImageGeneration(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/nano-banana-pro",
+        model: "google/nano-banana",
         input: input
       })
     });
