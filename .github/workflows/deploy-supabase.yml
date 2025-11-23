@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - claude/fix-gemini-null-check-01PUD1tFZT47LiFYTGMLJFSW
+      - claude/fix-image-generation-error-0144YKZKPEygCsRFuxPoqZWd
     paths:
       - 'supabase/functions/**'
   workflow_dispatch:
