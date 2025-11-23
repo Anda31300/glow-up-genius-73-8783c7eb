@@ -146,28 +146,36 @@ export async function callGeminiImageGeneration(
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
 
   try {
-    // Préparer l'input pour Nano Banana Pro
+    // ✅ FIX: Préparer l'input pour Nano Banana avec output_format explicite
     const input: any = {
       prompt: prompt,
+      output_format: "png",  // ✅ FIX 1: Spécifier le format de sortie
     };
 
-    // Si image source fournie (pour l'édition image-to-image)
+    // ✅ FIX: Si image source fournie, vérifier le format data URL
     if (imageBase64) {
-      input.image = imageBase64;
+      // ✅ FIX 2: Ensure proper data URL format
+      if (imageBase64.startsWith('data:')) {
+        input.image = imageBase64;
+      } else {
+        // Assume it's base64 encoded, add data URL prefix
+        input.image = `data:image/png;base64,${imageBase64}`;
+      }
+      console.log("[googleAIClient] Input image format:", input.image.substring(0, 50) + '...');
     }
 
-    // Créer la prédiction avec Nano Banana (modèle officiel)
-    console.log("[googleAIClient] Creating prediction with Replicate (official model)...");
-    console.log("[googleAIClient] Testing with 'google/nano-banana' model name...");
-    const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
+    // ✅ FIX 3: Utiliser l'endpoint correct pour modèles officiels
+    // Official models use: /v1/models/{owner}/{name}/predictions
+    // Community models use: /v1/predictions with version parameter
+    console.log("[googleAIClient] Creating prediction with Replicate (official model endpoint)...");
+    const createResponse = await fetch("https://api.replicate.com/v1/models/google/nano-banana/predictions", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${REPLICATE_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/nano-banana",
-        input: input
+        input: input  // ✅ FIX: No "model" field needed when using model-specific endpoint
       })
     });
 

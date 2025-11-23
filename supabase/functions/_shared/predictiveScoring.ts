@@ -98,6 +98,19 @@ function buildPredictionUserPrompt(context: PredictionContext): string {
     .map((a: any) => `- ${a.label || a.aspect} (intensity: ${(a.intensity * 100).toFixed(0)}%)`)
     .join('\n') || 'No aspects defined';
 
+  // ✅ FIX: Handle missing weightDistribution with defensive defaults
+  const weightDist = context.strategy.weightDistribution || {
+    preservation: 0.30,
+    aesthetic: 0.35,
+    technical: 0.25,
+    theme: 0.10
+  };
+
+  // ✅ FIX: Log warning if weightDistribution was missing
+  if (!context.strategy.weightDistribution) {
+    console.warn('[predictiveScoring] Strategy missing weightDistribution, using defaults');
+  }
+
   return `CONTEXTE IMAGE:
 - Catégorie: ${context.category} / ${context.subCategory}
 - Score actuel: ${context.currentScore.toFixed(2)} / 10
@@ -112,12 +125,12 @@ Aspects principaux (Priority 1):
 ${aspectsList}
 
 Distribution des poids:
-- Preservation: ${(context.strategy.weightDistribution.preservation * 100).toFixed(0)}%
-- Aesthetic: ${(context.strategy.weightDistribution.aesthetic * 100).toFixed(0)}%
-- Technical: ${(context.strategy.weightDistribution.technical * 100).toFixed(0)}%
-- Theme: ${(context.strategy.weightDistribution.theme * 100).toFixed(0)}%
+- Preservation: ${(weightDist.preservation * 100).toFixed(0)}%
+- Aesthetic: ${(weightDist.aesthetic * 100).toFixed(0)}%
+- Technical: ${(weightDist.technical * 100).toFixed(0)}%
+- Theme: ${(weightDist.theme * 100).toFixed(0)}%
 
-Intensité globale: ${context.strategy.globalIntensityLevel}/100
+Intensité globale: ${context.strategy.globalIntensityLevel || 50}/100
 
 QUESTION: Quel gain de score cette stratégie produira-t-elle ? (JSON uniquement)`;
 }
