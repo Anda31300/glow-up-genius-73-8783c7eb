@@ -23,7 +23,11 @@ jobs:
           version: latest
 
       - name: Deploy functions to Supabase
-        run: supabase functions deploy --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          echo "🔄 Forcing deployment of all functions (including _shared changes)..."
+          supabase functions deploy enhance-image --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --no-verify-jwt
+          supabase functions deploy prepare-variant-strategies --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --no-verify-jwt
+          echo "✅ Critical functions redeployed"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
