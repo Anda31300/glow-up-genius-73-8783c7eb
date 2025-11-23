@@ -408,8 +408,11 @@ serve(async (req) => {
       } else {
         console.log('[enhance-image] ⚠️ No precomputed strategies, calling prepare-variant-strategies internally...');
         try {
-          // Call prepare-variant-strategies internally to get structured strategies
+          // ✅ FIX: Call prepare-variant-strategies with auth header to avoid 401 error
           const prepareResponse = await supabase.functions.invoke('prepare-variant-strategies', {
+            headers: {
+              Authorization: authHeader || '',
+            },
             body: {
               historyId,
               category: storedCategory,
@@ -417,7 +420,8 @@ serve(async (req) => {
               derivatives,
               enhancementMode,
               scoringMode,  // ✅ PHASE 1: Passer scoringMode
-              language
+              language,
+              iterationCount  // ✅ FIX: Also pass iterationCount
             }
           });
 

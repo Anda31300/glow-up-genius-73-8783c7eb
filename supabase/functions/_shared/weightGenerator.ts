@@ -260,7 +260,7 @@ function applyModulations(
   derivative?: string
 ): ContextualWeights {
   const modulated = { ...baseWeights };
-  
+
   // Apply subcategory modulation
   if (subCategory && SUBCATEGORY_MODULATIONS[subCategory]) {
     const subMod = SUBCATEGORY_MODULATIONS[subCategory];
@@ -269,7 +269,7 @@ function applyModulations(
     if (subMod.technical !== undefined) modulated.technical += subMod.technical;
     if (subMod.theme !== undefined) modulated.theme += subMod.theme;
   }
-  
+
   // Apply derivative modulation
   if (derivative && DERIVATIVE_MODULATIONS[derivative]) {
     const derivMod = DERIVATIVE_MODULATIONS[derivative];
@@ -278,9 +278,23 @@ function applyModulations(
     if (derivMod.technical !== undefined) modulated.technical += derivMod.technical;
     if (derivMod.theme !== undefined) modulated.theme += derivMod.theme;
   }
-  
+
+  // ✅ FIX: Clamp negative values to 0 BEFORE normalization
+  // This prevents negative weights when modulations push values below zero
+  modulated.preservation = Math.max(0, modulated.preservation);
+  modulated.aesthetic = Math.max(0, modulated.aesthetic);
+  modulated.technical = Math.max(0, modulated.technical);
+  modulated.theme = Math.max(0, modulated.theme);
+
   // Normalize to ensure sum = 1.0
   const sum = modulated.preservation + modulated.aesthetic + modulated.technical + modulated.theme;
+
+  // ✅ FIX: Safety check - if all weights were negative, return defaults
+  if (sum === 0) {
+    console.error('[weightGenerator] ⚠️ All weights became negative after modulation, using defaults');
+    return { preservation: 0.30, aesthetic: 0.35, technical: 0.25, theme: 0.10 };
+  }
+
   return {
     preservation: modulated.preservation / sum,
     aesthetic: modulated.aesthetic / sum,
