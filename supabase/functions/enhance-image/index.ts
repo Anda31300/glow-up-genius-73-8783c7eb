@@ -1,6 +1,6 @@
 // 🔧 OPERATIONAL LOG - Enhanced with intelligent fallback 2025-01-09 16:00 UTC
 // Personal Gemini API → Lovable AI Gateway fallback for image generation
-// 🔄 FORCE REDEPLOY: Critical fixes applied (matrix, auth, scoring, image gen)
+// 🔄 DEPLOY TIMESTAMP: 1763914367 - CRITICAL FIX: Auth header forwarding to prepare-variant-strategies
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";

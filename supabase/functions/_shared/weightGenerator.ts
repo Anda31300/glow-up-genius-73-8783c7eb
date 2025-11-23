@@ -1,16 +1,18 @@
 /**
  * WEIGHT GENERATOR - Phase 1: 2D Matrix System
- * 
+ *
  * This file generates a 2D matrix of contextual weights for all combinations of:
  * - Category (7 types: Selfie/Portrait, Couple/Group, Product, Fashion, Pets/Animals, Nature, Food/Beverage)
  * - SubCategory (~33 types)
  * - Derivative (~45 types)
  * - RenderMode (2 types: creative, faithful)
  * - IntensityMode (3 types: subtle, balanced, intense)
- * 
+ *
  * Total entries: ~512 pre-calculated weight profiles
- * 
+ *
  * Scientific rationale: Empirical best practices with planned A/B testing refinement
+ *
+ * 🔄 DEPLOY TIMESTAMP: 1763914367 - CRITICAL FIX: Math.max(0) clamp to prevent negative weights
  */
 
 import { ContextualWeights } from "./contextualWeights.ts";
