@@ -9,6 +9,7 @@
  */
 
 import { generateNaturalPrompt } from './naturalPromptGenerator.ts';
+import { callGeminiImageGeneration } from './googleAIClient.ts';
 
 export interface ImageAdapter {
   name: string;
@@ -73,51 +74,19 @@ export const GEMINI_ADAPTER: ImageAdapter = {
   supportedModes: ['creative', 'faithful'],
   maxImageSize: 20 * 1024 * 1024, // 20MB
   
-  formatPrompt(recipe, context, mode, variantIndex, iterationCount) {
-    // Use existing naturalPromptGenerator
-    return generateNaturalPrompt(recipe, context, mode, variantIndex, iterationCount);
-  },
-  
-  async generateImage(prompt, imageBase64, apiKey, options = {}) {
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash-image-preview',
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: prompt },
-              {
-                type: 'image_url',
-                image_url: { url: imageBase64 }
-              }
-            ]
-          }
-        ],
-        modalities: ['image', 'text'],
-        ...options
-      })
-    });
-    
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
-    }
-    
-    const data = await response.json();
-    const generatedImageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
-    
-    if (!generatedImageUrl) {
-      throw new Error('No image returned from Gemini API');
-    }
-    
-    return generatedImageUrl; // Already in base64 format
-  }
+   formatPrompt(recipe, context, mode, variantIndex, iterationCount) {
+     // Use existing naturalPromptGenerator
+     return generateNaturalPrompt(recipe, context, mode, variantIndex, iterationCount);
+   },
+   
+   async generateImage(prompt, imageBase64, apiKey, options = {}) {
+     // Image generation now uses our internal Google/Replicate client to avoid Lovable AI gateway.
+     const imageDataUrl = imageBase64.startsWith('data:')
+       ? imageBase64
+       : `data:image/jpeg;base64,${imageBase64}`;
+
+     return await callGeminiImageGeneration(prompt, imageDataUrl);
+   }
 };
 
 /**

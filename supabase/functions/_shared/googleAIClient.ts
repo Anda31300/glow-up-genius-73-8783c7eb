@@ -136,9 +136,13 @@ export async function callGeminiImageGeneration(
   imageBase64?: string
 ): Promise<string> {
   const REPLICATE_API_KEY = Deno.env.get("REPLICATE_API_KEY");
+  const REPLICATE_NANO_BANANA_VERSION = Deno.env.get("REPLICATE_NANO_BANANA_VERSION");
   
   if (!REPLICATE_API_KEY) {
     throw new Error("REPLICATE_API_KEY is required for image generation");
+  }
+  if (!REPLICATE_NANO_BANANA_VERSION) {
+    throw new Error("REPLICATE_NANO_BANANA_VERSION is required for image generation (Replicate model version)");
   }
 
   console.log("[googleAIClient] callGeminiImageGeneration - Using Nano Banana Pro on Replicate");
@@ -169,7 +173,7 @@ export async function callGeminiImageGeneration(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        version: "google/nano-banana-pro:latest",
+        version: REPLICATE_NANO_BANANA_VERSION,
         input: input
       })
     });
