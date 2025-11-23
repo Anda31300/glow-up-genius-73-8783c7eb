@@ -136,16 +136,12 @@ export async function callGeminiImageGeneration(
   imageBase64?: string
 ): Promise<string> {
   const REPLICATE_API_KEY = Deno.env.get("REPLICATE_API_KEY");
-  const REPLICATE_NANO_BANANA_VERSION = Deno.env.get("REPLICATE_NANO_BANANA_VERSION");
-  
+
   if (!REPLICATE_API_KEY) {
     throw new Error("REPLICATE_API_KEY is required for image generation");
   }
-  if (!REPLICATE_NANO_BANANA_VERSION) {
-    throw new Error("REPLICATE_NANO_BANANA_VERSION is required for image generation (Replicate model version)");
-  }
 
-  console.log("[googleAIClient] callGeminiImageGeneration - Using Nano Banana Pro on Replicate");
+  console.log("[googleAIClient] callGeminiImageGeneration - Using Nano Banana Pro (Official Model) on Replicate");
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
 
@@ -153,19 +149,15 @@ export async function callGeminiImageGeneration(
     // Préparer l'input pour Nano Banana Pro
     const input: any = {
       prompt: prompt,
-      num_outputs: 1,
-      guidance_scale: 7.5,
-      num_inference_steps: 28,
     };
 
     // Si image source fournie (pour l'édition image-to-image)
     if (imageBase64) {
       input.image = imageBase64;
-      input.prompt_strength = 0.8; // Contrôle de l'intensité de l'édition
     }
 
-    // Créer la prédiction avec Nano Banana Pro
-    console.log("[googleAIClient] Creating prediction with Replicate...");
+    // Créer la prédiction avec Nano Banana Pro (modèle officiel)
+    console.log("[googleAIClient] Creating prediction with Replicate (official model)...");
     const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
       method: "POST",
       headers: {
@@ -173,7 +165,7 @@ export async function callGeminiImageGeneration(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        version: REPLICATE_NANO_BANANA_VERSION,
+        model: "google/nano-banana-pro",
         input: input
       })
     });
