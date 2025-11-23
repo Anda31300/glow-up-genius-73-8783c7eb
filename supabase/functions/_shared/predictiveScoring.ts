@@ -1,8 +1,10 @@
 /**
  * PREDICTIVE SCORING SYSTEM
- * 
+ *
  * Prédit les gains de score AVANT génération d'image via Gemini
  * pour filtrer/régénérer les stratégies à faible potentiel
+ *
+ * 🔄 DEPLOY TIMESTAMP: 1763914367 - CRITICAL FIX: Guard clause for undefined weightDistribution
  */
 
 export interface ScorePrediction {
