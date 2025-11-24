@@ -362,7 +362,10 @@ export async function callGeminiImageGeneration(
 
   console.log("[googleAIClient] callGeminiImageGeneration - Using gemini-2.0-flash-exp");
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
-  console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
+  console.log(`[googleAIClient] ⚠️ MODE: TEXT-TO-IMAGE ONLY (image-to-image not supported by Gemini 2.0 REST API)`);
+  if (imageBase64) {
+    console.log(`[googleAIClient] ℹ️ Source image provided but will be IGNORED (prompt-based generation only)`);
+  }
 
   // 🚨 RETRY LOGIC with 20s wait for 429 errors
   const MAX_RETRIES = 1; // One retry only
@@ -374,12 +377,13 @@ export async function callGeminiImageGeneration(
         console.log(`[googleAIClient] ⏳ Retry attempt ${attempt}/${MAX_RETRIES} after rate limit...`);
       }
 
-      // Clean base64 data if provided
-      const cleanBase64 = imageBase64
-        ? imageBase64.replace(/^data:image\/[a-z]+;base64,/, "")
-        : null;
+      // 🚨 CRITICAL FIX: Gemini 2.0 Flash Exp does NOT support image-to-image via REST API
+      // It returns 0 candidates when image is provided in the request
+      // SOLUTION: Use pure TEXT-TO-IMAGE generation (no source image in payload)
 
-      // Build the request for gemini-2.0-flash-exp
+      console.log("[googleAIClient] ⚠️ Using TEXT-TO-IMAGE mode (Gemini 2.0 does not support image-to-image via REST API)");
+
+      // Build the request for gemini-2.0-flash-exp (TEXT-TO-IMAGE ONLY)
       const requestBody: any = {
         contents: [
           {
@@ -397,16 +401,8 @@ export async function callGeminiImageGeneration(
         }
       };
 
-      // Add image if provided (for image-to-image enhancement)
-      if (cleanBase64) {
-        requestBody.contents[0].parts.push({
-          inline_data: {
-            mime_type: "image/jpeg",
-            data: cleanBase64
-          }
-        });
-        requestBody.contents[0].parts[0].text = `Enhance this image: ${prompt}`;
-      }
+      // ❌ DO NOT send source image - Gemini 2.0 Flash Exp rejects it (0 candidates)
+      // The prompt should contain all enhancement instructions instead
 
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GOOGLE_API_KEY}`;
 
