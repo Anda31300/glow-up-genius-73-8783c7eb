@@ -11,6 +11,14 @@
   padding-top: max(env(safe-area-inset-top), 0px);
 }
 
+/* Bottom Navigation Bar - Universal positioning rules for all themes */
+.depth-bottom-bar,
+.glass-bottom-bar {
+  height: auto !important;
+  min-height: 64px !important;
+  max-height: none !important;
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
