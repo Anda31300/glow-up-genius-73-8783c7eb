@@ -1,402 +1,197 @@
-/**
- * GOOGLE AI CLIENT FOR SUPABASE (DENO)
- *
- * Direct Google AI API integration
- * Uses GOOGLE_API_KEY for authentication
- *
- * Functions:
- * - callGeminiText: Text-to-text generation (scoring, analysis)
- * - callGemini15ProVision: Image analysis with vision capabilities
- * - callGeminiImageGeneration: Text-to-image generation (NEW)
- */
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { GoogleGenerativeAI } from "https://esm.sh/@google/generative-ai@0.21.0";
+export const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
-const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
-
-if (!GOOGLE_API_KEY) {
-  console.error("[googleAIClient] GOOGLE_API_KEY not configured - AI calls will fail");
-}
-
-const genAI = GOOGLE_API_KEY ? new GoogleGenerativeAI(GOOGLE_API_KEY) : null;
+// Configuration constante
+const GEMINI_FLASH_MODEL = 'gemini-2.0-flash-exp'; // Le seul qui supporte tout actuellement
 
 /**
- * Text-to-text generation using Google Gemini
- * Model: gemini-2.0-flash-exp
- * Used for: analysis, scoring, summaries, validations
+ * Appel générique pour le texte (Scoring, Prompting)
  */
-export async function callGeminiText(
-  systemPrompt: string,
-  userPrompt: string,
-  options: { temperature?: number; model?: string } = {}
-): Promise<string> {
-  if (!genAI) {
-    throw new Error("GOOGLE_API_KEY is required for text generation");
+export async function callGeminiText(prompt: string, systemInstruction?: string): Promise<string> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) throw new Error('GOOGLE_API_KEY is not configured');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
+
+  const payload: any = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.7,
+      maxOutputTokens: 2048,
+    },
+  };
+
+  if (systemInstruction) {
+    payload.systemInstruction = { parts: [{ text: systemInstruction }] };
   }
-
-  const modelName = options.model || "gemini-2.0-flash-exp";
-  console.log(`[googleAIClient] callGeminiText - Using model: ${modelName}`);
 
   try {
-    const model = genAI.getGenerativeModel({
-      model: modelName,
-      systemInstruction: systemPrompt
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     });
-
-    const result = await model.generateContent({
-      contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-      generationConfig: {
-        temperature: options.temperature ?? 0.7,
-      },
-    });
-
-    const response = await result.response;
-    const text = response.text();
-
-    if (!text) {
-      console.error("[googleAIClient] No text in response");
-      throw new Error("No content returned from Google AI");
-    }
-
-    console.log("[googleAIClient] callGeminiText - Success");
-    return text;
-  } catch (error: any) {
-    console.error("[googleAIClient] callGeminiText - Error:", error.message);
-
-    if (error.message?.includes("quota")) {
-      throw new Error("Google AI quota exceeded. Please check your API usage.");
-    }
-    if (error.message?.includes("429")) {
-      throw new Error("Rate limit exceeded. Please try again in a moment.");
-    }
-    throw error;
-  }
-}
-
-/**
- * Image analysis using Google Gemini Vision via REST API
- * Model: gemini-2.0-flash-exp
- * Used for: image analysis before enhancement
- */
-export async function callGemini15ProVision(
-  systemPrompt: string,
-  userPrompt: string,
-  imageBase64: string,
-  options: { temperature?: number } = {}
-): Promise<string> {
-  const API_KEY = Deno.env.get("GOOGLE_API_KEY");
-
-  console.log("[googleAIClient] callGemini15ProVision - START");
-  console.log("[googleAIClient] GOOGLE_API_KEY present:", !!API_KEY);
-
-  if (!API_KEY) {
-    console.error("[googleAIClient] GOOGLE_API_KEY is missing!");
-    throw new Error("GOOGLE_API_KEY is required for vision analysis");
-  }
-
-  console.log("[googleAIClient] Using gemini-2.0-flash-exp via REST API");
-
-  // Clean base64 data
-  const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
-  console.log("[googleAIClient] Base64 image length:", cleanBase64.length, "chars");
-
-  try {
-    const requestBody = {
-      contents: [
-        {
-          role: "user",
-          parts: [
-            { text: `${systemPrompt}\n\n${userPrompt}` },
-            {
-              inline_data: {
-                mime_type: "image/jpeg",
-                data: cleanBase64
-              }
-            }
-          ]
-        }
-      ],
-      generationConfig: {
-        temperature: options.temperature ?? 0.7,
-        maxOutputTokens: 8192
-      }
-    };
-
-    const modelName = "gemini-2.0-flash-exp";
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`;
-    console.log("[googleAIClient] Sending request to Google Gemini...");
-
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody)
-    });
-
-    console.log("[googleAIClient] Response status:", response.status);
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[googleAIClient] Gemini API error (${response.status}):`, errorText);
-
-      if (response.status === 429) {
-        throw new Error("Rate limit exceeded. Please try again in a moment.");
-      }
-      if (response.status === 400) {
-        throw new Error(`Invalid request: ${errorText}`);
-      }
-      if (response.status === 401 || response.status === 403) {
-        throw new Error(`Authentication error: ${errorText}`);
-      }
-      throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
+      const errorData = await response.text();
+      throw new Error(`Gemini API Error ${response.status}: ${errorData}`);
     }
 
-    console.log("[googleAIClient] Response OK, parsing JSON...");
     const data = await response.json();
-
-    // Extract text from response
-    if (!data.candidates || data.candidates.length === 0) {
-      console.error("[googleAIClient] No candidates in response!");
-      throw new Error("No content returned from vision analysis");
-    }
-
-    console.log("[googleAIClient] Found", data.candidates.length, "candidate(s)");
-    const candidate = data.candidates[0];
-
-    // Check finish reason
-    if (candidate.finishReason) {
-      console.log("[googleAIClient] Finish reason:", candidate.finishReason);
-
-      if (candidate.finishReason === "SAFETY") {
-        throw new Error("Content blocked by safety filters");
-      } else if (candidate.finishReason === "RECITATION") {
-        throw new Error("Content blocked due to recitation");
-      }
-    }
-
-    // Extract text from multiple possible paths
-    let text: string | undefined;
-
-    if (candidate.content?.parts?.[0]?.text) {
-      text = candidate.content.parts[0].text;
-    } else if (candidate.text) {
-      text = candidate.text;
-    } else if (candidate.content?.parts && Array.isArray(candidate.content.parts)) {
-      for (const part of candidate.content.parts) {
-        if (part.text) {
-          text = part.text;
-          break;
-        }
-      }
-    }
-
+    
+    // Parsing robuste
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-      console.error("[googleAIClient] No text found in response!");
-      throw new Error("No text content found in vision response");
+      console.warn("Gemini response empty or blocked:", JSON.stringify(data));
+      // Fallback si bloqué
+      if (data.promptFeedback?.blockReason) {
+        throw new Error(`Gemini blocked content: ${data.promptFeedback.blockReason}`);
+      }
+      return "{}"; // Retour vide par sécurité
     }
 
-    console.log("[googleAIClient] callGemini15ProVision - Success");
-    console.log("[googleAIClient] Response text length:", text.length, "chars");
     return text;
-  } catch (error: any) {
-    console.error("[googleAIClient] callGemini15ProVision - Error:", error.message);
-
-    if (error.message?.includes("quota")) {
-      throw new Error("Google AI quota exceeded. Please check your API usage.");
-    }
-    if (error.message?.includes("429")) {
-      throw new Error("Rate limit exceeded. Please try again in a moment.");
-    }
+  } catch (error) {
+    console.error("callGeminiText failed:", error);
     throw error;
   }
 }
 
 /**
- * Image generation using Google Gemini 2.0 Flash
- * Model: gemini-2.0-flash-exp
- * Mode: TEXT-TO-IMAGE ONLY (no image input support)
- *
- * Returns: Base64 image data URL or null on rate limit exhaustion
+ * Appel Vision pour l'analyse d'image
  */
-export async function callGeminiImageGeneration(
-  prompt: string,
-  imageBase64?: string
-): Promise<string | null> {
-  const API_KEY = Deno.env.get("GOOGLE_API_KEY");
+export async function callGemini15ProVision(
+  prompt: string, 
+  imageBase64: string, 
+  systemInstruction?: string
+): Promise<string> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) throw new Error('GOOGLE_API_KEY is not configured');
 
-  if (!API_KEY) {
-    throw new Error("GOOGLE_API_KEY is required for image generation");
-  }
+  // Nettoyage du Base64
+  const cleanBase64 = imageBase64.includes('base64,') 
+    ? imageBase64.split('base64,')[1] 
+    : imageBase64;
 
-  console.log("[googleAIClient] callGeminiImageGeneration - Using gemini-2.0-flash-exp");
-  console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
-  console.log(`[googleAIClient] MODE: TEXT-TO-IMAGE ONLY`);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
 
-  if (imageBase64) {
-    console.log(`[googleAIClient] Source image provided but will be IGNORED (text-to-image only)`);
-  }
-
-  // Retry logic for 429 errors
-  const MAX_RETRIES = 1;
-  let lastError: any = null;
-
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      if (attempt > 0) {
-        console.log(`[googleAIClient] Retry attempt ${attempt}/${MAX_RETRIES}...`);
-      }
-
-      // Build request payload (TEXT-TO-IMAGE)
-      const requestBody = {
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { text: `Generate an image of: ${prompt}` }
-            ]
-          }
-        ],
-        generationConfig: {
-          temperature: 0.4,
-          topK: 32,
-          topP: 1,
-          maxOutputTokens: 4096
-        }
-      };
-
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${API_KEY}`;
-
-      console.log("[googleAIClient] Calling Gemini API for image generation...");
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody)
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`[googleAIClient] Gemini API error (${response.status}):`, errorText);
-
-        // Handle 429 rate limit with retry
-        if (response.status === 429 || errorText.includes('RESOURCE_EXHAUSTED')) {
-          console.error("[googleAIClient] Rate limit or resource exhausted");
-
-          if (attempt < MAX_RETRIES) {
-            console.log("[googleAIClient] Waiting 10 seconds before retry...");
-            await new Promise(resolve => setTimeout(resolve, 10000));
-            continue;
-          } else {
-            console.error("[googleAIClient] Max retries reached. Returning null gracefully.");
-            return null;
+  const payload: any = {
+    contents: [{
+      parts: [
+        { text: prompt },
+        {
+          inline_data: {
+            mime_type: "image/jpeg",
+            data: cleanBase64
           }
         }
-
-        // Other errors
-        if (response.status === 404) {
-          throw new Error("Image generation not available - model not found or API key lacks permissions");
-        }
-        if (response.status === 400) {
-          throw new Error(`Invalid request: ${errorText}`);
-        }
-
-        throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
-      }
-
-      const data = await response.json();
-      console.log("[googleAIClient] Response received");
-
-      // Parse response to extract image data
-      if (!data.candidates || data.candidates.length === 0) {
-        console.error("[googleAIClient] No candidates in response");
-        throw new Error("No content returned from image generation");
-      }
-
-      const candidate = data.candidates[0];
-      const parts = candidate.content?.parts || [];
-
-      // Look for image data in response
-      let base64Image: string | null = null;
-
-      for (const part of parts) {
-        // Check for inline_data
-        if (part.inline_data && part.inline_data.data) {
-          base64Image = part.inline_data.data;
-          console.log("[googleAIClient] Found image in inline_data");
-          break;
-        }
-        // Check for inlineData (alternative format)
-        if (part.inlineData && part.inlineData.data) {
-          base64Image = part.inlineData.data;
-          console.log("[googleAIClient] Found image in inlineData");
-          break;
-        }
-        // Check if text contains a data URL
-        if (part.text && part.text.includes('data:image')) {
-          const match = part.text.match(/data:image\/[a-z]+;base64,([A-Za-z0-9+/=]+)/);
-          if (match && match[1]) {
-            base64Image = match[1];
-            console.log("[googleAIClient] Found image in text data URL");
-            break;
-          }
-        }
-      }
-
-      if (!base64Image) {
-        console.error("[googleAIClient] No image data found in response");
-        throw new Error("No image data in response - image generation not supported by this API key");
-      }
-
-      console.log("[googleAIClient] Image generated successfully");
-      return `data:image/png;base64,${base64Image}`;
-
-    } catch (error: any) {
-      lastError = error;
-      console.error(`[googleAIClient] Error (attempt ${attempt + 1}/${MAX_RETRIES + 1}):`, error.message);
-
-      // If not a rate limit error, don't retry
-      if (!error.message?.includes('429') && !error.message?.includes('RESOURCE_EXHAUSTED')) {
-        throw error;
-      }
+      ]
+    }],
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 2048,
     }
+  };
+
+  if (systemInstruction) {
+    payload.systemInstruction = { parts: [{ text: systemInstruction }] };
   }
 
-  // All retries exhausted
-  console.error("[googleAIClient] All retry attempts failed. Returning null.");
-  return null;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const txt = await response.text();
+      throw new Error(`Gemini Vision Error ${response.status}: ${txt}`);
+    }
+
+    const data = await response.json();
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+
+  } catch (error) {
+    console.error("callGemini15ProVision failed:", error);
+    throw error;
+  }
 }
 
 /**
- * Streaming text generation using Google AI
- * For future streaming implementations
+ * Génération d'image via Google Gemini 2.0 Flash
+ * MODE: TEXT-TO-IMAGE UNIQUEMENT (Pour éviter les erreurs 0 candidats)
  */
-export async function* streamGeminiText(
-  systemPrompt: string,
-  userPrompt: string,
-  options: { temperature?: number } = {}
-): AsyncGenerator<string> {
-  if (!genAI) {
-    throw new Error("GOOGLE_API_KEY is required for streaming text generation");
-  }
+export async function callGeminiImageGeneration(prompt: string, sourceImageBase64?: string): Promise<string | null> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) throw new Error('GOOGLE_API_KEY not configured');
 
-  const model = genAI.getGenerativeModel({
-    model: "gemini-2.0-flash-exp",
-    systemInstruction: systemPrompt
-  });
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
 
-  const result = await model.generateContentStream({
-    contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+  // ⚠️ IMPORTANT : On ignore sourceImageBase64 volontairement ici
+  // car l'API rejette souvent les requêtes multimodales pour la génération d'image
+  console.log("[googleAIClient] MODE: TEXT-TO-IMAGE ONLY (Stability Fix)");
+
+  const payload = {
+    contents: [{
+      parts: [
+        { text: "Generate an image of: " + prompt }
+      ]
+    }],
     generationConfig: {
-      temperature: options.temperature ?? 0.7,
-    },
-  });
-
-  for await (const chunk of result.stream) {
-    const text = chunk.text();
-    if (text) {
-      yield text;
+      temperature: 0.8,
+      maxOutputTokens: 2048, 
     }
+  };
+
+  try {
+    // Gestion manuelle du Rate Limit (1 retry)
+    let response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (response.status === 429) {
+      console.warn("[googleAIClient] Rate Limit hit (429). Waiting 10s...");
+      await new Promise(r => setTimeout(r, 10000));
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    if (!response.ok) {
+      const errText = await response.text();
+      console.error(`[googleAIClient] Image Gen API Error: ${errText}`);
+      return null; // On ne plante pas, on renvoie null
+    }
+
+    const data = await response.json();
+    
+    // Extraction de l'image (le format peut varier selon la version de l'API)
+    // Souvent dans inlineData ou via un lien. 
+    // Pour Gemini Flash Exp Image Gen, c'est parfois complexe.
+    
+    // Tentative 1: Recherche d'images Base64 inline
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    for (const part of parts) {
+      if (part.inline_data && part.inline_data.data) {
+        return `data:${part.inline_data.mime_type};base64,${part.inline_data.data}`;
+      }
+      // Parfois l'image est encodée dans le texte executable_code (cas rares)
+    }
+
+    console.error("[googleAIClient] No image data found in response", JSON.stringify(data).substring(0, 200));
+    return null;
+
+  } catch (error) {
+    console.error("[googleAIClient] callGeminiImageGeneration crashed:", error);
+    return null;
   }
 }

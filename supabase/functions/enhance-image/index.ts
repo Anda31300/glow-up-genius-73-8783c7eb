@@ -657,14 +657,14 @@ serve(async (req) => {
 
         // Generate images
         if (isFirstIteration && variantPrompts.length > 0) {
-          console.log('First iteration: generating 4 images SEQUENTIALLY with Google Gemini...');
+          console.log('First iteration: generating 4 images SEQUENTIALLY with Replicate SDXL Lightning (MODE TORTUE)...');
 
-          // ✅ SEQUENTIAL GENERATION - One at a time with 7s delay to respect Google quota (10 req/min)
+          // ✅ SEQUENTIAL GENERATION - One at a time with 10s delay to respect Replicate rate limits
           for (let i = 1; i <= Math.min(4, variantPrompts.length); i++) {
-            // 🚨 CRITICAL: Wait 7 seconds between requests to stay under 10 req/min quota
+            // 🐢 MODE TORTUE: Wait 10 seconds between requests to avoid rate limits
             if (i > 1) {
-              console.log(`[enhance-image] ⏳ Waiting 7 seconds before next generation (Google quota: 10 req/min)...`);
-              await new Promise(resolve => setTimeout(resolve, 7000));
+              console.log(`[enhance-image] 🐢 Waiting 10 seconds before next generation (MODE TORTUE - Rate limit protection)...`);
+              await new Promise(resolve => setTimeout(resolve, 10000));
             }
 
             const variantPrompt = variantPrompts[i - 1];
@@ -676,7 +676,7 @@ serve(async (req) => {
 
             try {
               const result = await generateSingleImageWithPrompt(
-                'google_imagen',
+                'replicate_sdxl',
                 i,
                 variantPrompt,
                 1,
@@ -780,14 +780,14 @@ serve(async (req) => {
           const promptsToUse = reinforcementPrompts.length > 0 ? reinforcementPrompts : [fullPrompt, fullPrompt];
           console.log(`[enhance-image] Using ${reinforcementPrompts.length > 0 ? (historyData?.selected_recipe ? 'REINFORCEMENT' : 'TARGETED') : 'GENERIC'} prompts for subsequent iteration`);
 
-          // ✅ SEQUENTIAL GENERATION for subsequent iterations (2 images) with 7s delay
-          console.log('[enhance-image] Generating 2 images SEQUENTIALLY with Google Gemini...');
+          // ✅ SEQUENTIAL GENERATION for subsequent iterations (2 images) with 10s delay
+          console.log('[enhance-image] Generating 2 images SEQUENTIALLY with Replicate SDXL Lightning...');
 
           for (let i = 0; i < Math.min(promptsToUse.length, 2); i++) {
-            // 🚨 CRITICAL: Wait 7 seconds between requests to stay under 10 req/min quota
+            // 🐢 MODE TORTUE: Wait 10 seconds between requests to avoid rate limits
             if (i > 0) {
-              console.log(`[enhance-image] ⏳ Waiting 7 seconds before next generation (Google quota: 10 req/min)...`);
-              await new Promise(resolve => setTimeout(resolve, 7000));
+              console.log(`[enhance-image] 🐢 Waiting 10 seconds before next generation (MODE TORTUE - Rate limit protection)...`);
+              await new Promise(resolve => setTimeout(resolve, 10000));
             }
 
             const currentPrompt = promptsToUse[i];
