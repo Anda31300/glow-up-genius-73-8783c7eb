@@ -344,14 +344,13 @@ export async function callGeminiVision(
  * Uses google/nano-banana (Gemini 2.5 Flash Image) for image generation and editing
  * Version: 7ea0000951d8ec4b579c6f7e12533077a32bc60be3a8a70d171cd57eb2341ed4
  *
- * ✅ CRITICAL FIX: Uses linear retry loop instead of recursion to prevent stack overflow
+ * ✅ ULTRA-SIMPLIFIED: NO RECURSION, NO LOOP - Just 1 attempt, then 1 retry on 429
  */
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string
 ): Promise<string> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
-  const MAX_RETRIES = 1; // Only 1 retry to avoid overloading Replicate
 
   if (!REPLICATE_API_TOKEN) {
     throw new Error("REPLICATE_API_TOKEN is required for image generation");
@@ -361,148 +360,129 @@ export async function callGeminiImageGeneration(
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
 
-  // ✅ CRITICAL FIX: Use for-loop instead of recursion to prevent stack overflow
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    console.log(`[googleAIClient] Attempt ${attempt + 1}/${MAX_RETRIES + 1}`);
+  // Préparer l'input pour Nano Banana selon le schéma officiel
+  const input: any = {
+    prompt: prompt,
+    output_format: "png",
+  };
 
-    try {
-      // Préparer l'input pour Nano Banana selon le schéma officiel
-      const input: any = {
-        prompt: prompt,
-        output_format: "png",
-      };
+  // Si image source fournie, utiliser le paramètre image_input (array de URIs)
+  if (imageBase64) {
+    let imageDataUrl: string;
+    if (imageBase64.startsWith('data:')) {
+      imageDataUrl = imageBase64;
+    } else {
+      imageDataUrl = `data:image/png;base64,${imageBase64}`;
+    }
+    input.image_input = [imageDataUrl];
+    console.log("[googleAIClient] Input image format:", imageDataUrl.substring(0, 50) + '...');
+  }
 
-      // Si image source fournie, utiliser le paramètre image_input (array de URIs)
-      if (imageBase64) {
-        // Nano Banana accepte image_input comme array de data URLs
-        let imageDataUrl: string;
-        if (imageBase64.startsWith('data:')) {
-          imageDataUrl = imageBase64;
-        } else {
-          // Assume it's base64 encoded, add data URL prefix
-          imageDataUrl = `data:image/png;base64,${imageBase64}`;
-        }
-        input.image_input = [imageDataUrl]; // ✅ FIX: Utiliser image_input (array) au lieu de image
-        console.log("[googleAIClient] Input image format:", imageDataUrl.substring(0, 50) + '...');
-      }
+  // ✅ FIRST ATTEMPT
+  console.log("[googleAIClient] Creating prediction with Replicate (attempt 1/2)...");
+  let createResponse = await fetch("https://api.replicate.com/v1/models/google/nano-banana/predictions", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ input: input })
+  });
 
-      // ✅ FIX 3: Utiliser l'endpoint correct pour modèles officiels
-      // Official models use: /v1/models/{owner}/{name}/predictions
-      // Community models use: /v1/predictions with version parameter
-      console.log("[googleAIClient] Creating prediction with Replicate (official model endpoint)...");
-      const createResponse = await fetch("https://api.replicate.com/v1/models/google/nano-banana/predictions", {
-        method: "POST",
+  // ✅ HANDLE 429: ONE RETRY ONLY (NO RECURSION, NO LOOP)
+  if (!createResponse.ok && createResponse.status === 429) {
+    console.warn("[googleAIClient] ⚠️ RATE LIMIT (429) - Waiting 5 seconds before retry 2/2...");
+    await new Promise(r => setTimeout(r, 5000));
+
+    // ✅ SECOND ATTEMPT (inline, no function call)
+    console.log("[googleAIClient] Creating prediction with Replicate (attempt 2/2)...");
+    createResponse = await fetch("https://api.replicate.com/v1/models/google/nano-banana/predictions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ input: input })
+    });
+  }
+
+  // ✅ FINAL ERROR CHECK
+  if (!createResponse.ok) {
+    const errorText = await createResponse.text();
+    console.error(`[googleAIClient] Replicate API error (${createResponse.status}):`, errorText);
+
+    if (createResponse.status === 429) {
+      throw new Error("RATE_LIMIT_EXCEEDED: Replicate API rate limit exceeded after 2 attempts. Please wait a few minutes.");
+    }
+    if (createResponse.status === 402) {
+      throw new Error("Replicate API payment required. Please check your Replicate account.");
+    }
+    throw new Error(`Replicate API error: ${createResponse.status} - ${errorText}`);
+  }
+
+  const prediction = await createResponse.json();
+  console.log("[googleAIClient] Prediction created:", prediction.id);
+
+  // Attendre que la génération soit terminée (polling)
+  let result = prediction;
+  let attempts = 0;
+  const maxAttempts = 60; // Max 30 secondes (60 * 0.5s)
+
+  while (result.status !== "succeeded" && result.status !== "failed" && attempts < maxAttempts) {
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    const statusResponse = await fetch(
+      `https://api.replicate.com/v1/predictions/${prediction.id}`,
+      {
         headers: {
           "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          input: input  // ✅ FIX: No "model" field needed when using model-specific endpoint
-        })
-      });
-
-      if (!createResponse.ok) {
-        const errorText = await createResponse.text();
-        console.error(`[googleAIClient] Replicate API error (${createResponse.status}):`, errorText);
-
-        // ✅ CRITICAL FIX: Handle 429 Rate Limit with linear retry (NO RECURSION)
-        if (createResponse.status === 429) {
-          if (attempt < MAX_RETRIES) {
-            console.warn(`[googleAIClient] ⚠️ RATE LIMIT EXCEEDED - Waiting 5 seconds before retry ${attempt + 2}/${MAX_RETRIES + 1}...`);
-            await new Promise(r => setTimeout(r, 5000));
-            continue; // Continue to next iteration of the loop
-          } else {
-            console.error("[googleAIClient] ❌ RATE LIMIT EXCEEDED - Max retries reached");
-            throw new Error("RATE_LIMIT_EXCEEDED: Replicate API rate limit exceeded. Please wait a few minutes and try again.");
-          }
-        }
-        if (createResponse.status === 402) {
-          throw new Error("Replicate API payment required. Please check your Replicate account.");
-        }
-        throw new Error(`Replicate API error: ${createResponse.status} - ${errorText}`);
-      }
-
-      const prediction = await createResponse.json();
-      console.log("[googleAIClient] Prediction created:", prediction.id);
-
-      // Attendre que la génération soit terminée (polling)
-      let result = prediction;
-      let attempts = 0;
-      const maxAttempts = 60; // Max 30 secondes (60 * 0.5s)
-
-      while (result.status !== "succeeded" && result.status !== "failed" && attempts < maxAttempts) {
-        await new Promise(resolve => setTimeout(resolve, 500));
-
-        const statusResponse = await fetch(
-          `https://api.replicate.com/v1/predictions/${prediction.id}`,
-          {
-            headers: {
-              "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-            }
-          }
-        );
-
-        if (!statusResponse.ok) {
-          throw new Error("Failed to check prediction status");
-        }
-
-        result = await statusResponse.json();
-        attempts++;
-
-        if (attempts % 10 === 0) {
-          console.log(`[googleAIClient] Waiting for generation... (${attempts * 0.5}s elapsed, status: ${result.status})`);
         }
       }
+    );
 
-      if (result.status === "failed") {
-        console.error("[googleAIClient] Generation failed:", result.error);
-        throw new Error(`Image generation failed: ${result.error || "Unknown error"}`);
-      }
+    if (!statusResponse.ok) {
+      throw new Error("Failed to check prediction status");
+    }
 
-      if (result.status !== "succeeded") {
-        throw new Error("Image generation timeout (exceeded 30 seconds)");
-      }
+    result = await statusResponse.json();
+    attempts++;
 
-      // Récupérer l'URL de l'image générée
-      const imageUrl = Array.isArray(result.output) ? result.output[0] : result.output;
-
-      if (!imageUrl) {
-        console.error("[googleAIClient] No image URL in response:", JSON.stringify(result));
-        throw new Error("No image URL in Replicate response");
-      }
-
-      console.log("[googleAIClient] Image generated successfully, downloading...");
-
-      // Télécharger l'image et la convertir en base64
-      const imageResponse = await fetch(imageUrl);
-
-      if (!imageResponse.ok) {
-        throw new Error("Failed to download generated image from Replicate");
-      }
-
-      const imageBuffer = await imageResponse.arrayBuffer();
-      const base64Image = btoa(String.fromCharCode(...new Uint8Array(imageBuffer)));
-
-      console.log("[googleAIClient] callGeminiImageGeneration - Success");
-      return `data:image/png;base64,${base64Image}`;
-
-    } catch (error: any) {
-      console.error(`[googleAIClient] Attempt ${attempt + 1} failed:`, error.message);
-
-      // If this was the last attempt, throw the error
-      if (attempt >= MAX_RETRIES) {
-        console.error("[googleAIClient] ❌ All retry attempts exhausted");
-        throw new Error(`Image generation failed after ${MAX_RETRIES + 1} attempts: ${error.message}`);
-      }
-
-      // Otherwise, wait and retry
-      console.log(`[googleAIClient] Waiting 3 seconds before retry ${attempt + 2}/${MAX_RETRIES + 1}...`);
-      await new Promise(r => setTimeout(r, 3000));
+    if (attempts % 10 === 0) {
+      console.log(`[googleAIClient] Waiting for generation... (${attempts * 0.5}s elapsed, status: ${result.status})`);
     }
   }
 
-  // If we exit the loop without returning, throw error (should never happen)
-  throw new Error("Image generation failed: unexpected loop exit");
+  if (result.status === "failed") {
+    console.error("[googleAIClient] Generation failed:", result.error);
+    throw new Error(`Image generation failed: ${result.error || "Unknown error"}`);
+  }
+
+  if (result.status !== "succeeded") {
+    throw new Error("Image generation timeout (exceeded 30 seconds)");
+  }
+
+  // Récupérer l'URL de l'image générée
+  const imageUrl = Array.isArray(result.output) ? result.output[0] : result.output;
+
+  if (!imageUrl) {
+    console.error("[googleAIClient] No image URL in response:", JSON.stringify(result));
+    throw new Error("No image URL in Replicate response");
+  }
+
+  console.log("[googleAIClient] Image generated successfully, downloading...");
+
+  // Télécharger l'image et la convertir en base64
+  const imageResponse = await fetch(imageUrl);
+
+  if (!imageResponse.ok) {
+    throw new Error("Failed to download generated image from Replicate");
+  }
+
+  const imageBuffer = await imageResponse.arrayBuffer();
+  const base64Image = btoa(String.fromCharCode(...new Uint8Array(imageBuffer)));
+
+  console.log("[googleAIClient] callGeminiImageGeneration - Success");
+  return `data:image/png;base64,${base64Image}`;
 }
 
 /**

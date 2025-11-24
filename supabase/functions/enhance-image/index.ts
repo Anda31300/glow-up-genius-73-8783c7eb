@@ -692,10 +692,10 @@ serve(async (req) => {
               console.warn(`Failed to generate image ${i}, skipping...`);
             }
 
-            // 🚨 RATE LIMIT FIX: Pause 2 secondes entre chaque génération
+            // 🚨 RATE LIMIT FIX: Pause 4 secondes entre chaque génération
             if (i < Math.min(4, variantPrompts.length)) {
-              console.log(`[Rate Limit Protection] Pausing 2 seconds before next generation...`);
-              await new Promise(r => setTimeout(r, 2000));
+              console.log(`[Rate Limit Protection] Pausing 4 seconds before next generation...`);
+              await new Promise(r => setTimeout(r, 4000));
             }
 
             // Arrêt anticipé si 0 image après 2 tentatives
@@ -802,10 +802,10 @@ serve(async (req) => {
               console.warn(`Failed to generate image ${i + 1}, skipping...`);
             }
 
-            // 🚨 RATE LIMIT FIX: Pause 2 secondes entre chaque génération
+            // 🚨 RATE LIMIT FIX: Pause 4 secondes entre chaque génération
             if (i < Math.min(promptsToUse.length, 2) - 1) {
-              console.log(`[Rate Limit Protection] Pausing 2 seconds before next generation...`);
-              await new Promise(r => setTimeout(r, 2000));
+              console.log(`[Rate Limit Protection] Pausing 4 seconds before next generation...`);
+              await new Promise(r => setTimeout(r, 4000));
             }
 
             // Arrêt anticipé si 0 image après 2 tentatives
