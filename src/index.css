@@ -622,37 +622,6 @@ All colors MUST be HSL.
     );
   }
 
-  /* Coral Light - Bottom Navigation Bar with Premium Glass Effect */
-  .theme-coral-light .glass-bottom-bar,
-  .theme-coral-light .depth-bottom-bar {
-    background: rgba(255, 255, 255, 0.14) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 -8px 24px rgba(255, 111, 97, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
-  }
-
-  .theme-coral-light .glass-bottom-bar::before,
-  .theme-coral-light .depth-bottom-bar::before {
-    background: linear-gradient(to top, rgba(255, 248, 246, 0.1), rgba(255, 237, 234, 0.05));
-    opacity: 0.15;
-  }
-
-  /* Coral Dark - Bottom Navigation Bar with Premium Glass Effect */
-  .theme-coral-dark .glass-bottom-bar,
-  .theme-coral-dark .depth-bottom-bar {
-    background: rgba(0, 0, 0, 0.20) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-  }
-
-  .theme-coral-dark .glass-bottom-bar::before,
-  .theme-coral-dark .depth-bottom-bar::before {
-    background: linear-gradient(to top, rgba(27, 27, 31, 0.15), rgba(22, 22, 24, 0.08));
-    opacity: 0.2;
-  }
 
   /* Glass Card - Soft Glow Shadow */
   .glass-card {
