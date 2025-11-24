@@ -116,7 +116,7 @@ export async function callGemini15ProVision(
       ],
       generationConfig: {
         temperature: options.temperature ?? 0.7,
-        maxOutputTokens: 2048
+        maxOutputTokens: 8192
       }
     };
 
@@ -187,28 +187,73 @@ export async function callGemini15ProVision(
     const data = await response.json();
     console.log("[googleAIClient] 📊 Response data keys:", Object.keys(data));
 
-    // Extract text from response
+    // Extract text from response with improved tolerance
     if (!data.candidates || data.candidates.length === 0) {
       console.error("[googleAIClient] ❌ No candidates in response!");
-      console.error("[googleAIClient] ❌ Full response:", JSON.stringify(data).substring(0, 500));
+      console.error("[googleAIClient] ❌ Full response:", JSON.stringify(data).substring(0, 1000));
       throw new Error("No content returned from vision analysis");
     }
 
     console.log("[googleAIClient] ✅ Found", data.candidates.length, "candidate(s)");
     const candidate = data.candidates[0];
 
-    if (!candidate.content || !candidate.content.parts || candidate.content.parts.length === 0) {
-      console.error("[googleAIClient] ❌ No content parts in candidate!");
-      console.error("[googleAIClient] ❌ Candidate structure:", JSON.stringify(candidate).substring(0, 500));
-      throw new Error("No text content in vision response");
+    // 🔍 DEBUG: Log full candidate structure for troubleshooting
+    console.log("[googleAIClient] 🔍 Full candidate structure:", JSON.stringify(candidate, null, 2));
+
+    // Check finish reason
+    if (candidate.finishReason) {
+      console.log("[googleAIClient] 📝 Finish reason:", candidate.finishReason);
+
+      if (candidate.finishReason === "MAX_TOKENS") {
+        console.warn("[googleAIClient] ⚠️ Response truncated due to MAX_TOKENS - consider increasing maxOutputTokens");
+      } else if (candidate.finishReason === "SAFETY") {
+        console.error("[googleAIClient] ❌ Response blocked by safety filters!");
+        throw new Error("Content blocked by safety filters");
+      } else if (candidate.finishReason === "RECITATION") {
+        console.error("[googleAIClient] ❌ Response blocked due to recitation!");
+        throw new Error("Content blocked due to recitation");
+      }
     }
 
-    console.log("[googleAIClient] ✅ Found", candidate.content.parts.length, "part(s)");
-    const text = candidate.content.parts[0].text;
+    // More tolerant parsing: try multiple paths to get text
+    let text: string | undefined;
+
+    // Path 1: Standard path
+    if (candidate.content?.parts?.[0]?.text) {
+      text = candidate.content.parts[0].text;
+      console.log("[googleAIClient] ✅ Text extracted via standard path");
+    }
+    // Path 2: Alternative structure
+    else if (candidate.text) {
+      text = candidate.text;
+      console.log("[googleAIClient] ✅ Text extracted via alternative path (candidate.text)");
+    }
+    // Path 3: Check all parts for any text
+    else if (candidate.content?.parts && Array.isArray(candidate.content.parts)) {
+      for (const part of candidate.content.parts) {
+        if (part.text) {
+          text = part.text;
+          console.log("[googleAIClient] ✅ Text extracted from parts array");
+          break;
+        }
+      }
+    }
 
     if (!text) {
-      console.error("[googleAIClient] ❌ Empty text in vision response!");
-      throw new Error("Empty content returned from vision analysis");
+      console.error("[googleAIClient] ❌ No text found in any expected location!");
+      console.error("[googleAIClient] ❌ Candidate keys:", Object.keys(candidate));
+      if (candidate.content) {
+        console.error("[googleAIClient] ❌ Content keys:", Object.keys(candidate.content));
+        if (candidate.content.parts) {
+          console.error("[googleAIClient] ❌ Parts structure:", JSON.stringify(candidate.content.parts));
+        }
+      }
+      throw new Error("No text content found in vision response");
+    }
+
+    // Even if truncated (MAX_TOKENS), use what we have
+    if (candidate.finishReason === "MAX_TOKENS" && text) {
+      console.warn("[googleAIClient] ⚠️ Using truncated response (partial content may be incomplete)");
     }
 
     console.log("[googleAIClient] ✅ callGemini15ProVision - Success!");
