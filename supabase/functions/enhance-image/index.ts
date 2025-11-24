@@ -691,7 +691,13 @@ serve(async (req) => {
             } else {
               console.warn(`Failed to generate image ${i}, skipping...`);
             }
-            
+
+            // 🚨 RATE LIMIT FIX: Pause 2 secondes entre chaque génération
+            if (i < Math.min(4, variantPrompts.length)) {
+              console.log(`[Rate Limit Protection] Pausing 2 seconds before next generation...`);
+              await new Promise(r => setTimeout(r, 2000));
+            }
+
             // Arrêt anticipé si 0 image après 2 tentatives
             if (i >= 2 && enhancedImages.length === 0) {
               console.log(`[EARLY STOP] No images after ${i} attempts, stopping...`);
@@ -795,7 +801,13 @@ serve(async (req) => {
             } else {
               console.warn(`Failed to generate image ${i + 1}, skipping...`);
             }
-            
+
+            // 🚨 RATE LIMIT FIX: Pause 2 secondes entre chaque génération
+            if (i < Math.min(promptsToUse.length, 2) - 1) {
+              console.log(`[Rate Limit Protection] Pausing 2 seconds before next generation...`);
+              await new Promise(r => setTimeout(r, 2000));
+            }
+
             // Arrêt anticipé si 0 image après 2 tentatives
             if (i >= 2 && enhancedImages.length === 0) {
               console.log(`[EARLY STOP] No images after ${i} attempts, stopping...`);
