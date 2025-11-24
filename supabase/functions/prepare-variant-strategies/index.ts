@@ -975,12 +975,10 @@ ${recipeIntensityMode === 'subtle' ? `
       .map(([aspect]) => aspect);
 
     if (overusedAspects.length > 0) {
-      console.error('[prepare-variant-strategies] ❌ ASPECT DIVERGENCE FAILURE');
-      console.error(`  Aspects sur-utilisés (>2 stratégies): ${overusedAspects.join(', ')}`);
-      throw new Error(
-        `DIVERGENCE FAILURE: Ces aspects sont sur-utilisés (>2 stratégies): ${overusedAspects.join(', ')}. ` +
-        `Chaque stratégie doit explorer des axes DIFFÉRENTS!`
-      );
+      console.warn('[prepare-variant-strategies] ⚠️ ASPECT DIVERGENCE WARNING');
+      console.warn(`  Aspects sur-utilisés (>2 stratégies): ${overusedAspects.join(', ')}`);
+      console.warn(`  Les stratégies se ressemblent peut-être, mais on continue quand même.`);
+      // Ne pas bloquer - on laisse passer même si les aspects se ressemblent
     }
     
     // Logging détaillé

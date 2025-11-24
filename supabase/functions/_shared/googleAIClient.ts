@@ -346,9 +346,11 @@ export async function callGeminiVision(
  */
 export async function callGeminiImageGeneration(
   prompt: string,
-  imageBase64?: string
+  imageBase64?: string,
+  retryCount: number = 0
 ): Promise<string> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  const MAX_RETRIES = 2;
 
   if (!REPLICATE_API_TOKEN) {
     throw new Error("REPLICATE_API_TOKEN is required for image generation");
@@ -357,6 +359,7 @@ export async function callGeminiImageGeneration(
   console.log("[googleAIClient] callGeminiImageGeneration - Using Nano Banana (Standard) on Replicate");
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
+  console.log(`[googleAIClient] Retry attempt: ${retryCount}/${MAX_RETRIES}`);
 
   try {
     // Préparer l'input pour Nano Banana selon le schéma officiel
@@ -398,10 +401,16 @@ export async function callGeminiImageGeneration(
       const errorText = await createResponse.text();
       console.error(`[googleAIClient] Replicate API error (${createResponse.status}):`, errorText);
 
-      // ✅ CRITICAL FIX: Handle 429 Rate Limit properly - DO NOT retry recursively
+      // ✅ CRITICAL FIX: Handle 429 Rate Limit with retry logic (max 2 retries)
       if (createResponse.status === 429) {
-        console.error("[googleAIClient] ❌ RATE LIMIT EXCEEDED - Cannot retry (would cause stack overflow)");
-        throw new Error("RATE_LIMIT_EXCEEDED: Replicate API rate limit exceeded. Please wait a few minutes and try again.");
+        if (retryCount < MAX_RETRIES) {
+          console.warn(`[googleAIClient] ⚠️ RATE LIMIT EXCEEDED - Retrying in 5 seconds (attempt ${retryCount + 1}/${MAX_RETRIES})...`);
+          await new Promise(r => setTimeout(r, 5000));
+          return callGeminiImageGeneration(prompt, imageBase64, retryCount + 1);
+        } else {
+          console.error("[googleAIClient] ❌ RATE LIMIT EXCEEDED - Max retries reached");
+          throw new Error("RATE_LIMIT_EXCEEDED: Replicate API rate limit exceeded after 2 retries. Please wait a few minutes and try again.");
+        }
       }
       if (createResponse.status === 402) {
         throw new Error("Replicate API payment required. Please check your Replicate account.");
