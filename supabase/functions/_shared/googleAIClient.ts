@@ -90,7 +90,7 @@ export async function callGemini15ProVision(
     throw new Error("GOOGLE_API_KEY is required for vision analysis");
   }
 
-  console.log("[googleAIClient] ✅ Using gemini-1.5-flash-latest via REST API");
+  console.log("[googleAIClient] ✅ Using gemini-1.5-flash-001 via REST API");
 
   // Clean base64 data
   const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
@@ -98,7 +98,8 @@ export async function callGemini15ProVision(
   console.log("[googleAIClient] 📝 System prompt length:", systemPrompt.length, "chars");
   console.log("[googleAIClient] 📝 User prompt length:", userPrompt.length, "chars");
 
-  try {
+  // Helper function to try a model
+  const tryModel = async (modelName: string): Promise<any> => {
     const requestBody = {
       contents: [
         {
@@ -120,7 +121,8 @@ export async function callGemini15ProVision(
       }
     };
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${API_KEY}`;
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`;
+    console.log(`[googleAIClient] 🌐 Trying model: ${modelName}`);
     console.log("[googleAIClient] 🌐 API URL:", apiUrl.replace(API_KEY, "***API_KEY***"));
     console.log("[googleAIClient] 📤 Sending request to Google Gemini...");
 
@@ -135,7 +137,19 @@ export async function callGemini15ProVision(
       }
     );
 
-    console.log("[googleAIClient] 📥 Response status:", response.status, response.statusText);
+    console.log(`[googleAIClient] 📥 Response status (${modelName}):`, response.status, response.statusText);
+    return response;
+  };
+
+  try {
+    // Try primary model: gemini-1.5-flash-001
+    let response = await tryModel("gemini-1.5-flash-001");
+
+    // If 404, fallback to gemini-1.0-pro-vision-latest
+    if (!response.ok && response.status === 404) {
+      console.warn("[googleAIClient] ⚠️ gemini-1.5-flash-001 not found, falling back to gemini-1.0-pro-vision-latest...");
+      response = await tryModel("gemini-1.0-pro-vision-latest");
+    }
 
     if (!response.ok) {
       const errorText = await response.text();
