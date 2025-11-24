@@ -472,62 +472,101 @@ serve(async (req) => {
       }
     }
 
-    // Helper function to generate single image
+    // Helper function to generate single image with controlled retry logic (NO RECURSION)
     const generateSingleImageWithPrompt = async (
       model: string,
       attemptNumber: number,
       prompt: string,
-      retries: number,
+      maxRetries: number,
       isRetry: boolean,
       startTime: number,
       variantIndex?: number,
       seed?: number,  // 🎯 NEW: Optional deterministic seed
       recipeId?: string  // 🎯 SOLUTION 2: Accept recipeId parameter
     ): Promise<{ imageUrl: string; model: string; name: string; seed?: number; recipeId?: string } | null> => {
-      try {
-        console.log(`[Attempt ${attemptNumber}${isRetry ? ' RETRY' : ''}] Calling Lovable AI (${model})...`);
-        
-    // Ensure imageBase64 is a complete Data URL for Lovable AI API
-    const imageDataUrl = imageBase64.startsWith('data:') 
-      ? imageBase64 
-      : `data:image/jpeg;base64,${imageBase64}`;
+      // ✅ CRITICAL FIX: Use a for-loop instead of recursion to prevent stack overflow
+      let retriesLeft = maxRetries;
 
-    console.log(`[Attempt ${attemptNumber}] Image format: ${imageDataUrl.substring(0, 50)}...`);
+      for (let attemptIndex = 0; attemptIndex <= retriesLeft; attemptIndex++) {
+        try {
+          const isRetryAttempt = attemptIndex > 0;
+          console.log(`[Attempt ${attemptNumber}${isRetryAttempt ? ` RETRY ${attemptIndex}/${retriesLeft}` : ''}] Calling Replicate (${model})...`);
 
-        // 🎯 TRACEABLE IMAGE GENERATION - Personal Gemini API with automatic Lovable fallback
-        console.log(`[Attempt ${attemptNumber}] 🚀 Initiating image generation (Personal API → Lovable fallback)`);
-        const operationId = `${historyId}_${attemptNumber}_${Date.now()}`;
-        console.log(`[Attempt ${attemptNumber}] Operation ID: ${operationId}`);
-        
-        // Call Google AI directly with intelligent fallback
-        const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
-        
-        const generatedImageUrl = await callGeminiImageGeneration(prompt, imageDataUrl);
-        
-        if (!generatedImageUrl) {
-          console.error(`[Attempt ${attemptNumber}] ❌ No image in response (operation: ${operationId})`);
-          return null;
-        }
+          // Ensure imageBase64 is a complete Data URL for Replicate API
+          const imageDataUrl = imageBase64.startsWith('data:')
+            ? imageBase64
+            : `data:image/jpeg;base64,${imageBase64}`;
 
-        console.log(`[Attempt ${attemptNumber}] ✅ Image generated successfully (operation: ${operationId})`);
-        
-        return {
-          imageUrl: generatedImageUrl,
-          model: 'nano_banana',
-          name: `variant_${attemptNumber}_${Date.now()}.png`,
-          seed,
-          ...(recipeId && { recipeId })  // 🎯 SOLUTION 2: Include recipeId if provided
-        };
+          console.log(`[Attempt ${attemptNumber}] Image format: ${imageDataUrl.substring(0, 50)}...`);
 
-      } catch (error) {
-        console.error(`[Attempt ${attemptNumber}] Generation error:`, error);
-        if (retries > 0) {
-          console.log(`[Attempt ${attemptNumber}] Retrying (${retries} attempts left)...`);
+          // 🎯 TRACEABLE IMAGE GENERATION - Personal Replicate API only
+          console.log(`[Attempt ${attemptNumber}] 🚀 Initiating image generation (Replicate API)`);
+          const operationId = `${historyId}_${attemptNumber}_${Date.now()}`;
+          console.log(`[Attempt ${attemptNumber}] Operation ID: ${operationId}`);
+
+          // Call Replicate directly (no Lovable fallback)
+          const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
+
+          const generatedImageUrl = await callGeminiImageGeneration(prompt, imageDataUrl);
+
+          if (!generatedImageUrl) {
+            console.error(`[Attempt ${attemptNumber}] ❌ No image in response (operation: ${operationId})`);
+
+            // If no retries left, return null
+            if (attemptIndex >= retriesLeft) {
+              return null;
+            }
+
+            // Otherwise, wait and continue to next retry
+            console.log(`[Attempt ${attemptNumber}] Waiting before retry...`);
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            continue;
+          }
+
+          console.log(`[Attempt ${attemptNumber}] ✅ Image generated successfully (operation: ${operationId})`);
+
+          return {
+            imageUrl: generatedImageUrl,
+            model: 'nano_banana',
+            name: `variant_${attemptNumber}_${Date.now()}.png`,
+            seed,
+            ...(recipeId && { recipeId })  // 🎯 SOLUTION 2: Include recipeId if provided
+          };
+
+        } catch (error: any) {
+          console.error(`[Attempt ${attemptNumber}] Generation error:`, error);
+
+          // ✅ CRITICAL FIX: Handle Rate Limit (429) with exponential backoff
+          if (error.message?.includes('RATE_LIMIT_EXCEEDED') || error.message?.includes('429')) {
+            console.error(`[Attempt ${attemptNumber}] ❌ RATE LIMIT EXCEEDED - Applying exponential backoff`);
+
+            // If no retries left, return null
+            if (attemptIndex >= retriesLeft) {
+              console.error(`[Attempt ${attemptNumber}] ❌ Maximum retries reached for rate limit. Giving up.`);
+              return null;
+            }
+
+            // Exponential backoff: wait longer with each retry (2s, 4s, 8s...)
+            const backoffMs = Math.min(2000 * Math.pow(2, attemptIndex), 10000);
+            console.log(`[Attempt ${attemptNumber}] Waiting ${backoffMs}ms before retry due to rate limit...`);
+            await new Promise(resolve => setTimeout(resolve, backoffMs));
+            continue;
+          }
+
+          // For other errors, check if we should retry
+          if (attemptIndex >= retriesLeft) {
+            console.error(`[Attempt ${attemptNumber}] ❌ Maximum retries reached. Giving up.`);
+            return null;
+          }
+
+          // Wait and retry
+          console.log(`[Attempt ${attemptNumber}] Retrying (${retriesLeft - attemptIndex} attempts left)...`);
           await new Promise(resolve => setTimeout(resolve, 1000));
-          return generateSingleImageWithPrompt(model, attemptNumber, prompt, retries - 1, true, startTime, variantIndex, seed, recipeId);
         }
-        return null;
       }
+
+      // If we exhausted all retries, return null
+      return null;
     };
 
     // Array to store generated images

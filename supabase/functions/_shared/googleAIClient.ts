@@ -397,9 +397,11 @@ export async function callGeminiImageGeneration(
     if (!createResponse.ok) {
       const errorText = await createResponse.text();
       console.error(`[googleAIClient] Replicate API error (${createResponse.status}):`, errorText);
-      
+
+      // ✅ CRITICAL FIX: Handle 429 Rate Limit properly - DO NOT retry recursively
       if (createResponse.status === 429) {
-        throw new Error("Rate limit exceeded on Replicate. Please try again in a moment.");
+        console.error("[googleAIClient] ❌ RATE LIMIT EXCEEDED - Cannot retry (would cause stack overflow)");
+        throw new Error("RATE_LIMIT_EXCEEDED: Replicate API rate limit exceeded. Please wait a few minutes and try again.");
       }
       if (createResponse.status === 402) {
         throw new Error("Replicate API payment required. Please check your Replicate account.");
@@ -409,15 +411,15 @@ export async function callGeminiImageGeneration(
 
     const prediction = await createResponse.json();
     console.log("[googleAIClient] Prediction created:", prediction.id);
-    
+
     // Attendre que la génération soit terminée (polling)
     let result = prediction;
     let attempts = 0;
     const maxAttempts = 60; // Max 30 secondes (60 * 0.5s)
-    
+
     while (result.status !== "succeeded" && result.status !== "failed" && attempts < maxAttempts) {
       await new Promise(resolve => setTimeout(resolve, 500));
-      
+
       const statusResponse = await fetch(
         `https://api.replicate.com/v1/predictions/${prediction.id}`,
         {
@@ -426,14 +428,14 @@ export async function callGeminiImageGeneration(
           }
         }
       );
-      
+
       if (!statusResponse.ok) {
         throw new Error("Failed to check prediction status");
       }
-      
+
       result = await statusResponse.json();
       attempts++;
-      
+
       if (attempts % 10 === 0) {
         console.log(`[googleAIClient] Waiting for generation... (${attempts * 0.5}s elapsed, status: ${result.status})`);
       }
@@ -450,29 +452,30 @@ export async function callGeminiImageGeneration(
 
     // Récupérer l'URL de l'image générée
     const imageUrl = Array.isArray(result.output) ? result.output[0] : result.output;
-    
+
     if (!imageUrl) {
       console.error("[googleAIClient] No image URL in response:", JSON.stringify(result));
       throw new Error("No image URL in Replicate response");
     }
 
     console.log("[googleAIClient] Image generated successfully, downloading...");
-    
+
     // Télécharger l'image et la convertir en base64
     const imageResponse = await fetch(imageUrl);
-    
+
     if (!imageResponse.ok) {
       throw new Error("Failed to download generated image from Replicate");
     }
-    
+
     const imageBuffer = await imageResponse.arrayBuffer();
     const base64Image = btoa(String.fromCharCode(...new Uint8Array(imageBuffer)));
-    
+
     console.log("[googleAIClient] callGeminiImageGeneration - Success");
     return `data:image/png;base64,${base64Image}`;
-    
+
   } catch (error: any) {
     console.error("[googleAIClient] Nano Banana generation error:", error.message);
+    // ✅ CRITICAL FIX: Do not retry here - let the caller handle retries with proper delays
     throw new Error(`Image generation failed: ${error.message}`);
   }
 }
