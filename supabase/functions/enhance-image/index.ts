@@ -659,8 +659,14 @@ serve(async (req) => {
         if (isFirstIteration && variantPrompts.length > 0) {
           console.log('First iteration: generating 4 images SEQUENTIALLY with Google Gemini...');
 
-          // ✅ SEQUENTIAL GENERATION - One at a time to avoid API overload
+          // ✅ SEQUENTIAL GENERATION - One at a time with 7s delay to respect Google quota (10 req/min)
           for (let i = 1; i <= Math.min(4, variantPrompts.length); i++) {
+            // 🚨 CRITICAL: Wait 7 seconds between requests to stay under 10 req/min quota
+            if (i > 1) {
+              console.log(`[enhance-image] ⏳ Waiting 7 seconds before next generation (Google quota: 10 req/min)...`);
+              await new Promise(resolve => setTimeout(resolve, 7000));
+            }
+
             const variantPrompt = variantPrompts[i - 1];
             const aspectLabel = adviceCombinations[i - 1]?.label || `Variant ${i}`;
             const variantIndex = i - 1;
@@ -774,10 +780,16 @@ serve(async (req) => {
           const promptsToUse = reinforcementPrompts.length > 0 ? reinforcementPrompts : [fullPrompt, fullPrompt];
           console.log(`[enhance-image] Using ${reinforcementPrompts.length > 0 ? (historyData?.selected_recipe ? 'REINFORCEMENT' : 'TARGETED') : 'GENERIC'} prompts for subsequent iteration`);
 
-          // ✅ SEQUENTIAL GENERATION for subsequent iterations (2 images)
+          // ✅ SEQUENTIAL GENERATION for subsequent iterations (2 images) with 7s delay
           console.log('[enhance-image] Generating 2 images SEQUENTIALLY with Google Gemini...');
 
           for (let i = 0; i < Math.min(promptsToUse.length, 2); i++) {
+            // 🚨 CRITICAL: Wait 7 seconds between requests to stay under 10 req/min quota
+            if (i > 0) {
+              console.log(`[enhance-image] ⏳ Waiting 7 seconds before next generation (Google quota: 10 req/min)...`);
+              await new Promise(resolve => setTimeout(resolve, 7000));
+            }
+
             const currentPrompt = promptsToUse[i];
             console.log(`[enhance-image] 🚀 Generating subsequent variant ${i + 1}/2`);
 

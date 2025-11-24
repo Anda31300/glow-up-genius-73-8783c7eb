@@ -346,11 +346,14 @@ export async function callGeminiVision(
  * ✅ MIGRATED FROM REPLICATE TO GOOGLE API
  * ✅ SEQUENTIAL PROCESSING - One image at a time
  * ✅ USES GOOGLE_API_KEY EXCLUSIVELY
+ * ✅ GRACEFUL FAILURE - Returns null on rate limit exhaustion instead of throwing
+ *
+ * @returns Base64 image data URL or null if rate limit exceeded after retries
  */
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string
-): Promise<string> {
+): Promise<string | null> {
   const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
 
   if (!GOOGLE_API_KEY) {
@@ -361,128 +364,158 @@ export async function callGeminiImageGeneration(
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
 
-  try {
-    // Clean base64 data if provided
-    const cleanBase64 = imageBase64
-      ? imageBase64.replace(/^data:image\/[a-z]+;base64,/, "")
-      : null;
+  // 🚨 RETRY LOGIC with 20s wait for 429 errors
+  const MAX_RETRIES = 1; // One retry only
+  let lastError: any = null;
 
-    // Build the request for gemini-2.0-flash-exp
-    const requestBody: any = {
-      contents: [
-        {
-          role: "user",
-          parts: [
-            { text: `Generate an image based on this description: ${prompt}` }
-          ]
-        }
-      ],
-      generationConfig: {
-        temperature: 0.4,
-        topK: 32,
-        topP: 1,
-        maxOutputTokens: 4096
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      if (attempt > 0) {
+        console.log(`[googleAIClient] ⏳ Retry attempt ${attempt}/${MAX_RETRIES} after rate limit...`);
       }
-    };
 
-    // Add image if provided (for image-to-image enhancement)
-    if (cleanBase64) {
-      requestBody.contents[0].parts.push({
-        inline_data: {
-          mime_type: "image/jpeg",
-          data: cleanBase64
+      // Clean base64 data if provided
+      const cleanBase64 = imageBase64
+        ? imageBase64.replace(/^data:image\/[a-z]+;base64,/, "")
+        : null;
+
+      // Build the request for gemini-2.0-flash-exp
+      const requestBody: any = {
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { text: `Generate an image based on this description: ${prompt}` }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.4,
+          topK: 32,
+          topP: 1,
+          maxOutputTokens: 4096
         }
+      };
+
+      // Add image if provided (for image-to-image enhancement)
+      if (cleanBase64) {
+        requestBody.contents[0].parts.push({
+          inline_data: {
+            mime_type: "image/jpeg",
+            data: cleanBase64
+          }
+        });
+        requestBody.contents[0].parts[0].text = `Enhance this image: ${prompt}`;
+      }
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GOOGLE_API_KEY}`;
+
+      console.log("[googleAIClient] Calling gemini-2.0-flash-exp API...");
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody)
       });
-      requestBody.contents[0].parts[0].text = `Enhance this image: ${prompt}`;
-    }
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GOOGLE_API_KEY}`;
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`[googleAIClient] Gemini API error (${response.status}):`, errorText);
 
-    console.log("[googleAIClient] Calling gemini-2.0-flash-exp API...");
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(requestBody)
-    });
+        // 🚨 CRITICAL: Handle 429 / RESOURCE_EXHAUSTED with 20s wait and retry
+        if (response.status === 429 || errorText.includes('RESOURCE_EXHAUSTED')) {
+          console.error("[googleAIClient] ❌ RATE LIMIT (429) or RESOURCE_EXHAUSTED detected");
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[googleAIClient] Gemini API error (${response.status}):`, errorText);
+          if (attempt < MAX_RETRIES) {
+            console.log("[googleAIClient] ⏳ Waiting 20 seconds before retry (Google quota limit)...");
+            await new Promise(resolve => setTimeout(resolve, 20000));
+            continue; // Retry
+          } else {
+            console.error("[googleAIClient] ❌ Max retries reached for rate limit. Returning null gracefully.");
+            return null; // Return null instead of throwing to allow other images to succeed
+          }
+        }
 
-      // Specific error handling
-      if (response.status === 404) {
-        console.error("[googleAIClient] ❌ CRITICAL: Model not found or image generation not enabled for this API key");
-        console.error("[googleAIClient] ℹ️ Native image generation with Gemini requires 'Trusted Tester' access");
-        console.error("[googleAIClient] ℹ️ Alternative: The API key may not have image generation capabilities enabled");
-        throw new Error("Image generation not available - API key may lack required permissions");
+        // Specific error handling for other errors
+        if (response.status === 404) {
+          console.error("[googleAIClient] ❌ CRITICAL: Model not found or image generation not enabled for this API key");
+          console.error("[googleAIClient] ℹ️ Native image generation with Gemini requires 'Trusted Tester' access");
+          console.error("[googleAIClient] ℹ️ Alternative: The API key may not have image generation capabilities enabled");
+          throw new Error("Image generation not available - API key may lack required permissions");
+        }
+        if (response.status === 400) {
+          console.error("[googleAIClient] ❌ Bad request - Invalid prompt or image format");
+          throw new Error(`Invalid request: ${errorText}`);
+        }
+
+        throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
       }
-      if (response.status === 400) {
-        console.error("[googleAIClient] ❌ Bad request - Invalid prompt or image format");
-        throw new Error(`Invalid request: ${errorText}`);
+
+      const data = await response.json();
+      console.log("[googleAIClient] Response received from gemini-2.0-flash-exp");
+
+      // Parse response to extract image data
+      if (!data.candidates || data.candidates.length === 0) {
+        console.error("[googleAIClient] No candidates in response:", JSON.stringify(data).substring(0, 200));
+        throw new Error("No content returned from Gemini image generation");
       }
-      if (response.status === 429) {
-        throw new Error("Rate limit exceeded. Please try again in a moment.");
-      }
 
-      throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
-    }
+      const candidate = data.candidates[0];
+      const parts = candidate.content?.parts || [];
 
-    const data = await response.json();
-    console.log("[googleAIClient] Response received from gemini-2.0-flash-exp");
+      // Look for image data in response (base64 in inlineData or text with data URL)
+      let base64Image: string | null = null;
 
-    // Parse response to extract image data
-    if (!data.candidates || data.candidates.length === 0) {
-      console.error("[googleAIClient] No candidates in response:", JSON.stringify(data).substring(0, 200));
-      throw new Error("No content returned from Gemini image generation");
-    }
-
-    const candidate = data.candidates[0];
-    const parts = candidate.content?.parts || [];
-
-    // Look for image data in response (base64 in inlineData or text with data URL)
-    let base64Image: string | null = null;
-
-    for (const part of parts) {
-      // Check for inline_data (most common for image generation)
-      if (part.inline_data && part.inline_data.data) {
-        base64Image = part.inline_data.data;
-        console.log("[googleAIClient] ✅ Found image in inline_data");
-        break;
-      }
-      // Check for inlineData (alternative format)
-      if (part.inlineData && part.inlineData.data) {
-        base64Image = part.inlineData.data;
-        console.log("[googleAIClient] ✅ Found image in inlineData");
-        break;
-      }
-      // Check if text contains a data URL
-      if (part.text && part.text.includes('data:image')) {
-        const match = part.text.match(/data:image\/[a-z]+;base64,([A-Za-z0-9+/=]+)/);
-        if (match && match[1]) {
-          base64Image = match[1];
-          console.log("[googleAIClient] ✅ Found image in text data URL");
+      for (const part of parts) {
+        // Check for inline_data (most common for image generation)
+        if (part.inline_data && part.inline_data.data) {
+          base64Image = part.inline_data.data;
+          console.log("[googleAIClient] ✅ Found image in inline_data");
           break;
         }
+        // Check for inlineData (alternative format)
+        if (part.inlineData && part.inlineData.data) {
+          base64Image = part.inlineData.data;
+          console.log("[googleAIClient] ✅ Found image in inlineData");
+          break;
+        }
+        // Check if text contains a data URL
+        if (part.text && part.text.includes('data:image')) {
+          const match = part.text.match(/data:image\/[a-z]+;base64,([A-Za-z0-9+/=]+)/);
+          if (match && match[1]) {
+            base64Image = match[1];
+            console.log("[googleAIClient] ✅ Found image in text data URL");
+            break;
+          }
+        }
+      }
+
+      if (!base64Image) {
+        console.error("[googleAIClient] ❌ No image data found in response");
+        console.error("[googleAIClient] Response structure:", JSON.stringify(data).substring(0, 500));
+        console.error("[googleAIClient] ℹ️ This API key may not support native image generation");
+        console.error("[googleAIClient] ℹ️ Gemini can only generate images with specific 'Trusted Tester' access");
+        throw new Error("No image data in response - image generation not supported by this API key");
+      }
+
+      console.log("[googleAIClient] ✅ Image generated successfully via gemini-2.0-flash-exp");
+      return `data:image/png;base64,${base64Image}`;
+
+    } catch (error: any) {
+      lastError = error;
+      console.error(`[googleAIClient] Image generation error (attempt ${attempt + 1}/${MAX_RETRIES + 1}):`, error.message);
+
+      // If not a rate limit error, don't retry
+      if (!error.message?.includes('429') && !error.message?.includes('RESOURCE_EXHAUSTED')) {
+        throw error;
       }
     }
-
-    if (!base64Image) {
-      console.error("[googleAIClient] ❌ No image data found in response");
-      console.error("[googleAIClient] Response structure:", JSON.stringify(data).substring(0, 500));
-      console.error("[googleAIClient] ℹ️ This API key may not support native image generation");
-      console.error("[googleAIClient] ℹ️ Gemini can only generate images with specific 'Trusted Tester' access");
-      throw new Error("No image data in response - image generation not supported by this API key");
-    }
-
-    console.log("[googleAIClient] ✅ Image generated successfully via gemini-2.0-flash-exp");
-    return `data:image/png;base64,${base64Image}`;
-
-  } catch (error: any) {
-    console.error("[googleAIClient] Image generation error:", error.message);
-    throw new Error(`Image generation failed: ${error.message}`);
   }
+
+  // If we exhausted retries, return null gracefully
+  console.error("[googleAIClient] ❌ All retry attempts failed. Returning null gracefully.");
+  return null;
 }
 
 /**
