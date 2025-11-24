@@ -340,12 +340,12 @@ export async function callGeminiVision(
 }
 
 /**
- * Image generation using Google Imagen API (100% Google)
- * Uses imagen-3.0-generate-001 for image generation and editing
+ * Image generation using Google Gemini 2.0 Flash (100% Google)
+ * Uses gemini-2.0-flash-exp with native image generation support
  *
  * ✅ MIGRATED FROM REPLICATE TO GOOGLE API
- * ✅ NO RATE LIMITS - Google handles parallel requests
- * ✅ FAST - No artificial delays needed
+ * ✅ SEQUENTIAL PROCESSING - One image at a time
+ * ✅ USES GOOGLE_API_KEY EXCLUSIVELY
  */
 export async function callGeminiImageGeneration(
   prompt: string,
@@ -357,118 +357,127 @@ export async function callGeminiImageGeneration(
     throw new Error("GOOGLE_API_KEY is required for image generation");
   }
 
-  console.log("[googleAIClient] callGeminiImageGeneration - Using Google Imagen API");
+  console.log("[googleAIClient] callGeminiImageGeneration - Using gemini-2.0-flash-exp");
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
 
   try {
-    // ✅ GOOGLE IMAGEN API - Image editing/generation
-    // For image-to-image editing, we use editImage endpoint
-    // For text-to-image, we use generateImages endpoint
+    // Clean base64 data if provided
+    const cleanBase64 = imageBase64
+      ? imageBase64.replace(/^data:image\/[a-z]+;base64,/, "")
+      : null;
 
-    if (imageBase64) {
-      // ✅ IMAGE-TO-IMAGE EDITING with Google Imagen
-      console.log("[googleAIClient] Using Google Imagen editImage endpoint...");
+    // Build the request for gemini-2.0-flash-exp
+    const requestBody: any = {
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { text: `Generate an image based on this description: ${prompt}` }
+          ]
+        }
+      ],
+      generationConfig: {
+        temperature: 0.4,
+        topK: 32,
+        topP: 1,
+        maxOutputTokens: 4096
+      }
+    };
 
-      // Clean base64 data
-      const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
-
-      const requestBody = {
-        prompt: prompt,
-        image: {
-          bytesBase64Encoded: cleanBase64
-        },
-        numberOfImages: 1,
-        guidance_scale: 7, // Control how closely the output follows the prompt (1-20)
-        safety_filter_level: "block_only_high" // Less strict filtering for professional use
-      };
-
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:editImage?key=${GOOGLE_API_KEY}`;
-
-      console.log("[googleAIClient] Calling Google Imagen editImage API...");
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody)
+    // Add image if provided (for image-to-image enhancement)
+    if (cleanBase64) {
+      requestBody.contents[0].parts.push({
+        inline_data: {
+          mime_type: "image/jpeg",
+          data: cleanBase64
+        }
       });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`[googleAIClient] Google Imagen API error (${response.status}):`, errorText);
-        throw new Error(`Google Imagen API error: ${response.status} - ${errorText}`);
-      }
-
-      const data = await response.json();
-      console.log("[googleAIClient] Response received, extracting image...");
-
-      // Extract generated image from response
-      // Response format: { generatedImages: [{ bytesBase64Encoded: "..." }] }
-      if (!data.generatedImages || data.generatedImages.length === 0) {
-        console.error("[googleAIClient] No images in response:", JSON.stringify(data).substring(0, 200));
-        throw new Error("No images returned from Google Imagen API");
-      }
-
-      const generatedImage = data.generatedImages[0];
-      const base64Image = generatedImage.bytesBase64Encoded;
-
-      if (!base64Image) {
-        console.error("[googleAIClient] No base64 data in response");
-        throw new Error("No base64 image data in Google response");
-      }
-
-      console.log("[googleAIClient] Image generated successfully via Google Imagen");
-      return `data:image/png;base64,${base64Image}`;
-
-    } else {
-      // ✅ TEXT-TO-IMAGE GENERATION with Google Imagen
-      console.log("[googleAIClient] Using Google Imagen generateImages endpoint...");
-
-      const requestBody = {
-        prompt: prompt,
-        numberOfImages: 1,
-        aspectRatio: "1:1",
-        guidance_scale: 7,
-        safety_filter_level: "block_only_high"
-      };
-
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:generateImages?key=${GOOGLE_API_KEY}`;
-
-      console.log("[googleAIClient] Calling Google Imagen generateImages API...");
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody)
-      });
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`[googleAIClient] Google Imagen API error (${response.status}):`, errorText);
-        throw new Error(`Google Imagen API error: ${response.status} - ${errorText}`);
-      }
-
-      const data = await response.json();
-      console.log("[googleAIClient] Response received, extracting image...");
-
-      if (!data.generatedImages || data.generatedImages.length === 0) {
-        console.error("[googleAIClient] No images in response:", JSON.stringify(data).substring(0, 200));
-        throw new Error("No images returned from Google Imagen API");
-      }
-
-      const generatedImage = data.generatedImages[0];
-      const base64Image = generatedImage.bytesBase64Encoded;
-
-      if (!base64Image) {
-        console.error("[googleAIClient] No base64 data in response");
-        throw new Error("No base64 image data in Google response");
-      }
-
-      console.log("[googleAIClient] Image generated successfully via Google Imagen");
-      return `data:image/png;base64,${base64Image}`;
+      requestBody.contents[0].parts[0].text = `Enhance this image: ${prompt}`;
     }
+
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GOOGLE_API_KEY}`;
+
+    console.log("[googleAIClient] Calling gemini-2.0-flash-exp API...");
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`[googleAIClient] Gemini API error (${response.status}):`, errorText);
+
+      // Specific error handling
+      if (response.status === 404) {
+        console.error("[googleAIClient] ❌ CRITICAL: Model not found or image generation not enabled for this API key");
+        console.error("[googleAIClient] ℹ️ Native image generation with Gemini requires 'Trusted Tester' access");
+        console.error("[googleAIClient] ℹ️ Alternative: The API key may not have image generation capabilities enabled");
+        throw new Error("Image generation not available - API key may lack required permissions");
+      }
+      if (response.status === 400) {
+        console.error("[googleAIClient] ❌ Bad request - Invalid prompt or image format");
+        throw new Error(`Invalid request: ${errorText}`);
+      }
+      if (response.status === 429) {
+        throw new Error("Rate limit exceeded. Please try again in a moment.");
+      }
+
+      throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
+    }
+
+    const data = await response.json();
+    console.log("[googleAIClient] Response received from gemini-2.0-flash-exp");
+
+    // Parse response to extract image data
+    if (!data.candidates || data.candidates.length === 0) {
+      console.error("[googleAIClient] No candidates in response:", JSON.stringify(data).substring(0, 200));
+      throw new Error("No content returned from Gemini image generation");
+    }
+
+    const candidate = data.candidates[0];
+    const parts = candidate.content?.parts || [];
+
+    // Look for image data in response (base64 in inlineData or text with data URL)
+    let base64Image: string | null = null;
+
+    for (const part of parts) {
+      // Check for inline_data (most common for image generation)
+      if (part.inline_data && part.inline_data.data) {
+        base64Image = part.inline_data.data;
+        console.log("[googleAIClient] ✅ Found image in inline_data");
+        break;
+      }
+      // Check for inlineData (alternative format)
+      if (part.inlineData && part.inlineData.data) {
+        base64Image = part.inlineData.data;
+        console.log("[googleAIClient] ✅ Found image in inlineData");
+        break;
+      }
+      // Check if text contains a data URL
+      if (part.text && part.text.includes('data:image')) {
+        const match = part.text.match(/data:image\/[a-z]+;base64,([A-Za-z0-9+/=]+)/);
+        if (match && match[1]) {
+          base64Image = match[1];
+          console.log("[googleAIClient] ✅ Found image in text data URL");
+          break;
+        }
+      }
+    }
+
+    if (!base64Image) {
+      console.error("[googleAIClient] ❌ No image data found in response");
+      console.error("[googleAIClient] Response structure:", JSON.stringify(data).substring(0, 500));
+      console.error("[googleAIClient] ℹ️ This API key may not support native image generation");
+      console.error("[googleAIClient] ℹ️ Gemini can only generate images with specific 'Trusted Tester' access");
+      throw new Error("No image data in response - image generation not supported by this API key");
+    }
+
+    console.log("[googleAIClient] ✅ Image generated successfully via gemini-2.0-flash-exp");
+    return `data:image/png;base64,${base64Image}`;
 
   } catch (error: any) {
     console.error("[googleAIClient] Image generation error:", error.message);

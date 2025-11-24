@@ -490,21 +490,21 @@ serve(async (req) => {
       for (let attemptIndex = 0; attemptIndex <= retriesLeft; attemptIndex++) {
         try {
           const isRetryAttempt = attemptIndex > 0;
-          console.log(`[Attempt ${attemptNumber}${isRetryAttempt ? ` RETRY ${attemptIndex}/${retriesLeft}` : ''}] Calling Replicate (${model})...`);
+          console.log(`[Attempt ${attemptNumber}${isRetryAttempt ? ` RETRY ${attemptIndex}/${retriesLeft}` : ''}] Calling Google Gemini (${model})...`);
 
-          // Ensure imageBase64 is a complete Data URL for Replicate API
+          // Ensure imageBase64 is a complete Data URL
           const imageDataUrl = imageBase64.startsWith('data:')
             ? imageBase64
             : `data:image/jpeg;base64,${imageBase64}`;
 
           console.log(`[Attempt ${attemptNumber}] Image format: ${imageDataUrl.substring(0, 50)}...`);
 
-          // 🎯 TRACEABLE IMAGE GENERATION - Personal Replicate API only
-          console.log(`[Attempt ${attemptNumber}] 🚀 Initiating image generation (Replicate API)`);
+          // 🎯 GOOGLE-ONLY IMAGE GENERATION - Using GOOGLE_API_KEY
+          console.log(`[Attempt ${attemptNumber}] 🚀 Initiating image generation (Google Gemini API)`);
           const operationId = `${historyId}_${attemptNumber}_${Date.now()}`;
           console.log(`[Attempt ${attemptNumber}] Operation ID: ${operationId}`);
 
-          // Call Replicate directly (no Lovable fallback)
+          // Call Google Gemini image generation
           const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
 
           const generatedImageUrl = await callGeminiImageGeneration(prompt, imageDataUrl);
@@ -657,21 +657,19 @@ serve(async (req) => {
 
         // Generate images
         if (isFirstIteration && variantPrompts.length > 0) {
-          console.log('First iteration: generating 4 images in PARALLEL with Google Imagen...');
+          console.log('First iteration: generating 4 images SEQUENTIALLY with Google Gemini...');
 
-          // ✅ PARALLEL GENERATION with Promise.all (Google supports it)
-          const generationPromises = [];
-
+          // ✅ SEQUENTIAL GENERATION - One at a time to avoid API overload
           for (let i = 1; i <= Math.min(4, variantPrompts.length); i++) {
             const variantPrompt = variantPrompts[i - 1];
             const aspectLabel = adviceCombinations[i - 1]?.label || `Variant ${i}`;
             const variantIndex = i - 1;
             const currentStrategy = generatedStrategies[i - 1];
 
-            console.log(`[enhance-image] 🚀 Queuing variant ${i}/4: ${aspectLabel} (variantIndex=${variantIndex})`);
+            console.log(`[enhance-image] 🚀 Generating variant ${i}/4: ${aspectLabel} (variantIndex=${variantIndex})`);
 
-            generationPromises.push(
-              generateSingleImageWithPrompt(
+            try {
+              const result = await generateSingleImageWithPrompt(
                 'google_imagen',
                 i,
                 variantPrompt,
@@ -681,30 +679,21 @@ serve(async (req) => {
                 variantIndex,
                 undefined,
                 currentStrategy?.recipeId
-              ).then(result => {
-                if (result) {
-                  console.log(`✅ Variant ${i} generated successfully`);
-                  return result;
-                } else {
-                  console.warn(`⚠️ Variant ${i} failed`);
-                  return null;
-                }
-              }).catch(error => {
-                console.error(`❌ Variant ${i} error:`, error.message);
-                return null;
-              })
-            );
+              );
+
+              if (result) {
+                console.log(`✅ Variant ${i} generated successfully`);
+                enhancedImages.push(result);
+                await sendProgress(enhancedImages.length, 4);
+              } else {
+                console.warn(`⚠️ Variant ${i} failed`);
+              }
+            } catch (error: any) {
+              console.error(`❌ Variant ${i} error:`, error.message);
+            }
           }
 
-          console.log(`[enhance-image] Launching ${generationPromises.length} parallel generations...`);
-          const results = await Promise.all(generationPromises);
-
-          // Filter out null results and add to enhancedImages
-          const successfulResults = results.filter(r => r !== null);
-          enhancedImages.push(...successfulResults);
-
-          console.log(`[enhance-image] Parallel generation complete: ${enhancedImages.length}/4 images generated`);
-          await sendProgress(enhancedImages.length, 4);
+          console.log(`[enhance-image] Sequential generation complete: ${enhancedImages.length}/4 images generated`);
           
           // If we have less than 4 and time remaining, try extra attempts with remaining recipes
           let extraAttempts = 0;
@@ -785,40 +774,29 @@ serve(async (req) => {
           const promptsToUse = reinforcementPrompts.length > 0 ? reinforcementPrompts : [fullPrompt, fullPrompt];
           console.log(`[enhance-image] Using ${reinforcementPrompts.length > 0 ? (historyData?.selected_recipe ? 'REINFORCEMENT' : 'TARGETED') : 'GENERIC'} prompts for subsequent iteration`);
 
-          // ✅ PARALLEL GENERATION for subsequent iterations (2 images)
-          console.log('[enhance-image] Generating 2 images in PARALLEL with Google Imagen...');
+          // ✅ SEQUENTIAL GENERATION for subsequent iterations (2 images)
+          console.log('[enhance-image] Generating 2 images SEQUENTIALLY with Google Gemini...');
 
-          const generationPromises = [];
           for (let i = 0; i < Math.min(promptsToUse.length, 2); i++) {
             const currentPrompt = promptsToUse[i];
-            console.log(`[enhance-image] 🚀 Queuing subsequent variant ${i + 1}/2`);
+            console.log(`[enhance-image] 🚀 Generating subsequent variant ${i + 1}/2`);
 
-            generationPromises.push(
-              generateSingleImageWithPrompt('google_imagen', i + 1, currentPrompt, 1, false, globalStartTime, undefined, undefined, undefined)
-                .then(result => {
-                  if (result) {
-                    console.log(`✅ Subsequent variant ${i + 1} generated successfully`);
-                    return result;
-                  } else {
-                    console.warn(`⚠️ Subsequent variant ${i + 1} failed`);
-                    return null;
-                  }
-                }).catch(error => {
-                  console.error(`❌ Subsequent variant ${i + 1} error:`, error.message);
-                  return null;
-                })
-            );
+            try {
+              const result = await generateSingleImageWithPrompt('google_imagen', i + 1, currentPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
+
+              if (result) {
+                console.log(`✅ Subsequent variant ${i + 1} generated successfully`);
+                enhancedImages.push(result);
+                await sendProgress(enhancedImages.length, 2);
+              } else {
+                console.warn(`⚠️ Subsequent variant ${i + 1} failed`);
+              }
+            } catch (error: any) {
+              console.error(`❌ Subsequent variant ${i + 1} error:`, error.message);
+            }
           }
 
-          console.log(`[enhance-image] Launching ${generationPromises.length} parallel generations...`);
-          const results = await Promise.all(generationPromises);
-
-          // Filter out null results
-          const successfulResults = results.filter(r => r !== null);
-          enhancedImages.push(...successfulResults);
-
-          console.log(`[enhance-image] Parallel generation complete: ${enhancedImages.length}/2 images generated`);
-          await sendProgress(enhancedImages.length, 2);
+          console.log(`[enhance-image] Sequential generation complete: ${enhancedImages.length}/2 images generated`);
           
           // If we have less than 2 and time remaining, try one extra attempt
           if (enhancedImages.length < 2 && (Date.now() - globalStartTime < MAX_RUN_MS)) {

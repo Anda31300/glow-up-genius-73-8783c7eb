@@ -1,9 +1,9 @@
 /**
  * IMAGE GENERATION ADAPTER SYSTEM
- * 
+ *
  * Provides abstraction layer for multiple AI image generation models.
- * Currently supports Gemini (Nano Banana) with planned support for DALL-E, Midjourney, etc.
- * 
+ * Currently supports Google Gemini 2.0 Flash exclusively via GOOGLE_API_KEY.
+ *
  * Purpose: Enable easy switching between different image generation APIs while
  * maintaining consistent prompt formatting and generation logic.
  */
@@ -60,27 +60,28 @@ export interface ImageAdapter {
 }
 
 /**
- * GEMINI ADAPTER (Nano Banana - Gemini 2.5 Flash Image Preview)
- * 
+ * GEMINI ADAPTER (Google Gemini 2.0 Flash Exp)
+ *
  * Characteristics:
  * - Excellent at understanding natural language prompts
  * - Supports creative and faithful modes well
  * - Handles complex multi-step transformations
  * - Good at preserving identity while making changes
+ * - Uses GOOGLE_API_KEY exclusively
  */
 export const GEMINI_ADAPTER: ImageAdapter = {
-  name: 'Gemini 2.5 Flash Image Preview',
-  description: 'Nano Banana - Natural language image editor with strong preservation capabilities',
+  name: 'Google Gemini 2.0 Flash Exp',
+  description: 'Google Gemini - Natural language image editor with native generation capabilities',
   supportedModes: ['creative', 'faithful'],
   maxImageSize: 20 * 1024 * 1024, // 20MB
-  
+
    formatPrompt(recipe, context, mode, variantIndex, iterationCount) {
      // Use existing naturalPromptGenerator
      return generateNaturalPrompt(recipe, context, mode, variantIndex, iterationCount);
    },
-   
+
    async generateImage(prompt, imageBase64, apiKey, options = {}) {
-     // Image generation now uses our internal Google/Replicate client to avoid Lovable AI gateway.
+     // Image generation uses Google Gemini 2.0 Flash with GOOGLE_API_KEY
      const imageDataUrl = imageBase64.startsWith('data:')
        ? imageBase64
        : `data:image/jpeg;base64,${imageBase64}`;
@@ -221,9 +222,8 @@ Language: ${context.language}`;
 export function getAdapter(modelName: string): ImageAdapter {
   const adapters: Record<string, ImageAdapter> = {
     'gemini': GEMINI_ADAPTER,
-    'nano-banana': GEMINI_ADAPTER,
-    'nano_banana': GEMINI_ADAPTER,
-    'gemini-2.5-flash-image-preview': GEMINI_ADAPTER,
+    'gemini-2.0-flash-exp': GEMINI_ADAPTER,
+    'google_imagen': GEMINI_ADAPTER,
     'dalle': DALLE_ADAPTER,
     'dalle3': DALLE_ADAPTER,
     'gpt-image-1': DALLE_ADAPTER,
@@ -233,14 +233,14 @@ export function getAdapter(modelName: string): ImageAdapter {
     // 'flux': FLUX_ADAPTER,
     // 'flux.1': FLUX_ADAPTER,
   };
-  
+
   const adapter = adapters[modelName.toLowerCase()];
-  
+
   if (!adapter) {
     console.warn(`[imageGenerationAdapter] Unknown model: ${modelName}, falling back to Gemini`);
     return GEMINI_ADAPTER;
   }
-  
+
   return adapter;
 }
 
