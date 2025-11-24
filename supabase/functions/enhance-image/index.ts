@@ -527,7 +527,7 @@ serve(async (req) => {
 
           return {
             imageUrl: generatedImageUrl,
-            model: 'nano_banana',
+            model: 'google_imagen',
             name: `variant_${attemptNumber}_${Date.now()}.png`,
             seed,
             ...(recipeId && { recipeId })  // 🎯 SOLUTION 2: Include recipeId if provided
@@ -657,53 +657,54 @@ serve(async (req) => {
 
         // Generate images
         if (isFirstIteration && variantPrompts.length > 0) {
-          console.log('First iteration: generating 4 images with unique alchemical prompts...');
-          
-          // Generate jusqu'à 4 images avec 4 PROMPTS DISTINCTS
+          console.log('First iteration: generating 4 images in PARALLEL with Google Imagen...');
+
+          // ✅ PARALLEL GENERATION with Promise.all (Google supports it)
+          const generationPromises = [];
+
           for (let i = 1; i <= Math.min(4, variantPrompts.length); i++) {
-            // Check global timeout
-            if (Date.now() - globalStartTime > MAX_RUN_MS) {
-              console.log(`[GLOBAL TIMEOUT] Stopping after ${((Date.now() - globalStartTime) / 1000).toFixed(1)}s`);
-              break;
-            }
-            
-            const variantPrompt = variantPrompts[i - 1]; // Use distinct prompt for each variant
+            const variantPrompt = variantPrompts[i - 1];
             const aspectLabel = adviceCombinations[i - 1]?.label || `Variant ${i}`;
-            const variantIndex = i - 1; // 🎯 P0-2: Pass variantIndex (0-3) for dynamic preservation
-            console.log(`[enhance-image] 🚀 Generating variant ${i}/4: ${aspectLabel} (variantIndex=${variantIndex})`);
-            
-            const currentStrategy = generatedStrategies[i];
-            const result = await generateSingleImageWithPrompt(
-              'nano_banana', 
-              i, 
-              variantPrompt, 
-              1, 
-              false, 
-              globalStartTime, 
-              variantIndex,
-              undefined,  // seed
-              currentStrategy?.recipeId  // 🎯 SOLUTION 2: Pass recipeId
+            const variantIndex = i - 1;
+            const currentStrategy = generatedStrategies[i - 1];
+
+            console.log(`[enhance-image] 🚀 Queuing variant ${i}/4: ${aspectLabel} (variantIndex=${variantIndex})`);
+
+            generationPromises.push(
+              generateSingleImageWithPrompt(
+                'google_imagen',
+                i,
+                variantPrompt,
+                1,
+                false,
+                globalStartTime,
+                variantIndex,
+                undefined,
+                currentStrategy?.recipeId
+              ).then(result => {
+                if (result) {
+                  console.log(`✅ Variant ${i} generated successfully`);
+                  return result;
+                } else {
+                  console.warn(`⚠️ Variant ${i} failed`);
+                  return null;
+                }
+              }).catch(error => {
+                console.error(`❌ Variant ${i} error:`, error.message);
+                return null;
+              })
             );
-            if (result) {
-              enhancedImages.push(result);
-              console.log(`Progress: ${enhancedImages.length}/4 images generated`);
-              await sendProgress(enhancedImages.length, 4);
-            } else {
-              console.warn(`Failed to generate image ${i}, skipping...`);
-            }
-
-            // 🚨 RATE LIMIT FIX: Pause 4 secondes entre chaque génération
-            if (i < Math.min(4, variantPrompts.length)) {
-              console.log(`[Rate Limit Protection] Pausing 4 seconds before next generation...`);
-              await new Promise(r => setTimeout(r, 4000));
-            }
-
-            // Arrêt anticipé si 0 image après 2 tentatives
-            if (i >= 2 && enhancedImages.length === 0) {
-              console.log(`[EARLY STOP] No images after ${i} attempts, stopping...`);
-              break;
-            }
           }
+
+          console.log(`[enhance-image] Launching ${generationPromises.length} parallel generations...`);
+          const results = await Promise.all(generationPromises);
+
+          // Filter out null results and add to enhancedImages
+          const successfulResults = results.filter(r => r !== null);
+          enhancedImages.push(...successfulResults);
+
+          console.log(`[enhance-image] Parallel generation complete: ${enhancedImages.length}/4 images generated`);
+          await sendProgress(enhancedImages.length, 4);
           
           // If we have less than 4 and time remaining, try extra attempts with remaining recipes
           let extraAttempts = 0;
@@ -713,7 +714,7 @@ serve(async (req) => {
             const extraPrompt = variantPrompts[nextIdx];
             const extraAspectLabel = adviceCombinations[nextIdx]?.label || `Extra variant`;
             console.log(`Extra attempt ${extraAttempts} to reach 4 images: ${extraAspectLabel}...`);
-            const result = await generateSingleImageWithPrompt('nano_banana', enhancedImages.length + 1, extraPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
+            const result = await generateSingleImageWithPrompt('google_imagen', enhancedImages.length + 1, extraPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
@@ -735,7 +736,7 @@ serve(async (req) => {
           }
           
         } else {
-          console.log(`Subsequent iteration: generating up to 2 images with nano_banana...`);
+          console.log(`Subsequent iteration: generating up to 2 images with Google Imagen...`);
           
           // 🎯 P0: PHASE 2 - Retrieve selected recipe from history
           const { data: historyData, error: historyError } = await supabase
@@ -783,42 +784,46 @@ serve(async (req) => {
           // Use reinforcement/targeted prompts or fallback to fullPrompt
           const promptsToUse = reinforcementPrompts.length > 0 ? reinforcementPrompts : [fullPrompt, fullPrompt];
           console.log(`[enhance-image] Using ${reinforcementPrompts.length > 0 ? (historyData?.selected_recipe ? 'REINFORCEMENT' : 'TARGETED') : 'GENERIC'} prompts for subsequent iteration`);
-          
-          // Generate up to 2 images using the prompts
+
+          // ✅ PARALLEL GENERATION for subsequent iterations (2 images)
+          console.log('[enhance-image] Generating 2 images in PARALLEL with Google Imagen...');
+
+          const generationPromises = [];
           for (let i = 0; i < Math.min(promptsToUse.length, 2); i++) {
-            // Check global timeout
-            if (Date.now() - globalStartTime > MAX_RUN_MS) {
-              console.log(`[GLOBAL TIMEOUT] Stopping after ${((Date.now() - globalStartTime) / 1000).toFixed(1)}s`);
-              break;
-            }
-            
             const currentPrompt = promptsToUse[i];
-            const result = await generateSingleImageWithPrompt('nano_banana', i + 1, currentPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
-            if (result) {
-              enhancedImages.push(result);
-              console.log(`Progress: ${enhancedImages.length}/2 images generated`);
-              await sendProgress(enhancedImages.length, 2);
-            } else {
-              console.warn(`Failed to generate image ${i + 1}, skipping...`);
-            }
+            console.log(`[enhance-image] 🚀 Queuing subsequent variant ${i + 1}/2`);
 
-            // 🚨 RATE LIMIT FIX: Pause 4 secondes entre chaque génération
-            if (i < Math.min(promptsToUse.length, 2) - 1) {
-              console.log(`[Rate Limit Protection] Pausing 4 seconds before next generation...`);
-              await new Promise(r => setTimeout(r, 4000));
-            }
-
-            // Arrêt anticipé si 0 image après 2 tentatives
-            if (i >= 2 && enhancedImages.length === 0) {
-              console.log(`[EARLY STOP] No images after ${i} attempts, stopping...`);
-              break;
-            }
+            generationPromises.push(
+              generateSingleImageWithPrompt('google_imagen', i + 1, currentPrompt, 1, false, globalStartTime, undefined, undefined, undefined)
+                .then(result => {
+                  if (result) {
+                    console.log(`✅ Subsequent variant ${i + 1} generated successfully`);
+                    return result;
+                  } else {
+                    console.warn(`⚠️ Subsequent variant ${i + 1} failed`);
+                    return null;
+                  }
+                }).catch(error => {
+                  console.error(`❌ Subsequent variant ${i + 1} error:`, error.message);
+                  return null;
+                })
+            );
           }
+
+          console.log(`[enhance-image] Launching ${generationPromises.length} parallel generations...`);
+          const results = await Promise.all(generationPromises);
+
+          // Filter out null results
+          const successfulResults = results.filter(r => r !== null);
+          enhancedImages.push(...successfulResults);
+
+          console.log(`[enhance-image] Parallel generation complete: ${enhancedImages.length}/2 images generated`);
+          await sendProgress(enhancedImages.length, 2);
           
           // If we have less than 2 and time remaining, try one extra attempt
           if (enhancedImages.length < 2 && (Date.now() - globalStartTime < MAX_RUN_MS)) {
             console.log(`Extra attempt to reach 2 images...`);
-            const result = await generateSingleImageWithPrompt('nano_banana', MAX_ATTEMPTS + 1, fullPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
+            const result = await generateSingleImageWithPrompt('google_imagen', MAX_ATTEMPTS + 1, fullPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/2 images generated`);
@@ -1072,7 +1077,7 @@ Focus on technical polish, not transformation.`;
           
           try {
             await sendProgress(variantsWithScores.length, variantsWithScores.length + 1);
-            const recoveryResult = await generateSingleImageWithPrompt('nano_banana', 1, beautyPrompt, variantsWithScores.length + 1, false, globalStartTime, undefined, undefined, undefined);
+            const recoveryResult = await generateSingleImageWithPrompt('google_imagen', 1, beautyPrompt, variantsWithScores.length + 1, false, globalStartTime, undefined, undefined, undefined);
             
             if (recoveryResult) {
               // Upload recovery image
@@ -1126,7 +1131,7 @@ Focus on technical polish, not transformation.`;
                   variantsWithScores.push({
                     name: recoveryResult.name,
                     url: recoveryUrl,
-                    model: 'nano_banana',
+                    model: 'google_imagen',
                     scores: recoveryAnalysis
                   });
                 } else {

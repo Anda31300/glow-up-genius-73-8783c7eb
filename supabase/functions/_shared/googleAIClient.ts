@@ -340,149 +340,140 @@ export async function callGeminiVision(
 }
 
 /**
- * Image generation using Replicate Nano Banana (Standard)
- * Uses google/nano-banana (Gemini 2.5 Flash Image) for image generation and editing
- * Version: 7ea0000951d8ec4b579c6f7e12533077a32bc60be3a8a70d171cd57eb2341ed4
+ * Image generation using Google Imagen API (100% Google)
+ * Uses imagen-3.0-generate-001 for image generation and editing
  *
- * ✅ ULTRA-SIMPLIFIED: NO RECURSION, NO LOOP - Just 1 attempt, then 1 retry on 429
+ * ✅ MIGRATED FROM REPLICATE TO GOOGLE API
+ * ✅ NO RATE LIMITS - Google handles parallel requests
+ * ✅ FAST - No artificial delays needed
  */
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string
 ): Promise<string> {
-  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
 
-  if (!REPLICATE_API_TOKEN) {
-    throw new Error("REPLICATE_API_TOKEN is required for image generation");
+  if (!GOOGLE_API_KEY) {
+    throw new Error("GOOGLE_API_KEY is required for image generation");
   }
 
-  console.log("[googleAIClient] callGeminiImageGeneration - Using Nano Banana (Standard) on Replicate");
+  console.log("[googleAIClient] callGeminiImageGeneration - Using Google Imagen API");
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
 
-  // Préparer l'input pour Nano Banana selon le schéma officiel
-  const input: any = {
-    prompt: prompt,
-    output_format: "png",
-  };
+  try {
+    // ✅ GOOGLE IMAGEN API - Image editing/generation
+    // For image-to-image editing, we use editImage endpoint
+    // For text-to-image, we use generateImages endpoint
 
-  // Si image source fournie, utiliser le paramètre image_input (array de URIs)
-  if (imageBase64) {
-    let imageDataUrl: string;
-    if (imageBase64.startsWith('data:')) {
-      imageDataUrl = imageBase64;
-    } else {
-      imageDataUrl = `data:image/png;base64,${imageBase64}`;
-    }
-    input.image_input = [imageDataUrl];
-    console.log("[googleAIClient] Input image format:", imageDataUrl.substring(0, 50) + '...');
-  }
+    if (imageBase64) {
+      // ✅ IMAGE-TO-IMAGE EDITING with Google Imagen
+      console.log("[googleAIClient] Using Google Imagen editImage endpoint...");
 
-  // ✅ FIRST ATTEMPT
-  console.log("[googleAIClient] Creating prediction with Replicate (attempt 1/2)...");
-  let createResponse = await fetch("https://api.replicate.com/v1/models/google/nano-banana/predictions", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ input: input })
-  });
+      // Clean base64 data
+      const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
 
-  // ✅ HANDLE 429: ONE RETRY ONLY (NO RECURSION, NO LOOP)
-  if (!createResponse.ok && createResponse.status === 429) {
-    console.warn("[googleAIClient] ⚠️ RATE LIMIT (429) - Waiting 5 seconds before retry 2/2...");
-    await new Promise(r => setTimeout(r, 5000));
+      const requestBody = {
+        prompt: prompt,
+        image: {
+          bytesBase64Encoded: cleanBase64
+        },
+        numberOfImages: 1,
+        guidance_scale: 7, // Control how closely the output follows the prompt (1-20)
+        safety_filter_level: "block_only_high" // Less strict filtering for professional use
+      };
 
-    // ✅ SECOND ATTEMPT (inline, no function call)
-    console.log("[googleAIClient] Creating prediction with Replicate (attempt 2/2)...");
-    createResponse = await fetch("https://api.replicate.com/v1/models/google/nano-banana/predictions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ input: input })
-    });
-  }
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:editImage?key=${GOOGLE_API_KEY}`;
 
-  // ✅ FINAL ERROR CHECK
-  if (!createResponse.ok) {
-    const errorText = await createResponse.text();
-    console.error(`[googleAIClient] Replicate API error (${createResponse.status}):`, errorText);
-
-    if (createResponse.status === 429) {
-      throw new Error("RATE_LIMIT_EXCEEDED: Replicate API rate limit exceeded after 2 attempts. Please wait a few minutes.");
-    }
-    if (createResponse.status === 402) {
-      throw new Error("Replicate API payment required. Please check your Replicate account.");
-    }
-    throw new Error(`Replicate API error: ${createResponse.status} - ${errorText}`);
-  }
-
-  const prediction = await createResponse.json();
-  console.log("[googleAIClient] Prediction created:", prediction.id);
-
-  // Attendre que la génération soit terminée (polling)
-  let result = prediction;
-  let attempts = 0;
-  const maxAttempts = 60; // Max 30 secondes (60 * 0.5s)
-
-  while (result.status !== "succeeded" && result.status !== "failed" && attempts < maxAttempts) {
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-    const statusResponse = await fetch(
-      `https://api.replicate.com/v1/predictions/${prediction.id}`,
-      {
+      console.log("[googleAIClient] Calling Google Imagen editImage API...");
+      const response = await fetch(apiUrl, {
+        method: "POST",
         headers: {
-          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-        }
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`[googleAIClient] Google Imagen API error (${response.status}):`, errorText);
+        throw new Error(`Google Imagen API error: ${response.status} - ${errorText}`);
       }
-    );
 
-    if (!statusResponse.ok) {
-      throw new Error("Failed to check prediction status");
+      const data = await response.json();
+      console.log("[googleAIClient] Response received, extracting image...");
+
+      // Extract generated image from response
+      // Response format: { generatedImages: [{ bytesBase64Encoded: "..." }] }
+      if (!data.generatedImages || data.generatedImages.length === 0) {
+        console.error("[googleAIClient] No images in response:", JSON.stringify(data).substring(0, 200));
+        throw new Error("No images returned from Google Imagen API");
+      }
+
+      const generatedImage = data.generatedImages[0];
+      const base64Image = generatedImage.bytesBase64Encoded;
+
+      if (!base64Image) {
+        console.error("[googleAIClient] No base64 data in response");
+        throw new Error("No base64 image data in Google response");
+      }
+
+      console.log("[googleAIClient] Image generated successfully via Google Imagen");
+      return `data:image/png;base64,${base64Image}`;
+
+    } else {
+      // ✅ TEXT-TO-IMAGE GENERATION with Google Imagen
+      console.log("[googleAIClient] Using Google Imagen generateImages endpoint...");
+
+      const requestBody = {
+        prompt: prompt,
+        numberOfImages: 1,
+        aspectRatio: "1:1",
+        guidance_scale: 7,
+        safety_filter_level: "block_only_high"
+      };
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:generateImages?key=${GOOGLE_API_KEY}`;
+
+      console.log("[googleAIClient] Calling Google Imagen generateImages API...");
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`[googleAIClient] Google Imagen API error (${response.status}):`, errorText);
+        throw new Error(`Google Imagen API error: ${response.status} - ${errorText}`);
+      }
+
+      const data = await response.json();
+      console.log("[googleAIClient] Response received, extracting image...");
+
+      if (!data.generatedImages || data.generatedImages.length === 0) {
+        console.error("[googleAIClient] No images in response:", JSON.stringify(data).substring(0, 200));
+        throw new Error("No images returned from Google Imagen API");
+      }
+
+      const generatedImage = data.generatedImages[0];
+      const base64Image = generatedImage.bytesBase64Encoded;
+
+      if (!base64Image) {
+        console.error("[googleAIClient] No base64 data in response");
+        throw new Error("No base64 image data in Google response");
+      }
+
+      console.log("[googleAIClient] Image generated successfully via Google Imagen");
+      return `data:image/png;base64,${base64Image}`;
     }
 
-    result = await statusResponse.json();
-    attempts++;
-
-    if (attempts % 10 === 0) {
-      console.log(`[googleAIClient] Waiting for generation... (${attempts * 0.5}s elapsed, status: ${result.status})`);
-    }
+  } catch (error: any) {
+    console.error("[googleAIClient] Image generation error:", error.message);
+    throw new Error(`Image generation failed: ${error.message}`);
   }
-
-  if (result.status === "failed") {
-    console.error("[googleAIClient] Generation failed:", result.error);
-    throw new Error(`Image generation failed: ${result.error || "Unknown error"}`);
-  }
-
-  if (result.status !== "succeeded") {
-    throw new Error("Image generation timeout (exceeded 30 seconds)");
-  }
-
-  // Récupérer l'URL de l'image générée
-  const imageUrl = Array.isArray(result.output) ? result.output[0] : result.output;
-
-  if (!imageUrl) {
-    console.error("[googleAIClient] No image URL in response:", JSON.stringify(result));
-    throw new Error("No image URL in Replicate response");
-  }
-
-  console.log("[googleAIClient] Image generated successfully, downloading...");
-
-  // Télécharger l'image et la convertir en base64
-  const imageResponse = await fetch(imageUrl);
-
-  if (!imageResponse.ok) {
-    throw new Error("Failed to download generated image from Replicate");
-  }
-
-  const imageBuffer = await imageResponse.arrayBuffer();
-  const base64Image = btoa(String.fromCharCode(...new Uint8Array(imageBuffer)));
-
-  console.log("[googleAIClient] callGeminiImageGeneration - Success");
-  return `data:image/png;base64,${base64Image}`;
 }
 
 /**
