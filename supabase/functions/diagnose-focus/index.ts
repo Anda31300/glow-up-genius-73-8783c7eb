@@ -158,10 +158,10 @@ async function analyzeWithRetry(
 // AI call with retry for rate limiting using Google AI directly
 async function callAIWithRetry(systemPrompt: string, userPrompt: string, maxRetries = 3): Promise<string> {
   const { callGeminiText } = await import('../_shared/googleAIClient.ts');
-  const googleAIApiKey = Deno.env.get('GOOGLE_AI_API_KEY');
+  const googleAPIKey = Deno.env.get('GOOGLE_API_KEY');
 
-  if (!googleAIApiKey) {
-    throw new Error('GOOGLE_AI_API_KEY not configured');
+  if (!googleAPIKey) {
+    throw new Error('GOOGLE_API_KEY not configured');
   }
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -285,7 +285,7 @@ serve(async (req) => {
     const apikeyHeader = req.headers.get('apikey');
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const googleAIApiKey = Deno.env.get('GOOGLE_AI_API_KEY')!;
+    const googleAPIKey = Deno.env.get('GOOGLE_API_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     let user: any = null;

@@ -303,9 +303,9 @@ serve(async (req) => {
       ];
     }
 
-    const GOOGLE_AI_API_KEY = Deno.env.get('GOOGLE_AI_API_KEY');
-    if (!GOOGLE_AI_API_KEY) {
-      throw new Error('GOOGLE_AI_API_KEY not configured');
+    const GOOGLE_API_KEY = Deno.env.get('GOOGLE_API_KEY');
+    if (!GOOGLE_API_KEY) {
+      throw new Error('GOOGLE_API_KEY not configured');
     }
 
     // ✅ PHASE 1: CORRECTION CRITIQUE - Utiliser scoringMode directement
@@ -716,7 +716,7 @@ serve(async (req) => {
               adaptiveGoals,
               contextWeights,
               historyData.enhancement_mode || intensityMode, // P1: Propagate mode
-              GOOGLE_AI_API_KEY,
+              GOOGLE_API_KEY,
               language || 'fr',
               storedCategory,
               storedSubCategory,
@@ -730,7 +730,7 @@ serve(async (req) => {
               adaptiveGoals,
               contextWeights,
               isBreakthroughMode || false,
-              GOOGLE_AI_API_KEY,
+              GOOGLE_API_KEY,
               language || 'fr'
             );
           }

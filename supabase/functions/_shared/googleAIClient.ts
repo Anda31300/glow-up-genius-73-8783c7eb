@@ -2,18 +2,18 @@
  * GOOGLE AI CLIENT
  *
  * Direct Google AI API integration using @google/generative-ai SDK
- * Uses GOOGLE_AI_API_KEY for authentication
+ * Uses GOOGLE_API_KEY for authentication
  */
 
 import { GoogleGenerativeAI } from "https://esm.sh/@google/generative-ai@0.21.0";
 
-const GOOGLE_AI_API_KEY = Deno.env.get("GOOGLE_AI_API_KEY");
+const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
 
-if (!GOOGLE_AI_API_KEY) {
-  console.error("[googleAIClient] GOOGLE_AI_API_KEY not configured - AI calls will fail");
+if (!GOOGLE_API_KEY) {
+  console.error("[googleAIClient] GOOGLE_API_KEY not configured - AI calls will fail");
 }
 
-const genAI = GOOGLE_AI_API_KEY ? new GoogleGenerativeAI(GOOGLE_AI_API_KEY) : null;
+const genAI = GOOGLE_API_KEY ? new GoogleGenerativeAI(GOOGLE_API_KEY) : null;
 
 /**
  * Text-to-text generation using Google AI
@@ -26,7 +26,7 @@ export async function callGeminiText(
   options: { temperature?: number; model?: string } = {}
 ): Promise<string> {
   if (!genAI) {
-    throw new Error("GOOGLE_AI_API_KEY is required for text generation");
+    throw new Error("GOOGLE_API_KEY is required for text generation");
   }
 
   const modelName = options.model || "gemini-2.0-flash-exp";
@@ -79,18 +79,18 @@ export async function callGemini15ProVision(
   imageBase64: string,
   options: { temperature?: number } = {}
 ): Promise<string> {
-  const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
+  const API_KEY = Deno.env.get("GOOGLE_API_KEY");
 
   console.log("[googleAIClient] 🔍 callGemini15ProVision - START");
-  console.log("[googleAIClient] 🔑 GOOGLE_API_KEY présente:", !!GOOGLE_API_KEY);
-  console.log("[googleAIClient] 🔑 GOOGLE_API_KEY (premiers 10 chars):", GOOGLE_API_KEY ? GOOGLE_API_KEY.substring(0, 10) + "..." : "UNDEFINED");
+  console.log("[googleAIClient] 🔑 GOOGLE_API_KEY présente:", !!API_KEY);
+  console.log("[googleAIClient] 🔑 GOOGLE_API_KEY (premiers 10 chars):", API_KEY ? API_KEY.substring(0, 10) + "..." : "UNDEFINED");
 
-  if (!GOOGLE_API_KEY) {
+  if (!API_KEY) {
     console.error("[googleAIClient] ❌ GOOGLE_API_KEY is missing!");
     throw new Error("GOOGLE_API_KEY is required for vision analysis");
   }
 
-  console.log("[googleAIClient] ✅ Using gemini-1.5-flash via REST API");
+  console.log("[googleAIClient] ✅ Using gemini-1.5-flash-latest via REST API");
 
   // Clean base64 data
   const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
@@ -120,8 +120,8 @@ export async function callGemini15ProVision(
       }
     };
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GOOGLE_API_KEY}`;
-    console.log("[googleAIClient] 🌐 API URL:", apiUrl.replace(GOOGLE_API_KEY, "***API_KEY***"));
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${API_KEY}`;
+    console.log("[googleAIClient] 🌐 API URL:", apiUrl.replace(API_KEY, "***API_KEY***"));
     console.log("[googleAIClient] 📤 Sending request to Google Gemini...");
 
     const response = await fetch(
@@ -220,7 +220,7 @@ export async function callGeminiVision(
   options: { temperature?: number } = {}
 ): Promise<string> {
   if (!genAI) {
-    throw new Error("GOOGLE_AI_API_KEY is required for vision analysis");
+    throw new Error("GOOGLE_API_KEY is required for vision analysis");
   }
 
   console.log("[googleAIClient] callGeminiVision - Using gemini-2.0-flash-exp");
@@ -416,7 +416,7 @@ export async function* streamGeminiText(
   options: { temperature?: number } = {}
 ): AsyncGenerator<string> {
   if (!genAI) {
-    throw new Error("GOOGLE_AI_API_KEY is required for streaming text generation");
+    throw new Error("GOOGLE_API_KEY is required for streaming text generation");
   }
 
   const model = genAI.getGenerativeModel({ 
