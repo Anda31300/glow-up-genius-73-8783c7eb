@@ -155,38 +155,33 @@ async function analyzeWithRetry(
   }
 }
 
-// AI call with retry for rate limiting
-async function callAIWithRetry(payload: any, apiKey: string, maxRetries = 3): Promise<any> {
+// AI call with retry for rate limiting using Google AI directly
+async function callAIWithRetry(systemPrompt: string, userPrompt: string, maxRetries = 3): Promise<string> {
+  const { callGeminiText } = await import('../_shared/googleAIClient.ts');
+  const googleAIApiKey = Deno.env.get('GOOGLE_AI_API_KEY');
+
+  if (!googleAIApiKey) {
+    throw new Error('GOOGLE_AI_API_KEY not configured');
+  }
+
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload)
-      });
-      
-      if (response.status === 429) {
+      const response = await callGeminiText(systemPrompt, userPrompt, { temperature: 0.7 });
+      return response;
+    } catch (error: any) {
+      if (error.message?.includes('Rate limit') || error.message?.includes('429')) {
         console.warn(`[AI] Rate limit (attempt ${attempt}/${maxRetries}), waiting ${attempt * 2}s...`);
         await new Promise(resolve => setTimeout(resolve, attempt * 2000));
         continue;
       }
-      
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`AI API error: ${response.status} - ${errorText}`);
-      }
-      
-      return await response.json();
-      
-    } catch (error) {
+
       if (attempt === maxRetries) throw error;
       console.warn(`[AI] Attempt ${attempt} failed, retrying...`);
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
   }
+
+  throw new Error('AI call failed after all retries');
 }
 
 // Upload base64 image to diagnostics bucket

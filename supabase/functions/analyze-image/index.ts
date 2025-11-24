@@ -792,14 +792,15 @@ Respond in ${language || 'English'} with a JSON object:
   "advice": "1. Pour améliorer la qualité technique, utiliser un éclairage plus doux.\n2. Réduire les ombres marquées sous le sujet avec un réflecteur.\n3. Recentrer légèrement la composition selon la règle des tiers."
 }`;
 
-    const GOOGLE_AI_API_KEY = Deno.env.get('GOOGLE_AI_API_KEY');
-    if (!GOOGLE_AI_API_KEY) {
-      throw new Error('GOOGLE_AI_API_KEY not configured');
+    // Check for GOOGLE_API_KEY (Gemini 1.5 Pro via REST API)
+    const GOOGLE_API_KEY = Deno.env.get('GOOGLE_API_KEY');
+    if (!GOOGLE_API_KEY) {
+      throw new Error('GOOGLE_API_KEY not configured');
     }
 
-    // Call Google AI directly
-    console.log('Calling Google AI SDK...');
-    
+    // Call Google Gemini 1.5 Pro directly via REST API
+    console.log('Calling Google Gemini 1.5 Pro via REST API...');
+
     // 🆕 PHASE 1.2: Auto-optimize image before AI call if too large
     const MAX_SAFE_SIZE = 1.5 * 1024 * 1024; // 1.5MB base64
     if (imageDataForAI.length > MAX_SAFE_SIZE) {
@@ -807,31 +808,32 @@ Respond in ${language || 'English'} with a JSON object:
       imageDataForAI = await optimizeImageForAI(imageDataForAI);
       diagnosticData.auto_correction_applied = 'auto_resize_before_ai';
     }
-    
+
     // 🆕 PHASE 1.1: 60s timeout (increased from 30s) + retry with exponential backoff
-    const { callGeminiVision } = await import('../_shared/googleAIClient.ts');
+    const { callGemini15ProVision } = await import('../_shared/googleAIClient.ts');
     let aiResponseText: string | null = null;
     const MAX_RETRIES = 2;
     let retryAttempt = 0;
-    
+
+    // Simple system prompt for vision interpretation
+    const visionSystemPrompt = "Analyse cette image pour en extraire le style, l'éclairage et la composition afin de créer un prompt de génération d'image optimisé.";
+
     while (retryAttempt < MAX_RETRIES) {
       try {
         const timeout = 60000 + (retryAttempt * 15000); // 60s, then 75s, then 90s
         console.log(`[analyze-image] AI call attempt ${retryAttempt + 1}/${MAX_RETRIES + 1} (timeout: ${timeout}ms)`);
 
-        // Build full prompt including system and user context
-        const fullPrompt = originalImageBase64 
+        // Build user prompt with detailed analysis instructions
+        const userPrompt = originalImageBase64
           ? `${systemPrompt}\n\nPlease analyze the ENHANCED image (first image below) and compare it with the ORIGINAL image (second image below) for the preservation score.\n\nORIGINAL IMAGE for comparison (use this for preservation scoring):`
           : `${systemPrompt}\n\nPlease analyze this image and provide your rating.`;
 
         // Call with timeout
-        const timeoutPromise = new Promise<never>((_, reject) => 
+        const timeoutPromise = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('AI call timeout')), timeout)
         );
-        
-        const aiPromise = originalImageBase64
-          ? callGeminiVision(fullPrompt, imageDataForAI, { temperature: 0 })
-          : callGeminiVision(fullPrompt, imageDataForAI, { temperature: 0 });
+
+        const aiPromise = callGemini15ProVision(visionSystemPrompt, userPrompt, imageDataForAI, { temperature: 0 });
 
         aiResponseText = await Promise.race([aiPromise, timeoutPromise]);
         

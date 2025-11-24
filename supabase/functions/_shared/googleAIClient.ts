@@ -69,9 +69,113 @@ export async function callGeminiText(
 }
 
 /**
- * Image analysis using Google AI
+ * Image analysis using Google Gemini 1.5 Pro via REST API
+ * Uses direct REST API call to generativelanguage.googleapis.com
+ * Used for: initial image analysis before enhancement
+ */
+export async function callGemini15ProVision(
+  systemPrompt: string,
+  userPrompt: string,
+  imageBase64: string,
+  options: { temperature?: number } = {}
+): Promise<string> {
+  const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
+
+  if (!GOOGLE_API_KEY) {
+    throw new Error("GOOGLE_API_KEY is required for vision analysis");
+  }
+
+  console.log("[googleAIClient] callGemini15ProVision - Using gemini-1.5-pro via REST API");
+
+  // Clean base64 data
+  const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
+
+  try {
+    const requestBody = {
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { text: `${systemPrompt}\n\n${userPrompt}` },
+            {
+              inline_data: {
+                mime_type: "image/jpeg",
+                data: cleanBase64
+              }
+            }
+          ]
+        }
+      ],
+      generationConfig: {
+        temperature: options.temperature ?? 0.7,
+        maxOutputTokens: 2048
+      }
+    };
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${GOOGLE_API_KEY}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody)
+      }
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`[googleAIClient] Gemini API error (${response.status}):`, errorText);
+
+      if (response.status === 429) {
+        throw new Error("Rate limit exceeded. Please try again in a moment.");
+      }
+      if (response.status === 400) {
+        throw new Error(`Invalid request: ${errorText}`);
+      }
+      throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
+    }
+
+    const data = await response.json();
+
+    // Extract text from response
+    if (!data.candidates || data.candidates.length === 0) {
+      console.error("[googleAIClient] No candidates in response:", JSON.stringify(data));
+      throw new Error("No content returned from vision analysis");
+    }
+
+    const candidate = data.candidates[0];
+    if (!candidate.content || !candidate.content.parts || candidate.content.parts.length === 0) {
+      console.error("[googleAIClient] No content parts in candidate:", JSON.stringify(candidate));
+      throw new Error("No text content in vision response");
+    }
+
+    const text = candidate.content.parts[0].text;
+
+    if (!text) {
+      console.error("[googleAIClient] Empty text in vision response");
+      throw new Error("Empty content returned from vision analysis");
+    }
+
+    console.log("[googleAIClient] callGemini15ProVision - Success");
+    return text;
+  } catch (error: any) {
+    console.error("[googleAIClient] callGemini15ProVision - Error:", error.message);
+
+    if (error.message?.includes("quota")) {
+      throw new Error("Google AI quota exceeded. Please check your API usage.");
+    }
+    if (error.message?.includes("429")) {
+      throw new Error("Rate limit exceeded. Please try again in a moment.");
+    }
+    throw error;
+  }
+}
+
+/**
+ * Image analysis using Google AI (Legacy - for backward compatibility)
  * Uses gemini-2.0-flash-exp for vision capabilities
- * Used for: analyzing images before enhancement
+ * @deprecated Use callGemini15ProVision for new implementations
  */
 export async function callGeminiVision(
   prompt: string,
@@ -83,10 +187,10 @@ export async function callGeminiVision(
   }
 
   console.log("[googleAIClient] callGeminiVision - Using gemini-2.0-flash-exp");
-  
+
   // Clean base64 data
   const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
-  
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
 
@@ -106,17 +210,17 @@ export async function callGeminiVision(
 
     const response = await result.response;
     const text = response.text();
-    
+
     if (!text) {
       console.error("[googleAIClient] No text in vision response");
       throw new Error("No content returned from vision analysis");
     }
-    
+
     console.log("[googleAIClient] callGeminiVision - Success");
     return text;
   } catch (error: any) {
     console.error("[googleAIClient] callGeminiVision - Error:", error.message);
-    
+
     if (error.message?.includes("quota")) {
       throw new Error("Google AI quota exceeded. Please check your API usage.");
     }
@@ -128,40 +232,43 @@ export async function callGeminiVision(
 }
 
 /**
- * Image generation using Replicate Nano Banana Pro
- * Uses google/nano-banana-pro for high-quality image generation and editing
+ * Image generation using Replicate Nano Banana (Standard)
+ * Uses google/nano-banana (Gemini 2.5 Flash Image) for image generation and editing
+ * Version: 7ea0000951d8ec4b579c6f7e12533077a32bc60be3a8a70d171cd57eb2341ed4
  */
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string
 ): Promise<string> {
-  const REPLICATE_API_KEY = Deno.env.get("REPLICATE_API_KEY");
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
 
-  if (!REPLICATE_API_KEY) {
-    throw new Error("REPLICATE_API_KEY is required for image generation");
+  if (!REPLICATE_API_TOKEN) {
+    throw new Error("REPLICATE_API_TOKEN is required for image generation");
   }
 
-  console.log("[googleAIClient] callGeminiImageGeneration - Using Nano Banana Pro (Official Model) on Replicate");
+  console.log("[googleAIClient] callGeminiImageGeneration - Using Nano Banana (Standard) on Replicate");
   console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
   console.log(`[googleAIClient] Input image: ${imageBase64 ? 'YES (image-to-image)' : 'NO (text-to-image)'}`);
 
   try {
-    // ✅ FIX: Préparer l'input pour Nano Banana avec output_format explicite
+    // Préparer l'input pour Nano Banana selon le schéma officiel
     const input: any = {
       prompt: prompt,
-      output_format: "png",  // ✅ FIX 1: Spécifier le format de sortie
+      output_format: "png",
     };
 
-    // ✅ FIX: Si image source fournie, vérifier le format data URL
+    // Si image source fournie, utiliser le paramètre image_input (array de URIs)
     if (imageBase64) {
-      // ✅ FIX 2: Ensure proper data URL format
+      // Nano Banana accepte image_input comme array de data URLs
+      let imageDataUrl: string;
       if (imageBase64.startsWith('data:')) {
-        input.image = imageBase64;
+        imageDataUrl = imageBase64;
       } else {
         // Assume it's base64 encoded, add data URL prefix
-        input.image = `data:image/png;base64,${imageBase64}`;
+        imageDataUrl = `data:image/png;base64,${imageBase64}`;
       }
-      console.log("[googleAIClient] Input image format:", input.image.substring(0, 50) + '...');
+      input.image_input = [imageDataUrl]; // ✅ FIX: Utiliser image_input (array) au lieu de image
+      console.log("[googleAIClient] Input image format:", imageDataUrl.substring(0, 50) + '...');
     }
 
     // ✅ FIX 3: Utiliser l'endpoint correct pour modèles officiels
@@ -171,7 +278,7 @@ export async function callGeminiImageGeneration(
     const createResponse = await fetch("https://api.replicate.com/v1/models/google/nano-banana/predictions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${REPLICATE_API_KEY}`,
+        "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -207,7 +314,7 @@ export async function callGeminiImageGeneration(
         `https://api.replicate.com/v1/predictions/${prediction.id}`,
         {
           headers: {
-            "Authorization": `Bearer ${REPLICATE_API_KEY}`,
+            "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
           }
         }
       );
@@ -257,7 +364,7 @@ export async function callGeminiImageGeneration(
     return `data:image/png;base64,${base64Image}`;
     
   } catch (error: any) {
-    console.error("[googleAIClient] Nano Banana Pro generation error:", error.message);
+    console.error("[googleAIClient] Nano Banana generation error:", error.message);
     throw new Error(`Image generation failed: ${error.message}`);
   }
 }
