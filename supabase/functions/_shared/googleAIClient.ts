@@ -90,7 +90,7 @@ export async function callGemini15ProVision(
     throw new Error("GOOGLE_API_KEY is required for vision analysis");
   }
 
-  console.log("[googleAIClient] ✅ Using gemini-1.5-flash via REST API");
+  console.log("[googleAIClient] ✅ Using gemini-2.5-flash via REST API");
 
   // Clean base64 data
   const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
@@ -120,7 +120,7 @@ export async function callGemini15ProVision(
       }
     };
 
-    const modelName = "gemini-1.5-flash";
+    const modelName = "gemini-2.5-flash";
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`;
     console.log("[googleAIClient] 🌐 API URL:", apiUrl.replace(API_KEY, "***API_KEY***"));
     console.log("[googleAIClient] 📤 Sending request to Google Gemini...");
