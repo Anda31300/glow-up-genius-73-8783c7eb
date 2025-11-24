@@ -81,14 +81,22 @@ export async function callGemini15ProVision(
 ): Promise<string> {
   const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
 
+  console.log("[googleAIClient] 🔍 callGemini15ProVision - START");
+  console.log("[googleAIClient] 🔑 GOOGLE_API_KEY présente:", !!GOOGLE_API_KEY);
+  console.log("[googleAIClient] 🔑 GOOGLE_API_KEY (premiers 10 chars):", GOOGLE_API_KEY ? GOOGLE_API_KEY.substring(0, 10) + "..." : "UNDEFINED");
+
   if (!GOOGLE_API_KEY) {
+    console.error("[googleAIClient] ❌ GOOGLE_API_KEY is missing!");
     throw new Error("GOOGLE_API_KEY is required for vision analysis");
   }
 
-  console.log("[googleAIClient] callGemini15ProVision - Using gemini-1.5-pro via REST API");
+  console.log("[googleAIClient] ✅ Using gemini-1.5-pro via REST API");
 
   // Clean base64 data
   const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
+  console.log("[googleAIClient] 📷 Base64 image length:", cleanBase64.length, "chars");
+  console.log("[googleAIClient] 📝 System prompt length:", systemPrompt.length, "chars");
+  console.log("[googleAIClient] 📝 User prompt length:", userPrompt.length, "chars");
 
   try {
     const requestBody = {
@@ -112,8 +120,12 @@ export async function callGemini15ProVision(
       }
     };
 
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${GOOGLE_API_KEY}`;
+    console.log("[googleAIClient] 🌐 API URL:", apiUrl.replace(GOOGLE_API_KEY, "***API_KEY***"));
+    console.log("[googleAIClient] 📤 Sending request to Google Gemini...");
+
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${GOOGLE_API_KEY}`,
+      apiUrl,
       {
         method: "POST",
         headers: {
@@ -123,50 +135,75 @@ export async function callGemini15ProVision(
       }
     );
 
+    console.log("[googleAIClient] 📥 Response status:", response.status, response.statusText);
+
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(`[googleAIClient] Gemini API error (${response.status}):`, errorText);
+      console.error(`[googleAIClient] ❌ Gemini API error (${response.status}):`, errorText);
+      console.error(`[googleAIClient] ❌ Full error body:`, errorText);
 
       if (response.status === 429) {
+        console.error("[googleAIClient] ❌ Rate limit exceeded!");
         throw new Error("Rate limit exceeded. Please try again in a moment.");
       }
       if (response.status === 400) {
+        console.error("[googleAIClient] ❌ Bad request - Invalid request format!");
         throw new Error(`Invalid request: ${errorText}`);
+      }
+      if (response.status === 401 || response.status === 403) {
+        console.error("[googleAIClient] ❌ Authentication failed - Check GOOGLE_API_KEY!");
+        throw new Error(`Authentication error: ${errorText}`);
       }
       throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
     }
 
+    console.log("[googleAIClient] ✅ Response OK, parsing JSON...");
     const data = await response.json();
+    console.log("[googleAIClient] 📊 Response data keys:", Object.keys(data));
 
     // Extract text from response
     if (!data.candidates || data.candidates.length === 0) {
-      console.error("[googleAIClient] No candidates in response:", JSON.stringify(data));
+      console.error("[googleAIClient] ❌ No candidates in response!");
+      console.error("[googleAIClient] ❌ Full response:", JSON.stringify(data).substring(0, 500));
       throw new Error("No content returned from vision analysis");
     }
 
+    console.log("[googleAIClient] ✅ Found", data.candidates.length, "candidate(s)");
     const candidate = data.candidates[0];
+
     if (!candidate.content || !candidate.content.parts || candidate.content.parts.length === 0) {
-      console.error("[googleAIClient] No content parts in candidate:", JSON.stringify(candidate));
+      console.error("[googleAIClient] ❌ No content parts in candidate!");
+      console.error("[googleAIClient] ❌ Candidate structure:", JSON.stringify(candidate).substring(0, 500));
       throw new Error("No text content in vision response");
     }
 
+    console.log("[googleAIClient] ✅ Found", candidate.content.parts.length, "part(s)");
     const text = candidate.content.parts[0].text;
 
     if (!text) {
-      console.error("[googleAIClient] Empty text in vision response");
+      console.error("[googleAIClient] ❌ Empty text in vision response!");
       throw new Error("Empty content returned from vision analysis");
     }
 
-    console.log("[googleAIClient] callGemini15ProVision - Success");
+    console.log("[googleAIClient] ✅ callGemini15ProVision - Success!");
+    console.log("[googleAIClient] 📝 Response text length:", text.length, "chars");
+    console.log("[googleAIClient] 📝 Response text preview:", text.substring(0, 200) + "...");
     return text;
   } catch (error: any) {
-    console.error("[googleAIClient] callGemini15ProVision - Error:", error.message);
+    console.error("[googleAIClient] ❌ callGemini15ProVision - EXCEPTION:", error.message);
+    console.error("[googleAIClient] ❌ Error stack:", error.stack);
 
     if (error.message?.includes("quota")) {
+      console.error("[googleAIClient] ❌ Quota exceeded!");
       throw new Error("Google AI quota exceeded. Please check your API usage.");
     }
     if (error.message?.includes("429")) {
+      console.error("[googleAIClient] ❌ Rate limit!");
       throw new Error("Rate limit exceeded. Please try again in a moment.");
+    }
+    if (error.message?.includes("fetch")) {
+      console.error("[googleAIClient] ❌ Network error!");
+      throw new Error(`Network error: ${error.message}`);
     }
     throw error;
   }

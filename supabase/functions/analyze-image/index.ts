@@ -794,22 +794,33 @@ Respond in ${language || 'English'} with a JSON object:
 
     // Check for GOOGLE_API_KEY (Gemini 1.5 Pro via REST API)
     const GOOGLE_API_KEY = Deno.env.get('GOOGLE_API_KEY');
+    console.log('[analyze-image] 🔑 Checking GOOGLE_API_KEY...');
+    console.log('[analyze-image] 🔑 GOOGLE_API_KEY présente:', !!GOOGLE_API_KEY);
+    console.log('[analyze-image] 🔑 GOOGLE_API_KEY (premiers 10 chars):', GOOGLE_API_KEY ? GOOGLE_API_KEY.substring(0, 10) + '...' : 'UNDEFINED');
+
     if (!GOOGLE_API_KEY) {
+      console.error('[analyze-image] ❌ GOOGLE_API_KEY not configured!');
       throw new Error('GOOGLE_API_KEY not configured');
     }
 
     // Call Google Gemini 1.5 Pro directly via REST API
-    console.log('Calling Google Gemini 1.5 Pro via REST API...');
+    console.log('[analyze-image] 📞 Calling Google Gemini 1.5 Pro via REST API...');
 
     // 🆕 PHASE 1.2: Auto-optimize image before AI call if too large
     const MAX_SAFE_SIZE = 1.5 * 1024 * 1024; // 1.5MB base64
+    console.log('[analyze-image] 📊 Image size check: Current =', imageDataForAI.length, 'bytes, Max safe =', MAX_SAFE_SIZE, 'bytes');
+
     if (imageDataForAI.length > MAX_SAFE_SIZE) {
       console.log('[analyze-image] ⚠️ Image payload too large, optimizing...');
       imageDataForAI = await optimizeImageForAI(imageDataForAI);
+      console.log('[analyze-image] ✅ Image optimized. New size:', imageDataForAI.length, 'bytes');
       diagnosticData.auto_correction_applied = 'auto_resize_before_ai';
+    } else {
+      console.log('[analyze-image] ✅ Image size OK, no optimization needed');
     }
 
     // 🆕 PHASE 1.1: 60s timeout (increased from 30s) + retry with exponential backoff
+    console.log('[analyze-image] 📦 Importing callGemini15ProVision...');
     const { callGemini15ProVision } = await import('../_shared/googleAIClient.ts');
     let aiResponseText: string | null = null;
     const MAX_RETRIES = 2;
@@ -818,31 +829,42 @@ Respond in ${language || 'English'} with a JSON object:
     // Simple system prompt for vision interpretation
     const visionSystemPrompt = "Analyse cette image pour en extraire le style, l'éclairage et la composition afin de créer un prompt de génération d'image optimisé.";
 
+    console.log('[analyze-image] 🔄 Starting retry loop (max attempts:', MAX_RETRIES + 1, ')');
     while (retryAttempt < MAX_RETRIES) {
       try {
         const timeout = 60000 + (retryAttempt * 15000); // 60s, then 75s, then 90s
-        console.log(`[analyze-image] AI call attempt ${retryAttempt + 1}/${MAX_RETRIES + 1} (timeout: ${timeout}ms)`);
+        console.log(`[analyze-image] 🚀 AI call attempt ${retryAttempt + 1}/${MAX_RETRIES + 1} (timeout: ${timeout}ms)`);
 
         // Build user prompt with detailed analysis instructions
         const userPrompt = originalImageBase64
           ? `${systemPrompt}\n\nPlease analyze the ENHANCED image (first image below) and compare it with the ORIGINAL image (second image below) for the preservation score.\n\nORIGINAL IMAGE for comparison (use this for preservation scoring):`
           : `${systemPrompt}\n\nPlease analyze this image and provide your rating.`;
 
+        console.log('[analyze-image] 📝 User prompt length:', userPrompt.length, 'chars');
+        console.log('[analyze-image] 📝 Vision system prompt length:', visionSystemPrompt.length, 'chars');
+        console.log('[analyze-image] 📷 Image data length:', imageDataForAI.length, 'chars');
+
         // Call with timeout
         const timeoutPromise = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('AI call timeout')), timeout)
         );
 
+        console.log('[analyze-image] 📡 Calling callGemini15ProVision...');
         const aiPromise = callGemini15ProVision(visionSystemPrompt, userPrompt, imageDataForAI, { temperature: 0 });
 
         aiResponseText = await Promise.race([aiPromise, timeoutPromise]);
-        
-        console.log(`[analyze-image] ✅ AI call succeeded on attempt ${retryAttempt + 1}`);
+
+        console.log(`[analyze-image] ✅✅✅ AI call SUCCEEDED on attempt ${retryAttempt + 1}!`);
+        console.log(`[analyze-image] 📝 Response text length:`, aiResponseText?.length || 0, 'chars');
+        console.log(`[analyze-image] 📝 Response preview:`, aiResponseText?.substring(0, 200) + '...');
         diagnosticData.retry_count = retryAttempt;
         break; // Success, exit retry loop
-        
+
       } catch (fetchError: any) {
-        console.error(`AI Gateway fetch error (attempt ${retryAttempt + 1}):`, fetchError);
+        console.error(`[analyze-image] ❌ AI Gateway fetch error (attempt ${retryAttempt + 1}):`, fetchError);
+        console.error(`[analyze-image] ❌ Error type:`, fetchError.name);
+        console.error(`[analyze-image] ❌ Error message:`, fetchError.message);
+        console.error(`[analyze-image] ❌ Error stack:`, fetchError.stack);
         
         if (fetchError.name === 'AbortError') {
           diagnosticData.timeout_occurred = true;
