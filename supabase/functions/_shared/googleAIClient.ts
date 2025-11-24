@@ -69,7 +69,7 @@ export async function callGeminiText(
 }
 
 /**
- * Image analysis using Google Gemini 1.5 Pro via REST API
+ * Image analysis using Google Gemini 1.5 Flash via REST API
  * Uses direct REST API call to generativelanguage.googleapis.com
  * Used for: initial image analysis before enhancement
  */
@@ -90,7 +90,7 @@ export async function callGemini15ProVision(
     throw new Error("GOOGLE_API_KEY is required for vision analysis");
   }
 
-  console.log("[googleAIClient] ✅ Using gemini-1.5-pro via REST API");
+  console.log("[googleAIClient] ✅ Using gemini-1.5-flash via REST API");
 
   // Clean base64 data
   const cleanBase64 = imageBase64.replace(/^data:image\/[a-z]+;base64,/, "");
@@ -120,7 +120,7 @@ export async function callGemini15ProVision(
       }
     };
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${GOOGLE_API_KEY}`;
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GOOGLE_API_KEY}`;
     console.log("[googleAIClient] 🌐 API URL:", apiUrl.replace(GOOGLE_API_KEY, "***API_KEY***"));
     console.log("[googleAIClient] 📤 Sending request to Google Gemini...");
 
