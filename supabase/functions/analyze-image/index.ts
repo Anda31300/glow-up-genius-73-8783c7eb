@@ -301,25 +301,61 @@ serve(async (req) => {
     let imageHash: string;
     let imageDataForAI: string;
     let perceptualHash: string;
-    
+
     if (imageUrl) {
-      console.log('[analyze-image] 🌐 Downloading image from URL for deterministic hash:', imageUrl);
-      const imageResponse = await fetch(imageUrl);
-      if (!imageResponse.ok) {
-        throw new Error(`Failed to download image: ${imageResponse.statusText}`);
+      console.log('[analyze-image] 🌐 Downloading image from Supabase Storage:', imageUrl);
+
+      // Extract bucket and path from Supabase URL
+      // Format: https://{project}.supabase.co/storage/v1/object/public/{bucket}/{path}
+      let imageBytes: Uint8Array;
+
+      try {
+        // Try to parse Supabase Storage URL
+        const urlMatch = imageUrl.match(/\/storage\/v1\/object\/(?:public|authenticated)\/([^\/]+)\/(.+)/);
+
+        if (urlMatch) {
+          const bucket = urlMatch[1];
+          const filePath = urlMatch[2];
+          console.log('[analyze-image] 📁 Detected Supabase Storage - Bucket:', bucket, 'Path:', filePath);
+
+          // Download from Supabase Storage using authenticated client
+          const { data: downloadData, error: downloadError } = await supabase.storage
+            .from(bucket)
+            .download(filePath);
+
+          if (downloadError) {
+            console.error('[analyze-image] ❌ Supabase Storage download error:', downloadError);
+            throw new Error(`Failed to download from Storage: ${downloadError.message}`);
+          }
+
+          // Convert Blob to Uint8Array
+          const arrayBuffer = await downloadData.arrayBuffer();
+          imageBytes = new Uint8Array(arrayBuffer);
+          console.log('[analyze-image] ✅ Downloaded from Supabase Storage:', imageBytes.length, 'bytes');
+        } else {
+          // Fallback to regular fetch for non-Supabase URLs
+          console.log('[analyze-image] 🔄 Not a Supabase Storage URL, using fetch()');
+          const imageResponse = await fetch(imageUrl);
+          if (!imageResponse.ok) {
+            throw new Error(`Failed to download image: ${imageResponse.statusText}`);
+          }
+          imageBytes = new Uint8Array(await imageResponse.arrayBuffer());
+          console.log('[analyze-image] 📦 Downloaded bytes:', imageBytes.length);
+        }
+      } catch (error: any) {
+        console.error('[analyze-image] ❌ Download failed:', error.message);
+        throw new Error(`Image download failed: ${error.message}`);
       }
-      const imageBytes = new Uint8Array(await imageResponse.arrayBuffer());
-      console.log('[analyze-image] 📦 Downloaded bytes:', imageBytes.length);
-      
+
       // Store size for diagnostics
       diagnosticData.image_size_bytes = imageBytes.length;
-      
+
       // Calculate hash from actual file bytes (deterministic!)
       const hashBuffer = await crypto.subtle.digest('SHA-256', imageBytes);
       imageHash = Array.from(new Uint8Array(hashBuffer))
         .map(b => b.toString(16).padStart(2, '0'))
         .join('');
-      
+
       // Convert to base64 for AI (using chunks to avoid stack overflow)
       const chunkSize = 8192;
       let binaryString = '';
@@ -329,7 +365,8 @@ serve(async (req) => {
       }
       imageDataForAI = btoa(binaryString);
       console.log('[analyze-image] 🔐 Hash from file bytes (deterministic):', imageHash.substring(0, 16) + '...');
-      
+      console.log('[analyze-image] 📊 Base64 length for AI:', imageDataForAI.length, 'chars');
+
       // 🎯 NEW Phase 1.1: Compute perceptual hash
       perceptualHash = await computePerceptualHash(imageDataForAI);
       console.log('[analyze-image] 🎨 Perceptual hash:', perceptualHash.substring(0, 16) + '...');
@@ -338,10 +375,10 @@ serve(async (req) => {
       imageHash = await computeImageHash(imageBase64);
       imageDataForAI = imageBase64;
       console.log('[analyze-image] 🔐 Hash from base64:', imageHash.substring(0, 16) + '...');
-      
+
       // Store size for diagnostics
       diagnosticData.image_size_bytes = (imageBase64.length * 3) / 4; // Approximate decoded size
-      
+
       // 🎯 NEW Phase 1.1: Compute perceptual hash
       perceptualHash = await computePerceptualHash(imageDataForAI);
       console.log('[analyze-image] 🎨 Perceptual hash:', perceptualHash.substring(0, 16) + '...');
@@ -857,6 +894,7 @@ Respond in ${language || 'English'} with a JSON object:
         console.log(`[analyze-image] ✅✅✅ AI call SUCCEEDED on attempt ${retryAttempt + 1}!`);
         console.log(`[analyze-image] 📝 Response text length:`, aiResponseText?.length || 0, 'chars');
         console.log(`[analyze-image] 📝 Response preview:`, aiResponseText?.substring(0, 200) + '...');
+        console.log(`[analyze-image] 🎯 ANALYSIS SUCCESS - Vision API returned valid response`);
         diagnosticData.retry_count = retryAttempt;
         break; // Success, exit retry loop
 
@@ -994,6 +1032,16 @@ Respond in ${language || 'English'} with a JSON object:
       breakthroughLevel: breakthroughLevel || null
     };
     const result = normalizeAIResponse(rawResult, contextData);
+
+    // 🎯 SUCCESS LOG: Analysis completed successfully
+    console.log('[analyze-image] 🎯 ANALYSIS SUCCESS - Data:', {
+      final_score: result.final_score,
+      theme_relevance: result.theme_relevance,
+      technical_quality: result.technical_quality,
+      aesthetic_appeal: result.aesthetic_appeal,
+      identity_preservation: result.identity_preservation,
+      suggested_mode: result.suggestedMode
+    });
     
     console.log('[analyze-image] Scoring complete:', { 
       final_score: result.final_score,
