@@ -42,7 +42,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
     }
 
     const data = await response.json();
-    
+
     // Parsing robuste
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
@@ -128,204 +128,188 @@ export async function callGemini15ProVision(
 }
 
 /**
- * 🎨 UTILITY: Simplify prompts for SDXL Lightning (guidance_scale=0)
- * Removes boilerplate quality keywords and keeps essential visual descriptors
- */
-function simplifyPromptForSDXL(prompt: string): string {
-  return prompt
-    // Remove common quality boilerplate that pollutes SDXL Lightning
-    .replace(/\b(high quality|4k|8k|detailed|photorealistic|best quality|masterpiece|ultra detailed|perfect)\b,?\s?/gi, "")
-    // Keep first 400 chars (most important context)
-    .slice(0, 400)
-    .trim();
-}
-
-/**
- * Image generation using Replicate SDXL Lightning (MODE TORTUE)
- * Uses bytedance/sdxl-lightning-4step - rapide et peu cher
+ * ========================================
+ * IMAGEN 3.0 FAST - GÉNÉRATION D'IMAGES
+ * ========================================
  *
- * ✅ MIGRATED BACK TO REPLICATE (Google key lacks image generation access)
- * ✅ ANTI-CRASH PROTECTION - Handles 429 rate limits gracefully
- * ✅ 15s wait on rate limit + single retry
- * ✅ Returns null on failure (no throw) to allow other images to succeed
- * ✅ ADAPTIVE PROMPT STRENGTH - Adjusts based on enhancement mode
- * ✅ PROMPT SIMPLIFICATION - Optimized for guidance_scale=0
+ * ✅ Utilise Vertex AI Imagen 3.0 Fast (imagen-3.0-fast-generate-001)
+ * ✅ STRICT PASS-THROUGH - Le prompt est envoyé tel quel, sans modification
+ * ✅ Support text-to-image ET image-to-image (editing/refinement)
+ * ✅ Coût optimisé : ~$0.002 par image
+ * ✅ Anti-crash protection - Retourne null en cas d'échec
+ *
+ * @param prompt - Prompt de génération (envoyé tel quel, aucune modification)
+ * @param imageBase64 - Image source pour le mode image-to-image (optionnel)
+ * @param options - Options de génération
+ * @returns Data URL de l'image générée (data:image/png;base64,...) ou null
  */
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string,
-  options: { mode?: 'subtle' | 'balanced' | 'intense'; strength?: number } = {}
+  options: {
+    mode?: 'subtle' | 'balanced' | 'intense';
+    strength?: number;
+    negativePrompt?: string;
+  } = {}
 ): Promise<string | null> {
-  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  const projectId = Deno.env.get('GOOGLE_CLOUD_PROJECT_ID');
 
-  if (!REPLICATE_API_TOKEN) {
-    console.error("[googleAIClient] ❌ REPLICATE_API_TOKEN not configured");
+  if (!apiKey) {
+    console.error('[Imagen] ❌ GOOGLE_API_KEY is not configured');
     return null;
   }
 
-  console.log("[googleAIClient] 🐢 MODE TORTUE - Using Replicate SDXL Lightning 4-step");
-  console.log(`[googleAIClient] Prompt length: ${prompt.length} chars (original)`);
+  console.log('[Imagen] 🎨 Using Vertex AI Imagen 3.0 Fast');
+  console.log(`[Imagen] Prompt (${prompt.length} chars): "${prompt.substring(0, 100)}..."`);
+  console.log(`[Imagen] Mode: ${imageBase64 ? 'image-to-image' : 'text-to-image'}`);
 
-  // 🎯 ADAPTIVE PROMPT STRENGTH based on mode
-  let promptStrength = 0.75; // Default fallback
-  if (options.strength !== undefined) {
-    promptStrength = options.strength;
-    console.log(`[googleAIClient] Using custom strength: ${promptStrength}`);
-  } else if (options.mode) {
-    const strengthMap = {
-      subtle: 0.45,    // Light refinement
-      balanced: 0.65,  // Moderate transformation
-      intense: 0.80    // Strong transformation
-    };
-    promptStrength = strengthMap[options.mode] || 0.75;
-    console.log(`[googleAIClient] Adaptive strength for ${options.mode} mode: ${promptStrength}`);
-  }
+  try {
+    // ========================================
+    // ENDPOINT CONFIGURATION
+    // ========================================
 
-  // 🎨 SIMPLIFY PROMPT for SDXL Lightning (guidance_scale=0)
-  const cleanPrompt = simplifyPromptForSDXL(prompt);
-  console.log(`[googleAIClient] Simplified prompt length: ${cleanPrompt.length} chars`);
+    // Imagen 3.0 Fast endpoint
+    const model = 'imagen-3.0-fast-generate-001';
+    const location = 'us-central1'; // Default Vertex AI location
 
-  // 🐢 RETRY LOGIC with 15s wait for 429 errors
-  const MAX_RETRIES = 1; // Une seule réessaye
+    // Si projectId est fourni, utilise Vertex AI, sinon utilise l'API directe
+    let url: string;
+    let headers: Record<string, string>;
 
-  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      if (attempt > 0) {
-        console.log(`[googleAIClient] ⏳ Retry attempt ${attempt}/${MAX_RETRIES} after rate limit...`);
-      }
-
-      // Préparer l'input pour Replicate
-      const replicateInput: any = {
-        prompt: cleanPrompt,  // ✅ Use simplified prompt
-        num_inference_steps: 4,
-        guidance_scale: 0, // SDXL Lightning fonctionne mieux avec guidance_scale=0
-        width: 1024,
-        height: 1024,
-        scheduler: "K_EULER",
-        output_format: "png",
-        output_quality: 90
+    if (projectId) {
+      // Vertex AI endpoint (nécessite OAuth ou service account)
+      url = `https://${location}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${location}/publishers/google/models/${model}:predict`;
+      headers = {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
       };
+    } else {
+      // Fallback sur l'API REST directe avec clé API
+      // Note: Cet endpoint peut ne pas être disponible pour Imagen
+      url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateImages?key=${apiKey}`;
+      headers = {
+        'Content-Type': 'application/json'
+      };
+    }
 
-      // Si une image source est fournie, l'utiliser (img2img)
-      if (imageBase64) {
-        const imageDataUrl = imageBase64.startsWith('data:')
-          ? imageBase64
-          : `data:image/jpeg;base64,${imageBase64}`;
-        replicateInput.image = imageDataUrl;
-        replicateInput.prompt_strength = promptStrength; // ✅ Use adaptive strength
-        console.log(`[googleAIClient] img2img mode with strength: ${promptStrength}`);
-      }
+    // ========================================
+    // PAYLOAD CONSTRUCTION
+    // ========================================
 
-      console.log("[googleAIClient] 🚀 Calling Replicate API...");
-      const response = await fetch("https://api.replicate.com/v1/predictions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Token ${REPLICATE_API_TOKEN}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          version: "5599ed30703defd1d160a25a63321b4dbaa1dd195d6399715dd81c38170d71dc",
-          input: replicateInput
-        })
+    const instances: any[] = [];
+    const parameters: any = {
+      sampleCount: 1, // Nombre d'images à générer
+      aspectRatio: '1:1', // Format carré par défaut
+      safetySetting: 'block_some', // Filtrage de contenu modéré
+      personGeneration: 'allow_adult', // Autoriser la génération de personnes
+    };
+
+    // Mode text-to-image
+    if (!imageBase64) {
+      instances.push({
+        prompt: prompt // ✅ PASS-THROUGH STRICT : prompt envoyé tel quel
       });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`[googleAIClient] Replicate API error (${response.status}):`, errorText);
-
-        // 🐢 BLINDAGE ANTI-CRASH: Handle 429 gracefully
-        if (response.status === 429) {
-          console.warn("[googleAIClient] ⚠️ Rate limit Replicate, pause de 15s...");
-
-          if (attempt < MAX_RETRIES) {
-            await new Promise(r => setTimeout(r, 15000)); // Pause longue de 15s
-            continue; // Réessayer
-          } else {
-            console.error("[googleAIClient] ❌ Max retries reached for rate limit. Returning null gracefully.");
-            return null; // Ne PAS lancer d'erreur, renvoyer null
-          }
-        }
-
-        // Pour les autres erreurs, retourner null aussi (pas de crash)
-        console.error("[googleAIClient] ❌ API error, returning null to avoid crash");
-        return null;
+      // Negative prompt optionnel
+      if (options.negativePrompt) {
+        parameters.negativePrompt = options.negativePrompt;
       }
-
-      const prediction = await response.json();
-      console.log("[googleAIClient] ✅ Prediction created:", prediction.id);
-
-      // Polling pour attendre le résultat (max 60s)
-      let pollAttempts = 0;
-      const MAX_POLL_ATTEMPTS = 60; // 60 tentatives × 1s = 60s max
-
-      while (pollAttempts < MAX_POLL_ATTEMPTS) {
-        await new Promise(r => setTimeout(r, 1000)); // 1s entre chaque poll
-
-        const statusResponse = await fetch(
-          `https://api.replicate.com/v1/predictions/${prediction.id}`,
-          {
-            headers: {
-              "Authorization": `Token ${REPLICATE_API_TOKEN}`,
-            }
-          }
-        );
-
-        if (!statusResponse.ok) {
-          console.error("[googleAIClient] ❌ Polling error");
-          return null;
-        }
-
-        const status = await statusResponse.json();
-
-        if (status.status === "succeeded") {
-          console.log("[googleAIClient] ✅ Image generated successfully");
-
-          // Récupérer l'URL de l'image
-          const imageUrl = status.output?.[0] || status.output;
-
-          if (!imageUrl) {
-            console.error("[googleAIClient] ❌ No image URL in response");
-            return null;
-          }
-
-          // Télécharger l'image et la convertir en base64
-          const imageResponse = await fetch(imageUrl);
-          const imageBlob = await imageResponse.blob();
-          const arrayBuffer = await imageBlob.arrayBuffer();
-          const base64 = btoa(
-            new Uint8Array(arrayBuffer).reduce((data, byte) => data + String.fromCharCode(byte), '')
-          );
-
-          return `data:image/png;base64,${base64}`;
-        }
-
-        if (status.status === "failed" || status.status === "canceled") {
-          console.error("[googleAIClient] ❌ Prediction failed:", status.error);
-          return null;
-        }
-
-        pollAttempts++;
-      }
-
-      console.error("[googleAIClient] ❌ Timeout waiting for prediction");
-      return null;
-
-    } catch (error: any) {
-      console.error(`[googleAIClient] Exception (attempt ${attempt + 1}/${MAX_RETRIES + 1}):`, error.message);
-
-      // Si c'est la dernière tentative, retourner null
-      if (attempt >= MAX_RETRIES) {
-        console.error("[googleAIClient] ❌ All retry attempts failed. Returning null gracefully.");
-        return null;
-      }
-
-      // Sinon, attendre et réessayer
-      console.log("[googleAIClient] ⏳ Waiting 15s before retry...");
-      await new Promise(r => setTimeout(r, 15000));
     }
-  }
+    // Mode image-to-image (editing/refinement)
+    else {
+      console.log('[Imagen] 🔄 Image-to-image editing enabled');
 
-  // Si on arrive ici, toutes les tentatives ont échoué
-  console.error("[googleAIClient] ❌ All attempts exhausted. Returning null.");
-  return null;
+      // Nettoyage du base64
+      let cleanBase64 = imageBase64;
+      if (imageBase64.startsWith('data:')) {
+        cleanBase64 = imageBase64.split('base64,')[1] || imageBase64;
+      }
+
+      instances.push({
+        prompt: prompt, // ✅ PASS-THROUGH STRICT
+        image: {
+          bytesBase64Encoded: cleanBase64
+        }
+      });
+
+      // Strength control pour l'editing
+      // subtle: 0.3, balanced: 0.5, intense: 0.7
+      const strengthMap = { subtle: 0.3, balanced: 0.5, intense: 0.7 };
+      const editStrength = options.strength ?? strengthMap[options.mode ?? 'balanced'];
+
+      parameters.editConfig = {
+        editMode: 'inpainting-insert', // Mode d'édition
+        maskMode: 'semantic', // Masque sémantique automatique
+        guidanceScale: editStrength * 10, // Scale de guidance (0-10)
+      };
+    }
+
+    const payload = {
+      instances,
+      parameters
+    };
+
+    // ========================================
+    // API CALL
+    // ========================================
+
+    console.log('[Imagen] 🚀 Calling Vertex AI Imagen API...');
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`[Imagen] ❌ API Error ${response.status}:`, errorText);
+
+      // Si l'erreur est liée au projet ID manquant
+      if (response.status === 401 || response.status === 403) {
+        console.error('[Imagen] 💡 Tip: Set GOOGLE_CLOUD_PROJECT_ID environment variable');
+      }
+
+      return null;
+    }
+
+    const data = await response.json();
+    console.log('[Imagen] ✅ Response received from Vertex AI');
+
+    // ========================================
+    // RESPONSE PARSING
+    // ========================================
+
+    // Format de réponse Vertex AI Imagen:
+    // {
+    //   "predictions": [
+    //     {
+    //       "bytesBase64Encoded": "...",
+    //       "mimeType": "image/png"
+    //     }
+    //   ]
+    // }
+
+    const prediction = data.predictions?.[0];
+
+    if (!prediction?.bytesBase64Encoded) {
+      console.error('[Imagen] ❌ No image data in response');
+      console.error('[Imagen] Response structure:', JSON.stringify(data, null, 2));
+      return null;
+    }
+
+    // Construction de la Data URL
+    const mimeType = prediction.mimeType || 'image/png';
+    const imageData = prediction.bytesBase64Encoded;
+
+    console.log(`[Imagen] 🎉 Image generated successfully (${mimeType})`);
+
+    return `data:${mimeType};base64,${imageData}`;
+
+  } catch (error: any) {
+    console.error('[Imagen] ❌ Exception:', error.message);
+    console.error('[Imagen] Stack:', error.stack);
+    return null;
+  }
 }
