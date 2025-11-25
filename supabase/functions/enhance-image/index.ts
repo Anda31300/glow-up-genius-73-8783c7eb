@@ -622,7 +622,7 @@ serve(async (req) => {
       console.log('[enhance-image] ✅ Generation task launched (IIFE)');
       try {
         const globalStartTime = Date.now();
-        const MAX_RUN_MS = isFirstIteration ? 70000 : 50000; // 70s première itération, 50s ensuite
+        const MAX_RUN_MS = isFirstIteration ? 120000 : 60000; // 120s première itération (mobile-friendly), 60s ensuite
         const expectedCount = isFirstIteration ? 4 : 2;
         const MAX_ATTEMPTS = isFirstIteration ? 3 : 2; // Limite de tentatives initiales
         
