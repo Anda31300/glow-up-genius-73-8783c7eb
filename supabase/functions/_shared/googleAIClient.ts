@@ -129,124 +129,119 @@ export async function callGemini15ProVision(
 
 /**
  * ========================================
- * GEMINI 2.0 FLASH EXP - GÉNÉRATION D'IMAGES (NANOBANANA)
+ * REPLICATE NANOBANANA - GÉNÉRATION D'IMAGES
  * ========================================
  *
- * ✅ Utilise le modèle multimodal Gemini 2.0 Flash Exp ("Nanobanana")
- * ✅ Endpoint standard: generateContent (pas predict, pas Imagen)
+ * ✅ Utilise le modèle Replicate "google/nano-banana"
  * ✅ Support text-to-image ET image-to-image (refinement/img2img)
- * ✅ L'image est retournée directement dans les parts de la réponse
- * ✅ Safety settings configurés pour permettre la génération d'humains
+ * ✅ API simple et fiable avec polling automatique
+ * ✅ Retourne l'image en base64
  *
- * @param prompt - Prompt de génération (un préfixe sera ajouté automatiquement)
+ * @param prompt - Prompt de génération (envoyé tel quel)
  * @param imageBase64 - Image source pour le mode raffinement/img2img (optionnel)
  * @returns Data URL de l'image générée (data:image/png;base64,...) ou null
  */
 export async function callGeminiImageGeneration(prompt: string, imageBase64?: string): Promise<string | null> {
-  const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
-  if (!GOOGLE_API_KEY) throw new Error("GOOGLE_API_KEY is missing");
-
-  // Endpoint standard de génération de contenu
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GOOGLE_API_KEY}`;
-
-  // Construction du prompt avec préfixe pour forcer la génération d'image
-  const fullPrompt = `Generate a photorealistic image of: ${prompt}`;
-
-  // Construction du tableau parts
-  const parts: any[] = [{ text: fullPrompt }];
-
-  // Mode Img2Img: Ajouter l'image source si fournie
-  if (imageBase64) {
-    // Nettoyage du Base64
-    const cleanBase64 = imageBase64.includes('base64,')
-      ? imageBase64.split('base64,')[1]
-      : imageBase64;
-
-    parts.push({
-      inline_data: {
-        mime_type: "image/jpeg",
-        data: cleanBase64
-      }
-    });
-  }
-
-  // Payload complet
-  const requestBody = {
-    contents: [{
-      parts: parts
-    }],
-    safetySettings: [
-      {
-        category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-        threshold: "BLOCK_LOW_AND_ABOVE"
-      }
-    ],
-    generationConfig: {
-      temperature: 0.4,
-      maxOutputTokens: 8192
-    }
-  };
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
 
   try {
-    console.log(`[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation`);
+    console.log(`[googleAIClient] Calling Replicate Nanobanana (google/nano-banana) for image generation`);
 
-    const response = await fetch(url, {
+    // Construction du payload
+    const input: any = {
+      prompt: prompt,
+      num_outputs: 1,
+      aspect_ratio: "1:1",
+      output_format: "png",
+      output_quality: 90
+    };
+
+    // Mode Img2Img: Ajouter l'image source si fournie
+    if (imageBase64) {
+      // Nettoyage du Base64 pour le convertir en data URL
+      const cleanBase64 = imageBase64.includes('base64,')
+        ? imageBase64
+        : `data:image/jpeg;base64,${imageBase64}`;
+
+      input.image = cleanBase64;
+      input.prompt_strength = 0.8; // Force de modification (0-1, plus élevé = plus de changement)
+    }
+
+    // 1. Créer la prédiction
+    const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+        "Content-Type": "application/json",
+        "Prefer": "wait" // Demande à Replicate d'attendre jusqu'à 60s avant de répondre
       },
-      body: JSON.stringify(requestBody)
+      body: JSON.stringify({
+        version: "google/nano-banana", // Version du modèle
+        input: input
+      })
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[googleAIClient] Error ${response.status}:`, errorText);
-      throw new Error(`Gemini API Error: ${response.status} - ${errorText}`);
+    if (!createResponse.ok) {
+      const errorText = await createResponse.text();
+      console.error(`[googleAIClient] Replicate API Error ${createResponse.status}:`, errorText);
+      throw new Error(`Replicate API Error: ${createResponse.status}`);
     }
 
-    const data = await response.json();
+    let prediction = await createResponse.json();
+    console.log(`[googleAIClient] Prediction created: ${prediction.id}, status: ${prediction.status}`);
 
-    // PARSING CRUCIAL: L'image est dans les parts de la réponse
-    const parts = data.candidates?.[0]?.content?.parts;
+    // 2. Polling jusqu'à ce que la prédiction soit terminée
+    const maxAttempts = 60; // 60 tentatives max
+    const pollInterval = 2000; // 2 secondes entre chaque tentative
+    let attempts = 0;
 
-    if (!parts || parts.length === 0) {
-      console.error("[googleAIClient] No parts in response:", JSON.stringify(data));
+    while (prediction.status !== "succeeded" && prediction.status !== "failed" && attempts < maxAttempts) {
+      await new Promise(resolve => setTimeout(resolve, pollInterval));
+      attempts++;
 
-      // Vérifier si le contenu a été bloqué
-      if (data.promptFeedback?.blockReason) {
-        console.error(`[googleAIClient] Content blocked: ${data.promptFeedback.blockReason}`);
-        throw new Error(`Content generation blocked: ${data.promptFeedback.blockReason}`);
-      }
+      const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json"
+        }
+      });
 
-      throw new Error("No content generated");
-    }
-
-    // Chercher la partie contenant inline_data avec une image
-    let imageBase64Generated: string | null = null;
-    let imageMimeType = "image/png";
-
-    for (const part of parts) {
-      if (part.inline_data && part.inline_data.mime_type?.startsWith("image/")) {
-        imageBase64Generated = part.inline_data.data;
-        imageMimeType = part.inline_data.mime_type;
+      if (!pollResponse.ok) {
+        console.error(`[googleAIClient] Polling failed: ${pollResponse.status}`);
         break;
       }
+
+      prediction = await pollResponse.json();
+      console.log(`[googleAIClient] Polling attempt ${attempts}: status=${prediction.status}`);
     }
 
-    if (!imageBase64Generated) {
-      // Le modèle a peut-être répondu par du texte au lieu d'une image
-      const textResponse = parts.find((p: any) => p.text)?.text;
-      if (textResponse) {
-        console.error("[googleAIClient] Model returned text instead of image:", textResponse);
-        throw new Error("Model did not generate an image (text response received)");
-      }
-
-      console.error("[googleAIClient] No image found in response parts:", JSON.stringify(parts));
-      throw new Error("No image generated in response");
+    // 3. Vérifier le statut final
+    if (prediction.status !== "succeeded") {
+      console.error(`[googleAIClient] Prediction failed or timed out: ${prediction.status}`, prediction.error);
+      throw new Error(`Prediction ${prediction.status}: ${prediction.error || "Unknown error"}`);
     }
+
+    // 4. Extraire l'URL de l'image générée
+    const imageUrl = prediction.output?.[0];
+    if (!imageUrl) {
+      console.error("[googleAIClient] No output image URL in prediction:", prediction);
+      throw new Error("No image generated");
+    }
+
+    console.log(`[googleAIClient] Image generated successfully: ${imageUrl}`);
+
+    // 5. Télécharger l'image et la convertir en base64
+    const imageResponse = await fetch(imageUrl);
+    if (!imageResponse.ok) {
+      throw new Error(`Failed to fetch generated image: ${imageResponse.status}`);
+    }
+
+    const imageBlob = await imageResponse.arrayBuffer();
+    const imageBase64Generated = btoa(String.fromCharCode(...new Uint8Array(imageBlob)));
 
     // Retourner le format Data URL attendu par le frontend
-    return `data:${imageMimeType};base64,${imageBase64Generated}`;
+    return `data:image/png;base64,${imageBase64Generated}`;
 
   } catch (error) {
     console.error("[googleAIClient] Image generation failed:", error);

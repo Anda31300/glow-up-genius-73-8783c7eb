@@ -1,0 +1,247 @@
+event_message,event_type,function_id,id,level,timestamp
+shutdown,Shutdown,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,4adca049-b319-40c1-932d-9ad2e85c4623,log,1764075609075000
+shutdown,Shutdown,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,29f5b9bb-68f6-4bce-9b7c-8870e1d329fd,log,1764075608701000
+"[Attempt 1] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_1_1764075477815)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,1626d611-3d74-4201-bb32-797c164b6ccd,error,1764075478544000
+"[NO_IMAGE_RETURNED] Failed to generate any images after all attempts
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,bc2985da-43b0-45f0-bb13-bfbf5404379e,error,1764075478544000
+"[googleAIClient] Image generation failed: Error: No content generated
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:207:13)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:601:28
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,9ca47260-d847-443b-9479-62eddab38ba6,error,1764075478544000
+"[googleAIClient] No parts in response: {""usageMetadata"":{""promptTokenCount"":1636,""totalTokenCount"":1636,""promptTokensDetails"":[{""modality"":""IMAGE"",""tokenCount"":1290},{""modality"":""TEXT"",""tokenCount"":346}]},""modelVersion"":""gemini-2.0-flash-exp"",""responseId"":""1aclafXeM4uD7M8P1IuCwA0""}
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,be6aeb74-1511-430a-854c-e07e9e847923,error,1764075478544000
+"[Attempt 1 RETRY 1/1] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,8d9f192b-79de-4b63-8990-7ba529f230f6,info,1764075477815000
+"[Attempt 1] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,8b1faf8d-f123-491f-8c6b-4b90fd0c9822,info,1764075477815000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,dbaebdbd-49a4-4b91-9fb6-c699c1d413d4,info,1764075477815000
+"[Attempt 1] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_1_1764075477815
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,b8b4f30d-7e63-42b2-a90b-d02b4ea7e251,info,1764075477815000
+"[Attempt 1] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,993ef23c-4044-4309-b704-e5d49c81be9a,info,1764075477815000
+"[googleAIClient] Image generation failed: Error: No content generated
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:207:13)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:601:28
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,e2dffd2e-5195-45ff-9dfa-499ca2761857,error,1764075475814000
+"[Attempt 1] Waiting before retry...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,ac8aa5bb-9430-4254-bf95-1fb8ae4c2587,info,1764075475814000
+"[googleAIClient] No parts in response: {""usageMetadata"":{""promptTokenCount"":1636,""totalTokenCount"":1636,""promptTokensDetails"":[{""modality"":""IMAGE"",""tokenCount"":1290},{""modality"":""TEXT"",""tokenCount"":346}]},""modelVersion"":""gemini-2.0-flash-exp"",""responseId"":""0qclafWROqKBkdUPio_dMA""}
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,7aee50cc-31aa-4364-beff-270f551170f0,error,1764075475814000
+"[Attempt 1] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_1_1764075474915)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,70c3e43e-05e4-4e0c-b1dc-e0b155a8872b,error,1764075475814000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,a19f9938-550e-4fd3-a386-11fa7298e6df,info,1764075474915000
+"[Attempt 1] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_1_1764075474915
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,3d2592a1-5f89-4111-9cb7-a64ee729958f,info,1764075474915000
+"[Attempt 1] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,df5bb28a-7863-4418-aba1-2e02f1814c43,info,1764075474915000
+"[Attempt 1] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,fcbff449-55b5-4b58-99ff-1b49651753bb,info,1764075474915000
+"[Attempt 1] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_1_1764075474111)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,31dcbe13-8040-4061-bcb4-8494540f950c,error,1764075474914000
+"[Attempt 1] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,5530b3e7-107b-4f9c-8b2e-dd0f847e164e,info,1764075474914000
+"Extra attempt 2 to reach 4 images: Netteté Améliorée...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,900f4ee4-fb3b-4f6b-b637-9e4316630a24,info,1764075474914000
+"[googleAIClient] No parts in response: {""usageMetadata"":{""promptTokenCount"":1636,""totalTokenCount"":1636,""promptTokensDetails"":[{""modality"":""TEXT"",""tokenCount"":346},{""modality"":""IMAGE"",""tokenCount"":1290}]},""modelVersion"":""gemini-2.0-flash-exp"",""responseId"":""0qclaZygCcH7sgLbmIGgAg""}
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,1f2204ae-1057-4fda-909f-f85f9a50647e,error,1764075474914000
+"[googleAIClient] Image generation failed: Error: No content generated
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:207:13)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:601:28
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,82230c46-e26b-4611-9c0b-7bae35103f77,error,1764075474914000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,704c9260-ba6b-46dc-bd41-e9146a4e193b,info,1764075474111000
+"[Attempt 1 RETRY 1/1] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,e607e472-b87d-4140-a01f-e513bfe2a283,info,1764075474111000
+"[Attempt 1] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,cbf726e5-15c7-46b3-af32-ac3f2ea68c6d,info,1764075474111000
+"[Attempt 1] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,593f5b8f-bdf7-4991-bc0a-711fdb735223,info,1764075474111000
+"[Attempt 1] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_1_1764075474111
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,cedc692b-adfb-47d9-a141-d9af91ab0599,info,1764075474111000
+"[Attempt 1] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_1_1764075471207)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,b9adfb35-2be4-431b-8488-2c546c31e74c,error,1764075472110000
+"[googleAIClient] Image generation failed: Error: No content generated
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:207:13)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:601:28
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,cdf82081-476e-4d35-a531-7777dc565f62,error,1764075472110000
+"[Attempt 1] Waiting before retry...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,44c01311-f99e-413d-8fe6-f4819b8b14dd,info,1764075472110000
+"[googleAIClient] No parts in response: {""usageMetadata"":{""promptTokenCount"":1636,""totalTokenCount"":1636,""promptTokensDetails"":[{""modality"":""IMAGE"",""tokenCount"":1290},{""modality"":""TEXT"",""tokenCount"":346}]},""modelVersion"":""gemini-2.0-flash-exp"",""responseId"":""z6claefyFLfnnsEP2rGv-Q0""}
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,525cad91-e2e9-455b-aedd-267adbb9cc23,error,1764075472110000
+"[Attempt 4] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_4_1764075470341)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,c4f55ede-6e07-4ba1-97c4-d5e42555ece2,error,1764075471207000
+"⚠️ Variant 4 failed
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,be7d7b51-1ab3-4d4a-ba05-8494ca7266a0,warning,1764075471207000
+"[enhance-image] Sequential generation complete: 0/4 images generated
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,488a426d-ea0b-420e-9135-1fef2f35dd5c,info,1764075471207000
+"[Attempt 1] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_1_1764075471207
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,c985e145-5e4c-4e1b-9675-cc483e7a4b1f,info,1764075471207000
+"[Attempt 1] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,e20e3463-b8e9-41dd-85d1-bac99223740a,info,1764075471207000
+"[Attempt 1] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,187463d3-bf13-4ab2-a4b5-25751c8989be,info,1764075471207000
+"[Attempt 1] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,743f14ab-fb0a-4f6d-a115-bfa481988157,info,1764075471207000
+"Extra attempt 1 to reach 4 images: Netteté Améliorée...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,b1a6f8c4-4f9a-4f43-9f01-1bb3b57a4e53,info,1764075471207000
+"[googleAIClient] Image generation failed: Error: Model did not generate an image (text response received)
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:224:15)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:580:30
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,147f978c-d3c1-4bea-ac61-9db9c7b38731,error,1764075471207000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,3915f975-893c-4478-b761-8c097edb4289,info,1764075471207000
+"[googleAIClient] Model returned text instead of image: Here's a photorealistic image based on your specifications for an intense transformation:
+
+
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,2793105e-d90c-4bb2-9b5e-2e7f20e92102,error,1764075471206000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,6d8f66e0-9b70-43db-8c35-8aee5227ac2a,info,1764075470341000
+"[Attempt 4] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,36a517be-e7ec-474a-8f8e-abde3f8d1c98,info,1764075470341000
+"[Attempt 4] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,f6e42176-00ff-4057-bcd6-00a21896fae9,info,1764075470341000
+"[Attempt 4] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_4_1764075470341
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,1bc678be-f5be-4f17-bfd4-53b98094c08e,info,1764075470341000
+"[Attempt 4 RETRY 1/1] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,936ebb85-18cb-436f-8c43-48e250730d43,info,1764075470340000
+"[Attempt 4] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_4_1764075467534)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,97d882e5-9471-4871-97d9-ee8fb05b0476,error,1764075468338000
+"[Attempt 4] Waiting before retry...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,b3a845d8-069c-4357-bf16-5297507b1829,info,1764075468338000
+"[googleAIClient] Image generation failed: Error: Model did not generate an image (text response received)
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:224:15)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:580:30
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,8542f4fc-672a-4678-9a21-559794ce98da,error,1764075468338000
+"[googleAIClient] Model returned text instead of image: Here's a photorealistic image based on your specifications for an intense transformation:
+
+
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,7fbcc329-e730-49c7-bf2c-ed8c641be523,error,1764075468338000
+"[Attempt 4] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,014dcaac-e317-48fe-9fd5-e27080d8ca8d,info,1764075467535000
+"[Attempt 4] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_4_1764075467534
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,f38455f4-d309-4e81-bfbf-177cf683210c,info,1764075467535000
+"[Attempt 4] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,6e100906-3ed8-4dcc-9536-7c591e0d40bb,info,1764075467535000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,c81507c4-ac74-4d98-820e-ea2a6f980d2a,info,1764075467535000
+"[enhance-image] 🚀 Generating variant 4/4: Flou d'Arrière-Plan (variantIndex=3)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,aa469285-6229-43a6-9370-a643a0f0daf9,info,1764075467535000
+"[Attempt 4] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,f092c281-cad0-4729-8a97-bb4f01f654bf,info,1764075467535000
+"[enhance-image] 🐢 Waiting 10 seconds before next generation (MODE TORTUE - Rate limit protection)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,55d59e11-6dd6-469e-9afc-b2d4d923a110,info,1764075457533000
+"[Attempt 3] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_3_1764075456647)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,83a302c5-bd2e-4136-b026-080ced1da027,error,1764075457533000
+"⚠️ Variant 3 failed
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,85f017d9-ea2f-441e-b363-2e395b086ce9,warning,1764075457533000
+"[googleAIClient] Image generation failed: Error: Model did not generate an image (text response received)
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:224:15)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:580:30
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,12d5e1aa-2296-4282-a384-1546ac54d63e,error,1764075457532000
+"[googleAIClient] Model returned text instead of image: Here's a photorealistic image based on your specifications, focusing on an intense transformation while preserving the facial identity:
+
+
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,ec72bdae-5168-464d-8f8a-70ec7860665c,error,1764075457532000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,e9ee8b73-d628-448e-98a0-959f09e10a16,info,1764075456648000
+"[Attempt 3] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_3_1764075456647
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,f0ba79d0-d3a1-40a0-80c5-a0374e1132cc,info,1764075456648000
+"[Attempt 3] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,c8826eb4-3b9f-46bf-8a08-05ba7bec1d8e,info,1764075456647000
+"[Attempt 3 RETRY 1/1] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,803e5cd8-d27e-4a04-8434-dcfe0cbf1526,info,1764075456647000
+"[Attempt 3] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,484861b9-d7cc-4fe5-a42d-4017dc290a29,info,1764075456647000
+"[googleAIClient] Model returned text instead of image: Here's a photorealistic image based on your specifications for an ""INTENSE TRANSFORMATION"" of the provided selfie.
+
+
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,5d033c65-c920-4dde-9dd5-5b6506b55f69,error,1764075454646000
+"[googleAIClient] Image generation failed: Error: Model did not generate an image (text response received)
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:224:15)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:580:30
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,02a035d9-c12a-412a-a22d-9cba869343bc,error,1764075454646000
+"[Attempt 3] Waiting before retry...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,527d40f8-5c63-4c24-9c87-c2d107e1e323,info,1764075454646000
+"[Attempt 3] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_3_1764075453789)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,815c5fab-49fa-4d16-910e-3fc358a29f4f,error,1764075454646000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,ca2eeeea-12e6-4122-9c8b-2075725c287d,info,1764075453790000
+"[Attempt 3] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_3_1764075453789
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,a27e0b68-8c80-4c6c-a7d7-e71c387dbdcd,info,1764075453790000
+"[Attempt 3] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,8413d385-1fe8-4199-b467-d67a87577e76,info,1764075453790000
+"[Attempt 3] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,0b21c91e-d2b9-4381-8194-6ace4e63ac84,info,1764075453789000
+"[enhance-image] 🚀 Generating variant 3/4: Couleurs Éclatantes (variantIndex=2)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,b3420b59-8a2c-4241-a093-d2da17be66e8,info,1764075453789000
+"[Attempt 3] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,fe425ec7-2d2d-4826-a976-26c861d51909,info,1764075453789000
+"[googleAIClient] Image generation failed: Error: No content generated
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:207:13)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:580:30
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,4856e610-a5d3-445a-9f1d-493db20616ce,error,1764075443788000
+"[Attempt 2] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_2_1764075443067)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,aa3ab89f-9c33-4758-aff5-b03c6bf3d043,error,1764075443788000
+"[enhance-image] 🐢 Waiting 10 seconds before next generation (MODE TORTUE - Rate limit protection)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,5cba006e-274b-494c-b61e-c2bc53992096,info,1764075443788000
+"⚠️ Variant 2 failed
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,47392dce-a692-4d8e-8513-413eb26f3312,warning,1764075443788000
+"[googleAIClient] No parts in response: {""usageMetadata"":{""promptTokenCount"":1629,""totalTokenCount"":1629,""promptTokensDetails"":[{""modality"":""IMAGE"",""tokenCount"":1290},{""modality"":""TEXT"",""tokenCount"":339}]},""modelVersion"":""gemini-2.0-flash-exp"",""responseId"":""s6claYOCB-inkdUPoa66wA8""}
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,d5b4957a-2197-492f-a62a-220ca14dbef3,error,1764075443788000
+"[Attempt 2] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,f0859b7b-f63c-4bcc-9757-4ee58453e6fc,info,1764075443067000
+"[Attempt 2 RETRY 1/1] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,88371fc8-03ae-4474-ba3a-acd099f26eaa,info,1764075443067000
+"[Attempt 2] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_2_1764075443067
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,b093bf1b-4cce-47ca-af33-9c7bc5950286,info,1764075443067000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,416d27ba-3919-4151-9a9d-76461c35d123,info,1764075443067000
+"[Attempt 2] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,7b777c27-a5bf-490b-bbdf-5d68cbd7b3c5,info,1764075443067000
+"[googleAIClient] Image generation failed: Error: No content generated
+    at callGeminiImageGeneration (file:///var/tmp/sb-compile-edge-runtime/functions/_shared/googleAIClient.ts:207:13)
+    at eventLoopTick (ext:core/01_core.js:175:7)
+    at async generateSingleImageWithPrompt (file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:434:37)
+    at async file:///var/tmp/sb-compile-edge-runtime/functions/enhance-image/index.ts:580:30
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,973ad38d-63f4-4341-a301-668b08cf5758,error,1764075441066000
+"[Attempt 2] ❌ No image in response (operation: 818a448a-a42a-4896-8524-c116f1b75f4b_2_1764075440156)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,3bda103f-cd0a-4b1f-b29b-c3b9811ac971,error,1764075441066000
+"[googleAIClient] No parts in response: {""usageMetadata"":{""promptTokenCount"":1629,""totalTokenCount"":1629,""promptTokensDetails"":[{""modality"":""TEXT"",""tokenCount"":339},{""modality"":""IMAGE"",""tokenCount"":1290}]},""modelVersion"":""gemini-2.0-flash-exp"",""responseId"":""sKclacXhC4ulkdUP58-MOA""}
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,6658c32a-d5e3-4748-9115-f1d1fe173f06,error,1764075441066000
+"[Attempt 2] Waiting before retry...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,f85d974e-787d-4618-ab84-62243b9a3bbe,info,1764075441066000
+"[Attempt 2] Calling Google Gemini (replicate_sdxl)...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,bd9368bf-94d8-4785-8138-71f7c92b5568,info,1764075440156000
+"[Attempt 2] Image format: data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD...
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,0d07f786-171e-4b52-9ac6-76d5b04dfdd8,info,1764075440156000
+"[Attempt 2] Operation ID: 818a448a-a42a-4896-8524-c116f1b75f4b_2_1764075440156
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,e113bcdb-b2db-4592-9cdf-ab1d53973f44,info,1764075440156000
+"[Attempt 2] 🚀 Initiating image generation (Google Gemini API)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,07ce1a1f-7dd9-4c52-a61f-703d21cf23a6,info,1764075440156000
+"[enhance-image] 🚀 Generating variant 2/4: Éclairage Flatteur (variantIndex=1)
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,8c9fd67a-a0a1-4a33-91ce-188d9538e57b,info,1764075440156000
+"[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,79ee0dec-7972-49a7-b9a5-1095f14bcc0d,info,1764075440156000
+"⚠️ Variant 1 failed
+",Log,d475a1a2-1a98-495b-9c4b-58ee9ec02c5b,22619a5d-fc78-4b04-9041-e03ae1985627,warning,1764075430155000
