@@ -286,13 +286,25 @@ export async function callGeminiImageGeneration(
         console.log(`[googleAIClient] ✅ Image URL available immediately (Prefer: wait worked)`);
         console.log(`[googleAIClient] Image URL obtained: ${imageUrl.substring(0, 80)}...`);
 
-        // Télécharger et retourner
+        // Télécharger et convertir en base64
         const imageResponse = await fetch(imageUrl);
         if (!imageResponse.ok) {
           throw new Error(`Failed to fetch generated image: ${imageResponse.status}`);
         }
+
         const imageBlob = await imageResponse.arrayBuffer();
-        const imageBase64Generated = btoa(String.fromCharCode(...new Uint8Array(imageBlob)));
+        const bytes = new Uint8Array(imageBlob);
+
+        // Conversion base64 par chunks pour éviter stack overflow
+        let binary = '';
+        const chunkSize = 8192;
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+          const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+          binary += String.fromCharCode(...chunk);
+        }
+        const imageBase64Generated = btoa(binary);
+
+        console.log(`[googleAIClient] ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
         return `data:image/png;base64,${imageBase64Generated}`;
       }
 
@@ -355,7 +367,18 @@ export async function callGeminiImageGeneration(
       }
 
       const imageBlob = await imageResponse.arrayBuffer();
-      const imageBase64Generated = btoa(String.fromCharCode(...new Uint8Array(imageBlob)));
+      const bytes = new Uint8Array(imageBlob);
+
+      // Conversion base64 par chunks pour éviter stack overflow
+      let binary = '';
+      const chunkSize = 8192;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+        binary += String.fromCharCode(...chunk);
+      }
+      const imageBase64Generated = btoa(binary);
+
+      console.log(`[googleAIClient] ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
 
       // Retourner le format Data URL attendu par le frontend
       return `data:image/png;base64,${imageBase64Generated}`;
