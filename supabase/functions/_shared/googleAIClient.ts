@@ -252,9 +252,24 @@ export async function callGeminiImageGeneration(
       }
 
       // 4. Extraire l'URL de l'image générée
-      const imageUrl = prediction.output?.[0];
+      console.log(`[googleAIClient] ✅ Prediction succeeded! Output structure:`, JSON.stringify(prediction.output));
+
+      // Nano Banana peut retourner l'output de différentes façons
+      let imageUrl: string | null = null;
+
+      if (Array.isArray(prediction.output)) {
+        // Format array: ["https://..."]
+        imageUrl = prediction.output[0];
+      } else if (typeof prediction.output === 'string') {
+        // Format string direct: "https://..."
+        imageUrl = prediction.output;
+      } else if (prediction.output?.url) {
+        // Format objet: { url: "https://..." }
+        imageUrl = prediction.output.url;
+      }
+
       if (!imageUrl) {
-        console.error("[googleAIClient] No output image URL in prediction:", prediction);
+        console.error("[googleAIClient] ❌ No output image URL in prediction. Full response:", JSON.stringify(prediction));
         throw new Error("No image generated");
       }
 
