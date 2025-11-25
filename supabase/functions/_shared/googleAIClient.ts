@@ -225,24 +225,44 @@ export async function callGeminiImageGeneration(
 
       // Helper: extraire URL depuis le texte JSON brut
       const extractUrlFromJsonText = (jsonText: string): { status: string; url: string | null; id?: string } => {
-        // Extraire le status
+        // Extraire le status (essayer plusieurs formats)
+        let status = "unknown";
         const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
-        const status = statusMatch ? statusMatch[1] : "unknown";
+        if (statusMatch) {
+          status = statusMatch[1];
+        } else {
+          // Format sans guillemets: "status":starting
+          const statusMatch2 = jsonText.match(/"status"\s*:\s*(\w+)/);
+          if (statusMatch2) status = statusMatch2[1];
+        }
 
         // Extraire l'ID
         const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
         const id = idMatch ? idMatch[1] : undefined;
 
-        // Extraire l'URL de l'output (format: "output":["https://..."])
-        const outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+        // Extraire l'URL de l'output - chercher n'importe quelle URL https:// dans tout le JSON
+        // Format 1: "output":["https://..."]
+        let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
         if (outputMatch) {
           return { status, url: outputMatch[1], id };
         }
 
-        // Format alternatif: "output":"https://..."
-        const outputMatch2 = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
-        if (outputMatch2) {
-          return { status, url: outputMatch2[1], id };
+        // Format 2: "output":"https://..."
+        outputMatch = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) {
+          return { status, url: outputMatch[1], id };
+        }
+
+        // Format 3: chercher toute URL dans "urls" ou autre propriété
+        outputMatch = jsonText.match(/"urls?"\s*:\s*\[?\s*"(https?:\/\/replicate\.delivery\/[^"]+)"/);
+        if (outputMatch) {
+          return { status, url: outputMatch[1], id };
+        }
+
+        // Format 4: dernière chance - chercher n'importe quelle URL replicate.delivery
+        outputMatch = jsonText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+        if (outputMatch) {
+          return { status, url: outputMatch[1], id };
         }
 
         return { status, url: null, id };
@@ -254,7 +274,12 @@ export async function callGeminiImageGeneration(
       let currentStatus = initialData.status;
       let imageUrl = initialData.url;
 
-      console.log(`[googleAIClient] Prediction created: ${predictionId}, status: ${currentStatus}, hasURL: ${!!imageUrl}`);
+      console.log(`[googleAIClient] Extracted from initial response: id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+
+      if (!predictionId) {
+        console.error(`[googleAIClient] ❌ Failed to extract prediction ID from response`);
+        throw new Error("No prediction ID in response");
+      }
 
       // Si l'URL est déjà disponible (Prefer: wait a fonctionné), pas besoin de poll
       if (imageUrl) {
