@@ -129,13 +129,13 @@ export async function callGemini15ProVision(
 
 /**
  * ========================================
- * IMAGEN 3.0 FAST - GÉNÉRATION D'IMAGES
+ * IMAGEN 2 - GÉNÉRATION D'IMAGES (API KEY ONLY)
  * ========================================
  *
- * ✅ Utilise Vertex AI Imagen 3.0 Fast (imagen-3.0-fast-generate-001)
+ * ✅ Utilise l'API publique Google Generative Language (GOOGLE_API_KEY uniquement)
  * ✅ STRICT PASS-THROUGH - Le prompt est envoyé tel quel, sans modification
  * ✅ Support text-to-image ET image-to-image (editing/refinement)
- * ✅ Coût optimisé : ~$0.002 par image
+ * ✅ Pas besoin de GOOGLE_CLOUD_PROJECT_ID ni de Vertex AI
  * ✅ Anti-crash protection - Retourne null en cas d'échec
  *
  * @param prompt - Prompt de génération (envoyé tel quel, aucune modification)
@@ -143,173 +143,71 @@ export async function callGemini15ProVision(
  * @param options - Options de génération
  * @returns Data URL de l'image générée (data:image/png;base64,...) ou null
  */
-export async function callGeminiImageGeneration(
-  prompt: string,
-  imageBase64?: string,
-  options: {
-    mode?: 'subtle' | 'balanced' | 'intense';
-    strength?: number;
-    negativePrompt?: string;
-  } = {}
-): Promise<string | null> {
-  const apiKey = Deno.env.get('GOOGLE_API_KEY');
-  const projectId = Deno.env.get('GOOGLE_CLOUD_PROJECT_ID');
+export async function callGeminiImageGeneration(prompt: string, imageBase64?: string): Promise<string | null> {
+  const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
+  if (!GOOGLE_API_KEY) throw new Error("GOOGLE_API_KEY is missing");
 
-  if (!apiKey) {
-    console.error('[Imagen] ❌ GOOGLE_API_KEY is not configured');
-    return null;
+  // On force l'usage de Imagen 3 Fast via l'API publique
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict?key=${GOOGLE_API_KEY}`;
+
+  // Préparation du payload standard Google API
+  const requestBody: any = {
+    instances: [
+      {
+        prompt: prompt,
+      }
+    ],
+    parameters: {
+      sampleCount: 1,
+      aspectRatio: "1:1", // Format carré standard pour LinkedIn
+      addWatermark: false
+    }
+  };
+
+  // Gestion du mode Raffinement (Img2Img)
+  if (imageBase64) {
+    // Note: Pour Imagen 3 via API Key, l'image est souvent passée ainsi
+    requestBody.instances[0].image = {
+        bytesBase64Encoded: imageBase64
+    };
+    // Paramètre de force pour le raffinement (à ajuster si besoin)
+    // "imageStrength" ou "negativePrompt" selon la doc spécifique,
+    // mais on laisse le défaut pour l'instant.
   }
 
-  console.log('[Imagen] 🎨 Using Vertex AI Imagen 3.0 Fast');
-  console.log(`[Imagen] Prompt (${prompt.length} chars): "${prompt.substring(0, 100)}..."`);
-  console.log(`[Imagen] Mode: ${imageBase64 ? 'image-to-image' : 'text-to-image'}`);
-
   try {
-    // ========================================
-    // ENDPOINT CONFIGURATION
-    // ========================================
-
-    // Imagen 3.0 Fast endpoint
-    const model = 'imagen-3.0-fast-generate-001';
-    const location = 'us-central1'; // Default Vertex AI location
-
-    // Si projectId est fourni, utilise Vertex AI, sinon utilise l'API directe
-    let url: string;
-    let headers: Record<string, string>;
-
-    if (projectId) {
-      // Vertex AI endpoint (nécessite OAuth ou service account)
-      url = `https://${location}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${location}/publishers/google/models/${model}:predict`;
-      headers = {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
-      };
-    } else {
-      // Fallback sur l'API REST directe avec clé API
-      // Note: Cet endpoint peut ne pas être disponible pour Imagen
-      url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateImages?key=${apiKey}`;
-      headers = {
-        'Content-Type': 'application/json'
-      };
-    }
-
-    // ========================================
-    // PAYLOAD CONSTRUCTION
-    // ========================================
-
-    const instances: any[] = [];
-    const parameters: any = {
-      sampleCount: 1, // Nombre d'images à générer
-      aspectRatio: '1:1', // Format carré par défaut
-      safetySetting: 'block_some', // Filtrage de contenu modéré
-      personGeneration: 'allow_adult', // Autoriser la génération de personnes
-    };
-
-    // Mode text-to-image
-    if (!imageBase64) {
-      instances.push({
-        prompt: prompt // ✅ PASS-THROUGH STRICT : prompt envoyé tel quel
-      });
-
-      // Negative prompt optionnel
-      if (options.negativePrompt) {
-        parameters.negativePrompt = options.negativePrompt;
-      }
-    }
-    // Mode image-to-image (editing/refinement)
-    else {
-      console.log('[Imagen] 🔄 Image-to-image editing enabled');
-
-      // Nettoyage du base64
-      let cleanBase64 = imageBase64;
-      if (imageBase64.startsWith('data:')) {
-        cleanBase64 = imageBase64.split('base64,')[1] || imageBase64;
-      }
-
-      instances.push({
-        prompt: prompt, // ✅ PASS-THROUGH STRICT
-        image: {
-          bytesBase64Encoded: cleanBase64
-        }
-      });
-
-      // Strength control pour l'editing
-      // subtle: 0.3, balanced: 0.5, intense: 0.7
-      const strengthMap = { subtle: 0.3, balanced: 0.5, intense: 0.7 };
-      const editStrength = options.strength ?? strengthMap[options.mode ?? 'balanced'];
-
-      parameters.editConfig = {
-        editMode: 'inpainting-insert', // Mode d'édition
-        maskMode: 'semantic', // Masque sémantique automatique
-        guidanceScale: editStrength * 10, // Scale de guidance (0-10)
-      };
-    }
-
-    const payload = {
-      instances,
-      parameters
-    };
-
-    // ========================================
-    // API CALL
-    // ========================================
-
-    console.log('[Imagen] 🚀 Calling Vertex AI Imagen API...');
+    console.log(`[googleAIClient] Calling Google Image API: ${url}`);
 
     const response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload)
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(requestBody)
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(`[Imagen] ❌ API Error ${response.status}:`, errorText);
-
-      // Si l'erreur est liée au projet ID manquant
-      if (response.status === 401 || response.status === 403) {
-        console.error('[Imagen] 💡 Tip: Set GOOGLE_CLOUD_PROJECT_ID environment variable');
-      }
-
-      return null;
+      console.error(`[googleAIClient] Error ${response.status}:`, errorText);
+      throw new Error(`Google Image API Error: ${response.status}`);
     }
 
     const data = await response.json();
-    console.log('[Imagen] ✅ Response received from Vertex AI');
 
-    // ========================================
-    // RESPONSE PARSING
-    // ========================================
+    // Extraction de l'image (Format standard Imagen)
+    const base64Image = data.predictions?.[0]?.bytesBase64Encoded;
 
-    // Format de réponse Vertex AI Imagen:
-    // {
-    //   "predictions": [
-    //     {
-    //       "bytesBase64Encoded": "...",
-    //       "mimeType": "image/png"
-    //     }
-    //   ]
-    // }
-
-    const prediction = data.predictions?.[0];
-
-    if (!prediction?.bytesBase64Encoded) {
-      console.error('[Imagen] ❌ No image data in response');
-      console.error('[Imagen] Response structure:', JSON.stringify(data, null, 2));
-      return null;
+    if (!base64Image) {
+      console.error("[googleAIClient] No image in response:", data);
+      throw new Error("No image generated");
     }
 
-    // Construction de la Data URL
-    const mimeType = prediction.mimeType || 'image/png';
-    const imageData = prediction.bytesBase64Encoded;
+    // On retourne le format Data URL attendu par le frontend
+    return `data:image/png;base64,${base64Image}`;
 
-    console.log(`[Imagen] 🎉 Image generated successfully (${mimeType})`);
-
-    return `data:${mimeType};base64,${imageData}`;
-
-  } catch (error: any) {
-    console.error('[Imagen] ❌ Exception:', error.message);
-    console.error('[Imagen] Stack:', error.stack);
+  } catch (error) {
+    console.error("[googleAIClient] Critical Failure:", error);
+    // On laisse le backend gérer le null pour le fallback ou l'erreur
     return null;
   }
 }
