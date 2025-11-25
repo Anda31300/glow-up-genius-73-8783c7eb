@@ -269,6 +269,13 @@ export async function callGeminiImageGeneration(
 
         // Parser comme TEXTE pour éviter les références circulaires
         const responseText = await pollResponse.text();
+
+        // Log un extrait pour debug (premier attempt seulement)
+        if (attempts === 1) {
+          const preview = responseText.substring(0, 500);
+          console.log(`[googleAIClient] Response preview (first 500 chars):`, preview);
+        }
+
         const extracted = extractUrlFromJsonText(responseText);
 
         currentStatus = extracted.status;
