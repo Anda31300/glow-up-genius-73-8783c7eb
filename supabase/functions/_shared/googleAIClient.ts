@@ -223,12 +223,18 @@ export async function callGeminiImageGeneration(
 
       console.log(`[googleAIClient] Prediction created: ${predictionId}, status: ${initialStatus}`);
 
+      // Vérifier si l'output est déjà disponible dans la réponse initiale
+      let outputData: any = null;
+      if (initialPrediction.output !== undefined) {
+        outputData = initialPrediction.output;
+        console.log(`[googleAIClient] ✅ Output available in initial response`);
+      }
+
       // 2. Polling jusqu'à ce que la prédiction soit terminée
       const maxAttempts = 60;
       const pollInterval = 2000;
       let attempts = 0;
       let currentStatus = initialStatus;
-      let outputData: any = null;
 
       while (currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
         await new Promise(resolve => setTimeout(resolve, pollInterval));
@@ -252,9 +258,10 @@ export async function callGeminiImageGeneration(
         // Extraire SEULEMENT l'output, pas tout l'objet
         if (pollData.output !== undefined) {
           outputData = pollData.output;
+          console.log(`[googleAIClient] ✅ Output data captured at attempt ${attempts}`);
         }
 
-        console.log(`[googleAIClient] Polling attempt ${attempts}: status=${currentStatus}`);
+        console.log(`[googleAIClient] Polling attempt ${attempts}: status=${currentStatus}, hasOutput=${pollData.output !== undefined}`);
       }
 
       // 3. Vérifier le statut final
