@@ -217,19 +217,24 @@ export async function callGeminiImageGeneration(
         throw new Error(`Replicate API Error: ${createResponse.status}`);
       }
 
-      let prediction = await createResponse.json();
-      console.log(`[googleAIClient] Prediction created: ${prediction.id}, status: ${prediction.status}`);
+      const initialPrediction = await createResponse.json();
+      const predictionId = initialPrediction.id;
+      const initialStatus = initialPrediction.status;
+
+      console.log(`[googleAIClient] Prediction created: ${predictionId}, status: ${initialStatus}`);
 
       // 2. Polling jusqu'à ce que la prédiction soit terminée
-      const maxAttempts = 60; // 60 tentatives max
-      const pollInterval = 2000; // 2 secondes entre chaque tentative
+      const maxAttempts = 60;
+      const pollInterval = 2000;
       let attempts = 0;
+      let currentStatus = initialStatus;
+      let outputData: any = null;
 
-      while (prediction.status !== "succeeded" && prediction.status !== "failed" && attempts < maxAttempts) {
+      while (currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
         await new Promise(resolve => setTimeout(resolve, pollInterval));
         attempts++;
 
-        const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+        const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
           headers: {
             "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
             "Content-Type": "application/json"
@@ -241,73 +246,50 @@ export async function callGeminiImageGeneration(
           break;
         }
 
-        prediction = await pollResponse.json();
-        console.log(`[googleAIClient] Polling attempt ${attempts}: status=${prediction.status}`);
+        const pollData = await pollResponse.json();
+        currentStatus = pollData.status;
+
+        // Extraire SEULEMENT l'output, pas tout l'objet
+        if (pollData.output !== undefined) {
+          outputData = pollData.output;
+        }
+
+        console.log(`[googleAIClient] Polling attempt ${attempts}: status=${currentStatus}`);
       }
 
       // 3. Vérifier le statut final
-      console.log(`[googleAIClient] 🔍 Final prediction status: "${prediction.status}"`);
-      console.log(`[googleAIClient] 🔍 Prediction ID: ${prediction.id}`);
+      console.log(`[googleAIClient] 🔍 Final status: "${currentStatus}"`);
 
-      if (prediction.status !== "succeeded") {
-        console.error(`[googleAIClient] Prediction failed or timed out: ${prediction.status}`, prediction.error);
-        throw new Error(`Prediction ${prediction.status}: ${prediction.error || "Unknown error"}`);
+      if (currentStatus !== "succeeded") {
+        console.error(`[googleAIClient] Prediction did not succeed: ${currentStatus}`);
+        throw new Error(`Prediction ${currentStatus}`);
       }
 
-      // 4. Extraire l'URL de l'image générée
-      console.log(`[googleAIClient] ✅ Prediction succeeded!`);
+      if (!outputData) {
+        console.error(`[googleAIClient] ❌ No output data available`);
+        throw new Error("No output in prediction");
+      }
 
-      // Extraction défensive pour éviter les références circulaires
+      // 4. Extraire l'URL de l'image
+      console.log(`[googleAIClient] ✅ Prediction succeeded! Extracting image URL...`);
+
       let imageUrl: string | null = null;
 
-      try {
-        // Accès très défensif à l'output
-        const output = prediction?.output;
-
-        if (!output) {
-          console.error(`[googleAIClient] ❌ prediction.output is null or undefined`);
-          throw new Error("No output in prediction");
-        }
-
-        // Vérifier le type sans le logger
-        if (Array.isArray(output)) {
-          console.log(`[googleAIClient] Output is array with length: ${output.length}`);
-          if (output.length > 0) {
-            imageUrl = output[0];
-            console.log(`[googleAIClient] ✅ Extracted URL from array[0]`);
-          }
-        } else if (typeof output === 'string') {
-          console.log(`[googleAIClient] Output is string`);
-          imageUrl = output;
-          console.log(`[googleAIClient] ✅ Using direct string output`);
-        } else if (typeof output === 'object') {
-          console.log(`[googleAIClient] Output is object`);
-
-          // Essayer les propriétés communes une par une
-          if ('url' in output && typeof output.url === 'string') {
-            imageUrl = output.url;
-            console.log(`[googleAIClient] ✅ Extracted from output.url`);
-          } else if ('image' in output && typeof output.image === 'string') {
-            imageUrl = output.image;
-            console.log(`[googleAIClient] ✅ Extracted from output.image`);
-          } else if ('imageUrl' in output && typeof output.imageUrl === 'string') {
-            imageUrl = output.imageUrl;
-            console.log(`[googleAIClient] ✅ Extracted from output.imageUrl`);
-          } else {
-            console.error(`[googleAIClient] ❌ Unknown output object structure`);
-          }
-        }
-      } catch (err: any) {
-        console.error(`[googleAIClient] ❌ Error extracting image URL:`, err.message);
-        throw new Error(`Failed to extract image URL: ${err.message}`);
+      // Vérification simple du type
+      if (Array.isArray(outputData) && outputData.length > 0) {
+        imageUrl = outputData[0];
+        console.log(`[googleAIClient] ✅ Extracted from array[0]`);
+      } else if (typeof outputData === 'string') {
+        imageUrl = outputData;
+        console.log(`[googleAIClient] ✅ Direct string output`);
       }
 
-      if (!imageUrl) {
-        console.error(`[googleAIClient] ❌ No image URL found in output`);
-        throw new Error("No image generated");
+      if (!imageUrl || typeof imageUrl !== 'string') {
+        console.error(`[googleAIClient] ❌ Invalid image URL type`);
+        throw new Error("No valid image URL found");
       }
 
-      console.log(`[googleAIClient] Image generated successfully: ${imageUrl}`);
+      console.log(`[googleAIClient] Image URL obtained successfully`);
 
       // 5. Télécharger l'image et la convertir en base64
       const imageResponse = await fetch(imageUrl);
