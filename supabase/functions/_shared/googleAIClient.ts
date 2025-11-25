@@ -63,18 +63,23 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
 
 /**
  * Appel Vision pour l'analyse d'image
+ * @param systemInstruction - Instruction système optionnelle
+ * @param userPrompt - Prompt utilisateur avec instructions d'analyse
+ * @param imageBase64 - Image en Base64
+ * @param options - Options de génération (température, etc.)
  */
 export async function callGemini15ProVision(
-  prompt: string, 
-  imageBase64: string, 
-  systemInstruction?: string
+  systemInstruction: string,
+  userPrompt: string,
+  imageBase64: string,
+  options?: { temperature?: number }
 ): Promise<string> {
   const apiKey = Deno.env.get('GOOGLE_API_KEY');
   if (!apiKey) throw new Error('GOOGLE_API_KEY is not configured');
 
   // Nettoyage du Base64
-  const cleanBase64 = imageBase64.includes('base64,') 
-    ? imageBase64.split('base64,')[1] 
+  const cleanBase64 = imageBase64.includes('base64,')
+    ? imageBase64.split('base64,')[1]
     : imageBase64;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
@@ -82,7 +87,7 @@ export async function callGemini15ProVision(
   const payload: any = {
     contents: [{
       parts: [
-        { text: prompt },
+        { text: userPrompt },
         {
           inline_data: {
             mime_type: "image/jpeg",
@@ -92,7 +97,7 @@ export async function callGemini15ProVision(
       ]
     }],
     generationConfig: {
-      temperature: 0.4,
+      temperature: options?.temperature ?? 0.4,
       maxOutputTokens: 2048,
     }
   };
