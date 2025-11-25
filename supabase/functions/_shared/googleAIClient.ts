@@ -254,47 +254,53 @@ export async function callGeminiImageGeneration(
       // 4. Extraire l'URL de l'image générée
       console.log(`[googleAIClient] ✅ Prediction succeeded!`);
 
-      // Nano Banana peut retourner l'output de différentes façons
+      // Extraction défensive pour éviter les références circulaires
       let imageUrl: string | null = null;
 
-      const outputType = typeof prediction.output;
-      const isArray = Array.isArray(prediction.output);
+      try {
+        // Accès très défensif à l'output
+        const output = prediction?.output;
 
-      console.log(`[googleAIClient] Output type: ${outputType}, isArray: ${isArray}`);
+        if (!output) {
+          console.error(`[googleAIClient] ❌ prediction.output is null or undefined`);
+          throw new Error("No output in prediction");
+        }
 
-      if (isArray && prediction.output.length > 0) {
-        // Format array: ["https://..."]
-        imageUrl = prediction.output[0];
-        console.log(`[googleAIClient] ✅ Extracted from array[0]`);
-      } else if (outputType === 'string') {
-        // Format string direct: "https://..."
-        imageUrl = prediction.output;
-        console.log(`[googleAIClient] ✅ Direct string output`);
-      } else if (prediction.output && typeof prediction.output === 'object') {
-        // Format objet: essayer plusieurs propriétés
-        if (prediction.output.url) {
-          imageUrl = prediction.output.url;
-          console.log(`[googleAIClient] ✅ Extracted from output.url`);
-        } else if (prediction.output.image) {
-          imageUrl = prediction.output.image;
-          console.log(`[googleAIClient] ✅ Extracted from output.image`);
-        } else {
-          // Essayer de trouver la première propriété qui ressemble à une URL
-          const keys = Object.keys(prediction.output);
-          console.log(`[googleAIClient] Output object keys:`, keys.join(', '));
-          for (const key of keys) {
-            const value = prediction.output[key];
-            if (typeof value === 'string' && (value.startsWith('http') || value.startsWith('data:'))) {
-              imageUrl = value;
-              console.log(`[googleAIClient] ✅ Extracted from output.${key}`);
-              break;
-            }
+        // Vérifier le type sans le logger
+        if (Array.isArray(output)) {
+          console.log(`[googleAIClient] Output is array with length: ${output.length}`);
+          if (output.length > 0) {
+            imageUrl = output[0];
+            console.log(`[googleAIClient] ✅ Extracted URL from array[0]`);
+          }
+        } else if (typeof output === 'string') {
+          console.log(`[googleAIClient] Output is string`);
+          imageUrl = output;
+          console.log(`[googleAIClient] ✅ Using direct string output`);
+        } else if (typeof output === 'object') {
+          console.log(`[googleAIClient] Output is object`);
+
+          // Essayer les propriétés communes une par une
+          if ('url' in output && typeof output.url === 'string') {
+            imageUrl = output.url;
+            console.log(`[googleAIClient] ✅ Extracted from output.url`);
+          } else if ('image' in output && typeof output.image === 'string') {
+            imageUrl = output.image;
+            console.log(`[googleAIClient] ✅ Extracted from output.image`);
+          } else if ('imageUrl' in output && typeof output.imageUrl === 'string') {
+            imageUrl = output.imageUrl;
+            console.log(`[googleAIClient] ✅ Extracted from output.imageUrl`);
+          } else {
+            console.error(`[googleAIClient] ❌ Unknown output object structure`);
           }
         }
+      } catch (err: any) {
+        console.error(`[googleAIClient] ❌ Error extracting image URL:`, err.message);
+        throw new Error(`Failed to extract image URL: ${err.message}`);
       }
 
       if (!imageUrl) {
-        console.error(`[googleAIClient] ❌ No image URL found. Type: ${outputType}, isArray: ${isArray}`);
+        console.error(`[googleAIClient] ❌ No image URL found in output`);
         throw new Error("No image generated");
       }
 
