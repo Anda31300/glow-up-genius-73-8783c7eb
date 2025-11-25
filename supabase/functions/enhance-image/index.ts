@@ -504,10 +504,13 @@ serve(async (req) => {
           const operationId = `${historyId}_${attemptNumber}_${Date.now()}`;
           console.log(`[Attempt ${attemptNumber}] Operation ID: ${operationId}`);
 
-          // Call Google Gemini image generation
+          // Call Google Gemini image generation with adaptive mode
           const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
 
-          const generatedImageUrl = await callGeminiImageGeneration(prompt, imageDataUrl);
+          // 🎯 Pass enhancement mode for adaptive prompt_strength
+          const generatedImageUrl = await callGeminiImageGeneration(prompt, imageDataUrl, {
+            mode: enhancementMode as 'subtle' | 'balanced' | 'intense'
+          });
 
           if (!generatedImageUrl) {
             console.error(`[Attempt ${attemptNumber}] ❌ No image in response (operation: ${operationId})`);

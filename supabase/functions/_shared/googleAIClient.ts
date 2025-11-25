@@ -123,6 +123,19 @@ export async function callGemini15ProVision(
 }
 
 /**
+ * 🎨 UTILITY: Simplify prompts for SDXL Lightning (guidance_scale=0)
+ * Removes boilerplate quality keywords and keeps essential visual descriptors
+ */
+function simplifyPromptForSDXL(prompt: string): string {
+  return prompt
+    // Remove common quality boilerplate that pollutes SDXL Lightning
+    .replace(/\b(high quality|4k|8k|detailed|photorealistic|best quality|masterpiece|ultra detailed|perfect)\b,?\s?/gi, "")
+    // Keep first 400 chars (most important context)
+    .slice(0, 400)
+    .trim();
+}
+
+/**
  * Image generation using Replicate SDXL Lightning (MODE TORTUE)
  * Uses bytedance/sdxl-lightning-4step - rapide et peu cher
  *
@@ -130,8 +143,14 @@ export async function callGemini15ProVision(
  * ✅ ANTI-CRASH PROTECTION - Handles 429 rate limits gracefully
  * ✅ 15s wait on rate limit + single retry
  * ✅ Returns null on failure (no throw) to allow other images to succeed
+ * ✅ ADAPTIVE PROMPT STRENGTH - Adjusts based on enhancement mode
+ * ✅ PROMPT SIMPLIFICATION - Optimized for guidance_scale=0
  */
-export async function callGeminiImageGeneration(prompt: string, imageBase64?: string): Promise<string | null> {
+export async function callGeminiImageGeneration(
+  prompt: string,
+  imageBase64?: string,
+  options: { mode?: 'subtle' | 'balanced' | 'intense'; strength?: number } = {}
+): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
 
   if (!REPLICATE_API_TOKEN) {
@@ -140,7 +159,26 @@ export async function callGeminiImageGeneration(prompt: string, imageBase64?: st
   }
 
   console.log("[googleAIClient] 🐢 MODE TORTUE - Using Replicate SDXL Lightning 4-step");
-  console.log(`[googleAIClient] Prompt length: ${prompt.length} chars`);
+  console.log(`[googleAIClient] Prompt length: ${prompt.length} chars (original)`);
+
+  // 🎯 ADAPTIVE PROMPT STRENGTH based on mode
+  let promptStrength = 0.75; // Default fallback
+  if (options.strength !== undefined) {
+    promptStrength = options.strength;
+    console.log(`[googleAIClient] Using custom strength: ${promptStrength}`);
+  } else if (options.mode) {
+    const strengthMap = {
+      subtle: 0.45,    // Light refinement
+      balanced: 0.65,  // Moderate transformation
+      intense: 0.80    // Strong transformation
+    };
+    promptStrength = strengthMap[options.mode] || 0.75;
+    console.log(`[googleAIClient] Adaptive strength for ${options.mode} mode: ${promptStrength}`);
+  }
+
+  // 🎨 SIMPLIFY PROMPT for SDXL Lightning (guidance_scale=0)
+  const cleanPrompt = simplifyPromptForSDXL(prompt);
+  console.log(`[googleAIClient] Simplified prompt length: ${cleanPrompt.length} chars`);
 
   // 🐢 RETRY LOGIC with 15s wait for 429 errors
   const MAX_RETRIES = 1; // Une seule réessaye
@@ -153,7 +191,7 @@ export async function callGeminiImageGeneration(prompt: string, imageBase64?: st
 
       // Préparer l'input pour Replicate
       const replicateInput: any = {
-        prompt: prompt,
+        prompt: cleanPrompt,  // ✅ Use simplified prompt
         num_inference_steps: 4,
         guidance_scale: 0, // SDXL Lightning fonctionne mieux avec guidance_scale=0
         width: 1024,
@@ -169,7 +207,8 @@ export async function callGeminiImageGeneration(prompt: string, imageBase64?: st
           ? imageBase64
           : `data:image/jpeg;base64,${imageBase64}`;
         replicateInput.image = imageDataUrl;
-        replicateInput.prompt_strength = 0.75; // Force du prompt pour img2img
+        replicateInput.prompt_strength = promptStrength; // ✅ Use adaptive strength
+        console.log(`[googleAIClient] img2img mode with strength: ${promptStrength}`);
       }
 
       console.log("[googleAIClient] 🚀 Calling Replicate API...");
