@@ -223,35 +223,33 @@ export async function callGeminiImageGeneration(
 
       console.log(`[googleAIClient] Prediction created: ${predictionId}, status: ${initialStatus}`);
 
-      // 2. Polling jusqu'à ce que la prédiction soit terminée ET extraire l'URL
+      // 2. Polling avec parsing string pour éviter les références circulaires
       const maxAttempts = 60;
       const pollInterval = 2000;
       let attempts = 0;
       let currentStatus = initialStatus;
       let imageUrl: string | null = null;
 
-      // Fonction helper pour extraire l'URL sans garder de références
-      const extractImageUrl = (output: any): string | null => {
-        try {
-          if (!output) return null;
-          if (Array.isArray(output) && output.length > 0 && typeof output[0] === 'string') {
-            return output[0];
-          }
-          if (typeof output === 'string') {
-            return output;
-          }
-          return null;
-        } catch {
-          return null;
-        }
-      };
+      // Helper: extraire URL depuis le texte JSON brut
+      const extractUrlFromJsonText = (jsonText: string): { status: string; url: string | null } => {
+        // Extraire le status
+        const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
+        const status = statusMatch ? statusMatch[1] : "unknown";
 
-      // Vérifier si l'output est déjà disponible dans la réponse initiale
-      imageUrl = extractImageUrl(initialPrediction.output);
-      if (imageUrl) {
-        console.log(`[googleAIClient] ✅ Image URL available in initial response`);
-        currentStatus = "succeeded"; // Pas besoin de poll
-      }
+        // Extraire l'URL de l'output (format: "output":["https://..."])
+        const outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) {
+          return { status, url: outputMatch[1] };
+        }
+
+        // Format alternatif: "output":"https://..."
+        const outputMatch2 = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch2) {
+          return { status, url: outputMatch2[1] };
+        }
+
+        return { status, url: null };
+      };
 
       while (!imageUrl && currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
         await new Promise(resolve => setTimeout(resolve, pollInterval));
@@ -269,11 +267,12 @@ export async function callGeminiImageGeneration(
           break;
         }
 
-        const pollData = await pollResponse.json();
-        currentStatus = pollData.status;
+        // Parser comme TEXTE pour éviter les références circulaires
+        const responseText = await pollResponse.text();
+        const extracted = extractUrlFromJsonText(responseText);
 
-        // Extraire l'URL immédiatement sans stocker l'objet output
-        imageUrl = extractImageUrl(pollData.output);
+        currentStatus = extracted.status;
+        imageUrl = extracted.url;
 
         if (imageUrl) {
           console.log(`[googleAIClient] ✅ Image URL captured at attempt ${attempts}`);
@@ -286,11 +285,11 @@ export async function callGeminiImageGeneration(
       console.log(`[googleAIClient] 🔍 Final status: "${currentStatus}", hasURL: ${!!imageUrl}`);
 
       if (!imageUrl) {
-        console.error(`[googleAIClient] ❌ No image URL found after polling`);
+        console.error(`[googleAIClient] ❌ No image URL found after ${attempts} polling attempts`);
         throw new Error("No image URL in prediction output");
       }
 
-      console.log(`[googleAIClient] ✅ Image URL obtained successfully`);
+      console.log(`[googleAIClient] ✅ Image URL obtained: ${imageUrl.substring(0, 80)}...`);
 
       // 5. Télécharger l'image et la convertir en base64
       const imageResponse = await fetch(imageUrl);
