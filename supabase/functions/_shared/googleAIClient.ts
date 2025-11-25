@@ -158,13 +158,11 @@ export async function callGeminiImageGeneration(
     try {
       console.log(`[googleAIClient] Calling Replicate Nanobanana (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
 
-      // Construction du payload
+      // Construction du payload selon la vraie API Nano Banana
       const input: any = {
         prompt: prompt,
-        num_outputs: 1,
         aspect_ratio: "1:1",
-        output_format: "png",
-        output_quality: 90
+        output_format: "png"
       };
 
       // Mode Img2Img: Ajouter l'image source si fournie
@@ -174,21 +172,17 @@ export async function callGeminiImageGeneration(
           ? imageBase64
           : `data:image/jpeg;base64,${imageBase64}`;
 
-        input.image = cleanBase64;
+        // Nano Banana attend un ARRAY d'images dans "image_input"
+        input.image_input = [cleanBase64];
 
-        // Adapter prompt_strength selon le mode d'enhancement
         const mode = options?.mode || 'balanced';
-        const promptStrengthMap = {
-          'subtle': 0.5,    // Changements légers
-          'balanced': 0.7,  // Équilibré
-          'intense': 0.85   // Changements importants
-        };
-        input.prompt_strength = promptStrengthMap[mode];
-        console.log(`[googleAIClient] Using prompt_strength=${input.prompt_strength} for mode=${mode}`);
+        console.log(`[googleAIClient] Using mode=${mode} for img2img transformation`);
       }
 
-      // 1. Lancer la prédiction via l'endpoint du modèle
-      const createResponse = await fetch("https://api.replicate.com/v1/models/google/nanobanana/predictions", {
+      // 1. Lancer la prédiction avec le bon endpoint et version hash
+      const NANOBANANA_VERSION = "7ea0000951d8ec4b579c6f7e12533077a32bc60be3a8a70d171cd57eb2341ed4";
+
+      const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
@@ -196,6 +190,7 @@ export async function callGeminiImageGeneration(
           "Prefer": "wait" // Demande à Replicate d'attendre jusqu'à 60s avant de répondre
         },
         body: JSON.stringify({
+          version: NANOBANANA_VERSION,
           input: input
         })
       });
