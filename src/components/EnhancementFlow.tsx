@@ -687,6 +687,10 @@ export const EnhancementFlow = ({
       }
 
       const { data: { session } } = await supabase.auth.getSession();
+
+      // 🎯 USE ASYNC MODE: Return immediately and poll for results
+      const USE_ASYNC_MODE = true;
+
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
         {
@@ -716,6 +720,7 @@ export const EnhancementFlow = ({
               language,
               enhancementMode: activeMode,
               scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
+              asyncMode: USE_ASYNC_MODE,  // 🎯 Enable async polling mode
               // 🎯 NEW: Pass adaptive goals and breakthrough mode to backend
               adaptiveGoals: adaptiveGoals || null,
               isBreakthroughMode: isBreakthroughMode || false,
@@ -741,6 +746,104 @@ export const EnhancementFlow = ({
           return;
         }
         throw new Error('Enhancement request failed');
+      }
+
+      // 🎯 ASYNC MODE: Poll for results instead of reading SSE stream
+      if (USE_ASYNC_MODE) {
+        const asyncData = await response.json();
+        console.log('[EnhancementFlow] ✅ Async mode response:', asyncData);
+
+        if (!asyncData.success || !asyncData.historyId) {
+          throw new Error('Invalid async response');
+        }
+
+        // Start polling for results
+        console.log('[EnhancementFlow] 🔄 Starting polling for historyId:', asyncData.historyId);
+        setGenerationProgress({ current: 0, total: isFirstIteration ? 4 : 2 });
+
+        let pollAttempts = 0;
+        const maxPollAttempts = 60; // 2 minutes at 2s interval
+        const pollInterval = 2000;
+
+        const pollForResults = async () => {
+          while (pollAttempts < maxPollAttempts) {
+            pollAttempts++;
+            await new Promise(resolve => setTimeout(resolve, pollInterval));
+
+            try {
+              const { data: historyData, error: historyError } = await supabase
+                .from('history')
+                .select('enhanced_url, variant_1_url, variant_2_url, variant_3_url, variant_4_url, processing_status')
+                .eq('id', asyncData.historyId)
+                .single();
+
+              if (historyError) {
+                console.error('[EnhancementFlow] Polling error:', historyError);
+                continue;
+              }
+
+              console.log(`[EnhancementFlow] Poll attempt ${pollAttempts}: status=${historyData?.processing_status}`);
+
+              // Update progress based on variants available
+              const variantCount = [
+                historyData?.variant_1_url,
+                historyData?.variant_2_url,
+                historyData?.variant_3_url,
+                historyData?.variant_4_url
+              ].filter(Boolean).length;
+
+              if (variantCount > 0) {
+                setGenerationProgress({ current: variantCount, total: isFirstIteration ? 4 : 2 });
+              }
+
+              // Check if complete
+              if (historyData?.processing_status === 'completed' && historyData.enhanced_url) {
+                console.log('[EnhancementFlow] ✅ Generation complete!');
+
+                // Collect all variants
+                const variants = [
+                  historyData.variant_1_url,
+                  historyData.variant_2_url,
+                  historyData.variant_3_url,
+                  historyData.variant_4_url
+                ].filter(Boolean);
+
+                // Update state with all variants
+                setVariants(variants as string[]);
+                setEnhancing(false);
+                setGenerationProgress(null);
+
+                toast.success(language === 'fr' ? 'Images générées!' : 'Images generated!');
+                return;
+              }
+
+              // Check if failed
+              if (historyData?.processing_status === 'failed') {
+                throw new Error('Image generation failed on server');
+              }
+            } catch (err) {
+              console.error('[EnhancementFlow] Polling exception:', err);
+            }
+          }
+
+          // Max attempts reached
+          console.error('[EnhancementFlow] ❌ Polling timeout');
+          setEnhancing(false);
+          setGenerationProgress(null);
+          toast.error(language === 'fr'
+            ? 'La génération a pris trop de temps. Veuillez réessayer.'
+            : 'Generation took too long. Please try again.');
+        };
+
+        // Start polling asynchronously
+        pollForResults().catch(err => {
+          console.error('[EnhancementFlow] Polling error:', err);
+          setEnhancing(false);
+          setGenerationProgress(null);
+          toast.error(language === 'fr' ? 'Erreur lors de la génération' : 'Generation error');
+        });
+
+        return; // Exit early - polling handles the rest
       }
 
       const reader = response.body?.getReader();

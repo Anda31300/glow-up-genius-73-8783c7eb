@@ -21,6 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
 import { useImageCompression } from "@/hooks/useImageCompression";
+import { useHistoryPolling } from "@/hooks/useHistoryPolling";
 import { addPendingHistory } from "@/lib/pendingQueue";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -712,89 +713,7 @@ const Upload = () => {
     setResult(null);
   };
 
-  const handleOneShotTransformation = async () => {
-    if (!result?.historyId || !user) {
-      toast.error('Erreur: données manquantes');
-      return;
-    }
-    
-    // Vérifier les crédits
-    if (!isAdmin && credits !== null && credits < 10) {
-      toast.error(t('upload.errors.insufficientCredits'), {
-        description: 'Transformation One-Shot requiert 10 crédits',
-        action: {
-          label: language === 'fr' ? 'Voir les offres' : 'View plans',
-          onClick: () => navigate('/plans')
-        }
-      });
-      return;
-    }
-    
-    setAnalyzing(true);
-    toast.info(t('upload.oneShot.starting'));
-    
-    try {
-      console.log('[Upload] Starting One-Shot transformation...');
-      
-      const { data, error } = await supabase.functions.invoke('enhance-image', {
-        body: {
-          imageUrl: originalImageUrl || imageData,
-          category,
-          subCategory,
-          derivatives,
-          enhancementMode: 'intense',
-          historyId: result.historyId,
-          iterationCount: 0,
-          language,
-          isOneShotMode: true // 🎯 Activer le mode One-Shot
-        }
-      });
-      
-      if (error) throw error;
-      
-      if (data?.oneShotResult) {
-        console.log('[Upload] ✅ One-Shot successful:', data.oneShotResult);
-        
-        // Mettre à jour l'historique avec l'image One-Shot
-        const { error: updateError } = await supabase
-          .from('history')
-          .update({
-            enhanced_url: data.oneShotResult.imageUrl,
-            score_enhanced: data.oneShotResult.score,
-            enhancement_mode: 'one-shot-intense',
-            iteration_count: 0
-          })
-          .eq('id', result.historyId);
-        
-        if (updateError) {
-          console.error('[Upload] Failed to update history:', updateError);
-        }
-        
-        // Redirection immédiate vers before/after
-        toast.success(t('upload.oneShot.success'));
-        navigate(`/before-after?id=${result.historyId}`);
-      } else {
-        throw new Error('Invalid One-Shot response');
-      }
-      
-    } catch (err: any) {
-      console.error('[Upload] One-Shot error:', err);
-      
-      const message = err?.message || '';
-      if (err?.status === 402 || /INSUFFICIENT_CREDITS/i.test(message)) {
-        toast.error('Crédits insuffisants pour la transformation One-Shot', {
-          action: {
-            label: language === 'fr' ? 'Voir les offres' : 'View plans',
-            onClick: () => navigate('/plans')
-          }
-        });
-      } else {
-        toast.error(t('upload.oneShot.error'));
-      }
-    } finally {
-      setAnalyzing(false);
-    }
-  };
+  // One-Shot mode removed - function disabled
 
 
   const getStepperStep = (): 1 | 2 | 3 | 4 | 5 => {
@@ -1058,42 +977,7 @@ const Upload = () => {
                     }
                   </Button>
 
-                  {/* 🎯 ONE-SHOT INTENSE BUTTON */}
-                  <div className="mt-6 p-4 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg border-2 border-purple-500/30">
-                    <div className="flex items-start gap-3 mb-3">
-                      <Zap className="w-6 h-6 text-purple-500 shrink-0 mt-1" />
-                      <div>
-                        <h4 className="font-semibold text-foreground mb-1">
-                          {t('upload.oneShot.title')}
-                        </h4>
-                        <p className="text-sm text-muted-foreground">
-                          {t('upload.oneShot.description')}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    <Button
-                      onClick={handleOneShotTransformation}
-                      disabled={!backendUp || !user || (credits !== null && credits < 10 && !isAdmin) || analyzing}
-                      className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-                    >
-                      {analyzing ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          {t('upload.oneShot.processing')}
-                        </>
-                      ) : (
-                        <>
-                          <Zap className="w-4 h-4 mr-2" />
-                          {t('upload.oneShot.button')}
-                        </>
-                      )}
-                    </Button>
-                    
-                    <p className="text-xs text-center text-muted-foreground mt-2">
-                      {t('upload.oneShot.cost')}
-                    </p>
-                  </div>
+                  {/* 🎯 ONE-SHOT MODE REMOVED - Disabled for now */}
                 </TabsContent>
 
                 {/* Tab 2: Scores détaillés */}

@@ -35,17 +35,17 @@ serve(async (req) => {
 
   try {
     const body = await req.json();
-    const { 
-      imageBase64, 
-      category, 
-      subCategory, 
-      advice, 
-      explanation, 
-      lastScores, 
-      dynamicPrompt, 
-      isFirstIteration, 
-      selectedModel, 
-      historyId, 
+    const {
+      imageBase64,
+      category,
+      subCategory,
+      advice,
+      explanation,
+      lastScores,
+      dynamicPrompt,
+      isFirstIteration,
+      selectedModel,
+      historyId,
       language,
       enhancementMode,
       scoringMode,  // ✅ PHASE 1: 'creative' ou 'faithful'
@@ -55,6 +55,7 @@ serve(async (req) => {
       precomputedStrategies,
       iterationCount,  // 🎯 NEW: Phase tracking
       isOneShotMode,   // 🎯 NEW: One-shot intense mode
+      asyncMode = true,  // 🎯 NEW: Async polling mode (default true for mobile)
       // 🎯 STABILITY PARAMETERS
       highChangeBase,
       isConservativeMode,
@@ -572,6 +573,143 @@ serve(async (req) => {
       return null;
     };
 
+    // ========================================
+    // 🎯 ASYNC MODE: Return immediately and process in background
+    // ========================================
+    if (asyncMode) {
+      console.log('[enhance-image] 🚀 Async mode enabled - returning immediately');
+
+      // Start background processing using EdgeRuntime.waitUntil
+      const backgroundTask = (async () => {
+        console.log('[enhance-image] 📦 Background job started for historyId:', historyId);
+        const globalStartTime = Date.now();
+        const MAX_RUN_MS = isFirstIteration ? 120000 : 60000;
+        const expectedCount = isFirstIteration ? 4 : 2;
+        const enhancedImages: { imageUrl: string; model: string; name: string }[] = [];
+
+        try {
+          // Generate images sequentially (same logic as SSE mode)
+          if (isFirstIteration && variantPrompts.length > 0) {
+            console.log('[Background] Generating 4 images sequentially...');
+
+            for (let i = 1; i <= Math.min(4, variantPrompts.length); i++) {
+              // Rate limit protection
+              if (i > 1) {
+                console.log(`[Background] 🐢 Waiting 10s before next generation...`);
+                await new Promise(resolve => setTimeout(resolve, 10000));
+              }
+
+              const variantPrompt = variantPrompts[i - 1];
+              const variantIndex = i - 1;
+              const currentStrategy = generatedStrategies[i - 1];
+
+              console.log(`[Background] Generating variant ${i}/4 (variantIndex=${variantIndex})`);
+
+              try {
+                const result = await generateSingleImageWithPrompt(
+                  'replicate_sdxl',
+                  i,
+                  variantPrompt,
+                  1,
+                  false,
+                  globalStartTime,
+                  variantIndex,
+                  undefined,
+                  currentStrategy?.recipeId
+                );
+
+                if (result) {
+                  console.log(`[Background] ✅ Variant ${i} generated successfully`);
+                  enhancedImages.push(result);
+                } else {
+                  console.warn(`[Background] ⚠️ Variant ${i} failed`);
+                }
+              } catch (err) {
+                console.error(`[Background] Error generating variant ${i}:`, err);
+              }
+
+              // Check timeout
+              if (Date.now() - globalStartTime > MAX_RUN_MS) {
+                console.warn(`[Background] ⏱️ Timeout reached after ${i} variants`);
+                break;
+              }
+            }
+          }
+
+          // Update history with results
+          if (enhancedImages.length > 0) {
+            console.log(`[Background] ✅ Generated ${enhancedImages.length} images, updating history...`);
+
+            // Store all 4 variants in history
+            const updateData: any = {
+              enhanced_url: enhancedImages[0]?.imageUrl || null,
+              variant_1_url: enhancedImages[0]?.imageUrl || null,
+              variant_2_url: enhancedImages[1]?.imageUrl || null,
+              variant_3_url: enhancedImages[2]?.imageUrl || null,
+              variant_4_url: enhancedImages[3]?.imageUrl || null,
+              processing_status: 'completed',
+              updated_at: new Date().toISOString()
+            };
+
+            const { error: updateError } = await supabase
+              .from('history')
+              .update(updateData)
+              .eq('id', historyId);
+
+            if (updateError) {
+              console.error('[Background] ❌ Failed to update history:', updateError);
+            } else {
+              console.log('[Background] ✅ History updated successfully');
+            }
+          } else {
+            console.error('[Background] ❌ No images generated');
+
+            // Mark as failed
+            await supabase
+              .from('history')
+              .update({
+                processing_status: 'failed',
+                updated_at: new Date().toISOString()
+              })
+              .eq('id', historyId);
+          }
+        } catch (err) {
+          console.error('[Background] Fatal error:', err);
+
+          // Mark as failed
+          await supabase
+            .from('history')
+            .update({
+              processing_status: 'failed',
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', historyId);
+        }
+      })();
+
+      // Use EdgeRuntime.waitUntil to keep the background task running
+      if (typeof EdgeRuntime !== 'undefined') {
+        EdgeRuntime.waitUntil(backgroundTask);
+      }
+
+      // Return immediately
+      return new Response(
+        JSON.stringify({
+          success: true,
+          asyncMode: true,
+          historyId,
+          message: 'Generation started in background. Poll the history table for results.'
+        }),
+        {
+          status: 202, // Accepted
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        }
+      );
+    }
+
+    // ========================================
+    // SSE MODE (original behavior)
+    // ========================================
     // Array to store generated images
     const enhancedImages: { imageUrl: string; model: string; name: string }[] = [];
 
