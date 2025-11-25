@@ -252,31 +252,49 @@ export async function callGeminiImageGeneration(
       }
 
       // 4. Extraire l'URL de l'image générée
-      // Log sécurisé sans stringify pour éviter les références circulaires
-      console.log(`[googleAIClient] ✅ Prediction succeeded! Output type:`, typeof prediction.output);
-      console.log(`[googleAIClient] Output is array:`, Array.isArray(prediction.output));
-      console.log(`[googleAIClient] Output preview:`, prediction.output);
+      console.log(`[googleAIClient] ✅ Prediction succeeded!`);
 
       // Nano Banana peut retourner l'output de différentes façons
       let imageUrl: string | null = null;
 
-      if (Array.isArray(prediction.output)) {
+      const outputType = typeof prediction.output;
+      const isArray = Array.isArray(prediction.output);
+
+      console.log(`[googleAIClient] Output type: ${outputType}, isArray: ${isArray}`);
+
+      if (isArray && prediction.output.length > 0) {
         // Format array: ["https://..."]
         imageUrl = prediction.output[0];
-        console.log(`[googleAIClient] Extracted from array: ${imageUrl}`);
-      } else if (typeof prediction.output === 'string') {
+        console.log(`[googleAIClient] ✅ Extracted from array[0]`);
+      } else if (outputType === 'string') {
         // Format string direct: "https://..."
         imageUrl = prediction.output;
-        console.log(`[googleAIClient] Direct string: ${imageUrl}`);
-      } else if (prediction.output?.url) {
-        // Format objet: { url: "https://..." }
-        imageUrl = prediction.output.url;
-        console.log(`[googleAIClient] From object.url: ${imageUrl}`);
+        console.log(`[googleAIClient] ✅ Direct string output`);
+      } else if (prediction.output && typeof prediction.output === 'object') {
+        // Format objet: essayer plusieurs propriétés
+        if (prediction.output.url) {
+          imageUrl = prediction.output.url;
+          console.log(`[googleAIClient] ✅ Extracted from output.url`);
+        } else if (prediction.output.image) {
+          imageUrl = prediction.output.image;
+          console.log(`[googleAIClient] ✅ Extracted from output.image`);
+        } else {
+          // Essayer de trouver la première propriété qui ressemble à une URL
+          const keys = Object.keys(prediction.output);
+          console.log(`[googleAIClient] Output object keys:`, keys.join(', '));
+          for (const key of keys) {
+            const value = prediction.output[key];
+            if (typeof value === 'string' && (value.startsWith('http') || value.startsWith('data:'))) {
+              imageUrl = value;
+              console.log(`[googleAIClient] ✅ Extracted from output.${key}`);
+              break;
+            }
+          }
+        }
       }
 
       if (!imageUrl) {
-        console.error("[googleAIClient] ❌ No output image URL. Status:", prediction.status);
-        console.error("[googleAIClient] ❌ Output type:", typeof prediction.output);
+        console.error(`[googleAIClient] ❌ No image URL found. Type: ${outputType}, isArray: ${isArray}`);
         throw new Error("No image generated");
       }
 
