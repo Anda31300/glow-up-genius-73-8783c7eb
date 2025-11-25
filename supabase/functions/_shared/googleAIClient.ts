@@ -147,8 +147,8 @@ export async function callGeminiImageGeneration(prompt: string, imageBase64?: st
   const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
   if (!GOOGLE_API_KEY) throw new Error("GOOGLE_API_KEY is missing");
 
-  // On force l'usage de Imagen 3 Fast via l'API publique
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict?key=${GOOGLE_API_KEY}`;
+  // Utilise Imagen 2 (image-generation-002) disponible publiquement avec API Key
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/image-generation-002:predict?key=${GOOGLE_API_KEY}`;
 
   // Préparation du payload standard Google API
   const requestBody: any = {
@@ -164,19 +164,16 @@ export async function callGeminiImageGeneration(prompt: string, imageBase64?: st
     }
   };
 
-  // Gestion du mode Raffinement (Img2Img)
+  // Gestion du mode Raffinement (Img2Img) pour Imagen 2
   if (imageBase64) {
-    // Note: Pour Imagen 3 via API Key, l'image est souvent passée ainsi
+    // Pour Imagen 2, l'image source doit être dans instances[0].image.bytesBase64Encoded
     requestBody.instances[0].image = {
         bytesBase64Encoded: imageBase64
     };
-    // Paramètre de force pour le raffinement (à ajuster si besoin)
-    // "imageStrength" ou "negativePrompt" selon la doc spécifique,
-    // mais on laisse le défaut pour l'instant.
   }
 
   try {
-    console.log(`[googleAIClient] Calling Google Image API: ${url}`);
+    console.log(`[googleAIClient] Calling Google Image API (Imagen 2): ${url}`);
 
     const response = await fetch(url, {
       method: "POST",
