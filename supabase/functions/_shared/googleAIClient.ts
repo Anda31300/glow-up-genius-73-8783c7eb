@@ -21,7 +21,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 8192, // Augmenté pour les réponses JSON longues
     },
   };
 
@@ -168,8 +168,8 @@ export async function callGeminiImageGeneration(prompt: string, imageBase64?: st
       input.prompt_strength = 0.8; // Force de modification (0-1, plus élevé = plus de changement)
     }
 
-    // 1. Créer la prédiction
-    const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
+    // 1. Lancer la prédiction via l'endpoint du modèle
+    const createResponse = await fetch("https://api.replicate.com/v1/models/google/nanobanana/predictions", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
@@ -177,7 +177,6 @@ export async function callGeminiImageGeneration(prompt: string, imageBase64?: st
         "Prefer": "wait" // Demande à Replicate d'attendre jusqu'à 60s avant de répondre
       },
       body: JSON.stringify({
-        version: "google/nano-banana", // Version du modèle
         input: input
       })
     });
