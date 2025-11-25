@@ -527,7 +527,7 @@ serve(async (req) => {
 
           return {
             imageUrl: generatedImageUrl,
-            model: 'google_imagen',
+            model: 'replicate_sdxl',
             name: `variant_${attemptNumber}_${Date.now()}.png`,
             seed,
             ...(recipeId && { recipeId })  // 🎯 SOLUTION 2: Include recipeId if provided
@@ -709,7 +709,7 @@ serve(async (req) => {
             const extraPrompt = variantPrompts[nextIdx];
             const extraAspectLabel = adviceCombinations[nextIdx]?.label || `Extra variant`;
             console.log(`Extra attempt ${extraAttempts} to reach 4 images: ${extraAspectLabel}...`);
-            const result = await generateSingleImageWithPrompt('google_imagen', enhancedImages.length + 1, extraPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
+            const result = await generateSingleImageWithPrompt('replicate_sdxl', enhancedImages.length + 1, extraPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/4 images generated`);
@@ -794,7 +794,7 @@ serve(async (req) => {
             console.log(`[enhance-image] 🚀 Generating subsequent variant ${i + 1}/2`);
 
             try {
-              const result = await generateSingleImageWithPrompt('google_imagen', i + 1, currentPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
+              const result = await generateSingleImageWithPrompt('replicate_sdxl', i + 1, currentPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
 
               if (result) {
                 console.log(`✅ Subsequent variant ${i + 1} generated successfully`);
@@ -813,7 +813,7 @@ serve(async (req) => {
           // If we have less than 2 and time remaining, try one extra attempt
           if (enhancedImages.length < 2 && (Date.now() - globalStartTime < MAX_RUN_MS)) {
             console.log(`Extra attempt to reach 2 images...`);
-            const result = await generateSingleImageWithPrompt('google_imagen', MAX_ATTEMPTS + 1, fullPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
+            const result = await generateSingleImageWithPrompt('replicate_sdxl', MAX_ATTEMPTS + 1, fullPrompt, 1, false, globalStartTime, undefined, undefined, undefined);
             if (result) {
               enhancedImages.push(result);
               console.log(`Progress: ${enhancedImages.length}/2 images generated`);
@@ -1067,7 +1067,7 @@ Focus on technical polish, not transformation.`;
           
           try {
             await sendProgress(variantsWithScores.length, variantsWithScores.length + 1);
-            const recoveryResult = await generateSingleImageWithPrompt('google_imagen', 1, beautyPrompt, variantsWithScores.length + 1, false, globalStartTime, undefined, undefined, undefined);
+            const recoveryResult = await generateSingleImageWithPrompt('replicate_sdxl', 1, beautyPrompt, variantsWithScores.length + 1, false, globalStartTime, undefined, undefined, undefined);
             
             if (recoveryResult) {
               // Upload recovery image
@@ -1121,7 +1121,7 @@ Focus on technical polish, not transformation.`;
                   variantsWithScores.push({
                     name: recoveryResult.name,
                     url: recoveryUrl,
-                    model: 'google_imagen',
+                    model: 'replicate_sdxl',
                     scores: recoveryAnalysis
                   });
                 } else {

@@ -1,4 +1,4 @@
-project_id = "ckqnnzdwjujgiotknmsg"
+project_id = "edokwhbnurvgirjtzmyf"
 
 [functions.analyze-image]
 verify_jwt = true
