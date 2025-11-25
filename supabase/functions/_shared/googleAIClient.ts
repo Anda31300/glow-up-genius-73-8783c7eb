@@ -246,6 +246,9 @@ export async function callGeminiImageGeneration(
       }
 
       // 3. Vérifier le statut final
+      console.log(`[googleAIClient] 🔍 Final prediction status: "${prediction.status}"`);
+      console.log(`[googleAIClient] 🔍 Prediction ID: ${prediction.id}`);
+
       if (prediction.status !== "succeeded") {
         console.error(`[googleAIClient] Prediction failed or timed out: ${prediction.status}`, prediction.error);
         throw new Error(`Prediction ${prediction.status}: ${prediction.error || "Unknown error"}`);
