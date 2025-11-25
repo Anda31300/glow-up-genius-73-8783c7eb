@@ -129,51 +129,66 @@ export async function callGemini15ProVision(
 
 /**
  * ========================================
- * IMAGEN 2 - GÉNÉRATION D'IMAGES (API KEY ONLY)
+ * GEMINI 2.0 FLASH EXP - GÉNÉRATION D'IMAGES (NANOBANANA)
  * ========================================
  *
- * ✅ Utilise l'API publique Google Generative Language (GOOGLE_API_KEY uniquement)
- * ✅ STRICT PASS-THROUGH - Le prompt est envoyé tel quel, sans modification
- * ✅ Support text-to-image ET image-to-image (editing/refinement)
- * ✅ Pas besoin de GOOGLE_CLOUD_PROJECT_ID ni de Vertex AI
- * ✅ Anti-crash protection - Retourne null en cas d'échec
+ * ✅ Utilise le modèle multimodal Gemini 2.0 Flash Exp ("Nanobanana")
+ * ✅ Endpoint standard: generateContent (pas predict, pas Imagen)
+ * ✅ Support text-to-image ET image-to-image (refinement/img2img)
+ * ✅ L'image est retournée directement dans les parts de la réponse
+ * ✅ Safety settings configurés pour permettre la génération d'humains
  *
- * @param prompt - Prompt de génération (envoyé tel quel, aucune modification)
- * @param imageBase64 - Image source pour le mode image-to-image (optionnel)
- * @param options - Options de génération
+ * @param prompt - Prompt de génération (un préfixe sera ajouté automatiquement)
+ * @param imageBase64 - Image source pour le mode raffinement/img2img (optionnel)
  * @returns Data URL de l'image générée (data:image/png;base64,...) ou null
  */
 export async function callGeminiImageGeneration(prompt: string, imageBase64?: string): Promise<string | null> {
   const GOOGLE_API_KEY = Deno.env.get("GOOGLE_API_KEY");
   if (!GOOGLE_API_KEY) throw new Error("GOOGLE_API_KEY is missing");
 
-  // Utilise Imagen 2 (image-generation-002) disponible publiquement avec API Key
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/image-generation-002:predict?key=${GOOGLE_API_KEY}`;
+  // Endpoint standard de génération de contenu
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GOOGLE_API_KEY}`;
 
-  // Préparation du payload standard Google API
-  const requestBody: any = {
-    instances: [
+  // Construction du prompt avec préfixe pour forcer la génération d'image
+  const fullPrompt = `Generate a photorealistic image of: ${prompt}`;
+
+  // Construction du tableau parts
+  const parts: any[] = [{ text: fullPrompt }];
+
+  // Mode Img2Img: Ajouter l'image source si fournie
+  if (imageBase64) {
+    // Nettoyage du Base64
+    const cleanBase64 = imageBase64.includes('base64,')
+      ? imageBase64.split('base64,')[1]
+      : imageBase64;
+
+    parts.push({
+      inline_data: {
+        mime_type: "image/jpeg",
+        data: cleanBase64
+      }
+    });
+  }
+
+  // Payload complet
+  const requestBody = {
+    contents: [{
+      parts: parts
+    }],
+    safetySettings: [
       {
-        prompt: prompt,
+        category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+        threshold: "BLOCK_LOW_AND_ABOVE"
       }
     ],
-    parameters: {
-      sampleCount: 1,
-      aspectRatio: "1:1", // Format carré standard pour LinkedIn
-      addWatermark: false
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 8192
     }
   };
 
-  // Gestion du mode Raffinement (Img2Img) pour Imagen 2
-  if (imageBase64) {
-    // Pour Imagen 2, l'image source doit être dans instances[0].image.bytesBase64Encoded
-    requestBody.instances[0].image = {
-        bytesBase64Encoded: imageBase64
-    };
-  }
-
   try {
-    console.log(`[googleAIClient] Calling Google Image API (Imagen 2): ${url}`);
+    console.log(`[googleAIClient] Calling Gemini 2.0 Flash Exp (Nanobanana) for image generation`);
 
     const response = await fetch(url, {
       method: "POST",
@@ -186,25 +201,56 @@ export async function callGeminiImageGeneration(prompt: string, imageBase64?: st
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`[googleAIClient] Error ${response.status}:`, errorText);
-      throw new Error(`Google Image API Error: ${response.status}`);
+      throw new Error(`Gemini API Error: ${response.status} - ${errorText}`);
     }
 
     const data = await response.json();
 
-    // Extraction de l'image (Format standard Imagen)
-    const base64Image = data.predictions?.[0]?.bytesBase64Encoded;
+    // PARSING CRUCIAL: L'image est dans les parts de la réponse
+    const parts = data.candidates?.[0]?.content?.parts;
 
-    if (!base64Image) {
-      console.error("[googleAIClient] No image in response:", data);
-      throw new Error("No image generated");
+    if (!parts || parts.length === 0) {
+      console.error("[googleAIClient] No parts in response:", JSON.stringify(data));
+
+      // Vérifier si le contenu a été bloqué
+      if (data.promptFeedback?.blockReason) {
+        console.error(`[googleAIClient] Content blocked: ${data.promptFeedback.blockReason}`);
+        throw new Error(`Content generation blocked: ${data.promptFeedback.blockReason}`);
+      }
+
+      throw new Error("No content generated");
     }
 
-    // On retourne le format Data URL attendu par le frontend
-    return `data:image/png;base64,${base64Image}`;
+    // Chercher la partie contenant inline_data avec une image
+    let imageBase64Generated: string | null = null;
+    let imageMimeType = "image/png";
+
+    for (const part of parts) {
+      if (part.inline_data && part.inline_data.mime_type?.startsWith("image/")) {
+        imageBase64Generated = part.inline_data.data;
+        imageMimeType = part.inline_data.mime_type;
+        break;
+      }
+    }
+
+    if (!imageBase64Generated) {
+      // Le modèle a peut-être répondu par du texte au lieu d'une image
+      const textResponse = parts.find((p: any) => p.text)?.text;
+      if (textResponse) {
+        console.error("[googleAIClient] Model returned text instead of image:", textResponse);
+        throw new Error("Model did not generate an image (text response received)");
+      }
+
+      console.error("[googleAIClient] No image found in response parts:", JSON.stringify(parts));
+      throw new Error("No image generated in response");
+    }
+
+    // Retourner le format Data URL attendu par le frontend
+    return `data:${imageMimeType};base64,${imageBase64Generated}`;
 
   } catch (error) {
-    console.error("[googleAIClient] Critical Failure:", error);
-    // On laisse le backend gérer le null pour le fallback ou l'erreur
+    console.error("[googleAIClient] Image generation failed:", error);
+    // Retourner null pour permettre au backend de gérer le fallback
     return null;
   }
 }
