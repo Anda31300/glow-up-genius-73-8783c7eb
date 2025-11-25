@@ -139,112 +139,159 @@ export async function callGemini15ProVision(
  *
  * @param prompt - Prompt de génération (envoyé tel quel)
  * @param imageBase64 - Image source pour le mode raffinement/img2img (optionnel)
+ * @param options - Options de génération (mode: subtle/balanced/intense)
  * @returns Data URL de l'image générée (data:image/png;base64,...) ou null
  */
-export async function callGeminiImageGeneration(prompt: string, imageBase64?: string): Promise<string | null> {
+export async function callGeminiImageGeneration(
+  prompt: string,
+  imageBase64?: string,
+  options?: { mode?: 'subtle' | 'balanced' | 'intense' }
+): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
   if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
 
-  try {
-    console.log(`[googleAIClient] Calling Replicate Nanobanana (google/nano-banana) for image generation`);
+  // Configuration retry pour rate limiting
+  const MAX_RETRIES = 3;
+  let retryCount = 0;
 
-    // Construction du payload
-    const input: any = {
-      prompt: prompt,
-      num_outputs: 1,
-      aspect_ratio: "1:1",
-      output_format: "png",
-      output_quality: 90
-    };
+  while (retryCount <= MAX_RETRIES) {
+    try {
+      console.log(`[googleAIClient] Calling Replicate Nanobanana (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
 
-    // Mode Img2Img: Ajouter l'image source si fournie
-    if (imageBase64) {
-      // Nettoyage du Base64 pour le convertir en data URL
-      const cleanBase64 = imageBase64.includes('base64,')
-        ? imageBase64
-        : `data:image/jpeg;base64,${imageBase64}`;
+      // Construction du payload
+      const input: any = {
+        prompt: prompt,
+        num_outputs: 1,
+        aspect_ratio: "1:1",
+        output_format: "png",
+        output_quality: 90
+      };
 
-      input.image = cleanBase64;
-      input.prompt_strength = 0.8; // Force de modification (0-1, plus élevé = plus de changement)
-    }
+      // Mode Img2Img: Ajouter l'image source si fournie
+      if (imageBase64) {
+        // Nettoyage du Base64 pour le convertir en data URL
+        const cleanBase64 = imageBase64.includes('base64,')
+          ? imageBase64
+          : `data:image/jpeg;base64,${imageBase64}`;
 
-    // 1. Lancer la prédiction via l'endpoint du modèle
-    const createResponse = await fetch("https://api.replicate.com/v1/models/google/nanobanana/predictions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-        "Content-Type": "application/json",
-        "Prefer": "wait" // Demande à Replicate d'attendre jusqu'à 60s avant de répondre
-      },
-      body: JSON.stringify({
-        input: input
-      })
-    });
+        input.image = cleanBase64;
 
-    if (!createResponse.ok) {
-      const errorText = await createResponse.text();
-      console.error(`[googleAIClient] Replicate API Error ${createResponse.status}:`, errorText);
-      throw new Error(`Replicate API Error: ${createResponse.status}`);
-    }
-
-    let prediction = await createResponse.json();
-    console.log(`[googleAIClient] Prediction created: ${prediction.id}, status: ${prediction.status}`);
-
-    // 2. Polling jusqu'à ce que la prédiction soit terminée
-    const maxAttempts = 60; // 60 tentatives max
-    const pollInterval = 2000; // 2 secondes entre chaque tentative
-    let attempts = 0;
-
-    while (prediction.status !== "succeeded" && prediction.status !== "failed" && attempts < maxAttempts) {
-      await new Promise(resolve => setTimeout(resolve, pollInterval));
-      attempts++;
-
-      const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
-        headers: {
-          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-          "Content-Type": "application/json"
-        }
-      });
-
-      if (!pollResponse.ok) {
-        console.error(`[googleAIClient] Polling failed: ${pollResponse.status}`);
-        break;
+        // Adapter prompt_strength selon le mode d'enhancement
+        const mode = options?.mode || 'balanced';
+        const promptStrengthMap = {
+          'subtle': 0.5,    // Changements légers
+          'balanced': 0.7,  // Équilibré
+          'intense': 0.85   // Changements importants
+        };
+        input.prompt_strength = promptStrengthMap[mode];
+        console.log(`[googleAIClient] Using prompt_strength=${input.prompt_strength} for mode=${mode}`);
       }
 
-      prediction = await pollResponse.json();
-      console.log(`[googleAIClient] Polling attempt ${attempts}: status=${prediction.status}`);
+      // 1. Lancer la prédiction via l'endpoint du modèle
+      const createResponse = await fetch("https://api.replicate.com/v1/models/google/nanobanana/predictions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json",
+          "Prefer": "wait" // Demande à Replicate d'attendre jusqu'à 60s avant de répondre
+        },
+        body: JSON.stringify({
+          input: input
+        })
+      });
+
+      // Gestion du rate limiting (429)
+      if (createResponse.status === 429) {
+        const errorData = await createResponse.json();
+        const retryAfter = errorData.retry_after || 10; // Délai en secondes
+
+        console.warn(`[googleAIClient] Rate limited (429). Waiting ${retryAfter}s before retry ${retryCount + 1}/${MAX_RETRIES}`);
+
+        if (retryCount < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
+          retryCount++;
+          continue; // Retry
+        } else {
+          throw new Error(`Rate limit exceeded after ${MAX_RETRIES} retries`);
+        }
+      }
+
+      if (!createResponse.ok) {
+        const errorText = await createResponse.text();
+        console.error(`[googleAIClient] Replicate API Error ${createResponse.status}:`, errorText);
+        throw new Error(`Replicate API Error: ${createResponse.status}`);
+      }
+
+      let prediction = await createResponse.json();
+      console.log(`[googleAIClient] Prediction created: ${prediction.id}, status: ${prediction.status}`);
+
+      // 2. Polling jusqu'à ce que la prédiction soit terminée
+      const maxAttempts = 60; // 60 tentatives max
+      const pollInterval = 2000; // 2 secondes entre chaque tentative
+      let attempts = 0;
+
+      while (prediction.status !== "succeeded" && prediction.status !== "failed" && attempts < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, pollInterval));
+        attempts++;
+
+        const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${prediction.id}`, {
+          headers: {
+            "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+            "Content-Type": "application/json"
+          }
+        });
+
+        if (!pollResponse.ok) {
+          console.error(`[googleAIClient] Polling failed: ${pollResponse.status}`);
+          break;
+        }
+
+        prediction = await pollResponse.json();
+        console.log(`[googleAIClient] Polling attempt ${attempts}: status=${prediction.status}`);
+      }
+
+      // 3. Vérifier le statut final
+      if (prediction.status !== "succeeded") {
+        console.error(`[googleAIClient] Prediction failed or timed out: ${prediction.status}`, prediction.error);
+        throw new Error(`Prediction ${prediction.status}: ${prediction.error || "Unknown error"}`);
+      }
+
+      // 4. Extraire l'URL de l'image générée
+      const imageUrl = prediction.output?.[0];
+      if (!imageUrl) {
+        console.error("[googleAIClient] No output image URL in prediction:", prediction);
+        throw new Error("No image generated");
+      }
+
+      console.log(`[googleAIClient] Image generated successfully: ${imageUrl}`);
+
+      // 5. Télécharger l'image et la convertir en base64
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        throw new Error(`Failed to fetch generated image: ${imageResponse.status}`);
+      }
+
+      const imageBlob = await imageResponse.arrayBuffer();
+      const imageBase64Generated = btoa(String.fromCharCode(...new Uint8Array(imageBlob)));
+
+      // Retourner le format Data URL attendu par le frontend
+      return `data:image/png;base64,${imageBase64Generated}`;
+
+    } catch (error: any) {
+      console.error("[googleAIClient] Image generation failed:", error);
+
+      // Si c'est une erreur de rate limit et qu'on a des retries restants, on continue la boucle
+      if (error.message?.includes("Rate limit") && retryCount < MAX_RETRIES) {
+        retryCount++;
+        continue;
+      }
+
+      // Sinon, on retourne null pour permettre au backend de gérer le fallback
+      return null;
     }
-
-    // 3. Vérifier le statut final
-    if (prediction.status !== "succeeded") {
-      console.error(`[googleAIClient] Prediction failed or timed out: ${prediction.status}`, prediction.error);
-      throw new Error(`Prediction ${prediction.status}: ${prediction.error || "Unknown error"}`);
-    }
-
-    // 4. Extraire l'URL de l'image générée
-    const imageUrl = prediction.output?.[0];
-    if (!imageUrl) {
-      console.error("[googleAIClient] No output image URL in prediction:", prediction);
-      throw new Error("No image generated");
-    }
-
-    console.log(`[googleAIClient] Image generated successfully: ${imageUrl}`);
-
-    // 5. Télécharger l'image et la convertir en base64
-    const imageResponse = await fetch(imageUrl);
-    if (!imageResponse.ok) {
-      throw new Error(`Failed to fetch generated image: ${imageResponse.status}`);
-    }
-
-    const imageBlob = await imageResponse.arrayBuffer();
-    const imageBase64Generated = btoa(String.fromCharCode(...new Uint8Array(imageBlob)));
-
-    // Retourner le format Data URL attendu par le frontend
-    return `data:image/png;base64,${imageBase64Generated}`;
-
-  } catch (error) {
-    console.error("[googleAIClient] Image generation failed:", error);
-    // Retourner null pour permettre au backend de gérer le fallback
-    return null;
   }
+
+  // Si on arrive ici, tous les retries ont échoué
+  console.error("[googleAIClient] All retries exhausted");
+  return null;
 }
