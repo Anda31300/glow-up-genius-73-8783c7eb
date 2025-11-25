@@ -942,7 +942,7 @@ ${recipeIntensityMode === 'subtle' ? `
       // Validate weightDistribution
       s.combinedAspects?.forEach((aspect: any) => {
         if (!aspect.weightDistribution) {
-          console.error(`❌ Aspect "${aspect.aspect}" in strategy ${idx + 1} missing weightDistribution`);
+          console.error(`❌ Aspect "${aspect.aspect}" in strategy ${idx + 1} missing weightDistribution - Gemini response may be truncated`);
         } else {
           const sum = (Object.values(aspect.weightDistribution) as number[]).reduce((a, b) => a + b, 0);
           if (Math.abs(sum - 1.0) > 0.01) {

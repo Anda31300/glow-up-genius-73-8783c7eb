@@ -21,7 +21,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 8192, // Augmenté pour les réponses JSON longues
+      maxOutputTokens: 65536, // Maximum pour Gemini 2.0 Flash Exp (permet 4 stratégies complètes)
     },
   };
 
