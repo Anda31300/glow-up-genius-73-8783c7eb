@@ -687,8 +687,8 @@ export const EnhancementFlow = ({
       const { data: { session } } = await supabase.auth.getSession();
 
       // 🎯 USE ASYNC MODE: Return immediately and poll for results
-      // TEMPORAIREMENT DÉSACTIVÉ pour diagnostiquer les ralentissements
-      const USE_ASYNC_MODE = false;
+      // ✅ ACTIVÉ pour éviter CPU timeout sur plan gratuit Supabase
+      const USE_ASYNC_MODE = true;
 
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
