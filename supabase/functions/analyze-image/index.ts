@@ -129,7 +129,7 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
     throw new Error('REPLICATE_API_TOKEN not configured');
   }
 
-  console.log('[Replicate] Starting vision analysis with meta/llama-3.2-11b-vision-instruct...');
+  console.log('[Replicate] Starting vision analysis with lucataco/ollama-llama3.2-vision-11b...');
 
   // Ensure proper data URI format
   let dataUri: string;
@@ -156,13 +156,14 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        // Exact version ID for meta/llama-3.2-11b-vision-instruct
-        version: '66114b5f4d9651257f583525a58d4a6703597b819e684074744d320268573273',
+        // Exact version ID for lucataco/ollama-llama3.2-vision-11b (verified working)
+        version: 'd4e81fc1472556464f1ee5cea4de177b2fe95a6eaadb5f63335df1ba654597af',
         input: {
           image: dataUri,
           prompt: `${prompt}\n\nIMPORTANT: Return ONLY valid JSON. Do not write explanations before or after the JSON.`,
           temperature: 0.1,
-          max_new_tokens: 2048
+          max_tokens: 2048,
+          top_p: 0.95
         }
       })
     }
