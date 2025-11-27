@@ -146,9 +146,9 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
 
   console.log('[Replicate] Image data URI format:', dataUri.substring(0, 50) + '...');
 
-  // Create prediction using named model endpoint (guarantees correct model)
+  // Create prediction with explicit Llama 3.2 Vision version ID
   const createResponse = await fetch(
-    'https://api.replicate.com/v1/models/meta/llama-3.2-11b-vision-instruct/predictions',
+    'https://api.replicate.com/v1/predictions',
     {
       method: 'POST',
       headers: {
@@ -156,11 +156,13 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
+        // Exact version ID for meta/llama-3.2-11b-vision-instruct
+        version: '66114b5f4d9651257f583525a58d4a6703597b819e684074744d320268573273',
         input: {
           image: dataUri,
           prompt: `${prompt}\n\nIMPORTANT: Return ONLY valid JSON. Do not write explanations before or after the JSON.`,
-          max_new_tokens: 2048,
-          temperature: 0.1
+          temperature: 0.1,
+          max_new_tokens: 2048
         }
       })
     }
@@ -176,8 +178,8 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
   console.log('[Replicate] Prediction created:', prediction.id, 'Status:', prediction.status);
   console.log('[Replicate] Initial prediction object:', JSON.stringify(prediction, null, 2));
 
-  // Polling loop
-  const maxAttempts = 30; // 30 seconds max
+  // Polling loop (Llama 3.2 can take 5-10s to start)
+  const maxAttempts = 45; // 45 seconds max
   let attempts = 0;
 
   while (
