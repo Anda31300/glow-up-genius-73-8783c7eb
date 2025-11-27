@@ -132,9 +132,19 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
   console.log('[Replicate] Starting vision analysis...');
 
   // Ensure proper data URI format
-  const dataUri = imageBase64.startsWith('data:')
-    ? imageBase64
-    : `data:image/jpeg;base64,${imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64}`;
+  let dataUri: string;
+  if (imageBase64.startsWith('data:')) {
+    dataUri = imageBase64;
+  } else if (imageBase64.includes(',')) {
+    // Already has comma, just add prefix
+    const base64Part = imageBase64.split(',')[1];
+    dataUri = `data:image/jpeg;base64,${base64Part}`;
+  } else {
+    // Pure base64 string
+    dataUri = `data:image/jpeg;base64,${imageBase64}`;
+  }
+
+  console.log('[Replicate] Image data URI format:', dataUri.substring(0, 50) + '...');
 
   // Create prediction
   const createResponse = await fetch(
@@ -166,6 +176,7 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
 
   let prediction = await createResponse.json();
   console.log('[Replicate] Prediction created:', prediction.id, 'Status:', prediction.status);
+  console.log('[Replicate] Initial prediction object:', JSON.stringify(prediction, null, 2));
 
   // Polling loop
   const maxAttempts = 30; // 30 seconds max
@@ -201,13 +212,15 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
 
   // Check final status
   if (prediction.status === 'failed' || prediction.status === 'canceled') {
-    console.error('[Replicate] Prediction failed:', prediction.error);
-    throw new Error(`Replicate prediction ${prediction.status}: ${prediction.error || 'Unknown error'}`);
+    console.error('[Replicate] Prediction failed - Full details:', JSON.stringify(prediction, null, 2));
+    const errorDetail = prediction.error || prediction.logs || 'Unknown error';
+    throw new Error(`Replicate prediction ${prediction.status}: ${errorDetail}`);
   }
 
   if (prediction.status !== 'succeeded') {
-    console.error('[Replicate] Timeout after', attempts, 'attempts');
-    throw new Error(`Replicate prediction timeout after ${attempts} seconds`);
+    console.error('[Replicate] Timeout after', attempts, 'attempts - Status:', prediction.status);
+    console.error('[Replicate] Full prediction object:', JSON.stringify(prediction, null, 2));
+    throw new Error(`Replicate prediction timeout after ${attempts} seconds (status: ${prediction.status})`);
   }
 
   console.log('[Replicate] Prediction succeeded');
