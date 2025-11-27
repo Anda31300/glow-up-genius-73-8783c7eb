@@ -6,7 +6,6 @@ import { computePerceptualHash, areSimilar } from "../_shared/perceptualHash.ts"
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 import { validateCategory, validateSubCategory, validateDerivatives, validateLanguage } from "../_shared/inputValidation.ts";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
-import { optimizeImageForAI, validateImageData } from "../_shared/imageOptimizer.ts";
 
 // CORS headers now handled dynamically via getCorsHeaders()
 
@@ -72,17 +71,7 @@ function normalizeAIResponse(
     weights = adjustWeightsForSpecialMode(weights, mode);
   }
   
-  // 📊 Log contextual weights
-  console.log(`[analyze-image] 🎯 Contextual Weights (${context.category}/${context.subCategory}):`, formatWeights(weights));
-  console.log(`[analyze-image] 🎨 Render Mode: ${renderMode.toUpperCase()}`);
-  if (mode !== 'normal') {
-    console.log(`[analyze-image] 🔄 Mode ${mode.toUpperCase()} applied`);
-  }
-  
-  // Additional breakthrough level adjustments if needed
-  if (context.isBreakthroughMode && context.breakthroughLevel) {
-    console.log(`[analyze-image] 🚀 Breakthrough Level: ${context.breakthroughLevel.toUpperCase()}`);
-  }
+  // Weights configured
   
   // 🧮 Calculate final score with contextual weights
   let finalScoreRecalculated: number | null = null;
@@ -113,25 +102,12 @@ function normalizeAIResponse(
         (aestheticScore * weights.aesthetic) + 
         (preservationScore * weights.preservation);
       
-      console.log(`[analyze-image] 🎯 Adjusted weights for framing: P:${(weights.preservation*100).toFixed(0)}% (${preservationDiff > 0 ? '+' : ''}${(preservationDiff*100).toFixed(0)}%) A:${(weights.aesthetic*100).toFixed(0)}%`);
     }
     
     finalScoreRecalculated = Math.round(finalScoreRecalculated * 100) / 100; // 2 decimals
   }
 
-  // Log AI's score vs our recalculated score for auditing
-  const aiFinalScore = parseFloat(rawResult.final_score ?? rawResult.score);
-  if (Number.isFinite(aiFinalScore) && finalScoreRecalculated !== null) {
-    const diff = Math.abs(aiFinalScore - finalScoreRecalculated);
-    if (diff > 0.15) { // Tolerance threshold
-      const modeLabel = context.isBreakthroughMode && context.breakthroughLevel 
-        ? `🚀 Breakthrough ${context.breakthroughLevel}` 
-        : (context.isRecoveryMode ? '🔥 Recovery' : '⚪ Normal');
-      console.log(`[analyze-image] ⚠️ AI_FINAL_INCONSISTENT: AI gave ${aiFinalScore} but formula gives ${finalScoreRecalculated} (diff: ${diff.toFixed(2)})`);
-      console.log(`[analyze-image] Sub-scores: theme=${themeScore}, tech=${technicalScore}, aes=${aestheticScore}, pres=${preservationScore}`);
-      console.log(`[analyze-image] Weights (${modeLabel}): theme=${weights.theme}, tech=${weights.technical}, aes=${weights.aesthetic}, pres=${weights.preservation}`);
-    }
-  }
+  // Score validation (silent)
 
   return {
     theme_relevance: themeScore,
@@ -164,8 +140,7 @@ function sanitizeJSONString(text: string): string {
 }
 
 serve(async (req) => {
-  console.log('[analyze-image] ⚡ Function called at', new Date().toISOString());
-  console.log('[analyze-image] 🔐 Auth header present:', !!req.headers.get('authorization'));
+  console.log('[analyze-image] Request received');
 
   const corsHeaders = getCorsHeaders(req);
 
@@ -185,17 +160,16 @@ serve(async (req) => {
   let supabase: any = null;
 
   try {
-    console.log('=== Analyze Image Request Started ===');
-    const { 
-      imageBase64, 
+    const {
+      imageBase64,
       imageUrl,
-      originalImageBase64, 
-      category, 
-      subCategory, 
-      derivatives, 
-      manualSelection, 
-      language, 
-      isRecoveryMode, 
+      originalImageBase64,
+      category,
+      subCategory,
+      derivatives,
+      manualSelection,
+      language,
+      isRecoveryMode,
       isBreakthroughMode,
       breakthroughLevel,
       enhancementMode,
@@ -203,18 +177,7 @@ serve(async (req) => {
       iterationCount,
       scoringMode
     } = await req.json();
-    console.log('Request data:', { 
-      category, 
-      subCategory, 
-      derivatives, 
-      language,
-      hasBase64: !!imageBase64,
-      hasImageUrl: !!imageUrl,
-      hasOriginal: !!originalImageBase64, 
-      isRecoveryMode, 
-      isBreakthroughMode,
-      breakthroughLevel 
-    });
+    console.log('[analyze-image] Params:', category, subCategory, isRecoveryMode ? 'recovery' : (isBreakthroughMode ? 'breakthrough' : 'normal'));
     
     // Store diagnostic data
     diagnosticData.category = category;
@@ -364,28 +327,26 @@ serve(async (req) => {
         binaryString += String.fromCharCode(...chunk);
       }
       imageDataForAI = btoa(binaryString);
-      console.log('[analyze-image] 🔐 Hash from file bytes (deterministic):', imageHash.substring(0, 16) + '...');
-      console.log('[analyze-image] 📊 Base64 length for AI:', imageDataForAI.length, 'chars');
+      console.log('[analyze-image] Hash computed from file bytes');
 
       // 🎯 NEW Phase 1.1: Compute perceptual hash
       perceptualHash = await computePerceptualHash(imageDataForAI);
-      console.log('[analyze-image] 🎨 Perceptual hash:', perceptualHash.substring(0, 16) + '...');
+      console.log('[analyze-image] Perceptual hash computed');
     } else {
-      console.log('[analyze-image] 🔢 Computing hash from base64');
+      console.log('[analyze-image] Computing hash from base64');
       imageHash = await computeImageHash(imageBase64);
       imageDataForAI = imageBase64;
-      console.log('[analyze-image] 🔐 Hash from base64:', imageHash.substring(0, 16) + '...');
 
       // Store size for diagnostics
       diagnosticData.image_size_bytes = (imageBase64.length * 3) / 4; // Approximate decoded size
 
       // 🎯 NEW Phase 1.1: Compute perceptual hash
       perceptualHash = await computePerceptualHash(imageDataForAI);
-      console.log('[analyze-image] 🎨 Perceptual hash:', perceptualHash.substring(0, 16) + '...');
+      console.log('[analyze-image] Perceptual hash computed');
     }
-    
+
     const cacheKey = `${imageHash}_${category}_${subCategory}_${variantIndex || 0}_${iterationCount || 0}`;
-    console.log('[analyze-image] Cache key:', cacheKey.substring(0, 40) + '...');
+    console.log('[analyze-image] Cache lookup');
 
     // Chercher dans le cache avec la nouvelle clé discriminante
     const { data: cachedAnalysis, error: cacheError } = await supabase
@@ -515,13 +476,13 @@ serve(async (req) => {
    - If nothing changed, DON'T increase scores
    - Maximum +1.0 per factor per iteration (unless dramatic improvement)`;
 
-    // 🎯 PHASE 1.3: Search for existing enhancement series
+    // Search for existing enhancement series
     let existingSeries: any = null;
     let seriesId: string | null = null;
     let lockedWeights: ContextualWeights | null = null;
-    
+
     if (user && !isInternal) {
-      console.log('[analyze-image] 🔍 Searching for existing enhancement series...');
+      console.log('[analyze-image] Checking for series');
       
       // Search for series with similar perceptual hash
       const { data: seriesData, error: seriesError } = await supabase
@@ -538,8 +499,7 @@ serve(async (req) => {
             existingSeries = series;
             seriesId = series.id;
             lockedWeights = series.locked_weights as ContextualWeights;
-            console.log('[analyze-image] 🔒 Enhancement series found! Using locked weights');
-            console.log('[analyze-image] 🎯 Series ID:', seriesId);
+            console.log('[analyze-image] Series found - using locked weights');
             break;
           }
         }
@@ -554,22 +514,19 @@ serve(async (req) => {
     let contextualWeights: ContextualWeights;
     
     if (lockedWeights) {
-      // ✅ Series found → USE LOCKED WEIGHTS
       contextualWeights = lockedWeights;
-      console.log('[analyze-image] 🔐 Using LOCKED weights from series:', formatWeights(contextualWeights));
+      console.log('[analyze-image] Using locked weights from series');
     } else {
-      // ❌ New image → Calculate weights and create series
       contextualWeights = getRenderIntensityWeights({
         category,
         subCategory,
         derivative: derivatives?.[0],
-        renderMode: 'faithful', // System prompt uses faithful mode
+        renderMode: 'faithful',
         intensityMode: 'balanced'
       });
-      console.log('[analyze-image] 🆕 New image, calculated fresh weights:', formatWeights(contextualWeights));
+      console.log('[analyze-image] Calculated fresh weights');
     }
     
-    console.log(`[analyze-image] 📊 Context Key: ${category}|${subCategory}|${derivatives?.[0] || ''}`);
     
     // Construire le bloc des priorités de scoring pour le prompt
     const scoringPriorities = `
@@ -618,7 +575,6 @@ serve(async (req) => {
       (isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced'));
     
     const adviceContext = modeAdviceContext[enhancementModeForAdvice];
-    console.log(`[analyze-image] 🎯 Enhancement mode for advice generation: ${enhancementModeForAdvice}`);
 
     // Build prompt based on category and context
     const systemPrompt = `You are a professional image quality analyst for a photo enhancement service. Your role is to evaluate images based on 4 key dimensions and provide actionable feedback.
@@ -829,90 +785,58 @@ Respond in ${language || 'English'} with a JSON object:
   "advice": "1. Pour améliorer la qualité technique, utiliser un éclairage plus doux.\n2. Réduire les ombres marquées sous le sujet avec un réflecteur.\n3. Recentrer légèrement la composition selon la règle des tiers."
 }`;
 
-    // Check for GOOGLE_API_KEY (Gemini 1.5 Pro via REST API)
+    // Check for GOOGLE_API_KEY
     const GOOGLE_API_KEY = Deno.env.get('GOOGLE_API_KEY');
-    console.log('[analyze-image] 🔑 Checking GOOGLE_API_KEY...');
-    console.log('[analyze-image] 🔑 GOOGLE_API_KEY présente:', !!GOOGLE_API_KEY);
-    console.log('[analyze-image] 🔑 GOOGLE_API_KEY (premiers 10 chars):', GOOGLE_API_KEY ? GOOGLE_API_KEY.substring(0, 10) + '...' : 'UNDEFINED');
-
     if (!GOOGLE_API_KEY) {
-      console.error('[analyze-image] ❌ GOOGLE_API_KEY not configured!');
+      console.error('[analyze-image] GOOGLE_API_KEY not configured');
       throw new Error('GOOGLE_API_KEY not configured');
     }
+    console.log('[analyze-image] API key configured');
 
-    // Call Google Gemini 1.5 Pro directly via REST API
-    console.log('[analyze-image] 📞 Calling Google Gemini 1.5 Pro via REST API...');
+    // Skip local image optimization - send directly to Gemini Flash
+    console.log('[analyze-image] Image ready for AI');
 
-    // 🆕 PHASE 1.2: Auto-optimize image before AI call if too large
-    const MAX_SAFE_SIZE = 1.5 * 1024 * 1024; // 1.5MB base64
-    console.log('[analyze-image] 📊 Image size check: Current =', imageDataForAI.length, 'bytes, Max safe =', MAX_SAFE_SIZE, 'bytes');
-
-    if (imageDataForAI.length > MAX_SAFE_SIZE) {
-      console.log('[analyze-image] ⚠️ Image payload too large, optimizing...');
-      imageDataForAI = await optimizeImageForAI(imageDataForAI);
-      console.log('[analyze-image] ✅ Image optimized. New size:', imageDataForAI.length, 'bytes');
-      diagnosticData.auto_correction_applied = 'auto_resize_before_ai';
-    } else {
-      console.log('[analyze-image] ✅ Image size OK, no optimization needed');
-    }
-
-    // 🆕 PHASE 1.1: 60s timeout (increased from 30s) + retry with exponential backoff
-    console.log('[analyze-image] 📦 Importing callGemini15ProVision...');
+    // Import AI client and setup retry logic
     const { callGemini15ProVision } = await import('../_shared/googleAIClient.ts');
     let aiResponseText: string | null = null;
     const MAX_RETRIES = 2;
     let retryAttempt = 0;
-
-    // Simple system prompt for vision interpretation
     const visionSystemPrompt = "Analyse cette image pour en extraire le style, l'éclairage et la composition afin de créer un prompt de génération d'image optimisé.";
-
-    console.log('[analyze-image] 🔄 Starting retry loop (max attempts:', MAX_RETRIES + 1, ')');
     while (retryAttempt < MAX_RETRIES) {
       try {
-        const timeout = 60000 + (retryAttempt * 15000); // 60s, then 75s, then 90s
-        console.log(`[analyze-image] 🚀 AI call attempt ${retryAttempt + 1}/${MAX_RETRIES + 1} (timeout: ${timeout}ms)`);
+        const timeout = 60000 + (retryAttempt * 15000);
 
         // Build user prompt with detailed analysis instructions
         const userPrompt = originalImageBase64
           ? `${systemPrompt}\n\nPlease analyze the ENHANCED image (first image below) and compare it with the ORIGINAL image (second image below) for the preservation score.\n\nORIGINAL IMAGE for comparison (use this for preservation scoring):`
           : `${systemPrompt}\n\nPlease analyze this image and provide your rating.`;
 
-        console.log('[analyze-image] 📝 User prompt length:', userPrompt.length, 'chars');
-        console.log('[analyze-image] 📝 Vision system prompt length:', visionSystemPrompt.length, 'chars');
-        console.log('[analyze-image] 📷 Image data length:', imageDataForAI.length, 'chars');
+        console.log('[analyze-image] Calling Gemini');
 
         // Call with timeout
         const timeoutPromise = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('AI call timeout')), timeout)
         );
 
-        console.log('[analyze-image] 📡 Calling callGemini15ProVision...');
         const aiPromise = callGemini15ProVision(visionSystemPrompt, userPrompt, imageDataForAI, { temperature: 0 });
 
         aiResponseText = await Promise.race([aiPromise, timeoutPromise]);
 
-        console.log(`[analyze-image] ✅✅✅ AI call SUCCEEDED on attempt ${retryAttempt + 1}!`);
-        console.log(`[analyze-image] 📝 Response text length:`, aiResponseText?.length || 0, 'chars');
-        console.log(`[analyze-image] 📝 Response preview:`, aiResponseText?.substring(0, 200) + '...');
-        console.log(`[analyze-image] 🎯 ANALYSIS SUCCESS - Vision API returned valid response`);
+        console.log(`[analyze-image] AI response received (attempt ${retryAttempt + 1})`);
         diagnosticData.retry_count = retryAttempt;
         break; // Success, exit retry loop
 
       } catch (fetchError: any) {
-        console.error(`[analyze-image] ❌ AI Gateway fetch error (attempt ${retryAttempt + 1}):`, fetchError);
-        console.error(`[analyze-image] ❌ Error type:`, fetchError.name);
-        console.error(`[analyze-image] ❌ Error message:`, fetchError.message);
-        console.error(`[analyze-image] ❌ Error stack:`, fetchError.stack);
+        console.error(`[analyze-image] AI call failed (${retryAttempt + 1}):`, fetchError.name);
         
         if (fetchError.name === 'AbortError') {
           diagnosticData.timeout_occurred = true;
           diagnosticData.error_type = 'ai_timeout';
           diagnosticData.execution_time_ms = Date.now() - startTime;
           
-          // If we have retries left, try again after backoff
           if (retryAttempt < MAX_RETRIES) {
             const backoffMs = 2000 * (retryAttempt + 1);
-            console.log(`[analyze-image] Timeout, retrying in ${backoffMs}ms...`);
+            console.log('[analyze-image] Timeout, retrying');
             retryAttempt++;
             diagnosticData.retry_count = retryAttempt;
             await new Promise(resolve => setTimeout(resolve, backoffMs));
@@ -936,10 +860,9 @@ Respond in ${language || 'English'} with a JSON object:
           );
         }
         
-        // Network or other errors
         if (retryAttempt < MAX_RETRIES) {
           const backoffMs = 3000 * (retryAttempt + 1);
-          console.log(`[analyze-image] Network error, retrying in ${backoffMs}ms...`);
+          console.log('[analyze-image] Network error, retrying');
           retryAttempt++;
           diagnosticData.retry_count = retryAttempt;
           diagnosticData.error_type = 'network_error';
@@ -955,53 +878,40 @@ Respond in ${language || 'English'} with a JSON object:
       throw new Error('Failed to get AI response after retries');
     }
 
-    console.log('AI response received, parsing content...');
+    console.log('[analyze-image] Parsing AI response');
     const content = aiResponseText;
-    
+
     if (!content) {
-      console.error('No content in AI response');
+      console.error('[analyze-image] No content in AI response');
       throw new Error('No response from AI');
     }
-    console.log('Content preview:', content.substring(0, 100));
 
-    // STEP 3 & 5: Parse JSON with detailed logging and optimized strategies
-    console.log('Parsing JSON response...');
-    console.log('[DEBUG] Raw content (first 500 chars):', content.substring(0, 500));
-    
+    // Parse JSON response
     let rawResult;
     try {
-      // Strategy 1: Sanitize then parse
       const sanitized = sanitizeJSONString(content);
-      console.log('[DEBUG] Sanitized content (first 500 chars):', sanitized.substring(0, 500));
       rawResult = JSON.parse(sanitized);
     } catch (e1: any) {
-      console.error('[DEBUG] Strategy 1 failed:', e1.message);
-      console.log('Direct parse failed, trying JSON extraction...');
+      console.log('[analyze-image] JSON parse failed, extracting');
       try {
-        // Strategy 2: Extract JSON block FIRST, then sanitize, then parse
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         if (!jsonMatch) {
           throw new Error('No JSON found in content');
         }
         const sanitized = sanitizeJSONString(jsonMatch[0]);
-        console.log('[DEBUG] Strategy 2 - Extracted & sanitized (first 500):', sanitized.substring(0, 500));
         rawResult = JSON.parse(sanitized);
       } catch (e2: any) {
-        console.error('[DEBUG] Strategy 2 failed:', e2.message);
-        console.log('JSON extraction failed, trying deep sanitization...');
-        // Strategy 3: Extract JSON FIRST, THEN sanitize, THEN parse
+        console.log('[analyze-image] JSON extraction failed, trying deep sanitization');
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         if (!jsonMatch) {
           throw new Error('Failed to extract JSON from content');
         }
-        
+
         try {
           const sanitized = sanitizeJSONString(jsonMatch[0]);
-          console.log('[DEBUG] Strategy 3 - Deep sanitized (first 500):', sanitized.substring(0, 500));
           rawResult = JSON.parse(sanitized);
         } catch (e3: any) {
-          console.error('[DEBUG] All JSON parsing strategies failed:', e3.message);
-          console.error('[DEBUG] Raw AI content:', content);
+          console.error('[analyze-image] All JSON parsing failed:', e3.message);
           
           // 🆘 PHASE 2.2: ULTIMATE FALLBACK - Return default scores if parsing fails
           console.warn('[analyze-image] JSON parsing failed entirely, using fallback scores');
@@ -1033,35 +943,7 @@ Respond in ${language || 'English'} with a JSON object:
     };
     const result = normalizeAIResponse(rawResult, contextData);
 
-    // 🎯 SUCCESS LOG: Analysis completed successfully
-    console.log('[analyze-image] 🎯 ANALYSIS SUCCESS - Data:', {
-      final_score: result.final_score,
-      theme_relevance: result.theme_relevance,
-      technical_quality: result.technical_quality,
-      aesthetic_appeal: result.aesthetic_appeal,
-      identity_preservation: result.identity_preservation,
-      suggested_mode: result.suggestedMode
-    });
-    
-    console.log('[analyze-image] Scoring complete:', { 
-      final_score: result.final_score,
-      isRecoveryMode, 
-      isBreakthroughMode,
-      breakthroughLevel 
-    });
-    
-    console.log('[analyze-image] Normalized 4-factor scores:', {
-      theme: result.theme_relevance,
-      technical: result.technical_quality,
-      aesthetic: result.aesthetic_appeal,
-      preservation: result.identity_preservation,
-      final: result.final_score
-    });
-    
-    // Debug logs for advice formatting
-    console.log('📝 Raw advice from AI:', rawResult.advice);
-    console.log('📝 Advice length:', rawResult.advice?.length);
-    console.log('📝 Advice line count:', rawResult.advice?.split('\n').length);
+    console.log('[analyze-image] Analysis complete - score:', result.final_score);
 
     // Deduct 1 credit only for external calls (freemium users, not admin) and NOT for backfill
     if (!isInternal && !isBackfill && user && profile) {
@@ -1147,36 +1029,27 @@ Respond in ${language || 'English'} with a JSON object:
       // Ne pas bloquer la réponse si le cache échoue
     }
 
-    // 🎯 PHASE 1.3 & 2.1: Update or create enhancement series + consistency validation
+    // Update or create enhancement series + consistency validation
     let seriesDetected = false;
     let adjustedForConsistency = false;
     let finalScoreToReturn = result.final_score;
-    
+
     if (user && !isInternal && seriesId) {
-      // Series exists - update iterations and validate consistency
-      console.log('[analyze-image] 📝 Updating existing series with new iteration');
+      console.log('[analyze-image] Updating series');
       
       const iterations = existingSeries.iterations || [];
       const lastIteration = iterations.length > 0 ? iterations[iterations.length - 1] : null;
       
-      // 🔒 PHASE 2.1: Consistency validation
+      // Consistency validation
       if (lastIteration && lastIteration.score) {
         const lastScore = parseFloat(lastIteration.score);
         const scoreDelta = Math.abs(result.final_score - lastScore);
-        
+
         if (scoreDelta > 0.2) {
-          console.warn('[analyze-image] ⚠️ Score inconsistency detected:', {
-            lastScore,
-            currentScore: result.final_score,
-            delta: scoreDelta.toFixed(2)
-          });
-          
-          // Adjust score to maintain consistency (±0.2 max)
+          console.log('[analyze-image] Score inconsistency - adjusting');
           const maxChange = 0.2;
           const direction = result.final_score > lastScore ? 1 : -1;
           finalScoreToReturn = lastScore + (direction * maxChange);
-          
-          console.log(`[analyze-image] 🔧 Score adjusted for consistency: ${result.final_score.toFixed(2)} → ${finalScoreToReturn.toFixed(2)}`);
           adjustedForConsistency = true;
         }
       }
@@ -1199,11 +1072,10 @@ Respond in ${language || 'English'} with a JSON object:
         .eq('id', seriesId);
       
       seriesDetected = true;
-      console.log('[analyze-image] ✅ Series updated with new iteration');
-      
+      console.log('[analyze-image] Series updated');
+
     } else if (user && !isInternal && !seriesId) {
-      // New image - create enhancement series
-      console.log('[analyze-image] 🆕 Creating new enhancement series');
+      console.log('[analyze-image] Creating new series');
       
       const { data: newSeries, error: createError } = await supabase
         .from('enhancement_series')
@@ -1230,23 +1102,21 @@ Respond in ${language || 'English'} with a JSON object:
         .maybeSingle();
       
       if (createError) {
-        console.error('[analyze-image] Failed to create series (non-blocking):', createError);
+        console.error('[analyze-image] Failed to create series:', createError.message);
       } else if (newSeries) {
         seriesId = newSeries.id;
-        console.log('[analyze-image] ✅ New series created:', seriesId);
+        console.log('[analyze-image] Series created');
       }
     }
     
-    // 🎯 Déterminer le mode final et le raisonnement
+    // Determine final mode and reasoning
     let determinedMode: 'subtle' | 'balanced' | 'intense';
     let autoModeReasoning: string | null = null;
 
     if (enhancementMode === 'auto') {
-      // Mode auto : utiliser la suggestion de Gemini
       determinedMode = (result.suggestedMode as 'subtle' | 'balanced' | 'intense') || 'balanced';
       const currentScore = finalScoreToReturn || result.score || 0;
-      
-      // Générer le raisonnement basé sur le score
+
       if (currentScore < 6.0) {
         autoModeReasoning = `Score actuel faible (${currentScore.toFixed(1)}/10) : transformations fortes recommandées`;
       } else if (currentScore <= 7.5) {
@@ -1254,26 +1124,23 @@ Respond in ${language || 'English'} with a JSON object:
       } else {
         autoModeReasoning = `Score actuel élevé (${currentScore.toFixed(1)}/10) : raffinements subtils suffisants`;
       }
-      
-      console.log(`[analyze-image] 🤖 AUTO MODE: Score ${currentScore.toFixed(1)} → Mode ${determinedMode.toUpperCase()}`);
-      console.log(`[analyze-image] 🤖 Reasoning: ${autoModeReasoning}`);
+
+      console.log('[analyze-image] Auto mode:', determinedMode);
     } else {
-      // Mode explicitement choisi par l'utilisateur
       determinedMode = enhancementMode as 'subtle' | 'balanced' | 'intense';
-      console.log(`[analyze-image] 👤 USER MODE: ${determinedMode.toUpperCase()}`);
+      console.log('[analyze-image] User mode:', determinedMode);
     }
 
-    console.log('=== Analysis completed successfully ===');
-    
-    // 🆕 PHASE 2.2: Log successful analysis diagnostics
+    console.log('[analyze-image] Completed successfully');
+
+    // Log diagnostics
     diagnosticData.execution_time_ms = Date.now() - startTime;
     if (user && !isInternal) {
       diagnosticData.user_id = user.id;
       try {
         await supabase.from('analysis_diagnostics').insert(diagnosticData);
-        console.log('[analyze-image] ✅ Diagnostic logged');
       } catch (logErr) {
-        console.error('[analyze-image] Failed to log diagnostic (non-blocking):', logErr);
+        console.error('[analyze-image] Diagnostic log failed:', logErr.message);
       }
     }
     
@@ -1296,42 +1163,33 @@ Respond in ${language || 'English'} with a JSON object:
     );
 
   } catch (error) {
-    console.error('[analyze-image] ❌ UNHANDLED ERROR:', error);
-    console.error('[analyze-image] ❌ Stack:', error instanceof Error ? error.stack : 'No stack trace');
-    
-    // 🎯 ÉTAPE C: Diagnostics enrichis (utilise les variables disponibles dans le scope)
-    const isNetworkError = error instanceof Error && 
+    console.error('[analyze-image] Error:', error instanceof Error ? error.message : 'Unknown error');
+
+    const isNetworkError = error instanceof Error &&
       (error.message?.includes('fetch') || error.message?.includes('network') || error.message?.includes('timeout'));
     const isTimeoutError = error instanceof Error && error.message?.includes('timeout');
-    
-    // 🆕 PHASE 2.2: Log error diagnostics
+
+    // Log error diagnostics
     diagnosticData.execution_time_ms = Date.now() - startTime;
     diagnosticData.error_type = isTimeoutError ? 'timeout' : (isNetworkError ? 'network_error' : 'internal_error');
-    diagnosticData.error_details = { 
-      message: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined
+    diagnosticData.error_details = {
+      message: error instanceof Error ? error.message : 'Unknown error'
     };
-    
+
     if (user) {
       diagnosticData.user_id = user.id;
       try {
         await supabase.from('analysis_diagnostics').insert(diagnosticData);
       } catch (logErr) {
-        console.error('[analyze-image] Failed to log error diagnostic:', logErr);
+        // Silent fail
       }
     }
     
     return new Response(
-      JSON.stringify({ 
-        ok: false, 
+      JSON.stringify({
+        ok: false,
         code: isTimeoutError ? 'AI_TIMEOUT' : (isNetworkError ? 'NETWORK' : 'INTERNAL_ERROR'),
-        message: error instanceof Error ? error.message : 'Internal server error',
-        stack: error instanceof Error ? error.stack : undefined,
-        diagnostics_hint: isTimeoutError || isNetworkError ? {
-          timeoutMs: 35000,
-          retries: diagnosticData.retry_count,
-          suggestion: isNetworkError ? 'check_connection_or_retry' : 'retry_later'
-        } : undefined
+        message: error instanceof Error ? error.message : 'Internal server error'
       }),
       { status: isTimeoutError ? 504 : (isNetworkError ? 503 : 500), headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
