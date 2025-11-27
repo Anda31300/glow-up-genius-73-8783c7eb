@@ -129,7 +129,7 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
     throw new Error('REPLICATE_API_TOKEN not configured');
   }
 
-  console.log('[Replicate] Starting vision analysis...');
+  console.log('[Replicate] Starting vision analysis with meta/llama-3.2-11b-vision-instruct...');
 
   // Ensure proper data URI format
   let dataUri: string;
@@ -146,9 +146,9 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
 
   console.log('[Replicate] Image data URI format:', dataUri.substring(0, 50) + '...');
 
-  // Create prediction
+  // Create prediction using named model endpoint (guarantees correct model)
   const createResponse = await fetch(
-    'https://api.replicate.com/v1/predictions',
+    'https://api.replicate.com/v1/models/meta/llama-3.2-11b-vision-instruct/predictions',
     {
       method: 'POST',
       headers: {
@@ -156,13 +156,11 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        version: '80537f9eead1a5bfa72d5ac6ea6414379be41d4d4f6679fd776e9535d1eb58bb',
         input: {
           image: dataUri,
           prompt: `${prompt}\n\nIMPORTANT: Return ONLY valid JSON. Do not write explanations before or after the JSON.`,
-          max_tokens: 2048,
-          temperature: 0,
-          top_p: 1
+          max_new_tokens: 2048,
+          temperature: 0.1
         }
       })
     }
