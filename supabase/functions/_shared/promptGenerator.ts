@@ -420,6 +420,19 @@ function buildSubCategoryModeDirectives(
     directives += '- PRESERVE: All text, logos, barcodes\n';
   }
 
+  else if (subCategory === 'Product Close-up') {
+    directives += '🔍 PRODUCT CLOSE-UP FOCUS:\n';
+    directives += 'CRITICAL: Extreme detail and sharpness\n';
+    directives += '- Macro detail definition\n';
+    directives += '- Material texture visibility\n';
+    directives += '- Surface quality and finish\n';
+    directives += '- Edge sharpness and precision\n';
+    if (intensityMode === 'intense') {
+      directives += '- MAXIMUM detail enhancement\n';
+    }
+    directives += '- PRESERVE: Product identity and features\n';
+  }
+
   else if (subCategory === 'Lifestyle/In-use' || subCategory === 'Style de vie/Utilisation') {
     directives += '🛋️ LIFESTYLE FOCUS:\n';
     directives += '- Contextual harmony\n';
@@ -472,7 +485,330 @@ function buildSubCategoryModeDirectives(
     directives += '- PRESERVE: Breed identity (CRITICAL)\n';
   }
 
-  // ========== EXISTANT : BACKGROUND, LIGHTING, etc. (NE PAS SUPPRIMER) ==========
+  // ========== CREATIVE ART ==========
+
+  else if (subCategory === 'Full Scene' || subCategory === 'Scène complète') {
+    directives += '🎨 FULL SCENE FOCUS:\n';
+    directives += 'CRITICAL: Maximum creative freedom\n';
+    directives += '- Overall artistic composition\n';
+    directives += '- Creative interpretation and expression\n';
+    directives += '- Artistic style enhancement\n';
+    directives += '- Visual impact and drama\n';
+    if (intensityMode === 'intense') {
+      directives += '- RADICAL artistic transformation\n';
+      directives += '- BOLD creative choices\n';
+    } else if (intensityMode === 'balanced') {
+      directives += '- SIGNIFICANT artistic enhancement\n';
+    } else {
+      directives += '- SUBTLE artistic refinement\n';
+    }
+    directives += '- FLEXIBILITY: Creative interpretation allowed\n';
+  }
+
+  else if (subCategory === 'Detail' || subCategory === 'Détail') {
+    directives += '🔬 DETAIL FOCUS:\n';
+    directives += '- Extreme detail clarity and definition\n';
+    directives += '- Texture richness and depth\n';
+    directives += '- Fine detail enhancement\n';
+    directives += '- Surface quality and finish\n';
+    if (intensityMode === 'intense') {
+      directives += '- MAXIMUM detail sharpness\n';
+      directives += '- DRAMATIC texture definition\n';
+    }
+    directives += '- Artistic detail presentation\n';
+  }
+
+  else if (subCategory === 'Medium-specific' || subCategory === 'Spécifique au médium') {
+    directives += '🖌️ MEDIUM-SPECIFIC FOCUS:\n';
+    directives += '- Medium characteristics emphasis\n';
+    directives += '- Technique-appropriate enhancement\n';
+    directives += '- Material-specific texture\n';
+    directives += '- Style coherence with medium\n';
+    if (intensityMode === 'intense') {
+      directives += '- STRONG medium characteristics\n';
+    }
+    directives += '- Respect medium authenticity\n';
+  }
+
+  else if (subCategory === 'Texture') {
+    directives += '🧵 TEXTURE FOCUS:\n';
+    directives += '- Texture definition and clarity\n';
+    directives += '- Surface quality enhancement\n';
+    directives += '- Tactile visual quality\n';
+    directives += '- Material texture richness\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC texture emphasis\n';
+    }
+  }
+
+  // ========== NATURE/LANDSCAPE ==========
+
+  else if (subCategory === 'Full View' || subCategory === 'Vue complète') {
+    directives += '🌄 FULL VIEW FOCUS:\n';
+    directives += '- Expansive landscape beauty\n';
+    directives += '- Panoramic composition\n';
+    directives += '- Atmospheric depth and clarity\n';
+    directives += '- Natural color vibrancy\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC landscape transformation\n';
+      directives += '- BOLD color and contrast\n';
+    } else if (intensityMode === 'balanced') {
+      directives += '- SIGNIFICANT beauty enhancement\n';
+    } else {
+      directives += '- SUBTLE natural refinement\n';
+    }
+    directives += '- FLEXIBILITY: Creative interpretation allowed\n';
+  }
+
+  else if (subCategory === 'Landmark' || subCategory === 'Monument') {
+    directives += '🏛️ LANDMARK FOCUS:\n';
+    directives += '- Landmark identity and recognition\n';
+    directives += '- Architectural/natural feature clarity\n';
+    directives += '- Structure definition\n';
+    directives += '- Iconic element emphasis\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC presentation\n';
+    }
+    directives += '- PRESERVE: Landmark identity and recognizability\n';
+  }
+
+  else if (subCategory === 'Scenic Detail' || subCategory === 'Détail pittoresque') {
+    directives += '🍃 SCENIC DETAIL FOCUS:\n';
+    directives += '- Natural detail clarity\n';
+    directives += '- Scenic element definition\n';
+    directives += '- Texture and pattern enhancement\n';
+    directives += '- Fine natural detail\n';
+    if (intensityMode === 'intense') {
+      directives += '- MAXIMUM detail and sharpness\n';
+    }
+  }
+
+  else if (subCategory === 'Golden Hour' || subCategory === 'Heure dorée') {
+    directives += '🌅 GOLDEN HOUR FOCUS:\n';
+    directives += 'CRITICAL: Warm golden light emphasis\n';
+    directives += '- Golden hour light quality\n';
+    directives += '- Warm color temperature\n';
+    directives += '- Soft directional lighting\n';
+    directives += '- Atmospheric glow and warmth\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC golden light enhancement\n';
+      directives += '- STRONG warm color cast\n';
+    } else if (intensityMode === 'balanced') {
+      directives += '- ENHANCED golden light quality\n';
+    } else {
+      directives += '- SUBTLE golden warmth\n';
+    }
+  }
+
+  // ========== ARCHITECTURE ==========
+
+  else if (subCategory === 'Exterior' || subCategory === 'Extérieur') {
+    directives += '🏢 EXTERIOR FOCUS:\n';
+    directives += '- Building structure and form\n';
+    directives += '- Architectural lines and geometry\n';
+    directives += '- Facade detail and texture\n';
+    directives += '- Exterior lighting and shadows\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC architectural presentation\n';
+    }
+    directives += '- PRESERVE: Building structure and identity\n';
+  }
+
+  else if (subCategory === 'Interior Room' || subCategory === 'Intérieur') {
+    directives += '🛋️ INTERIOR FOCUS:\n';
+    directives += '- Interior space composition\n';
+    directives += '- Room ambiance and atmosphere\n';
+    directives += '- Interior lighting quality\n';
+    directives += '- Spatial harmony and balance\n';
+    if (intensityMode === 'intense') {
+      directives += '- STRONG ambiance enhancement\n';
+    }
+  }
+
+  else if (subCategory === 'Architectural Detail') {
+    directives += '🔨 ARCHITECTURAL DETAIL FOCUS:\n';
+    directives += 'CRITICAL: Precision and sharpness\n';
+    directives += '- Architectural detail definition\n';
+    directives += '- Material texture and quality\n';
+    directives += '- Line precision and clarity\n';
+    directives += '- Construction detail emphasis\n';
+    if (intensityMode === 'intense') {
+      directives += '- MAXIMUM detail clarity\n';
+    }
+    directives += '- PRESERVE: Architectural integrity\n';
+  }
+
+  else if (subCategory === 'Staging' || subCategory === 'Mise en scène') {
+    directives += '🎬 STAGING FOCUS:\n';
+    directives += '- Presentation and styling\n';
+    directives += '- Staged composition enhancement\n';
+    directives += '- Interior design appeal\n';
+    directives += '- Visual merchandising quality\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC staging enhancement\n';
+      directives += '- CREATIVE presentation\n';
+    }
+  }
+
+  // ========== EVENTS ==========
+
+  else if (subCategory === 'Group Shot' || subCategory === 'Photo de groupe') {
+    directives += '👨‍👩‍👧‍👦 GROUP SHOT FOCUS:\n';
+    directives += 'CRITICAL: ALL people must be well-presented\n';
+    directives += '- Balanced lighting across all individuals\n';
+    directives += '- Group composition and arrangement\n';
+    directives += '- Even focus and clarity for everyone\n';
+    directives += '- Unified color and tone\n';
+    if (intensityMode === 'intense') {
+      directives += '- STRONG group enhancement\n';
+    }
+    directives += '- PRESERVE: ALL identities in the group (CRITICAL)\n';
+  }
+
+  else if (subCategory === 'Couple Highlight' || subCategory === 'Mise en valeur du couple') {
+    directives += '💑 COUPLE HIGHLIGHT FOCUS:\n';
+    directives += 'CRITICAL: Both individuals must be preserved\n';
+    directives += '- Couple connection and intimacy\n';
+    directives += '- Romantic atmosphere\n';
+    directives += '- Flattering presentation for both\n';
+    directives += '- Emotional moment capture\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC romantic enhancement\n';
+    }
+    directives += '- PRESERVE: Both identities (MAXIMUM priority)\n';
+  }
+
+  else if (subCategory === 'Speaker' || subCategory === 'Orateur') {
+    directives += '🎤 SPEAKER FOCUS:\n';
+    directives += '- Speaker presence and authority\n';
+    directives += '- Clear facial visibility\n';
+    directives += '- Professional presentation\n';
+    directives += '- Engagement and expression\n';
+    if (intensityMode === 'intense') {
+      directives += '- STRONG professional impact\n';
+    }
+    directives += '- PRESERVE: Speaker identity\n';
+  }
+
+  else if (subCategory === 'Candids' || subCategory === 'Spontanés') {
+    directives += '📸 CANDIDS FOCUS:\n';
+    directives += '- Natural spontaneous moments\n';
+    directives += '- Authentic expressions and emotions\n';
+    directives += '- Moment preservation\n';
+    directives += '- Natural atmosphere\n';
+    if (intensityMode === 'intense') {
+      directives += '- ENHANCED emotional impact\n';
+    } else {
+      directives += '- PRESERVE naturalness and authenticity\n';
+    }
+    directives += '- PRESERVE: Subject identities\n';
+  }
+
+  // ========== SPORTS/FITNESS ==========
+
+  else if (subCategory === 'Action Shot') {
+    directives += '⚡ ACTION SHOT FOCUS:\n';
+    directives += 'CRITICAL: Motion freeze and clarity\n';
+    directives += '- Sharp action freeze\n';
+    directives += '- Dynamic movement capture\n';
+    directives += '- Athletic motion definition\n';
+    directives += '- Energy and dynamism\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC action emphasis\n';
+      directives += '- MAXIMUM motion sharpness\n';
+    }
+    directives += '- PRESERVE: Athlete identity in motion\n';
+  }
+
+  else if (subCategory === 'Pose/Form' || subCategory === 'Pose/Forme') {
+    directives += '🧘 POSE/FORM FOCUS:\n';
+    directives += '- Body form and posture\n';
+    directives += '- Muscle definition clarity\n';
+    directives += '- Athletic physique presentation\n';
+    directives += '- Form precision\n';
+    if (intensityMode === 'intense') {
+      directives += '- STRONG physique definition\n';
+    }
+    directives += '- PRESERVE: Athlete identity and proportions\n';
+  }
+
+  else if (subCategory === 'Equipment' || subCategory === 'Équipement') {
+    directives += '🏋️ EQUIPMENT FOCUS:\n';
+    directives += '- Equipment detail and sharpness\n';
+    directives += '- Gear presentation quality\n';
+    directives += '- Material texture and quality\n';
+    directives += '- Equipment context and use\n';
+    if (intensityMode === 'intense') {
+      directives += '- MAXIMUM equipment clarity\n';
+    }
+    directives += '- PRESERVE: Equipment identity\n';
+  }
+
+  else if (subCategory === 'Progress' || subCategory === 'Progrès') {
+    directives += '📈 PROGRESS FOCUS:\n';
+    directives += '- Transformation presentation\n';
+    directives += '- Progress visualization\n';
+    directives += '- Achievement emphasis\n';
+    directives += '- Before/after consistency\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC progress visualization\n';
+    }
+    directives += '- PRESERVE: Subject identity for comparison\n';
+  }
+
+  // ========== ADS/MARKETING ==========
+
+  else if (subCategory === 'Product Ad' || subCategory === 'Publicité produit') {
+    directives += '📢 PRODUCT AD FOCUS:\n';
+    directives += 'CRITICAL: Maximum visual impact\n';
+    directives += '- Product hero presentation\n';
+    directives += '- Commercial appeal maximization\n';
+    directives += '- Attention-grabbing composition\n';
+    directives += '- Professional advertising quality\n';
+    if (intensityMode === 'intense') {
+      directives += '- DRAMATIC advertising impact\n';
+      directives += '- BOLD visual presentation\n';
+    }
+    directives += '- PRESERVE: Product identity\n';
+  }
+
+  else if (subCategory === 'Lifestyle' || subCategory === 'Style de vie') {
+    directives += '🌟 LIFESTYLE FOCUS:\n';
+    directives += '- Aspirational lifestyle presentation\n';
+    directives += '- Emotional connection and appeal\n';
+    directives += '- Contextual storytelling\n';
+    directives += '- Brand atmosphere and values\n';
+    if (intensityMode === 'intense') {
+      directives += '- MAXIMUM lifestyle appeal\n';
+      directives += '- CREATIVE interpretation allowed\n';
+    }
+  }
+
+  else if (subCategory === 'Banner' || subCategory === 'Bannière') {
+    directives += '🎯 BANNER FOCUS:\n';
+    directives += 'CRITICAL: Immediate visual impact\n';
+    directives += '- Strong attention capture\n';
+    directives += '- Clear focal point\n';
+    directives += '- High-impact composition\n';
+    directives += '- Commercial-grade quality\n';
+    if (intensityMode === 'intense') {
+      directives += '- MAXIMUM visual impact\n';
+      directives += '- BOLD and eye-catching\n';
+    }
+  }
+
+  else if (subCategory === 'Story/Vertical') {
+    directives += '📱 STORY/VERTICAL FOCUS:\n';
+    directives += '- Vertical format optimization\n';
+    directives += '- Mobile-first composition\n';
+    directives += '- Social media appeal\n';
+    directives += '- Engaging visual narrative\n';
+    if (intensityMode === 'intense') {
+      directives += '- STRONG social media impact\n';
+    }
+  }
+
+  // ========== LEGACY SUBCATEGORIES (BACKGROUND, LIGHTING, etc.) ==========
 
   else if (subCategory === 'Arrière-plan' || subCategory === 'Background') {
     if (intensityMode === 'intense') {
@@ -496,11 +832,7 @@ function buildSubCategoryModeDirectives(
     }
   }
 
-  // ========== CATEGORIES CACHÉES (pour futur) ==========
-  // Les directives pour Creative Art, Nature, Architecture, Events, Sports, Ads
-  // peuvent être ajoutées ici si/quand les catégories sont activées
-
-  // ========== DERIVATIVE-SPECIFIC DIRECTIVES (GARDER EXISTANT) ==========
+  // ========== DERIVATIVE-SPECIFIC DIRECTIVES ==========
 
   if (derivatives.length > 0) {
     directives += '\n📱 USAGE SPÉCIFIQUE:\n';
