@@ -1,10 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { formatWeights, ContextualWeights, adjustWeightsForSpecialMode } from "../_shared/contextualWeights.ts";
-import { getRenderIntensityWeights, getIntensityModeFromEnhancement, RenderMode } from "../_shared/renderIntensityMatrix.ts";
-import { computePerceptualHash, areSimilar } from "../_shared/perceptualHash.ts";
-import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
-import { validateCategory, validateSubCategory, validateDerivatives, validateLanguage } from "../_shared/inputValidation.ts";
+import { ContextualWeights } from "../_shared/contextualWeights.ts";
+import { getRenderIntensityWeights, RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 
 // CORS headers now handled dynamically via getCorsHeaders()
@@ -260,7 +257,6 @@ serve(async (req) => {
     // 🎯 DETERMINISTIC HASH: Compute from base64 (frontend sends compressed payload)
     let imageHash: string;
     let imageDataForAI: string;
-    let perceptualHash: string;
 
     if (!imageBase64) {
       throw new Error('imageBase64 is required');
@@ -271,9 +267,6 @@ serve(async (req) => {
 
     // Store size for diagnostics (approximate decoded size)
     diagnosticData.image_size_bytes = (imageBase64.length * 3) / 4;
-
-    // 🎯 Compute perceptual hash
-    perceptualHash = await computePerceptualHash(imageDataForAI);
 
     // Chercher dans le cache avec la nouvelle clé discriminante
     const { data: cachedAnalysis, error: cacheError } = await supabase
@@ -345,343 +338,55 @@ serve(async (req) => {
       }
     }
 
-    // 🎯 Determine mode for evaluation rules
-    let mode: 'normal' | 'recovery' | 'breakthrough' = 'normal';
-    if (isRecoveryMode) mode = 'recovery';
-    else if (isBreakthroughMode) mode = 'breakthrough';
-    
-    // 🎯 Règles d'évaluation dynamiques selon le mode
-    const evaluationRules = isRecoveryMode
-      ? `**🚨 RECOVERY MODE - SPECIAL EVALUATION RULES:**
-
-1. **CONTEXT**: The image generator received aggressive recovery instructions to escape a regression loop
-2. **EXPECTED CHANGES**: Dramatic improvements (+40-60% adjustments), creative freedom multiplied by 1.5x
-3. **ADJUSTED EXPECTATIONS**:
-   - **ACCEPT** changes up to +2.0 per factor per iteration (vs usual +1.0)
-   - **TOLERATE** Preservation scores between 8.5-9.0 (vs usual 9.0+)
-   - **PRIORITIZE** final visual quality over perfect identity preservation
-4. **PRESERVATION ADJUSTMENT**: 
-   - If Preservation is 8.5-9.0 AND other factors improved significantly → This is SUCCESS
-   - DO NOT penalize Preservation 8.8/10 if Theme/Technical/Aesthetic are 8.5+ (balanced tradeoff)
-5. **SCORING PHILOSOPHY IN RECOVERY MODE**: 
-   - "Bold transformation with controlled identity preservation" = HIGH SCORE
-   - Focus on overall quality breakthrough, not strict baseline adherence`
-      
-      : `**⚠️ CRITICAL EVALUATION RULES - BE LUCID AND REALISTIC:**
-
-1. **STARTING BASELINE**: Most amateur photos should score 4-6/10 initially
-2. **RESERVE HIGH SCORES**: 
-   - 8.0-8.5: Excellent quality with minor flaws
-   - 8.5-9.0: Near-professional level
-   - 9.0-10.0: ONLY for truly exceptional work (very rare)
-3. **BE CRITICAL ON FIRST ANALYSIS**: 
-   - Identify ALL flaws, even small ones
-   - Don't be generous "by default"
-   - Lower scores create room for meaningful improvement
-4. **REALISTIC PROGRESSION**: 
-   - Each iteration should show VISIBLE improvements
-   - If nothing changed, DON'T increase scores
-   - Maximum +1.0 per factor per iteration (unless dramatic improvement)`;
-
-    // Search for existing enhancement series
+    // 🎯 Calculate contextual weights (no series lookup for CPU optimization)
     let existingSeries: any = null;
     let seriesId: string | null = null;
-    let lockedWeights: ContextualWeights | null = null;
 
-    if (user && !isInternal) {
-      // Search for series with similar perceptual hash
-      const { data: seriesData } = await supabase
-        .from('enhancement_series')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('category', category)
-        .eq('sub_category', subCategory);
-
-      if (seriesData && seriesData.length > 0) {
-        // Check for perceptual similarity
-        for (const series of seriesData) {
-          if (areSimilar(series.original_perceptual_hash, perceptualHash)) {
-            existingSeries = series;
-            seriesId = series.id;
-            lockedWeights = series.locked_weights as ContextualWeights;
-            break;
-          }
-        }
-      }
-    }
-
-    // 🎯 Use locked weights from series OR calculate new weights
-    let contextualWeights: ContextualWeights;
-
-    if (lockedWeights) {
-      contextualWeights = lockedWeights;
-    } else {
-      contextualWeights = getRenderIntensityWeights({
-        category,
-        subCategory,
-        derivative: derivatives?.[0],
-        renderMode: 'faithful',
-        intensityMode: 'balanced'
-      });
-    }
-    
-    
-    // Construire le bloc des priorités de scoring pour le prompt
-    const scoringPriorities = `
-📊 **SCORING PRIORITIES FOR THIS CONTEXT** (${category}/${subCategory}${derivatives?.[0] ? `/${derivatives[0]}` : ''}):
-- Preservation: ${(contextualWeights.preservation * 100).toFixed(0)}% ${contextualWeights.preservation >= 0.50 ? '(CRITIQUE - Identité du sujet/objet)' : ''}
-- Aesthetic: ${(contextualWeights.aesthetic * 100).toFixed(0)}%
-- Technical: ${(contextualWeights.technical * 100).toFixed(0)}%
-- Theme: ${(contextualWeights.theme * 100).toFixed(0)}%
-
-⚠️ **CRITICAL**: ${contextualWeights.preservation >= 0.50 
-  ? 'Preservation is PARAMOUNT - Do NOT reward changes that diminish subject identity'
-  : contextualWeights.aesthetic >= 0.40 
-    ? 'Aesthetic appeal is PRIMARY - Prioritize visual beauty and composition'
-    : 'Balance all factors with slight emphasis on preservation and aesthetics'}`;
-    
-    const weightDistribution = `**FINAL SCORE FORMULA** (Contextual Weights):
-(theme × ${contextualWeights.theme.toFixed(2)}) + (technical × ${contextualWeights.technical.toFixed(2)}) + (aesthetic × ${contextualWeights.aesthetic.toFixed(2)}) + (preservation × ${contextualWeights.preservation.toFixed(2)})`;
-    
-    // 🎯 MODE-SPECIFIC ADVICE CONTEXT
-    const modeAdviceContext = {
-      subtle: `**SUBTLE MODE ACTIVE - ADVICE CONTEXT:**
-- User wants BARELY NOTICEABLE improvements
-- Suggest micro-adjustments: "légère amélioration", "ajustement subtil"
-- Example: "Augmenter très légèrement la luminosité (+5%)" NOT "Éclairer dramatiquement"
-- Avoid words: dramatique, radical, intense, spectaculaire, audacieux`,
-      
-      balanced: `**BALANCED MODE ACTIVE - ADVICE CONTEXT:**
-- User wants VISIBLE but NATURAL improvements
-- Suggest moderate changes: "amélioration visible", "ajustement équilibré"
-- Example: "Optimiser le contraste (+20%)" NOT "Contraste extrême"
-- Balance transformation with preservation`,
-      
-      intense: `**INTENSE MODE ACTIVE - ADVICE CONTEXT:**
-- User wants DRAMATIC, BOLD transformations
-- Suggest aggressive changes: "transformation marquée", "amélioration audacieuse"
-- Example: "Augmenter drastiquement la saturation (+40%)" NOT "légère amélioration"
-- Prioritize visual impact over subtle refinements
-- IMPORTANT: Still preserve subject identity (portraits) and object recognizability (products)`
-    };
+    const contextualWeights: ContextualWeights = getRenderIntensityWeights({
+      category,
+      subCategory,
+      derivative: derivatives?.[0],
+      renderMode: 'faithful',
+      intensityMode: 'balanced'
+    });
 
     // Utiliser un mode par défaut pour la génération du prompt
-    // Pour 'auto', Gemini déterminera le mode optimal via suggestedMode
-    const enhancementModeForAdvice: 'subtle' | 'balanced' | 'intense' = 
-      (enhancementMode === 'auto') ? 'balanced' : 
-      (enhancementMode as 'subtle' | 'balanced' | 'intense') || 
+    const enhancementModeForAdvice: 'subtle' | 'balanced' | 'intense' =
+      (enhancementMode === 'auto') ? 'balanced' :
+      (enhancementMode as 'subtle' | 'balanced' | 'intense') ||
       (isRecoveryMode ? 'intense' : (isBreakthroughMode ? 'intense' : 'balanced'));
-    
-    const adviceContext = modeAdviceContext[enhancementModeForAdvice];
 
-    // Build prompt based on category and context
-    const systemPrompt = `You are a professional image quality analyst for a photo enhancement service. Your role is to evaluate images based on 4 key dimensions and provide actionable feedback.
+    // 🔥 ULTRA-MINIMAL PROMPT (CPU optimization)
+    const systemPrompt = `Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 
-${evaluationRules}
+1. **theme_relevance** (${(contextualWeights.theme * 100).toFixed(0)}%): Match with "${subCategory}" focus
+2. **technical_quality** (${(contextualWeights.technical * 100).toFixed(0)}%): Lighting, exposure, sharpness
+3. **aesthetic_appeal** (${(contextualWeights.aesthetic * 100).toFixed(0)}%): Visual appeal, composition
+4. **identity_preservation** (${(contextualWeights.preservation * 100).toFixed(0)}%): Subject recognizability
 
-${scoringPriorities}
+**Scoring**: Most images start 5-7/10. Reserve 9-10 for exceptional quality.
 
-${adviceContext}
-
-**SCORING FRAMEWORK (use 0.5 increments: 1.0, 1.5, 2.0, ..., 9.5, 10.0):**
-
-1. **THEME RELEVANCE (0-10, ${(contextualWeights.theme * 100).toFixed(0)}% weight)**: How well does the image respect the selected Focus (${subCategory})?
-   - Does it match the category/subcategory/derivatives?
-   - Are the key thematic elements properly addressed?
-   - **Scale**: 1-3: Theme not respected, wrong focus | 4-6: Partial alignment, missing key elements | 7-8: Good alignment with minor gaps | 9-10: Perfect thematic execution (rare)
-
-2. **TECHNICAL QUALITY (0-10, ${(contextualWeights.technical * 100).toFixed(0)}% weight)**: Application and execution of technical Focus
-   - Correct application of Focus technique (bokeh, lighting, composition, etc.)
-   - Quality of execution of technical instructions
-   - **Scale**: 1-3: Major technical flaws (blur, noise, poor exposure) | 4-6: Acceptable but noticeable issues | 7-8: Good technical execution | 9-10: Flawless professional quality (rare)
-
-3. **AESTHETIC APPEAL (0-10, ${(contextualWeights.aesthetic * 100).toFixed(0)}% weight)**: Visual quality according to societal beauty standards
-   - Composition, lighting, colors, visual harmony
-   - Professional appearance and overall visual appeal
-   - **Scale**: 1-3: Unappealing, poor composition/lighting | 4-6: Average visual quality, room for improvement | 7-8: Attractive, well-composed | 9-10: Stunning, magazine-quality (rare)
-
-4. **IDENTITY PRESERVATION (0-10, ${(contextualWeights.preservation * 100).toFixed(0)}% weight)**: Identity preservation ${originalImageBase64 ? 'COMPARED TO THE ORIGINAL IMAGE' : 'of subjects/objects'} ${mode === 'recovery' || mode === 'breakthrough' ? '(Balanced with transformation goals)' : '(HIGH PRIORITY)'}
-${originalImageBase64 ? `   - **COMPARE the analyzed image WITH THE ORIGINAL IMAGE provided below**
-   - For portraits: Is it still the SAME PERSON? Same facial features, expression, recognizable identity?
-   - For objects: Same shape, texture, recognizability as the original?
-   - For scenes: Same composition integrity, key elements preserved as the original?
-   - **CRITICAL**: If the subject has changed (different person, drastically different composition), score MUST be LOW (<6)
-   - **PRIORITY**: Measure how well the image preserves the ORIGINAL subject's identity and authenticity
-   - **Scale**: 1-3: Identity lost or drastically altered | 4-6: Recognizable but with noticeable changes | 7-8: Well preserved with minor variations | 9-10: Perfect preservation (rare)` : `   - For portraits: facial features, expression, identity recognition
-   - For objects: shape, texture, recognizability
-   - For scenes: composition integrity, key elements preservation
-   - PRIORITY: Preserve what makes the subject identifiable and authentic
-   - **Scale**: 1-3: Identity lost or drastically altered | 4-6: Recognizable but with noticeable changes | 7-8: Well preserved with minor variations | 9-10: Perfect preservation (rare)`}
-
-**Before scoring, think step-by-step:**
-- Does the image respect the Focus (${subCategory})?
-- Is the technical quality well executed?
-- Is the aesthetic appeal high by societal standards?
-- Is the subject's identity/essence well preserved?
-
-${weightDistribution}
-
-Category: ${category}
-Subcategory (Focus): ${subCategory}
-${derivatives?.length ? `Purpose: ${derivatives.join(', ')}` : ''}
-${manualSelection ? `Focus Area: User has highlighted a specific area of interest` : ''}
-
-**⚠️ FINAL CHECK BEFORE SCORING:**
-- Am I being too generous? (Most first analyses should be 5-7/10 overall)
-- Have I identified ALL weaknesses clearly?
-- Are my scores justified by VISIBLE evidence in the image?
-- Will these scores leave room for meaningful improvement?
-
-**SCORING PHILOSOPHY**: "Good" is 7/10, not 9/10. Reserve high scores for truly exceptional work.
-
-
-**🎯 NEW REQUIREMENT - INTELLIGENT VARIANT FOCUS (Alchemical System):**
-
-You must now provide **4 distinct "alchemical combination" examples** that will guide the creation of intelligent variants. Each combination represents a coherent recipe for enhancement, NOT random changes.
-
-**For each combination, specify:**
-1. **aspect** (technical name, e.g., "professional_background", "studio_lighting", "color_enhancement", "composition_reframe")
-2. **label** (user-friendly name in ${language}, e.g., "Arrière-plan Pro", "Éclairage Studio", "Couleurs Vives")
-3. **description** (why this aspect matters and what it will improve, 15-25 words)
-4. **priorityWeight** (0-1, how impactful this change will be relative to others)
-5. **estimatedImpact** (quantified impact prediction, e.g., "+0.8 aesthetic, +0.3 technical", "+1.2 theme, +0.5 aesthetic")
-
-**CRITICAL RULES for combinations:**
-- Each combination must be **VISUALLY DISTINCT** and target a **DIFFERENT PRIMARY ASPECT**
-- Combinations should align with the ${enhancementMode === 'auto' ? 'suggested' : enhancementModeForAdvice} mode intensity
-- Each combination SHOULD include "intensity" field matching the mode
-- Each combination SHOULD include "parameters" object with SPECIFIC NUMERIC VALUES adjusted for the mode
-- priorityWeight should sum to ~3.5-4.0 across all 4 combinations (balance importance)
-- Consider the context (${category}/${subCategory}) when suggesting aspects
-- Examples of valid aspects: professional_background, studio_lighting, color_enhancement, detail_sharpness, composition_reframe, perspective_adjustment, outfit_refinement, makeup_enhancement, facial_confidence_lighting, bokeh_depth
-
-**🎯 NEW REQUIREMENT - PERCEPTUAL SIMILARITY ESTIMATION (LPIPS Proxy):**
-
-You must estimate how perceptually similar the ENHANCED version of this image would be to the ORIGINAL:
-- Analyze the current image quality and identify what improvements are needed
-- Estimate how visually different an enhanced version would appear to a human viewer
-- Return a **perceptual_similarity** score (0-1):
-  * 0.0-0.2: Very similar (only minor corrections like exposure, white balance)
-  * 0.2-0.5: Moderately similar (noticeable improvements like better lighting, color saturation)
-  * 0.5-0.8: Quite different (significant changes like background blur, dramatic lighting)
-  * 0.8-1.0: Very different (major transformation like time-of-day change, complete style shift)
-
-**LPIPS Scoring Guidelines:**
-- Low quality image with clear improvement path → Higher LPIPS expected (0.4-0.7)
-- Good quality image needing minor refinements → Lower LPIPS expected (0.1-0.3)
-- Consider the selected ${enhancementModeForAdvice} mode: 
-  * subtle → expect low LPIPS (0.1-0.3)
-  * balanced → expect medium LPIPS (0.3-0.6)
-  * intense → expect high LPIPS (0.5-0.9)
-- This helps us validate that enhanced variants are meaningfully different from the original
-
-**🎯 MODE SUGGESTION AND COMBINATIONS:**
-${enhancementMode === 'auto' ? `
-This is AUTO MODE - you must suggest the optimal enhancement mode based on visual quality:
-- Analyze the current image quality (0-10 scale)
-- Suggest "subtle" (score >7.5), "balanced" (score 6-7.5), or "intense" (score <6)
-- Provide brief reasoning (20-30 words) for your suggestion
-- **CRITICAL**: Generate advice_combinations that ALIGN with your suggested mode intensity
-` : `
-Enhancement mode selected: **${enhancementModeForAdvice.toUpperCase()}**
-- Generate advice_combinations that ALIGN with this ${enhancementModeForAdvice} intensity level
-`}
-
-Base on the mode selected suggest optimal enhancement mode:
-- **suggestedMode**: "subtle" | "balanced" | "intense" ${enhancementMode === 'auto' ? '(REQUIRED - choose based on visual quality)' : '(can match user selection)'}
-- **confidence**: 0-1 (how confident you are in this recommendation)
-- **reasoning**: Brief explanation (20-30 words) of why this mode is optimal
-- **visualQualityScore**: 0-10 (current overall visual quality assessment)
-
-**CRITICAL for advice**: 
-- Prioritize according to the context weights above
-- Focus on the selected subcategory (${subCategory})
-- Be specific and actionable
-- **FORMAT REQUIREMENT - MANDATORY**: Structure advice as a NUMBERED LIST with line breaks between each item
-  * **EACH piece of advice MUST be on a SEPARATE LINE**
-  * **ALWAYS start each line with a number followed by period and space: "1. ", "2. ", "3. "**
-  * **Use \\n (newline character) to separate each numbered item**
-  * Give 2-4 distinct, concrete pieces of advice (quick tips)
-  * Each advice should be 1-2 sentences max
-  * **EXAMPLE FORMAT** (notice the \\n between each item):
-    "advice_quick": "1. Un éclairage plus doux permettrait de réduire les ombres marquées.\\n2. Un cadrage plus large incluant l'environnement donnerait du contexte.\\n3. Un arrière-plan neutre mettrait mieux en valeur le sujet principal."
-${language === 'fr' ? `- **IMPÉRATIF FRANÇAIS**: Utilise TOUJOURS un ton impersonnel et général. Ne t'adresse JAMAIS directement à l'utilisateur avec "vous", "essayez", "tenez", etc. Utilise des formulations comme "il est préférable de", "l'utilisation de", "un éclairage", etc.` : ''}
-
-Respond in ${language || 'English'} with a JSON object:
+**Required JSON response**:
 {
-  "theme_relevance": <number 0-10, e.g., 7.5>,
-  "technical_quality": <number 0-10, e.g., 8.0>,
-  "aesthetic_appeal": <number 0-10, e.g., 7.0>,
-  "identity_preservation": <number 0-10, e.g., 6.5>,
-  "final_score": <calculated: (theme × ${contextualWeights.theme.toFixed(2)}) + (technical × ${contextualWeights.technical.toFixed(2)}) + (aesthetic × ${contextualWeights.aesthetic.toFixed(2)}) + (preservation × ${contextualWeights.preservation.toFixed(2)})>,
-  "perceptual_similarity": <number 0-1, e.g., 0.45 - LPIPS proxy estimation>,
-  "explanation": "<detailed explanation addressing all 4 dimensions>",
-  "advice_quick": "<2-4 actionable tips, FORMATTED AS:\n1. First specific tip\n2. Second specific tip\n3. Third specific tip>",
+  "theme_relevance": <0-10>,
+  "technical_quality": <0-10>,
+  "aesthetic_appeal": <0-10>,
+  "identity_preservation": <0-10>,
+  "final_score": <calculated weighted average>,
+  "perceptual_similarity": <0-1, how different enhanced version would be>,
+  "explanation": "<brief, 2-3 sentences>",
+  "advice_quick": "1. <tip>\\n2. <tip>\\n3. <tip>",
   "advice_combinations": [
-    {
-      "aspect": "professional_background",
-      "label": "Arrière-plan Pro",
-      "description": "Remplacer l'arrière-plan par un environnement professionnel neutre pour valoriser le sujet principal",
-      "priorityWeight": 0.9,
-      "estimatedImpact": "+0.8 aesthetic, +0.4 theme",
-      "intensity": "balanced",
-      "parameters": {
-        "background_blur": "+50%",
-        "background_replacement": "partial",
-        "edge_refinement": "+25%"
-      }
-    },
-    {
-      "aspect": "studio_lighting",
-      "label": "Éclairage Studio",
-      "description": "Appliquer un éclairage de type studio pour accentuer les volumes et réduire les ombres dures",
-      "priorityWeight": 1.0,
-      "estimatedImpact": "+1.0 technical, +0.6 aesthetic",
-      "intensity": "balanced",
-      "parameters": {
-        "exposure": "+20%",
-        "contrast": "+18%",
-        "shadow_lift": "+30%"
-      }
-    },
-    {
-      "aspect": "color_enhancement",
-      "label": "Couleurs Saturées",
-      "description": "Augmenter la saturation des couleurs pour un rendu plus vibrant et moderne",
-      "priorityWeight": 0.7,
-      "estimatedImpact": "+0.9 aesthetic, +0.2 theme",
-      "intensity": "balanced",
-      "parameters": {
-        "saturation": "+25%",
-        "vibrance": "+22%",
-        "color_temperature": "+150K"
-      }
-    },
-    {
-      "aspect": "detail_sharpness",
-      "label": "Netteté Premium",
-      "description": "Affiner les détails et textures pour un rendu ultra-net de qualité professionnelle",
-      "priorityWeight": 0.8,
-      "estimatedImpact": "+1.1 technical, +0.5 aesthetic",
-      "intensity": "balanced",
-      "parameters": {
-        "sharpness": "+30%",
-        "clarity": "+20%",
-        "texture": "+25%"
-      }
-    }
+    {"aspect": "<tech_name>", "label": "<user_label>", "description": "<15-25 words>", "priorityWeight": <0-1>, "estimatedImpact": "<impact>", "intensity": "${enhancementModeForAdvice}", "parameters": {"param": "value"}},
+    <3 more distinct combinations>
   ],
-  "suggestedMode": "balanced",
-  "confidence": 0.85,
-  "reasoning": "L'image présente une qualité correcte mais manque de finesse technique et d'impact esthétique. Le mode équilibré permettra des améliorations visibles sans risquer de perdre l'identité du sujet.",
-  "visualQualityScore": 6.2
+  "suggestedMode": "subtle|balanced|intense",
+  "confidence": <0-1>,
+  "reasoning": "<20-30 words>",
+  "visualQualityScore": <0-10>
 }
 
-**EXAMPLE of properly formatted advice**:
-{
-  ...
-  "advice": "1. Pour améliorer la qualité technique, utiliser un éclairage plus doux.\n2. Réduire les ombres marquées sous le sujet avec un réflecteur.\n3. Recentrer légèrement la composition selon la règle des tiers."
-}`;
+Context: ${category}/${subCategory}. Mode: ${enhancementModeForAdvice}. Language: ${language}.`;
 
     // Check for GOOGLE_API_KEY
     const GOOGLE_API_KEY = Deno.env.get('GOOGLE_API_KEY');
@@ -804,16 +509,15 @@ Respond in ${language || 'English'} with a JSON object:
     }
     
     // Normalize the AI response with contextual weights
-    const contextData = {
+    const result = normalizeAIResponse(rawResult, {
       category,
       subCategory,
       derivatives: derivatives || [],
-      isRecoveryMode: isRecoveryMode || false,
-      isBreakthroughMode: isBreakthroughMode || false,
-      breakthroughLevel: breakthroughLevel || null,
+      isRecoveryMode: false,
+      isBreakthroughMode: false,
+      breakthroughLevel: null,
       scoringMode: scoringMode || 'faithful'
-    };
-    const result = normalizeAIResponse(rawResult, contextData);
+    });
 
     // Deduct 1 credit only for external calls (freemium users, not admin) and NOT for backfill
     if (!isInternal && !isBackfill && user && profile) {
@@ -864,7 +568,7 @@ Respond in ${language || 'English'} with a JSON object:
           .from('image_analysis_cache')
           .insert({
             image_hash: imageHash,
-            perceptual_hash: perceptualHash,
+            perceptual_hash: imageHash, // Use imageHash as perceptualHash for simplicity
             category,
             sub_category: subCategory,
             derivatives: derivatives || [],
@@ -891,76 +595,10 @@ Respond in ${language || 'English'} with a JSON object:
       // Silent fail - don't block response
     }
 
-    // Update or create enhancement series + consistency validation
-    let seriesDetected = false;
-    let adjustedForConsistency = false;
-    let finalScoreToReturn = result.final_score;
-
-    if (user && !isInternal && seriesId) {
-      const iterations = existingSeries.iterations || [];
-      const lastIteration = iterations.length > 0 ? iterations[iterations.length - 1] : null;
-
-      // Consistency validation
-      if (lastIteration && lastIteration.score) {
-        const lastScore = parseFloat(lastIteration.score);
-        const scoreDelta = Math.abs(result.final_score - lastScore);
-
-        if (scoreDelta > 0.2) {
-          const maxChange = 0.2;
-          const direction = result.final_score > lastScore ? 1 : -1;
-          finalScoreToReturn = lastScore + (direction * maxChange);
-          adjustedForConsistency = true;
-        }
-      }
-
-      // Add new iteration to series
-      iterations.push({
-        hash: imageHash,
-        perceptual_hash: perceptualHash,
-        score: finalScoreToReturn,
-        date: new Date().toISOString(),
-        image_url: null
-      });
-
-      await supabase
-        .from('enhancement_series')
-        .update({
-          iterations,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', seriesId);
-
-      seriesDetected = true;
-
-    } else if (user && !isInternal && !seriesId) {
-      const { data: newSeries } = await supabase
-        .from('enhancement_series')
-        .insert({
-          user_id: user.id,
-          original_image_hash: imageHash,
-          original_perceptual_hash: perceptualHash,
-          original_score: result.final_score,
-          locked_weights: contextualWeights,
-          locked_render_mode: 'faithful',
-          locked_intensity_mode: enhancementMode === 'auto' ? 'balanced' : enhancementMode,
-          category,
-          sub_category: subCategory,
-          derivatives: derivatives || [],
-          iterations: [{
-            hash: imageHash,
-            perceptual_hash: perceptualHash,
-            score: result.final_score,
-            date: new Date().toISOString(),
-            image_url: null
-          }]
-        })
-        .select()
-        .maybeSingle();
-
-      if (newSeries) {
-        seriesId = newSeries.id;
-      }
-    }
+    // Skip series management for CPU optimization
+    const seriesDetected = false;
+    const adjustedForConsistency = false;
+    const finalScoreToReturn = result.final_score;
     
     // Determine final mode and reasoning
     let determinedMode: 'subtle' | 'balanced' | 'intense';
@@ -991,17 +629,17 @@ Respond in ${language || 'English'} with a JSON object:
     return new Response(
       JSON.stringify({
         ...result,
-        final_score: finalScoreToReturn, // Use adjusted score if consistency check was applied
+        final_score: finalScoreToReturn,
         perceptual_similarity: result.perceptual_similarity,
         determined_mode: determinedMode,
         auto_mode_reasoning: autoModeReasoning,
         enhancement_mode_applied: determinedMode,
-        series_detected: seriesDetected, // 🎯 NEW: Flag for frontend
-        series_id: seriesId, // 🎯 NEW: Series ID
-        original_score: existingSeries?.original_score || null, // 🎯 NEW: Original score from series
-        adjusted_for_consistency: adjustedForConsistency, // 🎯 NEW: Consistency flag
-        locked_weights: lockedWeights, // 🎯 NEW: Show locked weights if applicable
-        contextualWeights: contextualWeights, // 🎯 NEW: Real weights for explanations
+        series_detected: seriesDetected,
+        series_id: seriesId,
+        original_score: null,
+        adjusted_for_consistency: adjustedForConsistency,
+        locked_weights: null,
+        contextualWeights: contextualWeights,
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
