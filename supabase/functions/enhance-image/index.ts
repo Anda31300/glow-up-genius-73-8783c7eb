@@ -372,109 +372,6 @@ serve(async (req) => {
 
     console.log('[enhance-image] Full prompt generated, length:', fullPrompt.length);
 
-    // Generate variant prompts if first iteration
-    let variantPrompts: string[] = [];
-    let generatedStrategies: any[] = [];
-    
-    if (isFirstIteration) {
-      if (precomputedStrategies && Array.isArray(precomputedStrategies) && precomputedStrategies.length === 4) {
-        console.log('[enhance-image] ✅ Using PRECOMPUTED strategies from frontend (4 recipes)');
-        
-        variantPrompts = precomputedStrategies.map((strategy: any) => {
-          if (typeof strategy === 'string') return strategy;
-          if (typeof strategy === 'object' && strategy.coherentPrompt) return strategy.coherentPrompt;
-          if (typeof strategy === 'object' && strategy.prompt) return strategy.prompt;
-          return JSON.stringify(strategy);
-        });
-        
-        generatedStrategies = precomputedStrategies.map((strategy: any, idx: number) => ({
-          strategyIndex: idx,
-          strategyName: (typeof strategy === 'object' && strategy.strategyName) 
-            ? strategy.strategyName 
-            : adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
-          improvementApproach: (typeof strategy === 'object' && strategy.improvementApproach) 
-            ? strategy.improvementApproach 
-            : (typeof strategy === 'object' && strategy.coherentPrompt)
-              ? strategy.coherentPrompt.substring(0, 120) + '...'
-              : 'Amélioration ciblée intelligente',
-          combinedAspects: Array.isArray(strategy.combinedAspects) 
-            ? strategy.combinedAspects.map((asp: any) => {
-                if (typeof asp === 'string') return asp;
-                // ✅ Préférer label/name avant aspect technique
-                return asp.label || asp.name || asp.aspect || 'enhancement';
-              })
-            : [adviceCombinations[idx]?.aspect || 'general'],
-          coherentPrompt: (typeof strategy === 'object' && strategy.coherentPrompt) 
-            ? strategy.coherentPrompt 
-            : variantPrompts[idx] || fullPrompt,
-          recipeId: (typeof strategy === 'object' && strategy.recipeId) 
-            ? strategy.recipeId 
-            : `recipe_fallback_${idx}_${Date.now()}` // 🎯 SOLUTION 2: Propager recipeId
-        }));
-      } else {
-        console.log('[enhance-image] ⚠️ No precomputed strategies, calling prepare-variant-strategies internally...');
-        try {
-          // ✅ FIX: Call prepare-variant-strategies with auth header to avoid 401 error
-          const prepareResponse = await supabase.functions.invoke('prepare-variant-strategies', {
-            headers: {
-              Authorization: authHeader || '',
-            },
-            body: {
-              historyId,
-              category: storedCategory,
-              subCategory: storedSubCategory,
-              derivatives,
-              enhancementMode,
-              scoringMode,  // ✅ PHASE 1: Passer scoringMode
-              language,
-              iterationCount  // ✅ FIX: Also pass iterationCount
-            }
-          });
-
-          if (prepareResponse.error) {
-            console.error('[enhance-image] prepare-variant-strategies error:', prepareResponse.error);
-            throw new Error('Failed to generate strategies');
-          }
-
-          const preparedData = prepareResponse.data;
-          if (preparedData && Array.isArray(preparedData.strategies) && preparedData.strategies.length === 4) {
-            console.log('[enhance-image] ✅ Generated 4 structured strategies via prepare-variant-strategies');
-            
-            variantPrompts = preparedData.strategies.map((s: any) => s.coherentPrompt);
-            generatedStrategies = preparedData.strategies.map((s: any, idx: number) => ({
-              strategyIndex: idx,
-              strategyName: s.strategyName || `Variant ${idx + 1}`,
-              improvementApproach: s.improvementApproach || s.coherentPrompt.substring(0, 120),
-              combinedAspects: Array.isArray(s.combinedAspects) 
-                ? s.combinedAspects.map((asp: any) => typeof asp === 'string' ? asp : asp.aspect)
-                : [adviceCombinations[idx]?.aspect || 'general'],
-              coherentPrompt: s.coherentPrompt
-            }));
-          } else {
-            throw new Error('Invalid response from prepare-variant-strategies');
-          }
-        } catch (error) {
-          console.error('[enhance-image] ❌ Failed to call prepare-variant-strategies, using ultimate fallback');
-          // Ultimate fallback: synthesize multi-aspect strategies manually
-          const fallbackAxes = ['Background/Composition', 'Lighting/Contrast', 'Colors/Saturation', 'Details/Sharpness'];
-          variantPrompts = fallbackAxes.map((axis, idx) => {
-            const aspects = adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean);
-            return `${fullPrompt}\n\nFOCUS PRIMARY (70%): ${axis}\nASPECTS SECONDAIRES (30%): ${aspects.join(', ')}`;
-          });
-          
-          generatedStrategies = variantPrompts.map((prompt, idx) => ({
-            strategyIndex: idx,
-            strategyName: fallbackAxes[idx],
-            improvementApproach: `Focus ${fallbackAxes[idx]} avec aspects secondaires`,
-            combinedAspects: adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean).slice(0, 3),
-            coherentPrompt: prompt
-          }));
-          
-          console.log('[enhance-image] ⚠️ Using synthesized multi-aspect fallback strategies');
-        }
-      }
-    }
-
     // Helper function to generate single image with controlled retry logic (NO RECURSION)
     const generateSingleImageWithPrompt = async (
       model: string,
@@ -576,8 +473,11 @@ serve(async (req) => {
     // ========================================
     // 🎯 ASYNC MODE: Return immediately and process in background
     // ========================================
-    if (asyncMode) {
-      console.log('[enhance-image] 🚀 Async mode enabled - returning immediately');
+    // FORCE ASYNC MODE ON to avoid CPU timeout (plan gratuit has 10s limit)
+    const forceAsyncMode = true;
+
+    if (asyncMode || forceAsyncMode) {
+      console.log('[enhance-image] 🚀 Async mode enabled - returning immediately to avoid CPU timeout');
 
       // Start background processing using EdgeRuntime.waitUntil
       const backgroundTask = (async () => {
@@ -588,7 +488,112 @@ serve(async (req) => {
         const enhancedImages: { imageUrl: string; model: string; name: string }[] = [];
 
         try {
-          // Generate images sequentially (same logic as SSE mode)
+          // ========================================
+          // STEP 1: Generate strategies if first iteration (MOVED HERE to avoid CPU timeout)
+          // ========================================
+          let variantPrompts: string[] = [];
+          let generatedStrategies: any[] = [];
+
+          if (isFirstIteration) {
+            if (precomputedStrategies && Array.isArray(precomputedStrategies) && precomputedStrategies.length === 4) {
+              console.log('[Background] ✅ Using PRECOMPUTED strategies from frontend (4 recipes)');
+
+              variantPrompts = precomputedStrategies.map((strategy: any) => {
+                if (typeof strategy === 'string') return strategy;
+                if (typeof strategy === 'object' && strategy.coherentPrompt) return strategy.coherentPrompt;
+                if (typeof strategy === 'object' && strategy.prompt) return strategy.prompt;
+                return JSON.stringify(strategy);
+              });
+
+              generatedStrategies = precomputedStrategies.map((strategy: any, idx: number) => ({
+                strategyIndex: idx,
+                strategyName: (typeof strategy === 'object' && strategy.strategyName)
+                  ? strategy.strategyName
+                  : adviceCombinations[idx]?.label || `Variant ${idx + 1}`,
+                improvementApproach: (typeof strategy === 'object' && strategy.improvementApproach)
+                  ? strategy.improvementApproach
+                  : (typeof strategy === 'object' && strategy.coherentPrompt)
+                    ? strategy.coherentPrompt.substring(0, 120) + '...'
+                    : 'Amélioration ciblée intelligente',
+                combinedAspects: Array.isArray(strategy.combinedAspects)
+                  ? strategy.combinedAspects.map((asp: any) => {
+                      if (typeof asp === 'string') return asp;
+                      return asp.label || asp.name || asp.aspect || 'enhancement';
+                    })
+                  : [adviceCombinations[idx]?.aspect || 'general'],
+                coherentPrompt: (typeof strategy === 'object' && strategy.coherentPrompt)
+                  ? strategy.coherentPrompt
+                  : variantPrompts[idx] || fullPrompt,
+                recipeId: (typeof strategy === 'object' && strategy.recipeId)
+                  ? strategy.recipeId
+                  : `recipe_fallback_${idx}_${Date.now()}`
+              }));
+            } else {
+              console.log('[Background] ⚠️ No precomputed strategies, calling prepare-variant-strategies...');
+              try {
+                const prepareResponse = await supabase.functions.invoke('prepare-variant-strategies', {
+                  headers: {
+                    Authorization: userJWT || '',
+                  },
+                  body: {
+                    historyId,
+                    category: storedCategory,
+                    subCategory: storedSubCategory,
+                    derivatives,
+                    enhancementMode,
+                    scoringMode,
+                    language,
+                    iterationCount
+                  }
+                });
+
+                if (prepareResponse.error) {
+                  console.error('[Background] prepare-variant-strategies error:', prepareResponse.error);
+                  throw new Error('Failed to generate strategies');
+                }
+
+                const preparedData = prepareResponse.data;
+                if (preparedData && Array.isArray(preparedData.strategies) && preparedData.strategies.length === 4) {
+                  console.log('[Background] ✅ Generated 4 structured strategies');
+
+                  variantPrompts = preparedData.strategies.map((s: any) => s.coherentPrompt);
+                  generatedStrategies = preparedData.strategies.map((s: any, idx: number) => ({
+                    strategyIndex: idx,
+                    strategyName: s.strategyName || `Variant ${idx + 1}`,
+                    improvementApproach: s.improvementApproach || s.coherentPrompt.substring(0, 120),
+                    combinedAspects: Array.isArray(s.combinedAspects)
+                      ? s.combinedAspects.map((asp: any) => typeof asp === 'string' ? asp : asp.aspect)
+                      : [adviceCombinations[idx]?.aspect || 'general'],
+                    coherentPrompt: s.coherentPrompt,
+                    recipeId: s.recipeId
+                  }));
+                } else {
+                  throw new Error('Invalid response from prepare-variant-strategies');
+                }
+              } catch (error) {
+                console.error('[Background] ❌ Failed to call prepare-variant-strategies, using fallback');
+                const fallbackAxes = ['Background/Composition', 'Lighting/Contrast', 'Colors/Saturation', 'Details/Sharpness'];
+                variantPrompts = fallbackAxes.map((axis, idx) => {
+                  const aspects = adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean);
+                  return `${fullPrompt}\n\nFOCUS PRIMARY (70%): ${axis}\nASPECTS SECONDAIRES (30%): ${aspects.join(', ')}`;
+                });
+
+                generatedStrategies = variantPrompts.map((prompt, idx) => ({
+                  strategyIndex: idx,
+                  strategyName: fallbackAxes[idx],
+                  improvementApproach: `Focus ${fallbackAxes[idx]} avec aspects secondaires`,
+                  combinedAspects: adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean).slice(0, 3),
+                  coherentPrompt: prompt
+                }));
+
+                console.log('[Background] ⚠️ Using synthesized fallback strategies');
+              }
+            }
+          }
+
+          // ========================================
+          // STEP 2: Generate images sequentially
+          // ========================================
           if (isFirstIteration && variantPrompts.length > 0) {
             console.log('[Background] Generating 4 images sequentially...');
 
