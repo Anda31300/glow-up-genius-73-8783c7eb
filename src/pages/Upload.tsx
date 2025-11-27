@@ -507,46 +507,15 @@ const Upload = () => {
       setStep('result');
       toast.success(t('upload.success.analysisComplete'));
       
-      // 🎯 Generate strategies AFTER showing result (non-blocking)
+      // ✅ CRITICAL FIX: SKIP prepare-variant-strategies to avoid CPU timeout
+      // Backend enhance-image will use fast fallback strategies automatically
+      // This eliminates the 10+ second Gemini call causing CPU_TIME_EXCEEDED on free plan
       setLoadingStrategies(true);
       try {
-        console.log('[Upload] 🎨 Calling prepare-variant-strategies (non-blocking)...');
-        
-        // Wrap prepare-variant-strategies with 25s timeout
-        const strategiesPromise = supabase.functions.invoke('prepare-variant-strategies', {
-          body: {
-            historyId,
-            category: cat,
-            subCategory: subCat,
-            derivatives: derivs,
-            enhancementMode: data.determined_mode || mode,
-            scoringMode: 'faithful',
-            language
-          }
-        });
-        
-        const strategiesTimeout = new Promise<never>((_, reject) => 
-          setTimeout(() => reject(new Error('STRATEGIES_TIMEOUT')), 25000)
-        );
-        
-        const { data: strategiesData, error: strategiesError } = await Promise.race([
-          strategiesPromise,
-          strategiesTimeout
-        ]) as any;
-        
-        // Handle 402 Payment Required for strategies
-        if (strategiesError || (strategiesData?.ok === false && strategiesData?.status === 402)) {
-          console.warn('[Upload] 💳 Lovable AI credits exhausted for strategies (non-critical)');
-          setDynamicStrategies([]);
-        } else if (!strategiesError && strategiesData?.strategies) {
-          console.log('[Upload] ✅ Received dynamic strategies:', strategiesData.strategies);
-          setDynamicStrategies(strategiesData.strategies);
-        } else {
-          console.warn('[Upload] Failed to generate strategies, fallback to adviceCombinations');
-          setDynamicStrategies([]);
-        }
+        console.log('[Upload] 🚀 Skipping prepare-variant-strategies (CPU timeout fix) - backend will use fallback strategies');
+        setDynamicStrategies([]); // Backend will handle strategies
       } catch (stratErr: any) {
-        console.warn('[Upload] Strategy generation failed (non-critical):', stratErr.message);
+        console.warn('[Upload] Strategy setup:', stratErr.message);
         setDynamicStrategies([]);
       } finally {
         setLoadingStrategies(false);

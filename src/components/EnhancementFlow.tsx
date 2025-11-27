@@ -250,68 +250,23 @@ export const EnhancementFlow = ({
         return;
       }
       
-      // 🎯 PRIORITÉ 2: Appeler prepare-variant-strategies si pas de stratégies pré-calculées
+      // ✅ CRITICAL FIX: SKIP prepare-variant-strategies to avoid CPU timeout
+      // Backend enhance-image will use fast fallback strategies automatically
       const prepareStrategies = async () => {
         try {
-          console.log('[EnhancementFlow] Calling prepare-variant-strategies...');
-          // 🎯 FIX: Send correct mode (including 'auto' if applicable)
-          const modeToSend = initialEnhancementMode || enhancementMode || 'auto';
-          console.log('[EnhancementFlow] Sending mode to prepare-variant-strategies:', modeToSend);
-          
-          const { data, error } = await supabase.functions.invoke('prepare-variant-strategies', {
-            body: {
-              historyId,
-              category,
-              subCategory,
-              derivatives: derivatives || [],
-              enhancementMode: modeToSend,
-              scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
-              language
-            }
-          });
-
-          if (error) {
-            console.error('[EnhancementFlow] prepare-variant-strategies error:', error);
-            // Fallback to adviceCombinations mapping
-            if (adviceCombinations && adviceCombinations.length > 0) {
-              console.log('[EnhancementFlow] Fallback: mapping adviceCombinations to UI format');
-              const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
-                strategyIndex: idx + 1,
-                strategyName: combo.label || `Combinaison ${idx + 1}`,
-                improvementApproach: combo.description || 'Amélioration ciblée',
-                combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-                coherentPrompt: combo.description || ''
-              }));
-              setCurrentStrategies(mappedStrategies);
-            }
-            return;
-          }
-
-          if (data?.strategies) {
-            console.log('[EnhancementFlow] ✅ Received 4 precomputed strategies');
-            setCurrentStrategies(data.strategies);
-            
-            // 🎯 Store AUTO mode info if present
-            if (data.chosenMode && data.autoModeReasoning) {
-              console.log('[EnhancementFlow] AUTO mode detected:', data.chosenMode);
-              setAutoModeInfo({
-                chosenMode: data.chosenMode,
-                reasoning: data.autoModeReasoning
-              });
-            }
-          } else {
-            console.warn('[EnhancementFlow] No strategies in response');
-            // Fallback
-            if (adviceCombinations && adviceCombinations.length > 0) {
-              const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
-                strategyIndex: idx + 1,
-                strategyName: combo.label || `Combinaison ${idx + 1}`,
-                improvementApproach: combo.description || 'Amélioration ciblée',
-                combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-                coherentPrompt: combo.description || ''
-              }));
-              setCurrentStrategies(mappedStrategies);
-            }
+          console.log('[EnhancementFlow] 🚀 Skipping prepare-variant-strategies (CPU timeout fix) - backend will use fallback');
+          // Don't call prepare-variant-strategies - backend handles it with fast fallback
+          // Map adviceCombinations for UI display only
+          if (adviceCombinations && adviceCombinations.length > 0) {
+            console.log('[EnhancementFlow] Mapping adviceCombinations for UI display');
+            const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
+              strategyIndex: idx + 1,
+              strategyName: combo.label || `Combinaison ${idx + 1}`,
+              improvementApproach: combo.description || 'Amélioration ciblée',
+              combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
+              coherentPrompt: combo.description || ''
+            }));
+            setCurrentStrategies(mappedStrategies);
           }
         } catch (err) {
           console.error('[EnhancementFlow] Failed to prepare strategies:', err);
@@ -639,49 +594,12 @@ export const EnhancementFlow = ({
         }
       }
 
-      // 🎯 FIX RACE CONDITION: Si première itération et pas de stratégies, les charger de manière synchrone
+      // ✅ CRITICAL FIX: SKIP prepare-variant-strategies to avoid CPU timeout
+      // Backend will use fast fallback strategies (Background/Composition, Lighting/Contrast, etc.)
+      // This eliminates the 10+ second Gemini call that was causing CPU_TIME_EXCEEDED
       if (isFirstIteration && currentStrategies.length !== 4 && historyId) {
-        console.log('[EnhancementFlow] ⚠️ Race condition detected - fetching strategies synchronously before enhance-image');
-        try {
-          const modeToSend = initialEnhancementMode || enhancementMode || activeMode || 'auto';
-          const { data, error } = await supabase.functions.invoke('prepare-variant-strategies', {
-            body: {
-              historyId,
-              category,
-              subCategory,
-              derivatives: derivatives || [],
-              enhancementMode: modeToSend,
-              scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
-              language
-            }
-          });
-
-          if (!error && data?.strategies && data.strategies.length === 4) {
-            console.log('[EnhancementFlow] ✅ Synchronously loaded 4 strategies before enhance-image');
-            setCurrentStrategies(data.strategies);
-            
-            if (data.chosenMode && data.autoModeReasoning) {
-              setAutoModeInfo({
-                chosenMode: data.chosenMode,
-                reasoning: data.autoModeReasoning
-              });
-            }
-          } else {
-            console.warn('[EnhancementFlow] ⚠️ Synchronous strategy fetch failed, using adviceCombinations fallback');
-            if (adviceCombinations && adviceCombinations.length > 0) {
-              const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
-                strategyIndex: idx + 1,
-                strategyName: combo.label || `Combinaison ${idx + 1}`,
-                improvementApproach: combo.description || 'Amélioration ciblée',
-                combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-                coherentPrompt: combo.description || ''
-              }));
-              setCurrentStrategies(mappedStrategies);
-            }
-          }
-        } catch (error) {
-          console.error('[EnhancementFlow] Synchronous strategy fetch error:', error);
-        }
+        console.log('[EnhancementFlow] 🚀 Skipping prepare-variant-strategies (CPU timeout fix) - backend will use fallback strategies');
+        // Don't set precomputedStrategies - let backend use fast fallback
       }
 
       const { data: { session } } = await supabase.auth.getSession();
