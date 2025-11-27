@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // ========================================
-// CORS HEADERS (INLINE - NO EXTERNAL DEPS)
+// CORS HEADERS (PRIORITY)
 // ========================================
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -23,7 +23,7 @@ async function computeImageHash(base64Image: string): Promise<string> {
 }
 
 // ========================================
-// MINIMAL WEIGHTS (INLINE - NO EXTERNAL MATRIX)
+// MINIMAL WEIGHTS (INLINE)
 // ========================================
 interface Weights {
   theme: number;
@@ -33,7 +33,6 @@ interface Weights {
 }
 
 function getSimpleWeights(category: string, subCategory: string): Weights {
-  // Ultra-simple fallback weights for speed
   return {
     theme: 0.25,
     technical: 0.25,
@@ -50,7 +49,7 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     const num = parseFloat(val);
     if (!Number.isFinite(num)) return 5.0;
     const clamped = Math.max(0, Math.min(10, num));
-    return Math.round(clamped * 2) / 2; // Round to 0.5
+    return Math.round(clamped * 2) / 2;
   };
 
   const theme = clamp(rawResult.theme_relevance ?? rawResult.pertinence_thematique ?? 5);
@@ -84,7 +83,45 @@ function normalizeScores(rawResult: any, weights: Weights): any {
 }
 
 // ========================================
-// REPLICATE API CALL (LLAMA 3.2 VISION)
+// ROBUST JSON EXTRACTION (LLAMA CLEANUP)
+// ========================================
+function extractJSON(text: string): any {
+  // Try direct parse first
+  try {
+    return JSON.parse(text.trim());
+  } catch {
+    // Llama often wraps JSON in markdown or explanations
+    // Extract everything between first { and last }
+    const firstBrace = text.indexOf('{');
+    const lastBrace = text.lastIndexOf('}');
+
+    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+      const jsonStr = text.substring(firstBrace, lastBrace + 1);
+      try {
+        return JSON.parse(jsonStr);
+      } catch {
+        // Still failed, try removing markdown code blocks
+        const cleaned = text
+          .replace(/```json\s*/g, '')
+          .replace(/```\s*/g, '')
+          .trim();
+
+        const firstBrace2 = cleaned.indexOf('{');
+        const lastBrace2 = cleaned.lastIndexOf('}');
+
+        if (firstBrace2 !== -1 && lastBrace2 !== -1) {
+          return JSON.parse(cleaned.substring(firstBrace2, lastBrace2 + 1));
+        }
+      }
+    }
+
+    // Ultimate fallback
+    throw new Error('Could not extract valid JSON from response');
+  }
+}
+
+// ========================================
+// REPLICATE API WITH POLLING
 // ========================================
 async function callReplicateVision(prompt: string, imageBase64: string): Promise<string> {
   const REPLICATE_API_TOKEN = Deno.env.get('REPLICATE_API_TOKEN');
@@ -92,26 +129,27 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
     throw new Error('REPLICATE_API_TOKEN not configured');
   }
 
+  console.log('[Replicate] Starting vision analysis...');
+
   // Ensure proper data URI format
   const dataUri = imageBase64.startsWith('data:')
     ? imageBase64
     : `data:image/jpeg;base64,${imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64}`;
 
-  // Step 1: Create prediction
+  // Create prediction
   const createResponse = await fetch(
     'https://api.replicate.com/v1/predictions',
     {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'wait=29' // Wait up to 29 seconds for completion
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        version: 'ad8d21a6c0a7b16bdb6b4880312e021578e8839a9a2ce9e4c4f64b0e63bc6274', // Llama 3.2 11B Vision
+        version: 'ad8d21a6c0a7b16bdb6b4880312e021578e8839a9a2ce9e4c4f64b0e63bc6274',
         input: {
           image: dataUri,
-          prompt: prompt,
+          prompt: `${prompt}\n\nIMPORTANT: Return ONLY valid JSON. Do not write explanations before or after the JSON.`,
           max_tokens: 2048,
           temperature: 0
         }
@@ -121,25 +159,30 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
 
   if (!createResponse.ok) {
     const errorText = await createResponse.text();
+    console.error('[Replicate] Create error:', errorText);
     throw new Error(`Replicate API error: ${createResponse.status} - ${errorText}`);
   }
 
   let prediction = await createResponse.json();
+  console.log('[Replicate] Prediction created:', prediction.id, 'Status:', prediction.status);
 
-  // Step 2: Poll for completion (if not already completed)
-  const maxAttempts = 15; // 30 seconds total (2s per attempt)
+  // Polling loop
+  const maxAttempts = 30; // 30 seconds max
   let attempts = 0;
 
-  while (prediction.status !== 'succeeded' && prediction.status !== 'failed' && attempts < maxAttempts) {
-    if (prediction.status === 'failed') {
-      throw new Error(`Replicate prediction failed: ${prediction.error || 'Unknown error'}`);
-    }
+  while (
+    prediction.status !== 'succeeded' &&
+    prediction.status !== 'failed' &&
+    prediction.status !== 'canceled' &&
+    attempts < maxAttempts
+  ) {
+    console.log(`[Replicate] Polling attempt ${attempts + 1}/${maxAttempts}, status: ${prediction.status}`);
 
-    // Wait 2 seconds before polling
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    // Wait 1 second
+    await new Promise(resolve => setTimeout(resolve, 1000));
     attempts++;
 
-    // Poll prediction status
+    // Poll status
     const pollResponse = await fetch(prediction.urls.get, {
       headers: {
         'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
@@ -148,34 +191,40 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
     });
 
     if (!pollResponse.ok) {
+      console.error('[Replicate] Polling error:', pollResponse.status);
       throw new Error(`Replicate polling error: ${pollResponse.status}`);
     }
 
     prediction = await pollResponse.json();
   }
 
-  if (prediction.status === 'failed') {
-    throw new Error(`Replicate prediction failed: ${prediction.error || 'Unknown error'}`);
+  // Check final status
+  if (prediction.status === 'failed' || prediction.status === 'canceled') {
+    console.error('[Replicate] Prediction failed:', prediction.error);
+    throw new Error(`Replicate prediction ${prediction.status}: ${prediction.error || 'Unknown error'}`);
   }
 
   if (prediction.status !== 'succeeded') {
-    throw new Error('Replicate prediction timeout after 30 seconds');
+    console.error('[Replicate] Timeout after', attempts, 'attempts');
+    throw new Error(`Replicate prediction timeout after ${attempts} seconds`);
   }
 
-  // Step 3: Extract text from output
-  const output = prediction.output;
+  console.log('[Replicate] Prediction succeeded');
 
+  // Extract output
+  const output = prediction.output;
   if (!output) {
     throw new Error('No output from Replicate');
   }
 
-  // Llama 3.2 returns an array of strings, join them
+  // Llama 3.2 returns array of strings
   const text = Array.isArray(output) ? output.join('') : String(output);
 
   if (!text) {
     throw new Error('Empty response from Replicate');
   }
 
+  console.log('[Replicate] Response received, length:', text.length);
   return text;
 }
 
@@ -183,12 +232,14 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
 // MAIN HANDLER
 // ========================================
 serve(async (req) => {
-  // Handle CORS preflight
+  // PRIORITY: Handle CORS preflight immediately
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: CORS_HEADERS });
+    console.log('[CORS] Preflight request handled');
+    return new Response('ok', { headers: CORS_HEADERS, status: 200 });
   }
 
   const startTime = Date.now();
+  console.log('[Request] Starting analysis request');
 
   try {
     // Parse request body
@@ -203,8 +254,11 @@ serve(async (req) => {
       scoringMode
     } = await req.json();
 
+    console.log('[Request] Parsed:', { category, subCategory, language, variantIndex, iterationCount });
+
     // Validate required fields
     if (!imageBase64 || !category || !subCategory) {
+      console.error('[Validation] Missing required fields');
       return new Response(
         JSON.stringify({ error: 'Missing required fields: imageBase64, category, subCategory' }),
         { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
@@ -229,6 +283,7 @@ serve(async (req) => {
       const { data: { user: authUser }, error: userError } = await supabase.auth.getUser(token);
 
       if (userError || !authUser) {
+        console.error('[Auth] Authentication failed');
         return new Response(
           JSON.stringify({ error: 'Authentication failed' }),
           { status: 401, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
@@ -236,6 +291,7 @@ serve(async (req) => {
       }
 
       user = authUser;
+      console.log('[Auth] User authenticated:', user.id);
 
       // Get profile
       const { data: profileData } = await supabase
@@ -245,6 +301,7 @@ serve(async (req) => {
         .single();
 
       if (!profileData) {
+        console.error('[Auth] Profile not found');
         return new Response(
           JSON.stringify({ error: 'User profile not found' }),
           { status: 404, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
@@ -252,10 +309,12 @@ serve(async (req) => {
       }
 
       profile = profileData;
+      console.log('[Auth] Profile loaded, credits:', profile.credits);
     }
 
     // Compute image hash
     const imageHash = await computeImageHash(imageBase64);
+    console.log('[Cache] Image hash:', imageHash.substring(0, 16) + '...');
 
     // Check cache
     const { data: cachedAnalysis } = await supabase
@@ -277,6 +336,7 @@ serve(async (req) => {
         cachedAnalysis.identity_preservation !== null;
 
       if (hasComplete4Factors) {
+        console.log('[Cache] HIT - Returning cached analysis');
         const weights = getSimpleWeights(category, subCategory);
         const normalized = normalizeScores(cachedAnalysis, weights);
         return new Response(
@@ -287,6 +347,7 @@ serve(async (req) => {
     }
 
     const isBackfill = cachedAnalysis !== null;
+    console.log('[Cache] MISS - Will analyze image');
 
     // Credit check (external calls only)
     if (!isInternal && !isBackfill && user && profile) {
@@ -299,6 +360,7 @@ serve(async (req) => {
       const isFreemium = profile.subscription_status === 'freemium';
 
       if (!isAdmin && isFreemium && profile.credits < 1) {
+        console.error('[Credits] Insufficient credits:', profile.credits);
         return new Response(
           JSON.stringify({
             error: `Insufficient credits. You have ${profile.credits} credits remaining.`,
@@ -309,7 +371,7 @@ serve(async (req) => {
       }
     }
 
-    // Build ultra-minimal prompt
+    // Build prompt
     const weights = getSimpleWeights(category, subCategory);
     const prompt = `Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 
@@ -340,42 +402,37 @@ serve(async (req) => {
 
 Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
 
-    // Call Replicate (Llama 3.2 Vision) directly
+    console.log('[AI] Calling Replicate API...');
+
+    // Call Replicate with polling
     const aiResponseText = await callReplicateVision(prompt, imageBase64);
 
-    // Parse JSON response
+    console.log('[AI] Response received, parsing JSON...');
+
+    // Parse JSON with robust extraction
     let rawResult;
     try {
-      const sanitized = aiResponseText
-        .replace(/```json\s*/g, '')
-        .replace(/```\s*/g, '')
-        .trim();
-      rawResult = JSON.parse(sanitized);
-    } catch {
-      // Fallback: extract JSON from response
-      const jsonMatch = aiResponseText.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const sanitized = jsonMatch[0]
-          .replace(/```json\s*/g, '')
-          .replace(/```\s*/g, '')
-          .trim();
-        rawResult = JSON.parse(sanitized);
-      } else {
-        // Ultimate fallback
-        rawResult = {
-          theme_relevance: 5.0,
-          technical_quality: 5.0,
-          aesthetic_appeal: 5.0,
-          identity_preservation: 5.0,
-          explanation: "Unable to analyze image properly",
-          advice_quick: "Retry analysis",
-          reasoning: "JSON parsing failed"
-        };
-      }
+      rawResult = extractJSON(aiResponseText);
+      console.log('[AI] JSON parsed successfully');
+    } catch (parseError) {
+      console.error('[AI] JSON parsing failed:', parseError);
+      console.error('[AI] Raw response:', aiResponseText.substring(0, 500));
+
+      // Ultimate fallback
+      rawResult = {
+        theme_relevance: 5.0,
+        technical_quality: 5.0,
+        aesthetic_appeal: 5.0,
+        identity_preservation: 5.0,
+        explanation: "Unable to analyze image properly",
+        advice_quick: "Retry analysis",
+        reasoning: "JSON parsing failed"
+      };
     }
 
     // Normalize scores
     const result = normalizeScores(rawResult, weights);
+    console.log('[Processing] Scores normalized, final score:', result.final_score);
 
     // Deduct credit (external, non-backfill only)
     if (!isInternal && !isBackfill && user && profile) {
@@ -388,6 +445,7 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
       const isFreemium = profile.subscription_status === 'freemium';
 
       if (!isAdmin && isFreemium) {
+        console.log('[Credits] Deducting 1 credit from user');
         await supabase
           .from('profiles')
           .update({ credits: profile.credits - 1 })
@@ -398,6 +456,7 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
     // Cache result
     try {
       if (isBackfill) {
+        console.log('[Cache] Updating existing cache entry');
         await supabase
           .from('image_analysis_cache')
           .update({
@@ -417,6 +476,7 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
           })
           .eq('id', cachedAnalysis.id);
       } else {
+        console.log('[Cache] Creating new cache entry');
         await supabase
           .from('image_analysis_cache')
           .insert({
@@ -443,11 +503,14 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
             iteration_count: iterationCount || 0
           });
       }
-    } catch {
+      console.log('[Cache] Cache operation successful');
+    } catch (cacheError) {
+      console.error('[Cache] Cache operation failed:', cacheError);
       // Silent fail - don't block response
     }
 
     const executionTime = Date.now() - startTime;
+    console.log('[Request] Completed successfully in', executionTime, 'ms');
 
     return new Response(
       JSON.stringify({
@@ -461,6 +524,10 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
 
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Internal server error';
+    const executionTime = Date.now() - startTime;
+
+    console.error('[Error] Request failed after', executionTime, 'ms:', errorMessage);
+    console.error('[Error] Stack:', error instanceof Error ? error.stack : 'No stack trace');
 
     return new Response(
       JSON.stringify({
