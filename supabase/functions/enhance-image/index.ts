@@ -1,6 +1,7 @@
 // 🔧 OPERATIONAL LOG - Enhanced with intelligent fallback 2025-01-09 16:00 UTC
 // Personal Gemini API → Lovable AI Gateway fallback for image generation
 // 🔄 DEPLOY TIMESTAMP: 1763914367 - CRITICAL FIX: Auth header forwarding to prepare-variant-strategies
+// ⚡ PERFORMANCE: Static imports for CPU optimization
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
@@ -11,6 +12,7 @@ import { generateTargetedImprovementPrompts, generateReinforcementPrompts } from
 import { deductCreditsAtomic } from "../_shared/creditManager.ts";
 import { validateIterationCount, validateEnhancementMode, validateScoringMode } from "../_shared/inputValidation.ts";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+import { callGeminiImageGeneration } from "../_shared/googleAIClient.ts";
 
 // Type declaration for EdgeRuntime
 declare const EdgeRuntime: {
@@ -505,9 +507,7 @@ serve(async (req) => {
           const operationId = `${historyId}_${attemptNumber}_${Date.now()}`;
           console.log(`[Attempt ${attemptNumber}] Operation ID: ${operationId}`);
 
-          // Call Google Gemini image generation with adaptive mode
-          const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
-
+          // Call Google Gemini image generation with adaptive mode (static import for performance)
           // 🎯 Pass enhancement mode for adaptive prompt_strength
           const generatedImageUrl = await callGeminiImageGeneration(prompt, imageDataUrl, {
             mode: enhancementMode as 'subtle' | 'balanced' | 'intense'

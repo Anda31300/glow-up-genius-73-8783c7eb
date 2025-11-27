@@ -1,9 +1,11 @@
 // 🔄 DEPLOY TIMESTAMP: 1763914367 - CRITICAL FIX: Matrix validation + auth support
+// ⚡ PERFORMANCE: Static imports for CPU optimization
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, type RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+import { callGeminiText } from "../_shared/googleAIClient.ts";
 
 // ✅ ISSUE #8 FIX: Define iteration limits as named constants
 const MAX_ITERATIONS = 2; // 0-indexed: allows iterations 0, 1, 2 (total of 3)
@@ -492,60 +494,6 @@ Si un aspect n'est pas listé ci-dessus, utilisez: P:0.25, A:0.25, T:0.25, Th:0.
 
 ---
 
-## ⚠️ EXAMPLES - GOOD vs BAD Strategies
-
-### ❌ BAD EXAMPLE (TOO VAGUE):
-{
-  "strategyName": "Éclairage Dramatique",
-  "combinedAspects": ["lighting_adjustment", "color_adjustment"],
-  "coherentPrompt": "Améliore l'éclairage et les couleurs pour un rendu dramatique."
-}
-**PROBLEM**: No specific instructions, NanoBanana won't know WHAT to do!
-
-### ✅ GOOD EXAMPLE (ULTRA-SPECIFIC - ${recipeIntensityMode.toUpperCase()} MODE):
-{
-  "strategyName": "${recipeIntensityMode === 'intense' ? 'Transformation Golden Hour Cinématique' : recipeIntensityMode === 'balanced' ? 'Optimisation Lumière Naturelle Vibrante' : 'Correction Douce Exposition Équilibrée'}",
-  "combinedAspects": [
-    {
-      "aspect": "lighting_adjustment",
-      "specificInstruction": "${recipeIntensityMode === 'intense' 
-        ? 'Transformer éclairage de midi → golden hour sunset avec ciel rose/orange et rayons horizontaux dorés' 
-        : recipeIntensityMode === 'balanced' 
-          ? 'Optimiser éclairage naturel : rehausser luminosité générale +30%, adoucir ombres dures -40%, ajouter fill light subtil' 
-          : 'Correction exposition légère +12%, réduction douce ombres sous-exposées, balance des blancs naturelle'}",
-      "intensity": "${recipeIntensityMode === 'intense' ? '85%' : recipeIntensityMode === 'balanced' ? '55%' : '25%'}",
-      "visualEffect": "${recipeIntensityMode === 'intense' 
-        ? 'Atmosphère chaude dramatique, ombres longues orientées, halo doré' 
-        : recipeIntensityMode === 'balanced' 
-          ? 'Luminosité optimale, ombres douces mais présentes, ambiance naturelle améliorée' 
-          : 'Exposition équilibrée, détails préservés, aspect naturel raffiné'}"
-    },
-    {
-      "aspect": "color_adjustment",
-      "specificInstruction": "${recipeIntensityMode === 'intense' 
-        ? 'Saturation massive tons chauds +45%, boost oranges/roses, contraste chaud/froid +35%' 
-        : recipeIntensityMode === 'balanced' 
-          ? 'Saturation couleurs +25%, rendre bleus plus turquoise, verts plus lush, tons chair plus chauds, pas de color grading radical' 
-          : 'Correction saturation douce +10%, ajustement balance couleurs naturelles, tons chair naturels'}",
-      "intensity": "${recipeIntensityMode === 'intense' ? '80%' : recipeIntensityMode === 'balanced' ? '50%' : '20%'}",
-      "visualEffect": "${recipeIntensityMode === 'intense' 
-        ? 'Palette estivale hyperréaliste, contrastes chromatiques saisissants' 
-        : recipeIntensityMode === 'balanced' 
-          ? 'Couleurs vibrantes mais naturelles, palette équilibrée, pas de sur-saturation' 
-          : 'Couleurs fidèles avec légère amélioration, rendu naturel'}"
-    }
-  ],
-  "coherentPrompt": "${recipeIntensityMode === 'intense' 
-    ? 'Transforme cette photo de midi en une scène de golden hour cinématique : change l\'éclairage brutal vers un coucher de soleil avec ciel rose/orange et rayons dorés horizontaux (85% intensity). Sature massivement les tons chauds (+45%), booste les oranges/roses du ciel, crée des contrastes chauds/froids prononcés (+35%) pour une palette estivale hyperréaliste. Ajoute un léger ajustement d\'angle facial si ça améliore la composition. Préserve l\'identité du sujet mais privilégie l\'impact visuel maximal.' 
-    : recipeIntensityMode === 'balanced' 
-      ? 'Optimise l\'éclairage naturel sans changer l\'heure de la journée : rehausse la luminosité générale (+30%), adoucit les ombres dures (-40%), ajoute un fill light subtil (55% intensity). Sature les couleurs significativement (+25%) - rends les bleus plus turquoise, les verts plus lush, les tons chair plus chauds, mais garde une palette réaliste sans color grading radical (50% intensity). Préserve tous les éléments géométriques (posture, angle, cadrage identiques). Résultat : image vibrante, naturelle, professionnelle.' 
-      : 'Applique une correction douce d\'exposition (+12%) et réduis légèrement les ombres sous-exposées pour équilibrer la lumière (25% intensity). Ajuste la saturation des couleurs de manière subtile (+10%) pour améliorer les tons naturels sans sur-saturation (20% intensity). Préserve strictement tous les éléments géométriques et l\'atmosphère générale. Résultat : image techniquement corrigée, aspect naturel raffiné.'}"
-}
-
-**THIS is what NanoBanana needs: EXACT transformations, percentages, and visual targets!**
-
----
-
 ## 📋 OUTPUT FORMAT
 
 Respond with a JSON object:
@@ -853,12 +801,10 @@ ${recipeIntensityMode === 'subtle' ? `
     const finalSystemPrompt = promptGenSystemPrompt;
 
     console.log('[prepare-variant-strategies] Calling Google AI to generate strategies...');
-    
-    // Call Google AI directly
-    const { callGeminiText } = await import('../_shared/googleAIClient.ts');
-    
+
+    // Call Google AI directly (static import for performance)
     const userPrompt = `Generate 4 distinct, intelligent enhancement strategies based on the advice combinations and context provided. Make sure each is tailored to the ${recipeIntensityMode} mode and produces visually different results.`;
-    
+
     let aiResponseText: string;
     try {
       aiResponseText = await callGeminiText(finalSystemPrompt, userPrompt, { temperature: 0.7 });
