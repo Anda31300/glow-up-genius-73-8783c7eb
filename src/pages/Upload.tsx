@@ -8,7 +8,6 @@ import { ScoringModeToggle } from "@/components/ScoringModeToggle";
 import MobileNav from "@/components/MobileNav";
 import ProgressStepper from "@/components/ProgressStepper";
 import CreditsCounter from "@/components/CreditsCounter";
-import { EnhancementFlow } from "@/components/EnhancementFlow";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

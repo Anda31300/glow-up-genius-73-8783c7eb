@@ -1,12 +1,18 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { EnhancementFlow } from "@/components/EnhancementFlow";
 import Logo from "@/components/Logo";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPendingHistory } from "@/lib/pendingQueue";
+
+// 🚀 LAZY LOADING: Load EnhancementFlow only when needed
+const EnhancementFlow = lazy(() =>
+  import("@/components/EnhancementFlow").then(module => ({
+    default: module.EnhancementFlow
+  }))
+);
 
 class EnhancementErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -167,25 +173,36 @@ export default function Enhance() {
         </div>
 
         <EnhancementErrorBoundary>
-          <EnhancementFlow
-            historyId={historyData.historyId || historyData.id}
-            originalImageUrl={historyData.image_url}
-            category={historyData.category}
-            subCategory={historyData.sub_category || historyData.subCategory}
-            derivatives={historyData.derivatives || []}
-            advice={historyData.advice}
-            adviceCombinations={historyData.advice_combinations}
-            dynamicStrategies={historyData.dynamic_strategies || location.state?.dynamicStrategies}
-            originalScore={historyData.score_original}
-            originalTheme={historyData.score_theme}
-            originalTechnical={historyData.score_technical}
-            originalAesthetic={historyData.score_aesthetic}
-            originalPreservation={historyData.score_preservation}
-            enhancementMode={historyData.enhancement_mode}
-            initialExplanation={historyData.explanation}
-            onComplete={handleComplete}
-            autoStart={true}
-          />
+          <Suspense
+            fallback={
+              <div className="flex items-center justify-center min-h-[400px]">
+                <div className="text-center space-y-4">
+                  <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto" />
+                  <p className="text-muted-foreground">Chargement du module d'amélioration...</p>
+                </div>
+              </div>
+            }
+          >
+            <EnhancementFlow
+              historyId={historyData.historyId || historyData.id}
+              originalImageUrl={historyData.image_url}
+              category={historyData.category}
+              subCategory={historyData.sub_category || historyData.subCategory}
+              derivatives={historyData.derivatives || []}
+              advice={historyData.advice}
+              adviceCombinations={historyData.advice_combinations}
+              dynamicStrategies={historyData.dynamic_strategies || location.state?.dynamicStrategies}
+              originalScore={historyData.score_original}
+              originalTheme={historyData.score_theme}
+              originalTechnical={historyData.score_technical}
+              originalAesthetic={historyData.score_aesthetic}
+              originalPreservation={historyData.score_preservation}
+              enhancementMode={historyData.enhancement_mode}
+              initialExplanation={historyData.explanation}
+              onComplete={handleComplete}
+              autoStart={true}
+            />
+          </Suspense>
         </EnhancementErrorBoundary>
       </div>
     </div>
