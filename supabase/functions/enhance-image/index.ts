@@ -331,7 +331,8 @@ serve(async (req) => {
           } else {
             console.log('[Background] ⚠️ No precomputed strategies, calling prepare-variant-strategies...');
             try {
-              const prepareResponse = await supabase.functions.invoke('prepare-variant-strategies', {
+              // ⏱️ Add 8-second timeout to avoid blocking background task
+              const preparePromise = supabase.functions.invoke('prepare-variant-strategies', {
                 headers: {
                   Authorization: userJWT || '',
                 },
@@ -346,6 +347,12 @@ serve(async (req) => {
                   iterationCount
                 }
               });
+
+              const timeoutPromise = new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('prepare-variant-strategies timeout after 8s')), 8000)
+              );
+
+              const prepareResponse = await Promise.race([preparePromise, timeoutPromise]) as any;
 
               if (prepareResponse.error) {
                 console.error('[Background] prepare-variant-strategies error:', prepareResponse.error);

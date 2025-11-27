@@ -115,9 +115,74 @@ function extractJSON(text: string): any {
       }
     }
 
-    // Ultimate fallback
-    throw new Error('Could not extract valid JSON from response');
+    // ✅ NEW: Parse Markdown format if JSON parsing fails
+    console.log('[extractJSON] JSON parsing failed, attempting Markdown parsing...');
+    return parseMarkdownToJSON(text);
   }
+}
+
+// ========================================
+// MARKDOWN TO JSON PARSER (Llama fallback)
+// ========================================
+function parseMarkdownToJSON(text: string): any {
+  const result: any = {};
+
+  // Extract scores from patterns like "* **Theme Relevance**: 8/10" or "Lighting: 8/10"
+  const scoreRegex = /[*\s]*\*?\*?([A-Za-z\s]+)\*?\*?\s*:?\s*(\d+(?:\.\d+)?)\s*\/\s*10/g;
+  let match;
+
+  while ((match = scoreRegex.exec(text)) !== null) {
+    const key = match[1].trim().toLowerCase().replace(/\s+/g, '_');
+    const value = parseFloat(match[2]);
+
+    if (key.includes('theme') || key.includes('relevance')) {
+      result.theme_relevance = value;
+    } else if (key.includes('technical') || key.includes('quality')) {
+      result.technical_quality = value;
+    } else if (key.includes('aesthetic') || key.includes('appeal')) {
+      result.aesthetic_appeal = value;
+    } else if (key.includes('identity') || key.includes('preservation')) {
+      result.identity_preservation = value;
+    } else if (key.includes('lighting')) {
+      result.lighting_score = value;
+    } else if (key.includes('exposure')) {
+      result.exposure_score = value;
+    } else if (key.includes('sharpness')) {
+      result.sharpness_score = value;
+    } else if (key.includes('composition')) {
+      result.composition_score = value;
+    } else if (key.includes('visual')) {
+      result.visual_appeal = value;
+    }
+  }
+
+  // Calculate final score as average of main scores
+  const mainScores = [
+    result.theme_relevance,
+    result.technical_quality,
+    result.aesthetic_appeal,
+    result.identity_preservation
+  ].filter(s => typeof s === 'number' && !isNaN(s));
+
+  if (mainScores.length > 0) {
+    result.final_score = mainScores.reduce((a, b) => a + b, 0) / mainScores.length;
+  } else {
+    result.final_score = 5.0; // Fallback
+  }
+
+  // Add default fields if missing
+  result.category = result.category || 'photo';
+  result.sub_category = result.sub_category || 'selfie';
+  result.advice = result.advice || 'Améliorer la qualité générale';
+  result.confidence = result.confidence || 0.7;
+
+  console.log('[parseMarkdownToJSON] Extracted scores:', result);
+
+  if (!result.final_score) {
+    throw new Error('Could not extract scores from Markdown response');
+  }
+
+  return result;
 }
 
 // ========================================
