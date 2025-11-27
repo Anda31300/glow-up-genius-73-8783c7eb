@@ -178,8 +178,8 @@ serve(async (req) => {
 
     console.log('[enhance-image] ⚡ Returning 202 immediately to avoid CPU timeout');
 
-    // Start background task IMMEDIATELY
-    const backgroundTask = (async () => {
+    // Define background task function (DO NOT execute yet)
+    const backgroundTask = async () => {
       console.log('[Background] 📦 Starting full processing for historyId:', historyId);
       const supabase = createClient(supabaseUrl, supabaseKey);
 
@@ -329,72 +329,27 @@ serve(async (req) => {
                 : `recipe_fallback_${idx}_${Date.now()}`
             }));
           } else {
-            console.log('[Background] ⚠️ No precomputed strategies, calling prepare-variant-strategies...');
-            try {
-              // ⏱️ Add 8-second timeout to avoid blocking background task
-              const preparePromise = supabase.functions.invoke('prepare-variant-strategies', {
-                headers: {
-                  Authorization: userJWT || '',
-                },
-                body: {
-                  historyId,
-                  category: storedCategory,
-                  subCategory: storedSubCategory,
-                  derivatives,
-                  enhancementMode,
-                  scoringMode,
-                  language,
-                  iterationCount
-                }
-              });
+            // ✅ CRITICAL FIX: ALWAYS use fallback strategies to avoid CPU timeout
+            // prepare-variant-strategies takes 10+ seconds (Gemini call), causing CPU_TIME_EXCEEDED
+            // Fallback strategies are fast, effective, and cover all enhancement axes
+            console.log('[Background] 🚀 Using optimized fallback strategies (skip prepare-variant-strategies to avoid CPU timeout)');
 
-              const timeoutPromise = new Promise((_, reject) =>
-                setTimeout(() => reject(new Error('prepare-variant-strategies timeout after 8s')), 8000)
-              );
+            const fallbackAxes = ['Background/Composition', 'Lighting/Contrast', 'Colors/Saturation', 'Details/Sharpness'];
+            variantPrompts = fallbackAxes.map((axis, idx) => {
+              const aspects = adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean);
+              return `${fullPrompt}\n\nFOCUS PRIMARY (70%): ${axis}\nASPECTS SECONDAIRES (30%): ${aspects.join(', ')}`;
+            });
 
-              const prepareResponse = await Promise.race([preparePromise, timeoutPromise]) as any;
+            generatedStrategies = variantPrompts.map((prompt, idx) => ({
+              strategyIndex: idx,
+              strategyName: fallbackAxes[idx],
+              improvementApproach: `Focus ${fallbackAxes[idx]} avec aspects secondaires`,
+              combinedAspects: adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean).slice(0, 3),
+              coherentPrompt: prompt,
+              recipeId: `recipe_fallback_${idx}_${Date.now()}`
+            }));
 
-              if (prepareResponse.error) {
-                console.error('[Background] prepare-variant-strategies error:', prepareResponse.error);
-                throw new Error('Failed to generate strategies');
-              }
-
-              const preparedData = prepareResponse.data;
-              if (preparedData && Array.isArray(preparedData.strategies) && preparedData.strategies.length === 4) {
-                console.log('[Background] ✅ Generated 4 structured strategies');
-
-                variantPrompts = preparedData.strategies.map((s: any) => s.coherentPrompt);
-                generatedStrategies = preparedData.strategies.map((s: any, idx: number) => ({
-                  strategyIndex: idx,
-                  strategyName: s.strategyName || `Variant ${idx + 1}`,
-                  improvementApproach: s.improvementApproach || s.coherentPrompt.substring(0, 120),
-                  combinedAspects: Array.isArray(s.combinedAspects)
-                    ? s.combinedAspects.map((asp: any) => typeof asp === 'string' ? asp : asp.aspect)
-                    : [adviceCombinations[idx]?.aspect || 'general'],
-                  coherentPrompt: s.coherentPrompt,
-                  recipeId: s.recipeId
-                }));
-              } else {
-                throw new Error('Invalid response from prepare-variant-strategies');
-              }
-            } catch (error) {
-              console.error('[Background] ❌ Failed to call prepare-variant-strategies, using fallback');
-              const fallbackAxes = ['Background/Composition', 'Lighting/Contrast', 'Colors/Saturation', 'Details/Sharpness'];
-              variantPrompts = fallbackAxes.map((axis, idx) => {
-                const aspects = adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean);
-                return `${fullPrompt}\n\nFOCUS PRIMARY (70%): ${axis}\nASPECTS SECONDAIRES (30%): ${aspects.join(', ')}`;
-              });
-
-              generatedStrategies = variantPrompts.map((prompt, idx) => ({
-                strategyIndex: idx,
-                strategyName: fallbackAxes[idx],
-                improvementApproach: `Focus ${fallbackAxes[idx]} avec aspects secondaires`,
-                combinedAspects: adviceCombinations.slice(idx * 2, idx * 2 + 3).map(a => a.aspect).filter(Boolean).slice(0, 3),
-                coherentPrompt: prompt
-              }));
-
-              console.log('[Background] ⚠️ Using synthesized fallback strategies');
-            }
+            console.log('[Background] ✅ 4 fallback strategies ready (CPU-optimized)');
           }
         }
 
@@ -494,11 +449,14 @@ serve(async (req) => {
         console.error('[Background] Fatal error:', err);
         await supabase.from('history').update({ processing_status: 'failed' }).eq('id', historyId);
       }
-    })();
+    };
 
-    // Use EdgeRuntime.waitUntil to keep background task running
+    // ✅ Launch background task (non-blocking via EdgeRuntime.waitUntil)
     if (typeof EdgeRuntime !== 'undefined') {
-      EdgeRuntime.waitUntil(backgroundTask);
+      EdgeRuntime.waitUntil(backgroundTask());
+    } else {
+      // Fallback if EdgeRuntime not available (shouldn't happen in production)
+      backgroundTask().catch(err => console.error('[Background] Unhandled error:', err));
     }
 
     // ✅ RETURN 202 IMMEDIATELY (<100ms)
