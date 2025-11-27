@@ -146,12 +146,13 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        version: 'ad8d21a6c0a7b16bdb6b4880312e021578e8839a9a2ce9e4c4f64b0e63bc6274',
+        version: '80537f9eead1a5bfa72d5ac6ea6414379be41d4d4f6679fd776e9535d1eb58bb',
         input: {
           image: dataUri,
           prompt: `${prompt}\n\nIMPORTANT: Return ONLY valid JSON. Do not write explanations before or after the JSON.`,
           max_tokens: 2048,
-          temperature: 0
+          temperature: 0,
+          top_p: 1
         }
       })
     }
