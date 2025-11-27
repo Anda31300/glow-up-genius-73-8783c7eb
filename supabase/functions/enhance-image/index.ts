@@ -178,8 +178,12 @@ serve(async (req) => {
 
     console.log('[enhance-image] ⚡ Returning 202 immediately to avoid CPU timeout');
 
-    // Define background task function (DO NOT execute yet)
+    // Define background task function with forced async execution
     const backgroundTask = async () => {
+      // ⚡ CRITICAL: Force execution to happen AFTER the 202 return
+      // Without this, synchronous code (like createClient) executes before return
+      await new Promise(resolve => setTimeout(resolve, 0));
+
       console.log('[Background] 📦 Starting full processing for historyId:', historyId);
       const supabase = createClient(supabaseUrl, supabaseKey);
 
@@ -451,16 +455,8 @@ serve(async (req) => {
       }
     };
 
-    // ✅ Launch background task (non-blocking via EdgeRuntime.waitUntil)
-    if (typeof EdgeRuntime !== 'undefined') {
-      EdgeRuntime.waitUntil(backgroundTask());
-    } else {
-      // Fallback if EdgeRuntime not available (shouldn't happen in production)
-      backgroundTask().catch(err => console.error('[Background] Unhandled error:', err));
-    }
-
-    // ✅ RETURN 202 IMMEDIATELY (<100ms)
-    return new Response(
+    // ✅ RETURN 202 IMMEDIATELY (<100ms) - BEFORE launching background task
+    const response = new Response(
       JSON.stringify({
         success: true,
         asyncMode: true,
@@ -472,6 +468,16 @@ serve(async (req) => {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       }
     );
+
+    // ✅ Launch background task AFTER creating response (executes after return due to setTimeout(0))
+    if (typeof EdgeRuntime !== 'undefined') {
+      EdgeRuntime.waitUntil(backgroundTask());
+    } else {
+      // Fallback if EdgeRuntime not available (shouldn't happen in production)
+      backgroundTask().catch(err => console.error('[Background] Unhandled error:', err));
+    }
+
+    return response;
 
   } catch (error) {
     console.error('Error in enhance-image:', error);
