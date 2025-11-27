@@ -161,68 +161,39 @@ const Upload = () => {
       try {
         console.log(`🚀 [Upload] Starting analysis attempt ${attempt + 1}/${MAX_RETRIES} - uploading image first for deterministic hash`);
         
-        // Upload image to storage FIRST for deterministic hash
+        // 🎯 URGENCE: Compress BEFORE sending to backend (no storage upload)
         const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
         blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
-        
-    // 🆕 PHASE 3.3: Adaptive compression based on size
-    console.log('[Upload] Original blob size:', blob.size);
-    
-    let compressionConfig = { maxSizeMB: 2, maxWidthOrHeight: 1920, initialQuality: 0.85 };
-    
-    if (blob.size > 2 * 1024 * 1024) {
-      // > 2MB: Ultra aggressive compression (abaissé de 5MB à 2MB)
-      compressionConfig = { maxSizeMB: 0.8, maxWidthOrHeight: 1024, initialQuality: 0.75 };
-      console.log('[Upload] 🔥 Image >2MB détectée, compression ultra-proactive');
-      toast.info('📦 Compression intelligente appliquée');
-      setAnalysisProgress(prev => ({ ...prev, status: 'compressing' }));
-    }
-    
-    compressedFile = await compressImage(
-      new File([blob], 'image.jpg', { type: 'image/jpeg' }),
-      compressionConfig
-    );
-    console.log('[Upload] Compressed size:', compressedFile.size, `(${((compressedFile.size / blob.size) * 100).toFixed(1)}% of original)`);
-        
-        const fileName = `analysis-${Date.now()}.jpg`;
-        
-        console.log('[Upload] 📤 Uploading to storage...');
-        
-        // Wrap storage upload with 20s timeout
-        const uploadPromise = supabase.storage
-          .from('generated-images')
-          .upload(fileName, compressedFile, {
-            contentType: 'image/jpeg',
-            cacheControl: '3600'
-          });
-        
-        const uploadTimeout = new Promise<never>((_, reject) => 
-          setTimeout(() => reject(new Error('UPLOAD_TIMEOUT')), 20000)
+
+        // 🔥 ULTRA-AGGRESSIVE COMPRESSION: 1536px max, 80% quality (Gemini Flash standard)
+        console.log('[Upload] Original blob size:', blob.size);
+        setAnalysisProgress(prev => ({ ...prev, status: 'compressing' }));
+
+        compressedFile = await compressImage(
+          new File([blob], 'image.jpg', { type: 'image/jpeg' }),
+          { maxSizeMB: 0.5, maxWidthOrHeight: 1536, initialQuality: 0.8 }
         );
-        
-        const { data: uploadData, error: uploadError } = await Promise.race([
-          uploadPromise,
-          uploadTimeout
-        ]) as any;
+        console.log('[Upload] 🎯 Compressed to:', compressedFile.size, 'bytes (~', (compressedFile.size / 1024).toFixed(0), 'KB)');
 
-        if (uploadError) {
-          console.error("❌ [Upload] Image upload failed:", uploadError);
-          throw uploadError;
-        }
+        // Convert compressed file to base64
+        const compressedBase64 = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const result = reader.result as string;
+            resolve(result.split(',')[1]); // Remove data:image/jpeg;base64, prefix
+          };
+          reader.readAsDataURL(compressedFile);
+        });
 
-        const { data: { publicUrl } } = supabase.storage
-          .from('generated-images')
-          .getPublicUrl(fileName);
-
-        console.log("✅ [Upload] Image uploaded, analyzing from URL:", publicUrl);
+        console.log('[Upload] 📦 Compressed base64 ready (', (compressedBase64.length / 1024).toFixed(0), 'KB)');
         
         console.log('[Upload] 🔐 User authenticated:', !!user);
         console.log('[Upload] 🔐 User ID:', user?.id);
-        
+
         // 🎯 DIAGNOSTIC LOG: Avant invocation
         console.log('🎯 [DIAGNOSTIC] About to invoke analyze-image', {
           timestamp: new Date().toISOString(),
-          imageUrl: publicUrl,
+          payloadSize: `~${(compressedBase64.length / 1024).toFixed(0)}KB`,
           category: cat,
           subCategory: subCat,
           userId: user?.id,
@@ -230,16 +201,16 @@ const Upload = () => {
           attempt: attempt + 1,
           maxAttempts: MAX_RETRIES
         });
-        
+
         // Mettre à jour le statut UI
         setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'analyzing' }));
-        
+
         console.log('[Upload] 🚀 Invoking analyze-image...');
 
         // Wrap analyze-image invoke with 90s timeout using Promise.race (increased from 75s)
         const invokePromise = supabase.functions.invoke('analyze-image', {
           body: {
-            imageUrl: publicUrl,
+            imageBase64: compressedBase64,
             category: cat,
             subCategory: subCat,
             derivatives: derivs,
@@ -310,32 +281,7 @@ const Upload = () => {
 
       } catch (err: any) {
         analyzeError = err;
-        
-        // 🎯 Fallback compression après timeout
-        if ((err.message?.includes('ANALYZE_TIMEOUT') || err.message?.includes('AI_TIMEOUT')) && attempt === 0) {
-          console.log('[Upload] ⏰ Timeout détecté, compression forcée à 1024px pour retry...');
-          setAnalysisProgress(prev => ({ ...prev, status: 'compressing', attempt: attempt + 1 }));
-          
-          // Re-compresser ultra-agressivement
-          const ultraCompressed = await compressImage(
-            new File([blob], 'image.jpg', { type: 'image/jpeg' }),
-            { maxSizeMB: 0.5, maxWidthOrHeight: 1024, initialQuality: 0.7 }
-          );
-          
-          // Re-upload avec nouvelle URL
-          const newFileName = `analysis-${Date.now()}-reduced.jpg`;
-          const { error: reuploadError } = await supabase.storage
-            .from('generated-images')
-            .upload(newFileName, ultraCompressed);
-          
-          if (!reuploadError) {
-            const { data: { publicUrl: newUrl } } = supabase.storage
-              .from('generated-images')
-              .getPublicUrl(newFileName);
-            console.log('[Upload] 📦 Image ré-uploadée (1024px):', newUrl);
-          }
-        }
-        
+
         if (attempt >= MAX_RETRIES - 1) {
           // Last attempt failed, throw
           clearInterval(progressInterval);

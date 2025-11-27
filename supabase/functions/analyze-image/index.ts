@@ -140,8 +140,6 @@ function sanitizeJSONString(text: string): string {
 }
 
 serve(async (req) => {
-  console.log('[analyze-image] Request received');
-
   const corsHeaders = getCorsHeaders(req);
 
   if (req.method === 'OPTIONS') {
@@ -154,7 +152,7 @@ serve(async (req) => {
     timeout_occurred: false,
     auto_correction_applied: null
   };
-  
+
   // Declare these outside try/catch for error handler access
   let user: any = null;
   let supabase: any = null;
@@ -177,8 +175,7 @@ serve(async (req) => {
       iterationCount,
       scoringMode
     } = await req.json();
-    console.log('[analyze-image] Params:', category, subCategory, isRecoveryMode ? 'recovery' : (isBreakthroughMode ? 'breakthrough' : 'normal'));
-    
+
     // Store diagnostic data
     diagnosticData.category = category;
     diagnosticData.sub_category = subCategory;
@@ -260,93 +257,23 @@ serve(async (req) => {
       profile = profileData;
     }
 
-    // 🎯 DETERMINISTIC HASH: Compute from file bytes if URL provided
+    // 🎯 DETERMINISTIC HASH: Compute from base64 (frontend sends compressed payload)
     let imageHash: string;
     let imageDataForAI: string;
     let perceptualHash: string;
 
-    if (imageUrl) {
-      console.log('[analyze-image] 🌐 Downloading image from Supabase Storage:', imageUrl);
-
-      // Extract bucket and path from Supabase URL
-      // Format: https://{project}.supabase.co/storage/v1/object/public/{bucket}/{path}
-      let imageBytes: Uint8Array;
-
-      try {
-        // Try to parse Supabase Storage URL
-        const urlMatch = imageUrl.match(/\/storage\/v1\/object\/(?:public|authenticated)\/([^\/]+)\/(.+)/);
-
-        if (urlMatch) {
-          const bucket = urlMatch[1];
-          const filePath = urlMatch[2];
-          console.log('[analyze-image] 📁 Detected Supabase Storage - Bucket:', bucket, 'Path:', filePath);
-
-          // Download from Supabase Storage using authenticated client
-          const { data: downloadData, error: downloadError } = await supabase.storage
-            .from(bucket)
-            .download(filePath);
-
-          if (downloadError) {
-            console.error('[analyze-image] ❌ Supabase Storage download error:', downloadError);
-            throw new Error(`Failed to download from Storage: ${downloadError.message}`);
-          }
-
-          // Convert Blob to Uint8Array
-          const arrayBuffer = await downloadData.arrayBuffer();
-          imageBytes = new Uint8Array(arrayBuffer);
-          console.log('[analyze-image] ✅ Downloaded from Supabase Storage:', imageBytes.length, 'bytes');
-        } else {
-          // Fallback to regular fetch for non-Supabase URLs
-          console.log('[analyze-image] 🔄 Not a Supabase Storage URL, using fetch()');
-          const imageResponse = await fetch(imageUrl);
-          if (!imageResponse.ok) {
-            throw new Error(`Failed to download image: ${imageResponse.statusText}`);
-          }
-          imageBytes = new Uint8Array(await imageResponse.arrayBuffer());
-          console.log('[analyze-image] 📦 Downloaded bytes:', imageBytes.length);
-        }
-      } catch (error: any) {
-        console.error('[analyze-image] ❌ Download failed:', error.message);
-        throw new Error(`Image download failed: ${error.message}`);
-      }
-
-      // Store size for diagnostics
-      diagnosticData.image_size_bytes = imageBytes.length;
-
-      // Calculate hash from actual file bytes (deterministic!)
-      const hashBuffer = await crypto.subtle.digest('SHA-256', imageBytes);
-      imageHash = Array.from(new Uint8Array(hashBuffer))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
-
-      // Convert to base64 for AI (using chunks to avoid stack overflow)
-      const chunkSize = 8192;
-      let binaryString = '';
-      for (let i = 0; i < imageBytes.length; i += chunkSize) {
-        const chunk = imageBytes.slice(i, i + chunkSize);
-        binaryString += String.fromCharCode(...chunk);
-      }
-      imageDataForAI = btoa(binaryString);
-      console.log('[analyze-image] Hash computed from file bytes');
-
-      // 🎯 NEW Phase 1.1: Compute perceptual hash
-      perceptualHash = await computePerceptualHash(imageDataForAI);
-      console.log('[analyze-image] Perceptual hash computed');
-    } else {
-      console.log('[analyze-image] Computing hash from base64');
-      imageHash = await computeImageHash(imageBase64);
-      imageDataForAI = imageBase64;
-
-      // Store size for diagnostics
-      diagnosticData.image_size_bytes = (imageBase64.length * 3) / 4; // Approximate decoded size
-
-      // 🎯 NEW Phase 1.1: Compute perceptual hash
-      perceptualHash = await computePerceptualHash(imageDataForAI);
-      console.log('[analyze-image] Perceptual hash computed');
+    if (!imageBase64) {
+      throw new Error('imageBase64 is required');
     }
 
-    const cacheKey = `${imageHash}_${category}_${subCategory}_${variantIndex || 0}_${iterationCount || 0}`;
-    console.log('[analyze-image] Cache lookup');
+    imageHash = await computeImageHash(imageBase64);
+    imageDataForAI = imageBase64;
+
+    // Store size for diagnostics (approximate decoded size)
+    diagnosticData.image_size_bytes = (imageBase64.length * 3) / 4;
+
+    // 🎯 Compute perceptual hash
+    perceptualHash = await computePerceptualHash(imageDataForAI);
 
     // Chercher dans le cache avec la nouvelle clé discriminante
     const { data: cachedAnalysis, error: cacheError } = await supabase
@@ -359,38 +286,28 @@ serve(async (req) => {
       .eq('iteration_count', iterationCount || 0)
       .maybeSingle();
 
-    if (cacheError) {
-      console.error('[analyze-image] Cache lookup error:', cacheError);
-      // Continue sans cache en cas d'erreur
-    }
-
     if (cachedAnalysis) {
-      console.log('[analyze-image] ✅ Cache HIT found');
-      
       // Check if 4-factor scores are complete
       const theme = cachedAnalysis.theme_relevance;
       const tech = cachedAnalysis.technical_quality;
       const aesthetic = cachedAnalysis.aesthetic_appeal;
       const preservation = cachedAnalysis.identity_preservation;
-      
+
       const has4Factors = theme !== null && theme !== undefined && !isNaN(parseFloat(theme)) &&
                           tech !== null && tech !== undefined && !isNaN(parseFloat(tech)) &&
                           aesthetic !== null && aesthetic !== undefined && !isNaN(parseFloat(aesthetic)) &&
                           preservation !== null && preservation !== undefined && !isNaN(parseFloat(preservation));
-      
-      if (!has4Factors) {
-        console.log('[analyze-image] ⚠️ Cache HIT but 4-factor incomplete -> Backfilling WITHOUT deducting credits');
-        // Continue to AI analysis below (will not deduct credits because we'll skip the deduction)
-      } else {
+
+      if (has4Factors) {
         // Cache is complete, return normalized result
-        console.log('[analyze-image] ✅ Cache HIT complete - Returning cached analysis WITHOUT deducting credits');
         const contextData = {
           category,
           subCategory,
           derivatives: derivatives || [],
           isRecoveryMode: isRecoveryMode || false,
           isBreakthroughMode: isBreakthroughMode || false,
-          breakthroughLevel: breakthroughLevel || null
+          breakthroughLevel: breakthroughLevel || null,
+          scoringMode: scoringMode || 'faithful'
         };
         const normalized = normalizeAIResponse(cachedAnalysis, contextData);
         return new Response(
@@ -401,9 +318,6 @@ serve(async (req) => {
     }
 
     const isBackfill = cachedAnalysis !== null && cachedAnalysis !== undefined;
-    if (!isBackfill) {
-      console.log('[analyze-image] ❌ Cache MISS - Calling AI');
-    }
 
     // Credit check only for external calls (skip for internal)
     if (!isInternal) {
@@ -415,17 +329,12 @@ serve(async (req) => {
       });
       
       const isAdmin = isAdminData === true;
-      if (roleError) {
-        console.error('[analyze-image] Role check error:', roleError);
-      }
       const isFreemium = profile.subscription_status === 'freemium';
-      console.log('[analyze-image] Admin check:', isAdmin, 'credits:', profile.credits, 'subscription:', profile.subscription_status);
-      
+
       if (!isBackfill && !isAdmin && isFreemium && profile.credits < 1) {
         const remainingCredits = profile.credits;
-        console.log('[analyze-image] Insufficient credits. Freemium user has:', remainingCredits);
         return new Response(
-          JSON.stringify({ 
+          JSON.stringify({
             error: `Insufficient credits. You have ${remainingCredits} credit${remainingCredits !== 1 ? 's' : ''} remaining. Each analysis requires 1 credit. Please upgrade your plan to continue.`,
             code: 'INSUFFICIENT_CREDITS',
             required: 1,
@@ -434,8 +343,6 @@ serve(async (req) => {
           { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
-    } else {
-      console.log('[analyze-image] 🔓 Internal call - Skipping credit check');
     }
 
     // 🎯 Determine mode for evaluation rules
@@ -482,16 +389,14 @@ serve(async (req) => {
     let lockedWeights: ContextualWeights | null = null;
 
     if (user && !isInternal) {
-      console.log('[analyze-image] Checking for series');
-      
       // Search for series with similar perceptual hash
-      const { data: seriesData, error: seriesError } = await supabase
+      const { data: seriesData } = await supabase
         .from('enhancement_series')
         .select('*')
         .eq('user_id', user.id)
         .eq('category', category)
         .eq('sub_category', subCategory);
-      
+
       if (seriesData && seriesData.length > 0) {
         // Check for perceptual similarity
         for (const series of seriesData) {
@@ -499,23 +404,17 @@ serve(async (req) => {
             existingSeries = series;
             seriesId = series.id;
             lockedWeights = series.locked_weights as ContextualWeights;
-            console.log('[analyze-image] Series found - using locked weights');
             break;
           }
         }
       }
-      
-      if (seriesError) {
-        console.warn('[analyze-image] Series lookup error (non-blocking):', seriesError);
-      }
     }
-    
+
     // 🎯 Use locked weights from series OR calculate new weights
     let contextualWeights: ContextualWeights;
-    
+
     if (lockedWeights) {
       contextualWeights = lockedWeights;
-      console.log('[analyze-image] Using locked weights from series');
     } else {
       contextualWeights = getRenderIntensityWeights({
         category,
@@ -524,7 +423,6 @@ serve(async (req) => {
         renderMode: 'faithful',
         intensityMode: 'balanced'
       });
-      console.log('[analyze-image] Calculated fresh weights');
     }
     
     
@@ -788,13 +686,8 @@ Respond in ${language || 'English'} with a JSON object:
     // Check for GOOGLE_API_KEY
     const GOOGLE_API_KEY = Deno.env.get('GOOGLE_API_KEY');
     if (!GOOGLE_API_KEY) {
-      console.error('[analyze-image] GOOGLE_API_KEY not configured');
       throw new Error('GOOGLE_API_KEY not configured');
     }
-    console.log('[analyze-image] API key configured');
-
-    // Skip local image optimization - send directly to Gemini Flash
-    console.log('[analyze-image] Image ready for AI');
 
     // Import AI client and setup retry logic
     const { callGemini15ProVision } = await import('../_shared/googleAIClient.ts');
@@ -811,8 +704,6 @@ Respond in ${language || 'English'} with a JSON object:
           ? `${systemPrompt}\n\nPlease analyze the ENHANCED image (first image below) and compare it with the ORIGINAL image (second image below) for the preservation score.\n\nORIGINAL IMAGE for comparison (use this for preservation scoring):`
           : `${systemPrompt}\n\nPlease analyze this image and provide your rating.`;
 
-        console.log('[analyze-image] Calling Gemini');
-
         // Call with timeout
         const timeoutPromise = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('AI call timeout')), timeout)
@@ -822,54 +713,44 @@ Respond in ${language || 'English'} with a JSON object:
 
         aiResponseText = await Promise.race([aiPromise, timeoutPromise]);
 
-        console.log(`[analyze-image] AI response received (attempt ${retryAttempt + 1})`);
         diagnosticData.retry_count = retryAttempt;
         break; // Success, exit retry loop
 
       } catch (fetchError: any) {
-        console.error(`[analyze-image] AI call failed (${retryAttempt + 1}):`, fetchError.name);
         
         if (fetchError.name === 'AbortError') {
           diagnosticData.timeout_occurred = true;
           diagnosticData.error_type = 'ai_timeout';
           diagnosticData.execution_time_ms = Date.now() - startTime;
-          
-          if (retryAttempt < MAX_RETRIES) {
-            const backoffMs = 2000 * (retryAttempt + 1);
-            console.log('[analyze-image] Timeout, retrying');
+
+          if (retryAttempt < MAX_RETRIES - 1) {
             retryAttempt++;
             diagnosticData.retry_count = retryAttempt;
-            await new Promise(resolve => setTimeout(resolve, backoffMs));
+            await new Promise(resolve => setTimeout(resolve, 2000 * retryAttempt));
             continue;
           }
-          
+
           // Log diagnostic before returning error
           if (user) {
             diagnosticData.user_id = user.id;
-            try {
-              await supabase.from('analysis_diagnostics').insert(diagnosticData);
-            } catch (logErr) {
-              console.error('Failed to log diagnostic:', logErr);
-            }
+            await supabase.from('analysis_diagnostics').insert(diagnosticData).catch(() => {});
           }
-          
+
           // Soft error with 200 to avoid non-2xx error paths on client
           return new Response(
             JSON.stringify({ ok: false, code: 'AI_TIMEOUT', message: 'AI analysis timeout. Please try again with a smaller image.', status: 504 }),
             { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
-        
-        if (retryAttempt < MAX_RETRIES) {
-          const backoffMs = 3000 * (retryAttempt + 1);
-          console.log('[analyze-image] Network error, retrying');
+
+        if (retryAttempt < MAX_RETRIES - 1) {
           retryAttempt++;
           diagnosticData.retry_count = retryAttempt;
           diagnosticData.error_type = 'network_error';
-          await new Promise(resolve => setTimeout(resolve, backoffMs));
+          await new Promise(resolve => setTimeout(resolve, 3000 * retryAttempt));
           continue;
         }
-        
+
         throw new Error(`Failed to connect to AI service: ${fetchError.message}`);
       }
     }
@@ -878,11 +759,9 @@ Respond in ${language || 'English'} with a JSON object:
       throw new Error('Failed to get AI response after retries');
     }
 
-    console.log('[analyze-image] Parsing AI response');
     const content = aiResponseText;
 
     if (!content) {
-      console.error('[analyze-image] No content in AI response');
       throw new Error('No response from AI');
     }
 
@@ -892,7 +771,6 @@ Respond in ${language || 'English'} with a JSON object:
       const sanitized = sanitizeJSONString(content);
       rawResult = JSON.parse(sanitized);
     } catch (e1: any) {
-      console.log('[analyze-image] JSON parse failed, extracting');
       try {
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         if (!jsonMatch) {
@@ -901,7 +779,6 @@ Respond in ${language || 'English'} with a JSON object:
         const sanitized = sanitizeJSONString(jsonMatch[0]);
         rawResult = JSON.parse(sanitized);
       } catch (e2: any) {
-        console.log('[analyze-image] JSON extraction failed, trying deep sanitization');
         const jsonMatch = content.match(/\{[\s\S]*\}/);
         if (!jsonMatch) {
           throw new Error('Failed to extract JSON from content');
@@ -911,10 +788,7 @@ Respond in ${language || 'English'} with a JSON object:
           const sanitized = sanitizeJSONString(jsonMatch[0]);
           rawResult = JSON.parse(sanitized);
         } catch (e3: any) {
-          console.error('[analyze-image] All JSON parsing failed:', e3.message);
-          
-          // 🆘 PHASE 2.2: ULTIMATE FALLBACK - Return default scores if parsing fails
-          console.warn('[analyze-image] JSON parsing failed entirely, using fallback scores');
+          // 🆘 ULTIMATE FALLBACK - Return default scores if parsing fails
           rawResult = {
             theme_relevance: 5.0,
             technical_quality: 5.0,
@@ -925,9 +799,6 @@ Respond in ${language || 'English'} with a JSON object:
             advice: "Réessayez l'analyse. Si le problème persiste, contactez le support.",
             reasoning: "JSON parsing failed after all strategies"
           };
-          
-          // Log for monitoring
-          console.error('[analyze-image] CRITICAL: JSON parse failure. Returning fallback scores.');
         }
       }
     }
@@ -939,11 +810,10 @@ Respond in ${language || 'English'} with a JSON object:
       derivatives: derivatives || [],
       isRecoveryMode: isRecoveryMode || false,
       isBreakthroughMode: isBreakthroughMode || false,
-      breakthroughLevel: breakthroughLevel || null
+      breakthroughLevel: breakthroughLevel || null,
+      scoringMode: scoringMode || 'faithful'
     };
     const result = normalizeAIResponse(rawResult, contextData);
-
-    console.log('[analyze-image] Analysis complete - score:', result.final_score);
 
     // Deduct 1 credit only for external calls (freemium users, not admin) and NOT for backfill
     if (!isInternal && !isBackfill && user && profile) {
@@ -951,21 +821,16 @@ Respond in ${language || 'English'} with a JSON object:
         _user_id: user.id,
         _role: 'admin'
       });
-      
+
       const isAdmin = isAdminData === true;
       const isFreemium = profile.subscription_status === 'freemium';
-      
+
       if (!isAdmin && isFreemium) {
         await supabase
           .from('profiles')
           .update({ credits: profile.credits - 1 })
           .eq('id', user.id);
-        console.log('Deducted 1 credit from freemium user');
       }
-    } else if (isBackfill) {
-      console.log('Backfill operation - NO credit deduction');
-    } else if (isInternal) {
-      console.log('Internal call - NO credit deduction');
     }
 
     // Stocker ou mettre à jour le résultat dans le cache avec la nouvelle clé discriminante
@@ -981,7 +846,7 @@ Respond in ${language || 'English'} with a JSON object:
             aesthetic_appeal: result.aesthetic_appeal,
             identity_preservation: result.identity_preservation,
             final_score: result.final_score,
-            perceptual_similarity: result.perceptual_similarity || null, // 🎯 NEW
+            perceptual_similarity: result.perceptual_similarity || null,
             explanation: result.explanation,
             advice: result.advice_quick || result.advice,
             advice_combinations: result.advice_combinations || null,
@@ -993,14 +858,13 @@ Respond in ${language || 'English'} with a JSON object:
             iteration_count: iterationCount || 0
           })
           .eq('id', cachedAnalysis.id);
-        console.log('[analyze-image] ✅ Cache backfilled successfully');
       } else {
         // Insert new cache entry with discriminant key
         await supabase
           .from('image_analysis_cache')
           .insert({
             image_hash: imageHash,
-            perceptual_hash: perceptualHash, // 🎯 NEW Phase 1.1
+            perceptual_hash: perceptualHash,
             category,
             sub_category: subCategory,
             derivatives: derivatives || [],
@@ -1022,11 +886,9 @@ Respond in ${language || 'English'} with a JSON object:
             variant_index: variantIndex || 0,
             iteration_count: iterationCount || 0
           });
-        console.log('[analyze-image] ✅ Result cached with discriminant key');
       }
     } catch (cacheInsertError) {
-      console.error('[analyze-image] Failed to cache/update result:', cacheInsertError);
-      // Ne pas bloquer la réponse si le cache échoue
+      // Silent fail - don't block response
     }
 
     // Update or create enhancement series + consistency validation
@@ -1035,34 +897,31 @@ Respond in ${language || 'English'} with a JSON object:
     let finalScoreToReturn = result.final_score;
 
     if (user && !isInternal && seriesId) {
-      console.log('[analyze-image] Updating series');
-      
       const iterations = existingSeries.iterations || [];
       const lastIteration = iterations.length > 0 ? iterations[iterations.length - 1] : null;
-      
+
       // Consistency validation
       if (lastIteration && lastIteration.score) {
         const lastScore = parseFloat(lastIteration.score);
         const scoreDelta = Math.abs(result.final_score - lastScore);
 
         if (scoreDelta > 0.2) {
-          console.log('[analyze-image] Score inconsistency - adjusting');
           const maxChange = 0.2;
           const direction = result.final_score > lastScore ? 1 : -1;
           finalScoreToReturn = lastScore + (direction * maxChange);
           adjustedForConsistency = true;
         }
       }
-      
+
       // Add new iteration to series
       iterations.push({
         hash: imageHash,
         perceptual_hash: perceptualHash,
         score: finalScoreToReturn,
         date: new Date().toISOString(),
-        image_url: imageUrl || null
+        image_url: null
       });
-      
+
       await supabase
         .from('enhancement_series')
         .update({
@@ -1070,14 +929,11 @@ Respond in ${language || 'English'} with a JSON object:
           updated_at: new Date().toISOString()
         })
         .eq('id', seriesId);
-      
+
       seriesDetected = true;
-      console.log('[analyze-image] Series updated');
 
     } else if (user && !isInternal && !seriesId) {
-      console.log('[analyze-image] Creating new series');
-      
-      const { data: newSeries, error: createError } = await supabase
+      const { data: newSeries } = await supabase
         .from('enhancement_series')
         .insert({
           user_id: user.id,
@@ -1095,17 +951,14 @@ Respond in ${language || 'English'} with a JSON object:
             perceptual_hash: perceptualHash,
             score: result.final_score,
             date: new Date().toISOString(),
-            image_url: imageUrl || null
+            image_url: null
           }]
         })
         .select()
         .maybeSingle();
-      
-      if (createError) {
-        console.error('[analyze-image] Failed to create series:', createError.message);
-      } else if (newSeries) {
+
+      if (newSeries) {
         seriesId = newSeries.id;
-        console.log('[analyze-image] Series created');
       }
     }
     
@@ -1124,24 +977,15 @@ Respond in ${language || 'English'} with a JSON object:
       } else {
         autoModeReasoning = `Score actuel élevé (${currentScore.toFixed(1)}/10) : raffinements subtils suffisants`;
       }
-
-      console.log('[analyze-image] Auto mode:', determinedMode);
     } else {
       determinedMode = enhancementMode as 'subtle' | 'balanced' | 'intense';
-      console.log('[analyze-image] User mode:', determinedMode);
     }
-
-    console.log('[analyze-image] Completed successfully');
 
     // Log diagnostics
     diagnosticData.execution_time_ms = Date.now() - startTime;
     if (user && !isInternal) {
       diagnosticData.user_id = user.id;
-      try {
-        await supabase.from('analysis_diagnostics').insert(diagnosticData);
-      } catch (logErr) {
-        console.error('[analyze-image] Diagnostic log failed:', logErr.message);
-      }
+      await supabase.from('analysis_diagnostics').insert(diagnosticData).catch(() => {});
     }
     
     return new Response(
@@ -1163,8 +1007,6 @@ Respond in ${language || 'English'} with a JSON object:
     );
 
   } catch (error) {
-    console.error('[analyze-image] Error:', error instanceof Error ? error.message : 'Unknown error');
-
     const isNetworkError = error instanceof Error &&
       (error.message?.includes('fetch') || error.message?.includes('network') || error.message?.includes('timeout'));
     const isTimeoutError = error instanceof Error && error.message?.includes('timeout');
@@ -1176,15 +1018,11 @@ Respond in ${language || 'English'} with a JSON object:
       message: error instanceof Error ? error.message : 'Unknown error'
     };
 
-    if (user) {
+    if (user && supabase) {
       diagnosticData.user_id = user.id;
-      try {
-        await supabase.from('analysis_diagnostics').insert(diagnosticData);
-      } catch (logErr) {
-        // Silent fail
-      }
+      await supabase.from('analysis_diagnostics').insert(diagnosticData).catch(() => {});
     }
-    
+
     return new Response(
       JSON.stringify({
         ok: false,
