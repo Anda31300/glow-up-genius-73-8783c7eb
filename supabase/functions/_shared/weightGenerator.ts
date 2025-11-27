@@ -68,6 +68,31 @@ const CREATIVE_BASE_PROFILES: BaseProfile[] = [
   { category: 'Food/Beverage', renderMode: 'creative', intensityMode: 'subtle', weights: { preservation: 0.28, aesthetic: 0.46, technical: 0.21, theme: 0.05 } },
   { category: 'Food/Beverage', renderMode: 'creative', intensityMode: 'balanced', weights: { preservation: 0.22, aesthetic: 0.52, technical: 0.21, theme: 0.05 } },
   { category: 'Food/Beverage', renderMode: 'creative', intensityMode: 'intense', weights: { preservation: 0.15, aesthetic: 0.58, technical: 0.22, theme: 0.05 } },
+
+  // CREATIVE ART - Creative
+  { category: 'Creative Art', renderMode: 'creative', intensityMode: 'subtle', weights: { preservation: 0.10, aesthetic: 0.55, technical: 0.28, theme: 0.07 } },
+  { category: 'Creative Art', renderMode: 'creative', intensityMode: 'balanced', weights: { preservation: 0.05, aesthetic: 0.62, technical: 0.26, theme: 0.07 } },
+  { category: 'Creative Art', renderMode: 'creative', intensityMode: 'intense', weights: { preservation: 0.02, aesthetic: 0.70, technical: 0.21, theme: 0.07 } },
+
+  // ARCHITECTURE - Creative
+  { category: 'Architecture', renderMode: 'creative', intensityMode: 'subtle', weights: { preservation: 0.32, aesthetic: 0.42, technical: 0.20, theme: 0.06 } },
+  { category: 'Architecture', renderMode: 'creative', intensityMode: 'balanced', weights: { preservation: 0.25, aesthetic: 0.48, technical: 0.21, theme: 0.06 } },
+  { category: 'Architecture', renderMode: 'creative', intensityMode: 'intense', weights: { preservation: 0.18, aesthetic: 0.54, technical: 0.22, theme: 0.06 } },
+
+  // EVENTS - Creative
+  { category: 'Events', renderMode: 'creative', intensityMode: 'subtle', weights: { preservation: 0.48, aesthetic: 0.35, technical: 0.12, theme: 0.05 } },
+  { category: 'Events', renderMode: 'creative', intensityMode: 'balanced', weights: { preservation: 0.40, aesthetic: 0.42, technical: 0.13, theme: 0.05 } },
+  { category: 'Events', renderMode: 'creative', intensityMode: 'intense', weights: { preservation: 0.32, aesthetic: 0.50, technical: 0.13, theme: 0.05 } },
+
+  // SPORTS/FITNESS - Creative
+  { category: 'Sports/Fitness', renderMode: 'creative', intensityMode: 'subtle', weights: { preservation: 0.38, aesthetic: 0.38, technical: 0.20, theme: 0.04 } },
+  { category: 'Sports/Fitness', renderMode: 'creative', intensityMode: 'balanced', weights: { preservation: 0.30, aesthetic: 0.45, technical: 0.21, theme: 0.04 } },
+  { category: 'Sports/Fitness', renderMode: 'creative', intensityMode: 'intense', weights: { preservation: 0.22, aesthetic: 0.52, technical: 0.22, theme: 0.04 } },
+
+  // ADS/MARKETING - Creative
+  { category: 'Ads/Marketing', renderMode: 'creative', intensityMode: 'subtle', weights: { preservation: 0.28, aesthetic: 0.48, technical: 0.18, theme: 0.06 } },
+  { category: 'Ads/Marketing', renderMode: 'creative', intensityMode: 'balanced', weights: { preservation: 0.20, aesthetic: 0.55, technical: 0.19, theme: 0.06 } },
+  { category: 'Ads/Marketing', renderMode: 'creative', intensityMode: 'intense', weights: { preservation: 0.12, aesthetic: 0.62, technical: 0.20, theme: 0.06 } },
 ];
 
 /**
@@ -99,6 +124,31 @@ const FAITHFUL_BASE_PROFILES: BaseProfile[] = [
   { category: 'Pets/Animals', renderMode: 'faithful', intensityMode: 'subtle', weights: { preservation: 0.68, aesthetic: 0.22, technical: 0.08, theme: 0.02 } },
   { category: 'Pets/Animals', renderMode: 'faithful', intensityMode: 'balanced', weights: { preservation: 0.58, aesthetic: 0.28, technical: 0.12, theme: 0.02 } },
   { category: 'Pets/Animals', renderMode: 'faithful', intensityMode: 'intense', weights: { preservation: 0.48, aesthetic: 0.34, technical: 0.16, theme: 0.02 } },
+
+  // CREATIVE ART - Faithful
+  { category: 'Creative Art', renderMode: 'faithful', intensityMode: 'subtle', weights: { preservation: 0.25, aesthetic: 0.48, technical: 0.22, theme: 0.05 } },
+  { category: 'Creative Art', renderMode: 'faithful', intensityMode: 'balanced', weights: { preservation: 0.18, aesthetic: 0.55, technical: 0.22, theme: 0.05 } },
+  { category: 'Creative Art', renderMode: 'faithful', intensityMode: 'intense', weights: { preservation: 0.12, aesthetic: 0.60, technical: 0.23, theme: 0.05 } },
+
+  // ARCHITECTURE - Faithful
+  { category: 'Architecture', renderMode: 'faithful', intensityMode: 'subtle', weights: { preservation: 0.48, aesthetic: 0.32, technical: 0.16, theme: 0.04 } },
+  { category: 'Architecture', renderMode: 'faithful', intensityMode: 'balanced', weights: { preservation: 0.40, aesthetic: 0.38, technical: 0.18, theme: 0.04 } },
+  { category: 'Architecture', renderMode: 'faithful', intensityMode: 'intense', weights: { preservation: 0.32, aesthetic: 0.42, technical: 0.22, theme: 0.04 } },
+
+  // EVENTS - Faithful
+  { category: 'Events', renderMode: 'faithful', intensityMode: 'subtle', weights: { preservation: 0.68, aesthetic: 0.22, technical: 0.08, theme: 0.02 } },
+  { category: 'Events', renderMode: 'faithful', intensityMode: 'balanced', weights: { preservation: 0.58, aesthetic: 0.28, technical: 0.12, theme: 0.02 } },
+  { category: 'Events', renderMode: 'faithful', intensityMode: 'intense', weights: { preservation: 0.48, aesthetic: 0.34, technical: 0.16, theme: 0.02 } },
+
+  // SPORTS/FITNESS - Faithful
+  { category: 'Sports/Fitness', renderMode: 'faithful', intensityMode: 'subtle', weights: { preservation: 0.52, aesthetic: 0.28, technical: 0.16, theme: 0.04 } },
+  { category: 'Sports/Fitness', renderMode: 'faithful', intensityMode: 'balanced', weights: { preservation: 0.44, aesthetic: 0.32, technical: 0.20, theme: 0.04 } },
+  { category: 'Sports/Fitness', renderMode: 'faithful', intensityMode: 'intense', weights: { preservation: 0.36, aesthetic: 0.36, technical: 0.24, theme: 0.04 } },
+
+  // ADS/MARKETING - Faithful
+  { category: 'Ads/Marketing', renderMode: 'faithful', intensityMode: 'subtle', weights: { preservation: 0.42, aesthetic: 0.38, technical: 0.15, theme: 0.05 } },
+  { category: 'Ads/Marketing', renderMode: 'faithful', intensityMode: 'balanced', weights: { preservation: 0.34, aesthetic: 0.44, technical: 0.17, theme: 0.05 } },
+  { category: 'Ads/Marketing', renderMode: 'faithful', intensityMode: 'intense', weights: { preservation: 0.26, aesthetic: 0.50, technical: 0.19, theme: 0.05 } },
   
   // NATURE - Faithful (⭐ Corrected: +7% preservation for intense)
   { category: 'Nature', renderMode: 'faithful', intensityMode: 'subtle', weights: { preservation: 0.28, aesthetic: 0.45, technical: 0.22, theme: 0.05 } },
