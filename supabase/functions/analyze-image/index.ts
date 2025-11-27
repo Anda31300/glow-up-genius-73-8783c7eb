@@ -84,46 +84,96 @@ function normalizeScores(rawResult: any, weights: Weights): any {
 }
 
 // ========================================
-// DIRECT GEMINI 1.5 FLASH API CALL
+// REPLICATE API CALL (LLAMA 3.2 VISION)
 // ========================================
-async function callGeminiFlash(prompt: string, imageBase64: string): Promise<string> {
-  const GOOGLE_API_KEY = Deno.env.get('GOOGLE_API_KEY');
-  if (!GOOGLE_API_KEY) {
-    throw new Error('GOOGLE_API_KEY not configured');
+async function callReplicateVision(prompt: string, imageBase64: string): Promise<string> {
+  const REPLICATE_API_TOKEN = Deno.env.get('REPLICATE_API_TOKEN');
+  if (!REPLICATE_API_TOKEN) {
+    throw new Error('REPLICATE_API_TOKEN not configured');
   }
 
-  const cleanBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+  // Ensure proper data URI format
+  const dataUri = imageBase64.startsWith('data:')
+    ? imageBase64
+    : `data:image/jpeg;base64,${imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64}`;
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GOOGLE_API_KEY}`,
+  // Step 1: Create prediction
+  const createResponse = await fetch(
+    'https://api.replicate.com/v1/predictions',
     {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'wait=29' // Wait up to 29 seconds for completion
+      },
       body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: "image/jpeg", data: cleanBase64 } }
-          ]
-        }],
-        generationConfig: {
-          temperature: 0,
-          maxOutputTokens: 2048
+        version: 'ad8d21a6c0a7b16bdb6b4880312e021578e8839a9a2ce9e4c4f64b0e63bc6274', // Llama 3.2 11B Vision
+        input: {
+          image: dataUri,
+          prompt: prompt,
+          max_tokens: 2048,
+          temperature: 0
         }
       })
     }
   );
 
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Gemini API error: ${response.status} - ${errorText}`);
+  if (!createResponse.ok) {
+    const errorText = await createResponse.text();
+    throw new Error(`Replicate API error: ${createResponse.status} - ${errorText}`);
   }
 
-  const result = await response.json();
-  const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+  let prediction = await createResponse.json();
+
+  // Step 2: Poll for completion (if not already completed)
+  const maxAttempts = 15; // 30 seconds total (2s per attempt)
+  let attempts = 0;
+
+  while (prediction.status !== 'succeeded' && prediction.status !== 'failed' && attempts < maxAttempts) {
+    if (prediction.status === 'failed') {
+      throw new Error(`Replicate prediction failed: ${prediction.error || 'Unknown error'}`);
+    }
+
+    // Wait 2 seconds before polling
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    attempts++;
+
+    // Poll prediction status
+    const pollResponse = await fetch(prediction.urls.get, {
+      headers: {
+        'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    if (!pollResponse.ok) {
+      throw new Error(`Replicate polling error: ${pollResponse.status}`);
+    }
+
+    prediction = await pollResponse.json();
+  }
+
+  if (prediction.status === 'failed') {
+    throw new Error(`Replicate prediction failed: ${prediction.error || 'Unknown error'}`);
+  }
+
+  if (prediction.status !== 'succeeded') {
+    throw new Error('Replicate prediction timeout after 30 seconds');
+  }
+
+  // Step 3: Extract text from output
+  const output = prediction.output;
+
+  if (!output) {
+    throw new Error('No output from Replicate');
+  }
+
+  // Llama 3.2 returns an array of strings, join them
+  const text = Array.isArray(output) ? output.join('') : String(output);
 
   if (!text) {
-    throw new Error('No text response from Gemini');
+    throw new Error('Empty response from Replicate');
   }
 
   return text;
@@ -290,8 +340,8 @@ serve(async (req) => {
 
 Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
 
-    // Call Gemini Flash directly
-    const aiResponseText = await callGeminiFlash(prompt, imageBase64);
+    // Call Replicate (Llama 3.2 Vision) directly
+    const aiResponseText = await callReplicateVision(prompt, imageBase64);
 
     // Parse JSON response
     let rawResult;
