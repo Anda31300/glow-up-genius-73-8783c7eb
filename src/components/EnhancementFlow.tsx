@@ -674,9 +674,42 @@ export const EnhancementFlow = ({
           throw new Error('Invalid async response');
         }
 
-        // Start polling for results with proper cleanup
-        console.log('[EnhancementFlow] 🔄 Starting polling for historyId:', asyncData.historyId);
+        // 🚀 NEW: Trigger image generation for each variant
+        console.log('[EnhancementFlow] 🚀 Triggering variant generation...');
         setGenerationProgress({ current: 0, total: isFirstIteration ? 4 : 2 });
+
+        // Generate 4 variants sequentially
+        for (let variantIndex = 0; variantIndex < 4; variantIndex++) {
+          try {
+            console.log(`[EnhancementFlow] Generating variant ${variantIndex + 1}/4...`);
+
+            const variantResponse = await supabase.functions.invoke('generate-single-variant', {
+              body: {
+                historyId: asyncData.historyId,
+                variantIndex
+              }
+            });
+
+            if (variantResponse.error) {
+              console.error(`[EnhancementFlow] Variant ${variantIndex + 1} error:`, variantResponse.error);
+            } else {
+              console.log(`[EnhancementFlow] ✅ Variant ${variantIndex + 1} generated`);
+              setGenerationProgress({ current: variantIndex + 1, total: 4 });
+            }
+
+            // Wait 10s between generations to avoid rate limits
+            if (variantIndex < 3) {
+              console.log('[EnhancementFlow] Waiting 10s before next variant...');
+              await new Promise(resolve => setTimeout(resolve, 10000));
+            }
+          } catch (err) {
+            console.error(`[EnhancementFlow] Failed to generate variant ${variantIndex + 1}:`, err);
+            // Continue to next variant even if one fails
+          }
+        }
+
+        console.log('[EnhancementFlow] ✅ All variants generated, starting polling for final results');
+        setGenerationProgress({ current: 4, total: 4 });
 
         let isCancelled = false;
         const maxPollAttempts = 60; // 2 minutes at 2s interval
