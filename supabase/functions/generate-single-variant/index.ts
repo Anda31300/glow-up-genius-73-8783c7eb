@@ -15,35 +15,10 @@ serve(async (req) => {
   }
 
   try {
-    const { historyId, variantIndex } = await req.json();
-
-    if (!historyId || variantIndex === undefined) {
-      return new Response(
-        JSON.stringify({ error: 'Missing historyId or variantIndex' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // Récupérer les paramètres stockés
-    const { data: historyData, error: fetchError } = await supabase
-      .from('history')
-      .select('processing_params, processing_auth')
-      .eq('id', historyId)
-      .single();
-
-    if (fetchError || !historyData?.processing_params) {
-      return new Response(
-        JSON.stringify({ error: 'Could not load processing parameters' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const params = historyData.processing_params;
+    const body = await req.json();
     const {
+      historyId,
+      variantIndex,
       imageBase64,
       category,
       subCategory,
@@ -51,7 +26,18 @@ serve(async (req) => {
       advice,
       enhancementMode,
       language
-    } = params;
+    } = body;
+
+    if (!historyId || variantIndex === undefined || !imageBase64) {
+      return new Response(
+        JSON.stringify({ error: 'Missing required parameters' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
 
     // Définir les 4 axes de stratégie (fallback rapide)
     const strategies = [

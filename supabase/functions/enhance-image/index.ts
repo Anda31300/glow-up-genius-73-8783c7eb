@@ -30,13 +30,11 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const authHeader = req.headers.get('authorization');
 
-    // ✅ STOCKAGE DES PARAMÈTRES + STATUS (~15ms)
+    // ✅ MISE À JOUR STATUS (~10ms)
     const { error: updateError } = await supabase
       .from('history')
       .update({
-        processing_status: 'ready_for_worker',
-        processing_params: body, // Stocke TOUS les paramètres pour le worker
-        processing_auth: authHeader, // Stocke le JWT pour le worker
+        processing_status: 'processing',
         updated_at: new Date().toISOString()
       })
       .eq('id', historyId);

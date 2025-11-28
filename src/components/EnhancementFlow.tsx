@@ -686,7 +686,14 @@ export const EnhancementFlow = ({
             const variantResponse = await supabase.functions.invoke('generate-single-variant', {
               body: {
                 historyId: asyncData.historyId,
-                variantIndex
+                variantIndex,
+                imageBase64,
+                category,
+                subCategory,
+                derivatives: derivatives || [],
+                advice: currentAdvice,
+                enhancementMode: activeMode,
+                language
               }
             });
 
