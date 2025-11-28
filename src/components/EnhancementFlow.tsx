@@ -715,102 +715,51 @@ export const EnhancementFlow = ({
           }
         }
 
-        console.log('[EnhancementFlow] ✅ All variants generated, starting polling for final results');
+        console.log('[EnhancementFlow] ✅ All variants generated, fetching results from DB');
         setGenerationProgress({ current: 4, total: 4 });
 
-        let isCancelled = false;
-        const maxPollAttempts = 60; // 2 minutes at 2s interval
-        const pollInterval = 2000;
+        // Fetch the generated variants from DB
+        try {
+          const { data: historyData, error: historyError } = await supabase
+            .from('history')
+            .select('enhanced_url, variant_1_url, variant_2_url, variant_3_url, variant_4_url')
+            .eq('id', asyncData.historyId)
+            .single();
 
-        const pollForResults = async () => {
-          for (let attempt = 0; attempt < maxPollAttempts && !isCancelled; attempt++) {
-            await new Promise(resolve => setTimeout(resolve, pollInterval));
-
-            if (isCancelled) break;
-
-            try {
-              const { data: historyData, error: historyError } = await supabase
-                .from('history')
-                .select('enhanced_url, variant_1_url, variant_2_url, variant_3_url, variant_4_url, processing_status')
-                .eq('id', asyncData.historyId)
-                .single();
-
-              if (historyError) {
-                console.error('[EnhancementFlow] Polling error:', historyError);
-                continue;
-              }
-
-              console.log(`[EnhancementFlow] Poll ${attempt + 1}/${maxPollAttempts}: status=${historyData?.processing_status}`);
-
-              // Update progress based on variants available
-              const variantCount = [
-                historyData?.variant_1_url,
-                historyData?.variant_2_url,
-                historyData?.variant_3_url,
-                historyData?.variant_4_url
-              ].filter(Boolean).length;
-
-              if (variantCount > 0 && !isCancelled) {
-                setGenerationProgress({ current: variantCount, total: isFirstIteration ? 4 : 2 });
-              }
-
-              // Check if complete
-              if (historyData?.processing_status === 'completed' && historyData.enhanced_url) {
-                if (isCancelled) break;
-
-                console.log('[EnhancementFlow] ✅ Generation complete!');
-
-                // Collect all variants
-                const variants = [
-                  historyData.variant_1_url,
-                  historyData.variant_2_url,
-                  historyData.variant_3_url,
-                  historyData.variant_4_url
-                ].filter(Boolean);
-
-                // Update state with all variants
-                setVariants(variants as string[]);
-                setEnhancing(false);
-                setGenerationProgress(null);
-
-                toast.success(language === 'fr' ? 'Images générées!' : 'Images generated!');
-                return;
-              }
-
-              // Check if failed
-              if (historyData?.processing_status === 'failed') {
-                throw new Error('Image generation failed on server');
-              }
-            } catch (err) {
-              console.error('[EnhancementFlow] Polling exception:', err);
-              if (attempt >= maxPollAttempts - 1) {
-                throw err;
-              }
-            }
+          if (historyError) {
+            console.error('[EnhancementFlow] Failed to fetch results:', historyError);
+            throw new Error('Failed to fetch generated images');
           }
 
-          if (!isCancelled) {
-            // Max attempts reached
-            console.error('[EnhancementFlow] ❌ Polling timeout');
-            setEnhancing(false);
-            setGenerationProgress(null);
-            toast.error(language === 'fr'
-              ? 'La génération a pris trop de temps. Veuillez réessayer.'
-              : 'Generation took too long. Please try again.');
-          }
-        };
+          // Collect all variants
+          const variants = [
+            historyData.variant_1_url,
+            historyData.variant_2_url,
+            historyData.variant_3_url,
+            historyData.variant_4_url
+          ].filter(Boolean);
 
-        // Start polling with error handling
-        pollForResults().catch(err => {
-          if (!isCancelled) {
-            console.error('[EnhancementFlow] Polling error:', err);
-            setEnhancing(false);
-            setGenerationProgress(null);
-            toast.error(language === 'fr' ? 'Erreur lors de la génération' : 'Generation error');
-          }
-        });
+          console.log('[EnhancementFlow] ✅ Retrieved', variants.length, 'variants from DB');
 
-        return; // Exit early - polling handles the rest
+          if (variants.length === 0) {
+            throw new Error('No variants were generated');
+          }
+
+          // Update state with all variants
+          setVariants(variants as string[]);
+          setEnhancing(false);
+          setGenerationProgress(null);
+
+          toast.success(language === 'fr' ? 'Images générées!' : 'Images generated!');
+
+        } catch (err) {
+          console.error('[EnhancementFlow] Error fetching results:', err);
+          setEnhancing(false);
+          setGenerationProgress(null);
+          toast.error(language === 'fr' ? 'Erreur lors de la récupération des images' : 'Error fetching images');
+        }
+
+        return; // Exit early - we're done
       }
 
       const reader = response.body?.getReader();
