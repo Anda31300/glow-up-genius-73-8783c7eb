@@ -722,7 +722,7 @@ export const EnhancementFlow = ({
         try {
           const { data: historyData, error: historyError } = await supabase
             .from('history')
-            .select('enhanced_url, variant_1_url, variant_2_url, variant_3_url, variant_4_url')
+            .select('improved_images, chosen_improved_url')
             .eq('id', asyncData.historyId)
             .single();
 
@@ -731,13 +731,11 @@ export const EnhancementFlow = ({
             throw new Error('Failed to fetch generated images');
           }
 
-          // Collect all variants
-          const variants = [
-            historyData.variant_1_url,
-            historyData.variant_2_url,
-            historyData.variant_3_url,
-            historyData.variant_4_url
-          ].filter(Boolean);
+          // Extract URLs from improved_images JSONB array
+          const improvedImages = historyData.improved_images || [];
+          const variants = Array.isArray(improvedImages)
+            ? improvedImages.filter(img => img && img.url).map(img => img.url)
+            : [];
 
           console.log('[EnhancementFlow] ✅ Retrieved', variants.length, 'variants from DB');
 

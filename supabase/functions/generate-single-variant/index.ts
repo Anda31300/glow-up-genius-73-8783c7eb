@@ -79,17 +79,46 @@ serve(async (req) => {
       );
     }
 
-    // Stocker dans la bonne colonne
-    const variantColumn = `variant_${variantIndex + 1}_url`;
-    const updateData: any = {
-      [variantColumn]: generatedImageUrl,
-      updated_at: new Date().toISOString()
+    // Lire le tableau actuel improved_images
+    const { data: currentHistory, error: fetchError } = await supabase
+      .from('history')
+      .select('improved_images')
+      .eq('id', historyId)
+      .single();
+
+    if (fetchError) {
+      console.error('[generate-single-variant] Fetch error:', fetchError);
+      return new Response(
+        JSON.stringify({ error: 'Failed to fetch history' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Créer ou mettre à jour le tableau des variantes
+    let improvedImages: any[] = currentHistory?.improved_images || [];
+
+    // Ajouter ou remplacer la variante à l'index
+    const variantData = {
+      url: generatedImageUrl,
+      strategyName: currentStrategy.name,
+      strategyFocus: currentStrategy.focus,
+      variantIndex
     };
 
-    // Si c'est le dernier variant (index 3), marquer comme completed
+    // S'assurer que le tableau a la bonne taille
+    while (improvedImages.length <= variantIndex) {
+      improvedImages.push(null);
+    }
+    improvedImages[variantIndex] = variantData;
+
+    // Mettre à jour la base de données
+    const updateData: any = {
+      improved_images: improvedImages
+    };
+
+    // Si c'est le dernier variant (index 3), mettre à jour chosen_improved_url
     if (variantIndex === 3) {
-      updateData.processing_status = 'completed';
-      updateData.enhanced_url = generatedImageUrl; // Use last variant as main
+      updateData.chosen_improved_url = generatedImageUrl;
     }
 
     const { error: updateError } = await supabase
@@ -99,6 +128,10 @@ serve(async (req) => {
 
     if (updateError) {
       console.error('[generate-single-variant] Update error:', updateError);
+      return new Response(
+        JSON.stringify({ error: 'Failed to update history' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     console.log(`[Variant ${variantIndex}] ✅ Generated and stored`);
