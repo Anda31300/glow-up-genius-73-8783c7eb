@@ -25,25 +25,8 @@ serve(async (req) => {
       );
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
-    const authHeader = req.headers.get('authorization');
-
-    // ✅ MISE À JOUR STATUS (~10ms)
-    const { error: updateError } = await supabase
-      .from('history')
-      .update({
-        processing_status: 'processing',
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', historyId);
-
-    if (updateError) {
-      console.error('[enhance-image] Failed to update status:', updateError);
-    }
-
-    // ✅ RETOUR 202 IMMÉDIAT (~15ms total de CPU)
+    // ✅ RETOUR 202 IMMÉDIAT (~5ms total de CPU)
+    // Pas besoin de DB update - generate-single-variant s'en charge
     console.log('[enhance-image] ✅ Returning 202 immediately');
 
     return new Response(
