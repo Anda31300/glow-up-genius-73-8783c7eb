@@ -28,12 +28,15 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+    const authHeader = req.headers.get('authorization');
 
-    // ✅ MISE À JOUR STATUS (~10ms)
+    // ✅ STOCKAGE DES PARAMÈTRES + STATUS (~15ms)
     const { error: updateError } = await supabase
       .from('history')
       .update({
-        processing_status: 'processing',
+        processing_status: 'ready_for_worker',
+        processing_params: body, // Stocke TOUS les paramètres pour le worker
+        processing_auth: authHeader, // Stocke le JWT pour le worker
         updated_at: new Date().toISOString()
       })
       .eq('id', historyId);
@@ -50,7 +53,11 @@ serve(async (req) => {
         success: true,
         asyncMode: true,
         historyId,
-        message: 'Processing started. Poll history table for results.'
+        message: 'Parameters stored. Call process-enhancement to start generation.',
+        nextStep: {
+          function: 'process-enhancement',
+          params: { historyId }
+        }
       }),
       {
         status: 202,

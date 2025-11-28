@@ -110,12 +110,16 @@ function extractJSON(text: string): any {
         const lastBrace2 = cleaned.lastIndexOf('}');
 
         if (firstBrace2 !== -1 && lastBrace2 !== -1) {
-          return JSON.parse(cleaned.substring(firstBrace2, lastBrace2 + 1));
+          try {
+            return JSON.parse(cleaned.substring(firstBrace2, lastBrace2 + 1));
+          } catch {
+            // Still failed - fall through to Markdown parser
+          }
         }
       }
     }
 
-    // ✅ NEW: Parse Markdown format if JSON parsing fails
+    // ✅ Parse Markdown format if all JSON parsing attempts failed
     console.log('[extractJSON] JSON parsing failed, attempting Markdown parsing...');
     return parseMarkdownToJSON(text);
   }
