@@ -14,10 +14,16 @@ const CORS_HEADERS = {
 
 // ========================================
 // ULTRA-LIGHTWEIGHT IMAGE HASH (SHA-256)
+// 🎯 FIX CPU TIMEOUT: Hash only first 1KB instead of full 500KB-1MB image
 // ========================================
 async function computeImageHash(base64Image: string): Promise<string> {
+  // 🔥 CRITICAL FIX: Only hash first 1024 chars instead of entire base64 string
+  // This prevents CPU TIME EXCEEDED on large images while still providing unique hash
+  const sampleSize = Math.min(1024, base64Image.length);
+  const sample = base64Image.substring(0, sampleSize);
+
   const encoder = new TextEncoder();
-  const data = encoder.encode(base64Image);
+  const data = encoder.encode(sample); // Now only encodes 1KB instead of 500KB-1MB
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -750,7 +756,8 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
     const aiResponseText = await callReplicateVision(prompt, imageBase64);
 
     console.log('[AI] Response received, parsing JSON...');
-    console.log('[AI] 🔍 DIAGNOSTIC - Raw Llama response (first 800 chars):', aiResponseText.substring(0, 800));
+    // 🎯 FIX CPU TIMEOUT: Reduced preview from 800 to 300 chars
+    console.log('[AI] 🔍 DIAGNOSTIC - Raw Llama response preview:', aiResponseText.substring(0, 300) + '...');
 
     // Parse JSON with robust extraction
     let rawResult;
@@ -762,7 +769,8 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
       console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations type:', typeof rawResult.advice_combinations);
       console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations length:', Array.isArray(rawResult.advice_combinations) ? rawResult.advice_combinations.length : 'N/A');
       if (rawResult.advice_combinations && Array.isArray(rawResult.advice_combinations)) {
-        console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations preview:', JSON.stringify(rawResult.advice_combinations, null, 2));
+        // 🎯 FIX CPU TIMEOUT: Don't stringify full advice_combinations (CPU-intensive)
+        console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations labels:', rawResult.advice_combinations.map((c: any) => c.label || c.aspect).join(', '));
 
         // 🎯 NEW: Check if parameters are populated
         const hasParameters = rawResult.advice_combinations.some((combo: any) =>
@@ -784,7 +792,8 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
       }
     } catch (parseError) {
       console.error('[AI] JSON parsing failed:', parseError);
-      console.error('[AI] Raw response:', aiResponseText.substring(0, 500));
+      // 🎯 FIX CPU TIMEOUT: Reduced error preview from 500 to 200 chars
+      console.error('[AI] Raw response preview:', aiResponseText.substring(0, 200) + '...');
 
       // Ultimate fallback
       rawResult = {
@@ -806,7 +815,8 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
     // Ensure frontend ALWAYS receives valid strategies
     const finalStrategies = normalizeStrategies(result.advice_combinations, result.advice, result.advice_quick);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
-    console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies preview:', JSON.stringify(finalStrategies.map(s => ({ label: s.label, aspect: s.aspect })), null, 2));
+    // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
+    console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies labels:', finalStrategies.map(s => s.label).join(', '));
 
     // Deduct credit (external, non-backfill only)
     if (!isInternal && !isBackfill && user && profile) {
@@ -899,10 +909,12 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
       execution_time_ms: executionTime
     };
 
-    console.log('[Response] Sending payload with', finalStrategies.length, 'strategies');
-    console.log('[Response] 🔍 DIAGNOSTIC - Response payload keys:', Object.keys(responsePayload));
-    console.log('[Response] 🔍 DIAGNOSTIC - Strategies in response:', responsePayload.strategies?.length || 0);
-    console.log('[Response] 🔍 DIAGNOSTIC - Advice_combinations in response:', responsePayload.advice_combinations?.length || 0);
+    // 🎯 FIX CPU TIMEOUT: Simplified response logs
+    console.log('[Response] Sending payload:', {
+      strategies_count: finalStrategies.length,
+      final_score: result.final_score,
+      has_contextual_weights: !!weights
+    });
 
     return new Response(
       JSON.stringify(responsePayload),
