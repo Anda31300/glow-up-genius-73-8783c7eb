@@ -256,19 +256,55 @@ function parseMarkdownToJSON(text: string): any {
 
 // ========================================
 // NORMALIZE STRATEGIES (CRITICAL ADAPTER PATTERN)
+// 🎯 PRIORITY: Extract dynamic recipes from Llama, NEVER fallback to hardcoded defaults
 // ========================================
 function normalizeStrategies(
-  adviceCombinations: any,
+  rawResult: any,
   advice: string,
   adviceQuick: string
 ): Array<any> {
-  // 🎯 PRIORITY 1: Use advice_combinations if valid
-  if (Array.isArray(adviceCombinations) && adviceCombinations.length > 0) {
-    console.log('[normalizeStrategies] Using advice_combinations from Llama:', adviceCombinations.length);
+  console.log('[normalizeStrategies] 🔍 Input analysis:', {
+    hasRecipes: !!rawResult.recipes,
+    recipesType: Array.isArray(rawResult.recipes) ? 'array' : typeof rawResult.recipes,
+    recipesLength: Array.isArray(rawResult.recipes) ? rawResult.recipes.length : 'N/A',
+    hasAdviceCombinations: !!rawResult.advice_combinations,
+    adviceCombinationsType: Array.isArray(rawResult.advice_combinations) ? 'array' : typeof rawResult.advice_combinations,
+    hasStrategies: !!rawResult.strategies
+  });
 
-    // Transform to consistent format
-    return adviceCombinations.map((combo: any, index: number) => ({
-      label: combo.label || combo.aspect || combo.name || `Stratégie ${index + 1}`,
+  // 🎯 PRIORITY 1: Use NEW "recipes" format from Llama (most direct)
+  if (Array.isArray(rawResult.recipes) && rawResult.recipes.length > 0) {
+    console.log('[normalizeStrategies] ✅ Using "recipes" array from Llama:', rawResult.recipes.length);
+
+    return rawResult.recipes.map((recipe: any, index: number) => {
+      const normalized = {
+        label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`,
+        aspect: `recipe_${recipe.index !== undefined ? recipe.index : index}`,
+        description: recipe.description || recipe.rationale || 'Recette personnalisée',
+        estimatedImpact: recipe.estimatedImpact || recipe.impact || 'medium',
+        priorityWeight: recipe.priorityWeight || recipe.priority || 0.5,
+        intensity: recipe.intensity || 'balanced',
+        parameters: {
+          technical_focus: recipe.technical_focus || [],
+          ...(recipe.parameters || {})
+        }
+      };
+
+      console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
+        label: normalized.label,
+        descriptionPreview: normalized.description.substring(0, 50) + '...'
+      });
+
+      return normalized;
+    });
+  }
+
+  // 🎯 PRIORITY 2: Use legacy "advice_combinations" format (backward compatibility)
+  if (Array.isArray(rawResult.advice_combinations) && rawResult.advice_combinations.length > 0) {
+    console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Llama:', rawResult.advice_combinations.length);
+
+    return rawResult.advice_combinations.map((combo: any, index: number) => ({
+      label: combo.label || combo.name || combo.aspect || `Stratégie ${index + 1}`,
       aspect: combo.aspect || combo.label || 'général',
       description: combo.description || combo.rationale || 'Amélioration ciblée',
       estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
@@ -278,13 +314,14 @@ function normalizeStrategies(
     }));
   }
 
-  // 🎯 PRIORITY 2: Check if adviceCombinations is an object (alternative format)
-  if (adviceCombinations && typeof adviceCombinations === 'object' && !Array.isArray(adviceCombinations)) {
-    console.log('[normalizeStrategies] Converting object to array format');
-    const entries = Object.entries(adviceCombinations);
+  // 🎯 PRIORITY 3: Check if recipes/advice_combinations is an object (alternative format)
+  const dataSource = rawResult.recipes || rawResult.advice_combinations || rawResult.strategies;
+  if (dataSource && typeof dataSource === 'object' && !Array.isArray(dataSource)) {
+    console.log('[normalizeStrategies] ⚙️ Converting object to array format');
+    const entries = Object.entries(dataSource);
     if (entries.length > 0) {
       return entries.map(([key, value]: [string, any], index: number) => ({
-        label: value.label || key || `Stratégie ${index + 1}`,
+        label: value.label || value.name || key || `Stratégie ${index + 1}`,
         aspect: value.aspect || key || 'général',
         description: value.description || value.rationale || String(value),
         estimatedImpact: value.estimatedImpact || 'medium',
@@ -295,57 +332,58 @@ function normalizeStrategies(
     }
   }
 
-  // 🎯 FALLBACK: Generate 4 default strategies from advice text
-  console.warn('[normalizeStrategies] No valid advice_combinations, generating fallback from advice text');
+  // 🎯 FALLBACK: ONLY if Llama completely failed - Generate basic strategies from advice text
+  console.warn('[normalizeStrategies] ⚠️ NO VALID STRATEGIES FROM LLAMA - Using fallback from advice text');
+  console.warn('[normalizeStrategies] 🚨 THIS SHOULD RARELY HAPPEN - Check Llama response format');
 
   const adviceText = adviceQuick || advice || '';
   const adviceLines = adviceText
     .split('\n')
     .map(line => line.trim().replace(/^[-•\d\.]\s*/, ''))
-    .filter(line => line.length > 10); // Filter out empty/short lines
+    .filter(line => line.length > 10);
 
-  // Define default strategy templates (ONLY used if Llama completely fails)
-  const defaultStrategies = [
+  // Minimal fallback strategies (marked as fallback for debugging)
+  const fallbackStrategies = [
     {
-      label: 'Recette Composition',
+      label: '⚠️ Recette Composition',
       aspect: 'composition',
-      description: adviceLines[0] || 'L\'image nécessite une analyse plus approfondie pour proposer une stratégie adaptée.',
+      description: adviceLines[0] || 'Analyse incomplète - Réessayez l\'analyse pour des recettes personnalisées.',
       estimatedImpact: 'medium',
       priorityWeight: 0.7,
       intensity: 'balanced',
-      parameters: {}
+      parameters: { fallback: true }
     },
     {
-      label: 'Recette Lumière',
+      label: '⚠️ Recette Lumière',
       aspect: 'éclairage',
-      description: adviceLines[1] || 'L\'éclairage actuel pourrait bénéficier d\'ajustements ciblés selon le contexte visuel.',
+      description: adviceLines[1] || 'Analyse incomplète - Les recettes détaillées seront disponibles après une nouvelle analyse.',
       estimatedImpact: 'medium',
       priorityWeight: 0.6,
       intensity: 'balanced',
-      parameters: {}
+      parameters: { fallback: true }
     },
     {
-      label: 'Recette Couleurs',
+      label: '⚠️ Recette Couleurs',
       aspect: 'couleurs',
-      description: adviceLines[2] || 'Les tons de l\'image pourraient être harmonisés pour un rendu plus équilibré.',
+      description: adviceLines[2] || 'En attente d\'analyse approfondie.',
       estimatedImpact: 'medium',
       priorityWeight: 0.5,
       intensity: 'balanced',
-      parameters: {}
+      parameters: { fallback: true }
     },
     {
-      label: 'Recette Détails',
+      label: '⚠️ Recette Détails',
       aspect: 'détails',
-      description: adviceLines[3] || 'La netteté et la clarté peuvent être ajustées en fonction des zones prioritaires.',
+      description: adviceLines[3] || 'En attente d\'analyse approfondie.',
       estimatedImpact: 'medium',
       priorityWeight: 0.5,
       intensity: 'balanced',
-      parameters: {}
+      parameters: { fallback: true }
     }
   ];
 
-  console.log('[normalizeStrategies] Generated fallback strategies:', defaultStrategies.length);
-  return defaultStrategies;
+  console.log('[normalizeStrategies] ⚠️ Returning fallback strategies (Llama response was incomplete)');
+  return fallbackStrategies;
 }
 
 // ========================================
@@ -607,7 +645,7 @@ serve(async (req) => {
 
         // 🎯 CRITICAL: Also normalize strategies from cache
         const cachedStrategies = normalizeStrategies(
-          normalized.advice_combinations,
+          normalized, // Pass full object to access recipes/advice_combinations
           normalized.advice,
           normalized.advice_quick
         );
@@ -703,21 +741,30 @@ serve(async (req) => {
   "perceptual_similarity": <0-1>,
   "explanation": "<brief, 2-3 sentences in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}>",
   "advice_quick": "1. <tip>\\n2. <tip>\\n3. <tip> (in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'})",
-  "advice_combinations": [
+  "recipes": [
     {
-      "aspect": "<technical key like 'recipe_1', 'recipe_2', etc.>",
-      "label": "<short catchy title in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}, ex: 'Lumière Studio', 'Portrait Pro'>",
-      "description": "<CRITICAL: MUST be a SPECIFIC, RICH explanation of WHY this combination is chosen for THIS image. Write 15-25 words explaining the REASONING behind this specific recipe choice for this specific photo. Example: 'Cette combinaison rehausse les tons chauds de l'image tout en préservant la douceur naturelle de la lumière ambiante pour un rendu harmonieux.' DO NOT write generic text like 'Optimiser...' or 'Améliorer...'>",
-      "priorityWeight": <0-1>,
-      "estimatedImpact": "low|medium|high",
-      "intensity": "balanced",
-      "parameters": {
-        "primary_focus": "<main enhancement aspect: 'soft_lighting', 'skin_texture', 'color_grading', 'background_blur', 'contrast_boost', 'sharpness', 'composition'>",
-        "secondary_focus": "<complementary aspect from same list>",
-        "tertiary_focus": "<optional third aspect, or null>",
-        "specific_directives": "<precise instructions for THIS image, ex: 'Warm color temperature +10%, preserve natural skin pores, soft directional light from left'>",
-        "intensity_level": "subtle|balanced|intense"
-      }
+      "index": 0,
+      "name": "<Creative catchy title in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}, ex: 'Portrait Lumière Naturelle', 'Éclat Studio Pro'>",
+      "description": "<CRITICAL: MUST be a SPECIFIC, IMAGE-AWARE explanation (15-30 words) of what this recipe will achieve for THIS particular image. Example: 'Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau.' DO NOT write generic phrases like 'Améliorer la qualité'>",
+      "technical_focus": ["<primary>", "<secondary>"]
+    },
+    {
+      "index": 1,
+      "name": "<Different creative title>",
+      "description": "<Specific reason WHY this recipe suits THIS image>",
+      "technical_focus": ["<primary>", "<secondary>"]
+    },
+    {
+      "index": 2,
+      "name": "<Different creative title>",
+      "description": "<Specific reason WHY this recipe suits THIS image>",
+      "technical_focus": ["<primary>", "<secondary>"]
+    },
+    {
+      "index": 3,
+      "name": "<Different creative title>",
+      "description": "<Specific reason WHY this recipe suits THIS image>",
+      "technical_focus": ["<primary>", "<secondary>"]
     }
   ],
   "suggestedMode": "subtle|balanced|intense",
@@ -726,33 +773,33 @@ serve(async (req) => {
   "visualQualityScore": <0-10>
 }
 
-**REQUIRED: advice_combinations MUST contain EXACTLY 4 COMPLEX RECIPES (not simple aspects).**
+**MANDATORY: The 'recipes' array MUST contain EXACTLY 4 unique recipes with creative names and image-specific descriptions.**
+**FORBIDDEN: Do NOT use 'advice_combinations' - use 'recipes' instead.**
 
-**🎯 RECIPE COMPLEXITY FOR ${mode.toUpperCase()} MODE:**
-${recipeComplexity}
-${recipeExample}
+**🎯 RECIPE GUIDELINES:**
+- Each recipe represents a UNIQUE enhancement strategy combining 2-3 technical focuses
+- Available technical focuses: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
+- ${mode === 'subtle' || mode === 'subtil' ? 'SUBTLE mode: Gentle refinements (2 focuses)' : mode === 'intense' || mode === 'fort' ? 'INTENSE mode: Dramatic transformation (3+ focuses)' : 'BALANCED mode: Harmonious improvements (2-3 focuses)'}
 
-**Each recipe is a COMBINATION of multiple enhancement parameters:**
-- Available parameters: Lighting, Skin Texture, Background, Color Grading, Contrast, Sharpness, Composition
-- ${mode === 'subtle' || mode === 'subtil' ? 'SUBTLE mode: Combine 2 parameters max (refined touches)' : mode === 'intense' || mode === 'fort' ? 'INTENSE mode: Combine 4-5 parameters (comprehensive transformation)' : 'BALANCED mode: Combine 3 parameters (harmonious improvement)'}
+**RECIPE NAMING RULES:**
+- Each recipe name MUST be CREATIVE and DESCRIPTIVE (not generic like "Recette 1")
+- Use evocative names that describe the visual result: "Portrait Lumière Douce", "Éclat Naturel Pro", "Studio Moderne"
+- Each name must be DIFFERENT from the others
+- Names should inspire the user about what they'll get
 
-**Each recipe object MUST have:**
-- aspect: "recipe_1", "recipe_2", "recipe_3", or "recipe_4"
-- label: catchy title summarizing the recipe (in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'})
-- description: CRITICAL - Write a SPECIFIC, IMAGE-AWARE explanation (15-25 words) of WHY this combination is best for THIS PARTICULAR IMAGE. Focus on the visual analysis and reasoning, NOT generic descriptions. Example: "Le sujet bénéficierait d'un éclairage plus doux combiné à une texture de peau naturelle pour préserver l'authenticité tout en améliorant la clarté visuelle."
-- priorityWeight: number 0-1
-- estimatedImpact: "low", "medium" or "high"
-- intensity: "balanced"
-- parameters: object with SPECIFIC technical parameters:
-  * primary_focus: main enhancement (choose from: soft_lighting, skin_texture, color_grading, background_blur, contrast_boost, sharpness, composition)
-  * secondary_focus: complementary enhancement (same list)
-  * tertiary_focus: optional third enhancement (or null)
-  * specific_directives: precise instructions for THIS image (ex: "Warm color temperature +10%, preserve natural skin pores")
-  * intensity_level: subtle|balanced|intense
+**DESCRIPTION REQUIREMENTS (CRITICAL):**
+- Each description MUST be SPECIFIC to THIS image after analyzing it
+- Explain WHY this recipe is relevant for THIS particular photo
+- Focus on what will be TRANSFORMED, not just "improved"
+- Minimum 15 words, maximum 30 words
+- Example: "Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau."
+- FORBIDDEN: Generic phrases like "Améliorer la qualité", "Optimiser la composition", "Renforcer les détails"
+
+**TECHNICAL_FOCUS ARRAY:**
+- Must contain 2-3 specific technical aspects from: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
+- The order matters: [primary_focus, secondary_focus, optional_tertiary_focus]
 
 Context: ${category}/${subCategory}. Language: ${userLanguage}.
-
-**CRITICAL REQUIREMENT: Each "description" field MUST be UNIQUE and SPECIFIC to THIS image. Analyze the image and write WHY each recipe is relevant. DO NOT use generic phrases like "Améliorer la qualité" or "Optimiser la composition". Write REASONING, not actions.**
 
 **IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
 
@@ -769,32 +816,33 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
     let rawResult;
     try {
       rawResult = extractJSON(aiResponseText);
-      console.log('[AI] JSON parsed successfully');
+      console.log('[AI] ✅ JSON parsed successfully');
       console.log('[AI] 🔍 DIAGNOSTIC - Parsed JSON keys:', Object.keys(rawResult));
-      console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations present?', !!rawResult.advice_combinations);
-      console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations type:', typeof rawResult.advice_combinations);
-      console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations length:', Array.isArray(rawResult.advice_combinations) ? rawResult.advice_combinations.length : 'N/A');
-      if (rawResult.advice_combinations && Array.isArray(rawResult.advice_combinations)) {
-        // 🎯 FIX CPU TIMEOUT: Don't stringify full advice_combinations (CPU-intensive)
-        console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations labels:', rawResult.advice_combinations.map((c: any) => c.label || c.aspect).join(', '));
 
-        // 🎯 NEW: Check if parameters are populated
-        const hasParameters = rawResult.advice_combinations.some((combo: any) =>
-          combo.parameters && typeof combo.parameters === 'object' && Object.keys(combo.parameters).length > 0
-        );
-        console.log('[AI] 🎨 DIAGNOSTIC - Recipes with structured parameters:', hasParameters ? 'YES ✅' : 'NO ⚠️ (using generic fallback)');
+      // 🎯 CHECK NEW "recipes" FORMAT (priority)
+      console.log('[AI] 🔍 DIAGNOSTIC - recipes present?', !!rawResult.recipes);
+      console.log('[AI] 🔍 DIAGNOSTIC - recipes type:', typeof rawResult.recipes);
+      console.log('[AI] 🔍 DIAGNOSTIC - recipes length:', Array.isArray(rawResult.recipes) ? rawResult.recipes.length : 'N/A');
 
-        if (hasParameters) {
-          rawResult.advice_combinations.forEach((combo: any, idx: number) => {
-            if (combo.parameters && combo.parameters.primary_focus) {
-              console.log(`[AI] 🎨 Recipe ${idx + 1} parameters:`, {
-                primary: combo.parameters.primary_focus,
-                secondary: combo.parameters.secondary_focus,
-                directives: combo.parameters.specific_directives?.substring(0, 50) + '...'
-              });
-            }
+      if (rawResult.recipes && Array.isArray(rawResult.recipes)) {
+        console.log('[AI] ✅ RECIPES FOUND - Llama used new format');
+        console.log('[AI] 🎨 Recipe names:', rawResult.recipes.map((r: any) => r.name || 'unnamed').join(', '));
+
+        rawResult.recipes.forEach((recipe: any, idx: number) => {
+          console.log(`[AI] 🎨 Recipe ${idx + 1}:`, {
+            name: recipe.name || 'unnamed',
+            descriptionPreview: recipe.description?.substring(0, 50) + '...',
+            technical_focus: recipe.technical_focus || []
           });
-        }
+        });
+      }
+      // Fallback: Check legacy advice_combinations
+      else if (rawResult.advice_combinations && Array.isArray(rawResult.advice_combinations)) {
+        console.log('[AI] ⚠️ Using legacy advice_combinations format');
+        console.log('[AI] 🔍 advice_combinations labels:', rawResult.advice_combinations.map((c: any) => c.label || c.aspect).join(', '));
+      }
+      else {
+        console.warn('[AI] ⚠️ NO RECIPES OR ADVICE_COMBINATIONS FOUND - Will use fallback');
       }
     } catch (parseError) {
       console.error('[AI] JSON parsing failed:', parseError);
@@ -817,9 +865,9 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
     const result = normalizeScores(rawResult, weights);
     console.log('[Processing] Scores normalized, final score:', result.final_score);
 
-    // 🎯 CRITICAL FIX: Normalize advice_combinations → strategies format
-    // Ensure frontend ALWAYS receives valid strategies
-    const finalStrategies = normalizeStrategies(result.advice_combinations, result.advice, result.advice_quick);
+    // 🎯 CRITICAL FIX: Normalize recipes/advice_combinations → strategies format
+    // Ensure frontend ALWAYS receives valid strategies from Llama
+    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
     console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies labels:', finalStrategies.map(s => s.label).join(', '));

@@ -991,19 +991,31 @@ export const EnhancementFlow = ({
               
               // 🎯 CRITICAL FIX: Always use strategies from backend SSE (they are the real ones from Llama 3.2)
               if (data.strategies && data.strategies.length > 0) {
-                console.log('[EnhancementFlow] ✅ Received REAL strategies from backend:', data.strategies);
+                console.log('[EnhancementFlow] ✅ Received REAL strategies from backend, count:', data.strategies.length);
+                console.log('[EnhancementFlow] 🔍 Raw strategies data:', JSON.stringify(data.strategies, null, 2));
 
                 // 🎯 CRITICAL: Transform backend strategy format to frontend format
-                const mappedStrategies = data.strategies.map((s: any, idx: number) => ({
-                  strategyIndex: s.strategyIndex || idx,
-                  name: s.strategyName || s.name || `Combinaison ${idx + 1}`,
-                  approach: s.description || s.improvementApproach || s.primaryFocus || s.focus || '⚠️ Stratégie en cours d\'analyse', // 🎨 IMPROVED: Prioritize rich description
-                  aspects: s.primaryFocus ? [s.primaryFocus] : (s.focus ? [s.focus] : ['général']),
-                  recipeId: s.recipeId,
-                  parameters: s.parameters || null // 🎨 NEW: Preserve parameters for UI display
-                }));
+                const mappedStrategies = data.strategies.map((s: any, idx: number) => {
+                  const mapped = {
+                    strategyIndex: s.strategyIndex || idx,
+                    // Priority: label > name > strategyName
+                    name: s.label || s.name || s.strategyName || `Recette ${idx + 1}`,
+                    // Priority: description > improvementApproach > primaryFocus
+                    approach: s.description || s.improvementApproach || s.primaryFocus || s.focus || '⚠️ Stratégie en cours d\'analyse',
+                    aspects: s.primaryFocus ? [s.primaryFocus] : (s.focus ? [s.focus] : (s.aspect ? [s.aspect] : ['général'])),
+                    recipeId: s.recipeId,
+                    parameters: s.parameters || null
+                  };
 
-                console.log('[EnhancementFlow] 🔍 Mapped strategies:', mappedStrategies.map(s => ({ name: s.name, approach: s.approach })));
+                  console.log(`[EnhancementFlow] 🎨 Mapped recipe ${idx + 1}:`, {
+                    name: mapped.name,
+                    approachPreview: mapped.approach.substring(0, 50) + '...'
+                  });
+
+                  return mapped;
+                });
+
+                console.log('[EnhancementFlow] ✅ All recipes mapped successfully');
                 setCurrentStrategies(mappedStrategies);
               } else {
                 console.warn('[EnhancementFlow] ⚠️ No strategies in complete event, keeping existing ones');
