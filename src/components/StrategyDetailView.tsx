@@ -39,15 +39,10 @@ export const StrategyDetailView = ({
         <span>{strategy.strategyName}</span>
       </div>
       
-      {/* Approach */}
+      {/* Approach - Display ONLY if provided by AI */}
       {strategy.improvementApproach && strategy.improvementApproach.trim() !== '' && (
         <div className="text-muted-foreground text-[11px] leading-relaxed italic">
           "{strategy.improvementApproach}"
-        </div>
-      )}
-      {(!strategy.improvementApproach || strategy.improvementApproach.trim() === '') && (
-        <div className="text-muted-foreground text-[11px] leading-relaxed italic">
-          "Amélioration globale ciblée"
         </div>
       )}
       

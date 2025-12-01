@@ -239,40 +239,40 @@ function normalizeStrategies(
     .map(line => line.trim().replace(/^[-•\d\.]\s*/, ''))
     .filter(line => line.length > 10); // Filter out empty/short lines
 
-  // Define default strategy templates
+  // Define default strategy templates (ONLY used if Llama completely fails)
   const defaultStrategies = [
     {
-      label: 'Composition & Cadrage',
+      label: 'Recette Composition',
       aspect: 'composition',
-      description: adviceLines[0] || 'Optimiser la composition générale et le cadrage',
-      estimatedImpact: '+0.5 global',
+      description: adviceLines[0] || 'L\'image nécessite une analyse plus approfondie pour proposer une stratégie adaptée.',
+      estimatedImpact: 'medium',
       priorityWeight: 0.7,
       intensity: 'balanced',
       parameters: {}
     },
     {
-      label: 'Lumière & Contraste',
+      label: 'Recette Lumière',
       aspect: 'éclairage',
-      description: adviceLines[1] || 'Améliorer l\'éclairage et les contrastes',
-      estimatedImpact: '+0.4 technique',
+      description: adviceLines[1] || 'L\'éclairage actuel pourrait bénéficier d\'ajustements ciblés selon le contexte visuel.',
+      estimatedImpact: 'medium',
       priorityWeight: 0.6,
       intensity: 'balanced',
       parameters: {}
     },
     {
-      label: 'Couleurs & Saturation',
+      label: 'Recette Couleurs',
       aspect: 'couleurs',
-      description: adviceLines[2] || 'Ajuster la balance des couleurs et la saturation',
-      estimatedImpact: '+0.3 esthétique',
+      description: adviceLines[2] || 'Les tons de l\'image pourraient être harmonisés pour un rendu plus équilibré.',
+      estimatedImpact: 'medium',
       priorityWeight: 0.5,
       intensity: 'balanced',
       parameters: {}
     },
     {
-      label: 'Détails & Netteté',
+      label: 'Recette Détails',
       aspect: 'détails',
-      description: adviceLines[3] || 'Améliorer les détails et la netteté globale',
-      estimatedImpact: '+0.4 qualité',
+      description: adviceLines[3] || 'La netteté et la clarté peuvent être ajustées en fonction des zones prioritaires.',
+      estimatedImpact: 'medium',
       priorityWeight: 0.5,
       intensity: 'balanced',
       parameters: {}
@@ -620,7 +620,7 @@ serve(async (req) => {
     {
       "aspect": "<technical key like 'recipe_1', 'recipe_2', etc.>",
       "label": "<short catchy title in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}, ex: 'Lumière Studio', 'Portrait Pro'>",
-      "description": "<COMPLEX RECIPE combining multiple parameters in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}, ex: 'Éclairage studio doux + Peau lissée + Arrière-plan flouté + Couleurs vives'>",
+      "description": "<CRITICAL: MUST be a SPECIFIC, RICH explanation of WHY this combination is chosen for THIS image. Write 15-25 words explaining the REASONING behind this specific recipe choice for this specific photo. Example: 'Cette combinaison rehausse les tons chauds de l'image tout en préservant la douceur naturelle de la lumière ambiante pour un rendu harmonieux.' DO NOT write generic text like 'Optimiser...' or 'Améliorer...'>",
       "priorityWeight": <0-1>,
       "estimatedImpact": "low|medium|high",
       "intensity": "balanced",
@@ -646,13 +646,15 @@ ${recipeExample}
 **Each recipe object MUST have:**
 - aspect: "recipe_1", "recipe_2", "recipe_3", or "recipe_4"
 - label: catchy title summarizing the recipe (in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'})
-- description: detailed combination of parameters (in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'})
+- description: CRITICAL - Write a SPECIFIC, IMAGE-AWARE explanation (15-25 words) of WHY this combination is best for THIS PARTICULAR IMAGE. Focus on the visual analysis and reasoning, NOT generic descriptions. Example: "Le sujet bénéficierait d'un éclairage plus doux combiné à une texture de peau naturelle pour préserver l'authenticité tout en améliorant la clarté visuelle."
 - priorityWeight: number 0-1
 - estimatedImpact: "low", "medium" or "high"
 - intensity: "balanced"
 - parameters: empty object {}
 
 Context: ${category}/${subCategory}. Language: ${userLanguage}.
+
+**CRITICAL REQUIREMENT: Each "description" field MUST be UNIQUE and SPECIFIC to THIS image. Analyze the image and write WHY each recipe is relevant. DO NOT use generic phrases like "Améliorer la qualité" or "Optimiser la composition". Write REASONING, not actions.**
 
 **IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
 
