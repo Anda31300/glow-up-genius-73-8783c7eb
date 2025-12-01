@@ -604,9 +604,9 @@ export const EnhancementFlow = ({
 
       const { data: { session } } = await supabase.auth.getSession();
 
-      // 🎯 USE ASYNC MODE: Return immediately and poll for results
-      // ✅ ACTIVÉ pour éviter CPU timeout sur plan gratuit Supabase
-      const USE_ASYNC_MODE = true;
+      // 🎯 SSE MODE: Maintain connection open during entire generation
+      // ✅ CRITICAL FIX: Switched to SSE to prevent premature termination
+      const USE_ASYNC_MODE = false; // CHANGED: Now using SSE stream
 
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
@@ -832,9 +832,26 @@ export const EnhancementFlow = ({
         for (const line of lines) {
           if (line.startsWith('data: ')) {
             const data = JSON.parse(line.slice(6));
-            
-            if (data.type === 'strategies') {
-              // 🎯 NEW: Handle early "strategies" event (before images start)
+
+            // 🎯 NEW SSE EVENTS from enhance-image
+            if (data.type === 'status') {
+              // Initial status message
+              console.log('[SSE] Status:', data.message);
+              setGenerationMessage(data.message);
+            } else if (data.type === 'variant') {
+              // Individual variant completed
+              console.log(`[SSE] Variant ${data.index + 1} completed:`, data.url);
+              setGenerationProgress({
+                current: data.index + 1,
+                total: 4
+              });
+              setGenerationMessage(`Variant ${data.index + 1}/4: ${data.strategy}`);
+            } else if (data.type === 'variant_error') {
+              // Variant generation failed but continue
+              console.error(`[SSE] Variant ${data.index + 1} error:`, data.error);
+              toast.warning(`Variant ${data.index + 1} failed: ${data.error}`);
+            } else if (data.type === 'strategies') {
+              // 🎯 Handle early "strategies" event (before images start)
               if (Array.isArray(data.strategies) && data.strategies.length > 0) {
                 // Only set if we don't already have strategies (prevent overwrite)
                 if (currentStrategies.length === 0) {
@@ -895,29 +912,64 @@ export const EnhancementFlow = ({
               
               return; // Stop SSE processing
             } else if (data.type === 'complete') {
+              // 🎯 NEW SSE FORMAT: data.images (array of {index, url, strategy, focus})
+              console.log('[SSE] Complete event received:', {
+                success: data.success,
+                historyId: data.historyId,
+                totalGenerated: data.totalGenerated,
+                hasImages: !!data.images
+              });
+
               // 🎯 ÉTAPE B: Gérer early convergence
               if (data.context?.converged === true) {
                 console.log('[EnhancementFlow] 🎯 Early convergence détectée:', data.context.reason);
-                
+
                 if (watchdogTimer) clearTimeout(watchdogTimer);
                 if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
                 setEnhancing(false);
                 setGenerationProgress(null);
-                
-                toast.success(language === 'fr' 
-                  ? 'Convergence atteinte : tous les objectifs sont optimaux !' 
+
+                toast.success(language === 'fr'
+                  ? 'Convergence atteinte : tous les objectifs sont optimaux !'
                   : 'Convergence reached: all goals are optimal!', {
                   description: data.context.message || 'Les scores sont stables dans les zones optimales.',
                   duration: 5000
                 });
-                
+
                 // Marquer comme done
                 setEnhancementDone(true);
                 return;
               }
-              
-              const tempImages = data.enhancedImages;
-              
+
+              // 🎯 CRITICAL: New SSE format uses data.images instead of data.enhancedImages
+              let tempImages = data.images || data.enhancedImages || [];
+
+              if (tempImages.length === 0) {
+                console.error('[SSE] No images in complete event!');
+                toast.error(language === 'fr'
+                  ? 'Aucune image générée'
+                  : 'No images generated');
+                setEnhancing(false);
+                setGenerationProgress(null);
+                return;
+              }
+
+              // 🎯 NEW: Transform SSE format to expected format if needed
+              // SSE format: {index, url, strategy, focus}
+              // Expected format: {url, scores?, recipeId?, ...}
+              if (tempImages.length > 0 && !tempImages[0].hasOwnProperty('url')) {
+                // Already in correct format
+              } else if (tempImages.length > 0 && typeof tempImages[0] === 'string') {
+                // Array of URLs only - wrap them
+                tempImages = tempImages.map((url: string, idx: number) => ({
+                  url,
+                  index: idx
+                }));
+              }
+              // If SSE format has {index, url, strategy}, it's already compatible
+
+              console.log('[SSE] Transformed images format:', tempImages.slice(0, 2));
+
               // 🎯 SOLUTION 2: Valider correspondance recette → variante
               tempImages.forEach((img: any, idx: number) => {
                 const strategy = currentStrategies.find(s => s.recipeId === img.recipeId);
