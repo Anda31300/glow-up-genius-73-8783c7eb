@@ -5,7 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRenderIntensityWeights, getIntensityModeFromEnhancement, type RenderMode } from "../_shared/renderIntensityMatrix.ts";
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
-import { callGeminiText } from "../_shared/googleAIClient.ts";
+import { callGeminiText } from "../_shared/aiClient.ts";
 
 // ✅ ISSUE #8 FIX: Define iteration limits as named constants
 const MAX_ITERATIONS = 2; // 0-indexed: allows iterations 0, 1, 2 (total of 3)

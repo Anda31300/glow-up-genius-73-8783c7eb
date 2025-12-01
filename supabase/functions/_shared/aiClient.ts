@@ -156,7 +156,7 @@ export async function callGeminiImageGeneration(
 
   while (retryCount <= MAX_RETRIES) {
     try {
-      console.log(`[googleAIClient] Calling Replicate Nanobanana (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
+      console.log(`[aiClient] Calling Replicate Nanobanana (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
 
       // Construction du payload selon la vraie API Nano Banana
       const input: any = {
@@ -176,7 +176,7 @@ export async function callGeminiImageGeneration(
         input.image_input = [cleanBase64];
 
         const mode = options?.mode || 'balanced';
-        console.log(`[googleAIClient] Using mode=${mode} for img2img transformation`);
+        console.log(`[aiClient] Using mode=${mode} for img2img transformation`);
       }
 
       // 1. Lancer la prédiction avec le bon endpoint et version hash
@@ -200,7 +200,7 @@ export async function callGeminiImageGeneration(
         const errorData = await createResponse.json();
         const retryAfter = errorData.retry_after || 10; // Délai en secondes
 
-        console.warn(`[googleAIClient] Rate limited (429). Waiting ${retryAfter}s before retry ${retryCount + 1}/${MAX_RETRIES}`);
+        console.warn(`[aiClient] Rate limited (429). Waiting ${retryAfter}s before retry ${retryCount + 1}/${MAX_RETRIES}`);
 
         if (retryCount < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
@@ -213,7 +213,7 @@ export async function callGeminiImageGeneration(
 
       if (!createResponse.ok) {
         const errorText = await createResponse.text();
-        console.error(`[googleAIClient] Replicate API Error ${createResponse.status}:`, errorText);
+        console.error(`[aiClient] Replicate API Error ${createResponse.status}:`, errorText);
         throw new Error(`Replicate API Error: ${createResponse.status}`);
       }
 
@@ -221,7 +221,7 @@ export async function callGeminiImageGeneration(
       const initialResponseText = await createResponse.text();
 
       // Log pour debug
-      console.log(`[googleAIClient] Initial response preview (first 500 chars):`, initialResponseText.substring(0, 500));
+      console.log(`[aiClient] Initial response preview (first 500 chars):`, initialResponseText.substring(0, 500));
 
       // Helper: extraire URL depuis le texte JSON brut
       const extractUrlFromJsonText = (jsonText: string): { status: string; url: string | null; id?: string } => {
@@ -274,17 +274,17 @@ export async function callGeminiImageGeneration(
       let currentStatus = initialData.status;
       let imageUrl = initialData.url;
 
-      console.log(`[googleAIClient] Extracted from initial response: id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+      console.log(`[aiClient] Extracted from initial response: id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
 
       if (!predictionId) {
-        console.error(`[googleAIClient] ❌ Failed to extract prediction ID from response`);
+        console.error(`[aiClient] ❌ Failed to extract prediction ID from response`);
         throw new Error("No prediction ID in response");
       }
 
       // Si l'URL est déjà disponible (Prefer: wait a fonctionné), pas besoin de poll
       if (imageUrl) {
-        console.log(`[googleAIClient] ✅ Image URL available immediately (Prefer: wait worked)`);
-        console.log(`[googleAIClient] Image URL obtained: ${imageUrl.substring(0, 80)}...`);
+        console.log(`[aiClient] ✅ Image URL available immediately (Prefer: wait worked)`);
+        console.log(`[aiClient] Image URL obtained: ${imageUrl.substring(0, 80)}...`);
 
         // Télécharger et convertir en base64
         const imageResponse = await fetch(imageUrl);
@@ -304,7 +304,7 @@ export async function callGeminiImageGeneration(
         }
         const imageBase64Generated = btoa(binary);
 
-        console.log(`[googleAIClient] ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
+        console.log(`[aiClient] ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
         return `data:image/png;base64,${imageBase64Generated}`;
       }
 
@@ -325,7 +325,7 @@ export async function callGeminiImageGeneration(
         });
 
         if (!pollResponse.ok) {
-          console.error(`[googleAIClient] Polling failed: ${pollResponse.status}`);
+          console.error(`[aiClient] Polling failed: ${pollResponse.status}`);
           break;
         }
 
@@ -335,7 +335,7 @@ export async function callGeminiImageGeneration(
         // Log un extrait pour debug (premier attempt seulement)
         if (attempts === 1) {
           const preview = responseText.substring(0, 500);
-          console.log(`[googleAIClient] Response preview (first 500 chars):`, preview);
+          console.log(`[aiClient] Response preview (first 500 chars):`, preview);
         }
 
         const extracted = extractUrlFromJsonText(responseText);
@@ -344,21 +344,21 @@ export async function callGeminiImageGeneration(
         imageUrl = extracted.url;
 
         if (imageUrl) {
-          console.log(`[googleAIClient] ✅ Image URL captured at attempt ${attempts}`);
+          console.log(`[aiClient] ✅ Image URL captured at attempt ${attempts}`);
         }
 
-        console.log(`[googleAIClient] Polling attempt ${attempts}: status=${currentStatus}, hasURL=${!!imageUrl}`);
+        console.log(`[aiClient] Polling attempt ${attempts}: status=${currentStatus}, hasURL=${!!imageUrl}`);
       }
 
       // 3. Vérifier le résultat final
-      console.log(`[googleAIClient] 🔍 Final status: "${currentStatus}", hasURL: ${!!imageUrl}`);
+      console.log(`[aiClient] 🔍 Final status: "${currentStatus}", hasURL: ${!!imageUrl}`);
 
       if (!imageUrl) {
-        console.error(`[googleAIClient] ❌ No image URL found after ${attempts} polling attempts`);
+        console.error(`[aiClient] ❌ No image URL found after ${attempts} polling attempts`);
         throw new Error("No image URL in prediction output");
       }
 
-      console.log(`[googleAIClient] ✅ Image URL obtained: ${imageUrl.substring(0, 80)}...`);
+      console.log(`[aiClient] ✅ Image URL obtained: ${imageUrl.substring(0, 80)}...`);
 
       // 5. Télécharger l'image et la convertir en base64
       const imageResponse = await fetch(imageUrl);
@@ -378,13 +378,13 @@ export async function callGeminiImageGeneration(
       }
       const imageBase64Generated = btoa(binary);
 
-      console.log(`[googleAIClient] ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
+      console.log(`[aiClient] ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
 
       // Retourner le format Data URL attendu par le frontend
       return `data:image/png;base64,${imageBase64Generated}`;
 
     } catch (error: any) {
-      console.error("[googleAIClient] Image generation failed:", error);
+      console.error("[aiClient] Image generation failed:", error);
 
       // Si c'est une erreur de rate limit et qu'on a des retries restants, on continue la boucle
       if (error.message?.includes("Rate limit") && retryCount < MAX_RETRIES) {
@@ -398,6 +398,6 @@ export async function callGeminiImageGeneration(
   }
 
   // Si on arrive ici, tous les retries ont échoué
-  console.error("[googleAIClient] All retries exhausted");
+  console.error("[aiClient] All retries exhausted");
   return null;
 }

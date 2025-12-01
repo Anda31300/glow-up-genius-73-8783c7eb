@@ -39,7 +39,7 @@ export async function predictScoreGain(
     const userPrompt = buildPredictionUserPrompt(context);
 
     // Call Google AI directly
-    const { callGeminiText } = await import('./googleAIClient.ts');
+    const { callGeminiText } = await import('./aiClient.ts');
     
     let aiResponse: string;
     try {

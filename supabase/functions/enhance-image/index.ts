@@ -4,7 +4,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
-import { callGeminiImageGeneration } from "../_shared/googleAIClient.ts";
+import { callGeminiImageGeneration } from "../_shared/aiClient.ts";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 
 // SSE Helper: Format data for Server-Sent Events
@@ -22,7 +22,9 @@ async function analyzeVariantImage(imageBase64: string, category: string, subCat
       technical_quality: 5.0,
       aesthetic_appeal: 5.0,
       identity_preservation: 5.0,
-      final_score: 5.0
+      final_score: 5.0,
+      is_fallback_score: true, // 🎨 NEW: Transparency flag
+      fallback_reason: 'API token not configured'
     };
   }
 
@@ -140,13 +142,15 @@ async function analyzeVariantImage(imageBase64: string, category: string, subCat
 
   } catch (error) {
     console.error('[analyzeVariantImage] Analysis failed:', error);
-    // Return fallback scores
+    // Return fallback scores with transparency flag
     return {
       theme_relevance: 5.0,
       technical_quality: 5.0,
       aesthetic_appeal: 5.0,
       identity_preservation: 5.0,
-      final_score: 5.0
+      final_score: 5.0,
+      is_fallback_score: true, // 🎨 NEW: Transparency flag
+      fallback_reason: `Analysis error: ${error.message || 'Unknown error'}`
     };
   }
 }
@@ -172,7 +176,8 @@ serve(async (req) => {
       enhancementMode,
       language,
       precomputedStrategies, // 🎯 CRITICAL: Use real strategies from Llama 3.2 analysis
-      isFirstIteration
+      isFirstIteration,
+      selectedRecipe // 🎨 NEW: Selected recipe from iteration N for continuity in N+1
     } = body;
 
     console.log('[enhance-image] Received precomputedStrategies:', precomputedStrategies?.length || 0);
@@ -206,22 +211,79 @@ serve(async (req) => {
           );
 
           // 🎯 CRITICAL FIX: Use real strategies from Llama 3.2 analysis
-          // Fallback to hardcoded if not provided
-          const strategies = precomputedStrategies && precomputedStrategies.length > 0
-            ? precomputedStrategies.map((strategy: any, idx: number) => ({
-                name: strategy.strategyName || strategy.label || `Strategy ${idx + 1}`,
-                focus: strategy.primaryFocus || strategy.aspect || strategy.description || 'General improvement',
-                description: strategy.improvementApproach || strategy.description || '',
-                recipeId: strategy.recipeId
-              }))
-            : [
-                { name: 'Background & Composition', focus: 'Background/Composition', description: '' },
-                { name: 'Lighting & Contrast', focus: 'Lighting/Contrast', description: '' },
-                { name: 'Colors & Saturation', focus: 'Colors/Saturation', description: '' },
-                { name: 'Details & Sharpness', focus: 'Details/Sharpness', description: '' }
-              ];
+          // 🎨 NEW: For iteration N+1, generate variations of the selected recipe
+          let strategies;
+
+          if (!isFirstIteration && selectedRecipe) {
+            // 🎨 ITERATION N+1: Generate 2 variations of the selected recipe
+            console.log('[enhance-image] 🔁 Iteration N+1 detected, generating variations of selected recipe:', selectedRecipe.label || selectedRecipe.strategyName);
+
+            const recipeName = selectedRecipe.label || selectedRecipe.strategyName || 'Recette sélectionnée';
+            const recipeParams = selectedRecipe.parameters || {};
+
+            strategies = [
+              {
+                name: `${recipeName} - Version Intense`,
+                focus: selectedRecipe.aspect || selectedRecipe.focus || 'General improvement',
+                description: `Renforcement de la stratégie "${recipeName}" avec intensité accrue`,
+                recipeId: selectedRecipe.recipeId,
+                parameters: recipeParams.primary_focus ? {
+                  ...recipeParams,
+                  intensity_level: 'intense',
+                  specific_directives: (recipeParams.specific_directives || '') + ' | BOOST intensity and contrast'
+                } : null
+              },
+              {
+                name: `${recipeName} - Version Subtile`,
+                focus: selectedRecipe.aspect || selectedRecipe.focus || 'General improvement',
+                description: `Raffinement de la stratégie "${recipeName}" avec approche délicate`,
+                recipeId: selectedRecipe.recipeId,
+                parameters: recipeParams.primary_focus ? {
+                  ...recipeParams,
+                  intensity_level: 'subtle',
+                  specific_directives: (recipeParams.specific_directives || '') + ' | PRESERVE naturalness and subtlety'
+                } : null
+              }
+            ];
+
+            console.log('[enhance-image] 🎨 Generated 2 recipe variations:', strategies.map(s => s.name));
+          } else if (precomputedStrategies && precomputedStrategies.length > 0) {
+            // 🎯 ITERATION 0: Use strategies from Llama analysis
+            strategies = precomputedStrategies.map((strategy: any, idx: number) => ({
+              name: strategy.strategyName || strategy.label || `Strategy ${idx + 1}`,
+              focus: strategy.primaryFocus || strategy.aspect || strategy.description || 'General improvement',
+              description: strategy.improvementApproach || strategy.description || '',
+              recipeId: strategy.recipeId,
+              parameters: strategy.parameters || null // 🎨 NEW: Preserve parameters from Llama
+            }));
+          } else {
+            // Fallback: hardcoded generic strategies
+            strategies = [
+              { name: 'Background & Composition', focus: 'Background/Composition', description: '', parameters: null },
+              { name: 'Lighting & Contrast', focus: 'Lighting/Contrast', description: '', parameters: null },
+              { name: 'Colors & Saturation', focus: 'Colors/Saturation', description: '', parameters: null },
+              { name: 'Details & Sharpness', focus: 'Details/Sharpness', description: '', parameters: null }
+            ];
+          }
 
           console.log('[enhance-image] Using strategies:', strategies.map(s => s.name));
+
+          // 🎨 PIPELINE TRACKING: Log strategy-to-prompt mapping
+          strategies.forEach((strategy, idx) => {
+            if (strategy.parameters && strategy.parameters.primary_focus) {
+              console.log(`🔗 [Pipeline] Recipe ${idx + 1} → Nano Banana:`, {
+                recipe: strategy.name,
+                primary: strategy.parameters.primary_focus,
+                secondary: strategy.parameters.secondary_focus,
+                directives_preview: strategy.parameters.specific_directives?.substring(0, 40) + '...'
+              });
+            } else {
+              console.log(`🔗 [Pipeline] Recipe ${idx + 1} → Nano Banana (generic):`, {
+                recipe: strategy.name,
+                focus: strategy.focus
+              });
+            }
+          });
 
           // 🎯 CRITICAL FIX: Adapt variant count based on iteration
           // First iteration (iter 0): 4 variants
@@ -258,11 +320,42 @@ serve(async (req) => {
                 language: language || 'fr'
               });
 
-              const variantPrompt = `${basePrompt}\n\nFOCUS PRIMARY (70%): ${currentStrategy.focus}\nASPECTS SECONDAIRES (30%): General improvements`;
+              // 🎨 NEW: Build enriched prompt using structured parameters from Llama
+              let variantPrompt = `${basePrompt}\n\n`;
+
+              if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
+                // Rich prompt using Llama's structured parameters
+                console.log(`[Variant ${variantIndex}] 🎨 Using structured parameters from Llama`);
+
+                const params = currentStrategy.parameters;
+                const primaryWeight = params.tertiary_focus ? 50 : params.secondary_focus ? 60 : 100;
+                const secondaryWeight = params.tertiary_focus ? 30 : params.secondary_focus ? 40 : 0;
+                const tertiaryWeight = params.tertiary_focus ? 20 : 0;
+
+                variantPrompt += `🎯 ENHANCEMENT RECIPE "${currentStrategy.name}":\n`;
+                variantPrompt += `PRIMARY FOCUS (${primaryWeight}%): ${params.primary_focus.replace(/_/g, ' ')}\n`;
+
+                if (params.secondary_focus) {
+                  variantPrompt += `SECONDARY FOCUS (${secondaryWeight}%): ${params.secondary_focus.replace(/_/g, ' ')}\n`;
+                }
+
+                if (params.tertiary_focus) {
+                  variantPrompt += `TERTIARY FOCUS (${tertiaryWeight}%): ${params.tertiary_focus.replace(/_/g, ' ')}\n`;
+                }
+
+                if (params.specific_directives) {
+                  variantPrompt += `\n📋 SPECIFIC DIRECTIVES FOR THIS IMAGE:\n${params.specific_directives}\n`;
+                }
+              } else {
+                // Fallback: generic prompt (preserve old behavior)
+                console.log(`[Variant ${variantIndex}] ⚠️ No structured parameters, using generic focus`);
+                variantPrompt += `FOCUS PRIMARY (70%): ${currentStrategy.focus}\nASPECTS SECONDAIRES (30%): General improvements`;
+              }
 
               console.log(`[Variant ${variantIndex}] Generating with strategy: ${currentStrategy.name}`);
+              console.log(`[Variant ${variantIndex}] 🎨 Prompt preview:`, variantPrompt.substring(0, 200) + '...');
 
-              // Generate image with Replicate
+              // Generate image with Replicate (Nano Banana)
               const imageDataUrl = imageBase64.startsWith('data:')
                 ? imageBase64
                 : `data:image/jpeg;base64,${imageBase64}`;
@@ -415,6 +508,18 @@ serve(async (req) => {
               })
             )
           );
+
+          // 🎨 PIPELINE SUMMARY: Log complete cycle
+          console.log(`\n${'='.repeat(60)}`);
+          console.log(`🎯 PIPELINE COMPLETE - ${generatedVariants.length} variants generated`);
+          console.log(`${'='.repeat(60)}`);
+          console.log(`📊 Summary:`);
+          console.log(`  - Iteration: ${isFirstIteration ? '0 (initial)' : '1+ (refinement)'}`);
+          console.log(`  - Mode: ${enhancementMode || 'balanced'}`);
+          console.log(`  - Variants: ${generatedVariants.length}`);
+          console.log(`  - Recipes used: ${strategies.map(s => s.name).join(', ')}`);
+          console.log(`  - With structured parameters: ${strategies.filter(s => s.parameters && s.parameters.primary_focus).length}/${strategies.length}`);
+          console.log(`${'='.repeat(60)}\n`);
 
           console.log(`[enhance-image] ✅ All ${generatedVariants.length} variants generated successfully`);
 

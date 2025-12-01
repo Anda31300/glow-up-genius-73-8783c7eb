@@ -178,7 +178,16 @@ export const VariantCarousel = ({
                       {scoreDisplay.toFixed(1)}/10
                     </span>
                   </div>
-                  
+
+                  {/* 🎨 NEW: Badge "Score estimé" si fallback */}
+                  {(variantData?.is_fallback_score || (variant as any)?.scores?.is_fallback_score) && (
+                    <div className="absolute bottom-2 left-24 bg-amber-500/90 backdrop-blur-sm px-2 py-1 rounded-full border border-amber-600/30" title={(variantData?.fallback_reason || (variant as any)?.scores?.fallback_reason) || 'Score estimé - analyse partielle'}>
+                      <span className="text-white text-xs font-semibold">
+                        ⚠️ Estimé
+                      </span>
+                    </div>
+                  )}
+
                   {/* Badge amélioration (si meilleur que le score actuel) */}
                   {improvement > 0 && (
                     <div className="absolute top-2 right-12 bg-green-500/90 backdrop-blur-sm px-2 py-1 rounded-full">

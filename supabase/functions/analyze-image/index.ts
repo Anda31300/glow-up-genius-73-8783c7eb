@@ -684,7 +684,13 @@ serve(async (req) => {
       "priorityWeight": <0-1>,
       "estimatedImpact": "low|medium|high",
       "intensity": "balanced",
-      "parameters": {}
+      "parameters": {
+        "primary_focus": "<main enhancement aspect: 'soft_lighting', 'skin_texture', 'color_grading', 'background_blur', 'contrast_boost', 'sharpness', 'composition'>",
+        "secondary_focus": "<complementary aspect from same list>",
+        "tertiary_focus": "<optional third aspect, or null>",
+        "specific_directives": "<precise instructions for THIS image, ex: 'Warm color temperature +10%, preserve natural skin pores, soft directional light from left'>",
+        "intensity_level": "subtle|balanced|intense"
+      }
     }
   ],
   "suggestedMode": "subtle|balanced|intense",
@@ -710,7 +716,12 @@ ${recipeExample}
 - priorityWeight: number 0-1
 - estimatedImpact: "low", "medium" or "high"
 - intensity: "balanced"
-- parameters: empty object {}
+- parameters: object with SPECIFIC technical parameters:
+  * primary_focus: main enhancement (choose from: soft_lighting, skin_texture, color_grading, background_blur, contrast_boost, sharpness, composition)
+  * secondary_focus: complementary enhancement (same list)
+  * tertiary_focus: optional third enhancement (or null)
+  * specific_directives: precise instructions for THIS image (ex: "Warm color temperature +10%, preserve natural skin pores")
+  * intensity_level: subtle|balanced|intense
 
 Context: ${category}/${subCategory}. Language: ${userLanguage}.
 
@@ -737,6 +748,24 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
       console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations length:', Array.isArray(rawResult.advice_combinations) ? rawResult.advice_combinations.length : 'N/A');
       if (rawResult.advice_combinations && Array.isArray(rawResult.advice_combinations)) {
         console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations preview:', JSON.stringify(rawResult.advice_combinations, null, 2));
+
+        // 🎯 NEW: Check if parameters are populated
+        const hasParameters = rawResult.advice_combinations.some((combo: any) =>
+          combo.parameters && typeof combo.parameters === 'object' && Object.keys(combo.parameters).length > 0
+        );
+        console.log('[AI] 🎨 DIAGNOSTIC - Recipes with structured parameters:', hasParameters ? 'YES ✅' : 'NO ⚠️ (using generic fallback)');
+
+        if (hasParameters) {
+          rawResult.advice_combinations.forEach((combo: any, idx: number) => {
+            if (combo.parameters && combo.parameters.primary_focus) {
+              console.log(`[AI] 🎨 Recipe ${idx + 1} parameters:`, {
+                primary: combo.parameters.primary_focus,
+                secondary: combo.parameters.secondary_focus,
+                directives: combo.parameters.specific_directives?.substring(0, 50) + '...'
+              });
+            }
+          });
+        }
       }
     } catch (parseError) {
       console.error('[AI] JSON parsing failed:', parseError);

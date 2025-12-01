@@ -181,7 +181,7 @@ Respond with a JSON object:
     console.log('[generateReinforcementPrompts] Calling Google AI for reinforcement analysis...');
     
     // Call Google AI directly
-    const { callGeminiVision } = await import('./googleAIClient.ts');
+    const { callGeminiVision } = await import('./aiClient.ts');
     
     const userPrompt = `Analyze this image and generate 2 reinforcement prompts that strengthen the ${selectedRecipe.primaryAxis} axis while addressing the adaptive goals. ${breakthroughLevel ? `Remember: BREAKTHROUGH MODE ${breakthroughLevel.toUpperCase()} is ACTIVE!` : ''}`;
     
@@ -340,7 +340,7 @@ Respond with a JSON object:
     console.log('[targetedReanalysis] Calling Google AI for targeted analysis...');
     
     // Call Google AI directly
-    const { callGeminiVision } = await import('./googleAIClient.ts');
+    const { callGeminiVision } = await import('./aiClient.ts');
     
     const userPrompt = `Analyze this image and generate 2 targeted improvement prompts based on the priority goals and context provided. ${breakthroughLevel ? `Remember: BREAKTHROUGH MODE ${breakthroughLevel.toUpperCase()} is ACTIVE!` : ''}`;
     

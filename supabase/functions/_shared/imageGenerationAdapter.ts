@@ -9,7 +9,7 @@
  */
 
 import { generateNaturalPrompt } from './naturalPromptGenerator.ts';
-import { callGeminiImageGeneration } from './googleAIClient.ts';
+import { callGeminiImageGeneration } from './aiClient.ts';
 
 export interface ImageAdapter {
   name: string;

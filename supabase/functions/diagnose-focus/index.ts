@@ -157,7 +157,7 @@ async function analyzeWithRetry(
 
 // AI call with retry for rate limiting using Google AI directly
 async function callAIWithRetry(systemPrompt: string, userPrompt: string, maxRetries = 3): Promise<string> {
-  const { callGeminiText } = await import('../_shared/googleAIClient.ts');
+  const { callGeminiText } = await import('../_shared/aiClient.ts');
   const googleAPIKey = Deno.env.get('GOOGLE_API_KEY');
 
   if (!googleAPIKey) {
@@ -697,7 +697,7 @@ serve(async (req) => {
               console.log(`[diagnose-focus] 📝 Generated contextual prompt (${fullPrompt.length} chars)`);
               
               // Call Google AI directly
-              const { callGeminiImageGeneration } = await import('../_shared/googleAIClient.ts');
+              const { callGeminiImageGeneration } = await import('../_shared/aiClient.ts');
               
               const generatedImageUrl = await callGeminiImageGeneration(fullPrompt, `data:image/jpeg;base64,${currentImageBase64}`);
               

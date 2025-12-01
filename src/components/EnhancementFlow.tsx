@@ -263,9 +263,10 @@ export const EnhancementFlow = ({
             const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
               strategyIndex: idx + 1,
               strategyName: combo.label || `Combinaison ${idx + 1}`,
-              improvementApproach: combo.description || 'Amélioration ciblée',
+              improvementApproach: combo.description || '⚠️ Stratégie en cours d\'analyse', // 🎨 IMPROVED: Clear indicator if missing
               combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-              coherentPrompt: combo.description || ''
+              coherentPrompt: combo.description || '',
+              parameters: combo.parameters || null // 🎨 NEW: Preserve parameters for UI display
             }));
             setCurrentStrategies(mappedStrategies);
           }
@@ -276,9 +277,10 @@ export const EnhancementFlow = ({
             const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
               strategyIndex: idx + 1,
               strategyName: combo.label || `Combinaison ${idx + 1}`,
-              improvementApproach: combo.description || 'Amélioration ciblée',
+              improvementApproach: combo.description || '⚠️ Stratégie en cours d\'analyse', // 🎨 IMPROVED: Clear indicator
               combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-              coherentPrompt: combo.description || ''
+              coherentPrompt: combo.description || '',
+              parameters: combo.parameters || null // 🎨 NEW: Preserve parameters
             }));
             setCurrentStrategies(mappedStrategies);
           }
@@ -643,7 +645,9 @@ export const EnhancementFlow = ({
               adaptiveGoals: adaptiveGoals || null,
               isBreakthroughMode: isBreakthroughMode || false,
               // 🎨 CRITICAL: Always pass strategies for display (not just first iteration)
-              precomputedStrategies: currentStrategies.length > 0 ? currentStrategies : undefined
+              precomputedStrategies: currentStrategies.length > 0 ? currentStrategies : undefined,
+              // 🎨 NEW: Pass selected recipe for iteration N+1 continuity
+              selectedRecipe: selectedRecipeForAdaptive || null
             })
         }
       );
@@ -993,9 +997,10 @@ export const EnhancementFlow = ({
                 const mappedStrategies = data.strategies.map((s: any, idx: number) => ({
                   strategyIndex: s.strategyIndex || idx,
                   name: s.strategyName || s.name || `Combinaison ${idx + 1}`,
-                  approach: s.description || s.primaryFocus || s.focus || 'Amélioration globale', // 🎯 FALLBACK if empty
+                  approach: s.description || s.improvementApproach || s.primaryFocus || s.focus || '⚠️ Stratégie en cours d\'analyse', // 🎨 IMPROVED: Prioritize rich description
                   aspects: s.primaryFocus ? [s.primaryFocus] : (s.focus ? [s.focus] : ['général']),
-                  recipeId: s.recipeId
+                  recipeId: s.recipeId,
+                  parameters: s.parameters || null // 🎨 NEW: Preserve parameters for UI display
                 }));
 
                 console.log('[EnhancementFlow] 🔍 Mapped strategies:', mappedStrategies.map(s => ({ name: s.name, approach: s.approach })));

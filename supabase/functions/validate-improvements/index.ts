@@ -48,7 +48,7 @@ IMPORTANT:
     console.log("Validating improvements...");
 
     // Call Google AI directly
-    const { callGeminiVision } = await import("./_shared/googleAIClient.ts");
+    const { callGeminiVision } = await import("./_shared/aiClient.ts");
     
     // Build full prompt with both images context
     const fullPrompt = `Image ORIGINALE: [see below]\nImage AMÉLIORÉE (censée avoir les améliorations): [see below]\n\n${validationPrompt}`;

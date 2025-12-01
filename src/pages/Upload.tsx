@@ -336,12 +336,14 @@ const Upload = () => {
         extractedCombinations = data.strategies;
         console.log('[Upload] ✅ Using STRATEGIES from backend (priority 1):', extractedCombinations.length, 'strategies');
         console.log('[Upload] 🔍 Strategy labels:', extractedCombinations.map((s: any) => s.label));
+        console.log('[Upload] 🎨 With parameters:', extractedCombinations.filter((s: any) => s.parameters && Object.keys(s.parameters).length > 0).length, 'have structured params');
       }
       // PRIORITY 2: Use "advice_combinations" key (legacy format)
       else if (data.advice_combinations && Array.isArray(data.advice_combinations) && data.advice_combinations.length > 0) {
         extractedCombinations = data.advice_combinations;
         console.log('[Upload] ✅ Using ADVICE_COMBINATIONS from backend (priority 2):', extractedCombinations.length, 'combinations');
         console.log('[Upload] 🔍 Combination labels:', extractedCombinations.map((s: any) => s.label));
+        console.log('[Upload] 🎨 With parameters:', extractedCombinations.filter((s: any) => s.parameters && Object.keys(s.parameters).length > 0).length, 'have structured params');
       }
       // PRIORITY 3: Check alternative keys
       else if (data.recommendations && Array.isArray(data.recommendations) && data.recommendations.length > 0) {

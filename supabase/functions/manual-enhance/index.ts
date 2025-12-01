@@ -132,7 +132,7 @@ serve(async (req) => {
     console.log('Manual enhancement prompt:', prompt);
 
     // Call Google AI directly
-    const { callGeminiImageGeneration } = await import('./_shared/googleAIClient.ts');
+    const { callGeminiImageGeneration } = await import('./_shared/aiClient.ts');
     const imageUrl = await callGeminiImageGeneration(prompt, `data:image/jpeg;base64,${imageBase64}`);
     
     if (!imageUrl) {
