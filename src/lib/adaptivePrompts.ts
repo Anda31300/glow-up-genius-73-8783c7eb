@@ -132,7 +132,8 @@ export function calculateAdaptiveGoal(
   factor: 'theme' | 'technical' | 'aesthetic' | 'preservation',
   labels: { theme: string; technical: string; aesthetic: string; preservation: string },
   context?: { category: string; subCategory: string; derivative?: string },
-  selectedRecipe?: any // 🎯 P1-5: Recipe of selected variant (used to adjust weights)
+  selectedRecipe?: any, // 🎯 P1-5: Recipe of selected variant (used to adjust weights)
+  providedContextWeights?: { theme: number; technical: number; aesthetic: number; preservation: number } // 🎯 Contextual weights from 2D matrix
 ): AdaptiveGoal {
   const scores = history.map(h => h[factor]);
   let current = scores[scores.length - 1];
@@ -161,8 +162,26 @@ export function calculateAdaptiveGoal(
   };
   const color = colorMap[factor];
 
-  // 🎯 Default contextual weights (contextualWeights.ts was moved to backend only)
-  let contextWeights: Record<string, number> = { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
+  // 🎯 Use provided contextual weights from 2D matrix, or fall back to defaults
+  let contextWeights: Record<string, number> = providedContextWeights
+    ? {
+        theme: providedContextWeights.theme,
+        technical: providedContextWeights.technical,
+        aesthetic: providedContextWeights.aesthetic,
+        preservation: providedContextWeights.preservation
+      }
+    : { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
+
+  if (providedContextWeights) {
+    console.log('[AdaptiveGoal] 🎯 Using contextual weights from 2D matrix:', {
+      theme: `${(contextWeights.theme * 100).toFixed(0)}%`,
+      technical: `${(contextWeights.technical * 100).toFixed(0)}%`,
+      aesthetic: `${(contextWeights.aesthetic * 100).toFixed(0)}%`,
+      preservation: `${(contextWeights.preservation * 100).toFixed(0)}%`
+    });
+  } else {
+    console.log('[AdaptiveGoal] ⚠️ Using default balanced weights (25% each)');
+  }
   
   // 🎯 P1-5: Si recette sélectionnée, ajuster les poids selon le PRIMARY AXIS
   if (selectedRecipe?.primaryAxis) {

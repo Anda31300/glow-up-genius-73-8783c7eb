@@ -9,6 +9,12 @@ interface ScoreBreakdownProps {
   finalScore: number;
   showLegacyScore?: boolean;
   isComparative?: boolean;
+  contextWeights?: {
+    theme: number;
+    technical: number;
+    aesthetic: number;
+    preservation: number;
+  };
 }
 
 export const ScoreBreakdown = ({
@@ -18,10 +24,24 @@ export const ScoreBreakdown = ({
   preservationScore,
   finalScore,
   showLegacyScore = false,
-  isComparative = false
+  isComparative = false,
+  contextWeights
 }: ScoreBreakdownProps) => {
   const { language } = useLanguage();
   const t = translations[language].scores;
+
+  // Convert contextual weights from 0-1 to 0-100, or use defaults
+  const weights = contextWeights ? {
+    theme: Math.round(contextWeights.theme * 100),
+    technical: Math.round(contextWeights.technical * 100),
+    aesthetic: Math.round(contextWeights.aesthetic * 100),
+    preservation: Math.round(contextWeights.preservation * 100)
+  } : {
+    theme: 15,
+    technical: 20,
+    aesthetic: 25,
+    preservation: 40
+  };
 
   // If 4-factor scores are not available, show legacy single score
   if (showLegacyScore || themeScore === undefined) {
@@ -40,7 +60,7 @@ export const ScoreBreakdown = ({
       value: themeScore,
       gradient: "from-orange-300 via-orange-500 to-orange-700",
       barGradient: "from-orange-400 to-orange-700",
-      weight: 15,
+      weight: weights.theme,
       tooltip: t.themeTooltip
     },
     {
@@ -48,7 +68,7 @@ export const ScoreBreakdown = ({
       value: technicalScore,
       gradient: "from-blue-300 via-blue-500 to-blue-700",
       barGradient: "from-blue-400 to-blue-700",
-      weight: 20,
+      weight: weights.technical,
       tooltip: t.technicalTooltip
     },
     {
@@ -56,7 +76,7 @@ export const ScoreBreakdown = ({
       value: aestheticScore,
       gradient: "from-purple-300 via-purple-500 to-purple-700",
       barGradient: "from-purple-400 to-purple-700",
-      weight: 25,
+      weight: weights.aesthetic,
       tooltip: t.aestheticTooltip
     },
     {
@@ -64,7 +84,7 @@ export const ScoreBreakdown = ({
       value: preservationScore,
       gradient: "from-green-300 via-green-500 to-green-700",
       barGradient: "from-green-400 to-green-700",
-      weight: 40,
+      weight: weights.preservation,
       emphasis: true,
       tooltip: isComparative ? t.preservationComparativeTooltip : t.preservationTooltip,
       icon: isComparative ? "⟷" : undefined

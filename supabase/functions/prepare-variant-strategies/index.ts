@@ -1002,9 +1002,21 @@ ${recipeIntensityMode === 'subtle' ? `
       console.log('[prepare-variant-strategies] 🎯 Framing constraint validated across all strategies');
     }
     
+    // 🎯 Add weightDistribution to each strategy
+    const strategiesWithWeights = parsed.strategies.map((strategy: any) => ({
+      ...strategy,
+      weightDistribution: {
+        preservation: contextWeights.preservation,
+        aesthetic: contextWeights.aesthetic,
+        technical: contextWeights.technical,
+        theme: contextWeights.theme
+      }
+    }));
+
     // If auto mode, include chosen mode in response
     const response: any = {
-      strategies: parsed.strategies
+      strategies: strategiesWithWeights,
+      contextWeights: contextWeights  // Also include at top level for reference
     };
 
     if (enhancementMode === 'auto' && parsed.chosenMode) {
@@ -1013,10 +1025,11 @@ ${recipeIntensityMode === 'subtle' ? `
       console.log(`[prepare-variant-strategies] AUTO MODE: Gemini chose "${parsed.chosenMode}"`);
     }
 
-    console.log('[prepare-variant-strategies] ✅ Generated 4 strategies successfully');
-    parsed.strategies.forEach((strategy: any, idx: number) => {
+    console.log('[prepare-variant-strategies] ✅ Generated 4 strategies successfully with weightDistribution');
+    strategiesWithWeights.forEach((strategy: any, idx: number) => {
       console.log(`  ${idx + 1}. ${strategy.strategyName}`);
       console.log(`     Approach: ${strategy.improvementApproach}`);
+      console.log(`     Weights: P:${(strategy.weightDistribution.preservation*100).toFixed(0)}% A:${(strategy.weightDistribution.aesthetic*100).toFixed(0)}% T:${(strategy.weightDistribution.technical*100).toFixed(0)}% Th:${(strategy.weightDistribution.theme*100).toFixed(0)}%`);
     });
 
     return new Response(

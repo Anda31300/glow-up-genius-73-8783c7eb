@@ -162,7 +162,8 @@ export const EnhancementFlow = ({
   const [newVariantsHighlight, setNewVariantsHighlight] = useState(false); // 🎯 PHASE 1: Highlight new variants
   const [selectedStrategy, setSelectedStrategy] = useState<any>(null); // 🎯 NEW: Option C - Separate state for selected strategy
   const [reinforcementInfo, setReinforcementInfo] = useState<any>(null); // 🎯 NEW: Reinforcement info for N+1 iterations
-  
+  const [contextWeights, setContextWeights] = useState<any>(null); // 🎯 NEW: Contextual weights from 2D matrix
+
   // 🎯 PHASE 5: Reinforcement Learning - Track user choices
   const [scoringMode, setScoringMode] = useState<'faithful' | 'aesthetic'>('faithful');
   const [userChoices, setUserChoices] = useState<{
@@ -503,10 +504,10 @@ export const EnhancementFlow = ({
         const contextInfo = category && subCategory ? { category, subCategory, derivative: derivatives?.[0] } : undefined;
 
         adaptiveGoals = [
-          calculateAdaptiveGoal(validatedHistory, 'theme', labels, contextInfo, selectedRecipeForAdaptive),
-          calculateAdaptiveGoal(validatedHistory, 'technical', labels, contextInfo, selectedRecipeForAdaptive),
-          calculateAdaptiveGoal(validatedHistory, 'aesthetic', labels, contextInfo, selectedRecipeForAdaptive),
-          calculateAdaptiveGoal(validatedHistory, 'preservation', labels, contextInfo, selectedRecipeForAdaptive)
+          calculateAdaptiveGoal(validatedHistory, 'theme', labels, contextInfo, selectedRecipeForAdaptive, contextWeights),
+          calculateAdaptiveGoal(validatedHistory, 'technical', labels, contextInfo, selectedRecipeForAdaptive, contextWeights),
+          calculateAdaptiveGoal(validatedHistory, 'aesthetic', labels, contextInfo, selectedRecipeForAdaptive, contextWeights),
+          calculateAdaptiveGoal(validatedHistory, 'preservation', labels, contextInfo, selectedRecipeForAdaptive, contextWeights)
         ];
 
         // ========== SOLUTION 3 : Détection conditions ==========
@@ -1158,6 +1159,13 @@ export const EnhancementFlow = ({
                            throw err;
                          }
                         const finalScore = analysisData?.final_score ?? analysisData?.score ?? 0;
+
+                        // Extract contextWeights from first analysis
+                        if (idx === 0 && analysisData && analysisData.contextualWeights && !contextWeights) {
+                          setContextWeights(analysisData.contextualWeights);
+                          console.log("✅ Contextual weights extracted from variant analysis:", analysisData.contextualWeights);
+                        }
+
                         return {
                           idx,
                           score: typeof finalScore === 'number' ? finalScore : 0,
@@ -1310,6 +1318,13 @@ export const EnhancementFlow = ({
           // Mettre à jour variantScores avec le résultat
           preCalculatedScores = analysisData;
           setVariantScores(prev => new Map(prev).set(variantIndex, analysisData));
+
+          // Extract and store contextWeights if available
+          if (analysisData && analysisData.contextualWeights && !contextWeights) {
+            setContextWeights(analysisData.contextualWeights);
+            console.log("✅ Contextual weights extracted:", analysisData.contextualWeights);
+          }
+
           console.log("✅ Analyse à la demande réussie:", analysisData);
           
         } catch (onDemandError) {
@@ -1804,10 +1819,10 @@ export const EnhancementFlow = ({
         };
 
         const calculatedGoals = [
-          calculateAdaptiveGoal(updatedHistory, 'theme', labels),
-          calculateAdaptiveGoal(updatedHistory, 'technical', labels),
-          calculateAdaptiveGoal(updatedHistory, 'aesthetic', labels),
-          calculateAdaptiveGoal(updatedHistory, 'preservation', labels)
+          calculateAdaptiveGoal(updatedHistory, 'theme', labels, undefined, undefined, contextWeights),
+          calculateAdaptiveGoal(updatedHistory, 'technical', labels, undefined, undefined, contextWeights),
+          calculateAdaptiveGoal(updatedHistory, 'aesthetic', labels, undefined, undefined, contextWeights),
+          calculateAdaptiveGoal(updatedHistory, 'preservation', labels, undefined, undefined, contextWeights)
         ];
 
         // Logger pour A/B testing
@@ -2525,35 +2540,35 @@ export const EnhancementFlow = ({
                       </h5>
                       <ScoreBreakdown
                         themeScore={
-                          originalTheme !== undefined && 
-                          originalTheme >= 0 && 
-                          originalTheme <= 10 && 
-                          isFinite(originalTheme) 
-                            ? originalTheme 
+                          originalTheme !== undefined &&
+                          originalTheme >= 0 &&
+                          originalTheme <= 10 &&
+                          isFinite(originalTheme)
+                            ? originalTheme
                             : undefined
                         }
                         technicalScore={
-                          originalTechnical !== undefined && 
-                          originalTechnical >= 0 && 
-                          originalTechnical <= 10 && 
+                          originalTechnical !== undefined &&
+                          originalTechnical >= 0 &&
+                          originalTechnical <= 10 &&
                           isFinite(originalTechnical)
-                            ? originalTechnical 
+                            ? originalTechnical
                             : undefined
                         }
                         aestheticScore={
-                          originalAesthetic !== undefined && 
-                          originalAesthetic >= 0 && 
-                          originalAesthetic <= 10 && 
+                          originalAesthetic !== undefined &&
+                          originalAesthetic >= 0 &&
+                          originalAesthetic <= 10 &&
                           isFinite(originalAesthetic)
-                            ? originalAesthetic 
+                            ? originalAesthetic
                             : undefined
                         }
                         preservationScore={
-                          originalPreservation !== undefined && 
-                          originalPreservation >= 0 && 
-                          originalPreservation <= 10 && 
+                          originalPreservation !== undefined &&
+                          originalPreservation >= 0 &&
+                          originalPreservation <= 10 &&
                           isFinite(originalPreservation)
-                            ? originalPreservation 
+                            ? originalPreservation
                             : undefined
                         }
                         finalScore={originalScore}
@@ -2563,6 +2578,7 @@ export const EnhancementFlow = ({
                           !(originalAesthetic !== undefined && originalAesthetic >= 0 && originalAesthetic <= 10 && isFinite(originalAesthetic)) ||
                           !(originalPreservation !== undefined && originalPreservation >= 0 && originalPreservation <= 10 && isFinite(originalPreservation))
                         }
+                        contextWeights={contextWeights}
                       />
                     </div>
                     

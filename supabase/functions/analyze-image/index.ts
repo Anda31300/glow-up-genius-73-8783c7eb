@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getRenderIntensityWeights } from "../_shared/renderIntensityMatrix.ts";
 
 // ========================================
 // CORS HEADERS (PRIORITY)
@@ -23,7 +24,7 @@ async function computeImageHash(base64Image: string): Promise<string> {
 }
 
 // ========================================
-// MINIMAL WEIGHTS (INLINE)
+// CONTEXTUAL WEIGHTS (2D MATRIX INTEGRATION)
 // ========================================
 interface Weights {
   theme: number;
@@ -32,13 +33,71 @@ interface Weights {
   preservation: number;
 }
 
-function getSimpleWeights(category: string, subCategory: string): Weights {
-  return {
-    theme: 0.25,
-    technical: 0.25,
-    aesthetic: 0.25,
-    preservation: 0.25
-  };
+/**
+ * Get contextual weights from 2D matrix based on full context
+ * Falls back to balanced weights if lookup fails
+ */
+function getContextualWeights(
+  category: string,
+  subCategory: string,
+  derivatives: string[],
+  enhancementMode: string
+): Weights {
+  // Map enhancementMode to renderMode + intensityMode
+  // auto/balanced/subtle/intense → (renderMode, intensityMode)
+  let renderMode: 'creative' | 'faithful' = 'creative';
+  let intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
+
+  // Determine modes from enhancementMode
+  if (enhancementMode === 'auto') {
+    renderMode = 'creative';
+    intensityMode = 'balanced';
+  } else if (enhancementMode === 'subtle' || enhancementMode === 'subtil') {
+    renderMode = 'faithful';
+    intensityMode = 'subtle';
+  } else if (enhancementMode === 'intense' || enhancementMode === 'fort') {
+    renderMode = 'creative';
+    intensityMode = 'intense';
+  } else {
+    // balanced or unknown
+    renderMode = 'creative';
+    intensityMode = 'balanced';
+  }
+
+  // Get weights from 2D matrix
+  const weights = getRenderIntensityWeights({
+    category,
+    subCategory,
+    derivative: derivatives && derivatives.length > 0 ? derivatives[0] : '',
+    renderMode,
+    intensityMode
+  });
+
+  // Validate weights
+  if (!weights || typeof weights.preservation !== 'number' ||
+      typeof weights.aesthetic !== 'number' ||
+      typeof weights.technical !== 'number' ||
+      typeof weights.theme !== 'number') {
+    console.warn('[Weights] ⚠️ Invalid weights from matrix, using balanced fallback');
+    return { theme: 0.25, technical: 0.25, aesthetic: 0.25, preservation: 0.25 };
+  }
+
+  // Log contextual weights for debugging
+  console.log('[Weights] ✅ Contextual weights loaded:', {
+    category,
+    subCategory,
+    derivative: derivatives?.[0] || 'none',
+    renderMode,
+    intensityMode,
+    weights: {
+      preservation: `${(weights.preservation * 100).toFixed(0)}%`,
+      aesthetic: `${(weights.aesthetic * 100).toFixed(0)}%`,
+      technical: `${(weights.technical * 100).toFixed(0)}%`,
+      theme: `${(weights.theme * 100).toFixed(0)}%`
+    }
+  });
+
+  return weights;
 }
 
 // ========================================
@@ -516,7 +575,7 @@ serve(async (req) => {
 
       if (hasComplete4Factors) {
         console.log('[Cache] HIT - Returning cached analysis');
-        const weights = getSimpleWeights(category, subCategory);
+        const weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced');
         const normalized = normalizeScores(cachedAnalysis, weights);
 
         // 🎯 CRITICAL: Also normalize strategies from cache
@@ -531,6 +590,7 @@ serve(async (req) => {
             ...normalized,
             advice_combinations: cachedStrategies,
             strategies: cachedStrategies,
+            contextualWeights: weights,
             cached: true
           }),
           { headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
@@ -564,7 +624,7 @@ serve(async (req) => {
     }
 
     // Build prompt
-    const weights = getSimpleWeights(category, subCategory);
+    const weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced');
     const userLanguage = language || 'fr'; // Default to French
 
     // 🎯 CRITICAL: If mode is 'auto', use balanced as default for prompt (Gemini will choose final mode)
