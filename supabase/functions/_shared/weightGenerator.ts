@@ -412,6 +412,38 @@ export function validateProfile(weights: ContextualWeights, context: string): bo
 }
 
 /**
+ * 🎯 FIX CPU TIMEOUT: Get base profile for JIT generation
+ * Used by renderIntensityMatrix to generate weights on-demand
+ */
+export function getBaseProfile(
+  category: string,
+  renderMode: RenderMode,
+  intensityMode: IntensityMode
+): BaseProfile | null {
+  const allProfiles = [...CREATIVE_BASE_PROFILES, ...FAITHFUL_BASE_PROFILES];
+
+  const profile = allProfiles.find(p =>
+    p.category === category &&
+    p.renderMode === renderMode &&
+    p.intensityMode === intensityMode
+  );
+
+  return profile || null;
+}
+
+/**
+ * 🎯 FIX CPU TIMEOUT: Export applyModulations as JIT function
+ * Used by renderIntensityMatrix to apply subcategory/derivative modulations on-demand
+ */
+export function applyModulationsJIT(
+  baseWeights: ContextualWeights,
+  subCategory?: string,
+  derivative?: string
+): ContextualWeights {
+  return applyModulations(baseWeights, subCategory, derivative);
+}
+
+/**
  * Apply modulations to base weights and normalize to sum = 1.0
  */
 function applyModulations(
