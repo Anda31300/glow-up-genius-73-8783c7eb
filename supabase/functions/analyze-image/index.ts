@@ -564,6 +564,7 @@ serve(async (req) => {
 
     // Build prompt
     const weights = getSimpleWeights(category, subCategory);
+    const userLanguage = language || 'fr'; // Default to French
     const prompt = `Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 
 1. **theme_relevance** (${(weights.theme * 100).toFixed(0)}%): Match with "${subCategory}" focus
@@ -573,6 +574,9 @@ serve(async (req) => {
 
 **Scoring**: Most images start 5-7/10. Reserve 9-10 for exceptional quality.
 
+**OUTPUT LANGUAGE: ${userLanguage === 'fr' ? 'French (fr)' : 'English (en)'}**
+**CRITICAL: ALL field values (label, description, explanation, advice_quick, reasoning) MUST be written in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}. NO English words allowed if language is French.**
+
 **CRITICAL: You MUST return EXACTLY this JSON structure. Do NOT add explanations before or after. ONLY valid JSON:**
 
 {
@@ -581,13 +585,13 @@ serve(async (req) => {
   "aesthetic_appeal": <0-10>,
   "identity_preservation": <0-10>,
   "perceptual_similarity": <0-1>,
-  "explanation": "<brief, 2-3 sentences>",
-  "advice_quick": "1. <tip>\\n2. <tip>\\n3. <tip>",
+  "explanation": "<brief, 2-3 sentences in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}>",
+  "advice_quick": "1. <tip>\\n2. <tip>\\n3. <tip> (in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'})",
   "advice_combinations": [
     {
-      "aspect": "<specific aspect like 'lighting', 'composition', 'colors', 'sharpness'>",
-      "label": "<short catchy title, ex: 'Fix Lighting', 'Boost Colors'>",
-      "description": "<specific actionable improvement, ex: 'Brighten face shadows', 'Enhance color vibrancy'>",
+      "aspect": "<technical key like 'recipe_1', 'recipe_2', etc.>",
+      "label": "<short catchy title in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}, ex: 'Lumière Studio', 'Portrait Pro'>",
+      "description": "<COMPLEX RECIPE combining multiple parameters in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}, ex: 'Éclairage studio doux + Peau lissée + Arrière-plan flouté + Couleurs vives'>",
       "priorityWeight": <0-1>,
       "estimatedImpact": "low|medium|high",
       "intensity": "balanced",
@@ -596,21 +600,28 @@ serve(async (req) => {
   ],
   "suggestedMode": "subtle|balanced|intense",
   "confidence": <0-1>,
-  "reasoning": "<20-30 words>",
+  "reasoning": "<20-30 words in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}>",
   "visualQualityScore": <0-10>
 }
 
-**REQUIRED: advice_combinations MUST contain EXACTLY 4 objects with unique aspects (lighting, composition, colors, details).**
-**Each object MUST have:**
-- aspect: specific area to improve (NOT generic)
-- label: catchy short title
-- description: specific action for THIS image (NOT generic advice)
+**REQUIRED: advice_combinations MUST contain EXACTLY 4 COMPLEX RECIPES (not simple aspects).**
+**Each recipe is a COMBINATION of multiple enhancement parameters:**
+- Recipe must combine: Lighting + Skin Texture + Background + Color Grading
+- Example recipe 1: "Studio lighting + Smooth skin + Blurred background + Warm colors"
+- Example recipe 2: "Natural light + Detailed skin + Sharp background + Cool tones"
+- Example recipe 3: "Dramatic lighting + Matte skin + Dark background + Desaturated"
+- Example recipe 4: "Soft glow + Radiant skin + Bokeh effect + Vibrant colors"
+
+**Each recipe object MUST have:**
+- aspect: "recipe_1", "recipe_2", "recipe_3", or "recipe_4"
+- label: catchy title summarizing the recipe (in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'})
+- description: detailed combination of parameters (in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'})
 - priorityWeight: number 0-1
 - estimatedImpact: "low", "medium" or "high"
 - intensity: "balanced"
 - parameters: empty object {}
 
-Context: ${category}/${subCategory}. Language: ${language || 'en'}.
+Context: ${category}/${subCategory}. Language: ${userLanguage}.
 
 **IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
 

@@ -845,7 +845,8 @@ export const EnhancementFlow = ({
                 current: data.index + 1,
                 total: 4
               });
-              setGenerationMessage(`Variant ${data.index + 1}/4: ${data.strategy}`);
+              // 🎯 SIMPLIFIED: Show only variant number, not strategy name
+              setGenerationMessage(language === 'fr' ? `Génération de la variante ${data.index + 1}/4` : `Generating variant ${data.index + 1}/4`);
             } else if (data.type === 'variant_error') {
               // Variant generation failed but continue
               console.error(`[SSE] Variant ${data.index + 1} error:`, data.error);
