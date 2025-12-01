@@ -296,7 +296,17 @@ const Upload = () => {
 
     try {
       console.log('[Upload] ✅ Analysis response received:', data);
-      
+
+      // 🎯 DIAGNOSTIC: Log exact structure of backend response
+      console.log('[Upload] 🔍 DIAGNOSTIC - Backend data structure:', {
+        hasAdviceCombinations: !!data.advice_combinations,
+        adviceCombinationsCount: data.advice_combinations?.length || 0,
+        adviceCombinationsPreview: data.advice_combinations?.slice(0, 2),
+        hasSuggestedMode: !!data.suggested_mode,
+        suggestedMode: data.suggested_mode,
+        allKeys: Object.keys(data)
+      });
+
       // 🎯 TELEMETRY
       if (blob && compressedFile) {
         console.log('[Upload] 📊 Telemetry', {
@@ -313,11 +323,44 @@ const Upload = () => {
         throw new Error('Invalid response from analysis service');
       }
 
-      // Store advice_combinations, suggested_mode, and determined_mode
-      if (data.advice_combinations) {
-        setAdviceCombinations(data.advice_combinations);
-        console.log('[Upload] Received advice_combinations:', data.advice_combinations);
+      // 🎯 CRITICAL FIX: Handle advice_combinations from different backend formats
+      // Llama 3.2 via Replicate may return different structure than previous backend
+      let extractedCombinations = [];
+
+      if (data.advice_combinations && Array.isArray(data.advice_combinations)) {
+        // Format 1: Direct array (old format)
+        extractedCombinations = data.advice_combinations;
+        console.log('[Upload] ✅ Received advice_combinations (direct array):', extractedCombinations);
+      } else if (data.strategies && Array.isArray(data.strategies)) {
+        // Format 2: Named "strategies" instead of "advice_combinations"
+        extractedCombinations = data.strategies;
+        console.log('[Upload] ✅ Received strategies (alternative key):', extractedCombinations);
+      } else if (data.recommendations && Array.isArray(data.recommendations)) {
+        // Format 3: Named "recommendations"
+        extractedCombinations = data.recommendations;
+        console.log('[Upload] ✅ Received recommendations (alternative key):', extractedCombinations);
+      } else if (data.analysis?.strategies) {
+        // Format 4: Nested in analysis object
+        extractedCombinations = data.analysis.strategies;
+        console.log('[Upload] ✅ Received analysis.strategies (nested):', extractedCombinations);
+      } else {
+        // Fallback: Generate basic combinations from advice text
+        console.warn('[Upload] ⚠️ No advice_combinations found, generating fallback from advice text');
+        if (data.advice) {
+          const adviceLines = data.advice.split('\n').filter((line: string) => line.trim());
+          extractedCombinations = adviceLines.slice(0, 4).map((line: string, idx: number) => ({
+            label: `Stratégie ${idx + 1}`,
+            aspect: 'général',
+            description: line.trim().replace(/^[-•]\s*/, ''),
+            estimatedImpact: '+0.5 global',
+            parameters: {}
+          }));
+          console.log('[Upload] 🔧 Generated fallback combinations:', extractedCombinations);
+        }
       }
+
+      setAdviceCombinations(extractedCombinations);
+
       if (data.suggested_mode) {
         setSuggestedMode(data.suggested_mode);
         console.log('[Upload] Suggested mode:', data.suggested_mode);
@@ -806,13 +849,14 @@ const Upload = () => {
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
             <Card className="p-6">
-              <Tabs defaultValue="summary" className="w-full">
+              {/* 🎯 CRITICAL FIX: Default to "advice" tab to show strategies first */}
+              <Tabs defaultValue={adviceCombinations.length > 0 ? "advice" : "summary"} className="w-full">
                 <TabsList className="grid w-full grid-cols-3 mb-6">
                   <TabsTrigger value="summary">📸 {t('upload.result.tabs.summary')}</TabsTrigger>
                   <TabsTrigger value="scores">📊 {t('upload.result.tabs.scores')}</TabsTrigger>
                   <TabsTrigger value="advice" className="text-xs sm:text-sm">
-                    <span className="hidden sm:inline">{language === 'fr' ? 'Combinaisons' : 'Combinations'}</span>
-                    <span className="inline sm:hidden">{language === 'fr' ? 'Combis' : 'Combos'}</span>
+                    <span className="hidden sm:inline">{language === 'fr' ? '✨ Combinaisons' : '✨ Combinations'}</span>
+                    <span className="inline sm:hidden">{language === 'fr' ? '✨ Combis' : '✨ Combos'}</span>
                   </TabsTrigger>
                 </TabsList>
 
@@ -923,8 +967,8 @@ const Upload = () => {
                     </p>
                   </div>
 
-                  {/* 🎯 NEW: Analytical Blocks Display */}
-                  {adviceCombinations && adviceCombinations.length > 0 && result && (
+                  {/* 🎯 CRITICAL FIX: Always show strategies or fallback */}
+                  {adviceCombinations && adviceCombinations.length > 0 && result ? (
                     <div className="mb-6">
                       <AnalyticalBlocksDisplay
                         blocks={generateAnalyticalBlocks(
@@ -949,18 +993,44 @@ const Upload = () => {
                         )}
                       />
                     </div>
-                  )}
-
-                  {/* Affichage des stratégies dynamiques */}
-                  {loadingStrategies ? (
+                  ) : loadingStrategies ? (
                     <div className="flex items-center justify-center py-8">
                       <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                      <p className="ml-2 text-sm text-muted-foreground">
+                        {language === 'fr' ? 'Chargement des stratégies...' : 'Loading strategies...'}
+                      </p>
                     </div>
+                  ) : result?.advice ? (
+                    /* Fallback: Show advice as simple list if no combinations */
+                    <Card className="p-4 bg-yellow-500/10 border-yellow-500/30">
+                      <h4 className="font-semibold mb-3">
+                        {language === 'fr' ? '💡 Conseils d\'amélioration' : '💡 Improvement Advice'}
+                      </h4>
+                      <div className="text-sm space-y-2">
+                        {result.advice.split('\n').filter((line: string) => line.trim()).map((line: string, idx: number) => (
+                          <div key={idx} className="flex gap-2">
+                            <span className="text-primary font-semibold shrink-0">•</span>
+                            <span>{line.trim().replace(/^[-•]\s*/, '')}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-3 italic">
+                        {language === 'fr'
+                          ? '⚠️ Les stratégies détaillées n\'ont pas pu être générées. Les 4 variantes utiliseront ces conseils.'
+                          : '⚠️ Detailed strategies could not be generated. The 4 variants will use this advice.'
+                        }
+                      </p>
+                    </Card>
                   ) : (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <p>{language === 'fr' ? 'Combinaisons affichées ci-dessus' : 'Combinations displayed above'}</p>
-                    </div>
-                   )}
+                    <Card className="p-4 bg-muted">
+                      <p className="text-sm text-center text-muted-foreground">
+                        {language === 'fr'
+                          ? 'Aucune stratégie disponible. Les variantes seront générées avec des paramètres par défaut.'
+                          : 'No strategies available. Variants will be generated with default parameters.'
+                        }
+                      </p>
+                    </Card>
+                  )}
 
                   {/* Affichage du mode auto choisi par Gemini */}
                   {enhancementMode === 'auto' && result?.auto_chosen_mode && (
@@ -1005,6 +1075,59 @@ const Upload = () => {
                       </AccordionContent>
                     </AccordionItem>
                   </Accordion>
+
+                  {/* 🎯 CRITICAL FIX: Add Generate button in Combinations tab */}
+                  <div className="mt-6 space-y-3">
+                    {/* Crédits restants */}
+                    {user && credits !== null && (
+                      <Card className="p-4 bg-primary/5 border-primary/20">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Zap className="w-5 h-5 text-primary" />
+                            <div>
+                              <p className="text-sm font-medium">{t('upload.creditsAvailable')}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {isAdmin ? t('upload.unlimitedCredits') : t('upload.costPerEnhancement')}
+                              </p>
+                            </div>
+                          </div>
+                          <p className="text-2xl font-bold text-primary">
+                            {isAdmin ? '∞' : credits}
+                          </p>
+                        </div>
+                      </Card>
+                    )}
+
+                    {/* CTA principal */}
+                    <Button
+                      onClick={() => navigate(`/enhance/${result.historyId}`, {
+                        state: {
+                          originalImageUrl: originalImageUrl || imageData,
+                          category: category,
+                          subCategory: subCategory,
+                          derivatives: derivatives,
+                          advice: result.advice,
+                          adviceCombinations: adviceCombinations,
+                          dynamicStrategies: dynamicStrategies.length > 0 ? dynamicStrategies : undefined,
+                          originalScore: result.final_score || result.score,
+                          originalTheme: result.theme_relevance,
+                          originalTechnical: result.technical_quality,
+                          originalAesthetic: result.aesthetic_appeal,
+                          originalPreservation: result.identity_preservation,
+                          enhancementMode: result.auto_chosen_mode || enhancementMode,
+                          initialExplanation: result.explanation,
+                          autoStart: true
+                        }
+                      })}
+                      className="w-full gradient-hero text-white font-semibold text-lg py-6"
+                      size="lg"
+                    >
+                      {language === 'fr'
+                        ? '🪄 Générer les 4 Variantes (-10 crédits)'
+                        : '🪄 Generate 4 Variants (-10 credits)'
+                      }
+                    </Button>
+                  </div>
                 </TabsContent>
               </Tabs>
             </Card>
