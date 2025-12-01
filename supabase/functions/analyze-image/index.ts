@@ -429,10 +429,11 @@ serve(async (req) => {
       language,
       variantIndex,
       iterationCount,
-      scoringMode
+      scoringMode,
+      enhancementMode
     } = await req.json();
 
-    console.log('[Request] Parsed:', { category, subCategory, language, variantIndex, iterationCount });
+    console.log('[Request] Parsed:', { category, subCategory, language, variantIndex, iterationCount, enhancementMode });
 
     // Validate required fields
     if (!imageBase64 || !category || !subCategory) {
@@ -565,6 +566,34 @@ serve(async (req) => {
     // Build prompt
     const weights = getSimpleWeights(category, subCategory);
     const userLanguage = language || 'fr'; // Default to French
+
+    // 🎯 CRITICAL: If mode is 'auto', use balanced as default for prompt (Gemini will choose final mode)
+    const mode = (enhancementMode === 'auto' || !enhancementMode) ? 'balanced' : enhancementMode;
+
+    // 🎯 CRITICAL: Adapt recipe complexity based on enhancement mode
+    let recipeComplexity = '';
+    let recipeExample = '';
+
+    if (mode === 'subtle' || mode === 'subtil' || mode === 'léger') {
+      recipeComplexity = 'Each recipe should combine 2 PARAMETERS MAXIMUM (focused refinement)';
+      recipeExample = userLanguage === 'fr'
+        ? 'Exemple: "Éclairage doux + Balance des couleurs"'
+        : 'Example: "Soft lighting + Color balance"';
+    } else if (mode === 'intense' || mode === 'fort' || mode === 'dramatique') {
+      recipeComplexity = 'Each recipe should combine 4-5 PARAMETERS (comprehensive transformation)';
+      recipeExample = userLanguage === 'fr'
+        ? 'Exemple: "Éclairage studio + Peau lissée + Arrière-plan flouté + Couleurs vives + Contraste renforcé"'
+        : 'Example: "Studio lighting + Smooth skin + Blurred background + Vibrant colors + Enhanced contrast"';
+    } else {
+      // balanced (default)
+      recipeComplexity = 'Each recipe should combine 3 PARAMETERS (harmonious improvement)';
+      recipeExample = userLanguage === 'fr'
+        ? 'Exemple: "Éclairage naturel + Texture peau + Couleurs équilibrées"'
+        : 'Example: "Natural lighting + Skin texture + Balanced colors"';
+    }
+
+    console.log(`[AI] 🎯 Recipe complexity for ${mode} mode: ${recipeComplexity}`);
+
     const prompt = `Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 
 1. **theme_relevance** (${(weights.theme * 100).toFixed(0)}%): Match with "${subCategory}" focus
@@ -605,12 +634,14 @@ serve(async (req) => {
 }
 
 **REQUIRED: advice_combinations MUST contain EXACTLY 4 COMPLEX RECIPES (not simple aspects).**
+
+**🎯 RECIPE COMPLEXITY FOR ${mode.toUpperCase()} MODE:**
+${recipeComplexity}
+${recipeExample}
+
 **Each recipe is a COMBINATION of multiple enhancement parameters:**
-- Recipe must combine: Lighting + Skin Texture + Background + Color Grading
-- Example recipe 1: "Studio lighting + Smooth skin + Blurred background + Warm colors"
-- Example recipe 2: "Natural light + Detailed skin + Sharp background + Cool tones"
-- Example recipe 3: "Dramatic lighting + Matte skin + Dark background + Desaturated"
-- Example recipe 4: "Soft glow + Radiant skin + Bokeh effect + Vibrant colors"
+- Available parameters: Lighting, Skin Texture, Background, Color Grading, Contrast, Sharpness, Composition
+- ${mode === 'subtle' || mode === 'subtil' ? 'SUBTLE mode: Combine 2 parameters max (refined touches)' : mode === 'intense' || mode === 'fort' ? 'INTENSE mode: Combine 4-5 parameters (comprehensive transformation)' : 'BALANCED mode: Combine 3 parameters (harmonious improvement)'}
 
 **Each recipe object MUST have:**
 - aspect: "recipe_1", "recipe_2", "recipe_3", or "recipe_4"
