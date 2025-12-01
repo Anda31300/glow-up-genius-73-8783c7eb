@@ -190,6 +190,100 @@ function parseMarkdownToJSON(text: string): any {
 }
 
 // ========================================
+// NORMALIZE STRATEGIES (CRITICAL ADAPTER PATTERN)
+// ========================================
+function normalizeStrategies(
+  adviceCombinations: any,
+  advice: string,
+  adviceQuick: string
+): Array<any> {
+  // 🎯 PRIORITY 1: Use advice_combinations if valid
+  if (Array.isArray(adviceCombinations) && adviceCombinations.length > 0) {
+    console.log('[normalizeStrategies] Using advice_combinations from Llama:', adviceCombinations.length);
+
+    // Transform to consistent format
+    return adviceCombinations.map((combo: any, index: number) => ({
+      label: combo.label || combo.aspect || combo.name || `Stratégie ${index + 1}`,
+      aspect: combo.aspect || combo.label || 'général',
+      description: combo.description || combo.rationale || 'Amélioration ciblée',
+      estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
+      priorityWeight: combo.priorityWeight || combo.priority || 0.5,
+      intensity: combo.intensity || 'balanced',
+      parameters: combo.parameters || {}
+    }));
+  }
+
+  // 🎯 PRIORITY 2: Check if adviceCombinations is an object (alternative format)
+  if (adviceCombinations && typeof adviceCombinations === 'object' && !Array.isArray(adviceCombinations)) {
+    console.log('[normalizeStrategies] Converting object to array format');
+    const entries = Object.entries(adviceCombinations);
+    if (entries.length > 0) {
+      return entries.map(([key, value]: [string, any], index: number) => ({
+        label: value.label || key || `Stratégie ${index + 1}`,
+        aspect: value.aspect || key || 'général',
+        description: value.description || value.rationale || String(value),
+        estimatedImpact: value.estimatedImpact || 'medium',
+        priorityWeight: value.priorityWeight || 0.5,
+        intensity: value.intensity || 'balanced',
+        parameters: value.parameters || {}
+      }));
+    }
+  }
+
+  // 🎯 FALLBACK: Generate 4 default strategies from advice text
+  console.warn('[normalizeStrategies] No valid advice_combinations, generating fallback from advice text');
+
+  const adviceText = adviceQuick || advice || '';
+  const adviceLines = adviceText
+    .split('\n')
+    .map(line => line.trim().replace(/^[-•\d\.]\s*/, ''))
+    .filter(line => line.length > 10); // Filter out empty/short lines
+
+  // Define default strategy templates
+  const defaultStrategies = [
+    {
+      label: 'Composition & Cadrage',
+      aspect: 'composition',
+      description: adviceLines[0] || 'Optimiser la composition générale et le cadrage',
+      estimatedImpact: '+0.5 global',
+      priorityWeight: 0.7,
+      intensity: 'balanced',
+      parameters: {}
+    },
+    {
+      label: 'Lumière & Contraste',
+      aspect: 'éclairage',
+      description: adviceLines[1] || 'Améliorer l\'éclairage et les contrastes',
+      estimatedImpact: '+0.4 technique',
+      priorityWeight: 0.6,
+      intensity: 'balanced',
+      parameters: {}
+    },
+    {
+      label: 'Couleurs & Saturation',
+      aspect: 'couleurs',
+      description: adviceLines[2] || 'Ajuster la balance des couleurs et la saturation',
+      estimatedImpact: '+0.3 esthétique',
+      priorityWeight: 0.5,
+      intensity: 'balanced',
+      parameters: {}
+    },
+    {
+      label: 'Détails & Netteté',
+      aspect: 'détails',
+      description: adviceLines[3] || 'Améliorer les détails et la netteté globale',
+      estimatedImpact: '+0.4 qualité',
+      priorityWeight: 0.5,
+      intensity: 'balanced',
+      parameters: {}
+    }
+  ];
+
+  console.log('[normalizeStrategies] Generated fallback strategies:', defaultStrategies.length);
+  return defaultStrategies;
+}
+
+// ========================================
 // REPLICATE API WITH POLLING
 // ========================================
 async function callReplicateVision(prompt: string, imageBase64: string): Promise<string> {
@@ -423,8 +517,21 @@ serve(async (req) => {
         console.log('[Cache] HIT - Returning cached analysis');
         const weights = getSimpleWeights(category, subCategory);
         const normalized = normalizeScores(cachedAnalysis, weights);
+
+        // 🎯 CRITICAL: Also normalize strategies from cache
+        const cachedStrategies = normalizeStrategies(
+          normalized.advice_combinations,
+          normalized.advice,
+          normalized.advice_quick
+        );
+
         return new Response(
-          JSON.stringify({ ...normalized, cached: true }),
+          JSON.stringify({
+            ...normalized,
+            advice_combinations: cachedStrategies,
+            strategies: cachedStrategies,
+            cached: true
+          }),
           { headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
         );
       }
@@ -518,6 +625,11 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
     const result = normalizeScores(rawResult, weights);
     console.log('[Processing] Scores normalized, final score:', result.final_score);
 
+    // 🎯 CRITICAL FIX: Normalize advice_combinations → strategies format
+    // Ensure frontend ALWAYS receives valid strategies
+    const finalStrategies = normalizeStrategies(result.advice_combinations, result.advice, result.advice_quick);
+    console.log('[Processing] Normalized strategies:', finalStrategies.length);
+
     // Deduct credit (external, non-backfill only)
     if (!isInternal && !isBackfill && user && profile) {
       const { data: isAdminData } = await supabase.rpc('has_role', {
@@ -552,7 +664,7 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
             perceptual_similarity: result.perceptual_similarity,
             explanation: result.explanation,
             advice: result.advice,
-            advice_combinations: result.advice_combinations,
+            advice_combinations: finalStrategies, // 🎯 Store normalized strategies
             suggested_mode: result.suggestedMode,
             confidence: result.confidence,
             reasoning: result.reasoning,
@@ -577,7 +689,7 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
             perceptual_similarity: result.perceptual_similarity,
             explanation: result.explanation,
             advice: result.advice,
-            advice_combinations: result.advice_combinations,
+            advice_combinations: finalStrategies, // 🎯 Store normalized strategies
             suggested_mode: result.suggestedMode,
             confidence: result.confidence,
             reasoning: result.reasoning,
@@ -596,13 +708,23 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
     const executionTime = Date.now() - startTime;
     console.log('[Request] Completed successfully in', executionTime, 'ms');
 
+    // 🎯 CRITICAL FIX: Construct normalized response payload
+    const responsePayload = {
+      ...result,
+      // Override advice_combinations with normalized strategies
+      advice_combinations: finalStrategies,
+      // Also provide as "strategies" for compatibility
+      strategies: finalStrategies,
+      // Other fields
+      determined_mode: result.suggestedMode,
+      contextualWeights: weights,
+      execution_time_ms: executionTime
+    };
+
+    console.log('[Response] Sending payload with', finalStrategies.length, 'strategies');
+
     return new Response(
-      JSON.stringify({
-        ...result,
-        determined_mode: result.suggestedMode,
-        contextualWeights: weights,
-        execution_time_ms: executionTime
-      }),
+      JSON.stringify(responsePayload),
       { headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
     );
 
