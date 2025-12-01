@@ -31,8 +31,12 @@ serve(async (req) => {
       derivatives,
       advice,
       enhancementMode,
-      language
+      language,
+      precomputedStrategies, // 🎯 CRITICAL: Use real strategies from Llama 3.2 analysis
+      isFirstIteration
     } = body;
+
+    console.log('[enhance-image] Received precomputedStrategies:', precomputedStrategies?.length || 0);
 
     // Validation
     if (!historyId || !imageBase64) {
@@ -62,18 +66,34 @@ serve(async (req) => {
             )
           );
 
-          // Define 4 strategy axes (fast fallback)
-          const strategies = [
-            { name: 'Background & Composition', focus: 'Background/Composition' },
-            { name: 'Lighting & Contrast', focus: 'Lighting/Contrast' },
-            { name: 'Colors & Saturation', focus: 'Colors/Saturation' },
-            { name: 'Details & Sharpness', focus: 'Details/Sharpness' }
-          ];
+          // 🎯 CRITICAL FIX: Use real strategies from Llama 3.2 analysis
+          // Fallback to hardcoded if not provided
+          const strategies = precomputedStrategies && precomputedStrategies.length > 0
+            ? precomputedStrategies.map((strategy: any, idx: number) => ({
+                name: strategy.strategyName || strategy.label || `Strategy ${idx + 1}`,
+                focus: strategy.primaryFocus || strategy.aspect || strategy.description || 'General improvement',
+                description: strategy.improvementApproach || strategy.description || '',
+                recipeId: strategy.recipeId
+              }))
+            : [
+                { name: 'Background & Composition', focus: 'Background/Composition', description: '' },
+                { name: 'Lighting & Contrast', focus: 'Lighting/Contrast', description: '' },
+                { name: 'Colors & Saturation', focus: 'Colors/Saturation', description: '' },
+                { name: 'Details & Sharpness', focus: 'Details/Sharpness', description: '' }
+              ];
+
+          console.log('[enhance-image] Using strategies:', strategies.map(s => s.name));
+
+          // 🎯 CRITICAL FIX: Adapt variant count based on iteration
+          // First iteration (iter 0): 4 variants
+          // Subsequent iterations (iter 1+): 2 variants
+          const variantCount = isFirstIteration !== false ? 4 : 2;
+          console.log(`[enhance-image] Generating ${variantCount} variants (isFirstIteration: ${isFirstIteration})`);
 
           const generatedVariants: any[] = [];
 
-          // Generate 4 variants sequentially
-          for (let variantIndex = 0; variantIndex < 4; variantIndex++) {
+          // Generate variants sequentially
+          for (let variantIndex = 0; variantIndex < variantCount; variantIndex++) {
             try {
               // Send progress event
               controller.enqueue(
@@ -81,8 +101,8 @@ serve(async (req) => {
                   formatSSE({
                     type: 'progress',
                     current: variantIndex + 1,
-                    total: 4,
-                    message: `Generating variant ${variantIndex + 1}/4: ${strategies[variantIndex].name}`
+                    total: variantCount,
+                    message: `Generating variant ${variantIndex + 1}/${variantCount}: ${strategies[variantIndex].name}`
                   })
                 )
               );
@@ -219,7 +239,14 @@ serve(async (req) => {
                 success: true,
                 historyId,
                 images: generatedVariants,
-                totalGenerated: generatedVariants.length
+                totalGenerated: generatedVariants.length,
+                strategies: strategies.map((s, idx) => ({
+                  strategyIndex: idx,
+                  strategyName: s.name,
+                  primaryFocus: s.focus,
+                  description: s.description,
+                  recipeId: s.recipeId
+                })) // 🎯 CRITICAL: Send strategies to frontend for display
               })
             )
           );

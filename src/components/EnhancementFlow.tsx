@@ -631,18 +631,18 @@ export const EnhancementFlow = ({
                 final: currentScore
               },
               dynamicPrompt,
-              isFirstIteration,
+              isFirstIteration, // 🎯 CRITICAL: Tell backend iteration count for variant count (4 vs 2)
               selectedModel,
               historyId,
               language,
               enhancementMode: activeMode,
               scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
-              asyncMode: USE_ASYNC_MODE,  // 🎯 Enable async polling mode
+              asyncMode: USE_ASYNC_MODE,
               // 🎯 NEW: Pass adaptive goals and breakthrough mode to backend
               adaptiveGoals: adaptiveGoals || null,
               isBreakthroughMode: isBreakthroughMode || false,
-              // 🎨 NEW: Pass precomputed strategies if first iteration
-              precomputedStrategies: isFirstIteration && currentStrategies.length === 4 ? currentStrategies : undefined
+              // 🎨 CRITICAL: Always pass strategies for display (not just first iteration)
+              precomputedStrategies: currentStrategies.length > 0 ? currentStrategies : undefined
             })
         }
       );
@@ -983,16 +983,12 @@ export const EnhancementFlow = ({
               setEnhancedImages(tempImages);
               setAllGeneratedImages(prev => [...prev, ...tempImages]);
               
-              // 🎨 FIX: Only set strategies from complete if we don't already have rich ones
+              // 🎯 CRITICAL FIX: Always use strategies from backend SSE (they are the real ones from Llama 3.2)
               if (data.strategies && data.strategies.length > 0) {
-                console.log('[EnhancementFlow] Strategies from complete event:', data.strategies);
-                // Only overwrite if currentStrategies is empty (avoid overwriting rich precomputed strategies)
-                if (currentStrategies.length === 0) {
-                  console.log('[EnhancementFlow] Using strategies from complete (no existing strategies)');
-                  setCurrentStrategies(data.strategies);
-                } else {
-                  console.log('[EnhancementFlow] Keeping existing rich strategies (not overwriting from complete)');
-                }
+                console.log('[EnhancementFlow] ✅ Received REAL strategies from backend:', data.strategies);
+                setCurrentStrategies(data.strategies);
+              } else {
+                console.warn('[EnhancementFlow] ⚠️ No strategies in complete event, keeping existing ones');
               }
               
               // 🎯 NEW: Handle reinforcementInfo from N+1 iterations
