@@ -460,10 +460,11 @@ export const EnhancementFlow = ({
     setGenerationProgress({ current: 0, total: expectedCount });
     try {
       const isFirstIteration = iterationCount === 0;
-      
+
       // ========== GÉNÉRATION DU PROMPT DYNAMIQUE ==========
       let dynamicPrompt = "";
       let adaptiveGoals: AdaptiveGoal[] | null = null;
+      let selectedRecipeForAdaptive: any = null; // 🎯 FIX: Declare in outer scope
 
       if (iterationCount > 0 && scoreHistory.length >= 2) {
         console.log('[AdaptiveSystem] Calculating adaptive goals...', scoreHistory);
@@ -477,7 +478,6 @@ export const EnhancementFlow = ({
         };
 
         // 🎯 P1-5: Fetch selected_recipe from DB if iterating
-        let selectedRecipeForAdaptive: any = null;
         if (historyId) {
           console.log('[EnhancementFlow] 📦 Fetching selected_recipe for adaptive iteration');
           const { data: recipeData } = await supabase
