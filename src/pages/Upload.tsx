@@ -302,6 +302,9 @@ const Upload = () => {
         hasAdviceCombinations: !!data.advice_combinations,
         adviceCombinationsCount: data.advice_combinations?.length || 0,
         adviceCombinationsPreview: data.advice_combinations?.slice(0, 2),
+        hasStrategies: !!data.strategies,
+        strategiesCount: data.strategies?.length || 0,
+        strategiesPreview: data.strategies?.slice(0, 2),
         hasSuggestedMode: !!data.suggested_mode,
         suggestedMode: data.suggested_mode,
         allKeys: Object.keys(data)
@@ -326,26 +329,32 @@ const Upload = () => {
       // 🎯 CRITICAL FIX: Handle advice_combinations from different backend formats
       // Llama 3.2 via Replicate may return different structure than previous backend
       let extractedCombinations = [];
+      let isGenericFallback = false;
 
-      if (data.advice_combinations && Array.isArray(data.advice_combinations)) {
-        // Format 1: Direct array (old format)
-        extractedCombinations = data.advice_combinations;
-        console.log('[Upload] ✅ Received advice_combinations (direct array):', extractedCombinations);
-      } else if (data.strategies && Array.isArray(data.strategies)) {
-        // Format 2: Named "strategies" instead of "advice_combinations"
+      // PRIORITY 1: Use "strategies" key (backend now sends normalized strategies here)
+      if (data.strategies && Array.isArray(data.strategies) && data.strategies.length > 0) {
         extractedCombinations = data.strategies;
-        console.log('[Upload] ✅ Received strategies (alternative key):', extractedCombinations);
-      } else if (data.recommendations && Array.isArray(data.recommendations)) {
-        // Format 3: Named "recommendations"
+        console.log('[Upload] ✅ Using STRATEGIES from backend (priority 1):', extractedCombinations.length, 'strategies');
+        console.log('[Upload] 🔍 Strategy labels:', extractedCombinations.map((s: any) => s.label));
+      }
+      // PRIORITY 2: Use "advice_combinations" key (legacy format)
+      else if (data.advice_combinations && Array.isArray(data.advice_combinations) && data.advice_combinations.length > 0) {
+        extractedCombinations = data.advice_combinations;
+        console.log('[Upload] ✅ Using ADVICE_COMBINATIONS from backend (priority 2):', extractedCombinations.length, 'combinations');
+        console.log('[Upload] 🔍 Combination labels:', extractedCombinations.map((s: any) => s.label));
+      }
+      // PRIORITY 3: Check alternative keys
+      else if (data.recommendations && Array.isArray(data.recommendations) && data.recommendations.length > 0) {
         extractedCombinations = data.recommendations;
-        console.log('[Upload] ✅ Received recommendations (alternative key):', extractedCombinations);
-      } else if (data.analysis?.strategies) {
-        // Format 4: Nested in analysis object
+        console.log('[Upload] ✅ Using RECOMMENDATIONS from backend (priority 3):', extractedCombinations.length, 'recommendations');
+      } else if (data.analysis?.strategies && Array.isArray(data.analysis.strategies) && data.analysis.strategies.length > 0) {
         extractedCombinations = data.analysis.strategies;
-        console.log('[Upload] ✅ Received analysis.strategies (nested):', extractedCombinations);
-      } else {
-        // Fallback: Generate basic combinations from advice text
-        console.warn('[Upload] ⚠️ No advice_combinations found, generating fallback from advice text');
+        console.log('[Upload] ✅ Using NESTED analysis.strategies (priority 4):', extractedCombinations.length, 'strategies');
+      }
+      // FALLBACK: Generate basic combinations from advice text (LAST RESORT)
+      else {
+        console.warn('[Upload] ⚠️ NO DYNAMIC STRATEGIES FROM BACKEND - Using generic fallback!');
+        isGenericFallback = true;
         if (data.advice) {
           const adviceLines = data.advice.split('\n').filter((line: string) => line.trim());
           extractedCombinations = adviceLines.slice(0, 4).map((line: string, idx: number) => ({
@@ -355,11 +364,28 @@ const Upload = () => {
             estimatedImpact: '+0.5 global',
             parameters: {}
           }));
-          console.log('[Upload] 🔧 Generated fallback combinations:', extractedCombinations);
+          console.log('[Upload] 🔧 Generated LOCAL fallback combinations:', extractedCombinations.length);
+        }
+      }
+
+      // 🎯 Detect if backend sent generic fallback strategies
+      if (extractedCombinations.length > 0 && !isGenericFallback) {
+        const firstLabel = extractedCombinations[0]?.label || '';
+        if (firstLabel === 'Composition & Cadrage' || firstLabel.includes('Composition & Cadrage')) {
+          console.warn('[Upload] ⚠️ DETECTED GENERIC FALLBACK FROM BACKEND - Llama did not return custom strategies!');
+          isGenericFallback = true;
+          toast.warning('Stratégies génériques utilisées', {
+            description: 'L\'IA n\'a pas pu générer de stratégies personnalisées. Des stratégies standard seront appliquées.',
+            duration: 5000
+          });
         }
       }
 
       setAdviceCombinations(extractedCombinations);
+
+      if (!isGenericFallback && extractedCombinations.length > 0) {
+        console.log('[Upload] ✅ DYNAMIC STRATEGIES LOADED - Ready to display custom strategies');
+      }
 
       if (data.suggested_mode) {
         setSuggestedMode(data.suggested_mode);

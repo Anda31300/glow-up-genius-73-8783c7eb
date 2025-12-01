@@ -573,7 +573,8 @@ serve(async (req) => {
 
 **Scoring**: Most images start 5-7/10. Reserve 9-10 for exceptional quality.
 
-**Required JSON response**:
+**CRITICAL: You MUST return EXACTLY this JSON structure. Do NOT add explanations before or after. ONLY valid JSON:**
+
 {
   "theme_relevance": <0-10>,
   "technical_quality": <0-10>,
@@ -583,7 +584,15 @@ serve(async (req) => {
   "explanation": "<brief, 2-3 sentences>",
   "advice_quick": "1. <tip>\\n2. <tip>\\n3. <tip>",
   "advice_combinations": [
-    {"aspect": "<name>", "label": "<label>", "description": "<desc>", "priorityWeight": <0-1>, "estimatedImpact": "low|medium|high", "intensity": "balanced", "parameters": {}}
+    {
+      "aspect": "<specific aspect like 'lighting', 'composition', 'colors', 'sharpness'>",
+      "label": "<short catchy title, ex: 'Fix Lighting', 'Boost Colors'>",
+      "description": "<specific actionable improvement, ex: 'Brighten face shadows', 'Enhance color vibrancy'>",
+      "priorityWeight": <0-1>,
+      "estimatedImpact": "low|medium|high",
+      "intensity": "balanced",
+      "parameters": {}
+    }
   ],
   "suggestedMode": "subtle|balanced|intense",
   "confidence": <0-1>,
@@ -591,7 +600,19 @@ serve(async (req) => {
   "visualQualityScore": <0-10>
 }
 
-Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
+**REQUIRED: advice_combinations MUST contain EXACTLY 4 objects with unique aspects (lighting, composition, colors, details).**
+**Each object MUST have:**
+- aspect: specific area to improve (NOT generic)
+- label: catchy short title
+- description: specific action for THIS image (NOT generic advice)
+- priorityWeight: number 0-1
+- estimatedImpact: "low", "medium" or "high"
+- intensity: "balanced"
+- parameters: empty object {}
+
+Context: ${category}/${subCategory}. Language: ${language || 'en'}.
+
+**IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
 
     console.log('[AI] Calling Replicate API...');
 
@@ -599,12 +620,20 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
     const aiResponseText = await callReplicateVision(prompt, imageBase64);
 
     console.log('[AI] Response received, parsing JSON...');
+    console.log('[AI] 🔍 DIAGNOSTIC - Raw Llama response (first 800 chars):', aiResponseText.substring(0, 800));
 
     // Parse JSON with robust extraction
     let rawResult;
     try {
       rawResult = extractJSON(aiResponseText);
       console.log('[AI] JSON parsed successfully');
+      console.log('[AI] 🔍 DIAGNOSTIC - Parsed JSON keys:', Object.keys(rawResult));
+      console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations present?', !!rawResult.advice_combinations);
+      console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations type:', typeof rawResult.advice_combinations);
+      console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations length:', Array.isArray(rawResult.advice_combinations) ? rawResult.advice_combinations.length : 'N/A');
+      if (rawResult.advice_combinations && Array.isArray(rawResult.advice_combinations)) {
+        console.log('[AI] 🔍 DIAGNOSTIC - advice_combinations preview:', JSON.stringify(rawResult.advice_combinations, null, 2));
+      }
     } catch (parseError) {
       console.error('[AI] JSON parsing failed:', parseError);
       console.error('[AI] Raw response:', aiResponseText.substring(0, 500));
@@ -628,7 +657,8 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
     // 🎯 CRITICAL FIX: Normalize advice_combinations → strategies format
     // Ensure frontend ALWAYS receives valid strategies
     const finalStrategies = normalizeStrategies(result.advice_combinations, result.advice, result.advice_quick);
-    console.log('[Processing] Normalized strategies:', finalStrategies.length);
+    console.log('[Processing] Normalized strategies count:', finalStrategies.length);
+    console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies preview:', JSON.stringify(finalStrategies.map(s => ({ label: s.label, aspect: s.aspect })), null, 2));
 
     // Deduct credit (external, non-backfill only)
     if (!isInternal && !isBackfill && user && profile) {
@@ -722,6 +752,9 @@ Context: ${category}/${subCategory}. Language: ${language || 'en'}.`;
     };
 
     console.log('[Response] Sending payload with', finalStrategies.length, 'strategies');
+    console.log('[Response] 🔍 DIAGNOSTIC - Response payload keys:', Object.keys(responsePayload));
+    console.log('[Response] 🔍 DIAGNOSTIC - Strategies in response:', responsePayload.strategies?.length || 0);
+    console.log('[Response] 🔍 DIAGNOSTIC - Advice_combinations in response:', responsePayload.advice_combinations?.length || 0);
 
     return new Response(
       JSON.stringify(responsePayload),
