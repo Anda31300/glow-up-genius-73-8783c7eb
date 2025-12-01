@@ -239,13 +239,83 @@ function parseMarkdownToJSON(text: string): any {
     result.final_score = 5.0; // Fallback
   }
 
+  // 🎯 NEW: Extract advice/recommendations from text
+  const adviceLines = text
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line.length > 20 && (
+      line.includes('conseil') ||
+      line.includes('recommand') ||
+      line.includes('améliorer') ||
+      line.includes('advice') ||
+      line.includes('recommend') ||
+      line.includes('improve') ||
+      line.match(/^\d+[\.\)]\s+/)  // Lines starting with "1. " or "1) "
+    ));
+
+  result.advice = adviceLines.slice(0, 5).join('\n') || 'Améliorer la qualité générale';
+
+  // 🎯 NEW: Generate basic recipes from extracted advice
+  // This is a fallback when Llama ignores JSON format
+  const recipes: any[] = [];
+
+  // Recipe 1: Based on lighting/exposure scores
+  if (result.lighting_score || result.exposure_score) {
+    recipes.push({
+      index: 0,
+      name: 'Recette Lumière',
+      description: 'Amélioration de l\'éclairage et de l\'exposition pour un rendu plus équilibré et professionnel.',
+      technical_focus: ['lighting', 'contrast']
+    });
+  }
+
+  // Recipe 2: Based on composition/visual appeal
+  if (result.composition_score || result.visual_appeal) {
+    recipes.push({
+      index: recipes.length,
+      name: 'Recette Composition',
+      description: 'Optimisation de la composition visuelle pour mettre en valeur les éléments clés de l\'image.',
+      technical_focus: ['composition', 'background']
+    });
+  }
+
+  // Recipe 3: Based on sharpness/technical quality
+  if (result.sharpness_score || result.technical_quality) {
+    recipes.push({
+      index: recipes.length,
+      name: 'Recette Netteté',
+      description: 'Renforcement de la netteté et des détails pour une image plus précise et claire.',
+      technical_focus: ['sharpness', 'texture']
+    });
+  }
+
+  // Recipe 4: Color/aesthetic balance
+  recipes.push({
+    index: recipes.length,
+    name: 'Recette Couleurs',
+    description: 'Harmonisation des couleurs et des tons pour un rendu esthétique équilibré.',
+    technical_focus: ['color_grading', 'contrast']
+  });
+
+  // Ensure we have exactly 4 recipes
+  while (recipes.length < 4) {
+    recipes.push({
+      index: recipes.length,
+      name: `Recette ${recipes.length + 1}`,
+      description: adviceLines[recipes.length] || 'Amélioration générale de la qualité visuelle.',
+      technical_focus: ['balanced', 'general']
+    });
+  }
+
+  result.recipes = recipes.slice(0, 4);
+
   // Add default fields if missing
   result.category = result.category || 'photo';
   result.sub_category = result.sub_category || 'selfie';
-  result.advice = result.advice || 'Améliorer la qualité générale';
   result.confidence = result.confidence || 0.7;
 
   console.log('[parseMarkdownToJSON] Extracted scores:', result);
+  console.log('[parseMarkdownToJSON] Generated fallback recipes:', recipes.length);
 
   if (!result.final_score) {
     throw new Error('Could not extract scores from Markdown response');
@@ -426,10 +496,10 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
         version: 'd4e81fc1472556464f1ee5cea4de177b2fe95a6eaadb5f63335df1ba654597af',
         input: {
           image: dataUri,
-          prompt: `${prompt}\n\nIMPORTANT: Return ONLY valid JSON. Do not write explanations before or after the JSON.`,
-          temperature: 0.1,
-          max_tokens: 2048,
-          top_p: 0.95
+          prompt: `${prompt}\n\n🚨 FINAL REMINDER: Your response must START with { and END with }. NO other text allowed. ONLY JSON.`,
+          temperature: 0.05,
+          max_tokens: 3500,
+          top_p: 0.9
         }
       })
     }
@@ -731,50 +801,89 @@ serve(async (req) => {
 **OUTPUT LANGUAGE: ${userLanguage === 'fr' ? 'French (fr)' : 'English (en)'}**
 **CRITICAL: ALL field values (label, description, explanation, advice_quick, reasoning) MUST be written in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}. NO English words allowed if language is French.**
 
-**CRITICAL: You MUST return EXACTLY this JSON structure. Do NOT add explanations before or after. ONLY valid JSON:**
+**CRITICAL: You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...", ONLY the JSON object below.**
 
-{
-  "theme_relevance": <0-10>,
-  "technical_quality": <0-10>,
-  "aesthetic_appeal": <0-10>,
-  "identity_preservation": <0-10>,
-  "perceptual_similarity": <0-1>,
-  "explanation": "<brief, 2-3 sentences in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}>",
-  "advice_quick": "1. <tip>\\n2. <tip>\\n3. <tip> (in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'})",
+**EXAMPLE OUTPUT (copy this structure EXACTLY):**
+${userLanguage === 'fr' ? `{
+  "theme_relevance": 7.5,
+  "technical_quality": 8.0,
+  "aesthetic_appeal": 7.0,
+  "identity_preservation": 8.5,
+  "perceptual_similarity": 0.85,
+  "explanation": "Portrait de qualité professionnelle avec un éclairage naturel bien maîtrisé. La composition est équilibrée.",
+  "advice_quick": "1. Adoucir légèrement les ombres\\n2. Renforcer la netteté du regard\\n3. Équilibrer les tons chauds",
   "recipes": [
     {
       "index": 0,
-      "name": "<Creative catchy title in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}, ex: 'Portrait Lumière Naturelle', 'Éclat Studio Pro'>",
-      "description": "<CRITICAL: MUST be a SPECIFIC, IMAGE-AWARE explanation (15-30 words) of what this recipe will achieve for THIS particular image. Example: 'Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau.' DO NOT write generic phrases like 'Améliorer la qualité'>",
-      "technical_focus": ["<primary>", "<secondary>"]
+      "name": "Portrait Lumière Naturelle",
+      "description": "Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau tout en valorisant votre regard.",
+      "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
-      "name": "<Different creative title>",
-      "description": "<Specific reason WHY this recipe suits THIS image>",
-      "technical_focus": ["<primary>", "<secondary>"]
+      "name": "Éclat Studio Pro",
+      "description": "Rendu professionnel avec contraste renforcé et couleurs vives qui mettent en valeur les traits du visage pour un impact visuel maximal.",
+      "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
-      "name": "<Different creative title>",
-      "description": "<Specific reason WHY this recipe suits THIS image>",
-      "technical_focus": ["<primary>", "<secondary>"]
+      "name": "Douceur Cinématique",
+      "description": "Ambiance cinématographique avec arrière-plan adouci et mise au point sur le sujet pour créer une profondeur de champ artistique.",
+      "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
-      "name": "<Different creative title>",
-      "description": "<Specific reason WHY this recipe suits THIS image>",
-      "technical_focus": ["<primary>", "<secondary>"]
+      "name": "Clarté Optimale",
+      "description": "Netteté améliorée et détails précis qui révèlent toute la finesse de l'image avec une balance des blancs optimisée.",
+      "technical_focus": ["sharpness", "color_grading"]
     }
   ],
-  "suggestedMode": "subtle|balanced|intense",
-  "confidence": <0-1>,
-  "reasoning": "<20-30 words in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}>",
-  "visualQualityScore": <0-10>
-}
+  "suggestedMode": "balanced",
+  "confidence": 0.8,
+  "reasoning": "Image de bonne qualité technique nécessitant des ajustements légers pour atteindre un rendu professionnel optimal.",
+  "visualQualityScore": 7.5
+}` : `{
+  "theme_relevance": 7.5,
+  "technical_quality": 8.0,
+  "aesthetic_appeal": 7.0,
+  "identity_preservation": 8.5,
+  "perceptual_similarity": 0.85,
+  "explanation": "Professional quality portrait with well-controlled natural lighting. The composition is balanced.",
+  "advice_quick": "1. Soften shadows slightly\\n2. Enhance eye sharpness\\n3. Balance warm tones",
+  "recipes": [
+    {
+      "index": 0,
+      "name": "Natural Light Portrait",
+      "description": "This recipe enhances the natural tones of your face with soft lighting that preserves authentic skin texture while highlighting your gaze.",
+      "technical_focus": ["lighting", "texture"]
+    },
+    {
+      "index": 1,
+      "name": "Studio Pro Glow",
+      "description": "Professional rendering with enhanced contrast and vibrant colors that highlight facial features for maximum visual impact.",
+      "technical_focus": ["contrast", "color_grading"]
+    },
+    {
+      "index": 2,
+      "name": "Cinematic Softness",
+      "description": "Cinematic atmosphere with softened background and focus on subject to create artistic depth of field.",
+      "technical_focus": ["background", "composition"]
+    },
+    {
+      "index": 3,
+      "name": "Optimal Clarity",
+      "description": "Improved sharpness and precise details that reveal the full finesse of the image with optimized white balance.",
+      "technical_focus": ["sharpness", "color_grading"]
+    }
+  ],
+  "suggestedMode": "balanced",
+  "confidence": 0.8,
+  "reasoning": "Good technical quality image requiring light adjustments to achieve optimal professional rendering.",
+  "visualQualityScore": 7.5
+}`}
 
-**MANDATORY: The 'recipes' array MUST contain EXACTLY 4 unique recipes with creative names and image-specific descriptions.**
-**FORBIDDEN: Do NOT use 'advice_combinations' - use 'recipes' instead.**
+**YOUR TASK: Analyze THIS specific image and generate YOUR OWN scores and recipes following the EXACT structure above.**
+**CRITICAL: Output ONLY the JSON object. Do NOT write "Here is the analysis" or ANY text before/after the JSON.**
 
 **🎯 RECIPE GUIDELINES:**
 - Each recipe represents a UNIQUE enhancement strategy combining 2-3 technical focuses
