@@ -40,9 +40,16 @@ export const StrategyDetailView = ({
       </div>
       
       {/* Approach */}
-      <div className="text-muted-foreground text-[11px] leading-relaxed italic">
-        "{strategy.improvementApproach}"
-      </div>
+      {strategy.improvementApproach && strategy.improvementApproach.trim() !== '' && (
+        <div className="text-muted-foreground text-[11px] leading-relaxed italic">
+          "{strategy.improvementApproach}"
+        </div>
+      )}
+      {(!strategy.improvementApproach || strategy.improvementApproach.trim() === '') && (
+        <div className="text-muted-foreground text-[11px] leading-relaxed italic">
+          "Amélioration globale ciblée"
+        </div>
+      )}
       
       {/* Expected Gain */}
       {gain !== 0 && (

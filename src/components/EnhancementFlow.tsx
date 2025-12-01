@@ -987,7 +987,18 @@ export const EnhancementFlow = ({
               // 🎯 CRITICAL FIX: Always use strategies from backend SSE (they are the real ones from Llama 3.2)
               if (data.strategies && data.strategies.length > 0) {
                 console.log('[EnhancementFlow] ✅ Received REAL strategies from backend:', data.strategies);
-                setCurrentStrategies(data.strategies);
+
+                // 🎯 CRITICAL: Transform backend strategy format to frontend format
+                const mappedStrategies = data.strategies.map((s: any, idx: number) => ({
+                  strategyIndex: s.strategyIndex || idx,
+                  name: s.strategyName || s.name || `Combinaison ${idx + 1}`,
+                  approach: s.description || s.primaryFocus || s.focus || 'Amélioration globale', // 🎯 FALLBACK if empty
+                  aspects: s.primaryFocus ? [s.primaryFocus] : (s.focus ? [s.focus] : ['général']),
+                  recipeId: s.recipeId
+                }));
+
+                console.log('[EnhancementFlow] 🔍 Mapped strategies:', mappedStrategies.map(s => ({ name: s.name, approach: s.approach })));
+                setCurrentStrategies(mappedStrategies);
               } else {
                 console.warn('[EnhancementFlow] ⚠️ No strategies in complete event, keeping existing ones');
               }

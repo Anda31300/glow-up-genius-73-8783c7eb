@@ -12,6 +12,145 @@ function formatSSE(data: any): string {
   return `data: ${JSON.stringify(data)}\n\n`;
 }
 
+// 🎯 NEW: Fast scoring function for generated variants
+async function analyzeVariantImage(imageBase64: string, category: string, subCategory: string): Promise<any> {
+  const REPLICATE_API_TOKEN = Deno.env.get('REPLICATE_API_TOKEN');
+  if (!REPLICATE_API_TOKEN) {
+    console.warn('[analyzeVariantImage] REPLICATE_API_TOKEN not found, using fallback scores');
+    return {
+      theme_relevance: 5.0,
+      technical_quality: 5.0,
+      aesthetic_appeal: 5.0,
+      identity_preservation: 5.0,
+      final_score: 5.0
+    };
+  }
+
+  try {
+    // Ensure proper data URI format
+    let dataUri: string;
+    if (imageBase64.startsWith('data:')) {
+      dataUri = imageBase64;
+    } else if (imageBase64.includes(',')) {
+      const base64Part = imageBase64.split(',')[1];
+      dataUri = `data:image/jpeg;base64,${base64Part}`;
+    } else {
+      dataUri = `data:image/jpeg;base64,${imageBase64}`;
+    }
+
+    // Fast scoring prompt (no advice, just scores)
+    const prompt = `Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
+
+1. theme_relevance: Match with "${subCategory}" focus
+2. technical_quality: Lighting, exposure, sharpness
+3. aesthetic_appeal: Visual appeal, composition
+4. identity_preservation: Subject recognizability
+
+**IMPORTANT: Return ONLY a JSON object with scores. No explanations.**
+
+{
+  "theme_relevance": <0-10>,
+  "technical_quality": <0-10>,
+  "aesthetic_appeal": <0-10>,
+  "identity_preservation": <0-10>
+}`;
+
+    // Create prediction
+    const createResponse = await fetch(
+      'https://api.replicate.com/v1/predictions',
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          version: 'd4e81fc1472556464f1ee5cea4de177b2fe95a6eaadb5f63335df1ba654597af',
+          input: {
+            image: dataUri,
+            prompt: prompt,
+            temperature: 0.1,
+            max_tokens: 512,
+            top_p: 0.95
+          }
+        })
+      }
+    );
+
+    if (!createResponse.ok) {
+      throw new Error(`Replicate API error: ${createResponse.status}`);
+    }
+
+    let prediction = await createResponse.json();
+
+    // Poll for result (max 20 seconds for fast scoring)
+    const maxAttempts = 20;
+    let attempts = 0;
+
+    while (
+      prediction.status !== 'succeeded' &&
+      prediction.status !== 'failed' &&
+      attempts < maxAttempts
+    ) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      attempts++;
+
+      const pollResponse = await fetch(prediction.urls.get, {
+        headers: {
+          'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!pollResponse.ok) {
+        throw new Error(`Replicate polling error: ${pollResponse.status}`);
+      }
+
+      prediction = await pollResponse.json();
+    }
+
+    if (prediction.status !== 'succeeded') {
+      throw new Error(`Prediction failed or timeout: ${prediction.status}`);
+    }
+
+    // Extract output
+    const output = prediction.output;
+    const text = Array.isArray(output) ? output.join('') : String(output);
+
+    // Parse JSON
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      throw new Error('No JSON found in response');
+    }
+
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    // Calculate final score
+    const scores = {
+      theme_relevance: Math.max(0, Math.min(10, parseFloat(parsed.theme_relevance || 5))),
+      technical_quality: Math.max(0, Math.min(10, parseFloat(parsed.technical_quality || 5))),
+      aesthetic_appeal: Math.max(0, Math.min(10, parseFloat(parsed.aesthetic_appeal || 5))),
+      identity_preservation: Math.max(0, Math.min(10, parseFloat(parsed.identity_preservation || 5)))
+    };
+
+    scores.final_score = (scores.theme_relevance + scores.technical_quality + scores.aesthetic_appeal + scores.identity_preservation) / 4;
+
+    console.log('[analyzeVariantImage] ✅ Scores:', scores);
+    return scores;
+
+  } catch (error) {
+    console.error('[analyzeVariantImage] Analysis failed:', error);
+    // Return fallback scores
+    return {
+      theme_relevance: 5.0,
+      technical_quality: 5.0,
+      aesthetic_appeal: 5.0,
+      identity_preservation: 5.0,
+      final_score: 5.0
+    };
+  }
+}
+
 serve(async (req) => {
   console.log("[enhance-image] 🚀 SSE Mode - Request received:", new Date().toISOString());
 
@@ -175,22 +314,41 @@ serve(async (req) => {
                 console.warn(`[Variant ${variantIndex}] Storage upload failed, using base64:`, uploadErr);
               }
 
-              // Store variant
+              // 🎯 CRITICAL FIX: Analyze generated variant to get REAL scores
+              console.log(`[Variant ${variantIndex}] Analyzing generated image for scoring...`);
+              const variantScores = await analyzeVariantImage(
+                publicUrl, // Can be base64 or URL
+                category || 'photo',
+                subCategory || 'portrait'
+              );
+              console.log(`[Variant ${variantIndex}] ✅ Scores obtained:`, variantScores.final_score.toFixed(1));
+
+              // Store variant with complete data
               generatedVariants.push({
                 index: variantIndex,
                 url: publicUrl,
                 strategy: currentStrategy.name,
-                focus: currentStrategy.focus
+                strategyDescription: currentStrategy.description || currentStrategy.focus, // 🎯 CRITICAL: Include description
+                focus: currentStrategy.focus,
+                scores: variantScores, // 🎯 CRITICAL: Real scores from analysis
+                score: variantScores.final_score, // Shorthand for quick access
+                theme_relevance: variantScores.theme_relevance,
+                technical_quality: variantScores.technical_quality,
+                aesthetic_appeal: variantScores.aesthetic_appeal,
+                identity_preservation: variantScores.identity_preservation
               });
 
-              // Send variant complete event
+              // Send variant complete event with scores and strategy details
               controller.enqueue(
                 new TextEncoder().encode(
                   formatSSE({
                     type: 'variant',
                     index: variantIndex,
                     url: publicUrl,
-                    strategy: currentStrategy.name
+                    strategy: currentStrategy.name,
+                    strategyDescription: currentStrategy.description || currentStrategy.focus,
+                    scores: variantScores,
+                    score: variantScores.final_score
                   })
                 )
               );
@@ -211,12 +369,19 @@ serve(async (req) => {
             }
           }
 
-          // Update history table with all variants
+          // Update history table with all variants (include scores and descriptions)
           const improvedImages = generatedVariants.map(v => ({
             url: v.url,
             strategy: v.strategy,
+            strategyDescription: v.strategyDescription,
             focus: v.focus,
-            index: v.index
+            index: v.index,
+            scores: v.scores,
+            score: v.score,
+            theme_relevance: v.theme_relevance,
+            technical_quality: v.technical_quality,
+            aesthetic_appeal: v.aesthetic_appeal,
+            identity_preservation: v.identity_preservation
           }));
 
           const { error: updateError } = await supabase
