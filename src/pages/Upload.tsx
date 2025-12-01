@@ -207,7 +207,7 @@ const Upload = () => {
 
         console.log('[Upload] 🚀 Invoking analyze-image...');
 
-        // Wrap analyze-image invoke with 90s timeout using Promise.race (increased from 75s)
+        // Wrap analyze-image invoke with 120s timeout (allows cold start + processing)
         const invokePromise = supabase.functions.invoke('analyze-image', {
           body: {
             imageBase64: compressedBase64,
@@ -222,8 +222,8 @@ const Upload = () => {
           },
         });
         
-        const invokeTimeout = new Promise<never>((_, reject) => 
-          setTimeout(() => reject(new Error('ANALYZE_TIMEOUT')), 90000)
+        const invokeTimeout = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('ANALYZE_TIMEOUT')), 120000) // 120s = cold start (60s) + processing (60s)
         );
         
         const response = await Promise.race([invokePromise, invokeTimeout]) as any;

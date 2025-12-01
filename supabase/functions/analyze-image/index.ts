@@ -408,9 +408,9 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
   // 🎯 FIX CPU TIMEOUT: Ne jamais logger l'objet prediction complet (contient image base64 = CPU killer)
   console.log('[Replicate] Prediction details:', { id: prediction.id, status: prediction.status, urls: prediction.urls ? 'present' : 'missing' });
 
-  // Polling loop (Llama 3.2 can take 5-10s to start)
-  // 🎯 FIX CPU TIMEOUT: Reduced from 45s to 30s to stay under Edge Function CPU limit
-  const maxAttempts = 30; // 30 seconds max (prevents CPU TIME EXCEEDED on Edge Functions)
+  // Polling loop (Llama 3.2 Vision can take 40-60s for cold start)
+  // 🎯 FIX COLD START: Increased from 30s to 90s to handle Replicate cold boot
+  const maxAttempts = 90; // 90 seconds max (allows cold start + processing)
   let attempts = 0;
 
   while (
@@ -419,7 +419,13 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
     prediction.status !== 'canceled' &&
     attempts < maxAttempts
   ) {
-    console.log(`[Replicate] Polling attempt ${attempts + 1}/${maxAttempts}, status: ${prediction.status}`);
+    // 🎯 Log every 10 attempts (10s) to show progress during cold start
+    if (attempts % 10 === 0 || attempts < 3) {
+      console.log(`[Replicate] Polling attempt ${attempts + 1}/${maxAttempts}, status: ${prediction.status}`);
+      if (prediction.status === 'starting' && attempts > 20) {
+        console.log(`[Replicate] ⏳ Cold start detected - model loading in memory (can take 40-60s)...`);
+      }
+    }
 
     // Wait 1 second
     await new Promise(resolve => setTimeout(resolve, 1000));
