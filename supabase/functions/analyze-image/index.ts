@@ -399,10 +399,12 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
 
   let prediction = await createResponse.json();
   console.log('[Replicate] Prediction created:', prediction.id, 'Status:', prediction.status);
-  console.log('[Replicate] Initial prediction object:', JSON.stringify(prediction, null, 2));
+  // 🎯 FIX CPU TIMEOUT: Ne jamais logger l'objet prediction complet (contient image base64 = CPU killer)
+  console.log('[Replicate] Prediction details:', { id: prediction.id, status: prediction.status, urls: prediction.urls ? 'present' : 'missing' });
 
   // Polling loop (Llama 3.2 can take 5-10s to start)
-  const maxAttempts = 45; // 45 seconds max
+  // 🎯 FIX CPU TIMEOUT: Reduced from 45s to 30s to stay under Edge Function CPU limit
+  const maxAttempts = 30; // 30 seconds max (prevents CPU TIME EXCEEDED on Edge Functions)
   let attempts = 0;
 
   while (
@@ -435,14 +437,27 @@ async function callReplicateVision(prompt: string, imageBase64: string): Promise
 
   // Check final status
   if (prediction.status === 'failed' || prediction.status === 'canceled') {
-    console.error('[Replicate] Prediction failed - Full details:', JSON.stringify(prediction, null, 2));
+    // 🎯 FIX CPU TIMEOUT: Log only essential fields (not full object)
+    console.error('[Replicate] Prediction failed:', {
+      id: prediction.id,
+      status: prediction.status,
+      error: prediction.error || 'No error details',
+      logs_preview: prediction.logs ? prediction.logs.substring(0, 200) + '...' : 'No logs'
+    });
     const errorDetail = prediction.error || prediction.logs || 'Unknown error';
     throw new Error(`Replicate prediction ${prediction.status}: ${errorDetail}`);
   }
 
   if (prediction.status !== 'succeeded') {
     console.error('[Replicate] Timeout after', attempts, 'attempts - Status:', prediction.status);
-    console.error('[Replicate] Full prediction object:', JSON.stringify(prediction, null, 2));
+    // 🎯 FIX CPU TIMEOUT: Log only essential fields (not full object)
+    console.error('[Replicate] Prediction timeout details:', {
+      id: prediction.id,
+      status: prediction.status,
+      attempts,
+      maxAttempts,
+      logs_preview: prediction.logs ? prediction.logs.substring(0, 200) + '...' : 'No logs'
+    });
     throw new Error(`Replicate prediction timeout after ${attempts} seconds (status: ${prediction.status})`);
   }
 
