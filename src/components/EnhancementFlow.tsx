@@ -633,6 +633,7 @@ export const EnhancementFlow = ({
                 preservation: currentPreservation,
                 final: currentScore
               },
+              originalScore, // 🎯 NEW: Pass original score for intelligent fallback (originalScore + 0.5)
               dynamicPrompt,
               isFirstIteration, // 🎯 CRITICAL: Tell backend iteration count for variant count (4 vs 2)
               selectedModel,
