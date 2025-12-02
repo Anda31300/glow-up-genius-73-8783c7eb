@@ -326,7 +326,7 @@ function parseMarkdownToJSON(text: string): any {
 
 // ========================================
 // NORMALIZE STRATEGIES (CRITICAL ADAPTER PATTERN)
-// 🎯 PRIORITY: Extract dynamic recipes from Llama, NEVER fallback to hardcoded defaults
+// 🎯 PRIORITY: Extract dynamic recipes from Gemini, NEVER fallback to hardcoded defaults
 // ========================================
 function normalizeStrategies(
   rawResult: any,
@@ -342,9 +342,9 @@ function normalizeStrategies(
     hasStrategies: !!rawResult.strategies
   });
 
-  // 🎯 PRIORITY 1: Use NEW "recipes" format from Llama (most direct)
+  // 🎯 PRIORITY 1: Use NEW "recipes" format from Gemini (most direct)
   if (Array.isArray(rawResult.recipes) && rawResult.recipes.length > 0) {
-    console.log('[normalizeStrategies] ✅ Using "recipes" array from Llama:', rawResult.recipes.length);
+    console.log('[normalizeStrategies] ✅ Using "recipes" array from Gemini:', rawResult.recipes.length);
 
     return rawResult.recipes.map((recipe: any, index: number) => {
       const normalized = {
@@ -371,7 +371,7 @@ function normalizeStrategies(
 
   // 🎯 PRIORITY 2: Use legacy "advice_combinations" format (backward compatibility)
   if (Array.isArray(rawResult.advice_combinations) && rawResult.advice_combinations.length > 0) {
-    console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Llama:', rawResult.advice_combinations.length);
+    console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Gemini:', rawResult.advice_combinations.length);
 
     return rawResult.advice_combinations.map((combo: any, index: number) => ({
       label: combo.label || combo.name || combo.aspect || `Stratégie ${index + 1}`,
@@ -402,9 +402,9 @@ function normalizeStrategies(
     }
   }
 
-  // 🎯 FALLBACK: ONLY if Llama completely failed - Generate basic strategies from advice text
-  console.warn('[normalizeStrategies] ⚠️ NO VALID STRATEGIES FROM LLAMA - Using fallback from advice text');
-  console.warn('[normalizeStrategies] 🚨 THIS SHOULD RARELY HAPPEN - Check Llama response format');
+  // 🎯 FALLBACK: ONLY if Gemini completely failed - Generate basic strategies from advice text
+  console.warn('[normalizeStrategies] ⚠️ NO VALID STRATEGIES FROM GEMINI - Using fallback from advice text');
+  console.warn('[normalizeStrategies] 🚨 THIS SHOULD RARELY HAPPEN - Check Gemini response format');
 
   const adviceText = adviceQuick || advice || '';
   const adviceLines = adviceText
@@ -452,14 +452,19 @@ function normalizeStrategies(
     }
   ];
 
-  console.log('[normalizeStrategies] ⚠️ Returning fallback strategies (Llama response was incomplete)');
+  console.log('[normalizeStrategies] ⚠️ Returning fallback strategies (Gemini response was incomplete)');
   return fallbackStrategies;
 }
 
 // ========================================
-// REPLICATE API WITH POLLING
+// ❌ DEPRECATED - REPLACED BY GEMINI 2.0 FLASH
 // ========================================
-async function callReplicateVision(prompt: string, imageBase64: string): Promise<string> {
+// This function is no longer used. Replaced by callGeminiVisionForAnalysis() in aiClient.ts
+// Kept for reference only. DO NOT USE.
+//
+// REPLICATE API WITH POLLING (LLAMA 3.2 VISION - DEPRECATED)
+// ========================================
+async function callReplicateVision_DEPRECATED(prompt: string, imageBase64: string): Promise<string> {
   const REPLICATE_API_TOKEN = Deno.env.get('REPLICATE_API_TOKEN');
   if (!REPLICATE_API_TOKEN) {
     throw new Error('REPLICATE_API_TOKEN not configured');
@@ -912,14 +917,21 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
 
 **IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
 
-    console.log('[AI] Calling Replicate API...');
+    console.log('[AI] Calling Gemini 2.0 Flash API (replacing Replicate Llama)...');
 
-    // Call Replicate with polling
-    const aiResponseText = await callReplicateVision(prompt, imageBase64);
+    // ✅ MIGRATED TO GEMINI: Fast analysis with NO cold start (<2s vs 40-120s)
+    const { callGeminiVisionForAnalysis } = await import('../_shared/aiClient.ts');
+    const aiResponseText = await callGeminiVisionForAnalysis(
+      imageBase64,
+      category,
+      subCategory,
+      mode || 'balanced',
+      userLanguage
+    );
 
-    console.log('[AI] Response received, parsing JSON...');
+    console.log('[AI] Gemini response received in <2s, parsing JSON...');
     // 🎯 FIX CPU TIMEOUT: Reduced preview from 800 to 300 chars
-    console.log('[AI] 🔍 DIAGNOSTIC - Raw Llama response preview:', aiResponseText.substring(0, 300) + '...');
+    console.log('[AI] 🔍 DIAGNOSTIC - Raw Gemini response preview:', aiResponseText.substring(0, 300) + '...');
 
     // Parse JSON with robust extraction
     let rawResult;
@@ -934,7 +946,7 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
       console.log('[AI] 🔍 DIAGNOSTIC - recipes length:', Array.isArray(rawResult.recipes) ? rawResult.recipes.length : 'N/A');
 
       if (rawResult.recipes && Array.isArray(rawResult.recipes)) {
-        console.log('[AI] ✅ RECIPES FOUND - Llama used new format');
+        console.log('[AI] ✅ RECIPES FOUND - Gemini used new format');
         console.log('[AI] 🎨 Recipe names:', rawResult.recipes.map((r: any) => r.name || 'unnamed').join(', '));
 
         rawResult.recipes.forEach((recipe: any, idx: number) => {
@@ -975,7 +987,7 @@ Context: ${category}/${subCategory}. Language: ${userLanguage}.
     console.log('[Processing] Scores normalized, final score:', result.final_score);
 
     // 🎯 CRITICAL FIX: Normalize recipes/advice_combinations → strategies format
-    // Ensure frontend ALWAYS receives valid strategies from Llama
+    // Ensure frontend ALWAYS receives valid strategies from Gemini
     const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)

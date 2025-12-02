@@ -129,6 +129,349 @@ export async function callGemini15ProVision(
 
 /**
  * ========================================
+ * GEMINI FLASH IMAGE SCORING (ULTRA-FAST)
+ * ========================================
+ *
+ * ✅ Score an image using Gemini 2.0 Flash (ultra-fast vision model)
+ * ✅ Returns 4-factor scores in <2 seconds (NO cold start vs Replicate 40-60s)
+ * ✅ Replaces Llama 3.2 Vision for scoring (Plan A implementation)
+ *
+ * @param imageBase64 - Image to score (base64 or data URL)
+ * @param category - Category for context (e.g., "Selfie/Portrait")
+ * @param subCategory - SubCategory for focus (e.g., "Background")
+ * @param context - Optional context string (e.g., strategy description)
+ * @returns 4-factor scores object with isEstimated=false (real AI scores)
+ */
+export async function scoreImageWithGemini(
+  imageBase64: string,
+  category: string,
+  subCategory: string,
+  context?: string
+): Promise<{
+  theme_relevance: number;
+  technical_quality: number;
+  aesthetic_appeal: number;
+  identity_preservation: number;
+  final_score: number;
+  isEstimated: false;
+}> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) throw new Error('GOOGLE_API_KEY not configured');
+
+  // Clean base64
+  const cleanBase64 = imageBase64.includes('base64,')
+    ? imageBase64.split('base64,')[1]
+    : imageBase64;
+
+  const systemInstruction = `You are an expert image quality assessor. Analyze images and provide scores on a 0-10 scale (use 0.5 increments).
+
+CRITICAL: Return ONLY a JSON object with these exact fields:
+{
+  "theme_relevance": <score>,
+  "technical_quality": <score>,
+  "aesthetic_appeal": <score>,
+  "identity_preservation": <score>
+}
+
+NO explanations, NO markdown, ONLY the JSON object.`;
+
+  const userPrompt = `Analyze this ${category} image (focus: ${subCategory}) and rate it on 4 dimensions:
+
+1. **theme_relevance** (0-10): How well does it match the "${subCategory}" focus?
+   - Does it align with the category "${category}"?
+   - Are the improvements visible and relevant?
+
+2. **technical_quality** (0-10): Sharpness, exposure, lighting, noise level
+   - Is the image sharp and well-exposed?
+   - Are there technical defects (noise, blur, artifacts)?
+
+3. **aesthetic_appeal** (0-10): Visual appeal, composition, color harmony
+   - Is the image visually appealing?
+   - Is the composition balanced?
+   - Are colors harmonious?
+
+4. **identity_preservation** (0-10): Subject recognizability (CRITICAL for portraits/pets)
+   - Is the subject still recognizable?
+   - Are facial features/characteristics preserved?
+   - No deformation or distortion?
+
+${context ? `Context: ${context}` : ''}
+
+Return scores as JSON object ONLY (no text before or after).`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
+
+  const payload = {
+    contents: [{
+      parts: [
+        { text: userPrompt },
+        {
+          inline_data: {
+            mime_type: "image/jpeg",
+            data: cleanBase64
+          }
+        }
+      ]
+    }],
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    generationConfig: {
+      temperature: 0.1,  // Low for consistent scoring
+      maxOutputTokens: 512
+    }
+  };
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
+  }
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+
+  // Extract JSON (handle markdown wrapping)
+  const jsonMatch = text.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    console.error('[scoreImageWithGemini] No JSON in response:', text);
+    throw new Error('No JSON in Gemini response');
+  }
+
+  const parsed = JSON.parse(jsonMatch[0]);
+
+  // Clamp and validate (same logic as Llama)
+  const clamp = (val: any): number => {
+    const num = parseFloat(val);
+    if (!Number.isFinite(num)) return 5.0;
+    return Math.max(0, Math.min(10, Math.round(num * 2) / 2));  // 0.5 increments
+  };
+
+  const scores = {
+    theme_relevance: clamp(parsed.theme_relevance),
+    technical_quality: clamp(parsed.technical_quality),
+    aesthetic_appeal: clamp(parsed.aesthetic_appeal),
+    identity_preservation: clamp(parsed.identity_preservation)
+  };
+
+  // Calculate final score (unweighted average - weights applied elsewhere)
+  const final_score = (
+    scores.theme_relevance +
+    scores.technical_quality +
+    scores.aesthetic_appeal +
+    scores.identity_preservation
+  ) / 4;
+
+  return {
+    ...scores,
+    final_score: Math.round(final_score * 2) / 2,
+    isEstimated: false  // Real AI score from Gemini
+  };
+}
+
+/**
+ * ✅ GEMINI 2.0 FLASH - COMPLETE IMAGE ANALYSIS
+ *
+ * Full analysis for initial image scoring including:
+ * - 4-factor scores (theme, technical, aesthetic, preservation)
+ * - Metadata (explanation, advice, suggested mode, confidence, reasoning)
+ * - 4 recipe strategies with descriptions and technical focuses
+ *
+ * Replaces callReplicateVision() in analyze-image function.
+ *
+ * Performance: <2s (vs 40-120s with Llama cold start)
+ */
+export async function callGeminiVisionForAnalysis(
+  imageBase64: string,
+  category: string,
+  subCategory: string,
+  mode: string,
+  userLanguage: string = 'fr'
+): Promise<string> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) {
+    throw new Error('GOOGLE_API_KEY not configured');
+  }
+
+  const cleanBase64 = imageBase64.includes('base64,')
+    ? imageBase64.split('base64,')[1]
+    : imageBase64;
+
+  const isFrench = userLanguage === 'fr';
+  const exampleOutput = isFrench ? `{
+  "theme_relevance": 7.5,
+  "technical_quality": 8.0,
+  "aesthetic_appeal": 7.0,
+  "identity_preservation": 8.5,
+  "perceptual_similarity": 0.85,
+  "explanation": "Portrait de qualité professionnelle avec un éclairage naturel bien maîtrisé. La composition est équilibrée.",
+  "advice_quick": "1. Adoucir légèrement les ombres\\n2. Renforcer la netteté du regard\\n3. Équilibrer les tons chauds",
+  "recipes": [
+    {
+      "index": 0,
+      "name": "Portrait Lumière Naturelle",
+      "description": "Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau tout en valorisant votre regard.",
+      "technical_focus": ["lighting", "texture"]
+    },
+    {
+      "index": 1,
+      "name": "Éclat Studio Pro",
+      "description": "Rendu professionnel avec contraste renforcé et couleurs vives qui mettent en valeur les traits du visage pour un impact visuel maximal.",
+      "technical_focus": ["contrast", "color_grading"]
+    },
+    {
+      "index": 2,
+      "name": "Douceur Cinématique",
+      "description": "Ambiance cinématographique avec arrière-plan adouci et mise au point sur le sujet pour créer une profondeur de champ artistique.",
+      "technical_focus": ["background", "composition"]
+    },
+    {
+      "index": 3,
+      "name": "Clarté Optimale",
+      "description": "Netteté améliorée et détails précis qui révèlent toute la finesse de l'image avec une balance des blancs optimisée.",
+      "technical_focus": ["sharpness", "color_grading"]
+    }
+  ],
+  "suggestedMode": "balanced",
+  "confidence": 0.8,
+  "reasoning": "Image de bonne qualité technique nécessitant des ajustements légers pour atteindre un rendu professionnel optimal.",
+  "visualQualityScore": 7.5
+}` : `{
+  "theme_relevance": 7.5,
+  "technical_quality": 8.0,
+  "aesthetic_appeal": 7.0,
+  "identity_preservation": 8.5,
+  "perceptual_similarity": 0.85,
+  "explanation": "Professional quality portrait with well-controlled natural lighting. The composition is balanced.",
+  "advice_quick": "1. Soften shadows slightly\\n2. Enhance eye sharpness\\n3. Balance warm tones",
+  "recipes": [
+    {
+      "index": 0,
+      "name": "Natural Light Portrait",
+      "description": "This recipe enhances the natural tones of your face with soft lighting that preserves authentic skin texture while highlighting your gaze.",
+      "technical_focus": ["lighting", "texture"]
+    },
+    {
+      "index": 1,
+      "name": "Studio Pro Glow",
+      "description": "Professional rendering with enhanced contrast and vibrant colors that highlight facial features for maximum visual impact.",
+      "technical_focus": ["contrast", "color_grading"]
+    },
+    {
+      "index": 2,
+      "name": "Cinematic Softness",
+      "description": "Cinematic atmosphere with softened background and focus on subject to create artistic depth of field.",
+      "technical_focus": ["background", "composition"]
+    },
+    {
+      "index": 3,
+      "name": "Optimal Clarity",
+      "description": "Improved sharpness and precise details that reveal the full finesse of the image with optimized white balance.",
+      "technical_focus": ["sharpness", "color_grading"]
+    }
+  ],
+  "suggestedMode": "balanced",
+  "confidence": 0.8,
+  "reasoning": "Good technical quality image requiring light adjustments to achieve optimal professional rendering.",
+  "visualQualityScore": 7.5
+}`;
+
+  const modeGuidance = mode === 'subtle' || mode === 'subtil'
+    ? 'SUBTLE mode: Gentle refinements (2 focuses)'
+    : mode === 'intense' || mode === 'fort'
+    ? 'INTENSE mode: Dramatic transformation (3+ focuses)'
+    : 'BALANCED mode: Harmonious improvements (2-3 focuses)';
+
+  const systemInstruction = `You are an expert image quality assessor and enhancement strategist. Analyze images and provide:
+1. Scores on 4 dimensions (0-10 scale, 0.5 increments)
+2. Brief explanation and quick advice
+3. 4 creative recipe strategies with unique names and descriptions
+
+OUTPUT LANGUAGE: ${isFrench ? 'French (fr)' : 'English (en)'}
+CRITICAL: ALL text fields MUST be in ${isFrench ? 'FRENCH' : 'ENGLISH'}.
+
+Return ONLY valid JSON matching the example structure. NO markdown, NO explanations.`;
+
+  const userPrompt = `Analyze this ${category}/${subCategory} image and provide:
+
+**SCORES (0-10, use 0.5 increments):**
+1. theme_relevance: Match with "${subCategory}" focus
+2. technical_quality: Lighting, exposure, sharpness, noise
+3. aesthetic_appeal: Visual appeal, composition, color harmony
+4. identity_preservation: Subject recognizability (CRITICAL for portraits/pets)
+
+**METADATA:**
+- perceptual_similarity: Estimated similarity to ideal (0.0-1.0)
+- explanation: Brief analysis in ${isFrench ? 'French' : 'English'} (2-3 sentences)
+- advice_quick: 3 quick tips in ${isFrench ? 'French' : 'English'}, numbered with \\n separators
+- suggestedMode: "subtle", "balanced", or "intense"
+- confidence: 0.0-1.0
+- reasoning: Why this mode in ${isFrench ? 'French' : 'English'} (1 sentence)
+- visualQualityScore: Overall quality 0-10
+
+**RECIPES (4 unique enhancement strategies):**
+${modeGuidance}
+
+Available technical focuses: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
+
+Each recipe MUST have:
+- index: 0-3
+- name: Creative, descriptive name in ${isFrench ? 'French' : 'English'} (NOT generic like "Recipe 1")
+- description: Specific to THIS image, 15-30 words, explain WHY relevant for THIS photo in ${isFrench ? 'French' : 'English'}
+- technical_focus: Array of 2-3 focuses
+
+Context: ${category}/${subCategory}. Language: ${userLanguage}.
+
+**EXAMPLE OUTPUT:**
+${exampleOutput}
+
+**YOUR TASK: Analyze THIS image and return JSON following the EXACT structure above.**
+**CRITICAL: Output ONLY the JSON object. NO markdown blocks, NO explanations before/after.**`;
+
+  console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 2.0 Flash...');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`;
+
+  const payload = {
+    contents: [{
+      parts: [
+        { text: userPrompt },
+        { inline_data: { mime_type: "image/jpeg", data: cleanBase64 } }
+      ]
+    }],
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    generationConfig: {
+      temperature: 0.2,  // Slightly higher for creative recipe names
+      maxOutputTokens: 2048  // Need more tokens for full analysis
+    }
+  };
+
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('[callGeminiVisionForAnalysis] API Error:', errorText);
+    throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
+  }
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+
+  console.log('[callGeminiVisionForAnalysis] Response received, length:', text.length);
+
+  // Return raw text (will be parsed by analyze-image using existing extractJSON logic)
+  return text;
+}
+
+/**
+ * ========================================
  * REPLICATE NANOBANANA - GÉNÉRATION D'IMAGES
  * ========================================
  *

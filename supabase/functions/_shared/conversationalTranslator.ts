@@ -21,27 +21,29 @@ export interface TranslationContext {
   mode: 'subtle' | 'balanced' | 'intense';
   focus: string;
   technicalParams: IntensityParameters;
-  derivative?: string;
-  llamaDirectives?: string; // Specific directives from Llama strategy
+  llamaDirectives?: string; // Specific directives from Llama strategy to modulate
 }
 
 /**
  * Translate technical parameters to conversational instructions
  * Returns a clean, natural language prompt that Nano Banana can execute
+ *
+ * NOTE: Does NOT add derivative-specific content (beach scenes, studio settings, etc.)
+ * That content comes from Gemini's coherentPrompt which is already contextual!
  */
 export function translateToConversational(ctx: TranslationContext): string {
-  const { mode, focus, technicalParams, derivative, llamaDirectives } = ctx;
+  const { mode, focus, technicalParams, llamaDirectives } = ctx;
 
   const instructions: string[] = [];
 
   // 1. EXPOSURE (Brightness/Lighting)
   if (technicalParams.exposure) {
-    instructions.push(translateExposure(technicalParams.exposure, mode, derivative));
+    instructions.push(translateExposure(technicalParams.exposure, mode));
   }
 
   // 2. TEMPERATURE (Color warmth)
   if (technicalParams.temperature) {
-    instructions.push(translateTemperature(technicalParams.temperature, mode, derivative));
+    instructions.push(translateTemperature(technicalParams.temperature, mode));
   }
 
   // 3. HIGHLIGHTS & SHADOWS
@@ -62,12 +64,11 @@ export function translateToConversational(ctx: TranslationContext): string {
     ));
   }
 
-  // 5. BACKGROUND REPLACEMENT
+  // 5. BACKGROUND REPLACEMENT (generic instructions only)
   if (technicalParams.replacement) {
     instructions.push(translateBackgroundReplacement(
       technicalParams.replacement,
       mode,
-      derivative,
       focus
     ));
   }
@@ -84,10 +85,10 @@ export function translateToConversational(ctx: TranslationContext): string {
 
   // 8. COLOR SHIFT (Hue adjustments)
   if (technicalParams.color_shift) {
-    instructions.push(translateColorShift(technicalParams.color_shift, mode, derivative));
+    instructions.push(translateColorShift(technicalParams.color_shift, mode));
   }
 
-  // 9. Llama-specific directives (if provided)
+  // 9. Llama-specific directives (if provided) - modulate intensity by mode
   if (llamaDirectives) {
     instructions.push(modulateLlamaDirectives(llamaDirectives, mode));
   }
@@ -101,29 +102,26 @@ export function translateToConversational(ctx: TranslationContext): string {
  * Technical: "±1.8 stops"
  * Natural: "Dramatically increase brightness by about 1.5-2 exposure stops"
  */
-function translateExposure(exposure: string, mode: string, derivative?: string): string {
+function translateExposure(exposure: string, mode: string): string {
   const value = parseRangeValue(exposure);
-
-  // Contextual modifiers based on derivative
-  const contextPrefix = derivative ? getDerivativeContext(derivative, 'lighting') : '';
 
   if (mode === 'intense') {
     if (value.max >= 1.5) {
-      return `${contextPrefix}Dramatically increase the overall brightness and make the image significantly brighter.`.trim();
+      return 'Dramatically increase the overall brightness and make the image significantly brighter.';
     } else if (value.min < 0) {
-      return `${contextPrefix}Significantly darken the image to create a moodier atmosphere.`.trim();
+      return 'Significantly darken the image to create a moodier atmosphere.';
     }
   } else if (mode === 'balanced') {
     if (value.max >= 1.0) {
-      return `${contextPrefix}Noticeably brighten the image to improve exposure.`.trim();
+      return 'Noticeably brighten the image to improve exposure.';
     } else if (value.min < 0) {
-      return `${contextPrefix}Moderately darken the image for better mood.`.trim();
+      return 'Moderately darken the image for better mood.';
     }
   } else { // subtle
     if (value.max >= 0.5) {
-      return `${contextPrefix}Gently brighten the image with subtle exposure adjustments.`.trim();
+      return 'Gently brighten the image with subtle exposure adjustments.';
     } else if (value.min < 0) {
-      return `${contextPrefix}Slightly reduce brightness for a more subdued look.`.trim();
+      return 'Slightly reduce brightness for a more subdued look.';
     }
   }
 
@@ -133,32 +131,31 @@ function translateExposure(exposure: string, mode: string, derivative?: string):
 /**
  * TEMPERATURE TRANSLATION
  * Technical: "±1200-2200K"
- * Natural: "Apply warm golden tones around 2000-2500K for a sunset feel"
+ * Natural: "Apply warm golden tones around 2000-2500K"
  */
-function translateTemperature(temperature: string, mode: string, derivative?: string): string {
+function translateTemperature(temperature: string, mode: string): string {
   const value = parseRangeValue(temperature);
 
   // Determine if warming or cooling
   const isWarming = value.max > 0;
-  const contextPrefix = derivative ? getDerivativeContext(derivative, 'temperature') : '';
 
   if (mode === 'intense') {
     if (isWarming && value.max >= 1500) {
-      return `${contextPrefix}Apply strong warm golden tones (around 2000-2500K) to create a sunset or golden hour atmosphere.`.trim();
+      return 'Apply strong warm golden tones (around 2000-2500K) for enhanced warmth.';
     } else if (!isWarming && Math.abs(value.min) >= 1500) {
-      return `${contextPrefix}Apply cool blue tones to create a crisp, modern look.`.trim();
+      return 'Apply cool blue tones to create a crisp, cooler look.';
     }
   } else if (mode === 'balanced') {
     if (isWarming) {
-      return `${contextPrefix}Add moderate warm tones to enhance the image warmth.`.trim();
+      return 'Add moderate warm tones to enhance the image warmth.';
     } else {
-      return `${contextPrefix}Add subtle cool tones for a fresher appearance.`.trim();
+      return 'Add subtle cool tones for a fresher appearance.';
     }
   } else { // subtle
     if (isWarming) {
-      return `${contextPrefix}Gently warm the color temperature for a softer feel.`.trim();
+      return 'Gently warm the color temperature for a softer feel.';
     } else {
-      return `${contextPrefix}Slightly cool the color temperature.`.trim();
+      return 'Slightly cool the color temperature.';
     }
   }
 
@@ -265,29 +262,24 @@ function translateColorIntensity(
 /**
  * BACKGROUND REPLACEMENT TRANSLATION
  * Technical: "80-95% replacement"
- * Natural: "Completely replace the background with a tropical beach scene (ocean, sand, palm trees)"
+ * Natural: "Completely replace the current background"
+ *
+ * NOTE: Does NOT specify WHAT to replace with (beach, studio, etc.)
+ * That comes from Gemini's coherentPrompt which is already contextual!
  */
 function translateBackgroundReplacement(
   replacement: string,
   mode: string,
-  derivative?: string,
   focus?: string
 ): string {
   const value = parseRangeValue(replacement);
 
-  // Determine what to replace with based on derivative
-  let newBackground = 'a more attractive setting';
-
-  if (derivative) {
-    newBackground = getDerivativeBackground(derivative);
-  }
-
   if (mode === 'intense' && value.max >= 70) {
-    return `Completely replace the current background with ${newBackground}. The new background must be dramatically different and highly visible. Ensure strong subject-background separation using depth of field.`;
+    return 'Completely replace the current background with a dramatically different setting. Ensure strong subject-background separation using depth of field.';
   } else if (mode === 'balanced' && value.max >= 40) {
-    return `Significantly transform the background to ${newBackground}. Make the change clearly visible while maintaining harmony.`;
+    return 'Significantly transform the background. Make the change clearly visible while maintaining harmony.';
   } else if (mode === 'subtle') {
-    return `Subtly adjust the background tones and atmosphere without major replacement. Keep changes minimal.`;
+    return 'Subtly adjust the background tones and atmosphere without major replacement. Keep changes minimal.';
   }
 
   return '';
@@ -336,17 +328,15 @@ function translateSharpness(amount: string, mode: string): string {
  * Technical: "±40-60%"
  * Natural: "Apply creative color grading with visible hue shifts"
  */
-function translateColorShift(colorShift: string, mode: string, derivative?: string): string {
+function translateColorShift(colorShift: string, mode: string): string {
   const value = parseRangeValue(colorShift);
 
-  const contextPrefix = derivative ? getDerivativeContext(derivative, 'color') : '';
-
   if (mode === 'intense' && value.max >= 35) {
-    return `${contextPrefix}Apply dramatic creative color grading with bold hue shifts for artistic impact.`.trim();
+    return 'Apply dramatic creative color grading with bold hue shifts for artistic impact.';
   } else if (mode === 'balanced' && value.max >= 20) {
-    return `${contextPrefix}Apply moderate color grading to enhance the overall aesthetic.`.trim();
+    return 'Apply moderate color grading to enhance the overall aesthetic.';
   } else if (mode === 'subtle') {
-    return `${contextPrefix}Apply gentle color adjustments to refine the color palette.`.trim();
+    return 'Apply gentle color adjustments to refine the color palette.';
   }
 
   return '';
@@ -395,96 +385,6 @@ function modulateLlamaDirectives(directives: string, mode: string): string {
   }
 
   return modulated;
-}
-
-/**
- * DERIVATIVE CONTEXT MAPPING
- * Maps derivatives to contextual language modifiers
- */
-function getDerivativeContext(derivative: string, aspect: string): string {
-  const deriv = derivative.toLowerCase();
-
-  // Vacation/Beach context
-  if (deriv.includes('vacation') || deriv.includes('vacances') ||
-      deriv.includes('beach') || deriv.includes('plage') ||
-      deriv.includes('tropical')) {
-
-    if (aspect === 'lighting') {
-      return 'Create bright, sun-drenched vacation lighting. ';
-    } else if (aspect === 'temperature') {
-      return 'Use warm tropical color temperatures. ';
-    } else if (aspect === 'color') {
-      return 'Enhance colors to match vibrant beach scenery. ';
-    }
-  }
-
-  // Professional/Studio context
-  if (deriv.includes('professional') || deriv.includes('professionnel') ||
-      deriv.includes('studio') || deriv.includes('linkedin')) {
-
-    if (aspect === 'lighting') {
-      return 'Apply professional studio lighting with balanced exposure. ';
-    } else if (aspect === 'temperature') {
-      return 'Use neutral professional color temperature. ';
-    } else if (aspect === 'color') {
-      return 'Maintain professional, balanced colors. ';
-    }
-  }
-
-  // Night/City context
-  if (deriv.includes('night') || deriv.includes('nuit') ||
-      deriv.includes('city') || deriv.includes('ville')) {
-
-    if (aspect === 'lighting') {
-      return 'Create moody urban night lighting with artificial light sources. ';
-    } else if (aspect === 'temperature') {
-      return 'Use cool blue night-time color temperature with warm accent lights. ';
-    } else if (aspect === 'color') {
-      return 'Enhance urban night colors with neon and city lights. ';
-    }
-  }
-
-  return '';
-}
-
-/**
- * DERIVATIVE BACKGROUND MAPPING
- * Maps derivatives to specific background descriptions
- */
-function getDerivativeBackground(derivative: string): string {
-  const deriv = derivative.toLowerCase();
-
-  if (deriv.includes('vacation') || deriv.includes('vacances') ||
-      deriv.includes('beach') || deriv.includes('plage')) {
-    return 'a stunning tropical beach scene with ocean waves, golden sand, and palm trees under bright sunny skies';
-  }
-
-  if (deriv.includes('tropical')) {
-    return 'a lush tropical paradise with vibrant vegetation and exotic flowers';
-  }
-
-  if (deriv.includes('city') || deriv.includes('ville')) {
-    return 'a modern urban cityscape with buildings and street atmosphere';
-  }
-
-  if (deriv.includes('night') || deriv.includes('nuit')) {
-    return 'a dramatic night scene with city lights and atmospheric nighttime ambiance';
-  }
-
-  if (deriv.includes('studio') || deriv.includes('professional') ||
-      deriv.includes('professionnel')) {
-    return 'a clean, professional studio background with neutral tones and professional lighting';
-  }
-
-  if (deriv.includes('forest') || deriv.includes('forêt')) {
-    return 'a natural forest environment with trees and natural vegetation';
-  }
-
-  if (deriv.includes('mountain') || deriv.includes('montagne')) {
-    return 'a majestic mountain landscape with peaks and alpine scenery';
-  }
-
-  return 'an improved, more attractive background setting';
 }
 
 /**

@@ -51,19 +51,19 @@ export function generateContextualPrompt(context: PromptContext): string {
   const intensityParams = getIntensityParameters(subCategory, intensityMode);
 
   // Build conversational instructions using translator
-  const derivative = derivatives.length > 0 ? derivatives[0] : undefined;
-
+  // NOTE: Translator only handles technical param translation
+  // Derivative-specific content comes from Gemini's coherentPrompt!
   const conversationalInstructions = translateToConversational({
     mode: intensityMode,
     focus: subCategory,
-    technicalParams: intensityParams,
-    derivative: derivative
+    technicalParams: intensityParams
   });
 
   // Build sections
   const sections: string[] = [];
 
   // 1. CONTEXT HEADER (simple, no emojis)
+  const derivative = derivatives.length > 0 ? derivatives[0] : undefined;
   sections.push(buildContextHeader(category, subCategory, intensityMode, derivative));
 
   // 2. CONVERSATIONAL INSTRUCTIONS (core transformation)
