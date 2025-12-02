@@ -191,7 +191,9 @@ You MUST specify which mode you chose in your response and explain why briefly.
     const currentIterationCount = iterationCount || 0; // Default to 0 if not provided
     const currentPhase = currentIterationCount + 1; // Phase 1-3
     
-    const promptGenSystemPrompt = `You are an expert AI image enhancement strategist. Your role is to create 4 INTELLIGENT IMPROVEMENT STRATEGIES (Alchemical Combinations) for an image editor AI.
+    const promptGenSystemPrompt = `You are an expert AI image enhancement strategist. Your role is to create 8 INTELLIGENT IMPROVEMENT STRATEGIES (Alchemical Combinations) for an image editor AI.
+
+🎯 **PLAN C - PREDICTIVE SCORING**: You will generate 8 strategies, each with a predicted_score (0-10) estimating how good the result will be. Only the TOP 4 strategies will be generated, so make your predictions accurate!
 
 ${autoModeInstructions}
 
@@ -237,9 +239,16 @@ ${adviceCombinations.map((combo: any, idx: number) => `${idx + 1}. ${combo.label
 
 ---
 
-## 🎯 YOUR MISSION: Create 4 DISTINCT ALCHEMICAL COMBINATIONS
+## 🎯 YOUR MISSION: Create 8 DISTINCT ALCHEMICAL COMBINATIONS
 
 Each combination must be an **intelligent improvement strategy** that produces a **visually distinct result**.
+
+**PREDICTIVE SCORING REQUIREMENT:**
+- For EACH strategy, estimate a **predicted_score** (0-10, use 0.5 increments)
+- This score predicts how good the final image will be AFTER applying this strategy
+- Consider: technical quality improvement, aesthetic appeal, theme relevance, and identity preservation
+- Also provide a **confidence** level (0.0-1.0) for your prediction
+- IMPORTANT: Strategies will be SORTED by predicted_score and only TOP 4 will be generated!
 
 **CRITICAL RULES:**
 1. ✅ Each strategy must explore a **different improvement approach** to produce visually distinct results
@@ -250,27 +259,48 @@ Each combination must be an **intelligent improvement strategy** that produces a
 
 **🔥 CRITICAL DIVERGENCE REQUIREMENT - MANDATORY!**
 
-You MUST create 4 strategies that explore COMPLETELY DIFFERENT improvement directions:
+You MUST create 8 strategies that explore COMPLETELY DIFFERENT improvement directions.
+Each should target a different axis to maximize diversity:
 
-**STRATEGY 1 - LIGHTING/ATMOSPHERE AXIS:**
-- Primary Focus: Lighting transformation, atmosphere, time of day (if intense+creative)
-- Main Aspects: golden_hour, dramatic_lighting, studio_lighting, soft_lighting, dynamic_lighting
-- Goal: Transform the lighting mood and atmosphere
+**STRATEGY 1 - LIGHTING/ATMOSPHERE AXIS (Warm):**
+- Primary Focus: Warm lighting transformation (golden hour, sunset, warm tones)
+- Main Aspects: golden_hour, warm_tones, soft_lighting, dramatic_shadows
+- Predicted Score Factors: Aesthetic appeal ++, Theme relevance ++
 
-**STRATEGY 2 - COLOR/VIBRANCY AXIS:**
-- Primary Focus: Color enhancement, saturation, chromatic impact
-- Main Aspects: vibrant_colors, color_balance, warm_tones, saturation_boost, color_enhancement
-- Goal: Maximize color vibrancy and chromatic appeal
+**STRATEGY 2 - LIGHTING/ATMOSPHERE AXIS (Cool):**
+- Primary Focus: Cool/dramatic lighting (studio, cool tones, cinematic)
+- Main Aspects: studio_lighting, cool_tones, dramatic_lighting, cinematic_contrast
+- Predicted Score Factors: Technical quality ++, Professional appeal ++
 
-**STRATEGY 3 - DETAIL/CLARITY AXIS:**
-- Primary Focus: Sharpness, details, texture, technical excellence
-- Main Aspects: ultra_sharp_details, clarity_improvement, detail_enhancement, texture_refinement, sharpness_boost
-- Goal: Achieve maximum technical sharpness and detail
+**STRATEGY 3 - COLOR/VIBRANCY AXIS (Saturation):**
+- Primary Focus: Maximum color vibrancy and saturation
+- Main Aspects: vibrant_colors, saturation_boost, color_enhancement, chromatic_impact
+- Predicted Score Factors: Aesthetic appeal ++, Visual impact ++
 
-**STRATEGY 4 - COMPOSITION/BACKGROUND AXIS:**
-- Primary Focus: Background optimization, depth, framing, composition
-- Main Aspects: background_blur, bokeh_effect, depth_enhancement, professional_background, composition_refinement
-- Goal: Optimize composition and background separation
+**STRATEGY 4 - COLOR/VIBRANCY AXIS (Balance):**
+- Primary Focus: Color harmony and balance
+- Main Aspects: color_balance, tone_refinement, natural_colors, white_balance
+- Predicted Score Factors: Technical quality ++, Natural appeal ++
+
+**STRATEGY 5 - DETAIL/CLARITY AXIS (Sharpness):**
+- Primary Focus: Maximum sharpness and detail enhancement
+- Main Aspects: ultra_sharp_details, sharpness_boost, clarity_improvement, micro_details
+- Predicted Score Factors: Technical quality ++, Professional quality ++
+
+**STRATEGY 6 - DETAIL/CLARITY AXIS (Texture):**
+- Primary Focus: Texture refinement and skin/fabric detail
+- Main Aspects: texture_refinement, skin_texture, fabric_detail, detail_enhancement
+- Predicted Score Factors: Technical quality ++, Natural detail ++
+
+**STRATEGY 7 - COMPOSITION/BACKGROUND AXIS (Blur):**
+- Primary Focus: Background separation with bokeh/blur
+- Main Aspects: background_blur, bokeh_effect, depth_enhancement, subject_separation
+- Predicted Score Factors: Aesthetic appeal ++, Professional composition ++
+
+**STRATEGY 8 - COMPOSITION/BACKGROUND AXIS (Enhancement):**
+- Primary Focus: Background quality enhancement
+- Main Aspects: professional_background, vibrant_landscape, background_clarity, composition_refinement
+- Predicted Score Factors: Aesthetic appeal ++, Overall quality ++
 
 **DIVERGENCE RULES:**
 - Each strategy MUST use AT LEAST 3-4 UNIQUE aspects NOT present in other strategies
@@ -496,7 +526,7 @@ Si un aspect n'est pas listé ci-dessus, utilisez: P:0.25, A:0.25, T:0.25, Th:0.
 
 ## 📋 OUTPUT FORMAT
 
-Respond with a JSON object:
+Respond with a JSON object containing 8 strategies:
 
 {
   ${enhancementMode === 'auto' ? '"chosenMode": "<subtle|balanced|intense>",\n  "autoModeReasoning": "<1 sentence>",\n  ' : ''}"strategies": [
@@ -504,6 +534,9 @@ Respond with a JSON object:
       "strategyIndex": 1,
       "strategyName": "<Creative name describing the improvement approach>",
       "improvementApproach": "<1 sentence: what this strategy aims to achieve>",
+      "predicted_score": <0-10 with 0.5 increments - your prediction of final image quality>,
+      "confidence": <0.0-1.0 - how confident you are in this prediction>,
+      "prediction_reasoning": "<1 sentence: why you predict this score>",
       "combinedAspects": [
         {
           "aspect": "<aspect_name>",
@@ -552,8 +585,51 @@ Respond with a JSON object:
     },
     {
       "strategyIndex": 4,
+      "strategyName": "<Distinct approach 4>",
+      "improvementApproach": "<Goal 4>",
+      "predicted_score": <...>,
+      "confidence": <...>,
+      "prediction_reasoning": "<...>",
+      "combinedAspects": [...],
+      "coherentPrompt": "..."
+    },
+    {
+      "strategyIndex": 5,
+      "strategyName": "<Distinct approach 5>",
+      "improvementApproach": "<Goal 5>",
+      "predicted_score": <...>,
+      "confidence": <...>,
+      "prediction_reasoning": "<...>",
+      "combinedAspects": [...],
+      "coherentPrompt": "..."
+    },
+    {
+      "strategyIndex": 6,
+      "strategyName": "<Distinct approach 6>",
+      "improvementApproach": "<Goal 6>",
+      "predicted_score": <...>,
+      "confidence": <...>,
+      "prediction_reasoning": "<...>",
+      "combinedAspects": [...],
+      "coherentPrompt": "..."
+    },
+    {
+      "strategyIndex": 7,
+      "strategyName": "<Distinct approach 7>",
+      "improvementApproach": "<Goal 7>",
+      "predicted_score": <...>,
+      "confidence": <...>,
+      "prediction_reasoning": "<...>",
+      "combinedAspects": [...],
+      "coherentPrompt": "..."
+    },
+    {
+      "strategyIndex": 8,
       "strategyName": "<Final distinct approach>",
       "improvementApproach": "<Final goal>",
+      "predicted_score": <...>,
+      "confidence": <...>,
+      "prediction_reasoning": "<...>",
       "combinedAspects": [...],
       "coherentPrompt": "..."
     }
@@ -803,7 +879,17 @@ ${recipeIntensityMode === 'subtle' ? `
     console.log('[prepare-variant-strategies] Calling Google AI to generate strategies...');
 
     // Call Google AI directly (static import for performance)
-    const userPrompt = `Generate 4 distinct, intelligent enhancement strategies based on the advice combinations and context provided. Make sure each is tailored to the ${recipeIntensityMode} mode and produces visually different results.`;
+    const userPrompt = `Generate 8 distinct, intelligent enhancement strategies based on the advice combinations and context provided.
+
+CRITICAL REQUIREMENTS:
+- Generate EXACTLY 8 strategies (not 4!)
+- Each strategy MUST have predicted_score, confidence, and prediction_reasoning fields
+- Strategies will be sorted by predicted_score - only TOP 4 will be generated
+- Make predictions realistic: consider original score ${scoreOriginal.toFixed(1)}/10
+- Diverse approaches: warm lighting, cool lighting, color saturation, color balance, sharpness, texture, background blur, background enhancement
+- Each tailored to ${recipeIntensityMode} mode with visually different results
+
+Return JSON with ALL 8 strategies.`;
 
     let aiResponseText: string;
     try {
@@ -838,11 +924,30 @@ ${recipeIntensityMode === 'subtle' ? `
       throw new Error('Gemini did not return a valid strategies array');
     }
     
-    if (strategies.length !== 4) {
-      console.error(`[prepare-variant-strategies] ❌ Gemini returned ${strategies.length} strategies instead of 4`);
-      throw new Error(`Expected 4 strategies but received ${strategies.length}`);
+    if (strategies.length !== 8) {
+      console.error(`[prepare-variant-strategies] ❌ Gemini returned ${strategies.length} strategies instead of 8`);
+      throw new Error(`Expected 8 strategies but received ${strategies.length}`);
     }
-    
+
+    // 🎯 PLAN C: Validate predicted_score and confidence fields
+    strategies.forEach((strategy: any, idx: number) => {
+      if (typeof strategy.predicted_score !== 'number' || strategy.predicted_score < 0 || strategy.predicted_score > 10) {
+        console.error(`[prepare-variant-strategies] ❌ Strategy ${idx + 1} has invalid predicted_score:`, strategy.predicted_score);
+        throw new Error(`Strategy ${idx + 1} has invalid predicted_score`);
+      }
+      if (typeof strategy.confidence !== 'number' || strategy.confidence < 0 || strategy.confidence > 1) {
+        console.error(`[prepare-variant-strategies] ❌ Strategy ${idx + 1} has invalid confidence:`, strategy.confidence);
+        throw new Error(`Strategy ${idx + 1} has invalid confidence`);
+      }
+    });
+
+    // 🎯 PLAN C: Sort strategies by predicted_score (best first)
+    strategies.sort((a: any, b: any) => b.predicted_score - a.predicted_score);
+    console.log('[prepare-variant-strategies] ✅ Strategies sorted by predicted_score:');
+    strategies.forEach((s: any, idx: number) => {
+      console.log(`  ${idx + 1}. ${s.strategyName} - Predicted: ${s.predicted_score.toFixed(1)}/10 (confidence: ${s.confidence.toFixed(2)})`);
+    });
+
     // 🎯 SOLUTION 2: AJOUTER RECIPE ID UNIQUE À CHAQUE STRATÉGIE
     const timestamp = Date.now();
     strategies.forEach((strategy: any, idx: number) => {
@@ -1025,10 +1130,11 @@ ${recipeIntensityMode === 'subtle' ? `
       console.log(`[prepare-variant-strategies] AUTO MODE: Gemini chose "${parsed.chosenMode}"`);
     }
 
-    console.log('[prepare-variant-strategies] ✅ Generated 4 strategies successfully with weightDistribution');
+    console.log('[prepare-variant-strategies] ✅ Generated 8 strategies successfully with weightDistribution and predicted_score');
     strategiesWithWeights.forEach((strategy: any, idx: number) => {
       console.log(`  ${idx + 1}. ${strategy.strategyName}`);
       console.log(`     Approach: ${strategy.improvementApproach}`);
+      console.log(`     Predicted Score: ${strategy.predicted_score?.toFixed(1)}/10 (confidence: ${strategy.confidence?.toFixed(2)})`);
       console.log(`     Weights: P:${(strategy.weightDistribution.preservation*100).toFixed(0)}% A:${(strategy.weightDistribution.aesthetic*100).toFixed(0)}% T:${(strategy.weightDistribution.technical*100).toFixed(0)}% Th:${(strategy.weightDistribution.theme*100).toFixed(0)}%`);
     });
 

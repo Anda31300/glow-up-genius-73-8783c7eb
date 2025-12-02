@@ -235,6 +235,25 @@ serve(async (req) => {
             ];
           }
 
+          // 🎯 PLAN C: If we have 8 strategies with predicted_score, select TOP 4
+          if (strategies.length === 8 && strategies.every((s: any) => typeof s.predicted_score === 'number')) {
+            console.log('[enhance-image] 🎯 PLAN C - Predictive Scoring: Received 8 strategies, selecting TOP 4');
+            console.log('[enhance-image] All 8 strategies with predictions:');
+            strategies.forEach((s: any, idx: number) => {
+              console.log(`  ${idx + 1}. ${s.name || s.strategyName} - Predicted: ${s.predicted_score.toFixed(1)}/10 (confidence: ${s.confidence?.toFixed(2)})`);
+            });
+
+            // Strategies are already sorted by predicted_score (best first) from prepare-variant-strategies
+            // Select only top 4
+            strategies = strategies.slice(0, 4);
+
+            console.log('[enhance-image] ✅ Selected TOP 4 strategies for generation:');
+            strategies.forEach((s: any, idx: number) => {
+              console.log(`  ${idx + 1}. ${s.name || s.strategyName} - Predicted: ${s.predicted_score.toFixed(1)}/10`);
+              console.log(`      Reasoning: ${s.prediction_reasoning}`);
+            });
+          }
+
           console.log('[enhance-image] 🎯 Final strategies that will be used:', strategies.map(s => s.name));
 
           // 🎨 PIPELINE TRACKING: Log strategy-to-prompt mapping
