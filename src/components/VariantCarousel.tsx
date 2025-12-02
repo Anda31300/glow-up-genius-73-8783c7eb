@@ -198,20 +198,32 @@ export const VariantCarousel = ({
                   )}
                 </div>
                 
-                {/* 🎯 NEW: Enhanced Strategy Detail View */}
-                {strategies && strategies[idx] && (
-                  <StrategyDetailView
-                    strategy={{
-                      strategyName: strategies[idx].name || `Combinaison ${idx + 1}`,
-                      improvementApproach: strategies[idx].approach || '',
-                      combinedAspects: strategies[idx].aspects || [],
-                      weightDistribution: (strategies[idx] as any).weightDistribution
-                    }}
-                    variantIndex={idx}
-                    variantScore={scoreDisplay}
-                    currentScore={currentScore}
-                  />
-                )}
+                {/* 🎯 CRITICAL FIX: Prioritize variant.strategy (attached data) over strategies[idx] (external array) */}
+                {(() => {
+                  // Priority 1: Use strategy attached to variant (from backend passthrough)
+                  const variantStrategy = variant.strategy;
+                  // Priority 2: Fallback to external strategies array (legacy)
+                  const fallbackStrategy = strategies && strategies[idx];
+
+                  // Determine which source to use
+                  const strategySource = variantStrategy || fallbackStrategy;
+
+                  if (!strategySource) return null;
+
+                  return (
+                    <StrategyDetailView
+                      strategy={{
+                        strategyName: variantStrategy?.name || variantStrategy?.title || fallbackStrategy?.name || `Combinaison ${idx + 1}`,
+                        improvementApproach: variantStrategy?.description || fallbackStrategy?.approach || '',
+                        combinedAspects: variantStrategy?.aspects || fallbackStrategy?.aspects || [],
+                        weightDistribution: (variantStrategy as any)?.weightDistribution || (fallbackStrategy as any)?.weightDistribution
+                      }}
+                      variantIndex={idx}
+                      variantScore={scoreDisplay}
+                      currentScore={currentScore}
+                    />
+                  );
+                })()}
                 
                 {/* Bouton sélectionner */}
                 <Button 

@@ -288,14 +288,25 @@ serve(async (req) => {
 
             console.log('[enhance-image] 🎨 Generated 2 recipe variations:', strategies.map(s => s.name));
           } else if (precomputedStrategies && precomputedStrategies.length > 0) {
-            // 🎯 ITERATION 0: Use strategies from Llama analysis
+            // 🎯 ITERATION 0: Use strategies from Llama analysis (COMPLETE PASSTHROUGH)
             strategies = precomputedStrategies.map((strategy: any, idx: number) => ({
-              name: strategy.strategyName || strategy.label || `Strategy ${idx + 1}`,
-              focus: strategy.primaryFocus || strategy.aspect || strategy.description || 'General improvement',
-              description: strategy.improvementApproach || strategy.description || '',
-              recipeId: strategy.recipeId,
-              parameters: strategy.parameters || null // 🎨 NEW: Preserve parameters from Llama
+              // 🎯 CRITICAL: Preserve ALL metadata from Llama for frontend display
+              name: strategy.name || strategy.strategyName || strategy.label || `Recette ${idx + 1}`,
+              title: strategy.name || strategy.strategyName || strategy.label, // Alias for compatibility
+              description: strategy.description || strategy.approach || strategy.improvementApproach || strategy.rationale || 'Amélioration personnalisée',
+              focus: strategy.primaryFocus || strategy.aspect || strategy.focus || 'general',
+              aspects: strategy.aspects || (strategy.aspect ? [strategy.aspect] : []),
+              recipeId: strategy.recipeId || strategy.strategyIndex || idx,
+              strategyIndex: strategy.strategyIndex || idx,
+              parameters: strategy.parameters || null, // 🎨 Preserve structured parameters
+              // 🎯 NEW: Keep raw strategy object for full transparency
+              _raw: strategy
             }));
+
+            console.log('[enhance-image] 🎨 Mapped precomputed strategies:', strategies.map(s => ({
+              name: s.name,
+              descriptionPreview: s.description.substring(0, 50) + '...'
+            })));
           } else {
             // Fallback: hardcoded generic strategies
             strategies = [
@@ -464,8 +475,20 @@ serve(async (req) => {
               generatedVariants.push({
                 index: variantIndex,
                 url: publicUrl,
-                strategy: currentStrategy.name,
-                strategyDescription: currentStrategy.description || currentStrategy.focus, // 🎯 CRITICAL: Include description
+                // 🎯 CRITICAL FIX: Send strategy as OBJECT, not string
+                strategy: {
+                  name: currentStrategy.name,
+                  title: currentStrategy.title || currentStrategy.name,
+                  description: currentStrategy.description,
+                  focus: currentStrategy.focus,
+                  aspects: currentStrategy.aspects,
+                  recipeId: currentStrategy.recipeId,
+                  strategyIndex: currentStrategy.strategyIndex,
+                  parameters: currentStrategy.parameters
+                },
+                // 🎯 Keep legacy fields for backward compatibility (deprecated)
+                strategyName: currentStrategy.name,
+                strategyDescription: currentStrategy.description || currentStrategy.focus,
                 focus: currentStrategy.focus,
                 scores: variantScores, // 🎯 CRITICAL: Real scores from analysis (includes isEstimated flag)
                 score: variantScores.final_score, // Shorthand for quick access
@@ -483,7 +506,19 @@ serve(async (req) => {
                     type: 'variant',
                     index: variantIndex,
                     url: publicUrl,
-                    strategy: currentStrategy.name,
+                    // 🎯 CRITICAL FIX: Send strategy as OBJECT (complete passthrough)
+                    strategy: {
+                      name: currentStrategy.name,
+                      title: currentStrategy.title || currentStrategy.name,
+                      description: currentStrategy.description,
+                      focus: currentStrategy.focus,
+                      aspects: currentStrategy.aspects,
+                      recipeId: currentStrategy.recipeId,
+                      strategyIndex: currentStrategy.strategyIndex,
+                      parameters: currentStrategy.parameters
+                    },
+                    // 🎯 Legacy fields (deprecated, use strategy.*)
+                    strategyName: currentStrategy.name,
                     strategyDescription: currentStrategy.description || currentStrategy.focus,
                     scores: variantScores,
                     score: variantScores.final_score,
@@ -544,13 +579,21 @@ serve(async (req) => {
                 historyId,
                 images: generatedVariants,
                 totalGenerated: generatedVariants.length,
+                // 🎯 CRITICAL FIX: Send complete strategy objects (full passthrough)
                 strategies: strategies.map((s, idx) => ({
-                  strategyIndex: idx,
-                  strategyName: s.name,
-                  primaryFocus: s.focus,
+                  // New structured format
+                  name: s.name,
+                  title: s.title || s.name,
                   description: s.description,
-                  recipeId: s.recipeId
-                })) // 🎯 CRITICAL: Send strategies to frontend for display
+                  focus: s.focus,
+                  aspects: s.aspects,
+                  recipeId: s.recipeId,
+                  strategyIndex: s.strategyIndex || idx,
+                  parameters: s.parameters,
+                  // Legacy fields for backward compatibility
+                  strategyName: s.name,
+                  primaryFocus: s.focus
+                }))
               })
             )
           );
