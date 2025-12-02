@@ -649,7 +649,14 @@ export const EnhancementFlow = ({
               precomputedStrategies: currentStrategies.length > 0 ? currentStrategies : undefined,
               // 🎨 NEW: Pass selected recipe for iteration N+1 continuity
               selectedRecipe: selectedRecipeForAdaptive || null
-            })
+            });
+
+      // 🎯 DIAGNOSTIC: Log what we're sending to backend
+      console.log('[EnhancementFlow] 🔍 Sending strategies to backend:', {
+        count: currentStrategies.length,
+        names: currentStrategies.map((s: any) => s.name || s.strategyName || s.label),
+        full: currentStrategies
+      });
         }
       );
 

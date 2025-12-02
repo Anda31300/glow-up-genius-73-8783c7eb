@@ -56,6 +56,7 @@ async function analyzeVariantImage(
     }
 
     // Fast scoring prompt (no advice, just scores)
+    // 🎯 CRITICAL: Use concrete example to force JSON output (like analyze-image)
     const prompt = `Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 
 1. theme_relevance: Match with "${subCategory}" focus
@@ -63,14 +64,18 @@ async function analyzeVariantImage(
 3. aesthetic_appeal: Visual appeal, composition
 4. identity_preservation: Subject recognizability
 
-**IMPORTANT: Return ONLY a JSON object with scores. No explanations.**
+**CRITICAL: You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...", ONLY the JSON object below.**
 
+**EXAMPLE OUTPUT (copy this structure EXACTLY):**
 {
-  "theme_relevance": <0-10>,
-  "technical_quality": <0-10>,
-  "aesthetic_appeal": <0-10>,
-  "identity_preservation": <0-10>
-}`;
+  "theme_relevance": 7.5,
+  "technical_quality": 8.0,
+  "aesthetic_appeal": 7.0,
+  "identity_preservation": 8.5
+}
+
+**YOUR TASK: Analyze THIS specific image and generate YOUR OWN scores following the EXACT structure above.**
+**CRITICAL: Output ONLY the JSON object. Do NOT write "Here is the analysis" or ANY text before/after the JSON.**`;
 
     // Create prediction
     const createResponse = await fetch(
@@ -85,10 +90,10 @@ async function analyzeVariantImage(
           version: 'd4e81fc1472556464f1ee5cea4de177b2fe95a6eaadb5f63335df1ba654597af',
           input: {
             image: dataUri,
-            prompt: prompt,
-            temperature: 0.1,
-            max_tokens: 512,
-            top_p: 0.95
+            prompt: `${prompt}\n\n🚨 FINAL REMINDER: Your response must START with { and END with }. NO other text allowed. ONLY JSON.`,
+            temperature: 0.05, // 🎯 Lower for more deterministic JSON output
+            max_tokens: 1024, // 🎯 Increased from 512 to allow complete response
+            top_p: 0.9 // 🎯 Reduced for less creativity, more adherence to format
           }
         })
       }
@@ -99,18 +104,29 @@ async function analyzeVariantImage(
     }
 
     let prediction = await createResponse.json();
+    console.log('[analyzeVariantImage] Prediction created:', prediction.id, 'Status:', prediction.status);
 
-    // Poll for result (max 20 seconds for fast scoring)
-    const maxAttempts = 20;
+    // 🎯 Poll for result (max 60 seconds to allow cold start + analysis)
+    // Replicate cold start can take 40-60s, so we need patience
+    const maxAttempts = 60;
     let attempts = 0;
 
     while (
       prediction.status !== 'succeeded' &&
       prediction.status !== 'failed' &&
+      prediction.status !== 'canceled' &&
       attempts < maxAttempts
     ) {
       await new Promise(resolve => setTimeout(resolve, 1000));
       attempts++;
+
+      // 🎯 Log progress every 10 seconds during cold start
+      if (attempts % 10 === 0) {
+        console.log(`[analyzeVariantImage] Polling attempt ${attempts}/${maxAttempts}, status: ${prediction.status}`);
+        if (prediction.status === 'starting' && attempts > 20) {
+          console.log(`[analyzeVariantImage] ⏳ Cold start detected - model loading...`);
+        }
+      }
 
       const pollResponse = await fetch(prediction.urls.get, {
         headers: {
@@ -127,20 +143,31 @@ async function analyzeVariantImage(
     }
 
     if (prediction.status !== 'succeeded') {
+      console.error('[analyzeVariantImage] Prediction timeout/failed:', {
+        status: prediction.status,
+        attempts,
+        maxAttempts
+      });
       throw new Error(`Prediction failed or timeout: ${prediction.status}`);
     }
+
+    console.log('[analyzeVariantImage] ✅ Prediction succeeded after', attempts, 'attempts');
 
     // Extract output
     const output = prediction.output;
     const text = Array.isArray(output) ? output.join('') : String(output);
 
+    console.log('[analyzeVariantImage] 🔍 Raw response preview:', text.substring(0, 200) + '...');
+
     // Parse JSON
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) {
+      console.error('[analyzeVariantImage] ❌ No JSON found in response. Full text:', text);
       throw new Error('No JSON found in response');
     }
 
     const parsed = JSON.parse(jsonMatch[0]);
+    console.log('[analyzeVariantImage] 🔍 Parsed scores:', parsed);
 
     // 🎯 Calculate final score (use intelligent defaults if fields missing)
     const fallbackValue = calculateFallbackScore(originalScore);
@@ -200,7 +227,10 @@ serve(async (req) => {
       originalScore // 🎯 NEW: Original image score for intelligent fallback calculation
     } = body;
 
-    console.log('[enhance-image] Received precomputedStrategies:', precomputedStrategies?.length || 0);
+    console.log('[enhance-image] 🔍 Received precomputedStrategies:', precomputedStrategies?.length || 0);
+    if (precomputedStrategies && precomputedStrategies.length > 0) {
+      console.log('[enhance-image] 🔍 Precomputed strategies names:', precomputedStrategies.map((s: any) => s.name || s.strategyName || s.label));
+    }
     console.log('[enhance-image] Original score:', originalScore?.toFixed(1) || 'not provided');
 
     // Validation
@@ -303,12 +333,16 @@ serve(async (req) => {
               _raw: strategy
             }));
 
-            console.log('[enhance-image] 🎨 Mapped precomputed strategies:', strategies.map(s => ({
+            console.log('[enhance-image] ✅ Successfully mapped precomputed strategies from Llama');
+            console.log('[enhance-image] 🎨 Strategy names:', strategies.map(s => s.name));
+            console.log('[enhance-image] 🎨 Full strategies:', strategies.map(s => ({
               name: s.name,
               descriptionPreview: s.description.substring(0, 50) + '...'
             })));
           } else {
             // Fallback: hardcoded generic strategies
+            console.warn('[enhance-image] ⚠️ No precomputedStrategies received - using generic fallbacks');
+            console.warn('[enhance-image] ⚠️ This means Llama strategies were not sent from frontend');
             strategies = [
               { name: 'Background & Composition', focus: 'Background/Composition', description: '', parameters: null },
               { name: 'Lighting & Contrast', focus: 'Lighting/Contrast', description: '', parameters: null },
@@ -317,7 +351,7 @@ serve(async (req) => {
             ];
           }
 
-          console.log('[enhance-image] Using strategies:', strategies.map(s => s.name));
+          console.log('[enhance-image] 🎯 Final strategies that will be used:', strategies.map(s => s.name));
 
           // 🎨 PIPELINE TRACKING: Log strategy-to-prompt mapping
           strategies.forEach((strategy, idx) => {
@@ -347,6 +381,11 @@ serve(async (req) => {
           // Generate variants sequentially
           for (let variantIndex = 0; variantIndex < variantCount; variantIndex++) {
             try {
+              const currentStrategy = strategies[variantIndex];
+
+              // 🎯 CRITICAL: Use the best available name (prioritize Llama names)
+              const strategyDisplayName = currentStrategy.name || currentStrategy.title || currentStrategy.label || `Variante ${variantIndex + 1}`;
+
               // Send progress event
               controller.enqueue(
                 new TextEncoder().encode(
@@ -354,12 +393,12 @@ serve(async (req) => {
                     type: 'progress',
                     current: variantIndex + 1,
                     total: variantCount,
-                    message: `Generating variant ${variantIndex + 1}/${variantCount}: ${strategies[variantIndex].name}`
+                    message: `Generating variant ${variantIndex + 1}/${variantCount}: ${strategyDisplayName}`
                   })
                 )
               );
 
-              const currentStrategy = strategies[variantIndex];
+              console.log(`[Variant ${variantIndex}] 🎨 Using strategy: "${strategyDisplayName}"`);
 
               // Generate contextual prompt
               const basePrompt = generateContextualPrompt({
@@ -470,6 +509,14 @@ serve(async (req) => {
                 ? `${variantScores.final_score.toFixed(1)} (Estimé)`
                 : `${variantScores.final_score.toFixed(1)} (AI)`;
               console.log(`[Variant ${variantIndex}] ✅ Scores obtained:`, scoreDisplay);
+
+              // 🎯 DIAGNOSTIC: Log strategy data being attached
+              console.log(`[Variant ${variantIndex}] 🔍 Attaching strategy:`, {
+                name: currentStrategy.name,
+                title: currentStrategy.title,
+                description: currentStrategy.description?.substring(0, 50) + '...',
+                hasParameters: !!currentStrategy.parameters
+              });
 
               // Store variant with complete data
               generatedVariants.push({
