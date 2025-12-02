@@ -303,78 +303,85 @@ serve(async (req) => {
 
               console.log(`[Variant ${variantIndex}] 🎨 Using strategy: "${strategyDisplayName}"`);
 
-              // Generate contextual prompt
-              const basePrompt = generateContextualPrompt({
-                category: category || 'photo',
-                subCategory: subCategory || 'portrait',
-                derivatives: derivatives?.[0] ? [derivatives[0]] : [],
-                enhancementMode: enhancementMode || 'balanced',
-                advice: advice || 'Improve overall quality',
-                language: language || 'fr'
-              });
+              // 🎯 CRITICAL FIX: Use coherentPrompt from Gemini (Plan C) if available
+              let variantPrompt: string;
 
-              // 🎨 NEW: Build enriched prompt using structured parameters from Llama
-              let variantPrompt = `${basePrompt}\n\n`;
+              if (currentStrategy.coherentPrompt) {
+                // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
+                console.log(`[Variant ${variantIndex}] ✅ Using coherentPrompt from Gemini (Plan C)`);
+                variantPrompt = currentStrategy.coherentPrompt;
+                console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt preview:`, variantPrompt.substring(0, 200) + '...');
 
-              if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
-                // Rich prompt using Llama's structured parameters
-                console.log(`[Variant ${variantIndex}] 🎨 Using structured parameters from Llama`);
-
-                const params = currentStrategy.parameters;
-                const primaryWeight = params.tertiary_focus ? 50 : params.secondary_focus ? 60 : 100;
-                const secondaryWeight = params.tertiary_focus ? 30 : params.secondary_focus ? 40 : 0;
-                const tertiaryWeight = params.tertiary_focus ? 20 : 0;
-
-                variantPrompt += `🎯 ENHANCEMENT RECIPE "${currentStrategy.name}":\n`;
-
-                // 🔥 NEW: Include strategy description to give context
-                if (currentStrategy.description) {
-                  variantPrompt += `📖 Strategy Context: ${currentStrategy.description}\n\n`;
-                }
-
-                variantPrompt += `PRIMARY FOCUS (${primaryWeight}%): ${params.primary_focus.replace(/_/g, ' ')}\n`;
-
-                if (params.secondary_focus) {
-                  variantPrompt += `SECONDARY FOCUS (${secondaryWeight}%): ${params.secondary_focus.replace(/_/g, ' ')}\n`;
-                }
-
-                if (params.tertiary_focus) {
-                  variantPrompt += `TERTIARY FOCUS (${tertiaryWeight}%): ${params.tertiary_focus.replace(/_/g, ' ')}\n`;
-                }
-
-                if (params.specific_directives) {
-                  variantPrompt += `\n📋 SPECIFIC DIRECTIVES FOR THIS IMAGE:\n${params.specific_directives}\n`;
-                }
-
-                // 🔥 NEW: Add aggressive transformation mandate for creative contexts
-                const derivative = derivatives?.[0] || '';
-                const creativeKeywords = ['vacation', 'vacances', 'beach', 'plage', 'tropical', 'city', 'ville', 'night', 'nuit', 'forest', 'forêt', 'mountain', 'montagne', 'studio', 'professional', 'professionnel'];
-                const isCreativeTransformation = creativeKeywords.some(kw =>
-                  derivative.toLowerCase().includes(kw) ||
-                  params.primary_focus?.toLowerCase().includes('background') ||
-                  params.primary_focus?.toLowerCase().includes('environment')
-                );
-
-                if (isCreativeTransformation) {
-                  variantPrompt += `\n\n🔥 TRANSFORMATION MANDATE:\n`;
-                  variantPrompt += `- You MUST make VISIBLE and DRAMATIC changes to the background/environment\n`;
-                  variantPrompt += `- The transformation should be OBVIOUS when comparing before/after\n`;
-                  variantPrompt += `- DO NOT be conservative - be BOLD and CREATIVE\n`;
-                  variantPrompt += `- The subject must remain recognizable, but the SETTING must be COMPLETELY DIFFERENT\n`;
-                }
               } else {
-                // Fallback: generic prompt (preserve old behavior)
-                console.log(`[Variant ${variantIndex}] ⚠️ No structured parameters, using generic focus`);
-                variantPrompt += `FOCUS PRIMARY (70%): ${currentStrategy.focus}\nASPECTS SECONDAIRES (30%): General improvements`;
+                // Fallback: Generate prompt using parameters or generic approach
+                console.log(`[Variant ${variantIndex}] ⚠️ No coherentPrompt, generating from parameters/focus`);
 
-                // 🔥 NEW: Include strategy description even in fallback mode
-                if (currentStrategy.description) {
-                  variantPrompt += `\n\n📖 Strategy: ${currentStrategy.description}`;
+                const basePrompt = generateContextualPrompt({
+                  category: category || 'photo',
+                  subCategory: subCategory || 'portrait',
+                  derivatives: derivatives?.[0] ? [derivatives[0]] : [],
+                  enhancementMode: enhancementMode || 'balanced',
+                  advice: advice || 'Improve overall quality',
+                  language: language || 'fr'
+                });
+
+                variantPrompt = `${basePrompt}\n\n`;
+
+                if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
+                  // Rich prompt using structured parameters
+                  console.log(`[Variant ${variantIndex}] 🎨 Building from structured parameters`);
+
+                  const params = currentStrategy.parameters;
+                  const primaryWeight = params.tertiary_focus ? 50 : params.secondary_focus ? 60 : 100;
+                  const secondaryWeight = params.tertiary_focus ? 30 : params.secondary_focus ? 40 : 0;
+                  const tertiaryWeight = params.tertiary_focus ? 20 : 0;
+
+                  variantPrompt += `🎯 ENHANCEMENT RECIPE "${currentStrategy.strategyName || currentStrategy.name}":\n`;
+
+                  if (currentStrategy.improvementApproach || currentStrategy.description) {
+                    variantPrompt += `📖 Strategy: ${currentStrategy.improvementApproach || currentStrategy.description}\n\n`;
+                  }
+
+                  variantPrompt += `PRIMARY FOCUS (${primaryWeight}%): ${params.primary_focus.replace(/_/g, ' ')}\n`;
+
+                  if (params.secondary_focus) {
+                    variantPrompt += `SECONDARY FOCUS (${secondaryWeight}%): ${params.secondary_focus.replace(/_/g, ' ')}\n`;
+                  }
+
+                  if (params.tertiary_focus) {
+                    variantPrompt += `TERTIARY FOCUS (${tertiaryWeight}%): ${params.tertiary_focus.replace(/_/g, ' ')}\n`;
+                  }
+
+                  if (params.specific_directives) {
+                    variantPrompt += `\n📋 SPECIFIC DIRECTIVES:\n${params.specific_directives}\n`;
+                  }
+
+                  // Creative transformation mandate
+                  const derivative = derivatives?.[0] || '';
+                  const creativeKeywords = ['vacation', 'vacances', 'beach', 'plage', 'tropical', 'city', 'ville', 'night', 'nuit', 'forest', 'forêt', 'mountain', 'montagne', 'studio', 'professional', 'professionnel'];
+                  const isCreativeTransformation = creativeKeywords.some(kw =>
+                    derivative.toLowerCase().includes(kw) ||
+                    params.primary_focus?.toLowerCase().includes('background') ||
+                    params.primary_focus?.toLowerCase().includes('environment')
+                  );
+
+                  if (isCreativeTransformation) {
+                    variantPrompt += `\n\n🔥 TRANSFORMATION MANDATE: Make VISIBLE and DRAMATIC changes to the background/environment.\n`;
+                  }
+                } else {
+                  // Generic focus-based prompt
+                  console.log(`[Variant ${variantIndex}] ⚠️ Using generic focus-based prompt`);
+                  variantPrompt += `FOCUS PRIMARY (70%): ${currentStrategy.focus}\nASPECTS SECONDAIRES (30%): General improvements`;
+
+                  if (currentStrategy.improvementApproach || currentStrategy.description) {
+                    variantPrompt += `\n\n📖 Strategy: ${currentStrategy.improvementApproach || currentStrategy.description}`;
+                  }
                 }
+
+                console.log(`[Variant ${variantIndex}] 🎨 Generated Prompt preview:`, variantPrompt.substring(0, 200) + '...');
               }
 
-              console.log(`[Variant ${variantIndex}] Generating with strategy: ${currentStrategy.name}`);
-              console.log(`[Variant ${variantIndex}] 🎨 Prompt preview:`, variantPrompt.substring(0, 200) + '...');
+              console.log(`[Variant ${variantIndex}] 🚀 Generating with Nano Banana using final prompt`);
 
               // Generate image with Replicate (Nano Banana)
               const imageDataUrl = imageBase64.startsWith('data:')
@@ -428,53 +435,116 @@ serve(async (req) => {
                 console.warn(`[Variant ${variantIndex}] Storage upload failed, using base64:`, uploadErr);
               }
 
-              // 🎯 CRITICAL FIX: Analyze generated variant to get REAL scores
-              console.log(`[Variant ${variantIndex}] Analyzing generated image for scoring...`);
-              const variantScores = await analyzeVariantImage(
-                publicUrl, // Can be base64 or URL
-                category || 'photo',
-                subCategory || 'portrait',
-                finalOriginalScore // 🎯 NEW: Pass original score for intelligent fallback
-              );
-              const scoreDisplay = variantScores.isEstimated
-                ? `${variantScores.final_score.toFixed(1)} (Estimé)`
-                : `${variantScores.final_score.toFixed(1)} (AI)`;
-              console.log(`[Variant ${variantIndex}] ✅ Scores obtained:`, scoreDisplay);
+              // 🎯 CRITICAL FIX: DIRECT CALL to scoreImageWithGemini (no wrapper)
+              console.log(`[Variant ${variantIndex}] 🎯 SCORING: Calling scoreImageWithGemini directly...`);
+              let variantScores: any;
+              let isEstimated = false;
 
-              // 🎯 DIAGNOSTIC: Log strategy data being attached
-              console.log(`[Variant ${variantIndex}] 🔍 Attaching strategy:`, {
+              try {
+                // Import and call Gemini scoring DIRECTLY
+                const { scoreImageWithGemini } = await import('../_shared/aiClient.ts');
+                const scoringStartTime = Date.now();
+
+                variantScores = await scoreImageWithGemini(
+                  publicUrl, // Can be base64 or URL
+                  category || 'photo',
+                  subCategory || 'portrait'
+                );
+
+                const scoringDuration = Date.now() - scoringStartTime;
+                console.log(`[Variant ${variantIndex}] ✅ REAL GEMINI SCORE: ${variantScores.final_score.toFixed(1)}/10 (${scoringDuration}ms)`);
+                console.log(`[Variant ${variantIndex}] Score Breakdown:`, {
+                  theme: variantScores.theme_relevance.toFixed(1),
+                  technical: variantScores.technical_quality.toFixed(1),
+                  aesthetic: variantScores.aesthetic_appeal.toFixed(1),
+                  identity: variantScores.identity_preservation.toFixed(1)
+                });
+
+              } catch (scoringError) {
+                console.error(`[Variant ${variantIndex}] ⚠️ Gemini scoring FAILED:`, scoringError);
+
+                // Intelligent fallback
+                const fallbackScore = finalOriginalScore ? Math.min(finalOriginalScore + 0.5, 9.8) : 7.0;
+                console.warn(`[Variant ${variantIndex}] Using FALLBACK score: ${fallbackScore.toFixed(1)} (original: ${finalOriginalScore?.toFixed(1) || 'unknown'})`);
+
+                variantScores = {
+                  theme_relevance: fallbackScore,
+                  technical_quality: fallbackScore,
+                  aesthetic_appeal: fallbackScore,
+                  identity_preservation: fallbackScore,
+                  final_score: fallbackScore
+                };
+                isEstimated = true;
+              }
+
+              const scoreDisplay = isEstimated
+                ? `${variantScores.final_score.toFixed(1)} (⚠️ FALLBACK)`
+                : `${variantScores.final_score.toFixed(1)} (✅ GEMINI AI)`;
+              console.log(`[Variant ${variantIndex}] Final Score Display:`, scoreDisplay);
+
+              // 🎯 CRITICAL FIX: COMPLETE PASSTHROUGH of Gemini strategy data
+              console.log(`[Variant ${variantIndex}] 🔍 DIAGNOSTIC - Raw strategy from Gemini:`, {
+                strategyName: currentStrategy.strategyName,
                 name: currentStrategy.name,
-                title: currentStrategy.title,
+                improvementApproach: currentStrategy.improvementApproach?.substring(0, 50) + '...',
                 description: currentStrategy.description?.substring(0, 50) + '...',
+                predicted_score: currentStrategy.predicted_score,
+                confidence: currentStrategy.confidence,
+                hasCoherentPrompt: !!currentStrategy.coherentPrompt,
                 hasParameters: !!currentStrategy.parameters
+              });
+
+              // 🎯 FORCE USE OF GEMINI FIELDS (strategyName, improvementApproach)
+              const finalStrategyData = {
+                // Primary fields (Gemini Plan C)
+                name: currentStrategy.strategyName || currentStrategy.name || `Variante ${variantIndex + 1}`,
+                title: currentStrategy.strategyName || currentStrategy.name || currentStrategy.title || `Variante ${variantIndex + 1}`,
+                description: currentStrategy.improvementApproach || currentStrategy.description || currentStrategy.focus || 'Amélioration personnalisée',
+
+                // Additional metadata
+                focus: currentStrategy.primaryFocus || currentStrategy.focus || 'general',
+                aspects: currentStrategy.aspects || (currentStrategy.aspect ? [currentStrategy.aspect] : []),
+                recipeId: currentStrategy.recipeId || currentStrategy.strategyIndex || variantIndex,
+                strategyIndex: currentStrategy.strategyIndex || variantIndex,
+
+                // Plan C specific fields
+                predicted_score: currentStrategy.predicted_score,
+                confidence: currentStrategy.confidence,
+                prediction_reasoning: currentStrategy.prediction_reasoning,
+
+                // Prompt data
+                coherentPrompt: currentStrategy.coherentPrompt,
+                parameters: currentStrategy.parameters,
+
+                // Source marker
+                type: 'dynamic', // Marker for frontend: "Use these Gemini fields, not fallbacks"
+                source: 'gemini-plan-c'
+              };
+
+              console.log(`[Variant ${variantIndex}] ✅ Final strategy data prepared:`, {
+                name: finalStrategyData.name,
+                description: finalStrategyData.description?.substring(0, 50) + '...',
+                predicted_score: finalStrategyData.predicted_score,
+                hasCoherentPrompt: !!finalStrategyData.coherentPrompt
               });
 
               // Store variant with complete data
               generatedVariants.push({
                 index: variantIndex,
                 url: publicUrl,
-                // 🎯 CRITICAL FIX: Send strategy as OBJECT, not string
-                strategy: {
-                  name: currentStrategy.name,
-                  title: currentStrategy.title || currentStrategy.name,
-                  description: currentStrategy.description,
-                  focus: currentStrategy.focus,
-                  aspects: currentStrategy.aspects,
-                  recipeId: currentStrategy.recipeId,
-                  strategyIndex: currentStrategy.strategyIndex,
-                  parameters: currentStrategy.parameters
-                },
+                // 🎯 CRITICAL FIX: Complete Gemini strategy object
+                strategy: finalStrategyData,
                 // 🎯 Keep legacy fields for backward compatibility (deprecated)
-                strategyName: currentStrategy.name,
-                strategyDescription: currentStrategy.description || currentStrategy.focus,
-                focus: currentStrategy.focus,
-                scores: variantScores, // 🎯 CRITICAL: Real scores from analysis (includes isEstimated flag)
-                score: variantScores.final_score, // Shorthand for quick access
+                strategyName: finalStrategyData.name,
+                strategyDescription: finalStrategyData.description,
+                focus: finalStrategyData.focus,
+                scores: variantScores, // 🎯 CRITICAL: Real scores from Gemini Flash
+                score: variantScores.final_score,
                 theme_relevance: variantScores.theme_relevance,
                 technical_quality: variantScores.technical_quality,
                 aesthetic_appeal: variantScores.aesthetic_appeal,
                 identity_preservation: variantScores.identity_preservation,
-                isEstimated: variantScores.isEstimated || false // 🎯 NEW: Propagate estimation flag
+                isEstimated: isEstimated // 🎯 Use local variable, not variantScores.isEstimated
               });
 
               // Send variant complete event with scores and strategy details
@@ -484,23 +554,14 @@ serve(async (req) => {
                     type: 'variant',
                     index: variantIndex,
                     url: publicUrl,
-                    // 🎯 CRITICAL FIX: Send strategy as OBJECT (complete passthrough)
-                    strategy: {
-                      name: currentStrategy.name,
-                      title: currentStrategy.title || currentStrategy.name,
-                      description: currentStrategy.description,
-                      focus: currentStrategy.focus,
-                      aspects: currentStrategy.aspects,
-                      recipeId: currentStrategy.recipeId,
-                      strategyIndex: currentStrategy.strategyIndex,
-                      parameters: currentStrategy.parameters
-                    },
+                    // 🎯 CRITICAL FIX: Send complete Gemini strategy data
+                    strategy: finalStrategyData,
                     // 🎯 Legacy fields (deprecated, use strategy.*)
-                    strategyName: currentStrategy.name,
-                    strategyDescription: currentStrategy.description || currentStrategy.focus,
+                    strategyName: finalStrategyData.name,
+                    strategyDescription: finalStrategyData.description,
                     scores: variantScores,
                     score: variantScores.final_score,
-                    isEstimated: variantScores.isEstimated || false // 🎯 NEW: Explicit flag for frontend
+                    isEstimated: isEstimated // 🎯 Use local variable
                   })
                 )
               );
