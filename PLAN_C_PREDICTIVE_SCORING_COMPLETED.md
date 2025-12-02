@@ -328,7 +328,7 @@ Si les 8 stratégies n'ont pas de `predicted_score` :
 | **Précision prédictions** | Écart < 1.0 point | Compare predicted_score vs real_score |
 | **Qualité moyenne variantes** | +0.5-1.0 point | Score moyen des 4 variantes |
 | **Taux variantes "bonnes"** | 75-100% (3-4/4) | Variantes avec score > 7.5/10 |
-| **Diversité visuelle** | 4 axes différents | Vérifier aspects des TOP 4 |
+| **Diversité visuelle** | 4 axes différents | Vérifier aspects des TOP 4 |re
 
 ### Comment mesurer
 ```sql

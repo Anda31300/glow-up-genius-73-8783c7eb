@@ -12,78 +12,74 @@ function formatSSE(data: any): string {
   return `data: ${JSON.stringify(data)}\n\n`;
 }
 
-// 🎯 NEW: Fast scoring function for generated variants
+// 🎯 PLAN B - INTELLIGENT FALLBACK SYSTEM
 /**
- * ✅ MIGRATED TO GEMINI 2.0 FLASH - Scores variants using Gemini Vision
+ * Realistic score estimation based on mode and strategy risk
  *
- * IMPROVEMENTS FROM LLAMA PRESERVED:
- * - Intelligent fallback: originalScore + 0.5
- * - isEstimated flag: Tracks if score is real AI or fallback
- * - Score normalization: Clamp to 0-10 with 0.5 increments
- * - Comprehensive logging for debugging
- *
- * PERFORMANCE GAINS:
- * - Llama (Replicate): 40-60s cold start + 60s analysis = 60-120s per variant
- * - Gemini Flash: <2s per variant (NO cold start)
- * - Total improvement: 240-480s → 8s for 4 variants (-97% time)
+ * IMPROVEMENTS:
+ * - Mode-based expected gains (subtle: +0.1-0.3, balanced: +0.3-0.7, intense: +0.5-1.2)
+ * - Strategy risk factors (background changes riskier than lighting)
+ * - Natural variation through randomness
+ * - Reflects real-world enhancement unpredictability
  */
-async function analyzeVariantImage(
-  imageBase64: string,
-  category: string,
-  subCategory: string,
-  originalScore?: number
-): Promise<any> {
-  // Import scoreImageWithGemini from aiClient
-  const { scoreImageWithGemini } = await import('../_shared/aiClient.ts');
+function calculateIntelligentFallback(
+  originalScore: number | undefined,
+  enhancementMode: string,
+  strategyFocus: string
+): number {
+  if (!originalScore || typeof originalScore !== 'number') {
+    return 7.0; // Neutral baseline
+  }
 
-  // 🎯 INTELLIGENT FALLBACK (preserved from Llama version)
-  const calculateFallbackScore = (original?: number): number => {
-    if (original && typeof original === 'number') {
-      return Math.min(original + 0.5, 9.8); // Guarantee improvement, cap at 9.8
-    }
-    return 7.0; // If no original score, use 7.0 baseline
+  // Mode-based expected gain
+  const modeGains: { [key: string]: { min: number; max: number } } = {
+    'subtle': { min: 0.1, max: 0.3 },
+    'balanced': { min: 0.3, max: 0.7 },
+    'intense': { min: 0.5, max: 1.2 }
   };
 
-  try {
-    console.log('[analyzeVariantImage] Using Gemini 2.0 Flash for fast scoring (no cold start)...');
-    const startTime = Date.now();
+  const mode = enhancementMode?.toLowerCase() || 'balanced';
+  const gain = modeGains[mode] || modeGains['balanced'];
 
-    // Call Gemini Flash scoring (replaces Llama/Replicate)
-    const scores = await scoreImageWithGemini(
-      imageBase64,
-      category,
-      subCategory
-    );
+  // Add randomness to simulate natural variation
+  const randomGain = gain.min + (Math.random() * (gain.max - gain.min));
 
-    const duration = Date.now() - startTime;
-    console.log(`[analyzeVariantImage] ✅ Scores obtained in ${duration}ms:`, scores.final_score.toFixed(1));
-    console.log('[analyzeVariantImage] Breakdown:', {
-      theme: scores.theme_relevance.toFixed(1),
-      technical: scores.technical_quality.toFixed(1),
-      aesthetic: scores.aesthetic_appeal.toFixed(1),
-      preservation: scores.identity_preservation.toFixed(1)
-    });
+  // Strategy risk factor (some strategies are riskier)
+  const riskFactors: { [key: string]: number } = {
+    'background': 0.75,        // Background changes risky
+    'composition': 0.80,       // Composition changes risky
+    'environment': 0.75,       // Environment changes risky
+    'color': 0.90,             // Color tweaks moderate risk
+    'colors': 0.90,            // Colors/saturation moderate risk
+    'saturation': 0.90,        // Saturation moderate risk
+    'lighting': 1.00,          // Lighting usually safe
+    'contrast': 0.95,          // Contrast safe
+    'details': 0.95,           // Detail enhancement safe
+    'sharpness': 0.95          // Sharpness safe
+  };
 
-    return scores;
+  // Find matching risk factor (case-insensitive partial match)
+  const focusLower = (strategyFocus || '').toLowerCase();
+  let strategyRisk = 0.90; // Default moderate risk
 
-  } catch (error) {
-    console.error('[analyzeVariantImage] Gemini scoring failed:', error);
-
-    // 🎯 INTELLIGENT FALLBACK (preserved from Llama version)
-    const fallbackScore = calculateFallbackScore(originalScore);
-    console.warn('[analyzeVariantImage] Using intelligent fallback score:', fallbackScore.toFixed(1), '(original:', originalScore?.toFixed(1) || 'unknown', ')');
-
-    return {
-      theme_relevance: fallbackScore,
-      technical_quality: fallbackScore,
-      aesthetic_appeal: fallbackScore,
-      identity_preservation: fallbackScore,
-      final_score: fallbackScore,
-      isEstimated: true, // Mark as estimated, not real AI score
-      fallback_reason: `Gemini scoring error: ${error.message || 'Unknown error'}`
-    };
+  for (const [key, risk] of Object.entries(riskFactors)) {
+    if (focusLower.includes(key)) {
+      strategyRisk = risk;
+      break;
+    }
   }
+
+  // Final fallback with risk adjustment
+  const fallback = originalScore + (randomGain * strategyRisk);
+
+  // Clamp to valid range (never exceed 9.8 to be conservative)
+  return Math.max(0, Math.min(9.8, Math.round(fallback * 2) / 2));
 }
+
+// 🎯 NOTE: Old analyzeVariantImage wrapper removed
+// Scoring is now done inline in the generation loop (lines 562+)
+// This allows for better integration with Plan B (intelligent fallback)
+// and Plan D (context-aware scoring)
 
 serve(async (req) => {
   console.log("[enhance-image] 🚀 SSE Mode - Request received:", new Date().toISOString());
@@ -256,6 +252,61 @@ serve(async (req) => {
 
           console.log('[enhance-image] 🎯 Final strategies that will be used:', strategies.map(s => s.name));
 
+          // 🎯 PLAN F - PREDICTIVE SCORING (Optional optimization)
+          // If we don't have predicted_score from Plan C, we can predict it here
+          // This helps filter out low-potential strategies BEFORE generation
+          if (!strategies.every((s: any) => typeof s.predicted_score === 'number')) {
+            console.log('[enhance-image] 🔮 Plan F: Strategies missing predicted_score, enabling predictive scoring...');
+
+            try {
+              const { predictScoreGain } = await import('../_shared/predictiveScoring.ts');
+
+              for (let i = 0; i < strategies.length; i++) {
+                const strategy = strategies[i];
+
+                // Skip if already has prediction from Plan C
+                if (typeof strategy.predicted_score === 'number') {
+                  console.log(`[Strategy ${i}] Already has predicted_score: ${strategy.predicted_score.toFixed(1)}`);
+                  continue;
+                }
+
+                // Predict score gain
+                const prediction = await predictScoreGain({
+                  category: category || 'photo',
+                  subCategory: subCategory || 'portrait',
+                  currentScore: finalOriginalScore || 7.0,
+                  renderMode: derivatives?.[0]?.toLowerCase().includes('creative') ? 'creative' : 'faithful',
+                  intensityMode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',
+                  strategy: {
+                    name: strategy.name || strategy.strategyName,
+                    parameters: strategy.parameters,
+                    description: strategy.description || strategy.improvementApproach
+                  },
+                  iterationCount: isFirstIteration ? 0 : 1
+                });
+
+                // Attach prediction to strategy
+                strategy.predicted_score = finalOriginalScore ? finalOriginalScore + prediction.predictedGain : 7.0 + prediction.predictedGain;
+                strategy.prediction_confidence = prediction.confidence;
+                strategy.prediction_reasoning = prediction.reasoning;
+                strategy.should_regenerate = prediction.shouldRegenerate;
+
+                console.log(`[Strategy ${i}] 🔮 Predicted score: ${strategy.predicted_score.toFixed(1)} (gain: +${prediction.predictedGain.toFixed(2)}, confidence: ${prediction.confidence.toFixed(2)})`);
+
+                // ⚠️ Optional: Skip low-confidence/low-gain strategies
+                if (prediction.confidence < 0.2 || prediction.predictedGain < 0.05) {
+                  console.warn(`[Strategy ${i}] ⚠️ Low potential detected (confidence: ${prediction.confidence.toFixed(2)}, gain: ${prediction.predictedGain.toFixed(2)})`);
+                  console.warn(`[Strategy ${i}] ⚠️ Reasoning: ${prediction.reasoning}`);
+                  // Note: We don't skip because user expects N variants, but we log the warning
+                }
+              }
+            } catch (predictionError) {
+              console.warn('[enhance-image] ⚠️ Predictive scoring failed, continuing without predictions:', predictionError);
+            }
+          } else {
+            console.log('[enhance-image] ✅ All strategies have predicted_score from Plan C, skipping Plan F prediction');
+          }
+
           // 🎨 PIPELINE TRACKING: Log strategy-to-prompt mapping
           strategies.forEach((strategy, idx) => {
             if (strategy.parameters && strategy.parameters.primary_focus) {
@@ -280,6 +331,11 @@ serve(async (req) => {
           console.log(`[enhance-image] Generating ${variantCount} variants (isFirstIteration: ${isFirstIteration})`);
 
           const generatedVariants: any[] = [];
+
+          // 🎯 PLAN E - INSTRUMENTATION & METRICS
+          let fallbackCount = 0;
+          let totalScoringTime = 0;
+          const scoringMetrics: any[] = [];
 
           // Generate variants sequentially
           for (let variantIndex = 0; variantIndex < variantCount; variantIndex++) {
@@ -445,13 +501,23 @@ serve(async (req) => {
                 const { scoreImageWithGemini } = await import('../_shared/aiClient.ts');
                 const scoringStartTime = Date.now();
 
+                // 🎯 PLAN D: Pass strategy context for contextual scoring
+                const strategyContext = currentStrategy.improvementApproach
+                  || currentStrategy.description
+                  || (currentStrategy.coherentPrompt ? `Enhanced with: ${currentStrategy.strategyName || currentStrategy.name}` : undefined);
+
+                console.log(`[Variant ${variantIndex}] 📋 Strategy context for scoring:`, strategyContext?.substring(0, 80) + '...');
+
                 variantScores = await scoreImageWithGemini(
                   publicUrl, // Can be base64 or URL
                   category || 'photo',
-                  subCategory || 'portrait'
+                  subCategory || 'portrait',
+                  strategyContext // 🎯 PLAN D: Context-aware scoring
                 );
 
                 const scoringDuration = Date.now() - scoringStartTime;
+                totalScoringTime += scoringDuration;
+
                 console.log(`[Variant ${variantIndex}] ✅ REAL GEMINI SCORE: ${variantScores.final_score.toFixed(1)}/10 (${scoringDuration}ms)`);
                 console.log(`[Variant ${variantIndex}] Score Breakdown:`, {
                   theme: variantScores.theme_relevance.toFixed(1),
@@ -460,12 +526,35 @@ serve(async (req) => {
                   identity: variantScores.identity_preservation.toFixed(1)
                 });
 
+                // 🎯 PLAN E: Collect scoring metrics
+                scoringMetrics.push({
+                  variantIndex,
+                  scoringTime: scoringDuration,
+                  model: 'gemini-flash',
+                  score: variantScores.final_score,
+                  isEstimated: false,
+                  strategy: currentStrategy.strategyName || currentStrategy.name,
+                  timestamp: new Date().toISOString()
+                });
+
               } catch (scoringError) {
                 console.error(`[Variant ${variantIndex}] ⚠️ Gemini scoring FAILED:`, scoringError);
 
-                // Intelligent fallback
-                const fallbackScore = finalOriginalScore ? Math.min(finalOriginalScore + 0.5, 9.8) : 7.0;
-                console.warn(`[Variant ${variantIndex}] Using FALLBACK score: ${fallbackScore.toFixed(1)} (original: ${finalOriginalScore?.toFixed(1) || 'unknown'})`);
+                // 🎯 PLAN B: Intelligent fallback with mode and strategy risk
+                const strategyFocus = currentStrategy.primaryFocus || currentStrategy.focus || 'general';
+                const fallbackScore = calculateIntelligentFallback(
+                  finalOriginalScore,
+                  enhancementMode || 'balanced',
+                  strategyFocus
+                );
+
+                console.warn(`[Variant ${variantIndex}] 🎲 INTELLIGENT FALLBACK:`, {
+                  score: fallbackScore.toFixed(1),
+                  original: finalOriginalScore?.toFixed(1) || 'unknown',
+                  mode: enhancementMode || 'balanced',
+                  strategyRisk: strategyFocus,
+                  delta: finalOriginalScore ? `+${(fallbackScore - finalOriginalScore).toFixed(1)}` : 'N/A'
+                });
 
                 variantScores = {
                   theme_relevance: fallbackScore,
@@ -475,6 +564,19 @@ serve(async (req) => {
                   final_score: fallbackScore
                 };
                 isEstimated = true;
+                fallbackCount++; // 🎯 PLAN E: Track fallback usage
+
+                // 🎯 PLAN E: Collect fallback metrics
+                scoringMetrics.push({
+                  variantIndex,
+                  scoringTime: 0,
+                  model: 'fallback',
+                  score: fallbackScore,
+                  isEstimated: true,
+                  fallback_reason: scoringError instanceof Error ? scoringError.message : 'Unknown error',
+                  strategy: currentStrategy.strategyName || currentStrategy.name,
+                  timestamp: new Date().toISOString()
+                });
               }
 
               const scoreDisplay = isEstimated
@@ -528,6 +630,13 @@ serve(async (req) => {
                 hasCoherentPrompt: !!finalStrategyData.coherentPrompt
               });
 
+              // 🎯 PLAN E: Calculate score delta and improvement metrics
+              const scoreDelta = finalOriginalScore ? variantScores.final_score - finalOriginalScore : 0;
+              const scoreImprovement = scoreDelta > 0;
+              const improvementPercent = finalOriginalScore
+                ? ((scoreDelta / finalOriginalScore) * 100).toFixed(1)
+                : '0';
+
               // Store variant with complete data
               generatedVariants.push({
                 index: variantIndex,
@@ -538,7 +647,14 @@ serve(async (req) => {
                 strategyName: finalStrategyData.name,
                 strategyDescription: finalStrategyData.description,
                 focus: finalStrategyData.focus,
-                scores: variantScores, // 🎯 CRITICAL: Real scores from Gemini Flash
+                // 🎯 PLAN E: Enhanced scores with delta tracking
+                scores: {
+                  ...variantScores,
+                  originalScore: finalOriginalScore,
+                  scoreDelta: scoreDelta,
+                  scoreImprovement: scoreImprovement,
+                  improvementPercent: improvementPercent
+                },
                 score: variantScores.final_score,
                 theme_relevance: variantScores.theme_relevance,
                 technical_quality: variantScores.technical_quality,
@@ -637,7 +753,20 @@ serve(async (req) => {
             )
           );
 
-          // 🎨 PIPELINE SUMMARY: Log complete cycle
+          // 🎯 PLAN E - METRICS REPORTING
+          const fallbackRate = variantCount > 0 ? ((fallbackCount / variantCount) * 100).toFixed(1) : '0.0';
+          const avgScoringTime = scoringMetrics.length > 0
+            ? (totalScoringTime / scoringMetrics.filter(m => !m.isEstimated).length).toFixed(0)
+            : '0';
+
+          const scoreDeltaValues = generatedVariants
+            .map(v => v.scores?.scoreDelta)
+            .filter(d => typeof d === 'number');
+          const avgScoreDelta = scoreDeltaValues.length > 0
+            ? (scoreDeltaValues.reduce((a, b) => a + b, 0) / scoreDeltaValues.length).toFixed(2)
+            : '0.00';
+
+          // 🎨 PIPELINE SUMMARY: Log complete cycle with metrics
           console.log(`\n${'='.repeat(60)}`);
           console.log(`🎯 PIPELINE COMPLETE - ${generatedVariants.length} variants generated`);
           console.log(`${'='.repeat(60)}`);
@@ -647,7 +776,49 @@ serve(async (req) => {
           console.log(`  - Variants: ${generatedVariants.length}`);
           console.log(`  - Recipes used: ${strategies.map(s => s.name).join(', ')}`);
           console.log(`  - With structured parameters: ${strategies.filter(s => s.parameters && s.parameters.primary_focus).length}/${strategies.length}`);
+          console.log(`${'='.repeat(60)}`);
+          console.log(`📈 METRICS (Plan E):`);
+          console.log(`  - Fallback rate: ${fallbackCount}/${variantCount} (${fallbackRate}%)`);
+          console.log(`  - Avg scoring time: ${avgScoringTime}ms (Gemini Flash)`);
+          console.log(`  - Total scoring time: ${totalScoringTime}ms`);
+          console.log(`  - Avg score improvement: ${avgScoreDelta > 0 ? '+' : ''}${avgScoreDelta}`);
+          console.log(`  - Improved variants: ${generatedVariants.filter(v => v.scores?.scoreImprovement).length}/${generatedVariants.length}`);
           console.log(`${'='.repeat(60)}\n`);
+
+          // 🎯 PLAN E + F: Log detailed scoring metrics (JSON for analytics)
+          const predictionAccuracy = generatedVariants
+            .filter(v => typeof v.strategy?.predicted_score === 'number' && v.score)
+            .map(v => ({
+              predicted: v.strategy.predicted_score,
+              actual: v.score,
+              error: Math.abs(v.strategy.predicted_score - v.score)
+            }));
+
+          const avgPredictionError = predictionAccuracy.length > 0
+            ? (predictionAccuracy.reduce((sum, p) => sum + p.error, 0) / predictionAccuracy.length).toFixed(2)
+            : 'N/A';
+
+          console.log('[METRICS] Scoring details:', JSON.stringify({
+            historyId,
+            category: category || 'photo',
+            subCategory: subCategory || 'portrait',
+            enhancementMode: enhancementMode || 'balanced',
+            variantCount,
+            fallbackCount,
+            fallbackRate: parseFloat(fallbackRate),
+            avgScoringTime: parseInt(avgScoringTime),
+            totalScoringTime,
+            avgScoreDelta: parseFloat(avgScoreDelta),
+            scoringBreakdown: scoringMetrics,
+            // Plan F metrics
+            predictionAccuracy: avgPredictionError !== 'N/A' ? parseFloat(avgPredictionError) : null,
+            predictedVsActual: predictionAccuracy.length > 0 ? predictionAccuracy : null,
+            timestamp: new Date().toISOString()
+          }));
+
+          if (avgPredictionError !== 'N/A') {
+            console.log(`[METRICS] 🔮 Plan F - Prediction accuracy: ±${avgPredictionError} pts average error`);
+          }
 
           console.log(`[enhance-image] ✅ All ${generatedVariants.length} variants generated successfully`);
 
