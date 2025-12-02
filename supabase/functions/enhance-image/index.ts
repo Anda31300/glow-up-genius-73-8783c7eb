@@ -423,6 +423,12 @@ serve(async (req) => {
                 const tertiaryWeight = params.tertiary_focus ? 20 : 0;
 
                 variantPrompt += `🎯 ENHANCEMENT RECIPE "${currentStrategy.name}":\n`;
+
+                // 🔥 NEW: Include strategy description to give context
+                if (currentStrategy.description) {
+                  variantPrompt += `📖 Strategy Context: ${currentStrategy.description}\n\n`;
+                }
+
                 variantPrompt += `PRIMARY FOCUS (${primaryWeight}%): ${params.primary_focus.replace(/_/g, ' ')}\n`;
 
                 if (params.secondary_focus) {
@@ -436,10 +442,32 @@ serve(async (req) => {
                 if (params.specific_directives) {
                   variantPrompt += `\n📋 SPECIFIC DIRECTIVES FOR THIS IMAGE:\n${params.specific_directives}\n`;
                 }
+
+                // 🔥 NEW: Add aggressive transformation mandate for creative contexts
+                const derivative = derivatives?.[0] || '';
+                const creativeKeywords = ['vacation', 'vacances', 'beach', 'plage', 'tropical', 'city', 'ville', 'night', 'nuit', 'forest', 'forêt', 'mountain', 'montagne', 'studio', 'professional', 'professionnel'];
+                const isCreativeTransformation = creativeKeywords.some(kw =>
+                  derivative.toLowerCase().includes(kw) ||
+                  params.primary_focus?.toLowerCase().includes('background') ||
+                  params.primary_focus?.toLowerCase().includes('environment')
+                );
+
+                if (isCreativeTransformation) {
+                  variantPrompt += `\n\n🔥 TRANSFORMATION MANDATE:\n`;
+                  variantPrompt += `- You MUST make VISIBLE and DRAMATIC changes to the background/environment\n`;
+                  variantPrompt += `- The transformation should be OBVIOUS when comparing before/after\n`;
+                  variantPrompt += `- DO NOT be conservative - be BOLD and CREATIVE\n`;
+                  variantPrompt += `- The subject must remain recognizable, but the SETTING must be COMPLETELY DIFFERENT\n`;
+                }
               } else {
                 // Fallback: generic prompt (preserve old behavior)
                 console.log(`[Variant ${variantIndex}] ⚠️ No structured parameters, using generic focus`);
                 variantPrompt += `FOCUS PRIMARY (70%): ${currentStrategy.focus}\nASPECTS SECONDAIRES (30%): General improvements`;
+
+                // 🔥 NEW: Include strategy description even in fallback mode
+                if (currentStrategy.description) {
+                  variantPrompt += `\n\n📖 Strategy: ${currentStrategy.description}`;
+                }
               }
 
               console.log(`[Variant ${variantIndex}] Generating with strategy: ${currentStrategy.name}`);
