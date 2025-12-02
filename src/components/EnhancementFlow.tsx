@@ -649,7 +649,9 @@ export const EnhancementFlow = ({
               precomputedStrategies: currentStrategies.length > 0 ? currentStrategies : undefined,
               // 🎨 NEW: Pass selected recipe for iteration N+1 continuity
               selectedRecipe: selectedRecipeForAdaptive || null
-            });
+            })
+        }
+      );
 
       // 🎯 DIAGNOSTIC: Log what we're sending to backend
       console.log('[EnhancementFlow] 🔍 Sending strategies to backend:', {
@@ -657,8 +659,6 @@ export const EnhancementFlow = ({
         names: currentStrategies.map((s: any) => s.name || s.strategyName || s.label),
         full: currentStrategies
       });
-        }
-      );
 
       if (!response.ok) {
         // Check for credit errors (402 Payment Required)
