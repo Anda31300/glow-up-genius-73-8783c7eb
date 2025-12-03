@@ -95,9 +95,9 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
         
         {/* 🎯 PHASE 4: Type de rendu et notation */}
         <div className="mb-4">
-          <ScoringModeToggle 
-            mode={renderMode} 
-            onToggle={(mode) => setScoringMode(mode)} 
+          <ScoringModeToggle
+            mode={renderMode}
+            onToggle={(mode) => setRenderMode(mode)}
           />
         </div>
         

@@ -824,7 +824,7 @@ const Upload = () => {
             <div className="mt-6">
               <ScoringModeToggle
                 mode={renderMode}
-                onToggle={setScoringMode}
+                onToggle={setRenderMode}
               />
             </div>
             
