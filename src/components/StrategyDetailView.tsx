@@ -36,7 +36,7 @@ export const StrategyDetailView = ({
       {/* Strategy Name */}
       <div className="font-semibold text-primary flex items-center gap-1">
         <span>🧪</span>
-        <span>{strategy.strategyName}</span>
+        <span>{strategy.name || strategy.strategyName}</span>
       </div>
       
       {/* Approach - Display ONLY if provided by AI */}

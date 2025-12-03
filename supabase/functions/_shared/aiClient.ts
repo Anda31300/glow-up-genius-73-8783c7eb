@@ -68,64 +68,6 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
  * @param imageBase64 - Image en Base64
  * @param options - Options de génération (température, etc.)
  */
-export async function callGemini15ProVision(
-  systemInstruction: string,
-  userPrompt: string,
-  imageBase64: string,
-  options?: { temperature?: number }
-): Promise<string> {
-  const apiKey = Deno.env.get('GOOGLE_API_KEY');
-  if (!apiKey) throw new Error('GOOGLE_API_KEY is not configured');
-
-  // Nettoyage du Base64
-  const cleanBase64 = imageBase64.includes('base64,')
-    ? imageBase64.split('base64,')[1]
-    : imageBase64;
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
-
-  const payload: any = {
-    contents: [{
-      parts: [
-        { text: userPrompt },
-        {
-          inline_data: {
-            mime_type: "image/jpeg",
-            data: cleanBase64
-          }
-        }
-      ]
-    }],
-    generationConfig: {
-      temperature: options?.temperature ?? 0.4,
-      maxOutputTokens: 2048,
-    }
-  };
-
-  if (systemInstruction) {
-    payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-  }
-
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      const txt = await response.text();
-      throw new Error(`Gemini Vision Error ${response.status}: ${txt}`);
-    }
-
-    const data = await response.json();
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-
-  } catch (error) {
-    console.error("callGemini15ProVision failed:", error);
-    throw error;
-  }
-}
 
 /**
  * ========================================

@@ -348,7 +348,8 @@ function normalizeStrategies(
 
     return rawResult.recipes.map((recipe: any, index: number) => {
       const normalized = {
-        label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`,
+        name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // ✅ PRIMARY: strategy.name
+        label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // 🔄 DEPRECATED: kept for backward compatibility
         aspect: `recipe_${recipe.index !== undefined ? recipe.index : index}`,
         description: recipe.description || recipe.rationale || 'Recette personnalisée',
         estimatedImpact: recipe.estimatedImpact || recipe.impact || 'medium',
@@ -361,7 +362,7 @@ function normalizeStrategies(
       };
 
       console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
-        label: normalized.label,
+        name: normalized.name,
         descriptionPreview: normalized.description.substring(0, 50) + '...'
       });
 
@@ -374,7 +375,8 @@ function normalizeStrategies(
     console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Gemini:', rawResult.advice_combinations.length);
 
     return rawResult.advice_combinations.map((combo: any, index: number) => ({
-      label: combo.label || combo.name || combo.aspect || `Stratégie ${index + 1}`,
+      name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // ✅ PRIMARY
+      label: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // 🔄 DEPRECATED
       aspect: combo.aspect || combo.label || 'général',
       description: combo.description || combo.rationale || 'Amélioration ciblée',
       estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
@@ -391,7 +393,8 @@ function normalizeStrategies(
     const entries = Object.entries(dataSource);
     if (entries.length > 0) {
       return entries.map(([key, value]: [string, any], index: number) => ({
-        label: value.label || value.name || key || `Stratégie ${index + 1}`,
+        name: value.name || value.label || key || `Stratégie ${index + 1}`, // ✅ PRIMARY
+        label: value.name || value.label || key || `Stratégie ${index + 1}`, // 🔄 DEPRECATED
         aspect: value.aspect || key || 'général',
         description: value.description || value.rationale || String(value),
         estimatedImpact: value.estimatedImpact || 'medium',
@@ -415,7 +418,8 @@ function normalizeStrategies(
   // Minimal fallback strategies (marked as fallback for debugging)
   const fallbackStrategies = [
     {
-      label: '⚠️ Recette Composition',
+      name: '⚠️ Recette Composition', // ✅ PRIMARY
+      label: '⚠️ Recette Composition', // 🔄 DEPRECATED
       aspect: 'composition',
       description: adviceLines[0] || 'Analyse incomplète - Réessayez l\'analyse pour des recettes personnalisées.',
       estimatedImpact: 'medium',
@@ -424,7 +428,8 @@ function normalizeStrategies(
       parameters: { fallback: true }
     },
     {
-      label: '⚠️ Recette Lumière',
+      name: '⚠️ Recette Lumière', // ✅ PRIMARY
+      label: '⚠️ Recette Lumière', // 🔄 DEPRECATED
       aspect: 'éclairage',
       description: adviceLines[1] || 'Analyse incomplète - Les recettes détaillées seront disponibles après une nouvelle analyse.',
       estimatedImpact: 'medium',
@@ -433,7 +438,8 @@ function normalizeStrategies(
       parameters: { fallback: true }
     },
     {
-      label: '⚠️ Recette Couleurs',
+      name: '⚠️ Recette Couleurs', // ✅ PRIMARY
+      label: '⚠️ Recette Couleurs', // 🔄 DEPRECATED
       aspect: 'couleurs',
       description: adviceLines[2] || 'En attente d\'analyse approfondie.',
       estimatedImpact: 'medium',
@@ -442,7 +448,8 @@ function normalizeStrategies(
       parameters: { fallback: true }
     },
     {
-      label: '⚠️ Recette Détails',
+      name: '⚠️ Recette Détails', // ✅ PRIMARY
+      label: '⚠️ Recette Détails', // 🔄 DEPRECATED
       aspect: 'détails',
       description: adviceLines[3] || 'En attente d\'analyse approfondie.',
       estimatedImpact: 'medium',
@@ -456,154 +463,6 @@ function normalizeStrategies(
   return fallbackStrategies;
 }
 
-// ========================================
-// ❌ DEPRECATED - REPLACED BY GEMINI 2.0 FLASH
-// ========================================
-// This function is no longer used. Replaced by callGeminiVisionForAnalysis() in aiClient.ts
-// Kept for reference only. DO NOT USE.
-//
-// REPLICATE API WITH POLLING (LLAMA 3.2 VISION - DEPRECATED)
-// ========================================
-async function callReplicateVision_DEPRECATED(prompt: string, imageBase64: string): Promise<string> {
-  const REPLICATE_API_TOKEN = Deno.env.get('REPLICATE_API_TOKEN');
-  if (!REPLICATE_API_TOKEN) {
-    throw new Error('REPLICATE_API_TOKEN not configured');
-  }
-
-  console.log('[Replicate] Starting vision analysis with lucataco/ollama-llama3.2-vision-11b...');
-
-  // Ensure proper data URI format
-  let dataUri: string;
-  if (imageBase64.startsWith('data:')) {
-    dataUri = imageBase64;
-  } else if (imageBase64.includes(',')) {
-    // Already has comma, just add prefix
-    const base64Part = imageBase64.split(',')[1];
-    dataUri = `data:image/jpeg;base64,${base64Part}`;
-  } else {
-    // Pure base64 string
-    dataUri = `data:image/jpeg;base64,${imageBase64}`;
-  }
-
-  console.log('[Replicate] Image data URI format:', dataUri.substring(0, 50) + '...');
-
-  // Create prediction with explicit Llama 3.2 Vision version ID
-  const createResponse = await fetch(
-    'https://api.replicate.com/v1/predictions',
-    {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        // Exact version ID for lucataco/ollama-llama3.2-vision-11b (verified working)
-        version: 'd4e81fc1472556464f1ee5cea4de177b2fe95a6eaadb5f63335df1ba654597af',
-        input: {
-          image: dataUri,
-          prompt: `${prompt}\n\n🚨 FINAL REMINDER: Your response must START with { and END with }. NO other text allowed. ONLY JSON.`,
-          temperature: 0.05,
-          max_tokens: 3500,
-          top_p: 0.9
-        }
-      })
-    }
-  );
-
-  if (!createResponse.ok) {
-    const errorText = await createResponse.text();
-    console.error('[Replicate] Create error:', errorText);
-    throw new Error(`Replicate API error: ${createResponse.status} - ${errorText}`);
-  }
-
-  let prediction = await createResponse.json();
-  console.log('[Replicate] Prediction created:', prediction.id, 'Status:', prediction.status);
-  // 🎯 FIX CPU TIMEOUT: Ne jamais logger l'objet prediction complet (contient image base64 = CPU killer)
-  console.log('[Replicate] Prediction details:', { id: prediction.id, status: prediction.status, urls: prediction.urls ? 'present' : 'missing' });
-
-  // Polling loop (Llama 3.2 Vision can take 40-60s for cold start)
-  // 🎯 FIX COLD START: Increased from 30s to 90s to handle Replicate cold boot
-  const maxAttempts = 90; // 90 seconds max (allows cold start + processing)
-  let attempts = 0;
-
-  while (
-    prediction.status !== 'succeeded' &&
-    prediction.status !== 'failed' &&
-    prediction.status !== 'canceled' &&
-    attempts < maxAttempts
-  ) {
-    // 🎯 Log every 10 attempts (10s) to show progress during cold start
-    if (attempts % 10 === 0 || attempts < 3) {
-      console.log(`[Replicate] Polling attempt ${attempts + 1}/${maxAttempts}, status: ${prediction.status}`);
-      if (prediction.status === 'starting' && attempts > 20) {
-        console.log(`[Replicate] ⏳ Cold start detected - model loading in memory (can take 40-60s)...`);
-      }
-    }
-
-    // Wait 1 second
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    attempts++;
-
-    // Poll status
-    const pollResponse = await fetch(prediction.urls.get, {
-      headers: {
-        'Authorization': `Bearer ${REPLICATE_API_TOKEN}`,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    if (!pollResponse.ok) {
-      console.error('[Replicate] Polling error:', pollResponse.status);
-      throw new Error(`Replicate polling error: ${pollResponse.status}`);
-    }
-
-    prediction = await pollResponse.json();
-  }
-
-  // Check final status
-  if (prediction.status === 'failed' || prediction.status === 'canceled') {
-    // 🎯 FIX CPU TIMEOUT: Log only essential fields (not full object)
-    console.error('[Replicate] Prediction failed:', {
-      id: prediction.id,
-      status: prediction.status,
-      error: prediction.error || 'No error details',
-      logs_preview: prediction.logs ? prediction.logs.substring(0, 200) + '...' : 'No logs'
-    });
-    const errorDetail = prediction.error || prediction.logs || 'Unknown error';
-    throw new Error(`Replicate prediction ${prediction.status}: ${errorDetail}`);
-  }
-
-  if (prediction.status !== 'succeeded') {
-    console.error('[Replicate] Timeout after', attempts, 'attempts - Status:', prediction.status);
-    // 🎯 FIX CPU TIMEOUT: Log only essential fields (not full object)
-    console.error('[Replicate] Prediction timeout details:', {
-      id: prediction.id,
-      status: prediction.status,
-      attempts,
-      maxAttempts,
-      logs_preview: prediction.logs ? prediction.logs.substring(0, 200) + '...' : 'No logs'
-    });
-    throw new Error(`Replicate prediction timeout after ${attempts} seconds (status: ${prediction.status})`);
-  }
-
-  console.log('[Replicate] Prediction succeeded');
-
-  // Extract output
-  const output = prediction.output;
-  if (!output) {
-    throw new Error('No output from Replicate');
-  }
-
-  // Llama 3.2 returns array of strings
-  const text = Array.isArray(output) ? output.join('') : String(output);
-
-  if (!text) {
-    throw new Error('Empty response from Replicate');
-  }
-
-  console.log('[Replicate] Response received, length:', text.length);
-  return text;
-}
 
 // ========================================
 // MAIN HANDLER

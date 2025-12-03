@@ -14,12 +14,12 @@ import { useToast } from "@/hooks/use-toast";
 
 interface EnhancementModeDialogProps {
   open: boolean;
-  onSelect: (mode: 'intense' | 'balanced' | 'subtle' | 'auto', scoringMode: 'faithful' | 'aesthetic') => void;
+  onSelect: (mode: 'intense' | 'balanced' | 'subtle' | 'auto', renderMode: 'faithful' | 'creative') => void;
   category?: string;
 }
 
 export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementModeDialogProps) => {
-  const [scoringMode, setScoringMode] = useState<'faithful' | 'aesthetic'>('faithful');
+  const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [recommendedMode, setRecommendedMode] = useState<string | null>(null);
   const [recommendedIntensity, setRecommendedIntensity] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number>(0);
@@ -59,7 +59,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
 
           // Auto-sélectionner le mode recommandé
           if (data.preferred_render_mode === 'creative') {
-            setScoringMode('aesthetic');
+            setRenderMode('creative');
           }
         }
       } catch (error) {
@@ -96,7 +96,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
         {/* 🎯 PHASE 4: Type de rendu et notation */}
         <div className="mb-4">
           <ScoringModeToggle 
-            mode={scoringMode} 
+            mode={renderMode} 
             onToggle={(mode) => setScoringMode(mode)} 
           />
         </div>
@@ -106,7 +106,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-blue-500/10 hover:border-blue-500 transition-all border-2 border-blue-500/30"
-            onClick={() => onSelect('auto', scoringMode)}
+            onClick={() => onSelect('auto', renderMode)}
           >
             <div className="flex items-center gap-3 w-full">
               <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 shrink-0" />
@@ -126,7 +126,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-destructive/10 hover:border-destructive transition-all"
-            onClick={() => onSelect('intense', scoringMode)}
+            onClick={() => onSelect('intense', renderMode)}
           >
             <div className="flex items-center gap-3 w-full">
               <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-destructive shrink-0" />
@@ -143,7 +143,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-primary/10 hover:border-primary transition-all border-2 border-primary/50"
-            onClick={() => onSelect('balanced', scoringMode)}
+            onClick={() => onSelect('balanced', renderMode)}
           >
             <div className="flex items-center gap-3 w-full">
               <Scale className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
@@ -163,7 +163,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-secondary/10 hover:border-secondary transition-all"
-            onClick={() => onSelect('subtle', scoringMode)}
+            onClick={() => onSelect('subtle', renderMode)}
           >
             <div className="flex items-center gap-3 w-full">
               <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-secondary shrink-0" />

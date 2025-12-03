@@ -45,7 +45,7 @@ const Upload = () => {
   const [subCategory, setSubCategory] = useState("");
   const [derivatives, setDerivatives] = useState<string[]>([]);
   const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
-  const [scoringMode, setScoringMode] = useState<'faithful' | 'aesthetic'>('faithful');
+  const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
   const [dynamicStrategies, setDynamicStrategies] = useState<any[]>([]);
@@ -216,7 +216,7 @@ const Upload = () => {
             derivatives: derivs,
             language,
             enhancementMode: mode,
-            scoringMode: scoringMode,
+            renderMode: renderMode,
             variantIndex: 0,
             iterationCount: 0,
           },
@@ -823,7 +823,7 @@ const Upload = () => {
             {/* Scoring Mode Toggle */}
             <div className="mt-6">
               <ScoringModeToggle
-                mode={scoringMode}
+                mode={renderMode}
                 onToggle={setScoringMode}
               />
             </div>

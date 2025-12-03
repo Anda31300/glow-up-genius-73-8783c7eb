@@ -100,9 +100,9 @@ serve(async (req) => {
       derivatives,
       advice,
       enhancementMode,
-      scoringMode, // 🎯 NEW: Faithful vs Creative mode
+      renderMode, // ✅ Renamed from scoringMode: Faithful vs Creative mode
       language,
-      precomputedStrategies, // 🎯 CRITICAL: Use real strategies from Llama 3.2 analysis
+      precomputedStrategies, // 🎯 CRITICAL: Use real strategies from Gemini analysis
       isFirstIteration,
       selectedRecipe, // 🎨 NEW: Selected recipe from iteration N for continuity in N+1
       originalScore // 🎯 NEW: Original image score for intelligent fallback calculation
@@ -110,7 +110,7 @@ serve(async (req) => {
 
     console.log('[enhance-image] 🔍 Received parameters:', {
       enhancementMode: enhancementMode || 'not provided',
-      scoringMode: scoringMode || 'not provided',
+      renderMode: renderMode || 'not provided',
       strategiesCount: precomputedStrategies?.length || 0,
       originalScore: originalScore?.toFixed(1) || 'not provided'
     });
@@ -172,9 +172,9 @@ serve(async (req) => {
 
           if (!isFirstIteration && selectedRecipe) {
             // 🎨 ITERATION N+1: Generate 2 variations of the selected recipe with REAL modulations
-            console.log('[enhance-image] 🔁 Iteration N+1 detected, generating variations of selected recipe:', selectedRecipe.label || selectedRecipe.strategyName);
+            console.log('[enhance-image] 🔁 Iteration N+1 detected, generating variations of selected recipe:', selectedRecipe.name || selectedRecipe.label);
 
-            const recipeName = selectedRecipe.label || selectedRecipe.strategyName || 'Recette sélectionnée';
+            const recipeName = selectedRecipe.name || selectedRecipe.label || 'Recette sélectionnée';
             const recipeParams = selectedRecipe.parameters || {};
 
             // 🎯 REAL INTENSITY MODULATIONS - Applied to generation parameters
@@ -227,9 +227,8 @@ serve(async (req) => {
           } else if (precomputedStrategies && precomputedStrategies.length > 0) {
             // 🎯 ITERATION 0: Use strategies from Llama analysis (COMPLETE PASSTHROUGH)
             strategies = precomputedStrategies.map((strategy: any, idx: number) => ({
-              // 🎯 CRITICAL: Preserve ALL metadata from Llama for frontend display
-              name: strategy.name || strategy.strategyName || strategy.label || `Recette ${idx + 1}`,
-              title: strategy.name || strategy.strategyName || strategy.label, // Alias for compatibility
+              // 🎯 CRITICAL: Preserve ALL metadata from Gemini for frontend display
+              name: strategy.name || strategy.label || `Recette ${idx + 1}`, // ✅ PRIMARY: strategy.name
               description: strategy.description || strategy.approach || strategy.improvementApproach || strategy.rationale || 'Amélioration personnalisée',
               focus: strategy.primaryFocus || strategy.aspect || strategy.focus || 'general',
               aspects: strategy.aspects || (strategy.aspect ? [strategy.aspect] : []),
@@ -434,9 +433,9 @@ serve(async (req) => {
               };
 
               const intensityInstruction = intensityModifiers[enhancementMode || 'balanced'];
-              const renderingInstruction = renderingModeModifiers[scoringMode || 'faithful'];
+              const renderingInstruction = renderingModeModifiers[renderMode || 'faithful'];
 
-              console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Intensity=${enhancementMode || 'balanced'}, Rendering=${scoringMode || 'faithful'}`);
+              console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Intensity=${enhancementMode || 'balanced'}, Rendering=${renderMode || 'faithful'}`);
 
               if (currentStrategy.coherentPrompt) {
                 // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
@@ -601,7 +600,7 @@ serve(async (req) => {
                   category: category || 'photo',
                   subCategory: subCategory || 'portrait',
                   derivative: derivatives?.[0] || '',
-                  renderMode: scoringMode === 'creative' ? 'creative' : 'faithful',
+                  renderMode: renderMode === 'creative' ? 'creative' : 'faithful',
                   intensityMode: enhancementMode || 'balanced'
                 });
 
@@ -720,12 +719,11 @@ serve(async (req) => {
                 hasParameters: !!currentStrategy.parameters
               });
 
-              // 🎯 FORCE USE OF GEMINI FIELDS (strategyName, improvementApproach)
+              // ✅ PASSTHROUGH: Preserve ALL Gemini fields (name, description, parameters)
               const finalStrategyData = {
-                // Primary fields (Gemini Plan C)
-                name: currentStrategy.strategyName || currentStrategy.name || `Variante ${variantIndex + 1}`,
-                title: currentStrategy.strategyName || currentStrategy.name || currentStrategy.title || `Variante ${variantIndex + 1}`,
-                description: currentStrategy.improvementApproach || currentStrategy.description || currentStrategy.focus || 'Amélioration personnalisée',
+                // Primary fields from Gemini
+                name: currentStrategy.name || currentStrategy.strategyName || `Variante ${variantIndex + 1}`, // ✅ PRIMARY: strategy.name
+                description: currentStrategy.description || currentStrategy.improvementApproach || currentStrategy.focus || 'Amélioration personnalisée',
 
                 // Additional metadata
                 focus: currentStrategy.primaryFocus || currentStrategy.focus || 'general',

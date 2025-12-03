@@ -136,16 +136,7 @@ export const EnhancementFlow = ({
   const [preservationReducedOnce, setPreservationReducedOnce] = useState(false);
   const [isBreakthroughMode, setIsBreakthroughMode] = useState(false); // 🚀 Track breakthrough mode for scoring
   const [plateauCount, setPlateauCount] = useState(0); // Compteur de stagnation
-  
-  // 🎯 STABILITY SYSTEM STATE
-  const [highChangeBase, setHighChangeBase] = useState(false);
-  const [baselineScore, setBaselineScore] = useState(originalScore);
-  const [conservativeRetryUsed, setConservativeRetryUsed] = useState(false);
-  const [intensityCorrection, setIntensityCorrection] = useState(1.0);
-  const [preservationCorrection, setPreservationCorrection] = useState(0);
-  const [stableStateProfile, setStableStateProfile] = useState<any>(null);
-  const [microRecalibrationPulse, setMicroRecalibrationPulse] = useState(false);
-  
+
   // New states for enhancement mode system
   const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(
     initialEnhancementMode === 'auto' ? null : (initialEnhancementMode || null)
@@ -165,11 +156,11 @@ export const EnhancementFlow = ({
   const [contextWeights, setContextWeights] = useState<any>(null); // 🎯 NEW: Contextual weights from 2D matrix
 
   // 🎯 PHASE 5: Reinforcement Learning - Track user choices
-  const [scoringMode, setScoringMode] = useState<'faithful' | 'aesthetic'>('faithful');
+  const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful'); // ✅ Renamed from scoringMode + aesthetic→creative
   const [userChoices, setUserChoices] = useState<{
     iteration: number;
     variantIndex: number;
-    scoringMode: 'faithful' | 'aesthetic';
+    renderMode: 'faithful' | 'creative'; // ✅ Renamed from scoringMode
     intensityMode: 'subtle' | 'balanced' | 'intense';
   }[]>([]);
 
@@ -257,7 +248,8 @@ export const EnhancementFlow = ({
         console.log('[EnhancementFlow] ✅ Using strategies from analyze-image (Gemini contextualized recipes)');
         const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
           strategyIndex: idx + 1,
-          strategyName: combo.label || combo.name || `Recette ${idx + 1}`,
+          name: combo.name || combo.label || `Recette ${idx + 1}`, // ✅ PRIMARY: strategy.name
+          strategyName: combo.name || combo.label || `Recette ${idx + 1}`, // 🔄 DEPRECATED: backward compat
           improvementApproach: combo.description || 'Stratégie d\'amélioration',
           combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
           coherentPrompt: combo.description || '',
@@ -303,13 +295,13 @@ export const EnhancementFlow = ({
       setAutoModeSelected(false);
     }
 
-    setScoringMode(scoring);
+    setRenderMode(scoring);
     setShowModeDialog(false);
     
     // 🎯 PHASE 7: Analytics - Log initial mode selection
     console.log('[Analytics] Mode initial:', {
       enhancementMode: mode,
-      scoringMode: scoring,
+      renderMode: scoring,
       category,
       timestamp: new Date().toISOString()
     });
@@ -322,13 +314,13 @@ export const EnhancementFlow = ({
 
   // 🎯 PHASE 5: Analyze user tendency for reinforcement learning
   const analyzeUserTendency = (): 'creative' | 'faithful' => {
-    if (userChoices.length === 0) return scoringMode === 'aesthetic' ? 'creative' : 'faithful';
+    if (userChoices.length === 0) return renderMode === 'creative' ? 'creative' : 'faithful';
     
-    const creativeCount = userChoices.filter(c => c.scoringMode === 'aesthetic').length;
-    const faithfulCount = userChoices.filter(c => c.scoringMode === 'faithful').length;
+    const creativeCount = userChoices.filter(c => c.renderMode === 'creative').length;
+    const faithfulCount = userChoices.filter(c => c.renderMode === 'faithful').length;
     
     if (creativeCount === faithfulCount) {
-      return scoringMode === 'aesthetic' ? 'creative' : 'faithful';
+      return renderMode === 'creative' ? 'creative' : 'faithful';
     }
     
     return creativeCount > faithfulCount ? 'creative' : 'faithful';
@@ -426,9 +418,9 @@ export const EnhancementFlow = ({
       
       let previousMode = scoringMode;
       
-      if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.scoringMode === 'aesthetic')) {
-        if (scoringMode !== 'aesthetic') {
-          setScoringMode('aesthetic');
+      if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.renderMode === 'creative')) {
+        if (renderMode !== 'creative') {
+          setRenderMode('aesthetic');
           console.log('[Reinforcement] 🎨 Switching to CREATIVE mode based on user preference');
           
           // 🎯 PHASE 7: Analytics - Log mode switch
@@ -442,9 +434,9 @@ export const EnhancementFlow = ({
           
           toast.info('🎨 Mode créatif détecté - Variantes plus audacieuses à venir');
         }
-      } else if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.scoringMode === 'faithful')) {
-        if (scoringMode !== 'faithful') {
-          setScoringMode('faithful');
+      } else if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.renderMode === 'faithful')) {
+        if (renderMode !== 'faithful') {
+          setRenderMode('faithful');
           console.log('[Reinforcement] 🛡️ Switching to FAITHFUL mode based on user preference');
           
           // 🎯 PHASE 7: Analytics - Log mode switch
@@ -676,7 +668,7 @@ export const EnhancementFlow = ({
               historyId,
               language,
               enhancementMode: activeMode,
-              scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful',
+              scoringMode: renderMode === 'creative' ? 'creative' : 'faithful',
               asyncMode: USE_ASYNC_MODE,
               // 🎯 NEW: Pass adaptive goals and breakthrough mode to backend
               adaptiveGoals: adaptiveGoals || null,
@@ -692,7 +684,7 @@ export const EnhancementFlow = ({
       // 🎯 DIAGNOSTIC: Log what we're sending to backend
       console.log('[EnhancementFlow] 🔍 Sending strategies to backend:', {
         count: currentStrategies.length,
-        names: currentStrategies.map((s: any) => s.name || s.strategyName || s.label),
+        names: currentStrategies.map((s: any) => s.name || s.strategyName), // ✅ PRIMARY: strategy.name
         full: currentStrategies
       });
 
@@ -1205,7 +1197,7 @@ export const EnhancementFlow = ({
                              isRecoveryMode, // 🔥 Mode recovery
                              isBreakthroughMode, // 🚀 Mode breakthrough
                              breakthroughLevel, // 🎯 Niveau de percée (soft/medium/hard)
-                             scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful'
+                             scoringMode: renderMode === 'creative' ? 'creative' : 'faithful'
                            }
                          });
                          
@@ -1352,7 +1344,7 @@ export const EnhancementFlow = ({
               isRecoveryMode: false,
               isBreakthroughMode: false,
               breakthroughLevel: null,
-              scoringMode: scoringMode === 'aesthetic' ? 'creative' : 'faithful'
+              scoringMode: renderMode === 'creative' ? 'creative' : 'faithful'
             }
           });
           if (analysisError) {
@@ -1436,15 +1428,15 @@ export const EnhancementFlow = ({
     if (safeNewScore < safeCurrentScore - REGRESSION_THRESHOLD) {
       console.log(`[Stability] ⚠️ Score regression detected: ${safeNewScore.toFixed(2)} < ${safeCurrentScore.toFixed(2)}`);
       
-      // Log regression event
+      // Log regression event for analytics
       import('@/lib/utils').then(({ logStabilityEvent }) => {
         logStabilityEvent({
           iterationId: iterationCount,
           baseId: historyId,
           lpips: preCalculatedScores.perceptual_similarity ?? null,
           deltaScore: safeNewScore - safeCurrentScore,
-          intensity: intensityCorrection,
-          preservation: preservationCorrection,
+          intensity: 1.0,
+          preservation: 0,
           seed: null,
           mode: enhancementMode || 'balanced',
           decision: 'rejected',
@@ -1452,20 +1444,8 @@ export const EnhancementFlow = ({
           timestamp: new Date().toISOString()
         });
       });
-      
-      if (!conservativeRetryUsed && iterationCount > 0) {
-        setConservativeRetryUsed(true);
-        toast.warning(
-          language === 'fr'
-            ? 'Régression détectée. Réessai en mode conservateur...'
-            : 'Regression detected. Retrying in conservative mode...',
-          { duration: 3000 }
-        );
-        // Trigger regeneration (handled in generation step)
-        return;
-      }
-      
-      // Block selection if still regressing
+
+      // Block selection if regressing
       toast.info(
         language === 'fr'
           ? 'Variante actuelle maintenue (pas de régression autorisée)'
@@ -1510,15 +1490,15 @@ export const EnhancementFlow = ({
         }
       }
       
-      // Log acceptance event
+      // Log acceptance event for analytics
       import('@/lib/utils').then(({ logStabilityEvent }) => {
         logStabilityEvent({
           iterationId: iterationCount,
           baseId: historyId,
           lpips: preCalculatedScores.perceptual_similarity ?? null,
           deltaScore: safeNewScore - safeCurrentScore,
-          intensity: intensityCorrection,
-          preservation: preservationCorrection,
+          intensity: 1.0,
+          preservation: 0,
           seed: null,
           mode: enhancementMode || 'balanced',
           decision: 'accepted',
@@ -1561,7 +1541,7 @@ export const EnhancementFlow = ({
       const choice = {
         iteration: iterationCount,
         variantIndex: variantIndex,
-        scoringMode: scoringMode,
+        scoringMode: renderMode,
         intensityMode: enhancementMode || 'balanced'
       };
       setUserChoices(prev => [...prev, choice]);
@@ -1591,37 +1571,8 @@ export const EnhancementFlow = ({
         idx > 0 ? score - arr[idx - 1] : 0
       ).slice(1);
 
-      if (recentDeltas.length === 3 && recentDeltas.every(d => Math.abs(d) < 0.05)) {
-        const avgLPIPS = Array.from(variantScores.values())
-          .map(s => s?.perceptual_similarity ?? 0)
-          .reduce((sum, v) => sum + v, 0) / Math.max(variantScores.size, 1);
-        
-        if (avgLPIPS < 0.1) {
-          console.log('[Stability] 🔒 STABLE STATE PROFILE detected - locking parameters');
-          
-          setStableStateProfile({
-            intensity: intensityCorrection,
-            preservation: preservationCorrection,
-            mode: enhancementMode,
-            lockedAt: new Date().toISOString()
-          });
-          
-          toast.success(
-            language === 'fr'
-              ? 'État stable atteint - paramètres optimaux verrouillés'
-              : 'Stable state reached - optimal parameters locked',
-            { duration: 3000 }
-          );
-        }
-      }
+      // Note: Stability system removed - using direct scoring without parameter locking
 
-      // Check for divergence after stable state
-      if (stableStateProfile && Math.abs(safeNewScore - safeCurrentScore) > 0.2) {
-        console.log('[Stability] ⚠️ Divergence after stable state - applying micro-recalibration pulse');
-        setMicroRecalibrationPulse(true);
-        setTimeout(() => setMicroRecalibrationPulse(false), 5000);
-      }
-      
       console.log('[EnhancementFlow] 📊 Score update:', {
         previous: currentScore,
         new: newScore,
@@ -1630,17 +1581,12 @@ export const EnhancementFlow = ({
         technical: newTechnical,
         aesthetic: newAesthetic,
         preservation: newPreservation,
-        iterationCount: newIteration,
-        highChangeBase,
-        stableState: !!stableStateProfile
+        iterationCount: newIteration
       });
-      
+
       // Réinitialiser les images améliorées et scores
       setEnhancedImages([]);
       setVariantScores(new Map());
-      
-      // Reset conservative retry flag for next iteration
-      setConservativeRetryUsed(false);
       
       // 🎯 PHASE 1: Force "Vue d'ensemble" tab after selection
       setActiveTab("overview");
@@ -2200,7 +2146,7 @@ export const EnhancementFlow = ({
       finalScore: currentScore,
       gain: currentScore - originalScore,
       iterations: iterationCount,
-      finalScoringMode: scoringMode,
+      finalScoringMode: renderMode,
       category,
       timestamp: new Date().toISOString()
     });

@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Shield, Sparkles } from "lucide-react";
 
 interface ScoringModeToggleProps {
-  mode: 'faithful' | 'aesthetic';
-  onToggle: (mode: 'faithful' | 'aesthetic') => void;
+  mode: 'faithful' | 'creative';
+  onToggle: (mode: 'faithful' | 'creative') => void;
 }
 
 /**
@@ -39,11 +39,11 @@ export const ScoringModeToggle = ({ mode, onToggle }: ScoringModeToggleProps) =>
         {/* Esthétique Mode */}
         <Button
           type="button"
-          variant={mode === 'aesthetic' ? 'default' : 'ghost'}
+          variant={mode === 'creative' ? 'default' : 'ghost'}
           size="sm"
-          onClick={() => onToggle('aesthetic')}
+          onClick={() => onToggle('creative')}
           className={`flex items-center gap-2 h-auto py-2 transition-all ${
-            mode === 'aesthetic' 
+            mode === 'creative' 
               ? 'bg-primary text-primary-foreground' 
               : 'hover:bg-muted'
           }`}
