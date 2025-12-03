@@ -445,8 +445,20 @@ serve(async (req) => {
 
               } else {
                 // Fallback: Generate prompt using parameters or generic approach
-                console.log(`[Variant ${variantIndex}] ⚠️ No coherentPrompt, generating from parameters/focus`);
+                console.log(`[Variant ${variantIndex}] ⚠️ No coherentPrompt, generating from recipe data`);
 
+                // 🎯 CRITICAL FIX: Build rich prompt from Gemini recipe data
+                // Instead of generic basePrompt, use recipe's technical_focus + description
+                const recipeTechnicalFocus = currentStrategy.parameters?.technical_focus || [];
+                const recipeDescription = currentStrategy.description || currentStrategy.improvementApproach || '';
+
+                console.log(`[Variant ${variantIndex}] 🎨 Recipe details:`, {
+                  name: currentStrategy.name,
+                  technical_focus: recipeTechnicalFocus,
+                  description: recipeDescription.substring(0, 80) + '...'
+                });
+
+                // Start with base context
                 const basePrompt = generateContextualPrompt({
                   category: category || 'photo',
                   subCategory: subCategory || 'portrait',
@@ -458,63 +470,106 @@ serve(async (req) => {
 
                 variantPrompt = `${intensityInstruction}\n\n${renderingInstruction}\n\n${basePrompt}\n\n`;
 
-                if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
-                  // Rich prompt using structured parameters
-                  console.log(`[Variant ${variantIndex}] 🎨 Building from structured parameters`);
+                // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
+                variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
 
-                  const params = currentStrategy.parameters;
-                  const primaryWeight = params.tertiary_focus ? 50 : params.secondary_focus ? 60 : 100;
-                  const secondaryWeight = params.tertiary_focus ? 30 : params.secondary_focus ? 40 : 0;
-                  const tertiaryWeight = params.tertiary_focus ? 20 : 0;
+                if (recipeDescription) {
+                  variantPrompt += `📖 Recipe Goal: ${recipeDescription}\n\n`;
+                }
 
-                  variantPrompt += `🎯 ENHANCEMENT RECIPE "${currentStrategy.strategyName || currentStrategy.name}":\n`;
+                // 🎯 CONVERT technical_focus TO ACTIONABLE PROMPTS
+                if (recipeTechnicalFocus.length > 0) {
+                  variantPrompt += `🔧 TECHNICAL FOCUS (apply these transformations):\n`;
 
-                  if (currentStrategy.improvementApproach || currentStrategy.description) {
-                    variantPrompt += `📖 Strategy: ${currentStrategy.improvementApproach || currentStrategy.description}\n\n`;
+                  const technicalPrompts: { [key: string]: string } = {
+                    'lighting': 'Enhance lighting quality, balance shadows and highlights, optimize exposure for natural radiance',
+                    'texture': 'Improve texture detail and clarity, enhance surface definition, reveal fine details',
+                    'color_grading': 'Optimize color balance, enhance color vibrancy, professional color correction',
+                    'background': `Transform background environment${derivatives?.[0] ? ` to match "${derivatives[0]}" context (e.g., vacation setting, professional studio, social atmosphere)` : ''}, create depth separation`,
+                    'contrast': 'Enhance contrast for visual pop, deepen blacks, brighten highlights, improve tonal range',
+                    'sharpness': 'Increase image sharpness and definition, enhance edge clarity, improve overall crispness',
+                    'composition': 'Optimize visual composition, improve framing, enhance subject prominence',
+                    'skin_smoothing': 'Natural skin refinement, preserve texture while smoothing imperfections',
+                    'environment': `Transform the entire environment${derivatives?.[0] ? ` to "${derivatives[0]}" atmosphere` : ''}, create contextual setting`
+                  };
+
+                  recipeTechnicalFocus.forEach((focus: string, idx: number) => {
+                    const weight = idx === 0 ? 'PRIMARY' : idx === 1 ? 'SECONDARY' : 'TERTIARY';
+                    const prompt = technicalPrompts[focus] || `Enhance ${focus.replace(/_/g, ' ')}`;
+                    variantPrompt += `${weight} (${idx === 0 ? '50%' : idx === 1 ? '30%' : '20%'}): ${prompt}\n`;
+                  });
+
+                  variantPrompt += '\n';
+                }
+
+                // 🎯 DERIVATIVE-SPECIFIC TRANSFORMATIONS
+                const derivative = derivatives?.[0] || '';
+                if (derivative && recipeTechnicalFocus.some((f: string) => f.includes('background') || f.includes('environment'))) {
+                  const currentMode = enhancementMode || 'balanced';
+                  const derivativeMandates: { [key: string]: { [key: string]: string } } = {
+                    'vacation': {
+                      'subtle': '🌿 Add subtle vacation atmosphere: gentle warm tones, slight bokeh background hints',
+                      'balanced': '🏖️ TRANSFORM BACKGROUND to vacation setting: beach, tropical, or travel scenery with clear environmental change',
+                      'intense': '🌴 DRAMATICALLY TRANSFORM to vibrant vacation paradise: lush tropical background, vivid colors, complete environmental transformation'
+                    },
+                    'vacances': {
+                      'subtle': '🌿 Ajouter une subtile atmosphère de vacances: tons chauds légers',
+                      'balanced': '🏖️ TRANSFORMER L\'ARRIÈRE-PLAN en décor de vacances: plage, tropical, ou paysage de voyage',
+                      'intense': '🌴 TRANSFORMATION DRAMATIQUE en paradis de vacances: arrière-plan tropical luxuriant, couleurs vives'
+                    },
+                    'professional': {
+                      'subtle': '💼 Add subtle professional polish: clean background, refined presentation',
+                      'balanced': '🏢 TRANSFORM BACKGROUND to professional setting: office, studio, or corporate environment',
+                      'intense': '✨ DRAMATIC PROFESSIONAL TRANSFORMATION: high-end studio backdrop, executive presence, premium corporate setting'
+                    },
+                    'linkedin': {
+                      'subtle': '💼 Add LinkedIn-ready refinement: subtle professionalism',
+                      'balanced': '🏢 TRANSFORM to LinkedIn-optimized setting: professional background, corporate-ready',
+                      'intense': '✨ PREMIUM LINKEDIN TRANSFORMATION: executive studio backdrop, high-impact professional presence'
+                    },
+                    'dating': {
+                      'subtle': '😊 Add approachable warmth: soft lighting, friendly atmosphere',
+                      'balanced': '💕 ENHANCE for dating appeal: attractive lighting, engaging background, warm inviting setting',
+                      'intense': '✨ MAXIMUM DATING APPEAL: stunning background, flattering lighting, highly attractive presentation'
+                    }
+                  };
+
+                  // Find matching derivative mandate
+                  let mandate = '';
+                  for (const [key, modes] of Object.entries(derivativeMandates)) {
+                    if (derivative.toLowerCase().includes(key)) {
+                      mandate = modes[currentMode];
+                      break;
+                    }
                   }
 
-                  variantPrompt += `PRIMARY FOCUS (${primaryWeight}%): ${params.primary_focus.replace(/_/g, ' ')}\n`;
-
-                  if (params.secondary_focus) {
-                    variantPrompt += `SECONDARY FOCUS (${secondaryWeight}%): ${params.secondary_focus.replace(/_/g, ' ')}\n`;
-                  }
-
-                  if (params.tertiary_focus) {
-                    variantPrompt += `TERTIARY FOCUS (${tertiaryWeight}%): ${params.tertiary_focus.replace(/_/g, ' ')}\n`;
-                  }
-
-                  if (params.specific_directives) {
-                    variantPrompt += `\n📋 SPECIFIC DIRECTIVES:\n${params.specific_directives}\n`;
-                  }
-
-                  // Creative transformation mandate (modulated by intensity mode)
-                  const derivative = derivatives?.[0] || '';
-                  const creativeKeywords = ['vacation', 'vacances', 'beach', 'plage', 'tropical', 'city', 'ville', 'night', 'nuit', 'forest', 'forêt', 'mountain', 'montagne', 'studio', 'professional', 'professionnel'];
-                  const isCreativeTransformation = creativeKeywords.some(kw =>
-                    derivative.toLowerCase().includes(kw) ||
-                    params.primary_focus?.toLowerCase().includes('background') ||
-                    params.primary_focus?.toLowerCase().includes('environment')
-                  );
-
-                  if (isCreativeTransformation) {
-                    const currentMode = enhancementMode || 'balanced';
-                    const transformationMandates: { [key: string]: string } = {
-                      'subtle': '🌿 TRANSFORMATION GUIDELINE: Make GENTLE changes to the background/environment. Keep it subtle and natural.',
-                      'balanced': '🔥 TRANSFORMATION MANDATE: Make VISIBLE and NOTICEABLE changes to the background/environment.',
-                      'intense': '💥 TRANSFORMATION MANDATE: Make DRAMATIC and BOLD changes to the background/environment. COMPLETELY transform the setting!'
+                  if (mandate) {
+                    variantPrompt += `${mandate}\n\n`;
+                    console.log(`[Variant ${variantIndex}] 🎯 Applied derivative-specific transformation for "${derivative}"`);
+                  } else {
+                    // Generic transformation mandate
+                    const genericMandates: { [key: string]: string } = {
+                      'subtle': '🌿 TRANSFORMATION GUIDELINE: Make GENTLE changes to match the context. Keep it subtle and natural.',
+                      'balanced': `🔥 TRANSFORMATION MANDATE: Make VISIBLE and NOTICEABLE changes to create "${derivative}" atmosphere.`,
+                      'intense': `💥 TRANSFORMATION MANDATE: Make DRAMATIC and BOLD changes to fully embody "${derivative}" context. COMPLETELY transform the setting!`
                     };
-                    variantPrompt += `\n\n${transformationMandates[currentMode]}\n`;
-                  }
-                } else {
-                  // Generic focus-based prompt
-                  console.log(`[Variant ${variantIndex}] ⚠️ Using generic focus-based prompt`);
-                  variantPrompt += `FOCUS PRIMARY (70%): ${currentStrategy.focus}\nASPECTS SECONDAIRES (30%): General improvements`;
-
-                  if (currentStrategy.improvementApproach || currentStrategy.description) {
-                    variantPrompt += `\n\n📖 Strategy: ${currentStrategy.improvementApproach || currentStrategy.description}`;
+                    variantPrompt += `${genericMandates[currentMode]}\n\n`;
                   }
                 }
 
+                // 🎯 LEGACY SUPPORT: If strategy has old-style primary_focus parameters, add them too
+                if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
+                  console.log(`[Variant ${variantIndex}] 📋 Adding legacy primary_focus directives`);
+
+                  const params = currentStrategy.parameters;
+
+                  if (params.specific_directives) {
+                    variantPrompt += `📋 ADDITIONAL DIRECTIVES:\n${params.specific_directives}\n\n`;
+                  }
+                }
+
+                // ✅ PROMPT IS NOW COMPLETE with recipe-specific instructions
+                console.log(`[Variant ${variantIndex}] ✅ Rich prompt generated from recipe data`);
                 console.log(`[Variant ${variantIndex}] 🎨 Generated Prompt preview:`, variantPrompt.substring(0, 200) + '...');
               }
 

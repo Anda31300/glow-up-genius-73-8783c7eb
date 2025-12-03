@@ -772,9 +772,35 @@ ${userLanguage === 'fr' ? `{
 - Must contain 2-3 specific technical aspects from: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
 - The order matters: [primary_focus, secondary_focus, optional_tertiary_focus]
 
+🎯 **FOCUS ZONE CRITIQUE (SOUS-CATÉGORIE) : "${subCategory}"**
+L'utilisateur a spécifiquement choisi de focaliser l'amélioration sur : "${subCategory}"
+TES 4 RECETTES DOIVENT TOUTES SE CONCENTRER PRINCIPALEMENT SUR "${subCategory}".
+
+Exemples d'adaptation au focus "${subCategory}" :
+${(() => {
+  const sub = subCategory.toLowerCase();
+  if (sub.includes('hair') || sub.includes('coiff')) {
+    return '- "Hair/Coiffure" → Recettes focalisées sur cheveux : texture cheveux, volume, brillance, définition';
+  } else if (sub.includes('face') || sub.includes('visage')) {
+    return '- "Face/Visage" → Recettes focalisées sur visage : peau, traits faciaux, regard, expression';
+  } else if (sub.includes('makeup') || sub.includes('maquillage')) {
+    return '- "Makeup/Maquillage" → Recettes focalisées sur maquillage : couleurs makeup, définition yeux/lèvres';
+  } else if (sub.includes('outfit') || sub.includes('tenue')) {
+    return '- "Outfit/Tenue" → Recettes focalisées sur vêtements : texture tissu, couleurs vêtements, style';
+  } else if (sub.includes('background') || sub.includes('arrière') || sub.includes('environment')) {
+    return '- "Background/Environment" → Recettes focalisées sur arrière-plan : transformation environnement, profondeur, ambiance';
+  } else if (sub.includes('whole') || sub.includes('toute') || sub.includes('complete')) {
+    return '- "Whole image/Toute l\'image" → Recettes équilibrées touchant tous les aspects';
+  } else {
+    return `- "${subCategory}" → Recettes spécialisées sur cet aspect précis`;
+  }
+})()}
+
+⚠️ IMPORTANT : Si "${subCategory}" concerne un aspect spécifique (cheveux, visage, makeup, outfit, background), au moins 3 des 4 recettes DOIVENT avoir ce focus en technical_focus[0] (PRIMARY).
+
 Context: ${category}/${subCategory}. Language: ${userLanguage}.${derivatives && derivatives.length > 0 ? `
 
-🎯 **CONTEXTE SPÉCIFIQUE : ${derivatives[0]}**
+🎯 **CONTEXTE D'UTILISATION : ${derivatives[0]}**
 L'utilisateur veut optimiser cette image pour "${derivatives[0]}".
 Tes recettes DOIVENT être adaptées à ce contexte spécifique.
 Exemples d'adaptation :
