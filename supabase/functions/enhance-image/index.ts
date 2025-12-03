@@ -278,60 +278,10 @@ serve(async (req) => {
 
           console.log('[enhance-image] 🎯 Final strategies that will be used:', strategies.map(s => s.name));
 
-          // 🎯 PLAN F - PREDICTIVE SCORING (Optional optimization)
-          // If we don't have predicted_score from Plan C, we can predict it here
-          // This helps filter out low-potential strategies BEFORE generation
-          if (!strategies.every((s: any) => typeof s.predicted_score === 'number')) {
-            console.log('[enhance-image] 🔮 Plan F: Strategies missing predicted_score, enabling predictive scoring...');
-
-            try {
-              const { predictScoreGain } = await import('../_shared/predictiveScoring.ts');
-
-              for (let i = 0; i < strategies.length; i++) {
-                const strategy = strategies[i];
-
-                // Skip if already has prediction from Plan C
-                if (typeof strategy.predicted_score === 'number') {
-                  console.log(`[Strategy ${i}] Already has predicted_score: ${strategy.predicted_score.toFixed(1)}`);
-                  continue;
-                }
-
-                // Predict score gain
-                const prediction = await predictScoreGain({
-                  category: category || 'photo',
-                  subCategory: subCategory || 'portrait',
-                  currentScore: finalOriginalScore || 7.0,
-                  renderMode: derivatives?.[0]?.toLowerCase().includes('creative') ? 'creative' : 'faithful',
-                  intensityMode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',
-                  strategy: {
-                    name: strategy.name || strategy.strategyName,
-                    parameters: strategy.parameters,
-                    description: strategy.description || strategy.improvementApproach
-                  },
-                  iterationCount: isFirstIteration ? 0 : 1
-                });
-
-                // Attach prediction to strategy
-                strategy.predicted_score = finalOriginalScore ? finalOriginalScore + prediction.predictedGain : 7.0 + prediction.predictedGain;
-                strategy.prediction_confidence = prediction.confidence;
-                strategy.prediction_reasoning = prediction.reasoning;
-                strategy.should_regenerate = prediction.shouldRegenerate;
-
-                console.log(`[Strategy ${i}] 🔮 Predicted score: ${strategy.predicted_score.toFixed(1)} (gain: +${prediction.predictedGain.toFixed(2)}, confidence: ${prediction.confidence.toFixed(2)})`);
-
-                // ⚠️ Optional: Skip low-confidence/low-gain strategies
-                if (prediction.confidence < 0.2 || prediction.predictedGain < 0.05) {
-                  console.warn(`[Strategy ${i}] ⚠️ Low potential detected (confidence: ${prediction.confidence.toFixed(2)}, gain: ${prediction.predictedGain.toFixed(2)})`);
-                  console.warn(`[Strategy ${i}] ⚠️ Reasoning: ${prediction.reasoning}`);
-                  // Note: We don't skip because user expects N variants, but we log the warning
-                }
-              }
-            } catch (predictionError) {
-              console.warn('[enhance-image] ⚠️ Predictive scoring failed, continuing without predictions:', predictionError);
-            }
-          } else {
-            console.log('[enhance-image] ✅ All strategies have predicted_score from Plan C, skipping Plan F prediction');
-          }
+          // 🎯 PLAN F DISABLED: Gemini recipes don't include predicted_score by design
+          // Using intelligent fallback in scoring instead (Plan B)
+          // This saves 4-8s per request (4 Gemini prediction calls eliminated)
+          console.log('[enhance-image] ℹ️ Strategies from Gemini (no predicted_score by design), using Plan B fallback for scoring');
 
           // 🎨 PIPELINE TRACKING: Log strategy-to-prompt mapping
           strategies.forEach((strategy, idx) => {

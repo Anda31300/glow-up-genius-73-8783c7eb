@@ -446,16 +446,60 @@ export async function callGeminiImageGeneration(
       // Construction du payload selon la vraie API Nano Banana
       let finalPrompt = prompt;
 
-      // 🎯 Apply strength_multiplier modulation via prompt reinforcement
+      // 🎯 CRITICAL FIX: Ultra-aggressive prompt reinforcement (Nano Banana has no strength parameter)
       const strengthMultiplier = options?.strengthMultiplier || 1.0;
-      if (strengthMultiplier > 1.0) {
-        // Intense: Renforcer les directives de transformation
-        finalPrompt = `${prompt}\n\n⚡ INTENSITY BOOST (${strengthMultiplier}x): Make ALL changes MORE DRAMATIC and OBVIOUS. Amplify transformations significantly.`;
-        console.log(`[aiClient] 🔥 Applying INTENSE multiplier ${strengthMultiplier}x`);
-      } else if (strengthMultiplier < 1.0) {
-        // Subtle: Atténuer les transformations
-        finalPrompt = `${prompt}\n\n🌿 SUBTLETY MODE (${strengthMultiplier}x): Keep ALL changes MORE SUBTLE and NATURAL. Reduce transformation intensity.`;
-        console.log(`[aiClient] 🍃 Applying SUBTLE multiplier ${strengthMultiplier}x`);
+
+      if (strengthMultiplier >= 1.3) {
+        // INTENSE: Instructions ULTRA agressives
+        finalPrompt = `${prompt}
+
+🔥🔥🔥 ULTRA-INTENSE TRANSFORMATION MANDATE 🔥🔥🔥
+CRITICAL: This is a ${(strengthMultiplier * 100).toFixed(0)}% INTENSITY transformation.
+
+MANDATORY REQUIREMENTS:
+1. Transform 70-90% of visual elements
+2. Make DRAMATIC, BOLD, OBVIOUS changes
+3. Every enhancement must be CLEARLY VISIBLE
+4. Push transformations to MAXIMUM strength
+5. Create SIGNIFICANT visual impact
+
+FORBIDDEN (Will cause rejection):
+- Subtle or minimal changes
+- "Natural-looking" if it means weak
+- Conservative enhancements
+- Barely noticeable improvements
+
+IF BACKGROUND/ENVIRONMENT TRANSFORMATION REQUESTED:
+- COMPLETELY REPLACE the background
+- TOTAL environmental transformation required
+- Make it look like a DIFFERENT LOCATION
+
+RESULT MUST: Look dramatically different and significantly improved.`;
+
+        console.log(`[aiClient] 🔥🔥🔥 ULTRA-INTENSE mode activated (${strengthMultiplier}x)`);
+
+      } else if (strengthMultiplier <= 0.8) {
+        // SUBTLE: Instructions de retenue
+        finalPrompt = `${prompt}
+
+🌿 SUBTLE REFINEMENT MODE (${(strengthMultiplier * 100).toFixed(0)}% intensity)
+- Make MINIMAL changes (10-20% transformation)
+- PRESERVE 85-90% of original appearance
+- Refinements should be BARELY noticeable
+- Natural preservation is priority`;
+
+        console.log(`[aiClient] 🍃 Subtle mode activated (${strengthMultiplier}x)`);
+
+      } else {
+        // BALANCED: Instructions modérées
+        finalPrompt = `${prompt}
+
+⚖️ BALANCED ENHANCEMENT MODE
+- Make MODERATE, VISIBLE changes (40-60% transformation)
+- Clear improvements while maintaining recognizability
+- Noticeable but harmonious transformations`;
+
+        console.log(`[aiClient] ⚖️ Balanced mode activated (${strengthMultiplier}x)`);
       }
 
       const input: any = {
@@ -463,6 +507,13 @@ export async function callGeminiImageGeneration(
         aspect_ratio: "1:1",
         output_format: "png"
       };
+
+      // 🎯 TENTATIVE: Ajouter negative_prompt (peut ne pas être supporté par Nano Banana)
+      if (strengthMultiplier > 1.2) {
+        input.negative_prompt = "subtle, minimal, barely noticeable, conservative, weak changes";
+      } else if (strengthMultiplier < 0.9) {
+        input.negative_prompt = "dramatic, obvious, artificial, over-processed";
+      }
 
       // Mode Img2Img: Ajouter l'image source si fournie
       if (imageBase64) {
@@ -474,8 +525,13 @@ export async function callGeminiImageGeneration(
         // Nano Banana attend un ARRAY d'images dans "image_input"
         input.image_input = [cleanBase64];
 
-        const mode = options?.mode || 'balanced';
-        console.log(`[aiClient] Using mode=${mode} for img2img transformation`);
+        console.log(`[aiClient] 🔍 DIAGNOSTIC - Nano Banana payload:`, {
+          promptLength: finalPrompt.length,
+          intensityLevel: strengthMultiplier > 1.2 ? 'INTENSE' : strengthMultiplier < 0.9 ? 'SUBTLE' : 'BALANCED',
+          strengthMultiplier: strengthMultiplier,
+          hasNegativePrompt: !!input.negative_prompt,
+          promptPreview: finalPrompt.substring(0, 300) + '...'
+        });
       }
 
       // 1. Lancer la prédiction avec le bon endpoint et version hash
@@ -492,6 +548,26 @@ export async function callGeminiImageGeneration(
           version: NANOBANANA_VERSION,
           input: input
         })
+      });
+
+      // 🎯 DIAGNOSTIC LOG CRITIQUE
+      console.log(`[aiClient] 📋 FULL DIAGNOSTIC - Nano Banana Request:`, {
+        endpoint: "https://api.replicate.com/v1/predictions",
+        version: NANOBANANA_VERSION,
+        payload: {
+          input: {
+            promptLength: input.prompt.length,
+            promptStart: input.prompt.substring(0, 200),
+            hasImageInput: !!input.image_input,
+            hasNegativePrompt: !!input.negative_prompt,
+            aspectRatio: input.aspect_ratio,
+            outputFormat: input.output_format
+          }
+        },
+        options: {
+          mode: options?.mode,
+          strengthMultiplier: options?.strengthMultiplier
+        }
       });
 
       // Gestion du rate limiting (429)

@@ -213,7 +213,7 @@ export const VariantCarousel = ({
                   return (
                     <StrategyDetailView
                       strategy={{
-                        strategyName: variantStrategy?.name || variantStrategy?.title || fallbackStrategy?.name || `Combinaison ${idx + 1}`,
+                        strategyName: variantStrategy?.name || fallbackStrategy?.name || `Combinaison ${idx + 1}`,  // ✅ Simplified: removed deprecated .title
                         improvementApproach: variantStrategy?.description || fallbackStrategy?.approach || '',
                         combinedAspects: variantStrategy?.aspects || fallbackStrategy?.aspects || [],
                         weightDistribution: (variantStrategy as any)?.weightDistribution || (fallbackStrategy as any)?.weightDistribution
