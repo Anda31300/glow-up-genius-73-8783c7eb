@@ -331,7 +331,8 @@ function parseMarkdownToJSON(text: string): any {
 function normalizeStrategies(
   rawResult: any,
   advice: string,
-  adviceQuick: string
+  adviceQuick: string,
+  intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced' // 🎯 PLAN A FIX: Add user's chosen mode
 ): Array<any> {
   console.log('[normalizeStrategies] 🔍 Input analysis:', {
     hasRecipes: !!rawResult.recipes,
@@ -355,6 +356,7 @@ function normalizeStrategies(
         estimatedImpact: recipe.estimatedImpact || recipe.impact || 'medium',
         priorityWeight: recipe.priorityWeight || recipe.priority || 0.5,
         intensity: recipe.intensity || 'balanced',
+        intensityMode: intensityMode, // 🎯 PLAN A FIX: Use user's chosen mode
         parameters: {
           technical_focus: recipe.technical_focus || [],
           ...(recipe.parameters || {})
@@ -382,6 +384,7 @@ function normalizeStrategies(
       estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
       priorityWeight: combo.priorityWeight || combo.priority || 0.5,
       intensity: combo.intensity || 'balanced',
+      intensityMode: intensityMode, // 🎯 PLAN A FIX: Use user's chosen mode
       parameters: combo.parameters || {}
     }));
   }
@@ -883,8 +886,9 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
 
     // 🎯 CRITICAL FIX: Normalize recipes/advice_combinations → strategies format
     // Ensure frontend ALWAYS receives valid strategies from Gemini
-    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick);
+    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, intensityMode);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
+    console.log('[Processing] 🎯 Using intensityMode:', intensityMode); // 🎯 PLAN A: Log chosen mode
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
     console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies labels:', finalStrategies.map(s => s.label).join(', '));
 
