@@ -545,7 +545,9 @@ const Upload = () => {
       }
       
       setResult({ ...data, historyId, contextualWeights: data.contextualWeights });
-      setAdviceCombinations(data.advice_combinations || []);
+      // ❌ REMOVED: setAdviceCombinations(data.advice_combinations || []);
+      // This was OVERWRITING extractedCombinations set earlier (line 386)
+      // extractedCombinations already contains data.strategies which is the correct source
       setSuggestedMode(data.suggestedMode || null);
       
       console.log('[Upload] ✅ Analysis complete, showing result page', {

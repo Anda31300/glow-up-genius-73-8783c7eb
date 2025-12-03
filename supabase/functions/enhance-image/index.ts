@@ -545,6 +545,7 @@ serve(async (req) => {
 
               // Upload to Supabase Storage
               let publicUrl = generatedImageUrl; // Fallback to base64 if upload fails
+              let variantImageBase64 = generatedImageUrl; // 🎯 CRITICAL FIX: Keep base64 for Gemini scoring
 
               try {
                 // Convert data URL to blob
@@ -577,6 +578,7 @@ serve(async (req) => {
                     .getPublicUrl(filename);
                   publicUrl = storageUrl;
                   console.log(`[Variant ${variantIndex}] Uploaded to Storage:`, publicUrl);
+                  // ✅ KEEP base64 for scoring even if upload succeeds
                 }
               } catch (uploadErr) {
                 console.warn(`[Variant ${variantIndex}] Storage upload failed, using base64:`, uploadErr);
@@ -611,8 +613,9 @@ serve(async (req) => {
 
                 console.log(`[Variant ${variantIndex}] ⚖️ Contextual weights:`, contextWeights);
 
+                // 🎯 CRITICAL FIX: Use base64 for Gemini scoring (Gemini doesn't support URL fetching)
                 const rawScores = await scoreImageWithGemini(
-                  publicUrl, // Can be base64 or URL
+                  variantImageBase64, // ✅ MUST be base64 data URL (not https:// URL)
                   category || 'photo',
                   subCategory || 'portrait',
                   strategyContext // 🎯 PLAN D: Context-aware scoring
@@ -840,11 +843,12 @@ serve(async (req) => {
             identity_preservation: v.identity_preservation
           }));
 
+          // 🎯 CRITICAL FIX: Remove updated_at (column doesn't exist in history table)
           const { error: updateError } = await supabase
             .from('history')
             .update({
-              improved_images: improvedImages,
-              updated_at: new Date().toISOString()
+              improved_images: improvedImages
+              // ❌ REMOVED: updated_at (PGRST204 error - column not found)
             })
             .eq('id', historyId);
 
