@@ -409,18 +409,18 @@ export const EnhancementFlow = ({
       return;
     }
 
-    console.log('[generateEnhancements] ✅ Proceeding with mode:', activeMode, '| scoringMode:', scoringMode);
+    console.log('[generateEnhancements] ✅ Proceeding with mode:', activeMode, '| renderMode:', renderMode);
     
     // 🎯 PHASE 5: Reinforcement Learning - Analyze user tendency and switch mode if needed
     if (iterationCount > 0) {
       const tendency = analyzeUserTendency();
       const lastTwoChoices = userChoices.slice(-2);
       
-      let previousMode = scoringMode;
-      
+      let previousMode = renderMode;
+
       if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.renderMode === 'creative')) {
         if (renderMode !== 'creative') {
-          setRenderMode('aesthetic');
+          setRenderMode('creative');
           console.log('[Reinforcement] 🎨 Switching to CREATIVE mode based on user preference');
           
           // 🎯 PHASE 7: Analytics - Log mode switch
@@ -668,7 +668,7 @@ export const EnhancementFlow = ({
               historyId,
               language,
               enhancementMode: activeMode,
-              scoringMode: renderMode === 'creative' ? 'creative' : 'faithful',
+              renderMode: renderMode === 'creative' ? 'creative' : 'faithful', // ✅ Renamed from scoringMode
               asyncMode: USE_ASYNC_MODE,
               // 🎯 NEW: Pass adaptive goals and breakthrough mode to backend
               adaptiveGoals: adaptiveGoals || null,
@@ -1197,7 +1197,7 @@ export const EnhancementFlow = ({
                              isRecoveryMode, // 🔥 Mode recovery
                              isBreakthroughMode, // 🚀 Mode breakthrough
                              breakthroughLevel, // 🎯 Niveau de percée (soft/medium/hard)
-                             scoringMode: renderMode === 'creative' ? 'creative' : 'faithful'
+                             renderMode: renderMode === 'creative' ? 'creative' : 'faithful'
                            }
                          });
                          
@@ -1344,7 +1344,7 @@ export const EnhancementFlow = ({
               isRecoveryMode: false,
               isBreakthroughMode: false,
               breakthroughLevel: null,
-              scoringMode: renderMode === 'creative' ? 'creative' : 'faithful'
+              renderMode: renderMode === 'creative' ? 'creative' : 'faithful'
             }
           });
           if (analysisError) {
@@ -1541,7 +1541,7 @@ export const EnhancementFlow = ({
       const choice = {
         iteration: iterationCount,
         variantIndex: variantIndex,
-        scoringMode: renderMode,
+        renderMode: renderMode,
         intensityMode: enhancementMode || 'balanced'
       };
       setUserChoices(prev => [...prev, choice]);
