@@ -311,12 +311,21 @@ export const EnhancementFlow = ({
 
   // 🎯 PHASE 4: Handle mode selection avec support scoringMode
   const handleModeSelect = (
-    mode: 'intense' | 'balanced' | 'subtle',
+    mode: 'intense' | 'balanced' | 'subtle' | 'auto',
     scoring: 'faithful' | 'aesthetic'
   ) => {
-    console.log('[EnhancementFlow] Mode selected:', mode, '| Scoring:', scoring);
-    
-    setEnhancementMode(mode);
+    console.log('[EnhancementFlow] 🎯 MODE SELECTED:', mode, '| Scoring:', scoring);
+
+    if (mode === 'auto') {
+      console.log('[EnhancementFlow] 🤖 AUTO mode selected - will determine mode based on score');
+      setAutoModeSelected(true);
+      setEnhancementMode(null); // Will be determined dynamically
+    } else {
+      console.log('[EnhancementFlow] ✅ MANUAL mode selected:', mode);
+      setEnhancementMode(mode);
+      setAutoModeSelected(false);
+    }
+
     setScoringMode(scoring);
     setShowModeDialog(false);
     
@@ -376,12 +385,62 @@ export const EnhancementFlow = ({
   };
 
 
+  // 🤖 AUTO MODE LOGIC: Determine optimal mode based on original score
+  const determineAutoMode = (score: number): { mode: 'intense' | 'balanced' | 'subtle'; reasoning: string } => {
+    if (score < 6.5) {
+      return {
+        mode: 'intense',
+        reasoning: language === 'fr'
+          ? 'Score faible détecté - Transformations audacieuses recommandées pour amélioration significative'
+          : 'Low score detected - Bold transformations recommended for significant improvement'
+      };
+    } else if (score < 7.5) {
+      return {
+        mode: 'balanced',
+        reasoning: language === 'fr'
+          ? 'Score moyen détecté - Améliorations équilibrées pour optimisation harmonieuse'
+          : 'Average score detected - Balanced improvements for harmonious optimization'
+      };
+    } else {
+      return {
+        mode: 'subtle',
+        reasoning: language === 'fr'
+          ? 'Score élevé détecté - Raffinements subtils suffisent pour excellence'
+          : 'High score detected - Subtle refinements sufficient for excellence'
+      };
+    }
+  };
+
   const generateEnhancements = async (modeOverride?: 'intense' | 'balanced' | 'subtle') => {
-    const activeMode = modeOverride || enhancementMode;
+    console.log('[generateEnhancements] 🔍 START - modeOverride:', modeOverride, '| enhancementMode state:', enhancementMode, '| autoModeSelected:', autoModeSelected);
+
+    let activeMode = modeOverride || enhancementMode;
+
+    // 🤖 AUTO MODE: Determine optimal mode if auto was selected
+    if (!activeMode && autoModeSelected) {
+      console.log('[generateEnhancements] 🤖 AUTO MODE: Determining optimal mode based on score:', originalScore);
+      const autoDecision = determineAutoMode(originalScore);
+      activeMode = autoDecision.mode;
+
+      setEnhancementMode(autoDecision.mode); // Store for UI display
+      setAutoModeInfo({
+        chosenMode: autoDecision.mode,
+        reasoning: autoDecision.reasoning
+      });
+
+      console.log('[generateEnhancements] 🤖 AUTO MODE DETERMINED:', autoDecision.mode);
+      console.log('[generateEnhancements] 🤖 Reasoning:', autoDecision.reasoning);
+    }
+
+    console.log('[generateEnhancements] 🎯 ACTIVE MODE FINAL:', activeMode);
+
     if (!activeMode) {
-      console.error('[EnhancementFlow] No enhancement mode set');
+      console.error('[EnhancementFlow] ❌ No enhancement mode set - showing dialog');
+      setShowModeDialog(true);
       return;
     }
+
+    console.log('[generateEnhancements] ✅ Proceeding with mode:', activeMode, '| scoringMode:', scoringMode);
     
     // 🎯 PHASE 5: Reinforcement Learning - Analyze user tendency and switch mode if needed
     if (iterationCount > 0) {

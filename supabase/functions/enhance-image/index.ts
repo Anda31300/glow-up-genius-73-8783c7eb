@@ -569,12 +569,49 @@ serve(async (req) => {
 
                 console.log(`[Variant ${variantIndex}] 📋 Strategy context for scoring:`, strategyContext?.substring(0, 80) + '...');
 
-                variantScores = await scoreImageWithGemini(
+                // 🎯 CRITICAL FIX: Get contextual weights for consistent scoring
+                const { getRenderIntensityWeights } = await import('../_shared/renderIntensityMatrix.ts');
+                const contextWeights = getRenderIntensityWeights({
+                  category: category || 'photo',
+                  subCategory: subCategory || 'portrait',
+                  derivative: derivatives?.[0] || '',
+                  renderMode: scoringMode === 'creative' ? 'creative' : 'faithful',
+                  intensityMode: enhancementMode || 'balanced'
+                });
+
+                console.log(`[Variant ${variantIndex}] ⚖️ Contextual weights:`, contextWeights);
+
+                const rawScores = await scoreImageWithGemini(
                   publicUrl, // Can be base64 or URL
                   category || 'photo',
                   subCategory || 'portrait',
                   strategyContext // 🎯 PLAN D: Context-aware scoring
                 );
+
+                // 🔥 APPLY CONTEXTUAL WEIGHTS (same as analyze-image for consistency)
+                variantScores = {
+                  theme_relevance: rawScores.theme_relevance,
+                  technical_quality: rawScores.technical_quality,
+                  aesthetic_appeal: rawScores.aesthetic_appeal,
+                  identity_preservation: rawScores.identity_preservation,
+                  final_score: Math.round(
+                    (rawScores.theme_relevance * contextWeights.theme +
+                     rawScores.technical_quality * contextWeights.technical +
+                     rawScores.aesthetic_appeal * contextWeights.aesthetic +
+                     rawScores.identity_preservation * contextWeights.preservation) * 100
+                  ) / 100,
+                  isEstimated: false
+                };
+
+                console.log(`[Variant ${variantIndex}] 🎯 RAW scores (unweighted):`, {
+                  theme: rawScores.theme_relevance.toFixed(1),
+                  technical: rawScores.technical_quality.toFixed(1),
+                  aesthetic: rawScores.aesthetic_appeal.toFixed(1),
+                  preservation: rawScores.identity_preservation.toFixed(1),
+                  raw_average: rawScores.final_score.toFixed(1)
+                });
+
+                console.log(`[Variant ${variantIndex}] ⚖️ WEIGHTED final score:`, variantScores.final_score.toFixed(1));
 
                 const scoringDuration = Date.now() - scoringStartTime;
                 totalScoringTime += scoringDuration;
