@@ -100,6 +100,7 @@ serve(async (req) => {
       derivatives,
       advice,
       enhancementMode,
+      scoringMode, // 🎯 NEW: Faithful vs Creative mode
       language,
       precomputedStrategies, // 🎯 CRITICAL: Use real strategies from Llama 3.2 analysis
       isFirstIteration,
@@ -107,11 +108,16 @@ serve(async (req) => {
       originalScore // 🎯 NEW: Original image score for intelligent fallback calculation
     } = body;
 
-    console.log('[enhance-image] 🔍 Received precomputedStrategies:', precomputedStrategies?.length || 0);
+    console.log('[enhance-image] 🔍 Received parameters:', {
+      enhancementMode: enhancementMode || 'not provided',
+      scoringMode: scoringMode || 'not provided',
+      strategiesCount: precomputedStrategies?.length || 0,
+      originalScore: originalScore?.toFixed(1) || 'not provided'
+    });
+
     if (precomputedStrategies && precomputedStrategies.length > 0) {
       console.log('[enhance-image] 🔍 Precomputed strategies names:', precomputedStrategies.map((s: any) => s.name || s.strategyName || s.label));
     }
-    console.log('[enhance-image] Original score:', originalScore?.toFixed(1) || 'not provided');
 
     // Validation
     if (!historyId || !imageBase64) {
@@ -387,14 +393,35 @@ serve(async (req) => {
 - If background/environment: COMPLETELY TRANSFORM the setting`
               };
 
-              const modeInstruction = intensityModifiers[enhancementMode || 'balanced'];
-              console.log(`[Variant ${variantIndex}] 🔥 Applying INTENSITY MODIFIER: ${enhancementMode || 'balanced'}`);
+              // 🎨 RENDERING MODE MODIFIERS: Faithful (conservative) vs Creative (artistic)
+              const renderingModeModifiers: { [key: string]: string } = {
+                'faithful': `🛡️ RENDERING STYLE (FAITHFUL MODE):
+- PRESERVE the original character and feel
+- Conservative enhancements that respect the source
+- Maintain the authentic look and atmosphere
+- Natural, realistic improvements only
+- Subject identity is SACRED - no artistic reinterpretation
+- Stay true to the original composition and mood`,
+
+                'creative': `🎨 RENDERING STYLE (CREATIVE MODE):
+- ARTISTIC FREEDOM encouraged
+- Bold creative transformations allowed
+- Can reinterpret mood, atmosphere, and style
+- Explore creative alternatives and variations
+- Push aesthetic boundaries while keeping subject recognizable
+- Prioritize visual impact over strict preservation`
+              };
+
+              const intensityInstruction = intensityModifiers[enhancementMode || 'balanced'];
+              const renderingInstruction = renderingModeModifiers[scoringMode || 'faithful'];
+
+              console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Intensity=${enhancementMode || 'balanced'}, Rendering=${scoringMode || 'faithful'}`);
 
               if (currentStrategy.coherentPrompt) {
                 // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
                 console.log(`[Variant ${variantIndex}] ✅ Using coherentPrompt from Gemini (Plan C)`);
-                variantPrompt = `${modeInstruction}\n\n${currentStrategy.coherentPrompt}`;
-                console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt with intensity modifier preview:`, variantPrompt.substring(0, 200) + '...');
+                variantPrompt = `${intensityInstruction}\n\n${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
+                console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt with modifiers preview:`, variantPrompt.substring(0, 200) + '...');
 
               } else {
                 // Fallback: Generate prompt using parameters or generic approach
@@ -409,7 +436,7 @@ serve(async (req) => {
                   language: language || 'fr'
                 });
 
-                variantPrompt = `${modeInstruction}\n\n${basePrompt}\n\n`;
+                variantPrompt = `${intensityInstruction}\n\n${renderingInstruction}\n\n${basePrompt}\n\n`;
 
                 if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
                   // Rich prompt using structured parameters
