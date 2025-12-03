@@ -362,11 +362,39 @@ serve(async (req) => {
               // 🎯 CRITICAL FIX: Use coherentPrompt from Gemini (Plan C) if available
               let variantPrompt: string;
 
+              // 🔥 INTENSITY MODIFIERS: Explicit instructions for Nano Banana (no technical params available)
+              const intensityModifiers: { [key: string]: string } = {
+                'subtle': `🎯 INTENSITY CONSTRAINT (SUBTLE MODE):
+- Make MINIMAL changes (10-20% visual transformation)
+- PRESERVE 90% of the original appearance
+- Subtle refinements and gentle enhancements ONLY
+- Changes should be barely noticeable at first glance
+- Priority: Natural preservation over dramatic improvements`,
+
+                'balanced': `🎯 INTENSITY GUIDELINE (BALANCED MODE):
+- Make MODERATE changes (30-50% visual transformation)
+- Balance preservation with visible improvements
+- Noticeable but natural-looking enhancements
+- Maintain recognizability while showing clear upgrades
+- Priority: Harmonious blend of preservation and enhancement`,
+
+                'intense': `🎯 INTENSITY MANDATE (INTENSE MODE):
+- Make DRAMATIC changes (60-80% visual transformation)
+- BOLD and CLEARLY VISIBLE transformations required
+- Significant creative improvements encouraged
+- Push the boundaries while preserving core identity
+- Priority: Maximum impact and visible upgrade
+- If background/environment: COMPLETELY TRANSFORM the setting`
+              };
+
+              const modeInstruction = intensityModifiers[enhancementMode || 'balanced'];
+              console.log(`[Variant ${variantIndex}] 🔥 Applying INTENSITY MODIFIER: ${enhancementMode || 'balanced'}`);
+
               if (currentStrategy.coherentPrompt) {
                 // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
                 console.log(`[Variant ${variantIndex}] ✅ Using coherentPrompt from Gemini (Plan C)`);
-                variantPrompt = currentStrategy.coherentPrompt;
-                console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt preview:`, variantPrompt.substring(0, 200) + '...');
+                variantPrompt = `${modeInstruction}\n\n${currentStrategy.coherentPrompt}`;
+                console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt with intensity modifier preview:`, variantPrompt.substring(0, 200) + '...');
 
               } else {
                 // Fallback: Generate prompt using parameters or generic approach
@@ -381,7 +409,7 @@ serve(async (req) => {
                   language: language || 'fr'
                 });
 
-                variantPrompt = `${basePrompt}\n\n`;
+                variantPrompt = `${modeInstruction}\n\n${basePrompt}\n\n`;
 
                 if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
                   // Rich prompt using structured parameters
@@ -412,7 +440,7 @@ serve(async (req) => {
                     variantPrompt += `\n📋 SPECIFIC DIRECTIVES:\n${params.specific_directives}\n`;
                   }
 
-                  // Creative transformation mandate
+                  // Creative transformation mandate (modulated by intensity mode)
                   const derivative = derivatives?.[0] || '';
                   const creativeKeywords = ['vacation', 'vacances', 'beach', 'plage', 'tropical', 'city', 'ville', 'night', 'nuit', 'forest', 'forêt', 'mountain', 'montagne', 'studio', 'professional', 'professionnel'];
                   const isCreativeTransformation = creativeKeywords.some(kw =>
@@ -422,7 +450,13 @@ serve(async (req) => {
                   );
 
                   if (isCreativeTransformation) {
-                    variantPrompt += `\n\n🔥 TRANSFORMATION MANDATE: Make VISIBLE and DRAMATIC changes to the background/environment.\n`;
+                    const currentMode = enhancementMode || 'balanced';
+                    const transformationMandates: { [key: string]: string } = {
+                      'subtle': '🌿 TRANSFORMATION GUIDELINE: Make GENTLE changes to the background/environment. Keep it subtle and natural.',
+                      'balanced': '🔥 TRANSFORMATION MANDATE: Make VISIBLE and NOTICEABLE changes to the background/environment.',
+                      'intense': '💥 TRANSFORMATION MANDATE: Make DRAMATIC and BOLD changes to the background/environment. COMPLETELY transform the setting!'
+                    };
+                    variantPrompt += `\n\n${transformationMandates[currentMode]}\n`;
                   }
                 } else {
                   // Generic focus-based prompt
