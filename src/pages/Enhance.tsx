@@ -185,14 +185,14 @@ export default function Enhance() {
           >
             <EnhancementFlow
               historyId={historyData.historyId || historyData.id}
-              originalImageUrl={historyData.image_url}
+              originalImageUrl={historyData.image_url || historyData.originalImageUrl}
               category={historyData.category}
               subCategory={historyData.sub_category || historyData.subCategory}
               derivatives={historyData.derivatives || []}
               advice={historyData.advice}
-              adviceCombinations={historyData.advice_combinations}
+              adviceCombinations={historyData.adviceCombinations || historyData.advice_combinations || location.state?.adviceCombinations || location.state?.precomputedStrategies}
               dynamicStrategies={historyData.dynamic_strategies || location.state?.dynamicStrategies}
-              originalScore={historyData.score_original}
+              originalScore={historyData.score_original || historyData.originalScore}
               originalTheme={historyData.score_theme}
               originalTechnical={historyData.score_technical}
               originalAesthetic={historyData.score_aesthetic}
