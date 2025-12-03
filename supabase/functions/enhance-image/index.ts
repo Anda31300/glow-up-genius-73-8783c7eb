@@ -171,34 +171,55 @@ serve(async (req) => {
           let strategies;
 
           if (!isFirstIteration && selectedRecipe) {
-            // 🎨 ITERATION N+1: Generate 2 variations of the selected recipe
+            // 🎨 ITERATION N+1: Generate 2 variations of the selected recipe with REAL modulations
             console.log('[enhance-image] 🔁 Iteration N+1 detected, generating variations of selected recipe:', selectedRecipe.label || selectedRecipe.strategyName);
 
             const recipeName = selectedRecipe.label || selectedRecipe.strategyName || 'Recette sélectionnée';
             const recipeParams = selectedRecipe.parameters || {};
 
+            // 🎯 REAL INTENSITY MODULATIONS - Applied to generation parameters
+            const intensityConfig = {
+              intense: {
+                multiplier: 1.5,
+                prompt_suffix: "Make the changes DRAMATIC and OBVIOUS. Push the transformation significantly.",
+                strength_multiplier: 1.3
+              },
+              subtle: {
+                multiplier: 0.6,
+                prompt_suffix: "Keep changes SUBTLE and NATURAL. Preserve the original character.",
+                strength_multiplier: 0.7
+              }
+            };
+
             strategies = [
               {
-                name: `${recipeName} - Version Intense`,
-                focus: selectedRecipe.aspect || selectedRecipe.focus || 'General improvement',
-                description: `Renforcement de la stratégie "${recipeName}" avec intensité accrue`,
+                name: `${recipeName} - Intense`,
+                focus: selectedRecipe.aspect || selectedRecipe.focus,
+                description: `Renforcement maximal de "${recipeName}" - Transformation dramatique`,
                 recipeId: selectedRecipe.recipeId,
-                parameters: recipeParams.primary_focus ? {
+                parameters: {
                   ...recipeParams,
                   intensity_level: 'intense',
-                  specific_directives: (recipeParams.specific_directives || '') + ' | BOOST intensity and contrast'
-                } : null
+                  strength_multiplier: intensityConfig.intense.strength_multiplier,
+                  specific_directives: (recipeParams.specific_directives || '') + ' | ' + intensityConfig.intense.prompt_suffix,
+                  primary_focus: recipeParams.primary_focus,
+                  secondary_focus: recipeParams.secondary_focus,
+                  tertiary_focus: recipeParams.tertiary_focus
+                }
               },
               {
-                name: `${recipeName} - Version Subtile`,
-                focus: selectedRecipe.aspect || selectedRecipe.focus || 'General improvement',
-                description: `Raffinement de la stratégie "${recipeName}" avec approche délicate`,
+                name: `${recipeName} - Subtle`,
+                focus: selectedRecipe.aspect || selectedRecipe.focus,
+                description: `Raffinement délicat de "${recipeName}" - Changements naturels`,
                 recipeId: selectedRecipe.recipeId,
-                parameters: recipeParams.primary_focus ? {
+                parameters: {
                   ...recipeParams,
                   intensity_level: 'subtle',
-                  specific_directives: (recipeParams.specific_directives || '') + ' | PRESERVE naturalness and subtlety'
-                } : null
+                  strength_multiplier: intensityConfig.subtle.strength_multiplier,
+                  specific_directives: (recipeParams.specific_directives || '') + ' | ' + intensityConfig.subtle.prompt_suffix,
+                  primary_focus: recipeParams.primary_focus,
+                  secondary_focus: recipeParams.secondary_focus
+                }
               }
             ];
 
@@ -505,8 +526,13 @@ serve(async (req) => {
                 ? imageBase64
                 : `data:image/jpeg;base64,${imageBase64}`;
 
+              // 🎯 Apply strength_multiplier from strategy parameters (N+1 modulation)
+              const strengthMultiplier = currentStrategy.parameters?.strength_multiplier || 1.0;
+              console.log(`[Variant ${variantIndex}] 🎚️ Using strength_multiplier: ${strengthMultiplier}`);
+
               const generatedImageUrl = await callGeminiImageGeneration(variantPrompt, imageDataUrl, {
-                mode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense'
+                mode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',
+                strengthMultiplier: strengthMultiplier
               });
 
               if (!generatedImageUrl) {

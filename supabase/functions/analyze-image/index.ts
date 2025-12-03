@@ -913,7 +913,17 @@ ${userLanguage === 'fr' ? `{
 - Must contain 2-3 specific technical aspects from: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
 - The order matters: [primary_focus, secondary_focus, optional_tertiary_focus]
 
-Context: ${category}/${subCategory}. Language: ${userLanguage}.
+Context: ${category}/${subCategory}. Language: ${userLanguage}.${derivatives && derivatives.length > 0 ? `
+
+🎯 **CONTEXTE SPÉCIFIQUE : ${derivatives[0]}**
+L'utilisateur veut optimiser cette image pour "${derivatives[0]}".
+Tes recettes DOIVENT être adaptées à ce contexte spécifique.
+Exemples d'adaptation :
+- "LinkedIn/Professional" → Mise en valeur professionnelle, crédibilité, sérieux
+- "Dating Apps" → Attractivité, chaleur, accessibilité
+- "Instagram/Social" → Esthétique tendance, impact visuel
+- "Vacation/Travel" → Ambiance décontractée, souvenirs chaleureux
+Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[0]}".` : ''}
 
 **IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
 

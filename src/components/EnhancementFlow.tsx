@@ -251,43 +251,20 @@ export const EnhancementFlow = ({
         return;
       }
       
-      // ✅ CRITICAL FIX: SKIP prepare-variant-strategies to avoid CPU timeout
-      // Backend enhance-image will use fast fallback strategies automatically
-      const prepareStrategies = async () => {
-        try {
-          console.log('[EnhancementFlow] 🚀 Skipping prepare-variant-strategies (CPU timeout fix) - backend will use fallback');
-          // Don't call prepare-variant-strategies - backend handles it with fast fallback
-          // Map adviceCombinations for UI display only
-          if (adviceCombinations && adviceCombinations.length > 0) {
-            console.log('[EnhancementFlow] Mapping adviceCombinations for UI display');
-            const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
-              strategyIndex: idx + 1,
-              strategyName: combo.label || `Combinaison ${idx + 1}`,
-              improvementApproach: combo.description || '⚠️ Stratégie en cours d\'analyse', // 🎨 IMPROVED: Clear indicator if missing
-              combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-              coherentPrompt: combo.description || '',
-              parameters: combo.parameters || null // 🎨 NEW: Preserve parameters for UI display
-            }));
-            setCurrentStrategies(mappedStrategies);
-          }
-        } catch (err) {
-          console.error('[EnhancementFlow] Failed to prepare strategies:', err);
-          // Fallback to adviceCombinations
-          if (adviceCombinations && adviceCombinations.length > 0) {
-            const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
-              strategyIndex: idx + 1,
-              strategyName: combo.label || `Combinaison ${idx + 1}`,
-              improvementApproach: combo.description || '⚠️ Stratégie en cours d\'analyse', // 🎨 IMPROVED: Clear indicator
-              combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-              coherentPrompt: combo.description || '',
-              parameters: combo.parameters || null // 🎨 NEW: Preserve parameters
-            }));
-            setCurrentStrategies(mappedStrategies);
-          }
-        }
-      };
-
-      prepareStrategies();
+      // ✅ SIMPLIFIED: Use strategies directly from analyze-image (Gemini recipes)
+      // No need for prepare-variant-strategies - Gemini generates contextualized recipes directly
+      if (adviceCombinations && adviceCombinations.length > 0) {
+        console.log('[EnhancementFlow] ✅ Using strategies from analyze-image (Gemini contextualized recipes)');
+        const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
+          strategyIndex: idx + 1,
+          strategyName: combo.label || combo.name || `Recette ${idx + 1}`,
+          improvementApproach: combo.description || 'Stratégie d\'amélioration',
+          combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
+          coherentPrompt: combo.description || '',
+          parameters: combo.parameters || null // Parameters include technical_focus, specific_directives, etc.
+        }));
+        setCurrentStrategies(mappedStrategies);
+      }
     }
   }, [iterationCount, hasRequiredProps, historyId, currentStrategies.length, adviceCombinations, dynamicStrategies, category, subCategory, derivatives, enhancementMode, language]);
 

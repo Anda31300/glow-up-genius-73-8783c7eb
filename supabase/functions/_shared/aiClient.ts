@@ -488,7 +488,7 @@ ${exampleOutput}
 export async function callGeminiImageGeneration(
   prompt: string,
   imageBase64?: string,
-  options?: { mode?: 'subtle' | 'balanced' | 'intense' }
+  options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
   if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
@@ -502,8 +502,22 @@ export async function callGeminiImageGeneration(
       console.log(`[aiClient] Calling Replicate Nanobanana (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
 
       // Construction du payload selon la vraie API Nano Banana
+      let finalPrompt = prompt;
+
+      // 🎯 Apply strength_multiplier modulation via prompt reinforcement
+      const strengthMultiplier = options?.strengthMultiplier || 1.0;
+      if (strengthMultiplier > 1.0) {
+        // Intense: Renforcer les directives de transformation
+        finalPrompt = `${prompt}\n\n⚡ INTENSITY BOOST (${strengthMultiplier}x): Make ALL changes MORE DRAMATIC and OBVIOUS. Amplify transformations significantly.`;
+        console.log(`[aiClient] 🔥 Applying INTENSE multiplier ${strengthMultiplier}x`);
+      } else if (strengthMultiplier < 1.0) {
+        // Subtle: Atténuer les transformations
+        finalPrompt = `${prompt}\n\n🌿 SUBTLETY MODE (${strengthMultiplier}x): Keep ALL changes MORE SUBTLE and NATURAL. Reduce transformation intensity.`;
+        console.log(`[aiClient] 🍃 Applying SUBTLE multiplier ${strengthMultiplier}x`);
+      }
+
       const input: any = {
-        prompt: prompt,
+        prompt: finalPrompt,
         aspect_ratio: "1:1",
         output_format: "png"
       };
