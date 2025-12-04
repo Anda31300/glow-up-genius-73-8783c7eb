@@ -884,11 +884,23 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
     const result = normalizeScores(rawResult, weights);
     console.log('[Processing] Scores normalized, final score:', result.final_score);
 
+    // 🎯 PLAN A FIX: Calculate intensityMode from enhancementMode for strategies
+    let calculatedIntensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
+    if (enhancementMode === 'auto') {
+      calculatedIntensityMode = 'balanced';
+    } else if (enhancementMode === 'subtle' || enhancementMode === 'subtil') {
+      calculatedIntensityMode = 'subtle';
+    } else if (enhancementMode === 'intense' || enhancementMode === 'fort') {
+      calculatedIntensityMode = 'intense';
+    } else {
+      calculatedIntensityMode = 'balanced';
+    }
+
     // 🎯 CRITICAL FIX: Normalize recipes/advice_combinations → strategies format
     // Ensure frontend ALWAYS receives valid strategies from Gemini
-    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, intensityMode);
+    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, calculatedIntensityMode);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
-    console.log('[Processing] 🎯 Using intensityMode:', intensityMode); // 🎯 PLAN A: Log chosen mode
+    console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
     console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies labels:', finalStrategies.map(s => s.label).join(', '));
 
