@@ -55,9 +55,15 @@ export default function Enhance() {
       // Try to use state data first (faster)
       if (location.state?.historyId === id) {
         console.log('[Enhance] Using navigation state data');
+        // 🎯 CRITICAL FIX: Upload.tsx passes "enhancementMode" (camelCase), not "enhancement_mode"
+        const passedMode = location.state.enhancementMode || location.state.enhancement_mode || 'auto';
+        const passedRenderMode = location.state.renderMode || 'faithful';
+        console.log('[Enhance] 🔍 Received enhancementMode from navigation:', passedMode);
+        console.log('[Enhance] 🔍 Received renderMode from navigation:', passedRenderMode);
         setHistoryData({
           ...location.state,
-          enhancement_mode: location.state.enhancement_mode || 'auto'
+          enhancement_mode: passedMode,
+          render_mode: passedRenderMode
         });
         setLoading(false);
         return;
@@ -198,6 +204,7 @@ export default function Enhance() {
               originalAesthetic={historyData.score_aesthetic}
               originalPreservation={historyData.score_preservation}
               enhancementMode={historyData.enhancement_mode}
+              initialRenderMode={historyData.render_mode}
               initialExplanation={historyData.explanation}
               onComplete={handleComplete}
               autoStart={true}

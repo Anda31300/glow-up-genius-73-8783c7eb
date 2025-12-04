@@ -57,6 +57,7 @@ interface EnhancementFlowProps {
   originalAesthetic?: number;
   originalPreservation?: number;
   enhancementMode?: 'auto' | 'subtle' | 'balanced' | 'intense';
+  initialRenderMode?: 'faithful' | 'creative'; // 🎯 PLAN A FIX: User's renderMode choice
   initialExplanation?: string; // 🎯 NEW: Initial explanation from post-analysis
   onComplete: (finalData: any) => void;
   autoStart?: boolean;
@@ -77,6 +78,7 @@ export const EnhancementFlow = ({
   originalAesthetic,
   originalPreservation,
   enhancementMode: initialEnhancementMode,
+  initialRenderMode,
   initialExplanation,
   onComplete,
   autoStart = false
@@ -156,7 +158,8 @@ export const EnhancementFlow = ({
   const [contextWeights, setContextWeights] = useState<any>(null); // 🎯 NEW: Contextual weights from 2D matrix
 
   // 🎯 PHASE 5: Reinforcement Learning - Track user choices
-  const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful'); // ✅ Renamed from scoringMode + aesthetic→creative
+  // 🎯 PLAN A FIX: Initialize with user's choice from Upload.tsx, fallback to 'faithful'
+  const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>(initialRenderMode || 'faithful');
   const [userChoices, setUserChoices] = useState<{
     iteration: number;
     variantIndex: number;

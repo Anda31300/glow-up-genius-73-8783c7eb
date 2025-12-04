@@ -419,17 +419,22 @@ const Upload = () => {
       if (data.determined_mode) {
         const determinedMode = data.determined_mode;
         console.log('[Upload] Determined mode:', determinedMode);
-        
-        // Si mode auto, afficher un toast explicatif
-        if (mode === 'auto' && data.auto_mode_reasoning) {
-          toast.success(`Mode automatique : ${determinedMode.toUpperCase()}`, {
-            description: data.auto_mode_reasoning,
-            duration: 6000,
-          });
+
+        // 🎯 PLAN A FIX: ONLY update enhancementMode if user selected AUTO
+        // If user explicitly chose Intense/Balanced/Subtle, RESPECT their choice
+        if (mode === 'auto') {
+          console.log('[Upload] 🤖 AUTO mode - Using determined mode:', determinedMode);
+          setEnhancementMode(determinedMode);
+
+          if (data.auto_mode_reasoning) {
+            toast.success(`Mode automatique : ${determinedMode.toUpperCase()}`, {
+              description: data.auto_mode_reasoning,
+              duration: 6000,
+            });
+          }
+        } else {
+          console.log('[Upload] ✅ User selected mode:', mode, '- Ignoring determined mode:', determinedMode);
         }
-        
-        // Mettre à jour enhancementMode avec le mode déterminé
-        setEnhancementMode(determinedMode);
       }
 
       console.log('Analysis complete!');
@@ -957,6 +962,7 @@ const Upload = () => {
                         originalAesthetic: result.aesthetic_appeal,
                         originalPreservation: result.identity_preservation,
                         enhancementMode: enhancementMode || result.auto_chosen_mode, // ✅ PLAN A: User choice has priority over auto_chosen_mode
+                        renderMode: renderMode, // 🎯 PLAN A FIX: Pass user's renderMode choice (creative/faithful)
                         initialExplanation: result.explanation,
                         autoStart: true
                       }
@@ -1151,6 +1157,7 @@ const Upload = () => {
                           originalAesthetic: result.aesthetic_appeal,
                           originalPreservation: result.identity_preservation,
                           enhancementMode: enhancementMode || result.auto_chosen_mode, // ✅ PLAN A: User choice has priority over auto_chosen_mode
+                          renderMode: renderMode, // 🎯 PLAN A FIX: Pass user's renderMode choice (creative/faithful)
                           initialExplanation: result.explanation,
                           autoStart: true
                         }
