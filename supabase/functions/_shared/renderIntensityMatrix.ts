@@ -23,6 +23,7 @@ import {
   RenderMode as RenderModeType,
   IntensityMode as IntensityModeType
 } from "./weightGenerator.ts";
+import { generateDynamicWeights } from "./dynamicWeightsFallback.ts";
 
 // Re-export types for external use
 export type RenderMode = RenderModeType;
@@ -194,61 +195,40 @@ function validateWeights(weights: ContextualWeights): ContextualWeights {
 }
 
 /**
- * Interpolate weights when no matrix entry exists
- * Uses the old contextualWeights as a base and applies renderMode/intensity transformations
+ * 🎯 PLAN C: Intelligent fallback when no matrix entry exists
+ * Uses semantic analysis + dynamic generation from existing patterns
  */
 function interpolateWeights(context: WeightLookupContext): ContextualWeights {
   const { category, subCategory, derivative, renderMode, intensityMode } = context;
-  
-  // Get base weights from old system
-  const baseWeights = getContextualWeights({
-    category,
-    subCategory: subCategory || '',
+
+  console.log(`[renderIntensityMatrix] 🧠 PLAN C: Dynamic fallback for: ${category}|${subCategory}|${derivative}|${renderMode}|${intensityMode}`);
+
+  // Step 1: Get base profile for this category + renderMode + intensityMode
+  const baseProfile = getBaseProfile(category, renderMode, intensityMode);
+
+  if (!baseProfile) {
+    // No base profile exists for this category - use old contextualWeights fallback
+    console.warn(`[renderIntensityMatrix] ⚠️ No base profile for category "${category}", using legacy fallback`);
+    const legacyWeights = getContextualWeights({
+      category,
+      subCategory: subCategory || '',
+      derivative
+    });
+    return validateWeights(legacyWeights);
+  }
+
+  // Step 2: Apply semantic analysis + dynamic generation
+  console.log(`[renderIntensityMatrix] 📊 Base profile: P:${(baseProfile.weights.preservation * 100).toFixed(0)}% A:${(baseProfile.weights.aesthetic * 100).toFixed(0)}% T:${(baseProfile.weights.technical * 100).toFixed(0)}%`);
+
+  const dynamicWeights = generateDynamicWeights(
+    baseProfile.weights,
+    subCategory,
     derivative
-  });
-  
-  // Calculate creativity factor (0.0 = faithful, 1.0 = creative)
-  const creativityFactor = renderMode === 'creative' ? 1.0 : 0.0;
-  
-  // Calculate intensity factor (0.0 = subtle, 0.5 = balanced, 1.0 = intense)
-  const intensityFactorMap: Record<IntensityMode, number> = {
-    'subtle': 0.0,
-    'balanced': 0.5,
-    'intense': 1.0
-  };
-  const intensityFactor = intensityFactorMap[intensityMode];
-  
-  // Interpolation formula:
-  // For creative mode: reduce preservation, boost aesthetic
-  // For faithful mode: boost preservation, reduce aesthetic
-  // Intensity amplifies these effects
-  
-  const preservationShift = creativityFactor * intensityFactor * -0.20; // Creative reduces preservation up to -20%
-  const aestheticShift = creativityFactor * intensityFactor * 0.15;     // Creative boosts aesthetic up to +15%
-  const technicalShift = intensityFactor * 0.05;                        // Intensity boosts technical up to +5%
-  
-  const interpolated: ContextualWeights = {
-    preservation: Math.max(0.05, baseWeights.preservation + preservationShift),
-    aesthetic: Math.min(0.70, baseWeights.aesthetic + aestheticShift),
-    technical: Math.min(0.35, baseWeights.technical + technicalShift),
-    theme: baseWeights.theme
-  };
-  
-  // Normalize to ensure sum = 1.0
-  const sum = interpolated.preservation + interpolated.aesthetic + interpolated.technical + interpolated.theme;
-  const normalized: ContextualWeights = {
-    preservation: interpolated.preservation / sum,
-    aesthetic: interpolated.aesthetic / sum,
-    technical: interpolated.technical / sum,
-    theme: interpolated.theme / sum
-  };
-  
-  // 🆕 PHASE 3.1: Validate and clamp to prevent negative weights
-  const validated = validateWeights(normalized);
-  
-  console.log(`[renderIntensityMatrix] 🔄 Interpolated weights:`, formatWeights(validated));
-  
-  return validated;
+  );
+
+  console.log(`[renderIntensityMatrix] ✅ Dynamic weights generated:`, formatWeights(dynamicWeights));
+
+  return dynamicWeights;
 }
 
 /**

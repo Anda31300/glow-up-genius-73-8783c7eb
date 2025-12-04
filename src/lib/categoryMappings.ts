@@ -1,0 +1,285 @@
+/**
+ * CATEGORY MAPPINGS - Normalisation linguistique Frontend → Backend
+ *
+ * Problème résolu: Frontend envoie labels EN/FR selon langue UI,
+ * Backend attend clés françaises uniquement.
+ *
+ * Cette couche normalise TOUT vers français pour garantir match avec contextualWeights.ts
+ */
+
+// ============= SOUS-CATÉGORIES =============
+
+export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
+  'Selfie/Portrait': {
+    // EN → FR
+    'Full Image': 'Photo Complète',
+    'Face': 'Visage',
+    'Upper Body': 'Haut du corps',
+    'Full Body': 'Corps entier',
+    'Outfit': 'Tenue',
+    'Make-up': 'Maquillage',
+    'Hairstyle': 'Coiffure',
+    'Background': 'Arrière-plan',
+    'Lighting': 'Éclairage',
+    'Colors': 'Couleurs',
+    'Sharpness': 'Netteté/Détails',
+
+    // FR → FR (passthrough)
+    'Photo Complète': 'Photo Complète',
+    'Image complète': 'Photo Complète', // Alias UI française
+    'Visage': 'Visage',
+    'Haut du corps': 'Haut du corps',
+    'Corps entier': 'Corps entier',
+    'Tenue': 'Tenue',
+    'Maquillage': 'Maquillage',
+    'Coiffure': 'Coiffure',
+    'Arrière-plan': 'Arrière-plan',
+    'Éclairage': 'Éclairage',
+    'Couleurs': 'Couleurs',
+    'Netteté/Détails': 'Netteté/Détails'
+  },
+
+  'Couple/Group': {
+    // EN → FR
+    'Full Image': 'Corps entier', // ⚠️ Backend utilise "Full Body" pour couples
+    'Faces Only': 'Visages uniquement',
+    'Upper Body': 'Haut du corps',
+    'Group Composition': 'Composition de groupe',
+    'Full Body': 'Corps entier',
+    'Background': 'Arrière-plan',
+
+    // FR → FR (passthrough)
+    'Image complète': 'Corps entier',
+    'Visages uniquement': 'Visages uniquement',
+    'Haut du corps': 'Haut du corps',
+    'Composition de groupe': 'Composition de groupe',
+    'Corps entier': 'Corps entier',
+    'Arrière-plan': 'Arrière-plan'
+  },
+
+  'Fashion/Outfit': {
+    // EN → FR
+    'Full Outfit': 'Tenue complète',
+    'Complete Look': 'Tenue complète', // Alias backend
+    'Upper': 'Haut',
+    'Lower': 'Bas',
+    'Flat Lay': 'Flat Lay',
+    'Accessories': 'Accessoires',
+    'Footwear': 'Chaussures',
+    'Style Enhancement': 'Amélioration de style',
+
+    // FR → FR (passthrough)
+    'Tenue complète': 'Tenue complète',
+    'Haut': 'Haut',
+    'Bas': 'Bas',
+    'Accessoires': 'Accessoires',
+    'Chaussures': 'Chaussures',
+    'Amélioration de style': 'Amélioration de style'
+  },
+
+  'Food/Beverage': {
+    // EN → FR
+    'Full Dish': 'Plat complet',
+    'Food Styling': 'Plat complet', // Alias backend
+    'Close-up': 'Gros plan',
+    'Drink': 'Boisson',
+    'Dessert': 'Dessert',
+    'Ingredients': 'Ingrédients',
+    'Table Setting': 'Dressage de table',
+    'Background': 'Arrière-plan',
+
+    // FR → FR (passthrough)
+    'Plat complet': 'Plat complet',
+    'Gros plan': 'Gros plan',
+    'Boisson': 'Boisson',
+    'Dessert': 'Dessert',
+    'Ingrédients': 'Ingrédients',
+    'Dressage de table': 'Dressage de table',
+    'Arrière-plan': 'Arrière-plan'
+  },
+
+  'Products': {
+    // EN → FR
+    'Full Product': 'Produit complet',
+    'Close-up': 'Gros plan',
+    'Packaging': 'Emballage',
+    'Lifestyle/In-use': 'Style de vie/Utilisation',
+    'Background': 'Arrière-plan',
+    'Lighting': 'Éclairage',
+
+    // FR → FR (passthrough)
+    'Produit complet': 'Produit complet',
+    'Gros plan': 'Gros plan',
+    'Emballage': 'Emballage',
+    'Style de vie/Utilisation': 'Style de vie/Utilisation',
+    'Arrière-plan': 'Arrière-plan',
+    'Éclairage': 'Éclairage'
+  },
+
+  'Pets/Animals': {
+    // EN → FR
+    'Pet Portrait': 'Portrait d\'animal',
+    'Full Pet': 'Portrait d\'animal', // Alias backend
+    'Owner+Pet': 'Propriétaire+Animal',
+    'Action': 'Action',
+    'Breed Detail': 'Détail de race',
+    'Background': 'Arrière-plan',
+    'Lighting': 'Éclairage',
+
+    // FR → FR (passthrough)
+    'Portrait d\'animal': 'Portrait d\'animal',
+    'Propriétaire+Animal': 'Propriétaire+Animal',
+    'Action': 'Action',
+    'Détail de race': 'Détail de race',
+    'Arrière-plan': 'Arrière-plan',
+    'Éclairage': 'Éclairage'
+  }
+};
+
+// ============= DÉRIVÉS =============
+
+export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
+  'Selfie/Portrait': {
+    // EN → FR
+    'Social Media': 'Réseaux sociaux',
+    'Dating Apps': 'Applications de rencontre',
+    'Portfolio': 'Portfolio',
+    'LinkedIn': 'LinkedIn',
+    'Events': 'Événements',
+    'Vacation': 'Vacances',
+    'Professional': 'Professionnel',
+    'Portrait Studio': 'Portrait Studio',
+
+    // FR → FR (passthrough)
+    'Réseaux sociaux': 'Réseaux sociaux',
+    'Applications de rencontre': 'Applications de rencontre',
+    'Événements': 'Événements',
+    'Vacances': 'Vacances',
+    'Professionnel': 'Professionnel'
+  },
+
+  'Couple/Group': {
+    // EN → FR
+    'Social Media': 'Réseaux sociaux',
+    'Events': 'Événements',
+    'Dating': 'Rencontres',
+    'Dating Apps': 'Applications de rencontre', // Alias backend
+    'Portfolio': 'Portfolio',
+
+    // FR → FR (passthrough)
+    'Réseaux sociaux': 'Réseaux sociaux',
+    'Événements': 'Événements',
+    'Rencontres': 'Rencontres',
+    'Applications de rencontre': 'Applications de rencontre'
+  },
+
+  'Fashion/Outfit': {
+    // EN → FR
+    'Social Media': 'Réseaux sociaux',
+    'Lookbook': 'Lookbook',
+    'E-commerce': 'E-commerce',
+    'Ads': 'Publicités',
+    'Editorial': 'Éditorial',
+
+    // FR → FR (passthrough)
+    'Réseaux sociaux': 'Réseaux sociaux',
+    'Publicités': 'Publicités',
+    'Éditorial': 'Éditorial'
+  },
+
+  'Food/Beverage': {
+    // EN → FR
+    'Social Media': 'Réseaux sociaux',
+    'Restaurant Menu': 'Menu restaurant',
+    'Blogging': 'Blog',
+    'Ads': 'Publicités',
+
+    // FR → FR (passthrough)
+    'Réseaux sociaux': 'Réseaux sociaux',
+    'Menu restaurant': 'Menu restaurant',
+    'Blog': 'Blog',
+    'Publicités': 'Publicités'
+  },
+
+  'Products': {
+    // EN → FR
+    'Marketplace': 'Marketplace',
+    'E-commerce': 'E-commerce',
+    'Ads': 'Publicités',
+    'Catalog': 'Catalogue',
+
+    // FR → FR (passthrough)
+    'Publicités': 'Publicités',
+    'Catalogue': 'Catalogue'
+  },
+
+  'Pets/Animals': {
+    // EN → FR
+    'Social Media': 'Réseaux sociaux',
+    'Adoption': 'Adoption',
+    'Pet Ads': 'Publicités pour animaux',
+
+    // FR → FR (passthrough)
+    'Réseaux sociaux': 'Réseaux sociaux',
+    'Publicités pour animaux': 'Publicités pour animaux'
+  }
+};
+
+// ============= HELPER FUNCTIONS =============
+
+/**
+ * Normalise une sous-catégorie vers la clé française backend
+ */
+export function normalizeSubCategory(category: string, subCategory: string): string {
+  const mapping = SUBCATEGORY_MAPPINGS[category];
+  if (!mapping) {
+    console.warn(`[categoryMappings] Category "${category}" not found in SUBCATEGORY_MAPPINGS`);
+    return subCategory; // Fallback: return as-is
+  }
+
+  const normalized = mapping[subCategory];
+  if (!normalized) {
+    console.warn(`[categoryMappings] SubCategory "${subCategory}" not found for category "${category}"`);
+    return subCategory; // Fallback: return as-is
+  }
+
+  return normalized;
+}
+
+/**
+ * Normalise un dérivé vers la clé française backend
+ */
+export function normalizeDerivative(category: string, derivative: string): string {
+  const mapping = DERIVATIVE_MAPPINGS[category];
+  if (!mapping) {
+    console.warn(`[categoryMappings] Category "${category}" not found in DERIVATIVE_MAPPINGS`);
+    return derivative; // Fallback: return as-is
+  }
+
+  const normalized = mapping[derivative];
+  if (!normalized) {
+    console.warn(`[categoryMappings] Derivative "${derivative}" not found for category "${category}"`);
+    return derivative; // Fallback: return as-is
+  }
+
+  return normalized;
+}
+
+/**
+ * Normalise un ensemble complet (catégorie + sous-catégorie + dérivés)
+ */
+export function normalizeFullContext(
+  category: string,
+  subCategory: string,
+  derivatives: string[]
+): {
+  category: string;
+  subCategory: string;
+  derivatives: string[];
+} {
+  return {
+    category, // Category keys are already normalized (from categoryKeysMap)
+    subCategory: normalizeSubCategory(category, subCategory),
+    derivatives: derivatives.map(d => normalizeDerivative(category, d))
+  };
+}

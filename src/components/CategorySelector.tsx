@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { 
-  Camera, Users, Shirt, Pizza, Package, Palette, 
+import { normalizeFullContext } from "@/lib/categoryMappings";
+import {
+  Camera, Users, Shirt, Pizza, Package, Palette,
   Mountain, Home, PartyPopper, Dumbbell, Dog, Megaphone
 } from "lucide-react";
 
@@ -103,11 +104,25 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
 
   const handleConfirm = () => {
     if (selectedCategory && selectedSubCategory) {
-      // Send English keys to backend
-      onSelect(
-        categoryKeysMap[selectedCategory],
+      const categoryKey = categoryKeysMap[selectedCategory]; // "Selfie/Portrait"
+
+      // 🎯 PLAN A FIX: Normalize all selections to French backend keys
+      const normalized = normalizeFullContext(
+        categoryKey,
         selectedSubCategory,
         selectedDerivatives
+      );
+
+      console.log('[CategorySelector] 🔄 Normalization applied:');
+      console.log(`  Category: ${categoryKey}`);
+      console.log(`  SubCategory: "${selectedSubCategory}" → "${normalized.subCategory}"`);
+      console.log(`  Derivatives: [${selectedDerivatives.join(', ')}] → [${normalized.derivatives.join(', ')}]`);
+
+      // Send normalized keys to backend
+      onSelect(
+        normalized.category,
+        normalized.subCategory,
+        normalized.derivatives
       );
     }
   };
