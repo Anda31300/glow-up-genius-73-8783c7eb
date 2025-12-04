@@ -60,6 +60,8 @@ function formatWeightsKey(context: WeightLookupContext): string {
 /**
  * 🎯 FIX CPU TIMEOUT: Generate ONE specific matrix entry on-demand (JIT)
  * Instead of generating all 428,400 entries, compute only what we need
+ *
+ * 🔬 PHASE 1.1: Now passes category to enable contextualized theme weights
  */
 function generateWeightsForContext(context: WeightLookupContext): ContextualWeights | null {
   const { category, subCategory, derivative, renderMode, intensityMode } = context;
@@ -70,8 +72,9 @@ function generateWeightsForContext(context: WeightLookupContext): ContextualWeig
     return null; // No base profile exists
   }
 
-  // Apply modulations (subcategory + derivative)
-  const modulated = applyModulationsJIT(baseProfile.weights, subCategory, derivative);
+  // Apply modulations (subcategory + derivative + contextualized theme)
+  // 🔬 PHASE 1.1: Now passes category for theme weight calculation
+  const modulated = applyModulationsJIT(baseProfile.weights, category, subCategory, derivative);
 
   return modulated;
 }

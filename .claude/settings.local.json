@@ -5,7 +5,9 @@
       "Bash(git restore:*)",
       "mcp__ide__getDiagnostics",
       "WebSearch",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(grep:*)",
+      "Bash(deno run:*)"
     ],
     "deny": [],
     "ask": []
