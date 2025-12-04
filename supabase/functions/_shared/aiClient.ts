@@ -231,7 +231,8 @@ export async function callGeminiVisionForAnalysis(
   category: string,
   subCategory: string,
   mode: string,
-  userLanguage: string = 'fr'
+  userLanguage: string = 'fr',
+  derivatives?: string[] // 🎯 BUG FIX #4: Add derivatives for contextual strategies
 ): Promise<string> {
   const apiKey = Deno.env.get('GOOGLE_API_KEY');
   if (!apiKey) {
@@ -337,6 +338,33 @@ CRITICAL: ALL text fields MUST be in ${isFrench ? 'FRENCH' : 'ENGLISH'}.
 
 Return ONLY valid JSON matching the example structure. NO markdown, NO explanations.`;
 
+  // 🎯 BUG FIX #4: Build contextual examples based on subCategory and derivatives
+  const derivativeContext = derivatives && derivatives.length > 0 ? derivatives[0] : null;
+
+  const subCategoryFocus = (() => {
+    const sub = subCategory.toLowerCase();
+    if (sub.includes('hair') || sub.includes('coiff')) {
+      return isFrench ? 'cheveux (texture, volume, brillance)' : 'hair (texture, volume, shine)';
+    } else if (sub.includes('face') || sub.includes('visage')) {
+      return isFrench ? 'visage (peau, traits faciaux, regard)' : 'face (skin, facial features, gaze)';
+    } else if (sub.includes('makeup') || sub.includes('maquillage')) {
+      return isFrench ? 'maquillage (couleurs makeup, définition yeux/lèvres)' : 'makeup (makeup colors, eye/lip definition)';
+    } else if (sub.includes('outfit') || sub.includes('tenue')) {
+      return isFrench ? 'vêtements (texture tissu, couleurs, style)' : 'clothing (fabric texture, colors, style)';
+    } else if (sub.includes('background') || sub.includes('arrière') || sub.includes('environment')) {
+      return isFrench ? 'arrière-plan (transformation environnement, profondeur, ambiance)' : 'background (environment transformation, depth, ambiance)';
+    } else if (sub.includes('whole') || sub.includes('toute') || sub.includes('complete')) {
+      return isFrench ? 'image complète (équilibre tous aspects)' : 'whole image (balance all aspects)';
+    } else {
+      return subCategory;
+    }
+  })();
+
+  const derivativeGuidance = derivativeContext ? (isFrench
+    ? `\n🎯 **CONTEXTE D'UTILISATION : ${derivativeContext}**\nL'utilisateur veut optimiser cette image pour "${derivativeContext}".\nTes 4 recettes DOIVENT être adaptées à ce contexte spécifique.\nExemples d'adaptation :\n- "LinkedIn/Professional" → Mise en valeur professionnelle, crédibilité, sérieux\n- "Dating Apps" → Attractivité, chaleur, accessibilité\n- "Instagram/Social" → Esthétique tendance, impact visuel\n- "Vacation/Travel" → Ambiance décontractée, souvenirs chaleureux\nAjuste tes recettes en conséquence pour maximiser l'impact pour "${derivativeContext}".`
+    : `\n🎯 **USE CONTEXT: ${derivativeContext}**\nUser wants to optimize this image for "${derivativeContext}".\nYour 4 recipes MUST be adapted to this specific context.\nAdaptation examples:\n- "LinkedIn/Professional" → Professional value, credibility, seriousness\n- "Dating Apps" → Attractiveness, warmth, accessibility\n- "Instagram/Social" → Trendy aesthetics, visual impact\n- "Vacation/Travel" → Relaxed ambiance, warm memories\nAdjust your recipes accordingly to maximize impact for "${derivativeContext}".`
+  ) : '';
+
   const userPrompt = `Analyze this ${category}/${subCategory} image and provide:
 
 **SCORES (0-10, use 0.5 increments):**
@@ -357,21 +385,27 @@ Return ONLY valid JSON matching the example structure. NO markdown, NO explanati
 **RECIPES (4 unique enhancement strategies):**
 ${modeGuidance}
 
+🎯 **CRITICAL FOCUS (SUBCATEGORY): "${subCategory}"**
+User specifically wants to focus enhancements on: ${subCategoryFocus}
+Your 4 recipes MUST ALL concentrate primarily on "${subCategory}".
+At least 3 of 4 recipes MUST have this focus as technical_focus[0] (PRIMARY).${derivativeGuidance}
+
 Available technical focuses: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
 
 Each recipe MUST have:
 - index: 0-3
-- name: Creative, descriptive name in ${isFrench ? 'French' : 'English'} (NOT generic like "Recipe 1")
-- description: Specific to THIS image, 15-30 words, explain WHY relevant for THIS photo in ${isFrench ? 'French' : 'English'}
-- technical_focus: Array of 2-3 focuses
+- name: Creative, SPECIFIC name in ${isFrench ? 'French' : 'English'} that reflects "${subCategory}" focus (NOT generic like "Recipe 1" or "Natural Light Portrait")
+- description: SPECIFIC to THIS image AND "${subCategory}" focus AND ${derivativeContext || 'usage'}, 15-30 words, explain WHY relevant for THIS photo in ${isFrench ? 'French' : 'English'}
+- technical_focus: Array of 2-3 focuses, with "${subCategory}"-related focus as [0]
 
-Context: ${category}/${subCategory}. Language: ${userLanguage}.
+Context: ${category}/${subCategory}${derivativeContext ? ` for ${derivativeContext}` : ''}. Language: ${userLanguage}.
 
-**EXAMPLE OUTPUT:**
+**EXAMPLE OUTPUT (GENERIC - ADAPT TO YOUR IMAGE!):**
 ${exampleOutput}
 
 **YOUR TASK: Analyze THIS image and return JSON following the EXACT structure above.**
-**CRITICAL: Output ONLY the JSON object. NO markdown blocks, NO explanations before/after.**`;
+**CRITICAL: Output ONLY the JSON object. NO markdown blocks, NO explanations before/after.**
+**CRITICAL: Recipe names and descriptions MUST be SPECIFIC to "${subCategory}"${derivativeContext ? ` and "${derivativeContext}"` : ''}, NOT generic!**`;
 
   console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 2.0 Flash...');
 

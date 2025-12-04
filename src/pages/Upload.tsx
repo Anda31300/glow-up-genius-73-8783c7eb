@@ -510,9 +510,9 @@ const Upload = () => {
               derivatives: derivs,
               advice_combinations: data.advice_combinations || null,
               suggested_mode: data.suggested_mode || null,
-              enhancement_mode: data.determined_mode || mode,  // ✅ Utiliser determined_mode
-              auto_chosen_mode: data.determined_mode || null,   // ✅ NOUVEAU
-              auto_mode_reasoning: data.auto_mode_reasoning || null, // ✅ NOUVEAU
+              enhancement_mode: mode,  // ✅ PRIORITÉ AU CHOIX UTILISATEUR (pas determined_mode)
+              auto_chosen_mode: data.determined_mode || null,   // ✅ Garder suggestion Gemini pour référence
+              auto_mode_reasoning: data.auto_mode_reasoning || null, // ✅ Garder raisonnement pour référence
             }).select().single(),
             new Promise((_, reject) => 
               setTimeout(() => reject(new Error('DB timeout')), 3000)
@@ -961,7 +961,7 @@ const Upload = () => {
                         originalTechnical: result.technical_quality,
                         originalAesthetic: result.aesthetic_appeal,
                         originalPreservation: result.identity_preservation,
-                        enhancementMode: enhancementMode || result.auto_chosen_mode, // ✅ PLAN A: User choice has priority over auto_chosen_mode
+                        enhancementMode: enhancementMode, // ✅ TOUJOURS utiliser le choix utilisateur (pas de fallback)
                         renderMode: renderMode, // 🎯 PLAN A FIX: Pass user's renderMode choice (creative/faithful)
                         initialExplanation: result.explanation,
                         autoStart: true
@@ -1156,7 +1156,7 @@ const Upload = () => {
                           originalTechnical: result.technical_quality,
                           originalAesthetic: result.aesthetic_appeal,
                           originalPreservation: result.identity_preservation,
-                          enhancementMode: enhancementMode || result.auto_chosen_mode, // ✅ PLAN A: User choice has priority over auto_chosen_mode
+                          enhancementMode: enhancementMode, // ✅ TOUJOURS utiliser le choix utilisateur (pas de fallback)
                           renderMode: renderMode, // 🎯 PLAN A FIX: Pass user's renderMode choice (creative/faithful)
                           initialExplanation: result.explanation,
                           autoStart: true

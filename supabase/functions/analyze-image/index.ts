@@ -824,7 +824,8 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
       category,
       subCategory,
       mode || 'balanced',
-      userLanguage
+      userLanguage,
+      derivatives // 🎯 BUG FIX #4: Pass derivatives for contextual strategies
     );
 
     console.log('[AI] Gemini response received in <2s, parsing JSON...');
@@ -983,6 +984,8 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
     console.log('[Request] Completed successfully in', executionTime, 'ms');
 
     // 🎯 CRITICAL FIX: Construct normalized response payload
+    // 🎯 BUG FIX: Only return determined_mode if user selected 'auto', otherwise respect user choice
+    const shouldReturnDeterminedMode = enhancementMode === 'auto';
     const responsePayload = {
       ...result,
       // Override advice_combinations with normalized strategies
@@ -990,10 +993,18 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
       // Also provide as "strategies" for compatibility
       strategies: finalStrategies,
       // Other fields
-      determined_mode: result.suggestedMode,
+      determined_mode: shouldReturnDeterminedMode ? result.suggestedMode : undefined, // ✅ Only suggest if user chose 'auto'
+      auto_mode_reasoning: shouldReturnDeterminedMode ? result.reasoning : undefined, // ✅ Only provide reasoning if auto
       contextualWeights: weights,
       execution_time_ms: executionTime
     };
+
+    console.log('[Response] 🎯 Mode handling:', {
+      userSelectedMode: enhancementMode,
+      geminiSuggestedMode: result.suggestedMode,
+      returnedDeterminedMode: responsePayload.determined_mode,
+      respectingUserChoice: !shouldReturnDeterminedMode
+    });
 
     // 🎯 FIX CPU TIMEOUT: Simplified response logs
     console.log('[Response] Sending payload:', {

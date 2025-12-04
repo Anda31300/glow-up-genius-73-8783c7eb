@@ -140,9 +140,16 @@ export const EnhancementFlow = ({
   const [plateauCount, setPlateauCount] = useState(0); // Compteur de stagnation
 
   // New states for enhancement mode system
-  const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(
-    initialEnhancementMode === 'auto' ? null : (initialEnhancementMode || null)
-  );
+  const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(() => {
+    // 🎯 CRITICAL FIX: Properly handle initial mode
+    if (!initialEnhancementMode || initialEnhancementMode === 'auto') {
+      return null; // Will trigger mode selection dialog or auto-determination
+    }
+    // Cast explicitly to valid mode (TypeScript-safe)
+    const mode = initialEnhancementMode as 'intense' | 'balanced' | 'subtle';
+    console.log('[EnhancementFlow] 🔍 Initial enhancement mode:', mode);
+    return mode;
+  });
   const [showModeDialog, setShowModeDialog] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
