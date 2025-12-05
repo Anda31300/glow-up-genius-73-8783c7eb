@@ -663,6 +663,16 @@ serve(async (req) => {
 3. **aesthetic_appeal** (${(weights.aesthetic * 100).toFixed(0)}%): Visual appeal, composition
 4. **identity_preservation** (${(weights.preservation * 100).toFixed(0)}%): Subject recognizability
 
+🎨 **CRITICAL: SKIN TONE DETECTION** (for portraits/people photos only):
+- If the image contains a person/people, analyze their skin tone
+- Classify as: "very_light", "light", "medium", "medium_dark", "dark", "very_dark"
+- This is CRITICAL for ethical enhancement (preserve authentic complexion)
+- Return in new field: "detected_skin_tone": "medium_dark" (or null if no person visible)
+- Also detect lighting conditions: "well_lit", "backlit", "low_light", "harsh_shadows", "overexposed"
+- Return in new field: "lighting_conditions": "backlit" (or null)
+
+**CRITICAL ETHICAL RULE**: ALL recipes MUST preserve natural skin tone. It is FORBIDDEN to lighten or darken a person's complexion. When generating recipes for portraits, you MUST include skin tone preservation instructions.
+
 **Scoring**: Most images start 5-7/10. Reserve 9-10 for exceptional quality.
 
 **OUTPUT LANGUAGE: ${userLanguage === 'fr' ? 'French (fr)' : 'English (en)'}**
@@ -677,6 +687,8 @@ ${userLanguage === 'fr' ? `{
   "aesthetic_appeal": 7.0,
   "identity_preservation": 8.5,
   "perceptual_similarity": 0.85,
+  "detected_skin_tone": "medium",
+  "lighting_conditions": "well_lit",
   "explanation": "Portrait de qualité professionnelle avec un éclairage naturel bien maîtrisé. La composition est équilibrée.",
   "advice_quick": "1. Adoucir légèrement les ombres\\n2. Renforcer la netteté du regard\\n3. Équilibrer les tons chauds",
   "recipes": [
@@ -715,6 +727,8 @@ ${userLanguage === 'fr' ? `{
   "aesthetic_appeal": 7.0,
   "identity_preservation": 8.5,
   "perceptual_similarity": 0.85,
+  "detected_skin_tone": "medium",
+  "lighting_conditions": "well_lit",
   "explanation": "Professional quality portrait with well-controlled natural lighting. The composition is balanced.",
   "advice_quick": "1. Soften shadows slightly\\n2. Enhance eye sharpness\\n3. Balance warm tones",
   "recipes": [

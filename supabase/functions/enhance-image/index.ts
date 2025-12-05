@@ -386,7 +386,41 @@ serve(async (req) => {
 - Can reinterpret mood, atmosphere, and style
 - Explore creative alternatives and variations
 - Push aesthetic boundaries while keeping subject recognizable
-- Prioritize visual impact over strict preservation`
+- Prioritize visual impact over strict preservation
+
+🎨 CREATIVE FREEDOM MANDATE (ADVANCED INSTRUCTIONS):
+
+You have CREATIVE FREEDOM to make bold transformations, BUT with quality guidelines:
+
+❌ FORBIDDEN CREATIVE CHOICES (these are NOT creative, they are lazy filters):
+- Generic dark filters (moody, cinematic dark, heavy vignette)
+- Over-darkening the image or subject (this hides details, not enhances them)
+- Crushing blacks or losing shadow details
+- Applying LUTs that darken mid-tones${analysisData?.detected_skin_tone ? ` (${analysisData.detected_skin_tone} skin tones)` : ' (skin tones)'}
+- Instagram-style filters that prioritize "mood" over quality
+- Desaturation or "faded" looks that reduce vibrancy
+- Generic vintage effects (sepia, grain, faded colors) unless specifically requested
+
+✅ ENCOURAGED CREATIVE CHOICES (professional-grade transformations):
+- Bold lighting enhancements (BRIGHTER, more vibrant, professional studio quality)
+- Creative color grading (vibrant, saturated, rich colors, BUT NOT dark/muddy)
+- Artistic background transformations (matching derivative context)
+- Enhanced depth and separation (via saturation and contrast, NOT darkness)
+- Professional-grade improvements (magazine quality, editorial style)
+- Dramatic improvements through QUALITY, not filters
+- Creative composition enhancements (dynamic angles, focus points)
+- Atmospheric transformations (golden hour, studio lighting, vibrant settings)
+
+🔥 INTENSITY BOOST (25-35% MORE impact than standard):
+- Make changes 25-35% MORE intense than baseline instructions
+- Create "WOW" effect through EXCEPTIONAL QUALITY improvements
+- User should think: "This is professional magazine-grade enhancement"
+- User should NOT think: "This is an Instagram filter"
+- When in doubt between "good" and "exceptional" → choose EXCEPTIONAL
+
+🎯 RESULT EXPECTATION:
+User must be IMPRESSED and think: "WOW, this is exactly what I wanted, and even better!"
+Image should look like it was professionally enhanced by a skilled photographer/editor.`
               };
 
               const intensityInstruction = intensityModifiers[enhancementMode || 'balanced'];
@@ -394,7 +428,62 @@ serve(async (req) => {
 
               console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Intensity=${enhancementMode || 'balanced'}, Rendering=${renderMode || 'faithful'}`);
 
-              // 🎯 CRITICAL: CHECK FRAMING CONSTRAINTS FIRST (must be applied BEFORE intensity/rendering)
+              // 🎨 ABSOLUTE PRIORITY #1: SKIN TONE PRESERVATION (must be FIRST, before everything)
+              let skinToneProtectionText = '';
+              if (analysisData?.detected_skin_tone) {
+                const skinTone = analysisData.detected_skin_tone;
+                const lightingConditions = analysisData.lighting_conditions || 'unknown';
+                console.log(`[Variant ${variantIndex}] 🎨 PRIORITY #1: Applying SKIN TONE protection for: ${skinTone} (lighting: ${lightingConditions})`);
+
+                skinToneProtectionText = `🚨🚨🚨 ABSOLUTE PRIORITY #1 - SKIN TONE PRESERVATION 🚨🚨🚨
+
+DETECTED SKIN TONE: ${skinTone}
+LIGHTING CONDITIONS: ${lightingConditions}
+
+⚠️ CRITICAL ETHICAL RULES (OVERRIDES ALL OTHER INSTRUCTIONS):
+1. PRESERVE the subject's natural skin tone (${skinTone}) AT ALL COSTS
+2. FORBIDDEN: Lightening skin tone (colorism bias)
+3. FORBIDDEN: Darkening skin tone (stereotyping bias)
+4. FORBIDDEN: Changing ethnic facial features
+5. FORBIDDEN: Applying filters that alter complexion authenticity
+6. When enhancing lighting: Brighten the ENVIRONMENT/BACKGROUND, NOT the skin tone
+7. When enhancing colors: Adjust saturation WITHOUT changing skin hue
+8. When adjusting contrast: Do NOT darken mid-tones (which includes skin)
+9. Identity preservation includes ETHNIC identity - this is NON-NEGOTIABLE
+10. If background transformation required: Transform background ONLY, preserve subject's lighting and skin tone
+
+✅ ALLOWED:
+- Adjusting exposure/brightness of background/environment/lighting (NOT subject's skin)
+- Removing blemishes while preserving skin texture and tone
+- Enhancing eyes, hair, clothing, accessories
+- Improving image technical quality WITHOUT altering complexion
+- Background replacement/transformation (preserve subject's lighting)
+
+${lightingConditions === 'backlit' ? `
+🔧 SPECIFIC FIX FOR BACKLIGHT:
+- Subject is backlit (dark subject, bright background)
+- Brighten the SUBJECT/FOREGROUND significantly (+0.8 to +1.0 exposure)
+- Slightly reduce BACKGROUND brightness (-0.2 to -0.3 exposure)
+- CRITICAL: This is EXPOSURE correction, NOT skin tone lightening
+- Preserve the subject's natural ${skinTone} complexion while making them visible
+` : ''}
+
+${lightingConditions === 'low_light' ? `
+🔧 SPECIFIC FIX FOR LOW LIGHT:
+- Image is underexposed
+- Increase overall exposure (+0.5 to +0.8)
+- Lift shadows to recover details
+- CRITICAL: Brighten the scene, NOT lighten the skin tone
+- The subject's ${skinTone} complexion should remain authentic, just more visible
+` : ''}
+
+RESULT MUST: Show the same skin tone as the original image, with improved lighting/exposure that makes the subject clearly visible.
+
+`;
+                console.log(`[Variant ${variantIndex}] ✅ PRIORITY #1 Skin tone protection applied FIRST (${skinTone}, ${lightingConditions})`);
+              }
+
+              // 🎯 PRIORITY #2: CHECK FRAMING CONSTRAINTS (must be SECOND, after skin tone)
               let framingConstraintText = '';
               if (subCategory) {
                 try {
@@ -426,7 +515,7 @@ ${framingConstraint.compositionRules}
               if (currentStrategy.coherentPrompt) {
                 // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
                 console.log(`[Variant ${variantIndex}] ✅ Using coherentPrompt from Gemini (Plan C)`);
-                variantPrompt = `${framingConstraintText}${intensityInstruction}\n\n${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
+                variantPrompt = `${skinToneProtectionText}${framingConstraintText}${intensityInstruction}\n\n${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
                 console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt with modifiers preview:`, variantPrompt.substring(0, 200) + '...');
 
               } else {
@@ -454,7 +543,7 @@ ${framingConstraint.compositionRules}
                   language: language || 'fr'
                 });
 
-                variantPrompt = `${framingConstraintText}${intensityInstruction}\n\n${renderingInstruction}\n\n${basePrompt}\n\n`;
+                variantPrompt = `${skinToneProtectionText}${framingConstraintText}${intensityInstruction}\n\n${renderingInstruction}\n\n${basePrompt}\n\n`;
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
                 variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
@@ -468,15 +557,15 @@ ${framingConstraint.compositionRules}
                   variantPrompt += `🔧 TECHNICAL FOCUS (apply these transformations):\n`;
 
                   const technicalPrompts: { [key: string]: string } = {
-                    'lighting': 'Enhance lighting quality, balance shadows and highlights, optimize exposure for natural radiance',
-                    'texture': 'Improve texture detail and clarity, enhance surface definition, reveal fine details',
-                    'color_grading': 'Optimize color balance, enhance color vibrancy, professional color correction',
-                    'background': `Transform background environment${derivatives?.[0] ? ` to match "${derivatives[0]}" context (e.g., vacation setting, professional studio, social atmosphere)` : ''}, create depth separation`,
-                    'contrast': 'Enhance contrast for visual pop, deepen blacks, brighten highlights, improve tonal range',
-                    'sharpness': 'Increase image sharpness and definition, enhance edge clarity, improve overall crispness',
+                    'lighting': `Enhance lighting quality by BRIGHTENING the scene naturally (increase exposure/luminosity), balance shadows (LIFT shadows to recover details, do NOT crush/darken them), optimize exposure for natural radiance${analysisData?.detected_skin_tone ? `, PRESERVE ${analysisData.detected_skin_tone} skin tone (brighten environment, NOT skin complexion)` : ''}`,
+                    'texture': 'Improve texture detail and clarity, enhance surface definition, reveal fine details WITHOUT over-sharpening',
+                    'color_grading': `Optimize color balance and enhance color vibrancy with NATURAL professional color correction${analysisData?.detected_skin_tone ? `, PRESERVE authentic ${analysisData.detected_skin_tone} skin tone (do NOT apply cinematic dark LUTs or color shifts that alter complexion)` : ''}, avoid heavy color grading that darkens the image`,
+                    'background': `Transform background environment${derivatives?.[0] ? ` to match "${derivatives[0]}" context (e.g., vacation setting, professional studio, social atmosphere)` : ''}, create depth separation${analysisData?.detected_skin_tone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${analysisData.detected_skin_tone} skin tone and lighting` : ''}`,
+                    'contrast': `Improve contrast for visual clarity and separation (enhance distinction between elements) WITHOUT over-darkening mid-tones${analysisData?.detected_skin_tone ? ` (which includes ${analysisData.detected_skin_tone} skin)` : ''}, preserve luminosity in mid-tones, avoid black crush in shadows`,
+                    'sharpness': 'Increase image sharpness and definition, enhance edge clarity, improve overall crispness WITHOUT introducing halos or artifacts',
                     'composition': `🚨 CRITICAL COMPOSITION FOCUS: ${framingConstraint && framingConstraint.type !== 'none' ? framingConstraint.compositionRules + ' - ' : ''}Optimize visual composition WITHIN the defined framing constraints, improve balance and subject prominence ONLY in the allowed area`,
-                    'skin_smoothing': 'Natural skin refinement, preserve texture while smoothing imperfections',
-                    'environment': `Transform the entire environment${derivatives?.[0] ? ` to "${derivatives[0]}" atmosphere` : ''}, create contextual setting`
+                    'skin_smoothing': `Natural skin refinement, preserve texture while smoothing imperfections${analysisData?.detected_skin_tone ? `, MAINTAIN ${analysisData.detected_skin_tone} skin tone authenticity` : ''}`,
+                    'environment': `Transform the entire environment${derivatives?.[0] ? ` to "${derivatives[0]}" atmosphere` : ''}, create contextual setting${analysisData?.detected_skin_tone ? `, PRESERVE subject's ${analysisData.detected_skin_tone} skin tone during environment transformation` : ''}`
                   };
 
                   recipeTechnicalFocus.forEach((focus: string, idx: number) => {

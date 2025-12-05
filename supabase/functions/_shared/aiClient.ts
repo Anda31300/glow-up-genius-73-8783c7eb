@@ -542,12 +542,31 @@ RESULT MUST: Look dramatically different and significantly improved.`;
         output_format: "png"
       };
 
-      // 🎯 TENTATIVE: Ajouter negative_prompt (peut ne pas être supporté par Nano Banana)
+      // 🚨 CRITICAL: Negative prompt for ETHICAL protection and QUALITY control
+      // ALWAYS include anti-darkening and skin tone protection
+      let negativePromptParts = [
+        // Anti-darkening (CRITICAL for all images)
+        "dark filter", "darkened image", "dimmed photo", "muddy shadows",
+        "over-darkened", "heavy vignette", "excessive shadow", "black crush",
+        "underexposed look", "moody dark filter", "cinematic dark grade",
+        // Skin tone protection (for portraits)
+        "lightened skin", "whitewashed", "darkened skin", "changed ethnicity",
+        "altered complexion", "skin tone modification", "colorism", "ethnic feature changes",
+        // Quality issues
+        "blurry", "low quality", "pixelated", "distorted", "artifacts", "noise"
+      ];
+
+      // Add mode-specific negative prompts
       if (strengthMultiplier > 1.2) {
-        input.negative_prompt = "subtle, minimal, barely noticeable, conservative, weak changes";
+        // INTENSE mode: avoid subtlety
+        negativePromptParts.push("subtle", "minimal", "barely noticeable", "conservative", "weak changes");
       } else if (strengthMultiplier < 0.9) {
-        input.negative_prompt = "dramatic, obvious, artificial, over-processed";
+        // SUBTLE mode: avoid overdoing
+        negativePromptParts.push("dramatic", "obvious", "artificial", "over-processed", "extreme changes");
       }
+
+      input.negative_prompt = negativePromptParts.join(", ");
+      console.log(`[aiClient] 🚨 Negative prompt applied (${negativePromptParts.length} restrictions)`);
 
       // Mode Img2Img: Ajouter l'image source si fournie
       if (imageBase64) {
