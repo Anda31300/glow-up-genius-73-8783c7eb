@@ -394,10 +394,39 @@ serve(async (req) => {
 
               console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Intensity=${enhancementMode || 'balanced'}, Rendering=${renderMode || 'faithful'}`);
 
+              // 🎯 CRITICAL: CHECK FRAMING CONSTRAINTS FIRST (must be applied BEFORE intensity/rendering)
+              let framingConstraintText = '';
+              if (subCategory) {
+                try {
+                  const framingConstraint = getFramingConstraint(subCategory);
+
+                  if (framingConstraint && framingConstraint.type !== 'none') {
+                    console.log(`[Variant ${variantIndex}] 🎯 PRIORITY: Applying FRAMING constraint FIRST for subcategory "${subCategory}": ${framingConstraint.type}`);
+
+                    framingConstraintText = `🚨 ABSOLUTE PRIORITY - FRAMING CONSTRAINT (subcategory: "${subCategory}") 🚨
+${framingConstraint.compositionRules}
+
+⚠️ CRITICAL RULES:
+- This framing constraint is MANDATORY and OVERRIDES all other instructions
+- NO transformation should violate this framing rule
+- Apply ALL enhancements WITHIN this framing constraint only
+- If intensity/rendering conflicts with framing, FRAMING WINS
+- Composition boundaries are NON-NEGOTIABLE
+
+`;
+                    console.log(`[Variant ${variantIndex}] ✅ PRIORITY Framing constraint applied FIRST: ${framingConstraint.compositionRules.substring(0, 60)}...`);
+                  } else {
+                    console.log(`[Variant ${variantIndex}] ℹ️ No specific framing constraint for subcategory "${subCategory}"`);
+                  }
+                } catch (err) {
+                  console.warn(`[Variant ${variantIndex}] ⚠️ Failed to apply framing constraint:`, err);
+                }
+              }
+
               if (currentStrategy.coherentPrompt) {
                 // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
                 console.log(`[Variant ${variantIndex}] ✅ Using coherentPrompt from Gemini (Plan C)`);
-                variantPrompt = `${intensityInstruction}\n\n${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
+                variantPrompt = `${framingConstraintText}${intensityInstruction}\n\n${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
                 console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt with modifiers preview:`, variantPrompt.substring(0, 200) + '...');
 
               } else {
@@ -425,7 +454,7 @@ serve(async (req) => {
                   language: language || 'fr'
                 });
 
-                variantPrompt = `${intensityInstruction}\n\n${renderingInstruction}\n\n${basePrompt}\n\n`;
+                variantPrompt = `${framingConstraintText}${intensityInstruction}\n\n${renderingInstruction}\n\n${basePrompt}\n\n`;
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
                 variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
@@ -505,27 +534,6 @@ serve(async (req) => {
                   console.log(`[Variant ${variantIndex}] 🧠 Applied CONTEXTUAL transformation for "${derivative}"`);
                   console.log(`[Variant ${variantIndex}] 📍 Context: ${imageContext.background} / ${imageContext.environment}`);
                   console.log(`[Variant ${variantIndex}] 🎯 Prompt preview:`, contextualPrompt.substring(0, 120) + '...');
-                }
-
-                // 🎯 APPLY SUBCATEGORY FRAMING CONSTRAINTS (Upper Body, Face, Full Body, etc.)
-                if (subCategory) {
-                  try {
-                    const framingConstraint = getFramingConstraint(subCategory);
-
-                    if (framingConstraint && framingConstraint.type !== 'none') {
-                      console.log(`[Variant ${variantIndex}] 🎯 Applying FRAMING constraint for subcategory "${subCategory}": ${framingConstraint.type}`);
-
-                      variantPrompt += `🎯 CRITICAL FRAMING CONSTRAINT (subcategory: "${subCategory}"):\n`;
-                      variantPrompt += `${framingConstraint.compositionRules}\n`;
-                      variantPrompt += `MANDATORY: This framing rule MUST be respected. Reject any composition that violates this constraint.\n\n`;
-
-                      console.log(`[Variant ${variantIndex}] ✅ Framing constraint applied: ${framingConstraint.compositionRules.substring(0, 60)}...`);
-                    } else {
-                      console.log(`[Variant ${variantIndex}] ℹ️ No specific framing constraint for subcategory "${subCategory}"`);
-                    }
-                  } catch (err) {
-                    console.warn(`[Variant ${variantIndex}] ⚠️ Failed to apply framing constraint:`, err);
-                  }
                 }
 
                 // 🎯 LEGACY SUPPORT: If strategy has old-style primary_focus parameters, add them too
