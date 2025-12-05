@@ -474,7 +474,7 @@ ${framingConstraint.compositionRules}
                     'background': `Transform background environment${derivatives?.[0] ? ` to match "${derivatives[0]}" context (e.g., vacation setting, professional studio, social atmosphere)` : ''}, create depth separation`,
                     'contrast': 'Enhance contrast for visual pop, deepen blacks, brighten highlights, improve tonal range',
                     'sharpness': 'Increase image sharpness and definition, enhance edge clarity, improve overall crispness',
-                    'composition': 'Optimize visual composition, improve framing, enhance subject prominence',
+                    'composition': `🚨 CRITICAL COMPOSITION FOCUS: ${framingConstraint && framingConstraint.type !== 'none' ? framingConstraint.compositionRules + ' - ' : ''}Optimize visual composition WITHIN the defined framing constraints, improve balance and subject prominence ONLY in the allowed area`,
                     'skin_smoothing': 'Natural skin refinement, preserve texture while smoothing imperfections',
                     'environment': `Transform the entire environment${derivatives?.[0] ? ` to "${derivatives[0]}" atmosphere` : ''}, create contextual setting`
                   };

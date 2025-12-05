@@ -782,14 +782,92 @@ TES 4 RECETTES DOIVENT TOUTES SE CONCENTRER PRINCIPALEMENT SUR "${subCategory}".
 Exemples d'adaptation au focus "${subCategory}" :
 ${(() => {
   const sub = subCategory.toLowerCase();
-  if (sub.includes('hair') || sub.includes('coiff')) {
-    return '- "Hair/Coiffure" → Recettes focalisées sur cheveux : texture cheveux, volume, brillance, définition';
+
+  // 🎯 CRITICAL: Framing-based subcategories (MUST include composition in technical_focus)
+  if (sub.includes('upper') && sub.includes('body') || sub.includes('haut') && sub.includes('corps')) {
+    return `- "Upper Body/Haut du corps" → 🚨 CRITICAL FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY or SECONDARY
+  * description MUST mention: "cadrage taille vers le haut" or "waist-up framing"
+  * Recipes focus on: upper body composition, shoulders, torso, facial features ONLY
+  * FORBIDDEN: Full body, legs, feet, full scene transformations`;
   } else if (sub.includes('face') || sub.includes('visage')) {
-    return '- "Face/Visage" → Recettes focalisées sur visage : peau, traits faciaux, regard, expression';
+    return `- "Face/Visage" → 🚨 CRITICAL FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY or SECONDARY
+  * description MUST mention: "cadrage serré visage" or "tight face framing"
+  * Recipes focus on: facial features, skin, eyes, expression ONLY
+  * FORBIDDEN: Body, clothing, background transformations`;
+  } else if (sub.includes('full') && sub.includes('body') || sub.includes('corps') && sub.includes('entier')) {
+    return `- "Full Body/Corps entier" → 🚨 CRITICAL FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY
+  * description MUST mention: "corps entier tête aux pieds" or "full body head to feet"
+  * Recipes focus on: complete figure, posture, full outfit
+  * FORBIDDEN: Cropped compositions, zoom on face/upper body only`;
+  } else if (sub.includes('full') && (sub.includes('image') || sub.includes('photo')) || sub.includes('photo') && sub.includes('complète') || sub.includes('image') && sub.includes('complète')) {
+    return `- "Full Image/Photo Complète" → 🚨 CRITICAL FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY
+  * description MUST mention: "préserver composition originale" or "maintain original framing"
+  * Recipes focus on: global balanced enhancement across entire scene
+  * FORBIDDEN: Any cropping, zooming, reframing, composition changes`;
   } else if (sub.includes('makeup') || sub.includes('maquillage')) {
-    return '- "Makeup/Maquillage" → Recettes focalisées sur maquillage : couleurs makeup, définition yeux/lèvres';
+    return `- "Makeup/Maquillage" → 🚨 FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as SECONDARY
+  * description MUST mention: "cadrage serré pour détails makeup" or "close framing for makeup details"
+  * Recipes focus on: face close-up, makeup colors, eye/lip definition
+  * FORBIDDEN: Body, outfit, background focus`;
+  } else if (sub.includes('hairstyle') || sub.includes('coiffure')) {
+    return `- "Hairstyle/Coiffure" → 🚨 FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as SECONDARY
+  * description MUST mention: "cadrage tête et épaules" or "head and shoulders framing"
+  * Recipes focus on: hair texture, volume, shine, style
+  * FORBIDDEN: Lower body, legs, full body focus`;
   } else if (sub.includes('outfit') || sub.includes('tenue')) {
-    return '- "Outfit/Tenue" → Recettes focalisées sur vêtements : texture tissu, couleurs vêtements, style';
+    return `- "Outfit/Tenue" → 🚨 FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as SECONDARY
+  * description MUST mention: "cadrage tenue visible" or "outfit visibility framing"
+  * Recipes focus on: clothing texture, colors, style
+  * FORBIDDEN: Face-only, extreme close-ups that hide outfit`;
+  } else if ((sub.includes('full') && sub.includes('outfit')) || (sub.includes('tenue') && sub.includes('complète')) || sub.includes('complete') && sub.includes('look')) {
+    return `- "Full Outfit/Tenue complète" → 🚨 CRITICAL FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY
+  * description MUST mention: "tenue complète visible" or "complete outfit visible"
+  * Recipes focus on: full outfit from top to bottom
+  * FORBIDDEN: Cropped outfit, partial clothing visibility`;
+  } else if (sub.includes('flat') && sub.includes('lay')) {
+    return `- "Flat Lay" → 🚨 CRITICAL FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY
+  * description MUST mention: "vue du dessus organisée" or "organized top-down view"
+  * Recipes focus on: flat-lay composition, item arrangement
+  * FORBIDDEN: Angled views, 3D perspectives`;
+  } else if (sub.includes('faces') && sub.includes('only') || sub.includes('visages') && sub.includes('uniquement')) {
+    return `- "Faces Only/Visages uniquement" → 🚨 CRITICAL FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY
+  * description MUST mention: "cadrage serré visages groupe" or "tight framing on group faces"
+  * Recipes focus on: multiple faces, group facial features
+  * FORBIDDEN: Full body, group body shots`;
+  } else if (sub.includes('plat') && sub.includes('complet') || sub.includes('full') && sub.includes('dish') || sub.includes('food') && sub.includes('styling')) {
+    return `- "Plat complet/Full Dish" → 🚨 FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY or SECONDARY
+  * description MUST mention: "plat entier visible" or "complete dish visible"
+  * Recipes focus on: full dish presentation, complete food styling
+  * FORBIDDEN: Extreme close-ups hiding full dish`;
+  } else if (sub.includes('gros') && sub.includes('plan') || sub.includes('close') && sub.includes('up')) {
+    return `- "Gros plan/Close-up" → 🚨 FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as SECONDARY
+  * description MUST mention: "cadrage serré détails" or "tight detail framing"
+  * Recipes focus on: textures, details, close-up elements
+  * FORBIDDEN: Wide shots, full scene visibility`;
+  } else if (sub.includes('produit') && sub.includes('complet') || sub.includes('full') && sub.includes('product')) {
+    return `- "Produit complet/Full Product" → 🚨 CRITICAL FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as PRIMARY
+  * description MUST mention: "produit entier visible" or "complete product visible"
+  * Recipes focus on: full product visibility, product clarity
+  * FORBIDDEN: Partial product shots, extreme close-ups`;
+  } else if (sub.includes('emballage') || sub.includes('packaging')) {
+    return `- "Emballage/Packaging" → 🚨 FRAMING CONSTRAINT 🚨
+  * technical_focus MUST include "composition" as SECONDARY
+  * description MUST mention: "packaging clairement visible" or "packaging clearly visible"
+  * Recipes focus on: packaging details, branding visibility
+  * FORBIDDEN: Hidden packaging, product-only focus`;
   } else if (sub.includes('background') || sub.includes('arrière') || sub.includes('environment')) {
     return '- "Background/Environment" → Recettes focalisées sur arrière-plan : transformation environnement, profondeur, ambiance';
   } else if (sub.includes('whole') || sub.includes('toute') || sub.includes('complete')) {
