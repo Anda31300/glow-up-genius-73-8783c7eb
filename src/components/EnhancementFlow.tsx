@@ -138,6 +138,7 @@ export const EnhancementFlow = ({
   const [preservationReducedOnce, setPreservationReducedOnce] = useState(false);
   const [isBreakthroughMode, setIsBreakthroughMode] = useState(false); // 🚀 Track breakthrough mode for scoring
   const [plateauCount, setPlateauCount] = useState(0); // Compteur de stagnation
+  const [highChangeBase, setHighChangeBase] = useState(false); // 🚀 Track high-change baseline
 
   // New states for enhancement mode system
   const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(() => {

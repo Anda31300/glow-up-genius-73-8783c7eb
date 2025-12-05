@@ -6,6 +6,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callGeminiImageGeneration } from "../_shared/aiClient.ts";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
+// 🔬 PHASE 2.1 & 2.2: Quality adaptation and safety guardrails
+import { estimateQualityHeuristic, applyQualityAdaptation } from "../_shared/qualityAdaptation.ts";
+import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 
 // SSE Helper: Format data for Server-Sent Events
 function formatSSE(data: any): string {
@@ -603,7 +606,7 @@ serve(async (req) => {
 
                 // 🎯 CRITICAL FIX: Get contextual weights for consistent scoring
                 const { getRenderIntensityWeights } = await import('../_shared/renderIntensityMatrix.ts');
-                const contextWeights = getRenderIntensityWeights({
+                let contextWeights = getRenderIntensityWeights({
                   category: category || 'photo',
                   subCategory: subCategory || 'portrait',
                   derivative: derivatives?.[0] || '',
@@ -611,7 +614,25 @@ serve(async (req) => {
                   intensityMode: enhancementMode || 'balanced'
                 });
 
-                console.log(`[Variant ${variantIndex}] ⚖️ Contextual weights:`, contextWeights);
+                console.log(`[Variant ${variantIndex}] ⚖️ Base contextual weights:`, contextWeights);
+
+                // 🔬 PHASE 2.2: Apply quality adaptation to weights
+                try {
+                  const base64Data = variantImageBase64.split(',')[1];
+                  const byteCharacters = atob(base64Data);
+                  const byteNumbers = new Array(byteCharacters.length);
+                  for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                  }
+                  const imageBuffer = new Uint8Array(byteNumbers);
+
+                  const qualityMetrics = await estimateQualityHeuristic(imageBuffer);
+                  contextWeights = applyQualityAdaptation(contextWeights, qualityMetrics);
+
+                  console.log(`[Variant ${variantIndex}] 🔬 Phase 2.2 - Quality adapted weights:`, contextWeights);
+                } catch (qualityError) {
+                  console.warn(`[Variant ${variantIndex}] ⚠️ Quality adaptation failed, using base weights:`, qualityError);
+                }
 
                 // 🎯 CRITICAL FIX: Use base64 for Gemini scoring (Gemini doesn't support URL fetching)
                 const rawScores = await scoreImageWithGemini(
@@ -622,19 +643,12 @@ serve(async (req) => {
                 );
 
                 // 🔥 APPLY CONTEXTUAL WEIGHTS (same as analyze-image for consistency)
-                variantScores = {
-                  theme_relevance: rawScores.theme_relevance,
-                  technical_quality: rawScores.technical_quality,
-                  aesthetic_appeal: rawScores.aesthetic_appeal,
-                  identity_preservation: rawScores.identity_preservation,
-                  final_score: Math.round(
-                    (rawScores.theme_relevance * contextWeights.theme +
-                     rawScores.technical_quality * contextWeights.technical +
-                     rawScores.aesthetic_appeal * contextWeights.aesthetic +
-                     rawScores.identity_preservation * contextWeights.preservation) * 100
-                  ) / 100,
-                  isEstimated: false
-                };
+                let finalScore = Math.round(
+                  (rawScores.theme_relevance * contextWeights.theme +
+                   rawScores.technical_quality * contextWeights.technical +
+                   rawScores.aesthetic_appeal * contextWeights.aesthetic +
+                   rawScores.identity_preservation * contextWeights.preservation) * 100
+                ) / 100;
 
                 console.log(`[Variant ${variantIndex}] 🎯 RAW scores (unweighted):`, {
                   theme: rawScores.theme_relevance.toFixed(1),
@@ -644,7 +658,72 @@ serve(async (req) => {
                   raw_average: rawScores.final_score.toFixed(1)
                 });
 
-                console.log(`[Variant ${variantIndex}] ⚖️ WEIGHTED final score:`, variantScores.final_score.toFixed(1));
+                console.log(`[Variant ${variantIndex}] ⚖️ WEIGHTED final score (before safety):`, finalScore.toFixed(1));
+
+                // 🔬 PHASE 2.1: Apply safety guardrails to detect over-processing
+                let safetyLevel = SafetyLevel.GREEN;
+                let safetyFlags: any = {};
+                try {
+                  // Convert variant image to buffer
+                  const variantBase64Data = variantImageBase64.split(',')[1];
+                  const variantBytes = atob(variantBase64Data);
+                  const variantByteNumbers = new Array(variantBytes.length);
+                  for (let i = 0; i < variantBytes.length; i++) {
+                    variantByteNumbers[i] = variantBytes.charCodeAt(i);
+                  }
+                  const variantBuffer = new Uint8Array(variantByteNumbers);
+
+                  // Convert original image to buffer
+                  const originalBase64 = imageBase64.startsWith('data:') ? imageBase64.split(',')[1] : imageBase64;
+                  const originalBytes = atob(originalBase64);
+                  const originalByteNumbers = new Array(originalBytes.length);
+                  for (let i = 0; i < originalBytes.length; i++) {
+                    originalByteNumbers[i] = originalBytes.charCodeAt(i);
+                  }
+                  const originalBuffer = new Uint8Array(originalByteNumbers);
+
+                  const safetyResult = await applySafetyGuardrails(variantBuffer, originalBuffer);
+                  safetyLevel = safetyResult.safetyLevel;
+                  safetyFlags = safetyResult.flags;
+
+                  if (safetyResult.safetyLevel === SafetyLevel.RED) {
+                    console.error(`[Variant ${variantIndex}] 🚨 Phase 2.1 - REJECTED (over-processing): ${safetyResult.recommendation}`);
+                    // Skip this variant completely
+                    controller.enqueue(
+                      new TextEncoder().encode(
+                        formatSSE({
+                          type: 'variant_rejected',
+                          index: variantIndex,
+                          reason: 'over-processing',
+                          severity: safetyResult.severity,
+                          recommendation: safetyResult.recommendation
+                        })
+                      )
+                    );
+                    continue; // Skip to next variant
+                  } else if (safetyResult.safetyLevel === SafetyLevel.YELLOW) {
+                    const penalty = getSafetyPenaltyMultiplier(safetyResult.safetyLevel, safetyResult.severity);
+                    finalScore *= penalty;
+                    console.warn(`[Variant ${variantIndex}] ⚠️ Phase 2.1 - PENALIZED (borderline): Score ${finalScore.toFixed(1)} (penalty: ${(penalty * 100).toFixed(0)}%)`);
+                  } else {
+                    console.log(`[Variant ${variantIndex}] ✅ Phase 2.1 - SAFE (no over-processing detected)`);
+                  }
+                } catch (safetyError) {
+                  console.warn(`[Variant ${variantIndex}] ⚠️ Safety guardrails failed, proceeding without checks:`, safetyError);
+                }
+
+                variantScores = {
+                  theme_relevance: rawScores.theme_relevance,
+                  technical_quality: rawScores.technical_quality,
+                  aesthetic_appeal: rawScores.aesthetic_appeal,
+                  identity_preservation: rawScores.identity_preservation,
+                  final_score: finalScore,
+                  isEstimated: false,
+                  safetyLevel: safetyLevel,
+                  safetyFlags: safetyFlags
+                };
+
+                console.log(`[Variant ${variantIndex}] ⚖️ FINAL score (after safety):`, variantScores.final_score.toFixed(1));
 
                 const scoringDuration = Date.now() - scoringStartTime;
                 totalScoringTime += scoringDuration;
