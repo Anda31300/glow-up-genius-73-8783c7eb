@@ -9,6 +9,8 @@ import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 // 🔬 PHASE 2.1 & 2.2: Quality adaptation and safety guardrails
 import { estimateQualityHeuristic, applyQualityAdaptation } from "../_shared/qualityAdaptation.ts";
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
+// 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
+import { generateContextualDerivativePrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 
 // SSE Helper: Format data for Server-Sent Events
 function formatSSE(data: any): string {
@@ -455,59 +457,49 @@ serve(async (req) => {
                   variantPrompt += '\n';
                 }
 
-                // 🎯 DERIVATIVE-SPECIFIC TRANSFORMATIONS
+                // 🧠 DERIVATIVE-SPECIFIC TRANSFORMATIONS (INTELLIGENT CONTEXTUAL SYSTEM)
                 const derivative = derivatives?.[0] || '';
                 if (derivative && recipeTechnicalFocus.some((f: string) => f.includes('background') || f.includes('environment'))) {
                   const currentMode = enhancementMode || 'balanced';
-                  const derivativeMandates: { [key: string]: { [key: string]: string } } = {
-                    'vacation': {
-                      'subtle': '🌿 Add subtle vacation atmosphere: gentle warm tones, slight bokeh background hints',
-                      'balanced': '🏖️ TRANSFORM BACKGROUND to vacation setting: beach, tropical, or travel scenery with clear environmental change',
-                      'intense': '🌴 DRAMATICALLY TRANSFORM to vibrant vacation paradise: lush tropical background, vivid colors, complete environmental transformation'
-                    },
-                    'vacances': {
-                      'subtle': '🌿 Ajouter une subtile atmosphère de vacances: tons chauds légers',
-                      'balanced': '🏖️ TRANSFORMER L\'ARRIÈRE-PLAN en décor de vacances: plage, tropical, ou paysage de voyage',
-                      'intense': '🌴 TRANSFORMATION DRAMATIQUE en paradis de vacances: arrière-plan tropical luxuriant, couleurs vives'
-                    },
-                    'professional': {
-                      'subtle': '💼 Add subtle professional polish: clean background, refined presentation',
-                      'balanced': '🏢 TRANSFORM BACKGROUND to professional setting: office, studio, or corporate environment',
-                      'intense': '✨ DRAMATIC PROFESSIONAL TRANSFORMATION: high-end studio backdrop, executive presence, premium corporate setting'
-                    },
-                    'linkedin': {
-                      'subtle': '💼 Add LinkedIn-ready refinement: subtle professionalism',
-                      'balanced': '🏢 TRANSFORM to LinkedIn-optimized setting: professional background, corporate-ready',
-                      'intense': '✨ PREMIUM LINKEDIN TRANSFORMATION: executive studio backdrop, high-impact professional presence'
-                    },
-                    'dating': {
-                      'subtle': '😊 Add approachable warmth: soft lighting, friendly atmosphere',
-                      'balanced': '💕 ENHANCE for dating appeal: attractive lighting, engaging background, warm inviting setting',
-                      'intense': '✨ MAXIMUM DATING APPEAL: stunning background, flattering lighting, highly attractive presentation'
-                    }
-                  };
 
-                  // Find matching derivative mandate
-                  let mandate = '';
-                  for (const [key, modes] of Object.entries(derivativeMandates)) {
-                    if (derivative.toLowerCase().includes(key)) {
-                      mandate = modes[currentMode];
-                      break;
-                    }
-                  }
+                  // 🔍 Extract image context (background type, environment, etc.)
+                  // TODO: For production, implement Gemini Vision analysis for precise context
+                  // For now, use heuristic extraction
+                  let imageContext: ImageContext;
+                  try {
+                    // Quick heuristic context extraction
+                    // In production, this should call Gemini Vision for accurate analysis
+                    const recipeBg = recipeTechnicalFocus.find((f: string) => f.includes('background'));
+                    const guessedBg = recipeBg ? recipeBg.toLowerCase() : 'neutral';
 
-                  if (mandate) {
-                    variantPrompt += `${mandate}\n\n`;
-                    console.log(`[Variant ${variantIndex}] 🎯 Applied derivative-specific transformation for "${derivative}"`);
-                  } else {
-                    // Generic transformation mandate
-                    const genericMandates: { [key: string]: string } = {
-                      'subtle': '🌿 TRANSFORMATION GUIDELINE: Make GENTLE changes to match the context. Keep it subtle and natural.',
-                      'balanced': `🔥 TRANSFORMATION MANDATE: Make VISIBLE and NOTICEABLE changes to create "${derivative}" atmosphere.`,
-                      'intense': `💥 TRANSFORMATION MANDATE: Make DRAMATIC and BOLD changes to fully embody "${derivative}" context. COMPLETELY transform the setting!`
+                    imageContext = {
+                      background: guessedBg.includes('mountain') || guessedBg.includes('snow') ? 'mountain' :
+                                  guessedBg.includes('beach') || guessedBg.includes('ocean') ? 'beach' :
+                                  guessedBg.includes('city') || guessedBg.includes('urban') ? 'urban' :
+                                  guessedBg.includes('forest') || guessedBg.includes('nature') ? 'forest' :
+                                  guessedBg.includes('indoor') || guessedBg.includes('room') ? 'indoor' :
+                                  'neutral',
+                      environment: 'casual',
+                      lighting: 'natural',
+                      setting: guessedBg.includes('outdoor') ? 'outdoor' : 'indoor'
                     };
-                    variantPrompt += `${genericMandates[currentMode]}\n\n`;
+                  } catch (err) {
+                    console.warn(`[Variant ${variantIndex}] ⚠️ Context extraction failed, using neutral:`, err);
+                    imageContext = { background: 'neutral', environment: 'casual', lighting: 'natural', setting: 'unknown' };
                   }
+
+                  // 🧠 Generate INTELLIGENT contextual prompt
+                  const contextualPrompt = generateContextualDerivativePrompt({
+                    derivative,
+                    intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
+                    renderMode: renderMode === 'creative' ? 'creative' : 'faithful',
+                    category: category || 'photo',
+                    imageContext
+                  });
+
+                  variantPrompt += `${contextualPrompt}\n\n`;
+                  console.log(`[Variant ${variantIndex}] 🧠 Applied CONTEXTUAL transformation for "${derivative}" (context: ${imageContext.background})`);
+                  console.log(`[Variant ${variantIndex}] 🎯 Prompt preview:`, contextualPrompt.substring(0, 100) + '...');
                 }
 
                 // 🎯 LEGACY SUPPORT: If strategy has old-style primary_focus parameters, add them too
