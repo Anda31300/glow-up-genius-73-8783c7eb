@@ -459,16 +459,21 @@ serve(async (req) => {
 
                 // 🧠 DERIVATIVE-SPECIFIC TRANSFORMATIONS (INTELLIGENT CONTEXTUAL SYSTEM)
                 const derivative = derivatives?.[0] || '';
-                if (derivative && recipeTechnicalFocus.some((f: string) => f.includes('background') || f.includes('environment'))) {
+                // ✅ CORRECTION: Apply contextual system for ALL derivatives, not just background-focused ones
+                if (derivative) {
                   const currentMode = enhancementMode || 'balanced';
 
-                  // 🔍 Extract image context (background type, environment, etc.)
-                  // TODO: For production, implement Gemini Vision analysis for precise context
-                  // For now, use heuristic extraction
+                  // 🔍 Extract REAL image context using Gemini Vision
+                  console.log(`[Variant ${variantIndex}] 🔍 Extracting image context with Gemini Vision...`);
                   let imageContext: ImageContext;
                   try {
-                    // Quick heuristic context extraction
-                    // In production, this should call Gemini Vision for accurate analysis
+                    // 🎯 PRODUCTION: Use Gemini Vision for PRECISE context analysis
+                    imageContext = await extractImageContext(imageDataUrl, category || 'photo');
+                    console.log(`[Variant ${variantIndex}] ✅ Gemini Vision extracted context:`, imageContext);
+                  } catch (err) {
+                    console.warn(`[Variant ${variantIndex}] ⚠️ Gemini Vision extraction failed, using heuristic fallback:`, err);
+
+                    // Fallback heuristique si Gemini échoue
                     const recipeBg = recipeTechnicalFocus.find((f: string) => f.includes('background'));
                     const guessedBg = recipeBg ? recipeBg.toLowerCase() : 'neutral';
 
@@ -483,9 +488,6 @@ serve(async (req) => {
                       lighting: 'natural',
                       setting: guessedBg.includes('outdoor') ? 'outdoor' : 'indoor'
                     };
-                  } catch (err) {
-                    console.warn(`[Variant ${variantIndex}] ⚠️ Context extraction failed, using neutral:`, err);
-                    imageContext = { background: 'neutral', environment: 'casual', lighting: 'natural', setting: 'unknown' };
                   }
 
                   // 🧠 Generate INTELLIGENT contextual prompt
@@ -498,8 +500,9 @@ serve(async (req) => {
                   });
 
                   variantPrompt += `${contextualPrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🧠 Applied CONTEXTUAL transformation for "${derivative}" (context: ${imageContext.background})`);
-                  console.log(`[Variant ${variantIndex}] 🎯 Prompt preview:`, contextualPrompt.substring(0, 100) + '...');
+                  console.log(`[Variant ${variantIndex}] 🧠 Applied CONTEXTUAL transformation for "${derivative}"`);
+                  console.log(`[Variant ${variantIndex}] 📍 Context: ${imageContext.background} / ${imageContext.environment}`);
+                  console.log(`[Variant ${variantIndex}] 🎯 Prompt preview:`, contextualPrompt.substring(0, 120) + '...');
                 }
 
                 // 🎯 LEGACY SUPPORT: If strategy has old-style primary_focus parameters, add them too

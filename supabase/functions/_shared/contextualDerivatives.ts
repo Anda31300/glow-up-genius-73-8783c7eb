@@ -492,19 +492,102 @@ function generateGenericDerivativePrompt(derivative: string, intensityMode: stri
 }
 
 /**
- * 🔍 HELPER: Analyze image context from base64
+ * 🔍 HELPER: Analyze image context from base64 using Gemini Vision
  *
- * Cette fonction fait une analyse rapide de l'image pour extraire le contexte.
- * Dans une implémentation production, utiliser Gemini Vision pour précision maximale.
+ * Analyse RÉELLE de l'image via Gemini Vision pour extraction précise du contexte.
  */
-export async function extractImageContext(imageBase64: string): Promise<ImageContext> {
-  // TODO: Implémenter appel Gemini Vision pour analyse contextuelle précise
-  // Pour l'instant, retour contexte neutre par défaut
+export async function extractImageContext(
+  imageBase64: string,
+  category: string = 'photo'
+): Promise<ImageContext> {
+  try {
+    // Import scoreImageWithGemini (reuse existing Gemini client)
+    const { scoreImageWithGemini } = await import('./aiClient.ts');
 
-  return {
-    background: 'neutral',
-    environment: 'casual',
-    lighting: 'natural',
-    setting: 'unknown'
-  };
+    // 🎯 Prompt spécifique pour analyse contextuelle
+    const analysisPrompt = `Analyze the BACKGROUND and ENVIRONMENT of this image and describe:
+
+1. BACKGROUND TYPE (choose ONE):
+   - mountain (if snowy peaks, alpine, ski resort visible)
+   - beach (if ocean, sand, seaside visible)
+   - urban (if city, buildings, streets visible)
+   - forest (if trees, woods, nature visible)
+   - indoor (if inside room, house, building)
+   - studio (if plain backdrop, neutral background)
+   - neutral (if plain/white/simple background)
+
+2. ENVIRONMENT (choose ONE):
+   - natural (outdoor nature setting)
+   - urban (city/street setting)
+   - professional (office/studio setting)
+   - casual (home/everyday setting)
+   - domestic (home interior)
+
+3. LIGHTING (choose ONE):
+   - natural (daylight, outdoor light)
+   - artificial (indoor lights, studio lights)
+   - mixed (combination)
+   - golden_hour (warm sunset/sunrise light)
+   - overcast (cloudy, diffused light)
+
+4. SETTING (choose ONE):
+   - outdoor
+   - indoor
+   - studio
+   - mixed
+
+IMPORTANT: Focus ONLY on the BACKGROUND and ENVIRONMENT, not the subject.
+
+Respond EXACTLY in this JSON format (no additional text):
+{
+  "background": "mountain",
+  "environment": "natural",
+  "lighting": "natural",
+  "setting": "outdoor"
+}`;
+
+    // Call Gemini Vision with analysis prompt
+    const result = await scoreImageWithGemini(imageBase64, category, analysisPrompt);
+
+    // Gemini returns result with potential analysis field
+    let contextData: any;
+
+    // Try to parse JSON from result
+    if (typeof result === 'string') {
+      // Extract JSON from string (Gemini might add extra text)
+      const jsonMatch = result.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        contextData = JSON.parse(jsonMatch[0]);
+      } else {
+        throw new Error('No JSON found in Gemini response');
+      }
+    } else if (result && typeof result === 'object') {
+      contextData = result;
+    } else {
+      throw new Error('Invalid Gemini response format');
+    }
+
+    // Validate and return context
+    const context: ImageContext = {
+      background: contextData.background || 'neutral',
+      environment: contextData.environment || 'casual',
+      lighting: contextData.lighting || 'natural',
+      setting: contextData.setting || 'unknown'
+    };
+
+    console.log('[ContextualDerivatives] 🔍 Gemini Vision context extracted:', context);
+
+    return context;
+
+  } catch (error) {
+    console.warn('[ContextualDerivatives] ⚠️ Gemini Vision analysis failed, using neutral fallback:', error);
+
+    // Fallback: neutral context
+    return {
+      background: 'neutral',
+      environment: 'casual',
+      lighting: 'natural',
+      setting: 'unknown'
+    };
+  }
 }
