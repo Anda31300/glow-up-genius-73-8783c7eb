@@ -11,6 +11,8 @@ import { estimateQualityHeuristic, applyQualityAdaptation } from "../_shared/qua
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
 import { generateContextualDerivativePrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
+// 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
+import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 
 // SSE Helper: Format data for Server-Sent Events
 function formatSSE(data: any): string {
@@ -503,6 +505,27 @@ serve(async (req) => {
                   console.log(`[Variant ${variantIndex}] 🧠 Applied CONTEXTUAL transformation for "${derivative}"`);
                   console.log(`[Variant ${variantIndex}] 📍 Context: ${imageContext.background} / ${imageContext.environment}`);
                   console.log(`[Variant ${variantIndex}] 🎯 Prompt preview:`, contextualPrompt.substring(0, 120) + '...');
+                }
+
+                // 🎯 APPLY SUBCATEGORY FRAMING CONSTRAINTS (Upper Body, Face, Full Body, etc.)
+                if (subCategory) {
+                  try {
+                    const framingConstraint = getFramingConstraint(subCategory);
+
+                    if (framingConstraint && framingConstraint.type !== 'none') {
+                      console.log(`[Variant ${variantIndex}] 🎯 Applying FRAMING constraint for subcategory "${subCategory}": ${framingConstraint.type}`);
+
+                      variantPrompt += `🎯 CRITICAL FRAMING CONSTRAINT (subcategory: "${subCategory}"):\n`;
+                      variantPrompt += `${framingConstraint.compositionRules}\n`;
+                      variantPrompt += `MANDATORY: This framing rule MUST be respected. Reject any composition that violates this constraint.\n\n`;
+
+                      console.log(`[Variant ${variantIndex}] ✅ Framing constraint applied: ${framingConstraint.compositionRules.substring(0, 60)}...`);
+                    } else {
+                      console.log(`[Variant ${variantIndex}] ℹ️ No specific framing constraint for subcategory "${subCategory}"`);
+                    }
+                  } catch (err) {
+                    console.warn(`[Variant ${variantIndex}] ⚠️ Failed to apply framing constraint:`, err);
+                  }
                 }
 
                 // 🎯 LEGACY SUPPORT: If strategy has old-style primary_focus parameters, add them too
