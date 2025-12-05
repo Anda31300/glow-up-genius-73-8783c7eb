@@ -2473,22 +2473,40 @@ export const EnhancementFlow = ({
               
               {/* Boutons d'action */}
               {canContinue && (
-                <Button
-                  onClick={() => generateEnhancements()}
-                  disabled={enhancing}
-                  className="w-full gradient-hero text-white"
-                >
-                  {enhancing ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                      {t('enhancement.generating')}
-                    </>
-                  ) : (
-                    `${t('enhancement.continueButton')} (${iterationCount}/${MAX_ITERATIONS})`
+                <div className="space-y-2">
+                  {enhancedImages.length > 0 && !selectedImage && (
+                    <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                      <p className="text-sm text-yellow-800 dark:text-yellow-200 text-center">
+                        {language === 'fr'
+                          ? '⚠️ Veuillez sélectionner une variante dans l\'onglet "🪄 4 Variantes" pour continuer'
+                          : '⚠️ Please select a variant in the "🪄 4 Variants" tab to continue'}
+                      </p>
+                    </div>
                   )}
-                </Button>
+                  <Button
+                    onClick={() => generateEnhancements()}
+                    disabled={enhancing || (enhancedImages.length > 0 && !selectedImage)}
+                    className="w-full gradient-hero text-white"
+                    title={
+                      enhancedImages.length > 0 && !selectedImage
+                        ? (language === 'fr'
+                            ? 'Veuillez sélectionner une variante pour continuer'
+                            : 'Please select a variant to continue')
+                        : ''
+                    }
+                  >
+                    {enhancing ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        {t('enhancement.generating')}
+                      </>
+                    ) : (
+                      `${t('enhancement.continueButton')} (${iterationCount}/${MAX_ITERATIONS})`
+                    )}
+                  </Button>
+                </div>
               )}
-              
+
               <Button
                 onClick={validateImage}
                 variant="outline"
