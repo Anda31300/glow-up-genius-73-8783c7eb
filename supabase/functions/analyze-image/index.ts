@@ -348,6 +348,14 @@ function normalizeStrategies(
     console.log('[normalizeStrategies] ✅ Using "recipes" array from Gemini:', rawResult.recipes.length);
 
     return rawResult.recipes.map((recipe: any, index: number) => {
+      // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier for Nano Banana
+      const strengthMap: { [key: string]: number } = {
+        subtle: 0.7,    // 70% intensity → subtle refinements
+        balanced: 1.0,  // 100% intensity → moderate changes
+        intense: 1.5    // 150% intensity → dramatic transformations
+      };
+      const calculatedStrength = strengthMap[intensityMode] || 1.0;
+
       const normalized = {
         name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // ✅ PRIMARY: strategy.name
         label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // 🔄 DEPRECATED: kept for backward compatibility
@@ -359,9 +367,12 @@ function normalizeStrategies(
         intensityMode: intensityMode, // 🎯 PLAN A FIX: Use user's chosen mode
         parameters: {
           technical_focus: recipe.technical_focus || [],
+          strength_multiplier: calculatedStrength, // 🎯 CRITICAL FIX: Connect intensityMode to Nano Banana
           ...(recipe.parameters || {})
         }
       };
+
+      console.log(`[normalizeStrategies] 🎚️ Recipe ${index + 1}: intensityMode="${intensityMode}" → strength_multiplier=${calculatedStrength}`);
 
       console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
         name: normalized.name,
@@ -376,6 +387,14 @@ function normalizeStrategies(
   if (Array.isArray(rawResult.advice_combinations) && rawResult.advice_combinations.length > 0) {
     console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Gemini:', rawResult.advice_combinations.length);
 
+    // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier for Nano Banana
+    const strengthMap: { [key: string]: number } = {
+      subtle: 0.7,
+      balanced: 1.0,
+      intense: 1.5
+    };
+    const calculatedStrength = strengthMap[intensityMode] || 1.0;
+
     return rawResult.advice_combinations.map((combo: any, index: number) => ({
       name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // ✅ PRIMARY
       label: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // 🔄 DEPRECATED
@@ -385,7 +404,10 @@ function normalizeStrategies(
       priorityWeight: combo.priorityWeight || combo.priority || 0.5,
       intensity: combo.intensity || 'balanced',
       intensityMode: intensityMode, // 🎯 PLAN A FIX: Use user's chosen mode
-      parameters: combo.parameters || {}
+      parameters: {
+        ...combo.parameters,
+        strength_multiplier: calculatedStrength // 🎯 CRITICAL FIX: Connect intensityMode to Nano Banana
+      }
     }));
   }
 
