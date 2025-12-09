@@ -267,7 +267,11 @@ export const EnhancementFlow = ({
           improvementApproach: combo.description || 'Stratégie d\'amélioration',
           combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
           coherentPrompt: combo.description || '',
-          parameters: combo.parameters || null // Parameters include technical_focus, specific_directives, etc.
+          // 🎨 CRITICAL FIX: Preserve strength_multiplier from analyze-image
+          parameters: {
+            ...(combo.parameters || {}),
+            strength_multiplier: combo.parameters?.strength_multiplier || combo.strength_multiplier || 1.0
+          }
         }));
         setCurrentStrategies(mappedStrategies);
       }

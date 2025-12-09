@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRenderIntensityWeights } from "../_shared/renderIntensityMatrix.ts";
+import { estimateQualityHeuristic, applyQualityAdaptation } from "../_shared/qualityAdaptation.ts";
 
 // ========================================
 // CORS HEADERS (PRIORITY)
@@ -143,7 +144,10 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     suggestedMode: rawResult.suggested_mode || rawResult.suggestedMode || 'balanced',
     confidence: rawResult.confidence || null,
     reasoning: rawResult.reasoning || null,
-    visualQualityScore: rawResult.visual_quality_score || rawResult.visualQualityScore || null
+    visualQualityScore: rawResult.visual_quality_score || rawResult.visualQualityScore || null,
+    // 🎨 CRITICAL FIX: Transfer skin tone data from Gemini response
+    detected_skin_tone: rawResult.detected_skin_tone || null,
+    lighting_conditions: rawResult.lighting_conditions || null
   };
 }
 
@@ -647,8 +651,24 @@ serve(async (req) => {
       }
     }
 
-    // Build prompt
-    const weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced');
+    // 🔬 PLAN B.1: QUALITY ADAPTATION - Adjust weights based on detected image quality
+    console.log('[Quality] 📊 Estimating image quality...');
+    const imageBuffer = Uint8Array.from(atob(imageBase64), c => c.charCodeAt(0));
+    const qualityMetrics = await estimateQualityHeuristic(imageBuffer);
+    console.log(`[Quality] ✅ Quality detected: ${qualityMetrics.level} (score: ${(qualityMetrics.compositeScore*100).toFixed(0)}%)`);
+
+    // Build prompt - Get base weights then adapt for quality
+    let weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced');
+    console.log('[Quality] 📐 Base weights:', {
+      preservation: `${(weights.preservation*100).toFixed(0)}%`,
+      aesthetic: `${(weights.aesthetic*100).toFixed(0)}%`,
+      technical: `${(weights.technical*100).toFixed(0)}%`,
+      theme: `${(weights.theme*100).toFixed(0)}%`
+    });
+
+    // Apply quality adaptation
+    weights = applyQualityAdaptation(weights, qualityMetrics);
+
     const userLanguage = language || 'fr'; // Default to French
 
     // 🎯 CRITICAL: If mode is 'auto', use balanced as default for prompt (Gemini will choose final mode)

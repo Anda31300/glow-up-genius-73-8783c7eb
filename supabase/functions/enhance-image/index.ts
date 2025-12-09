@@ -347,88 +347,125 @@ serve(async (req) => {
               // 🎯 CRITICAL FIX: Use coherentPrompt from Gemini (Plan C) if available
               let variantPrompt: string;
 
-              // 🔥 INTENSITY MODIFIERS: Explicit instructions for Nano Banana (no technical params available)
-              const intensityModifiers: { [key: string]: string } = {
-                'subtle': `🎯 INTENSITY CONSTRAINT (SUBTLE MODE):
-- Make MINIMAL changes (10-20% visual transformation)
-- PRESERVE 90% of the original appearance
-- Subtle refinements and gentle enhancements ONLY
-- Changes should be barely noticeable at first glance
-- Priority: Natural preservation over dramatic improvements`,
-
-                'balanced': `🎯 INTENSITY GUIDELINE (BALANCED MODE):
-- Make MODERATE changes (30-50% visual transformation)
-- Balance preservation with visible improvements
-- Noticeable but natural-looking enhancements
-- Maintain recognizability while showing clear upgrades
-- Priority: Harmonious blend of preservation and enhancement`,
-
-                'intense': `🎯 INTENSITY MANDATE (INTENSE MODE):
-- Make DRAMATIC changes (60-80% visual transformation)
-- BOLD and CLEARLY VISIBLE transformations required
-- Significant creative improvements encouraged
-- Push the boundaries while preserving core identity
-- Priority: Maximum impact and visible upgrade
-- If background/environment: COMPLETELY TRANSFORM the setting`
-              };
-
               // 🎨 RENDERING MODE MODIFIERS: Faithful (conservative) vs Creative (artistic)
+              // Note: Intensity control is now handled via strength_multiplier in aiClient (cleaner)
               const renderingModeModifiers: { [key: string]: string } = {
-                'faithful': `🛡️ RENDERING STYLE (FAITHFUL MODE):
-- PRESERVE the original character and feel
-- Conservative enhancements that respect the source
-- Maintain the authentic look and atmosphere
-- Natural, realistic improvements only
-- Subject identity is SACRED - no artistic reinterpretation
-- Stay true to the original composition and mood`,
+                'faithful': `🛡️ RENDERING STYLE (FAITHFUL MODE) - PLAN C.1 REINFORCED:
 
-                'creative': `🎨 RENDERING STYLE (CREATIVE MODE):
-- ARTISTIC FREEDOM encouraged
-- Bold creative transformations allowed
-- Can reinterpret mood, atmosphere, and style
-- Explore creative alternatives and variations
-- Push aesthetic boundaries while keeping subject recognizable
-- Prioritize visual impact over strict preservation
+🎯 PRIMARY OBJECTIVE: MAXIMUM PRESERVATION
+Your #1 priority is preserving the original image's identity, character, and authenticity.
 
-🎨 CREATIVE FREEDOM MANDATE (ADVANCED INSTRUCTIONS):
+✅ PRESERVATION PRINCIPLES (SACRED RULES):
+- Subject identity is ABSOLUTELY SACRED - zero tolerance for changes to facial features, body proportions, or recognizability
+- Original composition MUST be respected - no cropping, reframing, or perspective changes
+- Authentic atmosphere and mood MUST be maintained - if it's casual, keep it casual; if it's formal, keep it formal
+- Natural color palette preservation - enhance existing colors, NEVER introduce foreign color schemes
+- Lighting direction and quality - work WITH the original lighting, don't replace it
+- Environmental context - if indoor, stay indoor; if outdoor, respect the setting type
+- Texture and detail authenticity - reveal what's there, don't fabricate what isn't
 
-You have CREATIVE FREEDOM to make bold transformations, BUT with quality guidelines:
+🔒 CONSERVATIVE ENHANCEMENT ONLY:
+- Make the image "more itself" rather than "something different"
+- Think: "How can I make this photo look like a better capture of the same moment?"
+- Every change should be REVERSIBLE in feel (user should recognize it instantly)
+- Technical corrections only: exposure, white balance, sharpness, noise reduction
+- Subtle beautification: gentle skin smoothing (preserve texture), natural color correction
+- "Before/After" should feel like same photo, just professionally processed
 
-❌ FORBIDDEN CREATIVE CHOICES (these are NOT creative, they are lazy filters):
-- Generic dark filters (moody, cinematic dark, heavy vignette)
-- Over-darkening the image or subject (this hides details, not enhances them)
-- Crushing blacks or losing shadow details
-- Applying LUTs that darken mid-tones${analysisData?.detected_skin_tone ? ` (${analysisData.detected_skin_tone} skin tones)` : ' (skin tones)'}
+❌ STRICTLY FORBIDDEN IN FAITHFUL MODE:
+- Artistic reinterpretation or creative license
+- Background replacement or dramatic transformation
+- Mood alterations (don't make sunny photo moody, or moody photo bright)
+- Heavy color grading or stylistic filters
+- Compositional changes or creative crops
+- Adding elements not present in original
+- Fashion/editorial style transformations
+
+🎯 TECHNICAL FOCUS (Faithful Priority Order):
+1. Identity Preservation (50% weight) - Most important metric
+2. Technical Quality (30% weight) - Fix flaws without changing character
+3. Aesthetic Appeal (15% weight) - Gentle beautification only
+4. Theme Relevance (5% weight) - Respect original context
+
+📏 QUALITY THRESHOLD:
+- Better to under-enhance than over-process
+- When in doubt, be MORE conservative
+- User should think: "This looks like my photo, but professionally shot"
+- User should NOT think: "This looks edited" or "This isn't me anymore"
+
+✨ FAITHFUL MODE MANTRA:
+"Respect the source. Enhance what exists. Preserve identity above all."`,
+
+                'creative': `🎨 RENDERING STYLE (CREATIVE MODE) - PLAN C.2 REINFORCED:
+
+🎯 PRIMARY OBJECTIVE: MAXIMUM AESTHETIC IMPACT
+Your #1 priority is creating a visually stunning, professional-grade transformation.
+
+🚀 CREATIVE FREEDOM PRINCIPLES (ENCOURAGED):
+- BOLD transformations are expected and desired
+- Push aesthetic boundaries - user wants to be IMPRESSED
+- Artistic reinterpretation is ALLOWED (while keeping subject recognizable)
+- Professional magazine/editorial quality is the baseline
+- Visual WOW factor is more important than strict preservation
+- Think: "How would a professional photographer/editor elevate this?"
+
+✅ ENCOURAGED CREATIVE CHOICES (Professional-Grade):
+- Bold lighting transformations: Studio quality, dramatic lighting setups, professional grade
+- Creative color grading: Rich, vibrant, saturated colors with cinematic quality (AVOID dark/muddy)
+- Artistic background transformations: Match derivative context with creative flair
+- Atmospheric enhancements: Golden hour magic, studio lighting, dynamic environments
+- Compositional improvements: Enhanced depth, focus, visual hierarchy
+- Professional skin retouching: Magazine-quality skin (preserve tone, enhance texture)
+- Dynamic contrast: Vibrant separation between elements (via saturation, NOT darkness)
+- Editorial-style enhancements: Fashion photography, portrait studio, commercial quality
+
+🎨 CREATIVE INTENSITY GUIDELINES:
+- Changes should be OBVIOUS and IMPRESSIVE (+35-50% more impact than baseline)
+- Create "magazine cover" quality transformations
+- User should think: "WOW! This is professional-grade enhancement!"
+- Every aspect should feel elevated: lighting, colors, composition, overall polish
+- When choosing between "good" and "exceptional" → ALWAYS choose EXCEPTIONAL
+
+❌ FORBIDDEN CREATIVE CHOICES (These are lazy, not creative):
+- Generic dark filters (moody, heavy vignette, crushed blacks) - these HIDE quality, not enhance it
+- Over-darkening subject or mid-tones (especially ${analysisData?.detected_skin_tone ? `${analysisData.detected_skin_tone} skin` : 'skin tones'})
 - Instagram-style filters that prioritize "mood" over quality
-- Desaturation or "faded" looks that reduce vibrancy
-- Generic vintage effects (sepia, grain, faded colors) unless specifically requested
+- Desaturation or "faded" vintage looks (reduce vibrancy)
+- Generic vintage effects (sepia, grain) unless explicitly part of derivative
+- Losing detail in shadows or highlights
+- Muddy or murky color palettes
 
-✅ ENCOURAGED CREATIVE CHOICES (professional-grade transformations):
-- Bold lighting enhancements (BRIGHTER, more vibrant, professional studio quality)
-- Creative color grading (vibrant, saturated, rich colors, BUT NOT dark/muddy)
-- Artistic background transformations (matching derivative context)
-- Enhanced depth and separation (via saturation and contrast, NOT darkness)
-- Professional-grade improvements (magazine quality, editorial style)
-- Dramatic improvements through QUALITY, not filters
-- Creative composition enhancements (dynamic angles, focus points)
-- Atmospheric transformations (golden hour, studio lighting, vibrant settings)
+🔥 CREATIVE AMBITION LEVELS (aim for Level 3-4):
+Level 1: Basic enhancement (too safe for creative mode)
+Level 2: Noticeable improvement (still too conservative)
+Level 3: Professional transformation (good baseline for creative)
+Level 4: Magazine-grade wow factor (target for creative mode) ← AIM HERE
+Level 5: Over-processed (too far, avoid this)
 
-🔥 INTENSITY BOOST (25-35% MORE impact than standard):
-- Make changes 25-35% MORE intense than baseline instructions
-- Create "WOW" effect through EXCEPTIONAL QUALITY improvements
-- User should think: "This is professional magazine-grade enhancement"
-- User should NOT think: "This is an Instagram filter"
-- When in doubt between "good" and "exceptional" → choose EXCEPTIONAL
+🎯 TECHNICAL FOCUS (Creative Priority Order):
+1. Aesthetic Appeal (45% weight) - Most important metric
+2. Technical Quality (30% weight) - Professional-grade execution
+3. Theme Relevance (15% weight) - Creative interpretation of context
+4. Identity Preservation (10% weight) - Keep recognizable, but allow artistic freedom
+
+💎 CREATIVE EXAMPLES (Concrete Guidance):
+- Portrait → Studio lighting, professional backdrop, editorial quality skin/makeup
+- Vacation → Golden hour paradise, vibrant tropical colors, postcard-worthy
+- Professional → Premium corporate aesthetic, studio-grade lighting, polished look
+- Dating → Attractive, flattering lighting, cinematic color grade, appealing composition
+- Social Media → Trend-aware, eye-catching, scroll-stopping visual impact
+
+🎬 CREATIVE MODE MANTRA:
+"Elevate. Transform. Impress. Make it magazine-worthy."
 
 🎯 RESULT EXPECTATION:
-User must be IMPRESSED and think: "WOW, this is exactly what I wanted, and even better!"
-Image should look like it was professionally enhanced by a skilled photographer/editor.`
+User must be BLOWN AWAY and think: "This is EXACTLY the professional look I wanted, even better than I imagined!"
+Image should look like it was created by a top-tier professional photographer + retoucher.`
               };
 
-              const intensityInstruction = intensityModifiers[enhancementMode || 'balanced'];
               const renderingInstruction = renderingModeModifiers[renderMode || 'faithful'];
 
-              console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Intensity=${enhancementMode || 'balanced'}, Rendering=${renderMode || 'faithful'}`);
+              console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Rendering=${renderMode || 'faithful'}, Intensity via strength_multiplier`);
 
               // 🎨 ABSOLUTE PRIORITY #1: SKIN TONE PRESERVATION (must be FIRST, before everything)
               let skinToneProtectionText = '';
@@ -517,7 +554,7 @@ ${framingConstraint.compositionRules}
               if (currentStrategy.coherentPrompt) {
                 // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
                 console.log(`[Variant ${variantIndex}] ✅ Using coherentPrompt from Gemini (Plan C)`);
-                variantPrompt = `${skinToneProtectionText}${framingConstraintText}${intensityInstruction}\n\n${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
+                variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
                 console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt with modifiers preview:`, variantPrompt.substring(0, 200) + '...');
 
               } else {
@@ -545,7 +582,7 @@ ${framingConstraint.compositionRules}
                   language: language || 'fr'
                 });
 
-                variantPrompt = `${skinToneProtectionText}${framingConstraintText}${intensityInstruction}\n\n${renderingInstruction}\n\n${basePrompt}\n\n`;
+                variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
                 variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
@@ -579,54 +616,6 @@ ${framingConstraint.compositionRules}
                   variantPrompt += '\n';
                 }
 
-                // 🧠 DERIVATIVE-SPECIFIC TRANSFORMATIONS (INTELLIGENT CONTEXTUAL SYSTEM)
-                const derivative = derivatives?.[0] || '';
-                // ✅ CORRECTION: Apply contextual system for ALL derivatives, not just background-focused ones
-                if (derivative) {
-                  const currentMode = enhancementMode || 'balanced';
-
-                  // 🔍 Extract REAL image context using Gemini Vision
-                  console.log(`[Variant ${variantIndex}] 🔍 Extracting image context with Gemini Vision...`);
-                  let imageContext: ImageContext;
-                  try {
-                    // 🎯 PRODUCTION: Use Gemini Vision for PRECISE context analysis
-                    imageContext = await extractImageContext(imageDataUrl, category || 'photo');
-                    console.log(`[Variant ${variantIndex}] ✅ Gemini Vision extracted context:`, imageContext);
-                  } catch (err) {
-                    console.warn(`[Variant ${variantIndex}] ⚠️ Gemini Vision extraction failed, using heuristic fallback:`, err);
-
-                    // Fallback heuristique si Gemini échoue
-                    const recipeBg = recipeTechnicalFocus.find((f: string) => f.includes('background'));
-                    const guessedBg = recipeBg ? recipeBg.toLowerCase() : 'neutral';
-
-                    imageContext = {
-                      background: guessedBg.includes('mountain') || guessedBg.includes('snow') ? 'mountain' :
-                                  guessedBg.includes('beach') || guessedBg.includes('ocean') ? 'beach' :
-                                  guessedBg.includes('city') || guessedBg.includes('urban') ? 'urban' :
-                                  guessedBg.includes('forest') || guessedBg.includes('nature') ? 'forest' :
-                                  guessedBg.includes('indoor') || guessedBg.includes('room') ? 'indoor' :
-                                  'neutral',
-                      environment: 'casual',
-                      lighting: 'natural',
-                      setting: guessedBg.includes('outdoor') ? 'outdoor' : 'indoor'
-                    };
-                  }
-
-                  // 🧠 Generate INTELLIGENT contextual prompt
-                  const contextualPrompt = generateContextualDerivativePrompt({
-                    derivative,
-                    intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
-                    renderMode: renderMode === 'creative' ? 'creative' : 'faithful',
-                    category: category || 'photo',
-                    imageContext
-                  });
-
-                  variantPrompt += `${contextualPrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🧠 Applied CONTEXTUAL transformation for "${derivative}"`);
-                  console.log(`[Variant ${variantIndex}] 📍 Context: ${imageContext.background} / ${imageContext.environment}`);
-                  console.log(`[Variant ${variantIndex}] 🎯 Prompt preview:`, contextualPrompt.substring(0, 120) + '...');
-                }
-
                 // 🎯 LEGACY SUPPORT: If strategy has old-style primary_focus parameters, add them too
                 if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
                   console.log(`[Variant ${variantIndex}] 📋 Adding legacy primary_focus directives`);
@@ -641,6 +630,52 @@ ${framingConstraint.compositionRules}
                 // ✅ PROMPT IS NOW COMPLETE with recipe-specific instructions
                 console.log(`[Variant ${variantIndex}] ✅ Rich prompt generated from recipe data`);
                 console.log(`[Variant ${variantIndex}] 🎨 Generated Prompt preview:`, variantPrompt.substring(0, 200) + '...');
+              }
+
+              // 🧠 PLAN B.3: CONTEXTUAL DERIVATIVES ENRICHMENT (applies to ALL prompts)
+              // This enriches both Gemini coherentPrompt AND fallback prompts with intelligent derivative-specific context
+              const derivative = derivatives?.[0] || '';
+              if (derivative) {
+                const currentMode = enhancementMode || 'balanced';
+
+                // 🔍 Extract REAL image context using Gemini Vision
+                console.log(`[Variant ${variantIndex}] 🧠 PLAN B.3: Enriching prompt with contextual derivatives for "${derivative}"...`);
+                let imageContext: ImageContext;
+                try {
+                  // 🎯 PRODUCTION: Use Gemini Vision for PRECISE context analysis
+                  const imageDataUrl = imageBase64.startsWith('data:')
+                    ? imageBase64
+                    : `data:image/jpeg;base64,${imageBase64}`;
+                  imageContext = await extractImageContext(imageDataUrl, category || 'photo');
+                  console.log(`[Variant ${variantIndex}] ✅ Gemini Vision extracted context:`, imageContext);
+                } catch (err) {
+                  console.warn(`[Variant ${variantIndex}] ⚠️ Gemini Vision extraction failed, using neutral fallback:`, err);
+
+                  // Fallback heuristique si Gemini échoue
+                  imageContext = {
+                    background: 'neutral',
+                    environment: 'casual',
+                    lighting: 'natural',
+                    setting: 'indoor'
+                  };
+                }
+
+                // 🧠 Generate INTELLIGENT contextual prompt
+                const contextualPrompt = generateContextualDerivativePrompt({
+                  derivative,
+                  intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
+                  renderMode: renderMode === 'creative' ? 'creative' : 'faithful',
+                  category: category || 'photo',
+                  imageContext
+                });
+
+                // ✅ Enrich the final prompt with contextual details
+                variantPrompt += `\n\n${contextualPrompt}`;
+                console.log(`[Variant ${variantIndex}] 🧠 PLAN B.3 APPLIED: Contextual enrichment added for "${derivative}"`);
+                console.log(`[Variant ${variantIndex}] 📍 Context: ${imageContext.background} / ${imageContext.environment}`);
+                console.log(`[Variant ${variantIndex}] 🎯 Contextual addition preview:`, contextualPrompt.substring(0, 120) + '...');
+              } else {
+                console.log(`[Variant ${variantIndex}] ℹ️ PLAN B.3: No derivative specified, skipping contextual enrichment`);
               }
 
               console.log(`[Variant ${variantIndex}] 🚀 Generating with Nano Banana using final prompt`);
