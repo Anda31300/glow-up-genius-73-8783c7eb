@@ -59,6 +59,7 @@ interface EnhancementFlowProps {
   enhancementMode?: 'auto' | 'subtle' | 'balanced' | 'intense';
   initialRenderMode?: 'faithful' | 'creative'; // 🎯 PLAN A FIX: User's renderMode choice
   initialExplanation?: string; // 🎯 NEW: Initial explanation from post-analysis
+  analysisData?: { detected_skin_tone?: string; lighting_conditions?: string }; // 🎨 CRITICAL FIX: Skin tone data
   onComplete: (finalData: any) => void;
   autoStart?: boolean;
 }
@@ -80,6 +81,7 @@ export const EnhancementFlow = ({
   enhancementMode: initialEnhancementMode,
   initialRenderMode,
   initialExplanation,
+  analysisData, // 🎨 CRITICAL FIX: Skin tone data from analyze-image
   onComplete,
   autoStart = false
 }: EnhancementFlowProps) => {
@@ -688,7 +690,9 @@ export const EnhancementFlow = ({
               // 🎨 CRITICAL: Always pass strategies for display (not just first iteration)
               precomputedStrategies: currentStrategies.length > 0 ? currentStrategies : undefined,
               // 🎨 NEW: Pass selected recipe for iteration N+1 continuity
-              selectedRecipe: selectedRecipeForAdaptive || null
+              selectedRecipe: selectedRecipeForAdaptive || null,
+              // 🎨 CRITICAL FIX: Pass skin tone data for protection
+              analysisData: analysisData || null
             })
         }
       );

@@ -964,6 +964,10 @@ const Upload = () => {
                         enhancementMode: enhancementMode, // ✅ TOUJOURS utiliser le choix utilisateur (pas de fallback)
                         renderMode: renderMode, // 🎯 PLAN A FIX: Pass user's renderMode choice (creative/faithful)
                         initialExplanation: result.explanation,
+                        analysisData: { // 🎨 CRITICAL FIX: Pass skin tone data from analyze-image
+                          detected_skin_tone: result.detected_skin_tone,
+                          lighting_conditions: result.lighting_conditions
+                        },
                         autoStart: true
                       }
                     })}
@@ -1159,6 +1163,10 @@ const Upload = () => {
                           enhancementMode: enhancementMode, // ✅ TOUJOURS utiliser le choix utilisateur (pas de fallback)
                           renderMode: renderMode, // 🎯 PLAN A FIX: Pass user's renderMode choice (creative/faithful)
                           initialExplanation: result.explanation,
+                          analysisData: { // 🎨 CRITICAL FIX: Pass skin tone data from analyze-image
+                            detected_skin_tone: result.detected_skin_tone,
+                            lighting_conditions: result.lighting_conditions
+                          },
                           autoStart: true
                         }
                       })}

@@ -112,14 +112,16 @@ serve(async (req) => {
       precomputedStrategies, // 🎯 CRITICAL: Use real strategies from Gemini analysis
       isFirstIteration,
       selectedRecipe, // 🎨 NEW: Selected recipe from iteration N for continuity in N+1
-      originalScore // 🎯 NEW: Original image score for intelligent fallback calculation
+      originalScore, // 🎯 NEW: Original image score for intelligent fallback calculation
+      analysisData // 🎨 CRITICAL FIX: Skin tone and lighting data from analyze-image
     } = body;
 
     console.log('[enhance-image] 🔍 Received parameters:', {
       enhancementMode: enhancementMode || 'not provided',
       renderMode: renderMode || 'not provided',
       strategiesCount: precomputedStrategies?.length || 0,
-      originalScore: originalScore?.toFixed(1) || 'not provided'
+      originalScore: originalScore?.toFixed(1) || 'not provided',
+      analysisData: analysisData ? `detected_skin_tone: ${analysisData.detected_skin_tone}, lighting: ${analysisData.lighting_conditions}` : 'not provided'
     });
 
     if (precomputedStrategies && precomputedStrategies.length > 0) {

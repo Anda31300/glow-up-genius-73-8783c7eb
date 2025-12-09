@@ -206,6 +206,7 @@ export default function Enhance() {
               enhancementMode={historyData.enhancement_mode}
               initialRenderMode={historyData.render_mode}
               initialExplanation={historyData.explanation}
+              analysisData={historyData.analysisData || location.state?.analysisData} // 🎨 CRITICAL FIX: Skin tone data
               onComplete={handleComplete}
               autoStart={true}
             />
