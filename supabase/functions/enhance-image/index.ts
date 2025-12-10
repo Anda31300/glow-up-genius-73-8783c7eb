@@ -9,7 +9,7 @@ import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
-import { generateContextualDerivativePrompt, generateFramingPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
+import { generateContextualDerivativePrompt, generateFramingPrompt, generateTechnicalEnhancementPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
 import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
 
@@ -665,6 +665,29 @@ ${framingConstraint.compositionRules}
                 console.log(`[Variant ${variantIndex}] 📍 Image context: ${imageContext.background} / ${imageContext.environment} / ${imageContext.lighting}`);
               } else {
                 console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: No contextual enrichment needed (no framing/derivative)`);
+              }
+
+              // 🔬 PLAN E: TECHNICAL ENHANCEMENT PERCEPTUAL INTELLIGENCE
+              // Add scientifically-graded technical enhancement instructions
+              console.log(`[Variant ${variantIndex}] 🔬 PLAN E: Starting perceptual technical enhancement...`);
+
+              try {
+                const technicalEnhancement = generateTechnicalEnhancementPrompt({
+                  category: category || 'photo',
+                  intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
+                  renderMode: currentRenderMode,
+                  imageContext
+                });
+
+                if (technicalEnhancement) {
+                  variantPrompt += `\n\n${technicalEnhancement}`;
+                  console.log(`[Variant ${variantIndex}] ✅ PLAN E COMPLETE: Technical enhancement applied for ${category} (${currentRenderMode}/${currentMode})`);
+                  console.log(`[Variant ${variantIndex}] 🔬 Enhancement preview:`, technicalEnhancement.substring(0, 150) + '...');
+                } else {
+                  console.log(`[Variant ${variantIndex}] ⚠️ PLAN E: No technical enhancement generated`);
+                }
+              } catch (err) {
+                console.warn(`[Variant ${variantIndex}] ⚠️ PLAN E: Technical enhancement failed:`, err);
               }
 
               console.log(`[Variant ${variantIndex}] 🚀 Generating with Nano Banana using final prompt`);
