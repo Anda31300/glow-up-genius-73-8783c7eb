@@ -643,10 +643,10 @@ ${framingConstraint.compositionRules}
                 let imageContext: ImageContext;
                 try {
                   // 🎯 PRODUCTION: Use Gemini Vision for PRECISE context analysis
-                  const imageDataUrl = imageBase64.startsWith('data:')
+                  const contextImageDataUrl = imageBase64.startsWith('data:')
                     ? imageBase64
                     : `data:image/jpeg;base64,${imageBase64}`;
-                  imageContext = await extractImageContext(imageDataUrl, category || 'photo');
+                  imageContext = await extractImageContext(contextImageDataUrl, category || 'photo');
                   console.log(`[Variant ${variantIndex}] ✅ Gemini Vision extracted context:`, imageContext);
                 } catch (err) {
                   console.warn(`[Variant ${variantIndex}] ⚠️ Gemini Vision extraction failed, using neutral fallback:`, err);
