@@ -6,8 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callGeminiImageGeneration } from "../_shared/aiClient.ts";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
-// 🔬 PHASE 2.1 & 2.2: Quality adaptation and safety guardrails
-import { estimateQualityHeuristic, applyQualityAdaptation } from "../_shared/qualityAdaptation.ts";
+// 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
 import { generateContextualDerivativePrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
@@ -679,25 +678,7 @@ ${framingConstraint.compositionRules}
                   intensityMode: enhancementMode || 'balanced'
                 });
 
-                console.log(`[Variant ${variantIndex}] ⚖️ Base contextual weights:`, contextWeights);
-
-                // 🔬 PHASE 2.2: Apply quality adaptation to weights
-                try {
-                  const base64Data = variantImageBase64.split(',')[1];
-                  const byteCharacters = atob(base64Data);
-                  const byteNumbers = new Array(byteCharacters.length);
-                  for (let i = 0; i < byteCharacters.length; i++) {
-                    byteNumbers[i] = byteCharacters.charCodeAt(i);
-                  }
-                  const imageBuffer = new Uint8Array(byteNumbers);
-
-                  const qualityMetrics = await estimateQualityHeuristic(imageBuffer);
-                  contextWeights = applyQualityAdaptation(contextWeights, qualityMetrics);
-
-                  console.log(`[Variant ${variantIndex}] 🔬 Phase 2.2 - Quality adapted weights:`, contextWeights);
-                } catch (qualityError) {
-                  console.warn(`[Variant ${variantIndex}] ⚠️ Quality adaptation failed, using base weights:`, qualityError);
-                }
+                console.log(`[Variant ${variantIndex}] ⚖️ Contextual weights:`, contextWeights);
 
                 // 🎯 CRITICAL FIX: Use base64 for Gemini scoring (Gemini doesn't support URL fetching)
                 const rawScores = await scoreImageWithGemini(
