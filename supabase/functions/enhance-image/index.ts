@@ -9,9 +9,9 @@ import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
-import { generateContextualDerivativePrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
+import { generateContextualDerivativePrompt, generateFramingPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
-import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
+import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
 
 // SSE Helper: Format data for Server-Sent Events
 function formatSSE(data: any): string {
@@ -362,17 +362,51 @@ serve(async (req) => {
 - Priority: Identity Preservation (50%), Technical (30%), Aesthetic (15%), Theme (5%)
 MANTRA: "Respect the source. Enhance what exists. Preserve identity above all."`,
 
-                'creative': `🎨 RENDERING STYLE (CREATIVE MODE):
+                'creative': `🎨 RENDERING STYLE (CREATIVE MODE) - PHASE 5 REINFORCED:
+
+🎯 PRIMARY OBJECTIVE: Create visually stunning, professional-grade transformation
+
+✅ CORE CREATIVE PRINCIPLES:
 - BOLD transformations encouraged - aim for professional magazine quality
 - Artistic reinterpretation allowed (keep subject recognizable)
 - Push aesthetic boundaries for maximum visual impact
 - Studio-quality lighting, vibrant colors, dramatic enhancements
 - Professional-grade retouching and composition improvements
 - Changes should be OBVIOUS and IMPRESSIVE (+35-50% impact)
-- FORBIDDEN: Dark filters, crushed blacks, over-darkening mid-tones${skinToneNote}
-- ENCOURAGED: Bright vibrant improvements, golden hour, studio lighting
-- Priority: Aesthetic (45%), Technical (30%), Theme (15%), Identity (10%)
-MANTRA: "Elevate. Transform. Impress. Make it magazine-worthy."`
+
+🎨 COMPOSITION & GENERATION PERMISSIONS (CRITICAL):
+When framing constraints require MORE than what exists in the image:
+  ✅ You have FULL PERMISSION to IMAGINE and GENERATE missing elements
+  ✅ Create realistic, professional-quality body parts, scene elements, or objects
+  ✅ Maintain subject identity, anatomical correctness, and natural proportions
+  ✅ Result MUST look natural and professionally integrated, NOT artificially added
+
+Examples of AUTHORIZED creative generation:
+  • "Full Body" but only upper body visible → GENERATE lower body naturally with realistic anatomy
+  • "Face" close-up but face is small → ZOOM IN creatively and enhance facial features professionally
+  • "Full Scene" but cropped → EXPAND scene creatively with appropriate contextual background
+  • Missing body parts → IMAGINE continuation with perfect proportions and natural pose
+
+Think like: Professional photographer + skilled retoucher + AI artist with complete creative toolset
+
+❌ FORBIDDEN (lazy, not creative):
+- Dark filters, crushed blacks, over-darkening mid-tones${skinToneNote}
+- Instagram-style filters, generic vintage effects
+- Muddy or murky color palettes
+
+✅ ENCOURAGED (professional):
+- Bright vibrant improvements, golden hour lighting, studio lighting
+- Magazine-quality enhancements, editorial-style transformations
+- Professional anatomical generation when needed
+
+📊 PRIORITY WEIGHTS:
+- Aesthetic Appeal: 45% (Most important)
+- Technical Quality: 30% (Professional execution)
+- Theme Relevance: 15% (Contextual coherence)
+- Identity Preservation: 10% (Keep recognizable)
+
+🎬 CREATIVE MODE MANTRA:
+"Elevate. Transform. Impress. Make it magazine-worthy. Generate what's missing professionally."`
               };
 
               const renderingInstruction = renderingModeModifiers[renderMode || 'faithful'];
@@ -544,50 +578,93 @@ ${framingConstraint.compositionRules}
                 console.log(`[Variant ${variantIndex}] 🎨 Generated Prompt preview:`, variantPrompt.substring(0, 200) + '...');
               }
 
-              // 🧠 PLAN B.3: CONTEXTUAL DERIVATIVES ENRICHMENT (applies to ALL prompts)
-              // This enriches both Gemini coherentPrompt AND fallback prompts with intelligent derivative-specific context
+              // 🎯 PHASE 4: CONTEXTUAL ENRICHMENT (Framing + Derivative)
+              // This enriches both Gemini coherentPrompt AND fallback prompts with intelligent context-aware instructions
+              console.log(`[Variant ${variantIndex}] 🎯 PHASE 4: Starting contextual enrichment (framing + derivative)...`);
+
+              let contextualEnrichment = '';
+              const currentMode = enhancementMode || 'balanced';
+              const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
+
+              // 🔍 Extract REAL image context using Gemini Vision (needed for both framing and derivative)
+              let imageContext: ImageContext;
+              try {
+                const contextImageDataUrl = imageBase64.startsWith('data:')
+                  ? imageBase64
+                  : `data:image/jpeg;base64,${imageBase64}`;
+                imageContext = await extractImageContext(contextImageDataUrl, category || 'photo');
+                console.log(`[Variant ${variantIndex}] ✅ Gemini Vision extracted context:`, imageContext);
+              } catch (err) {
+                console.warn(`[Variant ${variantIndex}] ⚠️ Gemini Vision extraction failed, using neutral fallback:`, err);
+                imageContext = {
+                  background: 'neutral',
+                  environment: 'casual',
+                  lighting: 'natural',
+                  setting: 'indoor'
+                };
+              }
+
+              // 1️⃣ FRAMING PROMPT (always apply if subCategory exists with dynamic constraints)
+              if (subCategory) {
+                const framingConstraint = getFramingConstraint(subCategory);
+                if (framingConstraint && framingConstraint.type !== 'none') {
+                  // Get dynamic composition rules based on mode
+                  const baseInstruction = getCompositionRules(
+                    framingConstraint,
+                    currentRenderMode,
+                    currentMode as 'subtle' | 'balanced' | 'intense'
+                  );
+
+                  if (baseInstruction) {
+                    // Enrich with category and context
+                    const framingPrompt = generateFramingPrompt({
+                      framingType: framingConstraint.type,
+                      subCategory,
+                      intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
+                      renderMode: currentRenderMode,
+                      category: category || 'photo',
+                      imageContext,
+                      baseInstruction
+                    });
+
+                    if (framingPrompt) {
+                      contextualEnrichment += `\n\n🎯 FRAMING GUIDANCE (${subCategory}):\n${framingPrompt}`;
+                      console.log(`[Variant ${variantIndex}] ✅ FRAMING PROMPT applied for "${subCategory}" (${currentRenderMode}/${currentMode})`);
+                    }
+                  }
+                }
+              }
+
+              // 2️⃣ DERIVATIVE PROMPT (add if derivative exists)
               const derivative = derivatives?.[0] || '';
               if (derivative) {
-                const currentMode = enhancementMode || 'balanced';
-
-                // 🔍 Extract REAL image context using Gemini Vision
-                console.log(`[Variant ${variantIndex}] 🧠 PLAN B.3: Enriching prompt with contextual derivatives for "${derivative}"...`);
-                let imageContext: ImageContext;
-                try {
-                  // 🎯 PRODUCTION: Use Gemini Vision for PRECISE context analysis
-                  const contextImageDataUrl = imageBase64.startsWith('data:')
-                    ? imageBase64
-                    : `data:image/jpeg;base64,${imageBase64}`;
-                  imageContext = await extractImageContext(contextImageDataUrl, category || 'photo');
-                  console.log(`[Variant ${variantIndex}] ✅ Gemini Vision extracted context:`, imageContext);
-                } catch (err) {
-                  console.warn(`[Variant ${variantIndex}] ⚠️ Gemini Vision extraction failed, using neutral fallback:`, err);
-
-                  // Fallback heuristique si Gemini échoue
-                  imageContext = {
-                    background: 'neutral',
-                    environment: 'casual',
-                    lighting: 'natural',
-                    setting: 'indoor'
-                  };
-                }
-
-                // 🧠 Generate INTELLIGENT contextual prompt
-                const contextualPrompt = generateContextualDerivativePrompt({
+                const derivativePrompt = generateContextualDerivativePrompt({
                   derivative,
                   intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
-                  renderMode: renderMode === 'creative' ? 'creative' : 'faithful',
+                  renderMode: currentRenderMode,
                   category: category || 'photo',
                   imageContext
                 });
 
-                // ✅ Enrich the final prompt with contextual details
-                variantPrompt += `\n\n${contextualPrompt}`;
-                console.log(`[Variant ${variantIndex}] 🧠 PLAN B.3 APPLIED: Contextual enrichment added for "${derivative}"`);
-                console.log(`[Variant ${variantIndex}] 📍 Context: ${imageContext.background} / ${imageContext.environment}`);
-                console.log(`[Variant ${variantIndex}] 🎯 Contextual addition preview:`, contextualPrompt.substring(0, 120) + '...');
+                if (derivativePrompt) {
+                  // Combine framing + derivative intelligently
+                  if (contextualEnrichment) {
+                    contextualEnrichment += `\n\n🎨 USAGE CONTEXT (${derivative}):\n${derivativePrompt}`;
+                    console.log(`[Variant ${variantIndex}] ✅ DERIVATIVE PROMPT added for "${derivative}" (combined with framing)`);
+                  } else {
+                    contextualEnrichment = `\n\n🎨 USAGE CONTEXT (${derivative}):\n${derivativePrompt}`;
+                    console.log(`[Variant ${variantIndex}] ✅ DERIVATIVE PROMPT applied for "${derivative}"`);
+                  }
+                }
+              }
+
+              // ✅ Apply contextual enrichment to final prompt
+              if (contextualEnrichment) {
+                variantPrompt += contextualEnrichment;
+                console.log(`[Variant ${variantIndex}] 🎯 PHASE 4 COMPLETE: Contextual enrichment applied`);
+                console.log(`[Variant ${variantIndex}] 📍 Image context: ${imageContext.background} / ${imageContext.environment} / ${imageContext.lighting}`);
               } else {
-                console.log(`[Variant ${variantIndex}] ℹ️ PLAN B.3: No derivative specified, skipping contextual enrichment`);
+                console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: No contextual enrichment needed (no framing/derivative)`);
               }
 
               console.log(`[Variant ${variantIndex}] 🚀 Generating with Nano Banana using final prompt`);

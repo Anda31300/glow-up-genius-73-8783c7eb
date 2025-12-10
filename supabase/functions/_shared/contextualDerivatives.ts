@@ -33,6 +33,93 @@ export interface DerivativeTransformationParams {
   imageContext: ImageContext;
 }
 
+export interface FramingPromptParams {
+  framingType: 'full-body' | 'upper-body' | 'face-only' | 'full-image' | 'none';
+  subCategory: string;
+  intensityMode: 'subtle' | 'balanced' | 'intense';
+  renderMode: 'faithful' | 'creative';
+  category: string;
+  imageContext: ImageContext;
+  baseInstruction: string; // The dynamic instruction from derivativeConstraints
+}
+
+/**
+ * 🎯 PHASE 3: Generate enriched framing prompt
+ *
+ * Takes dynamic framing instruction from derivativeConstraints and enriches it
+ * with category-specific and context-specific guidance.
+ */
+export function generateFramingPrompt(params: FramingPromptParams): string {
+  const { framingType, subCategory, intensityMode, renderMode, category, imageContext, baseInstruction } = params;
+
+  if (!baseInstruction) {
+    return '';
+  }
+
+  let enrichedPrompt = baseInstruction;
+
+  // 🎨 CATEGORY-SPECIFIC ENRICHMENTS
+  if (category === 'Selfie/Portrait' || category === 'Couple/Group') {
+    if (framingType === 'full-body') {
+      enrichedPrompt += `\n\n🎯 PORTRAIT FULL BODY SPECIFICS:
+- Maintain facial features and identity recognition
+- ${renderMode === 'creative' && intensityMode === 'intense' ? 'IMAGINE missing body parts with REALISTIC anatomy and natural proportions' : 'Work carefully with existing body elements'}
+- Natural pose: ${intensityMode === 'intense' ? 'dynamic, confident, magazine-worthy' : intensityMode === 'balanced' ? 'natural, relaxed' : 'subtle, minimal changes'}
+- ${imageContext.setting === 'outdoor' ? `Outdoor ${imageContext.lighting} lighting environment` : 'Indoor/studio setting'}`;
+    } else if (framingType === 'face-only') {
+      enrichedPrompt += `\n\n🎯 FACIAL PORTRAIT SPECIFICS:
+- Preserve ALL facial features authentically
+- ${renderMode === 'creative' ? 'Flattering angles and professional portrait lighting' : 'Natural, authentic facial presentation'}
+- Skin texture: natural and realistic (${intensityMode === 'intense' ? 'professional retouching but preserve texture' : 'minimal to no retouching'})`;
+    } else if (framingType === 'upper-body') {
+      enrichedPrompt += `\n\n🎯 UPPER BODY PORTRAIT SPECIFICS:
+- Show head, shoulders, and torso clearly
+- ${renderMode === 'creative' && intensityMode === 'intense' ? 'Confident, powerful upper body composition. Imagine lower torso naturally if needed.' : 'Natural upper body framing'}`;
+    }
+  }
+
+  if (category === 'Fashion') {
+    if (framingType === 'full-body') {
+      enrichedPrompt += `\n\n👗 FASHION FULL BODY SPECIFICS:
+- SHOWCASE complete outfit from head to shoes
+- ${renderMode === 'creative' ? 'Dynamic editorial-style pose and composition' : 'Clean catalog-style presentation'}
+- Fashion-forward framing: ${intensityMode === 'intense' ? 'bold, magazine editorial' : intensityMode === 'balanced' ? 'professional lookbook' : 'clean product showcase'}`;
+    }
+  }
+
+  if (category === 'Product') {
+    enrichedPrompt += `\n\n📦 PRODUCT FRAMING:
+- Ensure product is CLEARLY visible and well-lit
+- ${renderMode === 'creative' ? 'Creative product styling and presentation' : 'Clean, professional product photography'}
+- Commercial quality: pristine presentation`;
+  }
+
+  if (category === 'Food/Beverage') {
+    enrichedPrompt += `\n\n🍽️ FOOD FRAMING:
+- Make food look APPETIZING and fresh
+- ${renderMode === 'creative' ? 'Creative food styling and composition' : 'Natural, authentic food presentation'}
+- Professional food photography quality`;
+  }
+
+  if (category === 'Nature') {
+    enrichedPrompt += `\n\n🏞️ NATURE FRAMING:
+- Showcase natural beauty and scenic elements
+- ${imageContext.lighting === 'golden_hour' ? 'Maximize golden hour warm lighting impact' : `Work with ${imageContext.lighting} lighting conditions`}
+- ${renderMode === 'creative' && intensityMode === 'intense' ? 'Dramatic landscape composition' : 'Natural scenic presentation'}`;
+  }
+
+  // 🌍 CONTEXT-BASED ENRICHMENTS
+  if (imageContext.setting === 'outdoor' && renderMode === 'creative') {
+    enrichedPrompt += `\n- Environment: natural outdoor with ${imageContext.lighting} lighting`;
+  }
+
+  if (imageContext.background !== 'neutral' && renderMode === 'creative' && intensityMode === 'intense') {
+    enrichedPrompt += `\n- Background context: ${imageContext.background} setting (can be enhanced creatively)`;
+  }
+
+  return enrichedPrompt;
+}
+
 /**
  * 🧠 MASTER FUNCTION: Generate contextual derivative prompt
  *

@@ -1,16 +1,53 @@
 /**
- * DERIVATIVE-AWARE CONSTRAINTS
- * 
+ * DERIVATIVE-AWARE CONSTRAINTS - PHASE 2: DYNAMIC FRAMING
+ *
  * Détecte les derivatives nécessitant des contraintes de cadrage spécifiques
- * et fournit les règles de composition, ajustements de scoring, etc.
+ * et fournit les règles de composition adaptées selon renderMode + intensityMode
  */
 
 export interface FramingConstraint {
   type: 'full-image' | 'face-only' | 'upper-body' | 'full-body' | 'none';
   mandatoryForAllStrategies: boolean;
-  compositionRules: string;
   preservationAdjustment: number; // Ajustement du poids de préservation
   scoringBonus: number; // Bonus si respect du cadrage
+
+  // 🎯 PHASE 2: Dynamic instructions based on mode
+  // Legacy support: compositionRules as fallback
+  compositionRules?: string; // Optional fallback for simple constraints
+
+  // New dynamic structure
+  faithful?: {
+    subtle?: string;
+    balanced?: string;
+    intense?: string;
+  };
+  creative?: {
+    subtle?: string;
+    balanced?: string;
+    intense?: string;
+  };
+}
+
+/**
+ * Get dynamic composition rules based on render mode and intensity
+ */
+export function getCompositionRules(
+  constraint: FramingConstraint,
+  renderMode: 'faithful' | 'creative',
+  intensityMode: 'subtle' | 'balanced' | 'intense'
+): string {
+  // If dynamic structure exists, use it
+  if (constraint[renderMode] && constraint[renderMode][intensityMode]) {
+    return constraint[renderMode][intensityMode];
+  }
+
+  // Fallback to compositionRules if exists
+  if (constraint.compositionRules) {
+    return constraint.compositionRules;
+  }
+
+  // Default fallback
+  return '';
 }
 
 /**
@@ -38,16 +75,34 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Face': {
       type: 'face-only',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS on face only, tight portrait crop from chin to forehead, fill frame with face',
       preservationAdjustment: 0.08,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      faithful: {
+        subtle: "PRESERVE current facial framing. Minimal adjustments to center face if slightly off. RESPECT original crop and avoid changing facial boundaries.",
+        balanced: "Adjust to TIGHT PORTRAIT CROP from chin to forehead. Fill frame with face professionally. Natural adjustments to optimize facial framing while preserving identity.",
+        intense: "CREATE PERFECT TIGHT FACIAL CLOSE-UP. Strong crop adjustments to showcase face from chin to top of head. Professional portrait framing with optimal facial prominence. Preserve ALL facial features authentically."
+      },
+      creative: {
+        subtle: "Gently optimize facial framing. Subtle adjustments to create flattering close-up while maintaining natural look.",
+        balanced: "CREATIVELY FRAME stunning facial portrait. Professional tight crop with flattering angles. Magazine-quality facial close-up with perfect lighting and composition.",
+        intense: "BOLDLY CREATE magazine-cover facial portrait. PERFECT tight crop showcasing face dramatically. Professional editorial-quality close-up with stunning lighting, perfect skin presentation (natural texture preserved), and captivating composition. This is your moment to shine."
+      }
     },
     'Visage': { // FR
       type: 'face-only',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS sur le visage uniquement, cadrage portrait serré du menton au front, remplir le cadre avec le visage',
       preservationAdjustment: 0.08,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      faithful: {
+        subtle: "PRÉSERVER le cadrage facial actuel. Ajustements minimaux pour centrer le visage si légèrement décalé. RESPECTER le recadrage original.",
+        balanced: "Ajuster pour CADRAGE PORTRAIT SERRÉ du menton au front. Remplir le cadre avec le visage professionnellement. Ajustements naturels pour optimiser le cadrage facial.",
+        intense: "CRÉER GROS PLAN FACIAL PARFAIT. Recadrage fort pour mettre en valeur le visage du menton au sommet de la tête. Cadrage portrait professionnel avec prédominance faciale optimale. Préserver TOUTES les caractéristiques faciales authentiquement."
+      },
+      creative: {
+        subtle: "Optimiser doucement le cadrage facial. Ajustements subtils pour créer gros plan flatteur tout en maintenant look naturel.",
+        balanced: "CADRER CRÉATIVEMENT portrait facial époustouflant. Recadrage serré professionnel avec angles flatteurs. Gros plan facial qualité magazine avec éclairage et composition parfaits.",
+        intense: "CRÉER AUDACIEUSEMENT portrait facial couverture magazine. Recadrage serré PARFAIT mettant le visage en valeur dramatiquement. Gros plan qualité éditoriale professionnelle avec éclairage époustouflant, présentation peau parfaite (texture naturelle préservée), et composition captivante."
+      }
     },
     'Rostro': { // ES
       type: 'face-only',
@@ -82,16 +137,34 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Upper Body': {
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME from waist up, portrait composition showing head, shoulders, and torso',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      faithful: {
+        subtle: "PRESERVE current upper body framing. Minimal adjustments to ensure head, shoulders, and torso visible if slightly cropped. RESPECT original boundaries.",
+        balanced: "Adjust framing to show FROM WAIST UP clearly. Portrait composition displaying head, shoulders, and full torso naturally. Optimize upper body presentation while preserving authenticity.",
+        intense: "STRONGLY FRAME upper body from waist upward. Ensure complete upper body visibility with professional portrait composition. Bold framing adjustments to showcase head, shoulders, torso optimally while maintaining subject identity."
+      },
+      creative: {
+        subtle: "Gently optimize upper body composition. Subtle creative framing from waist up with natural, flattering presentation.",
+        balanced: "CREATIVELY FRAME professional upper body portrait. From waist up with dynamic composition, confident pose, and magazine-quality presentation. Natural yet elevated.",
+        intense: "BOLDLY CREATE stunning upper body portrait. Professional framing from waist up with DYNAMIC pose, perfect composition, and editorial-quality presentation. If lower torso missing, IMAGINE natural continuation professionally. Confident, powerful upper body shot with impactful presence."
+      }
     },
     'Haut du corps': { // FR
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CADRER de la taille vers le haut, composition portrait montrant tête, épaules et torse',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      faithful: {
+        subtle: "PRÉSERVER le cadrage haut du corps actuel. Ajustements minimaux pour assurer tête, épaules et torse visibles si légèrement recadrés. RESPECTER les limites originales.",
+        balanced: "Ajuster le cadrage pour montrer DE LA TAILLE VERS LE HAUT clairement. Composition portrait affichant tête, épaules et torse complet naturellement. Optimiser présentation haut du corps.",
+        intense: "CADRER FORTEMENT haut du corps de la taille vers le haut. Assurer visibilité complète haut du corps avec composition portrait professionnelle. Ajustements de cadrage audacieux pour mettre en valeur tête, épaules, torse de manière optimale."
+      },
+      creative: {
+        subtle: "Optimiser doucement composition haut du corps. Cadrage créatif subtil de la taille vers le haut avec présentation naturelle et flatteuse.",
+        balanced: "CADRER CRÉATIVEMENT portrait haut du corps professionnel. De la taille vers le haut avec composition dynamique, pose confiante, et présentation qualité magazine. Naturel mais élevé.",
+        intense: "CRÉER AUDACIEUSEMENT portrait haut du corps époustouflant. Cadrage professionnel de la taille vers le haut avec pose DYNAMIQUE, composition parfaite, et présentation qualité éditoriale. Si bas du torse manquant, IMAGINER continuation naturelle professionnellement. Plan haut du corps confiant et puissant avec présence percutante."
+      }
     },
     'Parte superior del cuerpo': { // ES
       type: 'upper-body',
@@ -126,16 +199,34 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Full Body': {
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW ENTIRE BODY from head to feet, full-length shot, zoom out if needed to include complete figure',
-      preservationAdjustment: -0.03, // Réduction car plus de changements nécessaires
-      scoringBonus: 0.3 // Bonus plus élevé car plus difficile
+      preservationAdjustment: -0.03,
+      scoringBonus: 0.3,
+      faithful: {
+        subtle: "PRESERVE existing body framing as much as possible. Make MINIMAL adjustments to show slightly more of subject if cropped. RESPECT original composition and avoid major changes. Work with what exists.",
+        balanced: "Adjust framing to show MORE of the body naturally. If head-to-waist visible, gently extend to show more of legs. WORK WITH existing elements, make natural adjustments to reveal more body within reason.",
+        intense: "EXTEND frame SIGNIFICANTLY to reveal full body from head to feet. If parts are cropped, ADJUST composition strongly to show complete figure. Bold adjustments allowed BUT PRESERVE subject identity, pose authenticity, and anatomical correctness."
+      },
+      creative: {
+        subtle: "Gently expand composition to reveal more body. If only upper body visible, CREATIVELY frame to naturally suggest full body presence with subtle artistic adjustments.",
+        balanced: "CREATIVELY FRAME full-body shot. If lower body missing, IMAGINE natural continuation with realistic proportions. Generate missing body parts naturally and professionally. Confident, natural pose.",
+        intense: "BOLDLY GENERATE complete professional full-body shot. IMAGINE and CREATE missing body parts with PERFECT anatomy and proportions. Dynamic magazine-quality pose (confident, relaxed, or action-oriented based on context). This is CREATIVE INTENSE: you have FULL PERMISSION to professionally imagine what's missing. Result MUST look like a natural professional full-body photoshoot, NOT artificially added."
+      }
     },
     'Corps entier': { // FR
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MONTRER LE CORPS ENTIER de la tête aux pieds, plan pied, zoomer en arrière si nécessaire pour inclure la silhouette complète',
       preservationAdjustment: -0.03,
-      scoringBonus: 0.3
+      scoringBonus: 0.3,
+      faithful: {
+        subtle: "PRÉSERVER le cadrage corporel existant autant que possible. Ajustements MINIMAUX pour montrer légèrement plus du sujet si recadré. RESPECTER la composition originale et éviter les changements majeurs.",
+        balanced: "Ajuster le cadrage pour montrer PLUS du corps naturellement. Si tête-à-taille visible, étendre doucement pour montrer plus des jambes. TRAVAILLER AVEC les éléments existants, ajustements naturels.",
+        intense: "ÉTENDRE le cadre SIGNIFICATIVEMENT pour révéler le corps entier de la tête aux pieds. Si parties recadrées, AJUSTER fortement la composition pour montrer la silhouette complète. Ajustements audacieux autorisés MAIS PRÉSERVER l'identité du sujet et l'authenticité anatomique."
+      },
+      creative: {
+        subtle: "Élargir doucement la composition pour révéler plus du corps. Si seulement haut du corps visible, CADRER CRÉATIVEMENT pour suggérer naturellement présence corps entier avec ajustements artistiques subtils.",
+        balanced: "CADRER CRÉATIVEMENT plan pied complet. Si bas du corps manquant, IMAGINER continuation naturelle avec proportions réalistes. Générer parties corps manquantes naturellement et professionnellement. Pose confiante et naturelle.",
+        intense: "GÉNÉRER AUDACIEUSEMENT plan pied professionnel complet. IMAGINER et CRÉER parties corps manquantes avec anatomie et proportions PARFAITES. Pose dynamique qualité magazine (confiante, détendue, ou action selon contexte). C'est CRÉATIF INTENSE : vous avez PLEINE PERMISSION d'imaginer professionnellement ce qui manque. Résultat DOIT ressembler à séance photo corps entier professionnelle naturelle, PAS ajout artificiel."
+      }
     },
     'Cuerpo completo': { // ES
       type: 'full-body',
@@ -548,6 +639,354 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       compositionRules: 'SHOW product in use context, natural lifestyle composition',
       preservationAdjustment: 0.02,
       scoringBonus: 0.15
+    },
+
+    // ========== NATURE / LANDSCAPE ==========
+    'Full View': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'SHOW complete landscape scene, wide panoramic view, include all scenic elements and natural environment',
+      preservationAdjustment: -0.04,
+      scoringBonus: 0.2
+    },
+    'Vue complète': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'MONTRER la scène paysagère complète, vue panoramique large, inclure tous les éléments scéniques et l\'environnement naturel',
+      preservationAdjustment: -0.04,
+      scoringBonus: 0.2
+    },
+    'Landmark': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'FOCUS on landmark as main subject, ensure monument/landmark is prominent and well-framed in composition',
+      preservationAdjustment: 0.04,
+      scoringBonus: 0.25
+    },
+    'Monument': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'FOCUS sur le monument comme sujet principal, assurer que le monument/site est mis en valeur et bien cadré dans la composition',
+      preservationAdjustment: 0.04,
+      scoringBonus: 0.25
+    },
+    'Scenic Detail': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'CLOSE FOCUS on scenic detail (flower, rock formation, water detail, natural texture), macro/detail framing',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15
+    },
+    'Détail pittoresque': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'FOCUS RAPPROCHÉ sur détail pittoresque (fleur, formation rocheuse, détail eau, texture naturelle), cadrage macro/détail',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15
+    },
+    'Golden Hour': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'OPTIMIZE for golden hour lighting, frame to maximize warm light impact and atmospheric quality',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.2
+    },
+    'Heure dorée': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'OPTIMISER pour la lumière dorée, cadrer pour maximiser l\'impact de la lumière chaude et la qualité atmosphérique',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.2
+    },
+
+    // ========== ARCHITECTURE ==========
+    'Exterior': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'SHOW complete building exterior, architectural lines and structure clearly visible, full facade framing',
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.25
+    },
+    'Extérieur': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'MONTRER l\'extérieur complet du bâtiment, lignes architecturales et structure clairement visibles, cadrage façade complète',
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.25
+    },
+    'Interior Room': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'FRAME complete interior space, show room layout and design elements, capture spatial sense',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.2
+    },
+    'Intérieur': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'CADRER l\'espace intérieur complet, montrer l\'agencement de la pièce et les éléments de design, capturer le sens spatial',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.2
+    },
+    'Architectural Detail': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'FOCUS on architectural detail (ornament, texture, design element, material), tight detail framing',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15
+    },
+    'Détail architectural': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'FOCUS sur détail architectural (ornement, texture, élément de design, matériau), cadrage serré sur détail',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15
+    },
+    'Staging': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'OPTIMIZE staging and presentation, professional real estate/interior design framing, show space at its best',
+      preservationAdjustment: -0.02,
+      scoringBonus: 0.15
+    },
+    'Mise en scène': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'OPTIMISER la mise en scène et présentation, cadrage professionnel immobilier/design intérieur, montrer l\'espace sous son meilleur jour',
+      preservationAdjustment: -0.02,
+      scoringBonus: 0.15
+    },
+
+    // ========== EVENTS ==========
+    'Group Shot': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'FRAME complete group, all people visible and well-positioned, balanced group composition',
+      preservationAdjustment: 0.06,
+      scoringBonus: 0.2
+    },
+    'Photo de groupe': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'CADRER le groupe complet, toutes les personnes visibles et bien positionnées, composition de groupe équilibrée',
+      preservationAdjustment: 0.06,
+      scoringBonus: 0.2
+    },
+    'Couple Highlight': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'HIGHLIGHT couple as focal point, romantic/celebratory composition, both subjects prominently featured',
+      preservationAdjustment: 0.07,
+      scoringBonus: 0.25
+    },
+    'Mise en valeur du couple': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'METTRE EN VALEUR le couple comme point focal, composition romantique/festive, les deux sujets en vedette',
+      preservationAdjustment: 0.07,
+      scoringBonus: 0.25
+    },
+    'Speaker': {
+      type: 'upper-body',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'FRAME speaker from waist up or closer, ensure face and gestures visible, professional presentation framing',
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2
+    },
+    'Orateur': { // FR
+      type: 'upper-body',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'CADRER l\'orateur de la taille vers le haut ou plus près, assurer visage et gestes visibles, cadrage présentation professionnelle',
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2
+    },
+    'Candids': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'CAPTURE natural candid moment, preserve spontaneous composition, authentic event framing',
+      preservationAdjustment: 0.04,
+      scoringBonus: 0.15
+    },
+    'Spontanés': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'CAPTURER moment spontané naturel, préserver composition spontanée, cadrage événementiel authentique',
+      preservationAdjustment: 0.04,
+      scoringBonus: 0.15
+    },
+
+    // ========== SPORTS / FITNESS ==========
+    'Action Shot': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'CAPTURE dynamic action, frame to show movement and energy, include relevant equipment/context',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.25
+    },
+    'Photo d\'action': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'CAPTURER l\'action dynamique, cadrer pour montrer mouvement et énergie, inclure équipement/contexte pertinent',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.25
+    },
+    'Pose/Form': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'SHOW athletic pose/form clearly, frame to display technique and body positioning, instructional clarity',
+      preservationAdjustment: 0.04,
+      scoringBonus: 0.2
+    },
+    'Pose/Forme': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'MONTRER clairement la pose/forme athlétique, cadrer pour afficher technique et positionnement du corps, clarté instructive',
+      preservationAdjustment: 0.04,
+      scoringBonus: 0.2
+    },
+    'Equipment': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'FOCUS on equipment/gear, show item clearly and completely, product-style framing for sports equipment',
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.15
+    },
+    'Équipement': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'FOCUS sur équipement/matériel, montrer l\'article clairement et complètement, cadrage style produit pour équipement sportif',
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.15
+    },
+    'Progress': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'DOCUMENT progress/transformation, consistent framing for comparison, before/after style composition',
+      preservationAdjustment: 0.06,
+      scoringBonus: 0.2
+    },
+    'Progrès': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'DOCUMENTER progrès/transformation, cadrage cohérent pour comparaison, composition style avant/après',
+      preservationAdjustment: 0.06,
+      scoringBonus: 0.2
+    },
+
+    // ========== CREATIVE ART ==========
+    'Full Scene': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'SHOW complete artistic scene, full creative vision, maximize creative freedom in composition',
+      preservationAdjustment: -0.05,
+      scoringBonus: 0.15
+    },
+    'Scène complète': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'MONTRER la scène artistique complète, vision créative complète, maximiser la liberté créative dans la composition',
+      preservationAdjustment: -0.05,
+      scoringBonus: 0.15
+    },
+    'Detail': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'FOCUS on artistic detail (brush strokes, texture, technique), macro/close framing on craftsmanship',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15
+    },
+    'Détail': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'FOCUS sur détail artistique (coups de pinceau, texture, technique), cadrage macro/rapproché sur le savoir-faire',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15
+    },
+    'Medium-specific': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'OPTIMIZE for specific artistic medium (painting, sculpture, digital art), frame to highlight medium characteristics',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.15
+    },
+    'Spécifique au médium': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'OPTIMISER pour médium artistique spécifique (peinture, sculpture, art numérique), cadrer pour mettre en valeur les caractéristiques du médium',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.15
+    },
+    'Texture': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'EMPHASIZE texture and surface quality, frame to showcase tactile/material qualities of artwork',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15
+    },
+    'Texture artistique': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'METTRE L\'ACCENT sur texture et qualité de surface, cadrer pour valoriser les qualités tactiles/matérielles de l\'œuvre',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15
+    },
+
+    // ========== ADS / MARKETING ==========
+    'Product Ad': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'SHOWCASE product prominently for advertising, commercial-quality composition, eye-catching product framing',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.25
+    },
+    'Publicité produit': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'METTRE EN AVANT le produit pour publicité, composition qualité commerciale, cadrage produit accrocheur',
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.25
+    },
+    'Lifestyle': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'SHOW lifestyle context, aspirational scene composition, product/subject in authentic lifestyle setting',
+      preservationAdjustment: -0.02,
+      scoringBonus: 0.2
+    },
+    'Style de vie': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      compositionRules: 'MONTRER contexte lifestyle, composition scène aspirationnelle, produit/sujet dans cadre de vie authentique',
+      preservationAdjustment: -0.02,
+      scoringBonus: 0.2
+    },
+    'Banner': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'OPTIMIZE for banner format, horizontal/wide composition, impactful visual for advertising banner',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.2
+    },
+    'Bannière': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'OPTIMISER pour format bannière, composition horizontale/large, visuel percutant pour bannière publicitaire',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.2
+    },
+    'Story/Vertical': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'OPTIMIZE for vertical story format (9:16), mobile-first composition, engaging vertical framing',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.2
+    },
+    'Story/Vertical': { // FR duplicate handled below
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      compositionRules: 'OPTIMISER pour format story vertical (9:16), composition mobile-first, cadrage vertical engageant',
+      preservationAdjustment: 0.02,
+      scoringBonus: 0.2
     }
   };
 
