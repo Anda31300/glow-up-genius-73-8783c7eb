@@ -349,118 +349,31 @@ serve(async (req) => {
 
               // 🎨 RENDERING MODE MODIFIERS: Faithful (conservative) vs Creative (artistic)
               // Note: Intensity control is now handled via strength_multiplier in aiClient (cleaner)
+              const skinToneNote = analysisData?.detected_skin_tone ? ` (preserve ${analysisData.detected_skin_tone} skin tone)` : '';
+
               const renderingModeModifiers: { [key: string]: string } = {
-                'faithful': `🛡️ RENDERING STYLE (FAITHFUL MODE) - PLAN C.1 REINFORCED:
-
-🎯 PRIMARY OBJECTIVE: MAXIMUM PRESERVATION
-Your #1 priority is preserving the original image's identity, character, and authenticity.
-
-✅ PRESERVATION PRINCIPLES (SACRED RULES):
-- Subject identity is ABSOLUTELY SACRED - zero tolerance for changes to facial features, body proportions, or recognizability
-- Original composition MUST be respected - no cropping, reframing, or perspective changes
-- Authentic atmosphere and mood MUST be maintained - if it's casual, keep it casual; if it's formal, keep it formal
-- Natural color palette preservation - enhance existing colors, NEVER introduce foreign color schemes
-- Lighting direction and quality - work WITH the original lighting, don't replace it
-- Environmental context - if indoor, stay indoor; if outdoor, respect the setting type
-- Texture and detail authenticity - reveal what's there, don't fabricate what isn't
-
-🔒 CONSERVATIVE ENHANCEMENT ONLY:
-- Make the image "more itself" rather than "something different"
-- Think: "How can I make this photo look like a better capture of the same moment?"
-- Every change should be REVERSIBLE in feel (user should recognize it instantly)
-- Technical corrections only: exposure, white balance, sharpness, noise reduction
-- Subtle beautification: gentle skin smoothing (preserve texture), natural color correction
-- "Before/After" should feel like same photo, just professionally processed
-
-❌ STRICTLY FORBIDDEN IN FAITHFUL MODE:
-- Artistic reinterpretation or creative license
-- Background replacement or dramatic transformation
-- Mood alterations (don't make sunny photo moody, or moody photo bright)
-- Heavy color grading or stylistic filters
-- Compositional changes or creative crops
-- Adding elements not present in original
-- Fashion/editorial style transformations
-
-🎯 TECHNICAL FOCUS (Faithful Priority Order):
-1. Identity Preservation (50% weight) - Most important metric
-2. Technical Quality (30% weight) - Fix flaws without changing character
-3. Aesthetic Appeal (15% weight) - Gentle beautification only
-4. Theme Relevance (5% weight) - Respect original context
-
-📏 QUALITY THRESHOLD:
+                'faithful': `🛡️ RENDERING STYLE (FAITHFUL MODE):
+- PRESERVE the original character and feel - subject identity is SACRED
+- Conservative enhancements that respect the source
+- Maintain authentic atmosphere and composition
+- Natural, realistic improvements only
+- Work WITH the original lighting, colors, and mood
 - Better to under-enhance than over-process
-- When in doubt, be MORE conservative
-- User should think: "This looks like my photo, but professionally shot"
-- User should NOT think: "This looks edited" or "This isn't me anymore"
+- Technical corrections: exposure, white balance, sharpness, noise
+- Priority: Identity Preservation (50%), Technical (30%), Aesthetic (15%), Theme (5%)
+MANTRA: "Respect the source. Enhance what exists. Preserve identity above all."`,
 
-✨ FAITHFUL MODE MANTRA:
-"Respect the source. Enhance what exists. Preserve identity above all."`,
-
-                'creative': `🎨 RENDERING STYLE (CREATIVE MODE) - PLAN C.2 REINFORCED:
-
-🎯 PRIMARY OBJECTIVE: MAXIMUM AESTHETIC IMPACT
-Your #1 priority is creating a visually stunning, professional-grade transformation.
-
-🚀 CREATIVE FREEDOM PRINCIPLES (ENCOURAGED):
-- BOLD transformations are expected and desired
-- Push aesthetic boundaries - user wants to be IMPRESSED
-- Artistic reinterpretation is ALLOWED (while keeping subject recognizable)
-- Professional magazine/editorial quality is the baseline
-- Visual WOW factor is more important than strict preservation
-- Think: "How would a professional photographer/editor elevate this?"
-
-✅ ENCOURAGED CREATIVE CHOICES (Professional-Grade):
-- Bold lighting transformations: Studio quality, dramatic lighting setups, professional grade
-- Creative color grading: Rich, vibrant, saturated colors with cinematic quality (AVOID dark/muddy)
-- Artistic background transformations: Match derivative context with creative flair
-- Atmospheric enhancements: Golden hour magic, studio lighting, dynamic environments
-- Compositional improvements: Enhanced depth, focus, visual hierarchy
-- Professional skin retouching: Magazine-quality skin (preserve tone, enhance texture)
-- Dynamic contrast: Vibrant separation between elements (via saturation, NOT darkness)
-- Editorial-style enhancements: Fashion photography, portrait studio, commercial quality
-
-🎨 CREATIVE INTENSITY GUIDELINES:
-- Changes should be OBVIOUS and IMPRESSIVE (+35-50% more impact than baseline)
-- Create "magazine cover" quality transformations
-- User should think: "WOW! This is professional-grade enhancement!"
-- Every aspect should feel elevated: lighting, colors, composition, overall polish
-- When choosing between "good" and "exceptional" → ALWAYS choose EXCEPTIONAL
-
-❌ FORBIDDEN CREATIVE CHOICES (These are lazy, not creative):
-- Generic dark filters (moody, heavy vignette, crushed blacks) - these HIDE quality, not enhance it
-- Over-darkening subject or mid-tones (especially ${analysisData?.detected_skin_tone ? `${analysisData.detected_skin_tone} skin` : 'skin tones'})
-- Instagram-style filters that prioritize "mood" over quality
-- Desaturation or "faded" vintage looks (reduce vibrancy)
-- Generic vintage effects (sepia, grain) unless explicitly part of derivative
-- Losing detail in shadows or highlights
-- Muddy or murky color palettes
-
-🔥 CREATIVE AMBITION LEVELS (aim for Level 3-4):
-Level 1: Basic enhancement (too safe for creative mode)
-Level 2: Noticeable improvement (still too conservative)
-Level 3: Professional transformation (good baseline for creative)
-Level 4: Magazine-grade wow factor (target for creative mode) ← AIM HERE
-Level 5: Over-processed (too far, avoid this)
-
-🎯 TECHNICAL FOCUS (Creative Priority Order):
-1. Aesthetic Appeal (45% weight) - Most important metric
-2. Technical Quality (30% weight) - Professional-grade execution
-3. Theme Relevance (15% weight) - Creative interpretation of context
-4. Identity Preservation (10% weight) - Keep recognizable, but allow artistic freedom
-
-💎 CREATIVE EXAMPLES (Concrete Guidance):
-- Portrait → Studio lighting, professional backdrop, editorial quality skin/makeup
-- Vacation → Golden hour paradise, vibrant tropical colors, postcard-worthy
-- Professional → Premium corporate aesthetic, studio-grade lighting, polished look
-- Dating → Attractive, flattering lighting, cinematic color grade, appealing composition
-- Social Media → Trend-aware, eye-catching, scroll-stopping visual impact
-
-🎬 CREATIVE MODE MANTRA:
-"Elevate. Transform. Impress. Make it magazine-worthy."
-
-🎯 RESULT EXPECTATION:
-User must be BLOWN AWAY and think: "This is EXACTLY the professional look I wanted, even better than I imagined!"
-Image should look like it was created by a top-tier professional photographer + retoucher.`
+                'creative': `🎨 RENDERING STYLE (CREATIVE MODE):
+- BOLD transformations encouraged - aim for professional magazine quality
+- Artistic reinterpretation allowed (keep subject recognizable)
+- Push aesthetic boundaries for maximum visual impact
+- Studio-quality lighting, vibrant colors, dramatic enhancements
+- Professional-grade retouching and composition improvements
+- Changes should be OBVIOUS and IMPRESSIVE (+35-50% impact)
+- FORBIDDEN: Dark filters, crushed blacks, over-darkening mid-tones${skinToneNote}
+- ENCOURAGED: Bright vibrant improvements, golden hour, studio lighting
+- Priority: Aesthetic (45%), Technical (30%), Theme (15%), Identity (10%)
+MANTRA: "Elevate. Transform. Impress. Make it magazine-worthy."`
               };
 
               const renderingInstruction = renderingModeModifiers[renderMode || 'faithful'];
