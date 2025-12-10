@@ -737,12 +737,14 @@ export const EnhancementFlow = ({
 
         // 🚀 NEW: Trigger image generation for each variant
         console.log('[EnhancementFlow] 🚀 Triggering variant generation...');
-        setGenerationProgress({ current: 0, total: isFirstIteration ? 4 : 2 });
+        const variantCount = isFirstIteration ? 4 : 2;
+        setGenerationProgress({ current: 0, total: variantCount });
 
-        // Generate 4 variants sequentially
-        for (let variantIndex = 0; variantIndex < 4; variantIndex++) {
+        // 🎯 CRITICAL FIX: Generate correct number of variants (4 for iteration 0, 2 for N+1)
+        console.log(`[EnhancementFlow] 🔢 Generating ${variantCount} variants (iteration ${iterationCount})`);
+        for (let variantIndex = 0; variantIndex < variantCount; variantIndex++) {
           try {
-            console.log(`[EnhancementFlow] Generating variant ${variantIndex + 1}/4...`);
+            console.log(`[EnhancementFlow] Generating variant ${variantIndex + 1}/${variantCount}...`);
 
             const variantResponse = await supabase.functions.invoke('generate-single-variant', {
               body: {
@@ -761,13 +763,13 @@ export const EnhancementFlow = ({
             if (variantResponse.error) {
               console.error(`[EnhancementFlow] Variant ${variantIndex + 1} error:`, variantResponse.error);
             } else {
-              console.log(`[EnhancementFlow] ✅ Variant ${variantIndex + 1} generated`);
-              setGenerationProgress({ current: variantIndex + 1, total: 4 });
+              console.log(`[EnhancementFlow] ✅ Variant ${variantIndex + 1}/${variantCount} generated`);
+              setGenerationProgress({ current: variantIndex + 1, total: variantCount });
             }
 
             // Wait 10s between generations to avoid rate limits
-            if (variantIndex < 3) {
-              console.log('[EnhancementFlow] Waiting 10s before next variant...');
+            if (variantIndex < variantCount - 1) {
+              console.log(`[EnhancementFlow] Waiting 10s before next variant (${variantIndex + 2}/${variantCount})...`);
               await new Promise(resolve => setTimeout(resolve, 10000));
             }
           } catch (err) {
@@ -776,8 +778,8 @@ export const EnhancementFlow = ({
           }
         }
 
-        console.log('[EnhancementFlow] ✅ All variants generated, fetching results from DB');
-        setGenerationProgress({ current: 4, total: 4 });
+        console.log(`[EnhancementFlow] ✅ All ${variantCount} variants generated, fetching results from DB`);
+        setGenerationProgress({ current: variantCount, total: variantCount });
 
         // Fetch the generated variants from DB
         try {
@@ -902,12 +904,14 @@ export const EnhancementFlow = ({
             } else if (data.type === 'variant') {
               // Individual variant completed
               console.log(`[SSE] Variant ${data.index + 1} completed:`, data.url);
+              // 🎯 CRITICAL FIX: Use total from backend (4 for iteration 0, 2 for N+1)
+              const variantTotal = data.total || 4;
               setGenerationProgress({
                 current: data.index + 1,
-                total: 4
+                total: variantTotal
               });
               // 🎯 SIMPLIFIED: Show only variant number, not strategy name
-              setGenerationMessage(language === 'fr' ? `Génération de la variante ${data.index + 1}/4` : `Generating variant ${data.index + 1}/4`);
+              setGenerationMessage(language === 'fr' ? `Génération de la variante ${data.index + 1}/${variantTotal}` : `Generating variant ${data.index + 1}/${variantTotal}`);
             } else if (data.type === 'variant_error') {
               // Variant generation failed but continue
               console.error(`[SSE] Variant ${data.index + 1} error:`, data.error);

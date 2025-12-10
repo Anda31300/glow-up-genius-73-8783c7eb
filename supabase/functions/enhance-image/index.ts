@@ -1024,6 +1024,7 @@ ${framingConstraint.compositionRules}
                   formatSSE({
                     type: 'variant',
                     index: variantIndex,
+                    total: variantCount, // 🎯 CRITICAL FIX N+1: Send total count (4 for iter 0, 2 for N+1)
                     url: publicUrl,
                     // 🎯 CRITICAL FIX: Send complete Gemini strategy data
                     strategy: finalStrategyData,
