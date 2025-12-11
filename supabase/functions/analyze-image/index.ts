@@ -1161,23 +1161,30 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
     const result = normalizeScores(rawResult, weights);
     console.log('[Processing] Scores normalized, final score:', result.final_score);
 
-    // 🎯 PLAN A FIX: Calculate intensityMode from enhancementMode for strategies
+    // 🎯 PLAN A FIX: Calculate intensityMode AND renderMode from enhancementMode for strategies
     let calculatedIntensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
+    let calculatedRenderMode: 'creative' | 'faithful' = 'creative';
+
     if (enhancementMode === 'auto') {
+      calculatedRenderMode = 'creative';
       calculatedIntensityMode = 'balanced';
     } else if (enhancementMode === 'subtle' || enhancementMode === 'subtil') {
+      calculatedRenderMode = 'faithful';
       calculatedIntensityMode = 'subtle';
     } else if (enhancementMode === 'intense' || enhancementMode === 'fort') {
+      calculatedRenderMode = 'creative';
       calculatedIntensityMode = 'intense';
     } else {
+      // balanced or unknown
+      calculatedRenderMode = 'creative';
       calculatedIntensityMode = 'balanced';
     }
 
     // 🎯 CRITICAL FIX: Normalize recipes/advice_combinations → strategies format
     // Ensure frontend ALWAYS receives valid strategies from Gemini
-    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, calculatedIntensityMode, renderMode);
+    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, calculatedIntensityMode, calculatedRenderMode);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
-    console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, 'renderMode:', renderMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode
+    console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, 'renderMode:', calculatedRenderMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
     console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies labels:', finalStrategies.map(s => s.label).join(', '));
 
