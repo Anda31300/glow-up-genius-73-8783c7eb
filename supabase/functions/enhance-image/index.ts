@@ -501,7 +501,14 @@ Think like: Professional photographer + skilled retoucher + AI artist with compl
 "Elevate. Transform. Impress. Make it magazine-worthy. Generate what's missing professionally."`
               };
 
-              const renderingInstruction = renderingModeModifiers[renderMode || 'faithful'];
+              // 🚨 FIX: Ensure renderMode has a valid value to prevent "undefined" in prompt
+              const safeRenderMode = renderMode || 'faithful';
+              const renderingInstruction = renderingModeModifiers[safeRenderMode];
+
+              if (!renderingInstruction) {
+                console.error(`[Variant ${variantIndex}] 🚨 CRITICAL: renderingInstruction is undefined for renderMode="${renderMode}" (safe: "${safeRenderMode}")`);
+                throw new Error(`Invalid renderMode: "${renderMode}". Expected 'creative' or 'faithful'.`);
+              }
 
               console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Rendering=${renderMode || 'faithful'}, Intensity via strength_multiplier`);
 

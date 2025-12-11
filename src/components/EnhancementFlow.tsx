@@ -701,11 +701,20 @@ export const EnhancementFlow = ({
         }
       );
 
-      // 🎯 DIAGNOSTIC: Log what we're sending to backend
-      console.log('[EnhancementFlow] 🔍 Sending strategies to backend:', {
+      // 🚨 CRITICAL DIAGNOSTIC: Log EXACTLY what we're sending to backend
+      console.log('[EnhancementFlow] 🚨 CRITICAL - Sending strategies to backend:', {
         count: currentStrategies.length,
-        names: currentStrategies.map((s: any) => s.name || s.strategyName), // ✅ PRIMARY: strategy.name
-        full: currentStrategies
+        names: currentStrategies.map((s: any) => s.name || s.strategyName),
+        hasCoherentPrompts: currentStrategies.map((s: any) => ({
+          name: s.name,
+          hasCoherentPrompt: !!s.coherentPrompt,
+          coherentPromptLength: s.coherentPrompt?.length || 0,
+          hasParameters: !!s.parameters,
+          parametersKeys: s.parameters ? Object.keys(s.parameters) : [],
+          hasStrengthMultiplier: !!s.parameters?.strength_multiplier,
+          strengthValue: s.parameters?.strength_multiplier
+        })),
+        fullStrategies: currentStrategies
       });
 
       if (!response.ok) {
