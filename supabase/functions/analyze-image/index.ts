@@ -379,6 +379,22 @@ function normalizeStrategies(
         console.log(`[normalizeStrategies] 🚀 CREATIVE MODE BOOST: Recipe ${index + 1}: ${originalStrength.toFixed(2)} → ${calculatedStrength.toFixed(2)} (+15%)`);
       }
 
+      // 🎯 NEW: FAITHFUL SAFETY CAP (IDENTITY PRESERVATION)
+      // Problem: Faithful mode promises "TECHNICAL ONLY - NO geometric changes"
+      //          but strength ≥1.0 can deform face/identity in Nano Banana img2img
+      // Solution: Hard cap at 0.90 maximum for faithful mode to protect identity
+      // Result: Even if user selects "Faithful+Intense" (not currently possible via API),
+      //         strength is capped at 0.90 to prevent geometric distortion
+      // This is DEFENSE IN DEPTH - protects against future API changes or cache issues
+      if (renderMode === 'faithful') {
+        const FAITHFUL_MAX_STRENGTH = 0.90; // Hard cap for identity preservation
+        if (calculatedStrength > FAITHFUL_MAX_STRENGTH) {
+          const beforeCap = calculatedStrength;
+          calculatedStrength = FAITHFUL_MAX_STRENGTH;
+          console.log(`[normalizeStrategies] 🛡️ FAITHFUL SAFETY CAP: Recipe ${index + 1}: ${beforeCap.toFixed(2)} → ${calculatedStrength.toFixed(2)} (capped for identity preservation)`);
+        }
+      }
+
       const normalized = {
         name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // ✅ PRIMARY: strategy.name
         label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // 🔄 DEPRECATED: kept for backward compatibility
@@ -410,23 +426,43 @@ function normalizeStrategies(
   if (Array.isArray(rawResult.advice_combinations) && rawResult.advice_combinations.length > 0) {
     console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Gemini:', rawResult.advice_combinations.length);
 
-    // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier using global symmetric mapping
-    const calculatedStrength = INTENSITY_STRENGTH_MAP[intensityMode] || 1.0;
+    return rawResult.advice_combinations.map((combo: any, index: number) => {
+      // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier using global symmetric mapping
+      let calculatedStrength = INTENSITY_STRENGTH_MAP[intensityMode] || 1.0;
 
-    return rawResult.advice_combinations.map((combo: any, index: number) => ({
-      name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // ✅ PRIMARY
-      label: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // 🔄 DEPRECATED
-      aspect: combo.aspect || combo.label || 'général',
-      description: combo.description || combo.rationale || 'Amélioration ciblée',
-      estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
-      priorityWeight: combo.priorityWeight || combo.priority || 0.5,
-      intensity: combo.intensity || 'balanced',
-      intensityMode: intensityMode, // 🎯 PLAN A FIX: Use user's chosen mode
-      parameters: {
-        ...combo.parameters,
-        strength_multiplier: calculatedStrength // 🎯 CRITICAL FIX: Connect intensityMode to Nano Banana
+      // 🎯 CREATIVE MODE BOOST
+      if (renderMode === 'creative' && intensityMode !== 'subtle') {
+        const boostFactor = 1.15;
+        const originalStrength = calculatedStrength;
+        calculatedStrength = calculatedStrength * boostFactor;
+        console.log(`[normalizeStrategies] 🚀 CREATIVE MODE BOOST: Combo ${index + 1}: ${originalStrength.toFixed(2)} → ${calculatedStrength.toFixed(2)} (+15%)`);
       }
-    }));
+
+      // 🎯 FAITHFUL SAFETY CAP
+      if (renderMode === 'faithful') {
+        const FAITHFUL_MAX_STRENGTH = 0.90;
+        if (calculatedStrength > FAITHFUL_MAX_STRENGTH) {
+          const beforeCap = calculatedStrength;
+          calculatedStrength = FAITHFUL_MAX_STRENGTH;
+          console.log(`[normalizeStrategies] 🛡️ FAITHFUL SAFETY CAP: Combo ${index + 1}: ${beforeCap.toFixed(2)} → ${calculatedStrength.toFixed(2)} (capped for identity preservation)`);
+        }
+      }
+
+      return {
+        name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // ✅ PRIMARY
+        label: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // 🔄 DEPRECATED
+        aspect: combo.aspect || combo.label || 'général',
+        description: combo.description || combo.rationale || 'Amélioration ciblée',
+        estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
+        priorityWeight: combo.priorityWeight || combo.priority || 0.5,
+        intensity: combo.intensity || 'balanced',
+        intensityMode: intensityMode, // 🎯 PLAN A FIX: Use user's chosen mode
+        parameters: {
+          ...combo.parameters,
+          strength_multiplier: calculatedStrength // 🎯 CRITICAL FIX: Connect intensityMode to Nano Banana
+        }
+      };
+    });
   }
 
   // 🎯 PRIORITY 3: Check if recipes/advice_combinations is an object (alternative format)
