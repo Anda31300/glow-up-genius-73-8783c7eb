@@ -724,25 +724,29 @@ ${userLanguage === 'fr' ? `{
       "index": 0,
       "name": "Portrait Lumière Naturelle",
       "description": "Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau tout en valorisant votre regard.",
-      "technical_focus": ["lighting", "texture"]
+      "technical_focus": ["lighting", "texture"],
+      "coherentPrompt": "Enhance natural lighting to create soft, flattering illumination on the face. Soften existing shadows slightly while maintaining depth and dimension. Improve skin texture rendering to show natural pores and details without over-smoothing. Preserve natural skin tone (medium) exactly. Maintain facial identity, expression, and all features precisely."
     },
     {
       "index": 1,
       "name": "Éclat Studio Pro",
       "description": "Rendu professionnel avec contraste renforcé et couleurs vives qui mettent en valeur les traits du visage pour un impact visuel maximal.",
-      "technical_focus": ["contrast", "color_grading"]
+      "technical_focus": ["contrast", "color_grading"],
+      "coherentPrompt": "Increase overall contrast to create more defined facial features and visual pop. Enhance color saturation and vibrancy, particularly in skin tones and clothing. Apply professional color grading with warmer tones for appealing look. Sharpen details while maintaining natural appearance. Preserve natural skin tone (medium) and facial identity exactly."
     },
     {
       "index": 2,
       "name": "Douceur Cinématique",
       "description": "Ambiance cinématographique avec arrière-plan adouci et mise au point sur le sujet pour créer une profondeur de champ artistique.",
-      "technical_focus": ["background", "composition"]
+      "technical_focus": ["background", "composition"],
+      "coherentPrompt": "Soften and blur the background to create artistic depth of field effect while keeping subject sharp. Enhance subject-background separation through selective focus. Improve overall composition and framing. Add cinematic atmosphere with subtle vignette if appropriate. Preserve natural skin tone (medium) and facial identity exactly."
     },
     {
       "index": 3,
       "name": "Clarté Optimale",
       "description": "Netteté améliorée et détails précis qui révèlent toute la finesse de l'image avec une balance des blancs optimisée.",
-      "technical_focus": ["sharpness", "color_grading"]
+      "technical_focus": ["sharpness", "color_grading"],
+      "coherentPrompt": "Enhance overall sharpness and detail clarity throughout the image. Optimize white balance for accurate color representation. Improve micro-contrast to reveal fine details and textures. Reduce any noise while maintaining natural grain. Preserve natural skin tone (medium) and facial identity exactly."
     }
   ],
   "suggestedMode": "balanced",
@@ -764,25 +768,29 @@ ${userLanguage === 'fr' ? `{
       "index": 0,
       "name": "Natural Light Portrait",
       "description": "This recipe enhances the natural tones of your face with soft lighting that preserves authentic skin texture while highlighting your gaze.",
-      "technical_focus": ["lighting", "texture"]
+      "technical_focus": ["lighting", "texture"],
+      "coherentPrompt": "Enhance natural lighting to create soft, flattering illumination on the face. Soften existing shadows slightly while maintaining depth and dimension. Improve skin texture rendering to show natural pores and details without over-smoothing. Preserve natural skin tone (medium) exactly. Maintain facial identity, expression, and all features precisely."
     },
     {
       "index": 1,
       "name": "Studio Pro Glow",
       "description": "Professional rendering with enhanced contrast and vibrant colors that highlight facial features for maximum visual impact.",
-      "technical_focus": ["contrast", "color_grading"]
+      "technical_focus": ["contrast", "color_grading"],
+      "coherentPrompt": "Increase overall contrast to create more defined facial features and visual pop. Enhance color saturation and vibrancy, particularly in skin tones and clothing. Apply professional color grading with warmer tones for appealing look. Sharpen details while maintaining natural appearance. Preserve natural skin tone (medium) and facial identity exactly."
     },
     {
       "index": 2,
       "name": "Cinematic Softness",
       "description": "Cinematic atmosphere with softened background and focus on subject to create artistic depth of field.",
-      "technical_focus": ["background", "composition"]
+      "technical_focus": ["background", "composition"],
+      "coherentPrompt": "Soften and blur the background to create artistic depth of field effect while keeping subject sharp. Enhance subject-background separation through selective focus. Improve overall composition and framing. Add cinematic atmosphere with subtle vignette if appropriate. Preserve natural skin tone (medium) and facial identity exactly."
     },
     {
       "index": 3,
       "name": "Optimal Clarity",
       "description": "Improved sharpness and precise details that reveal the full finesse of the image with optimized white balance.",
-      "technical_focus": ["sharpness", "color_grading"]
+      "technical_focus": ["sharpness", "color_grading"],
+      "coherentPrompt": "Enhance overall sharpness and detail clarity throughout the image. Optimize white balance for accurate color representation. Improve micro-contrast to reveal fine details and textures. Reduce any noise while maintaining natural grain. Preserve natural skin tone (medium) and facial identity exactly."
     }
   ],
   "suggestedMode": "balanced",
@@ -793,6 +801,7 @@ ${userLanguage === 'fr' ? `{
 
 **YOUR TASK: Analyze THIS specific image and generate YOUR OWN scores and recipes following the EXACT structure above.**
 **CRITICAL: Output ONLY the JSON object. Do NOT write "Here is the analysis" or ANY text before/after the JSON.**
+**🚨 MANDATORY: Every recipe MUST include the "coherentPrompt" field with specific, actionable instructions based on YOUR analysis of THIS image.**
 
 **🎯 RECIPE GUIDELINES:**
 - Each recipe represents a UNIQUE enhancement strategy combining 2-3 technical focuses
@@ -816,6 +825,39 @@ ${userLanguage === 'fr' ? `{
 **TECHNICAL_FOCUS ARRAY:**
 - Must contain 2-3 specific technical aspects from: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
 - The order matters: [primary_focus, secondary_focus, optional_tertiary_focus]
+
+**🎯 CRITICAL NEW REQUIREMENT: coherentPrompt FIELD (MANDATORY)**
+
+Each recipe MUST include a "coherentPrompt" field containing SPECIFIC, ACTIONABLE instructions for the image generation engine.
+
+**coherentPrompt Requirements:**
+1. **Be SPECIFIC to THIS image** - Describe WHAT you see that needs transformation
+2. **Use IMPERATIVE language** - "Transform...", "Correct...", "Replace...", "Enhance..."
+3. **Include VISUAL DETAILS** from your analysis - mention specific issues detected
+4. **Be ACTIONABLE** - Clear instructions that can be executed
+5. **Length**: 50-150 words (concise but detailed)
+6. **Language**: English (required for generation engine)
+
+**coherentPrompt Structure Template:**
+"[PRIMARY transformation based on technical_focus[0]]. [SECONDARY enhancement from technical_focus[1]]. [PRESERVATION rules - what NOT to change]. [Intensity modifier if relevant]."
+
+**Examples of GOOD coherentPrompt (adapt to YOUR image analysis):**
+
+*For portrait with clothing/posture issues:*
+"Transform the WRINKLED casual T-shirt into a crisp, professionally pressed button-down shirt in neutral tones. CORRECT the slouched posture: straighten spine, pull shoulders back, create confident upright stance. REPLACE the cluttered indoor background with a clean professional studio backdrop with soft gradient. Enhance facial lighting to remove harsh shadows while preserving natural skin tone (${mode === 'intense' ? 'medium' : 'detected tone'}). Maintain facial identity and expression EXACTLY."
+
+*For food photography:*
+"Enhance the APPETIZING appeal of the pasta dish: intensify golden-brown tones of the sauce, add glossy sheen to indicate freshness, sharpen texture details of individual pasta strands. Improve plate presentation composition and depth. Soften background to emphasize dish. Maintain dish identity exactly - do NOT change ingredients or core plating structure."
+
+*For landscape:*
+"DRAMATICALLY enhance sky details and cloud definition. Intensify sunset colors: deepen oranges and purples in sky gradient. Sharpen foreground landscape elements and add depth separation between layers. Enhance overall contrast and color saturation for cinematic look."
+
+**FORBIDDEN in coherentPrompt:**
+- Generic phrases: "improve quality", "enhance image", "make better"
+- Vague instructions: "optimize", "refine", "adjust"
+- Technical jargon without context: "increase luminance by 20%"
+
+**Remember:** This coherentPrompt will be sent DIRECTLY to the generation engine. It must contain ALL the information needed to transform the image based on YOUR visual analysis.
 
 🎯 **FOCUS ZONE CRITIQUE (SOUS-CATÉGORIE) : "${subCategory}"**
 L'utilisateur a spécifiquement choisi de focaliser l'amélioration sur : "${subCategory}"

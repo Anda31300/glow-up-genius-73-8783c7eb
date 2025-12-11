@@ -578,9 +578,15 @@ ${framingConstraint.compositionRules}
 
               if (currentStrategy.coherentPrompt) {
                 // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
-                console.log(`[Variant ${variantIndex}] ✅ Using coherentPrompt from Gemini (Plan C)`);
+                // This coherentPrompt contains SPECIFIC visual observations from Gemini's image analysis
+                // (e.g., "WRINKLED T-shirt", "slouched posture", "cluttered background")
+                // instead of generic instructions ("improve lighting", "enhance texture")
+                console.log(`[Variant ${variantIndex}] ✅✅✅ Using coherentPrompt from Gemini with SPECIFIC visual observations`);
+                console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
+                console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
+
                 variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
-                console.log(`[Variant ${variantIndex}] 🎨 Coherent Prompt with modifiers preview:`, variantPrompt.substring(0, 200) + '...');
+                console.log(`[Variant ${variantIndex}] 🎨 FINAL Prompt with modifiers length: ${variantPrompt.length} characters`);
 
               } else {
                 // Fallback: Generate prompt using parameters or generic approach
