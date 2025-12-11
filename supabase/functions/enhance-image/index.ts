@@ -594,59 +594,20 @@ ${framingConstraint.compositionRules}
                 console.log(`[Variant ${variantIndex}] 🎨 Generated Prompt preview:`, variantPrompt.substring(0, 200) + '...');
               }
 
-              // 🎯 PHASE 4: COORDINATED DERIVATIVE-FRAMING ENRICHMENT (ULTRA-INTELLIGENT SYSTEM)
-              // NEW: Uses coordinated prompts that respect BOTH framing permissions AND derivative objectives
-              console.log(`[Variant ${variantIndex}] 🎯 PHASE 4: Starting COORDINATED enrichment (derivative × framing × intensity × mode)...`);
+              // 🎯 PHASE 4: CONTEXTUAL ENRICHMENT (Framing + Derivative)
+              // This enriches both Gemini coherentPrompt AND fallback prompts with intelligent context-aware instructions
+              console.log(`[Variant ${variantIndex}] 🎯 PHASE 4: Starting contextual enrichment (framing + derivative)...`);
               console.log(`[Variant ${variantIndex}] 🔄 Using image context extracted earlier:`, imageContext);
 
+              let contextualEnrichment = '';
               const currentMode = enhancementMode || 'balanced';
               const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
-              const derivative = derivatives?.[0] || '';
 
-              let contextualEnrichment = '';
-
-              // 🎯 COORDINATED SYSTEM: Derivative + Framing together
-              if (subCategory && derivative) {
+              // 1️⃣ FRAMING PROMPT (always apply if subCategory exists with dynamic constraints)
+              if (subCategory) {
                 const framingConstraint = getFramingConstraint(subCategory);
                 if (framingConstraint && framingConstraint.type !== 'none') {
-                  // Import coordination module
-                  const { generateCoordinatedDerivativePrompt } = await import('../_shared/derivativeFramingCoordination.ts');
-
-                  // Generate single coordinated prompt
-                  const coordinatedPrompt = generateCoordinatedDerivativePrompt({
-                    derivative,
-                    framingType: framingConstraint.type,
-                    intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
-                    renderMode: currentRenderMode,
-                    imageContext,
-                    category: category || 'photo',
-                    skinTone: analysisData?.detected_skin_tone
-                  });
-
-                  contextualEnrichment = coordinatedPrompt;
-                  console.log(`[Variant ${variantIndex}] ✅ COORDINATED PROMPT: "${derivative}" × "${subCategory}" (${framingConstraint.type}) [${currentRenderMode}/${currentMode}]`);
-                  console.log(`[Variant ${variantIndex}] 🎯 Coordination ensures: Derivative objectives + Framing permissions = Intelligent coherent transformation`);
-                }
-              }
-              // 🔙 FALLBACK 1: Derivative only (no framing)
-              else if (derivative) {
-                const derivativePrompt = generateContextualDerivativePrompt({
-                  derivative,
-                  intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
-                  renderMode: currentRenderMode,
-                  category: category || 'photo',
-                  imageContext
-                });
-
-                if (derivativePrompt) {
-                  contextualEnrichment = `\n\n🎨 USAGE CONTEXT (${derivative}):\n${derivativePrompt}`;
-                  console.log(`[Variant ${variantIndex}] ✅ DERIVATIVE PROMPT (no framing): "${derivative}"`);
-                }
-              }
-              // 🔙 FALLBACK 2: Framing only (no derivative)
-              else if (subCategory) {
-                const framingConstraint = getFramingConstraint(subCategory);
-                if (framingConstraint && framingConstraint.type !== 'none') {
+                  // Get dynamic composition rules based on mode
                   const baseInstruction = getCompositionRules(
                     framingConstraint,
                     currentRenderMode,
@@ -654,6 +615,7 @@ ${framingConstraint.compositionRules}
                   );
 
                   if (baseInstruction) {
+                    // Enrich with category and context
                     const framingPrompt = generateFramingPrompt({
                       framingType: framingConstraint.type,
                       subCategory,
@@ -665,20 +627,43 @@ ${framingConstraint.compositionRules}
                     });
 
                     if (framingPrompt) {
-                      contextualEnrichment = `\n\n🎯 FRAMING GUIDANCE (${subCategory}):\n${framingPrompt}`;
-                      console.log(`[Variant ${variantIndex}] ✅ FRAMING PROMPT (no derivative): "${subCategory}"`);
+                      contextualEnrichment += `\n\n🎯 FRAMING GUIDANCE (${subCategory}):\n${framingPrompt}`;
+                      console.log(`[Variant ${variantIndex}] ✅ FRAMING PROMPT applied for "${subCategory}" (${currentRenderMode}/${currentMode})`);
                     }
+                  }
+                }
+              }
+
+              // 2️⃣ DERIVATIVE PROMPT (add if derivative exists)
+              const derivative = derivatives?.[0] || '';
+              if (derivative) {
+                const derivativePrompt = generateContextualDerivativePrompt({
+                  derivative,
+                  intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
+                  renderMode: currentRenderMode,
+                  category: category || 'photo',
+                  imageContext
+                });
+
+                if (derivativePrompt) {
+                  // Combine framing + derivative intelligently
+                  if (contextualEnrichment) {
+                    contextualEnrichment += `\n\n🎨 USAGE CONTEXT (${derivative}):\n${derivativePrompt}`;
+                    console.log(`[Variant ${variantIndex}] ✅ DERIVATIVE PROMPT added for "${derivative}" (combined with framing)`);
+                  } else {
+                    contextualEnrichment = `\n\n🎨 USAGE CONTEXT (${derivative}):\n${derivativePrompt}`;
+                    console.log(`[Variant ${variantIndex}] ✅ DERIVATIVE PROMPT applied for "${derivative}"`);
                   }
                 }
               }
 
               // ✅ Apply contextual enrichment to final prompt
               if (contextualEnrichment) {
-                variantPrompt += '\n\n' + contextualEnrichment;
-                console.log(`[Variant ${variantIndex}] 🎯 PHASE 4 COMPLETE: Coordinated enrichment applied`);
-                console.log(`[Variant ${variantIndex}] 📍 Context: ${imageContext.background} / ${imageContext.environment} / ${imageContext.lighting}`);
+                variantPrompt += contextualEnrichment;
+                console.log(`[Variant ${variantIndex}] 🎯 PHASE 4 COMPLETE: Contextual enrichment applied`);
+                console.log(`[Variant ${variantIndex}] 📍 Image context: ${imageContext.background} / ${imageContext.environment} / ${imageContext.lighting}`);
               } else {
-                console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: No enrichment needed (no framing/derivative)`);
+                console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: No contextual enrichment needed (no framing/derivative)`);
               }
 
               // 🔬 PLAN E: TECHNICAL ENHANCEMENT PERCEPTUAL INTELLIGENCE
