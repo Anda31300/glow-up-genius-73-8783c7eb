@@ -50,6 +50,14 @@ export interface TechnicalEnhancementParams {
   imageContext: ImageContext;
 }
 
+export interface TechnicalFocusParams {
+  focus: string; // 'background', 'lighting', 'environment', etc.
+  derivative?: string; // Optional derivative like 'Vacances', 'Professional', etc.
+  imageContext: ImageContext;
+  category: string;
+  skinTone?: string; // For skin tone preservation
+}
+
 /**
  * 🎯 PHASE 3: Generate enriched framing prompt
  *
@@ -300,25 +308,27 @@ function generateVacationPrompt(intensityMode: string, context: ImageContext): s
     }
   }
 
-  // 🎨 NEUTRAL/STUDIO CONTEXT (only case where we can propose generic locations)
-  else if (background.includes('neutral') || background.includes('studio') || background.includes('plain')) {
+  // 🎨 NEUTRAL/STUDIO/UNKNOWN CONTEXT - PLAN E PART B: No location bias, atmosphere only
+  // Changed approach: Instead of suggesting specific locations (beach bias),
+  // we let the AI choose based on the subject and overall image composition
+  else if (background.includes('neutral') || background.includes('studio') || background.includes('plain') || background.includes('unknown')) {
     if (intensityMode === 'intense') {
-      return '🌍 REPLACE neutral background with vibrant VACATION destination: tropical beach, mountain resort, iconic city landmark, or lush nature retreat (choose based on subject style and lighting). Create ultimate getaway atmosphere.';
+      return '🌍 TRANSFORM neutral background to VACATION atmosphere: Create a destination backdrop that naturally complements the subject (analyze clothing, lighting, pose to infer appropriate vacation type). AVOID defaulting to beaches - consider mountains, cities, countryside, parks based on visual cues. Ultimate getaway atmosphere matching the subject\'s style.';
     } else if (intensityMode === 'balanced') {
-      return '✈️ Transform neutral background to VACATION setting: beach, mountain, city, or nature backdrop that complements subject. Add warm travel atmosphere.';
+      return '✈️ Add VACATION background atmosphere: Create travel setting backdrop appropriate to subject style (examine image for hints - formal attire→city, casual→nature, active→outdoor). Warm inviting travel atmosphere.';
     } else {
-      return '🧳 Add subtle vacation atmosphere: warm tones suggesting relaxed getaway mood, travel-ready vibe, without major background change.';
+      return '🧳 Subtle vacation atmosphere: Add warm vacation tones and mood to current background without major transformation. Relaxed getaway vibe.';
     }
   }
 
-  // ❓ UNKNOWN CONTEXT: Generic enhancement without forcing stereotypes
+  // ❓ UNKNOWN/OTHER CONTEXT: Generic enhancement without forcing stereotypes
   else {
     if (intensityMode === 'intense') {
-      return '☀️ ENHANCE current setting with STRONG vacation atmosphere: warm vibrant lighting, relaxed holiday mood, travel-destination vibes (adapt to existing environment).';
+      return '☀️ ENHANCE current setting with STRONG vacation atmosphere: Analyze existing background and intensify its vacation appeal naturally. Warm vibrant lighting, relaxed holiday mood adapted to current environment type.';
     } else if (intensityMode === 'balanced') {
-      return '🌞 Add VACATION atmosphere to current setting: warm lighting, relaxed travel mood, holiday vibes.';
+      return '🌞 Add VACATION atmosphere to current setting: Warm lighting, relaxed travel mood, holiday vibes that enhance what already exists.';
     } else {
-      return '🌤️ Add subtle vacation warmth: gentle relaxing tones, peaceful getaway feel.';
+      return '🌤️ Add subtle vacation warmth: gentle relaxing tones, peaceful getaway feel enhancing current background.';
     }
   }
 }
@@ -583,6 +593,101 @@ function generateGenericDerivativePrompt(derivative: string, intensityMode: stri
   } else {
     return `🌟 Subtle enhancement for "${derivative}": gentle adaptation to context.`;
   }
+}
+
+/**
+ * 🎯 PLAN E - PART A: INTELLIGENT TECHNICAL FOCUS COORDINATION
+ *
+ * Generates intelligent technical focus instructions that coordinate with derivatives and image context.
+ * Replaces hardcoded generic examples with contextual intelligence.
+ */
+export function generateTechnicalFocusPrompt(params: TechnicalFocusParams): string {
+  const { focus, derivative, imageContext, category, skinTone } = params;
+
+  // 🔧 BACKGROUND FOCUS - Coordinate with derivative and context
+  if (focus === 'background') {
+    if (derivative) {
+      // Use the contextual derivative system instead of generic examples
+      const derivativePrompt = generateContextualDerivativePrompt({
+        derivative,
+        intensityMode: 'intense', // Technical focus is always applied strongly
+        renderMode: 'creative', // Allow transformation
+        category,
+        imageContext
+      });
+
+      const skinProtection = skinTone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${skinTone} skin tone and lighting` : '';
+
+      return `Transform background environment: ${derivativePrompt}. Create depth separation${skinProtection}`;
+    } else {
+      // No derivative - general background enhancement
+      const skinProtection = skinTone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${skinTone} skin tone and lighting` : '';
+      return `Enhance background environment quality, create depth separation, improve visual appeal${skinProtection}`;
+    }
+  }
+
+  // 🔧 ENVIRONMENT FOCUS - Coordinate with derivative and context
+  if (focus === 'environment') {
+    if (derivative) {
+      // Use contextual derivative system
+      const derivativePrompt = generateContextualDerivativePrompt({
+        derivative,
+        intensityMode: 'intense',
+        renderMode: 'creative',
+        category,
+        imageContext
+      });
+
+      const skinProtection = skinTone ? `, PRESERVE subject's ${skinTone} skin tone during environment transformation` : '';
+
+      return `Transform the entire environment: ${derivativePrompt}. Create contextual setting${skinProtection}`;
+    } else {
+      const skinProtection = skinTone ? `, PRESERVE subject's natural skin tone` : '';
+      return `Enhance overall environment atmosphere, improve ambient quality${skinProtection}`;
+    }
+  }
+
+  // 🔧 LIGHTING FOCUS
+  if (focus === 'lighting') {
+    const skinProtection = skinTone ? `, PRESERVE ${skinTone} skin tone (brighten environment, NOT skin complexion)` : '';
+    return `Enhance lighting quality by BRIGHTENING the scene naturally (increase exposure/luminosity), balance shadows (LIFT shadows to recover details, do NOT crush/darken them), optimize exposure for natural radiance${skinProtection}`;
+  }
+
+  // 🔧 TEXTURE FOCUS
+  if (focus === 'texture') {
+    return 'Improve texture detail and clarity, enhance surface definition, reveal fine details WITHOUT over-sharpening';
+  }
+
+  // 🔧 COLOR GRADING FOCUS
+  if (focus === 'color_grading') {
+    const skinProtection = skinTone ? `, PRESERVE authentic ${skinTone} skin tone (do NOT apply cinematic dark LUTs or color shifts that alter complexion)` : '';
+    return `Optimize color balance and enhance color vibrancy with NATURAL professional color correction${skinProtection}, avoid heavy color grading that darkens the image`;
+  }
+
+  // 🔧 CONTRAST FOCUS
+  if (focus === 'contrast') {
+    const skinProtection = skinTone ? ` (which includes ${skinTone} skin)` : '';
+    return `Improve contrast for visual clarity and separation (enhance distinction between elements) WITHOUT over-darkening mid-tones${skinProtection}, preserve luminosity in mid-tones, avoid black crush in shadows`;
+  }
+
+  // 🔧 SHARPNESS FOCUS
+  if (focus === 'sharpness') {
+    return 'Increase image sharpness and definition, enhance edge clarity, improve overall crispness WITHOUT introducing halos or artifacts';
+  }
+
+  // 🔧 SKIN SMOOTHING FOCUS
+  if (focus === 'skin_smoothing') {
+    const skinProtection = skinTone ? `, MAINTAIN ${skinTone} skin tone authenticity` : '';
+    return `Natural skin refinement, preserve texture while smoothing imperfections${skinProtection}`;
+  }
+
+  // 🔧 COMPOSITION FOCUS (handled separately with framing constraints)
+  if (focus === 'composition') {
+    return `Optimize visual composition, improve balance and subject prominence`;
+  }
+
+  // ❓ FALLBACK - Unknown focus
+  return `Enhance ${focus.replace(/_/g, ' ')}`;
 }
 
 /**
@@ -1532,46 +1637,58 @@ export async function extractImageContext(
     // Import scoreImageWithGemini (reuse existing Gemini client)
     const { scoreImageWithGemini } = await import('./aiClient.ts');
 
-    // 🎯 Prompt spécifique pour analyse contextuelle
-    const analysisPrompt = `Analyze the BACKGROUND and ENVIRONMENT of this image and describe:
+    // 🎯 PLAN E - PART D: Enhanced prompt with examples for better accuracy
+    const analysisPrompt = `Analyze the BACKGROUND and ENVIRONMENT of this image. Focus ONLY on what's ALREADY in the image background, not what could be added.
 
-1. BACKGROUND TYPE (choose ONE):
-   - mountain (if snowy peaks, alpine, ski resort visible)
-   - beach (if ocean, sand, seaside visible)
-   - urban (if city, buildings, streets visible)
-   - forest (if trees, woods, nature visible)
-   - indoor (if inside room, house, building)
-   - studio (if plain backdrop, neutral background)
-   - neutral (if plain/white/simple background)
+1. BACKGROUND TYPE (choose ONE that best matches CURRENT background):
+   - mountain (snowy peaks, alpine scenery, ski slopes, hills)
+   - beach (ocean, sand, seaside, coastal)
+   - urban (city buildings, streets, architecture, downtown)
+   - forest (trees, woods, jungle, vegetation)
+   - indoor (inside room, house interior, building interior)
+   - studio (plain solid backdrop, seamless background)
+   - neutral (simple wall, plain surface, minimal background)
+   - park (gardens, green space, recreational area)
+   - desert (sand dunes, arid landscape)
+   - countryside (fields, farmland, rural)
 
-2. ENVIRONMENT (choose ONE):
-   - natural (outdoor nature setting)
-   - urban (city/street setting)
-   - professional (office/studio setting)
-   - casual (home/everyday setting)
-   - domestic (home interior)
+2. ENVIRONMENT (what KIND of place):
+   - natural (outdoor wilderness, nature)
+   - urban (city, metropolitan area)
+   - professional (office, workspace, business)
+   - casual (home, everyday relaxed)
+   - domestic (home interior, living space)
 
-3. LIGHTING (choose ONE):
-   - natural (daylight, outdoor light)
-   - artificial (indoor lights, studio lights)
-   - mixed (combination)
-   - golden_hour (warm sunset/sunrise light)
-   - overcast (cloudy, diffused light)
+3. LIGHTING (current light in the image):
+   - natural (daylight, sun, outdoor light)
+   - artificial (indoor lights, lamps, studio lights)
+   - mixed (both natural and artificial)
+   - golden_hour (warm sunset/sunrise glow)
+   - overcast (cloudy, soft diffused light)
 
-4. SETTING (choose ONE):
+4. SETTING (indoor or outdoor):
    - outdoor
    - indoor
    - studio
    - mixed
 
-IMPORTANT: Focus ONLY on the BACKGROUND and ENVIRONMENT, not the subject.
+CRITICAL: Describe what IS there, not what you think should be there.
+
+Example 1 - City street photo:
+{"background": "urban", "environment": "urban", "lighting": "natural", "setting": "outdoor"}
+
+Example 2 - Living room photo:
+{"background": "indoor", "environment": "domestic", "lighting": "artificial", "setting": "indoor"}
+
+Example 3 - White wall photo:
+{"background": "neutral", "environment": "casual", "lighting": "mixed", "setting": "indoor"}
 
 Respond EXACTLY in this JSON format (no additional text):
 {
-  "background": "mountain",
-  "environment": "natural",
-  "lighting": "natural",
-  "setting": "outdoor"
+  "background": "...",
+  "environment": "...",
+  "lighting": "...",
+  "setting": "..."
 }`;
 
     // Call Gemini Vision with analysis prompt
@@ -1603,19 +1720,24 @@ Respond EXACTLY in this JSON format (no additional text):
       setting: contextData.setting || 'unknown'
     };
 
-    console.log('[ContextualDerivatives] 🔍 Gemini Vision context extracted:', context);
+    console.log('[ContextualDerivatives] ✅ Gemini Vision context extracted:', context);
 
     return context;
 
   } catch (error) {
-    console.warn('[ContextualDerivatives] ⚠️ Gemini Vision analysis failed, using neutral fallback:', error);
+    console.warn('[ContextualDerivatives] ⚠️ Gemini Vision analysis failed, using intelligent fallback:', error);
 
-    // Fallback: neutral context
-    return {
-      background: 'neutral',
-      environment: 'casual',
+    // 🎯 PLAN E - PART D: Intelligent fallback based on category hints
+    // Instead of always "neutral" which causes beach bias
+    const intelligentFallback: ImageContext = {
+      background: 'unknown', // Changed from 'neutral' to prevent beach bias
+      environment: category?.toLowerCase().includes('product') ? 'professional' : 'casual',
       lighting: 'natural',
       setting: 'unknown'
     };
+
+    console.log('[ContextualDerivatives] 🔄 Using intelligent fallback:', intelligentFallback);
+
+    return intelligentFallback;
   }
 }

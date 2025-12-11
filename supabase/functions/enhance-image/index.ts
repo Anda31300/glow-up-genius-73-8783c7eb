@@ -9,7 +9,7 @@ import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
-import { generateContextualDerivativePrompt, generateFramingPrompt, generateTechnicalEnhancementPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
+import { generateContextualDerivativePrompt, generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
 import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
 
@@ -343,6 +343,24 @@ serve(async (req) => {
 
               console.log(`[Variant ${variantIndex}] 🎨 Using strategy: "${strategyDisplayName}"`);
 
+              // 🔍 PLAN E - PART A: Extract image context ONCE at start for all systems
+              let imageContext: ImageContext;
+              try {
+                const contextImageDataUrl = imageBase64.startsWith('data:')
+                  ? imageBase64
+                  : `data:image/jpeg;base64,${imageBase64}`;
+                imageContext = await extractImageContext(contextImageDataUrl, category || 'photo');
+                console.log(`[Variant ${variantIndex}] ✅ Gemini Vision extracted context:`, imageContext);
+              } catch (err) {
+                console.warn(`[Variant ${variantIndex}] ⚠️ Gemini Vision extraction failed, using intelligent fallback:`, err);
+                imageContext = {
+                  background: 'unknown',
+                  environment: 'casual',
+                  lighting: 'natural',
+                  setting: 'unknown'
+                };
+              }
+
               // 🎯 CRITICAL FIX: Use coherentPrompt from Gemini (Plan C) if available
               let variantPrompt: string;
 
@@ -537,29 +555,27 @@ ${framingConstraint.compositionRules}
                   variantPrompt += `📖 Recipe Goal: ${recipeDescription}\n\n`;
                 }
 
-                // 🎯 CONVERT technical_focus TO ACTIONABLE PROMPTS
+                // 🎯 PLAN E - PART A: CONVERT technical_focus TO INTELLIGENT CONTEXTUAL PROMPTS
                 if (recipeTechnicalFocus.length > 0) {
                   variantPrompt += `🔧 TECHNICAL FOCUS (apply these transformations):\n`;
 
-                  const technicalPrompts: { [key: string]: string } = {
-                    'lighting': `Enhance lighting quality by BRIGHTENING the scene naturally (increase exposure/luminosity), balance shadows (LIFT shadows to recover details, do NOT crush/darken them), optimize exposure for natural radiance${analysisData?.detected_skin_tone ? `, PRESERVE ${analysisData.detected_skin_tone} skin tone (brighten environment, NOT skin complexion)` : ''}`,
-                    'texture': 'Improve texture detail and clarity, enhance surface definition, reveal fine details WITHOUT over-sharpening',
-                    'color_grading': `Optimize color balance and enhance color vibrancy with NATURAL professional color correction${analysisData?.detected_skin_tone ? `, PRESERVE authentic ${analysisData.detected_skin_tone} skin tone (do NOT apply cinematic dark LUTs or color shifts that alter complexion)` : ''}, avoid heavy color grading that darkens the image`,
-                    'background': `Transform background environment${derivatives?.[0] ? ` to match "${derivatives[0]}" context (e.g., vacation setting, professional studio, social atmosphere)` : ''}, create depth separation${analysisData?.detected_skin_tone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${analysisData.detected_skin_tone} skin tone and lighting` : ''}`,
-                    'contrast': `Improve contrast for visual clarity and separation (enhance distinction between elements) WITHOUT over-darkening mid-tones${analysisData?.detected_skin_tone ? ` (which includes ${analysisData.detected_skin_tone} skin)` : ''}, preserve luminosity in mid-tones, avoid black crush in shadows`,
-                    'sharpness': 'Increase image sharpness and definition, enhance edge clarity, improve overall crispness WITHOUT introducing halos or artifacts',
-                    'composition': `🚨 CRITICAL COMPOSITION FOCUS: ${framingConstraint && framingConstraint.type !== 'none' ? framingConstraint.compositionRules + ' - ' : ''}Optimize visual composition WITHIN the defined framing constraints, improve balance and subject prominence ONLY in the allowed area`,
-                    'skin_smoothing': `Natural skin refinement, preserve texture while smoothing imperfections${analysisData?.detected_skin_tone ? `, MAINTAIN ${analysisData.detected_skin_tone} skin tone authenticity` : ''}`,
-                    'environment': `Transform the entire environment${derivatives?.[0] ? ` to "${derivatives[0]}" atmosphere` : ''}, create contextual setting${analysisData?.detected_skin_tone ? `, PRESERVE subject's ${analysisData.detected_skin_tone} skin tone during environment transformation` : ''}`
-                  };
-
                   recipeTechnicalFocus.forEach((focus: string, idx: number) => {
                     const weight = idx === 0 ? 'PRIMARY' : idx === 1 ? 'SECONDARY' : 'TERTIARY';
-                    const prompt = technicalPrompts[focus] || `Enhance ${focus.replace(/_/g, ' ')}`;
+
+                    // 🎯 Use intelligent technical focus that coordinates with derivatives and context
+                    const prompt = generateTechnicalFocusPrompt({
+                      focus,
+                      derivative: derivatives?.[0], // Pass derivative for coordination
+                      imageContext, // Pass extracted context
+                      category: category || 'photo',
+                      skinTone: analysisData?.detected_skin_tone
+                    });
+
                     variantPrompt += `${weight} (${idx === 0 ? '50%' : idx === 1 ? '30%' : '20%'}): ${prompt}\n`;
                   });
 
                   variantPrompt += '\n';
+                  console.log(`[Variant ${variantIndex}] ✅ Applied ${recipeTechnicalFocus.length} intelligent technical focus prompts`);
                 }
 
                 // 🎯 LEGACY SUPPORT: If strategy has old-style primary_focus parameters, add them too
@@ -581,28 +597,11 @@ ${framingConstraint.compositionRules}
               // 🎯 PHASE 4: CONTEXTUAL ENRICHMENT (Framing + Derivative)
               // This enriches both Gemini coherentPrompt AND fallback prompts with intelligent context-aware instructions
               console.log(`[Variant ${variantIndex}] 🎯 PHASE 4: Starting contextual enrichment (framing + derivative)...`);
+              console.log(`[Variant ${variantIndex}] 🔄 Using image context extracted earlier:`, imageContext);
 
               let contextualEnrichment = '';
               const currentMode = enhancementMode || 'balanced';
               const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
-
-              // 🔍 Extract REAL image context using Gemini Vision (needed for both framing and derivative)
-              let imageContext: ImageContext;
-              try {
-                const contextImageDataUrl = imageBase64.startsWith('data:')
-                  ? imageBase64
-                  : `data:image/jpeg;base64,${imageBase64}`;
-                imageContext = await extractImageContext(contextImageDataUrl, category || 'photo');
-                console.log(`[Variant ${variantIndex}] ✅ Gemini Vision extracted context:`, imageContext);
-              } catch (err) {
-                console.warn(`[Variant ${variantIndex}] ⚠️ Gemini Vision extraction failed, using neutral fallback:`, err);
-                imageContext = {
-                  background: 'neutral',
-                  environment: 'casual',
-                  lighting: 'natural',
-                  setting: 'indoor'
-                };
-              }
 
               // 1️⃣ FRAMING PROMPT (always apply if subCategory exists with dynamic constraints)
               if (subCategory) {
