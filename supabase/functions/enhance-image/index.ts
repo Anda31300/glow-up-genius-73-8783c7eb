@@ -123,6 +123,23 @@ serve(async (req) => {
       analysisData: analysisData ? `detected_skin_tone: ${analysisData.detected_skin_tone}, lighting: ${analysisData.lighting_conditions}` : 'not provided'
     });
 
+    // 🎯 CATEGORY-AWARE LOGIC: Define portrait categories for contextual guards
+    // These categories involve people and require body/face/skin tone logic
+    const PORTRAIT_CATEGORIES = [
+      'Selfie/Portrait',
+      'Couple/Group',
+      'Fashion',
+      'People',
+      'Portrait',
+      'Selfie',
+      'Couple',
+      'Group'
+    ];
+    const isPortraitCategory = PORTRAIT_CATEGORIES.some(cat =>
+      (category || '').toLowerCase().includes(cat.toLowerCase())
+    );
+    console.log(`[enhance-image] 📋 Category Analysis: "${category}" → isPortrait=${isPortraitCategory}`);
+
     if (precomputedStrategies && precomputedStrategies.length > 0) {
       console.log('[enhance-image] 🔍 Precomputed strategies names:', precomputedStrategies.map((s: any) => s.name || s.strategyName || s.label));
     }
@@ -140,24 +157,57 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // 🎯 NEW: Retrieve original score from enhancement_history if not provided
+    // 🎯 CRITICAL FIX: Retrieve and validate original score from enhancement_history
+    // originalScore is ESSENTIAL for intelligent fallback scoring
     let finalOriginalScore = originalScore;
+
+    // Validate provided score
+    if (finalOriginalScore !== undefined && finalOriginalScore !== null) {
+      if (typeof finalOriginalScore !== 'number' || finalOriginalScore < 0 || finalOriginalScore > 10) {
+        console.error('[enhance-image] ❌ Invalid originalScore provided:', finalOriginalScore, '(type:', typeof finalOriginalScore, ')');
+        finalOriginalScore = undefined; // Reset invalid score
+      } else {
+        console.log('[enhance-image] ✅ Valid originalScore provided:', finalOriginalScore.toFixed(1));
+      }
+    }
+
+    // If not provided or invalid, try retrieving from DB
     if (!finalOriginalScore) {
+      console.log('[enhance-image] ⚠️ originalScore not provided, attempting DB retrieval for historyId:', historyId);
+
       try {
-        const { data: historyData } = await supabase
+        const { data: historyData, error: dbError } = await supabase
           .from('enhancement_history')
           .select('original_score')
           .eq('id', historyId)
           .single();
 
-        if (historyData?.original_score) {
-          finalOriginalScore = historyData.original_score;
-          console.log('[enhance-image] Retrieved original score from DB:', finalOriginalScore.toFixed(1));
+        if (dbError) {
+          console.error('[enhance-image] ❌ DB query failed:', dbError.message);
+        } else if (historyData?.original_score) {
+          // Validate DB score
+          if (typeof historyData.original_score === 'number' && historyData.original_score >= 0 && historyData.original_score <= 10) {
+            finalOriginalScore = historyData.original_score;
+            console.log('[enhance-image] ✅ Retrieved valid originalScore from DB:', finalOriginalScore.toFixed(1));
+          } else {
+            console.error('[enhance-image] ❌ Invalid originalScore in DB:', historyData.original_score);
+          }
+        } else {
+          console.warn('[enhance-image] ⚠️ No original_score found in DB for historyId:', historyId);
         }
       } catch (dbError) {
-        console.warn('[enhance-image] Could not retrieve original score from DB:', dbError);
+        console.error('[enhance-image] ❌ DB retrieval exception:', dbError);
       }
     }
+
+    // Final validation: if still undefined, use safe fallback
+    if (!finalOriginalScore) {
+      finalOriginalScore = 5.0; // Neutral baseline for completely unknown cases
+      console.warn('[enhance-image] ⚠️ FALLBACK: Using neutral originalScore=5.0 (could not retrieve from params or DB)');
+      console.warn('[enhance-image] ⚠️ This will degrade intelligent fallback quality. Frontend should always pass originalScore.');
+    }
+
+    console.log('[enhance-image] 📊 Final originalScore for intelligent fallback:', finalOriginalScore.toFixed(1));
 
     // 🎯 CRITICAL: Create ReadableStream to keep connection alive
     const stream = new ReadableStream({
@@ -431,14 +481,17 @@ Think like: Professional photographer + skilled retoucher + AI artist with compl
 
               console.log(`[Variant ${variantIndex}] 🔥 Applying modifiers: Rendering=${renderMode || 'faithful'}, Intensity via strength_multiplier`);
 
-              // 🎨 ABSOLUTE PRIORITY #1: SKIN TONE PRESERVATION (must be FIRST, before everything)
+              // 🎨 ABSOLUTE PRIORITY #1: SKIN TONE PRESERVATION (Category-Aware - Portrait Only)
+              // GUARD: Skin tone protection only applies to portrait categories with human subjects
               let skinToneProtectionText = '';
               if (analysisData?.detected_skin_tone) {
                 const skinTone = analysisData.detected_skin_tone;
                 const lightingConditions = analysisData.lighting_conditions || 'unknown';
-                console.log(`[Variant ${variantIndex}] 🎨 PRIORITY #1: Applying SKIN TONE protection for: ${skinTone} (lighting: ${lightingConditions})`);
 
-                skinToneProtectionText = `🚨🚨🚨 ABSOLUTE PRIORITY #1 - SKIN TONE PRESERVATION 🚨🚨🚨
+                if (isPortraitCategory) {
+                  console.log(`[Variant ${variantIndex}] 🎨 PRIORITY #1: Applying SKIN TONE protection for: ${skinTone} (lighting: ${lightingConditions}, category: "${category}")`);
+
+                  skinToneProtectionText = `🚨🚨🚨 ABSOLUTE PRIORITY #1 - SKIN TONE PRESERVATION 🚨🚨🚨
 
 DETECTED SKIN TONE: ${skinTone}
 LIGHTING CONDITIONS: ${lightingConditions}
@@ -483,7 +536,15 @@ ${lightingConditions === 'low_light' ? `
 RESULT MUST: Show the same skin tone as the original image, with improved lighting/exposure that makes the subject clearly visible.
 
 `;
-                console.log(`[Variant ${variantIndex}] ✅ PRIORITY #1 Skin tone protection applied FIRST (${skinTone}, ${lightingConditions})`);
+                  console.log(`[Variant ${variantIndex}] ✅ PRIORITY #1 Skin tone protection applied FIRST (${skinTone}, ${lightingConditions})`);
+                } else {
+                  // Non-portrait category with detected skin tone = data analysis error or non-human subject
+                  console.log(`[Variant ${variantIndex}] ⏭️ Skipping skin tone protection (non-portrait category: "${category}", detected tone: ${skinTone})`);
+                  if (skinTone && skinTone !== 'none' && skinTone !== 'unknown') {
+                    console.warn(`[Variant ${variantIndex}] ⚠️ WARNING: Skin tone "${skinTone}" detected for non-portrait category "${category}" - possible analysis error`);
+                  }
+                  skinToneProtectionText = ''; // Ensure empty for non-portraits
+                }
               }
 
               // 🎯 PRIORITY #2: CHECK FRAMING CONSTRAINTS (must be SECOND, after skin tone)
@@ -602,6 +663,8 @@ ${framingConstraint.compositionRules}
               let contextualEnrichment = '';
               const currentMode = enhancementMode || 'balanced';
               const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
+
+              // isPortraitCategory is already defined at function level (line 138-141)
 
               // 🎯 Extract framing constraint early for both framing AND derivative prompts
               const framingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
@@ -783,20 +846,25 @@ NOTE: This is variant 1 of 4 - this variant is authorized for pronounced artisti
                 }
               }
 
-              // C. BODY LANGUAGE & POSTURE CORRECTION (Universal for body-focused transformations)
+              // C. BODY LANGUAGE & POSTURE CORRECTION (Category-Aware - Portrait Only)
               // In Creative Intense mode, authorize dramatic posture corrections for body-focused framings
+              // GUARD: Only applies to portrait categories (people with bodies/faces)
               if (currentRenderMode === 'creative' && currentMode === 'intense') {
                 const bodyFocusedFraming = framingType === 'full-body' || framingType === 'upper-body';
 
                 if (bodyFocusedFraming) {
-                  variantPrompt += `\n\n🧍 POSTURE CORRECTION AUTHORIZATION (Creative Intense Mode):
+                  if (isPortraitCategory) {
+                    variantPrompt += `\n\n🧍 POSTURE CORRECTION AUTHORIZATION (Creative Intense Mode):
 In CREATIVE INTENSE mode with body-focused framing, you have FULL PERMISSION to dramatically correct and improve body posture and positioning:
 - STRAIGHTEN spine and improve stance if slouched or poor posture detected
 - ADJUST shoulders, back, and body alignment for optimal presentation
 - TRANSFORM awkward or weak poses into confident, professional, or natural stances
 - Make bold posture improvements that significantly enhance the subject's presentation
 This is NOT faithful mode - you are authorized to make substantial postural corrections for dramatically better results.`;
-                  console.log(`[Variant ${variantIndex}] 🧍 Posture correction authorization added for body-focused framing`);
+                    console.log(`[Variant ${variantIndex}] 🧍 Posture correction authorization added for body-focused framing (Portrait category)`);
+                  } else {
+                    console.log(`[Variant ${variantIndex}] ⏭️ Skipping posture correction (non-portrait category: "${category}")`);
+                  }
                 }
               }
 
@@ -841,9 +909,21 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 ? imageBase64
                 : `data:image/jpeg;base64,${imageBase64}`;
 
-              // 🎯 Apply strength_multiplier from strategy parameters (N+1 modulation)
+              // 🎯 CRITICAL FIX: Apply strength_multiplier from strategy parameters (N+1 modulation)
+              // This value should come from analyze-image where intensityMode is mapped to strength
+              const hasStrengthMultiplier = currentStrategy.parameters?.strength_multiplier !== undefined;
               const strengthMultiplier = currentStrategy.parameters?.strength_multiplier || 1.0;
-              console.log(`[Variant ${variantIndex}] 🎚️ Using strength_multiplier: ${strengthMultiplier}`);
+
+              if (!hasStrengthMultiplier) {
+                console.warn(`[Variant ${variantIndex}] ⚠️ WARNING: strength_multiplier NOT found in strategy.parameters`);
+                console.warn(`[Variant ${variantIndex}] ⚠️ Falling back to default (1.0). This means intensity mapping from analyze-image was lost!`);
+                console.warn(`[Variant ${variantIndex}] ⚠️ Strategy parameters:`, JSON.stringify(currentStrategy.parameters || {}, null, 2));
+                console.warn(`[Variant ${variantIndex}] ⚠️ This is a data transmission issue - check Frontend passes parameters correctly`);
+              } else {
+                console.log(`[Variant ${variantIndex}] ✅ strength_multiplier retrieved from strategy.parameters: ${strengthMultiplier}`);
+              }
+
+              console.log(`[Variant ${variantIndex}] 🎚️ Final strength_multiplier for generation: ${strengthMultiplier} (mode: ${enhancementMode || 'balanced'})`);
 
               const generatedImageUrl = await callGeminiImageGeneration(variantPrompt, imageDataUrl, {
                 mode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',

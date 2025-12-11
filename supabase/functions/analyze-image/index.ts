@@ -13,6 +13,18 @@ const CORS_HEADERS = {
 };
 
 // ========================================
+// INTENSITY MODE → STRENGTH MULTIPLIER MAPPING
+// 🎯 SCIENTIFIC FIX: Symmetric progression for consistent transformation scaling
+// ========================================
+const INTENSITY_STRENGTH_MAP: { [key: string]: number } = {
+  subtle: 0.75,    // 75% strength (−25% from baseline) → gentle refinements
+  balanced: 1.0,   // 100% strength (baseline) → moderate enhancements
+  intense: 1.33    // 133% strength (+33% from baseline) → dramatic transformations
+  // Symmetric ratio: 1.0/0.75 = 1.33x (same multiplier in both directions)
+  // Old asymmetric: 0.7, 1.0, 1.5 had ratios of 1.43x and 1.5x (inconsistent)
+};
+
+// ========================================
 // ULTRA-LIGHTWEIGHT IMAGE HASH (SHA-256)
 // 🎯 FIX CPU TIMEOUT: Hash only first 1KB instead of full 500KB-1MB image
 // ========================================
@@ -351,13 +363,8 @@ function normalizeStrategies(
     console.log('[normalizeStrategies] ✅ Using "recipes" array from Gemini:', rawResult.recipes.length);
 
     return rawResult.recipes.map((recipe: any, index: number) => {
-      // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier for Nano Banana
-      const strengthMap: { [key: string]: number } = {
-        subtle: 0.7,    // 70% intensity → subtle refinements
-        balanced: 1.0,  // 100% intensity → moderate changes
-        intense: 1.5    // 150% intensity → dramatic transformations
-      };
-      const calculatedStrength = strengthMap[intensityMode] || 1.0;
+      // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier using global symmetric mapping
+      const calculatedStrength = INTENSITY_STRENGTH_MAP[intensityMode] || 1.0;
 
       const normalized = {
         name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // ✅ PRIMARY: strategy.name
@@ -390,13 +397,8 @@ function normalizeStrategies(
   if (Array.isArray(rawResult.advice_combinations) && rawResult.advice_combinations.length > 0) {
     console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Gemini:', rawResult.advice_combinations.length);
 
-    // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier for Nano Banana
-    const strengthMap: { [key: string]: number } = {
-      subtle: 0.7,
-      balanced: 1.0,
-      intense: 1.5
-    };
-    const calculatedStrength = strengthMap[intensityMode] || 1.0;
+    // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier using global symmetric mapping
+    const calculatedStrength = INTENSITY_STRENGTH_MAP[intensityMode] || 1.0;
 
     return rawResult.advice_combinations.map((combo: any, index: number) => ({
       name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // ✅ PRIMARY
