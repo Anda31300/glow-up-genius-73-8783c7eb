@@ -4,7 +4,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
-import { callGeminiImageGeneration } from "../_shared/aiClient.ts";
+import { callNanoBananaImageGeneration } from "../_shared/aiClient.ts";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
@@ -931,7 +931,7 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
 
               console.log(`[Variant ${variantIndex}] 🎚️ Final strength_multiplier for generation: ${strengthMultiplier} (mode: ${enhancementMode || 'balanced'})`);
 
-              const generatedImageUrl = await callGeminiImageGeneration(variantPrompt, imageDataUrl, {
+              const generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, {
                 mode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',
                 strengthMultiplier: strengthMultiplier
               });

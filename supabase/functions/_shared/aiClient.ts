@@ -461,7 +461,7 @@ ${exampleOutput}
  * @param options - Options de génération (mode: subtle/balanced/intense)
  * @returns Data URL de l'image générée (data:image/png;base64,...) ou null
  */
-export async function callGeminiImageGeneration(
+export async function callNanoBananaImageGeneration(
   prompt: string,
   imageBase64?: string,
   options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number }
