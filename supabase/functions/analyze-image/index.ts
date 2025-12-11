@@ -395,18 +395,22 @@ function normalizeStrategies(
         }
       }
 
+      // 🚨 CRITICAL FIX: Use spread operator to preserve ALL Gemini fields (including coherentPrompt!)
       const normalized = {
-        name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // ✅ PRIMARY: strategy.name
-        label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // 🔄 DEPRECATED: kept for backward compatibility
+        ...recipe, // ← Preserve ALL fields from Gemini (coherentPrompt, rationale, etc.)
+
+        // Then normalize/override specific fields
+        name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`,
+        label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`,
         aspect: `recipe_${recipe.index !== undefined ? recipe.index : index}`,
         description: recipe.description || recipe.rationale || 'Recette personnalisée',
         estimatedImpact: recipe.estimatedImpact || recipe.impact || 'medium',
         priorityWeight: recipe.priorityWeight || recipe.priority || 0.5,
         intensity: recipe.intensity || 'balanced',
-        intensityMode: intensityMode, // 🎯 PLAN A FIX: Use user's chosen mode
+        intensityMode: intensityMode,
         parameters: {
           technical_focus: recipe.technical_focus || [],
-          strength_multiplier: calculatedStrength, // 🎯 CRITICAL FIX: Connect intensityMode to Nano Banana
+          strength_multiplier: calculatedStrength,
           ...(recipe.parameters || {})
         }
       };
@@ -415,7 +419,9 @@ function normalizeStrategies(
 
       console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
         name: normalized.name,
-        descriptionPreview: normalized.description.substring(0, 50) + '...'
+        descriptionPreview: normalized.description.substring(0, 50) + '...',
+        hasCoherentPrompt: !!normalized.coherentPrompt,
+        coherentPromptLength: normalized.coherentPrompt?.length || 0
       });
 
       return normalized;
@@ -448,18 +454,22 @@ function normalizeStrategies(
         }
       }
 
+      // 🚨 CRITICAL FIX: Spread operator to preserve ALL fields (coherentPrompt!)
       return {
-        name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // ✅ PRIMARY
-        label: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`, // 🔄 DEPRECATED
+        ...combo, // ← Preserve ALL Gemini fields
+
+        // Then normalize specific fields
+        name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`,
+        label: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`,
         aspect: combo.aspect || combo.label || 'général',
         description: combo.description || combo.rationale || 'Amélioration ciblée',
         estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
         priorityWeight: combo.priorityWeight || combo.priority || 0.5,
         intensity: combo.intensity || 'balanced',
-        intensityMode: intensityMode, // 🎯 PLAN A FIX: Use user's chosen mode
+        intensityMode: intensityMode,
         parameters: {
           ...combo.parameters,
-          strength_multiplier: calculatedStrength // 🎯 CRITICAL FIX: Connect intensityMode to Nano Banana
+          strength_multiplier: calculatedStrength
         }
       };
     });
@@ -472,8 +482,10 @@ function normalizeStrategies(
     const entries = Object.entries(dataSource);
     if (entries.length > 0) {
       return entries.map(([key, value]: [string, any], index: number) => ({
-        name: value.name || value.label || key || `Stratégie ${index + 1}`, // ✅ PRIMARY
-        label: value.name || value.label || key || `Stratégie ${index + 1}`, // 🔄 DEPRECATED
+        ...value, // 🚨 CRITICAL FIX: Preserve ALL fields
+
+        name: value.name || value.label || key || `Stratégie ${index + 1}`,
+        label: value.name || value.label || key || `Stratégie ${index + 1}`,
         aspect: value.aspect || key || 'général',
         description: value.description || value.rationale || String(value),
         estimatedImpact: value.estimatedImpact || 'medium',

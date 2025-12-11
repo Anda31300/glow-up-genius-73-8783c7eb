@@ -142,6 +142,17 @@ serve(async (req) => {
 
     if (precomputedStrategies && precomputedStrategies.length > 0) {
       console.log('[enhance-image] 🔍 Precomputed strategies names:', precomputedStrategies.map((s: any) => s.name || s.strategyName || s.label));
+      // 🚨 CRITICAL DIAGNOSTIC: Check if coherentPrompt is in precomputed strategies
+      console.log('[enhance-image] 🚨 DIAGNOSTIC - coherentPrompt status in precomputed strategies:');
+      precomputedStrategies.forEach((s: any, idx: number) => {
+        console.log(`  Strategy ${idx + 1}:`, {
+          name: s.name || s.strategyName,
+          hasCoherentPrompt: !!s.coherentPrompt,
+          coherentPromptLength: s.coherentPrompt?.length || 0,
+          coherentPromptPreview: s.coherentPrompt?.substring(0, 80) || 'NOT FOUND',
+          allKeys: Object.keys(s)
+        });
+      });
     }
 
     // Validation
@@ -283,18 +294,19 @@ serve(async (req) => {
 
             console.log('[enhance-image] 🎨 Generated 2 recipe variations:', strategies.map(s => s.name));
           } else if (precomputedStrategies && precomputedStrategies.length > 0) {
-            // 🎯 ITERATION 0: Use strategies from Llama analysis (COMPLETE PASSTHROUGH)
+            // 🎯 ITERATION 0: Use strategies from Gemini analysis (COMPLETE PASSTHROUGH)
             strategies = precomputedStrategies.map((strategy: any, idx: number) => ({
-              // 🎯 CRITICAL: Preserve ALL metadata from Gemini for frontend display
-              name: strategy.name || strategy.label || `Recette ${idx + 1}`, // ✅ PRIMARY: strategy.name
+              // 🚨 CRITICAL FIX: Use spread operator FIRST to preserve ALL fields (including coherentPrompt!)
+              ...strategy,
+
+              // Then normalize specific fields for consistency
+              name: strategy.name || strategy.label || `Recette ${idx + 1}`,
               description: strategy.description || strategy.approach || strategy.improvementApproach || strategy.rationale || 'Amélioration personnalisée',
               focus: strategy.primaryFocus || strategy.aspect || strategy.focus || 'general',
               aspects: strategy.aspects || (strategy.aspect ? [strategy.aspect] : []),
               recipeId: strategy.recipeId || strategy.strategyIndex || idx,
               strategyIndex: strategy.strategyIndex || idx,
-              parameters: strategy.parameters || null, // 🎨 Preserve structured parameters
-              // 🎯 NEW: Keep raw strategy object for full transparency
-              _raw: strategy
+              parameters: strategy.parameters || null
             }));
 
             console.log('[enhance-image] ✅ Successfully mapped precomputed strategies from Llama');
@@ -413,6 +425,18 @@ serve(async (req) => {
 
               // 🎯 CRITICAL FIX: Use coherentPrompt from Gemini (Plan C) if available
               let variantPrompt: string;
+
+              // 🚨 DIAGNOSTIC: Check if coherentPrompt is present in strategy
+              console.log(`[Variant ${variantIndex}] 🔍 CRITICAL DIAGNOSTIC - Strategy coherentPrompt check:`, {
+                hasCoherentPrompt: !!currentStrategy.coherentPrompt,
+                coherentPromptType: typeof currentStrategy.coherentPrompt,
+                coherentPromptLength: currentStrategy.coherentPrompt?.length || 0,
+                coherentPromptPreview: currentStrategy.coherentPrompt?.substring(0, 100) || 'NOT FOUND',
+                strategyKeys: Object.keys(currentStrategy),
+                strategyName: currentStrategy.name,
+                hasParameters: !!currentStrategy.parameters,
+                parametersKeys: currentStrategy.parameters ? Object.keys(currentStrategy.parameters) : []
+              });
 
               // 🎨 RENDERING MODE MODIFIERS: Faithful (conservative) vs Creative (artistic)
               // Note: Intensity control is now handled via strength_multiplier in aiClient (cleaner)
