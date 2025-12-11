@@ -1010,6 +1010,20 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
 
                 console.log(`[Variant ${variantIndex}] ⚖️ Contextual weights:`, contextWeights);
 
+                // 🎯 CRITICAL SAFETY CHECK: Ensure we're NOT passing a URL to Gemini
+                if (!variantImageBase64) {
+                  throw new Error(`[Variant ${variantIndex}] variantImageBase64 is null/undefined - cannot score image`);
+                }
+                if (variantImageBase64.startsWith('https://') || variantImageBase64.startsWith('http://')) {
+                  console.error(`[Variant ${variantIndex}] 🚨 FATAL: Attempting to pass URL to Gemini scoring!`, {
+                    urlPreview: variantImageBase64.substring(0, 100),
+                    generatedImageUrlType: typeof generatedImageUrl,
+                    publicUrlType: typeof publicUrl
+                  });
+                  throw new Error('CRITICAL BUG: variantImageBase64 contains URL instead of base64. Gemini cannot fetch URLs. Check code flow.');
+                }
+                console.log(`[Variant ${variantIndex}] ✅ Safety check passed: base64 data URL (${variantImageBase64.length} chars)`);
+
                 // 🎯 CRITICAL FIX: Use base64 for Gemini scoring (Gemini doesn't support URL fetching)
                 const rawScores = await scoreImageWithGemini(
                   variantImageBase64, // ✅ MUST be base64 data URL (not https:// URL)
@@ -1182,30 +1196,27 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 hasParameters: !!currentStrategy.parameters
               });
 
-              // ✅ PASSTHROUGH: Preserve ALL Gemini fields (name, description, parameters)
+              // ✅ PASSTHROUGH: Preserve ALL Gemini fields using spread operator
               const finalStrategyData = {
-                // Primary fields from Gemini
-                name: currentStrategy.name || currentStrategy.strategyName || `Variante ${variantIndex + 1}`, // ✅ PRIMARY: strategy.name
-                description: currentStrategy.description || currentStrategy.improvementApproach || currentStrategy.focus || 'Amélioration personnalisée',
+                // 🎯 CRITICAL: Spread original strategy FIRST to preserve ALL fields (including approach, description, etc.)
+                ...currentStrategy,
 
-                // Additional metadata
+                // Then normalize/override specific fields for consistency
+                name: currentStrategy.name || currentStrategy.strategyName || currentStrategy.label || `Variante ${variantIndex + 1}`,
+                description: currentStrategy.description || currentStrategy.approach || currentStrategy.improvementApproach || currentStrategy.rationale || 'Amélioration personnalisée',
+
+                // 🎯 NEW: Explicitly preserve 'approach' field (used by frontend for display)
+                approach: currentStrategy.approach || currentStrategy.description || currentStrategy.improvementApproach || 'Amélioration personnalisée',
+
+                // Normalized metadata
                 focus: currentStrategy.primaryFocus || currentStrategy.focus || 'general',
                 aspects: currentStrategy.aspects || (currentStrategy.aspect ? [currentStrategy.aspect] : []),
                 recipeId: currentStrategy.recipeId || currentStrategy.strategyIndex || variantIndex,
                 strategyIndex: currentStrategy.strategyIndex || variantIndex,
 
-                // Plan C specific fields
-                predicted_score: currentStrategy.predicted_score,
-                confidence: currentStrategy.confidence,
-                prediction_reasoning: currentStrategy.prediction_reasoning,
-
-                // Prompt data
-                coherentPrompt: currentStrategy.coherentPrompt,
-                parameters: currentStrategy.parameters,
-
-                // Source marker
-                type: 'dynamic', // Marker for frontend: "Use these Gemini fields, not fallbacks"
-                source: 'gemini-plan-c'
+                // Source marker (override if present)
+                type: 'dynamic',
+                source: 'gemini-enhanced'
               };
 
               console.log(`[Variant ${variantIndex}] ✅ Final strategy data prepared:`, {
