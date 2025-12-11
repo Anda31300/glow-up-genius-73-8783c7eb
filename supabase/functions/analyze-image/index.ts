@@ -721,13 +721,28 @@ serve(async (req) => {
       }
     }
 
+    // 🎯 CRITICAL: Calculate renderMode BEFORE building prompt (needed in template string)
+    let renderMode: 'creative' | 'faithful' = 'creative';
+    const promptEnhancementMode = enhancementMode || 'balanced';
+
+    if (promptEnhancementMode === 'auto') {
+      renderMode = 'creative';
+    } else if (promptEnhancementMode === 'subtle' || promptEnhancementMode === 'subtil') {
+      renderMode = 'faithful';
+    } else if (promptEnhancementMode === 'intense' || promptEnhancementMode === 'fort') {
+      renderMode = 'creative';
+    } else {
+      // balanced or unknown
+      renderMode = 'creative';
+    }
+
     // Build prompt - Get contextual weights
-    const weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced');
+    const weights = getContextualWeights(category, subCategory, derivatives || [], promptEnhancementMode);
 
     const userLanguage = language || 'fr'; // Default to French
 
     // 🎯 CRITICAL: If mode is 'auto', use balanced as default for prompt (Gemini will choose final mode)
-    const mode = (enhancementMode === 'auto' || !enhancementMode) ? 'balanced' : enhancementMode;
+    const mode = (promptEnhancementMode === 'auto') ? 'balanced' : promptEnhancementMode;
 
     // 🎯 CRITICAL: Adapt recipe complexity based on enhancement mode
     let recipeComplexity = '';
