@@ -603,10 +603,13 @@ ${framingConstraint.compositionRules}
               const currentMode = enhancementMode || 'balanced';
               const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
 
+              // 🎯 Extract framing constraint early for both framing AND derivative prompts
+              const framingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
+              const framingType = framingConstraint?.type || undefined;
+
               // 1️⃣ FRAMING PROMPT (always apply if subCategory exists with dynamic constraints)
-              if (subCategory) {
-                const framingConstraint = getFramingConstraint(subCategory);
-                if (framingConstraint && framingConstraint.type !== 'none') {
+              if (subCategory && framingConstraint) {
+                if (framingConstraint.type !== 'none') {
                   // Get dynamic composition rules based on mode
                   const baseInstruction = getCompositionRules(
                     framingConstraint,
@@ -642,7 +645,8 @@ ${framingConstraint.compositionRules}
                   intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
                   renderMode: currentRenderMode,
                   category: category || 'photo',
-                  imageContext
+                  imageContext,
+                  framingType // 🎯 Pass framing type so derivatives respect focus area
                 });
 
                 if (derivativePrompt) {
