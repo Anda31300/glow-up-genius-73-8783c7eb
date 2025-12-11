@@ -1062,6 +1062,8 @@ export const EnhancementFlow = ({
                     name: s.label || s.name || s.strategyName || `Recette ${idx + 1}`,
                     // Priority: description > improvementApproach > primaryFocus
                     approach: s.description || s.improvementApproach || s.primaryFocus || s.focus || '⚠️ Stratégie en cours d\'analyse',
+                    // 🎯 CRITICAL FIX: Preserve original "description" field for enhance-image roundtrip
+                    description: s.description || s.improvementApproach || s.rationale || 'Amélioration personnalisée',
                     aspects: s.primaryFocus ? [s.primaryFocus] : (s.focus ? [s.focus] : (s.aspect ? [s.aspect] : ['général'])),
                     recipeId: s.recipeId,
                     parameters: s.parameters || null
