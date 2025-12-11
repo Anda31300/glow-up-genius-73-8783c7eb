@@ -458,18 +458,101 @@ function generateProfessionalPrompt(intensityMode: string, context: ImageContext
 }
 
 /**
- * 3️⃣ DATING: Contextual dating appeal (NO location change - only atmosphere)
+ * 3️⃣ DATING: Contextual dating appeal with framing intelligence
  */
 function generateDatingPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
-  // Dating derivative should PRESERVE location (policy decision)
-  // Only enhance lighting and atmosphere for attractiveness
+  const { background, environment, setting } = context;
 
-  if (intensityMode === 'intense') {
-    return '💕 MAXIMUM DATING APPEAL: stunning flattering lighting, warm inviting atmosphere, highly attractive presentation, approachable charm (preserve current setting, enhance atmosphere only).';
-  } else if (intensityMode === 'balanced') {
-    return '😊 ENHANCE for dating appeal: flattering lighting, warm approachable atmosphere, attractive presentation.';
+  // 🎯 FRAMING-AWARE: Adapt transformations based on focus area
+  const canTransformBackground = !framingType || framingType === 'full-image' || framingType === 'none';
+  const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
+  const focusOnFaceOnly = framingType === 'face-only';
+
+  // 😊 FACE ONLY: Focus on attractive facial expression
+  if (focusOnFaceOnly) {
+    if (intensityMode === 'intense') {
+      return '💕 DATING FACIAL EXPRESSION: stunning flattering smile, warm inviting eyes, highly attractive expression, approachable charm, genuine warmth. PRESERVE background and body exactly - enhance facial expression only.';
+    } else if (intensityMode === 'balanced') {
+      return '😊 Attractive dating expression: warm smile, friendly approachable facial expression.';
+    } else {
+      return '🌸 Subtle dating warmth: gentle smile, soft friendly expression.';
+    }
+  }
+
+  // 🧍 BODY FOCUS: Enhance outfit and posture for dating appeal
+  if (focusOnBody) {
+    if (intensityMode === 'intense') {
+      return '💃 DATING OUTFIT TRANSFORMATION: Transform to highly attractive dating attire (stylish outfit matching the setting - casual chic for outdoor, elegant for upscale venue, trendy for urban), confident attractive posture, appealing body language. PRESERVE background exactly - focus on attractive presentation.';
+    } else if (intensityMode === 'balanced') {
+      return '👗 Dating outfit upgrade: attractive casual-chic clothing, confident posture. Preserve background.';
+    } else {
+      return '👔 Subtle dating polish: neat attractive outfit, friendly posture, preserve background.';
+    }
+  }
+
+  // 🖼️ FULL IMAGE: Can enhance everything including background atmosphere
+  if (canTransformBackground) {
+    // 🌆 ROMANTIC URBAN (rooftop bar, city nightlife)
+    if (setting === 'outdoor' && (background.includes('urban') || background.includes('city'))) {
+      if (intensityMode === 'intense') {
+        return '🌃 TRANSFORM to ROMANTIC URBAN date scene: warm golden hour city lights, intimate rooftop ambiance, cosmopolitan dating atmosphere, sophisticated evening charm.';
+      } else if (intensityMode === 'balanced') {
+        return '🏙️ Enhance urban dating atmosphere: warm city evening lights, romantic urban vibe, date-night charm.';
+      } else {
+        return '🌆 Subtle urban romance: gentle warm city tones, casual date atmosphere.';
+      }
+    }
+
+    // 🌳 ROMANTIC OUTDOOR (park, nature, beach)
+    else if (setting === 'outdoor' && (background.includes('nature') || background.includes('park') || background.includes('beach'))) {
+      if (intensityMode === 'intense') {
+        return '🌅 TRANSFORM to ROMANTIC OUTDOOR date: golden hour natural lighting, dreamy sunset colors, intimate natural setting, warm inviting outdoor atmosphere.';
+      } else if (intensityMode === 'balanced') {
+        return '🌿 Enhance outdoor dating atmosphere: warm natural lighting, romantic outdoor mood, inviting natural setting.';
+      } else {
+        return '🍃 Subtle outdoor romance: gentle warm natural tones, peaceful date atmosphere.';
+      }
+    }
+
+    // 🍷 INDOOR/RESTAURANT (intimate dining, cozy café)
+    else if (setting === 'indoor' || background.includes('indoor') || background.includes('restaurant')) {
+      if (intensityMode === 'intense') {
+        return '🕯️ TRANSFORM to ROMANTIC INDOOR date: warm intimate lighting, cozy date-night ambiance, sophisticated indoor atmosphere, inviting romantic setting.';
+      } else if (intensityMode === 'balanced') {
+        return '🍽️ Enhance indoor dating atmosphere: warm cozy lighting, intimate date-night mood.';
+      } else {
+        return '☕ Subtle indoor romance: gentle warm cozy tones, relaxed date atmosphere.';
+      }
+    }
+
+    // 🎨 NEUTRAL/STUDIO - Create romantic atmosphere
+    else if (background.includes('neutral') || background.includes('studio') || background.includes('plain')) {
+      if (intensityMode === 'intense') {
+        return '💖 TRANSFORM neutral background to ROMANTIC date setting: Create warm inviting date atmosphere (analyze subject style to choose: urban chic, natural outdoor, or intimate indoor). Stunning flattering lighting, highly attractive presentation.';
+      } else if (intensityMode === 'balanced') {
+        return '💕 Add romantic dating background: Warm inviting atmosphere appropriate to subject style, flattering lighting.';
+      } else {
+        return '🌸 Subtle romantic atmosphere: Add gentle warm dating mood to background, soft flattering light.';
+      }
+    }
+
+    // ❓ GENERIC - Enhance current setting for dating appeal
+    else {
+      if (intensityMode === 'intense') {
+        return '💕 MAXIMUM DATING APPEAL: stunning flattering lighting, warm inviting atmosphere, highly attractive presentation, approachable charm (enhance current setting for date appeal).';
+      } else if (intensityMode === 'balanced') {
+        return '😊 ENHANCE for dating appeal: flattering lighting, warm approachable atmosphere, attractive presentation.';
+      } else {
+        return '🌸 Add subtle dating warmth: gentle flattering lighting, friendly approachable vibe.';
+      }
+    }
   } else {
-    return '🌸 Add subtle dating warmth: gentle flattering lighting, friendly approachable vibe.';
+    // Fallback if background cannot be transformed (safety)
+    if (intensityMode === 'intense') {
+      return '💕 DATING appeal enhancement: stunning flattering lighting, highly attractive presentation, warm atmosphere.';
+    } else {
+      return '😊 Dating appeal: flattering lighting, warm attractive presentation.';
+    }
   }
 }
 

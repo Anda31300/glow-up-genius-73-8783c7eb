@@ -630,8 +630,14 @@ ${framingConstraint.compositionRules}
                     });
 
                     if (framingPrompt) {
-                      contextualEnrichment += `\n\n🎯 FRAMING GUIDANCE (${subCategory}):\n${framingPrompt}`;
-                      console.log(`[Variant ${variantIndex}] ✅ FRAMING PROMPT applied for "${subCategory}" (${currentRenderMode}/${currentMode})`);
+                      // Emphasize framing for non-full-image framings (face, upper-body, full-body require strong guidance)
+                      const emphasizeFraming = framingConstraint.type !== 'full-image' && framingConstraint.type !== 'none';
+                      if (emphasizeFraming) {
+                        contextualEnrichment += `\n\n🎯🎯🎯 MANDATORY FRAMING GUIDANCE (${subCategory}) 🎯🎯🎯:\n${framingPrompt}`;
+                      } else {
+                        contextualEnrichment += `\n\n🎯 FRAMING GUIDANCE (${subCategory}):\n${framingPrompt}`;
+                      }
+                      console.log(`[Variant ${variantIndex}] ✅ FRAMING PROMPT applied for "${subCategory}" (${currentRenderMode}/${currentMode})${emphasizeFraming ? ' [EMPHASIZED]' : ''}`);
                     }
                   }
                 }
@@ -639,8 +645,9 @@ ${framingConstraint.compositionRules}
 
               // 2️⃣ DERIVATIVE PROMPT (add if derivative exists)
               const derivative = derivatives?.[0] || '';
+              let derivativePrompt = ''; // Declare outside if block for PHASE 4.5 access
               if (derivative) {
-                const derivativePrompt = generateContextualDerivativePrompt({
+                derivativePrompt = generateContextualDerivativePrompt({
                   derivative,
                   intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
                   renderMode: currentRenderMode,
@@ -669,6 +676,140 @@ ${framingConstraint.compositionRules}
               } else {
                 console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: No contextual enrichment needed (no framing/derivative)`);
               }
+
+              // 🔧 PHASE 4.5: LOGIC CORRECTIONS & CONFLICT RESOLUTION
+              // Universal logic repairs that apply to ALL categories/derivatives
+              console.log(`[Variant ${variantIndex}] 🔧 PHASE 4.5: Applying universal logic corrections...`);
+
+              // A. BACKGROUND TRANSFORMATION PRIORITY (Universal)
+              // If Creative + Intense + derivative requests background transform + full-image framing
+              // → Resolve conflict: transformation takes priority over preservation
+              if (currentRenderMode === 'creative' && currentMode === 'intense' && derivative && framingType === 'full-image') {
+                const derivativeLower = derivative.toLowerCase();
+                const derivativePromptLower = derivativePrompt?.toLowerCase() || '';
+
+                // Abstract detection: does derivative prompt request background/environment transformation?
+                const requestsBackgroundTransform =
+                  (derivativePromptLower.includes('transform') &&
+                   (derivativePromptLower.includes('background') ||
+                    derivativePromptLower.includes('studio') ||
+                    derivativePromptLower.includes('setting') ||
+                    derivativePromptLower.includes('scene') ||
+                    derivativePromptLower.includes('environment')));
+
+                if (requestsBackgroundTransform) {
+                  variantPrompt += `\n\n⚡ TRANSFORMATION PRIORITY (Creative Intense Mode):
+The derivative usage context requests background/environment transformation. In CREATIVE INTENSE mode, transformation requests take ABSOLUTE PRIORITY over framing preservation instructions. You have FULL PERMISSION to COMPLETELY TRANSFORM the background/environment/setting as specified by the derivative context. OVERRIDE any "preserve" or "maintain" instructions when they conflict with the transformation directive.`;
+                  console.log(`[Variant ${variantIndex}] ⚡ Background transformation priority instruction added`);
+                }
+              }
+
+              // B. TECHNICAL STYLE DIRECTIVES (Universal Classification)
+              // Apply style-appropriate technical directives based on derivative nature
+              if (currentRenderMode === 'creative' && currentMode === 'intense') {
+                const derivativeLower = derivative?.toLowerCase() || '';
+                let technicalStyleDirective = '';
+
+                // Abstract classification based on derivative characteristics
+                const isCorporateProfessional = derivativeLower.includes('professional') ||
+                                                derivativeLower.includes('professionnel') ||
+                                                derivativeLower.includes('linkedin') ||
+                                                derivativeLower.includes('corporate') ||
+                                                derivativeLower.includes('business');
+
+                const isDocumentaryClarity = derivativeLower.includes('commerce') ||
+                                             derivativeLower.includes('catalog') ||
+                                             derivativeLower.includes('catalogue') ||
+                                             derivativeLower.includes('menu') ||
+                                             derivativeLower.includes('restaurant') ||
+                                             derivativeLower.includes('product') ||
+                                             derivativeLower.includes('real estate') ||
+                                             derivativeLower.includes('immobilier');
+
+                const isArtisticAtmospheric = derivativeLower.includes('dating') ||
+                                              derivativeLower.includes('rencontre') ||
+                                              derivativeLower.includes('editorial') ||
+                                              derivativeLower.includes('éditorial') ||
+                                              derivativeLower.includes('lookbook') ||
+                                              derivativeLower.includes('portrait studio');
+
+                // RÈGLE D'OR: Bokeh/effets artistiques SEULEMENT si Intense + Creative + Artistic derivative + VARIANT 0 (max 1/4)
+                const allowArtisticEffects = isArtisticAtmospheric && variantIndex === 0;
+
+                if (isCorporateProfessional) {
+                  technicalStyleDirective = `\n\n📐 TECHNICAL STYLE DIRECTIVE (Corporate/Professional):
+- Sharp professional focus (f/5.6 to f/8 equivalent depth of field)
+- Clean, crisp, corporate aesthetic
+- Minimal depth of field blur - subject sharp, background softly blurred but NOT artistic bokeh
+- Professional studio lighting quality (soft, even, flattering)
+- NO Instagram filters, NO artistic blur effects, NO heavy bokeh
+- Result must look polished and professional, not artistic or dreamy`;
+                  console.log(`[Variant ${variantIndex}] 📐 Corporate/Professional technical style applied`);
+
+                } else if (isDocumentaryClarity) {
+                  technicalStyleDirective = `\n\n📐 TECHNICAL STYLE DIRECTIVE (Documentary/Clarity):
+- Deep focus (f/11 to f/16 equivalent) - everything should be sharp and clear
+- Wide angle perspective if space/product showcase
+- Maximum clarity and detail throughout the frame
+- NO bokeh, NO artistic blur, NO depth of field effects
+- Even, bright, clear lighting
+- Documentary/commercial photography style - show everything clearly`;
+                  console.log(`[Variant ${variantIndex}] 📐 Documentary/Clarity technical style applied`);
+
+                } else if (allowArtisticEffects) {
+                  // ONLY variant 0 (1 out of 4) gets pronounced artistic effects
+                  technicalStyleDirective = `\n\n📐 TECHNICAL STYLE DIRECTIVE (Artistic/Atmospheric - Variant 1/4):
+- Beautiful bokeh allowed (f/1.8 to f/2.8 equivalent shallow depth of field)
+- Artistic depth of field with creamy background blur
+- Warm, dreamy aesthetic appropriate to context
+- Soft, flattering, atmospheric lighting
+- Professional artistic photography style
+NOTE: This is variant 1 of 4 - this variant is authorized for pronounced artistic effects`;
+                  console.log(`[Variant ${variantIndex}] 📐 Artistic/Atmospheric technical style applied (VARIANT 0 - artistic effects authorized)`);
+
+                } else if (isArtisticAtmospheric && variantIndex > 0) {
+                  // Other variants (2, 3, 4) of artistic derivatives stay professional
+                  technicalStyleDirective = `\n\n📐 TECHNICAL STYLE DIRECTIVE (Artistic Context - Professional Treatment):
+- Professional focus (f/4 to f/5.6 equivalent)
+- Natural depth of field - subject sharp, gentle background separation
+- Warm, flattering lighting appropriate to context
+- Keep effects SUBTLE and professional - this is variant ${variantIndex + 1}/4, maintain professional quality
+- Artistic context but professional execution`;
+                  console.log(`[Variant ${variantIndex}] 📐 Artistic context with professional treatment (variant ${variantIndex + 1}/4)`);
+                }
+
+                if (technicalStyleDirective) {
+                  variantPrompt += technicalStyleDirective;
+                }
+              }
+
+              // C. BODY LANGUAGE & POSTURE CORRECTION (Universal for body-focused transformations)
+              // In Creative Intense mode, authorize dramatic posture corrections for body-focused framings
+              if (currentRenderMode === 'creative' && currentMode === 'intense') {
+                const bodyFocusedFraming = framingType === 'full-body' || framingType === 'upper-body';
+
+                if (bodyFocusedFraming) {
+                  variantPrompt += `\n\n🧍 POSTURE CORRECTION AUTHORIZATION (Creative Intense Mode):
+In CREATIVE INTENSE mode with body-focused framing, you have FULL PERMISSION to dramatically correct and improve body posture and positioning:
+- STRAIGHTEN spine and improve stance if slouched or poor posture detected
+- ADJUST shoulders, back, and body alignment for optimal presentation
+- TRANSFORM awkward or weak poses into confident, professional, or natural stances
+- Make bold posture improvements that significantly enhance the subject's presentation
+This is NOT faithful mode - you are authorized to make substantial postural corrections for dramatically better results.`;
+                  console.log(`[Variant ${variantIndex}] 🧍 Posture correction authorization added for body-focused framing`);
+                }
+              }
+
+              // D. FRAMING EMPHASIS & VISIBILITY (Universal)
+              // If framing prompt exists, emphasize its mandatory nature
+              if (contextualEnrichment && framingType && framingType !== 'none' && framingType !== 'full-image') {
+                // Framing requirements (face-only, upper-body, full-body) need strong emphasis
+                variantPrompt += `\n\n🎯 FRAMING REQUIREMENT EMPHASIS:
+The framing guidance specified above (${framingType}) is a MANDATORY requirement that must be respected. This framing directive has HIGH PRIORITY and should guide the composition of the final result. Ensure the specified framing is clearly achieved.`;
+                console.log(`[Variant ${variantIndex}] 🎯 Framing emphasis added for ${framingType}`);
+              }
+
+              console.log(`[Variant ${variantIndex}] ✅ PHASE 4.5 COMPLETE: Logic corrections applied`);
 
               // 🔬 PLAN E: TECHNICAL ENHANCEMENT PERCEPTUAL INTELLIGENCE
               // Add scientifically-graded technical enhancement instructions
