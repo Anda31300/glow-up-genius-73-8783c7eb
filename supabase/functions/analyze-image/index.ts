@@ -347,7 +347,8 @@ function normalizeStrategies(
   rawResult: any,
   advice: string,
   adviceQuick: string,
-  intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced' // 🎯 PLAN A FIX: Add user's chosen mode
+  intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced', // 🎯 PLAN A FIX: Add user's chosen mode
+  renderMode: 'creative' | 'faithful' = 'creative' // 🎯 NEW: Add render mode for creative boost detection
 ): Array<any> {
   console.log('[normalizeStrategies] 🔍 Input analysis:', {
     hasRecipes: !!rawResult.recipes,
@@ -364,7 +365,19 @@ function normalizeStrategies(
 
     return rawResult.recipes.map((recipe: any, index: number) => {
       // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier using global symmetric mapping
-      const calculatedStrength = INTENSITY_STRENGTH_MAP[intensityMode] || 1.0;
+      let calculatedStrength = INTENSITY_STRENGTH_MAP[intensityMode] || 1.0;
+
+      // 🎯 NEW: CREATIVE MODE STRENGTH BOOST
+      // Problem: In creative mode, Gemini now suggests BOLD transformations (clothing change, posture correction)
+      //          but if intensity is "balanced" (1.0), execution feels "prudent" because suggestions are bold but force is moderate.
+      // Solution: Apply 15% boost to strength in creative mode to align EXECUTION power with SUGGESTION audacity.
+      // Result: Creative+Balanced = 1.15 strength (noticeably bold), Creative+Intense = 1.53 strength (dramatically bold)
+      if (renderMode === 'creative' && intensityMode !== 'subtle') {
+        const boostFactor = 1.15; // 15% boost for creative mode
+        const originalStrength = calculatedStrength;
+        calculatedStrength = calculatedStrength * boostFactor;
+        console.log(`[normalizeStrategies] 🚀 CREATIVE MODE BOOST: Recipe ${index + 1}: ${originalStrength.toFixed(2)} → ${calculatedStrength.toFixed(2)} (+15%)`);
+      }
 
       const normalized = {
         name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`, // ✅ PRIMARY: strategy.name
@@ -382,7 +395,7 @@ function normalizeStrategies(
         }
       };
 
-      console.log(`[normalizeStrategies] 🎚️ Recipe ${index + 1}: intensityMode="${intensityMode}" → strength_multiplier=${calculatedStrength}`);
+      console.log(`[normalizeStrategies] 🎚️ Recipe ${index + 1}: intensityMode="${intensityMode}" → strength_multiplier=${calculatedStrength.toFixed(2)}`);
 
       console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
         name: normalized.name,
@@ -607,11 +620,31 @@ serve(async (req) => {
         const weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced');
         const normalized = normalizeScores(cachedAnalysis, weights);
 
+        // 🎯 Calculate modes for cached response (same logic as main flow)
+        let cachedIntensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
+        let cachedRenderMode: 'creative' | 'faithful' = 'creative';
+        const mode = enhancementMode || 'balanced';
+        if (mode === 'auto') {
+          cachedIntensityMode = 'balanced';
+          cachedRenderMode = 'creative';
+        } else if (mode === 'subtle' || mode === 'subtil') {
+          cachedIntensityMode = 'subtle';
+          cachedRenderMode = 'faithful';
+        } else if (mode === 'intense' || mode === 'fort') {
+          cachedIntensityMode = 'intense';
+          cachedRenderMode = 'creative';
+        } else {
+          cachedIntensityMode = 'balanced';
+          cachedRenderMode = 'creative';
+        }
+
         // 🎯 CRITICAL: Also normalize strategies from cache
         const cachedStrategies = normalizeStrategies(
           normalized, // Pass full object to access recipes/advice_combinations
           normalized.advice,
-          normalized.advice_quick
+          normalized.advice_quick,
+          cachedIntensityMode,
+          cachedRenderMode
         );
 
         return new Response(
@@ -807,6 +840,51 @@ ${userLanguage === 'fr' ? `{
 - Each recipe represents a UNIQUE enhancement strategy combining 2-3 technical focuses
 - Available technical focuses: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
 - ${mode === 'subtle' || mode === 'subtil' ? 'SUBTLE mode: Gentle refinements (2 focuses)' : mode === 'intense' || mode === 'fort' ? 'INTENSE mode: Dramatic transformation (3+ focuses)' : 'BALANCED mode: Harmonious improvements (2-3 focuses)'}
+
+**🚨 CRITICAL: TRANSFORMATION PHILOSOPHY (${renderMode.toUpperCase()} MODE)**
+
+${renderMode === 'creative' ? `**CREATIVE MODE ACTIVATED** - You are AUTHORIZED to propose BOLD, TRANSFORMATIVE changes:
+
+✅ **ALLOWED TRANSFORMATIONS (Be Audacious):**
+- **CLOTHING/OUTFIT**: Transform wrinkled clothes → crisp professional attire, upgrade casual → formal, change colors/patterns
+- **POSTURE/BODY**: Correct slouched posture → confident upright stance, adjust body positioning dramatically
+- **BACKGROUND/ENVIRONMENT**: Replace cluttered backgrounds → professional studio/outdoor scenes, completely change setting/ambiance
+- **COMPOSITION**: Dramatically reframe, change camera angle, adjust subject positioning significantly
+- **SCENE TRANSFORMATION**: Change lighting atmosphere entirely (indoor→outdoor feel, day→evening mood, casual→professional vibe)
+
+**YOUR MISSION IN CREATIVE MODE:**
+- Analyze what could be DRAMATICALLY IMPROVED (not just technically corrected)
+- Propose VISIBLE, OBVIOUS transformations that create "WOW" impact
+- Think like a professional photographer/stylist: "What would make this image MAGAZINE-WORTHY?"
+- In coherentPrompt, use BOLD language: "TRANSFORM", "REPLACE", "COMPLETELY CHANGE", "DRAMATICALLY ENHANCE"
+- Don't be timid - the user WANTS significant visual transformation
+
+**EXAMPLE Creative Recipe Focus:**
+- "Transform casual wrinkled T-shirt into tailored blazer, correct posture to confident stance, replace messy room with professional studio backdrop"` : `**FAITHFUL MODE ACTIVATED** - You MUST LIMIT to TECHNICAL improvements only:
+
+✅ **ALLOWED ADJUSTMENTS (Technical Only):**
+- **LIGHTING**: Exposure correction, shadow softening, highlight recovery, color temperature
+- **COLOR**: White balance, saturation adjustment, color grading, tone mapping
+- **SHARPNESS**: Detail enhancement, noise reduction, clarity improvement
+- **TEXTURE**: Skin texture refinement (without changing identity), material rendering
+- **COMPOSITION**: Minor framing adjustments, subtle vignette, depth-of-field enhancement
+
+🚫 **STRICTLY FORBIDDEN (Preserve Original):**
+- **CLOTHING/OUTFIT**: NEVER suggest changing clothes, upgrading attire, or transforming wardrobe
+- **POSTURE/BODY**: NEVER suggest correcting posture, changing body position, or adjusting stance
+- **BACKGROUND/ENVIRONMENT**: NEVER suggest replacing backgrounds or changing scene setting (only subtle blur/defocus allowed)
+- **GEOMETRIC CHANGES**: NEVER suggest angle changes, reframing, or repositioning subject
+- **IDENTITY CHANGES**: NEVER suggest makeup application, hairstyle changes, or physical attribute modifications
+
+**YOUR MISSION IN FAITHFUL MODE:**
+- Analyze ONLY technical aspects: lighting, color, sharpness, noise
+- Propose SUBTLE, INVISIBLE corrections that enhance without transforming
+- Think like a photo lab technician: "How to reveal the image's natural quality?"
+- In coherentPrompt, use CONSERVATIVE language: "Enhance", "Improve", "Refine", "Optimize", "Soften"
+- Stay within technical boundaries - preserve the original scene authenticity
+
+**EXAMPLE Faithful Recipe Focus:**
+- "Enhance natural lighting softness, improve skin texture rendering, optimize white balance for warm tones"`}
 
 **RECIPE NAMING RULES:**
 - Each recipe name MUST be CREATIVE and DESCRIPTIVE (not generic like "Recette 1")
@@ -1061,9 +1139,9 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
 
     // 🎯 CRITICAL FIX: Normalize recipes/advice_combinations → strategies format
     // Ensure frontend ALWAYS receives valid strategies from Gemini
-    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, calculatedIntensityMode);
+    const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, calculatedIntensityMode, renderMode);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
-    console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode
+    console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, 'renderMode:', renderMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
     console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies labels:', finalStrategies.map(s => s.label).join(', '));
 
