@@ -616,7 +616,12 @@ ${framingConstraint.compositionRules}
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
 
-                variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${currentStrategy.coherentPrompt}`;
+                // 🛡️ SAFETY: Ensure all modifiers are strings (prevent "undefined" in prompt)
+                const safeSkinTone = skinToneProtectionText || '';
+                const safeFraming = framingConstraintText || '';
+                const safeRendering = renderingInstruction || '';
+
+                variantPrompt = `${safeSkinTone}${safeFraming}${safeRendering}\n\n${currentStrategy.coherentPrompt}`;
                 console.log(`[Variant ${variantIndex}] 🎨 FINAL Prompt with modifiers length: ${variantPrompt.length} characters`);
 
               } else {

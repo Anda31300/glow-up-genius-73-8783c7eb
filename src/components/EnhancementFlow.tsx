@@ -188,9 +188,18 @@ export const EnhancementFlow = ({
   // Auto-start enhancement if requested
   useEffect(() => {
     if (autoStart && hasRequiredProps && !enhancing && iterationCount === 0 && enhancedImages.length === 0) {
+      // 🎯 CRITICAL FIX: Wait for strategies to be populated before auto-starting
+      // This prevents sending empty strategies to backend (race condition fix)
+      if (currentStrategies.length === 0) {
+        console.log('[EnhancementFlow] ⏳ Waiting for strategies to be populated before auto-start...');
+        return; // Exit early - will retry when currentStrategies changes
+      }
+
       // Si mode déjà fourni (subtle/balanced/intense), générer directement
       if (enhancementMode) {
         console.log('[EnhancementFlow] 🚀 Auto-starting with pre-selected mode:', enhancementMode);
+        console.log('[EnhancementFlow] 📦 Strategies ready:', currentStrategies.length, 'strategies loaded');
+        console.log('[EnhancementFlow] 🔍 Strategy names:', currentStrategies.map((s: any) => s.name || s.strategyName));
         const timer = setTimeout(() => {
           generateEnhancements(enhancementMode);
         }, 100);
@@ -202,7 +211,7 @@ export const EnhancementFlow = ({
         setShowModeDialog(true);
       }
     }
-  }, [autoStart, hasRequiredProps]);
+  }, [autoStart, hasRequiredProps, currentStrategies]); // 🎯 CRITICAL: Add currentStrategies as dependency
 
   // 🔄 PHASE 3: State persistence - Save state (including activeTab) - DEBOUNCED to prevent lag
   useEffect(() => {
@@ -260,19 +269,34 @@ export const EnhancementFlow = ({
       // No need for prepare-variant-strategies - Gemini generates contextualized recipes directly
       if (adviceCombinations && adviceCombinations.length > 0) {
         console.log('[EnhancementFlow] ✅ Using strategies from analyze-image (Gemini contextualized recipes)');
-        const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => ({
-          strategyIndex: idx + 1,
-          name: combo.name || combo.label || `Recette ${idx + 1}`, // ✅ PRIMARY: strategy.name
-          strategyName: combo.name || combo.label || `Recette ${idx + 1}`, // 🔄 DEPRECATED: backward compat
-          improvementApproach: combo.description || 'Stratégie d\'amélioration',
-          combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-          coherentPrompt: combo.description || '',
-          // 🎨 CRITICAL FIX: Preserve strength_multiplier from analyze-image
-          parameters: {
-            ...(combo.parameters || {}),
-            strength_multiplier: combo.parameters?.strength_multiplier || combo.strength_multiplier || 1.0
-          }
-        }));
+        const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => {
+          const mapped = {
+            strategyIndex: idx + 1,
+            name: combo.name || combo.label || `Recette ${idx + 1}`, // ✅ PRIMARY: strategy.name
+            strategyName: combo.name || combo.label || `Recette ${idx + 1}`, // 🔄 DEPRECATED: backward compat
+            improvementApproach: combo.description || 'Stratégie d\'amélioration',
+            combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
+            // 🚨 CRITICAL FIX: Use combo.coherentPrompt (from Gemini), NOT combo.description!
+            coherentPrompt: combo.coherentPrompt || combo.description || '',
+            // 🎨 CRITICAL FIX: Preserve strength_multiplier from analyze-image
+            parameters: {
+              ...(combo.parameters || {}),
+              strength_multiplier: combo.parameters?.strength_multiplier || combo.strength_multiplier || 1.0
+            }
+          };
+
+          // 🔍 DIAGNOSTIC LOG: Show what we're mapping
+          console.log(`[EnhancementFlow] 📋 Mapped strategy ${idx + 1}:`, {
+            name: mapped.name,
+            hasCoherentPrompt: !!mapped.coherentPrompt,
+            coherentPromptLength: mapped.coherentPrompt?.length || 0,
+            coherentPromptPreview: mapped.coherentPrompt?.substring(0, 80) + '...' || 'NONE',
+            hasStrengthMultiplier: !!mapped.parameters?.strength_multiplier,
+            strengthValue: mapped.parameters?.strength_multiplier
+          });
+
+          return mapped;
+        });
         setCurrentStrategies(mappedStrategies);
       }
     }
@@ -705,17 +729,35 @@ export const EnhancementFlow = ({
       console.log('[EnhancementFlow] 🚨 CRITICAL - Sending strategies to backend:', {
         count: currentStrategies.length,
         names: currentStrategies.map((s: any) => s.name || s.strategyName),
-        hasCoherentPrompts: currentStrategies.map((s: any) => ({
-          name: s.name,
+        mode: activeMode,
+        renderMode: renderMode === 'creative' ? 'creative' : 'faithful'
+      });
+
+      // 🔍 DETAILED DIAGNOSTIC: Log each strategy individually
+      currentStrategies.forEach((s: any, idx: number) => {
+        console.log(`[EnhancementFlow] 📋 Strategy ${idx + 1} details:`, {
+          name: s.name || s.strategyName,
           hasCoherentPrompt: !!s.coherentPrompt,
           coherentPromptLength: s.coherentPrompt?.length || 0,
+          coherentPromptPreview: s.coherentPrompt?.substring(0, 100) || 'NOT FOUND',
           hasParameters: !!s.parameters,
           parametersKeys: s.parameters ? Object.keys(s.parameters) : [],
           hasStrengthMultiplier: !!s.parameters?.strength_multiplier,
           strengthValue: s.parameters?.strength_multiplier
-        })),
-        fullStrategies: currentStrategies
+        });
       });
+
+      // 🚨 SAFETY CHECK: Warn if sending empty or invalid strategies
+      if (currentStrategies.length === 0) {
+        console.error('[EnhancementFlow] 🚨 CRITICAL ERROR: Sending EMPTY strategies array to backend!');
+        console.error('[EnhancementFlow] 🚨 This will cause backend to use fallback strategies instead of Gemini recipes!');
+      }
+
+      const strategiesWithoutCoherentPrompt = currentStrategies.filter((s: any) => !s.coherentPrompt);
+      if (strategiesWithoutCoherentPrompt.length > 0) {
+        console.warn('[EnhancementFlow] ⚠️ WARNING:', strategiesWithoutCoherentPrompt.length, 'strategies missing coherentPrompt');
+        console.warn('[EnhancementFlow] ⚠️ These will use fallback prompt generation instead of Gemini observations');
+      }
 
       if (!response.ok) {
         // Check for credit errors (402 Payment Required)
