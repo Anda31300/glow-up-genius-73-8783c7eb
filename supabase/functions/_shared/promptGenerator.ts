@@ -94,60 +94,91 @@ export function calculateZoomRisk(
                          category.toLowerCase().includes('groupe');
 
   // ========================================
-  // HIGH RISK: Distant shot → Close-up (IDENTITY RESCUE MODE)
+  // HIGH RISK: Distant shot → Close-up (RAW PHOTOGRAPHY RESTORATION)
   // ========================================
   if ((source === 'FULL_BODY' || source === 'LONG_SHOT') && isTargetFace) {
     return {
       riskLevel: 'HIGH',
-      strengthCap: 0.50, // CRITICAL: Maximum 50% strength - Beyond this, AI replaces bone structure with generic faces
+      strengthCap: 0.42, // CRITICAL: Maximum 42% strength - Forces AI to keep 58% original pixels as absolute structure (only "paint over", cannot reconstruct shapes)
       preservationInjection: isMultiSubject
-        ? `🚨🚨🚨 IDENTITY RESCUE MODE ACTIVATED - MULTI-SUBJECT EXTREME ZOOM 🚨🚨🚨
+        ? `🚨🚨🚨 RAW PHOTOGRAPHY RESTORATION MODE - MULTI-SUBJECT EXTREME ZOOM 🚨🚨🚨
 
-OPERATION TYPE: HIGH FIDELITY RESTORATION (NOT enhancement, NOT beautification)
+OPERATION TYPE: RAW UNEDITED PHOTO UPSCALING (NOT beauty enhancement, NOT magazine retouch)
 
-ABSOLUTE REQUIREMENTS:
-• This is UPSCALING operation ONLY - restore resolution, NOT redesign faces
-• Preserve ORIGINAL bone structure for EACH person (do NOT standardize to "perfect" proportions)
-• Preserve ORIGINAL nose shape for EACH person (do NOT make noses smaller/straighter)
-• Preserve ORIGINAL eye shape and spacing for EACH person (do NOT enlarge or reshape eyes)
-• Preserve ORIGINAL jawline and chin shape for EACH person
-• Enhance texture resolution ONLY (denoise, sharpen) - do NOT morph features
-• Keep strict separation of identities - do NOT blend faces or swap features between subjects
-• Preserve height difference and relative positions
+📸 RAW PHOTOGRAPHY REQUIREMENTS:
+• Shot on 35mm lens with high ISO grain - maintain film grain texture
+• Natural harsh shadows and uneven lighting - do NOT create studio perfection
+• Visible skin texture details: pores, fine lines, natural skin imperfections, realistic oily zones, sweat glands
+• Unedited raw photograph aesthetic - no professional retouching
+• Preserve facial asymmetry and natural irregularities - humans are NOT symmetrical
+• Maintain natural stubble texture, eyebrow irregularities, stray hairs with slight motion blur
 
-FORBIDDEN OPERATIONS:
-• Do NOT apply "beauty standards" (no nose slimming, no eye enlarging, no face slimming)
-• Do NOT generate "perfect face" from memory - work ONLY from source pixels
-• Do NOT hallucinate missing details - accept natural limitations of source resolution
-• This is RESTORATION, not CREATION - mieux vaut du grain qu'un nouveau nez`
-        : `🚨🚨🚨 IDENTITY RESCUE MODE ACTIVATED - EXTREME ZOOM DETECTED 🚨🚨🚨
+🎯 FACE ANCHOR (Character Preservation):
+CRITICAL - Do NOT smooth these character-defining zones:
+• Skin under the eyes (preserve natural bags, darkness, texture)
+• Around the mouth (preserve laugh lines, natural creases, lip texture)
+• Maintain original depth of facial lines and wrinkles - these define identity
+• Preserve natural unevenness of beard/stubble growth pattern
+• Keep eyebrow hair irregularities and natural gaps
 
-OPERATION TYPE: HIGH FIDELITY RESTORATION (NOT enhancement, NOT beautification)
+🔬 OPTICAL RESTORATION (NOT beautification):
+• Restore resolution ONLY from existing source pixels (58% minimum preserved)
+• Light denoising preserving natural grain structure - do NOT eliminate all noise
+• Subtle film grain injection for raw photo authenticity
+• Work ONLY from source pixels - if blurry, accept blur, don't invent sharp details
 
-ABSOLUTE REQUIREMENTS:
-• This is UPSCALING operation ONLY - restore resolution, NOT redesign face
-• Preserve ORIGINAL bone structure (do NOT standardize to "perfect" proportions)
-• Preserve ORIGINAL nose shape (do NOT make nose smaller, straighter, or more refined)
-• Preserve ORIGINAL eye shape and spacing (do NOT enlarge, reshape, or "beautify" eyes)
-• Preserve ORIGINAL jawline and chin shape
-• Preserve ORIGINAL face oval and head shape
-• Enhance texture resolution ONLY (denoise, sharpen, restore detail) - do NOT morph features
+❌ ABSOLUTELY FORBIDDEN:
+• Perfect skin, smooth skin, clear face, flawless complexion
+• Professional retouch, magazine quality, beauty filter aesthetic
+• Plastic surgery corrections, rhinoplasty, face slimming, eye enlarging
+• Instagram face, ai generated face look, standardized beauty ideals
+• Removing ALL grain/noise - raw photos HAVE grain, that's what makes them real
 
-FORBIDDEN OPERATIONS:
-• Do NOT apply "beauty standards" or "aesthetic ideals"
-• Do NOT generate "perfect face" from AI memory - work ONLY from source pixels
-• Do NOT hallucinate missing details - if source is blurry, upscale what EXISTS, don't invent
-• Do NOT perform "plastic surgery" corrections (no rhinoplasty, no blepharoplasty, no face slimming)
-• This is RESTORATION like Remini/Photoshop Super Resolution, NOT character generation like Midjourney
+RESULT GOAL: Authentic human with texture, grain, and natural imperfections. Better to have grain than plastic skin.`,
+        : `🚨🚨🚨 RAW PHOTOGRAPHY RESTORATION MODE - EXTREME ZOOM DETECTED 🚨🚨🚨
 
-REMEMBER: Better to have slight grain/softness than a different person. IDENTITY PRESERVATION IS ABSOLUTE PRIORITY.`,
+OPERATION TYPE: RAW UNEDITED PHOTO UPSCALING (NOT beauty enhancement, NOT magazine retouch)
+
+📸 RAW PHOTOGRAPHY REQUIREMENTS:
+• Shot on 35mm lens with high ISO grain - maintain film grain texture
+• Natural harsh shadows and uneven lighting - do NOT create studio perfection
+• Visible skin texture details: pores, fine lines, natural skin imperfections, realistic oily zones, sweat glands
+• Unedited raw photograph aesthetic - no professional retouching
+• Authentic human features - preserve facial asymmetry (humans are NOT symmetrical)
+• Maintain natural stubble texture, eyebrow irregularities, stray hairs with slight motion blur
+
+🎯 FACE ANCHOR (Character Preservation):
+CRITICAL - Do NOT smooth these character-defining zones:
+• Skin under the eyes (preserve natural bags, under-eye darkness, texture)
+• Around the mouth (preserve laugh lines, natural creases, lip texture irregularities)
+• Maintain original depth of facial lines and wrinkles - these ARE the identity
+• Preserve natural unevenness of beard/stubble growth pattern
+• Keep eyebrow hair irregularities, gaps, and natural asymmetry
+• Forehead lines and expression marks - do NOT erase character
+
+🔬 OPTICAL RESTORATION (NOT beautification):
+• Restore resolution ONLY from existing source pixels (58% minimum preserved)
+• Light denoising preserving natural grain structure - do NOT eliminate all noise
+• Subtle film grain injection for raw photo authenticity
+• Slight motion blur on stray hairs and fine details - raw photos have this
+• Work ONLY from source pixels - if blurry, accept blur, don't invent sharp details
+
+❌ ABSOLUTELY FORBIDDEN:
+• Perfect skin, smooth skin, clear face, flawless complexion, porcelain skin
+• Professional retouch, magazine quality, beauty filter aesthetic, airbrushed look
+• Plastic surgery corrections, rhinoplasty, blepharoplasty, face slimming, jaw contouring
+• Instagram face, TikTok filter, ai generated face look, standardized beauty ideals
+• Removing ALL grain/noise - raw photos HAVE grain, it's what makes them authentic
+• Over-sharpening or creating "digital clarity" look - keep organic softness
+
+RESULT GOAL: Authentic raw photograph of real human with texture, grain, imperfections, and natural character. Better to have grain and texture than plastic AI skin.`,
       negativePrompts: [
-        // Original anti-hallucination
+        // Anti-hallucination
         'detailed eyes on blurry face',
         'mismatching resolution',
         'hallucinated details',
         'invented facial features',
-        // 🔥 CRITICAL: Anti-morphing (Identity Rescue)
+        // 🔥 Anti-morphing (Identity Rescue)
         'changing face',
         'new nose',
         'new eyes',
@@ -155,50 +186,80 @@ REMEMBER: Better to have slight grain/softness than a different person. IDENTITY
         'different person',
         'plastic surgery',
         'rhinoplasty',
+        'blepharoplasty',
         'face morphing',
         'face swap',
+        // 🎨 Anti-AI-plastic (RAW Photography)
         'ai generated face look',
         'perfect face',
+        'perfect skin',
+        'smooth skin',
+        'flawless skin',
+        'porcelain skin',
         'beauty filter',
         'face tune',
         'instagram face',
+        'tiktok filter',
+        'airbrushed face',
+        'magazine retouch',
+        'professional retouch',
+        'over-smoothed',
+        'plastic look',
+        'wax figure',
+        'doll face',
+        'cgi face',
+        'digital painting look',
         'standardized features',
+        'symmetrical face',
         'changing ethnicity',
-        'new person',
         ...(isMultiSubject ? ['glued faces', 'merged identities', 'swapped features'] : [])
+        // 📸 NOTE: "grain" and "noise" deliberately REMOVED - we WANT natural grain for raw photo authenticity
       ]
     };
   }
 
   // ========================================
-  // MEDIUM RISK: Distant → Upper Body OR Medium → Face
+  // MEDIUM RISK: Distant → Upper Body OR Medium → Face (RAW PHOTO MODE)
   // ========================================
   if (((source === 'FULL_BODY' || source === 'LONG_SHOT') && isTargetUpperBody) ||
-      (source === 'MEDIUM_SHOT' && isTargetFace)) {
+      (source === 'MEDIUM_SHOT') && isTargetFace) {
     return {
       riskLevel: 'MEDIUM',
-      strengthCap: 0.55, // Maximum 55% strength (reduced from 0.60 for better identity preservation)
+      strengthCap: 0.48, // Reduced from 0.55 - closer to raw photo preservation
       preservationInjection: isMultiSubject
-        ? `⚠️ MODERATE ZOOM DETECTED - Identity preservation critical for ALL subjects.
+        ? `⚠️ MODERATE ZOOM - RAW PHOTO RESTORATION for ALL subjects.
 
-RESTORATION APPROACH:
-• Upscale details carefully without inventing new features
-• Maintain facial structure and proportions for EACH person
-• Preserve original nose shape, eye shape, jawline for EACH person
-• Keep individual identities distinct - do NOT blend or standardize faces
-• Enhance texture resolution only - avoid morphing features
+📸 RAW PHOTO APPROACH:
+• Unedited raw photograph aesthetic - maintain natural imperfections
+• Visible skin texture: pores, fine lines, natural skin variations for EACH person
+• Preserve facial asymmetry and natural irregularities - humans are NOT symmetrical
+• Keep individual character markers: under-eye texture, laugh lines, stubble patterns
+• Maintain natural grain and slight softness - do NOT create artificial sharpness
+• Work from source pixels only - if detail is soft, keep it soft
 
-FORBIDDEN: Do NOT apply beauty standards that change bone structure`
-        : `⚠️ MODERATE ZOOM DETECTED - Identity preservation critical.
+🎯 FACE ANCHOR:
+• Do NOT smooth skin under eyes or around mouth for ANY subject
+• Preserve natural depth of facial lines and wrinkles for EACH person
+• Keep natural eyebrow/beard irregularities for ALL subjects
 
-RESTORATION APPROACH:
-• Upscale details carefully without inventing new features
-• Maintain facial structure and proportions
-• Preserve original nose shape, eye shape, jawline
-• Enhance texture resolution only - avoid morphing features
-• Work from source pixels, not AI memory of "perfect faces"
+FORBIDDEN: Perfect skin, smooth skin, beauty filter aesthetic, magazine retouch`
+        : `⚠️ MODERATE ZOOM - RAW PHOTO RESTORATION mode.
 
-FORBIDDEN: Do NOT apply beauty standards that change bone structure`,
+📸 RAW PHOTO APPROACH:
+• Unedited raw photograph aesthetic - maintain natural imperfections
+• Visible skin texture: pores, fine lines, natural skin variations
+• Preserve facial asymmetry and natural irregularities - humans are NOT symmetrical
+• Keep character markers: under-eye texture, laugh lines, stubble pattern
+• Maintain natural grain and slight softness - do NOT create artificial sharpness
+• Work from source pixels only - if detail is soft, keep it soft
+• Subtle film grain for raw photo authenticity
+
+🎯 FACE ANCHOR:
+• Do NOT smooth skin under eyes or around mouth
+• Preserve natural depth of facial lines and wrinkles
+• Keep natural eyebrow/beard irregularities and gaps
+
+FORBIDDEN: Perfect skin, smooth skin, flawless complexion, beauty filter, over-smoothed look`,
       negativePrompts: [
         'hallucinated details',
         'mismatching resolution',
@@ -207,7 +268,14 @@ FORBIDDEN: Do NOT apply beauty standards that change bone structure`,
         'generic face',
         'plastic surgery',
         'face morphing',
+        'perfect skin',
+        'smooth skin',
+        'flawless skin',
+        'airbrushed',
+        'beauty filter',
+        'over-smoothed',
         ...(isMultiSubject ? ['merged identities', 'blended faces'] : [])
+        // NOTE: "grain" removed - we want natural grain
       ]
     };
   }

@@ -552,8 +552,8 @@ RESULT MUST: Look dramatically different and significantly improved.`;
         // Skin tone protection (for portraits)
         "lightened skin", "whitewashed", "darkened skin", "changed ethnicity",
         "altered complexion", "skin tone modification", "colorism", "ethnic feature changes",
-        // Quality issues
-        "blurry", "low quality", "pixelated", "distorted", "artifacts", "noise",
+        // Quality issues (NOTE: "noise" deliberately removed - we WANT natural grain for raw photo authenticity)
+        "blurry", "low quality", "pixelated", "distorted", "artifacts",
         // 🎯 ANTI-CGI / ORGANIC REALISM (prevents AI-filter look)
         "CGI render", "3D render look", "computer generated appearance",
         "plastic skin", "wax figure look", "doll-like appearance",
