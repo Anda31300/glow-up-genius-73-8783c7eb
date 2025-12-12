@@ -979,14 +979,21 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
 
                 if (originalStrength > strengthMultiplier) {
                   if (zoomRisk.riskLevel === 'HIGH') {
-                    console.error(`[Variant ${variantIndex}] 🚨🚨🚨 IDENTITY RESCUE MODE ACTIVATED 🚨🚨🚨`);
-                    console.error(`[Variant ${variantIndex}] 🚨 Extreme zoom detected: ${analysisData?.detected_framing} → ${subCategory}`);
-                    console.error(`[Variant ${variantIndex}] 🚨 Strength FORCED ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)} (MAX 0.50 for identity preservation)`);
-                    console.error(`[Variant ${variantIndex}] 🚨 Mode: RESTORATION (upscaling only, NO morphing, NO beautification)`);
-                    console.error(`[Variant ${variantIndex}] 🚨 Added ${zoomNegativePrompts.length} anti-morphing negative prompts`);
+                    console.error(`[Variant ${variantIndex}] 🚨🚨🚨 RAW PHOTOGRAPHY RESTORATION MODE ACTIVATED 🚨🚨🚨`);
+                    console.error(`[Variant ${variantIndex}] 🚨 EXTREME ZOOM: ${analysisData?.detected_framing} → ${subCategory}`);
+                    console.error(`[Variant ${variantIndex}] 🚨 Strength HARD CAP: ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)} (ABSOLUTE MAX: ${zoomRisk.strengthCap})`);
+                    console.error(`[Variant ${variantIndex}] 🚨 Mode: RAW PHOTO UPSCALING (58% original pixels preserved, grain injection active)`);
+                    console.error(`[Variant ${variantIndex}] 🚨 Applied REGARDLESS of user mode (Faithful/Creative) - zoom is UNIVERSAL problem`);
+                    console.error(`[Variant ${variantIndex}] 🚨 Added ${zoomNegativePrompts.length} anti-plastic negative prompts`);
                   } else {
                     console.warn(`[Variant ${variantIndex}] 📸 ZOOM GUARD: Strength capped ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)} (${zoomRisk.riskLevel} risk: ${analysisData?.detected_framing} → ${subCategory})`);
-                    console.warn(`[Variant ${variantIndex}] 📸 ZOOM GUARD: Added ${zoomNegativePrompts.length} anti-hallucination negative prompts`);
+                    console.warn(`[Variant ${variantIndex}] 📸 RAW PHOTO MODE: Added ${zoomNegativePrompts.length} anti-plastic negative prompts`);
+                  }
+                } else {
+                  // Even if strength is already low, zoom risk injections are STILL in prompt via generateContextualPrompt
+                  if (zoomRisk.riskLevel !== 'NONE') {
+                    console.log(`[Variant ${variantIndex}] 📸 ZOOM GUARD: ${zoomRisk.riskLevel} risk detected (${analysisData?.detected_framing} → ${subCategory}), RAW PHOTOGRAPHY injections active in prompt`);
+                    console.log(`[Variant ${variantIndex}] 📸 Strength already low (${originalStrength.toFixed(2)} ≤ cap ${zoomRisk.strengthCap}) - no reduction needed`);
                   }
                 }
               }

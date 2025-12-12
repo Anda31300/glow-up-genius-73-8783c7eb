@@ -36,13 +36,29 @@ export interface PromptContext {
 /**
  * 📸 ZOOM GUARD - Calculate hallucination risk when zooming/reframing
  *
+ * 🚨 CRITICAL: This is a UNIVERSAL TECHNICAL PROBLEM, not a mode preference!
+ *
+ * Zoom risk applies REGARDLESS of:
+ * - User's chosen mode (Faithful OR Creative)
+ * - User's chosen intensity (Subtle OR Balanced OR Intense)
+ * - Any other user preferences
+ *
+ * WHY: Zoom is an OPTICAL problem. When AI upscales from distant shot to close-up,
+ * it MUST invent missing pixels. Without strict caps, AI will:
+ * - Replace real bone structure with "perfect face" from its training
+ * - Smooth all texture into plastic skin
+ * - Hallucinate features that don't exist in source
+ *
  * Detects dangerous zoom operations where AI would need to "invent" missing details.
- * Example: FULL_BODY source → FACE focus = HIGH RISK (AI invents facial details)
+ * Examples:
+ * - FULL_BODY → Face/Makeup/Hair = HIGH RISK (AI invents facial details)
+ * - FULL_BODY → Upper Body = MEDIUM RISK (AI invents clothing/skin texture)
+ * - MEDIUM_SHOT → Face = MEDIUM RISK (AI invents facial texture)
  *
  * @param detected_framing - Source image framing from Gemini
  * @param subCategory - Target focus (what user wants to enhance)
  * @param category - Image category (for human-specific logic)
- * @returns Zoom risk assessment with countermeasures
+ * @returns Zoom risk assessment with HARD CAPS and RAW PHOTOGRAPHY injections
  */
 export interface ZoomRisk {
   riskLevel: 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE';
