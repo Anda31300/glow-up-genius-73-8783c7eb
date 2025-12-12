@@ -464,7 +464,7 @@ ${exampleOutput}
 export async function callNanoBananaImageGeneration(
   prompt: string,
   imageBase64?: string,
-  options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number; category?: string }
+  options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number; category?: string; zoomNegativePrompts?: string[] }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
   if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
@@ -585,6 +585,13 @@ RESULT MUST: Look dramatically different and significantly improved.`;
           "conjoined limbs", "body horror", "anatomical errors"
         );
         console.log(`[aiClient] 👥 Anatomical safety negative prompts added for ${category} category`);
+      }
+
+      // 📸 ZOOM GUARD NEGATIVE PROMPTS (prevents hallucination when zooming)
+      const zoomNegativePrompts = options?.zoomNegativePrompts || [];
+      if (zoomNegativePrompts.length > 0) {
+        negativePromptParts.push(...zoomNegativePrompts);
+        console.log(`[aiClient] 📸 Zoom Guard added ${zoomNegativePrompts.length} anti-hallucination negative prompts`);
       }
 
       input.negative_prompt = negativePromptParts.join(", ");

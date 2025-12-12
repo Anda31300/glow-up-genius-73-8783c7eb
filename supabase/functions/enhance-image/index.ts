@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
+import { generateContextualPrompt, calculateZoomRisk } from "../_shared/promptGenerator.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
@@ -120,7 +120,7 @@ serve(async (req) => {
       renderMode: renderMode || 'not provided',
       strategiesCount: precomputedStrategies?.length || 0,
       originalScore: originalScore?.toFixed(1) || 'not provided',
-      analysisData: analysisData ? `detected_skin_tone: ${analysisData.detected_skin_tone}, lighting: ${analysisData.lighting_conditions}` : 'not provided'
+      analysisData: analysisData ? `detected_skin_tone: ${analysisData.detected_skin_tone}, lighting: ${analysisData.lighting_conditions}, framing: ${analysisData.detected_framing}` : 'not provided'
     });
 
     // 🎯 CATEGORY-AWARE LOGIC: Define portrait categories for contextual guards
@@ -646,7 +646,10 @@ ${framingConstraint.compositionRules}
                   derivatives: derivatives?.[0] ? [derivatives[0]] : [],
                   enhancementMode: enhancementMode || 'balanced',
                   advice: advice || 'Improve overall quality',
-                  language: language || 'fr'
+                  language: language || 'fr',
+                  variantIndex: variantIndex,
+                  renderMode: currentRenderMode as 'faithful' | 'creative',
+                  detected_framing: analysisData?.detected_framing
                 });
 
                 variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
@@ -954,7 +957,7 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
               // 🎯 CRITICAL FIX: Apply strength_multiplier from strategy parameters (N+1 modulation)
               // This value should come from analyze-image where intensityMode is mapped to strength
               const hasStrengthMultiplier = currentStrategy.parameters?.strength_multiplier !== undefined;
-              const strengthMultiplier = currentStrategy.parameters?.strength_multiplier || 1.0;
+              let strengthMultiplier = currentStrategy.parameters?.strength_multiplier || 1.0;
 
               if (!hasStrengthMultiplier) {
                 console.warn(`[Variant ${variantIndex}] ⚠️ WARNING: strength_multiplier NOT found in strategy.parameters`);
@@ -965,12 +968,28 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 console.log(`[Variant ${variantIndex}] ✅ strength_multiplier retrieved from strategy.parameters: ${strengthMultiplier}`);
               }
 
+              // 📸 ZOOM GUARD: Apply strength cap if zoom risk detected
+              const zoomRisk = calculateZoomRisk(analysisData?.detected_framing, subCategory || 'portrait', category || 'photo');
+              let zoomNegativePrompts: string[] = [];
+
+              if (zoomRisk.strengthCap !== null) {
+                const originalStrength = strengthMultiplier;
+                strengthMultiplier = Math.min(strengthMultiplier, zoomRisk.strengthCap);
+                zoomNegativePrompts = zoomRisk.negativePrompts;
+
+                if (originalStrength > strengthMultiplier) {
+                  console.warn(`[Variant ${variantIndex}] 📸 ZOOM GUARD: Strength capped ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)} (${zoomRisk.riskLevel} risk: ${analysisData?.detected_framing} → ${subCategory})`);
+                  console.warn(`[Variant ${variantIndex}] 📸 ZOOM GUARD: Added ${zoomNegativePrompts.length} anti-hallucination negative prompts`);
+                }
+              }
+
               console.log(`[Variant ${variantIndex}] 🎚️ Final strength_multiplier for generation: ${strengthMultiplier} (mode: ${enhancementMode || 'balanced'})`);
 
               const generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, {
                 mode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',
                 strengthMultiplier: strengthMultiplier,
-                category: category
+                category: category,
+                zoomNegativePrompts: zoomNegativePrompts
               });
 
               if (!generatedImageUrl) {

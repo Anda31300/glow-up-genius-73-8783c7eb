@@ -30,6 +30,142 @@ export interface PromptContext {
   language?: string;
   variantIndex?: number; // For variant-specific logic (e.g., variant 4 = close-up)
   renderMode?: 'faithful' | 'creative'; // For mode-specific logic
+  detected_framing?: string; // 📸 ZOOM GUARD: Source image framing (from Gemini analysis)
+}
+
+/**
+ * 📸 ZOOM GUARD - Calculate hallucination risk when zooming/reframing
+ *
+ * Detects dangerous zoom operations where AI would need to "invent" missing details.
+ * Example: FULL_BODY source → FACE focus = HIGH RISK (AI invents facial details)
+ *
+ * @param detected_framing - Source image framing from Gemini
+ * @param subCategory - Target focus (what user wants to enhance)
+ * @param category - Image category (for human-specific logic)
+ * @returns Zoom risk assessment with countermeasures
+ */
+export interface ZoomRisk {
+  riskLevel: 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE';
+  strengthCap: number | null; // Max strength multiplier (null = no cap)
+  preservationInjection: string | null; // Critical instructions to prevent hallucination
+  negativePrompts: string[]; // Anti-hallucination negative prompts
+}
+
+export function calculateZoomRisk(
+  detected_framing: string | undefined,
+  subCategory: string,
+  category: string
+): ZoomRisk {
+  // Default: No zoom risk detected
+  const noRisk: ZoomRisk = {
+    riskLevel: 'NONE',
+    strengthCap: null,
+    preservationInjection: null,
+    negativePrompts: []
+  };
+
+  // Only apply to human categories (Portrait, Couple/Group)
+  const isHumanCategory =
+    category.toLowerCase().includes('selfie') ||
+    category.toLowerCase().includes('portrait') ||
+    category.toLowerCase().includes('couple') ||
+    category.toLowerCase().includes('group') ||
+    category.toLowerCase().includes('groupe');
+
+  if (!isHumanCategory || !detected_framing) {
+    return noRisk;
+  }
+
+  // Normalize inputs
+  const source = detected_framing.toUpperCase();
+  const target = subCategory.toLowerCase();
+
+  // Detect target zoom level
+  const isTargetFace = target.includes('visage') || target.includes('face') ||
+                       target.includes('maquillage') || target.includes('makeup') ||
+                       target.includes('coiffure') || target.includes('hair');
+  const isTargetUpperBody = (target.includes('haut') && target.includes('corps')) ||
+                            (target.includes('upper') && target.includes('body')) ||
+                            target.includes('tenue') || target.includes('outfit');
+
+  // Multi-subject detection (Couple/Group)
+  const isMultiSubject = category.toLowerCase().includes('couple') ||
+                         category.toLowerCase().includes('group') ||
+                         category.toLowerCase().includes('groupe');
+
+  // ========================================
+  // HIGH RISK: Distant shot → Close-up
+  // ========================================
+  if ((source === 'FULL_BODY' || source === 'LONG_SHOT') && isTargetFace) {
+    return {
+      riskLevel: 'HIGH',
+      strengthCap: 0.55, // Maximum 55% strength (extreme safety)
+      preservationInjection: isMultiSubject
+        ? `🚨 CRITICAL: MULTI-SUBJECT ZOOM DETECTED - Low resolution source faces.
+• Do NOT hallucinate new details on ANY face
+• UPREZ existing features strictly for ALL subjects
+• Maintain exact bone structure, nose shape, and eye distance for EACH person
+• Keep strict separation of identities - Do NOT blend faces
+• Do NOT swap features between subjects
+• Preserve height difference and relative positions`
+        : `🚨 CRITICAL: ZOOM DETECTED - Low resolution source face.
+• Do NOT hallucinate new details
+• UPREZ existing features strictly
+• Maintain exact bone structure, nose shape, and eye distance
+• Act as intelligent upscaler, NOT character generator`,
+      negativePrompts: [
+        'detailed eyes on blurry face',
+        'mismatching resolution',
+        'hallucinated details',
+        'invented facial features',
+        'face swap effect',
+        'changing ethnicity',
+        'new person',
+        ...(isMultiSubject ? ['glued faces', 'merged identities', 'swapped features'] : [])
+      ]
+    };
+  }
+
+  // ========================================
+  // MEDIUM RISK: Distant → Upper Body OR Medium → Face
+  // ========================================
+  if (((source === 'FULL_BODY' || source === 'LONG_SHOT') && isTargetUpperBody) ||
+      (source === 'MEDIUM_SHOT' && isTargetFace)) {
+    return {
+      riskLevel: 'MEDIUM',
+      strengthCap: 0.60, // Maximum 60% strength
+      preservationInjection: isMultiSubject
+        ? `⚠️ MODERATE ZOOM - Preserve identities for ALL subjects.
+• Upscale details carefully without inventing new features
+• Maintain facial structure and proportions for EACH person
+• Keep individual identities distinct`
+        : `⚠️ MODERATE ZOOM - Preserve subject identity.
+• Upscale details carefully without inventing new features
+• Maintain facial structure and proportions`,
+      negativePrompts: [
+        'hallucinated details',
+        'mismatching resolution',
+        ...(isMultiSubject ? ['merged identities'] : [])
+      ]
+    };
+  }
+
+  // ========================================
+  // LOW RISK: Medium → Upper Body (minor zoom)
+  // ========================================
+  if (source === 'MEDIUM_SHOT' && isTargetUpperBody) {
+    return {
+      riskLevel: 'LOW',
+      strengthCap: 0.70, // Maximum 70% strength
+      preservationInjection: `ℹ️ Minor zoom detected - Preserve texture authenticity.
+• Enhance existing clothing/skin details
+• Do NOT invent texture where original is blurry`,
+      negativePrompts: ['invented texture details']
+    };
+  }
+
+  // No significant zoom detected
+  return noRisk;
 }
 
 /**
@@ -45,7 +181,8 @@ export function generateContextualPrompt(context: PromptContext): string {
     advice,
     language = 'en',
     variantIndex = 0,
-    renderMode
+    renderMode,
+    detected_framing
   } = context;
 
   // Determine intensity mode
@@ -66,6 +203,13 @@ export function generateContextualPrompt(context: PromptContext): string {
     technicalParams: intensityParams
   });
 
+  // 📸 ZOOM GUARD: Calculate zoom risk for hallucination prevention
+  const zoomRisk = calculateZoomRisk(detected_framing, subCategory, category);
+  if (zoomRisk.riskLevel !== 'NONE') {
+    console.log(`[Zoom Guard] Risk detected: ${zoomRisk.riskLevel} (${detected_framing} → ${subCategory})`);
+    console.log(`[Zoom Guard] Strength cap: ${zoomRisk.strengthCap}, Negative prompts: ${zoomRisk.negativePrompts.length}`);
+  }
+
   // Build sections
   const sections: string[] = [];
 
@@ -83,6 +227,12 @@ export function generateContextualPrompt(context: PromptContext): string {
 
   // 🔬 3. GLOBAL QUALITY PHYSICS (Masterpiece Layer - Universal)
   sections.push(buildGlobalQualityPhysics(intensityMode));
+
+  // 📸 3B. ZOOM GUARD PROTECTION (if zoom risk detected)
+  if (zoomRisk.preservationInjection) {
+    sections.push('📸 ZOOM GUARD (Anti-Hallucination Protection):');
+    sections.push(zoomRisk.preservationInjection);
+  }
 
   // 📸 4. PORTRAIT SPECIALIZATION (Camera Framing + Context - Additive)
   if (category.toLowerCase().includes('selfie') || category.toLowerCase().includes('portrait')) {

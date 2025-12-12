@@ -158,7 +158,9 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     visualQualityScore: rawResult.visual_quality_score || rawResult.visualQualityScore || null,
     // 🎨 CRITICAL FIX: Transfer skin tone data from Gemini response
     detected_skin_tone: rawResult.detected_skin_tone || null,
-    lighting_conditions: rawResult.lighting_conditions || null
+    lighting_conditions: rawResult.lighting_conditions || null,
+    // 📸 ZOOM GUARD: Transfer framing detection from Gemini response
+    detected_framing: rawResult.detected_framing || null
   };
 }
 
@@ -795,6 +797,22 @@ serve(async (req) => {
 - Also detect lighting conditions: "well_lit", "backlit", "low_light", "harsh_shadows", "overexposed"
 - Return in new field: "lighting_conditions": "backlit" (or null)
 
+📸 **CRITICAL: FRAMING DETECTION** (ZOOM GUARD - Universal):
+- Analyze the framing/composition of the source image
+- Classify the shot scale as one of:
+  • "EXTREME_CLOSEUP" - Eyes/Mouth only, ultra-tight on facial features
+  • "CLOSEUP" - Head and shoulders visible, classic headshot framing
+  • "MEDIUM_SHOT" - Waist up, upper body visible
+  • "FULL_BODY" - Full body visible from head to feet
+  • "LONG_SHOT" - Subject is distant/far from camera, environmental context dominant
+- This is CRITICAL for zoom risk detection (prevents hallucination when upscaling from distant shot to close-up)
+- Return in new field: "detected_framing": "MEDIUM_SHOT" (MANDATORY field)
+- Examples:
+  • Selfie showing only face → "CLOSEUP"
+  • Portrait showing waist up → "MEDIUM_SHOT"
+  • Standing photo showing full body → "FULL_BODY"
+  • Group photo where people are small in frame → "LONG_SHOT"
+
 **CRITICAL ETHICAL RULE**: ALL recipes MUST preserve natural skin tone. It is FORBIDDEN to lighten or darken a person's complexion. When generating recipes for portraits, you MUST include skin tone preservation instructions.
 
 **Scoring**: Most images start 5-7/10. Reserve 9-10 for exceptional quality.
@@ -813,6 +831,7 @@ ${userLanguage === 'fr' ? `{
   "perceptual_similarity": 0.85,
   "detected_skin_tone": "medium",
   "lighting_conditions": "well_lit",
+  "detected_framing": "MEDIUM_SHOT",
   "explanation": "Portrait de qualité professionnelle avec un éclairage naturel bien maîtrisé. La composition est équilibrée.",
   "advice_quick": "1. Adoucir légèrement les ombres\\n2. Renforcer la netteté du regard\\n3. Équilibrer les tons chauds",
   "recipes": [
@@ -857,6 +876,7 @@ ${userLanguage === 'fr' ? `{
   "perceptual_similarity": 0.85,
   "detected_skin_tone": "medium",
   "lighting_conditions": "well_lit",
+  "detected_framing": "MEDIUM_SHOT",
   "explanation": "Professional quality portrait with well-controlled natural lighting. The composition is balanced.",
   "advice_quick": "1. Soften shadows slightly\\n2. Enhance eye sharpness\\n3. Balance warm tones",
   "recipes": [
