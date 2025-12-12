@@ -121,51 +121,86 @@ export function calculateZoomRisk(
 
 OPERATION TYPE: RAW UNEDITED PHOTO UPSCALING (NOT beauty enhancement, NOT magazine retouch)
 
-📸 RAW PHOTOGRAPHY REQUIREMENTS:
-• Shot on 35mm lens with high ISO grain - maintain film grain texture
-• Natural harsh shadows and uneven lighting - do NOT create studio perfection
-• Visible skin texture details: pores, fine lines, natural skin imperfections, realistic oily zones, sweat glands
+📸 BIOLOGICAL TEXTURE REQUIREMENTS (NOT pixel noise):
+• Shot with professional optics - clean sharp image quality
+• Natural uneven lighting and soft shadows - do NOT create studio perfection
+• CRITICAL: Texture detail is BIOLOGICAL, not digital noise
 • Unedited raw photograph aesthetic - no professional retouching
 • Preserve facial asymmetry and natural irregularities - humans are NOT symmetrical
 • Maintain natural stubble texture, eyebrow irregularities, stray hairs with slight motion blur
 
+🧬 SKIN TOPOLOGY (Variable, NOT uniform):
+SKIN MICRO-STRUCTURE (biological detail, not pixel grain):
+• Irregular skin topology - natural pore distribution varies by zone
+  → T-zone (nose, forehead): larger visible pores
+  → Cheeks: medium pore density, slight texture variation
+  → Under-eyes: fine texture, natural bags/darkness preserved
+• Natural pore variance - NOT uniform "sandpaper" texture
+• Vellus hair on jawline and temples - fine peach fuzz visible in good lighting
+• Skin turgor - natural elasticity and micro-relief visible
+• Realistic oily zones (T-zone has subtle shine, cheeks more matte)
+• Sweat glands visible as tiny dots on nose/forehead (NOT digital noise)
+
 🎯 FACE ANCHOR (Character Preservation):
 CRITICAL - Do NOT smooth these character-defining zones:
-• Skin under the eyes (preserve natural bags, darkness, texture)
+• Skin under the eyes (preserve natural bags, darkness, fine-line texture)
 • Around the mouth (preserve laugh lines, natural creases, lip texture)
 • Maintain original depth of facial lines and wrinkles - these define identity
 • Preserve natural unevenness of beard/stubble growth pattern
 • Keep eyebrow hair irregularities and natural gaps
+• Forehead lines and expression marks - do NOT erase character
+
+🎨 ZONE MAPPING (Texture placement control):
+• SKIN ONLY: Apply biological micro-texture (pores, vellus hair, topology)
+• FABRIC/CLOTHING: Clean sharp fabric weave - do NOT add noise to clothing
+• BACKGROUND: Soft optical blur - do NOT add texture to background
+• HAIR: Natural hair strand definition - NOT digital noise
+Detail ≠ Noise. Texture must be anatomically correct and zone-specific.
 
 🔬 OPTICAL RESTORATION (NOT beautification):
 • Restore resolution ONLY from existing source pixels (58% minimum preserved)
-• Light denoising preserving natural grain structure - do NOT eliminate all noise
-• Subtle film grain injection for raw photo authenticity
+• Light denoising to remove ONLY digital artifacts - preserve biological texture
 • Work ONLY from source pixels - if blurry, accept blur, don't invent sharp details
+• NO film grain, NO ISO noise, NO chromatic noise - these are DEFECTS, not features
 
 ❌ ABSOLUTELY FORBIDDEN:
 • Perfect skin, smooth skin, clear face, flawless complexion
 • Professional retouch, magazine quality, beauty filter aesthetic
 • Plastic surgery corrections, rhinoplasty, face slimming, eye enlarging
 • Instagram face, ai generated face look, standardized beauty ideals
-• Removing ALL grain/noise - raw photos HAVE grain, that's what makes them real
+• UNIFORM NOISE, sandpaper skin, digital grain, chromatic noise
+• Noisy background, dithering artifacts, oversharpened edges
 
-RESULT GOAL: Authentic human with texture, grain, and natural imperfections. Better to have grain than plastic skin.`,
+RESULT GOAL: Authentic human with BIOLOGICAL micro-structure, NOT pixel noise. Better to have natural pore variation than uniform sandpaper grain.`,
         : `🚨🚨🚨 RAW PHOTOGRAPHY RESTORATION MODE - EXTREME ZOOM DETECTED 🚨🚨🚨
 
 OPERATION TYPE: RAW UNEDITED PHOTO UPSCALING (NOT beauty enhancement, NOT magazine retouch)
 
-📸 RAW PHOTOGRAPHY REQUIREMENTS:
-• Shot on 35mm lens with high ISO grain - maintain film grain texture
-• Natural harsh shadows and uneven lighting - do NOT create studio perfection
-• Visible skin texture details: pores, fine lines, natural skin imperfections, realistic oily zones, sweat glands
-• Unedited raw photograph aesthetic - no professional retouching
-• Authentic human features - preserve facial asymmetry (humans are NOT symmetrical)
-• Maintain natural stubble texture, eyebrow irregularities, stray hairs with slight motion blur
+📸 BIOLOGICAL TEXTURE REQUIREMENTS (NOT pixel noise):
+• Shot with professional optics - clean sharp image quality
+• Natural uneven lighting and soft shadows - do NOT create studio perfection
+• CRITICAL: Texture detail is BIOLOGICAL, not digital noise
+
+🧬 SKIN TOPOLOGY (Variable, NOT uniform):
+SKIN MICRO-STRUCTURE (biological detail, not pixel grain):
+• Irregular skin topology - natural pore distribution varies by zone
+  → T-zone (nose, forehead): larger visible pores
+  → Cheeks: medium pore density, slight texture variation
+  → Under-eyes: fine texture, natural bags/darkness preserved
+• Natural pore variance - NOT uniform "sandpaper" texture
+• Vellus hair on jawline and temples - fine peach fuzz visible in good lighting
+• Skin turgor - natural elasticity and micro-relief visible
+
+🎨 ZONE MAPPING (Texture placement control):
+• SKIN ONLY: Apply biological micro-texture (pores, vellus hair, topology)
+• FABRIC/CLOTHING: Clean sharp fabric weave - do NOT add noise to clothing
+• BACKGROUND: Soft optical blur - do NOT add texture to background
+• HAIR: Natural hair strand definition - NOT digital noise
+Detail ≠ Noise. Texture must be anatomically correct and zone-specific.
 
 🎯 FACE ANCHOR (Character Preservation):
 CRITICAL - Do NOT smooth these character-defining zones:
-• Skin under the eyes (preserve natural bags, under-eye darkness, texture)
+• Skin under the eyes (preserve natural bags, under-eye darkness, fine texture)
 • Around the mouth (preserve laugh lines, natural creases, lip texture irregularities)
 • Maintain original depth of facial lines and wrinkles - these ARE the identity
 • Preserve natural unevenness of beard/stubble growth pattern
@@ -174,20 +209,20 @@ CRITICAL - Do NOT smooth these character-defining zones:
 
 🔬 OPTICAL RESTORATION (NOT beautification):
 • Restore resolution ONLY from existing source pixels (58% minimum preserved)
-• Light denoising preserving natural grain structure - do NOT eliminate all noise
-• Subtle film grain injection for raw photo authenticity
-• Slight motion blur on stray hairs and fine details - raw photos have this
 • Work ONLY from source pixels - if blurry, accept blur, don't invent sharp details
+• Preserve authentic human features - facial asymmetry (humans are NOT symmetrical)
+• Maintain natural stubble texture, eyebrow irregularities, stray hairs
+• Unedited raw photograph aesthetic - no professional retouching
 
 ❌ ABSOLUTELY FORBIDDEN:
 • Perfect skin, smooth skin, clear face, flawless complexion, porcelain skin
 • Professional retouch, magazine quality, beauty filter aesthetic, airbrushed look
 • Plastic surgery corrections, rhinoplasty, blepharoplasty, face slimming, jaw contouring
 • Instagram face, TikTok filter, ai generated face look, standardized beauty ideals
-• Removing ALL grain/noise - raw photos HAVE grain, it's what makes them authentic
-• Over-sharpening or creating "digital clarity" look - keep organic softness
+• UNIFORM NOISE, sandpaper skin, digital grain, chromatic noise
+• Noisy background, dithering artifacts, oversharpened edges
 
-RESULT GOAL: Authentic raw photograph of real human with texture, grain, imperfections, and natural character. Better to have grain and texture than plastic AI skin.`,
+RESULT GOAL: Authentic human with BIOLOGICAL micro-structure, NOT pixel noise. Better to have natural pore variation than uniform sandpaper grain.`,
       negativePrompts: [
         // Anti-hallucination
         'detailed eyes on blurry face',
@@ -228,8 +263,20 @@ RESULT GOAL: Authentic raw photograph of real human with texture, grain, imperfe
         'standardized features',
         'symmetrical face',
         'changing ethnicity',
+        // 🧬 Anti-uniform-noise (BIOLOGICAL texture, not pixel noise)
+        'uniform noise',
+        'digital noise',
+        'chromatic noise',
+        'sandpaper skin',
+        'rough skin',
+        'noisy background',
+        'dithering',
+        'oversharpened',
+        'grainy',
+        'film grain look',
+        'high iso noise',
         ...(isMultiSubject ? ['glued faces', 'merged identities', 'swapped features'] : [])
-        // 📸 NOTE: "grain" and "noise" deliberately REMOVED - we WANT natural grain for raw photo authenticity
+        // 🧬 NOTE: We want BIOLOGICAL micro-structure (pores, vellus hair), NOT uniform pixel noise
       ]
     };
   }
@@ -245,12 +292,16 @@ RESULT GOAL: Authentic raw photograph of real human with texture, grain, imperfe
       preservationInjection: isMultiSubject
         ? `⚠️ MODERATE ZOOM - RAW PHOTO RESTORATION for ALL subjects.
 
-📸 RAW PHOTO APPROACH:
-• Unedited raw photograph aesthetic - maintain natural imperfections
-• Visible skin texture: pores, fine lines, natural skin variations for EACH person
+🧬 BIOLOGICAL TEXTURE (Zone-specific, NOT uniform noise):
+• Irregular skin topology - natural pore distribution for EACH person
+• Natural pore variance (T-zone larger, cheeks medium) - NOT sandpaper texture
+• Vellus hair on jawline/temples visible in good lighting for ALL subjects
 • Preserve facial asymmetry and natural irregularities - humans are NOT symmetrical
 • Keep individual character markers: under-eye texture, laugh lines, stubble patterns
-• Maintain natural grain and slight softness - do NOT create artificial sharpness
+
+🎨 ZONE MAPPING:
+• SKIN: Biological micro-texture (pores, vellus hair) for EACH subject
+• CLOTHING/BACKGROUND: Clean sharp detail - do NOT add noise to fabric
 • Work from source pixels only - if detail is soft, keep it soft
 
 🎯 FACE ANCHOR:
@@ -258,24 +309,27 @@ RESULT GOAL: Authentic raw photograph of real human with texture, grain, imperfe
 • Preserve natural depth of facial lines and wrinkles for EACH person
 • Keep natural eyebrow/beard irregularities for ALL subjects
 
-FORBIDDEN: Perfect skin, smooth skin, beauty filter aesthetic, magazine retouch`
+FORBIDDEN: Perfect skin, smooth skin, beauty filter aesthetic, uniform noise, sandpaper texture`
         : `⚠️ MODERATE ZOOM - RAW PHOTO RESTORATION mode.
 
-📸 RAW PHOTO APPROACH:
-• Unedited raw photograph aesthetic - maintain natural imperfections
-• Visible skin texture: pores, fine lines, natural skin variations
+🧬 BIOLOGICAL TEXTURE (Zone-specific, NOT uniform noise):
+• Irregular skin topology - natural pore distribution varies by zone
+• Natural pore variance (T-zone larger, cheeks medium) - NOT sandpaper texture
+• Vellus hair on jawline and temples visible in good lighting
 • Preserve facial asymmetry and natural irregularities - humans are NOT symmetrical
 • Keep character markers: under-eye texture, laugh lines, stubble pattern
-• Maintain natural grain and slight softness - do NOT create artificial sharpness
+
+🎨 ZONE MAPPING:
+• SKIN: Biological micro-texture (pores, vellus hair)
+• CLOTHING/BACKGROUND: Clean sharp detail - do NOT add noise to fabric
 • Work from source pixels only - if detail is soft, keep it soft
-• Subtle film grain for raw photo authenticity
 
 🎯 FACE ANCHOR:
 • Do NOT smooth skin under eyes or around mouth
 • Preserve natural depth of facial lines and wrinkles
 • Keep natural eyebrow/beard irregularities and gaps
 
-FORBIDDEN: Perfect skin, smooth skin, flawless complexion, beauty filter, over-smoothed look`,
+FORBIDDEN: Perfect skin, smooth skin, flawless complexion, beauty filter, uniform noise, sandpaper texture`,
       negativePrompts: [
         'hallucinated details',
         'mismatching resolution',
@@ -290,8 +344,14 @@ FORBIDDEN: Perfect skin, smooth skin, flawless complexion, beauty filter, over-s
         'airbrushed',
         'beauty filter',
         'over-smoothed',
+        // Anti-uniform-noise
+        'uniform noise',
+        'digital noise',
+        'sandpaper skin',
+        'noisy background',
+        'grainy',
         ...(isMultiSubject ? ['merged identities', 'blended faces'] : [])
-        // NOTE: "grain" removed - we want natural grain
+        // NOTE: We want BIOLOGICAL texture (pores, vellus hair), NOT uniform pixel noise
       ]
     };
   }
