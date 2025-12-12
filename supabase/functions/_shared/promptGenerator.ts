@@ -94,31 +94,75 @@ export function calculateZoomRisk(
                          category.toLowerCase().includes('groupe');
 
   // ========================================
-  // HIGH RISK: Distant shot → Close-up
+  // HIGH RISK: Distant shot → Close-up (IDENTITY RESCUE MODE)
   // ========================================
   if ((source === 'FULL_BODY' || source === 'LONG_SHOT') && isTargetFace) {
     return {
       riskLevel: 'HIGH',
-      strengthCap: 0.55, // Maximum 55% strength (extreme safety)
+      strengthCap: 0.50, // CRITICAL: Maximum 50% strength - Beyond this, AI replaces bone structure with generic faces
       preservationInjection: isMultiSubject
-        ? `🚨 CRITICAL: MULTI-SUBJECT ZOOM DETECTED - Low resolution source faces.
-• Do NOT hallucinate new details on ANY face
-• UPREZ existing features strictly for ALL subjects
-• Maintain exact bone structure, nose shape, and eye distance for EACH person
-• Keep strict separation of identities - Do NOT blend faces
-• Do NOT swap features between subjects
-• Preserve height difference and relative positions`
-        : `🚨 CRITICAL: ZOOM DETECTED - Low resolution source face.
-• Do NOT hallucinate new details
-• UPREZ existing features strictly
-• Maintain exact bone structure, nose shape, and eye distance
-• Act as intelligent upscaler, NOT character generator`,
+        ? `🚨🚨🚨 IDENTITY RESCUE MODE ACTIVATED - MULTI-SUBJECT EXTREME ZOOM 🚨🚨🚨
+
+OPERATION TYPE: HIGH FIDELITY RESTORATION (NOT enhancement, NOT beautification)
+
+ABSOLUTE REQUIREMENTS:
+• This is UPSCALING operation ONLY - restore resolution, NOT redesign faces
+• Preserve ORIGINAL bone structure for EACH person (do NOT standardize to "perfect" proportions)
+• Preserve ORIGINAL nose shape for EACH person (do NOT make noses smaller/straighter)
+• Preserve ORIGINAL eye shape and spacing for EACH person (do NOT enlarge or reshape eyes)
+• Preserve ORIGINAL jawline and chin shape for EACH person
+• Enhance texture resolution ONLY (denoise, sharpen) - do NOT morph features
+• Keep strict separation of identities - do NOT blend faces or swap features between subjects
+• Preserve height difference and relative positions
+
+FORBIDDEN OPERATIONS:
+• Do NOT apply "beauty standards" (no nose slimming, no eye enlarging, no face slimming)
+• Do NOT generate "perfect face" from memory - work ONLY from source pixels
+• Do NOT hallucinate missing details - accept natural limitations of source resolution
+• This is RESTORATION, not CREATION - mieux vaut du grain qu'un nouveau nez`
+        : `🚨🚨🚨 IDENTITY RESCUE MODE ACTIVATED - EXTREME ZOOM DETECTED 🚨🚨🚨
+
+OPERATION TYPE: HIGH FIDELITY RESTORATION (NOT enhancement, NOT beautification)
+
+ABSOLUTE REQUIREMENTS:
+• This is UPSCALING operation ONLY - restore resolution, NOT redesign face
+• Preserve ORIGINAL bone structure (do NOT standardize to "perfect" proportions)
+• Preserve ORIGINAL nose shape (do NOT make nose smaller, straighter, or more refined)
+• Preserve ORIGINAL eye shape and spacing (do NOT enlarge, reshape, or "beautify" eyes)
+• Preserve ORIGINAL jawline and chin shape
+• Preserve ORIGINAL face oval and head shape
+• Enhance texture resolution ONLY (denoise, sharpen, restore detail) - do NOT morph features
+
+FORBIDDEN OPERATIONS:
+• Do NOT apply "beauty standards" or "aesthetic ideals"
+• Do NOT generate "perfect face" from AI memory - work ONLY from source pixels
+• Do NOT hallucinate missing details - if source is blurry, upscale what EXISTS, don't invent
+• Do NOT perform "plastic surgery" corrections (no rhinoplasty, no blepharoplasty, no face slimming)
+• This is RESTORATION like Remini/Photoshop Super Resolution, NOT character generation like Midjourney
+
+REMEMBER: Better to have slight grain/softness than a different person. IDENTITY PRESERVATION IS ABSOLUTE PRIORITY.`,
       negativePrompts: [
+        // Original anti-hallucination
         'detailed eyes on blurry face',
         'mismatching resolution',
         'hallucinated details',
         'invented facial features',
-        'face swap effect',
+        // 🔥 CRITICAL: Anti-morphing (Identity Rescue)
+        'changing face',
+        'new nose',
+        'new eyes',
+        'generic face',
+        'different person',
+        'plastic surgery',
+        'rhinoplasty',
+        'face morphing',
+        'face swap',
+        'ai generated face look',
+        'perfect face',
+        'beauty filter',
+        'face tune',
+        'instagram face',
+        'standardized features',
         'changing ethnicity',
         'new person',
         ...(isMultiSubject ? ['glued faces', 'merged identities', 'swapped features'] : [])
@@ -133,19 +177,37 @@ export function calculateZoomRisk(
       (source === 'MEDIUM_SHOT' && isTargetFace)) {
     return {
       riskLevel: 'MEDIUM',
-      strengthCap: 0.60, // Maximum 60% strength
+      strengthCap: 0.55, // Maximum 55% strength (reduced from 0.60 for better identity preservation)
       preservationInjection: isMultiSubject
-        ? `⚠️ MODERATE ZOOM - Preserve identities for ALL subjects.
+        ? `⚠️ MODERATE ZOOM DETECTED - Identity preservation critical for ALL subjects.
+
+RESTORATION APPROACH:
 • Upscale details carefully without inventing new features
 • Maintain facial structure and proportions for EACH person
-• Keep individual identities distinct`
-        : `⚠️ MODERATE ZOOM - Preserve subject identity.
+• Preserve original nose shape, eye shape, jawline for EACH person
+• Keep individual identities distinct - do NOT blend or standardize faces
+• Enhance texture resolution only - avoid morphing features
+
+FORBIDDEN: Do NOT apply beauty standards that change bone structure`
+        : `⚠️ MODERATE ZOOM DETECTED - Identity preservation critical.
+
+RESTORATION APPROACH:
 • Upscale details carefully without inventing new features
-• Maintain facial structure and proportions`,
+• Maintain facial structure and proportions
+• Preserve original nose shape, eye shape, jawline
+• Enhance texture resolution only - avoid morphing features
+• Work from source pixels, not AI memory of "perfect faces"
+
+FORBIDDEN: Do NOT apply beauty standards that change bone structure`,
       negativePrompts: [
         'hallucinated details',
         'mismatching resolution',
-        ...(isMultiSubject ? ['merged identities'] : [])
+        'changing face',
+        'new nose',
+        'generic face',
+        'plastic surgery',
+        'face morphing',
+        ...(isMultiSubject ? ['merged identities', 'blended faces'] : [])
       ]
     };
   }

@@ -978,8 +978,16 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 zoomNegativePrompts = zoomRisk.negativePrompts;
 
                 if (originalStrength > strengthMultiplier) {
-                  console.warn(`[Variant ${variantIndex}] 📸 ZOOM GUARD: Strength capped ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)} (${zoomRisk.riskLevel} risk: ${analysisData?.detected_framing} → ${subCategory})`);
-                  console.warn(`[Variant ${variantIndex}] 📸 ZOOM GUARD: Added ${zoomNegativePrompts.length} anti-hallucination negative prompts`);
+                  if (zoomRisk.riskLevel === 'HIGH') {
+                    console.error(`[Variant ${variantIndex}] 🚨🚨🚨 IDENTITY RESCUE MODE ACTIVATED 🚨🚨🚨`);
+                    console.error(`[Variant ${variantIndex}] 🚨 Extreme zoom detected: ${analysisData?.detected_framing} → ${subCategory}`);
+                    console.error(`[Variant ${variantIndex}] 🚨 Strength FORCED ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)} (MAX 0.50 for identity preservation)`);
+                    console.error(`[Variant ${variantIndex}] 🚨 Mode: RESTORATION (upscaling only, NO morphing, NO beautification)`);
+                    console.error(`[Variant ${variantIndex}] 🚨 Added ${zoomNegativePrompts.length} anti-morphing negative prompts`);
+                  } else {
+                    console.warn(`[Variant ${variantIndex}] 📸 ZOOM GUARD: Strength capped ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)} (${zoomRisk.riskLevel} risk: ${analysisData?.detected_framing} → ${subCategory})`);
+                    console.warn(`[Variant ${variantIndex}] 📸 ZOOM GUARD: Added ${zoomNegativePrompts.length} anti-hallucination negative prompts`);
+                  }
                 }
               }
 
