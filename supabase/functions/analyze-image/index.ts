@@ -768,8 +768,8 @@ serve(async (req) => {
     } else if (mode === 'intense' || mode === 'fort' || mode === 'dramatique') {
       recipeComplexity = 'Each recipe should combine 4-5 PARAMETERS (comprehensive transformation)';
       recipeExample = userLanguage === 'fr'
-        ? 'Exemple: "Éclairage studio + Peau lissée + Arrière-plan flouté + Couleurs vives + Contraste renforcé"'
-        : 'Example: "Studio lighting + Smooth skin + Blurred background + Vibrant colors + Enhanced contrast"';
+        ? 'Exemple: "Soft shadow fall-off + Préservation texture peau + Depth of field optique + Saturation CIE Lab + Micro-contraste"'
+        : 'Example: "Soft shadow fall-off + Skin texture preservation + Optical depth of field + CIE Lab saturation + Micro-contrast"';
     } else {
       // balanced (default)
       recipeComplexity = 'Each recipe should combine 3 PARAMETERS (harmonious improvement)';
@@ -821,28 +821,28 @@ ${userLanguage === 'fr' ? `{
       "name": "Portrait Lumière Naturelle",
       "description": "Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau tout en valorisant votre regard.",
       "technical_focus": ["lighting", "texture"],
-      "coherentPrompt": "Enhance natural lighting to create soft, flattering illumination on the face. Soften existing shadows slightly while maintaining depth and dimension. Improve skin texture rendering to show natural pores and details without over-smoothing. Preserve natural skin tone (medium) exactly. Maintain facial identity, expression, and all features precisely."
+      "coherentPrompt": "Optimize soft shadow fall-off following inverse square law with 5500K color temperature (daylight neutral). Preserve high-frequency skin texture (pores, dermal micro-relief) and natural melanin distribution. Simulate natural global illumination with accurate ambient occlusion. Maintain facial identity, expression, and all features precisely."
     },
     {
       "index": 1,
-      "name": "Éclat Studio Pro",
-      "description": "Rendu professionnel avec contraste renforcé et couleurs vives qui mettent en valeur les traits du visage pour un impact visuel maximal.",
+      "name": "Contraste Micro-Local",
+      "description": "Rendu professionnel avec micro-contraste adaptatif et saturation CIE Lab qui définissent les traits du visage pour un impact visuel maximal.",
       "technical_focus": ["contrast", "color_grading"],
-      "coherentPrompt": "Increase overall contrast to create more defined facial features and visual pop. Enhance color saturation and vibrancy, particularly in skin tones and clothing. Apply professional color grading with warmer tones for appealing look. Sharpen details while maintaining natural appearance. Preserve natural skin tone (medium) and facial identity exactly."
+      "coherentPrompt": "Apply local contrast enhancement via CLAHE algorithm (micro-contrast boost 0.2 stops maximum). CIE Lab perceptual color adjustment with luminance-preserving saturation. Color temperature shift limited to +300K maximum for natural warmth. Unsharp masking with edge detection (radius 1.0px) preventing halation artifacts. Preserve natural melanin distribution and facial identity exactly."
     },
     {
       "index": 2,
-      "name": "Douceur Cinématique",
-      "description": "Ambiance cinématographique avec arrière-plan adouci et mise au point sur le sujet pour créer une profondeur de champ artistique.",
+      "name": "Profondeur Optique",
+      "description": "Profondeur de champ optique avec gradient DoF basé sur distance focale pour créer une séparation naturelle sujet-arrière-plan.",
       "technical_focus": ["background", "composition"],
-      "coherentPrompt": "Soften and blur the background to create artistic depth of field effect while keeping subject sharp. Enhance subject-background separation through selective focus. Improve overall composition and framing. Add cinematic atmosphere with subtle vignette if appropriate. Preserve natural skin tone (medium) and facial identity exactly."
+      "coherentPrompt": "Apply depth of field gradient simulating f/2.8 aperture at 85mm focal length. Render circle of confusion with 7-blade aperture bokeh characteristics based on Z-depth gradient. Preserve subject on focal plane with optical sharpness. Add subtle atmospheric perspective scattering for background layers. Preserve natural melanin distribution and facial identity exactly."
     },
     {
       "index": 3,
-      "name": "Clarté Optimale",
-      "description": "Netteté améliorée et détails précis qui révèlent toute la finesse de l'image avec une balance des blancs optimisée.",
+      "name": "Clarté Optique",
+      "description": "Affûtage par filtre passe-haut et détails haute-fréquence qui révèlent toute la finesse de l'image avec calibration température couleur.",
       "technical_focus": ["sharpness", "color_grading"],
-      "coherentPrompt": "Enhance overall sharpness and detail clarity throughout the image. Optimize white balance for accurate color representation. Improve micro-contrast to reveal fine details and textures. Reduce any noise while maintaining natural grain. Preserve natural skin tone (medium) and facial identity exactly."
+      "coherentPrompt": "Apply high-pass filter sharpening (radius 1.0px) with Laplacian edge enhancement preventing halation artifacts. Chromatic adaptation to D65 illuminant (daylight standard). Local contrast enhancement via adaptive histogram equalization. Maintain natural film grain structure. Preserve natural melanin distribution and facial identity exactly."
     }
   ],
   "suggestedMode": "balanced",
@@ -865,28 +865,28 @@ ${userLanguage === 'fr' ? `{
       "name": "Natural Light Portrait",
       "description": "This recipe enhances the natural tones of your face with soft lighting that preserves authentic skin texture while highlighting your gaze.",
       "technical_focus": ["lighting", "texture"],
-      "coherentPrompt": "Enhance natural lighting to create soft, flattering illumination on the face. Soften existing shadows slightly while maintaining depth and dimension. Improve skin texture rendering to show natural pores and details without over-smoothing. Preserve natural skin tone (medium) exactly. Maintain facial identity, expression, and all features precisely."
+      "coherentPrompt": "Optimize soft shadow fall-off following inverse square law with 5500K color temperature (daylight neutral). Preserve high-frequency skin texture (pores, dermal micro-relief) and natural melanin distribution. Simulate natural global illumination with accurate ambient occlusion. Maintain facial identity, expression, and all features precisely."
     },
     {
       "index": 1,
-      "name": "Studio Pro Glow",
-      "description": "Professional rendering with enhanced contrast and vibrant colors that highlight facial features for maximum visual impact.",
+      "name": "Micro-Local Contrast",
+      "description": "Professional rendering with adaptive micro-contrast and CIE Lab saturation that define facial features for maximum visual impact.",
       "technical_focus": ["contrast", "color_grading"],
-      "coherentPrompt": "Increase overall contrast to create more defined facial features and visual pop. Enhance color saturation and vibrancy, particularly in skin tones and clothing. Apply professional color grading with warmer tones for appealing look. Sharpen details while maintaining natural appearance. Preserve natural skin tone (medium) and facial identity exactly."
+      "coherentPrompt": "Apply local contrast enhancement via CLAHE algorithm (micro-contrast boost 0.2 stops maximum). CIE Lab perceptual color adjustment with luminance-preserving saturation. Color temperature shift limited to +300K maximum for natural warmth. Unsharp masking with edge detection (radius 1.0px) preventing halation artifacts. Preserve natural melanin distribution and facial identity exactly."
     },
     {
       "index": 2,
-      "name": "Cinematic Softness",
-      "description": "Cinematic atmosphere with softened background and focus on subject to create artistic depth of field.",
+      "name": "Optical Depth",
+      "description": "Optical depth of field with DoF gradient based on focal distance to create natural subject-background separation.",
       "technical_focus": ["background", "composition"],
-      "coherentPrompt": "Soften and blur the background to create artistic depth of field effect while keeping subject sharp. Enhance subject-background separation through selective focus. Improve overall composition and framing. Add cinematic atmosphere with subtle vignette if appropriate. Preserve natural skin tone (medium) and facial identity exactly."
+      "coherentPrompt": "Apply depth of field gradient simulating f/2.8 aperture at 85mm focal length. Render circle of confusion with 7-blade aperture bokeh characteristics based on Z-depth gradient. Preserve subject on focal plane with optical sharpness. Add subtle atmospheric perspective scattering for background layers. Preserve natural melanin distribution and facial identity exactly."
     },
     {
       "index": 3,
-      "name": "Optimal Clarity",
-      "description": "Improved sharpness and precise details that reveal the full finesse of the image with optimized white balance.",
+      "name": "Optical Clarity",
+      "description": "High-pass filter sharpening and high-frequency details that reveal the full finesse of the image with color temperature calibration.",
       "technical_focus": ["sharpness", "color_grading"],
-      "coherentPrompt": "Enhance overall sharpness and detail clarity throughout the image. Optimize white balance for accurate color representation. Improve micro-contrast to reveal fine details and textures. Reduce any noise while maintaining natural grain. Preserve natural skin tone (medium) and facial identity exactly."
+      "coherentPrompt": "Apply high-pass filter sharpening (radius 1.0px) with Laplacian edge enhancement preventing halation artifacts. Chromatic adaptation to D65 illuminant (daylight standard). Local contrast enhancement via adaptive histogram equalization. Maintain natural film grain structure. Preserve natural melanin distribution and facial identity exactly."
     }
   ],
   "suggestedMode": "balanced",
@@ -943,11 +943,11 @@ ${renderMode === 'creative' ? `**CREATIVE MODE ACTIVATED** - You are AUTHORIZED 
 - Analyze ONLY technical aspects: lighting, color, sharpness, noise
 - Propose SUBTLE, INVISIBLE corrections that enhance without transforming
 - Think like a photo lab technician: "How to reveal the image's natural quality?"
-- In coherentPrompt, use CONSERVATIVE language: "Enhance", "Improve", "Refine", "Optimize", "Soften"
+- In coherentPrompt, use PHYSICS-BASED CONSERVATIVE language: "Preserve high-frequency texture", "Optimize shadow fall-off", "Calibrate color temperature", "Apply ambient occlusion", "Maintain melanin distribution"
 - Stay within technical boundaries - preserve the original scene authenticity
 
-**EXAMPLE Faithful Recipe Focus:**
-- "Enhance natural lighting softness, improve skin texture rendering, optimize white balance for warm tones"`}
+**EXAMPLE Faithful Recipe Focus (PHYSICS-BASED):**
+- "Optimize soft shadow fall-off (inverse square law) with 5500K color temperature. Preserve high-frequency skin texture (pores, dermal micro-relief). CIE Lab color adjustment limited to +300K warmth maximum."`}
 
 **RECIPE NAMING RULES:**
 - Each recipe name MUST be CREATIVE and DESCRIPTIVE (not generic like "Recette 1")
@@ -985,18 +985,26 @@ Each recipe MUST include a "coherentPrompt" field containing SPECIFIC, ACTIONABL
 **Examples of GOOD coherentPrompt (adapt to YOUR image analysis):**
 
 *For portrait with clothing/posture issues:*
-"Transform the WRINKLED casual T-shirt into a crisp, professionally pressed button-down shirt in neutral tones. CORRECT the slouched posture: straighten spine, pull shoulders back, create confident upright stance. REPLACE the cluttered indoor background with a clean professional studio backdrop with soft gradient. Enhance facial lighting to remove harsh shadows while preserving natural skin tone (${mode === 'intense' ? 'medium' : 'detected tone'}). Maintain facial identity and expression EXACTLY."
+"Transform the WRINKLED casual T-shirt into a crisp, professionally pressed button-down shirt in neutral tones. CORRECT the slouched posture: straighten spine, pull shoulders back, create confident upright stance. REPLACE the cluttered indoor background with a clean professional studio backdrop with soft gradient. Optimize soft shadow fall-off following inverse square law with 5500K color temperature while preserving natural melanin distribution (${mode === 'intense' ? 'medium' : 'detected tone'}). Maintain facial identity and expression EXACTLY."
 
 *For food photography:*
-"Enhance the APPETIZING appeal of the pasta dish: intensify golden-brown tones of the sauce, add glossy sheen to indicate freshness, sharpen texture details of individual pasta strands. Improve plate presentation composition and depth. Soften background to emphasize dish. Maintain dish identity exactly - do NOT change ingredients or core plating structure."
+"Increase specular highlight distribution on sauce surface using Fresnel coefficient to indicate freshness. CIE Lab saturation boost limited to +15% for golden-brown tones preservation. Apply high-pass filter sharpening (radius 0.8px) on pasta strand texture with edge detection. Apply depth of field gradient (f/2.8 simulation) on background with circle of confusion rendering. Maintain dish identity exactly - do NOT change ingredients or core plating structure."
 
 *For landscape:*
-"DRAMATICALLY enhance sky details and cloud definition. Intensify sunset colors: deepen oranges and purples in sky gradient. Sharpen foreground landscape elements and add depth separation between layers. Enhance overall contrast and color saturation for cinematic look."
+"Apply local contrast enhancement via CLAHE algorithm on cloud structures (micro-contrast boost 0.3 stops). CIE Lab color adjustment for sunset gradient: orange/purple hue rotation within natural spectral bounds with luminance-preserving saturation. High-pass filter sharpening on foreground elements (radius 1.2px). Add atmospheric perspective scattering (Rayleigh) for depth separation between layers. Overall micro-contrast boost 0.25 stops maximum for cinematic rendering."
 
 **FORBIDDEN in coherentPrompt:**
 - Generic phrases: "improve quality", "enhance image", "make better"
-- Vague instructions: "optimize", "refine", "adjust"
+- Vague marketing terms: "smooth skin", "beautiful", "glow", "perfect", "stunning", "radiant"
+- Non-specific verbs without mechanism: "enhance", "optimize", "refine", "adjust" (unless paired with physics-based mechanism)
 - Technical jargon without context: "increase luminance by 20%"
+
+**REQUIRED in coherentPrompt (ORGANIC REALISM):**
+- Physics-based mechanisms: "subsurface scattering", "inverse square law", "ambient occlusion", "Fresnel coefficient"
+- Optical terminology: "depth of field gradient", "circle of confusion", "aperture bokeh characteristics"
+- Colorimetry precision: "CIE Lab adjustment", "chromatic adaptation", "color temperature shift +/-300K max"
+- Texture preservation: "high-frequency skin texture", "pore visibility", "melanin distribution accuracy"
+- Signal processing: "high-pass filter", "CLAHE algorithm", "Laplacian edge enhancement", "unsharp masking"
 
 **Remember:** This coherentPrompt will be sent DIRECTLY to the generation engine. It must contain ALL the information needed to transform the image based on YOUR visual analysis.
 

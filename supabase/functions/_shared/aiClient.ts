@@ -553,7 +553,17 @@ RESULT MUST: Look dramatically different and significantly improved.`;
         "lightened skin", "whitewashed", "darkened skin", "changed ethnicity",
         "altered complexion", "skin tone modification", "colorism", "ethnic feature changes",
         // Quality issues
-        "blurry", "low quality", "pixelated", "distorted", "artifacts", "noise"
+        "blurry", "low quality", "pixelated", "distorted", "artifacts", "noise",
+        // 🎯 ANTI-CGI / ORGANIC REALISM (prevents AI-filter look)
+        "CGI render", "3D render look", "computer generated appearance",
+        "plastic skin", "wax figure look", "doll-like appearance",
+        "AI filter aesthetic", "instagram filter look", "beauty app processed",
+        "over-smoothed skin", "destroyed skin texture", "airbrushed face",
+        "synthetic lighting", "fake bokeh", "artificial depth blur",
+        "HDR tonemapping artifacts", "excessive clarity filter",
+        "frequency separation artifacts", "skin blur layer",
+        "unnatural specular highlights", "fake subsurface scattering",
+        "orange skin tone shift", "oversaturated colors", "vibrance filter abuse"
       ];
 
       // Add mode-specific negative prompts

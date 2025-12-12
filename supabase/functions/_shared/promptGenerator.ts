@@ -144,8 +144,8 @@ function buildCategoryFocus(
       }
     } else if (sub.includes('face') || sub.includes('visage')) {
       focus += '- Facial clarity and definition\n';
-      focus += '- Skin tone balance and natural radiance\n';
-      focus += '- Facial features enhancement while preserving identity';
+      focus += '- Skin tone balance via CIE Lab adjustment and melanin distribution preservation\n';
+      focus += '- Facial features: high-frequency texture preservation while maintaining identity';
     } else if (sub.includes('makeup') || sub.includes('maquillage')) {
       focus += '- Makeup color vibrancy and definition\n';
       focus += '- Eye makeup clarity and emphasis\n';
@@ -208,7 +208,7 @@ function buildCategoryFocus(
 
   // NATURE/LANDSCAPE
   else if (cat.includes('nature') || cat.includes('landscape') || cat.includes('paysage')) {
-    focus += '- Natural beauty and atmospheric depth\n';
+    focus += '- Atmospheric depth via perspective scattering (Rayleigh) and Z-depth gradient\n';
     focus += '- Landscape color vibrancy\n';
     focus += '- Sky and environmental elements';
     if (intensityMode === 'intense') {
