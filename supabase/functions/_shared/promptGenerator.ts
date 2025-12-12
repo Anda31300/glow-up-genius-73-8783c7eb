@@ -236,9 +236,9 @@ function buildCategoryFocus(
 
   // DEFAULT
   else {
-    focus += '- Overall image quality and appeal\n';
-    focus += '- Balanced enhancement across all elements\n';
-    focus += '- Natural and professional result';
+    focus += '- Optical clarity and visual coherence\n';
+    focus += '- Balanced enhancement: HDR natural rendering, color harmony, micro-contrast\n';
+    focus += '- Professional camera-quality result (not filter app look)';
   }
 
   return focus;
