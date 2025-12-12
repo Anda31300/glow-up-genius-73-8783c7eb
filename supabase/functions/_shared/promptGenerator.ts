@@ -150,6 +150,17 @@ CRITICAL - Do NOT smooth these character-defining zones:
 • Keep eyebrow hair irregularities and natural gaps
 • Forehead lines and expression marks - do NOT erase character
 
+🔒 STRUCTURAL LOCK (Geometric Preservation) - CRITICAL:
+STRICTLY ADHERE TO ORIGINAL FACIAL MORPHOLOGY FOR ALL SUBJECTS:
+• Keep EXACT nose width and bridge shape - do NOT refine or narrow
+• Keep EXACT eye spacing (interpupillary distance) - do NOT adjust
+• Keep EXACT jawline shape - do NOT slim, sharpen, or contour
+• Keep EXACT cheekbone position - do NOT lift or enhance
+• Preserve natural facial asymmetry - humans are NOT symmetrical, do NOT symmetrize
+• Project high-resolution texture onto EXISTING geometry ONLY
+• Touch skin texture, touch lighting - do NOT touch bones and shapes
+FORBIDDEN: Golden ratio corrections, facial symmetry, nose job, jawline slimming, face narrowing
+
 🎨 ZONE MAPPING (Texture placement control):
 • SKIN ONLY: Apply biological micro-texture (pores, vellus hair, topology)
 • FABRIC/CLOTHING: Clean sharp fabric weave - do NOT add noise to clothing
@@ -170,8 +181,9 @@ Detail ≠ Noise. Texture must be anatomically correct and zone-specific.
 • Instagram face, ai generated face look, standardized beauty ideals
 • UNIFORM NOISE, sandpaper skin, digital grain, chromatic noise
 • Noisy background, dithering artifacts, oversharpened edges
+• GEOMETRIC CORRECTIONS: facial symmetry, golden ratio, nose refinement, jawline contouring, face narrowing
 
-RESULT GOAL: Authentic human with BIOLOGICAL micro-structure, NOT pixel noise. Better to have natural pore variation than uniform sandpaper grain.`,
+RESULT GOAL: Authentic humans with BIOLOGICAL micro-structure and EXACT original facial geometry. Enhance texture only, NEVER modify bone structure.`,
         : `🚨🚨🚨 RAW PHOTOGRAPHY RESTORATION MODE - EXTREME ZOOM DETECTED 🚨🚨🚨
 
 OPERATION TYPE: RAW UNEDITED PHOTO UPSCALING (NOT beauty enhancement, NOT magazine retouch)
@@ -207,6 +219,24 @@ CRITICAL - Do NOT smooth these character-defining zones:
 • Keep eyebrow hair irregularities, gaps, and natural asymmetry
 • Forehead lines and expression marks - do NOT erase character
 
+🔒 STRUCTURAL LOCK (Geometric Preservation) - CRITICAL:
+STRICTLY ADHERE TO ORIGINAL FACIAL MORPHOLOGY:
+• Keep EXACT nose width and bridge shape - do NOT refine or narrow
+• Keep EXACT eye spacing (interpupillary distance) - do NOT adjust
+• Keep EXACT jawline shape - do NOT slim, sharpen, or contour
+• Keep EXACT cheekbone position - do NOT lift or enhance
+• Preserve natural facial asymmetry - humans are NOT symmetrical, do NOT symmetrize
+• Project high-resolution texture onto EXISTING geometry ONLY
+• Touch skin texture, touch lighting - do NOT touch bones and shapes
+FORBIDDEN: Golden ratio corrections, facial symmetry, nose job, jawline slimming, face narrowing
+
+🎨 ZONE MAPPING (Texture placement control):
+• SKIN ONLY: Apply biological micro-texture (pores, vellus hair, topology)
+• FABRIC/CLOTHING: Clean sharp fabric weave - do NOT add noise to clothing
+• BACKGROUND: Soft optical blur - do NOT add texture to background
+• HAIR: Natural hair strand definition - NOT digital noise
+Detail ≠ Noise. Texture must be anatomically correct and zone-specific.
+
 🔬 OPTICAL RESTORATION (NOT beautification):
 • Restore resolution ONLY from existing source pixels (58% minimum preserved)
 • Work ONLY from source pixels - if blurry, accept blur, don't invent sharp details
@@ -221,8 +251,9 @@ CRITICAL - Do NOT smooth these character-defining zones:
 • Instagram face, TikTok filter, ai generated face look, standardized beauty ideals
 • UNIFORM NOISE, sandpaper skin, digital grain, chromatic noise
 • Noisy background, dithering artifacts, oversharpened edges
+• GEOMETRIC CORRECTIONS: facial symmetry, golden ratio, nose refinement, jawline contouring, face narrowing
 
-RESULT GOAL: Authentic human with BIOLOGICAL micro-structure, NOT pixel noise. Better to have natural pore variation than uniform sandpaper grain.`,
+RESULT GOAL: Authentic human with BIOLOGICAL micro-structure and EXACT original facial geometry. Enhance texture only, NEVER modify bone structure.`,
       negativePrompts: [
         // Anti-hallucination
         'detailed eyes on blurry face',
@@ -263,6 +294,21 @@ RESULT GOAL: Authentic human with BIOLOGICAL micro-structure, NOT pixel noise. B
         'standardized features',
         'symmetrical face',
         'changing ethnicity',
+        // 🔒 Anti-geometric-correction (STRUCTURAL LOCK)
+        'facial correction',
+        'face symmetry',
+        'golden ratio',
+        'nose job',
+        'nose refinement',
+        'narrow nose',
+        'jawline correction',
+        'jawline slimming',
+        'face narrowing',
+        'cheekbone lift',
+        'eye spacing adjustment',
+        'facial reshaping',
+        'bone structure changes',
+        'face contouring',
         // 🧬 Anti-uniform-noise (BIOLOGICAL texture, not pixel noise)
         'uniform noise',
         'digital noise',
@@ -309,7 +355,15 @@ RESULT GOAL: Authentic human with BIOLOGICAL micro-structure, NOT pixel noise. B
 • Preserve natural depth of facial lines and wrinkles for EACH person
 • Keep natural eyebrow/beard irregularities for ALL subjects
 
-FORBIDDEN: Perfect skin, smooth skin, beauty filter aesthetic, uniform noise, sandpaper texture`
+🔒 STRUCTURAL LOCK (Geometric Preservation):
+• Keep EXACT nose width/shape for ALL subjects - do NOT refine
+• Keep EXACT eye spacing for EACH person - do NOT adjust
+• Keep EXACT jawline shape for ALL subjects - do NOT slim or contour
+• Preserve natural facial asymmetry - do NOT symmetrize faces
+• Project texture onto EXISTING geometry ONLY
+FORBIDDEN: Facial symmetry, golden ratio, nose refinement, jawline slimming
+
+FORBIDDEN: Perfect skin, smooth skin, beauty filter aesthetic, uniform noise, sandpaper texture, geometric corrections`
         : `⚠️ MODERATE ZOOM - RAW PHOTO RESTORATION mode.
 
 🧬 BIOLOGICAL TEXTURE (Zone-specific, NOT uniform noise):
@@ -329,7 +383,15 @@ FORBIDDEN: Perfect skin, smooth skin, beauty filter aesthetic, uniform noise, sa
 • Preserve natural depth of facial lines and wrinkles
 • Keep natural eyebrow/beard irregularities and gaps
 
-FORBIDDEN: Perfect skin, smooth skin, flawless complexion, beauty filter, uniform noise, sandpaper texture`,
+🔒 STRUCTURAL LOCK (Geometric Preservation):
+• Keep EXACT nose width and bridge shape - do NOT refine or narrow
+• Keep EXACT eye spacing (interpupillary distance) - do NOT adjust
+• Keep EXACT jawline shape - do NOT slim, sharpen, or contour
+• Preserve natural facial asymmetry - humans are NOT symmetrical
+• Project texture onto EXISTING geometry ONLY
+FORBIDDEN: Facial symmetry, golden ratio, nose refinement, jawline slimming
+
+FORBIDDEN: Perfect skin, smooth skin, flawless complexion, beauty filter, uniform noise, sandpaper texture, geometric corrections`,
       negativePrompts: [
         'hallucinated details',
         'mismatching resolution',
@@ -344,6 +406,15 @@ FORBIDDEN: Perfect skin, smooth skin, flawless complexion, beauty filter, unifor
         'airbrushed',
         'beauty filter',
         'over-smoothed',
+        // Anti-geometric-correction
+        'facial correction',
+        'face symmetry',
+        'golden ratio',
+        'nose job',
+        'nose refinement',
+        'jawline slimming',
+        'face narrowing',
+        'facial reshaping',
         // Anti-uniform-noise
         'uniform noise',
         'digital noise',
