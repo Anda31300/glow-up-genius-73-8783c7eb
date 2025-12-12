@@ -66,28 +66,39 @@ export function generateContextualPrompt(context: PromptContext): string {
   const derivative = derivatives.length > 0 ? derivatives[0] : undefined;
   sections.push(buildContextHeader(category, subCategory, intensityMode, derivative));
 
-  // 2. CONVERSATIONAL INSTRUCTIONS (core transformation)
+  // 🛡️ 2. IDENTITY SHIELD (UNIVERSAL - Face Lock for all portraits)
+  if (category.toLowerCase().includes('selfie') ||
+      category.toLowerCase().includes('portrait') ||
+      category.toLowerCase().includes('couple') ||
+      category.toLowerCase().includes('group')) {
+    sections.push(buildIdentityShield());
+  }
+
+  // 🔬 3. GLOBAL QUALITY PHYSICS (Masterpiece Layer - Universal)
+  sections.push(buildGlobalQualityPhysics(intensityMode));
+
+  // 4. CONVERSATIONAL INSTRUCTIONS (core transformation)
   if (conversationalInstructions) {
     sections.push('SPECIFIC INSTRUCTIONS:');
     sections.push(conversationalInstructions);
   }
 
-  // 3. CATEGORY-SPECIFIC FOCUS (what to prioritize)
+  // 5. CATEGORY-SPECIFIC FOCUS (what to prioritize)
   sections.push(buildCategoryFocus(category, subCategory, intensityMode));
 
-  // 4. VALIDATED IMPROVEMENTS (from previous iteration)
+  // 6. VALIDATED IMPROVEMENTS (from previous iteration)
   if (validatedImprovements) {
     sections.push('\nPREVIOUSLY APPROVED CHANGES (PRESERVE):');
     sections.push(validatedImprovements);
   }
 
-  // 5. ADDITIONAL ADVICE (if provided)
+  // 7. ADDITIONAL ADVICE (if provided)
   if (advice) {
     sections.push('\nADDITIONAL GUIDANCE:');
     sections.push(advice);
   }
 
-  // 6. PRESERVATION RULES (what NOT to change)
+  // 8. PRESERVATION RULES (what NOT to change)
   sections.push(buildPreservationRules(category, subCategory));
 
   // Join all sections
@@ -267,6 +278,77 @@ function buildPreservationRules(category: string, subCategory: string): string {
   }
 
   return rules;
+}
+
+/**
+ * 🛡️ IDENTITY SHIELD (FACE LOCK)
+ * Universal protection for facial biometric fidelity
+ * Applied to ALL portraits (Faithful AND Creative modes)
+ */
+function buildIdentityShield(): string {
+  return `🛡️ CRITICAL IDENTITY PROTECTION (FACE LOCK):
+- Maintain STRICT facial biometric fidelity at all times
+- Do NOT change facial structure, bone structure, or skull shape
+- Do NOT alter eye shape, eye spacing, or eye color
+- Do NOT modify nose shape, nose bridge, or nostril width
+- Do NOT change jawline, chin shape, or face oval
+- Do NOT alter lip shape, lip fullness, or mouth width
+- Preserve EXACT ethnic features and characteristics
+- Keep facial landmarks (pupils, nose tip, mouth corners) in EXACT same positions
+- Same face identity - ZERO geometric deviation allowed
+
+YOU MAY ONLY UPDATE:
+- Lighting conditions and shadow distribution
+- Skin texture rendering and subsurface scattering
+- Environmental context (clothing, background) if mode allows
+- Color grading and exposure
+
+REMEMBER: Even with background/clothing changes, the FACE must remain IDENTICAL.`;
+}
+
+/**
+ * 🔬 GLOBAL QUALITY PHYSICS (MASTERPIECE LAYER)
+ * Universal rules for achieving "credibly beautiful" images
+ * Based on optical/physics principles, not AI filters
+ */
+function buildGlobalQualityPhysics(intensityMode: string): string {
+  const isIntense = intensityMode === 'intense';
+  const isSubtle = intensityMode === 'subtle';
+
+  let physics = `🔬 GLOBAL QUALITY PHYSICS (MASTERPIECE LAYER):
+
+A. DYNAMIC RANGE (Light Distribution):
+- High Dynamic Range (HDR) rendering - NATURAL (not over-processed)
+- Global illumination coherence: background light MUST match subject lighting
+- Exposure balance: recover shadow details without crushing blacks
+- Histogram optimization: avoid clipped highlights and blocked shadows
+- Tonal separation: clear distinction between zones without posterization
+
+B. COLORIMETRY (Harmonic Beauty):
+- Color harmony: complementary or analogous color relationships
+- Professional color grading${isIntense ? ' (Cinema tones: Teal & Orange, or Bleach Bypass)' : isSubtle ? ' (subtle warmth)' : ' (balanced cinematic look)'}
+- Accurate white balance: no yellow/blue amateur color casts
+- Hue coherence: skin tones, environment, and objects must share color story
+- Vibrance (NOT saturation): boost color richness without nuclear oversaturation
+
+C. OPTICAL SHARPNESS & ACUTANCE:
+- Micro-contrast enhancement: creates perceived sharpness without fake edge halos
+- Optical sharpness: lens-quality clarity, NOT software over-sharpening
+- Acutance optimization: edge definition using frequency separation
+- Zero chromatic aberration (no color fringing on edges)${isIntense ? '\n- Maximum edge definition for impact' : ''}
+- Avoid artificial sharpening halos (unsharp mask artifacts)
+
+D. SIGNAL PURITY (Technical Excellence):
+- Denoise while preserving natural film grain structure
+- Signal-to-noise ratio optimization for clean rendering
+- Avoid banding in gradients (8-bit to 10-bit smoothness)
+- No compression artifacts or JPEG mosquito noise
+- Maintain detail resolution in fine textures
+
+RESULT: Image should look like it was shot with professional camera + lens + lighting,
+NOT like it was processed with beauty filter app.`;
+
+  return physics;
 }
 
 /**

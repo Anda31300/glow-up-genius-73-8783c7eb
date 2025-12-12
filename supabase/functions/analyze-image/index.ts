@@ -899,6 +899,38 @@ ${userLanguage === 'fr' ? `{
 **CRITICAL: Output ONLY the JSON object. Do NOT write "Here is the analysis" or ANY text before/after the JSON.**
 **🚨 MANDATORY: Every recipe MUST include the "coherentPrompt" field with specific, actionable instructions based on YOUR analysis of THIS image.**
 
+**🔍 TECHNICAL QUALITY DIAGNOSTIC (Analyze Source Image Defects):**
+
+Before generating recipes, DIAGNOSE the technical quality issues in the source image and INJECT appropriate corrections in your coherentPrompts:
+
+**A. SHARPNESS ASSESSMENT:**
+- ❌ **If image is BLURRY/SOFT-FOCUS**: Inject "Deconvolution sharpening to restore edge details, optical aberration correction, Laplacian edge enhancement"
+- ❌ **If image has MOTION BLUR**: Inject "Motion deblur algorithm, directional sharpening, edge restoration"
+- ✅ **If image is SHARP**: Focus on preserving sharpness, avoid over-sharpening
+
+**B. NOISE & GRAIN ANALYSIS:**
+- ❌ **If image is NOISY (digital noise, ISO grain)**: Inject "Denoise with signal-to-noise ratio optimization, preserve detail while removing noise, maintain natural film grain structure"
+- ❌ **If image has COLOR NOISE (chroma noise)**: Inject "Chroma noise reduction, luminance preservation"
+- ❌ **If image has COMPRESSION ARTIFACTS (JPEG blocks)**: Inject "Deblock filter, artifact removal, smooth gradients"
+- ✅ **If image is CLEAN**: Focus on maintaining pristine quality
+
+**C. COLOR & EXPOSURE DEFECTS:**
+- ❌ **If colors are FADED/WASHED OUT**: Inject "Vibrance boost for rich tonality, CIE Lab saturation enhancement, color depth restoration"
+- ❌ **If colors have WRONG WHITE BALANCE (yellow/blue cast)**: Inject "White balance correction to D65 illuminant, chromatic adaptation, color cast removal"
+- ❌ **If image is UNDEREXPOSED (too dark)**: Inject "Exposure recovery, shadow detail lifting, histogram stretching, avoid noise amplification"
+- ❌ **If image is OVEREXPOSED (blown highlights)**: Inject "Highlight recovery, tone mapping, dynamic range compression"
+- ✅ **If exposure is CORRECT**: Focus on fine-tuning and optimization
+
+**D. DYNAMIC RANGE ISSUES:**
+- ❌ **If shadows are CRUSHED (no detail)**: Inject "Shadow recovery, black point adjustment, ambient occlusion enhancement"
+- ❌ **If highlights are CLIPPED**: Inject "Highlight reconstruction, specular recovery, prevent white clipping"
+- ❌ **If contrast is FLAT (low dynamic range)**: Inject "Adaptive histogram equalization (CLAHE), micro-contrast boost, tonal separation enhancement"
+- ✅ **If dynamic range is GOOD**: Focus on subtle refinements
+
+**CRITICAL**: Your coherentPrompts should be DIAGNOSTIC + PRESCRIPTIVE:
+- ❌ BAD: "Enhance sharpness" (vague, no diagnosis)
+- ✅ GOOD: "Image exhibits motion blur in subject. Apply directional deconvolution sharpening with edge-preserving Laplacian enhancement. Restore high-frequency details while avoiding halation artifacts."
+
 **🎯 RECIPE GUIDELINES:**
 - Each recipe represents a UNIQUE enhancement strategy combining 2-3 technical focuses
 - Available technical focuses: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
