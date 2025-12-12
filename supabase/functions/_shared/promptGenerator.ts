@@ -97,6 +97,19 @@ export function generateContextualPrompt(context: PromptContext): string {
     }
   }
 
+  // 👥 4B. COUPLE/GROUP SPECIALIZATION (Multi-Subject Safety + Context - Additive)
+  if (category.toLowerCase().includes('couple') || category.toLowerCase().includes('group') || category.toLowerCase().includes('groupe')) {
+    const groupFraming = buildCoupleGroupFramingLogic(subCategory, intensityMode, effectiveRenderMode);
+    if (groupFraming) {
+      sections.push(groupFraming);
+    }
+
+    const groupContext = buildCoupleGroupContextLogic(derivatives, intensityMode, effectiveRenderMode);
+    if (groupContext) {
+      sections.push(groupContext);
+    }
+  }
+
   // 5. CONVERSATIONAL INSTRUCTIONS (core transformation)
   if (conversationalInstructions) {
     sections.push('SPECIFIC INSTRUCTIONS:');
@@ -591,6 +604,254 @@ ${renderMode === 'creative' && intensityMode === 'intense' ? `- CREATIVE INTENSE
 - AUTHORIZED: Minor pose adjustments (better posture, more flattering angle)
 - AUTHORIZED: Background transformation to match context
 - MAINTAIN: Facial biometric identity (Face Lock active - ZERO facial geometry changes)`;
+    }
+  }
+
+  return context;
+}
+
+/**
+ * 👥 COUPLE/GROUP FRAMING LOGIC (Multi-Subject Camera)
+ * Handles Focus/subCategory for Couple/Group category
+ * CRITICAL: Manages depth of field and sharpness for multiple subjects
+ */
+function buildCoupleGroupFramingLogic(
+  subCategory: string,
+  intensityMode: string,
+  renderMode: string
+): string | null {
+  const sub = subCategory.toLowerCase();
+
+  // Skip if not a group-specific focus
+  if (!sub.includes('visage') && !sub.includes('face') &&
+      !sub.includes('haut') && !sub.includes('upper') &&
+      !sub.includes('corps') && !sub.includes('body') &&
+      !sub.includes('entier') && !sub.includes('full') &&
+      !sub.includes('composition') &&
+      !sub.includes('arrière') && !sub.includes('background') &&
+      !sub.includes('complète') && !sub.includes('complete') &&
+      !sub.includes('image')) {
+    return null;
+  }
+
+  let framing = '👥 COUPLE/GROUP FRAMING (Multi-Subject Camera):\n';
+
+  // VISAGES UNIQUEMENT / FACES ONLY - Group headshot
+  if (sub.includes('visage') || sub.includes('face')) {
+    framing += `- TIGHT FRAMING ON HEADS: Group headshot, intimate composition
+- CRITICAL OPTICS: Medium aperture (f/5.6 to f/8) for EXTENDED depth of field
+- RULE: Ensure ALL faces are EQUALLY sharp and in focus (NO selective focus, NO bokeh on background subjects)
+- FORBIDDEN: f/1.8 or shallow DOF that would blur subjects in back row
+- Lighting: Harmonize skin tones across all subjects, uniform exposure
+- Position: Staggered arrangement for visual interest while maintaining equal sharpness
+
+⚠️ MULTI-SUBJECT SAFETY:
+- Each person must have CLEAR facial features (no blur, no distortion)
+- Equal lighting and focus priority for ALL subjects (not just front person)
+- Maintain individual facial identity for EACH person`;
+  }
+
+  // HAUT DU CORPS / UPPER BODY
+  else if ((sub.includes('haut') && sub.includes('corps')) ||
+           (sub.includes('upper') && sub.includes('body'))) {
+    framing += `- MEDIUM SHOT: Waist up group portrait
+- Standard portrait lens (50-85mm equivalent) with f/5.6 minimum
+- Ensure ALL subjects are equally sharp (extended depth of field)
+- Natural interaction and connection between subjects
+${renderMode === 'creative' ? '- CREATIVE MODE: Enhance connection, reduce visual distance between subjects for better cohesion' : '- FAITHFUL MODE: Preserve existing arrangement and distances'}
+- Lighting: Balanced exposure across all subjects (avoid dark/bright disparities)
+
+⚠️ ANATOMY SAFETY:
+- Each person has complete upper body visible (torso, arms)
+- No fused bodies or overlapping limbs hallucination
+- Clear separation between subjects while maintaining group cohesion`;
+  }
+
+  // IMAGE COMPLÈTE / FULL BODY - Complete group
+  else if ((sub.includes('complète') || sub.includes('complete') || sub.includes('image')) ||
+           ((sub.includes('corps') && sub.includes('entier')) || (sub.includes('full') && sub.includes('body')))) {
+    framing += `- FULL BODY GROUP SHOT: Complete bodies visible from head to feet
+- Wide angle framing (but NOT ultra-wide to avoid edge distortion)
+- Extended depth of field (f/8 minimum) to keep ALL subjects sharp
+- CRITICAL: Grounding shadows at feet (prevent floating appearance)
+
+BACKGROUND HANDLING (Hybrid approach):
+${renderMode === 'faithful' ? `FAITHFUL MODE - 50/50 RULE:
+  → Variants 1-2: PRESERVE original background (enhance/blur only)
+  → Variants 3-4: REPLACE background with contextual scene
+  → Subjects: Technical improvements only (lighting, color)` : `CREATIVE MODE - FULL TRANSFORMATION:
+  → Background: 100% replacement with contextual location
+  → Subjects: Can transform clothing coordination, improve arrangement
+  → Ensure visual coherence group ↔ environment`}
+
+⚠️ FULL BODY SAFETY:
+- Each person has complete anatomy (head to feet, no cut-off limbs)
+- No extra limbs, no fused bodies, no missing body parts
+- Natural proportions and heights for ALL subjects
+- Grounding: All subjects have proper contact with ground (shadows, feet placement)`;
+  }
+
+  // COMPOSITION DE GROUPE / GROUP COMPOSITION
+  else if (sub.includes('composition')) {
+    framing += `- INTELLIGENT REFRAMING: Visual balance and cohesive grouping
+- Rule of thirds composition for pleasing arrangement
+- Equal visual weight distribution across subjects
+${renderMode === 'creative' ? `- CREATIVE MODE: Can adjust positions for better proximity and cohesive unit
+- Reduce excessive spacing between subjects (if too separated)
+- Create visual connection through positioning` : `- FAITHFUL MODE: Preserve original positions and spacing
+- Only minor framing adjustments for better composition`}
+- Depth: Slight staggering for visual interest (but maintain ALL faces sharp)
+- Balance: No subject dominates excessively (unless intentional hierarchy)
+
+⚠️ COMPOSITION SAFETY:
+- Maintain relative heights accurately (do NOT artificially make someone taller/shorter)
+- Preserve individual identities during repositioning
+- No cloning or duplicate subjects`;
+  }
+
+  // ARRIÈRE-PLAN / BACKGROUND
+  else if (sub.includes('arrière') || sub.includes('background')) {
+    framing += `- BACKGROUND REPLACEMENT MODE (100% focus on environment)
+- Group: MASK and PROTECT ALL subjects (preserve exactly, including positions and clothing)
+- Background: SYSTEMATIC 100% replacement based on context/derivative
+- CRITICAL: Depth separation between group and background
+- Prevent background from "eating" hair or edges of subjects
+- Ensure lighting coherence: Background lighting MUST match group lighting
+- Apply natural atmospheric perspective (far background slightly hazier)
+
+⚠️ GROUP BACKGROUND SAFETY:
+- Clear edge detection for ALL subjects (not just main person)
+- Hair and clothing edges cleanly separated from background
+- No background elements bleeding into subjects`;
+  }
+
+  return framing;
+}
+
+/**
+ * 🎭 COUPLE/GROUP CONTEXT LOGIC (Multi-Subject Direction)
+ * Handles Derivatives for Couple/Group category
+ * Provides context-specific instructions based on use case
+ */
+function buildCoupleGroupContextLogic(
+  derivatives: string[],
+  intensityMode: string,
+  renderMode: string
+): string | null {
+  if (!derivatives || derivatives.length === 0) {
+    return null;
+  }
+
+  const derivative = derivatives[0].toLowerCase();
+  let context = '🎭 COUPLE/GROUP CONTEXT (Multi-Subject Direction):\n';
+
+  // RÉSEAUX SOCIAUX / SOCIAL MEDIA
+  if (derivative.includes('social') || derivative.includes('réseaux') || derivative.includes('instagram')) {
+    context += `VIBRANT LIFESTYLE GROUP:
+- Lighting: Bright vibrant lighting, high contrast for social media appeal
+- Atmosphere: Candid moment, happy vibes, genuine interactions
+- Color palette: Punchy vibrant colors, trendy color grading
+- Expression: ALL subjects should have happy/engaged expressions
+- Vibe: Eye-catching, scroll-stopping, lifestyle authenticity
+${renderMode === 'creative' && intensityMode === 'intense' ? `- CREATIVE INTENSE: Color coordinate outfits for Instagram aesthetic harmony` : `- Maintain existing style with enhanced vibrancy`}
+
+⚠️ ALL SUBJECTS MUST:
+- Have equal prominence and clarity
+- Show genuine interaction/connection
+- Maintain individual identities`;
+  }
+
+  // ÉVÉNEMENTS / EVENTS (Mariage, Soirée)
+  else if (derivative.includes('event') || derivative.includes('événement') || derivative.includes('mariage') || derivative.includes('wedding') || derivative.includes('soirée') || derivative.includes('party')) {
+    context += `EVENT PHOTOGRAPHY (Wedding/Party):
+- Lighting: Elegant event lighting, celebratory atmosphere
+- Background: Bokeh background (lights, decorations blurred artistically with f/4-f/5.6)
+- Atmosphere: Festive, celebratory, special occasion vibe
+- Attire: Evening wear aesthetic, formal/semi-formal styling
+- Expression: ALL subjects showing celebration and joy
+- Color palette: Elegant tones (golds, silvers, deep colors for evening events)
+${renderMode === 'creative' ? `- CREATIVE MODE: Can enhance attire to match event formality (upgrade to evening wear)
+- Can coordinate colors across subjects for visual harmony` : `- FAITHFUL MODE: Preserve existing attire, enhance elegance and festive atmosphere`}
+
+⚠️ EVENT GROUP SAFETY:
+- Maintain natural interactions and authentic moments
+- Preserve individual facial identities in celebratory expressions`;
+  }
+
+  // RENCONTRES / COUPLE ROMANTIC
+  else if (derivative.includes('couple') || derivative.includes('rencontre') || derivative.includes('dating') || derivative.includes('romantic')) {
+    context += `ROMANTIC COUPLE PORTRAIT:
+- Lighting: Golden hour natural lighting (warm, romantic, flattering)
+- Background: Outdoor romantic setting (sunset, park, beach) OR intimate indoor
+- Atmosphere: Connection, intimacy, genuine affection
+- Color palette: Warm romantic tones (golden, amber, soft pinks)
+- Expression: BOTH subjects showing genuine smiles and connection
+- Posture: Natural closeness and comfortable interaction
+${renderMode === 'creative' ? `- CREATIVE MODE: Enhance connection through positioning
+- Can coordinate outfit styles for visual harmony (complementary colors/styles)` : `- FAITHFUL MODE: Preserve existing connection and arrangement`}
+
+⚠️ COUPLE SAFETY:
+- Both subjects EQUALLY sharp and well-lit (NO selective focus on one person)
+- Maintain both individual identities while showing connection
+- Natural proportions and heights for both subjects`;
+  }
+
+  // PORTFOLIO / PROFESSIONAL TEAM
+  else if (derivative.includes('portfolio') || derivative.includes('team') || derivative.includes('équipe') || derivative.includes('profess')) {
+    context += `PROFESSIONAL TEAM PHOTO:
+- Lighting: Dramatic professional lighting, cool tones for corporate/creative vibe
+- Background: Structured professional environment OR minimalist studio
+- Atmosphere: Cohesive team styling, unified brand aesthetic
+- Color palette: Coordinated professional colors (navy, grey, black, white)
+- Expression: Confident professional demeanor across ALL subjects
+- Composition: Structured arrangement showing team unity and hierarchy (if applicable)
+${renderMode === 'creative' && intensityMode === 'intense' ? `- CREATIVE INTENSE: Color coordinate ALL outfits for cohesive team aesthetic
+- Professional styling upgrade across all subjects (business formal)` : `- Enhance professional polish while maintaining existing style coordination`}
+
+⚠️ TEAM SAFETY:
+- ALL team members equally prominent and well-presented
+- Maintain professional hierarchy through positioning (not artificial height changes)
+- Individual identities preserved while showing team cohesion`;
+  }
+
+  // GENERIC / NO SPECIFIC DERIVATIVE
+  else {
+    // Return null to avoid adding generic context
+    return null;
+  }
+
+  // Add mode-specific fusion rules
+  context += `\n\n🔗 MODE FUSION (${renderMode.toUpperCase()} × ${intensityMode.toUpperCase()}):\n`;
+
+  if (renderMode === 'faithful') {
+    context += `FAITHFUL MODE - ALL SUBJECTS:
+- FORBIDDEN: Change facial geometry, body proportions, or individual identities
+- FORBIDDEN: Alter relative positions or heights artificially
+- ALLOWED: Lighting harmonization, color grading, background blur/replacement (if Focus permits)
+- TECHNICAL ONLY: Enhance what exists, preserve group structure
+
+CRITICAL: Maintain exact relative positions and heights between subjects`;
+  } else if (renderMode === 'creative') {
+    if (intensityMode === 'intense') {
+      context += `CREATIVE INTENSE - GROUP TRANSFORMATION:
+- AUTHORIZED: Color coordinate outfits across ALL subjects (matching style/palette)
+- AUTHORIZED: Upgrade all outfits to matching formality level
+- AUTHORIZED: Improve group arrangement for better cohesion (reduce spacing if needed)
+- AUTHORIZED: Cinematic lighting connecting all subjects
+- MAINTAIN: Individual facial identities for ALL subjects (Face Lock active for each person)
+- MAINTAIN: Natural relative heights and proportions (NO artificial size changes)
+
+HARMONY GOAL: Cohesive visual unit while preserving individual identities`;
+    } else {
+      // creative balanced
+      context += `CREATIVE BALANCED - GROUP ENHANCEMENT:
+- AUTHORIZED: Harmonize colors between subjects (color coordination)
+- AUTHORIZED: Improve outfit coordination (complementary styles/colors)
+- AUTHORIZED: Minor arrangement adjustments for better group cohesion
+- MAINTAIN: Individual facial identities for ALL subjects (Face Lock active for each person)
+- MAINTAIN: Natural relative heights and proportions
+
+HARMONY GOAL: Better visual coherence while respecting existing group dynamic`;
     }
   }
 

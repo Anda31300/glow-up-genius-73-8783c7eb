@@ -969,7 +969,8 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
 
               const generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, {
                 mode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',
-                strengthMultiplier: strengthMultiplier
+                strengthMultiplier: strengthMultiplier,
+                category: category
               });
 
               if (!generatedImageUrl) {

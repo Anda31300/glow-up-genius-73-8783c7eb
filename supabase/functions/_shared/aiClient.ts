@@ -464,7 +464,7 @@ ${exampleOutput}
 export async function callNanoBananaImageGeneration(
   prompt: string,
   imageBase64?: string,
-  options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number }
+  options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number; category?: string }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
   if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
@@ -573,6 +573,18 @@ RESULT MUST: Look dramatically different and significantly improved.`;
       } else if (strengthMultiplier < 0.9) {
         // SUBTLE mode: avoid overdoing
         negativePromptParts.push("dramatic", "obvious", "artificial", "over-processed", "extreme changes");
+      }
+
+      // 👥 COUPLE/GROUP ANATOMICAL SAFETY (prevents body fusion horrors)
+      const category = options?.category?.toLowerCase() || '';
+      if (category.includes('couple') || category.includes('group') || category.includes('groupe')) {
+        negativePromptParts.push(
+          "fused bodies", "fused hands", "extra limbs", "extra hands",
+          "missing limbs", "mutated hands", "extra people", "floating limbs",
+          "distorted faces in background", "clones", "twins", "merged bodies",
+          "conjoined limbs", "body horror", "anatomical errors"
+        );
+        console.log(`[aiClient] 👥 Anatomical safety negative prompts added for ${category} category`);
       }
 
       input.negative_prompt = negativePromptParts.join(", ");
