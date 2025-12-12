@@ -8,7 +8,9 @@
       "Bash(npx tsc:*)",
       "Bash(grep:*)",
       "Bash(deno run:*)",
-      "Bash(npx supabase functions deploy:*)"
+      "Bash(npx supabase functions deploy:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
