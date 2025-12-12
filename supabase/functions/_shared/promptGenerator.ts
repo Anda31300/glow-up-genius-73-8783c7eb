@@ -28,6 +28,8 @@ export interface PromptContext {
   validatedImprovements?: string;
   advice?: string;
   language?: string;
+  variantIndex?: number; // For variant-specific logic (e.g., variant 4 = close-up)
+  renderMode?: 'faithful' | 'creative'; // For mode-specific logic
 }
 
 /**
@@ -41,11 +43,16 @@ export function generateContextualPrompt(context: PromptContext): string {
     enhancementMode,
     validatedImprovements,
     advice,
-    language = 'en'
+    language = 'en',
+    variantIndex = 0,
+    renderMode
   } = context;
 
   // Determine intensity mode
   const intensityMode = getIntensityMode(enhancementMode);
+
+  // Determine render mode if not provided
+  const effectiveRenderMode = renderMode || (enhancementMode === 'subtle' ? 'faithful' : 'creative');
 
   // Get intensity parameters for this focus
   const intensityParams = getIntensityParameters(subCategory, intensityMode);
@@ -77,28 +84,41 @@ export function generateContextualPrompt(context: PromptContext): string {
   // 🔬 3. GLOBAL QUALITY PHYSICS (Masterpiece Layer - Universal)
   sections.push(buildGlobalQualityPhysics(intensityMode));
 
-  // 4. CONVERSATIONAL INSTRUCTIONS (core transformation)
+  // 📸 4. PORTRAIT SPECIALIZATION (Camera Framing + Context - Additive)
+  if (category.toLowerCase().includes('selfie') || category.toLowerCase().includes('portrait')) {
+    const portraitFraming = buildPortraitFramingLogic(subCategory, intensityMode, effectiveRenderMode, variantIndex);
+    if (portraitFraming) {
+      sections.push(portraitFraming);
+    }
+
+    const portraitContext = buildPortraitContextLogic(derivatives, intensityMode, effectiveRenderMode, subCategory);
+    if (portraitContext) {
+      sections.push(portraitContext);
+    }
+  }
+
+  // 5. CONVERSATIONAL INSTRUCTIONS (core transformation)
   if (conversationalInstructions) {
     sections.push('SPECIFIC INSTRUCTIONS:');
     sections.push(conversationalInstructions);
   }
 
-  // 5. CATEGORY-SPECIFIC FOCUS (what to prioritize)
+  // 6. CATEGORY-SPECIFIC FOCUS (what to prioritize)
   sections.push(buildCategoryFocus(category, subCategory, intensityMode));
 
-  // 6. VALIDATED IMPROVEMENTS (from previous iteration)
+  // 7. VALIDATED IMPROVEMENTS (from previous iteration)
   if (validatedImprovements) {
     sections.push('\nPREVIOUSLY APPROVED CHANGES (PRESERVE):');
     sections.push(validatedImprovements);
   }
 
-  // 7. ADDITIONAL ADVICE (if provided)
+  // 8. ADDITIONAL ADVICE (if provided)
   if (advice) {
     sections.push('\nADDITIONAL GUIDANCE:');
     sections.push(advice);
   }
 
-  // 8. PRESERVATION RULES (what NOT to change)
+  // 9. PRESERVATION RULES (what NOT to change)
   sections.push(buildPreservationRules(category, subCategory));
 
   // Join all sections
@@ -349,6 +369,232 @@ RESULT: Image should look like it was shot with professional camera + lens + lig
 NOT like it was processed with beauty filter app.`;
 
   return physics;
+}
+
+/**
+ * 📸 PORTRAIT FRAMING LOGIC (Virtual Camera)
+ * Handles Focus/subCategory for Portrait category
+ * Specifies framing, lens, and composition based on what user wants to focus on
+ */
+function buildPortraitFramingLogic(
+  subCategory: string,
+  intensityMode: string,
+  renderMode: string,
+  variantIndex: number
+): string | null {
+  const sub = subCategory.toLowerCase();
+
+  // Skip if not a portrait-specific focus
+  if (!sub.includes('visage') && !sub.includes('face') &&
+      !sub.includes('maquillage') && !sub.includes('makeup') &&
+      !sub.includes('coiff') && !sub.includes('hair') &&
+      !sub.includes('tenue') && !sub.includes('outfit') &&
+      !sub.includes('haut') && !sub.includes('upper') &&
+      !sub.includes('corps') && !sub.includes('body') &&
+      !sub.includes('entier') && !sub.includes('full') &&
+      !sub.includes('arrière') && !sub.includes('background') &&
+      !sub.includes('complète') && !sub.includes('complete') &&
+      !sub.includes('image')) {
+    return null;
+  }
+
+  let framing = '📸 PORTRAIT FRAMING (Virtual Camera):\n';
+
+  // VISAGE / FACE - Extreme close-up
+  if (sub.includes('visage') || sub.includes('face')) {
+    framing += `- EXTREME CLOSE-UP PORTRAIT (85mm lens equivalent)
+- Focus on eyes, skin texture, and facial details
+- Apply BOKEH depth of field (f/1.8 aperture simulation) to blur background naturally
+- Fix lens distortion: Flatter facial features, correct "big nose" effect from phone selfies
+- Professional portrait focal length rendering (avoid wide-angle distortion)
+- Frame: Fill frame with face, minimal negative space`;
+  }
+
+  // MAQUILLAGE / MAKEUP or COIFFURE / HAIR
+  else if (sub.includes('maquillage') || sub.includes('makeup') ||
+           sub.includes('coiff') || sub.includes('hair')) {
+
+    const isMakeup = sub.includes('maquillage') || sub.includes('makeup');
+    const focus = isMakeup ? 'makeup and skin texture' : 'hair texture, volume, and styling';
+
+    // Variant 4 = Close-up detail shot
+    if (variantIndex === 3) { // variantIndex is 0-based, so 3 = 4th variant
+      framing += `- CLOSE-UP PORTRAIT: Focus on ${focus}
+- Framing: Face fully visible with emphasis on detail and texture
+- NOT macro (keep face recognizable), but closer than standard headshot
+- Preserve context while highlighting ${isMakeup ? 'makeup application and skin quality' : 'hair detail and styling'}`;
+    }
+    // Variants 1-3 = Standard portrait headshot
+    else {
+      framing += `- PORTRAIT HEADSHOT: Face and ${isMakeup ? 'makeup' : 'hair'} fully visible
+- Framing from shoulders up (classic Portrait Mode)
+- ${isMakeup ? 'Full face visible for makeup appreciation' : 'CRITICAL: Do NOT crop top of hair - hair must be fully visible from crown to ends in frame'}
+- Professional headshot composition
+- Show complete look: ${isMakeup ? 'Makeup + Hair + Face' : 'Hair styling + Face + Shoulders'}`;
+    }
+  }
+
+  // HAUT DU CORPS / UPPER BODY or TENUE / OUTFIT
+  else if ((sub.includes('haut') && sub.includes('corps')) ||
+           (sub.includes('upper') && sub.includes('body')) ||
+           sub.includes('tenue') || sub.includes('outfit')) {
+    framing += `- MEDIUM SHOT: Waist up composition
+- Professional upper body framing (from waist to top of head)
+- Show outfit/clothing clearly (torso, arms, upper body visible)
+- Standard portrait lens (50-85mm equivalent)
+${renderMode === 'creative' ? '- CREATIVE MODE: AI has PRIORITY to transform clothing to match context/derivative' : '- FAITHFUL MODE: Preserve existing clothing, only clean/refine fabric texture'}`;
+  }
+
+  // CORPS ENTIER / FULL BODY
+  else if ((sub.includes('corps') && sub.includes('entier')) ||
+           (sub.includes('full') && sub.includes('body'))) {
+    framing += `- FULL BODY SHOT: Complete body visible from head to feet
+- Wide angle framing (but NOT ultra-wide to avoid distortion)
+- Professional full-length portrait composition
+
+⚠️ SAFETY CHECK:
+IF source image is a HEADSHOT/CLOSE-UP (only face/shoulders visible):
+  → FALLBACK to MEDIUM SHOT (waist up) instead of full body
+  → REASON: Avoid generating disproportionate or hallucinated body parts
+  → DO NOT attempt to "imagine" missing body - preserve realism`;
+  }
+
+  // ARRIÈRE-PLAN / BACKGROUND
+  else if (sub.includes('arrière') || sub.includes('background')) {
+    framing += `- BACKGROUND REPLACEMENT MODE (100% focus on environment)
+- Subject: MASK and PROTECT (preserve subject exactly, including pose and clothing)
+- Background: COMPLETE REPLACEMENT based on context/derivative instructions
+- Apply depth separation: Subject remains sharp, new background has natural depth/blur
+- Ensure lighting coherence: Background lighting MUST match subject lighting
+- NO changes to subject - ONLY background transformation`;
+  }
+
+  // IMAGE COMPLÈTE / COMPLETE IMAGE
+  else if (sub.includes('complète') || sub.includes('complete') || sub.includes('image')) {
+    framing += `- COMPLETE IMAGE ENHANCEMENT (Hybrid approach)
+- Subject AND Background both can be enhanced
+
+${renderMode === 'faithful' ? `FAITHFUL MODE - 50/50 RULE:
+  → Variants 1-2: PRESERVE original background (blur/enhance only)
+  → Variants 3-4: REPLACE background with context-appropriate scene
+  → Subject: Technical improvements only (lighting, texture, color)` : `CREATIVE MODE - FULL TRANSFORMATION:
+  → Background: Transform to match context/derivative (professional studio, outdoor, etc.)
+  → Subject: Can transform clothing, posture, lighting
+  → Ensure visual coherence between subject and new environment`}`;
+  }
+
+  return framing;
+}
+
+/**
+ * 🎨 PORTRAIT CONTEXT LOGIC (Artistic Direction)
+ * Handles Derivatives for Portrait category
+ * Provides context-specific instructions based on use case (LinkedIn, Dating, etc.)
+ */
+function buildPortraitContextLogic(
+  derivatives: string[],
+  intensityMode: string,
+  renderMode: string,
+  subCategory: string
+): string | null {
+  if (!derivatives || derivatives.length === 0) {
+    return null;
+  }
+
+  const derivative = derivatives[0].toLowerCase();
+  let context = '🎨 PORTRAIT CONTEXT (Artistic Direction):\n';
+
+  // LINKEDIN / PROFESSIONAL
+  if (derivative.includes('linkedin') || derivative.includes('profess')) {
+    context += `PROFESSIONAL CORPORATE HEADSHOT:
+- Lighting: Studio softbox lighting (controlled, even, flattering)
+- Background: Clean solid color (grey, blue, white) OR subtle blurred office environment
+- Expression: Confident, approachable, trustworthy professional demeanor
+- Sharpness: Crisp focus, professional clarity
+- Color palette: Navy, neutral, business tones (avoid loud colors)
+- Posture: Upright, shoulders back, confident stance
+${renderMode === 'creative' ? `- CREATIVE MODE: Can transform casual clothing → business attire (blazer, button-down shirt)
+- CREATIVE MODE: Can improve posture to confident professional stance` : `- FAITHFUL MODE: Preserve existing clothing and posture, only refine lighting/color`}`;
+  }
+
+  // DATING / RENCONTRE
+  else if (derivative.includes('dating') || derivative.includes('rencontre') || derivative.includes('tinder')) {
+    context += `LIFESTYLE DATING PORTRAIT:
+- Lighting: Golden hour natural lighting (warm, flattering, romantic)
+- Background: Blurred outdoor environment (cafe, park, urban) OR indoor lifestyle setting
+- Expression: Genuine warm smile, approachable and friendly vibe
+- Color palette: Warm inviting tones (golden, amber, soft earth tones)
+- Atmosphere: Natural, authentic, lifestyle photography feel (NOT studio)
+- Posture: Relaxed, natural, confident but not stiff
+${renderMode === 'creative' ? `- CREATIVE MODE: Can enhance outfit to casual-stylish (jeans + nice top, smart casual)
+- CREATIVE MODE: Can adjust pose to more natural/relaxed stance` : `- FAITHFUL MODE: Preserve outfit and pose, enhance natural warmth and approachability`}`;
+  }
+
+  // SOCIAL / RÉSEAUX SOCIAUX
+  else if (derivative.includes('social') || derivative.includes('réseaux') || derivative.includes('instagram')) {
+    context += `TRENDY SOCIAL MEDIA AESTHETIC:
+- Lighting: High contrast fashion lighting with dramatic shadows
+- Color palette: Punchy vibrant colors, trendy color grading (teal & orange, moody tones)
+- Atmosphere: Modern, stylish, fashion-forward aesthetic
+- Sharpness: Ultra-sharp details, high clarity
+- Vibe: Eye-catching, scroll-stopping, trendy visual appeal
+${renderMode === 'creative' && intensityMode === 'intense' ? `- CREATIVE INTENSE: Bold fashion choices, dramatic pose, statement look` : `- Enhance existing style with trendy color grading and modern aesthetic`}`;
+  }
+
+  // VACANCES / VACATION
+  else if (derivative.includes('vacances') || derivative.includes('vacation') || derivative.includes('holiday')) {
+    context += `SUN-DRENCHED VACATION PORTRAIT:
+- Lighting: Bright natural outdoor lighting, sunny atmosphere
+- Color palette: Vibrant saturated colors (blues, greens, warm skin tones)
+- Background: Outdoor vacation setting (beach, mountains, city landmark, nature)
+- Atmosphere: Relaxed, joyful, carefree vacation vibes
+- Expression: Happy, relaxed, enjoying the moment
+- Posture: Natural, casual, vacation-mode body language
+${renderMode === 'creative' ? `- CREATIVE MODE: Can transform background to vacation destination
+- CREATIVE MODE: Enhance outfit to vacation-appropriate attire (casual, colorful)` : `- FAITHFUL MODE: Enhance existing vacation atmosphere with vibrant colors and sunny lighting`}`;
+  }
+
+  // PORTFOLIO / ARTISTIC
+  else if (derivative.includes('portfolio') || derivative.includes('artistic') || derivative.includes('art')) {
+    context += `ARTISTIC DRAMATIC PORTFOLIO:
+- Lighting: REMBRANDT LIGHTING (dramatic triangle of light on cheek, artistic shadows)
+- Depth of field: Cinematic shallow DOF (f/1.4-f/2.0 equivalent)
+- Atmosphere: High-end editorial photography, gallery-worthy aesthetic
+- Color grading: Artistic moody tones OR high-contrast black & white consideration
+- Composition: Artistic framing, negative space usage, visual storytelling
+- Vibe: Professional portfolio quality, artistic expression, dramatic impact
+${renderMode === 'creative' && intensityMode === 'intense' ? `- CREATIVE INTENSE: Bold artistic choices, dramatic transformation, editorial fashion approach` : `- Artistic refinement with dramatic lighting and cinematic depth`}`;
+  }
+
+  // GENERIC / NO SPECIFIC DERIVATIVE
+  else {
+    // Return null to avoid adding generic context
+    return null;
+  }
+
+  // Add mode-specific fusion rules
+  context += `\n\n🔗 MODE FUSION (${renderMode.toUpperCase()} × ${intensityMode.toUpperCase()}):`;
+
+  if (renderMode === 'faithful') {
+    context += `\n- FORBIDDEN: Do NOT change facial geometry, clothing, or body pose
+- ALLOWED: Lighting adjustments, color grading, background blur/replacement (if Focus permits)
+- TECHNICAL ONLY: Enhance what exists, do not transform`;
+  } else if (renderMode === 'creative') {
+    if (intensityMode === 'intense') {
+      context += `\n- AUTHORIZED: Transform clothing style completely (casual → formal, t-shirt → suit)
+- AUTHORIZED: Change pose if framing allows (slouched → confident, arms crossed → hand on chin)
+- AUTHORIZED: Complete background replacement to match context
+- MAINTAIN: Facial biometric identity (Face Lock active - ZERO facial geometry changes)`;
+    } else {
+      // creative balanced
+      context += `\n- AUTHORIZED: Improve clothing style (wrinkled t-shirt → clean polo, casual → smart casual)
+- AUTHORIZED: Minor pose adjustments (better posture, more flattering angle)
+- AUTHORIZED: Background transformation to match context
+- MAINTAIN: Facial biometric identity (Face Lock active - ZERO facial geometry changes)`;
+    }
+  }
+
+  return context;
 }
 
 /**
