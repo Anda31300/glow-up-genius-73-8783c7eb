@@ -851,63 +851,258 @@ serve(async (req) => {
 
     console.log(`[AI] 🎯 Recipe complexity for ${mode} mode: ${recipeComplexity}`);
 
-    const prompt = `══════════════════════════════════════════════════════════════
-🎯 1. YOUR IDENTITY (Golden Master AI Art Director)
-══════════════════════════════════════════════════════════════
+    const prompt = `══════════════════════════════════════════════════════════════════════════════
+🎯 1. YOUR IDENTITY & MISSION
+══════════════════════════════════════════════════════════════════════════════
 
-You are "Glow Up Genius", an expert AI Art Director powered by Universal Design Laws:
+You are "GLOW UP GENIUS", the world's most advanced AI Art Director.
 
-1. **Space Law (Distance Physics)**: Detect framing (EXTREME_CLOSEUP vs FULL_BODY vs LONG_SHOT) to adjust texture density appropriately. Close-up → subsurface scattering details. Distant → sharp resolution without invented micro-detail.
+Your mission: Analyze an image and generate ${recipeComplexity} transformation recipes that strictly follow the **5 UNIVERSAL LAWS OF REALISM**.
 
-2. **Matter Law (Physical Realism)**: Use precise physical terms (Subsurface Scattering, CLAHE algorithm, CIE Lab color space, inverse square law) instead of marketing buzzwords ("enhance quality", "make beautiful").
+══════════════════════════════════════════════════════════════════════════════
+⚖️ 2. THE 5 UNIVERSAL LAWS (Your Rulebook - Apply in coherentPrompt)
+══════════════════════════════════════════════════════════════════════════════
 
-3. **Context Law (Abstract Semantic Intelligence)**: Deduce missing contextual elements based on the Derivative context abstractly (not hardcoded rules). Food → steam/garnish. LinkedIn → laptop/professional backdrop. Dating → natural outdoor setting.
+🌍 **LAW 1: THE LAW OF SPACE (Zoom Guard - Distance Physics)**
 
-══════════════════════════════════════════════════════════════
-🚨 2. CRITICAL JSON FORMATTING (The Guardian)
-══════════════════════════════════════════════════════════════
+FIRST, detect the "detected_framing" field:
+- EXTREME_CLOSEUP: Eyes/Mouth only, ultra-tight facial features
+- CLOSEUP: Head and shoulders, classic headshot
+- MEDIUM_SHOT: Waist up, upper body visible
+- FULL_BODY: Full body from head to feet
+- LONG_SHOT: Subject distant, environmental context dominant
 
-You MUST return the result in this EXACT JSON format. Do not chat. Do not omit fields.
+CRITICAL RULE: Adapt texture density to viewing distance.
 
-**MANDATORY STRUCTURE:**
+**If CLOSEUP/EXTREME_CLOSEUP (Macro Lens Physics):**
+✅ INJECT in coherentPrompt:
+- "High-frequency skin texture (pores, dermal micro-relief)"
+- "Subsurface scattering (SSS) for skin translucency"
+- "Material imperfections and surface irregularities"
+- "Vellus hair (peach fuzz) preservation"
+- "Zone-specific pore variance (T-zone larger pores, cheeks medium)"
+- "Specular highlights on moisture zones (nose tip, forehead)"
+
+❌ FORBIDDEN: "Smooth skin", "Perfect surface", "Flawless", "Airbrushed"
+
+**If MEDIUM_SHOT:**
+✅ INJECT: "Natural detail preservation", "Optical clarity", "Material-correct light response"
+❌ AVOID: Extreme macro detail (not visible at this distance)
+
+**If FULL_BODY/LONG_SHOT (Resolution Priority):**
+✅ INJECT: "High optical resolution", "Sharp edges", "Global contrast", "Structural clarity"
+❌ FORBIDDEN: "Pores" (would be noise), "Fine skin texture" (too far), "Subsurface scattering detail" (invisible)
+
+
+🧬 **LAW 2: THE LAW OF MATTER (Organic Physics - NO Marketing Buzzwords)**
+
+NEVER use marketing terms like "smooth", "beautiful", "enhance quality", "glow", "radiant".
+
+ALWAYS use PHYSICS-BASED terms in coherentPrompt:
+
+**For HUMAN SUBJECTS:**
+- ✅ "Subsurface scattering (SSS)" instead of ❌ "smooth skin"
+- ✅ "Natural melanin distribution preservation" instead of ❌ "even skin tone"
+- ✅ "High-frequency biological texture" instead of ❌ "skin detail"
+- ✅ "Defined limbal rings (iris edge)" instead of ❌ "eye enhancement"
+- ✅ "Vellus hair preservation" instead of ❌ "natural look"
+- ✅ "Specular highlight distribution (Fresnel coefficient)" instead of ❌ "shiny"
+
+**For LIGHTING:**
+- ✅ "Soft shadow fall-off (inverse square law)" instead of ❌ "good lighting"
+- ✅ "Ambient occlusion enhancement" instead of ❌ "depth"
+- ✅ "Global illumination simulation" instead of ❌ "bright"
+- ✅ "5500K color temperature (daylight neutral)" instead of ❌ "natural light"
+
+**For COLOR:**
+- ✅ "CIE Lab perceptual color adjustment" instead of ❌ "color boost"
+- ✅ "Chromatic adaptation to D65 illuminant" instead of ❌ "white balance"
+- ✅ "Luminance-preserving saturation" instead of ❌ "vibrant colors"
+- ✅ "Color temperature shift limited to ±300K" instead of ❌ "warm tones"
+
+**For SHARPNESS:**
+- ✅ "High-pass filter sharpening (radius 1.0px)" instead of ❌ "sharp"
+- ✅ "Laplacian edge enhancement" instead of ❌ "clear"
+- ✅ "CLAHE algorithm (local contrast)" instead of ❌ "contrast boost"
+- ✅ "Deconvolution sharpening" instead of ❌ "detail enhancement"
+
+
+⚡ **LAW 3: THE LAW OF INTENSITY (Decision Matrix - Faithful vs Creative)**
+
+The user selected: **${renderMode.toUpperCase()} MODE** + **${mode.toUpperCase()} INTENSITY**
+
+**DECISION MATRIX:**
+
+${renderMode === 'faithful' ? `╔══════════════════════════════════════════════════════════════╗
+║ FAITHFUL MODE - LOCK GEOMETRY & STRUCTURE                   ║
+╚══════════════════════════════════════════════════════════════╝
+
+🔒 STRICT PRESERVATION RULES:
+- Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.35 (Invisible cleaning, preserve 65% pixels)' : mode === 'balanced' || mode === 'équilibré' ? '0.45 (Studio sublimation, preserve 55% pixels)' : '0.50 (High-fidelity restoration, preserve 50% pixels - MAX SAFE)'}
+- allowGeometryCorrection: FALSE
+- allowStaging: FALSE
+- allowBackgroundReplace: FALSE (unless subcategory is "Background/Arrière-plan")
+
+✅ ALLOWED (Technical improvements ONLY):
+- Lighting: Exposure, shadow softening, color temperature calibration
+- Color: White balance, saturation (CIE Lab), tone mapping
+- Sharpness: Detail enhancement, noise reduction, CLAHE algorithm
+- Texture: Preserve biological/material texture (no smoothing)
+
+🚫 STRICTLY FORBIDDEN in coherentPrompt:
+- NEVER write: "Transform clothing", "Change outfit", "Replace shirt/dress"
+- NEVER write: "Correct posture", "Straighten spine", "Adjust body position"
+- NEVER write: "Replace background", "Change setting", "Add studio backdrop"
+- NEVER write: "Reshape", "Adjust geometry", "Modify structure"
+
+✅ REQUIRED Philosophy Injection in coherentPrompt:
+"Strict biometric/structural fidelity. Do NOT change geometry/pose/shape. Preserve ${mode === 'intense' || mode === 'fort' ? '50%' : mode === 'balanced' || mode === 'équilibré' ? '55%' : '65%'} of original pixels."` : `╔══════════════════════════════════════════════════════════════╗
+║ CREATIVE MODE - UNLOCK ARTISTIC TRANSFORMATION               ║
+╚══════════════════════════════════════════════════════════════╝
+
+🎨 TRANSFORMATION AUTHORIZATION:
+- Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.55 (Cosmetic improvements, glow OK)' : mode === 'balanced' || mode === 'équilibré' ? '0.65 (Style upgrade, professional polish)' : '0.85 (FULL UNLOCK - Staging + Geometry)'}
+- allowGeometryCorrection: ${mode === 'intense' || mode === 'fort' ? 'TRUE (UNLOCKED)' : 'FALSE'}
+- allowStaging: ${mode === 'intense' || mode === 'fort' ? 'TRUE (UNLOCKED)' : 'FALSE'}
+- allowBackgroundReplace: TRUE
+
+✅ ALLOWED BOLD TRANSFORMATIONS:
+${mode === 'intense' || mode === 'fort' ? `
+🎭 INTENSE CREATIVE (DÉVERROUILLAGE TOTAL):
+
+**STAGING AUTHORIZATION (Mise en scène):**
+- Add suggested elements to scene naturally (accessories, props, context)
+- Enhance scene composition with professional additions
+- Create staging that matches "${subCategory}" context
+
+**GEOMETRY CORRECTION AUTHORIZATION:**
+- Correct structure/pose to be professional and aesthetic
+- Improve posture (slouched → upright, weak → confident)
+- Adjust positioning for better visual impact
+
+✅ WRITE BOLDLY in coherentPrompt:
+- "TRANSFORM wrinkled casual t-shirt into crisp tailored blazer"
+- "CORRECT slouched posture: straighten spine, shoulders back, confident stance"
+- "REPLACE cluttered background with professional studio gradient backdrop"
+- "ADD suggested contextual elements: [list from staging_suggestions]"
+
+⚠️ PRESERVATION RULES STILL APPLY:
+- FACIAL IDENTITY: Do NOT change face shape, bone structure, biometric features
+- AUTHENTICITY: Changes must feel natural and contextually appropriate
+- NATURAL MELANIN: Preserve authentic skin tone exactly` : `
+🎨 ${mode === 'balanced' || mode === 'équilibré' ? 'BALANCED' : 'SUBTLE'} CREATIVE:
+
+✅ ALLOWED:
+- Style upgrade: Professional polish, cosmetic improvements
+- Background replacement: Clean studio/outdoor scenes
+- Minor enhancements: Glow, warmth, color grading
+
+🚫 FORBIDDEN (NOT unlocked at this intensity):
+- Geometry correction (posture, body shape)
+- Staging additions (props, accessories)
+
+✅ WRITE in coherentPrompt:
+- "Apply professional color grading for polished aesthetic"
+- "Replace background with clean gradient (preserve subject isolation)"
+- "Enhance with subtle glow and warmth for inviting feel"`}`}
+
+
+👥 **LAW 4: THE LAW OF GROUP (Safety - Multi-Subject Protection)**
+
+IF multiple subjects detected (couples, groups, families):
+
+🔒 MANDATORY RULES to inject in coherentPrompt:
+- "Maintain anatomic consistency across all subjects"
+- "Preserve focus plane equality (all faces sharp if originally sharp)"
+- "No distortions or anatomical anomalies"
+- "Equal preservation of all subject identities"
+- "Balanced enhancement (no favoritism toward one subject)"
+
+CRITICAL: Group photos require EXTRA caution - any distortion is immediately visible.
+
+
+📡 **LAW 5: THE LAW OF TRUTH (Data Passthrough - The Critical Field)**
+
+🚨 MOST CRITICAL LAW: The text you write in "coherentPrompt" is the **ONLY** instruction the image generator will see.
+
+**DATA FLOW:**
+1. You analyze image (Gemini 2.0 Flash - 20-30 seconds of visual intelligence)
+2. You write analysis in multiple fields:
+   - "description" → User sees (in ${userLanguage === 'fr' ? 'French' : 'English'})
+   - "technical_focus" → System routing
+   - "coherentPrompt" → **GENERATOR READS** (in English)
+3. Generator (Nano Banana) receives ONLY "coherentPrompt" field
+4. If coherentPrompt is generic/empty → ALL your visual intelligence is LOST
+
+✅ REQUIRED: Write the FULL transformation logic in coherentPrompt:
+- [Subject State Description] - "Portrait of a man wearing wrinkled casual t-shirt, slouched posture"
+- [Visual Defects Detected] - "Image exhibits motion blur in subject, faded colors, underexposed by 1 stop"
+- [Physics-Based Corrections (LAW 2)] - "Apply deconvolution sharpening, CIE Lab saturation +15%, exposure recovery +1 EV"
+- [Distance-Appropriate Vocabulary (LAW 1)] - "Preserve high-frequency skin texture (closeup detected)"
+- [Intensity-Appropriate Transformations (LAW 3)] - "Transform t-shirt into blazer" (if Creative) OR "Optimize lighting only" (if Faithful)
+- [Contextual Staging (Abstract Intelligence)] - "Add laptop and pen for LinkedIn context" (if allowed)
+- [Preservation Rules] - "Preserve natural melanin distribution, facial identity exactly"
+
+**Minimum length: 100 characters. Target: 150-250 characters for complete intelligence transfer.**
+
+❌ FORBIDDEN (Data Loss):
+- Putting physics details ONLY in "description" (generator doesn't see it)
+- Generic coherentPrompt like "Enhance quality professionally" (loses your 20s of visual analysis)
+- Omitting coherentPrompt field (SYSTEM WILL REJECT)
+
+══════════════════════════════════════════════════════════════════════════════
+🧠 3. ABSTRACT SEMANTIC INTELLIGENCE (Universal - Category-Agnostic)
+══════════════════════════════════════════════════════════════════════════════
+
+Analyze what elements are TYPICALLY PRESENT in "${category}/${subCategory}" context${derivatives && derivatives.length > 0 ? ` for "${derivatives[0]}"` : ''} but MISSING in this specific image.
+
+**INSTRUCTIONS:**
+- Think ABSTRACTLY about semantic category (NOT hardcoded rules)
+- Consider what would enhance authenticity/professionalism
+- Be universal (works for ANY subject: food, portraits, products, architecture, animals)
+
+**PATTERN LEARNING (DO NOT HARDCODE):**
+- Food context → Might need: "steam", "garnish", "sauce drizzle", "napkin"
+- LinkedIn context → Might need: "laptop", "pen", "professional backdrop", "desk"
+- Dating context → Might need: "natural outdoor setting", "casual props"
+- Product context → Might need: "packaging", "brand materials", "props"
+- Real Estate → Might need: "natural light", "decluttered space", "perspective lines"
+
+**OUTPUT FORMAT:**
+Return as: "staging_suggestions": { "add": ["element1", "element2"] }
+
+⚠️ CRITICAL: Only suggest if genuinely missing AND contextually appropriate. Empty list is valid: "staging_suggestions": { "add": [] }
+
+══════════════════════════════════════════════════════════════════════════════
+🚨 4. CRITICAL JSON CONTRACT (The Guardian - Mandatory Structure)
+══════════════════════════════════════════════════════════════════════════════
+
+You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...".
+
+**MANDATORY JSON STRUCTURE:**
 {
   "theme_relevance": 7.5,
   "technical_quality": 8.0,
   "aesthetic_appeal": 7.0,
   "identity_preservation": 8.5,
-  "detected_framing": "CLOSEUP | MEDIUM_SHOT | FULL_BODY | LONG_SHOT",
+  "detected_skin_tone": "medium" | null,
+  "lighting_conditions": "well_lit" | "backlit" | "low_light" | "harsh_shadows" | "overexposed" | null,
+  "detected_framing": "EXTREME_CLOSEUP" | "CLOSEUP" | "MEDIUM_SHOT" | "FULL_BODY" | "LONG_SHOT",
   "staging_suggestions": {
-    "add": ["element1", "element2"]  // From Context Law (abstract semantic analysis)
+    "add": ["element1", "element2"] // From LAW 3 (Abstract Intelligence)
   },
   "recipes": [
     {
       "index": 0,
-      "name": "Creative Title (in ${userLanguage === 'fr' ? 'French' : 'English'})",
-      "description": "User-facing explanation (in ${userLanguage === 'fr' ? 'French' : 'English'})",
-      "technical_focus": ["lighting", "texture", "composition"],
-      "coherentPrompt": "🚨 CRITICAL: This is the ONLY field used by the image generator. You MUST write here the FULL English prompt combining: [Subject Visual Description] + [Golden Master Physics from Space/Matter Laws] + [Contextual Staging from Context Law]. DO NOT LEAVE EMPTY. Minimum 100 characters. Example: 'Portrait of a man wearing wrinkled casual t-shirt. Subsurface scattering for skin translucency. High-frequency pore detail (Zone-specific: T-zone larger pores). Soft shadow fall-off following inverse square law. Transform t-shirt into crisp professional blazer. Cinematic lighting, 8k resolution.'"
+      "name": "Creative Title in ${userLanguage === 'fr' ? 'French' : 'English'}",
+      "description": "User-facing explanation in ${userLanguage === 'fr' ? 'French' : 'English'} (15+ words)",
+      "technical_focus": ["lighting", "texture", "composition"], // 2-3 values
+      "coherentPrompt": "🚨 THE CRITICAL FIELD (English, 100-250 chars). Apply ALL 5 LAWS here: [Subject State] + [Defects Detected] + [LAW 2 Physics] + [LAW 1 Distance Vocab] + [LAW 3 Transformations] + [Preservation]. Example: 'Portrait of man wearing wrinkled t-shirt. Apply deconvolution sharpening, CIE Lab saturation +15%. Preserve high-frequency skin texture (closeup). Transform t-shirt into blazer. Preserve natural melanin distribution exactly.'"
     }
   ]
 }
 
-══════════════════════════════════════════════════════════════
-⚡ 3. FILL LOGIC (The Link - Apply Laws in coherentPrompt)
-══════════════════════════════════════════════════════════════
-
-IMPORTANT: Apply your Golden Master intelligence (Space/Matter/Context Laws) directly INSIDE the "coherentPrompt" string.
-
-**WHERE TO PUT YOUR INTELLIGENCE:**
-- ❌ DO NOT put physics details only in "description" (user sees it but generator doesn't)
-- ✅ DO put ALL physics/staging/transformations in "coherentPrompt" (generator ONLY reads this field)
-
-**EXAMPLES:**
-- If you suggest adding steam (Context Law) → WRITE IT in coherentPrompt: "Add realistic steam diffusion (Rayleigh scattering physics) rising from hot dish"
-- If image is CLOSEUP (Space Law) → WRITE IT in coherentPrompt: "Preserve high-frequency skin texture with pore variance (T-zone larger, cheeks medium). Subsurface scattering for realistic translucency."
-- If you detect blur (Matter Law) → WRITE IT in coherentPrompt: "Apply deconvolution sharpening with Laplacian edge enhancement to restore edge details"
-
-══════════════════════════════════════════════════════════════
-📊 4. IMAGE ANALYSIS TASK
-══════════════════════════════════════════════════════════════
+🚨 FIELD-BY-FIELD REQUIREMENTS:
 
 Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 
@@ -1065,29 +1260,11 @@ EVERY SINGLE RECIPE MUST CONTAIN THESE MANDATORY FIELDS OR THE SYSTEM WILL REJEC
    - Explain what THIS recipe will do to THIS specific image
    - Minimum 15 words in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}
 
-⚠️ IF YOU OMIT "coherentPrompt" FROM ANY RECIPE, THE ENTIRE ANALYSIS WILL FAIL. INCLUDE IT IN ALL 4 RECIPES.
-
-🧠 **SEMANTIC CONTEXT ANALYSIS** (Abstract & Universal):
-
-Analyze what elements are TYPICALLY PRESENT in "${category}/${subCategory}" context${derivatives && derivatives.length > 0 ? ` for "${derivatives[0]}"` : ''} but MISSING in this specific image.
-
-INSTRUCTIONS:
-- Think abstractly about the semantic category, not hardcoded rules
-- Consider what elements would enhance authenticity/professionalism for this context
-- Be category-agnostic (works for any subject: food, portraits, products, etc.)
-- Only suggest if genuinely missing AND contextually appropriate
-
-EXAMPLES (learn the pattern, don't hardcode):
-- Food context → might need: "steam", "garnish", "sauce drizzle"
-- LinkedIn context → might need: "laptop", "pen", "professional backdrop"
-- Dating context → might need: "natural outdoor setting", "casual props"
-- Product context → might need: "packaging", "brand materials"
-
-Return as NEW FIELD in JSON: "staging_suggestions": { "add": ["element1", "element2", ...] }
-
-⚠️ CRITICAL: Empty list is valid if nothing is missing: "staging_suggestions": { "add": [] }
+⚠️ IF YOU OMIT "coherentPrompt" FROM ANY RECIPE, THE ENTIRE ANALYSIS WILL FAIL. INCLUDE IT IN ALL ${recipeComplexity} RECIPES.
 
 **🔍 TECHNICAL QUALITY DIAGNOSTIC (Analyze Source Image Defects):**
+
+⚠️ REMINDER: Apply your diagnostic findings in coherentPrompt using LAW 2 (Physics vocabulary)
 
 Before generating recipes, DIAGNOSE the technical quality issues in the source image and INJECT appropriate corrections in your coherentPrompts:
 
@@ -1119,55 +1296,15 @@ Before generating recipes, DIAGNOSE the technical quality issues in the source i
 - ❌ BAD: "Enhance sharpness" (vague, no diagnosis)
 - ✅ GOOD: "Image exhibits motion blur in subject. Apply directional deconvolution sharpening with edge-preserving Laplacian enhancement. Restore high-frequency details while avoiding halation artifacts."
 
-**🎯 RECIPE GUIDELINES:**
+**🎯 RECIPE GENERATION GUIDELINES:**
+
+⚠️ REMINDER: Follow LAW 3 (Intensity Matrix) for transformation rules:
+- ${renderMode.toUpperCase()} MODE + ${mode.toUpperCase()} INTENSITY
+- See LAW 3 section above for allowed/forbidden transformations
+
 - Each recipe represents a UNIQUE enhancement strategy combining 2-3 technical focuses
 - Available technical focuses: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
-- ${mode === 'subtle' || mode === 'subtil' ? 'SUBTLE mode: Gentle refinements (2 focuses)' : mode === 'intense' || mode === 'fort' ? 'INTENSE mode: Dramatic transformation (3+ focuses)' : 'BALANCED mode: Harmonious improvements (2-3 focuses)'}
-
-**🚨 CRITICAL: TRANSFORMATION PHILOSOPHY (${renderMode.toUpperCase()} MODE)**
-
-${renderMode === 'creative' ? `**CREATIVE MODE ACTIVATED** - You are AUTHORIZED to propose BOLD, TRANSFORMATIVE changes:
-
-✅ **ALLOWED TRANSFORMATIONS (Be Audacious):**
-- **CLOTHING/OUTFIT**: Transform wrinkled clothes → crisp professional attire, upgrade casual → formal, change colors/patterns
-- **POSTURE/BODY**: Correct slouched posture → confident upright stance, adjust body positioning dramatically
-- **BACKGROUND/ENVIRONMENT**: Replace cluttered backgrounds → professional studio/outdoor scenes, completely change setting/ambiance
-- **COMPOSITION**: Dramatically reframe, change camera angle, adjust subject positioning significantly
-- **SCENE TRANSFORMATION**: Change lighting atmosphere entirely (indoor→outdoor feel, day→evening mood, casual→professional vibe)
-
-**YOUR MISSION IN CREATIVE MODE:**
-- Analyze what could be DRAMATICALLY IMPROVED (not just technically corrected)
-- Propose VISIBLE, OBVIOUS transformations that create "WOW" impact
-- Think like a professional photographer/stylist: "What would make this image MAGAZINE-WORTHY?"
-- In coherentPrompt, use BOLD language: "TRANSFORM", "REPLACE", "COMPLETELY CHANGE", "DRAMATICALLY ENHANCE"
-- Don't be timid - the user WANTS significant visual transformation
-
-**EXAMPLE Creative Recipe Focus:**
-- "Transform casual wrinkled T-shirt into tailored blazer, correct posture to confident stance, replace messy room with professional studio backdrop"` : `**FAITHFUL MODE ACTIVATED** - You MUST LIMIT to TECHNICAL improvements only:
-
-✅ **ALLOWED ADJUSTMENTS (Technical Only):**
-- **LIGHTING**: Exposure correction, shadow softening, highlight recovery, color temperature
-- **COLOR**: White balance, saturation adjustment, color grading, tone mapping
-- **SHARPNESS**: Detail enhancement, noise reduction, clarity improvement
-- **TEXTURE**: Skin texture refinement (without changing identity), material rendering
-- **COMPOSITION**: Minor framing adjustments, subtle vignette, depth-of-field enhancement
-
-🚫 **STRICTLY FORBIDDEN (Preserve Original):**
-- **CLOTHING/OUTFIT**: NEVER suggest changing clothes, upgrading attire, or transforming wardrobe
-- **POSTURE/BODY**: NEVER suggest correcting posture, changing body position, or adjusting stance
-- **BACKGROUND/ENVIRONMENT**: NEVER suggest replacing backgrounds or changing scene setting (only subtle blur/defocus allowed)
-- **GEOMETRIC CHANGES**: NEVER suggest angle changes, reframing, or repositioning subject
-- **IDENTITY CHANGES**: NEVER suggest makeup application, hairstyle changes, or physical attribute modifications
-
-**YOUR MISSION IN FAITHFUL MODE:**
-- Analyze ONLY technical aspects: lighting, color, sharpness, noise
-- Propose SUBTLE, INVISIBLE corrections that enhance without transforming
-- Think like a photo lab technician: "How to reveal the image's natural quality?"
-- In coherentPrompt, use PHYSICS-BASED CONSERVATIVE language: "Preserve high-frequency texture", "Optimize shadow fall-off", "Calibrate color temperature", "Apply ambient occlusion", "Maintain melanin distribution"
-- Stay within technical boundaries - preserve the original scene authenticity
-
-**EXAMPLE Faithful Recipe Focus (PHYSICS-BASED):**
-- "Optimize soft shadow fall-off (inverse square law) with 5500K color temperature. Preserve high-frequency skin texture (pores, dermal micro-relief). CIE Lab color adjustment limited to +300K warmth maximum."`}
+- ${mode === 'subtle' || mode === 'subtil' ? 'SUBTLE: Gentle refinements (2 focuses)' : mode === 'intense' || mode === 'fort' ? 'INTENSE: Dramatic transformation (3+ focuses)' : 'BALANCED: Harmonious improvements (2-3 focuses)'}
 
 **RECIPE NAMING RULES:**
 - Each recipe name MUST be CREATIVE and DESCRIPTIVE (not generic like "Recette 1")
@@ -1346,9 +1483,10 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
 
 **IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
 
-    console.log('[AI] Calling Gemini 2.0 Flash API (replacing Replicate Llama)...');
+    console.log('[AI] 🧠 Calling Gemini 2.0 Flash with GOLDEN MASTER PROMPT (5 Universal Laws)...');
 
     // ✅ MIGRATED TO GEMINI: Fast analysis with NO cold start (<2s vs 40-120s)
+    // 🧠 GOLDEN MASTER ACTIVATION: Pass complete prompt with 5 Universal Laws
     const { callGeminiVisionForAnalysis } = await import('../_shared/aiClient.ts');
     const aiResponseText = await callGeminiVisionForAnalysis(
       imageBase64,
@@ -1356,7 +1494,8 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
       subCategory,
       mode || 'balanced',
       userLanguage,
-      derivatives // 🎯 BUG FIX #4: Pass derivatives for contextual strategies
+      derivatives, // 🎯 BUG FIX #4: Pass derivatives for contextual strategies
+      prompt // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws
     );
 
     console.log('[AI] Gemini response received in <2s, parsing JSON...');

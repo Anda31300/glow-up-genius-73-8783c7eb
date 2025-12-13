@@ -232,7 +232,8 @@ export async function callGeminiVisionForAnalysis(
   subCategory: string,
   mode: string,
   userLanguage: string = 'fr',
-  derivatives?: string[] // 🎯 BUG FIX #4: Add derivatives for contextual strategies
+  derivatives?: string[], // 🎯 BUG FIX #4: Add derivatives for contextual strategies
+  customSystemPrompt?: string // 🧠 GOLDEN MASTER: Custom system prompt with 5 Universal Laws
 ): Promise<string> {
   const apiKey = Deno.env.get('GOOGLE_API_KEY');
   if (!apiKey) {
@@ -328,7 +329,8 @@ export async function callGeminiVisionForAnalysis(
     ? 'INTENSE mode: Dramatic transformation (3+ focuses)'
     : 'BALANCED mode: Harmonious improvements (2-3 focuses)';
 
-  const systemInstruction = `You are an expert image quality assessor and enhancement strategist. Analyze images and provide:
+  // 🧠 GOLDEN MASTER: Use custom system prompt if provided, otherwise fallback to default
+  const systemInstruction = customSystemPrompt || `You are an expert image quality assessor and enhancement strategist. Analyze images and provide:
 1. Scores on 4 dimensions (0-10 scale, 0.5 increments)
 2. Brief explanation and quick advice
 3. 4 creative recipe strategies with unique names and descriptions
@@ -365,7 +367,11 @@ Return ONLY valid JSON matching the example structure. NO markdown, NO explanati
     : `\n🎯 **USE CONTEXT: ${derivativeContext}**\nUser wants to optimize this image for "${derivativeContext}".\nYour 4 recipes MUST be adapted to this specific context.\nAdaptation examples:\n- "LinkedIn/Professional" → Professional value, credibility, seriousness\n- "Dating Apps" → Attractiveness, warmth, accessibility\n- "Instagram/Social" → Trendy aesthetics, visual impact\n- "Vacation/Travel" → Relaxed ambiance, warm memories\nAdjust your recipes accordingly to maximize impact for "${derivativeContext}".`
   ) : '';
 
-  const userPrompt = `Analyze this ${category}/${subCategory} image and provide:
+  // 🧠 GOLDEN MASTER: If custom system prompt provided, use minimal user prompt
+  // (all instructions are in systemInstruction). Otherwise use detailed prompt.
+  const userPrompt = customSystemPrompt
+    ? `Analyze this ${category}/${subCategory} image.${derivativeContext ? ` Context: ${derivativeContext}` : ''}`
+    : `Analyze this ${category}/${subCategory} image and provide:
 
 **SCORES (0-10, use 0.5 increments):**
 1. theme_relevance: Match with "${subCategory}" focus
