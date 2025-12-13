@@ -948,6 +948,7 @@ const Upload = () => {
                   <Button
                     onClick={() => navigate(`/enhance/${result.historyId}`, {
                       state: {
+                        historyId: result.historyId, // 🔧 FIX: Pass historyId so Enhance.tsx can match navigation state
                         originalImageUrl: originalImageUrl || imageData,
                         category: category,
                         subCategory: subCategory,
@@ -1147,6 +1148,7 @@ const Upload = () => {
                     <Button
                       onClick={() => navigate(`/enhance/${result.historyId}`, {
                         state: {
+                          historyId: result.historyId, // 🔧 FIX: Pass historyId so Enhance.tsx can match navigation state
                           originalImageUrl: originalImageUrl || imageData,
                           category: category,
                           subCategory: subCategory,
