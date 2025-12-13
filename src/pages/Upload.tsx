@@ -965,14 +965,15 @@ const Upload = () => {
 
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
-            {console.log('[Upload] 🎨 RENDERING MINIMAL RESULT PAGE - historyId:', result?.historyId)}
+            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #1: Card + Button')}
 
-            {/* 🚨 VERSION ULTRA-MINIMALE POUR DEBUG - PAS DE COMPOSANTS EXTERNES */}
-            <div style={{ background: '#22c55e', color: 'white', padding: '32px', borderRadius: '12px', textAlign: 'center' }}>
-              <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '16px' }}>✅ Analyse Terminée!</h2>
-              <p style={{ fontSize: '20px', marginBottom: '8px' }}>Score: {String(result?.final_score ?? result?.score ?? 0)}</p>
-              <p style={{ fontSize: '14px', marginBottom: '16px' }}>History ID: {String(result?.historyId ?? 'N/A')}</p>
-              <button
+            {/* 🧪 TEST #1: Card + Button (composants de base) */}
+            <Card className="p-6">
+              <h2 className="text-2xl font-bold mb-4 text-center">✅ Analyse Terminée!</h2>
+              <p className="text-xl mb-2 text-center">Score: {String(result?.final_score ?? result?.score ?? 0)}</p>
+              <p className="text-sm mb-4 text-center text-muted-foreground">History ID: {String(result?.historyId ?? 'N/A')}</p>
+
+              <Button
                 onClick={() => {
                   console.log('[Upload] 🚀 Navigating to enhance...');
                   navigate('/enhance/' + result.historyId, {
@@ -992,18 +993,21 @@ const Upload = () => {
                     }
                   });
                 }}
-                style={{ background: 'white', color: '#16a34a', fontWeight: 'bold', padding: '12px 24px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontSize: '16px' }}
+                className="w-full"
+                size="lg"
               >
                 🚀 Générer les Améliorations
-              </button>
-            </div>
+              </Button>
+            </Card>
 
-            <button
+            <Button
               onClick={handleReset}
-              style={{ width: '100%', padding: '12px', background: '#f3f4f6', border: '1px solid #d1d5db', borderRadius: '8px', cursor: 'pointer' }}
+              variant="outline"
+              className="w-full"
+              size="lg"
             >
               Analyser une autre image
-            </button>
+            </Button>
           </div>
         )}
       </main>
