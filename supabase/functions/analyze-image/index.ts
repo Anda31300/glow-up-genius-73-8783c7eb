@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRenderIntensityWeights } from "../_shared/renderIntensityMatrix.ts";
+import { validateGeminiRecipes } from "../_shared/types/gemini.ts";
 
 // ========================================
 // CORS HEADERS (PRIORITY)
@@ -1271,6 +1272,20 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
     // Ensure frontend ALWAYS receives valid strategies from Gemini
     const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, calculatedIntensityMode, calculatedRenderMode);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
+
+    // 🎯 PHASE 1.2: RUNTIME VALIDATION - Validate Gemini data integrity
+    try {
+      console.log('[Validation] 🔍 Validating Gemini recipes for critical fields...');
+      const validatedStrategies = validateGeminiRecipes(finalStrategies);
+      console.log('[Validation] ✅ All strategies validated successfully');
+
+      // Replace with validated (coherentPrompt and strength_multiplier guaranteed)
+      finalStrategies.splice(0, finalStrategies.length, ...validatedStrategies);
+    } catch (validationError) {
+      console.error('[Validation] ⚠️ Gemini recipe validation failed:', validationError);
+      // Continue with unvalidated (recovery was attempted in validateGeminiRecipes)
+    }
+
     console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, 'renderMode:', calculatedRenderMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
     console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies labels:', finalStrategies.map(s => s.label).join(', '));

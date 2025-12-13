@@ -270,6 +270,25 @@ export const EnhancementFlow = ({
       if (adviceCombinations && adviceCombinations.length > 0) {
         console.log('[EnhancementFlow] ✅ Using strategies from analyze-image (Gemini contextualized recipes)');
         const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => {
+          // 🎯 PHASE 1.3: DEFENSIVE VALIDATION - Ensure critical Gemini data present
+          if (!combo.coherentPrompt || combo.coherentPrompt.length < 20) {
+            console.error(`❌ [EnhancementFlow] Strategy ${idx + 1} missing or invalid coherentPrompt!`, {
+              hasField: !!combo.coherentPrompt,
+              length: combo.coherentPrompt?.length || 0,
+              preview: combo.coherentPrompt?.substring(0, 50) || 'NONE'
+            });
+
+            // Fallback: Use description or generic
+            combo.coherentPrompt = combo.description ||
+              `Améliorer la qualité globale de l'image en optimisant les aspects techniques et esthétiques (stratégie ${idx + 1})`;
+
+            console.warn(`⚠️ [EnhancementFlow] Using fallback coherentPrompt for strategy ${idx + 1}`);
+          }
+
+          if (!combo.parameters?.strength_multiplier && !combo.strength_multiplier) {
+            console.error(`❌ [EnhancementFlow] Strategy ${idx + 1} missing strength_multiplier! Will default to 1.0`);
+          }
+
           const mapped = {
             strategyIndex: idx + 1,
             name: combo.name || combo.label || `Recette ${idx + 1}`, // ✅ PRIMARY: strategy.name
