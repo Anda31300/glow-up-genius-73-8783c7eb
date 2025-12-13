@@ -1,9 +1,9 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.0.0 - Universal Matrix
+**Version**: Golden Master v2.1.0 - 5 Universal Laws Edition
 **Date**: 2025-12-13
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready
+**Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
@@ -68,6 +68,348 @@
 - Remplacement par `getModeIntensityConfig()` dans analyze-image
 - Organic Vocabulary catégoriel → Physics Boosters distance-based
 - Nouveau champ: `staging_suggestions` dans l'output Gemini
+
+---
+
+## ⚖️ LES 5 LOIS UNIVERSELLES DU RÉALISME (v2.1.0)
+
+**Localisation**: `supabase/functions/analyze-image/index.ts` (lignes 854-1050)
+
+Les 5 Lois Universelles constituent le **Golden Master Prompt** - l'ensemble d'instructions qui gouverne le comportement de Gemini. Ces lois sont injectées dans Gemini via le paramètre `customSystemPrompt` de `callGeminiVisionForAnalysis()`.
+
+### 🌍 LOI 1: THE LAW OF SPACE (Zoom Guard - Distance Physics)
+
+**Principe**: Adapter la densité de texture à la distance de visualisation.
+
+**Détection du Framing** (`detected_framing`):
+- `EXTREME_CLOSEUP`: Yeux/Bouche uniquement, ultra-serré sur features faciales
+- `CLOSEUP`: Tête et épaules, classic headshot
+- `MEDIUM_SHOT`: Taille vers le haut, haut du corps visible
+- `FULL_BODY`: Corps entier de la tête aux pieds
+- `LONG_SHOT`: Sujet distant, contexte environnemental dominant
+
+**Règles d'Injection dans coherentPrompt**:
+
+| Framing | Vocabulaire REQUIS | Vocabulaire INTERDIT |
+|---------|-------------------|---------------------|
+| CLOSEUP/EXTREME_CLOSEUP | "High-frequency skin texture (pores, dermal micro-relief)", "Subsurface scattering (SSS)", "Vellus hair preservation", "Zone-specific pore variance" | "Smooth skin", "Perfect surface", "Flawless", "Airbrushed" |
+| MEDIUM_SHOT | "Natural detail preservation", "Optical clarity", "Material-correct light response" | Extreme macro detail |
+| FULL_BODY/LONG_SHOT | "High optical resolution", "Sharp edges", "Global contrast", "Structural clarity" | "Pores", "Fine skin texture", "Subsurface scattering detail" |
+
+---
+
+### 🧬 LOI 2: THE LAW OF MATTER (Organic Physics - NO Marketing Buzzwords)
+
+**Principe**: Utiliser exclusivement des termes de PHYSIQUE, jamais de marketing.
+
+**Tableau de Conversion**:
+
+| ❌ Marketing (INTERDIT) | ✅ Physics (REQUIS) |
+|------------------------|---------------------|
+| "smooth skin" | "Subsurface scattering (SSS)" |
+| "even skin tone" | "Natural melanin distribution preservation" |
+| "skin detail" | "High-frequency biological texture" |
+| "eye enhancement" | "Defined limbal rings (iris edge)" |
+| "natural look" | "Vellus hair preservation" |
+| "shiny" | "Specular highlight distribution (Fresnel coefficient)" |
+| "good lighting" | "Soft shadow fall-off (inverse square law)" |
+| "depth" | "Ambient occlusion enhancement" |
+| "bright" | "Global illumination simulation" |
+| "natural light" | "5500K color temperature (daylight neutral)" |
+| "color boost" | "CIE Lab perceptual color adjustment" |
+| "white balance" | "Chromatic adaptation to D65 illuminant" |
+| "vibrant colors" | "Luminance-preserving saturation" |
+| "warm tones" | "Color temperature shift limited to ±300K" |
+| "sharp" | "High-pass filter sharpening (radius 1.0px)" |
+| "clear" | "Laplacian edge enhancement" |
+| "contrast boost" | "CLAHE algorithm (local contrast)" |
+| "detail enhancement" | "Deconvolution sharpening" |
+
+---
+
+### ⚡ LOI 3: THE LAW OF INTENSITY (Decision Matrix - Faithful vs Creative)
+
+**Principe**: Respecter strictement la matrice Mode × Intensity choisie par l'utilisateur.
+
+**FAITHFUL MODE** (Gardien de la Structure):
+```
+╔══════════════════════════════════════════════════════════════╗
+║ FAITHFUL MODE - LOCK GEOMETRY & STRUCTURE                    ║
+╚══════════════════════════════════════════════════════════════╝
+
+🔒 STRICT PRESERVATION RULES:
+- subtle:   0.35 (Nettoyage Invisible - 65% pixels préservés)
+- balanced: 0.45 (Sublimation Studio - 55% pixels préservés)
+- intense:  0.50 (Restauration Haute Fidélité - 50% pixels - MAX SÉCURITÉ)
+
+allowGeometryCorrection: FALSE
+allowStaging: FALSE
+allowBackgroundReplace: FALSE (sauf si subCategory = "Background")
+
+✅ AUTORISÉ: Lighting, Color, Sharpness, Texture optimization
+🚫 INTERDIT: "Transform clothing", "Correct posture", "Replace background"
+
+✅ Injection obligatoire dans coherentPrompt:
+"Strict biometric/structural fidelity. Do NOT change geometry/pose/shape."
+```
+
+**CREATIVE MODE** (Directeur Artistique):
+```
+╔══════════════════════════════════════════════════════════════╗
+║ CREATIVE MODE - UNLOCK ARTISTIC TRANSFORMATION               ║
+╚══════════════════════════════════════════════════════════════╝
+
+🎨 TRANSFORMATION AUTHORIZATION:
+- subtle:   0.55 (Cosmetic improvements, glow authorized)
+- balanced: 0.65 (Style upgrade, professional polish)
+- intense:  0.85 (DÉVERROUILLAGE TOTAL - Staging + Geometry)
+
+allowGeometryCorrection: TRUE (intense only)
+allowStaging: TRUE (intense only)
+allowBackgroundReplace: TRUE
+
+✅ AUTORISÉ (Intense):
+- "TRANSFORM wrinkled casual t-shirt into crisp tailored blazer"
+- "CORRECT slouched posture: straighten spine, shoulders back"
+- "REPLACE cluttered background with professional studio"
+- "ADD suggested contextual elements"
+
+⚠️ TOUJOURS PRÉSERVER:
+- FACIAL IDENTITY: Ne pas changer forme du visage, structure osseuse
+- NATURAL MELANIN: Préserver teint authentique exactement
+```
+
+---
+
+### 👥 LOI 4: THE LAW OF GROUP (Safety - Multi-Subject Protection)
+
+**Principe**: Protection renforcée pour photos multi-sujets (couples, groupes, familles).
+
+**Trigger**: `category.includes('Couple')` OR `category.includes('Group')` OR `subject_count > 1`
+
+**Injections OBLIGATOIRES dans coherentPrompt**:
+```
+- "Maintain anatomic consistency across all subjects"
+- "Preserve focus plane equality (all faces sharp if originally sharp)"
+- "No distortions or anatomical anomalies"
+- "Equal preservation of all subject identities"
+- "Balanced enhancement (no favoritism toward one subject)"
+```
+
+**Negative Prompts (Anatomical Safety)**:
+```
+'fused bodies', 'merged limbs', 'extra hands', 'mutated anatomy',
+'distorted faces in background', 'cloned people', 'glued faces',
+'merged identities', 'swapped features', 'extra people', 'floating limbs'
+```
+
+**Aperture Override**: `f/5.6` (extended depth of field) vs `f/1.8` pour single subject
+
+---
+
+### 📡 LOI 5: THE LAW OF TRUTH (Data Passthrough - The Critical Field)
+
+**Principe**: Le champ `coherentPrompt` est le SEUL vecteur de transmission vers le générateur d'image.
+
+**Data Flow**:
+```
+1. Gemini analyse l'image (20-30 secondes d'intelligence visuelle)
+   ↓
+2. Gemini écrit dans plusieurs champs:
+   - "description" → User sees (in French/English)
+   - "technical_focus" → System routing
+   - "coherentPrompt" → **GENERATOR READS** (English only)
+   ↓
+3. Nano Banana reçoit UNIQUEMENT le champ "coherentPrompt"
+   ↓
+4. Si coherentPrompt est générique/vide → TOUTE l'intelligence visuelle est PERDUE
+```
+
+**Structure OBLIGATOIRE du coherentPrompt** (100-250 caractères minimum):
+```
+[Subject State Description] + [Visual Defects Detected] + [Physics-Based Corrections (LAW 2)]
++ [Distance-Appropriate Vocabulary (LAW 1)] + [Intensity-Appropriate Transformations (LAW 3)]
++ [Preservation Rules]
+```
+
+**Exemple Complet**:
+```
+"Portrait of man wearing wrinkled casual t-shirt, slouched posture.
+Image exhibits motion blur, faded colors, underexposed by 1 stop.
+Apply deconvolution sharpening, CIE Lab saturation +15%, exposure recovery +1 EV.
+Preserve high-frequency skin texture (closeup detected).
+Transform t-shirt into blazer (Creative Intense authorized).
+Preserve natural melanin distribution, facial identity exactly."
+```
+
+**❌ INTERDIT (Data Loss)**:
+- Mettre les détails physiques UNIQUEMENT dans "description" (le générateur ne les voit pas)
+- Écrire "Enhance this image" (perte totale d'intelligence)
+- coherentPrompt < 50 caractères (insuffisant)
+
+---
+
+## 🔌 GOLDEN MASTER PROMPT INJECTION (v2.1.0)
+
+### Architecture d'Injection de Dépendance
+
+**Problème résolu**: Le Golden Master Prompt (5 Lois) était construit dans `analyze-image` mais n'était JAMAIS envoyé à Gemini car `aiClient.ts` utilisait son propre prompt par défaut.
+
+**Solution implémentée**: Injection de Dépendance via paramètre optionnel.
+
+### Modification de `_shared/aiClient.ts`
+
+**Signature mise à jour** (ligne 229-237):
+```typescript
+export async function callGeminiVisionForAnalysis(
+  imageBase64: string,
+  category: string,
+  subCategory: string,
+  mode: string,
+  userLanguage: string = 'fr',
+  derivatives?: string[],
+  customSystemPrompt?: string // 🧠 GOLDEN MASTER: Custom system prompt with 5 Universal Laws
+): Promise<string>
+```
+
+**Logique interne** (ligne 332-341):
+```typescript
+// 🧠 GOLDEN MASTER: Use custom system prompt if provided, otherwise fallback to default
+const systemInstruction = customSystemPrompt || `You are an expert image quality assessor...`;
+
+// 🧠 GOLDEN MASTER: If custom system prompt provided, use minimal user prompt
+const userPrompt = customSystemPrompt
+  ? `Analyze this ${category}/${subCategory} image.${derivativeContext ? ` Context: ${derivativeContext}` : ''}`
+  : `Analyze this ${category}/${subCategory} image and provide:...`;
+```
+
+### Connexion dans `analyze-image/index.ts`
+
+**Construction du Golden Master Prompt** (ligne 854):
+```typescript
+const prompt = `══════════════════════════════════════════════════════════════════════════════
+🎯 1. YOUR IDENTITY & MISSION
+══════════════════════════════════════════════════════════════════════════════
+
+You are "GLOW UP GENIUS", the world's most advanced AI Art Director.
+
+Your mission: Analyze an image and generate ${recipeComplexity} transformation recipes
+that strictly follow the **5 UNIVERSAL LAWS OF REALISM**.
+
+══════════════════════════════════════════════════════════════════════════════
+⚖️ 2. THE 5 UNIVERSAL LAWS (Your Rulebook - Apply in coherentPrompt)
+══════════════════════════════════════════════════════════════════════════════
+
+🌍 **LAW 1: THE LAW OF SPACE**...
+🧬 **LAW 2: THE LAW OF MATTER**...
+⚡ **LAW 3: THE LAW OF INTENSITY**...
+👥 **LAW 4: THE LAW OF GROUP**...
+📡 **LAW 5: THE LAW OF TRUTH**...
+`;
+```
+
+**Appel avec injection** (ligne 1491-1499):
+```typescript
+const { callGeminiVisionForAnalysis } = await import('../_shared/aiClient.ts');
+const aiResponseText = await callGeminiVisionForAnalysis(
+  imageBase64,
+  category,
+  subCategory,
+  mode || 'balanced',
+  userLanguage,
+  derivatives,
+  prompt // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws
+);
+```
+
+### Résultat de l'Injection
+
+Gemini reçoit maintenant:
+- ✅ Le Zoom Guard (LAW 1) - Adaptation texture/distance
+- ✅ La Beauty Science (LAW 2) - Vocabulaire physique
+- ✅ La Matrice d'Intensité (LAW 3) - Mode × Intensity rules
+- ✅ La Protection Multi-Sujets (LAW 4) - Anatomical safety
+- ✅ Le format JSON strict avec `coherentPrompt` obligatoire (LAW 5)
+
+---
+
+## 🧠 SMART-RESCUE PATTERN (v2.1.0)
+
+### Principe: Extraction de l'Intelligence Gemini
+
+**Localisation**: `supabase/functions/analyze-image/index.ts` → `normalizeStrategies()` (ligne 411-463)
+
+**Problème**: Parfois Gemini génère des recipes sans `coherentPrompt` explicite, mais l'intelligence est présente dans d'autres champs.
+
+**Solution**: Le Smart-Rescue Pattern extrait l'intelligence de Gemini depuis tous les champs disponibles.
+
+### Algorithme de Récupération
+
+```typescript
+// 🧠 SMART-RESCUE: Extract Gemini's intelligence from other fields
+if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 10) {
+  console.log(`[Smart-Rescue] 🧠 Extracting intelligence from Gemini metadata`);
+
+  // 1. RÉCUPÉRER LA VISION CRÉATIVE (Le "QUOI")
+  const visualVision = normalized.description ||
+                      normalized.rationale ||
+                      normalized.improvementApproach ||
+                      "";
+
+  // 2. RÉCUPÉRER LES DÉTAILS TECHNIQUES (Le "COMMENT")
+  const technicalDetails = normalized.parameters?.specific_directives ||
+                          normalized.parameters?.primary_focus ||
+                          normalized.parameters?.secondary_focus ||
+                          "";
+
+  // 3. RÉCUPÉRER LE FOCUS TECHNIQUE (technical_focus array)
+  const technicalFocusText = normalized.parameters?.technical_focus?.length > 0
+    ? `Focus: ${normalized.parameters.technical_focus.join(", ")}`
+    : "";
+
+  // 4. FUSIONNER L'INTELLIGENCE
+  const intelligenceParts: string[] = [];
+  if (visualVision.length > 5) intelligenceParts.push(visualVision);
+  if (technicalDetails.length > 5) intelligenceParts.push(technicalDetails);
+  if (technicalFocusText) intelligenceParts.push(technicalFocusText);
+
+  if (intelligenceParts.length > 0) {
+    normalized.coherentPrompt = intelligenceParts.join(". ");
+    console.log(`[Smart-Rescue] ✅ Extracted ${intelligenceParts.length} intelligence fragments`);
+  } else {
+    // Cas extrême: AUCUNE intelligence trouvée
+    normalized.coherentPrompt = `${normalized.name}. Professional quality enhancement.`;
+  }
+
+  // 5. AJOUTER LES BOOSTERS UNIVERSELS
+  normalized.coherentPrompt += " High resolution, photorealistic, 8k.";
+}
+```
+
+### Sources d'Intelligence (Ordre de Priorité)
+
+| Priorité | Champ Source | Type d'Information |
+|----------|--------------|-------------------|
+| 1 | `coherentPrompt` | Direct (préféré) |
+| 2 | `description` | Vision créative |
+| 3 | `rationale` | Justification technique |
+| 4 | `improvementApproach` | Stratégie d'amélioration |
+| 5 | `parameters.specific_directives` | Détails techniques |
+| 6 | `parameters.technical_focus` | Focus array |
+
+### Logging Diagnostic
+
+```typescript
+console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
+  name: normalized.name,
+  descriptionPreview: normalized.description.substring(0, 50) + '...',
+  hasCoherentPrompt: !!normalized.coherentPrompt,
+  coherentPromptLength: normalized.coherentPrompt?.length || 0,
+  coherentPromptSource: normalized.coherentPrompt?.length < 50
+    ? '🛠️ SELF-HEALED'
+    : (recipe.coherentPrompt ? '✅ GEMINI' : '🛠️ SELF-HEALED')
+});
+```
 
 ---
 
@@ -1463,11 +1805,29 @@ Fix:
 
 **Single Source of Truth**: Principe où une donnée a UNE origine autoritaire. Ex: strength_multiplier calculé UNIQUEMENT dans analyze-image, jamais recalculé ailleurs.
 
+**5 Lois Universelles**: Ensemble de règles fondamentales gouvernant le comportement de Gemini pour garantir réalisme et préservation d'identité. Injectées via customSystemPrompt.
+
+**Golden Master Prompt**: Le prompt complet contenant les 5 Lois Universelles, construit dans `analyze-image/index.ts` et passé à Gemini via injection de dépendance.
+
+**Injection de Dépendance (customSystemPrompt)**: Pattern architectural où `analyze-image` construit le prompt et le passe à `aiClient.ts` via le 7ème paramètre de `callGeminiVisionForAnalysis()`.
+
+**Smart-Rescue Pattern**: Mécanisme de récupération d'intelligence Gemini quand `coherentPrompt` est manquant. Extrait les informations depuis `description`, `rationale`, `technical_focus` et autres champs.
+
+**LAW OF SPACE**: Règle d'adaptation du vocabulaire texture à la distance de visualisation (CLOSEUP → pores visibles, LONG_SHOT → pas de micro-détails).
+
+**LAW OF MATTER**: Règle imposant vocabulaire physique (ex: "Subsurface scattering") au lieu de marketing (ex: "smooth skin").
+
+**LAW OF INTENSITY**: Règle de respect strict de la matrice Mode × Intensity choisie par l'utilisateur.
+
+**LAW OF GROUP**: Règle de protection renforcée pour photos multi-sujets (anatomical safety, focus plane equality).
+
+**LAW OF TRUTH**: Règle établissant `coherentPrompt` comme seul vecteur de transmission vers le générateur d'image.
+
 ---
 
 ## 8. CONCLUSIONS
 
-**Glow Up Genius Golden Master** est un système d'amélioration d'image piloté par IA avec architecture neuronale distribuée atteignant niveau production.
+**Glow Up Genius Golden Master v2.1.0** est un système d'amélioration d'image piloté par IA avec architecture neuronale distribuée et **5 Lois Universelles du Réalisme**.
 
 **Forces**:
 - ✅ Data Integrity garantie (validation runtime multi-couches)
@@ -1475,30 +1835,64 @@ Fix:
 - ✅ Protection Universelle (Zoom Guard + Organic Vocabulary + Structural Lock)
 - ✅ Transparency User (strengthMetadata en temps réel)
 - ✅ Extensibilité (architecture modulaire, vocabulaire centralisé)
+- ✅ **NEW v2.1.0**: 5 Lois Universelles injectées via customSystemPrompt
+- ✅ **NEW v2.1.0**: Smart-Rescue Pattern pour récupération d'intelligence Gemini
 
 **Single Sources of Truth**:
-- Strength Multiplier: `analyze-image/index.ts` INTENSITY_STRENGTH_MAP
+- **5 Universal Laws**: `analyze-image/index.ts` ligne 854-1050 (Golden Master Prompt)
+- **Prompt Injection**: `aiClient.ts` paramètre `customSystemPrompt` ligne 236
+- Strength Multiplier: `universalMatrix.ts` getModeIntensityConfig()
 - Zoom Guard Logic: `promptGenerator.ts` calculateZoomRisk()
 - Organic Vocabulary: `organicVocabulary.ts` ORGANIC_VOCABULARY
 - Data Contracts: `types/gemini.ts` + `types/api.ts`
+
+**5 Lois Universelles du Réalisme**:
+1. 🌍 **LAW OF SPACE** - Adapter texture à distance (Zoom Guard)
+2. 🧬 **LAW OF MATTER** - Vocabulaire physique, pas marketing
+3. ⚡ **LAW OF INTENSITY** - Matrice Mode × Intensity stricte
+4. 👥 **LAW OF GROUP** - Protection multi-sujets
+5. 📡 **LAW OF TRUTH** - coherentPrompt = seul vecteur vers générateur
 
 **Critical Principles**:
 1. **coherentPrompt is SACRED** - NEVER replace, only append context
 2. **Caps are ABSOLUTE** - Math.min() enforces, user choice overridden if needed
 3. **Data Passthrough Strict** - Zero fallback in UI, preserve ALL fields
 4. **Scientific Accuracy** - Use physics terms, not marketing fluff
+5. **Injection de Dépendance** - Golden Master Prompt passé via customSystemPrompt
+
+**Architecture d'Injection** (v2.1.0):
+```
+analyze-image/index.ts (ligne 854)
+    ↓ Construit Golden Master Prompt (5 Lois)
+    ↓
+callGeminiVisionForAnalysis(..., prompt)
+    ↓ 7ème paramètre = customSystemPrompt
+    ↓
+aiClient.ts (ligne 332)
+    ↓ systemInstruction = customSystemPrompt || default
+    ↓
+Gemini 2.0 Flash
+    ↓ Reçoit les 5 Lois Universelles
+    ↓
+coherentPrompt généré avec vocabulaire physique
+```
 
 **Monitoring**:
 - coherentPrompt preservation: Target >99%
 - Zoom Guard activation: Expected 10-20%
 - Score improvement: Target +0.10 to +0.25
 - Validation failures: Target <1%
+- Smart-Rescue activations: Target <5% (coherentPrompt devrait venir de Gemini directement)
 
 Ce document sert de **Context Loader** pour toute future session. En le lisant, n'importe quelle IA comprend instantanément la totalité du système sans parser le code.
 
 ---
 
-**Version**: 1.0.0
-**Auteur**: Claude Code (Sonnet 4.5)
+**Version**: 2.1.0 (5 Universal Laws Edition)
+**Auteur**: Claude Code (Opus 4.5)
 **Date**: 2025-12-13
-**Statut**: ✅ Production-Ready
+**Changelog**:
+- v2.1.0: Ajout des 5 Lois Universelles, Injection de Dépendance, Smart-Rescue Pattern
+- v2.0.0: Universal Matrix Consolidation
+- v1.0.0: Initial Production Release
+**Statut**: ✅ Production-Ready (Injection Active)

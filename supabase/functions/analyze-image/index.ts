@@ -715,6 +715,18 @@ serve(async (req) => {
     const imageHash = await computeImageHash(imageBase64);
     console.log('[Cache] Image hash:', imageHash.substring(0, 16) + '...');
 
+    // ========================================
+    // 🔄 GOLDEN MASTER v2.1.0 - FORCE REFRESH
+    // ========================================
+    // Set to TRUE to bypass cache and force new analysis with Golden Master Prompt
+    // Set to FALSE once Golden Master is validated in production
+    const FORCE_REFRESH_GOLDEN_MASTER = true;
+
+    if (FORCE_REFRESH_GOLDEN_MASTER) {
+      console.log('🔄 [CACHE BYPASSED] Forcing new analysis with GOLDEN MASTER PROMPT (5 Universal Laws)');
+      console.log('🔄 [CACHE BYPASSED] To re-enable cache, set FORCE_REFRESH_GOLDEN_MASTER = false');
+    }
+
     // Check cache
     const { data: cachedAnalysis } = await supabase
       .from('image_analysis_cache')
@@ -726,8 +738,8 @@ serve(async (req) => {
       .eq('iteration_count', iterationCount || 0)
       .maybeSingle();
 
-    // Validate cache completeness
-    if (cachedAnalysis) {
+    // Validate cache completeness (BYPASSED if FORCE_REFRESH_GOLDEN_MASTER = true)
+    if (cachedAnalysis && !FORCE_REFRESH_GOLDEN_MASTER) {
       const hasComplete4Factors =
         cachedAnalysis.theme_relevance !== null &&
         cachedAnalysis.technical_quality !== null &&
@@ -1483,7 +1495,13 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
 
 **IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
 
+    // ========================================
+    // 🧠 GOLDEN MASTER v2.1.0 - PROMPT VERIFICATION
+    // ========================================
     console.log('[AI] 🧠 Calling Gemini 2.0 Flash with GOLDEN MASTER PROMPT (5 Universal Laws)...');
+    console.log('[AI] 🧠 PROMPT LENGTH:', prompt.length, 'characters');
+    console.log('[AI] 🧠 PROMPT CONTAINS 5 UNIVERSAL LAWS:', prompt.includes('5 UNIVERSAL LAWS') ? '✅ YES' : '❌ NO');
+    console.log('[AI] 🧠 PROMPT PREVIEW (first 500 chars):', prompt.substring(0, 500).replace(/\n/g, ' '));
 
     // ✅ MIGRATED TO GEMINI: Fast analysis with NO cold start (<2s vs 40-120s)
     // 🧠 GOLDEN MASTER ACTIVATION: Pass complete prompt with 5 Universal Laws

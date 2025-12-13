@@ -240,6 +240,27 @@ export async function callGeminiVisionForAnalysis(
     throw new Error('GOOGLE_API_KEY not configured');
   }
 
+  // ========================================
+  // 🧠 GOLDEN MASTER v2.1.0 - PROOF OF PASSAGE
+  // ========================================
+  console.log('🧠 [aiClient] callGeminiVisionForAnalysis CALLED');
+  console.log('🧠 [aiClient] Received System Prompt length:', customSystemPrompt?.length || 0);
+
+  if (customSystemPrompt && customSystemPrompt.includes('5 UNIVERSAL LAWS')) {
+    console.log('✅ [aiClient] GOLDEN MASTER PROMPT DETECTED (5 Universal Laws)');
+    console.log('✅ [aiClient] LAW 1 (SPACE):', customSystemPrompt.includes('LAW OF SPACE') ? 'PRESENT' : 'MISSING');
+    console.log('✅ [aiClient] LAW 2 (MATTER):', customSystemPrompt.includes('LAW OF MATTER') ? 'PRESENT' : 'MISSING');
+    console.log('✅ [aiClient] LAW 3 (INTENSITY):', customSystemPrompt.includes('LAW OF INTENSITY') ? 'PRESENT' : 'MISSING');
+    console.log('✅ [aiClient] LAW 4 (GROUP):', customSystemPrompt.includes('LAW OF GROUP') ? 'PRESENT' : 'MISSING');
+    console.log('✅ [aiClient] LAW 5 (TRUTH):', customSystemPrompt.includes('LAW OF TRUTH') ? 'PRESENT' : 'MISSING');
+  } else if (customSystemPrompt) {
+    console.warn('⚠️ [aiClient] Custom prompt received but NOT Golden Master format');
+    console.warn('⚠️ [aiClient] Prompt preview:', customSystemPrompt.substring(0, 200) + '...');
+  } else {
+    console.error('❌ [aiClient] WARNING: Running with DEFAULT prompt (Not Golden Master)');
+    console.error('❌ [aiClient] This means analyze-image did NOT pass the Golden Master Prompt');
+  }
+
   const cleanBase64 = imageBase64.includes('base64,')
     ? imageBase64.split('base64,')[1]
     : imageBase64;
