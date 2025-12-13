@@ -19,6 +19,7 @@
 
 import { getIntensityParameters, getIntensityMode } from './intensityMatrix.ts';
 import { translateToConversational, type TranslationContext } from './conversationalTranslator.ts';
+import { getOrganicVocabulary } from './organicVocabulary.ts';
 
 export interface PromptContext {
   category: string;
@@ -108,6 +109,34 @@ export function calculateZoomRisk(
   const isMultiSubject = category.toLowerCase().includes('couple') ||
                          category.toLowerCase().includes('group') ||
                          category.toLowerCase().includes('groupe');
+
+  // 🎯 PHASE 2.1: UNIVERSAL DISTANCE CAP - Apply even if target != face
+  // Protection against hallucination from extreme distance, regardless of target
+  const isDistantSource = source === 'FULL_BODY' || source === 'LONG_SHOT';
+  const isMediumSource = source === 'MEDIUM_SHOT';
+
+  // If distant source but target is NOT face/upper body → Apply universal low cap
+  if (isDistantSource && !isTargetFace && !isTargetUpperBody) {
+    return {
+      riskLevel: 'LOW',
+      strengthCap: 0.70, // Universal distance cap (prevent inventing fine details)
+      preservationInjection: `ℹ️ DISTANT SOURCE DETECTED - Preservation Mode Active
+
+🔍 SOURCE CONSTRAINT: Working from distant view
+• Preserve source structure and composition
+• Enhance clarity and sharpness WITHOUT inventing fine details
+• Work within existing pixel data - do NOT hallucinate texture
+• If detail is soft/blurry in source, keep it soft (authentic to source)
+
+⚠️ FORBIDDEN: Creating detailed texture where none exists in source`,
+      negativePrompts: [
+        'hallucinated details',
+        'invented texture',
+        'unrealistic sharpness',
+        'fake detail enhancement'
+      ]
+    };
+  }
 
   // ========================================
   // HIGH RISK: Distant shot → Close-up (RAW PHOTOGRAPHY RESTORATION)
@@ -504,6 +533,24 @@ export function generateContextualPrompt(context: PromptContext): string {
 
   // 🔬 3. GLOBAL QUALITY PHYSICS (Masterpiece Layer - Universal)
   sections.push(buildGlobalQualityPhysics(intensityMode));
+
+  // 🧬 3A. ORGANIC VOCABULARY - PHASE 2.4/2.5: Scientific terminology (LOI DE LA MATIÈRE)
+  const organicTexture = getOrganicVocabulary(category, 'texture');
+  const organicLighting = getOrganicVocabulary(category, 'lighting');
+  const organicCamera = getOrganicVocabulary(category, 'camera');
+
+  sections.push(`📸 SCIENTIFIC CAPTURE SPECIFICATIONS (Category: ${category}):
+
+🎥 CAMERA & OPTICS:
+${organicCamera}
+
+💡 LIGHTING PHYSICS:
+${organicLighting}
+
+🧬 TEXTURE & MATERIAL DETAIL:
+${organicTexture}
+
+⚠️ PRINCIPLE: Detail ≠ Noise. All texture must be physically accurate and category-appropriate.`);
 
   // 📸 3B. ZOOM GUARD PROTECTION (if zoom risk detected)
   if (zoomRisk.preservationInjection) {
