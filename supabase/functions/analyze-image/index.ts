@@ -627,6 +627,8 @@ function normalizeStrategies(
 // ========================================
 // MAIN HANDLER
 // ========================================
+const FUNCTION_VERSION = 'v2.1.0-SMART-RESCUE-PHYSICS'; // 🎯 Change this to verify deployment
+
 serve(async (req) => {
   // PRIORITY: Handle CORS preflight immediately
   if (req.method === 'OPTIONS') {
@@ -635,6 +637,7 @@ serve(async (req) => {
   }
 
   const startTime = Date.now();
+  console.log(`[Request] 🚀 FUNCTION VERSION: ${FUNCTION_VERSION}`);
   console.log('[Request] Starting analysis request');
 
   try {
@@ -1738,6 +1741,17 @@ DO NOT FORGET: coherentPrompt, coherentPrompt, coherentPrompt!`;
       strategies_count: finalStrategies.length,
       final_score: result.final_score,
       has_contextual_weights: !!weights
+    });
+
+    // 🚨🚨🚨 CRITICAL DIAGNOSTIC: Show FINAL coherentPrompt values being sent to frontend
+    console.log('[Response] 🚨🚨🚨 FINAL coherentPrompt DIAGNOSTIC (what frontend will receive):');
+    finalStrategies.forEach((strategy: any, idx: number) => {
+      console.log(`[Response] Strategy ${idx + 1} "${strategy.name || strategy.label}":`, {
+        hasCoherentPrompt: !!strategy.coherentPrompt,
+        coherentPromptLength: strategy.coherentPrompt?.length || 0,
+        coherentPromptPreview: strategy.coherentPrompt?.substring(0, 120) || '❌ MISSING',
+        isEnglish: strategy.coherentPrompt ? !(/[àéèêëïîôùûç]/i.test(strategy.coherentPrompt)) : false
+      });
     });
 
     return new Response(
