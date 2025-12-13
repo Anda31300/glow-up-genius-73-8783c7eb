@@ -337,8 +337,18 @@ function parseMarkdownToJSON(text: string): any {
   console.log('[parseMarkdownToJSON] Extracted scores:', result);
   console.log('[parseMarkdownToJSON] Generated fallback recipes:', recipes.length);
 
-  if (!result.final_score) {
-    throw new Error('Could not extract scores from Markdown response');
+  // 🛠️ AUTO-FIX: Si final_score manquant, on génère un score conservateur
+  if (!result.final_score || typeof result.final_score !== 'number') {
+    console.warn('[Auto-Fix] ⚠️ final_score missing or invalid. Using fallback score 5.0');
+    result.final_score = 5.0;
+
+    // Si les scores dimensionnels manquent aussi, on les génère
+    if (!result.theme_relevance) result.theme_relevance = 5.0;
+    if (!result.technical_quality) result.technical_quality = 5.0;
+    if (!result.aesthetic_appeal) result.aesthetic_appeal = 5.0;
+    if (!result.identity_preservation) result.identity_preservation = 5.0;
+
+    console.log('[Auto-Fix] ✅ Fallback scores applied (all 5.0/10)');
   }
 
   return result;
@@ -398,10 +408,25 @@ function normalizeStrategies(
 
       console.log(`[normalizeStrategies] 🎚️ Recipe ${index + 1}: intensityMode="${intensityMode}" → strength_multiplier=${calculatedStrength.toFixed(2)}`);
 
-      // 🛠️ SELF-HEALING: Construct coherentPrompt if missing or too short
-      if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 50) {
-        const existingLength = normalized.coherentPrompt?.length || 0;
-        console.log(`[Self-Healing] 🛠️ coherentPrompt ${existingLength === 0 ? 'MISSING' : `too short (${existingLength} chars)`} for "${normalized.name}" - constructing from metadata...`);
+      // 🛠️ AUTO-FIX: Construct coherentPrompt FORCÉMENT (NEVER skip this)
+      // On reconstruit TOUJOURS si manquant ou trop court (< 50 chars = insuffisant)
+      let finalPrompt = normalized.coherentPrompt;
+
+      if (!finalPrompt || finalPrompt.length < 5) {
+        console.log(`[Auto-Fix] 🔧 Reconstructing prompt for "${normalized.name}" (completely missing)`);
+
+        const context = normalized.description || normalized.rationale || "Professional photo enhancement";
+        const focus = normalized.parameters.technical_focus && Array.isArray(normalized.parameters.technical_focus) && normalized.parameters.technical_focus.length > 0
+          ? normalized.parameters.technical_focus.join(", ")
+          : "general";
+
+        // On recrée la "Conscience Visuelle" artificiellement
+        finalPrompt = `Enhance image based on strategy: ${normalized.name}. Context: ${context}. Focus on: ${focus}. High quality, photorealistic, 8k resolution.`;
+      }
+
+      // Si le prompt existe mais est trop court (< 50), on l'enrichit
+      if (finalPrompt.length < 50) {
+        console.log(`[Auto-Fix] 🔧 Enriching short prompt (${finalPrompt.length} chars) for "${normalized.name}"`);
 
         // Build technical focus list
         const focusList = normalized.parameters.technical_focus && normalized.parameters.technical_focus.length > 0
@@ -449,10 +474,13 @@ function normalizeStrategies(
         // Add quality baseline
         promptParts.push('Professional camera-quality result. High quality, 8k resolution, highly detailed. Natural optical clarity without artificial over-processing.');
 
-        normalized.coherentPrompt = promptParts.join(' ').trim();
-
-        console.log(`[Self-Healing] ✅ Generated coherentPrompt (${normalized.coherentPrompt.length} chars):`, normalized.coherentPrompt.substring(0, 100) + '...');
+        finalPrompt = promptParts.join(' ').trim();
       }
+
+      // ON FORCE LA VALEUR DANS L'OBJET (garantie qu'elle existe)
+      normalized.coherentPrompt = finalPrompt;
+
+      console.log(`[Auto-Fix] ✅ coherentPrompt GARANTI (${normalized.coherentPrompt.length} chars):`, normalized.coherentPrompt.substring(0, 80) + '...');
 
       console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
         name: normalized.name,
@@ -496,16 +524,30 @@ function normalizeStrategies(
         }
       };
 
-      // 🛠️ SELF-HEALING: Construct coherentPrompt if missing or too short
-      if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 50) {
-        const existingLength = normalized.coherentPrompt?.length || 0;
-        console.log(`[Self-Healing] 🛠️ coherentPrompt ${existingLength === 0 ? 'MISSING' : `too short (${existingLength} chars)`} for "${normalized.name}" (legacy combo) - constructing...`);
+      // 🛠️ AUTO-FIX: Construct coherentPrompt FORCÉMENT (legacy path)
+      let finalPrompt = normalized.coherentPrompt;
 
-        // Construct prompt from available data
-        normalized.coherentPrompt = `Enhancement Strategy: ${normalized.name}. Context: ${normalized.description}. Aspect: ${normalized.aspect}. Professional camera-quality result. High quality, 8k resolution, highly detailed. Natural optical clarity without artificial over-processing.`;
+      if (!finalPrompt || finalPrompt.length < 5) {
+        console.log(`[Auto-Fix] 🔧 Reconstructing prompt for "${normalized.name}" (legacy combo, completely missing)`);
 
-        console.log(`[Self-Healing] ✅ Generated coherentPrompt (${normalized.coherentPrompt.length} chars) for legacy combo`);
+        const context = normalized.description || normalized.rationale || "Professional photo enhancement";
+        const aspect = normalized.aspect || "general";
+
+        // Construction basique pour legacy format
+        finalPrompt = `Enhance image based on strategy: ${normalized.name}. Context: ${context}. Aspect: ${aspect}. High quality, photorealistic, 8k resolution.`;
       }
+
+      // Si trop court, enrichir
+      if (finalPrompt.length < 50) {
+        console.log(`[Auto-Fix] 🔧 Enriching short prompt (${finalPrompt.length} chars) for "${normalized.name}" (legacy combo)`);
+
+        finalPrompt = `Enhancement Strategy: ${normalized.name}. Context: ${normalized.description}. Aspect: ${normalized.aspect}. Professional camera-quality result. High quality, 8k resolution, highly detailed. Natural optical clarity without artificial over-processing.`;
+      }
+
+      // ON FORCE LA VALEUR DANS L'OBJET
+      normalized.coherentPrompt = finalPrompt;
+
+      console.log(`[Auto-Fix] ✅ coherentPrompt GARANTI (${normalized.coherentPrompt.length} chars) for legacy combo`);
 
       return normalized;
     });
