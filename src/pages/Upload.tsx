@@ -64,6 +64,24 @@ import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
 import { generateAnalyticalBlocks } from "@/lib/utils";
 
 const Upload = () => {
+  // 🚨 GLOBAL ERROR CATCHER
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      console.error('[Upload] 🚨 GLOBAL ERROR:', event.error);
+      alert('ERREUR GLOBALE: ' + event.message);
+    };
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      console.error('[Upload] 🚨 UNHANDLED PROMISE:', event.reason);
+      alert('PROMISE REJETÉE: ' + event.reason);
+    };
+    window.addEventListener('error', handleError);
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    return () => {
+      window.removeEventListener('error', handleError);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+    };
+  }, []);
+
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const { user } = useAuth();
@@ -813,7 +831,7 @@ const Upload = () => {
             {step === 'category' && t('upload.subtitle.category')}
             {step === 'mode' && (language === 'fr' ? 'Choisissez l\'intensité pour les 4 variantes' : 'Choose intensity for the 4 variants')}
             {step === 'analyzing' && t('upload.subtitle.analyzing')}
-            {step === 'result' && `${t('upload.result.score')}: ${(result?.final_score || result?.score)?.toFixed(1)}/10`}
+            {step === 'result' && `${t('upload.result.score') || 'Score'}: ${((result?.final_score ?? result?.score) ?? 0).toFixed(1)}/10`}
           </p>
         </div>
 
