@@ -585,7 +585,9 @@ const Upload = () => {
       }
       
       // Move to result page IMMEDIATELY before generating strategies
+      console.log('[Upload] 🔄 About to setStep("result")...');
       setStep('result');
+      console.log('[Upload] ✅ setStep("result") called, step should now be "result"');
       toast.success(t('upload.success.analysisComplete'));
       
       // ✅ PLAN A FIX: Use Gemini strategies from analyze-image (extractedCombinations)
@@ -887,6 +889,7 @@ const Upload = () => {
 
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
+            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - step:', step, 'result:', !!result, 'historyId:', result?.historyId)}
             <Card className="p-6">
               {/* 🎯 CRITICAL FIX: Default to "advice" tab to show strategies first */}
               <Tabs defaultValue={adviceCombinations.length > 0 ? "advice" : "summary"} className="w-full">
