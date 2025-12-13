@@ -45,39 +45,48 @@ export interface GeminiRecipe {
 
 /**
  * Valide une recipe Gemini
- * Throw error si champs critiques manquants
+ * NEVER throws errors - auto-fixes missing fields silently
  */
 export function validateGeminiRecipe(recipe: any, index?: number): GeminiRecipe {
   const recipeLabel = index !== undefined ? `Recipe ${index}` : 'Recipe';
 
-  // Validate coherentPrompt
-  if (!recipe.coherentPrompt || typeof recipe.coherentPrompt !== 'string') {
-    console.error(`❌ ${recipeLabel} missing coherentPrompt! Recipe data:`, recipe);
-    throw new Error(`${recipeLabel} missing coherentPrompt field (critical Gemini data loss)`);
+  // 🛠️ AUTO-FIX: Construct coherentPrompt if missing (NEVER throw error)
+  if (!recipe.coherentPrompt || typeof recipe.coherentPrompt !== 'string' || recipe.coherentPrompt.length < 10) {
+    console.warn(`[Auto-Fix] ⚠️ ${recipeLabel} "${recipe.name || 'unnamed'}" missing/invalid coherentPrompt. Generating fallback...`);
+
+    // CONSTRUCTION MANUELLE DU PROMPT (Fallback robuste)
+    const contextDesc = recipe.description || recipe.rationale || "High quality enhancement";
+    const techFocus = Array.isArray(recipe.technical_focus) && recipe.technical_focus.length > 0
+      ? recipe.technical_focus.join(", ")
+      : "general improvement";
+
+    // Force la valeur directement dans l'objet
+    recipe.coherentPrompt = `Professional photo enhancement. Strategy: ${recipe.name || 'Enhancement'}. Context: ${contextDesc}. Focus areas: ${techFocus}. Cinematic lighting, 8k resolution, photorealistic texture.`;
+
+    console.log(`[Auto-Fix] ✅ Prompt created (${recipe.coherentPrompt.length} chars): ${recipe.coherentPrompt.substring(0, 60)}...`);
+  } else if (recipe.coherentPrompt.length < 50) {
+    console.warn(`⚠️ ${recipeLabel} coherentPrompt short (${recipe.coherentPrompt.length} chars). Expected 50+ chars from Gemini.`);
   }
 
-  if (recipe.coherentPrompt.length < 20) {
-    console.warn(`⚠️ ${recipeLabel} coherentPrompt suspiciously short (${recipe.coherentPrompt.length} chars). Expected 50+ chars from Gemini.`);
-  }
+  // 🛠️ AUTO-FIX: strength_multiplier fallback (NEVER throw error)
+  let strength = recipe.parameters?.strength_multiplier || recipe.strength_multiplier;
 
-  // Validate strength_multiplier
-  if (!recipe.parameters?.strength_multiplier && recipe.strength_multiplier === undefined) {
-    console.error(`❌ ${recipeLabel} missing strength_multiplier! Recipe data:`, recipe);
-    throw new Error(`${recipeLabel} missing strength_multiplier (will fallback to 1.0, losing intensity intent)`);
+  if (!strength || typeof strength !== 'number') {
+    console.warn(`[Auto-Fix] ⚠️ ${recipeLabel} missing strength_multiplier. Using fallback 1.0`);
+    strength = 1.0;
   }
-
-  const strength = recipe.parameters?.strength_multiplier || recipe.strength_multiplier || 1.0;
 
   if (strength < 0.3 || strength > 2.5) {
-    console.warn(`⚠️ ${recipeLabel} strength_multiplier out of expected range: ${strength} (expected 0.3-2.5)`);
+    console.warn(`⚠️ ${recipeLabel} strength_multiplier out of expected range: ${strength} (expected 0.3-2.5). Clamping...`);
+    strength = Math.max(0.3, Math.min(2.5, strength));
   }
 
-  // Normalize structure
+  // Normalize structure (guaranteed valid at this point)
   return {
     index: recipe.index || 0,
     name: recipe.name || 'Unknown Recipe',
     description: recipe.description || '',
-    coherentPrompt: recipe.coherentPrompt,
+    coherentPrompt: recipe.coherentPrompt, // Now guaranteed to exist
     technical_focus: recipe.technical_focus || [],
     parameters: {
       ...recipe.parameters,
@@ -135,48 +144,23 @@ function buildFallbackCoherentPrompt(recipe: any, index: number): string {
 
 /**
  * Valide un array de recipes
- * Retourne recipes validées ou throw si erreurs critiques
+ * NEVER throws errors - always returns valid recipes (auto-fix applied)
  */
 export function validateGeminiRecipes(recipes: any[]): GeminiRecipe[] {
   if (!Array.isArray(recipes) || recipes.length === 0) {
-    throw new Error('No recipes provided to validate');
+    console.warn('[Gemini Validation] ⚠️ No recipes provided, returning empty array');
+    return [];
   }
 
   console.log(`[Gemini Validation] Validating ${recipes.length} recipes...`);
 
-  const validated = recipes.map((recipe, idx) => {
-    try {
-      return validateGeminiRecipe(recipe, idx + 1);
-    } catch (error) {
-      console.error(`[Gemini Validation] Recipe ${idx + 1} validation failed:`, error);
+  // validateGeminiRecipe NEVER throws - it auto-fixes everything
+  const validated = recipes.map((recipe, idx) => validateGeminiRecipe(recipe, idx + 1));
 
-      // 🛠️ SELF-HEALING: Attempt recovery with intelligent fallback
-      console.warn(`[Gemini Validation] 🛠️ Attempting SELF-HEALING for recipe ${idx + 1}...`);
+  const validCount = validated.filter(r => r.coherentPrompt && r.coherentPrompt.length >= 50).length;
+  const autoFixedCount = recipes.length - validCount;
 
-      // If coherentPrompt is missing or too short, build a technical fallback
-      let recoveredPrompt = recipe.coherentPrompt;
-
-      if (!recoveredPrompt || recoveredPrompt.length < 20) {
-        // Build fallback from available data
-        recoveredPrompt = buildFallbackCoherentPrompt(recipe, idx + 1);
-      }
-
-      return {
-        index: idx + 1,
-        name: recipe.name || `Recette ${idx + 1}`,
-        description: recipe.description || 'Stratégie d\'amélioration générale',
-        coherentPrompt: recoveredPrompt,
-        technical_focus: recipe.technical_focus || ['general'],
-        parameters: {
-          strength_multiplier: recipe.parameters?.strength_multiplier || recipe.strength_multiplier || 1.0,
-          ...recipe.parameters
-        }
-      } as GeminiRecipe;
-    }
-  });
-
-  const validCount = validated.filter(r => r.coherentPrompt && r.coherentPrompt.length >= 20).length;
-  console.log(`[Gemini Validation] ✅ ${validCount}/${recipes.length} recipes have valid coherentPrompt (${validCount - recipes.filter(r => r.coherentPrompt && r.coherentPrompt.length >= 20).length} recovered via self-healing)`);
+  console.log(`[Gemini Validation] ✅ ${validCount}/${recipes.length} recipes from Gemini, ${autoFixedCount} auto-fixed`);
 
   return validated;
 }
