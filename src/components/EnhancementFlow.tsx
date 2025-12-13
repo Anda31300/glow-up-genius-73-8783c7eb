@@ -85,13 +85,36 @@ export const EnhancementFlow = ({
   onComplete,
   autoStart = false
 }: EnhancementFlowProps) => {
+  // 🔍 DIAGNOSTIC: Log all received props immediately
+  console.log('[EnhancementFlow] 🔍 PROPS RECEIVED:', {
+    historyId,
+    hasOriginalImageUrl: !!originalImageUrl,
+    originalImageUrlPreview: originalImageUrl?.substring(0, 50),
+    category,
+    subCategory,
+    hasAdviceCombinations: !!adviceCombinations,
+    adviceCombinationsLength: adviceCombinations?.length,
+    hasDynamicStrategies: !!dynamicStrategies,
+    dynamicStrategiesLength: dynamicStrategies?.length,
+    originalScore,
+    autoStart
+  });
+
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const selectedImageRef = useRef<HTMLDivElement>(null);
   const variantsRef = useRef<HTMLDivElement>(null);
-  
+
   // Early validation of required props
   const hasRequiredProps = historyId && originalImageUrl && category;
+
+  // 🔍 DIAGNOSTIC: Log validation result
+  console.log('[EnhancementFlow] 🔍 VALIDATION:', {
+    hasRequiredProps,
+    historyId: !!historyId,
+    originalImageUrl: !!originalImageUrl,
+    category: !!category
+  });
   
   // Helper function to safely extract score from variant data
   const getVariantScore = (variantData: any): number => {

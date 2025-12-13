@@ -46,6 +46,16 @@ export default function Enhance() {
 
   useEffect(() => {
     const loadHistoryData = async () => {
+      // 🔍 DIAGNOSTIC: Log ALL incoming data
+      console.log('[Enhance] 🔍 DIAGNOSTIC - Page loaded with:', {
+        urlId: id,
+        hasLocationState: !!location.state,
+        locationStateHistoryId: location.state?.historyId,
+        locationStateKeys: location.state ? Object.keys(location.state) : [],
+        idMatch: location.state?.historyId === id,
+        idTypes: { urlId: typeof id, stateId: typeof location.state?.historyId }
+      });
+
       if (!id) {
         setError("ID manquant");
         setLoading(false);
@@ -54,7 +64,7 @@ export default function Enhance() {
 
       // Try to use state data first (faster)
       if (location.state?.historyId === id) {
-        console.log('[Enhance] Using navigation state data');
+        console.log('[Enhance] ✅ Using navigation state data (IDs match)');
         // 🎯 CRITICAL FIX: Upload.tsx passes "enhancementMode" (camelCase), not "enhancement_mode"
         const passedMode = location.state.enhancementMode || location.state.enhancement_mode || 'auto';
         const passedRenderMode = location.state.renderMode || 'faithful';
@@ -178,6 +188,17 @@ export default function Enhance() {
           <Logo />
         </div>
 
+        {/* 🔍 DIAGNOSTIC: Log historyData before passing to EnhancementFlow */}
+        {console.log('[Enhance] 🔍 historyData before EnhancementFlow:', {
+          historyId: historyData.historyId || historyData.id,
+          hasImageUrl: !!(historyData.image_url || historyData.originalImageUrl),
+          imageUrlPreview: (historyData.image_url || historyData.originalImageUrl)?.substring(0, 50),
+          category: historyData.category,
+          subCategory: historyData.sub_category || historyData.subCategory,
+          hasAdviceCombinations: !!(historyData.adviceCombinations || historyData.advice_combinations),
+          adviceCombinationsLength: (historyData.adviceCombinations || historyData.advice_combinations)?.length,
+          allKeys: Object.keys(historyData)
+        })}
         <EnhancementErrorBoundary>
           <Suspense
             fallback={
