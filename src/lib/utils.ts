@@ -126,28 +126,41 @@ export function generateAnalyticalBlocks(
   intensityMode: string,
   currentScores: any
 ): AnalyticalBlock[] {
-  return adviceCombinations.map((combo, idx) => ({
-    combinationIndex: idx,
-    primaryFocus: combo.aspect,
-    label: combo.label,
-    // Decision logic
-    category,
-    subCategory,
-    derivative,
-    intensityMode,
-    weightDistribution: contextualWeights,
-    // Scores context
-    currentScores,
-    // Refinement rationale
-    targetedImprovements: [{
-      aspect: combo.aspect,
-      label: combo.label,  // 🎯 Add label for display
-      reasoning: combo.description,
-      expectedChange: combo.estimatedImpact
-    }],
-    // Summary
-    overallRationale: `Cette combinaison cible ${combo.label} pour améliorer ${combo.estimatedImpact.split(', ').map((s: string) => s.trim()).join(' et ')}.`
-  }));
+  // 🛡️ NULL-SAFETY: Return empty array if no combinations
+  if (!adviceCombinations || !Array.isArray(adviceCombinations)) {
+    return [];
+  }
+
+  return adviceCombinations.map((combo, idx) => {
+    // 🛡️ NULL-SAFETY: Safe access to combo properties
+    const label = combo?.label || `Stratégie ${idx + 1}`;
+    const aspect = combo?.aspect || 'général';
+    const description = combo?.description || '';
+    const estimatedImpact = combo?.estimatedImpact || '+0.5';
+
+    return {
+      combinationIndex: idx,
+      primaryFocus: aspect,
+      label: label,
+      // Decision logic
+      category,
+      subCategory,
+      derivative,
+      intensityMode,
+      weightDistribution: contextualWeights || { preservation: 0.4, aesthetic: 0.25, technical: 0.2, theme: 0.15 },
+      // Scores context
+      currentScores: currentScores || { theme: 0, technical: 0, aesthetic: 0, preservation: 0 },
+      // Refinement rationale
+      targetedImprovements: [{
+        aspect: aspect,
+        label: label,
+        reasoning: description,
+        expectedChange: estimatedImpact
+      }],
+      // Summary
+      overallRationale: `Cette combinaison cible ${label} pour améliorer ${estimatedImpact.split(', ').map((s: string) => s.trim()).join(' et ')}.`
+    };
+  });
 }
 
 /**
