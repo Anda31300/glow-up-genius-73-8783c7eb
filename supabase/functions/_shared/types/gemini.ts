@@ -50,20 +50,44 @@ export interface GeminiRecipe {
 export function validateGeminiRecipe(recipe: any, index?: number): GeminiRecipe {
   const recipeLabel = index !== undefined ? `Recipe ${index}` : 'Recipe';
 
-  // 🛠️ AUTO-FIX: Construct coherentPrompt if missing (NEVER throw error)
+  // 🧠 SMART-RESCUE: Extract Gemini's intelligence (NEVER throw error, NEVER invent generic text)
   if (!recipe.coherentPrompt || typeof recipe.coherentPrompt !== 'string' || recipe.coherentPrompt.length < 10) {
-    console.warn(`[Auto-Fix] ⚠️ ${recipeLabel} "${recipe.name || 'unnamed'}" missing/invalid coherentPrompt. Generating fallback...`);
+    console.warn(`[Smart-Rescue] 🧠 ${recipeLabel} "${recipe.name || 'unnamed'}" missing coherentPrompt. Extracting from Gemini metadata...`);
 
-    // CONSTRUCTION MANUELLE DU PROMPT (Fallback robuste)
-    const contextDesc = recipe.description || recipe.rationale || "High quality enhancement";
+    // 1. RÉCUPÉRER LA VISION CRÉATIVE (mots de Gemini)
+    const visualVision = recipe.description || recipe.rationale || recipe.improvementApproach || "";
+
+    // 2. RÉCUPÉRER LES DÉTAILS TECHNIQUES (directives de Gemini)
+    const technicalDetails = recipe.parameters?.specific_directives ||
+                            recipe.parameters?.primary_focus ||
+                            recipe.parameters?.secondary_focus ||
+                            "";
+
+    // 3. RÉCUPÉRER LE FOCUS TECHNIQUE
     const techFocus = Array.isArray(recipe.technical_focus) && recipe.technical_focus.length > 0
-      ? recipe.technical_focus.join(", ")
-      : "general improvement";
+      ? `Focus: ${recipe.technical_focus.join(", ")}`
+      : "";
 
-    // Force la valeur directement dans l'objet
-    recipe.coherentPrompt = `Professional photo enhancement. Strategy: ${recipe.name || 'Enhancement'}. Context: ${contextDesc}. Focus areas: ${techFocus}. Cinematic lighting, 8k resolution, photorealistic texture.`;
+    // 4. FUSIONNER L'INTELLIGENCE
+    const intelligenceParts: string[] = [];
 
-    console.log(`[Auto-Fix] ✅ Prompt created (${recipe.coherentPrompt.length} chars): ${recipe.coherentPrompt.substring(0, 60)}...`);
+    if (visualVision && visualVision.length > 5) intelligenceParts.push(visualVision);
+    if (technicalDetails && technicalDetails.length > 5) intelligenceParts.push(technicalDetails);
+    if (techFocus) intelligenceParts.push(techFocus);
+
+    // Construire avec les vrais mots de Gemini
+    if (intelligenceParts.length > 0) {
+      recipe.coherentPrompt = intelligenceParts.join(". ");
+      console.log(`[Smart-Rescue] ✅ Extracted ${intelligenceParts.length} intelligence fragments`);
+    } else {
+      console.warn(`[Smart-Rescue] ⚠️ No intelligence found. Using minimal fallback.`);
+      recipe.coherentPrompt = `${recipe.name || 'Enhancement'}. Professional quality enhancement.`;
+    }
+
+    // Boosters universels
+    recipe.coherentPrompt += " High resolution, photorealistic, 8k.";
+
+    console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${recipe.coherentPrompt.length} chars): ${recipe.coherentPrompt.substring(0, 80)}...`);
   } else if (recipe.coherentPrompt.length < 50) {
     console.warn(`⚠️ ${recipeLabel} coherentPrompt short (${recipe.coherentPrompt.length} chars). Expected 50+ chars from Gemini.`);
   }

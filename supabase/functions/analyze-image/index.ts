@@ -408,79 +408,59 @@ function normalizeStrategies(
 
       console.log(`[normalizeStrategies] 🎚️ Recipe ${index + 1}: intensityMode="${intensityMode}" → strength_multiplier=${calculatedStrength.toFixed(2)}`);
 
-      // 🛠️ AUTO-FIX: Construct coherentPrompt FORCÉMENT (NEVER skip this)
-      // On reconstruit TOUJOURS si manquant ou trop court (< 50 chars = insuffisant)
-      let finalPrompt = normalized.coherentPrompt;
+      // 🧠 SMART-RESCUE: Extract Gemini's intelligence from other fields (NEVER invent generic text)
+      if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 10) {
+        console.log(`[Smart-Rescue] 🧠 Extracting intelligence from Gemini metadata for "${normalized.name}"`);
 
-      if (!finalPrompt || finalPrompt.length < 5) {
-        console.log(`[Auto-Fix] 🔧 Reconstructing prompt for "${normalized.name}" (completely missing)`);
+        // 1. RÉCUPÉRER LA VISION CRÉATIVE (Le "QUOI" - mots exacts de Gemini)
+        const visualVision = normalized.description ||
+                            normalized.rationale ||
+                            normalized.improvementApproach ||
+                            "";
 
-        const context = normalized.description || normalized.rationale || "Professional photo enhancement";
-        const focus = normalized.parameters.technical_focus && Array.isArray(normalized.parameters.technical_focus) && normalized.parameters.technical_focus.length > 0
-          ? normalized.parameters.technical_focus.join(", ")
-          : "general";
+        // 2. RÉCUPÉRER LES DÉTAILS TECHNIQUES (Le "COMMENT" - directives de Gemini)
+        const technicalDetails = normalized.parameters?.specific_directives ||
+                                normalized.parameters?.primary_focus ||
+                                normalized.parameters?.secondary_focus ||
+                                "";
 
-        // On recrée la "Conscience Visuelle" artificiellement
-        finalPrompt = `Enhance image based on strategy: ${normalized.name}. Context: ${context}. Focus on: ${focus}. High quality, photorealistic, 8k resolution.`;
-      }
+        // 3. RÉCUPÉRER LE FOCUS TECHNIQUE (technical_focus array)
+        const technicalFocusText = normalized.parameters?.technical_focus && Array.isArray(normalized.parameters.technical_focus) && normalized.parameters.technical_focus.length > 0
+          ? `Focus: ${normalized.parameters.technical_focus.join(", ")}`
+          : "";
 
-      // Si le prompt existe mais est trop court (< 50), on l'enrichit
-      if (finalPrompt.length < 50) {
-        console.log(`[Auto-Fix] 🔧 Enriching short prompt (${finalPrompt.length} chars) for "${normalized.name}"`);
+        // 4. FUSIONNER L'INTELLIGENCE (Concaténer les vrais mots de Gemini)
+        const intelligenceParts: string[] = [];
 
-        // Build technical focus list
-        const focusList = normalized.parameters.technical_focus && normalized.parameters.technical_focus.length > 0
-          ? normalized.parameters.technical_focus.join(", ")
-          : "general enhancement";
-
-        // Mapping technical focus to detailed instructions (in ENGLISH for Nano Banana)
-        const focusInstructions: { [key: string]: string } = {
-          'lighting': 'Optimize lighting with soft shadow fall-off following inverse square law. Natural directional light with controlled gradient.',
-          'texture': 'Preserve high-frequency surface detail with material-correct light response. Maintain natural micro-structure and biological texture.',
-          'color_grading': 'Apply CIE Lab perceptual color adjustment with luminance-preserving saturation. Color temperature shift limited to ±300K maximum.',
-          'background': 'Enhance or replace background while maintaining subject separation. Natural depth of field gradient.',
-          'contrast': 'Apply local contrast enhancement via CLAHE algorithm. Micro-contrast boost 0.2-0.3 stops maximum.',
-          'sharpness': 'High-pass filter sharpening with edge detection. Prevent halation artifacts and over-sharpening.',
-          'composition': 'Optimize framing and visual balance. Maintain subject prominence and rule of thirds.',
-          'skin_smoothing': 'Preserve biological skin texture (pores, vellus hair). Do NOT create plastic smooth look.'
-        };
-
-        // Collect relevant instructions
-        const technicalInstructions: string[] = [];
-        if (normalized.parameters.technical_focus && Array.isArray(normalized.parameters.technical_focus)) {
-          normalized.parameters.technical_focus.forEach((focus: string) => {
-            const instruction = focusInstructions[focus.toLowerCase()];
-            if (instruction) {
-              technicalInstructions.push(instruction);
-            }
-          });
+        if (visualVision && visualVision.length > 5) {
+          intelligenceParts.push(visualVision);
         }
 
-        // Construct comprehensive prompt
-        const promptParts: string[] = [
-          `Enhancement Strategy: ${normalized.name}.`,
-          `Context: ${normalized.description}.`,
-          `Technical Focus: ${focusList}.`
-        ];
-
-        // Add specific technical instructions
-        if (technicalInstructions.length > 0) {
-          promptParts.push(technicalInstructions.join(' '));
+        if (technicalDetails && technicalDetails.length > 5) {
+          intelligenceParts.push(technicalDetails);
         }
 
-        // Add preservation rules
-        promptParts.push('Preserve subject identity and facial biometric fidelity. Maintain natural melanin distribution.');
+        if (technicalFocusText) {
+          intelligenceParts.push(technicalFocusText);
+        }
 
-        // Add quality baseline
-        promptParts.push('Professional camera-quality result. High quality, 8k resolution, highly detailed. Natural optical clarity without artificial over-processing.');
+        // Si on a récupéré de l'intelligence de Gemini, on l'utilise
+        if (intelligenceParts.length > 0) {
+          normalized.coherentPrompt = intelligenceParts.join(". ");
+          console.log(`[Smart-Rescue] ✅ Extracted ${intelligenceParts.length} intelligence fragments from Gemini`);
+        } else {
+          // Cas extrême: AUCUNE intelligence trouvée (JSON vraiment vide)
+          console.warn(`[Smart-Rescue] ⚠️ No Gemini intelligence found in any field. Using minimal fallback.`);
+          normalized.coherentPrompt = `${normalized.name}. Professional quality enhancement.`;
+        }
 
-        finalPrompt = promptParts.join(' ').trim();
+        // 5. AJOUTER LES BOOSTERS UNIVERSELS (Seulement à la fin)
+        normalized.coherentPrompt += " High resolution, photorealistic, 8k.";
+
+        console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${normalized.coherentPrompt.length} chars):`, normalized.coherentPrompt.substring(0, 100) + '...');
+      } else {
+        console.log(`[Smart-Rescue] ✅ coherentPrompt from Gemini (${normalized.coherentPrompt.length} chars) - no rescue needed`);
       }
-
-      // ON FORCE LA VALEUR DANS L'OBJET (garantie qu'elle existe)
-      normalized.coherentPrompt = finalPrompt;
-
-      console.log(`[Auto-Fix] ✅ coherentPrompt GARANTI (${normalized.coherentPrompt.length} chars):`, normalized.coherentPrompt.substring(0, 80) + '...');
 
       console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
         name: normalized.name,
@@ -524,30 +504,43 @@ function normalizeStrategies(
         }
       };
 
-      // 🛠️ AUTO-FIX: Construct coherentPrompt FORCÉMENT (legacy path)
-      let finalPrompt = normalized.coherentPrompt;
+      // 🧠 SMART-RESCUE: Extract Gemini's intelligence (legacy path)
+      if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 10) {
+        console.log(`[Smart-Rescue] 🧠 Extracting intelligence from legacy combo for "${normalized.name}"`);
 
-      if (!finalPrompt || finalPrompt.length < 5) {
-        console.log(`[Auto-Fix] 🔧 Reconstructing prompt for "${normalized.name}" (legacy combo, completely missing)`);
+        // 1. RÉCUPÉRER LA VISION (mots de Gemini)
+        const visualVision = normalized.description || normalized.rationale || "";
 
-        const context = normalized.description || normalized.rationale || "Professional photo enhancement";
-        const aspect = normalized.aspect || "general";
+        // 2. RÉCUPÉRER L'ASPECT (focus area)
+        const aspectText = normalized.aspect ? `Aspect: ${normalized.aspect}` : "";
 
-        // Construction basique pour legacy format
-        finalPrompt = `Enhance image based on strategy: ${normalized.name}. Context: ${context}. Aspect: ${aspect}. High quality, photorealistic, 8k resolution.`;
+        // 3. FUSIONNER L'INTELLIGENCE
+        const intelligenceParts: string[] = [];
+
+        if (visualVision && visualVision.length > 5) {
+          intelligenceParts.push(visualVision);
+        }
+
+        if (aspectText) {
+          intelligenceParts.push(aspectText);
+        }
+
+        // Construire avec les vrais mots de Gemini
+        if (intelligenceParts.length > 0) {
+          normalized.coherentPrompt = intelligenceParts.join(". ");
+          console.log(`[Smart-Rescue] ✅ Extracted ${intelligenceParts.length} fragments from legacy combo`);
+        } else {
+          console.warn(`[Smart-Rescue] ⚠️ No intelligence in legacy combo. Using minimal fallback.`);
+          normalized.coherentPrompt = `${normalized.name}. Professional quality enhancement.`;
+        }
+
+        // Boosters universels
+        normalized.coherentPrompt += " High resolution, photorealistic, 8k.";
+
+        console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${normalized.coherentPrompt.length} chars) for legacy`);
+      } else {
+        console.log(`[Smart-Rescue] ✅ coherentPrompt from Gemini (${normalized.coherentPrompt.length} chars) - no rescue needed`);
       }
-
-      // Si trop court, enrichir
-      if (finalPrompt.length < 50) {
-        console.log(`[Auto-Fix] 🔧 Enriching short prompt (${finalPrompt.length} chars) for "${normalized.name}" (legacy combo)`);
-
-        finalPrompt = `Enhancement Strategy: ${normalized.name}. Context: ${normalized.description}. Aspect: ${normalized.aspect}. Professional camera-quality result. High quality, 8k resolution, highly detailed. Natural optical clarity without artificial over-processing.`;
-      }
-
-      // ON FORCE LA VALEUR DANS L'OBJET
-      normalized.coherentPrompt = finalPrompt;
-
-      console.log(`[Auto-Fix] ✅ coherentPrompt GARANTI (${normalized.coherentPrompt.length} chars) for legacy combo`);
 
       return normalized;
     });
