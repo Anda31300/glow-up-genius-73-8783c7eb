@@ -355,6 +355,62 @@ function parseMarkdownToJSON(text: string): any {
 }
 
 // ========================================
+// 🧠 SMART-RESCUE: technical_focus → Physics Vocabulary Mapping
+// Used when Gemini forgets coherentPrompt (PLAN B - Hybrid Fix)
+// ========================================
+const TECHNICAL_FOCUS_TO_PHYSICS: Record<string, string> = {
+  // Lighting
+  'lighting': 'Optimize shadow fall-off with inverse square law. Apply 5500K color temperature (daylight neutral). Simulate global illumination with ambient occlusion.',
+
+  // Texture
+  'texture': 'Preserve high-frequency skin texture (pores, dermal micro-relief). Maintain biological detail variance. Protect natural surface characteristics.',
+
+  // Color
+  'color_grading': 'Apply CIE Lab perceptual color adjustment. Luminance-preserving saturation enhancement. Color temperature shift limited to ±300K.',
+
+  // Background
+  'background': 'Apply depth of field gradient simulating f/2.8 aperture. Render natural bokeh with optical blur. Preserve subject-background separation.',
+
+  // Contrast
+  'contrast': 'Apply CLAHE algorithm for local contrast enhancement. Micro-contrast boost 0.2 stops maximum. Adaptive histogram equalization.',
+
+  // Sharpness
+  'sharpness': 'High-pass filter sharpening (radius 1.0px). Laplacian edge enhancement. Prevent halation artifacts.',
+
+  // Composition
+  'composition': 'Optimize visual balance and framing. Apply rule of thirds alignment. Enhance spatial hierarchy.',
+
+  // Skin smoothing (for portraits)
+  'skin_smoothing': 'Apply frequency separation for skin refinement. Preserve pore texture and natural variation. Maintain subsurface scattering appearance.',
+
+  // Default fallback
+  'general': 'Professional quality enhancement. Preserve subject identity. High resolution, photorealistic output.'
+};
+
+/**
+ * 🧠 SMART-RESCUE: Generate English physics-based coherentPrompt from technical_focus
+ * Used when Gemini omits coherentPrompt (PLAN B - Hybrid Fix)
+ */
+function generatePhysicsPromptFromFocus(technicalFocus: string[], recipeName: string): string {
+  if (!technicalFocus || technicalFocus.length === 0) {
+    return `${recipeName}. ${TECHNICAL_FOCUS_TO_PHYSICS['general']} Maintain facial identity exactly.`;
+  }
+
+  const promptParts: string[] = [];
+
+  // Add physics vocabulary for each technical focus
+  for (const focus of technicalFocus.slice(0, 3)) { // Max 3 focuses
+    const physicsVocab = TECHNICAL_FOCUS_TO_PHYSICS[focus.toLowerCase()] || TECHNICAL_FOCUS_TO_PHYSICS['general'];
+    promptParts.push(physicsVocab);
+  }
+
+  // Always add identity preservation
+  promptParts.push('Preserve natural melanin distribution and facial identity exactly.');
+
+  return promptParts.join(' ');
+}
+
+// ========================================
 // NORMALIZE STRATEGIES (CRITICAL ADAPTER PATTERN)
 // 🎯 PRIORITY: Extract dynamic recipes from Gemini, NEVER fallback to hardcoded defaults
 // ========================================
@@ -408,56 +464,19 @@ function normalizeStrategies(
 
       console.log(`[normalizeStrategies] 🎚️ Recipe ${index + 1}: intensityMode="${intensityMode}" → strength_multiplier=${calculatedStrength.toFixed(2)}`);
 
-      // 🧠 SMART-RESCUE: Extract Gemini's intelligence from other fields (NEVER invent generic text)
+      // 🧠 SMART-RESCUE v2.0: Generate ENGLISH physics-based prompt from technical_focus
+      // This ensures coherentPrompt is ALWAYS in English with technical vocabulary
       if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 10) {
-        console.log(`[Smart-Rescue] 🧠 Extracting intelligence from Gemini metadata for "${normalized.name}"`);
+        console.log(`[Smart-Rescue] 🧠 coherentPrompt MISSING for "${normalized.name}" - Generating from technical_focus`);
 
-        // 1. RÉCUPÉRER LA VISION CRÉATIVE (Le "QUOI" - mots exacts de Gemini)
-        const visualVision = normalized.description ||
-                            normalized.rationale ||
-                            normalized.improvementApproach ||
-                            "";
+        // Get technical_focus array from the recipe
+        const technicalFocus = recipe.technical_focus || normalized.parameters?.technical_focus || [];
 
-        // 2. RÉCUPÉRER LES DÉTAILS TECHNIQUES (Le "COMMENT" - directives de Gemini)
-        const technicalDetails = normalized.parameters?.specific_directives ||
-                                normalized.parameters?.primary_focus ||
-                                normalized.parameters?.secondary_focus ||
-                                "";
+        // Generate ENGLISH physics-based prompt from technical_focus mapping
+        normalized.coherentPrompt = generatePhysicsPromptFromFocus(technicalFocus, normalized.name);
 
-        // 3. RÉCUPÉRER LE FOCUS TECHNIQUE (technical_focus array)
-        const technicalFocusText = normalized.parameters?.technical_focus && Array.isArray(normalized.parameters.technical_focus) && normalized.parameters.technical_focus.length > 0
-          ? `Focus: ${normalized.parameters.technical_focus.join(", ")}`
-          : "";
-
-        // 4. FUSIONNER L'INTELLIGENCE (Concaténer les vrais mots de Gemini)
-        const intelligenceParts: string[] = [];
-
-        if (visualVision && visualVision.length > 5) {
-          intelligenceParts.push(visualVision);
-        }
-
-        if (technicalDetails && technicalDetails.length > 5) {
-          intelligenceParts.push(technicalDetails);
-        }
-
-        if (technicalFocusText) {
-          intelligenceParts.push(technicalFocusText);
-        }
-
-        // Si on a récupéré de l'intelligence de Gemini, on l'utilise
-        if (intelligenceParts.length > 0) {
-          normalized.coherentPrompt = intelligenceParts.join(". ");
-          console.log(`[Smart-Rescue] ✅ Extracted ${intelligenceParts.length} intelligence fragments from Gemini`);
-        } else {
-          // Cas extrême: AUCUNE intelligence trouvée (JSON vraiment vide)
-          console.warn(`[Smart-Rescue] ⚠️ No Gemini intelligence found in any field. Using minimal fallback.`);
-          normalized.coherentPrompt = `${normalized.name}. Professional quality enhancement.`;
-        }
-
-        // 5. AJOUTER LES BOOSTERS UNIVERSELS (Seulement à la fin)
-        normalized.coherentPrompt += " High resolution, photorealistic, 8k.";
-
-        console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${normalized.coherentPrompt.length} chars):`, normalized.coherentPrompt.substring(0, 100) + '...');
+        console.log(`[Smart-Rescue] ✅ Generated ENGLISH physics prompt from technical_focus: [${technicalFocus.join(', ')}]`);
+        console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${normalized.coherentPrompt.length} chars):`, normalized.coherentPrompt.substring(0, 150) + '...');
       } else {
         console.log(`[Smart-Rescue] ✅ coherentPrompt from Gemini (${normalized.coherentPrompt.length} chars) - no rescue needed`);
       }
@@ -504,39 +523,18 @@ function normalizeStrategies(
         }
       };
 
-      // 🧠 SMART-RESCUE: Extract Gemini's intelligence (legacy path)
+      // 🧠 SMART-RESCUE v2.0: Generate ENGLISH physics-based prompt (legacy path)
       if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 10) {
-        console.log(`[Smart-Rescue] 🧠 Extracting intelligence from legacy combo for "${normalized.name}"`);
+        console.log(`[Smart-Rescue] 🧠 coherentPrompt MISSING for legacy combo "${normalized.name}" - Generating from aspect`);
 
-        // 1. RÉCUPÉRER LA VISION (mots de Gemini)
-        const visualVision = normalized.description || normalized.rationale || "";
+        // For legacy format, convert 'aspect' to technical_focus array
+        const aspect = combo.aspect || normalized.aspect || 'general';
+        const technicalFocus = combo.technical_focus || [aspect];
 
-        // 2. RÉCUPÉRER L'ASPECT (focus area)
-        const aspectText = normalized.aspect ? `Aspect: ${normalized.aspect}` : "";
+        // Generate ENGLISH physics-based prompt from technical_focus mapping
+        normalized.coherentPrompt = generatePhysicsPromptFromFocus(technicalFocus, normalized.name);
 
-        // 3. FUSIONNER L'INTELLIGENCE
-        const intelligenceParts: string[] = [];
-
-        if (visualVision && visualVision.length > 5) {
-          intelligenceParts.push(visualVision);
-        }
-
-        if (aspectText) {
-          intelligenceParts.push(aspectText);
-        }
-
-        // Construire avec les vrais mots de Gemini
-        if (intelligenceParts.length > 0) {
-          normalized.coherentPrompt = intelligenceParts.join(". ");
-          console.log(`[Smart-Rescue] ✅ Extracted ${intelligenceParts.length} fragments from legacy combo`);
-        } else {
-          console.warn(`[Smart-Rescue] ⚠️ No intelligence in legacy combo. Using minimal fallback.`);
-          normalized.coherentPrompt = `${normalized.name}. Professional quality enhancement.`;
-        }
-
-        // Boosters universels
-        normalized.coherentPrompt += " High resolution, photorealistic, 8k.";
-
+        console.log(`[Smart-Rescue] ✅ Generated ENGLISH physics prompt from aspect/focus: [${technicalFocus.join(', ')}]`);
         console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${normalized.coherentPrompt.length} chars) for legacy`);
       } else {
         console.log(`[Smart-Rescue] ✅ coherentPrompt from Gemini (${normalized.coherentPrompt.length} chars) - no rescue needed`);
@@ -720,7 +718,7 @@ serve(async (req) => {
     // ========================================
     // Set to TRUE to bypass cache and force new analysis with Golden Master Prompt
     // Set to FALSE once Golden Master is validated in production
-    const FORCE_REFRESH_GOLDEN_MASTER = true;
+    const FORCE_REFRESH_GOLDEN_MASTER = false; // ✅ Cache réactivé
 
     if (FORCE_REFRESH_GOLDEN_MASTER) {
       console.log('🔄 [CACHE BYPASSED] Forcing new analysis with GOLDEN MASTER PROMPT (5 Universal Laws)');
@@ -1156,7 +1154,7 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 
 **CRITICAL: You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...", ONLY the JSON object below.**
 
-**EXAMPLE OUTPUT (copy this structure EXACTLY):**
+**EXAMPLE OUTPUT (copy this structure EXACTLY - coherentPrompt is FIRST and MANDATORY):**
 ${userLanguage === 'fr' ? `{
   "theme_relevance": 7.5,
   "technical_quality": 8.0,
@@ -1166,41 +1164,41 @@ ${userLanguage === 'fr' ? `{
   "detected_skin_tone": "medium",
   "lighting_conditions": "well_lit",
   "detected_framing": "MEDIUM_SHOT",
-  "explanation": "Portrait de qualité professionnelle avec un éclairage naturel bien maîtrisé. La composition est équilibrée.",
-  "advice_quick": "1. Adoucir légèrement les ombres\\n2. Renforcer la netteté du regard\\n3. Équilibrer les tons chauds",
+  "explanation": "Portrait de qualité professionnelle avec éclairage naturel maîtrisé.",
+  "advice_quick": "1. Adoucir les ombres\\n2. Renforcer la netteté\\n3. Équilibrer les tons",
   "recipes": [
     {
       "index": 0,
-      "name": "Portrait Lumière Naturelle",
-      "description": "Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau tout en valorisant votre regard.",
-      "technical_focus": ["lighting", "texture"],
-      "coherentPrompt": "Optimize soft shadow fall-off following inverse square law with 5500K color temperature (daylight neutral). Preserve high-frequency skin texture (pores, dermal micro-relief) and natural melanin distribution. Simulate natural global illumination with accurate ambient occlusion. Maintain facial identity, expression, and all features precisely."
+      "coherentPrompt": "Optimize shadow fall-off with inverse square law, 5500K color temperature. Preserve skin texture (pores, micro-relief) and melanin distribution. Maintain facial identity exactly.",
+      "name": "Lumière Naturelle",
+      "description": "Éclairage doux préservant la texture authentique de la peau.",
+      "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
-      "name": "Contraste Micro-Local",
-      "description": "Rendu professionnel avec micro-contraste adaptatif et saturation CIE Lab qui définissent les traits du visage pour un impact visuel maximal.",
-      "technical_focus": ["contrast", "color_grading"],
-      "coherentPrompt": "Apply local contrast enhancement via CLAHE algorithm (micro-contrast boost 0.2 stops maximum). CIE Lab perceptual color adjustment with luminance-preserving saturation. Color temperature shift limited to +300K maximum for natural warmth. Unsharp masking with edge detection (radius 1.0px) preventing halation artifacts. Preserve natural melanin distribution and facial identity exactly."
+      "coherentPrompt": "Apply CLAHE micro-contrast, CIE Lab saturation enhancement. Color temperature +300K max. Preserve melanin and facial identity.",
+      "name": "Contraste Pro",
+      "description": "Micro-contraste adaptatif pour un impact visuel maximal.",
+      "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
+      "coherentPrompt": "Apply DoF gradient f/2.8 at 85mm. Bokeh with 7-blade aperture. Preserve subject sharpness. Maintain identity.",
       "name": "Profondeur Optique",
-      "description": "Profondeur de champ optique avec gradient DoF basé sur distance focale pour créer une séparation naturelle sujet-arrière-plan.",
-      "technical_focus": ["background", "composition"],
-      "coherentPrompt": "Apply depth of field gradient simulating f/2.8 aperture at 85mm focal length. Render circle of confusion with 7-blade aperture bokeh characteristics based on Z-depth gradient. Preserve subject on focal plane with optical sharpness. Add subtle atmospheric perspective scattering for background layers. Preserve natural melanin distribution and facial identity exactly."
+      "description": "Séparation naturelle sujet-arrière-plan.",
+      "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
+      "coherentPrompt": "High-pass sharpening 1.0px, Laplacian edge enhancement. Chromatic adaptation D65. Preserve melanin and identity.",
       "name": "Clarté Optique",
-      "description": "Affûtage par filtre passe-haut et détails haute-fréquence qui révèlent toute la finesse de l'image avec calibration température couleur.",
-      "technical_focus": ["sharpness", "color_grading"],
-      "coherentPrompt": "Apply high-pass filter sharpening (radius 1.0px) with Laplacian edge enhancement preventing halation artifacts. Chromatic adaptation to D65 illuminant (daylight standard). Local contrast enhancement via adaptive histogram equalization. Maintain natural film grain structure. Preserve natural melanin distribution and facial identity exactly."
+      "description": "Netteté et détails haute-fréquence.",
+      "technical_focus": ["sharpness", "color_grading"]
     }
   ],
   "suggestedMode": "balanced",
   "confidence": 0.8,
-  "reasoning": "Image de bonne qualité technique nécessitant des ajustements légers pour atteindre un rendu professionnel optimal.",
+  "reasoning": "Image nécessitant ajustements légers pour rendu professionnel.",
   "visualQualityScore": 7.5
 }` : `{
   "theme_relevance": 7.5,
@@ -1211,41 +1209,41 @@ ${userLanguage === 'fr' ? `{
   "detected_skin_tone": "medium",
   "lighting_conditions": "well_lit",
   "detected_framing": "MEDIUM_SHOT",
-  "explanation": "Professional quality portrait with well-controlled natural lighting. The composition is balanced.",
-  "advice_quick": "1. Soften shadows slightly\\n2. Enhance eye sharpness\\n3. Balance warm tones",
+  "explanation": "Professional quality portrait with well-controlled natural lighting.",
+  "advice_quick": "1. Soften shadows\\n2. Enhance sharpness\\n3. Balance tones",
   "recipes": [
     {
       "index": 0,
-      "name": "Natural Light Portrait",
-      "description": "This recipe enhances the natural tones of your face with soft lighting that preserves authentic skin texture while highlighting your gaze.",
-      "technical_focus": ["lighting", "texture"],
-      "coherentPrompt": "Optimize soft shadow fall-off following inverse square law with 5500K color temperature (daylight neutral). Preserve high-frequency skin texture (pores, dermal micro-relief) and natural melanin distribution. Simulate natural global illumination with accurate ambient occlusion. Maintain facial identity, expression, and all features precisely."
+      "coherentPrompt": "Optimize shadow fall-off with inverse square law, 5500K color temperature. Preserve skin texture (pores, micro-relief) and melanin distribution. Maintain facial identity exactly.",
+      "name": "Natural Light",
+      "description": "Soft lighting preserving authentic skin texture.",
+      "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
-      "name": "Micro-Local Contrast",
-      "description": "Professional rendering with adaptive micro-contrast and CIE Lab saturation that define facial features for maximum visual impact.",
-      "technical_focus": ["contrast", "color_grading"],
-      "coherentPrompt": "Apply local contrast enhancement via CLAHE algorithm (micro-contrast boost 0.2 stops maximum). CIE Lab perceptual color adjustment with luminance-preserving saturation. Color temperature shift limited to +300K maximum for natural warmth. Unsharp masking with edge detection (radius 1.0px) preventing halation artifacts. Preserve natural melanin distribution and facial identity exactly."
+      "coherentPrompt": "Apply CLAHE micro-contrast, CIE Lab saturation enhancement. Color temperature +300K max. Preserve melanin and facial identity.",
+      "name": "Pro Contrast",
+      "description": "Adaptive micro-contrast for maximum visual impact.",
+      "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
+      "coherentPrompt": "Apply DoF gradient f/2.8 at 85mm. Bokeh with 7-blade aperture. Preserve subject sharpness. Maintain identity.",
       "name": "Optical Depth",
-      "description": "Optical depth of field with DoF gradient based on focal distance to create natural subject-background separation.",
-      "technical_focus": ["background", "composition"],
-      "coherentPrompt": "Apply depth of field gradient simulating f/2.8 aperture at 85mm focal length. Render circle of confusion with 7-blade aperture bokeh characteristics based on Z-depth gradient. Preserve subject on focal plane with optical sharpness. Add subtle atmospheric perspective scattering for background layers. Preserve natural melanin distribution and facial identity exactly."
+      "description": "Natural subject-background separation.",
+      "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
+      "coherentPrompt": "High-pass sharpening 1.0px, Laplacian edge enhancement. Chromatic adaptation D65. Preserve melanin and identity.",
       "name": "Optical Clarity",
-      "description": "High-pass filter sharpening and high-frequency details that reveal the full finesse of the image with color temperature calibration.",
-      "technical_focus": ["sharpness", "color_grading"],
-      "coherentPrompt": "Apply high-pass filter sharpening (radius 1.0px) with Laplacian edge enhancement preventing halation artifacts. Chromatic adaptation to D65 illuminant (daylight standard). Local contrast enhancement via adaptive histogram equalization. Maintain natural film grain structure. Preserve natural melanin distribution and facial identity exactly."
+      "description": "High-frequency sharpness and details.",
+      "technical_focus": ["sharpness", "color_grading"]
     }
   ],
   "suggestedMode": "balanced",
   "confidence": 0.8,
-  "reasoning": "Good technical quality image requiring light adjustments to achieve optimal professional rendering.",
+  "reasoning": "Image requiring light adjustments for professional rendering.",
   "visualQualityScore": 7.5
 }`}
 
@@ -1493,7 +1491,16 @@ Exemples d'adaptation :
 - "Vacation/Travel" → Ambiance décontractée, souvenirs chaleureux
 Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[0]}".` : ''}
 
-**IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**`;
+**IMPORTANT: Return ONLY the JSON object. No markdown code blocks, no explanations.**
+
+🚨🚨🚨 **FINAL REMINDER - READ THIS LAST** 🚨🚨🚨
+The "coherentPrompt" field is the MOST CRITICAL field in each recipe.
+- It MUST be in ENGLISH (technical language for image generator)
+- It MUST be at least 50 characters
+- It MUST contain physics-based vocabulary (not marketing words)
+- If you omit "coherentPrompt" from ANY recipe, the ENTIRE system will FAIL
+- Put "coherentPrompt" FIRST in each recipe object (before name, description)
+DO NOT FORGET: coherentPrompt, coherentPrompt, coherentPrompt!`;
 
     // ========================================
     // 🧠 GOLDEN MASTER v2.1.0 - PROMPT VERIFICATION
