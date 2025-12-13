@@ -754,8 +754,26 @@ const Upload = () => {
     return 4;
   };
 
+  // 🚨 LOG À CHAQUE RENDER
+  console.log('[Upload] 🔄 RENDER - step:', step, 'result:', !!result, 'analyzing:', analyzing);
+
   return (
     <div className="min-h-screen pb-28">
+      {/* 🚨 TEST ABSOLU: Toujours visible peu importe le step */}
+      <div style={{
+        position: 'fixed',
+        bottom: '10px',
+        right: '10px',
+        background: 'blue',
+        color: 'white',
+        padding: '10px',
+        zIndex: 999999,
+        borderRadius: '5px',
+        fontSize: '12px'
+      }}>
+        STEP: {step} | RESULT: {result ? 'YES' : 'NO'}
+      </div>
+
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
