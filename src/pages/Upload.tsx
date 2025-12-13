@@ -67,12 +67,20 @@ const Upload = () => {
   // 🚨 GLOBAL ERROR CATCHER
   useEffect(() => {
     const handleError = (event: ErrorEvent) => {
-      console.error('[Upload] 🚨 GLOBAL ERROR:', event.error);
-      alert('ERREUR GLOBALE: ' + event.message);
+      const errorDetails = {
+        message: event.message,
+        filename: event.filename,
+        lineno: event.lineno,
+        colno: event.colno,
+        errorName: event.error?.name,
+        errorStack: event.error?.stack?.substring(0, 500)
+      };
+      console.error('[Upload] 🚨 GLOBAL ERROR:', errorDetails);
+      alert('🚨 ERREUR:\n\nMessage: ' + event.message + '\n\nFichier: ' + event.filename + '\n\nLigne: ' + event.lineno + '\n\nStack: ' + (event.error?.stack?.substring(0, 300) || 'N/A'));
     };
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
       console.error('[Upload] 🚨 UNHANDLED PROMISE:', event.reason);
-      alert('PROMISE REJETÉE: ' + event.reason);
+      alert('🚨 PROMISE REJETÉE:\n\n' + JSON.stringify(event.reason, null, 2)?.substring(0, 500));
     };
     window.addEventListener('error', handleError);
     window.addEventListener('unhandledrejection', handleUnhandledRejection);
