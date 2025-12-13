@@ -20,6 +20,7 @@
 import { getIntensityParameters, getIntensityMode } from './intensityMatrix.ts';
 import { translateToConversational, type TranslationContext } from './conversationalTranslator.ts';
 import { getOrganicVocabulary } from './organicVocabulary.ts';
+import { getModeIntensityConfig, getPhysicsBoosters } from './universalMatrix.ts';
 
 export interface PromptContext {
   category: string;
@@ -32,6 +33,7 @@ export interface PromptContext {
   variantIndex?: number; // For variant-specific logic (e.g., variant 4 = close-up)
   renderMode?: 'faithful' | 'creative'; // For mode-specific logic
   detected_framing?: string; // 📸 ZOOM GUARD: Source image framing (from Gemini analysis)
+  staging_suggestions?: { add?: string[] }; // 🧠 SEMANTIC SUGGESTIONS: From Gemini abstract analysis
 }
 
 /**
@@ -488,7 +490,8 @@ export function generateContextualPrompt(context: PromptContext): string {
     language = 'en',
     variantIndex = 0,
     renderMode,
-    detected_framing
+    detected_framing,
+    staging_suggestions
   } = context;
 
   // Determine intensity mode
@@ -496,6 +499,11 @@ export function generateContextualPrompt(context: PromptContext): string {
 
   // Determine render mode if not provided
   const effectiveRenderMode = renderMode || (enhancementMode === 'subtle' ? 'faithful' : 'creative');
+
+  // 🌐 UNIVERSAL MATRIX: Get Mode × Intensity configuration
+  const modeConfig = getModeIntensityConfig(effectiveRenderMode, intensityMode, subCategory);
+  console.log(`[PromptGenerator] 🌐 UNIVERSAL MATRIX: ${effectiveRenderMode.toUpperCase()} × ${intensityMode.toUpperCase()} → strength=${modeConfig.strength.toFixed(2)}`);
+  console.log(`[PromptGenerator] 🎯 Permissions: geometry=${modeConfig.allowGeometryCorrection}, staging=${modeConfig.allowStaging}, bg=${modeConfig.allowBackgroundReplace}`);
 
   // Get intensity parameters for this focus
   const intensityParams = getIntensityParameters(subCategory, intensityMode);
@@ -534,28 +542,48 @@ export function generateContextualPrompt(context: PromptContext): string {
   // 🔬 3. GLOBAL QUALITY PHYSICS (Masterpiece Layer - Universal)
   sections.push(buildGlobalQualityPhysics(intensityMode));
 
-  // 🧬 3A. ORGANIC VOCABULARY - PHASE 2.4/2.5: Scientific terminology (LOI DE LA MATIÈRE)
-  const organicTexture = getOrganicVocabulary(category, 'texture');
-  const organicLighting = getOrganicVocabulary(category, 'lighting');
-  const organicCamera = getOrganicVocabulary(category, 'camera');
+  // 🔬 3A. PHYSICS BOOSTERS - Distance-based (LOI DE LA MATIÈRE 2.0)
+  const physicsBooster = getPhysicsBoosters(detected_framing);
+  console.log(`[PromptGenerator] 🔬 Physics Boosters: ${physicsBooster.opticsOrder} (framing: ${detected_framing})`);
 
-  sections.push(`📸 SCIENTIFIC CAPTURE SPECIFICATIONS (Category: ${category}):
+  sections.push(`🔬 OPTICAL PHYSICS (Distance-Adapted):
 
-🎥 CAMERA & OPTICS:
-${organicCamera}
+📸 OPTICS ORDER:
+${physicsBooster.opticsOrder}
 
-💡 LIGHTING PHYSICS:
-${organicLighting}
+✅ VOCABULARY AUTHORIZED:
+${physicsBooster.vocabularyPositive.map(v => `• ${v}`).join('\n')}
 
-🧬 TEXTURE & MATERIAL DETAIL:
-${organicTexture}
+❌ VOCABULARY FORBIDDEN:
+${physicsBooster.vocabularyForbidden.map(v => `• ${v}`).join('\n')}
 
-⚠️ PRINCIPLE: Detail ≠ Noise. All texture must be physically accurate and category-appropriate.`);
+⚠️ PRINCIPLE: Detail ≠ Noise. Texture must be appropriate to viewing distance.`);
 
   // 📸 3B. ZOOM GUARD PROTECTION (if zoom risk detected)
   if (zoomRisk.preservationInjection) {
     sections.push('📸 ZOOM GUARD (Anti-Hallucination Protection):');
     sections.push(zoomRisk.preservationInjection);
+  }
+
+  // 🌐 3C. MODE PHILOSOPHY (from Universal Matrix)
+  sections.push(`🌐 MODE PHILOSOPHY (${effectiveRenderMode.toUpperCase()} × ${intensityMode.toUpperCase()}):`);
+  sections.push(modeConfig.philosophyInjection);
+
+  // 🎭 3D. STAGING SUGGESTIONS (if provided from Gemini semantic analysis)
+  if (modeConfig.allowStaging && staging_suggestions?.add && staging_suggestions.add.length > 0) {
+    sections.push(`🎭 STAGING AUTHORIZATION (Semantic Additions):
+
+The following elements have been identified as contextually appropriate additions:
+${staging_suggestions.add.map(item => `• ${item}`).join('\n')}
+
+INSTRUCTIONS:
+- Add these elements naturally to the scene
+- Integrate seamlessly with existing composition
+- Ensure photorealistic quality (not CGI/fake)
+- Place logically based on context and physics`);
+    console.log(`[PromptGenerator] 🎭 Staging suggestions added:`, staging_suggestions.add);
+  } else if (staging_suggestions?.add && staging_suggestions.add.length > 0 && !modeConfig.allowStaging) {
+    console.log(`[PromptGenerator] ⚠️ Staging suggestions ignored (mode does not allow staging):`, staging_suggestions.add);
   }
 
   // 📸 4. PORTRAIT SPECIALIZATION (Camera Framing + Context - Additive)

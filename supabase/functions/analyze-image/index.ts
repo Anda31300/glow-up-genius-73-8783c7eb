@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getRenderIntensityWeights } from "../_shared/renderIntensityMatrix.ts";
 import { validateGeminiRecipes } from "../_shared/types/gemini.ts";
+import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 
 // ========================================
 // CORS HEADERS (PRIORITY)
@@ -14,17 +15,17 @@ const CORS_HEADERS = {
 };
 
 // ========================================
-// INTENSITY MODE → STRENGTH MULTIPLIER MAPPING
-// 🎯 SCIENTIFIC FIX: Symmetric progression for consistent transformation scaling
+// 🌐 DEPRECATED: Old INTENSITY_STRENGTH_MAP replaced by Universal Matrix
+// NOW USING: getModeIntensityConfig() from universalMatrix.ts
 // ========================================
-// 🎯 PHASE 4.3: INTENSITY BOOST - Increased for more dramatic transformations
-const INTENSITY_STRENGTH_MAP: { [key: string]: number } = {
-  subtle: 0.75,    // 75% strength (−25% from baseline) → gentle refinements
-  balanced: 1.0,   // 100% strength (baseline) → moderate enhancements
-  intense: 1.65    // 165% strength (+65% from baseline) → DRAMATIC transformations (increased from 1.33)
-  // Rationale: Industry standard (Instagram/FaceApp) uses 2.0-3.0, we use 1.65 as balanced aggressive
-  // Still protected by Zoom Guard caps (0.42-0.70) when needed
-};
+// const INTENSITY_STRENGTH_MAP: { [key: string]: number } = {
+//   subtle: 0.75,
+//   balanced: 1.0,
+//   intense: 1.65
+// };
+// ☝️ Replaced by Mode × Intensity matrix:
+//    FAITHFUL: subtle=0.35, balanced=0.45, intense=0.50
+//    CREATIVE: subtle=0.55, balanced=0.65, intense=0.85
 
 // ========================================
 // ULTRA-LIGHTWEIGHT IMAGE HASH (SHA-256)
@@ -368,36 +369,12 @@ function normalizeStrategies(
     console.log('[normalizeStrategies] ✅ Using "recipes" array from Gemini:', rawResult.recipes.length);
 
     return rawResult.recipes.map((recipe: any, index: number) => {
-      // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier using global symmetric mapping
-      let calculatedStrength = INTENSITY_STRENGTH_MAP[intensityMode] || 1.0;
+      // 🌐 UNIVERSAL MATRIX: Get strength from Mode × Intensity configuration
+      const modeConfig = getModeIntensityConfig(renderMode, intensityMode, recipe.technical_focus?.[0] || 'general');
+      const calculatedStrength = modeConfig.strength;
 
-      // 🎯 NEW: CREATIVE MODE STRENGTH BOOST
-      // Problem: In creative mode, Gemini now suggests BOLD transformations (clothing change, posture correction)
-      //          but if intensity is "balanced" (1.0), execution feels "prudent" because suggestions are bold but force is moderate.
-      // Solution: Apply 15% boost to strength in creative mode to align EXECUTION power with SUGGESTION audacity.
-      // Result: Creative+Balanced = 1.15 strength (noticeably bold), Creative+Intense = 1.53 strength (dramatically bold)
-      if (renderMode === 'creative' && intensityMode !== 'subtle') {
-        const boostFactor = 1.15; // 15% boost for creative mode
-        const originalStrength = calculatedStrength;
-        calculatedStrength = calculatedStrength * boostFactor;
-        console.log(`[normalizeStrategies] 🚀 CREATIVE MODE BOOST: Recipe ${index + 1}: ${originalStrength.toFixed(2)} → ${calculatedStrength.toFixed(2)} (+15%)`);
-      }
-
-      // 🎯 NEW: FAITHFUL SAFETY CAP (IDENTITY PRESERVATION)
-      // Problem: Faithful mode promises "TECHNICAL ONLY - NO geometric changes"
-      //          but strength ≥1.0 can deform face/identity in Nano Banana img2img
-      // Solution: Hard cap at 0.90 maximum for faithful mode to protect identity
-      // Result: Even if user selects "Faithful+Intense" (not currently possible via API),
-      //         strength is capped at 0.90 to prevent geometric distortion
-      // This is DEFENSE IN DEPTH - protects against future API changes or cache issues
-      if (renderMode === 'faithful') {
-        const FAITHFUL_MAX_STRENGTH = 0.90; // Hard cap for identity preservation
-        if (calculatedStrength > FAITHFUL_MAX_STRENGTH) {
-          const beforeCap = calculatedStrength;
-          calculatedStrength = FAITHFUL_MAX_STRENGTH;
-          console.log(`[normalizeStrategies] 🛡️ FAITHFUL SAFETY CAP: Recipe ${index + 1}: ${beforeCap.toFixed(2)} → ${calculatedStrength.toFixed(2)} (capped for identity preservation)`);
-        }
-      }
+      console.log(`[normalizeStrategies] 🌐 UNIVERSAL MATRIX: Recipe ${index + 1}: ${renderMode.toUpperCase()} × ${intensityMode.toUpperCase()} → strength=${calculatedStrength.toFixed(2)}`);
+      console.log(`[normalizeStrategies] 🎯 Permissions: geometry=${modeConfig.allowGeometryCorrection}, staging=${modeConfig.allowStaging}, bg=${modeConfig.allowBackgroundReplace}`);
 
       // 🚨 CRITICAL FIX: Use spread operator to preserve ALL Gemini fields (including coherentPrompt!)
       const normalized = {
@@ -437,26 +414,11 @@ function normalizeStrategies(
     console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Gemini:', rawResult.advice_combinations.length);
 
     return rawResult.advice_combinations.map((combo: any, index: number) => {
-      // 🎯 CRITICAL FIX: Map intensityMode → strength_multiplier using global symmetric mapping
-      let calculatedStrength = INTENSITY_STRENGTH_MAP[intensityMode] || 1.0;
+      // 🌐 UNIVERSAL MATRIX: Get strength from Mode × Intensity configuration
+      const modeConfig = getModeIntensityConfig(renderMode, intensityMode, combo.aspect || 'general');
+      const calculatedStrength = modeConfig.strength;
 
-      // 🎯 CREATIVE MODE BOOST
-      if (renderMode === 'creative' && intensityMode !== 'subtle') {
-        const boostFactor = 1.15;
-        const originalStrength = calculatedStrength;
-        calculatedStrength = calculatedStrength * boostFactor;
-        console.log(`[normalizeStrategies] 🚀 CREATIVE MODE BOOST: Combo ${index + 1}: ${originalStrength.toFixed(2)} → ${calculatedStrength.toFixed(2)} (+15%)`);
-      }
-
-      // 🎯 FAITHFUL SAFETY CAP
-      if (renderMode === 'faithful') {
-        const FAITHFUL_MAX_STRENGTH = 0.90;
-        if (calculatedStrength > FAITHFUL_MAX_STRENGTH) {
-          const beforeCap = calculatedStrength;
-          calculatedStrength = FAITHFUL_MAX_STRENGTH;
-          console.log(`[normalizeStrategies] 🛡️ FAITHFUL SAFETY CAP: Combo ${index + 1}: ${beforeCap.toFixed(2)} → ${calculatedStrength.toFixed(2)} (capped for identity preservation)`);
-        }
-      }
+      console.log(`[normalizeStrategies] 🌐 UNIVERSAL MATRIX: Combo ${index + 1}: ${renderMode.toUpperCase()} × ${intensityMode.toUpperCase()} → strength=${calculatedStrength.toFixed(2)}`);
 
       // 🚨 CRITICAL FIX: Spread operator to preserve ALL fields (coherentPrompt!)
       return {
@@ -920,6 +882,26 @@ ${userLanguage === 'fr' ? `{
 **YOUR TASK: Analyze THIS specific image and generate YOUR OWN scores and recipes following the EXACT structure above.**
 **CRITICAL: Output ONLY the JSON object. Do NOT write "Here is the analysis" or ANY text before/after the JSON.**
 **🚨 MANDATORY: Every recipe MUST include the "coherentPrompt" field with specific, actionable instructions based on YOUR analysis of THIS image.**
+
+🧠 **SEMANTIC CONTEXT ANALYSIS** (Abstract & Universal):
+
+Analyze what elements are TYPICALLY PRESENT in "${category}/${subCategory}" context${derivatives && derivatives.length > 0 ? ` for "${derivatives[0]}"` : ''} but MISSING in this specific image.
+
+INSTRUCTIONS:
+- Think abstractly about the semantic category, not hardcoded rules
+- Consider what elements would enhance authenticity/professionalism for this context
+- Be category-agnostic (works for any subject: food, portraits, products, etc.)
+- Only suggest if genuinely missing AND contextually appropriate
+
+EXAMPLES (learn the pattern, don't hardcode):
+- Food context → might need: "steam", "garnish", "sauce drizzle"
+- LinkedIn context → might need: "laptop", "pen", "professional backdrop"
+- Dating context → might need: "natural outdoor setting", "casual props"
+- Product context → might need: "packaging", "brand materials"
+
+Return as NEW FIELD in JSON: "staging_suggestions": { "add": ["element1", "element2", ...] }
+
+⚠️ CRITICAL: Empty list is valid if nothing is missing: "staging_suggestions": { "add": [] }
 
 **🔍 TECHNICAL QUALITY DIAGNOSTIC (Analyze Source Image Defects):**
 

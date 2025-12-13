@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v1.0.0
+**Version**: Golden Master v2.0.0 - Universal Matrix
 **Date**: 2025-12-13
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready
@@ -20,6 +20,57 @@
 
 ---
 
+## 🌐 GOLDEN MASTER v2.0: UNIVERSAL MATRIX CONSOLIDATION
+
+### PHILOSOPHIE: Fusion de la Précision avec l'Intelligence Abstraite
+
+**Problème résolu**: Éliminer le hardcoding catégoriel tout en maintenant une matrice chirurgicale Mode × Intensité.
+
+**Nouveautés v2.0**:
+
+1. **🌐 UNIVERSAL MATRIX** (`_shared/universalMatrix.ts`):
+   - **Mode × Intensity** → Strength calculation systématique
+   - **FAITHFUL MODE** (Gardien de la Structure):
+     - subtle: `0.35` (Nettoyage Invisible - 65% pixels préservés)
+     - balanced: `0.45` (Sublimation Studio - 55% pixels préservés)
+     - intense: `0.50` (Restauration Haute Fidélité - Max Sécurité)
+   - **CREATIVE MODE** (Directeur Artistique):
+     - subtle: `0.55` (Cosmetic improvements, glow authorized)
+     - balanced: `0.65` (Style upgrade, professional polish)
+     - intense: `0.85` (DÉVERROUILLAGE TOTAL - Staging + Geometry)
+
+2. **🔬 PHYSICS BOOSTERS** (Distance-Based, NOT Category-Based):
+   - **CLOSE-UP** (EXTREME_CLOSEUP, CLOSEUP):
+     - Optics: "Simulate Macro Lens Physics"
+     - Vocabulaire: Subsurface scattering, high-frequency texture, biological micro-structure
+     - Interdit: Smooth skin, uniform texture, plastic look
+   - **MEDIUM** (MEDIUM_SHOT):
+     - Optics: "Balanced Focus & Detail Preservation"
+     - Vocabulaire: Natural detail preservation, optical clarity
+   - **DISTANT** (FULL_BODY, LONG_SHOT):
+     - Optics: "Sharp Focus & High Optical Resolution"
+     - Vocabulaire: Sharp edges, global contrast, atmospheric perspective
+     - Interdit: Pores (invisible at this distance), micro-detail
+
+3. **🧠 SEMANTIC STAGING** (Abstract & Universal):
+   - Gemini analyse contexte sémantique: "What elements are typically present in ${context} but missing?"
+   - Retourne: `staging_suggestions: { add: ["laptop", "steam", "garnish"] }`
+   - Injection si `mode.allowStaging === true` (Creative Intense uniquement)
+   - Exemples: Food → steam/garnish, LinkedIn → laptop/pen, Dating → natural setting
+
+4. **🎯 MODE PHILOSOPHY INJECTION**:
+   - FAITHFUL: "Do NOT change geometry/pose/shape. Technical improvements only."
+   - CREATIVE Intense: "AUTHORIZED: Transform clothing, correct posture, add staging elements."
+   - Propagé via `modeConfig.philosophyInjection` dans le prompt Nano Banana
+
+**Impact technique**:
+- Suppression de `INTENSITY_STRENGTH_MAP` (ancien système 0.75/1.0/1.65)
+- Remplacement par `getModeIntensityConfig()` dans analyze-image
+- Organic Vocabulary catégoriel → Physics Boosters distance-based
+- Nouveau champ: `staging_suggestions` dans l'output Gemini
+
+---
+
 ## 1. L'ARCHITECTURE NEURONALE (VUE 360°)
 
 ### 1.1 CERVEAU: Gemini 2.0 Flash (analyze-image)
@@ -32,10 +83,11 @@
    - Scoring baseline (4 dimensions: theme, technical, aesthetic, identity)
    - Génération de 4 recettes stratégiques (recipes) avec `coherentPrompt` spécifique
 
-2. **Normalization & Validation**:
-   - Mapping `intensityMode` → `strength_multiplier` (0.75, 1.0, 1.65)
-   - Creative boost: ×1.15 si `renderMode === 'creative'`
+2. **Normalization & Validation** (v2.0 - Universal Matrix):
+   - Mapping `renderMode × intensityMode` → `strength_multiplier` via `getModeIntensityConfig()`
+   - FAITHFUL: 0.35/0.45/0.50 | CREATIVE: 0.55/0.65/0.85
    - Runtime validation via `validateGeminiRecipes()` (Phase 1.2)
+   - Semantic staging suggestions via abstract context analysis
 
 3. **Caching Intelligent**:
    - SHA-256 hash (first 1KB only) pour éviter CPU timeout
@@ -56,7 +108,8 @@
     detected_skin_tone: string,
     lighting_conditions: string,
     detected_framing: string, // EXTREME_CLOSEUP | CLOSEUP | MEDIUM_SHOT | FULL_BODY | LONG_SHOT
-    subject_count?: number // For multi-subject detection
+    subject_count?: number, // For multi-subject detection
+    staging_suggestions?: { add: string[] } // 🧠 NEW v2.0: Semantic context additions
   },
 
   contextualWeights: {
@@ -74,10 +127,11 @@
 - **Layer 3**: `validateGeminiRecipes()` (ligne 1276-1287) - Runtime enforcement
 - **Fallback**: Si validation échoue, recovery avec description fallback
 
-**Critical Rules**:
+**Critical Rules** (v2.0):
 - ⚠️ `coherentPrompt` MUST be ≥20 chars (contains specific visual observations from Gemini)
-- ⚠️ `strength_multiplier` MUST be in range 0.3-2.5
-- ⚠️ If Creative mode + Intense: strength = 1.65 × 1.15 = 1.90 (before caps)
+- ⚠️ `strength_multiplier` calculated by Universal Matrix: 0.35-0.85 (before Zoom Guard caps)
+- ⚠️ Creative Intense = 0.85 (max strength before caps)
+- ⚠️ Zoom Guard can cap to 0.42 (HIGH risk) or 0.48 (MEDIUM risk) or 0.70 (LOW risk)
 
 ---
 

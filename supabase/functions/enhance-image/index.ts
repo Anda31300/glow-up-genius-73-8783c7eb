@@ -649,7 +649,8 @@ ${framingConstraint.compositionRules}
                   language: language || 'fr',
                   variantIndex: variantIndex,
                   renderMode: currentRenderMode as 'faithful' | 'creative',
-                  detected_framing: analysisData?.detected_framing
+                  detected_framing: analysisData?.detected_framing,
+                  staging_suggestions: analysisData?.staging_suggestions // 🎭 SEMANTIC SUGGESTIONS from Gemini
                 });
 
                 variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
