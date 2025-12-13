@@ -965,7 +965,7 @@ const Upload = () => {
 
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
-            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #2: Card + Button + Tabs')}
+            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #3: + ImageViewer + CompactScoreCard')}
 
             {/* 🧪 TEST #2: Card + Button + Tabs */}
             <Card className="p-6">
@@ -976,9 +976,22 @@ const Upload = () => {
                 </TabsList>
 
                 <TabsContent value="summary" className="space-y-4">
-                  <h2 className="text-2xl font-bold text-center">✅ Analyse Terminée!</h2>
-                  <p className="text-xl text-center">Score: {String(result?.final_score ?? result?.score ?? 0)}</p>
-                  <p className="text-sm text-center text-muted-foreground">History ID: {String(result?.historyId ?? 'N/A')}</p>
+                  {/* 🧪 TEST #3: ImageViewer + CompactScoreCard */}
+                  <div className="relative">
+                    <img
+                      src={imageData}
+                      alt="Original"
+                      className="w-full max-h-[40vh] object-cover rounded-lg border-2 border-border"
+                    />
+                    <ImageViewer src={imageData} alt="Original" />
+                  </div>
+
+                  <div className="flex justify-center py-4">
+                    <CompactScoreCard
+                      score={result.final_score || result.score || 0}
+                      label={t('upload.result.score') || 'Score'}
+                    />
+                  </div>
                 </TabsContent>
 
                 <TabsContent value="scores" className="space-y-4">
