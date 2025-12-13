@@ -965,14 +965,15 @@ const Upload = () => {
 
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
-            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #4: + ScoreBreakdown')}
+            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #5: + AnalyticalBlocksDisplay')}
 
             {/* 🧪 TEST #2: Card + Button + Tabs */}
             <Card className="p-6">
               <Tabs defaultValue="summary" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsList className="grid w-full grid-cols-3 mb-6">
                   <TabsTrigger value="summary">📸 Résumé</TabsTrigger>
                   <TabsTrigger value="scores">📊 Scores</TabsTrigger>
+                  <TabsTrigger value="advice">✨ Combis</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="summary" className="space-y-4">
@@ -1009,6 +1010,36 @@ const Upload = () => {
                       !Number.isFinite(result.identity_preservation)
                     }
                   />
+                </TabsContent>
+
+                <TabsContent value="advice" className="space-y-4">
+                  {/* 🧪 TEST #5: AnalyticalBlocksDisplay + generateAnalyticalBlocks */}
+                  {adviceCombinations && adviceCombinations.length > 0 ? (
+                    <AnalyticalBlocksDisplay
+                      blocks={generateAnalyticalBlocks(
+                        adviceCombinations,
+                        (result as any).contextualWeights || {
+                          preservation: 0.4,
+                          aesthetic: 0.25,
+                          technical: 0.2,
+                          theme: 0.15
+                        },
+                        category,
+                        subCategory,
+                        derivatives[0],
+                        result.auto_chosen_mode || enhancementMode,
+                        {
+                          theme: result.theme_relevance,
+                          technical: result.technical_quality,
+                          aesthetic: result.aesthetic_appeal,
+                          preservation: result.identity_preservation,
+                          final: result.final_score || result.score
+                        }
+                      )}
+                    />
+                  ) : (
+                    <p className="text-center text-muted-foreground">Aucune stratégie disponible</p>
+                  )}
                 </TabsContent>
               </Tabs>
 
