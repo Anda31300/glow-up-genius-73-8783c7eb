@@ -890,6 +890,12 @@ const Upload = () => {
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
             {console.log('[Upload] 🎨 RENDERING RESULT PAGE - step:', step, 'result:', !!result, 'historyId:', result?.historyId)}
+
+            {/* 🔍 DEBUG MINIMAL: Test si le div est visible */}
+            <div style={{ padding: '20px', background: 'lime', color: 'black', fontSize: '24px', fontWeight: 'bold', textAlign: 'center' }}>
+              ✅ RÉSULTAT VISIBLE - Score: {result?.final_score?.toFixed(1) || result?.score?.toFixed(1) || '?'}/10
+            </div>
+
             <Card className="p-6">
               {/* 🎯 CRITICAL FIX: Default to "advice" tab to show strategies first */}
               <Tabs defaultValue={adviceCombinations.length > 0 ? "advice" : "summary"} className="w-full">
