@@ -17,12 +17,13 @@ const CORS_HEADERS = {
 // INTENSITY MODE → STRENGTH MULTIPLIER MAPPING
 // 🎯 SCIENTIFIC FIX: Symmetric progression for consistent transformation scaling
 // ========================================
+// 🎯 PHASE 4.3: INTENSITY BOOST - Increased for more dramatic transformations
 const INTENSITY_STRENGTH_MAP: { [key: string]: number } = {
   subtle: 0.75,    // 75% strength (−25% from baseline) → gentle refinements
   balanced: 1.0,   // 100% strength (baseline) → moderate enhancements
-  intense: 1.33    // 133% strength (+33% from baseline) → dramatic transformations
-  // Symmetric ratio: 1.0/0.75 = 1.33x (same multiplier in both directions)
-  // Old asymmetric: 0.7, 1.0, 1.5 had ratios of 1.43x and 1.5x (inconsistent)
+  intense: 1.65    // 165% strength (+65% from baseline) → DRAMATIC transformations (increased from 1.33)
+  // Rationale: Industry standard (Instagram/FaceApp) uses 2.0-3.0, we use 1.65 as balanced aggressive
+  // Still protected by Zoom Guard caps (0.42-0.70) when needed
 };
 
 // ========================================

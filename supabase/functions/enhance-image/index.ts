@@ -972,6 +972,9 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
               const zoomRisk = calculateZoomRisk(analysisData?.detected_framing, subCategory || 'portrait', category || 'photo');
               let zoomNegativePrompts: string[] = [];
 
+              // 🎯 PHASE 4.1: Capture original strength for metadata
+              const requestedStrength = strengthMultiplier; // Before any caps
+
               if (zoomRisk.strengthCap !== null) {
                 const originalStrength = strengthMultiplier;
                 strengthMultiplier = Math.min(strengthMultiplier, zoomRisk.strengthCap);
@@ -1287,7 +1290,17 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
 
                 // Source marker (override if present)
                 type: 'dynamic',
-                source: 'gemini-enhanced'
+                source: 'gemini-enhanced',
+
+                // 🎯 PHASE 4.1: Strength metadata for transparency
+                strengthMetadata: {
+                  requested: parseFloat(requestedStrength.toFixed(2)),
+                  effective: parseFloat(strengthMultiplier.toFixed(2)),
+                  cappedBy: zoomRisk.strengthCap !== null && requestedStrength > strengthMultiplier
+                    ? 'zoom_guard'
+                    : null,
+                  riskLevel: zoomRisk.riskLevel
+                }
               };
 
               console.log(`[Variant ${variantIndex}] ✅ Final strategy data prepared:`, {
