@@ -1,6 +1,38 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Component, ErrorInfo, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import Logo from "@/components/Logo";
+
+// 🚨 ERROR BOUNDARY pour capturer les erreurs de rendu
+class ResultErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('[ResultErrorBoundary] 🚨 ERREUR CAPTURÉE:', error);
+    console.error('[ResultErrorBoundary] 🚨 Stack:', errorInfo.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ padding: '40px', background: 'red', color: 'white', fontSize: '18px', textAlign: 'center', position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 99999, maxWidth: '80%', borderRadius: '10px' }}>
+          <h2>🚨 ERREUR DE RENDU DÉTECTÉE</h2>
+          <p style={{ marginTop: '10px' }}>{this.state.error?.message || 'Erreur inconnue'}</p>
+          <pre style={{ marginTop: '10px', fontSize: '12px', textAlign: 'left', background: 'rgba(0,0,0,0.3)', padding: '10px', borderRadius: '5px', overflow: 'auto', maxHeight: '200px' }}>
+            {this.state.error?.stack}
+          </pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
 import { ModeSelector } from "@/components/ModeSelector";
@@ -888,14 +920,9 @@ const Upload = () => {
         )}
 
         {step === 'result' && result && (
+          <ResultErrorBoundary>
           <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
             {console.log('[Upload] 🎨 RENDERING RESULT PAGE - step:', step, 'result:', !!result, 'historyId:', result?.historyId)}
-            {/* 🚨 ALERT FORCÉ pour debug */}
-            {(() => {
-              console.log('[Upload] 🚨 ABOUT TO SHOW ALERT...');
-              // alert('PAGE RÉSULTAT ATTEINTE! Score: ' + (result?.final_score || result?.score));
-              return null;
-            })()}
 
             {/* 🔍 DEBUG MINIMAL: Test si le div est visible */}
             <div style={{ padding: '20px', background: 'lime', color: 'black', fontSize: '24px', fontWeight: 'bold', textAlign: 'center', position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 99999 }}>
@@ -1209,6 +1236,7 @@ const Upload = () => {
               {t('upload.result.analyzeAnother')}
             </Button>
           </div>
+          </ResultErrorBoundary>
         )}
       </main>
       
