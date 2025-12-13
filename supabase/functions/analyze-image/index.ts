@@ -398,11 +398,68 @@ function normalizeStrategies(
 
       console.log(`[normalizeStrategies] 🎚️ Recipe ${index + 1}: intensityMode="${intensityMode}" → strength_multiplier=${calculatedStrength.toFixed(2)}`);
 
+      // 🛠️ SELF-HEALING: Construct coherentPrompt if missing or too short
+      if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 50) {
+        const existingLength = normalized.coherentPrompt?.length || 0;
+        console.log(`[Self-Healing] 🛠️ coherentPrompt ${existingLength === 0 ? 'MISSING' : `too short (${existingLength} chars)`} for "${normalized.name}" - constructing from metadata...`);
+
+        // Build technical focus list
+        const focusList = normalized.parameters.technical_focus && normalized.parameters.technical_focus.length > 0
+          ? normalized.parameters.technical_focus.join(", ")
+          : "general enhancement";
+
+        // Mapping technical focus to detailed instructions (in ENGLISH for Nano Banana)
+        const focusInstructions: { [key: string]: string } = {
+          'lighting': 'Optimize lighting with soft shadow fall-off following inverse square law. Natural directional light with controlled gradient.',
+          'texture': 'Preserve high-frequency surface detail with material-correct light response. Maintain natural micro-structure and biological texture.',
+          'color_grading': 'Apply CIE Lab perceptual color adjustment with luminance-preserving saturation. Color temperature shift limited to ±300K maximum.',
+          'background': 'Enhance or replace background while maintaining subject separation. Natural depth of field gradient.',
+          'contrast': 'Apply local contrast enhancement via CLAHE algorithm. Micro-contrast boost 0.2-0.3 stops maximum.',
+          'sharpness': 'High-pass filter sharpening with edge detection. Prevent halation artifacts and over-sharpening.',
+          'composition': 'Optimize framing and visual balance. Maintain subject prominence and rule of thirds.',
+          'skin_smoothing': 'Preserve biological skin texture (pores, vellus hair). Do NOT create plastic smooth look.'
+        };
+
+        // Collect relevant instructions
+        const technicalInstructions: string[] = [];
+        if (normalized.parameters.technical_focus && Array.isArray(normalized.parameters.technical_focus)) {
+          normalized.parameters.technical_focus.forEach((focus: string) => {
+            const instruction = focusInstructions[focus.toLowerCase()];
+            if (instruction) {
+              technicalInstructions.push(instruction);
+            }
+          });
+        }
+
+        // Construct comprehensive prompt
+        const promptParts: string[] = [
+          `Enhancement Strategy: ${normalized.name}.`,
+          `Context: ${normalized.description}.`,
+          `Technical Focus: ${focusList}.`
+        ];
+
+        // Add specific technical instructions
+        if (technicalInstructions.length > 0) {
+          promptParts.push(technicalInstructions.join(' '));
+        }
+
+        // Add preservation rules
+        promptParts.push('Preserve subject identity and facial biometric fidelity. Maintain natural melanin distribution.');
+
+        // Add quality baseline
+        promptParts.push('Professional camera-quality result. High quality, 8k resolution, highly detailed. Natural optical clarity without artificial over-processing.');
+
+        normalized.coherentPrompt = promptParts.join(' ').trim();
+
+        console.log(`[Self-Healing] ✅ Generated coherentPrompt (${normalized.coherentPrompt.length} chars):`, normalized.coherentPrompt.substring(0, 100) + '...');
+      }
+
       console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
         name: normalized.name,
         descriptionPreview: normalized.description.substring(0, 50) + '...',
         hasCoherentPrompt: !!normalized.coherentPrompt,
-        coherentPromptLength: normalized.coherentPrompt?.length || 0
+        coherentPromptLength: normalized.coherentPrompt?.length || 0,
+        coherentPromptSource: normalized.coherentPrompt?.length < 50 ? '🛠️ SELF-HEALED' : (recipe.coherentPrompt ? '✅ GEMINI' : '🛠️ SELF-HEALED')
       });
 
       return normalized;
@@ -421,7 +478,7 @@ function normalizeStrategies(
       console.log(`[normalizeStrategies] 🌐 UNIVERSAL MATRIX: Combo ${index + 1}: ${renderMode.toUpperCase()} × ${intensityMode.toUpperCase()} → strength=${calculatedStrength.toFixed(2)}`);
 
       // 🚨 CRITICAL FIX: Spread operator to preserve ALL fields (coherentPrompt!)
-      return {
+      const normalized = {
         ...combo, // ← Preserve ALL Gemini fields
 
         // Then normalize specific fields
@@ -438,6 +495,19 @@ function normalizeStrategies(
           strength_multiplier: calculatedStrength
         }
       };
+
+      // 🛠️ SELF-HEALING: Construct coherentPrompt if missing or too short
+      if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 50) {
+        const existingLength = normalized.coherentPrompt?.length || 0;
+        console.log(`[Self-Healing] 🛠️ coherentPrompt ${existingLength === 0 ? 'MISSING' : `too short (${existingLength} chars)`} for "${normalized.name}" (legacy combo) - constructing...`);
+
+        // Construct prompt from available data
+        normalized.coherentPrompt = `Enhancement Strategy: ${normalized.name}. Context: ${normalized.description}. Aspect: ${normalized.aspect}. Professional camera-quality result. High quality, 8k resolution, highly detailed. Natural optical clarity without artificial over-processing.`;
+
+        console.log(`[Self-Healing] ✅ Generated coherentPrompt (${normalized.coherentPrompt.length} chars) for legacy combo`);
+      }
+
+      return normalized;
     });
   }
 
