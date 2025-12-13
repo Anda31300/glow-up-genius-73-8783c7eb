@@ -965,7 +965,7 @@ const Upload = () => {
 
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
-            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #3: + ImageViewer + CompactScoreCard')}
+            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #4: + ScoreBreakdown')}
 
             {/* 🧪 TEST #2: Card + Button + Tabs */}
             <Card className="p-6">
@@ -995,7 +995,20 @@ const Upload = () => {
                 </TabsContent>
 
                 <TabsContent value="scores" className="space-y-4">
-                  <p className="text-center">Onglet Scores (test)</p>
+                  {/* 🧪 TEST #4: ScoreBreakdown */}
+                  <ScoreBreakdown
+                    themeScore={result.theme_relevance}
+                    technicalScore={result.technical_quality}
+                    aestheticScore={result.aesthetic_appeal}
+                    preservationScore={result.identity_preservation}
+                    finalScore={result.final_score || result.score || 0}
+                    showLegacyScore={
+                      !Number.isFinite(result.theme_relevance) ||
+                      !Number.isFinite(result.technical_quality) ||
+                      !Number.isFinite(result.aesthetic_appeal) ||
+                      !Number.isFinite(result.identity_preservation)
+                    }
+                  />
                 </TabsContent>
               </Tabs>
 
