@@ -881,7 +881,28 @@ ${userLanguage === 'fr' ? `{
 
 **YOUR TASK: Analyze THIS specific image and generate YOUR OWN scores and recipes following the EXACT structure above.**
 **CRITICAL: Output ONLY the JSON object. Do NOT write "Here is the analysis" or ANY text before/after the JSON.**
-**🚨 MANDATORY: Every recipe MUST include the "coherentPrompt" field with specific, actionable instructions based on YOUR analysis of THIS image.**
+
+🚨🚨🚨 **CRITICAL VALIDATION REQUIREMENTS** 🚨🚨🚨
+
+EVERY SINGLE RECIPE MUST CONTAIN THESE MANDATORY FIELDS OR THE SYSTEM WILL REJECT YOUR RESPONSE:
+
+1. **"coherentPrompt"** (MANDATORY - MINIMUM 50 CHARACTERS):
+   - This field is CRITICAL and CANNOT be omitted
+   - Must be written in ENGLISH (language for image generator)
+   - Must contain SPECIFIC visual observations from THIS image
+   - Must include TECHNICAL instructions (lighting physics, texture details, color science)
+   - Example format: "Optimize [specific observation]. Apply [technical method]. Preserve [identity markers]."
+   - ❌ FORBIDDEN: Generic phrases like "improve quality" or "enhance image"
+   - ✅ REQUIRED: Specific techniques like "Apply CLAHE algorithm", "Preserve subsurface scattering", "5500K color temperature"
+
+2. **"technical_focus"** (MANDATORY - ARRAY):
+   - Must contain 2-3 values from: ["lighting", "texture", "color_grading", "background", "contrast", "sharpness", "composition"]
+
+3. **"description"** (MANDATORY - USER-FACING):
+   - Explain what THIS recipe will do to THIS specific image
+   - Minimum 15 words in ${userLanguage === 'fr' ? 'FRENCH' : 'ENGLISH'}
+
+⚠️ IF YOU OMIT "coherentPrompt" FROM ANY RECIPE, THE ENTIRE ANALYSIS WILL FAIL. INCLUDE IT IN ALL 4 RECIPES.
 
 🧠 **SEMANTIC CONTEXT ANALYSIS** (Abstract & Universal):
 
@@ -1196,11 +1217,22 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
         console.log('[AI] 🎨 Recipe names:', rawResult.recipes.map((r: any) => r.name || 'unnamed').join(', '));
 
         rawResult.recipes.forEach((recipe: any, idx: number) => {
+          const hasCoherentPrompt = !!recipe.coherentPrompt;
+          const coherentPromptLength = recipe.coherentPrompt?.length || 0;
+
           console.log(`[AI] 🎨 Recipe ${idx + 1}:`, {
             name: recipe.name || 'unnamed',
             descriptionPreview: recipe.description?.substring(0, 50) + '...',
-            technical_focus: recipe.technical_focus || []
+            technical_focus: recipe.technical_focus || [],
+            coherentPrompt: hasCoherentPrompt ? `✅ PRESENT (${coherentPromptLength} chars)` : '❌ MISSING (will trigger self-healing)'
           });
+
+          // 🚨 CRITICAL DIAGNOSTIC: Warn if coherentPrompt missing
+          if (!hasCoherentPrompt) {
+            console.error(`[AI] 🚨 Recipe ${idx + 1} MISSING coherentPrompt! This will trigger self-healing fallback.`);
+          } else if (coherentPromptLength < 50) {
+            console.warn(`[AI] ⚠️ Recipe ${idx + 1} coherentPrompt suspiciously short (${coherentPromptLength} chars). Expected 50+ chars.`);
+          }
         });
       }
       // Fallback: Check legacy advice_combinations
