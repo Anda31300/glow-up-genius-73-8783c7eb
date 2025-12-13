@@ -1,5 +1,6 @@
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import { ZoomIn } from "lucide-react";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 
 interface ImageViewerProps {
   src: string;
@@ -17,11 +18,15 @@ export const ImageViewer = ({ src, trigger, alt = "Image" }: ImageViewerProps) =
       )}
     </DialogTrigger>
     <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 border-none bg-black/95">
+      {/* 🔧 FIX: Hidden title for accessibility (screen readers) */}
+      <VisuallyHidden>
+        <DialogTitle>Aperçu de l'image : {alt}</DialogTitle>
+      </VisuallyHidden>
       <div className="relative w-full h-full flex items-center justify-center p-4">
-        <img 
-          src={src} 
+        <img
+          src={src}
           alt={alt}
-          className="max-w-full max-h-[90vh] object-contain rounded-lg" 
+          className="max-w-full max-h-[90vh] object-contain rounded-lg"
         />
       </div>
     </DialogContent>

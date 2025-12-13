@@ -257,66 +257,75 @@ export const EnhancementFlow = ({
 
   // Initialize currentStrategies from preloaded dynamicStrategies or fetch them
   useEffect(() => {
+    // 🔧 FIX: Debug log pour voir exactement ce que le frontend reçoit
+    console.log('📦 [EnhancementFlow] FRONTEND RECEIVED PROPS:', {
+      hasAdviceCombinations: !!adviceCombinations,
+      adviceCombinationsLength: adviceCombinations?.length || 0,
+      hasDynamicStrategies: !!dynamicStrategies,
+      dynamicStrategiesLength: dynamicStrategies?.length || 0,
+      iterationCount,
+      currentStrategiesLength: currentStrategies.length,
+      hasRequiredProps,
+      historyId
+    });
+
     if (iterationCount === 0 && currentStrategies.length === 0 && hasRequiredProps && historyId) {
-      // 🎯 PRIORITÉ 1: Utiliser les stratégies pré-calculées si disponibles
-      if (dynamicStrategies && dynamicStrategies.length > 0) {
-        console.log('[EnhancementFlow] ✅ Using preloaded dynamic strategies from Upload');
-        setCurrentStrategies(dynamicStrategies);
-        return;
-      }
-      
-      // ✅ SIMPLIFIED: Use strategies directly from analyze-image (Gemini recipes)
-      // No need for prepare-variant-strategies - Gemini generates contextualized recipes directly
-      if (adviceCombinations && adviceCombinations.length > 0) {
-        console.log('[EnhancementFlow] ✅ Using strategies from analyze-image (Gemini contextualized recipes)');
-        const mappedStrategies = adviceCombinations.slice(0, 4).map((combo: any, idx: number) => {
-          // 🎯 PHASE 1.3: DEFENSIVE VALIDATION - Ensure critical Gemini data present
-          if (!combo.coherentPrompt || combo.coherentPrompt.length < 20) {
-            console.error(`❌ [EnhancementFlow] Strategy ${idx + 1} missing or invalid coherentPrompt!`, {
-              hasField: !!combo.coherentPrompt,
-              length: combo.coherentPrompt?.length || 0,
-              preview: combo.coherentPrompt?.substring(0, 50) || 'NONE'
-            });
+      // 🔧 FIX: Récupération agnostique des données (le "filet" robuste)
+      const rawStrategies =
+        dynamicStrategies ||
+        adviceCombinations ||
+        [];
 
-            // Fallback: Use description or generic
-            combo.coherentPrompt = combo.description ||
-              `Améliorer la qualité globale de l'image en optimisant les aspects techniques et esthétiques (stratégie ${idx + 1})`;
+      console.log('📦 [EnhancementFlow] Raw strategies source:', {
+        source: dynamicStrategies ? 'dynamicStrategies' : adviceCombinations ? 'adviceCombinations' : 'NONE',
+        count: rawStrategies.length,
+        preview: rawStrategies.slice(0, 2).map((s: any) => ({ name: s.name, hasCoherentPrompt: !!s.coherentPrompt }))
+      });
 
-            console.warn(`⚠️ [EnhancementFlow] Using fallback coherentPrompt for strategy ${idx + 1}`);
-          }
+      if (rawStrategies.length > 0) {
+        console.log('✅ [EnhancementFlow] Mapping strategies for display:', rawStrategies.length);
 
-          if (!combo.parameters?.strength_multiplier && !combo.strength_multiplier) {
-            console.error(`❌ [EnhancementFlow] Strategy ${idx + 1} missing strength_multiplier! Will default to 1.0`);
-          }
-
+        const mappedStrategies = rawStrategies.slice(0, 4).map((s: any, idx: number) => {
+          // 🎯 Mapping robuste: Backend → Frontend
           const mapped = {
             strategyIndex: idx + 1,
-            name: combo.name || combo.label || `Recette ${idx + 1}`, // ✅ PRIMARY: strategy.name
-            strategyName: combo.name || combo.label || `Recette ${idx + 1}`, // 🔄 DEPRECATED: backward compat
-            improvementApproach: combo.description || 'Stratégie d\'amélioration',
-            combinedAspects: combo.parameters ? Object.keys(combo.parameters) : [combo.aspect || 'général'],
-            // 🚨 CRITICAL FIX: Use combo.coherentPrompt (from Gemini), NOT combo.description!
-            coherentPrompt: combo.coherentPrompt || combo.description || '',
-            // 🎨 CRITICAL FIX: Preserve strength_multiplier from analyze-image
+            // Nom de la stratégie
+            name: s.name || s.label || s.title || `Option ${idx + 1}`,
+            strategyName: s.name || s.label || s.title || `Option ${idx + 1}`, // backward compat
+            // Description pour l'affichage
+            improvementApproach: s.description || s.rationale || s.improvementApproach || '',
+            // Aspects techniques
+            combinedAspects: s.technical_focus || s.combinedAspects || (s.parameters ? Object.keys(s.parameters) : ['général']),
+            // 🚨 CRITICAL: Le prompt intelligent de Gemini
+            coherentPrompt: s.coherentPrompt || s.description || '',
+            // Paramètres (inclut strength_multiplier)
             parameters: {
-              ...(combo.parameters || {}),
-              strength_multiplier: combo.parameters?.strength_multiplier || combo.strength_multiplier || 1.0
+              ...(s.parameters || {}),
+              strength_multiplier: s.parameters?.strength_multiplier || s.strength_multiplier || 1.0,
+              technical_focus: s.technical_focus || s.parameters?.technical_focus || []
             }
           };
 
-          // 🔍 DIAGNOSTIC LOG: Show what we're mapping
-          console.log(`[EnhancementFlow] 📋 Mapped strategy ${idx + 1}:`, {
+          // 🔍 Log de diagnostic pour chaque stratégie
+          console.log(`📋 [EnhancementFlow] Strategy ${idx + 1} mapped:`, {
             name: mapped.name,
             hasCoherentPrompt: !!mapped.coherentPrompt,
             coherentPromptLength: mapped.coherentPrompt?.length || 0,
-            coherentPromptPreview: mapped.coherentPrompt?.substring(0, 80) + '...' || 'NONE',
-            hasStrengthMultiplier: !!mapped.parameters?.strength_multiplier,
-            strengthValue: mapped.parameters?.strength_multiplier
+            coherentPromptPreview: mapped.coherentPrompt?.substring(0, 100) || 'NONE',
+            strengthMultiplier: mapped.parameters?.strength_multiplier
           });
 
           return mapped;
         });
+
         setCurrentStrategies(mappedStrategies);
+        console.log('✅ [EnhancementFlow] Strategies loaded successfully:', mappedStrategies.length);
+      } else {
+        console.error('❌ [EnhancementFlow] No strategies found in payload!', {
+          adviceCombinations,
+          dynamicStrategies
+        });
+        // Ne pas rester bloqué - les stratégies seront générées par le backend
       }
     }
   }, [iterationCount, hasRequiredProps, historyId, currentStrategies.length, adviceCombinations, dynamicStrategies, category, subCategory, derivatives, enhancementMode, language]);
