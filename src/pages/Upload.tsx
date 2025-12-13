@@ -1,38 +1,6 @@
-import { useState, useEffect, Component, ErrorInfo, ReactNode } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Logo from "@/components/Logo";
-
-// 🚨 ERROR BOUNDARY pour capturer les erreurs de rendu
-class ResultErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
-  constructor(props: { children: ReactNode }) {
-    super(props);
-    this.state = { hasError: false, error: null };
-  }
-
-  static getDerivedStateFromError(error: Error) {
-    return { hasError: true, error };
-  }
-
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('[ResultErrorBoundary] 🚨 ERREUR CAPTURÉE:', error);
-    console.error('[ResultErrorBoundary] 🚨 Stack:', errorInfo.componentStack);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div style={{ padding: '40px', background: 'red', color: 'white', fontSize: '18px', textAlign: 'center', position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 99999, maxWidth: '80%', borderRadius: '10px' }}>
-          <h2>🚨 ERREUR DE RENDU DÉTECTÉE</h2>
-          <p style={{ marginTop: '10px' }}>{this.state.error?.message || 'Erreur inconnue'}</p>
-          <pre style={{ marginTop: '10px', fontSize: '12px', textAlign: 'left', background: 'rgba(0,0,0,0.3)', padding: '10px', borderRadius: '5px', overflow: 'auto', maxHeight: '200px' }}>
-            {this.state.error?.stack}
-          </pre>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
 import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
 import { ModeSelector } from "@/components/ModeSelector";
@@ -64,32 +32,6 @@ import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
 import { generateAnalyticalBlocks } from "@/lib/utils";
 
 const Upload = () => {
-  // 🚨 GLOBAL ERROR CATCHER
-  useEffect(() => {
-    const handleError = (event: ErrorEvent) => {
-      const errorDetails = {
-        message: event.message,
-        filename: event.filename,
-        lineno: event.lineno,
-        colno: event.colno,
-        errorName: event.error?.name,
-        errorStack: event.error?.stack?.substring(0, 500)
-      };
-      console.error('[Upload] 🚨 GLOBAL ERROR:', errorDetails);
-      alert('🚨 ERREUR:\n\nMessage: ' + event.message + '\n\nFichier: ' + event.filename + '\n\nLigne: ' + event.lineno + '\n\nStack: ' + (event.error?.stack?.substring(0, 300) || 'N/A'));
-    };
-    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
-      console.error('[Upload] 🚨 UNHANDLED PROMISE:', event.reason);
-      alert('🚨 PROMISE REJETÉE:\n\n' + JSON.stringify(event.reason, null, 2)?.substring(0, 500));
-    };
-    window.addEventListener('error', handleError);
-    window.addEventListener('unhandledrejection', handleUnhandledRejection);
-    return () => {
-      window.removeEventListener('error', handleError);
-      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
-    };
-  }, []);
-
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const { user } = useAuth();
@@ -780,26 +722,8 @@ const Upload = () => {
     return 4;
   };
 
-  // 🚨 LOG À CHAQUE RENDER
-  console.log('[Upload] 🔄 RENDER - step:', step, 'result:', !!result, 'analyzing:', analyzing);
-
   return (
     <div className="min-h-screen pb-28">
-      {/* 🚨 TEST ABSOLU: Toujours visible peu importe le step */}
-      <div style={{
-        position: 'fixed',
-        bottom: '10px',
-        right: '10px',
-        background: 'blue',
-        color: 'white',
-        padding: '10px',
-        zIndex: 999999,
-        borderRadius: '5px',
-        fontSize: '12px'
-      }}>
-        STEP: {step} | RESULT: {result ? 'YES' : 'NO'}
-      </div>
-
       <header className="sticky top-0 z-40 depth-top-bar">
         <div className="container py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -965,9 +889,6 @@ const Upload = () => {
 
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
-            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #5: + AnalyticalBlocksDisplay')}
-
-            {/* 🧪 TEST #2: Card + Button + Tabs */}
             <Card className="p-6">
               <Tabs defaultValue="summary" className="w-full">
                 <TabsList className="grid w-full grid-cols-3 mb-6">
@@ -977,7 +898,6 @@ const Upload = () => {
                 </TabsList>
 
                 <TabsContent value="summary" className="space-y-4">
-                  {/* 🧪 TEST #3: ImageViewer + CompactScoreCard */}
                   <div className="relative">
                     <img
                       src={imageData}
@@ -996,7 +916,6 @@ const Upload = () => {
                 </TabsContent>
 
                 <TabsContent value="scores" className="space-y-4">
-                  {/* 🧪 TEST #4: ScoreBreakdown */}
                   <ScoreBreakdown
                     themeScore={result.theme_relevance}
                     technicalScore={result.technical_quality}
@@ -1013,7 +932,6 @@ const Upload = () => {
                 </TabsContent>
 
                 <TabsContent value="advice" className="space-y-4">
-                  {/* 🧪 TEST #5: AnalyticalBlocksDisplay + generateAnalyticalBlocks */}
                   {adviceCombinations && adviceCombinations.length > 0 ? (
                     <AnalyticalBlocksDisplay
                       blocks={generateAnalyticalBlocks(
@@ -1045,7 +963,6 @@ const Upload = () => {
 
               <Button
                 onClick={() => {
-                  console.log('[Upload] 🚀 Navigating to enhance...');
                   navigate('/enhance/' + result.historyId, {
                     state: {
                       historyId: result.historyId,

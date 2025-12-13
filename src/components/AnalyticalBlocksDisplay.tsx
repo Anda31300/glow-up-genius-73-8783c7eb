@@ -33,7 +33,7 @@ export const AnalyticalBlocksDisplay = ({ blocks }: AnalyticalBlocksDisplayProps
                   <div className="flex flex-col">
                     <span className="font-semibold">{block.label}</span>
                     <span className="text-xs text-muted-foreground">
-                      {block.primaryFocus} • {block.intensityMode}
+                      {block.primaryFocus || 'N/A'} • {block.intensityMode || 'N/A'}
                     </span>
                   </div>
                 </div>
@@ -58,8 +58,8 @@ export const AnalyticalBlocksDisplay = ({ blocks }: AnalyticalBlocksDisplayProps
                       <div><strong>SubCategory:</strong> {block.subCategory}</div>
                       <div><strong>Intensity:</strong> {block.intensityMode}</div>
                       <div>
-                        <strong>Weights:</strong> P:{(block.weightDistribution.preservation * 100).toFixed(0)}% 
-                        A:{(block.weightDistribution.aesthetic * 100).toFixed(0)}%
+                        <strong>Weights:</strong> P:{((block.weightDistribution?.preservation ?? 0) * 100).toFixed(0)}%
+                        A:{((block.weightDistribution?.aesthetic ?? 0) * 100).toFixed(0)}%
                       </div>
                     </div>
                   </div>
@@ -70,10 +70,10 @@ export const AnalyticalBlocksDisplay = ({ blocks }: AnalyticalBlocksDisplayProps
                       {t('analysis.blocks.currentScores')}
                     </h4>
                     <div className="grid grid-cols-4 gap-2">
-                      <Badge variant="secondary">T: {block.currentScores.theme.toFixed(1)}</Badge>
-                      <Badge variant="secondary">Tech: {block.currentScores.technical.toFixed(1)}</Badge>
-                      <Badge variant="secondary">Aes: {block.currentScores.aesthetic.toFixed(1)}</Badge>
-                      <Badge variant="secondary">Pres: {block.currentScores.preservation.toFixed(1)}</Badge>
+                      <Badge variant="secondary">T: {(block.currentScores?.theme ?? 0).toFixed(1)}</Badge>
+                      <Badge variant="secondary">Tech: {(block.currentScores?.technical ?? 0).toFixed(1)}</Badge>
+                      <Badge variant="secondary">Aes: {(block.currentScores?.aesthetic ?? 0).toFixed(1)}</Badge>
+                      <Badge variant="secondary">Pres: {(block.currentScores?.preservation ?? 0).toFixed(1)}</Badge>
                     </div>
                   </div>
                   
@@ -82,7 +82,7 @@ export const AnalyticalBlocksDisplay = ({ blocks }: AnalyticalBlocksDisplayProps
                     <h4 className="text-sm font-semibold mb-2">
                       {t('analysis.blocks.improvements')}
                     </h4>
-                    {block.targetedImprovements.map((imp, i) => (
+                    {(block.targetedImprovements || []).map((imp, i) => (
                       <div key={i} className="p-2 bg-muted/50 rounded-md text-sm space-y-1">
                         <div className="flex items-center gap-2">
                           <Target className="w-3 h-3" />
