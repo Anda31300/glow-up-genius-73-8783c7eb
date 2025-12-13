@@ -965,13 +965,26 @@ const Upload = () => {
 
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 p-4">
-            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #1: Card + Button')}
+            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - TEST #2: Card + Button + Tabs')}
 
-            {/* 🧪 TEST #1: Card + Button (composants de base) */}
+            {/* 🧪 TEST #2: Card + Button + Tabs */}
             <Card className="p-6">
-              <h2 className="text-2xl font-bold mb-4 text-center">✅ Analyse Terminée!</h2>
-              <p className="text-xl mb-2 text-center">Score: {String(result?.final_score ?? result?.score ?? 0)}</p>
-              <p className="text-sm mb-4 text-center text-muted-foreground">History ID: {String(result?.historyId ?? 'N/A')}</p>
+              <Tabs defaultValue="summary" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 mb-6">
+                  <TabsTrigger value="summary">📸 Résumé</TabsTrigger>
+                  <TabsTrigger value="scores">📊 Scores</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="summary" className="space-y-4">
+                  <h2 className="text-2xl font-bold text-center">✅ Analyse Terminée!</h2>
+                  <p className="text-xl text-center">Score: {String(result?.final_score ?? result?.score ?? 0)}</p>
+                  <p className="text-sm text-center text-muted-foreground">History ID: {String(result?.historyId ?? 'N/A')}</p>
+                </TabsContent>
+
+                <TabsContent value="scores" className="space-y-4">
+                  <p className="text-center">Onglet Scores (test)</p>
+                </TabsContent>
+              </Tabs>
 
               <Button
                 onClick={() => {
@@ -993,7 +1006,7 @@ const Upload = () => {
                     }
                   });
                 }}
-                className="w-full"
+                className="w-full mt-4"
                 size="lg"
               >
                 🚀 Générer les Améliorations
