@@ -50,44 +50,49 @@ export interface GeminiRecipe {
 export function validateGeminiRecipe(recipe: any, index?: number): GeminiRecipe {
   const recipeLabel = index !== undefined ? `Recipe ${index}` : 'Recipe';
 
-  // 🧠 SMART-RESCUE: Extract Gemini's intelligence (NEVER throw error, NEVER invent generic text)
+  // 🧠 SMART-RESCUE v2.0: Generate ENGLISH physics-based prompt from technical_focus
+  // CRITICAL: NEVER use French text from description! Always use physics vocabulary
   if (!recipe.coherentPrompt || typeof recipe.coherentPrompt !== 'string' || recipe.coherentPrompt.length < 10) {
-    console.warn(`[Smart-Rescue] 🧠 ${recipeLabel} "${recipe.name || 'unnamed'}" missing coherentPrompt. Extracting from Gemini metadata...`);
+    console.warn(`[Smart-Rescue v2.0] 🧠 ${recipeLabel} "${recipe.name || 'unnamed'}" missing coherentPrompt. Generating ENGLISH physics prompt...`);
 
-    // 1. RÉCUPÉRER LA VISION CRÉATIVE (mots de Gemini)
-    const visualVision = recipe.description || recipe.rationale || recipe.improvementApproach || "";
+    // 🎯 PLAN B: technical_focus → Physics Vocabulary Mapping (ENGLISH ONLY)
+    const TECHNICAL_FOCUS_TO_PHYSICS: Record<string, string> = {
+      'lighting': 'Optimize shadow fall-off with inverse square law. Apply 5500K color temperature (daylight neutral). Simulate global illumination with ambient occlusion.',
+      'texture': 'Preserve high-frequency skin texture (pores, dermal micro-relief). Maintain biological detail variance. Protect natural surface characteristics.',
+      'color_grading': 'Apply CIE Lab perceptual color adjustment. Luminance-preserving saturation enhancement. Color temperature shift limited to ±300K.',
+      'background': 'Apply depth of field gradient simulating f/2.8 aperture. Render natural bokeh with optical blur. Preserve subject-background separation.',
+      'contrast': 'Apply CLAHE algorithm for local contrast enhancement. Micro-contrast boost 0.2 stops maximum. Adaptive histogram equalization.',
+      'sharpness': 'High-pass filter sharpening (radius 1.0px). Laplacian edge enhancement. Prevent halation artifacts.',
+      'composition': 'Optimize visual balance and framing. Apply rule of thirds alignment. Enhance spatial hierarchy.',
+      'skin_smoothing': 'Apply frequency separation for skin refinement. Preserve pore texture and natural variation. Maintain subsurface scattering appearance.',
+      'general': 'Professional quality enhancement. Preserve subject identity. High resolution, photorealistic output.'
+    };
 
-    // 2. RÉCUPÉRER LES DÉTAILS TECHNIQUES (directives de Gemini)
-    const technicalDetails = recipe.parameters?.specific_directives ||
-                            recipe.parameters?.primary_focus ||
-                            recipe.parameters?.secondary_focus ||
-                            "";
+    // Get technical_focus from recipe
+    const technicalFocus: string[] = Array.isArray(recipe.technical_focus) ? recipe.technical_focus : [];
 
-    // 3. RÉCUPÉRER LE FOCUS TECHNIQUE
-    const techFocus = Array.isArray(recipe.technical_focus) && recipe.technical_focus.length > 0
-      ? `Focus: ${recipe.technical_focus.join(", ")}`
-      : "";
+    // Generate ENGLISH physics-based prompt
+    const promptParts: string[] = [];
 
-    // 4. FUSIONNER L'INTELLIGENCE
-    const intelligenceParts: string[] = [];
-
-    if (visualVision && visualVision.length > 5) intelligenceParts.push(visualVision);
-    if (technicalDetails && technicalDetails.length > 5) intelligenceParts.push(technicalDetails);
-    if (techFocus) intelligenceParts.push(techFocus);
-
-    // Construire avec les vrais mots de Gemini
-    if (intelligenceParts.length > 0) {
-      recipe.coherentPrompt = intelligenceParts.join(". ");
-      console.log(`[Smart-Rescue] ✅ Extracted ${intelligenceParts.length} intelligence fragments`);
+    if (technicalFocus.length > 0) {
+      // Use physics vocabulary for each focus (max 3)
+      for (const focus of technicalFocus.slice(0, 3)) {
+        const physicsVocab = TECHNICAL_FOCUS_TO_PHYSICS[focus.toLowerCase()] || TECHNICAL_FOCUS_TO_PHYSICS['general'];
+        promptParts.push(physicsVocab);
+      }
     } else {
-      console.warn(`[Smart-Rescue] ⚠️ No intelligence found. Using minimal fallback.`);
-      recipe.coherentPrompt = `${recipe.name || 'Enhancement'}. Professional quality enhancement.`;
+      // No technical_focus, use general
+      promptParts.push(TECHNICAL_FOCUS_TO_PHYSICS['general']);
     }
 
-    // Boosters universels
-    recipe.coherentPrompt += " High resolution, photorealistic, 8k.";
+    // Always add identity preservation (critical for portraits)
+    promptParts.push('Preserve natural melanin distribution and facial identity exactly.');
 
-    console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${recipe.coherentPrompt.length} chars): ${recipe.coherentPrompt.substring(0, 80)}...`);
+    // Build final prompt
+    recipe.coherentPrompt = promptParts.join(' ');
+
+    console.log(`[Smart-Rescue v2.0] ✅ Generated ENGLISH physics prompt from technical_focus: [${technicalFocus.join(', ')}]`);
+    console.log(`[Smart-Rescue v2.0] 🧠 Rescued coherentPrompt (${recipe.coherentPrompt.length} chars): ${recipe.coherentPrompt.substring(0, 100)}...`);
   } else if (recipe.coherentPrompt.length < 50) {
     console.warn(`⚠️ ${recipeLabel} coherentPrompt short (${recipe.coherentPrompt.length} chars). Expected 50+ chars from Gemini.`);
   }
