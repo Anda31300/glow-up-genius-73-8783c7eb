@@ -890,9 +890,15 @@ const Upload = () => {
         {step === 'result' && result && (
           <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
             {console.log('[Upload] 🎨 RENDERING RESULT PAGE - step:', step, 'result:', !!result, 'historyId:', result?.historyId)}
+            {/* 🚨 ALERT FORCÉ pour debug */}
+            {(() => {
+              console.log('[Upload] 🚨 ABOUT TO SHOW ALERT...');
+              // alert('PAGE RÉSULTAT ATTEINTE! Score: ' + (result?.final_score || result?.score));
+              return null;
+            })()}
 
             {/* 🔍 DEBUG MINIMAL: Test si le div est visible */}
-            <div style={{ padding: '20px', background: 'lime', color: 'black', fontSize: '24px', fontWeight: 'bold', textAlign: 'center' }}>
+            <div style={{ padding: '20px', background: 'lime', color: 'black', fontSize: '24px', fontWeight: 'bold', textAlign: 'center', position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 99999 }}>
               ✅ RÉSULTAT VISIBLE - Score: {result?.final_score?.toFixed(1) || result?.score?.toFixed(1) || '?'}/10
             </div>
 
