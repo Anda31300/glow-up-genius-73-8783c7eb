@@ -964,323 +964,47 @@ const Upload = () => {
         )}
 
         {step === 'result' && result && (
-          <ResultErrorBoundary>
-          <div className="max-w-2xl mx-auto space-y-6 animate-fade-in">
-            {console.log('[Upload] 🎨 RENDERING RESULT PAGE - step:', step, 'result:', !!result, 'historyId:', result?.historyId)}
+          <div className="max-w-2xl mx-auto space-y-6 p-4">
+            {console.log('[Upload] 🎨 RENDERING MINIMAL RESULT PAGE - historyId:', result?.historyId)}
 
-            {/* 🔍 DEBUG MINIMAL: Test si le div est visible */}
-            <div style={{ padding: '20px', background: 'lime', color: 'black', fontSize: '24px', fontWeight: 'bold', textAlign: 'center', position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 99999 }}>
-              ✅ RÉSULTAT VISIBLE - Score: {result?.final_score?.toFixed(1) || result?.score?.toFixed(1) || '?'}/10
+            {/* 🚨 VERSION ULTRA-MINIMALE POUR DEBUG - PAS DE COMPOSANTS EXTERNES */}
+            <div style={{ background: '#22c55e', color: 'white', padding: '32px', borderRadius: '12px', textAlign: 'center' }}>
+              <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '16px' }}>✅ Analyse Terminée!</h2>
+              <p style={{ fontSize: '20px', marginBottom: '8px' }}>Score: {String(result?.final_score ?? result?.score ?? 0)}</p>
+              <p style={{ fontSize: '14px', marginBottom: '16px' }}>History ID: {String(result?.historyId ?? 'N/A')}</p>
+              <button
+                onClick={() => {
+                  console.log('[Upload] 🚀 Navigating to enhance...');
+                  navigate('/enhance/' + result.historyId, {
+                    state: {
+                      historyId: result.historyId,
+                      originalImageUrl: originalImageUrl || imageData,
+                      category: category,
+                      subCategory: subCategory,
+                      derivatives: derivatives,
+                      advice: result.advice,
+                      adviceCombinations: adviceCombinations,
+                      precomputedStrategies: adviceCombinations,
+                      originalScore: result.final_score || result.score,
+                      enhancementMode: enhancementMode,
+                      renderMode: renderMode,
+                      autoStart: true
+                    }
+                  });
+                }}
+                style={{ background: 'white', color: '#16a34a', fontWeight: 'bold', padding: '12px 24px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontSize: '16px' }}
+              >
+                🚀 Générer les Améliorations
+              </button>
             </div>
 
-            <Card className="p-6">
-              {/* 🎯 CRITICAL FIX: Default to "advice" tab to show strategies first */}
-              <Tabs defaultValue={adviceCombinations.length > 0 ? "advice" : "summary"} className="w-full">
-                <TabsList className="grid w-full grid-cols-3 mb-6">
-                  <TabsTrigger value="summary">📸 {t('upload.result.tabs.summary')}</TabsTrigger>
-                  <TabsTrigger value="scores">📊 {t('upload.result.tabs.scores')}</TabsTrigger>
-                  <TabsTrigger value="advice" className="text-xs sm:text-sm">
-                    <span className="hidden sm:inline">{language === 'fr' ? '✨ Combinaisons' : '✨ Combinations'}</span>
-                    <span className="inline sm:hidden">{language === 'fr' ? '✨ Combis' : '✨ Combos'}</span>
-                  </TabsTrigger>
-                </TabsList>
-
-                {/* Tab 1: Résumé */}
-                <TabsContent value="summary" className="space-y-4">
-                  {/* Image compacte */}
-                  <div className="relative">
-                    <div className="absolute top-2 left-2 z-10 bg-secondary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-secondary-foreground/20">
-                      <span className="text-xs font-semibold uppercase">
-                        {language === 'fr' ? '📷 Avant' : '📷 Before'}
-                      </span>
-                    </div>
-                    <img 
-                      src={imageData} 
-                      alt="Original" 
-                      className="w-full max-h-[40vh] object-cover rounded-lg border-2 border-border"
-                    />
-                    <ImageViewer src={imageData} alt="Original" />
-                  </div>
-
-                  {/* Score global avec badge évolution */}
-                  <div className="flex justify-center py-4">
-                    <CompactScoreCard 
-                      score={result.final_score || result.score || 0}
-                      label={t('upload.result.score')}
-                    />
-                  </div>
-
-                  {/* Crédits disponibles */}
-                  {user && credits !== null && (
-                    <Card className="p-4 bg-primary/5 border-primary/20">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Zap className="w-5 h-5 text-primary" />
-                          <div>
-                            <p className="text-sm font-medium">{t('upload.creditsAvailable')}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {isAdmin ? t('upload.unlimitedCredits') : t('upload.costPerEnhancement')}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="text-2xl font-bold text-primary">
-                          {isAdmin ? '∞' : credits}
-                        </p>
-                      </div>
-                    </Card>
-                  )}
-
-                  {/* CTA principal */}
-                  <Button
-                    onClick={() => navigate(`/enhance/${result.historyId}`, {
-                      state: {
-                        historyId: result.historyId, // 🔧 FIX: Pass historyId so Enhance.tsx can match navigation state
-                        originalImageUrl: originalImageUrl || imageData,
-                        category: category,
-                        subCategory: subCategory,
-                        derivatives: derivatives,
-                        advice: result.advice,
-                        adviceCombinations: adviceCombinations,
-                        dynamicStrategies: dynamicStrategies.length > 0 ? dynamicStrategies : undefined,
-                        precomputedStrategies: adviceCombinations, // ✅ PLAN A: Pass Gemini recipes explicitly to enhance-image
-                        originalScore: result.final_score || result.score,
-                        originalTheme: result.theme_relevance,
-                        originalTechnical: result.technical_quality,
-                        originalAesthetic: result.aesthetic_appeal,
-                        originalPreservation: result.identity_preservation,
-                        enhancementMode: enhancementMode, // ✅ TOUJOURS utiliser le choix utilisateur (pas de fallback)
-                        renderMode: renderMode, // 🎯 PLAN A FIX: Pass user's renderMode choice (creative/faithful)
-                        initialExplanation: result.explanation,
-                        analysisData: { // 🎨 CRITICAL FIX: Pass skin tone data from analyze-image
-                          detected_skin_tone: result.detected_skin_tone,
-                          lighting_conditions: result.lighting_conditions
-                        },
-                        autoStart: true
-                      }
-                    })}
-                    className="w-full gradient-hero text-white font-semibold sticky bottom-0"
-                    size="lg"
-                  >
-                    {language === 'fr' 
-                      ? 'Générer les Améliorations 🪄 (-10 crédits)'
-                      : 'Generate Enhancements 🪄 (-10 credits)'
-                    }
-                  </Button>
-
-                  {/* 🎯 ONE-SHOT MODE REMOVED - Disabled for now */}
-                </TabsContent>
-
-                {/* Tab 2: Scores détaillés */}
-                <TabsContent value="scores" className="space-y-4">
-                  <ScoreBreakdown
-                    themeScore={result.theme_relevance}
-                    technicalScore={result.technical_quality}
-                    aestheticScore={result.aesthetic_appeal}
-                    preservationScore={result.identity_preservation}
-                    finalScore={result.final_score || result.score || 0}
-                    showLegacyScore={
-                      !Number.isFinite(result.theme_relevance) ||
-                      !Number.isFinite(result.technical_quality) ||
-                      !Number.isFinite(result.aesthetic_appeal) ||
-                      !Number.isFinite(result.identity_preservation)
-                    }
-                  />
-                </TabsContent>
-
-                {/* Tab 3: Combinaisons d'amélioration */}
-                <TabsContent value="advice" className="space-y-4">
-                  {/* Bannière explicative */}
-                  <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4">
-                    <p className="text-sm text-center">
-                      {language === 'fr'
-                        ? '✨ Plan de 4 combinaisons intelligentes, adaptées sur-mesure pour votre image'
-                        : '✨ Plan of 4 intelligent combinations, custom-tailored for your image'
-                      }
-                    </p>
-                  </div>
-
-                  {/* 🎯 CRITICAL FIX: Always show strategies or fallback */}
-                  {adviceCombinations && adviceCombinations.length > 0 && result ? (
-                    <div className="mb-6">
-                      <AnalyticalBlocksDisplay
-                        blocks={generateAnalyticalBlocks(
-                          adviceCombinations,
-                          (result as any).contextualWeights || {
-                            preservation: 0.4,
-                            aesthetic: 0.25,
-                            technical: 0.2,
-                            theme: 0.15
-                          },
-                          category,
-                          subCategory,
-                          derivatives[0],
-                          result.auto_chosen_mode || enhancementMode,
-                          {
-                            theme: result.theme_relevance,
-                            technical: result.technical_quality,
-                            aesthetic: result.aesthetic_appeal,
-                            preservation: result.identity_preservation,
-                            final: result.final_score || result.score
-                          }
-                        )}
-                      />
-                    </div>
-                  ) : loadingStrategies ? (
-                    <div className="flex items-center justify-center py-8">
-                      <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                      <p className="ml-2 text-sm text-muted-foreground">
-                        {language === 'fr' ? 'Chargement des stratégies...' : 'Loading strategies...'}
-                      </p>
-                    </div>
-                  ) : result?.advice ? (
-                    /* Fallback: Show advice as simple list if no combinations */
-                    <Card className="p-4 bg-yellow-500/10 border-yellow-500/30">
-                      <h4 className="font-semibold mb-3">
-                        {language === 'fr' ? '💡 Conseils d\'amélioration' : '💡 Improvement Advice'}
-                      </h4>
-                      <div className="text-sm space-y-2">
-                        {result.advice.split('\n').filter((line: string) => line.trim()).map((line: string, idx: number) => (
-                          <div key={idx} className="flex gap-2">
-                            <span className="text-primary font-semibold shrink-0">•</span>
-                            <span>{line.trim().replace(/^[-•]\s*/, '')}</span>
-                          </div>
-                        ))}
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-3 italic">
-                        {language === 'fr'
-                          ? '⚠️ Les stratégies détaillées n\'ont pas pu être générées. Les 4 variantes utiliseront ces conseils.'
-                          : '⚠️ Detailed strategies could not be generated. The 4 variants will use this advice.'
-                        }
-                      </p>
-                    </Card>
-                  ) : (
-                    <Card className="p-4 bg-muted">
-                      <p className="text-sm text-center text-muted-foreground">
-                        {language === 'fr'
-                          ? 'Aucune stratégie disponible. Les variantes seront générées avec des paramètres par défaut.'
-                          : 'No strategies available. Variants will be generated with default parameters.'
-                        }
-                      </p>
-                    </Card>
-                  )}
-
-                  {/* Affichage du mode auto choisi par Gemini */}
-                  {enhancementMode === 'auto' && result?.auto_chosen_mode && (
-                    <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-2 border-blue-500/30">
-                      <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-blue-500/20 shrink-0">
-                          <Sparkles className="w-5 h-5 text-blue-600" />
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-semibold text-blue-600 mb-1">
-                            {language === 'fr' ? '🤖 Mode Automatique' : '🤖 Automatic Mode'}
-                          </h4>
-                          <p className="text-sm mb-2">
-                            {language === 'fr' 
-                              ? `L'IA a choisi le mode "${result.auto_chosen_mode}" pour votre image` 
-                              : `AI chose "${result.auto_chosen_mode}" mode for your image`
-                            }
-                          </p>
-                          {result.auto_mode_reasoning && (
-                            <p className="text-xs text-muted-foreground italic">
-                              {result.auto_mode_reasoning}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    </Card>
-                  )}
-
-                  {/* Explication générale en accordéon (fermé par défaut) */}
-                  <Accordion type="single" collapsible>
-                    <AccordionItem value="why">
-                      <AccordionTrigger className="text-sm font-semibold">
-                        💡 {language === 'fr' ? 'Pourquoi ces combinaisons ?' : 'Why these combinations?'}
-                      </AccordionTrigger>
-                      <AccordionContent>
-                        <p className="text-sm text-muted-foreground leading-relaxed">
-                          {language === 'fr'
-                            ? `Les combinaisons ci-dessus ont été choisies intelligemment par l'IA en fonction de l'analyse de votre image et du mode "${enhancementMode}" sélectionné. Chacune des 4 variantes appliquera une recette unique pour des résultats distincts et optimisés.`
-                            : `The combinations above were intelligently chosen by AI based on your image analysis and the "${enhancementMode}" mode selected. Each of the 4 variants will apply a unique recipe for distinct and optimized results.`
-                          }
-                        </p>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-
-                  {/* 🎯 CRITICAL FIX: Add Generate button in Combinations tab */}
-                  <div className="mt-6 space-y-3">
-                    {/* Crédits restants */}
-                    {user && credits !== null && (
-                      <Card className="p-4 bg-primary/5 border-primary/20">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Zap className="w-5 h-5 text-primary" />
-                            <div>
-                              <p className="text-sm font-medium">{t('upload.creditsAvailable')}</p>
-                              <p className="text-xs text-muted-foreground">
-                                {isAdmin ? t('upload.unlimitedCredits') : t('upload.costPerEnhancement')}
-                              </p>
-                            </div>
-                          </div>
-                          <p className="text-2xl font-bold text-primary">
-                            {isAdmin ? '∞' : credits}
-                          </p>
-                        </div>
-                      </Card>
-                    )}
-
-                    {/* CTA principal */}
-                    <Button
-                      onClick={() => navigate(`/enhance/${result.historyId}`, {
-                        state: {
-                          historyId: result.historyId, // 🔧 FIX: Pass historyId so Enhance.tsx can match navigation state
-                          originalImageUrl: originalImageUrl || imageData,
-                          category: category,
-                          subCategory: subCategory,
-                          derivatives: derivatives,
-                          advice: result.advice,
-                          adviceCombinations: adviceCombinations,
-                          dynamicStrategies: dynamicStrategies.length > 0 ? dynamicStrategies : undefined,
-                          precomputedStrategies: adviceCombinations, // ✅ PLAN A: Pass Gemini recipes explicitly to enhance-image
-                          originalScore: result.final_score || result.score,
-                          originalTheme: result.theme_relevance,
-                          originalTechnical: result.technical_quality,
-                          originalAesthetic: result.aesthetic_appeal,
-                          originalPreservation: result.identity_preservation,
-                          enhancementMode: enhancementMode, // ✅ TOUJOURS utiliser le choix utilisateur (pas de fallback)
-                          renderMode: renderMode, // 🎯 PLAN A FIX: Pass user's renderMode choice (creative/faithful)
-                          initialExplanation: result.explanation,
-                          analysisData: { // 🎨 CRITICAL FIX: Pass skin tone data from analyze-image
-                            detected_skin_tone: result.detected_skin_tone,
-                            lighting_conditions: result.lighting_conditions
-                          },
-                          autoStart: true
-                        }
-                      })}
-                      className="w-full gradient-hero text-white font-semibold text-lg py-6"
-                      size="lg"
-                    >
-                      {language === 'fr'
-                        ? '🪄 Générer les 4 Variantes (-10 crédits)'
-                        : '🪄 Generate 4 Variants (-10 credits)'
-                      }
-                    </Button>
-                  </div>
-                </TabsContent>
-              </Tabs>
-            </Card>
-
-            <Button
+            <button
               onClick={handleReset}
-              variant="outline"
-              className="w-full"
-              size="lg"
+              style={{ width: '100%', padding: '12px', background: '#f3f4f6', border: '1px solid #d1d5db', borderRadius: '8px', cursor: 'pointer' }}
             >
-              {t('upload.result.analyzeAnother')}
-            </Button>
+              Analyser une autre image
+            </button>
           </div>
-          </ResultErrorBoundary>
         )}
       </main>
       
