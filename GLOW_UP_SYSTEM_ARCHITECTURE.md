@@ -1,0 +1,1450 @@
+# 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
+
+**Version**: Golden Master v1.0.0
+**Date**: 2025-12-13
+**Type**: Context Loader / Mémoire Systémique
+**Statut**: Production-Ready
+
+---
+
+## 📌 INTRODUCTION - PHILOSOPHIE DU SYSTÈME
+
+**Glow Up Genius** est un système d'amélioration d'image piloté par IA avec architecture neuronale distribuée:
+
+- **Cerveau** (Gemini 2.0 Flash) → Analyse contextuelle + Génération de recettes stratégiques
+- **Mains** (Nano Banana img2img) → Exécution des transformations visuelles
+- **Juge** (Gemini Flash) → Scoring post-génération + Validation qualité
+- **Visage** (Frontend React) → Affichage strict (Data Passthrough, zéro fallback)
+
+**Principe fondamental**: Le système est une **chaîne de confiance** où chaque maillon préserve l'intégrité des données du précédent. Aucune couche ne doit inventer de données.
+
+---
+
+## 1. L'ARCHITECTURE NEURONALE (VUE 360°)
+
+### 1.1 CERVEAU: Gemini 2.0 Flash (analyze-image)
+
+**Localisation**: `supabase/functions/analyze-image/index.ts`
+
+**Responsabilités**:
+1. **Analyse Multi-Dimensionnelle**:
+   - Détection contextuelle (framing, skin tone, lighting, subject count)
+   - Scoring baseline (4 dimensions: theme, technical, aesthetic, identity)
+   - Génération de 4 recettes stratégiques (recipes) avec `coherentPrompt` spécifique
+
+2. **Normalization & Validation**:
+   - Mapping `intensityMode` → `strength_multiplier` (0.75, 1.0, 1.65)
+   - Creative boost: ×1.15 si `renderMode === 'creative'`
+   - Runtime validation via `validateGeminiRecipes()` (Phase 1.2)
+
+3. **Caching Intelligent**:
+   - SHA-256 hash (first 1KB only) pour éviter CPU timeout
+   - Table: `image_analysis_cache` (TTL: 24h)
+
+**Output Contract** (Single Source of Truth):
+```typescript
+{
+  final_score: number,
+  theme_relevance: number,
+  technical_quality: number,
+  aesthetic_appeal: number,
+  identity_preservation: number,
+
+  recipes: GeminiRecipe[], // 🚨 CRITICAL: coherentPrompt + strength_multiplier
+
+  analysisData: {
+    detected_skin_tone: string,
+    lighting_conditions: string,
+    detected_framing: string, // EXTREME_CLOSEUP | CLOSEUP | MEDIUM_SHOT | FULL_BODY | LONG_SHOT
+    subject_count?: number // For multi-subject detection
+  },
+
+  contextualWeights: {
+    theme: number,
+    technical: number,
+    aesthetic: number,
+    preservation: number
+  }
+}
+```
+
+**Validation Layers**:
+- **Layer 1**: Gemini response parsing (robust JSON extraction from Markdown)
+- **Layer 2**: `normalizeStrategies()` (ligne 348-556)
+- **Layer 3**: `validateGeminiRecipes()` (ligne 1276-1287) - Runtime enforcement
+- **Fallback**: Si validation échoue, recovery avec description fallback
+
+**Critical Rules**:
+- ⚠️ `coherentPrompt` MUST be ≥20 chars (contains specific visual observations from Gemini)
+- ⚠️ `strength_multiplier` MUST be in range 0.3-2.5
+- ⚠️ If Creative mode + Intense: strength = 1.65 × 1.15 = 1.90 (before caps)
+
+---
+
+### 1.2 MAINS: Nano Banana img2img (enhance-image)
+
+**Localisation**: `supabase/functions/enhance-image/index.ts`
+
+**Responsabilités**:
+1. **Prompt Construction Dynamique**:
+   - Base: `strategy.coherentPrompt` (from Gemini, 🚨 NEVER override!)
+   - Layers (additive, NOT replacing):
+     - Identity Shield (universal for portraits)
+     - Global Quality Physics
+     - **SCIENTIFIC CAPTURE SPECS** (Phase 2.4-2.5: Organic Vocabulary)
+     - Zoom Guard injections (if risk detected)
+     - Category-specific directives
+     - Framing constraints (from derivatives)
+
+2. **Strength Calculation Pipeline** (Single Source of Truth):
+   ```
+   Input: strategy.parameters.strength_multiplier (from analyze-image)
+     ↓
+   Zoom Guard Check (calculateZoomRisk)
+     ↓
+   Math.min(strength, zoomRisk.strengthCap) if cap exists
+     ↓
+   Final strength → Nano Banana
+   ```
+
+3. **SSE Streaming**:
+   - Event type: `variant` (per variant), `complete` (all done), `error`
+   - Payload includes:
+     - `strategy` object (with strengthMetadata - Phase 4.1)
+     - `scores` (from Gemini Flash scoring)
+     - `url` (public Supabase Storage URL)
+
+4. **Multi-Iteration Support**:
+   - Iteration 0: 4 variants
+   - Iteration N+1: 2 variants (refine selected recipe)
+   - Uses `selected_recipe` from history table
+
+**Prompt Construction Architecture**:
+```typescript
+// Priority order (highest to lowest):
+1. coherentPrompt (Gemini's specific observations) ← SACRED, NEVER REPLACE
+2. Identity Shield (if portrait category)
+3. Global Quality Physics (Masterpiece Layer)
+4. SCIENTIFIC CAPTURE SPECS (Organic Vocabulary - Phase 2)
+5. Zoom Guard Protection (if detected_framing indicates risk)
+6. Portrait/Couple/Group Specialization
+7. Derivative-specific context
+8. Conversational instructions
+```
+
+**Critical Rules**:
+- ⚠️ `coherentPrompt` is append-only context. NEVER replace it with template strings.
+- ⚠️ Strength caps are ABSOLUTE (Math.min enforces, not suggests)
+- ⚠️ Negative prompts from multiple sources are merged (deduplicated)
+- ⚠️ SSE events MUST include full strategy object (no field renaming)
+
+---
+
+### 1.3 JUGE: Gemini Flash (Scoring)
+
+**Localisation**: `supabase/functions/_shared/aiClient.ts` → `scoreImageWithGemini()`
+
+**Responsabilités**:
+1. **Post-Generation Scoring**:
+   - Scores variant against original + strategy intent
+   - Returns 4-dimensional scores + final_score
+   - Detects improvement delta vs original
+
+2. **Safety Guardrails Integration**:
+   - If score delta > +0.30 → Warning (over-processing risk)
+   - If identity_preservation < original - 0.15 → Red flag
+   - Phase 2.1: Integrated with `applySafetyGuardrails()`
+
+**Output**:
+```typescript
+{
+  final_score: number,
+  theme_relevance: number,
+  technical_quality: number,
+  aesthetic_appeal: number,
+  identity_preservation: number,
+  improvement_delta: number // vs original
+}
+```
+
+**Critical Rules**:
+- ⚠️ Scoring happens AFTER generation (not predictive)
+- ⚠️ Uses same Gemini model family for consistency
+- ⚠️ Timeout: 30s max
+
+---
+
+### 1.4 VISAGE: Frontend React (Data Passthrough)
+
+**Localisation**: `src/pages/Upload.tsx`, `src/components/EnhancementFlow.tsx`
+
+**Responsabilités**:
+1. **Data Passthrough Strict**:
+   - Receives `advice_combinations` (recipes) from analyze-image
+   - Maps to `currentStrategies` (ligne 272-300)
+   - **Phase 1.3**: Defensive validation (fallback if coherentPrompt invalid)
+   - Passes to enhance-image AS-IS (no transformation)
+
+2. **SSE Event Handling**:
+   - Listens to variant events
+   - Updates UI in real-time
+   - Displays strategy metadata (name, description, strengthMetadata)
+
+3. **Display Rules**:
+   - Use `strategy.name` (primary field, NOT strategyName)
+   - Display `strategy.description` (from Gemini, NOT fallback)
+   - **Phase 4.1**: Show `strengthMetadata` badge if zoom capped
+
+**Critical Rules**:
+- ⚠️ ZERO fallback text in UI (if data missing, show error, don't invent)
+- ⚠️ Use spread operator to preserve ALL fields: `...combo`
+- ⚠️ Field mapping: `name` ← combo.name || combo.label (NOT "Strategy 1")
+- ⚠️ Never rename fields between backend response and state
+
+**Mapping Contract**:
+```typescript
+// Backend sends (analyze-image):
+{
+  name: string,
+  description: string,
+  coherentPrompt: string,
+  parameters: { strength_multiplier: number }
+}
+
+// Frontend maps to (EnhancementFlow):
+{
+  strategyIndex: number,
+  name: string, // ✅ PRIMARY
+  improvementApproach: string,
+  coherentPrompt: string, // ✅ PRESERVED
+  parameters: { strength_multiplier: number } // ✅ PRESERVED
+}
+
+// Backend receives (enhance-image):
+// EXACT same structure (no loss)
+```
+
+---
+
+## 2. LA MATRICE DÉCISIONNELLE UNIVERSELLE
+
+### 2.1 INTENSITY × MODE MATRIX
+
+**Single Source of Truth**: `supabase/functions/analyze-image/index.ts` ligne 20-27
+
+| User Input | Intensity Mode | Base Strength | Creative Boost | Max Strength (Before Caps) |
+|------------|----------------|---------------|----------------|----------------------------|
+| Subtle | subtle | 0.75 | - | 0.75 |
+| Subtle + Creative | subtle | 0.75 | ×1.15 | 0.86 |
+| Balanced | balanced | 1.0 | - | 1.0 |
+| Balanced + Creative | balanced | 1.0 | ×1.15 | 1.15 |
+| Intense | intense | 1.65 | - | 1.65 |
+| Intense + Creative | intense | 1.65 | ×1.15 | **1.90** |
+
+**Zoom Guard Caps** (ABSOLUTE, override user choice):
+
+| Risk Level | Detected Framing | Target | Strength Cap | Reason |
+|------------|------------------|--------|--------------|--------|
+| **HIGH** | FULL_BODY / LONG_SHOT | Face/Makeup/Hair | **0.42** | Extreme zoom = hallucination risk |
+| **MEDIUM** | FULL_BODY / LONG_SHOT | Upper Body / Outfit | **0.48** | Moderate zoom |
+| **MEDIUM** | MEDIUM_SHOT | Face/Makeup/Hair | **0.48** | Moderate zoom to face |
+| **LOW** | FULL_BODY / LONG_SHOT | Other (not face/body) | **0.70** | Universal distance cap (Phase 2.1) |
+| **NONE** | CLOSEUP / EXTREME_CLOSEUP | Any | null | No zoom risk |
+
+**Final Strength Calculation**:
+```typescript
+// Example: User selects "Intense + Creative"
+let strength = 1.65; // Base (intense)
+strength *= 1.15;     // Creative boost → 1.90
+
+// Zoom Guard detects FULL_BODY → Face
+const cap = 0.42;
+strength = Math.min(1.90, 0.42); // → 0.42 FINAL
+
+// ✅ User transparency (Phase 4.1):
+strengthMetadata = {
+  requested: 1.90,
+  effective: 0.42,
+  cappedBy: 'zoom_guard',
+  riskLevel: 'HIGH'
+}
+```
+
+---
+
+### 2.2 CATEGORY-SPECIFIC LOGIC
+
+**Single Source of Truth**: `supabase/functions/_shared/organicVocabulary.ts` (Phase 2.4)
+
+#### 📸 PORTRAIT / SELFIE / COUPLE / GROUP
+
+**Vocabulary**:
+- **Texture**: `Subsurface scattering (SSS), irregular skin topology, vellus hair, skin turgor, realistic oily zones`
+- **Lighting**: `Catchlights in iris, soft shadow fall-off (inverse square law), Rembrandt triangle, ambient occlusion`
+- **Camera**: `85mm portrait lens, f/1.8-2.8 aperture, natural bokeh, eye-level perspective`
+
+**Negative Prompts** (Universal):
+- Identity: `changing face, new nose, generic face, plastic surgery, face morphing`
+- Texture: `perfect skin, smooth skin, airbrushed, beauty filter, plastic look`
+- Geometry: `facial symmetry, golden ratio, nose refinement, jawline slimming` (Phase 5 - STRUCTURAL LOCK)
+- Noise: `uniform noise, sandpaper skin, digital grain, noisy background` (Phase 2 - BIOLOGICAL TEXTURE)
+
+**Multi-Subject Safety** (if Couple/Group):
+- Aperture: `f/5.6` (extended depth of field)
+- Prompts: `Distinct identities, anatomically correct body count`
+- Negatives: `fused bodies, merged limbs, extra hands, glued faces`
+
+---
+
+#### 🍕 FOOD / BOISSON
+
+**Vocabulary**:
+- **Texture**: `Specular highlights on liquids, crispy textures (high-frequency detail), steam diffusion (Rayleigh scattering), caramelization accuracy (Maillard reaction), liquid surface tension, fresh ingredient turgor`
+- **Lighting**: `45° overhead angle, soft fill, warm color temperature (2700-3200K), gradient background lighting`
+- **Camera**: `Macro 100mm lens, f/4-5.6 aperture, 45° downward angle, selective focus`
+
+**Critical Rules**:
+- ⚠️ FORBIDDEN: `skin pores, subsurface scattering, vellus hair` (human-only terms)
+- ✅ REQUIRED: `appetizing`, `food texture` (NOT skin texture)
+
+---
+
+#### 📦 PRODUCT / E-COMMERCE
+
+**Vocabulary**:
+- **Texture**: `Material correctness (metal specularity, glass refraction index), tactile surface relief, label/text sharpness`
+- **Lighting**: `Studio strobe 3-point setup, softbox diffusion, gradient background lighting, controlled specular highlights`
+- **Camera**: `Tilt-shift lens (parallel perspective), f/11-16 aperture (full sharpness), pure white/gray sweep background`
+
+**Critical Rules**:
+- ⚠️ FORBIDDEN: `warped logo, misspelled text, distorted geometry`
+- ✅ REQUIRED: `readable labels, packaging design focus`
+
+---
+
+#### 🐶 ANIMAL / PET
+
+**Vocabulary**:
+- **Texture**: `Fur directionality, wet nose specularity, eye shine (tapetum lucidum), whisker definition, coat texture variance (undercoat vs guard hairs), paw pad texture`
+- **Lighting**: `Natural outdoor lighting, soft directional light (fur texture visible), catchlights in eyes, rim light on fur edges`
+- **Camera**: `85-135mm equivalent, f/2.8-4 aperture, eye-level perspective (animal's viewpoint), fast shutter (freeze motion)`
+
+**Critical Rules**:
+- ⚠️ FORBIDDEN: `human skin, smooth fur, plastic animal, human face`
+- ✅ REQUIRED: `fur texture, animal-specific anatomy`
+
+---
+
+#### 👗 FASHION / TENUE
+
+**Vocabulary**:
+- **Texture**: `Fabric drape physics (gravity-accurate fold patterns), textile weave detail, garment construction accuracy (seams, darts, pleats), material-correct specularity (silk sheen vs cotton matte), wrinkle realism`
+- **Lighting**: `Fashion editorial lighting (strong key with controlled shadows), backlight/rim light for fabric separation, high contrast acceptable`
+- **Camera**: `50-85mm equivalent, f/4-5.6 aperture, full-body or 3/4 framing, vertical orientation, dynamic poses`
+
+**Critical Rules**:
+- ⚠️ Creative Intense: Can change outfit (Jogging → Costume) if Gemini suggests
+- ✅ Faithful: Preserve outfit, enhance texture only
+
+---
+
+### 2.3 DERIVATIVE-SPECIFIC CONSTRAINTS
+
+**Single Source of Truth**: `supabase/functions/_shared/derivativeConstraints.ts`
+
+| Derivative | Framing Type | Strength Adjustment | Composition Rules |
+|------------|--------------|---------------------|-------------------|
+| **Image entière / Full Image** | full-image | +0.05 preservation | MAINTAIN full scene, no zoom/crop |
+| **Visage / Face** | face-only | +0.08 preservation | TIGHT CROP chin to forehead |
+| **Haut du corps / Upper Body** | upper-body | +0.05 preservation | Head, shoulders, torso visible |
+| **Corps entier / Full Body** | full-body | +0.05 preservation | Head to feet, show complete outfit |
+
+**Dynamic Rules** (renderMode × intensityMode):
+```typescript
+// Example: Face + Creative Intense
+"BOLDLY CREATE magazine-cover facial portrait.
+PERFECT tight crop showcasing face dramatically.
+Professional editorial-quality close-up with stunning lighting."
+
+// Example: Face + Faithful Subtle
+"PRESERVE current facial framing.
+Minimal adjustments to center face if slightly off.
+RESPECT original crop."
+```
+
+**Phase 3.2**: Fond 50/50 Logic (for "Image entière"):
+- Variant 0-1: Keep background, enhance quality
+- Variant 2-3: Change background (contextually appropriate)
+
+---
+
+## 3. LES PROTOCOLES DE SÉCURITÉ (GARDE-FOUS)
+
+### 3.1 ZOOM IDENTITY GUARD (RAW PHOTOGRAPHY MODE)
+
+**Localisation**: `supabase/functions/_shared/promptGenerator.ts` → `calculateZoomRisk()`
+
+**Principe Fondamental**:
+> "Le zoom est un problème PHYSIQUE/OPTIQUE, pas une question de goût esthétique. Quand l'IA manque de pixels, elle DOIT être bridée, peu importe ce que l'utilisateur veut."
+
+**Detection Logic**:
+```typescript
+source = detected_framing; // From Gemini Vision
+target = subCategory; // User's focus
+
+// HIGH RISK: Corps entier → Visage
+if ((source === 'FULL_BODY' || 'LONG_SHOT') && isTargetFace) {
+  strengthCap = 0.42; // Force 58% original pixels preserved
+  mode = 'RAW PHOTOGRAPHY RESTORATION';
+}
+
+// MEDIUM RISK: Corps → Upper Body OU Medium Shot → Face
+if (...) {
+  strengthCap = 0.48; // Force 52% original pixels preserved
+}
+
+// LOW RISK (Phase 2.1): Distance universelle (target != face)
+if (isDistantSource && !isTargetFace && !isTargetUpperBody) {
+  strengthCap = 0.70;
+  mode = 'Preservation Mode Active';
+}
+```
+
+**Injections** (additive to prompt):
+
+**HIGH RISK**:
+```
+🚨🚨🚨 RAW PHOTOGRAPHY RESTORATION MODE 🚨🚨🚨
+
+📸 BIOLOGICAL TEXTURE REQUIREMENTS (NOT pixel noise):
+• Shot with professional optics - clean sharp image quality
+• CRITICAL: Texture detail is BIOLOGICAL, not digital noise
+
+🧬 SKIN TOPOLOGY (Variable, NOT uniform):
+• Irregular skin topology - pore distribution varies by zone
+  → T-zone (nose, forehead): larger visible pores
+  → Cheeks: medium pore density
+  → Under-eyes: fine texture, natural bags preserved
+• Natural pore variance - NOT uniform "sandpaper" texture
+• Vellus hair on jawline and temples
+• Skin turgor - natural elasticity visible
+
+🎨 ZONE MAPPING (Texture placement control):
+• SKIN ONLY: Apply biological micro-texture
+• FABRIC/CLOTHING: Clean sharp weave - do NOT add noise
+• BACKGROUND: Soft optical blur - do NOT add texture
+• HAIR: Natural strand definition - NOT digital noise
+
+🎯 FACE ANCHOR (Character Preservation):
+• Do NOT smooth: under-eyes, around mouth
+• Preserve facial lines, wrinkles, asymmetry
+• Keep eyebrow irregularities, stubble patterns
+
+🔒 STRUCTURAL LOCK (Geometric Preservation):
+• Keep EXACT nose width - do NOT refine
+• Keep EXACT eye spacing - do NOT adjust
+• Keep EXACT jawline - do NOT slim or contour
+• Preserve facial asymmetry - do NOT symmetrize
+• Touch texture/lighting ONLY - do NOT touch bones
+
+❌ ABSOLUTELY FORBIDDEN:
+• Perfect skin, smooth skin, beauty filter
+• Plastic surgery corrections, face morphing
+• UNIFORM NOISE, sandpaper skin, digital grain
+• GEOMETRIC CORRECTIONS: facial symmetry, golden ratio
+```
+
+**Negative Prompts** (HIGH RISK - 42 terms):
+```
+// Anti-hallucination
+'detailed eyes on blurry face', 'mismatching resolution', 'hallucinated details'
+
+// Anti-morphing
+'changing face', 'new nose', 'new eyes', 'generic face', 'plastic surgery'
+
+// Anti-AI-plastic
+'perfect skin', 'smooth skin', 'beauty filter', 'airbrushed face'
+
+// Anti-geometric-correction (Phase 5)
+'facial correction', 'face symmetry', 'golden ratio', 'nose job', 'jawline slimming'
+
+// Anti-uniform-noise (Phase 2)
+'uniform noise', 'sandpaper skin', 'digital grain', 'noisy background', 'grainy'
+```
+
+**Universal Application**:
+- ✅ Applied REGARDLESS of user mode (Faithful/Creative)
+- ✅ Applied REGARDLESS of intensity (Subtle/Balanced/Intense)
+- ✅ Math.min() enforces cap as ABSOLUTE maximum
+- ✅ Logs clearly state why cap applied
+
+---
+
+### 3.2 ORGANIC REALISM (LOI DE LA MATIÈRE)
+
+**Localisation**: `supabase/functions/_shared/organicVocabulary.ts` (Phase 2.4)
+
+**Principe Fondamental**:
+> "Detail ≠ Noise. Texture must be BIOLOGICAL (for humans) or physically accurate (for objects), NOT uniform pixel noise."
+
+**Before (❌ Vague Terms)**:
+```
+"Good lighting, nice texture, enhance quality, beautiful image"
+```
+
+**After (✅ Scientific Terms)**:
+```
+📸 SCIENTIFIC CAPTURE SPECIFICATIONS:
+
+🎥 CAMERA & OPTICS:
+85mm portrait lens equivalent, f/1.8-2.8 aperture for natural bokeh
+
+💡 LIGHTING PHYSICS:
+Catchlights in iris (vital for lifelike eyes)
+Soft shadow fall-off following inverse square law
+Rembrandt triangle or loop lighting pattern
+
+🧬 TEXTURE & MATERIAL DETAIL:
+Subsurface scattering (SSS) for realistic skin translucency
+Irregular skin topology with natural pore variance
+Vellus hair on jawline and temples
+Skin turgor (natural elasticity and micro-relief)
+```
+
+**Category Mapping**:
+```typescript
+getOrganicVocabulary(category, aspect)
+
+// Portrait → SSS, catchlights, 85mm
+// Food → Specular on liquids, steam physics, macro lens
+// Product → Material correctness, 3-point lighting, tilt-shift
+// Animal → Fur directionality, eye shine, wet nose
+// Fashion → Fabric drape, editorial lighting
+```
+
+**Integration Point**: `promptGenerator.ts` ligne 536-552 (Section 3A)
+
+**Forbidden Replacements**:
+```typescript
+scientificReplacement(text)
+// "good lighting" → "directional lighting with controlled shadow gradient"
+// "nice texture" → "high-frequency surface detail with material-correct response"
+// "enhance quality" → "optimize optical characteristics"
+```
+
+---
+
+### 3.3 SÉCURITÉ ANATOMIQUE (Multi-Subject)
+
+**Localisation**: `supabase/functions/_shared/aiClient.ts` → Category-specific negatives
+
+**Trigger Condition**:
+```typescript
+if (category.includes('Couple') ||
+    category.includes('Group') ||
+    analysisData.subject_count > 1) { // Phase 2.2 (future)
+
+  // Apply multi-subject safety
+}
+```
+
+**Prompts**:
+```
+👥 MULTI-SUBJECT SAFETY:
+• f/5.6 aperture (extended depth of field - ALL subjects sharp)
+• Distinct identities for EACH person
+• Anatomically correct body count and positioning
+• No body fusion or limb merging
+```
+
+**Negative Prompts**:
+```
+'fused bodies', 'merged limbs', 'extra hands', 'mutated anatomy',
+'distorted faces in background', 'cloned people', 'glued faces',
+'merged identities', 'swapped features'
+```
+
+**Critical Rules**:
+- ⚠️ Applied if category === 'Couple/Group' OR if subject_count > 1 (auto-detected)
+- ✅ f/5.6 aperture MANDATORY (vs f/1.8 for single subject)
+- ✅ Separate identity preservation per subject
+
+---
+
+### 3.4 DATA VALIDATION PIPELINE (Phase 1)
+
+**Layer 1 - Backend Runtime Validation**:
+```typescript
+// analyze-image ligne 1276-1287
+try {
+  const validatedStrategies = validateGeminiRecipes(finalStrategies);
+  // Enforces:
+  // - coherentPrompt ≥ 20 chars
+  // - strength_multiplier in 0.3-2.5 range
+  // - Throws if critical fields missing
+} catch (error) {
+  // Recovery attempted (fallback to description)
+  // But error logged for monitoring
+}
+```
+
+**Layer 2 - Frontend Defensive Validation**:
+```typescript
+// EnhancementFlow.tsx ligne 273-290
+if (!combo.coherentPrompt || combo.coherentPrompt.length < 20) {
+  console.error(`Strategy ${idx} missing coherentPrompt!`);
+
+  // Fallback (last resort):
+  combo.coherentPrompt = combo.description ||
+    `Améliorer qualité globale (stratégie ${idx})`;
+}
+
+if (!combo.parameters?.strength_multiplier) {
+  console.error(`Strategy ${idx} missing strength_multiplier!`);
+  // Will default to 1.0 in enhance-image
+}
+```
+
+**Layer 3 - Type Safety**:
+```typescript
+// _shared/types/gemini.ts
+export interface GeminiRecipe {
+  coherentPrompt: string; // MANDATORY
+  parameters: {
+    strength_multiplier: number; // MANDATORY
+  };
+}
+
+// _shared/types/api.ts
+export interface Strategy {
+  name: string; // PRIMARY field
+  coherentPrompt: string;
+  parameters: {
+    strength_multiplier: number;
+  };
+}
+```
+
+**Monitoring Points**:
+- Log: `[Validation] ✅ All strategies validated successfully`
+- Error: `❌ Strategy X missing coherentPrompt! Gemini data corrupted.`
+- Warn: `⚠️ coherentPrompt suspiciously short (X chars)`
+
+---
+
+## 4. LE FLUX DE DONNÉES (DATA PIPELINE)
+
+### 4.1 STRATÉGIE LIFECYCLE (Birth to Death)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│ PHASE 1: CRÉATION (Gemini 2.0 Flash - analyze-image)               │
+└─────────────────────────────────────────────────────────────────────┘
+    ↓
+  Gemini Vision Analysis
+    ↓
+  Raw Response Parsing (JSON extraction from Markdown)
+    ↓
+  normalizeStrategies() - Maps to standard format
+    ↓
+  validateGeminiRecipes() - Runtime validation ✅
+    ↓
+  Output: {
+    recipes: [{
+      index: 1,
+      name: "Natural Light Enhancement",
+      description: "Optimize warm golden hour tones...",
+      coherentPrompt: "Transform the WRINKLED casual T-shirt into crisp...", // 🚨 SACRED
+      technical_focus: ["lighting", "texture"],
+      parameters: {
+        strength_multiplier: 1.0,
+        focus: "lighting",
+        ...
+      }
+    }],
+    analysisData: { detected_framing: "FULL_BODY", ... },
+    contextualWeights: { ... }
+  }
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ PHASE 2: TRANSMISSION (Backend → Frontend)                         │
+└─────────────────────────────────────────────────────────────────────┘
+    ↓
+  Response sent via HTTP (JSON)
+    ↓
+  Frontend receives (Upload.tsx)
+    ↓
+  State update: setAnalysisResult(response)
+    ↓
+  Props pass to EnhancementFlow component
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ PHASE 3: MAPPING (Frontend - EnhancementFlow.tsx)                  │
+└─────────────────────────────────────────────────────────────────────┘
+    ↓
+  Line 272-300: Map recipes to currentStrategies
+    ↓
+  CRITICAL: Spread operator preserves ALL fields
+    {
+      ...combo, // ✅ Preserves coherentPrompt, parameters, etc.
+      strategyIndex: idx + 1,
+      name: combo.name || combo.label || `Recette ${idx}`,
+      // NO field renaming, NO data loss
+    }
+    ↓
+  Defensive Validation (Phase 1.3):
+    - Check coherentPrompt validity
+    - Fallback if needed (last resort)
+    ↓
+  State: setCurrentStrategies(mappedStrategies)
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ PHASE 4: INJECTION (Frontend → enhance-image)                      │
+└─────────────────────────────────────────────────────────────────────┘
+    ↓
+  User selects mode (subtle/balanced/intense, faithful/creative)
+    ↓
+  SSE request to enhance-image with:
+    {
+      precomputedStrategies: currentStrategies, // ✅ EXACT structure preserved
+      analysisData: { detected_framing, ... },
+      enhancementMode, renderMode, ...
+    }
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ PHASE 5: EXÉCUTION (enhance-image - Nano Banana)                   │
+└─────────────────────────────────────────────────────────────────────┘
+    ↓
+  For each variant (4 or 2):
+    ↓
+    Extract strategy from precomputedStrategies[variantIndex]
+      ↓
+      coherentPrompt = strategy.coherentPrompt // 🚨 SACRED
+      strength_multiplier = strategy.parameters.strength_multiplier
+      ↓
+      Build final prompt:
+        - coherentPrompt (base)
+        + Identity Shield
+        + Global Quality Physics
+        + SCIENTIFIC CAPTURE SPECS (Phase 2)
+        + Zoom Guard injections (if needed)
+        + Category-specific directives
+        ↓
+      Calculate final strength:
+        - Start: strategy.parameters.strength_multiplier
+        - Zoom Guard cap if applicable (Math.min)
+        - Final: effective strength
+        ↓
+      Generate via Nano Banana
+        ↓
+        Upload to Storage
+        ↓
+        Score via Gemini Flash
+        ↓
+        SSE Event: {
+          type: 'variant',
+          url: publicUrl,
+          strategy: {
+            ...originalStrategy,
+            strengthMetadata: { // Phase 4.1
+              requested: 1.90,
+              effective: 0.42,
+              cappedBy: 'zoom_guard',
+              riskLevel: 'HIGH'
+            }
+          },
+          scores: { final_score, ... }
+        }
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ PHASE 6: AFFICHAGE (Frontend - Results Display)                    │
+└─────────────────────────────────────────────────────────────────────┘
+    ↓
+  EnhancementFlow receives SSE events
+    ↓
+    Display variant:
+      - Image: url
+      - Title: strategy.name ✅ (NOT "Strategy 1")
+      - Description: strategy.description ✅ (NOT fallback)
+      - Badge: strengthMetadata if cappedBy === 'zoom_guard'
+      - Scores: scores.final_score, improvement_delta
+    ↓
+  User selects best variant
+    ↓
+  Stored as selected_recipe in DB
+    ↓
+  Available for N+1 iteration (refine selected)
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ PHASE 7: PERSISTENCE (Database - history table)                    │
+└─────────────────────────────────────────────────────────────────────┘
+    ↓
+  Update history table:
+    - variants JSON (all 4 variants)
+    - selected_recipe (user's choice)
+    - scores (all variants)
+    - analysisData (for future reference)
+```
+
+---
+
+### 4.2 CRITICAL DATA CONTRACTS
+
+**Contract 1: analyze-image → Frontend**
+```typescript
+// Backend MUST send:
+{
+  recipes: GeminiRecipe[], // OR advice_combinations (legacy)
+  analysisData: GeminiAnalysisData,
+  contextualWeights: ContextWeights
+}
+
+// Frontend MUST preserve:
+recipes[].coherentPrompt ← NEVER replace with fallback unless CRITICAL error
+recipes[].parameters.strength_multiplier ← NEVER default to 1.0 silently
+```
+
+**Contract 2: Frontend → enhance-image**
+```typescript
+// Frontend MUST send:
+{
+  precomputedStrategies: Strategy[], // EXACT structure from analyze-image
+  analysisData: GeminiAnalysisData, // For zoom guard, skin tone protection
+  enhancementMode: 'subtle' | 'balanced' | 'intense',
+  renderMode: 'faithful' | 'creative' // ⚠️ NOT scoringMode
+}
+
+// Backend MUST use:
+strategy.coherentPrompt as base prompt (append-only, NEVER replace)
+strategy.parameters.strength_multiplier as starting strength
+```
+
+**Contract 3: enhance-image → Frontend (SSE)**
+```typescript
+// Backend MUST send:
+{
+  type: 'variant',
+  strategy: {
+    name: string, // ✅ Use strategy.name (NOT strategyName)
+    description: string,
+    coherentPrompt: string,
+    strengthMetadata: { // Phase 4.1
+      requested: number,
+      effective: number,
+      cappedBy: 'zoom_guard' | null,
+      riskLevel: 'NONE' | 'LOW' | 'MEDIUM' | 'HIGH'
+    }
+  },
+  scores: VariantScores
+}
+
+// Frontend MUST display:
+strategy.name (NOT fallback)
+strategy.description (NOT fallback)
+strengthMetadata badge if cappedBy !== null
+```
+
+---
+
+### 4.3 FORBIDDEN OPERATIONS
+
+**❌ NEVER DO**:
+1. **Replace coherentPrompt with template string**:
+   ```typescript
+   // ❌ WRONG
+   const prompt = `Enhance this ${category} image`;
+
+   // ✅ CORRECT
+   const prompt = strategy.coherentPrompt + additionalContext;
+   ```
+
+2. **Rename fields between layers**:
+   ```typescript
+   // ❌ WRONG
+   const strategyName = combo.name; // Then send as 'strategyName'
+
+   // ✅ CORRECT
+   const name = combo.name; // Keep as 'name' everywhere
+   ```
+
+3. **Use fallback text in UI**:
+   ```typescript
+   // ❌ WRONG
+   <h3>{strategy.name || "Strategy 1"}</h3>
+
+   // ✅ CORRECT
+   {!strategy.name && <Error>Strategy name missing</Error>}
+   {strategy.name && <h3>{strategy.name}</h3>}
+   ```
+
+4. **Default strength_multiplier silently**:
+   ```typescript
+   // ❌ WRONG
+   const strength = strategy.parameters?.strength_multiplier || 1.0; // Silent fallback
+
+   // ✅ CORRECT
+   if (!strategy.parameters?.strength_multiplier) {
+     console.error('Missing strength_multiplier!');
+     throw new Error('Invalid strategy data');
+   }
+   const strength = strategy.parameters.strength_multiplier;
+   ```
+
+5. **Override Zoom Guard cap**:
+   ```typescript
+   // ❌ WRONG
+   if (zoomRisk.strengthCap && userWantsIntense) {
+     // Ignore cap because user chose intense
+     strength = 1.65;
+   }
+
+   // ✅ CORRECT
+   if (zoomRisk.strengthCap !== null) {
+     strength = Math.min(strength, zoomRisk.strengthCap); // ABSOLUTE
+   }
+   ```
+
+---
+
+## 5. GUIDE D'EXTENSION (POUR LE FUTUR)
+
+### 5.1 AJOUTER UNE NOUVELLE CATÉGORIE
+
+**Étapes Obligatoires**:
+
+1. **Organic Vocabulary** (`_shared/organicVocabulary.ts`):
+   ```typescript
+   export const ORGANIC_VOCABULARY = {
+     // ... existing categories
+
+     newCategory: {
+       texture: `Category-specific texture terminology (scientific)`,
+       lighting: `Lighting physics for this category`,
+       camera: `Appropriate focal length, aperture, perspective`
+     }
+   };
+
+   // Update mapping function
+   function mapCategoryToVocabulary(category: string) {
+     // ... existing mappings
+
+     if (catLower.includes('newcategory')) {
+       return 'newCategory';
+     }
+   }
+   ```
+
+2. **Negative Prompts** (`_shared/aiClient.ts`):
+   ```typescript
+   // Add category-specific forbidden terms
+   if (category === 'NewCategory') {
+     additionalNegativePrompts.push(
+       'inappropriate term 1',
+       'inappropriate term 2',
+       // Category-specific safety
+     );
+   }
+   ```
+
+3. **Prompt Generator** (optionnel - si logique unique):
+   ```typescript
+   // _shared/promptGenerator.ts
+   if (category.toLowerCase().includes('newcategory')) {
+     sections.push(buildNewCategorySpecialization());
+   }
+   ```
+
+4. **Frontend** (UI labels):
+   - Update category dropdown options
+   - Add subcategory options if needed
+   - Update icons/images
+
+**⚠️ Testing Checklist**:
+- [ ] Organic vocabulary applied in prompt?
+- [ ] Negative prompts working?
+- [ ] No inappropriate vocabulary from other categories (ex: "skin pores" on food)?
+- [ ] Zoom Guard applies if category has faces?
+
+---
+
+### 5.2 MODIFIER LE MODÈLE IA (Gemini / Nano Banana)
+
+**Gemini Version Update**:
+
+1. **Check Prompt Compatibility**:
+   - Test if new model understands current prompt structure
+   - Verify JSON response format consistency
+   - Check framing detection accuracy (CLOSEUP, FULL_BODY, etc.)
+
+2. **Update Model Reference**:
+   ```typescript
+   // _shared/aiClient.ts
+   const GEMINI_MODEL = 'gemini-2.0-flash-exp'; // or new version
+   ```
+
+3. **Revalidate Scoring**:
+   - Compare scores between old/new model on same images
+   - Adjust contextualWeights if scoring shifts
+
+**Nano Banana Alternative**:
+
+1. **Test Strength Mapping**:
+   - Current: strength 0.42-1.90 range
+   - New model may have different scale (ex: 0.0-1.0)
+   - Remap if needed in `aiClient.ts`
+
+2. **Verify Negative Prompts Support**:
+   - Test if new model respects negative prompts
+   - Check syntax differences (ex: `NOT X` vs `without X`)
+
+3. **Prompt Format**:
+   - Some models need special tokens: `<instruction>`, `[NEGATIVE]`, etc.
+   - Update `callNanoBananaImageGeneration()` if needed
+
+**⚠️ Compatibility Matrix**:
+```
+Current Stack:
+- Analyze: Gemini 2.0 Flash → Stable (prompt engineering tuned)
+- Generate: Nano Banana → Stable (strength range validated)
+- Score: Gemini Flash → Stable (4-dimension scoring)
+
+If changing ONE component:
+- Test with 50+ images across all categories
+- Compare outputs side-by-side (old vs new)
+- Monitor coherentPrompt preservation rate
+```
+
+---
+
+### 5.3 AJOUTER UN NOUVEAU DERIVATIVE
+
+**Étapes**:
+
+1. **Derivative Constraints** (`_shared/derivativeConstraints.ts`):
+   ```typescript
+   export function getFramingConstraint(derivative: string): FramingConstraint {
+     const framingDerivatives: Record<string, FramingConstraint> = {
+       // ... existing derivatives
+
+       'New Derivative': {
+         type: 'face-only', // or 'full-body', 'upper-body', 'full-image'
+         mandatoryForAllStrategies: true,
+         preservationAdjustment: 0.05,
+         scoringBonus: 0.2,
+
+         faithful: {
+           subtle: "Specific instructions for Faithful Subtle...",
+           balanced: "Specific instructions for Faithful Balanced...",
+           intense: "Specific instructions for Faithful Intense..."
+         },
+         creative: {
+           subtle: "Specific instructions for Creative Subtle...",
+           balanced: "Specific instructions for Creative Balanced...",
+           intense: "Specific instructions for Creative Intense..."
+         }
+       }
+     };
+   }
+   ```
+
+2. **Frontend** (UI options):
+   - Add to derivatives dropdown
+   - Update translations (FR, EN, ES, DE)
+
+3. **Test Matrix**:
+   ```
+   Test: New Derivative × (Faithful/Creative) × (Subtle/Balanced/Intense)
+   - Verify framing applied correctly
+   - Check composition rules respected
+   - Validate preservationAdjustment effect
+   ```
+
+---
+
+### 5.4 DEBUGGING GUIDE
+
+**Common Issues**:
+
+**Issue 1: "coherentPrompt perdu" (Strategy shows fallback text)**
+
+Symptômes:
+- Frontend displays "Améliorer qualité globale" au lieu de texte spécifique Gemini
+- Logs: `❌ Strategy X missing coherentPrompt!`
+
+Debug:
+```bash
+# 1. Check analyze-image logs
+grep "coherentPrompt" analyze-image-logs.txt
+
+# 2. Check if validation passed
+grep "\[Validation\]" analyze-image-logs.txt
+
+# 3. Check frontend mapping
+grep "\[EnhancementFlow\]" browser-console.log
+
+# 4. Verify Gemini response format
+# Look for JSON structure in analyze-image response
+```
+
+Fix:
+- Si Gemini ne retourne pas `coherentPrompt` → Update Gemini prompt template
+- Si validation échoue → Check `validateGeminiRecipes()` logic
+- Si frontend perd → Check spread operator: `...combo`
+
+---
+
+**Issue 2: "Strength pas appliqué" (Image trop subtile ou trop agressive)**
+
+Symptômes:
+- User choisit Intense mais résultat = Subtle
+- Ou: User choisit Subtle mais résultat = Intense
+
+Debug:
+```bash
+# 1. Check requested strength
+grep "strength_multiplier" analyze-image-logs.txt
+
+# 2. Check if zoom cap applied
+grep "ZOOM GUARD" enhance-image-logs.txt
+
+# 3. Check final strength sent to Nano Banana
+grep "Final strength_multiplier" enhance-image-logs.txt
+```
+
+Fix:
+- Si cap non justifié → Check `calculateZoomRisk()` logic
+- Si strength perdu → Check `strategy.parameters.strength_multiplier` preservation
+- Si Nano Banana ignore → Check API parameter name (`strength` vs `denoising_strength`)
+
+---
+
+**Issue 3: "Zoom Guard trop agressif" (Cap appliqué sur CLOSEUP source)**
+
+Symptômes:
+- Logs: `ZOOM GUARD: Strength capped` alors que source = CLOSEUP
+- User frustré (pas de zoom réel)
+
+Debug:
+```bash
+grep "detected_framing" analyze-image-logs.txt
+# Verify: Should be CLOSEUP, not FULL_BODY
+
+grep "calculateZoomRisk" enhance-image-logs.txt
+# Verify: Should return riskLevel: 'NONE'
+```
+
+Fix:
+- Si framing mal détecté → Improve Gemini Vision prompt for framing detection
+- Si cap appliqué quand même → Check `calculateZoomRisk()` conditions (ligne 115, 333, etc.)
+
+---
+
+**Issue 4: "Catégorie vocabulary incorrect" (Food image avec "skin pores")**
+
+Symptômes:
+- Prompt contient vocabulaire humain pour non-humain
+- Ex: "Subsurface scattering" sur pizza
+
+Debug:
+```bash
+grep "SCIENTIFIC CAPTURE" enhance-image-logs.txt
+# Check which vocabulary set used
+```
+
+Fix:
+- Check `mapCategoryToVocabulary()` logic in `organicVocabulary.ts`
+- Verify category string matching (case-sensitive?)
+- Ensure fallback to `universal` not overly generic
+
+---
+
+### 5.5 MONITORING PRODUCTION
+
+**Critical Metrics**:
+
+1. **Data Integrity**:
+   ```sql
+   -- Count coherentPrompt preservation rate
+   SELECT
+     COUNT(*) FILTER (WHERE length(variants->0->'coherentPrompt') > 20) * 100.0 / COUNT(*) as preservation_rate
+   FROM history
+   WHERE created_at > NOW() - INTERVAL '24 hours';
+   -- Target: >99%
+   ```
+
+2. **Zoom Guard Activation**:
+   ```sql
+   -- Track zoom guard frequency
+   SELECT
+     COUNT(*) FILTER (WHERE variants->0->'strengthMetadata'->>'cappedBy' = 'zoom_guard') * 100.0 / COUNT(*) as zoom_guard_rate
+   FROM history
+   WHERE created_at > NOW() - INTERVAL '24 hours';
+   -- Expected: ~10-20% (depends on user uploads)
+   ```
+
+3. **Score Improvement**:
+   ```sql
+   -- Average score delta
+   SELECT
+     AVG((variants->0->'scores'->>'final_score')::float - original_score) as avg_improvement
+   FROM history
+   WHERE created_at > NOW() - INTERVAL '24 hours';
+   -- Target: +0.10 to +0.25 (healthy improvement)
+   ```
+
+4. **Error Rates**:
+   ```bash
+   # Check logs for validation failures
+   grep "Gemini recipe validation failed" logs.txt | wc -l
+   # Target: <1% of total requests
+   ```
+
+**Alerts**:
+- coherentPrompt preservation < 95% → Investigate Gemini API changes
+- Zoom Guard activation > 40% → Users uploading mostly distant shots
+- Score improvement < +0.05 → Model quality degraded or prompts need tuning
+- Validation failures > 5% → Gemini response format changed
+
+---
+
+## 6. ARCHITECTURE DIAGRAM (ASCII)
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                         GLOW UP GENIUS - GOLDEN MASTER                       │
+│                            Full System Architecture                          │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ FRONTEND (React/TypeScript)                                                 │
+│ Files: src/pages/Upload.tsx, src/components/EnhancementFlow.tsx            │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+                          [HTTP POST /analyze-image]
+                                    ↓
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ CERVEAU: Gemini 2.0 Flash (analyze-image)                                  │
+│ File: supabase/functions/analyze-image/index.ts                            │
+│                                                                             │
+│ ┌─────────────────────────────────────────────────────────────────────┐   │
+│ │ 1. Image Hash (SHA-256, first 1KB)                                  │   │
+│ │    ↓                                                                 │   │
+│ │ 2. Cache Lookup (image_analysis_cache)                              │   │
+│ │    ↓                                                                 │   │
+│ │ 3. Gemini Vision Analysis                                           │   │
+│ │    - Framing: CLOSEUP / MEDIUM_SHOT / FULL_BODY / LONG_SHOT        │   │
+│ │    - Skin tone: very_light → very_dark                              │   │
+│ │    - Lighting: well_lit / backlit / low_light / etc.                │   │
+│ │    - Subject count (future: Phase 2.2)                              │   │
+│ │    ↓                                                                 │   │
+│ │ 4. Recipe Generation (4 strategies)                                 │   │
+│ │    - coherentPrompt (specific visual observations) ← SACRED         │   │
+│ │    - strength_multiplier (based on intensityMode)                   │   │
+│ │    ↓                                                                 │   │
+│ │ 5. normalizeStrategies()                                            │   │
+│ │    ↓                                                                 │   │
+│ │ 6. validateGeminiRecipes() ✅ (Phase 1.2)                           │   │
+│ │    - Enforce coherentPrompt ≥ 20 chars                              │   │
+│ │    - Enforce strength_multiplier 0.3-2.5                            │   │
+│ │    ↓                                                                 │   │
+│ │ 7. Return validated data                                            │   │
+│ └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+                        [JSON Response with recipes]
+                                    ↓
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ FRONTEND: Data Reception & Mapping                                         │
+│                                                                             │
+│ ┌─────────────────────────────────────────────────────────────────────┐   │
+│ │ 1. State Update: setAnalysisResult(response)                        │   │
+│ │    ↓                                                                 │   │
+│ │ 2. EnhancementFlow: Map recipes → currentStrategies                 │   │
+│ │    - Spread operator: ...combo (preserves ALL fields)               │   │
+│ │    - Defensive validation (Phase 1.3)                               │   │
+│ │    ↓                                                                 │   │
+│ │ 3. User Selection: Mode (subtle/balanced/intense) + Render          │   │
+│ │    ↓                                                                 │   │
+│ │ 4. SSE Request to enhance-image                                     │   │
+│ └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+                          [SSE Stream /enhance-image]
+                                    ↓
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ MAINS: Nano Banana img2img (enhance-image)                                 │
+│ File: supabase/functions/enhance-image/index.ts                            │
+│                                                                             │
+│ ┌─────────────────────────────────────────────────────────────────────┐   │
+│ │ FOR EACH VARIANT (4 in iter 0, 2 in iter N+1):                      │   │
+│ │                                                                      │   │
+│ │ 1. Extract strategy from precomputedStrategies[variantIndex]        │   │
+│ │    ↓                                                                 │   │
+│ │ 2. Build Final Prompt (LAYERED ARCHITECTURE):                       │   │
+│ │    ┌────────────────────────────────────────────────────────────┐  │   │
+│ │    │ Layer 0: coherentPrompt (Gemini) ← BASE, SACRED            │  │   │
+│ │    │ Layer 1: Identity Shield (if portrait)                     │  │   │
+│ │    │ Layer 2: Global Quality Physics                            │  │   │
+│ │    │ Layer 3A: SCIENTIFIC CAPTURE SPECS (Phase 2.4-2.5) ✅      │  │   │
+│ │    │          - organicVocabulary per category                  │  │   │
+│ │    │ Layer 3B: Zoom Guard Injections (if risk detected) ✅      │  │   │
+│ │    │          - RAW PHOTOGRAPHY MODE                            │  │   │
+│ │    │          - STRUCTURAL LOCK                                 │  │   │
+│ │    │          - BIOLOGICAL TEXTURE                              │  │   │
+│ │    │ Layer 4: Category Specialization                           │  │   │
+│ │    │ Layer 5: Derivative Constraints                            │  │   │
+│ │    └────────────────────────────────────────────────────────────┘  │   │
+│ │    ↓                                                                 │   │
+│ │ 3. Calculate Final Strength:                                        │   │
+│ │    requestedStrength = strategy.parameters.strength_multiplier      │   │
+│ │    ↓                                                                 │   │
+│ │    Zoom Guard Check (calculateZoomRisk)                             │   │
+│ │    ↓                                                                 │   │
+│ │    effectiveStrength = Math.min(requested, cap) if cap exists       │   │
+│ │    ↓                                                                 │   │
+│ │ 4. Nano Banana Generation                                           │   │
+│ │    - prompt: finalPrompt                                            │   │
+│ │    - strength: effectiveStrength                                    │   │
+│ │    - negative_prompt: merged negatives                              │   │
+│ │    ↓                                                                 │   │
+│ │ 5. Upload to Supabase Storage                                       │   │
+│ │    ↓                                                                 │   │
+│ │ 6. Gemini Flash Scoring                                             │   │
+│ │    ↓                                                                 │   │
+│ │ 7. SSE Event:                                                        │   │
+│ │    {                                                                 │   │
+│ │      type: 'variant',                                               │   │
+│ │      url: publicUrl,                                                │   │
+│ │      strategy: {                                                    │   │
+│ │        name, description, coherentPrompt,                           │   │
+│ │        strengthMetadata: { // Phase 4.1 ✅                          │   │
+│ │          requested: 1.90,                                           │   │
+│ │          effective: 0.42,                                           │   │
+│ │          cappedBy: 'zoom_guard',                                    │   │
+│ │          riskLevel: 'HIGH'                                          │   │
+│ │        }                                                             │   │
+│ │      },                                                              │   │
+│ │      scores: { final_score, improvement_delta, ... }                │   │
+│ │    }                                                                 │   │
+│ └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+                          [SSE Stream to Frontend]
+                                    ↓
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ FRONTEND: Display & Selection                                              │
+│                                                                             │
+│ ┌─────────────────────────────────────────────────────────────────────┐   │
+│ │ 1. Receive SSE events                                                │   │
+│ │    ↓                                                                 │   │
+│ │ 2. Display Variants:                                                 │   │
+│ │    - Image: url                                                      │   │
+│ │    - Title: strategy.name ✅ (NOT fallback)                         │   │
+│ │    - Description: strategy.description ✅                           │   │
+│ │    - Badge: if strengthMetadata.cappedBy === 'zoom_guard'           │   │
+│ │    - Scores: final_score, improvement_delta                         │   │
+│ │    ↓                                                                 │   │
+│ │ 3. User Selects Best Variant                                        │   │
+│ │    ↓                                                                 │   │
+│ │ 4. Store selected_recipe in DB (for N+1 iteration)                  │   │
+│ └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ SHARED MODULES (Single Source of Truth)                                    │
+│                                                                             │
+│ ┌─────────────────────────────────────────────────────────────────────┐   │
+│ │ types/gemini.ts (Phase 1.1) ✅                                       │   │
+│ │   - GeminiRecipe interface                                          │   │
+│ │   - validateGeminiRecipes()                                         │   │
+│ │                                                                      │   │
+│ │ types/api.ts (Phase 1.4) ✅                                          │   │
+│ │   - AnalyzeImageRequest/Response                                    │   │
+│ │   - EnhanceImageRequest                                             │   │
+│ │   - VariantSSEEvent                                                 │   │
+│ │   - Strategy interface                                              │   │
+│ │                                                                      │   │
+│ │ promptGenerator.ts                                                  │   │
+│ │   - generateContextualPrompt()                                      │   │
+│ │   - calculateZoomRisk() (Phase 2.1) ✅                              │   │
+│ │   - Category-specific builders                                      │   │
+│ │                                                                      │   │
+│ │ organicVocabulary.ts (Phase 2.4) ✅                                 │   │
+│ │   - getOrganicVocabulary(category, aspect)                          │   │
+│ │   - Portrait, Food, Product, Animal, Fashion vocabularies           │   │
+│ │                                                                      │   │
+│ │ aiClient.ts                                                          │   │
+│ │   - callGeminiVisionForAnalysis()                                   │   │
+│ │   - scoreImageWithGemini()                                          │   │
+│ │   - callNanoBananaImageGeneration()                                 │   │
+│ │                                                                      │   │
+│ │ derivativeConstraints.ts                                            │   │
+│ │   - getFramingConstraint(derivative)                                │   │
+│ │   - Dynamic rules per renderMode × intensityMode                    │   │
+│ └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 7. GLOSSAIRE TECHNIQUE
+
+**coherentPrompt**: Prompt spécifique généré par Gemini contenant observations visuelles détaillées de l'image source. SACRED - jamais remplacer par template.
+
+**strength_multiplier**: Valeur numérique (0.3-2.5) contrôlant l'intensité de transformation. Calculée par analyze-image selon intensityMode × renderMode, puis potentiellement cappée par Zoom Guard.
+
+**Zoom Guard**: Protocole de sécurité détectant risque d'hallucination lors d'upscaling avec zoom (ex: FULL_BODY → Face). Force cap absolu sur strength.
+
+**RAW PHOTOGRAPHY MODE**: Mode de protection activé lors de HIGH zoom risk. Injecte vocabulaire anti-AI-plastic (biological texture, structural lock).
+
+**Organic Vocabulary**: Terminologie scientifique par catégorie remplaçant termes vagues (ex: "good lighting" → "soft shadow fall-off following inverse square law").
+
+**SSE (Server-Sent Events)**: Protocol streaming permettant enhance-image d'envoyer variants au Frontend en temps réel.
+
+**Data Passthrough**: Principe architectural où chaque couche préserve intégrité des données précédentes. Zéro fallback, zéro invention.
+
+**STRUCTURAL LOCK**: Protection géométrique empêchant IA de modifier bone structure (nose width, eye spacing, jawline). Touch texture only.
+
+**BIOLOGICAL TEXTURE**: Vocabulaire anti-noise uniforme. Texture doit être anatomiquement correcte (pores variables, vellus hair), pas pixel noise.
+
+**Single Source of Truth**: Principe où une donnée a UNE origine autoritaire. Ex: strength_multiplier calculé UNIQUEMENT dans analyze-image, jamais recalculé ailleurs.
+
+---
+
+## 8. CONCLUSIONS
+
+**Glow Up Genius Golden Master** est un système d'amélioration d'image piloté par IA avec architecture neuronale distribuée atteignant niveau production.
+
+**Forces**:
+- ✅ Data Integrity garantie (validation runtime multi-couches)
+- ✅ Type Safety complète (TypeScript strict Frontend ↔ Backend)
+- ✅ Protection Universelle (Zoom Guard + Organic Vocabulary + Structural Lock)
+- ✅ Transparency User (strengthMetadata en temps réel)
+- ✅ Extensibilité (architecture modulaire, vocabulaire centralisé)
+
+**Single Sources of Truth**:
+- Strength Multiplier: `analyze-image/index.ts` INTENSITY_STRENGTH_MAP
+- Zoom Guard Logic: `promptGenerator.ts` calculateZoomRisk()
+- Organic Vocabulary: `organicVocabulary.ts` ORGANIC_VOCABULARY
+- Data Contracts: `types/gemini.ts` + `types/api.ts`
+
+**Critical Principles**:
+1. **coherentPrompt is SACRED** - NEVER replace, only append context
+2. **Caps are ABSOLUTE** - Math.min() enforces, user choice overridden if needed
+3. **Data Passthrough Strict** - Zero fallback in UI, preserve ALL fields
+4. **Scientific Accuracy** - Use physics terms, not marketing fluff
+
+**Monitoring**:
+- coherentPrompt preservation: Target >99%
+- Zoom Guard activation: Expected 10-20%
+- Score improvement: Target +0.10 to +0.25
+- Validation failures: Target <1%
+
+Ce document sert de **Context Loader** pour toute future session. En le lisant, n'importe quelle IA comprend instantanément la totalité du système sans parser le code.
+
+---
+
+**Version**: 1.0.0
+**Auteur**: Claude Code (Sonnet 4.5)
+**Date**: 2025-12-13
+**Statut**: ✅ Production-Ready
