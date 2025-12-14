@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ImageViewer } from "@/components/ImageViewer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
+import { supabase } from "@/integrations/supabase/client";
+import { Maximize2, Loader2, Download } from "lucide-react";
+import { toast } from "sonner";
 
 interface VariantCarouselProps {
   variants: Array<{ 
@@ -23,16 +27,112 @@ interface VariantCarouselProps {
   }>;
 }
 
-export const VariantCarousel = ({ 
-  variants, 
+export const VariantCarousel = ({
+  variants,
   variantScores,
   currentScore,
-  onSelect, 
+  onSelect,
   isAnalyzing = false,
   highlight = false,
   strategies
 }: VariantCarouselProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [upscalingIndex, setUpscalingIndex] = useState<number | null>(null);
+  const [upscalingScale, setUpscalingScale] = useState<2 | 4>(2);
+
+  // Track upscaled URLs per variant: { variantIndex: { x2: url, x4: url } }
+  const [upscaledUrls, setUpscaledUrls] = useState<Record<number, { x2?: string; x4?: string }>>({});
+
+  // Lightbox state
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxVariantIdx, setLightboxVariantIdx] = useState<number | null>(null);
+  const [lightboxImageUrl, setLightboxImageUrl] = useState<string>('');
+
+  // 🔍 Progressive HD Upscale handler using Real-ESRGAN
+  const handleUpscale = async (idx: number, originalImageUrl: string, scale: 2 | 4) => {
+    if (upscalingIndex !== null) return; // Prevent multiple simultaneous upscales
+
+    // Check if already upscaled at this level
+    if (upscaledUrls[idx]?.[scale === 2 ? 'x2' : 'x4']) {
+      // Already have this scale, just show in lightbox
+      setLightboxImageUrl(upscaledUrls[idx][scale === 2 ? 'x2' : 'x4']!);
+      setLightboxVariantIdx(idx);
+      setLightboxOpen(true);
+      return;
+    }
+
+    setUpscalingIndex(idx);
+    setUpscalingScale(scale);
+
+    toast.info(
+      language === 'fr' ? `Amélioration x${scale} en cours...` : `x${scale} Enhancement...`,
+      {
+        description: language === 'fr'
+          ? `Agrandissement x${scale} sans perte de qualité`
+          : `x${scale} enlargement without quality loss`,
+        duration: 15000
+      }
+    );
+
+    try {
+      console.log(`[VariantCarousel] Starting x${scale} upscale for variant`, idx);
+
+      // Always upscale from original to avoid quality loss cascade
+      const { data, error } = await supabase.functions.invoke('upscale-image', {
+        body: { imageUrl: originalImageUrl, scaleFactor: scale }
+      });
+
+      if (error) {
+        console.error('[VariantCarousel] Upscale error:', error);
+        throw error;
+      }
+
+      if (!data?.upscaledUrl) {
+        throw new Error('No upscaled URL returned');
+      }
+
+      console.log(`[VariantCarousel] x${scale} Upscale complete:`, data.upscaledUrl.substring(0, 80));
+
+      // Store the upscaled URL
+      setUpscaledUrls(prev => ({
+        ...prev,
+        [idx]: {
+          ...prev[idx],
+          [scale === 2 ? 'x2' : 'x4']: data.upscaledUrl
+        }
+      }));
+
+      // Open in lightbox
+      setLightboxImageUrl(data.upscaledUrl);
+      setLightboxVariantIdx(idx);
+      setLightboxOpen(true);
+
+      toast.success(
+        language === 'fr' ? `Image x${scale} prête !` : `x${scale} Image ready!`,
+        {
+          description: language === 'fr'
+            ? 'Cliquez sur l\'image pour voir en plein écran'
+            : 'Click image to view fullscreen'
+        }
+      );
+
+    } catch (err: any) {
+      console.error('[VariantCarousel] Upscale failed:', err);
+      toast.error(language === 'fr' ? 'Échec de l\'upscale' : 'Upscale failed', {
+        description: err.message || 'Unknown error'
+      });
+    } finally {
+      setUpscalingIndex(null);
+    }
+  };
+
+  // Download handler for lightbox
+  const handleDownload = (url: string, idx: number, scale: number) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `variant-${idx + 1}-x${scale}.png`;
+    a.click();
+  };
   
   // 🎯 Humaniser les aspects techniques avec support des emojis de priorité
   const humanizeAspect = (aspect: string): string => {
@@ -167,10 +267,47 @@ export const VariantCarousel = ({
                   />
                   
                   {/* Loupe pour agrandir */}
-                  <ImageViewer 
-                    src={variant.url} 
+                  <ImageViewer
+                    src={variant.url}
                     alt={`Variant ${idx + 1}`}
                   />
+
+                  {/* 🔍 Progressive Zoom buttons */}
+                  <div className="absolute top-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                    {/* x2 Zoom button */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUpscale(idx, variant.url, 2);
+                      }}
+                      disabled={upscalingIndex !== null}
+                      className={`bg-black/60 hover:bg-black/80 backdrop-blur-sm px-2 py-1 rounded-full transition-all disabled:opacity-50 ${upscaledUrls[idx]?.x2 ? 'ring-2 ring-green-400' : ''}`}
+                      title={language === 'fr' ? 'Zoom x2' : 'Zoom x2'}
+                    >
+                      {upscalingIndex === idx && upscalingScale === 2 ? (
+                        <Loader2 className="w-3 h-3 text-white animate-spin" />
+                      ) : (
+                        <span className="text-white text-xs font-bold">x2</span>
+                      )}
+                    </button>
+
+                    {/* x4 Ultra Zoom button */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleUpscale(idx, variant.url, 4);
+                      }}
+                      disabled={upscalingIndex !== null}
+                      className={`bg-black/60 hover:bg-black/80 backdrop-blur-sm px-2 py-1 rounded-full transition-all disabled:opacity-50 ${upscaledUrls[idx]?.x4 ? 'ring-2 ring-green-400' : ''}`}
+                      title={language === 'fr' ? 'Ultra Zoom x4 (HD)' : 'Ultra Zoom x4 (HD)'}
+                    >
+                      {upscalingIndex === idx && upscalingScale === 4 ? (
+                        <Loader2 className="w-3 h-3 text-white animate-spin" />
+                      ) : (
+                        <span className="text-white text-xs font-bold">x4</span>
+                      )}
+                    </button>
+                  </div>
                   
                   {/* Badge score en bas à gauche */}
                   <div className="absolute bottom-2 left-2 bg-primary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-primary-foreground/20">
@@ -240,6 +377,92 @@ export const VariantCarousel = ({
       </CarouselContent>
       <CarouselPrevious className="left-0" />
       <CarouselNext className="right-0" />
+
+      {/* 🔍 HD Lightbox Modal */}
+      {lightboxOpen && lightboxVariantIdx !== null && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <div className="relative max-w-[95vw] max-h-[95vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+            {/* Close button */}
+            <button
+              onClick={() => setLightboxOpen(false)}
+              className="absolute top-2 right-2 z-10 bg-white/20 hover:bg-white/40 backdrop-blur-sm p-2 rounded-full"
+            >
+              <span className="text-white text-xl">✕</span>
+            </button>
+
+            {/* Image */}
+            <img
+              src={lightboxImageUrl}
+              alt={`Variant ${lightboxVariantIdx + 1} HD`}
+              className="max-w-full max-h-[85vh] object-contain rounded-lg"
+              style={{ cursor: 'zoom-in' }}
+              onClick={() => window.open(lightboxImageUrl, '_blank')}
+            />
+
+            {/* Controls */}
+            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-3 bg-black/60 backdrop-blur-sm px-4 py-2 rounded-full">
+              {/* Scale buttons */}
+              <button
+                onClick={() => handleUpscale(lightboxVariantIdx, variants[lightboxVariantIdx].url, 2)}
+                disabled={upscalingIndex !== null}
+                className={`px-3 py-1 rounded-full text-sm font-bold transition-all ${
+                  upscaledUrls[lightboxVariantIdx]?.x2 && lightboxImageUrl === upscaledUrls[lightboxVariantIdx]?.x2
+                    ? 'bg-green-500 text-white'
+                    : 'bg-white/20 text-white hover:bg-white/40'
+                }`}
+              >
+                {upscalingIndex === lightboxVariantIdx && upscalingScale === 2 ? (
+                  <Loader2 className="w-4 h-4 animate-spin inline" />
+                ) : (
+                  'x2'
+                )}
+              </button>
+
+              <button
+                onClick={() => handleUpscale(lightboxVariantIdx, variants[lightboxVariantIdx].url, 4)}
+                disabled={upscalingIndex !== null}
+                className={`px-3 py-1 rounded-full text-sm font-bold transition-all ${
+                  upscaledUrls[lightboxVariantIdx]?.x4 && lightboxImageUrl === upscaledUrls[lightboxVariantIdx]?.x4
+                    ? 'bg-green-500 text-white'
+                    : 'bg-white/20 text-white hover:bg-white/40'
+                }`}
+              >
+                {upscalingIndex === lightboxVariantIdx && upscalingScale === 4 ? (
+                  <Loader2 className="w-4 h-4 animate-spin inline" />
+                ) : (
+                  'x4 HD'
+                )}
+              </button>
+
+              {/* Separator */}
+              <div className="w-px bg-white/30" />
+
+              {/* Download button */}
+              <button
+                onClick={() => {
+                  const scale = lightboxImageUrl === upscaledUrls[lightboxVariantIdx]?.x4 ? 4 : 2;
+                  handleDownload(lightboxImageUrl, lightboxVariantIdx, scale);
+                }}
+                className="px-3 py-1 rounded-full text-sm font-bold bg-blue-500 text-white hover:bg-blue-600 transition-all flex items-center gap-1"
+              >
+                <Download className="w-4 h-4" />
+                {language === 'fr' ? 'Télécharger' : 'Download'}
+              </button>
+            </div>
+
+            {/* Info badge */}
+            <div className="absolute top-2 left-2 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full">
+              <span className="text-white text-sm font-medium">
+                Variante {lightboxVariantIdx + 1} •{' '}
+                {lightboxImageUrl === upscaledUrls[lightboxVariantIdx]?.x4 ? 'Ultra HD (x4)' : 'HD (x2)'}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </Carousel>
   );
 };
