@@ -21,8 +21,23 @@
 // ============================================================================
 // 🎯 v2.5.3 FRAMING HELPER - Centralized framing constraints
 // ============================================================================
+//
+// 📊 MATRICE COMPLÈTE: Framing × Mode × Intensity
+//
+// | Framing      | Face         | Body         | Background   |
+// |--------------|--------------|--------------|--------------|
+// | face-only    | ✅ Transform | ❌ Preserve  | ❌ Preserve  |
+// | upper-body   | ✅ Transform | ✅ Transform | ❌ Preserve  |
+// | full-body    | ✅ Transform | ✅ Transform | ❌ Preserve  |
+// | full-image   | ✅ Transform | ✅ Transform | ✅ Transform |
+//
+// L'INTENSITÉ module le DEGRÉ de transformation (subtle→intense)
+// Le MODE (faithful/creative) module le TYPE de transformation
+// ============================================================================
 
 interface FramingConstraints {
+  canTransformFace: boolean;
+  canTransformBody: boolean;
   canTransformBackground: boolean;
   focusOnBody: boolean;
   focusOnFaceOnly: boolean;
@@ -31,57 +46,101 @@ interface FramingConstraints {
 
 /**
  * 🎯 Get framing constraints from framingType
- * RULE: Only 'full-image' or undefined allows background transformation
+ *
+ * RÈGLE D'EMBOÎTAGE:
+ * - face-only:   Face ✅ | Body ❌ | Background ❌
+ * - upper-body:  Face ✅ | Body ✅ | Background ❌
+ * - full-body:   Face ✅ | Body ✅ | Background ❌
+ * - full-image:  Face ✅ | Body ✅ | Background ✅
  */
 function getFramingConstraints(framingType?: string): FramingConstraints {
   const ft = framingType || 'none';
+  const isFullImage = !framingType || framingType === 'full-image' || framingType === 'none';
+  const isFaceOnly = framingType === 'face-only';
+  const isBodyFocus = framingType === 'full-body' || framingType === 'upper-body';
+
   return {
-    canTransformBackground: !framingType || framingType === 'full-image' || framingType === 'none',
-    focusOnBody: framingType === 'full-body' || framingType === 'upper-body',
-    focusOnFaceOnly: framingType === 'face-only',
+    canTransformFace: true, // Face can always be enhanced
+    canTransformBody: !isFaceOnly, // Body unless face-only
+    canTransformBackground: isFullImage, // Background only for full-image
+    focusOnBody: isBodyFocus,
+    focusOnFaceOnly: isFaceOnly,
     framingType: ft
   };
 }
 
 /**
- * 🛡️ Generate framing-aware prompt wrapper
- * Returns null if background CAN be transformed, otherwise returns preservation prompt
+ * 🛡️ Generate framing-aware prompt for CREATIVE MODE
+ *
+ * LOGIQUE D'EMBOÎTAGE:
+ * - face-only:  ✅ Expression | ❌ Body | ❌ Background
+ * - body-focus: ✅ Expression | ✅ Subject (clothes/pose) | ❌ Background
+ * - full-image: Return null → derivative handles full transformation
+ *
+ * Returns null if full transformation allowed (full-image)
  */
 function getFramingPreservationPrompt(
   framingType: string | undefined,
   derivative: string,
   intensityMode: string
 ): string | null {
-  const { canTransformBackground, focusOnBody, focusOnFaceOnly } = getFramingConstraints(framingType);
+  const { canTransformBackground, canTransformBody, focusOnBody, focusOnFaceOnly } = getFramingConstraints(framingType);
 
-  // If background CAN be transformed, return null (let derivative handle it)
+  // 🖼️ FULL IMAGE: Full transformation allowed, let derivative handle it
   if (canTransformBackground) {
     return null;
   }
 
-  // FACE ONLY: Expression enhancement only
+  // 😊 FACE ONLY: Expression only, preserve body + background
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return `😊 ${derivative.toUpperCase()} EXPRESSION: Optimize facial expression for ${derivative} context. Confident, appropriate mood. PRESERVE background and body exactly - enhance facial expression only.`;
+      return `😊 ${derivative.toUpperCase()} EXPRESSION (face-only framing):
+
+✅ AUTHORIZED for this variant:
+- Dramatic facial expression optimization for ${derivative} context
+- Eye contact, smile, and facial energy enhancement
+- Skin texture and lighting on face
+- Makeup enhancement (if applicable)
+
+❌ PRESERVE EXACTLY (framing constraint):
+- Body position and clothing
+- Background/environment
+
+Focus ALL transformation on FACE ONLY.`;
     } else if (intensityMode === 'balanced') {
-      return `🙂 ${derivative} expression: Appropriate mood for context.`;
+      return `🙂 ${derivative} expression (face-only): Moderate expression enhancement for context. Preserve body and background.`;
     } else {
-      return `😌 Subtle ${derivative} expression refinement.`;
+      return `😌 Subtle ${derivative} expression polish. Preserve body and background.`;
     }
   }
 
-  // BODY FOCUS: Subject enhancement, preserve background
+  // 👔 BODY FOCUS: Subject transformation OK, preserve background
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return `👔 ${derivative.toUpperCase()} PRESENTATION (body focus): Optimize subject presentation for ${derivative} context - appropriate attire/styling, confident posture, professional body language. PRESERVE background exactly - focus on subject only.`;
+      return `👔 ${derivative.toUpperCase()} TRANSFORMATION (body framing):
+
+✅ AUTHORIZED for this variant:
+- Full subject transformation for ${derivative} context
+- Clothing/attire transformation to match ${derivative} style
+- Posture and body language optimization
+- Facial expression enhancement
+- Accessories and styling
+
+❌ PRESERVE EXACTLY (framing constraint):
+- Background/environment (do NOT replace or transform)
+
+Transform SUBJECT fully, keep BACKGROUND intact.`;
     } else if (intensityMode === 'balanced') {
-      return `👕 ${derivative} styling: Appropriate presentation for context. Preserve background.`;
+      return `👕 ${derivative} styling (body focus):
+✅ Improve attire and presentation for ${derivative}
+✅ Enhance posture and expression
+❌ Preserve background exactly.`;
     } else {
       return `👚 Subtle ${derivative} polish on subject. Preserve background.`;
     }
   }
 
-  // Shouldn't reach here, but fallback
+  // Shouldn't reach here
   return null;
 }
 
