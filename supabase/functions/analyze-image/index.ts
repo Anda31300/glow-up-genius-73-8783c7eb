@@ -962,11 +962,57 @@ ${renderMode === 'faithful' ? `╔═══════════════�
 - Sharpness: Detail enhancement, noise reduction, CLAHE algorithm
 - Texture: Preserve biological/material texture (no smoothing)
 
+${mode === 'intense' || mode === 'fort' ? `
+👔 CLOTHING RULES (FAITHFUL INTENSE):
+- ALLOWED: Change clothing style/type if it improves the image
+- MANDATORY: Keep the EXACT SAME COLOR as original clothing
+- Write: "Transform clothing to [style] while preserving original color palette"
+
+💇 HAIRSTYLE RULES (FAITHFUL INTENSE):
+- ALLOWED: Very visible hairstyle changes (restyling, volume, shape)
+- FORBIDDEN: Any hair COLOR change - must keep original hair color exactly
+- Write: "Restyle hair to [style] while preserving original hair color"
+
+💄 MAKEUP RULES (FAITHFUL INTENSE):
+- ALLOWED: Very visible, very elegant makeup
+- ALLOWED: Slight nail shape changes + visible nail color changes (if nails visible)
+- Write: "Apply elegant visible makeup. Refine manicure with [color] (preserve nail shape mostly)"
+` : mode === 'balanced' || mode === 'équilibré' ? `
+👔 CLOTHING RULES (FAITHFUL BALANCED):
+- FORBIDDEN: Clothing changes - preserve original outfit exactly
+- ALLOWED: Texture/fabric enhancement only
+
+💇 HAIRSTYLE RULES (FAITHFUL BALANCED):
+- ALLOWED: Fairly visible hairstyle changes (styling improvements)
+- FORBIDDEN: Any hair COLOR change - must keep original hair color exactly
+- Write: "Optimize hairstyle while preserving original hair color"
+
+💄 MAKEUP RULES (FAITHFUL BALANCED):
+- ALLOWED: Visible, very elegant makeup
+- FORBIDDEN: Nail shape changes
+- ALLOWED: Slight nail color changes if necessary (if nails visible)
+- Write: "Apply elegant visible makeup. Subtle nail color refinement if needed"
+` : `
+👔 CLOTHING RULES (FAITHFUL SUBTLE):
+- FORBIDDEN: Any clothing changes - preserve original outfit exactly
+- ALLOWED: Texture enhancement only
+
+💇 HAIRSTYLE RULES (FAITHFUL SUBTLE):
+- ALLOWED: Slight hairstyle adjustments (minor fixes, flyaway taming)
+- FORBIDDEN: Any hair COLOR change
+- Write: "Minor hair adjustments while preserving style and color"
+
+💄 MAKEUP RULES (FAITHFUL SUBTLE):
+- ALLOWED: Subtle, elegant makeup (barely visible improvements)
+- FORBIDDEN: Any nail shape or color changes
+- Write: "Apply subtle elegant makeup enhancements only"
+`}
+
 🚫 STRICTLY FORBIDDEN in coherentPrompt:
-- NEVER write: "Transform clothing", "Change outfit", "Replace shirt/dress"
 - NEVER write: "Correct posture", "Straighten spine", "Adjust body position"
 - NEVER write: "Replace background", "Change setting", "Add studio backdrop"
 - NEVER write: "Reshape", "Adjust geometry", "Modify structure"
+- NEVER add objects or accessories (staging forbidden in Faithful mode)
 
 ✅ REQUIRED Philosophy Injection in coherentPrompt:
 "Strict biometric/structural fidelity. Do NOT change geometry/pose/shape. Preserve ${mode === 'intense' || mode === 'fort' ? '50%' : mode === 'balanced' || mode === 'équilibré' ? '55%' : '65%'} of original pixels."` : `╔══════════════════════════════════════════════════════════════╗
@@ -990,17 +1036,40 @@ ${mode === 'intense' || mode === 'fort' ? `
 - Improve posture (slouched → upright, weak → confident)
 - Adjust camera perspective for maximum visual impact
 
-**STAGING AUTHORIZATION (Mise en scène):**
-- Add suggested elements to scene naturally (accessories, props, context)
-- Enhance scene composition with professional additions
-- Create staging that matches "${subCategory}" context
+**👔 CLOTHING RULES (CREATIVE INTENSE):**
+- ALLOWED: Complete clothing transformation based on your recommendations
+- Change outfit entirely to match context (casual → formal, plain → stylish)
+- Color changes ALLOWED - choose colors that complement the subject
+- Write: "TRANSFORM outfit to [your recommendation] with [color palette]"
+
+**💇 HAIRSTYLE RULES (CREATIVE INTENSE):**
+- ALLOWED: Most daring/creative hairstyles (bold restyling, dramatic changes)
+- ALLOWED: Hair COLOR changes (new color, highlights, ombré)
+- Go bold and magazine-worthy
+- Write: "REIMAGINE hairstyle: [bold style] with [color if changing]"
+
+**💄 MAKEUP RULES (CREATIVE INTENSE):**
+- REQUIRED: Bold full-face makeup, very colorful, almost cosplay-level artistry
+- REQUIRED for women: If NO makeup visible → ADD elegant visible makeup
+- REQUIRED for women: If NO manicure visible → ADD manicure with color
+- Nail changes: Shape + Color changes ALLOWED for hands
+- Nail changes: Color changes ALLOWED for feet, but keep nail SIZE unchanged or very slight
+- Write: "Apply bold artistic makeup (full-face, colorful). Add [color] manicure."
+
+**🎭 STAGING AUTHORIZATION (Objects & Accessories):**
+- ALLOWED: Remove distracting/unwanted objects from scene (use staging_suggestions.remove)
+- ALLOWED: Add object IN HANDS + coherent action with that object
+- ALLOWED: Add accessories (jewelry, glasses, cap, hat, bandana, bag, watch, necklace)
+- LIMITS: Maximum 4 accessories + 1 object in hands per subject
+- Only add if contextually appropriate, not systematically
+- Write: "REMOVE [unwanted elements]. ADD [object] in hands with [action]. ADD accessories: [list]"
 
 ✅ WRITE BOLDLY in coherentPrompt:
 - "REIMAGINE pose: dynamic, confident, magazine-worthy stance with dramatic angle"
-- "TRANSFORM viewing angle for maximum impact (hero shot perspective)"
-- "CORRECT slouched posture: straighten spine, shoulders back, confident stance"
-- "REPLACE cluttered background with professional studio gradient backdrop"
-- "ADD suggested contextual elements: [list from staging_suggestions]"
+- "TRANSFORM outfit to [style] with [colors]"
+- "REIMAGINE hairstyle: [bold style] with [color changes if any]"
+- "Apply bold artistic full-face makeup. Add [color] manicure."
+- "REMOVE [unwanted objects]. ADD [object in hands] + [accessories]"
 
 ⚠️ PRESERVATION RULES STILL APPLY:
 - FACIAL IDENTITY: Do NOT change face shape, bone structure, biometric features
@@ -1014,21 +1083,39 @@ ${mode === 'intense' || mode === 'fort' ? `
 - Keep changes feeling natural and not dramatic
 - Pose remains recognizable but optimized
 
-✅ ALLOWED:
-- Style upgrade: Professional polish, cosmetic improvements
-- Background replacement: Clean studio/outdoor scenes
-- Moderate enhancements: Glow, warmth, color grading
+**👔 CLOTHING RULES (CREATIVE BALANCED):**
+- ALLOWED: Change clothing style/type based on your recommendations
+- MANDATORY: Keep the SAME COLOR as original clothing
+- Write: "Transform clothing to [style] while preserving original color palette"
 
-🚫 FORBIDDEN (NOT unlocked at balanced intensity):
-- Dramatic pose transformations
-- Major geometry corrections (body shape)
-- Staging additions (props, accessories)
+**💇 HAIRSTYLE RULES (CREATIVE BALANCED):**
+- ALLOWED: Significant hairstyle changes (restyling, new look)
+- ALLOWED: Hair COLOR changes (if it improves the look)
+- Write: "Restyle hair to [style] with [color if changing]"
+
+**💄 MAKEUP RULES (CREATIVE BALANCED):**
+- ALLOWED: Rather bold makeup, nicely colorful
+- ALLOWED: Manicure shape + color changes (if nails visible)
+- For women: If NO makeup AND you recommend it → can add subtle elegant makeup
+- Write: "Apply polished colorful makeup. Refine manicure with [color]"
+
+**🎭 STAGING RULES (Objects & Accessories - BALANCED):**
+- ALLOWED: Remove distracting objects if needed (use staging_suggestions.remove)
+- ALLOWED: Add 1 object in hands OR up to 2 accessories (NOT BOTH)
+- If accessory added → NO object added; If object added → NO accessory added
+- Only if context warrants it, not systematically
+- Write: "REMOVE [if needed]. ADD [1 object OR up to 2 accessories]"
 
 ✅ WRITE in coherentPrompt:
 - "Optimize pose slightly for better composition (keep natural feel)"
-- "Apply professional color grading for polished aesthetic"
-- "Replace background with clean gradient (preserve subject isolation)"
-- "Subtle viewing angle refinement for flattering perspective"` : `
+- "Transform clothing to [style] preserving original colors"
+- "Restyle hair to [style]"
+- "Apply polished colorful makeup"
+- "ADD [object OR accessories] if contextually appropriate"
+
+🚫 FORBIDDEN (NOT unlocked at balanced intensity):
+- Dramatic pose transformations
+- Major geometry corrections (body shape)` : `
 🎨 SUBTLE CREATIVE (PRÉSERVATION MAXIMALE):
 
 **🔒 POSE & VIEWING ANGLE - STRICTLY PRESERVED:**
@@ -1037,22 +1124,39 @@ ${mode === 'intense' || mode === 'fort' ? `
 - Subject must remain in EXACT same position and orientation
 - Only lighting, color, and background may change
 
-✅ ALLOWED:
-- Background replacement: Clean studio/outdoor scenes
-- Color enhancements: Glow, warmth, color grading
-- Lighting improvements only
+**👔 CLOTHING RULES (CREATIVE SUBTLE):**
+- ALLOWED: Very subtle clothing improvements (fabric texture, minor fixes)
+- Keep globally the SAME clothing - no style/type changes
+- Write: "Subtle clothing refinement while preserving original outfit"
+
+**💇 HAIRSTYLE RULES (CREATIVE SUBTLE):**
+- ALLOWED: Fairly visible hairstyle improvements (styling, volume, shine)
+- FORBIDDEN: Any hair COLOR change - keep original color exactly
+- Write: "Refine hairstyle while preserving original hair color"
+
+**💄 MAKEUP RULES (CREATIVE SUBTLE):**
+- ALLOWED: Visible, aesthetic makeup improvements
+- ALLOWED: Nail color changes only (if nails visible) - no shape changes
+- Write: "Apply visible aesthetic makeup. Subtle nail color enhancement"
+
+**🎭 STAGING RULES (Objects & Accessories - SUBTLE):**
+- ALLOWED: Maximum 1 single change (either 1 object OR 1 accessory)
+- Only if Gemini strongly recommends it
+- Write: "ADD [single item] if strongly recommended"
+
+✅ WRITE in coherentPrompt:
+- "STRICT PRESERVATION: Maintain exact pose and viewing angle"
+- "Subtle clothing refinement, same outfit"
+- "Refine hairstyle, preserve original color"
+- "Apply visible aesthetic makeup"
+- "ADD [single item if recommended]"
 
 🚫 FORBIDDEN (NOT unlocked at subtle intensity):
 - ANY pose changes (even minor)
 - ANY viewing angle changes
 - Geometry correction (posture, body shape)
-- Staging additions (props, accessories)
-
-✅ WRITE in coherentPrompt:
-- "STRICT PRESERVATION: Maintain exact pose and viewing angle"
-- "Apply professional color grading (pose unchanged)"
-- "Replace background with clean gradient (subject position unchanged)"
-- "Enhance lighting and color only - NO pose/angle modification"`}`}
+- Hair color changes
+- Clothing style/type changes`}`}
 
 
 👥 **LAW 4: THE LAW OF GROUP (Safety - Multi-Subject Protection)**
@@ -1117,9 +1221,13 @@ Analyze what elements are TYPICALLY PRESENT in "${category}/${subCategory}" cont
 - Real Estate → Might need: "natural light", "decluttered space", "perspective lines"
 
 **OUTPUT FORMAT:**
-Return as: "staging_suggestions": { "add": ["element1", "element2"] }
+Return as: "staging_suggestions": { "add": ["element1", "element2"], "remove": ["unwanted_element1"] }
 
-⚠️ CRITICAL: Only suggest if genuinely missing AND contextually appropriate. Empty list is valid: "staging_suggestions": { "add": [] }
+⚠️ CRITICAL:
+- Only suggest additions if genuinely missing AND contextually appropriate
+- Only suggest removals if element is distracting/unwanted AND removal improves the image
+- Empty lists are valid: "staging_suggestions": { "add": [], "remove": [] }
+- Respect the intensity limits (Intense: max 4 accessories + 1 object; Balanced: 1 object OR 2 accessories; Subtle: 1 item max)
 
 ══════════════════════════════════════════════════════════════════════════════
 🚨 4. CRITICAL JSON CONTRACT (The Guardian - Mandatory Structure)
@@ -1137,7 +1245,8 @@ You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...".
   "lighting_conditions": "well_lit" | "backlit" | "low_light" | "harsh_shadows" | "overexposed" | null,
   "detected_framing": "EXTREME_CLOSEUP" | "CLOSEUP" | "MEDIUM_SHOT" | "FULL_BODY" | "LONG_SHOT",
   "staging_suggestions": {
-    "add": ["element1", "element2"] // From LAW 3 (Abstract Intelligence)
+    "add": ["element1", "element2"], // Objects/accessories to ADD (from LAW 3)
+    "remove": ["unwanted_element"] // Distracting elements to REMOVE (Creative mode only)
   },
   "recipes": [
     {

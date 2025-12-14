@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.3.0 - Pose & Angle Matrix Edition
+**Version**: Golden Master v2.4.0 - Complete Transformation Matrix Edition
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -145,15 +145,26 @@ Les 5 Lois Universelles constituent le **Golden Master Prompt** - l'ensemble d'i
 - intense:  0.50 (Restauration Haute Fidélité - 50% pixels - MAX SÉCURITÉ)
 
 allowGeometryCorrection: FALSE
-allowStaging: FALSE
+allowStaging: FALSE (jamais d'objets/accessoires en Faithful)
 allowBackgroundReplace: FALSE (sauf si subCategory = "Background")
+```
+
+### 📊 MATRICE TRANSFORMATIONS FAITHFUL (v2.4.0)
+
+| Transformation | INTENSE | BALANCED | SUBTLE |
+|----------------|---------|----------|--------|
+| **Pose/Angle** | INTERDIT | INTERDIT | INTERDIT |
+| **Vêtements** | Changement OK, MÊME COULEUR | INTERDIT | INTERDIT |
+| **Coiffure** | Très visible, PAS de couleur | Assez visible, PAS de couleur | Légers ajustements |
+| **Maquillage** | Très visible, élégant | Visible, élégant | Subtil, élégant |
+| **Manucure** | Légère forme + couleur visible | Pas de forme, couleur légère | INTERDIT |
+| **Staging** | INTERDIT | INTERDIT | INTERDIT |
 
 ✅ AUTORISÉ: Lighting, Color, Sharpness, Texture optimization
-🚫 INTERDIT: "Transform clothing", "Correct posture", "Replace background"
+🚫 INTERDIT: Staging, Posture correction, Background replace
 
 ✅ Injection obligatoire dans coherentPrompt:
 "Strict biometric/structural fidelity. Do NOT change geometry/pose/shape."
-```
 
 **CREATIVE MODE** (Directeur Artistique):
 ```
@@ -167,45 +178,67 @@ allowBackgroundReplace: FALSE (sauf si subCategory = "Background")
 - intense:  0.85 (DÉVERROUILLAGE TOTAL - Staging + Geometry)
 
 allowGeometryCorrection: TRUE (intense only)
-allowStaging: TRUE (intense only)
+allowStaging: TRUE (all intensities with different limits)
 allowBackgroundReplace: TRUE
+```
 
-📐 POSE & VIEWING ANGLE RULES (v2.3.0):
-┌─────────────┬────────────────────────────────────────────────────┐
-│ INTENSE     │ TRÈS DIFFÉRENTS - Pose/angle dramatiquement       │
-│             │ modifiés autorisés (casual → power pose,          │
-│             │ eye-level → low angle)                             │
-├─────────────┼────────────────────────────────────────────────────┤
-│ BALANCED    │ MODÉRÉMENT DIFFÉRENTS - Ajustements subtils       │
-│             │ de pose et angle (repositionnement naturel,       │
-│             │ légère optimisation de perspective)                │
-├─────────────┼────────────────────────────────────────────────────┤
-│ SUBTLE      │ STRICTEMENT PRÉSERVÉS - AUCUN changement de       │
-│             │ pose ou d'angle. Seuls lighting/color/background  │
-│             │ peuvent changer.                                   │
-└─────────────┴────────────────────────────────────────────────────┘
+### 📊 MATRICE COMPLÈTE DES TRANSFORMATIONS (v2.4.0)
 
-✅ AUTORISÉ (Intense):
-- "REIMAGINE pose: dynamic, confident, magazine-worthy stance"
-- "TRANSFORM viewing angle for maximum impact (hero shot)"
-- "CORRECT slouched posture: straighten spine, shoulders back"
-- "REPLACE cluttered background with professional studio"
-- "ADD suggested contextual elements"
+| Transformation | INTENSE | BALANCED | SUBTLE |
+|----------------|---------|----------|--------|
+| **Pose/Angle** | TRÈS DIFFÉRENTS | MODÉRÉMENT DIFFÉRENTS | STRICTEMENT PRÉSERVÉS |
+| **Vêtements** | Changement total + nouvelles couleurs | Changement style, MÊME COULEUR | Subtil, même tenue |
+| **Coiffure** | Très osée + changement couleur OK | Grands changements + couleur OK | Visible, PAS de couleur |
+| **Maquillage** | Bold full-face, limite cosplay | Plutôt osé, coloré | Visible, esthétique |
+| **Manucure** | Forme + couleur (mains), couleur seule (pieds) | Forme + couleur | Couleur seulement |
+| **Staging Add** | Max 4 accessoires + 1 objet en main | 1 objet OU 2 accessoires | Max 1 item |
+| **Staging Remove** | OUI | OUI | OUI |
 
-✅ AUTORISÉ (Balanced):
-- "Optimize pose slightly for better composition (keep natural)"
-- "Subtle viewing angle refinement for flattering perspective"
-- "Apply professional color grading"
+### 👔 RÈGLES VÊTEMENTS (Creative)
 
-🔒 SUBTLE - INTERDIT:
-- ANY pose changes (even minor)
-- ANY viewing angle changes
-- Only: "Enhance lighting and color only - NO pose/angle modification"
+| Intensité | Règle |
+|-----------|-------|
+| **Intense** | Transformation complète selon recommandation Gemini. Nouvelles couleurs autorisées. |
+| **Balanced** | Changement de style autorisé, MAIS même couleur que l'original. |
+| **Subtle** | Améliorations très subtiles. Globalement même tenue préservée. |
+
+### 💇 RÈGLES COIFFURE (Creative)
+
+| Intensité | Règle |
+|-----------|-------|
+| **Intense** | Coiffures les plus délirantes. Changement de couleur possible. |
+| **Balanced** | Grands changements de style. Changement de couleur possible. |
+| **Subtle** | Changements assez visibles. PAS de changement de couleur. |
+
+### 💄 RÈGLES MAQUILLAGE (Creative)
+
+| Intensité | Règle |
+|-----------|-------|
+| **Intense** | Très osé full-face, limite cosplay, très coloré. Femmes: OBLIGATOIRE si absent. |
+| **Balanced** | Plutôt osé, bien coloré. Femmes: possible si absent et recommandé. |
+| **Subtle** | Visible, esthétique. Changement couleur ongles seulement. |
+
+### 🎭 RÈGLES STAGING (Creative - Objets/Accessoires)
+
+| Intensité | Ajout | Suppression |
+|-----------|-------|-------------|
+| **Intense** | Max 4 accessoires + 1 objet en main avec action cohérente | OUI, si recommandé |
+| **Balanced** | 1 objet OU 2 accessoires (PAS les deux) | OUI, si nécessaire |
+| **Subtle** | Max 1 item (1 objet OU 1 accessoire) | OUI |
+
+**Structure staging_suggestions:**
+```json
+{
+  "staging_suggestions": {
+    "add": ["accessoire1", "objet_en_main"],
+    "remove": ["element_genant"]
+  }
+}
+```
 
 ⚠️ TOUJOURS PRÉSERVER:
 - FACIAL IDENTITY: Ne pas changer forme du visage, structure osseuse
 - NATURAL MELANIN: Préserver teint authentique exactement
-```
 
 ---
 

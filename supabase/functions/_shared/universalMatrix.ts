@@ -98,9 +98,22 @@ export function getModeIntensityConfig(
           ...baseConfig,
           strength: 0.55,
           allowGeometryCorrection: false,
-          allowStaging: false,
+          allowStaging: true, // Staging autorisé mais limité (1 item max)
           allowBackgroundReplace: true,
-          philosophyInjection: baseConfig.philosophyInjection + "\n\nSUBTLE CREATIVE: Cosmetic improvements, glow authorized. Minor enhancements only."
+          philosophyInjection: baseConfig.philosophyInjection + `
+
+SUBTLE CREATIVE (Préservation maximale):
+- Cosmetic improvements, glow authorized
+- Minor enhancements only
+- Pose/angle: STRICTLY PRESERVED
+- Clothing: Very subtle improvements only, same outfit
+- Hairstyle: Visible improvements, NO color change
+- Makeup: Visible, aesthetic improvements
+
+🎭 STAGING (MINIMAL):
+- Maximum 1 single item (1 object OR 1 accessory)
+- Only if strongly recommended
+- Can remove distracting elements`
         };
 
       case 'balanced':
@@ -108,9 +121,22 @@ export function getModeIntensityConfig(
           ...baseConfig,
           strength: 0.65,
           allowGeometryCorrection: false,
-          allowStaging: false, // Pas de staging en balanced
+          allowStaging: true, // Staging autorisé avec limites modérées
           allowBackgroundReplace: true,
-          philosophyInjection: baseConfig.philosophyInjection + "\n\nBALANCED CREATIVE: Style upgrade, professional polish. Moderate transformations authorized."
+          philosophyInjection: baseConfig.philosophyInjection + `
+
+BALANCED CREATIVE (Changements modérés):
+- Style upgrade, professional polish
+- Moderate transformations authorized
+- Pose/angle: Moderately different (subtle adjustments)
+- Clothing: Style changes OK, SAME COLOR as original
+- Hairstyle: Significant changes, color change OK
+- Makeup: Rather bold, colorful
+
+🎭 STAGING (MODERATE):
+- 1 object in hands OR up to 2 accessories (NOT BOTH)
+- Can remove distracting elements
+- Only if context warrants it`
         };
 
       case 'intense':
@@ -118,16 +144,22 @@ export function getModeIntensityConfig(
           ...baseConfig,
           strength: 0.85,
           allowGeometryCorrection: true, // DÉVERROUILLAGE GÉOMÉTRIE
-          allowStaging: true, // DÉVERROUILLAGE STAGING
+          allowStaging: true, // DÉVERROUILLAGE STAGING COMPLET
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
 INTENSE CREATIVE (DÉVERROUILLAGE TOTAL):
+- Pose/angle: Dramatically different authorized
+- Clothing: Complete transformation, new colors
+- Hairstyle: Most daring styles, color changes OK
+- Makeup: Bold full-face, almost cosplay-level
+- For women: Makeup + manicure REQUIRED if absent
 
-🎭 STAGING AUTHORIZATION (Mise en scène):
-- Add suggested elements to the scene naturally (accessories, props, context elements)
-- Enhance scene composition with appropriate additions
-- Create professional staging that matches the context
+🎭 STAGING AUTHORIZATION (Full):
+- Add object in hands + coherent action
+- Add accessories (max 4 + 1 object per subject)
+- Remove distracting/unwanted elements
+- Create professional staging matching context
 
 🧍 GEOMETRY CORRECTION AUTHORIZATION:
 - Correct structure/pose to be professional and aesthetic

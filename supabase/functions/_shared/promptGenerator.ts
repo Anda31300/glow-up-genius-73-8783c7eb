@@ -33,7 +33,7 @@ export interface PromptContext {
   variantIndex?: number; // For variant-specific logic (e.g., variant 4 = close-up)
   renderMode?: 'faithful' | 'creative'; // For mode-specific logic
   detected_framing?: string; // 📸 ZOOM GUARD: Source image framing (from Gemini analysis)
-  staging_suggestions?: { add?: string[] }; // 🧠 SEMANTIC SUGGESTIONS: From Gemini abstract analysis
+  staging_suggestions?: { add?: string[]; remove?: string[] }; // 🧠 SEMANTIC SUGGESTIONS: From Gemini abstract analysis
 }
 
 /**
@@ -570,20 +570,43 @@ ${physicsBooster.vocabularyForbidden.map(v => `• ${v}`).join('\n')}
   sections.push(modeConfig.philosophyInjection);
 
   // 🎭 3D. STAGING SUGGESTIONS (if provided from Gemini semantic analysis)
-  if (modeConfig.allowStaging && staging_suggestions?.add && staging_suggestions.add.length > 0) {
-    sections.push(`🎭 STAGING AUTHORIZATION (Semantic Additions):
+  const hasAdditions = staging_suggestions?.add && staging_suggestions.add.length > 0;
+  const hasRemovals = staging_suggestions?.remove && staging_suggestions.remove.length > 0;
 
-The following elements have been identified as contextually appropriate additions:
-${staging_suggestions.add.map(item => `• ${item}`).join('\n')}
+  if (modeConfig.allowStaging && (hasAdditions || hasRemovals)) {
+    let stagingSection = `🎭 STAGING AUTHORIZATION (Semantic Modifications):\n`;
 
-INSTRUCTIONS:
+    // Handle REMOVALS
+    if (hasRemovals) {
+      stagingSection += `\n🗑️ ELEMENTS TO REMOVE (distracting/unwanted):
+${staging_suggestions.remove!.map(item => `• REMOVE: ${item}`).join('\n')}
+
+REMOVAL INSTRUCTIONS:
+- Remove these elements cleanly from the scene
+- Fill the removed areas naturally (inpainting)
+- Ensure seamless result without visible artifacts\n`;
+      console.log(`[PromptGenerator] 🗑️ Staging removals:`, staging_suggestions.remove);
+    }
+
+    // Handle ADDITIONS
+    if (hasAdditions) {
+      stagingSection += `\n✨ ELEMENTS TO ADD (contextually appropriate):
+${staging_suggestions.add!.map(item => `• ADD: ${item}`).join('\n')}
+
+ADDITION INSTRUCTIONS:
 - Add these elements naturally to the scene
 - Integrate seamlessly with existing composition
 - Ensure photorealistic quality (not CGI/fake)
-- Place logically based on context and physics`);
-    console.log(`[PromptGenerator] 🎭 Staging suggestions added:`, staging_suggestions.add);
-  } else if (staging_suggestions?.add && staging_suggestions.add.length > 0 && !modeConfig.allowStaging) {
-    console.log(`[PromptGenerator] ⚠️ Staging suggestions ignored (mode does not allow staging):`, staging_suggestions.add);
+- Place logically based on context and physics`;
+      console.log(`[PromptGenerator] 🎭 Staging additions:`, staging_suggestions.add);
+    }
+
+    sections.push(stagingSection);
+  } else if ((hasAdditions || hasRemovals) && !modeConfig.allowStaging) {
+    console.log(`[PromptGenerator] ⚠️ Staging suggestions ignored (mode does not allow staging):`, {
+      add: staging_suggestions?.add,
+      remove: staging_suggestions?.remove
+    });
   }
 
   // 📸 4. PORTRAIT SPECIALIZATION (Camera Framing + Context - Additive)
