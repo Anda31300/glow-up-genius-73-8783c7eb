@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.5.1 - Prompt Extraction + Duplicate Cleanup
+**Version**: Golden Master v2.5.2 - Mode Suffix Threshold Fix
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -297,6 +297,53 @@ if (!hasStrengthMultiplier) {
 - `analyze-image/index.ts`: -1200 lignes (prompt extrait)
 - Frontend: -770 lignes (fichiers dupliqués supprimés)
 - Maintenance simplifiée: Golden Master Prompt modifiable à un seul endroit
+
+---
+
+### 🐛 BUGFIX v2.5.2 - Mode Suffix Threshold Mismatch
+
+**Bug détecté**: Un prompt commençant par des instructions "INTENSE" se terminait par `⚖️ BALANCED ENHANCEMENT MODE`.
+
+**Cause racine**: Dans `aiClient.ts`, les seuils de `strengthMultiplier` ne correspondaient pas aux valeurs de `universalMatrix.ts`.
+
+**Seuils incorrects (AVANT)**:
+```typescript
+if (strengthMultiplier >= 1.3) → INTENSE    // ❌ Seuil trop haut
+else if (strengthMultiplier <= 0.8) → SUBTLE
+else → BALANCED
+```
+
+**Valeurs réelles de universalMatrix.ts**:
+| Mode × Intensité | Strength | Résultat avec anciens seuils |
+|------------------|----------|------------------------------|
+| CREATIVE Intense | 0.85 | ❌ BALANCED (0.8 < 0.85 < 1.3) |
+| CREATIVE Balanced | 0.65 | ✅ BALANCED |
+| CREATIVE Subtle | 0.55 | ✅ SUBTLE |
+| FAITHFUL Intense | 0.50 | ❌ SUBTLE (0.50 <= 0.8) |
+| FAITHFUL Balanced | 0.45 | ✅ SUBTLE |
+| FAITHFUL Subtle | 0.35 | ✅ SUBTLE |
+
+**Solution implémentée**: Utiliser le paramètre `mode` explicite au lieu des seuils `strengthMultiplier`.
+
+**Nouveau code (aiClient.ts)**:
+```typescript
+const explicitMode = options?.mode || 'balanced';
+
+// Support French variations: 'subtil' = subtle, 'fort' = intense
+if (explicitMode === 'intense' || explicitMode === 'fort') {
+  // Instructions INTENSE
+} else if (explicitMode === 'subtle' || explicitMode === 'subtil') {
+  // Instructions SUBTLE
+} else {
+  // Instructions BALANCED (default)
+}
+```
+
+**Fichier modifié**: `_shared/aiClient.ts` lignes 507-605
+- Remplacement des seuils par mode explicite
+- Ajout du support des variations françaises ('subtil', 'fort')
+- Mise à jour des negative prompts avec même logique
+- Amélioration des logs diagnostiques
 
 ---
 

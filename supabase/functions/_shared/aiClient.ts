@@ -504,15 +504,20 @@ export async function callNanoBananaImageGeneration(
       // Construction du payload selon la vraie API Nano Banana
       let finalPrompt = prompt;
 
-      // 🎯 CRITICAL FIX: Ultra-aggressive prompt reinforcement (Nano Banana has no strength parameter)
+      // 🎯 v2.5.2 CRITICAL FIX: Use explicit mode parameter instead of strengthMultiplier thresholds
+      // BUG FIX: Previous thresholds (>=1.3 for intense, <=0.8 for subtle) didn't match universalMatrix values
+      // universalMatrix: CREATIVE Intense=0.85, FAITHFUL Intense=0.50 → both fell into wrong buckets
       const strengthMultiplier = options?.strengthMultiplier || 1.0;
+      const explicitMode = options?.mode || 'balanced';
 
-      if (strengthMultiplier >= 1.3) {
+      // 🎯 GOLDEN RULE: Use explicit mode from caller, NOT derived from strengthMultiplier
+      // Support French variations: 'subtil' = subtle, 'fort' = intense
+      if (explicitMode === 'intense' || explicitMode === 'fort') {
         // INTENSE: Instructions ULTRA agressives
         finalPrompt = `${prompt}
 
 🔥🔥🔥 ULTRA-INTENSE TRANSFORMATION MANDATE 🔥🔥🔥
-CRITICAL: This is a ${(strengthMultiplier * 100).toFixed(0)}% INTENSITY transformation.
+CRITICAL: This is an INTENSE (${(strengthMultiplier * 100).toFixed(0)}% strength) transformation.
 
 MANDATORY REQUIREMENTS:
 1. Transform 70-90% of visual elements
@@ -534,30 +539,30 @@ IF BACKGROUND/ENVIRONMENT TRANSFORMATION REQUESTED:
 
 RESULT MUST: Look dramatically different and significantly improved.`;
 
-        console.log(`[aiClient] 🔥🔥🔥 ULTRA-INTENSE mode activated (${strengthMultiplier}x)`);
+        console.log(`[aiClient] 🔥🔥🔥 INTENSE mode activated (explicit mode=${explicitMode}, strength=${strengthMultiplier}x)`);
 
-      } else if (strengthMultiplier <= 0.8) {
+      } else if (explicitMode === 'subtle' || explicitMode === 'subtil') {
         // SUBTLE: Instructions de retenue
         finalPrompt = `${prompt}
 
-🌿 SUBTLE REFINEMENT MODE (${(strengthMultiplier * 100).toFixed(0)}% intensity)
+🌿 SUBTLE REFINEMENT MODE (${(strengthMultiplier * 100).toFixed(0)}% strength)
 - Make MINIMAL changes (10-20% transformation)
 - PRESERVE 85-90% of original appearance
 - Refinements should be BARELY noticeable
 - Natural preservation is priority`;
 
-        console.log(`[aiClient] 🍃 Subtle mode activated (${strengthMultiplier}x)`);
+        console.log(`[aiClient] 🍃 SUBTLE mode activated (explicit mode=${explicitMode}, strength=${strengthMultiplier}x)`);
 
       } else {
-        // BALANCED: Instructions modérées
+        // BALANCED: Instructions modérées (default fallback)
         finalPrompt = `${prompt}
 
-⚖️ BALANCED ENHANCEMENT MODE
+⚖️ BALANCED ENHANCEMENT MODE (${(strengthMultiplier * 100).toFixed(0)}% strength)
 - Make MODERATE, VISIBLE changes (40-60% transformation)
 - Clear improvements while maintaining recognizability
 - Noticeable but harmonious transformations`;
 
-        console.log(`[aiClient] ⚖️ Balanced mode activated (${strengthMultiplier}x)`);
+        console.log(`[aiClient] ⚖️ BALANCED mode activated (explicit mode=${explicitMode}, strength=${strengthMultiplier}x)`);
       }
 
       const input: any = {
@@ -590,11 +595,11 @@ RESULT MUST: Look dramatically different and significantly improved.`;
         "orange skin tone shift", "oversaturated colors", "vibrance filter abuse"
       ];
 
-      // Add mode-specific negative prompts
-      if (strengthMultiplier > 1.2) {
+      // Add mode-specific negative prompts (using explicitMode, NOT strengthMultiplier thresholds)
+      if (explicitMode === 'intense' || explicitMode === 'fort') {
         // INTENSE mode: avoid subtlety
         negativePromptParts.push("subtle", "minimal", "barely noticeable", "conservative", "weak changes");
-      } else if (strengthMultiplier < 0.9) {
+      } else if (explicitMode === 'subtle' || explicitMode === 'subtil') {
         // SUBTLE mode: avoid overdoing
         negativePromptParts.push("dramatic", "obvious", "artificial", "over-processed", "extreme changes");
       }
@@ -633,7 +638,7 @@ RESULT MUST: Look dramatically different and significantly improved.`;
 
         console.log(`[aiClient] 🔍 DIAGNOSTIC - Nano Banana payload:`, {
           promptLength: finalPrompt.length,
-          intensityLevel: strengthMultiplier > 1.2 ? 'INTENSE' : strengthMultiplier < 0.9 ? 'SUBTLE' : 'BALANCED',
+          explicitMode: explicitMode.toUpperCase(),
           strengthMultiplier: strengthMultiplier,
           hasNegativePrompt: !!input.negative_prompt,
           promptPreview: finalPrompt.substring(0, 300) + '...'
