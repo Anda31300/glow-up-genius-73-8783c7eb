@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.4.1 - Staging Passthrough Fix
+**Version**: Golden Master v2.4.2 - Focus-Based Conditional Rules
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -178,16 +178,24 @@ allowStaging: FALSE (jamais d'objets/accessoires en Faithful)
 allowBackgroundReplace: FALSE (sauf si subCategory = "Background")
 ```
 
-### 📊 MATRICE TRANSFORMATIONS FAITHFUL (v2.4.0)
+### ⚠️ RÈGLES CONDITIONNELLES (v2.4.2)
 
-| Transformation | INTENSE | BALANCED | SUBTLE |
-|----------------|---------|----------|--------|
-| **Pose/Angle** | INTERDIT | INTERDIT | INTERDIT |
-| **Vêtements** | Changement OK, MÊME COULEUR | INTERDIT | INTERDIT |
-| **Coiffure** | Très visible, PAS de couleur | Assez visible, PAS de couleur | Légers ajustements |
-| **Maquillage** | Très visible, élégant | Visible, élégant | Subtil, élégant |
-| **Manucure** | Légère forme + couleur visible | Pas de forme, couleur légère | INTERDIT |
-| **Staging** | INTERDIT | INTERDIT | INTERDIT |
+**PRINCIPE CRITIQUE**: Les règles de coiffure et maquillage sont **CONDITIONNELLES** au focus choisi par l'utilisateur.
+
+```
+💇 COIFFURE: Changements UNIQUEMENT si focus = "Coiffure" ou "Hairstyle"
+💄 MAQUILLAGE: UNIQUEMENT pour les FEMMES (détection genre obligatoire)
+```
+
+### 📊 MATRICE TRANSFORMATIONS FAITHFUL (v2.4.2)
+
+| Transformation | INTENSE | BALANCED | SUBTLE | Condition |
+|----------------|---------|----------|--------|-----------|
+| **Pose/Angle** | INTERDIT | INTERDIT | INTERDIT | - |
+| **Vêtements** | Changement OK, MÊME COULEUR | INTERDIT | INTERDIT | - |
+| **Coiffure** | Très visible, PAS de couleur | Assez visible, PAS de couleur | Légers ajustements | ⚠️ SEULEMENT si focus=Coiffure |
+| **Maquillage** | Très visible, élégant + manucure légère | Visible, élégant + couleur légère | Subtil, pas de manucure | ⚠️ SEULEMENT si focus=Maquillage ET FEMME |
+| **Staging** | INTERDIT | INTERDIT | INTERDIT | - |
 
 ✅ AUTORISÉ: Lighting, Color, Sharpness, Texture optimization
 🚫 INTERDIT: Staging, Posture correction, Background replace
@@ -211,19 +219,19 @@ allowStaging: TRUE (all intensities with different limits)
 allowBackgroundReplace: TRUE
 ```
 
-### 📊 MATRICE COMPLÈTE DES TRANSFORMATIONS (v2.4.0)
+### 📊 MATRICE COMPLÈTE DES TRANSFORMATIONS CREATIVE (v2.4.2)
 
-| Transformation | INTENSE | BALANCED | SUBTLE |
-|----------------|---------|----------|--------|
-| **Pose/Angle** | TRÈS DIFFÉRENTS | MODÉRÉMENT DIFFÉRENTS | STRICTEMENT PRÉSERVÉS |
-| **Vêtements** | Changement total + nouvelles couleurs | Changement style, MÊME COULEUR | Subtil, même tenue |
-| **Coiffure** | Très osée + changement couleur OK | Grands changements + couleur OK | Visible, PAS de couleur |
-| **Maquillage** | Bold full-face, limite cosplay | Plutôt osé, coloré | Visible, esthétique |
-| **Manucure** | Forme + couleur (mains), couleur seule (pieds) | Forme + couleur | Couleur seulement |
-| **Staging Add** | Max 4 accessoires + 1 objet en main | 1 objet OU 2 accessoires | Max 1 item |
-| **Staging Remove** | OUI | OUI | OUI |
+| Transformation | INTENSE | BALANCED | SUBTLE | Condition |
+|----------------|---------|----------|--------|-----------|
+| **Pose/Angle** | TRÈS DIFFÉRENTS | MODÉRÉMENT DIFFÉRENTS | STRICTEMENT PRÉSERVÉS | Toujours |
+| **Vêtements** | Changement total + nouvelles couleurs | Changement style, MÊME COULEUR | Subtil, même tenue | Toujours |
+| **Coiffure** | Très osée + couleur OK | Grands changements + couleur OK | Visible, PAS de couleur | ⚠️ SEULEMENT si focus=Coiffure |
+| **Maquillage (focus)** | Bold cosplay + manucure forme+couleur | Osé coloré + manucure | Visible + couleur ongles | ⚠️ SEULEMENT si focus=Maquillage ET FEMME |
+| **Maquillage (général)** | OBLIGATOIRE si absent (femmes) | Possible si absent (femmes) | Non applicable | ⚠️ FEMMES UNIQUEMENT |
+| **Staging Add** | Max 4 accessoires + 1 objet | 1 objet OU 2 accessoires (pas les deux) | Max 1 item | Si recommandé, pas systématique |
+| **Staging Remove** | OUI | OUI | OUI | Si gênant |
 
-### 👔 RÈGLES VÊTEMENTS (Creative)
+### 👔 RÈGLES VÊTEMENTS (Creative - Toujours applicable)
 
 | Intensité | Règle |
 |-----------|-------|
@@ -231,7 +239,7 @@ allowBackgroundReplace: TRUE
 | **Balanced** | Changement de style autorisé, MAIS même couleur que l'original. |
 | **Subtle** | Améliorations très subtiles. Globalement même tenue préservée. |
 
-### 💇 RÈGLES COIFFURE (Creative)
+### 💇 RÈGLES COIFFURE (Creative - ⚠️ SEULEMENT si focus = Coiffure/Hairstyle)
 
 | Intensité | Règle |
 |-----------|-------|
@@ -239,13 +247,27 @@ allowBackgroundReplace: TRUE
 | **Balanced** | Grands changements de style. Changement de couleur possible. |
 | **Subtle** | Changements assez visibles. PAS de changement de couleur. |
 
-### 💄 RÈGLES MAQUILLAGE (Creative)
+**Si focus ≠ Coiffure** : NE PAS changer la coiffure du tout. Préserver l'original exactement.
+
+### 💄 RÈGLES MAQUILLAGE (Creative - ⚠️ FEMMES UNIQUEMENT)
+
+**CAS 1: Focus = Maquillage/Makeup (FEMMES UNIQUEMENT)**
 
 | Intensité | Règle |
 |-----------|-------|
-| **Intense** | Très osé full-face, limite cosplay, très coloré. Femmes: OBLIGATOIRE si absent. |
-| **Balanced** | Plutôt osé, bien coloré. Femmes: possible si absent et recommandé. |
-| **Subtle** | Visible, esthétique. Changement couleur ongles seulement. |
+| **Intense** | Très osé full-face, limite cosplay, très coloré. Manucure forme+couleur (mains), couleur seule (pieds, taille inchangée). |
+| **Balanced** | Plutôt osé, bien coloré. Manucure forme+couleur si ongles visibles. |
+| **Subtle** | Visible, esthétique. Changement couleur ongles seulement (si visibles). |
+
+**CAS 2: Mode Créatif général (pas focus Maquillage) - FEMMES UNIQUEMENT**
+
+| Intensité | Règle |
+|-----------|-------|
+| **Intense** | OBLIGATOIRE si pas de maquillage visible : ajouter maquillage élégant visible + manucure avec couleur. |
+| **Balanced** | POSSIBLE si pas de maquillage ET Gemini le recommande : maquillage subtil élégant + légère couleur ongles. |
+| **Subtle** | Non applicable - ne pas ajouter de maquillage. |
+
+**🚫 HOMMES** : JAMAIS de maquillage ni de manucure, quel que soit le mode ou l'intensité.
 
 ### 🎭 RÈGLES STAGING (Creative - Objets/Accessoires)
 
