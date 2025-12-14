@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.5.1 - Body Imagination Rule for Framing Extension
+**Version**: Golden Master v2.5.1 - Prompt Extraction + Duplicate Cleanup
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -245,9 +245,64 @@ generateWeddingPrompt(intensityMode, imageContext, category, framingType)
 
 ---
 
+### 🔧 REFACTOR v2.5.1 - Golden Master Prompt Extraction + Duplicate Cleanup
+
+**Objectif**: Extraction du Golden Master Prompt (~1200 lignes) vers un module dédié et nettoyage des duplications frontend/backend.
+
+**Nouveau fichier créé**:
+
+| Fichier | Lignes | Description |
+|---------|--------|-------------|
+| `_shared/goldenMasterPrompt.ts` | ~1250 | Module centralisé contenant les 5 Lois Universelles |
+
+**Fonction exportée**:
+```typescript
+export function buildGoldenMasterPrompt(params: {
+  renderMode: 'faithful' | 'creative';
+  mode: string;
+  subCategory?: string;
+  derivatives?: string;
+  userLanguage?: string;
+  weights?: { preservation: number; aesthetic: number; technical: number; theme: number };
+  category?: string;
+}): string
+```
+
+**Fichiers supprimés** (duplications frontend):
+
+| Fichier Frontend (supprimé) | Équivalent Backend (conservé) |
+|-----------------------------|-------------------------------|
+| `src/lib/intensityMatrix.ts` | `_shared/universalMatrix.ts` |
+| `src/lib/promptGenerator.ts` | `_shared/promptGenerator.ts` |
+
+**Migration IntensityParameters**:
+- Interface `IntensityParameters` déplacée vers `src/lib/alchemyTypes.ts`
+- Consolidation des types alchimiques en un seul fichier
+
+**Nettoyage corsHeaders**:
+- Export `corsHeaders` supprimé de `aiClient.ts`
+- Utiliser `getCorsHeaders()` de `_shared/corsHeaders.ts` à la place
+
+**Guard strength_multiplier ajouté** (`enhance-image/index.ts`):
+```typescript
+if (!hasStrengthMultiplier) {
+  // 🛡️ GUARD: Recalculate strength_multiplier from universalMatrix when missing
+  const modeConfig = getModeIntensityConfig(renderMode, intensityMode, subCategory);
+  strengthMultiplier = modeConfig.strength;
+  console.log(`[Variant ${variantIndex}] 🛡️ GUARD ACTIVATED: Recalculated strength_multiplier`);
+}
+```
+
+**Impact**:
+- `analyze-image/index.ts`: -1200 lignes (prompt extrait)
+- Frontend: -770 lignes (fichiers dupliqués supprimés)
+- Maintenance simplifiée: Golden Master Prompt modifiable à un seul endroit
+
+---
+
 ## ⚖️ LES 5 LOIS UNIVERSELLES DU RÉALISME (v2.1.0)
 
-**Localisation**: `supabase/functions/analyze-image/index.ts` (lignes 854-1050)
+**Localisation**: `supabase/functions/_shared/goldenMasterPrompt.ts` (module dédié ~1250 lignes)
 
 Les 5 Lois Universelles constituent le **Golden Master Prompt** - l'ensemble d'instructions qui gouverne le comportement de Gemini. Ces lois sont injectées dans Gemini via le paramètre `customSystemPrompt` de `callGeminiVisionForAnalysis()`.
 
@@ -542,17 +597,43 @@ Preserve natural melanin distribution, facial identity exactly."
 
 ---
 
-## 🔌 GOLDEN MASTER PROMPT INJECTION (v2.1.0)
+## 🔌 GOLDEN MASTER PROMPT INJECTION (v2.5.1)
 
 ### Architecture d'Injection de Dépendance
 
-**Problème résolu**: Le Golden Master Prompt (5 Lois) était construit dans `analyze-image` mais n'était JAMAIS envoyé à Gemini car `aiClient.ts` utilisait son propre prompt par défaut.
+**Problème résolu**: Le Golden Master Prompt (5 Lois) était initialement construit dans `analyze-image` mais n'était JAMAIS envoyé à Gemini car `aiClient.ts` utilisait son propre prompt par défaut.
 
-**Solution implémentée**: Injection de Dépendance via paramètre optionnel.
+**Solution v2.1.0**: Injection de Dépendance via paramètre optionnel.
 
-### Modification de `_shared/aiClient.ts`
+**Refactoring v2.5.1**: Extraction du prompt vers module dédié `_shared/goldenMasterPrompt.ts`.
 
-**Signature mise à jour** (ligne 229-237):
+### Module `_shared/goldenMasterPrompt.ts` (v2.5.1)
+
+**Fonction principale**:
+```typescript
+import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
+
+const prompt = buildGoldenMasterPrompt({
+  renderMode,        // 'faithful' | 'creative'
+  mode,              // enhancementMode string
+  subCategory,       // focus spécifique (coiffure, maquillage, etc.)
+  derivatives,       // contexte dérivé (LinkedIn, Dating, etc.)
+  userLanguage,      // 'fr' | 'en'
+  weights,           // { preservation, aesthetic, technical, theme }
+  category           // catégorie principale
+});
+```
+
+**Contenu du module** (~1250 lignes):
+- Section 1: Identity & Mission
+- Section 2: The 5 Universal Laws
+- Section 3: Mode × Intensity Decision Matrix
+- Section 4: Category-Specific Laws
+- Section 5: Technical Diagnostics
+- Section 6: Output Format (JSON)
+
+### Signature `_shared/aiClient.ts`
+
 ```typescript
 export async function callGeminiVisionForAnalysis(
   imageBase64: string,
@@ -565,45 +646,23 @@ export async function callGeminiVisionForAnalysis(
 ): Promise<string>
 ```
 
-**Logique interne** (ligne 332-341):
-```typescript
-// 🧠 GOLDEN MASTER: Use custom system prompt if provided, otherwise fallback to default
-const systemInstruction = customSystemPrompt || `You are an expert image quality assessor...`;
-
-// 🧠 GOLDEN MASTER: If custom system prompt provided, use minimal user prompt
-const userPrompt = customSystemPrompt
-  ? `Analyze this ${category}/${subCategory} image.${derivativeContext ? ` Context: ${derivativeContext}` : ''}`
-  : `Analyze this ${category}/${subCategory} image and provide:...`;
-```
-
 ### Connexion dans `analyze-image/index.ts`
 
-**Construction du Golden Master Prompt** (ligne 854):
+**Appel avec module extrait** (v2.5.1):
 ```typescript
-const prompt = `══════════════════════════════════════════════════════════════════════════════
-🎯 1. YOUR IDENTITY & MISSION
-══════════════════════════════════════════════════════════════════════════════
+import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
 
-You are "GLOW UP GENIUS", the world's most advanced AI Art Director.
+// 🧠 GOLDEN MASTER v2.5.1: Build prompt using extracted module
+const prompt = buildGoldenMasterPrompt({
+  renderMode,
+  mode,
+  subCategory,
+  derivatives,
+  userLanguage,
+  weights,
+  category
+});
 
-Your mission: Analyze an image and generate ${recipeComplexity} transformation recipes
-that strictly follow the **5 UNIVERSAL LAWS OF REALISM**.
-
-══════════════════════════════════════════════════════════════════════════════
-⚖️ 2. THE 5 UNIVERSAL LAWS (Your Rulebook - Apply in coherentPrompt)
-══════════════════════════════════════════════════════════════════════════════
-
-🌍 **LAW 1: THE LAW OF SPACE**...
-🧬 **LAW 2: THE LAW OF MATTER**...
-⚡ **LAW 3: THE LAW OF INTENSITY**...
-👥 **LAW 4: THE LAW OF GROUP**...
-📡 **LAW 5: THE LAW OF TRUTH**...
-`;
-```
-
-**Appel avec injection** (ligne 1491-1499):
-```typescript
-const { callGeminiVisionForAnalysis } = await import('../_shared/aiClient.ts');
 const aiResponseText = await callGeminiVisionForAnalysis(
   imageBase64,
   category,
