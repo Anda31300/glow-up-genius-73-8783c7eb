@@ -1,9 +1,9 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.2.0 - Visual Zoom Edition
+**Version**: Golden Master v2.2.0 - Stability Edition
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready (Visual Zoom + Injection de Dépendance Active)
+**Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
@@ -533,69 +533,6 @@ console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
 - ⚠️ Strength caps are ABSOLUTE (Math.min enforces, not suggests)
 - ⚠️ Negative prompts from multiple sources are merged (deduplicated)
 - ⚠️ SSE events MUST include full strategy object (no field renaming)
-
----
-
-### 1.2.1 ZOOM VISUEL: Lightbox Interactive 🆕 v2.2.0
-
-**Localisation**: `src/components/VariantCarousel.tsx`
-
-**Responsabilités**:
-1. **Zoom Visuel Instantané** (CSS Transform):
-   - Niveaux de zoom: x1, x2, x4, x8 (max)
-   - Transition fluide entre niveaux
-   - Aucun appel API, aucune latence
-
-2. **Pan/Drag Interactif**:
-   - Glisser pour déplacer l'image quand zoomée
-   - Support souris + tactile mobile
-   - Curseur `grab` / `grabbing` pour feedback visuel
-   - Reset position au dézoom
-
-3. **Architecture UX**:
-   ```
-   User hover variant → See x2/x4 buttons (top-left)
-       ↓
-   Click x2 → Open lightbox instantly at zoom x2
-       ↓
-   In lightbox: zoom in/out + drag to pan + download
-       ↓
-   Click outside or ✕ → Close lightbox
-   ```
-
-**Frontend Implementation** (VariantCarousel):
-```typescript
-// State management
-const [zoomLevel, setZoomLevel] = useState(1);        // 1, 2, 4, 8
-const [panPosition, setPanPosition] = useState({ x: 0, y: 0 });
-const [isDragging, setIsDragging] = useState(false);
-
-// CSS Transform zoom (instant, no API)
-<img
-  style={{
-    transform: `scale(${zoomLevel}) translate(${panPosition.x / zoomLevel}px, ${panPosition.y / zoomLevel}px)`,
-    transition: isDragging ? 'none' : 'transform 0.2s ease-out'
-  }}
-/>
-
-// Drag handlers
-onMouseDown → setIsDragging(true) + save start position
-onMouseMove → update panPosition if dragging
-onMouseUp → setIsDragging(false)
-```
-
-**Controls UI**:
-```
-┌─────────────────────────────────────────────────┐
-│  [-]  [x1] [x2] [x4]  [+]  │  [📥 Télécharger]  │
-└─────────────────────────────────────────────────┘
-```
-
-**Critical Rules**:
-- ⚠️ Zoom = CSS transform UNIQUEMENT (pas d'upscale API)
-- ⚠️ Pan désactivé à zoom x1 (reset automatique de position)
-- ⚠️ Touch events pour mobile (touchstart, touchmove, touchend)
-- ⚠️ Téléchargement = image originale (pas de processing)
 
 ---
 
@@ -1906,12 +1843,6 @@ Fix:
 │ │ 3. User Selects Best Variant                                        │   │
 │ │    ↓                                                                 │   │
 │ │ 4. Store selected_recipe in DB (for N+1 iteration)                  │   │
-│ │    ↓                                                                 │   │
-│ │ 5. 🆕 VISUAL ZOOM FLOW (VariantCarousel):                            │   │
-│ │    - User hovers variant → x2/x4 buttons appear                     │   │
-│ │    - Click x2/x4 → Open lightbox instantly at chosen zoom           │   │
-│ │    - Drag to pan when zoomed, download original image               │   │
-│ │    - Pure CSS transform (no API calls)                              │   │
 │ └─────────────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────────────┘
 
@@ -1968,8 +1899,6 @@ Fix:
 
 **Data Passthrough**: Principe architectural où chaque couche préserve intégrité des données précédentes. Zéro fallback, zéro invention.
 
-**Visual Zoom** 🆕 v2.2.0: Fonctionnalité permettant aux utilisateurs d'examiner les variantes générées avec un zoom visuel x1/x2/x4/x8. Utilise CSS transform (pas d'API). Supporte pan/drag pour déplacer l'image zoomée.
-
 **Strategy Normalization** 🆕 v2.2.0: Layer de mapping qui convertit les propriétés variables du backend (name/title/strategyName) vers le format standard frontend (label/description/aspect).
 
 **Null-Safety Pattern** 🆕 v2.2.0: Ensemble de techniques défensives (optional chaining, early return guards, default values) pour éviter les crashs "page blanche" sur propriétés undefined.
@@ -2012,14 +1941,12 @@ Fix:
 - ✅ Extensibilité (architecture modulaire, vocabulaire centralisé)
 - ✅ **NEW v2.1.0**: 5 Lois Universelles injectées via customSystemPrompt
 - ✅ **NEW v2.1.0**: Smart-Rescue Pattern pour récupération d'intelligence Gemini
-- ✅ **NEW v2.2.0**: Visual Zoom avec Lightbox interactive (x1/x2/x4/x8)
 - ✅ **NEW v2.2.0**: Null-Safety Patterns (protection contre page blanche)
 - ✅ **NEW v2.2.0**: Strategy Normalization Layer (backend → frontend mapping)
 
 **Single Sources of Truth**:
 - **5 Universal Laws**: `analyze-image/index.ts` ligne 854-1050 (Golden Master Prompt)
 - **Prompt Injection**: `aiClient.ts` paramètre `customSystemPrompt` ligne 236
-- **Visual Zoom**: `VariantCarousel.tsx` (CSS transform + pan/drag)
 - **Strategy Normalization**: `Upload.tsx` ligne 379-392
 - Strength Multiplier: `universalMatrix.ts` getModeIntensityConfig()
 - Zoom Guard Logic: `promptGenerator.ts` calculateZoomRisk()
@@ -2068,12 +1995,12 @@ Ce document sert de **Context Loader** pour toute future session. En le lisant, 
 
 ---
 
-**Version**: 2.2.0 (Visual Zoom Edition)
+**Version**: 2.2.0 (Stability Edition)
 **Auteur**: Claude Code (Opus 4.5)
 **Date**: 2025-12-14
 **Changelog**:
-- v2.2.0: Visual Zoom Lightbox (x1/x2/x4/x8 + pan/drag), Null-Safety Patterns, Strategy Normalization Layer
+- v2.2.0: Null-Safety Patterns, Strategy Normalization Layer
 - v2.1.0: Ajout des 5 Lois Universelles, Injection de Dépendance, Smart-Rescue Pattern
 - v2.0.0: Universal Matrix Consolidation
 - v1.0.0: Initial Production Release
-**Statut**: ✅ Production-Ready (Visual Zoom + Injection Active)
+**Statut**: ✅ Production-Ready (Injection Active)
