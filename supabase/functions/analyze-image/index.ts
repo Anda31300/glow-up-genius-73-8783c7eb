@@ -912,6 +912,25 @@ CRITICAL RULE: Adapt texture density to viewing distance.
 ✅ INJECT: "High optical resolution", "Sharp edges", "Global contrast", "Structural clarity"
 ❌ FORBIDDEN: "Pores" (would be noise), "Fine skin texture" (too far), "Subsurface scattering detail" (invisible)
 
+🔮 **BODY IMAGINATION RULE (Framing Extension - Universal):**
+When the user's desired framing/subcategory EXTENDS BEYOND the original detected_framing:
+- Example: User wants "Full Body/Corps entier" but detected_framing is "CLOSEUP" or "MEDIUM_SHOT"
+- Example: User wants "Outfit/Tenue" but only face is visible in source
+
+✅ MANDATORY FOR HUMAN SUBJECTS:
+- Analyze visible facial features (face shape, bone structure, neck width)
+- Analyze visible upper body (shoulder width, chest proportion if visible)
+- INFER probable body type: slim, average, athletic, curvy, plus-size
+- Include body type inference in coherentPrompt for anatomically consistent extension
+- Write: "Based on visible features (face shape, shoulder width), infer [body type] body proportions for anatomically consistent full-body extension"
+
+⚠️ IMPORTANT:
+- This applies to ALL categories with human subjects
+- This applies to ALL modes (FAITHFUL & CREATIVE)
+- This applies to ALL intensities (Subtle, Balanced, Intense)
+- Goal: Optimal precision when extending framing beyond source image boundaries
+- The inference may not be perfect, but providing body type guidance significantly improves generation quality
+
 
 🧬 **LAW 2: THE LAW OF MATTER (Organic Physics - NO Marketing Buzzwords)**
 

@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.5.0 - Gender & Age Detection + Group Rules + Expanded Derivatives
+**Version**: Golden Master v2.5.1 - Body Imagination Rule for Framing Extension
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -251,6 +251,15 @@ generateWeddingPrompt(intensityMode, imageContext, category, framingType)
 
 Les 5 Lois Universelles constituent le **Golden Master Prompt** - l'ensemble d'instructions qui gouverne le comportement de Gemini. Ces lois sont injectées dans Gemini via le paramètre `customSystemPrompt` de `callGeminiVisionForAnalysis()`.
 
+**📋 STRUCTURE DES RÈGLES (Général vs Spécifique)**:
+
+| Type | Lois | Portée | Exemples |
+|------|------|--------|----------|
+| **RÈGLES GÉNÉRALES** | LOI 1 (Space), LOI 2 (Matter), LOI 3 (Intensity) | Toutes catégories, tous modes, toutes intensités | Zoom Guard, Physics Vocabulary, Mode × Intensity Matrix, Body Imagination Rule |
+| **RÈGLES CATÉGORIELLES** | LOI 4a-d | Catégorie spécifique uniquement | Portrait rules (4a), Pet rules (4b), Product rules (4c), Food rules (4d) |
+
+⚠️ **Règle d'or**: Les règles générales s'appliquent **TOUJOURS** en premier, puis les règles catégorielles s'ajoutent si la catégorie correspond.
+
 ### 🌍 LOI 1: THE LAW OF SPACE (Zoom Guard - Distance Physics)
 
 **Principe**: Adapter la densité de texture à la distance de visualisation.
@@ -269,6 +278,35 @@ Les 5 Lois Universelles constituent le **Golden Master Prompt** - l'ensemble d'i
 | CLOSEUP/EXTREME_CLOSEUP | "High-frequency skin texture (pores, dermal micro-relief)", "Subsurface scattering (SSS)", "Vellus hair preservation", "Zone-specific pore variance" | "Smooth skin", "Perfect surface", "Flawless", "Airbrushed" |
 | MEDIUM_SHOT | "Natural detail preservation", "Optical clarity", "Material-correct light response" | Extreme macro detail |
 | FULL_BODY/LONG_SHOT | "High optical resolution", "Sharp edges", "Global contrast", "Structural clarity" | "Pores", "Fine skin texture", "Subsurface scattering detail" |
+
+#### 🔮 BODY IMAGINATION RULE (Framing Extension - Universal)
+
+**Principe**: Quand le framing souhaité par l'utilisateur **DÉPASSE** le framing détecté de l'image source, Gemini doit inférer la morphologie du sujet.
+
+**Cas d'application**:
+- Utilisateur veut "Full Body/Corps entier" mais `detected_framing` = "CLOSEUP" ou "MEDIUM_SHOT"
+- Utilisateur veut "Outfit/Tenue" mais seul le visage est visible dans la source
+
+**Règles d'Inférence pour Sujets Humains**:
+1. Analyser les traits faciaux visibles (forme du visage, structure osseuse, largeur du cou)
+2. Analyser le haut du corps si visible (largeur des épaules, proportion du buste)
+3. Inférer le type de corps probable: slim, average, athletic, curvy, plus-size
+4. Inclure cette inférence dans le `coherentPrompt` pour une extension anatomiquement cohérente
+
+**Format d'Injection**:
+```
+"Based on visible features (face shape, shoulder width), infer [body type] body proportions for anatomically consistent full-body extension"
+```
+
+**Portée Universelle**:
+| Critère | Application |
+|---------|-------------|
+| Catégories | TOUTES les catégories avec sujets humains |
+| Modes | FAITHFUL et CREATIVE |
+| Intensités | Subtle, Balanced, Intense |
+| Objectif | Précision optimale lors de l'extension du framing |
+
+⚠️ **Note**: L'inférence n'est pas infaillible, mais fournir des indications de morphologie améliore significativement la qualité de génération.
 
 ---
 
