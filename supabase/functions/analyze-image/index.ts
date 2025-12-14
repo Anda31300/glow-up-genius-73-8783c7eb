@@ -971,8 +971,10 @@ ${renderMode === 'faithful' ? `╔═══════════════�
 - Texture: Preserve biological/material texture (no smoothing)
 
 ${(() => {
-  const isHairFocus = subCategory?.toLowerCase().includes('coiffure') || subCategory?.toLowerCase().includes('hair');
-  const isMakeupFocus = subCategory?.toLowerCase().includes('maquillage') || subCategory?.toLowerCase().includes('makeup');
+  // Pattern aligned with promptGenerator.ts (uses 'coiff' prefix for flexibility)
+  const sub = (subCategory || '').toLowerCase();
+  const isHairFocus = sub.includes('coiff') || sub.includes('hair');
+  const isMakeupFocus = sub.includes('maquillage') || sub.includes('makeup');
 
   let rules = '';
 
@@ -1084,8 +1086,10 @@ IF FEMALE DETECTED:
 - allowBackgroundReplace: TRUE
 
 ${(() => {
-  const isHairFocus = subCategory?.toLowerCase().includes('coiffure') || subCategory?.toLowerCase().includes('hair');
-  const isMakeupFocus = subCategory?.toLowerCase().includes('maquillage') || subCategory?.toLowerCase().includes('makeup');
+  // Pattern aligned with promptGenerator.ts (uses 'coiff' prefix for flexibility)
+  const sub = (subCategory || '').toLowerCase();
+  const isHairFocus = sub.includes('coiff') || sub.includes('hair');
+  const isMakeupFocus = sub.includes('maquillage') || sub.includes('makeup');
 
   let rules = '';
 
@@ -1694,7 +1698,7 @@ ${(() => {
   * description MUST mention: "cadrage serré pour détails makeup" or "close framing for makeup details"
   * Recipes focus on: face close-up, makeup colors, eye/lip definition
   * FORBIDDEN: Body, outfit, background focus`;
-  } else if (sub.includes('hairstyle') || sub.includes('coiffure')) {
+  } else if (sub.includes('hairstyle') || sub.includes('coiff')) {
     return `- "Hairstyle/Coiffure" → 🚨 FRAMING CONSTRAINT 🚨
   * technical_focus MUST include "composition" as SECONDARY
   * description MUST mention: "cadrage tête et épaules" or "head and shoulders framing"

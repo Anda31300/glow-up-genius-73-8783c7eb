@@ -102,7 +102,7 @@ export function calculateZoomRisk(
   // Detect target zoom level
   const isTargetFace = target.includes('visage') || target.includes('face') ||
                        target.includes('maquillage') || target.includes('makeup') ||
-                       target.includes('coiffure') || target.includes('hair');
+                       target.includes('coiff') || target.includes('hair');
   const isTargetUpperBody = (target.includes('haut') && target.includes('corps')) ||
                             (target.includes('upper') && target.includes('body')) ||
                             target.includes('tenue') || target.includes('outfit');
