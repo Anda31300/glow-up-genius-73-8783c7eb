@@ -579,26 +579,39 @@ RESULT MUST: Show the same skin tone as the original image, with improved lighti
               }
 
               // 🎯 PRIORITY #2: CHECK FRAMING CONSTRAINTS (must be SECOND, after skin tone)
+              // 🔧 FIX v2.4.1: Use getCompositionRules() for DYNAMIC mode-aware rules instead of static compositionRules
               let framingConstraintText = '';
+              const currentModeForFraming = enhancementMode || 'balanced';
+              const currentRenderModeForFraming = renderMode === 'creative' ? 'creative' : 'faithful';
+
               if (subCategory) {
                 try {
                   const framingConstraint = getFramingConstraint(subCategory);
 
                   if (framingConstraint && framingConstraint.type !== 'none') {
-                    console.log(`[Variant ${variantIndex}] 🎯 PRIORITY: Applying FRAMING constraint FIRST for subcategory "${subCategory}": ${framingConstraint.type}`);
+                    // 🔧 FIX: Get DYNAMIC composition rules based on mode × intensity
+                    const dynamicCompositionRules = getCompositionRules(
+                      framingConstraint,
+                      currentRenderModeForFraming,
+                      currentModeForFraming as 'subtle' | 'balanced' | 'intense'
+                    );
 
-                    framingConstraintText = `🚨 ABSOLUTE PRIORITY - FRAMING CONSTRAINT (subcategory: "${subCategory}") 🚨
-${framingConstraint.compositionRules}
+                    console.log(`[Variant ${variantIndex}] 🎯 FRAMING: ${subCategory} (${framingConstraint.type}) - ${currentRenderModeForFraming}/${currentModeForFraming}`);
 
-⚠️ CRITICAL RULES:
-- This framing constraint is MANDATORY and OVERRIDES all other instructions
-- NO transformation should violate this framing rule
-- Apply ALL enhancements WITHIN this framing constraint only
-- If intensity/rendering conflicts with framing, FRAMING WINS
-- Composition boundaries are NON-NEGOTIABLE
+                    // 🔧 FIX: Only apply strict "FRAMING WINS" for non-pose-related constraints
+                    // In Creative mode, LAW 3 transformations (pose, angle, clothing) take precedence
+                    const isCreativeMode = currentRenderModeForFraming === 'creative';
+
+                    framingConstraintText = `🎯 FRAMING GUIDANCE (subcategory: "${subCategory}", type: ${framingConstraint.type}) 🎯
+${dynamicCompositionRules}
+
+${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, clothing, staging) ARE AUTHORIZED
+- Framing guidance applies to COMPOSITION, not to pose/angle restrictions
+- Apply pose/angle changes as per LAW 3 intensity rules` : `🔒 FAITHFUL MODE: Preserve original composition and pose strictly
+- Only technical improvements allowed`}
 
 `;
-                    console.log(`[Variant ${variantIndex}] ✅ PRIORITY Framing constraint applied FIRST: ${framingConstraint.compositionRules.substring(0, 60)}...`);
+                    console.log(`[Variant ${variantIndex}] ✅ FRAMING applied (${isCreativeMode ? 'Creative - pose changes OK' : 'Faithful - preserve pose'}): ${dynamicCompositionRules.substring(0, 60)}...`);
                   } else {
                     console.log(`[Variant ${variantIndex}] ℹ️ No specific framing constraint for subcategory "${subCategory}"`);
                   }

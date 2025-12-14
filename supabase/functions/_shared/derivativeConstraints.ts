@@ -59,16 +59,34 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Full Image': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MAINTAIN full scene composition, no zoom or crop, preserve all elements in frame',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      faithful: {
+        subtle: "PRESERVE full scene composition exactly. No zoom, no crop. Preserve all elements in frame. Keep original pose and angle strictly.",
+        balanced: "MAINTAIN full scene composition. Minor adjustments allowed for better balance. Preserve original pose and framing.",
+        intense: "MAINTAIN full scene composition with professional adjustments. Preserve framing but allow clothing/hair/makeup improvements. Keep original pose."
+      },
+      creative: {
+        subtle: "Maintain full scene composition. Subtle enhancements only. Preserve original pose and angle. Allow minor refinements.",
+        balanced: "Full scene composition with moderate creative freedom. Allow subtle pose adjustments and angle refinements. Professional polish.",
+        intense: "Full scene composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Significant angle changes ALLOWED. Transform clothing, hairstyle, add staging as per LAW 3. Reimagine the scene dynamically while keeping subject in full frame."
+      }
     },
     'Image entière': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CONSERVER la composition complète de la scène, pas de zoom ou recadrage, préserver tous les éléments du cadre',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      faithful: {
+        subtle: "PRÉSERVER composition complète exactement. Pas de zoom, pas de recadrage. Garder pose et angle originaux strictement.",
+        balanced: "MAINTENIR composition complète. Ajustements mineurs pour équilibre. Préserver pose et cadrage originaux.",
+        intense: "MAINTENIR composition complète avec ajustements professionnels. Préserver cadrage mais permettre améliorations vêtements/cheveux/maquillage. Garder pose originale."
+      },
+      creative: {
+        subtle: "Maintenir composition complète. Améliorations subtiles uniquement. Préserver pose et angle originaux.",
+        balanced: "Composition complète avec liberté créative modérée. Permettre ajustements subtils de pose et angle. Finition professionnelle.",
+        intense: "Composition complète avec LIBERTÉ CRÉATIVE TOTALE. Changements de pose DRAMATIQUES AUTORISÉS. Changements d'angle significatifs PERMIS. Transformer vêtements, coiffure, ajouter staging selon LAW 3. Réimaginer la scène dynamiquement."
+      }
     },
     
     // ========== FACE ONLY ==========
@@ -261,16 +279,34 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Photo Complète': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CONSERVER la composition complète de la scène, aucun recadrage, préserver tous les éléments du cadre original',
       preservationAdjustment: 0.08,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      faithful: {
+        subtle: "PRÉSERVER composition complète exactement. Aucun recadrage. Garder pose et angle originaux.",
+        balanced: "MAINTENIR composition complète. Préserver pose et cadrage originaux avec ajustements mineurs.",
+        intense: "MAINTENIR composition avec ajustements professionnels. Préserver cadrage, permettre améliorations visuelles. Garder pose."
+      },
+      creative: {
+        subtle: "Maintenir composition complète. Améliorations subtiles. Préserver pose et angle originaux.",
+        balanced: "Composition complète avec liberté modérée. Ajustements subtils de pose permis. Finition professionnelle.",
+        intense: "Composition complète avec LIBERTÉ CRÉATIVE TOTALE. Changements de pose DRAMATIQUES AUTORISÉS. Transformer selon LAW 3."
+      }
     },
     'Image complète': { // FR variant
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CONSERVER la composition complète de la scène, aucun recadrage, préserver tous les éléments du cadre original',
       preservationAdjustment: 0.08,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      faithful: {
+        subtle: "PRÉSERVER composition complète exactement. Aucun recadrage. Garder pose et angle originaux.",
+        balanced: "MAINTENIR composition complète. Préserver pose et cadrage originaux avec ajustements mineurs.",
+        intense: "MAINTENIR composition avec ajustements professionnels. Préserver cadrage, permettre améliorations visuelles. Garder pose."
+      },
+      creative: {
+        subtle: "Maintenir composition complète. Améliorations subtiles. Préserver pose et angle originaux.",
+        balanced: "Composition complète avec liberté modérée. Ajustements subtils de pose permis. Finition professionnelle.",
+        intense: "Composition complète avec LIBERTÉ CRÉATIVE TOTALE. Changements de pose DRAMATIQUES AUTORISÉS. Transformer selon LAW 3."
+      }
     },
 
     // ========== OUTFIT / FASHION ==========
