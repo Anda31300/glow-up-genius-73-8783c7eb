@@ -432,45 +432,45 @@ function generateFaithfulModePrompt(derivative: string, intensityMode: string, c
 
 /**
  * 1️⃣ VACATION: Contextual vacation atmosphere based on current background
+ * 🎯 v2.5.3: Fixed - Creative mode allows background transform for ALL framings
  */
 function generateVacationPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
   const { background, environment } = context;
 
-  // 🎯 FRAMING-AWARE: Adapt what can be transformed
-  const canTransformBackground = !framingType || framingType === 'full-image' || framingType === 'none';
+  // 🎯 FRAMING-AWARE: Framing controls SUBJECT, not background (Creative mode)
+  const isFullImage = !framingType || framingType === 'full-image' || framingType === 'none';
   const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
   const focusOnFaceOnly = framingType === 'face-only';
 
-  // 😊 FACE ONLY: Only enhance expression
+  // 😊 FACE ONLY: Face + Background OK, preserve body
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return '😊 VACATION FACIAL EXPRESSION: joyful relaxed smile, genuine vacation happiness, carefree holiday expression. PRESERVE background and body - enhance facial expression only.';
+      return `😊 VACATION (face-only):
+✅ Face: Joyful relaxed smile, genuine vacation happiness, carefree holiday expression
+✅ Background: ${getBackgroundInstruction('intense', 'Vacation')}
+❌ Body: Preserve exactly`;
+    } else if (intensityMode === 'balanced') {
+      return `🙂 Vacation (face-only): Happy relaxed expression. Background: ${getBackgroundInstruction('balanced', 'Vacation')}. Preserve body.`;
     } else {
-      return '🙂 Happy vacation expression: relaxed joyful smile.';
+      return `🙂 Vacation (face-only): Subtle happy expression. Background: ${getBackgroundInstruction('subtle', 'Vacation')}. Preserve body.`;
     }
   }
 
-  // 🧍 BODY FOCUS: Vacation outfit, preserve background
+  // 🧍 BODY FOCUS: Face + Body + Background all OK
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return '🏖️ VACATION OUTFIT TRANSFORMATION (body focus): Transform clothing to vacation-appropriate attire (beach wear, resort style, casual vacation outfit matching the setting), relaxed vacation posture, happy body language. PRESERVE background - focus on subject vacation style only.';
+      return `🏖️ VACATION (body framing):
+✅ Face: Joyful vacation expression
+✅ Body: Transform to vacation attire (beach wear, resort style, casual vacation outfit)
+✅ Background: ${getBackgroundInstruction('intense', 'Vacation')}`;
     } else if (intensityMode === 'balanced') {
-      return '👕 Vacation outfit upgrade: casual relaxed vacation clothing, happy posture. Preserve background.';
+      return `👕 Vacation (body): Casual vacation clothing, happy posture. Background: ${getBackgroundInstruction('balanced', 'Vacation')}`;
     } else {
-      return '👔 Subtle vacation clothing: add relaxed vacation style, preserve background.';
+      return `👔 Vacation (body): Subtle vacation style. Background: ${getBackgroundInstruction('subtle', 'Vacation')}`;
     }
   }
 
-  // 🖼️ FULL IMAGE: Can transform background for vacation atmosphere
-  if (!canTransformBackground) {
-    // Safety fallback if framingType is set but shouldn't prevent background transform
-    // This shouldn't happen in normal flow but prevents issues
-    if (intensityMode === 'intense') {
-      return '🌴 VACATION enhancement: vacation outfit, relaxed pose, joyful expression.';
-    } else {
-      return '🏝️ Vacation mood: relaxed vacation style.';
-    }
-  }
+  // 🖼️ FULL IMAGE: Full contextual transformation based on current background
 
   // 🏔️ MOUNTAIN CONTEXT
   if (background.includes('mountain') || background.includes('snow') || background.includes('alpine')) {
@@ -556,38 +556,45 @@ Analyze subject attire/pose to select most coherent vacation setting. Ultimate g
 
 /**
  * 2️⃣ PROFESSIONAL: Contextual professional enhancement
+ * 🎯 v2.5.3: Fixed - Creative mode allows background transform for ALL framings
  */
 function generateProfessionalPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
   const { background, environment, setting } = context;
 
-  // 🎯 FRAMING-AWARE: Adapt what can be transformed based on focus area
-  const canTransformBackground = !framingType || framingType === 'full-image' || framingType === 'none';
+  // 🎯 FRAMING-AWARE: Framing controls SUBJECT, not background (Creative mode)
+  const isFullImage = !framingType || framingType === 'full-image' || framingType === 'none';
   const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
   const focusOnFaceOnly = framingType === 'face-only';
 
-  // 😊 FACE ONLY: Only enhance facial expression
+  // 😊 FACE ONLY: Face + Background OK, preserve body
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return '😊 PROFESSIONAL FACIAL EXPRESSION: confident executive smile, approachable yet authoritative, professional charisma. PRESERVE background and body exactly as is - enhance facial expression only.';
+      return `😊 PROFESSIONAL (face-only):
+✅ Face: Confident executive smile, approachable yet authoritative, professional charisma
+✅ Background: ${getBackgroundInstruction('intense', 'Professional')}
+❌ Body: Preserve exactly`;
     } else if (intensityMode === 'balanced') {
-      return '🙂 Professional confident expression: approachable executive demeanor.';
+      return `🙂 Professional (face-only): Confident executive expression. Background: ${getBackgroundInstruction('balanced', 'Professional')}. Preserve body.`;
     } else {
-      return '😌 Subtle professional expression: slight confidence enhancement.';
+      return `😌 Professional (face-only): Subtle confidence. Background: ${getBackgroundInstruction('subtle', 'Professional')}. Preserve body.`;
     }
   }
 
-  // 🧍 BODY FOCUS: Transform clothing/posture, preserve background
+  // 🧍 BODY FOCUS: Face + Body + Background all OK
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return '💼 PROFESSIONAL TRANSFORMATION (body focus): Transform clothing to executive LinkedIn attire (professional suit, blazer, business dress), refine posture to confident professional stance, executive body language. PRESERVE background exactly - focus on subject presentation only.';
+      return `💼 PROFESSIONAL (body framing):
+✅ Face: Executive confidence and charisma
+✅ Body: Transform to executive attire (suit, blazer, business dress), confident posture
+✅ Background: ${getBackgroundInstruction('intense', 'Professional')}`;
     } else if (intensityMode === 'balanced') {
-      return '👔 Professional attire upgrade: business-appropriate clothing, confident posture. Preserve background.';
+      return `👔 Professional (body): Business attire, confident posture. Background: ${getBackgroundInstruction('balanced', 'Professional')}`;
     } else {
-      return '📋 Subtle professional polish on clothing: neat business look, preserve background.';
+      return `📋 Professional (body): Neat business look. Background: ${getBackgroundInstruction('subtle', 'Professional')}`;
     }
   }
 
-  // 🖼️ FULL IMAGE: Can transform everything including background
+  // 🖼️ FULL IMAGE: Full contextual transformation based on current background
 
   // 🌳 OUTDOOR PROFESSIONAL (photographer, architect, field worker)
   if (setting === 'outdoor' || background.includes('outdoor') || background.includes('nature') || background.includes('street')) {
@@ -647,39 +654,46 @@ Transform clothing to executive attire, confident posture. Match background to s
 
 /**
  * 3️⃣ DATING: Contextual dating appeal with framing intelligence
+ * 🎯 v2.5.3: Fixed - Creative mode allows background transform for ALL framings
  */
 function generateDatingPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
   const { background, environment, setting } = context;
 
-  // 🎯 FRAMING-AWARE: Adapt transformations based on focus area
-  const canTransformBackground = !framingType || framingType === 'full-image' || framingType === 'none';
+  // 🎯 FRAMING-AWARE: Framing controls SUBJECT, not background (Creative mode)
+  const isFullImage = !framingType || framingType === 'full-image' || framingType === 'none';
   const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
   const focusOnFaceOnly = framingType === 'face-only';
 
-  // 😊 FACE ONLY: Focus on attractive facial expression
+  // 😊 FACE ONLY: Face + Background OK, preserve body
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return '💕 DATING FACIAL EXPRESSION: stunning flattering smile, warm inviting eyes, highly attractive expression, approachable charm, genuine warmth. PRESERVE background and body exactly - enhance facial expression only.';
+      return `💕 DATING (face-only):
+✅ Face: Stunning smile, warm inviting eyes, attractive expression, approachable charm
+✅ Background: ${getBackgroundInstruction('intense', 'Dating')}
+❌ Body: Preserve exactly`;
     } else if (intensityMode === 'balanced') {
-      return '😊 Attractive dating expression: warm smile, friendly approachable facial expression.';
+      return `😊 Dating (face-only): Warm attractive expression. Background: ${getBackgroundInstruction('balanced', 'Dating')}. Preserve body.`;
     } else {
-      return '🌸 Subtle dating warmth: gentle smile, soft friendly expression.';
+      return `🌸 Dating (face-only): Gentle smile. Background: ${getBackgroundInstruction('subtle', 'Dating')}. Preserve body.`;
     }
   }
 
-  // 🧍 BODY FOCUS: Enhance outfit and posture for dating appeal
+  // 🧍 BODY FOCUS: Face + Body + Background all OK
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return '💃 DATING OUTFIT TRANSFORMATION: Transform to highly attractive dating attire (stylish outfit matching the setting - casual chic for outdoor, elegant for upscale venue, trendy for urban), confident attractive posture, appealing body language. PRESERVE background exactly - focus on attractive presentation.';
+      return `💃 DATING (body framing):
+✅ Face: Attractive warm expression
+✅ Body: Transform to attractive dating attire (casual chic, elegant, or trendy), confident posture
+✅ Background: ${getBackgroundInstruction('intense', 'Dating')}`;
     } else if (intensityMode === 'balanced') {
-      return '👗 Dating outfit upgrade: attractive casual-chic clothing, confident posture. Preserve background.';
+      return `👗 Dating (body): Attractive casual-chic clothing, confident posture. Background: ${getBackgroundInstruction('balanced', 'Dating')}`;
     } else {
-      return '👔 Subtle dating polish: neat attractive outfit, friendly posture, preserve background.';
+      return `👔 Dating (body): Neat attractive outfit. Background: ${getBackgroundInstruction('subtle', 'Dating')}`;
     }
   }
 
-  // 🖼️ FULL IMAGE: Can enhance everything including background atmosphere
-  if (canTransformBackground) {
+  // 🖼️ FULL IMAGE: Full contextual transformation based on current background
+  if (isFullImage) {
     // 🌆 ROMANTIC URBAN (rooftop bar, city nightlife)
     if (setting === 'outdoor' && (background.includes('urban') || background.includes('city'))) {
       if (intensityMode === 'intense') {
@@ -1089,6 +1103,7 @@ function generateGenericDerivativePrompt(derivative: string, intensityMode: stri
 
 /**
  * 1️⃣6️⃣ CV PHOTO / PHOTO CV / RESUME: Ultra-professional headshot
+ * 🎯 v2.5.3: Fixed - Creative mode allows background transform for ALL framings
  *
  * Contexte: Photo d'identité professionnelle pour CV, recrutement, candidatures.
  * Standards: Fond neutre, éclairage de studio, expression confiante mais approchable.
@@ -1096,29 +1111,35 @@ function generateGenericDerivativePrompt(derivative: string, intensityMode: stri
 function generateCVPhotoPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
   const { background } = context;
 
-  // 🎯 FRAMING-AWARE
+  // 🎯 FRAMING-AWARE: Framing controls SUBJECT, not background (Creative mode)
   const focusOnFaceOnly = framingType === 'face-only';
   const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
 
-  // 😊 FACE ONLY: Professional expression
+  // 😊 FACE ONLY: Face + Background OK, preserve body
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return '📋 CV PHOTO EXPRESSION: Confident yet approachable professional smile, direct eye contact, trustworthy executive presence. PRESERVE background - optimize facial expression for recruitment success.';
+      return `📋 CV PHOTO (face-only):
+✅ Face: Confident approachable smile, direct eye contact, trustworthy presence
+✅ Background: ${getBackgroundInstruction('intense', 'CV Photo')}
+❌ Body: Preserve exactly`;
     } else if (intensityMode === 'balanced') {
-      return '📋 Professional CV expression: Confident smile, approachable demeanor.';
+      return `📋 CV Photo (face-only): Confident expression. Background: ${getBackgroundInstruction('balanced', 'CV Photo')}. Preserve body.`;
     } else {
-      return '📋 Subtle CV polish: Slight confidence enhancement in expression.';
+      return `📋 CV Photo (face-only): Slight confidence. Background: ${getBackgroundInstruction('subtle', 'CV Photo')}. Preserve body.`;
     }
   }
 
-  // 🧍 BODY FOCUS: Professional attire
+  // 🧍 BODY FOCUS: Face + Body + Background all OK
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return '👔 CV PHOTO TRANSFORMATION: Transform clothing to impeccable professional attire (clean business shirt/blouse, suit jacket, neutral colors), perfect posture, recruitment-ready presentation. PRESERVE background - focus on professional appearance only.';
+      return `👔 CV PHOTO (body framing):
+✅ Face: Confident professional expression
+✅ Body: Impeccable professional attire (business shirt/blouse, suit jacket), perfect posture
+✅ Background: ${getBackgroundInstruction('intense', 'CV Photo')}`;
     } else if (intensityMode === 'balanced') {
-      return '👔 Professional CV attire: Clean business clothing, confident posture. Preserve background.';
+      return `👔 CV Photo (body): Clean business clothing, confident posture. Background: ${getBackgroundInstruction('balanced', 'CV Photo')}`;
     } else {
-      return '👔 Subtle CV polish: Neat professional appearance, preserve background.';
+      return `👔 CV Photo (body): Neat professional appearance. Background: ${getBackgroundInstruction('subtle', 'CV Photo')}`;
     }
   }
 
@@ -1200,7 +1221,10 @@ Haute-cuisine wedding quality, luxury reception aesthetic.`;
   if (categoryLower.includes('couple') || categoryLower.includes('group')) {
     if (focusOnFaceOnly) {
       if (intensityMode === 'intense') {
-        return '💕 WEDDING COUPLE EXPRESSION: Radiant joy, deep connection, love-filled smiles, wedding day happiness. PRESERVE background - enhance romantic emotional expression.';
+        return `💕 WEDDING COUPLE (face-only):
+✅ Face: Radiant joy, deep connection, love-filled smiles, wedding day happiness
+✅ Background: ${getBackgroundInstruction('intense', 'Wedding')}
+❌ Body: Preserve exactly`;
       } else {
         return '💕 Wedding couple joy: Radiant happy expressions, loving connection.';
       }
@@ -1223,7 +1247,10 @@ Transform attire to wedding elegance (gown/suit), joyful celebration poses, time
   // 👤 SELFIE/PORTRAIT: Wedding portrait
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return '💕 WEDDING PORTRAIT EXPRESSION: Radiant bridal/wedding joy, elegant beauty, romantic soft glow, celebration happiness. PRESERVE background - enhance romantic expression.';
+      return `💕 WEDDING PORTRAIT (face-only):
+✅ Face: Radiant bridal/wedding joy, elegant beauty, romantic soft glow, celebration happiness
+✅ Background: ${getBackgroundInstruction('intense', 'Wedding')}
+❌ Body: Preserve exactly`;
     } else {
       return '💕 Wedding portrait joy: Radiant elegant expression, romantic warmth.';
     }
@@ -1231,7 +1258,10 @@ Transform attire to wedding elegance (gown/suit), joyful celebration poses, time
 
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return '👰 WEDDING PORTRAIT TRANSFORMATION: Transform to elegant wedding attire (gown/suit/formal), romantic soft lighting, bridal/formal beauty, wedding day elegance. PRESERVE background - focus on subject presentation.';
+      return `👰 WEDDING PORTRAIT (body framing):
+✅ Face: Bridal/formal beauty, wedding day elegance
+✅ Body: Transform to elegant wedding attire (gown/suit/formal), romantic soft lighting
+✅ Background: ${getBackgroundInstruction('intense', 'Wedding')}`;
     } else {
       return '👰 Wedding portrait: Elegant formal attire, romantic soft lighting.';
     }
@@ -1303,7 +1333,10 @@ Nike/Adidas campaign quality, athletic editorial style.`;
   // 👤 SELFIE/PORTRAIT: Fitness portrait
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return '💪 FITNESS PORTRAIT EXPRESSION: Determined athletic focus, confident strength, healthy glow, post-workout energy. PRESERVE background - enhance athletic confidence expression.';
+      return `💪 FITNESS PORTRAIT (face-only):
+✅ Face: Determined athletic focus, confident strength, healthy glow, post-workout energy
+✅ Background: ${getBackgroundInstruction('intense', 'Fitness')}
+❌ Body: Preserve exactly`;
     } else if (intensityMode === 'balanced') {
       return '💪 Fitness expression: Confident athletic determination, healthy energy.';
     } else {
@@ -1313,7 +1346,10 @@ Nike/Adidas campaign quality, athletic editorial style.`;
 
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return '🏃 FITNESS BODY TRANSFORMATION: Transform to athletic fitness presentation - sportswear/gym attire, confident powerful pose, athletic physique emphasis, healthy glow, dynamic energy. PRESERVE background - focus on athletic presentation.';
+      return `🏃 FITNESS PORTRAIT (body framing):
+✅ Face: Athletic confidence, healthy glow
+✅ Body: Transform to athletic fitness presentation - sportswear/gym attire, confident powerful pose, athletic physique emphasis, dynamic energy
+✅ Background: ${getBackgroundInstruction('intense', 'Fitness')}`;
     } else if (intensityMode === 'balanced') {
       return '🏃 Fitness body enhancement: Athletic attire, confident powerful posture, healthy glow.';
     } else {
@@ -1371,7 +1407,10 @@ Family photography quality, heartwarming pet-family bond.`;
   // 👫 COUPLE/GROUP: Family portrait
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return '👨‍👩‍👧 FAMILY EXPRESSION: Warm genuine smiles, loving connection, family joy and togetherness, authentic happiness. PRESERVE background - enhance family warmth in expressions.';
+      return `👨‍👩‍👧 FAMILY PORTRAIT (face-only):
+✅ Face: Warm genuine smiles, loving connection, family joy and togetherness, authentic happiness
+✅ Background: ${getBackgroundInstruction('intense', 'Family')}
+❌ Body: Preserve exactly`;
     } else {
       return '👨‍👩‍👧 Family joy: Warm genuine smiles, loving family connection.';
     }
@@ -1379,7 +1418,10 @@ Family photography quality, heartwarming pet-family bond.`;
 
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return '👨‍👩‍👧 FAMILY PORTRAIT TRANSFORMATION: Transform to cohesive family look - coordinated comfortable attire (not matching, but harmonious colors), close connected poses, warm family body language. PRESERVE background - focus on family cohesion.';
+      return `👨‍👩‍👧 FAMILY PORTRAIT (body framing):
+✅ Face: Warm genuine connection, family joy
+✅ Body: Transform to cohesive family look - coordinated comfortable attire (not matching, but harmonious colors), close connected poses, warm family body language
+✅ Background: ${getBackgroundInstruction('intense', 'Family')}`;
     } else if (intensityMode === 'balanced') {
       return '👨‍👩‍👧 Family portrait: Coordinated comfortable look, connected poses, warm family feel.';
     } else {
