@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.4.0 - Complete Transformation Matrix Edition
+**Version**: Golden Master v2.4.1 - Staging Passthrough Fix
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -54,8 +54,9 @@
 
 3. **🧠 SEMANTIC STAGING** (Abstract & Universal):
    - Gemini analyse contexte sémantique: "What elements are typically present in ${context} but missing?"
-   - Retourne: `staging_suggestions: { add: ["laptop", "steam", "garnish"] }`
-   - Injection si `mode.allowStaging === true` (Creative Intense uniquement)
+   - Retourne: `staging_suggestions: { add: ["laptop", "steam"], remove: ["distracting_element"] }`
+   - Injection si `mode.allowStaging === true` (tous les modes Creative avec limites différentes)
+   - Limites: Intense = 4 accessoires + 1 objet | Balanced = 1 objet OU 2 accessoires | Subtle = 1 item max
    - Exemples: Food → steam/garnish, LinkedIn → laptop/pen, Dating → natural setting
 
 4. **🎯 MODE PHILOSOPHY INJECTION** (v2.3.0 - Pose & Angle Matrix):
@@ -70,6 +71,34 @@
 - Remplacement par `getModeIntensityConfig()` dans analyze-image
 - Organic Vocabulary catégoriel → Physics Boosters distance-based
 - Nouveau champ: `staging_suggestions` dans l'output Gemini
+
+### 🐛 BUGFIX v2.4.1 - staging_suggestions Passthrough
+
+**Problèmes corrigés**:
+
+1. **BUG CRITIQUE**: `staging_suggestions` perdu dans `normalizeScores()`
+   - **Cause**: La fonction `normalizeScores()` créait un nouvel objet sans transférer `staging_suggestions`
+   - **Fix**: Ajout de `staging_suggestions: rawResult.staging_suggestions || { add: [], remove: [] }` (ligne 168)
+   - **Impact**: Les suggestions de staging de Gemini n'arrivaient jamais jusqu'à `promptGenerator.ts`
+
+2. **Exemples JSON incomplets**:
+   - **Cause**: Les exemples de réponse JSON dans le prompt Gemini n'incluaient pas `staging_suggestions`
+   - **Fix**: Ajout de `"staging_suggestions": { "add": [], "remove": [] }` aux deux exemples (FR/EN)
+   - **Impact**: Gemini pouvait oublier d'inclure ce champ dans sa réponse
+
+3. **Incohérence allowStaging dans LAW 3**:
+   - **Cause**: Le header LAW 3 disait `allowStaging: FALSE` pour Creative subtle/balanced
+   - **Fix**: Changé en `allowStaging: TRUE (with limits: ...)` avec limites par intensité
+   - **Impact**: Clarté pour Gemini sur ce qui est autorisé
+
+4. **universalMatrix.ts format incomplet**:
+   - **Cause**: `getSemanticContextPrompt()` ne mentionnait que `add`, pas `remove`
+   - **Fix**: Ajout de `"remove": ["distracting_element"]` au format de retour
+
+**Flux corrigé**:
+```
+Gemini → normalizeScores (✅ staging_suggestions) → result → enhance-image → generatePrompt → coherentPrompt
+```
 
 ---
 
