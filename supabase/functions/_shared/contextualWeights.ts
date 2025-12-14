@@ -252,7 +252,144 @@ const CONTEXTUAL_WEIGHTS: Record<string, ContextualWeights> = {
     technical: 0.19,
     theme: 0.05
   },
-  
+
+  // ===== 🆕 v2.5.0 NEW DERIVATIVES =====
+
+  // ----- CV PHOTO / PHOTO CV -----
+  // Ultra-professional: HIGH preservation (identity critical for recruitment)
+  "Selfie/Portrait|Photo Complète|Photo CV": {
+    preservation: 0.68,  // Recruitment identity is CRITICAL
+    aesthetic: 0.20,     // Professional appearance secondary
+    technical: 0.10,     // Technical quality tertiary
+    theme: 0.02
+  },
+  "Selfie/Portrait|Visage|Photo CV": {
+    preservation: 0.75,  // Face-only CV: Maximum identity preservation
+    aesthetic: 0.15,
+    technical: 0.08,
+    theme: 0.02
+  },
+  "Selfie/Portrait|Haut du corps|Photo CV": {
+    preservation: 0.70,  // Upper body CV: High identity preservation
+    aesthetic: 0.18,
+    technical: 0.10,
+    theme: 0.02
+  },
+
+  // ----- WEDDING / MARIAGE (Multi-category) -----
+  // Romantic elegance: MEDIUM-HIGH preservation (identity important but aesthetic matters)
+  "Selfie/Portrait|Photo Complète|Mariage": {
+    preservation: 0.55,  // Wedding portrait: Balance identity & romance
+    aesthetic: 0.30,     // Romantic aesthetic important
+    technical: 0.12,
+    theme: 0.03
+  },
+  "Selfie/Portrait|Visage|Mariage": {
+    preservation: 0.60,  // Bridal face: Higher identity preservation
+    aesthetic: 0.28,
+    technical: 0.10,
+    theme: 0.02
+  },
+  "Couple/Group|Corps entier|Mariage": {
+    preservation: 0.58,  // Wedding couple: Both identities matter
+    aesthetic: 0.30,     // Romantic aesthetic key
+    technical: 0.10,
+    theme: 0.02
+  },
+  "Couple/Group|Visages uniquement|Mariage": {
+    preservation: 0.65,  // Wedding faces: Higher preservation for both
+    aesthetic: 0.25,
+    technical: 0.08,
+    theme: 0.02
+  },
+  "Fashion/Outfit|Tenue complète|Mariage": {
+    preservation: 0.42,  // Wedding fashion: Attire focus, less preservation
+    aesthetic: 0.42,     // Aesthetic very important
+    technical: 0.13,
+    theme: 0.03
+  },
+  "Food/Beverage|Plat complet|Mariage": {
+    preservation: 0.30,  // Wedding food: Lower preservation (creative freedom)
+    aesthetic: 0.50,     // Appetite appeal paramount
+    technical: 0.16,
+    theme: 0.04
+  },
+
+  // ----- FITNESS / SPORT (Multi-category) -----
+  // Athletic energy: MEDIUM preservation (dynamic transformation allowed)
+  "Selfie/Portrait|Photo Complète|Fitness": {
+    preservation: 0.50,  // Fitness portrait: Identity with athletic transformation
+    aesthetic: 0.32,     // Athletic aesthetic important
+    technical: 0.15,
+    theme: 0.03
+  },
+  "Selfie/Portrait|Corps entier|Fitness": {
+    preservation: 0.48,  // Full body fitness: Athletic transformation more flexible
+    aesthetic: 0.35,
+    technical: 0.14,
+    theme: 0.03
+  },
+  "Selfie/Portrait|Haut du corps|Fitness": {
+    preservation: 0.52,  // Upper body fitness: Balance
+    aesthetic: 0.32,
+    technical: 0.13,
+    theme: 0.03
+  },
+  "Fashion/Outfit|Tenue complète|Fitness": {
+    preservation: 0.40,  // Sportswear: More transformation flexibility
+    aesthetic: 0.42,     // Athletic aesthetic key
+    technical: 0.15,
+    theme: 0.03
+  },
+  "Products|Produit complet|Fitness": {
+    preservation: 0.52,  // Fitness equipment: Product identity important
+    aesthetic: 0.30,
+    technical: 0.15,     // Technical quality for product
+    theme: 0.03
+  },
+
+  // ----- FAMILY / FAMILLE (Multi-category) -----
+  // Warm connection: HIGH preservation (all family members' identities matter)
+  "Couple/Group|Corps entier|Famille": {
+    preservation: 0.62,  // Family group: All identities important
+    aesthetic: 0.25,     // Warm aesthetic secondary
+    technical: 0.10,
+    theme: 0.03
+  },
+  "Couple/Group|Visages uniquement|Famille": {
+    preservation: 0.70,  // Family faces: Maximum preservation for all
+    aesthetic: 0.20,
+    technical: 0.08,
+    theme: 0.02
+  },
+  "Pets/Animals|Portrait d'animal|Famille": {
+    preservation: 0.60,  // Family pet: Pet identity important
+    aesthetic: 0.28,
+    technical: 0.10,
+    theme: 0.02
+  },
+  "Pets/Animals|Propriétaire+Animal|Famille": {
+    preservation: 0.65,  // Owner+Pet: Both identities critical
+    aesthetic: 0.24,
+    technical: 0.08,
+    theme: 0.03
+  },
+
+  // ----- CATERING / TRAITEUR -----
+  // Event food service: LOWER preservation (presentation focus)
+  "Food/Beverage|Plat complet|Traiteur": {
+    preservation: 0.28,  // Catering: Creative presentation freedom
+    aesthetic: 0.52,     // Event presentation paramount
+    technical: 0.16,
+    theme: 0.04
+  },
+  "Food/Beverage|Dressage de table|Traiteur": {
+    preservation: 0.25,  // Table setting: Maximum creative freedom
+    aesthetic: 0.55,
+    technical: 0.15,
+    theme: 0.05
+  },
+
   // ===== DEFAULT FALLBACKS =====
   
   // Category-level fallbacks

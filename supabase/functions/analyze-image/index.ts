@@ -1072,6 +1072,49 @@ IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_gro
 `;
   }
 
+  // ========== TECHNICAL FOCUS RULES (Éclairage, Netteté, Couleurs) ==========
+  const isTechnicalFocus = sub.includes('eclairage') || sub.includes('lighting') ||
+                           sub.includes('nettet') || sub.includes('sharpness') ||
+                           sub.includes('couleur') || sub.includes('color');
+
+  if (isTechnicalFocus) {
+    rules += `
+🔬 **TECHNICAL FOCUS RULES (Focus: ${subCategory})**
+
+⚠️ CRITICAL: Technical focus applies to LIMITED RECIPES (not all 4):
+- Apply intensive technical enhancement to RECIPES 3 & 4 ONLY (V3, V4)
+- Recipes 1 & 2 (V1, V2): Standard balanced enhancement
+- This creates VARIETY: 2 subtle versions + 2 focused versions
+
+**PHYSICS VOCABULARY (MANDATORY for technical focus):**
+`;
+    if (sub.includes('eclairage') || sub.includes('lighting')) {
+      rules += `
+🔦 LIGHTING FOCUS - Use inverse square law terminology:
+${mode === 'intense' || mode === 'fort' ? `- V3/V4: "Optimize shadow fall-off with inverse square law. 5500K daylight color temperature. Global illumination simulation with ambient occlusion. Rim lighting at 45° angle."` :
+  mode === 'balanced' || mode === 'équilibré' ? `- V3/V4: "Apply soft shadow fall-off. Color temperature correction to 5500K. Natural ambient occlusion enhancement."` :
+  `- V3/V4: "Subtle shadow fall-off optimization. Preserve existing color temperature. Light ambient occlusion touch."`}
+- V1/V2: Standard enhancement without intensive lighting focus
+`;
+    } else if (sub.includes('nettet') || sub.includes('sharpness')) {
+      rules += `
+🔍 SHARPNESS FOCUS - Use optical physics terminology:
+${mode === 'intense' || mode === 'fort' ? `- V3/V4: "High-pass filter sharpening (radius 1.0-1.5px). Laplacian edge enhancement. Deconvolution sharpening for motion blur recovery. CLAHE local contrast."` :
+  mode === 'balanced' || mode === 'équilibré' ? `- V3/V4: "High-pass filter sharpening (radius 0.8px). Subtle edge enhancement. Micro-contrast boost via CLAHE algorithm."` :
+  `- V3/V4: "Gentle high-pass sharpening (radius 0.5px). Preserve natural softness. Minimal edge enhancement."`}
+- V1/V2: Standard sharpness, no intensive focus
+`;
+    } else if (sub.includes('couleur') || sub.includes('color')) {
+      rules += `
+🎨 COLOR FOCUS - Use CIE Lab color science terminology:
+${mode === 'intense' || mode === 'fort' ? `- V3/V4: "CIE Lab perceptual color adjustment. Luminance-preserving saturation +20%. Color temperature shift ±300K. Chromatic adaptation to D65 illuminant."` :
+  mode === 'balanced' || mode === 'équilibré' ? `- V3/V4: "CIE Lab saturation enhancement +12%. Color temperature fine-tuning. Preserve luminance channel."` :
+  `- V3/V4: "Subtle CIE Lab saturation +5%. Maintain original color temperature. Minimal color grading."`}
+- V1/V2: Standard color balance, no intensive focus
+`;
+    }
+  }
+
   return rules;
 })()}
 
@@ -1282,6 +1325,49 @@ IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_gro
 `;
   }
 
+  // ========== TECHNICAL FOCUS RULES (Éclairage, Netteté, Couleurs) ==========
+  const isTechnicalFocus = sub.includes('eclairage') || sub.includes('lighting') ||
+                           sub.includes('nettet') || sub.includes('sharpness') ||
+                           sub.includes('couleur') || sub.includes('color');
+
+  if (isTechnicalFocus) {
+    rules += `
+🔬 **TECHNICAL FOCUS RULES (Focus: ${subCategory})**
+
+⚠️ CRITICAL: Technical focus applies to LIMITED RECIPES (not all 4):
+- Apply intensive technical enhancement to RECIPES 3 & 4 ONLY (V3, V4)
+- Recipes 1 & 2 (V1, V2): Standard Creative mode enhancement
+- This creates VARIETY: 2 standard versions + 2 technically focused versions
+
+**PHYSICS VOCABULARY (MANDATORY for technical focus):**
+`;
+    if (sub.includes('eclairage') || sub.includes('lighting')) {
+      rules += `
+🔦 LIGHTING FOCUS - Use inverse square law + color science:
+${mode === 'intense' || mode === 'fort' ? `- V3/V4: "Advanced lighting redesign. Shadow fall-off via inverse square law. 5500K color temperature. Global illumination with bounce light simulation. Rim lighting + beauty dish effect."` :
+  mode === 'balanced' || mode === 'équilibré' ? `- V3/V4: "Professional lighting enhancement. Soft shadow gradients. Color temperature to neutral 5500K. Ambient occlusion for depth."` :
+  `- V3/V4: "Subtle lighting polish. Gentle shadow softening. Preserve original color temperature character."`}
+- V1/V2: Standard Creative enhancement without intensive lighting focus
+`;
+    } else if (sub.includes('nettet') || sub.includes('sharpness')) {
+      rules += `
+🔍 SHARPNESS FOCUS - Use optical physics terminology:
+${mode === 'intense' || mode === 'fort' ? `- V3/V4: "Maximum optical clarity. High-pass sharpening (1.5px radius). Laplacian edge enhancement. Deconvolution for blur recovery. CLAHE adaptive contrast. Prevent halation."` :
+  mode === 'balanced' || mode === 'équilibré' ? `- V3/V4: "Professional sharpness. High-pass filter (1.0px). Edge enhancement without artifacts. CLAHE micro-contrast."` :
+  `- V3/V4: "Subtle sharpness boost. Gentle high-pass (0.6px). Natural edge definition."`}
+- V1/V2: Standard sharpness, no intensive focus
+`;
+    } else if (sub.includes('couleur') || sub.includes('color')) {
+      rules += `
+🎨 COLOR FOCUS - Use CIE Lab color science:
+${mode === 'intense' || mode === 'fort' ? `- V3/V4: "Bold color transformation. CIE Lab saturation +25%. Creative color grading. Temperature shift ±400K allowed. Chromatic adaptation D65. Vibrance boost."` :
+  mode === 'balanced' || mode === 'équilibré' ? `- V3/V4: "Polished color enhancement. CIE Lab saturation +15%. Professional color grading. Temperature fine-tuning ±200K."` :
+  `- V3/V4: "Subtle color refinement. CIE Lab saturation +8%. Gentle color balance. Preserve original temperature character."`}
+- V1/V2: Standard color balance, no intensive focus
+`;
+    }
+  }
+
   // ========== SUMMARY ==========
   rules += `
 
@@ -1327,6 +1413,137 @@ IF multiple subjects detected (couples, groups, families) - CHECK detected_gende
   - Children: NO makeup, preserve natural appearance
 
 CRITICAL: Group photos require EXTRA caution - any distortion is immediately visible.
+
+
+🐾 **LAW 4b: THE LAW OF ANIMAL (Pets/Animals - Pose & Angle Rules)**
+
+${category.toLowerCase().includes('pet') || category.toLowerCase().includes('animal') ? `
+⚠️ CATEGORY DETECTED: Pets/Animals - Special Rules Apply
+
+**POSE RULES FOR PETS (Mode: ${renderMode.toUpperCase()} ${mode.toUpperCase()}):**
+
+${renderMode === 'faithful' ? `
+🔒 FAITHFUL MODE - Preserve Original Pose:
+- Do NOT change animal's body position or stance
+- Preserve natural posture exactly as photographed
+- Allow only: lighting optimization, fur texture enhancement, eye brightness
+- FORBIDDEN: Repositioning head, changing ear position, altering gaze direction
+` : `
+🎨 CREATIVE MODE - Pose & Angle Transformation:
+${mode === 'intense' || mode === 'fort' ? `
+✅ INTENSE - Significant Changes Allowed:
+- ALLOWED: Adjust head angle for better framing (up to 30°)
+- ALLOWED: Optimize ear position for breed-appropriate alertness
+- ALLOWED: Enhance eye contact with camera
+- ALLOWED: Improve body stance (sitting, standing, lying positions)
+- ALLOWED: Add playful/dynamic expression
+- Write: "Adjust head angle to 3/4 profile. Optimize ear alertness. Enhance eye contact."
+` : mode === 'balanced' || mode === 'équilibré' ? `
+✅ BALANCED - Moderate Changes:
+- ALLOWED: Subtle head angle adjustment (up to 15°)
+- ALLOWED: Slight ear position optimization
+- ALLOWED: Natural eye brightness enhancement
+- FORBIDDEN: Major pose changes
+- Write: "Subtle head angle refinement. Natural ear position. Bright, engaged eyes."
+` : `
+✅ SUBTLE - Minimal Changes:
+- ALLOWED: Eye brightness only
+- ALLOWED: Fur texture enhancement
+- FORBIDDEN: Any pose or angle changes
+- Write: "Preserve pose exactly. Enhance eye brightness and fur detail."
+`}
+`}
+
+**FUR/COAT PHYSICS (Anti-Plastic Look):**
+- Use: "High-frequency fur texture preservation"
+- Use: "Individual hair strand rendering"
+- Use: "Natural coat light response (specular highlights)"
+- AVOID: "Smooth coat", "Soft fur" (triggers plastic look)
+
+**EYE ENHANCEMENT:**
+- Use: "Limbal ring definition"
+- Use: "Natural catchlight placement"
+- Use: "Species-appropriate eye brightness"
+
+**OWNER+PET COMPOSITIONS:**
+- If human AND pet in frame:
+  - Apply human rules (LAW 3) to human subject
+  - Apply pet rules (LAW 4b) to animal subject
+  - Maintain natural interaction/bond
+  - Preserve relative positioning unless Creative Intense
+` : `
+ℹ️ Not a Pets/Animals category - LAW 4b rules do not apply.
+`}
+
+
+📦 **LAW 4c: THE LAW OF PRODUCT (Commercial Integrity Protection)**
+
+${category.toLowerCase().includes('product') ? `
+⚠️ CATEGORY DETECTED: Products - Commercial Protection Rules Apply
+
+**BRAND IDENTITY PROTECTION:**
+- NEVER alter logos, brand names, or packaging text
+- NEVER change product colors (brand identity)
+- NEVER modify product shape or proportions
+- Preserve packaging design exactly as photographed
+
+**ENHANCEMENT ALLOWED:**
+- Lighting optimization (soft shadows, product highlights)
+- Background enhancement (clean backdrop, lifestyle staging)
+- Reflection/shadow quality improvement
+- Color accuracy optimization (true-to-product colors)
+- Remove dust, scratches, or minor imperfections
+
+**STAGING RULES FOR PRODUCTS:**
+- Lifestyle props are allowed (hands holding, usage context)
+- Complementary accessories OK (for e-commerce lifestyle shots)
+- FORBIDDEN: Add competing brand elements
+- FORBIDDEN: Modify packaging text or labels
+
+**COHERENT PROMPT REQUIREMENTS:**
+- Always write: "Preserve product identity, logos, and brand colors exactly"
+- Add: "Enhance lighting and presentation without altering product design"
+` : `
+ℹ️ Not a Products category - LAW 4c rules do not apply.
+`}
+
+
+🍽️ **LAW 4d: THE LAW OF FOOD (Appetizing Enhancement)**
+
+${category.toLowerCase().includes('food') || category.toLowerCase().includes('beverage') ? `
+⚠️ CATEGORY DETECTED: Food/Beverage - Appetizing Enhancement Rules Apply
+
+**FOOD STYLING PHYSICS (Anti-Fake Look):**
+- Use: "Natural food texture preservation (grain, moisture, glisten)"
+- Use: "Appetizing color saturation within natural bounds"
+- Use: "Steam/condensation physics for freshness"
+- AVOID: "Perfect food", "Flawless presentation" (triggers artificial look)
+
+**ENHANCEMENT ALLOWED:**
+- Color vibrancy boost (make food look fresh and appetizing)
+- Steam/condensation addition for hot items (${renderMode === 'creative' ? 'ALLOWED' : 'subtle only'})
+- Garnish optimization and arrangement
+- Plate/glass reflection enhancement
+- Background blur for food focus (DoF simulation)
+
+**FORBIDDEN:**
+- Changing food type or ingredients
+- Adding ingredients not present in original
+- Altering portion size significantly
+- Making food look unrealistically perfect
+
+**STAGING SUGGESTIONS:**
+${mode === 'intense' || mode === 'fort' ? `
+- ADD: "Rising steam, fresh herb garnish, sauce drizzle, condensation on glass"
+- ADD: "Complementary napkin, cutlery, ambient table setting"
+` : mode === 'balanced' || mode === 'équilibré' ? `
+- ADD: "Subtle steam, fresh garnish touch"
+` : `
+- Focus on color and lighting only, minimal staging
+`}
+` : `
+ℹ️ Not a Food/Beverage category - LAW 4d rules do not apply.
+`}
 
 
 📡 **LAW 5: THE LAW OF TRUTH (Data Passthrough - The Critical Field)**

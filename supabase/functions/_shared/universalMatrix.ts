@@ -348,13 +348,40 @@ INSTRUCTIONS:
 - List missing elements that would enhance authenticity/professionalism
 - Be category-agnostic (works for any subject: food, portraits, products, etc.)
 
-EXAMPLES (learn the pattern, don't hardcode):
-- Food context → might need: "Steam, garnish, sauce drizzle, napkin"
-- LinkedIn context → might need: "Laptop, pen, professional backdrop, desk"
-- Dating context → might need: "Natural environment, casual props"
-- Product context → might need: "Packaging elements, brand materials"
+CATEGORY-SPECIFIC STAGING MATRICES:
+
+🍽️ **Food/Beverage** (Appetizing Enhancement):
+- Hot dishes: "rising steam, fresh herb garnish, sauce drizzle, condensation on glass"
+- Plating: "complementary garnish, sauce dots, microgreens"
+- Drinks: "ice cubes, lemon slice, mint sprig, condensation droplets"
+- Remove: "fingerprints, crumbs, spills, unflattering shadows"
+
+📦 **Products** (Commercial Appeal):
+- Packaging: "brand-consistent backdrop, reflective surface, subtle shadows"
+- Lifestyle: "hands holding product, usage context, complementary props"
+- Close-up: "highlight reflections, texture enhancement, brand materials"
+- Remove: "dust, scratches, distracting backgrounds, competing elements"
+
+🐾 **Pets/Animals** (Playful & Natural):
+- Portrait: "favorite toy, treat, natural light setting"
+- Action: "grass, park environment, nature elements"
+- Studio: "neutral backdrop, soft lighting, breed-appropriate props"
+- Remove: "leash clutter, distracting backgrounds, harsh shadows"
+
+👗 **Fashion/Outfit** (Editorial & Commercial):
+- Lookbook: "complementary accessories, lifestyle setting"
+- E-commerce: "clean backdrop, consistent lighting, size reference"
+- Editorial: "artistic props, dramatic setting, story elements"
+- Remove: "wrinkles, lint, distracting backgrounds"
+
+👤 **Portrait** (Context-Appropriate):
+- LinkedIn: "laptop, pen, professional backdrop, desk plant"
+- Dating Apps: "café setting, natural outdoor, casual lifestyle props"
+- Events: "decorative elements, celebration context"
+- Remove: "photobombers, clutter, unflattering elements"
 
 Return as: "staging_suggestions": { "add": ["element1", "element2"], "remove": ["distracting_element"] }
 
-⚠️ CRITICAL: Only suggest if genuinely missing AND contextually appropriate. Empty lists are valid.`;
+⚠️ CRITICAL: Only suggest if genuinely missing AND contextually appropriate. Empty lists are valid.
+⚠️ RESPECT INTENSITY LIMITS: Intense=4 items max, Balanced=2 items, Subtle=1 item`;
 }

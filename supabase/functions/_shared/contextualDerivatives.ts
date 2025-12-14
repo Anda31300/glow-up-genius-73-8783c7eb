@@ -229,6 +229,33 @@ export function generateContextualDerivativePrompt(params: DerivativeTransformat
     return generatePortraitStudioPrompt(intensityMode, imageContext, framingType);
   }
 
+  // 🆕 v2.5.0 NEW DERIVATIVES
+
+  // 1️⃣6️⃣ CV PHOTO / PHOTO CV / RESUME
+  if (derivativeLower.includes('cv') || derivativeLower.includes('resume')) {
+    return generateCVPhotoPrompt(intensityMode, imageContext, framingType);
+  }
+
+  // 1️⃣7️⃣ WEDDING / MARIAGE
+  if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
+    return generateWeddingPrompt(intensityMode, imageContext, category, framingType);
+  }
+
+  // 1️⃣8️⃣ FITNESS / SPORT
+  if (derivativeLower.includes('fitness') || derivativeLower.includes('sport')) {
+    return generateFitnessPrompt(intensityMode, imageContext, category, framingType);
+  }
+
+  // 1️⃣9️⃣ FAMILY / FAMILLE
+  if (derivativeLower.includes('family') || derivativeLower.includes('famille')) {
+    return generateFamilyPrompt(intensityMode, imageContext, category, framingType);
+  }
+
+  // 2️⃣0️⃣ CATERING / TRAITEUR (Food specific)
+  if (derivativeLower.includes('catering') || derivativeLower.includes('traiteur')) {
+    return generateCateringPrompt(intensityMode, imageContext, framingType);
+  }
+
   // ❓ FALLBACK: Generic enhancement
   return generateGenericDerivativePrompt(derivative, intensityMode, imageContext, framingType);
 }
@@ -345,16 +372,18 @@ function generateVacationPrompt(intensityMode: string, context: ImageContext, fr
     }
   }
 
-  // 🎨 NEUTRAL/STUDIO/UNKNOWN CONTEXT - PLAN E PART B: No location bias, atmosphere only
-  // Changed approach: Instead of suggesting specific locations (beach bias),
-  // we let the AI choose based on the subject and overall image composition
+  // 🎨 NEUTRAL/STUDIO/UNKNOWN CONTEXT - EXPANDED VACATION BACKGROUNDS v2.5.0
   else if (background.includes('neutral') || background.includes('studio') || background.includes('plain') || background.includes('unknown')) {
     if (intensityMode === 'intense') {
-      return '🌍 TRANSFORM neutral background to VACATION atmosphere: Create a destination backdrop that naturally complements the subject (analyze clothing, lighting, pose to infer appropriate vacation type). AVOID defaulting to beaches - consider mountains, cities, countryside, parks based on visual cues. Ultimate getaway atmosphere matching the subject\'s style.';
+      return `🌍 TRANSFORM neutral background to VACATION paradise. Choose ONE based on subject style:
+• 🏊 Luxury pool terrace with palm trees, turquoise water, resort loungers, tropical cocktail vibes
+• 🌅 Hotel rooftop terrace with panoramic view, sunset colors, infinity pool edge, premium resort atmosphere
+• 🍽️ Seaside restaurant terrace with ocean view, white tablecloths, Mediterranean charm, golden hour dining
+Analyze subject attire/pose to select most coherent vacation setting. Ultimate getaway atmosphere.`;
     } else if (intensityMode === 'balanced') {
-      return '✈️ Add VACATION background atmosphere: Create travel setting backdrop appropriate to subject style (examine image for hints - formal attire→city, casual→nature, active→outdoor). Warm inviting travel atmosphere.';
+      return '✈️ Add VACATION background: Warm resort atmosphere (pool terrace, hotel view, or seaside dining appropriate to subject style). Relaxed travel ambiance.';
     } else {
-      return '🧳 Subtle vacation atmosphere: Add warm vacation tones and mood to current background without major transformation. Relaxed getaway vibe.';
+      return '🧳 Subtle vacation atmosphere: Add warm vacation tones (hints of pool, terrace, or coastal dining). Relaxed getaway vibe.';
     }
   }
 
@@ -416,18 +445,22 @@ function generateProfessionalPrompt(intensityMode: string, context: ImageContext
     }
   }
 
-  // 🏢 STUDIO/NEUTRAL (can transform to office/studio)
+  // 🏢 STUDIO/NEUTRAL - EXPANDED PROFESSIONAL BACKGROUNDS v2.5.0
   else if (background.includes('studio') || background.includes('neutral') || background.includes('plain')) {
     if (canTransformBackground) {
       if (intensityMode === 'intense') {
-        return '💼 TRANSFORM to high-end PROFESSIONAL studio: premium corporate backdrop (solid neutral gray/blue/white), executive lighting, sophisticated office/studio environment, top-tier professional presence. Transform clothing to executive attire, confident posture.';
+        return `💼 TRANSFORM to premium PROFESSIONAL setting. Choose ONE based on subject industry/style:
+• 🌿 Modern coworking space with indoor plants, natural light through large windows, minimalist design, startup energy
+• 📚 Executive library with wooden bookshelves, leather accents, warm ambient lighting, intellectual authority
+• 🏙️ Glass conference room with city skyline view, modern corporate aesthetic, power meeting atmosphere
+• 🌆 Corner office with panoramic city view, premium furnishings, C-suite executive presence
+Transform clothing to executive attire, confident posture. Match background to subject's professional archetype.`;
       } else if (intensityMode === 'balanced') {
-        return '🏢 Transform to professional setting: clean corporate background, refined office/studio atmosphere, executive-ready presentation.';
+        return '🏢 Transform to professional setting: Modern office atmosphere (coworking, library, or corporate - matching subject style). Refined executive presentation.';
       } else {
-        return '📋 Add professional polish: clean background, refined corporate presentation.';
+        return '📋 Add professional polish: Clean corporate background hints, refined business presentation.';
       }
     } else {
-      // If background cannot be transformed (shouldn't happen for full-image, but safety)
       if (intensityMode === 'intense') {
         return '💼 PROFESSIONAL enhancement: executive attire, confident posture, professional presence.';
       } else {
@@ -525,14 +558,44 @@ function generateDatingPrompt(intensityMode: string, context: ImageContext, fram
       }
     }
 
-    // 🎨 NEUTRAL/STUDIO - Create romantic atmosphere
+    // 🎨 NEUTRAL/STUDIO - Create romantic atmosphere from expanded options
     else if (background.includes('neutral') || background.includes('studio') || background.includes('plain')) {
       if (intensityMode === 'intense') {
-        return '💖 TRANSFORM neutral background to ROMANTIC date setting: Create warm inviting date atmosphere (analyze subject style to choose: urban chic, natural outdoor, or intimate indoor). Stunning flattering lighting, highly attractive presentation.';
+        // 🎯 EXPANDED DATING BACKGROUNDS v2.5.0 - More natural lifestyle settings
+        return `💖 TRANSFORM neutral background to ROMANTIC date setting. Choose ONE from these lifestyle options based on subject style:
+• ☕ Cozy café/coffee shop with warm bokeh, vintage wood tables, ambient string lights
+• 🍷 Wine bar with intimate candlelight, exposed brick, sophisticated evening mood
+• 🌿 Garden terrace with natural greenery, dappled sunlight, outdoor dining vibes
+• 🎨 Art gallery/museum with modern minimalist walls, artistic ambient lighting
+• 🏪 Local market with colorful stalls, authentic lifestyle feel, golden hour warmth
+• 🌅 Rooftop terrace with city skyline, sunset colors, cosmopolitan charm
+Apply: Stunning flattering lighting, highly attractive presentation, warm inviting atmosphere.`;
       } else if (intensityMode === 'balanced') {
-        return '💕 Add romantic dating background: Warm inviting atmosphere appropriate to subject style, flattering lighting.';
+        return '💕 Add romantic dating background: Warm inviting atmosphere (café, garden, or urban setting appropriate to subject style), flattering golden-hour lighting.';
       } else {
-        return '🌸 Subtle romantic atmosphere: Add gentle warm dating mood to background, soft flattering light.';
+        return '🌸 Subtle romantic atmosphere: Add gentle warm dating mood to background (soft café or garden hints), soft flattering light.';
+      }
+    }
+
+    // ☕ CAFÉ/TERRACE specific detection
+    else if (background.includes('café') || background.includes('cafe') || background.includes('coffee') || background.includes('terrace') || background.includes('terrasse')) {
+      if (intensityMode === 'intense') {
+        return '☕ ENHANCE café/terrace dating scene: Warm bokeh background, vintage café ambiance, intimate table setting, golden ambient lighting, artisanal coffee shop charm.';
+      } else if (intensityMode === 'balanced') {
+        return '☕ Enhance café dating atmosphere: Warm cozy coffee shop vibes, soft ambient lighting.';
+      } else {
+        return '☕ Subtle café warmth: Gentle warm tones, relaxed coffee date atmosphere.';
+      }
+    }
+
+    // 🌿 GARDEN/JARDIN specific detection
+    else if (background.includes('garden') || background.includes('jardin') || background.includes('botanical')) {
+      if (intensityMode === 'intense') {
+        return '🌿 ENHANCE garden dating scene: Lush greenery backdrop, dappled natural sunlight, romantic botanical setting, soft natural shadows, intimate garden atmosphere.';
+      } else if (intensityMode === 'balanced') {
+        return '🌿 Enhance garden dating atmosphere: Natural greenery, warm sunlight filtering, peaceful romantic setting.';
+      } else {
+        return '🌿 Subtle garden romance: Gentle natural tones, soft botanical backdrop.';
       }
     }
 
@@ -557,17 +620,23 @@ function generateDatingPrompt(intensityMode: string, context: ImageContext, fram
 }
 
 /**
- * 4️⃣ SOCIAL MEDIA: Contextual social enhancement
+ * 4️⃣ SOCIAL MEDIA: Contextual social enhancement - EXPANDED v2.5.0
  */
 function generateSocialMediaPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
   const { background } = context;
 
   if (intensityMode === 'intense') {
-    return `🚀 MAXIMIZE SOCIAL MEDIA impact: vibrant eye-catching colors, scroll-stopping appeal, trendy social atmosphere (enhance ${background} background for maximum engagement).`;
+    return `🚀 MAXIMIZE SOCIAL MEDIA impact. Choose ONE trendy backdrop based on subject aesthetic:
+• 💡 Neon wall with colorful LED/RGB lights, vibrant glow, modern club/gaming aesthetic, viral-worthy
+• ☕ Instagrammable café with trendy interior, aesthetic latte art, influencer-favorite décor, cozy chic
+• 🌸 Flower wall with lush floral arrangement, romantic pastel tones, photo-booth quality backdrop
+• ⬜ Minimalist studio with pure white/cream backdrop, clean shadows, high-fashion editorial feel
+• 🎨 Urban street art wall with colorful murals, edgy graffiti, authentic street style vibes
+Match backdrop to subject's style and aesthetic. Scroll-stopping, highly shareable quality.`;
   } else if (intensityMode === 'balanced') {
-    return '📱 Optimize for SOCIAL MEDIA: vibrant appealing colors, engaging presentation, shareable quality.';
+    return '📱 Optimize for SOCIAL MEDIA: Trendy backdrop (neon, café, floral, minimal, or street art matching subject style). Vibrant engaging presentation.';
   } else {
-    return '✨ Add subtle social polish: gentle color enhancement, clean presentation.';
+    return '✨ Add subtle social polish: Gentle trendy atmosphere hints, clean shareable presentation.';
   }
 }
 
@@ -626,17 +695,23 @@ function generatePortfolioPrompt(intensityMode: string, context: ImageContext, c
 }
 
 /**
- * 8️⃣ EVENTS: Celebration-focused contextual
+ * 8️⃣ EVENTS: Celebration-focused contextual - EXPANDED v2.5.0
  */
 function generateEventsPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
   const { background, lighting } = context;
 
   if (intensityMode === 'intense') {
-    return `🎉 DRAMATIC EVENT transformation: vibrant celebration atmosphere, premium event lighting, festive ${background} enhancement, memorable occasion feel.`;
+    return `🎉 DRAMATIC EVENT transformation. Choose ONE based on subject attire/context:
+• ✨ Gala evening with crystal chandeliers, elegant ballroom, sparkling ambient lighting, black-tie sophistication
+• 💒 Wedding celebration with romantic garden or elegant reception hall, floral arrangements, dreamy soft lighting
+• 🎤 Conference/award stage with professional spotlight, branded backdrop, speaker podium atmosphere
+• 🎂 Birthday celebration with festive decorations, warm party lighting, joyful gathering ambiance
+• 🍸 Rooftop cocktail party with city skyline, string lights, sophisticated evening networking vibe
+Match event type to subject's attire and expression. Premium celebration atmosphere.`;
   } else if (intensityMode === 'balanced') {
-    return '🎊 Event enhancement: festive atmosphere, celebration lighting, special occasion mood.';
+    return '🎊 Event enhancement: Festive atmosphere (gala, wedding, conference, party, or cocktail setting matching subject style). Celebration lighting, special occasion mood.';
   } else {
-    return '🎈 Subtle event warmth: gentle celebration atmosphere, special occasion feel.';
+    return '🎈 Subtle event warmth: Gentle celebration atmosphere hints, special occasion feel.';
   }
 }
 
@@ -750,6 +825,351 @@ function generateGenericDerivativePrompt(derivative: string, intensityMode: stri
     return `✨ Enhance for "${derivative}": adapt atmosphere to match use case, appropriate quality level.`;
   } else {
     return `🌟 Subtle enhancement for "${derivative}": gentle adaptation to context.`;
+  }
+}
+
+// ============================================================================
+// 🆕 v2.5.0 NEW DERIVATIVE PROMPT GENERATORS
+// ============================================================================
+
+/**
+ * 1️⃣6️⃣ CV PHOTO / PHOTO CV / RESUME: Ultra-professional headshot
+ *
+ * Contexte: Photo d'identité professionnelle pour CV, recrutement, candidatures.
+ * Standards: Fond neutre, éclairage de studio, expression confiante mais approchable.
+ */
+function generateCVPhotoPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const { background } = context;
+
+  // 🎯 FRAMING-AWARE
+  const focusOnFaceOnly = framingType === 'face-only';
+  const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
+
+  // 😊 FACE ONLY: Professional expression
+  if (focusOnFaceOnly) {
+    if (intensityMode === 'intense') {
+      return '📋 CV PHOTO EXPRESSION: Confident yet approachable professional smile, direct eye contact, trustworthy executive presence. PRESERVE background - optimize facial expression for recruitment success.';
+    } else if (intensityMode === 'balanced') {
+      return '📋 Professional CV expression: Confident smile, approachable demeanor.';
+    } else {
+      return '📋 Subtle CV polish: Slight confidence enhancement in expression.';
+    }
+  }
+
+  // 🧍 BODY FOCUS: Professional attire
+  if (focusOnBody) {
+    if (intensityMode === 'intense') {
+      return '👔 CV PHOTO TRANSFORMATION: Transform clothing to impeccable professional attire (clean business shirt/blouse, suit jacket, neutral colors), perfect posture, recruitment-ready presentation. PRESERVE background - focus on professional appearance only.';
+    } else if (intensityMode === 'balanced') {
+      return '👔 Professional CV attire: Clean business clothing, confident posture. Preserve background.';
+    } else {
+      return '👔 Subtle CV polish: Neat professional appearance, preserve background.';
+    }
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background to CV-appropriate setting
+  if (background.includes('neutral') || background.includes('studio') || background.includes('plain')) {
+    if (intensityMode === 'intense') {
+      return `📸 CV PHOTO PROFESSIONAL SETUP: Transform to impeccable CV photo setting:
+• Clean gradient background (soft gray to white, or professional blue gradient)
+• Perfect studio lighting (soft key light, subtle fill, clean shadows)
+• Professional headshot framing (head and shoulders, centered)
+• Confident yet approachable expression, direct eye contact
+• Impeccable professional attire (neutral colors, clean lines)
+Recruitment-ready, LinkedIn-optimized, corporate photography standards.`;
+    } else if (intensityMode === 'balanced') {
+      return '📸 CV Photo enhancement: Clean professional background, studio lighting, confident presentation, recruitment-ready quality.';
+    } else {
+      return '📸 Subtle CV Photo polish: Clean background, professional lighting, confident appearance.';
+    }
+  } else {
+    // Non-neutral background - create CV-appropriate atmosphere
+    if (intensityMode === 'intense') {
+      return '📸 TRANSFORM to CV PHOTO quality: Clean professional background (blur or replace with neutral gradient), studio-quality lighting, impeccable professional appearance, recruitment-ready presentation.';
+    } else if (intensityMode === 'balanced') {
+      return '📸 CV Photo upgrade: Professional background treatment, clean lighting, confident presentation.';
+    } else {
+      return '📸 CV Photo polish: Clean professional atmosphere, refined presentation.';
+    }
+  }
+}
+
+/**
+ * 1️⃣7️⃣ WEDDING / MARIAGE: Romantic elegance for multiple categories
+ *
+ * Multi-catégorie: Selfie/Portrait, Couple/Group, Fashion/Outfit, Food/Beverage
+ * Standards: Romantic lighting, elegant atmosphere, celebration feel.
+ */
+function generateWeddingPrompt(intensityMode: string, context: ImageContext, category: string, framingType?: string): string {
+  const { background, setting } = context;
+  const categoryLower = category.toLowerCase();
+
+  // 🎯 FRAMING-AWARE
+  const focusOnFaceOnly = framingType === 'face-only';
+  const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
+
+  // 👗 FASHION/OUTFIT: Wedding attire focus
+  if (categoryLower.includes('fashion')) {
+    if (intensityMode === 'intense') {
+      return `👰 WEDDING FASHION TRANSFORMATION: Transform to elegant bridal/formal wedding attire showcase:
+• Luxurious wedding attire presentation (gown details, suit elegance)
+• Romantic soft lighting with golden hour warmth
+• Elegant venue backdrop (garden, ballroom, chapel hints)
+• High-fashion editorial wedding photography style
+Bridal magazine quality, luxury wedding aesthetic.`;
+    } else if (intensityMode === 'balanced') {
+      return '👰 Wedding fashion enhancement: Elegant bridal/formal attire presentation, romantic soft lighting, wedding venue atmosphere.';
+    } else {
+      return '👰 Subtle wedding fashion polish: Elegant soft lighting, refined romantic atmosphere.';
+    }
+  }
+
+  // 🍰 FOOD/BEVERAGE: Wedding catering
+  if (categoryLower.includes('food')) {
+    if (intensityMode === 'intense') {
+      return `🎂 WEDDING FOOD PRESENTATION: Transform to luxury wedding catering showcase:
+• Elegant plating on fine china/crystal
+• Romantic candlelight and soft ambient lighting
+• Floral accents and elegant table setting hints
+• Wedding cake perfection with intricate details
+• Champagne elegance, celebration atmosphere
+Haute-cuisine wedding quality, luxury reception aesthetic.`;
+    } else if (intensityMode === 'balanced') {
+      return '🎂 Wedding food enhancement: Elegant presentation, romantic soft lighting, celebration atmosphere, luxury catering quality.';
+    } else {
+      return '🎂 Subtle wedding food polish: Elegant soft lighting, refined celebration feel.';
+    }
+  }
+
+  // 👫 COUPLE/GROUP: Wedding celebration
+  if (categoryLower.includes('couple') || categoryLower.includes('group')) {
+    if (focusOnFaceOnly) {
+      if (intensityMode === 'intense') {
+        return '💕 WEDDING COUPLE EXPRESSION: Radiant joy, deep connection, love-filled smiles, wedding day happiness. PRESERVE background - enhance romantic emotional expression.';
+      } else {
+        return '💕 Wedding couple joy: Radiant happy expressions, loving connection.';
+      }
+    }
+
+    if (intensityMode === 'intense') {
+      return `💒 WEDDING CELEBRATION TRANSFORMATION: Transform to romantic wedding scene. Choose ONE based on couple style:
+• 🌿 Garden wedding with lush greenery, floral arch, golden hour romantic lighting
+• 🏛️ Elegant venue with crystal chandeliers, marble columns, soft ambient glow
+• 🌅 Sunset ceremony with warm golden light, dreamy romantic atmosphere
+• 🌊 Beach wedding with ocean backdrop, soft natural lighting, barefoot elegance
+Transform attire to wedding elegance (gown/suit), joyful celebration poses, timeless romantic quality.`;
+    } else if (intensityMode === 'balanced') {
+      return '💒 Wedding enhancement: Romantic venue atmosphere (garden, elegant venue, or sunset setting), wedding attire elegance, joyful celebration mood.';
+    } else {
+      return '💒 Subtle wedding warmth: Soft romantic lighting, elegant celebration atmosphere.';
+    }
+  }
+
+  // 👤 SELFIE/PORTRAIT: Wedding portrait
+  if (focusOnFaceOnly) {
+    if (intensityMode === 'intense') {
+      return '💕 WEDDING PORTRAIT EXPRESSION: Radiant bridal/wedding joy, elegant beauty, romantic soft glow, celebration happiness. PRESERVE background - enhance romantic expression.';
+    } else {
+      return '💕 Wedding portrait joy: Radiant elegant expression, romantic warmth.';
+    }
+  }
+
+  if (focusOnBody) {
+    if (intensityMode === 'intense') {
+      return '👰 WEDDING PORTRAIT TRANSFORMATION: Transform to elegant wedding attire (gown/suit/formal), romantic soft lighting, bridal/formal beauty, wedding day elegance. PRESERVE background - focus on subject presentation.';
+    } else {
+      return '👰 Wedding portrait: Elegant formal attire, romantic soft lighting.';
+    }
+  }
+
+  // Default wedding transformation
+  if (intensityMode === 'intense') {
+    return `💒 WEDDING PORTRAIT TRANSFORMATION: Transform to romantic wedding setting:
+• Elegant venue backdrop (garden arch, ballroom, chapel)
+• Soft romantic golden hour lighting
+• Wedding elegance in attire and styling
+• Timeless romantic photography aesthetic
+Bridal magazine quality, celebration elegance.`;
+  } else if (intensityMode === 'balanced') {
+    return '💒 Wedding enhancement: Romantic venue atmosphere, elegant soft lighting, wedding celebration mood.';
+  } else {
+    return '💒 Subtle wedding polish: Soft romantic lighting, elegant celebration feel.';
+  }
+}
+
+/**
+ * 1️⃣8️⃣ FITNESS / SPORT: Athletic and dynamic presentation
+ *
+ * Multi-catégorie: Selfie/Portrait, Fashion/Outfit, Products
+ * Standards: Dynamic energy, athletic lighting, motivational atmosphere.
+ */
+function generateFitnessPrompt(intensityMode: string, context: ImageContext, category: string, framingType?: string): string {
+  const { background, setting } = context;
+  const categoryLower = category.toLowerCase();
+
+  // 🎯 FRAMING-AWARE
+  const focusOnFaceOnly = framingType === 'face-only';
+  const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
+
+  // 📦 PRODUCTS: Fitness equipment showcase
+  if (categoryLower.includes('product')) {
+    if (intensityMode === 'intense') {
+      return `🏋️ FITNESS PRODUCT SHOWCASE: Transform to premium fitness equipment presentation:
+• Dynamic gym/athletic backdrop
+• High-contrast lighting showcasing product features
+• Motion-implied dynamism (sweat, action context)
+• Premium sports brand aesthetic
+• In-use lifestyle context if appropriate
+Commercial fitness brand quality, motivational athletic appeal.`;
+    } else if (intensityMode === 'balanced') {
+      return '🏋️ Fitness product enhancement: Athletic backdrop, dynamic lighting, premium sports presentation.';
+    } else {
+      return '🏋️ Subtle fitness product polish: Clean athletic presentation, dynamic appeal.';
+    }
+  }
+
+  // 👗 FASHION/OUTFIT: Sportswear showcase
+  if (categoryLower.includes('fashion')) {
+    if (intensityMode === 'intense') {
+      return `👟 FITNESS FASHION TRANSFORMATION: Transform to dynamic sportswear showcase:
+• Athletic pose showing movement and energy
+• Gym, outdoor track, or sport-specific backdrop
+• High-contrast dynamic lighting emphasizing athletic form
+• Sweat-glistening skin texture (authenticity)
+• Premium activewear brand aesthetic
+Nike/Adidas campaign quality, athletic editorial style.`;
+    } else if (intensityMode === 'balanced') {
+      return '👟 Fitness fashion enhancement: Athletic backdrop, dynamic pose, sportswear presentation quality.';
+    } else {
+      return '👟 Subtle fitness fashion polish: Athletic lighting, dynamic energy hints.';
+    }
+  }
+
+  // 👤 SELFIE/PORTRAIT: Fitness portrait
+  if (focusOnFaceOnly) {
+    if (intensityMode === 'intense') {
+      return '💪 FITNESS PORTRAIT EXPRESSION: Determined athletic focus, confident strength, healthy glow, post-workout energy. PRESERVE background - enhance athletic confidence expression.';
+    } else if (intensityMode === 'balanced') {
+      return '💪 Fitness expression: Confident athletic determination, healthy energy.';
+    } else {
+      return '💪 Subtle fitness expression: Confident healthy glow.';
+    }
+  }
+
+  if (focusOnBody) {
+    if (intensityMode === 'intense') {
+      return '🏃 FITNESS BODY TRANSFORMATION: Transform to athletic fitness presentation - sportswear/gym attire, confident powerful pose, athletic physique emphasis, healthy glow, dynamic energy. PRESERVE background - focus on athletic presentation.';
+    } else if (intensityMode === 'balanced') {
+      return '🏃 Fitness body enhancement: Athletic attire, confident powerful posture, healthy glow.';
+    } else {
+      return '🏃 Subtle fitness polish: Athletic confidence, healthy energy.';
+    }
+  }
+
+  // 🖼️ FULL IMAGE: Transform to fitness setting
+  if (intensityMode === 'intense') {
+    return `🏆 FITNESS TRANSFORMATION: Transform to dynamic athletic scene. Choose ONE based on fitness style:
+• 🏋️ Modern gym with premium equipment, dramatic spot lighting, motivational atmosphere
+• 🏃 Outdoor track/stadium with golden hour athletic lighting, performance energy
+• 🧘 Yoga studio with serene natural light, zen minimalist aesthetic
+• 🥊 Boxing gym with gritty authentic atmosphere, raw athletic power
+• 🏔️ Outdoor trail/nature with adventure fitness vibes, natural athletic setting
+Transform to athletic presentation, dynamic pose, peak performance aesthetic.`;
+  } else if (intensityMode === 'balanced') {
+    return '🏆 Fitness enhancement: Athletic backdrop (gym, outdoor, studio matching subject style), dynamic lighting, motivational athletic atmosphere.';
+  } else {
+    return '🏆 Subtle fitness polish: Athletic lighting, healthy dynamic energy.';
+  }
+}
+
+/**
+ * 1️⃣9️⃣ FAMILY / FAMILLE: Warm family connection
+ *
+ * Multi-catégorie: Couple/Group, Pets/Animals
+ * Standards: Warm natural lighting, authentic connection, home comfort.
+ */
+function generateFamilyPrompt(intensityMode: string, context: ImageContext, category: string, framingType?: string): string {
+  const { background, setting } = context;
+  const categoryLower = category.toLowerCase();
+
+  // 🎯 FRAMING-AWARE
+  const focusOnFaceOnly = framingType === 'face-only';
+  const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
+
+  // 🐾 PETS/ANIMALS: Family pet portrait
+  if (categoryLower.includes('pet')) {
+    if (intensityMode === 'intense') {
+      return `🐕 FAMILY PET PORTRAIT: Transform to heartwarming family-with-pet scene:
+• Warm home environment or natural outdoor setting
+• Soft natural lighting emphasizing family bond
+• Joyful interaction between family members and pet
+• Authentic genuine connection moments
+• Cozy home comfort or garden warmth
+Family photography quality, heartwarming pet-family bond.`;
+    } else if (intensityMode === 'balanced') {
+      return '🐕 Family pet enhancement: Warm home atmosphere, natural lighting, genuine family-pet bond, heartwarming connection.';
+    } else {
+      return '🐕 Subtle family pet warmth: Soft natural lighting, authentic connection feel.';
+    }
+  }
+
+  // 👫 COUPLE/GROUP: Family portrait
+  if (focusOnFaceOnly) {
+    if (intensityMode === 'intense') {
+      return '👨‍👩‍👧 FAMILY EXPRESSION: Warm genuine smiles, loving connection, family joy and togetherness, authentic happiness. PRESERVE background - enhance family warmth in expressions.';
+    } else {
+      return '👨‍👩‍👧 Family joy: Warm genuine smiles, loving family connection.';
+    }
+  }
+
+  if (focusOnBody) {
+    if (intensityMode === 'intense') {
+      return '👨‍👩‍👧 FAMILY PORTRAIT TRANSFORMATION: Transform to cohesive family look - coordinated comfortable attire (not matching, but harmonious colors), close connected poses, warm family body language. PRESERVE background - focus on family cohesion.';
+    } else if (intensityMode === 'balanced') {
+      return '👨‍👩‍👧 Family portrait: Coordinated comfortable look, connected poses, warm family feel.';
+    } else {
+      return '👨‍👩‍👧 Subtle family polish: Harmonious appearance, warm connection.';
+    }
+  }
+
+  // 🖼️ FULL IMAGE: Family setting transformation
+  if (intensityMode === 'intense') {
+    return `👨‍👩‍👧‍👦 FAMILY PORTRAIT TRANSFORMATION: Transform to heartwarming family setting. Choose ONE based on family style:
+• 🏡 Cozy home interior with warm natural window light, living room comfort
+• 🌳 Garden/backyard with soft golden hour, natural family outdoor
+• 🏖️ Beach family with soft ocean light, relaxed vacation togetherness
+• 🍂 Autumn park with warm fall colors, natural family adventure
+• 📸 Studio family with clean backdrop, timeless professional quality
+Coordinated family styling, genuine connected poses, warm authentic family photography.`;
+  } else if (intensityMode === 'balanced') {
+    return '👨‍👩‍👧‍👦 Family enhancement: Warm family setting (home, garden, or outdoor matching family style), soft natural lighting, genuine connection atmosphere.';
+  } else {
+    return '👨‍👩‍👧‍👦 Subtle family warmth: Soft warm lighting, authentic family togetherness feel.';
+  }
+}
+
+/**
+ * 2️⃣0️⃣ CATERING / TRAITEUR: Professional food service presentation
+ *
+ * Catégorie: Food/Beverage
+ * Standards: Large-scale elegant presentation, event service quality.
+ */
+function generateCateringPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  const { background } = context;
+
+  if (intensityMode === 'intense') {
+    return `🍽️ CATERING PRESENTATION: Transform to professional catering/traiteur showcase:
+• Elegant buffet or plated service presentation
+• Large-scale event quality (multiple dishes, variety display)
+• Professional chafing dishes, silver service, elegant linens
+• Warm ambient event lighting (chandeliers, candles)
+• Corporate event or wedding reception atmosphere
+• Garnish perfection, appetizing steam, fresh appeal
+Professional catering portfolio quality, event service excellence.`;
+  } else if (intensityMode === 'balanced') {
+    return '🍽️ Catering enhancement: Elegant service presentation, event quality atmosphere, professional large-scale food display, warm ambient lighting.';
+  } else {
+    return '🍽️ Subtle catering polish: Professional service presentation, elegant event atmosphere.';
   }
 }
 

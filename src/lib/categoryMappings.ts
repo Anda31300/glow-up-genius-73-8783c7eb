@@ -149,13 +149,22 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Vacation': 'Vacances',
     'Professional': 'Professionnel',
     'Portrait Studio': 'Portrait Studio',
+    // 🆕 v2.5.0 - New derivatives
+    'CV Photo': 'Photo CV',
+    'Resume': 'Photo CV', // Alias
+    'Wedding': 'Mariage',
+    'Fitness': 'Fitness',
+    'Sport': 'Fitness', // Alias
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
     'Applications de rencontre': 'Applications de rencontre',
     'Événements': 'Événements',
     'Vacances': 'Vacances',
-    'Professionnel': 'Professionnel'
+    'Professionnel': 'Professionnel',
+    'Photo CV': 'Photo CV',
+    'Mariage': 'Mariage',
+    'Fitness': 'Fitness'
   },
 
   'Couple/Group': {
@@ -165,12 +174,18 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Dating': 'Rencontres',
     'Dating Apps': 'Applications de rencontre', // Alias backend
     'Portfolio': 'Portfolio',
+    // 🆕 v2.5.0 - New derivatives
+    'Wedding': 'Mariage',
+    'Family': 'Famille',
+    'Family Portrait': 'Famille', // Alias
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
     'Événements': 'Événements',
     'Rencontres': 'Rencontres',
-    'Applications de rencontre': 'Applications de rencontre'
+    'Applications de rencontre': 'Applications de rencontre',
+    'Mariage': 'Mariage',
+    'Famille': 'Famille'
   },
 
   'Fashion/Outfit': {
@@ -180,11 +195,20 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'E-commerce': 'E-commerce',
     'Ads': 'Publicités',
     'Editorial': 'Éditorial',
+    // 🆕 v2.5.0 - New derivatives
+    'Wedding': 'Mariage',
+    'Bridal': 'Mariage', // Alias
+    'Fitness': 'Fitness',
+    'Sport': 'Fitness', // Alias
+    'Sportswear': 'Fitness', // Alias
+    'Activewear': 'Fitness', // Alias
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
     'Publicités': 'Publicités',
-    'Éditorial': 'Éditorial'
+    'Éditorial': 'Éditorial',
+    'Mariage': 'Mariage',
+    'Fitness': 'Fitness'
   },
 
   'Food/Beverage': {
@@ -193,12 +217,18 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Restaurant Menu': 'Menu restaurant',
     'Blogging': 'Blog',
     'Ads': 'Publicités',
+    // 🆕 v2.5.0 - New derivatives
+    'Wedding': 'Mariage',
+    'Catering': 'Traiteur',
+    'Wedding Catering': 'Mariage', // Alias
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
     'Menu restaurant': 'Menu restaurant',
     'Blog': 'Blog',
-    'Publicités': 'Publicités'
+    'Publicités': 'Publicités',
+    'Mariage': 'Mariage',
+    'Traiteur': 'Traiteur'
   },
 
   'Products': {
@@ -207,10 +237,16 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'E-commerce': 'E-commerce',
     'Ads': 'Publicités',
     'Catalog': 'Catalogue',
+    // 🆕 v2.5.0 - New derivatives
+    'Fitness': 'Fitness',
+    'Sport': 'Fitness', // Alias
+    'Gym Equipment': 'Fitness', // Alias
+    'Sports Gear': 'Fitness', // Alias
 
     // FR → FR (passthrough)
     'Publicités': 'Publicités',
-    'Catalogue': 'Catalogue'
+    'Catalogue': 'Catalogue',
+    'Fitness': 'Fitness'
   },
 
   'Pets/Animals': {
@@ -218,10 +254,15 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Social Media': 'Réseaux sociaux',
     'Adoption': 'Adoption',
     'Pet Ads': 'Publicités pour animaux',
+    // 🆕 v2.5.0 - New derivatives
+    'Family': 'Famille',
+    'Family Portrait': 'Famille', // Alias
+    'Family Pet': 'Famille', // Alias
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
-    'Publicités pour animaux': 'Publicités pour animaux'
+    'Publicités pour animaux': 'Publicités pour animaux',
+    'Famille': 'Famille'
   }
 };
 
