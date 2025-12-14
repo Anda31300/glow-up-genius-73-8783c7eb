@@ -529,11 +529,63 @@ export function getContextualDerivativePrompt(...) {
 #### 4. Ajouter les mappings frontend dans `categoryMappings.ts`
 
 ```typescript
-export const DERIVATIVE_MAPPINGS = {
+// src/lib/categoryMappings.ts - DERIVATIVE_MAPPINGS
+// Ajouter dans CHAQUE catégorie supportée par le dérivé:
+
+'Selfie/Portrait': {
   // ... existing
-  'New Derivative': { fr: 'Nouveau Dérivé', en: 'New Derivative' },
-};
+  'New Derivative': 'Nouveau Dérivé',    // EN → FR
+  'Nouveau Dérivé': 'Nouveau Dérivé',    // FR → FR (passthrough)
+},
+
+'Couple/Group': {
+  // ... existing
+  'New Derivative': 'Nouveau Dérivé',
+  'Nouveau Dérivé': 'Nouveau Dérivé',
+},
+// etc. pour chaque catégorie supportée
 ```
+
+#### 5. Ajouter les labels UI dans `translations.ts` (TOUTES LES LANGUES)
+
+```typescript
+// src/lib/translations.ts - category.derivatives
+// Ajouter dans CHAQUE langue (EN, FR, ES, DE, PT, IT):
+
+// English (en) - ligne ~338
+derivatives: {
+  selfie: ['Social Media', ..., 'New Derivative'],  // Ajouter à la fin
+  couple: ['Social Media', ..., 'New Derivative'],
+  // etc.
+}
+
+// French (fr) - ligne ~761
+derivatives: {
+  selfie: ['Réseaux sociaux', ..., 'Nouveau Dérivé'],
+  couple: ['Réseaux sociaux', ..., 'Nouveau Dérivé'],
+  // etc.
+}
+
+// Spanish (es) - ligne ~1145
+derivatives: {
+  selfie: ['Redes sociales', ..., 'Nuevo Derivado'],
+  // etc.
+}
+
+// German (de) - ligne ~1479
+// Portuguese (pt) - ligne ~1812
+// Italian (it) - ligne ~2145
+```
+
+**⚠️ IMPORTANT - 6 LANGUES À METTRE À JOUR**:
+| Langue | Ligne approximative | Clé de section |
+|--------|---------------------|----------------|
+| English (en) | ~338 | `category.derivatives` |
+| French (fr) | ~761 | `category.derivatives` |
+| Spanish (es) | ~1145 | `category.derivatives` |
+| German (de) | ~1479 | `category.derivatives` |
+| Portuguese (pt) | ~1812 | `category.derivatives` |
+| Italian (it) | ~2145 | `category.derivatives` |
 
 **❌ PATTERNS INTERDITS**:
 
@@ -568,12 +620,19 @@ else { /* subtle */ ... }
 ```
 
 **Checklist de validation**:
+
+**Backend** (`supabase/functions/_shared/`):
+- [ ] `contextualDerivatives.ts` - Fonction `generate{Derivative}Prompt()` créée
+- [ ] `contextualDerivatives.ts` - Switch case ajouté dans `getContextualDerivativePrompt()`
+- [ ] `contextualWeights.ts` - Poids contextuels définis pour chaque catégorie supportée
 - [ ] La fonction utilise `getBackgroundInstruction()` pour TOUS les cas avec background
 - [ ] Le framing (`focusOnFaceOnly`, `focusOnBody`) est respecté pour le SUJET
 - [ ] Les 3 niveaux d'intensité sont gérés (intense, balanced, subtle)
 - [ ] Pas de "PRESERVE background" hardcodé
-- [ ] Les poids contextuels sont définis
-- [ ] Les mappings FR/EN sont ajoutés
+
+**Frontend** (`src/lib/`):
+- [ ] `categoryMappings.ts` - `DERIVATIVE_MAPPINGS` mis à jour (toutes catégories supportées)
+- [ ] `translations.ts` - Labels ajoutés pour **6 langues** (EN, FR, ES, DE, PT, IT)
 
 ---
 
