@@ -12,11 +12,8 @@ verify_jwt = true
 [functions.enhance-image]
 verify_jwt = true
 
-[functions.manual-enhance]
-verify_jwt = true
-
-[functions.prepare-variant-strategies]
-verify_jwt = true
+# manual-enhance → archived (moved to _archive/)
+# prepare-variant-strategies → removed (not in use)
 
 [functions.summarize-improvements]
 verify_jwt = true
