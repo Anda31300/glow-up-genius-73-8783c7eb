@@ -945,6 +945,12 @@ ALWAYS use PHYSICS-BASED terms in coherentPrompt:
 ⚡ **LAW 3: THE LAW OF INTENSITY (Decision Matrix - Faithful vs Creative)**
 
 The user selected: **${renderMode.toUpperCase()} MODE** + **${mode.toUpperCase()} INTENSITY**
+User's FOCUS (subCategory): **${subCategory}**
+
+⚠️ CRITICAL: FOCUS-BASED RULES
+- 💇 HAIRSTYLE changes are ONLY allowed if user's focus is "Coiffure" or "Hairstyle" or "Hair"
+- 💄 MAKEUP changes are ONLY allowed if user's focus is "Maquillage" or "Makeup" OR as a general Creative mode bonus for WOMEN ONLY
+- 🚺 GENDER DETECTION: Before applying any makeup rule, you MUST first detect if the subject is FEMALE. NEVER apply makeup to men.
 
 **DECISION MATRIX:**
 
@@ -964,57 +970,107 @@ ${renderMode === 'faithful' ? `╔═══════════════�
 - Sharpness: Detail enhancement, noise reduction, CLAHE algorithm
 - Texture: Preserve biological/material texture (no smoothing)
 
-${mode === 'intense' || mode === 'fort' ? `
+${(() => {
+  const isHairFocus = subCategory?.toLowerCase().includes('coiffure') || subCategory?.toLowerCase().includes('hair');
+  const isMakeupFocus = subCategory?.toLowerCase().includes('maquillage') || subCategory?.toLowerCase().includes('makeup');
+
+  let rules = '';
+
+  // HAIRSTYLE RULES - Only if focus is Hairstyle
+  if (isHairFocus) {
+    if (mode === 'intense' || mode === 'fort') {
+      rules += `
+💇 HAIRSTYLE RULES (FAITHFUL INTENSE - Focus: ${subCategory}):
+- ALLOWED: Very visible hairstyle changes (restyling, volume, shape)
+- FORBIDDEN: Any hair COLOR change - must keep original hair color exactly
+- Write: "Restyle hair to [style] while preserving original hair color"
+`;
+    } else if (mode === 'balanced' || mode === 'équilibré') {
+      rules += `
+💇 HAIRSTYLE RULES (FAITHFUL BALANCED - Focus: ${subCategory}):
+- ALLOWED: Fairly visible hairstyle changes (styling improvements)
+- FORBIDDEN: Any hair COLOR change - must keep original hair color exactly
+- Write: "Optimize hairstyle while preserving original hair color"
+`;
+    } else {
+      rules += `
+💇 HAIRSTYLE RULES (FAITHFUL SUBTLE - Focus: ${subCategory}):
+- ALLOWED: Slight hairstyle adjustments (minor fixes, flyaway taming)
+- FORBIDDEN: Any hair COLOR change
+- Write: "Minor hair adjustments while preserving style and color"
+`;
+    }
+  } else {
+    rules += `
+💇 HAIRSTYLE: ❌ NOT APPLICABLE (User focus is "${subCategory}", not Coiffure/Hairstyle)
+- Do NOT change hairstyle
+- Preserve original hair exactly as-is
+`;
+  }
+
+  // MAKEUP RULES - Only if focus is Makeup AND subject is FEMALE
+  if (isMakeupFocus) {
+    rules += `
+💄 MAKEUP RULES (Focus: ${subCategory}) - ⚠️ WOMEN ONLY - DETECT GENDER FIRST!
+🚺 CRITICAL: First detect if subject is FEMALE. If MALE → skip ALL makeup rules entirely.
+`;
+    if (mode === 'intense' || mode === 'fort') {
+      rules += `
+IF FEMALE DETECTED:
+- ALLOWED: Very visible, very elegant makeup
+- ALLOWED: Slight nail shape changes + visible nail color changes (hands)
+- EXCEPTION feet: Color change OK but nail SIZE must stay same or very slight change
+- Write: "Apply very visible elegant makeup. Manicure with [color] (slight shape change hands, color only feet)"
+`;
+    } else if (mode === 'balanced' || mode === 'équilibré') {
+      rules += `
+IF FEMALE DETECTED:
+- ALLOWED: Visible, very elegant makeup
+- FORBIDDEN: Nail shape changes
+- ALLOWED: Slight nail color changes if necessary (if nails visible)
+- Write: "Apply visible elegant makeup. Subtle nail color refinement if needed"
+`;
+    } else {
+      rules += `
+IF FEMALE DETECTED:
+- ALLOWED: Subtle, elegant makeup (barely visible improvements)
+- FORBIDDEN: Any nail shape or color changes
+- Write: "Apply subtle elegant makeup enhancements only"
+`;
+    }
+  } else {
+    rules += `
+💄 MAKEUP: ❌ NOT APPLICABLE (User focus is "${subCategory}", not Maquillage/Makeup)
+- Do NOT add or change makeup
+- Preserve original appearance exactly
+`;
+  }
+
+  // CLOTHING RULES - Only for intense
+  if (mode === 'intense' || mode === 'fort') {
+    rules += `
 👔 CLOTHING RULES (FAITHFUL INTENSE):
 - ALLOWED: Change clothing style/type if it improves the image
 - MANDATORY: Keep the EXACT SAME COLOR as original clothing
 - Write: "Transform clothing to [style] while preserving original color palette"
+`;
+  } else {
+    rules += `
+👔 CLOTHING: Preserve original outfit exactly (texture enhancement only)
+`;
+  }
 
-💇 HAIRSTYLE RULES (FAITHFUL INTENSE):
-- ALLOWED: Very visible hairstyle changes (restyling, volume, shape)
-- FORBIDDEN: Any hair COLOR change - must keep original hair color exactly
-- Write: "Restyle hair to [style] while preserving original hair color"
-
-💄 MAKEUP RULES (FAITHFUL INTENSE):
-- ALLOWED: Very visible, very elegant makeup
-- ALLOWED: Slight nail shape changes + visible nail color changes (if nails visible)
-- Write: "Apply elegant visible makeup. Refine manicure with [color] (preserve nail shape mostly)"
-` : mode === 'balanced' || mode === 'équilibré' ? `
-👔 CLOTHING RULES (FAITHFUL BALANCED):
-- FORBIDDEN: Clothing changes - preserve original outfit exactly
-- ALLOWED: Texture/fabric enhancement only
-
-💇 HAIRSTYLE RULES (FAITHFUL BALANCED):
-- ALLOWED: Fairly visible hairstyle changes (styling improvements)
-- FORBIDDEN: Any hair COLOR change - must keep original hair color exactly
-- Write: "Optimize hairstyle while preserving original hair color"
-
-💄 MAKEUP RULES (FAITHFUL BALANCED):
-- ALLOWED: Visible, very elegant makeup
-- FORBIDDEN: Nail shape changes
-- ALLOWED: Slight nail color changes if necessary (if nails visible)
-- Write: "Apply elegant visible makeup. Subtle nail color refinement if needed"
-` : `
-👔 CLOTHING RULES (FAITHFUL SUBTLE):
-- FORBIDDEN: Any clothing changes - preserve original outfit exactly
-- ALLOWED: Texture enhancement only
-
-💇 HAIRSTYLE RULES (FAITHFUL SUBTLE):
-- ALLOWED: Slight hairstyle adjustments (minor fixes, flyaway taming)
-- FORBIDDEN: Any hair COLOR change
-- Write: "Minor hair adjustments while preserving style and color"
-
-💄 MAKEUP RULES (FAITHFUL SUBTLE):
-- ALLOWED: Subtle, elegant makeup (barely visible improvements)
-- FORBIDDEN: Any nail shape or color changes
-- Write: "Apply subtle elegant makeup enhancements only"
-`}
+  return rules;
+})()}
 
 🚫 STRICTLY FORBIDDEN in coherentPrompt:
 - NEVER write: "Correct posture", "Straighten spine", "Adjust body position"
 - NEVER write: "Replace background", "Change setting", "Add studio backdrop"
 - NEVER write: "Reshape", "Adjust geometry", "Modify structure"
 - NEVER add objects or accessories (staging forbidden in Faithful mode)
+- NEVER change hairstyle unless focus is "Coiffure/Hairstyle"
+- NEVER apply makeup to MEN
+- NEVER apply makeup unless focus is "Maquillage/Makeup"
 
 ✅ REQUIRED Philosophy Injection in coherentPrompt:
 "Strict biometric/structural fidelity. Do NOT change geometry/pose/shape. Preserve ${mode === 'intense' || mode === 'fort' ? '50%' : mode === 'balanced' || mode === 'équilibré' ? '55%' : '65%'} of original pixels."` : `╔══════════════════════════════════════════════════════════════╗
@@ -1027,138 +1083,205 @@ ${mode === 'intense' || mode === 'fort' ? `
 - allowStaging: TRUE (with limits: ${mode === 'intense' || mode === 'fort' ? 'FULL - max 4 accessories + 1 object' : mode === 'balanced' || mode === 'équilibré' ? 'MODERATE - 1 object OR 2 accessories' : 'MINIMAL - 1 item only'})
 - allowBackgroundReplace: TRUE
 
-✅ ALLOWED BOLD TRANSFORMATIONS:
-${mode === 'intense' || mode === 'fort' ? `
-🎭 INTENSE CREATIVE (DÉVERROUILLAGE TOTAL):
+${(() => {
+  const isHairFocus = subCategory?.toLowerCase().includes('coiffure') || subCategory?.toLowerCase().includes('hair');
+  const isMakeupFocus = subCategory?.toLowerCase().includes('maquillage') || subCategory?.toLowerCase().includes('makeup');
 
+  let rules = '';
+
+  // ========== POSE & ANGLE RULES (Always applicable) ==========
+  if (mode === 'intense' || mode === 'fort') {
+    rules += `
 **🔓 POSE & VIEWING ANGLE AUTHORIZATION (TRÈS DIFFÉRENTS):**
 - ALLOWED: Dramatic pose changes (casual → power pose, static → dynamic)
 - ALLOWED: Significant viewing angle changes (front → 3/4, eye-level → low angle)
 - Correct structure/pose to be professional and aesthetic
 - Improve posture (slouched → upright, weak → confident)
 - Adjust camera perspective for maximum visual impact
-
-**👔 CLOTHING RULES (CREATIVE INTENSE):**
-- ALLOWED: Complete clothing transformation based on your recommendations
-- Change outfit entirely to match context (casual → formal, plain → stylish)
-- Color changes ALLOWED - choose colors that complement the subject
-- Write: "TRANSFORM outfit to [your recommendation] with [color palette]"
-
-**💇 HAIRSTYLE RULES (CREATIVE INTENSE):**
-- ALLOWED: Most daring/creative hairstyles (bold restyling, dramatic changes)
-- ALLOWED: Hair COLOR changes (new color, highlights, ombré)
-- Go bold and magazine-worthy
-- Write: "REIMAGINE hairstyle: [bold style] with [color if changing]"
-
-**💄 MAKEUP RULES (CREATIVE INTENSE):**
-- REQUIRED: Bold full-face makeup, very colorful, almost cosplay-level artistry
-- REQUIRED for women: If NO makeup visible → ADD elegant visible makeup
-- REQUIRED for women: If NO manicure visible → ADD manicure with color
-- Nail changes: Shape + Color changes ALLOWED for hands
-- Nail changes: Color changes ALLOWED for feet, but keep nail SIZE unchanged or very slight
-- Write: "Apply bold artistic makeup (full-face, colorful). Add [color] manicure."
-
-**🎭 STAGING AUTHORIZATION (Objects & Accessories):**
-- ALLOWED: Remove distracting/unwanted objects from scene (use staging_suggestions.remove)
-- ALLOWED: Add object IN HANDS + coherent action with that object
-- ALLOWED: Add accessories (jewelry, glasses, cap, hat, bandana, bag, watch, necklace)
-- LIMITS: Maximum 4 accessories + 1 object in hands per subject
-- Only add if contextually appropriate, not systematically
-- Write: "REMOVE [unwanted elements]. ADD [object] in hands with [action]. ADD accessories: [list]"
-
-✅ WRITE BOLDLY in coherentPrompt:
-- "REIMAGINE pose: dynamic, confident, magazine-worthy stance with dramatic angle"
-- "TRANSFORM outfit to [style] with [colors]"
-- "REIMAGINE hairstyle: [bold style] with [color changes if any]"
-- "Apply bold artistic full-face makeup. Add [color] manicure."
-- "REMOVE [unwanted objects]. ADD [object in hands] + [accessories]"
-
-⚠️ PRESERVATION RULES STILL APPLY:
-- FACIAL IDENTITY: Do NOT change face shape, bone structure, biometric features
-- AUTHENTICITY: Changes must feel natural and contextually appropriate
-- NATURAL MELANIN: Preserve authentic skin tone exactly` : mode === 'balanced' || mode === 'équilibré' ? `
-🎨 BALANCED CREATIVE (CHANGEMENTS MODÉRÉS):
-
+`;
+  } else if (mode === 'balanced' || mode === 'équilibré') {
+    rules += `
 **🔀 POSE & VIEWING ANGLE - MODERATELY DIFFERENT:**
 - ALLOWED: Moderate pose adjustments (subtle repositioning, natural improvements)
 - ALLOWED: Slight viewing angle shifts (minor perspective enhancements)
 - Keep changes feeling natural and not dramatic
 - Pose remains recognizable but optimized
-
-**👔 CLOTHING RULES (CREATIVE BALANCED):**
-- ALLOWED: Change clothing style/type based on your recommendations
-- MANDATORY: Keep the SAME COLOR as original clothing
-- Write: "Transform clothing to [style] while preserving original color palette"
-
-**💇 HAIRSTYLE RULES (CREATIVE BALANCED):**
-- ALLOWED: Significant hairstyle changes (restyling, new look)
-- ALLOWED: Hair COLOR changes (if it improves the look)
-- Write: "Restyle hair to [style] with [color if changing]"
-
-**💄 MAKEUP RULES (CREATIVE BALANCED):**
-- ALLOWED: Rather bold makeup, nicely colorful
-- ALLOWED: Manicure shape + color changes (if nails visible)
-- For women: If NO makeup AND you recommend it → can add subtle elegant makeup
-- Write: "Apply polished colorful makeup. Refine manicure with [color]"
-
-**🎭 STAGING RULES (Objects & Accessories - BALANCED):**
-- ALLOWED: Remove distracting objects if needed (use staging_suggestions.remove)
-- ALLOWED: Add 1 object in hands OR up to 2 accessories (NOT BOTH)
-- If accessory added → NO object added; If object added → NO accessory added
-- Only if context warrants it, not systematically
-- Write: "REMOVE [if needed]. ADD [1 object OR up to 2 accessories]"
-
-✅ WRITE in coherentPrompt:
-- "Optimize pose slightly for better composition (keep natural feel)"
-- "Transform clothing to [style] preserving original colors"
-- "Restyle hair to [style]"
-- "Apply polished colorful makeup"
-- "ADD [object OR accessories] if contextually appropriate"
-
-🚫 FORBIDDEN (NOT unlocked at balanced intensity):
-- Dramatic pose transformations
-- Major geometry corrections (body shape)` : `
-🎨 SUBTLE CREATIVE (PRÉSERVATION MAXIMALE):
-
+`;
+  } else {
+    rules += `
 **🔒 POSE & VIEWING ANGLE - STRICTLY PRESERVED:**
 - FORBIDDEN: Do NOT change pose at all
 - FORBIDDEN: Do NOT change viewing angle at all
 - Subject must remain in EXACT same position and orientation
 - Only lighting, color, and background may change
+`;
+  }
 
+  // ========== CLOTHING RULES (Always applicable) ==========
+  if (mode === 'intense' || mode === 'fort') {
+    rules += `
+**👔 CLOTHING RULES (CREATIVE INTENSE):**
+- ALLOWED: Complete clothing transformation based on your recommendations
+- Change outfit entirely to match context (casual → formal, plain → stylish)
+- Color changes ALLOWED - choose colors that complement the subject
+- Write: "TRANSFORM outfit to [your recommendation] with [color palette]"
+`;
+  } else if (mode === 'balanced' || mode === 'équilibré') {
+    rules += `
+**👔 CLOTHING RULES (CREATIVE BALANCED):**
+- ALLOWED: Change clothing style/type based on your recommendations
+- MANDATORY: Keep the SAME COLOR as original clothing
+- Write: "Transform clothing to [style] while preserving original color palette"
+`;
+  } else {
+    rules += `
 **👔 CLOTHING RULES (CREATIVE SUBTLE):**
 - ALLOWED: Very subtle clothing improvements (fabric texture, minor fixes)
 - Keep globally the SAME clothing - no style/type changes
 - Write: "Subtle clothing refinement while preserving original outfit"
+`;
+  }
 
-**💇 HAIRSTYLE RULES (CREATIVE SUBTLE):**
+  // ========== HAIRSTYLE RULES - Only if focus is Hairstyle ==========
+  if (isHairFocus) {
+    if (mode === 'intense' || mode === 'fort') {
+      rules += `
+**💇 HAIRSTYLE RULES (CREATIVE INTENSE - Focus: ${subCategory}):**
+- ALLOWED: Most daring/creative hairstyles (bold restyling, dramatic changes)
+- ALLOWED: Hair COLOR changes (new color, highlights, ombré)
+- Go bold and magazine-worthy
+- Write: "REIMAGINE hairstyle: [bold style] with [color if changing]"
+`;
+    } else if (mode === 'balanced' || mode === 'équilibré') {
+      rules += `
+**💇 HAIRSTYLE RULES (CREATIVE BALANCED - Focus: ${subCategory}):**
+- ALLOWED: Significant hairstyle changes (restyling, new look)
+- ALLOWED: Hair COLOR changes (if it improves the look)
+- Write: "Restyle hair to [style] with [color if changing]"
+`;
+    } else {
+      rules += `
+**💇 HAIRSTYLE RULES (CREATIVE SUBTLE - Focus: ${subCategory}):**
 - ALLOWED: Fairly visible hairstyle improvements (styling, volume, shine)
 - FORBIDDEN: Any hair COLOR change - keep original color exactly
 - Write: "Refine hairstyle while preserving original hair color"
+`;
+    }
+  } else {
+    rules += `
+**💇 HAIRSTYLE: ❌ NOT APPLICABLE** (User focus is "${subCategory}", not Coiffure/Hairstyle)
+- Do NOT change hairstyle - preserve original hair exactly as-is
+- No restyling, no color changes, no volume changes
+`;
+  }
 
-**💄 MAKEUP RULES (CREATIVE SUBTLE):**
+  // ========== MAKEUP RULES - Only if focus is Makeup (for dedicated rules) ==========
+  if (isMakeupFocus) {
+    rules += `
+**💄 MAKEUP RULES (Focus: ${subCategory}) - ⚠️ WOMEN ONLY**
+🚺 CRITICAL: First detect if subject is FEMALE. If MALE → skip ALL makeup rules entirely.
+`;
+    if (mode === 'intense' || mode === 'fort') {
+      rules += `
+IF FEMALE DETECTED:
+- REQUIRED: Bold full-face makeup, very colorful, almost cosplay-level artistry
+- ALLOWED: Manicure shape + color changes (hands)
+- EXCEPTION feet: Color change OK but nail SIZE must stay same or very slight change
+- Write: "Apply bold artistic full-face makeup (very colorful). Manicure [color] with shape change (hands). Nail color only (feet)."
+`;
+    } else if (mode === 'balanced' || mode === 'équilibré') {
+      rules += `
+IF FEMALE DETECTED:
+- ALLOWED: Rather bold makeup, nicely colorful
+- ALLOWED: Manicure shape + color changes (if nails visible)
+- Write: "Apply polished colorful makeup. Refine manicure with [color] and shape"
+`;
+    } else {
+      rules += `
+IF FEMALE DETECTED:
 - ALLOWED: Visible, aesthetic makeup improvements
 - ALLOWED: Nail color changes only (if nails visible) - no shape changes
 - Write: "Apply visible aesthetic makeup. Subtle nail color enhancement"
+`;
+    }
+  } else {
+    // GENERAL CREATIVE MODE - Makeup bonus for WOMEN ONLY (not focus-based)
+    rules += `
+**💄 MAKEUP (General Creative Mode) - ⚠️ WOMEN ONLY, NOT SYSTEMATIC**
+🚺 CRITICAL: First detect if subject is FEMALE. If MALE → NO makeup whatsoever.
+`;
+    if (mode === 'intense' || mode === 'fort') {
+      rules += `
+IF FEMALE DETECTED AND no makeup visible on original image:
+- MANDATORY: Add elegant visible makeup (fairly visible but very elegant)
+- MANDATORY: Add manicure with color (if fingers/toes visible)
+- Write: "Add elegant visible makeup. Add manicure with [color]."
+IF FEMALE with existing makeup: Enhance slightly
+IF MALE: ❌ NO MAKEUP - skip this section entirely
+`;
+    } else if (mode === 'balanced' || mode === 'équilibré') {
+      rules += `
+IF FEMALE DETECTED AND no makeup visible AND you recommend it:
+- POSSIBLE (not systematic): Add subtle elegant makeup
+- POSSIBLE: Slight nail color change (if nails visible)
+- Write: "Add subtle elegant makeup if recommended. Slight nail color."
+IF MALE: ❌ NO MAKEUP - skip this section entirely
+`;
+    } else {
+      rules += `
+💄 MAKEUP: Not applicable in Creative Subtle (general mode)
+- Do NOT add makeup unless focus is specifically "Maquillage/Makeup"
+`;
+    }
+  }
 
+  // ========== STAGING RULES (Always applicable in Creative) ==========
+  if (mode === 'intense' || mode === 'fort') {
+    rules += `
+**🎭 STAGING AUTHORIZATION (Objects & Accessories - INTENSE):**
+- ALLOWED: Remove distracting/unwanted objects from scene (use staging_suggestions.remove)
+- ALLOWED: Add object IN HANDS + coherent action with that object
+- ALLOWED: Add accessories (jewelry, glasses, cap, hat, bandana, bag, watch, necklace)
+- LIMITS: Maximum 4 accessories + 1 object in hands per subject
+- Only add if contextually appropriate and you recommend it, NOT systematically
+- Write: "REMOVE [unwanted elements]. ADD [object] in hands with [action]. ADD accessories: [list]"
+`;
+  } else if (mode === 'balanced' || mode === 'équilibré') {
+    rules += `
+**🎭 STAGING RULES (Objects & Accessories - BALANCED):**
+- ALLOWED: Remove distracting objects if needed (use staging_suggestions.remove)
+- ALLOWED: Add 1 object in hands OR up to 2 accessories (NOT BOTH - choose one)
+- If accessory added → NO object added; If object added → NO accessory added
+- Only if context warrants it, not systematically
+- Write: "REMOVE [if needed]. ADD [1 object OR up to 2 accessories]"
+`;
+  } else {
+    rules += `
 **🎭 STAGING RULES (Objects & Accessories - SUBTLE):**
 - ALLOWED: Maximum 1 single change (either 1 object OR 1 accessory)
-- Only if Gemini strongly recommends it
+- Only if you strongly recommend it
 - Write: "ADD [single item] if strongly recommended"
+`;
+  }
 
-✅ WRITE in coherentPrompt:
-- "STRICT PRESERVATION: Maintain exact pose and viewing angle"
-- "Subtle clothing refinement, same outfit"
-- "Refine hairstyle, preserve original color"
-- "Apply visible aesthetic makeup"
-- "ADD [single item if recommended]"
+  // ========== SUMMARY ==========
+  rules += `
 
-🚫 FORBIDDEN (NOT unlocked at subtle intensity):
-- ANY pose changes (even minor)
-- ANY viewing angle changes
-- Geometry correction (posture, body shape)
-- Hair color changes
-- Clothing style/type changes`}`}
+⚠️ PRESERVATION RULES ALWAYS APPLY:
+- FACIAL IDENTITY: Do NOT change face shape, bone structure, biometric features
+- AUTHENTICITY: Changes must feel natural and contextually appropriate
+- NATURAL MELANIN: Preserve authentic skin tone exactly
+- GENDER RESPECT: NEVER apply makeup or manicure to MEN
+`;
+
+  return rules;
+})()}`}
+
+
+🚫 CRITICAL FORBIDDEN ACTIONS:
+- NEVER change hairstyle unless user focus is "Coiffure/Hairstyle/Hair"
+- NEVER apply makeup or manicure to MEN (detect gender first!)
+- NEVER apply makeup transformations unless focus is "Maquillage/Makeup" OR as bonus for WOMEN in general Creative mode
 
 
 👥 **LAW 4: THE LAW OF GROUP (Safety - Multi-Subject Protection)**
