@@ -1033,10 +1033,20 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 }
               }
 
-              console.log(`[Variant ${variantIndex}] 🎚️ Final strength_multiplier for generation: ${strengthMultiplier} (mode: ${enhancementMode || 'balanced'})`);
+              // 🛡️ v2.5.3 FIX: Normalize enhancementMode before passing to aiClient
+              // Prevents BALANCED fallback bug when mode has unexpected casing or value
+              const rawEnhancementMode = (enhancementMode || 'balanced').toLowerCase().trim();
+              const normalizedMode: 'subtle' | 'balanced' | 'intense' =
+                rawEnhancementMode === 'fort' ? 'intense' :
+                rawEnhancementMode === 'subtil' ? 'subtle' :
+                ['intense', 'subtle', 'balanced'].includes(rawEnhancementMode)
+                  ? rawEnhancementMode as 'subtle' | 'balanced' | 'intense'
+                  : 'balanced';
+
+              console.log(`[Variant ${variantIndex}] 🎚️ Final strength_multiplier for generation: ${strengthMultiplier} (raw mode: "${enhancementMode}", normalized: "${normalizedMode}")`);
 
               const generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, {
-                mode: (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',
+                mode: normalizedMode,
                 strengthMultiplier: strengthMultiplier,
                 category: category,
                 zoomNegativePrompts: zoomNegativePrompts

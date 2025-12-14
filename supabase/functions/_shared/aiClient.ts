@@ -504,15 +504,28 @@ export async function callNanoBananaImageGeneration(
       // Construction du payload selon la vraie API Nano Banana
       let finalPrompt = prompt;
 
-      // 🎯 v2.5.2 CRITICAL FIX: Use explicit mode parameter instead of strengthMultiplier thresholds
-      // BUG FIX: Previous thresholds (>=1.3 for intense, <=0.8 for subtle) didn't match universalMatrix values
-      // universalMatrix: CREATIVE Intense=0.85, FAITHFUL Intense=0.50 → both fell into wrong buckets
+      // 🎯 v2.5.3 CRITICAL FIX: Normalize mode to prevent BALANCED fallback bug
+      // BUG FIX: If mode was 'Intense' (capitalized) or any unexpected value, it fell into BALANCED else branch
       const strengthMultiplier = options?.strengthMultiplier || 1.0;
-      const explicitMode = options?.mode || 'balanced';
 
-      // 🎯 GOLDEN RULE: Use explicit mode from caller, NOT derived from strengthMultiplier
-      // Support French variations: 'subtil' = subtle, 'fort' = intense
-      if (explicitMode === 'intense' || explicitMode === 'fort') {
+      // 🛡️ NORMALIZE MODE: Lowercase + map French variations + validate
+      const rawMode = (options?.mode || 'balanced').toLowerCase().trim();
+      const validModes = ['intense', 'subtle', 'balanced', 'fort', 'subtil'];
+
+      // Log warning if unexpected mode received (helps debug frontend issues)
+      if (!validModes.includes(rawMode)) {
+        console.warn(`[aiClient] ⚠️ UNEXPECTED MODE "${options?.mode}" received → defaulting to BALANCED`);
+        console.warn(`[aiClient] ⚠️ Valid modes are: ${validModes.join(', ')}`);
+      }
+
+      // Map French variations to English equivalents
+      const explicitMode =
+        rawMode === 'fort' ? 'intense' :
+        rawMode === 'subtil' ? 'subtle' :
+        validModes.includes(rawMode) ? rawMode : 'balanced';
+
+      // 🎯 GOLDEN RULE: Use normalized mode from caller
+      if (explicitMode === 'intense') {
         // INTENSE: Instructions ULTRA agressives
         finalPrompt = `${prompt}
 
@@ -539,9 +552,9 @@ IF BACKGROUND/ENVIRONMENT TRANSFORMATION REQUESTED:
 
 RESULT MUST: Look dramatically different and significantly improved.`;
 
-        console.log(`[aiClient] 🔥🔥🔥 INTENSE mode activated (explicit mode=${explicitMode}, strength=${strengthMultiplier}x)`);
+        console.log(`[aiClient] 🔥🔥🔥 INTENSE mode activated (raw="${rawMode}", normalized="${explicitMode}", strength=${strengthMultiplier}x)`);
 
-      } else if (explicitMode === 'subtle' || explicitMode === 'subtil') {
+      } else if (explicitMode === 'subtle') {
         // SUBTLE: Instructions de retenue
         finalPrompt = `${prompt}
 
@@ -551,7 +564,7 @@ RESULT MUST: Look dramatically different and significantly improved.`;
 - Refinements should be BARELY noticeable
 - Natural preservation is priority`;
 
-        console.log(`[aiClient] 🍃 SUBTLE mode activated (explicit mode=${explicitMode}, strength=${strengthMultiplier}x)`);
+        console.log(`[aiClient] 🍃 SUBTLE mode activated (raw="${rawMode}", normalized="${explicitMode}", strength=${strengthMultiplier}x)`);
 
       } else {
         // BALANCED: Instructions modérées (default fallback)
@@ -562,7 +575,7 @@ RESULT MUST: Look dramatically different and significantly improved.`;
 - Clear improvements while maintaining recognizability
 - Noticeable but harmonious transformations`;
 
-        console.log(`[aiClient] ⚖️ BALANCED mode activated (explicit mode=${explicitMode}, strength=${strengthMultiplier}x)`);
+        console.log(`[aiClient] ⚖️ BALANCED mode activated (raw="${rawMode}", normalized="${explicitMode}", strength=${strengthMultiplier}x)`);
       }
 
       const input: any = {
@@ -595,11 +608,11 @@ RESULT MUST: Look dramatically different and significantly improved.`;
         "orange skin tone shift", "oversaturated colors", "vibrance filter abuse"
       ];
 
-      // Add mode-specific negative prompts (using explicitMode, NOT strengthMultiplier thresholds)
-      if (explicitMode === 'intense' || explicitMode === 'fort') {
+      // Add mode-specific negative prompts (explicitMode is already normalized above)
+      if (explicitMode === 'intense') {
         // INTENSE mode: avoid subtlety
         negativePromptParts.push("subtle", "minimal", "barely noticeable", "conservative", "weak changes");
-      } else if (explicitMode === 'subtle' || explicitMode === 'subtil') {
+      } else if (explicitMode === 'subtle') {
         // SUBTLE mode: avoid overdoing
         negativePromptParts.push("dramatic", "obvious", "artificial", "over-processed", "extreme changes");
       }
