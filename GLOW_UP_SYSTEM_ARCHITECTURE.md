@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.5.0 - Gender & Age Detection + Group Rules
+**Version**: Golden Master v2.5.0 - Gender & Age Detection + Group Rules + Expanded Derivatives
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -198,6 +198,50 @@ coherentPrompt contient les instructions conditionnelles
 **Fichiers modifiés**:
 - `_shared/types/gemini.ts` - Nouveaux champs interface
 - `analyze-image/index.ts` - Instructions détection + normalizeScores + LAW 3 + LAW 4
+
+---
+
+### 🆕 NEW v2.5.0 - Expanded Derivatives (Multi-Category)
+
+**Objectif**: 5 nouveaux dérivés avec support multi-catégorie intelligent.
+
+**Nouveaux dérivés ajoutés**:
+
+| Dérivé | Catégories Supportées | Description |
+|--------|----------------------|-------------|
+| **Photo CV / Resume** | Selfie/Portrait | Photo professionnelle pour recrutement, fond neutre, éclairage studio |
+| **Mariage / Wedding** | Selfie/Portrait, Couple/Group, Fashion/Outfit, Food/Beverage | Photos de mariage romantiques, éclairage doré, atmosphère élégante |
+| **Fitness / Sport** | Selfie/Portrait, Fashion/Outfit, Products | Photos athlétiques dynamiques, énergie sportive, gym/outdoor |
+| **Famille / Family** | Couple/Group, Pets/Animals | Portraits de famille chaleureux, connexion authentique, lumière naturelle |
+| **Traiteur / Catering** | Food/Beverage | Présentation culinaire événementielle, service élégant |
+
+**Architecture multi-catégorie**:
+
+```
+Dérivé "Mariage" détecté
+     ↓
+generateWeddingPrompt(intensityMode, imageContext, category, framingType)
+     ↓
+     ├─ category = "Fashion/Outfit" → Bridal attire focus, luxurious presentation
+     ├─ category = "Food/Beverage" → Wedding cake, champagne, elegant plating
+     ├─ category = "Couple/Group" → Romantic venue, golden hour, joyful poses
+     └─ category = "Selfie/Portrait" → Bridal portrait, radiant expression
+```
+
+**Poids contextuels** (`contextualWeights.ts`):
+
+| Dérivé | Preservation | Aesthetic | Technical | Theme |
+|--------|--------------|-----------|-----------|-------|
+| Photo CV (Visage) | 0.75 | 0.15 | 0.08 | 0.02 |
+| Mariage (Couple) | 0.58 | 0.30 | 0.10 | 0.02 |
+| Fitness (Corps entier) | 0.48 | 0.35 | 0.14 | 0.03 |
+| Famille (Corps entier) | 0.62 | 0.25 | 0.10 | 0.03 |
+| Traiteur (Plat) | 0.28 | 0.52 | 0.16 | 0.04 |
+
+**Fichiers modifiés**:
+- `src/lib/categoryMappings.ts` - Mappings EN/FR pour tous dérivés
+- `_shared/contextualDerivatives.ts` - 5 nouvelles fonctions generate*Prompt
+- `_shared/contextualWeights.ts` - Poids spécifiques par catégorie/dérivé
 
 ---
 
