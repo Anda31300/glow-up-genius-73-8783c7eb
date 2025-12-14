@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.2.0 - Stability Edition
+**Version**: Golden Master v2.3.0 - Pose & Angle Matrix Edition
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -58,10 +58,12 @@
    - Injection si `mode.allowStaging === true` (Creative Intense uniquement)
    - Exemples: Food → steam/garnish, LinkedIn → laptop/pen, Dating → natural setting
 
-4. **🎯 MODE PHILOSOPHY INJECTION**:
-   - FAITHFUL: "Do NOT change geometry/pose/shape. Technical improvements only."
-   - CREATIVE Intense: "AUTHORIZED: Transform clothing, correct posture, add staging elements."
-   - Propagé via `modeConfig.philosophyInjection` dans le prompt Nano Banana
+4. **🎯 MODE PHILOSOPHY INJECTION** (v2.3.0 - Pose & Angle Matrix):
+   - FAITHFUL (all intensities): "Do NOT change geometry/pose/shape. Technical improvements only."
+   - CREATIVE Intense: "TRÈS DIFFÉRENTS - Pose/angle dramatiques autorisés. Transform clothing, correct posture."
+   - CREATIVE Balanced: "MODÉRÉMENT DIFFÉRENTS - Ajustements subtils de pose/angle. Professional polish."
+   - CREATIVE Subtle: "STRICTEMENT PRÉSERVÉS - AUCUN changement pose/angle. Lighting/color only."
+   - Propagé via LAW 3 dans le Golden Master Prompt → coherentPrompt
 
 **Impact technique**:
 - Suppression de `INTENSITY_STRENGTH_MAP` (ancien système 0.75/1.0/1.65)
@@ -168,11 +170,37 @@ allowGeometryCorrection: TRUE (intense only)
 allowStaging: TRUE (intense only)
 allowBackgroundReplace: TRUE
 
+📐 POSE & VIEWING ANGLE RULES (v2.3.0):
+┌─────────────┬────────────────────────────────────────────────────┐
+│ INTENSE     │ TRÈS DIFFÉRENTS - Pose/angle dramatiquement       │
+│             │ modifiés autorisés (casual → power pose,          │
+│             │ eye-level → low angle)                             │
+├─────────────┼────────────────────────────────────────────────────┤
+│ BALANCED    │ MODÉRÉMENT DIFFÉRENTS - Ajustements subtils       │
+│             │ de pose et angle (repositionnement naturel,       │
+│             │ légère optimisation de perspective)                │
+├─────────────┼────────────────────────────────────────────────────┤
+│ SUBTLE      │ STRICTEMENT PRÉSERVÉS - AUCUN changement de       │
+│             │ pose ou d'angle. Seuls lighting/color/background  │
+│             │ peuvent changer.                                   │
+└─────────────┴────────────────────────────────────────────────────┘
+
 ✅ AUTORISÉ (Intense):
-- "TRANSFORM wrinkled casual t-shirt into crisp tailored blazer"
+- "REIMAGINE pose: dynamic, confident, magazine-worthy stance"
+- "TRANSFORM viewing angle for maximum impact (hero shot)"
 - "CORRECT slouched posture: straighten spine, shoulders back"
 - "REPLACE cluttered background with professional studio"
 - "ADD suggested contextual elements"
+
+✅ AUTORISÉ (Balanced):
+- "Optimize pose slightly for better composition (keep natural)"
+- "Subtle viewing angle refinement for flattering perspective"
+- "Apply professional color grading"
+
+🔒 SUBTLE - INTERDIT:
+- ANY pose changes (even minor)
+- ANY viewing angle changes
+- Only: "Enhance lighting and color only - NO pose/angle modification"
 
 ⚠️ TOUJOURS PRÉSERVER:
 - FACIAL IDENTITY: Ne pas changer forme du visage, structure osseuse

@@ -80,17 +80,17 @@ export function generateFramingPrompt(params: FramingPromptParams): string {
       enrichedPrompt += `\n\n🎯 PORTRAIT FULL BODY SPECIFICS:
 - Maintain facial features and identity recognition
 - ${renderMode === 'creative' && intensityMode === 'intense' ? 'IMAGINE missing body parts with REALISTIC anatomy and natural proportions' : 'Work carefully with existing body elements'}
-- Natural pose: ${intensityMode === 'intense' ? 'dynamic, confident, magazine-worthy' : intensityMode === 'balanced' ? 'natural, relaxed' : 'subtle, minimal changes'}
+- Pose & Angle: ${intensityMode === 'intense' ? 'VERY DIFFERENT - dynamic, confident, magazine-worthy pose with dramatic viewing angle changes' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT - optimized natural pose with subtle angle refinements' : 'STRICTLY PRESERVED - NO pose or angle changes allowed, maintain exact original position'}
 - ${imageContext.setting === 'outdoor' ? `Outdoor ${imageContext.lighting} lighting environment` : 'Indoor/studio setting'}`;
     } else if (framingType === 'face-only') {
       enrichedPrompt += `\n\n🎯 FACIAL PORTRAIT SPECIFICS:
 - Preserve ALL facial features authentically
-- ${renderMode === 'creative' ? 'Flattering angles and professional portrait lighting' : 'Natural, authentic facial presentation'}
+- ${renderMode === 'creative' ? (intensityMode === 'intense' ? 'VERY DIFFERENT viewing angles and dramatic portrait lighting allowed' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT subtle angle refinements with professional lighting' : 'STRICTLY PRESERVE original angle - only lighting/color may change') : 'Natural, authentic facial presentation'}
 - Skin texture: natural and realistic (${intensityMode === 'intense' ? 'professional retouching but preserve texture' : 'minimal to no retouching'})`;
     } else if (framingType === 'upper-body') {
       enrichedPrompt += `\n\n🎯 UPPER BODY PORTRAIT SPECIFICS:
 - Show head, shoulders, and torso clearly
-- ${renderMode === 'creative' && intensityMode === 'intense' ? 'Confident, powerful upper body composition. Imagine lower torso naturally if needed.' : 'Natural upper body framing'}`;
+- ${renderMode === 'creative' ? (intensityMode === 'intense' ? 'Confident, powerful upper body composition with dramatic pose/angle changes. Imagine lower torso naturally if needed.' : intensityMode === 'balanced' ? 'Natural upper body framing with subtle pose optimization' : 'STRICTLY PRESERVE original pose and angle - natural upper body framing') : 'Natural upper body framing'}`;
     }
   }
 
@@ -98,7 +98,7 @@ export function generateFramingPrompt(params: FramingPromptParams): string {
     if (framingType === 'full-body') {
       enrichedPrompt += `\n\n👗 FASHION FULL BODY SPECIFICS:
 - SHOWCASE complete outfit from head to shoes
-- ${renderMode === 'creative' ? 'Dynamic editorial-style pose and composition' : 'Clean catalog-style presentation'}
+- ${renderMode === 'creative' ? (intensityMode === 'intense' ? 'VERY DIFFERENT - Dynamic editorial pose with dramatic angles allowed' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT - Professional lookbook pose with subtle angle optimization' : 'STRICTLY PRESERVE original pose/angle - catalog-style with no position changes') : 'Clean catalog-style presentation'}
 - Fashion-forward framing: ${intensityMode === 'intense' ? 'bold, magazine editorial' : intensityMode === 'balanced' ? 'professional lookbook' : 'clean product showcase'}`;
     }
   }

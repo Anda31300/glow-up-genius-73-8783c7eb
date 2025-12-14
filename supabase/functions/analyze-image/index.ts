@@ -983,18 +983,21 @@ ${renderMode === 'faithful' ? `╔═══════════════�
 ${mode === 'intense' || mode === 'fort' ? `
 🎭 INTENSE CREATIVE (DÉVERROUILLAGE TOTAL):
 
+**🔓 POSE & VIEWING ANGLE AUTHORIZATION (TRÈS DIFFÉRENTS):**
+- ALLOWED: Dramatic pose changes (casual → power pose, static → dynamic)
+- ALLOWED: Significant viewing angle changes (front → 3/4, eye-level → low angle)
+- Correct structure/pose to be professional and aesthetic
+- Improve posture (slouched → upright, weak → confident)
+- Adjust camera perspective for maximum visual impact
+
 **STAGING AUTHORIZATION (Mise en scène):**
 - Add suggested elements to scene naturally (accessories, props, context)
 - Enhance scene composition with professional additions
 - Create staging that matches "${subCategory}" context
 
-**GEOMETRY CORRECTION AUTHORIZATION:**
-- Correct structure/pose to be professional and aesthetic
-- Improve posture (slouched → upright, weak → confident)
-- Adjust positioning for better visual impact
-
 ✅ WRITE BOLDLY in coherentPrompt:
-- "TRANSFORM wrinkled casual t-shirt into crisp tailored blazer"
+- "REIMAGINE pose: dynamic, confident, magazine-worthy stance with dramatic angle"
+- "TRANSFORM viewing angle for maximum impact (hero shot perspective)"
 - "CORRECT slouched posture: straighten spine, shoulders back, confident stance"
 - "REPLACE cluttered background with professional studio gradient backdrop"
 - "ADD suggested contextual elements: [list from staging_suggestions]"
@@ -1002,22 +1005,54 @@ ${mode === 'intense' || mode === 'fort' ? `
 ⚠️ PRESERVATION RULES STILL APPLY:
 - FACIAL IDENTITY: Do NOT change face shape, bone structure, biometric features
 - AUTHENTICITY: Changes must feel natural and contextually appropriate
-- NATURAL MELANIN: Preserve authentic skin tone exactly` : `
-🎨 ${mode === 'balanced' || mode === 'équilibré' ? 'BALANCED' : 'SUBTLE'} CREATIVE:
+- NATURAL MELANIN: Preserve authentic skin tone exactly` : mode === 'balanced' || mode === 'équilibré' ? `
+🎨 BALANCED CREATIVE (CHANGEMENTS MODÉRÉS):
+
+**🔀 POSE & VIEWING ANGLE - MODERATELY DIFFERENT:**
+- ALLOWED: Moderate pose adjustments (subtle repositioning, natural improvements)
+- ALLOWED: Slight viewing angle shifts (minor perspective enhancements)
+- Keep changes feeling natural and not dramatic
+- Pose remains recognizable but optimized
 
 ✅ ALLOWED:
 - Style upgrade: Professional polish, cosmetic improvements
 - Background replacement: Clean studio/outdoor scenes
-- Minor enhancements: Glow, warmth, color grading
+- Moderate enhancements: Glow, warmth, color grading
 
-🚫 FORBIDDEN (NOT unlocked at this intensity):
+🚫 FORBIDDEN (NOT unlocked at balanced intensity):
+- Dramatic pose transformations
+- Major geometry corrections (body shape)
+- Staging additions (props, accessories)
+
+✅ WRITE in coherentPrompt:
+- "Optimize pose slightly for better composition (keep natural feel)"
+- "Apply professional color grading for polished aesthetic"
+- "Replace background with clean gradient (preserve subject isolation)"
+- "Subtle viewing angle refinement for flattering perspective"` : `
+🎨 SUBTLE CREATIVE (PRÉSERVATION MAXIMALE):
+
+**🔒 POSE & VIEWING ANGLE - STRICTLY PRESERVED:**
+- FORBIDDEN: Do NOT change pose at all
+- FORBIDDEN: Do NOT change viewing angle at all
+- Subject must remain in EXACT same position and orientation
+- Only lighting, color, and background may change
+
+✅ ALLOWED:
+- Background replacement: Clean studio/outdoor scenes
+- Color enhancements: Glow, warmth, color grading
+- Lighting improvements only
+
+🚫 FORBIDDEN (NOT unlocked at subtle intensity):
+- ANY pose changes (even minor)
+- ANY viewing angle changes
 - Geometry correction (posture, body shape)
 - Staging additions (props, accessories)
 
 ✅ WRITE in coherentPrompt:
-- "Apply professional color grading for polished aesthetic"
-- "Replace background with clean gradient (preserve subject isolation)"
-- "Enhance with subtle glow and warmth for inviting feel"`}`}
+- "STRICT PRESERVATION: Maintain exact pose and viewing angle"
+- "Apply professional color grading (pose unchanged)"
+- "Replace background with clean gradient (subject position unchanged)"
+- "Enhance lighting and color only - NO pose/angle modification"`}`}
 
 
 👥 **LAW 4: THE LAW OF GROUP (Safety - Multi-Subject Protection)**
