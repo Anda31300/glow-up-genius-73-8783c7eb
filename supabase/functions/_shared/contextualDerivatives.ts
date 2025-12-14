@@ -22,36 +22,47 @@
 // 🎯 v2.5.3 FRAMING HELPER - Centralized framing constraints
 // ============================================================================
 //
-// 📊 MATRICE COMPLÈTE: Framing × Mode × Intensity
+// 📊 MATRICE COMPLÈTE: Framing × Mode
 //
-// | Framing      | Face         | Body         | Background   |
-// |--------------|--------------|--------------|--------------|
-// | face-only    | ✅ Transform | ❌ Preserve  | ❌ Preserve  |
-// | upper-body   | ✅ Transform | ✅ Transform | ❌ Preserve  |
-// | full-body    | ✅ Transform | ✅ Transform | ❌ Preserve  |
-// | full-image   | ✅ Transform | ✅ Transform | ✅ Transform |
+// FRAMING contrôle le SUJET (Face/Body):
+// | Framing      | Face         | Body         |
+// |--------------|--------------|--------------|
+// | face-only    | ✅ Transform | ❌ Preserve  |
+// | upper-body   | ✅ Transform | ✅ Transform |
+// | full-body    | ✅ Transform | ✅ Transform |
+// | full-image   | ✅ Transform | ✅ Transform |
 //
-// L'INTENSITÉ module le DEGRÉ de transformation (subtle→intense)
-// Le MODE (faithful/creative) module le TYPE de transformation
+// MODE contrôle le BACKGROUND (per universalMatrix.ts):
+// | Mode         | Background                              |
+// |--------------|----------------------------------------|
+// | Faithful     | ❌ Preserve (sauf focus=Arrière-plan)  |
+// | Creative     | ✅ TOUJOURS (intensité = degré)        |
+//
+// ⚠️ NOTE IMPORTANTE:
+// - En CREATIVE mode, le background peut TOUJOURS être transformé
+// - L'intensité contrôle le DEGRÉ de transformation du background
+// - Le framing ne bloque QUE le sujet (body), PAS le background
 // ============================================================================
 
 interface FramingConstraints {
   canTransformFace: boolean;
   canTransformBody: boolean;
-  canTransformBackground: boolean;
   focusOnBody: boolean;
   focusOnFaceOnly: boolean;
+  isFullImage: boolean;
   framingType: string;
 }
 
 /**
  * 🎯 Get framing constraints from framingType
  *
- * RÈGLE D'EMBOÎTAGE:
- * - face-only:   Face ✅ | Body ❌ | Background ❌
- * - upper-body:  Face ✅ | Body ✅ | Background ❌
- * - full-body:   Face ✅ | Body ✅ | Background ❌
- * - full-image:  Face ✅ | Body ✅ | Background ✅
+ * FRAMING = contrôle du SUJET uniquement:
+ * - face-only:   Face ✅ | Body ❌
+ * - upper-body:  Face ✅ | Body ✅
+ * - full-body:   Face ✅ | Body ✅
+ * - full-image:  Face ✅ | Body ✅
+ *
+ * NOTE: Background est contrôlé par le MODE, PAS par le framing!
  */
 function getFramingConstraints(framingType?: string): FramingConstraints {
   const ft = framingType || 'none';
@@ -62,81 +73,99 @@ function getFramingConstraints(framingType?: string): FramingConstraints {
   return {
     canTransformFace: true, // Face can always be enhanced
     canTransformBody: !isFaceOnly, // Body unless face-only
-    canTransformBackground: isFullImage, // Background only for full-image
     focusOnBody: isBodyFocus,
     focusOnFaceOnly: isFaceOnly,
+    isFullImage: isFullImage,
     framingType: ft
   };
 }
 
 /**
+ * 🎨 Get background instruction based on intensity (CREATIVE MODE)
+ * Per universalMatrix.ts: Creative mode ALWAYS allows background transform
+ * Intensity controls the DEGREE of transformation
+ */
+function getBackgroundInstruction(intensityMode: string, derivative: string): string {
+  switch (intensityMode) {
+    case 'intense':
+      return `TRANSFORM background to match ${derivative} context (dramatic transformation authorized)`;
+    case 'balanced':
+      return `Enhance/adapt background for ${derivative} atmosphere (moderate transformation)`;
+    case 'subtle':
+    default:
+      return `Subtle background enhancement for ${derivative} mood (minor adjustments only)`;
+  }
+}
+
+/**
  * 🛡️ Generate framing-aware prompt for CREATIVE MODE
  *
- * LOGIQUE D'EMBOÎTAGE:
- * - face-only:  ✅ Expression | ❌ Body | ❌ Background
- * - body-focus: ✅ Expression | ✅ Subject (clothes/pose) | ❌ Background
- * - full-image: Return null → derivative handles full transformation
+ * RÈGLE CORRIGÉE (per universalMatrix.ts):
+ * - CREATIVE mode: Background transform TOUJOURS autorisé (intensité = degré)
+ * - Framing ne contrôle QUE ce qu'on peut faire au SUJET:
+ *   - face-only:  ✅ Face | ❌ Body | ✅ Background (intensity-based)
+ *   - body-focus: ✅ Face | ✅ Body | ✅ Background (intensity-based)
+ *   - full-image: Return null → derivative handles everything
  *
- * Returns null if full transformation allowed (full-image)
+ * Returns null if no special constraint needed (full-image)
  */
 function getFramingPreservationPrompt(
   framingType: string | undefined,
   derivative: string,
   intensityMode: string
 ): string | null {
-  const { canTransformBackground, canTransformBody, focusOnBody, focusOnFaceOnly } = getFramingConstraints(framingType);
+  const { isFullImage, focusOnBody, focusOnFaceOnly } = getFramingConstraints(framingType);
 
-  // 🖼️ FULL IMAGE: Full transformation allowed, let derivative handle it
-  if (canTransformBackground) {
+  // 🖼️ FULL IMAGE: No constraints, let derivative handle everything
+  if (isFullImage) {
     return null;
   }
 
-  // 😊 FACE ONLY: Expression only, preserve body + background
+  // 😊 FACE ONLY: Face + Background OK, preserve body only
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
-      return `😊 ${derivative.toUpperCase()} EXPRESSION (face-only framing):
+      return `😊 ${derivative.toUpperCase()} (face-only framing):
 
-✅ AUTHORIZED for this variant:
-- Dramatic facial expression optimization for ${derivative} context
-- Eye contact, smile, and facial energy enhancement
-- Skin texture and lighting on face
-- Makeup enhancement (if applicable)
+✅ AUTHORIZED:
+- Face: Dramatic expression for ${derivative} (eye contact, smile, energy, skin, makeup)
+- Background: ${getBackgroundInstruction('intense', derivative)}
 
-❌ PRESERVE EXACTLY (framing constraint):
-- Body position and clothing
-- Background/environment
+❌ PRESERVE (framing = face-only):
+- Body position, posture, clothing
 
-Focus ALL transformation on FACE ONLY.`;
+Transform FACE and BACKGROUND. Keep BODY intact.`;
     } else if (intensityMode === 'balanced') {
-      return `🙂 ${derivative} expression (face-only): Moderate expression enhancement for context. Preserve body and background.`;
+      return `🙂 ${derivative} (face-only):
+✅ Face: Moderate expression enhancement
+✅ Background: ${getBackgroundInstruction('balanced', derivative)}
+❌ Body: Preserve exactly`;
     } else {
-      return `😌 Subtle ${derivative} expression polish. Preserve body and background.`;
+      return `😌 ${derivative} (face-only):
+✅ Face: Subtle polish
+✅ Background: ${getBackgroundInstruction('subtle', derivative)}
+❌ Body: Preserve`;
     }
   }
 
-  // 👔 BODY FOCUS: Subject transformation OK, preserve background
+  // 👔 BODY FOCUS: Face + Body + Background all OK
   if (focusOnBody) {
     if (intensityMode === 'intense') {
-      return `👔 ${derivative.toUpperCase()} TRANSFORMATION (body framing):
+      return `👔 ${derivative.toUpperCase()} (body framing):
 
-✅ AUTHORIZED for this variant:
-- Full subject transformation for ${derivative} context
-- Clothing/attire transformation to match ${derivative} style
-- Posture and body language optimization
-- Facial expression enhancement
-- Accessories and styling
+✅ FULL TRANSFORMATION AUTHORIZED:
+- Face: Expression optimization for ${derivative}
+- Body: Clothing, posture, styling transformation
+- Background: ${getBackgroundInstruction('intense', derivative)}
 
-❌ PRESERVE EXACTLY (framing constraint):
-- Background/environment (do NOT replace or transform)
-
-Transform SUBJECT fully, keep BACKGROUND intact.`;
+Transform EVERYTHING for ${derivative} context.`;
     } else if (intensityMode === 'balanced') {
-      return `👕 ${derivative} styling (body focus):
-✅ Improve attire and presentation for ${derivative}
-✅ Enhance posture and expression
-❌ Preserve background exactly.`;
+      return `👕 ${derivative} (body framing):
+✅ Face + Body: Improve presentation
+✅ Background: ${getBackgroundInstruction('balanced', derivative)}`;
     } else {
-      return `👚 Subtle ${derivative} polish on subject. Preserve background.`;
+      return `👚 ${derivative} (body framing):
+✅ Subject: Subtle polish
+✅ Background: ${getBackgroundInstruction('subtle', derivative)}`;
     }
   }
 
