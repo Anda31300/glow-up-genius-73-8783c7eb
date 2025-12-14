@@ -347,7 +347,7 @@ EXAMPLES (learn the pattern, don't hardcode):
 - Dating context → might need: "Natural environment, casual props"
 - Product context → might need: "Packaging elements, brand materials"
 
-Return as: "staging_suggestions": { "add": ["element1", "element2"] }
+Return as: "staging_suggestions": { "add": ["element1", "element2"], "remove": ["distracting_element"] }
 
-⚠️ CRITICAL: Only suggest if genuinely missing AND contextually appropriate. Empty list is valid.`;
+⚠️ CRITICAL: Only suggest if genuinely missing AND contextually appropriate. Empty lists are valid.`;
 }

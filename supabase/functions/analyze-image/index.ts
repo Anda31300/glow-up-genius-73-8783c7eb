@@ -163,7 +163,9 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     detected_skin_tone: rawResult.detected_skin_tone || null,
     lighting_conditions: rawResult.lighting_conditions || null,
     // 📸 ZOOM GUARD: Transfer framing detection from Gemini response
-    detected_framing: rawResult.detected_framing || null
+    detected_framing: rawResult.detected_framing || null,
+    // 🎭 STAGING SUGGESTIONS: Transfer add/remove suggestions from Gemini
+    staging_suggestions: rawResult.staging_suggestions || { add: [], remove: [] }
   };
 }
 
@@ -1022,7 +1024,7 @@ ${mode === 'intense' || mode === 'fort' ? `
 🎨 TRANSFORMATION AUTHORIZATION:
 - Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.55 (Cosmetic improvements, glow OK)' : mode === 'balanced' || mode === 'équilibré' ? '0.65 (Style upgrade, professional polish)' : '0.85 (FULL UNLOCK - Staging + Geometry)'}
 - allowGeometryCorrection: ${mode === 'intense' || mode === 'fort' ? 'TRUE (UNLOCKED)' : 'FALSE'}
-- allowStaging: ${mode === 'intense' || mode === 'fort' ? 'TRUE (UNLOCKED)' : 'FALSE'}
+- allowStaging: TRUE (with limits: ${mode === 'intense' || mode === 'fort' ? 'FULL - max 4 accessories + 1 object' : mode === 'balanced' || mode === 'équilibré' ? 'MODERATE - 1 object OR 2 accessories' : 'MINIMAL - 1 item only'})
 - allowBackgroundReplace: TRUE
 
 ✅ ALLOWED BOLD TRANSFORMATIONS:
@@ -1343,6 +1345,10 @@ ${userLanguage === 'fr' ? `{
       "technical_focus": ["sharpness", "color_grading"]
     }
   ],
+  "staging_suggestions": {
+    "add": [],
+    "remove": []
+  },
   "suggestedMode": "balanced",
   "confidence": 0.8,
   "reasoning": "Image nécessitant ajustements légers pour rendu professionnel.",
@@ -1388,6 +1394,10 @@ ${userLanguage === 'fr' ? `{
       "technical_focus": ["sharpness", "color_grading"]
     }
   ],
+  "staging_suggestions": {
+    "add": [],
+    "remove": []
+  },
   "suggestedMode": "balanced",
   "confidence": 0.8,
   "reasoning": "Image requiring light adjustments for professional rendering.",
