@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.5.2 - Mode Suffix Threshold Fix
+**Version**: Golden Master v2.5.3 - Framing Rules Harmonization & Background Logic
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -344,6 +344,236 @@ if (explicitMode === 'intense' || explicitMode === 'fort') {
 - Ajout du support des variations françaises ('subtil', 'fort')
 - Mise à jour des negative prompts avec même logique
 - Amélioration des logs diagnostiques
+
+---
+
+### 🔧 FIX v2.5.3 - Framing Rules Harmonization & Background Logic
+
+**Problèmes corrigés**:
+
+1. **RÈGLES FRAMING vs BACKGROUND CONFONDUES**:
+   - **Cause**: Les règles de framing (face-only, upper-body, full-body) bloquaient incorrectement le background en mode Creative
+   - **Clarification**: Le FRAMING contrôle le SUJET (face/body), le MODE contrôle le BACKGROUND
+
+2. **HARDCODED "PRESERVE background" DANS LES DÉRIVÉS**:
+   - **Cause**: 7 fonctions dérivées (Wedding, Fitness, Family, Vacation, Professional, Dating, CV Photo) avaient leur propre logique interne "PRESERVE background" qui contredisait `universalMatrix.ts`
+   - **Fix**: Remplacement par `getBackgroundInstruction(intensityMode, derivative)` centralisé
+
+3. **INJECTION 50/50 STATIQUE**:
+   - **Cause**: La règle 50/50 (Faithful + full-image) était en texte statique dans les prompts
+   - **Fix**: Injection dynamique basée sur `variantIndex` dans `enhance-image/index.ts`
+
+**Nouvelle architecture des règles**:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ FRAMING (detected_framing) → Contrôle le SUJET                  │
+├─────────────────────────────────────────────────────────────────┤
+│ face-only    │ ✅ Face transform │ ❌ Body preserve             │
+│ upper-body   │ ✅ Face transform │ ✅ Body transform            │
+│ full-body    │ ✅ Face transform │ ✅ Body transform            │
+│ full-image   │ ✅ Face transform │ ✅ Body transform            │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ MODE (renderMode) → Contrôle le BACKGROUND                      │
+├─────────────────────────────────────────────────────────────────┤
+│ FAITHFUL     │ ❌ PRESERVE background (sauf focus=Arrière-plan) │
+│ CREATIVE     │ ✅ TOUJOURS autorisé (degré selon intensité)     │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ INTENSITY (intensityMode) → Contrôle le DEGRÉ de transformation │
+├─────────────────────────────────────────────────────────────────┤
+│ subtle       │ Minor adjustments only                           │
+│ balanced     │ Moderate transformation                          │
+│ intense      │ Dramatic transformation authorized               │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Helper centralisé** (`contextualDerivatives.ts`):
+```typescript
+function getBackgroundInstruction(intensityMode: string, derivative: string): string {
+  switch (intensityMode) {
+    case 'intense':
+      return `TRANSFORM background to match ${derivative} context (dramatic transformation authorized)`;
+    case 'balanced':
+      return `Enhance/adapt background for ${derivative} atmosphere (moderate transformation)`;
+    case 'subtle':
+    default:
+      return `Subtle background enhancement for ${derivative} mood (minor adjustments only)`;
+  }
+}
+```
+
+**Injection dynamique 50/50** (`enhance-image/index.ts`):
+```typescript
+// v2.5.3 DYNAMIC 50/50 BACKGROUND RULE (Faithful + full-image only)
+if (currentRenderMode === 'faithful' && isFullImageFocus && isImageEntiereFocus) {
+  if (variantIndex < 2) {
+    // Variants 0-1: PRESERVE background
+    variantPrompt += `\n\n🔒 BACKGROUND DIRECTIVE (Variant ${variantIndex + 1}/4 - CONSERVATIVE):
+This variant MUST PRESERVE the original background exactly.`;
+  } else {
+    // Variants 2-3: REPLACE background
+    variantPrompt += `\n\n🎨 BACKGROUND DIRECTIVE (Variant ${variantIndex + 1}/4 - EXPLORATORY):
+This variant has FULL PERMISSION to REPLACE the background.`;
+  }
+}
+```
+
+**Fonctions dérivées corrigées**:
+| Fonction | Instances corrigées |
+|----------|---------------------|
+| `generateWeddingPrompt` | 3 (couple face-only, portrait face-only, portrait body) |
+| `generateFitnessPrompt` | 2 (portrait face-only, portrait body) |
+| `generateFamilyPrompt` | 2 (face-only, body framing) |
+| `generateVacationPrompt` | 3 (face-only, body, default) |
+| `generateProfessionalPrompt` | 3 (face-only, body, default) |
+| `generateDatingPrompt` | 3 (face-only, body, default) |
+| `generateCVPhotoPrompt` | 2 (face-only, body) |
+
+**Commits**:
+- `5ffc12f` - Harmonize framing rules + dynamic 50/50 background injection
+- `5415c44` - Improve framing helper with explicit transformation matrix
+- `80de434` - Correct framing rules - Creative mode allows background transform
+- `3f37f78` - Remove hardcoded PRESERVE background in derivative functions
+
+---
+
+### 📋 GUIDE: Implémenter un Nouveau Dérivé (v2.5.3+)
+
+**⚠️ RÈGLE D'OR**: Les dérivés NE DOIVENT PAS avoir leur propre logique de background. Utiliser les helpers centralisés.
+
+**Étapes obligatoires**:
+
+#### 1. Créer la fonction `generate{Derivative}Prompt()` dans `contextualDerivatives.ts`
+
+```typescript
+function generateNewDerivativePrompt(
+  intensityMode: string,
+  context: ImageContext,
+  category: string,
+  framingType?: string
+): string {
+  const categoryLower = category.toLowerCase();
+
+  // 🎯 FRAMING-AWARE (OBLIGATOIRE)
+  const focusOnFaceOnly = framingType === 'face-only';
+  const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
+
+  // 📦 CATEGORY-SPECIFIC LOGIC (si multi-catégorie)
+  if (categoryLower.includes('product')) {
+    // Logique produit...
+  }
+
+  // 😊 FACE ONLY: Utiliser le helper pour le background
+  if (focusOnFaceOnly) {
+    if (intensityMode === 'intense') {
+      return `🆕 NEW DERIVATIVE (face-only):
+✅ Face: [Expression contextuelle pour ce dérivé]
+✅ Background: ${getBackgroundInstruction('intense', 'NewDerivative')}
+❌ Body: Preserve exactly`;
+    } else if (intensityMode === 'balanced') {
+      return `🆕 NewDerivative (face-only): [Expression]. Background: ${getBackgroundInstruction('balanced', 'NewDerivative')}. Preserve body.`;
+    } else {
+      return `🆕 NewDerivative (face-only): [Expression subtile]. Background: ${getBackgroundInstruction('subtle', 'NewDerivative')}. Preserve body.`;
+    }
+  }
+
+  // 🧍 BODY FOCUS: Face + Body + Background tous autorisés
+  if (focusOnBody) {
+    if (intensityMode === 'intense') {
+      return `🆕 NEW DERIVATIVE (body framing):
+✅ Face: [Expression contextuelle]
+✅ Body: [Transformation vestimentaire/posture]
+✅ Background: ${getBackgroundInstruction('intense', 'NewDerivative')}`;
+    }
+    // ... balanced et subtle
+  }
+
+  // 🖼️ FULL IMAGE: Transformation complète
+  if (intensityMode === 'intense') {
+    return `🆕 NEW DERIVATIVE TRANSFORMATION: [Description complète]
+• [Option 1 de contexte]
+• [Option 2 de contexte]
+Background: ${getBackgroundInstruction('intense', 'NewDerivative')}`;
+  }
+  // ... balanced et subtle
+}
+```
+
+#### 2. Ajouter au switch dans `getContextualDerivativePrompt()`
+
+```typescript
+export function getContextualDerivativePrompt(...) {
+  switch (derivative.toLowerCase()) {
+    // ... existing cases
+    case 'new derivative':
+    case 'nouveau dérivé': // Version française
+      return generateNewDerivativePrompt(intensityMode, context, category, framingType);
+  }
+}
+```
+
+#### 3. Ajouter les poids contextuels dans `contextualWeights.ts`
+
+```typescript
+'New Derivative': {
+  'Selfie/Portrait': { preservation: 0.60, aesthetic: 0.28, technical: 0.10, theme: 0.02 },
+  'Couple/Group': { preservation: 0.55, aesthetic: 0.32, technical: 0.10, theme: 0.03 },
+  // ... autres catégories supportées
+}
+```
+
+#### 4. Ajouter les mappings frontend dans `categoryMappings.ts`
+
+```typescript
+export const DERIVATIVE_MAPPINGS = {
+  // ... existing
+  'New Derivative': { fr: 'Nouveau Dérivé', en: 'New Derivative' },
+};
+```
+
+**❌ PATTERNS INTERDITS**:
+
+```typescript
+// ❌ JAMAIS hardcoder "PRESERVE background"
+return '... PRESERVE background - focus on subject.';
+
+// ❌ JAMAIS ignorer le framing
+if (intensityMode === 'intense') {
+  return '... transform everything...'; // Ignore focusOnFaceOnly!
+}
+
+// ❌ JAMAIS créer sa propre logique de background
+const shouldPreserveBackground = framingType === 'face-only'; // NON!
+```
+
+**✅ PATTERNS REQUIS**:
+
+```typescript
+// ✅ TOUJOURS utiliser getBackgroundInstruction()
+return `... Background: ${getBackgroundInstruction(intensityMode, 'DerivativeName')}`;
+
+// ✅ TOUJOURS respecter le framing pour le SUJET
+if (focusOnFaceOnly) {
+  // Ne transformer que le visage, préserver le corps
+}
+
+// ✅ TOUJOURS supporter les 3 intensités
+if (intensityMode === 'intense') { ... }
+else if (intensityMode === 'balanced') { ... }
+else { /* subtle */ ... }
+```
+
+**Checklist de validation**:
+- [ ] La fonction utilise `getBackgroundInstruction()` pour TOUS les cas avec background
+- [ ] Le framing (`focusOnFaceOnly`, `focusOnBody`) est respecté pour le SUJET
+- [ ] Les 3 niveaux d'intensité sont gérés (intense, balanced, subtle)
+- [ ] Pas de "PRESERVE background" hardcodé
+- [ ] Les poids contextuels sont définis
+- [ ] Les mappings FR/EN sont ajoutés
 
 ---
 
