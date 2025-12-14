@@ -373,9 +373,29 @@ const Upload = () => {
         }
       }
 
+      // 🎯 NORMALISATION: Map backend properties to frontend expected format
+      // Backend sends: name, title, strategyName → Frontend expects: label
+      // Backend sends: rationale, improvementApproach → Frontend expects: description
+      const normalizedCombinations = extractedCombinations.map((s: any, idx: number) => ({
+        ...s,
+        // TITRE: Chercher partout (name > title > strategyName > label > fallback)
+        label: s.name || s.title || s.strategyName || s.label || `Stratégie ${idx + 1}`,
+        // DESCRIPTION: Chercher partout
+        description: s.description || s.rationale || s.improvementApproach || s.approach || '',
+        // ASPECT: Normaliser
+        aspect: s.aspect || s.technical_focus || s.focus || 'général',
+        // IMPACT: Normaliser
+        estimatedImpact: s.estimatedImpact || s.estimated_impact || s.impact || '+0.5',
+        // Préserver les données originales
+        parameters: s.parameters || {},
+        coherentPrompt: s.coherentPrompt || s.coherent_prompt || ''
+      }));
+
+      console.log('[Upload] ✅ NORMALIZED STRATEGIES:', normalizedCombinations.map((s: any) => s.label));
+
       // 🎯 Detect if backend sent generic fallback strategies
-      if (extractedCombinations.length > 0 && !isGenericFallback) {
-        const firstLabel = extractedCombinations[0]?.label || '';
+      if (normalizedCombinations.length > 0 && !isGenericFallback) {
+        const firstLabel = normalizedCombinations[0]?.label || '';
         if (firstLabel === 'Composition & Cadrage' || firstLabel.includes('Composition & Cadrage')) {
           console.warn('[Upload] ⚠️ DETECTED GENERIC FALLBACK FROM BACKEND - Llama did not return custom strategies!');
           isGenericFallback = true;
@@ -386,7 +406,8 @@ const Upload = () => {
         }
       }
 
-      setAdviceCombinations(extractedCombinations);
+      setAdviceCombinations(normalizedCombinations);
+      extractedCombinations = normalizedCombinations; // Update reference for later use
 
       if (!isGenericFallback && extractedCombinations.length > 0) {
         console.log('[Upload] ✅ DYNAMIC STRATEGIES LOADED - Ready to display custom strategies');
