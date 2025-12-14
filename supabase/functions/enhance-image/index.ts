@@ -6,6 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration } from "../_shared/aiClient.ts";
 import { generateContextualPrompt, calculateZoomRisk } from "../_shared/promptGenerator.ts";
+import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
@@ -974,10 +975,27 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
               let strengthMultiplier = currentStrategy.parameters?.strength_multiplier || 1.0;
 
               if (!hasStrengthMultiplier) {
+                // 🛡️ GUARD: Recalculate strength_multiplier from universalMatrix when missing
                 console.warn(`[Variant ${variantIndex}] ⚠️ WARNING: strength_multiplier NOT found in strategy.parameters`);
-                console.warn(`[Variant ${variantIndex}] ⚠️ Falling back to default (1.0). This means intensity mapping from analyze-image was lost!`);
                 console.warn(`[Variant ${variantIndex}] ⚠️ Strategy parameters:`, JSON.stringify(currentStrategy.parameters || {}, null, 2));
-                console.warn(`[Variant ${variantIndex}] ⚠️ This is a data transmission issue - check Frontend passes parameters correctly`);
+
+                // Determine render mode from enhancement mode
+                const currentEnhancementMode = enhancementMode || 'balanced';
+                const renderMode: 'faithful' | 'creative' = (currentEnhancementMode === 'subtle' || currentEnhancementMode === 'subtil')
+                  ? 'faithful'
+                  : 'creative';
+                const intensityMode = (currentEnhancementMode === 'subtle' || currentEnhancementMode === 'subtil')
+                  ? 'subtle'
+                  : (currentEnhancementMode === 'intense' || currentEnhancementMode === 'fort')
+                    ? 'intense'
+                    : 'balanced';
+
+                // Get correct strength from universal matrix
+                const modeConfig = getModeIntensityConfig(renderMode, intensityMode as 'subtle' | 'balanced' | 'intense', subCategory || undefined);
+                strengthMultiplier = modeConfig.strength;
+
+                console.log(`[Variant ${variantIndex}] 🛡️ GUARD ACTIVATED: Recalculated strength_multiplier from universalMatrix`);
+                console.log(`[Variant ${variantIndex}] 🛡️ Mode: ${renderMode} × ${intensityMode} → strength: ${strengthMultiplier}`);
               } else {
                 console.log(`[Variant ${variantIndex}] ✅ strength_multiplier retrieved from strategy.parameters: ${strengthMultiplier}`);
               }

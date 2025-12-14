@@ -1,11 +1,33 @@
 /**
  * PHASE 1: ALCHEMICAL TYPES
- * 
+ *
  * Core types for the Alchemical Adaptive Enhancement System
  * These types enable intelligent, non-random variant generation
  */
 
-import { IntensityParameters } from './intensityMatrix';
+/**
+ * IntensityParameters: Settings for image transformation intensity
+ * Previously in intensityMatrix.ts - moved here for consolidation
+ */
+export interface IntensityParameters {
+  replacement?: string;      // For background replacement
+  blur?: string;             // Blur/depth effects
+  color_shift?: string;      // Color modifications
+  exposure?: string;         // Lighting exposure
+  temperature?: string;      // Color temperature
+  highlights?: string;       // Highlight adjustments
+  shadows?: string;          // Shadow adjustments
+  saturation?: string;       // Color saturation
+  vibrance?: string;         // Color vibrance
+  hue_shift?: string;        // Hue modifications
+  amount?: string;           // Sharpness amount
+  radius?: string;           // Sharpness radius
+  threshold?: string;        // Sharpness threshold
+  crop?: string;             // Composition crop
+  rotation?: string;         // Rotation adjustments
+  perspective?: string;      // Perspective corrections
+  description?: string;      // Human-readable description
+}
 
 /**
  * AspectWithPriority: Enhanced aspect with priority and intensity
