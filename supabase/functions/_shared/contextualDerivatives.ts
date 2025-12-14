@@ -15,8 +15,75 @@
  *
  * @author Claude Code
  * @date 2025-12-05
- * @version 1.0.0
+ * @version 2.5.3 - Harmonized framing rules across ALL derivatives
  */
+
+// ============================================================================
+// 🎯 v2.5.3 FRAMING HELPER - Centralized framing constraints
+// ============================================================================
+
+interface FramingConstraints {
+  canTransformBackground: boolean;
+  focusOnBody: boolean;
+  focusOnFaceOnly: boolean;
+  framingType: string;
+}
+
+/**
+ * 🎯 Get framing constraints from framingType
+ * RULE: Only 'full-image' or undefined allows background transformation
+ */
+function getFramingConstraints(framingType?: string): FramingConstraints {
+  const ft = framingType || 'none';
+  return {
+    canTransformBackground: !framingType || framingType === 'full-image' || framingType === 'none',
+    focusOnBody: framingType === 'full-body' || framingType === 'upper-body',
+    focusOnFaceOnly: framingType === 'face-only',
+    framingType: ft
+  };
+}
+
+/**
+ * 🛡️ Generate framing-aware prompt wrapper
+ * Returns null if background CAN be transformed, otherwise returns preservation prompt
+ */
+function getFramingPreservationPrompt(
+  framingType: string | undefined,
+  derivative: string,
+  intensityMode: string
+): string | null {
+  const { canTransformBackground, focusOnBody, focusOnFaceOnly } = getFramingConstraints(framingType);
+
+  // If background CAN be transformed, return null (let derivative handle it)
+  if (canTransformBackground) {
+    return null;
+  }
+
+  // FACE ONLY: Expression enhancement only
+  if (focusOnFaceOnly) {
+    if (intensityMode === 'intense') {
+      return `😊 ${derivative.toUpperCase()} EXPRESSION: Optimize facial expression for ${derivative} context. Confident, appropriate mood. PRESERVE background and body exactly - enhance facial expression only.`;
+    } else if (intensityMode === 'balanced') {
+      return `🙂 ${derivative} expression: Appropriate mood for context.`;
+    } else {
+      return `😌 Subtle ${derivative} expression refinement.`;
+    }
+  }
+
+  // BODY FOCUS: Subject enhancement, preserve background
+  if (focusOnBody) {
+    if (intensityMode === 'intense') {
+      return `👔 ${derivative.toUpperCase()} PRESENTATION (body focus): Optimize subject presentation for ${derivative} context - appropriate attire/styling, confident posture, professional body language. PRESERVE background exactly - focus on subject only.`;
+    } else if (intensityMode === 'balanced') {
+      return `👕 ${derivative} styling: Appropriate presentation for context. Preserve background.`;
+    } else {
+      return `👚 Subtle ${derivative} polish on subject. Preserve background.`;
+    }
+  }
+
+  // Shouldn't reach here, but fallback
+  return null;
+}
 
 export interface ImageContext {
   background: string;    // Type de fond: 'mountain', 'beach', 'urban', 'forest', 'indoor', 'studio', 'neutral'
@@ -621,10 +688,16 @@ Apply: Stunning flattering lighting, highly attractive presentation, warm inviti
 
 /**
  * 4️⃣ SOCIAL MEDIA: Contextual social enhancement - EXPANDED v2.5.0
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateSocialMediaPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
-  const { background } = context;
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Social Media', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
 
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return `🚀 MAXIMIZE SOCIAL MEDIA impact. Choose ONE trendy backdrop based on subject aesthetic:
 • 💡 Neon wall with colorful LED/RGB lights, vibrant glow, modern club/gaming aesthetic, viral-worthy
@@ -642,8 +715,15 @@ Match backdrop to subject's style and aesthetic. Scroll-stopping, highly shareab
 
 /**
  * 5️⃣ E-COMMERCE: Product-focused contextual enhancement
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateEcommercePrompt(intensityMode: string, context: ImageContext, category: string, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'E-commerce', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
   const { background } = context;
 
   // CRITICAL: Products must preserve identity
@@ -651,6 +731,7 @@ function generateEcommercePrompt(intensityMode: string, context: ImageContext, c
     ? 'CRITICAL: Preserve product identity, logos, and features exactly. '
     : '';
 
+  // 🖼️ FULL IMAGE: Can transform background
   if (background.includes('white') || background.includes('neutral') || background.includes('plain')) {
     // Clean background - perfect for e-commerce
     if (intensityMode === 'intense') {
@@ -670,8 +751,16 @@ function generateEcommercePrompt(intensityMode: string, context: ImageContext, c
 
 /**
  * 6️⃣ EDITORIAL: Magazine-quality contextual enhancement
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateEditorialPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Editorial', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return '📰 DRAMATIC EDITORIAL transformation: magazine-quality lighting, cinematic mood, storytelling atmosphere, high-fashion editorial feel, bold artistic choices.';
   } else if (intensityMode === 'balanced') {
@@ -683,8 +772,16 @@ function generateEditorialPrompt(intensityMode: string, context: ImageContext, f
 
 /**
  * 7️⃣ PORTFOLIO: Professional showcase contextual
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generatePortfolioPrompt(intensityMode: string, context: ImageContext, category: string, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Portfolio', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return `🎨 PREMIUM PORTFOLIO presentation: exceptional ${category} showcase quality, professional mastery, impressive artistic execution, gallery-worthy presentation.`;
   } else if (intensityMode === 'balanced') {
@@ -696,10 +793,16 @@ function generatePortfolioPrompt(intensityMode: string, context: ImageContext, c
 
 /**
  * 8️⃣ EVENTS: Celebration-focused contextual - EXPANDED v2.5.0
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateEventsPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
-  const { background, lighting } = context;
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Events', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
 
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return `🎉 DRAMATIC EVENT transformation. Choose ONE based on subject attire/context:
 • ✨ Gala evening with crystal chandeliers, elegant ballroom, sparkling ambient lighting, black-tie sophistication
@@ -717,8 +820,16 @@ Match event type to subject's attire and expression. Premium celebration atmosph
 
 /**
  * 9️⃣ RESTAURANT MENU: Appetizing food presentation
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateRestaurantMenuPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Restaurant Menu', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return '🍽️ PREMIUM MENU presentation: ultra-appetizing appearance, professional culinary lighting, haute-cuisine quality, irresistible food appeal, restaurant-quality perfection.';
   } else if (intensityMode === 'balanced') {
@@ -730,8 +841,16 @@ function generateRestaurantMenuPrompt(intensityMode: string, context: ImageConte
 
 /**
  * 🔟 LOOKBOOK: Fashion showcase
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateLookbookPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Lookbook', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return '👗 DRAMATIC LOOKBOOK presentation: high-fashion styling, premium fashion lighting, runway-quality presentation, bold style statement.';
   } else if (intensityMode === 'balanced') {
@@ -743,8 +862,16 @@ function generateLookbookPrompt(intensityMode: string, context: ImageContext, fr
 
 /**
  * 1️⃣1️⃣ ADS: Commercial advertising focus
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateAdsPrompt(intensityMode: string, context: ImageContext, category: string, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Advertising', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return `📢 MAXIMUM ADVERTISING impact: ultra-vibrant commercial appeal, attention-grabbing ${category} presentation, premium ad-quality lighting, scroll-stopping visual.`;
   } else if (intensityMode === 'balanced') {
@@ -756,8 +883,16 @@ function generateAdsPrompt(intensityMode: string, context: ImageContext, categor
 
 /**
  * 1️⃣2️⃣ CATALOG: Clean product catalog
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateCatalogPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Catalog', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return '📚 PREMIUM CATALOG quality: pristine product presentation, professional catalog lighting, exceptional clarity, catalog-perfect presentation.';
   } else {
@@ -767,8 +902,16 @@ function generateCatalogPrompt(intensityMode: string, context: ImageContext, fra
 
 /**
  * 1️⃣3️⃣ BLOG: Casual sharing-focused
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateBlogPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Blog', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return '✍️ VIBRANT BLOG content: engaging storytelling atmosphere, warm relatable feel, highly shareable quality, authentic blog aesthetic.';
   } else if (intensityMode === 'balanced') {
@@ -780,8 +923,16 @@ function generateBlogPrompt(intensityMode: string, context: ImageContext, framin
 
 /**
  * 1️⃣4️⃣ ADOPTION: Pet adoption focus
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateAdoptionPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Adoption', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return '🐾 MAXIMUM ADOPTION appeal: heart-melting pet presentation, warm loving atmosphere, irresistible cuteness, instant connection feeling, adoption-ready perfection.';
   } else if (intensityMode === 'balanced') {
@@ -793,10 +944,18 @@ function generateAdoptionPrompt(intensityMode: string, context: ImageContext, fr
 
 /**
  * 1️⃣5️⃣ PORTRAIT STUDIO: Professional studio portrait
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generatePortraitStudioPrompt(intensityMode: string, context: ImageContext, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, 'Portrait Studio', intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
   const { background } = context;
 
+  // 🖼️ FULL IMAGE: Can transform background
   if (background.includes('studio') || background.includes('neutral')) {
     if (intensityMode === 'intense') {
       return '📸 PREMIUM STUDIO PORTRAIT: exceptional studio lighting mastery, flawless professional presentation, gallery-worthy portrait quality, studio perfection.';
@@ -815,10 +974,18 @@ function generatePortraitStudioPrompt(intensityMode: string, context: ImageConte
 
 /**
  * ❓ GENERIC FALLBACK: Universal enhancement
+ * 🎯 v2.5.3: Added framing-aware logic
  */
 function generateGenericDerivativePrompt(derivative: string, intensityMode: string, context: ImageContext, framingType?: string): string {
+  // 🎯 v2.5.3: Check framing constraints FIRST
+  const framingPrompt = getFramingPreservationPrompt(framingType, derivative, intensityMode);
+  if (framingPrompt) {
+    return framingPrompt;
+  }
+
   const { background } = context;
 
+  // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
     return `🎯 OPTIMIZE for "${derivative}" context: enhance ${background} background to match use case, refined atmosphere, appropriate presentation for this purpose.`;
   } else if (intensityMode === 'balanced') {

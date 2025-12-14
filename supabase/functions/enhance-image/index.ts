@@ -937,6 +937,43 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 console.log(`[Variant ${variantIndex}] 🎯 Framing emphasis added for ${framingType}`);
               }
 
+              // E. 🎯 v2.5.3 DYNAMIC 50/50 BACKGROUND RULE (Faithful + full-image only)
+              // Instead of writing "variants 1-2 preserve, 3-4 replace" in prompt,
+              // inject SPECIFIC instruction based on variantIndex
+              const isFullImageFocus = !framingType || framingType === 'full-image' || framingType === 'none';
+              const isImageEntiereFocus = subCategory?.toLowerCase().includes('image') ||
+                                          subCategory?.toLowerCase().includes('complète') ||
+                                          subCategory?.toLowerCase().includes('complete') ||
+                                          subCategory?.toLowerCase().includes('entière');
+
+              if (currentRenderMode === 'faithful' && isFullImageFocus && isImageEntiereFocus) {
+                let backgroundDirective = '';
+
+                if (variantIndex < 2) {
+                  // Variants 0, 1 (displayed as 1, 2) → PRESERVE background
+                  backgroundDirective = `\n\n🔒 BACKGROUND DIRECTIVE (Variant ${variantIndex + 1}/4 - CONSERVATIVE):
+This variant MUST PRESERVE the original background exactly.
+- Enhance lighting, color, and atmosphere of the existing background
+- Do NOT replace or transform the setting/environment
+- Keep the authentic original location
+- Focus transformation on subject only (lighting, color, technical quality)
+YOUR MISSION FOR THIS VARIANT: Honor the original environment.`;
+                  console.log(`[Variant ${variantIndex}] 🔒 50/50 RULE: PRESERVE background (variant ${variantIndex + 1}/4)`);
+                } else {
+                  // Variants 2, 3 (displayed as 3, 4) → REPLACE background
+                  backgroundDirective = `\n\n🎨 BACKGROUND DIRECTIVE (Variant ${variantIndex + 1}/4 - EXPLORATORY):
+This variant has FULL PERMISSION to REPLACE the background.
+- Transform the setting/environment to match the derivative context
+- Create a new backdrop that enhances the overall composition
+- Maintain subject integrity while reimagining the environment
+- Apply seamless integration between subject and new background
+YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
+                  console.log(`[Variant ${variantIndex}] 🎨 50/50 RULE: REPLACE background (variant ${variantIndex + 1}/4)`);
+                }
+
+                variantPrompt += backgroundDirective;
+              }
+
               console.log(`[Variant ${variantIndex}] ✅ PHASE 4.5 COMPLETE: Logic corrections applied`);
 
               // 🔬 PLAN E: TECHNICAL ENHANCEMENT PERCEPTUAL INTELLIGENCE
