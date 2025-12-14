@@ -1,9 +1,9 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.1.0 - 5 Universal Laws Edition
-**Date**: 2025-12-13
+**Version**: Golden Master v2.2.0 - HD Upscale Edition
+**Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready (Injection de Dépendance Active)
+**Statut**: Production-Ready (HD Upscale + Injection de Dépendance Active)
 
 ---
 
@@ -536,6 +536,89 @@ console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
 
 ---
 
+### 1.2.1 HD UPSCALE: Real-ESRGAN (upscale-image) 🆕 v2.2.0
+
+**Localisation**:
+- Backend: `supabase/functions/upscale-image/index.ts`
+- AI Client: `supabase/functions/_shared/aiClient.ts` → `upscaleImageWithESRGAN()`
+- Frontend: `src/components/VariantCarousel.tsx`
+
+**Responsabilités**:
+1. **Upscaling Non-Destructif**:
+   - Real-ESRGAN sur Replicate API (model version `f121d640bd...`)
+   - Support x2 (512px → 1024px) et x4 (512px → 2048px)
+   - `face_enhance=false` → Préserve l'identité (CRITICAL)
+   - Algorithme mathématique = Zéro hallucination
+
+2. **Architecture Progressive**:
+   ```
+   User hover variant → See x2/x4 buttons
+       ↓
+   Click x2 → Upscale from original → Show in lightbox
+       ↓
+   In lightbox, can switch to x4 or download
+       ↓
+   x4 ALWAYS upscales from original (avoids quality loss cascade)
+   ```
+
+3. **Caching Intelligent**:
+   - Frontend cache: `upscaledUrls[variantIndex] = { x2?: url, x4?: url }`
+   - Évite re-processing si déjà upscaled
+   - Indicateur visuel: Ring vert si URL cached
+
+**API Contract** (upscale-image):
+```typescript
+// Request
+{ imageUrl: string, scaleFactor?: 2 | 4 }
+
+// Response
+{ ok: true, upscaledUrl: string }
+// or
+{ ok: false, error: string }
+```
+
+**Backend Implementation** (`upscaleImageWithESRGAN()`):
+```typescript
+// 1. Lancer prédiction Replicate avec "Prefer: wait"
+// 2. Si URL immédiate → return
+// 3. Sinon polling (max 30 attempts, 2s interval)
+// 4. Extraire URL depuis JSON response
+// 5. Return upscaled URL or throw
+
+const input = {
+  image: imageUrl,
+  scale: scaleFactor,      // 2 or 4
+  face_enhance: false      // 🚨 CRITICAL: Preserve identity
+};
+```
+
+**Frontend UX** (VariantCarousel):
+```typescript
+// State management
+const [upscaledUrls, setUpscaledUrls] = useState<Record<number, { x2?: string; x4?: string }>>({});
+const [lightboxOpen, setLightboxOpen] = useState(false);
+
+// Progressive zoom buttons (top-left on hover)
+<button onClick={() => handleUpscale(idx, variant.url, 2)}>x2</button>
+<button onClick={() => handleUpscale(idx, variant.url, 4)}>x4</button>
+
+// Lightbox with scale switcher + download button
+{lightboxOpen && (
+  <LightboxModal>
+    <img src={lightboxImageUrl} />
+    <Controls: x2 | x4 | Download />
+  </LightboxModal>
+)}
+```
+
+**Critical Rules**:
+- ⚠️ `face_enhance=false` est OBLIGATOIRE (sinon Real-ESRGAN modifie le visage)
+- ⚠️ Toujours upscaler depuis l'original (pas depuis x2 pour faire x4)
+- ⚠️ Cache les URLs pour éviter re-processing coûteux
+- ⚠️ Un seul upscale à la fois (`upscalingIndex !== null` guard)
+
+---
+
 ### 1.3 JUGE: Gemini Flash (Scoring)
 
 **Localisation**: `supabase/functions/_shared/aiClient.ts` → `scoreImageWithGemini()`
@@ -967,7 +1050,107 @@ if (category.includes('Couple') ||
 
 ---
 
-### 3.4 DATA VALIDATION PIPELINE (Phase 1)
+### 3.4 STRATEGY NORMALIZATION LAYER 🆕 v2.2.0
+
+**Localisation**: `src/pages/Upload.tsx` (ligne 379-392)
+
+**Problème Résolu**: Le backend (analyze-image) envoie des stratégies avec des noms de propriétés variables. Le frontend attend un format standardisé.
+
+**Mapping de Normalisation**:
+```typescript
+// Backend sends (variable)         →  Frontend expects (standard)
+// ─────────────────────────────────────────────────────────────────
+name | title | strategyName         →  label
+description | rationale | approach  →  description
+technical_focus | focus             →  aspect
+estimated_impact | impact           →  estimatedImpact
+coherent_prompt                     →  coherentPrompt
+```
+
+**Implementation**:
+```typescript
+const normalizedCombinations = extractedCombinations.map((s: any, idx: number) => ({
+  ...s,
+  // TITRE: Chercher partout (priorité: name > title > strategyName > label)
+  label: s.name || s.title || s.strategyName || s.label || `Stratégie ${idx + 1}`,
+  // DESCRIPTION: Chercher partout
+  description: s.description || s.rationale || s.improvementApproach || s.approach || '',
+  // ASPECT: Normaliser
+  aspect: s.aspect || s.technical_focus || s.focus || 'général',
+  // IMPACT: Normaliser
+  estimatedImpact: s.estimatedImpact || s.estimated_impact || s.impact || '+0.5',
+  // Préserver les données originales
+  parameters: s.parameters || {},
+  coherentPrompt: s.coherentPrompt || s.coherent_prompt || ''
+}));
+```
+
+**Impact**:
+- ✅ Résout "Stratégie 1" générique quand backend envoie noms riches
+- ✅ Préserve `coherentPrompt` et `parameters` intacts
+- ✅ Fallback sécurisé pour chaque champ
+
+**Détection de Fallback Générique**:
+```typescript
+// Si la première stratégie = "Composition & Cadrage" → Gemini n'a pas généré de stratégies custom
+if (firstLabel === 'Composition & Cadrage') {
+  toast.warning('Stratégies génériques utilisées');
+}
+```
+
+---
+
+### 3.5 NULL-SAFETY PATTERNS 🆕 v2.2.0
+
+**Localisation**:
+- `src/lib/utils.ts` → `generateAnalyticalBlocks()`
+- `src/components/AnalyticalBlocksDisplay.tsx`
+
+**Problème Résolu**: Crash "page blanche" quand des propriétés sont `undefined` (ex: `combo.estimatedImpact.split()` sur undefined).
+
+**Pattern 1 - Early Return Guard**:
+```typescript
+export function generateAnalyticalBlocks(adviceCombinations: any[], ...): AnalyticalBlock[] {
+  // 🛡️ NULL-SAFETY: Return empty array if no combinations
+  if (!adviceCombinations || !Array.isArray(adviceCombinations)) {
+    return [];
+  }
+  // ...
+}
+```
+
+**Pattern 2 - Safe Property Access**:
+```typescript
+// 🛡️ NULL-SAFETY: Safe access to combo properties
+const label = combo?.label || `Stratégie ${idx + 1}`;
+const aspect = combo?.aspect || 'général';
+const description = combo?.description || '';
+const estimatedImpact = combo?.estimatedImpact || '+0.5';
+```
+
+**Pattern 3 - Optional Chaining in Display Components**:
+```typescript
+// AnalyticalBlocksDisplay.tsx
+<span>{(block.currentScores?.theme ?? 0).toFixed(1)}/10</span>
+<span>{(block.weightDistribution?.preservation ?? 0.4) * 100}%</span>
+<span>{block.primaryFocus ?? 'N/A'}</span>
+{(block.targetedImprovements ?? []).map(...)}
+```
+
+**Root Causes Identifiés**:
+1. `combo.estimatedImpact.split()` crashait quand `estimatedImpact` était undefined
+2. `.toFixed()` sur undefined crashait le render React
+3. `.map()` sur undefined array crashait
+
+**Critical Rules**:
+- ⚠️ TOUJOURS utiliser optional chaining (`?.`) pour accéder aux propriétés nested
+- ⚠️ TOUJOURS fournir des valeurs par défaut avec `||` ou `??`
+- ⚠️ TOUJOURS vérifier `Array.isArray()` avant `.map()`
+- ⚠️ Les fonctions utilitaires doivent retourner des valeurs vides (pas throw) pour éviter les crashs en cascade
+
+---
+
+### 3.6 DATA VALIDATION PIPELINE (Phase 1)
 
 **Layer 1 - Backend Runtime Validation**:
 ```typescript
@@ -1743,6 +1926,32 @@ Fix:
 │ │ 3. User Selects Best Variant                                        │   │
 │ │    ↓                                                                 │   │
 │ │ 4. Store selected_recipe in DB (for N+1 iteration)                  │   │
+│ │    ↓                                                                 │   │
+│ │ 5. 🆕 HD UPSCALE FLOW (VariantCarousel):                            │   │
+│ │    - User hovers variant → x2/x4 buttons appear                     │   │
+│ │    - Click x2/x4 → Call upscale-image Edge Function                 │   │
+│ │    - Show result in Lightbox with download option                   │   │
+│ │    - Cache upscaled URLs to avoid re-processing                     │   │
+│ └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+                          [Optional: HD Upscale Request]
+                                    ↓
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🆕 HD UPSCALE: Real-ESRGAN (upscale-image) v2.2.0                         │
+│ File: supabase/functions/upscale-image/index.ts                           │
+│                                                                             │
+│ ┌─────────────────────────────────────────────────────────────────────┐   │
+│ │ 1. Receive imageUrl + scaleFactor (2 or 4)                          │   │
+│ │    ↓                                                                 │   │
+│ │ 2. Call Replicate API with Real-ESRGAN model                        │   │
+│ │    - face_enhance: false (CRITICAL for identity)                    │   │
+│ │    ↓                                                                 │   │
+│ │ 3. Poll for result (max 30 attempts, 2s interval)                   │   │
+│ │    ↓                                                                 │   │
+│ │ 4. Return upscaled URL                                              │   │
+│ │    ↓                                                                 │   │
+│ │ OUTPUT: { ok: true, upscaledUrl: string }                           │   │
 │ └─────────────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────────────┘
 
@@ -1773,6 +1982,7 @@ Fix:
 │ │   - callGeminiVisionForAnalysis()                                   │   │
 │ │   - scoreImageWithGemini()                                          │   │
 │ │   - callNanoBananaImageGeneration()                                 │   │
+│ │   - upscaleImageWithESRGAN() 🆕 v2.2.0                              │   │
 │ │                                                                      │   │
 │ │ derivativeConstraints.ts                                            │   │
 │ │   - getFramingConstraint(derivative)                                │   │
@@ -1798,6 +2008,14 @@ Fix:
 **SSE (Server-Sent Events)**: Protocol streaming permettant enhance-image d'envoyer variants au Frontend en temps réel.
 
 **Data Passthrough**: Principe architectural où chaque couche préserve intégrité des données précédentes. Zéro fallback, zéro invention.
+
+**Real-ESRGAN** 🆕 v2.2.0: Algorithme d'upscaling mathématique (Enhanced Super-Resolution GAN) utilisé pour agrandir les images x2 ou x4 sans hallucination. Modèle sur Replicate API.
+
+**HD Upscale** 🆕 v2.2.0: Fonctionnalité permettant aux utilisateurs d'agrandir les variantes générées en x2 (1024px) ou x4 (2048px) via Real-ESRGAN. `face_enhance=false` obligatoire pour préserver l'identité.
+
+**Strategy Normalization** 🆕 v2.2.0: Layer de mapping qui convertit les propriétés variables du backend (name/title/strategyName) vers le format standard frontend (label/description/aspect).
+
+**Null-Safety Pattern** 🆕 v2.2.0: Ensemble de techniques défensives (optional chaining, early return guards, default values) pour éviter les crashs "page blanche" sur propriétés undefined.
 
 **STRUCTURAL LOCK**: Protection géométrique empêchant IA de modifier bone structure (nose width, eye spacing, jawline). Touch texture only.
 
@@ -1827,7 +2045,7 @@ Fix:
 
 ## 8. CONCLUSIONS
 
-**Glow Up Genius Golden Master v2.1.0** est un système d'amélioration d'image piloté par IA avec architecture neuronale distribuée et **5 Lois Universelles du Réalisme**.
+**Glow Up Genius Golden Master v2.2.0** est un système d'amélioration d'image piloté par IA avec architecture neuronale distribuée et **5 Lois Universelles du Réalisme**.
 
 **Forces**:
 - ✅ Data Integrity garantie (validation runtime multi-couches)
@@ -1837,10 +2055,15 @@ Fix:
 - ✅ Extensibilité (architecture modulaire, vocabulaire centralisé)
 - ✅ **NEW v2.1.0**: 5 Lois Universelles injectées via customSystemPrompt
 - ✅ **NEW v2.1.0**: Smart-Rescue Pattern pour récupération d'intelligence Gemini
+- ✅ **NEW v2.2.0**: HD Upscale avec Real-ESRGAN (x2/x4 progressif)
+- ✅ **NEW v2.2.0**: Null-Safety Patterns (protection contre page blanche)
+- ✅ **NEW v2.2.0**: Strategy Normalization Layer (backend → frontend mapping)
 
 **Single Sources of Truth**:
 - **5 Universal Laws**: `analyze-image/index.ts` ligne 854-1050 (Golden Master Prompt)
 - **Prompt Injection**: `aiClient.ts` paramètre `customSystemPrompt` ligne 236
+- **HD Upscale**: `aiClient.ts` → `upscaleImageWithESRGAN()` + `upscale-image/index.ts`
+- **Strategy Normalization**: `Upload.tsx` ligne 379-392
 - Strength Multiplier: `universalMatrix.ts` getModeIntensityConfig()
 - Zoom Guard Logic: `promptGenerator.ts` calculateZoomRisk()
 - Organic Vocabulary: `organicVocabulary.ts` ORGANIC_VOCABULARY
@@ -1888,11 +2111,12 @@ Ce document sert de **Context Loader** pour toute future session. En le lisant, 
 
 ---
 
-**Version**: 2.1.0 (5 Universal Laws Edition)
+**Version**: 2.2.0 (HD Upscale Edition)
 **Auteur**: Claude Code (Opus 4.5)
-**Date**: 2025-12-13
+**Date**: 2025-12-14
 **Changelog**:
+- v2.2.0: HD Upscale Real-ESRGAN (x2/x4), Null-Safety Patterns, Strategy Normalization Layer
 - v2.1.0: Ajout des 5 Lois Universelles, Injection de Dépendance, Smart-Rescue Pattern
 - v2.0.0: Universal Matrix Consolidation
 - v1.0.0: Initial Production Release
-**Statut**: ✅ Production-Ready (Injection Active)
+**Statut**: ✅ Production-Ready (HD Upscale + Injection Active)
