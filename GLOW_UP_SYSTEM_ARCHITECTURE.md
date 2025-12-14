@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.4.2 - Focus-Based Conditional Rules
+**Version**: Golden Master v2.5.0 - Gender & Age Detection + Group Rules
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -99,6 +99,105 @@
 ```
 Gemini → normalizeScores (✅ staging_suggestions) → result → enhance-image → generatePrompt → coherentPrompt
 ```
+
+### 🔧 BUGFIX v2.4.3 - Pattern Alignment & Anti-Regression
+
+**Problèmes corrigés**:
+
+1. **INCOHÉRENCE PATTERN COIFFURE**:
+   - **Cause**: Utilisation de `'coiffure'` (mot complet) au lieu de `'coiff'` (préfixe) dans certains fichiers
+   - **Fix**: Alignement sur le pattern standard `'coiff'` partout
+   - **Fichiers modifiés**:
+     - `analyze-image/index.ts` ligne 976, 1091: `sub.includes('coiff')`
+     - `analyze-image/index.ts` ligne 1701: `sub.includes('coiff')`
+     - `promptGenerator.ts` ligne 105: `target.includes('coiff')`
+   - **Impact**: Cohérence avec le pattern existant dans promptGenerator.ts lignes 928, 953
+
+2. **OPTIMISATION NULL-SAFETY IIFE**:
+   - **Cause**: Appels multiples `.toLowerCase().includes()` inline
+   - **Fix**: Variable `const sub = (subCategory || '').toLowerCase();` créée une fois
+   - **Pattern aligné avec**: `promptGenerator.ts` ligne 923 `const sub = subCategory.toLowerCase();`
+
+3. **CRÉATION PROMPT_UNIVERSAL_INSTRUCTIONS.md**:
+   - **Objectif**: Guide anti-régression pour Claude Code
+   - **Contenu**:
+     - Checklist obligatoire en 4 phases
+     - 6 erreurs passées documentées
+     - Commandes de vérification systématiques
+     - Matrices des règles conditionnelles
+   - **Règle**: Lecture obligatoire AVANT toute modification
+
+**Pattern standard établi**:
+```typescript
+// ✅ CORRECT (pattern aligné)
+const sub = (subCategory || '').toLowerCase();
+const isHairFocus = sub.includes('coiff') || sub.includes('hair');
+const isMakeupFocus = sub.includes('maquillage') || sub.includes('makeup');
+
+// ❌ INCORRECT (ne pas utiliser)
+subCategory?.toLowerCase().includes('coiffure')
+```
+
+**Fichiers de référence créés**:
+- `PROMPT_UNIVERSAL_INSTRUCTIONS.md` - Guide anti-régression obligatoire
+- Phase 0 obligatoire: Lire GLOW_UP_SYSTEM_ARCHITECTURE.md avant toute modification
+
+### 🚺 NEW v2.5.0 - Gender & Age Detection + Group Rules
+
+**Objectif**: Règles conditionnelles basées sur le genre et l'âge détectés par Gemini.
+
+**Nouveaux champs dans `analysisData`** (`types/gemini.ts`):
+
+```typescript
+interface GeminiAnalysisData {
+  // ... existing fields ...
+  // 🆕 v2.5.0 - Gender Detection
+  detected_gender?: 'female' | 'male' | 'mixed' | 'unknown';
+  gender_confidence?: number; // 0.0-1.0
+  // 🆕 v2.5.0 - Age Detection
+  detected_age_group?: 'child' | 'teen' | 'adult' | 'senior' | 'unknown';
+}
+```
+
+**Règles conditionnelles maquillage (LAW 3)**:
+
+| Condition | Action |
+|-----------|--------|
+| `detected_gender = "male"` | ❌ JAMAIS de maquillage |
+| `gender_confidence < 0.80` | ❌ Skip maquillage (genre incertain) |
+| `detected_age_group = "child"` | ❌ Skip maquillage (inapproprié pour l'âge) |
+| `detected_age_group = "teen"` | ❌ Skip maquillage en Creative général (OK si focus Maquillage) |
+| `detected_gender = "female" + confidence >= 0.80 + adult/senior` | ✅ Appliquer selon les règles d'intensité |
+
+**Règles pour groupes mixtes (LAW 4 étendue)**:
+
+| Scenario | Action |
+|----------|--------|
+| Couple (F+M) | Appliquer maquillage uniquement sur le sujet féminin |
+| Groupe (3F+2M) | Appliquer aux sujets féminins seulement |
+| Groupe avec enfants | Appliquer aux femmes adultes seulement |
+
+**Exemple coherentPrompt pour groupe**:
+```
+"Apply elegant makeup to the female subject. Preserve male subject exactly as-is."
+```
+
+**Flux de données**:
+```
+Gemini détecte → detected_gender/gender_confidence/detected_age_group
+     ↓
+normalizeScores() transfère les champs
+     ↓
+LAW 3 IIFE vérifie conditions avant d'appliquer règles maquillage
+     ↓
+LAW 4 gère les cas multi-sujets (couples, groupes)
+     ↓
+coherentPrompt contient les instructions conditionnelles
+```
+
+**Fichiers modifiés**:
+- `_shared/types/gemini.ts` - Nouveaux champs interface
+- `analyze-image/index.ts` - Instructions détection + normalizeScores + LAW 3 + LAW 4
 
 ---
 

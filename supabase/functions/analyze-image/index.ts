@@ -164,6 +164,10 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     lighting_conditions: rawResult.lighting_conditions || null,
     // 📸 ZOOM GUARD: Transfer framing detection from Gemini response
     detected_framing: rawResult.detected_framing || null,
+    // 👤 GENDER & AGE DETECTION: Transfer for conditional makeup/manicure rules
+    detected_gender: rawResult.detected_gender || null,
+    gender_confidence: rawResult.gender_confidence || null,
+    detected_age_group: rawResult.detected_age_group || null,
     // 🎭 STAGING SUGGESTIONS: Transfer add/remove suggestions from Gemini
     staging_suggestions: rawResult.staging_suggestions || { add: [], remove: [] }
   };
@@ -947,10 +951,13 @@ ALWAYS use PHYSICS-BASED terms in coherentPrompt:
 The user selected: **${renderMode.toUpperCase()} MODE** + **${mode.toUpperCase()} INTENSITY**
 User's FOCUS (subCategory): **${subCategory}**
 
-⚠️ CRITICAL: FOCUS-BASED RULES
+⚠️ CRITICAL: FOCUS-BASED RULES + GENDER/AGE DETECTION
 - 💇 HAIRSTYLE changes are ONLY allowed if user's focus is "Coiffure" or "Hairstyle" or "Hair"
 - 💄 MAKEUP changes are ONLY allowed if user's focus is "Maquillage" or "Makeup" OR as a general Creative mode bonus for WOMEN ONLY
-- 🚺 GENDER DETECTION: Before applying any makeup rule, you MUST first detect if the subject is FEMALE. NEVER apply makeup to men.
+- 🚺 GENDER CHECK: Use YOUR detected_gender and gender_confidence fields:
+  • If detected_gender = "male" → ❌ NEVER apply makeup
+  • If gender_confidence < 0.80 → ❌ Skip makeup (uncertain gender)
+  • If detected_age_group = "child" → ❌ Skip makeup (age-inappropriate)
 
 **DECISION MATRIX:**
 
@@ -1013,12 +1020,15 @@ ${(() => {
   // MAKEUP RULES - Only if focus is Makeup AND subject is FEMALE
   if (isMakeupFocus) {
     rules += `
-💄 MAKEUP RULES (Focus: ${subCategory}) - ⚠️ WOMEN ONLY - DETECT GENDER FIRST!
-🚺 CRITICAL: First detect if subject is FEMALE. If MALE → skip ALL makeup rules entirely.
+💄 MAKEUP RULES (Focus: ${subCategory}) - ⚠️ CONDITIONAL ON GENDER & AGE
+🚺 USE detected_gender AND gender_confidence FROM YOUR ANALYSIS:
+- If detected_gender = "male" → ❌ SKIP ALL makeup rules (NEVER apply makeup to men)
+- If gender_confidence < 0.80 → ❌ SKIP makeup (uncertain gender)
+- If detected_age_group = "child" → ❌ SKIP makeup (age-inappropriate)
 `;
     if (mode === 'intense' || mode === 'fort') {
       rules += `
-IF FEMALE DETECTED:
+IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group != "child":
 - ALLOWED: Very visible, very elegant makeup
 - ALLOWED: Slight nail shape changes + visible nail color changes (hands)
 - EXCEPTION feet: Color change OK but nail SIZE must stay same or very slight change
@@ -1026,7 +1036,7 @@ IF FEMALE DETECTED:
 `;
     } else if (mode === 'balanced' || mode === 'équilibré') {
       rules += `
-IF FEMALE DETECTED:
+IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group != "child":
 - ALLOWED: Visible, very elegant makeup
 - FORBIDDEN: Nail shape changes
 - ALLOWED: Slight nail color changes if necessary (if nails visible)
@@ -1034,7 +1044,7 @@ IF FEMALE DETECTED:
 `;
     } else {
       rules += `
-IF FEMALE DETECTED:
+IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group != "child":
 - ALLOWED: Subtle, elegant makeup (barely visible improvements)
 - FORBIDDEN: Any nail shape or color changes
 - Write: "Apply subtle elegant makeup enhancements only"
@@ -1071,7 +1081,8 @@ IF FEMALE DETECTED:
 - NEVER write: "Reshape", "Adjust geometry", "Modify structure"
 - NEVER add objects or accessories (staging forbidden in Faithful mode)
 - NEVER change hairstyle unless focus is "Coiffure/Hairstyle"
-- NEVER apply makeup to MEN
+- NEVER apply makeup if detected_gender = "male" OR gender_confidence < 0.80
+- NEVER apply makeup to children (detected_age_group = "child")
 - NEVER apply makeup unless focus is "Maquillage/Makeup"
 
 ✅ REQUIRED Philosophy Injection in coherentPrompt:
@@ -1182,12 +1193,15 @@ ${(() => {
   // ========== MAKEUP RULES - Only if focus is Makeup (for dedicated rules) ==========
   if (isMakeupFocus) {
     rules += `
-**💄 MAKEUP RULES (Focus: ${subCategory}) - ⚠️ WOMEN ONLY**
-🚺 CRITICAL: First detect if subject is FEMALE. If MALE → skip ALL makeup rules entirely.
+**💄 MAKEUP RULES (Focus: ${subCategory}) - ⚠️ CONDITIONAL ON GENDER & AGE**
+🚺 USE detected_gender AND gender_confidence FROM YOUR ANALYSIS:
+- If detected_gender = "male" → ❌ SKIP ALL makeup rules (NEVER apply makeup to men)
+- If gender_confidence < 0.80 → ❌ SKIP makeup (uncertain gender)
+- If detected_age_group = "child" → ❌ SKIP makeup (age-inappropriate)
 `;
     if (mode === 'intense' || mode === 'fort') {
       rules += `
-IF FEMALE DETECTED:
+IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group != "child":
 - REQUIRED: Bold full-face makeup, very colorful, almost cosplay-level artistry
 - ALLOWED: Manicure shape + color changes (hands)
 - EXCEPTION feet: Color change OK but nail SIZE must stay same or very slight change
@@ -1195,14 +1209,14 @@ IF FEMALE DETECTED:
 `;
     } else if (mode === 'balanced' || mode === 'équilibré') {
       rules += `
-IF FEMALE DETECTED:
+IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group != "child":
 - ALLOWED: Rather bold makeup, nicely colorful
 - ALLOWED: Manicure shape + color changes (if nails visible)
 - Write: "Apply polished colorful makeup. Refine manicure with [color] and shape"
 `;
     } else {
       rules += `
-IF FEMALE DETECTED:
+IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group != "child":
 - ALLOWED: Visible, aesthetic makeup improvements
 - ALLOWED: Nail color changes only (if nails visible) - no shape changes
 - Write: "Apply visible aesthetic makeup. Subtle nail color enhancement"
@@ -1211,25 +1225,25 @@ IF FEMALE DETECTED:
   } else {
     // GENERAL CREATIVE MODE - Makeup bonus for WOMEN ONLY (not focus-based)
     rules += `
-**💄 MAKEUP (General Creative Mode) - ⚠️ WOMEN ONLY, NOT SYSTEMATIC**
-🚺 CRITICAL: First detect if subject is FEMALE. If MALE → NO makeup whatsoever.
+**💄 MAKEUP (General Creative Mode) - ⚠️ CONDITIONAL ON GENDER & AGE, NOT SYSTEMATIC**
+🚺 USE detected_gender AND gender_confidence FROM YOUR ANALYSIS:
+- If detected_gender = "male" → ❌ NO makeup whatsoever
+- If gender_confidence < 0.80 → ❌ SKIP makeup (uncertain gender)
+- If detected_age_group = "child" or "teen" → ❌ SKIP makeup (age-inappropriate)
 `;
     if (mode === 'intense' || mode === 'fort') {
       rules += `
-IF FEMALE DETECTED AND no makeup visible on original image:
-- MANDATORY: Add elegant visible makeup (fairly visible but very elegant)
-- MANDATORY: Add manicure with color (if fingers/toes visible)
-- Write: "Add elegant visible makeup. Add manicure with [color]."
-IF FEMALE with existing makeup: Enhance slightly
-IF MALE: ❌ NO MAKEUP - skip this section entirely
+IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group = "adult" or "senior":
+  - IF no makeup visible on original: MANDATORY add elegant visible makeup + manicure
+  - IF existing makeup visible: Enhance slightly
+  - Write: "Add elegant visible makeup. Add manicure with [color]."
 `;
     } else if (mode === 'balanced' || mode === 'équilibré') {
       rules += `
-IF FEMALE DETECTED AND no makeup visible AND you recommend it:
-- POSSIBLE (not systematic): Add subtle elegant makeup
-- POSSIBLE: Slight nail color change (if nails visible)
-- Write: "Add subtle elegant makeup if recommended. Slight nail color."
-IF MALE: ❌ NO MAKEUP - skip this section entirely
+IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group = "adult" or "senior":
+  - IF no makeup visible AND you recommend it: POSSIBLE add subtle elegant makeup
+  - POSSIBLE: Slight nail color change (if nails visible)
+  - Write: "Add subtle elegant makeup if recommended. Slight nail color."
 `;
     } else {
       rules += `
@@ -1275,7 +1289,7 @@ IF MALE: ❌ NO MAKEUP - skip this section entirely
 - FACIAL IDENTITY: Do NOT change face shape, bone structure, biometric features
 - AUTHENTICITY: Changes must feel natural and contextually appropriate
 - NATURAL MELANIN: Preserve authentic skin tone exactly
-- GENDER RESPECT: NEVER apply makeup or manicure to MEN
+- GENDER RESPECT: NEVER apply makeup to detected_gender = "male" (for groups: apply to females only)
 `;
 
   return rules;
@@ -1284,13 +1298,14 @@ IF MALE: ❌ NO MAKEUP - skip this section entirely
 
 🚫 CRITICAL FORBIDDEN ACTIONS:
 - NEVER change hairstyle unless user focus is "Coiffure/Hairstyle/Hair"
-- NEVER apply makeup or manicure to MEN (detect gender first!)
+- NEVER apply makeup if detected_gender = "male" (for mixed groups: apply to female subjects only)
 - NEVER apply makeup transformations unless focus is "Maquillage/Makeup" OR as bonus for WOMEN in general Creative mode
+- FOR GROUPS (detected_gender = "mixed"): See LAW 4 for gender-specific application rules
 
 
-👥 **LAW 4: THE LAW OF GROUP (Safety - Multi-Subject Protection)**
+👥 **LAW 4: THE LAW OF GROUP (Safety - Multi-Subject Protection + Conditional Rules)**
 
-IF multiple subjects detected (couples, groups, families):
+IF multiple subjects detected (couples, groups, families) - CHECK detected_gender = "mixed":
 
 🔒 MANDATORY RULES to inject in coherentPrompt:
 - "Maintain anatomic consistency across all subjects"
@@ -1298,6 +1313,18 @@ IF multiple subjects detected (couples, groups, families):
 - "No distortions or anatomical anomalies"
 - "Equal preservation of all subject identities"
 - "Balanced enhancement (no favoritism toward one subject)"
+
+💄 MAKEUP/HAIRSTYLE RULES FOR GROUPS (detected_gender = "mixed"):
+- In mixed-gender groups: Apply makeup ONLY to female subjects, NEVER to male subjects
+- Example couple (F+M): "Apply elegant makeup to the female subject. Preserve male subject exactly as-is."
+- Example group (3F+2M): "Apply makeup transformations to female subjects only. Males unchanged."
+- Hairstyle changes: Apply to EACH subject matching the focus rule individually
+- Write explicitly: "Female subjects: [makeup rule]. Male subjects: no makeup changes."
+
+⚠️ AGE CONSIDERATION IN GROUPS:
+- If ANY child detected in group (detected_age_group includes "child"):
+  - Apply makeup ONLY to adult female subjects
+  - Children: NO makeup, preserve natural appearance
 
 CRITICAL: Group photos require EXTRA caution - any distortion is immediately visible.
 
@@ -1373,6 +1400,9 @@ You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...".
   "detected_skin_tone": "medium" | null,
   "lighting_conditions": "well_lit" | "backlit" | "low_light" | "harsh_shadows" | "overexposed" | null,
   "detected_framing": "EXTREME_CLOSEUP" | "CLOSEUP" | "MEDIUM_SHOT" | "FULL_BODY" | "LONG_SHOT",
+  "detected_gender": "female" | "male" | "mixed" | "unknown",
+  "gender_confidence": 0.0-1.0,
+  "detected_age_group": "child" | "teen" | "adult" | "senior" | "unknown",
   "staging_suggestions": {
     "add": ["element1", "element2"], // Objects/accessories to ADD (from LAW 3)
     "remove": ["unwanted_element"] // Distracting elements to REMOVE (Creative mode only)
@@ -1421,6 +1451,25 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
   • Standing photo showing full body → "FULL_BODY"
   • Group photo where people are small in frame → "LONG_SHOT"
 
+👤 **CRITICAL: GENDER & AGE DETECTION** (for makeup/manicure conditional rules):
+- If the image contains a person/people, analyze and detect:
+  1. **Gender**: Classify as "female", "male", "mixed" (for groups), or "unknown"
+  2. **Gender Confidence**: Return a value between 0.0-1.0 (skip makeup rules if < 0.80)
+  3. **Age Group**: Classify as "child", "teen", "adult", "senior", or "unknown"
+- This is CRITICAL for conditional transformation rules:
+  • Makeup/manicure enhancements are ONLY applied to female subjects
+  • Age-appropriate transformations (no heavy makeup on children/teens)
+- Return in fields:
+  • "detected_gender": "female" | "male" | "mixed" | "unknown"
+  • "gender_confidence": 0.95 (0.0-1.0 scale)
+  • "detected_age_group": "adult" | "child" | "teen" | "senior" | "unknown"
+- For groups: use "mixed" if both genders present, report dominant gender confidence
+- Examples:
+  • Young woman selfie → "detected_gender": "female", "gender_confidence": 0.98, "detected_age_group": "adult"
+  • Couple photo → "detected_gender": "mixed", "gender_confidence": 0.95, "detected_age_group": "adult"
+  • Male portrait → "detected_gender": "male", "gender_confidence": 0.97, "detected_age_group": "adult"
+  • Child photo → "detected_gender": "female/male", "gender_confidence": 0.85, "detected_age_group": "child"
+
 **CRITICAL ETHICAL RULE**: ALL recipes MUST preserve natural skin tone. It is FORBIDDEN to lighten or darken a person's complexion. When generating recipes for portraits, you MUST include skin tone preservation instructions.
 
 **Scoring**: Most images start 5-7/10. Reserve 9-10 for exceptional quality.
@@ -1440,6 +1489,9 @@ ${userLanguage === 'fr' ? `{
   "detected_skin_tone": "medium",
   "lighting_conditions": "well_lit",
   "detected_framing": "MEDIUM_SHOT",
+  "detected_gender": "female",
+  "gender_confidence": 0.95,
+  "detected_age_group": "adult",
   "explanation": "Portrait de qualité professionnelle avec éclairage naturel maîtrisé.",
   "advice_quick": "1. Adoucir les ombres\\n2. Renforcer la netteté\\n3. Équilibrer les tons",
   "recipes": [
@@ -1489,6 +1541,9 @@ ${userLanguage === 'fr' ? `{
   "detected_skin_tone": "medium",
   "lighting_conditions": "well_lit",
   "detected_framing": "MEDIUM_SHOT",
+  "detected_gender": "female",
+  "gender_confidence": 0.95,
+  "detected_age_group": "adult",
   "explanation": "Professional quality portrait with well-controlled natural lighting.",
   "advice_quick": "1. Soften shadows\\n2. Enhance sharpness\\n3. Balance tones",
   "recipes": [

@@ -201,8 +201,13 @@ export interface GeminiAnalysisData {
   detected_skin_tone?: 'very_light' | 'light' | 'medium' | 'medium_dark' | 'dark' | 'very_dark';
   lighting_conditions?: 'well_lit' | 'backlit' | 'low_light' | 'harsh_shadows' | 'overexposed';
   detected_framing?: 'EXTREME_CLOSEUP' | 'CLOSEUP' | 'MEDIUM_SHOT' | 'FULL_BODY' | 'LONG_SHOT';
-  subject_count?: number; // 🆕 For multi-subject detection (Phase 2.2)
+  subject_count?: number; // For multi-subject detection
   primary_subject?: 'single' | 'couple' | 'group';
+  // 🆕 v2.5.0 - Gender Detection for conditional makeup/manicure rules
+  detected_gender?: 'female' | 'male' | 'mixed' | 'unknown';
+  gender_confidence?: number; // 0.0-1.0 - Skip makeup rules if < 0.80
+  // 🆕 v2.5.0 - Age Detection for age-appropriate transformations
+  detected_age_group?: 'child' | 'teen' | 'adult' | 'senior' | 'unknown';
 }
 
 /**
