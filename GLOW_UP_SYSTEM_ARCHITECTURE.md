@@ -1,9 +1,9 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.2.0 - HD Upscale Edition
+**Version**: Golden Master v2.2.0 - Visual Zoom Edition
 **Date**: 2025-12-14
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready (HD Upscale + Injection de Dépendance Active)
+**Statut**: Production-Ready (Visual Zoom + Injection de Dépendance Active)
 
 ---
 
@@ -536,86 +536,66 @@ console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
 
 ---
 
-### 1.2.1 HD UPSCALE: Real-ESRGAN (upscale-image) 🆕 v2.2.0
+### 1.2.1 ZOOM VISUEL: Lightbox Interactive 🆕 v2.2.0
 
-**Localisation**:
-- Backend: `supabase/functions/upscale-image/index.ts`
-- AI Client: `supabase/functions/_shared/aiClient.ts` → `upscaleImageWithESRGAN()`
-- Frontend: `src/components/VariantCarousel.tsx`
+**Localisation**: `src/components/VariantCarousel.tsx`
 
 **Responsabilités**:
-1. **Upscaling Non-Destructif**:
-   - Real-ESRGAN sur Replicate API (model version `f121d640bd...`)
-   - Support x2 (512px → 1024px) et x4 (512px → 2048px)
-   - `face_enhance=false` → Préserve l'identité (CRITICAL)
-   - Algorithme mathématique = Zéro hallucination
+1. **Zoom Visuel Instantané** (CSS Transform):
+   - Niveaux de zoom: x1, x2, x4, x8 (max)
+   - Transition fluide entre niveaux
+   - Aucun appel API, aucune latence
 
-2. **Architecture Progressive**:
+2. **Pan/Drag Interactif**:
+   - Glisser pour déplacer l'image quand zoomée
+   - Support souris + tactile mobile
+   - Curseur `grab` / `grabbing` pour feedback visuel
+   - Reset position au dézoom
+
+3. **Architecture UX**:
    ```
-   User hover variant → See x2/x4 buttons
+   User hover variant → See x2/x4 buttons (top-left)
        ↓
-   Click x2 → Upscale from original → Show in lightbox
+   Click x2 → Open lightbox instantly at zoom x2
        ↓
-   In lightbox, can switch to x4 or download
+   In lightbox: zoom in/out + drag to pan + download
        ↓
-   x4 ALWAYS upscales from original (avoids quality loss cascade)
+   Click outside or ✕ → Close lightbox
    ```
 
-3. **Caching Intelligent**:
-   - Frontend cache: `upscaledUrls[variantIndex] = { x2?: url, x4?: url }`
-   - Évite re-processing si déjà upscaled
-   - Indicateur visuel: Ring vert si URL cached
-
-**API Contract** (upscale-image):
-```typescript
-// Request
-{ imageUrl: string, scaleFactor?: 2 | 4 }
-
-// Response
-{ ok: true, upscaledUrl: string }
-// or
-{ ok: false, error: string }
-```
-
-**Backend Implementation** (`upscaleImageWithESRGAN()`):
-```typescript
-// 1. Lancer prédiction Replicate avec "Prefer: wait"
-// 2. Si URL immédiate → return
-// 3. Sinon polling (max 30 attempts, 2s interval)
-// 4. Extraire URL depuis JSON response
-// 5. Return upscaled URL or throw
-
-const input = {
-  image: imageUrl,
-  scale: scaleFactor,      // 2 or 4
-  face_enhance: false      // 🚨 CRITICAL: Preserve identity
-};
-```
-
-**Frontend UX** (VariantCarousel):
+**Frontend Implementation** (VariantCarousel):
 ```typescript
 // State management
-const [upscaledUrls, setUpscaledUrls] = useState<Record<number, { x2?: string; x4?: string }>>({});
-const [lightboxOpen, setLightboxOpen] = useState(false);
+const [zoomLevel, setZoomLevel] = useState(1);        // 1, 2, 4, 8
+const [panPosition, setPanPosition] = useState({ x: 0, y: 0 });
+const [isDragging, setIsDragging] = useState(false);
 
-// Progressive zoom buttons (top-left on hover)
-<button onClick={() => handleUpscale(idx, variant.url, 2)}>x2</button>
-<button onClick={() => handleUpscale(idx, variant.url, 4)}>x4</button>
+// CSS Transform zoom (instant, no API)
+<img
+  style={{
+    transform: `scale(${zoomLevel}) translate(${panPosition.x / zoomLevel}px, ${panPosition.y / zoomLevel}px)`,
+    transition: isDragging ? 'none' : 'transform 0.2s ease-out'
+  }}
+/>
 
-// Lightbox with scale switcher + download button
-{lightboxOpen && (
-  <LightboxModal>
-    <img src={lightboxImageUrl} />
-    <Controls: x2 | x4 | Download />
-  </LightboxModal>
-)}
+// Drag handlers
+onMouseDown → setIsDragging(true) + save start position
+onMouseMove → update panPosition if dragging
+onMouseUp → setIsDragging(false)
+```
+
+**Controls UI**:
+```
+┌─────────────────────────────────────────────────┐
+│  [-]  [x1] [x2] [x4]  [+]  │  [📥 Télécharger]  │
+└─────────────────────────────────────────────────┘
 ```
 
 **Critical Rules**:
-- ⚠️ `face_enhance=false` est OBLIGATOIRE (sinon Real-ESRGAN modifie le visage)
-- ⚠️ Toujours upscaler depuis l'original (pas depuis x2 pour faire x4)
-- ⚠️ Cache les URLs pour éviter re-processing coûteux
-- ⚠️ Un seul upscale à la fois (`upscalingIndex !== null` guard)
+- ⚠️ Zoom = CSS transform UNIQUEMENT (pas d'upscale API)
+- ⚠️ Pan désactivé à zoom x1 (reset automatique de position)
+- ⚠️ Touch events pour mobile (touchstart, touchmove, touchend)
+- ⚠️ Téléchargement = image originale (pas de processing)
 
 ---
 
@@ -1927,31 +1907,11 @@ Fix:
 │ │    ↓                                                                 │   │
 │ │ 4. Store selected_recipe in DB (for N+1 iteration)                  │   │
 │ │    ↓                                                                 │   │
-│ │ 5. 🆕 HD UPSCALE FLOW (VariantCarousel):                            │   │
+│ │ 5. 🆕 VISUAL ZOOM FLOW (VariantCarousel):                            │   │
 │ │    - User hovers variant → x2/x4 buttons appear                     │   │
-│ │    - Click x2/x4 → Call upscale-image Edge Function                 │   │
-│ │    - Show result in Lightbox with download option                   │   │
-│ │    - Cache upscaled URLs to avoid re-processing                     │   │
-│ └─────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                    ↓
-                          [Optional: HD Upscale Request]
-                                    ↓
-┌─────────────────────────────────────────────────────────────────────────────┐
-│ 🆕 HD UPSCALE: Real-ESRGAN (upscale-image) v2.2.0                         │
-│ File: supabase/functions/upscale-image/index.ts                           │
-│                                                                             │
-│ ┌─────────────────────────────────────────────────────────────────────┐   │
-│ │ 1. Receive imageUrl + scaleFactor (2 or 4)                          │   │
-│ │    ↓                                                                 │   │
-│ │ 2. Call Replicate API with Real-ESRGAN model                        │   │
-│ │    - face_enhance: false (CRITICAL for identity)                    │   │
-│ │    ↓                                                                 │   │
-│ │ 3. Poll for result (max 30 attempts, 2s interval)                   │   │
-│ │    ↓                                                                 │   │
-│ │ 4. Return upscaled URL                                              │   │
-│ │    ↓                                                                 │   │
-│ │ OUTPUT: { ok: true, upscaledUrl: string }                           │   │
+│ │    - Click x2/x4 → Open lightbox instantly at chosen zoom           │   │
+│ │    - Drag to pan when zoomed, download original image               │   │
+│ │    - Pure CSS transform (no API calls)                              │   │
 │ └─────────────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────────────┘
 
@@ -1982,7 +1942,6 @@ Fix:
 │ │   - callGeminiVisionForAnalysis()                                   │   │
 │ │   - scoreImageWithGemini()                                          │   │
 │ │   - callNanoBananaImageGeneration()                                 │   │
-│ │   - upscaleImageWithESRGAN() 🆕 v2.2.0                              │   │
 │ │                                                                      │   │
 │ │ derivativeConstraints.ts                                            │   │
 │ │   - getFramingConstraint(derivative)                                │   │
@@ -2009,9 +1968,7 @@ Fix:
 
 **Data Passthrough**: Principe architectural où chaque couche préserve intégrité des données précédentes. Zéro fallback, zéro invention.
 
-**Real-ESRGAN** 🆕 v2.2.0: Algorithme d'upscaling mathématique (Enhanced Super-Resolution GAN) utilisé pour agrandir les images x2 ou x4 sans hallucination. Modèle sur Replicate API.
-
-**HD Upscale** 🆕 v2.2.0: Fonctionnalité permettant aux utilisateurs d'agrandir les variantes générées en x2 (1024px) ou x4 (2048px) via Real-ESRGAN. `face_enhance=false` obligatoire pour préserver l'identité.
+**Visual Zoom** 🆕 v2.2.0: Fonctionnalité permettant aux utilisateurs d'examiner les variantes générées avec un zoom visuel x1/x2/x4/x8. Utilise CSS transform (pas d'API). Supporte pan/drag pour déplacer l'image zoomée.
 
 **Strategy Normalization** 🆕 v2.2.0: Layer de mapping qui convertit les propriétés variables du backend (name/title/strategyName) vers le format standard frontend (label/description/aspect).
 
@@ -2055,14 +2012,14 @@ Fix:
 - ✅ Extensibilité (architecture modulaire, vocabulaire centralisé)
 - ✅ **NEW v2.1.0**: 5 Lois Universelles injectées via customSystemPrompt
 - ✅ **NEW v2.1.0**: Smart-Rescue Pattern pour récupération d'intelligence Gemini
-- ✅ **NEW v2.2.0**: HD Upscale avec Real-ESRGAN (x2/x4 progressif)
+- ✅ **NEW v2.2.0**: Visual Zoom avec Lightbox interactive (x1/x2/x4/x8)
 - ✅ **NEW v2.2.0**: Null-Safety Patterns (protection contre page blanche)
 - ✅ **NEW v2.2.0**: Strategy Normalization Layer (backend → frontend mapping)
 
 **Single Sources of Truth**:
 - **5 Universal Laws**: `analyze-image/index.ts` ligne 854-1050 (Golden Master Prompt)
 - **Prompt Injection**: `aiClient.ts` paramètre `customSystemPrompt` ligne 236
-- **HD Upscale**: `aiClient.ts` → `upscaleImageWithESRGAN()` + `upscale-image/index.ts`
+- **Visual Zoom**: `VariantCarousel.tsx` (CSS transform + pan/drag)
 - **Strategy Normalization**: `Upload.tsx` ligne 379-392
 - Strength Multiplier: `universalMatrix.ts` getModeIntensityConfig()
 - Zoom Guard Logic: `promptGenerator.ts` calculateZoomRisk()
@@ -2111,12 +2068,12 @@ Ce document sert de **Context Loader** pour toute future session. En le lisant, 
 
 ---
 
-**Version**: 2.2.0 (HD Upscale Edition)
+**Version**: 2.2.0 (Visual Zoom Edition)
 **Auteur**: Claude Code (Opus 4.5)
 **Date**: 2025-12-14
 **Changelog**:
-- v2.2.0: HD Upscale Real-ESRGAN (x2/x4), Null-Safety Patterns, Strategy Normalization Layer
+- v2.2.0: Visual Zoom Lightbox (x1/x2/x4/x8 + pan/drag), Null-Safety Patterns, Strategy Normalization Layer
 - v2.1.0: Ajout des 5 Lois Universelles, Injection de Dépendance, Smart-Rescue Pattern
 - v2.0.0: Universal Matrix Consolidation
 - v1.0.0: Initial Production Release
-**Statut**: ✅ Production-Ready (HD Upscale + Injection Active)
+**Statut**: ✅ Production-Ready (Visual Zoom + Injection Active)
