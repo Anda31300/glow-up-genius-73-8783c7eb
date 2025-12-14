@@ -10,7 +10,8 @@
       "Bash(deno run:*)",
       "Bash(npx supabase functions deploy:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(git checkout:*)"
     ],
     "deny": [],
     "ask": []

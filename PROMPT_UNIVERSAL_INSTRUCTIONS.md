@@ -1,7 +1,7 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 1.0.0
+**Version:** 1.1.0
 **Dernière mise à jour:** 2025-12-14
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
@@ -25,6 +25,28 @@
 ```
 
 **🚨 RÈGLE ABSOLUE**: Ne JAMAIS commencer à coder sans avoir lu ces deux fichiers.
+
+### 🤔 Phase 0.5: CLARIFICATION PROACTIVE (AVANT DE CODER)
+
+```
+□ 0.3 POSER DES QUESTIONS si zones d'ombre
+    - Identifier les ambiguïtés dans la demande
+    - Demander des clarifications AVANT d'implémenter
+    - Ne pas deviner les intentions de l'utilisateur
+    - Exemples de questions à poser:
+      • "Tu veux modifier le comportement existant ou ajouter une alternative?"
+      • "Cette règle s'applique-t-elle à tous les modes ou seulement Creative?"
+      • "Dois-je aussi mettre à jour les tests/exemples?"
+
+□ 0.4 PROPOSER DES PLANS D'ACTIONS classés
+    - Lister les approches possibles (du plus recommandé au moins recommandé)
+    - Expliquer les avantages/inconvénients de chaque approche
+    - Indiquer l'effort estimé (Faible/Moyen/Élevé)
+    - Indiquer l'impact estimé (Faible/Moyen/Élevé)
+    - Attendre la validation de l'utilisateur avant d'implémenter
+```
+
+**🎯 OBJECTIF**: Éviter le travail inutile et les malentendus en validant l'approche EN AMONT.
 
 ### ⚠️ Phase POST-COMMIT: MISE À JOUR OBLIGATOIRE
 
@@ -152,8 +174,42 @@
 ### Erreur #6: Variable Null/Undefined Non Gérée
 ```
 ❌ MAUVAIS: subCategory.toLowerCase() sans null-check
-✅ CORRECT: (subCategory || '').toLowerCase() ou subCategory?.toLowerCase() || ''
+✅ CORRECT: const sub = (subCategory || '').toLowerCase()
+
+⚠️ PATTERN OFFICIEL NULL-SAFETY:
+   - STANDARD: (variable || '').toLowerCase()  ← PRÉFÉRÉ (explicite, lisible)
+   - ALTERNATIF: variable?.toLowerCase() ?? '' ← Acceptable (moderne, compact)
+
+   RÈGLE: Choisir UN pattern et l'utiliser PARTOUT dans le même fichier.
+   Ne pas mélanger les deux styles dans le même fichier.
 ```
+
+---
+
+## 🔒 FICHIERS CRITIQUES PROTÉGÉS
+
+**Ces fichiers sont le cœur du système. Toute modification nécessite une attention MAXIMALE.**
+
+### ⛔ Niveau ROUGE - Modification = Review Obligatoire
+| Fichier | Raison | Impact si cassé |
+|---------|--------|-----------------|
+| `_shared/universalMatrix.ts` | Matrice Mode × Intensité centrale | Tout le système de strength |
+| `_shared/promptGenerator.ts` | Golden Master Prompt + LAW 3 | Qualité des générations IA |
+| `_shared/types/gemini.ts` | Interfaces TypeScript partagées | Erreurs de compilation partout |
+
+### ⚠️ Niveau ORANGE - Modification = Vérifier la Cascade
+| Fichier | Raison | Fichiers à vérifier |
+|---------|--------|---------------------|
+| `analyze-image/index.ts` | Point d'entrée analyse | promptGenerator, aiClient, types |
+| `enhance-image/index.ts` | Point d'entrée génération | universalMatrix, tous les consumers |
+| `_shared/aiClient.ts` | Communication avec Gemini | Tous les appelants |
+
+### 🟡 Niveau JAUNE - Modification = Attention Standard
+| Fichier | Raison |
+|---------|--------|
+| `_shared/contextualDerivatives.ts` | Dérivés contextuels |
+| `_shared/validators.ts` | Validation des recettes |
+| Schémas JSON embarqués | Cohérence avec exemples |
 
 ---
 
@@ -228,7 +284,29 @@ Avant de valider toute modification, répondre OUI à chaque question:
 □ Règles conditionnelles respectées?
 □ Vérification de genre si applicable?
 □ Null-safety implémentée?
-□ Tests de cohérence effectués?
+□ Tests de cohérence effectués? (voir détail ci-dessous)
+```
+
+### 🧪 Détail "Tests de Cohérence"
+
+```
+□ TypeScript compile sans erreur
+   Commande: npx tsc --noEmit (ou deno check pour Supabase functions)
+
+□ Pas de variables/imports inutilisés
+   Vérifier les warnings du compilateur
+
+□ Les interfaces correspondent aux données réelles
+   - Comparer interface TypeScript vs schéma JSON
+   - Vérifier que normalizeScores() transfère tous les champs
+
+□ Test manuel rapide (si applicable)
+   - Appeler l'endpoint avec des données de test
+   - Vérifier que le résultat est cohérent
+
+□ Grep de vérification finale
+   - Chercher le pattern modifié dans tout le codebase
+   - S'assurer qu'aucun fichier n'a été oublié
 ```
 
 ---
@@ -241,6 +319,39 @@ Avant de valider toute modification, répondre OUI à chaque question:
 4. **CONDITIONNEL = EXPLICITE** - Toujours écrire les conditions clairement
 5. **NULL-SAFE PAR DÉFAUT** - Toujours gérer undefined/null
 6. **EXEMPLES = SCHÉMA** - Les exemples doivent toujours refléter le schéma actuel
+7. **CLARIFIER AVANT D'AGIR** - Poser des questions et proposer des plans AVANT de coder
+
+---
+
+## 📖 GLOSSAIRE DES TERMES MÉTIER
+
+| Terme | Définition | Exemple |
+|-------|------------|---------|
+| **Focus** | Zone cible principale de l'amélioration choisie par l'utilisateur | "Coiffure/Hairstyle", "Maquillage/Makeup", "Global" |
+| **Mode** | Philosophie de transformation (préservation vs création) | `Faithful` (fidèle), `Creative` (artistique) |
+| **Intensité** | Degré de transformation dans le mode choisi | `subtle`, `balanced`, `intense` |
+| **Staging** | Ajout d'éléments décoratifs/contextuels à la scène | Accessoires, objets de décor, éléments d'ambiance |
+| **Accessoire** | Élément portable/petit ajouté à la personne ou proche d'elle | Lunettes, bijoux, fleurs, chapeau |
+| **Objet** | Élément de décor plus conséquent dans l'environnement | Plante, lampe, cadre, meuble |
+| **Geometry** | Modification de la morphologie corporelle (silhouette, proportions) | Affiner taille, élargir épaules |
+| **Strength** | Valeur numérique (0.0-1.0) contrôlant l'intensité de l'img2img | `0.35` = 65% pixels préservés |
+| **Physics Boosters** | Règles de rendu basées sur la distance caméra-sujet | Macro lens pour close-up, cinematic pour full-body |
+
+### Staging: Différence Accessoire vs Objet
+
+```
+ACCESSOIRES (petits, portables, proches du sujet):
+├── Bijoux (boucles d'oreilles, colliers, bracelets)
+├── Accessoires de tête (lunettes, chapeau, bandeau)
+├── Fleurs (dans les cheveux, bouquet tenu)
+└── Petits objets tenus (livre, tasse, téléphone)
+
+OBJETS (plus grands, décor, environnement):
+├── Mobilier (chaise, tabouret, miroir)
+├── Plantes (pot de fleurs, vase avec fleurs)
+├── Éclairage (lampe, guirlande lumineuse)
+└── Éléments de fond (tableau, rideau, paravent)
+```
 
 ---
 
