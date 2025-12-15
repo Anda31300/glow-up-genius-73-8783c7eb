@@ -724,84 +724,102 @@ eyes: `Wet eye surface (lacrimal film with subtle moisture reflection),
 
 ### 🧹 NEW v3.0.2 - Prompt Sanitization & Noise Reduction
 
-**Objectif**: Nettoyer le prompt final avant envoi à Nano Banana. Éliminer le "bruit" (emojis, markdown, méta-commentaires) tout en préservant le contenu sémantique.
+**Objectif**: Nettoyer le prompt final avant envoi à Nano Banana. Éliminer le "bruit" (emojis, markdown, méta-commentaires, français) tout en préservant le contenu sémantique.
 
-**Problème résolu**: Les prompts contenaient du "bruit visuel" (59+ emojis, markdown `**bold**`, labels `MANTRA:`) qui pouvaient confondre le modèle de génération.
+**Problèmes résolus**:
+1. Prompts contenaient du "bruit visuel" (emojis, markdown, labels `MANTRA:`)
+2. Suffixe de mode (`⚖️ BALANCED`) ajouté même sur prompts déjà complets → contradictions
+3. Texte français de `derivativeConstraints.ts` passait dans le prompt final
 
-#### 🧹 Sanitization Function (`promptGenerator.ts`)
+#### 🛡️ Smart Mode Suffix Logic (`aiClient.ts`)
 
-Nouvelle fonction exportée: `sanitizePromptForGeneration(prompt, renderMode?)`
-
-**Étapes de nettoyage**:
-
-| Étape | Action | Exemple |
-|-------|--------|---------|
-| 1 | Suppression emojis | `🔬 OPTICAL` → `OPTICAL` |
-| 2 | Suppression markdown | `**bold**` → `bold` |
-| 3 | Suppression méta-labels | `MANTRA:`, `PHASE 1:`, `CONTEXT:` |
-| 4 | Traduction FR→EN | `arrière-plan` → `background` |
-| 5 | Anti-contradiction | Supprime termes incompatibles avec le mode |
-| 6 | Cleanup whitespace | `\n\n\n` → `\n\n` |
-
-**Anti-Contradiction Logic**:
+**Avant**: Ajoutait TOUJOURS un suffixe de mode (INTENSE/BALANCED/SUBTLE).
+**Après**: Skip si le prompt contient déjà des instructions.
 
 ```typescript
-// Mode FAITHFUL: Supprime les termes créatifs contradictoires
-if (renderMode === 'faithful') {
-  remove: ["dramatic transformation", "change outfit", "style upgrade",
-           "metamorphosis", "geometry correction authorized"]
-}
+const hasExistingModeInstructions =
+  promptLower.includes('intense') ||
+  promptLower.includes('transformation') ||
+  promptLower.includes('dramatic') ||
+  prompt.length > 500; // Long prompts from Gemini already have instructions
 
-// Mode CREATIVE: Supprime les termes restrictifs contradictoires
-if (renderMode === 'creative') {
-  remove: ["strict fidelity only", "zero changes allowed",
-           "preserve 65% original", "technical only"]
+if (hasExistingModeInstructions) {
+  // DON'T add any suffix - prompt already has instructions
+  console.log(`[aiClient] SKIP MODE SUFFIX: Prompt already has instructions`);
+} else {
+  // Only add suffix for short/simple prompts
+  if (explicitMode === 'intense') {
+    finalPrompt += '\n\nINTENSE TRANSFORMATION: Make dramatic, bold changes.';
+  }
 }
 ```
 
-#### 🔗 Intégration (`enhance-image/index.ts`)
+#### 🧹 Le "Douanier Final" (`aiClient.ts`)
 
-**Point d'injection**: Juste avant `callNanoBananaImageGeneration()`
+**Point d'injection CRITIQUE**: Dans `callNanoBananaImageGeneration()`, APRÈS ajout des suffixes de mode, AVANT envoi à Replicate.
 
 ```typescript
-// 🧹 v3.0.2: SANITIZE PROMPT before sending to AI generation
-const effectiveRenderMode = (normalizedMode === 'subtle') ? 'faithful' : 'creative';
-const sanitizedPrompt = sanitizePromptForGeneration(variantPrompt, effectiveRenderMode);
-console.log(`[Variant ${variantIndex}] 🧹 Prompt sanitized: ${variantPrompt.length} → ${sanitizedPrompt.length} chars`);
+// Inside callNanoBananaImageGeneration(), just before fetch()
+const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
+console.log(`[aiClient] CLEAN PROMPT PREVIEW (first 300 chars):\n${cleanPrompt.substring(0, 300)}...`);
 
-const generatedImageUrl = await callNanoBananaImageGeneration(sanitizedPrompt, imageDataUrl, {...});
+const input = { prompt: cleanPrompt, ... };
 ```
 
-**Réduction attendue**: ~15-25% de réduction de taille du prompt (suppression du bruit).
+#### 🧹 Aggressive Sanitizer (`promptGenerator.ts`)
 
-#### 📊 Traduction FR→EN intégrée
+Fonction `sanitizePromptForGeneration(prompt, renderMode?)` - 7 étapes:
 
-Dictionnaire de termes français couramment utilisés dans le code:
+| Étape | Action | Détail |
+|-------|--------|--------|
+| 1 | Emojis | Suppression agressive (blocs 1F000-1FFFF, 2600-27BF, etc.) |
+| 2 | Markdown | `**bold**`, `## headers`, `` `code` `` |
+| 3 | Meta-labels | `PHASE 5:`, `LAW 3:`, `CRITICAL:`, `GOLDEN RULE:` |
+| 4 | FR→EN | 70+ traductions (voir tableau) |
+| 5 | French lines | Détection patterns français résiduels |
+| 6 | Anti-contradiction | Selon renderMode |
+| 7 | Cleanup | Whitespace, lignes vides |
+
+#### 📊 Dictionnaire FR→EN (70+ entrées)
 
 | Français | English |
 |----------|---------|
+| CADRER CRÉATIVEMENT | Frame creatively |
+| LIBERTÉ CRÉATIVE TOTALE | total creative freedom |
+| DRAMATIQUES AUTORISÉS | dramatic changes authorized |
+| haut du corps | upper body |
+| corps entier | full body |
+| de la taille vers le haut | from waist up |
+| plan pied complet | full body shot |
+| qualité magazine | magazine quality |
+| pose confiante | confident pose |
+| proportions réalistes | realistic proportions |
+| composition dynamique | dynamic composition |
+| Transformer vêtements | Transform clothing |
+| angles flatteurs | flattering angles |
+| visibilité complète | complete visibility |
 | arrière-plan | background |
-| visage | face |
 | coiffure | hairstyle |
 | maquillage | makeup |
 | tenue | outfit |
-| corps entier | full body |
-| haut du corps | upper body |
-| image complète | complete image |
-| interdit | forbidden |
-| autorisé | authorized |
 | préserver | preserve |
 | améliorer | enhance |
-| transformer | transform |
-| réseaux sociaux | social media |
-| événement | event |
-| rencontre | dating |
-| déverrouillage | unlock |
-| verrouillé | locked |
+| ... | (70+ total) |
+
+#### 📋 Logs de Debug
+
+```
+[aiClient] SKIP MODE SUFFIX: Prompt already has instructions (length=2847, mode=intense)
+[aiClient] Mode: INTENSE, Strength: 0.85x
+[aiClient] SANITIZER: 2847 → 2156 chars (24% reduction)
+[aiClient] CLEAN PROMPT PREVIEW (first 300 chars):
+INTENSE ENHANCEMENT Category: Selfie/Portrait Focus: Face...
+```
 
 **Fichiers modifiés**:
-- `_shared/promptGenerator.ts` - Nouvelle fonction `sanitizePromptForGeneration()`
-- `enhance-image/index.ts` - Import et application avant génération
+- `_shared/aiClient.ts` - Smart mode suffix + Douanier Final + import sanitizer
+- `_shared/promptGenerator.ts` - Sanitizer agressif avec 70+ traductions FR→EN
+- `enhance-image/index.ts` - Suppression sanitization redondante
 
 ---
 
