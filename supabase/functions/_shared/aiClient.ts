@@ -525,59 +525,37 @@ export async function callNanoBananaImageGeneration(
         rawMode === 'subtil' ? 'subtle' :
         validModes.includes(rawMode) ? rawMode : 'balanced';
 
-      // 🎯 GOLDEN RULE: Use normalized mode from caller
-      if (explicitMode === 'intense') {
-        // INTENSE: Instructions ULTRA agressives
-        finalPrompt = `${prompt}
+      // 🛡️ v3.0.2 FIX: Check if prompt ALREADY has mode instructions from Gemini/coherentPrompt
+      // If yes, DON'T add redundant/contradictory suffixes
+      const promptLower = prompt.toLowerCase();
+      const hasExistingModeInstructions =
+        promptLower.includes('intense') ||
+        promptLower.includes('transformation') ||
+        promptLower.includes('dramatic') ||
+        promptLower.includes('subtle') ||
+        promptLower.includes('balanced') ||
+        promptLower.includes('enhancement mode') ||
+        promptLower.includes('coherent') ||
+        prompt.length > 500; // Long prompts from Gemini already have instructions
 
-🔥🔥🔥 ULTRA-INTENSE TRANSFORMATION MANDATE 🔥🔥🔥
-CRITICAL: This is an INTENSE (${(strengthMultiplier * 100).toFixed(0)}% strength) transformation.
-
-MANDATORY REQUIREMENTS:
-1. Transform 70-90% of visual elements
-2. Make DRAMATIC, BOLD, OBVIOUS changes
-3. Every enhancement must be CLEARLY VISIBLE
-4. Push transformations to MAXIMUM strength
-5. Create SIGNIFICANT visual impact
-
-FORBIDDEN (Will cause rejection):
-- Subtle or minimal changes
-- "Natural-looking" if it means weak
-- Conservative enhancements
-- Barely noticeable improvements
-
-IF BACKGROUND/ENVIRONMENT TRANSFORMATION REQUESTED:
-- COMPLETELY REPLACE the background
-- TOTAL environmental transformation required
-- Make it look like a DIFFERENT LOCATION
-
-RESULT MUST: Look dramatically different and significantly improved.`;
-
-        console.log(`[aiClient] 🔥🔥🔥 INTENSE mode activated (raw="${rawMode}", normalized="${explicitMode}", strength=${strengthMultiplier}x)`);
-
-      } else if (explicitMode === 'subtle') {
-        // SUBTLE: Instructions de retenue
-        finalPrompt = `${prompt}
-
-🌿 SUBTLE REFINEMENT MODE (${(strengthMultiplier * 100).toFixed(0)}% strength)
-- Make MINIMAL changes (10-20% transformation)
-- PRESERVE 85-90% of original appearance
-- Refinements should be BARELY noticeable
-- Natural preservation is priority`;
-
-        console.log(`[aiClient] 🍃 SUBTLE mode activated (raw="${rawMode}", normalized="${explicitMode}", strength=${strengthMultiplier}x)`);
-
+      if (hasExistingModeInstructions) {
+        // DON'T add any suffix - prompt already has instructions
+        console.log(`[aiClient] 📋 SKIP MODE SUFFIX: Prompt already has instructions (length=${prompt.length}, mode=${explicitMode})`);
+        // finalPrompt stays as original prompt
       } else {
-        // BALANCED: Instructions modérées (default fallback)
-        finalPrompt = `${prompt}
+        // Only add suffix for short/simple prompts without mode instructions
+        console.log(`[aiClient] 📋 ADD MODE SUFFIX: Short prompt without instructions (length=${prompt.length}, mode=${explicitMode})`);
 
-⚖️ BALANCED ENHANCEMENT MODE (${(strengthMultiplier * 100).toFixed(0)}% strength)
-- Make MODERATE, VISIBLE changes (40-60% transformation)
-- Clear improvements while maintaining recognizability
-- Noticeable but harmonious transformations`;
-
-        console.log(`[aiClient] ⚖️ BALANCED mode activated (raw="${rawMode}", normalized="${explicitMode}", strength=${strengthMultiplier}x)`);
+        if (explicitMode === 'intense') {
+          finalPrompt = `${prompt}\n\nINTENSE TRANSFORMATION: Make dramatic, bold, clearly visible changes. Transform 70-90% of elements.`;
+        } else if (explicitMode === 'subtle') {
+          finalPrompt = `${prompt}\n\nSUBTLE REFINEMENT: Make minimal changes. Preserve 85-90% of original appearance.`;
+        } else {
+          finalPrompt = `${prompt}\n\nBALANCED ENHANCEMENT: Make moderate, visible changes. 40-60% transformation.`;
+        }
       }
+
+      console.log(`[aiClient] Mode: ${explicitMode.toUpperCase()}, Strength: ${strengthMultiplier}x`);
 
       // 🧹 v3.0.2 FIX: SANITIZE PROMPT HERE - The "Douanier Final"
       // This is the LAST checkpoint before sending to Replicate
@@ -585,7 +563,8 @@ RESULT MUST: Look dramatically different and significantly improved.`;
       const renderModeForSanitizer: 'faithful' | 'creative' =
         explicitMode === 'subtle' ? 'faithful' : 'creative';
       const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
-      console.log(`[aiClient] 🧹 SANITIZER APPLIED: ${finalPrompt.length} → ${cleanPrompt.length} chars (${Math.round((1 - cleanPrompt.length / finalPrompt.length) * 100)}% reduction)`);
+      console.log(`[aiClient] SANITIZER: ${finalPrompt.length} → ${cleanPrompt.length} chars (${Math.round((1 - cleanPrompt.length / finalPrompt.length) * 100)}% reduction)`);
+      console.log(`[aiClient] CLEAN PROMPT PREVIEW (first 300 chars):\n${cleanPrompt.substring(0, 300)}...`);
 
       const input: any = {
         prompt: cleanPrompt,
