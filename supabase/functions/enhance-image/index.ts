@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt, calculateZoomRisk, sanitizePromptForGeneration } from "../_shared/promptGenerator.ts";
+import { generateContextualPrompt, calculateZoomRisk } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
@@ -1082,14 +1082,9 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
 
               console.log(`[Variant ${variantIndex}] 🎚️ Final strength_multiplier for generation: ${strengthMultiplier} (raw mode: "${enhancementMode}", normalized: "${normalizedMode}")`);
 
-              // 🧹 v3.0.2: SANITIZE PROMPT before sending to AI generation
-              // Removes emojis, markdown, meta-comments, and contradictions
-              const effectiveRenderMode: 'faithful' | 'creative' =
-                (normalizedMode === 'subtle') ? 'faithful' : 'creative';
-              const sanitizedPrompt = sanitizePromptForGeneration(variantPrompt, effectiveRenderMode);
-              console.log(`[Variant ${variantIndex}] 🧹 Prompt sanitized: ${variantPrompt.length} → ${sanitizedPrompt.length} chars`);
-
-              const generatedImageUrl = await callNanoBananaImageGeneration(sanitizedPrompt, imageDataUrl, {
+              // 🧹 v3.0.2: Sanitization moved to aiClient.ts ("Douanier Final")
+              // The prompt is sanitized AFTER mode suffixes are added, not before
+              const generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, {
                 mode: normalizedMode,
                 strengthMultiplier: strengthMultiplier,
                 category: category,

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { sanitizePromptForGeneration } from "./promptGenerator.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -578,8 +579,16 @@ RESULT MUST: Look dramatically different and significantly improved.`;
         console.log(`[aiClient] ⚖️ BALANCED mode activated (raw="${rawMode}", normalized="${explicitMode}", strength=${strengthMultiplier}x)`);
       }
 
+      // 🧹 v3.0.2 FIX: SANITIZE PROMPT HERE - The "Douanier Final"
+      // This is the LAST checkpoint before sending to Replicate
+      // Removes ALL emojis, markdown, and meta-comments from the COMPLETE prompt
+      const renderModeForSanitizer: 'faithful' | 'creative' =
+        explicitMode === 'subtle' ? 'faithful' : 'creative';
+      const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
+      console.log(`[aiClient] 🧹 SANITIZER APPLIED: ${finalPrompt.length} → ${cleanPrompt.length} chars (${Math.round((1 - cleanPrompt.length / finalPrompt.length) * 100)}% reduction)`);
+
       const input: any = {
-        prompt: finalPrompt,
+        prompt: cleanPrompt,
         aspect_ratio: "1:1",
         output_format: "png"
       };
