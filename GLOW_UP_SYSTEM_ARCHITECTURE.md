@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.1 - Native Hyper-Realistic Biology + Behavioral Matrix
+**Version**: Golden Master v3.0.2 - Prompt Sanitization & Noise Reduction
 **Date**: 2025-12-15
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -719,6 +719,89 @@ eyes: `Wet eye surface (lacrimal film with subtle moisture reflection),
 - `_shared/organicVocabulary.ts` - Nouveau champ `eyes`, enrichissement texture
 - `_shared/promptGenerator.ts` - Section 3A.1 Lens Correction + Eye Physics
 - `_shared/universalMatrix.ts` - Labels comportementaux enrichis
+
+---
+
+### 🧹 NEW v3.0.2 - Prompt Sanitization & Noise Reduction
+
+**Objectif**: Nettoyer le prompt final avant envoi à Nano Banana. Éliminer le "bruit" (emojis, markdown, méta-commentaires) tout en préservant le contenu sémantique.
+
+**Problème résolu**: Les prompts contenaient du "bruit visuel" (59+ emojis, markdown `**bold**`, labels `MANTRA:`) qui pouvaient confondre le modèle de génération.
+
+#### 🧹 Sanitization Function (`promptGenerator.ts`)
+
+Nouvelle fonction exportée: `sanitizePromptForGeneration(prompt, renderMode?)`
+
+**Étapes de nettoyage**:
+
+| Étape | Action | Exemple |
+|-------|--------|---------|
+| 1 | Suppression emojis | `🔬 OPTICAL` → `OPTICAL` |
+| 2 | Suppression markdown | `**bold**` → `bold` |
+| 3 | Suppression méta-labels | `MANTRA:`, `PHASE 1:`, `CONTEXT:` |
+| 4 | Traduction FR→EN | `arrière-plan` → `background` |
+| 5 | Anti-contradiction | Supprime termes incompatibles avec le mode |
+| 6 | Cleanup whitespace | `\n\n\n` → `\n\n` |
+
+**Anti-Contradiction Logic**:
+
+```typescript
+// Mode FAITHFUL: Supprime les termes créatifs contradictoires
+if (renderMode === 'faithful') {
+  remove: ["dramatic transformation", "change outfit", "style upgrade",
+           "metamorphosis", "geometry correction authorized"]
+}
+
+// Mode CREATIVE: Supprime les termes restrictifs contradictoires
+if (renderMode === 'creative') {
+  remove: ["strict fidelity only", "zero changes allowed",
+           "preserve 65% original", "technical only"]
+}
+```
+
+#### 🔗 Intégration (`enhance-image/index.ts`)
+
+**Point d'injection**: Juste avant `callNanoBananaImageGeneration()`
+
+```typescript
+// 🧹 v3.0.2: SANITIZE PROMPT before sending to AI generation
+const effectiveRenderMode = (normalizedMode === 'subtle') ? 'faithful' : 'creative';
+const sanitizedPrompt = sanitizePromptForGeneration(variantPrompt, effectiveRenderMode);
+console.log(`[Variant ${variantIndex}] 🧹 Prompt sanitized: ${variantPrompt.length} → ${sanitizedPrompt.length} chars`);
+
+const generatedImageUrl = await callNanoBananaImageGeneration(sanitizedPrompt, imageDataUrl, {...});
+```
+
+**Réduction attendue**: ~15-25% de réduction de taille du prompt (suppression du bruit).
+
+#### 📊 Traduction FR→EN intégrée
+
+Dictionnaire de termes français couramment utilisés dans le code:
+
+| Français | English |
+|----------|---------|
+| arrière-plan | background |
+| visage | face |
+| coiffure | hairstyle |
+| maquillage | makeup |
+| tenue | outfit |
+| corps entier | full body |
+| haut du corps | upper body |
+| image complète | complete image |
+| interdit | forbidden |
+| autorisé | authorized |
+| préserver | preserve |
+| améliorer | enhance |
+| transformer | transform |
+| réseaux sociaux | social media |
+| événement | event |
+| rencontre | dating |
+| déverrouillage | unlock |
+| verrouillé | locked |
+
+**Fichiers modifiés**:
+- `_shared/promptGenerator.ts` - Nouvelle fonction `sanitizePromptForGeneration()`
+- `enhance-image/index.ts` - Import et application avant génération
 
 ---
 

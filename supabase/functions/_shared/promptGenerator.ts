@@ -1449,3 +1449,164 @@ export function generateCategorySpecificPrompt(
     enhancementMode: intensityMode
   });
 }
+
+// ========================================
+// 🧹 PROMPT SANITIZATION (v3.0.2)
+// ========================================
+
+/**
+ * Sanitize prompt before sending to AI generation service.
+ * Removes noise (emojis, markdown, meta-comments) while preserving semantic content.
+ *
+ * @param prompt - Raw prompt with potential noise
+ * @param renderMode - 'faithful' or 'creative' for contradiction detection
+ * @returns Clean, AI-optimized prompt string
+ */
+export function sanitizePromptForGeneration(
+  prompt: string,
+  renderMode?: 'faithful' | 'creative'
+): string {
+  if (!prompt) return '';
+
+  let sanitized = prompt;
+
+  // ========================================
+  // STEP 1: REMOVE EMOJIS
+  // ========================================
+  // Remove all emoji characters (Unicode ranges for emojis)
+  sanitized = sanitized.replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F000}-\u{1F02F}]|[\u{1F0A0}-\u{1F0FF}]|[\u{1F100}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]|[\u{1FA00}-\u{1FA6F}]|[\u{1FA70}-\u{1FAFF}]|[\u{231A}-\u{231B}]|[\u{23E9}-\u{23F3}]|[\u{23F8}-\u{23FA}]|[\u{25AA}-\u{25AB}]|[\u{25B6}]|[\u{25C0}]|[\u{25FB}-\u{25FE}]|[\u{2614}-\u{2615}]|[\u{2648}-\u{2653}]|[\u{267F}]|[\u{2693}]|[\u{26A1}]|[\u{26AA}-\u{26AB}]|[\u{26BD}-\u{26BE}]|[\u{26C4}-\u{26C5}]|[\u{26CE}]|[\u{26D4}]|[\u{26EA}]|[\u{26F2}-\u{26F3}]|[\u{26F5}]|[\u{26FA}]|[\u{26FD}]|[\u{2702}]|[\u{2705}]|[\u{2708}-\u{270D}]|[\u{270F}]|[\u{2712}]|[\u{2714}]|[\u{2716}]|[\u{271D}]|[\u{2721}]|[\u{2728}]|[\u{2733}-\u{2734}]|[\u{2744}]|[\u{2747}]|[\u{274C}]|[\u{274E}]|[\u{2753}-\u{2755}]|[\u{2757}]|[\u{2763}-\u{2764}]|[\u{2795}-\u{2797}]|[\u{27A1}]|[\u{27B0}]|[\u{27BF}]|[\u{2934}-\u{2935}]|[\u{2B05}-\u{2B07}]|[\u{2B1B}-\u{2B1C}]|[\u{2B50}]|[\u{2B55}]|[\u{3030}]|[\u{303D}]|[\u{3297}]|[\u{3299}]/gu, '');
+
+  // ========================================
+  // STEP 2: REMOVE MARKDOWN FORMATTING
+  // ========================================
+  // Remove bold (**text** or __text__)
+  sanitized = sanitized.replace(/\*\*([^*]+)\*\*/g, '$1');
+  sanitized = sanitized.replace(/__([^_]+)__/g, '$1');
+
+  // Remove italic (*text* or _text_) - be careful not to remove list items
+  sanitized = sanitized.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '$1');
+  sanitized = sanitized.replace(/(?<!_)_([^_\n]+)_(?!_)/g, '$1');
+
+  // Remove headers (## text, ### text)
+  sanitized = sanitized.replace(/^#{1,6}\s+/gm, '');
+
+  // Remove code blocks (```text```)
+  sanitized = sanitized.replace(/```[\s\S]*?```/g, '');
+
+  // Remove inline code (`text`)
+  sanitized = sanitized.replace(/`([^`]+)`/g, '$1');
+
+  // ========================================
+  // STEP 3: REMOVE META-COMMENTS / LABELS
+  // ========================================
+  // Remove section labels that are noise for AI
+  const metaLabels = [
+    'MANTRA:',
+    'PHASE \\d+:',
+    'CONTEXT:',
+    'NOTE:',
+    'SECTION:',
+    'STEP \\d+:',
+    'RULE \\d+:',
+    'LAW \\d+:',
+    'TIP:',
+    'REMINDER:',
+    'DEBUG:',
+    'TODO:',
+    'FIXME:',
+    'HACK:'
+  ];
+
+  const metaRegex = new RegExp(`(?:^|\\n)\\s*(?:${metaLabels.join('|')})\\s*`, 'gi');
+  sanitized = sanitized.replace(metaRegex, '\n');
+
+  // ========================================
+  // STEP 4: TRANSLATE COMMON FRENCH TO ENGLISH
+  // ========================================
+  const frenchToEnglish: Record<string, string> = {
+    // Common French terms in the codebase
+    'arrière-plan': 'background',
+    'arriere-plan': 'background',
+    'visage': 'face',
+    'coiffure': 'hairstyle',
+    'maquillage': 'makeup',
+    'tenue': 'outfit',
+    'corps entier': 'full body',
+    'haut du corps': 'upper body',
+    'image complète': 'complete image',
+    'interdit': 'forbidden',
+    'autorisé': 'authorized',
+    'jamais': 'never',
+    'toujours': 'always',
+    'préserver': 'preserve',
+    'améliorer': 'enhance',
+    'transformer': 'transform',
+    'nettoyer': 'clean',
+    'supprimer': 'remove',
+    'ajouter': 'add',
+    'réseaux sociaux': 'social media',
+    'événement': 'event',
+    'mariage': 'wedding',
+    'vacances': 'vacation',
+    'professionnel': 'professional',
+    'rencontre': 'dating',
+    'déverrouillage': 'unlock',
+    'verrouillé': 'locked',
+    'déverrouillé': 'unlocked'
+  };
+
+  for (const [french, english] of Object.entries(frenchToEnglish)) {
+    const frenchRegex = new RegExp(french, 'gi');
+    sanitized = sanitized.replace(frenchRegex, english);
+  }
+
+  // ========================================
+  // STEP 5: ANTI-CONTRADICTION LOGIC
+  // ========================================
+  if (renderMode === 'faithful') {
+    // Remove any creative-mode language that contradicts faithful mode
+    const creativeContradictions = [
+      /dramatic transformation/gi,
+      /complete transformation/gi,
+      /transform clothing/gi,
+      /change outfit/gi,
+      /style upgrade/gi,
+      /metamorphosis/gi,
+      /pose.*dramatically different/gi,
+      /geometry correction authorized/gi
+    ];
+
+    for (const regex of creativeContradictions) {
+      sanitized = sanitized.replace(regex, '');
+    }
+  } else if (renderMode === 'creative') {
+    // Remove any faithful-mode language that contradicts creative mode
+    const faithfulContradictions = [
+      /strict.*fidelity.*only/gi,
+      /zero changes allowed/gi,
+      /preserve 65% original/gi, // Allow more change in creative
+      /technical only/gi
+    ];
+
+    for (const regex of faithfulContradictions) {
+      sanitized = sanitized.replace(regex, '');
+    }
+  }
+
+  // ========================================
+  // STEP 6: CLEANUP
+  // ========================================
+  // Remove excessive whitespace
+  sanitized = sanitized.replace(/\n{3,}/g, '\n\n');
+  sanitized = sanitized.replace(/[ \t]{2,}/g, ' ');
+
+  // Remove leading/trailing whitespace on each line
+  sanitized = sanitized.split('\n').map(line => line.trim()).join('\n');
+
+  // Remove empty lines at start/end
+  sanitized = sanitized.trim();
+
+  console.log(`[Sanitizer] Cleaned prompt: ${prompt.length} → ${sanitized.length} chars (${Math.round((1 - sanitized.length / prompt.length) * 100)}% reduction)`);
+
+  return sanitized;
+}
