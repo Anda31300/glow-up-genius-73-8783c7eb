@@ -1,7 +1,7 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v2.5.3 - Framing Rules Harmonization & Background Logic
-**Date**: 2025-12-14
+**Version**: Golden Master v3.0 - Category Physics Intelligence Extension
+**Date**: 2025-12-15
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
@@ -438,6 +438,196 @@ This variant has FULL PERMISSION to REPLACE the background.`;
 - `5415c44` - Improve framing helper with explicit transformation matrix
 - `80de434` - Correct framing rules - Creative mode allows background transform
 - `3f37f78` - Remove hardcoded PRESERVE background in derivative functions
+
+---
+
+### 🌐 NEW v3.0 - Category Physics Intelligence Extension (Orphan Categories)
+
+**Objectif**: Étendre l'intelligence physique aux catégories "orphelines" (Animals, Products, Food, Fashion) qui tournaient sur une logique générique/legacy.
+
+**Problème résolu**: Les catégories Portrait/Selfie et Couple/Group avaient une calibration complète avec:
+- Vocabulaire physique scientifique (SSS, Kajiya-Kay, etc.)
+- Negative prompts spécifiques (anti-CGI, anatomical safety)
+- Règles conditionnelles (genre, âge, focus)
+
+Les autres catégories (Animals, Products, Food, Fashion) n'avaient AUCUNE de ces protections.
+
+#### 🔬 ÉTAPE 1 - Enrichissement des LOIs (`goldenMasterPrompt.ts`)
+
+**LOI 4b - Animals (Wildlife Studio Quality)**:
+```
+🚫 ANTI-CARTOON PROTECTION (CRITICAL):
+FORBIDDEN OUTPUT STYLES: "cartoon", "3D render", "Pixar style", "Disney style"
+REQUIRED OUTPUT STYLE: "National Geographic photography"
+
+FUR/COAT PHYSICS:
+- "Anisotropic reflection on fur strands"
+- "Kajiya-Kay hair shading model"
+- "Tapetum lucidum reflection" (eye glow)
+- "Species-specific coat patterns (guard hair vs undercoat)"
+
+MODE × INTENSITY MATRIX:
+- Faithful: Preserve exact markings, enhance resolution only
+- Creative Subtle: Remove distracting elements, subtle backdrop upgrade
+- Creative Balanced: Professional studio quality, pose adjustments
+- Creative Intense: Hero shot staging, dramatic backdrop
+```
+
+**LOI 4c - Products (Commercial Integrity)**:
+```
+🔒 OCR GUARD (TEXT PROTECTION - CRITICAL):
+- Text/Logo areas MUST remain 100% LEGIBLE
+- NEVER warp, blur, or distort text regions
+- FORBIDDEN: "warped logo", "misspelled text", "illegible label"
+
+MATERIAL PHYSICS VOCABULARY:
+- GLASS: "IOR 1.45-1.52 refraction", "Caustic highlights"
+- METAL: "Anisotropic reflection", "Fresnel coefficient 0.95"
+- PLASTIC: "Subsurface scattering", "Specular microstructure"
+- FABRIC: "Weave pattern detail", "Material-correct drape"
+
+MODE × INTENSITY MATRIX:
+- Faithful: Polish only, zero modification to product/branding
+- Creative Subtle: Background cleanup, lighting enhancement
+- Creative Balanced: Lifestyle staging, context additions
+- Creative Intense: Full commercial transformation
+```
+
+**LOI 4d - Food (Gastrophysics)**:
+```
+🔒 GEOMETRY LOCK (INGREDIENT PROTECTION):
+- MAIN INGREDIENTS are SACRED: never change type
+- GARNISH is MUTABLE in Creative mode
+
+FOOD PHYSICS VOCABULARY:
+- "Maillard reaction accuracy (browns 140-165°C)"
+- "Rayleigh scattering on steam"
+- "Surface tension on liquids (meniscus)"
+- "Subsurface scattering on translucent items"
+- "Turgor for freshness (firm vs wilted)"
+- "Caramelization physics (sucrose breakdown)"
+
+MODE × INTENSITY MATRIX:
+- Faithful: Color correction only, preserve arrangement
+- Creative Subtle: Add steam, enhance specularity
+- Creative Balanced: Re-plate if needed, garnish additions
+- Creative Intense: Full food styling transformation
+```
+
+**LOI 4e - Fashion (Editorial Textile Physics)** [NOUVELLE]:
+```
+TEXTILE PHYSICS VOCABULARY:
+- "Anisotropic shading on fabric weave"
+- "Gravity-accurate drape physics"
+- Material-correct specularity: SILK (high sheen), COTTON (matte), DENIM (grain)
+
+BODY ADAPTATION RULE (Creative Intense Only):
+When changing garment, body silhouette MUST adapt to new fabric physics
+
+MODE × INTENSITY MATRIX:
+- Faithful: Wrinkle removal, color enhancement only
+- Creative Subtle: Minor adjustments, same style
+- Creative Balanced: Style upgrade, same color palette
+- Creative Intense: Complete wardrobe transformation
+```
+
+#### 🔬 ÉTAPE 2 - Vocabulaire Physique (`promptGenerator.ts`)
+
+**Remplacement des termes marketing par vocabulaire physique**:
+
+| Catégorie | AVANT (Marketing) | APRÈS (Physique) |
+|-----------|-------------------|------------------|
+| Fashion | "Beautiful fabric quality" | "Anisotropic shading on fabric weave" |
+| Fashion | "Professional look" | "Gravity-accurate drape physics" |
+| Food | "Appetizing appearance" | "Maillard reaction accuracy" |
+| Food | "Fresh looking" | "Turgor preservation (firm cellular structure)" |
+| Products | "Studio quality" | "Studio strobe 3-point lighting simulation" |
+| Products | "Clear details" | "Material-correct specularity (Glass IOR 1.52)" |
+| Animals | "Natural look" | "Kajiya-Kay hair shading model" |
+| Animals | "Cute expression" | "Tapetum lucidum eye shine" |
+
+**Code ajouté** (`promptGenerator.ts` lignes 744-795):
+```typescript
+// FASHION - Editorial Textile Physics (LAW 4e)
+else if (cat.includes('fashion') || cat.includes('outfit')) {
+  focus += '- Anisotropic shading on fabric weave (directional light response)\n';
+  focus += '- Gravity-accurate drape physics (natural fold patterns)\n';
+  focus += '- Material-correct specularity (silk sheen vs cotton matte)\n';
+  focus += '- Wrinkle realism at stress points (elbows, knees, waist)';
+}
+
+// FOOD - Gastrophysics (LAW 4d)
+else if (cat.includes('food') || cat.includes('beverage')) {
+  focus += '- Subsurface scattering on translucent items (tomatoes, salmon)\n';
+  focus += '- Maillard reaction accuracy (natural caramelization browns)\n';
+  // 🚫 ANTI-HUMAN VOCABULARY: Food should NEVER have "pores"
+}
+
+// PRODUCTS - Commercial Integrity (LAW 4c)
+else if (cat.includes('product')) {
+  focus += '- Material-correct specularity (Glass IOR 1.52, Metal Fresnel 0.95)\n';
+  focus += '- TEXT/LOGO PROTECTION: Maximum legibility, zero warping\n';
+}
+
+// PETS/ANIMALS - Wildlife Studio (LAW 4b)
+else if (cat.includes('pet') || cat.includes('animal')) {
+  focus += '- Anisotropic reflection on fur strands (Kajiya-Kay model)\n';
+  focus += '- Tapetum lucidum eye shine (natural eye glow)\n';
+  // 🚫 ANTI-CARTOON: Output must be "National Geographic quality"
+}
+```
+
+#### 🔬 ÉTAPE 3 - Negative Prompts Catégoriels (`aiClient.ts`)
+
+**Nouvelles protections ajoutées** (lignes 632-688):
+
+| Catégorie | Negative Prompts Ajoutés |
+|-----------|-------------------------|
+| 🐾 Animals | `cartoon, 3D render, Pixar style, Disney style, animated, CGI animal, stuffed toy look, extra legs, twisted paws, deformed snout, mutated whiskers` |
+| 📦 Products | `warped logo, misspelled text, illegible label, distorted typography, blurry text, stretched logo, wrong product shape, deformed packaging` |
+| 🍽️ Food | `plastic food, artificial looking food, wax food, fake food, wrong ingredients, mutated food, pores on food, skin texture on food` |
+| 👗 Fashion | `plastic fabric, CGI garment, impossible drape, floating fabric, physics-defying cloth, stretched pattern, warped print, gravity-defying fabric` |
+
+**Structure du code**:
+```typescript
+// 🐾 PETS/ANIMALS - Anti-Cartoon Protection (LAW 4b)
+if (category.includes('pet') || category.includes('animal')) {
+  negativePromptParts.push(
+    // Anti-Cartoon (CRITICAL)
+    "cartoon", "3D render", "Pixar style", "Disney style", ...
+    // Anatomical safety
+    "extra legs", "twisted paws", "deformed snout", ...
+  );
+  console.log(`[aiClient] 🐾 Anti-Cartoon protection added`);
+}
+
+// 📦 PRODUCTS - OCR Guard (LAW 4c)
+if (category.includes('product')) {
+  negativePromptParts.push(
+    "warped logo", "misspelled text", "illegible label", ...
+  );
+  console.log(`[aiClient] 📦 OCR Guard protection added`);
+}
+
+// 🍽️ FOOD - Gastrophysics Integrity (LAW 4d)
+if (category.includes('food') || category.includes('beverage')) {
+  negativePromptParts.push(
+    "plastic food", "wrong ingredients", "pores on food", ...
+  );
+  console.log(`[aiClient] 🍽️ Gastrophysics protection added`);
+}
+
+// 👗 FASHION - Editorial Textile Integrity (LAW 4e)
+if (category.includes('fashion') || category.includes('outfit')) {
+  negativePromptParts.push(
+    "plastic fabric", "CGI garment", "impossible drape", ...
+  );
+  console.log(`[aiClient] 👗 Editorial Textile protection added`);
+}
+```
+
+**Commits**:
+- `8257986` - feat(v3.0): Extend physics intelligence to orphan categories
 
 ---
 
