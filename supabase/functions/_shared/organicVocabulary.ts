@@ -15,6 +15,7 @@ export interface OrganicVocabularySet {
   texture: string;
   lighting: string;
   camera: string;
+  eyes?: string; // 🆕 v3.0.1 - Soul Signal (Portrait only)
 }
 
 export const ORGANIC_VOCABULARY = {
@@ -22,11 +23,14 @@ export const ORGANIC_VOCABULARY = {
   // HUMAN (Portrait, Selfie, Couple/Group)
   // ========================================
   portrait: {
-    texture: `Subsurface scattering (SSS) for realistic skin translucency, irregular skin topology with natural pore variance (T-zone larger, cheeks medium), vellus hair on jawline and temples, skin turgor (natural elasticity and micro-relief), realistic oily zones (T-zone subtle shine)`,
+    texture: `Subsurface scattering (SSS) for realistic skin translucency, irregular skin topology with natural pore variance (T-zone larger, cheeks medium), vellus hair on jawline and temples, skin turgor (natural elasticity and micro-relief), realistic oily zones (T-zone subtle shine), epidermal translucency with vascularity hints (subtle vein visibility on thin-skin zones)`,
 
     lighting: `Catchlights in iris (vital for lifelike eyes), soft shadow fall-off following inverse square law, Rembrandt triangle or loop lighting pattern, ambient occlusion in facial crevices, natural light directionality (not flat studio lighting)`,
 
-    camera: `85mm portrait lens equivalent, f/1.8-2.8 aperture for natural bokeh (subject sharp, background soft), eye-level perspective, natural depth compression`
+    camera: `85mm portrait lens equivalent, f/1.8-2.8 aperture for natural bokeh (subject sharp, background soft), eye-level perspective, natural depth compression`,
+
+    // 🆕 v3.0.1 - Soul Signal (Eye Physics)
+    eyes: `Wet eye surface (lacrimal film with subtle moisture reflection), sharp environment reflection in iris (catchlight quality), defined limbal rings (dark outer iris border), scleral vasculature hints (fine red lines on whites), natural pupil dilation appropriate to lighting, corneal specular highlight (wet sphere reflection)`
   },
 
   // ========================================
@@ -90,10 +94,17 @@ export const ORGANIC_VOCABULARY = {
  */
 export function getOrganicVocabulary(
   category: string,
-  aspect: 'texture' | 'lighting' | 'camera'
+  aspect: 'texture' | 'lighting' | 'camera' | 'eyes'
 ): string {
   const categoryKey = mapCategoryToVocabulary(category);
-  return ORGANIC_VOCABULARY[categoryKey]?.[aspect] || ORGANIC_VOCABULARY.universal[aspect];
+  const vocab = ORGANIC_VOCABULARY[categoryKey];
+
+  // Eyes aspect only exists for portrait
+  if (aspect === 'eyes') {
+    return (vocab as any)?.eyes || '';
+  }
+
+  return vocab?.[aspect] || ORGANIC_VOCABULARY.universal[aspect];
 }
 
 /**

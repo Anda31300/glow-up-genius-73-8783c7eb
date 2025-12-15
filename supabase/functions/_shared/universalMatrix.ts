@@ -59,27 +59,58 @@ export function getModeIntensityConfig(
       baseConfig.philosophyInjection += "\n\nBACKGROUND EXCEPTION: REPLACE background completely while preserving subject.";
     }
 
-    // Matrice Intensité Faithful
+    // Matrice Intensité Faithful (v3.0.1 - Enhanced Behavioral Descriptions)
     switch (intensityMode) {
       case 'subtle':
         return {
           ...baseConfig,
           strength: 0.35,
-          philosophyInjection: baseConfig.philosophyInjection + "\n\nSUBTLE FAITHFUL: Invisible cleaning, preserve 65% original pixels."
+          philosophyInjection: baseConfig.philosophyInjection + `
+
+SUBTLE FAITHFUL ("Invisible Restoration"):
+- Light denoising and color correction only
+- Preserve 65% original pixels minimum
+- Touch lighting ONLY - do NOT touch structure
+
+🔒 LOCKED: Geometry, pose, clothing, hair color
+🔓 ALLOWED: Subtle exposure correction, white balance, minor blemish removal`
         };
 
       case 'balanced':
         return {
           ...baseConfig,
           strength: 0.45,
-          philosophyInjection: baseConfig.philosophyInjection + "\n\nBALANCED FAITHFUL: Studio sublimation, preserve 55% original pixels."
+          philosophyInjection: baseConfig.philosophyInjection + `
+
+BALANCED FAITHFUL ("Studio Sublimation"):
+- Professional studio lighting simulation
+- Preserve 55% original pixels minimum
+- Enhanced texture quality WITHOUT structure modification
+
+🔒 LOCKED: Geometry, pose, clothing style, facial structure
+🔓 ALLOWED: Skin texture refinement, shadow/highlight optimization, color grading`
         };
 
       case 'intense':
         return {
           ...baseConfig,
           strength: 0.50,
-          philosophyInjection: baseConfig.philosophyInjection + "\n\nINTENSE FAITHFUL (Max Sécurité): High-fidelity restoration, preserve 50% original pixels. Maximum safe strength."
+          philosophyInjection: baseConfig.philosophyInjection + `
+
+INTENSE FAITHFUL ("High-Fidelity Restoration" - Max Security):
+- Maximum safe transformation while preserving identity
+- Preserve 50% original pixels minimum (absolute floor)
+- High micro-contrast and optical sharpness
+
+🔬 TECHNICAL ENHANCEMENT:
+- Force micro-contrast (skin texture definition)
+- Optical sharpness on eyes, lips, hair detail
+- Professional color science (Rec.709 compliance)
+
+🔒 STILL LOCKED: Facial geometry, bone structure, pose, identity markers
+🔓 ALLOWED: Aggressive lighting improvement, texture enhancement, advanced color grading
+
+⚠️ CRITICAL: Touch skin texture, touch lighting - do NOT touch bones and shapes`
         };
     }
   }
@@ -92,6 +123,7 @@ export function getModeIntensityConfig(
       philosophyInjection: "Creative artistic direction. Authorized to transform and enhance."
     };
 
+    // v3.0.1 - Enhanced Behavioral Descriptions (Mode Créatif)
     switch (intensityMode) {
       case 'subtle':
         return {
@@ -102,20 +134,28 @@ export function getModeIntensityConfig(
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-SUBTLE CREATIVE (Préservation maximale):
-- Cosmetic improvements, glow authorized
-- Minor enhancements only
-- Pose/angle: STRICTLY PRESERVED
-- Clothing: Very subtle improvements only, same outfit
+SUBTLE CREATIVE ("Soft Glam" - L'Embellissement):
+✨ ACTION: Flattering lighting, healthy glow, polished finish
+
+👤 SUBJECT:
+- Flattering lighting (soft key with fill)
+- Healthy glow on skin (not oily, not matte)
+- Neat hair (flyaways tamed, shine enhanced)
+- Reduced blemishes (spots, redness → clean)
+- Pose/angle: STRICTLY IDENTICAL to source
+
+👔 CLOTHING:
+- Same outfit, same colors
+- Minor fabric quality upgrade (wrinkle reduction)
+- NO style change
 
 ⚠️ CONDITIONAL RULES (see LAW 3 for details):
-- 💇 Hairstyle changes: ONLY if focus is "Coiffure/Hairstyle" - visible improvements, NO color change
+- 💇 Hairstyle: ONLY if focus is "Coiffure/Hairstyle" - visible improvements, NO color change
 - 💄 Makeup: ONLY for WOMEN, not systematic in subtle mode
 
 🎭 STAGING (MINIMAL):
 - Maximum 1 single item (1 object OR 1 accessory)
-- Only if strongly recommended
-- Can remove distracting elements`
+- Can remove distracting elements only`
         };
 
       case 'balanced':
@@ -127,15 +167,24 @@ SUBTLE CREATIVE (Préservation maximale):
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-BALANCED CREATIVE (Changements modérés):
-- Style upgrade, professional polish
-- Moderate transformations authorized
-- Pose/angle: Moderately different (subtle adjustments)
-- Clothing: Style changes OK, SAME COLOR as original
+BALANCED CREATIVE ("Professional Polish" - L'Upgrade de Style):
+✨ ACTION: Style upgrade with professional finish
+
+👤 SUBJECT:
+- Confident expression (subtle smile enhancement OK)
+- Studio atmosphere lighting
+- Pose/angle: MODERATELY DIFFERENT (subtle adjustments OK)
+  → Straighten head tilt, relax shoulders, better posture
+
+👔 CLOTHING ("Upgrade Matière"):
+- SAME COLOR as original garment
+- UPGRADE fabric quality: Basic T-shirt → Premium cut T-shirt
+- Better fit, cleaner lines, professional appearance
+- Sartorial polish (no wrinkles, proper drape)
 
 ⚠️ CONDITIONAL RULES (see LAW 3 for details):
-- 💇 Hairstyle changes: ONLY if focus is "Coiffure/Hairstyle" - significant changes, color change OK
-- 💄 Makeup: ONLY for WOMEN - possible if absent and recommended (not systematic)
+- 💇 Hairstyle: ONLY if focus is "Coiffure/Hairstyle" - significant changes, color OK
+- 💄 Makeup: ONLY for WOMEN - possible if absent (not systematic)
 
 🎭 STAGING (MODERATE):
 - 1 object in hands OR up to 2 accessories (NOT BOTH)
@@ -152,12 +201,28 @@ BALANCED CREATIVE (Changements modérés):
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-INTENSE CREATIVE (DÉVERROUILLAGE TOTAL):
-- Pose/angle: Dramatically different authorized
-- Clothing: Complete transformation, new colors
+INTENSE CREATIVE ("Metamorphosis" - La Transformation):
+✨ ACTION: Complete professional transformation
+
+👤 SUBJECT:
+- Dynamic expression (confident, engaging)
+- Pose/angle: DRAMATICALLY DIFFERENT AUTHORIZED
+  → Static subject → Dynamic interaction, power pose
+  → Shy posture → Confident stance, open body language
+
+👔 CLOTHING (DERIVATIVE-BASED TRANSFORMATION):
+- LinkedIn/Professional → Business Suit (matching skin tone)
+- Fashion/Lookbook → Couture styling, editorial outfit
+- Dating Apps → Casual chic, approachable style
+- Events → Occasion-appropriate formal wear
+- Default → Elevated version of current style
+
+👥 GROUP PROXIMITY RULE:
+- If subjects are far apart → "Closer proximity, cohesive grouping"
+- Create visual connection between subjects
 
 ⚠️ CONDITIONAL RULES (see LAW 3 for details):
-- 💇 Hairstyle changes: ONLY if focus is "Coiffure/Hairstyle" - most daring styles, color changes OK
+- 💇 Hairstyle: ONLY if focus is "Coiffure/Hairstyle" - most daring styles, color OK
 - 💄 Makeup: ONLY for WOMEN - MANDATORY if absent (elegant visible), add manicure
 
 🎭 STAGING AUTHORIZATION (Full):
@@ -165,11 +230,10 @@ INTENSE CREATIVE (DÉVERROUILLAGE TOTAL):
 - Add accessories (max 4 + 1 object per subject)
 - Remove distracting/unwanted elements
 - Create professional staging matching context
-- NOT systematic - only if contextually appropriate
 
 🧍 GEOMETRY CORRECTION AUTHORIZATION:
-- Correct structure/pose to be professional and aesthetic
-- Improve posture if needed (slouched → upright, weak → confident)
+- Correct pose to be professional and aesthetic
+- Improve posture (slouched → upright, weak → confident)
 - Adjust positioning for better visual impact
 
 ⚠️ PRESERVATION RULES STILL APPLY:

@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0 - Category Physics Intelligence Extension
+**Version**: Golden Master v3.0.1 - Native Hyper-Realistic Biology + Behavioral Matrix
 **Date**: 2025-12-15
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -628,6 +628,97 @@ if (category.includes('fashion') || category.includes('outfit')) {
 
 **Commits**:
 - `8257986` - feat(v3.0): Extend physics intelligence to orphan categories
+
+---
+
+### 🧬 NEW v3.0.1 - Native Hyper-Realistic Biology (Golden Master Consolidation)
+
+**Objectif**: Qualité "Hyper-Réaliste Biologique" native sans upscaling externe. Amélioration des portraits avec physique scientifique.
+
+**Stratégie**: Pas de fonctionnalité Zoom/Upscale externe. Le moteur Nano Banana doit produire une qualité professionnelle nativement.
+
+#### 👁️ Soul Signal - Eye Physics (`organicVocabulary.ts`)
+
+Nouveau champ `eyes` ajouté au vocabulaire portrait:
+
+```typescript
+eyes: `Wet eye surface (lacrimal film with subtle moisture reflection),
+       sharp environment reflection in iris (catchlight quality),
+       defined limbal rings (dark outer iris border),
+       scleral vasculature hints (fine red lines on whites),
+       natural pupil dilation appropriate to lighting,
+       corneal specular highlight (wet sphere reflection)`
+```
+
+**Enrichissements texture portrait**:
+- Ajout: `epidermal translucency with vascularity hints (subtle vein visibility on thin-skin zones)`
+
+#### 📷 Lens Distortion Correction (`promptGenerator.ts`)
+
+**Injection automatique** pour CLOSEUP + MEDIUM_SHOT sur catégories humaines:
+
+| Framing | Injection |
+|---------|-----------|
+| EXTREME_CLOSEUP | ✅ Correction active |
+| CLOSEUP | ✅ Correction active |
+| MEDIUM_SHOT | ✅ Correction active |
+| FULL_BODY | ❌ Non applicable |
+| LONG_SHOT | ❌ Non applicable |
+
+**Instructions injectées**:
+```
+📷 LENS CORRECTION & EYE PHYSICS:
+🔧 OPTICAL CORRECTION (Smartphone Selfie → Professional Portrait):
+• Correct wide-angle lens distortion (flatten facial planes)
+• Simulate 85mm portrait focal length perspective
+• Reduce nose enlargement from close-distance shooting
+• Natural face proportions (no fish-eye effect)
+
+👁️ SOUL SIGNAL (Eye Realism):
+[Vocabulaire eyes depuis organicVocabulary.ts]
+```
+
+#### 🎭 Behavioral Descriptions (`universalMatrix.ts`)
+
+**Mode × Intensité enrichi avec labels comportementaux**:
+
+| Mode | Intensité | Label | Comportement Clé |
+|------|-----------|-------|------------------|
+| FAITHFUL | Subtle | "Invisible Restoration" | Light denoising, 65% pixels préservés |
+| FAITHFUL | Balanced | "Studio Sublimation" | Lighting professionnel, 55% pixels |
+| FAITHFUL | Intense | "High-Fidelity Restoration" | Micro-contraste, netteté optique, 50% pixels |
+| CREATIVE | Subtle | "Soft Glam" | Glow, cheveux nets, même pose |
+| CREATIVE | Balanced | "Professional Polish" | Upgrade matière vêtements (même couleur) |
+| CREATIVE | Intense | "Metamorphosis" | Transformation complète, pose/vêtements |
+
+**Clothing Upgrade Matière (Balanced Creative)**:
+```
+👔 CLOTHING ("Upgrade Matière"):
+- SAME COLOR as original garment
+- UPGRADE fabric quality: Basic T-shirt → Premium cut T-shirt
+- Better fit, cleaner lines, professional appearance
+```
+
+**Derivative-Based Clothing (Intense Creative)**:
+```
+👔 CLOTHING (DERIVATIVE-BASED TRANSFORMATION):
+- LinkedIn/Professional → Business Suit
+- Fashion/Lookbook → Couture styling
+- Dating Apps → Casual chic
+- Events → Occasion-appropriate formal wear
+```
+
+**Group Proximity Rule (Intense Creative)**:
+```
+👥 GROUP PROXIMITY RULE:
+- If subjects are far apart → "Closer proximity, cohesive grouping"
+- Create visual connection between subjects
+```
+
+**Fichiers modifiés**:
+- `_shared/organicVocabulary.ts` - Nouveau champ `eyes`, enrichissement texture
+- `_shared/promptGenerator.ts` - Section 3A.1 Lens Correction + Eye Physics
+- `_shared/universalMatrix.ts` - Labels comportementaux enrichis
 
 ---
 

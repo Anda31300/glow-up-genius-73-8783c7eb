@@ -559,6 +559,38 @@ ${physicsBooster.vocabularyForbidden.map(v => `• ${v}`).join('\n')}
 
 ⚠️ PRINCIPLE: Detail ≠ Noise. Texture must be appropriate to viewing distance.`);
 
+  // 📷 3A.1 LENS DISTORTION CORRECTION (Human categories + Close/Medium framing)
+  const isHumanCategory =
+    category.toLowerCase().includes('selfie') ||
+    category.toLowerCase().includes('portrait') ||
+    category.toLowerCase().includes('couple') ||
+    category.toLowerCase().includes('group');
+
+  const framingUpper = (detected_framing || '').toUpperCase();
+  const isCloseOrMediumFraming =
+    framingUpper === 'EXTREME_CLOSEUP' ||
+    framingUpper === 'CLOSEUP' ||
+    framingUpper === 'MEDIUM_SHOT';
+
+  if (isHumanCategory && isCloseOrMediumFraming) {
+    // 🆕 v3.0.1 - Lens distortion correction + Soul Signal (Eyes)
+    const eyePhysics = getOrganicVocabulary(category, 'eyes');
+
+    sections.push(`📷 LENS CORRECTION & EYE PHYSICS (Portrait Enhancement):
+
+🔧 OPTICAL CORRECTION (Smartphone Selfie → Professional Portrait):
+• Correct wide-angle lens distortion (flatten facial planes)
+• Simulate 85mm portrait focal length perspective
+• Reduce nose enlargement from close-distance shooting
+• Natural face proportions (no fish-eye effect)
+
+👁️ SOUL SIGNAL (Eye Realism - CRITICAL for life-like result):
+${eyePhysics}
+
+⚠️ These corrections are GEOMETRIC ONLY - do NOT change facial identity or structure.`);
+    console.log(`[PromptGenerator] 📷 Lens Correction + Eye Physics injected (framing: ${detected_framing})`);
+  }
+
   // 📸 3B. ZOOM GUARD PROTECTION (if zoom risk detected)
   if (zoomRisk.preservationInjection) {
     sections.push('📸 ZOOM GUARD (Anti-Hallucination Protection):');
