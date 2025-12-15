@@ -834,9 +834,23 @@ function buildCategorySpecificLaws(category: string, renderMode: string, mode: s
   // LAW 4b: Animals
   if (category.toLowerCase().includes('pet') || category.toLowerCase().includes('animal')) {
     laws += `
-🐾 **LAW 4b: THE LAW OF ANIMAL (Pets/Animals - Pose & Angle Rules)**
+🐾 **LAW 4b: THE LAW OF ANIMAL (Pets/Animals - Wildlife Studio Quality)**
 
 ⚠️ CATEGORY DETECTED: Pets/Animals - Special Rules Apply
+
+**📋 GEMINI ANALYSIS INSTRUCTIONS FOR ANIMALS:**
+You MUST analyze and report in coherentPrompt:
+1. FUR/FEATHER TYPE: (short-hair, long-hair, double-coat, feathered, scaled)
+2. DISTINCTIVE MARKINGS: (spots, stripes, patches - SACRED, never modify)
+3. EYE SHARPNESS: (sharp, soft, red-eye present)
+4. SPECIES/BREED if identifiable: (for breed-appropriate enhancements)
+
+**🚫 ANTI-CARTOON PROTECTION (CRITICAL):**
+FORBIDDEN OUTPUT STYLES - these will cause REJECTION:
+- "cartoon", "3D render", "Pixar style", "Disney style", "animated"
+- "anthropomorphic", "humanized animal", "fantasy creature"
+- "CGI animal", "digital art animal", "illustration style"
+REQUIRED OUTPUT STYLE: "National Geographic photography", "Wildlife documentary quality", "Professional pet portrait"
 
 **POSE RULES FOR PETS (Mode: ${renderMode.toUpperCase()} ${mode.toUpperCase()}):**
 
@@ -846,41 +860,52 @@ ${renderMode === 'faithful' ? `
 - Preserve natural posture exactly as photographed
 - Allow only: lighting optimization, fur texture enhancement, eye brightness
 - FORBIDDEN: Repositioning head, changing ear position, altering gaze direction
+- Write: "Preserve exact pose and position. Enhance fur texture with anisotropic reflection. Brighten eyes with natural catchlights."
 ` : `
 🎨 CREATIVE MODE - Pose & Angle Transformation:
 ${mode === 'intense' || mode === 'fort' ? `
-✅ INTENSE - Significant Changes Allowed:
+✅ INTENSE - Hero Shot Authorized:
 - ALLOWED: Adjust head angle for better framing (up to 30°)
 - ALLOWED: Optimize ear position for breed-appropriate alertness
-- ALLOWED: Enhance eye contact with camera
-- ALLOWED: Improve body stance (sitting, standing, lying positions)
-- ALLOWED: Add playful/dynamic expression
-- Write: "Adjust head angle to 3/4 profile. Optimize ear alertness. Enhance eye contact."
+- ALLOWED: Enhance eye contact with camera (tapetum lucidum effect)
+- ALLOWED: Improve body stance (sitting, standing, alert positions)
+- ALLOWED: Epic background staging (forest, mountains, studio)
+- ALLOWED: Add accessories if contextually appropriate (bandana, bow tie)
+- Write: "Create hero shot. Adjust head to 3/4 profile. Alert ears. Epic [forest/studio] backdrop. Anisotropic fur rendering."
 ` : mode === 'balanced' || mode === 'équilibré' ? `
-✅ BALANCED - Moderate Changes:
+✅ BALANCED - Moderate Enhancements:
 - ALLOWED: Subtle head angle adjustment (up to 15°)
 - ALLOWED: Slight ear position optimization
 - ALLOWED: Natural eye brightness enhancement
-- FORBIDDEN: Major pose changes
-- Write: "Subtle head angle refinement. Natural ear position. Bright, engaged eyes."
+- ALLOWED: Background blur enhancement (f/2.8 simulation)
+- FORBIDDEN: Major pose changes, accessories
+- Write: "Subtle head refinement. Natural ear alertness. Bright engaged eyes. Soft background bokeh."
 ` : `
 ✅ SUBTLE - Minimal Changes:
 - ALLOWED: Eye brightness only
 - ALLOWED: Fur texture enhancement
+- ALLOWED: Lighting optimization
 - FORBIDDEN: Any pose or angle changes
-- Write: "Preserve pose exactly. Enhance eye brightness and fur detail."
+- Write: "Preserve pose exactly. Enhance fur detail with Kajiya-Kay shading. Natural catchlights in eyes."
 `}
 `}
 
 **FUR/COAT PHYSICS (Anti-Plastic Look):**
-- Use: "High-frequency fur texture preservation"
-- Use: "Individual hair strand rendering"
-- Use: "Natural coat light response (specular highlights)"
-- AVOID: "Smooth coat", "Soft fur" (triggers plastic look)
+- Use: "Anisotropic reflection on fur strands" (directional light response)
+- Use: "Kajiya-Kay hair shading model" (physically accurate fur)
+- Use: "Coat depth layering (undercoat vs guard hairs)"
+- Use: "Individual hair strand rendering at 135mm equivalent"
+- FORBIDDEN: "Smooth fur", "Soft coat", "Uniform fur color" (triggers plastic/CGI look)
+
+**SPECIES-SPECIFIC PHYSICS:**
+- DOGS/CATS: "Wet nose specularity (IOR 1.45)", "Tapetum lucidum eye shine"
+- BIRDS: "Iridescent feather microstructure", "Barb and barbule detail"
+- REPTILES: "Scale specularity", "Dermal texture variation"
 
 **EYE ENHANCEMENT:**
+- Use: "Tapetum lucidum reflection" (natural eye glow for dogs/cats)
 - Use: "Limbal ring definition"
-- Use: "Natural catchlight placement"
+- Use: "Natural catchlight placement (2-point minimum)"
 - Use: "Species-appropriate eye brightness"
 
 **OWNER+PET COMPOSITIONS:**
@@ -901,32 +926,70 @@ ${mode === 'intense' || mode === 'fort' ? `
   if (category.toLowerCase().includes('product')) {
     laws += `
 
-📦 **LAW 4c: THE LAW OF PRODUCT (Commercial Integrity Protection)**
+📦 **LAW 4c: THE LAW OF PRODUCT (Commercial Integrity & Trust)**
 
 ⚠️ CATEGORY DETECTED: Products - Commercial Protection Rules Apply
 
-**BRAND IDENTITY PROTECTION:**
-- NEVER alter logos, brand names, or packaging text
-- NEVER change product colors (brand identity)
-- NEVER modify product shape or proportions
-- Preserve packaging design exactly as photographed
+**📋 GEMINI ANALYSIS INSTRUCTIONS FOR PRODUCTS:**
+You MUST analyze and report in coherentPrompt:
+1. TEXT/LOGO ZONES: Identify areas with text/logos (SACRED - maximum protection)
+2. MATERIAL PHYSICS: Glass (IOR 1.52), Metal (Fresnel 0.95), Plastic (SSS limited), Fabric, Paper
+3. LIGHTING SETUP: (natural, studio strobe, soft box, harsh direct)
+4. BACKGROUND TYPE: (white sweep, lifestyle, cluttered, outdoor)
 
-**ENHANCEMENT ALLOWED:**
-- Lighting optimization (soft shadows, product highlights)
-- Background enhancement (clean backdrop, lifestyle staging)
-- Reflection/shadow quality improvement
-- Color accuracy optimization (true-to-product colors)
-- Remove dust, scratches, or minor imperfections
+**🔒 OCR GUARD (TEXT PROTECTION - CRITICAL):**
+- Text/Logo areas MUST remain 100% LEGIBLE
+- NEVER warp, blur, or distort text regions
+- If text is partially visible/cut: PRESERVE AS-IS (do not attempt to complete)
+- Write in coherentPrompt: "Preserve all text and logos with maximum sharpness. Zero distortion on packaging."
+- FORBIDDEN in negative prompt: "warped logo", "misspelled text", "illegible label", "distorted typography"
 
-**STAGING RULES FOR PRODUCTS:**
-- Lifestyle props are allowed (hands holding, usage context)
-- Complementary accessories OK (for e-commerce lifestyle shots)
-- FORBIDDEN: Add competing brand elements
-- FORBIDDEN: Modify packaging text or labels
+**MATERIAL PHYSICS VOCABULARY:**
+- GLASS: "IOR 1.45-1.52 refraction", "Caustic highlights", "Internal reflections"
+- METAL: "Anisotropic reflection", "Fresnel coefficient 0.95", "Brushed/polished specularity"
+- PLASTIC: "Subsurface scattering (limited)", "Specular spread", "Matte vs glossy finish"
+- FABRIC: "Weave pattern preservation", "Anisotropic shading"
+- LEATHER: "Micro-relief texture", "Oil highlights", "Grain pattern"
+
+**MODE RULES FOR PRODUCTS (${renderMode.toUpperCase()} ${mode.toUpperCase()}):**
+
+${renderMode === 'faithful' ? `
+🔒 FAITHFUL MODE - Commercial Accuracy:
+- Background: Clean white/gray sweep (e-commerce standard)
+- Lighting: Optimize existing, 3-point studio simulation
+- Product: ZERO modifications to shape, color, design
+- Text/Logos: Maximum sharpness, zero distortion
+- Write: "Studio strobe 3-point lighting. Pure white sweep background. Preserve product identity exactly. Sharp edge-to-edge rendering."
+` : `
+🎨 CREATIVE MODE - Lifestyle Staging:
+${mode === 'intense' || mode === 'fort' ? `
+✅ INTENSE - Virtual Staging Authorized:
+- ALLOWED: Place product in dramatic context (water splash, nature, podium, hands)
+- ALLOWED: Add complementary props and lifestyle elements
+- ALLOWED: Dramatic lighting (rim lights, colored gels, shadows)
+- ALLOWED: Premium backdrop (marble, wood, gradient)
+- STILL FORBIDDEN: Modify product itself, alter logos/text
+- Write: "Virtual staging on [marble/water/nature]. Dramatic rim lighting. Lifestyle context. Preserve product identity and all text exactly."
+` : mode === 'balanced' || mode === 'équilibré' ? `
+✅ BALANCED - Enhanced Presentation:
+- ALLOWED: Lifestyle background (texture surface, simple props)
+- ALLOWED: Soft shadow enhancement
+- ALLOWED: Subtle reflection on surface
+- FORBIDDEN: Dramatic staging, product modification
+- Write: "Enhanced presentation on textured surface. Soft shadows. Professional product photography. Preserve identity and text."
+` : `
+✅ SUBTLE - Optimization Only:
+- ALLOWED: Lighting correction, shadow softening
+- ALLOWED: Background cleanup (remove dust, imperfections)
+- FORBIDDEN: Any staging or context changes
+- Write: "Optimize lighting and shadows. Clean background. Sharp product detail. Preserve everything exactly."
+`}
+`}
 
 **COHERENT PROMPT REQUIREMENTS:**
-- Always write: "Preserve product identity, logos, and brand colors exactly"
-- Add: "Enhance lighting and presentation without altering product design"
+- ALWAYS write: "Preserve product identity, logos, text, and brand colors with absolute fidelity"
+- ALWAYS add: "Material-correct specularity: [material type]"
+- For text: "Maximum text legibility. Zero warping on labels."
 `;
   } else {
     laws += `
@@ -940,44 +1003,173 @@ ${mode === 'intense' || mode === 'fort' ? `
   if (category.toLowerCase().includes('food') || category.toLowerCase().includes('beverage')) {
     laws += `
 
-🍽️ **LAW 4d: THE LAW OF FOOD (Appetizing Enhancement)**
+🍽️ **LAW 4d: THE LAW OF FOOD (Gastrophysics - Appetizing Science)**
 
 ⚠️ CATEGORY DETECTED: Food/Beverage - Appetizing Enhancement Rules Apply
 
-**FOOD STYLING PHYSICS (Anti-Fake Look):**
-- Use: "Natural food texture preservation (grain, moisture, glisten)"
-- Use: "Appetizing color saturation within natural bounds"
-- Use: "Steam/condensation physics for freshness"
-- AVOID: "Perfect food", "Flawless presentation" (triggers artificial look)
+**📋 GEMINI ANALYSIS INSTRUCTIONS FOR FOOD:**
+You MUST analyze and report in coherentPrompt:
+1. TEMPERATURE STATE: Hot (needs steam), Cold (needs condensation), Room temp
+2. MAIN INGREDIENTS: (SACRED - never modify) vs GARNISH (mutable in Creative)
+3. PLATING GEOMETRY: Current arrangement, composition quality
+4. FRESHNESS CUES: Moisture, glisten, wilting, drying present?
 
-**ENHANCEMENT ALLOWED:**
-- Color vibrancy boost (make food look fresh and appetizing)
-- Steam/condensation addition for hot items (${renderMode === 'creative' ? 'ALLOWED' : 'subtle only'})
-- Garnish optimization and arrangement
-- Plate/glass reflection enhancement
-- Background blur for food focus (DoF simulation)
+**🔒 GEOMETRY LOCK (INGREDIENT PROTECTION):**
+- MAIN INGREDIENTS are SACRED: meat, pasta, rice, vegetables, protein = NEVER change type
+- GARNISH is MUTABLE: herbs, spices, sauce drizzle = can enhance/add in Creative
+- PORTION SIZE: Never significantly alter
+- PLATING POSITION: Preserve in Faithful, optimize in Creative
 
-**FORBIDDEN:**
-- Changing food type or ingredients
-- Adding ingredients not present in original
-- Altering portion size significantly
-- Making food look unrealistically perfect
+**FOOD PHYSICS VOCABULARY (Anti-Fake Look):**
+- Use: "Subsurface scattering on translucent items (tomatoes, salmon, eggs)"
+- Use: "Maillard reaction accuracy (browns 140-165°C, natural caramelization)"
+- Use: "Surface tension on liquids (meniscus, sauce pooling)"
+- Use: "Specular highlights on sauces (IOR ~1.47 for oil)"
+- Use: "Rayleigh scattering on steam" (realistic vapor diffusion)
+- Use: "Turgor preservation" (fresh = firm cellular structure)
+- FORBIDDEN: "Perfect food", "Flawless presentation", "Plastic food look"
 
-**STAGING SUGGESTIONS:**
-${mode === 'intense' || mode === 'fort' ? `
-- ADD: "Rising steam, fresh herb garnish, sauce drizzle, condensation on glass"
-- ADD: "Complementary napkin, cutlery, ambient table setting"
-` : mode === 'balanced' || mode === 'équilibré' ? `
-- ADD: "Subtle steam, fresh garnish touch"
+**TEMPERATURE PHYSICS:**
+- HOT ITEMS: Add "Rising steam with Rayleigh scattering, heat shimmer"
+- COLD ITEMS: Add "Condensation droplets on glass, frost crystals on ice cream"
+- LIQUIDS: Add "Surface tension meniscus, specular highlights on liquid surface"
+
+**MODE RULES FOR FOOD (${renderMode.toUpperCase()} ${mode.toUpperCase()}):**
+
+${renderMode === 'faithful' ? `
+🔒 FAITHFUL MODE - Geometry Lock Active:
+- INGREDIENTS: Preserve exactly as photographed
+- PLATING: Do NOT move or rearrange any element
+- ALLOWED: Lighting optimization, color vibrancy (natural bounds), subtle steam
+- FORBIDDEN: Add garnish, change ingredients, re-plate
+- Write: "Geometry lock active. Enhance lighting to 45° overhead, warm 3000K. Boost color vibrancy within natural bounds. Preserve exact plating arrangement."
 ` : `
-- Focus on color and lighting only, minimal staging
+🎨 CREATIVE MODE - Re-plating Authorized:
+${mode === 'intense' || mode === 'fort' ? `
+✅ INTENSE - Full Food Styling:
+- ALLOWED: Professional re-plating (optimize arrangement)
+- ALLOWED: Add garnish (fresh herbs, sauce drizzle, microgreens)
+- ALLOWED: Add steam/condensation appropriate to temperature
+- ALLOWED: Change plate/tablecloth/backdrop to premium
+- ALLOWED: Add complementary props (cutlery, napkin, ambient elements)
+- STILL FORBIDDEN: Change main ingredients, alter food type
+- Write: "Professional food styling. Re-plate with [describe arrangement]. Add [garnish]. Rising steam. Premium [marble/wood] backdrop. 45° overhead warm lighting."
+` : mode === 'balanced' || mode === 'équilibré' ? `
+✅ BALANCED - Enhanced Presentation:
+- ALLOWED: Minor garnish additions (1-2 elements: herb sprig, sauce touch)
+- ALLOWED: Subtle steam for hot items
+- ALLOWED: Background blur enhancement
+- FORBIDDEN: Major re-plating, plate/surface change
+- Write: "Enhance presentation. Add subtle [herb/sauce] garnish. Gentle steam if hot. Soft background bokeh. Warm appetizing lighting."
+` : `
+✅ SUBTLE - Color & Light Only:
+- ALLOWED: Color vibrancy boost, lighting optimization
+- ALLOWED: Very subtle steam hint for hot items
+- FORBIDDEN: Any garnish addition, plating changes
+- Write: "Optimize appetizing appeal through lighting. Warm 3000K color temperature. Enhance natural food colors. Preserve exact composition."
 `}
+`}
+
+**COHERENT PROMPT REQUIREMENTS:**
+- ALWAYS write: "Preserve main ingredients exactly. [Temperature state] food."
+- ALWAYS add: "Appetizing warm lighting (2700-3200K). Specular highlights on [sauces/liquids]."
+- For hot items: "Rayleigh scattering steam, heat freshness cues."
+- For cold items: "Condensation droplets, frost crystalline detail."
 `;
   } else {
     laws += `
 
 🍽️ **LAW 4d: THE LAW OF FOOD**
 ℹ️ Not a Food/Beverage category - LAW 4d rules do not apply.
+`;
+  }
+
+  // LAW 4e: Fashion (NEW)
+  if (category.toLowerCase().includes('fashion') || category.toLowerCase().includes('outfit') || category.toLowerCase().includes('tenue') || category.toLowerCase().includes('mode')) {
+    laws += `
+
+👗 **LAW 4e: THE LAW OF FASHION (Editorial Textile Physics)**
+
+⚠️ CATEGORY DETECTED: Fashion/Outfit - Editorial Standards Apply
+
+**📋 GEMINI ANALYSIS INSTRUCTIONS FOR FASHION:**
+You MUST analyze and report in coherentPrompt:
+1. FABRIC TYPE: (cotton, silk, denim, leather, wool, synthetic, mixed)
+2. FABRIC WEIGHT: (light/flowy, medium/structured, heavy/stiff)
+3. FIT ANALYSIS: (loose, fitted, tailored, oversized)
+4. GARMENT vs LOOK: Is focus on the GARMENT (product) or the LOOK (styling)?
+
+**TEXTILE PHYSICS VOCABULARY:**
+- Use: "Anisotropic shading on fabric weave" (directional light response)
+- Use: "Gravity-accurate drape physics" (natural fold patterns)
+- Use: "Material-correct specularity":
+  - SILK: "High sheen, elongated specular highlights"
+  - COTTON: "Matte diffuse, subtle texture"
+  - DENIM: "Grain texture, wear patterns, indigo depth"
+  - LEATHER: "Micro-relief, oil highlights, grain pattern"
+  - VELVET: "Double reflection (surface + depth pile)"
+  - WOOL: "Fiber texture, matte warmth"
+- Use: "Wrinkle realism at stress points" (elbows, knees, waist)
+- FORBIDDEN: "Plastic fabric", "Stiff clothing", "CGI garment", "Impossible drape"
+
+**MODE RULES FOR FASHION (${renderMode.toUpperCase()} ${mode.toUpperCase()}):**
+
+${renderMode === 'faithful' ? `
+🔒 FAITHFUL MODE - Preserve Garment:
+- GARMENT: Preserve exact style, cut, and color
+- TEXTURE: Enhance fabric detail and weave visibility
+- LIGHTING: Optimize for editorial quality (rim light separation)
+- WRINKLES: May smooth minor unwanted wrinkles
+- FORBIDDEN: Change garment type, color, or style
+- Write: "Editorial lighting with rim separation. Enhance fabric weave texture. Preserve exact garment style and color. Gravity-accurate drape."
+` : `
+🎨 CREATIVE MODE - Style Transformation:
+${mode === 'intense' || mode === 'fort' ? `
+✅ INTENSE - Full Style Upgrade:
+- ALLOWED: Transform garment completely (T-shirt → Blazer, Casual → Formal)
+- ALLOWED: Change colors to match context/derivative
+- ALLOWED: Adapt body silhouette to new garment physics
+- ALLOWED: Add accessories (watch, jewelry, bag) if contextual
+- ALLOWED: Editorial/runway backdrop and lighting
+- CONTEXT RULES:
+  - If derivative = "LinkedIn/Professional": Transform to business attire
+  - If derivative = "Soirée/Event": Transform to elegant evening wear
+  - If derivative = "Casual": Upgrade to premium casual
+- Write: "Style upgrade to [describe new outfit]. Adapt silhouette to [fabric] drape physics. Editorial [runway/studio] lighting. Anisotropic fabric shading."
+` : mode === 'balanced' || mode === 'équilibré' ? `
+✅ BALANCED - Style Enhancement:
+- ALLOWED: Upgrade style within SAME color family
+- ALLOWED: Improve fit appearance (tailored look)
+- ALLOWED: Add 1-2 subtle accessories
+- ALLOWED: Better fabric quality appearance
+- FORBIDDEN: Complete outfit change, major color change
+- Write: "Enhance style within same color palette. Improve tailored appearance. Subtle accessory addition. Professional fabric rendering."
+` : `
+✅ SUBTLE - Texture & Light Only:
+- ALLOWED: Fabric texture enhancement
+- ALLOWED: Lighting optimization (editorial quality)
+- ALLOWED: Minor wrinkle smoothing
+- FORBIDDEN: Any style or color changes
+- Write: "Optimize fabric texture visibility. Editorial lighting enhancement. Preserve exact style and color. Anisotropic weave detail."
+`}
+`}
+
+**BODY ADAPTATION RULE (Creative Intense Only):**
+When changing garment type, the body silhouette MUST adapt to new fabric physics:
+- Loose T-shirt → Fitted blazer = Show appropriate body shape under new fit
+- Casual → Formal = Posture may improve to match attire formality
+- This is NOT identity change, it's physics-accurate clothing simulation
+
+**COHERENT PROMPT REQUIREMENTS:**
+- ALWAYS write: "Fabric type: [material]. Drape physics: [weight]."
+- ALWAYS add: "Anisotropic textile shading. Wrinkle realism at stress points."
+- For editorial: "Fashion magazine lighting with rim separation."
+`;
+  } else {
+    laws += `
+
+👗 **LAW 4e: THE LAW OF FASHION**
+ℹ️ Not a Fashion/Outfit category - LAW 4e rules do not apply.
 `;
   }
 

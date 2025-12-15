@@ -741,38 +741,57 @@ function buildCategoryFocus(
     focus += '- Preserve ALL identities (CRITICAL)';
   }
 
-  // FASHION
-  else if (cat.includes('fashion')) {
-    focus += '- Fabric texture and material definition\n';
-    focus += '- Color vibrancy and style coherence\n';
-    focus += '- Fashion presentation and visual impact';
+  // FASHION - Editorial Textile Physics (LAW 4e)
+  else if (cat.includes('fashion') || cat.includes('outfit') || cat.includes('tenue') || cat.includes('mode')) {
+    focus += '- Anisotropic shading on fabric weave (directional light response)\n';
+    focus += '- Gravity-accurate drape physics (natural fold patterns)\n';
+    focus += '- Material-correct specularity (silk sheen vs cotton matte)\n';
+    focus += '- Wrinkle realism at stress points (elbows, knees, waist)';
     if (intensityMode === 'intense') {
-      focus += '\n- Create DRAMATIC fashion statement';
+      focus += '\n- Editorial/runway quality lighting with rim separation';
+      focus += '\n- STYLE UPGRADE authorized based on derivative context';
     }
   }
 
-  // FOOD
-  else if (cat.includes('food')) {
-    focus += '- Appetizing appearance and appeal\n';
-    focus += '- Food color vibrancy and natural tones\n';
-    focus += '- Texture definition (crispy, creamy, etc.)\n';
-    focus += '- Professional plating presentation';
+  // FOOD - Gastrophysics (LAW 4d)
+  else if (cat.includes('food') || cat.includes('beverage') || cat.includes('boisson')) {
+    focus += '- Subsurface scattering on translucent items (tomatoes, salmon)\n';
+    focus += '- Maillard reaction accuracy (natural caramelization browns)\n';
+    focus += '- Specular highlights on sauces and liquids (IOR 1.47)\n';
+    focus += '- Surface tension on liquids (meniscus, sauce pooling)\n';
+    focus += '- Turgor preservation (fresh = firm cellular structure)';
+    if (intensityMode === 'intense') {
+      focus += '\n- Rayleigh scattering steam for hot items';
+      focus += '\n- Professional food styling and re-plating authorized';
+    }
+    // 🚫 ANTI-HUMAN VOCABULARY: Food should NEVER have "pores" or "skin texture"
   }
 
-  // PRODUCTS
+  // PRODUCTS - Commercial Integrity (LAW 4c)
   else if (cat.includes('product')) {
-    focus += '- Product detail and sharpness\n';
-    focus += '- Material texture visibility\n';
-    focus += '- Logo and branding clarity\n';
-    focus += '- CRITICAL: Preserve product identity exactly';
+    focus += '- Material-correct specularity (Glass IOR 1.52, Metal Fresnel 0.95)\n';
+    focus += '- Studio strobe 3-point lighting simulation\n';
+    focus += '- Sharp edge-to-edge product rendering\n';
+    focus += '- TEXT/LOGO PROTECTION: Maximum legibility, zero warping\n';
+    focus += '- CRITICAL: Preserve product identity, shape, and branding exactly';
+    if (intensityMode === 'intense') {
+      focus += '\n- Virtual staging on premium surfaces authorized';
+      focus += '\n- Lifestyle context and props allowed (preserve product)';
+    }
   }
 
-  // PETS
-  else if (cat.includes('pet')) {
-    focus += '- Fur/coat texture and shine\n';
-    focus += '- Eye sparkle and clarity\n';
-    focus += '- Pet personality and expression\n';
-    focus += '- CRITICAL: Preserve pet identity';
+  // PETS/ANIMALS - Wildlife Studio (LAW 4b)
+  else if (cat.includes('pet') || cat.includes('animal')) {
+    focus += '- Anisotropic reflection on fur strands (Kajiya-Kay model)\n';
+    focus += '- Tapetum lucidum eye shine (natural eye glow)\n';
+    focus += '- Coat depth layering (undercoat vs guard hairs)\n';
+    focus += '- Wet nose specularity (IOR 1.45)\n';
+    focus += '- CRITICAL: Preserve pet identity and distinctive markings exactly';
+    if (intensityMode === 'intense') {
+      focus += '\n- Hero shot staging authorized (epic backdrop)';
+      focus += '\n- Pose optimization and accessories allowed';
+    }
+    // 🚫 ANTI-CARTOON: Output must be "National Geographic quality", NOT "Pixar/Disney"
   }
 
   // NATURE/LANDSCAPE

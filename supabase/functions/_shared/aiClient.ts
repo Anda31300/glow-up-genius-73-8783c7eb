@@ -629,6 +629,64 @@ RESULT MUST: Look dramatically different and significantly improved.`;
         console.log(`[aiClient] 👥 Anatomical safety negative prompts added for ${category} category`);
       }
 
+      // 🐾 PETS/ANIMALS - Anti-Cartoon Protection (LAW 4b)
+      if (category.includes('pet') || category.includes('animal')) {
+        negativePromptParts.push(
+          // Anti-Cartoon (CRITICAL - prevents Pixar/Disney style)
+          "cartoon", "3D render", "Pixar style", "Disney style", "animated",
+          "CGI animal", "stuffed toy look", "plush toy", "mascot style",
+          "anthropomorphic", "humanized animal", "cartoon eyes",
+          // Anatomical safety
+          "extra legs", "extra tails", "twisted paws", "fused ears",
+          "deformed snout", "mutated whiskers", "wrong number of toes",
+          "extra eyes", "misplaced ears", "floating body parts"
+        );
+        console.log(`[aiClient] 🐾 Anti-Cartoon protection added for ${category} category`);
+      }
+
+      // 📦 PRODUCTS - OCR Guard & Commercial Integrity (LAW 4c)
+      if (category.includes('product')) {
+        negativePromptParts.push(
+          // OCR Guard (Text/Logo Protection)
+          "warped logo", "misspelled text", "illegible label", "distorted typography",
+          "blurry text", "stretched logo", "inverted text", "corrupted brand name",
+          "unreadable packaging", "text artifacts", "logo mutation",
+          // Commercial integrity
+          "wrong product shape", "deformed packaging", "melted product",
+          "impossible product geometry", "floating product elements"
+        );
+        console.log(`[aiClient] 📦 OCR Guard protection added for ${category} category`);
+      }
+
+      // 🍽️ FOOD/BEVERAGE - Gastrophysics Integrity (LAW 4d)
+      if (category.includes('food') || category.includes('beverage') || category.includes('boisson')) {
+        negativePromptParts.push(
+          // Anti-plastic food
+          "plastic food", "artificial looking food", "wax food", "fake food",
+          "food prop", "inedible appearance", "synthetic ingredients",
+          // Ingredient protection
+          "wrong ingredients", "changed dish type", "mutated food",
+          "impossible food geometry", "floating food elements",
+          // Human contamination (Food should NOT have human skin vocabulary)
+          "pores on food", "skin texture on food", "human skin appearance"
+        );
+        console.log(`[aiClient] 🍽️ Gastrophysics protection added for ${category} category`);
+      }
+
+      // 👗 FASHION/OUTFIT - Editorial Textile Integrity (LAW 4e)
+      if (category.includes('fashion') || category.includes('outfit') || category.includes('tenue') || category.includes('mode')) {
+        negativePromptParts.push(
+          // Anti-CGI garment
+          "plastic fabric", "CGI garment", "impossible drape", "floating fabric",
+          "physics-defying cloth", "synthetic cloth appearance", "rendered clothing",
+          // Textile integrity
+          "stretched pattern", "warped print", "impossible seams",
+          "gravity-defying fabric", "cloth clipping through body",
+          "impossible fold patterns", "metallic fabric look"
+        );
+        console.log(`[aiClient] 👗 Editorial Textile protection added for ${category} category`);
+      }
+
       // 📸 ZOOM GUARD NEGATIVE PROMPTS (prevents hallucination when zooming)
       const zoomNegativePrompts = options?.zoomNegativePrompts || [];
       if (zoomNegativePrompts.length > 0) {
