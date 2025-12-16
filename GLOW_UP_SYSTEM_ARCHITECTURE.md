@@ -1,7 +1,7 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.2 - Prompt Sanitization & Noise Reduction
-**Date**: 2025-12-15
+**Version**: Golden Master v3.0.3 - Anti-Contradiction & Clothing Matrix
+**Date**: 2025-12-16
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
@@ -766,6 +766,34 @@ console.log(`[aiClient] CLEAN PROMPT PREVIEW (first 300 chars):\n${cleanPrompt.s
 const input = { prompt: cleanPrompt, ... };
 ```
 
+#### 📐 Dynamic Aspect Ratio Detection (`aiClient.ts`)
+
+**Problème**: `aspect_ratio: "1:1"` était hardcodé → visages écrasés/déformés sur portraits (9:16).
+
+**Solution v3.0.2**: Détection automatique du ratio d'aspect de l'image source.
+
+```typescript
+// Standard ratios supported
+const STANDARD_ASPECT_RATIOS = [
+  { ratio: 1.0, label: "1:1" },      // Square
+  { ratio: 9/16, label: "9:16" },    // Portrait (phone)
+  { ratio: 16/9, label: "16:9" },    // Landscape
+  // ... autres ratios
+];
+
+// Detection from image headers (PNG, JPEG, GIF)
+function detectImageDimensions(base64DataUrl: string): { width, height } | null;
+
+// Get closest standard ratio
+export function detectAspectRatio(imageBase64: string): string;
+
+// Usage in callNanoBananaImageGeneration()
+const detectedAspectRatio = imageBase64 ? detectAspectRatio(imageBase64) : "1:1";
+const input = { prompt, aspect_ratio: detectedAspectRatio, ... };
+```
+
+**Logs**: `[aiClient] 📐 Detected: 1080x1920 (ratio=0.563) → 9:16`
+
 #### 🧹 Aggressive Sanitizer (`promptGenerator.ts`)
 
 Fonction `sanitizePromptForGeneration(prompt, renderMode?)` - 7 étapes:
@@ -820,6 +848,101 @@ INTENSE ENHANCEMENT Category: Selfie/Portrait Focus: Face...
 - `_shared/aiClient.ts` - Smart mode suffix + Douanier Final + import sanitizer
 - `_shared/promptGenerator.ts` - Sanitizer agressif avec 70+ traductions FR→EN
 - `enhance-image/index.ts` - Suppression sanitization redondante
+
+---
+
+### 🔧 NEW v3.0.3 - Anti-Contradiction & Clothing Matrix
+
+**Objectif**: Éliminer les contradictions dans le prompt final (ex: "FAITHFUL MODE" suivi de "TRANSFORM JACKET") et corriger le suffixe BALANCED appliqué incorrectement.
+
+#### 👔 Clothing Matrix (`promptGenerator.ts`)
+
+Nouvelle section injectée automatiquement pour éviter les contradictions vêtements:
+
+```typescript
+// 👔 3C.1 CLOTHING MATRIX (v3.0.3 FIX - Anti-contradiction)
+if (effectiveRenderMode === 'faithful') {
+  // LOCK clothing completely
+  clothingRule = `👔 CLOTHING RULE (FAITHFUL MODE - LOCKED):
+- Strict preservation of original outfit
+- Enhance fabric texture quality ONLY
+- Do NOT change clothing style, color, or type`;
+} else if (effectiveRenderMode === 'creative') {
+  if (intensityMode === 'subtle') {
+    // Minor improvements only
+  } else if (intensityMode === 'balanced') {
+    // Upgrade material quality (same color/style)
+  } else if (intensityMode === 'intense') {
+    // Full transformation authorized
+  }
+}
+```
+
+**Logs**: `[PromptGenerator] 👔 Clothing: LOCKED (Faithful mode)`
+
+#### 🚫 Explicit Mode Suffix (`aiClient.ts`)
+
+**Problème**: Le suffixe "BALANCED ENHANCEMENT" était ajouté via un `else` catch-all, même pour mode=intense.
+
+**Solution v3.0.3**: Condition explicite - aucun fallback:
+
+```typescript
+// 🚨 v3.0.3 FIX: EXPLICIT mode matching - NO catch-all else clause
+if (explicitMode === 'intense') {
+  finalPrompt += '\n\nINTENSE TRANSFORMATION: ...';
+  console.log(`[aiClient] ✅ Added INTENSE suffix`);
+} else if (explicitMode === 'subtle') {
+  finalPrompt += '\n\nSUBTLE REFINEMENT: ...';
+  console.log(`[aiClient] ✅ Added SUBTLE suffix`);
+} else if (explicitMode === 'balanced') {
+  // ONLY if explicitly 'balanced'
+  finalPrompt += '\n\nBALANCED ENHANCEMENT: ...';
+  console.log(`[aiClient] ✅ Added BALANCED suffix`);
+} else {
+  // Unknown mode - NO suffix added
+  console.warn(`[aiClient] ⚠️ UNKNOWN MODE - no suffix added`);
+}
+```
+
+**Logs**:
+```
+[aiClient] 🚀 SENDING PROMPT TO REPLICATE (mode=intense, 1847 chars):
+[aiClient] ────────────────────────────────────────
+[aiClient] INTENSE ENHANCEMENT Category: Selfie/Portrait...
+[aiClient] ────────────────────────────────────────
+```
+
+#### 📊 Dictionnaire FR→EN Enrichi (170+ entrées)
+
+Ajout de 100+ nouvelles traductions pour couvrir tous les termes de `derivativeConstraints.ts`:
+
+| Catégorie | Exemples |
+|-----------|----------|
+| Verbes | PRÉSERVER→PRESERVE, MAINTENIR→MAINTAIN, ÉTENDRE→EXTEND, GÉNÉRER→GENERATE |
+| Cadrage | CADRAGE→FRAMING, recadrage→crop, serré→tight |
+| Corps | menton→chin, épaules→shoulders, torse→torso, jambes→legs |
+| Vêtements | vêtement→garment, chemise→shirt, veste→jacket, chaussures→footwear |
+| Food | plat→dish, boisson→drink, appétissant→appetizing, gourmand→gourmet |
+| Architecture | bâtiment→building, façade→facade, intérieur→interior |
+
+#### 🌐 Traduction Source (`derivativeConstraints.ts`)
+
+Toutes les entrées françaises principales traduites directement dans le fichier source:
+
+| Clé FR | Avant | Après |
+|--------|-------|-------|
+| `Image entière` | Texte FR | Texte EN |
+| `Visage` | Texte FR | Texte EN |
+| `Haut du corps` | Texte FR | Texte EN |
+| `Corps entier` | Texte FR | Texte EN |
+| `Maquillage` | compositionRules FR | compositionRules EN |
+| `Coiffure` | compositionRules FR | compositionRules EN |
+| +15 autres | ... | ... |
+
+**Fichiers modifiés**:
+- `_shared/aiClient.ts` - Explicit mode suffix (no catch-all) + final prompt log
+- `_shared/promptGenerator.ts` - Clothing Matrix + 170+ FR→EN dictionary
+- `_shared/derivativeConstraints.ts` - 20+ entries translated to English
 
 ---
 

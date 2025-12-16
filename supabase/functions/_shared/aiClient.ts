@@ -6,6 +6,113 @@ import { sanitizePromptForGeneration } from "./promptGenerator.ts";
 // Configuration constante
 const GEMINI_FLASH_MODEL = 'gemini-2.0-flash-exp'; // Le seul qui supporte tout actuellement
 
+// ========================================
+// 🎯 v3.0.2 FIX: ASPECT RATIO DETECTION
+// Anti-déformation: Match original image ratio
+// ========================================
+
+/**
+ * Standard aspect ratios supported by Replicate/Nano Banana
+ * Maps ratio value to API string format
+ */
+const STANDARD_ASPECT_RATIOS: { ratio: number; label: string }[] = [
+  { ratio: 1.0, label: "1:1" },        // Square
+  { ratio: 9/16, label: "9:16" },      // Portrait (phone)
+  { ratio: 2/3, label: "2:3" },        // Portrait (classic)
+  { ratio: 3/4, label: "3:4" },        // Portrait (4:3 vertical)
+  { ratio: 4/5, label: "4:5" },        // Portrait (Instagram)
+  { ratio: 16/9, label: "16:9" },      // Landscape (widescreen)
+  { ratio: 3/2, label: "3:2" },        // Landscape (classic)
+  { ratio: 4/3, label: "4:3" },        // Landscape (standard)
+  { ratio: 5/4, label: "5:4" },        // Landscape (photo)
+  { ratio: 21/9, label: "21:9" },      // Ultra-wide
+];
+
+/**
+ * Detect image dimensions from base64 data URL
+ * Supports PNG, JPEG, GIF headers
+ */
+function detectImageDimensions(base64DataUrl: string): { width: number; height: number } | null {
+  try {
+    // Remove data URL prefix
+    const base64Clean = base64DataUrl.replace(/^data:image\/\w+;base64,/, '');
+    const binaryString = atob(base64Clean);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    // PNG: dimensions at bytes 16-23
+    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) {
+      const width = (bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19];
+      const height = (bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23];
+      return { width, height };
+    }
+
+    // JPEG: Find SOF0/SOF2 marker for dimensions
+    if (bytes[0] === 0xFF && bytes[1] === 0xD8) {
+      let offset = 2;
+      while (offset < bytes.length - 10) {
+        if (bytes[offset] !== 0xFF) { offset++; continue; }
+        const marker = bytes[offset + 1];
+        // SOF0 (0xC0) or SOF2 (0xC2) contain dimensions
+        if (marker === 0xC0 || marker === 0xC2) {
+          const height = (bytes[offset + 5] << 8) | bytes[offset + 6];
+          const width = (bytes[offset + 7] << 8) | bytes[offset + 8];
+          return { width, height };
+        }
+        // Skip to next marker
+        const length = (bytes[offset + 2] << 8) | bytes[offset + 3];
+        offset += 2 + length;
+      }
+    }
+
+    // GIF: dimensions at bytes 6-9
+    if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46) {
+      const width = bytes[6] | (bytes[7] << 8);
+      const height = bytes[8] | (bytes[9] << 8);
+      return { width, height };
+    }
+
+    return null;
+  } catch (err) {
+    console.warn('[aiClient] Failed to detect image dimensions:', err);
+    return null;
+  }
+}
+
+/**
+ * Get the closest standard aspect ratio for Replicate API
+ * @param imageBase64 - Base64 data URL of the image
+ * @returns Standard aspect ratio string (e.g., "9:16", "1:1", "16:9")
+ */
+export function detectAspectRatio(imageBase64: string): string {
+  const dimensions = detectImageDimensions(imageBase64);
+
+  if (!dimensions || dimensions.width === 0 || dimensions.height === 0) {
+    console.log('[aiClient] 📐 Could not detect dimensions, defaulting to 1:1');
+    return "1:1";
+  }
+
+  const { width, height } = dimensions;
+  const ratio = width / height;
+
+  // Find closest standard ratio
+  let closestRatio = STANDARD_ASPECT_RATIOS[0];
+  let minDiff = Math.abs(ratio - closestRatio.ratio);
+
+  for (const standard of STANDARD_ASPECT_RATIOS) {
+    const diff = Math.abs(ratio - standard.ratio);
+    if (diff < minDiff) {
+      minDiff = diff;
+      closestRatio = standard;
+    }
+  }
+
+  console.log(`[aiClient] 📐 Detected: ${width}x${height} (ratio=${ratio.toFixed(3)}) → ${closestRatio.label}`);
+  return closestRatio.label;
+}
+
 /**
  * Appel générique pour le texte (Scoring, Prompting)
  */
@@ -546,12 +653,21 @@ export async function callNanoBananaImageGeneration(
         // Only add suffix for short/simple prompts without mode instructions
         console.log(`[aiClient] 📋 ADD MODE SUFFIX: Short prompt without instructions (length=${prompt.length}, mode=${explicitMode})`);
 
+        // 🚨 v3.0.2 FIX: EXPLICIT mode matching - NO catch-all else clause
+        // ONLY add suffix that EXACTLY matches the requested mode
         if (explicitMode === 'intense') {
           finalPrompt = `${prompt}\n\nINTENSE TRANSFORMATION: Make dramatic, bold, clearly visible changes. Transform 70-90% of elements.`;
+          console.log(`[aiClient] ✅ Added INTENSE suffix`);
         } else if (explicitMode === 'subtle') {
           finalPrompt = `${prompt}\n\nSUBTLE REFINEMENT: Make minimal changes. Preserve 85-90% of original appearance.`;
-        } else {
+          console.log(`[aiClient] ✅ Added SUBTLE suffix`);
+        } else if (explicitMode === 'balanced') {
+          // ONLY add balanced suffix if mode is EXPLICITLY 'balanced'
           finalPrompt = `${prompt}\n\nBALANCED ENHANCEMENT: Make moderate, visible changes. 40-60% transformation.`;
+          console.log(`[aiClient] ✅ Added BALANCED suffix`);
+        } else {
+          // Unknown mode - DO NOT add any suffix, log warning
+          console.warn(`[aiClient] ⚠️ UNKNOWN MODE "${explicitMode}" - no suffix added`);
         }
       }
 
@@ -564,11 +680,20 @@ export async function callNanoBananaImageGeneration(
         explicitMode === 'subtle' ? 'faithful' : 'creative';
       const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
       console.log(`[aiClient] SANITIZER: ${finalPrompt.length} → ${cleanPrompt.length} chars (${Math.round((1 - cleanPrompt.length / finalPrompt.length) * 100)}% reduction)`);
-      console.log(`[aiClient] CLEAN PROMPT PREVIEW (first 300 chars):\n${cleanPrompt.substring(0, 300)}...`);
+
+      // 🎯 v3.0.2: Final log showing EXACTLY what is sent to Replicate (100% English, no emojis, no contradictions)
+      console.log(`[aiClient] 🚀 SENDING PROMPT TO REPLICATE (mode=${explicitMode}, ${cleanPrompt.length} chars):`);
+      console.log(`[aiClient] ────────────────────────────────────────`);
+      console.log(`[aiClient] ${cleanPrompt.substring(0, 500)}${cleanPrompt.length > 500 ? '...[truncated]' : ''}`);
+      console.log(`[aiClient] ────────────────────────────────────────`);
+
+      // 🎯 v3.0.2 FIX: Dynamic aspect ratio detection (anti-déformation)
+      // Detect original image ratio instead of forcing 1:1 (which crushes portraits)
+      const detectedAspectRatio = imageBase64 ? detectAspectRatio(imageBase64) : "1:1";
 
       const input: any = {
         prompt: cleanPrompt,
-        aspect_ratio: "1:1",
+        aspect_ratio: detectedAspectRatio,
         output_format: "png"
       };
 

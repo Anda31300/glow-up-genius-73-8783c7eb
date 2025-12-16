@@ -601,6 +601,55 @@ ${eyePhysics}
   sections.push(`🌐 MODE PHILOSOPHY (${effectiveRenderMode.toUpperCase()} × ${intensityMode.toUpperCase()}):`);
   sections.push(modeConfig.philosophyInjection);
 
+  // 👔 3C.1 CLOTHING MATRIX (v3.0.2 FIX - Anti-contradiction)
+  // Prevents "FAITHFUL MODE" followed by "TRANSFORM JACKET" contradictions
+  const isHumanCategoryForClothing =
+    category.toLowerCase().includes('selfie') ||
+    category.toLowerCase().includes('portrait') ||
+    category.toLowerCase().includes('couple') ||
+    category.toLowerCase().includes('group') ||
+    category.toLowerCase().includes('fashion');
+
+  if (isHumanCategoryForClothing) {
+    let clothingRule = '';
+
+    if (effectiveRenderMode === 'faithful') {
+      // FAITHFUL MODE: LOCK clothing completely
+      clothingRule = `👔 CLOTHING RULE (FAITHFUL MODE - LOCKED):
+- Strict preservation of original outfit
+- Enhance fabric texture quality ONLY (remove wrinkles, improve material appearance)
+- Do NOT change clothing style, color, or type
+- Do NOT transform casual to formal or vice versa
+- Keep EXACT same garments as source image`;
+      console.log(`[PromptGenerator] 👔 Clothing: LOCKED (Faithful mode)`);
+    } else if (effectiveRenderMode === 'creative') {
+      if (intensityMode === 'subtle') {
+        clothingRule = `👔 CLOTHING RULE (CREATIVE SUBTLE):
+- Minor fabric quality improvements allowed
+- Same clothing style and color required
+- Clean wrinkles, improve drape
+- Do NOT change outfit type`;
+      } else if (intensityMode === 'balanced') {
+        clothingRule = `👔 CLOTHING RULE (CREATIVE BALANCED):
+- Upgrade outfit material quality (same color and style)
+- Basic t-shirt can become premium cut t-shirt
+- Improve fabric quality and fit
+- Keep same color palette as original`;
+      } else if (intensityMode === 'intense') {
+        clothingRule = `👔 CLOTHING RULE (CREATIVE INTENSE - UNLOCKED):
+- Full outfit transformation authorized based on context
+- Can transform casual to professional if derivative is LinkedIn
+- Can upgrade to occasion-appropriate attire
+- Style changes must match derivative context (LinkedIn=business, Dating=casual chic, Events=formal)`;
+      }
+      console.log(`[PromptGenerator] 👔 Clothing: ${intensityMode.toUpperCase()} (Creative mode)`);
+    }
+
+    if (clothingRule) {
+      sections.push(clothingRule);
+    }
+  }
+
   // 🎭 3D. STAGING SUGGESTIONS (if provided from Gemini semantic analysis)
   const hasAdditions = staging_suggestions?.add && staging_suggestions.add.length > 0;
   const hasRemovals = staging_suggestions?.remove && staging_suggestions.remove.length > 0;
@@ -1627,6 +1676,126 @@ export function sanitizePromptForGeneration(
     'significatif': 'significant',
     'PERMIS': 'ALLOWED',
     'permis': 'allowed',
+    // Additional terms from derivativeConstraints.ts
+    'PRÉSERVER': 'PRESERVE',
+    'préserver': 'preserve',
+    'MAINTENIR': 'MAINTAIN',
+    'maintenir': 'maintain',
+    'ÉTENDRE': 'EXTEND',
+    'étendre': 'extend',
+    'GÉNÉRER': 'GENERATE',
+    'générer': 'generate',
+    'CRÉER': 'CREATE',
+    'créer': 'create',
+    'AJUSTER': 'ADJUST',
+    'ajuster': 'adjust',
+    'CADRAGE': 'FRAMING',
+    'cadrage': 'framing',
+    'composition': 'composition',
+    'FOCUS sur': 'FOCUS on',
+    'focus sur': 'focus on',
+    'du haut': 'from top',
+    'vers le haut': 'upward',
+    'vers le bas': 'downward',
+    'de la taille': 'from waist',
+    'complet': 'complete',
+    'complète': 'complete',
+    'clairement': 'clearly',
+    'naturellement': 'naturally',
+    'professionnellement': 'professionally',
+    'AUDACIEUSEMENT': 'BOLDLY',
+    'audacieusement': 'boldly',
+    'FORTEMENT': 'STRONGLY',
+    'fortement': 'strongly',
+    'doucement': 'gently',
+    'exactement': 'exactly',
+    'strictement': 'strictly',
+    'originaux': 'original',
+    'original': 'original',
+    'majeurs': 'major',
+    'mineurs': 'minor',
+    'existant': 'existing',
+    'existants': 'existing',
+    'manquant': 'missing',
+    'manquantes': 'missing',
+    'recadrage': 'crop',
+    'recadré': 'cropped',
+    'serré': 'tight',
+    'silhouette': 'figure',
+    'menton': 'chin',
+    'front': 'forehead',
+    'épaules': 'shoulders',
+    'torse': 'torso',
+    'jambes': 'legs',
+    'pieds': 'feet',
+    'cheveux': 'hair',
+    'peau': 'skin',
+    'yeux': 'eyes',
+    'lèvres': 'lips',
+    'pose': 'pose',
+    'angle': 'angle',
+    'éclairage': 'lighting',
+    'qualité': 'quality',
+    'vêtement': 'garment',
+    'vêtements': 'clothing',
+    'accessoire': 'accessory',
+    'accessoires': 'accessories',
+    'bijoux': 'jewelry',
+    'chaussures': 'footwear',
+    'pantalon': 'pants',
+    'jupe': 'skirt',
+    'chemise': 'shirt',
+    'veste': 'jacket',
+    'sac': 'bag',
+    'plat': 'dish',
+    'boisson': 'drink',
+    'dessert': 'dessert',
+    'ingrédients': 'ingredients',
+    'table': 'table',
+    'dressage': 'setting',
+    'appétissant': 'appetizing',
+    'gourmand': 'gourmet',
+    'produit': 'product',
+    'emballage': 'packaging',
+    'marque': 'brand',
+    'animal': 'animal',
+    'propriétaire': 'owner',
+    'race': 'breed',
+    'mouvement': 'movement',
+    'action': 'action',
+    'espace': 'space',
+    'intérieur': 'interior',
+    'extérieur': 'exterior',
+    'bâtiment': 'building',
+    'façade': 'facade',
+    'architectural': 'architectural',
+    'pièce': 'room',
+    'groupe': 'group',
+    'équipe': 'team',
+    'orateur': 'speaker',
+    'présentation': 'presentation',
+    'moment': 'moment',
+    'spontané': 'candid',
+    'authentique': 'authentic',
+    'artistique': 'artistic',
+    'créatif': 'creative',
+    'professionnel': 'professional',
+    'commercial': 'commercial',
+    'lifestyle': 'lifestyle',
+    'vertical': 'vertical',
+    'horizontal': 'horizontal',
+    'panoramique': 'panoramic',
+    'paysage': 'landscape',
+    'monument': 'monument',
+    'détail': 'detail',
+    'texture': 'texture',
+    'couleur': 'color',
+    'forme': 'shape',
+    'design': 'design',
+    'élément': 'element',
+    'éléments': 'elements',
+    'sujet': 'subject',
+    'sujets': 'subjects',
   };
 
   // Sort by length (longest first) to avoid partial replacements

@@ -72,20 +72,20 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
         intense: "Full scene composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Significant angle changes ALLOWED. Transform clothing, hairstyle, add staging as per LAW 3. Reimagine the scene dynamically while keeping subject in full frame."
       }
     },
-    'Image entière': { // FR
+    'Image entière': { // FR - Translated to EN
       type: 'full-image',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.05,
       scoringBonus: 0.2,
       faithful: {
-        subtle: "PRÉSERVER composition complète exactement. Pas de zoom, pas de recadrage. Garder pose et angle originaux strictement.",
-        balanced: "MAINTENIR composition complète. Ajustements mineurs pour équilibre. Préserver pose et cadrage originaux.",
-        intense: "MAINTENIR composition complète avec ajustements professionnels. Préserver cadrage mais permettre améliorations vêtements/cheveux/maquillage. Garder pose originale."
+        subtle: "PRESERVE complete composition exactly. No zoom, no crop. Keep original pose and angle strictly.",
+        balanced: "MAINTAIN complete composition. Minor adjustments for balance. Preserve original pose and framing.",
+        intense: "MAINTAIN complete composition with professional adjustments. Preserve framing but allow clothing/hair/makeup improvements. Keep original pose."
       },
       creative: {
-        subtle: "Maintenir composition complète. Améliorations subtiles uniquement. Préserver pose et angle originaux.",
-        balanced: "Composition complète avec liberté créative modérée. Permettre ajustements subtils de pose et angle. Finition professionnelle.",
-        intense: "Composition complète avec LIBERTÉ CRÉATIVE TOTALE. Changements de pose DRAMATIQUES AUTORISÉS. Changements d'angle significatifs PERMIS. Transformer vêtements, coiffure, ajouter staging selon LAW 3. Réimaginer la scène dynamiquement."
+        subtle: "Maintain complete composition. Subtle enhancements only. Preserve original pose and angle.",
+        balanced: "Complete composition with moderate creative freedom. Allow subtle pose and angle adjustments. Professional finish.",
+        intense: "Complete composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Significant angle changes ALLOWED. Transform clothing, hairstyle, add staging as per LAW 3. Reimagine the scene dynamically."
       }
     },
     
@@ -106,20 +106,20 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
         intense: "BOLDLY CREATE magazine-cover facial portrait. PERFECT tight crop showcasing face dramatically. Professional editorial-quality close-up with stunning lighting, perfect skin presentation (natural texture preserved), and captivating composition. This is your moment to shine."
       }
     },
-    'Visage': { // FR
+    'Visage': { // FR - Translated to EN
       type: 'face-only',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.08,
       scoringBonus: 0.2,
       faithful: {
-        subtle: "PRÉSERVER le cadrage facial actuel. Ajustements minimaux pour centrer le visage si légèrement décalé. RESPECTER le recadrage original.",
-        balanced: "Ajuster pour CADRAGE PORTRAIT SERRÉ du menton au front. Remplir le cadre avec le visage professionnellement. Ajustements naturels pour optimiser le cadrage facial.",
-        intense: "CRÉER GROS PLAN FACIAL PARFAIT. Recadrage fort pour mettre en valeur le visage du menton au sommet de la tête. Cadrage portrait professionnel avec prédominance faciale optimale. Préserver TOUTES les caractéristiques faciales authentiquement."
+        subtle: "PRESERVE current facial framing. Minimal adjustments to center face if slightly off. RESPECT original crop.",
+        balanced: "Adjust to TIGHT PORTRAIT CROP from chin to forehead. Fill frame with face professionally. Natural adjustments to optimize facial framing.",
+        intense: "CREATE PERFECT FACIAL CLOSE-UP. Strong crop to showcase face from chin to top of head. Professional portrait framing with optimal facial prominence. Preserve ALL facial features authentically."
       },
       creative: {
-        subtle: "Optimiser doucement le cadrage facial. Ajustements subtils pour créer gros plan flatteur tout en maintenant look naturel.",
-        balanced: "CADRER CRÉATIVEMENT portrait facial époustouflant. Recadrage serré professionnel avec angles flatteurs. Gros plan facial qualité magazine avec éclairage et composition parfaits.",
-        intense: "CRÉER AUDACIEUSEMENT portrait facial couverture magazine. Recadrage serré PARFAIT mettant le visage en valeur dramatiquement. Gros plan qualité éditoriale professionnelle avec éclairage époustouflant, présentation peau parfaite (texture naturelle préservée), et composition captivante."
+        subtle: "Gently optimize facial framing. Subtle adjustments to create flattering close-up while maintaining natural look.",
+        balanced: "CREATIVELY FRAME stunning facial portrait. Professional tight crop with flattering angles. Magazine-quality facial close-up with perfect lighting and composition.",
+        intense: "BOLDLY CREATE magazine-cover facial portrait. PERFECT tight crop showcasing face dramatically. Professional editorial-quality close-up with stunning lighting, perfect skin presentation (natural texture preserved), and captivating composition."
       }
     },
     'Rostro': { // ES
@@ -168,20 +168,20 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
         intense: "BOLDLY CREATE stunning upper body portrait. Professional framing from waist up with DYNAMIC pose, perfect composition, and editorial-quality presentation. If lower torso missing, IMAGINE natural continuation professionally. Confident, powerful upper body shot with impactful presence."
       }
     },
-    'Haut du corps': { // FR
+    'Haut du corps': { // FR - Translated to EN
       type: 'upper-body',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.05,
       scoringBonus: 0.2,
       faithful: {
-        subtle: "PRÉSERVER le cadrage haut du corps actuel. Ajustements minimaux pour assurer tête, épaules et torse visibles si légèrement recadrés. RESPECTER les limites originales.",
-        balanced: "Ajuster le cadrage pour montrer DE LA TAILLE VERS LE HAUT clairement. Composition portrait affichant tête, épaules et torse complet naturellement. Optimiser présentation haut du corps.",
-        intense: "CADRER FORTEMENT haut du corps de la taille vers le haut. Assurer visibilité complète haut du corps avec composition portrait professionnelle. Ajustements de cadrage audacieux pour mettre en valeur tête, épaules, torse de manière optimale."
+        subtle: "PRESERVE current upper body framing. Minimal adjustments to ensure head, shoulders, and torso visible if slightly cropped. RESPECT original boundaries.",
+        balanced: "Adjust framing to show FROM WAIST UP clearly. Portrait composition displaying head, shoulders, and full torso naturally. Optimize upper body presentation.",
+        intense: "STRONGLY FRAME upper body from waist upward. Ensure complete upper body visibility with professional portrait composition. Bold framing adjustments to showcase head, shoulders, torso optimally."
       },
       creative: {
-        subtle: "Optimiser doucement composition haut du corps. Cadrage créatif subtil de la taille vers le haut avec présentation naturelle et flatteuse.",
-        balanced: "CADRER CRÉATIVEMENT portrait haut du corps professionnel. De la taille vers le haut avec composition dynamique, pose confiante, et présentation qualité magazine. Naturel mais élevé.",
-        intense: "CRÉER AUDACIEUSEMENT portrait haut du corps époustouflant. Cadrage professionnel de la taille vers le haut avec pose DYNAMIQUE, composition parfaite, et présentation qualité éditoriale. Si bas du torse manquant, IMAGINER continuation naturelle professionnellement. Plan haut du corps confiant et puissant avec présence percutante."
+        subtle: "Gently optimize upper body composition. Subtle creative framing from waist up with natural, flattering presentation.",
+        balanced: "CREATIVELY FRAME professional upper body portrait. From waist up with dynamic composition, confident pose, and magazine-quality presentation. Natural yet elevated.",
+        intense: "BOLDLY CREATE stunning upper body portrait. Professional framing from waist up with DYNAMIC pose, perfect composition, and editorial-quality presentation. If lower torso missing, IMAGINE natural continuation professionally. Confident, powerful upper body shot with impactful presence."
       }
     },
     'Parte superior del cuerpo': { // ES
@@ -230,20 +230,20 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
         intense: "BOLDLY GENERATE complete professional full-body shot. IMAGINE and CREATE missing body parts with PERFECT anatomy and proportions. Dynamic magazine-quality pose (confident, relaxed, or action-oriented based on context). This is CREATIVE INTENSE: you have FULL PERMISSION to professionally imagine what's missing. Result MUST look like a natural professional full-body photoshoot, NOT artificially added."
       }
     },
-    'Corps entier': { // FR
+    'Corps entier': { // FR - Translated to EN
       type: 'full-body',
       mandatoryForAllStrategies: true,
       preservationAdjustment: -0.03,
       scoringBonus: 0.3,
       faithful: {
-        subtle: "PRÉSERVER le cadrage corporel existant autant que possible. Ajustements MINIMAUX pour montrer légèrement plus du sujet si recadré. RESPECTER la composition originale et éviter les changements majeurs.",
-        balanced: "Ajuster le cadrage pour montrer PLUS du corps naturellement. Si tête-à-taille visible, étendre doucement pour montrer plus des jambes. TRAVAILLER AVEC les éléments existants, ajustements naturels.",
-        intense: "ÉTENDRE le cadre SIGNIFICATIVEMENT pour révéler le corps entier de la tête aux pieds. Si parties recadrées, AJUSTER fortement la composition pour montrer la silhouette complète. Ajustements audacieux autorisés MAIS PRÉSERVER l'identité du sujet et l'authenticité anatomique."
+        subtle: "PRESERVE existing body framing as much as possible. MINIMAL adjustments to show slightly more of subject if cropped. RESPECT original composition and avoid major changes.",
+        balanced: "Adjust framing to show MORE of the body naturally. If head-to-waist visible, gently extend to show more of legs. WORK WITH existing elements, natural adjustments.",
+        intense: "EXTEND frame SIGNIFICANTLY to reveal full body from head to feet. If parts cropped, ADJUST composition strongly to show complete figure. Bold adjustments allowed BUT PRESERVE subject identity and anatomical authenticity."
       },
       creative: {
-        subtle: "Élargir doucement la composition pour révéler plus du corps. Si seulement haut du corps visible, CADRER CRÉATIVEMENT pour suggérer naturellement présence corps entier avec ajustements artistiques subtils.",
-        balanced: "CADRER CRÉATIVEMENT plan pied complet. Si bas du corps manquant, IMAGINER continuation naturelle avec proportions réalistes. Générer parties corps manquantes naturellement et professionnellement. Pose confiante et naturelle.",
-        intense: "GÉNÉRER AUDACIEUSEMENT plan pied professionnel complet. IMAGINER et CRÉER parties corps manquantes avec anatomie et proportions PARFAITES. Pose dynamique qualité magazine (confiante, détendue, ou action selon contexte). C'est CRÉATIF INTENSE : vous avez PLEINE PERMISSION d'imaginer professionnellement ce qui manque. Résultat DOIT ressembler à séance photo corps entier professionnelle naturelle, PAS ajout artificiel."
+        subtle: "Gently expand composition to reveal more body. If only upper body visible, CREATIVELY FRAME to naturally suggest full body presence with subtle artistic adjustments.",
+        balanced: "CREATIVELY FRAME full-body shot. If lower body missing, IMAGINE natural continuation with realistic proportions. Generate missing body parts naturally and professionally. Confident, natural pose.",
+        intense: "BOLDLY GENERATE complete professional full-body shot. IMAGINE and CREATE missing body parts with PERFECT anatomy and proportions. Dynamic magazine-quality pose (confident, relaxed, or action-oriented based on context). This is CREATIVE INTENSE: you have FULL PERMISSION to professionally imagine what's missing. Result MUST look like a natural professional full-body photoshoot, NOT artificially added."
       }
     },
     'Cuerpo completo': { // ES
@@ -345,10 +345,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.0,
       scoringBonus: 0.2
     },
-    'Haut': { // Fashion Upper
+    'Haut': { // Fashion Upper - FR Translated
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CADRER du haut du vêtement, focus sur le haut (chemise, veste, etc.), inclure torse et épaules',
+      compositionRules: 'FRAME upper clothing, focus on top garments (shirt, jacket, etc.), include torso and shoulders',
       preservationAdjustment: 0.05,
       scoringBonus: 0.15
     },
@@ -359,10 +359,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.05,
       scoringBonus: 0.15
     },
-    'Bas': { // Fashion Lower
+    'Bas': { // Fashion Lower - FR Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CADRER le bas (pantalon, jupe, chaussures), focus sur vêtements du bas du corps',
+      compositionRules: 'FRAME lower clothing (pants, skirt, shoes), focus on bottom garments',
       preservationAdjustment: 0.05,
       scoringBonus: 0.15
     },
@@ -375,10 +375,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     },
 
     // ========== MAKEUP / HAIR ==========
-    'Maquillage': {
+    'Maquillage': { // FR - Translated
       type: 'face-only',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS SERRÉ sur le visage pour montrer le maquillage en détail, cadrage portrait rapproché',
+      compositionRules: 'TIGHT FOCUS on face to show makeup details, close portrait framing',
       preservationAdjustment: 0.08,
       scoringBonus: 0.25
     },
@@ -389,10 +389,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.08,
       scoringBonus: 0.25
     },
-    'Coiffure': {
+    'Coiffure': { // FR - Translated
       type: 'face-only',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CADRER pour montrer la coiffure complètement, du haut de la tête jusqu\'aux épaules',
+      compositionRules: 'FRAME to show hairstyle completely, from top of head to shoulders',
       preservationAdjustment: 0.05,
       scoringBonus: 0.2
     },
@@ -523,10 +523,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.05,
       scoringBonus: 0.2
     },
-    'Propriétaire+Animal': {
+    'Propriétaire+Animal': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CADRER pour montrer propriétaire ET animal ensemble, composition équilibrée des deux sujets',
+      compositionRules: 'FRAME to show owner AND pet together, balanced composition of both subjects',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -537,17 +537,17 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
-    'Action': {
+    'Action': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CADRAGE dynamique permettant de capturer le mouvement, laisser espace pour l\'action',
+      compositionRules: 'Dynamic framing to capture movement, leave space for action',
       preservationAdjustment: 0.0,
       scoringBonus: 0.1
     },
-    'Détail de race': {
+    'Détail de race': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS sur les caractéristiques distinctives de la race, cadrage pour montrer détails morphologiques',
+      compositionRules: 'FOCUS on distinctive breed characteristics, frame to show morphological details',
       preservationAdjustment: 0.05,
       scoringBonus: 0.15
     },
@@ -560,17 +560,17 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     },
 
     // ========== FASHION ADDITIONAL ==========
-    'Flat Lay': {
+    'Flat Lay': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CADRAGE À PLAT vue du dessus, composition flat-lay organisée, tous les éléments visibles',
+      compositionRules: 'TOP-DOWN flat lay framing, organized flat-lay composition, all elements visible',
       preservationAdjustment: 0.05,
       scoringBonus: 0.2
     },
-    'Accessoires': {
+    'Accessoires': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS sur les accessoires (bijoux, sac, etc.), cadrage pour mettre en valeur les détails',
+      compositionRules: 'FOCUS on accessories (jewelry, bag, etc.), frame to highlight details',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -581,10 +581,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
-    'Chaussures': {
+    'Chaussures': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CADRER les chaussures clairement, montrer la forme et les détails du design',
+      compositionRules: 'FRAME footwear clearly, show shape and design details',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -595,10 +595,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
-    'Amélioration de style': {
+    'Amélioration de style': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMISER la présentation globale du style, composition fashion professionnelle',
+      compositionRules: 'OPTIMIZE overall style presentation, professional fashion composition',
       preservationAdjustment: 0.02,
       scoringBonus: 0.1
     },
@@ -611,10 +611,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     },
 
     // ========== FOOD ADDITIONAL ==========
-    'Boisson': {
+    'Boisson': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CADRER la boisson complète, montrer verre/tasse et contenu, composition appétissante',
+      compositionRules: 'FRAME complete drink, show glass/cup and content, appetizing composition',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -625,17 +625,17 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
-    'Dessert': {
+    'Dessert': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'MONTRER le dessert entier, cadrage gourmand mettant en valeur texture et présentation',
+      compositionRules: 'SHOW complete dessert, gourmet framing highlighting texture and presentation',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
-    'Ingrédients': {
+    'Ingrédients': { // FR - Translated
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CADRER les ingrédients clairement, composition organisée montrant tous les éléments',
+      compositionRules: 'FRAME ingredients clearly, organized composition showing all elements',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
