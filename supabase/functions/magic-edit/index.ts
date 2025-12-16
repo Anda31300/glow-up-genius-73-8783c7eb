@@ -1,15 +1,20 @@
 /**
- * MAGIC EDIT - Premium Feature (FLUX DEPTH ControlNet)
+ * MAGIC EDIT - Premium Feature (InstructPix2Pix)
  *
  * Allows premium/admin users to make custom edits on generated variants
- * using Black Forest Labs FLUX.1 Depth model for STRUCTURE-PRESERVING editing.
+ * using InstructPix2Pix model for INSTRUCTION-BASED editing.
  *
- * KEY ADVANTAGE: The depth map extracted from the control image LOCKS geometry.
- * This prevents: identity drift, face changes, cartoon artifacts.
+ * KEY ADVANTAGE: Understands natural language INSTRUCTIONS
+ * - ✅ "Remove the chairs" → Removes chairs and reconstructs background
+ * - ✅ "Add sunglasses" → Adds sunglasses naturally
+ * - ✅ "Make it sunset" → Changes lighting to sunset
+ *
+ * WHY NOT FLUX DEPTH: FLUX Depth locks geometry, so it CAN'T remove objects.
+ * Pix2Pix uses semantic understanding to ADD/REMOVE elements.
  *
  * Input:
  * - sourceImageUrl: URL of the variant to edit
- * - prompt: User's edit instruction (e.g., "Remove jacket", "Add sunglasses")
+ * - prompt: User's edit INSTRUCTION (e.g., "Remove the chairs", "Add sunglasses")
  * - historyId: For associating the result
  *
  * Output:
@@ -20,7 +25,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
-import { callFluxDepthEdit } from "../_shared/aiClient.ts";
+import { callMagicEditPix2Pix } from "../_shared/aiClient.ts";
 
 serve(async (req) => {
   console.log("[magic-edit] Request received:", new Date().toISOString());
@@ -55,7 +60,7 @@ serve(async (req) => {
       );
     }
 
-    // FLUX DEPTH: Strength is handled internally (0.85 default is SAFE because geometry is locked)
+    // InstructPix2Pix: Pass prompt AS-IS (instruction format, not description)
 
     // Initialize Supabase
     const authHeader = req.headers.get('authorization');
@@ -107,8 +112,8 @@ serve(async (req) => {
     }
 
     console.log(`[magic-edit] Access granted (isAdmin: ${isAdmin}, isPremium: ${isPremium})`);
-    console.log(`[magic-edit] 🎯 FLUX DEPTH Mode (structure-preserving)`);
-    console.log(`[magic-edit] User prompt: "${prompt}"`);
+    console.log(`[magic-edit] 🎯 InstructPix2Pix Mode (semantic instruction-based editing)`);
+    console.log(`[magic-edit] User instruction: "${prompt}"`);
 
     // Get source image as base64
     let imageBase64: string;
@@ -139,24 +144,25 @@ serve(async (req) => {
       console.log(`[magic-edit] Image fetched and converted (${imageBase64.length} chars)`);
     }
 
-    // Call FLUX DEPTH for Structure-Preserving Magic Edit
-    console.log(`[magic-edit] 🎯 Calling FLUX DEPTH ControlNet...`);
+    // Call InstructPix2Pix for Semantic Instruction-Based Editing
+    console.log(`[magic-edit] 🎯 Calling InstructPix2Pix...`);
     const startTime = Date.now();
 
-    // FLUX DEPTH uses control_image for depth map extraction
-    // The geometry (face, body position) is LOCKED by the depth map
-    // Higher strength (0.85) is SAFE because structure is preserved
-    const editedImageBase64 = await callFluxDepthEdit(prompt, imageBase64, {
-      strength: 0.85, // Safe with depth control
-      guidanceScale: 2.5,
-      numInferenceSteps: 28
+    // InstructPix2Pix understands natural language INSTRUCTIONS
+    // - "Remove the chairs" → Removes chairs and reconstructs background
+    // - "Add sunglasses" → Adds sunglasses naturally
+    // image_guidance_scale: 1.5 = sweet spot (too high = no change, too low = too much change)
+    const editedImageBase64 = await callMagicEditPix2Pix(prompt, imageBase64, {
+      imageGuidanceScale: 1.5, // Sweet spot for balanced edits
+      guidanceScale: 7.5,     // Text instruction adherence
+      numInferenceSteps: 30
     });
 
     const duration = Date.now() - startTime;
-    console.log(`[magic-edit] ✅ FLUX DEPTH completed in ${duration}ms`);
+    console.log(`[magic-edit] ✅ InstructPix2Pix completed in ${duration}ms`);
 
     if (!editedImageBase64) {
-      console.error('[magic-edit] FLUX DEPTH generation failed');
+      console.error('[magic-edit] InstructPix2Pix generation failed');
       return new Response(
         JSON.stringify({ error: 'Image generation failed. Please try again.' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -206,9 +212,9 @@ serve(async (req) => {
       name: "Retouche Manuelle",
       description: prompt,
       type: "custom",
-      source: "flux-depth", // Structure-preserving model
-      model: "black-forest-labs/flux-depth-dev",
-      preservationMode: "depth-controlled", // Geometry locked by depth map
+      source: "instruct-pix2pix", // Instruction-based semantic editing
+      model: "timothybrooks/instruct-pix2pix",
+      editMode: "instruction-based", // Semantic understanding of ADD/REMOVE commands
       generatedAt: new Date().toISOString()
     };
 

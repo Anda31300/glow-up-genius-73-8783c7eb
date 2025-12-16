@@ -1598,3 +1598,241 @@ export async function callFluxDepthEdit(
   return null;
 }
 
+/**
+ * ========================================
+ * INSTRUCT PIX2PIX - INSTRUCTION-BASED IMAGE EDITING (MAGIC EDIT v3.0.8)
+ * ========================================
+ *
+ * Uses InstructPix2Pix model for instruction-based editing.
+ * PERFECT FOR: Object removal, additions, and semantic edits.
+ *
+ * KEY ADVANTAGE vs FLUX Depth:
+ * - FLUX Depth LOCKS geometry (can't remove objects)
+ * - Pix2Pix UNDERSTANDS instructions ("Remove X", "Add Y")
+ * - Semantic inpainting: reconstructs background when removing objects
+ *
+ * IMPORTANT: Pass user prompt AS-IS (instruction format)
+ * - ✅ "Remove the chairs on the right"
+ * - ✅ "Add sunglasses"
+ * - ❌ Don't transform to description format
+ *
+ * @param prompt - User's edit instruction (e.g., "Remove the chairs")
+ * @param sourceImageBase64 - Source image to edit (base64 data URL)
+ * @param options - Edit options (image_guidance_scale, etc.)
+ * @returns Data URL of edited image or null on failure
+ */
+export async function callMagicEditPix2Pix(
+  prompt: string,
+  sourceImageBase64: string,
+  options?: {
+    imageGuidanceScale?: number; // 1.5 = sweet spot for editing (too high = no change, too low = too much change)
+    guidanceScale?: number; // 7.5 = how much to follow text instruction
+    numInferenceSteps?: number; // default 30
+  }
+): Promise<string | null> {
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
+
+  console.log(`[aiClient] 🎯 InstructPix2Pix Magic Edit starting...`);
+  console.log(`[aiClient] User instruction: "${prompt}"`);
+
+  // Configuration - Optimized for editing
+  const imageGuidanceScale = options?.imageGuidanceScale ?? 1.5; // Sweet spot for edits
+  const guidanceScale = options?.guidanceScale ?? 7.5; // Text instruction adherence
+  const numInferenceSteps = options?.numInferenceSteps ?? 30;
+
+  console.log(`[aiClient] Pix2Pix Config: image_guidance=${imageGuidanceScale}, text_guidance=${guidanceScale}, steps=${numInferenceSteps}`);
+
+  // Retry configuration
+  const MAX_RETRIES = 2;
+  let retryCount = 0;
+
+  while (retryCount <= MAX_RETRIES) {
+    try {
+      console.log(`[aiClient] Pix2Pix attempt ${retryCount + 1}/${MAX_RETRIES + 1}`);
+
+      // Clean base64 - ensure proper data URL format
+      const cleanBase64 = sourceImageBase64.includes('base64,')
+        ? sourceImageBase64
+        : `data:image/jpeg;base64,${sourceImageBase64}`;
+
+      // 🎯 IMPORTANT: Pass prompt AS-IS (instruction format)
+      // InstructPix2Pix expects instructions like "Remove X" or "Add Y"
+      // Do NOT transform to description format
+      console.log(`[aiClient] Pix2Pix Prompt (pass-through): "${prompt}"`);
+
+      // InstructPix2Pix model version
+      const PIX2PIX_VERSION = "30c1d0b916a6f8efce20493f5d61ee27491ab2a60437c13c588468b9810ec23f";
+
+      const input: Record<string, any> = {
+        image: cleanBase64,
+        prompt: prompt, // Pass instruction AS-IS
+        image_guidance_scale: imageGuidanceScale,
+        guidance_scale: guidanceScale,
+        num_inference_steps: numInferenceSteps,
+        num_outputs: 1,
+        scheduler: "K_EULER_ANCESTRAL" // Good balance quality/speed
+      };
+
+      console.log(`[aiClient] Pix2Pix Request:`, {
+        prompt: prompt,
+        image_guidance_scale: imageGuidanceScale,
+        guidance_scale: guidanceScale,
+        steps: numInferenceSteps,
+        image_length: cleanBase64.length
+      });
+
+      // Create prediction
+      const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json",
+          "Prefer": "wait" // Wait up to 60s for result
+        },
+        body: JSON.stringify({
+          version: PIX2PIX_VERSION,
+          input: input
+        })
+      });
+
+      // Handle rate limiting
+      if (createResponse.status === 429) {
+        const errorData = await createResponse.json();
+        const retryAfter = errorData.retry_after || 10;
+        console.warn(`[aiClient] Pix2Pix Rate limited. Waiting ${retryAfter}s...`);
+
+        if (retryCount < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
+          retryCount++;
+          continue;
+        } else {
+          throw new Error(`Pix2Pix Rate limit exceeded after ${MAX_RETRIES} retries`);
+        }
+      }
+
+      if (!createResponse.ok) {
+        const errorText = await createResponse.text();
+        console.error(`[aiClient] Pix2Pix API Error ${createResponse.status}:`, errorText);
+        throw new Error(`Pix2Pix API Error: ${createResponse.status}`);
+      }
+
+      // Parse response
+      const responseText = await createResponse.text();
+      console.log(`[aiClient] Pix2Pix Response preview:`, responseText.substring(0, 300));
+
+      // Extract URL and status from response
+      const extractData = (jsonText: string): { status: string; url: string | null; id?: string } => {
+        const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
+        const status = statusMatch ? statusMatch[1] : "unknown";
+
+        const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
+        const id = idMatch ? idMatch[1] : undefined;
+
+        // Try different output formats
+        let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        return { status, url: null, id };
+      };
+
+      const initialData = extractData(responseText);
+      const predictionId = initialData.id;
+      let currentStatus = initialData.status;
+      let imageUrl = initialData.url;
+
+      console.log(`[aiClient] Pix2Pix Initial: id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+
+      if (!predictionId) {
+        throw new Error("No prediction ID in Pix2Pix response");
+      }
+
+      // If URL available immediately (Prefer: wait worked)
+      if (imageUrl) {
+        console.log(`[aiClient] Pix2Pix Image ready immediately`);
+      } else {
+        // Poll for result - Pix2Pix can take ~44s on average
+        const maxAttempts = 60;
+        const pollInterval = 2000;
+        let attempts = 0;
+
+        while (!imageUrl && currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, pollInterval));
+          attempts++;
+
+          const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
+            headers: {
+              "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+              "Content-Type": "application/json"
+            }
+          });
+
+          if (!pollResponse.ok) {
+            console.error(`[aiClient] Pix2Pix Polling failed: ${pollResponse.status}`);
+            break;
+          }
+
+          const pollText = await pollResponse.text();
+          const extracted = extractData(pollText);
+
+          currentStatus = extracted.status;
+          imageUrl = extracted.url;
+
+          if (attempts % 5 === 0) {
+            console.log(`[aiClient] Pix2Pix Polling attempt ${attempts}: status=${currentStatus}`);
+          }
+        }
+      }
+
+      if (!imageUrl) {
+        console.error(`[aiClient] Pix2Pix No image URL after polling`);
+        throw new Error("Pix2Pix generation failed - no output URL");
+      }
+
+      console.log(`[aiClient] Pix2Pix Image URL: ${imageUrl.substring(0, 60)}...`);
+
+      // Download and convert to base64
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        throw new Error(`Failed to fetch Pix2Pix image: ${imageResponse.status}`);
+      }
+
+      const imageBlob = await imageResponse.arrayBuffer();
+      const bytes = new Uint8Array(imageBlob);
+
+      // Convert to base64 in chunks
+      let binary = '';
+      const chunkSize = 8192;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+        binary += String.fromCharCode(...chunk);
+      }
+      const imageBase64Result = btoa(binary);
+
+      console.log(`[aiClient] ✅ Pix2Pix Magic Edit complete (${imageBase64Result.length} chars)`);
+      console.log(`[aiClient] ✅ Instruction-based edit - semantic understanding applied`);
+
+      return `data:image/jpeg;base64,${imageBase64Result}`;
+
+    } catch (error: any) {
+      console.error("[aiClient] Pix2Pix Magic Edit failed:", error);
+
+      if (error.message?.includes("Rate limit") && retryCount < MAX_RETRIES) {
+        retryCount++;
+        continue;
+      }
+
+      return null;
+    }
+  }
+
+  console.error("[aiClient] Pix2Pix All retries exhausted");
+  return null;
+}
+

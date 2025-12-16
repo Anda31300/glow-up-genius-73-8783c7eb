@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.7 - Magic Edit (FLUX DEPTH ControlNet)
+**Version**: Golden Master v3.0.8 - Magic Edit (InstructPix2Pix Migration)
 **Date**: 2025-12-16
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -13,7 +13,7 @@
 
 - **Cerveau** (Gemini 2.0 Flash) → Analyse contextuelle + Génération de recettes stratégiques
 - **Mains** (Nano Banana img2img) → Exécution des transformations visuelles
-- **Magicien** (FLUX DEPTH ControlNet) → Éditions manuelles premium via Magic Edit (structure-preserving)
+- **Magicien** (InstructPix2Pix) → Éditions manuelles premium via Magic Edit (instruction-based semantic editing)
 - **Juge** (Gemini Flash) → Scoring post-génération + Validation qualité
 - **Visage** (Frontend React) → Affichage strict (Data Passthrough, zéro fallback)
 
@@ -1322,6 +1322,79 @@ const isPremium = !!subscription;
 - `_shared/aiClient.ts` - Nouvelle fonction `callFluxImageEdit()`
 - `src/components/VariantCarousel.tsx` - Intégration MagicEditButton
 - `src/components/EnhancementFlow.tsx` - Handler `handleMagicEditComplete()`
+
+---
+
+### 🔄 NEW v3.0.8 - Magic Edit Migration vers InstructPix2Pix
+
+**Date**: 2025-12-16
+
+**Problème résolu v3.0.7 → v3.0.8**:
+- FLUX DEPTH verrouille la géométrie via depth map
+- Impossible de SUPPRIMER des objets (ex: "Enlever les chaises")
+- Le depth map préserve la structure = les éléments supprimés laissent des artefacts
+
+**Solution**: Migration vers **InstructPix2Pix** (timothybrooks/instruct-pix2pix)
+
+#### 🔬 Principe de Fonctionnement
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ FLUX DEPTH (v3.0.7)            │ InstructPix2Pix (v3.0.8)   │
+├────────────────────────────────┼────────────────────────────┤
+│ Depth map → Géométrie LOCKED   │ Compréhension sémantique   │
+│ "Enlever X" → ❌ Artefacts     │ "Enlever X" → ✅ Reconstruit│
+│ "Ajouter X" → ✅ OK            │ "Ajouter X" → ✅ Naturel   │
+│ Identité: STRICTE              │ Identité: PRÉSERVÉE        │
+└────────────────────────────────┴────────────────────────────┘
+```
+
+**Avantage clé**: InstructPix2Pix comprend les INSTRUCTIONS en langage naturel:
+- ✅ "Remove the chairs" → Supprime et RECONSTRUIT l'arrière-plan
+- ✅ "Add sunglasses" → Ajoute naturellement
+- ✅ "Make it sunset" → Change l'éclairage
+
+#### 🎛️ Paramètres InstructPix2Pix
+
+| Paramètre | Valeur | Description |
+|-----------|--------|-------------|
+| `image` | Base64 | Image source à éditer |
+| `prompt` | User instruction | PASSÉ TEL QUEL (pas de transformation) |
+| `image_guidance_scale` | 1.5 | **SWEET SPOT** (trop haut = pas de changement, trop bas = trop de changement) |
+| `guidance_scale` | 7.5 | Adhérence à l'instruction textuelle |
+| `num_inference_steps` | 30 | Qualité de génération |
+| `scheduler` | K_EULER_ANCESTRAL | Scheduler optimal |
+
+#### 🚨 IMPORTANT: Pass-Through des Instructions
+
+Contrairement à FLUX.1 Dev (qui attend une description), InstructPix2Pix attend une **INSTRUCTION**:
+
+```
+❌ FLUX.1 Dev: "A photo of a person without chairs"
+✅ Pix2Pix:   "Remove the chairs"  ← PASS-THROUGH EXACT
+```
+
+Le prompt utilisateur est envoyé **TEL QUEL** sans préfixe ni transformation.
+
+#### 📁 Fichiers Modifiés v3.0.8
+
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/aiClient.ts` | Nouvelle fonction `callMagicEditPix2Pix()` (+100 lignes) |
+| `magic-edit/index.ts` | Import `callMagicEditPix2Pix` au lieu de `callFluxDepthEdit` |
+| `magic-edit/index.ts` | Paramètres: imageGuidanceScale=1.5, guidanceScale=7.5, steps=30 |
+| `magic-edit/index.ts` | Strategy metadata: source="instruct-pix2pix", editMode="instruction-based" |
+
+#### 🎯 Résultat Attendu v3.0.8
+
+| Opération | FLUX DEPTH (v3.0.7) | InstructPix2Pix (v3.0.8) |
+|-----------|---------------------|--------------------------|
+| "Enlever X" | ❌ Artefacts (depth locked) | ✅ Supprime + reconstruit |
+| "Ajouter X" | ✅ OK | ✅ Naturel |
+| "Changer couleur" | ✅ OK | ✅ OK |
+| Identité | ✅ Pixel-perfect | ✅ Bien préservée |
+
+**Version modèle**: `30c1d0b916a6f8efce20493f5d61ee27491ab2a60437c13c588468b9810ec23f`
 
 ---
 
