@@ -7,7 +7,7 @@
  * Input:
  * - sourceImageUrl: URL of the variant to edit
  * - prompt: User's edit instruction
- * - promptStrength: 0.4-0.8 (default 0.75)
+ * - promptStrength: 0.4-0.7 (default 0.65) - CAPPED for identity preservation
  * - historyId: For associating the result
  *
  * Output:
@@ -35,7 +35,7 @@ serve(async (req) => {
       sourceImageUrl,
       sourceImageBase64,
       prompt,
-      promptStrength = 0.75,
+      promptStrength = 0.65,
       historyId
     } = body;
 
@@ -54,8 +54,8 @@ serve(async (req) => {
       );
     }
 
-    // Validate promptStrength
-    const strength = Math.max(0.3, Math.min(0.9, Number(promptStrength) || 0.75));
+    // Validate promptStrength - HARD CAP at 0.70 for identity preservation
+    const strength = Math.max(0.3, Math.min(0.70, Number(promptStrength) || 0.65));
 
     // Initialize Supabase
     const authHeader = req.headers.get('authorization');

@@ -1129,10 +1129,13 @@ export async function callFluxImageEdit(
   console.log(`[aiClient] FLUX.1 Magic Edit starting...`);
   console.log(`[aiClient] Prompt: "${prompt.substring(0, 100)}..."`);
 
-  // Configuration
-  const promptStrength = options?.promptStrength ?? 0.75;
+  // Configuration - CAPPED at 0.70 max for identity preservation
+  const rawStrength = options?.promptStrength ?? 0.65;
+  const promptStrength = Math.min(0.70, Math.max(0.30, rawStrength)); // Hard cap: 0.30-0.70
   const numInferenceSteps = options?.numInferenceSteps ?? 28;
   const guidanceScale = options?.guidanceScale ?? 3.0;
+
+  console.log(`[aiClient] FLUX.1 Strength: requested=${rawStrength}, capped=${promptStrength}`);
 
   // Retry configuration
   const MAX_RETRIES = 2;
@@ -1147,13 +1150,38 @@ export async function callFluxImageEdit(
         ? sourceImageBase64
         : `data:image/jpeg;base64,${sourceImageBase64}`;
 
-      // Enhance prompt for better results
-      const enhancedPrompt = `${prompt}. High quality, photorealistic, 8k, highly detailed.`;
+      // 🛡️ BIOMETRIC IDENTITY PRESERVATION (Scientific Vocabulary from v3.0.5)
+      // Uses osteological, ocular and dermatological anchors for maximum fidelity
+      const enhancedPrompt = `${prompt}, photorealistic, 8k, preserve facial identity, preserve original lighting, ` +
+        `BIOMETRIC FIDELITY: maintain exact craniofacial structure, preserve zygomatic arch width, ` +
+        `preserve mandibular shape and jawline, keep nasal bridge unchanged, ` +
+        `maintain interpupillary distance (IPD), preserve canthal tilt, same person, ` +
+        `preserve melanin patterns (moles, freckles, birthmarks), keep skin texture`;
+
+      // 🚫 ANTI-MORPHING NEGATIVE PROMPTS (Complete biometric shield from v3.0.5)
+      const negativePrompt = [
+        // Base anti-style
+        "cartoon, anime, illustration, 3d render, CGI, digital art",
+        // Identity change prevention
+        "changing face, new person, different person, altered identity",
+        // Anti-cosmetic surgery appearance
+        "nose job, rhinoplasty look, jaw reshaping, chin implant look, eye surgery look, blepharoplasty",
+        // Anti-cranial deformation
+        "phenotype alteration, cranial distortion, facial feature refinement, skull shape change",
+        // Anti-artificial beautification
+        "plastic skin, airbrushed skin, porcelain doll face, uncanny valley, wax figure, mannequin face, smoothed out features",
+        // Biometric protection
+        "changed eye spacing, altered eye shape, modified eye angle, different eye color, enlarged eyes, anime eyes",
+        // Ethnic protection
+        "westernized features, ethnic feature alteration, race change, lightened skin, darkened skin",
+        // Dermatological preservation
+        "removed moles, removed freckles, removed birthmarks, destroyed skin texture"
+      ].join(", ");
 
       // FLUX.1 Dev model version (img2img capable)
       const FLUX_DEV_VERSION = "39ed52f2a78e934b3ba6e2a89f5b1c712de7dfea535525255b1aa35c5565e08b";
 
-      const input = {
+      const input: Record<string, any> = {
         prompt: enhancedPrompt,
         image: cleanBase64,
         prompt_strength: promptStrength,
@@ -1165,6 +1193,12 @@ export async function callFluxImageEdit(
         disable_safety_checker: false,
         go_fast: true // Use faster inference
       };
+
+      // Add negative prompt if supported by the model
+      // FLUX.1 Dev supports negative_prompt parameter
+      input.negative_prompt = negativePrompt;
+
+      console.log(`[aiClient] FLUX.1 Identity Shield: negative_prompt applied`);
 
       console.log(`[aiClient] FLUX.1 Config:`, {
         promptStrength,

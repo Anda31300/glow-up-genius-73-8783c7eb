@@ -1141,11 +1141,38 @@ EnhancementFlow.handleMagicEditComplete()
 
 | Paramètre | Valeur | Description |
 |-----------|--------|-------------|
-| `prompt_strength` | 0.4-0.85 | Force du changement (défaut: 0.75) |
+| `prompt_strength` | 0.4-0.70 | Force du changement (défaut: 0.65) - **CAPPÉ à 0.70 max pour préservation identité** |
 | `num_inference_steps` | 28 | Qualité de génération |
 | `guidance` | 3.0 | Guidance scale (FLUX optimisé à ~3) |
 | `output_format` | jpg | Format de sortie |
 | `go_fast` | true | Mode rapide activé |
+
+#### 🛡️ Biometric Identity Shield (Magic Edit v3.0.6.1)
+
+**Fix appliqué le 2025-12-16** pour corriger les problèmes de perte d'identité et style cartoon.
+
+**Prompt augmenté (positif)**:
+```
+{user_prompt}, photorealistic, 8k, preserve facial identity, preserve original lighting,
+BIOMETRIC FIDELITY: maintain exact craniofacial structure, preserve zygomatic arch width,
+preserve mandibular shape and jawline, keep nasal bridge unchanged,
+maintain interpupillary distance (IPD), preserve canthal tilt, same person,
+preserve melanin patterns (moles, freckles, birthmarks), keep skin texture
+```
+
+**Negative prompts injectés**:
+```
+cartoon, anime, illustration, 3d render, CGI, digital art,
+changing face, new person, different person, altered identity,
+nose job, rhinoplasty look, jaw reshaping, chin implant look, eye surgery look, blepharoplasty,
+phenotype alteration, cranial distortion, facial feature refinement, skull shape change,
+plastic skin, airbrushed skin, porcelain doll face, uncanny valley, wax figure, mannequin face,
+changed eye spacing, altered eye shape, modified eye angle, different eye color, enlarged eyes,
+westernized features, ethnic feature alteration, race change, lightened skin, darkened skin,
+removed moles, removed freckles, removed birthmarks, destroyed skin texture
+```
+
+**UI Fix**: Bouton Magic Edit déplacé de l'overlay image vers position sous la description stratégie, avant bouton "Sélectionner".
 
 #### 🔒 Sécurité & Accès
 

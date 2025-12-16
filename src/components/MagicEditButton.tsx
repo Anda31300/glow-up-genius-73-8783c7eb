@@ -35,7 +35,7 @@ export const MagicEditButton = ({
   const { isAdmin, isPremium } = useCredits();
   const [isOpen, setIsOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
-  const [strength, setStrength] = useState([0.75]);
+  const [strength, setStrength] = useState([0.65]);
   const [isLoading, setIsLoading] = useState(false);
 
   const hasAccess = isAdmin || isPremium;
@@ -57,7 +57,13 @@ export const MagicEditButton = ({
     );
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (e?: React.MouseEvent | React.KeyboardEvent) => {
+    // Prevent any form submission or navigation
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
     if (!prompt.trim()) {
       toast.error(
         language === 'fr'
@@ -118,7 +124,7 @@ export const MagicEditButton = ({
 
       // Reset and close
       setPrompt("");
-      setStrength([0.75]);
+      setStrength([0.65]);
       setIsOpen(false);
 
     } catch (error: any) {
@@ -214,7 +220,7 @@ export const MagicEditButton = ({
             <Slider
               id="edit-strength"
               min={0.4}
-              max={0.85}
+              max={0.70}
               step={0.05}
               value={strength}
               onValueChange={setStrength}

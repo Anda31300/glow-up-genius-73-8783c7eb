@@ -171,17 +171,11 @@ export const VariantCarousel = ({
                     className="w-full aspect-square object-cover rounded-lg border-2 border-border hover:border-primary transition-colors"
                   />
 
-                  {/* Actions: Zoom + Magic Edit */}
-                  <div className="absolute top-2 left-2 flex gap-1.5">
+                  {/* Action: Zoom only */}
+                  <div className="absolute top-2 left-2">
                     <ImageViewer
                       src={variant.url}
                       alt={`Variant ${idx + 1}`}
-                    />
-                    <MagicEditButton
-                      variantUrl={variant.url}
-                      variantIndex={idx}
-                      historyId={historyId}
-                      onEditComplete={onMagicEditComplete}
                     />
                   </div>
 
@@ -233,6 +227,14 @@ export const VariantCarousel = ({
                     />
                   );
                 })()}
+
+                {/* Magic Edit - sous la description, avant Sélectionner */}
+                <MagicEditButton
+                  variantUrl={variant.url}
+                  variantIndex={idx}
+                  historyId={historyId}
+                  onEditComplete={onMagicEditComplete}
+                />
 
                 {/* Bouton sélectionner */}
                 <Button
