@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.9 - Magic Edit Rollback (Feature Disabled)
+**Version**: Golden Master v3.0.10 - Fix Derivative Background Generation
 **Date**: 2025-12-16
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -1434,6 +1434,56 @@ Le prompt utilisateur est envoyé **TEL QUEL** sans préfixe ni transformation.
 
 - Feature peut être réimplémentée ultérieurement avec une meilleure approche
 - L'UI des variantes est redevenue propre avec la loupe correctement positionnée
+
+---
+
+### 🔧 v3.0.10 - Fix Derivative Background Generation (Critical Bug)
+
+**Date**: 2025-12-16
+
+**Problème identifié**:
+- Les dérivés comme LinkedIn ne généraient plus les arrière-plans appropriés (ex: "office background")
+- Les transformations de fond contextuelles ne fonctionnaient plus depuis plusieurs versions
+
+**Cause racine**:
+- Dans `contextualDerivatives.ts`, fonction `generateProfessionalPrompt()` ligne 612
+- La variable `canTransformBackground` était **JAMAIS DÉFINIE** (undefined)
+- `if (undefined)` = `false` → Le bloc de transformation du fond (lignes 613-624) était **CODE MORT**
+
+**Bug Code**:
+```typescript
+// AVANT (BUG - variable undefined)
+function generateProfessionalPrompt(...) {
+  // canTransformBackground n'est défini NULLE PART!
+  if (canTransformBackground) {  // Toujours false car undefined
+    return `Transform to premium PROFESSIONAL setting...`;
+  }
+}
+```
+
+**Fix appliqué**:
+```typescript
+// APRÈS (v3.0.10 FIX)
+function generateProfessionalPrompt(...) {
+  // v3.0.6 FIX: This function is ONLY called from Creative mode
+  // Background transformation is ALWAYS authorized
+  const canTransformBackground = true;
+
+  if (canTransformBackground) {  // Maintenant fonctionne!
+    return `Transform to premium PROFESSIONAL setting...`;
+  }
+}
+```
+
+**Impact**:
+- LinkedIn/Professional: Génère maintenant "modern coworking space", "executive library", "glass conference room", "corner office with city view"
+- Autres dérivés: Non affectés (utilisent des patterns différents)
+
+#### 📋 Leçons Apprises
+
+1. **Code Review**: Toujours vérifier que les variables sont définies avant utilisation
+2. **Testing**: Les tests d'intégration auraient dû capturer cette régression
+3. **Logs**: Ajouter des logs pour tracer le flux des dérivés en production
 
 ---
 

@@ -566,6 +566,10 @@ function generateProfessionalPrompt(intensityMode: string, context: ImageContext
   const focusOnBody = framingType === 'full-body' || framingType === 'upper-body';
   const focusOnFaceOnly = framingType === 'face-only';
 
+  // 🔧 v3.0.6 FIX: This function is ONLY called from Creative mode
+  // Background transformation is ALWAYS authorized (was undefined, causing dead code)
+  const canTransformBackground = true;
+
   // 😊 FACE ONLY: Face + Background OK, preserve body
   if (focusOnFaceOnly) {
     if (intensityMode === 'intense') {
