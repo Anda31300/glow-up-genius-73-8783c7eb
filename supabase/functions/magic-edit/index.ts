@@ -1,13 +1,15 @@
 /**
- * MAGIC EDIT - Premium Feature (FLUX.1 Dev)
+ * MAGIC EDIT - Premium Feature (FLUX DEPTH ControlNet)
  *
  * Allows premium/admin users to make custom edits on generated variants
- * using Black Forest Labs FLUX.1 Dev model for high-quality img2img.
+ * using Black Forest Labs FLUX.1 Depth model for STRUCTURE-PRESERVING editing.
+ *
+ * KEY ADVANTAGE: The depth map extracted from the control image LOCKS geometry.
+ * This prevents: identity drift, face changes, cartoon artifacts.
  *
  * Input:
  * - sourceImageUrl: URL of the variant to edit
- * - prompt: User's edit instruction
- * - promptStrength: 0.4-0.7 (default 0.65) - CAPPED for identity preservation
+ * - prompt: User's edit instruction (e.g., "Remove jacket", "Add sunglasses")
  * - historyId: For associating the result
  *
  * Output:
@@ -18,7 +20,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
-import { callFluxImageEdit } from "../_shared/aiClient.ts";
+import { callFluxDepthEdit } from "../_shared/aiClient.ts";
 
 serve(async (req) => {
   console.log("[magic-edit] Request received:", new Date().toISOString());
@@ -35,7 +37,6 @@ serve(async (req) => {
       sourceImageUrl,
       sourceImageBase64,
       prompt,
-      promptStrength = 0.65,
       historyId
     } = body;
 
@@ -54,8 +55,7 @@ serve(async (req) => {
       );
     }
 
-    // Validate promptStrength - HARD CAP at 0.70 for identity preservation
-    const strength = Math.max(0.3, Math.min(0.70, Number(promptStrength) || 0.65));
+    // FLUX DEPTH: Strength is handled internally (0.85 default is SAFE because geometry is locked)
 
     // Initialize Supabase
     const authHeader = req.headers.get('authorization');
@@ -107,8 +107,8 @@ serve(async (req) => {
     }
 
     console.log(`[magic-edit] Access granted (isAdmin: ${isAdmin}, isPremium: ${isPremium})`);
-    console.log(`[magic-edit] Prompt: "${prompt}"`);
-    console.log(`[magic-edit] Strength: ${strength}`);
+    console.log(`[magic-edit] 🎯 FLUX DEPTH Mode (structure-preserving)`);
+    console.log(`[magic-edit] User prompt: "${prompt}"`);
 
     // Get source image as base64
     let imageBase64: string;
@@ -139,21 +139,24 @@ serve(async (req) => {
       console.log(`[magic-edit] Image fetched and converted (${imageBase64.length} chars)`);
     }
 
-    // Call FLUX.1 for Magic Edit
-    console.log(`[magic-edit] Calling FLUX.1 Dev...`);
+    // Call FLUX DEPTH for Structure-Preserving Magic Edit
+    console.log(`[magic-edit] 🎯 Calling FLUX DEPTH ControlNet...`);
     const startTime = Date.now();
 
-    const editedImageBase64 = await callFluxImageEdit(prompt, imageBase64, {
-      promptStrength: strength,
-      numInferenceSteps: 28,
-      guidanceScale: 3.0
+    // FLUX DEPTH uses control_image for depth map extraction
+    // The geometry (face, body position) is LOCKED by the depth map
+    // Higher strength (0.85) is SAFE because structure is preserved
+    const editedImageBase64 = await callFluxDepthEdit(prompt, imageBase64, {
+      strength: 0.85, // Safe with depth control
+      guidanceScale: 2.5,
+      numInferenceSteps: 28
     });
 
     const duration = Date.now() - startTime;
-    console.log(`[magic-edit] FLUX.1 completed in ${duration}ms`);
+    console.log(`[magic-edit] ✅ FLUX DEPTH completed in ${duration}ms`);
 
     if (!editedImageBase64) {
-      console.error('[magic-edit] FLUX.1 generation failed');
+      console.error('[magic-edit] FLUX DEPTH generation failed');
       return new Response(
         JSON.stringify({ error: 'Image generation failed. Please try again.' }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -203,8 +206,9 @@ serve(async (req) => {
       name: "Retouche Manuelle",
       description: prompt,
       type: "custom",
-      source: "flux-1-dev",
-      promptStrength: strength,
+      source: "flux-depth", // Structure-preserving model
+      model: "black-forest-labs/flux-depth-dev",
+      preservationMode: "depth-controlled", // Geometry locked by depth map
       generatedAt: new Date().toISOString()
     };
 

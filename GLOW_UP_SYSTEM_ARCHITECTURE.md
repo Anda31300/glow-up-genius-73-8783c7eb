@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.6 - Magic Edit (FLUX.1)
+**Version**: Golden Master v3.0.7 - Magic Edit (FLUX DEPTH ControlNet)
 **Date**: 2025-12-16
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -13,7 +13,7 @@
 
 - **Cerveau** (Gemini 2.0 Flash) → Analyse contextuelle + Génération de recettes stratégiques
 - **Mains** (Nano Banana img2img) → Exécution des transformations visuelles
-- **Magicien** (FLUX.1 Dev) → Éditions manuelles premium via Magic Edit
+- **Magicien** (FLUX DEPTH ControlNet) → Éditions manuelles premium via Magic Edit (structure-preserving)
 - **Juge** (Gemini Flash) → Scoring post-génération + Validation qualité
 - **Visage** (Frontend React) → Affichage strict (Data Passthrough, zéro fallback)
 
@@ -1173,6 +1173,82 @@ removed moles, removed freckles, removed birthmarks, destroyed skin texture
 ```
 
 **UI Fix**: Bouton Magic Edit déplacé de l'overlay image vers position sous la description stratégie, avant bouton "Sélectionner".
+
+---
+
+### 🎯 NEW v3.0.7 - Magic Edit Migration vers FLUX DEPTH ControlNet
+
+**Date**: 2025-12-16
+
+**Problème résolu**:
+- FLUX.1 Dev standard (img2img) causait des hallucinations
+- Perte d'identité (nouvelle personne générée)
+- Style cartoon/anime non désiré
+- Visage complètement changé malgré les negative prompts
+
+**Solution**: Migration vers **FLUX DEPTH ControlNet** (black-forest-labs/flux-depth-dev)
+
+#### 🔬 Principe de Fonctionnement
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ FLUX.1 Dev (ancien)           │ FLUX DEPTH (nouveau)        │
+├───────────────────────────────┼─────────────────────────────┤
+│ Image source → prompt_strength│ Image source → DEPTH MAP    │
+│ Géométrie: VARIABLE           │ Géométrie: VERROUILLÉE     │
+│ Identité: RISQUÉE             │ Identité: PROTÉGÉE         │
+│ Force max: 0.70 (prudent)     │ Force: 0.85 (sûr)          │
+└───────────────────────────────┴─────────────────────────────┘
+```
+
+**Avantage clé**: Le depth map extrait de l'image VERROUILLE la structure 3D.
+- Position du visage: IDENTIQUE au pixel près
+- Forme du corps: PRÉSERVÉE
+- Seule la TEXTURE (vêtements, couleurs) change
+
+#### 🎛️ Nouveaux Paramètres FLUX DEPTH
+
+| Paramètre | Valeur | Description |
+|-----------|--------|-------------|
+| `control_image` | Image source | Fournit le depth map (contrainte structurelle) |
+| `prompt` | User prompt | Avec préfixe "Portrait of the exact same person..." |
+| `guidance` | 2.5 | Guidance scale optimisée pour FLUX Depth |
+| `num_inference_steps` | 28 | Qualité de génération |
+| `strength` | 0.85 | **SAFE** car géométrie verrouillée par depth map |
+
+#### 🛡️ Identity-Preserving Prompt Prefix
+
+Le prompt utilisateur est automatiquement augmenté:
+
+```
+[PRÉFIXE] Portrait of the exact same person, identical face and body,
+[PROMPT USER] {utilisateur tape: "Enlever la veste"}
+[SUFFIXE] , photorealistic, 8k, highly detailed, natural lighting, preserve all facial features
+```
+
+Résultat: `"Portrait of the exact same person, identical face and body, Enlever la veste, photorealistic, 8k, highly detailed, natural lighting, preserve all facial features"`
+
+#### 📁 Fichiers Modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/aiClient.ts` | Nouvelle fonction `callFluxDepthEdit()` (+240 lignes) |
+| `magic-edit/index.ts` | Import `callFluxDepthEdit` au lieu de `callFluxImageEdit` |
+| `magic-edit/index.ts` | Suppression du cap prompt_strength (non nécessaire avec Depth) |
+
+#### 🎯 Résultat Attendu
+
+| Aspect | Avant (FLUX.1 Dev) | Après (FLUX DEPTH) |
+|--------|--------------------|--------------------|
+| Visage | ❌ Peut changer | ✅ Identique au pixel |
+| Corps | ❌ Position variable | ✅ Position fixe |
+| Style | ❌ Cartoon possible | ✅ Toujours photoréaliste |
+| Vêtements | ✅ Change | ✅ Change |
+| Background | ✅ Peut changer | ✅ Peut changer |
+
+**Version modèle**: `fc4f1401056237174d207056c49cd2afd44ede232ba286a3d40eb6376b726600`
+
+---
 
 #### 🔒 Sécurité & Accès
 

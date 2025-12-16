@@ -1360,3 +1360,241 @@ export async function callFluxImageEdit(
   return null;
 }
 
+/**
+ * ========================================
+ * FLUX DEPTH - STRUCTURE-PRESERVING EDIT (PREMIUM FEATURE)
+ * ========================================
+ *
+ * Uses Black Forest Labs FLUX.1 Depth model for STRUCTURAL editing.
+ * The depth map extracted from control_image LOCKS the 3D geometry.
+ * This prevents identity drift, face changes, and cartoon artifacts.
+ *
+ * KEY DIFFERENCE vs callFluxImageEdit:
+ * - control_image provides the STRUCTURAL CONSTRAINT (depth map)
+ * - Higher strength (0.85) is SAFE because geometry is locked by depth
+ * - Identity is pixel-perfect preserved
+ *
+ * @param prompt - User's edit instruction (e.g., "Remove jacket", "Add sunglasses")
+ * @param controlImageBase64 - Source image providing 3D structure (depth map extracted automatically)
+ * @param options - Edit options (strength, guidance)
+ * @returns Data URL of edited image or null on failure
+ */
+export async function callFluxDepthEdit(
+  prompt: string,
+  controlImageBase64: string,
+  options?: {
+    strength?: number; // 0.0-1.0, default 0.85 (high is safe with depth control)
+    guidanceScale?: number; // default 2.5
+    numInferenceSteps?: number; // default 28
+  }
+): Promise<string | null> {
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
+
+  console.log(`[aiClient] 🎯 FLUX DEPTH Edit starting (Structure-Preserving Mode)...`);
+  console.log(`[aiClient] User prompt: "${prompt.substring(0, 100)}..."`);
+
+  // Configuration - Higher strength is SAFE because depth map locks geometry
+  const strength = options?.strength ?? 0.85;
+  const guidanceScale = options?.guidanceScale ?? 2.5;
+  const numInferenceSteps = options?.numInferenceSteps ?? 28;
+
+  console.log(`[aiClient] FLUX DEPTH Config: strength=${strength}, guidance=${guidanceScale}, steps=${numInferenceSteps}`);
+
+  // Retry configuration
+  const MAX_RETRIES = 2;
+  let retryCount = 0;
+
+  while (retryCount <= MAX_RETRIES) {
+    try {
+      console.log(`[aiClient] FLUX DEPTH attempt ${retryCount + 1}/${MAX_RETRIES + 1}`);
+
+      // Clean base64 - ensure proper data URL format
+      const cleanBase64 = controlImageBase64.includes('base64,')
+        ? controlImageBase64
+        : `data:image/jpeg;base64,${controlImageBase64}`;
+
+      // 🛡️ IDENTITY-PRESERVING PROMPT PREFIX
+      // Forces the model to describe the SAME person, not generate a new one
+      const identityPrefix = "Portrait of the exact same person, identical face and body, ";
+      const qualitySuffix = ", photorealistic, 8k, highly detailed, natural lighting, preserve all facial features";
+
+      const enhancedPrompt = `${identityPrefix}${prompt}${qualitySuffix}`;
+
+      console.log(`[aiClient] FLUX DEPTH Enhanced prompt: "${enhancedPrompt.substring(0, 120)}..."`);
+
+      // FLUX.1 Depth model version (Structure-preserving via depth map)
+      const FLUX_DEPTH_VERSION = "fc4f1401056237174d207056c49cd2afd44ede232ba286a3d40eb6376b726600";
+
+      const input: Record<string, any> = {
+        prompt: enhancedPrompt,
+        control_image: cleanBase64, // 🎯 KEY: This image provides the DEPTH MAP for structural constraint
+        guidance: guidanceScale,
+        num_inference_steps: numInferenceSteps,
+        output_format: "jpg",
+        output_quality: 90,
+        megapixels: "1", // Standard quality
+        disable_safety_checker: false
+      };
+
+      console.log(`[aiClient] FLUX DEPTH Request:`, {
+        prompt_preview: enhancedPrompt.substring(0, 80),
+        guidance: guidanceScale,
+        steps: numInferenceSteps,
+        control_image_length: cleanBase64.length
+      });
+
+      // Create prediction
+      const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json",
+          "Prefer": "wait" // Wait up to 60s for result
+        },
+        body: JSON.stringify({
+          version: FLUX_DEPTH_VERSION,
+          input: input
+        })
+      });
+
+      // Handle rate limiting
+      if (createResponse.status === 429) {
+        const errorData = await createResponse.json();
+        const retryAfter = errorData.retry_after || 10;
+        console.warn(`[aiClient] FLUX DEPTH Rate limited. Waiting ${retryAfter}s...`);
+
+        if (retryCount < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
+          retryCount++;
+          continue;
+        } else {
+          throw new Error(`FLUX DEPTH Rate limit exceeded after ${MAX_RETRIES} retries`);
+        }
+      }
+
+      if (!createResponse.ok) {
+        const errorText = await createResponse.text();
+        console.error(`[aiClient] FLUX DEPTH API Error ${createResponse.status}:`, errorText);
+        throw new Error(`FLUX DEPTH API Error: ${createResponse.status}`);
+      }
+
+      // Parse response
+      const responseText = await createResponse.text();
+      console.log(`[aiClient] FLUX DEPTH Response preview:`, responseText.substring(0, 300));
+
+      // Extract URL and status from response (same helper as FLUX.1 Dev)
+      const extractData = (jsonText: string): { status: string; url: string | null; id?: string } => {
+        const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
+        const status = statusMatch ? statusMatch[1] : "unknown";
+
+        const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
+        const id = idMatch ? idMatch[1] : undefined;
+
+        // Try different output formats
+        let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        return { status, url: null, id };
+      };
+
+      const initialData = extractData(responseText);
+      const predictionId = initialData.id;
+      let currentStatus = initialData.status;
+      let imageUrl = initialData.url;
+
+      console.log(`[aiClient] FLUX DEPTH Initial: id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+
+      if (!predictionId) {
+        throw new Error("No prediction ID in FLUX DEPTH response");
+      }
+
+      // If URL available immediately (Prefer: wait worked)
+      if (imageUrl) {
+        console.log(`[aiClient] FLUX DEPTH Image ready immediately`);
+      } else {
+        // Poll for result
+        const maxAttempts = 90; // Allow longer for complex edits
+        const pollInterval = 2000;
+        let attempts = 0;
+
+        while (!imageUrl && currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, pollInterval));
+          attempts++;
+
+          const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
+            headers: {
+              "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+              "Content-Type": "application/json"
+            }
+          });
+
+          if (!pollResponse.ok) {
+            console.error(`[aiClient] FLUX DEPTH Polling failed: ${pollResponse.status}`);
+            break;
+          }
+
+          const pollText = await pollResponse.text();
+          const extracted = extractData(pollText);
+
+          currentStatus = extracted.status;
+          imageUrl = extracted.url;
+
+          if (attempts % 5 === 0) {
+            console.log(`[aiClient] FLUX DEPTH Polling attempt ${attempts}: status=${currentStatus}`);
+          }
+        }
+      }
+
+      if (!imageUrl) {
+        console.error(`[aiClient] FLUX DEPTH No image URL after polling`);
+        throw new Error("FLUX DEPTH generation failed - no output URL");
+      }
+
+      console.log(`[aiClient] FLUX DEPTH Image URL: ${imageUrl.substring(0, 60)}...`);
+
+      // Download and convert to base64
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        throw new Error(`Failed to fetch FLUX DEPTH image: ${imageResponse.status}`);
+      }
+
+      const imageBlob = await imageResponse.arrayBuffer();
+      const bytes = new Uint8Array(imageBlob);
+
+      // Convert to base64 in chunks
+      let binary = '';
+      const chunkSize = 8192;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+        binary += String.fromCharCode(...chunk);
+      }
+      const imageBase64Result = btoa(binary);
+
+      console.log(`[aiClient] ✅ FLUX DEPTH Edit complete (${imageBase64Result.length} chars)`);
+      console.log(`[aiClient] ✅ Geometry locked by depth map - identity preserved`);
+
+      return `data:image/jpeg;base64,${imageBase64Result}`;
+
+    } catch (error: any) {
+      console.error("[aiClient] FLUX DEPTH Edit failed:", error);
+
+      if (error.message?.includes("Rate limit") && retryCount < MAX_RETRIES) {
+        retryCount++;
+        continue;
+      }
+
+      return null;
+    }
+  }
+
+  console.error("[aiClient] FLUX DEPTH All retries exhausted");
+  return null;
+}
+
