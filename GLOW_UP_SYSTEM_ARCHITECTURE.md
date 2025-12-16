@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.8 - Magic Edit (InstructPix2Pix Migration)
+**Version**: Golden Master v3.0.9 - Magic Edit Rollback (Feature Disabled)
 **Date**: 2025-12-16
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -13,7 +13,7 @@
 
 - **Cerveau** (Gemini 2.0 Flash) → Analyse contextuelle + Génération de recettes stratégiques
 - **Mains** (Nano Banana img2img) → Exécution des transformations visuelles
-- **Magicien** (InstructPix2Pix) → Éditions manuelles premium via Magic Edit (instruction-based semantic editing)
+- **Magicien** (DÉSACTIVÉ v3.0.9) → Feature Magic Edit retirée (dysfonctionnements UI/Backend)
 - **Juge** (Gemini Flash) → Scoring post-génération + Validation qualité
 - **Visage** (Frontend React) → Affichage strict (Data Passthrough, zéro fallback)
 
@@ -1395,6 +1395,34 @@ Le prompt utilisateur est envoyé **TEL QUEL** sans préfixe ni transformation.
 | Identité | ✅ Pixel-perfect | ✅ Bien préservée |
 
 **Version modèle**: `30c1d0b916a6f8efce20493f5d61ee27491ab2a60437c13c588468b9810ec23f`
+
+---
+
+### ⛔ v3.0.9 - Magic Edit Rollback (Feature Disabled)
+
+**Date**: 2025-12-16
+
+**Problème identifié**:
+- La fonctionnalité Magic Edit ne fonctionnait pas correctement en production
+- Perturbation de l'UI: les petites loupes des variantes associées étaient déplacées
+- Multiples tentatives de correction (FLUX.1 Dev → FLUX Depth → InstructPix2Pix) sans succès
+
+**Décision**: Rollback complet de la feature Magic Edit côté backend
+
+#### 🗑️ Éléments Supprimés
+
+| Élément | Description |
+|---------|-------------|
+| `supabase/functions/magic-edit/` | Edge function entière supprimée |
+| `callFluxImageEdit()` | Fonction aiClient.ts supprimée |
+| `callFluxDepthEdit()` | Fonction aiClient.ts supprimée |
+| `callMagicEditPix2Pix()` | Fonction aiClient.ts supprimée |
+
+#### 📝 Notes
+
+- Les composants frontend (MagicEditButton, intégration VariantCarousel) peuvent être conservés mais seront inactifs
+- La feature pourra être réimplémentée ultérieurement avec une meilleure approche
+- L'UI des variantes devrait retrouver son comportement normal
 
 ---
 
