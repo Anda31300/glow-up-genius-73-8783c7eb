@@ -1101,3 +1101,228 @@ export async function callNanoBananaImageGeneration(
   return null;
 }
 
+/**
+ * ========================================
+ * FLUX.1 DEV - MAGIC EDIT (PREMIUM FEATURE)
+ * ========================================
+ *
+ * Uses Black Forest Labs FLUX.1 Dev model for high-quality image editing.
+ * Premium/Admin only feature for custom edits on generated variants.
+ *
+ * @param prompt - User's edit instruction (e.g., "Add sunglasses", "Change background to beach")
+ * @param sourceImageBase64 - Source image to edit (base64 data URL)
+ * @param options - Edit options (strength, reference image)
+ * @returns Data URL of edited image or null on failure
+ */
+export async function callFluxImageEdit(
+  prompt: string,
+  sourceImageBase64: string,
+  options?: {
+    promptStrength?: number; // 0.0-1.0, default 0.75
+    numInferenceSteps?: number; // default 28
+    guidanceScale?: number; // default 3.0
+  }
+): Promise<string | null> {
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
+
+  console.log(`[aiClient] FLUX.1 Magic Edit starting...`);
+  console.log(`[aiClient] Prompt: "${prompt.substring(0, 100)}..."`);
+
+  // Configuration
+  const promptStrength = options?.promptStrength ?? 0.75;
+  const numInferenceSteps = options?.numInferenceSteps ?? 28;
+  const guidanceScale = options?.guidanceScale ?? 3.0;
+
+  // Retry configuration
+  const MAX_RETRIES = 2;
+  let retryCount = 0;
+
+  while (retryCount <= MAX_RETRIES) {
+    try {
+      console.log(`[aiClient] FLUX.1 attempt ${retryCount + 1}/${MAX_RETRIES + 1}`);
+
+      // Clean base64 - ensure proper data URL format
+      const cleanBase64 = sourceImageBase64.includes('base64,')
+        ? sourceImageBase64
+        : `data:image/jpeg;base64,${sourceImageBase64}`;
+
+      // Enhance prompt for better results
+      const enhancedPrompt = `${prompt}. High quality, photorealistic, 8k, highly detailed.`;
+
+      // FLUX.1 Dev model version (img2img capable)
+      const FLUX_DEV_VERSION = "39ed52f2a78e934b3ba6e2a89f5b1c712de7dfea535525255b1aa35c5565e08b";
+
+      const input = {
+        prompt: enhancedPrompt,
+        image: cleanBase64,
+        prompt_strength: promptStrength,
+        num_inference_steps: numInferenceSteps,
+        guidance: guidanceScale,
+        output_format: "jpg",
+        output_quality: 90,
+        // Safety settings
+        disable_safety_checker: false,
+        go_fast: true // Use faster inference
+      };
+
+      console.log(`[aiClient] FLUX.1 Config:`, {
+        promptStrength,
+        numInferenceSteps,
+        guidanceScale,
+        promptPreview: enhancedPrompt.substring(0, 80)
+      });
+
+      // Create prediction
+      const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json",
+          "Prefer": "wait" // Wait up to 60s for result
+        },
+        body: JSON.stringify({
+          version: FLUX_DEV_VERSION,
+          input: input
+        })
+      });
+
+      // Handle rate limiting
+      if (createResponse.status === 429) {
+        const errorData = await createResponse.json();
+        const retryAfter = errorData.retry_after || 10;
+        console.warn(`[aiClient] FLUX.1 Rate limited. Waiting ${retryAfter}s...`);
+
+        if (retryCount < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
+          retryCount++;
+          continue;
+        } else {
+          throw new Error(`FLUX.1 Rate limit exceeded after ${MAX_RETRIES} retries`);
+        }
+      }
+
+      if (!createResponse.ok) {
+        const errorText = await createResponse.text();
+        console.error(`[aiClient] FLUX.1 API Error ${createResponse.status}:`, errorText);
+        throw new Error(`FLUX.1 API Error: ${createResponse.status}`);
+      }
+
+      // Parse response
+      const responseText = await createResponse.text();
+      console.log(`[aiClient] FLUX.1 Response preview:`, responseText.substring(0, 300));
+
+      // Extract URL and status from response
+      const extractData = (jsonText: string): { status: string; url: string | null; id?: string } => {
+        const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
+        const status = statusMatch ? statusMatch[1] : "unknown";
+
+        const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
+        const id = idMatch ? idMatch[1] : undefined;
+
+        // Try different output formats
+        let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        return { status, url: null, id };
+      };
+
+      const initialData = extractData(responseText);
+      const predictionId = initialData.id;
+      let currentStatus = initialData.status;
+      let imageUrl = initialData.url;
+
+      console.log(`[aiClient] FLUX.1 Initial: id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+
+      if (!predictionId) {
+        throw new Error("No prediction ID in FLUX.1 response");
+      }
+
+      // If URL available immediately (Prefer: wait worked)
+      if (imageUrl) {
+        console.log(`[aiClient] FLUX.1 Image ready immediately`);
+      } else {
+        // Poll for result
+        const maxAttempts = 90; // FLUX can take longer
+        const pollInterval = 2000;
+        let attempts = 0;
+
+        while (!imageUrl && currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, pollInterval));
+          attempts++;
+
+          const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
+            headers: {
+              "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+              "Content-Type": "application/json"
+            }
+          });
+
+          if (!pollResponse.ok) {
+            console.error(`[aiClient] FLUX.1 Polling failed: ${pollResponse.status}`);
+            break;
+          }
+
+          const pollText = await pollResponse.text();
+          const extracted = extractData(pollText);
+
+          currentStatus = extracted.status;
+          imageUrl = extracted.url;
+
+          if (attempts % 5 === 0) {
+            console.log(`[aiClient] FLUX.1 Polling attempt ${attempts}: status=${currentStatus}`);
+          }
+        }
+      }
+
+      if (!imageUrl) {
+        console.error(`[aiClient] FLUX.1 No image URL after polling`);
+        throw new Error("FLUX.1 generation failed - no output URL");
+      }
+
+      console.log(`[aiClient] FLUX.1 Image URL: ${imageUrl.substring(0, 60)}...`);
+
+      // Download and convert to base64
+      const imageResponse = await fetch(imageUrl);
+      if (!imageResponse.ok) {
+        throw new Error(`Failed to fetch FLUX.1 image: ${imageResponse.status}`);
+      }
+
+      const imageBlob = await imageResponse.arrayBuffer();
+      const bytes = new Uint8Array(imageBlob);
+
+      // Convert to base64 in chunks
+      let binary = '';
+      const chunkSize = 8192;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+        binary += String.fromCharCode(...chunk);
+      }
+      const imageBase64Result = btoa(binary);
+
+      console.log(`[aiClient] FLUX.1 Magic Edit complete (${imageBase64Result.length} chars)`);
+
+      return `data:image/jpeg;base64,${imageBase64Result}`;
+
+    } catch (error: any) {
+      console.error("[aiClient] FLUX.1 Magic Edit failed:", error);
+
+      if (error.message?.includes("Rate limit") && retryCount < MAX_RETRIES) {
+        retryCount++;
+        continue;
+      }
+
+      return null;
+    }
+  }
+
+  console.error("[aiClient] FLUX.1 All retries exhausted");
+  return null;
+}
+

@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.5 - Biometric Identity Shield
+**Version**: Golden Master v3.0.6 - Magic Edit (FLUX.1)
 **Date**: 2025-12-16
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -13,6 +13,7 @@
 
 - **Cerveau** (Gemini 2.0 Flash) → Analyse contextuelle + Génération de recettes stratégiques
 - **Mains** (Nano Banana img2img) → Exécution des transformations visuelles
+- **Magicien** (FLUX.1 Dev) → Éditions manuelles premium via Magic Edit
 - **Juge** (Gemini Flash) → Scoring post-génération + Validation qualité
 - **Visage** (Frontend React) → Affichage strict (Data Passthrough, zéro fallback)
 
@@ -1079,6 +1080,145 @@ Même en "Cyberpunk Intense", le système garantit désormais que:
 - `_shared/promptGenerator.ts` - `buildIdentityShield()` upgraded with scientific vocabulary
 - `_shared/aiClient.ts` - Anti-Morphing negative prompts for all human categories
 - `enhance-image/index.ts` - Biometric Identity Cap (0.85 → 0.75 for human faces)
+
+---
+
+### ✨ NEW v3.0.6 - Magic Edit (FLUX.1 Dev Premium Feature)
+
+**Objectif**: Permettre aux utilisateurs Premium/Admin de faire des éditions manuelles personnalisées sur les variantes générées.
+
+**Moteur IA**: Black Forest Labs **FLUX.1 Dev** via Replicate (img2img haute qualité)
+
+**Accès**: Restreint aux **Admins** et **Utilisateurs Premium** (système premium à implémenter)
+
+#### 🔮 Fonctionnalités Magic Edit
+
+| Fonctionnalité | Description |
+|----------------|-------------|
+| **Prompt libre** | L'utilisateur décrit la modification souhaitée en texte libre |
+| **Slider Force** | Contrôle de la force du changement (0.4 = subtil → 0.85 = transformation) |
+| **Non-destructif** | Le résultat est ajouté comme nouvelle variante, pas de remplacement |
+| **UX Premium** | Bouton avec cadenas pour non-éligibles, toast d'upsell |
+
+#### 📁 Architecture des Fichiers
+
+| Fichier | Rôle |
+|---------|------|
+| `supabase/functions/magic-edit/index.ts` | Edge Function dédiée (vérification droits + appel FLUX) |
+| `_shared/aiClient.ts` | Nouvelle fonction `callFluxImageEdit()` |
+| `src/components/MagicEditButton.tsx` | Composant UI avec Popover d'édition |
+| `src/components/VariantCarousel.tsx` | Intégration du bouton Magic Edit |
+| `src/hooks/useCredits.tsx` | Export `isPremium` (préparé pour futur) |
+
+#### 🔧 Flux de Données
+
+```
+User clique "Magic Edit" sur variante
+     ↓
+MagicEditButton (Popover) → prompt + strength
+     ↓
+supabase.functions.invoke('magic-edit')
+     ↓
+magic-edit/index.ts
+├── Vérifie isAdmin || isPremium
+├── Télécharge image source
+└── Appelle callFluxImageEdit()
+     ↓
+callFluxImageEdit() → Replicate API (FLUX.1 Dev)
+├── POST /predictions avec version FLUX
+├── Polling jusqu'à completion
+└── Retourne base64 de l'image éditée
+     ↓
+Upload vers Supabase Storage
+     ↓
+Retour au frontend (nouvelle variante)
+     ↓
+EnhancementFlow.handleMagicEditComplete()
+└── Ajoute variante à enhancedImages[]
+```
+
+#### 🎛️ Paramètres FLUX.1 Dev
+
+| Paramètre | Valeur | Description |
+|-----------|--------|-------------|
+| `prompt_strength` | 0.4-0.85 | Force du changement (défaut: 0.75) |
+| `num_inference_steps` | 28 | Qualité de génération |
+| `guidance` | 3.0 | Guidance scale (FLUX optimisé à ~3) |
+| `output_format` | jpg | Format de sortie |
+| `go_fast` | true | Mode rapide activé |
+
+#### 🔒 Sécurité & Accès
+
+```typescript
+// Vérification des droits dans magic-edit/index.ts
+const { data: isAdmin } = await supabase.rpc('has_role', {
+  _user_id: user.id,
+  _role: 'admin'
+});
+
+// TODO: Ajouter check premium quand système implémenté
+const isPremium = isAdmin; // Pour l'instant, seuls admins
+
+if (!isAdmin && !isPremium) {
+  return Response.json({ error: 'Premium feature', code: 'PREMIUM_REQUIRED' }, { status: 403 });
+}
+```
+
+#### 📍 UX Non-Éligible
+
+Pour les utilisateurs non-premium/non-admin:
+- Bouton affiché avec icône cadenas (🔒)
+- Au clic → Toast informatif avec lien vers `/plans`
+- Pas de modale d'upsell (prévu pour v4)
+
+#### ⚠️ TODO: Checklist Implémentation Premium
+
+**Quand le système d'abonnement premium sera implémenté, modifier ces fichiers :**
+
+| Fichier | Ligne(s) | Action |
+|---------|----------|--------|
+| `src/hooks/useCredits.tsx` | ~71-82 | Décommenter le check `subscriptions` et remplacer `setIsPremium(!!rolesData)` par `setIsPremium(!!subscriptionData)` |
+| `supabase/functions/magic-edit/index.ts` | ~85-95 | Décommenter le check `subscriptions` et remplacer `const isPremium = isAdmin` par la vraie logique |
+
+**Code à décommenter dans `useCredits.tsx` :**
+```typescript
+// ACTUELLEMENT (v3.0.6):
+setIsPremium(!!rolesData); // Admins have premium access
+
+// APRÈS IMPLÉMENTATION PREMIUM:
+const { data: subscriptionData } = await supabase
+  .from('subscriptions')
+  .select('status')
+  .eq('user_id', user.id)
+  .eq('status', 'active')
+  .maybeSingle();
+setIsPremium(!!subscriptionData || !!rolesData); // Premium OU Admin
+```
+
+**Code à décommenter dans `magic-edit/index.ts` :**
+```typescript
+// ACTUELLEMENT (v3.0.6):
+const isPremium = isAdmin; // For now, only admins have access
+
+// APRÈS IMPLÉMENTATION PREMIUM:
+const { data: subscription } = await supabase
+  .from('subscriptions')
+  .select('status')
+  .eq('user_id', user.id)
+  .eq('status', 'active')
+  .maybeSingle();
+const isPremium = !!subscription;
+```
+
+**Fichiers créés**:
+- `supabase/functions/magic-edit/index.ts` - Edge Function complète
+- `src/components/MagicEditButton.tsx` - Composant UI
+
+**Fichiers modifiés**:
+- `src/hooks/useCredits.tsx` - Ajout export `isPremium`
+- `_shared/aiClient.ts` - Nouvelle fonction `callFluxImageEdit()`
+- `src/components/VariantCarousel.tsx` - Intégration MagicEditButton
+- `src/components/EnhancementFlow.tsx` - Handler `handleMagicEditComplete()`
 
 ---
 

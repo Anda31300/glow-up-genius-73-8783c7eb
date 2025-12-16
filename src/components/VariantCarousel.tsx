@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
 import { ImageViewer } from "@/components/ImageViewer";
+import { MagicEditButton } from "@/components/MagicEditButton";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
 
@@ -21,6 +22,12 @@ interface VariantCarouselProps {
     approach: string;
     aspects: string[];
   }>;
+  historyId?: string;
+  onMagicEditComplete?: (newVariant: {
+    url: string;
+    strategy: { name: string; description: string; type: string };
+    index: number;
+  }) => void;
 }
 
 export const VariantCarousel = ({
@@ -30,7 +37,9 @@ export const VariantCarousel = ({
   onSelect,
   isAnalyzing = false,
   highlight = false,
-  strategies
+  strategies,
+  historyId,
+  onMagicEditComplete
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
 
@@ -162,11 +171,19 @@ export const VariantCarousel = ({
                     className="w-full aspect-square object-cover rounded-lg border-2 border-border hover:border-primary transition-colors"
                   />
 
-                  {/* Loupe pour agrandir (ImageViewer existant) */}
-                  <ImageViewer
-                    src={variant.url}
-                    alt={`Variant ${idx + 1}`}
-                  />
+                  {/* Actions: Zoom + Magic Edit */}
+                  <div className="absolute top-2 left-2 flex gap-1.5">
+                    <ImageViewer
+                      src={variant.url}
+                      alt={`Variant ${idx + 1}`}
+                    />
+                    <MagicEditButton
+                      variantUrl={variant.url}
+                      variantIndex={idx}
+                      historyId={historyId}
+                      onEditComplete={onMagicEditComplete}
+                    />
+                  </div>
 
                   {/* Badge score en bas à gauche */}
                   <div className="absolute bottom-2 left-2 bg-primary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-primary-foreground/20">

@@ -1998,6 +1998,47 @@ export const EnhancementFlow = ({
     }
   };
 
+  // Handle Magic Edit completion - adds new variant to the list
+  const handleMagicEditComplete = (newVariant: {
+    url: string;
+    strategy: { name: string; description: string; type: string };
+    index: number;
+  }) => {
+    console.log('[EnhancementFlow] Magic Edit complete:', newVariant);
+
+    // Add new variant to enhanced images
+    const magicVariant = {
+      url: newVariant.url,
+      model: 'flux-1-dev',
+      strategy: {
+        name: newVariant.strategy.name,
+        description: newVariant.strategy.description,
+        aspects: ['custom_edit'],
+        type: newVariant.strategy.type
+      }
+    };
+
+    setEnhancedImages(prev => [...prev, magicVariant]);
+
+    // Highlight new variants
+    setNewVariantsHighlight(true);
+    setTimeout(() => setNewVariantsHighlight(false), 2000);
+
+    // Switch to variants tab if not already there
+    if (activeTab !== "variants") {
+      setActiveTab("variants");
+    }
+
+    toast.success(
+      language === 'fr'
+        ? "Nouvelle variante ajoutée !"
+        : "New variant added!",
+      {
+        description: newVariant.strategy.description.substring(0, 50) + '...'
+      }
+    );
+  };
+
   const validateImage = async () => {
     let fallbackData: any = null;
     try {
@@ -2562,7 +2603,7 @@ export const EnhancementFlow = ({
                   <h4 className="text-sm font-semibold text-center">
                     🎨 {enhancedImages.length} nouvelles variantes
                   </h4>
-                  <VariantCarousel 
+                  <VariantCarousel
                     variants={enhancedImages}
                     variantScores={variantScores}
                     currentScore={currentScore}
@@ -2570,10 +2611,12 @@ export const EnhancementFlow = ({
                     isAnalyzing={analyzing}
                     highlight={newVariantsHighlight}
                     strategies={currentStrategies}
+                    historyId={historyId}
+                    onMagicEditComplete={handleMagicEditComplete}
                   />
                 </div>
               )}
-              
+
               {/* ZoneVisualization */}
               {iterationCount > 0 && (
               <ZoneVisualization
@@ -2644,7 +2687,7 @@ export const EnhancementFlow = ({
                         🪄 {enhancedImages.length} {t('enhancement.variantsGenerated')}
                       </h3>
                       
-                      <VariantCarousel 
+                      <VariantCarousel
                         variants={enhancedImages}
                         variantScores={variantScores}
                         currentScore={currentScore}
@@ -2652,6 +2695,8 @@ export const EnhancementFlow = ({
                         isAnalyzing={analyzing}
                         highlight={newVariantsHighlight}
                         strategies={currentStrategies}
+                        historyId={historyId}
+                        onMagicEditComplete={handleMagicEditComplete}
                       />
                     </div>
                   )}
