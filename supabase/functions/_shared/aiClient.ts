@@ -742,6 +742,35 @@ export async function callNanoBananaImageGeneration(
         console.log(`[aiClient] 👥 Anatomical safety negative prompts added for ${category} category`);
       }
 
+      // 🛡️ v3.0.5 BIOMETRIC IDENTITY SHIELD - Anti-Morphing Protection (ALL Human Categories)
+      const isHumanCategory =
+        category.includes('selfie') ||
+        category.includes('portrait') ||
+        category.includes('couple') ||
+        category.includes('group') ||
+        category.includes('groupe');
+
+      if (isHumanCategory) {
+        negativePromptParts.push(
+          // Anti-Morphing (CRITICAL - prevents facial structure alteration)
+          "phenotype alteration", "cranial distortion", "facial feature refinement",
+          "nose job", "rhinoplasty look", "cosmetic surgery appearance",
+          "eye surgery look", "blepharoplasty", "canthal tilt change",
+          "jaw reshaping", "chin implant look", "cheekbone enhancement",
+          "facial slimming", "face elongation", "skull shape change",
+          // Anti-Beautification (preserves natural features)
+          "airbrushed skin", "porcelain doll face", "uncanny valley",
+          "wax figure", "mannequin face", "smoothed out features",
+          "removed moles", "removed freckles", "removed birthmarks",
+          // Eye biometrics protection
+          "changed eye spacing", "altered eye shape", "modified eye angle",
+          "different eye color", "enlarged eyes", "anime eyes",
+          // Ethnic feature protection
+          "westernized features", "ethnic feature alteration", "race change"
+        );
+        console.log(`[aiClient] 🛡️ Biometric Identity Shield (Anti-Morphing) added for ${category} category`);
+      }
+
       // 🐾 PETS/ANIMALS - Anti-Cartoon Protection (LAW 4b)
       if (category.includes('pet') || category.includes('animal')) {
         negativePromptParts.push(

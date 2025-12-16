@@ -944,24 +944,56 @@ function buildPreservationRules(category: string, subCategory: string): string {
  * Applied to ALL portraits (Faithful AND Creative modes)
  */
 function buildIdentityShield(): string {
-  return `🛡️ CRITICAL IDENTITY PROTECTION (FACE LOCK):
-- Maintain STRICT facial biometric fidelity at all times
-- Do NOT change facial structure, bone structure, or skull shape
-- Do NOT alter eye shape, eye spacing, or eye color
-- Do NOT modify nose shape, nose bridge, or nostril width
-- Do NOT change jawline, chin shape, or face oval
-- Do NOT alter lip shape, lip fullness, or mouth width
-- Preserve EXACT ethnic features and characteristics
-- Keep facial landmarks (pupils, nose tip, mouth corners) in EXACT same positions
-- Same face identity - ZERO geometric deviation allowed
+  return `🛡️ BIOMETRIC IDENTITY SHIELD (SCIENTIFIC FACE LOCK):
 
-YOU MAY ONLY UPDATE:
-- Lighting conditions and shadow distribution
-- Skin texture rendering and subsurface scattering
-- Environmental context (clothing, background) if mode allows
-- Color grading and exposure
+═══════════════════════════════════════════════════════════════════
+A. OSTEOLOGICAL ANCHOR (Bone Structure Lock)
+═══════════════════════════════════════════════════════════════════
+The identity resides in HARD STRUCTURE, not in skin. These are IMMUTABLE:
+- Lock craniofacial structure completely
+- Preserve zygomatic arch width (cheekbones) - ZERO modification
+- Maintain exact mandibular shape (jawline angle and curve)
+- Keep original nasal bridge width and dorsum shape
+- Preserve supraorbital ridge (brow bone) geometry
+- Lock maxilla and dental arch proportions (smile shape)
 
-REMEMBER: Even with background/clothing changes, the FACE must remain IDENTICAL.`;
+⚠️ AI TENDENCY TO AVOID: "Refining" noses, "slimming" jaws, "defining" cheekbones
+
+═══════════════════════════════════════════════════════════════════
+B. OCULAR BIOMETRICS (Eye Identity Lock)
+═══════════════════════════════════════════════════════════════════
+Eyes are the PRIMARY biometric anchor:
+- Maintain interpupillary distance (IPD) - EXACT pixel ratio
+- Preserve canthal tilt (eye angle relative to horizontal) - CRITICAL
+- Keep exact eye shape aperture (palpebral fissure dimensions)
+- Lock upper/lower eyelid fold patterns
+- Preserve iris color and limbal ring characteristics
+- Maintain scleral exposure ratio (eye openness)
+
+⚠️ WARNING: If canthal tilt changes, the person becomes UNRECOGNIZABLE
+
+═══════════════════════════════════════════════════════════════════
+C. DERMATOLOGICAL IDENTITY (Skin Mapping)
+═══════════════════════════════════════════════════════════════════
+"Perfect" skin is NOT the user's skin:
+- Preserve unique melanin distribution patterns (moles, freckles, birthmarks)
+- Maintain vascularity pattern (visible veins if present)
+- Keep skin texture map (pores, fine lines) - these ARE identity
+- Preserve scar tissue if visible (part of identity)
+- Do NOT remove beauty marks unless explicitly requested
+
+═══════════════════════════════════════════════════════════════════
+AUTHORIZED MODIFICATIONS (Safe Zone):
+═══════════════════════════════════════════════════════════════════
+✅ Lighting conditions and shadow distribution
+✅ Skin texture ENHANCEMENT (not replacement) via subsurface scattering
+✅ Environmental context (clothing, background) per mode authorization
+✅ Color grading, exposure, and white balance
+✅ Blemish reduction (temporary imperfections like acne)
+✅ Under-eye shadow reduction (lighting-based, not structural)
+
+⚠️ GOLDEN RULE: Transform the LIGHT, not the PERSON.
+Even in "Cyberpunk Intense" mode, the nose, jaw, and eyes stay MATHEMATICALLY IDENTICAL.`;
 }
 
 /**

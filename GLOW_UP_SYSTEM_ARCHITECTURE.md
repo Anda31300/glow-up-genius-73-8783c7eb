@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.4 - Biometric Body Extension Rule
+**Version**: Golden Master v3.0.5 - Biometric Identity Shield
 **Date**: 2025-12-16
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -994,6 +994,91 @@ insertion logic to match the visible head/neck physiology."
 
 **Fichiers modifiés**:
 - `_shared/goldenMasterPrompt.ts` - LAW 1 Body Imagination Rule upgraded (v2.5.1 → v2.6.0)
+
+---
+
+### 🛡️ NEW v3.0.5 - Biometric Identity Shield (Creative Mode Protection)
+
+**Objectif**: Garantir que le Mode Créatif (surtout Intense) préserve l'identité faciale biométrique tout en permettant les transformations de style/environnement.
+
+**Problème résolu**:
+- Le Mode Créatif Intense (strength 0.85) dégradait l'identité du sujet
+- Les termes vagues ("Preserve face") étaient insuffisants
+- L'IA avait tendance à "affiner" les traits (nez, mâchoire, yeux)
+
+#### 🧬 Vocabulaire Scientifique Biométrique
+
+**A. OSTEOLOGICAL ANCHOR (Ancre Osseuse)** - `promptGenerator.ts`:
+```
+- Lock craniofacial structure completely
+- Preserve zygomatic arch width (cheekbones) - ZERO modification
+- Maintain exact mandibular shape (jawline angle and curve)
+- Keep original nasal bridge width and dorsum shape
+- Preserve supraorbital ridge (brow bone) geometry
+- Lock maxilla and dental arch proportions (smile shape)
+```
+
+**B. OCULAR BIOMETRICS (Biométrie Oculaire)**:
+```
+- Maintain interpupillary distance (IPD) - EXACT pixel ratio
+- Preserve canthal tilt (eye angle relative to horizontal) - CRITICAL
+- Keep exact eye shape aperture (palpebral fissure dimensions)
+- Lock upper/lower eyelid fold patterns
+```
+
+**C. DERMATOLOGICAL IDENTITY (Cartographie Dermique)**:
+```
+- Preserve unique melanin distribution patterns (moles, freckles, birthmarks)
+- Maintain vascularity pattern (visible veins if present)
+- Keep skin texture map (pores, fine lines) - these ARE identity
+```
+
+#### 🎚️ Biometric Identity Cap (Strength Adjustment)
+
+**Localisation**: `enhance-image/index.ts` (lignes 1073-1094)
+
+| Mode | Ancienne Force | Nouvelle Force | Raison |
+|------|----------------|----------------|--------|
+| Creative Intense (Faces) | 0.85 | **0.75** | Protection structure osseuse |
+| Creative Intense (Non-Human) | 0.85 | 0.85 | Pas de changement |
+
+```typescript
+// 🛡️ v3.0.5 BIOMETRIC IDENTITY CAP (Creative Intense + Human Faces)
+const BIOMETRIC_IDENTITY_CAP = 0.75;
+
+if (isHumanCategory && isCreativeIntense && strengthMultiplier > BIOMETRIC_IDENTITY_CAP) {
+  strengthMultiplier = BIOMETRIC_IDENTITY_CAP;
+  console.log(`🛡️ BIOMETRIC IDENTITY CAP: Protecting osteological structure`);
+}
+```
+
+#### 🚫 Anti-Morphing Negative Prompts
+
+**Localisation**: `aiClient.ts` (lignes 745-772)
+
+Nouveaux négatifs injectés pour TOUTES les catégories humaines:
+
+| Catégorie | Négatifs Ajoutés |
+|-----------|------------------|
+| Chirurgie esthétique | `nose job, rhinoplasty look, jaw reshaping, chin implant look, eye surgery look` |
+| Déformation crânienne | `phenotype alteration, cranial distortion, facial feature refinement, skull shape change` |
+| Beautification artificielle | `airbrushed skin, porcelain doll face, uncanny valley, wax figure, mannequin face` |
+| Protection biométrique | `changed eye spacing, altered eye shape, modified eye angle, different eye color` |
+| Protection ethnique | `westernized features, ethnic feature alteration, race change` |
+
+#### 🎯 Résultat
+
+Même en "Cyberpunk Intense", le système garantit désormais que:
+- Le nez reste à la même largeur et forme
+- L'écartement des yeux (IPD) reste identique
+- L'angle des yeux (canthal tilt) est préservé
+- La forme de la mâchoire ne change pas
+- Les grains de beauté et taches de rousseur sont conservés
+
+**Fichiers modifiés**:
+- `_shared/promptGenerator.ts` - `buildIdentityShield()` upgraded with scientific vocabulary
+- `_shared/aiClient.ts` - Anti-Morphing negative prompts for all human categories
+- `enhance-image/index.ts` - Biometric Identity Cap (0.85 → 0.75 for human faces)
 
 ---
 

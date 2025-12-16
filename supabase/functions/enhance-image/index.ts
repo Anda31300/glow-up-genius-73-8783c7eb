@@ -1070,6 +1070,29 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
                 }
               }
 
+              // 🛡️ v3.0.5 BIOMETRIC IDENTITY CAP (Creative Intense + Human Faces)
+              // Problem: 0.85 strength is destructive for facial biometrics (nose, jaw, eyes)
+              // Solution: Cap at 0.75 for human categories in Creative Intense
+              const isHumanCategory =
+                category.toLowerCase().includes('selfie') ||
+                category.toLowerCase().includes('portrait') ||
+                category.toLowerCase().includes('couple') ||
+                category.toLowerCase().includes('group') ||
+                category.toLowerCase().includes('groupe');
+
+              const isCreativeIntense = renderMode === 'creative' &&
+                (enhancementMode?.toLowerCase() === 'intense' || enhancementMode?.toLowerCase() === 'fort');
+
+              const BIOMETRIC_IDENTITY_CAP = 0.75; // Protects facial structure while allowing transformation
+
+              if (isHumanCategory && isCreativeIntense && strengthMultiplier > BIOMETRIC_IDENTITY_CAP) {
+                const originalStrength = strengthMultiplier;
+                strengthMultiplier = BIOMETRIC_IDENTITY_CAP;
+                console.log(`[Variant ${variantIndex}] 🛡️ BIOMETRIC IDENTITY CAP: ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)}`);
+                console.log(`[Variant ${variantIndex}] 🛡️ Reason: Creative Intense + Human Face - protecting osteological structure`);
+                console.log(`[Variant ${variantIndex}] 🛡️ Effect: Preserves zygomatic arch, mandibular shape, and canthal tilt`);
+              }
+
               // 🛡️ v2.5.3 FIX: Normalize enhancementMode before passing to aiClient
               // Prevents BALANCED fallback bug when mode has unexpected casing or value
               const rawEnhancementMode = (enhancementMode || 'balanced').toLowerCase().trim();
