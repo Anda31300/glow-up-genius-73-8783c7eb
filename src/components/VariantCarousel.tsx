@@ -1,8 +1,6 @@
-import { useState } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
 import { ImageViewer } from "@/components/ImageViewer";
-import { MagicEditButton } from "@/components/MagicEditButton";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
 
@@ -22,12 +20,6 @@ interface VariantCarouselProps {
     approach: string;
     aspects: string[];
   }>;
-  historyId?: string;
-  onMagicEditComplete?: (newVariant: {
-    url: string;
-    strategy: { name: string; description: string; type: string };
-    index: number;
-  }) => void;
 }
 
 export const VariantCarousel = ({
@@ -37,9 +29,7 @@ export const VariantCarousel = ({
   onSelect,
   isAnalyzing = false,
   highlight = false,
-  strategies,
-  historyId,
-  onMagicEditComplete
+  strategies
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
 
@@ -171,13 +161,11 @@ export const VariantCarousel = ({
                     className="w-full aspect-square object-cover rounded-lg border-2 border-border hover:border-primary transition-colors"
                   />
 
-                  {/* Action: Zoom only */}
-                  <div className="absolute top-2 left-2">
-                    <ImageViewer
-                      src={variant.url}
-                      alt={`Variant ${idx + 1}`}
-                    />
-                  </div>
+                  {/* Action: Zoom - ImageViewer se positionne lui-même en absolute top-right */}
+                  <ImageViewer
+                    src={variant.url}
+                    alt={`Variant ${idx + 1}`}
+                  />
 
                   {/* Badge score en bas à gauche */}
                   <div className="absolute bottom-2 left-2 bg-primary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-primary-foreground/20">
@@ -195,9 +183,9 @@ export const VariantCarousel = ({
                     </div>
                   )}
 
-                  {/* Badge amélioration */}
+                  {/* Badge amélioration - positionné sous le bouton zoom */}
                   {improvement > 0 && (
-                    <div className="absolute top-2 right-12 bg-green-500/90 backdrop-blur-sm px-2 py-1 rounded-full">
+                    <div className="absolute top-12 right-2 bg-green-500/90 backdrop-blur-sm px-2 py-1 rounded-full">
                       <span className="text-white text-xs font-bold">
                         +{improvement.toFixed(1)}
                       </span>
@@ -227,14 +215,6 @@ export const VariantCarousel = ({
                     />
                   );
                 })()}
-
-                {/* Magic Edit - sous la description, avant Sélectionner */}
-                <MagicEditButton
-                  variantUrl={variant.url}
-                  variantIndex={idx}
-                  historyId={historyId}
-                  onEditComplete={onMagicEditComplete}
-                />
 
                 {/* Bouton sélectionner */}
                 <Button

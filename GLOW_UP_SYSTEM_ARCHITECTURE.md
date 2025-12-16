@@ -1404,10 +1404,10 @@ Le prompt utilisateur est envoyé **TEL QUEL** sans préfixe ni transformation.
 
 **Problème identifié**:
 - La fonctionnalité Magic Edit ne fonctionnait pas correctement en production
-- Perturbation de l'UI: les petites loupes des variantes associées étaient déplacées
+- Perturbation de l'UI: les petites loupes des variantes (ImageViewer) étaient déplacées à droite hors de leur zone normale
 - Multiples tentatives de correction (FLUX.1 Dev → FLUX Depth → InstructPix2Pix) sans succès
 
-**Décision**: Rollback complet de la feature Magic Edit côté backend
+**Décision**: Rollback COMPLET de la feature Magic Edit (Backend + Frontend)
 
 #### 🗑️ Éléments Supprimés
 
@@ -1417,12 +1417,23 @@ Le prompt utilisateur est envoyé **TEL QUEL** sans préfixe ni transformation.
 | `callFluxImageEdit()` | Fonction aiClient.ts supprimée |
 | `callFluxDepthEdit()` | Fonction aiClient.ts supprimée |
 | `callMagicEditPix2Pix()` | Fonction aiClient.ts supprimée |
+| `src/components/MagicEditButton.tsx` | Composant frontend supprimé |
+| `handleMagicEditComplete()` | Handler dans EnhancementFlow.tsx supprimé |
+| Props `historyId`, `onMagicEditComplete` | Supprimés de VariantCarousel |
+
+#### 🔧 Fix UI - Bouton Loupe (ImageViewer)
+
+**Problème:** Le wrapper `<div className="absolute top-2 left-2">` autour de ImageViewer conflictait avec le positionnement interne du bouton (`absolute top-2 right-2`).
+
+**Solution:**
+- Suppression du wrapper div dans VariantCarousel
+- ImageViewer se positionne maintenant lui-même en `absolute top-2 right-2`
+- Badge amélioration déplacé de `right-12` vers `top-12 right-2` (sous le bouton zoom)
 
 #### 📝 Notes
 
-- Les composants frontend (MagicEditButton, intégration VariantCarousel) peuvent être conservés mais seront inactifs
-- La feature pourra être réimplémentée ultérieurement avec une meilleure approche
-- L'UI des variantes devrait retrouver son comportement normal
+- Feature peut être réimplémentée ultérieurement avec une meilleure approche
+- L'UI des variantes est redevenue propre avec la loupe correctement positionnée
 
 ---
 
