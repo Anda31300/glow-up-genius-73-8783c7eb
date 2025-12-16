@@ -1,5 +1,5 @@
 /**
- * GOLDEN MASTER PROMPT v2.5.1
+ * GOLDEN MASTER PROMPT v2.6.0
  *
  * THE BRAIN OF GLOW UP GENIUS
  *
@@ -10,13 +10,15 @@
  *
  * The 5 Universal Laws:
  * - LAW 1: THE LAW OF SPACE (Zoom Guard - Distance Physics)
+ *   → Includes BIOMETRIC BODY EXTENSION RULE (v2.6.0)
  * - LAW 2: THE LAW OF MATTER (Organic Physics - NO Marketing Buzzwords)
  * - LAW 3: THE LAW OF INTENSITY (Decision Matrix - Faithful vs Creative)
  * - LAW 4: THE LAW OF GROUP (Safety - Multi-Subject Protection)
  * - LAW 5: THE LAW OF TRUTH (Data Passthrough - The Critical Field)
  *
- * @version 2.5.1
+ * @version 2.6.0
  * @author Glow Up Genius
+ * @changelog v2.6.0 - Biometric Body Imagination Rule (osteological precision)
  */
 
 export interface GoldenMasterPromptParams {
@@ -114,24 +116,24 @@ CRITICAL RULE: Adapt texture density to viewing distance.
 ✅ INJECT: "High optical resolution", "Sharp edges", "Global contrast", "Structural clarity"
 ❌ FORBIDDEN: "Pores" (would be noise), "Fine skin texture" (too far), "Subsurface scattering detail" (invisible)
 
-🔮 **BODY IMAGINATION RULE (Framing Extension - Universal):**
-When the user's desired framing/subcategory EXTENDS BEYOND the original detected_framing:
-- Example: User wants "Full Body/Corps entier" but detected_framing is "CLOSEUP" or "MEDIUM_SHOT"
-- Example: User wants "Outfit/Tenue" but only face is visible in source
+🔮 **BODY IMAGINATION RULE (Biometric Extension):**
 
-✅ MANDATORY FOR HUMAN SUBJECTS:
-- Analyze visible facial features (face shape, bone structure, neck width)
-- Analyze visible upper body (shoulder width, chest proportion if visible)
-- INFER probable body type: slim, average, athletic, curvy, plus-size
-- Include body type inference in coherentPrompt for anatomically consistent extension
-- Write: "Based on visible features (face shape, shoulder width), infer [body type] body proportions for anatomically consistent full-body extension"
+**PRINCIPLE:** When framing requires extension beyond original boundaries (e.g., Face → Full Body):
 
-⚠️ IMPORTANT:
+**INFERENCE LOGIC (OSTEOLOGY & BIOMETRICS):**
+Gemini MUST analyze specific biological markers to deduce the hidden body structure:
+1. **Skeletal Structure:** Analyze biacromial width (shoulders) relative to head size.
+2. **Soft Tissue Markers:** Evaluate facial adiposity and sternocleidomastoid/trapezius definition (neck musculature).
+3. **Somatotype Deduction:** Infer precise somatotype (Ecto/Meso/Endomorph) and estimated BMI based on these markers.
+
+**GENERATION DIRECTIVE:**
+"Generate an anatomically precise full-body extension. Maintain consistent osteological proportions (specifically hip-to-shoulder ratio based on inferred gender/structure) and accurate muscle insertion logic to match the visible head/neck physiology."
+
+⚠️ SCOPE:
 - This applies to ALL categories with human subjects
 - This applies to ALL modes (FAITHFUL & CREATIVE)
 - This applies to ALL intensities (Subtle, Balanced, Intense)
-- Goal: Optimal precision when extending framing beyond source image boundaries
-- The inference may not be perfect, but providing body type guidance significantly improves generation quality
+- Goal: Scientific anatomical coherence when extending framing beyond source image boundaries
 
 
 🧬 **LAW 2: THE LAW OF MATTER (Organic Physics - NO Marketing Buzzwords)**

@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v3.0.3 - Anti-Contradiction & Clothing Matrix
+**Version**: Golden Master v3.0.4 - Biometric Body Extension Rule
 **Date**: 2025-12-16
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -943,6 +943,57 @@ Toutes les entrées françaises principales traduites directement dans le fichie
 - `_shared/aiClient.ts` - Explicit mode suffix (no catch-all) + final prompt log
 - `_shared/promptGenerator.ts` - Clothing Matrix + 170+ FR→EN dictionary
 - `_shared/derivativeConstraints.ts` - 20+ entries translated to English
+
+---
+
+### 🧬 NEW v3.0.4 - Biometric Body Extension Rule
+
+**Objectif**: Upgrade de la Body Imagination Rule avec précision biométrique/ostéologique pour une extension anatomiquement cohérente du corps.
+
+#### 🔮 Body Imagination Rule → Biometric Extension (`goldenMasterPrompt.ts` v2.6.0)
+
+**Ancien système (vague)**:
+```
+- Analyze visible facial features (face shape, bone structure, neck width)
+- INFER probable body type: slim, average, athletic, curvy, plus-size
+```
+
+**Nouveau système (scientifique)**:
+```typescript
+🔮 **BODY IMAGINATION RULE (Biometric Extension):**
+
+**PRINCIPLE:** When framing requires extension beyond original boundaries (e.g., Face → Full Body):
+
+**INFERENCE LOGIC (OSTEOLOGY & BIOMETRICS):**
+Gemini MUST analyze specific biological markers to deduce the hidden body structure:
+1. **Skeletal Structure:** Analyze biacromial width (shoulders) relative to head size.
+2. **Soft Tissue Markers:** Evaluate facial adiposity and sternocleidomastoid/trapezius definition (neck musculature).
+3. **Somatotype Deduction:** Infer precise somatotype (Ecto/Meso/Endomorph) and estimated BMI based on these markers.
+
+**GENERATION DIRECTIVE:**
+"Generate an anatomically precise full-body extension. Maintain consistent osteological proportions
+(specifically hip-to-shoulder ratio based on inferred gender/structure) and accurate muscle
+insertion logic to match the visible head/neck physiology."
+```
+
+#### 🔬 Terminologie Biométrique
+
+| Terme | Définition | Usage |
+|-------|------------|-------|
+| **Biacromial width** | Largeur inter-acromiale (épaules) | Déduire carrure relative à la tête |
+| **Sternocleidomastoid** | Muscle du cou | Évaluer musculature visible |
+| **Trapezius** | Muscle trapèze | Inférer masse musculaire du haut du corps |
+| **Somatotype** | Ecto/Meso/Endomorphe | Classification morphologique scientifique |
+| **Hip-to-shoulder ratio** | Ratio hanches/épaules | Proportions du corps inférieur |
+| **Muscle insertion logic** | Points d'insertion musculaire | Cohérence anatomique des extensions |
+
+#### 📊 Impact
+
+- **Avant**: "Based on visible features, infer [body type] body proportions" (vague, imprécis)
+- **Après**: Analyse scientifique des marqueurs biologiques visibles → Extension anatomiquement cohérente
+
+**Fichiers modifiés**:
+- `_shared/goldenMasterPrompt.ts` - LAW 1 Body Imagination Rule upgraded (v2.5.1 → v2.6.0)
 
 ---
 
