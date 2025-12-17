@@ -1,7 +1,7 @@
 /**
  * 🌐 UNIVERSAL MATRIX - MODE × INTENSITY FUSION
  *
- * Fusion de la Précision Chirurgicale (Mode × Intensité) avec l'Intelligence Abstraite.
+ * Fusion of Surgical Precision (Mode × Intensity) with Abstract Intelligence.
  *
  * @author Claude Code (Sonnet 4.5)
  * @date 2025-12-13
@@ -9,7 +9,7 @@
  */
 
 // ========================================
-// MATRICE MODE × INTENSITY
+// MODE × INTENSITY MATRIX
 // ========================================
 
 export interface ModeIntensityConfig {
@@ -21,17 +21,17 @@ export interface ModeIntensityConfig {
 }
 
 /**
- * LA MATRICE UNIVERSELLE
+ * THE UNIVERSAL MATRIX
  *
- * FAITHFUL MODE (Gardien de la Structure):
- * - subtle: 0.35 (Nettoyage Invisible)
- * - balanced: 0.45 (Sublimation Studio)
- * - intense: 0.50 (Restauration Haute Fidélité - Max Sécurité)
+ * FAITHFUL MODE (Structure Guardian):
+ * - subtle: 0.35 (Invisible Cleanup)
+ * - balanced: 0.45 (Studio Sublimation)
+ * - intense: 0.50 (High-Fidelity Restoration - Max Security)
  *
- * CREATIVE MODE (Directeur Artistique):
+ * CREATIVE MODE (Artistic Director):
  * - subtle: 0.55 (Cosmetic improvements, glow authorized)
  * - balanced: 0.65 (Style upgrade, professional polish)
- * - intense: 0.85 (DÉVERROUILLAGE TOTAL - Staging + Geometry)
+ * - intense: 0.85 (FULL UNLOCK - Staging + Geometry)
  */
 export function getModeIntensityConfig(
   renderMode: 'faithful' | 'creative',
@@ -40,17 +40,17 @@ export function getModeIntensityConfig(
 ): ModeIntensityConfig {
 
   // ========================================
-  // FAITHFUL MODE - GARDIEN DE LA STRUCTURE
+  // FAITHFUL MODE - STRUCTURE GUARDIAN
   // ========================================
   if (renderMode === 'faithful') {
     const baseConfig = {
-      allowGeometryCorrection: false, // JAMAIS de corrections géométriques
-      allowStaging: false, // JAMAIS d'ajouts d'éléments
-      allowBackgroundReplace: false, // Par défaut
+      allowGeometryCorrection: false, // NEVER geometry corrections
+      allowStaging: false, // NEVER element additions
+      allowBackgroundReplace: false, // Default off
       philosophyInjection: "Strict biometric/structural fidelity. Do NOT change geometry/pose/shape."
     };
 
-    // Exception: Si Focus == 'Arrière-plan', autoriser le remplacement
+    // Exception: If Focus == 'Background', allow replacement
     const isBackgroundFocus = focus?.toLowerCase().includes('arrière') ||
                                focus?.toLowerCase().includes('background');
 
@@ -116,25 +116,25 @@ INTENSE FAITHFUL ("High-Fidelity Restoration" - Max Security):
   }
 
   // ========================================
-  // CREATIVE MODE - DIRECTEUR ARTISTIQUE
+  // CREATIVE MODE - ARTISTIC DIRECTOR
   // ========================================
   else {
     const baseConfig = {
       philosophyInjection: "Creative artistic direction. Authorized to transform and enhance."
     };
 
-    // v3.0.1 - Enhanced Behavioral Descriptions (Mode Créatif)
+    // v3.0.1 - Enhanced Behavioral Descriptions (Creative Mode)
     switch (intensityMode) {
       case 'subtle':
         return {
           ...baseConfig,
           strength: 0.55,
           allowGeometryCorrection: false,
-          allowStaging: true, // Staging autorisé mais limité (1 item max)
+          allowStaging: true, // Staging allowed but limited (1 item max)
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-SUBTLE CREATIVE ("Soft Glam" - L'Embellissement):
+SUBTLE CREATIVE ("Soft Glam" - The Enhancement):
 ✨ ACTION: Flattering lighting, healthy glow, polished finish
 
 👤 SUBJECT:
@@ -163,11 +163,11 @@ SUBTLE CREATIVE ("Soft Glam" - L'Embellissement):
           ...baseConfig,
           strength: 0.65,
           allowGeometryCorrection: false,
-          allowStaging: true, // Staging autorisé avec limites modérées
+          allowStaging: true, // Staging allowed with moderate limits
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-BALANCED CREATIVE ("Professional Polish" - L'Upgrade de Style):
+BALANCED CREATIVE ("Professional Polish" - The Style Upgrade):
 ✨ ACTION: Style upgrade with professional finish
 
 👤 SUBJECT:
@@ -176,7 +176,7 @@ BALANCED CREATIVE ("Professional Polish" - L'Upgrade de Style):
 - Pose/angle: MODERATELY DIFFERENT (subtle adjustments OK)
   → Straighten head tilt, relax shoulders, better posture
 
-👔 CLOTHING ("Upgrade Matière"):
+👔 CLOTHING ("Material Upgrade"):
 - SAME COLOR as original garment
 - UPGRADE fabric quality: Basic T-shirt → Premium cut T-shirt
 - Better fit, cleaner lines, professional appearance
@@ -196,12 +196,12 @@ BALANCED CREATIVE ("Professional Polish" - L'Upgrade de Style):
         return {
           ...baseConfig,
           strength: 0.85,
-          allowGeometryCorrection: true, // DÉVERROUILLAGE GÉOMÉTRIE
-          allowStaging: true, // DÉVERROUILLAGE STAGING COMPLET
+          allowGeometryCorrection: true, // GEOMETRY UNLOCK
+          allowStaging: true, // FULL STAGING UNLOCK
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-INTENSE CREATIVE ("Metamorphosis" - La Transformation):
+INTENSE CREATIVE ("Metamorphosis" - The Transformation):
 ✨ ACTION: Complete professional transformation
 
 👤 SUBJECT:
@@ -245,7 +245,7 @@ INTENSE CREATIVE ("Metamorphosis" - La Transformation):
     }
   }
 
-  // Fallback (ne devrait jamais arriver)
+  // Fallback (should never happen)
   return {
     strength: 0.65,
     allowGeometryCorrection: false,
@@ -256,7 +256,7 @@ INTENSE CREATIVE ("Metamorphosis" - La Transformation):
 }
 
 // ========================================
-// PHYSICS BOOSTERS - BASÉS SUR LA DISTANCE
+// PHYSICS BOOSTERS - DISTANCE-BASED
 // ========================================
 
 export interface PhysicsBooster {
@@ -266,30 +266,30 @@ export interface PhysicsBooster {
 }
 
 /**
- * LOIS DE LA PHYSIQUE OPTIQUE
+ * OPTICAL PHYSICS LAWS
  *
- * Adapte le vocabulaire technique à la DISTANCE RÉELLE détectée par Gemini,
- * QUEL QUE SOIT LE SUJET (universel).
+ * Adapts technical vocabulary to ACTUAL DISTANCE detected by Gemini,
+ * REGARDLESS OF SUBJECT (universal).
  *
- * Distance PROCHE (Close-up, Extreme Close-up):
- * - Ordre: "Simulate Macro Lens Physics"
- * - Vocabulaire: Subsurface scattering, high-frequency texture, material imperfections
- * - Interdit: "Smooth"
+ * CLOSE Distance (Close-up, Extreme Close-up):
+ * - Order: "Simulate Macro Lens Physics"
+ * - Vocabulary: Subsurface scattering, high-frequency texture, material imperfections
+ * - Forbidden: "Smooth"
  *
- * Distance MOYENNE (Medium Shot):
- * - Ordre: "Balanced Focus & Detail"
- * - Vocabulaire: Natural detail preservation, optical clarity
+ * MEDIUM Distance (Medium Shot):
+ * - Order: "Balanced Focus & Detail"
+ * - Vocabulary: Natural detail preservation, optical clarity
  *
- * Distance LOIN (Full Body, Long Shot):
- * - Ordre: "Sharp Focus & Resolution"
- * - Vocabulaire: High optical resolution, sharp edges, global contrast
- * - Interdit: "Pores" (bruit sale)
+ * FAR Distance (Full Body, Long Shot):
+ * - Order: "Sharp Focus & Resolution"
+ * - Vocabulary: High optical resolution, sharp edges, global contrast
+ * - Forbidden: "Pores" (dirty noise)
  */
 export function getPhysicsBoosters(detected_framing: string | undefined): PhysicsBooster {
   const framing = (detected_framing || 'MEDIUM_SHOT').toUpperCase();
 
   // ========================================
-  // DISTANCE PROCHE (Macro Physics)
+  // CLOSE DISTANCE (Macro Physics)
   // ========================================
   if (framing === 'EXTREME_CLOSEUP' || framing === 'CLOSEUP') {
     return {
@@ -321,7 +321,7 @@ export function getPhysicsBoosters(detected_framing: string | undefined): Physic
   }
 
   // ========================================
-  // DISTANCE MOYENNE (Balanced Optics)
+  // MEDIUM DISTANCE (Balanced Optics)
   // ========================================
   else if (framing === 'MEDIUM_SHOT') {
     return {
@@ -346,7 +346,7 @@ export function getPhysicsBoosters(detected_framing: string | undefined): Physic
   }
 
   // ========================================
-  // DISTANCE LOIN (Resolution Priority)
+  // FAR DISTANCE (Resolution Priority)
   // ========================================
   else if (framing === 'FULL_BODY' || framing === 'LONG_SHOT') {
     return {
@@ -392,12 +392,12 @@ export function getPhysicsBoosters(detected_framing: string | undefined): Physic
 /**
  * ABSTRACT SEMANTIC CONTEXT
  *
- * Helper pour détecter le contexte sémantique d'une catégorie de manière abstraite
- * (utilisé pour suggested_additions dans analyze-image)
+ * Helper to detect semantic context of a category abstractly
+ * (used for suggested_additions in analyze-image)
  */
 export function getSemanticContextPrompt(category: string, derivative?: string): string {
-  // Ne pas hardcoder "Si c'est de la bouffe, ajoute de la vapeur"
-  // Demander de manière abstraite et universelle
+  // Don't hardcode "If it's food, add steam"
+  // Ask abstractly and universally
 
   const contextLabel = derivative || category;
 
