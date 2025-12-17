@@ -454,6 +454,8 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 
 ${buildExampleOutput(userLanguage)}
 
+${buildComplianceExamples()}
+
 **YOUR TASK: Analyze THIS specific image and generate YOUR OWN scores and recipes following the EXACT structure above.**
 **CRITICAL: Output ONLY the JSON object. Do NOT write "Here is the analysis" or ANY text before/after the JSON.**
 
@@ -1550,4 +1552,92 @@ Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[
   }
 
   return section;
+}
+
+/**
+ * 🛡️ COMPLIANCE EXAMPLES v1.0.0 - ENFORCEMENT PEDAGOGY
+ *
+ * This section provides explicit BAD vs GOOD examples to teach Gemini
+ * how to properly apply critical rules. "Show, don't tell."
+ *
+ * Guards covered:
+ * 1. Biometric Guard (body extension from closeup)
+ * 2. Restoration Guard (blur/deconvolution)
+ * 3. OCR Guard (product text protection)
+ * 4. Anti-Cartoon Guard (animal photorealism)
+ *
+ * @version 1.0.0
+ * @date 2025-12-17
+ */
+export function buildComplianceExamples(): string {
+  return `
+══════════════════════════════════════════════════════════════════════════════
+🛡️ 5. COMPLIANCE EXAMPLES (MANDATORY PATTERN RECOGNITION)
+══════════════════════════════════════════════════════════════════════════════
+
+⚠️ CRITICAL: These examples show EXACTLY how to apply the laws. Study them.
+
+**📐 GUARD 1: BIOMETRIC BODY EXTENSION (Zoom Guard)**
+*Trigger: detected_framing = CLOSEUP/EXTREME_CLOSEUP AND target = Full Body*
+
+❌ **BAD coherentPrompt (GENERIC - Will cause anatomical errors):**
+"Extend the image to show full body. Add professional clothing."
+
+✅ **GOOD coherentPrompt (COMPLIANT - Uses biometric inference):**
+"CRITICAL: Source is CLOSEUP, target is FULL_BODY. ACTIVATING BIOMETRIC EXTENSION.
+Analyzed neck width (sternocleidomastoid definition) indicates mesomorphic structure.
+Biacromial ratio ~1:2.3 relative to head width. Generate anatomically precise body
+with hip-to-shoulder ratio 0.82. Skeletal proportions must match visible physiology.
+Preserve facial identity exactly."
+
+**🔬 GUARD 2: RESTORATION (Blur/Quality Recovery)**
+*Trigger: technical_diagnosis.sharpness = "soft" | "motion_blur" | "out_of_focus"*
+
+❌ **BAD coherentPrompt (VAGUE - Won't restore details):**
+"Improve image sharpness and quality."
+
+✅ **GOOD coherentPrompt (COMPLIANT - Uses deconvolution physics):**
+"CRITICAL: Image exhibits motion blur. ACTIVATING DECONVOLUTION RESTORATION.
+Apply directional sharpening with Laplacian edge enhancement. Recover high-frequency
+texture from blurred data. Deconvolution kernel estimated at 3px radius. Restore
+iris detail and skin micro-texture. Avoid halation artifacts on highlight edges."
+
+**📦 GUARD 3: OCR INTEGRITY (Product Text Protection)**
+*Trigger: category = Product AND text/logo visible*
+
+❌ **BAD coherentPrompt (DANGEROUS - Text will warp):**
+"Enhance product photo with dramatic lighting. Make it more appealing."
+
+✅ **GOOD coherentPrompt (COMPLIANT - Protects text zones):**
+"CRITICAL: Product with visible text/logo detected. ACTIVATING OCR GUARD.
+Preserve ALL text and logos with maximum sharpness. Zero distortion on
+packaging and labels. Text zones are SACRED - apply enhancement ONLY to
+non-text areas. Studio 3-point lighting. Sharp edge-to-edge rendering.
+Material-correct specularity (glass IOR 1.52)."
+
+**🐾 GUARD 4: ANTI-CARTOON (Animal Photorealism)**
+*Trigger: category = Animal/Pet AND mode = Creative*
+
+❌ **BAD coherentPrompt (DANGEROUS - Will produce cartoon):**
+"Make the dog look cuter with big eyes. Add a fun colorful background."
+
+✅ **GOOD coherentPrompt (COMPLIANT - Maintains photorealism):**
+"CRITICAL: Animal subject in Creative mode. ACTIVATING ANTI-CARTOON GUARD.
+Output style MUST be: National Geographic wildlife photography.
+FORBIDDEN outputs: cartoon, CGI, Pixar, Disney, anthropomorphic.
+Enhance with Kajiya-Kay fur shading model. Anisotropic reflection on coat.
+Tapetum lucidum eye shine. Professional pet portrait quality. NO stylization."
+
+══════════════════════════════════════════════════════════════════════════════
+🚨 COMPLIANCE CHECKLIST (Verify before finalizing coherentPrompt):
+══════════════════════════════════════════════════════════════════════════════
+
+□ If body extension needed → Did I include "BIOMETRIC EXTENSION" + skeletal analysis?
+□ If image is blurry → Did I include "DECONVOLUTION" + physics restoration terms?
+□ If product with text → Did I include "OCR GUARD" + text protection directive?
+□ If animal in Creative mode → Did I include "ANTI-CARTOON" + photorealism mandate?
+
+⚠️ If a guard applies but is missing from your coherentPrompt, your response will be
+AUTO-CORRECTED by the system. Write it correctly the first time.
+`;
 }

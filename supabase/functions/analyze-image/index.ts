@@ -638,11 +638,167 @@ function normalizeStrategies(
   return fallbackStrategies;
 }
 
+// ========================================
+// 🛡️ COMPLIANCE GUARDS v1.0.0 - ENFORCEMENT POST-PROCESSING
+// ========================================
+// This function runs AFTER Gemini generates recipes.
+// It checks if critical rules were applied and INJECTS them if missing.
+// "Trust but verify" - The belt AND suspenders approach.
+// ========================================
+
+interface ComplianceContext {
+  category: string;
+  subCategory: string;
+  renderMode: 'creative' | 'faithful';
+  detected_framing: string | null;
+  technical_diagnosis: {
+    sharpness?: string;
+    exposure?: string;
+    noise_level?: string;
+  } | null;
+}
+
+/**
+ * 🛡️ Apply Compliance Guards to all strategies
+ *
+ * Guards implemented:
+ * 1. BIOMETRIC GUARD - Body extension from closeup
+ * 2. RESTORATION GUARD - Blur/deconvolution for soft images
+ * 3. OCR GUARD - Text protection for products
+ * 4. ANTI-CARTOON GUARD - Photorealism for animals
+ *
+ * @param strategies - Normalized strategies from Gemini
+ * @param context - Analysis context (category, framing, diagnosis, etc.)
+ * @returns Modified strategies with compliance injections
+ */
+function applyComplianceGuards(
+  strategies: any[],
+  context: ComplianceContext
+): any[] {
+  console.log(`[Guard] 🛡️ COMPLIANCE GUARD SYSTEM v1.0.0 - Checking ${strategies.length} recipes...`);
+  console.log(`[Guard] 📊 Context: category="${context.category}", subCategory="${context.subCategory}", framing="${context.detected_framing}", sharpness="${context.technical_diagnosis?.sharpness || 'unknown'}"`);
+
+  const { category, subCategory, renderMode, detected_framing, technical_diagnosis } = context;
+
+  // Normalize for bilingual support
+  const sub = (subCategory || '').toLowerCase();
+  const cat = (category || '').toLowerCase();
+
+  // Pre-compute guard trigger conditions
+  const isFullBodyTarget = sub.includes('full body') || sub.includes('corps entier') || sub.includes('full_body');
+  const isCloseupSource = detected_framing === 'CLOSEUP' || detected_framing === 'EXTREME_CLOSEUP';
+  const isBlurry = technical_diagnosis?.sharpness === 'soft' ||
+                   technical_diagnosis?.sharpness === 'motion_blur' ||
+                   technical_diagnosis?.sharpness === 'out_of_focus';
+  const isProduct = cat.includes('product') || cat.includes('produit');
+  const isAnimal = cat.includes('animal') || cat.includes('pet') || cat.includes('chien') || cat.includes('chat');
+  const isCreativeMode = renderMode === 'creative';
+
+  // Log which guards are eligible
+  console.log(`[Guard] 🔍 Guard eligibility: BIOMETRIC=${isCloseupSource && isFullBodyTarget}, RESTORATION=${isBlurry}, OCR=${isProduct}, ANTI-CARTOON=${isAnimal && isCreativeMode}`);
+
+  let totalGuardsActivated = 0;
+
+  const modifiedStrategies = strategies.map((strategy, index) => {
+    let coherentPrompt = strategy.coherentPrompt || '';
+    const promptLower = coherentPrompt.toLowerCase();
+    const modifications: string[] = [];
+
+    // 🛡️ GUARD 1: BIOMETRIC BODY EXTENSION
+    if (isCloseupSource && isFullBodyTarget) {
+      const hasBiometricTerms = promptLower.includes('biometric') ||
+                                promptLower.includes('osteolog') ||
+                                promptLower.includes('biacromial') ||
+                                promptLower.includes('skeletal') ||
+                                promptLower.includes('proportion') ||
+                                promptLower.includes('somatotype');
+
+      if (!hasBiometricTerms) {
+        console.log(`[Guard] 🛡️ BIOMETRIC GUARD ACTIVATED - Recipe ${index + 1}: Missing body extension physics`);
+        coherentPrompt += ' CRITICAL: Generate anatomically precise full-body extension. Apply biometric inference: analyze biacromial width relative to head size, deduce somatotype from visible neck musculature, maintain skeletal proportions and hip-to-shoulder ratio consistent with visible physiology.';
+        modifications.push('BIOMETRIC_EXTENSION');
+        totalGuardsActivated++;
+      }
+    }
+
+    // 🛡️ GUARD 2: RESTORATION (DECONVOLUTION)
+    if (isBlurry) {
+      const hasRestorationTerms = promptLower.includes('deconvolution') ||
+                                  promptLower.includes('restore') ||
+                                  promptLower.includes('deblur') ||
+                                  promptLower.includes('sharpen') ||
+                                  promptLower.includes('laplacian') ||
+                                  promptLower.includes('high-frequency');
+
+      if (!hasRestorationTerms) {
+        console.log(`[Guard] 🛡️ RESTORATION GUARD ACTIVATED - Recipe ${index + 1}: Missing blur recovery physics`);
+        coherentPrompt += ' CRITICAL: Apply deconvolution sharpening to restore lost details. Recover high-frequency texture with Laplacian edge enhancement. Motion deblur with edge-preserving algorithm. Restore iris detail and skin micro-texture without halation artifacts.';
+        modifications.push('DECONVOLUTION_RESTORATION');
+        totalGuardsActivated++;
+      }
+    }
+
+    // 🛡️ GUARD 3: OCR INTEGRITY (PRODUCT TEXT PROTECTION)
+    if (isProduct) {
+      const hasOCRTerms = promptLower.includes('ocr') ||
+                          promptLower.includes('text') ||
+                          promptLower.includes('logo') ||
+                          promptLower.includes('label') ||
+                          promptLower.includes('legib') ||
+                          promptLower.includes('packaging');
+
+      if (!hasOCRTerms) {
+        console.log(`[Guard] 🛡️ OCR GUARD ACTIVATED - Recipe ${index + 1}: Missing text protection`);
+        coherentPrompt += ' CRITICAL: Preserve ALL text and logos with maximum sharpness. OCR integrity mandatory - zero distortion on packaging and labels. Text zones are SACRED. Apply enhancement ONLY to non-text areas.';
+        modifications.push('OCR_PROTECTION');
+        totalGuardsActivated++;
+      }
+    }
+
+    // 🛡️ GUARD 4: ANTI-CARTOON (ANIMAL PHOTOREALISM)
+    if (isAnimal && isCreativeMode) {
+      const hasAntiCartoonTerms = promptLower.includes('photorealistic') ||
+                                  promptLower.includes('national geographic') ||
+                                  promptLower.includes('wildlife') ||
+                                  promptLower.includes('no cartoon') ||
+                                  promptLower.includes('kajiya') ||
+                                  promptLower.includes('anisotropic');
+
+      if (!hasAntiCartoonTerms) {
+        console.log(`[Guard] 🛡️ ANTI-CARTOON GUARD ACTIVATED - Recipe ${index + 1}: Missing photorealism mandate`);
+        coherentPrompt += ' CRITICAL: Output style MUST be National Geographic wildlife photography. FORBIDDEN: cartoon, CGI, Pixar, Disney, anthropomorphic, stylized. Apply Kajiya-Kay fur shading with anisotropic reflection. Professional pet portrait photorealism.';
+        modifications.push('ANTI_CARTOON');
+        totalGuardsActivated++;
+      }
+    }
+
+    // Log modifications for this strategy
+    if (modifications.length > 0) {
+      console.log(`[Guard] 📝 Recipe ${index + 1} compliance injections:`, modifications.join(', '));
+    }
+
+    return {
+      ...strategy,
+      coherentPrompt,
+      _complianceGuards: modifications.length > 0 ? modifications : undefined
+    };
+  });
+
+  // Final summary
+  if (totalGuardsActivated > 0) {
+    console.log(`[Guard] ✅ COMPLIANCE ENFORCEMENT COMPLETE: ${totalGuardsActivated} guard injection(s) applied`);
+  } else {
+    console.log(`[Guard] ✅ All ${strategies.length} recipes passed compliance check - Gemini followed the rules correctly`);
+  }
+
+  return modifiedStrategies;
+}
+
 
 // ========================================
 // MAIN HANDLER
 // ========================================
-const FUNCTION_VERSION = 'v2.1.0-SMART-RESCUE-PHYSICS'; // 🎯 Change this to verify deployment
+const FUNCTION_VERSION = 'v2.2.0-COMPLIANCE-GUARDS'; // 🛡️ Added 4 Compliance Guards (Biometric, Restoration, OCR, Anti-Cartoon)
 
 serve(async (req) => {
   // PRIORITY: Handle CORS preflight immediately
@@ -993,6 +1149,24 @@ serve(async (req) => {
     } catch (validationError) {
       console.error('[Validation] ⚠️ Gemini recipe validation failed:', validationError);
       // Continue with unvalidated (recovery was attempted in validateGeminiRecipes)
+    }
+
+    // 🛡️ PHASE 1.3: COMPLIANCE GUARDS - Force critical rules if Gemini forgot
+    // This is the "belt AND suspenders" approach - trust but verify
+    try {
+      const complianceContext: ComplianceContext = {
+        category,
+        subCategory,
+        renderMode: calculatedRenderMode,
+        detected_framing: result.detected_framing,
+        technical_diagnosis: result.technical_diagnosis
+      };
+
+      const guardedStrategies = applyComplianceGuards(finalStrategies, complianceContext);
+      finalStrategies.splice(0, finalStrategies.length, ...guardedStrategies);
+    } catch (guardError) {
+      console.error('[Guard] ⚠️ Compliance guard check failed:', guardError);
+      // Continue with unguarded strategies (better than crashing)
     }
 
     console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, 'renderMode:', calculatedRenderMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode

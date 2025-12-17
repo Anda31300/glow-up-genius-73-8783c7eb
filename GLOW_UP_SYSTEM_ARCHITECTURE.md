@@ -1,13 +1,88 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.4.0 - BLEND GUARDS (Law Hierarchy Enforcement)
+**Version**: Golden Master v5.5.0 - COMPLIANCE GUARDS (Belt & Suspenders Enforcement)
 **Date**: 2025-12-17
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v5.4.0 - BLEND GUARDS (Law Hierarchy Enforcement)
+## 🆕 GOLDEN MASTER v5.5.0 - COMPLIANCE GUARDS (Belt & Suspenders Enforcement)
+
+### Objectif: Garantir l'Exécution des Lois Critiques
+
+**Problème résolu**: Gemini reçoit les instructions (Biometric Body, Restoration, OCR Protection) mais les applique de manière aléatoire dans son `coherentPrompt`.
+
+**Solution**: **Compliance Guards** - Stratégie "ceinture ET bretelles":
+1. **Pédagogie (Ceinture)**: Exemples BAD vs GOOD dans le prompt système
+2. **Force (Bretelles)**: Injection post-traitement si Gemini a oublié
+
+### Guards Implémentés (4 Guards)
+
+| Guard | Trigger | Injection si Manquant |
+|-------|---------|----------------------|
+| **🧬 BIOMETRIC GUARD** | Source=CLOSEUP + Target=Full Body | Analyse biacromial, somatotype, proportions squelettiques |
+| **🔬 RESTORATION GUARD** | technical_diagnosis.sharpness ≠ sharp | Deconvolution, Laplacian edge enhancement, motion deblur |
+| **📦 OCR GUARD** | category = Product | Protection texte/logo, OCR integrity, zero distortion |
+| **🐾 ANTI-CARTOON GUARD** | category = Animal + mode = Creative | National Geographic style, Kajiya-Kay fur, NO CGI/cartoon |
+
+### Architecture avec Compliance Guards
+
+```
+FLUX ANALYSE IMAGE (analyze-image/index.ts)
+
+1. Gemini Vision Analysis
+   → Reçoit Golden Master Prompt avec COMPLIANCE EXAMPLES
+   → Génère coherentPrompt (devrait suivre les règles)
+   ↓
+2. normalizeStrategies()
+   → Formate les recettes
+   → Smart-Rescue si coherentPrompt manquant
+   ↓
+3. validateGeminiRecipes()
+   → Valide la structure des données
+   ↓
+4. 🛡️ applyComplianceGuards() ← NOUVEAU v5.5.0
+   → Vérifie présence des termes critiques dans coherentPrompt
+   → Injecte les règles manquantes avec préfixe "CRITICAL:"
+   → Log chaque activation: [Guard] 🛡️ BIOMETRIC GUARD ACTIVATED
+   ↓
+5. Final strategies → Frontend
+```
+
+### Exemples de Compliance (dans goldenMasterPrompt.ts)
+
+Le système inclut maintenant des exemples pédagogiques BAD vs GOOD pour chaque guard:
+
+```
+❌ BAD (générique): "Extend the image to show full body."
+✅ GOOD (compliant): "CRITICAL: ACTIVATING BIOMETRIC EXTENSION.
+   Analyzed neck width indicates mesomorphic structure.
+   Biacromial ratio ~1:2.3. Generate anatomically precise body..."
+```
+
+### Logs de Diagnostic
+
+```
+[Guard] 🛡️ COMPLIANCE GUARD SYSTEM v1.0.0 - Checking 4 recipes...
+[Guard] 📊 Context: category="Selfie/Portrait", subCategory="Full Body", framing="CLOSEUP"
+[Guard] 🔍 Guard eligibility: BIOMETRIC=true, RESTORATION=false, OCR=false, ANTI-CARTOON=false
+[Guard] 🛡️ BIOMETRIC GUARD ACTIVATED - Recipe 1: Missing body extension physics
+[Guard] 📝 Recipe 1 compliance injections: BIOMETRIC_EXTENSION
+[Guard] ✅ COMPLIANCE ENFORCEMENT COMPLETE: 1 guard injection(s) applied
+```
+
+### Fichiers Modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/goldenMasterPrompt.ts` | +`buildComplianceExamples()` - Section pédagogique BAD vs GOOD |
+| `analyze-image/index.ts` | +`applyComplianceGuards()` - Fonction d'injection post-traitement |
+| `analyze-image/index.ts` | v2.2.0-COMPLIANCE-GUARDS - Nouvelle version |
+
+---
+
+## 🔒 GOLDEN MASTER v5.4.0 - BLEND GUARDS (Law Hierarchy Enforcement)
 
 ### Objectif: Empêcher les Conflits de Lois
 
