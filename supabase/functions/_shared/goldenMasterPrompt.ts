@@ -294,6 +294,13 @@ You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...".
     "add": ["element1", "element2"],
     "remove": ["unwanted_element"]
   },
+  "technical_diagnosis": {
+    "exposure": "correct" | "underexposed" | "overexposed" | "mixed",
+    "white_balance": "neutral" | "warm" | "cool" | "mixed_lighting",
+    "noise_level": "clean" | "low" | "moderate" | "high",
+    "sharpness": "sharp" | "soft" | "motion_blur" | "out_of_focus",
+    "corrections_needed": ["exposure +0.5 EV", "white balance -500K"] // Array of specific fixes
+  },
   "recipes": [
     {
       "index": 0,
@@ -345,6 +352,16 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
   • "detected_gender": "female" | "male" | "mixed" | "unknown"
   • "gender_confidence": 0.95 (0.0-1.0 scale)
   • "detected_age_group": "adult" | "child" | "teen" | "senior" | "unknown"
+
+🔬 **CRITICAL: TECHNICAL DIAGNOSIS** (Photo Retoucher Analysis):
+- Analyze the image like a professional photo retoucher would:
+  1. **Exposure**: Is it correct, underexposed (too dark), overexposed (too bright), or mixed (some areas ok, others not)?
+  2. **White Balance**: Is it neutral, warm (yellowish), cool (bluish), or mixed_lighting (multiple color temps)?
+  3. **Noise Level**: Is it clean (minimal noise), low, moderate, or high (grainy)?
+  4. **Sharpness**: Is it sharp, soft (slightly unfocused), motion_blur, or out_of_focus?
+  5. **Corrections Needed**: List specific fixes needed (e.g., "exposure +0.5 EV", "white balance -300K", "noise reduction", "sharpen edges")
+- Return in field "technical_diagnosis": { exposure, white_balance, noise_level, sharpness, corrections_needed }
+- 🚨 IMPORTANT: Integrate corrections naturally into coherentPrompt (e.g., "Fix underexposure", "Correct warm cast")
 
 **CRITICAL ETHICAL RULE**: ALL recipes MUST preserve natural skin tone. It is FORBIDDEN to lighten or darken a person's complexion. When generating recipes for portraits, you MUST include skin tone preservation instructions.
 
@@ -1232,6 +1249,13 @@ function buildExampleOutput(userLanguage: string): string {
     "add": [],
     "remove": []
   },
+  "technical_diagnosis": {
+    "exposure": "correct",
+    "white_balance": "neutral",
+    "noise_level": "low",
+    "sharpness": "sharp",
+    "corrections_needed": []
+  },
   "suggestedMode": "balanced",
   "confidence": 0.8,
   "reasoning": "Image nécessitant ajustements légers pour rendu professionnel.",
@@ -1286,6 +1310,13 @@ function buildExampleOutput(userLanguage: string): string {
   "staging_suggestions": {
     "add": [],
     "remove": []
+  },
+  "technical_diagnosis": {
+    "exposure": "correct",
+    "white_balance": "neutral",
+    "noise_level": "low",
+    "sharpness": "sharp",
+    "corrections_needed": []
   },
   "suggestedMode": "balanced",
   "confidence": 0.8,

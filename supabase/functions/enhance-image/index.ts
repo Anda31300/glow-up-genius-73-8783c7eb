@@ -664,7 +664,13 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                   variantIndex: variantIndex,
                   renderMode: currentRenderMode as 'faithful' | 'creative',
                   detected_framing: analysisData?.detected_framing,
-                  staging_suggestions: analysisData?.staging_suggestions // 🎭 SEMANTIC SUGGESTIONS from Gemini
+                  staging_suggestions: analysisData?.staging_suggestions, // 🎭 SEMANTIC SUGGESTIONS from Gemini
+                  // 🔬 v5.0 GAP CLOSING - Previously orphan data now connected
+                  technical_diagnosis: analysisData?.technical_diagnosis,
+                  lighting_conditions: analysisData?.lighting_conditions,
+                  detected_gender: analysisData?.detected_gender,
+                  gender_confidence: analysisData?.gender_confidence,
+                  detected_age_group: analysisData?.detected_age_group
                 });
 
                 variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;

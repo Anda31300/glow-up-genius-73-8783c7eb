@@ -18,6 +18,16 @@ export interface OrganicVocabularySet {
   eyes?: string; // 🆕 v3.0.1 - Soul Signal (Portrait only)
 }
 
+// 🆕 v5.0 - Extended Animal Vocabulary Interface
+export interface AnimalVocabularySet extends OrganicVocabularySet {
+  eyes: string;           // Tapetum lucidum, corneal reflection
+  nose: string;           // Rhinarium texture
+  fur: string;            // Kajiya-Kay model, anisotropic reflection
+  feathers?: string;      // Iridescent sheen, layered keratin
+  scales?: string;        // Geometric patterns, reptilian texture
+  whiskers?: string;      // Vibrissae physics
+}
+
 export const ORGANIC_VOCABULARY = {
   // ========================================
   // HUMAN (Portrait, Selfie, Couple/Group)
@@ -56,14 +66,34 @@ export const ORGANIC_VOCABULARY = {
   },
 
   // ========================================
-  // ANIMAL / PET
+  // ANIMAL / PET - 🆕 v5.0 ZOOLOGICAL PHYSICS
   // ========================================
   animal: {
     texture: `Fur directionality (individual hair strands visible), wet nose specularity (realistic moisture), eye shine (tapetum lucidum reflection in canine/feline eyes), whisker definition (fine detail), coat texture variance (undercoat vs guard hairs), paw pad texture`,
 
     lighting: `Natural outdoor lighting preferred, soft directional light (fur texture visible), catchlights in eyes (vital for expression), rim light on fur edges (separation from background), avoid harsh overhead (flattens fur texture)`,
 
-    camera: `85-135mm equivalent (compression flatters animal features), f/2.8-4 aperture (subject sharp, background soft), eye-level perspective (from animal's viewpoint, not looking down), fast shutter (freeze motion)`
+    camera: `85-135mm equivalent (compression flatters animal features), f/2.8-4 aperture (subject sharp, background soft), eye-level perspective (from animal's viewpoint, not looking down), fast shutter (freeze motion)`,
+
+    // 🆕 v5.0 - ZOOLOGICAL VOCABULARY (Scientific Animal Physics)
+
+    // 👁️ EYES - The Soul Signal for Animals
+    eyes: `Tapetum lucidum reflection (natural eye glow in low light - characteristic of mammals), sharp pupil definition (round for dogs, vertical slit for cats), moist corneal surface (wet sphere reflection), bright catchlights (vital for lifelike expression), iris color accuracy (amber, brown, blue, heterochromia preservation), scleral exposure appropriate to species`,
+
+    // 👃 NOSE/SNOUT - Rhinarium Physics
+    nose: `Rhinarium texture (wet nose bump map with micro-relief), nostril definition and moisture highlights, species-specific nose shape (canine leather nose vs feline smaller nose), tactile whisker pads (vibrissae follicle bases visible), muzzle fur transition zone`,
+
+    // 🦊 FUR/COAT - Kajiya-Kay Hair Model
+    fur: `Anisotropic reflection (fur shine following hair direction), Kajiya-Kay hair shading model for realistic strand rendering, individual guard hairs vs soft undercoat layering, coat pattern accuracy (breed-specific markings SACRED), natural grooming texture (not artificially smooth), volumetric fur depth (3D coat appearance), color gradient accuracy in multi-tone coats`,
+
+    // 🦜 FEATHERS - Avian Physics (Birds)
+    feathers: `Iridescent sheen (structural coloration from keratin layers), layered feathering (contour feathers over down), barb and barbule micro-structure (visible in close-ups), preening oil sheen (natural waterproofing gloss), flight feather rigidity vs body feather softness, species-specific plumage patterns`,
+
+    // 🦎 SCALES - Reptilian/Fish Physics
+    scales: `Geometric scale patterns (species-accurate tessellation), keratin layer reflectivity (dry vs wet appearance), iridescent micro-texture on certain species, scale overlap direction and shadow, belly vs dorsal scale differentiation, shed-ready vs fresh scale appearance`,
+
+    // 🐱 WHISKERS - Vibrissae Physics
+    whiskers: `Tactile vibrissae (thick sensory hairs), whisker follicle visibility at base, natural curve and taper (thicker at base), species-appropriate whisker count and placement, whisker pad muscle definition, slight motion blur acceptable (natural movement)`
   },
 
   // ========================================
@@ -91,20 +121,58 @@ export const ORGANIC_VOCABULARY = {
 
 /**
  * Get organic vocabulary for a category
+ * 🆕 v5.0 - Extended to support animal-specific aspects (fur, feathers, scales, nose, whiskers)
  */
 export function getOrganicVocabulary(
   category: string,
-  aspect: 'texture' | 'lighting' | 'camera' | 'eyes'
+  aspect: 'texture' | 'lighting' | 'camera' | 'eyes' | 'fur' | 'feathers' | 'scales' | 'nose' | 'whiskers'
 ): string {
   const categoryKey = mapCategoryToVocabulary(category);
   const vocab = ORGANIC_VOCABULARY[categoryKey];
 
-  // Eyes aspect only exists for portrait
+  // Eyes aspect exists for portrait AND animal
   if (aspect === 'eyes') {
     return (vocab as any)?.eyes || '';
   }
 
+  // 🆕 v5.0 - Animal-specific aspects
+  if (categoryKey === 'animal') {
+    const animalVocab = vocab as any;
+    if (aspect === 'fur') return animalVocab?.fur || '';
+    if (aspect === 'feathers') return animalVocab?.feathers || '';
+    if (aspect === 'scales') return animalVocab?.scales || '';
+    if (aspect === 'nose') return animalVocab?.nose || '';
+    if (aspect === 'whiskers') return animalVocab?.whiskers || '';
+  }
+
   return vocab?.[aspect] || ORGANIC_VOCABULARY.universal[aspect];
+}
+
+/**
+ * 🆕 v5.0 - Get complete animal vocabulary for buildAnimalPhysics()
+ */
+export function getAnimalVocabulary(textureType?: 'FUR' | 'FEATHER' | 'SCALE'): {
+  eyes: string;
+  nose: string;
+  coat: string;
+  whiskers: string;
+} {
+  const animalVocab = ORGANIC_VOCABULARY.animal as any;
+
+  // Select coat type based on texture
+  let coatVocab = animalVocab.fur; // Default to fur
+  if (textureType === 'FEATHER') {
+    coatVocab = animalVocab.feathers;
+  } else if (textureType === 'SCALE') {
+    coatVocab = animalVocab.scales;
+  }
+
+  return {
+    eyes: animalVocab.eyes,
+    nose: animalVocab.nose,
+    coat: coatVocab,
+    whiskers: animalVocab.whiskers
+  };
 }
 
 /**

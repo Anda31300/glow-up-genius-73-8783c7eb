@@ -170,7 +170,15 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     gender_confidence: rawResult.gender_confidence || null,
     detected_age_group: rawResult.detected_age_group || null,
     // 🎭 STAGING SUGGESTIONS: Transfer add/remove suggestions from Gemini
-    staging_suggestions: rawResult.staging_suggestions || { add: [], remove: [] }
+    staging_suggestions: rawResult.staging_suggestions || { add: [], remove: [] },
+    // 🔬 TECHNICAL DIAGNOSIS v5.0: Transfer photo retoucher analysis from Gemini
+    technical_diagnosis: rawResult.technical_diagnosis || {
+      exposure: 'correct',
+      white_balance: 'neutral',
+      noise_level: 'clean',
+      sharpness: 'sharp',
+      corrections_needed: []
+    }
   };
 }
 

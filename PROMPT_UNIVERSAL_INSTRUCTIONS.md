@@ -14,7 +14,7 @@
 ```
 □ 0.1 LIRE GLOW_UP_SYSTEM_ARCHITECTURE.md
     - Ce fichier contient TOUTE l'architecture du système
-    - Comprendre le contexte AVANT de modifier quoi que ce soit
+    - Adopter une vue à 360° et comprendre le contexte AVANT de modifier quoi que ce soit
     - Vérifier les dernières versions documentées
     - Identifier où se situe la modification dans l'architecture
 
@@ -30,13 +30,17 @@
 
 ```
 □ 0.3 POSER DES QUESTIONS si zones d'ombre
+    - Identifier tous les potentiels conflits
     - Identifier les ambiguïtés dans la demande
+    - Imagines des suggestions pertinentes
     - Demander des clarifications AVANT d'implémenter
     - Ne pas deviner les intentions de l'utilisateur
     - Exemples de questions à poser:
       • "Tu veux modifier le comportement existant ou ajouter une alternative?"
       • "Cette règle s'applique-t-elle à tous les modes ou seulement Creative?"
       • "Dois-je aussi mettre à jour les tests/exemples?"
+      
+
 
 □ 0.4 PROPOSER DES PLANS D'ACTIONS classés
     - Lister les approches possibles (du plus recommandé au moins recommandé)

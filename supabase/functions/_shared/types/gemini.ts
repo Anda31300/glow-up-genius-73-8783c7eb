@@ -208,6 +208,19 @@ export interface GeminiAnalysisData {
   gender_confidence?: number; // 0.0-1.0 - Skip makeup rules if < 0.80
   // 🆕 v2.5.0 - Age Detection for age-appropriate transformations
   detected_age_group?: 'child' | 'teen' | 'adult' | 'senior' | 'unknown';
+  // 🆕 v5.0 - Technical Diagnosis (Photo Retoucher Analysis)
+  technical_diagnosis?: {
+    exposure?: 'correct' | 'underexposed' | 'overexposed' | 'mixed';
+    white_balance?: 'neutral' | 'warm' | 'cool' | 'mixed_lighting';
+    noise_level?: 'clean' | 'low' | 'moderate' | 'high';
+    sharpness?: 'sharp' | 'soft' | 'motion_blur' | 'out_of_focus';
+    corrections_needed?: string[];
+  };
+  // 🆕 v5.0 - Staging Suggestions (Semantic Modifications)
+  staging_suggestions?: {
+    add?: string[];
+    remove?: string[];
+  };
 }
 
 /**
