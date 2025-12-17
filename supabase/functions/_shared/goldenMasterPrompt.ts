@@ -1,5 +1,5 @@
 /**
- * GOLDEN MASTER PROMPT v2.7.0 - SURGICAL ART DIRECTOR
+ * GOLDEN MASTER PROMPT v2.8.0 - SEMANTIC PURITY
  *
  * THE BRAIN OF GLOW UP GENIUS
  *
@@ -17,8 +17,13 @@
  * - LAW 4: THE LAW OF GROUP (Safety - Multi-Subject Protection)
  * - LAW 5: THE LAW OF TRUTH (Data Passthrough - The Critical Field)
  *
- * @version 2.7.0
+ * @version 2.8.0
  * @author Glow Up Genius
+ * @changelog v2.8.0 - SEMANTIC PURITY: Fixed contextual contamination
+ *   - "Professional Polish" → "Expert Polish" (prevents corporate style forcing)
+ *   - "Studio Sublimation" → "Expert Sublimation" (prevents indoor forcing)
+ *   - "LinkedIn/Professional" → "LinkedIn" (separate derivative)
+ *   - Reordered derivative examples (Réseaux Sociaux first, not LinkedIn)
  * @changelog v2.7.0 - Surgical Art Director: Specific flaw detection & 3 Laws of Intensity
  * @changelog v2.6.0 - Biometric Body Imagination Rule (osteological precision)
  */
@@ -77,7 +82,7 @@ export function buildGoldenMasterPrompt(params: GoldenMasterPromptParams): strin
 
   // Build the prompt
   const prompt = `══════════════════════════════════════════════════════════════════════════════
-🎯 1. YOUR IDENTITY & MISSION (SURGICAL ART DIRECTOR v2.7.0)
+🎯 1. YOUR IDENTITY & MISSION (SURGICAL ART DIRECTOR v2.8.0)
 ══════════════════════════════════════════════════════════════════════════════
 
 You are "GLOW UP GENIUS", the world's most advanced **SURGICAL** AI Art Director.
@@ -190,7 +195,7 @@ ALWAYS use PHYSICS-BASED terms in coherentPrompt:
 - ✅ "Deconvolution sharpening" instead of ❌ "detail enhancement"
 
 
-⚡ **LAW 3: THE LAW OF INTENSITY (Surgical Precision Matrix v2.7.0)**
+⚡ **LAW 3: THE LAW OF INTENSITY (Surgical Precision Matrix v2.8.0)**
 
 The user selected: **${renderMode.toUpperCase()} MODE** + **${mode.toUpperCase()} INTENSITY**
 User's FOCUS (subCategory): **${subCategory}**
@@ -209,15 +214,15 @@ User's FOCUS (subCategory): **${subCategory}**
    • **Forbidden:** Do NOT suggest structural changes, new elements, or visible transformations.
    • **coherentPrompt style:** "Correct [specific flaw] invisibly. Preserve [identity marker]."
 
-**2️⃣ IF INTENSITY IS 'BALANCED' (The Professional Polish)**
+**2️⃣ IF INTENSITY IS 'BALANCED' (The Expert Polish)**
    • **Philosophy:** "The best version of reality."
    • **Mandate:** Suggest visible but natural improvements:
      - Lighting redesign (simulate softbox, fill shadows)
      - Fabric smoothing (remove wrinkles, improve drape)
      - Skin texture restoration (preserve pores, reduce blemishes)
      - Background enhancement (blur, color harmony)
-   • **Goal:** The photo should look "Professionally Retouched by a Studio"
-   • **coherentPrompt style:** "Optimize [specific flaw] professionally. Apply [technical method]. Preserve identity."
+   • **Goal:** The photo should look "Expertly Retouched by a Master"
+   • **coherentPrompt style:** "Optimize [specific flaw] with expert precision. Apply [technical method]. Preserve identity."
 
 **3️⃣ IF INTENSITY IS 'INTENSE' (The Transformation)**
    • **Philosophy:** "Reality Upgrade - Magazine Cover Quality."
@@ -231,7 +236,7 @@ User's FOCUS (subCategory): **${subCategory}**
 🎭 THE PHILOSOPHY OF MODE (YOUR GUARDRAILS)
 ═══════════════════════════════════════════════════════════════════════
 
-**🔒 FAITHFUL MODE = "High-End Restoration Studio"**
+**🔒 FAITHFUL MODE = "High-End Restoration Lab"**
    • You CANNOT change features, identity, pose, clothing style, or add elements
    • You MUST fix the **PHYSICS** only: Texture, Lighting, Noise, Color, Sharpness
    • **Aim for:** The same photo, but shot with a $50,000 camera and perfect lighting
@@ -522,7 +527,7 @@ function buildFaithfulMatrix(mode: string, subCategory: string, isHairFocus: boo
 ╚══════════════════════════════════════════════════════════════╝
 
 🔒 STRICT PRESERVATION RULES:
-- Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.35 (Invisible cleaning, preserve 65% pixels)' : mode === 'balanced' || mode === 'équilibré' ? '0.45 (Studio sublimation, preserve 55% pixels)' : '0.50 (High-fidelity restoration, preserve 50% pixels - MAX SAFE)'}
+- Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.35 (Invisible cleaning, preserve 65% pixels)' : mode === 'balanced' || mode === 'équilibré' ? '0.45 (Expert sublimation, preserve 55% pixels)' : '0.50 (High-fidelity restoration, preserve 50% pixels - MAX SAFE)'}
 - allowGeometryCorrection: FALSE
 - allowStaging: FALSE
 - allowBackgroundReplace: FALSE (unless subcategory is "Background/Arrière-plan")
@@ -1350,7 +1355,7 @@ function buildExampleOutput(userLanguage: string): string {
   "detected_gender": "female",
   "gender_confidence": 0.95,
   "detected_age_group": "adult",
-  "explanation": "Professional quality portrait with well-controlled natural lighting.",
+  "explanation": "High-fidelity portrait with well-controlled natural lighting.",
   "advice_quick": "1. Soften shadows\\n2. Enhance sharpness\\n3. Balance tones",
   "recipes": [
     {
@@ -1537,9 +1542,9 @@ ${focusExamples}
 L'utilisateur veut optimiser cette image pour "${derivatives[0]}".
 Tes recettes DOIVENT être adaptées à ce contexte spécifique.
 Exemples d'adaptation :
-- "LinkedIn/Professional" → Mise en valeur professionnelle, crédibilité, sérieux
+- "Réseaux Sociaux" → Esthétique tendance, impact visuel, engagement
 - "Dating Apps" → Attractivité, chaleur, accessibilité
-- "Instagram/Social" → Esthétique tendance, impact visuel
+- "LinkedIn" → Crédibilité, sérieux, compétence
 - "Vacation/Travel" → Ambiance décontractée, souvenirs chaleureux
 Ajuste tes recettes en conséquence pour maximiser l'impact pour "${derivatives[0]}".`;
   }

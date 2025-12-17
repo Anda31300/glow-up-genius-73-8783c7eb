@@ -82,7 +82,7 @@ SUBTLE FAITHFUL ("Invisible Restoration"):
           strength: 0.45,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-BALANCED FAITHFUL ("Studio Sublimation"):
+BALANCED FAITHFUL ("Expert Sublimation"):
 - Professional studio lighting simulation
 - Preserve 55% original pixels minimum
 - Enhanced texture quality WITHOUT structure modification
@@ -167,12 +167,12 @@ SUBTLE CREATIVE ("Soft Glam" - The Enhancement):
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-BALANCED CREATIVE ("Professional Polish" - The Style Upgrade):
+BALANCED CREATIVE ("Expert Polish" - The Style Upgrade):
 ✨ ACTION: Style upgrade with professional finish
 
 👤 SUBJECT:
 - Confident expression (subtle smile enhancement OK)
-- Studio atmosphere lighting
+- Controlled atmosphere lighting
 - Pose/angle: MODERATELY DIFFERENT (subtle adjustments OK)
   → Straighten head tilt, relax shoulders, better posture
 
@@ -211,7 +211,7 @@ INTENSE CREATIVE ("Metamorphosis" - The Transformation):
   → Shy posture → Confident stance, open body language
 
 👔 CLOTHING (DERIVATIVE-BASED TRANSFORMATION):
-- LinkedIn/Professional → Business Suit (matching skin tone)
+- LinkedIn → Business Suit (matching skin tone)
 - Fashion/Lookbook → Couture styling, editorial outfit
 - Dating Apps → Casual chic, approachable style
 - Events → Occasion-appropriate formal wear

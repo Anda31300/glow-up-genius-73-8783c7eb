@@ -2813,3 +2813,644 @@ export function sanitizePromptForGeneration(
 
   return sanitized;
 }
+
+// ============================================================================
+// 🎨 SIGNATURE BLENDS v1.0 - PRO RETOUCHER ENGINE
+// ============================================================================
+// 4 distinct visual philosophies × Derivative Context × Intensity Modulation
+// Each blend produces VISUALLY DIFFERENT results while respecting user context
+// ============================================================================
+
+/**
+ * 🎨 SIGNATURE BLEND RESULT
+ * The output structure for each of the 4 visual philosophies
+ */
+export interface SignatureBlendResult {
+  /** Display title for frontend (e.g., "Variante 1 : Texture & Haute Fidélité") */
+  title: string;
+  /** Short subtitle describing the blend philosophy */
+  subtitle: string;
+  /** The blend's artistic philosophy injection (prepended to prompt) */
+  philosophy: string;
+  /** Technical directives specific to this blend (appended to prompt) */
+  technicalDirectives: string;
+  /** Blend-specific negative prompts to avoid */
+  negativePrompts: string[];
+}
+
+/**
+ * 🧼 BASE HYGIENE - Technical Excellence Layer (ALWAYS ON)
+ * Minimum quality standard that applies to ALL variants regardless of mode
+ */
+export const BASE_HYGIENE = `🧼 BASE HYGIENE (Technical Excellence - ALWAYS ACTIVE):
+• Perfect White Balance (neutral, accurate color rendering)
+• Zero Chromatic Aberration (no color fringing on edges)
+• High Dynamic Range - NATURAL (not over-processed HDR look)
+• Correct Lens Distortion (geometric accuracy)
+• Clean Signal (denoise while preserving texture)
+• No compression artifacts, no banding in gradients`;
+
+/**
+ * 🎯 SIGNATURE BLEND TITLES (French - for Frontend Display)
+ */
+export const SIGNATURE_BLEND_TITLES = {
+  0: { title: 'Texture & Haute Fidélité', subtitle: 'The Purist' },
+  1: { title: 'Sculpture de Lumière', subtitle: 'The Sculptor' },
+  2: { title: 'Style Éditorial', subtitle: 'The Editorial' },
+  3: { title: 'Correction Intelligente', subtitle: 'The Corrector' }
+} as const;
+
+/**
+ * 🎨 GET SIGNATURE BLEND
+ * Main entry point for the Pro Retoucher Engine
+ *
+ * @param variantIndex - 0-3, determines which blend philosophy to use
+ * @param analysisData - Gemini's analysis output (technical_diagnosis, lighting, etc.)
+ * @param derivative - User's target context (LinkedIn, Dating, Social, etc.)
+ * @param intensity - subtle | balanced | intense
+ * @returns SignatureBlendResult with philosophy, directives, and metadata
+ */
+export function getSignatureBlend(
+  variantIndex: number,
+  analysisData: {
+    technical_diagnosis?: {
+      exposure?: string;
+      white_balance?: string;
+      noise_level?: string;
+      sharpness?: string;
+      corrections_needed?: string[];
+    };
+    lighting_conditions?: string;
+    detected_framing?: string;
+    detected_skin_tone?: string;
+    detected_gender?: string;
+  } | null,
+  derivative: string,
+  intensity: 'subtle' | 'balanced' | 'intense'
+): SignatureBlendResult {
+  // Normalize variant index to 0-3
+  const blendIndex = Math.max(0, Math.min(3, variantIndex));
+
+  console.log(`[SignatureBlend] 🎨 Building blend ${blendIndex} for derivative="${derivative}", intensity="${intensity}"`);
+
+  // Route to appropriate blend builder
+  switch (blendIndex) {
+    case 0:
+      return buildPuristBlend(analysisData, derivative, intensity);
+    case 1:
+      return buildSculptorBlend(analysisData, derivative, intensity);
+    case 2:
+      return buildEditorialBlend(analysisData, derivative, intensity);
+    case 3:
+      return buildCorrectorBlend(analysisData, derivative, intensity);
+    default:
+      return buildPuristBlend(analysisData, derivative, intensity);
+  }
+}
+
+/**
+ * 🔬 BLEND 1: THE PURIST (Texture & Sharpness Dominant)
+ * Philosophy: "Maximum optical clarity and texture fidelity"
+ * Focus: Deconvolution sharpening, high-frequency detail, neutral rendering
+ */
+function buildPuristBlend(
+  analysisData: any,
+  derivative: string,
+  intensity: 'subtle' | 'balanced' | 'intense'
+): SignatureBlendResult {
+  const derivativeLower = (derivative || '').toLowerCase();
+
+  // Derivative-specific texture philosophy
+  let derivativeAdaptation = '';
+  if (derivativeLower.includes('linkedin') || derivativeLower.includes('profess')) {
+    derivativeAdaptation = `Clinical sharpness, absolute clarity. Every detail must be crisp and professional.
+Sharp focus across the frame (f/5.6-f/8 equivalent depth of field).
+Clean, neutral color rendering - no artistic color grading.`;
+  } else if (derivativeLower.includes('dating') || derivativeLower.includes('rencontre') || derivativeLower.includes('social')) {
+    derivativeAdaptation = `Natural sharpness with slight organic softness on edges.
+Subtle film-like texture quality (not digital harshness).
+Preserve natural skin texture - authentic, not clinical.`;
+  } else {
+    derivativeAdaptation = `Balanced optical sharpness - professional yet natural.
+High-frequency detail preservation on key features.
+Texture must look photographed, not digitally processed.`;
+  }
+
+  // Intensity modulation
+  const intensityLayer = getIntensityModulation(intensity, 'purist');
+
+  return {
+    title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
+    subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
+    philosophy: `🔬 BLEND PHILOSOPHY: THE PURIST (Texture & Optical Excellence)
+
+DOMINANT APPROACH: High-frequency texture preservation with optical-grade sharpening.
+This variant prioritizes DETAIL FIDELITY over artistic interpretation.
+
+📐 TEXTURE RENDERING:
+• Deconvolution sharpening (mathematical optical correction, not edge enhancement)
+• High-frequency skin/material texture preserved at micro-level
+• Acutance optimization for perceived sharpness
+• ZERO plastic smoothing - maintain biological/material micro-structure
+
+💡 LIGHTING: Neutral, analytical lighting
+• Flat, even illumination that reveals texture
+• Minimal dramatic shadows
+• Color temperature: Neutral daylight (5500K-6000K)
+
+🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
+${derivativeAdaptation}
+
+${intensityLayer}`,
+    technicalDirectives: `PURIST TECHNICAL STACK:
+• Sharpening: Deconvolution (mathematical) > Unsharp Mask
+• Contrast: Local micro-contrast on texture, NOT global contrast boost
+• Clarity: High-frequency enhancement (NOT mid-tone contrast)
+• Noise: Luminance denoise ONLY, preserve color noise character
+• Texture: Biological/material micro-structure MANDATORY
+• Color: Neutral, accurate color science (CIE Lab adjustment)
+
+${BASE_HYGIENE}`,
+    negativePrompts: [
+      'smooth skin', 'soft focus', 'beauty blur', 'gaussian blur',
+      'plastic skin', 'airbrushed', 'over-smoothed', 'wax figure',
+      'instagram filter', 'soft glow', 'dreamy', 'hazy'
+    ]
+  };
+}
+
+/**
+ * 💡 BLEND 2: THE SCULPTOR (Volume & Light Dominant)
+ * Philosophy: "3D presence through masterful light manipulation"
+ * Focus: Dodge & Burn, volumetric lighting, shadow sculpting
+ */
+function buildSculptorBlend(
+  analysisData: any,
+  derivative: string,
+  intensity: 'subtle' | 'balanced' | 'intense'
+): SignatureBlendResult {
+  const derivativeLower = (derivative || '').toLowerCase();
+
+  // Derivative-specific lighting philosophy
+  let derivativeAdaptation = '';
+  if (derivativeLower.includes('linkedin') || derivativeLower.includes('profess')) {
+    // 🛡️ PHYSICS ONLY - No "Corporate" contamination
+    derivativeAdaptation = `Softbox 45° Diffused Light - clean, controlled shadows.
+3-point lighting setup: Key (45° angle), Fill (2 stops softer), Rim (edge separation).
+Shadow depth: 30% maximum (controlled falloff).
+Color temperature: 5500K neutral daylight.`;
+  } else if (derivativeLower.includes('dating') || derivativeLower.includes('rencontre')) {
+    // 🛡️ PHYSICS ONLY - No "Romantic" contamination
+    derivativeAdaptation = `Golden Hour Side-light - warm golden contrast.
+Soft directional light from 30-45° angle.
+Color temperature: 4500K-5000K (warm cast).
+Shadow softness: Inverse square law falloff, gentle transitions.`;
+  } else if (derivativeLower.includes('social') || derivativeLower.includes('réseaux') || derivativeLower.includes('instagram')) {
+    // 🛡️ PHYSICS ONLY - No "Fashion" contamination
+    derivativeAdaptation = `High-Key Ring Light Setup - frontal even illumination.
+Ring light or beauty dish at camera axis.
+Shadow ratio: 1:1.5 (minimal shadows).
+Catchlights: Centered, circular (ring light signature).`;
+  } else {
+    derivativeAdaptation = `Balanced Sculptural Lighting - dimensional but natural.
+Soft key light with graduated fill.
+Natural-looking volumetric enhancement.
+Professional photography lighting quality.`;
+  }
+
+  // Intensity modulation
+  const intensityLayer = getIntensityModulation(intensity, 'sculptor');
+
+  return {
+    title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
+    subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
+    philosophy: `💡 BLEND PHILOSOPHY: THE SCULPTOR (Volume & Dimensional Light)
+
+DOMINANT APPROACH: Light manipulation for 3D presence and dimensional depth.
+This variant prioritizes VOLUMETRIC IMPACT over flat detail preservation.
+
+🎭 LIGHT SCULPTING:
+• Global Dodge & Burn (zone-based exposure manipulation)
+• Micro Dodge & Burn (feature-specific contouring)
+• Shadow gradient control (soft falloff following inverse square law)
+• Highlight placement for dimensional pop
+
+🌟 VOLUMETRIC RENDERING:
+• Subsurface scattering simulation (skin luminosity)
+• Rim/edge lighting for subject separation
+• Catchlights: Sharp, well-defined, properly positioned
+• Background: Graduated lighting (not flat)
+
+🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
+${derivativeAdaptation}
+
+${intensityLayer}`,
+    technicalDirectives: `SCULPTOR TECHNICAL STACK:
+• Exposure: Zone-based (Ansel Adams zone system adapted)
+• Contrast: Deep, controlled (NOT crushed blacks)
+• Shadows: Open but present (40-60% shadow recovery)
+• Highlights: Protected, not blown
+• Separation: Rim light simulation on edges
+• Depth: Background darker than subject (atmospheric perspective)
+
+${BASE_HYGIENE}`,
+    negativePrompts: [
+      'flat lighting', 'no shadows', 'overexposed', 'blown highlights',
+      'crushed blacks', 'harsh shadows', 'direct flash', 'muddy',
+      'low contrast', 'washed out'
+    ]
+  };
+}
+
+/**
+ * 🎨 BLEND 3: THE EDITORIAL (Color & Ambiance Dominant)
+ * Philosophy: "Cinematic color storytelling and mood creation"
+ * Focus: Color grading, split toning, atmospheric depth
+ */
+function buildEditorialBlend(
+  analysisData: any,
+  derivative: string,
+  intensity: 'subtle' | 'balanced' | 'intense'
+): SignatureBlendResult {
+  const derivativeLower = (derivative || '').toLowerCase();
+
+  // Derivative-specific color philosophy
+  let derivativeAdaptation = '';
+  if (derivativeLower.includes('linkedin') || derivativeLower.includes('profess')) {
+    derivativeAdaptation = `Navy & Neutral Professional Palette.
+Color grading: Cool shadows (subtle blue), neutral midtones, warm highlights.
+Reliable, trustworthy color story.
+Saturation: Controlled, professional (avoid punchy colors).
+Skin tones: Healthy but not oversaturated.`;
+  } else if (derivativeLower.includes('dating') || derivativeLower.includes('rencontre')) {
+    // 🛡️ PHYSICS ONLY - No "Romantic" contamination (content word)
+    derivativeAdaptation = `Kodak Portra 400 Film Emulation - warm halation and lifted blacks.
+Color grading: 3200K warm cast, lifted shadow density, soft highlight rolloff (film shoulder curve).
+Rosy skin bloom (subsurface scattering emphasis for healthy rendering).
+Analogous warm palette (amber 2700K, peach midtones, soft pink accents).
+Nostalgic atmosphere via film grain texture and warm color temperature.`;
+  } else if (derivativeLower.includes('social') || derivativeLower.includes('réseaux') || derivativeLower.includes('instagram')) {
+    derivativeAdaptation = `Vibrant Punchy Colors - Teal & Orange or Complementary Pop.
+Color grading: High saturation on accent colors, controlled skin tones.
+Split toning: Cool shadows, warm highlights.
+Modern, trendy, scroll-stopping color impact.
+Bold but not garish - professional vibrance.`;
+  } else {
+    derivativeAdaptation = `Balanced Cinematic Color - versatile editorial look.
+Split toning: Subtle complementary colors.
+Color harmony: Cohesive palette throughout frame.
+Professional color science application.`;
+  }
+
+  // Intensity modulation
+  const intensityLayer = getIntensityModulation(intensity, 'editorial');
+
+  return {
+    title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
+    subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
+    philosophy: `🎨 BLEND PHILOSOPHY: THE EDITORIAL (Cinematic Color & Mood)
+
+DOMINANT APPROACH: Color storytelling through professional grading and atmospheric depth.
+This variant prioritizes EMOTIONAL IMPACT through color science.
+
+🌈 COLOR GRADING:
+• Cinematic color science (3-way color wheels)
+• Split toning (shadow/highlight color separation)
+• Color harmony enforcement (complementary or analogous)
+• Skin tone protection WITHIN grade (preserve ethnic identity)
+
+🌫️ ATMOSPHERIC DEPTH:
+• Color-based depth separation (warmer foreground, cooler background)
+• Subtle vignette for focus direction
+• Gradient background for editorial look
+• Atmospheric perspective through color
+
+🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
+${derivativeAdaptation}
+
+${intensityLayer}`,
+    technicalDirectives: `EDITORIAL TECHNICAL STACK:
+• Grading: 3-way color wheels (lift/gamma/gain)
+• Saturation: Vibrance over saturation (protect skin)
+• Split Tone: Shadow hue + Highlight hue
+• Curve: S-curve for contrast with color consideration
+• White Balance: Can be creative (warm/cool shift intentional)
+• Skin: HSL adjustment to protect within grade
+
+${BASE_HYGIENE}`,
+    negativePrompts: [
+      'desaturated', 'black and white', 'grey', 'dull colors',
+      'no color', 'washed out', 'oversaturated skin', 'unnatural colors',
+      'color banding', 'posterized'
+    ]
+  };
+}
+
+/**
+ * 🧠 BLEND 4: THE CORRECTOR (Gemini-Driven Intelligence)
+ * Philosophy: "Zero artistic bias - pure problem solving"
+ * Focus: Technical corrections based on Gemini's visual analysis
+ */
+function buildCorrectorBlend(
+  analysisData: any,
+  derivative: string,
+  intensity: 'subtle' | 'balanced' | 'intense'
+): SignatureBlendResult {
+  // Build corrections from Gemini's technical diagnosis
+  const corrections: string[] = [];
+  const diagnosis = analysisData?.technical_diagnosis;
+
+  if (diagnosis) {
+    // Exposure corrections
+    if (diagnosis.exposure === 'underexposed') {
+      corrections.push('EXPOSURE FIX: Lift shadows +0.5 to +0.8 EV, recover shadow detail');
+    } else if (diagnosis.exposure === 'overexposed') {
+      corrections.push('EXPOSURE FIX: Recover highlights -0.3 to -0.5 EV, reduce blown areas');
+    } else if (diagnosis.exposure === 'mixed') {
+      corrections.push('EXPOSURE FIX: HDR tone mapping - lift shadows, protect highlights simultaneously');
+    }
+
+    // White balance corrections
+    if (diagnosis.white_balance === 'warm') {
+      corrections.push('WHITE BALANCE FIX: Correct warm cast (-500K to -1000K), neutralize yellow/orange');
+    } else if (diagnosis.white_balance === 'cool') {
+      corrections.push('WHITE BALANCE FIX: Correct cool cast (+500K to +1000K), neutralize blue');
+    } else if (diagnosis.white_balance === 'mixed_lighting') {
+      corrections.push('WHITE BALANCE FIX: Selective WB correction by region, harmonize mixed sources');
+    }
+
+    // Noise corrections
+    if (diagnosis.noise_level === 'high') {
+      corrections.push('NOISE FIX: Strong luminance denoising, preserve edge detail, reduce chroma noise');
+    } else if (diagnosis.noise_level === 'moderate') {
+      corrections.push('NOISE FIX: Moderate denoising, maintain texture character');
+    }
+
+    // Sharpness corrections
+    if (diagnosis.sharpness === 'soft') {
+      corrections.push('SHARPNESS FIX: Deconvolution sharpening, enhance micro-contrast on edges');
+    } else if (diagnosis.sharpness === 'motion_blur') {
+      corrections.push('SHARPNESS FIX: Motion deblur where possible, accept residual softness');
+    }
+
+    // Additional corrections from Gemini
+    if (diagnosis.corrections_needed && diagnosis.corrections_needed.length > 0) {
+      diagnosis.corrections_needed.forEach((c: string) => {
+        corrections.push(`GEMINI DIRECTIVE: ${c}`);
+      });
+    }
+  }
+
+  // Lighting condition adaptation
+  const lighting = analysisData?.lighting_conditions;
+  if (lighting === 'backlit') {
+    corrections.push('LIGHTING FIX: Fill flash simulation, balance foreground/background exposure');
+  } else if (lighting === 'low_light') {
+    corrections.push('LIGHTING FIX: Lift exposure carefully, prioritize denoise, accept some grain');
+  } else if (lighting === 'harsh_shadows') {
+    corrections.push('LIGHTING FIX: Shadow fill, soften harsh transitions, reduce contrast in shadows');
+  }
+
+  // If no specific corrections needed
+  if (corrections.length === 0) {
+    corrections.push('NO CRITICAL ISSUES DETECTED: Apply balanced technical polish');
+    corrections.push('Fine-tune: Subtle exposure balance, micro-contrast, color harmony');
+  }
+
+  // Intensity modulation for corrector
+  const intensityLayer = getIntensityModulation(intensity, 'corrector');
+
+  return {
+    title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
+    subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
+    philosophy: `🧠 BLEND PHILOSOPHY: THE CORRECTOR (Intelligent Problem Solving)
+
+DOMINANT APPROACH: Zero artistic bias - pure technical correction driven by AI analysis.
+This variant is the "Smart Auto" - fixes what's wrong without imposing a style.
+
+🔍 GEMINI VISUAL ANALYSIS RESULTS:
+${corrections.map(c => `• ${c}`).join('\n')}
+
+⚖️ CORRECTION PRIORITY ORDER:
+1. Technical fixes FIRST (exposure, WB, noise, sharpness)
+2. Color accuracy SECOND (neutral, accurate rendering)
+3. Final polish LAST (subtle enhancement only)
+
+🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
+Corrections are applied contextually - professional contexts get clinical precision,
+lifestyle contexts get natural correction that preserves mood.
+
+${intensityLayer}`,
+    technicalDirectives: `CORRECTOR TECHNICAL STACK:
+• Exposure: Fix to correct histogram (not creative interpretation)
+• White Balance: Neutral target (accurate color representation)
+• Noise: Appropriate to source quality (don't over-denoise)
+• Sharpness: Restore optical clarity (not artificial enhancement)
+• Color: Accurate, not graded (preserve original intent)
+• Style: NONE - this is restoration, not transformation
+
+${BASE_HYGIENE}`,
+    negativePrompts: [
+      'heavy filter', 'artistic interpretation', 'style transfer',
+      'color grading', 'vintage look', 'film emulation',
+      'over-processed', 'artificial look', 'dramatic effect'
+    ]
+  };
+}
+
+/**
+ * 🎚️ INTENSITY MODULATION
+ * Adjusts the "aggressiveness" of each blend based on user's intensity choice
+ */
+function getIntensityModulation(
+  intensity: 'subtle' | 'balanced' | 'intense',
+  blendType: 'purist' | 'sculptor' | 'editorial' | 'corrector'
+): string {
+  const modulations: Record<string, Record<string, string>> = {
+    purist: {
+      subtle: `⚙️ INTENSITY: SUBTLE (Correct & Balance)
+• Invisible corrections - viewer should NOT notice processing
+• Preserve 70%+ of original texture character
+• Sharpening: Micro-level only, no visible halos
+• Philosophy: "Make it technically perfect, change nothing visible"`,
+      balanced: `⚙️ INTENSITY: BALANCED (Enhance & Define)
+• Visible but natural improvements
+• Feature definition enhancement (eyes, lips, edges)
+• Sharpening: Medium strength, feature-focused
+• Philosophy: "The best version of reality - polished but authentic"`,
+      intense: `⚙️ INTENSITY: INTENSE (Dramatize & Sculpt)
+• Maximum optical impact
+• Aggressive texture enhancement
+• Sharpening: Strong, commercial photography level
+• Philosophy: "Magazine-quality detail - every pore, every strand"`
+    },
+    sculptor: {
+      subtle: `⚙️ INTENSITY: SUBTLE (Correct & Balance)
+• Gentle shadow fill only
+• Minimal volumetric enhancement
+• Lighting: Correct issues, don't redesign
+• Philosophy: "Fix the light, don't stage it"`,
+      balanced: `⚙️ INTENSITY: BALANCED (Enhance & Define)
+• 3-point lighting simulation (key + fill + rim)
+• Noticeable but natural volumetric improvement
+• Catchlight enhancement, rim light suggestion
+• Philosophy: "Controlled illumination - dimensional but authentic"`,
+      intense: `⚙️ INTENSITY: INTENSE (Dramatize & Sculpt)
+• Dramatic light sculpting
+• Bold shadow play, pronounced rim lighting
+• Maximum 3D presence
+• Philosophy: "Cinematic lighting - dimensional impact"`
+    },
+    editorial: {
+      subtle: `⚙️ INTENSITY: SUBTLE (Correct & Balance)
+• Color correction only, not grading
+• Neutralize casts without adding style
+• Minimal split toning
+• Philosophy: "Perfect color, zero mood imposition"`,
+      balanced: `⚙️ INTENSITY: BALANCED (Enhance & Define)
+• Moderate color grading
+• Cohesive but not overwhelming palette
+• Tasteful split toning
+• Philosophy: "Editorial polish - stylish but appropriate"`,
+      intense: `⚙️ INTENSITY: INTENSE (Dramatize & Sculpt)
+• Bold cinematic color grading
+• Strong split toning, pronounced palette
+• Maximum color impact
+• Philosophy: "Magazine cover color - striking and memorable"`
+    },
+    corrector: {
+      subtle: `⚙️ INTENSITY: SUBTLE (Correct & Balance)
+• Fix critical issues only
+• Preserve original character
+• Minimal intervention approach
+• Philosophy: "If it's not broken, don't fix it"`,
+      balanced: `⚙️ INTENSITY: BALANCED (Enhance & Define)
+• Fix all detected issues
+• Balanced technical polish
+• Complete but natural correction
+• Philosophy: "Professional restoration - fix everything, show nothing"`,
+      intense: `⚙️ INTENSITY: INTENSE (Dramatize & Sculpt)
+• Aggressive correction + enhancement
+• Maximum technical quality
+• Deep restoration where needed
+• Philosophy: "Salvage and elevate - rescue any image"`
+    }
+  };
+
+  return modulations[blendType]?.[intensity] || modulations.purist.balanced;
+}
+
+// ============================================================================
+// 🛡️ BLEND GUARDS - LAW HIERARCHY ENFORCEMENT (v1.0)
+// ============================================================================
+// Ensures Signature Blends respect superior laws:
+// HIERARCHY: Zoom Guard > Group Safety > Mode Constraints > Blend Instructions
+// ============================================================================
+
+export interface BlendGuardConditions {
+  zoomRiskLevel: 'NONE' | 'LOW' | 'MEDIUM' | 'HIGH';
+  personCount: number;
+  renderMode: 'faithful' | 'creative';
+}
+
+/**
+ * 🛡️ Apply Law Hierarchy Guards to Signature Blends
+ *
+ * When a superior law (Zoom Guard, Group Safety, Faithful Mode) conflicts
+ * with a Blend's philosophy, the superior law WINS and the blend is constrained.
+ *
+ * @param blend - The original SignatureBlendResult
+ * @param variantIndex - Which blend (0=Purist, 1=Sculptor, 2=Editorial, 3=Corrector)
+ * @param conditions - The guard conditions to check
+ * @returns Modified blend with guards applied
+ */
+export function applyBlendGuards(
+  blend: SignatureBlendResult,
+  variantIndex: number,
+  conditions: BlendGuardConditions
+): SignatureBlendResult {
+  const { zoomRiskLevel, personCount, renderMode } = conditions;
+  const guardWarnings: string[] = [];
+  const modifiedBlend = { ...blend };
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚨 GUARD 1: Zoom Guard vs Purist (Variant 0)
+  // If HIGH/MEDIUM zoom risk: disable aggressive sharpening to prevent plastic look
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (variantIndex === 0 && (zoomRiskLevel === 'HIGH' || zoomRiskLevel === 'MEDIUM')) {
+    guardWarnings.push(`🛡️ ZOOM GUARD OVERRIDE (Law 1 > Blend): Zoom risk ${zoomRiskLevel} detected`);
+    guardWarnings.push(`⚠️ PURIST SHARPENING DISABLED: High-zoom pixels cannot survive aggressive sharpening`);
+    guardWarnings.push(`✅ ALTERNATIVE: Gentle unsharp mask only (radius=0.3px, amount=30%, threshold=high)`);
+    guardWarnings.push(`✅ FOCUS: Luminance noise reduction priority, texture preservation secondary`);
+    guardWarnings.push(`❌ FORBIDDEN: Micro-contrast boost, deconvolution sharpening, high-pass overlay`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚨 GUARD 2: Group Safety vs Sculptor (Variant 1)
+  // If >2 persons: force soft global lighting instead of dramatic directional
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (variantIndex === 1 && personCount > 2) {
+    guardWarnings.push(`🛡️ GROUP SAFETY OVERRIDE (Law 2 > Blend): ${personCount} persons detected`);
+    guardWarnings.push(`⚠️ SCULPTOR DRAMATIC LIGHTING DISABLED: Directional light creates uneven face exposure in groups`);
+    guardWarnings.push(`✅ ALTERNATIVE: Soft 180° wraparound fill (simulate large scrim overhead)`);
+    guardWarnings.push(`✅ RATIONALE: Multiple faces at different angles require omnidirectional illumination`);
+    guardWarnings.push(`❌ FORBIDDEN: Hard key light, pronounced rim lighting, dramatic shadow sculpting`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚨 GUARD 3: Faithful Mode vs Editorial (Variant 2)
+  // If Faithful mode: limit to color correction only, not grading/mood
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (variantIndex === 2 && renderMode === 'faithful') {
+    guardWarnings.push(`🛡️ FAITHFUL MODE OVERRIDE (Mode Law > Blend): Original color intent must be preserved`);
+    guardWarnings.push(`⚠️ EDITORIAL GRADING DISABLED: Faithful mode forbids mood alteration via color`);
+    guardWarnings.push(`✅ ALLOWED: Technical color correction (white balance, exposure balance, cast removal)`);
+    guardWarnings.push(`✅ ALLOWED: Subtle saturation balancing (no boost, only normalization)`);
+    guardWarnings.push(`❌ FORBIDDEN: Split toning, cinematic LUTs, palette shifts, mood storytelling`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ GUARD 4: Faithful Mode vs ALL Blends - Universal Constraint
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (renderMode === 'faithful' && variantIndex !== 3) { // Corrector (V4) is naturally faithful
+    guardWarnings.push(`🔒 FAITHFUL MODE ACTIVE: All transformations limited to technical corrections`);
+    guardWarnings.push(`📋 UNIVERSAL: Preserve original composition, pose, framing, clothing, expression`);
+  }
+
+  // Inject guard warnings into the blend if any conditions triggered
+  if (guardWarnings.length > 0) {
+    const guardSection = `
+⚠️ ═══════════════════════════════════════════════════════════════════════════
+   LAW HIERARCHY GUARDS ACTIVE - THESE OVERRIDE BLEND PHILOSOPHY
+═══════════════════════════════════════════════════════════════════════════
+${guardWarnings.join('\n')}
+═══════════════════════════════════════════════════════════════════════════
+
+`;
+
+    // Insert guards BEFORE technical directives (guards override blend philosophy)
+    modifiedBlend.technicalDirectives = guardSection + modifiedBlend.technicalDirectives;
+
+    // Also add guard-specific negative prompts
+    if (variantIndex === 0 && (zoomRiskLevel === 'HIGH' || zoomRiskLevel === 'MEDIUM')) {
+      modifiedBlend.negativePrompts = [
+        ...modifiedBlend.negativePrompts,
+        'oversharpened', 'crispy edges', 'halos around edges', 'plastic skin texture'
+      ];
+    }
+    if (variantIndex === 1 && personCount > 2) {
+      modifiedBlend.negativePrompts = [
+        ...modifiedBlend.negativePrompts,
+        'harsh shadows on faces', 'uneven lighting across group', 'dramatic side lighting'
+      ];
+    }
+    if (variantIndex === 2 && renderMode === 'faithful') {
+      modifiedBlend.negativePrompts = [
+        ...modifiedBlend.negativePrompts,
+        'color grading', 'cinematic color', 'teal and orange', 'split toning'
+      ];
+    }
+  }
+
+  return modifiedBlend;
+}

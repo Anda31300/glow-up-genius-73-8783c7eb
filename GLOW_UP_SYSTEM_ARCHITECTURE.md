@@ -1,9 +1,249 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.1.0 - Surgical Art Director (Specific Flaw Detection + 3 Laws of Intensity)
+**Version**: Golden Master v5.4.0 - BLEND GUARDS (Law Hierarchy Enforcement)
 **Date**: 2025-12-17
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 GOLDEN MASTER v5.4.0 - BLEND GUARDS (Law Hierarchy Enforcement)
+
+### Objectif: Empêcher les Conflits de Lois
+
+**Problème résolu**: Les Signature Blends pouvaient violer des lois supérieures (Zoom Guard, Group Safety, Faithful Mode).
+
+**Solution**: **Blend Guards** - Système de gardes-fous qui vérifie la hiérarchie des lois AVANT d'appliquer un blend.
+
+### Hiérarchie des Lois
+
+```
+PRIORITÉ 1: ZOOM GUARD (anti-hallucination)
+    │
+    ▼
+PRIORITÉ 2: GROUP SAFETY (protection multi-personnes)
+    │
+    ▼
+PRIORITÉ 3: MODE CONSTRAINTS (Faithful/Creative)
+    │
+    ▼
+PRIORITÉ 4: BLEND INSTRUCTIONS (philosophie visuelle)
+```
+
+### Guards Implémentés
+
+| Conflit | Guard | Action |
+|---------|-------|--------|
+| **Zoom HIGH + Purist** | Zoom Guard Override | Désactive sharpening agressif → Gentle USM only |
+| **>2 personnes + Sculptor** | Group Safety Override | Désactive lighting dramatique → Soft wraparound fill |
+| **Faithful + Editorial** | Mode Override | Désactive color grading → Color correction only |
+| **Faithful + ALL** | Universal Constraint | Préserve composition, pose, vêtements originaux |
+
+### Architecture avec Guards
+
+```
+                    ┌──────────────────────────────────────┐
+                    │     EARLY ZOOM RISK CALCULATION       │
+                    │   (AVANT création du blend)           │
+                    └──────────────────────────────────────┘
+                                      │
+                                      ▼
+                    ┌──────────────────────────────────────┐
+                    │     SIGNATURE BLEND CREATION          │
+                    │   (getSignatureBlend())               │
+                    └──────────────────────────────────────┘
+                                      │
+                                      ▼
+                    ┌──────────────────────────────────────┐
+                    │     🛡️ BLEND GUARDS APPLICATION       │
+                    │   (applyBlendGuards())                │
+                    │   - Check Zoom Risk vs Blend          │
+                    │   - Check Person Count vs Blend       │
+                    │   - Check Render Mode vs Blend        │
+                    │   → Inject override warnings          │
+                    │   → Add guard-specific negatives      │
+                    └──────────────────────────────────────┘
+                                      │
+                                      ▼
+                    ┌──────────────────────────────────────┐
+                    │     GUARDED BLEND → FINAL PROMPT      │
+                    └──────────────────────────────────────┘
+```
+
+### Corrections Anti-Contamination Sémantique (Physics Only)
+
+Les Signature Blends utilisent désormais un vocabulaire **100% physique/optique**:
+
+| Avant (Contaminant) | Après (Physics Only) | Raison |
+|---------------------|----------------------|--------|
+| `"Softbox Corporate Lighting"` | `"45° Diffused Key Light"` | "Corporate" = contexte destination |
+| `"warm, romantic contrast"` | `"warm golden-hour contrast (3200K)"` | "Romantic" = contexte destination |
+| `"High-Key Fashion Lighting"` | `"Ring Light Setup"` | "Fashion" = contexte destination |
+| `"classic romantic film look"` | `"Kodak Portra 400 Film Emulation"` | "Romantic" = contexte destination |
+| `"Studio quality"` | `"Controlled illumination"` | "Studio" = contexte lieu |
+
+### Fichiers Modifiés
+
+| Fichier | Changements |
+|---------|-------------|
+| `promptGenerator.ts` | +120 lignes: `applyBlendGuards()`, `BlendGuardConditions` interface |
+| `promptGenerator.ts` | Corrections Physics Only dans les 4 builders |
+| `enhance-image/index.ts` | Early zoom calculation + guards integration |
+
+### Code d'Intégration
+
+```typescript
+// 1. Early Zoom Risk Calculation
+const earlyZoomRisk = calculateZoomRisk(analysisData?.detected_framing, subCategory, category);
+const personCount = analysisData?.person_count || 1;
+
+// 2. Create Blend
+let signatureBlend = getSignatureBlend(variantIndex, analysisData, derivative, intensity);
+
+// 3. Apply Guards (BEFORE using blend)
+const guardConditions: BlendGuardConditions = {
+  zoomRiskLevel: earlyZoomRisk.riskLevel,
+  personCount: personCount,
+  renderMode: renderMode
+};
+signatureBlend = applyBlendGuards(signatureBlend, variantIndex, guardConditions);
+
+// 4. Use guarded blend in prompt
+variantPrompt = `${signatureBlend.philosophy}...`;
+```
+
+---
+
+## 🎨 GOLDEN MASTER v5.3.0 - SIGNATURE BLENDS (Pro Retoucher Engine)
+
+### Objectif: Diversité Visuelle des 4 Variantes
+
+**Problème résolu**: Les 4 variantes générées étaient visuellement trop similaires.
+
+**Solution**: **Signature Blends** - 4 philosophies de retouche distinctes:
+
+| Variante | Nom Frontend | Philosophie | Dominante |
+|----------|--------------|-------------|-----------|
+| **V1** | Texture & Haute Fidélité | THE PURIST | Netteté optique, texture haute fréquence, rendu neutre |
+| **V2** | Sculpture de Lumière | THE SCULPTOR | Dodge & Burn, éclairage volumétrique, présence 3D |
+| **V3** | Style Éditorial | THE EDITORIAL | Color grading cinématique, split toning, ambiance |
+| **V4** | Correction Intelligente | THE CORRECTOR | 100% piloté par Gemini (exposition, WB, bruit, netteté) |
+
+### Architecture de Fusion
+
+```
+                    ┌──────────────────────────────────────┐
+                    │     SIGNATURE BLEND PHILOSOPHY        │
+                    │   (Texture / Volume / Color / Fix)    │
+                    └──────────────────────────────────────┘
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      SAFETY MODIFIERS                                     │
+│  (Skin Tone Protection + Framing Constraint + Rendering Mode)            │
+└──────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│                    GEMINI COHERENT PROMPT                                 │
+│  (Observations visuelles spécifiques: "T-shirt froissé", "posture...")   │
+└──────────────────────────────────────────────────────────────────────────┘
+                                      │
+                                      ▼
+┌──────────────────────────────────────────────────────────────────────────┐
+│               SIGNATURE BLEND TECHNICAL DIRECTIVES                        │
+│                     + BASE HYGIENE (Always On)                           │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### Adaptation Contextuelle (Derivative × Intensity)
+
+Chaque blend s'adapte au contexte utilisateur:
+
+| Derivative | THE PURIST | THE SCULPTOR | THE EDITORIAL |
+|------------|------------|--------------|---------------|
+| LinkedIn | Clinical sharpness | 45° Diffused Key Light | Navy & neutral tones |
+| Dating | Natural sharpness | Golden hour 3200K side-light | Kodak Portra 400 warm |
+| Social | Organic texture | Ring Light 5500K Setup | Teal & Orange |
+
+### Modulation d'Intensité
+
+| Intensité | Action | Philosophie |
+|-----------|--------|-------------|
+| **SUBTLE** | Correct & Balance | "Change nothing visible" |
+| **BALANCED** | Enhance & Define | "Best version of reality" |
+| **INTENSE** | Dramatize & Sculpt | "Magazine-quality impact" |
+
+### BASE HYGIENE (Always On)
+
+Standards techniques minimaux appliqués systématiquement:
+- Perfect White Balance
+- Zero Chromatic Aberration
+- High Dynamic Range (Natural)
+- Correct Lens Distortion
+- Clean Signal (denoise + texture)
+- No compression artifacts
+
+### Fichiers Modifiés
+
+| Fichier | Changements |
+|---------|-------------|
+| `promptGenerator.ts` | +500 lignes: `getSignatureBlend()`, 4 builders, `BASE_HYGIENE` |
+| `enhance-image/index.ts` | Import + injection blend dans boucle génération |
+
+### Impact Frontend
+
+L'objet `strategy` renvoyé contient désormais:
+```typescript
+{
+  name: "Variante 1 : Texture & Haute Fidélité",  // Blend title
+  blendSubtitle: "The Purist",                     // Blend philosophy
+  description: "...",                              // Gemini description
+  // ... autres champs préservés
+}
+```
+
+---
+
+## 🔒 GOLDEN MASTER v5.2.0 - SEMANTIC PURITY
+
+### Problème résolu: CONTAMINATION CONTEXTUELLE
+
+**Bug identifié**: L'utilisateur sélectionne "Réseaux Sociaux" mais reçoit des suggestions de style "LinkedIn/Corporate".
+
+**Cause racine**: Les mots décrivant la QUALITÉ étaient interprétés par Gemini comme des instructions de CONTENU:
+- `"Professional Polish"` → Gemini interprète: "Rends-le corporate/LinkedIn"
+- `"Studio Sublimation"` → Gemini interprète: "Mets un fond studio blanc"
+- `"LinkedIn/Professional"` listé EN PREMIER → Gemini priorise ce contexte
+
+### Corrections Sémantiques Appliquées (v2.8.0 Golden Master Prompt)
+
+| Avant (Contaminant) | Après (Neutre) | Fichier |
+|---------------------|----------------|---------|
+| `"Professional Polish"` | `"Expert Polish"` | `goldenMasterPrompt.ts`, `universalMatrix.ts` |
+| `"Professionally Retouched by a Studio"` | `"Expertly Retouched by a Master"` | `goldenMasterPrompt.ts` |
+| `"Studio Sublimation"` | `"Expert Sublimation"` | `goldenMasterPrompt.ts`, `universalMatrix.ts` |
+| `"High-End Restoration Studio"` | `"High-End Restoration Lab"` | `goldenMasterPrompt.ts` |
+| `"Studio atmosphere lighting"` | `"Controlled atmosphere lighting"` | `universalMatrix.ts` |
+| `"LinkedIn/Professional"` (premier) | `"Réseaux Sociaux"` (premier) | `goldenMasterPrompt.ts` |
+
+### Audit Sémantique Préventif
+
+Termes audités et leur statut de risque:
+
+| Terme | Occurrences | Risque | Action |
+|-------|-------------|--------|--------|
+| `Cinematic/Dramatic` | 8 | 🟡 MEDIUM | Surveillance |
+| `Editorial/Fashion` | 12 | 🟢 LOW | Aucune (bien scopé) |
+| `Luxury/Premium/High-end` | 15 | 🟠 MEDIUM-HIGH | Surveillance |
+| `Studio` (hors technique) | 23 | 🔴 HIGH | ✅ Corrigé |
+| `Gourmet` | 3 | 🟡 MEDIUM | Surveillance |
+
+### Impact Technique
+
+- **Golden Master Prompt**: v2.7.0 → v2.8.0
+- **Universal Matrix**: Behavioral descriptions corrigées
+- **Derivative Examples**: Réordonnés (Réseaux Sociaux premier, LinkedIn séparé)
 
 ---
 
@@ -33,11 +273,11 @@
    - **Mode × Intensity** → Strength calculation systématique
    - **FAITHFUL MODE** (Structure Guardian):
      - subtle: `0.35` (Invisible Cleanup - 65% pixels preserved)
-     - balanced: `0.45` (Studio Sublimation - 55% pixels preserved)
+     - balanced: `0.45` (Expert Sublimation - 55% pixels preserved)
      - intense: `0.50` (High-Fidelity Restoration - Max Security)
    - **CREATIVE MODE** (Artistic Director):
      - subtle: `0.55` (Cosmetic improvements, glow authorized)
-     - balanced: `0.65` (Style upgrade, professional polish)
+     - balanced: `0.65` (Style upgrade, expert polish)
      - intense: `0.85` (FULL UNLOCK - Staging + Geometry)
 
 2. **🔬 PHYSICS BOOSTERS** (Distance-Based, NOT Category-Based):

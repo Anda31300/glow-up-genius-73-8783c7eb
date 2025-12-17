@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt, calculateZoomRisk } from "../_shared/promptGenerator.ts";
+import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, type SignatureBlendResult, type BlendGuardConditions } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
@@ -621,12 +621,42 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                 }
               }
 
+              // 🛡️ EARLY ZOOM RISK CALCULATION (needed for Blend Guards)
+              // Must calculate BEFORE blend creation to apply law hierarchy
+              const earlyZoomRisk = calculateZoomRisk(
+                analysisData?.detected_framing,
+                subCategory || 'portrait',
+                category || 'photo'
+              );
+              const personCount = analysisData?.person_count || 1;
+
+              // 🎨 SIGNATURE BLEND v1.0 - PRO RETOUCHER ENGINE
+              // Each variant gets a distinct visual philosophy (Texture/Volume/Color/Intelligence)
+              let signatureBlend = getSignatureBlend(
+                variantIndex,
+                analysisData,
+                derivatives?.[0] || '',
+                (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense'
+              );
+
+              // 🛡️ BLEND GUARDS v1.0 - LAW HIERARCHY ENFORCEMENT
+              // Apply guards BEFORE using blend in prompt
+              // HIERARCHY: Zoom Guard > Group Safety > Mode Constraints > Blend Instructions
+              const guardConditions: BlendGuardConditions = {
+                zoomRiskLevel: earlyZoomRisk.riskLevel,
+                personCount: personCount,
+                renderMode: (renderMode || 'faithful') as 'faithful' | 'creative'
+              };
+              signatureBlend = applyBlendGuards(signatureBlend, variantIndex, guardConditions);
+
+              console.log(`[Variant ${variantIndex}] 🎨 SIGNATURE BLEND: "${signatureBlend.title}" (${signatureBlend.subtitle})`);
+              console.log(`[Variant ${variantIndex}] 🛡️ BLEND GUARDS: zoom=${guardConditions.zoomRiskLevel}, persons=${guardConditions.personCount}, mode=${guardConditions.renderMode}`);
+
               if (currentStrategy.coherentPrompt) {
-                // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C)
-                // This coherentPrompt contains SPECIFIC visual observations from Gemini's image analysis
-                // (e.g., "WRINKLED T-shirt", "slouched posture", "cluttered background")
-                // instead of generic instructions ("improve lighting", "enhance texture")
-                console.log(`[Variant ${variantIndex}] ✅✅✅ Using coherentPrompt from Gemini with SPECIFIC visual observations`);
+                // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C) + SIGNATURE BLEND FUSION
+                // coherentPrompt = SPECIFIC visual observations from Gemini (e.g., "WRINKLED T-shirt")
+                // signatureBlend = VISUAL PHILOSOPHY (Texture/Volume/Color/Correction)
+                console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION: Gemini coherentPrompt + Signature Blend "${signatureBlend.subtitle}"`);
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
 
@@ -635,8 +665,13 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
-                variantPrompt = `${safeSkinTone}${safeFraming}${safeRendering}\n\n${currentStrategy.coherentPrompt}`;
-                console.log(`[Variant ${variantIndex}] 🎨 FINAL Prompt with modifiers length: ${variantPrompt.length} characters`);
+                // 🎨 FUSION ARCHITECTURE:
+                // 1. Signature Blend Philosophy (artistic direction)
+                // 2. Safety modifiers (skin tone, framing, rendering mode)
+                // 3. Gemini's coherentPrompt (specific observations)
+                // 4. Signature Blend Technical Directives (including BASE_HYGIENE)
+                variantPrompt = `${signatureBlend.philosophy}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${currentStrategy.coherentPrompt}\n\n${signatureBlend.technicalDirectives}`;
+                console.log(`[Variant ${variantIndex}] 🎨 FINAL FUSION Prompt length: ${variantPrompt.length} characters`);
 
               } else {
                 // Fallback: Generate prompt using parameters or generic approach
@@ -673,7 +708,8 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                   detected_age_group: analysisData?.detected_age_group
                 });
 
-                variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                // 🎨 FALLBACK with SIGNATURE BLEND FUSION
+                variantPrompt = `${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
                 variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
@@ -716,8 +752,11 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                   }
                 }
 
-                // ✅ PROMPT IS NOW COMPLETE with recipe-specific instructions
-                console.log(`[Variant ${variantIndex}] ✅ Rich prompt generated from recipe data`);
+                // 🎨 ADD SIGNATURE BLEND TECHNICAL DIRECTIVES (includes BASE_HYGIENE)
+                variantPrompt += `\n${signatureBlend.technicalDirectives}`;
+
+                // ✅ PROMPT IS NOW COMPLETE with recipe-specific instructions + Signature Blend
+                console.log(`[Variant ${variantIndex}] ✅ FALLBACK FUSION: Recipe data + Signature Blend "${signatureBlend.subtitle}"`);
                 console.log(`[Variant ${variantIndex}] 🎨 Generated Prompt preview:`, variantPrompt.substring(0, 200) + '...');
               }
 
@@ -1381,13 +1420,19 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
               });
 
               // ✅ PASSTHROUGH: Preserve ALL Gemini fields using spread operator
+              // 🎨 SIGNATURE BLEND v1.0: Override name/title with Blend identity
               const finalStrategyData = {
                 // 🎯 CRITICAL: Spread original strategy FIRST to preserve ALL fields (including approach, description, etc.)
                 ...currentStrategy,
 
-                // Then normalize/override specific fields for consistency
-                name: currentStrategy.name || currentStrategy.strategyName || currentStrategy.label || `Variante ${variantIndex + 1}`,
+                // 🎨 SIGNATURE BLEND: Use Blend title as the variant name (e.g., "Variante 1 : Texture & Haute Fidélité")
+                name: signatureBlend.title,
+                // Keep Gemini description as the detailed description (specific observations)
                 description: currentStrategy.description || currentStrategy.approach || currentStrategy.improvementApproach || currentStrategy.rationale || 'Amélioration personnalisée',
+
+                // 🎯 NEW: Add signature blend metadata for frontend
+                blendSubtitle: signatureBlend.subtitle,
+                blendPhilosophy: signatureBlend.subtitle, // e.g., "The Purist", "The Sculptor"
 
                 // 🎯 NEW: Explicitly preserve 'approach' field (used by frontend for display)
                 approach: currentStrategy.approach || currentStrategy.description || currentStrategy.improvementApproach || 'Amélioration personnalisée',
