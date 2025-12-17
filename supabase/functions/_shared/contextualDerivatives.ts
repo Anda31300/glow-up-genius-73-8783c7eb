@@ -1657,11 +1657,10 @@ function generatePortraitTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 PERCEPTUAL QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 TECHNICAL ENHANCEMENT:
 - Exposure: +15-20% luminance, recover shadow details in face
 - Color: Skin tone locus preservation (CIE Lab deltaE < 3), maintain natural skin hues
 - Contrast: Moderate S-curve (gamma 1.3-1.5), gentle midtone lift
@@ -1669,7 +1668,7 @@ function generatePortraitTechnicalEnhancement(
 - Saturation: Moderate (5-8% boost), natural skin vibrancy
 - CRITICAL: Preserve identity, natural skin texture, authentic appearance`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 PERCEPTUAL QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 TECHNICAL ENHANCEMENT:
 - Exposure: +8-12% luminance, subtle shadow recovery
 - Color: Skin tone accuracy (CIE Lab deltaE < 5), natural warmth
 - Contrast: Gentle S-curve (gamma 1.2), subtle midtone enhancement
@@ -1677,7 +1676,7 @@ function generatePortraitTechnicalEnhancement(
 - Saturation: Gentle (3-5% boost), maintain natural look
 - CRITICAL: Natural presentation, minimal intervention`;
     } else {
-      return `🔬 PERCEPTUAL QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 TECHNICAL ENHANCEMENT:
 - Exposure: +3-5% luminance, minimal shadow lift
 - Color: Preserve skin tones exactly (CIE Lab deltaE < 7)
 - Contrast: Very gentle adjustment (gamma 1.1)
@@ -1687,7 +1686,7 @@ function generatePortraitTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 CREATIVE PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ENHANCEMENT:
 - Exposure: +25-35% luminance, dramatic shadow recovery, high-key aesthetic
 - Color: Enhanced skin tones (CIE Lab warm shift +5-8), magazine-quality glow
 - Contrast: Strong S-curve (gamma 1.6-2.0), dramatic depth, rich blacks
@@ -1695,7 +1694,7 @@ function generatePortraitTechnicalEnhancement(
 - Saturation: Bold (12-18% boost), vibrant natural colors, editorial look
 - Creative latitude: Professional retouching, beauty editorial aesthetic`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 CREATIVE PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ENHANCEMENT:
 - Exposure: +15-20% luminance, noticeable shadow recovery
 - Color: Warm skin enhancement (CIE Lab +3-5), flattering tones
 - Contrast: Balanced S-curve (gamma 1.4-1.5), pleasing depth
@@ -1703,7 +1702,7 @@ function generatePortraitTechnicalEnhancement(
 - Saturation: Noticeable (8-12% boost), appealing vibrancy
 - Creative latitude: Flattering enhancements, natural beauty look`;
     } else {
-      return `🎨 CREATIVE PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ENHANCEMENT:
 - Exposure: +8-12% luminance, gentle shadow recovery
 - Color: Slight warm shift (CIE Lab +2), flattering skin tones
 - Contrast: Gentle S-curve (gamma 1.2-1.3), subtle depth
@@ -1722,11 +1721,10 @@ function generateGroupTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 GROUP PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🔬 GROUP TECHNICAL ENHANCEMENT:
 - Exposure: +15-20% luminance, uniform lighting across all subjects
 - Color: Harmonize multiple skin tones (CIE Lab deltaE < 3 per person), consistent color temperature
 - Contrast: Moderate S-curve (gamma 1.3-1.4), balanced depth for all subjects
@@ -1734,7 +1732,7 @@ function generateGroupTechnicalEnhancement(
 - Saturation: Moderate (5-8% boost), consistent vibrancy
 - CRITICAL: Equal enhancement for all subjects, preserve all identities`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 GROUP PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🔬 GROUP TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance, balanced lighting
 - Color: Preserve all skin tones naturally (CIE Lab deltaE < 5 each)
 - Contrast: Gentle S-curve (gamma 1.2), subtle depth
@@ -1742,7 +1740,7 @@ function generateGroupTechnicalEnhancement(
 - Saturation: Gentle (3-5% boost), natural group look
 - CRITICAL: Consistent enhancement, natural group presentation`;
     } else {
-      return `🔬 GROUP PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🔬 GROUP TECHNICAL ENHANCEMENT:
 - Exposure: +5-8% luminance, minimal adjustment
 - Color: Preserve all skin tones exactly (CIE Lab deltaE < 7 each)
 - Contrast: Very gentle (gamma 1.1)
@@ -1752,7 +1750,7 @@ function generateGroupTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 GROUP CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 GROUP CREATIVE ENHANCEMENT:
 - Exposure: +25-35% luminance, dramatic even lighting, magazine group aesthetic
 - Color: Enhanced harmonized skin tones (CIE Lab warm +5-8 uniform), editorial unity
 - Contrast: Strong S-curve (gamma 1.6-1.8), dramatic group depth
@@ -1760,7 +1758,7 @@ function generateGroupTechnicalEnhancement(
 - Saturation: Bold (12-18% boost), vibrant group editorial
 - Creative latitude: Professional group retouching, cohesive magazine look`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 GROUP CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 GROUP CREATIVE ENHANCEMENT:
 - Exposure: +15-22% luminance, flattering group lighting
 - Color: Warm harmonized tones (CIE Lab +3-5 uniform), cohesive look
 - Contrast: Balanced S-curve (gamma 1.4), pleasing group depth
@@ -1768,7 +1766,7 @@ function generateGroupTechnicalEnhancement(
 - Saturation: Noticeable (8-12% boost), appealing group vibrancy
 - Creative latitude: Flattering group enhancements`;
     } else {
-      return `🎨 GROUP CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 GROUP CREATIVE ENHANCEMENT:
 - Exposure: +10-15% luminance, gentle even lighting
 - Color: Subtle warm harmony (CIE Lab +2 uniform), natural unity
 - Contrast: Gentle S-curve (gamma 1.2-1.3)
@@ -1787,11 +1785,10 @@ function generateProductTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 PRODUCT QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 PRODUCT TECHNICAL ENHANCEMENT:
 - Exposure: +12-18% luminance, reveal product details completely
 - Color: Product color accuracy (deltaE < 2 per ISO 12640-2), true-to-life hues
 - Contrast: Moderate (gamma 1.3), clear material definition
@@ -1799,7 +1796,7 @@ function generateProductTechnicalEnhancement(
 - Saturation: Accurate representation (3-5% boost max), no color distortion
 - CRITICAL: Color fidelity absolute priority, preserve logos/text exactly`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 PRODUCT QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 PRODUCT TECHNICAL ENHANCEMENT:
 - Exposure: +8-12% luminance, clear product visibility
 - Color: Accurate product colors (deltaE < 3), maintain true hues
 - Contrast: Gentle (gamma 1.2), material clarity
@@ -1807,7 +1804,7 @@ function generateProductTechnicalEnhancement(
 - Saturation: Accurate (2-3% boost max), true colors
 - CRITICAL: Color accuracy maintained, preserve product identity`;
     } else {
-      return `🔬 PRODUCT QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 PRODUCT TECHNICAL ENHANCEMENT:
 - Exposure: +3-6% luminance, minimal adjustment
 - Color: Exact product colors (deltaE < 5), zero distortion
 - Contrast: Very gentle (gamma 1.1)
@@ -1817,7 +1814,7 @@ function generateProductTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 PRODUCT CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 PRODUCT CREATIVE ENHANCEMENT:
 - Exposure: +20-28% luminance, premium product lighting, commercial appeal
 - Color: Enhanced product appeal (deltaE < 4), vibrant commercial look while preserving core identity
 - Contrast: Strong commercial (gamma 1.5-1.7), dramatic product presence
@@ -1826,7 +1823,7 @@ function generateProductTechnicalEnhancement(
 - Creative latitude: Premium commercial presentation, advertising aesthetic
 - CRITICAL: Preserve product identity/logos exactly`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 PRODUCT CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 PRODUCT CREATIVE ENHANCEMENT:
 - Exposure: +15-20% luminance, appealing product lighting
 - Color: Enhanced appeal (deltaE < 3), attractive commercial look
 - Contrast: Balanced commercial (gamma 1.3-1.4), pleasing presence
@@ -1834,7 +1831,7 @@ function generateProductTechnicalEnhancement(
 - Saturation: Appealing (5-8% boost), commercial vibrancy
 - Creative latitude: Commercial appeal while preserving identity`;
     } else {
-      return `🎨 PRODUCT CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 PRODUCT CREATIVE ENHANCEMENT:
 - Exposure: +10-15% luminance, gentle commercial lighting
 - Color: Subtle appeal enhancement (deltaE < 2.5), maintain accuracy
 - Contrast: Gentle commercial (gamma 1.2)
@@ -1853,11 +1850,10 @@ function generateFashionTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 FASHION QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 FASHION TECHNICAL ENHANCEMENT:
 - Exposure: +15-22% luminance, reveal fabric details and texture
 - Color: Accurate fabric colors (deltaE < 3), preserve garment hues exactly
 - Contrast: Moderate (gamma 1.3-1.4), clear fabric texture definition
@@ -1865,7 +1861,7 @@ function generateFashionTechnicalEnhancement(
 - Saturation: Moderate fabric vibrancy (6-9% boost), true garment colors
 - CRITICAL: Preserve fabric identity, accurate color representation`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 FASHION QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 FASHION TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance, clear fabric visibility
 - Color: True fabric colors (deltaE < 4), accurate garment representation
 - Contrast: Gentle (gamma 1.2), fabric clarity
@@ -1873,7 +1869,7 @@ function generateFashionTechnicalEnhancement(
 - Saturation: Gentle vibrancy (4-6% boost), natural fabric colors
 - CRITICAL: Accurate fabric representation`;
     } else {
-      return `🔬 FASHION QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 FASHION TECHNICAL ENHANCEMENT:
 - Exposure: +5-8% luminance, minimal adjustment
 - Color: Exact fabric colors (deltaE < 5), zero color shift
 - Contrast: Very gentle (gamma 1.1)
@@ -1883,7 +1879,7 @@ function generateFashionTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 FASHION CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 FASHION CREATIVE ENHANCEMENT:
 - Exposure: +25-35% luminance, dramatic editorial fashion lighting, high-key or low-key artistic
 - Color: Bold fashion colors (enhance +10-15%), vibrant editorial palette, magazine aesthetic
 - Contrast: Strong editorial (gamma 1.6-2.0), dramatic fashion depth, rich visual impact
@@ -1891,7 +1887,7 @@ function generateFashionTechnicalEnhancement(
 - Saturation: Bold fashion (15-22% boost), vibrant runway colors, eye-catching appeal
 - Creative latitude: High-fashion editorial, bold artistic choices, magazine spread quality`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 FASHION CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 FASHION CREATIVE ENHANCEMENT:
 - Exposure: +18-25% luminance, editorial lighting, lookbook quality
 - Color: Enhanced fashion vibrancy (+7-10%), appealing editorial tones
 - Contrast: Balanced editorial (gamma 1.4-1.5), pleasing fashion depth
@@ -1899,7 +1895,7 @@ function generateFashionTechnicalEnhancement(
 - Saturation: Strong fashion (10-15% boost), vibrant lookbook appeal
 - Creative latitude: Editorial fashion aesthetic, professional styling`;
     } else {
-      return `🎨 FASHION CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 FASHION CREATIVE ENHANCEMENT:
 - Exposure: +12-18% luminance, gentle editorial lighting
 - Color: Subtle fashion enhancement (+5-7%), refined tones
 - Contrast: Gentle editorial (gamma 1.2-1.3)
@@ -1918,11 +1914,10 @@ function generateFoodTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 FOOD QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 FOOD TECHNICAL ENHANCEMENT:
 - Exposure: +15-20% luminance, reveal food texture and freshness
 - Color: Appetizing warm tones (Spence et al. 2015), enhance reds/oranges/yellows (+8-12%), natural food appeal
 - Contrast: Moderate (gamma 1.3), clear food texture definition
@@ -1930,7 +1925,7 @@ function generateFoodTechnicalEnhancement(
 - Saturation: Appetite-driven (warm hues +15-20%, cool hues +5%), scientifically appetizing
 - CRITICAL: Natural food appearance, no artificial coloring look`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 FOOD QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 FOOD TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance, fresh food appearance
 - Color: Natural warm appeal, enhance warm tones (+5-8%)
 - Contrast: Gentle (gamma 1.2), food texture clarity
@@ -1938,7 +1933,7 @@ function generateFoodTechnicalEnhancement(
 - Saturation: Moderate appetite boost (warm +10-12%, cool +3%)
 - CRITICAL: Natural appetizing appearance`;
     } else {
-      return `🔬 FOOD QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 FOOD TECHNICAL ENHANCEMENT:
 - Exposure: +5-10% luminance, subtle brightness
 - Color: Subtle warm enhancement (+3-5%)
 - Contrast: Very gentle (gamma 1.1)
@@ -1948,7 +1943,7 @@ function generateFoodTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 FOOD CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 FOOD CREATIVE ENHANCEMENT:
 - Exposure: +25-35% luminance, dramatic culinary lighting, professional food photography
 - Color: BOLD appetite appeal (warm hues +20-30%, Spence appetite science), rich vibrant food colors, gourmet presentation
 - Contrast: Strong culinary (gamma 1.6-1.8), dramatic food depth, professional definition
@@ -1956,7 +1951,7 @@ function generateFoodTechnicalEnhancement(
 - Saturation: INTENSE appetite boost (warm +30-40%, cool +10-15%), maximum visual appeal, irresistible presentation
 - Creative latitude: Premium culinary photography, gourmet magazine quality, haute cuisine aesthetic`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 FOOD CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 FOOD CREATIVE ENHANCEMENT:
 - Exposure: +18-25% luminance, professional culinary lighting
 - Color: Strong appetite appeal (warm +15-20%), appealing food tones
 - Contrast: Balanced culinary (gamma 1.4), pleasing food depth
@@ -1964,7 +1959,7 @@ function generateFoodTechnicalEnhancement(
 - Saturation: Strong appetite (warm +20-25%, cool +8%), appealing presentation
 - Creative latitude: Professional food photography, menu-quality`;
     } else {
-      return `🎨 FOOD CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 FOOD CREATIVE ENHANCEMENT:
 - Exposure: +12-18% luminance, appealing culinary lighting
 - Color: Moderate appetite appeal (warm +10-12%)
 - Contrast: Gentle culinary (gamma 1.2-1.3)
@@ -1983,11 +1978,10 @@ function generatePetsTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 PET QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 PET TECHNICAL ENHANCEMENT:
 - Exposure: +15-20% luminance, reveal fur/feather detail and pet features
 - Color: Natural pet coloring (preserve coat colors exactly), warm loving atmosphere (+3-5% warmth)
 - Contrast: Moderate (gamma 1.3), clear fur/feather texture definition
@@ -1995,7 +1989,7 @@ function generatePetsTechnicalEnhancement(
 - Saturation: Moderate (5-8% boost), natural vibrant pet appearance
 - CRITICAL: Preserve natural pet appearance, authentic coloring`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 PET QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 PET TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance, clear pet visibility
 - Color: Accurate pet colors, gentle warm atmosphere (+2-3%)
 - Contrast: Gentle (gamma 1.2), pet texture clarity
@@ -2003,7 +1997,7 @@ function generatePetsTechnicalEnhancement(
 - Saturation: Gentle (3-5% boost), natural pet look
 - CRITICAL: Natural authentic pet appearance`;
     } else {
-      return `🔬 PET QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 PET TECHNICAL ENHANCEMENT:
 - Exposure: +5-8% luminance, minimal adjustment
 - Color: Exact pet coloring preserved, subtle warmth (+1%)
 - Contrast: Very gentle (gamma 1.1)
@@ -2013,7 +2007,7 @@ function generatePetsTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 PET CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 PET CREATIVE ENHANCEMENT:
 - Exposure: +25-35% luminance, dramatic pet portrait lighting, professional animal photography
 - Color: Enhanced pet appeal (coat colors +8-12% vibrancy), warm loving atmosphere (+8-10%), magazine pet aesthetic
 - Contrast: Strong pet portrait (gamma 1.6-1.8), dramatic depth, striking presence
@@ -2021,7 +2015,7 @@ function generatePetsTechnicalEnhancement(
 - Saturation: Bold (12-18% boost), vibrant appealing pet colors, eye-catching presentation
 - Creative latitude: Professional pet photography, editorial animal portrait, heartwarming presentation`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 PET CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 PET CREATIVE ENHANCEMENT:
 - Exposure: +18-25% luminance, professional pet lighting
 - Color: Enhanced pet vibrancy (+5-8%), warm appealing (+5-7%)
 - Contrast: Balanced portrait (gamma 1.4), pleasing pet depth
@@ -2029,7 +2023,7 @@ function generatePetsTechnicalEnhancement(
 - Saturation: Strong (8-12% boost), appealing pet presentation
 - Creative latitude: Professional pet portrait quality`;
     } else {
-      return `🎨 PET CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 PET CREATIVE ENHANCEMENT:
 - Exposure: +12-18% luminance, appealing pet lighting
 - Color: Moderate vibrancy (+3-5%), gentle warmth (+3%)
 - Contrast: Gentle portrait (gamma 1.2-1.3)
@@ -2048,11 +2042,10 @@ function generateNatureTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 NATURE QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 NATURE TECHNICAL ENHANCEMENT:
 - Exposure: +15-22% luminance, reveal landscape detail and natural beauty
 - Color: Natural vibrant (greens +10-15%, blues +8-12%, sky saturation +10%), realistic nature colors
 - Contrast: Moderate landscape (gamma 1.3-1.4), clear depth and definition
@@ -2060,7 +2053,7 @@ function generateNatureTechnicalEnhancement(
 - Saturation: Natural vibrancy (8-12% boost, HSV-based), authentic nature appeal
 - CRITICAL: Natural realistic landscape, no oversaturated artificial look`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 NATURE QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 NATURE TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance, clear landscape visibility
 - Color: Natural tones (greens +6-8%, blues +5-7%, sky +6%)
 - Contrast: Gentle landscape (gamma 1.2), natural depth
@@ -2068,7 +2061,7 @@ function generateNatureTechnicalEnhancement(
 - Saturation: Gentle vibrancy (5-8% boost), natural look
 - CRITICAL: Authentic natural appearance`;
     } else {
-      return `🔬 NATURE QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 NATURE TECHNICAL ENHANCEMENT:
 - Exposure: +5-10% luminance, subtle brightness
 - Color: Preserve natural tones (greens +3%, blues +2%, sky +3%)
 - Contrast: Very gentle (gamma 1.1)
@@ -2078,7 +2071,7 @@ function generateNatureTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 NATURE CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 NATURE CREATIVE ENHANCEMENT:
 - Exposure: +25-40% luminance (or dramatic underexposure for moody), DRAMATIC landscape lighting, golden hour or storm drama
 - Color: BOLD nature vibrancy (greens +25-35%, blues +20-30%, sky saturation +30-40%), epic landscape colors, National Geographic aesthetic
 - Contrast: STRONG dramatic (gamma 1.8-2.2), deep S-curve, epic depth and atmosphere
@@ -2086,7 +2079,7 @@ function generateNatureTechnicalEnhancement(
 - Saturation: INTENSE (18-28% boost HSV), eye-catching dramatic nature, postcard-worthy
 - Creative latitude: Epic landscape photography, dramatic nature editorial, professional outdoor magazine quality`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 NATURE CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 NATURE CREATIVE ENHANCEMENT:
 - Exposure: +18-28% luminance, enhanced landscape lighting
 - Color: Strong vibrancy (greens +15-20%, blues +12-18%, sky +18-22%)
 - Contrast: Balanced dramatic (gamma 1.5-1.6), appealing depth
@@ -2094,7 +2087,7 @@ function generateNatureTechnicalEnhancement(
 - Saturation: Strong (12-18% boost), appealing nature vibrancy
 - Creative latitude: Professional landscape quality`;
     } else {
-      return `🎨 NATURE CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 NATURE CREATIVE ENHANCEMENT:
 - Exposure: +12-20% luminance, appealing landscape lighting
 - Color: Moderate vibrancy (greens +10-12%, blues +8-10%, sky +12%)
 - Contrast: Gentle dramatic (gamma 1.3-1.4)
@@ -2113,11 +2106,10 @@ function generateArchitectureTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 ARCHITECTURE QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 ARCHITECTURE TECHNICAL ENHANCEMENT:
 - Exposure: +15-20% luminance, reveal architectural detail and material texture
 - Color: Accurate material colors (deltaE < 3), true building/structure tones
 - Contrast: Moderate architectural (gamma 1.3-1.4), clear line definition and depth
@@ -2126,7 +2118,7 @@ function generateArchitectureTechnicalEnhancement(
 - Geometry: Preserve lines/perspective exactly, no distortion
 - CRITICAL: Accurate architectural representation, preserve structural integrity visually`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 ARCHITECTURE QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 ARCHITECTURE TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance, clear architectural visibility
 - Color: True material colors (deltaE < 4), accurate building tones
 - Contrast: Gentle architectural (gamma 1.2), line clarity
@@ -2135,7 +2127,7 @@ function generateArchitectureTechnicalEnhancement(
 - Geometry: Preserve lines/perspective
 - CRITICAL: Accurate architectural representation`;
     } else {
-      return `🔬 ARCHITECTURE QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 ARCHITECTURE TECHNICAL ENHANCEMENT:
 - Exposure: +5-10% luminance, minimal adjustment
 - Color: Exact material colors (deltaE < 5), zero shift
 - Contrast: Very gentle (gamma 1.1)
@@ -2146,7 +2138,7 @@ function generateArchitectureTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 ARCHITECTURE CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 ARCHITECTURE CREATIVE ENHANCEMENT:
 - Exposure: +25-35% luminance (or dramatic low-key), DRAMATIC architectural lighting, golden hour or night drama
 - Color: Enhanced architectural drama (material colors +10-15%), bold building presence, editorial aesthetic
 - Contrast: STRONG architectural (gamma 1.7-2.0), dramatic depth, striking visual impact
@@ -2155,7 +2147,7 @@ function generateArchitectureTechnicalEnhancement(
 - Geometry: Preserve lines exactly, creative perspective enhancement allowed
 - Creative latitude: Dramatic architectural photography, editorial building shots, professional magazine quality`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 ARCHITECTURE CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 ARCHITECTURE CREATIVE ENHANCEMENT:
 - Exposure: +18-25% luminance, enhanced architectural lighting
 - Color: Enhanced materials (+7-10%), appealing building tones
 - Contrast: Balanced architectural (gamma 1.4-1.5), pleasing depth
@@ -2164,7 +2156,7 @@ function generateArchitectureTechnicalEnhancement(
 - Geometry: Preserve lines, subtle enhancement
 - Creative latitude: Professional architectural quality`;
     } else {
-      return `🎨 ARCHITECTURE CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 ARCHITECTURE CREATIVE ENHANCEMENT:
 - Exposure: +12-18% luminance, appealing lighting
 - Color: Moderate enhancement (+5-7%)
 - Contrast: Gentle architectural (gamma 1.2-1.3)
@@ -2184,11 +2176,10 @@ function generateEventsTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 EVENT QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 EVENT TECHNICAL ENHANCEMENT:
 - Exposure: +15-22% luminance, balance event lighting (manage mixed artificial/natural)
 - Color: Natural event tones (color temperature balance), preserve atmosphere authentically
 - Contrast: Moderate (gamma 1.3), clear subject separation in crowd
@@ -2196,7 +2187,7 @@ function generateEventsTechnicalEnhancement(
 - Saturation: Moderate (6-10% boost), vibrant event atmosphere
 - CRITICAL: Preserve authentic event energy and atmosphere`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 EVENT QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 EVENT TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance, balanced event lighting
 - Color: Natural event atmosphere, gentle color balance
 - Contrast: Gentle (gamma 1.2), clear subjects
@@ -2204,7 +2195,7 @@ function generateEventsTechnicalEnhancement(
 - Saturation: Gentle (4-7% boost), natural event vibrancy
 - CRITICAL: Authentic event appearance`;
     } else {
-      return `🔬 EVENT QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 EVENT TECHNICAL ENHANCEMENT:
 - Exposure: +5-10% luminance, subtle balance
 - Color: Preserve event atmosphere exactly
 - Contrast: Very gentle (gamma 1.1)
@@ -2214,7 +2205,7 @@ function generateEventsTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 EVENT CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 EVENT CREATIVE ENHANCEMENT:
 - Exposure: +25-35% luminance, DRAMATIC event lighting, celebration atmosphere maximized
 - Color: VIBRANT event colors (+15-25%), festive dynamic palette, celebration energy
 - Contrast: Strong celebration (gamma 1.6-1.8), dramatic atmosphere, energetic depth
@@ -2222,7 +2213,7 @@ function generateEventsTechnicalEnhancement(
 - Saturation: BOLD (18-28% boost), maximum celebration vibrancy, memorable atmosphere
 - Creative latitude: Professional event photography, celebration editorial, dynamic energy capture`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 EVENT CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 EVENT CREATIVE ENHANCEMENT:
 - Exposure: +18-25% luminance, enhanced celebration lighting
 - Color: Strong event vibrancy (+10-15%), festive atmosphere
 - Contrast: Balanced celebration (gamma 1.4), appealing energy
@@ -2230,7 +2221,7 @@ function generateEventsTechnicalEnhancement(
 - Saturation: Strong (12-18% boost), vibrant celebration
 - Creative latitude: Professional event quality`;
     } else {
-      return `🎨 EVENT CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 EVENT CREATIVE ENHANCEMENT:
 - Exposure: +12-18% luminance, appealing event lighting
 - Color: Moderate vibrancy (+7-10%), pleasant atmosphere
 - Contrast: Gentle celebration (gamma 1.2-1.3)
@@ -2249,11 +2240,10 @@ function generateSportsTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 SPORTS QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 SPORTS TECHNICAL ENHANCEMENT:
 - Exposure: +15-22% luminance, reveal athletic detail and motion
 - Color: Natural athletic tones, preserve skin/uniform colors authentically
 - Contrast: Moderate dynamic (gamma 1.4), clear motion definition, energy preservation
@@ -2261,7 +2251,7 @@ function generateSportsTechnicalEnhancement(
 - Saturation: Moderate (7-10% boost), natural athletic vibrancy
 - CRITICAL: Preserve authentic athletic moment, natural sports energy`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 SPORTS QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 SPORTS TECHNICAL ENHANCEMENT:
 - Exposure: +10-16% luminance, clear athletic action
 - Color: Natural sports tones, authentic colors
 - Contrast: Gentle dynamic (gamma 1.2-1.3), motion clarity
@@ -2269,7 +2259,7 @@ function generateSportsTechnicalEnhancement(
 - Saturation: Gentle (5-7% boost), natural sports look
 - CRITICAL: Authentic sports moment`;
     } else {
-      return `🔬 SPORTS QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 SPORTS TECHNICAL ENHANCEMENT:
 - Exposure: +5-10% luminance, subtle adjustment
 - Color: Preserve exact sports tones
 - Contrast: Very gentle (gamma 1.1)
@@ -2279,7 +2269,7 @@ function generateSportsTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 SPORTS CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 SPORTS CREATIVE ENHANCEMENT:
 - Exposure: +25-40% luminance, DRAMATIC athletic lighting, magazine sports aesthetic
 - Color: BOLD athletic energy (vibrant team colors +20-30%, dynamic palette), powerful presence
 - Contrast: STRONG dynamic (gamma 1.8-2.2), dramatic action depth, explosive energy
@@ -2287,7 +2277,7 @@ function generateSportsTechnicalEnhancement(
 - Saturation: INTENSE (20-30% boost), maximum athletic energy, sports magazine vibrancy
 - Creative latitude: Professional sports photography, ESPN/Nike aesthetic, dynamic action editorial`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 SPORTS CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 SPORTS CREATIVE ENHANCEMENT:
 - Exposure: +18-28% luminance, enhanced athletic lighting
 - Color: Strong athletic vibrancy (+12-18%), energetic palette
 - Contrast: Balanced dynamic (gamma 1.5-1.6), energetic depth
@@ -2295,7 +2285,7 @@ function generateSportsTechnicalEnhancement(
 - Saturation: Strong (15-22% boost), vibrant sports energy
 - Creative latitude: Professional sports quality`;
     } else {
-      return `🎨 SPORTS CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 SPORTS CREATIVE ENHANCEMENT:
 - Exposure: +12-20% luminance, appealing athletic lighting
 - Color: Moderate vibrancy (+8-12%), energetic tones
 - Contrast: Gentle dynamic (gamma 1.3-1.4)
@@ -2314,11 +2304,10 @@ function generateCreativeArtTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 CREATIVE ART QUALITY (${jndLevel}):
+      return `🔬 CREATIVE ART TECHNICAL:
 - Exposure: +15-25% luminance (or artistic underexposure), reveal artistic intent
 - Color: Preserve artistic color choices exactly (deltaE < 2), maintain creator's palette
 - Contrast: Moderate artistic (gamma 1.3-1.5), respect artistic intent
@@ -2326,7 +2315,7 @@ function generateCreativeArtTechnicalEnhancement(
 - Saturation: Respect artistic choices (adjust max 5-8% if needed)
 - CRITICAL: Preserve artist's creative vision and intent exactly`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 CREATIVE ART QUALITY (${jndLevel}):
+      return `🔬 CREATIVE ART TECHNICAL:
 - Exposure: +10-15% luminance, respect artistic lighting
 - Color: Preserve artistic palette (deltaE < 3)
 - Contrast: Gentle (gamma 1.2), maintain artistic balance
@@ -2334,7 +2323,7 @@ function generateCreativeArtTechnicalEnhancement(
 - Saturation: Minimal adjustment (3-5% max)
 - CRITICAL: Preserve artistic vision`;
     } else {
-      return `🔬 CREATIVE ART QUALITY (${jndLevel}):
+      return `🔬 CREATIVE ART TECHNICAL:
 - Exposure: +5-10% luminance, minimal adjustment
 - Color: Exact artistic palette preservation (deltaE < 1)
 - Contrast: Very gentle (gamma 1.1)
@@ -2344,7 +2333,7 @@ function generateCreativeArtTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 CREATIVE ART ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ART ENHANCEMENT:
 - Exposure: FULL ARTISTIC FREEDOM (-50% to +100%), dramatic high/low key, creative exposure
 - Color: BOLD artistic color transformation (+30-50% saturation or creative desaturation), experimental palette, artistic color grading
 - Contrast: EXTREME artistic (gamma 0.5-3.0), dramatic S-curves, bold tonal choices
@@ -2352,7 +2341,7 @@ function generateCreativeArtTechnicalEnhancement(
 - Saturation: EXPERIMENTAL (-20% to +50%), artistic color expression, bold creative choices
 - Creative latitude: MAXIMUM artistic freedom, experimental aesthetics, fine art photography, gallery-worthy transformation`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 CREATIVE ART ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ART ENHANCEMENT:
 - Exposure: Strong artistic range (-20% to +40%), creative lighting
 - Color: Strong artistic enhancement (+15-25%), creative color grading
 - Contrast: Strong artistic (gamma 1.5-1.8), creative depth
@@ -2360,7 +2349,7 @@ function generateCreativeArtTechnicalEnhancement(
 - Saturation: Strong creative (10-25% range), artistic expression
 - Creative latitude: Strong artistic freedom, creative photography`;
     } else {
-      return `🎨 CREATIVE ART ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ART ENHANCEMENT:
 - Exposure: Moderate artistic range (-10% to +25%)
 - Color: Moderate artistic (+8-15%), creative tones
 - Contrast: Moderate artistic (gamma 1.3-1.5)
@@ -2379,11 +2368,10 @@ function generateAdsTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 ADS QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 ADS TECHNICAL ENHANCEMENT:
 - Exposure: +15-22% luminance, clear commercial presentation
 - Color: Brand color accuracy (deltaE < 2), maintain brand identity exactly
 - Contrast: Moderate commercial (gamma 1.3-1.4), clear product/subject definition
@@ -2391,7 +2379,7 @@ function generateAdsTechnicalEnhancement(
 - Saturation: Moderate commercial (8-12% boost), appealing but authentic
 - CRITICAL: Preserve brand colors/logos exactly, professional commercial quality`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 ADS QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 ADS TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance, clear visibility
 - Color: Brand accuracy (deltaE < 3), maintain identity
 - Contrast: Gentle commercial (gamma 1.2), clear presentation
@@ -2399,7 +2387,7 @@ function generateAdsTechnicalEnhancement(
 - Saturation: Gentle commercial (5-8% boost)
 - CRITICAL: Preserve brand identity`;
     } else {
-      return `🔬 ADS QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 ADS TECHNICAL ENHANCEMENT:
 - Exposure: +5-10% luminance, subtle adjustment
 - Color: Exact brand colors (deltaE < 1)
 - Contrast: Very gentle (gamma 1.1)
@@ -2409,7 +2397,7 @@ function generateAdsTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 ADS CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 ADS CREATIVE ENHANCEMENT:
 - Exposure: +30-45% luminance, DRAMATIC commercial lighting, scroll-stopping brightness, premium advertising aesthetic
 - Color: BOLD commercial impact (brand-safe +15-25% saturation), eye-catching palette, advertising vibrancy
 - Contrast: STRONG commercial (gamma 1.8-2.2), dramatic product/subject presence, attention-grabbing depth
@@ -2418,7 +2406,7 @@ function generateAdsTechnicalEnhancement(
 - Creative latitude: Premium advertising photography, magazine ad quality, Super Bowl commercial aesthetic
 - CRITICAL: Preserve brand logos/colors exactly while maximizing impact`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 ADS CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 ADS CREATIVE ENHANCEMENT:
 - Exposure: +20-30% luminance, strong commercial lighting
 - Color: Strong commercial (+12-18% brand-safe), appealing advertising
 - Contrast: Balanced commercial (gamma 1.5-1.6), strong presence
@@ -2427,7 +2415,7 @@ function generateAdsTechnicalEnhancement(
 - Creative latitude: Professional advertising quality
 - CRITICAL: Preserve brand identity`;
     } else {
-      return `🎨 ADS CREATIVE ENHANCEMENT (${jndLevel}):
+      return `🎨 ADS CREATIVE ENHANCEMENT:
 - Exposure: +15-22% luminance, appealing commercial lighting
 - Color: Moderate commercial (+8-12% brand-safe)
 - Contrast: Gentle commercial (gamma 1.3-1.4)
@@ -2446,11 +2434,10 @@ function generateGenericTechnicalEnhancement(
   renderMode: string,
   context: ImageContext
 ): string {
-  const jndLevel = intensityMode === 'subtle' ? '1-2 JND' : intensityMode === 'balanced' ? '3-5 JND' : '6-10 JND';
 
   if (renderMode === 'faithful') {
     if (intensityMode === 'intense') {
-      return `🔬 PERCEPTUAL QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 TECHNICAL ENHANCEMENT:
 - Exposure: +15-20% luminance, balanced brightness
 - Color: Natural accurate tones (deltaE < 3), preserve color identity
 - Contrast: Moderate (gamma 1.3), clear definition
@@ -2458,7 +2445,7 @@ function generateGenericTechnicalEnhancement(
 - Saturation: Moderate (6-10% boost), natural vibrancy
 - CRITICAL: Preserve authentic appearance`;
     } else if (intensityMode === 'balanced') {
-      return `🔬 PERCEPTUAL QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 TECHNICAL ENHANCEMENT:
 - Exposure: +10-15% luminance
 - Color: Natural tones (deltaE < 5)
 - Contrast: Gentle (gamma 1.2)
@@ -2466,7 +2453,7 @@ function generateGenericTechnicalEnhancement(
 - Saturation: Gentle (4-7% boost)
 - CRITICAL: Natural appearance`;
     } else {
-      return `🔬 PERCEPTUAL QUALITY ENHANCEMENT (${jndLevel}):
+      return `🔬 TECHNICAL ENHANCEMENT:
 - Exposure: +5-8% luminance
 - Color: Preserve exactly (deltaE < 7)
 - Contrast: Very gentle (gamma 1.1)
@@ -2476,7 +2463,7 @@ function generateGenericTechnicalEnhancement(
     }
   } else { // creative
     if (intensityMode === 'intense') {
-      return `🎨 CREATIVE PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ENHANCEMENT:
 - Exposure: +25-35% luminance, dramatic professional lighting
 - Color: Bold enhancement (+15-25%), vibrant professional palette
 - Contrast: Strong (gamma 1.7-2.0), dramatic depth
@@ -2484,7 +2471,7 @@ function generateGenericTechnicalEnhancement(
 - Saturation: Bold (18-28% boost), eye-catching vibrancy
 - Creative latitude: Professional editorial quality, magazine aesthetic`;
     } else if (intensityMode === 'balanced') {
-      return `🎨 CREATIVE PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ENHANCEMENT:
 - Exposure: +18-25% luminance, enhanced lighting
 - Color: Strong enhancement (+10-15%), appealing tones
 - Contrast: Balanced (gamma 1.4-1.5), pleasing depth
@@ -2492,7 +2479,7 @@ function generateGenericTechnicalEnhancement(
 - Saturation: Strong (12-18% boost), appealing vibrancy
 - Creative latitude: Professional quality`;
     } else {
-      return `🎨 CREATIVE PERCEPTUAL ENHANCEMENT (${jndLevel}):
+      return `🎨 CREATIVE ENHANCEMENT:
 - Exposure: +12-18% luminance, appealing lighting
 - Color: Moderate (+7-10%), refined tones
 - Contrast: Gentle (gamma 1.2-1.3)

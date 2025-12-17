@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.0.1 - Gap Closing (100% Data Utilization)
+**Version**: Golden Master v5.1.0 - Surgical Art Director (Specific Flaw Detection + 3 Laws of Intensity)
 **Date**: 2025-12-17
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -31,27 +31,27 @@
 
 1. **🌐 UNIVERSAL MATRIX** (`_shared/universalMatrix.ts`):
    - **Mode × Intensity** → Strength calculation systématique
-   - **FAITHFUL MODE** (Gardien de la Structure):
-     - subtle: `0.35` (Nettoyage Invisible - 65% pixels préservés)
-     - balanced: `0.45` (Sublimation Studio - 55% pixels préservés)
-     - intense: `0.50` (Restauration Haute Fidélité - Max Sécurité)
-   - **CREATIVE MODE** (Directeur Artistique):
+   - **FAITHFUL MODE** (Structure Guardian):
+     - subtle: `0.35` (Invisible Cleanup - 65% pixels preserved)
+     - balanced: `0.45` (Studio Sublimation - 55% pixels preserved)
+     - intense: `0.50` (High-Fidelity Restoration - Max Security)
+   - **CREATIVE MODE** (Artistic Director):
      - subtle: `0.55` (Cosmetic improvements, glow authorized)
      - balanced: `0.65` (Style upgrade, professional polish)
-     - intense: `0.85` (DÉVERROUILLAGE TOTAL - Staging + Geometry)
+     - intense: `0.85` (FULL UNLOCK - Staging + Geometry)
 
 2. **🔬 PHYSICS BOOSTERS** (Distance-Based, NOT Category-Based):
    - **CLOSE-UP** (EXTREME_CLOSEUP, CLOSEUP):
      - Optics: "Simulate Macro Lens Physics"
-     - Vocabulaire: Subsurface scattering, high-frequency texture, biological micro-structure
-     - Interdit: Smooth skin, uniform texture, plastic look
+     - Vocabulary: Subsurface scattering, high-frequency texture, biological micro-structure
+     - Forbidden: Smooth skin, uniform texture, plastic look
    - **MEDIUM** (MEDIUM_SHOT):
      - Optics: "Balanced Focus & Detail Preservation"
-     - Vocabulaire: Natural detail preservation, optical clarity
+     - Vocabulary: Natural detail preservation, optical clarity
    - **DISTANT** (FULL_BODY, LONG_SHOT):
      - Optics: "Sharp Focus & High Optical Resolution"
-     - Vocabulaire: Sharp edges, global contrast, atmospheric perspective
-     - Interdit: Pores (invisible at this distance), micro-detail
+     - Vocabulary: Sharp edges, global contrast, atmospheric perspective
+     - Forbidden: Pores (invisible at this distance), micro-detail
 
 3. **🧠 SEMANTIC STAGING** (Abstract & Universal):
    - Gemini analyse contexte sémantique: "What elements are typically present in ${context} but missing?"
@@ -62,10 +62,10 @@
 
 4. **🎯 MODE PHILOSOPHY INJECTION** (v2.3.0 - Pose & Angle Matrix):
    - FAITHFUL (all intensities): "Do NOT change geometry/pose/shape. Technical improvements only."
-   - CREATIVE Intense: "TRÈS DIFFÉRENTS - Pose/angle dramatiques autorisés. Transform clothing, correct posture."
-   - CREATIVE Balanced: "MODÉRÉMENT DIFFÉRENTS - Ajustements subtils de pose/angle. Professional polish."
-   - CREATIVE Subtle: "STRICTEMENT PRÉSERVÉS - AUCUN changement pose/angle. Lighting/color only."
-   - Propagé via LAW 3 dans le Golden Master Prompt → coherentPrompt
+   - CREATIVE Intense: "DRAMATICALLY DIFFERENT - Dramatic pose/angle authorized. Transform clothing, correct posture."
+   - CREATIVE Balanced: "MODERATELY DIFFERENT - Subtle pose/angle adjustments. Professional polish."
+   - CREATIVE Subtle: "STRICTLY PRESERVED - NO pose/angle change. Lighting/color only."
+   - Propagated via LAW 3 in Golden Master Prompt → coherentPrompt
 
 **Impact technique**:
 - Suppression de `INTENSITY_STRENGTH_MAP` (ancien système 0.75/1.0/1.65)
@@ -1487,6 +1487,87 @@ function generateProfessionalPrompt(...) {
 
 ---
 
+### 🎯 NEW v5.1.0 - Surgical Art Director (Specific Flaw Detection + 3 Laws of Intensity)
+
+**Date**: 2025-12-17
+
+**Objectif**: Transformer Gemini en **Directeur Artistique Chirurgical** qui identifie des défauts SPÉCIFIQUES au pixel près et propose des corrections graduées selon l'intensité.
+
+#### 1. SURGICAL IDENTITY (Section 1 - YOUR IDENTITY & MISSION)
+
+**Fichier**: `_shared/goldenMasterPrompt.ts` v2.7.0
+
+**Changement clé**: Remplacer l'identité générique par un "Surgical Art Director" qui ZOOM IN sur les défauts spécifiques.
+
+**Ancienne approche (générique)**:
+```
+"Improve lighting" ❌
+"Enhance skin" ❌
+"Better composition" ❌
+```
+
+**Nouvelle approche (chirurgicale)**:
+```
+"Correct harsh nose shadow with soft fill light simulation" ✅
+"Reduce oily T-zone shine, preserve pore texture on cheeks" ✅
+"Remove distracting lamp on right edge, add depth blur" ✅
+```
+
+**Types de défauts spécifiques à identifier**:
+| Zone | Exemples de défauts spécifiques |
+|------|--------------------------------|
+| Skin | Oily T-zone, Under-eye circles, Uneven texture on cheeks |
+| Lighting | Harsh nose shadow, Overexposed forehead, Flat lighting on left side |
+| Clothing | Wrinkled collar, Visible stain on sleeve, Loose fit at shoulders |
+| Hair | Frizzy flyaways on crown, Flat roots, Split ends visible |
+| Eyes | Dull eyes lacking catchlights, Red-eye present, Asymmetric eyeliner |
+| Background | Cluttered elements on right, Color cast from wall, Distracting object |
+
+#### 2. THE 3 LAWS OF INTENSITY (LAW 3 - Enhanced)
+
+**Nouveau framework obligatoire**: Gemini DOIT obéir au choix d'intensité de l'utilisateur.
+
+| Intensité | Philosophie | Mandats autorisés | Interdits |
+|-----------|-------------|-------------------|-----------|
+| **SUBTLE** (Invisible Cleaner) | "Make it perfect, but change nothing visible" | Denoise, Color Balance, Minor texture cleaning, Micro-exposure (±0.3 EV max) | Structural changes, new elements, visible transformations |
+| **BALANCED** (Professional Polish) | "The best version of reality" | Lighting redesign (softbox), Fabric smoothing, Skin texture restoration, Background enhancement | Major structural changes |
+| **INTENSE** (Transformation) | "Reality Upgrade - Magazine Cover Quality" | Bold changes (Creative: outfit/background/staging, Faithful: deep restoration/HDR) | Changing person's identity |
+
+**Exemples de coherentPrompt par intensité**:
+```
+SUBTLE: "Correct [specific flaw] invisibly. Preserve [identity marker]."
+BALANCED: "Optimize [specific flaw] professionally. Apply [technical method]. Preserve identity."
+INTENSE: "Transform [specific flaw] dramatically. [Bold technique]. Maintain facial identity exactly."
+```
+
+#### 3. THE PHILOSOPHY OF MODE (LAW 3 - Guardrails)
+
+**Nouveau framework de guardrails** pour clarifier les limites de chaque mode.
+
+**🔒 FAITHFUL MODE = "High-End Restoration Studio"**
+- CANNOT change: features, identity, pose, clothing style, add elements
+- MUST fix: PHYSICS only (Texture, Lighting, Noise, Color, Sharpness)
+- Aim: Same photo shot with $50,000 camera
+- Forbidden in coherentPrompt: "Change outfit", "Replace background", "Add [object]"
+
+**🎨 CREATIVE MODE = "Editorial Sublimation"**
+- CAN upgrade: Context (Outfit, Background, Staging) IF it serves the Derivative
+- Examples by derivative:
+  - LinkedIn → Casual hoodie → Smart blazer, Office blur
+  - Dating → Warmth, Natural outdoor, Approachable
+  - Wedding → Elegant attire, Golden-hour lighting
+- Limit: Do NOT change the person into someone else
+
+#### 4. Impact sur les fichiers
+
+| Fichier | Modifications |
+|---------|---------------|
+| `_shared/goldenMasterPrompt.ts` | +Section 1 Surgical Identity, +LAW 3 3 Laws of Intensity, +Philosophy of Mode |
+
+**Aucun changement de structure JSON** - Seules les instructions ont été enrichies.
+
+---
+
 ### 🔬 NEW v5.0 - Golden Master: Perfection Photographique & Biologique
 
 **Date**: 2025-12-17
@@ -1686,6 +1767,95 @@ Derivative "LinkedIn" dit: "Professional headshot"
 
 - **Avant v5.0.1**: 85% des données Gemini utilisées (15% orphelines)
 - **Après v5.0.1**: 100% des données Gemini exploitées
+
+---
+
+### 🌐 v5.0.2 - API Sanitization (100% English Prompts)
+
+**Date**: 2025-12-17
+
+**Objectif**: Éliminer toutes les chaînes françaises des prompts envoyés à l'API Replicate pour garantir une compréhension optimale par le modèle.
+
+#### Traductions Appliquées (`universalMatrix.ts`)
+
+| Avant (Français) | Après (Anglais) |
+|------------------|-----------------|
+| `L'Embellissement` | `The Enhancement` |
+| `L'Upgrade de Style` | `The Style Upgrade` |
+| `Upgrade Matière` | `Material Upgrade` |
+| `La Transformation` | `The Transformation` |
+| `DÉVERROUILLAGE GÉOMÉTRIE` | `GEOMETRY UNLOCK` |
+| `DÉVERROUILLAGE STAGING COMPLET` | `FULL STAGING UNLOCK` |
+| `JAMAIS de corrections géométriques` | `NEVER geometry corrections` |
+| `Gardien de la Structure` | `Structure Guardian` |
+| `Directeur Artistique` | `Artistic Director` |
+| `Nettoyage Invisible` | `Invisible Cleanup` |
+| `Restauration Haute Fidélité` | `High-Fidelity Restoration` |
+| `DÉVERROUILLAGE TOTAL` | `FULL UNLOCK` |
+| `Mode Créatif` | `Creative Mode` |
+| `Distance PROCHE/MOYENNE/LOIN` | `CLOSE/MEDIUM/FAR Distance` |
+
+#### Fichiers Modifiés
+
+| Fichier | Modifications |
+|---------|---------------|
+| `universalMatrix.ts` | Traduction complète des labels `philosophyInjection` + commentaires |
+| `GLOW_UP_SYSTEM_ARCHITECTURE.md` | Documentation mise à jour |
+
+#### Impact
+
+- **Avant v5.0.2**: Labels français mélangés dans les prompts API ("L'Embellissement", etc.)
+- **Après v5.0.2**: 100% anglais dans tous les prompts envoyés à Replicate
+
+#### Note de Compatibilité
+
+Le terme `'arrière'` reste dans la condition de détection `isBackgroundFocus` pour la rétro-compatibilité avec les focus français envoyés par le frontend.
+
+### 🧹 v5.0.3 - Comprehensive Prompt Cleanup (Franglais + Technical Noise)
+
+#### Objectif
+
+Nettoyage complet des prompts pour éliminer:
+1. **Franglais** restant dans `derivativeConstraints.ts`
+2. **Bruit technique** (JND levels, PHASE references) inutile pour l'IA
+
+#### Fichiers Modifiés
+
+| Fichier | Changements |
+|---------|-------------|
+| `derivativeConstraints.ts` | ~30 chaînes `compositionRules` traduites FR→EN |
+| `contextualDerivatives.ts` | Suppression des références JND des headers de prompts |
+| `enhance-image/index.ts` | Suppression de "PHASE 5 REINFORCED" |
+
+#### Traductions derivativeConstraints.ts
+
+| Français | Anglais |
+|----------|---------|
+| "CADRER le groupe complet..." | "FRAME complete group..." |
+| "METTRE EN VALEUR le couple..." | "HIGHLIGHT couple as focal point..." |
+| "CAPTURER moment spontané..." | "CAPTURE natural candid moment..." |
+| "OPTIMISER pour format bannière..." | "OPTIMIZE for banner format..." |
+| (+ ~26 autres traductions) | |
+
+#### Nettoyage Technique (contextualDerivatives.ts)
+
+| Avant | Après |
+|-------|-------|
+| `🔬 PERCEPTUAL QUALITY ENHANCEMENT (${jndLevel}):` | `🔬 TECHNICAL ENHANCEMENT:` |
+| `🎨 CREATIVE PERCEPTUAL ENHANCEMENT (${jndLevel}):` | `🎨 CREATIVE ENHANCEMENT:` |
+| `🔬 GROUP PERCEPTUAL ENHANCEMENT (3-5 JND):` | `🔬 GROUP TECHNICAL ENHANCEMENT:` |
+| (13 fonctions nettoyées au total) | |
+
+#### Impact
+
+- **Avant v5.0.3**: Prompts contenant du français ("CADRER", "MONTRER") et jargon technique ("3-5 JND", "PHASE 5")
+- **Après v5.0.3**: 100% anglais, prompts clairs sans bruit technique
+
+#### Vérification Logique
+
+Confirmé que la logique Faithful vs Creative est correcte:
+- "pose adjustments" exclusivement dans les sections `creative.balanced` et `creative.intense`
+- Mode Faithful preserve toujours la pose originale ("Keep original pose")
 
 ---
 

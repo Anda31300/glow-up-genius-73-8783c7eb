@@ -275,37 +275,37 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       scoringBonus: 0.3
     },
 
-    // ========== PHOTO COMPLÈTE ==========
+    // ========== FULL IMAGE (FR: Photo Complète) ==========
     'Photo Complète': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.08,
       scoringBonus: 0.2,
       faithful: {
-        subtle: "PRÉSERVER composition complète exactement. Aucun recadrage. Garder pose et angle originaux.",
-        balanced: "MAINTENIR composition complète. Préserver pose et cadrage originaux avec ajustements mineurs.",
-        intense: "MAINTENIR composition avec ajustements professionnels. Préserver cadrage, permettre améliorations visuelles. Garder pose."
+        subtle: "PRESERVE complete composition exactly. No cropping. Keep original pose and angle strictly.",
+        balanced: "MAINTAIN complete composition. Preserve original pose and framing with minor adjustments.",
+        intense: "MAINTAIN composition with professional adjustments. Preserve framing, allow visual improvements. Keep original pose."
       },
       creative: {
-        subtle: "Maintenir composition complète. Améliorations subtiles. Préserver pose et angle originaux.",
-        balanced: "Composition complète avec liberté modérée. Ajustements subtils de pose permis. Finition professionnelle.",
-        intense: "Composition complète avec LIBERTÉ CRÉATIVE TOTALE. Changements de pose DRAMATIQUES AUTORISÉS. Transformer selon LAW 3."
+        subtle: "Maintain complete composition. Subtle enhancements only. Preserve original pose and angle.",
+        balanced: "Complete composition with moderate freedom. Subtle pose adjustments allowed. Professional finish.",
+        intense: "Complete composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Transform as per LAW 3."
       }
     },
-    'Image complète': { // FR variant
+    'Image complète': { // FR variant - Translated to EN
       type: 'full-image',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.08,
       scoringBonus: 0.2,
       faithful: {
-        subtle: "PRÉSERVER composition complète exactement. Aucun recadrage. Garder pose et angle originaux.",
-        balanced: "MAINTENIR composition complète. Préserver pose et cadrage originaux avec ajustements mineurs.",
-        intense: "MAINTENIR composition avec ajustements professionnels. Préserver cadrage, permettre améliorations visuelles. Garder pose."
+        subtle: "PRESERVE complete composition exactly. No cropping. Keep original pose and angle strictly.",
+        balanced: "MAINTAIN complete composition. Preserve original pose and framing with minor adjustments.",
+        intense: "MAINTAIN composition with professional adjustments. Preserve framing, allow visual improvements. Keep original pose."
       },
       creative: {
-        subtle: "Maintenir composition complète. Améliorations subtiles. Préserver pose et angle originaux.",
-        balanced: "Composition complète avec liberté modérée. Ajustements subtils de pose permis. Finition professionnelle.",
-        intense: "Composition complète avec LIBERTÉ CRÉATIVE TOTALE. Changements de pose DRAMATIQUES AUTORISÉS. Transformer selon LAW 3."
+        subtle: "Maintain complete composition. Subtle enhancements only. Preserve original pose and angle.",
+        balanced: "Complete composition with moderate freedom. Subtle pose adjustments allowed. Professional finish.",
+        intense: "Complete composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Transform as per LAW 3."
       }
     },
 
@@ -327,7 +327,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Tenue complète': {
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MONTRER la tenue complète de haut en bas, cadrage permettant de voir tous les vêtements',
+      compositionRules: 'SHOW complete outfit from top to bottom, frame to see all clothing elements',
       preservationAdjustment: 0.0,
       scoringBonus: 0.2
     },
@@ -408,7 +408,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Visages uniquement': {
       type: 'face-only',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS sur les visages uniquement, cadrage serré sur les visages du groupe/couple',
+      compositionRules: 'FOCUS on faces only, tight framing on group/couple faces',
       preservationAdjustment: 0.08,
       scoringBonus: 0.2
     },
@@ -422,7 +422,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Composition de groupe': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMISER la composition du groupe, équilibrer le cadrage pour tous les sujets',
+      compositionRules: 'OPTIMIZE group composition, balance framing for all subjects',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -438,7 +438,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Plat complet': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MONTRER le plat complet, cadrage permettant de voir l\'ensemble du plat et sa présentation',
+      compositionRules: 'SHOW complete dish, frame to see entire dish and presentation',
       preservationAdjustment: 0.05,
       scoringBonus: 0.2
     },
@@ -475,7 +475,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Produit complet': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MONTRER le produit complet, cadrage pour voir l\'intégralité du produit clairement',
+      compositionRules: 'SHOW complete product, frame to see entire product clearly',
       preservationAdjustment: 0.08,
       scoringBonus: 0.25
     },
@@ -489,7 +489,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Emballage': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS sur l\'emballage du produit, cadrage pour montrer le packaging clairement',
+      compositionRules: 'FOCUS on product packaging, frame to show packaging clearly',
       preservationAdjustment: 0.05,
       scoringBonus: 0.2
     },
@@ -505,7 +505,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Portrait d\'animal': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS sur l\'animal comme sujet principal, cadrage portrait de l\'animal',
+      compositionRules: 'FOCUS on pet as main subject, portrait framing of the animal',
       preservationAdjustment: 0.05,
       scoringBonus: 0.2
     },
@@ -649,7 +649,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Dressage de table': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'MONTRER le dressage de table complet, composition d\'ensemble de la table dressée',
+      compositionRules: 'SHOW complete table setting, overall composition of set table',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -665,7 +665,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Style de vie/Utilisation': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'MONTRER le produit en contexte d\'utilisation, composition lifestyle naturelle',
+      compositionRules: 'SHOW product in use context, natural lifestyle composition',
       preservationAdjustment: 0.02,
       scoringBonus: 0.15
     },
@@ -688,7 +688,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Vue complète': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MONTRER la scène paysagère complète, vue panoramique large, inclure tous les éléments scéniques et l\'environnement naturel',
+      compositionRules: 'SHOW complete landscape scene, wide panoramic view, include all scenic elements and natural environment',
       preservationAdjustment: -0.04,
       scoringBonus: 0.2
     },
@@ -702,7 +702,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Monument': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS sur le monument comme sujet principal, assurer que le monument/site est mis en valeur et bien cadré dans la composition',
+      compositionRules: 'FOCUS on landmark as main subject, ensure monument/landmark is prominent and well-framed in composition',
       preservationAdjustment: 0.04,
       scoringBonus: 0.25
     },
@@ -730,7 +730,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Heure dorée': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMISER pour la lumière dorée, cadrer pour maximiser l\'impact de la lumière chaude et la qualité atmosphérique',
+      compositionRules: 'OPTIMIZE for golden hour lighting, frame to maximize warm light impact and atmospheric quality',
       preservationAdjustment: 0.02,
       scoringBonus: 0.2
     },
@@ -746,7 +746,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Extérieur': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MONTRER l\'extérieur complet du bâtiment, lignes architecturales et structure clairement visibles, cadrage façade complète',
+      compositionRules: 'SHOW complete building exterior, architectural lines and structure clearly visible, full facade framing',
       preservationAdjustment: 0.05,
       scoringBonus: 0.25
     },
@@ -760,7 +760,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Intérieur': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CADRER l\'espace intérieur complet, montrer l\'agencement de la pièce et les éléments de design, capturer le sens spatial',
+      compositionRules: 'FRAME complete interior space, show room layout and design elements, capture spatial sense',
       preservationAdjustment: 0.02,
       scoringBonus: 0.2
     },
@@ -774,7 +774,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Détail architectural': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS sur détail architectural (ornement, texture, élément de design, matériau), cadrage serré sur détail',
+      compositionRules: 'FOCUS on architectural detail (ornament, texture, design element, material), tight detail framing',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -788,7 +788,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Mise en scène': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMISER la mise en scène et présentation, cadrage professionnel immobilier/design intérieur, montrer l\'espace sous son meilleur jour',
+      compositionRules: 'OPTIMIZE staging and presentation, professional real estate/interior design framing, show the space at its best',
       preservationAdjustment: -0.02,
       scoringBonus: 0.15
     },
@@ -804,7 +804,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Photo de groupe': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CADRER le groupe complet, toutes les personnes visibles et bien positionnées, composition de groupe équilibrée',
+      compositionRules: 'FRAME complete group, all people visible and well-positioned, balanced group composition',
       preservationAdjustment: 0.06,
       scoringBonus: 0.2
     },
@@ -818,7 +818,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Mise en valeur du couple': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'METTRE EN VALEUR le couple comme point focal, composition romantique/festive, les deux sujets en vedette',
+      compositionRules: 'HIGHLIGHT couple as focal point, romantic/celebratory composition, both subjects prominently featured',
       preservationAdjustment: 0.07,
       scoringBonus: 0.25
     },
@@ -832,7 +832,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Orateur': { // FR
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CADRER l\'orateur de la taille vers le haut ou plus près, assurer visage et gestes visibles, cadrage présentation professionnelle',
+      compositionRules: 'FRAME speaker from waist up or closer, ensure face and gestures visible, professional presentation framing',
       preservationAdjustment: 0.05,
       scoringBonus: 0.2
     },
@@ -846,7 +846,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Spontanés': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CAPTURER moment spontané naturel, préserver composition spontanée, cadrage événementiel authentique',
+      compositionRules: 'CAPTURE natural candid moment, preserve spontaneous composition, authentic event framing',
       preservationAdjustment: 0.04,
       scoringBonus: 0.15
     },
@@ -862,7 +862,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Photo d\'action': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CAPTURER l\'action dynamique, cadrer pour montrer mouvement et énergie, inclure équipement/contexte pertinent',
+      compositionRules: 'CAPTURE dynamic action, frame to show movement and energy, include relevant equipment/context',
       preservationAdjustment: 0.02,
       scoringBonus: 0.25
     },
@@ -876,7 +876,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Pose/Forme': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MONTRER clairement la pose/forme athlétique, cadrer pour afficher technique et positionnement du corps, clarté instructive',
+      compositionRules: 'SHOW athletic pose/form clearly, frame to display technique and body positioning, instructional clarity',
       preservationAdjustment: 0.04,
       scoringBonus: 0.2
     },
@@ -890,7 +890,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Équipement': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS sur équipement/matériel, montrer l\'article clairement et complètement, cadrage style produit pour équipement sportif',
+      compositionRules: 'FOCUS on equipment/gear, show item clearly and completely, product-style framing for sports equipment',
       preservationAdjustment: 0.05,
       scoringBonus: 0.15
     },
@@ -904,7 +904,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Progrès': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'DOCUMENTER progrès/transformation, cadrage cohérent pour comparaison, composition style avant/après',
+      compositionRules: 'DOCUMENT progress/transformation, consistent framing for comparison, before/after style composition',
       preservationAdjustment: 0.06,
       scoringBonus: 0.2
     },
@@ -920,7 +920,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Scène complète': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'MONTRER la scène artistique complète, vision créative complète, maximiser la liberté créative dans la composition',
+      compositionRules: 'SHOW complete artistic scene, full creative vision, maximize creative freedom in composition',
       preservationAdjustment: -0.05,
       scoringBonus: 0.15
     },
@@ -934,7 +934,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Détail': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS sur détail artistique (coups de pinceau, texture, technique), cadrage macro/rapproché sur le savoir-faire',
+      compositionRules: 'FOCUS on artistic detail (brush strokes, texture, technique), macro/close framing on craftsmanship',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -948,7 +948,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Spécifique au médium': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMISER pour médium artistique spécifique (peinture, sculpture, art numérique), cadrer pour mettre en valeur les caractéristiques du médium',
+      compositionRules: 'OPTIMIZE for specific artistic medium (painting, sculpture, digital art), frame to highlight medium characteristics',
       preservationAdjustment: 0.02,
       scoringBonus: 0.15
     },
@@ -962,7 +962,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Texture artistique': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'METTRE L\'ACCENT sur texture et qualité de surface, cadrer pour valoriser les qualités tactiles/matérielles de l\'œuvre',
+      compositionRules: 'EMPHASIZE texture and surface quality, frame to showcase tactile/material qualities of artwork',
       preservationAdjustment: 0.03,
       scoringBonus: 0.15
     },
@@ -978,7 +978,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Publicité produit': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'METTRE EN AVANT le produit pour publicité, composition qualité commerciale, cadrage produit accrocheur',
+      compositionRules: 'SHOWCASE product prominently for advertising, commercial-quality composition, eye-catching product framing',
       preservationAdjustment: 0.03,
       scoringBonus: 0.25
     },
@@ -992,7 +992,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Style de vie': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'MONTRER contexte lifestyle, composition scène aspirationnelle, produit/sujet dans cadre de vie authentique',
+      compositionRules: 'SHOW lifestyle context, aspirational scene composition, product/subject in authentic lifestyle setting',
       preservationAdjustment: -0.02,
       scoringBonus: 0.2
     },
@@ -1006,7 +1006,7 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
     'Bannière': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'OPTIMISER pour format bannière, composition horizontale/large, visuel percutant pour bannière publicitaire',
+      compositionRules: 'OPTIMIZE for banner format, horizontal/wide composition, impactful visual for advertising banner',
       preservationAdjustment: 0.02,
       scoringBonus: 0.2
     },
@@ -1017,10 +1017,10 @@ export function getFramingConstraint(derivative: string): FramingConstraint {
       preservationAdjustment: 0.02,
       scoringBonus: 0.2
     },
-    'Story/Vertical': { // FR duplicate handled below
+    'Story/Vertical FR': { // FR duplicate
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'OPTIMISER pour format story vertical (9:16), composition mobile-first, cadrage vertical engageant',
+      compositionRules: 'OPTIMIZE for vertical story format (9:16), mobile-first composition, engaging vertical framing',
       preservationAdjustment: 0.02,
       scoringBonus: 0.2
     }

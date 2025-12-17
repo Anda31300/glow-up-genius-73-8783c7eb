@@ -455,7 +455,7 @@ serve(async (req) => {
 - Priority: Identity Preservation (50%), Technical (30%), Aesthetic (15%), Theme (5%)
 MANTRA: "Respect the source. Enhance what exists. Preserve identity above all."`,
 
-                'creative': `🎨 RENDERING STYLE (CREATIVE MODE) - PHASE 5 REINFORCED:
+                'creative': `🎨 RENDERING STYLE (CREATIVE MODE):
 
 🎯 PRIMARY OBJECTIVE: Create visually stunning, professional-grade transformation
 
