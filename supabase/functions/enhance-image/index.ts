@@ -24,13 +24,11 @@ import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 // Logo URL - Supabase Storage public URL
 const WATERMARK_LOGO_URL = Deno.env.get('WATERMARK_LOGO_URL') || "https://edokwhbnurvgirjtzmyf.supabase.co/storage/v1/object/public/assets/logo-watermark.png";
 
-// Watermark styling
+// Watermark styling - FULL DIAGONAL MODE
 const WATERMARK_CONFIG = {
-  opacity: 0.25,           // 25% opacity (ghost effect)
-  scale: 0.15,             // Logo size = 15% of image width
-  gap: 0.35,               // Gap between logos = 35% of image width
-  rotation: -30,           // Rotation angle in degrees (negative = counter-clockwise)
-  offsetAlternate: true    // Quinconce pattern (offset every other row)
+  opacity: 0.20,           // 20% opacity (subtle ghost effect)
+  diagonalCoverage: 0.85,  // Logo covers 85% of the image diagonal
+  rotation: -35            // Rotation angle to match image diagonal (~35° for typical photos)
 };
 
 // ========================================
@@ -160,45 +158,38 @@ async function applyLogoWatermark(base64Image: string): Promise<string> {
       }
     }
 
-    // 3. Prepare the logo stamp
-    // Scale logo to configured percentage of image width
-    const targetWidth = Math.round(mainImage.width * WATERMARK_CONFIG.scale);
+    // 3. FULL DIAGONAL WATERMARK MODE
+    // Calculate the diagonal length of the image
+    const imageDiagonal = Math.sqrt(mainImage.width ** 2 + mainImage.height ** 2);
+
+    // Calculate the natural diagonal angle of the image (for perfect fit)
+    const diagonalAngle = -Math.atan(mainImage.height / mainImage.width) * (180 / Math.PI);
+
+    // Scale logo to cover the configured percentage of the diagonal
+    const targetWidth = Math.round(imageDiagonal * WATERMARK_CONFIG.diagonalCoverage);
     const scaleRatio = targetWidth / logo.width;
 
-    // Use resize instead of scale (ImageScript API)
     const scaledWidth = Math.round(logo.width * scaleRatio);
     const scaledHeight = Math.round(logo.height * scaleRatio);
     logo = logo.resize(scaledWidth, scaledHeight);
 
-    console.log(`[Watermark] 📏 Scaled logo: ${logo.width}x${logo.height}`);
+    console.log(`[Watermark] 📏 Scaled logo to diagonal: ${logo.width}x${logo.height} (diagonal: ${imageDiagonal.toFixed(0)}px)`);
 
-    // 4. Rotate the logo
-    logo = logo.rotate(WATERMARK_CONFIG.rotation);
-    console.log(`[Watermark] 🔄 Rotated logo: ${logo.width}x${logo.height}`);
+    // 4. Rotate the logo to match the image diagonal
+    logo = logo.rotate(diagonalAngle);
+    console.log(`[Watermark] 🔄 Rotated logo: ${diagonalAngle.toFixed(1)}° (matching image diagonal)`);
 
     // 5. Apply opacity (make semi-transparent)
     logo = logo.opacity(WATERMARK_CONFIG.opacity);
 
-    // 6. Calculate tiling parameters
-    const gapX = Math.round(mainImage.width * WATERMARK_CONFIG.gap);
-    const gapY = Math.round(mainImage.height * WATERMARK_CONFIG.gap);
-    const offsetX = WATERMARK_CONFIG.offsetAlternate ? gapX / 2 : 0;
+    // 6. Center the watermark on the image
+    const centerX = Math.round((mainImage.width - logo.width) / 2);
+    const centerY = Math.round((mainImage.height - logo.height) / 2);
 
-    // 7. Apply the watermark pattern (tiling)
-    let tilesApplied = 0;
+    // 7. Apply single centered diagonal watermark
+    mainImage.composite(logo, centerX, centerY);
 
-    for (let y = -logo.height; y < mainImage.height + logo.height; y += gapY) {
-      const rowIndex = Math.floor((y + logo.height) / gapY);
-      const xOffset = (rowIndex % 2 === 1) ? offsetX : 0;
-
-      for (let x = -logo.width + xOffset; x < mainImage.width + logo.width; x += gapX) {
-        // Composite logo onto main image at position (x, y)
-        mainImage.composite(logo, Math.round(x), Math.round(y));
-        tilesApplied++;
-      }
-    }
-
-    console.log(`[Watermark] 🎨 Applied ${tilesApplied} watermark tiles`);
+    console.log(`[Watermark] 🎨 Applied FULL DIAGONAL watermark at center (${centerX}, ${centerY})`);
 
     // 8. Encode back to PNG
     const watermarkedBytes = await mainImage.encode();
