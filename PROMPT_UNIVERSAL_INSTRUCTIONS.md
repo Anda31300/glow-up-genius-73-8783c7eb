@@ -593,9 +593,9 @@ grep -r "import.*FICHIER_MODIFIÉ" --include="*.ts"
 
 ---
 
-## 📦 COMMIT AUTOMATIQUE POST-AUDIT (v6.4.0+)
+## 📦 COMMIT + PUSH AUTOMATIQUE POST-AUDIT (v6.4.0+)
 
-**🚨 RÈGLE ABSOLUE:** Une fois l'audit complété à 100% (tous les points résolus), créer un commit automatiquement.
+**🚨 RÈGLE ABSOLUE:** Une fois l'audit complété à 100%, créer un commit ET push automatiquement. **NE JAMAIS DEMANDER** - toujours exécuter directement.
 
 ### Conditions pour le Commit Automatique
 
@@ -643,7 +643,12 @@ vX.Y.Z: [Titre court du changement]
 Co-Authored-By: Claude <noreply@anthropic.com>
 EOF
 )"
+
+# 4. Push automatique (NE JAMAIS DEMANDER)
+git push origin main
 ```
+
+**⚠️ INTERDIT:** Demander "Voulez-vous push?" - TOUJOURS push automatiquement après commit.
 
 ### Exemple de Message de Commit
 
