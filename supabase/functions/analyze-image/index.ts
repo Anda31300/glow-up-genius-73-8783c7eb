@@ -711,7 +711,10 @@ function applyComplianceGuards(
                           cat.includes('group') || cat.includes('people') || cat.includes('fashion');
   const isFemale = detected_gender === 'female' && (gender_confidence || 0) >= 0.80;
   const isMale = detected_gender === 'male';
+  const isMixed = detected_gender === 'mixed'; // 🆕 Couples/Groups F+M
   const isAdult = detected_age_group === 'adult' || detected_age_group === 'senior';
+  const isChild = detected_age_group === 'child';
+  const isTeen = detected_age_group === 'teen';
   const isMakeupFocus = sub.includes('maquillage') || sub.includes('makeup');
   const allowGeometryCorrection = isCreativeMode && intensityMode === 'intense';
 
@@ -722,9 +725,29 @@ function applyComplianceGuards(
     subtle: 1     // Max 1 item
   };
 
+  // 🆕 TRIM staging_suggestions BEFORE the loop (affects all recipes)
+  let trimmedStagingAdd: string[] = [];
+  let stagingWasTrimmed = false;
+  if (staging_suggestions?.add && staging_suggestions.add.length > 0) {
+    const maxAllowed = stagingLimits[intensityMode] || 2;
+    if (staging_suggestions.add.length > maxAllowed) {
+      console.log(`[Guard] 📦 STAGING PRE-TRIM: ${staging_suggestions.add.length} items → ${maxAllowed} items (${intensityMode})`);
+      console.log(`[Guard] 📦 Original items: ${staging_suggestions.add.join(', ')}`);
+      trimmedStagingAdd = staging_suggestions.add.slice(0, maxAllowed);
+      console.log(`[Guard] 📦 Trimmed items: ${trimmedStagingAdd.join(', ')}`);
+      stagingWasTrimmed = true;
+      // 🔧 ACTUALLY MODIFY the staging_suggestions array (mutate in place)
+      staging_suggestions.add.length = 0;
+      staging_suggestions.add.push(...trimmedStagingAdd);
+    } else {
+      trimmedStagingAdd = staging_suggestions.add;
+    }
+  }
+
   // Log which guards are eligible
   console.log(`[Guard] 🔍 Guard eligibility: BIOMETRIC=${isCloseupSource && isFullBodyTarget}, RESTORATION=${isBlurry}, OCR=${isProduct}, ANTI-CARTOON=${isAnimal && isCreativeMode}`);
-  console.log(`[Guard] 🔍 NEW guards: MAKEUP=${isCreativeMode && isFemale && isAdult && isHumanCategory}, POSE=${isHumanCategory}, STAGING_LIMIT=${(staging_suggestions?.add?.length || 0) > 0}, GENDER=${isMale && isHumanCategory}`);
+  console.log(`[Guard] 🔍 NEW guards: MAKEUP=${(isFemale || isMixed) && isAdult && isHumanCategory}, POSE=${isHumanCategory}, STAGING_LIMIT=${(staging_suggestions?.add?.length || 0) > 0}, GENDER=${isMale && isHumanCategory}`);
+  console.log(`[Guard] 🔍 Gender details: gender="${detected_gender}", isFemale=${isFemale}, isMale=${isMale}, isMixed=${isMixed}, age="${detected_age_group}"`);
 
   let totalGuardsActivated = 0;
 
@@ -805,81 +828,121 @@ function applyComplianceGuards(
     // 🆕 NEW GUARDS v2.0.0
     // ========================================
 
-    // 💄 GUARD 5: MAKEUP ENFORCEMENT (FEMALES ONLY IN CREATIVE MODE)
-    if (isCreativeMode && isHumanCategory && isFemale && isAdult) {
+    // 💄 GUARD 5: MAKEUP ENFORCEMENT (FEMALES ONLY - Creative OR Faithful with focus=Makeup)
+    // Skip if: male only, child, or (teen AND not makeup focus)
+    const canApplyMakeup = isHumanCategory && !isMale && !isChild && !(isTeen && !isMakeupFocus);
+
+    if (canApplyMakeup && (isFemale || isMixed)) {
       const hasMakeupTerms = promptLower.includes('makeup') ||
                              promptLower.includes('maquillage') ||
                              promptLower.includes('manicure') ||
                              promptLower.includes('manucure') ||
                              promptLower.includes('lipstick') ||
                              promptLower.includes('eyeshadow') ||
-                             promptLower.includes('nail');
+                             promptLower.includes('nail color');
 
-      // Different rules based on intensity and focus
-      if (isMakeupFocus) {
-        // Focus = Makeup: ALWAYS require makeup instructions
+      // 🆕 MIXED GENDER GROUPS (Couples F+M): Always add specific instruction
+      if (isMixed) {
+        console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Mixed group detected, adding gender-specific instruction`);
+        coherentPrompt += ' CRITICAL MIXED GROUP RULE: Apply makeup ONLY to female subjects. Male subjects: NO makeup, NO manicure, preserve natural masculine appearance exactly as-is.';
+        modifications.push('MAKEUP_MIXED_GROUP');
+        totalGuardsActivated++;
+      }
+
+      // FAITHFUL MODE + Focus=Maquillage (more subtle than Creative)
+      if (isFaithfulMode && isMakeupFocus && isFemale) {
         if (!hasMakeupTerms) {
-          const makeupInstructions = intensityMode === 'intense'
-            ? 'Apply bold artistic full-face makeup (very colorful, almost cosplay-level). Manicure with vibrant color and shape change on hands, color only on feet.'
+          const faithfulMakeupInstructions = intensityMode === 'intense'
+            ? 'Apply very visible, elegant makeup with light manicure. Preserve natural look while enhancing.'
             : intensityMode === 'balanced'
-            ? 'Apply polished colorful makeup. Refine manicure with elegant color and subtle shape.'
-            : 'Apply visible aesthetic makeup. Subtle nail color enhancement.';
+            ? 'Apply visible, elegant makeup with light nail color. Subtle enhancement only.'
+            : 'Apply subtle makeup only, no manicure. Minimal visible change.';
 
-          console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Missing makeup for focus=Makeup (${intensityMode})`);
-          coherentPrompt += ` CRITICAL (FEMALE SUBJECT): ${makeupInstructions}`;
-          modifications.push('MAKEUP_FOCUS');
-          totalGuardsActivated++;
-        }
-      } else if (intensityMode === 'intense') {
-        // Creative Intense (general): MANDATORY if no makeup visible
-        if (!hasMakeupTerms) {
-          console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Missing mandatory makeup for Creative Intense`);
-          coherentPrompt += ' CRITICAL (FEMALE SUBJECT - CREATIVE INTENSE): Add elegant visible makeup if absent. Add manicure with color. This is MANDATORY for female subjects in Creative Intense mode.';
-          modifications.push('MAKEUP_INTENSE');
-          totalGuardsActivated++;
-        }
-      } else if (intensityMode === 'balanced') {
-        // Creative Balanced (general): POSSIBLE if recommended
-        // Don't force, but add a gentle suggestion if completely absent
-        if (!hasMakeupTerms && !promptLower.includes('preserve') && !promptLower.includes('natural')) {
-          console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Adding optional makeup suggestion for Creative Balanced`);
-          coherentPrompt += ' SUGGESTION (FEMALE SUBJECT - CREATIVE BALANCED): If no makeup visible, consider adding subtle elegant makeup and slight nail color for professional polish.';
-          modifications.push('MAKEUP_BALANCED_SUGGESTION');
+          console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Missing makeup for FAITHFUL + focus=Makeup (${intensityMode})`);
+          coherentPrompt += ` CRITICAL (FEMALE SUBJECT - FAITHFUL MAKEUP FOCUS): ${faithfulMakeupInstructions}`;
+          modifications.push('MAKEUP_FAITHFUL_FOCUS');
           totalGuardsActivated++;
         }
       }
-      // Creative Subtle: No makeup action needed (preserve natural look)
+
+      // CREATIVE MODE rules
+      if (isCreativeMode && (isFemale || isMixed) && isAdult) {
+        if (isMakeupFocus) {
+          // Focus = Makeup: ALWAYS require makeup instructions
+          if (!hasMakeupTerms) {
+            const makeupInstructions = intensityMode === 'intense'
+              ? 'Apply bold artistic full-face makeup (very colorful, almost cosplay-level). Manicure with vibrant color and shape change on hands, color only on feet.'
+              : intensityMode === 'balanced'
+              ? 'Apply polished colorful makeup. Refine manicure with elegant color and subtle shape.'
+              : 'Apply visible aesthetic makeup. Subtle nail color enhancement.';
+
+            console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Missing makeup for focus=Makeup (${intensityMode})`);
+            coherentPrompt += ` CRITICAL (FEMALE SUBJECT): ${makeupInstructions}`;
+            modifications.push('MAKEUP_FOCUS');
+            totalGuardsActivated++;
+          }
+        } else if (intensityMode === 'intense') {
+          // Creative Intense (general): MANDATORY if no makeup visible
+          if (!hasMakeupTerms) {
+            console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Missing mandatory makeup for Creative Intense`);
+            coherentPrompt += ' CRITICAL (FEMALE SUBJECT - CREATIVE INTENSE): Add elegant visible makeup if absent. Add manicure with color. This is MANDATORY for female subjects in Creative Intense mode.';
+            modifications.push('MAKEUP_INTENSE');
+            totalGuardsActivated++;
+          }
+        } else if (intensityMode === 'balanced') {
+          // Creative Balanced (general): POSSIBLE if recommended
+          if (!hasMakeupTerms && !promptLower.includes('preserve') && !promptLower.includes('natural')) {
+            console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Adding optional makeup suggestion for Creative Balanced`);
+            coherentPrompt += ' SUGGESTION (FEMALE SUBJECT - CREATIVE BALANCED): If no makeup visible, consider adding subtle elegant makeup and slight nail color for professional polish.';
+            modifications.push('MAKEUP_BALANCED_SUGGESTION');
+            totalGuardsActivated++;
+          }
+        }
+        // Creative Subtle: No makeup action needed (preserve natural look)
+      }
     }
 
     // 🎭 GUARD 6: POSE/ANGLE ENFORCEMENT
+    // 🆕 Improved: Use specific terms to avoid false positives with "lighting angle", "45° angle", etc.
     if (isHumanCategory) {
       const hasPoseChangeTerms = promptLower.includes('pose') ||
                                   promptLower.includes('posture') ||
-                                  promptLower.includes('angle') ||
-                                  promptLower.includes('position') ||
+                                  promptLower.includes('body position') ||
                                   promptLower.includes('straighten') ||
-                                  promptLower.includes('adjust body');
+                                  promptLower.includes('adjust body') ||
+                                  promptLower.includes('power pose') ||
+                                  promptLower.includes('slouch');
+
+      // Separate check for viewing angle (avoid false positives with "lighting angle", "45° angle")
+      const hasViewingAngleTerms = promptLower.includes('viewing angle') ||
+                                    promptLower.includes('camera angle') ||
+                                    promptLower.includes('shot angle') ||
+                                    promptLower.includes('perspective change') ||
+                                    promptLower.includes('low angle') ||
+                                    promptLower.includes('high angle');
+
+      const hasPoseOrAngleTerms = hasPoseChangeTerms || hasViewingAngleTerms;
 
       if (isFaithfulMode || (isCreativeMode && intensityMode === 'subtle')) {
         // FAITHFUL or Creative Subtle: BLOCK pose changes
-        if (hasPoseChangeTerms && !promptLower.includes('preserve pose') && !promptLower.includes('maintain pose')) {
-          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Blocking unauthorized pose changes in ${renderMode}/${intensityMode}`);
+        if (hasPoseOrAngleTerms && !promptLower.includes('preserve pose') && !promptLower.includes('maintain pose')) {
+          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Blocking unauthorized pose/angle changes in ${renderMode}/${intensityMode}`);
           coherentPrompt += ' CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.';
           modifications.push('POSE_BLOCKED');
           totalGuardsActivated++;
         }
       } else if (isCreativeMode && intensityMode === 'balanced') {
         // Creative Balanced: Allow MODERATE pose adjustments
-        if (hasPoseChangeTerms && (promptLower.includes('dramatic') || promptLower.includes('significant') || promptLower.includes('completely'))) {
-          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Limiting pose changes to moderate in Creative Balanced`);
+        if (hasPoseOrAngleTerms && (promptLower.includes('dramatic') || promptLower.includes('significant') || promptLower.includes('completely'))) {
+          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Limiting pose/angle changes to moderate in Creative Balanced`);
           coherentPrompt += ' POSE LIMIT: Only MODERATE pose adjustments allowed. Subtle repositioning and natural improvements permitted. NO dramatic pose transformations.';
           modifications.push('POSE_LIMITED');
           totalGuardsActivated++;
         }
       } else if (isCreativeMode && intensityMode === 'intense') {
         // Creative Intense: AUTHORIZE dramatic pose changes if not already mentioned
-        if (!hasPoseChangeTerms) {
-          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Authorizing pose changes for Creative Intense`);
+        if (!hasPoseOrAngleTerms) {
+          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Authorizing pose/angle changes for Creative Intense`);
           coherentPrompt += ' POSE AUTHORIZATION (CREATIVE INTENSE): Dramatic pose changes are AUTHORIZED. You may transform casual pose to power pose, improve posture (slouched to upright), and adjust viewing angle for maximum impact.';
           modifications.push('POSE_AUTHORIZED');
           totalGuardsActivated++;
@@ -888,18 +951,14 @@ function applyComplianceGuards(
     }
 
     // 📦 GUARD 7: STAGING LIMIT ENFORCEMENT
-    if (staging_suggestions?.add && staging_suggestions.add.length > 0) {
+    // Note: staging_suggestions was already trimmed BEFORE the loop (see pre-trim section above)
+    // This guard now just adds an informational note to the prompt if trimming occurred
+    if (stagingWasTrimmed && index === 0) {
+      // Only log once (for first recipe) since trim was global
       const maxAllowed = stagingLimits[intensityMode] || 2;
-      const currentCount = staging_suggestions.add.length;
-
-      if (currentCount > maxAllowed) {
-        console.log(`[Guard] 📦 STAGING LIMIT GUARD ACTIVATED - Recipe ${index + 1}: Trimming staging from ${currentCount} to ${maxAllowed} items (${intensityMode})`);
-
-        // Warn in the prompt about the limit
-        coherentPrompt += ` STAGING LIMIT (${intensityMode.toUpperCase()}): Maximum ${maxAllowed} staging items allowed. Priority items: ${staging_suggestions.add.slice(0, maxAllowed).join(', ')}. Ignore excess items.`;
-        modifications.push(`STAGING_TRIMMED_${currentCount}_TO_${maxAllowed}`);
-        totalGuardsActivated++;
-      }
+      coherentPrompt += ` STAGING INFO: Staging limited to ${maxAllowed} items for ${intensityMode} intensity. Items: ${trimmedStagingAdd.join(', ')}.`;
+      modifications.push(`STAGING_TRIMMED_TO_${maxAllowed}`);
+      totalGuardsActivated++;
     }
 
     // 🚫 GUARD 8: GENDER ENFORCEMENT (NO MAKEUP FOR MALES)
@@ -945,7 +1004,7 @@ function applyComplianceGuards(
 // ========================================
 // MAIN HANDLER
 // ========================================
-const FUNCTION_VERSION = 'v2.3.0-COMPLIANCE-GUARDS-V2'; // 🛡️ v2.0.0 Guards: +Makeup, +Pose/Angle, +Staging Limits, +Gender Enforcement
+const FUNCTION_VERSION = 'v2.4.0-COMPLIANCE-GUARDS-V2-FIXED'; // 🛡️ v2.0.0 Guards FIXED: +Mixed groups, +Better angle detection, +Real staging trim, +Faithful+Makeup
 
 serve(async (req) => {
   // PRIORITY: Handle CORS preflight immediately

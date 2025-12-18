@@ -1,21 +1,27 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.9.0 - COMPLIANCE GUARDS V2 (Makeup/Pose/Staging/Gender Enforcement)
+**Version**: Golden Master v5.9.1 - COMPLIANCE GUARDS V2 FIXED (All Rules Reconnected)
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v5.9.0 - COMPLIANCE GUARDS V2 (Full Rules Enforcement)
+## 🆕 GOLDEN MASTER v5.9.1 - COMPLIANCE GUARDS V2 FIXED (All Rules Reconnected)
 
 ### Objectif: Reconnecter TOUTES les règles déconnectées du système
 
-**Problème résolu**: Plusieurs règles documentées n'étaient pas réellement appliquées:
+**Problème résolu v5.9.0**: Plusieurs règles documentées n'étaient pas réellement appliquées:
 - Règles maquillage par intensité (Creative) → Dépendait 100% de Gemini
 - Règles pose/angle par intensité → `allowGeometryCorrection` loggé mais jamais utilisé
 - Limites staging par intensité → Aucune vérification du nombre d'éléments
 - Règles gender (male = jamais maquillage) → Passées mais pas vérifiées
+
+**Corrections v5.9.1** (audit post-implémentation):
+- ✅ **Groupes mixtes (F+M)**: Ajout instruction spécifique "Apply makeup ONLY to female subjects"
+- ✅ **Faux positifs "angle"**: Utilisation de termes précis (viewing angle, camera angle) au lieu de juste "angle"
+- ✅ **Staging TRIM réel**: Les données sont vraiment modifiées, pas juste un warning
+- ✅ **FAITHFUL + focus=Maquillage**: Support ajouté selon la documentation
 
 **Solution**: **Compliance Guards v2.0.0** - 4 nouveaux guards d'enforcement:
 
@@ -71,7 +77,11 @@
 |---------|--------------|
 | `analyze-image/index.ts` | +4 nouveaux guards dans `applyComplianceGuards()` |
 | `analyze-image/index.ts` | `ComplianceContext` étendu avec gender/age/staging/intensity |
-| `analyze-image/index.ts` | v2.3.0-COMPLIANCE-GUARDS-V2 |
+| `analyze-image/index.ts` | +Support groupes mixtes (isMixed) |
+| `analyze-image/index.ts` | +Détection pose/angle améliorée (viewing angle, camera angle) |
+| `analyze-image/index.ts` | +Pre-trim staging_suggestions avant la boucle |
+| `analyze-image/index.ts` | +Support FAITHFUL + focus=Maquillage |
+| `analyze-image/index.ts` | v2.4.0-COMPLIANCE-GUARDS-V2-FIXED |
 
 ---
 
