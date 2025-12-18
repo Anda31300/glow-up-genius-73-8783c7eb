@@ -1,13 +1,152 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.3.1 - HEARTBEAT SSE + FAITHFUL MODE FIXES
+**Version**: Golden Master v6.4.0 - PRO RETOUCHING TECHNIQUES + FAITHFUL BACKGROUND LOCK
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v6.3.1 - HEARTBEAT SSE + FAITHFUL MODE FIXES
+## 🆕 GOLDEN MASTER v6.4.0 - PRO RETOUCHING TECHNIQUES + FAITHFUL BACKGROUND LOCK
+
+### Objectif: Techniques de retouche pro différenciées + Background strictement contrôlé en Faithful
+
+---
+
+### 1. V1 Refonte Complète - LUMINOSITY MASKING (Zone-Based Tonal Control)
+
+**Problème résolu**: V1 (anciennement Skin Focus) ne produisait pas de changement visible car les techniques étaient conditionnelles.
+
+**Nouvelle approche v6.4.0**: Luminosity Masking TOUJOURS ACTIF
+
+```
+LUMINOSITY MASKING (5-Zone System):
+├── Zone 1: HIGHLIGHTS (brightest 15%)
+│   → Polish/recover blown areas
+├── Zone 2: UPPER MIDTONES (65-85%)
+│   → Smooth transition optimization
+├── Zone 3: MIDTONES (35-65%) ← CRITICAL
+│   → Skin tone zone - SACRED
+├── Zone 4: LOWER MIDTONES (15-35%)
+│   → Shadow transition refinement
+└── Zone 5: SHADOWS (darkest 15%)
+    → Depth and richness control
+```
+
+**Effet visible**: Image "professionnellement exposée" - comme si un retoucheur pro avait optimisé chaque zone de luminosité.
+
+---
+
+### 2. V2 Refonte Complète - DODGE & BURN + LUMINOSITY MASKING (WOW Effect)
+
+**Problème résolu**: V2 (anciennement Fill Light Simulation) n'avait pas l'effet "WOW" attendu.
+
+**Nouvelle approche v6.4.0**: Dodge & Burn = LA technique standard industrie beauté (Vogue, GQ)
+
+```
+DODGE & BURN (Facial Sculpting):
+├── DODGE ZONES (brighten):
+│   ├── Forehead center (T-zone)
+│   ├── Nose bridge (refinement)
+│   ├── Cheekbone peaks (KEY!)
+│   ├── Cupid's bow (lip definition)
+│   ├── Chin center (balance)
+│   └── Inner eye corners (awake look)
+│
+└── BURN ZONES (deepen):
+    ├── Cheek hollows (MOST IMPACTFUL)
+    ├── Temple shadows (slim face)
+    ├── Nose sides (narrower look)
+    ├── Jawline shadow (definition)
+    └── Hairline edge (frame face)
+```
+
+**Effet visible**: Visage SCULPTÉ et DÉFINI - l'effet "magazine cover" que les pros appliquent.
+
+---
+
+### 3. DERIVATIVE CONTEXT - Zones Prioritaires par Dérivé
+
+Les techniques V1/V2 s'adaptent intelligemment selon le dérivé choisi:
+
+| Dérivé | V1 (Luminosity) Priority | V2 (Sculpting) Priority |
+|--------|--------------------------|-------------------------|
+| **LinkedIn/Pro** | Midtones clean, highlights controlled | Jawline > Cheekbones, subtle |
+| **Dating** | Warm midtones, soft glow | Cheekbones > Jawline, flattering |
+| **Social Media** | Punchy highlights, contrast | Impact over subtlety, dramatic |
+| **Vacation** | Bright, sunny feel | Natural, sun-kissed |
+
+---
+
+### 4. FAITHFUL MODE - Background STRICTEMENT VERROUILLÉ
+
+**Problème résolu**: La règle "50/50" contradictoire permettait le remplacement du background pour V3-V4 même en mode Faithful.
+
+**Changements v6.4.0**:
+
+1. **Suppression règle 50/50**: Plus de "Variants 1-2 preserve, 3-4 replace"
+2. **Règle unique**: `allowBackgroundReplace === false` → Background LOCKED pour TOUS variants
+3. **Exception unique**: Focus = "Background/Arrière-plan" → Background UNLOCKED
+
+```
+FAITHFUL MODE Background Rules:
+├── Focus ≠ Background → LOCKED (tous variants V1-V4)
+│   ├── ALLOWED: Blur enhancement, lighting, color grading
+│   ├── ALLOWED: Minor cleanup (small distractions)
+│   └── FORBIDDEN: Replacement, scene change, environment swap
+│
+└── Focus = Background → UNLOCKED
+    ├── Subject: MASK and PROTECT
+    └── Background: Intelligent replacement per derivative
+```
+
+---
+
+### 5. BACKGROUND RULE - Simplification (Anti-Duplication)
+
+**Problème identifié**: La section BACKGROUND RULE dans `promptGenerator.ts` dupliquait la logique de `contextualDerivatives.ts`.
+
+**Solution v6.4.0**:
+- `promptGenerator.ts`: Gère uniquement les PERMISSIONS (lock/unlock)
+- `contextualDerivatives.ts`: Gère les SUGGESTIONS intelligentes de background
+
+---
+
+### 6. AUDIT POST-MODIFICATION OBLIGATOIRE
+
+**Nouvelle règle ajoutée dans PROMPT_UNIVERSAL_INSTRUCTIONS.md**:
+
+Après CHAQUE travail effectué, réaliser un audit vérifiant:
+- Incohérences entre fichiers
+- Conflits de règles
+- Duplications de logique
+- Connexions correctes (imports/exports)
+- Zones d'ombre (cas edge non couverts)
+
+---
+
+### Fichiers Modifiés v6.4.0
+
+| Fichier | Changements |
+|---------|-------------|
+| `_shared/promptGenerator.ts` | V1 Luminosity Masking, V2 Dodge & Burn, BACKGROUND RULE simplifié, DERIVATIVE CONTEXT enrichi |
+| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | Section Audit Post-Modification Obligatoire |
+| `GLOW_UP_SYSTEM_ARCHITECTURE.md` | Documentation v6.4.0 |
+
+---
+
+### Résumé Signature Blends v6.4.0
+
+| Variant | Technique | Effet |
+|---------|-----------|-------|
+| **V1** | Luminosity Masking (5 zones) | Exposition pro optimisée |
+| **V2** | Dodge & Burn + Luminosity | Sculpture faciale WOW |
+| **V3** | 3-Way Color Wheels | Couleurs précises |
+| **V4** | Gemini Corrections | Intelligence IA |
+
+---
+
+## GOLDEN MASTER v6.3.1 - HEARTBEAT SSE + FAITHFUL MODE FIXES
 
 ### Objectif: Corriger la perte de progression pendant la génération + Finaliser Faithful Mode
 

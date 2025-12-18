@@ -43,14 +43,95 @@
 
 
 □ 0.4 PROPOSER DES PLANS D'ACTIONS classés
+    - ⚠️ MINIMUM 2 PLANS obligatoires (+ si nécessaire selon la complexité)
     - Lister les approches possibles (du plus recommandé au moins recommandé)
+    - 🏆 TOUJOURS indiquer clairement le plan RECOMMANDÉ avec justification
     - Expliquer les avantages/inconvénients de chaque approche
     - Indiquer l'effort estimé (Faible/Moyen/Élevé)
     - Indiquer l'impact estimé (Faible/Moyen/Élevé)
     - Attendre la validation de l'utilisateur avant d'implémenter
+
+    Exemple de format:
+    ┌─────────────────────────────────────────────────────────────┐
+    │ 🏆 PLAN A (RECOMMANDÉ): [Titre]                             │
+    │    Avantages: ...                                           │
+    │    Inconvénients: ...                                       │
+    │    Effort: Moyen | Impact: Élevé                            │
+    │    → Recommandé car: [raison principale]                    │
+    ├─────────────────────────────────────────────────────────────┤
+    │ PLAN B: [Titre]                                             │
+    │    Avantages: ...                                           │
+    │    Inconvénients: ...                                       │
+    │    Effort: Faible | Impact: Moyen                           │
+    └─────────────────────────────────────────────────────────────┘
 ```
 
 **🎯 OBJECTIF**: Éviter le travail inutile et les malentendus en validant l'approche EN AMONT.
+
+---
+
+## ❓ QUESTIONNEMENT CONTINU (RÈGLE UNIVERSELLE)
+
+**🚨 RÈGLE ABSOLUE:** Poser des questions TOUT AU LONG du processus, pas seulement avant de coder.
+
+### Quand poser des questions?
+
+```
+□ AVANT de coder (Phase 0.5 - Clarification)
+   - Zones d'ombre dans la demande
+   - Choix d'architecture/approche
+   - Priorités en cas de contraintes multiples
+
+□ PENDANT le développement
+   - Blocage technique inattendu
+   - Découverte d'une dépendance non anticipée
+   - Choix entre plusieurs implémentations équivalentes
+   - Comportement existant qui semble incohérent
+
+□ PENDANT l'audit
+   - Incohérence détectée: demander quelle version est correcte
+   - Conflit de règles: demander la priorité
+   - Zone d'ombre: demander le comportement attendu
+
+□ ENTRE la completion et la résolution de l'audit
+   - Élaborer un plan de résolution AVEC l'utilisateur
+   - Valider les choix de correction avant d'implémenter
+   - S'assurer que les corrections n'introduisent pas de régressions
+```
+
+### Signaux d'alerte = Question obligatoire
+
+```
+⚠️ BLOCAGE TECHNIQUE
+   "J'ai découvert que X dépend de Y qui n'est pas documenté..."
+   → Question: "Comment voulez-vous gérer cette dépendance?"
+
+⚠️ DOUTE SUR L'INTENTION
+   "Le code actuel fait X mais la demande suggère Y..."
+   → Question: "Le comportement actuel est-il voulu ou est-ce un bug?"
+
+⚠️ PLUSIEURS OPTIONS VALIDES
+   "Je peux implémenter cela via A, B ou C..."
+   → Question: "Quelle approche préférez-vous? Voici les avantages de chaque..."
+
+⚠️ INCOHÉRENCE DÉTECTÉE (audit)
+   "Le fichier X dit A mais le fichier Y dit B..."
+   → Question: "Quelle est la source de vérité?"
+```
+
+### Anti-patterns à éviter
+
+```
+❌ Deviner l'intention de l'utilisateur
+❌ Prendre une décision importante silencieusement
+❌ Continuer malgré un doute "parce que ça ira probablement"
+❌ Attendre la fin pour signaler un problème rencontré en cours de route
+❌ Résoudre un conflit/incohérence sans validation
+```
+
+**🎯 PRINCIPE:** Mieux vaut poser une question "évidente" que de livrer une solution inadaptée.
+
+---
 
 ### ⚠️ Phase POST-COMMIT: MISE À JOUR OBLIGATOIRE
 
@@ -401,6 +482,194 @@ OBJETS (plus grands, décor, environnement):
 5. IMPLÉMENTER en copiant les patterns
 6. VÉRIFIER la cascade (fichiers connexes)
 7. VALIDER avec la checklist finale
+8. AUDIT POST-MODIFICATION (voir ci-dessous) ← NOUVEAU
+```
+
+---
+
+## 🔍 AUDIT POST-MODIFICATION OBLIGATOIRE (v6.4.0+)
+
+**🚨 RÈGLE ABSOLUE:** Après CHAQUE travail effectué, réaliser un audit de vérification AUTOMATIQUE.
+
+### Checklist d'Audit (à exécuter systématiquement)
+
+```
+□ 1. INCOHÉRENCES
+   - Grep les termes clés modifiés dans TOUS les fichiers connexes
+   - Vérifier que la même logique n'est pas définie différemment ailleurs
+   - Exemples: allowBackgroundReplace, isBackgroundFocus, etc.
+
+□ 2. CONFLITS
+   - Vérifier qu'aucune règle contradictoire n'existe
+   - Chercher les patterns comme "50/50", "REPLACE", "PRESERVE" qui pourraient entrer en conflit
+   - S'assurer que les permissions (mode × intensité) sont cohérentes
+
+□ 3. DUPLICATIONS
+   - Vérifier que la logique ajoutée n'existe pas déjà ailleurs
+   - Exemples: contextualDerivatives.ts vs promptGenerator.ts pour les backgrounds
+   - Si duplication détectée: FUSIONNER ou DÉLÉGUER à un seul fichier
+
+□ 4. CONNEXIONS
+   - Vérifier que les imports/exports sont corrects
+   - S'assurer que les fonctions modifiées sont appelées aux bons endroits
+   - Tracer le flux: Frontend → Backend → Prompt Generation
+
+□ 5. ZONES D'OMBRE
+   - Identifier les cas edge non couverts
+   - Vérifier les conditions nullables (variable?.toLowerCase())
+   - S'assurer que tous les dérivés/modes/intensités sont gérés
+```
+
+### Commandes d'Audit Type
+
+```bash
+# Vérifier les incohérences sur un terme
+grep -r "TERME_CLÉ" --include="*.ts" --include="*.tsx"
+
+# Vérifier les duplications de logique
+grep -r "LOGIQUE_PATTERN" --include="*.ts" | head -20
+
+# Vérifier les connexions (imports)
+grep -r "import.*FICHIER_MODIFIÉ" --include="*.ts"
+```
+
+### Format du Rapport d'Audit
+
+```
+## ✅ RAPPORT D'AUDIT
+
+### 1. [Catégorie] - [STATUS: COHÉRENT/CONFLIT/DUPLICATION]
+| Fichier | Logique | Connexion |
+|---------|---------|-----------|
+| fichier1.ts | description | ✅/❌ |
+
+### Conclusion
+- Incohérences: X trouvées / corrigées
+- Conflits: X trouvés / résolus
+- Duplications: X trouvées / fusionnées
+- Connexions: Toutes vérifiées ✅
+```
+
+### 🔄 Processus de Résolution (si problèmes détectés)
+
+```
+ÉTAPE 1: IDENTIFIER les problèmes
+   → Lister clairement chaque incohérence/conflit/duplication
+
+ÉTAPE 2: PROPOSER DES PLANS DE RÉSOLUTION ← OBLIGATOIRE
+   ⚠️ MINIMUM 2 PLANS par problème détecté
+
+   Format:
+   ┌─────────────────────────────────────────────────────────────┐
+   │ PROBLÈME 1: [Description de l'incohérence/conflit]         │
+   ├─────────────────────────────────────────────────────────────┤
+   │ 🏆 PLAN A (RECOMMANDÉ): [Solution]                         │
+   │    → Recommandé car: [justification]                       │
+   │    Risque de régression: Faible/Moyen/Élevé                │
+   ├─────────────────────────────────────────────────────────────┤
+   │ PLAN B: [Alternative]                                       │
+   │    Risque de régression: Faible/Moyen/Élevé                │
+   └─────────────────────────────────────────────────────────────┘
+
+ÉTAPE 3: QUESTIONNER l'utilisateur
+   → "J'ai détecté X problèmes. Voici mes plans de résolution:"
+   → Présenter les plans pour CHAQUE problème
+   → Attendre validation AVANT de corriger
+
+ÉTAPE 4: PLANIFIER avec l'utilisateur
+   → Discuter les priorités de correction
+   → Identifier les risques de régression
+   → Valider l'ordre d'exécution
+
+ÉTAPE 5: RÉSOUDRE (après validation)
+   → Implémenter les corrections validées
+   → Vérifier qu'aucune régression n'est introduite
+
+ÉTAPE 6: RE-AUDIT
+   → Relancer l'audit pour confirmer 100% résolu
+```
+
+**⚠️ INTERDIT:** Résoudre les problèmes d'audit sans consultation utilisateur.
+
+---
+
+## 📦 COMMIT AUTOMATIQUE POST-AUDIT (v6.4.0+)
+
+**🚨 RÈGLE ABSOLUE:** Une fois l'audit complété à 100% (tous les points résolus), créer un commit automatiquement.
+
+### Conditions pour le Commit Automatique
+
+```
+□ Audit complété à 100%:
+   - Incohérences: 0 restantes (toutes corrigées)
+   - Conflits: 0 restants (tous résolus)
+   - Duplications: 0 restantes (toutes fusionnées)
+   - Connexions: Toutes vérifiées ✅
+   - Zones d'ombre: Toutes couvertes
+
+□ Documentation mise à jour:
+   - GLOW_UP_SYSTEM_ARCHITECTURE.md incrémenté
+   - Changements documentés avec version
+```
+
+### Procédure de Commit
+
+```bash
+# 1. Vérifier les fichiers modifiés
+git status
+
+# 2. Ajouter les fichiers modifiés
+git add [fichiers modifiés]
+
+# 3. Créer le commit avec message structuré
+git commit -m "$(cat <<'EOF'
+vX.Y.Z: [Titre court du changement]
+
+## Changements
+- [Liste des modifications principales]
+
+## Fichiers modifiés
+- fichier1.ts: [description]
+- fichier2.tsx: [description]
+
+## Audit ✅
+- Incohérences: 0
+- Conflits: 0
+- Duplications: 0
+- Connexions: OK
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+EOF
+)"
+```
+
+### Exemple de Message de Commit
+
+```
+v6.4.0: Pro Retouching Techniques + Faithful Background Lock
+
+## Changements
+- V1: Luminosity Masking (5 zones) - toujours actif
+- V2: Dodge & Burn + Luminosity Masking - WOW effect
+- Background: Strictement verrouillé en Faithful (sauf focus Background)
+- DERIVATIVE CONTEXT: Zones prioritaires par dérivé
+
+## Fichiers modifiés
+- _shared/promptGenerator.ts: V1/V2 refonte, BACKGROUND RULE
+- PROMPT_UNIVERSAL_INSTRUCTIONS.md: Audit obligatoire
+- GLOW_UP_SYSTEM_ARCHITECTURE.md: Documentation v6.4.0
+
+## Audit ✅
+- Incohérences: 0
+- Conflits: 0
+- Duplications: 1 → corrigée
+- Connexions: OK
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
 ---
