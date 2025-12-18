@@ -697,6 +697,7 @@ function applyComplianceGuards(
 
   // Pre-compute guard trigger conditions (ORIGINAL 4)
   const isFullBodyTarget = sub.includes('full body') || sub.includes('corps entier') || sub.includes('full_body');
+  const isUpperBodyTarget = sub.includes('upper body') || sub.includes('haut du corps') || sub.includes('upper_body');
   const isCloseupSource = detected_framing === 'CLOSEUP' || detected_framing === 'EXTREME_CLOSEUP';
   const isBlurry = technical_diagnosis?.sharpness === 'soft' ||
                    technical_diagnosis?.sharpness === 'motion_blur' ||
@@ -757,18 +758,35 @@ function applyComplianceGuards(
     const modifications: string[] = [];
 
     // 🛡️ GUARD 1: BIOMETRIC BODY EXTENSION
-    if (isCloseupSource && isFullBodyTarget) {
-      const hasBiometricTerms = promptLower.includes('biometric') ||
-                                promptLower.includes('osteolog') ||
-                                promptLower.includes('biacromial') ||
-                                promptLower.includes('skeletal') ||
-                                promptLower.includes('proportion') ||
-                                promptLower.includes('somatotype');
+    // ⚠️ v2.4.2 FIX: Only in Creative mode - Faithful cannot invent body pixels
+    // Handles BOTH Full Body AND Upper Body targets when source is closeup (face only)
+    const isBodyExtensionNeeded = isCloseupSource && (isFullBodyTarget || isUpperBodyTarget);
+    const targetFramingLabel = isFullBodyTarget ? 'full-body' : 'upper-body';
 
-      if (!hasBiometricTerms) {
-        console.log(`[Guard] 🛡️ BIOMETRIC GUARD ACTIVATED - Recipe ${index + 1}: Missing body extension physics`);
-        coherentPrompt += ' CRITICAL: Generate anatomically precise full-body extension. Apply biometric inference: analyze biacromial width relative to head size, deduce somatotype from visible neck musculature, maintain skeletal proportions and hip-to-shoulder ratio consistent with visible physiology.';
-        modifications.push('BIOMETRIC_EXTENSION');
+    if (isBodyExtensionNeeded) {
+      if (isCreativeMode) {
+        // Creative mode: Allow biometric body extension
+        const hasBiometricTerms = promptLower.includes('biometric') ||
+                                  promptLower.includes('osteolog') ||
+                                  promptLower.includes('biacromial') ||
+                                  promptLower.includes('skeletal') ||
+                                  promptLower.includes('proportion') ||
+                                  promptLower.includes('somatotype');
+
+        if (!hasBiometricTerms) {
+          console.log(`[Guard] 🛡️ BIOMETRIC GUARD ACTIVATED - Recipe ${index + 1}: Missing body extension physics (${targetFramingLabel})`);
+          const extensionInstruction = isFullBodyTarget
+            ? ' CRITICAL: Generate anatomically precise full-body extension. Apply biometric inference: analyze biacromial width relative to head size, deduce somatotype from visible neck musculature, maintain skeletal proportions and hip-to-shoulder ratio consistent with visible physiology.'
+            : ' CRITICAL: Generate anatomically precise upper-body extension. Apply biometric inference: analyze neck width and trapezius hints, deduce shoulder width (biacromial) from facial bone structure, maintain natural shoulder-to-head ratio and torso proportions consistent with visible physiology.';
+          coherentPrompt += extensionInstruction;
+          modifications.push('BIOMETRIC_EXTENSION');
+          totalGuardsActivated++;
+        }
+      } else if (isFaithfulMode) {
+        // Faithful mode: BLOCK body extension - log conflict
+        console.log(`[Guard] ⚠️ FRAMING CONFLICT DETECTED - Recipe ${index + 1}: ${targetFramingLabel} requested but source is ${detected_framing}. FAITHFUL mode cannot extend body - preserving original framing. Use CREATIVE mode for body generation.`);
+        coherentPrompt += ` FRAMING OVERRIDE: Source image is closeup, target is ${targetFramingLabel}, but FAITHFUL mode prohibits body generation. Preserve original framing and enhance within visible bounds only. Do NOT attempt to extend or generate body parts not visible in source.`;
+        modifications.push('FRAMING_CONFLICT_BLOCKED');
         totalGuardsActivated++;
       }
     }
@@ -1004,7 +1022,7 @@ function applyComplianceGuards(
 // ========================================
 // MAIN HANDLER
 // ========================================
-const FUNCTION_VERSION = 'v2.4.0-COMPLIANCE-GUARDS-V2-FIXED'; // 🛡️ v2.0.0 Guards FIXED: +Mixed groups, +Better angle detection, +Real staging trim, +Faithful+Makeup
+const FUNCTION_VERSION = 'v2.4.2-BIOMETRIC-UPPER-BODY'; // 🛡️ BIOMETRIC GUARD: Now handles both Full Body AND Upper Body targets in Faithful mode
 
 serve(async (req) => {
   // PRIORITY: Handle CORS preflight immediately

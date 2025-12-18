@@ -653,10 +653,10 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
               console.log(`[Variant ${variantIndex}] 🛡️ BLEND GUARDS: zoom=${guardConditions.zoomRiskLevel}, persons=${guardConditions.personCount}, mode=${guardConditions.renderMode}`);
 
               if (currentStrategy.coherentPrompt) {
-                // 🎯 USE GEMINI'S PRE-GENERATED PROMPT (Plan C) + SIGNATURE BLEND FUSION
+                // 🎯 FUSION v2.0: Gemini coherentPrompt + Blend Technical Directives (no philosophy conflict)
                 // coherentPrompt = SPECIFIC visual observations from Gemini (e.g., "WRINKLED T-shirt")
-                // signatureBlend = VISUAL PHILOSOPHY (Texture/Volume/Color/Correction)
-                console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION: Gemini coherentPrompt + Signature Blend "${signatureBlend.subtitle}"`);
+                // technicalDirectives = PRO RETOUCHER STACKS (Deconvolution, Zone system, 3-way color wheels)
+                console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v2.0: Gemini "${currentStrategy.name}" + Blend Tech Stack "${signatureBlend.subtitle}"`);
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
 
@@ -665,12 +665,12 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
-                // 🎨 FUSION ARCHITECTURE:
-                // 1. Signature Blend Philosophy (artistic direction)
-                // 2. Safety modifiers (skin tone, framing, rendering mode)
-                // 3. Gemini's coherentPrompt (specific observations)
-                // 4. Signature Blend Technical Directives (including BASE_HYGIENE)
-                variantPrompt = `${signatureBlend.philosophy}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${currentStrategy.coherentPrompt}\n\n${signatureBlend.technicalDirectives}`;
+                // 🎨 FUSION ARCHITECTURE v2.0 (Revised):
+                // 1. Safety modifiers (skin tone, framing, rendering mode)
+                // 2. Gemini's coherentPrompt (specific observations - IMAGE-SPECIFIC intelligence)
+                // 3. Signature Blend Technical Directives (pro retoucher stacks - PRESERVED)
+                // NOTE: Philosophy removed to avoid conflict with coherentPrompt direction
+                variantPrompt = `${safeSkinTone}${safeFraming}${safeRendering}\n\n${currentStrategy.coherentPrompt}\n\n${signatureBlend.technicalDirectives}`;
                 console.log(`[Variant ${variantIndex}] 🎨 FINAL FUSION Prompt length: ${variantPrompt.length} characters`);
 
               } else {
@@ -1299,28 +1299,13 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
                 console.log(`[Variant ${variantIndex}] ⚖️ WEIGHTED final score (before safety):`, finalScore.toFixed(1));
 
                 // 🔬 PHASE 2.1: Apply safety guardrails to detect over-processing
+                // v2.0: Now uses Gemini Vision instead of Sharp (which didn't work in Deno)
                 let safetyLevel = SafetyLevel.GREEN;
                 let safetyFlags: any = {};
                 try {
-                  // Convert variant image to buffer
-                  const variantBase64Data = variantImageBase64.split(',')[1];
-                  const variantBytes = atob(variantBase64Data);
-                  const variantByteNumbers = new Array(variantBytes.length);
-                  for (let i = 0; i < variantBytes.length; i++) {
-                    variantByteNumbers[i] = variantBytes.charCodeAt(i);
-                  }
-                  const variantBuffer = new Uint8Array(variantByteNumbers);
-
-                  // Convert original image to buffer
-                  const originalBase64 = imageBase64.startsWith('data:') ? imageBase64.split(',')[1] : imageBase64;
-                  const originalBytes = atob(originalBase64);
-                  const originalByteNumbers = new Array(originalBytes.length);
-                  for (let i = 0; i < originalBytes.length; i++) {
-                    originalByteNumbers[i] = originalBytes.charCodeAt(i);
-                  }
-                  const originalBuffer = new Uint8Array(originalByteNumbers);
-
-                  const safetyResult = await applySafetyGuardrails(variantBuffer, originalBuffer);
+                  // v2.0: Pass base64 strings directly to Gemini Vision
+                  // No more Uint8Array conversion needed!
+                  const safetyResult = await applySafetyGuardrails(variantImageBase64, imageBase64);
                   safetyLevel = safetyResult.safetyLevel;
                   safetyFlags = safetyResult.flags;
 
@@ -1445,13 +1430,13 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
               });
 
               // ✅ PASSTHROUGH: Preserve ALL Gemini fields using spread operator
-              // 🎨 SIGNATURE BLEND v1.0: Override name/title with Blend identity
+              // 🎨 FUSION v2.0: Use Gemini's dynamic name, fallback to Blend title
               const finalStrategyData = {
                 // 🎯 CRITICAL: Spread original strategy FIRST to preserve ALL fields (including approach, description, etc.)
                 ...currentStrategy,
 
-                // 🎨 SIGNATURE BLEND: Use Blend title as the variant name (e.g., "Variante 1 : Texture & Haute Fidélité")
-                name: signatureBlend.title,
+                // 🎨 DYNAMIC NAME: Gemini's creative name (e.g., "Clarté Optique Pure") with Blend fallback
+                name: currentStrategy.name || signatureBlend.title,
                 // Keep Gemini description as the detailed description (specific observations)
                 description: currentStrategy.description || currentStrategy.approach || currentStrategy.improvementApproach || currentStrategy.rationale || 'Amélioration personnalisée',
 

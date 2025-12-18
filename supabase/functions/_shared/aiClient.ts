@@ -1101,3 +1101,223 @@ export async function callNanoBananaImageGeneration(
   return null;
 }
 
+// ========================================
+// 🔬 SAFETY GUARDRAILS v2.0 - Gemini Vision
+// Replaces Sharp-based detection (incompatible with Deno)
+// ========================================
+
+/**
+ * 🔬 SAFETY GUARDRAILS via Gemini Vision
+ * Compare original vs variant to detect over-processing artifacts
+ *
+ * Replaces Sharp-based computeImageStatistics() which doesn't work in Deno/Edge Functions
+ *
+ * @param originalBase64 - Original image base64 (with or without data URL prefix)
+ * @param variantBase64 - Enhanced variant base64 (with or without data URL prefix)
+ * @returns Safety analysis result with acceptance decision
+ */
+export async function detectOverProcessingWithGemini(
+  originalBase64: string,
+  variantBase64: string
+): Promise<{
+  accepted: boolean;
+  safetyLevel: 'GREEN' | 'YELLOW' | 'RED';
+  severity: number;
+  flags: {
+    overSaturation: boolean;
+    overSharpening: boolean;
+    luminanceClipping: boolean;
+    unnaturalContrast: boolean;
+    artifactIntroduction: boolean;
+  };
+  recommendation: string;
+}> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) {
+    console.warn('[SafetyGuardrails] ⚠️ No GOOGLE_API_KEY - skipping safety check');
+    return {
+      accepted: true,
+      safetyLevel: 'GREEN',
+      severity: 0,
+      flags: {
+        overSaturation: false,
+        overSharpening: false,
+        luminanceClipping: false,
+        unnaturalContrast: false,
+        artifactIntroduction: false
+      },
+      recommendation: '⚠️ Safety check skipped (no API key)'
+    };
+  }
+
+  // Clean base64 strings (remove data URL prefix if present)
+  const cleanOriginal = originalBase64.replace(/^data:image\/\w+;base64,/, '');
+  const cleanVariant = variantBase64.replace(/^data:image\/\w+;base64,/, '');
+
+  const systemPrompt = `You are a LENIENT image quality analyst. Your job is to detect SEVERE over-processing artifacts.
+
+## CRITICAL: BE PERMISSIVE, NOT STRICT
+
+This is an AI image enhancement system. The enhanced image is SUPPOSED to look different from the original.
+- Color improvements are INTENTIONAL, not artifacts
+- Lighting improvements are INTENTIONAL, not artifacts
+- Sharpness improvements are INTENTIONAL, not artifacts
+- Background changes are INTENTIONAL, not artifacts
+
+ONLY flag issues if they are SEVERE and OBVIOUSLY WRONG.
+
+## DETECTION CRITERIA (ONLY flag if SEVERE)
+
+1. **OVER-SATURATION** (overSaturation) - ONLY if:
+   - Colors are NEON/FLUORESCENT (not just vibrant)
+   - Skin looks ORANGE or MAGENTA (not just warm)
+   - ❌ Do NOT flag: Vibrant colors, warm tones, enhanced saturation
+
+2. **OVER-SHARPENING** (overSharpening) - ONLY if:
+   - OBVIOUS white halos around ALL edges
+   - Skin looks like sandpaper/crunchy texture
+   - ❌ Do NOT flag: Improved clarity, sharper details, enhanced textures
+
+3. **LUMINANCE CLIPPING** (luminanceClipping) - ONLY if:
+   - Large areas of PURE BLACK with zero detail (>20% of image)
+   - Large areas of PURE WHITE with zero detail (>20% of image)
+   - ❌ Do NOT flag: Deep shadows, bright highlights, contrast enhancement
+
+4. **UNNATURAL CONTRAST** (unnaturalContrast) - ONLY if:
+   - Image looks like BAD HDR (cartoon-like, posterized)
+   - Midtones are completely destroyed
+   - ❌ Do NOT flag: Punchy contrast, cinematic look, professional grading
+
+5. **ARTIFACT INTRODUCTION** (artifactIntroduction) - ONLY if:
+   - VISIBLE banding/posterization in smooth gradients
+   - OBVIOUS AI hallucinations (extra fingers, distorted faces, wrong anatomy)
+   - JPEG compression artifacts that weren't in original
+   - ❌ Do NOT flag: Style changes, color grading, intentional effects
+
+## SEVERITY SCORING (BE LENIENT)
+
+- DEFAULT to GREEN (0-20) unless you see OBVIOUS severe issues
+- YELLOW (21-50): Only if 1-2 MODERATE issues detected
+- RED (51-100): Only if MULTIPLE SEVERE issues that make the image look BAD
+
+## IMPORTANT: Most enhanced images should be GREEN!
+
+The enhancement system is designed to improve images. If the enhanced image looks like a professional photo edit, it's GREEN even if it looks very different from the original.
+
+## OUTPUT FORMAT (JSON ONLY)
+
+{
+  "severity": <number 0-100>,
+  "safetyLevel": "GREEN" | "YELLOW" | "RED",
+  "flags": {
+    "overSaturation": <boolean>,
+    "overSharpening": <boolean>,
+    "luminanceClipping": <boolean>,
+    "unnaturalContrast": <boolean>,
+    "artifactIntroduction": <boolean>
+  },
+  "recommendation": "<brief explanation>"
+}`;
+
+  const userPrompt = `Compare these two images:
+
+**IMAGE 1 (ORIGINAL)**: The source photo before enhancement
+**IMAGE 2 (ENHANCED)**: The variant after AI enhancement
+
+Analyze IMAGE 2 for over-processing artifacts compared to IMAGE 1.
+Return JSON with severity score and flags.`;
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`;
+
+    const payload = {
+      contents: [{
+        parts: [
+          { text: userPrompt },
+          { inline_data: { mime_type: "image/jpeg", data: cleanOriginal } },
+          { inline_data: { mime_type: "image/jpeg", data: cleanVariant } }
+        ]
+      }],
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      generationConfig: {
+        temperature: 0.1,  // Low temperature for consistent analysis
+        maxOutputTokens: 1024
+      }
+    };
+
+    console.log('[SafetyGuardrails] 🔬 Calling Gemini Vision for over-processing detection...');
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('[SafetyGuardrails] ❌ Gemini API Error:', response.status, errorText);
+      throw new Error(`Gemini API Error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+    // Extract JSON from response (handle markdown code blocks)
+    let jsonText = responseText;
+    const jsonMatch = responseText.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (jsonMatch) {
+      jsonText = jsonMatch[1].trim();
+    }
+
+    // Parse JSON
+    const result = JSON.parse(jsonText);
+
+    // Validate and normalize response
+    const severity = Math.min(100, Math.max(0, Number(result.severity) || 0));
+    const safetyLevel = result.safetyLevel === 'RED' ? 'RED' :
+                        result.safetyLevel === 'YELLOW' ? 'YELLOW' : 'GREEN';
+    const accepted = safetyLevel !== 'RED';
+
+    const flags = {
+      overSaturation: Boolean(result.flags?.overSaturation),
+      overSharpening: Boolean(result.flags?.overSharpening),
+      luminanceClipping: Boolean(result.flags?.luminanceClipping),
+      unnaturalContrast: Boolean(result.flags?.unnaturalContrast),
+      artifactIntroduction: Boolean(result.flags?.artifactIntroduction)
+    };
+
+    const recommendation = result.recommendation ||
+                          (accepted ? '✅ Enhancement is natural and safe' : '🚨 Over-processing detected');
+
+    console.log(`[SafetyGuardrails] 📊 Result: ${safetyLevel} (severity: ${severity}/100)`);
+    console.log(`[SafetyGuardrails] 🚩 Flags:`, flags);
+    console.log(`[SafetyGuardrails] 💡 Recommendation: ${recommendation}`);
+
+    return {
+      accepted,
+      safetyLevel,
+      severity,
+      flags,
+      recommendation
+    };
+
+  } catch (error: any) {
+    console.error('[SafetyGuardrails] ❌ Analysis failed:', error.message);
+
+    // Fallback: accept the variant (Option A - user's choice)
+    return {
+      accepted: true,
+      safetyLevel: 'GREEN',
+      severity: 0,
+      flags: {
+        overSaturation: false,
+        overSharpening: false,
+        luminanceClipping: false,
+        unnaturalContrast: false,
+        artifactIntroduction: false
+      },
+      recommendation: `⚠️ Safety check failed (${error.message}) - accepting variant by default`
+    };
+  }
+}
+

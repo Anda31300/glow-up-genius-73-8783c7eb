@@ -1,13 +1,246 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.9.1 - COMPLIANCE GUARDS V2 FIXED (All Rules Reconnected)
+**Version**: Golden Master v5.9.5 - FUSION PRÉSERVÉE (Dynamic Names + Tech Stacks)
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v5.9.1 - COMPLIANCE GUARDS V2 FIXED (All Rules Reconnected)
+## 🆕 GOLDEN MASTER v5.9.5 - FUSION PRÉSERVÉE (Noms Dynamiques + Stacks Techniques)
+
+### Objectif: Harmoniser Gemini et Signature Blends sans conflit
+
+**Problème identifié**: Les noms de variantes étaient **toujours identiques** (hardcodés) et la `philosophy` des Blends pouvait **contredire** le `coherentPrompt` de Gemini.
+
+**Exemple de conflit**:
+- Gemini analyse: "Cette image a un problème de lumière"
+- Gemini génère: `coherentPrompt = "Fix lighting, add rim light..."`
+- MAIS variante 0 = Purist philosophy: "Focus on TEXTURE preservation"
+- → **Conflit de direction**
+
+### Solution Implémentée: Fusion Préservée
+
+| Élément | AVANT (v5.9.4) | APRÈS (v5.9.5) |
+|---------|---------------|----------------|
+| **Nom affiché** | `signatureBlend.title` (hardcodé) | `currentStrategy.name` (Gemini dynamique) |
+| **Prompt: philosophy** | ✅ Incluse (pouvait confliter) | ❌ Retirée |
+| **Prompt: coherentPrompt** | ✅ Gemini | ✅ Gemini (inchangé) |
+| **Prompt: technicalDirectives** | ✅ Blend pro stacks | ✅ Blend pro stacks (PRÉSERVÉ) |
+
+### Ce qui est PRÉSERVÉ (Intelligence Technique Pro):
+
+```typescript
+// technicalDirectives contient TOUT le vocabulaire pro:
+PURIST: Deconvolution sharpening, micro-contrast, CIE Lab
+SCULPTOR: Zone-based exposure (Ansel Adams), Dodge & Burn, rim light
+EDITORIAL: 3-way color wheels, split toning, HSL adjustment
+CORRECTOR: CLAHE micro-contrast, exposure recovery, shadow lifting
+```
+
+### Nouvelle Architecture du Prompt (ligne 673):
+
+```typescript
+// AVANT (conflit potentiel):
+variantPrompt = `${philosophy} + ${coherentPrompt} + ${technicalDirectives}`;
+
+// APRÈS (harmonisé):
+variantPrompt = `${safetyModifiers} + ${coherentPrompt} + ${technicalDirectives}`;
+```
+
+### Résultat:
+- ✅ Noms dynamiques de Gemini (ex: "Clarté Optique Pure" au lieu de "Texture & Haute Fidélité")
+- ✅ Pas de conflit de direction (Gemini dirige, Blend supporte)
+- ✅ Stacks techniques pro préservés (Deconvolution, Zone system, 3-way color wheels)
+- ✅ Adaptations derivative préservées (LinkedIn, Dating, Social...)
+
+---
+
+## 🔧 GOLDEN MASTER v5.9.4 - SAFETY GUARDRAILS v2.0 (Sharp → Gemini Vision)
+
+### Objectif: Corriger le bug des Safety Guardrails désactivées
+
+**Problème identifié**: Les Safety Guardrails (Phase 2.1) étaient **100% désactivées** en production depuis leur création !
+
+**Cause racine**: La bibliothèque **Sharp** (traitement d'image) utilise des bindings natifs C++ (libvips) qui sont **incompatibles** avec Supabase Edge Functions (Deno runtime).
+
+```
+Error: Could not load the "sharp" module using the runtime
+Possible solutions: Manually install libvips >= 8.15.0
+```
+
+**Impact du bug**:
+- Toutes les variantes passaient sans vérification de sur-traitement
+- Les variantes sur-saturées, sur-sharpened, ou avec artefacts n'étaient jamais rejetées
+- Le code avait un `try-catch` qui "avalait" silencieusement l'erreur
+
+### Solution Implémentée: Gemini Vision
+
+**Philosophie**: Utiliser l'ultra-intelligence de Gemini pour détecter le sur-traitement au lieu de calculs de pixels bruts.
+
+| Aspect | v1.0 (Sharp - BROKEN) | v2.0 (Gemini Vision - FIXED) |
+|--------|----------------------|------------------------------|
+| **Méthode** | Statistiques pixels (contrast, sharpness, noise) | Analyse visuelle IA |
+| **Runtime** | ❌ Incompatible Deno | ✅ Compatible Deno |
+| **Intelligence** | Calculs mathématiques | Compréhension contextuelle |
+| **Détection** | Seuils numériques | Détection sémantique |
+
+### Nouvelle Fonction: `detectOverProcessingWithGemini()`
+
+**Localisation**: `_shared/aiClient.ts` (lignes 1104-1315)
+
+```typescript
+export async function detectOverProcessingWithGemini(
+  originalBase64: string,
+  variantBase64: string
+): Promise<{
+  accepted: boolean;
+  safetyLevel: 'GREEN' | 'YELLOW' | 'RED';
+  severity: number;
+  flags: {
+    overSaturation: boolean;
+    overSharpening: boolean;
+    luminanceClipping: boolean;
+    unnaturalContrast: boolean;
+    artifactIntroduction: boolean;
+  };
+  recommendation: string;
+}>
+```
+
+**Comportement**:
+- Envoie les 2 images (original + variant) à Gemini 2.0 Flash
+- Gemini compare et détecte les artefacts de sur-traitement
+- Retourne un score de sévérité (0-100) et des flags spécifiques
+
+### Critères de Détection (Prompt Gemini)
+
+| Critère | Description | Seuils |
+|---------|-------------|--------|
+| **Over-Saturation** | Couleurs néon, teint orange/rose | Safe: +0-30%, Warning: +30-50%, Critical: >50% |
+| **Over-Sharpening** | Halos blancs autour des contours | Safe: naturel, Warning: halos visibles, Critical: halos prononcés |
+| **Luminance Clipping** | Noirs bouchés, blancs cramés | Safe: plage tonale complète, Critical: perte de détails |
+| **Unnatural Contrast** | Contraste HDR artificiel | Safe: naturel, Warning: +40-60%, Critical: >60% |
+| **Artifacts** | Artefacts, banding, hallucinations IA | Safe: aucun, Critical: artefacts visibles |
+
+### Niveaux de Sécurité
+
+| Niveau | Sévérité | Action |
+|--------|----------|--------|
+| 🟢 **GREEN** | 0-30 | Accepté sans pénalité |
+| 🟡 **YELLOW** | 31-60 | Accepté avec pénalité score (-15% max) |
+| 🔴 **RED** | 61-100 | **REJETÉ** - Variante trop dégradée |
+
+### Fichiers Modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/aiClient.ts` | +`detectOverProcessingWithGemini()` (~210 lignes) |
+| `_shared/safetyGuardrails.ts` | Réécrit pour utiliser Gemini au lieu de Sharp |
+| `enhance-image/index.ts` | Simplifié - passe base64 directement (plus de conversion Uint8Array) |
+
+### Fallback Behavior
+
+En cas d'échec de l'appel Gemini (timeout, rate limit, etc.):
+- **Accepter la variante par défaut** (Option A choisie par l'utilisateur)
+- Log warning pour monitoring
+- Ne pas bloquer le flux de génération
+
+### Impact Performance
+
+- **+1 appel Gemini** par variante (4 appels supplémentaires par génération)
+- **Latence**: ~1-2s par analyse (Gemini 2.0 Flash est rapide)
+- **Coût**: Minimal (images compressées, prompt court)
+
+### Fonctions Dépréciées
+
+Les fonctions Sharp suivantes sont marquées `@deprecated`:
+- `computeImageStatistics()` - Retourne des valeurs dummy
+- `detectOverProcessing()` - Retourne toujours GREEN
+
+---
+
+## 🆕 GOLDEN MASTER v5.9.3 - BIOMETRIC GUARD FAITHFUL FIX (Full Body + Upper Body)
+
+### Objectif: Résoudre le conflit Faithful + Target Corps (Full/Upper) + Image Closeup
+
+**Problème identifié**: Le BIOMETRIC GUARD s'activait même en mode Faithful, créant une contradiction:
+- **FAITHFUL**: "Do NOT change geometry/pose/shape" = Ne pas inventer de pixels
+- **BIOMETRIC GUARD**: "Generate body extension" = Inventer ~40-70% de l'image
+
+**Conflit**: Mode Faithful + Target "Full Body" ou "Upper Body" + Source "Closeup" = Instructions contradictoires!
+
+**v5.9.3 Extension**: Même logique maintenant appliquée pour **Upper Body** (Haut du corps):
+- Si l'image source = visage uniquement (CLOSEUP/EXTREME_CLOSEUP)
+- Et target = "Upper Body" / "Haut du corps"
+- En mode Faithful → BLOQUER l'extension (générer des épaules/torse = inventer ~40% de l'image)
+
+### Solution Implémentée
+
+**BIOMETRIC GUARD maintenant conditionnel au mode ET gère les deux targets:**
+
+| Mode | Source Closeup + Target (Full Body OU Upper Body) | Action |
+|------|---------------------------------------------------|--------|
+| **CREATIVE** | ✅ BIOMETRIC GUARD s'active | Extension biométrique avec proportions anatomiques |
+| **FAITHFUL** | 🛡️ FRAMING_CONFLICT_BLOCKED | Bloquer l'extension, préserver le framing original |
+
+### Code Implémenté (analyze-image:760-792)
+
+```typescript
+// 🛡️ GUARD 1: BIOMETRIC BODY EXTENSION
+// ⚠️ v2.4.2 FIX: Only in Creative mode - Faithful cannot invent body pixels
+// Handles BOTH Full Body AND Upper Body targets when source is closeup (face only)
+const isBodyExtensionNeeded = isCloseupSource && (isFullBodyTarget || isUpperBodyTarget);
+const targetFramingLabel = isFullBodyTarget ? 'full-body' : 'upper-body';
+
+if (isBodyExtensionNeeded) {
+  if (isCreativeMode) {
+    // Creative mode: Allow biometric body extension
+    const extensionInstruction = isFullBodyTarget
+      ? ' CRITICAL: Generate anatomically precise full-body extension...'
+      : ' CRITICAL: Generate anatomically precise upper-body extension...';
+    coherentPrompt += extensionInstruction;
+    modifications.push('BIOMETRIC_EXTENSION');
+  } else if (isFaithfulMode) {
+    // Faithful mode: BLOCK body extension - log conflict
+    console.log(`[Guard] ⚠️ FRAMING CONFLICT DETECTED - ${targetFramingLabel} requested...`);
+    coherentPrompt += ` FRAMING OVERRIDE: Source is closeup, target is ${targetFramingLabel}, but FAITHFUL mode prohibits body generation.`;
+    modifications.push('FRAMING_CONFLICT_BLOCKED');
+  }
+}
+```
+
+### Variables Ajoutées (analyze-image:699-700)
+
+```typescript
+const isFullBodyTarget = sub.includes('full body') || sub.includes('corps entier') || sub.includes('full_body');
+const isUpperBodyTarget = sub.includes('upper body') || sub.includes('haut du corps') || sub.includes('upper_body');
+```
+
+### Logs de Diagnostic
+
+```
+// Full Body case:
+[Guard] ⚠️ FRAMING CONFLICT DETECTED - Recipe 1: full-body requested but source is CLOSEUP.
+FAITHFUL mode cannot extend body - preserving original framing. Use CREATIVE mode for body generation.
+
+// Upper Body case:
+[Guard] ⚠️ FRAMING CONFLICT DETECTED - Recipe 1: upper-body requested but source is CLOSEUP.
+FAITHFUL mode cannot extend body - preserving original framing. Use CREATIVE mode for body generation.
+```
+
+### Fichiers Modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `analyze-image/index.ts` | +isUpperBodyTarget variable (ligne 700) |
+| `analyze-image/index.ts` | BIOMETRIC GUARD gère Full Body + Upper Body |
+| `analyze-image/index.ts` | Instructions différenciées selon target (full-body vs upper-body) |
+| `analyze-image/index.ts` | v2.4.2-BIOMETRIC-UPPER-BODY |
+
+---
+
+## 🔧 GOLDEN MASTER v5.9.1 - COMPLIANCE GUARDS V2 FIXED (All Rules Reconnected)
 
 ### Objectif: Reconnecter TOUTES les règles déconnectées du système
 
@@ -42,7 +275,9 @@
 | Creative | Intense | Bold cosplay + manicure | OBLIGATOIRE si absent |
 | Creative | Balanced | Polished colorful | POSSIBLE (suggestion) |
 | Creative | Subtle | Visible aesthetic | Non applicable |
-| Faithful | * | ❌ Skip | ❌ Skip |
+| Faithful | Intense | Très visible, élégant + manucure légère | ❌ Skip |
+| Faithful | Balanced | Visible, élégant + couleur légère | ❌ Skip |
+| Faithful | Subtle | Subtil, pas de manucure | ❌ Skip |
 
 **🎭 POSE/ANGLE GUARD:**
 | Mode | Intensité | Comportement |
@@ -321,7 +556,8 @@ Un retoucheur professionnel sait que changer l'éclairage ou la colorimétrie ne
 
 | Guard | Trigger | Injection si Manquant |
 |-------|---------|----------------------|
-| **🧬 BIOMETRIC GUARD** | Source=CLOSEUP + Target=Full Body | Analyse biacromial, somatotype, proportions squelettiques |
+| **🧬 BIOMETRIC GUARD** | Source=CLOSEUP + Target=(Full Body **OU** Upper Body) + **CREATIVE** | Analyse biacromial, somatotype, proportions squelettiques |
+| ↳ *v5.9.3 FIX* | Source=CLOSEUP + Target=(Full Body **OU** Upper Body) + **FAITHFUL** | FRAMING_CONFLICT_BLOCKED (préserver framing original) |
 | **🔬 RESTORATION GUARD** | technical_diagnosis.sharpness ≠ sharp | Deconvolution, Laplacian edge enhancement, motion deblur |
 | **📦 OCR GUARD** | category = Product | Protection texte/logo, OCR integrity, zero distortion |
 | **🐾 ANTI-CARTOON GUARD** | category = Animal + mode = Creative | National Geographic style, Kajiya-Kay fur, NO CGI/cartoon |
@@ -387,7 +623,7 @@ Le système inclut maintenant des exemples pédagogiques BAD vs GOOD pour chaque
 |---------|--------------|
 | `_shared/goldenMasterPrompt.ts` | +`buildComplianceExamples()` - Section pédagogique BAD vs GOOD |
 | `analyze-image/index.ts` | +`applyComplianceGuards()` - Fonction d'injection post-traitement |
-| `analyze-image/index.ts` | v2.3.0-COMPLIANCE-GUARDS-V2 - 8 guards total |
+| `analyze-image/index.ts` | v2.4.1-BIOMETRIC-FAITHFUL-FIX - 8 guards + framing conflict resolution |
 
 ---
 
