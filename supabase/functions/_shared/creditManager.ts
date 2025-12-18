@@ -28,8 +28,9 @@ export async function deductCreditsAtomic(
   operationId?: string
 ): Promise<CreditDeductionResult> {
   try {
+    // 🔐 SECURITY: Truncate user ID in logs (No PII)
     console.log(
-      `[creditManager] Attempting to deduct ${amount} credits for user ${userId}`
+      `[creditManager] Attempting to deduct ${amount} credits for user ${userId.substring(0, 8)}...`
     );
 
     const { data, error } = await supabase.rpc("deduct_credits_atomic", {
@@ -106,8 +107,9 @@ export async function refundCreditsAtomic(
   operationId?: string
 ): Promise<CreditDeductionResult> {
   try {
+    // 🔐 SECURITY: Truncate user ID in logs (No PII)
     console.log(
-      `[creditManager] Attempting to refund ${amount} credits for user ${userId}`
+      `[creditManager] Attempting to refund ${amount} credits for user ${userId.substring(0, 8)}...`
     );
 
     const { data, error } = await supabase.rpc("refund_credits_atomic", {

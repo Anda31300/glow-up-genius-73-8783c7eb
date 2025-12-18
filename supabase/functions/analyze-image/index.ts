@@ -4,6 +4,8 @@ import { getRenderIntensityWeights } from "../_shared/renderIntensityMatrix.ts";
 import { validateGeminiRecipes } from "../_shared/types/gemini.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
+// 🔐 SECURITY: Rate Limiting & Log Sanitization
+import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
 
 // ========================================
 // CORS HEADERS (PRIORITY)
@@ -1179,7 +1181,8 @@ serve(async (req) => {
       }
 
       user = authUser;
-      console.log('[Auth] User authenticated:', user.id);
+      // 🔐 SECURITY: Truncate user ID in logs (No PII)
+      console.log('[Auth] User authenticated:', user.id.substring(0, 8) + '...');
 
       // Get profile
       const { data: profileData } = await supabase
@@ -1198,6 +1201,19 @@ serve(async (req) => {
 
       profile = profileData;
       console.log('[Auth] Profile loaded, credits:', profile.credits);
+
+      // 🔐 SECURITY: Database-based Rate Limiting (5 req/min/user)
+      // This is distributed and works across multiple serverless instances
+      const rateLimitResult = await checkRateLimit(supabase, user.id, DEFAULT_RATE_LIMIT);
+
+      if (!rateLimitResult.isAllowed) {
+        console.warn(`[RateLimit] 🚫 User ${user.id.substring(0, 8)}... exceeded rate limit`);
+        return createRateLimitResponse(
+          rateLimitResult.remaining,
+          rateLimitResult.resetInSeconds,
+          CORS_HEADERS
+        );
+      }
     }
 
     // Compute image hash

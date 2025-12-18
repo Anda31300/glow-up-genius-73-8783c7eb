@@ -1,7 +1,17 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sanitizePromptForGeneration } from "./promptGenerator.ts";
+import { createTimeoutSignal, DEFAULT_FETCH_TIMEOUT_MS } from "./securityGuards.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
+
+// ========================================
+// 🔐 SECURITY: Explicit Timeout Configuration
+// ========================================
+// All external API calls must have explicit timeouts to prevent
+// indefinite hangs that can exhaust serverless function resources.
+// Default: 90 seconds (generous for AI image generation)
+// ========================================
+const API_TIMEOUT_MS = DEFAULT_FETCH_TIMEOUT_MS; // 90000ms
 
 // Configuration constante
 const GEMINI_FLASH_MODEL = 'gemini-2.0-flash-exp'; // Le seul qui supporte tout actuellement
@@ -135,10 +145,12 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
   }
 
   try {
+    // 🔐 SECURITY: Explicit timeout to prevent indefinite hangs
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: createTimeoutSignal(API_TIMEOUT_MS)
     });
 
     if (!response.ok) {
@@ -267,10 +279,12 @@ Return scores as JSON object ONLY (no text before or after).`;
     }
   };
 
+  // 🔐 SECURITY: Explicit timeout to prevent indefinite hangs
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: createTimeoutSignal(API_TIMEOUT_MS)
   });
 
   if (!response.ok) {
@@ -557,10 +571,12 @@ ${exampleOutput}
     }
   };
 
+  // 🔐 SECURITY: Explicit timeout to prevent indefinite hangs
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: createTimeoutSignal(API_TIMEOUT_MS)
   });
 
   if (!response.ok) {
@@ -861,6 +877,7 @@ export async function callNanoBananaImageGeneration(
       // 1. Lancer la prédiction avec le bon endpoint et version hash
       const NANOBANANA_VERSION = "7ea0000951d8ec4b579c6f7e12533077a32bc60be3a8a70d171cd57eb2341ed4";
 
+      // 🔐 SECURITY: Explicit timeout (90s) to prevent indefinite hangs
       const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
         method: "POST",
         headers: {
@@ -871,7 +888,8 @@ export async function callNanoBananaImageGeneration(
         body: JSON.stringify({
           version: NANOBANANA_VERSION,
           input: input
-        })
+        }),
+        signal: createTimeoutSignal(API_TIMEOUT_MS)
       });
 
       // 🎯 DIAGNOSTIC LOG CRITIQUE
@@ -986,7 +1004,10 @@ export async function callNanoBananaImageGeneration(
         console.log(`[aiClient] Image URL obtained: ${imageUrl.substring(0, 80)}...`);
 
         // Télécharger et convertir en base64
-        const imageResponse = await fetch(imageUrl);
+        // 🔐 SECURITY: Shorter timeout for image download (30s)
+        const imageResponse = await fetch(imageUrl, {
+          signal: createTimeoutSignal(30000)
+        });
         if (!imageResponse.ok) {
           throw new Error(`Failed to fetch generated image: ${imageResponse.status}`);
         }
@@ -1016,11 +1037,13 @@ export async function callNanoBananaImageGeneration(
         await new Promise(resolve => setTimeout(resolve, pollInterval));
         attempts++;
 
+        // 🔐 SECURITY: Timeout for poll request (15s)
         const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
           headers: {
             "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
             "Content-Type": "application/json"
-          }
+          },
+          signal: createTimeoutSignal(15000)
         });
 
         if (!pollResponse.ok) {
@@ -1060,7 +1083,10 @@ export async function callNanoBananaImageGeneration(
       console.log(`[aiClient] ✅ Image URL obtained: ${imageUrl.substring(0, 80)}...`);
 
       // 5. Télécharger l'image et la convertir en base64
-      const imageResponse = await fetch(imageUrl);
+      // 🔐 SECURITY: Timeout for image download (30s)
+      const imageResponse = await fetch(imageUrl, {
+        signal: createTimeoutSignal(30000)
+      });
       if (!imageResponse.ok) {
         throw new Error(`Failed to fetch generated image: ${imageResponse.status}`);
       }
@@ -1247,10 +1273,12 @@ Return JSON with severity score and flags.`;
 
     console.log('[SafetyGuardrails] 🔬 Calling Gemini Vision for over-processing detection...');
 
+    // 🔐 SECURITY: Explicit timeout to prevent indefinite hangs
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: createTimeoutSignal(API_TIMEOUT_MS)
     });
 
     if (!response.ok) {

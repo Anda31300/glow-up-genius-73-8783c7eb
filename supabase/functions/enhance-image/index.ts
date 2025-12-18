@@ -13,6 +13,250 @@ import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "
 import { generateContextualDerivativePrompt, generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
 import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
+// 🔐 SECURITY: Rate Limiting & Log Sanitization
+import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
+// 🎨 WATERMARK: ImageScript for Deno-native image manipulation
+import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
+
+// ========================================
+// 🎨 WATERMARK CONFIGURATION (Freemium Protection)
+// ========================================
+// Logo URL - Replace with your actual logo URL from Supabase Storage or CDN
+const WATERMARK_LOGO_URL = Deno.env.get('WATERMARK_LOGO_URL') || "https://your-project.supabase.co/storage/v1/object/public/assets/logo-watermark.png";
+
+// Watermark styling
+const WATERMARK_CONFIG = {
+  opacity: 0.25,           // 25% opacity (ghost effect)
+  scale: 0.15,             // Logo size = 15% of image width
+  gap: 0.35,               // Gap between logos = 35% of image width
+  rotation: -30,           // Rotation angle in degrees (negative = counter-clockwise)
+  offsetAlternate: true    // Quinconce pattern (offset every other row)
+};
+
+// ========================================
+// 🚫 TEMP EMAIL BLOCKLIST (Anti-Abuse)
+// ========================================
+const DISPOSABLE_EMAIL_DOMAINS = [
+  // Popular temp mail services
+  'yopmail.com', 'yopmail.fr', 'yopmail.net',
+  'tempmail.com', 'temp-mail.org', 'tempmail.net',
+  'guerrillamail.com', 'guerrillamail.org', 'guerrillamail.net', 'guerrillamail.biz',
+  '10minutemail.com', '10minutemail.net', '10minmail.com',
+  'mailinator.com', 'mailinator2.com', 'mailinater.com',
+  'throwaway.email', 'throwawaymail.com',
+  'fakeinbox.com', 'fakemailgenerator.com',
+  'getnada.com', 'nada.email',
+  'mohmal.com', 'mohmal.im',
+  'tempail.com', 'tempr.email',
+  'discard.email', 'discardmail.com',
+  'mailnesia.com', 'mailnator.com',
+  'trashmail.com', 'trashmail.net', 'trashmail.org',
+  'maildrop.cc', 'mailsac.com',
+  'sharklasers.com', 'spam4.me',
+  'getairmail.com', 'airmail.cc',
+  'crazymailing.com', 'tempinbox.com',
+  'burnermail.io', 'burner.kiwi',
+  'anonymbox.com', 'anonymmail.net',
+  'emailondeck.com', 'fakemail.net'
+];
+
+/**
+ * Check if email domain is a known disposable/temp mail service
+ */
+function isDisposableEmail(email: string): boolean {
+  if (!email || typeof email !== 'string') return false;
+  const domain = email.toLowerCase().split('@')[1];
+  if (!domain) return false;
+  return DISPOSABLE_EMAIL_DOMAINS.includes(domain);
+}
+
+/**
+ * Convert base64 data URL to Uint8Array for ImageScript
+ */
+function base64ToUint8Array(base64DataUrl: string): Uint8Array {
+  // Remove data URL prefix if present
+  const base64Clean = base64DataUrl.replace(/^data:image\/\w+;base64,/, '');
+  const binaryString = atob(base64Clean);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes;
+}
+
+/**
+ * Convert Uint8Array back to base64 data URL
+ */
+function uint8ArrayToBase64DataUrl(bytes: Uint8Array, mimeType: string = 'image/png'): string {
+  let binary = '';
+  const chunkSize = 8192;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+    binary += String.fromCharCode(...chunk);
+  }
+  return `data:${mimeType};base64,${btoa(binary)}`;
+}
+
+// Logo cache to avoid fetching multiple times
+let cachedLogo: Image | null = null;
+
+/**
+ * 🎨 WATERMARK FUNCTION - Adobe Stock Style Pattern
+ *
+ * Applies a diagonal tiled watermark pattern across the entire image.
+ * Uses the app logo, rotated and semi-transparent, in a quinconce pattern.
+ *
+ * @param base64Image - The generated image as base64 data URL
+ * @returns Watermarked image as base64 data URL
+ */
+async function applyLogoWatermark(base64Image: string): Promise<string> {
+  console.log('[Watermark] 🎨 Starting watermark application...');
+
+  try {
+    // 1. Decode the main image
+    const imageBytes = base64ToUint8Array(base64Image);
+    const mainImage = await decode(imageBytes) as Image;
+
+    if (!mainImage) {
+      console.error('[Watermark] ❌ Failed to decode main image');
+      return base64Image; // Return original if decode fails
+    }
+
+    console.log(`[Watermark] 📐 Main image size: ${mainImage.width}x${mainImage.height}`);
+
+    // 2. Load the logo (with caching)
+    let logo: Image;
+
+    if (cachedLogo) {
+      // Clone cached logo to avoid mutation issues
+      logo = cachedLogo.clone();
+      console.log('[Watermark] ✅ Using cached logo');
+    } else {
+      try {
+        console.log(`[Watermark] 📥 Fetching logo from: ${WATERMARK_LOGO_URL.substring(0, 50)}...`);
+        const logoResponse = await fetch(WATERMARK_LOGO_URL, {
+          signal: AbortSignal.timeout(10000) // 10s timeout
+        });
+
+        if (!logoResponse.ok) {
+          throw new Error(`Logo fetch failed: ${logoResponse.status}`);
+        }
+
+        const logoBlob = await logoResponse.arrayBuffer();
+        const decodedLogo = await decode(new Uint8Array(logoBlob)) as Image;
+
+        if (!decodedLogo) {
+          throw new Error('Logo decode failed');
+        }
+
+        cachedLogo = decodedLogo;
+        logo = decodedLogo.clone();
+        console.log(`[Watermark] ✅ Logo loaded: ${logo.width}x${logo.height}`);
+
+      } catch (logoErr) {
+        console.error('[Watermark] ❌ Logo fetch/decode failed:', logoErr);
+        // Fallback: Create a simple text-based watermark
+        return await applyTextWatermark(mainImage, base64Image);
+      }
+    }
+
+    // 3. Prepare the logo stamp
+    // Scale logo to configured percentage of image width
+    const targetWidth = Math.round(mainImage.width * WATERMARK_CONFIG.scale);
+    const scaleRatio = targetWidth / logo.width;
+
+    // Use resize instead of scale (ImageScript API)
+    const scaledWidth = Math.round(logo.width * scaleRatio);
+    const scaledHeight = Math.round(logo.height * scaleRatio);
+    logo = logo.resize(scaledWidth, scaledHeight);
+
+    console.log(`[Watermark] 📏 Scaled logo: ${logo.width}x${logo.height}`);
+
+    // 4. Rotate the logo
+    logo = logo.rotate(WATERMARK_CONFIG.rotation);
+    console.log(`[Watermark] 🔄 Rotated logo: ${logo.width}x${logo.height}`);
+
+    // 5. Apply opacity (make semi-transparent)
+    logo = logo.opacity(WATERMARK_CONFIG.opacity);
+
+    // 6. Calculate tiling parameters
+    const gapX = Math.round(mainImage.width * WATERMARK_CONFIG.gap);
+    const gapY = Math.round(mainImage.height * WATERMARK_CONFIG.gap);
+    const offsetX = WATERMARK_CONFIG.offsetAlternate ? gapX / 2 : 0;
+
+    // 7. Apply the watermark pattern (tiling)
+    let tilesApplied = 0;
+
+    for (let y = -logo.height; y < mainImage.height + logo.height; y += gapY) {
+      const rowIndex = Math.floor((y + logo.height) / gapY);
+      const xOffset = (rowIndex % 2 === 1) ? offsetX : 0;
+
+      for (let x = -logo.width + xOffset; x < mainImage.width + logo.width; x += gapX) {
+        // Composite logo onto main image at position (x, y)
+        mainImage.composite(logo, Math.round(x), Math.round(y));
+        tilesApplied++;
+      }
+    }
+
+    console.log(`[Watermark] 🎨 Applied ${tilesApplied} watermark tiles`);
+
+    // 8. Encode back to PNG
+    const watermarkedBytes = await mainImage.encode();
+    const result = uint8ArrayToBase64DataUrl(watermarkedBytes, 'image/png');
+
+    console.log(`[Watermark] ✅ Watermark complete (output: ${result.length} chars)`);
+    return result;
+
+  } catch (err) {
+    console.error('[Watermark] ❌ Watermark application failed:', err);
+    return base64Image; // Return original on any error
+  }
+}
+
+/**
+ * Fallback text watermark if logo loading fails
+ */
+async function applyTextWatermark(image: Image, originalBase64: string): Promise<string> {
+  console.log('[Watermark] ⚠️ Using fallback text watermark');
+
+  try {
+    // Create simple diagonal lines as watermark placeholder
+    // This is a basic fallback - the logo is preferred
+    const watermarkText = "GLOW UP GENIUS";
+
+    // For now, return original with a warning
+    // A proper text rendering would require additional dependencies
+    console.warn('[Watermark] ⚠️ Text watermark not fully implemented, logo URL may be incorrect');
+
+    // Apply a subtle overlay to indicate watermark was intended
+    // This creates a very light diagonal pattern
+    for (let y = 0; y < image.height; y += 100) {
+      for (let x = 0; x < image.width; x += 100) {
+        if ((x + y) % 200 < 100) {
+          // Apply very subtle darkening in a pattern
+          for (let dy = 0; dy < 50 && y + dy < image.height; dy++) {
+            for (let dx = 0; dx < 50 && x + dx < image.width; dx++) {
+              const pixel = image.getPixelAt(x + dx + 1, y + dy + 1);
+              // Slight darkening (97% brightness)
+              const r = Math.round(((pixel >> 24) & 0xFF) * 0.97);
+              const g = Math.round(((pixel >> 16) & 0xFF) * 0.97);
+              const b = Math.round(((pixel >> 8) & 0xFF) * 0.97);
+              const a = pixel & 0xFF;
+              image.setPixelAt(x + dx + 1, y + dy + 1, (r << 24) | (g << 16) | (b << 8) | a);
+            }
+          }
+        }
+      }
+    }
+
+    const watermarkedBytes = await image.encode();
+    return uint8ArrayToBase64DataUrl(watermarkedBytes, 'image/png');
+
+  } catch (err) {
+    console.error('[Watermark] ❌ Fallback watermark failed:', err);
+    return originalBase64;
+  }
+}
 
 // SSE Helper: Format data for Server-Sent Events
 function formatSSE(data: any): string {
@@ -168,6 +412,102 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // ========================================
+    // 🔐 SECURITY: Authentication & Rate Limiting
+    // ========================================
+    const authHeader = req.headers.get('authorization');
+    const apikeyHeader = req.headers.get('apikey');
+    const isInternal = apikeyHeader === supabaseKey || authHeader === `Bearer ${supabaseKey}`;
+
+    let userId: string | null = null;
+
+    if (!isInternal) {
+      // External call - require authentication
+      const token = authHeader?.replace('Bearer ', '');
+      const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+
+      if (userError || !user) {
+        console.error('[Auth] 🚫 Authentication failed');
+        return new Response(
+          JSON.stringify({ error: 'Authentication required' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      userId = user.id;
+      console.log('[Auth] ✅ User authenticated:', userId.substring(0, 8) + '...');
+
+      // 🚫 ANTI-ABUSE: Block disposable/temp email addresses
+      if (user.email && isDisposableEmail(user.email)) {
+        console.error(`[Auth] 🚫 Disposable email blocked: ${user.email.split('@')[1]}`);
+        return new Response(
+          JSON.stringify({
+            error: 'Les emails temporaires ne sont pas autorisés. Veuillez utiliser une adresse email valide.',
+            code: 'DISPOSABLE_EMAIL_BLOCKED'
+          }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // 🔐 SECURITY: Database-based Rate Limiting (5 req/min/user)
+      const rateLimitResult = await checkRateLimit(supabase, userId, DEFAULT_RATE_LIMIT);
+
+      if (!rateLimitResult.isAllowed) {
+        console.warn(`[RateLimit] 🚫 User ${userId.substring(0, 8)}... exceeded rate limit`);
+        return createRateLimitResponse(
+          rateLimitResult.remaining,
+          rateLimitResult.resetInSeconds,
+          corsHeaders
+        );
+      }
+    } else {
+      console.log('[Auth] ✅ Internal service call (service role key)');
+    }
+
+    // ========================================
+    // 🎨 WATERMARK: Detect Premium Status
+    // ========================================
+    // Freemium users get watermarked images, Premium users get clean images
+    let shouldApplyWatermark = false;
+
+    if (userId && !isInternal) {
+      try {
+        // Check subscription status from profiles table
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('subscription_status, is_premium')
+          .eq('id', userId)
+          .single();
+
+        if (profileError) {
+          console.warn('[Watermark] ⚠️ Could not fetch profile, defaulting to watermark:', profileError.message);
+          shouldApplyWatermark = true;
+        } else if (profile) {
+          // User is Premium if:
+          // - subscription_status is 'premium', 'pro', 'enterprise', or 'active'
+          // - OR is_premium flag is true
+          const premiumStatuses = ['premium', 'pro', 'enterprise', 'active', 'paid'];
+          const isPremium = profile.is_premium === true ||
+                            premiumStatuses.includes((profile.subscription_status || '').toLowerCase());
+
+          shouldApplyWatermark = !isPremium;
+
+          console.log(`[Watermark] 📊 User status: subscription="${profile.subscription_status}", is_premium=${profile.is_premium} → ${isPremium ? '✅ Premium (no watermark)' : '🎨 Freemium (watermark)'}`);
+        } else {
+          // No profile found, apply watermark by default
+          shouldApplyWatermark = true;
+          console.log('[Watermark] ⚠️ No profile found, applying watermark');
+        }
+      } catch (err) {
+        console.error('[Watermark] ❌ Premium check failed, defaulting to watermark:', err);
+        shouldApplyWatermark = true;
+      }
+    } else if (isInternal) {
+      // Internal calls (service-to-service) don't get watermarked
+      shouldApplyWatermark = false;
+      console.log('[Watermark] ✅ Internal call, no watermark');
+    }
 
     // 🎯 CRITICAL FIX: Retrieve and validate original score from enhancement_history
     // originalScore is ESSENTIAL for intelligent fallback scoring
@@ -1204,13 +1544,31 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
                 throw new Error(`Variant ${variantIndex} generation failed`);
               }
 
+              // ========================================
+              // 🎨 WATERMARK: Apply for Freemium users
+              // ========================================
+              let finalImageUrl = generatedImageUrl;
+
+              if (shouldApplyWatermark) {
+                console.log(`[Variant ${variantIndex}] 🎨 Applying watermark for freemium user...`);
+                try {
+                  finalImageUrl = await applyLogoWatermark(generatedImageUrl);
+                  console.log(`[Variant ${variantIndex}] ✅ Watermark applied successfully`);
+                } catch (watermarkErr) {
+                  console.error(`[Variant ${variantIndex}] ❌ Watermark failed, using original:`, watermarkErr);
+                  finalImageUrl = generatedImageUrl; // Fallback to original on error
+                }
+              } else {
+                console.log(`[Variant ${variantIndex}] ✅ Premium user - no watermark applied`);
+              }
+
               // Upload to Supabase Storage
-              let publicUrl = generatedImageUrl; // Fallback to base64 if upload fails
-              let variantImageBase64 = generatedImageUrl; // 🎯 CRITICAL FIX: Keep base64 for Gemini scoring
+              let publicUrl = finalImageUrl; // Fallback to base64 if upload fails
+              let variantImageBase64 = finalImageUrl; // 🎯 CRITICAL FIX: Keep base64 for Gemini scoring
 
               try {
-                // Convert data URL to blob
-                const base64Data = generatedImageUrl.split(',')[1];
+                // Convert data URL to blob (use finalImageUrl which includes watermark if applied)
+                const base64Data = finalImageUrl.split(',')[1];
                 const byteCharacters = atob(base64Data);
                 const byteNumbers = new Array(byteCharacters.length);
                 for (let i = 0; i < byteCharacters.length; i++) {

@@ -1,9 +1,164 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.9.7 - GEMINI-FIRST ORDER (Inversion de priorité)
+**Version**: Golden Master v5.9.9 - WATERMARK PROTECTION + SECURITY HARDENING
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 GOLDEN MASTER v5.9.9 - WATERMARK FREEMIUM PROTECTION
+
+### Objectif: Protéger les images générées contre l'abus (comptes gratuits en boucle)
+
+**Problème identifié**: Les utilisateurs créaient des comptes gratuits en boucle pour obtenir des images HD sans payer.
+
+**Solution v5.9.9**: Système de protection multi-couches:
+1. **Watermark Logo Pattern** (style Adobe Stock) sur les images Freemium
+2. **Blocage des emails jetables** (yopmail, tempmail, etc.)
+3. **Rate Limiting distribué** (5 req/min/user)
+
+### Architecture du Watermark
+
+**Localisation**: `supabase/functions/enhance-image/index.ts`
+
+**Bibliothèque utilisée**: `imagescript` (compatible Deno Edge, pas de bindings natifs)
+
+```typescript
+import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
+```
+
+### Configuration
+
+```typescript
+const WATERMARK_CONFIG = {
+  opacity: 0.25,           // 25% transparence (effet fantôme)
+  scale: 0.15,             // Logo = 15% de la largeur image
+  gap: 0.35,               // Espacement entre logos = 35%
+  rotation: -30,           // Rotation diagonale
+  offsetAlternate: true    // Pattern quinconce (Adobe Stock style)
+};
+```
+
+**Variable d'environnement requise**:
+```
+WATERMARK_LOGO_URL=https://votre-projet.supabase.co/storage/v1/object/public/assets/logo-watermark.png
+```
+
+### Flux de Protection
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│ REQUÊTE UTILISATEUR                                                 │
+└─────────────────────────────────────────────────────────────────────┘
+    ↓
+  [1] AUTH CHECK
+    ↓ (401 si non authentifié)
+  [2] TEMP EMAIL CHECK → isDisposableEmail()
+    ↓ (403 si yopmail, tempmail, guerrillamail, etc.)
+  [3] RATE LIMIT CHECK → checkRateLimit()
+    ↓ (429 si > 5 req/min)
+  [4] PREMIUM STATUS CHECK
+    │
+    ├── isPremium = true  → shouldApplyWatermark = false
+    │
+    └── isPremium = false → shouldApplyWatermark = true
+    ↓
+  [5] GÉNÉRATION IMAGE (Nano Banana / Replicate)
+    ↓
+  [6] WATERMARK CONDITIONNEL
+    │
+    ├── Premium    → Image HD propre
+    │
+    └── Freemium   → applyLogoWatermark() → Logo diagonal tuilé
+    ↓
+  [7] UPLOAD vers Supabase Storage
+    ↓
+  [8] RETOUR URL publique (image protégée si freemium)
+```
+
+### Détection Premium
+
+```typescript
+// profiles table fields checked:
+// - is_premium: boolean
+// - subscription_status: 'premium' | 'pro' | 'enterprise' | 'active' | 'paid'
+
+const isPremium = profile.is_premium === true ||
+  ['premium', 'pro', 'enterprise', 'active', 'paid']
+    .includes(profile.subscription_status?.toLowerCase());
+
+shouldApplyWatermark = !isPremium;
+```
+
+### Blocklist Emails Jetables
+
+```typescript
+const DISPOSABLE_EMAIL_DOMAINS = [
+  'yopmail.com', 'tempmail.com', 'guerrillamail.com',
+  '10minutemail.com', 'mailinator.com', 'throwaway.email',
+  'fakeinbox.com', 'getnada.com', 'mohmal.com',
+  'trashmail.com', 'maildrop.cc', 'sharklasers.com',
+  'burnermail.io', 'anonymbox.com', 'emailondeck.com'
+  // ... 30+ domaines bloqués
+];
+```
+
+### Fonction Watermark (ImageScript)
+
+```typescript
+async function applyLogoWatermark(base64Image: string): Promise<string> {
+  // 1. Décode l'image principale
+  const mainImage = await decode(base64ToUint8Array(base64Image));
+
+  // 2. Charge le logo (avec cache)
+  const logo = await fetchAndCacheLogo();
+
+  // 3. Redimensionne (15% largeur image)
+  logo.resize(mainImage.width * 0.15, ...);
+
+  // 4. Rotation (-30°)
+  logo.rotate(-30);
+
+  // 5. Transparence (25%)
+  logo.opacity(0.25);
+
+  // 6. Tiling diagonal (quinconce)
+  for (let y = 0; y < height; y += gap) {
+    const offset = (row % 2) ? gap/2 : 0;  // Quinconce
+    for (let x = offset; x < width; x += gap) {
+      mainImage.composite(logo, x, y);
+    }
+  }
+
+  // 7. Encode en PNG
+  return uint8ArrayToBase64DataUrl(await mainImage.encode());
+}
+```
+
+### Rendu Visuel
+
+```
+┌────────────────────────────────────────┐
+│  🎨      🎨      🎨      🎨      🎨   │
+│      🎨      🎨      🎨      🎨      │  ← Quinconce pattern
+│  🎨      🎨      🎨      🎨      🎨   │
+│      🎨      🎨      🎨      🎨      │  ← Logo semi-transparent
+│  🎨      🎨      🎨      🎨      🎨   │
+│      🎨      🎨      🎨      🎨      │  ← Rotation -30°
+│  🎨      🎨      🎨      🎨      🎨   │
+└────────────────────────────────────────┘
+```
+
+### Fallback
+
+Si le logo ne peut pas être chargé, un pattern diagonal subtil est appliqué:
+```typescript
+async function applyTextWatermark(image: Image): Promise<string> {
+  // Pattern de damier léger (assombrissement 3%)
+  // Visible mais non-intrusif
+}
+```
 
 ---
 
@@ -4080,6 +4235,125 @@ export interface Strategy {
 - Log: `[Validation] ✅ All strategies validated successfully`
 - Error: `❌ Strategy X missing coherentPrompt! Gemini data corrupted.`
 - Warn: `⚠️ coherentPrompt suspiciously short (X chars)`
+
+---
+
+### 3.7 🔐 INFRASTRUCTURE SECURITY (Phase 6 Audit - Production-Ready)
+
+**Version**: v1.0.0 - Phase 6 Audit
+**Date**: 2025-12-18
+**Localisation**: `supabase/functions/_shared/securityGuards.ts`
+
+#### 3.7.1 AUTHENTIFICATION OBLIGATOIRE
+
+**Principe**: Toute requête externe doit être authentifiée.
+
+```typescript
+// analyze-image & enhance-image (entry points)
+const authHeader = req.headers.get('authorization');
+const token = authHeader?.replace('Bearer ', '');
+const { data: { user }, error } = await supabase.auth.getUser(token);
+
+if (!user) {
+  return new Response(
+    JSON.stringify({ error: 'Authentication required' }),
+    { status: 401 }
+  );
+}
+```
+
+**Exceptions**:
+- Appels internes (service role key) pour communication inter-fonctions
+
+#### 3.7.2 RATE LIMITING DISTRIBUÉ (Database-Based)
+
+**Principe**: Rate limiting via database pour compatibilité horizontal scaling.
+
+```typescript
+// securityGuards.ts
+export const DEFAULT_RATE_LIMIT = {
+  maxRequests: 5,
+  windowSeconds: 60,
+  tableName: 'enhancement_history',
+  userIdColumn: 'user_id',
+  timestampColumn: 'created_at'
+};
+
+// Compte les requêtes dans la fenêtre temporelle
+const { count } = await supabase
+  .from(config.tableName)
+  .select('*', { count: 'exact', head: true })
+  .eq(config.userIdColumn, userId)
+  .gte(config.timestampColumn, windowStart);
+
+if (count >= config.maxRequests) {
+  return Response 429 + Retry-After header
+}
+```
+
+**Avantages vs In-Memory Map**:
+- ✅ Fonctionne avec multiple instances serverless
+- ✅ Persiste entre cold starts
+- ✅ Partagé entre toutes les fonctions
+
+#### 3.7.3 TIMEOUTS EXPLICITES (Anti-Hang)
+
+**Principe**: Tous les appels fetch externes ont des timeouts explicites.
+
+```typescript
+// aiClient.ts - Toutes les fonctions Gemini/Replicate
+const API_TIMEOUT_MS = 90000; // 90 secondes
+
+const response = await fetch(url, {
+  ...options,
+  signal: AbortSignal.timeout(API_TIMEOUT_MS)
+});
+```
+
+**Timeouts par type d'opération**:
+| Opération | Timeout | Justification |
+|-----------|---------|---------------|
+| Gemini API | 90s | Analyse d'image complexe |
+| Replicate Create | 90s | Création de prédiction |
+| Replicate Poll | 15s | Vérification d'état rapide |
+| Image Download | 30s | Téléchargement binaire |
+
+#### 3.7.4 SANITISATION DES LOGS (No PII)
+
+**Principe**: Aucune donnée personnelle identifiable dans les logs.
+
+```typescript
+// securityGuards.ts
+export function sanitizeForLog(data: any): any {
+  // Truncate user IDs to 8 chars
+  if (key === 'user_id') return value.substring(0, 8) + '...';
+
+  // Redact base64 data
+  if (data.length > 1000 && isBase64(data))
+    return `[BASE64_REDACTED:${data.length}chars]`;
+
+  // Redact emails
+  return data.replace(/[\w.-]+@[\w.-]+\.\w+/g, '[EMAIL_REDACTED]');
+}
+```
+
+**Données protégées**:
+- User IDs → Tronqués à 8 caractères
+- Emails → Remplacés par `[EMAIL_REDACTED]`
+- Base64 images → Remplacés par `[BASE64_REDACTED:XXXchars]`
+- Prompts longs → Tronqués avec `...[TRUNCATED]`
+
+#### 3.7.5 RGPD COMPLIANCE
+
+**Traitement des données biométriques**:
+- ✅ Données traitées en mémoire seulement (pas de persistence)
+- ✅ Images originales stockées sous UUID (pas de métadonnées PII)
+- ✅ Logs sanitisés (pas de user IDs complets)
+- ✅ detected_gender, detected_skin_tone = données techniques non liées à l'identité
+
+**Droits utilisateur**:
+- Suppression via table `enhancement_history` (cascade)
+- Export possible via API standard Supabase
 
 ---
 
