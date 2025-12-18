@@ -1,13 +1,99 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.6.0 - SMART FAITHFUL (Atmosphere Unlocked)
+**Version**: Golden Master v5.7.0 - RECIPE-BLEND ALIGNMENT (The Missing Link)
 **Date**: 2025-12-17
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v5.6.0 - SMART FAITHFUL (Atmosphere Unlocked)
+## 🆕 GOLDEN MASTER v5.7.0 - RECIPE-BLEND ALIGNMENT (The Missing Link)
+
+### Objectif: Connecter les Recettes Gemini aux Signature Blends
+
+**Problème résolu**: Les 4 recettes générées par Gemini n'étaient PAS structurées pour correspondre aux 4 Signature Blends. Gemini générait des recettes dans un ordre arbitraire, causant des CONFLITS lors de la fusion avec les blends.
+
+**Exemple du conflit:**
+```
+AVANT (Désalignement):
+Recipe 0 de Gemini: "Optimize lighting..."  ←→  V0 Purist dit: "Enhance TEXTURE..."
+= CONTRADICTION → L'IA reçoit des instructions conflictuelles
+```
+
+**Solution**: Ajouter une instruction explicite dans le Golden Master Prompt pour que Gemini structure ses 4 recettes dans l'ordre des blends.
+
+### Nouvelle Instruction dans goldenMasterPrompt.ts
+
+```
+🎨 CRITICAL: 4 RECIPE STRUCTURE (Aligned with Visual Philosophies)
+
+RECIPE 0 (INDEX 0) - "THE PURIST" → TEXTURE & OPTICAL EXCELLENCE
+- technical_focus[0] MUST be: "texture" OR "sharpness"
+- coherentPrompt MUST emphasize: High-frequency detail, deconvolution, optical clarity
+
+RECIPE 1 (INDEX 1) - "THE SCULPTOR" → LIGHTING & VOLUME
+- technical_focus[0] MUST be: "lighting" OR "contrast"
+- coherentPrompt MUST emphasize: Shadow sculpting, volumetric light, dodge & burn
+
+RECIPE 2 (INDEX 2) - "THE EDITORIAL" → COLOR & MOOD
+- technical_focus[0] MUST be: "color_grading"
+- coherentPrompt MUST emphasize: Cinematic grading, split toning, mood
+
+RECIPE 3 (INDEX 3) - "THE CORRECTOR" → INTELLIGENT PROBLEM-SOLVING
+- technical_focus[0] is FREE (best overall fix for THIS image)
+- coherentPrompt MUST emphasize: The BIGGEST technical problem detected
+```
+
+### Architecture Corrigée
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    ARCHITECTURE ALIGNÉE (v5.7.0)                         │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  GEMINI GÉNÈRE (ordre FORCÉ):               BLENDS (par index):         │
+│  ┌──────────────────────────────┐           ┌─────────────────────────┐ │
+│  │ Recipe 0: Focus TEXTURE      │    ===    │ V0: PURIST (Texture)    │ │
+│  │ Recipe 1: Focus LIGHTING     │    ===    │ V1: SCULPTOR (Light)    │ │
+│  │ Recipe 2: Focus COLOR        │    ===    │ V2: EDITORIAL (Color)   │ │
+│  │ Recipe 3: Focus INTELLIGENT  │    ===    │ V3: CORRECTOR (Intel)   │ │
+│  └──────────────────────────────┘           └─────────────────────────┘ │
+│                                                                          │
+│  FUSION COHÉRENTE (plus de conflit):                                    │
+│  V0 dit: "ENHANCE TEXTURE..." + Recipe 0 dit: "texture sharpening..."   │
+│  = SYNERGIE → Instructions complémentaires                              │
+│                                                                          │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Le Chaînon Manquant
+
+| Élément | Existait Avant | Manquait |
+|---------|----------------|----------|
+| Signature Blends (4 philosophies) | ✅ `promptGenerator.ts` | - |
+| Fusion blend + coherentPrompt | ✅ `enhance-image/index.ts` | - |
+| technical_focus dans recettes | ✅ Schema Gemini | - |
+| **Instruction d'alignement à Gemini** | ❌ | ✅ Ajouté v5.7.0 |
+
+### Fichiers Modifiés
+
+| Fichier | Changements |
+|---------|-------------|
+| `_shared/goldenMasterPrompt.ts` | +40 lignes: Section "4 RECIPE STRUCTURE" dans `buildRecipeGenerationGuidelines()` |
+| `_shared/goldenMasterPrompt.ts` | Exemples JSON mis à jour avec les bons technical_focus alignés |
+
+### Impact Attendu
+
+| Variante | Avant v5.7.0 | Après v5.7.0 |
+|----------|--------------|--------------|
+| **V0 (Purist)** | Recevait parfois "lighting" de Gemini → Conflit | Reçoit toujours "texture/sharpness" → Synergie |
+| **V1 (Sculptor)** | Recevait parfois "color" de Gemini → Conflit | Reçoit toujours "lighting/contrast" → Synergie |
+| **V2 (Editorial)** | Recevait parfois "texture" de Gemini → Conflit | Reçoit toujours "color_grading" → Synergie |
+| **V3 (Corrector)** | Fonctionnait déjà (philosophie adaptative) | Toujours intelligent et adaptatif |
+
+---
+
+## 🎨 GOLDEN MASTER v5.6.0 - SMART FAITHFUL (Atmosphere Unlocked)
 
 ### Objectif: Libérer l'Atmosphère tout en Préservant l'Identité
 
