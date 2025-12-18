@@ -1,9 +1,182 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.9.10 - GROUP SAFETY + 50/50 BACKGROUND RULE
+**Version**: Golden Master v6.0.0 - 4×CORRECTOR ARCHITECTURE
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 GOLDEN MASTER v6.0.0 - 4×CORRECTOR ARCHITECTURE (Intelligent Correction Focus)
+
+### Objectif: Éliminer l'effet "filtre Instagram" - Toutes les variantes = corrections intelligentes
+
+**Problème résolu**: Les variantes V1-V3 appliquaient des "philosophies artistiques" (texture agressive, éclairage dramatique, color grading cinématique) qui donnaient un aspect "filtre Instagram" au lieu de vraies retouches professionnelles.
+
+**Observation clé**: V4 (THE CORRECTOR) fonctionnait bien car elle était 100% pilotée par l'intelligence Gemini sans biais artistique.
+
+**Solution v6.0.0**: Transformer V1-V3 en variations intelligentes de V4, toutes pilotées par `technical_diagnosis` de Gemini avec des **priorités de correction différentes** (pas des styles différents).
+
+### Nouvelle Architecture des 4 Variantes
+
+| Variante | Ancien Nom | Nouveau Nom | Nouvelle Priorité |
+|----------|------------|-------------|-------------------|
+| **V1** | The Purist (Texture) | **Skin Focus** | Texture peau naturelle, préservation identité, skin tone |
+| **V2** | The Sculptor (Lumière) | **Light Balance** | Équilibrage exposure/shadows/highlights, dynamic range |
+| **V3** | The Editorial (Couleur) | **Color Accuracy** | White balance, saturation naturelle, color casts |
+| **V4** | The Corrector | **Full Technical** | Correction complète équilibrée (inchangé) |
+
+### Changement Fondamental
+
+```
+AVANT v6.0.0 (Philosophies Artistiques):
+├── V1: "Maximum optical clarity" → Sharpening agressif → Effet "HDR"
+├── V2: "Dodge & Burn volumétrique" → Éclairage dramatique → Effet "filtre"
+├── V3: "Cinematic color grading" → Split toning → Effet "Instagram"
+└── V4: "Zero artistic bias" → Corrections Gemini → ✅ Retouche pro
+
+APRÈS v6.0.0 (4×CORRECTOR - Priorités de Correction):
+├── V1: Priorité PEAU → Texture naturelle, pores, identité préservée
+├── V2: Priorité LUMIÈRE → Exposure, ombres, highlights, HDR naturel
+├── V3: Priorité COULEUR → White balance, color casts, saturation naturelle
+└── V4: Priorité COMPLÈTE → Toutes corrections équilibrées
+```
+
+### Principe Clé: "Zero Artistic Bias"
+
+Toutes les variantes suivent maintenant la philosophie de V4:
+- **AUCUN style artistique imposé** (pas de color grading, pas de dodge & burn dramatique)
+- **Corrections basées sur `technical_diagnosis`** de Gemini (détection intelligente des défauts)
+- **Préservation de l'identité** (skin tone, texture, character markers)
+- **Résultats distincts** car les PRIORITÉS de correction sont différentes (pas les styles)
+
+### Fichiers Modifiés
+
+| Fichier | Changements |
+|---------|-------------|
+| `_shared/promptGenerator.ts` | Réécriture de `buildPuristBlend()`, `buildSculptorBlend()`, `buildEditorialBlend()` |
+| `_shared/promptGenerator.ts` | Mise à jour `SIGNATURE_BLEND_TITLES` (nouveaux noms) |
+| `_shared/promptGenerator.ts` | Mise à jour `getIntensityModulation()` (nouveaux types: skin, light, color) |
+
+### Nouveaux Titres Frontend
+
+```typescript
+SIGNATURE_BLEND_TITLES = {
+  0: { title: 'Texture Peau Naturelle', subtitle: 'Skin Focus' },
+  1: { title: 'Équilibre Lumière', subtitle: 'Light Balance' },
+  2: { title: 'Précision Couleur', subtitle: 'Color Accuracy' },
+  3: { title: 'Correction Complète', subtitle: 'Full Technical' }
+}
+```
+
+### Impact Attendu
+
+| Variante | Avant v6.0.0 | Après v6.0.0 |
+|----------|--------------|--------------|
+| **V1** | Sharpening agressif, effet HDR | Peau naturelle avec texture préservée |
+| **V2** | Éclairage dramatique, dodge & burn | Exposure équilibrée, ombres naturelles |
+| **V3** | Color grading cinématique | Couleurs vraies, WB neutre |
+| **V4** | (inchangé) | Correction technique complète |
+
+---
+
+## 🆕 GOLDEN MASTER v5.9.10 - GROUP SAFETY + 50/50 BACKGROUND RULE
+
+### Objectif: Corriger les 2 dernières failles logiques détectées par le Crash Test
+
+**Crash Test effectué**: 7 scénarios critiques simulés sur la logique du système.
+**Résultat**: 6/7 passaient, 2 failles détectées et corrigées.
+
+---
+
+### 🛡️ FAILLE #1: POSES GROUPE (Monstre à 3 Bras)
+
+**Problème**: En mode Creative + Intense, les poses "VERY DIFFERENT" étaient autorisées même pour les groupes/couples. L'IA tentait de changer les poses d'interaction, créant des fusions de membres (bras supplémentaires, corps fusionnés).
+
+**Localisation**: `supabase/functions/_shared/contextualDerivatives.ts` (lignes 232-262)
+
+**Solution v5.9.10**: Détection explicite des groupes + verrouillage des poses
+
+```typescript
+// 🛡️ v5.9.10 GROUP SAFETY: Detect group/couple for pose protection
+const isGroupCategory = category === 'Couple/Group';
+
+const poseInstruction = isGroupCategory
+  ? 'STRICTLY PRESERVED - PRESERVE original relative positions EXACTLY.
+     Do NOT change interaction poses or body positions to prevent
+     anatomical errors (fused limbs, extra arms).'
+  : (intensityMode === 'intense' ? 'VERY DIFFERENT...' : ...);
+```
+
+**Protections ajoutées**:
+| Framing | Protection Groupe |
+|---------|-------------------|
+| `full-body` | Poses verrouillées + "GROUP SAFETY LOCK" |
+| `face-only` | Positions relatives préservées |
+| `upper-body` | "prevent limb fusion" instruction |
+
+**Règle finale**: Même en mode Creative Intense, les groupes ne peuvent modifier que:
+- ✅ Lighting / Couleurs / Atmosphère
+- ✅ Fond (si focus le permet)
+- ❌ Poses / Positions relatives des sujets
+
+---
+
+### 🎯 FAILLE #2: RÈGLE 50/50 (Dilemme du Fond)
+
+**Problème**: La documentation promettait une règle 50/50 pour le mode Fidèle + Focus "Image Complète":
+- Variantes 1-2: Préservent le fond original
+- Variantes 3-4: Peuvent remplacer le fond
+
+Cette règle était **documentée mais jamais vraiment activée** (condition trop restrictive).
+
+**Localisation**: `supabase/functions/enhance-image/index.ts` (lignes 1326-1370)
+
+**Solution v5.9.10**: Amélioration de la détection + logs explicites
+
+```typescript
+// 🎯 v5.9.10: Détection élargie pour le focus "Image complète"
+const isImageEntiereFocus = subCategoryLower.includes('image') ||
+                            subCategoryLower.includes('complète') ||
+                            subCategoryLower.includes('complete') ||
+                            subCategoryLower.includes('entière') ||
+                            subCategoryLower.includes('whole') ||  // NOUVEAU
+                            subCategoryLower.includes('full');     // NOUVEAU
+
+// Variable explicite pour clarté
+const should5050Apply = currentRenderMode === 'faithful' &&
+                        isFullImageFocus &&
+                        isImageEntiereFocus;
+
+// Log clair au début du batch
+if (variantIndex === 0 && should5050Apply) {
+  console.log(`[50/50 RULE] ✅ ACTIVATED for this batch:`);
+  console.log(`[50/50 RULE]   - Variants 1-2: PRESERVE | Variants 3-4: REPLACE`);
+}
+```
+
+**Directives injectées**:
+
+| Variante | Directive | Comportement |
+|----------|-----------|--------------|
+| 0, 1 | `🔒 BACKGROUND DIRECTIVE (CONSERVATIVE)` | Préserve le fond, améliore lighting/blur |
+| 2, 3 | `🎨 BACKGROUND DIRECTIVE (EXPLORATORY)` | Permission de remplacer le fond |
+
+---
+
+### 📊 RÉSUMÉ DES CORRECTIONS v5.9.10
+
+| Scénario Crash Test | Status Avant | Status Après |
+|---------------------|--------------|--------------|
+| 1. Selfie Lointain (Zoom Guard) | ✅ PASS | ✅ PASS |
+| 2. Monstre 3 Bras (Groupe) | ⚠️ WARN | ✅ PASS |
+| 3. Burger Humain (Food) | ✅ PASS | ✅ PASS |
+| 4. Logo Fondu (Produit OCR) | ✅ PASS | ✅ PASS |
+| 5. Chien Cartoon (Animaux) | ✅ PASS | ✅ PASS |
+| 6. Jogging LinkedIn (Mode Fidèle) | ✅ PASS | ✅ PASS |
+| 7. Dilemme du Fond (50/50) | 🚨 FAIL | ✅ PASS |
+
+**Score final**: 7/7 scénarios passent (100%)
 
 ---
 
@@ -878,27 +1051,28 @@ variantPrompt = `${signatureBlend.philosophy}...`;
 
 ---
 
-## 🎨 GOLDEN MASTER v5.3.0 - SIGNATURE BLENDS (Pro Retoucher Engine)
+## 🎨 GOLDEN MASTER v5.3.0 → v6.0.0 - SIGNATURE BLENDS (4×CORRECTOR Architecture)
 
-### Objectif: Diversité Visuelle des 4 Variantes
+### Objectif: Diversité Visuelle des 4 Variantes SANS effet filtre
 
-**Problème résolu**: Les 4 variantes générées étaient visuellement trop similaires.
+**Problème original v5.3.0**: Les 4 variantes générées étaient visuellement trop similaires.
+**Nouveau problème v5.x**: Les philosophies artistiques (Purist/Sculptor/Editorial) donnaient un effet "filtre Instagram".
 
-**Solution**: **Signature Blends** - 4 philosophies de retouche distinctes:
+**Solution v6.0.0**: **4×CORRECTOR** - Toutes les variantes sont des corrections intelligentes avec des PRIORITÉS différentes:
 
-| Variante | Nom Frontend | Philosophie | Dominante |
-|----------|--------------|-------------|-----------|
-| **V1** | Texture & Haute Fidélité | THE PURIST | Netteté optique, texture haute fréquence, rendu neutre |
-| **V2** | Sculpture de Lumière | THE SCULPTOR | Dodge & Burn, éclairage volumétrique, présence 3D |
-| **V3** | Style Éditorial | THE EDITORIAL | Color grading cinématique, split toning, ambiance |
-| **V4** | Correction Intelligente | THE CORRECTOR | 100% piloté par Gemini (exposition, WB, bruit, netteté) |
+| Variante | Nom Frontend | Philosophie | Priorité de Correction |
+|----------|--------------|-------------|------------------------|
+| **V1** | Texture Peau Naturelle | SKIN FOCUS | Texture peau, pores, identité, skin tone |
+| **V2** | Équilibre Lumière | LIGHT BALANCE | Exposure, shadows, highlights, dynamic range |
+| **V3** | Précision Couleur | COLOR ACCURACY | White balance, color casts, saturation naturelle |
+| **V4** | Correction Complète | FULL TECHNICAL | 100% piloté par Gemini (tous défauts) |
 
-### Architecture de Fusion
+### Architecture de Fusion (inchangée)
 
 ```
                     ┌──────────────────────────────────────┐
-                    │     SIGNATURE BLEND PHILOSOPHY        │
-                    │   (Texture / Volume / Color / Fix)    │
+                    │   INTELLIGENT CORRECTION PRIORITY     │
+                    │   (Skin / Light / Color / Full)       │
                     └──────────────────────────────────────┘
                                       │
                                       ▼
@@ -910,33 +1084,34 @@ variantPrompt = `${signatureBlend.philosophy}...`;
                                       ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
 │                    GEMINI COHERENT PROMPT                                 │
-│  (Observations visuelles spécifiques: "T-shirt froissé", "posture...")   │
+│  (Observations visuelles spécifiques: "ombre sur le nez", "WB jaune"...) │
 └──────────────────────────────────────────────────────────────────────────┘
                                       │
                                       ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│               SIGNATURE BLEND TECHNICAL DIRECTIVES                        │
+│               CORRECTION TECHNICAL DIRECTIVES                             │
 │                     + BASE HYGIENE (Always On)                           │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Adaptation Contextuelle (Derivative × Intensity)
+### Principe v6.0.0: Corrections basées sur `technical_diagnosis`
 
-Chaque blend s'adapte au contexte utilisateur:
+Chaque blend utilise l'analyse Gemini pour construire des corrections SPÉCIFIQUES à l'image:
 
-| Derivative | THE PURIST | THE SCULPTOR | THE EDITORIAL |
-|------------|------------|--------------|---------------|
-| LinkedIn | Clinical sharpness | 45° Diffused Key Light | Navy & neutral tones |
-| Dating | Natural sharpness | Golden hour 3200K side-light | Kodak Portra 400 warm |
-| Social | Organic texture | Ring Light 5500K Setup | Teal & Orange |
+| Variante | Données Gemini Utilisées | Type de Corrections |
+|----------|--------------------------|---------------------|
+| **V1** | `detected_skin_tone`, `detected_gender`, `sharpness` | Texture peau, pores, identité |
+| **V2** | `exposure`, `lighting_conditions` | Exposure, shadows, highlights |
+| **V3** | `white_balance`, `saturation` | WB neutre, color casts |
+| **V4** | Toutes les données `technical_diagnosis` | Correction complète |
 
-### Modulation d'Intensité
+### Modulation d'Intensité (v6.0.0 - Correction-focused)
 
 | Intensité | Action | Philosophie |
 |-----------|--------|-------------|
-| **SUBTLE** | Correct & Balance | "Change nothing visible" |
-| **BALANCED** | Enhance & Define | "Best version of reality" |
-| **INTENSE** | Dramatize & Sculpt | "Magazine-quality impact" |
+| **SUBTLE** | Fix critical issues only | "If you can't see it at arm's length, don't fix it" |
+| **BALANCED** | Complete professional polish | "Professional restoration - fix everything, show nothing" |
+| **INTENSE** | Maximum quality achievable | "Salvage and elevate - rescue any image to pro quality" |
 
 ### BASE HYGIENE (Always On)
 
