@@ -697,9 +697,17 @@ ${eyePhysics}
   // Routes to buildHumanPhysics, buildAnimalPhysics, buildFoodPhysics, or buildProductPhysics
 
   // 🔬 v5.0 GAP CLOSING - GENDER CONFIDENCE VALIDATION
-  // If gender_confidence < 0.80, use NEUTRAL physics (no gender-specific rules)
-  // This prevents incorrect makeup/physiology rules from being applied
-  const GENDER_CONFIDENCE_THRESHOLD = 0.80;
+  // 🆕 FIX 4 (v5.9.8): Dynamic threshold based on context
+  // - 0.60 for Makeup focus (more permissive - makeup benefits from gender awareness)
+  // - 0.80 otherwise (strict - prevents incorrect physiology rules)
+  const MAKEUP_RELATED_FOCUS = ['makeup', 'beauty', 'cosmetics', 'maquillage', 'beauté'];
+  const isMakeupFocus = MAKEUP_RELATED_FOCUS.some(focus =>
+    subCategory?.toLowerCase().includes(focus)
+  );
+  const GENDER_CONFIDENCE_THRESHOLD = isMakeupFocus ? 0.60 : 0.80;
+
+  console.log(`[FIX 4] 🎯 Gender threshold: ${GENDER_CONFIDENCE_THRESHOLD} (${isMakeupFocus ? 'Makeup focus - permissive' : 'Standard - strict'})`);
+
   const isGenderConfident = (gender_confidence ?? 0) >= GENDER_CONFIDENCE_THRESHOLD;
   const validatedGender = isGenderConfident
     ? (detected_gender?.toUpperCase() as 'MALE' | 'FEMALE' | undefined)

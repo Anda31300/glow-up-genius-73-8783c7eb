@@ -123,6 +123,89 @@ function getContextualWeights(
 }
 
 // ========================================
+// 🎯 FIX #2: FRAMING NORMALIZATION (v5.9.8)
+// ========================================
+// Gemini peut renvoyer "Full Body", "full_body", "Full-Body", etc.
+// Le Zoom Guard attend des Enums stricts: EXTREME_CLOSEUP, CLOSEUP, etc.
+// Cette fonction standardise toutes les variations possibles.
+// ========================================
+type FramingEnum = 'EXTREME_CLOSEUP' | 'CLOSEUP' | 'MEDIUM_SHOT' | 'FULL_BODY' | 'LONG_SHOT' | 'UNKNOWN';
+
+function normalizeFraming(input: string | null | undefined): FramingEnum {
+  if (!input || typeof input !== 'string') {
+    console.log('[Framing] ⚠️ No framing value provided, defaulting to UNKNOWN');
+    return 'UNKNOWN';
+  }
+
+  const normalized = input.toLowerCase().trim().replace(/[-_\s]+/g, '_');
+
+  // Mapping de toutes les variations possibles vers les Enums stricts
+  const framingMap: Record<string, FramingEnum> = {
+    // EXTREME_CLOSEUP variations
+    'extreme_closeup': 'EXTREME_CLOSEUP',
+    'extreme_close_up': 'EXTREME_CLOSEUP',
+    'extremecloseup': 'EXTREME_CLOSEUP',
+    'extreme_close': 'EXTREME_CLOSEUP',
+    'macro': 'EXTREME_CLOSEUP',
+    'detail': 'EXTREME_CLOSEUP',
+    'gros_plan_extreme': 'EXTREME_CLOSEUP',
+
+    // CLOSEUP variations
+    'closeup': 'CLOSEUP',
+    'close_up': 'CLOSEUP',
+    'close': 'CLOSEUP',
+    'gros_plan': 'CLOSEUP',
+    'portrait_serre': 'CLOSEUP',
+    'headshot': 'CLOSEUP',
+    'face': 'CLOSEUP',
+    'visage': 'CLOSEUP',
+
+    // MEDIUM_SHOT variations
+    'medium_shot': 'MEDIUM_SHOT',
+    'medium': 'MEDIUM_SHOT',
+    'mid_shot': 'MEDIUM_SHOT',
+    'waist_up': 'MEDIUM_SHOT',
+    'waist': 'MEDIUM_SHOT',
+    'bust': 'MEDIUM_SHOT',
+    'buste': 'MEDIUM_SHOT',
+    'plan_moyen': 'MEDIUM_SHOT',
+    'plan_americain': 'MEDIUM_SHOT',
+    'upper_body': 'MEDIUM_SHOT',
+    'upperbody': 'MEDIUM_SHOT',
+    'haut_du_corps': 'MEDIUM_SHOT',
+
+    // FULL_BODY variations
+    'full_body': 'FULL_BODY',
+    'fullbody': 'FULL_BODY',
+    'full': 'FULL_BODY',
+    'corps_entier': 'FULL_BODY',
+    'plein_pied': 'FULL_BODY',
+    'full_length': 'FULL_BODY',
+    'whole_body': 'FULL_BODY',
+
+    // LONG_SHOT variations
+    'long_shot': 'LONG_SHOT',
+    'longshot': 'LONG_SHOT',
+    'wide': 'LONG_SHOT',
+    'wide_shot': 'LONG_SHOT',
+    'plan_large': 'LONG_SHOT',
+    'plan_general': 'LONG_SHOT',
+    'establishing': 'LONG_SHOT',
+    'environment': 'LONG_SHOT'
+  };
+
+  const result = framingMap[normalized] || 'UNKNOWN';
+
+  if (result === 'UNKNOWN' && input) {
+    console.warn(`[Framing] ⚠️ Unrecognized framing value: "${input}" → defaulting to UNKNOWN`);
+  } else {
+    console.log(`[Framing] ✅ Normalized: "${input}" → ${result}`);
+  }
+
+  return result;
+}
+
+// ========================================
 // NORMALIZE & CALCULATE FINAL SCORE
 // ========================================
 function normalizeScores(rawResult: any, weights: Weights): any {
@@ -164,7 +247,8 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     detected_skin_tone: rawResult.detected_skin_tone || null,
     lighting_conditions: rawResult.lighting_conditions || null,
     // 📸 ZOOM GUARD: Transfer framing detection from Gemini response
-    detected_framing: rawResult.detected_framing || null,
+    // 🎯 FIX #2: Apply normalizeFraming to standardize Gemini's variable output
+    detected_framing: normalizeFraming(rawResult.detected_framing),
     // 👤 GENDER & AGE DETECTION: Transfer for conditional makeup/manicure rules
     detected_gender: rawResult.detected_gender || null,
     gender_confidence: rawResult.gender_confidence || null,
@@ -710,7 +794,15 @@ function applyComplianceGuards(
   // Pre-compute guard trigger conditions (NEW 4)
   const isHumanCategory = cat.includes('selfie') || cat.includes('portrait') || cat.includes('couple') ||
                           cat.includes('group') || cat.includes('people') || cat.includes('fashion');
-  const isFemale = detected_gender === 'female' && (gender_confidence || 0) >= 0.80;
+
+  // 🎯 FIX AUDIT Phase 3: Dynamic gender threshold (aligned with promptGenerator.ts FIX 4)
+  // Beauty focus (Makeup/Hairstyle) = 0.60 (permissive), otherwise 0.80 (strict)
+  const isBeautyFocus = sub.includes('maquillage') || sub.includes('makeup') ||
+                        sub.includes('coiff') || sub.includes('hair');
+  const GENDER_THRESHOLD = isBeautyFocus ? 0.60 : 0.80;
+  console.log(`[Guard] 🎯 Gender threshold: ${GENDER_THRESHOLD} (${isBeautyFocus ? 'Beauty focus - permissive' : 'Standard - strict'})`);
+
+  const isFemale = detected_gender === 'female' && (gender_confidence || 0) >= GENDER_THRESHOLD;
   const isMale = detected_gender === 'male';
   const isMixed = detected_gender === 'mixed'; // 🆕 Couples/Groups F+M
   const isAdult = detected_age_group === 'adult' || detected_age_group === 'senior';
@@ -719,27 +811,25 @@ function applyComplianceGuards(
   const isMakeupFocus = sub.includes('maquillage') || sub.includes('makeup');
   const allowGeometryCorrection = isCreativeMode && intensityMode === 'intense';
 
-  // Staging limits per intensity
-  const stagingLimits: Record<string, number> = {
-    intense: 5,   // Max 4 accessories + 1 object
-    balanced: 2,  // 1 object OR 2 accessories
-    subtle: 1     // Max 1 item
-  };
+  // 🎯 FIX AUDIT Phase 4: Get staging limit from Universal Matrix (SSOT)
+  // Instead of hardcoded stagingLimits, read from the matrix configuration
+  const matrixConfig = getModeIntensityConfig(renderMode, intensityMode as 'subtle' | 'balanced' | 'intense', subCategory);
+  const stagingLimit = matrixConfig.stagingLimit;
+  console.log(`[Guard] 🎯 Staging limit from Matrix: ${stagingLimit} (mode=${renderMode}, intensity=${intensityMode})`);
 
   // 🆕 TRIM staging_suggestions BEFORE the loop (affects all recipes)
   let trimmedStagingAdd: string[] = [];
   let stagingWasTrimmed = false;
   if (staging_suggestions?.add && staging_suggestions.add.length > 0) {
-    const maxAllowed = stagingLimits[intensityMode] || 2;
+    const maxAllowed = stagingLimit;
     if (staging_suggestions.add.length > maxAllowed) {
       console.log(`[Guard] 📦 STAGING PRE-TRIM: ${staging_suggestions.add.length} items → ${maxAllowed} items (${intensityMode})`);
       console.log(`[Guard] 📦 Original items: ${staging_suggestions.add.join(', ')}`);
-      trimmedStagingAdd = staging_suggestions.add.slice(0, maxAllowed);
+      // 🎯 FIX AUDIT Phase 3: Create safe copy instead of mutating original
+      trimmedStagingAdd = [...staging_suggestions.add].slice(0, maxAllowed);
       console.log(`[Guard] 📦 Trimmed items: ${trimmedStagingAdd.join(', ')}`);
       stagingWasTrimmed = true;
-      // 🔧 ACTUALLY MODIFY the staging_suggestions array (mutate in place)
-      staging_suggestions.add.length = 0;
-      staging_suggestions.add.push(...trimmedStagingAdd);
+      // ✅ NO MUTATION - use trimmedStagingAdd for all downstream operations
     } else {
       trimmedStagingAdd = staging_suggestions.add;
     }
@@ -859,12 +949,15 @@ function applyComplianceGuards(
                              promptLower.includes('eyeshadow') ||
                              promptLower.includes('nail color');
 
-      // 🆕 MIXED GENDER GROUPS (Couples F+M): Always add specific instruction
-      if (isMixed) {
+      // 🆕 MIXED GENDER GROUPS (Couples F+M): Add specific instruction only if not already present
+      // 🎯 FIX AUDIT Phase 3: Anti-redundancy check to avoid duplicate makeup instructions
+      if (isMixed && !hasMakeupTerms) {
         console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Mixed group detected, adding gender-specific instruction`);
         coherentPrompt += ' CRITICAL MIXED GROUP RULE: Apply makeup ONLY to female subjects. Male subjects: NO makeup, NO manicure, preserve natural masculine appearance exactly as-is.';
         modifications.push('MAKEUP_MIXED_GROUP');
         totalGuardsActivated++;
+      } else if (isMixed && hasMakeupTerms) {
+        console.log(`[Guard] 💄 MAKEUP GUARD SKIPPED - Recipe ${index + 1}: Mixed group but makeup terms already present`);
       }
 
       // FAITHFUL MODE + Focus=Maquillage (more subtle than Creative)
@@ -971,11 +1064,11 @@ function applyComplianceGuards(
     // 📦 GUARD 7: STAGING LIMIT ENFORCEMENT
     // Note: staging_suggestions was already trimmed BEFORE the loop (see pre-trim section above)
     // This guard now just adds an informational note to the prompt if trimming occurred
+    // 🎯 FIX AUDIT Phase 4: Use stagingLimit from Matrix (SSOT) instead of hardcoded
     if (stagingWasTrimmed && index === 0) {
       // Only log once (for first recipe) since trim was global
-      const maxAllowed = stagingLimits[intensityMode] || 2;
-      coherentPrompt += ` STAGING INFO: Staging limited to ${maxAllowed} items for ${intensityMode} intensity. Items: ${trimmedStagingAdd.join(', ')}.`;
-      modifications.push(`STAGING_TRIMMED_TO_${maxAllowed}`);
+      coherentPrompt += ` STAGING INFO: Staging limited to ${stagingLimit} items for ${intensityMode} intensity. Items: ${trimmedStagingAdd.join(', ')}.`;
+      modifications.push(`STAGING_TRIMMED_TO_${stagingLimit}`);
       totalGuardsActivated++;
     }
 

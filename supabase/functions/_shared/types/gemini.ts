@@ -46,9 +46,30 @@ export interface GeminiRecipe {
 /**
  * Valide une recipe Gemini
  * NEVER throws errors - auto-fixes missing fields silently
+ *
+ * 🆕 FIX 3 (v5.9.8): Auto-inject technical_focus based on Blend index if missing
  */
 export function validateGeminiRecipe(recipe: any, index?: number): GeminiRecipe {
   const recipeLabel = index !== undefined ? `Recipe ${index}` : 'Recipe';
+
+  // 🎯 FIX 3: TECHNICAL_FOCUS VALIDATION & AUTO-INJECTION
+  // If technical_focus is missing/empty, inject defaults based on Blend index
+  const BLEND_DEFAULT_FOCUS: Record<number, string[]> = {
+    0: ['texture', 'sharpness'],           // Purist - Natural enhancement
+    1: ['lighting', 'contrast'],           // Sculptor - Light sculpting
+    2: ['color_grading', 'contrast'],      // Editorial - Color grading
+    3: ['skin_smoothing', 'sharpness']     // Corrector - Correction focus
+  };
+
+  if (!recipe.technical_focus || !Array.isArray(recipe.technical_focus) || recipe.technical_focus.length === 0) {
+    const blendIndex = index !== undefined ? (index - 1) : 0; // index is 1-based from validateGeminiRecipes
+    const defaultFocus = BLEND_DEFAULT_FOCUS[blendIndex] || ['general'];
+
+    console.log(`[FIX 3] 🎯 ${recipeLabel} missing technical_focus. Injecting default for Blend ${blendIndex}: [${defaultFocus.join(', ')}]`);
+    recipe.technical_focus = defaultFocus;
+  } else {
+    console.log(`[FIX 3] ✅ ${recipeLabel} has technical_focus: [${recipe.technical_focus.join(', ')}]`);
+  }
 
   // 🧠 SMART-RESCUE v2.0: Generate ENGLISH physics-based prompt from technical_focus
   // CRITICAL: NEVER use French text from description! Always use physics vocabulary

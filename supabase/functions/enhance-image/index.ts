@@ -1052,35 +1052,50 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
                 ? imageBase64
                 : `data:image/jpeg;base64,${imageBase64}`;
 
-              // 🎯 CRITICAL FIX: Apply strength_multiplier from strategy parameters (N+1 modulation)
-              // This value should come from analyze-image where intensityMode is mapped to strength
-              const hasStrengthMultiplier = currentStrategy.parameters?.strength_multiplier !== undefined;
-              let strengthMultiplier = currentStrategy.parameters?.strength_multiplier || 1.0;
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🎯 FIX #1: STRENGTH MULTIPLIER - SOURCE DE VÉRITÉ UNIQUE (v5.9.8)
+              // ═══════════════════════════════════════════════════════════════════════════
+              // RÈGLE: analyze-image calcule, enhance-image UTILISE (jamais de double calcul)
+              // Si strategy.parameters.strength_multiplier existe → UTILISE-LE
+              // Sinon → Fallback vers getModeIntensityConfig (guard)
+              // ═══════════════════════════════════════════════════════════════════════════
 
-              if (!hasStrengthMultiplier) {
-                // 🛡️ GUARD: Recalculate strength_multiplier from universalMatrix when missing
-                console.warn(`[Variant ${variantIndex}] ⚠️ WARNING: strength_multiplier NOT found in strategy.parameters`);
-                console.warn(`[Variant ${variantIndex}] ⚠️ Strategy parameters:`, JSON.stringify(currentStrategy.parameters || {}, null, 2));
+              // 📊 LOG DE TRAÇABILITÉ - Input Strength
+              const inputStrength = currentStrategy.parameters?.strength_multiplier;
+              console.log(`[Variant ${variantIndex}] 📊 STRENGTH TRACEABILITY - Input from analyze-image:`, {
+                'strategy.parameters.strength_multiplier': inputStrength,
+                'hasValue': inputStrength !== undefined,
+                'type': typeof inputStrength
+              });
+
+              const hasStrengthMultiplier = inputStrength !== undefined && typeof inputStrength === 'number';
+              let strengthMultiplier: number;
+
+              if (hasStrengthMultiplier) {
+                // ✅ PRIORITÉ ABSOLUE: Utiliser la valeur de analyze-image (source de vérité)
+                strengthMultiplier = inputStrength;
+                console.log(`[Variant ${variantIndex}] ✅ STRENGTH SOURCE: analyze-image (trusted) → ${strengthMultiplier.toFixed(3)}`);
+              } else {
+                // 🛡️ FALLBACK: Recalculer uniquement si valeur manquante
+                console.warn(`[Variant ${variantIndex}] ⚠️ STRENGTH FALLBACK: strength_multiplier missing, recalculating...`);
+                console.warn(`[Variant ${variantIndex}] ⚠️ Strategy parameters received:`, JSON.stringify(currentStrategy.parameters || {}, null, 2));
 
                 // Determine render mode from enhancement mode
                 const currentEnhancementMode = enhancementMode || 'balanced';
-                const renderMode: 'faithful' | 'creative' = (currentEnhancementMode === 'subtle' || currentEnhancementMode === 'subtil')
+                const fallbackRenderMode: 'faithful' | 'creative' = (currentEnhancementMode === 'subtle' || currentEnhancementMode === 'subtil')
                   ? 'faithful'
                   : 'creative';
-                const intensityMode = (currentEnhancementMode === 'subtle' || currentEnhancementMode === 'subtil')
+                const fallbackIntensityMode = (currentEnhancementMode === 'subtle' || currentEnhancementMode === 'subtil')
                   ? 'subtle'
                   : (currentEnhancementMode === 'intense' || currentEnhancementMode === 'fort')
                     ? 'intense'
                     : 'balanced';
 
-                // Get correct strength from universal matrix
-                const modeConfig = getModeIntensityConfig(renderMode, intensityMode as 'subtle' | 'balanced' | 'intense', subCategory || undefined);
+                // Get correct strength from universal matrix (FALLBACK ONLY)
+                const modeConfig = getModeIntensityConfig(fallbackRenderMode, fallbackIntensityMode as 'subtle' | 'balanced' | 'intense', subCategory || undefined);
                 strengthMultiplier = modeConfig.strength;
 
-                console.log(`[Variant ${variantIndex}] 🛡️ GUARD ACTIVATED: Recalculated strength_multiplier from universalMatrix`);
-                console.log(`[Variant ${variantIndex}] 🛡️ Mode: ${renderMode} × ${intensityMode} → strength: ${strengthMultiplier}`);
-              } else {
-                console.log(`[Variant ${variantIndex}] ✅ strength_multiplier retrieved from strategy.parameters: ${strengthMultiplier}`);
+                console.log(`[Variant ${variantIndex}] 🛡️ STRENGTH FALLBACK: universalMatrix → ${fallbackRenderMode} × ${fallbackIntensityMode} = ${strengthMultiplier.toFixed(3)}`);
               }
 
               // ═══════════════════════════════════════════════════════════════════════════

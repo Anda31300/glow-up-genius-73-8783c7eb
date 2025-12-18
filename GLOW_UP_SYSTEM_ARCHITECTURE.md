@@ -4950,12 +4950,100 @@ Ce document sert de **Context Loader** pour toute future session. En le lisant, 
 
 ---
 
-**Version**: 2.2.0 (Stability Edition)
+### 🔧 v5.9.8 - Technical Debt Elimination (4 Structural Fixes)
+
+**Date**: 2025-12-18
+**Objectif**: Éliminer les 4 faiblesses structurelles identifiées lors de l'audit complet.
+
+#### FIX 1: Strength Multiplier - Source de Vérité Unique
+
+**Problème**: Double calcul potentiel du strength_multiplier (dans analyze-image ET enhance-image).
+
+**Solution**: `enhance-image/index.ts` lignes 1055-1099
+- Ajout de traçabilité complète avec logging `[STRENGTH TRACEABILITY]`
+- Priorité absolue à la valeur venant de `analyze-image` (source de vérité)
+- Fallback explicite vers `getModeIntensityConfig()` uniquement si valeur manquante
+- Logging clair: `"STRENGTH SOURCE: analyze-image (trusted)"` ou `"STRENGTH SOURCE: fallback (calculated)"`
+
+```typescript
+if (hasStrengthMultiplier) {
+  strengthMultiplier = inputStrength; // ✅ analyze-image (trusted)
+} else {
+  strengthMultiplier = getModeIntensityConfig(...).strength; // 🛡️ FALLBACK
+}
+```
+
+#### FIX 2: Framing Normalization - Standardisation Stricte
+
+**Problème**: Gemini retourne des framing variés (`"close-up"`, `"close_up"`, `"CLOSEUP"`...) qui causent des bugs dans le Zoom Guard.
+
+**Solution**: `analyze-image/index.ts` lignes 125-206
+- Nouvelle fonction `normalizeFraming()` avec enum strict
+- Mapping complet: `close-up` → `CLOSEUP`, `corps_entier` → `FULL_BODY`, etc.
+- Fallback sécurisé: `UNKNOWN` si non reconnu
+- Appliqué dans `normalizeScores()` pour garantir un format constant
+
+```typescript
+type FramingEnum = 'EXTREME_CLOSEUP' | 'CLOSEUP' | 'MEDIUM_SHOT' | 'FULL_BODY' | 'LONG_SHOT' | 'UNKNOWN';
+detected_framing: normalizeFraming(rawResult.detected_framing),
+```
+
+#### FIX 3: Recipe Validation - Technical Focus Auto-Injection
+
+**Problème**: `technical_focus` parfois manquant dans les recipes, causant des prompts génériques.
+
+**Solution**: `_shared/types/gemini.ts` lignes 55-72
+- Mapping des défauts par Blend index:
+  - Index 0 (Purist) → `["texture", "sharpness"]`
+  - Index 1 (Sculptor) → `["lighting", "contrast"]`
+  - Index 2 (Editorial) → `["color_grading", "contrast"]`
+  - Index 3 (Corrector) → `["skin_smoothing", "sharpness"]`
+- Injection automatique avant génération du coherentPrompt
+- Logging: `"[FIX 3] 🎯 Recipe N missing technical_focus. Injecting default..."`
+
+#### FIX 4: Gender Confidence - Seuil Dynamique Contextuel
+
+**Problème**: Seuil fixe à 0.80 trop strict pour le focus Makeup (où la détection genre est cruciale).
+
+**Solution**: `_shared/promptGenerator.ts` lignes 700-717
+- Seuil dynamique basé sur le contexte:
+  - **0.60** pour focus Makeup/Beauty/Cosmetics (permissif - le maquillage bénéficie de la détection genre)
+  - **0.80** sinon (strict - prévient les règles physiologiques incorrectes)
+- Logging: `"[FIX 4] 🎯 Gender threshold: 0.60 (Makeup focus - permissive)"`
+
+```typescript
+const isMakeupFocus = MAKEUP_RELATED_FOCUS.some(focus => subCategory?.toLowerCase().includes(focus));
+const GENDER_CONFIDENCE_THRESHOLD = isMakeupFocus ? 0.60 : 0.80;
+```
+
+#### Fichiers Modifiés
+
+| Fichier | Modifications |
+|---------|---------------|
+| `enhance-image/index.ts` | FIX 1: Traçabilité strength_multiplier + priorité absolue |
+| `analyze-image/index.ts` | FIX 2: Fonction `normalizeFraming()` + application |
+| `_shared/types/gemini.ts` | FIX 3: Auto-injection technical_focus par Blend |
+| `_shared/promptGenerator.ts` | FIX 4: Seuil gender_confidence dynamique |
+
+#### Impact
+
+- **FIX 1**: Élimine les calculs doublons, traçabilité complète
+- **FIX 2**: Zoom Guard plus fiable, pas de bugs de comparaison string
+- **FIX 3**: Prompts toujours contextualisés, jamais génériques
+- **FIX 4**: Maquillage plus accessible (seuil 0.60), autres features protégées (seuil 0.80)
+
+---
+
+**Version**: 5.9.8 (Structural Fixes Edition)
 **Auteur**: Claude Code (Opus 4.5)
-**Date**: 2025-12-14
+**Date**: 2025-12-18
 **Changelog**:
+- v5.9.8: 4 FIX structurels (Strength Traceability, Framing Normalization, Recipe Validation, Gender Threshold)
+- v5.9.7: Gemini-First Order (coherentPrompt AVANT philosophy)
+- v5.9.6: Dynamic strategy names from Gemini
+- v5.9.4: Safety Guardrails v2.0 (Gemini Vision replacing Sharp)
 - v2.2.0: Null-Safety Patterns, Strategy Normalization Layer
 - v2.1.0: Ajout des 5 Lois Universelles, Injection de Dépendance, Smart-Rescue Pattern
 - v2.0.0: Universal Matrix Consolidation
 - v1.0.0: Initial Production Release
-**Statut**: ✅ Production-Ready (Injection Active)
+**Statut**: ✅ Production-Ready (Audit Phase Complete)

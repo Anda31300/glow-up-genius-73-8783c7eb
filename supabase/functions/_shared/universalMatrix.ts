@@ -16,6 +16,7 @@ export interface ModeIntensityConfig {
   strength: number;
   allowGeometryCorrection: boolean;
   allowStaging: boolean;
+  stagingLimit: number; // 🎯 FIX AUDIT Phase 4: SSOT for staging limits (Subtle=1, Balanced=2, Intense=5)
   allowBackgroundReplace: boolean;
   philosophyInjection: string;
 }
@@ -46,6 +47,7 @@ export function getModeIntensityConfig(
     const baseConfig = {
       allowGeometryCorrection: false, // NEVER geometry corrections
       allowStaging: false, // NEVER element additions
+      stagingLimit: 0, // 🎯 SSOT: Faithful = NO staging
       allowBackgroundReplace: false, // Default off
       philosophyInjection: "Strict biometric/structural fidelity. Do NOT change geometry/pose/shape."
     };
@@ -120,6 +122,7 @@ INTENSE FAITHFUL ("High-Fidelity Restoration" - Max Security):
   // ========================================
   else {
     const baseConfig = {
+      stagingLimit: 0, // Will be overridden by each intensity case
       philosophyInjection: "Creative artistic direction. Authorized to transform and enhance."
     };
 
@@ -130,7 +133,8 @@ INTENSE FAITHFUL ("High-Fidelity Restoration" - Max Security):
           ...baseConfig,
           strength: 0.55,
           allowGeometryCorrection: false,
-          allowStaging: true, // Staging allowed but limited (1 item max)
+          allowStaging: true,
+          stagingLimit: 1, // 🎯 SSOT: Subtle = 1 item max
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
@@ -163,7 +167,8 @@ SUBTLE CREATIVE ("Soft Glam" - The Enhancement):
           ...baseConfig,
           strength: 0.65,
           allowGeometryCorrection: false,
-          allowStaging: true, // Staging allowed with moderate limits
+          allowStaging: true,
+          stagingLimit: 2, // 🎯 SSOT: Balanced = 2 items max (1 object OR 2 accessories)
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
@@ -198,6 +203,7 @@ BALANCED CREATIVE ("Expert Polish" - The Style Upgrade):
           strength: 0.85,
           allowGeometryCorrection: true, // GEOMETRY UNLOCK
           allowStaging: true, // FULL STAGING UNLOCK
+          stagingLimit: 5, // 🎯 SSOT: Intense = 5 items max (4 accessories + 1 object)
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
@@ -246,12 +252,15 @@ INTENSE CREATIVE ("Metamorphosis" - The Transformation):
   }
 
   // Fallback (should never happen)
+  // 🎯 FIX AUDIT Phase 4: Add error log + keep permissive fallback (better UX than timid result)
+  console.error("[Matrix Fallback] ⚠️ Critical: Mode configuration lost, defaulting to Creative Balanced (0.65). Check renderMode/intensityMode inputs.");
   return {
     strength: 0.65,
     allowGeometryCorrection: false,
-    allowStaging: false,
-    allowBackgroundReplace: false,
-    philosophyInjection: "Balanced enhancement mode."
+    allowStaging: true,
+    stagingLimit: 2, // Balanced default
+    allowBackgroundReplace: true,
+    philosophyInjection: "Balanced enhancement mode (FALLBACK - configuration lost)."
   };
 }
 
@@ -396,8 +405,9 @@ export function getPhysicsBoosters(detected_framing: string | undefined): Physic
  * (used for suggested_additions in analyze-image)
  */
 export function getSemanticContextPrompt(category: string, derivative?: string): string {
-  // Don't hardcode "If it's food, add steam"
-  // Ask abstractly and universally
+  // 🎯 FIX AUDIT Phase 4: Clarification - These are FEW-SHOT EXAMPLES (to teach Gemini the logic)
+  // NOT hardcoded if/else rules. Gemini uses these examples to understand the pattern,
+  // then applies abstract reasoning to ANY category, even ones not listed.
 
   const contextLabel = derivative || category;
 
