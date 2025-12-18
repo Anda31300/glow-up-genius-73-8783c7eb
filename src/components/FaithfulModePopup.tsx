@@ -19,12 +19,12 @@ interface FaithfulModePopupProps {
 
 /**
  * Faithful Mode restrictions per category
- * - Selfie/Portrait: Full Image, Make-up, Hairstyle, Background
+ * - Selfie/Portrait: Full Image, Make-up, Background
  * - All other categories: Full Image, Background only
  */
 const FAITHFUL_ALLOWED_FOCUS: Record<string, number[]> = {
   // Index positions of allowed focus options from subCategories arrays
-  selfie: [0, 5, 6], // Full Image (0), Make-up (5), Hairstyle (6) + Background (added dynamically)
+  selfie: [0, 5], // Full Image (0), Make-up (5) + Background (added dynamically) - Hairstyle removed
   couple: [0], // Full Image only + Background
   fashion: [0], // Full Image only + Background
   food: [0], // Full Image only + Background
@@ -153,21 +153,59 @@ export const FaithfulModePopup = ({
 };
 
 /**
+ * Known equivalents for "Full Image" across languages and normalizations
+ * This handles the mismatch between UI translations and backend-normalized values
+ */
+const FULL_IMAGE_EQUIVALENTS = [
+  'Full Image', 'Image complète', 'Photo Complète', 'Imagen completa',
+  'Vollbild', 'Imagem completa', 'Immagine completa'
+];
+
+const MAKEUP_EQUIVALENTS = [
+  'Make-up', 'Makeup', 'Maquillage'
+];
+
+const HAIRSTYLE_EQUIVALENTS = [
+  'Hairstyle', 'Coiffure', 'Peinado', 'Frisur', 'Penteado', 'Acconciatura'
+];
+
+const BACKGROUND_EQUIVALENTS = [
+  'Background', 'Arrière-plan', 'Fondo', 'Hintergrund', 'Fundo', 'Sfondo'
+];
+
+/**
  * Helper function to check if a focus is valid for Faithful mode
  */
 export function isFocusValidForFaithful(category: string, focus: string, t: (key: string) => any): boolean {
   const subCategories = (t(`category.subCategories.${category}`) as string[]) || [];
   const allowedIndices = FAITHFUL_ALLOWED_FOCUS[category] || [0];
-  const backgroundLabel = (t('manual.areas.background') as string) || 'Background';
+  const focusLower = focus.toLowerCase();
 
   // Check if focus is Background (always allowed)
-  if (focus === backgroundLabel || focus.toLowerCase() === 'background' || focus.toLowerCase() === 'arri\u00e8re-plan') {
+  if (BACKGROUND_EQUIVALENTS.some(bg => bg.toLowerCase() === focusLower)) {
     return true;
   }
 
-  // Check if focus matches any allowed index
+  // Check if focus is "Full Image" equivalent (index 0 is always allowed)
+  if (allowedIndices.includes(0) && FULL_IMAGE_EQUIVALENTS.some(fi => fi.toLowerCase() === focusLower)) {
+    return true;
+  }
+
+  // For selfie category, also check Make-up and Hairstyle
+  if (category === 'selfie') {
+    // Index 5 = Make-up
+    if (allowedIndices.includes(5) && MAKEUP_EQUIVALENTS.some(m => m.toLowerCase() === focusLower)) {
+      return true;
+    }
+    // Index 6 = Hairstyle
+    if (allowedIndices.includes(6) && HAIRSTYLE_EQUIVALENTS.some(h => h.toLowerCase() === focusLower)) {
+      return true;
+    }
+  }
+
+  // Fallback: Check if focus matches any allowed index from translations
   for (const index of allowedIndices) {
-    if (subCategories[index] === focus) {
+    if (subCategories[index] && subCategories[index].toLowerCase() === focusLower) {
       return true;
     }
   }
