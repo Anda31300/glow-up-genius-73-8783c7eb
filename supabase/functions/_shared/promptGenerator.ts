@@ -2932,6 +2932,7 @@ function buildPuristBlend(
 ): SignatureBlendResult {
   // Build skin-specific corrections from Gemini's technical diagnosis
   const corrections: string[] = [];
+  const proTechniques: string[] = []; // 🔬 v6.1.0 - Conditional Pro Techniques
   const diagnosis = analysisData?.technical_diagnosis;
   const detectedSkinTone = analysisData?.detected_skin_tone;
   const detectedGender = analysisData?.detected_gender;
@@ -2943,17 +2944,60 @@ function buildPuristBlend(
     corrections.push('SKIN TONE LOCK: Maintain original skin color exactly - detect and preserve ethnic identity');
   }
 
-  // 🔬 TEXTURE CORRECTIONS based on diagnosis
+  // ==============================================
+  // 🔬 v6.1.0 CONDITIONAL PRO TECHNIQUES
+  // Frequency Separation + Deconvolution activated based on diagnosis
+  // ==============================================
+
+  // 📍 FREQUENCY SEPARATION - Activate if texture/noise issues detected
+  const needsFrequencySeparation =
+    diagnosis?.noise_level === 'moderate' ||
+    diagnosis?.noise_level === 'high' ||
+    (diagnosis?.corrections_needed || []).some((c: string) =>
+      c.toLowerCase().includes('skin') ||
+      c.toLowerCase().includes('texture') ||
+      c.toLowerCase().includes('blemish') ||
+      c.toLowerCase().includes('pore')
+    );
+
+  if (needsFrequencySeparation) {
+    proTechniques.push(`🔬 FREQUENCY SEPARATION (ACTIVATED - texture issues detected):
+    → Split image into HIGH FREQUENCY (texture, pores, fine detail) and LOW FREQUENCY (color, tone, shape)
+    → LOCK the high-frequency layer - preserve ALL micro-texture authentically
+    → Apply smoothing ONLY to low-frequency layer - reduces blemishes, evens tone
+    → Recombine layers - result: smooth skin appearance WITH preserved real texture
+    → Intensity: ${intensity === 'subtle' ? '15-25%' : intensity === 'balanced' ? '30-45%' : '50-65%'} opacity on low-freq blur
+    → CRITICAL: Pores, fine lines, skin grain MUST remain visible after processing`);
+  }
+
+  // 📍 DECONVOLUTION SHARPENING - Activate if sharpness issues detected
+  const needsDeconvolution =
+    diagnosis?.sharpness === 'soft' ||
+    diagnosis?.sharpness === 'blurry' ||
+    diagnosis?.sharpness === 'motion_blur' ||
+    diagnosis?.sharpness === 'out_of_focus';
+
+  if (needsDeconvolution) {
+    proTechniques.push(`🔬 DECONVOLUTION SHARPENING (ACTIVATED - softness detected):
+    → Apply Richardson-Lucy deconvolution algorithm to skin areas
+    → Estimate blur kernel from image analysis (motion vs optical blur)
+    → Recover lost high-frequency detail WITHOUT creating halos or artifacts
+    → Target: Restore pore definition, skin micro-relief, fine hair visibility
+    → Strength: ${intensity === 'subtle' ? '10-20%' : intensity === 'balanced' ? '25-40%' : '45-60%'}
+    → CRITICAL: Do NOT over-sharpen - goal is natural clarity, not hyper-sharpness`);
+  }
+
+  // 🔬 TEXTURE CORRECTIONS based on diagnosis (standard corrections)
   if (diagnosis) {
     if (diagnosis.sharpness === 'soft' || diagnosis.sharpness === 'blurry') {
-      corrections.push('TEXTURE RESTORATION: Gentle deconvolution sharpening on skin - restore clarity without creating plastic look');
+      corrections.push('TEXTURE RESTORATION: Restore skin clarity using deconvolution - reveal true texture hidden by blur');
       corrections.push('PORE DEFINITION: Recover natural pore visibility - skin must look real, not smoothed');
     } else if (diagnosis.sharpness === 'sharp') {
       corrections.push('TEXTURE PRESERVATION: Skin already sharp - maintain micro-texture, do NOT over-sharpen');
     }
 
-    if (diagnosis.noise_level === 'high') {
-      corrections.push('SKIN DENOISE: Reduce luminance noise while PRESERVING skin texture - do NOT smooth away pores');
+    if (diagnosis.noise_level === 'high' || diagnosis.noise_level === 'moderate') {
+      corrections.push('SKIN DENOISE via FREQUENCY SEPARATION: Target luminance noise while PRESERVING texture layer');
     }
 
     // Exposure affects skin appearance
@@ -2964,10 +3008,10 @@ function buildPuristBlend(
     }
   }
 
-  // Default skin corrections if no specific issues
-  if (corrections.length <= 1) {
-    corrections.push('SKIN POLISH: Professional frequency separation - smooth imperfections, KEEP texture');
-    corrections.push('PORE CLARITY: Natural pore definition visible - realistic, not airbrushed');
+  // Default skin corrections if no specific issues AND no pro techniques activated
+  if (corrections.length <= 1 && proTechniques.length === 0) {
+    corrections.push('SKIN POLISH: Light frequency separation pass - subtle smoothing, KEEP all texture');
+    corrections.push('PORE CLARITY: Enhance natural pore definition - realistic, not airbrushed');
   }
 
   // Gender-aware skin rendering
@@ -2989,6 +3033,11 @@ function buildPuristBlend(
   // Intensity modulation
   const intensityLayer = getIntensityModulation(intensity, 'skin');
 
+  // Build pro techniques section (only if activated)
+  const proTechniquesSection = proTechniques.length > 0
+    ? `\n\n🔬 PROFESSIONAL RETOUCHING TECHNIQUES (CONDITIONALLY ACTIVATED):\n${proTechniques.join('\n\n')}`
+    : '';
+
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
@@ -2996,6 +3045,7 @@ function buildPuristBlend(
 
 DOMINANT APPROACH: Zero artistic bias - pure skin texture preservation and correction.
 This variant prioritizes NATURAL SKIN APPEARANCE driven by AI analysis.
+${proTechniquesSection}
 
 🔍 GEMINI SKIN ANALYSIS RESULTS:
 ${corrections.map(c => `• ${c}`).join('\n')}
@@ -3019,7 +3069,7 @@ lifestyle contexts preserve natural character and warmth.
 ${intensityLayer}`,
     technicalDirectives: `SKIN FOCUS TECHNICAL STACK:
 • Texture: Frequency separation (high-freq texture LOCKED, low-freq smoothing only)
-• Sharpening: Skin-aware - enhance pores, NOT create halos
+• Sharpening: Deconvolution for blur recovery - skin-aware, no halos
 • Denoise: Preserve skin micro-structure - luminance only, keep color texture
 • Color: Skin tone accuracy priority - HSL protection on skin hues
 • Identity: Do NOT remove character markers (moles, freckles, fine lines)
@@ -3049,8 +3099,70 @@ function buildSculptorBlend(
 ): SignatureBlendResult {
   // Build light-specific corrections from Gemini's technical diagnosis
   const corrections: string[] = [];
+  const proTechniques: string[] = []; // 🔬 v6.1.0 - Conditional Pro Techniques
   const diagnosis = analysisData?.technical_diagnosis;
   const lightingConditions = analysisData?.lighting_conditions;
+
+  // ==============================================
+  // 🔬 v6.1.0 CONDITIONAL PRO TECHNIQUES
+  // Dodge & Burn + Zone System activated based on diagnosis
+  // ==============================================
+
+  // 📍 DODGE & BURN - Activate if lighting has issues (flat, harsh, backlit)
+  const needsDodgeBurn =
+    lightingConditions === 'flat' ||
+    lightingConditions === 'overcast' ||
+    lightingConditions === 'harsh_shadows' ||
+    lightingConditions === 'hard_light' ||
+    lightingConditions === 'backlit' ||
+    lightingConditions === 'contre-jour' ||
+    (diagnosis?.corrections_needed || []).some((c: string) =>
+      c.toLowerCase().includes('flat') ||
+      c.toLowerCase().includes('shadow') ||
+      c.toLowerCase().includes('dimension') ||
+      c.toLowerCase().includes('sculpt')
+    );
+
+  if (needsDodgeBurn) {
+    proTechniques.push(`🎨 DODGE & BURN (ACTIVATED - lighting sculpting needed):
+    → DODGE (lighten): Apply to natural highlight areas on face
+      • Forehead center, nose bridge, upper cheekbones, chin center, cupid's bow
+      • Intensity: ${intensity === 'subtle' ? '5-10%' : intensity === 'balanced' ? '10-18%' : '18-25%'} opacity
+    → BURN (darken): Apply to natural shadow areas to add depth
+      • Temples, under cheekbones, sides of nose, jawline contour, under lower lip
+      • Intensity: ${intensity === 'subtle' ? '3-8%' : intensity === 'balanced' ? '8-15%' : '15-22%'} opacity
+    → Use SOFT LIGHT blending mode for natural integration
+    → Follow facial BONE STRUCTURE - not arbitrary placement
+    → CRITICAL: Enhance existing light, do NOT create new light sources`);
+  }
+
+  // 📍 ZONE SYSTEM - Activate if exposure is mixed or dynamic range issues
+  const needsZoneSystem =
+    diagnosis?.exposure === 'mixed' ||
+    diagnosis?.exposure === 'high_contrast' ||
+    lightingConditions === 'backlit' ||
+    lightingConditions === 'low_light' ||
+    (diagnosis?.corrections_needed || []).some((c: string) =>
+      c.toLowerCase().includes('dynamic range') ||
+      c.toLowerCase().includes('hdr') ||
+      c.toLowerCase().includes('contrast')
+    );
+
+  if (needsZoneSystem) {
+    proTechniques.push(`📊 ZONE SYSTEM (ACTIVATED - exposure mapping needed):
+    → Apply Ansel Adams Zone System principles for tonal management
+    → Zone 0 (pure black) to Zone X (pure white) - 11 zones total
+    → FACE placement: Key tones on face should fall in Zones IV-VI
+      • Zone IV: Shadow side of face (detail visible)
+      • Zone V: Medium skin tone (18% gray reference)
+      • Zone VI: Highlight side of face (luminous, not blown)
+    → Compress dynamic range intelligently:
+      • Lift Zone I-III shadows to reveal detail
+      • Protect Zone VII-IX highlights from clipping
+    → Local adjustments: Different zone targets for face vs background
+    → Strength: ${intensity === 'subtle' ? 'Subtle compression' : intensity === 'balanced' ? 'Moderate range mapping' : 'Full zone optimization'}
+    → CRITICAL: Preserve natural tonal relationships - enhance, don't flatten`);
+  }
 
   // 💡 EXPOSURE CORRECTIONS (PRIORITY #1)
   if (diagnosis) {
@@ -3061,35 +3173,35 @@ function buildSculptorBlend(
       corrections.push('EXPOSURE FIX: Reduce exposure -0.3 to -0.7 EV - recover blown highlights');
       corrections.push('HIGHLIGHT RECOVERY: Restore detail in bright areas - skin, sky, reflections');
     } else if (diagnosis.exposure === 'mixed' || diagnosis.exposure === 'high_contrast') {
-      corrections.push('HDR BALANCE: Compress dynamic range naturally - lift shadows AND recover highlights');
-      corrections.push('LOCAL EXPOSURE: Zone-based correction - different exposure for face vs background');
+      corrections.push('HDR BALANCE: Zone System compression - lift shadows AND recover highlights naturally');
+      corrections.push('LOCAL EXPOSURE: Zone-based correction - different exposure targets for face vs background');
     } else {
-      corrections.push('EXPOSURE FINE-TUNE: Minor exposure optimization - perfect histogram distribution');
+      corrections.push('EXPOSURE FINE-TUNE: Minor exposure optimization via zone mapping - perfect histogram');
     }
   }
 
   // 🌅 LIGHTING CONDITION CORRECTIONS
   if (lightingConditions) {
     if (lightingConditions === 'backlit' || lightingConditions === 'contre-jour') {
-      corrections.push('BACKLIGHT FIX: Fill shadow on face - simulate reflector or fill flash');
-      corrections.push('SILHOUETTE RECOVERY: Reveal subject detail while preserving rim light effect');
+      corrections.push('BACKLIGHT FIX: Dodge & Burn to fill shadow on face - preserve rim light effect');
+      corrections.push('SILHOUETTE RECOVERY: Zone System lift on Zones I-III - reveal subject detail');
     } else if (lightingConditions === 'harsh_shadows' || lightingConditions === 'hard_light') {
-      corrections.push('SHADOW SOFTENING: Reduce harsh shadow edges - simulate diffused light');
-      corrections.push('CONTRAST BALANCE: Reduce shadow-to-highlight ratio for pleasing look');
+      corrections.push('SHADOW SOFTENING: Dodge shadow edges - simulate diffused light');
+      corrections.push('CONTRAST BALANCE: Burn highlights slightly - reduce harsh shadow-to-highlight ratio');
     } else if (lightingConditions === 'low_light' || lightingConditions === 'dim') {
-      corrections.push('LOW LIGHT LIFT: Careful exposure increase - balance brightness vs noise');
-      corrections.push('SHADOW DETAIL: Reveal detail in dark areas without introducing noise');
+      corrections.push('LOW LIGHT LIFT: Zone System expansion - lift midtones while protecting black point');
+      corrections.push('SHADOW DETAIL: Careful dodge in shadow areas - balance brightness vs noise');
     } else if (lightingConditions === 'flat' || lightingConditions === 'overcast') {
-      corrections.push('FLAT LIGHT ENHANCEMENT: Add subtle contrast - create depth without dramatic shadows');
-      corrections.push('MICRO-CONTRAST: Enhance local contrast for dimension - not global contrast');
+      corrections.push('FLAT LIGHT SCULPTING: Dodge & Burn to create facial dimension artificially');
+      corrections.push('MICRO-CONTRAST: Enhance local contrast for depth - dodge highlights, burn shadows');
     }
   }
 
-  // Default light corrections if no specific issues
-  if (corrections.length === 0) {
+  // Default light corrections if no specific issues AND no pro techniques
+  if (corrections.length === 0 && proTechniques.length === 0) {
     corrections.push('LIGHT OPTIMIZATION: Professional exposure balancing - optimal histogram');
-    corrections.push('DYNAMIC RANGE: Full tonal range utilization - no clipping, no flat areas');
-    corrections.push('NATURAL LIGHTING: Enhance existing light quality - do NOT impose studio look');
+    corrections.push('DYNAMIC RANGE: Zone System check - ensure full tonal utilization');
+    corrections.push('NATURAL LIGHTING: Light dodge & burn pass - subtle facial dimension enhancement');
   }
 
   // 🧠 GEMINI SPECIFIC DIRECTIVES (same as V4 - important for intelligence)
@@ -3106,6 +3218,11 @@ function buildSculptorBlend(
   // Intensity modulation
   const intensityLayer = getIntensityModulation(intensity, 'light');
 
+  // Build pro techniques section (only if activated)
+  const proTechniquesSection = proTechniques.length > 0
+    ? `\n\n🔬 PROFESSIONAL LIGHTING TECHNIQUES (CONDITIONALLY ACTIVATED):\n${proTechniques.join('\n\n')}`
+    : '';
+
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
@@ -3113,6 +3230,7 @@ function buildSculptorBlend(
 
 DOMINANT APPROACH: Zero artistic bias - pure exposure and lighting correction.
 This variant prioritizes OPTIMAL LIGHT BALANCE driven by AI analysis.
+${proTechniquesSection}
 
 🔍 GEMINI LIGHTING ANALYSIS RESULTS:
 ${corrections.map(c => `• ${c}`).join('\n')}
@@ -3135,12 +3253,12 @@ lifestyle contexts preserve natural ambient mood and warmth.
 
 ${intensityLayer}`,
     technicalDirectives: `LIGHT BALANCE TECHNICAL STACK:
-• Exposure: Histogram-guided correction (no clipping either end)
-• Shadows: Intelligent lift (preserve black point, open midtones)
-• Highlights: Roll-off recovery (film-like highlight handling)
-• Contrast: Natural curve (NOT S-curve unless needed)
-• Local: Luminosity masking for targeted corrections
-• Style: NONE - this is exposure correction, not dramatic lighting
+• Exposure: Zone System mapping (Zones IV-VI for face)
+• Shadows: Dodge to lift (preserve black point, open midtones)
+• Highlights: Burn roll-off recovery (film-like highlight handling)
+• Sculpting: Dodge & Burn for facial dimension (follow bone structure)
+• Local: Luminosity masking for zone-targeted corrections
+• Style: NONE - this is lighting correction, not dramatic relighting
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
@@ -3165,25 +3283,130 @@ function buildEditorialBlend(
 ): SignatureBlendResult {
   // Build color-specific corrections from Gemini's technical diagnosis
   const corrections: string[] = [];
+  const proTechniques: string[] = []; // 🔬 v6.1.0 - Conditional Pro Techniques
   const diagnosis = analysisData?.technical_diagnosis;
   const detectedSkinTone = analysisData?.detected_skin_tone;
+  const lightingConditions = analysisData?.lighting_conditions;
+
+  // ==============================================
+  // 🔬 v6.1.0 CONDITIONAL PRO TECHNIQUES
+  // 3-Way Color Wheels + Split Toning activated based on diagnosis
+  // ==============================================
+
+  // 📍 3-WAY COLOR WHEELS - Activate if white balance has issues
+  const needsColorWheels =
+    diagnosis?.white_balance === 'warm' ||
+    diagnosis?.white_balance === 'cool' ||
+    diagnosis?.white_balance === 'yellow' ||
+    diagnosis?.white_balance === 'blue' ||
+    diagnosis?.white_balance === 'green' ||
+    diagnosis?.white_balance === 'fluorescent' ||
+    diagnosis?.white_balance === 'mixed_lighting' ||
+    (diagnosis?.corrections_needed || []).some((c: string) =>
+      c.toLowerCase().includes('color') ||
+      c.toLowerCase().includes('cast') ||
+      c.toLowerCase().includes('tint') ||
+      c.toLowerCase().includes('white balance')
+    );
+
+  if (needsColorWheels) {
+    // Determine correction direction based on diagnosis
+    const castType = diagnosis?.white_balance || 'mixed';
+    let shadowCorrection = '';
+    let midtoneCorrection = '';
+    let highlightCorrection = '';
+
+    if (castType === 'warm' || castType === 'yellow') {
+      shadowCorrection = 'Add subtle blue (-10 to -20 on orange axis)';
+      midtoneCorrection = 'Shift toward cyan-blue to neutralize warmth';
+      highlightCorrection = 'Cool highlights slightly to remove yellow cast';
+    } else if (castType === 'cool' || castType === 'blue') {
+      shadowCorrection = 'Add subtle warmth (+10 to +20 on orange axis)';
+      midtoneCorrection = 'Shift toward warm to neutralize cold';
+      highlightCorrection = 'Warm highlights slightly to add life';
+    } else if (castType === 'green' || castType === 'fluorescent') {
+      shadowCorrection = 'Add magenta to shadows to counter green';
+      midtoneCorrection = 'Push midtones toward magenta-red axis';
+      highlightCorrection = 'Pink-ify highlights to remove sickly green';
+    } else {
+      shadowCorrection = 'Neutralize per shadow color cast analysis';
+      midtoneCorrection = 'Target skin-safe neutral for midtones';
+      highlightCorrection = 'Clean whites without color contamination';
+    }
+
+    proTechniques.push(`🎨 3-WAY COLOR WHEELS (ACTIVATED - color cast correction needed):
+    → Professional colorist technique for precise color control by tonal range
+
+    SHADOWS WHEEL (darkest 30% of image):
+    • ${shadowCorrection}
+    • Intensity: ${intensity === 'subtle' ? '5-10%' : intensity === 'balanced' ? '10-20%' : '20-30%'}
+    • Target: Clean, neutral blacks without color contamination
+
+    MIDTONES WHEEL (middle 40% of image - includes skin):
+    • ${midtoneCorrection}
+    • Intensity: ${intensity === 'subtle' ? '3-8%' : intensity === 'balanced' ? '8-15%' : '15-22%'}
+    • CRITICAL: Skin tones live here - corrections must preserve ethnic identity
+
+    HIGHLIGHTS WHEEL (brightest 30% of image):
+    • ${highlightCorrection}
+    • Intensity: ${intensity === 'subtle' ? '5-12%' : intensity === 'balanced' ? '12-20%' : '20-28%'}
+    • Target: Clean whites, luminous without color pollution
+
+    CRITICAL: Apply corrections with SKIN PROTECTION - lock skin hue range before global shifts`);
+  }
+
+  // 📍 SPLIT TONING - Activate if image needs atmosphere/mood enhancement (after WB is corrected)
+  const needsSplitToning =
+    lightingConditions === 'golden_hour' ||
+    lightingConditions === 'blue_hour' ||
+    lightingConditions === 'tungsten' ||
+    lightingConditions === 'mixed_lighting' ||
+    (diagnosis?.corrections_needed || []).some((c: string) =>
+      c.toLowerCase().includes('atmosphere') ||
+      c.toLowerCase().includes('mood') ||
+      c.toLowerCase().includes('tone') ||
+      c.toLowerCase().includes('harmony')
+    );
+
+  if (needsSplitToning) {
+    proTechniques.push(`🌈 SPLIT TONING (ACTIVATED - color harmony enhancement):
+    → Cinematic technique to add complementary color tones to shadows and highlights
+    → Applied AFTER white balance correction for creative polish
+
+    SHADOW TONING:
+    • Add subtle complementary color to dark areas
+    • Suggested: Deep blue, teal, or cool purple (depending on scene)
+    • Intensity: ${intensity === 'subtle' ? '3-6%' : intensity === 'balanced' ? '6-12%' : '12-18%'}
+
+    HIGHLIGHT TONING:
+    • Add warm complementary to bright areas
+    • Suggested: Golden, peach, or warm cream (depending on scene)
+    • Intensity: ${intensity === 'subtle' ? '4-8%' : intensity === 'balanced' ? '8-15%' : '15-20%'}
+
+    BALANCE CONTROL:
+    • Favor highlights for portraits (warm glow on face)
+    • Balance: ${intensity === 'subtle' ? '55/45 highlights' : intensity === 'balanced' ? '60/40 highlights' : '65/35 highlights'}
+
+    CRITICAL: Split toning is POLISH, not correction - apply only after neutral WB achieved
+    SKIN SAFETY: Exclude skin tones from shadow toning to prevent unhealthy appearance`);
+  }
 
   // 🎨 WHITE BALANCE CORRECTIONS (PRIORITY #1)
   if (diagnosis) {
     if (diagnosis.white_balance === 'warm' || diagnosis.white_balance === 'yellow') {
-      corrections.push('WHITE BALANCE FIX: Correct warm/yellow cast - shift toward neutral (-500K to -1000K)');
-      corrections.push('COLOR NEUTRALIZATION: Remove orange tint from skin - restore natural skin hue');
+      corrections.push('WHITE BALANCE FIX: 3-Way Color Wheels correction - shift shadows/mids/highs toward neutral');
+      corrections.push('COLOR NEUTRALIZATION: Remove orange tint from skin using midtone wheel - restore natural hue');
     } else if (diagnosis.white_balance === 'cool' || diagnosis.white_balance === 'blue') {
-      corrections.push('WHITE BALANCE FIX: Correct cool/blue cast - shift toward neutral (+500K to +800K)');
-      corrections.push('SKIN WARMTH: Add subtle warmth to skin tones - avoid cold/pale appearance');
+      corrections.push('WHITE BALANCE FIX: 3-Way Color Wheels correction - warm up all three tonal ranges');
+      corrections.push('SKIN WARMTH: Midtone wheel toward orange/warm - restore healthy skin appearance');
     } else if (diagnosis.white_balance === 'green' || diagnosis.white_balance === 'fluorescent') {
-      corrections.push('WHITE BALANCE FIX: Correct green/magenta cast - add magenta to neutralize fluorescent');
-      corrections.push('SKIN CORRECTION: Remove sickly green tint from skin - restore healthy hue');
+      corrections.push('WHITE BALANCE FIX: 3-Way Color Wheels magenta push - neutralize fluorescent green');
+      corrections.push('SKIN CORRECTION: Heavy magenta in midtones - remove sickly tint from skin');
     } else if (diagnosis.white_balance === 'mixed_lighting') {
-      corrections.push('MIXED LIGHT FIX: Selective WB correction - neutralize different light sources');
-      corrections.push('FACE PRIORITY: Correct face color first - background can retain some color variance');
+      corrections.push('MIXED LIGHT FIX: Selective Color Wheels per zone - different corrections for different sources');
+      corrections.push('FACE PRIORITY: Correct face midtones first - background can retain ambient color variance');
     } else {
-      corrections.push('COLOR FINE-TUNE: Minor white balance optimization - perfect neutral reference');
+      corrections.push('COLOR FINE-TUNE: Minor 3-Way adjustment - perfect neutral whites across tonal range');
     }
   }
 
@@ -3191,25 +3414,25 @@ function buildEditorialBlend(
   if (diagnosis) {
     if (diagnosis.saturation === 'oversaturated') {
       corrections.push('SATURATION FIX: Reduce overall saturation - more natural, less punchy');
-      corrections.push('SKIN SATURATION: Reduce red/orange in skin - avoid sunburnt appearance');
+      corrections.push('SKIN SATURATION: Reduce red/orange in skin via HSL - avoid sunburnt appearance');
     } else if (diagnosis.saturation === 'undersaturated' || diagnosis.saturation === 'flat') {
-      corrections.push('VIBRANCE BOOST: Gentle saturation increase - bring life to colors naturally');
-      corrections.push('SELECTIVE SATURATION: Boost weak colors, protect already-saturated areas');
+      corrections.push('VIBRANCE BOOST: Gentle saturation increase via Split Toning warmth - bring life to colors');
+      corrections.push('SELECTIVE SATURATION: Boost weak colors, protect already-saturated skin areas');
     }
   }
 
   // 🧬 SKIN TONE COLOR ACCURACY
   if (detectedSkinTone) {
-    corrections.push(`SKIN COLOR LOCK: Preserve "${detectedSkinTone}" skin accurately - color correction must NOT shift ethnicity`);
+    corrections.push(`SKIN COLOR LOCK: Preserve "${detectedSkinTone}" skin accurately - Color Wheels must exclude skin hue range`);
   } else {
-    corrections.push('SKIN COLOR PROTECTION: Maintain original skin color during WB correction - sacred');
+    corrections.push('SKIN COLOR PROTECTION: HSL lock on skin hues during Color Wheel adjustments - sacred');
   }
 
-  // Default color corrections if no specific issues
-  if (corrections.length <= 1) {
-    corrections.push('COLOR OPTIMIZATION: Professional color accuracy - true-to-life rendering');
+  // Default color corrections if no specific issues AND no pro techniques
+  if (corrections.length <= 1 && proTechniques.length === 0) {
+    corrections.push('COLOR OPTIMIZATION: Light 3-Way Color Wheels pass - subtle neutral polish');
     corrections.push('NEUTRAL REFERENCE: Whites should be white, blacks should be black');
-    corrections.push('NATURAL SATURATION: Vibrant but realistic - not punchy or muted');
+    corrections.push('NATURAL SATURATION: Gentle Split Toning for color harmony - vibrant but realistic');
   }
 
   // 🧠 GEMINI SPECIFIC DIRECTIVES (same as V4 - important for intelligence)
@@ -3226,6 +3449,11 @@ function buildEditorialBlend(
   // Intensity modulation
   const intensityLayer = getIntensityModulation(intensity, 'color');
 
+  // Build pro techniques section (only if activated)
+  const proTechniquesSection = proTechniques.length > 0
+    ? `\n\n🔬 PROFESSIONAL COLOR TECHNIQUES (CONDITIONALLY ACTIVATED):\n${proTechniques.join('\n\n')}`
+    : '';
+
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
@@ -3233,41 +3461,41 @@ function buildEditorialBlend(
 
 DOMINANT APPROACH: Zero artistic bias - pure color accuracy and white balance correction.
 This variant prioritizes TRUE-TO-LIFE COLOR driven by AI analysis.
+${proTechniquesSection}
 
 🔍 GEMINI COLOR ANALYSIS RESULTS:
 ${corrections.map(c => `• ${c}`).join('\n')}
 
 ⚖️ COLOR CORRECTION PRIORITY ORDER:
-1. White balance correction FIRST (neutral color temperature)
-2. Color cast removal SECOND (eliminate unwanted tints)
+1. White balance correction FIRST (3-Way Color Wheels for precision)
+2. Color cast removal SECOND (tonal-range specific corrections)
 3. Skin tone protection THIRD (ethnic identity = sacred)
-4. Natural saturation LAST (vibrant but realistic)
+4. Color harmony LAST (Split Toning polish if appropriate)
 
 🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
 Color corrections applied contextually - professional contexts get neutral accurate colors,
-lifestyle contexts allow subtle warmth while maintaining accuracy.
+lifestyle contexts allow subtle warmth via Split Toning while maintaining accuracy.
 
 🛡️ COLOR ACCURACY PRINCIPLES:
-• Neutral white reference = TARGET (whites should be white)
-• Color casts = REMOVED (no yellow, blue, green, magenta tints)
-• Skin tones = PROTECTED (correction must not shift ethnicity)
-• Natural saturation = GOAL (not punchy filters, not muted)
+• Neutral white reference = TARGET (whites should be white in all zones)
+• Color casts = REMOVED via 3-Way Wheels (zone-specific correction)
+• Skin tones = PROTECTED (HSL lock during global adjustments)
+• Color harmony = POLISH via Split Toning (only after neutral achieved)
 
 ${intensityLayer}`,
     technicalDirectives: `COLOR ACCURACY TECHNICAL STACK:
-• White Balance: Correct to neutral daylight (5500K-6000K reference)
-• Color Cast: Global correction using gray point / white point
+• White Balance: 3-Way Color Wheels (shadows, mids, highlights separate control)
+• Color Cast: Zone-specific correction using tonal wheels
 • Saturation: Vibrance (protects skin) over saturation (affects all)
-• HSL: Targeted hue correction if specific colors are off
-• Skin: HSL protection - skin hues locked during global adjustments
-• Style: NONE - this is color correction, not color grading
+• HSL: Skin hue protection during global adjustments
+• Polish: Split Toning for shadow/highlight color harmony
+• Style: NONE - this is color correction, not artistic color grading
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
-      'color grading', 'cinematic color', 'teal and orange', 'split toning',
-      'vintage look', 'film emulation', 'color filter', 'instagram filter',
-      'oversaturated', 'desaturated', 'color cast', 'unnatural colors',
-      'changed skin tone', 'whitewashed', 'orange skin'
+      'heavy color grading', 'extreme teal and orange', 'vintage filter',
+      'instagram filter', 'oversaturated', 'desaturated', 'color cast',
+      'unnatural colors', 'changed skin tone', 'whitewashed', 'orange skin'
     ]
   };
 }

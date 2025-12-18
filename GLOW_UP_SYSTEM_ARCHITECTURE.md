@@ -1,9 +1,113 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.0.0 - 4×CORRECTOR ARCHITECTURE
+**Version**: Golden Master v6.1.0 - CONDITIONAL PRO TECHNIQUES
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 GOLDEN MASTER v6.1.0 - CONDITIONAL PRO TECHNIQUES (Visual Differentiation)
+
+### Objectif: Résoudre la similarité visuelle entre V1-V3
+
+**Problème résolu**: Après v6.0.0, les variantes V1-V3 produisaient des résultats trop similaires car les techniques pro (Frequency Separation, Dodge & Burn, Color Wheels) avaient été SUPPRIMÉES au lieu d'être rendues CONDITIONNELLES.
+
+**Observation clé**: Les techniques pro donnent des résultats visuellement différents, mais ne doivent s'activer QUE si Gemini détecte les problèmes correspondants.
+
+**Solution v6.1.0**: Techniques Pro CONDITIONNELLES - activées uniquement si `technical_diagnosis` de Gemini indique le besoin.
+
+### Architecture des Techniques Pro Conditionnelles
+
+| Variante | Technique Pro #1 | Condition d'Activation | Technique Pro #2 | Condition d'Activation |
+|----------|-----------------|----------------------|-----------------|----------------------|
+| **V1** | Frequency Separation | `noise_level = moderate/high` OU corrections_needed contient "skin/texture" | Deconvolution | `sharpness = soft/blurry/motion_blur` |
+| **V2** | Dodge & Burn | `lighting_conditions = flat/harsh/backlit` | Zone System | `exposure = mixed/high_contrast` |
+| **V3** | 3-Way Color Wheels | `white_balance ≠ neutral` (warm/cool/green/mixed) | Split Toning | `lighting_conditions = golden_hour/blue_hour` |
+
+### Principe Clé: Activation Conditionnelle
+
+```
+SI Gemini détecte issue → PRO TECHNIQUE ACTIVÉE (avec instructions détaillées)
+SINON → Correction standard (pas de technique lourde inutile)
+```
+
+Exemple pour V1 (Skin Focus):
+```typescript
+// Frequency Separation s'active SI:
+const needsFrequencySeparation =
+  diagnosis?.noise_level === 'moderate' ||
+  diagnosis?.noise_level === 'high' ||
+  corrections_needed.some(c => c.includes('skin') || c.includes('texture'));
+
+// Deconvolution s'active SI:
+const needsDeconvolution =
+  diagnosis?.sharpness === 'soft' ||
+  diagnosis?.sharpness === 'blurry' ||
+  diagnosis?.sharpness === 'motion_blur';
+```
+
+### Détail des Techniques Pro par Variante
+
+#### V1 - Skin Focus (Frequency Separation + Deconvolution)
+
+**Frequency Separation** (si activé):
+- Split image en HIGH FREQ (texture, pores) + LOW FREQ (couleur, forme)
+- LOCK high-freq → préserve toute la micro-texture
+- Smoothing UNIQUEMENT sur low-freq → réduit imperfections
+- Intensité modulée: Subtle=15-25%, Balanced=30-45%, Intense=50-65%
+
+**Deconvolution Sharpening** (si activé):
+- Algorithme Richardson-Lucy pour récupérer le flou
+- Estimation du kernel de flou (motion vs optical)
+- Restaure définition des pores sans halos
+- Intensité modulée: Subtle=10-20%, Balanced=25-40%, Intense=45-60%
+
+#### V2 - Light Balance (Dodge & Burn + Zone System)
+
+**Dodge & Burn** (si activé):
+- DODGE: Forehead center, nose bridge, upper cheekbones, chin, cupid's bow
+- BURN: Temples, under cheekbones, sides of nose, jawline contour
+- Blending mode: SOFT LIGHT pour intégration naturelle
+- Suit la structure osseuse faciale
+- Intensité modulée: Subtle=5-10%, Balanced=10-18%, Intense=18-25%
+
+**Zone System** (si activé):
+- Principes Ansel Adams: 11 zones de Zone 0 (noir) à Zone X (blanc)
+- Face placement: Zones IV-VI (ombres détaillées → highlights lumineux)
+- Compression dynamique intelligente
+- Différentes cibles pour face vs background
+
+#### V3 - Color Accuracy (3-Way Color Wheels + Split Toning)
+
+**3-Way Color Wheels** (si activé):
+- Shadows Wheel: Correction des tons sombres (30% image)
+- Midtones Wheel: Correction des tons moyens (40% - inclut la peau)
+- Highlights Wheel: Correction des tons clairs (30% image)
+- Direction calculée selon le cast détecté (warm→cool, cool→warm, green→magenta)
+- CRITICAL: Protection des skin tones pendant les ajustements
+
+**Split Toning** (si activé):
+- Shadow Toning: Couleur complémentaire dans les ombres (bleu/teal/purple)
+- Highlight Toning: Couleur chaude dans les highlights (golden/peach)
+- Balance favorise highlights pour portraits (glow sur le visage)
+- Appliqué APRÈS correction WB (polish, pas correction)
+
+### Impact Attendu sur la Différenciation Visuelle
+
+| Photo Type | V1 Résultat | V2 Résultat | V3 Résultat |
+|------------|-------------|-------------|-------------|
+| Selfie bruité + flou | Frequency Sep + Deconv = Peau claire, texture préservée | Léger D&B si flat | Color Wheels si cast |
+| Portrait contre-jour | Léger si skin issues | D&B + Zone System = Face révélée, rim light préservé | Split Toning si ambiance |
+| Photo tungsten (orange) | Freq Sep si bruit | D&B si shadows dures | 3-Way Wheels = Neutralisation cast, peau corrigée |
+
+### Fichiers Modifiés
+
+| Fichier | Changements |
+|---------|-------------|
+| `_shared/promptGenerator.ts` | `buildPuristBlend()` - ajout Frequency Separation + Deconvolution conditionnels |
+| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - ajout Dodge & Burn + Zone System conditionnels |
+| `_shared/promptGenerator.ts` | `buildEditorialBlend()` - ajout 3-Way Color Wheels + Split Toning conditionnels |
 
 ---
 
