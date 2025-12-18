@@ -230,22 +230,35 @@ export function generateFramingPrompt(params: FramingPromptParams): string {
   let enrichedPrompt = baseInstruction;
 
   // 🎨 CATEGORY-SPECIFIC ENRICHMENTS
+  // 🛡️ v5.9.9 GROUP SAFETY: Detect group/couple for pose protection
+  const isGroupCategory = category === 'Couple/Group';
+
   if (category === 'Selfie/Portrait' || category === 'Couple/Group') {
     if (framingType === 'full-body') {
+      // 🛡️ GROUP POSE SAFETY: NEVER change poses in groups (risk of fused limbs/extra arms)
+      const poseInstruction = isGroupCategory
+        ? 'STRICTLY PRESERVED - PRESERVE original relative positions EXACTLY. Do NOT change interaction poses or body positions to prevent anatomical errors (fused limbs, extra arms). Only lighting/color/atmosphere changes allowed.'
+        : (intensityMode === 'intense' ? 'VERY DIFFERENT - dynamic, confident, magazine-worthy pose with dramatic viewing angle changes' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT - optimized natural pose with subtle angle refinements' : 'STRICTLY PRESERVED - NO pose or angle changes allowed, maintain exact original position');
+
       enrichedPrompt += `\n\n🎯 PORTRAIT FULL BODY SPECIFICS:
 - Maintain facial features and identity recognition
-- ${renderMode === 'creative' && intensityMode === 'intense' ? 'IMAGINE missing body parts with REALISTIC anatomy and natural proportions' : 'Work carefully with existing body elements'}
-- Pose & Angle: ${intensityMode === 'intense' ? 'VERY DIFFERENT - dynamic, confident, magazine-worthy pose with dramatic viewing angle changes' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT - optimized natural pose with subtle angle refinements' : 'STRICTLY PRESERVED - NO pose or angle changes allowed, maintain exact original position'}
+- ${renderMode === 'creative' && intensityMode === 'intense' && !isGroupCategory ? 'IMAGINE missing body parts with REALISTIC anatomy and natural proportions' : 'Work carefully with existing body elements'}
+- Pose & Angle: ${poseInstruction}${isGroupCategory ? '\n- 👥 GROUP SAFETY LOCK: All subjects must maintain their original spatial relationships' : ''}
 - ${imageContext.setting === 'outdoor' ? `Outdoor ${imageContext.lighting} lighting environment` : 'Indoor/studio setting'}`;
     } else if (framingType === 'face-only') {
       enrichedPrompt += `\n\n🎯 FACIAL PORTRAIT SPECIFICS:
 - Preserve ALL facial features authentically
-- ${renderMode === 'creative' ? (intensityMode === 'intense' ? 'VERY DIFFERENT viewing angles and dramatic portrait lighting allowed' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT subtle angle refinements with professional lighting' : 'STRICTLY PRESERVE original angle - only lighting/color may change') : 'Natural, authentic facial presentation'}
+- ${renderMode === 'creative' ? (intensityMode === 'intense' && !isGroupCategory ? 'VERY DIFFERENT viewing angles and dramatic portrait lighting allowed' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT subtle angle refinements with professional lighting' : 'STRICTLY PRESERVE original angle - only lighting/color may change') : 'Natural, authentic facial presentation'}${isGroupCategory ? '\n- 👥 GROUP SAFETY: Preserve all faces in their original relative positions' : ''}
 - Skin texture: natural and realistic (${intensityMode === 'intense' ? 'professional retouching but preserve texture' : 'minimal to no retouching'})`;
     } else if (framingType === 'upper-body') {
+      // 🛡️ GROUP POSE SAFETY for upper-body too
+      const upperBodyPoseInstruction = isGroupCategory
+        ? 'STRICTLY PRESERVE original pose and relative positions - prevent anatomical fusion'
+        : (intensityMode === 'intense' ? 'Confident, powerful upper body composition with dramatic pose/angle changes. Imagine lower torso naturally if needed.' : intensityMode === 'balanced' ? 'Natural upper body framing with subtle pose optimization' : 'STRICTLY PRESERVE original pose and angle - natural upper body framing');
+
       enrichedPrompt += `\n\n🎯 UPPER BODY PORTRAIT SPECIFICS:
 - Show head, shoulders, and torso clearly
-- ${renderMode === 'creative' ? (intensityMode === 'intense' ? 'Confident, powerful upper body composition with dramatic pose/angle changes. Imagine lower torso naturally if needed.' : intensityMode === 'balanced' ? 'Natural upper body framing with subtle pose optimization' : 'STRICTLY PRESERVE original pose and angle - natural upper body framing') : 'Natural upper body framing'}`;
+- ${renderMode === 'creative' ? upperBodyPoseInstruction : 'Natural upper body framing'}${isGroupCategory ? '\n- 👥 GROUP SAFETY LOCK: Maintain original shoulder/arm positions to prevent limb fusion' : ''}`;
     }
   }
 

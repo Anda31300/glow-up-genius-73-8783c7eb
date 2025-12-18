@@ -1323,16 +1323,29 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 console.log(`[Variant ${variantIndex}] 🎯 Framing emphasis added for ${framingType}`);
               }
 
-              // E. 🎯 v2.5.3 DYNAMIC 50/50 BACKGROUND RULE (Faithful + full-image only)
-              // Instead of writing "variants 1-2 preserve, 3-4 replace" in prompt,
-              // inject SPECIFIC instruction based on variantIndex
+              // E. 🎯 v5.9.9 DYNAMIC 50/50 BACKGROUND RULE (Faithful + full-image focus only)
+              // Rule: Variants 0-1 preserve background, Variants 2-3 can replace it
+              // This gives users variety: 2 "safe" options + 2 "exploratory" options
+              const subCategoryLower = (subCategory || '').toLowerCase();
               const isFullImageFocus = !framingType || framingType === 'full-image' || framingType === 'none';
-              const isImageEntiereFocus = subCategory?.toLowerCase().includes('image') ||
-                                          subCategory?.toLowerCase().includes('complète') ||
-                                          subCategory?.toLowerCase().includes('complete') ||
-                                          subCategory?.toLowerCase().includes('entière');
+              const isImageEntiereFocus = subCategoryLower.includes('image') ||
+                                          subCategoryLower.includes('complète') ||
+                                          subCategoryLower.includes('complete') ||
+                                          subCategoryLower.includes('entière') ||
+                                          subCategoryLower.includes('whole') ||
+                                          subCategoryLower.includes('full');
 
-              if (currentRenderMode === 'faithful' && isFullImageFocus && isImageEntiereFocus) {
+              // 🎯 v5.9.9: Explicit condition for 50/50 rule activation
+              const should5050Apply = currentRenderMode === 'faithful' && isFullImageFocus && isImageEntiereFocus;
+
+              if (variantIndex === 0 && should5050Apply) {
+                // Log once at start of loop
+                console.log(`[50/50 RULE] ✅ ACTIVATED for this batch:`);
+                console.log(`[50/50 RULE]   - Mode: ${currentRenderMode}, Focus: ${subCategory}, Framing: ${framingType}`);
+                console.log(`[50/50 RULE]   - Variants 1-2: PRESERVE background | Variants 3-4: REPLACE background`);
+              }
+
+              if (should5050Apply) {
                 let backgroundDirective = '';
 
                 if (variantIndex < 2) {
