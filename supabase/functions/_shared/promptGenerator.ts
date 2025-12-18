@@ -3099,143 +3099,134 @@ function buildSculptorBlend(
 ): SignatureBlendResult {
   // Build light-specific corrections from Gemini's technical diagnosis
   const corrections: string[] = [];
-  const proTechniques: string[] = []; // 🔬 v6.2.0 - Luminosity Masking (Anti-Halo)
+  const proTechniques: string[] = []; // 🔬 v6.3.0 - Fill Light Simulation
   const diagnosis = analysisData?.technical_diagnosis;
   const lightingConditions = analysisData?.lighting_conditions;
 
   // ==============================================
-  // 🔬 v6.2.0 LUMINOSITY MASKING (Anti-Halo Fix)
-  // Replaces Dodge & Burn to prevent edge glow artifacts
-  // Key principle: Target TONAL VALUES, not SPATIAL ZONES
+  // 🔬 v6.3.0 FILL LIGHT SIMULATION (Visual Differentiation)
+  // Simulates professional studio lighting: reflector + fill flash
+  // Key principle: ADD LIGHT TO SHADOWS, not adjust all pixels
+  // This creates VISUALLY DISTINCT results from V1 (texture) and V3 (color)
   // ==============================================
 
-  // 📍 LUMINOSITY MASKING - Activate if lighting needs correction
-  const needsLuminosityMasking =
-    lightingConditions === 'flat' ||
-    lightingConditions === 'overcast' ||
+  // 📍 FILL LIGHT SIMULATION - Always active for V2 (this IS the V2 signature)
+  const fillIntensity = intensity === 'subtle' ? '15-25%' : intensity === 'balanced' ? '30-45%' : '50-65%';
+
+  proTechniques.push(`💡 FILL LIGHT SIMULATION (V2 SIGNATURE TECHNIQUE):
+
+    🎯 CONCEPT: Simulate professional studio lighting setup
+    As if a REFLECTOR or FILL FLASH was added to the scene.
+    This ADDS LIGHT to shadow areas - it does NOT adjust highlights.
+
+    → FACIAL SHADOW ZONES TO FILL:
+      • Under-eye shadows: Add soft fill (as if reflector below face)
+      • Nose shadow: Soften the shadow cast by nose
+      • Under-chin shadow: Lift neck shadow area
+      • Cheek hollows: Gentle fill to reduce harsh contrast
+      • Temple shadows: Subtle lift if too dark
+      • Strength: ${fillIntensity}
+
+    → FILL LIGHT PROPERTIES:
+      • Color temperature: MATCH existing light (no color cast)
+      • Softness: Very soft, diffused (like large softbox)
+      • Direction: From BELOW/FRONT (like reflector held at chest level)
+      • Falloff: Natural gradient (not flat fill)
+
+    → WHAT TO PRESERVE (DO NOT TOUCH):
+      • Highlights on forehead, nose bridge, cheekbones = KEEP AS-IS
+      • Original light direction = SACRED (fill supplements, doesn't replace)
+      • Catchlights in eyes = MAINTAIN original reflections
+      • Hair highlights = UNTOUCHED
+
+    → RESULT TARGET:
+      • Face looks "lifted" and "professionally lit"
+      • Shadows are visible but softer (not eliminated)
+      • Overall image feels like studio portrait
+      • Natural, not HDR or overprocessed`);
+
+  // 📍 REFLECTOR SIMULATION - For harsh lighting conditions
+  const needsReflector =
     lightingConditions === 'harsh_shadows' ||
     lightingConditions === 'hard_light' ||
+    lightingConditions === 'direct_sunlight' ||
+    lightingConditions === 'overhead_light' ||
+    (diagnosis?.corrections_needed || []).some((c: string) =>
+      c.toLowerCase().includes('harsh') ||
+      c.toLowerCase().includes('shadow') ||
+      c.toLowerCase().includes('contrast')
+    );
+
+  if (needsReflector) {
+    proTechniques.push(`🪞 REFLECTOR BOUNCE SIMULATION (harsh light detected):
+
+    → Simulate SILVER/WHITE reflector bouncing light into shadows
+    → Target: Reduce shadow intensity by ${intensity === 'subtle' ? '20-30%' : intensity === 'balanced' ? '35-50%' : '55-70%'}
+    → DO NOT: Eliminate shadows completely (they define facial structure)
+    → Result: Softer contrast, as if photographed with professional lighting setup`);
+  }
+
+  // 📍 BACKLIGHT FILL - For contre-jour situations
+  const needsBacklightFill =
     lightingConditions === 'backlit' ||
     lightingConditions === 'contre-jour' ||
-    lightingConditions === 'low_light' ||
-    lightingConditions === 'dim' ||
-    (diagnosis?.corrections_needed || []).some((c: string) =>
-      c.toLowerCase().includes('flat') ||
-      c.toLowerCase().includes('shadow') ||
-      c.toLowerCase().includes('dimension') ||
-      c.toLowerCase().includes('contrast')
-    );
+    lightingConditions === 'silhouette';
 
-  if (needsLuminosityMasking) {
-    proTechniques.push(`🎭 LUMINOSITY MASKING (ACTIVATED - tonal correction needed):
+  if (needsBacklightFill) {
+    proTechniques.push(`🌅 BACKLIGHT FILL FLASH SIMULATION (contre-jour detected):
 
-    ⚠️ ANTI-HALO PRINCIPLE: Target BRIGHTNESS VALUES, never SPATIAL EDGES
-
-    → HIGHLIGHTS MASK (pixels in 70-100% brightness range):
-      • Gently compress to prevent clipping
-      • Recover detail in bright skin areas
-      • Strength: ${intensity === 'subtle' ? '10-15%' : intensity === 'balanced' ? '15-25%' : '25-35%'}
-      • FORBIDDEN: Brightening edges or contours
-
-    → MIDTONES MASK (pixels in 30-70% brightness range):
-      • Primary correction zone - this is where skin lives
-      • Adjust exposure for optimal skin rendering
-      • Strength: ${intensity === 'subtle' ? '15-20%' : intensity === 'balanced' ? '20-35%' : '35-50%'}
-      • This controls overall image brightness feel
-
-    → SHADOWS MASK (pixels in 0-30% brightness range):
-      • Lift to reveal hidden detail
-      • Maintain black point for depth
-      • Strength: ${intensity === 'subtle' ? '10-20%' : intensity === 'balanced' ? '20-35%' : '35-45%'}
-      • FORBIDDEN: Lifting so much that image looks flat
-
-    → CRITICAL ANTI-HALO RULES:
-      • NEVER brighten based on POSITION (edges, contours, silhouettes)
-      • ONLY adjust based on PIXEL BRIGHTNESS VALUE
-      • No rim lighting, no edge glow, no contour enhancement
-      • Subject edges must blend naturally with background`);
+    → Simulate FILL FLASH fired to illuminate face against bright background
+    → Face exposure: Bring up to proper exposure level
+    → Background: Keep slightly bright (preserve backlit atmosphere)
+    → Hair rim light: PRESERVE the beautiful backlight edge on hair
+    → Strength: ${intensity === 'subtle' ? 'Gentle fill' : intensity === 'balanced' ? 'Balanced fill' : 'Full fill recovery'}
+    → Result: Face visible AND backlit atmosphere preserved`);
   }
 
-  // 📍 CURVES & LEVELS - Activate if exposure issues detected
-  const needsCurvesLevels =
-    diagnosis?.exposure === 'mixed' ||
-    diagnosis?.exposure === 'high_contrast' ||
-    diagnosis?.exposure === 'underexposed' ||
-    diagnosis?.exposure === 'overexposed' ||
-    (diagnosis?.corrections_needed || []).some((c: string) =>
-      c.toLowerCase().includes('dynamic range') ||
-      c.toLowerCase().includes('exposure') ||
-      c.toLowerCase().includes('contrast')
-    );
-
-  if (needsCurvesLevels) {
-    proTechniques.push(`📈 CURVES & LEVELS (ACTIVATED - global tonal adjustment):
-
-    → LEVELS ADJUSTMENT:
-      • Black point: Set to darkest meaningful shadow (not crushed)
-      • White point: Set to brightest meaningful highlight (not clipped)
-      • Gamma/Midpoint: Adjust for proper skin brightness
-      • Strength: ${intensity === 'subtle' ? 'Gentle' : intensity === 'balanced' ? 'Moderate' : 'Full correction'}
-
-    → CURVES ADJUSTMENT:
-      • Gentle S-curve for natural contrast boost (if needed)
-      • Lift shadows quarter-tone for detail
-      • Roll off highlights for film-like rendering
-      • AVOID: Harsh S-curve that clips shadows/highlights
-
-    → HISTOGRAM TARGET:
-      • Full tonal range utilization (data from 0-255)
-      • No clipping on either end
-      • Face brightness in optimal zone (Zone V equivalent)`);
-  }
-
-  // 💡 EXPOSURE CORRECTIONS (PRIORITY #1)
+  // 💡 EXPOSURE CORRECTIONS WITH FILL LIGHT CONTEXT
   if (diagnosis) {
     if (diagnosis.exposure === 'underexposed') {
-      corrections.push('EXPOSURE FIX: Lift midtones via Curves - reveal hidden detail without washing out');
-      corrections.push('SHADOW RECOVERY: Use Shadows Mask to open dark areas - preserve natural contrast');
+      corrections.push('FILL LIGHT BOOST: Simulate stronger fill flash - reveal face detail');
+      corrections.push('SHADOW FILL: Add light to shadow areas as if reflector was closer');
     } else if (diagnosis.exposure === 'overexposed') {
-      corrections.push('EXPOSURE FIX: Pull down Highlights Mask - recover blown areas naturally');
-      corrections.push('HIGHLIGHT RECOVERY: Use Levels white point to restore detail in bright skin');
+      corrections.push('FILL BALANCE: Reduce fill intensity - let natural shadows return');
+      corrections.push('HIGHLIGHT PRESERVATION: Do NOT add fill to already bright areas');
     } else if (diagnosis.exposure === 'mixed' || diagnosis.exposure === 'high_contrast') {
-      corrections.push('TONAL BALANCE: Compress via Luminosity Masking - lift shadows AND recover highlights');
-      corrections.push('DYNAMIC RANGE: Use full tonal correction stack for balanced result');
+      corrections.push('CONTRAST REDUCTION via FILL: Add fill to shadows to reduce contrast ratio');
+      corrections.push('PROFESSIONAL LIGHTING FEEL: Result should look like 2:1 or 3:1 lighting ratio');
     } else {
-      corrections.push('EXPOSURE FINE-TUNE: Minor Curves adjustment for optimal histogram distribution');
+      corrections.push('SUBTLE FILL ENHANCEMENT: Light fill to polish shadow areas');
     }
   }
 
-  // 🌅 LIGHTING CONDITION CORRECTIONS (Updated for Luminosity Masking)
+  // 🌅 LIGHTING CONDITION SPECIFIC FILL
   if (lightingConditions) {
-    if (lightingConditions === 'backlit' || lightingConditions === 'contre-jour') {
-      corrections.push('BACKLIGHT FIX: Lift Shadows Mask aggressively on subject - reveal face detail');
-      corrections.push('RIM LIGHT PRESERVE: Do NOT touch highlights on hair/shoulders - keep natural backlight');
-    } else if (lightingConditions === 'harsh_shadows' || lightingConditions === 'hard_light') {
-      corrections.push('SHADOW SOFTENING: Lift Shadows Mask gently - reduce harsh contrast');
-      corrections.push('HIGHLIGHT CONTROL: Compress Highlights Mask - reduce intensity of hot spots');
+    if (lightingConditions === 'flat' || lightingConditions === 'overcast') {
+      corrections.push('FLAT LIGHT: Minimal fill needed - add subtle contrast via selective shadow deepening');
+      corrections.push('DIMENSION ADD: Slightly darken natural shadow areas to add depth (reverse fill)');
     } else if (lightingConditions === 'low_light' || lightingConditions === 'dim') {
-      corrections.push('LOW LIGHT LIFT: Boost Midtones Mask - brighten while protecting black point');
-      corrections.push('NOISE AWARENESS: Gentle lift only - aggressive lift reveals noise');
-    } else if (lightingConditions === 'flat' || lightingConditions === 'overcast') {
-      corrections.push('FLAT LIGHT FIX: Add contrast via Curves S-curve - create visual depth');
-      corrections.push('MICRO-CONTRAST: Enhance local contrast in Midtones Mask - add dimension without painting');
+      corrections.push('LOW LIGHT FILL: Simulate soft fill to reveal face - gentle, avoid noise amplification');
+      corrections.push('AMBIENT PRESERVE: Keep the moody atmosphere while revealing face');
+    } else if (lightingConditions === 'golden_hour' || lightingConditions === 'warm') {
+      corrections.push('WARM FILL: Fill light should match warm color temperature of scene');
+      corrections.push('GOLDEN GLOW PRESERVE: Do not neutralize the warm light - enhance it');
     }
   }
 
-  // Default light corrections if no specific issues AND no pro techniques
-  if (corrections.length === 0 && proTechniques.length === 0) {
-    corrections.push('LIGHT OPTIMIZATION: Professional Curves adjustment - optimal histogram');
-    corrections.push('DYNAMIC RANGE: Full Levels check - ensure no clipping');
-    corrections.push('TONAL BALANCE: Light Luminosity Mask pass - subtle natural enhancement');
+  // Default fill light if no specific conditions
+  if (corrections.length === 0) {
+    corrections.push('STANDARD FILL: Professional portrait fill light simulation');
+    corrections.push('SHADOW SOFTENING: Reduce shadow intensity by 25-35% via fill simulation');
+    corrections.push('NATURAL RESULT: Should look like photo was taken with reflector assist');
   }
 
-  // 🧠 GEMINI SPECIFIC DIRECTIVES (same as V4 - important for intelligence)
+  // 🧠 GEMINI SPECIFIC DIRECTIVES
   if (diagnosis?.corrections_needed && diagnosis.corrections_needed.length > 0) {
     diagnosis.corrections_needed.forEach((c: string) => {
-      if (c.toLowerCase().includes('exposure') || c.toLowerCase().includes('light') ||
-          c.toLowerCase().includes('shadow') || c.toLowerCase().includes('highlight') ||
-          c.toLowerCase().includes('contrast') || c.toLowerCase().includes('bright')) {
-        corrections.push(`GEMINI DIRECTIVE: ${c}`);
+      if (c.toLowerCase().includes('shadow') || c.toLowerCase().includes('light') ||
+          c.toLowerCase().includes('contrast') || c.toLowerCase().includes('dark') ||
+          c.toLowerCase().includes('bright') || c.toLowerCase().includes('exposure')) {
+        corrections.push(`GEMINI FILL DIRECTIVE: ${c}`);
       }
     });
   }
@@ -3243,69 +3234,78 @@ function buildSculptorBlend(
   // Intensity modulation
   const intensityLayer = getIntensityModulation(intensity, 'light');
 
-  // Build pro techniques section (only if activated)
+  // Build pro techniques section
   const proTechniquesSection = proTechniques.length > 0
-    ? `\n\n🔬 PROFESSIONAL LIGHTING TECHNIQUES (LUMINOSITY-BASED - NO EDGE PAINTING):\n${proTechniques.join('\n\n')}`
+    ? `\n\n🔬 PROFESSIONAL FILL LIGHT TECHNIQUES:\n${proTechniques.join('\n\n')}`
     : '';
 
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `💡 INTELLIGENT CORRECTION: LIGHT BALANCE (Luminosity Masking - Anti-Halo)
+    philosophy: `💡 INTELLIGENT CORRECTION: FILL LIGHT SIMULATION (Studio Lighting Feel)
 
-DOMINANT APPROACH: Tonal value corrections - NO spatial painting.
-This variant uses LUMINOSITY MASKING to prevent edge glow artifacts.
+DOMINANT APPROACH: Simulate professional studio fill lighting.
+This variant ADDS LIGHT TO SHADOWS as if a reflector or fill flash was used.
 ${proTechniquesSection}
 
-🚫 ANTI-HALO RULES (CRITICAL):
-• NEVER brighten edges, contours, or silhouettes
-• NEVER add rim lighting or edge glow
-• ONLY adjust based on PIXEL BRIGHTNESS, not position
-• Subject edges must blend naturally - no "cutout" look
+🎯 V2 VISUAL SIGNATURE (What makes V2 DIFFERENT):
+• V1 (Skin Focus) = Works on TEXTURE (surface quality) → Same lighting
+• V2 (Light Balance) = ADDS FILL LIGHT → Shadows are softer, face looks "lifted"
+• V3 (Color Accuracy) = Works on COLOR (chroma) → Same lighting
+
+The V2 result should look like the subject was photographed with professional
+lighting equipment (reflector, softbox, fill flash) even if they weren't.
 
 🔍 GEMINI LIGHTING ANALYSIS RESULTS:
 ${corrections.map(c => `• ${c}`).join('\n')}
 
-⚖️ LIGHT CORRECTION PRIORITY ORDER:
-1. Exposure correction via Curves/Levels FIRST
-2. Shadow recovery via Shadows Mask SECOND
-3. Highlight protection via Highlights Mask THIRD
-4. Midtone optimization LAST (fine-tuning)
+⚖️ FILL LIGHT APPLICATION ORDER:
+1. Detect shadow areas on face FIRST
+2. Calculate appropriate fill amount based on intensity
+3. Apply soft, diffused fill to shadow zones
+4. Verify highlights remain UNTOUCHED
+5. Check that result looks natural, not HDR
 
 🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
-Lighting corrections applied contextually - professional contexts get clean balanced exposure,
-lifestyle contexts preserve natural ambient mood and warmth.
+Professional/LinkedIn: Strong, clean fill for polished look
+Social/Casual: Subtle fill to maintain natural feel
+Dating: Flattering fill that softens without looking artificial
 
-🛡️ NATURAL LIGHT PRESERVATION:
-• Original light direction = PRESERVED (do NOT change light source position)
-• Natural shadow placement = KEEP (shadows define form)
-• Existing catchlights = MAINTAIN (eyes must retain original reflections)
-• Edge transitions = NATURAL (no artificial brightening of contours)
+🛡️ FILL LIGHT RULES:
+• Fill goes INTO shadows, NOT onto highlights
+• Color temperature of fill = MATCH ambient light
+• Fill is SOFT and DIFFUSED, never harsh
+• Shadows are SOFTENED, not eliminated (preserve dimension)
+• Original light direction = SACRED (fill supplements, never replaces)
 
 ${intensityLayer}`,
-    technicalDirectives: `LIGHT BALANCE TECHNICAL STACK (v6.2.0 - Anti-Halo):
-• Exposure: Curves + Levels (global tonal adjustment)
-• Shadows: Shadows Luminosity Mask (lift dark tones, not dark AREAS)
-• Highlights: Highlights Luminosity Mask (compress bright tones, not edges)
-• Midtones: Midtones Luminosity Mask (primary skin correction zone)
-• Local: FORBIDDEN - no spatial painting, no dodge & burn
-• Edges: PROTECTED - never brighten contours or silhouettes
-• Style: NONE - this is tonal correction, not dramatic relighting
+    technicalDirectives: `FILL LIGHT TECHNICAL STACK (v6.3.0):
+• Primary: Fill Light Simulation (add light to shadow areas)
+• Secondary: Reflector Bounce Effect (soften harsh shadows)
+• Backlight: Fill Flash Simulation (reveal face in contre-jour)
+• Shadow treatment: SOFTEN via added light, not lift via curves
+• Highlight treatment: UNTOUCHED - fill only affects shadows
+• Result: Professional studio portrait lighting feel
+
+🎬 PHOTOGRAPHY REFERENCE:
+Think of this as simulating a 2-light setup:
+• Key light = existing ambient/natural light (PRESERVED)
+• Fill light = simulated reflector/softbox (ADDED by V2)
+Typical lighting ratio target: 2:1 to 3:1 (not flat 1:1)
 
 ❌ EXPLICITLY FORBIDDEN:
-• Dodge & Burn on edges
-• Rim lighting enhancement
-• Contour brightening
-• Edge glow / halo effect
-• Silhouette edge lifting
+• Global exposure changes (that's not fill light)
+• Highlight boosting (fill only affects shadows)
+• HDR tonemapping look
+• Flat, shadowless result (shadows give dimension)
+• Color temperature changes (that's V3's job)
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
-      'overexposed', 'underexposed', 'blown highlights', 'crushed blacks',
-      'flat lighting', 'HDR look', 'over-processed', 'artificial lighting',
-      'dramatic shadows', 'studio lighting', 'instagram filter', 'heavy vignette',
-      'edge glow', 'rim lighting', 'halo effect', 'contour brightening',
-      'cutout look', 'artificial edge light', 'silhouette glow'
+      'HDR look', 'over-processed', 'flat lighting', 'shadowless',
+      'artificial lighting', 'harsh flash', 'direct flash', 'flash burn',
+      'overexposed', 'blown highlights', 'instagram filter', 'heavy filter',
+      'dramatic shadows', 'high contrast', 'crushed blacks', 'washed out'
     ]
   };
 }

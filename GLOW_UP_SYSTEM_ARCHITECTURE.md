@@ -1,13 +1,91 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.2.0 - ANTI-HALO FIX (V2 Luminosity Masking)
+**Version**: Golden Master v6.3.0 - FILL LIGHT SIMULATION (V2 Visual Differentiation)
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v6.2.0 - ANTI-HALO FIX (V2 Light Balance Rework)
+## 🆕 GOLDEN MASTER v6.3.0 - FILL LIGHT SIMULATION (V2 Visual Differentiation)
+
+### Objectif: Créer une différence visuelle CLAIRE entre V1, V2, V3
+
+**Problème résolu**: V1 et V2 produisaient des résultats visuellement identiques malgré des techniques différentes (Luminosity Masking vs Frequency Separation). Les utilisateurs ne voyaient pas la différence.
+
+**Cause identifiée**: Les deux variantes travaillaient sur des aspects trop similaires (ajustements tonaux subtils) qui ne créaient pas de différence perceptible en sortie.
+
+**Solution v6.3.0**: Remplacement complet de la philosophie V2:
+- ❌ **Luminosity Masking** (ajustements tonaux globaux)
+- ✅ **Fill Light Simulation** (ajoute de la lumière DANS les ombres)
+
+### Le Concept: Fill Light Simulation
+
+```
+🎬 ANALOGIE STUDIO PHOTO:
+
+Photo originale = éclairage naturel (souvent contrasté)
+                  ↓
+V2 simule l'ajout d'un RÉFLECTEUR ou FLASH DE REMPLISSAGE
+                  ↓
+Résultat = Ombres adoucies, visage "lifted", look studio pro
+```
+
+### Différence Visuelle Garantie
+
+| Variante | Focus | Ce que ça change | Résultat visuel |
+|----------|-------|------------------|-----------------|
+| **V1** | TEXTURE | Netteté peau, pores, grain | Même éclairage, peau plus nette |
+| **V2** | LUMIÈRE | AJOUTE lumière dans ombres | Ombres plus douces, visage "éclairé" |
+| **V3** | COULEUR | Balance blancs, saturation | Même éclairage, couleurs corrigées |
+
+### Technique Fill Light en Détail
+
+**Zones ciblées (ombres faciales):**
+- Sous les yeux (cernes/ombres)
+- Ombre du nez
+- Sous le menton
+- Creux des joues
+- Tempes si trop sombres
+
+**Propriétés du fill light simulé:**
+- Température: Même que la lumière existante (pas de color cast)
+- Douceur: Très diffuse (comme un grand softbox)
+- Direction: D'en bas/devant (comme réflecteur tenu au niveau poitrine)
+- Dégradé: Naturel, pas plat
+
+**Ce qui est PRÉSERVÉ (ne pas toucher):**
+- Highlights (front, arête du nez, pommettes)
+- Direction de lumière originale
+- Catchlights dans les yeux
+- Highlights sur cheveux
+
+### Conditions Spéciales
+
+| Condition | Fill Light Behavior |
+|-----------|---------------------|
+| Harsh shadows | Réflecteur bounce simulation |
+| Backlit/Contre-jour | Fill flash simulation (révèle visage) |
+| Flat/Overcast | Minimal fill (ajoute contraste inversement) |
+| Low light | Fill doux pour révéler sans amplifier bruit |
+| Golden hour | Fill qui matche température chaude |
+
+### Fix Additionnel: Faithful Mode Popup (v6.2.1)
+
+**Bug corrigé**: La popup de restriction Faithful mode ne s'affichait pas si l'utilisateur ne changeait pas de mode (faithful = défaut).
+
+**Solution**: Check ajouté au bouton "Continuer" dans Upload.tsx - vérifie si le focus est valide AVANT de lancer l'analyse.
+
+### Fichiers Modifiés v6.3.0
+
+| Fichier | Changements |
+|---------|-------------|
+| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - remplacement Luminosity Masking → Fill Light Simulation |
+| `src/pages/Upload.tsx` | Bouton Continuer - ajout check Faithful mode avant analyse |
+
+---
+
+## GOLDEN MASTER v6.2.0 - ANTI-HALO FIX (V2 Light Balance Rework)
 
 ### Objectif: Éliminer le halo/contour lumineux créé par V2
 
@@ -90,7 +168,7 @@ Exemple:
 | Variante | Technique Pro #1 | Condition d'Activation | Technique Pro #2 | Condition d'Activation |
 |----------|-----------------|----------------------|-----------------|----------------------|
 | **V1** | Frequency Separation | `noise_level = moderate/high` OU corrections_needed contient "skin/texture" | Deconvolution | `sharpness = soft/blurry/motion_blur` |
-| **V2** | ~~Dodge & Burn~~ **Luminosity Masking** (v6.2.0) | `lighting_conditions = flat/harsh/backlit` | ~~Zone System~~ **Curves & Levels** (v6.2.0) | `exposure = mixed/high_contrast` |
+| **V2** | **Fill Light Simulation** (v6.3.0) | Toujours actif (signature V2) | **Reflector Bounce** | `lighting_conditions = harsh/hard_light` |
 | **V3** | 3-Way Color Wheels | `white_balance ≠ neutral` (warm/cool/green/mixed) | Split Toning | `lighting_conditions = golden_hour/blue_hour` |
 
 ### Principe Clé: Activation Conditionnelle
@@ -131,28 +209,32 @@ const needsDeconvolution =
 - Restaure définition des pores sans halos
 - Intensité modulée: Subtle=10-20%, Balanced=25-40%, Intense=45-60%
 
-#### V2 - Light Balance (Luminosity Masking + Curves & Levels) ⚠️ v6.2.0 Anti-Halo
+#### V2 - Light Balance (Fill Light Simulation) ⚠️ v6.3.0 Visual Differentiation
 
-> **⚠️ MISE À JOUR v6.2.0**: Dodge & Burn et Zone System ont été REMPLACÉS par Luminosity Masking et Curves & Levels pour éliminer l'effet halo/contour lumineux.
+> **⚠️ MISE À JOUR v6.3.0**: Luminosity Masking REMPLACÉ par Fill Light Simulation pour créer une différence visuelle CLAIRE avec V1 et V3.
 
-**Luminosity Masking** (si activé):
-- **HIGHLIGHTS MASK** (70-100% brightness): Récupérer détails hautes lumières
-- **MIDTONES MASK** (30-70% brightness): Équilibrer tons moyens (visage)
-- **SHADOWS MASK** (0-30% brightness): Ouvrir ombres sans écraser noirs
-- **RÈGLE ANTI-HALO**: JAMAIS ajuster basé sur POSITION, SEULEMENT sur LUMINOSITÉ
+**Fill Light Simulation** (toujours actif - signature V2):
+- **CONCEPT**: Simule l'ajout d'un réflecteur ou flash de remplissage
+- **CIBLE**: Zones d'ombre du visage (sous yeux, nez, menton, joues)
+- **ACTION**: AJOUTE de la lumière douce dans les ombres
+- **PRÉSERVE**: Highlights, direction lumière, catchlights yeux
 - Intensité modulée: Subtle=15-25%, Balanced=30-45%, Intense=50-65%
 
-**Curves & Levels** (si activé):
-- **S-Curve**: Anchor midtones, gentle S pour contrast naturel
-- **Black Point**: Set to darkest natural shadow pour profondeur
-- **White Point**: Set to brightest natural highlight pour brillance
-- Global adjustments, pas de manipulation zonale
+**Reflector Bounce** (si harsh light):
+- Simule réflecteur argenté/blanc qui bounce la lumière
+- Réduit contraste des ombres dures
+- Résultat: Look éclairage professionnel
 
-**Techniques INTERDITES** (causent halos):
-- ❌ Dodge & Burn (peint lumière sur bords)
-- ❌ Zone System (cible positions pas luminosité)
-- ❌ Edge enhancement, rim light artificiel
-- ❌ Tout ajustement basé sur contours/silhouettes
+**Différence visuelle garantie**:
+- V1 (Skin): Même éclairage, texture améliorée
+- **V2 (Light): Ombres adoucies, visage "lifted"** ← DIFFÉRENT
+- V3 (Color): Même éclairage, couleurs corrigées
+
+**Ce qui est PRÉSERVÉ**:
+- ✅ Highlights (ne pas toucher)
+- ✅ Direction de lumière originale
+- ✅ Catchlights dans les yeux
+- ✅ Rim light naturel sur cheveux
 
 #### V3 - Color Accuracy (3-Way Color Wheels + Split Toning)
 
@@ -173,16 +255,17 @@ const needsDeconvolution =
 
 | Photo Type | V1 Résultat | V2 Résultat | V3 Résultat |
 |------------|-------------|-------------|-------------|
-| Selfie bruité + flou | Frequency Sep + Deconv = Peau claire, texture préservée | Luminosity Masking = équilibrage tonal SANS halo | Color Wheels si cast |
-| Portrait contre-jour | Léger si skin issues | Luminosity Masking + Curves = Face révélée, PAS de rim light artificiel | Split Toning si ambiance |
-| Photo tungsten (orange) | Freq Sep si bruit | Curves & Levels = shadows ouvertes sans halo | 3-Way Wheels = Neutralisation cast, peau corrigée |
+| Selfie bruité + flou | Frequency Sep + Deconv = Peau claire, texture préservée | **Fill Light = Ombres adoucies, visage "lifted"** | Color Wheels si cast |
+| Portrait contre-jour | Léger si skin issues | **Fill Flash Simulation = Face révélée, rim light préservé** | Split Toning si ambiance |
+| Photo harsh shadows | Freq Sep si bruit | **Reflector Bounce = Contraste réduit, look pro** | 3-Way Wheels si cast |
+| Photo tungsten (orange) | Freq Sep si bruit | Fill Light matche température chaude | **3-Way Wheels = Neutralisation cast** |
 
 ### Fichiers Modifiés
 
 | Fichier | Changements |
 |---------|-------------|
 | `_shared/promptGenerator.ts` | `buildPuristBlend()` - ajout Frequency Separation + Deconvolution conditionnels |
-| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - ~~Dodge & Burn + Zone System~~ → **Luminosity Masking + Curves & Levels** (v6.2.0) |
+| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - **Fill Light Simulation** (v6.3.0) - visually distinct |
 | `_shared/promptGenerator.ts` | `buildEditorialBlend()` - ajout 3-Way Color Wheels + Split Toning conditionnels |
 
 ---

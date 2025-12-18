@@ -903,7 +903,31 @@ const Upload = () => {
             {/* Bouton Continuer pour mode pré-sélectionné */}
             <div className="flex justify-center">
               <Button
-                onClick={() => handleModeSelect(enhancementMode)}
+                onClick={() => {
+                  // 🛡️ v6.2.1 FIX: Check Faithful mode focus validity BEFORE proceeding
+                  if (renderMode === 'faithful' && subCategory) {
+                    const categoryKey = Object.entries({
+                      selfie: "Selfie/Portrait",
+                      couple: "Couple/Group",
+                      fashion: "Fashion/Outfit",
+                      food: "Food/Beverage",
+                      products: "Products",
+                      pets: "Pets/Animals",
+                      creative: "Creative/Artistic",
+                      nature: "Nature/Landscape",
+                      architecture: "Architecture/Real Estate",
+                      events: "Events/Celebrations",
+                      sports: "Sports/Action",
+                      ads: "Ads/Marketing",
+                    }).find(([_, v]) => v === category)?.[0] || 'selfie';
+
+                    if (!isFocusValidForFaithful(categoryKey, subCategory, t)) {
+                      setShowFaithfulPopup(true);
+                      return; // Block progression until valid focus selected
+                    }
+                  }
+                  handleModeSelect(enhancementMode);
+                }}
                 size="lg"
                 className="gradient-hero text-white font-semibold min-w-[200px]"
               >
