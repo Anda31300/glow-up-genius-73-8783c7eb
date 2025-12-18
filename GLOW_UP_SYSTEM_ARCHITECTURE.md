@@ -1,9 +1,51 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.4.0 - PRO RETOUCHING TECHNIQUES + FAITHFUL BACKGROUND LOCK
+**Version**: Golden Master v6.4.2 - BACKGROUND FOCUS CONNECTION FIX
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 GOLDEN MASTER v6.4.2 - BACKGROUND FOCUS CONNECTION FIX
+
+### Problème résolu: Background mode n'appliquait jamais de background
+
+**Symptôme**: En mode Faithful avec focus "Background", le background n'était jamais remplacé.
+
+**Cause racine**: Connexion manquante entre `enhance-image/index.ts` et `contextualDerivatives.ts`
+
+```
+AVANT (v6.4.0):
+enhance-image/index.ts → generateContextualDerivativePrompt({ renderMode: 'faithful', ... })
+                                           ↓
+contextualDerivatives.ts → if (renderMode === 'faithful') → "Do NOT change background"
+                                           ↓
+                              ❌ Bloquait TOUJOURS le background (ne savait pas si focus = Background)
+
+APRÈS (v6.4.2):
+enhance-image/index.ts → generateContextualDerivativePrompt({ renderMode: 'faithful', focus: subCategory, ... })
+                                           ↓
+contextualDerivatives.ts → if (isBackgroundFocus) → generateFaithfulBackgroundFocusPrompt()
+                                           ↓
+                              ✅ Génère un prompt spécifique pour remplacer le background
+```
+
+### Fichiers modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `contextualDerivatives.ts` | Ajout `focus` dans interface, check `isBackgroundFocus`, nouvelle fonction `generateFaithfulBackgroundFocusPrompt` |
+| `enhance-image/index.ts` | Ajout `focus: subCategory` dans l'appel |
+
+### Nouvelle fonction: `generateFaithfulBackgroundFocusPrompt`
+
+Génère des suggestions de background intelligentes selon le dérivé:
+- LinkedIn/Professional → modern office, executive library, conference room
+- Vacation → tropical beach, resort pool, scenic vista
+- Dating → cozy café, rooftop bar, romantic park
+- Wedding → elegant garden, floral arch, reception hall
+- Family → warm home, beautiful garden, cozy living space
 
 ---
 

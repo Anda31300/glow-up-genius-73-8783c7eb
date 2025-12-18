@@ -1162,7 +1162,8 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                   renderMode: currentRenderMode,
                   category: category || 'photo',
                   imageContext,
-                  framingType // 🎯 Pass framing type so derivatives respect focus area
+                  framingType, // 🎯 Pass framing type so derivatives respect focus area
+                  focus: subCategory // 🎯 v6.4.2: Pass focus for Background exception in Faithful mode
                 });
 
                 if (derivativePrompt) {

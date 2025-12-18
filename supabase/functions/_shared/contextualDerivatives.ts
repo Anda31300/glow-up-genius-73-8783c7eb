@@ -187,6 +187,7 @@ export interface DerivativeTransformationParams {
   category: string;
   imageContext: ImageContext;
   framingType?: 'full-image' | 'full-body' | 'upper-body' | 'face-only' | 'none'; // Focus area (what can be transformed)
+  focus?: string; // 🎯 v6.4.2: SubCategory/Focus - enables Background exception in Faithful mode
 }
 
 export interface FramingPromptParams {
@@ -311,13 +312,23 @@ export function generateFramingPrompt(params: FramingPromptParams): string {
  * Elle génère des prompts ADAPTATIFS basés sur l'analyse réelle de l'image.
  */
 export function generateContextualDerivativePrompt(params: DerivativeTransformationParams): string {
-  const { derivative, intensityMode, renderMode, category, imageContext, framingType } = params;
+  const { derivative, intensityMode, renderMode, category, imageContext, framingType, focus } = params;
 
   const derivativeLower = derivative.toLowerCase();
 
+  // 🎯 v6.4.2: Check if focus is "Background" - this unlocks background replacement even in Faithful mode
+  const focusLower = (focus || '').toLowerCase();
+  const isBackgroundFocus = focusLower.includes('background') || focusLower.includes('arrière');
+
   // 🛡️ RÈGLE D'OR: Faithful mode = NO location change, only atmosphere
-  if (renderMode === 'faithful') {
+  // ⚠️ EXCEPTION: If focus = "Background", allow background transformation
+  if (renderMode === 'faithful' && !isBackgroundFocus) {
     return generateFaithfulModePrompt(derivative, intensityMode, imageContext, framingType);
+  }
+
+  // 🖼️ v6.4.2: FAITHFUL MODE + BACKGROUND FOCUS = Special handling
+  if (renderMode === 'faithful' && isBackgroundFocus) {
+    return generateFaithfulBackgroundFocusPrompt(derivative, intensityMode, imageContext);
   }
 
   // 🎨 Creative mode: Authorized to transform, but CONTEXTUALLY + RESPECTING FRAMING
@@ -441,6 +452,63 @@ function generateFaithfulModePrompt(derivative: string, intensityMode: string, c
   } else {
     return `${base} Apply SUBTLE atmospheric touches.`;
   }
+}
+
+/**
+ * 🖼️ v6.4.2: FAITHFUL MODE + BACKGROUND FOCUS
+ * Special case: User explicitly selected "Background" as focus in Faithful mode
+ * → Background replacement IS authorized, but subject MUST be preserved
+ */
+function generateFaithfulBackgroundFocusPrompt(derivative: string, intensityMode: string, context: ImageContext): string {
+  const derivativeLower = derivative.toLowerCase();
+
+  // Determine appropriate background based on derivative
+  let backgroundSuggestion = '';
+
+  if (derivativeLower.includes('linkedin') || derivativeLower.includes('professional') || derivativeLower.includes('professionnel')) {
+    backgroundSuggestion = 'modern office, executive library, glass conference room with city view, or professional coworking space';
+  } else if (derivativeLower.includes('vacation') || derivativeLower.includes('vacances')) {
+    backgroundSuggestion = 'tropical beach, luxury resort pool, scenic mountain vista, or charming café terrace';
+  } else if (derivativeLower.includes('dating') || derivativeLower.includes('rencontre')) {
+    backgroundSuggestion = 'cozy café, stylish rooftop bar, romantic park setting, or trendy urban spot';
+  } else if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
+    backgroundSuggestion = 'elegant garden, romantic venue, floral arch, or sophisticated reception hall';
+  } else if (derivativeLower.includes('fitness') || derivativeLower.includes('sport')) {
+    backgroundSuggestion = 'modern gym, outdoor training area, scenic running path, or sports facility';
+  } else if (derivativeLower.includes('family') || derivativeLower.includes('famille')) {
+    backgroundSuggestion = 'warm home interior, beautiful garden, park with natural light, or cozy living space';
+  } else {
+    // Generic based on current context
+    backgroundSuggestion = context.setting === 'outdoor'
+      ? 'enhanced natural outdoor setting matching the mood'
+      : 'professional studio backdrop or contextually appropriate interior';
+  }
+
+  const intensityDescription = intensityMode === 'intense'
+    ? 'COMPLETE TRANSFORMATION - Replace with stunning, high-quality'
+    : intensityMode === 'balanced'
+    ? 'SIGNIFICANT ENHANCEMENT - Replace with professional'
+    : 'SUBTLE UPGRADE - Replace with cleaner, refined';
+
+  return `🖼️ FAITHFUL MODE - BACKGROUND FOCUS (v6.4.2):
+
+📍 BACKGROUND REPLACEMENT AUTHORIZED:
+- ${intensityDescription} background: ${backgroundSuggestion}
+- Match lighting direction and color temperature with subject
+- Ensure seamless integration (no visible edges, natural shadows)
+
+🔒 SUBJECT PROTECTION (ABSOLUTE):
+- MASK the subject completely - preserve identity, pose, clothing, expression
+- Subject receives retouching (V1-V4 techniques) but NO structural changes
+- Face, body, clothing must remain IDENTICAL to original
+
+🎨 RETOUCHING APPLIES TO ENTIRE RESULT:
+- After background replacement, apply signature blend to full image
+- Ensure color coherence between subject and new background
+- Unified lighting and color grading across entire composition
+
+⚡ DERIVATIVE CONTEXT: "${derivative}"
+- Background choice should enhance the ${derivative} mood/purpose`;
 }
 
 /**
