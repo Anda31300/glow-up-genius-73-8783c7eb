@@ -1,13 +1,83 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.5.0 - COMPLIANCE GUARDS (Belt & Suspenders Enforcement)
+**Version**: Golden Master v5.6.0 - SMART FAITHFUL (Atmosphere Unlocked)
 **Date**: 2025-12-17
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v5.5.0 - COMPLIANCE GUARDS (Belt & Suspenders Enforcement)
+## 🆕 GOLDEN MASTER v5.6.0 - SMART FAITHFUL (Atmosphere Unlocked)
+
+### Objectif: Libérer l'Atmosphère tout en Préservant l'Identité
+
+**Problème résolu**: Les Guards 3 et 4 (Faithful + Editorial, Faithful + ALL) tuaient l'identité visuelle des blends. En mode Faithful, les variantes 1-3 produisaient des résultats génériques car l'atmosphère (éclairage, couleur, texture) était bloquée.
+
+**Solution**: **SMART FAITHFUL** - Nouvelle philosophie qui distingue IDENTITÉ et ATMOSPHÈRE:
+- **IDENTITÉ** (toujours préservée): Visage, corps, pose, expression, anatomie
+- **ATMOSPHÈRE** (maintenant débloquée): Éclairage, color grading, texture enhancement
+
+### Philosophie SMART FAITHFUL
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                     SMART FAITHFUL v1.0                              │
+│         "Préserver l'identité, libérer l'atmosphère"                │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│   AVANT (Guards 3 & 4):                                             │
+│   ├── Mode Faithful + Editorial = Color grading DÉSACTIVÉ           │
+│   ├── Mode Faithful + ALL = "Preserve everything" universel         │
+│   └── Résultat: 3 variantes génériques, 1 seule (Corrector) unique  │
+│                                                                      │
+│   APRÈS (SMART FAITHFUL):                                           │
+│   ├── Mode Faithful = Identité préservée                            │
+│   ├── Atmosphère = Débloquée pour tous les blends                   │
+│   └── Résultat: 4 variantes distinctes et professionnelles          │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+### Rationale du Changement
+
+Un retoucheur professionnel sait que changer l'éclairage ou la colorimétrie ne change PAS l'identité d'une personne:
+- Ajouter un dodge & burn volumétrique ≠ Changer le visage
+- Appliquer un color grading cinématique ≠ Modifier l'expression
+- Rehausser les textures haute fréquence ≠ Altérer l'anatomie
+
+### Guards Conservés (2 Guards)
+
+| Guard | Condition | Action | Rationale |
+|-------|-----------|--------|-----------|
+| **🔍 Guard 1: Zoom** | zoomRisk HIGH + Purist | Désactive sharpening agressif | Évite l'hallucination de détails |
+| **👥 Guard 2: Group** | >2 personnes + Sculptor | Désactive lighting dramatique | Évite les ombres incohérentes |
+
+### Guards Supprimés (v5.6.0)
+
+| Guard | Ancienne Condition | Raison Suppression |
+|-------|-------------------|-------------------|
+| ~~Guard 3: Editorial~~ | Faithful + Editorial | Bloquait tout color grading, tuant l'identité Editorial |
+| ~~Guard 4: Universal~~ | Faithful + ALL (sauf V4) | "Preserve everything" rendait V1-V3 génériques |
+
+### Fichiers Modifiés
+
+| Fichier | Changements |
+|---------|-------------|
+| `_shared/promptGenerator.ts` | Suppression Guards 3 & 4, commentaire explicatif SMART FAITHFUL |
+| `_shared/promptGenerator.ts` | Suppression negative prompts associés (color grading, cinematic color, etc.) |
+
+### Impact sur les Variantes
+
+| Variante | Avant v5.6.0 | Après v5.6.0 |
+|----------|--------------|--------------|
+| **V1 (Purist)** | Générique en Faithful | Texture haute fréquence active |
+| **V2 (Sculptor)** | Générique en Faithful | Dodge & burn volumétrique actif |
+| **V3 (Editorial)** | Color grading bloqué | Color grading cinématique actif |
+| **V4 (Corrector)** | Seule variante distinctive | Toujours intelligent et adaptatif |
+
+---
+
+## 🔒 GOLDEN MASTER v5.5.0 - COMPLIANCE GUARDS (Belt & Suspenders Enforcement)
 
 ### Objectif: Garantir l'Exécution des Lois Critiques
 
@@ -105,14 +175,16 @@ PRIORITÉ 3: MODE CONSTRAINTS (Faithful/Creative)
 PRIORITÉ 4: BLEND INSTRUCTIONS (philosophie visuelle)
 ```
 
-### Guards Implémentés
+### Guards Implémentés (Mis à jour v5.6.0)
 
-| Conflit | Guard | Action |
-|---------|-------|--------|
-| **Zoom HIGH + Purist** | Zoom Guard Override | Désactive sharpening agressif → Gentle USM only |
-| **>2 personnes + Sculptor** | Group Safety Override | Désactive lighting dramatique → Soft wraparound fill |
-| **Faithful + Editorial** | Mode Override | Désactive color grading → Color correction only |
-| **Faithful + ALL** | Universal Constraint | Préserve composition, pose, vêtements originaux |
+| Conflit | Guard | Action | Statut |
+|---------|-------|--------|--------|
+| **Zoom HIGH + Purist** | Zoom Guard Override | Désactive sharpening agressif → Gentle USM only | ✅ Actif |
+| **>2 personnes + Sculptor** | Group Safety Override | Désactive lighting dramatique → Soft wraparound fill | ✅ Actif |
+| ~~**Faithful + Editorial**~~ | ~~Mode Override~~ | ~~Désactive color grading~~ | ❌ Supprimé v5.6.0 |
+| ~~**Faithful + ALL**~~ | ~~Universal Constraint~~ | ~~Préserve composition, pose~~ | ❌ Supprimé v5.6.0 |
+
+> **Note v5.6.0**: Les Guards 3 et 4 ont été supprimés car ils tuaient l'identité visuelle des blends. Voir section SMART FAITHFUL v5.6.0 pour le détail du rationale.
 
 ### Architecture avec Guards
 

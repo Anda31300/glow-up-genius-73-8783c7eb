@@ -3398,24 +3398,16 @@ export function applyBlendGuards(
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🚨 GUARD 3: Faithful Mode vs Editorial (Variant 2)
-  // If Faithful mode: limit to color correction only, not grading/mood
+  // 🎨 SMART FAITHFUL v1.0 - ATMOSPHERE UNLOCKED
   // ═══════════════════════════════════════════════════════════════════════════
-  if (variantIndex === 2 && renderMode === 'faithful') {
-    guardWarnings.push(`🛡️ FAITHFUL MODE OVERRIDE (Mode Law > Blend): Original color intent must be preserved`);
-    guardWarnings.push(`⚠️ EDITORIAL GRADING DISABLED: Faithful mode forbids mood alteration via color`);
-    guardWarnings.push(`✅ ALLOWED: Technical color correction (white balance, exposure balance, cast removal)`);
-    guardWarnings.push(`✅ ALLOWED: Subtle saturation balancing (no boost, only normalization)`);
-    guardWarnings.push(`❌ FORBIDDEN: Split toning, cinematic LUTs, palette shifts, mood storytelling`);
-  }
-
+  // Guards 3 & 4 REMOVED (v5.6.0) - They were killing blend identity
+  //
+  // NEW PHILOSOPHY: Faithful Mode preserves IDENTITY (face, body, pose)
+  // but UNLOCKS atmosphere (lighting, color grading, texture enhancement)
+  //
+  // Rationale: Changing light/color does NOT change identity.
+  // A professional retoucher enhances atmosphere while preserving the person.
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🛡️ GUARD 4: Faithful Mode vs ALL Blends - Universal Constraint
-  // ═══════════════════════════════════════════════════════════════════════════
-  if (renderMode === 'faithful' && variantIndex !== 3) { // Corrector (V4) is naturally faithful
-    guardWarnings.push(`🔒 FAITHFUL MODE ACTIVE: All transformations limited to technical corrections`);
-    guardWarnings.push(`📋 UNIVERSAL: Preserve original composition, pose, framing, clothing, expression`);
-  }
 
   // Inject guard warnings into the blend if any conditions triggered
   if (guardWarnings.length > 0) {
@@ -3444,12 +3436,7 @@ ${guardWarnings.join('\n')}
         'harsh shadows on faces', 'uneven lighting across group', 'dramatic side lighting'
       ];
     }
-    if (variantIndex === 2 && renderMode === 'faithful') {
-      modifiedBlend.negativePrompts = [
-        ...modifiedBlend.negativePrompts,
-        'color grading', 'cinematic color', 'teal and orange', 'split toning'
-      ];
-    }
+    // Guard 3 negative prompts REMOVED (v5.6.0) - Editorial color grading is now ALLOWED in Faithful
   }
 
   return modifiedBlend;
