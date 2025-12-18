@@ -59,6 +59,7 @@ export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
 
   'Fashion/Outfit': {
     // EN → FR
+    'Full Image': 'Photo Complète',
     'Full Outfit': 'Tenue complète',
     'Complete Look': 'Tenue complète', // Alias backend
     'Upper': 'Haut',
@@ -67,18 +68,29 @@ export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
     'Accessories': 'Accessoires',
     'Footwear': 'Chaussures',
     'Style Enhancement': 'Amélioration de style',
+    'Background': 'Arrière-plan',
 
     // FR → FR (passthrough)
+    'Photo Complète': 'Photo Complète',
+    'Image complète': 'Photo Complète',
     'Tenue complète': 'Tenue complète',
     'Haut': 'Haut',
     'Bas': 'Bas',
     'Accessoires': 'Accessoires',
     'Chaussures': 'Chaussures',
-    'Amélioration de style': 'Amélioration de style'
+    'Amélioration de style': 'Amélioration de style',
+    'Arrière-plan': 'Arrière-plan',
+
+    // Other languages → FR
+    'Imagen completa': 'Photo Complète', // ES
+    'Vollbild': 'Photo Complète', // DE
+    'Imagem completa': 'Photo Complète', // PT
+    'Immagine completa': 'Photo Complète' // IT
   },
 
   'Food/Beverage': {
     // EN → FR
+    'Full Image': 'Photo Complète',
     'Full Dish': 'Plat complet',
     'Food Styling': 'Plat complet', // Alias backend
     'Close-up': 'Gros plan',
@@ -89,17 +101,26 @@ export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
     'Background': 'Arrière-plan',
 
     // FR → FR (passthrough)
+    'Photo Complète': 'Photo Complète',
+    'Image complète': 'Photo Complète',
     'Plat complet': 'Plat complet',
     'Gros plan': 'Gros plan',
     'Boisson': 'Boisson',
     'Dessert': 'Dessert',
     'Ingrédients': 'Ingrédients',
     'Dressage de table': 'Dressage de table',
-    'Arrière-plan': 'Arrière-plan'
+    'Arrière-plan': 'Arrière-plan',
+
+    // Other languages → FR
+    'Imagen completa': 'Photo Complète', // ES
+    'Vollbild': 'Photo Complète', // DE
+    'Imagem completa': 'Photo Complète', // PT
+    'Immagine completa': 'Photo Complète' // IT
   },
 
   'Products': {
     // EN → FR
+    'Full Image': 'Photo Complète',
     'Full Product': 'Produit complet',
     'Close-up': 'Gros plan',
     'Packaging': 'Emballage',
@@ -108,16 +129,25 @@ export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
     'Lighting': 'Éclairage',
 
     // FR → FR (passthrough)
+    'Photo Complète': 'Photo Complète',
+    'Image complète': 'Photo Complète',
     'Produit complet': 'Produit complet',
     'Gros plan': 'Gros plan',
     'Emballage': 'Emballage',
     'Style de vie/Utilisation': 'Style de vie/Utilisation',
     'Arrière-plan': 'Arrière-plan',
-    'Éclairage': 'Éclairage'
+    'Éclairage': 'Éclairage',
+
+    // Other languages → FR
+    'Imagen completa': 'Photo Complète', // ES
+    'Vollbild': 'Photo Complète', // DE
+    'Imagem completa': 'Photo Complète', // PT
+    'Immagine completa': 'Photo Complète' // IT
   },
 
   'Pets/Animals': {
     // EN → FR
+    'Full Image': 'Photo Complète',
     'Pet Portrait': 'Portrait d\'animal',
     'Full Pet': 'Portrait d\'animal', // Alias backend
     'Owner+Pet': 'Propriétaire+Animal',
@@ -127,12 +157,20 @@ export const SUBCATEGORY_MAPPINGS: Record<string, Record<string, string>> = {
     'Lighting': 'Éclairage',
 
     // FR → FR (passthrough)
+    'Photo Complète': 'Photo Complète',
+    'Image complète': 'Photo Complète',
     'Portrait d\'animal': 'Portrait d\'animal',
     'Propriétaire+Animal': 'Propriétaire+Animal',
     'Action': 'Action',
     'Détail de race': 'Détail de race',
     'Arrière-plan': 'Arrière-plan',
-    'Éclairage': 'Éclairage'
+    'Éclairage': 'Éclairage',
+
+    // Other languages → FR
+    'Imagen completa': 'Photo Complète', // ES
+    'Vollbild': 'Photo Complète', // DE
+    'Imagem completa': 'Photo Complète', // PT
+    'Immagine completa': 'Photo Complète' // IT
   }
 };
 

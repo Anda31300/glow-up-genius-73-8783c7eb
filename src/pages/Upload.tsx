@@ -30,6 +30,7 @@ import { ImageViewer } from "@/components/ImageViewer";
 import { CompactScoreCard } from "@/components/CompactScoreCard";
 import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
 import { generateAnalyticalBlocks } from "@/lib/utils";
+import { FaithfulModePopup, isFocusValidForFaithful } from "@/components/FaithfulModePopup";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -46,6 +47,7 @@ const Upload = () => {
   const [derivatives, setDerivatives] = useState<string[]>([]);
   const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
+  const [showFaithfulPopup, setShowFaithfulPopup] = useState(false);
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
   const [dynamicStrategies, setDynamicStrategies] = useState<any[]>([]);
@@ -858,9 +860,45 @@ const Upload = () => {
             <div className="mt-6">
               <ScoringModeToggle
                 mode={renderMode}
-                onToggle={setRenderMode}
+                onToggle={(mode) => {
+                  setRenderMode(mode);
+                  // If switching to faithful, check if current focus is valid
+                  if (mode === 'faithful' && subCategory) {
+                    // Get category key (e.g., 'selfie' from 'Selfie/Portrait')
+                    const categoryKey = Object.entries({
+                      selfie: "Selfie/Portrait",
+                      couple: "Couple/Group",
+                      fashion: "Fashion/Outfit",
+                      food: "Food/Beverage",
+                      products: "Products",
+                      pets: "Pets/Animals",
+                    }).find(([_, v]) => v === category)?.[0] || 'selfie';
+
+                    if (!isFocusValidForFaithful(categoryKey, subCategory, t)) {
+                      setShowFaithfulPopup(true);
+                    }
+                  }
+                }}
               />
             </div>
+
+            {/* Faithful Mode Popup */}
+            <FaithfulModePopup
+              open={showFaithfulPopup}
+              category={Object.entries({
+                selfie: "Selfie/Portrait",
+                couple: "Couple/Group",
+                fashion: "Fashion/Outfit",
+                food: "Food/Beverage",
+                products: "Products",
+                pets: "Pets/Animals",
+              }).find(([_, v]) => v === category)?.[0] || 'selfie'}
+              currentFocus={subCategory}
+              onSelectFocus={(focus) => {
+                setSubCategory(focus);
+                setShowFaithfulPopup(false);
+              }}
+            />
             
             {/* Bouton Continuer pour mode pré-sélectionné */}
             <div className="flex justify-center">

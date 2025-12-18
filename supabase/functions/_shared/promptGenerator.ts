@@ -3099,109 +3099,134 @@ function buildSculptorBlend(
 ): SignatureBlendResult {
   // Build light-specific corrections from Gemini's technical diagnosis
   const corrections: string[] = [];
-  const proTechniques: string[] = []; // 🔬 v6.1.0 - Conditional Pro Techniques
+  const proTechniques: string[] = []; // 🔬 v6.2.0 - Luminosity Masking (Anti-Halo)
   const diagnosis = analysisData?.technical_diagnosis;
   const lightingConditions = analysisData?.lighting_conditions;
 
   // ==============================================
-  // 🔬 v6.1.0 CONDITIONAL PRO TECHNIQUES
-  // Dodge & Burn + Zone System activated based on diagnosis
+  // 🔬 v6.2.0 LUMINOSITY MASKING (Anti-Halo Fix)
+  // Replaces Dodge & Burn to prevent edge glow artifacts
+  // Key principle: Target TONAL VALUES, not SPATIAL ZONES
   // ==============================================
 
-  // 📍 DODGE & BURN - Activate if lighting has issues (flat, harsh, backlit)
-  const needsDodgeBurn =
+  // 📍 LUMINOSITY MASKING - Activate if lighting needs correction
+  const needsLuminosityMasking =
     lightingConditions === 'flat' ||
     lightingConditions === 'overcast' ||
     lightingConditions === 'harsh_shadows' ||
     lightingConditions === 'hard_light' ||
     lightingConditions === 'backlit' ||
     lightingConditions === 'contre-jour' ||
+    lightingConditions === 'low_light' ||
+    lightingConditions === 'dim' ||
     (diagnosis?.corrections_needed || []).some((c: string) =>
       c.toLowerCase().includes('flat') ||
       c.toLowerCase().includes('shadow') ||
       c.toLowerCase().includes('dimension') ||
-      c.toLowerCase().includes('sculpt')
-    );
-
-  if (needsDodgeBurn) {
-    proTechniques.push(`🎨 DODGE & BURN (ACTIVATED - lighting sculpting needed):
-    → DODGE (lighten): Apply to natural highlight areas on face
-      • Forehead center, nose bridge, upper cheekbones, chin center, cupid's bow
-      • Intensity: ${intensity === 'subtle' ? '5-10%' : intensity === 'balanced' ? '10-18%' : '18-25%'} opacity
-    → BURN (darken): Apply to natural shadow areas to add depth
-      • Temples, under cheekbones, sides of nose, jawline contour, under lower lip
-      • Intensity: ${intensity === 'subtle' ? '3-8%' : intensity === 'balanced' ? '8-15%' : '15-22%'} opacity
-    → Use SOFT LIGHT blending mode for natural integration
-    → Follow facial BONE STRUCTURE - not arbitrary placement
-    → CRITICAL: Enhance existing light, do NOT create new light sources`);
-  }
-
-  // 📍 ZONE SYSTEM - Activate if exposure is mixed or dynamic range issues
-  const needsZoneSystem =
-    diagnosis?.exposure === 'mixed' ||
-    diagnosis?.exposure === 'high_contrast' ||
-    lightingConditions === 'backlit' ||
-    lightingConditions === 'low_light' ||
-    (diagnosis?.corrections_needed || []).some((c: string) =>
-      c.toLowerCase().includes('dynamic range') ||
-      c.toLowerCase().includes('hdr') ||
       c.toLowerCase().includes('contrast')
     );
 
-  if (needsZoneSystem) {
-    proTechniques.push(`📊 ZONE SYSTEM (ACTIVATED - exposure mapping needed):
-    → Apply Ansel Adams Zone System principles for tonal management
-    → Zone 0 (pure black) to Zone X (pure white) - 11 zones total
-    → FACE placement: Key tones on face should fall in Zones IV-VI
-      • Zone IV: Shadow side of face (detail visible)
-      • Zone V: Medium skin tone (18% gray reference)
-      • Zone VI: Highlight side of face (luminous, not blown)
-    → Compress dynamic range intelligently:
-      • Lift Zone I-III shadows to reveal detail
-      • Protect Zone VII-IX highlights from clipping
-    → Local adjustments: Different zone targets for face vs background
-    → Strength: ${intensity === 'subtle' ? 'Subtle compression' : intensity === 'balanced' ? 'Moderate range mapping' : 'Full zone optimization'}
-    → CRITICAL: Preserve natural tonal relationships - enhance, don't flatten`);
+  if (needsLuminosityMasking) {
+    proTechniques.push(`🎭 LUMINOSITY MASKING (ACTIVATED - tonal correction needed):
+
+    ⚠️ ANTI-HALO PRINCIPLE: Target BRIGHTNESS VALUES, never SPATIAL EDGES
+
+    → HIGHLIGHTS MASK (pixels in 70-100% brightness range):
+      • Gently compress to prevent clipping
+      • Recover detail in bright skin areas
+      • Strength: ${intensity === 'subtle' ? '10-15%' : intensity === 'balanced' ? '15-25%' : '25-35%'}
+      • FORBIDDEN: Brightening edges or contours
+
+    → MIDTONES MASK (pixels in 30-70% brightness range):
+      • Primary correction zone - this is where skin lives
+      • Adjust exposure for optimal skin rendering
+      • Strength: ${intensity === 'subtle' ? '15-20%' : intensity === 'balanced' ? '20-35%' : '35-50%'}
+      • This controls overall image brightness feel
+
+    → SHADOWS MASK (pixels in 0-30% brightness range):
+      • Lift to reveal hidden detail
+      • Maintain black point for depth
+      • Strength: ${intensity === 'subtle' ? '10-20%' : intensity === 'balanced' ? '20-35%' : '35-45%'}
+      • FORBIDDEN: Lifting so much that image looks flat
+
+    → CRITICAL ANTI-HALO RULES:
+      • NEVER brighten based on POSITION (edges, contours, silhouettes)
+      • ONLY adjust based on PIXEL BRIGHTNESS VALUE
+      • No rim lighting, no edge glow, no contour enhancement
+      • Subject edges must blend naturally with background`);
+  }
+
+  // 📍 CURVES & LEVELS - Activate if exposure issues detected
+  const needsCurvesLevels =
+    diagnosis?.exposure === 'mixed' ||
+    diagnosis?.exposure === 'high_contrast' ||
+    diagnosis?.exposure === 'underexposed' ||
+    diagnosis?.exposure === 'overexposed' ||
+    (diagnosis?.corrections_needed || []).some((c: string) =>
+      c.toLowerCase().includes('dynamic range') ||
+      c.toLowerCase().includes('exposure') ||
+      c.toLowerCase().includes('contrast')
+    );
+
+  if (needsCurvesLevels) {
+    proTechniques.push(`📈 CURVES & LEVELS (ACTIVATED - global tonal adjustment):
+
+    → LEVELS ADJUSTMENT:
+      • Black point: Set to darkest meaningful shadow (not crushed)
+      • White point: Set to brightest meaningful highlight (not clipped)
+      • Gamma/Midpoint: Adjust for proper skin brightness
+      • Strength: ${intensity === 'subtle' ? 'Gentle' : intensity === 'balanced' ? 'Moderate' : 'Full correction'}
+
+    → CURVES ADJUSTMENT:
+      • Gentle S-curve for natural contrast boost (if needed)
+      • Lift shadows quarter-tone for detail
+      • Roll off highlights for film-like rendering
+      • AVOID: Harsh S-curve that clips shadows/highlights
+
+    → HISTOGRAM TARGET:
+      • Full tonal range utilization (data from 0-255)
+      • No clipping on either end
+      • Face brightness in optimal zone (Zone V equivalent)`);
   }
 
   // 💡 EXPOSURE CORRECTIONS (PRIORITY #1)
   if (diagnosis) {
     if (diagnosis.exposure === 'underexposed') {
-      corrections.push('EXPOSURE FIX: Lift overall exposure +0.5 to +1.0 EV - reveal hidden shadow detail');
-      corrections.push('SHADOW RECOVERY: Open shadows intelligently - preserve natural contrast, avoid flat look');
+      corrections.push('EXPOSURE FIX: Lift midtones via Curves - reveal hidden detail without washing out');
+      corrections.push('SHADOW RECOVERY: Use Shadows Mask to open dark areas - preserve natural contrast');
     } else if (diagnosis.exposure === 'overexposed') {
-      corrections.push('EXPOSURE FIX: Reduce exposure -0.3 to -0.7 EV - recover blown highlights');
-      corrections.push('HIGHLIGHT RECOVERY: Restore detail in bright areas - skin, sky, reflections');
+      corrections.push('EXPOSURE FIX: Pull down Highlights Mask - recover blown areas naturally');
+      corrections.push('HIGHLIGHT RECOVERY: Use Levels white point to restore detail in bright skin');
     } else if (diagnosis.exposure === 'mixed' || diagnosis.exposure === 'high_contrast') {
-      corrections.push('HDR BALANCE: Zone System compression - lift shadows AND recover highlights naturally');
-      corrections.push('LOCAL EXPOSURE: Zone-based correction - different exposure targets for face vs background');
+      corrections.push('TONAL BALANCE: Compress via Luminosity Masking - lift shadows AND recover highlights');
+      corrections.push('DYNAMIC RANGE: Use full tonal correction stack for balanced result');
     } else {
-      corrections.push('EXPOSURE FINE-TUNE: Minor exposure optimization via zone mapping - perfect histogram');
+      corrections.push('EXPOSURE FINE-TUNE: Minor Curves adjustment for optimal histogram distribution');
     }
   }
 
-  // 🌅 LIGHTING CONDITION CORRECTIONS
+  // 🌅 LIGHTING CONDITION CORRECTIONS (Updated for Luminosity Masking)
   if (lightingConditions) {
     if (lightingConditions === 'backlit' || lightingConditions === 'contre-jour') {
-      corrections.push('BACKLIGHT FIX: Dodge & Burn to fill shadow on face - preserve rim light effect');
-      corrections.push('SILHOUETTE RECOVERY: Zone System lift on Zones I-III - reveal subject detail');
+      corrections.push('BACKLIGHT FIX: Lift Shadows Mask aggressively on subject - reveal face detail');
+      corrections.push('RIM LIGHT PRESERVE: Do NOT touch highlights on hair/shoulders - keep natural backlight');
     } else if (lightingConditions === 'harsh_shadows' || lightingConditions === 'hard_light') {
-      corrections.push('SHADOW SOFTENING: Dodge shadow edges - simulate diffused light');
-      corrections.push('CONTRAST BALANCE: Burn highlights slightly - reduce harsh shadow-to-highlight ratio');
+      corrections.push('SHADOW SOFTENING: Lift Shadows Mask gently - reduce harsh contrast');
+      corrections.push('HIGHLIGHT CONTROL: Compress Highlights Mask - reduce intensity of hot spots');
     } else if (lightingConditions === 'low_light' || lightingConditions === 'dim') {
-      corrections.push('LOW LIGHT LIFT: Zone System expansion - lift midtones while protecting black point');
-      corrections.push('SHADOW DETAIL: Careful dodge in shadow areas - balance brightness vs noise');
+      corrections.push('LOW LIGHT LIFT: Boost Midtones Mask - brighten while protecting black point');
+      corrections.push('NOISE AWARENESS: Gentle lift only - aggressive lift reveals noise');
     } else if (lightingConditions === 'flat' || lightingConditions === 'overcast') {
-      corrections.push('FLAT LIGHT SCULPTING: Dodge & Burn to create facial dimension artificially');
-      corrections.push('MICRO-CONTRAST: Enhance local contrast for depth - dodge highlights, burn shadows');
+      corrections.push('FLAT LIGHT FIX: Add contrast via Curves S-curve - create visual depth');
+      corrections.push('MICRO-CONTRAST: Enhance local contrast in Midtones Mask - add dimension without painting');
     }
   }
 
   // Default light corrections if no specific issues AND no pro techniques
   if (corrections.length === 0 && proTechniques.length === 0) {
-    corrections.push('LIGHT OPTIMIZATION: Professional exposure balancing - optimal histogram');
-    corrections.push('DYNAMIC RANGE: Zone System check - ensure full tonal utilization');
-    corrections.push('NATURAL LIGHTING: Light dodge & burn pass - subtle facial dimension enhancement');
+    corrections.push('LIGHT OPTIMIZATION: Professional Curves adjustment - optimal histogram');
+    corrections.push('DYNAMIC RANGE: Full Levels check - ensure no clipping');
+    corrections.push('TONAL BALANCE: Light Luminosity Mask pass - subtle natural enhancement');
   }
 
   // 🧠 GEMINI SPECIFIC DIRECTIVES (same as V4 - important for intelligence)
@@ -3220,26 +3245,32 @@ function buildSculptorBlend(
 
   // Build pro techniques section (only if activated)
   const proTechniquesSection = proTechniques.length > 0
-    ? `\n\n🔬 PROFESSIONAL LIGHTING TECHNIQUES (CONDITIONALLY ACTIVATED):\n${proTechniques.join('\n\n')}`
+    ? `\n\n🔬 PROFESSIONAL LIGHTING TECHNIQUES (LUMINOSITY-BASED - NO EDGE PAINTING):\n${proTechniques.join('\n\n')}`
     : '';
 
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `💡 INTELLIGENT CORRECTION: LIGHT BALANCE (Exposure & Dynamic Range Priority)
+    philosophy: `💡 INTELLIGENT CORRECTION: LIGHT BALANCE (Luminosity Masking - Anti-Halo)
 
-DOMINANT APPROACH: Zero artistic bias - pure exposure and lighting correction.
-This variant prioritizes OPTIMAL LIGHT BALANCE driven by AI analysis.
+DOMINANT APPROACH: Tonal value corrections - NO spatial painting.
+This variant uses LUMINOSITY MASKING to prevent edge glow artifacts.
 ${proTechniquesSection}
+
+🚫 ANTI-HALO RULES (CRITICAL):
+• NEVER brighten edges, contours, or silhouettes
+• NEVER add rim lighting or edge glow
+• ONLY adjust based on PIXEL BRIGHTNESS, not position
+• Subject edges must blend naturally - no "cutout" look
 
 🔍 GEMINI LIGHTING ANALYSIS RESULTS:
 ${corrections.map(c => `• ${c}`).join('\n')}
 
 ⚖️ LIGHT CORRECTION PRIORITY ORDER:
-1. Exposure correction FIRST (proper brightness level)
-2. Shadow recovery SECOND (reveal hidden detail)
-3. Highlight protection THIRD (no blown areas)
-4. Dynamic range optimization LAST (full tonal utilization)
+1. Exposure correction via Curves/Levels FIRST
+2. Shadow recovery via Shadows Mask SECOND
+3. Highlight protection via Highlights Mask THIRD
+4. Midtone optimization LAST (fine-tuning)
 
 🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
 Lighting corrections applied contextually - professional contexts get clean balanced exposure,
@@ -3249,22 +3280,32 @@ lifestyle contexts preserve natural ambient mood and warmth.
 • Original light direction = PRESERVED (do NOT change light source position)
 • Natural shadow placement = KEEP (shadows define form)
 • Existing catchlights = MAINTAIN (eyes must retain original reflections)
-• Ambient mood = RESPECT (correct exposure, don't change atmosphere)
+• Edge transitions = NATURAL (no artificial brightening of contours)
 
 ${intensityLayer}`,
-    technicalDirectives: `LIGHT BALANCE TECHNICAL STACK:
-• Exposure: Zone System mapping (Zones IV-VI for face)
-• Shadows: Dodge to lift (preserve black point, open midtones)
-• Highlights: Burn roll-off recovery (film-like highlight handling)
-• Sculpting: Dodge & Burn for facial dimension (follow bone structure)
-• Local: Luminosity masking for zone-targeted corrections
-• Style: NONE - this is lighting correction, not dramatic relighting
+    technicalDirectives: `LIGHT BALANCE TECHNICAL STACK (v6.2.0 - Anti-Halo):
+• Exposure: Curves + Levels (global tonal adjustment)
+• Shadows: Shadows Luminosity Mask (lift dark tones, not dark AREAS)
+• Highlights: Highlights Luminosity Mask (compress bright tones, not edges)
+• Midtones: Midtones Luminosity Mask (primary skin correction zone)
+• Local: FORBIDDEN - no spatial painting, no dodge & burn
+• Edges: PROTECTED - never brighten contours or silhouettes
+• Style: NONE - this is tonal correction, not dramatic relighting
+
+❌ EXPLICITLY FORBIDDEN:
+• Dodge & Burn on edges
+• Rim lighting enhancement
+• Contour brightening
+• Edge glow / halo effect
+• Silhouette edge lifting
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
       'overexposed', 'underexposed', 'blown highlights', 'crushed blacks',
       'flat lighting', 'HDR look', 'over-processed', 'artificial lighting',
-      'dramatic shadows', 'studio lighting', 'instagram filter', 'heavy vignette'
+      'dramatic shadows', 'studio lighting', 'instagram filter', 'heavy vignette',
+      'edge glow', 'rim lighting', 'halo effect', 'contour brightening',
+      'cutout look', 'artificial edge light', 'silhouette glow'
     ]
   };
 }

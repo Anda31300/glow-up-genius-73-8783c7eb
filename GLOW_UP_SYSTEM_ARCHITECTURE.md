@@ -1,13 +1,81 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.1.0 - CONDITIONAL PRO TECHNIQUES
+**Version**: Golden Master v6.2.0 - ANTI-HALO FIX (V2 Luminosity Masking)
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v6.1.0 - CONDITIONAL PRO TECHNIQUES (Visual Differentiation)
+## 🆕 GOLDEN MASTER v6.2.0 - ANTI-HALO FIX (V2 Light Balance Rework)
+
+### Objectif: Éliminer le halo/contour lumineux créé par V2
+
+**Problème résolu**: V2 (Light Balance) créait un contour de lumière très clair autour du sujet - un "edge glow" ressemblant à un filtre Instagram plutôt qu'à une retouche pro.
+
+**Cause identifiée**: Les techniques Dodge & Burn permettaient à l'IA de "peindre de la lumière" basée sur la POSITION (bords, contours) plutôt que sur la VALEUR DE LUMINOSITÉ des pixels.
+
+**Solution v6.2.0**: Remplacement complet des techniques V2:
+- ❌ **Dodge & Burn** → ✅ **Luminosity Masking** (cible la luminosité, pas les bords)
+- ❌ **Zone System** → ✅ **Curves & Levels** (ajustements globaux, pas zonaux)
+
+### Principe Anti-Halo Fondamental
+
+```
+🚫 INTERDIT: Ajuster basé sur POSITION (bords, contours, silhouettes)
+✅ OBLIGATOIRE: Ajuster basé sur VALEUR DE LUMINOSITÉ du pixel
+
+Exemple:
+- MAUVAIS: "Éclaircir les bords du sujet" → crée un halo
+- BON: "Éclaircir les pixels >70% luminosité" → ajustement naturel
+```
+
+### Nouvelles Techniques V2 (Luminosity Masking)
+
+| Masque | Plage de Luminosité | Action |
+|--------|---------------------|--------|
+| **Highlights Mask** | 70-100% brightness | Récupérer détails dans les hautes lumières |
+| **Midtones Mask** | 30-70% brightness | Équilibrer les tons moyens (visage) |
+| **Shadows Mask** | 0-30% brightness | Ouvrir les ombres sans écraser les noirs |
+
+**Règles Anti-Halo Critiques**:
+1. JAMAIS éclaircir basé sur la position (edges, contours, silhouettes)
+2. SEULEMENT ajuster basé sur la valeur de luminosité du pixel
+3. Pas de "rim light" artificiel, pas de "edge enhancement"
+4. Le sujet doit se fondre naturellement avec l'arrière-plan
+
+### Nouvelles Techniques V2 (Curves & Levels)
+
+| Technique | Paramètres | Effet |
+|-----------|------------|-------|
+| **S-Curve** | Anchor midtones, gentle S | Contrast naturel sans halos |
+| **Black Point** | Set to darkest natural shadow | Profondeur sans écraser |
+| **White Point** | Set to brightest natural highlight | Brillance sans brûler |
+
+### Negative Prompts Ajoutés (Anti-Halo)
+
+```
+- "edge glow"
+- "rim lighting on subject edges"
+- "bright outline"
+- "halo effect"
+- "glowing contour"
+- "backlit edge enhancement"
+- "luminous border around subject"
+```
+
+### Fichiers Modifiés v6.2.0
+
+| Fichier | Changements |
+|---------|-------------|
+| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - remplacement Dodge&Burn → Luminosity Masking |
+| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - remplacement Zone System → Curves & Levels |
+| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - ajout règles anti-halo explicites |
+| `_shared/promptGenerator.ts` | Ajout negative prompts pour edge glow/halo |
+
+---
+
+## GOLDEN MASTER v6.1.0 - CONDITIONAL PRO TECHNIQUES (Visual Differentiation)
 
 ### Objectif: Résoudre la similarité visuelle entre V1-V3
 
@@ -22,7 +90,7 @@
 | Variante | Technique Pro #1 | Condition d'Activation | Technique Pro #2 | Condition d'Activation |
 |----------|-----------------|----------------------|-----------------|----------------------|
 | **V1** | Frequency Separation | `noise_level = moderate/high` OU corrections_needed contient "skin/texture" | Deconvolution | `sharpness = soft/blurry/motion_blur` |
-| **V2** | Dodge & Burn | `lighting_conditions = flat/harsh/backlit` | Zone System | `exposure = mixed/high_contrast` |
+| **V2** | ~~Dodge & Burn~~ **Luminosity Masking** (v6.2.0) | `lighting_conditions = flat/harsh/backlit` | ~~Zone System~~ **Curves & Levels** (v6.2.0) | `exposure = mixed/high_contrast` |
 | **V3** | 3-Way Color Wheels | `white_balance ≠ neutral` (warm/cool/green/mixed) | Split Toning | `lighting_conditions = golden_hour/blue_hour` |
 
 ### Principe Clé: Activation Conditionnelle
@@ -63,20 +131,28 @@ const needsDeconvolution =
 - Restaure définition des pores sans halos
 - Intensité modulée: Subtle=10-20%, Balanced=25-40%, Intense=45-60%
 
-#### V2 - Light Balance (Dodge & Burn + Zone System)
+#### V2 - Light Balance (Luminosity Masking + Curves & Levels) ⚠️ v6.2.0 Anti-Halo
 
-**Dodge & Burn** (si activé):
-- DODGE: Forehead center, nose bridge, upper cheekbones, chin, cupid's bow
-- BURN: Temples, under cheekbones, sides of nose, jawline contour
-- Blending mode: SOFT LIGHT pour intégration naturelle
-- Suit la structure osseuse faciale
-- Intensité modulée: Subtle=5-10%, Balanced=10-18%, Intense=18-25%
+> **⚠️ MISE À JOUR v6.2.0**: Dodge & Burn et Zone System ont été REMPLACÉS par Luminosity Masking et Curves & Levels pour éliminer l'effet halo/contour lumineux.
 
-**Zone System** (si activé):
-- Principes Ansel Adams: 11 zones de Zone 0 (noir) à Zone X (blanc)
-- Face placement: Zones IV-VI (ombres détaillées → highlights lumineux)
-- Compression dynamique intelligente
-- Différentes cibles pour face vs background
+**Luminosity Masking** (si activé):
+- **HIGHLIGHTS MASK** (70-100% brightness): Récupérer détails hautes lumières
+- **MIDTONES MASK** (30-70% brightness): Équilibrer tons moyens (visage)
+- **SHADOWS MASK** (0-30% brightness): Ouvrir ombres sans écraser noirs
+- **RÈGLE ANTI-HALO**: JAMAIS ajuster basé sur POSITION, SEULEMENT sur LUMINOSITÉ
+- Intensité modulée: Subtle=15-25%, Balanced=30-45%, Intense=50-65%
+
+**Curves & Levels** (si activé):
+- **S-Curve**: Anchor midtones, gentle S pour contrast naturel
+- **Black Point**: Set to darkest natural shadow pour profondeur
+- **White Point**: Set to brightest natural highlight pour brillance
+- Global adjustments, pas de manipulation zonale
+
+**Techniques INTERDITES** (causent halos):
+- ❌ Dodge & Burn (peint lumière sur bords)
+- ❌ Zone System (cible positions pas luminosité)
+- ❌ Edge enhancement, rim light artificiel
+- ❌ Tout ajustement basé sur contours/silhouettes
 
 #### V3 - Color Accuracy (3-Way Color Wheels + Split Toning)
 
@@ -97,21 +173,21 @@ const needsDeconvolution =
 
 | Photo Type | V1 Résultat | V2 Résultat | V3 Résultat |
 |------------|-------------|-------------|-------------|
-| Selfie bruité + flou | Frequency Sep + Deconv = Peau claire, texture préservée | Léger D&B si flat | Color Wheels si cast |
-| Portrait contre-jour | Léger si skin issues | D&B + Zone System = Face révélée, rim light préservé | Split Toning si ambiance |
-| Photo tungsten (orange) | Freq Sep si bruit | D&B si shadows dures | 3-Way Wheels = Neutralisation cast, peau corrigée |
+| Selfie bruité + flou | Frequency Sep + Deconv = Peau claire, texture préservée | Luminosity Masking = équilibrage tonal SANS halo | Color Wheels si cast |
+| Portrait contre-jour | Léger si skin issues | Luminosity Masking + Curves = Face révélée, PAS de rim light artificiel | Split Toning si ambiance |
+| Photo tungsten (orange) | Freq Sep si bruit | Curves & Levels = shadows ouvertes sans halo | 3-Way Wheels = Neutralisation cast, peau corrigée |
 
 ### Fichiers Modifiés
 
 | Fichier | Changements |
 |---------|-------------|
 | `_shared/promptGenerator.ts` | `buildPuristBlend()` - ajout Frequency Separation + Deconvolution conditionnels |
-| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - ajout Dodge & Burn + Zone System conditionnels |
+| `_shared/promptGenerator.ts` | `buildSculptorBlend()` - ~~Dodge & Burn + Zone System~~ → **Luminosity Masking + Curves & Levels** (v6.2.0) |
 | `_shared/promptGenerator.ts` | `buildEditorialBlend()` - ajout 3-Way Color Wheels + Split Toning conditionnels |
 
 ---
 
-## 🆕 GOLDEN MASTER v6.0.0 - 4×CORRECTOR ARCHITECTURE (Intelligent Correction Focus)
+## GOLDEN MASTER v6.0.0 - 4×CORRECTOR ARCHITECTURE (Intelligent Correction Focus)
 
 ### Objectif: Éliminer l'effet "filtre Instagram" - Toutes les variantes = corrections intelligentes
 
