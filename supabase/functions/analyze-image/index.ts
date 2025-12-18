@@ -639,7 +639,7 @@ function normalizeStrategies(
 }
 
 // ========================================
-// 🛡️ COMPLIANCE GUARDS v1.0.0 - ENFORCEMENT POST-PROCESSING
+// 🛡️ COMPLIANCE GUARDS v2.0.0 - ENFORCEMENT POST-PROCESSING
 // ========================================
 // This function runs AFTER Gemini generates recipes.
 // It checks if critical rules were applied and INJECTS them if missing.
@@ -650,41 +650,52 @@ interface ComplianceContext {
   category: string;
   subCategory: string;
   renderMode: 'creative' | 'faithful';
+  intensityMode: 'subtle' | 'balanced' | 'intense';
   detected_framing: string | null;
   technical_diagnosis: {
     sharpness?: string;
     exposure?: string;
     noise_level?: string;
   } | null;
+  // 🆕 v2.0.0 - Extended context for new guards
+  detected_gender: 'female' | 'male' | 'mixed' | 'unknown' | null;
+  gender_confidence: number | null;
+  detected_age_group: string | null;
+  staging_suggestions: { add: string[]; remove: string[] } | null;
 }
 
 /**
  * 🛡️ Apply Compliance Guards to all strategies
  *
- * Guards implemented:
+ * Guards implemented (v2.0.0):
  * 1. BIOMETRIC GUARD - Body extension from closeup
  * 2. RESTORATION GUARD - Blur/deconvolution for soft images
  * 3. OCR GUARD - Text protection for products
  * 4. ANTI-CARTOON GUARD - Photorealism for animals
+ * 5. 💄 MAKEUP GUARD - Enforce makeup rules for females in Creative mode
+ * 6. 🎭 POSE/ANGLE GUARD - Block/allow pose changes based on intensity
+ * 7. 📦 STAGING LIMIT GUARD - Enforce accessory limits per intensity
+ * 8. 🚫 GENDER ENFORCEMENT GUARD - Remove makeup from male subjects
  *
  * @param strategies - Normalized strategies from Gemini
- * @param context - Analysis context (category, framing, diagnosis, etc.)
+ * @param context - Analysis context (category, framing, diagnosis, gender, staging, etc.)
  * @returns Modified strategies with compliance injections
  */
 function applyComplianceGuards(
   strategies: any[],
   context: ComplianceContext
 ): any[] {
-  console.log(`[Guard] 🛡️ COMPLIANCE GUARD SYSTEM v1.0.0 - Checking ${strategies.length} recipes...`);
+  console.log(`[Guard] 🛡️ COMPLIANCE GUARD SYSTEM v2.0.0 - Checking ${strategies.length} recipes...`);
   console.log(`[Guard] 📊 Context: category="${context.category}", subCategory="${context.subCategory}", framing="${context.detected_framing}", sharpness="${context.technical_diagnosis?.sharpness || 'unknown'}"`);
+  console.log(`[Guard] 📊 Extended: gender="${context.detected_gender}", confidence=${context.gender_confidence}, age="${context.detected_age_group}", intensity="${context.intensityMode}"`);
 
-  const { category, subCategory, renderMode, detected_framing, technical_diagnosis } = context;
+  const { category, subCategory, renderMode, intensityMode, detected_framing, technical_diagnosis, detected_gender, gender_confidence, detected_age_group, staging_suggestions } = context;
 
   // Normalize for bilingual support
   const sub = (subCategory || '').toLowerCase();
   const cat = (category || '').toLowerCase();
 
-  // Pre-compute guard trigger conditions
+  // Pre-compute guard trigger conditions (ORIGINAL 4)
   const isFullBodyTarget = sub.includes('full body') || sub.includes('corps entier') || sub.includes('full_body');
   const isCloseupSource = detected_framing === 'CLOSEUP' || detected_framing === 'EXTREME_CLOSEUP';
   const isBlurry = technical_diagnosis?.sharpness === 'soft' ||
@@ -693,9 +704,27 @@ function applyComplianceGuards(
   const isProduct = cat.includes('product') || cat.includes('produit');
   const isAnimal = cat.includes('animal') || cat.includes('pet') || cat.includes('chien') || cat.includes('chat');
   const isCreativeMode = renderMode === 'creative';
+  const isFaithfulMode = renderMode === 'faithful';
+
+  // Pre-compute guard trigger conditions (NEW 4)
+  const isHumanCategory = cat.includes('selfie') || cat.includes('portrait') || cat.includes('couple') ||
+                          cat.includes('group') || cat.includes('people') || cat.includes('fashion');
+  const isFemale = detected_gender === 'female' && (gender_confidence || 0) >= 0.80;
+  const isMale = detected_gender === 'male';
+  const isAdult = detected_age_group === 'adult' || detected_age_group === 'senior';
+  const isMakeupFocus = sub.includes('maquillage') || sub.includes('makeup');
+  const allowGeometryCorrection = isCreativeMode && intensityMode === 'intense';
+
+  // Staging limits per intensity
+  const stagingLimits: Record<string, number> = {
+    intense: 5,   // Max 4 accessories + 1 object
+    balanced: 2,  // 1 object OR 2 accessories
+    subtle: 1     // Max 1 item
+  };
 
   // Log which guards are eligible
   console.log(`[Guard] 🔍 Guard eligibility: BIOMETRIC=${isCloseupSource && isFullBodyTarget}, RESTORATION=${isBlurry}, OCR=${isProduct}, ANTI-CARTOON=${isAnimal && isCreativeMode}`);
+  console.log(`[Guard] 🔍 NEW guards: MAKEUP=${isCreativeMode && isFemale && isAdult && isHumanCategory}, POSE=${isHumanCategory}, STAGING_LIMIT=${(staging_suggestions?.add?.length || 0) > 0}, GENDER=${isMale && isHumanCategory}`);
 
   let totalGuardsActivated = 0;
 
@@ -772,6 +801,124 @@ function applyComplianceGuards(
       }
     }
 
+    // ========================================
+    // 🆕 NEW GUARDS v2.0.0
+    // ========================================
+
+    // 💄 GUARD 5: MAKEUP ENFORCEMENT (FEMALES ONLY IN CREATIVE MODE)
+    if (isCreativeMode && isHumanCategory && isFemale && isAdult) {
+      const hasMakeupTerms = promptLower.includes('makeup') ||
+                             promptLower.includes('maquillage') ||
+                             promptLower.includes('manicure') ||
+                             promptLower.includes('manucure') ||
+                             promptLower.includes('lipstick') ||
+                             promptLower.includes('eyeshadow') ||
+                             promptLower.includes('nail');
+
+      // Different rules based on intensity and focus
+      if (isMakeupFocus) {
+        // Focus = Makeup: ALWAYS require makeup instructions
+        if (!hasMakeupTerms) {
+          const makeupInstructions = intensityMode === 'intense'
+            ? 'Apply bold artistic full-face makeup (very colorful, almost cosplay-level). Manicure with vibrant color and shape change on hands, color only on feet.'
+            : intensityMode === 'balanced'
+            ? 'Apply polished colorful makeup. Refine manicure with elegant color and subtle shape.'
+            : 'Apply visible aesthetic makeup. Subtle nail color enhancement.';
+
+          console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Missing makeup for focus=Makeup (${intensityMode})`);
+          coherentPrompt += ` CRITICAL (FEMALE SUBJECT): ${makeupInstructions}`;
+          modifications.push('MAKEUP_FOCUS');
+          totalGuardsActivated++;
+        }
+      } else if (intensityMode === 'intense') {
+        // Creative Intense (general): MANDATORY if no makeup visible
+        if (!hasMakeupTerms) {
+          console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Missing mandatory makeup for Creative Intense`);
+          coherentPrompt += ' CRITICAL (FEMALE SUBJECT - CREATIVE INTENSE): Add elegant visible makeup if absent. Add manicure with color. This is MANDATORY for female subjects in Creative Intense mode.';
+          modifications.push('MAKEUP_INTENSE');
+          totalGuardsActivated++;
+        }
+      } else if (intensityMode === 'balanced') {
+        // Creative Balanced (general): POSSIBLE if recommended
+        // Don't force, but add a gentle suggestion if completely absent
+        if (!hasMakeupTerms && !promptLower.includes('preserve') && !promptLower.includes('natural')) {
+          console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Adding optional makeup suggestion for Creative Balanced`);
+          coherentPrompt += ' SUGGESTION (FEMALE SUBJECT - CREATIVE BALANCED): If no makeup visible, consider adding subtle elegant makeup and slight nail color for professional polish.';
+          modifications.push('MAKEUP_BALANCED_SUGGESTION');
+          totalGuardsActivated++;
+        }
+      }
+      // Creative Subtle: No makeup action needed (preserve natural look)
+    }
+
+    // 🎭 GUARD 6: POSE/ANGLE ENFORCEMENT
+    if (isHumanCategory) {
+      const hasPoseChangeTerms = promptLower.includes('pose') ||
+                                  promptLower.includes('posture') ||
+                                  promptLower.includes('angle') ||
+                                  promptLower.includes('position') ||
+                                  promptLower.includes('straighten') ||
+                                  promptLower.includes('adjust body');
+
+      if (isFaithfulMode || (isCreativeMode && intensityMode === 'subtle')) {
+        // FAITHFUL or Creative Subtle: BLOCK pose changes
+        if (hasPoseChangeTerms && !promptLower.includes('preserve pose') && !promptLower.includes('maintain pose')) {
+          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Blocking unauthorized pose changes in ${renderMode}/${intensityMode}`);
+          coherentPrompt += ' CRITICAL OVERRIDE: Do NOT change pose, posture, or viewing angle. Preserve exact original body position and camera perspective. Technical improvements only.';
+          modifications.push('POSE_BLOCKED');
+          totalGuardsActivated++;
+        }
+      } else if (isCreativeMode && intensityMode === 'balanced') {
+        // Creative Balanced: Allow MODERATE pose adjustments
+        if (hasPoseChangeTerms && (promptLower.includes('dramatic') || promptLower.includes('significant') || promptLower.includes('completely'))) {
+          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Limiting pose changes to moderate in Creative Balanced`);
+          coherentPrompt += ' POSE LIMIT: Only MODERATE pose adjustments allowed. Subtle repositioning and natural improvements permitted. NO dramatic pose transformations.';
+          modifications.push('POSE_LIMITED');
+          totalGuardsActivated++;
+        }
+      } else if (isCreativeMode && intensityMode === 'intense') {
+        // Creative Intense: AUTHORIZE dramatic pose changes if not already mentioned
+        if (!hasPoseChangeTerms) {
+          console.log(`[Guard] 🎭 POSE GUARD ACTIVATED - Recipe ${index + 1}: Authorizing pose changes for Creative Intense`);
+          coherentPrompt += ' POSE AUTHORIZATION (CREATIVE INTENSE): Dramatic pose changes are AUTHORIZED. You may transform casual pose to power pose, improve posture (slouched to upright), and adjust viewing angle for maximum impact.';
+          modifications.push('POSE_AUTHORIZED');
+          totalGuardsActivated++;
+        }
+      }
+    }
+
+    // 📦 GUARD 7: STAGING LIMIT ENFORCEMENT
+    if (staging_suggestions?.add && staging_suggestions.add.length > 0) {
+      const maxAllowed = stagingLimits[intensityMode] || 2;
+      const currentCount = staging_suggestions.add.length;
+
+      if (currentCount > maxAllowed) {
+        console.log(`[Guard] 📦 STAGING LIMIT GUARD ACTIVATED - Recipe ${index + 1}: Trimming staging from ${currentCount} to ${maxAllowed} items (${intensityMode})`);
+
+        // Warn in the prompt about the limit
+        coherentPrompt += ` STAGING LIMIT (${intensityMode.toUpperCase()}): Maximum ${maxAllowed} staging items allowed. Priority items: ${staging_suggestions.add.slice(0, maxAllowed).join(', ')}. Ignore excess items.`;
+        modifications.push(`STAGING_TRIMMED_${currentCount}_TO_${maxAllowed}`);
+        totalGuardsActivated++;
+      }
+    }
+
+    // 🚫 GUARD 8: GENDER ENFORCEMENT (NO MAKEUP FOR MALES)
+    if (isHumanCategory && isMale) {
+      const hasMakeupForMale = promptLower.includes('makeup') ||
+                               promptLower.includes('maquillage') ||
+                               promptLower.includes('lipstick') ||
+                               promptLower.includes('eyeshadow') ||
+                               promptLower.includes('manicure') ||
+                               promptLower.includes('manucure');
+
+      if (hasMakeupForMale) {
+        console.log(`[Guard] 🚫 GENDER GUARD ACTIVATED - Recipe ${index + 1}: Removing makeup instructions for male subject`);
+        coherentPrompt += ' CRITICAL GENDER RULE: This subject is MALE. Do NOT apply any makeup, manicure, lipstick, or cosmetic enhancements. Focus on skin texture, lighting, and technical improvements only. Preserve masculine natural appearance.';
+        modifications.push('MALE_NO_MAKEUP');
+        totalGuardsActivated++;
+      }
+    }
+
     // Log modifications for this strategy
     if (modifications.length > 0) {
       console.log(`[Guard] 📝 Recipe ${index + 1} compliance injections:`, modifications.join(', '));
@@ -798,7 +945,7 @@ function applyComplianceGuards(
 // ========================================
 // MAIN HANDLER
 // ========================================
-const FUNCTION_VERSION = 'v2.2.0-COMPLIANCE-GUARDS'; // 🛡️ Added 4 Compliance Guards (Biometric, Restoration, OCR, Anti-Cartoon)
+const FUNCTION_VERSION = 'v2.3.0-COMPLIANCE-GUARDS-V2'; // 🛡️ v2.0.0 Guards: +Makeup, +Pose/Angle, +Staging Limits, +Gender Enforcement
 
 serve(async (req) => {
   // PRIORITY: Handle CORS preflight immediately
@@ -1151,15 +1298,22 @@ serve(async (req) => {
       // Continue with unvalidated (recovery was attempted in validateGeminiRecipes)
     }
 
-    // 🛡️ PHASE 1.3: COMPLIANCE GUARDS - Force critical rules if Gemini forgot
+    // 🛡️ PHASE 1.3: COMPLIANCE GUARDS v2.0.0 - Force critical rules if Gemini forgot
     // This is the "belt AND suspenders" approach - trust but verify
+    // Now includes: Makeup, Pose/Angle, Staging Limits, Gender enforcement
     try {
       const complianceContext: ComplianceContext = {
         category,
         subCategory,
         renderMode: calculatedRenderMode,
+        intensityMode: calculatedIntensityMode,
         detected_framing: result.detected_framing,
-        technical_diagnosis: result.technical_diagnosis
+        technical_diagnosis: result.technical_diagnosis,
+        // 🆕 v2.0.0 - Extended context for new guards
+        detected_gender: result.detected_gender,
+        gender_confidence: result.gender_confidence,
+        detected_age_group: result.detected_age_group,
+        staging_suggestions: result.staging_suggestions
       };
 
       const guardedStrategies = applyComplianceGuards(finalStrategies, complianceContext);

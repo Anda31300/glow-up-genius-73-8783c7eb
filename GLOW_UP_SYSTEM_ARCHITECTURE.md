@@ -1,13 +1,145 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.7.0 - RECIPE-BLEND ALIGNMENT (The Missing Link)
-**Date**: 2025-12-17
+**Version**: Golden Master v5.9.0 - COMPLIANCE GUARDS V2 (Makeup/Pose/Staging/Gender Enforcement)
+**Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v5.7.0 - RECIPE-BLEND ALIGNMENT (The Missing Link)
+## 🆕 GOLDEN MASTER v5.9.0 - COMPLIANCE GUARDS V2 (Full Rules Enforcement)
+
+### Objectif: Reconnecter TOUTES les règles déconnectées du système
+
+**Problème résolu**: Plusieurs règles documentées n'étaient pas réellement appliquées:
+- Règles maquillage par intensité (Creative) → Dépendait 100% de Gemini
+- Règles pose/angle par intensité → `allowGeometryCorrection` loggé mais jamais utilisé
+- Limites staging par intensité → Aucune vérification du nombre d'éléments
+- Règles gender (male = jamais maquillage) → Passées mais pas vérifiées
+
+**Solution**: **Compliance Guards v2.0.0** - 4 nouveaux guards d'enforcement:
+
+### Nouveaux Guards Implémentés
+
+| Guard | Trigger | Action |
+|-------|---------|--------|
+| 💄 **MAKEUP GUARD** | Creative + Female + Adult + Human | Injecte instructions maquillage selon intensité |
+| 🎭 **POSE/ANGLE GUARD** | Human category | Block/Limit/Authorize selon mode×intensité |
+| 📦 **STAGING LIMIT GUARD** | staging_suggestions.add > 0 | Trim selon limites (intense=5, balanced=2, subtle=1) |
+| 🚫 **GENDER ENFORCEMENT** | Male + Human | Supprime toute instruction de maquillage |
+
+### Matrice d'Application
+
+**💄 MAKEUP GUARD:**
+| Mode | Intensité | Focus=Makeup | Focus=Autre |
+|------|-----------|--------------|-------------|
+| Creative | Intense | Bold cosplay + manicure | OBLIGATOIRE si absent |
+| Creative | Balanced | Polished colorful | POSSIBLE (suggestion) |
+| Creative | Subtle | Visible aesthetic | Non applicable |
+| Faithful | * | ❌ Skip | ❌ Skip |
+
+**🎭 POSE/ANGLE GUARD:**
+| Mode | Intensité | Comportement |
+|------|-----------|--------------|
+| Faithful | * | BLOCK - Supprime toute instruction de pose |
+| Creative | Subtle | BLOCK - Supprime toute instruction de pose |
+| Creative | Balanced | LIMIT - Bloque "dramatic", autorise "moderate" |
+| Creative | Intense | AUTHORIZE - Injecte autorisation si absente |
+
+**📦 STAGING LIMIT GUARD:**
+| Intensité | Max Items | Exemple |
+|-----------|-----------|---------|
+| Intense | 5 | 4 accessoires + 1 objet |
+| Balanced | 2 | 1 objet OU 2 accessoires |
+| Subtle | 1 | 1 item max |
+
+### Logs de Diagnostic
+
+```
+[Guard] 🛡️ COMPLIANCE GUARD SYSTEM v2.0.0 - Checking 4 recipes...
+[Guard] 📊 Context: category="Selfie/Portrait", subCategory="Face", framing="MEDIUM_SHOT"
+[Guard] 📊 Extended: gender="female", confidence=0.92, age="adult", intensity="intense"
+[Guard] 🔍 NEW guards: MAKEUP=true, POSE=true, STAGING_LIMIT=false, GENDER=false
+[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe 1: Missing mandatory makeup for Creative Intense
+[Guard] 🎭 POSE GUARD ACTIVATED - Recipe 2: Authorizing pose changes for Creative Intense
+[Guard] ✅ COMPLIANCE ENFORCEMENT COMPLETE: 2 guard injection(s) applied
+```
+
+### Fichiers Modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `analyze-image/index.ts` | +4 nouveaux guards dans `applyComplianceGuards()` |
+| `analyze-image/index.ts` | `ComplianceContext` étendu avec gender/age/staging/intensity |
+| `analyze-image/index.ts` | v2.3.0-COMPLIANCE-GUARDS-V2 |
+
+---
+
+## 🔬 GOLDEN MASTER v5.8.0 - BLUR BOOST (Automatic Quality Restoration)
+
+### Objectif: Corriger automatiquement les images floues sans compromis
+
+**Problème résolu**: Les images floues restaient avec du grain au lieu d'être nettes car la strength était trop conservative. Le système n'avait pas assez de "latitude" pour reconstruire les détails perdus.
+
+**Solution**: **BLUR BOOST** - Détection automatique du flou et augmentation de la strength.
+
+### Mécanisme
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    BLUR BOOST v1.0 - Auto-Detection                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  1. Gemini détecte: technical_diagnosis.sharpness = "soft" | "motion_blur" | "out_of_focus"
+│                                                                          │
+│  2. enhance-image détecte ce flag et BOOST la strength:                 │
+│     - FAITHFUL Intense: 0.50 → 0.62 (+0.12)                             │
+│     - FAITHFUL Balanced: 0.45 → 0.57 (+0.12)                            │
+│     - CREATIVE Balanced: 0.65 → 0.70 (capped)                           │
+│                                                                          │
+│  3. Cap de sécurité: JAMAIS > 0.70 (préservation identité)              │
+│                                                                          │
+│  AVANT: Image floue → strength 0.50 → grain au lieu de netteté          │
+│  APRÈS: Image floue → strength 0.62 → reconstruction détails propre     │
+│                                                                          │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Paramètres
+
+| Paramètre | Valeur | Raison |
+|-----------|--------|--------|
+| `BLUR_BOOST_AMOUNT` | +0.12 | 12% de latitude supplémentaire pour reconstruction |
+| `BLUR_BOOST_MAX_CAP` | 0.70 | Ne jamais dépasser 70% même avec boost (préserve identité) |
+
+### Conditions de Déclenchement
+
+| Valeur sharpness | Boost activé? | Raison |
+|------------------|---------------|--------|
+| `"sharp"` | ❌ Non | Image déjà nette |
+| `"soft"` | ✅ Oui | Légèrement floue |
+| `"motion_blur"` | ✅ Oui | Flou de mouvement |
+| `"out_of_focus"` | ✅ Oui | Hors focus |
+
+### Fichiers Modifiés
+
+| Fichier | Changements |
+|---------|-------------|
+| `enhance-image/index.ts` | +25 lignes: Section BLUR BOOST après calcul strength, avant Zoom Guard |
+
+### Ordre des Guards (Important)
+
+```
+1. Calcul strength initial (universalMatrix)
+2. 🔬 BLUR BOOST (nouveau) ← Augmente si flou
+3. 📸 ZOOM GUARD ← Peut réduire si zoom risk
+4. 🛡️ BIOMETRIC CAP ← Peut réduire si Creative Intense + Human
+5. → Strength finale utilisée pour génération
+```
+
+---
+
+## 🔗 GOLDEN MASTER v5.7.0 - RECIPE-BLEND ALIGNMENT (The Missing Link)
 
 ### Objectif: Connecter les Recettes Gemini aux Signature Blends
 
@@ -173,7 +305,9 @@ Un retoucheur professionnel sait que changer l'éclairage ou la colorimétrie ne
 1. **Pédagogie (Ceinture)**: Exemples BAD vs GOOD dans le prompt système
 2. **Force (Bretelles)**: Injection post-traitement si Gemini a oublié
 
-### Guards Implémentés (4 Guards)
+### Guards Implémentés (8 Guards Total - v2.0.0)
+
+**Guards Originaux v1.0.0:**
 
 | Guard | Trigger | Injection si Manquant |
 |-------|---------|----------------------|
@@ -181,6 +315,15 @@ Un retoucheur professionnel sait que changer l'éclairage ou la colorimétrie ne
 | **🔬 RESTORATION GUARD** | technical_diagnosis.sharpness ≠ sharp | Deconvolution, Laplacian edge enhancement, motion deblur |
 | **📦 OCR GUARD** | category = Product | Protection texte/logo, OCR integrity, zero distortion |
 | **🐾 ANTI-CARTOON GUARD** | category = Animal + mode = Creative | National Geographic style, Kajiya-Kay fur, NO CGI/cartoon |
+
+**Nouveaux Guards v2.0.0 (voir section v5.9.0):**
+
+| Guard | Trigger | Injection si Manquant |
+|-------|---------|----------------------|
+| **💄 MAKEUP GUARD** | Creative + Female + Adult + Human | Instructions maquillage selon intensité |
+| **🎭 POSE/ANGLE GUARD** | Human category | Block/Limit/Authorize pose selon mode×intensité |
+| **📦 STAGING LIMIT GUARD** | staging_suggestions.add > limite | Trim au maximum autorisé par intensité |
+| **🚫 GENDER ENFORCEMENT** | Male + Human + maquillage détecté | Supprime toute instruction de maquillage |
 
 ### Architecture avec Compliance Guards
 
@@ -220,7 +363,7 @@ Le système inclut maintenant des exemples pédagogiques BAD vs GOOD pour chaque
 ### Logs de Diagnostic
 
 ```
-[Guard] 🛡️ COMPLIANCE GUARD SYSTEM v1.0.0 - Checking 4 recipes...
+[Guard] 🛡️ COMPLIANCE GUARD SYSTEM v2.0.0 - Checking 4 recipes...
 [Guard] 📊 Context: category="Selfie/Portrait", subCategory="Full Body", framing="CLOSEUP"
 [Guard] 🔍 Guard eligibility: BIOMETRIC=true, RESTORATION=false, OCR=false, ANTI-CARTOON=false
 [Guard] 🛡️ BIOMETRIC GUARD ACTIVATED - Recipe 1: Missing body extension physics
@@ -234,7 +377,7 @@ Le système inclut maintenant des exemples pédagogiques BAD vs GOOD pour chaque
 |---------|--------------|
 | `_shared/goldenMasterPrompt.ts` | +`buildComplianceExamples()` - Section pédagogique BAD vs GOOD |
 | `analyze-image/index.ts` | +`applyComplianceGuards()` - Fonction d'injection post-traitement |
-| `analyze-image/index.ts` | v2.2.0-COMPLIANCE-GUARDS - Nouvelle version |
+| `analyze-image/index.ts` | v2.3.0-COMPLIANCE-GUARDS-V2 - 8 guards total |
 
 ---
 

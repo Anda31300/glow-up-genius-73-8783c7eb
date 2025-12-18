@@ -1082,6 +1082,31 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
                 console.log(`[Variant ${variantIndex}] ✅ strength_multiplier retrieved from strategy.parameters: ${strengthMultiplier}`);
               }
 
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🔬 BLUR BOOST v1.0 - Automatic strength increase for blurry images
+              // ═══════════════════════════════════════════════════════════════════════════
+              // Problem: Blurry images need MORE latitude to reconstruct details
+              // Current strengths are too conservative → results in grain instead of clarity
+              // Solution: Detect blur and boost strength by +0.12 (capped at 0.70 max)
+              // ═══════════════════════════════════════════════════════════════════════════
+              const sharpnessStatus = analysisData?.technical_diagnosis?.sharpness;
+              const isBlurry = sharpnessStatus === 'soft' ||
+                               sharpnessStatus === 'motion_blur' ||
+                               sharpnessStatus === 'out_of_focus';
+
+              const BLUR_BOOST_AMOUNT = 0.12; // +12% more transformation latitude
+              const BLUR_BOOST_MAX_CAP = 0.70; // Never exceed 70% even with boost (preserve identity)
+
+              if (isBlurry) {
+                const originalStrength = strengthMultiplier;
+                const boostedStrength = strengthMultiplier + BLUR_BOOST_AMOUNT;
+                strengthMultiplier = Math.min(boostedStrength, BLUR_BOOST_MAX_CAP);
+
+                console.log(`[Variant ${variantIndex}] 🔬 BLUR BOOST ACTIVATED - Image sharpness: "${sharpnessStatus}"`);
+                console.log(`[Variant ${variantIndex}] 🔬 Strength boost: ${originalStrength.toFixed(2)} + ${BLUR_BOOST_AMOUNT} → ${strengthMultiplier.toFixed(2)} (max cap: ${BLUR_BOOST_MAX_CAP})`);
+                console.log(`[Variant ${variantIndex}] 🔬 Reason: Blurry images need more latitude for detail reconstruction`);
+              }
+
               // 📸 ZOOM GUARD: Apply strength cap if zoom risk detected
               const zoomRisk = calculateZoomRisk(analysisData?.detected_framing, subCategory || 'portrait', category || 'photo');
               let zoomNegativePrompts: string[] = [];
