@@ -21,8 +21,8 @@ import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 // ========================================
 // 🎨 WATERMARK CONFIGURATION (Freemium Protection)
 // ========================================
-// Logo URL - Replace with your actual logo URL from Supabase Storage or CDN
-const WATERMARK_LOGO_URL = Deno.env.get('WATERMARK_LOGO_URL') || "https://your-project.supabase.co/storage/v1/object/public/assets/logo-watermark.png";
+// Logo URL - Supabase Storage public URL
+const WATERMARK_LOGO_URL = Deno.env.get('WATERMARK_LOGO_URL') || "https://edokwhbnurvgirjtzmyf.supabase.co/storage/v1/object/public/assets/logo-watermark.png";
 
 // Watermark styling
 const WATERMARK_CONFIG = {
