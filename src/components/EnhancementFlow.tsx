@@ -1027,15 +1027,24 @@ export const EnhancementFlow = ({
                   console.log('[SSE] Received strategies event (early):', data.strategies.length);
                 }
               }
+            } else if (data.type === 'heartbeat') {
+              // 💓 v6.3.1 HEARTBEAT: Backend sends keepalive during long operations
+              // This prevents the 75s watchdog from firing
+              console.log(`[SSE] 💓 Heartbeat received (variant ${data.variant})`);
+              // Update message to show generation is still in progress
+              if (data.message) {
+                setGenerationMessage(data.message);
+              }
+              // Note: watchdog is reset by resetWatchdog() call at top of message loop
             } else if (data.type === 'progress') {
               setGenerationProgress({ current: data.current, total: data.total });
-              
+
               // ✅ SHOW MESSAGE from backend
               if (data.message) {
                 setGenerationMessage(data.message);
                 console.log("[SSE] Backend message:", data.message);
               }
-              
+
               // Progress advancing, reset counters
               if (data.current > 0) {
                 zeroProgressCount = 0;

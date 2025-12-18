@@ -1546,12 +1546,39 @@ YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
 
               // 🧹 v3.0.2: Sanitization moved to aiClient.ts ("Douanier Final")
               // The prompt is sanitized AFTER mode suffixes are added, not before
-              const generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, {
-                mode: normalizedMode,
-                strengthMultiplier: strengthMultiplier,
-                category: category,
-                zoomNegativePrompts: zoomNegativePrompts
-              });
+
+              // 💓 v6.3.1 HEARTBEAT: Keep SSE connection alive during long Nano Banana generation
+              // Frontend watchdog is 75s, so we send heartbeat every 20s to prevent timeout
+              const HEARTBEAT_INTERVAL_MS = 20000; // 20 seconds
+              let heartbeatCount = 0;
+              const heartbeatInterval = setInterval(() => {
+                heartbeatCount++;
+                console.log(`[Variant ${variantIndex}] 💓 Heartbeat ${heartbeatCount} - generation in progress...`);
+                controller.enqueue(
+                  new TextEncoder().encode(
+                    formatSSE({
+                      type: 'heartbeat',
+                      variant: variantIndex,
+                      timestamp: Date.now(),
+                      message: `Generating variant ${variantIndex + 1}/${variantCount}...`
+                    })
+                  )
+                );
+              }, HEARTBEAT_INTERVAL_MS);
+
+              let generatedImageUrl: string | null = null;
+              try {
+                generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, {
+                  mode: normalizedMode,
+                  strengthMultiplier: strengthMultiplier,
+                  category: category,
+                  zoomNegativePrompts: zoomNegativePrompts
+                });
+              } finally {
+                // 💓 Always clear heartbeat interval
+                clearInterval(heartbeatInterval);
+                console.log(`[Variant ${variantIndex}] 💓 Heartbeat stopped after ${heartbeatCount} beats`);
+              }
 
               if (!generatedImageUrl) {
                 throw new Error(`Variant ${variantIndex} generation failed`);

@@ -1,13 +1,94 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.3.0 - FILL LIGHT SIMULATION (V2 Visual Differentiation)
+**Version**: Golden Master v6.3.1 - HEARTBEAT SSE + FAITHFUL MODE FIXES
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v6.3.0 - FILL LIGHT SIMULATION (V2 Visual Differentiation)
+## 🆕 GOLDEN MASTER v6.3.1 - HEARTBEAT SSE + FAITHFUL MODE FIXES
+
+### Objectif: Corriger la perte de progression pendant la génération + Finaliser Faithful Mode
+
+---
+
+### Fix 1: Heartbeat SSE (Perte de progression)
+
+**Problème résolu**: La barre de progression disparaissait pendant la génération des variantes, obligeant l'utilisateur à recliquer sur "Continuer les améliorations".
+
+**Cause identifiée**:
+- Frontend: Watchdog timer de **75 secondes** annule la connexion SSE si aucun message reçu
+- Backend: Appel Nano Banana peut prendre **30-90 secondes** sans envoyer de message
+- Résultat: Si génération > 75s → Watchdog fire → Connexion annulée
+
+**Solution v6.3.1**: Heartbeat SSE toutes les 20 secondes pendant la génération
+
+```
+Flow corrigé:
+1. Backend envoie "progress: variant 1/4"
+2. Backend démarre heartbeat interval (20s)
+3. Appel Nano Banana (30-60s)
+4. Heartbeat envoyé à 20s, 40s, 60s...
+5. Frontend reset watchdog à chaque heartbeat
+6. Backend stop heartbeat après génération
+7. Connexion maintenue → Progress bar stable
+```
+
+**Fichiers modifiés:**
+| Fichier | Changement |
+|---------|------------|
+| `enhance-image/index.ts` | Ajout `setInterval` heartbeat autour de `callNanoBananaImageGeneration` |
+| `EnhancementFlow.tsx` | Ajout handler pour `data.type === 'heartbeat'` |
+
+---
+
+### Fix 2: Faithful Mode Popup - Check au bouton Continuer
+
+**Problème résolu**: La popup ne s'affichait pas si l'utilisateur ne changeait pas de mode (faithful = défaut).
+
+**Cause identifiée**: Le check ne se faisait que dans `onToggle` du ScoringModeToggle, pas quand on cliquait "Continuer".
+
+**Solution**: Ajout du check dans le `onClick` du bouton "Continuer" avant `handleModeSelect`.
+
+---
+
+### Fix 3: Faithful Mode Popup - Focus valides non reconnus
+
+**Problème résolu**: La popup s'affichait même avec un focus autorisé (ex: "Image complète").
+
+**Cause identifiée**: Le `subCategory` est normalisé (ex: "Image complète" → "Photo Complète") mais la fonction `isFocusValidForFaithful` comparait avec les valeurs UI non-normalisées.
+
+**Solution**: Ajout de listes d'équivalents multilingues:
+- `FULL_IMAGE_EQUIVALENTS`: Toutes variations de "Full Image"
+- `MAKEUP_EQUIVALENTS`: Toutes variations de "Make-up"
+- `HAIRSTYLE_EQUIVALENTS`: Toutes variations de "Hairstyle"
+- `BACKGROUND_EQUIVALENTS`: Toutes variations de "Background"
+
+---
+
+### Fix 4: Hairstyle retiré des focus autorisés (Faithful Mode)
+
+**Changement**: Pour Selfie/Portrait en mode Faithful, seuls ces focus sont maintenant autorisés:
+- Full Image / Photo Complète
+- Make-up / Maquillage
+- Background / Arrière-plan
+- ~~Hairstyle / Coiffure~~ (retiré)
+
+---
+
+### Fichiers Modifiés v6.3.1
+
+| Fichier | Changements |
+|---------|-------------|
+| `supabase/functions/enhance-image/index.ts` | Heartbeat SSE pendant génération Nano Banana |
+| `src/components/EnhancementFlow.tsx` | Handler heartbeat SSE |
+| `src/pages/Upload.tsx` | Check Faithful mode au bouton Continuer |
+| `src/components/FaithfulModePopup.tsx` | Équivalents multilingues + retrait Hairstyle |
+
+---
+
+## GOLDEN MASTER v6.3.0 - FILL LIGHT SIMULATION (V2 Visual Differentiation)
 
 ### Objectif: Créer une différence visuelle CLAIRE entre V1, V2, V3
 
