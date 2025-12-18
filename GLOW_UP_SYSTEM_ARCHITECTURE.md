@@ -1,58 +1,45 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v5.9.5 - FUSION PRÉSERVÉE (Dynamic Names + Tech Stacks)
+**Version**: Golden Master v5.9.7 - GEMINI-FIRST ORDER (Inversion de priorité)
 **Date**: 2025-12-18
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v5.9.5 - FUSION PRÉSERVÉE (Noms Dynamiques + Stacks Techniques)
+## 🆕 GOLDEN MASTER v5.9.7 - GEMINI-FIRST ORDER (Inversion de priorité)
 
-### Objectif: Harmoniser Gemini et Signature Blends sans conflit
+### Objectif: Gemini dirige, Philosophy supporte (sans conflit)
 
-**Problème identifié**: Les noms de variantes étaient **toujours identiques** (hardcodés) et la `philosophy` des Blends pouvait **contredire** le `coherentPrompt` de Gemini.
+**Problème v5.9.6**: La `philosophy` était EN PREMIER dans le prompt, ce qui "forçait" une direction par blend (Texture/Lighting/Color/Correction) même si Gemini avait détecté autre chose.
 
-**Exemple de conflit**:
-- Gemini analyse: "Cette image a un problème de lumière"
-- Gemini génère: `coherentPrompt = "Fix lighting, add rim light..."`
-- MAIS variante 0 = Purist philosophy: "Focus on TEXTURE preservation"
-- → **Conflit de direction**
+**Solution v5.9.7**: Inverser l'ordre pour que Gemini soit EN PREMIER (priorité maximale).
 
-### Solution Implémentée: Fusion Préservée
-
-| Élément | AVANT (v5.9.4) | APRÈS (v5.9.5) |
-|---------|---------------|----------------|
-| **Nom affiché** | `signatureBlend.title` (hardcodé) | `currentStrategy.name` (Gemini dynamique) |
-| **Prompt: philosophy** | ✅ Incluse (pouvait confliter) | ❌ Retirée |
-| **Prompt: coherentPrompt** | ✅ Gemini | ✅ Gemini (inchangé) |
-| **Prompt: technicalDirectives** | ✅ Blend pro stacks | ✅ Blend pro stacks (PRÉSERVÉ) |
-
-### Ce qui est PRÉSERVÉ (Intelligence Technique Pro):
+### Nouvelle Architecture du Prompt (FUSION v3.0):
 
 ```typescript
-// technicalDirectives contient TOUT le vocabulaire pro:
-PURIST: Deconvolution sharpening, micro-contrast, CIE Lab
-SCULPTOR: Zone-based exposure (Ansel Adams), Dodge & Burn, rim light
-EDITORIAL: 3-way color wheels, split toning, HSL adjustment
-CORRECTOR: CLAHE micro-contrast, exposure recovery, shadow lifting
+// AVANT (philosophy dominait):
+variantPrompt = `${philosophy} → ${coherentPrompt} → ${technicalDirectives}`;
+
+// APRÈS (Gemini dirige, philosophy supporte):
+variantPrompt = `${coherentPrompt} → ${safetyModifiers} → ${philosophy} → ${technicalDirectives}`;
 ```
 
-### Nouvelle Architecture du Prompt (ligne 673):
+### Logique:
+1. **coherentPrompt** (Gemini) = Direction spécifique à l'image (PRIORITÉ MAXIMALE)
+2. **safetyModifiers** = Skin tone, framing, rendering mode
+3. **philosophy** = Techniques pro EN SUPPORT (pas en override)
+4. **technicalDirectives** = Stacks techniques pro
 
-```typescript
-// AVANT (conflit potentiel):
-variantPrompt = `${philosophy} + ${coherentPrompt} + ${technicalDirectives}`;
+### Ce qui est PRÉSERVÉ:
+- ✅ Noms dynamiques de Gemini
+- ✅ Philosophy (Dodge & Burn, Color Grading, etc.) - mais en SUPPORT
+- ✅ Technical Directives (Deconvolution, Zone system, 3-way color wheels)
+- ✅ Toutes les retouches pro
 
-// APRÈS (harmonisé):
-variantPrompt = `${safetyModifiers} + ${coherentPrompt} + ${technicalDirectives}`;
-```
-
-### Résultat:
-- ✅ Noms dynamiques de Gemini (ex: "Clarté Optique Pure" au lieu de "Texture & Haute Fidélité")
-- ✅ Pas de conflit de direction (Gemini dirige, Blend supporte)
-- ✅ Stacks techniques pro préservés (Deconvolution, Zone system, 3-way color wheels)
-- ✅ Adaptations derivative préservées (LinkedIn, Dating, Social...)
+### Ce qui CHANGE:
+- 🔄 Gemini donne la DIRECTION principale (pas le Blend)
+- 🔄 Philosophy vient EN SUPPORT (pas en override)
 
 ---
 

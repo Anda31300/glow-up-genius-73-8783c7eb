@@ -653,10 +653,11 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
               console.log(`[Variant ${variantIndex}] 🛡️ BLEND GUARDS: zoom=${guardConditions.zoomRiskLevel}, persons=${guardConditions.personCount}, mode=${guardConditions.renderMode}`);
 
               if (currentStrategy.coherentPrompt) {
-                // 🎯 FUSION v2.0: Gemini coherentPrompt + Blend Technical Directives (no philosophy conflict)
-                // coherentPrompt = SPECIFIC visual observations from Gemini (e.g., "WRINKLED T-shirt")
+                // 🎯 FUSION v3.0: Gemini-First Order (coherentPrompt leads, philosophy supports)
+                // coherentPrompt = IMAGE-SPECIFIC direction from Gemini (HIGHEST PRIORITY - placed first)
+                // philosophy = PRO TECHNIQUES in support (Dodge & Burn, Color Grading, Light Sculpting)
                 // technicalDirectives = PRO RETOUCHER STACKS (Deconvolution, Zone system, 3-way color wheels)
-                console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v2.0: Gemini "${currentStrategy.name}" + Blend Tech Stack "${signatureBlend.subtitle}"`);
+                console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v3.0: Gemini "${currentStrategy.name}" LEADS + Blend "${signatureBlend.subtitle}" SUPPORTS`);
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
 
@@ -665,12 +666,12 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
-                // 🎨 FUSION ARCHITECTURE v2.0 (Revised):
-                // 1. Safety modifiers (skin tone, framing, rendering mode)
-                // 2. Gemini's coherentPrompt (specific observations - IMAGE-SPECIFIC intelligence)
-                // 3. Signature Blend Technical Directives (pro retoucher stacks - PRESERVED)
-                // NOTE: Philosophy removed to avoid conflict with coherentPrompt direction
-                variantPrompt = `${safeSkinTone}${safeFraming}${safeRendering}\n\n${currentStrategy.coherentPrompt}\n\n${signatureBlend.technicalDirectives}`;
+                // 🎨 FUSION ARCHITECTURE v3.0 (Gemini-First Order):
+                // 1. Gemini's coherentPrompt FIRST (IMAGE-SPECIFIC direction - highest priority)
+                // 2. Safety modifiers (skin tone, framing, rendering mode)
+                // 3. Signature Blend Philosophy (PRO TECHNIQUES in support, not override)
+                // 4. Signature Blend Technical Directives (pro retoucher stacks)
+                variantPrompt = `${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
                 console.log(`[Variant ${variantIndex}] 🎨 FINAL FUSION Prompt length: ${variantPrompt.length} characters`);
 
               } else {
