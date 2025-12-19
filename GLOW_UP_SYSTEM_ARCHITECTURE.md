@@ -1,9 +1,114 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.4.6 - COLORIMETRY SIGNATURES + 50/50 REMOVED
+**Version**: Golden Master v6.4.8 - COLORIMETRY FIRST + EYE PROTECTION
 **Date**: 2025-12-19
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 GOLDEN MASTER v6.4.8 - COLORIMETRY FIRST (Fusion v4.0)
+
+### Problèmes résolus:
+
+1. **V2 changeait la couleur des yeux** → Protection explicite ajoutée
+2. **V2 créait un orbe/halo autour de la silhouette** → NO rim light directive
+3. **V1/V3/V4 quasi-identiques** → Colorimetry PREFIX en TÊTE de prompt
+
+### Cause racine identifiée
+
+Les instructions de colorimétrie étaient en FIN de prompt (dans `technicalDirectives`) et ignorées par le modèle IA. Le modèle priorise les premiers mots du prompt.
+
+### Solution: Fusion Architecture v4.0 (Colorimetry-First Order)
+
+```
+AVANT (v6.4.7):                        APRÈS (v6.4.8):
+┌───────────────────────┐              ┌───────────────────────────────┐
+│ 1. coherentPrompt     │              │ 1. 🎨 COLORIMETRY PREFIX      │ ← NEW (FIRST)
+│ 2. Safety modifiers   │              │ 2. coherentPrompt             │
+│ 3. philosophy         │              │ 3. Safety modifiers           │
+│ 4. technicalDirectives│              │ 4. philosophy                 │
+│    (colorimetry ici)  │ ← IGNORÉ     │ 5. technicalDirectives        │
+└───────────────────────┘              └───────────────────────────────┘
+```
+
+### Colorimetry Prefixes (courts, directs, en TÊTE)
+
+| Variante | PREFIX Injecté |
+|----------|----------------|
+| **V1** | `WARM golden tones to SHADOWS ONLY, CREAM highlights, PROTECT skin` |
+| **V2** | `TEAL shadows, CLEAN whites + EYE COLOR: DO NOT CHANGE + NO rim light` |
+| **V3** | `NO color shift, VIBRANCE +10-20%, MICRO-CONTRAST, amplify existing` |
+| **V4** | `NO artistic grading, NEUTRAL D65, pure technical corrections` |
+
+### Protection V2 (Anti-Yeux/Anti-Orbe)
+
+```
+🛡️ CRITICAL PROTECTION:
+  - EYE COLOR: DO NOT CHANGE - preserve original iris color exactly
+  - NO rim light or edge glow around silhouette
+  - NO halo effect around subject
+```
+
+### Fichiers modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `enhance-image/index.ts:1003-1042` | COLORIMETRY_PREFIX map ajouté |
+| `enhance-image/index.ts:1065` | Fusion v4.0: colorimetryPrefix en TÊTE |
+| `enhance-image/index.ts:1104` | Fallback: colorimetryPrefix aussi en TÊTE |
+
+---
+
+## 🆕 GOLDEN MASTER v6.4.7 - GEMINI-ADAPTIVE ZONE COLORIMETRY
+
+### Problèmes résolus:
+
+1. **V1/V2 appliquaient des filtres Instagram globaux** → Zone-based split toning
+2. **Skin tones modifiées** → Midtones PROTECTED (0% shift)
+3. **Intensité non-adaptative** → Gemini-Adaptive (selon lighting_conditions)
+
+### Refonte des 4 variantes
+
+| Variante | Signature | Approche |
+|----------|-----------|----------|
+| **V1** | Golden Warmth | Split toning zones (highlights=crème, shadows=orange chaud) |
+| **V2** | Cool Editorial | Split toning zones (highlights=bleu-blanc, shadows=teal) |
+| **V3** | Natural Vibrant | Vibrance + micro-contrast (NO color shift) |
+| **V4** | Technical Polish | Pure corrections (exposure/noise/sharpness) |
+
+### Gemini-Adaptive Intelligence
+
+```typescript
+// Intensité adaptée selon ce que Gemini détecte
+${lightingConditions === 'golden_hour' || lightingConditions === 'warm'
+  ? '→ Image already WARM: Apply SUBTLE warmth'
+  : lightingConditions === 'cool' || lightingConditions === 'blue'
+  ? '→ Image is COOL: Apply STRONGER warmth'
+  : '→ Standard application'}
+```
+
+### Zone-Based Split Toning
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ HIGHLIGHTS (Zone 1 - Brightest 15%): Color grading active       │
+├─────────────────────────────────────────────────────────────────┤
+│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED - 0% color shift    │
+│ • Skin tones SACRED (preserve ethnicity)                        │
+├─────────────────────────────────────────────────────────────────┤
+│ SHADOWS (Zone 5 - Darkest 15%): Color grading active            │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Fichiers modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `promptGenerator.ts:3170-3227` | V1 Gemini-Adaptive Zone Colorimetry |
+| `promptGenerator.ts:3507-3567` | V2 Gemini-Adaptive Zone Colorimetry |
+| `promptGenerator.ts:3803-3869` | V3 Natural Vibrant (vibrance, no shift) |
+| `promptGenerator.ts:3984-4087` | V4 Technical Polish (zone-based corrections) |
 
 ---
 
