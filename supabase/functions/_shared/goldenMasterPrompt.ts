@@ -615,19 +615,15 @@ IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_gro
 `;
   }
 
-  // CLOTHING RULES
-  if (mode === 'intense' || mode === 'fort') {
-    rules += `
-👔 CLOTHING RULES (FAITHFUL INTENSE):
-- ALLOWED: Change clothing style/type if it improves the image
-- MANDATORY: Keep the EXACT SAME COLOR as original clothing
-- Write: "Transform clothing to [style] while preserving original color palette"
+  // CLOTHING RULES (v6.5.9 FIX: Aligned with SSOT universalMatrix.ts)
+  // Faithful mode = ALWAYS LOCKED regardless of intensity
+  rules += `
+👔 CLOTHING (FAITHFUL MODE - LOCKED):
+- STRICT preservation of original outfit
+- Enhance fabric texture quality ONLY (remove wrinkles, improve material appearance)
+- Do NOT change clothing style, color, or type
+- Do NOT transform casual to formal or vice versa
 `;
-  } else {
-    rules += `
-👔 CLOTHING: Preserve original outfit exactly (texture enhancement only)
-`;
-  }
 
   // TECHNICAL FOCUS RULES
   rules += buildTechnicalFocusRules(sub, mode);
