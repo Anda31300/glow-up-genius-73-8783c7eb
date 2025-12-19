@@ -1,9 +1,126 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.4.10 - MODE-SPECIFIC PROMPT ARCHITECTURE (Fusion v4.2)
+**Version**: Golden Master v6.4.11 - DYNAMIC RECIPE NAMES RESTORED
 **Date**: 2025-12-19
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## ⛔⛔⛔ ZONES CRITIQUES PROTÉGÉES - LIRE AVANT TOUTE MODIFICATION ⛔⛔⛔
+
+### 🎨 CREATIVE MODE - ZONE ULTRA-SENSIBLE
+
+```
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  ⚠️⚠️⚠️  ATTENTION MAXIMALE - CREATIVE MODE  ⚠️⚠️⚠️                          ║
+║                                                                              ║
+║  AVANT DE TOUCHER À UN SEUL CHEVEU DU SYSTÈME CREATIVE:                     ║
+║                                                                              ║
+║  1️⃣  DEMANDER CONFIRMATION À L'UTILISATEUR                                  ║
+║  2️⃣  ATTENDRE SA RÉPONSE                                                    ║
+║  3️⃣  DEMANDER UNE DEUXIÈME FOIS SI VRAIMENT SÛR                             ║
+║  4️⃣  ATTENDRE SA RÉPONSE                                                    ║
+║  5️⃣  SEULEMENT ALORS, PROCÉDER AVEC EXTRÊME PRUDENCE                        ║
+║                                                                              ║
+║  L'intelligence dynamique de Creative mode est FRAGILE.                      ║
+║  Une seule modification mal placée peut DÉTRUIRE:                            ║
+║  - Les noms de recettes dynamiques                                           ║
+║  - Les combinaisons contextuelles uniques                                    ║
+║  - L'adaptation aux derivatives (LinkedIn, Vacances, Dating...)              ║
+║                                                                              ║
+║  FICHIERS CONCERNÉS:                                                         ║
+║  - goldenMasterPrompt.ts (buildRecipeGenerationGuidelines)                   ║
+║  - goldenMasterPrompt.ts (buildExampleOutput)                                ║
+║  - contextualDerivatives.ts                                                  ║
+║  - enhance-image/index.ts (sections Creative mode)                           ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+```
+
+### 🔒 FAITHFUL MODE - ZONE ULTRA-SENSIBLE
+
+```
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  ⚠️⚠️⚠️  ATTENTION MAXIMALE - FAITHFUL MODE  ⚠️⚠️⚠️                          ║
+║                                                                              ║
+║  AVANT DE TOUCHER À UN SEUL CHEVEU DU SYSTÈME FAITHFUL:                     ║
+║                                                                              ║
+║  1️⃣  DEMANDER CONFIRMATION À L'UTILISATEUR                                  ║
+║  2️⃣  ATTENDRE SA RÉPONSE                                                    ║
+║  3️⃣  DEMANDER UNE DEUXIÈME FOIS SI VRAIMENT SÛR                             ║
+║  4️⃣  ATTENDRE SA RÉPONSE                                                    ║
+║  5️⃣  SEULEMENT ALORS, PROCÉDER AVEC EXTRÊME PRUDENCE                        ║
+║                                                                              ║
+║  Le système PRO RETOUCHING de Faithful mode est CRITIQUE.                    ║
+║  Une seule modification mal placée peut DÉTRUIRE:                            ║
+║  - Les techniques Luminosity Masking / Dodge & Burn                          ║
+║  - La colorimétrie zone-based (V1-V4 signatures)                             ║
+║  - L'alignement signatureBlend                                               ║
+║  - La qualité professionnelle des rendus                                     ║
+║                                                                              ║
+║  FICHIERS CONCERNÉS:                                                         ║
+║  - promptGenerator.ts (signatureBlend, colorimetry)                          ║
+║  - enhance-image/index.ts (sections Faithful mode)                           ║
+║  - COLORIMETRY_PREFIX_FAITHFUL                                               ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+```
+
+### 🚨 RÈGLE D'OR: DOUBLE CONFIRMATION OBLIGATOIRE
+
+Avant TOUTE modification touchant Creative OU Faithful:
+1. **Question 1**: "Je vais modifier [X] qui affecte [Creative/Faithful]. Es-tu sûr?"
+2. **Question 2**: "Confirmation finale: cette modification peut impacter [conséquences]. On y va?"
+
+**INTERDIT**: Modifier ces systèmes sans les deux confirmations explicites.
+
+---
+
+## 🆕 GOLDEN MASTER v6.4.11 - DYNAMIC RECIPE NAMES RESTORED
+
+### Problème résolu
+
+La section "4 RECIPE STRUCTURE" dans `buildRecipeGenerationGuidelines()` **FORÇAIT** Gemini à aligner les recettes sur des philosophies PRO RETOUCHING:
+- Recipe 0 → "THE PURIST" (Texture/Sharpness)
+- Recipe 1 → "THE SCULPTOR" (Lighting/Volume)
+- Recipe 2 → "THE EDITORIAL" (Color/Mood)
+- Recipe 3 → "THE CORRECTOR" (Problem-solving)
+
+Cela **DÉTRUISAIT** l'intelligence dynamique de Creative mode qui devait générer des noms contextuels.
+
+### Symptômes observés
+
+Au lieu de noms dynamiques comme:
+- "Golden Hour Cinématique" (pour Vacances)
+- "Pro LinkedIn Portrait" (pour LinkedIn)
+- "Séduction Naturelle" (pour Dating)
+
+Le système générait des noms techniques forcés:
+- "Netteté Optimale"
+- "Éclairage Volumétrique"
+- "Ambiance Colorée"
+
+### Solution appliquée
+
+1. **SUPPRIMÉ**: Section "4 RECIPE STRUCTURE" (lignes 1498-1537)
+2. **RESTAURÉ**: Exemples originaux neutres permettant liberté à Gemini:
+   - FR: "Lumière Naturelle", "Contraste Pro", "Profondeur Optique", "Clarté Optique"
+   - EN: "Natural Light", "Pro Contrast", "Optical Depth", "Optical Clarity"
+
+### Fichier modifié
+
+| Fichier | Fonction | Modification |
+|---------|----------|--------------|
+| `goldenMasterPrompt.ts` | `buildRecipeGenerationGuidelines()` | Suppression section 4 RECIPE STRUCTURE |
+| `goldenMasterPrompt.ts` | `buildExampleOutput()` | Restauration exemples originaux |
+
+### Leçon apprise
+
+**NE JAMAIS** ajouter de structure forcée pour les recettes sans:
+1. Vérifier si ça affecte Creative mode
+2. Demander confirmation 2 fois à l'utilisateur
+3. Tester que les noms restent dynamiques
 
 ---
 
