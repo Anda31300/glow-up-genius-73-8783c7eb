@@ -1000,12 +1000,54 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
               console.log(`[Variant ${variantIndex}] 🎨 SIGNATURE BLEND: "${signatureBlend.title}" (${signatureBlend.subtitle})`);
               console.log(`[Variant ${variantIndex}] 🛡️ BLEND GUARDS: zoom=${guardConditions.zoomRiskLevel}, persons=${guardConditions.personCount}, mode=${guardConditions.renderMode}`);
 
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🎨 v6.4.8: COLORIMETRY PREFIX - Injected FIRST for maximum AI impact
+              // Short, direct color instructions that the AI model will prioritize
+              // CRITICAL: These must be at the TOP of the prompt to be effective
+              // ═══════════════════════════════════════════════════════════════════════════
+              const COLORIMETRY_PREFIX: Record<number, string> = {
+                0: `🎨 COLOR DIRECTIVE (V1 - GOLDEN WARMTH):
+• Apply WARM golden tones to SHADOWS ONLY (+15-25% orange/brown)
+• Add CREAM tones to highlights (not orange, cream)
+• PROTECT: Skin tones unchanged, midtones sacred
+• NO global warm filter - zone-based warmth only
+`,
+                1: `🎨 COLOR DIRECTIVE (V2 - COOL EDITORIAL):
+• Apply TEAL/CYAN tones to SHADOWS ONLY (+10-20% teal depth)
+• Add CLEAN crisp whites to highlights (fashion magazine look)
+• 🛡️ CRITICAL PROTECTION:
+  - EYE COLOR: DO NOT CHANGE - preserve original iris color exactly
+  - NO rim light or edge glow around silhouette
+  - NO halo effect around subject
+• PROTECT: Skin tones healthy (never grey or sickly)
+• NO global cool filter - zone-based coolness only
+`,
+                2: `🎨 COLOR DIRECTIVE (V3 - NATURAL VIBRANT):
+• NO color temperature shift (no warm, no cool)
+• BOOST existing colors via VIBRANCE (+10-20%)
+• Add MICRO-CONTRAST for natural "pop" (+8-15%)
+• Deepen SHADOWS for richness (no tint, just depth)
+• PROTECT: Original color palette amplified, not changed
+`,
+                3: `🎨 COLOR DIRECTIVE (V4 - TECHNICAL POLISH):
+• NO artistic color grading whatsoever
+• Correct white balance to NEUTRAL D65 only
+• NO warm shift, NO cool shift, NO vibrance boost
+• Pure TECHNICAL corrections: exposure, noise, sharpness
+• This variant is the NEUTRAL REFERENCE baseline
+`
+              };
+
+              const colorimetryPrefix = COLORIMETRY_PREFIX[variantIndex] || COLORIMETRY_PREFIX[0];
+              console.log(`[Variant ${variantIndex}] 🎨 COLORIMETRY PREFIX applied (${colorimetryPrefix.length} chars)`);
+
               if (currentStrategy.coherentPrompt) {
-                // 🎯 FUSION v3.0: Gemini-First Order (coherentPrompt leads, philosophy supports)
-                // coherentPrompt = IMAGE-SPECIFIC direction from Gemini (HIGHEST PRIORITY - placed first)
+                // 🎯 FUSION v4.0: Colorimetry-First Order (v6.4.8)
+                // colorimetryPrefix = VISUAL IDENTITY (placed FIRST - highest priority for color)
+                // coherentPrompt = IMAGE-SPECIFIC direction from Gemini
                 // philosophy = PRO TECHNIQUES in support (Dodge & Burn, Color Grading, Light Sculpting)
                 // technicalDirectives = PRO RETOUCHER STACKS (Deconvolution, Zone system, 3-way color wheels)
-                console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v3.0: Gemini "${currentStrategy.name}" LEADS + Blend "${signatureBlend.subtitle}" SUPPORTS`);
+                console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v4.0: Colorimetry LEADS + Gemini "${currentStrategy.name}" + Blend "${signatureBlend.subtitle}"`);
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
 
@@ -1014,12 +1056,13 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
-                // 🎨 FUSION ARCHITECTURE v3.0 (Gemini-First Order):
-                // 1. Gemini's coherentPrompt FIRST (IMAGE-SPECIFIC direction - highest priority)
-                // 2. Safety modifiers (skin tone, framing, rendering mode)
-                // 3. Signature Blend Philosophy (PRO TECHNIQUES in support, not override)
-                // 4. Signature Blend Technical Directives (pro retoucher stacks)
-                variantPrompt = `${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
+                // 🎨 FUSION ARCHITECTURE v4.0 (Colorimetry-First Order):
+                // 1. COLORIMETRY PREFIX FIRST (Visual identity - highest priority for differentiation)
+                // 2. Gemini's coherentPrompt (IMAGE-SPECIFIC direction)
+                // 3. Safety modifiers (skin tone, framing, rendering mode)
+                // 4. Signature Blend Philosophy (PRO TECHNIQUES in support, not override)
+                // 5. Signature Blend Technical Directives (pro retoucher stacks)
+                variantPrompt = `${colorimetryPrefix}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
                 console.log(`[Variant ${variantIndex}] 🎨 FINAL FUSION Prompt length: ${variantPrompt.length} characters`);
 
               } else {
@@ -1057,8 +1100,8 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                   detected_age_group: analysisData?.detected_age_group
                 });
 
-                // 🎨 FALLBACK with SIGNATURE BLEND FUSION
-                variantPrompt = `${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                // 🎨 FALLBACK with SIGNATURE BLEND FUSION + COLORIMETRY PREFIX (v6.4.8)
+                variantPrompt = `${colorimetryPrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
                 variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
