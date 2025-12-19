@@ -1300,31 +1300,31 @@ function buildExampleOutput(userLanguage: string): string {
   "recipes": [
     {
       "index": 0,
-      "coherentPrompt": "Apply high-pass sharpening at 1.2px radius with Laplacian edge enhancement. Preserve high-frequency skin texture (pores, micro-relief). Restore optical clarity with deconvolution. Maintain melanin distribution and facial identity.",
-      "name": "Clarté Optique Pure",
-      "description": "Révéler chaque détail avec une précision optique clinique.",
-      "technical_focus": ["texture", "sharpness"]
+      "coherentPrompt": "Optimize shadow fall-off with inverse square law, 5500K color temperature. Preserve skin texture (pores, micro-relief) and melanin distribution. Maintain facial identity exactly.",
+      "name": "Lumière Naturelle",
+      "description": "Éclairage doux préservant la texture authentique de la peau.",
+      "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
-      "coherentPrompt": "Sculpt facial volume with soft shadow fall-off using inverse square law. Add subtle rim lighting at 45°. Apply ambient occlusion for 3D presence. Preserve skin texture and identity.",
-      "name": "Sculpture Lumineuse",
-      "description": "Sculpter la lumière pour créer une profondeur dimensionnelle.",
-      "technical_focus": ["lighting", "contrast"]
+      "coherentPrompt": "Apply CLAHE micro-contrast, CIE Lab saturation enhancement. Color temperature +300K max. Preserve melanin and facial identity.",
+      "name": "Contraste Pro",
+      "description": "Micro-contraste adaptatif pour un impact visuel maximal.",
+      "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
-      "coherentPrompt": "Apply cinematic split toning with warm highlights and cool shadows. CIE Lab saturation enhancement +15%. Chromatic adaptation to D65. Color temperature shift +200K for warmth. Preserve melanin and identity.",
-      "name": "Palette Cinématique",
-      "description": "Créer une ambiance magazine avec une colorimétrie experte.",
-      "technical_focus": ["color_grading", "contrast"]
+      "coherentPrompt": "Apply DoF gradient f/2.8 at 85mm. Bokeh with 7-blade aperture. Preserve subject sharpness. Maintain identity.",
+      "name": "Profondeur Optique",
+      "description": "Séparation naturelle sujet-arrière-plan.",
+      "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
-      "coherentPrompt": "DIAGNOSTIC: Slight underexposure detected. Apply exposure recovery +0.5EV with shadow detail lifting. CLAHE micro-contrast for tonal separation. Preserve highlight detail and facial identity.",
-      "name": "Correction Intelligente",
-      "description": "Corriger le problème technique principal détecté dans cette image.",
-      "technical_focus": ["contrast", "lighting"]
+      "coherentPrompt": "High-pass sharpening 1.0px, Laplacian edge enhancement. Chromatic adaptation D65. Preserve melanin and identity.",
+      "name": "Clarté Optique",
+      "description": "Netteté et détails haute-fréquence.",
+      "technical_focus": ["sharpness", "color_grading"]
     }
   ],
   "staging_suggestions": {
@@ -1362,31 +1362,31 @@ function buildExampleOutput(userLanguage: string): string {
   "recipes": [
     {
       "index": 0,
-      "coherentPrompt": "Apply high-pass sharpening at 1.2px radius with Laplacian edge enhancement. Preserve high-frequency skin texture (pores, micro-relief). Restore optical clarity with deconvolution. Maintain melanin distribution and facial identity.",
-      "name": "Pure Optical Clarity",
-      "description": "Reveal every detail with clinical optical precision.",
-      "technical_focus": ["texture", "sharpness"]
+      "coherentPrompt": "Optimize shadow fall-off with inverse square law, 5500K color temperature. Preserve skin texture (pores, micro-relief) and melanin distribution. Maintain facial identity exactly.",
+      "name": "Natural Light",
+      "description": "Soft lighting preserving authentic skin texture.",
+      "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
-      "coherentPrompt": "Sculpt facial volume with soft shadow fall-off using inverse square law. Add subtle rim lighting at 45°. Apply ambient occlusion for 3D presence. Preserve skin texture and identity.",
-      "name": "Light Sculpture",
-      "description": "Sculpt light to create dimensional depth and volume.",
-      "technical_focus": ["lighting", "contrast"]
+      "coherentPrompt": "Apply CLAHE micro-contrast, CIE Lab saturation enhancement. Color temperature +300K max. Preserve melanin and facial identity.",
+      "name": "Pro Contrast",
+      "description": "Adaptive micro-contrast for maximum visual impact.",
+      "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
-      "coherentPrompt": "Apply cinematic split toning with warm highlights and cool shadows. CIE Lab saturation enhancement +15%. Chromatic adaptation to D65. Color temperature shift +200K for warmth. Preserve melanin and identity.",
-      "name": "Cinematic Palette",
-      "description": "Create magazine-quality mood with expert color grading.",
-      "technical_focus": ["color_grading", "contrast"]
+      "coherentPrompt": "Apply DoF gradient f/2.8 at 85mm. Bokeh with 7-blade aperture. Preserve subject sharpness. Maintain identity.",
+      "name": "Optical Depth",
+      "description": "Natural subject-background separation.",
+      "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
-      "coherentPrompt": "DIAGNOSTIC: Slight underexposure detected. Apply exposure recovery +0.5EV with shadow detail lifting. CLAHE micro-contrast for tonal separation. Preserve highlight detail and facial identity.",
-      "name": "Intelligent Correction",
-      "description": "Fix the primary technical issue detected in this specific image.",
-      "technical_focus": ["contrast", "lighting"]
+      "coherentPrompt": "High-pass sharpening 1.0px, Laplacian edge enhancement. Chromatic adaptation D65. Preserve melanin and identity.",
+      "name": "Optical Clarity",
+      "description": "High-frequency sharpness and details.",
+      "technical_focus": ["sharpness", "color_grading"]
     }
   ],
   "staging_suggestions": {
@@ -1493,48 +1493,7 @@ function buildRecipeGenerationGuidelines(renderMode: string, mode: string): stri
 - Texture preservation: "high-frequency skin texture", "pore visibility", "melanin distribution accuracy"
 - Signal processing: "high-pass filter", "CLAHE algorithm", "Laplacian edge enhancement", "unsharp masking"
 
-**Remember:** This coherentPrompt will be sent DIRECTLY to the generation engine. It must contain ALL the information needed to transform the image based on YOUR visual analysis.
-
-═══════════════════════════════════════════════════════════════════════════════
-🎨 CRITICAL: 4 RECIPE STRUCTURE (Aligned with Visual Philosophies)
-═══════════════════════════════════════════════════════════════════════════════
-
-Your 4 recipes will be fused with 4 distinct visual philosophies. You MUST structure them as follows:
-
-**RECIPE 0 (INDEX 0) - "THE PURIST" → TEXTURE & OPTICAL EXCELLENCE**
-- technical_focus[0] MUST be: "texture" OR "sharpness"
-- coherentPrompt MUST emphasize: High-frequency detail, deconvolution sharpening, optical clarity
-- Philosophy: Reveal every detail with clinical precision
-- Keywords to include: "high-pass sharpening", "Laplacian edge enhancement", "texture preservation", "optical resolution"
-
-**RECIPE 1 (INDEX 1) - "THE SCULPTOR" → LIGHTING & VOLUME**
-- technical_focus[0] MUST be: "lighting" OR "contrast"
-- coherentPrompt MUST emphasize: Shadow sculpting, volumetric light, dodge & burn, 3D presence
-- Philosophy: Sculpt light to create dimensional depth
-- Keywords to include: "inverse square law", "shadow fall-off", "rim lighting", "ambient occlusion", "volumetric"
-
-**RECIPE 2 (INDEX 2) - "THE EDITORIAL" → COLOR & MOOD**
-- technical_focus[0] MUST be: "color_grading"
-- coherentPrompt MUST emphasize: Cinematic grading, split toning, color harmony, atmospheric mood
-- Philosophy: Create magazine-quality color storytelling
-- Keywords to include: "CIE Lab", "color temperature", "split toning", "cinematic palette", "chromatic adaptation"
-
-**RECIPE 3 (INDEX 3) - "THE CORRECTOR" → INTELLIGENT PROBLEM-SOLVING**
-- technical_focus[0] is FREE (choose the most impactful fix for THIS specific image)
-- coherentPrompt MUST emphasize: The BIGGEST technical problem you detected in this image
-- Philosophy: Fix what matters most with surgical precision
-- Keywords: Use YOUR diagnostic analysis - address the primary defect (blur, noise, exposure, etc.)
-
-⚠️ THIS STRUCTURE IS MANDATORY. Each recipe MUST follow its assigned philosophy.
-The coherentPrompt you write will be FUSED with the corresponding visual philosophy.
-If Recipe 0 talks about lighting instead of texture → CONFLICT → BAD RESULT.
-If Recipe 1 talks about color instead of lighting → CONFLICT → BAD RESULT.
-
-✅ CORRECT ALIGNMENT EXAMPLE:
-- Recipe 0: "Apply high-pass sharpening at 1.2px radius. Enhance micro-texture with Laplacian filter..."
-- Recipe 1: "Sculpt facial volume with soft shadow fall-off. Add rim light at 45°..."
-- Recipe 2: "Apply cinematic teal-orange split toning. Shift color temperature +200K..."
-- Recipe 3: "CRITICAL: Detected motion blur - apply deconvolution. Fix underexposure +0.7EV..."`;
+**Remember:** This coherentPrompt will be sent DIRECTLY to the generation engine. It must contain ALL the information needed to transform the image based on YOUR visual analysis.`;
 }
 
 /**
