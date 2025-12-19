@@ -785,6 +785,21 @@ export async function callNanoBananaImageGeneration(
           "westernized features", "ethnic feature alteration", "race change"
         );
         console.log(`[aiClient] 🛡️ Biometric Identity Shield (Anti-Morphing) added for ${category} category`);
+
+        // 🎬 v6.6.1 ANTI-HALLUCINATION SHIELD (fixes Light Behavior vocabulary bugs)
+        // Prevents AI from interpreting poetic vocabulary as visual elements
+        negativePromptParts.push(
+          // Anti-Light Hallucination ("glow" → divine orb, "soft" → white shirt)
+          "halo", "sunburst", "divine light", "glowing edges", "light orb",
+          "ethereal glow", "heavenly light", "angelic halo", "lens flare",
+          // Anti-Clothing Hallucination (AI was adding white shirts)
+          "clothes change", "white shirt", "different outfit", "outfit upgrade",
+          "changed clothing", "new clothes", "wardrobe change", "fabric change",
+          // Anti-Filter/Skin Hallucination ("cool" → gray skin)
+          "filter look", "gray skin", "grey skin", "sickly skin", "pale grey face",
+          "desaturated skin", "Instagram filter", "TikTok filter", "social media filter"
+        );
+        console.log(`[aiClient] 🎬 v6.6.1 Anti-Hallucination Shield added (prevents light/clothing/skin hallucinations)`);
       }
 
       // 🐾 PETS/ANIMALS - Anti-Cartoon Protection (LAW 4b)

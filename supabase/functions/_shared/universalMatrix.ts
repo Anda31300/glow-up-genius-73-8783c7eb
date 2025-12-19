@@ -54,7 +54,15 @@ export function getModeIntensityConfig(
       allowStaging: false, // NEVER element additions
       stagingLimit: 0, // 🎯 SSOT: Faithful = NO staging
       allowBackgroundReplace: false, // Default off
-      philosophyInjection: "Strict biometric/structural fidelity. Do NOT change geometry/pose/shape."
+      philosophyInjection: `Strict biometric/structural fidelity. Do NOT change geometry/pose/shape.
+
+👔 CLOTHING_LOCK (v6.6.1 - ABSOLUTE):
+• Preserve original clothing COLOR HUE exactly (blue stays blue, red stays red)
+• Preserve original clothing LUMINANCE (dark stays dark, light stays light)
+• Preserve original clothing TEXTURE (fabric type unchanged)
+• Preserve original clothing STYLE (no upgrades, no changes)
+• NO white shirt hallucination, NO outfit changes, NO fabric interpretation
+• Lighting adjustments affect SKIN and BACKGROUND, NOT clothing colors`
     };
 
     // Exception: If Focus == 'Background', allow replacement
@@ -161,8 +169,8 @@ The higher strength (0.58) is ONLY for texture/lighting, NOT for morphology.
 - Professional color science (Rec.709 compliance)
 - Dodge & Burn light sculpting (cheekbones, jawline, nose bridge)
 
-🔒 STILL LOCKED: Facial geometry, bone structure, pose, identity markers
-🔓 ALLOWED: Aggressive lighting improvement, texture enhancement, advanced color grading, light-based facial sculpting
+🔒 STILL LOCKED: Facial geometry, bone structure, pose, CLOTHING (color/style/type), identity markers
+🔓 ALLOWED: Aggressive lighting improvement, texture enhancement, advanced color grading, light-based facial sculpting (NO clothing changes)
 
 ⚠️ CRITICAL: Touch skin texture, touch lighting, sculpt with LIGHT - do NOT touch bones and shapes.
 The user wants a "Wow" result that looks 95% like them, not a "Bof" result that looks 100% like them.`
