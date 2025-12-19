@@ -2928,6 +2928,7 @@ export const SIGNATURE_BLEND_TITLES = {
  * @param analysisData - Gemini's analysis output (technical_diagnosis, lighting, etc.)
  * @param derivative - User's target context (LinkedIn, Dating, Social, etc.)
  * @param intensity - subtle | balanced | intense
+ * @param renderMode - 'faithful' | 'creative' (v6.4.10: colorimetry only in Faithful mode)
  * @returns SignatureBlendResult with philosophy, directives, and metadata
  */
 export function getSignatureBlend(
@@ -2946,25 +2947,27 @@ export function getSignatureBlend(
     detected_gender?: string;
   } | null,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  renderMode: 'faithful' | 'creative' = 'faithful' // v6.4.10: Default to faithful for backwards compatibility
 ): SignatureBlendResult {
   // Normalize variant index to 0-3
   const blendIndex = Math.max(0, Math.min(3, variantIndex));
 
-  console.log(`[SignatureBlend] 🎨 Building blend ${blendIndex} for derivative="${derivative}", intensity="${intensity}"`);
+  console.log(`[SignatureBlend] 🎨 Building blend ${blendIndex} for derivative="${derivative}", intensity="${intensity}", mode="${renderMode}"`);
 
   // Route to appropriate blend builder
+  // v6.4.10: Pass renderMode to conditionally include colorimetry (Faithful only)
   switch (blendIndex) {
     case 0:
-      return buildPuristBlend(analysisData, derivative, intensity);
+      return buildPuristBlend(analysisData, derivative, intensity, renderMode);
     case 1:
-      return buildSculptorBlend(analysisData, derivative, intensity);
+      return buildSculptorBlend(analysisData, derivative, intensity, renderMode);
     case 2:
-      return buildEditorialBlend(analysisData, derivative, intensity);
+      return buildEditorialBlend(analysisData, derivative, intensity, renderMode);
     case 3:
-      return buildCorrectorBlend(analysisData, derivative, intensity);
+      return buildCorrectorBlend(analysisData, derivative, intensity, renderMode);
     default:
-      return buildPuristBlend(analysisData, derivative, intensity);
+      return buildPuristBlend(analysisData, derivative, intensity, renderMode);
   }
 }
 
@@ -2982,7 +2985,8 @@ export function getSignatureBlend(
 function buildPuristBlend(
   analysisData: any,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  renderMode: 'faithful' | 'creative' = 'faithful' // v6.4.10: Colorimetry only in Faithful mode
 ): SignatureBlendResult {
   const diagnosis = analysisData?.technical_diagnosis;
   const lightingConditions = analysisData?.lighting_conditions;
@@ -3095,6 +3099,68 @@ function buildPuristBlend(
 
   const intensityLayer = getIntensityModulation(intensity, 'luminosity');
 
+  // v6.4.10: Colorimetry - Faithful = fixed identity, Creative = full artistic freedom
+  const v1ColorimetrySection = renderMode === 'faithful' ? `
+
+🎨 V1 COLORIMETRY: "GOLDEN WARMTH" - GEMINI-ADAPTIVE (v6.4.7)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚡ GEMINI-ADAPTIVE INTELLIGENCE:
+Current lighting: "${lightingConditions || 'unknown'}"
+Current skin tone: "${detectedSkinTone || 'unknown'}"
+${lightingConditions === 'golden_hour' || lightingConditions === 'warm'
+  ? '→ Image already WARM: Apply SUBTLE warmth enhancement (avoid over-warming)'
+  : lightingConditions === 'overcast' || lightingConditions === 'cool' || lightingConditions === 'blue'
+  ? '→ Image is COOL: Apply STRONGER warmth to balance and enrich'
+  : lightingConditions === 'harsh' || lightingConditions === 'direct_sun'
+  ? '→ Image has HARSH light: Apply warm softening in shadows'
+  : '→ Standard warmth application based on intensity setting'}
+
+🎯 ZONE-BASED SPLIT TONING (NOT global filter):
+Apply warmth DIFFERENTLY per zone - this is PRO retouching, not Instagram filter.
+
+┌─────────────────────────────────────────────────────────────────┐
+│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
+│ • Add CREAM/GOLD tones: ${adjustmentStrength.highlights}                        │
+│ • Target: Specular areas, lit surfaces, bright edges           │
+│ • ${lightingConditions === 'golden_hour' ? 'SUBTLE - already golden' : 'Apply warm cream whites'}                               │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED ZONE                │
+│ • SKIN TONES: +0% color shift (SACRED - preserve ethnicity)    │
+│ • Non-skin midtones: +2-3% micro-warmth maximum                 │
+│ • Detected skin: "${detectedSkinTone || 'unknown'}"                            │
+│ ${detectedSkinTone === 'warm' ? '→ Warm skin: COMPLEMENT naturally, no push'
+  : detectedSkinTone === 'cool' ? '→ Cool skin: Warm AROUND skin, not ON skin'
+  : '→ Neutral skin: Micro-warmth only (+1-2%)'}                    │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ SHADOWS (Zone 5 - Darkest 15%):                                 │
+│ • Add WARM ORANGE/BROWN tones: ${adjustmentStrength.shadows}                     │
+│ • Target: Shadow areas, depth zones, dark edges                 │
+│ • Rich warm shadows create golden hour depth                    │
+│ • ${lightingConditions === 'golden_hour' ? 'SUBTLE enhancement of existing warmth' : 'Stronger orange push for warmth foundation'}     │
+└─────────────────────────────────────────────────────────────────┘
+
+📊 TECHNIQUE ENHANCEMENT (V1 Signature):
+• CLARITY: +${adjustmentStrength.micro} for luminous micro-detail
+• WARM MICRO-CONTRAST: Enhanced local contrast in warm tones
+• VIBRANCE: Boost warm colors, protect already-saturated
+
+🎯 V1 VISUAL IDENTITY:
+"Golden hour warmth applied INTELLIGENTLY - warm where it enhances,
+protected where it matters. Pro retouching, not filter."
+
+❌ EXPLICITLY FORBIDDEN:
+• GLOBAL warm filter (that's Instagram, not pro)
+• Warming skin tones directly (protect ethnicity)
+• Orange/yellow cast on whites (creamy yes, orange no)
+• Flat uniform warmth (zones must differ)
+• Crushed shadows (warm shadows should have depth)
+` : ''; // v6.4.10: Creative mode = NO colorimetry constraints, Gemini decides via goldenMasterPrompt
+
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
@@ -3166,65 +3232,7 @@ ${intensityLayer}`,
 • Shadows: Depth and richness control
 • Micro-Contrast: Per-zone local contrast for dimensionality
 • Protection: Skin hue lock during all adjustments
-
-🎨 V1 COLORIMETRY: "GOLDEN WARMTH" - GEMINI-ADAPTIVE (v6.4.7)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-⚡ GEMINI-ADAPTIVE INTELLIGENCE:
-Current lighting: "${lightingConditions || 'unknown'}"
-Current skin tone: "${detectedSkinTone || 'unknown'}"
-${lightingConditions === 'golden_hour' || lightingConditions === 'warm'
-  ? '→ Image already WARM: Apply SUBTLE warmth enhancement (avoid over-warming)'
-  : lightingConditions === 'overcast' || lightingConditions === 'cool' || lightingConditions === 'blue'
-  ? '→ Image is COOL: Apply STRONGER warmth to balance and enrich'
-  : lightingConditions === 'harsh' || lightingConditions === 'direct_sun'
-  ? '→ Image has HARSH light: Apply warm softening in shadows'
-  : '→ Standard warmth application based on intensity setting'}
-
-🎯 ZONE-BASED SPLIT TONING (NOT global filter):
-Apply warmth DIFFERENTLY per zone - this is PRO retouching, not Instagram filter.
-
-┌─────────────────────────────────────────────────────────────────┐
-│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
-│ • Add CREAM/GOLD tones: ${adjustmentStrength.highlights}                        │
-│ • Target: Specular areas, lit surfaces, bright edges           │
-│ • ${lightingConditions === 'golden_hour' ? 'SUBTLE - already golden' : 'Apply warm cream whites'}                               │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED ZONE                │
-│ • SKIN TONES: +0% color shift (SACRED - preserve ethnicity)    │
-│ • Non-skin midtones: +2-3% micro-warmth maximum                 │
-│ • Detected skin: "${detectedSkinTone || 'unknown'}"                            │
-│ ${detectedSkinTone === 'warm' ? '→ Warm skin: COMPLEMENT naturally, no push'
-  : detectedSkinTone === 'cool' ? '→ Cool skin: Warm AROUND skin, not ON skin'
-  : '→ Neutral skin: Micro-warmth only (+1-2%)'}                    │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ SHADOWS (Zone 5 - Darkest 15%):                                 │
-│ • Add WARM ORANGE/BROWN tones: ${adjustmentStrength.shadows}                     │
-│ • Target: Shadow areas, depth zones, dark edges                 │
-│ • Rich warm shadows create golden hour depth                    │
-│ • ${lightingConditions === 'golden_hour' ? 'SUBTLE enhancement of existing warmth' : 'Stronger orange push for warmth foundation'}     │
-└─────────────────────────────────────────────────────────────────┘
-
-📊 TECHNIQUE ENHANCEMENT (V1 Signature):
-• CLARITY: +${adjustmentStrength.micro} for luminous micro-detail
-• WARM MICRO-CONTRAST: Enhanced local contrast in warm tones
-• VIBRANCE: Boost warm colors, protect already-saturated
-
-🎯 V1 VISUAL IDENTITY:
-"Golden hour warmth applied INTELLIGENTLY - warm where it enhances,
-protected where it matters. Pro retouching, not filter."
-
-❌ EXPLICITLY FORBIDDEN:
-• GLOBAL warm filter (that's Instagram, not pro)
-• Warming skin tones directly (protect ethnicity)
-• Orange/yellow cast on whites (creamy yes, orange no)
-• Flat uniform warmth (zones must differ)
-• Crushed shadows (warm shadows should have depth)
-
+${v1ColorimetrySection}
 ${BASE_HYGIENE}`,
     negativePrompts: [
       'HDR look', 'tonemapped', 'flat lighting', 'no contrast',
@@ -3251,7 +3259,8 @@ ${BASE_HYGIENE}`,
 function buildSculptorBlend(
   analysisData: any,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  renderMode: 'faithful' | 'creative' = 'faithful' // v6.4.10: Colorimetry only in Faithful mode
 ): SignatureBlendResult {
   const diagnosis = analysisData?.technical_diagnosis;
   const lightingConditions = analysisData?.lighting_conditions;
@@ -3427,6 +3436,72 @@ function buildSculptorBlend(
 
   const intensityLayer = getIntensityModulation(intensity, 'sculpt');
 
+  // v6.4.10: Colorimetry section ONLY for Faithful mode
+  // Creative mode gets full artistic freedom without color constraints
+  const v2ColorimetrySection = renderMode === 'faithful' ? `
+
+🎨 V2 COLORIMETRY: "COOL EDITORIAL" - GEMINI-ADAPTIVE (v6.4.7)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚡ GEMINI-ADAPTIVE INTELLIGENCE:
+Current lighting: "${lightingConditions || 'unknown'}"
+Current skin tone: "${detectedSkinTone || 'unknown'}"
+${lightingConditions === 'overcast' || lightingConditions === 'cool' || lightingConditions === 'blue'
+  ? '→ Image already COOL: Apply SUBTLE cool enhancement (polish existing mood)'
+  : lightingConditions === 'golden_hour' || lightingConditions === 'warm'
+  ? '→ Image is WARM: Apply STRONGER cool contrast for editorial differentiation'
+  : lightingConditions === 'harsh' || lightingConditions === 'direct_sun'
+  ? '→ Image has HARSH light: Cool shadows create editorial drama'
+  : '→ Standard cool editorial application based on intensity setting'}
+
+🎯 ZONE-BASED SPLIT TONING (NOT global filter):
+Apply cool tones DIFFERENTLY per zone - editorial precision, not Instagram filter.
+
+┌─────────────────────────────────────────────────────────────────┐
+│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
+│ • Add CLEAN BLUE-WHITE: ${sculptStrength.dodge}                             │
+│ • Target: Bright edges, specular reflections, lit surfaces      │
+│ • Clinical precision whites - fashion magazine crispness        │
+│ • ${lightingConditions === 'cool' ? 'SUBTLE - already cool' : 'Apply clean blue-white edge'}                                │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED ZONE                │
+│ • SKIN TONES: +0% color shift (SACRED - preserve ethnicity)     │
+│ • Non-skin midtones: Neutral or +1-2% desaturation max          │
+│ • Detected skin: "${detectedSkinTone || 'unknown'}"                            │
+│ ${detectedSkinTone === 'cool' ? '→ Cool skin: COMPLEMENT naturally, protect pink'
+  : detectedSkinTone === 'warm' ? '→ Warm skin: Cool AROUND skin, preserve warmth ON skin'
+  : '→ Neutral skin: Keep neutral, contrast only'}                  │
+│ • NO sickly or grey skin - healthy always                       │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ SHADOWS (Zone 5 - Darkest 15%):                                 │
+│ • Add TEAL/CYAN depth: ${sculptStrength.burn}                               │
+│ • Target: Shadow areas, depth zones, dark contours              │
+│ • Fashion editorial signature - teal shadows are iconic         │
+│ • ${lightingConditions === 'cool' ? 'SUBTLE teal enhancement' : 'Stronger teal push for contrast'}                          │
+└─────────────────────────────────────────────────────────────────┘
+
+🔲 TECHNIQUE ENHANCEMENT (V2 Signature):
+• HIGH CONTRAST: S-curve with punchy blacks, bright whites
+• MICRO-CONTRAST: +${sculptStrength.micro} for editorial "punch"
+• SHARPNESS: Enhanced edge definition for magazine crispness
+• DODGE & BURN: Facial sculpting via light control
+
+🎯 V2 VISUAL IDENTITY:
+"Vogue/GQ editorial applied INTELLIGENTLY - cool where it creates drama,
+protected where skin matters. Fashion retouching, not filter."
+
+❌ EXPLICITLY FORBIDDEN:
+• GLOBAL cool filter (that's Instagram, not Vogue)
+• Cooling skin tones directly (grey/sickly skin = amateur)
+• Flat uniform coolness (zones must create depth)
+• Desaturating skin (healthy skin is never grey)
+• Blue cast on face (cool AROUND face, not ON face)
+` : ''; // v6.4.10: Creative mode = NO colorimetry constraints, Gemini decides via goldenMasterPrompt
+
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
@@ -3503,68 +3578,7 @@ ${intensityLayer}`,
 • Burn: Applied to shadow zones (cheek hollows, jawline, temple)
 • Blending: Soft brush edges, gradual transitions, NO hard lines
 • Protection: Skin texture and tone locked during sculpting
-
-🎨 V2 COLORIMETRY: "COOL EDITORIAL" - GEMINI-ADAPTIVE (v6.4.7)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-⚡ GEMINI-ADAPTIVE INTELLIGENCE:
-Current lighting: "${lightingConditions || 'unknown'}"
-Current skin tone: "${detectedSkinTone || 'unknown'}"
-${lightingConditions === 'overcast' || lightingConditions === 'cool' || lightingConditions === 'blue'
-  ? '→ Image already COOL: Apply SUBTLE cool enhancement (polish existing mood)'
-  : lightingConditions === 'golden_hour' || lightingConditions === 'warm'
-  ? '→ Image is WARM: Apply STRONGER cool contrast for editorial differentiation'
-  : lightingConditions === 'harsh' || lightingConditions === 'direct_sun'
-  ? '→ Image has HARSH light: Cool shadows create editorial drama'
-  : '→ Standard cool editorial application based on intensity setting'}
-
-🎯 ZONE-BASED SPLIT TONING (NOT global filter):
-Apply cool tones DIFFERENTLY per zone - editorial precision, not Instagram filter.
-
-┌─────────────────────────────────────────────────────────────────┐
-│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
-│ • Add CLEAN BLUE-WHITE: ${sculptStrength.dodge}                             │
-│ • Target: Bright edges, specular reflections, lit surfaces      │
-│ • Clinical precision whites - fashion magazine crispness        │
-│ • ${lightingConditions === 'cool' ? 'SUBTLE - already cool' : 'Apply clean blue-white edge'}                                │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED ZONE                │
-│ • SKIN TONES: +0% color shift (SACRED - preserve ethnicity)     │
-│ • Non-skin midtones: Neutral or +1-2% desaturation max          │
-│ • Detected skin: "${detectedSkinTone || 'unknown'}"                            │
-│ ${detectedSkinTone === 'cool' ? '→ Cool skin: COMPLEMENT naturally, protect pink'
-  : detectedSkinTone === 'warm' ? '→ Warm skin: Cool AROUND skin, preserve warmth ON skin'
-  : '→ Neutral skin: Keep neutral, contrast only'}                  │
-│ • NO sickly or grey skin - healthy always                       │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ SHADOWS (Zone 5 - Darkest 15%):                                 │
-│ • Add TEAL/CYAN depth: ${sculptStrength.burn}                               │
-│ • Target: Shadow areas, depth zones, dark contours              │
-│ • Fashion editorial signature - teal shadows are iconic         │
-│ • ${lightingConditions === 'cool' ? 'SUBTLE teal enhancement' : 'Stronger teal push for contrast'}                          │
-└─────────────────────────────────────────────────────────────────┘
-
-🔲 TECHNIQUE ENHANCEMENT (V2 Signature):
-• HIGH CONTRAST: S-curve with punchy blacks, bright whites
-• MICRO-CONTRAST: +${sculptStrength.micro} for editorial "punch"
-• SHARPNESS: Enhanced edge definition for magazine crispness
-• DODGE & BURN: Facial sculpting via light control
-
-🎯 V2 VISUAL IDENTITY:
-"Vogue/GQ editorial applied INTELLIGENTLY - cool where it creates drama,
-protected where skin matters. Fashion retouching, not filter."
-
-❌ EXPLICITLY FORBIDDEN:
-• GLOBAL cool filter (that's Instagram, not Vogue)
-• Cooling skin tones directly (grey/sickly skin = amateur)
-• Flat uniform coolness (zones must create depth)
-• Desaturating skin (healthy skin is never grey)
-• Blue cast on face (cool AROUND face, not ON face)
-
+${v2ColorimetrySection}
 ${BASE_HYGIENE}`,
     negativePrompts: [
       'over-contoured', 'makeup contour look', 'painted shadows',
@@ -3588,7 +3602,8 @@ ${BASE_HYGIENE}`,
 function buildEditorialBlend(
   analysisData: any,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  renderMode: 'faithful' | 'creative' = 'faithful' // v6.4.10: Colorimetry only in Faithful mode
 ): SignatureBlendResult {
   // Build color-specific corrections from Gemini's technical diagnosis
   const corrections: string[] = [];
@@ -3763,42 +3778,9 @@ function buildEditorialBlend(
     ? `\n\n🔬 PROFESSIONAL COLOR TECHNIQUES (CONDITIONALLY ACTIVATED):\n${proTechniques.join('\n\n')}`
     : '';
 
-  return {
-    title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
-    subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `🎨 INTELLIGENT CORRECTION: COLOR ACCURACY (White Balance & Natural Color Priority)
-
-DOMINANT APPROACH: Zero artistic bias - pure color accuracy and white balance correction.
-This variant prioritizes TRUE-TO-LIFE COLOR driven by AI analysis.
-${proTechniquesSection}
-
-🔍 GEMINI COLOR ANALYSIS RESULTS:
-${corrections.map(c => `• ${c}`).join('\n')}
-
-⚖️ COLOR CORRECTION PRIORITY ORDER:
-1. White balance correction FIRST (3-Way Color Wheels for precision)
-2. Color cast removal SECOND (tonal-range specific corrections)
-3. Skin tone protection THIRD (ethnic identity = sacred)
-4. Color harmony LAST (Split Toning polish if appropriate)
-
-🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
-Color corrections applied contextually - professional contexts get neutral accurate colors,
-lifestyle contexts allow subtle warmth via Split Toning while maintaining accuracy.
-
-🛡️ COLOR ACCURACY PRINCIPLES:
-• Neutral white reference = TARGET (whites should be white in all zones)
-• Color casts = REMOVED via 3-Way Wheels (zone-specific correction)
-• Skin tones = PROTECTED (HSL lock during global adjustments)
-• Color harmony = POLISH via Split Toning (only after neutral achieved)
-
-${intensityLayer}`,
-    technicalDirectives: `COLOR ACCURACY TECHNICAL STACK:
-• White Balance: 3-Way Color Wheels (shadows, mids, highlights separate control)
-• Color Cast: Zone-specific correction using tonal wheels
-• Saturation: Vibrance (protects skin) over saturation (affects all)
-• HSL: Skin hue protection during global adjustments
-• Polish: Split Toning for shadow/highlight color harmony
-• Style: NONE - this is color correction, not artistic color grading
+  // v6.4.10: Colorimetry section ONLY for Faithful mode
+  // Creative mode gets full artistic freedom without color constraints
+  const v3ColorimetrySection = renderMode === 'faithful' ? `
 
 🎨 V3 COLORIMETRY: "NATURAL VIBRANT" - GEMINI-ADAPTIVE (v6.4.7)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -3866,7 +3848,45 @@ more vibrant, but still TRUE to the original. Reality enhanced, not filtered."
 • Teal shadows or orange highlights
 • Instagram-style filters
 • Desaturation (V3 ADDS vibrance)
+` : ''; // v6.4.10: Creative mode = NO colorimetry constraints, Gemini decides via goldenMasterPrompt
 
+  return {
+    title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
+    subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
+    philosophy: `🎨 INTELLIGENT CORRECTION: COLOR ACCURACY (White Balance & Natural Color Priority)
+
+DOMINANT APPROACH: Zero artistic bias - pure color accuracy and white balance correction.
+This variant prioritizes TRUE-TO-LIFE COLOR driven by AI analysis.
+${proTechniquesSection}
+
+🔍 GEMINI COLOR ANALYSIS RESULTS:
+${corrections.map(c => `• ${c}`).join('\n')}
+
+⚖️ COLOR CORRECTION PRIORITY ORDER:
+1. White balance correction FIRST (3-Way Color Wheels for precision)
+2. Color cast removal SECOND (tonal-range specific corrections)
+3. Skin tone protection THIRD (ethnic identity = sacred)
+4. Color harmony LAST (Split Toning polish if appropriate)
+
+🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
+Color corrections applied contextually - professional contexts get neutral accurate colors,
+lifestyle contexts allow subtle warmth via Split Toning while maintaining accuracy.
+
+🛡️ COLOR ACCURACY PRINCIPLES:
+• Neutral white reference = TARGET (whites should be white in all zones)
+• Color casts = REMOVED via 3-Way Wheels (zone-specific correction)
+• Skin tones = PROTECTED (HSL lock during global adjustments)
+• Color harmony = POLISH via Split Toning (only after neutral achieved)
+
+${intensityLayer}`,
+    technicalDirectives: `COLOR ACCURACY TECHNICAL STACK:
+• White Balance: 3-Way Color Wheels (shadows, mids, highlights separate control)
+• Color Cast: Zone-specific correction using tonal wheels
+• Saturation: Vibrance (protects skin) over saturation (affects all)
+• HSL: Skin hue protection during global adjustments
+• Polish: Split Toning for shadow/highlight color harmony
+• Style: NONE - this is color correction, not artistic color grading
+${v3ColorimetrySection}
 ${BASE_HYGIENE}`,
     negativePrompts: [
       'heavy color grading', 'extreme teal and orange', 'vintage filter',
@@ -3886,7 +3906,8 @@ ${BASE_HYGIENE}`,
 function buildCorrectorBlend(
   analysisData: any,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  renderMode: 'faithful' | 'creative' = 'faithful' // v6.4.10: Technical directives only in Faithful mode
 ): SignatureBlendResult {
   // Build corrections from Gemini's technical diagnosis
   const corrections: string[] = [];
@@ -3956,34 +3977,9 @@ function buildCorrectorBlend(
   // Intensity modulation for corrector
   const intensityLayer = getIntensityModulation(intensity, 'corrector');
 
-  return {
-    title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
-    subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
-    philosophy: `🧠 BLEND PHILOSOPHY: THE CORRECTOR (Intelligent Problem Solving)
-
-DOMINANT APPROACH: Zero artistic bias - pure technical correction driven by AI analysis.
-This variant is the "Smart Auto" - fixes what's wrong without imposing a style.
-
-🔍 GEMINI VISUAL ANALYSIS RESULTS:
-${corrections.map(c => `• ${c}`).join('\n')}
-
-⚖️ CORRECTION PRIORITY ORDER:
-1. Technical fixes FIRST (exposure, WB, noise, sharpness)
-2. Color accuracy SECOND (neutral, accurate rendering)
-3. Final polish LAST (subtle enhancement only)
-
-🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
-Corrections are applied contextually - professional contexts get clinical precision,
-lifestyle contexts get natural correction that preserves mood.
-
-${intensityLayer}`,
-    technicalDirectives: `CORRECTOR TECHNICAL STACK:
-• Exposure: Fix to correct histogram (not creative interpretation)
-• White Balance: Neutral target (accurate color representation)
-• Noise: Appropriate to source quality (don't over-denoise)
-• Sharpness: Restore optical clarity (not artificial enhancement)
-• Color: Accurate, not graded (preserve original intent)
-• Style: NONE - this is restoration, not transformation
+  // v6.4.10: Technical colorimetry section ONLY for Faithful mode
+  // Creative mode = Gemini decides via goldenMasterPrompt
+  const v4ColorimetrySection = renderMode === 'faithful' ? `
 
 🔧 V4 COLORIMETRY: "TECHNICAL POLISH" - GEMINI-ADAPTIVE (v6.4.7)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -4088,7 +4084,37 @@ compare V1-V3's artistic signatures."
 • Creative white balance shifts
 • Film emulation or LUT looks
 • Any artistic interpretation whatsoever
+` : ''; // v6.4.10: Creative mode = NO colorimetry constraints, Gemini decides via goldenMasterPrompt
 
+  return {
+    title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
+    subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
+    philosophy: `🧠 BLEND PHILOSOPHY: THE CORRECTOR (Intelligent Problem Solving)
+
+DOMINANT APPROACH: Zero artistic bias - pure technical correction driven by AI analysis.
+This variant is the "Smart Auto" - fixes what's wrong without imposing a style.
+
+🔍 GEMINI VISUAL ANALYSIS RESULTS:
+${corrections.map(c => `• ${c}`).join('\n')}
+
+⚖️ CORRECTION PRIORITY ORDER:
+1. Technical fixes FIRST (exposure, WB, noise, sharpness)
+2. Color accuracy SECOND (neutral, accurate rendering)
+3. Final polish LAST (subtle enhancement only)
+
+🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
+Corrections are applied contextually - professional contexts get clinical precision,
+lifestyle contexts get natural correction that preserves mood.
+
+${intensityLayer}`,
+    technicalDirectives: `CORRECTOR TECHNICAL STACK:
+• Exposure: Fix to correct histogram (not creative interpretation)
+• White Balance: Neutral target (accurate color representation)
+• Noise: Appropriate to source quality (don't over-denoise)
+• Sharpness: Restore optical clarity (not artificial enhancement)
+• Color: Accurate, not graded (preserve original intent)
+• Style: NONE - this is restoration, not transformation
+${v4ColorimetrySection}
 ${BASE_HYGIENE}`,
     negativePrompts: [
       'heavy filter', 'artistic interpretation', 'style transfer',
