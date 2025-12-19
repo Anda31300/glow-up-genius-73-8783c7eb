@@ -2556,6 +2556,16 @@ export function sanitizePromptForGeneration(
   sanitized = sanitized.replace(/[\u{200D}]/gu, '');            // Zero-width joiner
 
   // ========================================
+  // STEP 1.5: REMOVE DECORATIVE BOX CHARACTERS (v6.5.6)
+  // ========================================
+  // These characters add visual structure in code but are noise for AI
+  sanitized = sanitized.replace(/[═━─┌┐└┘├┤┬┴┼│║╔╗╚╝╠╣╦╩╬]/g, ''); // Box drawing chars
+  sanitized = sanitized.replace(/[▪▫▬▭▮▯▰▱►▻◄◅◆◇◈◉◊○●◌◍◎]/g, ''); // Geometric shapes
+  sanitized = sanitized.replace(/[★☆✓✔✕✖✗✘✙✚✛✜✝✞✟]/g, '');         // Stars, checks, crosses
+  sanitized = sanitized.replace(/[→←↑↓↔↕↖↗↘↙⇒⇐⇑⇓⇔]/g, '');         // Arrows
+  sanitized = sanitized.replace(/[•◦‣⁃∙·]/g, '');                   // Bullets (keep - for lists)
+
+  // ========================================
   // STEP 2: REMOVE MARKDOWN FORMATTING
   // ========================================
   sanitized = sanitized.replace(/\*\*([^*]+)\*\*/g, '$1');     // **bold**
@@ -2815,6 +2825,51 @@ export function sanitizePromptForGeneration(
     'éléments': 'elements',
     'sujet': 'subject',
     'sujets': 'subjects',
+    // v6.5.6: SignatureBlend titles and common Faithful terms
+    'Variante 1 :': 'Variant 1:',
+    'Variante 2 :': 'Variant 2:',
+    'Variante 3 :': 'Variant 3:',
+    'Variante 4 :': 'Variant 4:',
+    'Variante': 'Variant',
+    'Texture Peau Naturelle': 'Natural Skin Texture',
+    'Équilibre Lumière': 'Light Balance',
+    'Précision Couleur': 'Color Accuracy',
+    'Correction Complète': 'Full Technical',
+    'PROTECTION ZONES': 'PROTECTION ZONES',
+    'ZONE-BASED': 'ZONE-BASED',
+    'GEMINI-ADAPTIVE': 'GEMINI-ADAPTIVE',
+    'LUMINOSITY MASKING': 'LUMINOSITY MASKING',
+    'TECHNIQUE ENHANCEMENT': 'TECHNIQUE ENHANCEMENT',
+    'VISUAL IDENTITY': 'VISUAL IDENTITY',
+    'EXPLICITLY FORBIDDEN': 'EXPLICITLY FORBIDDEN',
+    'DOMINANT APPROACH': 'DOMINANT APPROACH',
+    'APPLICATION ORDER': 'APPLICATION ORDER',
+    'DERIVATIVE CONTEXT': 'DERIVATIVE CONTEXT',
+    'TECHNICAL STACK': 'TECHNICAL STACK',
+    'COLORIMETRY': 'COLORIMETRY',
+    'COLOR IDENTITY': 'COLOR IDENTITY',
+    'GOLDEN WARMTH': 'GOLDEN WARMTH',
+    'COOL EDITORIAL': 'COOL EDITORIAL',
+    'NATURAL VIBRANT': 'NATURAL VIBRANT',
+    'TECHNICAL POLISH': 'TECHNICAL POLISH',
+    // Common signatureBlend phrases
+    'Sun-Kissed Luminosity': 'Sun-Kissed Luminosity',
+    'High-Fashion Sophistication': 'High-Fashion Sophistication',
+    'True Colors Enhanced': 'True Colors Enhanced',
+    'Pure Correction Reference': 'Pure Correction Reference',
+    'Skin Focus': 'Skin Focus',
+    'Light Balance': 'Light Balance',
+    'Color Accuracy': 'Color Accuracy',
+    'Full Technical': 'Full Technical',
+    // Additional French terms found in prompts
+    'Peau': 'Skin',
+    'Lumière': 'Light',
+    'Couleur': 'Color',
+    'Complète': 'Complete',
+    'Naturelle': 'Natural',
+    'Équilibre': 'Balance',
+    'Précision': 'Precision',
+    'Correction': 'Correction',
   };
 
   // Sort by length (longest first) to avoid partial replacements
@@ -2859,12 +2914,41 @@ export function sanitizePromptForGeneration(
   }
 
   // ========================================
-  // STEP 7: FINAL CLEANUP
+  // STEP 7: REMOVE REDUNDANT LABELS (v6.5.6)
+  // ========================================
+  // These labels are repeated throughout but add no value for AI
+  const redundantLabels = [
+    /\bZONE\s*\d+\s*:/gi,                    // ZONE 1:, ZONE 2:, etc.
+    /\bV\d+\s+(SIGNATURE|COLOR|VISUAL)\b/gi, // V1 SIGNATURE, V2 COLOR, etc.
+    /\bTARGET\s*:/gi,                        // TARGET:
+    /\bACTION\s*:/gi,                        // ACTION:
+    /\bGOAL\s*:/gi,                          // GOAL:
+    /\bADJUSTMENT\s*:/gi,                    // ADJUSTMENT:
+    /\bEMPHASIS\s*:/gi,                      // EMPHASIS:
+    /\bAVOID\s*:/gi,                         // AVOID:
+    /\bBALANCE\s*:/gi,                       // BALANCE:
+    /\bPRIORITY\s*:/gi,                      // PRIORITY:
+    /\bCONCEPT\s*:/gi,                       // CONCEPT:
+    /\bEFFECT\s*:/gi,                        // EFFECT:
+    /\bFORBIDDEN\s*:/gi,                     // FORBIDDEN: (keep content after)
+  ];
+
+  for (const pattern of redundantLabels) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+
+  // ========================================
+  // STEP 8: FINAL CLEANUP (v6.5.6 Enhanced)
   // ========================================
   sanitized = sanitized.replace(/\n{3,}/g, '\n\n');     // Max 2 newlines
   sanitized = sanitized.replace(/[ \t]{2,}/g, ' ');     // Max 1 space
   sanitized = sanitized.replace(/^\s+$/gm, '');         // Remove whitespace-only lines
+  sanitized = sanitized.replace(/^[\s:,.\-]+$/gm, '');  // Remove lines with only punctuation
+  sanitized = sanitized.replace(/\(\s*\)/g, '');        // Remove empty parentheses
+  sanitized = sanitized.replace(/\[\s*\]/g, '');        // Remove empty brackets
+  sanitized = sanitized.replace(/:\s*\n/g, '\n');       // Remove trailing colons
   sanitized = sanitized.split('\n').map(l => l.trim()).join('\n');
+  sanitized = sanitized.replace(/\n{3,}/g, '\n\n');     // Re-apply max 2 newlines after cleanup
   sanitized = sanitized.trim();
 
   console.log(`[Sanitizer] CLEANED: ${prompt.length} → ${sanitized.length} chars (${Math.round((1 - sanitized.length / prompt.length) * 100)}% reduction)`);
