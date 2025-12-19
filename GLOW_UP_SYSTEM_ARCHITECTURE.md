@@ -1,13 +1,100 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.4.9 - MODE-AWARE COLORIMETRY (Plan C Hybrid Expert)
+**Version**: Golden Master v6.4.10 - MODE-SPECIFIC PROMPT ARCHITECTURE (Fusion v4.2)
 **Date**: 2025-12-19
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v6.4.9 - MODE-AWARE COLORIMETRY (Fusion v4.1)
+## 🆕 GOLDEN MASTER v6.4.10 - MODE-SPECIFIC PROMPT ARCHITECTURE (Fusion v4.2)
+
+### Problème résolu
+
+**signatureBlend** (philosophy + technicalDirectives) était appliqué aux DEUX modes, alors qu'il était conçu **EXCLUSIVEMENT** pour Faithful mode.
+
+Creative mode recevait des instructions PRO RETOUCHING (Luminosity Masking, Dodge & Burn, zone-based colorimetry) qui **bridaient les combinaisons dynamiques**.
+
+### Cause racine identifiée
+
+Dans `enhance-image/index.ts` ligne 1169, le prompt était assemblé ainsi:
+```typescript
+variantPrompt = colorimetryPrefix + coherentPrompt + signatureBlend.philosophy + signatureBlend.technicalDirectives
+```
+
+**Peu importe le mode**, signatureBlend était toujours inclus. Or:
+- `signatureBlend.philosophy` = PRO TECHNIQUES (Luminosity Masking, Dodge & Burn) → Faithful only
+- `signatureBlend.technicalDirectives` = Zone-based colorimetry → Faithful only
+
+### Solution: Fusion Architecture v4.2 (Mode-Specific Prompts)
+
+```
+AVANT (v6.4.9):                              APRÈS (v6.4.10):
+┌────────────────────────────────────┐       ┌────────────────────────────────────────┐
+│ TOUS LES MODES:                    │       │ FAITHFUL MODE (PRO RETOUCHING):        │
+│ colorimetryPrefix (conditionnel)   │       │ ├── colorimetryPrefix                  │
+│ + coherentPrompt                   │       │ ├── coherentPrompt                     │
+│ + signatureBlend.philosophy   ← ❌ │       │ ├── signatureBlend.philosophy          │
+│ + signatureBlend.technicalDir ← ❌ │       │ └── signatureBlend.technicalDirectives │
+│ + derivativePrompt                 │       ├────────────────────────────────────────┤
+└────────────────────────────────────┘       │ CREATIVE MODE (CONTEXTUAL TRANSFORM):  │
+                                             │ ├── coherentPrompt (Gemini dynamique)  │
+                                             │ ├── safety modifiers                   │
+                                             │ └── derivativePrompt (contextual)      │
+                                             │     PAS de signatureBlend!             │
+                                             └────────────────────────────────────────┘
+```
+
+### Architecture des Prompts par Mode
+
+#### FAITHFUL MODE = PRO RETOUCHING (signatureBlend)
+
+| Composant | Source | Rôle |
+|-----------|--------|------|
+| `colorimetryPrefix` | enhance-image | Couleur FIXE en TÊTE (V1-V4 signatures) |
+| `coherentPrompt` | Gemini via goldenMasterPrompt | Direction spécifique à l'image |
+| `signatureBlend.philosophy` | promptGenerator | PRO TECHNIQUES (Luminosity Masking, Dodge & Burn, etc.) |
+| `signatureBlend.technicalDirectives` | promptGenerator | Zone-based colorimetry + technical stacks |
+
+#### CREATIVE MODE = CONTEXTUAL TRANSFORMATION (contextualDerivatives)
+
+| Composant | Source | Rôle |
+|-----------|--------|------|
+| `coherentPrompt` | Gemini via goldenMasterPrompt | Combinaisons dynamiques, noms uniques |
+| `safety modifiers` | enhance-image | Protection skin tone, framing |
+| `derivativePrompt` | contextualDerivatives | LinkedIn/Dating/Vacation transformations |
+
+**Important**: Creative mode ne reçoit PAS signatureBlend car il était conçu exclusivement pour Faithful.
+
+### Fichiers modifiés
+
+| Fichier | Lignes | Modification |
+|---------|--------|--------------|
+| `enhance-image/index.ts` | 1177-1189 | Conditional principal (coherentPrompt path) |
+| `enhance-image/index.ts` | 1231-1237 | Conditional fallback (basePrompt path) |
+| `enhance-image/index.ts` | 1280-1286 | Conditional technicalDirectives |
+
+### Logs de diagnostic
+
+```
+[Variant X] 🎨 FAITHFUL MODE: PRO RETOUCHING prompt (XXXX chars)
+[Variant X] ✅ Applied: colorimetryPrefix + coherentPrompt + signatureBlend (philosophy + technicalDirectives)
+
+[Variant X] 🎨 CREATIVE MODE: Contextual transformation prompt (XXX chars)
+[Variant X] ✅ Applied: coherentPrompt + safety (derivativePrompt will be added in Phase 4)
+[Variant X] 🚫 Skipped: signatureBlend (designed for Faithful only)
+```
+
+### Impact
+
+| Mode | Avant v6.4.10 | Après v6.4.10 |
+|------|---------------|---------------|
+| **Faithful** | PRO RETOUCHING ✅ | Inchangé ✅ |
+| **Creative** | Bridé par signatureBlend ❌ | Libéré - combinaisons dynamiques ✅ |
+
+---
+
+## 📜 GOLDEN MASTER v6.4.9 - MODE-AWARE COLORIMETRY (Fusion v4.1)
 
 ### Problèmes résolus:
 
