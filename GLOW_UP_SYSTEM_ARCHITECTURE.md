@@ -1,9 +1,92 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.4.5 - ADMIN = PREMIUM
+**Version**: Golden Master v6.4.6 - COLORIMETRY SIGNATURES + 50/50 REMOVED
 **Date**: 2025-12-19
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 GOLDEN MASTER v6.4.6 - COLORIMETRY SIGNATURES + 50/50 RULE REMOVED
+
+### Problèmes résolus:
+
+1. **Variantes V1-V3 quasi identiques** → Palettes de colorimétrie distinctes
+2. **V4 génère des arrière-plans en Faithful** → Règle 50/50 supprimée
+
+### 1. SUPPRESSION RÈGLE 50/50 (Contradiction Faithful)
+
+**Problème**: La règle 50/50 permettait à V3-V4 de remplacer le background en Faithful mode, contredisant la règle "PRESERVE LOCATION".
+
+**Solution**: Suppression complète du bloc 50/50 dans `enhance-image/index.ts`
+
+```
+AVANT (v5.9.9 - PROBLÉMATIQUE):
+├── Faithful + Full Image:
+│   ├── V1-V2: PRESERVE background
+│   └── V3-V4: REPLACE background ← CONTRADICTION!
+
+APRÈS (v6.4.6 - CORRIGÉ):
+├── Faithful mode = Background LOCKED pour TOUS (V1-V4)
+├── Exception UNIQUE: Focus = "Background" → UNLOCKED
+└── Différenciation via COLORIMÉTRIE, pas le background
+```
+
+### 2. COLORIMETRY SIGNATURES (Différenciation Variantes)
+
+Chaque variante a maintenant une **signature de couleur distinctive**:
+
+| Variante | Signature | Description |
+|----------|-----------|-------------|
+| **V1** | 🌅 Golden Warmth | Tons chauds, dorés, golden hour, lumineux |
+| **V2** | ❄️ Cool Editorial | Tons froids, contrastés, magazine, Vogue/GQ |
+| **V3** | 🌿 Natural True | Neutres, fidèles, true-to-life, documentaire |
+| **V4** | ⚙️ Pure Technical | Aucun style, correction pure Gemini |
+
+### Détail des palettes:
+
+```
+V1 "GOLDEN WARMTH":
+├── Température: +500K à +1200K (chaud)
+├── Shadows: Orange/brown +15-25%
+├── Midtones: Golden, honey tones
+├── Highlights: Creamy warm whites
+├── Saturation: Boost warm colors +10-20%
+└── Mood: Sun-kissed, luxury, approachable
+
+V2 "COOL EDITORIAL":
+├── Température: -300K à -800K (froid)
+├── Shadows: Teal/cyan +10-20%
+├── Midtones: Neutral to cool, desaturated
+├── Highlights: Clean blue-white, crisp
+├── Contrast: HIGH (S-curve punchy)
+└── Mood: Fashion magazine, sophisticated
+
+V3 "NATURAL TRUE":
+├── Température: D65 neutre (aucun shift)
+├── Shadows: Grey-black neutre
+├── Midtones: TRUE skin tones
+├── Highlights: Pure white
+├── Saturation: Preserved +3-8%
+└── Mood: Documentary, photojournalism
+
+V4 "PURE TECHNICAL":
+├── Température: Correct TO D65
+├── NO colorimetry signature (intentional)
+├── Pure Gemini-driven correction
+├── Reference baseline for V1-V3
+└── Mood: What the image needs technically
+```
+
+### Fichiers modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `enhance-image/index.ts:1335-1348` | Règle 50/50 SUPPRIMÉE |
+| `promptGenerator.ts:3170` | V1 Colorimetry: Golden Warmth |
+| `promptGenerator.ts:3487` | V2 Colorimetry: Cool Editorial |
+| `promptGenerator.ts:3771` | V3 Colorimetry: Natural True |
+| `promptGenerator.ts:3925` | V4 Colorimetry: Pure Technical |
 
 ---
 

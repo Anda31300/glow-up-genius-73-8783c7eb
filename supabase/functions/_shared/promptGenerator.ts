@@ -3167,6 +3167,31 @@ ${intensityLayer}`,
 • Micro-Contrast: Per-zone local contrast for dimensionality
 • Protection: Skin hue lock during all adjustments
 
+🎨 V1 COLORIMETRY SIGNATURE: "GOLDEN WARMTH" (v6.4.6)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This variant's DISTINCTIVE COLOR IDENTITY is warm, golden, luminous.
+
+🌅 COLOR TEMPERATURE:
+• Shift toward WARM (+500K to +1200K depending on intensity)
+• Golden hour inspiration: sunrise/sunset warmth
+• Highlights: Soft golden/amber tones
+• Shadows: Rich warm browns, never cold
+
+🎨 COLOR GRADING DIRECTION:
+• Shadows: Push toward warm orange/brown (+15-25% orange)
+• Midtones: Golden warmth, honey tones on skin
+• Highlights: Creamy warm whites, slight yellow warmth
+• Overall: "Sun-kissed" luminous feel
+
+📊 SATURATION PROFILE:
+• Warm colors (reds, oranges, yellows): BOOST +10-20%
+• Cool colors (blues, cyans): REDUCE -5-15% or shift toward teal
+• Skin tones: Enhanced warmth while preserving natural hue
+
+🎯 V1 VISUAL IDENTITY:
+"The image should feel like golden hour light - warm, inviting, radiant.
+Think fashion photography at sunset, luxury brand warmth, approachable elegance."
+
 🎬 PHOTOGRAPHY REFERENCE:
 Think of this as having full control over the "Zones" in Ansel Adams' Zone System,
 but applied to digital portrait retouching. Each luminosity zone gets individual attention.
@@ -3177,13 +3202,17 @@ but applied to digital portrait retouching. Each luminosity zone gets individual
 • HDR tonemapping look (zones stay natural)
 • Crushed blacks or blown highlights
 • Skin tone shifts during adjustments
+• COLD or BLUE tones (V1 is WARM)
+• Desaturated/muted look (V1 is LUMINOUS)
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
       'HDR look', 'tonemapped', 'flat lighting', 'no contrast',
       'crushed blacks', 'blown highlights', 'muddy shadows',
       'washed out', 'overprocessed', 'instagram filter',
-      'unnatural lighting', 'artificial exposure'
+      'unnatural lighting', 'artificial exposure',
+      'cold tones', 'blue cast', 'cool temperature', 'desaturated',
+      'muted colors', 'grey shadows'
     ]
   };
 }
@@ -3455,6 +3484,38 @@ ${intensityLayer}`,
 • Blending: Soft brush edges, gradual transitions, NO hard lines
 • Protection: Skin texture and tone locked during sculpting
 
+🎨 V2 COLORIMETRY SIGNATURE: "COOL EDITORIAL" (v6.4.6)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This variant's DISTINCTIVE COLOR IDENTITY is cool, contrasty, magazine-editorial.
+
+❄️ COLOR TEMPERATURE:
+• Shift toward COOL (-300K to -800K depending on intensity)
+• Editorial fashion inspiration: Vogue, GQ, high-fashion
+• Highlights: Clean, slightly blue-white, crisp
+• Shadows: Deep with blue/teal undertones
+
+🎨 COLOR GRADING DIRECTION:
+• Shadows: Push toward TEAL/CYAN (+10-20% teal)
+• Midtones: Neutral to slightly cool, desaturated skin
+• Highlights: Clean white with subtle blue, clinical precision
+• Overall: "High-fashion editorial" - cool, striking, sophisticated
+
+📊 SATURATION PROFILE:
+• Overall: REDUCED -5-15% (fashion desaturation)
+• Cool colors (blues, teals, cyans): Preserved or enhanced
+• Warm colors (reds, oranges): Muted, shifted toward magenta
+• Skin tones: Cooled but still healthy-looking (not sickly)
+
+🔲 CONTRAST PROFILE:
+• HIGH CONTRAST - punchy blacks, bright whites
+• S-curve: Lifted shadows with crushed blacks, compressed highlights
+• Micro-contrast: Enhanced for editorial "punch"
+• Fashion magazine look: dramatic, not soft
+
+🎯 V2 VISUAL IDENTITY:
+"The image should feel like a Vogue/GQ cover - cool, striking, high-fashion.
+Think editorial photography, luxury brand campaigns, sophisticated elegance."
+
 🎬 INDUSTRY REFERENCE:
 This is the EXACT technique used by:
 • Peter Hurley (celebrity headshot photographer)
@@ -3469,6 +3530,8 @@ The difference between amateur and pro portraits? Dodge & Burn.
 • Texture destruction (pores must remain visible)
 • Asymmetrical sculpting (both sides must match)
 • "Painted on" contouring look (must look like real light)
+• WARM or GOLDEN tones (V2 is COOL)
+• Soft/dreamy look (V2 is CONTRASTY)
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
@@ -3476,7 +3539,9 @@ ${BASE_HYGIENE}`,
       'harsh lines', 'obvious retouching', 'skeletal face',
       'asymmetrical lighting', 'plastic look', 'instagram filter',
       'beauty filter', 'snapchat filter', 'artificial contouring',
-      'unnatural shadows', 'over-processed', 'heavily edited'
+      'unnatural shadows', 'over-processed', 'heavily edited',
+      'warm tones', 'golden light', 'orange cast', 'soft focus',
+      'dreamy look', 'low contrast'
     ]
   };
 }
@@ -3703,11 +3768,53 @@ ${intensityLayer}`,
 • Polish: Split Toning for shadow/highlight color harmony
 • Style: NONE - this is color correction, not artistic color grading
 
+🎨 V3 COLORIMETRY SIGNATURE: "NATURAL TRUE" (v6.4.6)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This variant's DISTINCTIVE COLOR IDENTITY is natural, accurate, true-to-life.
+
+🎯 COLOR TEMPERATURE:
+• NEUTRAL - no warm or cool shift (D65 daylight reference)
+• Target: What the eye sees in real life
+• Highlights: Pure white, no color cast
+• Shadows: True black/grey, no color contamination
+
+🎨 COLOR GRADING DIRECTION:
+• Shadows: NEUTRAL grey-black, no teal no orange
+• Midtones: TRUE skin tones, exact ethnic accuracy
+• Highlights: Clean white, no warmth no coolness
+• Overall: "What the camera should have captured" - photographic truth
+
+📊 SATURATION PROFILE:
+• PRESERVED as-is with subtle enhancement (+3-8%)
+• Vibrance over saturation (protects already-saturated colors)
+• No color pushing in any direction
+• Skin tones: EXACT natural color, ethnic accuracy paramount
+
+🌿 NATURAL RENDERING:
+• Colors should match real-world memory
+• No Instagram filters, no LUTs, no presets
+• Think documentary photography - truth over style
+• Natural outdoor daylight as reference
+
+🎯 V3 VISUAL IDENTITY:
+"The image should feel like reality enhanced - what your eyes see, but better.
+Think documentary photography, natural light portraits, photojournalism quality."
+
+❌ V3 EXPLICITLY FORBIDDEN:
+• Color grading/LUTs (V3 is NEUTRAL)
+• Warm or cool shifts (V3 is TRUE)
+• Heavy saturation changes (V3 is NATURAL)
+• Teal and orange look
+• Film emulation
+• Vintage/retro looks
+
 ${BASE_HYGIENE}`,
     negativePrompts: [
       'heavy color grading', 'extreme teal and orange', 'vintage filter',
       'instagram filter', 'oversaturated', 'desaturated', 'color cast',
-      'unnatural colors', 'changed skin tone', 'whitewashed', 'orange skin'
+      'unnatural colors', 'changed skin tone', 'whitewashed', 'orange skin',
+      'warm cast', 'cool cast', 'film look', 'cinematic grading',
+      'LUT applied', 'preset look'
     ]
   };
 }
@@ -3815,11 +3922,34 @@ ${intensityLayer}`,
 • Color: Accurate, not graded (preserve original intent)
 • Style: NONE - this is restoration, not transformation
 
+🎨 V4 COLORIMETRY: "PURE TECHNICAL" (v6.4.6)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+V4 has NO colorimetry signature - this is INTENTIONAL.
+
+⚙️ V4 ROLE IN THE SYSTEM:
+• V4 is the TECHNICAL REFERENCE - pure Gemini-driven correction
+• NO warm shift (unlike V1 Golden Warmth)
+• NO cool shift (unlike V2 Cool Editorial)
+• NO stylistic choices - pure problem-solving
+• V4 = what V1-V3 would be WITHOUT their colorimetry signatures
+
+🎯 V4 PURPOSE:
+"V4 answers the question: what does this image need TECHNICALLY?
+It's the 'before color grading' reference - the clean correction baseline."
+
+📊 COLOR APPROACH:
+• Correct TO NEUTRAL (not toward any aesthetic)
+• Fix white balance TO D65 (not to warm or cool)
+• Preserve ORIGINAL color intent after technical fixes
+• NO creative color decisions
+
 ${BASE_HYGIENE}`,
     negativePrompts: [
       'heavy filter', 'artistic interpretation', 'style transfer',
       'color grading', 'vintage look', 'film emulation',
-      'over-processed', 'artificial look', 'dramatic effect'
+      'over-processed', 'artificial look', 'dramatic effect',
+      'warm grading', 'cool grading', 'teal and orange',
+      'cinematic look', 'film simulation'
     ]
   };
 }

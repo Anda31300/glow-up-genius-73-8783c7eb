@@ -1332,57 +1332,20 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 console.log(`[Variant ${variantIndex}] 🎯 Framing emphasis added for ${framingType}`);
               }
 
-              // E. 🎯 v5.9.9 DYNAMIC 50/50 BACKGROUND RULE (Faithful + full-image focus only)
-              // Rule: Variants 0-1 preserve background, Variants 2-3 can replace it
-              // This gives users variety: 2 "safe" options + 2 "exploratory" options
-              const subCategoryLower = (subCategory || '').toLowerCase();
-              const isFullImageFocus = !framingType || framingType === 'full-image' || framingType === 'none';
-              const isImageEntiereFocus = subCategoryLower.includes('image') ||
-                                          subCategoryLower.includes('complète') ||
-                                          subCategoryLower.includes('complete') ||
-                                          subCategoryLower.includes('entière') ||
-                                          subCategoryLower.includes('whole') ||
-                                          subCategoryLower.includes('full');
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🚫 v6.4.6: RÈGLE 50/50 SUPPRIMÉE
+              // ═══════════════════════════════════════════════════════════════════════════
+              // RAISON: Cette règle créait une CONTRADICTION en mode Faithful:
+              // - Le mode Faithful dit "PRESERVE LOCATION"
+              // - La règle 50/50 donnait aux V3-V4 la permission de "REPLACE background"
+              //
+              // NOUVELLE LOGIQUE (v6.4.0+):
+              // - Faithful mode = Background LOCKED pour TOUS les variants (V1-V4)
+              // - Exception UNIQUE: Focus = "Background/Arrière-plan" → Background UNLOCKED
+              // - La différenciation des variants se fait via la COLORIMÉTRIE, pas le background
+              // ═══════════════════════════════════════════════════════════════════════════
 
-              // 🎯 v5.9.9: Explicit condition for 50/50 rule activation
-              const should5050Apply = currentRenderMode === 'faithful' && isFullImageFocus && isImageEntiereFocus;
-
-              if (variantIndex === 0 && should5050Apply) {
-                // Log once at start of loop
-                console.log(`[50/50 RULE] ✅ ACTIVATED for this batch:`);
-                console.log(`[50/50 RULE]   - Mode: ${currentRenderMode}, Focus: ${subCategory}, Framing: ${framingType}`);
-                console.log(`[50/50 RULE]   - Variants 1-2: PRESERVE background | Variants 3-4: REPLACE background`);
-              }
-
-              if (should5050Apply) {
-                let backgroundDirective = '';
-
-                if (variantIndex < 2) {
-                  // Variants 0, 1 (displayed as 1, 2) → PRESERVE background
-                  backgroundDirective = `\n\n🔒 BACKGROUND DIRECTIVE (Variant ${variantIndex + 1}/4 - CONSERVATIVE):
-This variant MUST PRESERVE the original background exactly.
-- Enhance lighting, color, and atmosphere of the existing background
-- Do NOT replace or transform the setting/environment
-- Keep the authentic original location
-- Focus transformation on subject only (lighting, color, technical quality)
-YOUR MISSION FOR THIS VARIANT: Honor the original environment.`;
-                  console.log(`[Variant ${variantIndex}] 🔒 50/50 RULE: PRESERVE background (variant ${variantIndex + 1}/4)`);
-                } else {
-                  // Variants 2, 3 (displayed as 3, 4) → REPLACE background
-                  backgroundDirective = `\n\n🎨 BACKGROUND DIRECTIVE (Variant ${variantIndex + 1}/4 - EXPLORATORY):
-This variant has FULL PERMISSION to REPLACE the background.
-- Transform the setting/environment to match the derivative context
-- Create a new backdrop that enhances the overall composition
-- Maintain subject integrity while reimagining the environment
-- Apply seamless integration between subject and new background
-YOUR MISSION FOR THIS VARIANT: Reimagine the environment creatively.`;
-                  console.log(`[Variant ${variantIndex}] 🎨 50/50 RULE: REPLACE background (variant ${variantIndex + 1}/4)`);
-                }
-
-                variantPrompt += backgroundDirective;
-              }
-
-              console.log(`[Variant ${variantIndex}] ✅ PHASE 4.5 COMPLETE: Logic corrections applied`);
+              console.log(`[Variant ${variantIndex}] ✅ PHASE 4.5 COMPLETE: Logic corrections applied (50/50 rule REMOVED v6.4.6)`);
 
               // 🔬 PLAN E: TECHNICAL ENHANCEMENT PERCEPTUAL INTELLIGENCE
               // Add scientifically-graded technical enhancement instructions
