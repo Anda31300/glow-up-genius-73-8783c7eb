@@ -258,13 +258,37 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     // 🎭 STAGING SUGGESTIONS: Transfer add/remove suggestions from Gemini
     staging_suggestions: rawResult.staging_suggestions || { add: [], remove: [] },
     // 🔬 TECHNICAL DIAGNOSIS v5.0: Transfer photo retoucher analysis from Gemini
-    technical_diagnosis: rawResult.technical_diagnosis || {
-      exposure: 'correct',
-      white_balance: 'neutral',
-      noise_level: 'clean',
-      sharpness: 'sharp',
-      corrections_needed: []
-    }
+    technical_diagnosis: (() => {
+      const geminiDiagnosis = rawResult.technical_diagnosis;
+      if (geminiDiagnosis) {
+        console.log(`[normalizeScores] 🔬 TECHNICAL DIAGNOSIS RECEIVED from Gemini:`, {
+          sharpness: geminiDiagnosis.sharpness || 'NOT PROVIDED',
+          exposure: geminiDiagnosis.exposure || 'NOT PROVIDED',
+          noise_level: geminiDiagnosis.noise_level || 'NOT PROVIDED',
+          corrections_needed: geminiDiagnosis.corrections_needed?.length || 0
+        });
+        // 🔬 BLUR DETECTION DIAGNOSTIC
+        const isBlurry = geminiDiagnosis.sharpness === 'soft' ||
+                         geminiDiagnosis.sharpness === 'motion_blur' ||
+                         geminiDiagnosis.sharpness === 'out_of_focus';
+        if (isBlurry) {
+          console.log(`[normalizeScores] 🔬⚠️ BLUR DETECTED: "${geminiDiagnosis.sharpness}" → BLUR BOOST will activate (+0.12 strength)`);
+        } else {
+          console.log(`[normalizeScores] 🔬✅ Image is SHARP: "${geminiDiagnosis.sharpness}" → No blur boost needed`);
+        }
+        return geminiDiagnosis;
+      } else {
+        console.warn(`[normalizeScores] 🔬⚠️ TECHNICAL DIAGNOSIS NOT PROVIDED by Gemini - using DEFAULTS (sharpness='sharp')`);
+        console.warn(`[normalizeScores] 🔬⚠️ This means BLUR BOOST will NOT activate even if image is blurry!`);
+        return {
+          exposure: 'correct',
+          white_balance: 'neutral',
+          noise_level: 'clean',
+          sharpness: 'sharp',
+          corrections_needed: []
+        };
+      }
+    })()
   };
 }
 

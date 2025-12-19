@@ -358,8 +358,20 @@ serve(async (req) => {
       bananaModel: bananaModel || 'banana (default)',
       strategiesCount: precomputedStrategies?.length || 0,
       originalScore: originalScore?.toFixed(1) || 'not provided',
-      analysisData: analysisData ? `detected_skin_tone: ${analysisData.detected_skin_tone}, lighting: ${analysisData.lighting_conditions}, framing: ${analysisData.detected_framing}` : 'not provided'
+      analysisData: analysisData ? `skin_tone: ${analysisData.detected_skin_tone}, lighting: ${analysisData.lighting_conditions}, framing: ${analysisData.detected_framing}, sharpness: ${analysisData.technical_diagnosis?.sharpness || 'NOT PROVIDED'}` : 'not provided'
     });
+
+    // 🔬 v6.6.1 DIAGNOSTIC: Log technical_diagnosis explicitly
+    if (analysisData?.technical_diagnosis) {
+      console.log('[enhance-image] 🔬 TECHNICAL DIAGNOSIS received:', {
+        sharpness: analysisData.technical_diagnosis.sharpness || 'NOT PROVIDED',
+        exposure: analysisData.technical_diagnosis.exposure || 'NOT PROVIDED',
+        noise_level: analysisData.technical_diagnosis.noise_level || 'NOT PROVIDED',
+        corrections_count: analysisData.technical_diagnosis.corrections_needed?.length || 0
+      });
+    } else {
+      console.warn('[enhance-image] 🔬⚠️ TECHNICAL DIAGNOSIS missing from analysisData!');
+    }
 
     // 🎯 CATEGORY-AWARE LOGIC: Define portrait categories for contextual guards
     // These categories involve people and require body/face/skin tone logic
@@ -1663,6 +1675,9 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 console.log(`[Variant ${variantIndex}] 🔬 BLUR BOOST ACTIVATED - Image sharpness: "${sharpnessStatus}"`);
                 console.log(`[Variant ${variantIndex}] 🔬 Strength boost: ${originalStrength.toFixed(2)} + ${BLUR_BOOST_AMOUNT} → ${strengthMultiplier.toFixed(2)} (max cap: ${BLUR_BOOST_MAX_CAP})`);
                 console.log(`[Variant ${variantIndex}] 🔬 Reason: Blurry images need more latitude for detail reconstruction`);
+              } else {
+                // 🔬 v6.6.1 DIAGNOSTIC: Log when blur boost is NOT activated
+                console.log(`[Variant ${variantIndex}] 🔬 BLUR BOOST NOT ACTIVATED - sharpness="${sharpnessStatus || 'undefined'}" (only "soft", "motion_blur", "out_of_focus" trigger boost)`);
               }
 
               // 📸 ZOOM GUARD: Apply strength cap if zoom risk detected
