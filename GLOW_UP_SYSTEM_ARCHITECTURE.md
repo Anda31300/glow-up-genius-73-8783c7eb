@@ -1,9 +1,39 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.4.2 - BACKGROUND FOCUS CONNECTION FIX
-**Date**: 2025-12-18
+**Version**: Golden Master v6.4.5 - ADMIN = PREMIUM
+**Date**: 2025-12-19
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 GOLDEN MASTER v6.4.5 - ADMIN = PREMIUM
+
+### Problème résolu: Les comptes admin étaient affichés comme "Freemium"
+
+**Symptôme**: Les admins voyaient "freemium" sur leur profil alors qu'ils devraient être considérés comme "Premium".
+
+**Solution**:
+1. Frontend: Affichage conditionnel "Premium" pour les admins
+2. Backend: Admins exemptés du watermark (vérification `user_roles`)
+3. Logique watermark simplifiée: SEULS les Freemium ont le watermark
+
+### Fichiers modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `Profile.tsx:117` | Affiche "Premium" si `role === 'admin'` |
+| `Plans.tsx` | Charge le vrai plan via `user_roles` + `profiles`, admins = "Pro" |
+| `enhance-image/index.ts:467-508` | Vérifie admin via `user_roles`, watermark uniquement si `freemium` |
+
+### Nouvelle logique watermark
+
+```
+WATERMARK LOGIC (v6.4.5):
+├── Admin (user_roles.role = 'admin') → ✅ NO watermark
+├── Freemium (subscription_status = 'freemium') → 🎨 WATERMARK
+└── Any other plan (Basic, Standard, Pro, Premium) → ✅ NO watermark
+```
 
 ---
 

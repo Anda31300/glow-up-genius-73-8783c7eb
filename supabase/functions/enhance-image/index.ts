@@ -464,31 +464,48 @@ serve(async (req) => {
 
     if (userId && !isInternal) {
       try {
-        // Check subscription status from profiles table
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('subscription_status, is_premium')
-          .eq('id', userId)
-          .single();
+        // Check if user is admin (admins are always Premium)
+        const { data: adminRole } = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', userId)
+          .eq('role', 'admin')
+          .maybeSingle();
 
-        if (profileError) {
-          console.warn('[Watermark] ⚠️ Could not fetch profile, defaulting to watermark:', profileError.message);
-          shouldApplyWatermark = true;
-        } else if (profile) {
-          // User is Premium if:
-          // - subscription_status is 'premium', 'pro', 'enterprise', or 'active'
-          // - OR is_premium flag is true
-          const premiumStatuses = ['premium', 'pro', 'enterprise', 'active', 'paid'];
-          const isPremium = profile.is_premium === true ||
-                            premiumStatuses.includes((profile.subscription_status || '').toLowerCase());
-
-          shouldApplyWatermark = !isPremium;
-
-          console.log(`[Watermark] 📊 User status: subscription="${profile.subscription_status}", is_premium=${profile.is_premium} → ${isPremium ? '✅ Premium (no watermark)' : '🎨 Freemium (watermark)'}`);
+        if (adminRole) {
+          // Admin users never get watermarked
+          shouldApplyWatermark = false;
+          console.log('[Watermark] 👑 Admin user detected, no watermark');
         } else {
-          // No profile found, apply watermark by default
-          shouldApplyWatermark = true;
-          console.log('[Watermark] ⚠️ No profile found, applying watermark');
+          // Check subscription status from profiles table
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('subscription_status, is_premium')
+            .eq('id', userId)
+            .single();
+
+          if (profileError) {
+            console.warn('[Watermark] ⚠️ Could not fetch profile, defaulting to watermark:', profileError.message);
+            shouldApplyWatermark = true;
+          } else if (profile) {
+            // Watermark logic: ONLY Freemium users get watermarked
+            // All other plans (Basic, Standard, Pro, Premium, etc.) are exempt
+            const subscriptionStatus = (profile.subscription_status || 'freemium').toLowerCase();
+            const isFreemium = subscriptionStatus === 'freemium';
+
+            // User is exempt from watermark if:
+            // - is_premium flag is true
+            // - OR subscription_status is anything other than 'freemium'
+            const isExempt = profile.is_premium === true || !isFreemium;
+
+            shouldApplyWatermark = !isExempt;
+
+            console.log(`[Watermark] 📊 User status: subscription="${profile.subscription_status}", is_premium=${profile.is_premium} → ${isExempt ? '✅ Paid plan (no watermark)' : '🎨 Freemium (watermark)'}`);
+          } else {
+            // No profile found, apply watermark by default
+            shouldApplyWatermark = true;
+            console.log('[Watermark] ⚠️ No profile found, applying watermark');
+          }
         }
       } catch (err) {
         console.error('[Watermark] ❌ Premium check failed, defaulting to watermark:', err);

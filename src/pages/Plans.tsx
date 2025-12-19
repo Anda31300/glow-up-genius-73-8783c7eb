@@ -7,11 +7,51 @@ import { Card } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { Check, Zap, Crown, Rocket, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const Plans = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [currentPlan, setCurrentPlan] = useState("freemium");
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      loadUserPlan();
+    }
+  }, [user]);
+
+  const loadUserPlan = async () => {
+    if (!user) return;
+
+    // Check if user is admin
+    const { data: rolesData } = await supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('role', 'admin')
+      .maybeSingle();
+
+    if (rolesData) {
+      setIsAdmin(true);
+      setCurrentPlan("Pro"); // Admins have Pro-level access
+      return;
+    }
+
+    // Load subscription status from profile
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('subscription_status')
+      .eq('id', user.id)
+      .single();
+
+    if (profile?.subscription_status) {
+      // Capitalize first letter for display matching
+      const status = profile.subscription_status;
+      const planName = status.charAt(0).toUpperCase() + status.slice(1);
+      setCurrentPlan(planName);
+    }
+  };
 
   const plans = [
     {

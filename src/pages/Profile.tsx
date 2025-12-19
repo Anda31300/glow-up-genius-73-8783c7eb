@@ -114,7 +114,7 @@ const Profile = () => {
                   <div className="flex items-center gap-2 mt-2">
                     <Crown className="w-4 h-4 text-primary" />
                     <span className="text-sm font-medium capitalize">
-                      {profile?.subscription_status || 'freemium'}
+                      {profile?.role === 'admin' ? 'Premium' : (profile?.subscription_status || 'freemium')}
                     </span>
                   </div>
                 </div>
