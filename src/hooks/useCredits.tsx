@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react';
 import { useAuth } from './useAuth';
 import { supabase } from '@/integrations/supabase/client';
 
+export type SubscriptionStatus = 'freemium' | 'basic' | 'standard' | 'pro';
+
 export const useCredits = () => {
   const { user } = useAuth();
   const [credits, setCredits] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isPremium, setIsPremium] = useState(false); // Prepared for future premium subscription system
+  const [subscriptionStatus, setSubscriptionStatus] = useState<SubscriptionStatus>('freemium');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -14,6 +17,7 @@ export const useCredits = () => {
       setCredits(null);
       setIsAdmin(false);
       setIsPremium(false);
+      setSubscriptionStatus('freemium');
       setLoading(false);
       return;
     }
@@ -46,17 +50,20 @@ export const useCredits = () => {
 
   const loadCredits = async () => {
     if (!user) return;
-    
+
     setLoading(true);
     try {
       const { data: profileData } = await supabase
         .from('profiles')
-        .select('credits')
+        .select('credits, subscription_status')
         .eq('id', user.id)
         .single();
 
       if (profileData) {
         setCredits(profileData.credits);
+        // Set subscription status from profile (default to 'freemium' if null)
+        const status = (profileData.subscription_status || 'freemium').toLowerCase() as SubscriptionStatus;
+        setSubscriptionStatus(status);
       }
 
       const { data: rolesData } = await supabase
@@ -68,18 +75,14 @@ export const useCredits = () => {
 
       setIsAdmin(!!rolesData);
 
-      // TODO: Future premium subscription check
-      // When premium system is implemented, check here:
-      // const { data: subscriptionData } = await supabase
-      //   .from('subscriptions')
-      //   .select('status')
-      //   .eq('user_id', user.id)
-      //   .eq('status', 'active')
-      //   .maybeSingle();
-      // setIsPremium(!!subscriptionData);
-
-      // For now, admins also get premium features
-      setIsPremium(!!rolesData); // Admins have premium access
+      // Admins get Pro-level access
+      if (rolesData) {
+        setSubscriptionStatus('pro');
+        setIsPremium(true);
+      } else {
+        // Premium = Standard or Pro subscription
+        setIsPremium(['standard', 'pro'].includes(subscriptionStatus));
+      }
     } catch (error) {
       console.error('Error loading credits:', error);
     } finally {
@@ -87,5 +90,5 @@ export const useCredits = () => {
     }
   };
 
-  return { credits, isAdmin, isPremium, loading, refresh: loadCredits };
+  return { credits, isAdmin, isPremium, subscriptionStatus, loading, refresh: loadCredits };
 };

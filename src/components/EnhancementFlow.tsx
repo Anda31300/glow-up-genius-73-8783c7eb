@@ -194,6 +194,8 @@ export const EnhancementFlow = ({
   // 🎯 PHASE 5: Reinforcement Learning - Track user choices
   // 🎯 PLAN A FIX: Initialize with user's choice from Upload.tsx, fallback to 'faithful'
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>(initialRenderMode || 'faithful');
+  // 🍌 Banana Model: 'banana' (standard via Replicate) or 'banana-pro' (premium via Google AI Studio)
+  const [bananaModel, setBananaModel] = useState<'banana' | 'banana-pro'>('banana');
   const [userChoices, setUserChoices] = useState<{
     iteration: number;
     variantIndex: number;
@@ -371,12 +373,13 @@ export const EnhancementFlow = ({
     return allStagnant;
   };
 
-  // 🎯 PHASE 4: Handle mode selection avec support scoringMode
+  // 🎯 PHASE 4: Handle mode selection avec support scoringMode et bananaModel
   const handleModeSelect = (
     mode: 'intense' | 'balanced' | 'subtle' | 'auto',
-    scoring: 'faithful' | 'aesthetic'
+    scoring: 'faithful' | 'aesthetic',
+    selectedBananaModel?: 'banana' | 'banana-pro'
   ) => {
-    console.log('[EnhancementFlow] 🎯 MODE SELECTED:', mode, '| Scoring:', scoring);
+    console.log('[EnhancementFlow] 🎯 MODE SELECTED:', mode, '| Scoring:', scoring, '| Banana:', selectedBananaModel);
 
     if (mode === 'auto') {
       console.log('[EnhancementFlow] 🤖 AUTO mode selected - will determine mode based on score');
@@ -389,16 +392,22 @@ export const EnhancementFlow = ({
     }
 
     setRenderMode(scoring);
+    // 🍌 Set banana model if provided
+    if (selectedBananaModel) {
+      setBananaModel(selectedBananaModel);
+      console.log('[EnhancementFlow] 🍌 Banana Model set to:', selectedBananaModel);
+    }
     setShowModeDialog(false);
-    
+
     // 🎯 PHASE 7: Analytics - Log initial mode selection
     console.log('[Analytics] Mode initial:', {
       enhancementMode: mode,
       renderMode: scoring,
+      bananaModel: selectedBananaModel || 'banana',
       category,
       timestamp: new Date().toISOString()
     });
-    
+
     // Start enhancement immediately
     setTimeout(() => {
       generateEnhancements(mode);
@@ -771,7 +780,9 @@ export const EnhancementFlow = ({
               // 🎨 NEW: Pass selected recipe for iteration N+1 continuity
               selectedRecipe: selectedRecipeForAdaptive || null,
               // 🎨 CRITICAL FIX: Pass skin tone data for protection
-              analysisData: analysisData || null
+              analysisData: analysisData || null,
+              // 🍌 Banana Model: 'banana' (Replicate) or 'banana-pro' (Google AI Studio)
+              bananaModel: bananaModel || 'banana'
             })
         }
       );
@@ -781,7 +792,8 @@ export const EnhancementFlow = ({
         count: currentStrategies.length,
         names: currentStrategies.map((s: any) => s.name || s.strategyName),
         mode: activeMode,
-        renderMode: renderMode === 'creative' ? 'creative' : 'faithful'
+        renderMode: renderMode === 'creative' ? 'creative' : 'faithful',
+        bananaModel: bananaModel || 'banana'
       });
 
       // 🔍 DETAILED DIAGNOSTIC: Log each strategy individually

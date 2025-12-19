@@ -4,7 +4,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
-import { callNanoBananaImageGeneration } from "../_shared/aiClient.ts";
+import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
 import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, type SignatureBlendResult, type BlendGuardConditions } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
@@ -348,12 +348,14 @@ serve(async (req) => {
       isFirstIteration,
       selectedRecipe, // 🎨 NEW: Selected recipe from iteration N for continuity in N+1
       originalScore, // 🎯 NEW: Original image score for intelligent fallback calculation
-      analysisData // 🎨 CRITICAL FIX: Skin tone and lighting data from analyze-image
+      analysisData, // 🎨 CRITICAL FIX: Skin tone and lighting data from analyze-image
+      bananaModel // 🍌 Banana Model: 'banana' (Replicate) or 'banana-pro' (Google AI Studio)
     } = body;
 
     console.log('[enhance-image] 🔍 Received parameters:', {
       enhancementMode: enhancementMode || 'not provided',
       renderMode: renderMode || 'not provided',
+      bananaModel: bananaModel || 'banana (default)',
       strategiesCount: precomputedStrategies?.length || 0,
       originalScore: originalScore?.toFixed(1) || 'not provided',
       analysisData: analysisData ? `detected_skin_tone: ${analysisData.detected_skin_tone}, lighting: ${analysisData.lighting_conditions}, framing: ${analysisData.detected_framing}` : 'not provided'
@@ -1718,12 +1720,21 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
 
               let generatedImageUrl: string | null = null;
               try {
-                generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, {
+                // 🍌 Select generation model based on bananaModel parameter
+                const generationOptions = {
                   mode: normalizedMode,
                   strengthMultiplier: strengthMultiplier,
                   category: category,
                   zoomNegativePrompts: zoomNegativePrompts
-                });
+                };
+
+                if (bananaModel === 'banana-pro') {
+                  console.log(`[Variant ${variantIndex}] 🍌🍌 Using Banana Pro (Google AI Studio)`);
+                  generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, imageDataUrl, generationOptions);
+                } else {
+                  console.log(`[Variant ${variantIndex}] 🍌 Using Banana Standard (Replicate)`);
+                  generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, generationOptions);
+                }
               } finally {
                 // 💓 Always clear heartbeat interval
                 clearInterval(heartbeatInterval);

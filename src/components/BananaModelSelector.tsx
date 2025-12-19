@@ -1,0 +1,94 @@
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Lock } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+export type BananaModel = 'banana' | 'banana-pro';
+
+interface BananaModelSelectorProps {
+  model: BananaModel;
+  onSelect: (model: BananaModel) => void;
+  subscriptionStatus: string; // 'freemium' | 'basic' | 'standard' | 'pro'
+}
+
+/**
+ * Selector for image generation model
+ * - Banana: Standard model via Replicate (available to all)
+ * - Banana Pro: Premium model via Google AI Studio (Standard/Pro only)
+ */
+export const BananaModelSelector = ({
+  model,
+  onSelect,
+  subscriptionStatus
+}: BananaModelSelectorProps) => {
+  const navigate = useNavigate();
+
+  // Check if user has access to Banana Pro (Standard or Pro subscription)
+  const hasProAccess = ['standard', 'pro', 'admin'].includes(subscriptionStatus?.toLowerCase() || '');
+
+  const handleBananaProClick = () => {
+    if (hasProAccess) {
+      onSelect('banana-pro');
+    } else {
+      // Redirect to plans page for upgrade
+      navigate('/plans');
+    }
+  };
+
+  return (
+    <div className="space-y-2 mt-4">
+      <Label className="text-sm font-medium">Modèle de génération</Label>
+
+      <div className="grid grid-cols-2 gap-2 p-1 bg-muted/30 rounded-lg">
+        {/* Banana Standard */}
+        <Button
+          type="button"
+          variant={model === 'banana' ? 'default' : 'ghost'}
+          size="sm"
+          onClick={() => onSelect('banana')}
+          className={`flex items-center justify-center gap-2 h-auto py-2 transition-all ${
+            model === 'banana'
+              ? 'bg-yellow-500 hover:bg-yellow-600 text-white'
+              : 'hover:bg-muted'
+          }`}
+        >
+          <span className="text-lg">🍌</span>
+          <div className="text-left">
+            <div className="text-xs font-semibold">Banana</div>
+          </div>
+        </Button>
+
+        {/* Banana Pro */}
+        <Button
+          type="button"
+          variant={model === 'banana-pro' ? 'default' : 'ghost'}
+          size="sm"
+          onClick={handleBananaProClick}
+          className={`flex items-center justify-center gap-2 h-auto py-2 transition-all ${
+            model === 'banana-pro'
+              ? 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white'
+              : hasProAccess
+                ? 'hover:bg-muted'
+                : 'opacity-60 cursor-pointer hover:bg-muted/50'
+          }`}
+        >
+          <span className="text-lg">🍌🍌</span>
+          <div className="text-left flex items-center gap-1">
+            <div className="text-xs font-semibold">Banana Pro</div>
+            {!hasProAccess && <Lock className="w-3 h-3" />}
+          </div>
+        </Button>
+      </div>
+
+      {/* Explanatory text */}
+      <p className="text-[10px] text-muted-foreground leading-tight">
+        {model === 'banana'
+          ? '🍌 Modèle standard - Génération d\'images via Replicate'
+          : hasProAccess
+            ? '🍌🍌 Modèle premium - Qualité supérieure via Google AI Studio'
+            : '🔒 Passez à Standard ou Pro pour débloquer Banana Pro'
+        }
+      </p>
+    </div>
+  );
+};

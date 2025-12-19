@@ -9,21 +9,25 @@ import {
 import { Button } from "@/components/ui/button";
 import { Flame, Scale, Leaf, Zap, Sparkles } from "lucide-react";
 import { ScoringModeToggle } from "@/components/ScoringModeToggle";
+import { BananaModelSelector, type BananaModel } from "@/components/BananaModelSelector";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useCredits } from "@/hooks/useCredits";
 
 interface EnhancementModeDialogProps {
   open: boolean;
-  onSelect: (mode: 'intense' | 'balanced' | 'subtle' | 'auto', renderMode: 'faithful' | 'creative') => void;
+  onSelect: (mode: 'intense' | 'balanced' | 'subtle' | 'auto', renderMode: 'faithful' | 'creative', bananaModel?: BananaModel) => void;
   category?: string;
 }
 
 export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementModeDialogProps) => {
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
+  const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
   const [recommendedMode, setRecommendedMode] = useState<string | null>(null);
   const [recommendedIntensity, setRecommendedIntensity] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number>(0);
   const { toast } = useToast();
+  const { subscriptionStatus } = useCredits();
 
   // 🎯 PHASE 6C: Charger les préférences utilisateur au montage
   useEffect(() => {
@@ -99,6 +103,13 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
             mode={renderMode}
             onToggle={(mode) => setRenderMode(mode)}
           />
+
+          {/* 🍌 Modèle de génération (Banana / Banana Pro) */}
+          <BananaModelSelector
+            model={bananaModel}
+            onSelect={(model) => setBananaModel(model)}
+            subscriptionStatus={subscriptionStatus}
+          />
         </div>
         
         <div className="space-y-2 sm:space-y-3">
@@ -106,7 +117,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-blue-500/10 hover:border-blue-500 transition-all border-2 border-blue-500/30"
-            onClick={() => onSelect('auto', renderMode)}
+            onClick={() => onSelect('auto', renderMode, bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
               <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 shrink-0" />
@@ -126,7 +137,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-destructive/10 hover:border-destructive transition-all"
-            onClick={() => onSelect('intense', renderMode)}
+            onClick={() => onSelect('intense', renderMode, bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
               <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-destructive shrink-0" />
@@ -143,7 +154,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-primary/10 hover:border-primary transition-all border-2 border-primary/50"
-            onClick={() => onSelect('balanced', renderMode)}
+            onClick={() => onSelect('balanced', renderMode, bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
               <Scale className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
@@ -163,7 +174,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-secondary/10 hover:border-secondary transition-all"
-            onClick={() => onSelect('subtle', renderMode)}
+            onClick={() => onSelect('subtle', renderMode, bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
               <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-secondary shrink-0" />
