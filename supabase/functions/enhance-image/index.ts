@@ -1001,53 +1001,155 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
               console.log(`[Variant ${variantIndex}] 🛡️ BLEND GUARDS: zoom=${guardConditions.zoomRiskLevel}, persons=${guardConditions.personCount}, mode=${guardConditions.renderMode}`);
 
               // ═══════════════════════════════════════════════════════════════════════════
-              // 🎨 v6.4.8: COLORIMETRY PREFIX - Injected FIRST for maximum AI impact
+              // 🎨 v6.4.9: COLORIMETRY PREFIX - FAITHFUL MODE ONLY
               // Short, direct color instructions that the AI model will prioritize
               // CRITICAL: These must be at the TOP of the prompt to be effective
+              // ⚠️ v6.4.9 FIX: ONLY apply to FAITHFUL mode - Creative mode has free color control
               // ═══════════════════════════════════════════════════════════════════════════
-              const COLORIMETRY_PREFIX: Record<number, string> = {
-                0: `🎨 COLOR DIRECTIVE (V1 - GOLDEN WARMTH):
-• Apply WARM golden tones to SHADOWS ONLY (+15-25% orange/brown)
-• Add CREAM tones to highlights (not orange, cream)
-• PROTECT: Skin tones unchanged, midtones sacred
-• NO global warm filter - zone-based warmth only
+              const isFaithfulMode = currentRenderModeForFraming === 'faithful';
+
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🎨 PLAN C "HYBRID EXPERT" v6.4.9 - Photographer Natural Language
+              // Zone-based split toning + Explicit protections + Divergent styles
+              // ═══════════════════════════════════════════════════════════════════════════
+              const COLORIMETRY_PREFIX_FAITHFUL: Record<number, string> = {
+                0: `🎨 V1 COLOR IDENTITY: "GOLDEN WARMTH" (Sun-Kissed Luminosity)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌅 VISUAL REFERENCE: Golden hour photography, luxury brand warmth, sunset portraits
+
+📍 ZONE-BASED COLOR GRADING (Split Toning):
+• SHADOWS: Warm orange-brown undertones (+15-25%), like late afternoon sunlight falling into shade
+• MIDTONES: Golden warmth flowing through, honey-like glow on surfaces
+• HIGHLIGHTS: Soft cream tones (NOT orange), like warm diffused window light
+
+🎯 SIGNATURE EFFECT:
+The image should feel bathed in warm, inviting light - as if photographed during golden hour.
+Think: luxury perfume ad, fashion editorial at sunset, high-end real estate golden light.
+
+🛡️ PROTECTION ZONES (DO NOT MODIFY):
+• SKIN TONES: Keep natural - warmth goes to environment, not complexion
+• IRIS COLOR: Original eye color untouched
+• WHITE OBJECTS: Cream-shifted, not orange-shifted
+
+❌ FORBIDDEN:
+• Global orange filter (Instagram sunset filter look)
+• Skin turning orange or sunburned
+• Flat/uniform warm wash across entire image
 `,
-                1: `🎨 COLOR DIRECTIVE (V2 - COOL EDITORIAL):
-• Apply TEAL/CYAN tones to SHADOWS ONLY (+10-20% teal depth)
-• Add CLEAN crisp whites to highlights (fashion magazine look)
-• 🛡️ CRITICAL PROTECTION:
-  - EYE COLOR: DO NOT CHANGE - preserve original iris color exactly
-  - NO rim light or edge glow around silhouette
-  - NO halo effect around subject
-• PROTECT: Skin tones healthy (never grey or sickly)
-• NO global cool filter - zone-based coolness only
+                1: `🎨 V2 COLOR IDENTITY: "COOL EDITORIAL" (High-Fashion Sophistication)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❄️ VISUAL REFERENCE: Vogue covers, GQ editorials, high-fashion campaigns, luxury brand advertising
+
+📍 ZONE-BASED COLOR GRADING (Split Toning):
+• SHADOWS: Deep teal/cyan undertones (+10-20%), like cool shade on a clear day
+• MIDTONES: Neutral to slightly desaturated, professional restraint
+• HIGHLIGHTS: Clean crisp whites with subtle blue edge, clinical precision
+
+🎯 SIGNATURE EFFECT:
+The image should feel like a high-fashion magazine cover - sophisticated, striking, editorial.
+Think: Vogue cover shoot, luxury watch campaign, architectural photography.
+
+🛡️ CRITICAL PROTECTION ZONES:
+• 👁️ EYE COLOR: ABSOLUTE LOCK - original iris color EXACTLY preserved (blue stays blue, brown stays brown)
+• 🧑 SKIN TONES: Healthy and natural - cool tones go to shadows/background, NOT skin (never grey or sickly)
+• ✨ NO HALO: No rim light or edge glow around silhouette
+• 🔲 NO VIGNETTE: No darkened corners
+
+❌ FORBIDDEN:
+• Global blue filter (like cheap color grading)
+• Changing eye color (this is CRITICAL)
+• Skin looking grey, ashen, or unhealthy
+• Light orb or glow around subject edges
 `,
-                2: `🎨 COLOR DIRECTIVE (V3 - NATURAL VIBRANT):
-• NO color temperature shift (no warm, no cool)
-• BOOST existing colors via VIBRANCE (+10-20%)
-• Add MICRO-CONTRAST for natural "pop" (+8-15%)
-• Deepen SHADOWS for richness (no tint, just depth)
-• PROTECT: Original color palette amplified, not changed
+                2: `🎨 V3 COLOR IDENTITY: "NATURAL VIBRANT" (True Colors Enhanced)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌿 VISUAL REFERENCE: Documentary photography, natural light portraits, outdoor lifestyle brands
+
+📍 ZONE-BASED ENHANCEMENT (No Temperature Shift):
+• SHADOWS: Deepen for richness (pure black depth, NO color tint)
+• MIDTONES: Preserve and enhance existing colors via VIBRANCE (not saturation)
+• HIGHLIGHTS: Clean and bright, maintaining original color temperature
+
+🎯 SIGNATURE EFFECT:
+The image should feel like reality enhanced - what your eyes see, but with more "pop".
+Think: National Geographic quality, outdoor brand campaign, lifestyle photography.
+
+🔬 TECHNICAL APPROACH:
+• VIBRANCE boost (+10-20%) - protects already-saturated colors while lifting muted ones
+• MICRO-CONTRAST enhancement (+8-15%) - adds dimension and "punch" without HDR look
+• SHADOW depth - richer blacks for professional separation
+
+🛡️ PROTECTION ZONES:
+• COLOR TEMPERATURE: NO warm shift, NO cool shift - stay neutral
+• ORIGINAL PALETTE: Colors amplified, not transformed
+• SKIN TONES: Natural and accurate
+
+❌ FORBIDDEN:
+• Any warm or cool color cast
+• HDR or overprocessed look
+• Oversaturated neon colors
+• Instagram filter aesthetic
 `,
-                3: `🎨 COLOR DIRECTIVE (V4 - TECHNICAL POLISH):
-• NO artistic color grading whatsoever
-• Correct white balance to NEUTRAL D65 only
-• NO warm shift, NO cool shift, NO vibrance boost
-• Pure TECHNICAL corrections: exposure, noise, sharpness
-• This variant is the NEUTRAL REFERENCE baseline
+                3: `🎨 V4 COLOR IDENTITY: "TECHNICAL POLISH" (Pure Correction Reference)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚙️ VISUAL REFERENCE: Color-accurate studio photography, product photography, scientific documentation
+
+📍 CORRECTION-ONLY APPROACH:
+• WHITE BALANCE: Correct to neutral D65 daylight standard (not artistic, just accurate)
+• EXPOSURE: Optimize for full tonal range without clipping
+• COLOR: Remove unwanted casts, restore true colors
+
+🎯 V4 PURPOSE:
+V4 is the NEUTRAL REFERENCE baseline - no artistic interpretation.
+This shows what the image "should" look like with only technical corrections applied.
+Think: Lab color reference, product photography accuracy, before-artistic-grading baseline.
+
+🔬 TECHNICAL ONLY:
+• NO warm grading (unlike V1 Golden Warmth)
+• NO cool grading (unlike V2 Cool Editorial)
+• NO vibrance/saturation boost (unlike V3 Natural Vibrant)
+• Pure problem-solving: exposure, noise, sharpness, white balance
+
+🛡️ PROTECTION:
+• ORIGINAL INTENT: After technical fixes, preserve photographer's original color choices
+• NO ARTISTIC DECISIONS: This variant makes NO creative color choices
+
+❌ FORBIDDEN:
+• Any color grading or LUTs
+• Split toning of any kind
+• Vibrance or saturation adjustments beyond correction
+• Any "look" or "style" - V4 is purely technical
 `
               };
 
-              const colorimetryPrefix = COLORIMETRY_PREFIX[variantIndex] || COLORIMETRY_PREFIX[0];
-              console.log(`[Variant ${variantIndex}] 🎨 COLORIMETRY PREFIX applied (${colorimetryPrefix.length} chars)`);
+              // 🎯 v6.4.9: CONDITIONAL APPLICATION - Faithful mode ONLY
+              // Creative mode = Full AI freedom (no forced colorimetry)
+              const colorimetryPrefix = isFaithfulMode
+                ? (COLORIMETRY_PREFIX_FAITHFUL[variantIndex] || COLORIMETRY_PREFIX_FAITHFUL[0])
+                : ''; // Empty for Creative mode - full artistic freedom
+
+              if (isFaithfulMode) {
+                console.log(`[Variant ${variantIndex}] 🎨 COLORIMETRY PREFIX applied (FAITHFUL mode, ${colorimetryPrefix.length} chars)`);
+              } else {
+                console.log(`[Variant ${variantIndex}] 🎨 COLORIMETRY PREFIX skipped (CREATIVE mode - full AI color freedom)`);
+              }
 
               if (currentStrategy.coherentPrompt) {
-                // 🎯 FUSION v4.0: Colorimetry-First Order (v6.4.8)
-                // colorimetryPrefix = VISUAL IDENTITY (placed FIRST - highest priority for color)
+                // 🎯 FUSION v4.1 (v6.4.9): Mode-Aware Colorimetry
+                // Faithful mode: colorimetryPrefix LEADS (highest priority for color differentiation)
+                // Creative mode: colorimetryPrefix is EMPTY (full AI artistic freedom)
                 // coherentPrompt = IMAGE-SPECIFIC direction from Gemini
                 // philosophy = PRO TECHNIQUES in support (Dodge & Burn, Color Grading, Light Sculpting)
                 // technicalDirectives = PRO RETOUCHER STACKS (Deconvolution, Zone system, 3-way color wheels)
-                console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v4.0: Colorimetry LEADS + Gemini "${currentStrategy.name}" + Blend "${signatureBlend.subtitle}"`);
+                if (isFaithfulMode) {
+                  console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v4.1 (FAITHFUL): Colorimetry LEADS + Gemini "${currentStrategy.name}" + Blend "${signatureBlend.subtitle}"`);
+                } else {
+                  console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v4.1 (CREATIVE): Full AI Freedom + Gemini "${currentStrategy.name}" + Blend "${signatureBlend.subtitle}"`);
+                }
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
 
@@ -1056,13 +1158,15 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
-                // 🎨 FUSION ARCHITECTURE v4.0 (Colorimetry-First Order):
-                // 1. COLORIMETRY PREFIX FIRST (Visual identity - highest priority for differentiation)
-                // 2. Gemini's coherentPrompt (IMAGE-SPECIFIC direction)
-                // 3. Safety modifiers (skin tone, framing, rendering mode)
-                // 4. Signature Blend Philosophy (PRO TECHNIQUES in support, not override)
-                // 5. Signature Blend Technical Directives (pro retoucher stacks)
-                variantPrompt = `${colorimetryPrefix}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
+                // 🎨 FUSION ARCHITECTURE v4.1 (v6.4.9 - Mode-Aware):
+                // FAITHFUL MODE:
+                //   1. COLORIMETRY PREFIX FIRST (Visual identity - highest priority)
+                //   2. Gemini's coherentPrompt (IMAGE-SPECIFIC direction)
+                //   3. Safety modifiers → 4. Blend Philosophy → 5. Technical Directives
+                // CREATIVE MODE:
+                //   1. Gemini's coherentPrompt LEADS (full AI artistic control)
+                //   2. Safety modifiers → 3. Blend Philosophy → 4. Technical Directives
+                variantPrompt = `${colorimetryPrefix}${colorimetryPrefix ? '\n' : ''}${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
                 console.log(`[Variant ${variantIndex}] 🎨 FINAL FUSION Prompt length: ${variantPrompt.length} characters`);
 
               } else {
@@ -1081,6 +1185,8 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                 });
 
                 // Start with base context
+                // 🔧 v6.4.9 FIX: Use currentRenderModeForFraming (defined earlier at line 934)
+                // instead of currentRenderMode (defined later at line 1174)
                 const basePrompt = generateContextualPrompt({
                   category: category || 'photo',
                   subCategory: subCategory || 'portrait',
@@ -1089,7 +1195,7 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                   advice: advice || 'Improve overall quality',
                   language: language || 'fr',
                   variantIndex: variantIndex,
-                  renderMode: currentRenderMode as 'faithful' | 'creative',
+                  renderMode: currentRenderModeForFraming as 'faithful' | 'creative',
                   detected_framing: analysisData?.detected_framing,
                   staging_suggestions: analysisData?.staging_suggestions, // 🎭 SEMANTIC SUGGESTIONS from Gemini
                   // 🔬 v5.0 GAP CLOSING - Previously orphan data now connected
@@ -1100,8 +1206,9 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
                   detected_age_group: analysisData?.detected_age_group
                 });
 
-                // 🎨 FALLBACK with SIGNATURE BLEND FUSION + COLORIMETRY PREFIX (v6.4.8)
-                variantPrompt = `${colorimetryPrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                // 🎨 FALLBACK with SIGNATURE BLEND FUSION (v6.4.9 - colorimetryPrefix only for Faithful mode)
+                // Creative mode: colorimetryPrefix is empty, full AI artistic freedom
+                variantPrompt = `${colorimetryPrefix}${colorimetryPrefix ? '\n' : ''}${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
                 variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;

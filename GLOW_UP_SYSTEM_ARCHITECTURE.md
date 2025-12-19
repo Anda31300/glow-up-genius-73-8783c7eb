@@ -1,13 +1,73 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.4.8 - COLORIMETRY FIRST + EYE PROTECTION
+**Version**: Golden Master v6.4.9 - MODE-AWARE COLORIMETRY (Plan C Hybrid Expert)
 **Date**: 2025-12-19
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🆕 GOLDEN MASTER v6.4.8 - COLORIMETRY FIRST (Fusion v4.0)
+## 🆕 GOLDEN MASTER v6.4.9 - MODE-AWARE COLORIMETRY (Fusion v4.1)
+
+### Problèmes résolus:
+
+1. **Mode Creative cassé** → COLORIMETRY_PREFIX s'appliquait à TOUS les modes
+2. **V1-V4 en Creative avaient des signatures Faithful** → Séparation mode Faithful/Creative
+3. **Variantes pas assez différenciées** → Enrichissement Plan C "Hybrid Expert"
+
+### Cause racine identifiée
+
+Le COLORIMETRY_PREFIX ajouté en v6.4.8 s'appliquait indistinctement à Faithful ET Creative mode, alors que Creative mode devrait avoir une liberté artistique totale sur les couleurs.
+
+### Solution: Fusion Architecture v4.1 (Mode-Aware Colorimetry)
+
+```
+AVANT (v6.4.8):                           APRÈS (v6.4.9):
+┌───────────────────────────────┐         ┌─────────────────────────────────────┐
+│ COLORIMETRY PREFIX            │ ← TOUS  │ IF (mode === 'faithful'):           │
+│ (appliqué à Faithful + Creative)        │   → COLORIMETRY PREFIX enrichi      │
+└───────────────────────────────┘         │ ELSE (mode === 'creative'):         │
+                                          │   → Pas de prefix (liberté AI)      │
+                                          └─────────────────────────────────────┘
+```
+
+### Plan C "Hybrid Expert" - Colorimetry Prefixes enrichis (Faithful ONLY)
+
+| Variante | VISUAL REFERENCE | ZONE-BASED SPLIT TONING | FORBIDDEN |
+|----------|------------------|-------------------------|-----------|
+| **V1 Golden Warmth** | Golden hour, luxury brand | Shadows: warm orange +15-25%, Highlights: soft cream | Global orange filter, orange skin |
+| **V2 Cool Editorial** | Vogue/GQ covers, high-fashion | Shadows: teal +10-20%, Highlights: crisp whites | Eye color change, rim glow/halo |
+| **V3 Natural Vibrant** | Documentary, National Geographic | NO temp shift, Vibrance +10-20%, micro-contrast | Any warm/cool cast, HDR look |
+| **V4 Technical Polish** | Lab reference, product photography | Correction to neutral D65 only | Any color grading, split toning |
+
+### Creative Mode = Full AI Freedom
+
+En mode Creative, l'IA a une liberté totale sur les couleurs:
+- Pas de COLORIMETRY_PREFIX injecté
+- Pas de signature colorimétrique forcée
+- Gemini décide les transformations créatives
+
+### Fichiers modifiés
+
+| Fichier | Ligne | Modification |
+|---------|-------|--------------|
+| `enhance-image/index.ts:1009` | `isFaithfulMode` | Détection du mode |
+| `enhance-image/index.ts:1011-1127` | `COLORIMETRY_PREFIX_FAITHFUL` | Prefixes enrichis Plan C |
+| `enhance-image/index.ts:1131` | Conditional | Application Faithful-only |
+| `enhance-image/index.ts:1106` | Bug fix | `currentRenderModeForFraming` au lieu de `currentRenderMode` |
+
+### Logs de diagnostic
+
+```
+[Variant X] 🎨 COLORIMETRY PREFIX applied (FAITHFUL mode, XXX chars)
+[Variant X] 🎨 COLORIMETRY PREFIX skipped (CREATIVE mode - full AI color freedom)
+[Variant X] ✅✅✅ FUSION v4.1 (FAITHFUL): Colorimetry LEADS + Gemini...
+[Variant X] ✅✅✅ FUSION v4.1 (CREATIVE): Full AI Freedom + Gemini...
+```
+
+---
+
+## 📜 GOLDEN MASTER v6.4.8 - COLORIMETRY FIRST (Fusion v4.0)
 
 ### Problèmes résolus:
 
