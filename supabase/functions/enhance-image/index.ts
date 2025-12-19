@@ -980,13 +980,11 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
 
               // 🎨 SIGNATURE BLEND v1.0 - PRO RETOUCHER ENGINE
               // Each variant gets a distinct visual philosophy (Texture/Volume/Color/Intelligence)
-              // v6.4.10: Pass renderMode to conditionally include colorimetry (Faithful only)
               let signatureBlend = getSignatureBlend(
                 variantIndex,
                 analysisData,
                 derivatives?.[0] || '',
-                (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense',
-                currentRenderModeForFraming // v6.4.10: Colorimetry only in Faithful mode
+                (enhancementMode || 'balanced') as 'subtle' | 'balanced' | 'intense'
               );
 
               // 🛡️ BLEND GUARDS v1.0 - LAW HIERARCHY ENFORCEMENT
