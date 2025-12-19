@@ -1158,16 +1158,35 @@ Think: Lab color reference, product photography accuracy, before-artistic-gradin
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
-                // 🎨 FUSION ARCHITECTURE v4.1 (v6.4.9 - Mode-Aware):
-                // FAITHFUL MODE:
+                // 🎨 FUSION ARCHITECTURE v4.2 (v6.4.10 - Mode-Specific Prompts):
+                // ═══════════════════════════════════════════════════════════════════
+                // FAITHFUL MODE = PRO RETOUCHING (signatureBlend)
                 //   1. COLORIMETRY PREFIX FIRST (Visual identity - highest priority)
                 //   2. Gemini's coherentPrompt (IMAGE-SPECIFIC direction)
-                //   3. Safety modifiers → 4. Blend Philosophy → 5. Technical Directives
-                // CREATIVE MODE:
-                //   1. Gemini's coherentPrompt LEADS (full AI artistic control)
-                //   2. Safety modifiers → 3. Blend Philosophy → 4. Technical Directives
-                variantPrompt = `${colorimetryPrefix}${colorimetryPrefix ? '\n' : ''}${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
-                console.log(`[Variant ${variantIndex}] 🎨 FINAL FUSION Prompt length: ${variantPrompt.length} characters`);
+                //   3. Safety modifiers
+                //   4. signatureBlend.philosophy (PRO TECHNIQUES: Luminosity Masking, Dodge & Burn, etc.)
+                //   5. signatureBlend.technicalDirectives (Technical stacks + zone-based colorimetry)
+                //
+                // CREATIVE MODE = CONTEXTUAL TRANSFORMATION (contextualDerivatives)
+                //   1. Gemini's coherentPrompt (dynamic combinations, unique recipe names)
+                //   2. Safety modifiers
+                //   3. NO signatureBlend (philosophy/technicalDirectives designed for Faithful)
+                //   4. derivativePrompt added later (LinkedIn/Dating/Vacation transformations)
+                // ═══════════════════════════════════════════════════════════════════
+
+                if (isFaithfulMode) {
+                  // FAITHFUL: PRO RETOUCHING with signatureBlend
+                  variantPrompt = `${colorimetryPrefix}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
+                  console.log(`[Variant ${variantIndex}] 🎨 FAITHFUL MODE: PRO RETOUCHING prompt (${variantPrompt.length} chars)`);
+                  console.log(`[Variant ${variantIndex}] ✅ Applied: colorimetryPrefix + coherentPrompt + signatureBlend (philosophy + technicalDirectives)`);
+                } else {
+                  // CREATIVE: Gemini freedom + contextualDerivatives (added later)
+                  // NO signatureBlend - it was designed exclusively for Faithful mode
+                  variantPrompt = `${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
+                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE MODE: Contextual transformation prompt (${variantPrompt.length} chars)`);
+                  console.log(`[Variant ${variantIndex}] ✅ Applied: coherentPrompt + safety (derivativePrompt will be added in Phase 4)`);
+                  console.log(`[Variant ${variantIndex}] 🚫 Skipped: signatureBlend (designed for Faithful only)`);
+                }
 
               } else {
                 // Fallback: Generate prompt using parameters or generic approach
@@ -1206,9 +1225,16 @@ Think: Lab color reference, product photography accuracy, before-artistic-gradin
                   detected_age_group: analysisData?.detected_age_group
                 });
 
-                // 🎨 FALLBACK with SIGNATURE BLEND FUSION (v6.4.9 - colorimetryPrefix only for Faithful mode)
-                // Creative mode: colorimetryPrefix is empty, full AI artistic freedom
-                variantPrompt = `${colorimetryPrefix}${colorimetryPrefix ? '\n' : ''}${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                // 🎨 FALLBACK FUSION v4.2 (v6.4.10 - Mode-Specific):
+                // FAITHFUL: colorimetryPrefix + signatureBlend.philosophy
+                // CREATIVE: basePrompt only (no signatureBlend - designed for Faithful)
+                if (isFaithfulMode) {
+                  variantPrompt = `${colorimetryPrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL: PRO RETOUCHING mode`);
+                } else {
+                  variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE: Contextual transformation mode`);
+                }
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
                 variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
@@ -1251,11 +1277,13 @@ Think: Lab color reference, product photography accuracy, before-artistic-gradin
                   }
                 }
 
-                // 🎨 ADD SIGNATURE BLEND TECHNICAL DIRECTIVES (includes BASE_HYGIENE)
-                variantPrompt += `\n${signatureBlend.technicalDirectives}`;
-
-                // ✅ PROMPT IS NOW COMPLETE with recipe-specific instructions + Signature Blend
-                console.log(`[Variant ${variantIndex}] ✅ FALLBACK FUSION: Recipe data + Signature Blend "${signatureBlend.subtitle}"`);
+                // 🎨 v6.4.10: ADD SIGNATURE BLEND TECHNICAL DIRECTIVES only for FAITHFUL mode
+                if (isFaithfulMode) {
+                  variantPrompt += `\n${signatureBlend.technicalDirectives}`;
+                  console.log(`[Variant ${variantIndex}] ✅ FALLBACK FUSION: Recipe data + Signature Blend "${signatureBlend.subtitle}"`);
+                } else {
+                  console.log(`[Variant ${variantIndex}] ✅ FALLBACK FUSION: Recipe data (Creative mode - no signatureBlend)`);
+                }
                 console.log(`[Variant ${variantIndex}] 🎨 Generated Prompt preview:`, variantPrompt.substring(0, 200) + '...');
               }
 
