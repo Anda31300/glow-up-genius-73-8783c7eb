@@ -1351,15 +1351,15 @@ Return JSON with severity score and flags.`;
 
 /**
  * ========================================
- * 🍌🍌 BANANA PRO - FLUX 2 PRO (REPLICATE)
+ * 🍌🍌 NANO BANANA PRO (REPLICATE)
  * ========================================
  *
- * Premium image generation via Replicate Flux 2 Pro
- * Model: black-forest-labs/flux-2-pro
+ * Premium image generation via Replicate Nano Banana Pro
+ * Model: google/nano-banana-pro
  * Only available for Standard and Pro subscriptions
  *
- * Uses same REPLICATE_API_TOKEN as Nano Banana standard
- * Same polling pattern as callNanoBananaImageGeneration()
+ * Nearly identical to callNanoBananaImageGeneration() but uses Pro version
+ * with higher resolution (up to 4K) and better quality
  *
  * @param prompt - Generation prompt (sent as-is)
  * @param imageBase64 - Source image for img2img mode (optional)
@@ -1371,58 +1371,45 @@ export async function callNanoBananaProGeneration(
   imageBase64?: string,
   options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number; category?: string; zoomNegativePrompts?: string[] }
 ): Promise<string | null> {
-  // Use same API key as Nano Banana standard
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
-  if (!REPLICATE_API_TOKEN) {
-    console.error("[aiClient] 🍌🍌 REPLICATE_API_TOKEN is missing for Banana Pro");
-    throw new Error("REPLICATE_API_TOKEN is not configured");
-  }
+  if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
 
-  // Flux 2 Pro model version
-  const FLUX2_PRO_VERSION = "285631b5656a1839331cd9af0d82da820e2075db12046d1d061c681b2f206bc6";
+  // Nano Banana PRO version (vs standard: 7ea0000951d8ec4b579c6f7e12533077a32bc60be3a8a70d171cd57eb2341ed4)
+  const NANOBANANA_PRO_VERSION = "53655acdc1e9ed435c1d4aa35806ccbd1d8f7dd6749f2b9cc340f216a7a0494e";
 
-  // Retry configuration (same as Nano Banana standard)
   const MAX_RETRIES = 3;
   let retryCount = 0;
 
   while (retryCount <= MAX_RETRIES) {
     try {
-      console.log(`[aiClient] 🍌🍌 Calling Flux 2 Pro (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
+      console.log(`[aiClient] 🍌🍌 Calling Nano Banana PRO (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
 
       // ═══════════════════════════════════════════════════════════════
-      // 🎯 ALIGNED WITH callNanoBananaImageGeneration - Same mode logic
+      // 🎯 SAME LOGIC AS callNanoBananaImageGeneration
       // ═══════════════════════════════════════════════════════════════
 
       let finalPrompt = prompt;
       const strengthMultiplier = options?.strengthMultiplier || 1.0;
 
-      // 🛡️ NORMALIZE MODE: Lowercase + map French variations + validate
+      // 🛡️ NORMALIZE MODE
       const rawMode = (options?.mode || 'balanced').toLowerCase().trim();
       const validModes = ['intense', 'subtle', 'balanced', 'fort', 'subtil'];
-
-      if (!validModes.includes(rawMode)) {
-        console.warn(`[aiClient] 🍌🍌 ⚠️ UNEXPECTED MODE "${options?.mode}" received → defaulting to BALANCED`);
-      }
 
       const explicitMode =
         rawMode === 'fort' ? 'intense' :
         rawMode === 'subtil' ? 'subtle' :
         validModes.includes(rawMode) ? rawMode : 'balanced';
 
-      // 🛡️ Check if prompt ALREADY has mode instructions
+      // 🛡️ Add mode suffix if needed
       const promptLower = prompt.toLowerCase();
       const hasExistingModeInstructions =
         promptLower.includes('intense') ||
         promptLower.includes('transformation') ||
-        promptLower.includes('dramatic') ||
         promptLower.includes('subtle') ||
         promptLower.includes('balanced') ||
-        promptLower.includes('enhancement mode') ||
-        promptLower.includes('coherent') ||
         prompt.length > 500;
 
       if (!hasExistingModeInstructions) {
-        // Add mode suffix for short prompts
         if (explicitMode === 'intense') {
           finalPrompt = `${prompt}\n\nINTENSE TRANSFORMATION: Make dramatic, bold, clearly visible changes. Transform 70-90% of elements.`;
         } else if (explicitMode === 'subtle') {
@@ -1430,31 +1417,27 @@ export async function callNanoBananaProGeneration(
         } else if (explicitMode === 'balanced') {
           finalPrompt = `${prompt}\n\nBALANCED ENHANCEMENT: Make moderate, visible changes. 40-60% transformation.`;
         }
-        console.log(`[aiClient] 🍌🍌 Added ${explicitMode.toUpperCase()} suffix to prompt`);
       }
 
-      // 🧹 SANITIZE PROMPT (same as Nano Banana standard)
-      const renderModeForSanitizer: 'faithful' | 'creative' =
-        explicitMode === 'subtle' ? 'faithful' : 'creative';
+      // 🧹 SANITIZE PROMPT
+      const renderModeForSanitizer: 'faithful' | 'creative' = explicitMode === 'subtle' ? 'faithful' : 'creative';
       const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
 
-      console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Strength: ${strengthMultiplier}x, Prompt: ${cleanPrompt.length} chars`);
+      console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Prompt: ${cleanPrompt.length} chars`);
 
-      // ═══════════════════════════════════════════════════════════════
-      // 🎯 DETECT ASPECT RATIO (same as Nano Banana standard)
-      // ═══════════════════════════════════════════════════════════════
-
+      // 🎯 DETECT ASPECT RATIO
       const detectedAspectRatio = imageBase64 ? detectAspectRatio(imageBase64) : "1:1";
 
       // ═══════════════════════════════════════════════════════════════
-      // 🎯 BUILD INPUT FOR FLUX 2 PRO
+      // 🎯 BUILD INPUT (same format as Nano Banana standard)
       // ═══════════════════════════════════════════════════════════════
 
       const input: any = {
         prompt: cleanPrompt,
         aspect_ratio: detectedAspectRatio,
         output_format: "png",
-        safety_tolerance: 5 // More permissive for artistic edits
+        resolution: "2K", // Pro supports up to 4K
+        safety_filter_level: "block_only_high"
       };
 
       // Add image for img2img mode
@@ -1463,16 +1446,15 @@ export async function callNanoBananaProGeneration(
           ? imageBase64
           : `data:image/jpeg;base64,${imageBase64}`;
 
-        // Flux 2 Pro accepts array of images for img2img
         input.image_input = [cleanBase64];
-        console.log(`[aiClient] 🍌🍌 img2img mode enabled with source image`);
+        console.log(`[aiClient] 🍌🍌 img2img mode with source image`);
       }
 
-      console.log(`[aiClient] 🍌🍌 Sending request to Replicate Flux 2 Pro...`);
-      console.log(`[aiClient] 🍌🍌 Aspect ratio: ${detectedAspectRatio}, Has image: ${!!imageBase64}`);
+      console.log(`[aiClient] 🍌🍌 Sending to Replicate Nano Banana PRO...`);
+      console.log(`[aiClient] 🍌🍌 Aspect ratio: ${detectedAspectRatio}`);
 
       // ═══════════════════════════════════════════════════════════════
-      // 🎯 CALL REPLICATE API (same pattern as Nano Banana)
+      // 🎯 CALL REPLICATE API (identical to standard)
       // ═══════════════════════════════════════════════════════════════
 
       const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
@@ -1480,10 +1462,10 @@ export async function callNanoBananaProGeneration(
         headers: {
           "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
           "Content-Type": "application/json",
-          "Prefer": "wait" // Wait up to 60s before returning
+          "Prefer": "wait"
         },
         body: JSON.stringify({
-          version: FLUX2_PRO_VERSION,
+          version: NANOBANANA_PRO_VERSION,
           input: input
         }),
         signal: createTimeoutSignal(API_TIMEOUT_MS)
@@ -1493,7 +1475,7 @@ export async function callNanoBananaProGeneration(
       if (createResponse.status === 429) {
         const errorData = await createResponse.json();
         const retryAfter = errorData.retry_after || 10;
-        console.warn(`[aiClient] 🍌🍌 Rate limited (429). Waiting ${retryAfter}s before retry ${retryCount + 1}/${MAX_RETRIES}`);
+        console.warn(`[aiClient] 🍌🍌 Rate limited. Waiting ${retryAfter}s...`);
         if (retryCount < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
           retryCount++;
@@ -1504,24 +1486,21 @@ export async function callNanoBananaProGeneration(
 
       if (!createResponse.ok) {
         const errorText = await createResponse.text();
-        console.error(`[aiClient] 🍌🍌 Replicate API Error ${createResponse.status}:`, errorText);
+        console.error(`[aiClient] 🍌🍌 API Error ${createResponse.status}:`, errorText);
         throw new Error(`Replicate API Error: ${createResponse.status}`);
       }
 
-      // Parse response
+      // Parse response (same helper as standard)
       const initialResponseText = await createResponse.text();
-      console.log(`[aiClient] 🍌🍌 Initial response preview:`, initialResponseText.substring(0, 500));
+      console.log(`[aiClient] 🍌🍌 Response preview:`, initialResponseText.substring(0, 300));
 
-      // Helper to extract data from JSON text
-      const extractFromJsonText = (jsonText: string): { status: string; url: string | null; id?: string } => {
-        let status = "unknown";
+      const extractUrlFromJsonText = (jsonText: string): { status: string; url: string | null; id?: string } => {
         const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
-        if (statusMatch) status = statusMatch[1];
+        const status = statusMatch ? statusMatch[1] : "unknown";
 
         const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
         const id = idMatch ? idMatch[1] : undefined;
 
-        // Try multiple output formats
         let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
         if (outputMatch) return { status, url: outputMatch[1], id };
 
@@ -1534,29 +1513,22 @@ export async function callNanoBananaProGeneration(
         return { status, url: null, id };
       };
 
-      const initialData = extractFromJsonText(initialResponseText);
+      const initialData = extractUrlFromJsonText(initialResponseText);
       const predictionId = initialData.id;
       let currentStatus = initialData.status;
       let imageUrl = initialData.url;
 
-      console.log(`[aiClient] 🍌🍌 Extracted: id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+      console.log(`[aiClient] 🍌🍌 id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
 
-      if (!predictionId) {
-        console.error(`[aiClient] 🍌🍌 Failed to extract prediction ID`);
-        throw new Error("No prediction ID in response");
-      }
+      if (!predictionId) throw new Error("No prediction ID in response");
 
-      // If URL already available, download it
-      if (imageUrl) {
-        console.log(`[aiClient] 🍌🍌 ✅ Image URL available immediately`);
-      } else {
-        // Polling for result
+      // Polling if needed
+      if (!imageUrl) {
         const maxAttempts = 60;
-        const pollInterval = 2000;
         let attempts = 0;
 
         while (!imageUrl && currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
-          await new Promise(resolve => setTimeout(resolve, pollInterval));
+          await new Promise(resolve => setTimeout(resolve, 2000));
           attempts++;
 
           const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
@@ -1567,13 +1539,10 @@ export async function callNanoBananaProGeneration(
             signal: createTimeoutSignal(15000)
           });
 
-          if (!pollResponse.ok) {
-            console.error(`[aiClient] 🍌🍌 Polling failed: ${pollResponse.status}`);
-            break;
-          }
+          if (!pollResponse.ok) break;
 
           const responseText = await pollResponse.text();
-          const extracted = extractFromJsonText(responseText);
+          const extracted = extractUrlFromJsonText(responseText);
           currentStatus = extracted.status;
           imageUrl = extracted.url;
 
@@ -1581,47 +1550,34 @@ export async function callNanoBananaProGeneration(
         }
       }
 
-      if (!imageUrl) {
-        console.error(`[aiClient] 🍌🍌 No image URL after polling`);
-        throw new Error("No image URL in prediction output");
-      }
+      if (!imageUrl) throw new Error("No image URL in prediction output");
 
       console.log(`[aiClient] 🍌🍌 ✅ Image URL: ${imageUrl.substring(0, 80)}...`);
 
       // Download and convert to base64
-      const imageResponse = await fetch(imageUrl, {
-        signal: createTimeoutSignal(30000)
-      });
-
-      if (!imageResponse.ok) {
-        throw new Error(`Failed to fetch generated image: ${imageResponse.status}`);
-      }
+      const imageResponse = await fetch(imageUrl, { signal: createTimeoutSignal(30000) });
+      if (!imageResponse.ok) throw new Error(`Failed to fetch image: ${imageResponse.status}`);
 
       const imageBlob = await imageResponse.arrayBuffer();
       const bytes = new Uint8Array(imageBlob);
 
-      // Convert to base64 in chunks
       let binary = '';
       const chunkSize = 8192;
       for (let i = 0; i < bytes.length; i += chunkSize) {
         const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
         binary += String.fromCharCode(...chunk);
       }
-      const imageBase64Generated = btoa(binary);
 
-      console.log(`[aiClient] 🍌🍌 ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
-      return `data:image/png;base64,${imageBase64Generated}`;
+      console.log(`[aiClient] 🍌🍌 ✅ Image converted to base64`);
+      return `data:image/png;base64,${btoa(binary)}`;
 
     } catch (error: any) {
       console.error(`[aiClient] 🍌🍌 Attempt ${retryCount + 1} failed:`, error.message);
-
       retryCount++;
       if (retryCount > MAX_RETRIES) {
-        console.error("[aiClient] 🍌🍌 Flux 2 Pro generation failed after all retries:", error.message);
+        console.error("[aiClient] 🍌🍌 Nano Banana PRO failed after all retries");
         return null;
       }
-
-      // Wait before retry
       await new Promise(resolve => setTimeout(resolve, 2000));
     }
   }

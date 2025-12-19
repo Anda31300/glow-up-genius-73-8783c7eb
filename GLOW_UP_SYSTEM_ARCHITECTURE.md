@@ -4828,14 +4828,14 @@ console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
 
 ---
 
-### 1.2.1 BANANA PRO: Flux 2 Pro (Premium Generation) - v6.5.5+
+### 1.2.1 BANANA PRO: Nano Banana Pro (Premium Generation) - v6.5.6+
 
 **Localisation**: `supabase/functions/_shared/aiClient.ts` → `callNanoBananaProGeneration()`
 
-**Description**: Modèle premium de génération d'images pour les utilisateurs Standard et Pro, utilisant Flux 2 Pro de Black Forest Labs via Replicate.
+**Description**: Modèle premium de génération d'images pour les utilisateurs Standard et Pro. Version Pro de Nano Banana avec résolution jusqu'à 4K et meilleure qualité.
 
-**Modèle**: `black-forest-labs/flux-2-pro`
-**Version Hash**: `285631b5656a1839331cd9af0d82da820e2075db12046d1d061c681b2f206bc6`
+**Modèle**: `google/nano-banana-pro`
+**Version Hash**: `53655acdc1e9ed435c1d4aa35806ccbd1d8f7dd6749f2b9cc340f216a7a0494e`
 **API Key**: `REPLICATE_API_TOKEN` (même clé que Nano Banana standard)
 
 **Restrictions d'Accès**:
@@ -4873,7 +4873,7 @@ if (bananaModel === 'banana-pro') {
 }
 ```
 
-**Alignement avec Nano Banana Standard (v6.5.5)**:
+**Alignement avec Nano Banana Standard (v6.5.6)**:
 Les deux fonctions partagent la MÊME logique:
 1. ✅ Mode normalization (`intense`/`subtle`/`balanced` + variations FR)
 2. ✅ Mode suffixes (INTENSE TRANSFORMATION / SUBTLE REFINEMENT / BALANCED ENHANCEMENT)
@@ -4882,15 +4882,17 @@ Les deux fonctions partagent la MÊME logique:
 5. ✅ Retry logic avec rate limiting
 6. ✅ Même endpoint Replicate API (`/v1/predictions`)
 7. ✅ Même pattern de polling
+8. ✅ Format d'input quasi-identique
 
-**API Format Flux 2 Pro**:
+**API Format Nano Banana Pro**:
 ```typescript
 const input = {
   prompt: cleanPrompt,
   aspect_ratio: detectedAspectRatio, // "1:1", "9:16", "16:9", etc.
   output_format: "png",
-  safety_tolerance: 5, // 1-6 (5 = permissive for artistic edits)
-  image_input: [imageBase64] // Array for img2img mode
+  resolution: "2K", // Options: 1K, 2K, 4K
+  safety_filter_level: "block_only_high",
+  image_input: [imageBase64] // Array for img2img mode (up to 14 images)
 };
 
 const response = await fetch("https://api.replicate.com/v1/predictions", {
@@ -4900,19 +4902,20 @@ const response = await fetch("https://api.replicate.com/v1/predictions", {
     "Prefer": "wait"
   },
   body: JSON.stringify({
-    version: "285631b5656a1839331cd9af0d82da820e2075db12046d1d061c681b2f206bc6",
+    version: "53655acdc1e9ed435c1d4aa35806ccbd1d8f7dd6749f2b9cc340f216a7a0494e",
     input: input
   })
 });
 ```
 
 **Différences vs Nano Banana Standard**:
-| Aspect | Nano Banana | Flux 2 Pro |
-|--------|-------------|------------|
-| Modèle | google/nano-banana | black-forest-labs/flux-2-pro |
-| Negative prompts | ✅ Supportés | ❌ Non supportés (intégrés au prompt) |
-| Résolution | Standard | Jusqu'à 4 MP |
-| Prix | ~$0.003/image | ~$0.015/MP |
+| Aspect | Nano Banana Standard | Nano Banana Pro |
+|--------|---------------------|-----------------|
+| Modèle | google/nano-banana | google/nano-banana-pro |
+| Version | 7ea0000951d8... | 53655acdc1e9... |
+| Résolution | Standard | 1K / 2K / 4K |
+| Images input | 1 | Jusqu'à 14 |
+| Consistency | Basic | Jusqu'à 5 personnes |
 
 **Fichiers Impliqués**:
 | Fichier | Rôle |
