@@ -271,6 +271,67 @@
 
 ---
 
+## ⛔⛔⛔ DOUBLE CONFIRMATION OBLIGATOIRE - CREATIVE & FAITHFUL ⛔⛔⛔
+
+### 🎨 CREATIVE MODE - Intelligence Dynamique Fragile
+
+**AVANT de toucher à QUOI QUE CE SOIT affectant Creative mode:**
+
+```
+1️⃣ DEMANDER: "Je vais modifier [X] qui affecte Creative mode. Es-tu sûr?"
+   → ATTENDRE RÉPONSE
+
+2️⃣ DEMANDER: "Confirmation finale: cela peut impacter les noms dynamiques. On y va?"
+   → ATTENDRE RÉPONSE
+
+3️⃣ SEULEMENT ALORS: Procéder avec EXTRÊME prudence
+```
+
+**Fichiers concernés:**
+- `goldenMasterPrompt.ts` (buildRecipeGenerationGuidelines, buildExampleOutput)
+- `contextualDerivatives.ts`
+- `enhance-image/index.ts` (sections Creative)
+
+**Ce qui peut être DÉTRUIT par une mauvaise modif:**
+- Noms de recettes dynamiques (Golden Hour, Pro LinkedIn, etc.)
+- Combinaisons contextuelles uniques
+- Adaptation aux derivatives (LinkedIn, Vacances, Dating...)
+
+### 🔒 FAITHFUL MODE - PRO RETOUCHING Critique
+
+**AVANT de toucher à QUOI QUE CE SOIT affectant Faithful mode:**
+
+```
+1️⃣ DEMANDER: "Je vais modifier [X] qui affecte Faithful mode. Es-tu sûr?"
+   → ATTENDRE RÉPONSE
+
+2️⃣ DEMANDER: "Confirmation finale: cela peut impacter le PRO RETOUCHING. On y va?"
+   → ATTENDRE RÉPONSE
+
+3️⃣ SEULEMENT ALORS: Procéder avec EXTRÊME prudence
+```
+
+**Fichiers concernés:**
+- `promptGenerator.ts` (signatureBlend, colorimetry)
+- `enhance-image/index.ts` (sections Faithful, COLORIMETRY_PREFIX)
+
+**Ce qui peut être DÉTRUIT par une mauvaise modif:**
+- Techniques Luminosity Masking / Dodge & Burn
+- Colorimétrie zone-based (V1-V4 signatures)
+- Alignement signatureBlend
+- Qualité professionnelle des rendus
+
+### 🚨 INTERDIT ABSOLU
+
+```
+❌ Modifier Creative ou Faithful SANS les 2 confirmations
+❌ "Améliorer" un mode sans comprendre l'architecture complète
+❌ Ajouter des structures forcées (ex: "4 RECIPE STRUCTURE")
+❌ Copier des patterns d'un mode vers l'autre sans validation
+```
+
+---
+
 ## 🔒 FICHIERS CRITIQUES PROTÉGÉS
 
 **Ces fichiers sont le cœur du système. Toute modification nécessite une attention MAXIMALE.**
