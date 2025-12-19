@@ -1512,18 +1512,13 @@ export async function callNanoBananaProGeneration(
 
       // 🎯 CORRECT API FORMAT for image generation
       // Use response_modalities instead of responseMimeType
+      // NOTE: imageConfig.aspectRatio NOT supported by gemini-2.0-flash-exp (fallback model)
+      // So we omit it entirely to ensure compatibility with all models
       const payload = {
         contents: [{ parts: contentParts }],
         generationConfig: {
           temperature: 0.4,
-          responseModalities: ["IMAGE", "TEXT"],
-          // Optional: specify aspect ratio via imageConfig
-          // API expects format "2:3" NOT "2/3" - keep colon as-is
-          ...(detectedAspectRatio !== "1:1" && {
-            imageConfig: {
-              aspectRatio: detectedAspectRatio // Keep as "2:3", "9:16", etc.
-            }
-          })
+          responseModalities: ["IMAGE", "TEXT"]
         }
       };
 
