@@ -4828,6 +4828,97 @@ console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
 
 ---
 
+### 1.2.1 BANANA PRO: Google AI Studio (Premium Generation) - v6.5.0+
+
+**Localisation**: `supabase/functions/_shared/aiClient.ts` → `callNanoBananaProGeneration()`
+
+**Description**: Modèle alternatif de génération d'images pour les utilisateurs Standard et Pro, utilisant Google AI Studio au lieu de Replicate.
+
+**Modèle Principal**: `gemini-3-pro-image-review`
+**Fallback**: `gemini-2.0-flash-exp`
+**API Key**: `GOOGLE_AI_STUDIO_KEY` (variable d'environnement dédiée)
+
+**Restrictions d'Accès**:
+```typescript
+// useCredits.tsx
+const hasProAccess = ['standard', 'pro', 'admin'].includes(subscriptionStatus?.toLowerCase() || '');
+// Freemium/Basic → Bouton verrouillé + redirection vers /plans
+```
+
+**UI Flow (v6.5.1)**:
+```
+Upload.tsx (step 'mode')
+    ↓
+  ScoringModeToggle (Faithful/Creative)
+    ↓
+  BananaModelSelector (🍌 Banana / 🍌🍌 Banana Pro)
+    ↓
+  State: bananaModel = 'banana' | 'banana-pro'
+    ↓
+  Navigation → Enhance.tsx (state.bananaModel)
+    ↓
+  EnhancementFlow.tsx (prop: initialBananaModel)
+    ↓
+  Backend payload: { bananaModel: 'banana-pro' }
+```
+
+**Backend Selection (enhance-image/index.ts)**:
+```typescript
+if (bananaModel === 'banana-pro') {
+  console.log(`[Variant ${i}] 🍌🍌 Using Banana Pro (Google AI Studio)`);
+  generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, imageDataUrl, generationOptions);
+} else {
+  console.log(`[Variant ${i}] 🍌 Using Banana Standard (Replicate)`);
+  generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, generationOptions);
+}
+```
+
+**Alignement avec Nano Banana Standard (v6.5.2)**:
+Les deux fonctions partagent la MÊME logique:
+1. ✅ Mode normalization (`intense`/`subtle`/`balanced` + variations FR)
+2. ✅ Mode suffixes (INTENSE TRANSFORMATION / SUBTLE REFINEMENT / BALANCED ENHANCEMENT)
+3. ✅ Negative prompts (anti-darkening, skin protection, category-specific)
+4. ✅ Aspect ratio detection (anti-distortion)
+5. ✅ Prompt sanitization via `sanitizePromptForGeneration()`
+6. ✅ Retry logic avec rate limiting
+
+**API Format Google AI Studio (CRITIQUE)**:
+```typescript
+// ❌ INCORRECT (ne génère PAS d'images):
+generationConfig: { responseMimeType: "image/png" }
+
+// ✅ CORRECT (génère des images):
+generationConfig: {
+  temperature: 0.4,
+  responseModalities: ["IMAGE", "TEXT"],
+  imageConfig: { aspectRatio: "9/16" } // Optional
+}
+```
+
+**Response Parsing**:
+```typescript
+// Check for inline image data (camelCase or snake_case)
+const inlineData = part.inlineData || part.inline_data;
+if (inlineData?.data) {
+  const mimeType = inlineData.mimeType || inlineData.mime_type || 'image/png';
+  return `data:${mimeType};base64,${inlineData.data}`;
+}
+// Also supports fileUri/file_uri for URL-based responses
+```
+
+**Fichiers Impliqués**:
+| Fichier | Rôle |
+|---------|------|
+| `src/components/BananaModelSelector.tsx` | UI component (🍌/🍌🍌 buttons) |
+| `src/hooks/useCredits.tsx` | Export `subscriptionStatus` |
+| `src/pages/Upload.tsx` | Intégration sélecteur + state |
+| `src/pages/Enhance.tsx` | Extraction depuis location.state |
+| `src/components/EnhancementFlow.tsx` | Prop + payload backend |
+| `enhance-image/index.ts` | Selection du modèle |
+| `_shared/aiClient.ts` | `callNanoBananaProGeneration()` |
+
+---
+
 ### 1.3 JUGE: Gemini Flash (Scoring)
 
 **Localisation**: `supabase/functions/_shared/aiClient.ts` → `scoreImageWithGemini()`
