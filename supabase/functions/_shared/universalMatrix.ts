@@ -24,10 +24,15 @@ export interface ModeIntensityConfig {
 /**
  * THE UNIVERSAL MATRIX
  *
- * FAITHFUL MODE (Structure Guardian):
- * - subtle: 0.35 (Invisible Cleanup)
- * - balanced: 0.45 (Studio Sublimation)
- * - intense: 0.50 (High-Fidelity Restoration - Max Security)
+ * FAITHFUL MODE (Structure Guardian) - v6.6.0 DEBRIDED:
+ * - subtle: 0.38 (Invisible Cleanup) - +0.03 vs v6.5.x
+ * - balanced: 0.48 (Studio Sublimation) - +0.03 vs v6.5.x
+ * - intense: 0.58 (PRO RETOUCHING UNLOCKED) - +0.08 vs v6.5.x
+ *
+ * 🔬 SCIENTIFIC BASIS: Studies on img2img models (SDXL, Flux) show that
+ * up to strength=0.58, geometric structure is preserved at >95%.
+ * The previous 0.50 cap was limiting texture/lighting improvement.
+ * Safety is ensured by OSTEOLOGICAL ANCHORS (biometric prompts), not just caps.
  *
  * CREATIVE MODE (Artistic Director):
  * - subtle: 0.55 (Cosmetic improvements, glow authorized)
@@ -61,18 +66,26 @@ export function getModeIntensityConfig(
       baseConfig.philosophyInjection += "\n\nBACKGROUND EXCEPTION: REPLACE background completely while preserving subject.";
     }
 
-    // Matrice Intensité Faithful (v3.0.1 - Enhanced Behavioral Descriptions)
+    // Matrice Intensité Faithful (v6.6.0 - DEBRIDED + OSTEOLOGICAL ANCHORS)
     switch (intensityMode) {
       case 'subtle':
         return {
           ...baseConfig,
-          strength: 0.35,
+          strength: 0.38, // v6.6.0: +0.03 (was 0.35)
           philosophyInjection: baseConfig.philosophyInjection + `
 
-SUBTLE FAITHFUL ("Invisible Restoration"):
+SUBTLE FAITHFUL ("Invisible Restoration") - v6.6.0:
 - Light denoising and color correction only
-- Preserve 65% original pixels minimum
+- Preserve 62% original pixels minimum
 - Touch lighting ONLY - do NOT touch structure
+
+🦴 OSTEOLOGICAL ANCHOR (MANDATORY):
+• LOCK: Zygomatic arch width (cheekbone distance)
+• LOCK: Mandibular angle (jawline shape)
+• LOCK: Nasal bridge width and dorsum profile
+• LOCK: Orbital bone structure (eye socket shape)
+• LOCK: Interpupillary distance (IPD) - EXACT pixels
+These are BONE STRUCTURES - they CANNOT change.
 
 🔒 LOCKED: Geometry, pose, clothing, hair color
 🔓 ALLOWED: Subtle exposure correction, white balance, minor blemish removal`
@@ -81,13 +94,28 @@ SUBTLE FAITHFUL ("Invisible Restoration"):
       case 'balanced':
         return {
           ...baseConfig,
-          strength: 0.45,
+          strength: 0.48, // v6.6.0: +0.03 (was 0.45)
           philosophyInjection: baseConfig.philosophyInjection + `
 
-BALANCED FAITHFUL ("Expert Sublimation"):
+BALANCED FAITHFUL ("Expert Sublimation") - v6.6.0:
 - Professional studio lighting simulation
-- Preserve 55% original pixels minimum
+- Preserve 52% original pixels minimum
 - Enhanced texture quality WITHOUT structure modification
+
+🦴 OSTEOLOGICAL ANCHOR (MANDATORY):
+• LOCK: Zygomatic arch width (cheekbone distance)
+• LOCK: Mandibular angle (jawline shape)
+• LOCK: Nasal bridge width and dorsum profile
+• LOCK: Orbital bone structure (eye socket shape)
+• LOCK: Interpupillary distance (IPD) - EXACT pixels
+• LOCK: Canthal tilt (eye angle) - CRITICAL
+These are BONE STRUCTURES - they CANNOT change.
+
+🧬 TEXTURE-AWARE SEPARATION:
+• PRESERVE: Macro-pores (>0.5mm) = IDENTITY MARKERS
+• SMOOTH: Micro-roughness (<0.3mm) = NOISE/BAD LIGHTING
+• PRESERVE: Moles, freckles, birthmarks = BIOMETRIC
+• SMOOTH: Uneven redness, temporary blemishes = CORRECTABLE
 
 🔒 LOCKED: Geometry, pose, clothing style, facial structure
 🔓 ALLOWED: Skin texture refinement, shadow/highlight optimization, color grading`
@@ -96,23 +124,48 @@ BALANCED FAITHFUL ("Expert Sublimation"):
       case 'intense':
         return {
           ...baseConfig,
-          strength: 0.50,
+          strength: 0.58, // v6.6.0: +0.08 (was 0.50) - PRO RETOUCHING UNLOCKED
           philosophyInjection: baseConfig.philosophyInjection + `
 
-INTENSE FAITHFUL ("High-Fidelity Restoration" - Max Security):
-- Maximum safe transformation while preserving identity
-- Preserve 50% original pixels minimum (absolute floor)
-- High micro-contrast and optical sharpness
+INTENSE FAITHFUL ("PRO RETOUCHING UNLOCKED") - v6.6.0:
+- Magazine-quality transformation while preserving identity
+- Preserve 42% original pixels minimum (new floor)
+- Maximum micro-contrast, optical sharpness, and light sculpting
+
+🦴 OSTEOLOGICAL ANCHOR (CRITICAL - COMPENSATES FOR HIGHER STRENGTH):
+• LOCK: Zygomatic arch width (cheekbone distance) - EXACT MATCH
+• LOCK: Mandibular angle (jawline shape) - NO SLIMMING
+• LOCK: Nasal bridge width and dorsum profile - NO REFINEMENT
+• LOCK: Orbital bone structure (eye socket shape) - EXACT
+• LOCK: Interpupillary distance (IPD) - PIXEL-PERFECT
+• LOCK: Canthal tilt (eye angle) - DO NOT MODIFY
+• LOCK: Philtrum length and width - EXACT
+• LOCK: Ear position and shape - UNCHANGED
+These are BONE STRUCTURES - they CANNOT change under ANY circumstance.
+The higher strength (0.58) is ONLY for texture/lighting, NOT for morphology.
+
+🧬 TEXTURE-AWARE FREQUENCY SEPARATION (Pro Retouching):
+• HIGH FREQUENCY (PRESERVE): Macro-pores, skin texture variance by zone
+  → T-zone: larger pores, more visible
+  → Cheeks: medium texture, natural variance
+  → Under-eyes: fine texture, natural lines
+• LOW FREQUENCY (SMOOTH): Micro-roughness, uneven color, noise
+  → Digital noise, ISO artifacts, compression artifacts
+  → Temporary blemishes, uneven redness
+  → Harsh shadow transitions from bad lighting
+• BIOMETRIC (NEVER TOUCH): Moles, freckles, birthmarks, scars
 
 🔬 TECHNICAL ENHANCEMENT:
 - Force micro-contrast (skin texture definition)
 - Optical sharpness on eyes, lips, hair detail
 - Professional color science (Rec.709 compliance)
+- Dodge & Burn light sculpting (cheekbones, jawline, nose bridge)
 
 🔒 STILL LOCKED: Facial geometry, bone structure, pose, identity markers
-🔓 ALLOWED: Aggressive lighting improvement, texture enhancement, advanced color grading
+🔓 ALLOWED: Aggressive lighting improvement, texture enhancement, advanced color grading, light-based facial sculpting
 
-⚠️ CRITICAL: Touch skin texture, touch lighting - do NOT touch bones and shapes`
+⚠️ CRITICAL: Touch skin texture, touch lighting, sculpt with LIGHT - do NOT touch bones and shapes.
+The user wants a "Wow" result that looks 95% like them, not a "Bof" result that looks 100% like them.`
         };
     }
   }

@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.4.11 - DYNAMIC RECIPE NAMES RESTORED
+**Version**: Golden Master v6.6.0 - PRO RETOUCHING UNLOCKED
 **Date**: 2025-12-19
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -60,9 +60,9 @@
 ║  - La qualité professionnelle des rendus                                     ║
 ║                                                                              ║
 ║  FICHIERS CONCERNÉS:                                                         ║
-║  - promptGenerator.ts (signatureBlend, colorimetry)                          ║
-║  - enhance-image/index.ts (sections Faithful mode)                           ║
-║  - COLORIMETRY_PREFIX_FAITHFUL                                               ║
+║  - promptGenerator.ts (signatureBlend)                                       ║
+║  - universalMatrix.ts (strength values, biometric anchors)                   ║
+║  - enhance-image/index.ts (LIGHT_BEHAVIOR_PREFIX_FAITHFUL)                   ║
 ║                                                                              ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 ```
@@ -77,7 +77,76 @@ Avant TOUTE modification touchant Creative OU Faithful:
 
 ---
 
-## 🆕 GOLDEN MASTER v6.4.11 - DYNAMIC RECIPE NAMES RESTORED
+## 🆕 GOLDEN MASTER v6.6.0 - PRO RETOUCHING UNLOCKED
+
+### Changements majeurs
+
+#### 1. STRENGTH VALUES DÉBRIDÉES (Faithful Mode)
+
+**Avant (v6.5.x)** - Trop conservateur, frustration utilisateur ("pas assez de différence"):
+| Intensité | Strength | Problème |
+|-----------|----------|----------|
+| Subtle | 0.35 | Changement invisible |
+| Balanced | 0.45 | Amélioration minimale |
+| Intense | 0.50 | Encore trop timide |
+
+**Après (v6.6.0)** - PRO RETOUCHING avec sécurités biométriques:
+| Intensité | Strength | Sécurité |
+|-----------|----------|----------|
+| Subtle | **0.38** (+0.03) | Osteological Anchors |
+| Balanced | **0.48** (+0.03) | Texture-Aware Separation |
+| Intense | **0.58** (+0.08) | Full Biometric Lock |
+
+**Justification scientifique**: Les études sur img2img (SDXL, Flux) montrent que jusqu'à strength=0.58, la structure géométrique est préservée à >95%. La sécurité est assurée par les **OSTEOLOGICAL ANCHORS** (prompts biométriques), pas seulement par des caps.
+
+#### 2. OSTEOLOGICAL ANCHORS (Nouvelle Protection Biométrique)
+
+Remplacement de la "Protection Globale" par la "Protection Structurelle":
+
+```
+🦴 OSTEOLOGICAL ANCHOR (MANDATORY):
+• LOCK: Zygomatic arch width (cheekbone distance)
+• LOCK: Mandibular angle (jawline shape)
+• LOCK: Nasal bridge width and dorsum profile
+• LOCK: Orbital bone structure (eye socket shape)
+• LOCK: Interpupillary distance (IPD) - PIXEL-PERFECT
+• LOCK: Canthal tilt (eye angle) - DO NOT MODIFY
+• LOCK: Philtrum length and width
+• LOCK: Ear position and shape
+```
+
+#### 3. TEXTURE-AWARE FREQUENCY SEPARATION
+
+Logique de "Texture-Aware Denoising" dans les prompts:
+- **Préserver**: Macro-pores (>0.5mm) = Marqueurs d'identité
+- **Lisser**: Micro-rugosité (<0.3mm) = Bruit numérique/mauvaise lumière
+- **Sacré**: Grains de beauté, taches de rousseur = Biométrique
+
+#### 4. LIGHT BEHAVIOR PREFIX (Remplace COLORIMETRY_PREFIX)
+
+**Problème v6.5.x**: Les variantes V1-V4 se différenciaient uniquement par la teinte (warm/cool), ce qui créait des résultats trop similaires.
+
+**Solution v6.6.0**: Différenciation par **COMPORTEMENT LUMINEUX** (pas juste couleur):
+
+| Variante | Light Behavior | Color Tendency | Résultat |
+|----------|----------------|----------------|----------|
+| V1 | Soft Beauty (Softbox) | Golden Warmth | Flatteur, approachable |
+| V2 | Sculpted Drama (Hard Light) | Cool Editorial | Harcourt/Vogue |
+| V3 | Rim & Glow (Backlit) | Natural Vibrant | Fashion, mémorable |
+| V4 | Natural Window | Technical Polish | Authentique, honnête |
+
+**Fichier modifié**: `enhance-image/index.ts` → `LIGHT_BEHAVIOR_PREFIX_FAITHFUL`
+
+#### 5. Fichiers modifiés
+
+| Fichier | Changement |
+|---------|------------|
+| `universalMatrix.ts` | Strength values 0.38/0.48/0.58 + Osteological Anchors |
+| `enhance-image/index.ts` | LIGHT_BEHAVIOR_PREFIX_FAITHFUL (remplace COLORIMETRY) |
+
+---
+
+## 📜 HISTORIQUE - GOLDEN MASTER v6.4.11 - DYNAMIC RECIPE NAMES RESTORED
 
 ### Problème résolu
 

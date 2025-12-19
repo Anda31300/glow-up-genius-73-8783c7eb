@@ -1003,154 +1003,181 @@ ${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, cloth
               console.log(`[Variant ${variantIndex}] 🛡️ BLEND GUARDS: zoom=${guardConditions.zoomRiskLevel}, persons=${guardConditions.personCount}, mode=${guardConditions.renderMode}`);
 
               // ═══════════════════════════════════════════════════════════════════════════
-              // 🎨 v6.4.9: COLORIMETRY PREFIX - FAITHFUL MODE ONLY
-              // Short, direct color instructions that the AI model will prioritize
-              // CRITICAL: These must be at the TOP of the prompt to be effective
-              // ⚠️ v6.4.9 FIX: ONLY apply to FAITHFUL mode - Creative mode has free color control
+              // 🎨 v6.6.0: LIGHT BEHAVIOR PREFIX - FAITHFUL MODE ONLY
+              // FUSION: Light Behavior (how light behaves) + Color Tendency (what palette)
+              // CRITICAL: Light creates the "Wow" factor, not just color temperature
+              // ⚠️ v6.6.0 FIX: Differentiate by LIGHT PHYSICS, not just color filters
               // ═══════════════════════════════════════════════════════════════════════════
               const isFaithfulMode = currentRenderModeForFraming === 'faithful';
 
               // ═══════════════════════════════════════════════════════════════════════════
-              // 🎨 PLAN C "HYBRID EXPERT" v6.4.9 - Photographer Natural Language
-              // Zone-based split toning + Explicit protections + Divergent styles
+              // 🔆 v6.6.0 "LIGHT BEHAVIOR" - Physics-Based Variant Differentiation
+              // Each variant has DISTINCT light behavior + color tendency (FUSION approach)
               // ═══════════════════════════════════════════════════════════════════════════
-              const COLORIMETRY_PREFIX_FAITHFUL: Record<number, string> = {
-                0: `🎨 V1 COLOR IDENTITY: "GOLDEN WARMTH" (Sun-Kissed Luminosity)
+              const LIGHT_BEHAVIOR_PREFIX_FAITHFUL: Record<number, string> = {
+                0: `🔆 V1: "SOFT BEAUTY" (Diffused Light + Golden Warmth)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-🌅 VISUAL REFERENCE: Golden hour photography, luxury brand warmth, sunset portraits
+💡 LIGHT BEHAVIOR (Primary Differentiator):
+• Light Source: Large soft source (beauty dish / 4ft softbox simulation)
+• Shadow Edges: SOFT, gradual falloff - flattering and forgiving
+• Fill Ratio: 1:2 (subtle shadows, NEVER harsh)
+• Specular Highlights: Broad, soft, creamy on skin
+• Overall Feel: "Good lighting day" - approachable, friendly, universally flattering
 
-📍 ZONE-BASED COLOR GRADING (Split Toning):
-• SHADOWS: Warm orange-brown undertones (+15-25%), like late afternoon sunlight falling into shade
-• MIDTONES: Golden warmth flowing through, honey-like glow on surfaces
-• HIGHLIGHTS: Soft cream tones (NOT orange), like warm diffused window light
-
-🎯 SIGNATURE EFFECT:
-The image should feel bathed in warm, inviting light - as if photographed during golden hour.
-Think: luxury perfume ad, fashion editorial at sunset, high-end real estate golden light.
-
-🛡️ PROTECTION ZONES (DO NOT MODIFY):
-• SKIN TONES: Keep natural - warmth goes to environment, not complexion
-• IRIS COLOR: Original eye color untouched
-• WHITE OBJECTS: Cream-shifted, not orange-shifted
-
-❌ FORBIDDEN:
-• Global orange filter (Instagram sunset filter look)
-• Skin turning orange or sunburned
-• Flat/uniform warm wash across entire image
-`,
-                1: `🎨 V2 COLOR IDENTITY: "COOL EDITORIAL" (High-Fashion Sophistication)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-❄️ VISUAL REFERENCE: Vogue covers, GQ editorials, high-fashion campaigns, luxury brand advertising
-
-📍 ZONE-BASED COLOR GRADING (Split Toning):
-• SHADOWS: Deep teal/cyan undertones (+10-20%), like cool shade on a clear day
-• MIDTONES: Neutral to slightly desaturated, professional restraint
-• HIGHLIGHTS: Clean crisp whites with subtle blue edge, clinical precision
+🎨 COLOR TENDENCY (Secondary):
+• SHADOWS: Warm orange-brown undertones (+10-18%)
+• MIDTONES: Golden warmth, honey-like glow on surfaces
+• HIGHLIGHTS: Soft cream tones (NOT orange)
+• Skin: Keep natural - warmth goes to ENVIRONMENT, not complexion
 
 🎯 SIGNATURE EFFECT:
-The image should feel like a high-fashion magazine cover - sophisticated, striking, editorial.
-Think: Vogue cover shoot, luxury watch campaign, architectural photography.
-
-🛡️ CRITICAL PROTECTION ZONES:
-• 👁️ EYE COLOR: ABSOLUTE LOCK - original iris color EXACTLY preserved (blue stays blue, brown stays brown)
-• 🧑 SKIN TONES: Healthy and natural - cool tones go to shadows/background, NOT skin (never grey or sickly)
-• ✨ NO HALO: No rim light or edge glow around silhouette
-• 🔲 NO VIGNETTE: No darkened corners
-
-❌ FORBIDDEN:
-• Global blue filter (like cheap color grading)
-• Changing eye color (this is CRITICAL)
-• Skin looking grey, ashen, or unhealthy
-• Light orb or glow around subject edges
-`,
-                2: `🎨 V3 COLOR IDENTITY: "NATURAL VIBRANT" (True Colors Enhanced)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-🌿 VISUAL REFERENCE: Documentary photography, natural light portraits, outdoor lifestyle brands
-
-📍 ZONE-BASED ENHANCEMENT (No Temperature Shift):
-• SHADOWS: Deepen for richness (pure black depth, NO color tint)
-• MIDTONES: Preserve and enhance existing colors via VIBRANCE (not saturation)
-• HIGHLIGHTS: Clean and bright, maintaining original color temperature
-
-🎯 SIGNATURE EFFECT:
-The image should feel like reality enhanced - what your eyes see, but with more "pop".
-Think: National Geographic quality, outdoor brand campaign, lifestyle photography.
-
-🔬 TECHNICAL APPROACH:
-• VIBRANCE boost (+10-20%) - protects already-saturated colors while lifting muted ones
-• MICRO-CONTRAST enhancement (+8-15%) - adds dimension and "punch" without HDR look
-• SHADOW depth - richer blacks for professional separation
+Imagine a large window with warm afternoon light, diffused by sheer curtains.
+Shadows are soft, light wraps around the face, skin looks radiant.
+Think: Beauty brand campaign, dating app hero shot, LinkedIn approachable look.
 
 🛡️ PROTECTION ZONES:
-• COLOR TEMPERATURE: NO warm shift, NO cool shift - stay neutral
-• ORIGINAL PALETTE: Colors amplified, not transformed
-• SKIN TONES: Natural and accurate
+• SKIN TONES: Natural undertones preserved - warmth in shadows/environment
+• IRIS COLOR: Original eye color untouched
+• BONE STRUCTURE: Enhanced by soft light, not modified
 
 ❌ FORBIDDEN:
-• Any warm or cool color cast
-• HDR or overprocessed look
-• Oversaturated neon colors
-• Instagram filter aesthetic
+• Hard shadows or harsh contrast
+• Orange/sunburned skin
+• Flat, shadowless lighting (needs SOME dimension)
 `,
-                3: `🎨 V4 COLOR IDENTITY: "TECHNICAL POLISH" (Pure Correction Reference)
+                1: `🎭 V2: "SCULPTED DRAMA" (Hard Light + Cool Editorial)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-⚙️ VISUAL REFERENCE: Color-accurate studio photography, product photography, scientific documentation
+💡 LIGHT BEHAVIOR (Primary Differentiator):
+• Light Source: Small hard source (bare bulb / grid / direct sun simulation)
+• Shadow Edges: SHARP, defined, dramatic - reveals bone structure
+• Fill Ratio: 1:4 or less (deep shadows allowed and encouraged)
+• Specular Highlights: Small, punchy, defined on cheekbones/nose/forehead
+• Overall Feel: Powerful, editorial, "Harcourt/Vogue" studio quality
 
-📍 CORRECTION-ONLY APPROACH:
-• WHITE BALANCE: Correct to neutral D65 daylight standard (not artistic, just accurate)
+🎨 COLOR TENDENCY (Secondary):
+• SHADOWS: Deep teal/cyan undertones (+8-15%) - cool depth
+• MIDTONES: Neutral to slightly desaturated - professional restraint
+• HIGHLIGHTS: Clean crisp whites with subtle cool edge
+• Skin: Healthy and natural - cool tones in shadows/background, NOT on skin
+
+🎯 SIGNATURE EFFECT:
+Imagine a focused spotlight from 45° above, carving the face with precision.
+Cheekbones cast dramatic shadows, jawline is defined, eyes are powerful.
+Think: Vogue cover, GQ editorial, power portrait, luxury watch campaign.
+
+🛡️ CRITICAL PROTECTION ZONES:
+• 👁️ EYE COLOR: ABSOLUTE LOCK - original iris EXACTLY preserved
+• 🧑 SKIN TONES: NEVER grey or sickly - healthy even in cool grade
+• ✨ NO HALO: No rim light or edge glow (that's V3's territory)
+
+❌ FORBIDDEN:
+• Soft, flat, shadowless lighting
+• Global blue filter making skin grey
+• Changing eye color (CRITICAL identity marker)
+• Light wrapping around face (too soft for V2)
+`,
+                2: `✨ V3: "RIM & GLOW" (Backlit + Natural Vibrant)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 LIGHT BEHAVIOR (Primary Differentiator):
+• Light Source: Strong BACKLIGHT / rim light from behind subject
+• Shadow Edges: Face in soft shadow, edges GLOWING with light
+• Rim Effect: Luminous halo around hair/shoulders/silhouette
+• Front Fill: Soft, slightly underexposed face - ethereal quality
+• Overall Feel: Dreamy, artistic, fashion-forward, memorable
+
+🎨 COLOR TENDENCY (Secondary):
+• SHADOWS: Deepen for richness (NO color tint - pure depth)
+• MIDTONES: Preserve and BOOST via VIBRANCE (not saturation)
+• HIGHLIGHTS: Bright rim glow, natural color temperature
+• Skin: True colors enhanced - pop without artificial cast
+
+🎯 SIGNATURE EFFECT:
+Imagine golden hour sun BEHIND the subject, creating a luminous edge.
+Hair glows, silhouette is defined, face is softly lit by reflected light.
+Think: Fashion editorial, outdoor lifestyle brand, Instagram hero shot.
+
+🔬 TECHNICAL APPROACH:
+• VIBRANCE boost (+12-20%) - lift colors without oversaturation
+• MICRO-CONTRAST (+10-18%) - adds dimension and "punch"
+• RIM LIGHT emphasis - edge glow separates subject from background
+
+🛡️ PROTECTION ZONES:
+• FACE EXPOSURE: Slightly darker is OK (rim light compensates)
+• ORIGINAL PALETTE: Amplified, not transformed
+• SKIN TONES: Natural and vibrant
+
+❌ FORBIDDEN:
+• Front-lit flat lighting (defeats the backlit purpose)
+• HDR or overprocessed look
+• Oversaturated neon colors
+• Rim light so strong it bleeds into face
+`,
+                3: `🪟 V4: "NATURAL WINDOW" (Authentic Light + Technical Polish)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 LIGHT BEHAVIOR (Primary Differentiator):
+• Light Source: Large WINDOW light simulation (north-facing daylight)
+• Shadow Edges: Natural, realistic falloff - neither too hard nor too soft
+• Color Temperature: Clean daylight (5500-6000K) - neutral reference
+• Specular Highlights: Minimal, natural eye catchlights only
+• Overall Feel: Authentic, trustworthy, "real but professionally shot"
+
+🎨 COLOR TENDENCY (Secondary):
+• WHITE BALANCE: Correct to neutral D65 daylight (accurate, not artistic)
 • EXPOSURE: Optimize for full tonal range without clipping
-• COLOR: Remove unwanted casts, restore true colors
+• COLOR: Remove unwanted casts, restore TRUE colors
+• Skin: Accurate to reality - no flattery, no harshness
 
 🎯 V4 PURPOSE:
-V4 is the NEUTRAL REFERENCE baseline - no artistic interpretation.
-This shows what the image "should" look like with only technical corrections applied.
-Think: Lab color reference, product photography accuracy, before-artistic-grading baseline.
+V4 is the NEUTRAL REFERENCE - shows what the photo "should" look like.
+Authentic natural window light, technically perfect, honest representation.
+Think: Documentary quality, passport-worthy accuracy, "what you really look like on a good day".
 
 🔬 TECHNICAL ONLY:
-• NO warm grading (unlike V1 Golden Warmth)
-• NO cool grading (unlike V2 Cool Editorial)
-• NO vibrance/saturation boost (unlike V3 Natural Vibrant)
-• Pure problem-solving: exposure, noise, sharpness, white balance
+• NO warm grading (unlike V1)
+• NO dramatic contrast (unlike V2)
+• NO rim/backlight effects (unlike V3)
+• Pure window light + technical correction
 
 🛡️ PROTECTION:
-• ORIGINAL INTENT: After technical fixes, preserve photographer's original color choices
-• NO ARTISTIC DECISIONS: This variant makes NO creative color choices
+• ORIGINAL INTENT: Preserve photographer's natural choices
+• NO ARTISTIC DECISIONS: V4 makes NO creative color/light choices
+• TRUST: This is the "honest" variant for accurate self-representation
 
 ❌ FORBIDDEN:
 • Any color grading or LUTs
-• Split toning of any kind
-• Vibrance or saturation adjustments beyond correction
-• Any "look" or "style" - V4 is purely technical
+• Any stylized lighting effects
+• Any "look" or "style" - V4 is purely authentic
+• Flattery beyond technical improvement
 `
               };
 
-              // 🎯 v6.4.9: CONDITIONAL APPLICATION - Faithful mode ONLY
-              // Creative mode = Full AI freedom (no forced colorimetry)
-              const colorimetryPrefix = isFaithfulMode
-                ? (COLORIMETRY_PREFIX_FAITHFUL[variantIndex] || COLORIMETRY_PREFIX_FAITHFUL[0])
+              // 🎯 v6.6.0: CONDITIONAL APPLICATION - Faithful mode ONLY
+              // Creative mode = Full AI freedom (no forced light behavior)
+              const lightBehaviorPrefix = isFaithfulMode
+                ? (LIGHT_BEHAVIOR_PREFIX_FAITHFUL[variantIndex] || LIGHT_BEHAVIOR_PREFIX_FAITHFUL[0])
                 : ''; // Empty for Creative mode - full artistic freedom
 
               if (isFaithfulMode) {
-                console.log(`[Variant ${variantIndex}] 🎨 COLORIMETRY PREFIX applied (FAITHFUL mode, ${colorimetryPrefix.length} chars)`);
+                console.log(`[Variant ${variantIndex}] 🔆 LIGHT BEHAVIOR PREFIX applied (FAITHFUL mode, ${lightBehaviorPrefix.length} chars)`);
               } else {
-                console.log(`[Variant ${variantIndex}] 🎨 COLORIMETRY PREFIX skipped (CREATIVE mode - full AI color freedom)`);
+                console.log(`[Variant ${variantIndex}] 🔆 LIGHT BEHAVIOR PREFIX skipped (CREATIVE mode - full AI freedom)`);
               }
 
               if (currentStrategy.coherentPrompt) {
-                // 🎯 FUSION v4.1 (v6.4.9): Mode-Aware Colorimetry
-                // Faithful mode: colorimetryPrefix LEADS (highest priority for color differentiation)
-                // Creative mode: colorimetryPrefix is EMPTY (full AI artistic freedom)
+                // 🎯 FUSION v5.0 (v6.6.0): Mode-Aware Light Behavior
+                // Faithful mode: lightBehaviorPrefix LEADS (light physics + color = differentiation)
+                // Creative mode: lightBehaviorPrefix is EMPTY (full AI artistic freedom)
                 // coherentPrompt = IMAGE-SPECIFIC direction from Gemini
                 // philosophy = PRO TECHNIQUES in support (Dodge & Burn, Color Grading, Light Sculpting)
                 // technicalDirectives = PRO RETOUCHER STACKS (Deconvolution, Zone system, 3-way color wheels)
                 if (isFaithfulMode) {
-                  console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v4.1 (FAITHFUL): Colorimetry LEADS + Gemini "${currentStrategy.name}" + Blend "${signatureBlend.subtitle}"`);
+                  console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v5.0 (FAITHFUL): Light Behavior LEADS + Gemini "${currentStrategy.name}" + Blend "${signatureBlend.subtitle}"`);
                 } else {
-                  console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v4.1 (CREATIVE): Full AI Freedom + Gemini "${currentStrategy.name}" + Blend "${signatureBlend.subtitle}"`);
+                  console.log(`[Variant ${variantIndex}] ✅✅✅ FUSION v5.0 (CREATIVE): Full AI Freedom + Gemini "${currentStrategy.name}" + Blend "${signatureBlend.subtitle}"`);
                 }
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
@@ -1160,10 +1187,10 @@ Think: Lab color reference, product photography accuracy, before-artistic-gradin
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
-                // 🎨 FUSION ARCHITECTURE v4.2 (v6.4.10 - Mode-Specific Prompts):
+                // 🔆 FUSION ARCHITECTURE v5.0 (v6.6.0 - Light Behavior Differentiation):
                 // ═══════════════════════════════════════════════════════════════════
                 // FAITHFUL MODE = PRO RETOUCHING (signatureBlend)
-                //   1. COLORIMETRY PREFIX FIRST (Visual identity - highest priority)
+                //   1. LIGHT BEHAVIOR PREFIX FIRST (Light physics + color = highest priority)
                 //   2. Gemini's coherentPrompt (IMAGE-SPECIFIC direction)
                 //   3. Safety modifiers
                 //   4. signatureBlend.philosophy (PRO TECHNIQUES: Luminosity Masking, Dodge & Burn, etc.)
@@ -1178,9 +1205,9 @@ Think: Lab color reference, product photography accuracy, before-artistic-gradin
 
                 if (isFaithfulMode) {
                   // FAITHFUL: PRO RETOUCHING with signatureBlend
-                  variantPrompt = `${colorimetryPrefix}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
-                  console.log(`[Variant ${variantIndex}] 🎨 FAITHFUL MODE: PRO RETOUCHING prompt (${variantPrompt.length} chars)`);
-                  console.log(`[Variant ${variantIndex}] ✅ Applied: colorimetryPrefix + coherentPrompt + signatureBlend (philosophy + technicalDirectives)`);
+                  variantPrompt = `${lightBehaviorPrefix}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
+                  console.log(`[Variant ${variantIndex}] 🔆 FAITHFUL MODE: PRO RETOUCHING prompt (${variantPrompt.length} chars)`);
+                  console.log(`[Variant ${variantIndex}] ✅ Applied: lightBehaviorPrefix + coherentPrompt + signatureBlend (philosophy + technicalDirectives)`);
                 } else {
                   // CREATIVE: Gemini freedom + contextualDerivatives (added later)
                   // NO signatureBlend - it was designed exclusively for Faithful mode
