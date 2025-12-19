@@ -5,6 +5,7 @@ import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
 import { ModeSelector } from "@/components/ModeSelector";
 import { ScoringModeToggle } from "@/components/ScoringModeToggle";
+import { BananaModelSelector, type BananaModel } from "@/components/BananaModelSelector";
 import MobileNav from "@/components/MobileNav";
 import ProgressStepper from "@/components/ProgressStepper";
 import CreditsCounter from "@/components/CreditsCounter";
@@ -36,7 +37,7 @@ const Upload = () => {
   const navigate = useNavigate();
   const { t, language } = useLanguage();
   const { user } = useAuth();
-  const { credits, isAdmin, loading: creditsLoading } = useCredits();
+  const { credits, isAdmin, subscriptionStatus, loading: creditsLoading } = useCredits();
   const { backendUp } = useBackendStatus();
   const { compressImage } = useImageCompression();
   const [step, setStep] = useState<'upload' | 'category' | 'mode' | 'analyzing' | 'result'>('upload');
@@ -47,6 +48,7 @@ const Upload = () => {
   const [derivatives, setDerivatives] = useState<string[]>([]);
   const [enhancementMode, setEnhancementMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense'>('auto');
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
+  const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
   const [showFaithfulPopup, setShowFaithfulPopup] = useState(false);
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
@@ -880,6 +882,13 @@ const Upload = () => {
                   }
                 }}
               />
+
+              {/* 🍌 Banana Model Selector */}
+              <BananaModelSelector
+                model={bananaModel}
+                onSelect={(model) => setBananaModel(model)}
+                subscriptionStatus={subscriptionStatus}
+              />
             </div>
 
             {/* Faithful Mode Popup */}
@@ -1059,6 +1068,7 @@ const Upload = () => {
                       originalScore: result.final_score || result.score,
                       enhancementMode: enhancementMode,
                       renderMode: renderMode,
+                      bananaModel: bananaModel, // 🍌 Pass banana model to EnhancementFlow
                       autoStart: true
                     }
                   });

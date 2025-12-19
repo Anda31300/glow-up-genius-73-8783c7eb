@@ -58,6 +58,7 @@ interface EnhancementFlowProps {
   originalPreservation?: number;
   enhancementMode?: 'auto' | 'subtle' | 'balanced' | 'intense';
   initialRenderMode?: 'faithful' | 'creative'; // 🎯 PLAN A FIX: User's renderMode choice
+  initialBananaModel?: 'banana' | 'banana-pro'; // 🍌 User's banana model choice
   initialExplanation?: string; // 🎯 NEW: Initial explanation from post-analysis
   analysisData?: { detected_skin_tone?: string; lighting_conditions?: string }; // 🎨 CRITICAL FIX: Skin tone data
   onComplete: (finalData: any) => void;
@@ -80,6 +81,7 @@ export const EnhancementFlow = ({
   originalPreservation,
   enhancementMode: initialEnhancementMode,
   initialRenderMode,
+  initialBananaModel,
   initialExplanation,
   analysisData, // 🎨 CRITICAL FIX: Skin tone data from analyze-image
   onComplete,
@@ -195,7 +197,7 @@ export const EnhancementFlow = ({
   // 🎯 PLAN A FIX: Initialize with user's choice from Upload.tsx, fallback to 'faithful'
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>(initialRenderMode || 'faithful');
   // 🍌 Banana Model: 'banana' (standard via Replicate) or 'banana-pro' (premium via Google AI Studio)
-  const [bananaModel, setBananaModel] = useState<'banana' | 'banana-pro'>('banana');
+  const [bananaModel, setBananaModel] = useState<'banana' | 'banana-pro'>(initialBananaModel || 'banana');
   const [userChoices, setUserChoices] = useState<{
     iteration: number;
     variantIndex: number;

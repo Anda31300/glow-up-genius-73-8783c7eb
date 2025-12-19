@@ -68,12 +68,15 @@ export default function Enhance() {
         // 🎯 CRITICAL FIX: Upload.tsx passes "enhancementMode" (camelCase), not "enhancement_mode"
         const passedMode = location.state.enhancementMode || location.state.enhancement_mode || 'auto';
         const passedRenderMode = location.state.renderMode || 'faithful';
+        const passedBananaModel = location.state.bananaModel || 'banana'; // 🍌 Get banana model
         console.log('[Enhance] 🔍 Received enhancementMode from navigation:', passedMode);
         console.log('[Enhance] 🔍 Received renderMode from navigation:', passedRenderMode);
+        console.log('[Enhance] 🍌 Received bananaModel from navigation:', passedBananaModel);
         setHistoryData({
           ...location.state,
           enhancement_mode: passedMode,
-          render_mode: passedRenderMode
+          render_mode: passedRenderMode,
+          banana_model: passedBananaModel
         });
         setLoading(false);
         return;
@@ -226,6 +229,7 @@ export default function Enhance() {
               originalPreservation={historyData.score_preservation}
               enhancementMode={historyData.enhancement_mode}
               initialRenderMode={historyData.render_mode}
+              initialBananaModel={historyData.banana_model || historyData.bananaModel || 'banana'} // 🍌 Pass banana model
               initialExplanation={historyData.explanation}
               analysisData={historyData.analysisData || location.state?.analysisData} // 🎨 CRITICAL FIX: Skin tone data
               onComplete={handleComplete}
