@@ -3167,43 +3167,63 @@ ${intensityLayer}`,
 • Micro-Contrast: Per-zone local contrast for dimensionality
 • Protection: Skin hue lock during all adjustments
 
-🎨 V1 COLORIMETRY SIGNATURE: "GOLDEN WARMTH" (v6.4.6)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-This variant's DISTINCTIVE COLOR IDENTITY is warm, golden, luminous.
+🎨 V1 COLORIMETRY: "GOLDEN WARMTH" - GEMINI-ADAPTIVE (v6.4.7)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-🌅 COLOR TEMPERATURE:
-• Shift toward WARM (+500K to +1200K depending on intensity)
-• Golden hour inspiration: sunrise/sunset warmth
-• Highlights: Soft golden/amber tones
-• Shadows: Rich warm browns, never cold
+⚡ GEMINI-ADAPTIVE INTELLIGENCE:
+Current lighting: "${lightingConditions || 'unknown'}"
+Current skin tone: "${detectedSkinTone || 'unknown'}"
+${lightingConditions === 'golden_hour' || lightingConditions === 'warm'
+  ? '→ Image already WARM: Apply SUBTLE warmth enhancement (avoid over-warming)'
+  : lightingConditions === 'overcast' || lightingConditions === 'cool' || lightingConditions === 'blue'
+  ? '→ Image is COOL: Apply STRONGER warmth to balance and enrich'
+  : lightingConditions === 'harsh' || lightingConditions === 'direct_sun'
+  ? '→ Image has HARSH light: Apply warm softening in shadows'
+  : '→ Standard warmth application based on intensity setting'}
 
-🎨 COLOR GRADING DIRECTION:
-• Shadows: Push toward warm orange/brown (+15-25% orange)
-• Midtones: Golden warmth, honey tones on skin
-• Highlights: Creamy warm whites, slight yellow warmth
-• Overall: "Sun-kissed" luminous feel
+🎯 ZONE-BASED SPLIT TONING (NOT global filter):
+Apply warmth DIFFERENTLY per zone - this is PRO retouching, not Instagram filter.
 
-📊 SATURATION PROFILE:
-• Warm colors (reds, oranges, yellows): BOOST +10-20%
-• Cool colors (blues, cyans): REDUCE -5-15% or shift toward teal
-• Skin tones: Enhanced warmth while preserving natural hue
+┌─────────────────────────────────────────────────────────────────┐
+│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
+│ • Add CREAM/GOLD tones: ${adjustmentStrength.highlights}                        │
+│ • Target: Specular areas, lit surfaces, bright edges           │
+│ • ${lightingConditions === 'golden_hour' ? 'SUBTLE - already golden' : 'Apply warm cream whites'}                               │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED ZONE                │
+│ • SKIN TONES: +0% color shift (SACRED - preserve ethnicity)    │
+│ • Non-skin midtones: +2-3% micro-warmth maximum                 │
+│ • Detected skin: "${detectedSkinTone || 'unknown'}"                            │
+│ ${detectedSkinTone === 'warm' ? '→ Warm skin: COMPLEMENT naturally, no push'
+  : detectedSkinTone === 'cool' ? '→ Cool skin: Warm AROUND skin, not ON skin'
+  : '→ Neutral skin: Micro-warmth only (+1-2%)'}                    │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ SHADOWS (Zone 5 - Darkest 15%):                                 │
+│ • Add WARM ORANGE/BROWN tones: ${adjustmentStrength.shadows}                     │
+│ • Target: Shadow areas, depth zones, dark edges                 │
+│ • Rich warm shadows create golden hour depth                    │
+│ • ${lightingConditions === 'golden_hour' ? 'SUBTLE enhancement of existing warmth' : 'Stronger orange push for warmth foundation'}     │
+└─────────────────────────────────────────────────────────────────┘
+
+📊 TECHNIQUE ENHANCEMENT (V1 Signature):
+• CLARITY: +${adjustmentStrength.micro} for luminous micro-detail
+• WARM MICRO-CONTRAST: Enhanced local contrast in warm tones
+• VIBRANCE: Boost warm colors, protect already-saturated
 
 🎯 V1 VISUAL IDENTITY:
-"The image should feel like golden hour light - warm, inviting, radiant.
-Think fashion photography at sunset, luxury brand warmth, approachable elegance."
-
-🎬 PHOTOGRAPHY REFERENCE:
-Think of this as having full control over the "Zones" in Ansel Adams' Zone System,
-but applied to digital portrait retouching. Each luminosity zone gets individual attention.
+"Golden hour warmth applied INTELLIGENTLY - warm where it enhances,
+protected where it matters. Pro retouching, not filter."
 
 ❌ EXPLICITLY FORBIDDEN:
-• Global exposure slider (that's not luminosity masking)
-• Flat, even lighting (zones should have character)
-• HDR tonemapping look (zones stay natural)
-• Crushed blacks or blown highlights
-• Skin tone shifts during adjustments
-• COLD or BLUE tones (V1 is WARM)
-• Desaturated/muted look (V1 is LUMINOUS)
+• GLOBAL warm filter (that's Instagram, not pro)
+• Warming skin tones directly (protect ethnicity)
+• Orange/yellow cast on whites (creamy yes, orange no)
+• Flat uniform warmth (zones must differ)
+• Crushed shadows (warm shadows should have depth)
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
@@ -3484,54 +3504,66 @@ ${intensityLayer}`,
 • Blending: Soft brush edges, gradual transitions, NO hard lines
 • Protection: Skin texture and tone locked during sculpting
 
-🎨 V2 COLORIMETRY SIGNATURE: "COOL EDITORIAL" (v6.4.6)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-This variant's DISTINCTIVE COLOR IDENTITY is cool, contrasty, magazine-editorial.
+🎨 V2 COLORIMETRY: "COOL EDITORIAL" - GEMINI-ADAPTIVE (v6.4.7)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-❄️ COLOR TEMPERATURE:
-• Shift toward COOL (-300K to -800K depending on intensity)
-• Editorial fashion inspiration: Vogue, GQ, high-fashion
-• Highlights: Clean, slightly blue-white, crisp
-• Shadows: Deep with blue/teal undertones
+⚡ GEMINI-ADAPTIVE INTELLIGENCE:
+Current lighting: "${lightingConditions || 'unknown'}"
+Current skin tone: "${detectedSkinTone || 'unknown'}"
+${lightingConditions === 'overcast' || lightingConditions === 'cool' || lightingConditions === 'blue'
+  ? '→ Image already COOL: Apply SUBTLE cool enhancement (polish existing mood)'
+  : lightingConditions === 'golden_hour' || lightingConditions === 'warm'
+  ? '→ Image is WARM: Apply STRONGER cool contrast for editorial differentiation'
+  : lightingConditions === 'harsh' || lightingConditions === 'direct_sun'
+  ? '→ Image has HARSH light: Cool shadows create editorial drama'
+  : '→ Standard cool editorial application based on intensity setting'}
 
-🎨 COLOR GRADING DIRECTION:
-• Shadows: Push toward TEAL/CYAN (+10-20% teal)
-• Midtones: Neutral to slightly cool, desaturated skin
-• Highlights: Clean white with subtle blue, clinical precision
-• Overall: "High-fashion editorial" - cool, striking, sophisticated
+🎯 ZONE-BASED SPLIT TONING (NOT global filter):
+Apply cool tones DIFFERENTLY per zone - editorial precision, not Instagram filter.
 
-📊 SATURATION PROFILE:
-• Overall: REDUCED -5-15% (fashion desaturation)
-• Cool colors (blues, teals, cyans): Preserved or enhanced
-• Warm colors (reds, oranges): Muted, shifted toward magenta
-• Skin tones: Cooled but still healthy-looking (not sickly)
+┌─────────────────────────────────────────────────────────────────┐
+│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
+│ • Add CLEAN BLUE-WHITE: ${sculptStrength.dodge}                             │
+│ • Target: Bright edges, specular reflections, lit surfaces      │
+│ • Clinical precision whites - fashion magazine crispness        │
+│ • ${lightingConditions === 'cool' ? 'SUBTLE - already cool' : 'Apply clean blue-white edge'}                                │
+└─────────────────────────────────────────────────────────────────┘
 
-🔲 CONTRAST PROFILE:
-• HIGH CONTRAST - punchy blacks, bright whites
-• S-curve: Lifted shadows with crushed blacks, compressed highlights
-• Micro-contrast: Enhanced for editorial "punch"
-• Fashion magazine look: dramatic, not soft
+┌─────────────────────────────────────────────────────────────────┐
+│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED ZONE                │
+│ • SKIN TONES: +0% color shift (SACRED - preserve ethnicity)     │
+│ • Non-skin midtones: Neutral or +1-2% desaturation max          │
+│ • Detected skin: "${detectedSkinTone || 'unknown'}"                            │
+│ ${detectedSkinTone === 'cool' ? '→ Cool skin: COMPLEMENT naturally, protect pink'
+  : detectedSkinTone === 'warm' ? '→ Warm skin: Cool AROUND skin, preserve warmth ON skin'
+  : '→ Neutral skin: Keep neutral, contrast only'}                  │
+│ • NO sickly or grey skin - healthy always                       │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ SHADOWS (Zone 5 - Darkest 15%):                                 │
+│ • Add TEAL/CYAN depth: ${sculptStrength.burn}                               │
+│ • Target: Shadow areas, depth zones, dark contours              │
+│ • Fashion editorial signature - teal shadows are iconic         │
+│ • ${lightingConditions === 'cool' ? 'SUBTLE teal enhancement' : 'Stronger teal push for contrast'}                          │
+└─────────────────────────────────────────────────────────────────┘
+
+🔲 TECHNIQUE ENHANCEMENT (V2 Signature):
+• HIGH CONTRAST: S-curve with punchy blacks, bright whites
+• MICRO-CONTRAST: +${sculptStrength.micro} for editorial "punch"
+• SHARPNESS: Enhanced edge definition for magazine crispness
+• DODGE & BURN: Facial sculpting via light control
 
 🎯 V2 VISUAL IDENTITY:
-"The image should feel like a Vogue/GQ cover - cool, striking, high-fashion.
-Think editorial photography, luxury brand campaigns, sophisticated elegance."
-
-🎬 INDUSTRY REFERENCE:
-This is the EXACT technique used by:
-• Peter Hurley (celebrity headshot photographer)
-• Pratik Naik (high-end beauty retoucher)
-• Every Vogue/GQ cover retoucher
-The difference between amateur and pro portraits? Dodge & Burn.
+"Vogue/GQ editorial applied INTELLIGENTLY - cool where it creates drama,
+protected where skin matters. Fashion retouching, not filter."
 
 ❌ EXPLICITLY FORBIDDEN:
-• Hard edges on sculpting (must be seamless)
-• Over-sculpting (face should look natural, not skeletal)
-• Color shifts from luminosity changes
-• Texture destruction (pores must remain visible)
-• Asymmetrical sculpting (both sides must match)
-• "Painted on" contouring look (must look like real light)
-• WARM or GOLDEN tones (V2 is COOL)
-• Soft/dreamy look (V2 is CONTRASTY)
+• GLOBAL cool filter (that's Instagram, not Vogue)
+• Cooling skin tones directly (grey/sickly skin = amateur)
+• Flat uniform coolness (zones must create depth)
+• Desaturating skin (healthy skin is never grey)
+• Blue cast on face (cool AROUND face, not ON face)
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
@@ -3768,45 +3800,72 @@ ${intensityLayer}`,
 • Polish: Split Toning for shadow/highlight color harmony
 • Style: NONE - this is color correction, not artistic color grading
 
-🎨 V3 COLORIMETRY SIGNATURE: "NATURAL TRUE" (v6.4.6)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-This variant's DISTINCTIVE COLOR IDENTITY is natural, accurate, true-to-life.
+🎨 V3 COLORIMETRY: "NATURAL VIBRANT" - GEMINI-ADAPTIVE (v6.4.7)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-🎯 COLOR TEMPERATURE:
-• NEUTRAL - no warm or cool shift (D65 daylight reference)
-• Target: What the eye sees in real life
-• Highlights: Pure white, no color cast
-• Shadows: True black/grey, no color contamination
+⚡ V3 PHILOSOPHY: ENHANCE WHAT EXISTS (No Color Shift)
+Unlike V1 (warm) and V2 (cool), V3 applies NO color temperature shift.
+Instead, V3 creates visible differentiation through TECHNIQUE:
+• VIBRANCE boost (amplify existing colors)
+• MICRO-CONTRAST (natural "pop")
+• SHADOW DEPTH (richness without tint)
 
-🎨 COLOR GRADING DIRECTION:
-• Shadows: NEUTRAL grey-black, no teal no orange
-• Midtones: TRUE skin tones, exact ethnic accuracy
-• Highlights: Clean white, no warmth no coolness
-• Overall: "What the camera should have captured" - photographic truth
+🎯 GEMINI-ADAPTIVE INTELLIGENCE:
+Current lighting: "${lightingConditions || 'unknown'}"
+Current skin tone: "${detectedSkinTone || 'unknown'}"
+${diagnosis?.saturation === 'undersaturated' || diagnosis?.saturation === 'flat'
+  ? '→ Image is FLAT: Apply STRONGER vibrance boost to reveal colors'
+  : diagnosis?.saturation === 'oversaturated'
+  ? '→ Image is OVERSATURATED: Apply SUBTLE vibrance, focus on micro-contrast'
+  : '→ Standard vibrance enhancement based on intensity setting'}
 
-📊 SATURATION PROFILE:
-• PRESERVED as-is with subtle enhancement (+3-8%)
-• Vibrance over saturation (protects already-saturated colors)
-• No color pushing in any direction
-• Skin tones: EXACT natural color, ethnic accuracy paramount
+🌿 ZONE-BASED VIBRANCE BOOST (NOT color shift):
+Enhance existing colors per zone - natural "pop", not filter.
 
-🌿 NATURAL RENDERING:
-• Colors should match real-world memory
-• No Instagram filters, no LUTs, no presets
-• Think documentary photography - truth over style
-• Natural outdoor daylight as reference
+┌─────────────────────────────────────────────────────────────────┐
+│ ALL ZONES - VIBRANCE ENHANCEMENT:                               │
+│ • Vibrance: +${intensity === 'intense' ? '18-25%' : intensity === 'balanced' ? '10-15%' : '5-8%'} (protects already-saturated)              │
+│ • Target: Reveal hidden color richness in all tones             │
+│ • Skin: Protected by vibrance algorithm (not oversaturated)     │
+│ • Eyes: Enhanced iris color saturation                          │
+│ • Clothing: Richer fabric colors                                │
+│ • Background: More vibrant environment                          │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ MICRO-CONTRAST (Natural "Pop"):                                 │
+│ • Local contrast: +${intensity === 'intense' ? '15-20%' : intensity === 'balanced' ? '8-12%' : '3-5%'}                                      │
+│ • Target: Fine detail enhancement, texture revelation           │
+│ • Creates 3D depth without color changes                        │
+│ • Professional "punch" that looks natural                       │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ SHADOW DEPTH (Richness without Tint):                           │
+│ • Shadow depth: +${intensity === 'intense' ? '18-25%' : intensity === 'balanced' ? '10-15%' : '5-8%'} richer blacks                         │
+│ • NO teal (unlike V2), NO orange (unlike V1)                    │
+│ • Pure black depth with maintained detail                       │
+│ • Creates professional dimensionality                           │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ CLARITY ENHANCEMENT:                                            │
+│ • Clarity: +${intensity === 'intense' ? '12-18%' : intensity === 'balanced' ? '6-10%' : '3-5%'}                                           │
+│ • Mid-frequency detail enhancement                              │
+│ • Reveals texture without artificial sharpening                 │
+│ • Natural "better camera" look                                  │
+└─────────────────────────────────────────────────────────────────┘
 
 🎯 V3 VISUAL IDENTITY:
-"The image should feel like reality enhanced - what your eyes see, but better.
-Think documentary photography, natural light portraits, photojournalism quality."
+"Colors amplified, not shifted. The image pops naturally - richer, deeper,
+more vibrant, but still TRUE to the original. Reality enhanced, not filtered."
 
 ❌ V3 EXPLICITLY FORBIDDEN:
-• Color grading/LUTs (V3 is NEUTRAL)
-• Warm or cool shifts (V3 is TRUE)
-• Heavy saturation changes (V3 is NATURAL)
-• Teal and orange look
-• Film emulation
-• Vintage/retro looks
+• Any color temperature shift (V3 is NEUTRAL on color)
+• Warm or cool tones added (that's V1/V2's job)
+• Teal shadows or orange highlights
+• Instagram-style filters
+• Desaturation (V3 ADDS vibrance)
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
@@ -3832,6 +3891,10 @@ function buildCorrectorBlend(
   // Build corrections from Gemini's technical diagnosis
   const corrections: string[] = [];
   const diagnosis = analysisData?.technical_diagnosis;
+
+  // v6.4.7: Extract Gemini-adaptive variables for intelligent corrections
+  const lightingConditions = analysisData?.lighting_conditions || analysisData?.lightingConditions;
+  const detectedSkinTone = analysisData?.detected_skin_tone || analysisData?.skinTone;
 
   if (diagnosis) {
     // Exposure corrections
@@ -3922,26 +3985,109 @@ ${intensityLayer}`,
 • Color: Accurate, not graded (preserve original intent)
 • Style: NONE - this is restoration, not transformation
 
-🎨 V4 COLORIMETRY: "PURE TECHNICAL" (v6.4.6)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-V4 has NO colorimetry signature - this is INTENTIONAL.
+🔧 V4 COLORIMETRY: "TECHNICAL POLISH" - GEMINI-ADAPTIVE (v6.4.7)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-⚙️ V4 ROLE IN THE SYSTEM:
+⚡ V4 PHILOSOPHY: PURE TECHNICAL CORRECTION (No Color Grading)
+V4 has NO colorimetry signature - this is INTENTIONAL.
+Unlike V1 (warm grading), V2 (cool grading), V3 (vibrance boost),
+V4 applies ZERO stylistic color changes. Pure TECHNICAL corrections only.
+
+📊 V4 ROLE IN THE SYSTEM:
 • V4 is the TECHNICAL REFERENCE - pure Gemini-driven correction
 • NO warm shift (unlike V1 Golden Warmth)
 • NO cool shift (unlike V2 Cool Editorial)
-• NO stylistic choices - pure problem-solving
-• V4 = what V1-V3 would be WITHOUT their colorimetry signatures
+• NO vibrance boost (unlike V3 Natural Vibrant)
+• V4 = what the image NEEDS technically, not what looks "nice"
 
-🎯 V4 PURPOSE:
-"V4 answers the question: what does this image need TECHNICALLY?
-It's the 'before color grading' reference - the clean correction baseline."
+🎯 GEMINI-ADAPTIVE INTELLIGENCE:
+Current lighting: "${lightingConditions || 'unknown'}"
+Current skin tone: "${detectedSkinTone || 'unknown'}"
+${diagnosis?.exposure === 'underexposed'
+  ? '→ Image is UNDEREXPOSED: Apply STRONG shadow recovery, careful highlight protection'
+  : diagnosis?.exposure === 'overexposed'
+  ? '→ Image is OVEREXPOSED: Apply STRONG highlight recovery, maintain shadow depth'
+  : diagnosis?.exposure === 'mixed'
+  ? '→ Image has MIXED exposure: Apply zone-specific corrections, HDR tone mapping'
+  : '→ Exposure acceptable: Apply subtle optimization only'}
 
-📊 COLOR APPROACH:
-• Correct TO NEUTRAL (not toward any aesthetic)
-• Fix white balance TO D65 (not to warm or cool)
-• Preserve ORIGINAL color intent after technical fixes
-• NO creative color decisions
+🔧 ZONE-BASED TECHNICAL CORRECTIONS (NOT artistic grading):
+Fix exposure issues per luminosity zone - pure restoration.
+
+┌─────────────────────────────────────────────────────────────────┐
+│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
+│ • Highlight recovery: ${intensity === 'intense' ? '80-100%' : intensity === 'balanced' ? '50-70%' : '20-40%'} of clipped detail           │
+│ • Target: Restore blown highlights to visible detail            │
+│ • Method: Tone curve compression, local contrast adjustment     │
+│ • NO color shift - pure luminance correction                    │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ MIDTONES (Zones 2-4 - 15-85%): 🎯 EXPOSURE ANCHOR                │
+│ • Exposure balance: ±${intensity === 'intense' ? '0.3-0.5' : intensity === 'balanced' ? '0.15-0.25' : '0.05-0.1'} EV correction max           │
+│ • Target: Optimal face/subject exposure (histogram centered)    │
+│ • Skin tones: Preserved exactly (no color shift applied)        │
+│ • Method: Midtone gamma adjustment, local exposure balance      │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ SHADOWS (Zone 5 - Darkest 15%):                                  │
+│ • Shadow recovery: ${intensity === 'intense' ? '70-90%' : intensity === 'balanced' ? '40-60%' : '15-30%'} lift                              │
+│ • Target: Reveal shadow detail while maintaining black point    │
+│ • Method: Tone curve lift, local shadow boost                   │
+│ • NO tint added - pure luminance recovery                       │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ NOISE REDUCTION (Gemini-Adaptive):                               │
+│ ${diagnosis?.noise_level === 'high'
+    ? `• STRONG denoising: ${intensity === 'intense' ? '80-95%' : intensity === 'balanced' ? '60-75%' : '40-55%'} noise reduction`
+    : diagnosis?.noise_level === 'moderate'
+    ? `• MODERATE denoising: ${intensity === 'intense' ? '50-70%' : intensity === 'balanced' ? '30-45%' : '15-25%'} noise reduction`
+    : `• LIGHT denoising: ${intensity === 'intense' ? '25-40%' : intensity === 'balanced' ? '10-20%' : '5-10%'} noise reduction`}                 │
+│ • Luminance noise: Primary target                                │
+│ • Chroma noise: Secondary target (skin color protection)        │
+│ • Edge preservation: CRITICAL (avoid plastic look)              │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ SHARPNESS RESTORATION (Gemini-Adaptive):                         │
+│ ${diagnosis?.sharpness === 'soft' || diagnosis?.sharpness === 'motion_blur'
+    ? `• RESTORATIVE sharpening: ${intensity === 'intense' ? '60-80%' : intensity === 'balanced' ? '35-50%' : '15-25%'} deconvolution`
+    : `• ENHANCEMENT sharpening: ${intensity === 'intense' ? '30-45%' : intensity === 'balanced' ? '15-25%' : '5-12%'} unsharp mask`}           │
+│ • Edge clarity: Restore optical sharpness                        │
+│ • Micro-contrast: Natural detail enhancement                     │
+│ • Halos: FORBIDDEN (over-sharpening artifact)                   │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ WHITE BALANCE (Neutral Target):                                  │
+│ ${diagnosis?.white_balance === 'warm'
+    ? `• Correction: Remove warm cast (-${intensity === 'intense' ? '800-1200K' : intensity === 'balanced' ? '400-700K' : '200-350K'})`
+    : diagnosis?.white_balance === 'cool'
+    ? `• Correction: Remove cool cast (+${intensity === 'intense' ? '800-1200K' : intensity === 'balanced' ? '400-700K' : '200-350K'})`
+    : diagnosis?.white_balance === 'green' || diagnosis?.white_balance === 'fluorescent'
+    ? `• Correction: Remove green cast (magenta +${intensity === 'intense' ? '15-25' : intensity === 'balanced' ? '8-15' : '3-8'})`
+    : '• Correction: Minor neutral fine-tuning only'}                                     │
+│ • Target: D65 daylight neutral (true white reference)            │
+│ • Skin protection: Maintain natural skin warmth                  │
+│ • NO creative WB shift (that's V1/V2's job)                     │
+└─────────────────────────────────────────────────────────────────┘
+
+🎯 V4 VISUAL IDENTITY:
+"Technically perfect, creatively neutral. V4 answers: what does this image
+NEED to be technically correct? It's the clean restoration baseline -
+all problems fixed, no style imposed. The reference against which to
+compare V1-V3's artistic signatures."
+
+❌ V4 EXPLICITLY FORBIDDEN:
+• Any warm color grading (that's V1's signature)
+• Any cool color grading (that's V2's signature)
+• Any vibrance/saturation boost (that's V3's signature)
+• Split toning or color wash
+• Creative white balance shifts
+• Film emulation or LUT looks
+• Any artistic interpretation whatsoever
 
 ${BASE_HYGIENE}`,
     negativePrompts: [
