@@ -1355,8 +1355,10 @@ Return JSON with severity score and flags.`;
  * ========================================
  *
  * Premium image generation via Google AI Studio
- * Uses gemini-3-pro-image-review model
+ * Uses gemini-3-pro-image-review model (or fallback to gemini-2.0-flash-exp)
  * Only available for Standard and Pro subscriptions
+ *
+ * ALIGNED WITH callNanoBananaImageGeneration for consistency
  *
  * @param prompt - Generation prompt (sent as-is)
  * @param imageBase64 - Source image for img2img mode (optional)
@@ -1375,143 +1377,274 @@ export async function callNanoBananaProGeneration(
     throw new Error("GOOGLE_AI_STUDIO_KEY is not configured");
   }
 
+  // Primary model, with fallback
   const BANANA_PRO_MODEL = "gemini-3-pro-image-review";
+  const FALLBACK_MODEL = "gemini-2.0-flash-exp";
 
-  try {
-    console.log(`[aiClient] 🍌🍌 Calling Banana Pro (Google AI Studio) with model: ${BANANA_PRO_MODEL}`);
+  // Retry configuration (same as Nano Banana standard)
+  const MAX_RETRIES = 3;
+  let retryCount = 0;
+  let currentModel = BANANA_PRO_MODEL;
 
-    // Normalize mode (same logic as standard Nano Banana)
-    const rawMode = (options?.mode || 'balanced').toLowerCase().trim();
-    const explicitMode =
-      rawMode === 'fort' ? 'intense' :
-      rawMode === 'subtil' ? 'subtle' :
-      ['intense', 'subtle', 'balanced'].includes(rawMode) ? rawMode : 'balanced';
+  while (retryCount <= MAX_RETRIES) {
+    try {
+      console.log(`[aiClient] 🍌🍌 Calling Banana Pro (attempt ${retryCount + 1}/${MAX_RETRIES + 1}) with model: ${currentModel}`);
 
-    // Clean and prepare prompt (use existing sanitizer)
-    const renderModeForSanitizer: 'faithful' | 'creative' =
-      explicitMode === 'subtle' ? 'faithful' : 'creative';
-    const cleanPrompt = sanitizePromptForGeneration(prompt, renderModeForSanitizer);
+      // ═══════════════════════════════════════════════════════════════
+      // 🎯 ALIGNED WITH callNanoBananaImageGeneration - Same mode logic
+      // ═══════════════════════════════════════════════════════════════
 
-    console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Prompt length: ${cleanPrompt.length}`);
+      let finalPrompt = prompt;
+      const strengthMultiplier = options?.strengthMultiplier || 1.0;
 
-    // Prepare image data if provided
-    const cleanBase64 = imageBase64
-      ? (imageBase64.includes('base64,') ? imageBase64.split('base64,')[1] : imageBase64)
-      : null;
+      // 🛡️ NORMALIZE MODE: Lowercase + map French variations + validate
+      const rawMode = (options?.mode || 'balanced').toLowerCase().trim();
+      const validModes = ['intense', 'subtle', 'balanced', 'fort', 'subtil'];
 
-    // Build request payload for Google AI Studio
-    const contentParts: any[] = [{ text: cleanPrompt }];
+      if (!validModes.includes(rawMode)) {
+        console.warn(`[aiClient] 🍌🍌 ⚠️ UNEXPECTED MODE "${options?.mode}" received → defaulting to BALANCED`);
+      }
 
-    if (cleanBase64) {
-      contentParts.push({
-        inline_data: {
-          mime_type: "image/jpeg",
-          data: cleanBase64
+      const explicitMode =
+        rawMode === 'fort' ? 'intense' :
+        rawMode === 'subtil' ? 'subtle' :
+        validModes.includes(rawMode) ? rawMode : 'balanced';
+
+      // 🛡️ Check if prompt ALREADY has mode instructions
+      const promptLower = prompt.toLowerCase();
+      const hasExistingModeInstructions =
+        promptLower.includes('intense') ||
+        promptLower.includes('transformation') ||
+        promptLower.includes('dramatic') ||
+        promptLower.includes('subtle') ||
+        promptLower.includes('balanced') ||
+        promptLower.includes('enhancement mode') ||
+        promptLower.includes('coherent') ||
+        prompt.length > 500;
+
+      if (!hasExistingModeInstructions) {
+        // Add mode suffix for short prompts
+        if (explicitMode === 'intense') {
+          finalPrompt = `${prompt}\n\nINTENSE TRANSFORMATION: Make dramatic, bold, clearly visible changes. Transform 70-90% of elements.`;
+        } else if (explicitMode === 'subtle') {
+          finalPrompt = `${prompt}\n\nSUBTLE REFINEMENT: Make minimal changes. Preserve 85-90% of original appearance.`;
+        } else if (explicitMode === 'balanced') {
+          finalPrompt = `${prompt}\n\nBALANCED ENHANCEMENT: Make moderate, visible changes. 40-60% transformation.`;
         }
-      });
-    }
-
-    // System instruction for image generation
-    const systemInstruction = `You are a professional image enhancement AI.
-Generate an enhanced version of the provided image following the instructions in the prompt.
-Mode: ${explicitMode.toUpperCase()}
-- SUBTLE: Make minimal changes, preserve 85-90% of original appearance
-- BALANCED: Make moderate, visible changes, 40-60% transformation
-- INTENSE: Make dramatic, bold changes, 70-90% transformation
-
-CRITICAL RULES:
-- Preserve subject identity (face, body structure)
-- Maintain natural skin tones and melanin distribution
-- No artificial plastic/CGI look
-- Output: Generate the enhanced image directly`;
-
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${BANANA_PRO_MODEL}:generateContent?key=${GOOGLE_AI_STUDIO_KEY}`;
-
-    const payload = {
-      contents: [{ parts: contentParts }],
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      generationConfig: {
-        temperature: 0.4,
-        maxOutputTokens: 8192,
-        responseMimeType: "image/png"
+        console.log(`[aiClient] 🍌🍌 Added ${explicitMode.toUpperCase()} suffix to prompt`);
       }
-    };
 
-    console.log(`[aiClient] 🍌🍌 Sending request to Google AI Studio...`);
+      // 🧹 SANITIZE PROMPT (same as Nano Banana standard)
+      const renderModeForSanitizer: 'faithful' | 'creative' =
+        explicitMode === 'subtle' ? 'faithful' : 'creative';
+      const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
 
-    // Make API call with timeout
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      signal: createTimeoutSignal(API_TIMEOUT_MS)
-    });
+      console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Strength: ${strengthMultiplier}x, Prompt: ${cleanPrompt.length} chars`);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error(`[aiClient] 🍌🍌 API Error ${response.status}:`, errorText);
+      // ═══════════════════════════════════════════════════════════════
+      // 🎯 BUILD NEGATIVE PROMPT (same logic as Nano Banana standard)
+      // ═══════════════════════════════════════════════════════════════
 
-      // If model not found or invalid, provide helpful error
-      if (response.status === 404 || errorText.includes('not found')) {
-        throw new Error(`Banana Pro model "${BANANA_PRO_MODEL}" not available. Check model name.`);
+      let negativePromptParts = [
+        "dark filter", "darkened image", "dimmed photo", "muddy shadows",
+        "over-darkened", "heavy vignette", "excessive shadow", "black crush",
+        "lightened skin", "whitewashed", "darkened skin", "changed ethnicity",
+        "blurry", "low quality", "pixelated", "distorted", "artifacts",
+        "CGI render", "3D render look", "plastic skin", "wax figure look",
+        "AI filter aesthetic", "over-smoothed skin", "airbrushed face"
+      ];
+
+      // Mode-specific negative prompts
+      if (explicitMode === 'intense') {
+        negativePromptParts.push("subtle", "minimal", "barely noticeable", "conservative");
+      } else if (explicitMode === 'subtle') {
+        negativePromptParts.push("dramatic", "obvious", "artificial", "over-processed");
       }
-      throw new Error(`Google AI Studio Error: ${response.status}`);
-    }
 
-    const data = await response.json();
-
-    // Extract image from response
-    // Google AI Studio can return images in different formats depending on the model
-    const candidate = data.candidates?.[0];
-
-    if (!candidate) {
-      console.error('[aiClient] 🍌🍌 No candidates in response');
-      throw new Error('No image generated');
-    }
-
-    // Check for inline image data
-    const parts = candidate.content?.parts || [];
-    for (const part of parts) {
-      if (part.inline_data?.data) {
-        const mimeType = part.inline_data.mime_type || 'image/png';
-        const imageData = part.inline_data.data;
-        console.log(`[aiClient] 🍌🍌 Image received (${imageData.length} chars)`);
-        return `data:${mimeType};base64,${imageData}`;
+      // Category-specific negative prompts
+      const category = (options?.category || '').toLowerCase();
+      if (category.includes('selfie') || category.includes('portrait')) {
+        negativePromptParts.push(
+          "phenotype alteration", "nose job", "facial slimming",
+          "changed eye color", "enlarged eyes", "westernized features"
+        );
       }
-    }
+      if (category.includes('couple') || category.includes('group')) {
+        negativePromptParts.push(
+          "fused bodies", "extra limbs", "extra hands", "merged bodies"
+        );
+      }
 
-    // Check for file URI (some models return URLs)
-    for (const part of parts) {
-      if (part.fileData?.fileUri) {
-        console.log(`[aiClient] 🍌🍌 Fetching image from URI: ${part.fileData.fileUri}`);
-        const imageResponse = await fetch(part.fileData.fileUri, {
-          signal: createTimeoutSignal(30000)
-        });
-        if (imageResponse.ok) {
-          const blob = await imageResponse.arrayBuffer();
-          const bytes = new Uint8Array(blob);
-          let binary = '';
-          const chunkSize = 8192;
-          for (let i = 0; i < bytes.length; i += chunkSize) {
-            const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-            binary += String.fromCharCode(...chunk);
+      const negativePrompt = negativePromptParts.join(", ");
+
+      // ═══════════════════════════════════════════════════════════════
+      // 🎯 DETECT ASPECT RATIO (same as Nano Banana standard)
+      // ═══════════════════════════════════════════════════════════════
+
+      const detectedAspectRatio = imageBase64 ? detectAspectRatio(imageBase64) : "1:1";
+
+      // ═══════════════════════════════════════════════════════════════
+      // 🎯 BUILD API REQUEST FOR GOOGLE AI STUDIO
+      // ═══════════════════════════════════════════════════════════════
+
+      // Prepare image data
+      const cleanBase64 = imageBase64
+        ? (imageBase64.includes('base64,') ? imageBase64.split('base64,')[1] : imageBase64)
+        : null;
+
+      // Build content parts (text + image)
+      const contentParts: any[] = [{ text: cleanPrompt }];
+
+      if (cleanBase64) {
+        contentParts.push({
+          inlineData: {
+            mimeType: "image/jpeg",
+            data: cleanBase64
           }
-          return `data:image/png;base64,${btoa(binary)}`;
+        });
+      }
+
+      // Add negative prompt as part of the text
+      const fullPrompt = `${cleanPrompt}\n\nNEGATIVE (avoid these): ${negativePrompt}`;
+      contentParts[0] = { text: fullPrompt };
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${GOOGLE_AI_STUDIO_KEY}`;
+
+      // 🎯 CORRECT API FORMAT for image generation
+      // Use response_modalities instead of responseMimeType
+      const payload = {
+        contents: [{ parts: contentParts }],
+        generationConfig: {
+          temperature: 0.4,
+          responseModalities: ["IMAGE", "TEXT"],
+          // Optional: specify aspect ratio via imageConfig
+          ...(detectedAspectRatio !== "1:1" && {
+            imageConfig: {
+              aspectRatio: detectedAspectRatio.replace(":", "/") // Convert "9:16" to "9/16"
+            }
+          })
+        }
+      };
+
+      console.log(`[aiClient] 🍌🍌 Sending request to Google AI Studio (model: ${currentModel})...`);
+      console.log(`[aiClient] 🍌🍌 Aspect ratio: ${detectedAspectRatio}, Negative prompts: ${negativePromptParts.length}`);
+
+      // Make API call with timeout
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: createTimeoutSignal(API_TIMEOUT_MS)
+      });
+
+      // Handle rate limiting (same as Nano Banana standard)
+      if (response.status === 429) {
+        const retryAfter = 10;
+        console.warn(`[aiClient] 🍌🍌 Rate limited (429). Waiting ${retryAfter}s before retry ${retryCount + 1}/${MAX_RETRIES}`);
+        if (retryCount < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
+          retryCount++;
+          continue;
+        }
+        throw new Error(`Rate limit exceeded after ${MAX_RETRIES} retries`);
+      }
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`[aiClient] 🍌🍌 API Error ${response.status}:`, errorText);
+
+        // If model not found, try fallback model
+        if ((response.status === 404 || errorText.includes('not found')) && currentModel !== FALLBACK_MODEL) {
+          console.warn(`[aiClient] 🍌🍌 Model ${currentModel} not found, trying fallback: ${FALLBACK_MODEL}`);
+          currentModel = FALLBACK_MODEL;
+          retryCount++;
+          continue;
+        }
+
+        throw new Error(`Google AI Studio Error: ${response.status} - ${errorText.substring(0, 200)}`);
+      }
+
+      const data = await response.json();
+
+      // Extract image from response
+      const candidate = data.candidates?.[0];
+
+      if (!candidate) {
+        console.error('[aiClient] 🍌🍌 No candidates in response:', JSON.stringify(data).substring(0, 500));
+        throw new Error('No candidates in response');
+      }
+
+      // Check for inline image data
+      const parts = candidate.content?.parts || [];
+      for (const part of parts) {
+        // Check inlineData (camelCase) or inline_data (snake_case)
+        const inlineData = part.inlineData || part.inline_data;
+        if (inlineData?.data) {
+          const mimeType = inlineData.mimeType || inlineData.mime_type || 'image/png';
+          const imageData = inlineData.data;
+          console.log(`[aiClient] 🍌🍌 ✅ Image received (${imageData.length} chars, ${mimeType})`);
+          return `data:${mimeType};base64,${imageData}`;
         }
       }
+
+      // Check for file URI (some models return URLs)
+      for (const part of parts) {
+        const fileData = part.fileData || part.file_data;
+        if (fileData?.fileUri || fileData?.file_uri) {
+          const fileUri = fileData.fileUri || fileData.file_uri;
+          console.log(`[aiClient] 🍌🍌 Fetching image from URI: ${fileUri}`);
+          const imageResponse = await fetch(fileUri, {
+            signal: createTimeoutSignal(30000)
+          });
+          if (imageResponse.ok) {
+            const blob = await imageResponse.arrayBuffer();
+            const bytes = new Uint8Array(blob);
+            let binary = '';
+            const chunkSize = 8192;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+              const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+              binary += String.fromCharCode(...chunk);
+            }
+            return `data:image/png;base64,${btoa(binary)}`;
+          }
+        }
+      }
+
+      // If we get text response instead of image, log it
+      const textResponse = parts.find((p: any) => p.text)?.text;
+      if (textResponse) {
+        console.warn('[aiClient] 🍌🍌 Received text instead of image:', textResponse.substring(0, 300));
+        // If text says model can't generate images, throw specific error
+        if (textResponse.toLowerCase().includes("cannot generate") || textResponse.toLowerCase().includes("unable to")) {
+          throw new Error(`Model ${currentModel} cannot generate images: ${textResponse.substring(0, 100)}`);
+        }
+      }
+
+      console.error('[aiClient] 🍌🍌 Response parts:', JSON.stringify(parts).substring(0, 500));
+      throw new Error('No image data in response');
+
+    } catch (error: any) {
+      console.error(`[aiClient] 🍌🍌 Attempt ${retryCount + 1} failed:`, error.message);
+
+      // If it's a model error and we haven't tried fallback, try it
+      if (error.message.includes('not found') && currentModel !== FALLBACK_MODEL) {
+        console.warn(`[aiClient] 🍌🍌 Switching to fallback model: ${FALLBACK_MODEL}`);
+        currentModel = FALLBACK_MODEL;
+        retryCount++;
+        continue;
+      }
+
+      retryCount++;
+      if (retryCount > MAX_RETRIES) {
+        console.error("[aiClient] 🍌🍌 Banana Pro generation failed after all retries:", error.message);
+        return null;
+      }
+
+      // Wait before retry
+      await new Promise(resolve => setTimeout(resolve, 2000));
     }
-
-    // If we get text response instead of image, log it
-    const textResponse = parts.find((p: any) => p.text)?.text;
-    if (textResponse) {
-      console.warn('[aiClient] 🍌🍌 Received text instead of image:', textResponse.substring(0, 200));
-    }
-
-    throw new Error('No image data in response');
-
-  } catch (error: any) {
-    console.error("[aiClient] 🍌🍌 Banana Pro generation failed:", error.message);
-    return null;
   }
+
+  return null;
 }
 
