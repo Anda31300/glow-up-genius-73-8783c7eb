@@ -4828,15 +4828,15 @@ console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
 
 ---
 
-### 1.2.1 BANANA PRO: Google AI Studio (Premium Generation) - v6.5.0+
+### 1.2.1 BANANA PRO: Flux 2 Pro (Premium Generation) - v6.5.5+
 
 **Localisation**: `supabase/functions/_shared/aiClient.ts` → `callNanoBananaProGeneration()`
 
-**Description**: Modèle alternatif de génération d'images pour les utilisateurs Standard et Pro, utilisant Google AI Studio au lieu de Replicate.
+**Description**: Modèle premium de génération d'images pour les utilisateurs Standard et Pro, utilisant Flux 2 Pro de Black Forest Labs via Replicate.
 
-**Modèle Principal**: `gemini-3-pro-image-review`
-**Fallback**: `gemini-2.0-flash-exp`
-**API Key**: `GOOGLE_AI_STUDIO_KEY` (variable d'environnement dédiée)
+**Modèle**: `black-forest-labs/flux-2-pro`
+**Version Hash**: `285631b5656a1839331cd9af0d82da820e2075db12046d1d061c681b2f206bc6`
+**API Key**: `REPLICATE_API_TOKEN` (même clé que Nano Banana standard)
 
 **Restrictions d'Accès**:
 ```typescript
@@ -4865,46 +4865,54 @@ Upload.tsx (step 'mode')
 **Backend Selection (enhance-image/index.ts)**:
 ```typescript
 if (bananaModel === 'banana-pro') {
-  console.log(`[Variant ${i}] 🍌🍌 Using Banana Pro (Google AI Studio)`);
+  console.log(`[Variant ${i}] 🍌🍌 Using Banana Pro (Flux 2 Pro)`);
   generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, imageDataUrl, generationOptions);
 } else {
-  console.log(`[Variant ${i}] 🍌 Using Banana Standard (Replicate)`);
+  console.log(`[Variant ${i}] 🍌 Using Banana Standard (Nano Banana)`);
   generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, generationOptions);
 }
 ```
 
-**Alignement avec Nano Banana Standard (v6.5.2)**:
+**Alignement avec Nano Banana Standard (v6.5.5)**:
 Les deux fonctions partagent la MÊME logique:
 1. ✅ Mode normalization (`intense`/`subtle`/`balanced` + variations FR)
 2. ✅ Mode suffixes (INTENSE TRANSFORMATION / SUBTLE REFINEMENT / BALANCED ENHANCEMENT)
-3. ✅ Negative prompts (anti-darkening, skin protection, category-specific)
-4. ✅ Aspect ratio detection (anti-distortion)
-5. ✅ Prompt sanitization via `sanitizePromptForGeneration()`
-6. ✅ Retry logic avec rate limiting
+3. ✅ Aspect ratio detection (anti-distortion)
+4. ✅ Prompt sanitization via `sanitizePromptForGeneration()`
+5. ✅ Retry logic avec rate limiting
+6. ✅ Même endpoint Replicate API (`/v1/predictions`)
+7. ✅ Même pattern de polling
 
-**API Format Google AI Studio (CRITIQUE)**:
+**API Format Flux 2 Pro**:
 ```typescript
-// ❌ INCORRECT (ne génère PAS d'images):
-generationConfig: { responseMimeType: "image/png" }
+const input = {
+  prompt: cleanPrompt,
+  aspect_ratio: detectedAspectRatio, // "1:1", "9:16", "16:9", etc.
+  output_format: "png",
+  safety_tolerance: 5, // 1-6 (5 = permissive for artistic edits)
+  image_input: [imageBase64] // Array for img2img mode
+};
 
-// ✅ CORRECT (génère des images):
-generationConfig: {
-  temperature: 0.4,
-  responseModalities: ["IMAGE", "TEXT"],
-  imageConfig: { aspectRatio: "9/16" } // Optional
-}
+const response = await fetch("https://api.replicate.com/v1/predictions", {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+    "Prefer": "wait"
+  },
+  body: JSON.stringify({
+    version: "285631b5656a1839331cd9af0d82da820e2075db12046d1d061c681b2f206bc6",
+    input: input
+  })
+});
 ```
 
-**Response Parsing**:
-```typescript
-// Check for inline image data (camelCase or snake_case)
-const inlineData = part.inlineData || part.inline_data;
-if (inlineData?.data) {
-  const mimeType = inlineData.mimeType || inlineData.mime_type || 'image/png';
-  return `data:${mimeType};base64,${inlineData.data}`;
-}
-// Also supports fileUri/file_uri for URL-based responses
-```
+**Différences vs Nano Banana Standard**:
+| Aspect | Nano Banana | Flux 2 Pro |
+|--------|-------------|------------|
+| Modèle | google/nano-banana | black-forest-labs/flux-2-pro |
+| Negative prompts | ✅ Supportés | ❌ Non supportés (intégrés au prompt) |
+| Résolution | Standard | Jusqu'à 4 MP |
+| Prix | ~$0.003/image | ~$0.015/MP |
 
 **Fichiers Impliqués**:
 | Fichier | Rôle |

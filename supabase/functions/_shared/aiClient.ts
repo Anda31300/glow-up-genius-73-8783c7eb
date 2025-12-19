@@ -1351,14 +1351,15 @@ Return JSON with severity score and flags.`;
 
 /**
  * ========================================
- * 🍌🍌 NANO BANANA PRO - GOOGLE AI STUDIO
+ * 🍌🍌 BANANA PRO - FLUX 2 PRO (REPLICATE)
  * ========================================
  *
- * Premium image generation via Google AI Studio
- * Uses gemini-3-pro-image-review model (or fallback to gemini-2.0-flash-exp)
+ * Premium image generation via Replicate Flux 2 Pro
+ * Model: black-forest-labs/flux-2-pro
  * Only available for Standard and Pro subscriptions
  *
- * ALIGNED WITH callNanoBananaImageGeneration for consistency
+ * Uses same REPLICATE_API_TOKEN as Nano Banana standard
+ * Same polling pattern as callNanoBananaImageGeneration()
  *
  * @param prompt - Generation prompt (sent as-is)
  * @param imageBase64 - Source image for img2img mode (optional)
@@ -1370,25 +1371,23 @@ export async function callNanoBananaProGeneration(
   imageBase64?: string,
   options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number; category?: string; zoomNegativePrompts?: string[] }
 ): Promise<string | null> {
-  // Use dedicated API key for Banana Pro
-  const GOOGLE_AI_STUDIO_KEY = Deno.env.get("GOOGLE_AI_STUDIO_KEY");
-  if (!GOOGLE_AI_STUDIO_KEY) {
-    console.error("[aiClient] 🍌🍌 GOOGLE_AI_STUDIO_KEY is missing for Banana Pro");
-    throw new Error("GOOGLE_AI_STUDIO_KEY is not configured");
+  // Use same API key as Nano Banana standard
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  if (!REPLICATE_API_TOKEN) {
+    console.error("[aiClient] 🍌🍌 REPLICATE_API_TOKEN is missing for Banana Pro");
+    throw new Error("REPLICATE_API_TOKEN is not configured");
   }
 
-  // Primary model, with fallback
-  const BANANA_PRO_MODEL = "gemini-3-pro-image-review";
-  const FALLBACK_MODEL = "gemini-2.0-flash-exp";
+  // Flux 2 Pro model version
+  const FLUX2_PRO_VERSION = "285631b5656a1839331cd9af0d82da820e2075db12046d1d061c681b2f206bc6";
 
   // Retry configuration (same as Nano Banana standard)
   const MAX_RETRIES = 3;
   let retryCount = 0;
-  let currentModel = BANANA_PRO_MODEL;
 
   while (retryCount <= MAX_RETRIES) {
     try {
-      console.log(`[aiClient] 🍌🍌 Calling Banana Pro (attempt ${retryCount + 1}/${MAX_RETRIES + 1}) with model: ${currentModel}`);
+      console.log(`[aiClient] 🍌🍌 Calling Flux 2 Pro (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
 
       // ═══════════════════════════════════════════════════════════════
       // 🎯 ALIGNED WITH callNanoBananaImageGeneration - Same mode logic
@@ -1442,100 +1441,58 @@ export async function callNanoBananaProGeneration(
       console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Strength: ${strengthMultiplier}x, Prompt: ${cleanPrompt.length} chars`);
 
       // ═══════════════════════════════════════════════════════════════
-      // 🎯 BUILD NEGATIVE PROMPT (same logic as Nano Banana standard)
-      // ═══════════════════════════════════════════════════════════════
-
-      let negativePromptParts = [
-        "dark filter", "darkened image", "dimmed photo", "muddy shadows",
-        "over-darkened", "heavy vignette", "excessive shadow", "black crush",
-        "lightened skin", "whitewashed", "darkened skin", "changed ethnicity",
-        "blurry", "low quality", "pixelated", "distorted", "artifacts",
-        "CGI render", "3D render look", "plastic skin", "wax figure look",
-        "AI filter aesthetic", "over-smoothed skin", "airbrushed face"
-      ];
-
-      // Mode-specific negative prompts
-      if (explicitMode === 'intense') {
-        negativePromptParts.push("subtle", "minimal", "barely noticeable", "conservative");
-      } else if (explicitMode === 'subtle') {
-        negativePromptParts.push("dramatic", "obvious", "artificial", "over-processed");
-      }
-
-      // Category-specific negative prompts
-      const category = (options?.category || '').toLowerCase();
-      if (category.includes('selfie') || category.includes('portrait')) {
-        negativePromptParts.push(
-          "phenotype alteration", "nose job", "facial slimming",
-          "changed eye color", "enlarged eyes", "westernized features"
-        );
-      }
-      if (category.includes('couple') || category.includes('group')) {
-        negativePromptParts.push(
-          "fused bodies", "extra limbs", "extra hands", "merged bodies"
-        );
-      }
-
-      const negativePrompt = negativePromptParts.join(", ");
-
-      // ═══════════════════════════════════════════════════════════════
       // 🎯 DETECT ASPECT RATIO (same as Nano Banana standard)
       // ═══════════════════════════════════════════════════════════════
 
       const detectedAspectRatio = imageBase64 ? detectAspectRatio(imageBase64) : "1:1";
 
       // ═══════════════════════════════════════════════════════════════
-      // 🎯 BUILD API REQUEST FOR GOOGLE AI STUDIO
+      // 🎯 BUILD INPUT FOR FLUX 2 PRO
       // ═══════════════════════════════════════════════════════════════
 
-      // Prepare image data
-      const cleanBase64 = imageBase64
-        ? (imageBase64.includes('base64,') ? imageBase64.split('base64,')[1] : imageBase64)
-        : null;
-
-      // Build content parts (text + image)
-      const contentParts: any[] = [{ text: cleanPrompt }];
-
-      if (cleanBase64) {
-        contentParts.push({
-          inlineData: {
-            mimeType: "image/jpeg",
-            data: cleanBase64
-          }
-        });
-      }
-
-      // Add negative prompt as part of the text
-      const fullPrompt = `${cleanPrompt}\n\nNEGATIVE (avoid these): ${negativePrompt}`;
-      contentParts[0] = { text: fullPrompt };
-
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${GOOGLE_AI_STUDIO_KEY}`;
-
-      // 🎯 CORRECT API FORMAT for image generation
-      // Use response_modalities instead of responseMimeType
-      // NOTE: imageConfig.aspectRatio NOT supported by gemini-2.0-flash-exp (fallback model)
-      // So we omit it entirely to ensure compatibility with all models
-      const payload = {
-        contents: [{ parts: contentParts }],
-        generationConfig: {
-          temperature: 0.4,
-          responseModalities: ["IMAGE", "TEXT"]
-        }
+      const input: any = {
+        prompt: cleanPrompt,
+        aspect_ratio: detectedAspectRatio,
+        output_format: "png",
+        safety_tolerance: 5 // More permissive for artistic edits
       };
 
-      console.log(`[aiClient] 🍌🍌 Sending request to Google AI Studio (model: ${currentModel})...`);
-      console.log(`[aiClient] 🍌🍌 Aspect ratio: ${detectedAspectRatio}, Negative prompts: ${negativePromptParts.length}`);
+      // Add image for img2img mode
+      if (imageBase64) {
+        const cleanBase64 = imageBase64.includes('base64,')
+          ? imageBase64
+          : `data:image/jpeg;base64,${imageBase64}`;
 
-      // Make API call with timeout
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        // Flux 2 Pro accepts array of images for img2img
+        input.image_input = [cleanBase64];
+        console.log(`[aiClient] 🍌🍌 img2img mode enabled with source image`);
+      }
+
+      console.log(`[aiClient] 🍌🍌 Sending request to Replicate Flux 2 Pro...`);
+      console.log(`[aiClient] 🍌🍌 Aspect ratio: ${detectedAspectRatio}, Has image: ${!!imageBase64}`);
+
+      // ═══════════════════════════════════════════════════════════════
+      // 🎯 CALL REPLICATE API (same pattern as Nano Banana)
+      // ═══════════════════════════════════════════════════════════════
+
+      const createResponse = await fetch("https://api.replicate.com/v1/predictions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json",
+          "Prefer": "wait" // Wait up to 60s before returning
+        },
+        body: JSON.stringify({
+          version: FLUX2_PRO_VERSION,
+          input: input
+        }),
         signal: createTimeoutSignal(API_TIMEOUT_MS)
       });
 
-      // Handle rate limiting (same as Nano Banana standard)
-      if (response.status === 429) {
-        const retryAfter = 10;
+      // Handle rate limiting
+      if (createResponse.status === 429) {
+        const errorData = await createResponse.json();
+        const retryAfter = errorData.retry_after || 10;
         console.warn(`[aiClient] 🍌🍌 Rate limited (429). Waiting ${retryAfter}s before retry ${retryCount + 1}/${MAX_RETRIES}`);
         if (retryCount < MAX_RETRIES) {
           await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
@@ -1545,94 +1502,122 @@ export async function callNanoBananaProGeneration(
         throw new Error(`Rate limit exceeded after ${MAX_RETRIES} retries`);
       }
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`[aiClient] 🍌🍌 API Error ${response.status}:`, errorText);
-
-        // If model not found, try fallback model
-        if ((response.status === 404 || errorText.includes('not found')) && currentModel !== FALLBACK_MODEL) {
-          console.warn(`[aiClient] 🍌🍌 Model ${currentModel} not found, trying fallback: ${FALLBACK_MODEL}`);
-          currentModel = FALLBACK_MODEL;
-          retryCount++;
-          continue;
-        }
-
-        throw new Error(`Google AI Studio Error: ${response.status} - ${errorText.substring(0, 200)}`);
+      if (!createResponse.ok) {
+        const errorText = await createResponse.text();
+        console.error(`[aiClient] 🍌🍌 Replicate API Error ${createResponse.status}:`, errorText);
+        throw new Error(`Replicate API Error: ${createResponse.status}`);
       }
 
-      const data = await response.json();
+      // Parse response
+      const initialResponseText = await createResponse.text();
+      console.log(`[aiClient] 🍌🍌 Initial response preview:`, initialResponseText.substring(0, 500));
 
-      // Extract image from response
-      const candidate = data.candidates?.[0];
+      // Helper to extract data from JSON text
+      const extractFromJsonText = (jsonText: string): { status: string; url: string | null; id?: string } => {
+        let status = "unknown";
+        const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
+        if (statusMatch) status = statusMatch[1];
 
-      if (!candidate) {
-        console.error('[aiClient] 🍌🍌 No candidates in response:', JSON.stringify(data).substring(0, 500));
-        throw new Error('No candidates in response');
+        const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
+        const id = idMatch ? idMatch[1] : undefined;
+
+        // Try multiple output formats
+        let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        return { status, url: null, id };
+      };
+
+      const initialData = extractFromJsonText(initialResponseText);
+      const predictionId = initialData.id;
+      let currentStatus = initialData.status;
+      let imageUrl = initialData.url;
+
+      console.log(`[aiClient] 🍌🍌 Extracted: id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+
+      if (!predictionId) {
+        console.error(`[aiClient] 🍌🍌 Failed to extract prediction ID`);
+        throw new Error("No prediction ID in response");
       }
 
-      // Check for inline image data
-      const parts = candidate.content?.parts || [];
-      for (const part of parts) {
-        // Check inlineData (camelCase) or inline_data (snake_case)
-        const inlineData = part.inlineData || part.inline_data;
-        if (inlineData?.data) {
-          const mimeType = inlineData.mimeType || inlineData.mime_type || 'image/png';
-          const imageData = inlineData.data;
-          console.log(`[aiClient] 🍌🍌 ✅ Image received (${imageData.length} chars, ${mimeType})`);
-          return `data:${mimeType};base64,${imageData}`;
-        }
-      }
+      // If URL already available, download it
+      if (imageUrl) {
+        console.log(`[aiClient] 🍌🍌 ✅ Image URL available immediately`);
+      } else {
+        // Polling for result
+        const maxAttempts = 60;
+        const pollInterval = 2000;
+        let attempts = 0;
 
-      // Check for file URI (some models return URLs)
-      for (const part of parts) {
-        const fileData = part.fileData || part.file_data;
-        if (fileData?.fileUri || fileData?.file_uri) {
-          const fileUri = fileData.fileUri || fileData.file_uri;
-          console.log(`[aiClient] 🍌🍌 Fetching image from URI: ${fileUri}`);
-          const imageResponse = await fetch(fileUri, {
-            signal: createTimeoutSignal(30000)
+        while (!imageUrl && currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, pollInterval));
+          attempts++;
+
+          const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
+            headers: {
+              "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+              "Content-Type": "application/json"
+            },
+            signal: createTimeoutSignal(15000)
           });
-          if (imageResponse.ok) {
-            const blob = await imageResponse.arrayBuffer();
-            const bytes = new Uint8Array(blob);
-            let binary = '';
-            const chunkSize = 8192;
-            for (let i = 0; i < bytes.length; i += chunkSize) {
-              const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-              binary += String.fromCharCode(...chunk);
-            }
-            return `data:image/png;base64,${btoa(binary)}`;
+
+          if (!pollResponse.ok) {
+            console.error(`[aiClient] 🍌🍌 Polling failed: ${pollResponse.status}`);
+            break;
           }
+
+          const responseText = await pollResponse.text();
+          const extracted = extractFromJsonText(responseText);
+          currentStatus = extracted.status;
+          imageUrl = extracted.url;
+
+          console.log(`[aiClient] 🍌🍌 Poll ${attempts}: status=${currentStatus}, hasURL=${!!imageUrl}`);
         }
       }
 
-      // If we get text response instead of image, log it
-      const textResponse = parts.find((p: any) => p.text)?.text;
-      if (textResponse) {
-        console.warn('[aiClient] 🍌🍌 Received text instead of image:', textResponse.substring(0, 300));
-        // If text says model can't generate images, throw specific error
-        if (textResponse.toLowerCase().includes("cannot generate") || textResponse.toLowerCase().includes("unable to")) {
-          throw new Error(`Model ${currentModel} cannot generate images: ${textResponse.substring(0, 100)}`);
-        }
+      if (!imageUrl) {
+        console.error(`[aiClient] 🍌🍌 No image URL after polling`);
+        throw new Error("No image URL in prediction output");
       }
 
-      console.error('[aiClient] 🍌🍌 Response parts:', JSON.stringify(parts).substring(0, 500));
-      throw new Error('No image data in response');
+      console.log(`[aiClient] 🍌🍌 ✅ Image URL: ${imageUrl.substring(0, 80)}...`);
+
+      // Download and convert to base64
+      const imageResponse = await fetch(imageUrl, {
+        signal: createTimeoutSignal(30000)
+      });
+
+      if (!imageResponse.ok) {
+        throw new Error(`Failed to fetch generated image: ${imageResponse.status}`);
+      }
+
+      const imageBlob = await imageResponse.arrayBuffer();
+      const bytes = new Uint8Array(imageBlob);
+
+      // Convert to base64 in chunks
+      let binary = '';
+      const chunkSize = 8192;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+        binary += String.fromCharCode(...chunk);
+      }
+      const imageBase64Generated = btoa(binary);
+
+      console.log(`[aiClient] 🍌🍌 ✅ Image converted to base64 (${imageBase64Generated.length} chars)`);
+      return `data:image/png;base64,${imageBase64Generated}`;
 
     } catch (error: any) {
       console.error(`[aiClient] 🍌🍌 Attempt ${retryCount + 1} failed:`, error.message);
 
-      // If it's a model error and we haven't tried fallback, try it
-      if (error.message.includes('not found') && currentModel !== FALLBACK_MODEL) {
-        console.warn(`[aiClient] 🍌🍌 Switching to fallback model: ${FALLBACK_MODEL}`);
-        currentModel = FALLBACK_MODEL;
-        retryCount++;
-        continue;
-      }
-
       retryCount++;
       if (retryCount > MAX_RETRIES) {
-        console.error("[aiClient] 🍌🍌 Banana Pro generation failed after all retries:", error.message);
+        console.error("[aiClient] 🍌🍌 Flux 2 Pro generation failed after all retries:", error.message);
         return null;
       }
 
