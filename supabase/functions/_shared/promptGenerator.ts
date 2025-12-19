@@ -2576,6 +2576,85 @@ export function sanitizePromptForGeneration(
   sanitized = sanitized.replace(/`([^`]+)`/g, '$1');            // `inline code`
 
   // ========================================
+  // STEP 2.5: REMOVE TECHNICAL VALUES (v6.5.8)
+  // ========================================
+  // These numeric values mean nothing to image generation AI
+  sanitized = sanitized.replace(/[+-]?\d+\.?\d*\s*EV\b/gi, '');           // +0.7 EV, -1 EV
+  sanitized = sanitized.replace(/gamma\s*\d+\.?\d*[-–]\d+\.?\d*/gi, '');  // gamma 1.6-2.0
+  sanitized = sanitized.replace(/gamma\s*\d+\.?\d*/gi, '');               // gamma 1.8
+  sanitized = sanitized.replace(/CIE\s*Lab[^,.)]*[+-]\d+[-–]?\d*/gi, ''); // CIE Lab warm shift +5-8
+  sanitized = sanitized.replace(/\b\d+[-–]\d+%\s*(boost|impact|improvement)?/gi, ''); // 12-18% boost
+  sanitized = sanitized.replace(/[+-]\d+%\s*(luminance|saturation|contrast)?/gi, ''); // +25% luminance
+  sanitized = sanitized.replace(/\(\s*\d+%\s*\)/g, '');                   // (45%)
+  sanitized = sanitized.replace(/:\s*\d+%/g, ':');                        // : 45% → :
+  sanitized = sanitized.replace(/[+-]?\d+K\b/gi, '');                     // -400K, +200K (Kelvin)
+  sanitized = sanitized.replace(/\bby\s*[+-]?\d+K\b/gi, '');              // by -400K
+
+  // ========================================
+  // STEP 2.6: REMOVE PHOTOGRAPHY JARGON (v6.5.8)
+  // ========================================
+  // Technical terms that confuse image generation AI
+  const techJargon = [
+    /\bdeconvolution sharpening\b/gi,           // → just "sharpen"
+    /\bLaplacian edge enhancement\b/gi,         // → just "enhance edges"
+    /\bLaplacian\b/gi,                          // remove standalone
+    /\bambient occlusion\b/gi,                  // 3D term, not useful
+    /\bedge-preserving algorithm\b/gi,          // too technical
+    /\bhigh-frequency texture\b/gi,             // → just "texture"
+    /\bhalation artifacts?\b/gi,                // too technical
+    /\bmotion deblur\b/gi,                      // → just "sharpen"
+    /\bmicro-texture\b/gi,                      // → just "texture"
+    /\bchromatic aberration\b/gi,               // too technical
+    /\bS-curve\b/gi,                            // technical term
+    /\bhigh-key aesthetic\b/gi,                 // → just "bright"
+    /\bselective\s*\(eyes\s*[+-]?\d+%[^)]*\)/gi, // (eyes +40%, hair +30%...)
+    /\bCLAHE\s*[\w-]*\s*enhancement\b/gi,       // CLAHE micro-contrast enhancement
+    /\bCLAHE\b/gi,                              // standalone CLAHE
+    /\biris detail\b/gi,                        // too specific
+    /\bRecover\s+high-frequency\b/gi,           // technical instruction
+    /\bRestore\s+iris\s+detail\b/gi,            // too specific
+    /\bApply\s+deconvolution\b/gi,              // technical instruction
+    /\bwith\s+edge-preserving\b/gi,             // technical detail
+    /\bwithout\s+halation\b/gi,                 // technical detail
+  ];
+  for (const pattern of techJargon) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+
+  // ========================================
+  // STEP 2.7: REMOVE VERBOSE REPETITIVE BLOCKS (v6.5.8)
+  // ========================================
+  // These exact phrases appear multiple times - keep only first occurrence concept
+  const verboseBlocks = [
+    /Think like:\s*Professional photographer[^.]*\./gi,  // Remove verbose "Think like" instruction
+    /Examples of AUTHORIZED creative generation:[\s\S]*?natural pose/gi, // Remove example list
+    /composition & GENERATION (?:PERMISSIONS|ALLOWEDSIONS)[^:]*:[\s\S]*?NOT artificially added/gi, // Remove verbose permissions block
+  ];
+  for (const pattern of verboseBlocks) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+
+  // ========================================
+  // STEP 2.8: REMOVE TECHNICAL ENHANCEMENT LINES (v6.5.8)
+  // ========================================
+  // These are detailed technical instructions that mean nothing to AI
+  const techEnhancementLines = [
+    /[-–]\s*Exposure:\s*[^-–\n]+/gi,       // - Exposure: +15-20% luminance...
+    /[-–]\s*Color:\s*[^-–\n]+/gi,          // - Color: Warm skin enhancement...
+    /[-–]\s*Contrast:\s*[^-–\n]+/gi,       // - Contrast: Balanced S-curve...
+    /[-–]\s*Sharpness:\s*[^-–\n]+/gi,      // - Sharpness: Moderate selective...
+    /[-–]\s*Saturation:\s*[^-–\n]+/gi,     // - Saturation: Noticeable...
+    /[-–]\s*Creative latitude:\s*[^-–\n]+/gi, // - Creative latitude: ...
+    /\(eyes\s*[+-]?\d+%[^)]*\)/gi,         // (eyes +25%, skin gently smoothed)
+    /\(CIE Lab[^)]*\)/gi,                  // (CIE Lab +3-5)
+    /\(gamma[^)]*\)/gi,                    // (gamma 1.4-1.5)
+    /\(\d+[-–]\d+%\s*boost\)/gi,           // (8-12% boost)
+  ];
+  for (const pattern of techEnhancementLines) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+
+  // ========================================
   // STEP 3: REMOVE META-LABELS (AGGRESSIVE)
   // ========================================
   const metaPatterns = [
@@ -2596,11 +2675,33 @@ export function sanitizePromptForGeneration(
     /\bWARNING:\s*/gi,
     /\bLEGAL NOTICE:\s*/gi,
     /\bGOLDEN RULE:\s*/gi,
+    // v6.5.8: Creative mode labels
+    /\bAUTHORIZATION\s*\([^)]*\)\s*:\s*/gi,  // AUTHORIZATION (CREATIVE INTENSE):
+    /\bFRAMING GUIDANCE\s*\([^)]*\)\s*:\s*/gi, // FRAMING GUIDANCE (subcategory: ...):
+    /\bRENDERING STYLE\s*\([^)]*\)\s*:\s*/gi,  // RENDERING STYLE (CREATIVE MODE):
+    /\bUSAGE CONTEXT\s*\([^)]*\)\s*:\s*/gi,    // USAGE CONTEXT (events):
+    /\bPOSTURE CORRECTION AUTHORIZATION\s*\([^)]*\)\s*:\s*/gi, // POSTURE CORRECTION AUTHORIZATION (...):
+    /\bFRAMING REQUIREMENT EMPHASIS\s*:\s*/gi, // FRAMING REQUIREMENT EMPHASIS:
+    /\bMANDATORY FRAMING GUIDANCE\s*\([^)]*\)\s*:\s*/gi, // MANDATORY FRAMING GUIDANCE (upper body):
+    /\bCREATIVE ENHANCEMENT\s*:\s*/gi,         // CREATIVE ENHANCEMENT:
+    /\bCREATIVE MODE\s*:\s*/gi,                // CREATIVE MODE:
+    /\bPRIMARY OBJECTIVE\s*:\s*/gi,            // PRIMARY OBJECTIVE:
+    /\bCORE CREATIVE PRINCIPLES\s*:\s*/gi,     // CORE CREATIVE PRINCIPLES:
+    /\bFORBIDDEN\s*\([^)]*\)\s*:\s*/gi,        // FORBIDDEN (lazy, not creative):
+    /\bENCOURAGED\s*\([^)]*\)\s*:\s*/gi,       // ENCOURAGED (professional):
+    /\bPRIORITY WEIGHTS\s*:\s*/gi,             // PRIORITY WEIGHTS:
   ];
 
   for (const pattern of metaPatterns) {
     sanitized = sanitized.replace(pattern, '');
   }
+
+  // ========================================
+  // STEP 3.5: FIX TYPOS & CORRUPTED WORDS (v6.5.8)
+  // ========================================
+  sanitized = sanitized.replace(/\bALLOWEDSIONS?\b/gi, 'PERMISSIONS');    // ALLOWEDSIONS → PERMISSIONS
+  sanitized = sanitized.replace(/\bcompletee\b/gi, 'complete');           // completee → complete
+  sanitized = sanitized.replace(/\bALLOWEDSION\b/gi, 'PERMISSION');       // singular form
 
   // ========================================
   // STEP 4: TRANSLATE FRENCH TO ENGLISH (COMPREHENSIVE)
