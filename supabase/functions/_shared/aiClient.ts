@@ -1518,9 +1518,10 @@ export async function callNanoBananaProGeneration(
           temperature: 0.4,
           responseModalities: ["IMAGE", "TEXT"],
           // Optional: specify aspect ratio via imageConfig
+          // API expects format "2:3" NOT "2/3" - keep colon as-is
           ...(detectedAspectRatio !== "1:1" && {
             imageConfig: {
-              aspectRatio: detectedAspectRatio.replace(":", "/") // Convert "9:16" to "9/16"
+              aspectRatio: detectedAspectRatio // Keep as "2:3", "9:16", etc.
             }
           })
         }
