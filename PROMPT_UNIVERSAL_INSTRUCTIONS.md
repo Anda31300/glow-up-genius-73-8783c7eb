@@ -740,4 +740,75 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 ---
 
+## 🧹 SANITIZER RULES - v6.8.0
+
+### Règle Obligatoire: Sanitizer pour les Prompts Gemini
+
+Toute modification touchant aux prompts envoyés à Gemini/Nano Banana DOIT respecter les règles du sanitizer définies dans `promptGenerator.ts`.
+
+### ❌ FEAR TERMS BLACKLIST (Termes Interdits)
+
+Ces termes causent la paralysie de l'IA et doivent être supprimés systématiquement:
+
+```
+TERMES INTERDITS (causent under-enhancement):
+- conservative          → Déclenche sous-amélioration
+- under-enhance         → Explicitement sous-améliorer
+- minimal change        → Empêche amélioration significative
+- barely                → Réduit la confiance de l'IA
+- don't touch           → Préservation absolue = aucune amélioration
+- leave as-is           → Préservation absolue
+- keep original lighting → ENNEMI #1 du semantic relighting
+- preserve original lighting → Variante ENNEMI #1
+- original lighting     → À retirer du contexte lighting
+- slight (sauf colorimétrie) → Réduit l'impact
+- subtle preservation   → Contradiction (subtle + preserve)
+- no enhancement needed → Dit à l'IA de ne rien faire
+- avoid changes         → Peur du changement
+- minimize changes      → Réduit l'impact
+```
+
+### ✅ PRESERVE → LOCK Replacement
+
+"Preserve" est ambigu (préserver pixels vs préserver identité).
+"LOCK" est chirurgical: verrouille des éléments spécifiques tout en permettant l'optimisation.
+
+```
+❌ "Preserve the image"     → SUPPRIMER (trop large)
+❌ "Preserve lighting"      → SUPPRIMER (on re-éclaire)
+❌ "Preserve original"      → SUPPRIMER (trop large)
+
+✅ "Preserve bone structure" → "LOCK bone structure"
+✅ "Preserve identity"       → "LOCK identity"
+✅ "Preserve skin tone"      → "LOCK skin tone"
+```
+
+### 🎯 WHITELIST (Termes Techniques Autorisés)
+
+Ces termes techniques PRO doivent être PRÉSERVÉS par le sanitizer:
+
+```
+WHITELISTED (JAMAIS SUPPRIMER):
+- Laplacian, Deconvolution, High-frequency, Frequency Separation
+- Zone System, D65, D50, Split Toning, Micro-contrast
+- RGB values (RGB: +12, +6, -4)
+- Percentages (+15%, -8%)
+- Luminance zones (0-25%, 25-75%, 75-100%)
+- Dodge, Burn, Curves, Levels, Clarity, Vibrance
+```
+
+### 📋 Checklist Sanitizer
+
+Avant tout commit touchant aux prompts:
+
+```
+□ Aucun terme de la FEAR TERMS BLACKLIST présent?
+□ Les "preserve" génériques convertis en "LOCK" spécifiques?
+□ Les termes techniques WHITELIST préservés?
+□ Pas de termes français dans le prompt final?
+□ Pas d'orphan prepositions ("with .", "without .")?
+```
+
+---
+
 **⚠️ RAPPEL:** Ce fichier doit être lu AU DÉBUT de chaque session de modification.

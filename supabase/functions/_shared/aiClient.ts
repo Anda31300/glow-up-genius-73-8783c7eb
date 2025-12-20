@@ -675,7 +675,7 @@ export async function callNanoBananaImageGeneration(
           finalPrompt = `${prompt}\n\nINTENSE TRANSFORMATION: Make dramatic, bold, clearly visible changes. Transform 70-90% of elements.`;
           console.log(`[aiClient] ✅ Added INTENSE suffix`);
         } else if (explicitMode === 'subtle') {
-          finalPrompt = `${prompt}\n\nSUBTLE REFINEMENT: Make minimal changes. Preserve 85-90% of original appearance.`;
+          finalPrompt = `${prompt}\n\nSUBTLE REFINEMENT: Apply precise micro-adjustments. LOCK 85-90% of original structure while optimizing lighting and color.`;
           console.log(`[aiClient] ✅ Added SUBTLE suffix`);
         } else if (explicitMode === 'balanced') {
           // ONLY add balanced suffix if mode is EXPLICITLY 'balanced'
@@ -1428,7 +1428,7 @@ export async function callNanoBananaProGeneration(
         if (explicitMode === 'intense') {
           finalPrompt = `${prompt}\n\nINTENSE TRANSFORMATION: Make dramatic, bold, clearly visible changes. Transform 70-90% of elements.`;
         } else if (explicitMode === 'subtle') {
-          finalPrompt = `${prompt}\n\nSUBTLE REFINEMENT: Make minimal changes. Preserve 85-90% of original appearance.`;
+          finalPrompt = `${prompt}\n\nSUBTLE REFINEMENT: Apply precise micro-adjustments. LOCK 85-90% of original structure while optimizing lighting and color.`;
         } else if (explicitMode === 'balanced') {
           finalPrompt = `${prompt}\n\nBALANCED ENHANCEMENT: Make moderate, visible changes. 40-60% transformation.`;
         }

@@ -1,1036 +1,1709 @@
 /**
- * DERIVATIVE-AWARE CONSTRAINTS - PHASE 2: DYNAMIC FRAMING
+ * DERIVATIVE-AWARE CONSTRAINTS - v6.7.0 STANDARDIZED (ENGLISH-ONLY)
  *
- * Détecte les derivatives nécessitant des contraintes de cadrage spécifiques
- * et fournit les règles de composition adaptées selon renderMode + intensityMode
+ * ALL prompts are in ENGLISH regardless of UI language key.
+ * AI models (Nano Banana/Flux/SD) understand English at 99%.
+ * No more legacy compositionRules - only optimized faithful/creative structures.
  */
 
 export interface FramingConstraint {
   type: 'full-image' | 'face-only' | 'upper-body' | 'full-body' | 'none';
   mandatoryForAllStrategies: boolean;
-  preservationAdjustment: number; // Ajustement du poids de préservation
-  scoringBonus: number; // Bonus si respect du cadrage
+  preservationAdjustment: number;
+  scoringBonus: number;
 
-  // 🎯 PHASE 2: Dynamic instructions based on mode
-  // Legacy support: compositionRules as fallback
-  compositionRules?: string; // Optional fallback for simple constraints
-
-  // New dynamic structure
-  faithful?: {
-    subtle?: string;
-    balanced?: string;
-    intense?: string;
+  // v6.7.0: ONLY optimized structure - NO legacy compositionRules
+  faithful: {
+    subtle: string;
+    balanced: string;
+    intense: string;
   };
-  creative?: {
-    subtle?: string;
-    balanced?: string;
-    intense?: string;
+  creative: {
+    subtle: string;
+    balanced: string;
+    intense: string;
   };
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// v6.7.0 OPTIMIZED TEMPLATES (ENGLISH-ONLY, SURGICAL, NO DEFENSIVE VOCAB)
+// These templates are used by ALL language variants
+// ═══════════════════════════════════════════════════════════════════
+
+const FULL_IMAGE_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Maintain full scene composition. Technical polish only. Original framing locked.",
+    balanced: "Full scene composition. Professional adjustments allowed. Framing structure locked.",
+    intense: "Full scene with pro-level enhancements. Clothing/hair polish allowed. Original framing locked."
+  },
+  creative: {
+    subtle: "Full scene with subtle creative refinements. Minor pose adjustments allowed.",
+    balanced: "Full scene with creative freedom. Pose and angle adjustments authorized.",
+    intense: "Full scene with MAXIMUM creative latitude. Pose, angle, staging, clothing changes AUTHORIZED per LAW 3."
+  }
+};
+
+const FACE_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Tight portrait crop chin-to-forehead. Minimal adjustments. Face boundaries locked.",
+    balanced: "Professional facial close-up. Optimize framing. Identity locked.",
+    intense: "Magazine-quality tight facial crop. Maximum skin polish. Bone structure LOCKED."
+  },
+  creative: {
+    subtle: "Flattering facial close-up. Subtle lighting optimization.",
+    balanced: "Editorial facial portrait. Professional lighting and composition.",
+    intense: "Cover-quality facial portrait. Dramatic lighting. Perfect skin presentation (texture visible)."
+  }
+};
+
+const UPPER_BODY_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Frame waist-up. Minimal adjustments. Original boundaries locked.",
+    balanced: "Professional upper body portrait. Head, shoulders, torso visible. Identity locked.",
+    intense: "Strong upper body framing. Bold composition. Bone structure LOCKED."
+  },
+  creative: {
+    subtle: "Upper body with subtle creative framing. Natural presentation.",
+    balanced: "Dynamic upper body portrait. Confident pose. Magazine-quality.",
+    intense: "Powerful upper body shot. Dynamic pose AUTHORIZED. Editorial presentation."
+  }
+};
+
+const FULL_BODY_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Show more body if cropped. Minimal extension. Work with existing elements.",
+    balanced: "Extend frame to reveal more body naturally. Anatomical correctness mandatory.",
+    intense: "Full head-to-feet framing. Bold composition adjustments. Anatomy and identity LOCKED."
+  },
+  creative: {
+    subtle: "Expand to suggest full body. Subtle artistic adjustments.",
+    balanced: "Full body with natural pose. Generate missing parts with correct anatomy.",
+    intense: "Professional full-body shot. GENERATE missing parts with PERFECT anatomy. Dynamic pose AUTHORIZED."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// OUTFIT / FASHION TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const OUTFIT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Focus on clothing. Minimal color correction. Fabric texture locked.",
+    balanced: "Enhance clothing presentation. Professional lighting on fabric. Original colors locked.",
+    intense: "Magazine-quality outfit shot. Maximum fabric detail. Hue and saturation LOCKED."
+  },
+  creative: {
+    subtle: "Flattering outfit presentation. Subtle styling optimization.",
+    balanced: "Editorial outfit shot. Dynamic fabric presentation. Styling improvements allowed.",
+    intense: "High-fashion outfit shot. Dramatic fabric rendering. Full styling freedom."
+  }
+};
+
+const FULL_OUTFIT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Show complete outfit top-to-bottom. Minimal adjustments. All clothing visible.",
+    balanced: "Full outfit from head to shoes. Professional presentation. Original garments locked.",
+    intense: "Complete look head-to-feet. Maximum polish. All clothing items LOCKED."
+  },
+  creative: {
+    subtle: "Complete outfit with subtle enhancements. Natural styling.",
+    balanced: "Full look with creative styling. Pose adjustments allowed.",
+    intense: "Full editorial look. Complete styling freedom. Dynamic pose AUTHORIZED."
+  }
+};
+
+const UPPER_FASHION_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Frame upper garments (shirt, jacket). Minimal adjustments. Fabric locked.",
+    balanced: "Professional upper clothing shot. Torso and shoulders visible. Colors locked.",
+    intense: "Editorial upper-body fashion. Maximum fabric detail. Original garments LOCKED."
+  },
+  creative: {
+    subtle: "Flattering upper clothing presentation. Subtle improvements.",
+    balanced: "Dynamic upper fashion shot. Professional styling.",
+    intense: "High-fashion upper body. Full creative latitude on presentation."
+  }
+};
+
+const LOWER_FASHION_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Frame lower garments (pants, skirt, shoes). Minimal adjustments.",
+    balanced: "Professional lower clothing shot. Clear garment visibility. Colors locked.",
+    intense: "Editorial lower-body fashion. Maximum detail. Original garments LOCKED."
+  },
+  creative: {
+    subtle: "Flattering lower clothing presentation.",
+    balanced: "Dynamic lower fashion shot. Professional styling.",
+    intense: "High-fashion lower body. Full creative latitude."
+  }
+};
+
+const FLAT_LAY_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Top-down flat lay. Minimal adjustments. All elements visible.",
+    balanced: "Professional flat lay composition. Organized presentation. Items locked.",
+    intense: "Magazine-quality flat lay. Maximum organization. All items LOCKED."
+  },
+  creative: {
+    subtle: "Artistic flat lay with subtle refinements.",
+    balanced: "Creative flat lay composition. Styling improvements allowed.",
+    intense: "Editorial flat lay. Full creative freedom on arrangement."
+  }
+};
+
+const ACCESSORIES_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Focus on accessories (jewelry, bags). Minimal adjustments.",
+    balanced: "Professional accessory shot. Detail visibility. Original items locked.",
+    intense: "Editorial accessory focus. Maximum detail. Items LOCKED."
+  },
+  creative: {
+    subtle: "Flattering accessory presentation.",
+    balanced: "Creative accessory styling. Professional presentation.",
+    intense: "High-fashion accessory shot. Full styling freedom."
+  }
+};
+
+const FOOTWEAR_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Frame footwear clearly. Shape and design visible. Minimal adjustments.",
+    balanced: "Professional shoe shot. Detail visibility. Original appearance locked.",
+    intense: "Editorial footwear. Maximum detail and polish. Color LOCKED."
+  },
+  creative: {
+    subtle: "Flattering footwear presentation.",
+    balanced: "Creative shoe styling. Dynamic angles allowed.",
+    intense: "High-fashion footwear shot. Full creative freedom."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// MAKEUP / HAIR TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const MAKEUP_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Tight face focus for makeup. Skin texture visible. Minimal adjustments.",
+    balanced: "Close portrait for makeup detail. Professional lighting. Makeup colors locked.",
+    intense: "Magazine-quality makeup shot. Maximum skin polish (texture visible). Makeup LOCKED."
+  },
+  creative: {
+    subtle: "Flattering makeup presentation. Subtle lighting optimization.",
+    balanced: "Editorial makeup portrait. Professional beauty lighting.",
+    intense: "Cover-quality beauty shot. Dramatic lighting. Artistic makeup enhancement."
+  }
+};
+
+const HAIRSTYLE_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Frame top of head to shoulders. Hairstyle visible. Minimal adjustments.",
+    balanced: "Professional hair portrait. Complete hairstyle visible. Hair color locked.",
+    intense: "Editorial hair shot. Maximum hair detail. Color and style LOCKED."
+  },
+  creative: {
+    subtle: "Flattering hair presentation. Subtle shine optimization.",
+    balanced: "Dynamic hair portrait. Professional styling.",
+    intense: "High-fashion hair shot. Dramatic lighting. Full styling latitude."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// GROUP / COUPLE TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const GROUP_FACES_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Tight framing on group faces. All faces visible. Minimal adjustments.",
+    balanced: "Professional group facial close-up. All identities locked.",
+    intense: "Magazine-quality group faces. Maximum polish. All identities LOCKED."
+  },
+  creative: {
+    subtle: "Flattering group facial portrait. Subtle optimization.",
+    balanced: "Editorial group portrait. Professional lighting.",
+    intense: "Cover-quality group shot. Dramatic lighting. Perfect skin presentation."
+  }
+};
+
+const GROUP_COMPOSITION_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Balanced group framing. All subjects visible. Minimal adjustments.",
+    balanced: "Professional group composition. All positions locked.",
+    intense: "Editorial group shot. Maximum polish. Positions LOCKED."
+  },
+  creative: {
+    subtle: "Flattering group arrangement. Subtle optimization.",
+    balanced: "Dynamic group composition. Balanced presentation.",
+    intense: "High-impact group shot. Creative positioning allowed."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// FOOD TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const FULL_DISH_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Show complete dish and presentation. Minimal adjustments.",
+    balanced: "Professional food shot. Full dish visible. Colors locked.",
+    intense: "Editorial food photography. Maximum appetite appeal. Original dish LOCKED."
+  },
+  creative: {
+    subtle: "Appetizing dish presentation. Subtle optimization.",
+    balanced: "Creative food styling. Professional presentation.",
+    intense: "High-end food photography. Full styling freedom."
+  }
+};
+
+const FOOD_CLOSEUP_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Tight framing on food details. Texture visible. Minimal adjustments.",
+    balanced: "Professional food detail shot. Appetizing textures. Colors locked.",
+    intense: "Editorial macro food. Maximum texture detail. Colors LOCKED."
+  },
+  creative: {
+    subtle: "Appetizing close-up. Subtle texture enhancement.",
+    balanced: "Creative food detail. Professional lighting.",
+    intense: "High-end food macro. Dramatic lighting and texture."
+  }
+};
+
+const DRINK_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Frame complete drink. Glass and content visible. Minimal adjustments.",
+    balanced: "Professional beverage shot. Appetizing presentation. Colors locked.",
+    intense: "Editorial drink photography. Maximum appeal. Colors LOCKED."
+  },
+  creative: {
+    subtle: "Appetizing drink presentation. Subtle optimization.",
+    balanced: "Creative beverage styling. Professional presentation.",
+    intense: "High-end beverage shot. Full styling freedom."
+  }
+};
+
+const INGREDIENTS_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Frame ingredients clearly. Organized composition. Minimal adjustments.",
+    balanced: "Professional ingredient shot. All elements visible. Colors locked.",
+    intense: "Editorial ingredient display. Maximum freshness appeal. LOCKED."
+  },
+  creative: {
+    subtle: "Appetizing ingredient arrangement. Subtle optimization.",
+    balanced: "Creative ingredient styling. Professional composition.",
+    intense: "High-end ingredient shot. Full arrangement freedom."
+  }
+};
+
+const TABLE_SETTING_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Show complete table setting. Overall composition. Minimal adjustments.",
+    balanced: "Professional table shot. Full setting visible. Arrangement locked.",
+    intense: "Editorial table setting. Maximum elegance. Arrangement LOCKED."
+  },
+  creative: {
+    subtle: "Elegant table presentation. Subtle optimization.",
+    balanced: "Creative table styling. Professional composition.",
+    intense: "High-end table shot. Full styling freedom."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// PRODUCTS TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const FULL_PRODUCT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Show complete product. Clear visibility. Minimal adjustments.",
+    balanced: "Professional product shot. Full product visible. Appearance locked.",
+    intense: "Commercial-quality product. Maximum detail. Appearance LOCKED."
+  },
+  creative: {
+    subtle: "Appealing product presentation. Subtle optimization.",
+    balanced: "Creative product styling. Professional presentation.",
+    intense: "High-end product photography. Full styling freedom."
+  }
+};
+
+const PACKAGING_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Focus on packaging. Labels visible. Minimal adjustments.",
+    balanced: "Professional packaging shot. Full package visible. Design locked.",
+    intense: "Commercial packaging. Maximum clarity. Design LOCKED."
+  },
+  creative: {
+    subtle: "Appealing packaging presentation. Subtle optimization.",
+    balanced: "Creative packaging styling. Professional presentation.",
+    intense: "High-end packaging shot. Full styling freedom."
+  }
+};
+
+const LIFESTYLE_PRODUCT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Product in context. Natural setting. Minimal adjustments.",
+    balanced: "Professional lifestyle shot. Product visible. Context locked.",
+    intense: "Editorial lifestyle product. Maximum appeal. Context LOCKED."
+  },
+  creative: {
+    subtle: "Aspirational context. Subtle optimization.",
+    balanced: "Creative lifestyle styling. Professional setting.",
+    intense: "High-end lifestyle shot. Full context freedom."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// PETS TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const PET_PORTRAIT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Pet as main subject. Portrait framing. Minimal adjustments.",
+    balanced: "Professional pet portrait. Animal clearly visible. Features locked.",
+    intense: "Editorial pet portrait. Maximum appeal. Features LOCKED."
+  },
+  creative: {
+    subtle: "Charming pet presentation. Subtle optimization.",
+    balanced: "Creative pet portrait. Professional lighting.",
+    intense: "High-end pet photography. Dramatic lighting allowed."
+  }
+};
+
+const FULL_PET_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Show complete pet. Full animal visible. Minimal adjustments.",
+    balanced: "Professional full pet shot. Complete body visible. Markings locked.",
+    intense: "Editorial full pet. Maximum detail. Markings LOCKED."
+  },
+  creative: {
+    subtle: "Complete pet presentation. Subtle optimization.",
+    balanced: "Creative pet styling. Dynamic pose allowed.",
+    intense: "High-end pet photography. Full creative latitude."
+  }
+};
+
+const OWNER_PET_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Owner and pet together. Balanced framing. Minimal adjustments.",
+    balanced: "Professional owner+pet shot. Both visible. Identities locked.",
+    intense: "Editorial owner+pet. Maximum connection. Identities LOCKED."
+  },
+  creative: {
+    subtle: "Charming owner+pet moment. Subtle optimization.",
+    balanced: "Creative duo portrait. Professional presentation.",
+    intense: "High-end owner+pet shot. Full creative latitude."
+  }
+};
+
+const PET_ACTION_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Dynamic pet moment. Movement captured. Minimal adjustments.",
+    balanced: "Professional action shot. Movement clear. Pet features locked.",
+    intense: "Editorial pet action. Maximum energy. Features LOCKED."
+  },
+  creative: {
+    subtle: "Dynamic pet capture. Subtle optimization.",
+    balanced: "Creative action shot. Motion enhancement allowed.",
+    intense: "High-energy pet photography. Full motion freedom."
+  }
+};
+
+const BREED_DETAIL_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Focus on breed characteristics. Morphology visible. Minimal adjustments.",
+    balanced: "Professional breed shot. Distinctive features visible. Markings locked.",
+    intense: "Editorial breed detail. Maximum detail. Markings LOCKED."
+  },
+  creative: {
+    subtle: "Flattering breed presentation. Subtle optimization.",
+    balanced: "Creative breed focus. Professional lighting.",
+    intense: "High-end breed photography. Dramatic lighting allowed."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// NATURE / LANDSCAPE TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const FULL_VIEW_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Wide panoramic view. All elements visible. Minimal adjustments.",
+    balanced: "Professional landscape. Full scene visible. Composition locked.",
+    intense: "Editorial landscape. Maximum scenic impact. Composition LOCKED."
+  },
+  creative: {
+    subtle: "Scenic panorama. Subtle color grading.",
+    balanced: "Creative landscape. Artistic color treatment.",
+    intense: "High-impact landscape. Full creative color grading."
+  }
+};
+
+const LANDMARK_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Monument as main subject. Prominent framing. Minimal adjustments.",
+    balanced: "Professional landmark shot. Monument clearly visible. Structure locked.",
+    intense: "Editorial landmark. Maximum architectural impact. Structure LOCKED."
+  },
+  creative: {
+    subtle: "Flattering landmark presentation. Subtle optimization.",
+    balanced: "Creative landmark styling. Artistic lighting.",
+    intense: "High-impact landmark. Dramatic lighting allowed."
+  }
+};
+
+const SCENIC_DETAIL_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Close focus on scenic detail. Texture visible. Minimal adjustments.",
+    balanced: "Professional nature detail. Macro framing. Colors locked.",
+    intense: "Editorial nature macro. Maximum texture. Colors LOCKED."
+  },
+  creative: {
+    subtle: "Artistic nature detail. Subtle optimization.",
+    balanced: "Creative macro styling. Artistic color treatment.",
+    intense: "High-end nature macro. Full creative color freedom."
+  }
+};
+
+const GOLDEN_HOUR_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Optimize warm light. Atmospheric quality. Minimal adjustments.",
+    balanced: "Professional golden hour. Maximum warm impact. Original tones locked.",
+    intense: "Editorial golden hour. Maximum atmosphere. Tones LOCKED."
+  },
+  creative: {
+    subtle: "Enhanced golden hour. Subtle warmth optimization.",
+    balanced: "Creative golden hour. Artistic warm grading.",
+    intense: "High-impact golden hour. Full creative warm grading."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// ARCHITECTURE TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const EXTERIOR_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Full building exterior. Architectural lines visible. Minimal adjustments.",
+    balanced: "Professional exterior. Full facade. Lines locked.",
+    intense: "Editorial exterior. Maximum architectural impact. Lines LOCKED."
+  },
+  creative: {
+    subtle: "Flattering exterior. Subtle lighting optimization.",
+    balanced: "Creative architectural shot. Artistic lighting.",
+    intense: "High-impact exterior. Dramatic lighting allowed."
+  }
+};
+
+const INTERIOR_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Frame interior space. Room layout visible. Minimal adjustments.",
+    balanced: "Professional interior. Spatial sense. Layout locked.",
+    intense: "Editorial interior. Maximum spatial impact. Layout LOCKED."
+  },
+  creative: {
+    subtle: "Flattering interior. Subtle lighting optimization.",
+    balanced: "Creative interior styling. Professional presentation.",
+    intense: "High-end interior. Full staging freedom."
+  }
+};
+
+const ARCHITECTURAL_DETAIL_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Focus on architectural detail. Texture visible. Minimal adjustments.",
+    balanced: "Professional detail shot. Material clarity. Texture locked.",
+    intense: "Editorial architectural detail. Maximum texture. LOCKED."
+  },
+  creative: {
+    subtle: "Artistic detail focus. Subtle optimization.",
+    balanced: "Creative architectural detail. Artistic lighting.",
+    intense: "High-end detail. Dramatic lighting allowed."
+  }
+};
+
+const STAGING_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Professional staging. Space presentation. Minimal adjustments.",
+    balanced: "Real estate quality. Best light. Arrangement locked.",
+    intense: "Editorial staging. Maximum appeal. Arrangement LOCKED."
+  },
+  creative: {
+    subtle: "Aspirational staging. Subtle optimization.",
+    balanced: "Creative staging. Professional presentation.",
+    intense: "High-end staging. Full arrangement freedom."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// EVENTS TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const GROUP_SHOT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "All people visible. Balanced group. Minimal adjustments.",
+    balanced: "Professional group. All positions locked.",
+    intense: "Editorial group shot. Maximum polish. Positions LOCKED."
+  },
+  creative: {
+    subtle: "Flattering group moment. Subtle optimization.",
+    balanced: "Creative group composition. Dynamic energy.",
+    intense: "High-impact group. Full creative positioning."
+  }
+};
+
+const COUPLE_HIGHLIGHT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Couple as focal point. Both visible. Minimal adjustments.",
+    balanced: "Professional couple shot. Romantic composition. Identities locked.",
+    intense: "Editorial couple. Maximum connection. Identities LOCKED."
+  },
+  creative: {
+    subtle: "Romantic couple moment. Subtle optimization.",
+    balanced: "Creative couple styling. Professional presentation.",
+    intense: "High-end couple shot. Full creative latitude."
+  }
+};
+
+const SPEAKER_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Speaker waist-up. Face and gestures visible. Minimal adjustments.",
+    balanced: "Professional speaker shot. Presentation framing. Identity locked.",
+    intense: "Editorial speaker. Maximum presence. Identity LOCKED."
+  },
+  creative: {
+    subtle: "Dynamic speaker moment. Subtle optimization.",
+    balanced: "Creative speaker styling. Professional lighting.",
+    intense: "High-impact speaker. Dramatic lighting allowed."
+  }
+};
+
+const CANDIDS_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Natural candid moment. Spontaneous composition. Minimal adjustments.",
+    balanced: "Professional candid. Authentic framing. Moment locked.",
+    intense: "Editorial candid. Maximum authenticity. Moment LOCKED."
+  },
+  creative: {
+    subtle: "Authentic moment capture. Subtle optimization.",
+    balanced: "Creative candid styling. Professional enhancement.",
+    intense: "High-end candid. Full creative enhancement."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// SPORTS / FITNESS TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const ACTION_SHOT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Dynamic action captured. Movement visible. Minimal adjustments.",
+    balanced: "Professional action. Energy clear. Motion locked.",
+    intense: "Editorial action. Maximum energy. Motion LOCKED."
+  },
+  creative: {
+    subtle: "Dynamic moment. Subtle optimization.",
+    balanced: "Creative action styling. Professional energy.",
+    intense: "High-impact action. Full motion enhancement."
+  }
+};
+
+const POSE_FORM_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Athletic pose visible. Technique clear. Minimal adjustments.",
+    balanced: "Professional form shot. Body positioning locked.",
+    intense: "Editorial form. Maximum technique clarity. Form LOCKED."
+  },
+  creative: {
+    subtle: "Flattering form presentation. Subtle optimization.",
+    balanced: "Creative athletic styling. Professional lighting.",
+    intense: "High-end athletic. Dramatic lighting allowed."
+  }
+};
+
+const EQUIPMENT_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Equipment clearly visible. Complete item. Minimal adjustments.",
+    balanced: "Professional gear shot. Full item visible. Appearance locked.",
+    intense: "Editorial equipment. Maximum detail. Appearance LOCKED."
+  },
+  creative: {
+    subtle: "Appealing gear presentation. Subtle optimization.",
+    balanced: "Creative equipment styling. Professional presentation.",
+    intense: "High-end gear shot. Full styling freedom."
+  }
+};
+
+const PROGRESS_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Consistent framing for comparison. Minimal adjustments.",
+    balanced: "Professional progress shot. Before/after compatible. Locked.",
+    intense: "Editorial progress. Maximum clarity. Framing LOCKED."
+  },
+  creative: {
+    subtle: "Flattering progress capture. Subtle optimization.",
+    balanced: "Creative progress styling. Professional presentation.",
+    intense: "High-impact progress. Full creative enhancement."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// CREATIVE ART TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const FULL_SCENE_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Full artistic scene. Complete vision. Minimal adjustments.",
+    balanced: "Professional art documentation. Scene locked.",
+    intense: "Editorial art scene. Maximum presentation. Scene LOCKED."
+  },
+  creative: {
+    subtle: "Artistic scene enhancement. Subtle optimization.",
+    balanced: "Creative art styling. Professional presentation.",
+    intense: "High-end art shot. Full creative freedom."
+  }
+};
+
+const ART_DETAIL_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Focus on artistic detail. Technique visible. Minimal adjustments.",
+    balanced: "Professional art detail. Craftsmanship clear. Texture locked.",
+    intense: "Editorial art macro. Maximum texture. Technique LOCKED."
+  },
+  creative: {
+    subtle: "Artistic detail enhancement. Subtle optimization.",
+    balanced: "Creative detail styling. Artistic lighting.",
+    intense: "High-end art detail. Full creative freedom."
+  }
+};
+
+const MEDIUM_SPECIFIC_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Optimize for medium. Characteristics visible. Minimal adjustments.",
+    balanced: "Professional medium documentation. Medium qualities locked.",
+    intense: "Editorial medium shot. Maximum characteristics. LOCKED."
+  },
+  creative: {
+    subtle: "Medium enhancement. Subtle optimization.",
+    balanced: "Creative medium presentation. Professional styling.",
+    intense: "High-end medium shot. Full creative freedom."
+  }
+};
+
+const ART_TEXTURE_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Emphasize surface texture. Material quality visible. Minimal adjustments.",
+    balanced: "Professional texture shot. Tactile qualities clear. Texture locked.",
+    intense: "Editorial texture. Maximum surface detail. Texture LOCKED."
+  },
+  creative: {
+    subtle: "Texture enhancement. Subtle optimization.",
+    balanced: "Creative texture styling. Artistic lighting.",
+    intense: "High-end texture. Full creative lighting."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// ADS / MARKETING TEMPLATES
+// ═══════════════════════════════════════════════════════════════════
+const PRODUCT_AD_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Product prominent for advertising. Commercial quality. Minimal adjustments.",
+    balanced: "Professional product ad. Eye-catching framing. Product locked.",
+    intense: "Editorial product ad. Maximum commercial appeal. Product LOCKED."
+  },
+  creative: {
+    subtle: "Appealing product ad. Subtle optimization.",
+    balanced: "Creative product styling. Professional presentation.",
+    intense: "High-end product ad. Full creative freedom."
+  }
+};
+
+const LIFESTYLE_AD_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Aspirational context. Product in setting. Minimal adjustments.",
+    balanced: "Professional lifestyle ad. Context locked.",
+    intense: "Editorial lifestyle. Maximum aspiration. Context LOCKED."
+  },
+  creative: {
+    subtle: "Aspirational lifestyle. Subtle optimization.",
+    balanced: "Creative lifestyle styling. Professional presentation.",
+    intense: "High-end lifestyle ad. Full creative freedom."
+  }
+};
+
+const BANNER_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Horizontal/wide format. Banner compatible. Minimal adjustments.",
+    balanced: "Professional banner. Impactful composition. Format locked.",
+    intense: "Editorial banner. Maximum impact. Format LOCKED."
+  },
+  creative: {
+    subtle: "Dynamic banner. Subtle optimization.",
+    balanced: "Creative banner styling. Professional presentation.",
+    intense: "High-impact banner. Full creative freedom."
+  }
+};
+
+const STORY_VERTICAL_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
+  faithful: {
+    subtle: "Vertical 9:16 format. Mobile-first. Minimal adjustments.",
+    balanced: "Professional vertical. Engaging composition. Format locked.",
+    intense: "Editorial vertical. Maximum engagement. Format LOCKED."
+  },
+  creative: {
+    subtle: "Dynamic vertical. Subtle optimization.",
+    balanced: "Creative vertical styling. Professional presentation.",
+    intense: "High-impact vertical. Full creative freedom."
+  }
+};
+
 /**
  * Get dynamic composition rules based on render mode and intensity
+ * v6.7.0: No more fallback to legacy - all entries MUST have faithful/creative structure
  */
 export function getCompositionRules(
   constraint: FramingConstraint,
   renderMode: 'faithful' | 'creative',
   intensityMode: 'subtle' | 'balanced' | 'intense'
 ): string {
-  // If dynamic structure exists, use it
-  if (constraint[renderMode] && constraint[renderMode][intensityMode]) {
-    return constraint[renderMode][intensityMode];
-  }
-
-  // Fallback to compositionRules if exists
-  if (constraint.compositionRules) {
-    return constraint.compositionRules;
-  }
-
-  // Default fallback
-  return '';
+  // v6.7.0: Direct access - no legacy fallback
+  return constraint[renderMode]?.[intensityMode] || '';
 }
 
 /**
  * Détermine la contrainte de cadrage pour un derivative donné
+ * v6.7.0: ALL entries use standardized ENGLISH templates
  */
 export function getFramingConstraint(derivative: string): FramingConstraint {
   const framingDerivatives: Record<string, FramingConstraint> = {
-    // ========== FULL IMAGE ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // FULL IMAGE - All language variants use FULL_IMAGE_TEMPLATE
+    // ═══════════════════════════════════════════════════════════════════
     'Full Image': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.05,
       scoringBonus: 0.2,
-      faithful: {
-        subtle: "PRESERVE full scene composition exactly. No zoom, no crop. Preserve all elements in frame. Keep original pose and angle strictly.",
-        balanced: "MAINTAIN full scene composition. Minor adjustments allowed for better balance. Preserve original pose and framing.",
-        intense: "MAINTAIN full scene composition with professional adjustments. Preserve framing but allow clothing/hair/makeup improvements. Keep original pose."
-      },
-      creative: {
-        subtle: "Maintain full scene composition. Subtle enhancements only. Preserve original pose and angle. Allow minor refinements.",
-        balanced: "Full scene composition with moderate creative freedom. Allow subtle pose adjustments and angle refinements. Professional polish.",
-        intense: "Full scene composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Significant angle changes ALLOWED. Transform clothing, hairstyle, add staging as per LAW 3. Reimagine the scene dynamically while keeping subject in full frame."
-      }
+      ...FULL_IMAGE_TEMPLATE
     },
-    'Image entière': { // FR - Translated to EN
+    'Image entière': { // FR
       type: 'full-image',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.05,
       scoringBonus: 0.2,
-      faithful: {
-        subtle: "PRESERVE complete composition exactly. No zoom, no crop. Keep original pose and angle strictly.",
-        balanced: "MAINTAIN complete composition. Minor adjustments for balance. Preserve original pose and framing.",
-        intense: "MAINTAIN complete composition with professional adjustments. Preserve framing but allow clothing/hair/makeup improvements. Keep original pose."
-      },
-      creative: {
-        subtle: "Maintain complete composition. Subtle enhancements only. Preserve original pose and angle.",
-        balanced: "Complete composition with moderate creative freedom. Allow subtle pose and angle adjustments. Professional finish.",
-        intense: "Complete composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Significant angle changes ALLOWED. Transform clothing, hairstyle, add staging as per LAW 3. Reimagine the scene dynamically."
-      }
+      ...FULL_IMAGE_TEMPLATE
     },
-    
-    // ========== FACE ONLY ==========
+    'Photo Complète': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.2,
+      ...FULL_IMAGE_TEMPLATE
+    },
+    'Image complète': { // FR
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.2,
+      ...FULL_IMAGE_TEMPLATE
+    },
+
+    // ═══════════════════════════════════════════════════════════════════
+    // FACE - All language variants use FACE_TEMPLATE
+    // ═══════════════════════════════════════════════════════════════════
     'Face': {
       type: 'face-only',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.08,
       scoringBonus: 0.2,
-      faithful: {
-        subtle: "PRESERVE current facial framing. Minimal adjustments to center face if slightly off. RESPECT original crop and avoid changing facial boundaries.",
-        balanced: "Adjust to TIGHT PORTRAIT CROP from chin to forehead. Fill frame with face professionally. Natural adjustments to optimize facial framing while preserving identity.",
-        intense: "CREATE PERFECT TIGHT FACIAL CLOSE-UP. Strong crop adjustments to showcase face from chin to top of head. Professional portrait framing with optimal facial prominence. Preserve ALL facial features authentically."
-      },
-      creative: {
-        subtle: "Gently optimize facial framing. Subtle adjustments to create flattering close-up while maintaining natural look.",
-        balanced: "CREATIVELY FRAME stunning facial portrait. Professional tight crop with flattering angles. Magazine-quality facial close-up with perfect lighting and composition.",
-        intense: "BOLDLY CREATE magazine-cover facial portrait. PERFECT tight crop showcasing face dramatically. Professional editorial-quality close-up with stunning lighting, perfect skin presentation (natural texture preserved), and captivating composition. This is your moment to shine."
-      }
+      ...FACE_TEMPLATE
     },
-    'Visage': { // FR - Translated to EN
+    'Visage': { // FR
       type: 'face-only',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.08,
       scoringBonus: 0.2,
-      faithful: {
-        subtle: "PRESERVE current facial framing. Minimal adjustments to center face if slightly off. RESPECT original crop.",
-        balanced: "Adjust to TIGHT PORTRAIT CROP from chin to forehead. Fill frame with face professionally. Natural adjustments to optimize facial framing.",
-        intense: "CREATE PERFECT FACIAL CLOSE-UP. Strong crop to showcase face from chin to top of head. Professional portrait framing with optimal facial prominence. Preserve ALL facial features authentically."
-      },
-      creative: {
-        subtle: "Gently optimize facial framing. Subtle adjustments to create flattering close-up while maintaining natural look.",
-        balanced: "CREATIVELY FRAME stunning facial portrait. Professional tight crop with flattering angles. Magazine-quality facial close-up with perfect lighting and composition.",
-        intense: "BOLDLY CREATE magazine-cover facial portrait. PERFECT tight crop showcasing face dramatically. Professional editorial-quality close-up with stunning lighting, perfect skin presentation (natural texture preserved), and captivating composition."
-      }
+      ...FACE_TEMPLATE
     },
-    'Rostro': { // ES
+    'Rostro': { // ES - NOW STANDARDIZED
       type: 'face-only',
       mandatoryForAllStrategies: true,
-      compositionRules: 'ENFOQUE solo en el rostro, recorte de retrato ajustado de la barbilla a la frente, llenar el marco con el rostro',
       preservationAdjustment: 0.08,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FACE_TEMPLATE
     },
-    'Gesicht': { // DE
+    'Gesicht': { // DE - NOW STANDARDIZED
       type: 'face-only',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOKUS nur auf Gesicht, enger Porträtausschnitt vom Kinn bis zur Stirn, Rahmen mit Gesicht füllen',
       preservationAdjustment: 0.08,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FACE_TEMPLATE
     },
-    'Rosto': { // PT
+    'Rosto': { // PT - NOW STANDARDIZED
       type: 'face-only',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCO apenas no rosto, recorte de retrato apertado do queixo até a testa, preencher o quadro com o rosto',
       preservationAdjustment: 0.08,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FACE_TEMPLATE
     },
-    'Viso': { // IT
+    'Viso': { // IT - NOW STANDARDIZED
       type: 'face-only',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS solo sul viso, ritaglio ritratto stretto dal mento alla fronte, riempire il fotogramma con il viso',
       preservationAdjustment: 0.08,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FACE_TEMPLATE
     },
-    
-    // ========== UPPER BODY ==========
+
+    // ═══════════════════════════════════════════════════════════════════
+    // UPPER BODY - All language variants use UPPER_BODY_TEMPLATE
+    // ═══════════════════════════════════════════════════════════════════
     'Upper Body': {
       type: 'upper-body',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.05,
       scoringBonus: 0.2,
-      faithful: {
-        subtle: "PRESERVE current upper body framing. Minimal adjustments to ensure head, shoulders, and torso visible if slightly cropped. RESPECT original boundaries.",
-        balanced: "Adjust framing to show FROM WAIST UP clearly. Portrait composition displaying head, shoulders, and full torso naturally. Optimize upper body presentation while preserving authenticity.",
-        intense: "STRONGLY FRAME upper body from waist upward. Ensure complete upper body visibility with professional portrait composition. Bold framing adjustments to showcase head, shoulders, torso optimally while maintaining subject identity."
-      },
-      creative: {
-        subtle: "Gently optimize upper body composition. Subtle creative framing from waist up with natural, flattering presentation.",
-        balanced: "CREATIVELY FRAME professional upper body portrait. From waist up with dynamic composition, confident pose, and magazine-quality presentation. Natural yet elevated.",
-        intense: "BOLDLY CREATE stunning upper body portrait. Professional framing from waist up with DYNAMIC pose, perfect composition, and editorial-quality presentation. If lower torso missing, IMAGINE natural continuation professionally. Confident, powerful upper body shot with impactful presence."
-      }
+      ...UPPER_BODY_TEMPLATE
     },
-    'Haut du corps': { // FR - Translated to EN
+    'Haut du corps': { // FR
       type: 'upper-body',
       mandatoryForAllStrategies: true,
       preservationAdjustment: 0.05,
       scoringBonus: 0.2,
-      faithful: {
-        subtle: "PRESERVE current upper body framing. Minimal adjustments to ensure head, shoulders, and torso visible if slightly cropped. RESPECT original boundaries.",
-        balanced: "Adjust framing to show FROM WAIST UP clearly. Portrait composition displaying head, shoulders, and full torso naturally. Optimize upper body presentation.",
-        intense: "STRONGLY FRAME upper body from waist upward. Ensure complete upper body visibility with professional portrait composition. Bold framing adjustments to showcase head, shoulders, torso optimally."
-      },
-      creative: {
-        subtle: "Gently optimize upper body composition. Subtle creative framing from waist up with natural, flattering presentation.",
-        balanced: "CREATIVELY FRAME professional upper body portrait. From waist up with dynamic composition, confident pose, and magazine-quality presentation. Natural yet elevated.",
-        intense: "BOLDLY CREATE stunning upper body portrait. Professional framing from waist up with DYNAMIC pose, perfect composition, and editorial-quality presentation. If lower torso missing, IMAGINE natural continuation professionally. Confident, powerful upper body shot with impactful presence."
-      }
+      ...UPPER_BODY_TEMPLATE
     },
-    'Parte superior del cuerpo': { // ES
+    'Parte superior del cuerpo': { // ES - NOW STANDARDIZED
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'ENCUADRAR desde la cintura hacia arriba, composición de retrato mostrando cabeza, hombros y torso',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...UPPER_BODY_TEMPLATE
     },
-    'Oberkörper': { // DE
+    'Oberkörper': { // DE - NOW STANDARDIZED
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'RAHMEN von der Taille aufwärts, Porträtkomposition mit Kopf, Schultern und Oberkörper',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...UPPER_BODY_TEMPLATE
     },
-    'Parte superior do corpo': { // PT
+    'Parte superior do corpo': { // PT - NOW STANDARDIZED
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'ENQUADRAR da cintura para cima, composição de retrato mostrando cabeça, ombros e torso',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...UPPER_BODY_TEMPLATE
     },
-    'Parte superiore del corpo': { // IT
+    'Parte superiore del corpo': { // IT - NOW STANDARDIZED
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'INQUADRARE dalla vita in su, composizione ritratto che mostra testa, spalle e torso',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...UPPER_BODY_TEMPLATE
     },
-    
-    // ========== FULL BODY ==========
+
+    // ═══════════════════════════════════════════════════════════════════
+    // FULL BODY - All language variants use FULL_BODY_TEMPLATE
+    // ═══════════════════════════════════════════════════════════════════
     'Full Body': {
       type: 'full-body',
       mandatoryForAllStrategies: true,
       preservationAdjustment: -0.03,
       scoringBonus: 0.3,
-      faithful: {
-        subtle: "PRESERVE existing body framing as much as possible. Make MINIMAL adjustments to show slightly more of subject if cropped. RESPECT original composition and avoid major changes. Work with what exists.",
-        balanced: "Adjust framing to show MORE of the body naturally. If head-to-waist visible, gently extend to show more of legs. WORK WITH existing elements, make natural adjustments to reveal more body within reason.",
-        intense: "EXTEND frame SIGNIFICANTLY to reveal full body from head to feet. If parts are cropped, ADJUST composition strongly to show complete figure. Bold adjustments allowed BUT PRESERVE subject identity, pose authenticity, and anatomical correctness."
-      },
-      creative: {
-        subtle: "Gently expand composition to reveal more body. If only upper body visible, CREATIVELY frame to naturally suggest full body presence with subtle artistic adjustments.",
-        balanced: "CREATIVELY FRAME full-body shot. If lower body missing, IMAGINE natural continuation with realistic proportions. Generate missing body parts naturally and professionally. Confident, natural pose.",
-        intense: "BOLDLY GENERATE complete professional full-body shot. IMAGINE and CREATE missing body parts with PERFECT anatomy and proportions. Dynamic magazine-quality pose (confident, relaxed, or action-oriented based on context). This is CREATIVE INTENSE: you have FULL PERMISSION to professionally imagine what's missing. Result MUST look like a natural professional full-body photoshoot, NOT artificially added."
-      }
+      ...FULL_BODY_TEMPLATE
     },
-    'Corps entier': { // FR - Translated to EN
+    'Corps entier': { // FR
       type: 'full-body',
       mandatoryForAllStrategies: true,
       preservationAdjustment: -0.03,
       scoringBonus: 0.3,
-      faithful: {
-        subtle: "PRESERVE existing body framing as much as possible. MINIMAL adjustments to show slightly more of subject if cropped. RESPECT original composition and avoid major changes.",
-        balanced: "Adjust framing to show MORE of the body naturally. If head-to-waist visible, gently extend to show more of legs. WORK WITH existing elements, natural adjustments.",
-        intense: "EXTEND frame SIGNIFICANTLY to reveal full body from head to feet. If parts cropped, ADJUST composition strongly to show complete figure. Bold adjustments allowed BUT PRESERVE subject identity and anatomical authenticity."
-      },
-      creative: {
-        subtle: "Gently expand composition to reveal more body. If only upper body visible, CREATIVELY FRAME to naturally suggest full body presence with subtle artistic adjustments.",
-        balanced: "CREATIVELY FRAME full-body shot. If lower body missing, IMAGINE natural continuation with realistic proportions. Generate missing body parts naturally and professionally. Confident, natural pose.",
-        intense: "BOLDLY GENERATE complete professional full-body shot. IMAGINE and CREATE missing body parts with PERFECT anatomy and proportions. Dynamic magazine-quality pose (confident, relaxed, or action-oriented based on context). This is CREATIVE INTENSE: you have FULL PERMISSION to professionally imagine what's missing. Result MUST look like a natural professional full-body photoshoot, NOT artificially added."
-      }
+      ...FULL_BODY_TEMPLATE
     },
-    'Cuerpo completo': { // ES
+    'Cuerpo completo': { // ES - NOW STANDARDIZED
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MOSTRAR EL CUERPO COMPLETO de la cabeza a los pies, toma de cuerpo entero, alejar si es necesario para incluir la figura completa',
       preservationAdjustment: -0.03,
-      scoringBonus: 0.3
+      scoringBonus: 0.3,
+      ...FULL_BODY_TEMPLATE
     },
-    'Ganzer Körper': { // DE
+    'Ganzer Körper': { // DE - NOW STANDARDIZED
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'ZEIGEN SIE DEN GANZEN KÖRPER von Kopf bis Fuß, Ganzkörperaufnahme, bei Bedarf herauszoomen, um die vollständige Figur einzuschließen',
       preservationAdjustment: -0.03,
-      scoringBonus: 0.3
+      scoringBonus: 0.3,
+      ...FULL_BODY_TEMPLATE
     },
-    'Corpo inteiro': { // PT
+    'Corpo inteiro': { // PT - NOW STANDARDIZED
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MOSTRAR O CORPO INTEIRO da cabeça aos pés, plano geral, afastar se necessário para incluir a figura completa',
       preservationAdjustment: -0.03,
-      scoringBonus: 0.3
+      scoringBonus: 0.3,
+      ...FULL_BODY_TEMPLATE
     },
-    'Corpo intero': { // IT
+    'Corpo intero': { // IT - NOW STANDARDIZED
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'MOSTRARE IL CORPO INTERO dalla testa ai piedi, ripresa a figura intera, allontanare se necessario per includere la figura completa',
       preservationAdjustment: -0.03,
-      scoringBonus: 0.3
+      scoringBonus: 0.3,
+      ...FULL_BODY_TEMPLATE
     },
 
-    // ========== FULL IMAGE (FR: Photo Complète) ==========
-    'Photo Complète': {
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      preservationAdjustment: 0.08,
-      scoringBonus: 0.2,
-      faithful: {
-        subtle: "PRESERVE complete composition exactly. No cropping. Keep original pose and angle strictly.",
-        balanced: "MAINTAIN complete composition. Preserve original pose and framing with minor adjustments.",
-        intense: "MAINTAIN composition with professional adjustments. Preserve framing, allow visual improvements. Keep original pose."
-      },
-      creative: {
-        subtle: "Maintain complete composition. Subtle enhancements only. Preserve original pose and angle.",
-        balanced: "Complete composition with moderate freedom. Subtle pose adjustments allowed. Professional finish.",
-        intense: "Complete composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Transform as per LAW 3."
-      }
-    },
-    'Image complète': { // FR variant - Translated to EN
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      preservationAdjustment: 0.08,
-      scoringBonus: 0.2,
-      faithful: {
-        subtle: "PRESERVE complete composition exactly. No cropping. Keep original pose and angle strictly.",
-        balanced: "MAINTAIN complete composition. Preserve original pose and framing with minor adjustments.",
-        intense: "MAINTAIN composition with professional adjustments. Preserve framing, allow visual improvements. Keep original pose."
-      },
-      creative: {
-        subtle: "Maintain complete composition. Subtle enhancements only. Preserve original pose and angle.",
-        balanced: "Complete composition with moderate freedom. Subtle pose adjustments allowed. Professional finish.",
-        intense: "Complete composition with FULL CREATIVE FREEDOM. DRAMATIC pose changes AUTHORIZED. Transform as per LAW 3."
-      }
-    },
-
-    // ========== OUTFIT / FASHION ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // OUTFIT / FASHION - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
     'Tenue': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on outfit and clothing, ensure clothing is clearly visible and well-framed',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...OUTFIT_TEMPLATE
     },
     'Outfit': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on outfit and clothing, ensure clothing is clearly visible and well-framed',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...OUTFIT_TEMPLATE
     },
     'Tenue complète': {
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete outfit from top to bottom, frame to see all clothing elements',
       preservationAdjustment: 0.0,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FULL_OUTFIT_TEMPLATE
     },
     'Full Outfit': {
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete outfit from top to bottom, frame to see all clothing elements',
       preservationAdjustment: 0.0,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FULL_OUTFIT_TEMPLATE
     },
     'Complete Look': {
       type: 'full-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete look from top to bottom, frame to see all styling elements',
       preservationAdjustment: 0.0,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FULL_OUTFIT_TEMPLATE
     },
-    'Haut': { // Fashion Upper - FR Translated
+    'Look complet': { // FR
+      type: 'full-body',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.0,
+      scoringBonus: 0.2,
+      ...FULL_OUTFIT_TEMPLATE
+    },
+    'Haut': {
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME upper clothing, focus on top garments (shirt, jacket, etc.), include torso and shoulders',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...UPPER_FASHION_TEMPLATE
     },
-    'Upper': { // Fashion Upper
+    'Upper': {
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME upper clothing, focus on top garments (shirt, jacket, etc.), include torso and shoulders',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...UPPER_FASHION_TEMPLATE
     },
-    'Bas': { // Fashion Lower - FR Translated
+    'Bas': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME lower clothing (pants, skirt, shoes), focus on bottom garments',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...LOWER_FASHION_TEMPLATE
     },
-    'Lower': { // Fashion Lower
+    'Lower': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME lower clothing (pants, skirt, shoes), focus on bottom garments',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...LOWER_FASHION_TEMPLATE
     },
-
-    // ========== MAKEUP / HAIR ==========
-    'Maquillage': { // FR - Translated
-      type: 'face-only',
+    'Flat Lay': {
+      type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'TIGHT FOCUS on face to show makeup details, close portrait framing',
-      preservationAdjustment: 0.08,
-      scoringBonus: 0.25
-    },
-    'Make-up': {
-      type: 'face-only',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'TIGHT FOCUS on face to show makeup details, close portrait framing',
-      preservationAdjustment: 0.08,
-      scoringBonus: 0.25
-    },
-    'Coiffure': { // FR - Translated
-      type: 'face-only',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME to show hairstyle completely, from top of head to shoulders',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FLAT_LAY_TEMPLATE
     },
-    'Hairstyle': {
-      type: 'face-only',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME to show hairstyle completely, from top of head to shoulders',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-
-    // ========== GROUP / COUPLE ==========
-    'Visages uniquement': {
-      type: 'face-only',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS on faces only, tight framing on group/couple faces',
-      preservationAdjustment: 0.08,
-      scoringBonus: 0.2
-    },
-    'Faces Only': {
-      type: 'face-only',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS on faces only, tight framing on group/couple faces',
-      preservationAdjustment: 0.08,
-      scoringBonus: 0.2
-    },
-    'Composition de groupe': {
+    'Accessoires': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE group composition, balance framing for all subjects',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
-    },
-    'Group Composition': {
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE group composition, balance framing for all subjects',
-      preservationAdjustment: 0.03,
-      scoringBonus: 0.15
-    },
-
-    // ========== FOOD ==========
-    'Plat complet': {
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete dish, frame to see entire dish and presentation',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-    'Full Dish': {
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete dish, framing to see entire dish and presentation',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-    'Food Styling': {
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete food styling, frame to see entire presentation and arrangement',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-    'Gros plan': {
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'CADRAGE SERRÉ sur les détails, focus rapproché sur textures et détails appétissants',
-      preservationAdjustment: 0.0,
-      scoringBonus: 0.15
-    },
-    'Close-up': {
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'TIGHT FRAMING on details, close focus on appetizing textures and details',
-      preservationAdjustment: 0.0,
-      scoringBonus: 0.15
-    },
-
-    // ========== PRODUCTS ==========
-    'Produit complet': {
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete product, frame to see entire product clearly',
-      preservationAdjustment: 0.08,
-      scoringBonus: 0.25
-    },
-    'Full Product': {
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete product, frame to see entire product clearly',
-      preservationAdjustment: 0.08,
-      scoringBonus: 0.25
-    },
-    'Emballage': {
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS on product packaging, frame to show packaging clearly',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-    'Packaging': {
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS on product packaging, frame to show packaging clearly',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-
-    // ========== PETS ==========
-    'Portrait d\'animal': {
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on pet as main subject, portrait framing of the animal',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-    'Pet Portrait': {
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on pet as main subject, portrait framing of the animal',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-    'Full Pet': {
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW complete pet, full animal framing',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-    'Propriétaire+Animal': { // FR - Translated
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME to show owner AND pet together, balanced composition of both subjects',
-      preservationAdjustment: 0.03,
-      scoringBonus: 0.15
-    },
-    'Owner+Pet': {
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME to show owner AND pet together, balanced composition of both subjects',
-      preservationAdjustment: 0.03,
-      scoringBonus: 0.15
-    },
-    'Action': { // FR - Translated
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'Dynamic framing to capture movement, leave space for action',
-      preservationAdjustment: 0.0,
-      scoringBonus: 0.1
-    },
-    'Détail de race': { // FR - Translated
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on distinctive breed characteristics, frame to show morphological details',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.15
-    },
-    'Breed Detail': {
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on distinctive breed characteristics, frame to show morphological details',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.15
-    },
-
-    // ========== FASHION ADDITIONAL ==========
-    'Flat Lay': { // FR - Translated
-      type: 'full-image',
-      mandatoryForAllStrategies: true,
-      compositionRules: 'TOP-DOWN flat lay framing, organized flat-lay composition, all elements visible',
-      preservationAdjustment: 0.05,
-      scoringBonus: 0.2
-    },
-    'Accessoires': { // FR - Translated
-      type: 'full-image',
-      mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on accessories (jewelry, bag, etc.), frame to highlight details',
-      preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...ACCESSORIES_TEMPLATE
     },
     'Accessories': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on accessories (jewelry, bag, etc.), frame to highlight details',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...ACCESSORIES_TEMPLATE
     },
-    'Chaussures': { // FR - Translated
+    'Chaussures': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME footwear clearly, show shape and design details',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...FOOTWEAR_TEMPLATE
     },
     'Footwear': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME footwear clearly, show shape and design details',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...FOOTWEAR_TEMPLATE
     },
-    'Amélioration de style': { // FR - Translated
+    'Amélioration de style': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE overall style presentation, professional fashion composition',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.1
+      scoringBonus: 0.1,
+      ...OUTFIT_TEMPLATE
     },
     'Style Enhancement': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE overall style presentation, professional fashion composition',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.1
+      scoringBonus: 0.1,
+      ...OUTFIT_TEMPLATE
     },
 
-    // ========== FOOD ADDITIONAL ==========
-    'Boisson': { // FR - Translated
+    // ═══════════════════════════════════════════════════════════════════
+    // MAKEUP / HAIR - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
+    'Maquillage': {
+      type: 'face-only',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.25,
+      ...MAKEUP_TEMPLATE
+    },
+    'Make-up': {
+      type: 'face-only',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.25,
+      ...MAKEUP_TEMPLATE
+    },
+    'Makeup': {
+      type: 'face-only',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.25,
+      ...MAKEUP_TEMPLATE
+    },
+    'Coiffure': {
+      type: 'face-only',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...HAIRSTYLE_TEMPLATE
+    },
+    'Hairstyle': {
+      type: 'face-only',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...HAIRSTYLE_TEMPLATE
+    },
+
+    // ═══════════════════════════════════════════════════════════════════
+    // GROUP / COUPLE - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
+    'Visages uniquement': {
+      type: 'face-only',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.2,
+      ...GROUP_FACES_TEMPLATE
+    },
+    'Faces Only': {
+      type: 'face-only',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.2,
+      ...GROUP_FACES_TEMPLATE
+    },
+    'Composition de groupe': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME complete drink, show glass/cup and content, appetizing composition',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...GROUP_COMPOSITION_TEMPLATE
+    },
+    'Group Composition': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15,
+      ...GROUP_COMPOSITION_TEMPLATE
+    },
+
+    // ═══════════════════════════════════════════════════════════════════
+    // FOOD - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
+    'Plat complet': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...FULL_DISH_TEMPLATE
+    },
+    'Full Dish': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...FULL_DISH_TEMPLATE
+    },
+    'Food Styling': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...FULL_DISH_TEMPLATE
+    },
+    'Gros plan': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.0,
+      scoringBonus: 0.15,
+      ...FOOD_CLOSEUP_TEMPLATE
+    },
+    'Close-up': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.0,
+      scoringBonus: 0.15,
+      ...FOOD_CLOSEUP_TEMPLATE
+    },
+    'Boisson': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15,
+      ...DRINK_TEMPLATE
     },
     'Drink': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME complete drink, show glass/cup and content, appetizing composition',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...DRINK_TEMPLATE
     },
-    'Dessert': { // FR - Translated
+    'Dessert': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW complete dessert, gourmet framing highlighting texture and presentation',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...FULL_DISH_TEMPLATE
     },
-    'Ingrédients': { // FR - Translated
+    'Ingrédients': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME ingredients clearly, organized composition showing all elements',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...INGREDIENTS_TEMPLATE
     },
     'Ingredients': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FRAME ingredients clearly, organized composition showing all elements',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...INGREDIENTS_TEMPLATE
     },
     'Dressage de table': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW complete table setting, overall composition of set table',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...TABLE_SETTING_TEMPLATE
     },
     'Table Setting': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW complete table setting, overall composition of set table',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...TABLE_SETTING_TEMPLATE
     },
 
-    // ========== PRODUCTS ADDITIONAL ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // PRODUCTS - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
+    'Produit complet': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.25,
+      ...FULL_PRODUCT_TEMPLATE
+    },
+    'Full Product': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.08,
+      scoringBonus: 0.25,
+      ...FULL_PRODUCT_TEMPLATE
+    },
+    'Emballage': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...PACKAGING_TEMPLATE
+    },
+    'Packaging': {
+      type: 'full-image',
+      mandatoryForAllStrategies: true,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...PACKAGING_TEMPLATE
+    },
     'Style de vie/Utilisation': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW product in use context, natural lifestyle composition',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...LIFESTYLE_PRODUCT_TEMPLATE
     },
     'Lifestyle/In-use': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW product in use context, natural lifestyle composition',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...LIFESTYLE_PRODUCT_TEMPLATE
     },
 
-    // ========== NATURE / LANDSCAPE ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // PETS - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
+    'Portrait d\'animal': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...PET_PORTRAIT_TEMPLATE
+    },
+    'Pet Portrait': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...PET_PORTRAIT_TEMPLATE
+    },
+    'Full Pet': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...FULL_PET_TEMPLATE
+    },
+    'Animal complet': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.2,
+      ...FULL_PET_TEMPLATE
+    },
+    'Propriétaire+Animal': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15,
+      ...OWNER_PET_TEMPLATE
+    },
+    'Owner+Pet': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.03,
+      scoringBonus: 0.15,
+      ...OWNER_PET_TEMPLATE
+    },
+    'Action': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.0,
+      scoringBonus: 0.1,
+      ...PET_ACTION_TEMPLATE
+    },
+    'Détail de race': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.15,
+      ...BREED_DETAIL_TEMPLATE
+    },
+    'Breed Detail': {
+      type: 'full-image',
+      mandatoryForAllStrategies: false,
+      preservationAdjustment: 0.05,
+      scoringBonus: 0.15,
+      ...BREED_DETAIL_TEMPLATE
+    },
+
+    // ═══════════════════════════════════════════════════════════════════
+    // NATURE / LANDSCAPE - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
     'Full View': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete landscape scene, wide panoramic view, include all scenic elements and natural environment',
       preservationAdjustment: -0.04,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FULL_VIEW_TEMPLATE
     },
-    'Vue complète': { // FR
+    'Vue complète': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete landscape scene, wide panoramic view, include all scenic elements and natural environment',
       preservationAdjustment: -0.04,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...FULL_VIEW_TEMPLATE
     },
     'Landmark': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS on landmark as main subject, ensure monument/landmark is prominent and well-framed in composition',
       preservationAdjustment: 0.04,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...LANDMARK_TEMPLATE
     },
-    'Monument': { // FR
+    'Monument': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FOCUS on landmark as main subject, ensure monument/landmark is prominent and well-framed in composition',
       preservationAdjustment: 0.04,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...LANDMARK_TEMPLATE
     },
     'Scenic Detail': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CLOSE FOCUS on scenic detail (flower, rock formation, water detail, natural texture), macro/detail framing',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...SCENIC_DETAIL_TEMPLATE
     },
-    'Détail pittoresque': { // FR
+    'Détail pittoresque': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS RAPPROCHÉ sur détail pittoresque (fleur, formation rocheuse, détail eau, texture naturelle), cadrage macro/détail',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...SCENIC_DETAIL_TEMPLATE
     },
     'Golden Hour': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE for golden hour lighting, frame to maximize warm light impact and atmospheric quality',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...GOLDEN_HOUR_TEMPLATE
     },
-    'Heure dorée': { // FR
+    'Heure dorée': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE for golden hour lighting, frame to maximize warm light impact and atmospheric quality',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...GOLDEN_HOUR_TEMPLATE
     },
 
-    // ========== ARCHITECTURE ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // ARCHITECTURE - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
     'Exterior': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete building exterior, architectural lines and structure clearly visible, full facade framing',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...EXTERIOR_TEMPLATE
     },
-    'Extérieur': { // FR
+    'Extérieur': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW complete building exterior, architectural lines and structure clearly visible, full facade framing',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...EXTERIOR_TEMPLATE
     },
     'Interior Room': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME complete interior space, show room layout and design elements, capture spatial sense',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...INTERIOR_TEMPLATE
     },
-    'Intérieur': { // FR
+    'Intérieur': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME complete interior space, show room layout and design elements, capture spatial sense',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...INTERIOR_TEMPLATE
     },
     'Architectural Detail': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on architectural detail (ornament, texture, design element, material), tight detail framing',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...ARCHITECTURAL_DETAIL_TEMPLATE
     },
-    'Détail architectural': { // FR
+    'Détail architectural': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on architectural detail (ornament, texture, design element, material), tight detail framing',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...ARCHITECTURAL_DETAIL_TEMPLATE
     },
     'Staging': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE staging and presentation, professional real estate/interior design framing, show space at its best',
       preservationAdjustment: -0.02,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...STAGING_TEMPLATE
     },
-    'Mise en scène': { // FR
+    'Mise en scène': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE staging and presentation, professional real estate/interior design framing, show the space at its best',
       preservationAdjustment: -0.02,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...STAGING_TEMPLATE
     },
 
-    // ========== EVENTS ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // EVENTS - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
     'Group Shot': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME complete group, all people visible and well-positioned, balanced group composition',
       preservationAdjustment: 0.06,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...GROUP_SHOT_TEMPLATE
     },
-    'Photo de groupe': { // FR
+    'Photo de groupe': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME complete group, all people visible and well-positioned, balanced group composition',
       preservationAdjustment: 0.06,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...GROUP_SHOT_TEMPLATE
     },
     'Couple Highlight': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'HIGHLIGHT couple as focal point, romantic/celebratory composition, both subjects prominently featured',
       preservationAdjustment: 0.07,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...COUPLE_HIGHLIGHT_TEMPLATE
     },
-    'Mise en valeur du couple': { // FR
+    'Mise en valeur du couple': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'HIGHLIGHT couple as focal point, romantic/celebratory composition, both subjects prominently featured',
       preservationAdjustment: 0.07,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...COUPLE_HIGHLIGHT_TEMPLATE
     },
     'Speaker': {
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME speaker from waist up or closer, ensure face and gestures visible, professional presentation framing',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...SPEAKER_TEMPLATE
     },
-    'Orateur': { // FR
+    'Orateur': {
       type: 'upper-body',
       mandatoryForAllStrategies: true,
-      compositionRules: 'FRAME speaker from waist up or closer, ensure face and gestures visible, professional presentation framing',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...SPEAKER_TEMPLATE
     },
     'Candids': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CAPTURE natural candid moment, preserve spontaneous composition, authentic event framing',
       preservationAdjustment: 0.04,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...CANDIDS_TEMPLATE
     },
-    'Spontanés': { // FR
+    'Spontanés': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'CAPTURE natural candid moment, preserve spontaneous composition, authentic event framing',
       preservationAdjustment: 0.04,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...CANDIDS_TEMPLATE
     },
 
-    // ========== SPORTS / FITNESS ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // SPORTS / FITNESS - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
     'Action Shot': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CAPTURE dynamic action, frame to show movement and energy, include relevant equipment/context',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...ACTION_SHOT_TEMPLATE
     },
-    'Photo d\'action': { // FR
+    'Photo d\'action': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'CAPTURE dynamic action, frame to show movement and energy, include relevant equipment/context',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...ACTION_SHOT_TEMPLATE
     },
     'Pose/Form': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW athletic pose/form clearly, frame to display technique and body positioning, instructional clarity',
       preservationAdjustment: 0.04,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...POSE_FORM_TEMPLATE
     },
-    'Pose/Forme': { // FR
+    'Pose/Forme': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOW athletic pose/form clearly, frame to display technique and body positioning, instructional clarity',
       preservationAdjustment: 0.04,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...POSE_FORM_TEMPLATE
     },
     'Equipment': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on equipment/gear, show item clearly and completely, product-style framing for sports equipment',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...EQUIPMENT_TEMPLATE
     },
-    'Équipement': { // FR
+    'Équipement': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on equipment/gear, show item clearly and completely, product-style framing for sports equipment',
       preservationAdjustment: 0.05,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...EQUIPMENT_TEMPLATE
     },
     'Progress': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'DOCUMENT progress/transformation, consistent framing for comparison, before/after style composition',
       preservationAdjustment: 0.06,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...PROGRESS_TEMPLATE
     },
-    'Progrès': { // FR
+    'Progrès': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'DOCUMENT progress/transformation, consistent framing for comparison, before/after style composition',
       preservationAdjustment: 0.06,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...PROGRESS_TEMPLATE
     },
 
-    // ========== CREATIVE ART ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // CREATIVE ART - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
     'Full Scene': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW complete artistic scene, full creative vision, maximize creative freedom in composition',
       preservationAdjustment: -0.05,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...FULL_SCENE_TEMPLATE
     },
-    'Scène complète': { // FR
+    'Scène complète': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW complete artistic scene, full creative vision, maximize creative freedom in composition',
       preservationAdjustment: -0.05,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...FULL_SCENE_TEMPLATE
     },
     'Detail': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on artistic detail (brush strokes, texture, technique), macro/close framing on craftsmanship',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...ART_DETAIL_TEMPLATE
     },
-    'Détail': { // FR
+    'Détail': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'FOCUS on artistic detail (brush strokes, texture, technique), macro/close framing on craftsmanship',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...ART_DETAIL_TEMPLATE
     },
     'Medium-specific': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE for specific artistic medium (painting, sculpture, digital art), frame to highlight medium characteristics',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...MEDIUM_SPECIFIC_TEMPLATE
     },
-    'Spécifique au médium': { // FR
+    'Spécifique au médium': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'OPTIMIZE for specific artistic medium (painting, sculpture, digital art), frame to highlight medium characteristics',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...MEDIUM_SPECIFIC_TEMPLATE
     },
     'Texture': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'EMPHASIZE texture and surface quality, frame to showcase tactile/material qualities of artwork',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...ART_TEXTURE_TEMPLATE
     },
-    'Texture artistique': { // FR
+    'Texture artistique': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'EMPHASIZE texture and surface quality, frame to showcase tactile/material qualities of artwork',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.15
+      scoringBonus: 0.15,
+      ...ART_TEXTURE_TEMPLATE
     },
 
-    // ========== ADS / MARKETING ==========
+    // ═══════════════════════════════════════════════════════════════════
+    // ADS / MARKETING - v6.7.0 STANDARDIZED
+    // ═══════════════════════════════════════════════════════════════════
     'Product Ad': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOWCASE product prominently for advertising, commercial-quality composition, eye-catching product framing',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...PRODUCT_AD_TEMPLATE
     },
-    'Publicité produit': { // FR
+    'Publicité produit': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'SHOWCASE product prominently for advertising, commercial-quality composition, eye-catching product framing',
       preservationAdjustment: 0.03,
-      scoringBonus: 0.25
+      scoringBonus: 0.25,
+      ...PRODUCT_AD_TEMPLATE
     },
     'Lifestyle': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW lifestyle context, aspirational scene composition, product/subject in authentic lifestyle setting',
       preservationAdjustment: -0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...LIFESTYLE_AD_TEMPLATE
     },
-    'Style de vie': { // FR
+    'Style de vie': {
       type: 'full-image',
       mandatoryForAllStrategies: false,
-      compositionRules: 'SHOW lifestyle context, aspirational scene composition, product/subject in authentic lifestyle setting',
       preservationAdjustment: -0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...LIFESTYLE_AD_TEMPLATE
     },
     'Banner': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'OPTIMIZE for banner format, horizontal/wide composition, impactful visual for advertising banner',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...BANNER_TEMPLATE
     },
-    'Bannière': { // FR
+    'Bannière': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'OPTIMIZE for banner format, horizontal/wide composition, impactful visual for advertising banner',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...BANNER_TEMPLATE
     },
     'Story/Vertical': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'OPTIMIZE for vertical story format (9:16), mobile-first composition, engaging vertical framing',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...STORY_VERTICAL_TEMPLATE
     },
-    'Story/Vertical FR': { // FR duplicate
+    'Story/Vertical FR': {
       type: 'full-image',
       mandatoryForAllStrategies: true,
-      compositionRules: 'OPTIMIZE for vertical story format (9:16), mobile-first composition, engaging vertical framing',
       preservationAdjustment: 0.02,
-      scoringBonus: 0.2
+      scoringBonus: 0.2,
+      ...STORY_VERTICAL_TEMPLATE
     }
   };
 
-  return framingDerivatives[derivative] || {
+  // v6.7.0: Default fallback with empty faithful/creative structure (no legacy compositionRules)
+  const DEFAULT_CONSTRAINT: FramingConstraint = {
     type: 'none',
     mandatoryForAllStrategies: false,
-    compositionRules: '',
     preservationAdjustment: 0,
-    scoringBonus: 0
+    scoringBonus: 0,
+    faithful: {
+      subtle: "Minimal adjustments. Original composition locked.",
+      balanced: "Professional enhancement. Composition locked.",
+      intense: "Maximum polish. All original elements LOCKED."
+    },
+    creative: {
+      subtle: "Subtle creative optimization.",
+      balanced: "Creative enhancement. Professional presentation.",
+      intense: "Full creative freedom."
+    }
   };
+
+  return framingDerivatives[derivative] || DEFAULT_CONSTRAINT;
 }

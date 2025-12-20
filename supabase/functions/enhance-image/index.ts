@@ -5,8 +5,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, type SignatureBlendResult, type BlendGuardConditions } from "../_shared/promptGenerator.ts";
-import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
+import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, type SignatureBlendResult, type BlendGuardConditions } from "../_shared/promptGenerator.ts";
+import { getModeIntensityConfig, modulateStrengthByQuality } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
@@ -806,16 +806,22 @@ serve(async (req) => {
               const skinToneNote = analysisData?.detected_skin_tone ? ` (preserve ${analysisData.detected_skin_tone} skin tone)` : '';
 
               const renderingModeModifiers: { [key: string]: string } = {
-                'faithful': `🛡️ RENDERING STYLE (FAITHFUL MODE):
-- PRESERVE the original character and feel - subject identity is SACRED
-- Conservative enhancements that respect the source
-- Maintain authentic atmosphere and composition
-- Natural, realistic improvements only
-- Work WITH the original lighting, colors, and mood
-- Better to under-enhance than over-process
-- Technical corrections: exposure, white balance, sharpness, noise
-- Priority: Identity Preservation (50%), Technical (30%), Aesthetic (15%), Theme (5%)
-MANTRA: "Respect the source. Enhance what exists. Preserve identity above all."`,
+                'faithful': `🛡️ RENDERING STYLE (FAITHFUL MODE - v6.8.0):
+PHILOSOPHY: "THE BEST VERSION OF THIS SHOT" - Faithful to the SUBJECT, not to bad lighting.
+
+🔒 IDENTITY LOCKS (SACRED):
+- LOCK facial bone structure (zygomatic, mandibular, interpupillary)
+- LOCK clothing hue and luminance
+- LOCK pose and composition
+
+🔓 OPTIMIZATION AUTHORIZED:
+- AMPLIFY existing key light direction (semantic relighting)
+- Apply Zone System color grading (RGB shifts per luminance zone)
+- Enhance micro-contrast for magazine-quality skin
+- Technical excellence: exposure, white balance, sharpness, noise
+- Priority: Identity (50%), Technical (30%), Aesthetic (15%), Theme (5%)
+
+MANTRA: "LOCK the identity. OPTIMIZE the physics. Deliver WOW."`,
 
                 'creative': `🎨 RENDERING STYLE (CREATIVE MODE):
 
@@ -1209,7 +1215,27 @@ Think: Color calibration target, passport photo accuracy.
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
-                // 🔆 FUSION ARCHITECTURE v5.1 (v6.6.1 - ZONE SYSTEM Colorimetry):
+                // ═══════════════════════════════════════════════════════════════════
+                // 🔒 v6.7.0 INTELLIGENT LOCKS - Injected BEFORE prompt generation
+                // These locks prevent high-strength transformations from hallucinating
+                // ═══════════════════════════════════════════════════════════════════
+                const CLOTHING_LOCK = `CLOTHING LOCK: Strictly preserve original clothing HUE and LUMINANCE values. Do not interpret shadow fall-off as fabric color change. Black stays Black. White stays White. Do not add, remove, or change any clothing item.`;
+
+                const OSTEOLOGICAL_LOCK = `STRUCTURE LOCK: Lock Zygomatic arch (cheekbone width), Mandibular angle (jawline shape), and Interpupillary distance (eye spacing). Touch TEXTURE only, NEVER bone structure. Face proportions are SACRED.`;
+
+                // ═══════════════════════════════════════════════════════════════════
+                // 🧠 v6.7.0 SELF-CORRECTION LAYER - Artistic Direction Mindset
+                // Forces AI to think "magazine cover lighting" rather than "correction"
+                // This shifts from defensive preservation to creative direction
+                // ═══════════════════════════════════════════════════════════════════
+                const SELF_CORRECTION_LAYER = `ARTISTIC DIRECTION: Before executing, ask yourself: "If I were to relight this photo for a magazine cover while STRICTLY keeping the subject's face structure and clothing colors unchanged, what specific lighting adjustments would I apply?" Then execute ONLY those lighting adjustments.`;
+
+                // Combine locks for injection
+                const STRUCTURE_LOCKS = isFaithfulMode
+                  ? `${CLOTHING_LOCK}\n${OSTEOLOGICAL_LOCK}\n${SELF_CORRECTION_LAYER}\n`
+                  : ''; // Creative mode has more freedom but still respects clothing
+
+                // 🔆 FUSION ARCHITECTURE v5.1 (v6.7.0 - ZONE SYSTEM + LOCKS):
                 // ═══════════════════════════════════════════════════════════════════
                 // FAITHFUL MODE = PRO RETOUCHING (signatureBlend)
                 //   1. ZONE SYSTEM PREFIX FIRST (Mathematical RGB shifts = NO hallucinations)
@@ -1226,10 +1252,12 @@ Think: Color calibration target, passport photo accuracy.
                 // ═══════════════════════════════════════════════════════════════════
 
                 if (isFaithfulMode) {
-                  // FAITHFUL: PRO RETOUCHING with signatureBlend
-                  variantPrompt = `${zoneSystemPrefix}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
+                  // FAITHFUL: PRO RETOUCHING with signatureBlend + LOCKS
+                  // v6.7.0: STRUCTURE_LOCKS injected FIRST to prevent hallucinations at high strength
+                  variantPrompt = `${STRUCTURE_LOCKS}${zoneSystemPrefix}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
                   console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL MODE: PRO RETOUCHING prompt (${variantPrompt.length} chars)`);
-                  console.log(`[Variant ${variantIndex}] ✅ Applied: zoneSystemPrefix + coherentPrompt + signatureBlend (philosophy + technicalDirectives)`);
+                  console.log(`[Variant ${variantIndex}] 🔒 v6.7.0: STRUCTURE_LOCKS injected (CLOTHING + OSTEOLOGICAL)`);
+                  console.log(`[Variant ${variantIndex}] ✅ Applied: LOCKS + zoneSystemPrefix + coherentPrompt + signatureBlend`);
                 } else {
                   // CREATIVE: Gemini freedom + contextualDerivatives (added later)
                   // NO signatureBlend - it was designed exclusively for Faithful mode
@@ -1276,12 +1304,19 @@ Think: Color calibration target, passport photo accuracy.
                   detected_age_group: analysisData?.detected_age_group
                 });
 
-                // 🎨 FALLBACK FUSION v4.2 (v6.4.10 - Mode-Specific):
-                // FAITHFUL: colorimetryPrefix + signatureBlend.philosophy
+                // 🎨 FALLBACK FUSION v4.2 (v6.7.0 - Mode-Specific + LOCKS):
+                // FAITHFUL: LOCKS + colorimetryPrefix + signatureBlend.philosophy
                 // CREATIVE: basePrompt only (no signatureBlend - designed for Faithful)
+
+                // v6.7.0: Define LOCKS + SELF-CORRECTION for fallback path too
+                const FALLBACK_CLOTHING_LOCK = `CLOTHING LOCK: Strictly preserve original clothing HUE and LUMINANCE values. Black stays Black. White stays White.`;
+                const FALLBACK_OSTEOLOGICAL_LOCK = `STRUCTURE LOCK: Lock Zygomatic arch, Mandibular angle, Interpupillary distance. Touch TEXTURE only, NEVER bone structure.`;
+                const FALLBACK_SELF_CORRECTION = `ARTISTIC DIRECTION: Before executing, ask yourself: "If I were to relight this photo for a magazine cover while STRICTLY keeping the subject's face structure and clothing colors unchanged, what specific lighting adjustments would I apply?" Then execute ONLY those lighting adjustments.`;
+                const FALLBACK_LOCKS = isFaithfulMode ? `${FALLBACK_CLOTHING_LOCK}\n${FALLBACK_OSTEOLOGICAL_LOCK}\n${FALLBACK_SELF_CORRECTION}\n` : '';
+
                 if (isFaithfulMode) {
-                  variantPrompt = `${colorimetryPrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL: PRO RETOUCHING mode`);
+                  variantPrompt = `${FALLBACK_LOCKS}${colorimetryPrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL: PRO RETOUCHING mode + LOCKS`);
                 } else {
                   variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
                   console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE: Contextual transformation mode`);
@@ -1422,6 +1457,32 @@ Think: Color calibration target, passport photo accuracy.
                 console.log(`[Variant ${variantIndex}] 📍 Image context: ${imageContext.background} / ${imageContext.environment} / ${imageContext.lighting}`);
               } else {
                 console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: No contextual enrichment needed (no framing/derivative)`);
+              }
+
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🎨 PHASE 4.2: BACKGROUND COLOR GRADING - v6.8.0
+              // ═══════════════════════════════════════════════════════════════════════════
+              // When background blur (Atmospheric Isolation) is active in Creative mode,
+              // apply complementary color grading to harmonize with subject's skin tone.
+              // A blurred "grey" background is still ugly - a blurred "Teal" becomes an asset.
+              // ═══════════════════════════════════════════════════════════════════════════
+              const isCreativeWithBackgroundTransform = currentRenderMode === 'creative' &&
+                (contextualEnrichment.includes('background') ||
+                 contextualEnrichment.includes('Background') ||
+                 contextualEnrichment.includes('BACKGROUND'));
+
+              if (isCreativeWithBackgroundTransform) {
+                const skinToneForGrading = analysisData?.detected_skin_tone;
+                const backgroundColorGrading = buildBackgroundColorGrading(skinToneForGrading, true);
+
+                if (backgroundColorGrading) {
+                  variantPrompt += `\n\n${backgroundColorGrading}`;
+                  console.log(`[Variant ${variantIndex}] 🎨 PHASE 4.2: Background Color Grading applied for skin: ${skinToneForGrading || 'unknown'}`);
+                } else {
+                  console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4.2: Background Color Grading skipped (no skin tone detected)`);
+                }
+              } else {
+                console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4.2: Background Color Grading skipped (no background transform in Creative mode)`);
               }
 
               // 🔧 PHASE 4.5: LOGIC CORRECTIONS & CONFLICT RESOLUTION
@@ -1653,6 +1714,42 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
               }
 
               // ═══════════════════════════════════════════════════════════════════════════
+              // 📊 DYNAMIC STRENGTH MODULATOR v6.8.0 - Quality-Based Adjustment
+              // ═══════════════════════════════════════════════════════════════════════════
+              // Philosophy: Strength should be modulated by Initial Quality.
+              // - Low quality (blurry, noisy) → HIGHER strength + strict LOCKS
+              // - Standard quality → Current values
+              // - High quality (HD, clean) → LOWER strength (don't destroy pro grain)
+              // ═══════════════════════════════════════════════════════════════════════════
+              const technicalQualityScore = analysisData?.technical_quality;
+              const currentRenderModeForStrength: 'faithful' | 'creative' = isFaithfulMode ? 'faithful' : 'creative';
+
+              const dynamicStrengthResult = modulateStrengthByQuality(
+                strengthMultiplier,
+                technicalQualityScore,
+                currentRenderModeForStrength
+              );
+
+              // Apply dynamic modulation
+              const preModulationStrength = strengthMultiplier;
+              strengthMultiplier = dynamicStrengthResult.adjustedStrength;
+
+              console.log(`[Variant ${variantIndex}] 📊 DYNAMIC STRENGTH: ${preModulationStrength.toFixed(3)} → ${strengthMultiplier.toFixed(3)}`);
+              console.log(`[Variant ${variantIndex}] 📊 Quality tier: ${dynamicStrengthResult.qualityTier} | Force LOCKS: ${dynamicStrengthResult.forceLocks}`);
+              console.log(`[Variant ${variantIndex}] 📊 Explanation: ${dynamicStrengthResult.explanation}`);
+
+              // v6.8.0: If force LOCKS is triggered (low quality source), inject additional LOCKS
+              let dynamicLockInjection = '';
+              if (dynamicStrengthResult.forceLocks && isFaithfulMode) {
+                dynamicLockInjection = `\n⚠️ LOW QUALITY SOURCE DETECTED - FORCE LOCKS ACTIVE:
+• LOCK ALL facial bone structure with PIXEL PRECISION
+• LOCK clothing colors and patterns EXACTLY
+• HIGH reconstruction strength active - prevent ANY hallucination
+• If unclear detail → PRESERVE blur rather than invent detail\n`;
+                console.log(`[Variant ${variantIndex}] 🔒 FORCE LOCKS INJECTED due to low quality source`);
+              }
+
+              // ═══════════════════════════════════════════════════════════════════════════
               // 🔬 BLUR BOOST v1.0 - Automatic strength increase for blurry images
               // ═══════════════════════════════════════════════════════════════════════════
               // Problem: Blurry images need MORE latitude to reconstruct details
@@ -1780,12 +1877,21 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                   zoomNegativePrompts: zoomNegativePrompts
                 };
 
+                // v6.8.0: Inject dynamic LOCKS if force LOCKS is active (low quality source)
+                const finalPrompt = dynamicLockInjection
+                  ? `${dynamicLockInjection}\n${variantPrompt}`
+                  : variantPrompt;
+
+                if (dynamicLockInjection) {
+                  console.log(`[Variant ${variantIndex}] 🔒 Final prompt includes FORCE LOCKS injection`);
+                }
+
                 if (bananaModel === 'banana-pro') {
                   console.log(`[Variant ${variantIndex}] 🍌🍌 Using Banana Pro (Google AI Studio)`);
-                  generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, imageDataUrl, generationOptions);
+                  generatedImageUrl = await callNanoBananaProGeneration(finalPrompt, imageDataUrl, generationOptions);
                 } else {
                   console.log(`[Variant ${variantIndex}] 🍌 Using Banana Standard (Replicate)`);
-                  generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageDataUrl, generationOptions);
+                  generatedImageUrl = await callNanoBananaImageGeneration(finalPrompt, imageDataUrl, generationOptions);
                 }
               } finally {
                 // 💓 Always clear heartbeat interval

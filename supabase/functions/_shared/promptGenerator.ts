@@ -1982,12 +1982,89 @@ ${corrections.map(c => `• ${c}`).join('\n')}
  * Adapts physics instructions based on detected lighting conditions.
  * This data was previously captured but never used - now it adapts the physics.
  */
-export function buildLightingAdaptation(lightingConditions?: string): string | null {
-  if (!lightingConditions || lightingConditions === 'well_lit') {
-    return null; // No adaptation needed for well-lit images
+/**
+ * 🔦 SEMANTIC RELIGHTING - v6.8.0
+ * Extracts light direction from lighting_conditions string
+ * A real retoucher analyzes the EXISTING light direction and amplifies it,
+ * instead of applying generic softbox that flattens natural volume.
+ *
+ * @param lightingConditions - The raw lighting conditions string from Gemini
+ * @returns Light direction keyword or null if not detected
+ */
+export function extractLightDirection(lightingConditions?: string): string | null {
+  if (!lightingConditions) return null;
+
+  const lc = lightingConditions.toLowerCase();
+
+  // Direction keywords (order matters - check more specific first)
+  if (lc.includes('left side') || lc.includes('from left') || lc.includes('left-side')) {
+    return 'left';
+  }
+  if (lc.includes('right side') || lc.includes('from right') || lc.includes('right-side')) {
+    return 'right';
+  }
+  if (lc.includes('top') || lc.includes('overhead') || lc.includes('above')) {
+    return 'top';
+  }
+  if (lc.includes('front') || lc.includes('frontal') || lc.includes('head-on')) {
+    return 'front';
+  }
+  if (lc.includes('back') || lc.includes('behind') || lc.includes('rear')) {
+    return 'back';
+  }
+  if (lc.includes('side') || lc.includes('lateral')) {
+    return 'side'; // Generic side (45°)
+  }
+  if (lc.includes('window') || lc.includes('natural')) {
+    return 'window'; // Natural window light (typically side)
   }
 
+  return null; // No direction detected
+}
+
+/**
+ * 🎬 SEMANTIC RELIGHTING DIRECTIVE - v6.8.0
+ * Generates a relighting instruction based on detected light direction.
+ * Philosophy: AMPLIFY existing key light, don't replace it.
+ *
+ * @param direction - Detected light direction (left, right, top, etc.)
+ * @returns Relighting instruction string
+ */
+export function buildSemanticRelightingDirective(direction: string | null): string {
+  if (!direction) {
+    // FALLBACK: No direction detected → Apply beauty standard 45° key light
+    return `SEMANTIC RELIGHTING: No clear key light detected. Apply sculptural 45° Rembrandt lighting (key light from upper-left, fill from front-right). Create subtle catchlights in eyes.`;
+  }
+
+  const directionInstructions: Record<string, string> = {
+    'left': `SEMANTIC RELIGHTING: Key light detected from LEFT. AMPLIFY left-side illumination. Add subtle fill on right (3:1 ratio). Enhance shadow gradient for sculptural depth. Do NOT flatten with frontal light.`,
+    'right': `SEMANTIC RELIGHTING: Key light detected from RIGHT. AMPLIFY right-side illumination. Add subtle fill on left (3:1 ratio). Enhance shadow gradient for sculptural depth. Do NOT flatten with frontal light.`,
+    'top': `SEMANTIC RELIGHTING: Overhead light detected. AMPLIFY top-down illumination. Fill eye sockets gently (avoid raccoon eyes). Enhance hair highlights. Maintain dramatic top-lit atmosphere.`,
+    'front': `SEMANTIC RELIGHTING: Frontal light detected. Add subtle side gradients for depth (avoid flat passport-photo look). Create soft shadows under chin and nose for dimension.`,
+    'back': `SEMANTIC RELIGHTING: Backlight detected. PRESERVE rim light on hair/shoulders. Add strong fill from front (2:1 ratio). Recover subject detail without killing the atmospheric backlight effect.`,
+    'side': `SEMANTIC RELIGHTING: Side lighting detected. AMPLIFY the existing gradient. Enhance Rembrandt triangle if present. Maintain dramatic chiaroscuro effect.`,
+    'window': `SEMANTIC RELIGHTING: Natural window light detected. AMPLIFY the soft directional quality. Enhance the natural gradient. Add subtle fill on shadow side. Preserve the organic, non-studio feel.`,
+  };
+
+  return directionInstructions[direction] || directionInstructions['side'];
+}
+
+export function buildLightingAdaptation(lightingConditions?: string): string | null {
+  if (!lightingConditions || lightingConditions === 'well_lit') {
+    // v6.8.0: Even well-lit images get semantic relighting for enhancement
+    const direction = extractLightDirection(lightingConditions);
+    if (direction) {
+      return buildSemanticRelightingDirective(direction);
+    }
+    return null; // Truly no adaptation needed
+  }
+
+  // v6.8.0: Extract light direction FIRST for semantic relighting
+  const lightDirection = extractLightDirection(lightingConditions);
+  const semanticRelighting = buildSemanticRelightingDirective(lightDirection);
+
   let adaptation = '💡 LIGHTING ADAPTATION (Scene-Specific Physics):\n';
+  adaptation += semanticRelighting + '\n\n';
 
   switch (lightingConditions) {
     case 'backlit':
@@ -2032,6 +2109,117 @@ export function buildLightingAdaptation(lightingConditions?: string): string | n
 
   console.log(`[buildLightingAdaptation] 💡 Applied lighting adaptation for: ${lightingConditions}`);
   return adaptation;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎨 BACKGROUND COLOR GRADING - v6.8.0
+// ═══════════════════════════════════════════════════════════════════════════
+// Philosophy: When background blur (Atmospheric Isolation) is active,
+// the blurred background should be COLOR HARMONIZED with the subject's skin.
+// A blurred "grey/dirty" background is still ugly - a blurred "Teal/Cinema"
+// background becomes an asset.
+//
+// COLOR THEORY:
+// - Warm skin (Orange/Yellow) → Teal/Blue background (Split-Complementary)
+// - Cool skin (Pink/Rose) → Green/Cyan background (Complementary)
+// - Neutral skin → Subtle blue/grey with warmth (Analogous)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 🎨 GET COMPLEMENTARY BACKGROUND COLOR
+ * Determines the optimal background color to harmonize with skin tone.
+ *
+ * @param skinTone - Detected skin tone from Gemini analysis
+ * @returns Background color grading instruction
+ */
+export function getComplementaryBackgroundColor(skinTone?: string): string | null {
+  if (!skinTone) return null;
+
+  const st = skinTone.toLowerCase();
+
+  // WARM SKIN TONES → TEAL/BLUE BACKGROUND (Split-Complementary)
+  if (st.includes('warm') || st.includes('olive') || st.includes('golden') ||
+      st.includes('tan') || st.includes('caramel') || st.includes('bronze') ||
+      st.includes('honey') || st.includes('amber')) {
+    return 'teal-blue'; // RGB shift toward cyan/teal
+  }
+
+  // COOL SKIN TONES → GREEN/CYAN BACKGROUND (Complementary)
+  if (st.includes('cool') || st.includes('pink') || st.includes('rose') ||
+      st.includes('fair') || st.includes('porcelain') || st.includes('ivory')) {
+    return 'green-cyan'; // RGB shift toward sage green/cyan
+  }
+
+  // DEEP/RICH SKIN TONES → WARM BROWN/EARTH BACKGROUND (Analogous)
+  if (st.includes('deep') || st.includes('dark') || st.includes('ebony') ||
+      st.includes('espresso') || st.includes('mahogany') || st.includes('chestnut')) {
+    return 'warm-earth'; // RGB shift toward warm brown/terracotta
+  }
+
+  // NEUTRAL → SUBTLE GREY-BLUE (Universal flattering)
+  return 'neutral-blue';
+}
+
+/**
+ * 🎨 BUILD BACKGROUND COLOR GRADING DIRECTIVE - v6.8.0
+ * Generates a color grading instruction for the blurred background.
+ *
+ * @param skinTone - Detected skin tone
+ * @param hasAtmosphericIsolation - Whether background blur is active
+ * @returns Color grading instruction or null
+ */
+export function buildBackgroundColorGrading(
+  skinTone?: string,
+  hasAtmosphericIsolation: boolean = true
+): string | null {
+  if (!hasAtmosphericIsolation) {
+    return null; // No grading needed if background is not blurred
+  }
+
+  const colorScheme = getComplementaryBackgroundColor(skinTone);
+
+  if (!colorScheme) {
+    return null;
+  }
+
+  const gradingInstructions: Record<string, string> = {
+    'teal-blue': `🎨 BACKGROUND COLOR GRADING (Atmospheric Isolation Active):
+Skin detected: WARM TONES → Apply TEAL/BLUE shift to blurred background.
+• Shift background hue toward teal (RGB: -10R, +5G, +15B per zone)
+• Desaturate background slightly (70-80% of original saturation)
+• Maintain luminance balance with subject
+• Creates cinematic Orange & Teal look (Hollywood color science)
+• DO NOT affect subject skin colors - background ONLY`,
+
+    'green-cyan': `🎨 BACKGROUND COLOR GRADING (Atmospheric Isolation Active):
+Skin detected: COOL TONES → Apply GREEN/CYAN shift to blurred background.
+• Shift background hue toward sage green (RGB: -5R, +10G, +8B per zone)
+• Add subtle cyan undertone for depth
+• Maintains complementary harmony with pink/rose undertones
+• Creates fresh, elegant atmosphere
+• DO NOT affect subject skin colors - background ONLY`,
+
+    'warm-earth': `🎨 BACKGROUND COLOR GRADING (Atmospheric Isolation Active):
+Skin detected: DEEP RICH TONES → Apply WARM EARTH shift to blurred background.
+• Shift background toward warm brown/terracotta (RGB: +8R, +3G, -5B per zone)
+• Enhance golden/amber undertones in background
+• Creates rich, luxurious atmosphere that enhances deep skin tones
+• Analogous color harmony for cohesive warmth
+• DO NOT affect subject skin colors - background ONLY`,
+
+    'neutral-blue': `🎨 BACKGROUND COLOR GRADING (Atmospheric Isolation Active):
+Skin detected: NEUTRAL → Apply subtle GREY-BLUE shift to blurred background.
+• Add subtle cool undertone (RGB: -3R, +2G, +5B per zone)
+• Maintains professional, clean aesthetic
+• Universal flattering for most skin tones
+• Creates subtle depth separation without strong color cast
+• DO NOT affect subject skin colors - background ONLY`
+  };
+
+  const instruction = gradingInstructions[colorScheme];
+  console.log(`[BackgroundColorGrading] 🎨 Applied ${colorScheme} grading for skin: ${skinTone || 'unknown'}`);
+
+  return instruction;
 }
 
 /**
@@ -2576,83 +2764,61 @@ export function sanitizePromptForGeneration(
   sanitized = sanitized.replace(/`([^`]+)`/g, '$1');            // `inline code`
 
   // ========================================
-  // STEP 2.5: REMOVE TECHNICAL VALUES (v6.5.8)
+  // STEP 2.5: ZONE SYSTEM TECHNICAL VALUES - v6.7.0 REFACTOR
   // ========================================
-  // These numeric values mean nothing to image generation AI
-  sanitized = sanitized.replace(/[+-]?\d+\.?\d*\s*EV\b/gi, '');           // +0.7 EV, -1 EV
-  sanitized = sanitized.replace(/gamma\s*\d+\.?\d*[-–]\d+\.?\d*/gi, '');  // gamma 1.6-2.0
-  sanitized = sanitized.replace(/gamma\s*\d+\.?\d*/gi, '');               // gamma 1.8
-  sanitized = sanitized.replace(/CIE\s*Lab[^,.)]*[+-]\d+[-–]?\d*/gi, ''); // CIE Lab warm shift +5-8
-  sanitized = sanitized.replace(/\b\d+[-–]\d+%\s*(boost|impact|improvement)?/gi, ''); // 12-18% boost
-  sanitized = sanitized.replace(/[+-]\d+%\s*(luminance|saturation|contrast)?/gi, ''); // +25% luminance
-  sanitized = sanitized.replace(/\(\s*\d+%\s*\)/g, '');                   // (45%)
-  sanitized = sanitized.replace(/:\s*\d+%/g, ':');                        // : 45% → :
-  sanitized = sanitized.replace(/[+-]?\d+K\b/gi, '');                     // -400K, +200K (Kelvin)
+  // v6.7.0: KEEP RGB values, percentages, and Zone System terminology
+  // These ARE meaningful for image generation when used in structured prompts
+  // REMOVED: All stripping of %, RGB, luminance values - Zone System needs them
+
+  // Only remove truly meaningless camera metadata:
+  sanitized = sanitized.replace(/[+-]?\d+\.?\d*\s*EV\b/gi, '');           // +0.7 EV (camera exposure value)
+  sanitized = sanitized.replace(/[+-]?\d+K\b/gi, '');                     // -400K (Kelvin - too technical)
   sanitized = sanitized.replace(/\bby\s*[+-]?\d+K\b/gi, '');              // by -400K
 
+  // PRESERVED (v6.7.0 Zone System):
+  // - RGB values: RGB(+12, +6, -4) - CRITICAL for split toning
+  // - Percentages: +15%, -8% - CRITICAL for adjustment strength
+  // - Luminance zones: 0-25%, 25-75%, 75-100% - CRITICAL for Zone System
+  // - gamma values: Used in color grading workflows
+
   // ========================================
-  // STEP 2.6: REMOVE PHOTOGRAPHY JARGON (v6.5.8)
+  // STEP 2.6: WHITELIST MODE - v6.7.0 ZONE SYSTEM
   // ========================================
-  // Technical terms that confuse image generation AI
-  const techJargon = [
-    /\bdeconvolution sharpening\b/gi,           // → just "sharpen"
-    /\bLaplacian edge enhancement\b/gi,         // → just "enhance edges"
-    /\bLaplacian\b/gi,                          // remove standalone
-    /\bambient occlusion\b/gi,                  // 3D term, not useful
-    /\bedge-preserving algorithm\b/gi,          // too technical
-    /\bhigh-frequency texture\b/gi,             // → just "texture"
-    /\bhalation artifacts?\b/gi,                // too technical
-    /\bmotion deblur\b/gi,                      // → just "sharpen"
-    /\bmicro-texture\b/gi,                      // → just "texture"
-    /\bchromatic aberration\b/gi,               // too technical
-    /\bS-curve\b/gi,                            // technical term
-    /\bhigh-key aesthetic\b/gi,                 // → just "bright"
-    /\bselective\s*\(eyes\s*[+-]?\d+%[^)]*\)/gi, // (eyes +40%, hair +30%...)
-    /\bCLAHE\s*[\w-]*\s*enhancement\b/gi,       // CLAHE micro-contrast enhancement
-    /\bCLAHE\b/gi,                              // standalone CLAHE
-    /\biris detail\b/gi,                        // too specific
-    /\bRecover\s+high-frequency\b/gi,           // technical instruction
-    /\bRestore\s+iris\s+detail\b/gi,            // too specific
-    /\bApply\s+deconvolution\b/gi,              // technical instruction
-    /\bwith\s+edge-preserving\b/gi,             // technical detail
-    /\bwithout\s+halation\b/gi,                 // technical detail
+  // PHILOSOPHY CHANGE: Instead of removing technical terms (causing "with ." bugs),
+  // we now PRESERVE all Zone System and Pro Retoucher terminology.
+  //
+  // WHITELISTED TERMS (NEVER REMOVE):
+  // - Laplacian, Deconvolution, High-frequency, Frequency Separation
+  // - Zone System, D65, D50, Split Toning, Micro-contrast
+  // - RGB values, percentages, luminance zones
+  // - Dodge, Burn, Curves, Levels, Clarity, Vibrance
+  //
+  // ONLY remove truly problematic 3D/game terms:
+  const removeOnly3DTerms = [
+    /\bambient occlusion\b/gi,              // 3D rendering term
+    /\bsubsurface scattering\b/gi,          // 3D skin rendering
+    /\bray tracing\b/gi,                    // 3D rendering
+    /\bPBR\b/gi,                            // Physically Based Rendering (3D)
   ];
-  for (const pattern of techJargon) {
+  for (const pattern of removeOnly3DTerms) {
     sanitized = sanitized.replace(pattern, '');
   }
 
   // ========================================
-  // STEP 2.7: REMOVE VERBOSE REPETITIVE BLOCKS (v6.5.8)
+  // STEP 2.7: ORPHAN PREPOSITION CLEANUP - v6.7.0 BUG FIX
   // ========================================
-  // These exact phrases appear multiple times - keep only first occurrence concept
-  const verboseBlocks = [
-    /Think like:\s*Professional photographer[^.]*\./gi,  // Remove verbose "Think like" instruction
-    /Examples of AUTHORIZED creative generation:[\s\S]*?natural pose/gi, // Remove example list
-    /composition & GENERATION (?:PERMISSIONS|ALLOWEDSIONS)[^:]*:[\s\S]*?NOT artificially added/gi, // Remove verbose permissions block
-  ];
-  for (const pattern of verboseBlocks) {
-    sanitized = sanitized.replace(pattern, '');
-  }
+  // Fix "with .", "without .", "using ." bugs caused by previous aggressive sanitizer
+  // These patterns detect orphaned prepositions followed by only punctuation
+  sanitized = sanitized.replace(/\b(with|without|using|via|through)\s+\./g, '.');
+  sanitized = sanitized.replace(/\b(with|without|using|via|through)\s+,/g, ',');
+  sanitized = sanitized.replace(/\b(with|without|using|via|through)\s+(with|without|using)\b/g, '$2');
+  sanitized = sanitized.replace(/\band\s+(skin|texture|detail)?\s*\./g, '.');
 
   // ========================================
-  // STEP 2.8: REMOVE TECHNICAL ENHANCEMENT LINES (v6.5.8)
+  // STEP 2.8: REMOVED - v6.7.0
   // ========================================
-  // These are detailed technical instructions that mean nothing to AI
-  const techEnhancementLines = [
-    /[-–]\s*Exposure:\s*[^-–\n]+/gi,       // - Exposure: +15-20% luminance...
-    /[-–]\s*Color:\s*[^-–\n]+/gi,          // - Color: Warm skin enhancement...
-    /[-–]\s*Contrast:\s*[^-–\n]+/gi,       // - Contrast: Balanced S-curve...
-    /[-–]\s*Sharpness:\s*[^-–\n]+/gi,      // - Sharpness: Moderate selective...
-    /[-–]\s*Saturation:\s*[^-–\n]+/gi,     // - Saturation: Noticeable...
-    /[-–]\s*Creative latitude:\s*[^-–\n]+/gi, // - Creative latitude: ...
-    /\(eyes\s*[+-]?\d+%[^)]*\)/gi,         // (eyes +25%, skin gently smoothed)
-    /\(CIE Lab[^)]*\)/gi,                  // (CIE Lab +3-5)
-    /\(gamma[^)]*\)/gi,                    // (gamma 1.4-1.5)
-    /\(\d+[-–]\d+%\s*boost\)/gi,           // (8-12% boost)
-  ];
-  for (const pattern of techEnhancementLines) {
-    sanitized = sanitized.replace(pattern, '');
-  }
+  // Previous version stripped technical enhancement lines, destroying Zone System.
+  // Now PRESERVED: All technical directives pass through to AI.
 
   // ========================================
   // STEP 3: REMOVE META-LABELS (AGGRESSIVE)
@@ -3015,6 +3181,72 @@ export function sanitizePromptForGeneration(
   }
 
   // ========================================
+  // STEP 6.5: FEAR TERMS BLACKLIST - v6.8.0
+  // ========================================
+  // PHILOSOPHY: Faithful mode is "THE BEST VERSION OF THIS SHOT"
+  // Not "preservation mode" - we OPTIMIZE lighting, we don't fear it.
+  // These defensive terms reduce AI confidence and cause under-enhancement.
+  //
+  // DEFINITION SHIFT:
+  // - OLD: "Faithful to the image" (preserve pixels, keep bad lighting)
+  // - NEW: "Faithful to the subject" (preserve biometry, OPTIMIZE scene physics)
+  //
+  // Terms that MUST be removed (they brake the WOW effect):
+  const fearTermsBlacklist = [
+    /\bconservative\b/gi,                    // Triggers under-enhancement
+    /\bunder-enhance\b/gi,                   // Explicit under-enhancement
+    /\bminimal change\b/gi,                  // Prevents meaningful improvement
+    /\bminimal changes\b/gi,                 // Prevents meaningful improvement
+    /\bbarely\b/gi,                          // Reduces confidence
+    /\bdon'?t touch\b/gi,                    // Absolute preservation = no improvement
+    /\bleave as[- ]?is\b/gi,                 // Absolute preservation
+    /\bkeep original lighting\b/gi,          // ENEMY #1 of semantic relighting
+    /\bpreserve original lighting\b/gi,      // ENEMY #1 variant
+    /\boriginal lighting\b/gi,               // Just remove "original" from lighting context
+    /\bslight(?!ly warm|\s+warm)/gi,         // "slight" except "slightly warm" for colorimetry
+    /\bsubtly preserve\b/gi,                 // Contradiction (subtle + preserve)
+    /\bsubtle preservation\b/gi,             // Contradiction
+    /\bgently preserve\b/gi,                 // Too defensive
+    /\bcarefully preserve\b/gi,              // Too defensive
+    /\bno enhancement needed\b/gi,           // Tells AI to do nothing
+    /\bno correction needed\b/gi,            // Tells AI to do nothing
+    /\bno changes? needed\b/gi,              // Tells AI to do nothing
+    /\bavoid changes?\b/gi,                  // Fear of change
+    /\bavoid enhancement\b/gi,               // Fear of enhancement
+    /\bavoid modification\b/gi,              // Fear of modification
+    /\bminimize changes?\b/gi,               // Reduces impact
+    /\bminimize enhancement\b/gi,            // Reduces impact
+  ];
+
+  for (const pattern of fearTermsBlacklist) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+
+  // ========================================
+  // STEP 6.6: PRESERVE → LOCK REPLACEMENT - v6.8.0
+  // ========================================
+  // "Preserve" is ambiguous (preserve pixels vs preserve identity).
+  // "LOCK" is surgical: locks specific elements while allowing optimization.
+  //
+  // CONTEXTUAL RULES:
+  // - "Preserve bone structure" → "LOCK bone structure" (specific)
+  // - "Preserve lighting" → REMOVED (we re-light, not preserve)
+  // - "Preserve identity" → "LOCK identity" (specific)
+  // - "Preserve image" → REMOVED (too broad, causes paralysis)
+
+  // Remove overly broad "preserve" statements
+  sanitized = sanitized.replace(/\bpreserve\s+(the\s+)?image\b/gi, '');
+  sanitized = sanitized.replace(/\bpreserve\s+(the\s+)?photo\b/gi, '');
+  sanitized = sanitized.replace(/\bpreserve\s+(the\s+)?lighting\b/gi, '');
+  sanitized = sanitized.replace(/\bpreserve\s+(the\s+)?original\b/gi, '');
+
+  // Convert specific "preserve" to surgical "LOCK"
+  sanitized = sanitized.replace(/\bpreserve\s+(bone\s+structure|skeletal|facial\s+structure)/gi, 'LOCK $1');
+  sanitized = sanitized.replace(/\bpreserve\s+(identity|identities)/gi, 'LOCK $1');
+  sanitized = sanitized.replace(/\bpreserve\s+(clothing|garment|outfit)\s+(color|hue|tone)/gi, 'LOCK $1 $2');
+  sanitized = sanitized.replace(/\bpreserve\s+(skin\s+tone)/gi, 'LOCK $1');
+
+  // ========================================
   // STEP 7: REMOVE REDUNDANT LABELS (v6.5.6)
   // ========================================
   // These labels are repeated throughout but add no value for AI
@@ -3154,1134 +3386,185 @@ export function getSignatureBlend(
 }
 
 /**
- * 🌟 BLEND 1: LUMINOSITY MASKING (Pro Luminosity Adjustments)
- * v6.4.0 - "VISIBLE PRO RETOUCHING" Architecture
- * Philosophy: "Professional luminosity control - ALWAYS VISIBLE results"
- * Focus: Zone-based luminosity adjustments for optimal tonal balance
- * Technique: High-end Luminosity Masking (Photoshop pro technique)
- *
- * This technique creates precise selections based on brightness values,
- * allowing ultra-targeted adjustments to highlights, midtones, and shadows
- * independently - the hallmark of professional retouching.
+ * 🌟 V1: GOLDEN PRESENCE - v6.7.0 Zone System Compact
+ * Split Toning: Warm Shadows + Cream Highlights
+ * Physics: Softbox fall-off simulation
  */
 function buildPuristBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
-  const diagnosis = analysisData?.technical_diagnosis;
-  const lightingConditions = analysisData?.lighting_conditions;
-  const detectedSkinTone = analysisData?.detected_skin_tone;
-
-  // Intensity-based adjustment strengths
-  const adjustmentStrength = {
-    subtle: { highlights: '5-10%', midtones: '8-12%', shadows: '10-15%', micro: '3-5%' },
-    balanced: { highlights: '10-18%', midtones: '15-22%', shadows: '18-28%', micro: '8-12%' },
-    intense: { highlights: '18-28%', midtones: '22-32%', shadows: '28-40%', micro: '12-18%' }
-  }[intensity];
-
-  // ==============================================
-  // 🌟 v6.4.0 LUMINOSITY MASKING (ALWAYS ACTIVE)
-  // This is V1's signature - ALWAYS produces visible results
-  // ==============================================
-
-  const luminosityMaskingCore = `🌟 LUMINOSITY MASKING (V1 SIGNATURE TECHNIQUE - ALWAYS ACTIVE):
-
-    🎯 CONCEPT: Professional zone-based luminosity control
-    This technique creates PRECISE SELECTIONS based on brightness values,
-    allowing INDEPENDENT control over different tonal ranges.
-    Used by high-end retouchers for magazine covers and advertising.
-
-    📊 LUMINOSITY ZONE BREAKDOWN:
-
-    ═══════════════════════════════════════════════════════════════
-    ZONE 1: HIGHLIGHTS (Brightest 15% of image)
-    ═══════════════════════════════════════════════════════════════
-    • Target: Specular highlights, bright skin areas, light sources
-    • Action: ${diagnosis?.exposure === 'overexposed' ? 'RECOVER - reduce brightness to reveal detail' : 'POLISH - enhance luminous quality without clipping'}
-    • Adjustment: ${adjustmentStrength.highlights} reduction/enhancement
-    • Face areas: Forehead shine, nose bridge, cheekbone peaks
-    • Goal: Luminous but not blown, preserve skin glow
-
-    ═══════════════════════════════════════════════════════════════
-    ZONE 2: UPPER MIDTONES (65-85% brightness)
-    ═══════════════════════════════════════════════════════════════
-    • Target: Lit skin areas, bright clothing, illuminated background
-    • Action: OPTIMIZE - ensure smooth transition from highlights
-    • Adjustment: ${adjustmentStrength.midtones} fine-tuning
-    • Goal: Even, flattering brightness on lit surfaces
-
-    ═══════════════════════════════════════════════════════════════
-    ZONE 3: MIDTONES (35-65% brightness) - THE CRITICAL ZONE
-    ═══════════════════════════════════════════════════════════════
-    • Target: Most skin tones live here, fabric midtones, environment
-    • Action: BALANCE - this zone defines overall image "feel"
-    • Adjustment: ${adjustmentStrength.midtones} careful optimization
-    • SKIN PRIORITY: Midtones = where skin tone lives = SACRED
-    • Goal: Optimal exposure for skin, natural tonal distribution
-
-    ═══════════════════════════════════════════════════════════════
-    ZONE 4: LOWER MIDTONES (15-35% brightness)
-    ═══════════════════════════════════════════════════════════════
-    • Target: Shadow transition areas, darker skin tones, hair
-    • Action: ${diagnosis?.exposure === 'underexposed' ? 'LIFT - reveal hidden detail' : 'REFINE - optimize shadow transition'}
-    • Adjustment: ${adjustmentStrength.shadows} enhancement
-    • Goal: Smooth shadow falloff, no muddy tones
-
-    ═══════════════════════════════════════════════════════════════
-    ZONE 5: SHADOWS (Darkest 15% of image)
-    ═══════════════════════════════════════════════════════════════
-    • Target: Deep shadows, black clothing, hair shadows, background dark areas
-    • Action: ${lightingConditions === 'harsh_shadows' ? 'OPEN UP - reduce contrast, reveal detail' : 'DEEPEN - add richness and depth'}
-    • Adjustment: ${adjustmentStrength.shadows} modification
-    • Goal: Rich blacks with visible detail, not crushed or muddy
-
-    🔬 MICRO-CONTRAST ENHANCEMENT (Per-Zone):
-    • Apply subtle local contrast within each zone
-    • Strength: ${adjustmentStrength.micro}
-    • Effect: Adds "pop" and dimensionality without HDR look
-    • Face: Enhances bone structure subtly through light/shadow definition`;
-
-  // Build zone-specific corrections based on Gemini analysis
-  const zoneCorrections: string[] = [];
-
-  // Analyze and prescribe per-zone corrections
-  if (diagnosis?.exposure === 'underexposed') {
-    zoneCorrections.push('SHADOWS/LOWER MIDS: Priority lift - reveal face detail hidden in darkness');
-    zoneCorrections.push('MIDTONES: Gentle boost to bring skin to proper exposure');
-  } else if (diagnosis?.exposure === 'overexposed') {
-    zoneCorrections.push('HIGHLIGHTS: Priority recovery - restore blown skin detail');
-    zoneCorrections.push('UPPER MIDS: Pull down to recover tonal information');
-  } else if (diagnosis?.exposure === 'mixed' || diagnosis?.exposure === 'high_contrast') {
-    zoneCorrections.push('HIGHLIGHTS: Reduce to recover detail');
-    zoneCorrections.push('SHADOWS: Lift to reveal detail');
-    zoneCorrections.push('MIDTONES: Expand to fill recovered dynamic range');
-  } else {
-    zoneCorrections.push('ALL ZONES: Optimize for balanced, professional tonal distribution');
-  }
-
-  // Skin tone protection
-  if (detectedSkinTone) {
-    zoneCorrections.push(`SKIN PROTECTION: "${detectedSkinTone}" - lock midtone hue during adjustments`);
-  }
-
-  // Lighting-specific adjustments
-  if (lightingConditions === 'flat' || lightingConditions === 'overcast') {
-    zoneCorrections.push('FLAT LIGHT FIX: Increase zone separation - add tonal contrast between zones');
-  } else if (lightingConditions === 'harsh_shadows' || lightingConditions === 'hard_light') {
-    zoneCorrections.push('HARSH LIGHT FIX: Compress zone range - reduce highlight/shadow extremes');
-  }
-
-  // Default optimization if no specific issues
-  if (zoneCorrections.length === 0) {
-    zoneCorrections.push('OPTIMIZATION: Fine-tune each zone for maximum professional polish');
-    zoneCorrections.push('BALANCE: Ensure smooth tonal transitions between all zones');
-  }
-
-  const intensityLayer = getIntensityModulation(intensity, 'luminosity');
+  // v6.7.0: Compact intensity multipliers
+  const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
+  const shadowWarm = Math.round(10 * strength);
+  const highlightCream = Math.round(5 * strength);
 
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `🌟 PROFESSIONAL LUMINOSITY MASKING (Zone-Based Tonal Control)
+    philosophy: `V1: GOLDEN PRESENCE - Zone System Split Toning
 
-DOMINANT APPROACH: High-end luminosity control using professional masking technique.
-This variant applies ALWAYS-VISIBLE adjustments through zone-based luminosity control.
-V1 makes the image look PROFESSIONALLY EXPOSED - like a pro retoucher optimized it.
+SPLIT_TONING:
+• Shadows (0-25% lum): WARM RGB(+${shadowWarm}, +${Math.round(shadowWarm/2)}, -${Math.round(shadowWarm/3)})
+• Highlights (75-100% lum): CREAM RGB(+${highlightCream}, +${Math.round(highlightCream/2)}, -${Math.round(highlightCream/3)})
 
-${luminosityMaskingCore}
+PROTECT:
+• Midtones (25-75% lum): Skin zone - NO color shift
+• Skin hue: LOCKED - warmth applied AROUND skin, not ON skin
 
-🔍 GEMINI ANALYSIS → ZONE PRESCRIPTIONS:
-${zoneCorrections.map(c => `• ${c}`).join('\n')}
+PHYSICS: Softbox fall-off simulation - gradual warm-to-neutral transition`,
+    technicalDirectives: `V1 TECHNICAL DIRECTIVES:
+• Frequency Separation: Low-frequency warmth, high-frequency texture preserved
+• Split Toning: Shadows=${shadowWarm}% orange, Highlights=${highlightCream}% cream
+• Micro-contrast: +${Math.round(8 * strength)}% local contrast
+• Vibrance: +${Math.round(10 * strength)}% (protects saturated)
 
-⚖️ V1 APPLICATION ORDER:
-1. Create luminosity masks for all 5 zones
-2. Analyze each zone's current state vs optimal
-3. Apply zone-specific adjustments (highlights, mids, shadows)
-4. Add micro-contrast per zone for dimensionality
-5. Verify skin tone protection (midtone hue lock)
-
-🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
-${derivative?.toLowerCase().includes('linkedin') || derivative?.toLowerCase().includes('profess')
-  ? `PROFESSIONAL/LINKEDIN - Zone Priority:
-  • MIDTONES (primary): Ultra-clean, even skin - corporate polish
-  • HIGHLIGHTS: Controlled, no hot spots - authoritative look
-  • SHADOWS: Lifted but not flat - professional depth
-  • Balance: Uniform luminosity across face - credibility focus
-  • Avoid: Dramatic contrast, moody shadows (too artistic)`
-  : derivative?.toLowerCase().includes('dating') || derivative?.toLowerCase().includes('rencontre') || derivative?.toLowerCase().includes('tinder')
-  ? `DATING/RENCONTRE - Zone Priority:
-  • MIDTONES (primary): Warm, glowing skin - approachable radiance
-  • HIGHLIGHTS: Soft, luminous peaks - flattering glow effect
-  • SHADOWS: Open, inviting - no harsh darkness
-  • Balance: Slightly lifted overall - "good skin day" effect
-  • Emphasis: Warmth in midtones, soft highlight bloom`
-  : derivative?.toLowerCase().includes('social') || derivative?.toLowerCase().includes('instagram')
-  ? `SOCIAL MEDIA - Zone Priority:
-  • HIGHLIGHTS (primary): Punchy, eye-catching - scroll-stopping luminosity
-  • MIDTONES: Vibrant, clean - engaging presence
-  • SHADOWS: Deep but detailed - dramatic dimension
-  • Balance: Higher contrast between zones - visual impact
-  • Emphasis: Pop and dimension over subtlety`
-  : derivative?.toLowerCase().includes('vacances') || derivative?.toLowerCase().includes('vacation')
-  ? `VACATION/TRAVEL - Zone Priority:
-  • HIGHLIGHTS: Bright, sunny feel - vacation radiance
-  • MIDTONES: Warm, sun-kissed glow
-  • SHADOWS: Open, lifted - outdoor freshness
-  • Balance: Bright, airy overall - vacation atmosphere
-  • Emphasis: Natural outdoor luminosity`
-  : `GENERAL - Zone Priority:
-  • Balanced attention to all zones
-  • Natural luminosity distribution
-  • Professional but not clinical`}
-
-🛡️ LUMINOSITY MASKING RULES:
-• Each zone adjusted INDEPENDENTLY (no global exposure changes)
-• Transitions between zones must be SMOOTH (no banding)
-• Skin tones (midtones) = SACRED - preserve hue during luminosity shifts
-• Result should look "professionally lit" not "filtered"
-
-${intensityLayer}`,
-    technicalDirectives: `LUMINOSITY MASKING TECHNICAL STACK (v6.4.0):
-• PRIMARY: Zone-based luminosity masks (5-zone system)
-• Highlights: Recover/polish brightest 15%
-• Upper Mids: Smooth transition optimization
-• Midtones: Skin tone zone - careful balance (35-65%)
-• Lower Mids: Shadow transition refinement
-• Shadows: Depth and richness control
-• Micro-Contrast: Per-zone local contrast for dimensionality
-• Protection: Skin hue lock during all adjustments
-
-🎨 V1 COLORIMETRY: "GOLDEN WARMTH" - GEMINI-ADAPTIVE (v6.4.7)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-⚡ GEMINI-ADAPTIVE INTELLIGENCE:
-Current lighting: "${lightingConditions || 'unknown'}"
-Current skin tone: "${detectedSkinTone || 'unknown'}"
-${lightingConditions === 'golden_hour' || lightingConditions === 'warm'
-  ? '→ Image already WARM: Apply SUBTLE warmth enhancement (avoid over-warming)'
-  : lightingConditions === 'overcast' || lightingConditions === 'cool' || lightingConditions === 'blue'
-  ? '→ Image is COOL: Apply STRONGER warmth to balance and enrich'
-  : lightingConditions === 'harsh' || lightingConditions === 'direct_sun'
-  ? '→ Image has HARSH light: Apply warm softening in shadows'
-  : '→ Standard warmth application based on intensity setting'}
-
-🎯 ZONE-BASED SPLIT TONING (NOT global filter):
-Apply warmth DIFFERENTLY per zone - this is PRO retouching, not Instagram filter.
-
-┌─────────────────────────────────────────────────────────────────┐
-│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
-│ • Add CREAM/GOLD tones: ${adjustmentStrength.highlights}                        │
-│ • Target: Specular areas, lit surfaces, bright edges           │
-│ • ${lightingConditions === 'golden_hour' ? 'SUBTLE - already golden' : 'Apply warm cream whites'}                               │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED ZONE                │
-│ • SKIN TONES: +0% color shift (SACRED - preserve ethnicity)    │
-│ • Non-skin midtones: +2-3% micro-warmth maximum                 │
-│ • Detected skin: "${detectedSkinTone || 'unknown'}"                            │
-│ ${detectedSkinTone === 'warm' ? '→ Warm skin: COMPLEMENT naturally, no push'
-  : detectedSkinTone === 'cool' ? '→ Cool skin: Warm AROUND skin, not ON skin'
-  : '→ Neutral skin: Micro-warmth only (+1-2%)'}                    │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ SHADOWS (Zone 5 - Darkest 15%):                                 │
-│ • Add WARM ORANGE/BROWN tones: ${adjustmentStrength.shadows}                     │
-│ • Target: Shadow areas, depth zones, dark edges                 │
-│ • Rich warm shadows create golden hour depth                    │
-│ • ${lightingConditions === 'golden_hour' ? 'SUBTLE enhancement of existing warmth' : 'Stronger orange push for warmth foundation'}     │
-└─────────────────────────────────────────────────────────────────┘
-
-📊 TECHNIQUE ENHANCEMENT (V1 Signature):
-• CLARITY: +${adjustmentStrength.micro} for luminous micro-detail
-• WARM MICRO-CONTRAST: Enhanced local contrast in warm tones
-• VIBRANCE: Boost warm colors, protect already-saturated
-
-🎯 V1 VISUAL IDENTITY:
-"Golden hour warmth applied INTELLIGENTLY - warm where it enhances,
-protected where it matters. Pro retouching, not filter."
-
-❌ EXPLICITLY FORBIDDEN:
-• GLOBAL warm filter (that's Instagram, not pro)
-• Warming skin tones directly (protect ethnicity)
-• Orange/yellow cast on whites (creamy yes, orange no)
-• Flat uniform warmth (zones must differ)
-• Crushed shadows (warm shadows should have depth)
-
-${BASE_HYGIENE}`,
-    negativePrompts: [
-      'HDR look', 'tonemapped', 'flat lighting', 'no contrast',
-      'crushed blacks', 'blown highlights', 'muddy shadows',
-      'washed out', 'overprocessed', 'instagram filter',
-      'unnatural lighting', 'artificial exposure',
-      'cold tones', 'blue cast', 'cool temperature', 'desaturated',
-      'muted colors', 'grey shadows'
-    ]
+FORBIDDEN: Global warm filter, orange skin, crushed shadows`,
+    negativePrompts: ['cold tones', 'blue cast', 'grey shadows', 'instagram filter', 'HDR look']
   };
 }
 
 /**
- * 🎭 BLEND 2: DODGE & BURN + LUMINOSITY MASKING (Pro Facial Sculpting)
- * v6.4.0 - "WOW EFFECT" Architecture
- * Philosophy: "Magazine-quality facial sculpting - THE industry standard"
- * Focus: Light-based facial contouring using Dodge & Burn technique
- * Combined with Luminosity Masking for surgical precision
- *
- * Dodge & Burn is THE technique used by every professional retoucher
- * for Vogue, GQ, advertising, and beauty campaigns. It sculpts the face
- * using LIGHT AND SHADOW, making features more defined and flattering.
+ * 🎭 V2: EDITORIAL DEPTH - v6.7.0 Zone System Compact
+ * Split Toning: Teal Shadows + Crushed Blacks
+ * Physics: Hard light source, defined edges
  */
 function buildSculptorBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
-  const diagnosis = analysisData?.technical_diagnosis;
-  const lightingConditions = analysisData?.lighting_conditions;
-  const detectedGender = analysisData?.detected_gender;
-  const detectedSkinTone = analysisData?.detected_skin_tone;
-
-  // Intensity-based sculpting strengths
-  const sculptStrength = {
-    subtle: { dodge: '8-12%', burn: '6-10%', contour: '5-8%', micro: '3-5%' },
-    balanced: { dodge: '15-22%', burn: '12-18%', contour: '10-15%', micro: '8-12%' },
-    intense: { dodge: '25-35%', burn: '20-28%', contour: '18-25%', micro: '15-20%' }
-  }[intensity];
-
-  // ==============================================
-  // 🎭 v6.4.0 DODGE & BURN + LUMINOSITY MASKING (ALWAYS ACTIVE)
-  // This is V2's signature WOW effect - ALWAYS produces visible sculpting
-  // ==============================================
-
-  const dodgeBurnCore = `🎭 DODGE & BURN (V2 SIGNATURE - MAGAZINE-QUALITY SCULPTING):
-
-    🎯 CONCEPT: Professional facial sculpting using light and shadow
-    This is THE technique used by retouchers at Vogue, GQ, and every major
-    beauty campaign. It makes faces look SCULPTED and DEFINED without surgery.
-
-    ═══════════════════════════════════════════════════════════════
-    💡 DODGE ZONES (LIGHTEN - Add luminosity to highlight areas)
-    ═══════════════════════════════════════════════════════════════
-
-    FACE HIGHLIGHT MAPPING - Areas to DODGE (brighten):
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🔆 FOREHEAD CENTER                                         │
-    │     → Brighten the T-zone center (natural light catch)      │
-    │     → Strength: ${sculptStrength.dodge}                     │
-    │     → Creates "lit from within" effect                      │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🔆 NOSE BRIDGE                                             │
-    │     → Lighten the bridge of nose (straight line down)       │
-    │     → Strength: ${sculptStrength.dodge}                     │
-    │     → Makes nose appear straighter and more refined         │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🔆 CHEEKBONE PEAKS                                         │
-    │     → Brighten the HIGH POINT of cheekbones                 │
-    │     → Strength: ${sculptStrength.dodge}                     │
-    │     → This is the KEY sculpting area - creates definition   │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🔆 CUPID'S BOW                                             │
-    │     → Subtle brightening above upper lip center             │
-    │     → Strength: ${sculptStrength.micro}                     │
-    │     → Defines lip shape elegantly                           │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🔆 CHIN CENTER                                             │
-    │     → Light touch on chin prominence                        │
-    │     → Strength: ${sculptStrength.micro}                     │
-    │     → Balances face structure                               │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🔆 INNER EYE CORNERS (Tear duct area)                      │
-    │     → Subtle brightening for "awake" look                   │
-    │     → Strength: ${sculptStrength.micro}                     │
-    │     → Opens up the eye area naturally                       │
-    └─────────────────────────────────────────────────────────────┘
-
-    ═══════════════════════════════════════════════════════════════
-    🌑 BURN ZONES (DARKEN - Add depth and contour)
-    ═══════════════════════════════════════════════════════════════
-
-    FACE SHADOW MAPPING - Areas to BURN (darken):
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🌑 CHEEK HOLLOWS                                           │
-    │     → Darken the area BELOW cheekbones (the hollow)         │
-    │     → Strength: ${sculptStrength.burn}                      │
-    │     → Creates dramatic cheekbone definition                 │
-    │     → THE most impactful contouring zone                    │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🌑 TEMPLE SHADOWS                                          │
-    │     → Subtle darkening at temples (sides of forehead)       │
-    │     → Strength: ${sculptStrength.contour}                   │
-    │     → Slims the face visually                               │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🌑 NOSE SIDES                                              │
-    │     → Subtle darkening on sides of nose bridge              │
-    │     → Strength: ${sculptStrength.contour}                   │
-    │     → Makes nose appear narrower/more defined               │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🌑 JAWLINE SHADOW                                          │
-    │     → Darken under the jawline (towards neck)               │
-    │     → Strength: ${sculptStrength.burn}                      │
-    │     → Defines jawline, creates separation from neck         │
-    └─────────────────────────────────────────────────────────────┘
-
-    ┌─────────────────────────────────────────────────────────────┐
-    │  🌑 HAIRLINE EDGE                                           │
-    │     → Very subtle darkening at hairline perimeter           │
-    │     → Strength: ${sculptStrength.micro}                     │
-    │     → Frames the face, adds depth                           │
-    └─────────────────────────────────────────────────────────────┘
-
-    ═══════════════════════════════════════════════════════════════
-    🔬 LUMINOSITY MASKING PRECISION LAYER
-    ═══════════════════════════════════════════════════════════════
-
-    → Apply Dodge ONLY to highlight luminosity zones (65-100% brightness)
-    → Apply Burn ONLY to shadow luminosity zones (0-35% brightness)
-    → This creates SURGICAL PRECISION - adjustments follow natural light
-    → Result: Sculpting looks NATURAL, not painted on`;
-
-  // Gender-specific sculpting adjustments
-  const genderSculpting = detectedGender === 'MALE'
-    ? `🧔 MALE SCULPTING ADAPTATION:
-    • Cheek hollows: MORE pronounced burn (masculine angularity)
-    • Jawline: STRONGER definition (masculine jaw is desirable)
-    • Nose sides: SUBTLE only (avoid feminizing)
-    • Overall: Angular, strong, defined look`
-    : detectedGender === 'FEMALE'
-    ? `👩 FEMALE SCULPTING ADAPTATION:
-    • Cheek hollows: SOFTER burn (elegant, not harsh)
-    • Cheekbone peaks: EMPHASIZED dodge (luminous, glowing)
-    • Nose: SUBTLE refinement only
-    • Overall: Soft, luminous, elegant look`
-    : `⚖️ NEUTRAL SCULPTING:
-    • Apply balanced dodge & burn
-    • Adapt to face shape naturally
-    • Enhance existing bone structure`;
-
-  // Build technique-specific directives based on lighting
-  const sculptingDirectives: string[] = [];
-
-  if (lightingConditions === 'flat' || lightingConditions === 'overcast') {
-    sculptingDirectives.push('FLAT LIGHT ENHANCEMENT: Dodge & Burn creates dimension that flat light lacks');
-    sculptingDirectives.push('STRONGER APPLICATION: Increase burn depth to compensate for missing shadows');
-  } else if (lightingConditions === 'harsh_shadows' || lightingConditions === 'hard_light') {
-    sculptingDirectives.push('HARSH LIGHT ADAPTATION: Work WITH existing shadows, don\'t fight them');
-    sculptingDirectives.push('SELECTIVE BURN: Only burn areas that need MORE depth, avoid over-darkening');
-  } else if (lightingConditions === 'golden_hour' || lightingConditions === 'warm') {
-    sculptingDirectives.push('WARM LIGHT SCULPTING: Preserve warm tones while sculpting');
-    sculptingDirectives.push('GOLDEN DODGE: Add warm luminosity to dodge zones for cohesive glow');
-  } else {
-    sculptingDirectives.push('STANDARD SCULPTING: Apply full dodge & burn map for professional result');
-  }
-
-  // Add Gemini-driven directives
-  if (diagnosis?.corrections_needed && diagnosis.corrections_needed.length > 0) {
-    diagnosis.corrections_needed.forEach((c: string) => {
-      if (c.toLowerCase().includes('face') || c.toLowerCase().includes('contour') ||
-          c.toLowerCase().includes('shape') || c.toLowerCase().includes('definition')) {
-        sculptingDirectives.push(`GEMINI SCULPT DIRECTIVE: ${c}`);
-      }
-    });
-  }
-
-  // Default directives if none specific
-  if (sculptingDirectives.length === 0) {
-    sculptingDirectives.push('FULL SCULPT: Apply complete dodge & burn map for magazine-quality result');
-    sculptingDirectives.push('PRECISION MODE: Use luminosity masks for surgical accuracy');
-  }
-
-  const intensityLayer = getIntensityModulation(intensity, 'sculpt');
+  // v6.7.0: Compact intensity multipliers
+  const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
+  const tealShift = Math.round(10 * strength);
+  const blackCrush = Math.round(5 * strength);
 
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `🎭 PROFESSIONAL DODGE & BURN + LUMINOSITY MASKING (Facial Sculpting WOW Effect)
+    philosophy: `V2: EDITORIAL DEPTH - Zone System Color Grading
 
-DOMINANT APPROACH: Magazine-quality facial sculpting using light and shadow.
-This is THE technique used by professional retouchers for Vogue, GQ, advertising.
-V2 makes the face look SCULPTED and DEFINED - the "WOW, they look amazing" effect.
+SPLIT_TONING:
+• Shadows (0-25% lum): TEAL RGB(-${tealShift}, +${Math.round(tealShift/2)}, +${Math.round(tealShift*1.5)})
+• Blacks: CRUSHED - lift black point +${blackCrush}%
 
-${dodgeBurnCore}
+PROTECT:
+• Skin Tones: Keep WARM against cool shadows - NO grey skin
+• Midtones (25-75% lum): Skin warmth LOCKED
 
-${genderSculpting}
+PHYSICS: Hard light source simulation - defined edges, high contrast`,
+    technicalDirectives: `V2 TECHNICAL DIRECTIVES:
+• Dodge & Burn: Cheekbones +${Math.round(12 * strength)}%, Hollows -${Math.round(10 * strength)}%
+• Split Toning: Shadows=TEAL, Highlights=NEUTRAL
+• Contrast: High S-curve, punchy blacks
+• Micro-contrast: +${Math.round(12 * strength)}% editorial punch
 
-🔍 GEMINI ANALYSIS → SCULPTING PRESCRIPTIONS:
-${sculptingDirectives.map(d => `• ${d}`).join('\n')}
-
-⚖️ V2 APPLICATION ORDER:
-1. Analyze face structure and identify anatomical zones
-2. Create luminosity masks for precision targeting
-3. Apply DODGE to highlight zones (brighten peaks)
-4. Apply BURN to shadow zones (deepen contours)
-5. Blend edges for seamless, natural result
-6. Verify skin tone preservation throughout
-
-🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
-${derivative?.toLowerCase().includes('linkedin') || derivative?.toLowerCase().includes('profess')
-  ? `PROFESSIONAL/LINKEDIN - Sculpting Priority:
-  • JAWLINE (primary): Strong definition - authority and confidence
-  • CHEEKBONES: Subtle, not dramatic - professional, not model
-  • BURN: Moderate depth - credible, not theatrical
-  • DODGE: Conservative - polished, not glamorous
-  • Balance: Symmetry priority - trustworthy appearance
-  • Avoid: Over-sculpted cheeks (too fashion), heavy shadows`
-  : derivative?.toLowerCase().includes('dating') || derivative?.toLowerCase().includes('rencontre') || derivative?.toLowerCase().includes('tinder')
-  ? `DATING/RENCONTRE - Sculpting Priority:
-  • CHEEKBONES (primary): Flattering lift - attractive glow
-  • CUPID'S BOW: Enhanced - lip definition, kissable
-  • UNDER-EYES: Brightened - awake, vibrant look
-  • BURN: Soft, romantic - not harsh or dramatic
-  • DODGE: Luminous highlights - approachable radiance
-  • Balance: Flattering over dramatic - attractive not intimidating`
-  : derivative?.toLowerCase().includes('social') || derivative?.toLowerCase().includes('instagram')
-  ? `SOCIAL MEDIA - Sculpting Priority:
-  • CHEEK HOLLOWS (primary): Deep, dramatic - scroll-stopping
-  • NOSE BRIDGE: Strong dodge - refined, defined
-  • JAWLINE: Sharp definition - striking profile
-  • BURN: Bold, impactful - dramatic dimension
-  • DODGE: Punchy highlights - eye-catching luminosity
-  • Balance: Impact over subtlety - memorable, shareable`
-  : derivative?.toLowerCase().includes('vacances') || derivative?.toLowerCase().includes('vacation')
-  ? `VACATION/TRAVEL - Sculpting Priority:
-  • FOREHEAD: Sun-kissed glow - natural highlight
-  • CHEEKBONES: Soft, natural lift - healthy vacation look
-  • BURN: Gentle, warm - outdoor feel
-  • DODGE: Bright, sunny - vacation radiance
-  • Balance: Natural over sculpted - authentic travel vibe`
-  : `GENERAL - Sculpting Priority:
-  • Balanced sculpting across all zones
-  • Natural definition without drama
-  • Enhance existing bone structure subtly`}
-
-🛡️ DODGE & BURN RULES:
-• Dodge and Burn follow ANATOMICAL landmarks (not arbitrary)
-• Transitions must be SEAMLESS (blend, blend, blend)
-• Skin texture PRESERVED (sculpting affects luminosity, not texture)
-• Skin tone UNCHANGED (no color shifts from sculpting)
-• Result should look like "better lighting" not "Photoshopped"
-
-${intensityLayer}`,
-    technicalDirectives: `DODGE & BURN + LUMINOSITY MASKING TECHNICAL STACK (v6.4.0):
-• PRIMARY: Dodge & Burn (facial sculpting via light/shadow)
-• PRECISION: Luminosity Masks (surgical accuracy for adjustments)
-• Dodge: Applied to highlight zones (cheekbone peaks, nose bridge, forehead)
-• Burn: Applied to shadow zones (cheek hollows, jawline, temple)
-• Blending: Soft brush edges, gradual transitions, NO hard lines
-• Protection: Skin texture and tone locked during sculpting
-
-🎨 V2 COLORIMETRY: "COOL EDITORIAL" - GEMINI-ADAPTIVE (v6.4.7)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-⚡ GEMINI-ADAPTIVE INTELLIGENCE:
-Current lighting: "${lightingConditions || 'unknown'}"
-Current skin tone: "${detectedSkinTone || 'unknown'}"
-${lightingConditions === 'overcast' || lightingConditions === 'cool' || lightingConditions === 'blue'
-  ? '→ Image already COOL: Apply SUBTLE cool enhancement (polish existing mood)'
-  : lightingConditions === 'golden_hour' || lightingConditions === 'warm'
-  ? '→ Image is WARM: Apply STRONGER cool contrast for editorial differentiation'
-  : lightingConditions === 'harsh' || lightingConditions === 'direct_sun'
-  ? '→ Image has HARSH light: Cool shadows create editorial drama'
-  : '→ Standard cool editorial application based on intensity setting'}
-
-🎯 ZONE-BASED SPLIT TONING (NOT global filter):
-Apply cool tones DIFFERENTLY per zone - editorial precision, not Instagram filter.
-
-┌─────────────────────────────────────────────────────────────────┐
-│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
-│ • Add CLEAN BLUE-WHITE: ${sculptStrength.dodge}                             │
-│ • Target: Bright edges, specular reflections, lit surfaces      │
-│ • Clinical precision whites - fashion magazine crispness        │
-│ • ${lightingConditions === 'cool' ? 'SUBTLE - already cool' : 'Apply clean blue-white edge'}                                │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ MIDTONES (Zones 2-4 - 15-85%): 🛡️ PROTECTED ZONE                │
-│ • SKIN TONES: +0% color shift (SACRED - preserve ethnicity)     │
-│ • Non-skin midtones: Neutral or +1-2% desaturation max          │
-│ • Detected skin: "${detectedSkinTone || 'unknown'}"                            │
-│ ${detectedSkinTone === 'cool' ? '→ Cool skin: COMPLEMENT naturally, protect pink'
-  : detectedSkinTone === 'warm' ? '→ Warm skin: Cool AROUND skin, preserve warmth ON skin'
-  : '→ Neutral skin: Keep neutral, contrast only'}                  │
-│ • NO sickly or grey skin - healthy always                       │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ SHADOWS (Zone 5 - Darkest 15%):                                 │
-│ • Add TEAL/CYAN depth: ${sculptStrength.burn}                               │
-│ • Target: Shadow areas, depth zones, dark contours              │
-│ • Fashion editorial signature - teal shadows are iconic         │
-│ • ${lightingConditions === 'cool' ? 'SUBTLE teal enhancement' : 'Stronger teal push for contrast'}                          │
-└─────────────────────────────────────────────────────────────────┘
-
-🔲 TECHNIQUE ENHANCEMENT (V2 Signature):
-• HIGH CONTRAST: S-curve with punchy blacks, bright whites
-• MICRO-CONTRAST: +${sculptStrength.micro} for editorial "punch"
-• SHARPNESS: Enhanced edge definition for magazine crispness
-• DODGE & BURN: Facial sculpting via light control
-
-🎯 V2 VISUAL IDENTITY:
-"Vogue/GQ editorial applied INTELLIGENTLY - cool where it creates drama,
-protected where skin matters. Fashion retouching, not filter."
-
-❌ EXPLICITLY FORBIDDEN:
-• GLOBAL cool filter (that's Instagram, not Vogue)
-• Cooling skin tones directly (grey/sickly skin = amateur)
-• Flat uniform coolness (zones must create depth)
-• Desaturating skin (healthy skin is never grey)
-• Blue cast on face (cool AROUND face, not ON face)
-
-${BASE_HYGIENE}`,
-    negativePrompts: [
-      'over-contoured', 'makeup contour look', 'painted shadows',
-      'harsh lines', 'obvious retouching', 'skeletal face',
-      'asymmetrical lighting', 'plastic look', 'instagram filter',
-      'beauty filter', 'snapchat filter', 'artificial contouring',
-      'unnatural shadows', 'over-processed', 'heavily edited',
-      'warm tones', 'golden light', 'orange cast', 'soft focus',
-      'dreamy look', 'low contrast'
-    ]
+FORBIDDEN: Grey skin, global cool filter, flat contrast`,
+    negativePrompts: ['warm tones', 'orange cast', 'soft focus', 'dreamy', 'grey skin', 'sickly']
   };
 }
 
 /**
- * 🎨 BLEND 3: COLOR ACCURACY (Intelligent Color & White Balance Correction)
- * v6.0.0 - "4×CORRECTOR" Architecture
- * Philosophy: "Zero artistic bias - intelligent color accuracy and white balance"
- * Focus: White balance correction, color cast removal, natural saturation
- * Priority: Color corrections from Gemini's technical_diagnosis
+ * 🔍 V3: OPTICAL CLARITY - v6.7.0 Zone System Compact
+ * Action: Micro-Contrast + Vibrance (Anti-Glow)
+ * Physics: f/8 optical sharpness, high resolution
  */
 function buildEditorialBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
-  // Build color-specific corrections from Gemini's technical diagnosis
-  const corrections: string[] = [];
-  const proTechniques: string[] = []; // 🔬 v6.1.0 - Conditional Pro Techniques
-  const diagnosis = analysisData?.technical_diagnosis;
-  const detectedSkinTone = analysisData?.detected_skin_tone;
-  const lightingConditions = analysisData?.lighting_conditions;
-
-  // ==============================================
-  // 🔬 v6.1.0 CONDITIONAL PRO TECHNIQUES
-  // 3-Way Color Wheels + Split Toning activated based on diagnosis
-  // ==============================================
-
-  // 📍 3-WAY COLOR WHEELS - Activate if white balance has issues
-  const needsColorWheels =
-    diagnosis?.white_balance === 'warm' ||
-    diagnosis?.white_balance === 'cool' ||
-    diagnosis?.white_balance === 'yellow' ||
-    diagnosis?.white_balance === 'blue' ||
-    diagnosis?.white_balance === 'green' ||
-    diagnosis?.white_balance === 'fluorescent' ||
-    diagnosis?.white_balance === 'mixed_lighting' ||
-    (diagnosis?.corrections_needed || []).some((c: string) =>
-      c.toLowerCase().includes('color') ||
-      c.toLowerCase().includes('cast') ||
-      c.toLowerCase().includes('tint') ||
-      c.toLowerCase().includes('white balance')
-    );
-
-  if (needsColorWheels) {
-    // Determine correction direction based on diagnosis
-    const castType = diagnosis?.white_balance || 'mixed';
-    let shadowCorrection = '';
-    let midtoneCorrection = '';
-    let highlightCorrection = '';
-
-    if (castType === 'warm' || castType === 'yellow') {
-      shadowCorrection = 'Add subtle blue (-10 to -20 on orange axis)';
-      midtoneCorrection = 'Shift toward cyan-blue to neutralize warmth';
-      highlightCorrection = 'Cool highlights slightly to remove yellow cast';
-    } else if (castType === 'cool' || castType === 'blue') {
-      shadowCorrection = 'Add subtle warmth (+10 to +20 on orange axis)';
-      midtoneCorrection = 'Shift toward warm to neutralize cold';
-      highlightCorrection = 'Warm highlights slightly to add life';
-    } else if (castType === 'green' || castType === 'fluorescent') {
-      shadowCorrection = 'Add magenta to shadows to counter green';
-      midtoneCorrection = 'Push midtones toward magenta-red axis';
-      highlightCorrection = 'Pink-ify highlights to remove sickly green';
-    } else {
-      shadowCorrection = 'Neutralize per shadow color cast analysis';
-      midtoneCorrection = 'Target skin-safe neutral for midtones';
-      highlightCorrection = 'Clean whites without color contamination';
-    }
-
-    proTechniques.push(`🎨 3-WAY COLOR WHEELS (ACTIVATED - color cast correction needed):
-    → Professional colorist technique for precise color control by tonal range
-
-    SHADOWS WHEEL (darkest 30% of image):
-    • ${shadowCorrection}
-    • Intensity: ${intensity === 'subtle' ? '5-10%' : intensity === 'balanced' ? '10-20%' : '20-30%'}
-    • Target: Clean, neutral blacks without color contamination
-
-    MIDTONES WHEEL (middle 40% of image - includes skin):
-    • ${midtoneCorrection}
-    • Intensity: ${intensity === 'subtle' ? '3-8%' : intensity === 'balanced' ? '8-15%' : '15-22%'}
-    • CRITICAL: Skin tones live here - corrections must preserve ethnic identity
-
-    HIGHLIGHTS WHEEL (brightest 30% of image):
-    • ${highlightCorrection}
-    • Intensity: ${intensity === 'subtle' ? '5-12%' : intensity === 'balanced' ? '12-20%' : '20-28%'}
-    • Target: Clean whites, luminous without color pollution
-
-    CRITICAL: Apply corrections with SKIN PROTECTION - lock skin hue range before global shifts`);
-  }
-
-  // 📍 SPLIT TONING - Activate if image needs atmosphere/mood enhancement (after WB is corrected)
-  const needsSplitToning =
-    lightingConditions === 'golden_hour' ||
-    lightingConditions === 'blue_hour' ||
-    lightingConditions === 'tungsten' ||
-    lightingConditions === 'mixed_lighting' ||
-    (diagnosis?.corrections_needed || []).some((c: string) =>
-      c.toLowerCase().includes('atmosphere') ||
-      c.toLowerCase().includes('mood') ||
-      c.toLowerCase().includes('tone') ||
-      c.toLowerCase().includes('harmony')
-    );
-
-  if (needsSplitToning) {
-    proTechniques.push(`🌈 SPLIT TONING (ACTIVATED - color harmony enhancement):
-    → Cinematic technique to add complementary color tones to shadows and highlights
-    → Applied AFTER white balance correction for creative polish
-
-    SHADOW TONING:
-    • Add subtle complementary color to dark areas
-    • Suggested: Deep blue, teal, or cool purple (depending on scene)
-    • Intensity: ${intensity === 'subtle' ? '3-6%' : intensity === 'balanced' ? '6-12%' : '12-18%'}
-
-    HIGHLIGHT TONING:
-    • Add warm complementary to bright areas
-    • Suggested: Golden, peach, or warm cream (depending on scene)
-    • Intensity: ${intensity === 'subtle' ? '4-8%' : intensity === 'balanced' ? '8-15%' : '15-20%'}
-
-    BALANCE CONTROL:
-    • Favor highlights for portraits (warm glow on face)
-    • Balance: ${intensity === 'subtle' ? '55/45 highlights' : intensity === 'balanced' ? '60/40 highlights' : '65/35 highlights'}
-
-    CRITICAL: Split toning is POLISH, not correction - apply only after neutral WB achieved
-    SKIN SAFETY: Exclude skin tones from shadow toning to prevent unhealthy appearance`);
-  }
-
-  // 🎨 WHITE BALANCE CORRECTIONS (PRIORITY #1)
-  if (diagnosis) {
-    if (diagnosis.white_balance === 'warm' || diagnosis.white_balance === 'yellow') {
-      corrections.push('WHITE BALANCE FIX: 3-Way Color Wheels correction - shift shadows/mids/highs toward neutral');
-      corrections.push('COLOR NEUTRALIZATION: Remove orange tint from skin using midtone wheel - restore natural hue');
-    } else if (diagnosis.white_balance === 'cool' || diagnosis.white_balance === 'blue') {
-      corrections.push('WHITE BALANCE FIX: 3-Way Color Wheels correction - warm up all three tonal ranges');
-      corrections.push('SKIN WARMTH: Midtone wheel toward orange/warm - restore healthy skin appearance');
-    } else if (diagnosis.white_balance === 'green' || diagnosis.white_balance === 'fluorescent') {
-      corrections.push('WHITE BALANCE FIX: 3-Way Color Wheels magenta push - neutralize fluorescent green');
-      corrections.push('SKIN CORRECTION: Heavy magenta in midtones - remove sickly tint from skin');
-    } else if (diagnosis.white_balance === 'mixed_lighting') {
-      corrections.push('MIXED LIGHT FIX: Selective Color Wheels per zone - different corrections for different sources');
-      corrections.push('FACE PRIORITY: Correct face midtones first - background can retain ambient color variance');
-    } else {
-      corrections.push('COLOR FINE-TUNE: Minor 3-Way adjustment - perfect neutral whites across tonal range');
-    }
-  }
-
-  // 🌈 SATURATION CORRECTIONS
-  if (diagnosis) {
-    if (diagnosis.saturation === 'oversaturated') {
-      corrections.push('SATURATION FIX: Reduce overall saturation - more natural, less punchy');
-      corrections.push('SKIN SATURATION: Reduce red/orange in skin via HSL - avoid sunburnt appearance');
-    } else if (diagnosis.saturation === 'undersaturated' || diagnosis.saturation === 'flat') {
-      corrections.push('VIBRANCE BOOST: Gentle saturation increase via Split Toning warmth - bring life to colors');
-      corrections.push('SELECTIVE SATURATION: Boost weak colors, protect already-saturated skin areas');
-    }
-  }
-
-  // 🧬 SKIN TONE COLOR ACCURACY
-  if (detectedSkinTone) {
-    corrections.push(`SKIN COLOR LOCK: Preserve "${detectedSkinTone}" skin accurately - Color Wheels must exclude skin hue range`);
-  } else {
-    corrections.push('SKIN COLOR PROTECTION: HSL lock on skin hues during Color Wheel adjustments - sacred');
-  }
-
-  // Default color corrections if no specific issues AND no pro techniques
-  if (corrections.length <= 1 && proTechniques.length === 0) {
-    corrections.push('COLOR OPTIMIZATION: Light 3-Way Color Wheels pass - subtle neutral polish');
-    corrections.push('NEUTRAL REFERENCE: Whites should be white, blacks should be black');
-    corrections.push('NATURAL SATURATION: Gentle Split Toning for color harmony - vibrant but realistic');
-  }
-
-  // 🧠 GEMINI SPECIFIC DIRECTIVES (same as V4 - important for intelligence)
-  if (diagnosis?.corrections_needed && diagnosis.corrections_needed.length > 0) {
-    diagnosis.corrections_needed.forEach((c: string) => {
-      if (c.toLowerCase().includes('color') || c.toLowerCase().includes('white balance') ||
-          c.toLowerCase().includes('saturation') || c.toLowerCase().includes('tint') ||
-          c.toLowerCase().includes('cast') || c.toLowerCase().includes('hue')) {
-        corrections.push(`GEMINI DIRECTIVE: ${c}`);
-      }
-    });
-  }
-
-  // Intensity modulation
-  const intensityLayer = getIntensityModulation(intensity, 'color');
-
-  // Build pro techniques section (only if activated)
-  const proTechniquesSection = proTechniques.length > 0
-    ? `\n\n🔬 PROFESSIONAL COLOR TECHNIQUES (CONDITIONALLY ACTIVATED):\n${proTechniques.join('\n\n')}`
-    : '';
+  // v6.7.0: Compact intensity multipliers
+  const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
+  const vibrance = Math.round(15 * strength);
+  const microContrast = Math.round(12 * strength);
 
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `🎨 INTELLIGENT CORRECTION: COLOR ACCURACY (White Balance & Natural Color Priority)
+    philosophy: `V3: OPTICAL CLARITY - Zone System Enhancement (Anti-Glow)
 
-DOMINANT APPROACH: Zero artistic bias - pure color accuracy and white balance correction.
-This variant prioritizes TRUE-TO-LIFE COLOR driven by AI analysis.
-${proTechniquesSection}
+ACTION:
+• Micro-contrast: +${microContrast}% local contrast boost
+• Vibrance: +${vibrance}% (luminance-preserving saturation)
+• Clarity: +${Math.round(10 * strength)}% mid-frequency detail
 
-🔍 GEMINI COLOR ANALYSIS RESULTS:
-${corrections.map(c => `• ${c}`).join('\n')}
+PHYSICS: f/8 optical sharpness simulation - perfect edge definition
 
-⚖️ COLOR CORRECTION PRIORITY ORDER:
-1. White balance correction FIRST (3-Way Color Wheels for precision)
-2. Color cast removal SECOND (tonal-range specific corrections)
-3. Skin tone protection THIRD (ethnic identity = sacred)
-4. Color harmony LAST (Split Toning polish if appropriate)
+FORBIDDEN: "Glow", "Halo", "Rim light", "Dreamy", "Soft focus"
+NO artificial light effects - pure optical enhancement only`,
+    technicalDirectives: `V3 TECHNICAL DIRECTIVES:
+• Vibrance: +${vibrance}% (protects saturated, lifts muted)
+• Micro-contrast: +${microContrast}% per-zone local contrast
+• Shadow depth: -${Math.round(8 * strength)}% luminance (rich blacks, no tint)
+• Clarity: +${Math.round(10 * strength)}% mid-frequency sharpness
+• White Balance: NEUTRAL - no color shift
 
-🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
-Color corrections applied contextually - professional contexts get neutral accurate colors,
-lifestyle contexts allow subtle warmth via Split Toning while maintaining accuracy.
-
-🛡️ COLOR ACCURACY PRINCIPLES:
-• Neutral white reference = TARGET (whites should be white in all zones)
-• Color casts = REMOVED via 3-Way Wheels (zone-specific correction)
-• Skin tones = PROTECTED (HSL lock during global adjustments)
-• Color harmony = POLISH via Split Toning (only after neutral achieved)
-
-${intensityLayer}`,
-    technicalDirectives: `COLOR ACCURACY TECHNICAL STACK:
-• White Balance: 3-Way Color Wheels (shadows, mids, highlights separate control)
-• Color Cast: Zone-specific correction using tonal wheels
-• Saturation: Vibrance (protects skin) over saturation (affects all)
-• HSL: Skin hue protection during global adjustments
-• Polish: Split Toning for shadow/highlight color harmony
-• Style: NONE - this is color correction, not artistic color grading
-
-🎨 V3 COLORIMETRY: "NATURAL VIBRANT" - GEMINI-ADAPTIVE (v6.4.7)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-⚡ V3 PHILOSOPHY: ENHANCE WHAT EXISTS (No Color Shift)
-Unlike V1 (warm) and V2 (cool), V3 applies NO color temperature shift.
-Instead, V3 creates visible differentiation through TECHNIQUE:
-• VIBRANCE boost (amplify existing colors)
-• MICRO-CONTRAST (natural "pop")
-• SHADOW DEPTH (richness without tint)
-
-🎯 GEMINI-ADAPTIVE INTELLIGENCE:
-Current lighting: "${lightingConditions || 'unknown'}"
-Current skin tone: "${detectedSkinTone || 'unknown'}"
-${diagnosis?.saturation === 'undersaturated' || diagnosis?.saturation === 'flat'
-  ? '→ Image is FLAT: Apply STRONGER vibrance boost to reveal colors'
-  : diagnosis?.saturation === 'oversaturated'
-  ? '→ Image is OVERSATURATED: Apply SUBTLE vibrance, focus on micro-contrast'
-  : '→ Standard vibrance enhancement based on intensity setting'}
-
-🌿 ZONE-BASED VIBRANCE BOOST (NOT color shift):
-Enhance existing colors per zone - natural "pop", not filter.
-
-┌─────────────────────────────────────────────────────────────────┐
-│ ALL ZONES - VIBRANCE ENHANCEMENT:                               │
-│ • Vibrance: +${intensity === 'intense' ? '18-25%' : intensity === 'balanced' ? '10-15%' : '5-8%'} (protects already-saturated)              │
-│ • Target: Reveal hidden color richness in all tones             │
-│ • Skin: Protected by vibrance algorithm (not oversaturated)     │
-│ • Eyes: Enhanced iris color saturation                          │
-│ • Clothing: Richer fabric colors                                │
-│ • Background: More vibrant environment                          │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ MICRO-CONTRAST (Natural "Pop"):                                 │
-│ • Local contrast: +${intensity === 'intense' ? '15-20%' : intensity === 'balanced' ? '8-12%' : '3-5%'}                                      │
-│ • Target: Fine detail enhancement, texture revelation           │
-│ • Creates 3D depth without color changes                        │
-│ • Professional "punch" that looks natural                       │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ SHADOW DEPTH (Richness without Tint):                           │
-│ • Shadow depth: +${intensity === 'intense' ? '18-25%' : intensity === 'balanced' ? '10-15%' : '5-8%'} richer blacks                         │
-│ • NO teal (unlike V2), NO orange (unlike V1)                    │
-│ • Pure black depth with maintained detail                       │
-│ • Creates professional dimensionality                           │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ CLARITY ENHANCEMENT:                                            │
-│ • Clarity: +${intensity === 'intense' ? '12-18%' : intensity === 'balanced' ? '6-10%' : '3-5%'}                                           │
-│ • Mid-frequency detail enhancement                              │
-│ • Reveals texture without artificial sharpening                 │
-│ • Natural "better camera" look                                  │
-└─────────────────────────────────────────────────────────────────┘
-
-🎯 V3 VISUAL IDENTITY:
-"Colors amplified, not shifted. The image pops naturally - richer, deeper,
-more vibrant, but still TRUE to the original. Reality enhanced, not filtered."
-
-❌ V3 EXPLICITLY FORBIDDEN:
-• Any color temperature shift (V3 is NEUTRAL on color)
-• Warm or cool tones added (that's V1/V2's job)
-• Teal shadows or orange highlights
-• Instagram-style filters
-• Desaturation (V3 ADDS vibrance)
-
-${BASE_HYGIENE}`,
-    negativePrompts: [
-      'heavy color grading', 'extreme teal and orange', 'vintage filter',
-      'instagram filter', 'oversaturated', 'desaturated', 'color cast',
-      'unnatural colors', 'changed skin tone', 'whitewashed', 'orange skin',
-      'warm cast', 'cool cast', 'film look', 'cinematic grading',
-      'LUT applied', 'preset look'
-    ]
+FORBIDDEN: Glow, halo, rim light, bloom, dreamy effects`,
+    negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect']
   };
 }
 
 /**
- * 🧠 BLEND 4: THE CORRECTOR (Gemini-Driven Intelligence)
- * Philosophy: "Zero artistic bias - pure problem solving"
- * Focus: Technical corrections based on Gemini's visual analysis
+ * 🔧 V4: TECHNICAL REFERENCE - v6.7.0 Zone System Compact
+ * Action: D65 Neutral Calibration
+ * Physics: Color science precision, zero artistic bias
  */
 function buildCorrectorBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
-  // Build corrections from Gemini's technical diagnosis
-  const corrections: string[] = [];
+  // v6.7.0: Compact intensity multipliers
+  const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
   const diagnosis = analysisData?.technical_diagnosis;
 
-  // v6.4.7: Extract Gemini-adaptive variables for intelligent corrections
-  const lightingConditions = analysisData?.lighting_conditions || analysisData?.lightingConditions;
-  const detectedSkinTone = analysisData?.detected_skin_tone || analysisData?.skinTone;
+  // v6.7.0: Build dynamic corrections (removed "NO CRITICAL ISSUES DETECTED")
+  const corrections: string[] = [];
 
-  if (diagnosis) {
-    // Exposure corrections
-    if (diagnosis.exposure === 'underexposed') {
-      corrections.push('EXPOSURE FIX: Lift shadows +0.5 to +0.8 EV, recover shadow detail');
-    } else if (diagnosis.exposure === 'overexposed') {
-      corrections.push('EXPOSURE FIX: Recover highlights -0.3 to -0.5 EV, reduce blown areas');
-    } else if (diagnosis.exposure === 'mixed') {
-      corrections.push('EXPOSURE FIX: HDR tone mapping - lift shadows, protect highlights simultaneously');
-    }
-
-    // White balance corrections
-    if (diagnosis.white_balance === 'warm') {
-      corrections.push('WHITE BALANCE FIX: Correct warm cast (-500K to -1000K), neutralize yellow/orange');
-    } else if (diagnosis.white_balance === 'cool') {
-      corrections.push('WHITE BALANCE FIX: Correct cool cast (+500K to +1000K), neutralize blue');
-    } else if (diagnosis.white_balance === 'mixed_lighting') {
-      corrections.push('WHITE BALANCE FIX: Selective WB correction by region, harmonize mixed sources');
-    }
-
-    // Noise corrections
-    if (diagnosis.noise_level === 'high') {
-      corrections.push('NOISE FIX: Strong luminance denoising, preserve edge detail, reduce chroma noise');
-    } else if (diagnosis.noise_level === 'moderate') {
-      corrections.push('NOISE FIX: Moderate denoising, maintain texture character');
-    }
-
-    // Sharpness corrections
-    if (diagnosis.sharpness === 'soft') {
-      corrections.push('SHARPNESS FIX: Deconvolution sharpening, enhance micro-contrast on edges');
-    } else if (diagnosis.sharpness === 'motion_blur') {
-      corrections.push('SHARPNESS FIX: Motion deblur where possible, accept residual softness');
-    }
-
-    // Additional corrections from Gemini
-    if (diagnosis.corrections_needed && diagnosis.corrections_needed.length > 0) {
-      diagnosis.corrections_needed.forEach((c: string) => {
-        corrections.push(`GEMINI DIRECTIVE: ${c}`);
-      });
-    }
+  if (diagnosis?.exposure === 'underexposed') {
+    corrections.push(`Shadows: lift +${Math.round(40 * strength)}%`);
+  } else if (diagnosis?.exposure === 'overexposed') {
+    corrections.push(`Highlights: recover -${Math.round(35 * strength)}%`);
   }
 
-  // Lighting condition adaptation
-  const lighting = analysisData?.lighting_conditions;
-  if (lighting === 'backlit') {
-    corrections.push('LIGHTING FIX: Fill flash simulation, balance foreground/background exposure');
-  } else if (lighting === 'low_light') {
-    corrections.push('LIGHTING FIX: Lift exposure carefully, prioritize denoise, accept some grain');
-  } else if (lighting === 'harsh_shadows') {
-    corrections.push('LIGHTING FIX: Shadow fill, soften harsh transitions, reduce contrast in shadows');
+  if (diagnosis?.sharpness === 'soft' || diagnosis?.sharpness === 'motion_blur') {
+    corrections.push(`Sharpness: deconvolution +${Math.round(50 * strength)}%`);
   }
 
-  // If no specific corrections needed
+  if (diagnosis?.noise_level === 'high') {
+    corrections.push(`Denoise: luminance -${Math.round(70 * strength)}%`);
+  }
+
+  // Always have at least one directive
   if (corrections.length === 0) {
-    corrections.push('NO CRITICAL ISSUES DETECTED: Apply balanced technical polish');
-    corrections.push('Fine-tune: Subtle exposure balance, micro-contrast, color harmony');
+    corrections.push('Dynamic range: optimize histogram');
+    corrections.push('Micro-contrast: enhance edges');
   }
-
-  // Intensity modulation for corrector
-  const intensityLayer = getIntensityModulation(intensity, 'corrector');
 
   return {
     title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
-    philosophy: `🧠 BLEND PHILOSOPHY: THE CORRECTOR (Intelligent Problem Solving)
+    philosophy: `V4: TECHNICAL REFERENCE - D65 Neutral Calibration
 
-DOMINANT APPROACH: Zero artistic bias - pure technical correction driven by AI analysis.
-This variant is the "Smart Auto" - fixes what's wrong without imposing a style.
+ACTION:
+• White Balance: D65 daylight neutral target
+• Histogram: Maximize dynamic range without clipping
+• Color: Zero artistic bias - pure accuracy
 
-🔍 GEMINI VISUAL ANALYSIS RESULTS:
+CORRECTIONS:
 ${corrections.map(c => `• ${c}`).join('\n')}
 
-⚖️ CORRECTION PRIORITY ORDER:
-1. Technical fixes FIRST (exposure, WB, noise, sharpness)
-2. Color accuracy SECOND (neutral, accurate rendering)
-3. Final polish LAST (subtle enhancement only)
+BIAS: ZERO artistic interpretation - technical accuracy only`,
+    technicalDirectives: `V4 TECHNICAL DIRECTIVES:
+• White Balance: D65 neutral (6500K reference)
+• Exposure: Histogram-centered, no clipping
+• Color: sRGB accurate, no grading
+• Sharpness: Optical clarity restoration
 
-🎯 DERIVATIVE CONTEXT (${derivative || 'General'}):
-Corrections are applied contextually - professional contexts get clinical precision,
-lifestyle contexts get natural correction that preserves mood.
-
-${intensityLayer}`,
-    technicalDirectives: `CORRECTOR TECHNICAL STACK:
-• Exposure: Fix to correct histogram (not creative interpretation)
-• White Balance: Neutral target (accurate color representation)
-• Noise: Appropriate to source quality (don't over-denoise)
-• Sharpness: Restore optical clarity (not artificial enhancement)
-• Color: Accurate, not graded (preserve original intent)
-• Style: NONE - this is restoration, not transformation
-
-🔧 V4 COLORIMETRY: "TECHNICAL POLISH" - GEMINI-ADAPTIVE (v6.4.7)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-⚡ V4 PHILOSOPHY: PURE TECHNICAL CORRECTION (No Color Grading)
-V4 has NO colorimetry signature - this is INTENTIONAL.
-Unlike V1 (warm grading), V2 (cool grading), V3 (vibrance boost),
-V4 applies ZERO stylistic color changes. Pure TECHNICAL corrections only.
-
-📊 V4 ROLE IN THE SYSTEM:
-• V4 is the TECHNICAL REFERENCE - pure Gemini-driven correction
-• NO warm shift (unlike V1 Golden Warmth)
-• NO cool shift (unlike V2 Cool Editorial)
-• NO vibrance boost (unlike V3 Natural Vibrant)
-• V4 = what the image NEEDS technically, not what looks "nice"
-
-🎯 GEMINI-ADAPTIVE INTELLIGENCE:
-Current lighting: "${lightingConditions || 'unknown'}"
-Current skin tone: "${detectedSkinTone || 'unknown'}"
-${diagnosis?.exposure === 'underexposed'
-  ? '→ Image is UNDEREXPOSED: Apply STRONG shadow recovery, careful highlight protection'
-  : diagnosis?.exposure === 'overexposed'
-  ? '→ Image is OVEREXPOSED: Apply STRONG highlight recovery, maintain shadow depth'
-  : diagnosis?.exposure === 'mixed'
-  ? '→ Image has MIXED exposure: Apply zone-specific corrections, HDR tone mapping'
-  : '→ Exposure acceptable: Apply subtle optimization only'}
-
-🔧 ZONE-BASED TECHNICAL CORRECTIONS (NOT artistic grading):
-Fix exposure issues per luminosity zone - pure restoration.
-
-┌─────────────────────────────────────────────────────────────────┐
-│ HIGHLIGHTS (Zone 1 - Brightest 15%):                            │
-│ • Highlight recovery: ${intensity === 'intense' ? '80-100%' : intensity === 'balanced' ? '50-70%' : '20-40%'} of clipped detail           │
-│ • Target: Restore blown highlights to visible detail            │
-│ • Method: Tone curve compression, local contrast adjustment     │
-│ • NO color shift - pure luminance correction                    │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ MIDTONES (Zones 2-4 - 15-85%): 🎯 EXPOSURE ANCHOR                │
-│ • Exposure balance: ±${intensity === 'intense' ? '0.3-0.5' : intensity === 'balanced' ? '0.15-0.25' : '0.05-0.1'} EV correction max           │
-│ • Target: Optimal face/subject exposure (histogram centered)    │
-│ • Skin tones: Preserved exactly (no color shift applied)        │
-│ • Method: Midtone gamma adjustment, local exposure balance      │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ SHADOWS (Zone 5 - Darkest 15%):                                  │
-│ • Shadow recovery: ${intensity === 'intense' ? '70-90%' : intensity === 'balanced' ? '40-60%' : '15-30%'} lift                              │
-│ • Target: Reveal shadow detail while maintaining black point    │
-│ • Method: Tone curve lift, local shadow boost                   │
-│ • NO tint added - pure luminance recovery                       │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ NOISE REDUCTION (Gemini-Adaptive):                               │
-│ ${diagnosis?.noise_level === 'high'
-    ? `• STRONG denoising: ${intensity === 'intense' ? '80-95%' : intensity === 'balanced' ? '60-75%' : '40-55%'} noise reduction`
-    : diagnosis?.noise_level === 'moderate'
-    ? `• MODERATE denoising: ${intensity === 'intense' ? '50-70%' : intensity === 'balanced' ? '30-45%' : '15-25%'} noise reduction`
-    : `• LIGHT denoising: ${intensity === 'intense' ? '25-40%' : intensity === 'balanced' ? '10-20%' : '5-10%'} noise reduction`}                 │
-│ • Luminance noise: Primary target                                │
-│ • Chroma noise: Secondary target (skin color protection)        │
-│ • Edge preservation: CRITICAL (avoid plastic look)              │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ SHARPNESS RESTORATION (Gemini-Adaptive):                         │
-│ ${diagnosis?.sharpness === 'soft' || diagnosis?.sharpness === 'motion_blur'
-    ? `• RESTORATIVE sharpening: ${intensity === 'intense' ? '60-80%' : intensity === 'balanced' ? '35-50%' : '15-25%'} deconvolution`
-    : `• ENHANCEMENT sharpening: ${intensity === 'intense' ? '30-45%' : intensity === 'balanced' ? '15-25%' : '5-12%'} unsharp mask`}           │
-│ • Edge clarity: Restore optical sharpness                        │
-│ • Micro-contrast: Natural detail enhancement                     │
-│ • Halos: FORBIDDEN (over-sharpening artifact)                   │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│ WHITE BALANCE (Neutral Target):                                  │
-│ ${diagnosis?.white_balance === 'warm'
-    ? `• Correction: Remove warm cast (-${intensity === 'intense' ? '800-1200K' : intensity === 'balanced' ? '400-700K' : '200-350K'})`
-    : diagnosis?.white_balance === 'cool'
-    ? `• Correction: Remove cool cast (+${intensity === 'intense' ? '800-1200K' : intensity === 'balanced' ? '400-700K' : '200-350K'})`
-    : diagnosis?.white_balance === 'green' || diagnosis?.white_balance === 'fluorescent'
-    ? `• Correction: Remove green cast (magenta +${intensity === 'intense' ? '15-25' : intensity === 'balanced' ? '8-15' : '3-8'})`
-    : '• Correction: Minor neutral fine-tuning only'}                                     │
-│ • Target: D65 daylight neutral (true white reference)            │
-│ • Skin protection: Maintain natural skin warmth                  │
-│ • NO creative WB shift (that's V1/V2's job)                     │
-└─────────────────────────────────────────────────────────────────┘
-
-🎯 V4 VISUAL IDENTITY:
-"Technically perfect, creatively neutral. V4 answers: what does this image
-NEED to be technically correct? It's the clean restoration baseline -
-all problems fixed, no style imposed. The reference against which to
-compare V1-V3's artistic signatures."
-
-❌ V4 EXPLICITLY FORBIDDEN:
-• Any warm color grading (that's V1's signature)
-• Any cool color grading (that's V2's signature)
-• Any vibrance/saturation boost (that's V3's signature)
-• Split toning or color wash
-• Creative white balance shifts
-• Film emulation or LUT looks
-• Any artistic interpretation whatsoever
-
-${BASE_HYGIENE}`,
-    negativePrompts: [
-      'heavy filter', 'artistic interpretation', 'style transfer',
-      'color grading', 'vintage look', 'film emulation',
-      'over-processed', 'artificial look', 'dramatic effect',
-      'warm grading', 'cool grading', 'teal and orange',
-      'cinematic look', 'film simulation'
-    ]
+FORBIDDEN: Warm grading, cool grading, split toning, vibrance boost`,
+    negativePrompts: ['color grading', 'warm cast', 'cool cast', 'film look', 'cinematic', 'artistic']
   };
 }
 

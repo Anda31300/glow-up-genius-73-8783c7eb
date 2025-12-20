@@ -326,6 +326,111 @@ INTENSE CREATIVE ("Metamorphosis" - The Transformation):
 }
 
 // ========================================
+// 📊 DYNAMIC STRENGTH MODULATOR - v6.8.0
+// ========================================
+// Philosophy: Strength should be modulated by Initial Quality.
+// - Low quality (blurry, noisy) → HIGHER strength + strict LOCKS
+// - Standard quality → Current values
+// - High quality (HD, clean) → LOWER strength (don't destroy pro grain)
+
+export interface DynamicStrengthResult {
+  adjustedStrength: number;
+  qualityTier: 'low' | 'standard' | 'high';
+  forceLocks: boolean;
+  explanation: string;
+}
+
+/**
+ * 🎚️ DYNAMIC STRENGTH MODULATOR
+ * Adjusts img2img strength based on source image quality.
+ *
+ * LOGIC:
+ * - technical_quality < 40: LOW quality → Increase strength to 0.60-0.65
+ *   → We need to reconstruct more pixels to "save" the image
+ *   → LOCKS are FORCED to prevent hallucinations on blurry source
+ *
+ * - technical_quality 40-75: STANDARD quality → Use base strength
+ *   → Default behavior, balanced reconstruction
+ *
+ * - technical_quality > 75: HIGH quality (HD) → Reduce strength to 0.30-0.40
+ *   → Source is already excellent, only micro-adjustments needed
+ *   → Don't destroy professional grain/texture
+ *
+ * @param baseStrength - The strength from getModeIntensityConfig
+ * @param technicalQuality - Score from Gemini (0-100)
+ * @param renderMode - 'faithful' or 'creative'
+ * @returns DynamicStrengthResult with adjusted strength and metadata
+ */
+export function modulateStrengthByQuality(
+  baseStrength: number,
+  technicalQuality: number | undefined,
+  renderMode: 'faithful' | 'creative'
+): DynamicStrengthResult {
+  // Default if no quality score available
+  if (technicalQuality === undefined || technicalQuality === null) {
+    console.log(`[DynamicStrength] ⚠️ No technical_quality score, using base strength: ${baseStrength}`);
+    return {
+      adjustedStrength: baseStrength,
+      qualityTier: 'standard',
+      forceLocks: false,
+      explanation: 'No quality data - using default strength'
+    };
+  }
+
+  const quality = Math.max(0, Math.min(100, technicalQuality));
+
+  // ========================================
+  // LOW QUALITY (<40) - Reconstruction Mode
+  // ========================================
+  if (quality < 40) {
+    // For Faithful: increase to 0.60-0.65 range
+    // For Creative: increase proportionally
+    const lowQualityBoost = renderMode === 'faithful' ? 0.62 : Math.min(baseStrength + 0.10, 0.90);
+
+    console.log(`[DynamicStrength] 🔴 LOW QUALITY (${quality}/100) → Strength boosted: ${baseStrength} → ${lowQualityBoost}`);
+
+    return {
+      adjustedStrength: lowQualityBoost,
+      qualityTier: 'low',
+      forceLocks: true, // CRITICAL: Force LOCKS to prevent hallucinations on blurry source
+      explanation: `Low quality source (${quality}/100) - Reconstruction mode active. LOCKS FORCED to prevent hallucinations.`
+    };
+  }
+
+  // ========================================
+  // HIGH QUALITY (>75) - Preservation Mode
+  // ========================================
+  if (quality > 75) {
+    // For Faithful: reduce to 0.30-0.40 range
+    // For Creative: reduce by 15-20%
+    const highQualityReduction = renderMode === 'faithful'
+      ? Math.max(0.30, baseStrength - 0.15)
+      : Math.max(0.45, baseStrength - 0.12);
+
+    console.log(`[DynamicStrength] 🟢 HIGH QUALITY (${quality}/100) → Strength reduced: ${baseStrength} → ${highQualityReduction}`);
+
+    return {
+      adjustedStrength: highQualityReduction,
+      qualityTier: 'high',
+      forceLocks: false,
+      explanation: `High quality source (${quality}/100) - Micro-contrast mode. Preserving pro grain.`
+    };
+  }
+
+  // ========================================
+  // STANDARD QUALITY (40-75) - Default Mode
+  // ========================================
+  console.log(`[DynamicStrength] 🟡 STANDARD QUALITY (${quality}/100) → Using base strength: ${baseStrength}`);
+
+  return {
+    adjustedStrength: baseStrength,
+    qualityTier: 'standard',
+    forceLocks: false,
+    explanation: `Standard quality source (${quality}/100) - Default processing.`
+  };
+}
+
+// ========================================
 // PHYSICS BOOSTERS - DISTANCE-BASED
 // ========================================
 
