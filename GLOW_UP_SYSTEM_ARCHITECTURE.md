@@ -1,9 +1,61 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v7.5.0 - CONVERGENCE FINALE
+**Version**: v7.5.1 - HOTFIX IRIS COLOR PROTECTION
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🚨 v7.5.1 HOTFIX - IRIS COLOR PROTECTION (FAITHFUL MODE)
+
+### Problème Critique Résolu
+**Régression:** L'IA changeait la couleur des yeux en mode Faithful Intense (Marron → Bleu).
+**Cause:** Les BIOMETRIC_ANCHORS protégeaient la structure osseuse (forme) mais PAS la pigmentation (couleur).
+**Impact:** Violation de la promesse "Fidèle" - modification de l'identité biométrique.
+
+### Solution Implémentée
+
+**Fichier modifié:** `supabase/functions/_shared/universalMatrix.ts`
+
+**Nouvelle constante `BIOMETRIC_ANCHORS` (lignes 145-166):**
+```typescript
+export const BIOMETRIC_ANCHORS = `
+🦴 OSTEOLOGICAL & PIGMENT LOCK (MANDATORY IDENTITY PROTECTION):
+• LOCK: Zygomatic arch width (cheekbone distance)
+• LOCK: Mandibular angle (jawline shape)
+• LOCK: Nasal bridge width and dorsum profile
+• LOCK: Orbital bone structure (eye socket shape)
+• LOCK: Interpupillary distance (IPD) - EXACT pixel match
+• LOCK: Canthal tilt (eye angle) - CRITICAL
+• LOCK: IRIS COLOR/MELANIN - STRICTLY PRESERVE ORIGINAL HUE. Do not brighten dark eyes to blue/green.
+
+🧬 TEXTURE-AWARE SEPARATION (ANTI-FILTER PROTOCOL):
+• PRESERVE: Macro-pores (>0.5mm) = IDENTITY MARKERS
+• SMOOTH: Micro-roughness (<0.3mm) = NOISE/BAD LIGHTING
+• PRESERVE: Moles, freckles, birthmarks = BIOMETRIC DATA
+• SMOOTH: Uneven redness, temporary blemishes = CORRECTABLE
+`;
+```
+
+### Injection dans les 3 niveaux d'intensité Faithful
+
+| Intensité | Version | Protection IRIS |
+|-----------|---------|-----------------|
+| Subtle (0.38) | v7.5.1 | ✅ `${BIOMETRIC_ANCHORS}` |
+| Balanced (0.48) | v7.5.1 | ✅ `${BIOMETRIC_ANCHORS}` |
+| Intense (0.58) | v7.5.1 | ✅ `${BIOMETRIC_ANCHORS}` + mention explicite |
+
+### Renforcement Intense (0.58)
+
+Message supplémentaire ajouté pour l'intensité la plus risquée:
+```
+⚠️ CRITICAL v7.5.1: The higher strength (0.58) is ONLY for texture/lighting, NOT for morphology or pigmentation.
+IRIS COLOR MUST BE PRESERVED - Do NOT brighten dark eyes to blue/green (aesthetic bias).
+
+🔒 STILL LOCKED: [...], IRIS COLOR/MELANIN
+🔓 ALLOWED: [...] (NO eye color changes)
+```
 
 ---
 

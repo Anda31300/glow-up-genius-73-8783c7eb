@@ -142,6 +142,29 @@ export const STEAM_ENGINE_FOOD = `
 ✅ RESULT: "Just served" hot food appearance that triggers appetite.
 `;
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 🦴 v7.5.1 BIOMETRIC_ANCHORS - OSTEOLOGICAL & PIGMENT LOCK (HOTFIX)
+// ═══════════════════════════════════════════════════════════════════════════
+// CRITICAL: Protects BOTH bone structure AND pigmentation (iris color, skin tone)
+// Fixes regression where AI was changing eye color (brown → blue) at high strength
+// ═══════════════════════════════════════════════════════════════════════════
+export const BIOMETRIC_ANCHORS = `
+🦴 OSTEOLOGICAL & PIGMENT LOCK (MANDATORY IDENTITY PROTECTION):
+• LOCK: Zygomatic arch width (cheekbone distance)
+• LOCK: Mandibular angle (jawline shape)
+• LOCK: Nasal bridge width and dorsum profile
+• LOCK: Orbital bone structure (eye socket shape)
+• LOCK: Interpupillary distance (IPD) - EXACT pixel match
+• LOCK: Canthal tilt (eye angle) - CRITICAL
+• LOCK: IRIS COLOR/MELANIN - STRICTLY PRESERVE ORIGINAL HUE. Do not brighten dark eyes to blue/green.
+
+🧬 TEXTURE-AWARE SEPARATION (ANTI-FILTER PROTOCOL):
+• PRESERVE: Macro-pores (>0.5mm) = IDENTITY MARKERS
+• SMOOTH: Micro-roughness (<0.3mm) = NOISE/BAD LIGHTING
+• PRESERVE: Moles, freckles, birthmarks = BIOMETRIC DATA
+• SMOOTH: Uneven redness, temporary blemishes = CORRECTABLE
+`;
+
 /**
  * THE UNIVERSAL MATRIX
  *
@@ -203,18 +226,12 @@ export function getModeIntensityConfig(
           strength: 0.38, // v6.6.0: +0.03 (was 0.35)
           philosophyInjection: baseConfig.philosophyInjection + `
 
-SUBTLE FAITHFUL ("Invisible Restoration") - v6.6.0:
+SUBTLE FAITHFUL ("Invisible Restoration") - v7.5.1:
 - Light denoising and color correction only
 - Preserve 62% original pixels minimum
 - Touch lighting ONLY - do NOT touch structure
 
-🦴 OSTEOLOGICAL ANCHOR (MANDATORY):
-• LOCK: Zygomatic arch width (cheekbone distance)
-• LOCK: Mandibular angle (jawline shape)
-• LOCK: Nasal bridge width and dorsum profile
-• LOCK: Orbital bone structure (eye socket shape)
-• LOCK: Interpupillary distance (IPD) - EXACT pixels
-These are BONE STRUCTURES - they CANNOT change.
+${BIOMETRIC_ANCHORS}
 
 💡 RELIGHTING AMPLIFICATION ONLY (v7.2.0 - CRITICAL):
 • AMPLIFY existing light direction - NEVER change it
@@ -234,19 +251,12 @@ These are BONE STRUCTURES - they CANNOT change.
           strength: 0.48, // v6.6.0: +0.03 (was 0.45)
           philosophyInjection: baseConfig.philosophyInjection + `
 
-BALANCED FAITHFUL ("Expert Sublimation") - v6.6.0:
+BALANCED FAITHFUL ("Expert Sublimation") - v7.5.1:
 - Professional studio lighting simulation
 - Preserve 52% original pixels minimum
 - Enhanced texture quality WITHOUT structure modification
 
-🦴 OSTEOLOGICAL ANCHOR (MANDATORY):
-• LOCK: Zygomatic arch width (cheekbone distance)
-• LOCK: Mandibular angle (jawline shape)
-• LOCK: Nasal bridge width and dorsum profile
-• LOCK: Orbital bone structure (eye socket shape)
-• LOCK: Interpupillary distance (IPD) - EXACT pixels
-• LOCK: Canthal tilt (eye angle) - CRITICAL
-These are BONE STRUCTURES - they CANNOT change.
+${BIOMETRIC_ANCHORS}
 
 💡 RELIGHTING AMPLIFICATION ONLY (v7.2.0 - CRITICAL):
 • AMPLIFY existing light direction - NEVER change it
@@ -256,13 +266,7 @@ These are BONE STRUCTURES - they CANNOT change.
 • WHY: Changing light direction = changing shadow shapes = conflicting with bone locks
 • ALLOWED: Stronger key light, softer fill, better shadow gradients (SAME DIRECTION)
 
-🧬 TEXTURE-AWARE SEPARATION:
-• PRESERVE: Macro-pores (>0.5mm) = IDENTITY MARKERS
-• SMOOTH: Micro-roughness (<0.3mm) = NOISE/BAD LIGHTING
-• PRESERVE: Moles, freckles, birthmarks = BIOMETRIC
-• SMOOTH: Uneven redness, temporary blemishes = CORRECTABLE
-
-🔒 LOCKED: Geometry, pose, clothing style, facial structure, LIGHT DIRECTION
+🔒 LOCKED: Geometry, pose, clothing style, facial structure, LIGHT DIRECTION, IRIS COLOR
 🔓 ALLOWED: Skin texture refinement, shadow/highlight optimization, color grading, light QUALITY upgrade`
         };
 
@@ -270,22 +274,15 @@ These are BONE STRUCTURES - they CANNOT change.
         // v7.2.0: Build intense philosophy with conditional Light Wrap for background focus
         let intensePhilosophy = baseConfig.philosophyInjection + `
 
-INTENSE FAITHFUL ("PRO RETOUCHING UNLOCKED") - v6.6.0:
+INTENSE FAITHFUL ("PRO RETOUCHING UNLOCKED") - v7.5.1 HOTFIX:
 - Magazine-quality transformation while preserving identity
 - Preserve 42% original pixels minimum (new floor)
 - Maximum micro-contrast, optical sharpness, and light sculpting
 
-🦴 OSTEOLOGICAL ANCHOR (CRITICAL - COMPENSATES FOR HIGHER STRENGTH):
-• LOCK: Zygomatic arch width (cheekbone distance) - EXACT MATCH
-• LOCK: Mandibular angle (jawline shape) - NO SLIMMING
-• LOCK: Nasal bridge width and dorsum profile - NO REFINEMENT
-• LOCK: Orbital bone structure (eye socket shape) - EXACT
-• LOCK: Interpupillary distance (IPD) - PIXEL-PERFECT
-• LOCK: Canthal tilt (eye angle) - DO NOT MODIFY
-• LOCK: Philtrum length and width - EXACT
-• LOCK: Ear position and shape - UNCHANGED
-These are BONE STRUCTURES - they CANNOT change under ANY circumstance.
-The higher strength (0.58) is ONLY for texture/lighting, NOT for morphology.
+${BIOMETRIC_ANCHORS}
+
+⚠️ CRITICAL v7.5.1: The higher strength (0.58) is ONLY for texture/lighting, NOT for morphology or pigmentation.
+IRIS COLOR MUST BE PRESERVED - Do NOT brighten dark eyes to blue/green (aesthetic bias).
 
 💡 RELIGHTING AMPLIFICATION ONLY (v7.2.0 - CRITICAL FOR INTENSE):
 • AMPLIFY existing light direction - NEVER change it
@@ -297,27 +294,16 @@ The higher strength (0.58) is ONLY for texture/lighting, NOT for morphology.
 • ALLOWED: Much stronger key, professional fill ratio (3:1), rim light enhancement
 • RESULT: "Same direction, magazine quality" - NOT "New direction"
 
-🧬 TEXTURE-AWARE FREQUENCY SEPARATION (Pro Retouching):
-• HIGH FREQUENCY (PRESERVE): Macro-pores, skin texture variance by zone
-  → T-zone: larger pores, more visible
-  → Cheeks: medium texture, natural variance
-  → Under-eyes: fine texture, natural lines
-• LOW FREQUENCY (SMOOTH): Micro-roughness, uneven color, noise
-  → Digital noise, ISO artifacts, compression artifacts
-  → Temporary blemishes, uneven redness
-  → Harsh shadow transitions from bad lighting
-• BIOMETRIC (NEVER TOUCH): Moles, freckles, birthmarks, scars
-
 🔬 TECHNICAL ENHANCEMENT:
 - Force micro-contrast (skin texture definition)
 - Optical sharpness on eyes, lips, hair detail
 - Professional color science (Rec.709 compliance)
 - Dodge & Burn light sculpting ALONG EXISTING SHADOWS (cheekbones, jawline, nose bridge)
 
-🔒 STILL LOCKED: Facial geometry, bone structure, pose, CLOTHING (color/style/type), identity markers, LIGHT DIRECTION
-🔓 ALLOWED: Aggressive lighting QUALITY improvement, texture enhancement, advanced color grading, light-based facial sculpting WITHIN EXISTING SHADOW MAP (NO clothing changes, NO light direction changes)
+🔒 STILL LOCKED: Facial geometry, bone structure, pose, CLOTHING (color/style/type), identity markers, LIGHT DIRECTION, IRIS COLOR/MELANIN
+🔓 ALLOWED: Aggressive lighting QUALITY improvement, texture enhancement, advanced color grading, light-based facial sculpting WITHIN EXISTING SHADOW MAP (NO clothing changes, NO light direction changes, NO eye color changes)
 
-⚠️ CRITICAL: Touch skin texture, AMPLIFY lighting - do NOT touch bones, shapes, or light DIRECTION.
+⚠️ CRITICAL: Touch skin texture, AMPLIFY lighting - do NOT touch bones, shapes, light DIRECTION, or EYE COLOR.
 The user wants a "Wow" result that looks 95% like them, not a "Bof" result that looks 100% like them.`;
 
         // 🔦 v7.2.0 CROSS-POLLINATION: Add Light Wrap when background is being replaced
