@@ -954,10 +954,13 @@ RESULT MUST: Show the same skin tone as the original image, with improved lighti
               const currentModeForFraming = enhancementMode || 'balanced';
               const currentRenderModeForFraming = renderMode === 'creative' ? 'creative' : 'faithful';
 
-              // 🛡️ v6.9.5 FIX: Define currentMode/currentRenderMode EARLY for Creative Engine usage
+              // 🛡️ v6.9.5 FIX: Define ALL Creative Engine dependencies EARLY
               // These are used by buildCreativeEngine() calls before the later Phase 4 section
               const currentMode = enhancementMode || 'balanced';
               const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
+              // 🛡️ v6.9.5c FIX: framingType must be defined BEFORE buildCreativeEngine calls
+              const earlyFramingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
+              const framingType = earlyFramingConstraint?.type || undefined;
 
               if (subCategory) {
                 try {
@@ -1425,9 +1428,9 @@ Think: Color calibration target, passport photo accuracy.
 
               // isPortraitCategory is already defined at function level (line 138-141)
 
-              // 🎯 Extract framing constraint early for both framing AND derivative prompts
+              // 🎯 Extract framing constraint for Phase 4 (framingType already defined at line ~962)
               const framingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
-              const framingType = framingConstraint?.type || undefined;
+              // 🛡️ v6.9.5c: framingType now defined earlier for Creative Engine
 
               // 1️⃣ FRAMING PROMPT (always apply if subCategory exists with dynamic constraints)
               if (subCategory && framingConstraint) {
