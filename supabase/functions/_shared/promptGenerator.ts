@@ -4089,6 +4089,52 @@ export function sanitizePromptForGeneration(
   }
 
   // ========================================
+  // STEP 6.57: POSE LEAKS & SYNTAX BUGS - v7.12.1 FAITHFUL PURITY
+  // ========================================
+  // PROBLEM: Old Gemini analyses (coherentPrompt) contain pose transformation
+  // directives that pollute FAITHFUL mode which should NEVER change pose.
+  //
+  // POSE LEAKS BLACKLIST:
+  // - "Dramatic pose changes are AUTHORIZED"
+  // - "You may transform casual pose"
+  // - "adjust viewing angle for maximum impact"
+  // - "pose:" followed by permissive text
+  //
+  // SYNTAX BUGS:
+  // - Orphan phrases ending with " ." due to missing variables
+  // ========================================
+  const POSE_LEAKS_BLACKLIST = [
+    // === POSE TRANSFORMATION LEAKS (FAITHFUL SHOULD NEVER TOUCH POSE) ===
+    /\bDramatic pose changes are AUTHORIZED\b/gi,
+    /\bYou may transform casual pose\b/gi,
+    /\badjust viewing angle for maximum impact\b/gi,
+    /\bpose adjustments? (?:are |is )?authorized\b/gi,
+    /\bpose transformation\b/gi,
+    /\btransform(?:ing)? (?:the )?pose\b/gi,
+    /\bchange(?:ing)? (?:the )?pose\b/gi,
+    /\bmodify(?:ing)? (?:the )?pose\b/gi,
+    /\bpose:\s*[^.\n]*(?:authorized|allowed|permitted|transform|change|dramatic)[^.\n]*/gi,
+    // === ANGLE TRANSFORMATION LEAKS ===
+    /\bangle adjustments? (?:are |is )?authorized\b/gi,
+    /\bviewing angle (?:changes?|modifications?) (?:are |is )?(?:authorized|allowed)\b/gi,
+    /\bchange(?:ing)? (?:the )?(?:viewing )?angle\b/gi,
+  ];
+
+  for (const pattern of POSE_LEAKS_BLACKLIST) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+
+  // === SYNTAX BUGS: Orphan phrases with isolated periods ===
+  // Pattern: "Some text word ." where variable was missing
+  // Examples: "Shift color temperature ." / "Apply enhancement ."
+  sanitized = sanitized.replace(/\b\w+\s+\w+\s+\.\s*(?=\n|$)/g, ''); // "word word ." at end
+  sanitized = sanitized.replace(/\s+\.\s*(?=\n)/g, '\n');            // " ." before newline
+  sanitized = sanitized.replace(/\s+\.\s+\./g, '.');                 // " . ." → "."
+  sanitized = sanitized.replace(/\s{2,}\./g, '.');                   // "  ." → "."
+
+  console.log(`[Sanitizer] 🛡️ v7.12.1: Pose leaks and syntax bugs cleaned`);
+
+  // ========================================
   // STEP 6.6: PRESERVE → LOCK REPLACEMENT - v6.8.0
   // ========================================
   // "Preserve" is ambiguous (preserve pixels vs preserve identity).
