@@ -1,4 +1,4 @@
-avan/**
+/**
  * 🎨 DERIVATIVE COLOR PALETTES - DYNAMIC COLOR HARMONY ENGINE
  *
  * Phase 2 du Creative Mode Intelligence System
