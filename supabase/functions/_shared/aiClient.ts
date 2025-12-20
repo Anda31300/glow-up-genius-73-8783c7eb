@@ -740,7 +740,7 @@ export async function callNanoBananaImageGeneration(
       // Add mode-specific negative prompts (explicitMode is already normalized above)
       if (explicitMode === 'intense') {
         // INTENSE mode: avoid subtlety
-        negativePromptParts.push("subtle", "minimal", "barely noticeable", "conservative", "weak changes");
+        negativePromptParts.push("subtle", "minimal", "imperceptible", "weak changes");
       } else if (explicitMode === 'subtle') {
         // SUBTLE mode: avoid overdoing
         negativePromptParts.push("dramatic", "obvious", "artificial", "over-processed", "extreme changes");

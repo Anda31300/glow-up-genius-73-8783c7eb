@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, buildCreativeEngine, type SignatureBlendResult, type BlendGuardConditions, type ModulatedCreativeScope, type CreativeEngineParams } from "../_shared/promptGenerator.ts";
+import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, buildCreativeEngine, CONVERGENCE_NEGATIVES, type SignatureBlendResult, type BlendGuardConditions, type ModulatedCreativeScope, type CreativeEngineParams } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig, modulateStrengthByQuality } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
@@ -611,16 +611,17 @@ serve(async (req) => {
             const recipeParams = selectedRecipe.parameters || {};
 
             // 🎯 REAL INTENSITY MODULATIONS - Applied to generation parameters
+            // v7.0.1 CLEAN SLATE: strength_multiplier REMOVED - universalMatrix is the ONLY source of truth
             const intensityConfig = {
               intense: {
                 multiplier: 1.5,
-                prompt_suffix: "Make the changes DRAMATIC and OBVIOUS. Push the transformation significantly.",
-                strength_multiplier: 1.3
+                prompt_suffix: "Make the changes DRAMATIC and OBVIOUS. Push the transformation significantly."
+                // strength_multiplier: REMOVED - use universalMatrix (0.85 for Creative Intense)
               },
               subtle: {
                 multiplier: 0.6,
-                prompt_suffix: "Keep changes SUBTLE and NATURAL. Preserve the original character.",
-                strength_multiplier: 0.7
+                prompt_suffix: "Keep changes SUBTLE and NATURAL. Preserve the original character."
+                // strength_multiplier: REMOVED - use universalMatrix (0.55 for Creative Subtle)
               }
             };
 
@@ -633,7 +634,7 @@ serve(async (req) => {
                 parameters: {
                   ...recipeParams,
                   intensity_level: 'intense',
-                  strength_multiplier: intensityConfig.intense.strength_multiplier,
+                  // v7.0.1: strength_multiplier REMOVED - universalMatrix is SSOT
                   specific_directives: (recipeParams.specific_directives || '') + ' | ' + intensityConfig.intense.prompt_suffix,
                   primary_focus: recipeParams.primary_focus,
                   secondary_focus: recipeParams.secondary_focus,
@@ -648,7 +649,7 @@ serve(async (req) => {
                 parameters: {
                   ...recipeParams,
                   intensity_level: 'subtle',
-                  strength_multiplier: intensityConfig.subtle.strength_multiplier,
+                  // v7.0.1: strength_multiplier REMOVED - universalMatrix is SSOT
                   specific_directives: (recipeParams.specific_directives || '') + ' | ' + intensityConfig.subtle.prompt_suffix,
                   primary_focus: recipeParams.primary_focus,
                   secondary_focus: recipeParams.secondary_focus
@@ -1440,9 +1441,17 @@ Think: Color calibration target, passport photo accuracy.
               }
 
               // 2️⃣ DERIVATIVE PROMPT (add if derivative exists)
+              // ⚠️ v7.2.0 FIX: SKIP legacy generateContextualDerivativePrompt for CREATIVE mode
+              // Creative mode already handles derivatives via buildCreativeEngine → creativeZoneSystem
+              // Calling BOTH causes "double injection" conflict (duplicate/conflicting directives)
               const derivative = derivatives?.[0] || '';
               let derivativePrompt = ''; // Declare outside if block for PHASE 4.5 access
-              if (derivative) {
+
+              // 🔧 v7.2.0: Only use legacy derivative system for FAITHFUL mode
+              // CREATIVE mode uses the new Creative Zone System (already called in buildCreativeEngine)
+              const shouldUseLegacyDerivatives = currentRenderMode === 'faithful';
+
+              if (derivative && shouldUseLegacyDerivatives) {
                 derivativePrompt = generateContextualDerivativePrompt({
                   derivative,
                   intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
@@ -1463,6 +1472,8 @@ Think: Color calibration target, passport photo accuracy.
                     console.log(`[Variant ${variantIndex}] ✅ DERIVATIVE PROMPT applied for "${derivative}"`);
                   }
                 }
+              } else if (derivative && !shouldUseLegacyDerivatives) {
+                console.log(`[Variant ${variantIndex}] 🔧 v7.2.0: SKIPPED legacy generateContextualDerivativePrompt (Creative mode uses buildCreativeEngine → creativeZoneSystem)`);
               }
 
               // ✅ Apply contextual enrichment to final prompt
@@ -1884,13 +1895,25 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
 
               let generatedImageUrl: string | null = null;
               try {
+                // 🔄 v7.2.0: Merge CONVERGENCE_NEGATIVES for both modes
+                // Faithful mode now uses the same unified negatives as Creative mode
+                const unifiedNegativePrompts = [
+                  ...zoomNegativePrompts,
+                  ...(isFaithfulMode ? CONVERGENCE_NEGATIVES : [])
+                  // Note: Creative mode already includes CONVERGENCE_NEGATIVES via buildCreativeEngine
+                ];
+
                 // 🍌 Select generation model based on bananaModel parameter
                 const generationOptions = {
                   mode: normalizedMode,
                   strengthMultiplier: strengthMultiplier,
                   category: category,
-                  zoomNegativePrompts: zoomNegativePrompts
+                  zoomNegativePrompts: unifiedNegativePrompts
                 };
+
+                if (isFaithfulMode && CONVERGENCE_NEGATIVES.length > 0) {
+                  console.log(`[Variant ${variantIndex}] 🔄 v7.2.0: CONVERGENCE_NEGATIVES (${CONVERGENCE_NEGATIVES.length} items) merged for Faithful mode`);
+                }
 
                 // v6.8.0: Inject dynamic LOCKS if force LOCKS is active (low quality source)
                 const finalPrompt = dynamicLockInjection

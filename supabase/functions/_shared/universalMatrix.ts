@@ -21,6 +21,50 @@ export interface ModeIntensityConfig {
   philosophyInjection: string;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔦 v7.2.0 FAITHFUL LIGHT WRAP - Cross-Pollination from Creative
+// ═══════════════════════════════════════════════════════════════════════════
+// When Faithful Intense replaces background, subject lighting MUST match new environment
+// This prevents "composite/collage" effect where subject looks pasted on new background
+// ═══════════════════════════════════════════════════════════════════════════
+export const FAITHFUL_LIGHT_WRAP = `
+⚡ PHOTOMETRIC LIGHT WRAP v7.2.0 (Faithful + Background Replace):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ CRITICAL: New background = Subject lighting MUST adapt!
+
+🎯 LIGHT DIRECTION MATCHING:
+• New background lit from LEFT → Subject key light appears from LEFT
+• New background lit from RIGHT → Subject key light appears from RIGHT
+• Sunset/golden hour background → Subject gets warm low-angle wrap
+• Studio/neutral background → Subject gets soft frontal/3-point lighting
+• Outdoor daylight background → Subject gets natural overhead + fill
+
+🎨 COLOR TEMPERATURE SYNC:
+• Warm background (sunset, tungsten) → Subject skin +10R +5G warmth
+• Cool background (overcast, shade) → Subject skin +5B coolness
+• Neutral background (studio, white) → Subject skin neutral (no shift)
+
+👁️ CATCHLIGHT UPDATE (Eye Reflections):
+• New environment MUST appear in iris catchlights
+• Sunset → Warm orange/gold catchlight shape
+• Studio → Softbox rectangular catchlight
+• Outdoor → Sky/window reflection shape
+
+🌟 RIM LIGHT INTEGRATION:
+• Background light source → Creates rim/hair light on subject
+• Matches background color temperature
+• Natural edge separation without "cutout" effect
+
+🚫 FORBIDDEN (Composite Artifacts):
+• Subject lit from LEFT, background lit from RIGHT
+• Warm subject, cool background (or vice versa)
+• Original indoor catchlights on outdoor background
+• Sharp cutout edge with no light wrap blending
+
+✅ RESULT: Subject looks NATURALLY PRESENT in new environment, not pasted.
+`;
+
 /**
  * THE UNIVERSAL MATRIX
  *
@@ -95,8 +139,16 @@ SUBTLE FAITHFUL ("Invisible Restoration") - v6.6.0:
 • LOCK: Interpupillary distance (IPD) - EXACT pixels
 These are BONE STRUCTURES - they CANNOT change.
 
-🔒 LOCKED: Geometry, pose, clothing, hair color
-🔓 ALLOWED: Subtle exposure correction, white balance, minor blemish removal`
+💡 RELIGHTING AMPLIFICATION ONLY (v7.2.0 - CRITICAL):
+• AMPLIFY existing light direction - NEVER change it
+• If key light is from LEFT → Keep LEFT, just make it cleaner/stronger
+• If key light is from RIGHT → Keep RIGHT, enhance quality only
+• FORBIDDEN: Changing shadow positions, inverting light direction
+• WHY: Changing light direction = changing shadow shapes = conflicting with bone locks
+• RESULT: "Same lighting, better quality" - NOT "New lighting"
+
+🔒 LOCKED: Geometry, pose, clothing, hair color, LIGHT DIRECTION
+🔓 ALLOWED: Subtle exposure correction, white balance, minor blemish removal, light QUALITY upgrade`
         };
 
       case 'balanced':
@@ -119,21 +171,27 @@ BALANCED FAITHFUL ("Expert Sublimation") - v6.6.0:
 • LOCK: Canthal tilt (eye angle) - CRITICAL
 These are BONE STRUCTURES - they CANNOT change.
 
+💡 RELIGHTING AMPLIFICATION ONLY (v7.2.0 - CRITICAL):
+• AMPLIFY existing light direction - NEVER change it
+• If key light is from LEFT → Keep LEFT, just make it cleaner/stronger
+• If key light is from RIGHT → Keep RIGHT, enhance quality only
+• FORBIDDEN: Changing shadow positions, inverting light direction
+• WHY: Changing light direction = changing shadow shapes = conflicting with bone locks
+• ALLOWED: Stronger key light, softer fill, better shadow gradients (SAME DIRECTION)
+
 🧬 TEXTURE-AWARE SEPARATION:
 • PRESERVE: Macro-pores (>0.5mm) = IDENTITY MARKERS
 • SMOOTH: Micro-roughness (<0.3mm) = NOISE/BAD LIGHTING
 • PRESERVE: Moles, freckles, birthmarks = BIOMETRIC
 • SMOOTH: Uneven redness, temporary blemishes = CORRECTABLE
 
-🔒 LOCKED: Geometry, pose, clothing style, facial structure
-🔓 ALLOWED: Skin texture refinement, shadow/highlight optimization, color grading`
+🔒 LOCKED: Geometry, pose, clothing style, facial structure, LIGHT DIRECTION
+🔓 ALLOWED: Skin texture refinement, shadow/highlight optimization, color grading, light QUALITY upgrade`
         };
 
       case 'intense':
-        return {
-          ...baseConfig,
-          strength: 0.58, // v6.6.0: +0.08 (was 0.50) - PRO RETOUCHING UNLOCKED
-          philosophyInjection: baseConfig.philosophyInjection + `
+        // v7.2.0: Build intense philosophy with conditional Light Wrap for background focus
+        let intensePhilosophy = baseConfig.philosophyInjection + `
 
 INTENSE FAITHFUL ("PRO RETOUCHING UNLOCKED") - v6.6.0:
 - Magazine-quality transformation while preserving identity
@@ -152,6 +210,16 @@ INTENSE FAITHFUL ("PRO RETOUCHING UNLOCKED") - v6.6.0:
 These are BONE STRUCTURES - they CANNOT change under ANY circumstance.
 The higher strength (0.58) is ONLY for texture/lighting, NOT for morphology.
 
+💡 RELIGHTING AMPLIFICATION ONLY (v7.2.0 - CRITICAL FOR INTENSE):
+• AMPLIFY existing light direction - NEVER change it
+• If key light is from LEFT → Keep LEFT, make it DRAMATICALLY better
+• If key light is from RIGHT → Keep RIGHT, professional studio quality
+• If key light is FRONTAL → Keep FRONTAL, add subtle modeling
+• FORBIDDEN: Changing shadow positions, inverting light direction, side-swapping
+• WHY: At 0.58 strength, changing light = "dirty face" (shadows conflict with bone locks)
+• ALLOWED: Much stronger key, professional fill ratio (3:1), rim light enhancement
+• RESULT: "Same direction, magazine quality" - NOT "New direction"
+
 🧬 TEXTURE-AWARE FREQUENCY SEPARATION (Pro Retouching):
 • HIGH FREQUENCY (PRESERVE): Macro-pores, skin texture variance by zone
   → T-zone: larger pores, more visible
@@ -167,13 +235,25 @@ The higher strength (0.58) is ONLY for texture/lighting, NOT for morphology.
 - Force micro-contrast (skin texture definition)
 - Optical sharpness on eyes, lips, hair detail
 - Professional color science (Rec.709 compliance)
-- Dodge & Burn light sculpting (cheekbones, jawline, nose bridge)
+- Dodge & Burn light sculpting ALONG EXISTING SHADOWS (cheekbones, jawline, nose bridge)
 
-🔒 STILL LOCKED: Facial geometry, bone structure, pose, CLOTHING (color/style/type), identity markers
-🔓 ALLOWED: Aggressive lighting improvement, texture enhancement, advanced color grading, light-based facial sculpting (NO clothing changes)
+🔒 STILL LOCKED: Facial geometry, bone structure, pose, CLOTHING (color/style/type), identity markers, LIGHT DIRECTION
+🔓 ALLOWED: Aggressive lighting QUALITY improvement, texture enhancement, advanced color grading, light-based facial sculpting WITHIN EXISTING SHADOW MAP (NO clothing changes, NO light direction changes)
 
-⚠️ CRITICAL: Touch skin texture, touch lighting, sculpt with LIGHT - do NOT touch bones and shapes.
-The user wants a "Wow" result that looks 95% like them, not a "Bof" result that looks 100% like them.`
+⚠️ CRITICAL: Touch skin texture, AMPLIFY lighting - do NOT touch bones, shapes, or light DIRECTION.
+The user wants a "Wow" result that looks 95% like them, not a "Bof" result that looks 100% like them.`;
+
+        // 🔦 v7.2.0 CROSS-POLLINATION: Add Light Wrap when background is being replaced
+        // This ensures subject lighting matches new environment (prevents "composite" look)
+        if (isBackgroundFocus) {
+          intensePhilosophy += `\n\n${FAITHFUL_LIGHT_WRAP}`;
+          console.log('[UniversalMatrix] 🔦 v7.2.0: FAITHFUL_LIGHT_WRAP injected (Background Focus + Intense)');
+        }
+
+        return {
+          ...baseConfig,
+          strength: 0.58, // v6.6.0: +0.08 (was 0.50) - PRO RETOUCHING UNLOCKED
+          philosophyInjection: intensePhilosophy
         };
     }
   }
@@ -192,15 +272,16 @@ The user wants a "Wow" result that looks 95% like them, not a "Bof" result that 
       case 'subtle':
         return {
           ...baseConfig,
-          strength: 0.55,
+          strength: 0.45, // v7.2.0: Lowered from 0.55 to prevent hallucinations
           allowGeometryCorrection: false,
           allowStaging: true,
           stagingLimit: 1, // 🎯 SSOT: Subtle = 1 item max
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-SUBTLE CREATIVE ("Soft Glam" - The Enhancement):
+SUBTLE CREATIVE ("Soft Glam" - The Enhancement) - v7.2.0:
 ✨ ACTION: Flattering lighting, healthy glow, polished finish
+⚠️ STRENGTH 0.45: Preserve original details, NO hallucinations!
 
 👤 SUBJECT:
 - Flattering lighting (soft key with fill)
@@ -208,10 +289,17 @@ SUBTLE CREATIVE ("Soft Glam" - The Enhancement):
 - Neat hair (flyaways tamed, shine enhanced)
 - Reduced blemishes (spots, redness → clean)
 - Pose/angle: STRICTLY IDENTICAL to source
+- PIXEL PRESERVATION: Keep original iris detail, eyelash definition, lip texture
 
 👔 CLOTHING:
 - Same outfit, same colors
 - Minor fabric quality upgrade (wrinkle reduction)
+
+🔒 ANTI-HALLUCINATION LOCK (v7.2.0):
+• Do NOT regenerate fine details (eyelashes, iris patterns, lip lines)
+• Do NOT invent skin texture - project ORIGINAL
+• Do NOT add catchlights that weren't there
+• CLEAN and POLISH only - never RECREATE
 - NO style change
 
 ⚠️ CONDITIONAL RULES (see LAW 3 for details):

@@ -360,6 +360,86 @@ const EDITORIAL_PALETTES = {
   }
 };
 
+/**
+ * 💒 WEDDING / MARIAGE PALETTES (v7.1.0 - Audit Gap Fix)
+ * Romantic, elegant, timeless. DRESS_LOCK = White/Cream preservation
+ */
+const WEDDING_PALETTES = {
+  // Classic Romantic (soft whites, golds)
+  romantic: {
+    name: 'Romantic Wedding',
+    primary: '#FFFAF0',     // Floral White (dress-safe)
+    secondary: '#D4AF37',   // Elegant Gold
+    accent: '#F5E6D3',      // Soft Champagne
+    shadows: '#8B7355',     // Warm Taupe
+    highlights: '#FFFFFF',  // Pure White
+    theory: 'analogous' as ColorTheory,
+    bias: 'warm' as ColorBias
+  },
+  // Garden Wedding (soft greens, whites)
+  garden: {
+    name: 'Garden Wedding',
+    primary: '#FFFAF0',     // Floral White
+    secondary: '#9CAF88',   // Sage Green
+    accent: '#F0E68C',      // Soft Gold
+    shadows: '#556B2F',     // Olive shadow
+    highlights: '#FFFFF0',  // Ivory
+    theory: 'complementary' as ColorTheory,
+    bias: 'neutral' as ColorBias
+  },
+  // Elegant Evening (soft blues, silvers)
+  evening: {
+    name: 'Evening Elegance',
+    primary: '#F8F8FF',     // Ghost White
+    secondary: '#C0C0C0',   // Silver
+    accent: '#B8860B',      // Dark Gold
+    shadows: '#4A5568',     // Cool Grey
+    highlights: '#FFFFFF',  // Pure White
+    theory: 'neutral' as ColorTheory,
+    bias: 'cool' as ColorBias
+  }
+};
+
+/**
+ * 🎉 PARTY / FÊTE PALETTES (v7.1.0 - Audit Gap Fix)
+ * Vibrant, flashy, energetic. Nightlife-optimized colors.
+ */
+const PARTY_PALETTES = {
+  // Vibrant Club (neons, purples)
+  vibrant: {
+    name: 'Vibrant Party',
+    primary: '#8B5CF6',     // Neon Purple
+    secondary: '#EC4899',   // Hot Pink
+    accent: '#06B6D4',      // Cyan
+    shadows: '#4C1D95',     // Deep Purple
+    highlights: '#F5F3FF',  // Light Lavender
+    theory: 'triadic' as ColorTheory,
+    bias: 'cool' as ColorBias
+  },
+  // Golden Celebration (golds, reds)
+  celebration: {
+    name: 'Golden Celebration',
+    primary: '#F59E0B',     // Amber Gold
+    secondary: '#EF4444',   // Festive Red
+    accent: '#FBBF24',      // Bright Gold
+    shadows: '#92400E',     // Deep Amber
+    highlights: '#FFFBEB',  // Warm White
+    theory: 'analogous' as ColorTheory,
+    bias: 'warm' as ColorBias
+  },
+  // Cocktail Chic (teals, corals)
+  cocktail: {
+    name: 'Cocktail Chic',
+    primary: '#14B8A6',     // Teal
+    secondary: '#F97316',   // Coral Orange
+    accent: '#FBBF24',      // Gold
+    shadows: '#115E59',     // Deep Teal
+    highlights: '#F0FDFA',  // Mint White
+    theory: 'complementary' as ColorTheory,
+    bias: 'neutral' as ColorBias
+  }
+};
+
 // ============================================================================
 // 🧠 MAIN COLOR HARMONY ENGINE
 // ============================================================================
@@ -447,6 +527,34 @@ export function getDerivativeColorPalette(
     else if (derivativeLower.includes('editorial') || derivativeLower.includes('éditorial') || derivativeLower.includes('magazine')) {
       basePalette = EDITORIAL_PALETTES.dramatic;
       console.log(`[ColorPalette] 🎭 Editorial → Dramatic`);
+    }
+    // 💒 WEDDING / MARIAGE (v7.1.0 - Audit Gap Fix)
+    else if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage') || derivativeLower.includes('bridal')) {
+      // Adapt based on skin tone for color harmony
+      if (skinToneBucket === 'warm') {
+        basePalette = WEDDING_PALETTES.romantic; // Warm skin + warm gold = harmony
+        console.log(`[ColorPalette] 💒 Wedding + Warm Skin → Romantic Gold`);
+      } else if (skinToneBucket === 'cool') {
+        basePalette = WEDDING_PALETTES.evening; // Cool skin + silver = elegant
+        console.log(`[ColorPalette] 💒 Wedding + Cool Skin → Evening Silver`);
+      } else {
+        basePalette = WEDDING_PALETTES.garden; // Neutral = versatile garden
+        console.log(`[ColorPalette] 💒 Wedding + Neutral Skin → Garden Wedding`);
+      }
+    }
+    // 🎉 PARTY / FÊTE (v7.1.0 - Audit Gap Fix)
+    else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete') || derivativeLower.includes('nightlife') || derivativeLower.includes('club')) {
+      // Party uses vibrant colors regardless of skin tone
+      if (intensity === 'intense') {
+        basePalette = PARTY_PALETTES.vibrant; // Max energy for intense
+        console.log(`[ColorPalette] 🎉 Party Intense → Vibrant Neon`);
+      } else if (derivativeLower.includes('cocktail') || derivativeLower.includes('chic')) {
+        basePalette = PARTY_PALETTES.cocktail; // Sophisticated party
+        console.log(`[ColorPalette] 🎉 Party Cocktail → Chic Teal-Coral`);
+      } else {
+        basePalette = PARTY_PALETTES.celebration; // Golden celebration
+        console.log(`[ColorPalette] 🎉 Party Default → Golden Celebration`);
+      }
     }
     // Default for humans
     else {

@@ -602,7 +602,7 @@ IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_gro
     } else {
       rules += `
 IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_group != "child":
-- ALLOWED: Subtle, elegant makeup (barely visible improvements)
+- ALLOWED: Subtle, elegant makeup (imperceptible refinements)
 - FORBIDDEN: Any nail shape or color changes
 - Write: "Apply subtle elegant makeup enhancements only"
 `;

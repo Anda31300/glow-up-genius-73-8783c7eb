@@ -37,14 +37,6 @@ export enum SafetyLevel {
   RED = 'RED'         // 61-100: Dangerous (reject)
 }
 
-// Legacy interface for backward compatibility with enhance-image
-export interface ImageStatistics {
-  meanLuminance: number;
-  contrastStd: number;
-  edgeStrength: number;
-  colorSaturation: number;
-  noiseLevel: number;
-}
 
 /**
  * 🔬 Apply safety guardrails via Gemini Vision
@@ -104,54 +96,4 @@ export function getSafetyPenaltyMultiplier(safetyLevel: SafetyLevel, severity: n
 
   // RED: should be rejected, but if somehow accepted, heavy penalty
   return 0.70;  // -30%
-}
-
-// ========================================
-// DEPRECATED FUNCTIONS (kept for reference)
-// These used Sharp which doesn't work in Deno
-// ========================================
-
-/**
- * @deprecated Use applySafetyGuardrails() instead
- * Sharp doesn't work in Supabase Edge Functions
- */
-export async function computeImageStatistics(_imageBuffer: Uint8Array): Promise<ImageStatistics> {
-  console.warn('[SafetyGuardrails] ⚠️ computeImageStatistics is DEPRECATED - Sharp not available in Deno');
-  // Return dummy values - function is deprecated
-  return {
-    meanLuminance: 128,
-    contrastStd: 50,
-    edgeStrength: 30,
-    colorSaturation: 0.5,
-    noiseLevel: 10
-  };
-}
-
-/**
- * @deprecated Use applySafetyGuardrails() instead
- * This was the Sharp-based comparison function
- */
-export function detectOverProcessing(
-  _originalStats: ImageStatistics,
-  _enhancedStats: ImageStatistics
-): {
-  degraded: boolean;
-  flags: DegradationFlags;
-  severity: number;
-  safetyLevel: SafetyLevel;
-} {
-  console.warn('[SafetyGuardrails] ⚠️ detectOverProcessing is DEPRECATED - use applySafetyGuardrails() with Gemini');
-  // Return safe values - function is deprecated
-  return {
-    degraded: false,
-    flags: {
-      overSaturation: false,
-      overSharpening: false,
-      luminanceClipping: false,
-      unnaturalContrast: false,
-      artifactIntroduction: false
-    },
-    severity: 0,
-    safetyLevel: SafetyLevel.GREEN
-  };
 }

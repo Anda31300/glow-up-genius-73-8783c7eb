@@ -1074,3 +1074,319 @@ export function getCreativeLightingDirective(
   const config = getCreativeLightingInstructions(derivative, intensity, lightingConditions, category);
   return buildLightingDirective(config);
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🧑‍🤝‍🧑 PHASE 5: GROUP/MULTI-SUBJECT CONSISTENCY (v7.1.0 - Audit Gap Fix)
+// ═══════════════════════════════════════════════════════════════════════════
+// Ensures all subjects in group photos receive consistent enhancement
+// Forces GLOBAL LIGHT SOURCE coherence across all faces
+// ═══════════════════════════════════════════════════════════════════════════
+
+export interface GroupConsistencyConfig {
+  subjectCount: number;
+  globalLightingDirective: string;
+  multiSubjectConsistency: string;  // v7.2.0: Anti-main-focus directive
+  equalTreatmentRules: string[];
+  antiSiblingProtection: string;
+}
+
+/**
+ * 🧑‍🤝‍🧑 Detect if category is a group/multi-subject composition
+ */
+export function isGroupCategory(category: string): boolean {
+  const cat = (category || '').toLowerCase();
+  return cat.includes('couple') || cat.includes('group') || cat.includes('groupe') ||
+         cat.includes('famille') || cat.includes('family') || cat.includes('team');
+}
+
+/**
+ * 🧑‍🤝‍🧑 Build Group Consistency Directive
+ * Forces global light source and equal treatment for all subjects
+ *
+ * @param category - Image category
+ * @param intensity - Creative intensity mode
+ * @param subjectCount - Number of detected subjects (default 2 for couples)
+ * @returns Group consistency configuration
+ */
+export function getGroupConsistencyDirective(
+  category: string,
+  intensity: IntensityMode,
+  subjectCount: number = 2
+): GroupConsistencyConfig {
+  const isGroup = isGroupCategory(category);
+
+  if (!isGroup) {
+    return {
+      subjectCount: 1,
+      globalLightingDirective: '',
+      multiSubjectConsistency: '',  // v7.2.0: Not needed for single subject
+      equalTreatmentRules: [],
+      antiSiblingProtection: ''
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 🔦 GLOBAL LIGHT SOURCE - Force coherence across all subjects
+  // ═══════════════════════════════════════════════════════════════════
+  const globalLightingDirective = `
+🔦 GLOBAL LIGHT SOURCE COHERENCE (Multi-Subject MANDATORY):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ CRITICAL: All ${subjectCount} subjects MUST share the SAME lighting setup:
+• Key light direction: IDENTICAL for all faces
+• Shadow direction: CONSISTENT across all subjects
+• Color temperature: UNIFORM (no mixed warm/cool on different faces)
+• Catchlight position: SAME angle in all eyes
+
+🚫 FORBIDDEN in group compositions:
+• Different lighting on different subjects (looks like composite)
+• One face bright, another dark (unbalanced exposure)
+• Mixed color temperatures across subjects
+• Catchlights at different angles in different eyes
+
+✅ REQUIRED:
+• Single virtual light source illuminating ALL subjects equally
+• Consistent shadow fall-off direction
+• Same specular highlight intensity on all faces
+• Unified color grading applied to entire group
+`;
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 🎯 v7.2.0 MULTI_SUBJECT_CONSISTENCY - Force plural processing
+  // The AI often speaks in singular ("the subject") which causes it to
+  // enhance only the main face and leave others blurry/deformed
+  // ═══════════════════════════════════════════════════════════════════
+  const multiSubjectConsistency = `
+🎯 MULTI_SUBJECT_CONSISTENCY v7.2.0 (CRITICAL - Anti-Main-Focus):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ LANGUAGE RULE: There are ${subjectCount} SUBJECTS (plural), not 1 subject!
+• When processing: "Enhance ALL ${subjectCount} faces" not "Enhance the face"
+• When smoothing: "Smooth ALL ${subjectCount} skins" not "Smooth the skin"
+• When lighting: "Light ALL ${subjectCount} subjects" not "Light the subject"
+
+❌ FORBIDDEN "MAIN SUBJECT" BIAS:
+• Do NOT identify a "main" or "primary" subject
+• Do NOT give more detail to the larger/closer face
+• Do NOT blur background subjects while sharpening foreground
+• Do NOT apply "Glow Up" to one face and ignore others
+• Do NOT use depth-based quality degradation on faces
+
+✅ MANDATORY EQUAL PROCESSING:
+• Face 1, Face 2${subjectCount > 2 ? `, Face 3${subjectCount > 3 ? '...' : ''}` : ''}: ALL receive IDENTICAL enhancement
+• Sharpness: If Face 1 is sharp, Face 2 MUST be equally sharp
+• Skin quality: Same smoothing/texture for ALL faces
+• Color grade: Same warmth/contrast applied to ALL subjects
+• "Glow Up": Applied simultaneously to EVERY face, not sequentially
+
+🔍 QUALITY CHECK (before output):
+• Count faces in output - must equal ${subjectCount}
+• Compare face quality - must be equivalent
+• Verify no face is blurry while another is sharp
+• Confirm no face has artifacts while another is clean
+`;
+
+  // ═══════════════════════════════════════════════════════════════════
+  // ⚖️ EQUAL TREATMENT RULES - No favoritism
+  // ═══════════════════════════════════════════════════════════════════
+  const equalTreatmentRules = [
+    `ALL ${subjectCount} subjects receive IDENTICAL enhancement intensity`,
+    'Same skin smoothing level applied to everyone',
+    'Same color grading applied uniformly',
+    'No selective focus (all faces equally sharp if originally sharp)',
+    'Equal prominence - no subject dominant over others',
+    'Consistent enhancement - if one face enhanced, ALL faces enhanced equally',
+    // v7.2.0 additions
+    `Process ALL ${subjectCount} faces as PRIMARY subjects (no secondary treatment)`,
+    'Apply Glow Up to EVERY face simultaneously, not just the closest/largest',
+    'Sharpness uniformity: if f/5.6 DOF, ALL faces at same sharpness plane'
+  ];
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 🛡️ ANTI-SIBLING PROTECTION - Preserve individual identities
+  // ═══════════════════════════════════════════════════════════════════
+  const antiSiblingProtection = `
+🛡️ MULTI-SUBJECT IDENTITY PROTECTION:
+• Each subject maintains their UNIQUE facial structure
+• Preserve individual differences (nose shape, jaw, eye shape differ between subjects)
+• Do NOT make faces look more similar (sibling effect = FAILURE)
+• Each person's skin tone preserved individually (may differ between subjects)
+• Facial asymmetry preserved for EACH individual separately
+`;
+
+  console.log(`[GroupConsistency] 🧑‍🤝‍🧑 v7.2.0 Group mode activated: ${subjectCount} subjects, intensity=${intensity}, MULTI_SUBJECT_CONSISTENCY enabled`);
+
+  return {
+    subjectCount,
+    globalLightingDirective,
+    multiSubjectConsistency,  // v7.2.0: Anti-main-focus directive
+    equalTreatmentRules,
+    antiSiblingProtection
+  };
+}
+
+/**
+ * 🧑‍🤝‍🧑 Build complete Group Consistency prompt injection
+ */
+export function buildGroupConsistencyPrompt(config: GroupConsistencyConfig): string {
+  if (config.subjectCount <= 1) {
+    return ''; // No group rules needed for single subject
+  }
+
+  return `
+═══════════════════════════════════════════════════════════════════════════
+🧑‍🤝‍🧑 GROUP COMPOSITION RULES v7.2.0 (${config.subjectCount} Subjects Detected)
+═══════════════════════════════════════════════════════════════════════════
+
+${config.multiSubjectConsistency}
+
+${config.globalLightingDirective}
+
+⚖️ EQUAL TREATMENT MANDATE:
+${config.equalTreatmentRules.map((rule, i) => `${i + 1}. ${rule}`).join('\n')}
+
+${config.antiSiblingProtection}
+
+═══════════════════════════════════════════════════════════════════════════
+`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 💒 PHASE 6: WEDDING SPECIAL RULES (v7.1.0 - Audit Gap Fix)
+// ═══════════════════════════════════════════════════════════════════════════
+// DRESS_LOCK: Wedding dress white/cream preservation even in Creative Intense
+// VENUE_COHERENCE: Romantic atmosphere preservation
+// ═══════════════════════════════════════════════════════════════════════════
+
+export interface WeddingSpecialConfig {
+  dressLockActive: boolean;
+  dressLockDirective: string;
+  venueCoherenceDirective: string;
+  makeupPreservationDirective: string;
+}
+
+/**
+ * 💒 Detect if derivative is Wedding-related
+ */
+export function isWeddingDerivative(derivative: string): boolean {
+  const d = (derivative || '').toLowerCase();
+  return d.includes('wedding') || d.includes('mariage') || d.includes('bridal') ||
+         d.includes('bride') || d.includes('groom') || d.includes('mariée');
+}
+
+/**
+ * 💒 Get Wedding Special Rules
+ * Forces DRESS_LOCK even in Creative Intense mode
+ *
+ * @param derivative - The derivative context
+ * @param intensity - Creative intensity mode
+ * @returns Wedding special configuration
+ */
+export function getWeddingSpecialRules(
+  derivative: string,
+  intensity: IntensityMode
+): WeddingSpecialConfig {
+  const isWedding = isWeddingDerivative(derivative);
+
+  if (!isWedding) {
+    return {
+      dressLockActive: false,
+      dressLockDirective: '',
+      venueCoherenceDirective: '',
+      makeupPreservationDirective: ''
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 👰 DRESS_LOCK - CRITICAL for Wedding
+  // Wedding dress white/ivory/cream MUST be preserved in ALL modes
+  // ═══════════════════════════════════════════════════════════════════
+  const dressLockDirective = `
+👰 WEDDING DRESS LOCK (ABSOLUTE - ALL INTENSITIES):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔒 DRESS COLOR: PIXEL-PERFECT PRESERVATION
+• White dress stays WHITE (not cream, not grey)
+• Ivory dress stays IVORY (not yellow, not beige)
+• Cream dress stays CREAM (not tan, not off-white)
+• Do NOT color-correct dress toward blue/yellow
+• Do NOT adjust dress exposure independently from skin
+
+🔒 DRESS TEXTURE: FABRIC INTEGRITY
+• Lace patterns: Preserve exact design
+• Beading/sequins: Maintain sparkle without adding
+• Fabric folds: Keep natural drape
+• Embroidery: Preserve stitch detail
+
+🚫 ABSOLUTELY FORBIDDEN (even in Creative Intense):
+• Changing dress color
+• Altering dress design/silhouette
+• Adding patterns/details to dress
+• Modifying veil or train
+
+✅ ALLOWED on dress:
+• Subtle wrinkle smoothing
+• Light enhancement on fabric
+• Gentle sparkle/highlight boost on beading
+`;
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 🏛️ VENUE COHERENCE - Romantic atmosphere
+  // ═══════════════════════════════════════════════════════════════════
+  const venueCoherenceDirective = intensity === 'intense' ? `
+🏛️ WEDDING VENUE COHERENCE:
+• If replacing background, use ROMANTIC venue types:
+  → Garden with arch/flowers
+  → Elegant ballroom
+  → Sunset beach
+  → Chapel/church interior
+  → Vineyard/winery
+• Match lighting to venue (warm for sunset, soft for indoor)
+• Preserve any existing venue decorations if visible
+` : '';
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 💄 MAKEUP PRESERVATION - Professional bridal makeup
+  // ═══════════════════════════════════════════════════════════════════
+  const makeupPreservationDirective = `
+💄 BRIDAL MAKEUP PRESERVATION:
+• Existing professional makeup: PRESERVE exactly
+• Do NOT enhance or modify makeup style
+• Do NOT add makeup if absent (natural bride choice)
+• Lipstick color: LOCKED
+• Eye makeup: LOCKED
+• Hair styling: LOCKED (updo, curls, etc. preserved)
+`;
+
+  console.log(`[WeddingRules] 💒 Wedding mode activated: intensity=${intensity}, DRESS_LOCK=TRUE`);
+
+  return {
+    dressLockActive: true,
+    dressLockDirective,
+    venueCoherenceDirective,
+    makeupPreservationDirective
+  };
+}
+
+/**
+ * 💒 Build complete Wedding Special prompt injection
+ */
+export function buildWeddingSpecialPrompt(config: WeddingSpecialConfig): string {
+  if (!config.dressLockActive) {
+    return '';
+  }
+
+  return `
+═══════════════════════════════════════════════════════════════════════════
+💒 WEDDING SPECIAL RULES (DRESS_LOCK ACTIVE)
+═══════════════════════════════════════════════════════════════════════════
+
+${config.dressLockDirective}
+
+${config.venueCoherenceDirective}
+
+${config.makeupPreservationDirective}
+
+═══════════════════════════════════════════════════════════════════════════
+`;
+}

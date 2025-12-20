@@ -26,7 +26,14 @@ import {
   getCreativeZoneDirective,
   getCreativeLightingDirective,
   type ScopeLocks,
-  type GeminiLightingCondition
+  type GeminiLightingCondition,
+  // 🔬 v7.1.0 - Audit Gap Fixes: Group Consistency + Wedding Special Rules
+  isGroupCategory,
+  getGroupConsistencyDirective,
+  buildGroupConsistencyPrompt,
+  isWeddingDerivative,
+  getWeddingSpecialRules,
+  buildWeddingSpecialPrompt
 } from './creativeZoneSystem.ts';
 // 🎨 CREATIVE ENGINE v1.0 - Phase 2 imports
 import {
@@ -34,6 +41,39 @@ import {
   getDerivativeColorPalette,
   normalizeSkinToneBucket
 } from './derivativeColorPalettes.ts';
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔄 v7.2.0 CONVERGENCE NEGATIVES - Unified across Faithful AND Creative
+// ═══════════════════════════════════════════════════════════════════════════
+// These negative prompts apply to BOTH modes to ensure visual coherence.
+// Export so enhance-image/index.ts can use them for Faithful mode too.
+// ═══════════════════════════════════════════════════════════════════════════
+export const CONVERGENCE_NEGATIVES: string[] = [
+  // Physics coherence (Cross-pollination)
+  'mismatched catchlights',      // Eyes don't reflect environment
+  'composite lighting',          // Source ≠ Receiver light direction
+  'lighting mismatch',           // Subject lit differently than background
+  'broken physics',              // Shadows don't match light direction
+  // Texture coherence
+  'plastic texture',             // No natural pore/grain variation
+  'plastic skin',                // Over-smoothed skin
+  'synthetic skin',              // Fake looking skin
+  'wax figure',                  // Uncanny smoothness
+  'airbrushed',                  // Over-processed appearance
+  // Identity protection
+  'hallucinated details',        // Generated features exceed plausibility
+  'uncanny valley',              // Almost-but-not-quite human features
+  'sibling effect',              // Faces looking too similar
+  'different person',            // Identity change
+  'face swap',                   // Wrong face
+  // Structural coherence
+  'proportion distortion',       // Wrong body proportions
+  'alien limbs',                 // Impossible limb positions
+  'impossible joints',           // Anatomically wrong joints
+  'hard cutout',                 // Subject looks pasted
+  'collage effect',              // Multiple unrelated elements
+  'floating object',             // Objects with no support
+];
 
 // ========================================
 // 🆕 v5.0 - PHYSICS ENGINE INTERFACES
@@ -198,9 +238,9 @@ The eye is a MIRROR - it MUST reflect what's supposed to be in front of it.
  */
 const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
   {
-    // C1: CONSERVATIVE - Minimum change, maximum safety
+    // C1: MINIMAL - Minimum change, maximum safety
     variantIndex: 0,
-    scopeName: 'Conservative Transform',
+    scopeName: 'Minimal Transform',
     scopeDescription: 'Same pose and outfit, enhanced background and lighting',
     allowBackgroundTransform: true,
     allowClothingTransform: false,  // Same clothes, just better quality
@@ -832,19 +872,29 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 • NECK: Gentle elongation for elegant proportion
 • CHIN: Subtle forward tilt to reduce double chin appearance
 
-📷 DEPTH SIMULATION (85mm f/1.8 Optical):
-• Natural background BOKEH (circular, not computational blur)
+📷 DEPTH SIMULATION (85mm Optical Blur):
+• Natural background BOKEH
 • Subject ISOLATION from environment
-• Preserved foreground/background relationship
-• Edge transitions: Smooth falloff, no harsh cutouts
+• Edge transitions: Smooth falloff
 
-🛡️ IDENTITY SAFEGUARDS (Anti-Sibling Rules):
-• PRESERVE natural facial ASYMMETRY - Perfect symmetry = FAKE identity
-• Left eye slightly higher than right? KEEP IT.
-• Mouth tilts slightly? KEEP IT.
-• These asymmetries ARE the identity.
+🦴 OSTEOLOGICAL ANCHORS v7.2.0 (Cross-Pollination - Anti-Sibling):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Even with Editorial transformations, FACIAL GEOMETRY is SACRED:
+• LOCK: Zygomatic arch width (cheekbone distance) - EXACT MATCH
+• LOCK: Mandibular angle (jawline shape) - NO SLIMMING
+• LOCK: Nasal bridge width and dorsum profile - NO REFINEMENT
+• LOCK: Orbital bone structure (eye socket shape) - EXACT
+• LOCK: Interpupillary distance (IPD) - PIXEL-PERFECT
+• LOCK: Canthal tilt (eye angle) - DO NOT MODIFY
+These are BONE STRUCTURES - they define IDENTITY.
+Style/clothing/posture can transform, but FACE GEOMETRY cannot.
 
-🎯 RESULT IDENTITY: "Magazine-worthy version that is UNMISTAKABLY the same person"
+⚠️ WHY THIS MATTERS AT 0.65:
+Without these anchors, AI may "beautify" toward generic proportions.
+This creates the "SIBLING EFFECT" - everyone looks related.
+KEEP individual facial uniqueness while upgrading everything else.
+
+🎯 IDENTITY_LOCK: Strict (with biometric enforcement).
 ═══════════════════════════════════════════════════════════════════════════
 `;
 
@@ -916,30 +966,18 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • Catchlights MUST match the scene lighting direction
 
 🧬 ANATOMICAL INTEGRITY (If framing expands):
-• Face → Upper-body: Generate shoulders/arms with CORRECT proportions
-• Upper-body → Full-body: Generate torso/legs anatomically perfect
+• Generate shoulders/arms/legs with CORRECT proportions
 • Use SAME skin tone, texture quality across all generated areas
-• NO proportion distortion (alien limbs, impossible joints)
 
 💇 HAIR PHYSICS (Transmissive Light):
 • Light passes THROUGH hair edges (rim light effect)
-• NO hard cutout silhouette
-• Subsurface scattering on thin hair strands
 • Natural edge blending with background
 
-🛡️ IDENTITY SAFEGUARDS (Anti-Sibling Rules):
-• PRESERVE natural facial ASYMMETRY throughout transformation
-• Project ORIGINAL skin texture details onto any new geometry
-• Do NOT generate synthetic/airbrushed skin
-• Synthetic skin = Sibling effect = IDENTITY FAILURE
-
-⚡ PHYSICS INTEGRITY (Material Rules):
+⚡ PHYSICS INTEGRITY:
 • SHADOW stays SHADOW (respect luminance hierarchy)
 • Specular highlights match new light source position
-• Metal reflects new environment correctly
-• Glass/eyes show appropriate refraction
 
-🎯 RESULT IDENTITY: "Cinematic transformation that could NOT be another person"
+🎯 IDENTITY_LOCK: Strict.
 ═══════════════════════════════════════════════════════════════════════════
 ` : `
 ═══════════════════════════════════════════════════════════════════════════
@@ -1014,6 +1052,7 @@ export interface CreativeEngineOutput {
   zoneDirective: string;
   colorDirective: string;
   fullDirective: string;  // All combined in correct order
+  negativePrompts: string[];  // v7.0.1: Centralized negatives (NO/NEVER moved here)
 }
 
 /**
@@ -1068,8 +1107,144 @@ export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngin
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // ASSEMBLE FINAL DIRECTIVE (Order: Motor > Scope > Lighting > Zones > Color)
+  // 🔬 v7.1.0 AUDIT GAP FIXES - Special Category Routing
+  // ═══════════════════════════════════════════════════════════════════
+
+  // 📸 GROUP ROUTING: Multi-Subject Consistency (Couple/Group/Famille)
+  let groupConsistencyDirective = '';
+  if (isGroupCategory(params.category)) {
+    const groupConfig = getGroupConsistencyDirective(params.category, intensity, 2);
+    groupConsistencyDirective = buildGroupConsistencyPrompt(groupConfig);
+    console.log(`[CreativeEngine] 👥 GROUP MODE: Multi-Subject Consistency activated for "${params.category}"`);
+  }
+
+  // 💒 WEDDING ROUTING: Dress Lock Protection (Wedding derivatives)
+  let weddingSpecialDirective = '';
+  if (isWeddingDerivative(derivative)) {
+    const weddingConfig = getWeddingSpecialRules(derivative, intensity);
+    weddingSpecialDirective = buildWeddingSpecialPrompt(weddingConfig);
+    console.log(`[CreativeEngine] 💒 WEDDING MODE: Dress Lock activated for derivative "${derivative}"`);
+  }
+
+  // 🔧 NON-HUMAN ROUTING: Material Physics (Products/Food/Animals)
+  let materialPhysicsDirective = '';
+  const isHumanCategory =
+    params.category.toLowerCase().includes('selfie') ||
+    params.category.toLowerCase().includes('portrait') ||
+    params.category.toLowerCase().includes('couple') ||
+    params.category.toLowerCase().includes('group') ||
+    params.category.toLowerCase().includes('groupe') ||
+    params.category.toLowerCase().includes('professional') ||
+    params.category.toLowerCase().includes('linkedin');
+
+  // 🔧 v7.2.0 MATERIAL GRAIN vs SKIN PORES - Strict Category Branch
+  const isAnimalCategory = params.category.toLowerCase().includes('animal') ||
+    params.category.toLowerCase().includes('pet') ||
+    params.category.toLowerCase().includes('chien') ||
+    params.category.toLowerCase().includes('chat') ||
+    params.category.toLowerCase().includes('dog') ||
+    params.category.toLowerCase().includes('cat');
+
+  const isFoodCategory = params.category.toLowerCase().includes('food') ||
+    params.category.toLowerCase().includes('nourriture') ||
+    params.category.toLowerCase().includes('plat') ||
+    params.category.toLowerCase().includes('dish');
+
+  const isProductCategory = params.category.toLowerCase().includes('product') ||
+    params.category.toLowerCase().includes('produit') ||
+    params.category.toLowerCase().includes('objet') ||
+    params.category.toLowerCase().includes('object');
+
+  const isVehicleCategory = params.category.toLowerCase().includes('vehicle') ||
+    params.category.toLowerCase().includes('voiture') ||
+    params.category.toLowerCase().includes('car') ||
+    params.category.toLowerCase().includes('moto');
+
+  if (!isHumanCategory) {
+    // BASE: Disable skin algorithms for ALL non-human
+    materialPhysicsDirective = `
+🔧 MATERIAL PHYSICS v7.2.0 (Non-Human Subject - STRICT BRANCH):
+⚠️ CRITICAL: This is NOT a human - DO NOT apply human-specific processing!
+
+❌ DISABLED (Human-Only Algorithms):
+• NO Skin Texture Projection - there is NO skin here
+• NO Frequency Separation (pores/micro-roughness) - irrelevant
+• NO Osteological Anchors - no bones to lock
+• NO Face Sculpting - no human face to sculpt
+• NO Anti-Sibling Rules - not applicable
+
+✅ ENABLED: MATERIAL GRAIN PROJECTION (replaces Skin Pores):
+`;
+
+    // CATEGORY-SPECIFIC MATERIAL RULES
+    if (isAnimalCategory) {
+      materialPhysicsDirective += `
+🐾 ANIMAL-SPECIFIC PHYSICS:
+• PROJECT: Fur grain, feather barbs, scale patterns (Kajiya-Kay shading)
+• PRESERVE: Individual strand direction, natural coat patterns
+• PRESERVE: Species-specific features (whiskers, nose texture, paw pads)
+• ENHANCE: Tapetum lucidum (eye shine), wet nose reflections
+• ❌ FORBIDDEN: Anthropomorphism - do NOT give human proportions
+• ❌ FORBIDDEN: Face Sculpting - animal faces are NOT human faces
+• ❌ FORBIDDEN: Human-like expressions, cartoon eyes, stylized features
+`;
+    } else if (isFoodCategory) {
+      materialPhysicsDirective += `
+🍽️ FOOD-SPECIFIC PHYSICS:
+• PROJECT: Surface grain (bread crust, meat sear, vegetable cell structure)
+• PRESERVE: Maillard reaction browning (140-165°C caramelization)
+• ENHANCE: Subsurface scattering (translucent tomatoes, salmon, grapes)
+• ENHANCE: Specular highlights (oils, sauces, glazes)
+• ENHANCE: Steam physics (Rayleigh scattering for hot dishes)
+• PRESERVE: Surface tension on liquids, meniscus on glasses
+• ❌ FORBIDDEN: Skin-like smoothing - food should look TEXTURED not smooth
+`;
+    } else if (isProductCategory || isVehicleCategory) {
+      materialPhysicsDirective += `
+📦 PRODUCT/VEHICLE-SPECIFIC PHYSICS:
+• PROJECT: Material grain (brushed metal, matte plastic, fabric weave)
+• PRESERVE: IOR-correct reflections (Glass: 1.45-1.52, Metal: 0.95 Fresnel)
+• ENHANCE: Specular highlights matching actual material type
+• PRESERVE: Surface imperfections that prove authenticity (brushing marks, seams)
+• PRESERVE: Text/logos with 100% legibility (OCR LOCK active)
+• ❌ FORBIDDEN: Skin-like textures on metal/glass/plastic
+• ❌ FORBIDDEN: Granular noise that looks like pores on smooth surfaces
+`;
+    } else {
+      // Generic non-human fallback
+      materialPhysicsDirective += `
+🔮 GENERIC NON-HUMAN PHYSICS:
+• PROJECT: Actual material grain (not skin pores)
+• PRESERVE: Material-appropriate texture and reflection
+• MATCH: Lighting physics to real-world material properties
+• ❌ FORBIDDEN: Any human-like texture processing
+`;
+    }
+
+    materialPhysicsDirective += `
+🎯 RESULT: Subject should look like WHAT IT IS, not like human skin.
+`;
+    console.log(`[CreativeEngine] 🔧 NON-HUMAN MODE v7.2.0: Material Grain Physics for "${params.category}" (Animal: ${isAnimalCategory}, Food: ${isFoodCategory}, Product: ${isProductCategory})`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 🛡️ v7.0.1 CENTRALIZED ANTI-SIBLING RULES (Balanced + Intense only)
+  // Factorized from individual motors - injected ONCE at wrapper level
+  // Only for HUMAN categories (skip for products/food/animals)
+  // ═══════════════════════════════════════════════════════════════════
+  const antiSiblingRules = (isHumanCategory && (intensity === 'balanced' || intensity === 'intense'))
+    ? `
+🛡️ ANTI-SIBLING RULES (Identity Protection):
+• PRESERVE natural facial ASYMMETRY - symmetry = fake
+• Project ORIGINAL skin texture onto any new geometry
+• Skin tone consistency across all generated areas
+`
+    : ''; // Non-human or Subtle mode doesn't need Anti-Sibling
+
+  // ═══════════════════════════════════════════════════════════════════
+  // ASSEMBLE FINAL DIRECTIVE (Order: Motor > Scope > Lighting > Zones > Color > Special > Anti-Sibling)
   // Motor directive comes FIRST as it sets the philosophy
+  // Special directives (Group/Wedding/Material) come AFTER Color but BEFORE Anti-Sibling
   // ═══════════════════════════════════════════════════════════════════
   const fullDirective = `
 ${motorOutput.motorDirective}
@@ -1077,7 +1252,43 @@ ${motorOutput.scopeDirective}
 ${motorOutput.lightingDirective}
 ${motorOutput.zoneDirective}
 ${motorOutput.colorDirective}
-`;
+${groupConsistencyDirective}
+${weddingSpecialDirective}
+${materialPhysicsDirective}
+${antiSiblingRules}`.trim();
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 🚫 v7.2.0 CENTRALIZED NEGATIVE PROMPTS - Uses CONVERGENCE_NEGATIVES
+  // Now uses the exported constant for consistency with Faithful mode
+  // ═══════════════════════════════════════════════════════════════════
+  const negativePrompts: string[] = [...CONVERGENCE_NEGATIVES];
+
+  // Add intensity-specific negatives
+  if (intensity === 'subtle') {
+    negativePrompts.push('dramatic', 'obvious changes', 'over-processed', 'extreme');
+  } else if (intensity === 'intense') {
+    negativePrompts.push('weak changes', 'invisible enhancement');
+  }
+
+  // 💒 v7.1.0 Wedding-specific negative prompts (Dress Lock protection)
+  if (isWeddingDerivative(derivative)) {
+    negativePrompts.push(
+      'colored dress', 'pink dress', 'grey dress', 'cream tint on dress',
+      'yellowed white', 'off-white dress', 'dress color shift',
+      'wedding dress alteration', 'fabric color change'
+    );
+  }
+
+  // 🔧 v7.1.0 Non-Human specific negative prompts
+  if (!isHumanCategory) {
+    // Remove skin-related negatives that don't apply
+    const skinIndex = negativePrompts.indexOf('plastic skin');
+    if (skinIndex > -1) negativePrompts.splice(skinIndex, 1);
+    const syntheticIndex = negativePrompts.indexOf('synthetic skin');
+    if (syntheticIndex > -1) negativePrompts.splice(syntheticIndex, 1);
+    // Add material-appropriate negatives
+    negativePrompts.push('unnatural texture', 'wrong material physics', 'inconsistent lighting');
+  }
 
   console.log(`[CreativeEngine] 🚀 MOTOR: "${motorOutput.motorName}" (${intensity}) for variant ${variantIndex}`);
   console.log(`[CreativeEngine] 🎯 Target Strength: ${motorOutput.targetStrength} | Derivative: ${derivative || 'default'} | Lighting: ${lightingConditions || 'default'}`);
@@ -1087,7 +1298,8 @@ ${motorOutput.colorDirective}
     lightingDirective: motorOutput.lightingDirective,
     zoneDirective: motorOutput.zoneDirective,
     colorDirective: motorOutput.colorDirective,
-    fullDirective
+    fullDirective,
+    negativePrompts
   };
 }
 
@@ -1936,7 +2148,10 @@ ADDITION INSTRUCTIONS:
   }
 
   // 9. PRESERVATION RULES (what NOT to change)
-  sections.push(buildPreservationRules(category, subCategory));
+  // v7.0.1: DISABLED for Creative mode - CreativeEngine has its own Locks
+  if (effectiveRenderMode === 'faithful') {
+    sections.push(buildPreservationRules(category, subCategory));
+  }
 
   // Join all sections
   const prompt = sections.filter(s => s.length > 0).join('\n\n');
@@ -4225,41 +4440,42 @@ export function sanitizePromptForGeneration(
   }
 
   // ========================================
-  // STEP 6.5: FEAR TERMS BLACKLIST - v6.8.0
+  // STEP 6.5: FEAR TERMS BLACKLIST - v7.0.1 CLEAN SLATE
   // ========================================
   // PHILOSOPHY: Faithful mode is "THE BEST VERSION OF THIS SHOT"
   // Not "preservation mode" - we OPTIMIZE lighting, we don't fear it.
-  // These defensive terms reduce AI confidence and cause under-enhancement.
   //
-  // DEFINITION SHIFT:
-  // - OLD: "Faithful to the image" (preserve pixels, keep bad lighting)
-  // - NEW: "Faithful to the subject" (preserve biometry, OPTIMIZE scene physics)
+  // v7.0.1 CLEAN SLATE UPDATE:
+  // - ALLOWED (Technical Nuance): subtle, gentle, minimal, imperceptible, soft
+  // - BANNED (Fear/Injonction): barely, don't touch, conservative, under-enhance
   //
-  // Terms that MUST be removed (they brake the WOW effect):
+  // Only ban terms that EXPLICITLY tell the AI to do nothing or fear change.
+  // Technical nuance terms (subtle, gentle) are NECESSARY for Subtle mode.
+  //
   const fearTermsBlacklist = [
+    // === FEAR/INJONCTION TERMS (cause paralysis) ===
     /\bconservative\b/gi,                    // Triggers under-enhancement
     /\bunder-enhance\b/gi,                   // Explicit under-enhancement
-    /\bminimal change\b/gi,                  // Prevents meaningful improvement
-    /\bminimal changes\b/gi,                 // Prevents meaningful improvement
-    /\bbarely\b/gi,                          // Reduces confidence
+    /\bbarely\b/gi,                          // Reduces confidence - use "imperceptible" instead
     /\bdon'?t touch\b/gi,                    // Absolute preservation = no improvement
     /\bleave as[- ]?is\b/gi,                 // Absolute preservation
     /\bkeep original lighting\b/gi,          // ENEMY #1 of semantic relighting
     /\bpreserve original lighting\b/gi,      // ENEMY #1 variant
     /\boriginal lighting\b/gi,               // Just remove "original" from lighting context
-    /\bslight(?!ly warm|\s+warm)/gi,         // "slight" except "slightly warm" for colorimetry
-    /\bsubtly preserve\b/gi,                 // Contradiction (subtle + preserve)
-    /\bsubtle preservation\b/gi,             // Contradiction
-    /\bgently preserve\b/gi,                 // Too defensive
-    /\bcarefully preserve\b/gi,              // Too defensive
     /\bno enhancement needed\b/gi,           // Tells AI to do nothing
     /\bno correction needed\b/gi,            // Tells AI to do nothing
     /\bno changes? needed\b/gi,              // Tells AI to do nothing
-    /\bavoid changes?\b/gi,                  // Fear of change
     /\bavoid enhancement\b/gi,               // Fear of enhancement
     /\bavoid modification\b/gi,              // Fear of modification
-    /\bminimize changes?\b/gi,               // Reduces impact
-    /\bminimize enhancement\b/gi,            // Reduces impact
+    // === REMOVED FROM BAN (v7.0.1) - These are valid technical nuance terms ===
+    // /\bminimal change\b/gi,               // NOW ALLOWED - valid for subtle adjustments
+    // /\bminimal changes\b/gi,              // NOW ALLOWED
+    // /\bsubtly preserve\b/gi,              // NOW ALLOWED - valid combination
+    // /\bsubtle preservation\b/gi,          // NOW ALLOWED
+    // /\bgently preserve\b/gi,              // NOW ALLOWED - valid for gentle adjustments
+    // /\bminimize changes?\b/gi,            // NOW ALLOWED
+    // /\bminimize enhancement\b/gi,         // NOW ALLOWED
+    // /\bslight\b/gi,                       // NOW ALLOWED - valid for slight adjustments
   ];
 
   for (const pattern of fearTermsBlacklist) {

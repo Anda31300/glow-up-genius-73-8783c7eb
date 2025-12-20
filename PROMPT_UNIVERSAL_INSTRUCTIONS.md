@@ -511,7 +511,22 @@ OBJETS (plus grands, décor, environnement):
 ├── Éclairage (lampe, guirlande lumineuse)
 └── Éléments de fond (tableau, rideau, paravent)
 ```
+---
 
+## 🧩 PROTOCOLE D'EXTENSION (NOUVELLE ENTITÉ)
+
+**🚨 RÈGLE:** Si tu ajoutes une nouvelle entité, tu DOIS toucher à TOUS les fichiers listés dans sa ligne. Sinon, tu crées une **DÉCONNEXION SYSTÉMIQUE**.
+
+| Type d'Ajout | Fichiers OBLIGATOIRES à modifier/créer | Vérifications de Connexion (Checklist) |
+|--------------|----------------------------------------|----------------------------------------|
+| **NOUVELLE CATÉGORIE**<br>*(ex: Architecture)* | 1. `_shared/organicVocabulary.ts`<br>2. `_shared/creativeZoneSystem.ts`<br>3. `_shared/promptGenerator.ts` (Routing)<br>4. `src/lib/translations.ts` (Frontend) | □ A-t-elle son vocabulaire physique/optique défini?<br>□ A-t-elle ses Zones définies (Hero/Support/Atmosphere)?<br>□ Est-elle exclue des règles "Humain" (Biometric Lock)?<br>□ Existe-t-elle dans le dropdown frontend? |
+| **NOUVEAU DÉRIVÉ**<br>*(ex: Real Estate)* | 1. `_shared/derivativeColorPalettes.ts`<br>2. `_shared/creativeZoneSystem.ts`<br>3. `_shared/contextualDerivatives.ts`<br>4. `src/lib/categoryMappings.ts` | □ A-t-il sa palette couleur (Hex) définie?<br>□ A-t-il son setup d'éclairage (Semantic Lighting) défini?<br>□ A-t-il ses règles de contexte (Prompt)?<br>□ Est-il mappé pour toutes les langues (FR/EN...)? |
+| **NOUVEAU FRAMING**<br>*(ex: Macro)* | 1. `_shared/promptGenerator.ts` (Zoom Guard)<br>2. `_shared/derivativeConstraints.ts`<br>3. `_shared/creativeZoneSystem.ts` (Routing) | □ Le Zoom Guard est-il calibré (High/Low risk)?<br>□ Les règles Faithful (Composition Lock) sont-elles définies?<br>□ Le Creative Engine sait-il quoi geler (Face-only = Outfit Lock)? |
+| **NOUVELLE INTENSITÉ**<br>*(ex: Extreme)* | 1. `_shared/universalMatrix.ts`<br>2. `_shared/promptGenerator.ts` (Moteurs)<br>3. `_shared/derivativeConstraints.ts` | □ La Strength value est-elle définie dans la Matrix?<br>□ Le Creative Engine a-t-il un Moteur dédié ou un fallback?<br>□ Les contraintes dérivées sont-elles à jour? |
+
+**⚠️ ERREUR CLASSIQUE À ÉVITER:** Ajouter un dérivé dans `contextualDerivatives.ts` mais OUBLIER d'ajouter sa palette dans `derivativeColorPalettes.ts`. Résultat = Image grise ou palette par défaut incohérente.
+
+---
 ---
 
 ## 📊 MATRICE DES RÈGLES CONDITIONNELLES
@@ -753,75 +768,66 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 ---
 
-## 🧹 SANITIZER RULES - v6.8.0
+## 🧹 SANITIZER RULES - v6.8.0 (Mise à jour Zone System)
 
 ### Règle Obligatoire: Sanitizer pour les Prompts Gemini
 
 Toute modification touchant aux prompts envoyés à Gemini/Nano Banana DOIT respecter les règles du sanitizer définies dans `promptGenerator.ts`.
 
-### ❌ FEAR TERMS BLACKLIST (Termes Interdits)
+### ❌ FEAR TERMS BLACKLIST (Termes Interdits - CAUSE DE MÉDIOCRITÉ)
 
-Ces termes causent la paralysie de l'IA et doivent être supprimés systématiquement:
-
-```
-TERMES INTERDITS (causent under-enhancement):
-- conservative          → Déclenche sous-amélioration
-- under-enhance         → Explicitement sous-améliorer
-- minimal change        → Empêche amélioration significative
-- barely                → Réduit la confiance de l'IA
-- don't touch           → Préservation absolue = aucune amélioration
-- leave as-is           → Préservation absolue
-- keep original lighting → ENNEMI #1 du semantic relighting
-- preserve original lighting → Variante ENNEMI #1
-- original lighting     → À retirer du contexte lighting
-- slight (sauf colorimétrie) → Réduit l'impact
-- subtle preservation   → Contradiction (subtle + preserve)
-- no enhancement needed → Dit à l'IA de ne rien faire
-- avoid changes         → Peur du changement
-- minimize changes      → Réduit l'impact
-```
-
-### ✅ PRESERVE → LOCK Replacement
+Ces termes causent la paralysie de l'IA (under-enhancement) et doivent être **BANNIS** du vocabulaire système :
+TERMES INTERDITS (Blacklist Stricte):
+conservative → Déclenche sous-amélioration
+under-enhance → Explicitement sous-améliorer
+minimal change → Empêche amélioration significative
+barely → Réduit la confiance de l'IA
+don't touch → Préservation absolue = aucune amélioration
+leave as-is → Préservation absolue
+keep original lighting → ENNEMI #1 du Semantic Relighting
+preserve original lighting → Variante ENNEMI #1
+original lighting → À retirer du contexte lighting
+slight (sauf colorimétrie) → Réduit l'impact
+subtle preservation → Contradiction (subtle + preserve)
+no enhancement needed → Dit à l'IA de ne rien faire
+avoid changes → Peur du changement
+minimize changes → Réduit l'impact
+code
+Code
+### ✅ PRESERVE → LOCK Replacement (Chirurgie Sémantique)
 
 "Preserve" est ambigu (préserver pixels vs préserver identité).
-"LOCK" est chirurgical: verrouille des éléments spécifiques tout en permettant l'optimisation.
-
-```
-❌ "Preserve the image"     → SUPPRIMER (trop large)
-❌ "Preserve lighting"      → SUPPRIMER (on re-éclaire)
-❌ "Preserve original"      → SUPPRIMER (trop large)
-
+"LOCK" est chirurgical: verrouille des éléments spécifiques tout en permettant l'optimisation autour.
+❌ "Preserve the image" → SUPPRIMER (trop large)
+❌ "Preserve lighting" → SUPPRIMER (on re-éclaire)
+❌ "Preserve original" → SUPPRIMER (trop large)
 ✅ "Preserve bone structure" → "LOCK bone structure"
-✅ "Preserve identity"       → "LOCK identity"
-✅ "Preserve skin tone"      → "LOCK skin tone"
-```
+✅ "Preserve identity" → "LOCK identity"
+✅ "Preserve skin tone" → "LOCK skin tone"
+✅ "Preserve clothing hue" → "LOCK clothing luminance"
+code
+Code
+### 🎯 WHITELIST (Termes Techniques Autorisés - NE PAS STRIPPER)
 
-### 🎯 WHITELIST (Termes Techniques Autorisés)
-
-Ces termes techniques PRO doivent être PRÉSERVÉS par le sanitizer:
-
-```
-WHITELISTED (JAMAIS SUPPRIMER):
-- Laplacian, Deconvolution, High-frequency, Frequency Separation
-- Zone System, D65, D50, Split Toning, Micro-contrast
-- RGB values (RGB: +12, +6, -4)
-- Percentages (+15%, -8%)
-- Luminance zones (0-25%, 25-75%, 75-100%)
-- Dodge, Burn, Curves, Levels, Clarity, Vibrance
-```
-
-### 📋 Checklist Sanitizer
-
-Avant tout commit touchant aux prompts:
-
-```
+Le Sanitizer ne doit JAMAIS supprimer ces termes techniques, car ils sont la base du **Zone System** et du **Creative Engine**.
+WHITELISTED (DOIT PASSER LE SANITIZER):
+Laplacian, Deconvolution, High-frequency, Frequency Separation
+Zone System, D65, D50, Split Toning, Micro-contrast
+RGB values (RGB: +12, +6, -4)
+Percentages (+15%, -8%)
+Luminance zones (0-25%, 25-75%, 75-100%)
+Dodge, Burn, Curves, Levels, Clarity, Vibrance
+Volumetric, Key Light, Rim Light, Fill Light, Kicker
+Photometric, Transmissive, Subsurface Scattering
+Gradient, Linear, Radial
+code
+Code
+### 📋 Checklist Sanitizer Avant Commit
 □ Aucun terme de la FEAR TERMS BLACKLIST présent?
 □ Les "preserve" génériques convertis en "LOCK" spécifiques?
-□ Les termes techniques WHITELIST préservés?
+□ Les termes techniques WHITELIST (RGB, %, Light names) passent le regex?
 □ Pas de termes français dans le prompt final?
 □ Pas d'orphan prepositions ("with .", "without .")?
-```
-
 ---
 
 **⚠️ RAPPEL:** Ce fichier doit être lu AU DÉBUT de chaque session de modification.
