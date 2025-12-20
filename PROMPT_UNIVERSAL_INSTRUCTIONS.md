@@ -141,6 +141,19 @@
     - Ajouter une section décrivant les changements
     - Documenter les nouveaux patterns introduits
     - Mettre à jour les matrices/tableaux si modifiés
+
+□ AJOUTER DES REPÈRES DE LOCALISATION (OBLIGATOIRE):
+    - Créer/mettre à jour une table "OÙ DOCUMENTER" dans le fichier d'architecture
+    - Indiquer les numéros de lignes approximatifs (~ligne X)
+    - Lister les fichiers concernés par type de modification
+    - Exemple de format:
+      | Type de modif | Section dans doc | Fichier source |
+      |---------------|------------------|----------------|
+      | FAITHFUL      | #### FAITHFUL... | promptGenerator.ts |
+      | CREATIVE      | #### CREATIVE... | promptGenerator.ts |
+
+    ⚠️ POURQUOI: Sans repères, les futures modifications risquent d'être
+    placées au mauvais endroit, causant des incohérences et duplications.
 ```
 
 ---
