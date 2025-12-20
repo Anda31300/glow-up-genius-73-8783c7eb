@@ -6,7 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
 import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, buildCreativeEngine, CONVERGENCE_NEGATIVES, type SignatureBlendResult, type BlendGuardConditions, type ModulatedCreativeScope, type CreativeEngineParams } from "../_shared/promptGenerator.ts";
-import { getModeIntensityConfig, modulateStrengthByQuality } from "../_shared/universalMatrix.ts";
+import { getModeIntensityConfig, modulateStrengthByQuality, ANTI_MOIRE_GUARD, STEAM_ENGINE_FOOD } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
@@ -1269,6 +1269,45 @@ Think: Color calibration target, passport photo accuracy.
                   console.log(`[Variant ${variantIndex}] 📊 Derivative: ${derivative || 'default'} | Intensity: ${currentMode} | Lighting: ${analysisData?.lighting_conditions || 'default'}`);
                 }
 
+                // ═══════════════════════════════════════════════════════════════════════════
+                // 👔 v7.2.0 ANTI-MOIRE GUARD - Fashion/Outfit in Faithful Mode
+                // ═══════════════════════════════════════════════════════════════════════════
+                const isFashionCategory =
+                  category.toLowerCase().includes('fashion') ||
+                  category.toLowerCase().includes('mode') ||
+                  category.toLowerCase().includes('outfit') ||
+                  category.toLowerCase().includes('tenue') ||
+                  category.toLowerCase().includes('lookbook') ||
+                  derivatives?.some((d: string) =>
+                    d.toLowerCase().includes('outfit') ||
+                    d.toLowerCase().includes('tenue') ||
+                    d.toLowerCase().includes('fashion')
+                  );
+
+                if (isFaithfulMode && isFashionCategory) {
+                  variantPrompt = `${ANTI_MOIRE_GUARD}\n${variantPrompt}`;
+                  console.log(`[Variant ${variantIndex}] 👔 ANTI-MOIRE GUARD v7.2.0: Injected for Fashion/Outfit in Faithful mode`);
+                  console.log(`[Variant ${variantIndex}] 👔 Effect: Fabric pattern preservation, reduced sharpening on suits/shirts`);
+                }
+
+                // ═══════════════════════════════════════════════════════════════════════════
+                // 🍲 v7.2.0 STEAM ENGINE - Hot Food in Creative Mode
+                // ═══════════════════════════════════════════════════════════════════════════
+                const isFoodCategory =
+                  category.toLowerCase().includes('food') ||
+                  category.toLowerCase().includes('nourriture') ||
+                  category.toLowerCase().includes('plat') ||
+                  category.toLowerCase().includes('cuisine') ||
+                  category.toLowerCase().includes('beverage') ||
+                  category.toLowerCase().includes('boisson');
+
+                // Only add steam for Creative mode (Faithful should preserve exact state)
+                if (!isFaithfulMode && isFoodCategory) {
+                  variantPrompt = `${STEAM_ENGINE_FOOD}\n${variantPrompt}`;
+                  console.log(`[Variant ${variantIndex}] 🍲 STEAM ENGINE v7.2.0: Injected for Food category in Creative mode`);
+                  console.log(`[Variant ${variantIndex}] 🍲 Effect: Appetizing steam/atmosphere for hot dishes`);
+                }
+
               } else {
                 // Fallback: Generate prompt using parameters or generic approach
                 console.log(`[Variant ${variantIndex}] ⚠️ No coherentPrompt, generating from recipe data`);
@@ -1337,6 +1376,42 @@ Think: Color calibration target, passport photo accuracy.
 
                   variantPrompt = `${fallbackCreativeEngine.fullDirective}\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
                   console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE ENGINE v2.0: 3-Motor Architecture`);
+                }
+
+                // ═══════════════════════════════════════════════════════════════════════════
+                // 👔 v7.2.0 ANTI-MOIRE GUARD (FALLBACK PATH) - Fashion/Outfit in Faithful Mode
+                // ═══════════════════════════════════════════════════════════════════════════
+                const isFashionCategoryFallback =
+                  category.toLowerCase().includes('fashion') ||
+                  category.toLowerCase().includes('mode') ||
+                  category.toLowerCase().includes('outfit') ||
+                  category.toLowerCase().includes('tenue') ||
+                  category.toLowerCase().includes('lookbook') ||
+                  derivatives?.some((d: string) =>
+                    d.toLowerCase().includes('outfit') ||
+                    d.toLowerCase().includes('tenue') ||
+                    d.toLowerCase().includes('fashion')
+                  );
+
+                if (isFaithfulMode && isFashionCategoryFallback) {
+                  variantPrompt = `${ANTI_MOIRE_GUARD}\n${variantPrompt}`;
+                  console.log(`[Variant ${variantIndex}] 👔 ANTI-MOIRE GUARD v7.2.0 (FALLBACK): Injected for Fashion/Outfit`);
+                }
+
+                // ═══════════════════════════════════════════════════════════════════════════
+                // 🍲 v7.2.0 STEAM ENGINE (FALLBACK PATH) - Hot Food in Creative Mode
+                // ═══════════════════════════════════════════════════════════════════════════
+                const isFoodCategoryFallback =
+                  category.toLowerCase().includes('food') ||
+                  category.toLowerCase().includes('nourriture') ||
+                  category.toLowerCase().includes('plat') ||
+                  category.toLowerCase().includes('cuisine') ||
+                  category.toLowerCase().includes('beverage') ||
+                  category.toLowerCase().includes('boisson');
+
+                if (!isFaithfulMode && isFoodCategoryFallback) {
+                  variantPrompt = `${STEAM_ENGINE_FOOD}\n${variantPrompt}`;
+                  console.log(`[Variant ${variantIndex}] 🍲 STEAM ENGINE v7.2.0 (FALLBACK): Injected for Food category`);
                 }
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
@@ -1857,6 +1932,26 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
                 console.log(`[Variant ${variantIndex}] 🛡️ BIOMETRIC IDENTITY CAP: ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)}`);
                 console.log(`[Variant ${variantIndex}] 🛡️ Reason: Creative Intense + Human Face - protecting osteological structure`);
                 console.log(`[Variant ${variantIndex}] 🛡️ Effect: Preserves zygomatic arch, mandibular shape, and canthal tilt`);
+              }
+
+              // 📦 v7.2.0 PRODUCT OCR CAP - Text/Logo Legibility Protection
+              // Problem: At 0.85 strength, text on products becomes illegible
+              // Solution: Cap at 0.60 for product categories to preserve OCR readability
+              const isProductCategory =
+                category.toLowerCase().includes('product') ||
+                category.toLowerCase().includes('produit') ||
+                category.toLowerCase().includes('objet') ||
+                category.toLowerCase().includes('packaging') ||
+                category.toLowerCase().includes('emballage');
+
+              const PRODUCT_OCR_CAP = 0.60; // Preserves text/logo legibility
+
+              if (isProductCategory && strengthMultiplier > PRODUCT_OCR_CAP) {
+                const originalStrength = strengthMultiplier;
+                strengthMultiplier = PRODUCT_OCR_CAP;
+                console.log(`[Variant ${variantIndex}] 📦 PRODUCT OCR CAP v7.2.0: ${originalStrength.toFixed(2)} → ${strengthMultiplier.toFixed(2)}`);
+                console.log(`[Variant ${variantIndex}] 📦 Reason: Product category - protecting text/logo legibility`);
+                console.log(`[Variant ${variantIndex}] 📦 Effect: Text and branding remain 100% readable`);
               }
 
               // 🛡️ v2.5.3 FIX: Normalize enhancementMode before passing to aiClient

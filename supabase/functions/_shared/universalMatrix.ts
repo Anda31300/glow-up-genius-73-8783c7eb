@@ -65,6 +65,83 @@ export const FAITHFUL_LIGHT_WRAP = `
 ✅ RESULT: Subject looks NATURALLY PRESENT in new environment, not pasted.
 `;
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 👔 v7.2.0 ANTI-MOIRE GUARD - Fashion/Outfit Preservation (Faithful Mode)
+// ═══════════════════════════════════════════════════════════════════════════
+// Suits, shirts with fine patterns (herringbone, pinstripe, houndstooth) create
+// moiré artifacts when over-sharpened. This directive prevents that.
+// ═══════════════════════════════════════════════════════════════════════════
+export const ANTI_MOIRE_GUARD = `
+👔 ANTI-MOIRÉ GUARD v7.2.0 (Fashion/Outfit - CRITICAL):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ HIGH-FREQUENCY FABRIC PATTERNS DETECTED - Special Handling Required!
+
+🎯 PATTERN PRESERVATION:
+• Herringbone weave → Preserve exact stripe angle and spacing
+• Pinstripe suits → Maintain stripe width and contrast
+• Houndstooth → Keep check pattern integrity
+• Fine shirt weave → Preserve fabric texture frequency
+• Plaid/Tartan → Maintain color crossing accuracy
+
+🔧 PROCESSING RULES:
+• REDUCE sharpening on repetitive fabric patterns by 40%
+• AVOID edge enhancement on suit lapels and shirt collars
+• DO NOT boost micro-contrast on fine weave areas
+• Maintain natural fabric softness at fold points
+• Preserve subtle color gradients in fabric shadows
+
+🚫 FORBIDDEN (Causes Moiré):
+• Over-sharpening repetitive patterns
+• Boosting contrast on pinstripes
+• Edge enhancement on fine weave
+• High-frequency texture projection on suits
+• Clarity slider on herringbone fabric
+
+✅ RESULT: Professional fabric appearance without rainbow/wavy moiré artifacts.
+`;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🍲 v7.2.0 STEAM ENGINE - Hot Food Atmosphere (Creative Mode)
+// ═══════════════════════════════════════════════════════════════════════════
+// Hot dishes look more appetizing with visible steam. This directive adds
+// subtle steam/atmosphere effects for Creative mode food photography.
+// ═══════════════════════════════════════════════════════════════════════════
+export const STEAM_ENGINE_FOOD = `
+🍲 STEAM ENGINE v7.2.0 (Hot Food - Creative Atmosphere):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔥 HOT DISH DETECTED - Appetite Enhancement Authorized!
+
+🌫️ STEAM GENERATION RULES:
+• Add subtle rising steam wisps above hot food
+• Steam should be soft, not dense fog
+• Steam direction: Slight curve upward (not straight)
+• Steam color: Warm white with slight food color tint
+• Steam opacity: 15-25% maximum (subtle, not obvious)
+
+🍳 DISH-SPECIFIC STEAM:
+• Soup/Broth → Gentle steam across entire surface
+• Grilled meat → Steam concentrated at fresh-cut sections
+• Hot beverages → Curling steam from cup rim
+• Fresh-baked → Warm vapor from crust breaks
+• Stir-fry → Dynamic steam suggesting sizzle
+
+📸 PHOTOGRAPHY RULES:
+• Steam should enhance, not obscure the food
+• Backlit steam looks most appetizing (rim light)
+• Steam adds depth and "freshness" perception
+• Condensation droplets on cold items (glasses, bottles)
+
+🚫 FORBIDDEN:
+• Dense fog obscuring food
+• Steam on cold dishes (salads, sushi, ice cream)
+• Unnatural steam color (pink, blue)
+• Steam blocking key food features
+
+✅ RESULT: "Just served" hot food appearance that triggers appetite.
+`;
+
 /**
  * THE UNIVERSAL MATRIX
  *
