@@ -3851,6 +3851,55 @@ export function getOutfitDirective(derivative: string, framingType?: FramingType
   }
 
   // ═══════════════════════════════════════════════════════════════════
+  // CYBERPUNK / FUTURISTIC / TECH NOIR - v7.8.1 CRITICAL FIX
+  // ═══════════════════════════════════════════════════════════════════
+  if (
+    derivativeLower.includes('cyberpunk') ||
+    derivativeLower.includes('futuristic') ||
+    derivativeLower.includes('tech noir') ||
+    derivativeLower.includes('sci-fi') ||
+    derivativeLower.includes('scifi')
+  ) {
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Cyberpunk/Futuristic Context):
+• STYLE: Techwear, high collar, matte black layers, futuristic streetwear
+• ALLOWED: Technical fabrics, utility straps, neon accents, asymmetric cuts
+• COLORS: Matte black, dark grey, neon accents (cyan, magenta, purple)
+• FABRIC: Tech materials, matte finishes, subtle reflective panels
+• VIBE: Dystopian edge, urban future, tech-enhanced aesthetic
+⛔ NO SUITS. NO CORPORATE WEAR. NO TRADITIONAL FORMAL.`,
+      forbidden: ['suits', 'blazers', 'ties', 'corporate attire', 'traditional formal wear', 'business casual'],
+      examples: ['techwear jacket', 'high collar shirt', 'utility vest', 'matte black layers'],
+      framingGuardActive: false
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // SUPERCARS / LUXURY AUTOMOTIVE - v7.8.1 CRITICAL FIX
+  // ═══════════════════════════════════════════════════════════════════
+  if (
+    derivativeLower.includes('supercar') ||
+    derivativeLower.includes('supercars') ||
+    derivativeLower.includes('automotive') ||
+    derivativeLower.includes('car') ||
+    derivativeLower.includes('luxury car') ||
+    derivativeLower.includes('racing')
+  ) {
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Supercars/Luxury Automotive Context):
+• STYLE: Casual luxury, refined streetwear, automotive enthusiast chic
+• ALLOWED: Premium leather jacket, fitted t-shirt, designer jeans, racing-inspired pieces
+• COLORS: Black, white, premium metallics, brand-appropriate accents (red, yellow, blue)
+• FABRIC: Premium leather, high-quality cotton, subtle tech materials
+• VIBE: Confident car collector, accessible luxury, motorsport heritage
+⛔ NO CORPORATE SUITS. NO FORMAL BUSINESS WEAR.`,
+      forbidden: ['corporate suits', 'ties', 'formal business attire', 'office wear'],
+      examples: ['leather jacket', 'fitted premium t-shirt', 'designer casual', 'racing-inspired jacket'],
+      framingGuardActive: false
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
   // CASUAL / EVERYDAY
   // ═══════════════════════════════════════════════════════════════════
   if (
@@ -3872,15 +3921,18 @@ export function getOutfitDirective(derivative: string, framingType?: FramingType
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // DEFAULT - Preserve original or adapt naturally
+  // DEFAULT - Preserve original or adapt naturally (v7.8.1 FIX)
   // ═══════════════════════════════════════════════════════════════════
+  // CRITICAL: Default must NOT default to "professional" - stay neutral
   return {
-    directive: `👔 OUTFIT DIRECTIVE (Default - Context Adaptive):
-• STYLE: Preserve original clothing OR adapt naturally to scene context
-• RULE: If background changes significantly, outfit should harmonize
-• VIBE: Authentic and context-appropriate`,
-    forbidden: ['jarring mismatches', 'anachronistic clothing', 'culturally inappropriate'],
-    examples: ['context-appropriate attire'],
+    directive: `👔 OUTFIT DIRECTIVE (Default - Preserve Original):
+• STYLE: PRESERVE original clothing from input image
+• RULE: Keep existing outfit style, only improve fabric quality and lighting
+• ENHANCEMENT: Better fabric texture, cleaner lines, improved fit appearance
+• VIBE: Authentic to what the person is actually wearing
+⚠️ DO NOT assume professional/corporate unless derivative specifies it`,
+    forbidden: ['changing outfit style', 'adding corporate elements', 'assuming professional context'],
+    examples: ['preserved original outfit with enhanced quality'],
     framingGuardActive: false
   };
 }

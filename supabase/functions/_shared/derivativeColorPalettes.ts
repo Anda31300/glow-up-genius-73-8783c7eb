@@ -1,4 +1,4 @@
-/**
+avan/**
  * 🎨 DERIVATIVE COLOR PALETTES - DYNAMIC COLOR HARMONY ENGINE
  *
  * Phase 2 du Creative Mode Intelligence System
@@ -280,6 +280,87 @@ const SOCIAL_PALETTES = {
 };
 
 /**
+ * 🔮 CYBERPUNK / TECH NOIR PALETTES - v7.8.1
+ * Dystopian, neon-lit, futuristic
+ */
+const CYBERPUNK_PALETTES = {
+  neonNoir: {
+    name: 'Neon Noir Dystopia',
+    primary: '#00FFFF',     // Cyan Neon
+    secondary: '#FF00FF',   // Magenta Neon
+    accent: '#FF3399',      // Hot Pink
+    shadows: '#0D0D0D',     // Deep Black
+    highlights: '#1A1A2E',  // Dark Blue-Black
+    theory: 'complementary' as ColorTheory,
+    bias: 'cool' as ColorBias
+  },
+  matrixGreen: {
+    name: 'Matrix Tech',
+    primary: '#00FF41',     // Matrix Green
+    secondary: '#0D0D0D',   // Black
+    accent: '#39FF14',      // Neon Green
+    shadows: '#001100',     // Deep Green-Black
+    highlights: '#0A2E0A',  // Dark Green
+    theory: 'analogous' as ColorTheory,
+    bias: 'cool' as ColorBias
+  }
+};
+
+/**
+ * 🏎️ SUPERCARS / LUXURY AUTOMOTIVE PALETTES - v7.8.1
+ * Premium, sleek, motorsport heritage
+ */
+const SUPERCARS_PALETTES = {
+  ferrariRed: {
+    name: 'Racing Heritage',
+    primary: '#FF2800',     // Ferrari Red
+    secondary: '#1A1A1A',   // Carbon Black
+    accent: '#FFD700',      // Gold Accents
+    shadows: '#0D0D0D',     // Deep Black
+    highlights: '#F5F5F5',  // Silver White
+    theory: 'complementary' as ColorTheory,
+    bias: 'neutral' as ColorBias
+  },
+  luxuryChrome: {
+    name: 'Luxury Chrome',
+    primary: '#C0C0C0',     // Chrome Silver
+    secondary: '#1A1A1A',   // Carbon Black
+    accent: '#0066FF',      // Electric Blue
+    shadows: '#2D2D2D',     // Dark Grey
+    highlights: '#FFFFFF',  // Pure White
+    theory: 'neutral' as ColorTheory,
+    bias: 'cool' as ColorBias
+  }
+};
+
+/**
+ * 🎉 PARTY / NIGHTLIFE PALETTES - v7.8.1
+ * Festive, vibrant, celebration
+ */
+const PARTY_PALETTES = {
+  clubNight: {
+    name: 'Club Night Vibrant',
+    primary: '#FF1493',     // Deep Pink
+    secondary: '#8A2BE2',   // Blue Violet
+    accent: '#FFD700',      // Gold (champagne)
+    shadows: '#1A0A2E',     // Deep Purple-Black
+    highlights: '#FFE4E1',  // Misty Rose
+    theory: 'triadic' as ColorTheory,
+    bias: 'warm' as ColorBias
+  },
+  celebration: {
+    name: 'Celebration Gold',
+    primary: '#FFD700',     // Gold
+    secondary: '#FF69B4',   // Hot Pink
+    accent: '#00CED1',      // Turquoise
+    shadows: '#8B4513',     // Deep Bronze
+    highlights: '#FFFACD',  // Lemon Chiffon
+    theory: 'triadic' as ColorTheory,
+    bias: 'warm' as ColorBias
+  }
+};
+
+/**
  * 🍽️ FOOD / RESTAURANT PALETTES
  * Appetizing, fresh, delicious
  */
@@ -356,166 +437,6 @@ const EDITORIAL_PALETTES = {
     shadows: '#1A202C',     // Deep Grey
     highlights: '#FFFFFF',  // Pure White
     theory: 'neutral' as ColorTheory,
-    bias: 'neutral' as ColorBias
-  }
-};
-
-/**
- * 💒 WEDDING / MARIAGE PALETTES (v7.1.0 - Audit Gap Fix)
- * Romantic, elegant, timeless. DRESS_LOCK = White/Cream preservation
- */
-const WEDDING_PALETTES = {
-  // Classic Romantic (soft whites, golds)
-  romantic: {
-    name: 'Romantic Wedding',
-    primary: '#FFFAF0',     // Floral White (dress-safe)
-    secondary: '#D4AF37',   // Elegant Gold
-    accent: '#F5E6D3',      // Soft Champagne
-    shadows: '#8B7355',     // Warm Taupe
-    highlights: '#FFFFFF',  // Pure White
-    theory: 'analogous' as ColorTheory,
-    bias: 'warm' as ColorBias
-  },
-  // Garden Wedding (soft greens, whites)
-  garden: {
-    name: 'Garden Wedding',
-    primary: '#FFFAF0',     // Floral White
-    secondary: '#9CAF88',   // Sage Green
-    accent: '#F0E68C',      // Soft Gold
-    shadows: '#556B2F',     // Olive shadow
-    highlights: '#FFFFF0',  // Ivory
-    theory: 'complementary' as ColorTheory,
-    bias: 'neutral' as ColorBias
-  },
-  // Elegant Evening (soft blues, silvers)
-  evening: {
-    name: 'Evening Elegance',
-    primary: '#F8F8FF',     // Ghost White
-    secondary: '#C0C0C0',   // Silver
-    accent: '#B8860B',      // Dark Gold
-    shadows: '#4A5568',     // Cool Grey
-    highlights: '#FFFFFF',  // Pure White
-    theory: 'neutral' as ColorTheory,
-    bias: 'cool' as ColorBias
-  }
-};
-
-/**
- * 🎉 PARTY / FÊTE PALETTES (v7.1.0 - Audit Gap Fix)
- * Vibrant, flashy, energetic. Nightlife-optimized colors.
- */
-const PARTY_PALETTES = {
-  // Vibrant Club (neons, purples)
-  vibrant: {
-    name: 'Vibrant Party',
-    primary: '#8B5CF6',     // Neon Purple
-    secondary: '#EC4899',   // Hot Pink
-    accent: '#06B6D4',      // Cyan
-    shadows: '#4C1D95',     // Deep Purple
-    highlights: '#F5F3FF',  // Light Lavender
-    theory: 'triadic' as ColorTheory,
-    bias: 'cool' as ColorBias
-  },
-  // Golden Celebration (golds, reds)
-  celebration: {
-    name: 'Golden Celebration',
-    primary: '#F59E0B',     // Amber Gold
-    secondary: '#EF4444',   // Festive Red
-    accent: '#FBBF24',      // Bright Gold
-    shadows: '#92400E',     // Deep Amber
-    highlights: '#FFFBEB',  // Warm White
-    theory: 'analogous' as ColorTheory,
-    bias: 'warm' as ColorBias
-  },
-  // Cocktail Chic (teals, corals)
-  cocktail: {
-    name: 'Cocktail Chic',
-    primary: '#14B8A6',     // Teal
-    secondary: '#F97316',   // Coral Orange
-    accent: '#FBBF24',      // Gold
-    shadows: '#115E59',     // Deep Teal
-    highlights: '#F0FDFA',  // Mint White
-    theory: 'complementary' as ColorTheory,
-    bias: 'neutral' as ColorBias
-  }
-};
-
-/**
- * 🤖 CYBERPUNK PALETTES (v7.8.0)
- * Neon-drenched, futuristic, dystopian tech aesthetic
- */
-const CYBERPUNK_PALETTES = {
-  // Classic Neon (cyan/magenta)
-  neon: {
-    name: 'Neon Dystopia',
-    primary: '#00FFFF',     // Electric Cyan
-    secondary: '#FF00FF',   // Magenta
-    accent: '#39FF14',      // Matrix Green
-    shadows: '#0D0221',     // Deep Purple-Black
-    highlights: '#1A1A2E',  // Dark Blue-Purple
-    theory: 'complementary' as ColorTheory,
-    bias: 'cool' as ColorBias
-  },
-  // Blade Runner (amber/teal)
-  bladerunner: {
-    name: 'Blade Runner',
-    primary: '#14B8A6',     // Teal
-    secondary: '#F59E0B',   // Amber
-    accent: '#EC4899',      // Hot Pink
-    shadows: '#1F2937',     // Dark Grey
-    highlights: '#111827',  // Near Black
-    theory: 'complementary' as ColorTheory,
-    bias: 'neutral' as ColorBias
-  },
-  // Matrix Green
-  matrix: {
-    name: 'Matrix Digital',
-    primary: '#22C55E',     // Matrix Green
-    secondary: '#10B981',   // Emerald
-    accent: '#00FF00',      // Bright Green
-    shadows: '#052E16',     // Deep Forest
-    highlights: '#064E3B',  // Dark Emerald
-    theory: 'analogous' as ColorTheory,
-    bias: 'cool' as ColorBias
-  }
-};
-
-/**
- * 🏎️ SUPERCARS PALETTES (v7.8.0)
- * Luxury automotive, sleek metallics, prestige colors
- */
-const SUPERCARS_PALETTES = {
-  // Racing Red (Ferrari, Lamborghini)
-  racing: {
-    name: 'Racing Heritage',
-    primary: '#DC2626',     // Ferrari Red
-    secondary: '#1F2937',   // Carbon Black
-    accent: '#F59E0B',      // Racing Gold
-    shadows: '#7F1D1D',     // Deep Red
-    highlights: '#FEE2E2',  // Light Red Tint
-    theory: 'complementary' as ColorTheory,
-    bias: 'warm' as ColorBias
-  },
-  // Metallic Luxury (chrome, silver)
-  metallic: {
-    name: 'Metallic Luxury',
-    primary: '#9CA3AF',     // Chrome Silver
-    secondary: '#374151',   // Gunmetal
-    accent: '#FBBF24',      // Gold Accent
-    shadows: '#1F2937',     // Dark Metal
-    highlights: '#F3F4F6',  // Bright Chrome
-    theory: 'neutral' as ColorTheory,
-    bias: 'cool' as ColorBias
-  },
-  // Exotic (Lamborghini greens, McLaren orange)
-  exotic: {
-    name: 'Exotic Performance',
-    primary: '#16A34A',     // Verde Mantis
-    secondary: '#F97316',   // McLaren Orange
-    accent: '#1F2937',      // Carbon Fiber
-    shadows: '#14532D',     // Deep Green
-    highlights: '#DCFCE7',  // Light Green Tint
-    theory: 'complementary' as ColorTheory,
     bias: 'neutral' as ColorBias
   }
 };
@@ -608,59 +529,20 @@ export function getDerivativeColorPalette(
       basePalette = EDITORIAL_PALETTES.dramatic;
       console.log(`[ColorPalette] 🎭 Editorial → Dramatic`);
     }
-    // 💒 WEDDING / MARIAGE (v7.1.0 - Audit Gap Fix)
-    else if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage') || derivativeLower.includes('bridal')) {
-      // Adapt based on skin tone for color harmony
-      if (skinToneBucket === 'warm') {
-        basePalette = WEDDING_PALETTES.romantic; // Warm skin + warm gold = harmony
-        console.log(`[ColorPalette] 💒 Wedding + Warm Skin → Romantic Gold`);
-      } else if (skinToneBucket === 'cool') {
-        basePalette = WEDDING_PALETTES.evening; // Cool skin + silver = elegant
-        console.log(`[ColorPalette] 💒 Wedding + Cool Skin → Evening Silver`);
-      } else {
-        basePalette = WEDDING_PALETTES.garden; // Neutral = versatile garden
-        console.log(`[ColorPalette] 💒 Wedding + Neutral Skin → Garden Wedding`);
-      }
+    // 🔮 CYBERPUNK / FUTURISTIC - v7.8.1
+    else if (derivativeLower.includes('cyberpunk') || derivativeLower.includes('futuristic') || derivativeLower.includes('tech noir') || derivativeLower.includes('sci-fi')) {
+      basePalette = CYBERPUNK_PALETTES.neonNoir;
+      console.log(`[ColorPalette] 🔮 Cyberpunk → Neon Noir Dystopia`);
     }
-    // 🎉 PARTY / FÊTE (v7.1.0 - Audit Gap Fix)
-    else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete') || derivativeLower.includes('nightlife') || derivativeLower.includes('club')) {
-      // Party uses vibrant colors regardless of skin tone
-      if (intensity === 'intense') {
-        basePalette = PARTY_PALETTES.vibrant; // Max energy for intense
-        console.log(`[ColorPalette] 🎉 Party Intense → Vibrant Neon`);
-      } else if (derivativeLower.includes('cocktail') || derivativeLower.includes('chic')) {
-        basePalette = PARTY_PALETTES.cocktail; // Sophisticated party
-        console.log(`[ColorPalette] 🎉 Party Cocktail → Chic Teal-Coral`);
-      } else {
-        basePalette = PARTY_PALETTES.celebration; // Golden celebration
-        console.log(`[ColorPalette] 🎉 Party Default → Golden Celebration`);
-      }
+    // 🏎️ SUPERCARS / AUTOMOTIVE - v7.8.1
+    else if (derivativeLower.includes('supercar') || derivativeLower.includes('automotive') || derivativeLower.includes('racing') || derivativeLower.includes('car')) {
+      basePalette = SUPERCARS_PALETTES.ferrariRed;
+      console.log(`[ColorPalette] 🏎️ Supercars → Racing Heritage`);
     }
-    // 🤖 CYBERPUNK (v7.8.0)
-    else if (derivativeLower.includes('cyberpunk') || derivativeLower.includes('neon') || derivativeLower.includes('dystop')) {
-      if (intensity === 'intense') {
-        basePalette = CYBERPUNK_PALETTES.neon; // Maximum neon for intense
-        console.log(`[ColorPalette] 🤖 Cyberpunk Intense → Neon Dystopia`);
-      } else if (derivativeLower.includes('matrix') || derivativeLower.includes('green')) {
-        basePalette = CYBERPUNK_PALETTES.matrix; // Matrix green aesthetic
-        console.log(`[ColorPalette] 🤖 Cyberpunk Matrix → Matrix Digital`);
-      } else {
-        basePalette = CYBERPUNK_PALETTES.bladerunner; // Blade Runner amber/teal
-        console.log(`[ColorPalette] 🤖 Cyberpunk Default → Blade Runner`);
-      }
-    }
-    // 🏎️ SUPERCARS (v7.8.0)
-    else if (derivativeLower.includes('supercar') || derivativeLower.includes('automotive') || derivativeLower.includes('voiture') || derivativeLower.includes('car')) {
-      if (intensity === 'intense' || derivativeLower.includes('racing') || derivativeLower.includes('ferrari')) {
-        basePalette = SUPERCARS_PALETTES.racing; // Racing red for intense
-        console.log(`[ColorPalette] 🏎️ Supercars Intense → Racing Heritage`);
-      } else if (derivativeLower.includes('exotic') || derivativeLower.includes('lambo') || derivativeLower.includes('mclaren')) {
-        basePalette = SUPERCARS_PALETTES.exotic; // Exotic greens/oranges
-        console.log(`[ColorPalette] 🏎️ Supercars Exotic → Exotic Performance`);
-      } else {
-        basePalette = SUPERCARS_PALETTES.metallic; // Default metallic luxury
-        console.log(`[ColorPalette] 🏎️ Supercars Default → Metallic Luxury`);
-      }
+    // 🎉 PARTY / NIGHTLIFE - v7.8.1
+    else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete') || derivativeLower.includes('club') || derivativeLower.includes('nightlife')) {
+      basePalette = PARTY_PALETTES.clubNight;
+      console.log(`[ColorPalette] 🎉 Party → Club Night Vibrant`);
     }
     // Default for humans
     else {
@@ -680,12 +562,6 @@ export function getDerivativeColorPalette(
       } else if (derivativeLower.includes('linkedin') || derivativeLower.includes('professional')) {
         basePalette = PRODUCT_PALETTES.sleekTech; // Clean commercial
         console.log(`[ColorPalette] 🍽️ Food + Professional → Clean Commercial`);
-      } else if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
-        basePalette = WEDDING_PALETTES.romantic; // Wedding banquet vibes
-        console.log(`[ColorPalette] 🍽️ Food + Wedding → Romantic Wedding`);
-      } else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete')) {
-        basePalette = PARTY_PALETTES.celebration; // Party food vibes
-        console.log(`[ColorPalette] 🍽️ Food + Party → Golden Celebration`);
       } else {
         basePalette = FOOD_PALETTES.fresh;
         console.log(`[ColorPalette] 🍽️ Food Default → Fresh & Natural`);
@@ -699,88 +575,15 @@ export function getDerivativeColorPalette(
       } else if (derivativeLower.includes('luxury') || derivativeLower.includes('premium')) {
         basePalette = PRODUCT_PALETTES.luxuryProduct;
         console.log(`[ColorPalette] 📦 Product + Luxury → Luxury Premium`);
-      } else if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
-        basePalette = WEDDING_PALETTES.evening; // Elegant product for wedding
-        console.log(`[ColorPalette] 📦 Product + Wedding → Evening Elegance`);
-      } else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete')) {
-        basePalette = PARTY_PALETTES.vibrant;
-        console.log(`[ColorPalette] 📦 Product + Party → Vibrant Party`);
       } else {
         basePalette = PRODUCT_PALETTES.sleekTech;
         console.log(`[ColorPalette] 📦 Product Default → Sleek Minimalist`);
       }
     }
-    // ═══════════════════════════════════════════════════════════════════
-    // 🏞️ NATURE v7.4.0 GOLDEN MASTER: Now with derivative routing
-    // ═══════════════════════════════════════════════════════════════════
-    else if (categoryType === 'nature') {
-      if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
-        // Nature + Wedding = Soft Floral Palette (garden wedding vibes)
-        basePalette = WEDDING_PALETTES.garden;
-        console.log(`[ColorPalette] 🏞️ Nature + Wedding → Garden Wedding (Soft Floral)`);
-      } else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete')) {
-        // Nature + Party = Vibrant outdoor party
-        basePalette = PARTY_PALETTES.cocktail;
-        console.log(`[ColorPalette] 🏞️ Nature + Party → Cocktail Chic`);
-      } else if (derivativeLower.includes('dating') || derivativeLower.includes('rencontre') || derivativeLower.includes('romantic')) {
-        // Nature + Dating = Romantic sunset walk
-        basePalette = DATING_PALETTES.goldenHour;
-        console.log(`[ColorPalette] 🏞️ Nature + Dating → Golden Hour Romance`);
-      } else if (derivativeLower.includes('vacation') || derivativeLower.includes('vacances') || derivativeLower.includes('travel')) {
-        // Nature + Vacation = Vibrant adventure
-        basePalette = VACATION_PALETTES.tropical;
-        console.log(`[ColorPalette] 🏞️ Nature + Vacation → Tropical Paradise`);
-      } else {
-        basePalette = VACATION_PALETTES.mediterranean;
-        console.log(`[ColorPalette] 🏞️ Nature Default → Mediterranean Dream`);
-      }
-    }
-    // ═══════════════════════════════════════════════════════════════════
-    // 🐾 ANIMAL v7.4.0 GOLDEN MASTER: Now with derivative routing
-    // ═══════════════════════════════════════════════════════════════════
-    else if (categoryType === 'animal') {
-      if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
-        // Animal + Wedding = Elegant pet at wedding (soft, romantic)
-        basePalette = WEDDING_PALETTES.romantic;
-        console.log(`[ColorPalette] 🐾 Animal + Wedding → Romantic Wedding (Pet in ceremony)`);
-      } else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete')) {
-        // Animal + Party = Fun pet party colors
-        basePalette = PARTY_PALETTES.celebration;
-        console.log(`[ColorPalette] 🐾 Animal + Party → Golden Celebration`);
-      } else if (derivativeLower.includes('dating') || derivativeLower.includes('rencontre')) {
-        // Animal + Dating = Cute pet profile pic, warm colors
-        basePalette = DATING_PALETTES.softCoral;
-        console.log(`[ColorPalette] 🐾 Animal + Dating → Soft Coral (Cute pet vibes)`);
-      } else if (derivativeLower.includes('vacation') || derivativeLower.includes('vacances')) {
-        // Animal + Vacation = Adventure pet
-        basePalette = VACATION_PALETTES.tropical;
-        console.log(`[ColorPalette] 🐾 Animal + Vacation → Tropical Paradise`);
-      } else {
-        // Default: Natural, warm pet palette
-        basePalette = SOCIAL_PALETTES.clean;
-        console.log(`[ColorPalette] 🐾 Animal Default → Clean Contemporary`);
-      }
-    }
-    // 🏛️ ARCHITECTURE v7.4.0
-    else if (categoryType === 'architecture') {
-      if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
-        basePalette = WEDDING_PALETTES.evening; // Elegant venue
-        console.log(`[ColorPalette] 🏛️ Architecture + Wedding → Evening Elegance`);
-      } else if (derivativeLower.includes('vacation') || derivativeLower.includes('vacances') || derivativeLower.includes('travel')) {
-        basePalette = VACATION_PALETTES.mediterranean;
-        console.log(`[ColorPalette] 🏛️ Architecture + Vacation → Mediterranean Dream`);
-      } else if (derivativeLower.includes('linkedin') || derivativeLower.includes('professional') || derivativeLower.includes('real estate')) {
-        basePalette = PRODUCT_PALETTES.sleekTech; // Clean commercial real estate
-        console.log(`[ColorPalette] 🏛️ Architecture + Professional → Sleek Minimalist`);
-      } else {
-        basePalette = VACATION_PALETTES.mediterranean;
-        console.log(`[ColorPalette] 🏛️ Architecture Default → Mediterranean Dream`);
-      }
-    }
-    // Fallback for any other non-human category
+    // 🏞️ NATURE / ARCHITECTURE / ANIMAL
     else {
       basePalette = VACATION_PALETTES.mediterranean;
-      console.log(`[ColorPalette] 📦 Non-Human Default → Mediterranean`);
+      console.log(`[ColorPalette] 🏞️ Nature/Arch Default → Mediterranean`);
     }
   }
 

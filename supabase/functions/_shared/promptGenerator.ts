@@ -614,7 +614,7 @@ export function buildCreativeScopeDirective(
   // CLOTHING / STYLING / PLATING permission
   if (scope.allowClothingTransform) {
     if (isHuman) {
-      permissions.push(`✅ ${remap.clothing}: Adapt to derivative context (professional outfit for LinkedIn, casual chic for Dating, etc.)`);
+      permissions.push(`✅ ${remap.clothing}: Adapt to CONTEXTUAL STYLE defined by derivative atmosphere (strictly follow outfit directive below)`);
     } else if (scope.categoryType === 'food') {
       permissions.push(`✅ ${remap.clothing}: Upgrade dishware, plates, utensils to match context`);
     } else if (scope.categoryType === 'product') {

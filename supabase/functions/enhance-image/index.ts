@@ -828,22 +828,18 @@ PHILOSOPHY: "THE BEST VERSION OF THIS SHOT" - Faithful to the SUBJECT, not to ba
 
 MANTRA: "LOCK the identity. OPTIMIZE the physics. Deliver WOW."`,
 
-                'creative': `🎨 CREATIVE MODE ACTIVE (v2.0 - Motor-Driven)
-═══════════════════════════════════════════════════════════════════════════
+                'creative': `🎨 CREATIVE MODE (Motor-Driven)
 See MOTOR DIRECTIVE above for intensity-specific instructions.
-All detailed creative directives are provided by the Creative Engine.
 
-❌ UNIVERSAL FORBIDDEN (all intensities):
+⛔ FORBIDDEN:
 - Instagram/VSCO/TikTok filters${skinToneNote}
 - Artificial skin smoothing beyond pore preservation
-- Over-darkening mid-tones, crushed blacks
-- Muddy or murky color palettes
+- Crushed blacks, muddy colors
 
-✅ UNIVERSAL REQUIRED (all intensities):
+✅ ENFORCE:
 - Professional photographic quality
 - Natural lighting physics
-- Anatomically correct generation (if expanding frame)
-═══════════════════════════════════════════════════════════════════════════`
+- Anatomical correctness (if expanding frame)`
               };
 
               // 🚨 FIX: Ensure renderMode has a valid value to prevent "undefined" in prompt
