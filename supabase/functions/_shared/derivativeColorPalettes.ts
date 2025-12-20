@@ -440,6 +440,86 @@ const PARTY_PALETTES = {
   }
 };
 
+/**
+ * 🤖 CYBERPUNK PALETTES (v7.8.0)
+ * Neon-drenched, futuristic, dystopian tech aesthetic
+ */
+const CYBERPUNK_PALETTES = {
+  // Classic Neon (cyan/magenta)
+  neon: {
+    name: 'Neon Dystopia',
+    primary: '#00FFFF',     // Electric Cyan
+    secondary: '#FF00FF',   // Magenta
+    accent: '#39FF14',      // Matrix Green
+    shadows: '#0D0221',     // Deep Purple-Black
+    highlights: '#1A1A2E',  // Dark Blue-Purple
+    theory: 'complementary' as ColorTheory,
+    bias: 'cool' as ColorBias
+  },
+  // Blade Runner (amber/teal)
+  bladerunner: {
+    name: 'Blade Runner',
+    primary: '#14B8A6',     // Teal
+    secondary: '#F59E0B',   // Amber
+    accent: '#EC4899',      // Hot Pink
+    shadows: '#1F2937',     // Dark Grey
+    highlights: '#111827',  // Near Black
+    theory: 'complementary' as ColorTheory,
+    bias: 'neutral' as ColorBias
+  },
+  // Matrix Green
+  matrix: {
+    name: 'Matrix Digital',
+    primary: '#22C55E',     // Matrix Green
+    secondary: '#10B981',   // Emerald
+    accent: '#00FF00',      // Bright Green
+    shadows: '#052E16',     // Deep Forest
+    highlights: '#064E3B',  // Dark Emerald
+    theory: 'analogous' as ColorTheory,
+    bias: 'cool' as ColorBias
+  }
+};
+
+/**
+ * 🏎️ SUPERCARS PALETTES (v7.8.0)
+ * Luxury automotive, sleek metallics, prestige colors
+ */
+const SUPERCARS_PALETTES = {
+  // Racing Red (Ferrari, Lamborghini)
+  racing: {
+    name: 'Racing Heritage',
+    primary: '#DC2626',     // Ferrari Red
+    secondary: '#1F2937',   // Carbon Black
+    accent: '#F59E0B',      // Racing Gold
+    shadows: '#7F1D1D',     // Deep Red
+    highlights: '#FEE2E2',  // Light Red Tint
+    theory: 'complementary' as ColorTheory,
+    bias: 'warm' as ColorBias
+  },
+  // Metallic Luxury (chrome, silver)
+  metallic: {
+    name: 'Metallic Luxury',
+    primary: '#9CA3AF',     // Chrome Silver
+    secondary: '#374151',   // Gunmetal
+    accent: '#FBBF24',      // Gold Accent
+    shadows: '#1F2937',     // Dark Metal
+    highlights: '#F3F4F6',  // Bright Chrome
+    theory: 'neutral' as ColorTheory,
+    bias: 'cool' as ColorBias
+  },
+  // Exotic (Lamborghini greens, McLaren orange)
+  exotic: {
+    name: 'Exotic Performance',
+    primary: '#16A34A',     // Verde Mantis
+    secondary: '#F97316',   // McLaren Orange
+    accent: '#1F2937',      // Carbon Fiber
+    shadows: '#14532D',     // Deep Green
+    highlights: '#DCFCE7',  // Light Green Tint
+    theory: 'complementary' as ColorTheory,
+    bias: 'neutral' as ColorBias
+  }
+};
+
 // ============================================================================
 // 🧠 MAIN COLOR HARMONY ENGINE
 // ============================================================================
@@ -554,6 +634,32 @@ export function getDerivativeColorPalette(
       } else {
         basePalette = PARTY_PALETTES.celebration; // Golden celebration
         console.log(`[ColorPalette] 🎉 Party Default → Golden Celebration`);
+      }
+    }
+    // 🤖 CYBERPUNK (v7.8.0)
+    else if (derivativeLower.includes('cyberpunk') || derivativeLower.includes('neon') || derivativeLower.includes('dystop')) {
+      if (intensity === 'intense') {
+        basePalette = CYBERPUNK_PALETTES.neon; // Maximum neon for intense
+        console.log(`[ColorPalette] 🤖 Cyberpunk Intense → Neon Dystopia`);
+      } else if (derivativeLower.includes('matrix') || derivativeLower.includes('green')) {
+        basePalette = CYBERPUNK_PALETTES.matrix; // Matrix green aesthetic
+        console.log(`[ColorPalette] 🤖 Cyberpunk Matrix → Matrix Digital`);
+      } else {
+        basePalette = CYBERPUNK_PALETTES.bladerunner; // Blade Runner amber/teal
+        console.log(`[ColorPalette] 🤖 Cyberpunk Default → Blade Runner`);
+      }
+    }
+    // 🏎️ SUPERCARS (v7.8.0)
+    else if (derivativeLower.includes('supercar') || derivativeLower.includes('automotive') || derivativeLower.includes('voiture') || derivativeLower.includes('car')) {
+      if (intensity === 'intense' || derivativeLower.includes('racing') || derivativeLower.includes('ferrari')) {
+        basePalette = SUPERCARS_PALETTES.racing; // Racing red for intense
+        console.log(`[ColorPalette] 🏎️ Supercars Intense → Racing Heritage`);
+      } else if (derivativeLower.includes('exotic') || derivativeLower.includes('lambo') || derivativeLower.includes('mclaren')) {
+        basePalette = SUPERCARS_PALETTES.exotic; // Exotic greens/oranges
+        console.log(`[ColorPalette] 🏎️ Supercars Exotic → Exotic Performance`);
+      } else {
+        basePalette = SUPERCARS_PALETTES.metallic; // Default metallic luxury
+        console.log(`[ColorPalette] 🏎️ Supercars Default → Metallic Luxury`);
       }
     }
     // Default for humans

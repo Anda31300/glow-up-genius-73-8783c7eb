@@ -699,6 +699,46 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
       props: ['car key premium', 'racing glove edge', 'helmet visor blur']
     },
 
+    PARTY: {
+      background: [
+        'nightclub VIP section neon',
+        'rooftop celebration cityscape',
+        'festival crowd confetti',
+        'champagne lounge luxurious',
+        'dance floor lights pulsing',
+        'birthday bash decorations'
+      ],
+      lighting: [
+        'party strobe colorful dynamic',
+        'celebration sparkle festive',
+        'nightlife dramatic colored',
+        'champagne toast golden glow',
+        'dance floor rim light'
+      ],
+      colors: [
+        'party neon vibrant palette',
+        'celebration gold confetti',
+        'nightlife electric colors',
+        'festive bold saturated',
+        'champagne gold rose accents'
+      ],
+      bokeh: [
+        'party lights orbs scattered',
+        'celebration sparkle blur',
+        'nightclub bokeh colorful',
+        'confetti depth festive',
+        'disco ball reflections'
+      ],
+      mood: [
+        'life of the party energy',
+        'celebration mode activated',
+        'VIP nightlife glamour',
+        'festive joy radiating',
+        'unforgettable night vibes'
+      ],
+      props: ['champagne glass elegant', 'party props fun', 'sparkler celebration']
+    },
+
     DEFAULT: {
       background: ['professional studio gradient', 'neutral clean backdrop', 'contextual elegant setting'],
       lighting: ['balanced three-point studio', 'natural skin-flattering', 'soft diffused key'],
@@ -941,6 +981,45 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'collector passion together',
         'speed and romance',
         'exclusive access couple'
+      ]
+    },
+
+    PARTY: {
+      background: [
+        'nightclub VIP booth couple',
+        'rooftop party city lights',
+        'wedding reception dance floor',
+        'champagne bar celebration',
+        'festival together crowd',
+        'anniversary celebration venue'
+      ],
+      lighting: [
+        'party lights colorful dancing',
+        'celebration strobe romantic',
+        'champagne toast golden',
+        'dance floor dramatic duo',
+        'festive ambient warm'
+      ],
+      colors: [
+        'celebration duo palette',
+        'party neon romantic',
+        'festive gold rose accents',
+        'nightlife vibrant couple',
+        'champagne warmth together'
+      ],
+      bokeh: [
+        'party blur romantic duo',
+        'celebration lights scattered',
+        'nightclub bokeh together',
+        'confetti couple depth',
+        'festive sparkle blur'
+      ],
+      mood: [
+        'party couple goals',
+        'celebration together united',
+        'nightlife romance electric',
+        'festive love energy',
+        'unforgettable night duo'
       ]
     },
 
@@ -1449,6 +1528,46 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'champion bloodline pride',
         'pedigree dignity'
       ]
+    },
+
+    PARTY: {
+      background: [
+        'birthday party pet decorations',
+        'celebration balloons confetti',
+        'pet party venue festive',
+        'backyard celebration outdoor',
+        'holiday setting decorated',
+        'gotcha day anniversary backdrop'
+      ],
+      lighting: [
+        'party festive colorful pet',
+        'celebration bright cheerful',
+        'birthday candle glow warm',
+        'holiday lights twinkling',
+        'fun playful ambient'
+      ],
+      colors: [
+        'party colors bright fun',
+        'celebration palette festive',
+        'birthday vibrant cheerful',
+        'pet party pastels fun',
+        'holiday themed colors'
+      ],
+      bokeh: [
+        'party blur festive pet',
+        'celebration balloons soft',
+        'confetti depth colorful',
+        'festive background fun',
+        'holiday lights bokeh'
+      ],
+      mood: [
+        'party animal energy',
+        'celebration pet joy',
+        'birthday pet excitement',
+        'festive furry fun',
+        'gotcha day happiness'
+      ],
+      props: ['party hat pet', 'birthday bandana', 'celebration toy']
     },
 
     DEFAULT: {
@@ -2035,6 +2154,12 @@ export const DERIVATIVE_ATMOSPHERES_BY_CATEGORY: Record<string, CategoryAtmosphe
       lighting: DERIVATIVE_COMPONENTS.PORTRAIT.SUPERCARS.lighting.join(', '),
       props: DERIVATIVE_COMPONENTS.PORTRAIT.SUPERCARS.props?.join(', ')
     },
+    party: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.PARTY.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.PARTY.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.PARTY.lighting.join(', '),
+      props: DERIVATIVE_COMPONENTS.PORTRAIT.PARTY.props?.join(', ')
+    },
     default: {
       backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.DEFAULT.background.join(', '),
       mood: DERIVATIVE_COMPONENTS.PORTRAIT.DEFAULT.mood.join(', '),
@@ -2075,6 +2200,11 @@ export const DERIVATIVE_ATMOSPHERES_BY_CATEGORY: Record<string, CategoryAtmosphe
       backgrounds: DERIVATIVE_COMPONENTS.COUPLE.SUPERCARS.background.join(', '),
       mood: DERIVATIVE_COMPONENTS.COUPLE.SUPERCARS.mood.join(', '),
       lighting: DERIVATIVE_COMPONENTS.COUPLE.SUPERCARS.lighting.join(', ')
+    },
+    party: {
+      backgrounds: DERIVATIVE_COMPONENTS.COUPLE.PARTY.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.COUPLE.PARTY.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.COUPLE.PARTY.lighting.join(', ')
     },
     default: {
       backgrounds: DERIVATIVE_COMPONENTS.COUPLE.DEFAULT.background.join(', '),
@@ -2170,6 +2300,12 @@ export const DERIVATIVE_ATMOSPHERES_BY_CATEGORY: Record<string, CategoryAtmosphe
       mood: DERIVATIVE_COMPONENTS.PETS.PROFESSIONAL.mood.join(', '),
       lighting: DERIVATIVE_COMPONENTS.PETS.PROFESSIONAL.lighting.join(', ')
     },
+    party: {
+      backgrounds: DERIVATIVE_COMPONENTS.PETS.PARTY.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PETS.PARTY.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PETS.PARTY.lighting.join(', '),
+      props: DERIVATIVE_COMPONENTS.PETS.PARTY.props?.join(', ')
+    },
     default: {
       backgrounds: DERIVATIVE_COMPONENTS.PETS.DEFAULT.background.join(', '),
       mood: DERIVATIVE_COMPONENTS.PETS.DEFAULT.mood.join(', '),
@@ -2263,6 +2399,8 @@ export const DERIVATIVE_ATMOSPHERES: Record<string, AtmosphereEntry> = {
   famille: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.family,
   editorial: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.editorial,
   cyberpunk: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.cyberpunk,
+  party: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.party,
+  fete: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.party,
 
   // FASHION DERIVATIVES
   ecommerce: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.products.ecommerce,

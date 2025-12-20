@@ -193,6 +193,10 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Wedding': 'Mariage',
     'Fitness': 'Fitness',
     'Sport': 'Fitness', // Alias
+    // 🆕 v7.8.0 - Creative derivatives
+    'Cyberpunk': 'Cyberpunk',
+    'Supercars': 'Supercars',
+    'Party': 'Fête',
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
@@ -202,7 +206,14 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Professionnel': 'Professionnel',
     'Photo CV': 'Photo CV',
     'Mariage': 'Mariage',
-    'Fitness': 'Fitness'
+    'Fitness': 'Fitness',
+    'Cyberpunk': 'Cyberpunk',
+    'Supercars': 'Supercars',
+    'Fête': 'Fête',
+
+    // Other languages → FR
+    'Fiesta': 'Fête', // ES
+    'Festa': 'Fête' // PT/IT
   },
 
   'Couple/Group': {
@@ -216,6 +227,10 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Wedding': 'Mariage',
     'Family': 'Famille',
     'Family Portrait': 'Famille', // Alias
+    // 🆕 v7.8.0 - Creative derivatives
+    'Cyberpunk': 'Cyberpunk',
+    'Supercars': 'Supercars',
+    'Party': 'Fête',
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
@@ -223,7 +238,14 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Rencontres': 'Rencontres',
     'Applications de rencontre': 'Applications de rencontre',
     'Mariage': 'Mariage',
-    'Famille': 'Famille'
+    'Famille': 'Famille',
+    'Cyberpunk': 'Cyberpunk',
+    'Supercars': 'Supercars',
+    'Fête': 'Fête',
+
+    // Other languages → FR
+    'Fiesta': 'Fête', // ES
+    'Festa': 'Fête' // PT/IT
   },
 
   'Fashion/Outfit': {
@@ -296,11 +318,18 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Family': 'Famille',
     'Family Portrait': 'Famille', // Alias
     'Family Pet': 'Famille', // Alias
+    // 🆕 v7.8.0 - Creative derivatives
+    'Party': 'Fête',
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
     'Publicités pour animaux': 'Publicités pour animaux',
-    'Famille': 'Famille'
+    'Famille': 'Famille',
+    'Fête': 'Fête',
+
+    // Other languages → FR
+    'Fiesta': 'Fête', // ES
+    'Festa': 'Fête' // PT/IT
   }
 };
 
