@@ -1128,6 +1128,25 @@ export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngin
     params.category.toLowerCase().includes('car') ||
     params.category.toLowerCase().includes('moto');
 
+  // 🏛️ v7.4.1 CREATIVE AUDIT FIX: Architecture Material Physics
+  const isArchitectureCategory = params.category.toLowerCase().includes('architecture') ||
+    params.category.toLowerCase().includes('interior') ||
+    params.category.toLowerCase().includes('intérieur') ||
+    params.category.toLowerCase().includes('real estate') ||
+    params.category.toLowerCase().includes('immobilier') ||
+    params.category.toLowerCase().includes('building') ||
+    params.category.toLowerCase().includes('room') ||
+    params.category.toLowerCase().includes('exterior');
+
+  // 🏞️ v7.4.1 CREATIVE AUDIT FIX: Nature Material Physics
+  const isNatureCategory = params.category.toLowerCase().includes('nature') ||
+    params.category.toLowerCase().includes('landscape') ||
+    params.category.toLowerCase().includes('paysage') ||
+    params.category.toLowerCase().includes('outdoor') ||
+    params.category.toLowerCase().includes('forest') ||
+    params.category.toLowerCase().includes('beach') ||
+    params.category.toLowerCase().includes('mountain');
+
   if (!isHumanCategory) {
     // BASE: Disable skin algorithms for ALL non-human
     materialPhysicsDirective = `
@@ -1178,6 +1197,47 @@ export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngin
 • ❌ FORBIDDEN: Skin-like textures on metal/glass/plastic
 • ❌ FORBIDDEN: Granular noise that looks like pores on smooth surfaces
 `;
+    } else if (isArchitectureCategory) {
+      // ═══════════════════════════════════════════════════════════════════
+      // 🏛️ v7.4.1 ARCHITECTURE MATERIAL PHYSICS
+      // ═══════════════════════════════════════════════════════════════════
+      materialPhysicsDirective += `
+🏛️ ARCHITECTURE-SPECIFIC PHYSICS v7.4.1:
+• PROJECT: Material textures (brick, concrete, glass, wood, stone, metal)
+• PRESERVE: Structural lines and geometric patterns (vertical/horizontal integrity)
+• PRESERVE: Surface weathering and patina that shows age/character
+• ENHANCE: Material reflections based on surface type:
+  - Glass: High IOR (1.52), environment reflections, transparency
+  - Metal: Fresnel reflections, anisotropic highlights on brushed surfaces
+  - Stone/Brick: Subtle subsurface scattering, texture depth
+  - Wood: Grain patterns, warm subsurface characteristics
+• PRESERVE: Spatial depth and perspective accuracy
+• PRESERVE: Window reflections and glass transparency
+• ❌ FORBIDDEN: Skin texture algorithms - these are BUILDING surfaces
+• ❌ FORBIDDEN: Portrait lighting patterns (Rembrandt, Loop) on architecture
+• ❌ FORBIDDEN: Bokeh blur on structural elements (maintain sharp lines)
+• ❌ FORBIDDEN: Keystoning or perspective distortion
+`;
+    } else if (isNatureCategory) {
+      // ═══════════════════════════════════════════════════════════════════
+      // 🏞️ v7.4.1 NATURE MATERIAL PHYSICS
+      // ═══════════════════════════════════════════════════════════════════
+      materialPhysicsDirective += `
+🏞️ NATURE-SPECIFIC PHYSICS v7.4.1:
+• PROJECT: Natural textures (bark, leaves, rocks, water, sand, grass)
+• PRESERVE: Organic patterns and fractal irregularities
+• ENHANCE: Natural light interactions:
+  - Leaves: Translucency and subsurface scattering (veins visible against light)
+  - Water: Fresnel reflections, caustics, transparency gradients
+  - Rocks: Surface roughness, moss/lichen details
+  - Grass: Individual blade rendering at edges, wind movement suggestion
+• PRESERVE: Atmospheric perspective (distant objects cooler/hazier)
+• ENHANCE: Golden hour effects when present (warm rim lighting on foliage)
+• ❌ FORBIDDEN: Skin texture algorithms - these are NATURAL elements
+• ❌ FORBIDDEN: Portrait lighting patterns on landscape elements
+• ❌ FORBIDDEN: Over-sharpening that creates unnatural HDR look
+• ❌ FORBIDDEN: Posterization of natural color gradients
+`;
     } else {
       // Generic non-human fallback
       materialPhysicsDirective += `
@@ -1192,7 +1252,7 @@ export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngin
     materialPhysicsDirective += `
 🎯 RESULT: Subject should look like WHAT IT IS, not like human skin.
 `;
-    console.log(`[CreativeEngine] 🔧 NON-HUMAN MODE v7.2.0: Material Grain Physics for "${params.category}" (Animal: ${isAnimalCategory}, Food: ${isFoodCategory}, Product: ${isProductCategory})`);
+    console.log(`[CreativeEngine] 🔧 NON-HUMAN MODE v7.4.1: Material Grain Physics for "${params.category}" (Animal: ${isAnimalCategory}, Food: ${isFoodCategory}, Product: ${isProductCategory}, Architecture: ${isArchitectureCategory}, Nature: ${isNatureCategory})`);
   }
 
   // ═══════════════════════════════════════════════════════════════════

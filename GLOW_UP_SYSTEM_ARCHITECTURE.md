@@ -1,9 +1,67 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v7.4.0 - 100% ARCHITECTURAL PERFECTION
+**Version**: Golden Master v7.4.1 - CREATIVE AUDIT COMPLETE
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔍 v7.4.1 CREATIVE AUDIT FIX - Material Physics Parity
+
+### Problème Identifié
+L'audit v7.4.0 a ciblé principalement le flux **Faithful**. Le flux **Creative** manquait de parité pour les catégories non-humaines (Architecture et Nature).
+
+| Module | Architecture (avant) | Nature (avant) |
+|--------|---------------------|----------------|
+| **Lighting** | ✅ v7.4.0 (Architectural Light) | ✅ OK (Natural Outdoor Light) |
+| **Color Palettes** | ✅ v7.4.0 (Derivative routing) | ✅ v7.4.0 (Derivative routing) |
+| **Material Physics** | ❌ Generic fallback | ❌ Generic fallback |
+
+### Solution v7.4.1
+
+Ajout de Material Physics spécifiques dans `buildCreativeEngine()` (promptGenerator.ts):
+
+#### Architecture Material Physics (NOUVEAU)
+```typescript
+🏛️ ARCHITECTURE-SPECIFIC PHYSICS v7.4.1:
+• PROJECT: Material textures (brick, concrete, glass, wood, stone, metal)
+• PRESERVE: Structural lines and geometric patterns
+• PRESERVE: Surface weathering and patina
+• ENHANCE: Material reflections (Glass IOR 1.52, Metal Fresnel, Stone SSS)
+• PRESERVE: Spatial depth and perspective accuracy
+• ❌ FORBIDDEN: Skin texture algorithms on BUILDING surfaces
+• ❌ FORBIDDEN: Portrait lighting patterns (Rembrandt, Loop)
+• ❌ FORBIDDEN: Bokeh blur on structural elements
+```
+
+#### Nature Material Physics (NOUVEAU)
+```typescript
+🏞️ NATURE-SPECIFIC PHYSICS v7.4.1:
+• PROJECT: Natural textures (bark, leaves, rocks, water, sand, grass)
+• PRESERVE: Organic patterns and fractal irregularities
+• ENHANCE: Natural light interactions (leaf SSS, water caustics, grass detail)
+• PRESERVE: Atmospheric perspective (distant objects cooler/hazier)
+• ❌ FORBIDDEN: Skin texture algorithms on NATURAL elements
+• ❌ FORBIDDEN: Over-sharpening (unnatural HDR look)
+```
+
+### Catégories Détectées
+
+| Catégorie | Keywords de Détection |
+|-----------|----------------------|
+| **Architecture** | architecture, interior, intérieur, real estate, immobilier, building, room, exterior |
+| **Nature** | nature, landscape, paysage, outdoor, forest, beach, mountain |
+
+### Résultat v7.4.1
+
+| Module | Architecture | Nature | Animal | Food | Product |
+|--------|-------------|--------|--------|------|---------|
+| Lighting | ✅ Architectural | ✅ Natural Outdoor | ✅ Pet/Animal | ✅ Food Photography | ✅ Product Studio |
+| Color Palettes | ✅ Derivative | ✅ Derivative | ✅ Derivative | ✅ Derivative | ✅ Derivative |
+| Material Physics | ✅ v7.4.1 | ✅ v7.4.1 | ✅ OK | ✅ OK | ✅ OK |
+
+**Couverture Creative Mode: 100%**
 
 ---
 
