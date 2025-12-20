@@ -860,24 +860,13 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 • Subject ISOLATION from environment
 • Edge transitions: Smooth falloff
 
-🦴 OSTEOLOGICAL ANCHORS v7.2.0 (Cross-Pollination - Anti-Sibling):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Even with Editorial transformations, FACIAL GEOMETRY is SACRED:
-• LOCK: Zygomatic arch width (cheekbone distance) - EXACT MATCH
-• LOCK: Mandibular angle (jawline shape) - NO SLIMMING
-• LOCK: Nasal bridge width and dorsum profile - NO REFINEMENT
-• LOCK: Orbital bone structure (eye socket shape) - EXACT
-• LOCK: Interpupillary distance (IPD) - PIXEL-PERFECT
-• LOCK: Canthal tilt (eye angle) - DO NOT MODIFY
-These are BONE STRUCTURES - they define IDENTITY.
-Style/clothing/posture can transform, but FACE GEOMETRY cannot.
-
-⚠️ WHY THIS MATTERS AT 0.65:
-Without these anchors, AI may "beautify" toward generic proportions.
-This creates the "SIBLING EFFECT" - everyone looks related.
-KEEP individual facial uniqueness while upgrading everything else.
-
-🎯 IDENTITY_LOCK: Strict (with biometric enforcement).
+🦴 FACE GEOMETRY LOCK:
+• Cheekbone width: EXACT
+• Jawline shape: EXACT
+• Nose profile: EXACT
+• Eye socket shape: EXACT
+• IPD: PIXEL-PERFECT
+• Canthal tilt: EXACT
 ═══════════════════════════════════════════════════════════════════════════
 `;
 
@@ -2376,56 +2365,22 @@ function buildCategoryFocus(
  * Applied to ALL portraits (Faithful AND Creative modes)
  */
 function buildIdentityShield(): string {
-  return `🛡️ BIOMETRIC IDENTITY SHIELD (SCIENTIFIC FACE LOCK):
+  return `🛡️ BIOMETRIC LOCK:
 
-═══════════════════════════════════════════════════════════════════
-A. OSTEOLOGICAL ANCHOR (Bone Structure Lock)
-═══════════════════════════════════════════════════════════════════
-The identity resides in HARD STRUCTURE, not in skin. These are IMMUTABLE:
-- Lock craniofacial structure completely
-- Preserve zygomatic arch width (cheekbones) - ZERO modification
-- Maintain exact mandibular shape (jawline angle and curve)
-- Keep original nasal bridge width and dorsum shape
-- Preserve supraorbital ridge (brow bone) geometry
-- Lock maxilla and dental arch proportions (smile shape)
+BONE STRUCTURE (IMMUTABLE):
+• Cheekbones, jawline, nose, brow: EXACT
+• IPD, canthal tilt, eye shape: PIXEL-PERFECT
+• Smile shape, dental arch: LOCKED
 
-⚠️ AI TENDENCY TO AVOID: "Refining" noses, "slimming" jaws, "defining" cheekbones
+SKIN IDENTITY (PRESERVE):
+• Moles, freckles, birthmarks: KEEP
+• Pores, fine lines: KEEP
+• Scars, beauty marks: KEEP
 
-═══════════════════════════════════════════════════════════════════
-B. OCULAR BIOMETRICS (Eye Identity Lock)
-═══════════════════════════════════════════════════════════════════
-Eyes are the PRIMARY biometric anchor:
-- Maintain interpupillary distance (IPD) - EXACT pixel ratio
-- Preserve canthal tilt (eye angle relative to horizontal) - CRITICAL
-- Keep exact eye shape aperture (palpebral fissure dimensions)
-- Lock upper/lower eyelid fold patterns
-- Preserve iris color and limbal ring characteristics
-- Maintain scleral exposure ratio (eye openness)
-
-⚠️ WARNING: If canthal tilt changes, the person becomes UNRECOGNIZABLE
-
-═══════════════════════════════════════════════════════════════════
-C. DERMATOLOGICAL IDENTITY (Skin Mapping)
-═══════════════════════════════════════════════════════════════════
-"Perfect" skin is NOT the user's skin:
-- Preserve unique melanin distribution patterns (moles, freckles, birthmarks)
-- Maintain vascularity pattern (visible veins if present)
-- Keep skin texture map (pores, fine lines) - these ARE identity
-- Preserve scar tissue if visible (part of identity)
-- Do NOT remove beauty marks unless explicitly requested
-
-═══════════════════════════════════════════════════════════════════
-AUTHORIZED MODIFICATIONS (Safe Zone):
-═══════════════════════════════════════════════════════════════════
-✅ Lighting conditions and shadow distribution
-✅ Skin texture ENHANCEMENT (not replacement) via subsurface scattering
-✅ Environmental context (clothing, background) per mode authorization
-✅ Color grading, exposure, and white balance
-✅ Blemish reduction (temporary imperfections like acne)
-✅ Under-eye shadow reduction (lighting-based, not structural)
-
-⚠️ GOLDEN RULE: Transform the LIGHT, not the PERSON.
-Even in "Cyberpunk Intense" mode, the nose, jaw, and eyes stay MATHEMATICALLY IDENTICAL.`;
+ALLOWED:
+• Lighting, color grading, exposure
+• Temporary blemish reduction
+• Under-eye shadow (lighting-based)`;
 }
 
 /**
@@ -2435,42 +2390,12 @@ Even in "Cyberpunk Intense" mode, the nose, jaw, and eyes stay MATHEMATICALLY ID
  */
 function buildGlobalQualityPhysics(intensityMode: string): string {
   const isIntense = intensityMode === 'intense';
-  const isSubtle = intensityMode === 'subtle';
-
-  let physics = `🔬 GLOBAL QUALITY PHYSICS (MASTERPIECE LAYER):
-
-A. DYNAMIC RANGE (Light Distribution):
-- High Dynamic Range (HDR) rendering - NATURAL (not over-processed)
-- Global illumination coherence: background light MUST match subject lighting
-- Exposure balance: recover shadow details without crushing blacks
-- Histogram optimization: avoid clipped highlights and blocked shadows
-- Tonal separation: clear distinction between zones without posterization
-
-B. COLORIMETRY (Harmonic Beauty):
-- Color harmony: complementary or analogous color relationships
-- Professional color grading${isIntense ? ' (Cinema tones: Teal & Orange, or Bleach Bypass)' : isSubtle ? ' (subtle warmth)' : ' (balanced cinematic look)'}
-- Accurate white balance: no yellow/blue amateur color casts
-- Hue coherence: skin tones, environment, and objects must share color story
-- Vibrance (NOT saturation): boost color richness without nuclear oversaturation
-
-C. OPTICAL SHARPNESS & ACUTANCE:
-- Micro-contrast enhancement: creates perceived sharpness without fake edge halos
-- Optical sharpness: lens-quality clarity, NOT software over-sharpening
-- Acutance optimization: edge definition using frequency separation
-- Zero chromatic aberration (no color fringing on edges)${isIntense ? '\n- Maximum edge definition for impact' : ''}
-- Avoid artificial sharpening halos (unsharp mask artifacts)
-
-D. SIGNAL PURITY (Technical Excellence):
-- Denoise while preserving natural film grain structure
-- Signal-to-noise ratio optimization for clean rendering
-- Avoid banding in gradients (8-bit to 10-bit smoothness)
-- No compression artifacts or JPEG mosquito noise
-- Maintain detail resolution in fine textures
-
-RESULT: Image should look like it was shot with professional camera + lens + lighting,
-NOT like it was processed with beauty filter app.`;
-
-  return physics;
+  return `🔬 QUALITY PHYSICS:
+• HDR: Natural, no over-processing
+• Light: Background MUST match subject
+• Color: ${isIntense ? 'Cinema (Teal/Orange)' : 'Professional grading'}, accurate WB
+• Sharpness: Micro-contrast, NO halos
+• Signal: Denoise, preserve grain, no artifacts`;
 }
 
 // ========================================
@@ -2484,167 +2409,46 @@ NOT like it was processed with beauty filter app.`;
  * ENRICHES existing behavioral labels (Studio Sublimation, etc.) with scientific vocabulary
  */
 export function buildHumanPhysics(params: PhysicsParams): string {
-  let bioPrompt = "";
+  let p = "🧬 SKIN PHYSICS:\n";
 
-  // ═══════════════════════════════════════════════════════════════════
-  // A. MELANIN GUARD (Protection Absolue - SACRED)
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `🛡️ MELANIN GUARD (Biological Identity Protection):
-MAINTAIN EXACT MELANIN INDEX. Preserve hemoglobin flush zones (cheeks, nose tip, ears).
-Keep specific skin undertone (warm/cool/neutral). Do NOT whitewash. Do NOT tan.
-Preserve unique melanin distribution patterns (moles, freckles, birthmarks).
+  // Melanin guard (compact)
+  p += "• Melanin: EXACT. Undertone: PRESERVE. Moles/freckles: KEEP.\n";
 
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // B. PHYSIQUE SEXUÉE (Gender-Based Skin Physiology)
-  // ═══════════════════════════════════════════════════════════════════
+  // Gender-specific (compact)
   if (params.gender === 'MALE') {
-    bioPrompt += `🧔 MALE SKIN PHYSIOLOGY:
-- Thicker epidermis with visible follicular ostia (pore structure)
-- Stubble hints and beard shadow zones (if present in source)
-- More pronounced sebaceous gland activity (subtle T-zone shine)
-- Coarser skin texture compared to female subjects
-
-`;
+    p += "• Male: Visible pores, stubble hints, coarser texture.\n";
   } else if (params.gender === 'FEMALE') {
-    bioPrompt += `👩 FEMALE SKIN PHYSIOLOGY:
-- Translucent epidermis with subsurface scattering
-- Soft vellus hair on jawline/cheeks (peach fuzz visible in good lighting)
-- Finer pore structure, natural skin luminosity
-- Preserve natural makeup if present (lips, eyes, cheeks)
-
-`;
+    p += "• Female: SSS, fine pores, peach fuzz, preserve makeup.\n";
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // C. CARTOGRAPHIE ZONALE (Distance-Based Detail)
-  // ═══════════════════════════════════════════════════════════════════
-  const framingUpper = (params.framing || '').toUpperCase();
-
-  if (framingUpper === 'CLOSEUP' || framingUpper === 'EXTREME_CLOSEUP') {
-    bioPrompt += `🔬 CLOSE-UP DETAIL MAPPING:
-- T-zone porosity visibility (nose, forehead pores larger)
-- Eyelid skin thinness (vascular hints visible)
-- Lip texture micro-relief (vertical lip lines)
-- Individual eyebrow/lash strand definition
-
-`;
+  // Framing-specific (compact)
+  const framing = (params.framing || '').toUpperCase();
+  if (framing === 'CLOSEUP' || framing === 'EXTREME_CLOSEUP') {
+    p += "• Close-up: T-zone pores, eyelid veins, lip texture, lash strands.\n";
   }
 
-  if (params.hasVisibleNeck) {
-    bioPrompt += `📐 NECK ZONE:
-- Thin neck epidermis with vascular visibility
-- Subtle platysmal definition (neck muscle hints)
-- Smooth transition from jaw to neck
-
-`;
+  // Mode × Intensity (compact)
+  const { renderMode: m, intensity: i } = params;
+  if (m === 'faithful') {
+    p += i === 'subtle' ? "• Subtle: Denoise, WB correct, preserve texture.\n" :
+         i === 'balanced' ? "• Balanced: HDR, micro-contrast, 3-point light.\n" :
+         "• Intense: Freq separation, deconvolution, eye sharpness.\n";
+  } else {
+    p += i === 'subtle' ? "• Subtle: Gentle glow, hair shine, same pose.\n" :
+         i === 'balanced' ? "• Balanced: SSS, hair strands, material upgrade.\n" :
+         "• Intense: Full radiance, dramatic light, pose adjust.\n";
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // D. MATRICE DE FINITION & PHOTOGRAPHIE (Mode × Intensity)
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.renderMode === 'faithful') {
-    // RÈGLE : FIDÉLITÉ NEUTRE - Préserver l'original
-    bioPrompt += `📷 FAITHFUL MODE - PRESERVATION FIRST:
-Preserve original skin topology exactly. Technical corrections only.
-
-`;
-
-    if (params.intensity === 'subtle') {
-      // "INVISIBLE RESTORATION" + Digital Cleaning (ISO/WB)
-      bioPrompt += `✨ INVISIBLE RESTORATION (Faithful Subtle):
-- Denoise luminance channel only (preserve color noise character)
-- Correct White Balance to neutral (remove yellow/blue cast)
-- Subtle exposure lift in shadows (preserve highlights)
-- Preserve original texture softness (no artificial sharpening)
-- Soft shadow fall-off following inverse square law
-
-`;
-    } else if (params.intensity === 'balanced') {
-      // "STUDIO SUBLIMATION" + Light/Contrast work
-      bioPrompt += `🎬 STUDIO SUBLIMATION (Faithful Balanced):
-- Balanced definition enhancement
-- Open shadows, recover blown highlights (HDR natural)
-- Enhance global clarity (micro-contrast on features)
-- Correct skin tone cast (CIE Lab adjustment)
-- Professional 3-point lighting simulation
-- Catchlights in iris enhancement (vital for lifelike eyes)
-
-`;
-    } else if (params.intensity === 'intense') {
-      // "HIGH-FIDELITY RESTORATION" + Frequency Separation
-      bioPrompt += `🔬 HIGH-FIDELITY RESTORATION (Faithful Intense):
-- Selective sharpening (focus on eyes, hair, lashes - NOT skin flaws)
-- High Dynamic Range rendering (natural, not HDR-look)
-- Micro-contrast enhancement on facial FEATURES only
-- Keep skin texture natural and soft (no micro-contrast boost on skin)
-- Frequency separation: texture layer sharp, color layer smooth
-- Acutance optimization via deconvolution (mathematical sharpening)
-
-`;
-    }
-  } else if (params.renderMode === 'creative') {
-    // SUBLIMATION - Glow & Perfect Light
-    bioPrompt += `✨ CREATIVE MODE - SUBLIMATION:
-- Healthy skin radiance (subsurface scattering glow)
-- Optimal hydration look (dewy, not oily)
-- Enhanced skin vitality and luminosity
-- Flattering studio lighting simulation
-
-`;
-
-    if (params.intensity === 'subtle') {
-      bioPrompt += `🌟 SOFT GLAM (Creative Subtle):
-- Gentle skin smoothing (preserve texture character)
-- Subtle glow enhancement
-- Hair definition boost (shine, volume)
-- Same pose/angle preserved
-
-`;
-    } else if (params.intensity === 'balanced') {
-      bioPrompt += `💫 PROFESSIONAL POLISH (Creative Balanced):
-- Enhanced skin luminosity with SSS
-- Hair strand definition and shine
-- Clothing material upgrade (same color/style)
-- Minor pose refinement allowed
-
-`;
-    } else if (params.intensity === 'intense') {
-      bioPrompt += `🔥 METAMORPHOSIS (Creative Intense):
-- Full skin radiance transformation
-- Dramatic lighting authorized (Rembrandt, rim light)
-- Hair styling upgrade allowed
-- Clothing transformation per derivative context
-- Pose/angle adjustments authorized
-
-`;
-    }
+  // Technical corrections (compact)
+  const d = params.technicalDiagnosis;
+  if (d) {
+    if (d.exposure && d.exposure !== 'OK') p += `• Exposure: ${d.exposure}\n`;
+    if (d.whiteBalance && d.whiteBalance !== 'neutral') p += `• WB: ${d.whiteBalance}\n`;
+    if (d.noiseLevel === 'high') p += "• Denoise: ON\n";
+    if (d.sharpness === 'soft') p += "• Sharpen: ON\n";
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // E. TECHNICAL DIAGNOSIS CORRECTIONS (If provided)
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.technicalDiagnosis) {
-    bioPrompt += `🔧 TECHNICAL CORRECTIONS (From Image Analysis):
-`;
-    if (params.technicalDiagnosis.exposure && params.technicalDiagnosis.exposure !== 'OK') {
-      bioPrompt += `- Exposure: Apply ${params.technicalDiagnosis.exposure} correction\n`;
-    }
-    if (params.technicalDiagnosis.whiteBalance && params.technicalDiagnosis.whiteBalance !== 'neutral') {
-      bioPrompt += `- White Balance: Correct ${params.technicalDiagnosis.whiteBalance}\n`;
-    }
-    if (params.technicalDiagnosis.noiseLevel === 'high') {
-      bioPrompt += `- Noise: Apply luminance denoising (preserve texture)\n`;
-    }
-    if (params.technicalDiagnosis.sharpness === 'soft') {
-      bioPrompt += `- Sharpness: Apply optical acuity enhancement (deconvolution)\n`;
-    }
-    bioPrompt += '\n';
-  }
-
-  console.log(`[buildHumanPhysics] Generated ${params.renderMode}/${params.intensity} physics prompt`);
-  return bioPrompt;
+  return p;
 }
 
 /**
@@ -4134,6 +3938,16 @@ export function sanitizePromptForGeneration(
     /\bFORBIDDEN\s*\([^)]*\)\s*:\s*/gi,        // FORBIDDEN (lazy, not creative):
     /\bENCOURAGED\s*\([^)]*\)\s*:\s*/gi,       // ENCOURAGED (professional):
     /\bPRIORITY WEIGHTS\s*:\s*/gi,             // PRIORITY WEIGHTS:
+    // v7.6.0: Prompt Monster cleanup - conversational noise
+    /\bThink like:?\s*[^.\n]+\.?\s*/gi,        // Think like: Professional photographer...
+    /\bWHY THIS MATTERS[^:\n]*:?\s*/gi,        // WHY THIS MATTERS AT 0.65:
+    /\bWHY:\s*[^\n]+\n?/gi,                    // WHY: explanation lines
+    /\bRESULT:\s*[^\n]+\n?/gi,                 // RESULT: explanation lines
+    /\bThis creates the\s+[^\n]+\n?/gi,        // This creates the SIBLING EFFECT
+    /\bZone\s*\d+:\s*/gi,                      // Zone 1: Zone 2:
+    /\(\d+-\d+%\s*lum\)/gi,                    // (0-25% lum) (25-50% lum)
+    /═{3,}/g,                                  // ═══════════ decorative lines
+    /─{3,}/g,                                  // ─────────── decorative lines
   ];
 
   for (const pattern of metaPatterns) {
@@ -4682,48 +4496,15 @@ function buildPuristBlend(
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `V1: GOLDEN PRESENCE - Zone System Split Toning (v7.5.2)
-
-SPLIT_TONING:
-• Shadows (0-25% lum): WARM RGB(+${shadowWarm}, +${Math.round(shadowWarm/2)}, -${Math.round(shadowWarm/3)})
-• Highlights (75-100% lum): CREAM RGB(+${highlightCream}, +${Math.round(highlightCream/2)}, -${Math.round(highlightCream/3)})
-
-PROTECT:
-• Midtones (25-75% lum): Skin zone - NO color shift
-• Skin hue: LOCKED - warmth applied AROUND skin, not ON skin
-
-PHYSICS: Softbox fall-off simulation - gradual warm-to-neutral transition
-
-═══════════════════════════════════════════════════════════════════════════
-🌐 v7.5.2 HOLISTIC AMBIENT BOUNCE (FULL-BODY INTEGRATION)
-═══════════════════════════════════════════════════════════════════════════
-INTEGRATION PHYSICS: Analyze background dominant color tone. Mix 20% of
-background tint into ALL subject shadows (Face, Neck, Hands, Arms, Clothing).
-• Warmth applies to Key Light
-• Shadows must BREATHE the environment uniformly across the WHOLE BODY
-• This prevents "Floating Head" or "Pasted Subject" effect
-
-TARGET ZONES (Not just face!):
-• Face shadows → +20% background tint
-• Neck shadows → +20% background tint
-• Hands/Arms shadows → +20% background tint
-• Clothing shadows → +20% background tint (fabric-appropriate)
-• Hair shadows → +15% background tint (preserve hair color)
-
-RESULT: Subject looks NATURALLY LIT by the environment, not studio-pasted.
-═══════════════════════════════════════════════════════════════════════════`,
-    technicalDirectives: `V1 TECHNICAL DIRECTIVES (v7.5.2):
-• Frequency Separation: Low-frequency warmth, high-frequency texture preserved
-• Split Toning: Shadows=${shadowWarm}% orange, Highlights=${highlightCream}% cream
-• Micro-contrast: +${Math.round(8 * strength)}% local contrast
-• Vibrance: +${Math.round(10 * strength)}% (protects saturated)
-
-🌐 HOLISTIC AMBIENT BOUNCE:
-• Detect background dominant hue (warm/cool/neutral)
-• Apply 20% tint to ALL subject shadow zones (face, neck, hands, clothes)
-• Uniform application = no "head vs body" mismatch
-
-FORBIDDEN: Global warm filter, orange skin, crushed shadows, isolated face treatment`,
+    philosophy: `V1: GOLDEN PRESENCE
+• Shadows: WARM RGB(+${shadowWarm}, +${Math.round(shadowWarm/2)}, -${Math.round(shadowWarm/3)})
+• Highlights: CREAM RGB(+${highlightCream}, +${Math.round(highlightCream/2)}, -${Math.round(highlightCream/3)})
+• Midtones/Skin: NO shift
+• FULL-BODY: +20% BG tint in ALL shadows (face, neck, hands, clothes)`,
+    technicalDirectives: `V1 TECH:
+• Split: Shadows=${shadowWarm}% orange, Highlights=${highlightCream}% cream
+• Micro-contrast: +${Math.round(8 * strength)}%, Vibrance: +${Math.round(10 * strength)}%
+• BG tint 20% → ALL shadow zones (uniform)`,
     negativePrompts: ['cold tones', 'blue cast', 'grey shadows', 'instagram filter', 'HDR look', 'floating head', 'pasted subject', 'cutout effect']
   };
 }
@@ -4746,56 +4527,17 @@ function buildSculptorBlend(
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `V2: EDITORIAL DEPTH - Zone System Color Grading (v7.5.2)
-
-SPLIT_TONING:
-• Shadows (0-25% lum): TEAL RGB(-${tealShift}, +${Math.round(tealShift/2)}, +${Math.round(tealShift*1.5)})
-• Blacks: CRUSHED - lift black point +${blackCrush}%
-
-PROTECT:
-• Skin Tones: Keep WARM against cool shadows - NO grey skin
-• Midtones (25-75% lum): Skin warmth LOCKED
-
-PHYSICS: Hard light source simulation - defined edges, high contrast
-
-═══════════════════════════════════════════════════════════════════════════
-🎯 v7.5.2 FULL-BODY DIRECTIONAL SYNC (LIGHTING PHYSICS)
-═══════════════════════════════════════════════════════════════════════════
-LIGHTING PHYSICS: Detect brightest source in background. Align the Hard
-Sculpting Key Light to match that direction across the ENTIRE FIGURE.
-
-DIRECTIONAL COHERENCE:
-• Background light from LEFT → Subject key light from LEFT (face + body)
-• Background light from RIGHT → Subject key light from RIGHT (face + body)
-• Shadow fall-off on BODY must match shadow fall-off on FACE
-• No "face lit from left, body lit from right" mismatch
-
-BLACK POINT MATCHING (Anti-Float):
-• Detect background darkest tone (Black Point)
-• Match subject Black Point (clothing included) to background Black Point
-• Prevents "floating" effect where subject seems pasted
-
-TARGET ZONES (Full Figure):
-• Face shadows → Match background light direction
-• Torso shadows → Match background light direction
-• Arms/Hands shadows → Match background light direction
-• Legs shadows (if visible) → Match background light direction
-• Clothing shadows → Same direction + black point match
-
-RESULT: Subject integrated into scene, not "composited" onto it.
-═══════════════════════════════════════════════════════════════════════════`,
-    technicalDirectives: `V2 TECHNICAL DIRECTIVES (v7.5.2):
-• Dodge & Burn: Cheekbones +${Math.round(12 * strength)}%, Hollows -${Math.round(10 * strength)}%
-• Split Toning: Shadows=TEAL, Highlights=NEUTRAL
-• Contrast: High S-curve, punchy blacks
-• Micro-contrast: +${Math.round(12 * strength)}% editorial punch
-
-🎯 FULL-BODY DIRECTIONAL SYNC:
-• Align key light direction: Face = Body = Background
-• Match black points: Clothing darkest = Background darkest
-• Shadow consistency: Same fall-off angle across entire figure
-
-FORBIDDEN: Grey skin, global cool filter, flat contrast, mismatched lighting direction, floating subject`,
+    philosophy: `V2: EDITORIAL DEPTH
+• Shadows: TEAL RGB(-${tealShift}, +${Math.round(tealShift/2)}, +${Math.round(tealShift*1.5)})
+• Blacks: CRUSHED +${blackCrush}%
+• Skin: WARM (NO grey skin)
+• FULL-BODY SYNC: Key light direction = BG direction (face + body)
+• Black Point: Match clothing to BG darkest`,
+    technicalDirectives: `V2 TECH:
+• Dodge/Burn: Cheeks +${Math.round(12 * strength)}%, Hollows -${Math.round(10 * strength)}%
+• Split: Shadows=TEAL, Highlights=NEUTRAL
+• Micro-contrast: +${Math.round(12 * strength)}%
+• Light sync: Face = Body = Background`,
     negativePrompts: ['warm tones', 'orange cast', 'soft focus', 'dreamy', 'grey skin', 'sickly', 'floating subject', 'composited look', 'mismatched shadows']
   };
 }
@@ -4810,7 +4552,6 @@ function buildEditorialBlend(
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
-  // v6.7.0: Compact intensity multipliers
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
   const vibrance = Math.round(15 * strength);
   const microContrast = Math.round(12 * strength);
@@ -4818,57 +4559,22 @@ function buildEditorialBlend(
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: OPTICAL CLARITY - Zone System Enhancement (Anti-Glow) (v7.5.2)
-
-ACTION:
-• Micro-contrast: +${microContrast}% local contrast boost
-• Vibrance: +${vibrance}% (luminance-preserving saturation)
-• Clarity: +${Math.round(10 * strength)}% mid-frequency detail
-
-PHYSICS: f/8 optical sharpness simulation - perfect edge definition
-
-FORBIDDEN: "Glow", "Halo", "Rim light", "Dreamy", "Soft focus"
-NO artificial light effects - pure optical enhancement only
-
-═══════════════════════════════════════════════════════════════════════════
-📊 v7.5.2 GLOBAL EXPOSURE EQUILIBRIUM (OPTICAL INTEGRATION)
-═══════════════════════════════════════════════════════════════════════════
-OPTICAL INTEGRATION: Whole subject brightness (Skin & Outfit) must match
-background ambience within ±0.5 EV. No artificial "Flash" look.
-
-EXPOSURE MATCHING:
-• Measure background average luminance (EV)
-• Subject overall brightness must be within ±0.5 EV of background
-• NO "flash-lit subject on ambient background" mismatch
-• NO "dark subject on bright background" mismatch
-
-SILHOUETTE EDGE BLENDING:
-• Micro-contrast must ROLL OFF at silhouette edges
-• Target zones: Shoulders, Hair outline, Torso edges, Arms
-• Creates natural atmospheric depth integration
-• Prevents "cut-out" or "cardboard" appearance
-
-FULL-BODY APPLICATION:
-• Face brightness → Match background ±0.5 EV
-• Skin (neck, arms, hands) → Match background ±0.5 EV
-• Outfit brightness → Match background ±0.5 EV
-• Hair edges → Soft roll-off into background atmosphere
-
-RESULT: Subject appears photographed IN the environment, not added to it.
-═══════════════════════════════════════════════════════════════════════════`,
-    technicalDirectives: `V3 TECHNICAL DIRECTIVES (v7.5.2):
-• Vibrance: +${vibrance}% (protects saturated, lifts muted)
-• Micro-contrast: +${microContrast}% per-zone local contrast
-• Shadow depth: -${Math.round(8 * strength)}% luminance (rich blacks, no tint)
-• Clarity: +${Math.round(10 * strength)}% mid-frequency sharpness
-• White Balance: NEUTRAL - no color shift
-
-📊 GLOBAL EXPOSURE EQUILIBRIUM:
-• Subject EV must match background EV (±0.5 tolerance)
-• Silhouette edges: micro-contrast roll-off for atmospheric blend
-• Full body: skin + outfit + hair all match ambient exposure
-
-FORBIDDEN: Glow, halo, rim light, bloom, dreamy effects, flash look, cut-out edges`,
+    philosophy: `V3: OPTICAL CLARITY
+• Micro-contrast: +${microContrast}%
+• Vibrance: +${vibrance}%
+• Clarity: +${Math.round(10 * strength)}%
+• Physics: f/8 sharpness
+• FULL-BODY: Subject EV ±0.5 of background (skin, outfit, hair)
+• Edge roll-off at silhouette (shoulders, hair, arms)
+• FORBIDDEN: Glow, halo, rim light, dreamy, soft focus`,
+    technicalDirectives: `V3 TECHNICAL:
+• Vibrance: +${vibrance}%
+• Micro-contrast: +${microContrast}%
+• Shadow: -${Math.round(8 * strength)}% (rich blacks)
+• Clarity: +${Math.round(10 * strength)}%
+• WB: NEUTRAL
+• Exposure: Subject ±0.5 EV of background
+• Edges: Roll-off at silhouette`,
     negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect', 'flash lit', 'cut-out subject', 'cardboard effect']
   };
 }

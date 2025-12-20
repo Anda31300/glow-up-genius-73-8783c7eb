@@ -238,8 +238,6 @@ ${BIOMETRIC_ANCHORS}
 • If key light is from LEFT → Keep LEFT, just make it cleaner/stronger
 • If key light is from RIGHT → Keep RIGHT, enhance quality only
 • FORBIDDEN: Changing shadow positions, inverting light direction
-• WHY: Changing light direction = changing shadow shapes = conflicting with bone locks
-• RESULT: "Same lighting, better quality" - NOT "New lighting"
 
 🔒 LOCKED: Geometry, pose, clothing, hair color, LIGHT DIRECTION
 🔓 ALLOWED: Subtle exposure correction, white balance, minor blemish removal, light QUALITY upgrade`
@@ -263,8 +261,7 @@ ${BIOMETRIC_ANCHORS}
 • If key light is from LEFT → Keep LEFT, just make it cleaner/stronger
 • If key light is from RIGHT → Keep RIGHT, enhance quality only
 • FORBIDDEN: Changing shadow positions, inverting light direction
-• WHY: Changing light direction = changing shadow shapes = conflicting with bone locks
-• ALLOWED: Stronger key light, softer fill, better shadow gradients (SAME DIRECTION)
+• ALLOWED: Stronger key, softer fill, better gradients (SAME DIRECTION)
 
 🔒 LOCKED: Geometry, pose, clothing style, facial structure, LIGHT DIRECTION, IRIS COLOR
 🔓 ALLOWED: Skin texture refinement, shadow/highlight optimization, color grading, light QUALITY upgrade`
@@ -290,9 +287,7 @@ IRIS COLOR MUST BE PRESERVED - Do NOT brighten dark eyes to blue/green (aestheti
 • If key light is from RIGHT → Keep RIGHT, professional studio quality
 • If key light is FRONTAL → Keep FRONTAL, add subtle modeling
 • FORBIDDEN: Changing shadow positions, inverting light direction, side-swapping
-• WHY: At 0.58 strength, changing light = "dirty face" (shadows conflict with bone locks)
-• ALLOWED: Much stronger key, professional fill ratio (3:1), rim light enhancement
-• RESULT: "Same direction, magazine quality" - NOT "New direction"
+• ALLOWED: Stronger key, 3:1 fill ratio, rim light enhancement
 
 🔬 TECHNICAL ENHANCEMENT:
 - Force micro-contrast (skin texture definition)
