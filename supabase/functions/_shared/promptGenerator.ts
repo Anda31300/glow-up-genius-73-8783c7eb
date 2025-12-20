@@ -2175,11 +2175,13 @@ ADDITION INSTRUCTIONS:
     sections.push(advice);
   }
 
-  // 9. PRESERVATION RULES (what NOT to change)
-  // v7.0.1: DISABLED for Creative mode - CreativeEngine has its own Locks
-  if (effectiveRenderMode === 'faithful') {
-    sections.push(buildPreservationRules(category, subCategory));
-  }
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧹 v7.5.0 GOLDEN MASTER: buildPreservationRules REMOVED
+  // ═══════════════════════════════════════════════════════════════════════════
+  // BEFORE: Generic preservation rules were injected here
+  // AFTER: Explicit LOCKS (Osteo, Clothing) are injected via STRUCTURE_LOCKS
+  // Signature Blends contain all preservation philosophy
+  // ═══════════════════════════════════════════════════════════════════════════
 
   // Join all sections
   const prompt = sections.filter(s => s.length > 0).join('\n\n');
@@ -2343,41 +2345,15 @@ function buildCategoryFocus(
   return focus;
 }
 
-/**
- * Build preservation rules based on category
- * Tells Nano Banana what NOT to change
- */
-function buildPreservationRules(category: string, subCategory: string): string {
-  const cat = category.toLowerCase();
-
-  let rules = 'PRESERVATION RULES (DO NOT CHANGE):';
-
-  if (cat.includes('selfie') || cat.includes('portrait') ||
-      cat.includes('couple') || cat.includes('group')) {
-    rules += '\n- Subject identity and facial features (CRITICAL)';
-    rules += '\n- Face recognizability and likeness';
-    rules += '\n- Facial structure and proportions';
-    rules += '\n- Natural facial characteristics';
-  } else if (cat.includes('product')) {
-    rules += '\n- Product identity, shape, and design (CRITICAL)';
-    rules += '\n- All logos, text, and branding';
-    rules += '\n- Product proportions and features';
-  } else if (cat.includes('pet')) {
-    rules += '\n- Pet identity and breed characteristics (CRITICAL)';
-    rules += '\n- Distinctive markings and patterns';
-    rules += '\n- Pet facial features and expression';
-  } else if (cat.includes('food')) {
-    rules += '\n- Dish identity and recognizability';
-    rules += '\n- Food type and main ingredients';
-    rules += '\n- Plating composition';
-  } else {
-    rules += '\n- Subject identity and main elements';
-    rules += '\n- Core composition and structure';
-    rules += '\n- Essential visual characteristics';
-  }
-
-  return rules;
-}
+// ═══════════════════════════════════════════════════════════════════════════
+// 🧹 v7.5.0 GOLDEN MASTER: buildPreservationRules REMOVED
+// ═══════════════════════════════════════════════════════════════════════════
+// This function was a generic "preservation rules" generator.
+// REPLACED BY: STRUCTURE_LOCKS + Signature Blend philosophies
+// - STRUCTURE_LOCKS provides explicit osteological and clothing locks
+// - Each Signature Blend contains its own preservation philosophy
+// - This eliminates redundant/conflicting preservation instructions
+// ═══════════════════════════════════════════════════════════════════════════
 
 /**
  * 🛡️ IDENTITY SHIELD (FACE LOCK)
@@ -4831,10 +4807,40 @@ function buildCorrectorBlend(
     corrections.push('Micro-contrast: enhance edges');
   }
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔒 v7.5.0 GOLDEN MASTER: V4 PURISTE - LIGHT_PHYSICS_LOCK
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V4 is the "Safe Haven" for users who want ZERO light physics changes.
+  // NO Semantic Relighting, NO Light Wrap, NO creative light manipulation.
+  // ONLY optical corrections: Denoise, Sharpness, White Balance, Histogram.
+  // This is IMMUTABLE regardless of intensity (subtle/balanced/intense).
+  // ═══════════════════════════════════════════════════════════════════════════
+
   return {
     title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
     philosophy: `V4: TECHNICAL REFERENCE - D65 Neutral Calibration
+
+═══════════════════════════════════════════════════════════════════════════
+🔒 LIGHT_PHYSICS_LOCK (V4 PURISTE MODE - IMMUTABLE)
+═══════════════════════════════════════════════════════════════════════════
+LIGHTING: PRESERVE ORIGINAL. NO RELIGHTING. OPTICAL CORRECTION ONLY.
+
+This variant is the USER'S SAFE HAVEN. They chose V4 because they want:
+• ZERO light direction changes
+• ZERO shadow manipulation
+• ZERO rim light addition
+• ZERO light wrap effects
+• ZERO semantic relighting
+
+The ONLY light-related operations allowed are:
+• Exposure correction (histogram optimization)
+• Denoise (sensor noise reduction)
+• Sharpness (optical clarity restoration)
+• White Balance (color temperature neutralization)
+
+⚠️ CRITICAL: Even if intensity is "intense", V4 NEVER adds creative lighting.
+═══════════════════════════════════════════════════════════════════════════
 
 ACTION:
 • White Balance: D65 daylight neutral target
@@ -4845,14 +4851,38 @@ CORRECTIONS:
 ${corrections.map(c => `• ${c}`).join('\n')}
 
 BIAS: ZERO artistic interpretation - technical accuracy only`,
-    technicalDirectives: `V4 TECHNICAL DIRECTIVES:
+    technicalDirectives: `V4 TECHNICAL DIRECTIVES (PURISTE MODE):
+
+🔒 LIGHT_PHYSICS_LOCK ACTIVE:
+• PRESERVE original light direction - DO NOT MODIFY
+• PRESERVE original shadow positions - DO NOT FILL/MOVE
+• PRESERVE original highlight positions - DO NOT SHIFT
+• NO rim light, kicker light, or any light addition
+• NO light wrap from background to subject
+• NO semantic relighting based on context
+
+✅ ALLOWED OPTICAL CORRECTIONS:
 • White Balance: D65 neutral (6500K reference)
 • Exposure: Histogram-centered, no clipping
 • Color: sRGB accurate, no grading
 • Sharpness: Optical clarity restoration
+• Denoise: Luminance noise reduction
 
-FORBIDDEN: Warm grading, cool grading, split toning, vibrance boost`,
-    negativePrompts: ['color grading', 'warm cast', 'cool cast', 'film look', 'cinematic', 'artistic']
+❌ FORBIDDEN (V4 PURISTE = ABSOLUTE):
+• Semantic Relighting
+• Light Wrap / Photometric Light Wrap
+• Shadow fill that changes light direction
+• Rim light addition
+• Creative light manipulation
+• Warm grading, cool grading, split toning, vibrance boost`,
+    negativePrompts: [
+      // Original V4 negatives
+      'color grading', 'warm cast', 'cool cast', 'film look', 'cinematic', 'artistic',
+      // v7.5.0 PURISTE: Light physics negatives
+      'semantic relighting', 'light wrap', 'photometric light wrap', 'relighting',
+      'rim light', 'added rim light', 'kicker light', 'creative lighting',
+      'shadow fill', 'light direction change', 'dramatic lighting'
+    ]
   };
 }
 

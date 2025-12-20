@@ -1,9 +1,114 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v7.4.1 - CREATIVE AUDIT COMPLETE
+**Version**: Golden Master v7.5.0 - CONVERGENCE FINALE
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🏆 v7.5.0 GOLDEN MASTER - CONVERGENCE FINALE
+
+### Objectif
+Nettoyer le code legacy et imposer la logique V4 PURISTE stricte.
+
+### Chantier 1: Nettoyage Architectural (enhance-image/index.ts)
+
+| Action | Statut |
+|--------|--------|
+| Suppression imports orphelins (buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective) | ✅ |
+| Suppression generateContextualDerivativePrompt pour FAITHFUL | ✅ |
+| Signature Blends = Single Source of Truth pour FAITHFUL | ✅ |
+
+### Chantier 2: Nettoyage promptGenerator.ts
+
+| Action | Statut |
+|--------|--------|
+| Suppression buildPreservationRules() | ✅ |
+| STRUCTURE_LOCKS + Signature Blends remplacent les "preservation rules" | ✅ |
+
+### Chantier 3: V4 PURISTE - LIGHT_PHYSICS_LOCK
+
+**RÈGLE CRITIQUE:** V4 est le "Safe Haven" pour les utilisateurs qui ne veulent AUCUN changement de physique lumineuse.
+
+```typescript
+// buildCorrectorBlend (V4) - v7.5.0 LIGHT_PHYSICS_LOCK
+🔒 LIGHT_PHYSICS_LOCK (V4 PURISTE MODE - IMMUTABLE)
+═══════════════════════════════════════════════════════════════════════════
+LIGHTING: PRESERVE ORIGINAL. NO RELIGHTING. OPTICAL CORRECTION ONLY.
+
+❌ FORBIDDEN (même en mode intense):
+• Semantic Relighting
+• Light Wrap / Photometric Light Wrap
+• Shadow fill qui change la direction de lumière
+• Rim light addition
+• Creative lighting manipulation
+
+✅ ALLOWED (corrections optiques uniquement):
+• Exposure correction (histogram optimization)
+• Denoise (sensor noise reduction)
+• Sharpness (optical clarity restoration)
+• White Balance (color temperature neutralization)
+```
+
+### Chantier 4: Vérifications (Déjà Implémenté)
+
+| Module | Statut |
+|--------|--------|
+| CONVERGENCE_NEGATIVES (20 items) | ✅ v7.2.0 |
+| Injection dans Faithful + Creative | ✅ v7.2.0 |
+| antiSiblingRules (balanced/intense) | ✅ v7.0.1 |
+| Wedding DRESS_LOCK | ✅ v7.1.0 |
+| Group Consistency | ✅ v7.1.0 |
+| Material Physics (Animal/Food/Product/Architecture/Nature) | ✅ v7.4.1 |
+
+### Fichiers Modifiés v7.5.0
+
+| Fichier | Changements |
+|---------|-------------|
+| `enhance-image/index.ts` | -3 imports orphelins, -40 lignes legacy |
+| `promptGenerator.ts` | -buildPreservationRules, +V4 PURISTE |
+
+### Architecture Finale
+
+```
+FAITHFUL MODE (v7.5.0):
+┌─────────────────────────────────────────┐
+│ STRUCTURE_LOCKS (Osteo + Clothing)      │
+│            ↓                            │
+│ zoneSystemPrefix (V1-V4 Zone System)    │
+│            ↓                            │
+│ coherentPrompt (Gemini strategy)        │
+│            ↓                            │
+│ signatureBlend (philosophy + technical) │
+│            ↓                            │
+│ ┌─────────────────────────────────┐     │
+│ │ V4 = PURISTE (LIGHT_PHYSICS_LOCK) │   │
+│ │ V1-V3 = Studio (Light allowed)    │   │
+│ └─────────────────────────────────┘     │
+│            ↓                            │
+│ CONVERGENCE_NEGATIVES (shared)          │
+│            ↓                            │
+│ FLUX (0.40 Strength)                    │
+└─────────────────────────────────────────┘
+
+CREATIVE MODE (v7.5.0):
+┌─────────────────────────────────────────┐
+│ buildCreativeEngine() - SINGLE SOURCE   │
+│ ├── Motor (Subtle/Balanced/Intense)     │
+│ ├── Scope + Lighting + Zones + Color    │
+│ ├── Group/Wedding/Material Physics      │
+│ └── antiSiblingRules                    │
+│            ↓                            │
+│ outfitDirective (Framing Guard)         │
+│            ↓                            │
+│ coherentPrompt (Gemini strategy)        │
+│            ↓                            │
+│ CONVERGENCE_NEGATIVES (shared)          │
+│            ↓                            │
+│ FLUX (0.55 / 0.65 / 0.85 Strength)      │
+└─────────────────────────────────────────┘
+```
 
 ---
 

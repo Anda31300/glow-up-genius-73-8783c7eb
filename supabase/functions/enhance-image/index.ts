@@ -5,12 +5,13 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, buildCreativeEngine, CONVERGENCE_NEGATIVES, type SignatureBlendResult, type BlendGuardConditions, type ModulatedCreativeScope, type CreativeEngineParams } from "../_shared/promptGenerator.ts";
+// v7.5.0 GOLDEN MASTER: Cleaned orphan imports (buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, ModulatedCreativeScope)
+import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildCreativeEngine, CONVERGENCE_NEGATIVES, type SignatureBlendResult, type BlendGuardConditions, type CreativeEngineParams } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig, modulateStrengthByQuality, ANTI_MOIRE_GUARD, STEAM_ENGINE_FOOD } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
-// 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
-import { generateContextualDerivativePrompt, generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
+// 🧠 CONTEXTUAL DERIVATIVES: v7.5.0 - generateContextualDerivativePrompt REMOVED (legacy)
+import { generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
 import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
 // 👔 OUTFIT DIRECTIVE v7.4.0 GOLDEN MASTER: Centralized in creativeZoneSystem with Framing Guard
@@ -1532,52 +1533,29 @@ Think: Color calibration target, passport photo accuracy.
                 }
               }
 
-              // 2️⃣ DERIVATIVE PROMPT (add if derivative exists)
-              // ⚠️ v7.2.0 FIX: SKIP legacy generateContextualDerivativePrompt for CREATIVE mode
-              // Creative mode already handles derivatives via buildCreativeEngine → creativeZoneSystem
-              // Calling BOTH causes "double injection" conflict (duplicate/conflicting directives)
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🧹 v7.5.0 GOLDEN MASTER: LEGACY generateContextualDerivativePrompt REMOVED
+              // ═══════════════════════════════════════════════════════════════════════════
+              // BEFORE: Faithful mode used generateContextualDerivativePrompt for derivatives
+              // AFTER: Signature Blends now contain all context (Zone System philosophy)
+              // Derivatives are respected via signatureBlend.technicalDirectives
+              // ═══════════════════════════════════════════════════════════════════════════
               const derivative = derivatives?.[0] || '';
-              let derivativePrompt = ''; // Declare outside if block for PHASE 4.5 access
 
-              // 🔧 v7.2.0: Only use legacy derivative system for FAITHFUL mode
-              // CREATIVE mode uses the new Creative Zone System (already called in buildCreativeEngine)
-              const shouldUseLegacyDerivatives = currentRenderMode === 'faithful';
-
-              if (derivative && shouldUseLegacyDerivatives) {
-                derivativePrompt = generateContextualDerivativePrompt({
-                  derivative,
-                  intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
-                  renderMode: currentRenderMode,
-                  category: category || 'photo',
-                  imageContext,
-                  framingType, // 🎯 Pass framing type so derivatives respect focus area
-                  focus: subCategory // 🎯 v6.4.2: Pass focus for Background exception in Faithful mode
-                });
-
-                if (derivativePrompt) {
-                  // Combine framing + derivative intelligently
-                  if (contextualEnrichment) {
-                    contextualEnrichment += `\n\n🎨 USAGE CONTEXT (${derivative}):\n${derivativePrompt}`;
-                    console.log(`[Variant ${variantIndex}] ✅ DERIVATIVE PROMPT added for "${derivative}" (combined with framing)`);
-                  } else {
-                    contextualEnrichment = `\n\n🎨 USAGE CONTEXT (${derivative}):\n${derivativePrompt}`;
-                    console.log(`[Variant ${variantIndex}] ✅ DERIVATIVE PROMPT applied for "${derivative}"`);
-                  }
-                }
-              } else if (derivative && !shouldUseLegacyDerivatives) {
-                console.log(`[Variant ${variantIndex}] 🔧 v7.2.0: SKIPPED legacy generateContextualDerivativePrompt (Creative mode uses buildCreativeEngine → creativeZoneSystem)`);
+              if (derivative) {
+                console.log(`[Variant ${variantIndex}] 🧹 v7.5.0: Derivative "${derivative}" handled by Signature Blend (legacy generateContextualDerivativePrompt REMOVED)`);
               }
 
               // ═══════════════════════════════════════════════════════════════════════════
-              // ✅ v7.3.0 PURGE: Contextual enrichment ONLY for FAITHFUL mode
-              // CREATIVE mode is handled by Creative Engine (Single Source of Truth)
+              // ✅ v7.5.0: Contextual enrichment via Framing ONLY (derivatives removed)
+              // Signature Blends are the Single Source of Truth for FAITHFUL mode
               // ═══════════════════════════════════════════════════════════════════════════
               if (isFaithfulMode && contextualEnrichment) {
                 variantPrompt += contextualEnrichment;
-                console.log(`[Variant ${variantIndex}] 🎯 PHASE 4 (FAITHFUL ONLY): Contextual enrichment applied`);
+                console.log(`[Variant ${variantIndex}] 🎯 PHASE 4 (FAITHFUL): Framing enrichment applied`);
                 console.log(`[Variant ${variantIndex}] 📍 Image context: ${imageContext.background} / ${imageContext.environment} / ${imageContext.lighting}`);
               } else if (isFaithfulMode) {
-                console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: No contextual enrichment needed (no framing/derivative)`);
+                console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: Signature Blend handles all context`);
               } else {
                 console.log(`[Variant ${variantIndex}] 🎯 v7.3.0 PURGE: PHASE 4 SKIPPED for Creative mode (Creative Engine is Single Source of Truth)`);
               }
