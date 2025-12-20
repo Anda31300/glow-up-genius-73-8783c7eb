@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, type SignatureBlendResult, type BlendGuardConditions, type ModulatedCreativeScope } from "../_shared/promptGenerator.ts";
+import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, buildCreativeEngine, type SignatureBlendResult, type BlendGuardConditions, type ModulatedCreativeScope, type CreativeEngineParams } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig, modulateStrengthByQuality } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
@@ -13,6 +13,7 @@ import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "
 import { generateContextualDerivativePrompt, generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
 import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
+// 🎨 CREATIVE ZONE SYSTEM: Now integrated via buildCreativeEngine in promptGenerator.ts
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
 // 🎨 WATERMARK: ImageScript for Deno-native image manipulation
@@ -1260,39 +1261,32 @@ Think: Color calibration target, passport photo accuracy.
                   console.log(`[Variant ${variantIndex}] ✅ Applied: LOCKS + zoneSystemPrefix + coherentPrompt + signatureBlend`);
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎨 CREATIVE MODE v6.9.0: TRANSFORM SCOPES + PHOTOREALISM
+                  // 🎨 CREATIVE ENGINE v1.0 - Unified 4-Phase System
                   // ═══════════════════════════════════════════════════════════════════
-                  // Each variant has a different SCOPE of what can be transformed:
-                  // C1 (variant 0): Conservative - background only
-                  // C2 (variant 1): Contextual - + clothing adaptation
-                  // C3 (variant 2): Full Derivative - + expression optimization
-                  // C4 (variant 3): Exploration - + pose/composition adjustment
-                  //
-                  // All variants enforce PHOTOREALISM and IDENTITY LOCKS
-                  // contextualDerivatives are added later in Phase 4
+                  // Phase 1: SCOPE (permissions/locks per variant C1-C4)
+                  // Phase 2: PALETTE (color harmony per derivative)
+                  // Phase 3: ZONES (physics - SOURCE/RECEIVER/REFLECTIVE/TRANSMISSIVE)
+                  // Phase 4: LIGHTING (direction/quality - Preserve/Enhance/Relight)
                   // ═══════════════════════════════════════════════════════════════════
 
-                  // 1. Get the MODULATED scope for this variant (intensity × category × framing)
                   const derivative = derivatives?.[0] || '';
-                  const creativeScope = getModulatedCreativeScope(
+
+                  // 🎬 BUILD CREATIVE ENGINE - Single unified call
+                  const creativeEngine = buildCreativeEngine({
                     variantIndex,
-                    currentMode as 'subtle' | 'balanced' | 'intense',
-                    category || 'Selfie/Portrait',
-                    framingType
-                  );
+                    intensity: currentMode as 'subtle' | 'balanced' | 'intense',
+                    category: category || 'Selfie/Portrait',
+                    derivative,
+                    framingType,
+                    lightingConditions: analysisData?.lighting_conditions,
+                    skinTone: analysisData?.detected_skin_tone
+                  });
 
-                  // 2. Build the scope directive (photorealism + identity locks + remapped permissions)
-                  const creativeScopeDirective = buildCreativeScopeDirective(
-                    creativeScope,
-                    derivative
-                  );
+                  // Build prompt: FULL ENGINE DIRECTIVE + coherentPrompt + safety
+                  variantPrompt = `${creativeEngine.fullDirective}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
 
-                  // 3. Build prompt: SCOPE DIRECTIVE (differentiates variants) + coherentPrompt + safety
-                  variantPrompt = `${creativeScopeDirective}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
-
-                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE MODE v6.9.1: "${creativeScope.scopeName}" (${creativeScope.categoryType})`);
-                  console.log(`[Variant ${variantIndex}] 🎨 Scope: ${creativeScope.remappedPermissions.clothing}:${creativeScope.allowClothingTransform} ${creativeScope.remappedPermissions.expression}:${creativeScope.allowExpressionOptimize} ${creativeScope.remappedPermissions.pose}:${creativeScope.allowPoseAdjustment}`);
-                  console.log(`[Variant ${variantIndex}] 📊 Modulations: intensity=${creativeScope.wasIntensityDowngraded} category=${creativeScope.wasCategoryRemapped} framing=${creativeScope.wasFramingOverridden}`);
+                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE ENGINE v1.0: Full 4-phase stack`);
+                  console.log(`[Variant ${variantIndex}] 📊 Derivative: ${derivative || 'default'} | Intensity: ${currentMode} | Lighting: ${analysisData?.lighting_conditions || 'default'}`);
                 }
 
               } else {
@@ -1343,24 +1337,26 @@ Think: Color calibration target, passport photo accuracy.
                 const FALLBACK_LOCKS = isFaithfulMode ? `${FALLBACK_CLOTHING_LOCK}\n${FALLBACK_OSTEOLOGICAL_LOCK}\n${FALLBACK_SELF_CORRECTION}\n` : '';
 
                 if (isFaithfulMode) {
-                  variantPrompt = `${FALLBACK_LOCKS}${colorimetryPrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                  // 🛡️ v6.9.4 FIX: colorimetryPrefix was undefined - use zoneSystemPrefix (Zone System V1-V4)
+                  const fallbackZonePrefix = ZONE_SYSTEM_PREFIX_FAITHFUL[variantIndex] || ZONE_SYSTEM_PREFIX_FAITHFUL[0];
+                  variantPrompt = `${FALLBACK_LOCKS}${fallbackZonePrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
                   console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL: PRO RETOUCHING mode + LOCKS`);
                 } else {
-                  // 🎨 v6.9.1: Apply MODULATED Creative Transform Scope to FALLBACK path too
+                  // 🎨 CREATIVE ENGINE v1.0 FALLBACK - Same unified 4-phase system
                   const fallbackDerivative = derivatives?.[0] || '';
-                  const fallbackCreativeScope = getModulatedCreativeScope(
-                    variantIndex,
-                    currentMode as 'subtle' | 'balanced' | 'intense',
-                    category || 'Selfie/Portrait',
-                    framingType
-                  );
-                  const fallbackScopeDirective = buildCreativeScopeDirective(
-                    fallbackCreativeScope,
-                    fallbackDerivative
-                  );
 
-                  variantPrompt = `${fallbackScopeDirective}\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE v6.9.1: "${fallbackCreativeScope.scopeName}" (${fallbackCreativeScope.categoryType})`);
+                  const fallbackCreativeEngine = buildCreativeEngine({
+                    variantIndex,
+                    intensity: currentMode as 'subtle' | 'balanced' | 'intense',
+                    category: category || 'Selfie/Portrait',
+                    derivative: fallbackDerivative,
+                    framingType,
+                    lightingConditions: analysisData?.lighting_conditions,
+                    skinTone: analysisData?.detected_skin_tone
+                  });
+
+                  variantPrompt = `${fallbackCreativeEngine.fullDirective}\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE ENGINE v1.0: Full 4-phase stack`);
                 }
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS

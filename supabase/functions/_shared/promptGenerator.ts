@@ -21,6 +21,19 @@ import { getIntensityParameters, getIntensityMode } from './intensityMatrix.ts';
 import { translateToConversational, type TranslationContext } from './conversationalTranslator.ts';
 import { getOrganicVocabulary, getAnimalVocabulary, ORGANIC_VOCABULARY } from './organicVocabulary.ts';
 import { getModeIntensityConfig, getPhysicsBoosters } from './universalMatrix.ts';
+// 🎨 CREATIVE ENGINE v1.0 - Phase 3 & 4 imports
+import {
+  getCreativeZoneDirective,
+  getCreativeLightingDirective,
+  type ScopeLocks,
+  type GeminiLightingCondition
+} from './creativeZoneSystem.ts';
+// 🎨 CREATIVE ENGINE v1.0 - Phase 2 imports
+import {
+  buildColorPaletteDirective,
+  getDerivativeColorPalette,
+  normalizeSkinToneBucket
+} from './derivativeColorPalettes.ts';
 
 // ========================================
 // 🆕 v5.0 - PHYSICS ENGINE INTERFACES
@@ -129,10 +142,22 @@ BONE STRUCTURE (pixel-perfect preservation):
 • Canthal tilt (eye angle relative to horizontal) - EXACT
 • Philtrum length and width - EXACT
 
+🛡️ ANTI-SIBLING RULES (Identity vs Fake):
+• Preserve natural facial ASYMMETRY (eye height difference, mouth tilt, nostril size variance)
+• Perfect symmetry = FAKE identity. Real humans are asymmetrical.
+• Project ORIGINAL skin details onto new geometry - do NOT generate synthetic skin
+• Maintain unique facial proportions - siblings look similar but are NOT identical
+
 BIOMETRIC MARKERS (never remove or alter):
 • Moles, freckles, birthmarks - PRESERVE ALL
-• Skin texture patterns - PRESERVE
+• Skin texture patterns - PRESERVE (project onto new lighting, don't regenerate)
 • Natural melanin distribution - EXACT MATCH
+• Under-eye texture, laugh lines, skin folds - THESE ARE IDENTITY
+
+TEXTURE RULE:
+When relighting or changing background, you must PROJECT the original skin texture.
+Do NOT generate new skin - use the existing pixel data.
+Synthetic skin = Sibling effect = FAILURE.
 
 The person in the output MUST be immediately recognizable as the same individual.
 Any "beautification" that alters bone structure is FORBIDDEN.
@@ -673,6 +698,132 @@ ${locks.join('\n')}
 
 ═══════════════════════════════════════════════════════════════════
 `;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎨 CREATIVE ENGINE v1.0 - UNIFIED WRAPPER
+// ═══════════════════════════════════════════════════════════════════════════
+// Orchestrates all Creative mode subsystems:
+// - Phase 1: Scope (permissions/locks)
+// - Phase 2: Color Palette (derivative colors)
+// - Phase 3: Zone System (physics)
+// - Phase 4: Semantic Lighting (direction/quality)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Creative Engine output structure
+ */
+export interface CreativeEngineOutput {
+  scopeDirective: string;
+  lightingDirective: string;
+  zoneDirective: string;
+  colorDirective: string;
+  fullDirective: string;  // All combined in correct order
+}
+
+/**
+ * Creative Engine input parameters
+ */
+export interface CreativeEngineParams {
+  variantIndex: number;
+  intensity: 'subtle' | 'balanced' | 'intense';
+  category: string;
+  derivative: string;
+  framingType?: string;
+  lightingConditions?: GeminiLightingCondition;
+  skinTone?: string;
+}
+
+/**
+ * 🎬 BUILD CREATIVE ENGINE - Master Orchestrator
+ *
+ * Stacks the 4 phases in order of priority for Nano Banana:
+ * 1. SCOPE (Phase 1) - Permissions/Locks
+ * 2. LIGHTING (Phase 4) - Direction/Quality
+ * 3. ZONES (Phase 3) - Physics (SOURCE/RECEIVER/REFLECTIVE/TRANSMISSIVE)
+ * 4. PALETTE (Phase 2) - Color harmony
+ *
+ * @param params - All required parameters from enhance-image
+ * @returns CreativeEngineOutput with individual directives and combined fullDirective
+ */
+export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngineOutput {
+  const {
+    variantIndex,
+    intensity,
+    category,
+    derivative,
+    framingType,
+    lightingConditions,
+    skinTone
+  } = params;
+
+  // ═══════════════════════════════════════════════════════════════════
+  // PHASE 1: SCOPE (Permissions/Locks)
+  // ═══════════════════════════════════════════════════════════════════
+  const creativeScope = getModulatedCreativeScope(
+    variantIndex,
+    intensity,
+    category,
+    framingType
+  );
+
+  const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
+
+  // Extract scope locks for downstream phases
+  const scopeLocks: ScopeLocks = {
+    allowClothingTransform: creativeScope.allowClothingTransform,
+    allowExpressionOptimize: creativeScope.allowExpressionOptimize,
+    allowPoseAdjustment: creativeScope.allowPoseAdjustment,
+    allowBackgroundReplace: true // Background always allowed in Creative
+  };
+
+  // ═══════════════════════════════════════════════════════════════════
+  // PHASE 4: LIGHTING (Direction/Quality) - Before zones for hierarchy
+  // Category routing: Human → Portrait lighting, Non-human → Specialized lighting
+  // ═══════════════════════════════════════════════════════════════════
+  const lightingDirective = getCreativeLightingDirective(
+    derivative,
+    intensity,
+    lightingConditions,
+    category  // 🛡️ Category routing: No Rembrandt on Pizza!
+  );
+
+  // ═══════════════════════════════════════════════════════════════════
+  // PHASE 3: ZONES (Physics - SOURCE/RECEIVER/REFLECTIVE/TRANSMISSIVE)
+  // ═══════════════════════════════════════════════════════════════════
+  const zoneDirective = getCreativeZoneDirective(
+    derivative,
+    intensity,
+    scopeLocks
+  );
+
+  // ═══════════════════════════════════════════════════════════════════
+  // PHASE 2: PALETTE (Color harmony based on derivative + skin tone)
+  // ═══════════════════════════════════════════════════════════════════
+  const skinToneBucket = normalizeSkinToneBucket(skinTone);
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, intensity);
+  const colorDirective = buildColorPaletteDirective(colorPalette);
+
+  // ═══════════════════════════════════════════════════════════════════
+  // ASSEMBLE FINAL DIRECTIVE (Order matters for AI comprehension)
+  // ═══════════════════════════════════════════════════════════════════
+  const fullDirective = `
+${scopeDirective}
+${lightingDirective}
+${zoneDirective}
+${colorDirective}
+`;
+
+  console.log(`[CreativeEngine] 🎨 Built engine for variant ${variantIndex}: ${derivative} @ ${intensity}`);
+  console.log(`[CreativeEngine] 📊 Scope: ${creativeScope.scopeName}, Lighting: ${lightingConditions || 'default'}`);
+
+  return {
+    scopeDirective,
+    lightingDirective,
+    zoneDirective,
+    colorDirective,
+    fullDirective
+  };
 }
 
 export interface PromptContext {

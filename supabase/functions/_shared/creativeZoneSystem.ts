@@ -1,0 +1,1076 @@
+/**
+ * 🎨 CREATIVE ZONE SYSTEM v1.0
+ * ════════════════════════════════════════════════════════════════════════════
+ * Phase 3 of Creative Mode Intelligence
+ *
+ * ARCHITECTURE: Modular (Plan A) - Extensible for future categories (Animal, Architecture)
+ *
+ * ZONES DE LUMIÈRE:
+ * - SOURCE: Background/Lights → Émet la lumière, dicte la colorimétrie
+ * - RECEIVER: Skin/Solid Objects → Reçoit lumière et ombres
+ * - REFLECTIVE: Eyes/Metal/Glass → Reflète SOURCE (catchlights)
+ * - TRANSMISSIVE: Hair edges/Thin fabric → Subsurface Scattering / Rim Light
+ *
+ * MASTER SWITCH: Scope (Phase 1) → Zone locks (Safety > Creativity)
+ * ════════════════════════════════════════════════════════════════════════════
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎯 TYPES & INTERFACES
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Zone de lumière dans l'image
+ */
+export type LightZoneType = 'SOURCE' | 'RECEIVER' | 'REFLECTIVE' | 'TRANSMISSIVE';
+
+/**
+ * Niveau d'intégrité pour chaque zone (du plus strict au plus libre)
+ */
+export type ZoneIntegrity = 'PIXEL_LOCK' | 'TEXTURE_ONLY' | 'ADAPTIVE' | 'FULL_FREEDOM';
+
+/**
+ * Intensité de transformation
+ */
+export type IntensityMode = 'subtle' | 'balanced' | 'intense';
+
+/**
+ * Dérivé contextuel (dicte la palette)
+ */
+export type DerivativeType = 'linkedin' | 'dating' | 'vacation' | 'casual' | 'default';
+
+/**
+ * Définition d'une zone de lumière
+ */
+export interface ZoneDefinition {
+  type: LightZoneType;
+  elements: string[];
+  role: string;
+  defaultIntegrity: ZoneIntegrity;
+}
+
+/**
+ * Configuration de zone avec intégrité calculée
+ */
+export interface ZoneConfig {
+  zone: LightZoneType;
+  integrity: ZoneIntegrity;
+  rgbAnchor: RGBShift;
+  semanticDirective: string;
+}
+
+/**
+ * Shift RGB pour ancrage mathématique (anti-hallucination)
+ */
+export interface RGBShift {
+  shadows: { r: number; g: number; b: number };
+  midtones: { r: number; g: number; b: number };
+  highlights: { r: number; g: number; b: number };
+}
+
+/**
+ * Palette complète pour un dérivé
+ */
+export interface DerivativePalette {
+  name: string;
+  semantic: string;
+  source: RGBShift;
+  receiver: RGBShift;
+  reflective: RGBShift;
+  transmissive: RGBShift;
+}
+
+/**
+ * Configuration Creative Zone complète
+ */
+export interface CreativeZoneConfig {
+  derivative: DerivativeType;
+  intensity: IntensityMode;
+  zones: {
+    SOURCE: ZoneConfig;
+    RECEIVER: ZoneConfig;
+    REFLECTIVE: ZoneConfig;
+    TRANSMISSIVE: ZoneConfig;
+  };
+  masterLocks: string[];
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎨 ZONE DEFINITIONS (Human subjects)
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const HUMAN_ZONES: Record<LightZoneType, ZoneDefinition> = {
+  SOURCE: {
+    type: 'SOURCE',
+    elements: ['Background', 'Light sources', 'Windows', 'Sky'],
+    role: 'Emits main scene light, dictates colorimetry for RECEIVER zones',
+    defaultIntegrity: 'FULL_FREEDOM'
+  },
+  RECEIVER: {
+    type: 'RECEIVER',
+    elements: ['Skin', 'Solid clothing', 'Body', 'Solid objects'],
+    role: 'Receives light and shadows from SOURCE',
+    defaultIntegrity: 'TEXTURE_ONLY'
+  },
+  REFLECTIVE: {
+    type: 'REFLECTIVE',
+    elements: ['Eyes (iris/catchlights)', 'Metal accessories', 'Glass', 'Jewelry'],
+    role: 'Reflects SOURCE zone - catchlights must match new light direction',
+    defaultIntegrity: 'ADAPTIVE'
+  },
+  TRANSMISSIVE: {
+    type: 'TRANSMISSIVE',
+    elements: ['Hair edges', 'Thin fabric', 'Ear edges', 'Fingertips against light'],
+    role: 'Allows light to pass through - Subsurface Scattering / Rim Light effect',
+    defaultIntegrity: 'ADAPTIVE'
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎨 DERIVATIVE PALETTES (Contextual Routing)
+// LinkedIn=Corporate, Dating=Warm, Vacation=Vibrant
+// ═══════════════════════════════════════════════════════════════════════════
+
+const DERIVATIVE_PALETTES: Record<DerivativeType, DerivativePalette> = {
+  linkedin: {
+    name: 'Corporate Authority',
+    semantic: 'Professional, trustworthy, competent. Clean corporate lighting with subtle teal undertones.',
+    source: {
+      shadows: { r: -5, g: 0, b: +8 },    // Cool blue shadows
+      midtones: { r: 0, g: 0, b: 0 },      // Neutral midtones
+      highlights: { r: +3, g: +3, b: +5 }  // Slightly cool highlights
+    },
+    receiver: {
+      shadows: { r: 0, g: 0, b: +3 },      // Subtle cool shadows on skin
+      midtones: { r: +2, g: +1, b: 0 },    // Warm skin preservation
+      highlights: { r: +5, g: +3, b: +2 }  // Clean highlight lift
+    },
+    reflective: {
+      shadows: { r: -3, g: 0, b: +5 },
+      midtones: { r: 0, g: +2, b: +5 },    // Teal catchlights
+      highlights: { r: +10, g: +10, b: +15 }
+    },
+    transmissive: {
+      shadows: { r: 0, g: 0, b: +3 },
+      midtones: { r: +3, g: +2, b: +5 },
+      highlights: { r: +8, g: +5, b: +10 } // Cool rim light
+    }
+  },
+
+  dating: {
+    name: 'Romantic Warmth',
+    semantic: 'Warm, approachable, attractive. Golden hour warmth with soft romantic glow.',
+    source: {
+      shadows: { r: +8, g: +3, b: -5 },    // Warm amber shadows
+      midtones: { r: +5, g: +2, b: -3 },   // Golden midtones
+      highlights: { r: +10, g: +5, b: 0 }  // Warm golden highlights
+    },
+    receiver: {
+      shadows: { r: +5, g: +2, b: -2 },    // Warm shadow on skin
+      midtones: { r: +3, g: +2, b: 0 },    // Healthy warm skin
+      highlights: { r: +8, g: +5, b: +2 }  // Glowing highlights
+    },
+    reflective: {
+      shadows: { r: +5, g: +2, b: 0 },
+      midtones: { r: +8, g: +5, b: +3 },   // Warm golden catchlights
+      highlights: { r: +15, g: +10, b: +5 }
+    },
+    transmissive: {
+      shadows: { r: +8, g: +3, b: -3 },
+      midtones: { r: +10, g: +5, b: 0 },
+      highlights: { r: +15, g: +8, b: +3 } // Golden rim light
+    }
+  },
+
+  vacation: {
+    name: 'Vibrant Adventure',
+    semantic: 'Energetic, vibrant, joyful. Saturated colors with dynamic contrast.',
+    source: {
+      shadows: { r: +3, g: +5, b: +10 },   // Rich blue shadows
+      midtones: { r: +5, g: +3, b: +5 },   // Vibrant midtones
+      highlights: { r: +8, g: +5, b: 0 }   // Warm bright highlights
+    },
+    receiver: {
+      shadows: { r: +3, g: +2, b: +5 },
+      midtones: { r: +5, g: +3, b: 0 },    // Healthy vibrant skin
+      highlights: { r: +10, g: +8, b: +3 }
+    },
+    reflective: {
+      shadows: { r: 0, g: +3, b: +8 },
+      midtones: { r: +5, g: +5, b: +10 },  // Vibrant blue-teal catchlights
+      highlights: { r: +12, g: +12, b: +15 }
+    },
+    transmissive: {
+      shadows: { r: +5, g: +3, b: +8 },
+      midtones: { r: +8, g: +5, b: +10 },
+      highlights: { r: +15, g: +10, b: +12 } // Vibrant rim
+    }
+  },
+
+  casual: {
+    name: 'Natural Authentic',
+    semantic: 'Natural, authentic, effortless. Balanced enhancement without strong color cast.',
+    source: {
+      shadows: { r: 0, g: 0, b: +3 },
+      midtones: { r: +2, g: +2, b: +2 },
+      highlights: { r: +5, g: +5, b: +5 }
+    },
+    receiver: {
+      shadows: { r: +2, g: +1, b: 0 },
+      midtones: { r: +3, g: +2, b: +1 },
+      highlights: { r: +5, g: +4, b: +3 }
+    },
+    reflective: {
+      shadows: { r: 0, g: +1, b: +3 },
+      midtones: { r: +3, g: +3, b: +5 },
+      highlights: { r: +8, g: +8, b: +10 }
+    },
+    transmissive: {
+      shadows: { r: +2, g: +1, b: +3 },
+      midtones: { r: +5, g: +3, b: +5 },
+      highlights: { r: +8, g: +6, b: +8 }
+    }
+  },
+
+  default: {
+    name: 'Balanced Enhancement',
+    semantic: 'Versatile, professional, clean. Subtle enhancement suitable for any context.',
+    source: {
+      shadows: { r: 0, g: 0, b: +2 },
+      midtones: { r: +1, g: +1, b: +1 },
+      highlights: { r: +3, g: +3, b: +3 }
+    },
+    receiver: {
+      shadows: { r: +1, g: +1, b: 0 },
+      midtones: { r: +2, g: +1, b: 0 },
+      highlights: { r: +4, g: +3, b: +2 }
+    },
+    reflective: {
+      shadows: { r: 0, g: 0, b: +2 },
+      midtones: { r: +2, g: +2, b: +3 },
+      highlights: { r: +6, g: +6, b: +8 }
+    },
+    transmissive: {
+      shadows: { r: +1, g: +1, b: +2 },
+      midtones: { r: +3, g: +2, b: +3 },
+      highlights: { r: +6, g: +5, b: +6 }
+    }
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎚️ INTENSITY MODULATION
+// Subtle = Micro-contrasts only (invisible retouching)
+// Balanced = Editorial (Teal & Orange color grading)
+// Intense = Full relighting (main light source change)
+// ═══════════════════════════════════════════════════════════════════════════
+
+const INTENSITY_MULTIPLIERS: Record<IntensityMode, number> = {
+  subtle: 0.3,    // 30% of RGB shifts
+  balanced: 0.7,  // 70% of RGB shifts
+  intense: 1.2    // 120% of RGB shifts (amplified)
+};
+
+const INTENSITY_SEMANTICS: Record<IntensityMode, string> = {
+  subtle: 'MICRO-CONTRAST MODE: Apply invisible retouching. RGB shifts at 30%. No visible color grading. Technical perfection only.',
+  balanced: 'EDITORIAL MODE: Apply professional color grading (Teal & Orange style). RGB shifts at 70%. Magazine-quality look.',
+  intense: 'RELIGHTING MODE: Full creative license to change main light source direction and color. RGB shifts at 120%. Dramatic transformation allowed.'
+};
+
+/**
+ * SOURCE Zone behavior by intensity
+ * Subtle = Enhance (same background, cleaner)
+ * Balanced = Transform (blur/grade for Atmospheric Isolation)
+ * Intense = Replace (new contextual background)
+ */
+const SOURCE_BEHAVIOR: Record<IntensityMode, { action: string; directive: string }> = {
+  subtle: {
+    action: 'ENHANCE',
+    directive: 'ENHANCE background only. Clean distractions, improve lighting. NO replacement. Same scene, perfected.'
+  },
+  balanced: {
+    action: 'TRANSFORM',
+    directive: 'TRANSFORM background with Atmospheric Isolation. Apply depth blur, color grading, mood enhancement. Scene recognizable but stylized.'
+  },
+  intense: {
+    action: 'REPLACE',
+    directive: 'REPLACE background with contextually appropriate new environment. Full creative freedom on scene. Subject lighting MUST match new SOURCE.'
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔒 MASTER SWITCH: Scope → Zone Locks
+// Safety > Creativity: If Scope locks something, Zone MUST respect it
+// ═══════════════════════════════════════════════════════════════════════════
+
+export interface ScopeLocks {
+  allowClothingTransform: boolean;
+  allowExpressionOptimize: boolean;
+  allowPoseAdjustment: boolean;
+  allowBackgroundReplace: boolean;
+}
+
+/**
+ * Apply Master Switch: Scope locks override Zone integrity
+ */
+function applyScopeLocks(
+  zoneConfig: ZoneConfig,
+  scopeLocks: ScopeLocks,
+  zoneType: LightZoneType
+): ZoneConfig {
+  const lockedConfig = { ...zoneConfig };
+
+  // RECEIVER zone contains clothing → check allowClothingTransform
+  if (zoneType === 'RECEIVER' && !scopeLocks.allowClothingTransform) {
+    lockedConfig.integrity = 'PIXEL_LOCK';
+    lockedConfig.semanticDirective += ' OUTFIT INTEGRITY: PIXEL_LOCK enforced by Scope. Do NOT alter clothing color, texture, or form.';
+  }
+
+  // SOURCE zone contains background → check allowBackgroundReplace
+  if (zoneType === 'SOURCE' && !scopeLocks.allowBackgroundReplace) {
+    lockedConfig.integrity = 'TEXTURE_ONLY';
+    lockedConfig.semanticDirective += ' BACKGROUND INTEGRITY: Enhancement only, no replacement. Scope restriction active.';
+  }
+
+  return lockedConfig;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔧 UTILITY FUNCTIONS
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Normalize derivative string to DerivativeType
+ */
+export function normalizeDerivative(derivative: string): DerivativeType {
+  const lower = derivative.toLowerCase();
+
+  if (lower.includes('linkedin') || lower.includes('professionnel') || lower.includes('corporate')) {
+    return 'linkedin';
+  }
+  if (lower.includes('dating') || lower.includes('tinder') || lower.includes('rencontre') || lower.includes('romance')) {
+    return 'dating';
+  }
+  if (lower.includes('vacation') || lower.includes('vacances') || lower.includes('travel') || lower.includes('voyage')) {
+    return 'vacation';
+  }
+  if (lower.includes('casual') || lower.includes('décontracté') || lower.includes('everyday')) {
+    return 'casual';
+  }
+
+  return 'default';
+}
+
+/**
+ * Apply intensity modulation to RGB shift
+ */
+function modulateRGB(rgb: RGBShift, intensity: IntensityMode): RGBShift {
+  const multiplier = INTENSITY_MULTIPLIERS[intensity];
+
+  return {
+    shadows: {
+      r: Math.round(rgb.shadows.r * multiplier),
+      g: Math.round(rgb.shadows.g * multiplier),
+      b: Math.round(rgb.shadows.b * multiplier)
+    },
+    midtones: {
+      r: Math.round(rgb.midtones.r * multiplier),
+      g: Math.round(rgb.midtones.g * multiplier),
+      b: Math.round(rgb.midtones.b * multiplier)
+    },
+    highlights: {
+      r: Math.round(rgb.highlights.r * multiplier),
+      g: Math.round(rgb.highlights.g * multiplier),
+      b: Math.round(rgb.highlights.b * multiplier)
+    }
+  };
+}
+
+/**
+ * Format RGB shift to prompt string
+ */
+function formatRGBShift(rgb: RGBShift, zoneName: string): string {
+  const formatValue = (v: number) => v >= 0 ? `+${v}` : `${v}`;
+
+  return `${zoneName} RGB Anchors:
+  - Shadows: R${formatValue(rgb.shadows.r)} G${formatValue(rgb.shadows.g)} B${formatValue(rgb.shadows.b)}
+  - Midtones: R${formatValue(rgb.midtones.r)} G${formatValue(rgb.midtones.g)} B${formatValue(rgb.midtones.b)}
+  - Highlights: R${formatValue(rgb.highlights.r)} G${formatValue(rgb.highlights.g)} B${formatValue(rgb.highlights.b)}`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎯 MAIN FUNCTIONS
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Get complete Creative Zone configuration for a derivative + intensity
+ */
+export function getCreativeZoneConfig(
+  derivative: string,
+  intensity: IntensityMode,
+  scopeLocks?: ScopeLocks
+): CreativeZoneConfig {
+  const derivativeType = normalizeDerivative(derivative);
+  const palette = DERIVATIVE_PALETTES[derivativeType];
+
+  // Default scope locks (most permissive)
+  const locks: ScopeLocks = scopeLocks || {
+    allowClothingTransform: true,
+    allowExpressionOptimize: true,
+    allowPoseAdjustment: true,
+    allowBackgroundReplace: true
+  };
+
+  // Build zone configs with intensity modulation
+  // SOURCE behavior depends on intensity: Enhance → Transform → Replace
+  const sourceBehavior = SOURCE_BEHAVIOR[intensity];
+
+  const sourceConfig: ZoneConfig = {
+    zone: 'SOURCE',
+    integrity: intensity === 'subtle' ? 'TEXTURE_ONLY' : intensity === 'balanced' ? 'ADAPTIVE' : 'FULL_FREEDOM',
+    rgbAnchor: modulateRGB(palette.source, intensity),
+    semanticDirective: `SOURCE ZONE (${HUMAN_ZONES.SOURCE.elements.join(', ')}): ${sourceBehavior.directive} ${palette.semantic}`
+  };
+
+  const receiverConfig: ZoneConfig = {
+    zone: 'RECEIVER',
+    integrity: HUMAN_ZONES.RECEIVER.defaultIntegrity,
+    rgbAnchor: modulateRGB(palette.receiver, intensity),
+    semanticDirective: `RECEIVER ZONE (${HUMAN_ZONES.RECEIVER.elements.join(', ')}): ${HUMAN_ZONES.RECEIVER.role}. Skin must RECEIVE light color from SOURCE zone.`
+  };
+
+  const reflectiveConfig: ZoneConfig = {
+    zone: 'REFLECTIVE',
+    integrity: HUMAN_ZONES.REFLECTIVE.defaultIntegrity,
+    rgbAnchor: modulateRGB(palette.reflective, intensity),
+    semanticDirective: `REFLECTIVE ZONE (${HUMAN_ZONES.REFLECTIVE.elements.join(', ')}): ${HUMAN_ZONES.REFLECTIVE.role}. Catchlights MUST match SOURCE light direction.`
+  };
+
+  // TRANSMISSIVE: Explicit rim light directive (anti-collage weapon)
+  const transmissiveConfig: ZoneConfig = {
+    zone: 'TRANSMISSIVE',
+    integrity: HUMAN_ZONES.TRANSMISSIVE.defaultIntegrity,
+    rgbAnchor: modulateRGB(palette.transmissive, intensity),
+    semanticDirective: `TRANSMISSIVE ZONE (${HUMAN_ZONES.TRANSMISSIVE.elements.join(', ')}): CRITICAL ANTI-COLLAGE DIRECTIVE - Light from SOURCE zone MUST pass through hair edges, ear edges, and thin fabrics. Apply visible rim light and subsurface scattering effect. This blends subject INTO the scene. Hard edges = COLLAGE = FAILURE.`
+  };
+
+  // Apply Master Switch locks
+  const masterLocks: string[] = [];
+
+  const finalSource = applyScopeLocks(sourceConfig, locks, 'SOURCE');
+  const finalReceiver = applyScopeLocks(receiverConfig, locks, 'RECEIVER');
+  const finalReflective = applyScopeLocks(reflectiveConfig, locks, 'REFLECTIVE');
+  const finalTransmissive = applyScopeLocks(transmissiveConfig, locks, 'TRANSMISSIVE');
+
+  if (!locks.allowClothingTransform) masterLocks.push('OUTFIT: PIXEL_LOCK');
+  if (!locks.allowBackgroundReplace) masterLocks.push('BACKGROUND: TEXTURE_ONLY');
+  if (!locks.allowPoseAdjustment) masterLocks.push('POSE: LOCKED');
+  if (!locks.allowExpressionOptimize) masterLocks.push('EXPRESSION: PRESERVED');
+
+  return {
+    derivative: derivativeType,
+    intensity,
+    zones: {
+      SOURCE: finalSource,
+      RECEIVER: finalReceiver,
+      REFLECTIVE: finalReflective,
+      TRANSMISSIVE: finalTransmissive
+    },
+    masterLocks
+  };
+}
+
+/**
+ * Build complete Creative Zone directive for prompt injection
+ */
+export function buildCreativeZoneDirective(config: CreativeZoneConfig): string {
+  const { derivative, intensity, zones, masterLocks } = config;
+  const palette = DERIVATIVE_PALETTES[derivative];
+  const sourceBehavior = SOURCE_BEHAVIOR[intensity];
+
+  let directive = `
+═══════════════════════════════════════════════════════════════════════════
+🎨 CREATIVE ZONE SYSTEM - ${palette.name.toUpperCase()}
+═══════════════════════════════════════════════════════════════════════════
+
+${INTENSITY_SEMANTICS[intensity]}
+
+🎯 PALETTE: ${palette.name}
+${palette.semantic}
+
+🖼️ BACKGROUND ACTION: ${sourceBehavior.action}
+${sourceBehavior.directive}
+
+`;
+
+  // Add Master Locks if any
+  if (masterLocks.length > 0) {
+    directive += `🔒 MASTER LOCKS (Safety > Creativity):
+${masterLocks.map(lock => `- ${lock}`).join('\n')}
+
+`;
+  }
+
+  // Add Zone definitions with RGB anchors
+  directive += `📍 ZONE DEFINITIONS & RGB ANCHORS:
+
+1. ${zones.SOURCE.semanticDirective}
+${formatRGBShift(zones.SOURCE.rgbAnchor, 'SOURCE')}
+Integrity: ${zones.SOURCE.integrity}
+
+2. ${zones.RECEIVER.semanticDirective}
+${formatRGBShift(zones.RECEIVER.rgbAnchor, 'RECEIVER')}
+Integrity: ${zones.RECEIVER.integrity}
+
+3. ${zones.REFLECTIVE.semanticDirective}
+${formatRGBShift(zones.REFLECTIVE.rgbAnchor, 'REFLECTIVE')}
+Integrity: ${zones.REFLECTIVE.integrity}
+
+4. ${zones.TRANSMISSIVE.semanticDirective}
+${formatRGBShift(zones.TRANSMISSIVE.rgbAnchor, 'TRANSMISSIVE')}
+Integrity: ${zones.TRANSMISSIVE.integrity}
+
+`;
+
+  // Add Photometric Light Wrap rule
+  directive += `⚡ PHOTOMETRIC LIGHT WRAP (Anti-Collage):
+- RECEIVER zones MUST reflect SOURCE zone colorimetry
+- REFLECTIVE zones MUST show catchlights matching SOURCE direction
+- TRANSMISSIVE zones MUST show rim light/SSS from SOURCE
+- If SOURCE is warm → ALL zones must have warm influence
+- If SOURCE is cool → ALL zones must have cool influence
+- VIOLATION = Collage effect = FAILURE
+
+═══════════════════════════════════════════════════════════════════════════
+`;
+
+  return directive;
+}
+
+/**
+ * Quick helper: Get zone directive for a derivative + intensity
+ */
+export function getCreativeZoneDirective(
+  derivative: string,
+  intensity: IntensityMode,
+  scopeLocks?: ScopeLocks
+): string {
+  const config = getCreativeZoneConfig(derivative, intensity, scopeLocks);
+  return buildCreativeZoneDirective(config);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔦 PHASE 4: SEMANTIC LIGHTING ENGINE
+// ═══════════════════════════════════════════════════════════════════════════
+// Direction + Qualité de lumière pour cohérence spatiale
+// Évite: fond éclairé gauche, visage éclairé droite = INCOHÉRENCE
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Gemini lighting conditions (from analysis)
+ */
+export type GeminiLightingCondition = 'well_lit' | 'backlit' | 'low_light' | 'harsh_shadows' | 'overexposed' | 'side_lit' | 'natural' | 'artificial' | 'golden_hour' | string | undefined;
+
+/**
+ * Lighting setup definition
+ */
+export interface LightingSetup {
+  name: string;
+  keyLight: {
+    position: string;      // "45° Left", "Front Center", "Low Horizon"
+    quality: string;       // "Soft", "Hard", "Diffused"
+    temperature: string;   // "Warm 3200K", "Neutral 5600K", "Cool 6500K"
+  };
+  fillLight: string;       // "Soft fill from opposite", "None (dramatic)", "Ambient bounce"
+  rimLight: string;        // "Subtle edge separation", "Strong backlight", "None"
+  mood: string;            // Semantic description
+  directive: string;       // Full prompt instruction
+}
+
+/**
+ * Intensity behavior for lighting
+ * Subtle = PRESERVE existing light direction
+ * Balanced = ENHANCE (stylize, add rim, fill shadows, keep key light)
+ * Intense = RELIGHT (full creative freedom to change light source)
+ */
+export type LightingBehavior = 'PRESERVE' | 'ENHANCE' | 'RELIGHT';
+
+const LIGHTING_BEHAVIOR: Record<IntensityMode, LightingBehavior> = {
+  subtle: 'PRESERVE',
+  balanced: 'ENHANCE',
+  intense: 'RELIGHT'
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎬 DERIVATIVE LIGHTING SETUPS (Virtual Studio)
+// ═══════════════════════════════════════════════════════════════════════════
+
+const DERIVATIVE_LIGHTING: Record<DerivativeType, LightingSetup> = {
+  linkedin: {
+    name: 'Corporate Softbox',
+    keyLight: {
+      position: '45° Front-Left',
+      quality: 'Soft (large diffused source)',
+      temperature: 'Neutral 5600K'
+    },
+    fillLight: 'Soft fill from right, ratio 2:1 (flattering, minimal shadows)',
+    rimLight: 'Subtle hair light for separation from background',
+    mood: 'Professional, trustworthy, competent. Clean corporate lighting.',
+    directive: `LIGHTING SETUP: CORPORATE SOFTBOX
+- Key Light: Large softbox at 45° front-left, diffused, neutral 5600K
+- Fill Light: Soft fill from opposite side, 2:1 ratio (shadows visible but not harsh)
+- Rim Light: Subtle hair/edge light for background separation
+- NO dramatic shadows on face
+- NO colored gels or creative lighting
+- Goal: Clean, professional, flattering corporate headshot lighting`
+  },
+
+  dating: {
+    name: 'Romantic Rembrandt',
+    keyLight: {
+      position: '45° Side (Rembrandt triangle)',
+      quality: 'Soft with character',
+      temperature: 'Warm 3200-4000K (golden)'
+    },
+    fillLight: 'Minimal fill, embrace shadows for character',
+    rimLight: 'Warm hair light simulating sunset/candlelight',
+    mood: 'Warm, approachable, attractive. Golden hour romance.',
+    directive: `LIGHTING SETUP: ROMANTIC REMBRANDT
+- Key Light: Soft source at 45° creating Rembrandt triangle on cheek
+- Color Temperature: Warm golden (3200-4000K), simulating sunset or candlelight
+- Fill Light: Minimal - let shadows add character and dimension
+- Rim Light: Warm backlight through hair (golden hour simulation)
+- Allow face shadows for romantic depth
+- Goal: Warm, flattering, approachable dating profile lighting`
+  },
+
+  vacation: {
+    name: 'Natural Sunlight High-Key',
+    keyLight: {
+      position: 'High overhead (sun simulation)',
+      quality: 'Bright, natural, open',
+      temperature: 'Daylight 5600K'
+    },
+    fillLight: 'Strong ambient bounce (no harsh shadows on eyes)',
+    rimLight: 'Natural sky bounce on hair',
+    mood: 'Energetic, joyful, vibrant. Outdoor adventure.',
+    directive: `LIGHTING SETUP: NATURAL SUNLIGHT HIGH-KEY
+- Key Light: Bright overhead simulating midday sun or open shade
+- Color Temperature: Natural daylight 5600K
+- Fill Light: Strong ambient bounce - NO raccoon eyes (shadows under brow)
+- Rim Light: Natural sky bounce providing hair separation
+- High-key exposure (bright, airy, vacation feel)
+- Goal: Energetic, joyful, vibrant vacation/outdoor lighting`
+  },
+
+  casual: {
+    name: 'Natural Window Light',
+    keyLight: {
+      position: 'Side window (soft directional)',
+      quality: 'Soft, natural, effortless',
+      temperature: 'Neutral to slightly warm 5000K'
+    },
+    fillLight: 'Room ambient bounce',
+    rimLight: 'Subtle if background is darker',
+    mood: 'Natural, authentic, effortless everyday look.',
+    directive: `LIGHTING SETUP: NATURAL WINDOW LIGHT
+- Key Light: Soft directional light from side (window simulation)
+- Color Temperature: Neutral to slightly warm (5000K)
+- Fill Light: Natural room ambient bounce
+- Rim Light: Subtle edge separation if needed
+- Goal: Natural, authentic, effortless casual lighting`
+  },
+
+  default: {
+    name: 'Balanced Softbox 45°',
+    keyLight: {
+      position: '45° Front',
+      quality: 'Soft, flattering',
+      temperature: 'Neutral 5600K'
+    },
+    fillLight: 'Soft fill, 2:1 ratio',
+    rimLight: 'Subtle separation',
+    mood: 'Versatile, clean, professional default.',
+    directive: `LIGHTING SETUP: BALANCED SOFTBOX 45°
+- Key Light: Soft source at 45° front position
+- Color Temperature: Neutral daylight 5600K
+- Fill Light: Soft fill from opposite, 2:1 ratio
+- Rim Light: Subtle edge light for separation
+- Goal: Clean, versatile, flattering default lighting`
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔍 GEMINI LIGHTING ANALYSIS → KEY LIGHT DIRECTION
+// ═══════════════════════════════════════════════════════════════════════════
+
+interface DetectedLighting {
+  inferredDirection: string;
+  quality: string;
+  confidence: 'high' | 'medium' | 'low';
+  preserveDirective: string;
+}
+
+/**
+ * Analyze Gemini lighting_conditions to infer light direction
+ * If no clear direction → fallback to Softbox 45°
+ */
+function analyzeGeminiLighting(lightingConditions: GeminiLightingCondition): DetectedLighting {
+  const condition = (lightingConditions || '').toLowerCase();
+
+  // Backlit = Light from BEHIND subject
+  if (condition.includes('backlit') || condition.includes('backlight')) {
+    return {
+      inferredDirection: 'Behind subject (backlit)',
+      quality: 'Strong rim, dark face',
+      confidence: 'high',
+      preserveDirective: 'PRESERVE existing backlight. Key light is BEHIND subject. Add fill to face but keep rim light dominant.'
+    };
+  }
+
+  // Harsh shadows = Strong directional light (likely sun or hard source)
+  if (condition.includes('harsh') || condition.includes('hard')) {
+    return {
+      inferredDirection: 'Strong directional (sun or spot)',
+      quality: 'Hard shadows, high contrast',
+      confidence: 'medium',
+      preserveDirective: 'PRESERVE existing hard light direction. Soften shadows slightly but maintain dramatic contrast.'
+    };
+  }
+
+  // Side lit = Light from side
+  if (condition.includes('side')) {
+    return {
+      inferredDirection: 'Side lighting (90° from camera)',
+      quality: 'Half face lit, half in shadow',
+      confidence: 'high',
+      preserveDirective: 'PRESERVE side lighting direction. Maintain split or Rembrandt pattern.'
+    };
+  }
+
+  // Golden hour = Low angle warm light
+  if (condition.includes('golden') || condition.includes('sunset') || condition.includes('sunrise')) {
+    return {
+      inferredDirection: 'Low angle (golden hour)',
+      quality: 'Warm, soft, horizontal',
+      confidence: 'high',
+      preserveDirective: 'PRESERVE golden hour direction. Keep warm low-angle light. Enhance warmth in TRANSMISSIVE zones.'
+    };
+  }
+
+  // Low light = Ambient, no clear direction
+  if (condition.includes('low_light') || condition.includes('dark') || condition.includes('dim')) {
+    return {
+      inferredDirection: 'Ambient (no dominant key)',
+      quality: 'Low contrast, flat',
+      confidence: 'low',
+      preserveDirective: 'No clear key light detected. May introduce soft frontal fill without changing mood.'
+    };
+  }
+
+  // Well lit = Good exposure, neutral direction (likely frontal or overhead)
+  if (condition.includes('well_lit') || condition.includes('well lit')) {
+    return {
+      inferredDirection: 'Frontal or overhead (well balanced)',
+      quality: 'Even, flattering',
+      confidence: 'medium',
+      preserveDirective: 'PRESERVE even lighting. Light appears frontal or slightly above. Maintain balance.'
+    };
+  }
+
+  // Overexposed = Too much light, direction unclear
+  if (condition.includes('overexposed') || condition.includes('blown')) {
+    return {
+      inferredDirection: 'Unknown (overexposed)',
+      quality: 'Too bright, lost detail',
+      confidence: 'low',
+      preserveDirective: 'Reduce exposure. Light direction unclear - default to soft frontal.'
+    };
+  }
+
+  // Default fallback = Softbox 45° (safest)
+  return {
+    inferredDirection: 'Unknown (defaulting to Softbox 45°)',
+    quality: 'Soft, flattering',
+    confidence: 'low',
+    preserveDirective: 'No lighting data. Apply safe Softbox 45° frontal key light.'
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎯 MAIN LIGHTING FUNCTION
+// ═══════════════════════════════════════════════════════════════════════════
+
+export interface CreativeLightingConfig {
+  derivative: DerivativeType;
+  intensity: IntensityMode;
+  behavior: LightingBehavior;
+  setup: LightingSetup;
+  detectedLighting: DetectedLighting;
+  finalDirective: string;
+}
+
+/**
+ * Detect if category is human-centric (portraits, selfies, couples)
+ */
+function isHumanCategory(category: string): boolean {
+  const cat = (category || '').toLowerCase();
+  return cat.includes('selfie') || cat.includes('portrait') ||
+         cat.includes('couple') || cat.includes('group') ||
+         cat.includes('fashion') || cat.includes('mode');
+}
+
+/**
+ * Get NON-HUMAN lighting setup (for Food, Product, Nature, etc.)
+ * These categories should NOT use portrait lighting (Rembrandt, Softbox 45°)
+ */
+function getNonHumanLightingSetup(category: string): LightingSetup {
+  const cat = (category || '').toLowerCase();
+
+  if (cat.includes('food') || cat.includes('beverage') || cat.includes('nourriture')) {
+    return {
+      name: 'Food Photography Light',
+      keyLight: {
+        position: 'Side-back (rim highlighting texture)',
+        quality: 'Soft with texture emphasis',
+        temperature: 'Warm 4000K (appetizing)'
+      },
+      fillLight: 'Large bounce from front (soft fill)',
+      rimLight: 'Strong backlight for steam/freshness',
+      mood: 'Appetizing, fresh, textured. Commercial food styling.',
+      directive: `LIGHTING SETUP: FOOD PHOTOGRAPHY
+- Key Light: Soft side-back light emphasizing texture and steam
+- Color Temperature: Warm (4000K) for appetizing appearance
+- Fill Light: Large bounce from front to soften shadows
+- Rim Light: Strong backlight for freshness glow
+- Goal: Make food look APPETIZING and FRESH
+- NOT portrait lighting - NO Rembrandt, NO Softbox 45°`
+    };
+  }
+
+  if (cat.includes('product') || cat.includes('produit')) {
+    return {
+      name: 'Product Studio Light',
+      keyLight: {
+        position: 'Large overhead softbox',
+        quality: 'Extremely soft, even',
+        temperature: 'Neutral 5600K (accurate colors)'
+      },
+      fillLight: 'Wrap-around ambient (minimize shadows)',
+      rimLight: 'Edge lights for separation',
+      mood: 'Clean, commercial, accurate color. E-commerce style.',
+      directive: `LIGHTING SETUP: PRODUCT PHOTOGRAPHY
+- Key Light: Large overhead softbox for even coverage
+- Color Temperature: Neutral 5600K for accurate product colors
+- Fill Light: Wrap-around to minimize harsh shadows
+- Rim Light: Edge lights for background separation
+- Goal: Clean, commercial, accurate product presentation
+- NOT portrait lighting - even coverage, minimal shadows`
+    };
+  }
+
+  if (cat.includes('nature') || cat.includes('landscape') || cat.includes('paysage')) {
+    return {
+      name: 'Natural Outdoor Light',
+      keyLight: {
+        position: 'Sun position (preserve natural)',
+        quality: 'Natural, atmospheric',
+        temperature: 'Varies by time of day'
+      },
+      fillLight: 'Sky bounce (natural ambient)',
+      rimLight: 'Atmospheric haze/glow',
+      mood: 'Natural, scenic, atmospheric. Landscape photography.',
+      directive: `LIGHTING SETUP: LANDSCAPE/NATURE
+- Preserve natural sun position and quality
+- Enhance atmospheric elements (haze, golden hour glow)
+- Do NOT apply portrait lighting patterns
+- Goal: Natural, scenic beauty`
+    };
+  }
+
+  if (cat.includes('animal') || cat.includes('pet') || cat.includes('animaux')) {
+    return {
+      name: 'Pet/Animal Light',
+      keyLight: {
+        position: 'Soft natural or studio',
+        quality: 'Soft, flattering for fur/feathers',
+        temperature: 'Neutral to warm'
+      },
+      fillLight: 'Ambient bounce',
+      rimLight: 'Subtle fur highlight',
+      mood: 'Natural, endearing. Pet photography.',
+      directive: `LIGHTING SETUP: PET/ANIMAL PHOTOGRAPHY
+- Soft key light flattering for fur texture
+- Avoid harsh shadows that hide fur detail
+- Subtle rim light for fur/feather separation
+- Goal: Endearing, natural pet portrait
+- Simpler than human portrait lighting`
+    };
+  }
+
+  // Default: Generic product/object lighting
+  return {
+    name: 'Generic Object Light',
+    keyLight: {
+      position: 'Soft overhead',
+      quality: 'Even, soft',
+      temperature: 'Neutral 5600K'
+    },
+    fillLight: 'Ambient bounce',
+    rimLight: 'Subtle separation',
+    mood: 'Clean, neutral, professional.',
+    directive: `LIGHTING SETUP: GENERIC OBJECT
+- Soft overhead key light
+- Even coverage, minimal harsh shadows
+- Goal: Clean, professional presentation
+- NOT portrait lighting`
+  };
+}
+
+/**
+ * Get complete lighting instructions for Creative mode
+ *
+ * @param derivative - The derivative type (linkedin, dating, vacation, etc.)
+ * @param intensity - The intensity mode (subtle, balanced, intense)
+ * @param lightingConditions - Gemini's detected lighting conditions
+ * @param category - Image category for routing (human vs non-human)
+ * @returns Complete lighting configuration with directive
+ */
+export function getCreativeLightingInstructions(
+  derivative: string,
+  intensity: IntensityMode,
+  lightingConditions?: GeminiLightingCondition,
+  category?: string
+): CreativeLightingConfig {
+  const derivativeType = normalizeDerivative(derivative);
+  const behavior = LIGHTING_BEHAVIOR[intensity];
+  const detected = analyzeGeminiLighting(lightingConditions);
+
+  // 🛡️ CATEGORY ROUTING: Non-human categories get specialized lighting, NOT portrait lighting
+  const isHuman = isHumanCategory(category || '');
+  const setup = isHuman
+    ? DERIVATIVE_LIGHTING[derivativeType]
+    : getNonHumanLightingSetup(category || '');
+
+  let finalDirective = '';
+
+  switch (behavior) {
+    case 'PRESERVE':
+      // Subtle: Keep existing light direction, only clean/polish
+      finalDirective = `
+🔦 LIGHTING BEHAVIOR: PRESERVE (Subtle Mode)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📍 DETECTED LIGHT: ${detected.inferredDirection}
+   Quality: ${detected.quality}
+   Confidence: ${detected.confidence}
+
+⚠️ STRICT RULE: Do NOT change light direction.
+${detected.preserveDirective}
+
+✅ ALLOWED:
+- Clean sensor noise
+- Subtle shadow fill (keep direction)
+- Minor color temperature polish
+- Micro-contrast enhancement
+
+❌ FORBIDDEN:
+- Moving key light position
+- Adding dramatic shadows
+- Changing light temperature dramatically
+- Adding rim light if none exists
+`;
+      break;
+
+    case 'ENHANCE':
+      // Balanced: Keep key light direction, but stylize (add rim, fill, grade)
+      finalDirective = `
+🔦 LIGHTING BEHAVIOR: ENHANCE (Balanced Mode)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📍 DETECTED LIGHT: ${detected.inferredDirection}
+   Quality: ${detected.quality}
+
+🎯 TARGET STYLE: ${setup.name}
+${setup.directive}
+
+⚠️ RULE: KEEP existing key light direction, but ENHANCE with:
+- Add rim light for separation (if derivative requires)
+- Fill shadows to taste (ratio per derivative style)
+- Color grade toward derivative palette
+
+✅ ALLOWED:
+- Adding fill light (respect derivative ratio)
+- Adding rim/hair light
+- Color grading (teal/orange, warm/cool per palette)
+- Shadow sculpting (soften or deepen)
+
+❌ FORBIDDEN:
+- Moving KEY light to opposite side
+- Completely flattening or dramatizing beyond derivative style
+`;
+      break;
+
+    case 'RELIGHT':
+      // Intense: Full creative freedom - can change entire lighting setup
+      finalDirective = `
+🔦 LIGHTING BEHAVIOR: RELIGHT (Intense Mode)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎬 FULL CREATIVE LICENSE TO RELIGHT
+
+📍 ORIGINAL LIGHT: ${detected.inferredDirection} (may be overridden)
+
+🎯 TARGET SETUP: ${setup.name}
+${setup.directive}
+
+✅ FULL AUTHORIZATION:
+- Change key light direction entirely
+- Match new background lighting (if background replaced)
+- Apply dramatic or subtle lighting per derivative
+- Full color temperature control
+
+⚡ PHYSICS RULE (MANDATORY):
+If you change SOURCE zone (background), you MUST relight subject to match.
+- New sunset background → Subject must have warm low-angle light
+- New office background → Subject must have neutral overhead/frontal light
+- MISMATCH = COLLAGE = FAILURE
+
+🔄 SYNC DIRECTIVE:
+Key Light direction MUST match:
+1. SOURCE zone (background) light direction
+2. REFLECTIVE zone (eye catchlights)
+3. TRANSMISSIVE zone (rim light on hair)
+`;
+      break;
+  }
+
+  return {
+    derivative: derivativeType,
+    intensity,
+    behavior,
+    setup,
+    detectedLighting: detected,
+    finalDirective
+  };
+}
+
+/**
+ * Build lighting directive string for prompt injection
+ */
+export function buildLightingDirective(config: CreativeLightingConfig): string {
+  return config.finalDirective;
+}
+
+/**
+ * Quick helper: Get lighting directive for a derivative + intensity + Gemini data + category
+ */
+export function getCreativeLightingDirective(
+  derivative: string,
+  intensity: IntensityMode,
+  lightingConditions?: GeminiLightingCondition,
+  category?: string
+): string {
+  const config = getCreativeLightingInstructions(derivative, intensity, lightingConditions, category);
+  return buildLightingDirective(config);
+}

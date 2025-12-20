@@ -237,9 +237,12 @@ export function generateFramingPrompt(params: FramingPromptParams): string {
   if (category === 'Selfie/Portrait' || category === 'Couple/Group') {
     if (framingType === 'full-body') {
       // 🛡️ GROUP POSE SAFETY: NEVER change poses in groups (risk of fused limbs/extra arms)
-      const poseInstruction = isGroupCategory
-        ? 'STRICTLY PRESERVED - PRESERVE original relative positions EXACTLY. Do NOT change interaction poses or body positions to prevent anatomical errors (fused limbs, extra arms). Only lighting/color/atmosphere changes allowed.'
-        : (intensityMode === 'intense' ? 'VERY DIFFERENT - dynamic, confident, magazine-worthy pose with dramatic viewing angle changes' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT - optimized natural pose with subtle angle refinements' : 'STRICTLY PRESERVED - NO pose or angle changes allowed, maintain exact original position');
+      // 🛡️ v6.9.4 FIX: poseInstruction GATED by renderMode - Faithful = ALWAYS LOCKED
+      const poseInstruction = renderMode === 'faithful'
+        ? 'POSE: STRICTLY LOCKED. COMPOSITION: PRESERVED.'
+        : (isGroupCategory
+          ? 'STRICTLY PRESERVED - PRESERVE original relative positions EXACTLY. Do NOT change interaction poses or body positions to prevent anatomical errors (fused limbs, extra arms). Only lighting/color/atmosphere changes allowed.'
+          : (intensityMode === 'intense' ? 'VERY DIFFERENT - dynamic, confident, magazine-worthy pose with dramatic viewing angle changes' : intensityMode === 'balanced' ? 'MODERATELY DIFFERENT - optimized natural pose with subtle angle refinements' : 'STRICTLY PRESERVED - NO pose or angle changes allowed, maintain exact original position'));
 
       enrichedPrompt += `\n\n🎯 PORTRAIT FULL BODY SPECIFICS:
 - Maintain facial features and identity recognition
