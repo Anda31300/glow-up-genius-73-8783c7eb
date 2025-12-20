@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.9.5 - CREATIVE ENGINE v1.0 (4-Phase System)
+**Version**: Golden Master v7.0.0 - CREATIVE ENGINE v2.0 (3-Motor Architecture)
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -87,7 +87,10 @@ Avant TOUTE modification touchant Creative OU Faithful:
 | **COLOR PALETTES** | Sous section v6.9.3 dans CREATIVE MODE | `derivativeColorPalettes.ts` (Dynamic Color Harmony) |
 | **ZONE SYSTEM** | `#### 1. ZONE-BASED COLORIMETRY` (~ ligne 163) | `promptGenerator.ts` (zone signatures V1-V4) |
 | **SEMANTIC LIGHTING** | `#### 2. SEMANTIC RELIGHTING` (~ ligne 203) | `promptGenerator.ts` (lighting matrices) |
-| **CREATIVE ENGINE** | Sous section v6.9.5 | `creativeZoneSystem.ts`, `promptGenerator.ts` (buildCreativeEngine) |
+| **CREATIVE ENGINE v2.0** | Sous section v7.0.0 | `promptGenerator.ts` (3-Motor Architecture) |
+| **MOTOR SUBTLE** | Sous section v7.0.0 | `promptGenerator.ts` (buildCreativeMotorSubtle) |
+| **MOTOR BALANCED** | Sous section v7.0.0 | `promptGenerator.ts` (buildCreativeMotorBalanced) |
+| **MOTOR INTENSE** | Sous section v7.0.0 | `promptGenerator.ts` (buildCreativeMotorIntense) |
 | **CREATIVE ZONES** | Sous section v6.9.5 Phase 3 | `creativeZoneSystem.ts` (SOURCE/RECEIVER/REFLECTIVE/TRANSMISSIVE) |
 | **CREATIVE LIGHTING** | Sous section v6.9.5 Phase 4 | `creativeZoneSystem.ts` (Semantic Lighting Engine) |
 
@@ -534,6 +537,93 @@ Ajoutées dans v6.9.5 pour renforcer la préservation d'identité:
 [CreativeEngine] 📊 Scope: Conservative Transform, Lighting: well_lit
 [Variant 0] 🎨 CREATIVE ENGINE v1.0: Full 4-phase stack
 [Variant 0] 📊 Derivative: linkedin | Intensity: balanced | Lighting: well_lit
+```
+
+---
+
+### v7.0.0 - CREATIVE ENGINE v2.0 (3-Motor Architecture)
+
+**PROBLÈME RÉSOLU**: Le Creative Engine v1.0 était monolithique - mêmes directives pour toutes les intensités.
+
+**SOLUTION**: Architecture 3-Moteurs où chaque intensité a son propre moteur spécialisé.
+
+#### ARCHITECTURE 3-MOTEURS
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        buildCreativeEngine()                             │
+│                      promptGenerator.ts (ROUTER)                         │
+├─────────────────────────────────────────────────────────────────────────┤
+│  switch(intensity) {                                                     │
+│    case 'subtle':   → buildCreativeMotorSubtle()   "The Glow Up"        │
+│    case 'balanced': → buildCreativeMotorBalanced() "The Editorial"      │
+│    case 'intense':  → buildCreativeMotorIntense()  "The Director"       │
+│  }                                                                       │
+├─────────────────────────────────────────────────────────────────────────┤
+│  Each motor calls: Scope + Lighting + Zones + Palette modules            │
+│  + adds its own intensity-specific directives                            │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+#### MOTOR 1: SUBTLE - "The Glow Up" (0.55 Strength)
+
+| Directive | Description |
+|-----------|-------------|
+| SKIN (Frequency Separation) | Smooth LOW-FREQ, preserve HIGH-FREQ (pores intact) |
+| LIGHT (Micro Dodge & Burn) | Subtle catchlight, gentle highlight boost |
+| LOCKS | BACKGROUND_LOCK, OUTFIT_LOCK, POSE_LOCK, EXPRESSION_LOCK |
+| RESULT | "A better lit, better captured version of the SAME moment" |
+
+#### MOTOR 2: BALANCED - "The Editorial" (0.65 Strength)
+
+| Directive | Description |
+|-----------|-------------|
+| STYLE (Texture Upscaling) | Basic cotton → Premium weave appearance |
+| POSTURE (Structural Correction) | Straighten spine, relax shoulders, elongate neck |
+| DEPTH (85mm f/1.8 Optical) | Natural bokeh, subject isolation |
+| IDENTITY (Anti-Sibling) | Preserve natural facial ASYMMETRY |
+| RESULT | "Magazine-worthy version that is UNMISTAKABLY the same person" |
+
+#### MOTOR 3: INTENSE - "The Director" (0.85 Strength)
+
+| Directive | Description |
+|-----------|-------------|
+| INTEGRATION (Photometric Light Wrap) | Background light spills onto subject edges |
+| EYES (Catchlight Synchronization) | Update iris reflections to match new environment |
+| GENERATION (Anatomical Infilling) | Generate missing limbs/torso with perfect proportions |
+| HAIR (Transmissive Physics) | Light passes through hair edges - no hard cutout |
+| IDENTITY (Anti-Sibling) | Project ORIGINAL skin details onto new geometry |
+| PHYSICS (Material Rules) | Shadow stays shadow, correct reflections |
+| RESULT | "Cinematic transformation that could NOT be another person" |
+
+#### NON-HUMAN ROUTING (Intense Motor)
+
+Pour les catégories non-humaines (Food, Product), le moteur Intense applique:
+- MATERIAL_PHYSICS au lieu de BIOMETRIC (Glass, Metal, Fresnel)
+- COMMERCIAL_LIGHTING au lieu de Portrait lighting
+
+#### FICHIERS MODIFIÉS (v7.0.0)
+
+| Fichier | Lignes | Modification |
+|---------|--------|--------------|
+| `_shared/promptGenerator.ts` | 703-997 | **NOUVEAU** - 3 Motor functions + MotorOutput interface |
+| `_shared/promptGenerator.ts` | 1032-1092 | buildCreativeEngine refactorisé en ROUTER |
+| `enhance-image/index.ts` | 827-842 | renderingModeModifiers['creative'] simplifié |
+| `enhance-image/index.ts` | 1242-1249 | Comments mis à jour pour v2.0 |
+| `enhance-image/index.ts` | 1267, 1338 | Logs mis à jour pour v2.0 |
+
+#### LEGACY PURGE (v7.0.0)
+
+Blocs supprimés/simplifiés:
+- `renderingModeModifiers['creative']`: 45 lignes → 15 lignes (motor handles details)
+- Les directives détaillées sont maintenant dans les motors, pas hardcodées
+
+#### LOGS DE DIAGNOSTIC (v7.0.0)
+
+```
+[CreativeEngine] 🚀 MOTOR: "The Editorial" (balanced) for variant 0
+[CreativeEngine] 🎯 Target Strength: 0.65 | Derivative: linkedin | Lighting: well_lit
+[Variant 0] 🎨 CREATIVE ENGINE v2.0: 3-Motor Architecture
 ```
 
 ---

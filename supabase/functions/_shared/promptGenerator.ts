@@ -701,13 +701,308 @@ ${locks.join('\n')}
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 🎨 CREATIVE ENGINE v1.0 - UNIFIED WRAPPER
+// 🎨 CREATIVE ENGINE v2.0 - 3-MOTOR ARCHITECTURE
 // ═══════════════════════════════════════════════════════════════════════════
-// Orchestrates all Creative mode subsystems:
-// - Phase 1: Scope (permissions/locks)
-// - Phase 2: Color Palette (derivative colors)
-// - Phase 3: Zone System (physics)
-// - Phase 4: Semantic Lighting (direction/quality)
+// Each motor produces specialized directives for its intensity level:
+// - MOTOR 1: SUBTLE   → "The Glow Up"    (Strength: 0.55)
+// - MOTOR 2: BALANCED → "The Editorial"  (Strength: 0.65)
+// - MOTOR 3: INTENSE  → "The Director"   (Strength: 0.85)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 🚀 MOTOR 1: CREATIVE SUBTLE - "The Glow Up"
+ * Target Strength: 0.55
+ * Philosophy: Enhance without transforming. The best version of the original.
+ *
+ * Modules: Scope (Modulated) + Zones (Mode ENHANCE)
+ */
+function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
+  const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
+
+  // Get base modules with SUBTLE settings
+  const creativeScope = getModulatedCreativeScope(variantIndex, 'subtle', category, framingType);
+  const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
+
+  // Scope locks for zones
+  const scopeLocks: ScopeLocks = {
+    allowClothingTransform: creativeScope.allowClothingTransform,
+    allowExpressionOptimize: creativeScope.allowExpressionOptimize,
+    allowPoseAdjustment: creativeScope.allowPoseAdjustment,
+    allowBackgroundReplace: true
+  };
+
+  // Lighting in ENHANCE mode (gentle optimization)
+  const lightingDirective = getCreativeLightingDirective(derivative, 'subtle', lightingConditions, category);
+
+  // Zones in ENHANCE mode
+  const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks);
+
+  // Color palette
+  const skinToneBucket = normalizeSkinToneBucket(skinTone);
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
+  const colorDirective = buildColorPaletteDirective(colorPalette);
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Glow Up"
+  // ═══════════════════════════════════════════════════════════════════════
+  const motorDirective = `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE SUBTLE: "THE GLOW UP" (0.55 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+📸 SKIN ENHANCEMENT (Frequency Separation):
+• Smooth LOW-FREQUENCY layer (reduce uneven tones, redness, minor blemishes)
+• PRESERVE HIGH-FREQUENCY layer (pores, texture, character marks intact)
+• Result: Professional skin without plastic/airbrushed look
+
+💡 LIGHT OPTIMIZATION (Micro Dodge & Burn):
+• Subtle catch light enhancement in eyes
+• Gentle highlight boost on facial planes
+• Soft shadow fill for depth without flattening
+
+🔒 MANDATORY LOCKS:
+• BACKGROUND_LOCK: Enhance quality only, NO replacement
+• OUTFIT_LOCK: Improve fabric rendering, preserve design exactly
+• POSE_LOCK: Identical body position, angle, and composition
+• EXPRESSION_LOCK: Same emotion, subtle refinement only
+
+🎯 RESULT IDENTITY: "A better lit, better captured version of the SAME moment"
+═══════════════════════════════════════════════════════════════════════════
+`;
+
+  return {
+    scopeDirective,
+    lightingDirective,
+    zoneDirective,
+    colorDirective,
+    motorDirective,
+    motorName: 'The Glow Up',
+    targetStrength: 0.55
+  };
+}
+
+/**
+ * 🚀 MOTOR 2: CREATIVE BALANCED - "The Editorial"
+ * Target Strength: 0.65
+ * Philosophy: Professional polish with controlled transformation.
+ *
+ * Modules: Palette (Phase 2) + Zones (Mode TRANSFORM)
+ */
+function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
+  const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
+
+  // Get base modules with BALANCED settings
+  const creativeScope = getModulatedCreativeScope(variantIndex, 'balanced', category, framingType);
+  const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
+
+  const scopeLocks: ScopeLocks = {
+    allowClothingTransform: creativeScope.allowClothingTransform,
+    allowExpressionOptimize: creativeScope.allowExpressionOptimize,
+    allowPoseAdjustment: creativeScope.allowPoseAdjustment,
+    allowBackgroundReplace: true
+  };
+
+  // Lighting in TRANSFORM mode
+  const lightingDirective = getCreativeLightingDirective(derivative, 'balanced', lightingConditions, category);
+
+  // Zones in TRANSFORM mode
+  const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks);
+
+  // Color palette with derivative harmonies
+  const skinToneBucket = normalizeSkinToneBucket(skinTone);
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
+  const colorDirective = buildColorPaletteDirective(colorPalette);
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Editorial"
+  // ═══════════════════════════════════════════════════════════════════════
+  const motorDirective = `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE BALANCED: "THE EDITORIAL" (0.65 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+👔 STYLE ENHANCEMENT (Texture Upscaling):
+• Fabric DENSITY: Basic cotton → Premium weave appearance
+• Material QUALITY: Fast fashion → High-end brand feel
+• Color RICHNESS: Deeper, more saturated fabric tones
+
+🧍 POSTURE CORRECTION (Structural):
+• SPINE: Straighten slumped posture to confident stance
+• SHOULDERS: Relax tension, slight pullback for open body language
+• NECK: Gentle elongation for elegant proportion
+• CHIN: Subtle forward tilt to reduce double chin appearance
+
+📷 DEPTH SIMULATION (85mm f/1.8 Optical):
+• Natural background BOKEH (circular, not computational blur)
+• Subject ISOLATION from environment
+• Preserved foreground/background relationship
+• Edge transitions: Smooth falloff, no harsh cutouts
+
+🛡️ IDENTITY SAFEGUARDS (Anti-Sibling Rules):
+• PRESERVE natural facial ASYMMETRY - Perfect symmetry = FAKE identity
+• Left eye slightly higher than right? KEEP IT.
+• Mouth tilts slightly? KEEP IT.
+• These asymmetries ARE the identity.
+
+🎯 RESULT IDENTITY: "Magazine-worthy version that is UNMISTAKABLY the same person"
+═══════════════════════════════════════════════════════════════════════════
+`;
+
+  return {
+    scopeDirective,
+    lightingDirective,
+    zoneDirective,
+    colorDirective,
+    motorDirective,
+    motorName: 'The Editorial',
+    targetStrength: 0.65
+  };
+}
+
+/**
+ * 🚀 MOTOR 3: CREATIVE INTENSE - "The Director"
+ * Target Strength: 0.85
+ * Philosophy: Full creative transformation with physics integrity.
+ *
+ * Modules: Zones (Mode REPLACE) + Lighting (Phase 4)
+ */
+function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
+  const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
+
+  // Get base modules with INTENSE settings
+  const creativeScope = getModulatedCreativeScope(variantIndex, 'intense', category, framingType);
+  const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
+
+  const scopeLocks: ScopeLocks = {
+    allowClothingTransform: creativeScope.allowClothingTransform,
+    allowExpressionOptimize: creativeScope.allowExpressionOptimize,
+    allowPoseAdjustment: creativeScope.allowPoseAdjustment,
+    allowBackgroundReplace: true
+  };
+
+  // Lighting in REPLACE/RELIGHT mode
+  const lightingDirective = getCreativeLightingDirective(derivative, 'intense', lightingConditions, category);
+
+  // Zones in REPLACE mode (full creative freedom)
+  const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks);
+
+  // Color palette with bold harmonies
+  const skinToneBucket = normalizeSkinToneBucket(skinTone);
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
+  const colorDirective = buildColorPaletteDirective(colorPalette);
+
+  // Detect if this is a human category for appropriate directives
+  const isHumanCategory = ['selfie/portrait', 'portrait', 'couple/group', 'group', 'professional headshot']
+    .some(h => category.toLowerCase().includes(h.toLowerCase()));
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Director"
+  // ═══════════════════════════════════════════════════════════════════════
+  const motorDirective = isHumanCategory ? `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE INTENSE: "THE DIRECTOR" (0.85 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+🌅 SCENE INTEGRATION (Photometric Light Wrap):
+• Background light SPILLS onto subject edges
+• Match color temperature: Cold BG → Cool rim light on hair/shoulders
+• Warm sunset BG → Golden edge highlights
+• Unified light direction across all elements (NO collage effect)
+
+👁️ EYE COHERENCE (Catchlight Synchronization):
+• Update iris REFLECTIONS to match new environment
+• New window light? → Window-shaped catchlight
+• Outdoor scene? → Sky reflection in eyes
+• Catchlights MUST match the scene lighting direction
+
+🧬 ANATOMICAL INTEGRITY (If framing expands):
+• Face → Upper-body: Generate shoulders/arms with CORRECT proportions
+• Upper-body → Full-body: Generate torso/legs anatomically perfect
+• Use SAME skin tone, texture quality across all generated areas
+• NO proportion distortion (alien limbs, impossible joints)
+
+💇 HAIR PHYSICS (Transmissive Light):
+• Light passes THROUGH hair edges (rim light effect)
+• NO hard cutout silhouette
+• Subsurface scattering on thin hair strands
+• Natural edge blending with background
+
+🛡️ IDENTITY SAFEGUARDS (Anti-Sibling Rules):
+• PRESERVE natural facial ASYMMETRY throughout transformation
+• Project ORIGINAL skin texture details onto any new geometry
+• Do NOT generate synthetic/airbrushed skin
+• Synthetic skin = Sibling effect = IDENTITY FAILURE
+
+⚡ PHYSICS INTEGRITY (Material Rules):
+• SHADOW stays SHADOW (respect luminance hierarchy)
+• Specular highlights match new light source position
+• Metal reflects new environment correctly
+• Glass/eyes show appropriate refraction
+
+🎯 RESULT IDENTITY: "Cinematic transformation that could NOT be another person"
+═══════════════════════════════════════════════════════════════════════════
+` : `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE INTENSE: "THE DIRECTOR" - NON-HUMAN (0.85 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+🌅 SCENE INTEGRATION (Photometric Light Wrap):
+• Background light SPILLS onto product/food edges
+• Unified color temperature across all elements
+• NO floating object effect (natural environmental integration)
+
+📦 MATERIAL PHYSICS (Replace Biometric Rules):
+• GLASS: Correct Fresnel reflections based on viewing angle
+• METAL: Environment mapping for accurate reflections
+• FABRIC: Proper light absorption and subsurface behavior
+• FOOD: Appetizing highlight placement, steam/moisture physics
+
+💡 COMMERCIAL LIGHTING:
+• Hero light positioned for maximum product appeal
+• Fill light to show detail without flattening
+• Rim/separation light from background
+• Shadows that ground the subject
+
+⚡ PHYSICS INTEGRITY:
+• SHADOW stays SHADOW (respect luminance values)
+• Reflections match new environment
+• Transparency/translucency physically accurate
+
+🎯 RESULT IDENTITY: "Commercial-grade product photography"
+═══════════════════════════════════════════════════════════════════════════
+`;
+
+  return {
+    scopeDirective,
+    lightingDirective,
+    zoneDirective,
+    colorDirective,
+    motorDirective,
+    motorName: 'The Director',
+    targetStrength: 0.85
+  };
+}
+
+/**
+ * Motor output structure
+ */
+interface MotorOutput {
+  scopeDirective: string;
+  lightingDirective: string;
+  zoneDirective: string;
+  colorDirective: string;
+  motorDirective: string;  // The intensity-specific instructions
+  motorName: string;
+  targetStrength: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎨 CREATIVE ENGINE v2.0 - ROUTER/ORCHESTRATOR
+// ═══════════════════════════════════════════════════════════════════════════
+// Routes to the appropriate Motor based on intensity:
+// - subtle   → buildCreativeMotorSubtle()
+// - balanced → buildCreativeMotorBalanced()
+// - intense  → buildCreativeMotorIntense()
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
@@ -735,93 +1030,63 @@ export interface CreativeEngineParams {
 }
 
 /**
- * 🎬 BUILD CREATIVE ENGINE - Master Orchestrator
+ * 🎬 BUILD CREATIVE ENGINE v2.0 - ROUTER/ORCHESTRATOR
  *
- * Stacks the 4 phases in order of priority for Nano Banana:
- * 1. SCOPE (Phase 1) - Permissions/Locks
- * 2. LIGHTING (Phase 4) - Direction/Quality
- * 3. ZONES (Phase 3) - Physics (SOURCE/RECEIVER/REFLECTIVE/TRANSMISSIVE)
- * 4. PALETTE (Phase 2) - Color harmony
+ * Routes to the appropriate Motor based on intensity:
+ * - subtle   → buildCreativeMotorSubtle()   "The Glow Up"
+ * - balanced → buildCreativeMotorBalanced() "The Editorial"
+ * - intense  → buildCreativeMotorIntense()  "The Director"
+ *
+ * Each motor calls the same base modules (Scope, Lighting, Zones, Palette)
+ * but adds intensity-specific directives and safety rules.
  *
  * @param params - All required parameters from enhance-image
  * @returns CreativeEngineOutput with individual directives and combined fullDirective
  */
 export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngineOutput {
-  const {
-    variantIndex,
-    intensity,
-    category,
-    derivative,
-    framingType,
-    lightingConditions,
-    skinTone
-  } = params;
+  const { variantIndex, intensity, derivative, lightingConditions } = params;
 
   // ═══════════════════════════════════════════════════════════════════
-  // PHASE 1: SCOPE (Permissions/Locks)
+  // 🚀 MOTOR ROUTING - Select the appropriate engine based on intensity
   // ═══════════════════════════════════════════════════════════════════
-  const creativeScope = getModulatedCreativeScope(
-    variantIndex,
-    intensity,
-    category,
-    framingType
-  );
+  let motorOutput: MotorOutput;
 
-  const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
-
-  // Extract scope locks for downstream phases
-  const scopeLocks: ScopeLocks = {
-    allowClothingTransform: creativeScope.allowClothingTransform,
-    allowExpressionOptimize: creativeScope.allowExpressionOptimize,
-    allowPoseAdjustment: creativeScope.allowPoseAdjustment,
-    allowBackgroundReplace: true // Background always allowed in Creative
-  };
-
-  // ═══════════════════════════════════════════════════════════════════
-  // PHASE 4: LIGHTING (Direction/Quality) - Before zones for hierarchy
-  // Category routing: Human → Portrait lighting, Non-human → Specialized lighting
-  // ═══════════════════════════════════════════════════════════════════
-  const lightingDirective = getCreativeLightingDirective(
-    derivative,
-    intensity,
-    lightingConditions,
-    category  // 🛡️ Category routing: No Rembrandt on Pizza!
-  );
+  switch (intensity) {
+    case 'subtle':
+      motorOutput = buildCreativeMotorSubtle(params);
+      break;
+    case 'balanced':
+      motorOutput = buildCreativeMotorBalanced(params);
+      break;
+    case 'intense':
+      motorOutput = buildCreativeMotorIntense(params);
+      break;
+    default:
+      // Fallback to balanced if unknown intensity
+      console.warn(`[CreativeEngine] ⚠️ Unknown intensity "${intensity}", falling back to balanced`);
+      motorOutput = buildCreativeMotorBalanced(params);
+  }
 
   // ═══════════════════════════════════════════════════════════════════
-  // PHASE 3: ZONES (Physics - SOURCE/RECEIVER/REFLECTIVE/TRANSMISSIVE)
-  // ═══════════════════════════════════════════════════════════════════
-  const zoneDirective = getCreativeZoneDirective(
-    derivative,
-    intensity,
-    scopeLocks
-  );
-
-  // ═══════════════════════════════════════════════════════════════════
-  // PHASE 2: PALETTE (Color harmony based on derivative + skin tone)
-  // ═══════════════════════════════════════════════════════════════════
-  const skinToneBucket = normalizeSkinToneBucket(skinTone);
-  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, intensity);
-  const colorDirective = buildColorPaletteDirective(colorPalette);
-
-  // ═══════════════════════════════════════════════════════════════════
-  // ASSEMBLE FINAL DIRECTIVE (Order matters for AI comprehension)
+  // ASSEMBLE FINAL DIRECTIVE (Order: Motor > Scope > Lighting > Zones > Color)
+  // Motor directive comes FIRST as it sets the philosophy
   // ═══════════════════════════════════════════════════════════════════
   const fullDirective = `
-${scopeDirective}
-${lightingDirective}
-${zoneDirective}
-${colorDirective}
+${motorOutput.motorDirective}
+${motorOutput.scopeDirective}
+${motorOutput.lightingDirective}
+${motorOutput.zoneDirective}
+${motorOutput.colorDirective}
 `;
 
-  console.log(`[CreativeEngine] 🎨 Built engine for variant ${variantIndex}: ${derivative} @ ${intensity}`);
-  console.log(`[CreativeEngine] 📊 Scope: ${creativeScope.scopeName}, Lighting: ${lightingConditions || 'default'}`);
+  console.log(`[CreativeEngine] 🚀 MOTOR: "${motorOutput.motorName}" (${intensity}) for variant ${variantIndex}`);
+  console.log(`[CreativeEngine] 🎯 Target Strength: ${motorOutput.targetStrength} | Derivative: ${derivative || 'default'} | Lighting: ${lightingConditions || 'default'}`);
 
   return {
-    scopeDirective,
-    lightingDirective,
-    zoneDirective,
-    colorDirective,
+    scopeDirective: motorOutput.scopeDirective,
+    lightingDirective: motorOutput.lightingDirective,
+    zoneDirective: motorOutput.zoneDirective,
+    colorDirective: motorOutput.colorDirective,
     fullDirective
   };
 }

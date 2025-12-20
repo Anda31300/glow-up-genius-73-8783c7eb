@@ -824,51 +824,22 @@ PHILOSOPHY: "THE BEST VERSION OF THIS SHOT" - Faithful to the SUBJECT, not to ba
 
 MANTRA: "LOCK the identity. OPTIMIZE the physics. Deliver WOW."`,
 
-                'creative': `🎨 RENDERING STYLE (CREATIVE MODE):
+                'creative': `🎨 CREATIVE MODE ACTIVE (v2.0 - Motor-Driven)
+═══════════════════════════════════════════════════════════════════════════
+See MOTOR DIRECTIVE above for intensity-specific instructions.
+All detailed creative directives are provided by the Creative Engine.
 
-🎯 PRIMARY OBJECTIVE: Create visually stunning, professional-grade transformation
-
-✅ CORE CREATIVE PRINCIPLES:
-- BOLD transformations encouraged - aim for professional magazine quality
-- Artistic reinterpretation allowed (keep subject recognizable)
-- Push aesthetic boundaries for maximum visual impact
-- Studio-quality lighting, vibrant colors, dramatic enhancements
-- Professional-grade retouching and composition improvements
-- Changes should be OBVIOUS and IMPRESSIVE (+35-50% impact)
-
-🎨 COMPOSITION & GENERATION PERMISSIONS (CRITICAL):
-When framing constraints require MORE than what exists in the image:
-  ✅ You have FULL PERMISSION to IMAGINE and GENERATE missing elements
-  ✅ Create realistic, professional-quality body parts, scene elements, or objects
-  ✅ Maintain subject identity, anatomical correctness, and natural proportions
-  ✅ Result MUST look natural and professionally integrated, NOT artificially added
-
-Examples of AUTHORIZED creative generation:
-  • "Full Body" but only upper body visible → GENERATE lower body naturally with realistic anatomy
-  • "Face" close-up but face is small → ZOOM IN creatively and enhance facial features professionally
-  • "Full Scene" but cropped → EXPAND scene creatively with appropriate contextual background
-  • Missing body parts → IMAGINE continuation with perfect proportions and natural pose
-
-Think like: Professional photographer + skilled retoucher + AI artist with complete creative toolset
-
-❌ FORBIDDEN (lazy, not creative):
-- Dark filters, crushed blacks, over-darkening mid-tones${skinToneNote}
-- Instagram-style filters, generic vintage effects
+❌ UNIVERSAL FORBIDDEN (all intensities):
+- Instagram/VSCO/TikTok filters${skinToneNote}
+- Artificial skin smoothing beyond pore preservation
+- Over-darkening mid-tones, crushed blacks
 - Muddy or murky color palettes
 
-✅ ENCOURAGED (professional):
-- Bright vibrant improvements, golden hour lighting, studio lighting
-- Magazine-quality enhancements, editorial-style transformations
-- Professional anatomical generation when needed
-
-📊 PRIORITY WEIGHTS:
-- Aesthetic Appeal: 45% (Most important)
-- Technical Quality: 30% (Professional execution)
-- Theme Relevance: 15% (Contextual coherence)
-- Identity Preservation: 10% (Keep recognizable)
-
-🎬 CREATIVE MODE MANTRA:
-"Elevate. Transform. Impress. Make it magazine-worthy. Generate what's missing professionally."`
+✅ UNIVERSAL REQUIRED (all intensities):
+- Professional photographic quality
+- Natural lighting physics
+- Anatomically correct generation (if expanding frame)
+═══════════════════════════════════════════════════════════════════════════`
               };
 
               // 🚨 FIX: Ensure renderMode has a valid value to prevent "undefined" in prompt
@@ -1269,12 +1240,12 @@ Think: Color calibration target, passport photo accuracy.
                   console.log(`[Variant ${variantIndex}] ✅ Applied: LOCKS + zoneSystemPrefix + coherentPrompt + signatureBlend`);
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎨 CREATIVE ENGINE v1.0 - Unified 4-Phase System
+                  // 🎨 CREATIVE ENGINE v2.0 - 3-Motor Architecture
                   // ═══════════════════════════════════════════════════════════════════
-                  // Phase 1: SCOPE (permissions/locks per variant C1-C4)
-                  // Phase 2: PALETTE (color harmony per derivative)
-                  // Phase 3: ZONES (physics - SOURCE/RECEIVER/REFLECTIVE/TRANSMISSIVE)
-                  // Phase 4: LIGHTING (direction/quality - Preserve/Enhance/Relight)
+                  // MOTOR 1: SUBTLE   → "The Glow Up"    (0.55 Strength)
+                  // MOTOR 2: BALANCED → "The Editorial"  (0.65 Strength)
+                  // MOTOR 3: INTENSE  → "The Director"   (0.85 Strength)
+                  // Each motor calls: Scope + Lighting + Zones + Palette modules
                   // ═══════════════════════════════════════════════════════════════════
 
                   const derivative = derivatives?.[0] || '';
@@ -1293,7 +1264,7 @@ Think: Color calibration target, passport photo accuracy.
                   // Build prompt: FULL ENGINE DIRECTIVE + coherentPrompt + safety
                   variantPrompt = `${creativeEngine.fullDirective}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
 
-                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE ENGINE v1.0: Full 4-phase stack`);
+                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE ENGINE v2.0: 3-Motor Architecture`);
                   console.log(`[Variant ${variantIndex}] 📊 Derivative: ${derivative || 'default'} | Intensity: ${currentMode} | Lighting: ${analysisData?.lighting_conditions || 'default'}`);
                 }
 
@@ -1364,7 +1335,7 @@ Think: Color calibration target, passport photo accuracy.
                   });
 
                   variantPrompt = `${fallbackCreativeEngine.fullDirective}\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE ENGINE v1.0: Full 4-phase stack`);
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE ENGINE v2.0: 3-Motor Architecture`);
                 }
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
