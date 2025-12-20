@@ -954,6 +954,11 @@ RESULT MUST: Show the same skin tone as the original image, with improved lighti
               const currentModeForFraming = enhancementMode || 'balanced';
               const currentRenderModeForFraming = renderMode === 'creative' ? 'creative' : 'faithful';
 
+              // 🛡️ v6.9.5 FIX: Define currentMode/currentRenderMode EARLY for Creative Engine usage
+              // These are used by buildCreativeEngine() calls before the later Phase 4 section
+              const currentMode = enhancementMode || 'balanced';
+              const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
+
               if (subCategory) {
                 try {
                   const framingConstraint = getFramingConstraint(subCategory);
@@ -1416,8 +1421,7 @@ Think: Color calibration target, passport photo accuracy.
               console.log(`[Variant ${variantIndex}] 🔄 Using image context extracted earlier:`, imageContext);
 
               let contextualEnrichment = '';
-              const currentMode = enhancementMode || 'balanced';
-              const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
+              // 🛡️ v6.9.5: currentMode/currentRenderMode now defined earlier (line ~959) for Creative Engine
 
               // isPortraitCategory is already defined at function level (line 138-141)
 
