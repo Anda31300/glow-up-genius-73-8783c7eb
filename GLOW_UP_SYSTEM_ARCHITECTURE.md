@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.9.2 - IRIS CATCHLIGHT SYNCHRONIZATION
+**Version**: Golden Master v6.9.3 - DERIVATIVE COLOR PALETTES
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -84,6 +84,7 @@ Avant TOUTE modification touchant Creative OU Faithful:
 | **FAITHFUL** | `#### FAITHFUL MODE = SIGNATURE BLEND` (~ ligne 232) | `promptGenerator.ts` (getSignatureBlend, Zone System) |
 | **CREATIVE** | `#### CREATIVE MODE = MODULATED TRANSFORM SCOPES` (~ ligne 245) | `promptGenerator.ts` (Creative scopes, directives) |
 | **IRIS/YEUX** | Sous section v6.9.2 dans CREATIVE MODE | `promptGenerator.ts` (irisCatchlightDirective) |
+| **COLOR PALETTES** | Sous section v6.9.3 dans CREATIVE MODE | `derivativeColorPalettes.ts` (Dynamic Color Harmony) |
 | **ZONE SYSTEM** | `#### 1. ZONE-BASED COLORIMETRY` (~ ligne 163) | `promptGenerator.ts` (zone signatures V1-V4) |
 | **SEMANTIC LIGHTING** | `#### 2. SEMANTIC RELIGHTING` (~ ligne 203) | `promptGenerator.ts` (lighting matrices) |
 
@@ -327,6 +328,52 @@ Les scopes sont maintenant **calculés dynamiquement** selon 3 facteurs:
 - Nouvelle constante `CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE` (lignes 143-164)
 - Champ `irisCatchlightDirective` ajouté à `CreativeTransformScope` (ligne 83)
 - Injection dans `buildCreativeScopeDirective()` pour catégories humaines (ligne 666)
+
+---
+
+### v6.9.3 - DERIVATIVE COLOR PALETTES (Dynamic Color Harmony)
+
+**PROBLÈME RÉSOLU**: Les dérivés (LinkedIn, Dating, etc.) définissaient le sujet mais pas la palette. Les images étaient chromatiquement incohérentes avec le contexte.
+
+**SOLUTION**: Nouveau fichier `derivativeColorPalettes.ts` avec logique d'ADAPTATION CHROMATIQUE.
+
+**ARCHITECTURE**:
+```
+getColorPaletteDirective(derivative, category, skinTone, intensity)
+    │
+    ├── normalizeSkinToneBucket() → 'warm' | 'cool' | 'neutral'
+    │
+    ├── IF HUMAN (Color Theory):
+    │   └── LinkedIn + Warm Skin → Teal (Complementary)
+    │   └── LinkedIn + Cool Skin → Slate (Analogous)
+    │   └── Dating → Always warm, adapted tint
+    │
+    ├── IF NON-HUMAN (Commercial Psychology):
+    │   └── Food + Dating → Gourmet Warmth
+    │   └── Product + LinkedIn → Sleek Minimalist
+    │
+    └── buildColorPaletteDirective() → HEX prompt string
+```
+
+**SKIN TONE BUCKETS**:
+| Bucket | Keywords détectés |
+|--------|-------------------|
+| WARM | warm, golden, olive, yellow, brown, dark, tan, caramel, amber |
+| COOL | cool, pink, rosy, pale, fair, porcelain, ivory |
+| NEUTRAL | neutral, beige, medium, ou non détecté |
+
+**PALETTES PAR DÉRIVÉ (HUMAINS)**:
+| Dérivé | Warm Skin | Cool Skin | Neutral Skin |
+|--------|-----------|-----------|--------------|
+| LinkedIn | Teal #008080 (Comp.) | Slate #708090 (Ana.) | Navy #1E3A5F |
+| Dating | Sunset #DD6B20 | Soft Coral #FC8181 | Golden #D69E2E |
+| Vacation | Tropical Teal-Orange | Tropical Teal-Orange | Tropical Teal-Orange |
+
+**FICHIER CRÉÉ**: `_shared/derivativeColorPalettes.ts`
+- `normalizeSkinToneBucket()` - Normalise skin tone vers bucket
+- `getDerivativeColorPalette()` - Logique principale
+- `buildColorPaletteDirective()` - Génère le prompt HEX
+- `getColorPaletteDirective()` - One-shot function pour enhance-image
 
 ---
 
