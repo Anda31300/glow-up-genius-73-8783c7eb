@@ -2737,9 +2737,12 @@ export function buildCreativeZoneDirective(
   );
   const atmospherePrompt = buildAtmospherePrompt(atmosphere);
 
+  // 🔬 v7.10.2: Signature for DEBUG ONLY (not in prompt)
+  console.log(`[CreativeZone] 🎲 Atmosphere signature: ${atmosphere.combinationSignature}`);
+
   let directive = `
 ═══════════════════════════════════════════════════════════════════════════
-🎨 CREATIVE ZONE SYSTEM - ${palette.name.toUpperCase()} [${atmosphere.combinationSignature}]
+🎨 CREATIVE ZONE SYSTEM - ${palette.name.toUpperCase()}
 ═══════════════════════════════════════════════════════════════════════════
 
 ${INTENSITY_SEMANTICS[intensity]}
