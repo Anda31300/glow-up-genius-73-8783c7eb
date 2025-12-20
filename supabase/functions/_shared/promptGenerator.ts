@@ -1089,298 +1089,95 @@ export interface CreativeEngineParams {
  * @returns CreativeEngineOutput with individual directives and combined fullDirective
  */
 export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngineOutput {
-  const { variantIndex, intensity, derivative, lightingConditions } = params;
+  const { intensity, derivative, category, variantIndex } = params;
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 🚀 MOTOR ROUTING - Select the appropriate engine based on intensity
-  // ═══════════════════════════════════════════════════════════════════
-  let motorOutput: MotorOutput;
+  console.log(`[CreativeEngine] 🚀 Building Motor for: ${intensity.toUpperCase()} / ${derivative || 'default'}`);
 
-  switch (intensity) {
-    case 'subtle':
-      motorOutput = buildCreativeMotorSubtle(params);
-      break;
-    case 'balanced':
-      motorOutput = buildCreativeMotorBalanced(params);
-      break;
-    case 'intense':
-      motorOutput = buildCreativeMotorIntense(params);
-      break;
-    default:
-      // Fallback to balanced if unknown intensity
-      console.warn(`[CreativeEngine] ⚠️ Unknown intensity "${intensity}", falling back to balanced`);
-      motorOutput = buildCreativeMotorBalanced(params);
-  }
+  let fullDirective = "";
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 🔬 v7.1.0 AUDIT GAP FIXES - Special Category Routing
-  // ═══════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔴 v7.11.0 ROUTING EXCLUSIF (MUTUALLY EXCLUSIVE PATHS)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Si on rentre dans un bloc, on ne rentre PAS dans les autres.
+  // Cela garantit qu'on n'aura jamais "RELIGHT" (Intense) et "ENHANCE" (Balanced) ensemble.
+  // ═══════════════════════════════════════════════════════════════════════════
 
-  // 📸 GROUP ROUTING: Multi-Subject Consistency (Couple/Group/Famille)
-  let groupConsistencyDirective = '';
-  if (isGroupCategory(params.category)) {
-    const groupConfig = getGroupConsistencyDirective(params.category, intensity, 2);
-    groupConsistencyDirective = buildGroupConsistencyPrompt(groupConfig);
-    console.log(`[CreativeEngine] 👥 GROUP MODE: Multi-Subject Consistency activated for "${params.category}"`);
-  }
+  if (intensity === 'intense') {
+    // ═══════════════════════════════════════════════════════════════════════
+    // === MOTEUR 3: INTENSE (THE DIRECTOR) ===
+    // ═══════════════════════════════════════════════════════════════════════
+    const motor = buildCreativeMotorIntense(params);
+    fullDirective = `${motor.motorDirective}
+${motor.scopeDirective}
+${motor.lightingDirective}
+${motor.zoneDirective}
+${motor.colorDirective}`.trim();
 
-  // 💒 WEDDING ROUTING: Dress Lock Protection (Wedding derivatives)
-  let weddingSpecialDirective = '';
-  if (isWeddingDerivative(derivative)) {
-    const weddingConfig = getWeddingSpecialRules(derivative, intensity);
-    weddingSpecialDirective = buildWeddingSpecialPrompt(weddingConfig);
-    console.log(`[CreativeEngine] 💒 WEDDING MODE: Dress Lock activated for derivative "${derivative}"`);
-  }
-
-  // 🔧 NON-HUMAN ROUTING: Material Physics (Products/Food/Animals)
-  let materialPhysicsDirective = '';
-  const isHumanCategory =
-    params.category.toLowerCase().includes('selfie') ||
-    params.category.toLowerCase().includes('portrait') ||
-    params.category.toLowerCase().includes('couple') ||
-    params.category.toLowerCase().includes('group') ||
-    params.category.toLowerCase().includes('groupe') ||
-    params.category.toLowerCase().includes('professional') ||
-    params.category.toLowerCase().includes('linkedin');
-
-  // 🔧 v7.2.0 MATERIAL GRAIN vs SKIN PORES - Strict Category Branch
-  const isAnimalCategory = params.category.toLowerCase().includes('animal') ||
-    params.category.toLowerCase().includes('pet') ||
-    params.category.toLowerCase().includes('chien') ||
-    params.category.toLowerCase().includes('chat') ||
-    params.category.toLowerCase().includes('dog') ||
-    params.category.toLowerCase().includes('cat');
-
-  const isFoodCategory = params.category.toLowerCase().includes('food') ||
-    params.category.toLowerCase().includes('nourriture') ||
-    params.category.toLowerCase().includes('plat') ||
-    params.category.toLowerCase().includes('dish');
-
-  const isProductCategory = params.category.toLowerCase().includes('product') ||
-    params.category.toLowerCase().includes('produit') ||
-    params.category.toLowerCase().includes('objet') ||
-    params.category.toLowerCase().includes('object');
-
-  const isVehicleCategory = params.category.toLowerCase().includes('vehicle') ||
-    params.category.toLowerCase().includes('voiture') ||
-    params.category.toLowerCase().includes('car') ||
-    params.category.toLowerCase().includes('moto');
-
-  // 🏛️ v7.4.1 CREATIVE AUDIT FIX: Architecture Material Physics
-  const isArchitectureCategory = params.category.toLowerCase().includes('architecture') ||
-    params.category.toLowerCase().includes('interior') ||
-    params.category.toLowerCase().includes('intérieur') ||
-    params.category.toLowerCase().includes('real estate') ||
-    params.category.toLowerCase().includes('immobilier') ||
-    params.category.toLowerCase().includes('building') ||
-    params.category.toLowerCase().includes('room') ||
-    params.category.toLowerCase().includes('exterior');
-
-  // 🏞️ v7.4.1 CREATIVE AUDIT FIX: Nature Material Physics
-  const isNatureCategory = params.category.toLowerCase().includes('nature') ||
-    params.category.toLowerCase().includes('landscape') ||
-    params.category.toLowerCase().includes('paysage') ||
-    params.category.toLowerCase().includes('outdoor') ||
-    params.category.toLowerCase().includes('forest') ||
-    params.category.toLowerCase().includes('beach') ||
-    params.category.toLowerCase().includes('mountain');
-
-  if (!isHumanCategory) {
-    // BASE: Disable skin algorithms for ALL non-human
-    materialPhysicsDirective = `
-🔧 MATERIAL PHYSICS v7.2.0 (Non-Human Subject - STRICT BRANCH):
-⚠️ CRITICAL: This is NOT a human - DO NOT apply human-specific processing!
-
-❌ DISABLED (Human-Only Algorithms):
-• NO Skin Texture Projection - there is NO skin here
-• NO Frequency Separation (pores/micro-roughness) - irrelevant
-• NO Osteological Anchors - no bones to lock
-• NO Face Sculpting - no human face to sculpt
-• NO Anti-Sibling Rules - not applicable
-
-✅ ENABLED: MATERIAL GRAIN PROJECTION (replaces Skin Pores):
-`;
-
-    // CATEGORY-SPECIFIC MATERIAL RULES
-    if (isAnimalCategory) {
-      materialPhysicsDirective += `
-🐾 ANIMAL-SPECIFIC PHYSICS:
-• PROJECT: Fur grain, feather barbs, scale patterns (Kajiya-Kay shading)
-• PRESERVE: Individual strand direction, natural coat patterns
-• PRESERVE: Species-specific features (whiskers, nose texture, paw pads)
-• ENHANCE: Tapetum lucidum (eye shine), wet nose reflections
-• ❌ FORBIDDEN: Anthropomorphism - do NOT give human proportions
-• ❌ FORBIDDEN: Face Sculpting - animal faces are NOT human faces
-• ❌ FORBIDDEN: Human-like expressions, cartoon eyes, stylized features
-`;
-    } else if (isFoodCategory) {
-      materialPhysicsDirective += `
-🍽️ FOOD-SPECIFIC PHYSICS:
-• PROJECT: Surface grain (bread crust, meat sear, vegetable cell structure)
-• PRESERVE: Maillard reaction browning (140-165°C caramelization)
-• ENHANCE: Subsurface scattering (translucent tomatoes, salmon, grapes)
-• ENHANCE: Specular highlights (oils, sauces, glazes)
-• ENHANCE: Steam physics (Rayleigh scattering for hot dishes)
-• PRESERVE: Surface tension on liquids, meniscus on glasses
-• ❌ FORBIDDEN: Skin-like smoothing - food should look TEXTURED not smooth
-`;
-    } else if (isProductCategory || isVehicleCategory) {
-      materialPhysicsDirective += `
-📦 PRODUCT/VEHICLE-SPECIFIC PHYSICS:
-• PROJECT: Material grain (brushed metal, matte plastic, fabric weave)
-• PRESERVE: IOR-correct reflections (Glass: 1.45-1.52, Metal: 0.95 Fresnel)
-• ENHANCE: Specular highlights matching actual material type
-• PRESERVE: Surface imperfections that prove authenticity (brushing marks, seams)
-• PRESERVE: Text/logos with 100% legibility (OCR LOCK active)
-• ❌ FORBIDDEN: Skin-like textures on metal/glass/plastic
-• ❌ FORBIDDEN: Granular noise that looks like pores on smooth surfaces
-`;
-    } else if (isArchitectureCategory) {
-      // ═══════════════════════════════════════════════════════════════════
-      // 🏛️ v7.4.1 ARCHITECTURE MATERIAL PHYSICS
-      // ═══════════════════════════════════════════════════════════════════
-      materialPhysicsDirective += `
-🏛️ ARCHITECTURE-SPECIFIC PHYSICS v7.4.1:
-• PROJECT: Material textures (brick, concrete, glass, wood, stone, metal)
-• PRESERVE: Structural lines and geometric patterns (vertical/horizontal integrity)
-• PRESERVE: Surface weathering and patina that shows age/character
-• ENHANCE: Material reflections based on surface type:
-  - Glass: High IOR (1.52), environment reflections, transparency
-  - Metal: Fresnel reflections, anisotropic highlights on brushed surfaces
-  - Stone/Brick: Subtle subsurface scattering, texture depth
-  - Wood: Grain patterns, warm subsurface characteristics
-• PRESERVE: Spatial depth and perspective accuracy
-• PRESERVE: Window reflections and glass transparency
-• ❌ FORBIDDEN: Skin texture algorithms - these are BUILDING surfaces
-• ❌ FORBIDDEN: Portrait lighting patterns (Rembrandt, Loop) on architecture
-• ❌ FORBIDDEN: Bokeh blur on structural elements (maintain sharp lines)
-• ❌ FORBIDDEN: Keystoning or perspective distortion
-`;
-    } else if (isNatureCategory) {
-      // ═══════════════════════════════════════════════════════════════════
-      // 🏞️ v7.4.1 NATURE MATERIAL PHYSICS
-      // ═══════════════════════════════════════════════════════════════════
-      materialPhysicsDirective += `
-🏞️ NATURE-SPECIFIC PHYSICS v7.4.1:
-• PROJECT: Natural textures (bark, leaves, rocks, water, sand, grass)
-• PRESERVE: Organic patterns and fractal irregularities
-• ENHANCE: Natural light interactions:
-  - Leaves: Translucency and subsurface scattering (veins visible against light)
-  - Water: Fresnel reflections, caustics, transparency gradients
-  - Rocks: Surface roughness, moss/lichen details
-  - Grass: Individual blade rendering at edges, wind movement suggestion
-• PRESERVE: Atmospheric perspective (distant objects cooler/hazier)
-• ENHANCE: Golden hour effects when present (warm rim lighting on foliage)
-• ❌ FORBIDDEN: Skin texture algorithms - these are NATURAL elements
-• ❌ FORBIDDEN: Portrait lighting patterns on landscape elements
-• ❌ FORBIDDEN: Over-sharpening that creates unnatural HDR look
-• ❌ FORBIDDEN: Posterization of natural color gradients
-`;
-    } else {
-      // Generic non-human fallback
-      materialPhysicsDirective += `
-🔮 GENERIC NON-HUMAN PHYSICS:
-• PROJECT: Actual material grain (not skin pores)
-• PRESERVE: Material-appropriate texture and reflection
-• MATCH: Lighting physics to real-world material properties
-• ❌ FORBIDDEN: Any human-like texture processing
-`;
+    // 🛡️ SAFETY CHECK: Vérification anti-fuite
+    if (fullDirective.includes("LIGHTING BEHAVIOR: ENHANCE") ||
+        fullDirective.includes("THE EDITORIAL") ||
+        fullDirective.includes("Balanced Mode")) {
+       console.error("🚨 CRITICAL ERROR: Balanced Motor leaked into Intense Mode!");
+       throw new Error("CRITICAL ERROR: Balanced Motor leaked into Intense Mode. Check your imports.");
     }
 
-    materialPhysicsDirective += `
-🎯 RESULT: Subject should look like WHAT IT IS, not like human skin.
-`;
-    console.log(`[CreativeEngine] 🔧 NON-HUMAN MODE v7.4.1: Material Grain Physics for "${params.category}" (Animal: ${isAnimalCategory}, Food: ${isFoodCategory}, Product: ${isProductCategory}, Architecture: ${isArchitectureCategory}, Nature: ${isNatureCategory})`);
+    console.log(`[CreativeEngine] 🎬 INTENSE PATH: "THE DIRECTOR" (${motor.motorName})`);
   }
+  else if (intensity === 'balanced') {
+    // ═══════════════════════════════════════════════════════════════════════
+    // === MOTEUR 2: BALANCED (THE EDITORIAL) ===
+    // ═══════════════════════════════════════════════════════════════════════
+    const motor = buildCreativeMotorBalanced(params);
+    fullDirective = `${motor.motorDirective}
+${motor.scopeDirective}
+${motor.lightingDirective}
+${motor.zoneDirective}
+${motor.colorDirective}`.trim();
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 🛡️ v7.0.1 CENTRALIZED ANTI-SIBLING RULES (Balanced + Intense only)
-  // Factorized from individual motors - injected ONCE at wrapper level
-  // Only for HUMAN categories (skip for products/food/animals)
-  // ═══════════════════════════════════════════════════════════════════
-  const antiSiblingRules = (isHumanCategory && (intensity === 'balanced' || intensity === 'intense'))
-    ? `
-🛡️ ANTI-SIBLING RULES (Identity Protection):
-• PRESERVE natural facial ASYMMETRY - symmetry = fake
-• Project ORIGINAL skin texture onto any new geometry
-• Skin tone consistency across all generated areas
-`
-    : ''; // Non-human or Subtle mode doesn't need Anti-Sibling
+    console.log(`[CreativeEngine] 📰 BALANCED PATH: "THE EDITORIAL" (${motor.motorName})`);
+  }
+  else {
+    // ═══════════════════════════════════════════════════════════════════════
+    // === MOTEUR 1: SUBTLE (THE GLOW UP) ===
+    // Default fallback pour 'subtle' ou input inconnu
+    // ═══════════════════════════════════════════════════════════════════════
+    const motor = buildCreativeMotorSubtle(params);
+    fullDirective = `${motor.motorDirective}
+${motor.scopeDirective}
+${motor.lightingDirective}
+${motor.zoneDirective}
+${motor.colorDirective}`.trim();
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 👔 v7.8.3 OUTFIT DIRECTIVE - Integrated with Framing Guard
-  // Only applies to human categories with derivatives
-  // Framing Guard: NO outfit directive if face-only (costume invisible)
-  // ═══════════════════════════════════════════════════════════════════
-  let outfitSection = '';
-  if (isHumanCategory && derivative) {
-    const outfitDirective = getOutfitDirective(derivative, params.framingType as FramingType);
-    if (outfitDirective) {
-      outfitSection = buildOutfitPromptSection(outfitDirective);
-      console.log(`[CreativeEngine] 👔 OUTFIT: Integrated for derivative "${derivative}" (framing: ${params.framingType || 'default'})`);
+    if (intensity !== 'subtle') {
+      console.warn(`[CreativeEngine] ⚠️ Unknown intensity "${intensity}", using SUBTLE fallback`);
     }
+    console.log(`[CreativeEngine] ✨ SUBTLE PATH: "THE GLOW UP" (${motor.motorName})`);
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // ASSEMBLE FINAL DIRECTIVE (Order: Motor > Scope > Lighting > Zones > Color > Special > Anti-Sibling > Outfit)
-  // Motor directive comes FIRST as it sets the philosophy
-  // Special directives (Group/Wedding/Material) come AFTER Color but BEFORE Anti-Sibling
-  // Outfit comes LAST (after all constraints are defined)
-  // ═══════════════════════════════════════════════════════════════════
-  const fullDirective = `
-${motorOutput.motorDirective}
-${motorOutput.scopeDirective}
-${motorOutput.lightingDirective}
-${motorOutput.zoneDirective}
-${motorOutput.colorDirective}
-${groupConsistencyDirective}
-${weddingSpecialDirective}
-${materialPhysicsDirective}
-${antiSiblingRules}
-${outfitSection}`.trim();
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧹 v7.11.0 NETTOYAGE FINAL DE SÉCURITÉ
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Si par miracle une fonction imbriquée a injecté un header par défaut, on le tue ici.
+  fullDirective = fullDirective.replace(/LIGHTING BEHAVIOR: ENHANCE \(Balanced Mode\)/g, "");
+  fullDirective = fullDirective.replace(/\[object Object\]/g, ""); // Anti-bug JS
+  fullDirective = fullDirective.replace(/undefined/g, ""); // Anti-bug JS
 
-  // ═══════════════════════════════════════════════════════════════════
-  // 🚫 v7.2.0 CENTRALIZED NEGATIVE PROMPTS - Uses CONVERGENCE_NEGATIVES
-  // Now uses the exported constant for consistency with Faithful mode
-  // ═══════════════════════════════════════════════════════════════════
+  console.log(`[CreativeEngine] 🎯 Final directive: ${fullDirective.length} chars | Variant: ${variantIndex}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚫 NEGATIVE PROMPTS (simplified)
+  // ═══════════════════════════════════════════════════════════════════════════
   const negativePrompts: string[] = [...CONVERGENCE_NEGATIVES];
 
-  // Add intensity-specific negatives
-  if (intensity === 'subtle') {
-    negativePrompts.push('dramatic', 'obvious changes', 'over-processed', 'extreme');
-  } else if (intensity === 'intense') {
-    negativePrompts.push('weak changes', 'invisible enhancement');
-  }
-
-  // 💒 v7.1.0 Wedding-specific negative prompts (Dress Lock protection)
-  if (isWeddingDerivative(derivative)) {
-    negativePrompts.push(
-      'colored dress', 'pink dress', 'grey dress', 'cream tint on dress',
-      'yellowed white', 'off-white dress', 'dress color shift',
-      'wedding dress alteration', 'fabric color change'
-    );
-  }
-
-  // 🔧 v7.1.0 Non-Human specific negative prompts
-  if (!isHumanCategory) {
-    // Remove skin-related negatives that don't apply
-    const skinIndex = negativePrompts.indexOf('plastic skin');
-    if (skinIndex > -1) negativePrompts.splice(skinIndex, 1);
-    const syntheticIndex = negativePrompts.indexOf('synthetic skin');
-    if (syntheticIndex > -1) negativePrompts.splice(syntheticIndex, 1);
-    // Add material-appropriate negatives
-    negativePrompts.push('unnatural texture', 'wrong material physics', 'inconsistent lighting');
-  }
-
-  console.log(`[CreativeEngine] 🚀 MOTOR: "${motorOutput.motorName}" (${intensity}) for variant ${variantIndex}`);
-  console.log(`[CreativeEngine] 🎯 Target Strength: ${motorOutput.targetStrength} | Derivative: ${derivative || 'default'} | Lighting: ${lightingConditions || 'default'}`);
-
   return {
-    scopeDirective: motorOutput.scopeDirective,
-    lightingDirective: motorOutput.lightingDirective,
-    zoneDirective: motorOutput.zoneDirective,
-    colorDirective: motorOutput.colorDirective,
-    fullDirective,
+    fullDirective: fullDirective,
+    // v7.11.0: Retourne des chaînes vides pour les sous-parties
+    // car tout est consolidé dans fullDirective
+    // pour éviter les doublons lors de l'assemblage dans index.ts
+    scopeDirective: "",
+    lightingDirective: "",
+    zoneDirective: "",
+    colorDirective: "",
     negativePrompts
   };
 }
