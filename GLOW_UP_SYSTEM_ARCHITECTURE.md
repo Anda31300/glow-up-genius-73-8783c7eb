@@ -1,9 +1,65 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v7.5.1 - HOTFIX IRIS COLOR PROTECTION
+**Version**: v7.5.2 - SPATIAL & BODY INTELLIGENCE (V1-V3)
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🌐 v7.5.2 - INTELLIGENCE SPATIALE & CORPORELLE (V1-V3)
+
+### Problème Résolu
+**Faille:** Trop de focus sur le "visage" uniquement. L'intégration environnementale ne s'appliquait pas au corps entier (Cou, Mains, Bras, Vêtements).
+**Effet:** "Tête collée" ou "Montage amateur" - sujet semble "photoshoppé" sur le fond.
+
+### Solution: 3 Nouvelles Directives Full-Body
+
+**Fichier modifié:** `supabase/functions/_shared/promptGenerator.ts` (lignes 4657-4858)
+
+| Variante | Nouvelle Directive | Objectif |
+|----------|-------------------|----------|
+| V1 (Golden) | 🌐 HOLISTIC AMBIENT BOUNCE | 20% tint du background dans TOUTES les ombres (face, cou, mains, vêtements) |
+| V2 (Editorial) | 🎯 FULL-BODY DIRECTIONAL SYNC | Direction lumière alignée sur tout le corps + Black Point matching |
+| V3 (Vibrant) | 📊 GLOBAL EXPOSURE EQUILIBRIUM | Luminosité sujet = ambiance background (±0.5 EV) + edge roll-off |
+| V4 (Puriste) | ❌ Non modifié | Reste strictement "Safe Haven" |
+
+### Détail V1: HOLISTIC AMBIENT BOUNCE
+```
+INTEGRATION PHYSICS: Mix 20% of background tint into ALL subject shadows:
+• Face shadows → +20% background tint
+• Neck shadows → +20% background tint
+• Hands/Arms shadows → +20% background tint
+• Clothing shadows → +20% background tint
+• Hair shadows → +15% background tint
+```
+
+### Détail V2: FULL-BODY DIRECTIONAL SYNC
+```
+DIRECTIONAL COHERENCE:
+• Background light from LEFT → Subject key light from LEFT (face + body)
+• Shadow fall-off on BODY must match shadow fall-off on FACE
+
+BLACK POINT MATCHING:
+• Match subject Black Point (clothing included) to background Black Point
+• Prevents "floating" effect
+```
+
+### Détail V3: GLOBAL EXPOSURE EQUILIBRIUM
+```
+EXPOSURE MATCHING:
+• Subject overall brightness must be within ±0.5 EV of background
+• NO "flash-lit subject on ambient background" mismatch
+
+SILHOUETTE EDGE BLENDING:
+• Micro-contrast must ROLL OFF at silhouette edges (shoulders, hair, torso)
+• Creates natural atmospheric depth integration
+```
+
+### Nouveaux Negative Prompts Ajoutés
+- V1: `floating head`, `pasted subject`, `cutout effect`
+- V2: `floating subject`, `composited look`, `mismatched shadows`
+- V3: `flash lit`, `cut-out subject`, `cardboard effect`
 
 ---
 

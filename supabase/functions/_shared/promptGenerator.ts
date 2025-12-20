@@ -4667,7 +4667,7 @@ function buildPuristBlend(
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `V1: GOLDEN PRESENCE - Zone System Split Toning
+    philosophy: `V1: GOLDEN PRESENCE - Zone System Split Toning (v7.5.2)
 
 SPLIT_TONING:
 • Shadows (0-25% lum): WARM RGB(+${shadowWarm}, +${Math.round(shadowWarm/2)}, -${Math.round(shadowWarm/3)})
@@ -4677,15 +4677,39 @@ PROTECT:
 • Midtones (25-75% lum): Skin zone - NO color shift
 • Skin hue: LOCKED - warmth applied AROUND skin, not ON skin
 
-PHYSICS: Softbox fall-off simulation - gradual warm-to-neutral transition`,
-    technicalDirectives: `V1 TECHNICAL DIRECTIVES:
+PHYSICS: Softbox fall-off simulation - gradual warm-to-neutral transition
+
+═══════════════════════════════════════════════════════════════════════════
+🌐 v7.5.2 HOLISTIC AMBIENT BOUNCE (FULL-BODY INTEGRATION)
+═══════════════════════════════════════════════════════════════════════════
+INTEGRATION PHYSICS: Analyze background dominant color tone. Mix 20% of
+background tint into ALL subject shadows (Face, Neck, Hands, Arms, Clothing).
+• Warmth applies to Key Light
+• Shadows must BREATHE the environment uniformly across the WHOLE BODY
+• This prevents "Floating Head" or "Pasted Subject" effect
+
+TARGET ZONES (Not just face!):
+• Face shadows → +20% background tint
+• Neck shadows → +20% background tint
+• Hands/Arms shadows → +20% background tint
+• Clothing shadows → +20% background tint (fabric-appropriate)
+• Hair shadows → +15% background tint (preserve hair color)
+
+RESULT: Subject looks NATURALLY LIT by the environment, not studio-pasted.
+═══════════════════════════════════════════════════════════════════════════`,
+    technicalDirectives: `V1 TECHNICAL DIRECTIVES (v7.5.2):
 • Frequency Separation: Low-frequency warmth, high-frequency texture preserved
 • Split Toning: Shadows=${shadowWarm}% orange, Highlights=${highlightCream}% cream
 • Micro-contrast: +${Math.round(8 * strength)}% local contrast
 • Vibrance: +${Math.round(10 * strength)}% (protects saturated)
 
-FORBIDDEN: Global warm filter, orange skin, crushed shadows`,
-    negativePrompts: ['cold tones', 'blue cast', 'grey shadows', 'instagram filter', 'HDR look']
+🌐 HOLISTIC AMBIENT BOUNCE:
+• Detect background dominant hue (warm/cool/neutral)
+• Apply 20% tint to ALL subject shadow zones (face, neck, hands, clothes)
+• Uniform application = no "head vs body" mismatch
+
+FORBIDDEN: Global warm filter, orange skin, crushed shadows, isolated face treatment`,
+    negativePrompts: ['cold tones', 'blue cast', 'grey shadows', 'instagram filter', 'HDR look', 'floating head', 'pasted subject', 'cutout effect']
   };
 }
 
@@ -4707,7 +4731,7 @@ function buildSculptorBlend(
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `V2: EDITORIAL DEPTH - Zone System Color Grading
+    philosophy: `V2: EDITORIAL DEPTH - Zone System Color Grading (v7.5.2)
 
 SPLIT_TONING:
 • Shadows (0-25% lum): TEAL RGB(-${tealShift}, +${Math.round(tealShift/2)}, +${Math.round(tealShift*1.5)})
@@ -4717,15 +4741,47 @@ PROTECT:
 • Skin Tones: Keep WARM against cool shadows - NO grey skin
 • Midtones (25-75% lum): Skin warmth LOCKED
 
-PHYSICS: Hard light source simulation - defined edges, high contrast`,
-    technicalDirectives: `V2 TECHNICAL DIRECTIVES:
+PHYSICS: Hard light source simulation - defined edges, high contrast
+
+═══════════════════════════════════════════════════════════════════════════
+🎯 v7.5.2 FULL-BODY DIRECTIONAL SYNC (LIGHTING PHYSICS)
+═══════════════════════════════════════════════════════════════════════════
+LIGHTING PHYSICS: Detect brightest source in background. Align the Hard
+Sculpting Key Light to match that direction across the ENTIRE FIGURE.
+
+DIRECTIONAL COHERENCE:
+• Background light from LEFT → Subject key light from LEFT (face + body)
+• Background light from RIGHT → Subject key light from RIGHT (face + body)
+• Shadow fall-off on BODY must match shadow fall-off on FACE
+• No "face lit from left, body lit from right" mismatch
+
+BLACK POINT MATCHING (Anti-Float):
+• Detect background darkest tone (Black Point)
+• Match subject Black Point (clothing included) to background Black Point
+• Prevents "floating" effect where subject seems pasted
+
+TARGET ZONES (Full Figure):
+• Face shadows → Match background light direction
+• Torso shadows → Match background light direction
+• Arms/Hands shadows → Match background light direction
+• Legs shadows (if visible) → Match background light direction
+• Clothing shadows → Same direction + black point match
+
+RESULT: Subject integrated into scene, not "composited" onto it.
+═══════════════════════════════════════════════════════════════════════════`,
+    technicalDirectives: `V2 TECHNICAL DIRECTIVES (v7.5.2):
 • Dodge & Burn: Cheekbones +${Math.round(12 * strength)}%, Hollows -${Math.round(10 * strength)}%
 • Split Toning: Shadows=TEAL, Highlights=NEUTRAL
 • Contrast: High S-curve, punchy blacks
 • Micro-contrast: +${Math.round(12 * strength)}% editorial punch
 
-FORBIDDEN: Grey skin, global cool filter, flat contrast`,
-    negativePrompts: ['warm tones', 'orange cast', 'soft focus', 'dreamy', 'grey skin', 'sickly']
+🎯 FULL-BODY DIRECTIONAL SYNC:
+• Align key light direction: Face = Body = Background
+• Match black points: Clothing darkest = Background darkest
+• Shadow consistency: Same fall-off angle across entire figure
+
+FORBIDDEN: Grey skin, global cool filter, flat contrast, mismatched lighting direction, floating subject`,
+    negativePrompts: ['warm tones', 'orange cast', 'soft focus', 'dreamy', 'grey skin', 'sickly', 'floating subject', 'composited look', 'mismatched shadows']
   };
 }
 
@@ -4747,7 +4803,7 @@ function buildEditorialBlend(
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: OPTICAL CLARITY - Zone System Enhancement (Anti-Glow)
+    philosophy: `V3: OPTICAL CLARITY - Zone System Enhancement (Anti-Glow) (v7.5.2)
 
 ACTION:
 • Micro-contrast: +${microContrast}% local contrast boost
@@ -4757,16 +4813,48 @@ ACTION:
 PHYSICS: f/8 optical sharpness simulation - perfect edge definition
 
 FORBIDDEN: "Glow", "Halo", "Rim light", "Dreamy", "Soft focus"
-NO artificial light effects - pure optical enhancement only`,
-    technicalDirectives: `V3 TECHNICAL DIRECTIVES:
+NO artificial light effects - pure optical enhancement only
+
+═══════════════════════════════════════════════════════════════════════════
+📊 v7.5.2 GLOBAL EXPOSURE EQUILIBRIUM (OPTICAL INTEGRATION)
+═══════════════════════════════════════════════════════════════════════════
+OPTICAL INTEGRATION: Whole subject brightness (Skin & Outfit) must match
+background ambience within ±0.5 EV. No artificial "Flash" look.
+
+EXPOSURE MATCHING:
+• Measure background average luminance (EV)
+• Subject overall brightness must be within ±0.5 EV of background
+• NO "flash-lit subject on ambient background" mismatch
+• NO "dark subject on bright background" mismatch
+
+SILHOUETTE EDGE BLENDING:
+• Micro-contrast must ROLL OFF at silhouette edges
+• Target zones: Shoulders, Hair outline, Torso edges, Arms
+• Creates natural atmospheric depth integration
+• Prevents "cut-out" or "cardboard" appearance
+
+FULL-BODY APPLICATION:
+• Face brightness → Match background ±0.5 EV
+• Skin (neck, arms, hands) → Match background ±0.5 EV
+• Outfit brightness → Match background ±0.5 EV
+• Hair edges → Soft roll-off into background atmosphere
+
+RESULT: Subject appears photographed IN the environment, not added to it.
+═══════════════════════════════════════════════════════════════════════════`,
+    technicalDirectives: `V3 TECHNICAL DIRECTIVES (v7.5.2):
 • Vibrance: +${vibrance}% (protects saturated, lifts muted)
 • Micro-contrast: +${microContrast}% per-zone local contrast
 • Shadow depth: -${Math.round(8 * strength)}% luminance (rich blacks, no tint)
 • Clarity: +${Math.round(10 * strength)}% mid-frequency sharpness
 • White Balance: NEUTRAL - no color shift
 
-FORBIDDEN: Glow, halo, rim light, bloom, dreamy effects`,
-    negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect']
+📊 GLOBAL EXPOSURE EQUILIBRIUM:
+• Subject EV must match background EV (±0.5 tolerance)
+• Silhouette edges: micro-contrast roll-off for atmospheric blend
+• Full body: skin + outfit + hair all match ambient exposure
+
+FORBIDDEN: Glow, halo, rim light, bloom, dreamy effects, flash look, cut-out edges`,
+    negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect', 'flash lit', 'cut-out subject', 'cardboard effect']
   };
 }
 
