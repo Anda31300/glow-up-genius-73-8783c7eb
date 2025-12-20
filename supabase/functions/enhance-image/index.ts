@@ -955,16 +955,9 @@ RESULT MUST: Show the same skin tone as the original image, with improved lighti
                     // In Creative mode, LAW 3 transformations (pose, angle, clothing) take precedence
                     const isCreativeMode = currentRenderModeForFraming === 'creative';
 
-                    framingConstraintText = `🎯 FRAMING GUIDANCE (subcategory: "${subCategory}", type: ${framingConstraint.type}) 🎯
-${dynamicCompositionRules}
-
-${isCreativeMode ? `✅ CREATIVE MODE: LAW 3 transformations (pose, angle, clothing, staging) ARE AUTHORIZED
-- Framing guidance applies to COMPOSITION, not to pose/angle restrictions
-- Apply pose/angle changes as per LAW 3 intensity rules` : `🔒 FAITHFUL MODE: Preserve original composition and pose strictly
-- Only technical improvements allowed`}
-
-`;
-                    console.log(`[Variant ${variantIndex}] ✅ FRAMING applied (${isCreativeMode ? 'Creative - pose changes OK' : 'Faithful - preserve pose'}): ${dynamicCompositionRules.substring(0, 60)}...`);
+                    // v7.7.0: Simplified framing - no LAW 3 legacy text
+                    framingConstraintText = `🎯 FRAMING (${framingConstraint.type}): ${dynamicCompositionRules}\n`;
+                    console.log(`[Variant ${variantIndex}] ✅ FRAMING: ${framingConstraint.type} (${currentRenderModeForFraming})`);
                   } else {
                     console.log(`[Variant ${variantIndex}] ℹ️ No specific framing constraint for subcategory "${subCategory}"`);
                   }
@@ -1194,10 +1187,28 @@ Think: Color calibration target, passport photo accuracy.
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
 
-                // 🛡️ SAFETY: Ensure all modifiers are strings (prevent "undefined" in prompt)
+                // 🛡️ v7.7.0 SAFETY: Ensure all modifiers are strings (prevent "undefined" or "[object Object]" in prompt)
                 const safeSkinTone = skinToneProtectionText || '';
                 const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
+
+                // 🚨 v7.7.0 CRITICAL: Validate coherentPrompt is a string (not an object)
+                let safeCoherentPrompt = '';
+                if (currentStrategy.coherentPrompt) {
+                  if (typeof currentStrategy.coherentPrompt === 'string') {
+                    safeCoherentPrompt = currentStrategy.coherentPrompt;
+                  } else {
+                    // Object detected - extract meaningful content or stringify safely
+                    console.error(`[Variant ${variantIndex}] 🚨 CRITICAL: coherentPrompt is an OBJECT, not a string!`, typeof currentStrategy.coherentPrompt);
+                    try {
+                      safeCoherentPrompt = JSON.stringify(currentStrategy.coherentPrompt);
+                      console.log(`[Variant ${variantIndex}] 🔧 Converted object to JSON string`);
+                    } catch (e) {
+                      safeCoherentPrompt = '';
+                      console.error(`[Variant ${variantIndex}] 🚨 Failed to stringify coherentPrompt, using empty string`);
+                    }
+                  }
+                }
 
                 // ═══════════════════════════════════════════════════════════════════
                 // 🔒 v6.7.0 INTELLIGENT LOCKS - Injected BEFORE prompt generation
@@ -1235,27 +1246,52 @@ Think: Color calibration target, passport photo accuracy.
                 //   4. derivativePrompt added later (LinkedIn/Dating/Vacation transformations)
                 // ═══════════════════════════════════════════════════════════════════
 
+                // ═══════════════════════════════════════════════════════════════════
+                // 🔥 v7.7.0 PROMPT ASSEMBLY - RÉÉCRITURE TOTALE
+                // ═══════════════════════════════════════════════════════════════════
+                // RÈGLE ABSOLUE: UNE SEULE ASSIGNATION de variantPrompt par mode
+                // INTERDIT: variantPrompt += quoi que ce soit après l'assemblage
+                // ═══════════════════════════════════════════════════════════════════
+
                 if (isFaithfulMode) {
-                  // FAITHFUL: PRO RETOUCHING with signatureBlend + LOCKS
-                  // v6.7.0: STRUCTURE_LOCKS injected FIRST to prevent hallucinations at high strength
-                  variantPrompt = `${STRUCTURE_LOCKS}${zoneSystemPrefix}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}\n\n${signatureBlend.philosophy}\n\n${signatureBlend.technicalDirectives}`;
-                  console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL MODE: PRO RETOUCHING prompt (${variantPrompt.length} chars)`);
-                  console.log(`[Variant ${variantIndex}] 🔒 v6.7.0: STRUCTURE_LOCKS injected (CLOTHING + OSTEOLOGICAL)`);
-                  console.log(`[Variant ${variantIndex}] ✅ Applied: LOCKS + zoneSystemPrefix + coherentPrompt + signatureBlend`);
+                  // ═══════════════════════════════════════════════════════════════════
+                  // 🔒 MODE 1: FAITHFUL (RESTAURATION & SUBLIMATION)
+                  // ═══════════════════════════════════════════════════════════════════
+                  console.log(`[Variant ${variantIndex}] 🛡️ Building FAITHFUL Prompt v7.7.0...`);
+
+                  // 1. Light Wrap (seulement Intense, JAMAIS pour V4)
+                  const isV4 = variantIndex === 3;
+                  const applyLightWrap = (currentMode === 'intense' && !isV4);
+                  const lightWrapDirective = applyLightWrap
+                    ? `LIGHTING PHYSICS: Amplify existing key light. Match subject shadows to environment tint.`
+                    : `LIGHTING: PRESERVE ORIGINAL DIRECTION.`;
+
+                  // 2. ASSEMBLAGE UNIQUE - PAS DE += APRÈS
+                  variantPrompt = `${CLOTHING_LOCK}
+${OSTEOLOGICAL_LOCK}
+${lightWrapDirective}
+
+${zoneSystemPrefix}
+
+VARIANT PHILOSOPHY:
+${signatureBlend.philosophy}
+
+TECHNICAL DIRECTIVES:
+${signatureBlend.technicalDirectives}
+
+IMAGE CONTEXT:
+${safeCoherentPrompt}
+
+${safeSkinTone}${safeFraming}`;
+
+                  console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL v7.7.0: ${variantPrompt.length} chars`);
+                  console.log(`[Variant ${variantIndex}] 🔒 LOCKS: CLOTHING + OSTEOLOGICAL + ${applyLightWrap ? 'LIGHT_WRAP' : 'PRESERVE_LIGHT'}`);
+
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎨 CREATIVE ENGINE v2.0 - 3-Motor Architecture (v7.3.0 PURGED)
+                  // 🎨 MODE 2: CREATIVE (TRANSFORMATION & STYLE)
                   // ═══════════════════════════════════════════════════════════════════
-                  // MOTOR 1: SUBTLE   → "The Glow Up"    (0.55 Strength)
-                  // MOTOR 2: BALANCED → "The Editorial"  (0.65 Strength)
-                  // MOTOR 3: INTENSE  → "The Director"   (0.85 Strength)
-                  // Each motor calls: Scope + Lighting + Zones + Palette modules
-                  //
-                  // v7.3.0 PURGE: Single Source of Truth
-                  // - Creative Engine provides ALL directives
-                  // - Outfit directive added for context-appropriate clothing
-                  // - NO legacy contextualEnrichment or derivativePrompt
-                  // ═══════════════════════════════════════════════════════════════════
+                  console.log(`[Variant ${variantIndex}] 🎨 Building CREATIVE Engine v7.7.0...`);
 
                   const derivative = derivatives?.[0] || '';
 
@@ -1270,21 +1306,25 @@ Think: Color calibration target, passport photo accuracy.
                     skinTone: analysisData?.detected_skin_tone
                   });
 
-                  // 👔 v7.4.0 GOLDEN MASTER: Centralized outfit directive with Framing Guard
-                  // Now passes framingType to prevent suit rendering on face-only crops
+                  // 👔 Outfit directive with Framing Guard (pas de costume sur face-only)
                   const outfitDirective = derivative ? getOutfitDirective(derivative, framingType) : null;
                   const outfitSection = outfitDirective ? buildOutfitPromptSection(outfitDirective) : '';
 
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎯 v7.3.0 SINGLE SOURCE OF TRUTH - CREATIVE PROMPT ASSEMBLY
-                  // Order: Engine Full Directive → Outfit → coherentPrompt → Safety
-                  // NO additional phases - this IS the final prompt
+                  // 🎯 v7.7.0 SOURCE DE VÉRITÉ UNIQUE - CREATIVE PROMPT ASSEMBLY
+                  // creativeEngine.fullDirective contient TOUT: scope, lighting, zones, palette
+                  // ⛔ INTERDICTION ABSOLUE D'AJOUTER QUOI QUE CE SOIT APRÈS
                   // ═══════════════════════════════════════════════════════════════════
-                  variantPrompt = `${creativeEngine.fullDirective}${outfitSection}\n\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
+                  variantPrompt = creativeEngine.fullDirective;
 
-                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE ENGINE v2.0: 3-Motor Architecture`);
-                  console.log(`[Variant ${variantIndex}] 👔 v7.3.0: Outfit directive: ${outfitDirective ? 'APPLIED' : 'NONE'}`);
-                  console.log(`[Variant ${variantIndex}] 📊 Derivative: ${derivative || 'default'} | Intensity: ${currentMode} | Lighting: ${analysisData?.lighting_conditions || 'default'}`);
+                  // Ajouter outfit SEULEMENT si visible (Framing Guard appliqué)
+                  if (outfitSection) {
+                    variantPrompt += outfitSection;
+                  }
+
+                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE v7.7.0: ${variantPrompt.length} chars`);
+                  console.log(`[Variant ${variantIndex}] 👔 Outfit: ${outfitDirective ? 'APPLIED' : 'NONE'}`);
+                  console.log(`[Variant ${variantIndex}] 📊 Motor: ${currentMode.toUpperCase()} | Derivative: ${derivative || 'default'}`);
                 }
 
                 // ═══════════════════════════════════════════════════════════════════════════
@@ -1374,12 +1414,27 @@ Think: Color calibration target, passport photo accuracy.
                 const FALLBACK_LOCKS = isFaithfulMode ? `${FALLBACK_CLOTHING_LOCK}\n${FALLBACK_OSTEOLOGICAL_LOCK}\n${FALLBACK_SELF_CORRECTION}\n` : '';
 
                 if (isFaithfulMode) {
-                  // 🛡️ v6.9.4 FIX: colorimetryPrefix was undefined - use zoneSystemPrefix (Zone System V1-V4)
+                  // ═══════════════════════════════════════════════════════════════════
+                  // 🔒 FALLBACK FAITHFUL v7.7.0 - Structure propre
+                  // ═══════════════════════════════════════════════════════════════════
                   const fallbackZonePrefix = ZONE_SYSTEM_PREFIX_FAITHFUL[variantIndex] || ZONE_SYSTEM_PREFIX_FAITHFUL[0];
-                  variantPrompt = `${FALLBACK_LOCKS}${fallbackZonePrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL: PRO RETOUCHING mode + LOCKS`);
+                  variantPrompt = `${FALLBACK_LOCKS}${fallbackZonePrefix}
+
+VARIANT PHILOSOPHY:
+${signatureBlend.philosophy}
+
+TECHNICAL DIRECTIVES:
+${signatureBlend.technicalDirectives}
+
+BASE CONTEXT:
+${basePrompt}
+
+${skinToneProtectionText}${framingConstraintText}`;
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL v7.7.0: PRO RETOUCHING`);
                 } else {
-                  // 🎨 CREATIVE ENGINE v1.0 FALLBACK - Same unified 4-phase system
+                  // ═══════════════════════════════════════════════════════════════════
+                  // 🎨 FALLBACK CREATIVE v7.7.0 - SOURCE UNIQUE = fullDirective ONLY
+                  // ═══════════════════════════════════════════════════════════════════
                   const fallbackDerivative = derivatives?.[0] || '';
 
                   const fallbackCreativeEngine = buildCreativeEngine({
@@ -1392,8 +1447,9 @@ Think: Color calibration target, passport photo accuracy.
                     skinTone: analysisData?.detected_skin_tone
                   });
 
-                  variantPrompt = `${fallbackCreativeEngine.fullDirective}\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE ENGINE v2.0: 3-Motor Architecture`);
+                  // 🎯 v7.7.0 SOURCE UNIQUE: fullDirective SEULEMENT, rien d'autre
+                  variantPrompt = fallbackCreativeEngine.fullDirective;
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE v7.7.0: fullDirective ONLY (${variantPrompt.length} chars)`);
                 }
 
                 // ═══════════════════════════════════════════════════════════════════════════
@@ -1432,50 +1488,51 @@ Think: Color calibration target, passport photo accuracy.
                   console.log(`[Variant ${variantIndex}] 🍲 STEAM ENGINE v7.2.0 (FALLBACK): Injected for Food category`);
                 }
 
-                // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS
-                variantPrompt += `🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
+                // ═══════════════════════════════════════════════════════════════════
+                // 🎯 v7.7.0: FALLBACK RECIPE INSTRUCTIONS - FAITHFUL ONLY
+                // Creative mode uses fullDirective as SOURCE UNIQUE - no += allowed
+                // ═══════════════════════════════════════════════════════════════════
+                if (isFaithfulMode) {
+                  // Recipe-specific instructions (FAITHFUL only)
+                  variantPrompt += `\n🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
 
-                if (recipeDescription) {
-                  variantPrompt += `📖 Recipe Goal: ${recipeDescription}\n\n`;
-                }
+                  if (recipeDescription) {
+                    variantPrompt += `📖 Recipe Goal: ${recipeDescription}\n\n`;
+                  }
 
-                // 🎯 PLAN E - PART A: CONVERT technical_focus TO INTELLIGENT CONTEXTUAL PROMPTS
-                if (recipeTechnicalFocus.length > 0) {
-                  variantPrompt += `🔧 TECHNICAL FOCUS (apply these transformations):\n`;
+                  // PLAN E - Technical focus (FAITHFUL only)
+                  if (recipeTechnicalFocus.length > 0) {
+                    variantPrompt += `🔧 TECHNICAL FOCUS:\n`;
 
-                  recipeTechnicalFocus.forEach((focus: string, idx: number) => {
-                    const weight = idx === 0 ? 'PRIMARY' : idx === 1 ? 'SECONDARY' : 'TERTIARY';
-
-                    // 🎯 Use intelligent technical focus that coordinates with derivatives and context
-                    const prompt = generateTechnicalFocusPrompt({
-                      focus,
-                      derivative: derivatives?.[0], // Pass derivative for coordination
-                      imageContext, // Pass extracted context
-                      category: category || 'photo',
-                      skinTone: analysisData?.detected_skin_tone
+                    recipeTechnicalFocus.forEach((focus: string, idx: number) => {
+                      const weight = idx === 0 ? 'PRIMARY' : idx === 1 ? 'SECONDARY' : 'TERTIARY';
+                      const prompt = generateTechnicalFocusPrompt({
+                        focus,
+                        derivative: derivatives?.[0],
+                        imageContext,
+                        category: category || 'photo',
+                        skinTone: analysisData?.detected_skin_tone
+                      });
+                      variantPrompt += `${weight}: ${prompt}\n`;
                     });
 
-                    variantPrompt += `${weight} (${idx === 0 ? '50%' : idx === 1 ? '30%' : '20%'}): ${prompt}\n`;
-                  });
-
-                  variantPrompt += '\n';
-                  console.log(`[Variant ${variantIndex}] ✅ Applied ${recipeTechnicalFocus.length} intelligent technical focus prompts`);
-                }
-
-                // 🎯 LEGACY SUPPORT: If strategy has old-style primary_focus parameters, add them too
-                if (currentStrategy.parameters && currentStrategy.parameters.primary_focus) {
-                  console.log(`[Variant ${variantIndex}] 📋 Adding legacy primary_focus directives`);
-
-                  const params = currentStrategy.parameters;
-
-                  if (params.specific_directives) {
-                    variantPrompt += `📋 ADDITIONAL DIRECTIVES:\n${params.specific_directives}\n\n`;
+                    variantPrompt += '\n';
+                    console.log(`[Variant ${variantIndex}] ✅ FALLBACK FAITHFUL: ${recipeTechnicalFocus.length} technical focus prompts`);
                   }
+
+                  // Legacy support (FAITHFUL only)
+                  if (currentStrategy.parameters?.primary_focus && currentStrategy.parameters?.specific_directives) {
+                    variantPrompt += `📋 ADDITIONAL: ${currentStrategy.parameters.specific_directives}\n\n`;
+                  }
+
+                  console.log(`[Variant ${variantIndex}] ✅ FALLBACK FAITHFUL: Recipe instructions applied`);
+                } else {
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE: No += (fullDirective is SOURCE UNIQUE)`);
                 }
 
-                // 🎨 v6.4.10: ADD SIGNATURE BLEND TECHNICAL DIRECTIVES only for FAITHFUL mode
+                // v7.7.0: signatureBlend.technicalDirectives already in FALLBACK FAITHFUL assembly
                 if (isFaithfulMode) {
-                  variantPrompt += `\n${signatureBlend.technicalDirectives}`;
+                  // Already included in assembly above
                   console.log(`[Variant ${variantIndex}] ✅ FALLBACK FUSION: Recipe data + Signature Blend "${signatureBlend.subtitle}"`);
                 } else {
                   console.log(`[Variant ${variantIndex}] ✅ FALLBACK FUSION: Recipe data (Creative mode - no signatureBlend)`);
@@ -1585,17 +1642,10 @@ Think: Color calibration target, passport photo accuracy.
               // ❌ REMOVED: B. TECHNICAL STYLE DIRECTIVES (Corporate/Documentary/Artistic)
               // v7.3.0: Creative Engine handles via motorOutput.zoneDirective
 
-              // ✅ KEPT: C. POSTURE CORRECTION (Creative Intense + Body-Focused ONLY)
-              // This is a permission grant, not a directive - Creative Engine doesn't handle this
-              if (currentRenderMode === 'creative' && currentMode === 'intense') {
-                const bodyFocusedFraming = framingType === 'full-body' || framingType === 'upper-body';
-
-                if (bodyFocusedFraming && isPortraitCategory) {
-                  variantPrompt += `\n\n🧍 POSTURE CORRECTION (Creative Intense):
-PERMISSION: Straighten spine, improve stance, adjust shoulders for optimal presentation.`;
-                  console.log(`[Variant ${variantIndex}] 🧍 Posture correction authorization (compact v7.3.0)`);
-                }
-              }
+              // ❌ v7.7.0 REMOVED: POSTURE CORRECTION
+              // Reason: Creative Engine is the SINGLE SOURCE OF TRUTH
+              // Posture permissions are now handled INSIDE buildCreativeEngine via scope
+              console.log(`[Variant ${variantIndex}] 🧍 v7.7.0: Posture handled by Creative Engine (no += injection)`);
 
               // ❌ REMOVED: D. FRAMING EMPHASIS
               // v7.3.0: Already handled by safeFraming in main assembly
@@ -1895,12 +1945,28 @@ PERMISSION: Straighten spine, improve stance, adjust shoulders for optimal prese
                 }
 
                 // v6.8.0: Inject dynamic LOCKS if force LOCKS is active (low quality source)
-                const finalPrompt = dynamicLockInjection
+                let finalPrompt = dynamicLockInjection
                   ? `${dynamicLockInjection}\n${variantPrompt}`
                   : variantPrompt;
 
                 if (dynamicLockInjection) {
                   console.log(`[Variant ${variantIndex}] 🔒 Final prompt includes FORCE LOCKS injection`);
+                }
+
+                // ═══════════════════════════════════════════════════════════════════
+                // 🧹 v7.7.0 FINAL SANITIZATION - Prevent [object Object] bugs
+                // ═══════════════════════════════════════════════════════════════════
+                console.log(`[Variant ${variantIndex}] 🧹 FINAL CHECK: ${finalPrompt.length} chars`);
+
+                if (finalPrompt.includes('[object Object]')) {
+                  console.error(`[Variant ${variantIndex}] 🚨 CRITICAL: Prompt contains [object Object]! Cleaning...`);
+                  finalPrompt = finalPrompt.replace(/\[object Object\]/g, '');
+                  console.log(`[Variant ${variantIndex}] 🧹 Cleaned prompt: ${finalPrompt.length} chars`);
+                }
+
+                if (finalPrompt.includes('undefined')) {
+                  console.warn(`[Variant ${variantIndex}] ⚠️ Prompt contains 'undefined', cleaning...`);
+                  finalPrompt = finalPrompt.replace(/undefined/g, '');
                 }
 
                 if (bananaModel === 'banana-pro') {

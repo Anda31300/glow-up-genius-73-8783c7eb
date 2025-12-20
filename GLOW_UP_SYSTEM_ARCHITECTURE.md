@@ -1,9 +1,88 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v7.6.0 - PROMPT MONSTER CLEANUP
+**Version**: v7.7.0 - PROMPT ASSEMBLY REWRITE (Single Source of Truth)
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔥 v7.7.0 - PROMPT ASSEMBLY REWRITE (enhance-image/index.ts)
+
+### Problème Critique Résolu
+**Bugs Production:**
+1. `[object Object]` dans les prompts (concaténation objet/string)
+2. Header "CREATIVE INTENSE" + milieu "CREATIVE BALANCED" (conflit d'intensité)
+3. `LAW 3 transformations ARE AUTHORIZED` (code mort legacy)
+4. `Adapt to DERIVATIVE CONTEXT (professional outfit...)` → costume en vacances
+
+### Solution: Réécriture Totale de l'Assemblage
+
+**RÈGLE ABSOLUE v7.7.0:**
+- FAITHFUL: Une seule assignation `variantPrompt = ...`
+- CREATIVE: `variantPrompt = creativeEngine.fullDirective` (SOURCE UNIQUE)
+- **INTERDIT:** `variantPrompt +=` après l'assemblage initial
+
+### Modifications enhance-image/index.ts
+
+| Bloc | Avant | Après |
+|------|-------|-------|
+| **LAW 3 legacy** | "LAW 3 transformations ARE AUTHORIZED" | Supprimé |
+| **Framing text** | 8 lignes + LAW 3 | 1 ligne compacte |
+| **coherentPrompt** | Injection directe sans check | `safeCoherentPrompt` avec validation type |
+| **FAITHFUL assembly** | 1 ligne dense | Template structuré avec sections |
+| **CREATIVE assembly** | `fullDirective + outfit + coherentPrompt + safety` | `fullDirective` ONLY |
+| **FALLBACK CREATIVE** | `fullDirective + skinTone + framing + rendering + basePrompt` | `fullDirective` ONLY |
+| **POSTURE CORRECTION** | `variantPrompt += ...` pour Creative Intense | Supprimé (géré par Creative Engine) |
+| **Recipe instructions** | Appliqué aux deux modes | FAITHFUL ONLY |
+| **Final sanitization** | Aucune | Check `[object Object]` + `undefined` |
+
+### Code Clé: Validation coherentPrompt
+
+```typescript
+// 🚨 v7.7.0 CRITICAL: Validate coherentPrompt is a string (not an object)
+let safeCoherentPrompt = '';
+if (currentStrategy.coherentPrompt) {
+  if (typeof currentStrategy.coherentPrompt === 'string') {
+    safeCoherentPrompt = currentStrategy.coherentPrompt;
+  } else {
+    console.error(`🚨 coherentPrompt is an OBJECT, not a string!`);
+    safeCoherentPrompt = JSON.stringify(currentStrategy.coherentPrompt);
+  }
+}
+```
+
+### Code Clé: CREATIVE Source Unique
+
+```typescript
+// 🎯 v7.7.0 SOURCE DE VÉRITÉ UNIQUE
+variantPrompt = creativeEngine.fullDirective;
+
+// Ajouter outfit SEULEMENT si visible (Framing Guard appliqué)
+if (outfitSection) {
+  variantPrompt += outfitSection;
+}
+
+// ⛔ FIN - RIEN D'AUTRE
+```
+
+### Code Clé: Final Sanitization
+
+```typescript
+// 🧹 v7.7.0 FINAL SANITIZATION
+if (finalPrompt.includes('[object Object]')) {
+  finalPrompt = finalPrompt.replace(/\[object Object\]/g, '');
+}
+if (finalPrompt.includes('undefined')) {
+  finalPrompt = finalPrompt.replace(/undefined/g, '');
+}
+```
+
+### Résultat
+- Plus de `[object Object]` dans les prompts
+- Plus de conflit INTENSE/BALANCED
+- Plus de LAW 3 legacy text
+- Creative mode = fullDirective PURE (pas de pollution)
 
 ---
 
