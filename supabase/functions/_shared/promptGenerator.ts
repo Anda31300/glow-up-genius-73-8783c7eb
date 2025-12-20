@@ -78,6 +78,9 @@ export interface CreativeTransformScope {
 
   // IDENTITY LOCKS (same as Faithful - always enforced)
   osteologicalAnchors: string;
+
+  // IRIS CATCHLIGHT DIRECTIVE (v6.9.2 - for human subjects only)
+  irisCatchlightDirective: string;
 }
 
 /**
@@ -136,6 +139,34 @@ Any "beautification" that alters bone structure is FORBIDDEN.
 `;
 
 /**
+ * 👁️ IRIS CATCHLIGHT DIRECTIVE (v6.9.2)
+ * When background changes, eyes must reflect the NEW environment light source
+ * This prevents the "composite photo" uncanny valley effect
+ */
+const CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE = `
+👁️ IRIS CATCHLIGHT SYNCHRONIZATION (CRITICAL FOR REALISM):
+When transforming background/environment, the IRIS REFLECTIONS must match the NEW light source.
+Mismatched catchlights (e.g., white neon reflections in a sunset beach scene) instantly break immersion.
+
+MANDATORY RULES:
+• Sunset/Golden Hour background → Warm orange/gold horizon reflection in iris
+• Studio/Office background → Softbox or window rectangular catchlights
+• Outdoor daylight background → Blue-white sky reflection, natural diffuse
+• Evening/Restaurant background → Warm point-source candlelight reflections
+• Beach/Tropical background → Blue sky + bright sun highlight
+• Urban/City background → Mixed artificial light sources, cooler tones
+
+TECHNIQUE:
+1. Identify the DOMINANT light source in the new background
+2. Replace existing iris catchlights with appropriate reflection
+3. Maintain the catchlight SIZE proportional to light source distance
+4. Preserve iris COLOR and DETAIL (only change the reflection, not the eye itself)
+
+NEVER: Keep original catchlights when background completely changes environment type.
+The eye is a MIRROR - it MUST reflect what's supposed to be in front of it.
+`;
+
+/**
  * 🎨 THE 4 CREATIVE TRANSFORM SCOPES
  * Progressive levels of transformation freedom
  * All maintain photorealism and identity
@@ -152,7 +183,8 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowPoseAdjustment: false,     // Same pose
     allowCompositionShift: false,   // Same framing
     photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
-    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS
+    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS,
+    irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
   },
   {
     // C2: CONTEXTUAL - Derivative-appropriate outfit
@@ -165,7 +197,8 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowPoseAdjustment: false,     // Same pose
     allowCompositionShift: false,   // Same framing
     photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
-    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS
+    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS,
+    irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
   },
   {
     // C3: FULL DERIVATIVE - Expression optimization included
@@ -178,7 +211,8 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowPoseAdjustment: false,     // Same pose
     allowCompositionShift: false,   // Same framing
     photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
-    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS
+    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS,
+    irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
   },
   {
     // C4: EXPLORATION - Pose and composition can be adjusted
@@ -191,7 +225,8 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowPoseAdjustment: true,      // Better posture, confident stance
     allowCompositionShift: true,    // Optimized framing/angle
     photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
-    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS
+    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS,
+    irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
   }
 ];
 
@@ -627,6 +662,8 @@ ${modulationBanner}
 ${scope.photorealismDirective}
 
 ${scope.categoryType === 'human' ? scope.osteologicalAnchors : '🎯 SUBJECT INTEGRITY: Preserve core subject characteristics and proportions.'}
+
+${scope.categoryType === 'human' ? scope.irisCatchlightDirective : ''}
 
 📋 TRANSFORMATION PERMISSIONS (this variant):
 ${permissions.join('\n')}

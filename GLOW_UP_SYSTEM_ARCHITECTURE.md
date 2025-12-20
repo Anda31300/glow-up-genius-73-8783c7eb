@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.9.1 - MODULATED CREATIVE SCOPES
+**Version**: Golden Master v6.9.2 - IRIS CATCHLIGHT SYNCHRONIZATION
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -74,6 +74,18 @@ Avant TOUTE modification touchant Creative OU Faithful:
 2. **Question 2**: "Confirmation finale: cette modification peut impacter [conséquences]. On y va?"
 
 **INTERDIT**: Modifier ces systèmes sans les deux confirmations explicites.
+
+---
+
+### 📍 OÙ DOCUMENTER LES MODIFICATIONS (RÉFÉRENCE RAPIDE)
+
+| Mode | Section dans ce document | Fichiers concernés |
+|------|-------------------------|-------------------|
+| **FAITHFUL** | `#### FAITHFUL MODE = SIGNATURE BLEND` (~ ligne 232) | `promptGenerator.ts` (getSignatureBlend, Zone System) |
+| **CREATIVE** | `#### CREATIVE MODE = MODULATED TRANSFORM SCOPES` (~ ligne 245) | `promptGenerator.ts` (Creative scopes, directives) |
+| **IRIS/YEUX** | Sous section v6.9.2 dans CREATIVE MODE | `promptGenerator.ts` (irisCatchlightDirective) |
+| **ZONE SYSTEM** | `#### 1. ZONE-BASED COLORIMETRY` (~ ligne 163) | `promptGenerator.ts` (zone signatures V1-V4) |
+| **SEMANTIC LIGHTING** | `#### 2. SEMANTIC RELIGHTING` (~ ligne 203) | `promptGenerator.ts` (lighting matrices) |
 
 ---
 
@@ -242,7 +254,7 @@ AVANT (v6.4.9):                              APRÈS (v6.4.10):
 | `signatureBlend.philosophy` | promptGenerator | PRO TECHNIQUES (Luminosity Masking, Dodge & Burn, etc.) |
 | `signatureBlend.technicalDirectives` | promptGenerator | Zone-based colorimetry + technical stacks |
 
-#### CREATIVE MODE = MODULATED TRANSFORM SCOPES (v6.9.1)
+#### CREATIVE MODE = MODULATED TRANSFORM SCOPES (v6.9.2)
 
 | Composant | Source | Rôle |
 |-----------|--------|------|
@@ -286,6 +298,37 @@ Les scopes sont maintenant **calculés dynamiquement** selon 3 facteurs:
 **IDENTITY LOCKS** (catégories humaines - mêmes que Faithful):
 - Zygomatic arch, Mandibular angle, Interpupillary distance
 - Moles, freckles, birthmarks
+
+---
+
+### v6.9.2 - IRIS CATCHLIGHT SYNCHRONIZATION
+
+**PROBLÈME RÉSOLU**: Quand le fond change (ex: cuisine → plage golden hour), les yeux du sujet reflètent encore l'éclairage original (néon blanc), ce qui crée un effet "photo composite" détectable inconsciemment.
+
+**SOLUTION**: Directive `CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE` injectée pour les catégories humaines.
+
+**RÈGLES OBLIGATOIRES**:
+| Type de fond | Catchlight attendu |
+|--------------|-------------------|
+| Sunset/Golden Hour | Reflet chaud orange/or à l'horizon |
+| Studio/Office | Softbox rectangulaire ou fenêtre |
+| Outdoor daylight | Reflet bleu-blanc du ciel, diffus naturel |
+| Evening/Restaurant | Points lumineux chauds (bougies) |
+| Beach/Tropical | Ciel bleu + highlight soleil vif |
+| Urban/City | Sources artificielles mixtes, tons froids |
+
+**TECHNIQUE**:
+1. Identifier la source lumineuse DOMINANTE du nouveau fond
+2. Remplacer les catchlights existants par le reflet approprié
+3. Maintenir la TAILLE du catchlight proportionnelle à la distance de la source
+4. Préserver la COULEUR et le DÉTAIL de l'iris (seul le reflet change)
+
+**FICHIER MODIFIÉ**: `_shared/promptGenerator.ts`
+- Nouvelle constante `CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE` (lignes 143-164)
+- Champ `irisCatchlightDirective` ajouté à `CreativeTransformScope` (ligne 83)
+- Injection dans `buildCreativeScopeDirective()` pour catégories humaines (ligne 666)
+
+---
 
 ### Fichiers modifiés (v6.9.1)
 
