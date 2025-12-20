@@ -1,9 +1,52 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v7.5.3 - EYE SAFETY (ANTI-TERMINATOR)
+**Version**: v7.6.0 - PROMPT MONSTER CLEANUP
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🧹 v7.6.0 - PROMPT MONSTER CLEANUP (-404 lignes)
+
+### Objectif
+**Diagnostic:** Prompts obèses avec littérature explicative, redondances, bruit conversationnel.
+**Objectif:** Prompt final dense, sec, technique. Zéro littérature.
+
+### Fonctions Compactées (promptGenerator.ts)
+
+| Fonction | Avant | Après | Réduction |
+|----------|-------|-------|-----------|
+| `buildIdentityShield()` | ~50 lignes | 15 lignes | -70% |
+| `buildGlobalQualityPhysics()` | ~35 lignes | 8 lignes | -77% |
+| `buildHumanPhysics()` | ~100 lignes | 40 lignes | -60% |
+| `buildPuristBlend (V1)` | 30+ lignes | 8 lignes | -73% |
+| `buildSculptorBlend (V2)` | 30+ lignes | 8 lignes | -73% |
+| `buildEditorialBlend (V3)` | 65+ lignes | 15 lignes | -77% |
+
+### Nettoyages universalMatrix.ts
+- 3 lignes `WHY:` supprimées (explications conversationnelles)
+- 2 lignes `RESULT:` supprimées (conclusions narratives)
+
+### Sanitizer v7.6.0 (+9 nouvelles règles)
+
+```typescript
+// v7.6.0: Prompt Monster cleanup - conversational noise
+/\bThink like:?\s*[^.\n]+\.?\s*/gi,        // Think like: Professional photographer...
+/\bWHY THIS MATTERS[^:\n]*:?\s*/gi,        // WHY THIS MATTERS AT 0.65:
+/\bWHY:\s*[^\n]+\n?/gi,                    // WHY: explanation lines
+/\bRESULT:\s*[^\n]+\n?/gi,                 // RESULT: explanation lines
+/\bThis creates the\s+[^\n]+\n?/gi,        // This creates the SIBLING EFFECT
+/\bZone\s*\d+:\s*/gi,                      // Zone 1: Zone 2:
+/\(\d+-\d+%\s*lum\)/gi,                    // (0-25% lum) (25-50% lum)
+/═{3,}/g,                                  // ═══════════ decorative lines
+/─{3,}/g,                                  // ─────────── decorative lines
+```
+
+### Résultat
+- **-404 lignes** de code supprimées
+- Prompts 40-60% plus courts en output
+- Directives techniques pures, sans narration
 
 ---
 
