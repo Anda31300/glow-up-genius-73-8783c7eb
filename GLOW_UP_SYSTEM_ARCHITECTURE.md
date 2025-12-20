@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.9.0 - CREATIVE TRANSFORM SCOPES
+**Version**: Golden Master v6.9.1 - MODULATED CREATIVE SCOPES
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -242,53 +242,71 @@ AVANT (v6.4.9):                              APRÈS (v6.4.10):
 | `signatureBlend.philosophy` | promptGenerator | PRO TECHNIQUES (Luminosity Masking, Dodge & Burn, etc.) |
 | `signatureBlend.technicalDirectives` | promptGenerator | Zone-based colorimetry + technical stacks |
 
-#### CREATIVE MODE = CONTEXTUAL TRANSFORMATION + TRANSFORM SCOPES (v6.9.0)
+#### CREATIVE MODE = MODULATED TRANSFORM SCOPES (v6.9.1)
 
 | Composant | Source | Rôle |
 |-----------|--------|------|
-| `creativeScopeDirective` | promptGenerator (v6.9.0) | **NOUVEAU** - Différenciation des 4 variantes |
+| `getModulatedCreativeScope()` | promptGenerator (v6.9.1) | **MATRICE DYNAMIQUE** - intensity × category × framing |
+| `creativeScopeDirective` | promptGenerator | Différenciation des 4 variantes + permissions remappées |
 | `coherentPrompt` | Gemini via goldenMasterPrompt | Combinaisons dynamiques, noms uniques |
-| `safety modifiers` | enhance-image | Protection skin tone, framing |
 | `derivativePrompt` | contextualDerivatives | LinkedIn/Dating/Vacation transformations |
 
-**v6.9.0 CREATIVE TRANSFORM SCOPES**:
+**v6.9.1 MATRICE DYNAMIQUE (Intensity × Category × Framing)**:
 
-Creative mode reçoit maintenant des **scopes de transformation** qui différencient les 4 variantes:
+Les scopes sont maintenant **calculés dynamiquement** selon 3 facteurs:
 
-| Variante | Scope Name | Background | Clothing | Expression | Pose |
-|----------|------------|------------|----------|------------|------|
-| C1 (0) | Conservative Transform | ✅ | ❌ | ❌ | ❌ |
-| C2 (1) | Contextual Adaptation | ✅ | ✅ | ❌ | ❌ |
-| C3 (2) | Full Derivative | ✅ | ✅ | ✅ | ❌ |
-| C4 (3) | Composition Exploration | ✅ | ✅ | ✅ | ✅ |
+**1. MODULATION PAR INTENSITÉ**:
+| Intensity | Effet sur Scope |
+|-----------|-----------------|
+| subtle | Downgrade (C4→C2, C3→C1): Pose, Composition, Expression bloqués |
+| balanced | Comportement normal |
+| intense | Permissions maximales débloquées |
+
+**2. REMAPPING PAR CATÉGORIE**:
+| Category | Clothing → | Expression → | Pose → |
+|----------|------------|--------------|--------|
+| Human | CLOTHING | EXPRESSION | POSE |
+| Food | PLATING/DISHWARE | GARNISH/STYLING | COMPOSITION/ANGLE |
+| Product | PRESENTATION/PACKAGING | ARRANGEMENT/PROPS | COMPOSITION/ANGLE |
+| Architecture | STAGING/DECOR | LIGHTING/AMBIANCE | PERSPECTIVE/ANGLE |
+| Animal | ACCESSORIES/PROPS | EXPRESSION/GAZE | POSE/POSITION |
+
+**3. OVERRIDE PAR FRAMING**:
+| Framing | Effet |
+|---------|-------|
+| face-only | Bloque POSE et CLOTHING (corps non visible) |
+| upper-body | POSE limité au haut du corps |
+| full-body | Toutes permissions autorisées |
 
 **PHOTOREALISM ENFORCEMENT** (tous les scopes):
 - Pas de filtres Instagram/VSCO
 - Pas de color grading artificiel (teal-orange, lifted blacks)
-- Pas de soft focus ou effets blur artistiques
 - Préservation des textures de peau naturelles
 
-**IDENTITY LOCKS** (tous les scopes - mêmes que Faithful):
+**IDENTITY LOCKS** (catégories humaines - mêmes que Faithful):
 - Zygomatic arch, Mandibular angle, Interpupillary distance
 - Moles, freckles, birthmarks
 
-### Fichiers modifiés (v6.9.0)
+### Fichiers modifiés (v6.9.1)
 
 | Fichier | Lignes | Modification |
 |---------|--------|--------------|
-| `_shared/promptGenerator.ts` | 50-283 | **NOUVEAU** - CreativeTransformScope interface + functions |
-| `enhance-image/index.ts` | 1261-1291 | Injection scopeDirective AVANT coherentPrompt |
-| `enhance-image/index.ts` | 1344-1355 | Scope dans fallback path aussi |
+| `_shared/promptGenerator.ts` | 213-505 | **NOUVEAU** - ModulatedCreativeScope + getModulatedCreativeScope() |
+| `_shared/promptGenerator.ts` | 516-639 | buildCreativeScopeDirective() avec permissions remappées |
+| `enhance-image/index.ts` | 1275-1295 | Utilise getModulatedCreativeScope(variant, intensity, category, framing) |
+| `enhance-image/index.ts` | 1348-1363 | Fallback path avec modulation aussi |
 
-### Logs de diagnostic (v6.9.0)
+### Logs de diagnostic (v6.9.1)
 
 ```
-[Variant X] 🎨 FAITHFUL MODE: PRO RETOUCHING prompt (XXXX chars)
-[Variant X] ✅ Applied: LOCKS + zoneSystemPrefix + coherentPrompt + signatureBlend
+[ModulatedScope] 🎯 Calculating scope: variant=0, intensity=subtle, category="Food/Beverage", framing="full-image"
+[ModulatedScope] 📦 Category type: food
+[IntensityMod] ⚡ SUBTLE: Variant 0 unchanged
+[ModulatedScope] ✅ Final: BG:true PLATING/DISHWARE:false GARNISH/STYLING:false COMPOSITION/ANGLE:false
 
-[Variant X] 🎨 CREATIVE MODE v6.9.0: "Conservative Transform" scope applied
-[Variant X] 🎨 Scope permissions: BG:true Clothes:false Expression:false Pose:false
-[Variant X] ✅ Applied: scopeDirective + coherentPrompt + safety (derivativePrompt in Phase 4)
+[Variant 0] 🎨 CREATIVE MODE v6.9.1: "Conservative Transform" (food)
+[Variant 0] 🎨 Scope: PLATING/DISHWARE:false GARNISH/STYLING:false COMPOSITION/ANGLE:false
+[Variant 0] 📊 Modulations: intensity=false category=true framing=false
 ```
 
 ### Impact

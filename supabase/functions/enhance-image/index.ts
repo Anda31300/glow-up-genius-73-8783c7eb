@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getCreativeTransformScope, buildCreativeScopeDirective, type SignatureBlendResult, type BlendGuardConditions, type CreativeTransformScope } from "../_shared/promptGenerator.ts";
+import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, type SignatureBlendResult, type BlendGuardConditions, type ModulatedCreativeScope } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig, modulateStrengthByQuality } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
@@ -1272,23 +1272,27 @@ Think: Color calibration target, passport photo accuracy.
                   // contextualDerivatives are added later in Phase 4
                   // ═══════════════════════════════════════════════════════════════════
 
-                  // 1. Get the scope for this variant (determines what CAN change)
-                  const creativeScope = getCreativeTransformScope(variantIndex);
-
-                  // 2. Build the scope directive (photorealism + identity locks + permissions)
+                  // 1. Get the MODULATED scope for this variant (intensity × category × framing)
                   const derivative = derivatives?.[0] || '';
+                  const creativeScope = getModulatedCreativeScope(
+                    variantIndex,
+                    currentMode as 'subtle' | 'balanced' | 'intense',
+                    category || 'Selfie/Portrait',
+                    framingType
+                  );
+
+                  // 2. Build the scope directive (photorealism + identity locks + remapped permissions)
                   const creativeScopeDirective = buildCreativeScopeDirective(
                     creativeScope,
-                    derivative,
-                    currentMode as 'subtle' | 'balanced' | 'intense'
+                    derivative
                   );
 
                   // 3. Build prompt: SCOPE DIRECTIVE (differentiates variants) + coherentPrompt + safety
                   variantPrompt = `${creativeScopeDirective}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
 
-                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE MODE v6.9.0: "${creativeScope.scopeName}" scope applied`);
-                  console.log(`[Variant ${variantIndex}] 🎨 Scope permissions: BG:${creativeScope.allowBackgroundTransform} Clothes:${creativeScope.allowClothingTransform} Expression:${creativeScope.allowExpressionOptimize} Pose:${creativeScope.allowPoseAdjustment}`);
-                  console.log(`[Variant ${variantIndex}] ✅ Applied: scopeDirective + coherentPrompt + safety (derivativePrompt in Phase 4)`);
+                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE MODE v6.9.1: "${creativeScope.scopeName}" (${creativeScope.categoryType})`);
+                  console.log(`[Variant ${variantIndex}] 🎨 Scope: ${creativeScope.remappedPermissions.clothing}:${creativeScope.allowClothingTransform} ${creativeScope.remappedPermissions.expression}:${creativeScope.allowExpressionOptimize} ${creativeScope.remappedPermissions.pose}:${creativeScope.allowPoseAdjustment}`);
+                  console.log(`[Variant ${variantIndex}] 📊 Modulations: intensity=${creativeScope.wasIntensityDowngraded} category=${creativeScope.wasCategoryRemapped} framing=${creativeScope.wasFramingOverridden}`);
                 }
 
               } else {
@@ -1342,17 +1346,21 @@ Think: Color calibration target, passport photo accuracy.
                   variantPrompt = `${FALLBACK_LOCKS}${colorimetryPrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
                   console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL: PRO RETOUCHING mode + LOCKS`);
                 } else {
-                  // 🎨 v6.9.0: Apply Creative Transform Scope to FALLBACK path too
-                  const fallbackCreativeScope = getCreativeTransformScope(variantIndex);
+                  // 🎨 v6.9.1: Apply MODULATED Creative Transform Scope to FALLBACK path too
                   const fallbackDerivative = derivatives?.[0] || '';
+                  const fallbackCreativeScope = getModulatedCreativeScope(
+                    variantIndex,
+                    currentMode as 'subtle' | 'balanced' | 'intense',
+                    category || 'Selfie/Portrait',
+                    framingType
+                  );
                   const fallbackScopeDirective = buildCreativeScopeDirective(
                     fallbackCreativeScope,
-                    fallbackDerivative,
-                    currentMode as 'subtle' | 'balanced' | 'intense'
+                    fallbackDerivative
                   );
 
                   variantPrompt = `${fallbackScopeDirective}\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE v6.9.0: "${fallbackCreativeScope.scopeName}" scope applied`);
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE v6.9.1: "${fallbackCreativeScope.scopeName}" (${fallbackCreativeScope.categoryType})`);
                 }
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS

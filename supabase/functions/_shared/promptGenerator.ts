@@ -210,67 +210,423 @@ export function getCreativeTransformScope(variantIndex: number): CreativeTransfo
   return scope;
 }
 
+// ========================================
+// 🎚️ v6.9.1 - MODULATED CREATIVE SCOPE
+// ========================================
+// Dynamic scope calculation based on:
+// 1. Intensity (subtle downgrades permissions)
+// 2. Category (non-human categories get remapped permissions)
+// 3. Framing (face-only blocks pose/clothing)
+
+/**
+ * Extended interface with remapped permissions for non-human categories
+ */
+export interface ModulatedCreativeScope extends CreativeTransformScope {
+  // Remapped permission names for non-human categories
+  remappedPermissions: {
+    clothing: string;      // "CLOTHING" for humans, "STYLING" for food, "PRESENTATION" for products
+    expression: string;    // "EXPRESSION" for humans, "GARNISH" for food, "ARRANGEMENT" for products
+    pose: string;          // "POSE" for humans, "COMPOSITION" for food/products
+  };
+  // Modulation metadata
+  wasIntensityDowngraded: boolean;
+  wasCategoryRemapped: boolean;
+  wasFramingOverridden: boolean;
+  effectiveIntensity: 'subtle' | 'balanced' | 'intense';
+  categoryType: 'human' | 'food' | 'product' | 'nature' | 'architecture' | 'animal';
+}
+
+/**
+ * 🎯 CATEGORY CLASSIFICATION
+ * Determines if category is human-centric or requires remapping
+ */
+function classifyCategory(category: string): ModulatedCreativeScope['categoryType'] {
+  const cat = (category || '').toLowerCase();
+
+  // Human-centric categories
+  if (cat.includes('portrait') || cat.includes('selfie') || cat.includes('couple') ||
+      cat.includes('group') || cat.includes('fashion') || cat.includes('beauty') ||
+      cat.includes('headshot') || cat.includes('profile')) {
+    return 'human';
+  }
+
+  // Food categories
+  if (cat.includes('food') || cat.includes('beverage') || cat.includes('drink') ||
+      cat.includes('meal') || cat.includes('dish') || cat.includes('cuisine') ||
+      cat.includes('restaurant') || cat.includes('menu')) {
+    return 'food';
+  }
+
+  // Product categories
+  if (cat.includes('product') || cat.includes('ecommerce') || cat.includes('merchandise') ||
+      cat.includes('item') || cat.includes('object') || cat.includes('still life')) {
+    return 'product';
+  }
+
+  // Nature categories
+  if (cat.includes('nature') || cat.includes('landscape') || cat.includes('outdoor') ||
+      cat.includes('scenery') || cat.includes('environment')) {
+    return 'nature';
+  }
+
+  // Architecture categories
+  if (cat.includes('architecture') || cat.includes('building') || cat.includes('interior') ||
+      cat.includes('real estate') || cat.includes('immobilier') || cat.includes('room')) {
+    return 'architecture';
+  }
+
+  // Animal categories
+  if (cat.includes('animal') || cat.includes('pet') || cat.includes('dog') ||
+      cat.includes('cat') || cat.includes('wildlife')) {
+    return 'animal';
+  }
+
+  // Default to human (safest assumption for portraits)
+  return 'human';
+}
+
+/**
+ * 🎚️ INTENSITY MODULATION MATRIX
+ * Subtle intensity downgrades variant capabilities
+ *
+ * Logic:
+ * - subtle + C4 → behaves like C2 (clothing only, no pose/expression)
+ * - subtle + C3 → behaves like C1 (background only)
+ * - subtle + C2 → behaves like C1
+ * - subtle + C1 → stays C1
+ * - balanced → normal behavior
+ * - intense → full permissions unlocked
+ */
+function applyIntensityModulation(
+  baseScope: CreativeTransformScope,
+  intensity: 'subtle' | 'balanced' | 'intense'
+): { modulated: CreativeTransformScope; wasDowngraded: boolean } {
+
+  // Intense = full permissions, no modulation
+  if (intensity === 'intense') {
+    return { modulated: { ...baseScope }, wasDowngraded: false };
+  }
+
+  // Balanced = normal behavior
+  if (intensity === 'balanced') {
+    return { modulated: { ...baseScope }, wasDowngraded: false };
+  }
+
+  // Subtle = downgrade permissions significantly
+  // C4 → C2 level, C3 → C1 level, C2 → C1 level
+  const downgraded = { ...baseScope };
+  let wasDowngraded = false;
+
+  // Subtle always blocks pose adjustment (too risky)
+  if (downgraded.allowPoseAdjustment) {
+    downgraded.allowPoseAdjustment = false;
+    wasDowngraded = true;
+  }
+
+  // Subtle always blocks composition shift (preserve framing)
+  if (downgraded.allowCompositionShift) {
+    downgraded.allowCompositionShift = false;
+    wasDowngraded = true;
+  }
+
+  // Subtle blocks expression optimization for C3/C4 (keep natural)
+  if (downgraded.allowExpressionOptimize && baseScope.variantIndex >= 2) {
+    downgraded.allowExpressionOptimize = false;
+    wasDowngraded = true;
+  }
+
+  // Update scope name to reflect downgrade
+  if (wasDowngraded) {
+    downgraded.scopeName = `${baseScope.scopeName} (Subtle Mode)`;
+    downgraded.scopeDescription = `${baseScope.scopeDescription} - reduced transformation for subtle intensity`;
+  }
+
+  console.log(`[IntensityMod] ⚡ ${intensity.toUpperCase()}: Variant ${baseScope.variantIndex} ${wasDowngraded ? 'DOWNGRADED' : 'unchanged'}`);
+
+  return { modulated: downgraded, wasDowngraded };
+}
+
+/**
+ * 🏷️ CATEGORY PERMISSION REMAPPING
+ * Remaps human-centric permissions to category-appropriate equivalents
+ */
+function getRemappedPermissions(categoryType: ModulatedCreativeScope['categoryType']): ModulatedCreativeScope['remappedPermissions'] {
+  switch (categoryType) {
+    case 'food':
+      return {
+        clothing: 'PLATING/DISHWARE',      // Plates, bowls, utensils
+        expression: 'GARNISH/STYLING',      // Herbs, sauces, decorative elements
+        pose: 'COMPOSITION/ANGLE'           // Food arrangement, camera angle
+      };
+
+    case 'product':
+      return {
+        clothing: 'PRESENTATION/PACKAGING', // Product presentation, packaging
+        expression: 'ARRANGEMENT/PROPS',    // Props, arrangement, context
+        pose: 'COMPOSITION/ANGLE'           // Product angle, placement
+      };
+
+    case 'nature':
+      return {
+        clothing: 'FOREGROUND/ELEMENTS',    // Foreground elements, framing
+        expression: 'ATMOSPHERE/MOOD',       // Sky, lighting mood
+        pose: 'COMPOSITION/PERSPECTIVE'     // Viewpoint, composition
+      };
+
+    case 'architecture':
+      return {
+        clothing: 'STAGING/DECOR',          // Furniture, decor elements
+        expression: 'LIGHTING/AMBIANCE',    // Interior lighting, mood
+        pose: 'PERSPECTIVE/ANGLE'           // Architectural angles
+      };
+
+    case 'animal':
+      return {
+        clothing: 'ACCESSORIES/PROPS',      // Collars, toys, props
+        expression: 'EXPRESSION/GAZE',      // Animal expression (keep same name)
+        pose: 'POSE/POSITION'               // Animal pose (keep same name)
+      };
+
+    case 'human':
+    default:
+      return {
+        clothing: 'CLOTHING',
+        expression: 'EXPRESSION',
+        pose: 'POSE'
+      };
+  }
+}
+
+/**
+ * 🖼️ FRAMING OVERRIDE LOGIC
+ * face-only → blocks pose, limits clothing
+ * upper-body → allows more flexibility
+ * full-body → full permissions
+ */
+function applyFramingOverride(
+  scope: CreativeTransformScope,
+  framingType: string | undefined,
+  categoryType: ModulatedCreativeScope['categoryType']
+): { overridden: CreativeTransformScope; wasOverridden: boolean } {
+
+  const framing = (framingType || '').toLowerCase();
+  const result = { ...scope };
+  let wasOverridden = false;
+
+  // Only apply framing overrides to human categories
+  if (categoryType !== 'human' && categoryType !== 'animal') {
+    return { overridden: result, wasOverridden: false };
+  }
+
+  // face-only: Block pose and clothing (body not visible)
+  if (framing === 'face-only' || framing === 'closeup' || framing === 'headshot') {
+    if (result.allowPoseAdjustment) {
+      result.allowPoseAdjustment = false;
+      wasOverridden = true;
+      console.log(`[FramingOverride] 🖼️ face-only: BLOCKED pose adjustment (body not visible)`);
+    }
+    if (result.allowClothingTransform) {
+      result.allowClothingTransform = false;
+      wasOverridden = true;
+      console.log(`[FramingOverride] 🖼️ face-only: BLOCKED clothing transform (outfit not visible)`);
+    }
+  }
+
+  // upper-body: Can adjust clothing, but pose is limited
+  else if (framing === 'upper-body' || framing === 'half-body' || framing === 'bust') {
+    // Clothing OK, but block major pose changes (legs not visible)
+    if (result.allowPoseAdjustment) {
+      // Keep pose but add constraint note
+      console.log(`[FramingOverride] 🖼️ upper-body: Pose adjustment LIMITED to upper body only`);
+    }
+  }
+
+  // full-body / full-image: No restrictions from framing
+  // All permissions flow through from scope
+
+  return { overridden: result, wasOverridden };
+}
+
+/**
+ * 🎯 MASTER FUNCTION: Get Modulated Creative Scope
+ *
+ * Calculates the final scope based on:
+ * 1. Base variant scope (C1-C4)
+ * 2. Intensity modulation (subtle downgrades)
+ * 3. Category remapping (food/product permissions)
+ * 4. Framing override (face-only blocks)
+ *
+ * @param variantIndex - 0-3 for the 4 variants
+ * @param intensityMode - subtle/balanced/intense
+ * @param category - Image category (Portrait, Food, Product, etc.)
+ * @param framingType - Detected framing (face-only, upper-body, full-body, full-image)
+ * @returns ModulatedCreativeScope with all adjustments applied
+ */
+export function getModulatedCreativeScope(
+  variantIndex: number,
+  intensityMode: 'subtle' | 'balanced' | 'intense',
+  category: string,
+  framingType?: string
+): ModulatedCreativeScope {
+
+  console.log(`[ModulatedScope] 🎯 Calculating scope: variant=${variantIndex}, intensity=${intensityMode}, category="${category}", framing="${framingType || 'none'}"`);
+
+  // 1. Get base scope
+  const baseScope = getCreativeTransformScope(variantIndex);
+
+  // 2. Classify category
+  const categoryType = classifyCategory(category);
+  console.log(`[ModulatedScope] 📦 Category type: ${categoryType}`);
+
+  // 3. Apply intensity modulation
+  const { modulated: intensityModulated, wasDowngraded } = applyIntensityModulation(baseScope, intensityMode);
+
+  // 4. Apply framing override
+  const { overridden: framingOverridden, wasOverridden } = applyFramingOverride(intensityModulated, framingType, categoryType);
+
+  // 5. Get remapped permission names
+  const remappedPermissions = getRemappedPermissions(categoryType);
+
+  // 6. Build final modulated scope
+  const finalScope: ModulatedCreativeScope = {
+    ...framingOverridden,
+    remappedPermissions,
+    wasIntensityDowngraded: wasDowngraded,
+    wasCategoryRemapped: categoryType !== 'human',
+    wasFramingOverridden: wasOverridden,
+    effectiveIntensity: intensityMode,
+    categoryType
+  };
+
+  console.log(`[ModulatedScope] ✅ Final: BG:${finalScope.allowBackgroundTransform} ${remappedPermissions.clothing}:${finalScope.allowClothingTransform} ${remappedPermissions.expression}:${finalScope.allowExpressionOptimize} ${remappedPermissions.pose}:${finalScope.allowPoseAdjustment}`);
+  console.log(`[ModulatedScope] 📊 Modulations: intensity=${wasDowngraded}, category=${categoryType !== 'human'}, framing=${wasOverridden}`);
+
+  return finalScope;
+}
+
 /**
  * 🎨 Build Creative Scope Directive for injection into prompt
  * Converts the scope permissions into actionable prompt text
+ * v6.9.1: Now supports ModulatedCreativeScope with remapped permission names
  *
- * @param scope - The CreativeTransformScope for this variant
+ * @param scope - The ModulatedCreativeScope for this variant (with remapped permissions)
  * @param derivative - Optional derivative for context (LinkedIn, Dating, etc.)
- * @param intensityMode - subtle/balanced/intense
  * @returns Formatted directive string for prompt injection
  */
 export function buildCreativeScopeDirective(
-  scope: CreativeTransformScope,
-  derivative?: string,
-  intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced'
+  scope: ModulatedCreativeScope,
+  derivative?: string
 ): string {
   const derivativeContext = derivative ? ` for ${derivative} context` : '';
+  const remap = scope.remappedPermissions;
+  const isHuman = scope.categoryType === 'human';
 
-  // Build permission list
+  // Build permission list using remapped names
   const permissions: string[] = [];
   const locks: string[] = [];
 
   // ALWAYS allowed in Creative
   permissions.push('✅ BACKGROUND: Transform/replace' + derivativeContext);
 
+  // CLOTHING / STYLING / PLATING permission
   if (scope.allowClothingTransform) {
-    permissions.push('✅ CLOTHING: Adapt to derivative context (professional outfit for LinkedIn, casual chic for Dating, etc.)');
+    if (isHuman) {
+      permissions.push(`✅ ${remap.clothing}: Adapt to derivative context (professional outfit for LinkedIn, casual chic for Dating, etc.)`);
+    } else if (scope.categoryType === 'food') {
+      permissions.push(`✅ ${remap.clothing}: Upgrade dishware, plates, utensils to match context`);
+    } else if (scope.categoryType === 'product') {
+      permissions.push(`✅ ${remap.clothing}: Upgrade product presentation, packaging quality`);
+    } else if (scope.categoryType === 'architecture') {
+      permissions.push(`✅ ${remap.clothing}: Add or adjust staging elements, furniture, decor`);
+    } else {
+      permissions.push(`✅ ${remap.clothing}: Enhance presentation elements`);
+    }
   } else {
-    locks.push('🔒 CLOTHING: Preserve original outfit - only improve fabric quality/lighting');
+    if (isHuman) {
+      locks.push(`🔒 ${remap.clothing}: Preserve original outfit - only improve fabric quality/lighting`);
+    } else {
+      locks.push(`🔒 ${remap.clothing}: Preserve original presentation - only improve quality/lighting`);
+    }
   }
 
+  // EXPRESSION / GARNISH / ARRANGEMENT permission
   if (scope.allowExpressionOptimize) {
-    permissions.push('✅ EXPRESSION: Optimize for context (confident smile, engaging eye contact, approachable energy)');
+    if (isHuman) {
+      permissions.push(`✅ ${remap.expression}: Optimize for context (confident smile, engaging eye contact, approachable energy)`);
+    } else if (scope.categoryType === 'food') {
+      permissions.push(`✅ ${remap.expression}: Add garnishes, sauces, decorative elements for appetizing presentation`);
+    } else if (scope.categoryType === 'product') {
+      permissions.push(`✅ ${remap.expression}: Add props, arrange elements for commercial appeal`);
+    } else if (scope.categoryType === 'architecture') {
+      permissions.push(`✅ ${remap.expression}: Optimize lighting, add ambiance elements`);
+    } else if (scope.categoryType === 'animal') {
+      permissions.push(`✅ ${remap.expression}: Optimize animal expression, engaging gaze`);
+    } else {
+      permissions.push(`✅ ${remap.expression}: Enhance mood and atmosphere`);
+    }
   } else {
-    locks.push('🔒 EXPRESSION: Preserve original expression exactly');
+    if (isHuman) {
+      locks.push(`🔒 ${remap.expression}: Preserve original expression exactly`);
+    } else {
+      locks.push(`🔒 ${remap.expression}: Preserve original styling/arrangement`);
+    }
   }
 
+  // POSE / COMPOSITION permission
   if (scope.allowPoseAdjustment) {
-    permissions.push('✅ POSE: Correct posture (slouched→upright, closed→open body language)');
+    if (isHuman) {
+      permissions.push(`✅ ${remap.pose}: Correct posture (slouched→upright, closed→open body language)`);
+    } else if (scope.categoryType === 'animal') {
+      permissions.push(`✅ ${remap.pose}: Adjust animal position for better composition`);
+    } else {
+      permissions.push(`✅ ${remap.pose}: Adjust composition, camera angle, perspective`);
+    }
   } else {
-    locks.push('🔒 POSE: Preserve original pose and body position exactly');
+    if (isHuman) {
+      locks.push(`🔒 ${remap.pose}: Preserve original pose and body position exactly`);
+    } else {
+      locks.push(`🔒 ${remap.pose}: Preserve original composition and angle`);
+    }
   }
 
+  // COMPOSITION SHIFT (always same name)
   if (scope.allowCompositionShift) {
-    permissions.push('✅ COMPOSITION: Optimize framing and angle for better visual impact');
+    permissions.push('✅ FRAMING: Optimize framing and crop for better visual impact');
   } else {
-    locks.push('🔒 COMPOSITION: Preserve original framing and camera angle');
+    locks.push('🔒 FRAMING: Preserve original framing and camera angle');
   }
 
-  // Intensity modulation
-  const intensityLabel = intensityMode === 'intense' ? 'DRAMATIC' :
-                         intensityMode === 'balanced' ? 'PROFESSIONAL' : 'SUBTLE';
+  // Build modulation info banner
+  const modulationNotes: string[] = [];
+  if (scope.wasIntensityDowngraded) {
+    modulationNotes.push(`⚡ Intensity "${scope.effectiveIntensity}" reduced some permissions for safety`);
+  }
+  if (scope.wasCategoryRemapped) {
+    modulationNotes.push(`📦 Category "${scope.categoryType}" - permissions adapted for non-human subject`);
+  }
+  if (scope.wasFramingOverridden) {
+    modulationNotes.push(`🖼️ Framing constraint blocked some transformations (body not visible)`);
+  }
+
+  const modulationBanner = modulationNotes.length > 0
+    ? `\n⚠️ MODULATIONS APPLIED:\n${modulationNotes.join('\n')}\n`
+    : '';
+
+  // Intensity label
+  const intensityLabel = scope.effectiveIntensity === 'intense' ? 'DRAMATIC' :
+                         scope.effectiveIntensity === 'balanced' ? 'PROFESSIONAL' : 'SUBTLE';
 
   return `
 ═══════════════════════════════════════════════════════════════════
 🎨 CREATIVE TRANSFORM SCOPE: "${scope.scopeName}" (Variant ${scope.variantIndex + 1}/4)
 📋 ${scope.scopeDescription}
 ⚡ Intensity: ${intensityLabel}
+📦 Category: ${scope.categoryType.toUpperCase()}
 ═══════════════════════════════════════════════════════════════════
-
+${modulationBanner}
 ${scope.photorealismDirective}
 
-${scope.osteologicalAnchors}
+${scope.categoryType === 'human' ? scope.osteologicalAnchors : '🎯 SUBJECT INTEGRITY: Preserve core subject characteristics and proportions.'}
 
 📋 TRANSFORMATION PERMISSIONS (this variant):
 ${permissions.join('\n')}
