@@ -360,7 +360,7 @@ SUBTLE CREATIVE ("Soft Glam" - The Enhancement) - v7.2.0:
 • CLEAN and POLISH only - never RECREATE
 - NO style change
 
-⚠️ CONDITIONAL RULES (see LAW 3 for details):
+⚠️ CONDITIONAL RULES:
 - 💇 Hairstyle: ONLY if focus is "Coiffure/Hairstyle" - visible improvements, NO color change
 - 💄 Makeup: ONLY for WOMEN, not systematic in subtle mode
 
@@ -394,7 +394,7 @@ BALANCED CREATIVE ("Expert Polish" - The Style Upgrade):
 - Better fit, cleaner lines, professional appearance
 - Sartorial polish (no wrinkles, proper drape)
 
-⚠️ CONDITIONAL RULES (see LAW 3 for details):
+⚠️ CONDITIONAL RULES:
 - 💇 Hairstyle: ONLY if focus is "Coiffure/Hairstyle" - significant changes, color OK
 - 💄 Makeup: ONLY for WOMEN - possible if absent (not systematic)
 
@@ -434,7 +434,7 @@ INTENSE CREATIVE ("Metamorphosis" - The Transformation):
 - If subjects are far apart → "Closer proximity, cohesive grouping"
 - Create visual connection between subjects
 
-⚠️ CONDITIONAL RULES (see LAW 3 for details):
+⚠️ CONDITIONAL RULES:
 - 💇 Hairstyle: ONLY if focus is "Coiffure/Hairstyle" - most daring styles, color OK
 - 💄 Makeup: ONLY for WOMEN - MANDATORY if absent (elegant visible), add manicure
 

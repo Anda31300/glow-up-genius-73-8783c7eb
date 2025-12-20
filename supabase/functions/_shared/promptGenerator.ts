@@ -4213,6 +4213,35 @@ export function sanitizePromptForGeneration(
   }
 
   // ========================================
+  // STEP 6.55: FORBIDDEN_PHRASES - v7.8.2 SCORCHED EARTH
+  // ========================================
+  // CRITICAL: These phrases MUST NEVER appear in final prompts.
+  // They add noise, cause confusion, or indicate broken code.
+  const FORBIDDEN_PHRASES = [
+    /\bIn order to\b/gi,
+    /\bMake sure to\b/gi,
+    /\bPlease\b/gi,
+    /\bAttempt to\b/gi,
+    /\bThe goal is\b/gi,
+    /\bThis variant focuses on\b/gi,
+    /\bAs described above\b/gi,
+    /\bUniversal required\b/gi,
+    /\bUniversal forbidden\b/gi,
+    /\bBiometric identity lock\b/gi,
+    /\bPhotorealism enforcement\b/gi,
+    /\bAnti-sibling rules?\b/gi,
+    /\[object Object\]/gi,  // Code bug indicator
+    /\bLAW 3\b/gi,          // Legacy reference
+    /\bLaw 3\b/gi,
+    /\bSIBLING EFFECT\b/gi,
+    /\bWhy this matters\b/gi,
+  ];
+
+  for (const pattern of FORBIDDEN_PHRASES) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+
+  // ========================================
   // STEP 6.6: PRESERVE → LOCK REPLACEMENT - v6.8.0
   // ========================================
   // "Preserve" is ambiguous (preserve pixels vs preserve identity).

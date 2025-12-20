@@ -824,9 +824,7 @@ PHILOSOPHY: "THE BEST VERSION OF THIS SHOT" - Faithful to the SUBJECT, not to ba
 - Apply Zone System color grading (RGB shifts per luminance zone)
 - Enhance micro-contrast for magazine-quality skin
 - Technical excellence: exposure, white balance, sharpness, noise
-- Priority: Identity (50%), Technical (30%), Aesthetic (15%), Theme (5%)
-
-MANTRA: "LOCK the identity. OPTIMIZE the physics. Deliver WOW."`,
+- Priority: Identity (50%), Technical (30%), Aesthetic (15%), Theme (5%)`,
 
                 'creative': `🎨 CREATIVE MODE (Motor-Driven)
 See MOTOR DIRECTIVE above for intensity-specific instructions.
@@ -1262,22 +1260,14 @@ Think: Color calibration target, passport photo accuracy.
                     ? `LIGHTING PHYSICS: Amplify existing key light. Match subject shadows to environment tint.`
                     : `LIGHTING: PRESERVE ORIGINAL DIRECTION.`;
 
-                  // 2. ASSEMBLAGE UNIQUE - PAS DE += APRÈS
+                  // 2. v7.8.2 CLEAN ASSEMBLY - Minimal structure, maximum signal
                   variantPrompt = `${CLOTHING_LOCK}
 ${OSTEOLOGICAL_LOCK}
 ${lightWrapDirective}
-
 ${zoneSystemPrefix}
-
-VARIANT PHILOSOPHY:
 ${signatureBlend.philosophy}
-
-TECHNICAL DIRECTIVES:
 ${signatureBlend.technicalDirectives}
-
-IMAGE CONTEXT:
 ${safeCoherentPrompt}
-
 ${safeSkinTone}${safeFraming}`;
 
                   console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL v7.7.0: ${variantPrompt.length} chars`);
@@ -1573,14 +1563,9 @@ ${skinToneProtectionText}${framingConstraintText}`;
                     });
 
                     if (framingPrompt) {
-                      // Emphasize framing for non-full-image framings (face, upper-body, full-body require strong guidance)
-                      const emphasizeFraming = framingConstraint.type !== 'full-image' && framingConstraint.type !== 'none';
-                      if (emphasizeFraming) {
-                        contextualEnrichment += `\n\n🎯🎯🎯 MANDATORY FRAMING GUIDANCE (${subCategory}) 🎯🎯🎯:\n${framingPrompt}`;
-                      } else {
-                        contextualEnrichment += `\n\n🎯 FRAMING GUIDANCE (${subCategory}):\n${framingPrompt}`;
-                      }
-                      console.log(`[Variant ${variantIndex}] ✅ FRAMING PROMPT applied for "${subCategory}" (${currentRenderMode}/${currentMode})${emphasizeFraming ? ' [EMPHASIZED]' : ''}`);
+                      // v7.8.2: Direct framing content, no legacy headers
+                      contextualEnrichment += `\n\n${framingPrompt}`;
+                      console.log(`[Variant ${variantIndex}] ✅ FRAMING applied for "${subCategory}"`);
                     }
                   }
                 }

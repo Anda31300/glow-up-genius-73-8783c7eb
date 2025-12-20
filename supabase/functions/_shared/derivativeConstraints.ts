@@ -39,7 +39,7 @@ const FULL_IMAGE_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
   creative: {
     subtle: "Full scene with subtle creative refinements. Minor pose adjustments allowed.",
     balanced: "Full scene with creative freedom. Pose and angle adjustments authorized.",
-    intense: "Full scene with MAXIMUM creative latitude. Pose, angle, staging, clothing changes AUTHORIZED per LAW 3."
+    intense: "Full scene with MAXIMUM creative latitude. Pose, angle, staging, clothing changes AUTHORIZED."
   }
 };
 
