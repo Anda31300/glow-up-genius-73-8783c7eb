@@ -20,6 +20,40 @@ Nettoyer le code legacy et imposer la logique V4 PURISTE stricte.
 | Suppression generateContextualDerivativePrompt pour FAITHFUL | ✅ |
 | Signature Blends = Single Source of Truth pour FAITHFUL | ✅ |
 
+#### Détail des Modifications (enhance-image/index.ts)
+
+**AVANT (v7.4.1):**
+```typescript
+// Ligne 8 - Imports avec orphelins
+import { ..., buildBackgroundColorGrading, getModulatedCreativeScope,
+         buildCreativeScopeDirective, ... } from "../_shared/promptGenerator.ts";
+
+// Ligne 13 - Import legacy
+import { generateContextualDerivativePrompt, ... } from "../_shared/contextualDerivatives.ts";
+
+// Lignes 1536-1570 - Appel legacy pour FAITHFUL
+if (derivative && shouldUseLegacyDerivatives) {
+  derivativePrompt = generateContextualDerivativePrompt({...});
+}
+```
+
+**APRÈS (v7.5.0):**
+```typescript
+// Ligne 8-9 - Imports nettoyés
+// v7.5.0 GOLDEN MASTER: Cleaned orphan imports
+import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend,
+         SIGNATURE_BLEND_TITLES, applyBlendGuards, buildCreativeEngine,
+         CONVERGENCE_NEGATIVES, ... } from "../_shared/promptGenerator.ts";
+
+// Ligne 13-14 - generateContextualDerivativePrompt SUPPRIMÉ
+// v7.5.0 - generateContextualDerivativePrompt REMOVED (legacy)
+import { generateFramingPrompt, ... } from "../_shared/contextualDerivatives.ts";
+
+// Lignes 1536-1547 - Legacy SUPPRIMÉ
+// v7.5.0 GOLDEN MASTER: LEGACY generateContextualDerivativePrompt REMOVED
+// AFTER: Signature Blends now contain all context (Zone System philosophy)
+```
+
 ### Chantier 2: Nettoyage promptGenerator.ts
 
 | Action | Statut |
@@ -27,87 +61,275 @@ Nettoyer le code legacy et imposer la logique V4 PURISTE stricte.
 | Suppression buildPreservationRules() | ✅ |
 | STRUCTURE_LOCKS + Signature Blends remplacent les "preservation rules" | ✅ |
 
+#### Détail des Modifications (promptGenerator.ts)
+
+**AVANT (v7.4.1):**
+```typescript
+// Lignes 2178-2182 - Appel legacy
+if (effectiveRenderMode === 'faithful') {
+  sections.push(buildPreservationRules(category, subCategory));
+}
+
+// Lignes 2348-2382 - Fonction legacy
+function buildPreservationRules(category: string, subCategory: string): string {
+  // 34 lignes de code générique...
+}
+```
+
+**APRÈS (v7.5.0):**
+```typescript
+// Lignes 2178-2184 - Commentaire explicatif
+// 🧹 v7.5.0 GOLDEN MASTER: buildPreservationRules REMOVED
+// REPLACED BY: STRUCTURE_LOCKS + Signature Blend philosophies
+
+// Lignes 2348-2356 - Fonction SUPPRIMÉE
+// 🧹 v7.5.0 GOLDEN MASTER: buildPreservationRules REMOVED
+// This function was a generic "preservation rules" generator.
+// REPLACED BY: STRUCTURE_LOCKS + Signature Blend philosophies
+```
+
 ### Chantier 3: V4 PURISTE - LIGHT_PHYSICS_LOCK
 
 **RÈGLE CRITIQUE:** V4 est le "Safe Haven" pour les utilisateurs qui ne veulent AUCUN changement de physique lumineuse.
 
+#### Localisation du Code
+- **Fichier:** `promptGenerator.ts`
+- **Fonction:** `buildCorrectorBlend()` (lignes ~4810-4887)
+- **Nouveaux negativePrompts:** 17 items (vs 6 avant)
+
+#### Matrice V1-V4 Complète (FAITHFUL MODE)
+
+| Variante | Nom | Semantic Relighting | Light Wrap | Corrections Optiques |
+|----------|-----|---------------------|------------|---------------------|
+| **V1** | Golden Hour | ✅ (balanced/intense) | ✅ (intense) | ✅ |
+| **V2** | Editorial | ✅ (balanced/intense) | ✅ (intense) | ✅ |
+| **V3** | Vibrant | ✅ (balanced/intense) | ✅ (intense) | ✅ |
+| **V4** | Technical Polish | ❌ **JAMAIS** | ❌ **JAMAIS** | ✅ UNIQUEMENT |
+
+#### Code V4 PURISTE (buildCorrectorBlend)
+
 ```typescript
-// buildCorrectorBlend (V4) - v7.5.0 LIGHT_PHYSICS_LOCK
+// promptGenerator.ts:4810-4817
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔒 v7.5.0 GOLDEN MASTER: V4 PURISTE - LIGHT_PHYSICS_LOCK
+// ═══════════════════════════════════════════════════════════════════════════
+// V4 is the "Safe Haven" for users who want ZERO light physics changes.
+// NO Semantic Relighting, NO Light Wrap, NO creative light manipulation.
+// ONLY optical corrections: Denoise, Sharpness, White Balance, Histogram.
+// This is IMMUTABLE regardless of intensity (subtle/balanced/intense).
+// ═══════════════════════════════════════════════════════════════════════════
+```
+
+#### Philosophy V4 (injectée dans le prompt)
+```
 🔒 LIGHT_PHYSICS_LOCK (V4 PURISTE MODE - IMMUTABLE)
 ═══════════════════════════════════════════════════════════════════════════
 LIGHTING: PRESERVE ORIGINAL. NO RELIGHTING. OPTICAL CORRECTION ONLY.
 
-❌ FORBIDDEN (même en mode intense):
+This variant is the USER'S SAFE HAVEN. They chose V4 because they want:
+• ZERO light direction changes
+• ZERO shadow manipulation
+• ZERO rim light addition
+• ZERO light wrap effects
+• ZERO semantic relighting
+
+⚠️ CRITICAL: Even if intensity is "intense", V4 NEVER adds creative lighting.
+```
+
+#### Technical Directives V4 (injectées dans le prompt)
+```
+🔒 LIGHT_PHYSICS_LOCK ACTIVE:
+• PRESERVE original light direction - DO NOT MODIFY
+• PRESERVE original shadow positions - DO NOT FILL/MOVE
+• PRESERVE original highlight positions - DO NOT SHIFT
+• NO rim light, kicker light, or any light addition
+• NO light wrap from background to subject
+• NO semantic relighting based on context
+
+✅ ALLOWED OPTICAL CORRECTIONS:
+• White Balance: D65 neutral (6500K reference)
+• Exposure: Histogram-centered, no clipping
+• Color: sRGB accurate, no grading
+• Sharpness: Optical clarity restoration
+• Denoise: Luminance noise reduction
+
+❌ FORBIDDEN (V4 PURISTE = ABSOLUTE):
 • Semantic Relighting
 • Light Wrap / Photometric Light Wrap
-• Shadow fill qui change la direction de lumière
+• Shadow fill that changes light direction
 • Rim light addition
-• Creative lighting manipulation
+• Creative light manipulation
+```
 
-✅ ALLOWED (corrections optiques uniquement):
-• Exposure correction (histogram optimization)
-• Denoise (sensor noise reduction)
-• Sharpness (optical clarity restoration)
-• White Balance (color temperature neutralization)
+#### Negative Prompts V4 (17 items)
+```typescript
+negativePrompts: [
+  // Original V4 negatives (6)
+  'color grading', 'warm cast', 'cool cast', 'film look', 'cinematic', 'artistic',
+  // v7.5.0 PURISTE: Light physics negatives (11)
+  'semantic relighting', 'light wrap', 'photometric light wrap', 'relighting',
+  'rim light', 'added rim light', 'kicker light', 'creative lighting',
+  'shadow fill', 'light direction change', 'dramatic lighting'
+]
 ```
 
 ### Chantier 4: Vérifications (Déjà Implémenté)
 
-| Module | Statut |
-|--------|--------|
-| CONVERGENCE_NEGATIVES (20 items) | ✅ v7.2.0 |
-| Injection dans Faithful + Creative | ✅ v7.2.0 |
-| antiSiblingRules (balanced/intense) | ✅ v7.0.1 |
-| Wedding DRESS_LOCK | ✅ v7.1.0 |
-| Group Consistency | ✅ v7.1.0 |
-| Material Physics (Animal/Food/Product/Architecture/Nature) | ✅ v7.4.1 |
+| Module | Statut | Version |
+|--------|--------|---------|
+| CONVERGENCE_NEGATIVES (20 items) | ✅ | v7.2.0 |
+| Injection dans Faithful + Creative | ✅ | v7.2.0 |
+| antiSiblingRules (balanced/intense) | ✅ | v7.0.1 |
+| Wedding DRESS_LOCK | ✅ | v7.1.0 |
+| Group Consistency | ✅ | v7.1.0 |
+| Material Physics (Animal/Food/Product/Architecture/Nature) | ✅ | v7.4.1 |
+| Framing Guard (Outfit Directive) | ✅ | v7.4.0 |
 
 ### Fichiers Modifiés v7.5.0
 
-| Fichier | Changements |
-|---------|-------------|
-| `enhance-image/index.ts` | -3 imports orphelins, -40 lignes legacy |
-| `promptGenerator.ts` | -buildPreservationRules, +V4 PURISTE |
+| Fichier | Lignes Avant | Lignes Après | Delta |
+|---------|--------------|--------------|-------|
+| `enhance-image/index.ts` | ~2100 | ~2060 | -40 |
+| `promptGenerator.ts` | ~5050 | ~5100 | +50 (V4 PURISTE) |
+| `GLOW_UP_SYSTEM_ARCHITECTURE.md` | ~350 | ~450 | +100 |
 
-### Architecture Finale
+### Imports Supprimés (Code Mort)
+
+| Import | Fichier Source | Raison |
+|--------|----------------|--------|
+| `buildBackgroundColorGrading` | promptGenerator.ts | Non utilisé |
+| `getModulatedCreativeScope` | promptGenerator.ts | Non utilisé |
+| `buildCreativeScopeDirective` | promptGenerator.ts | Non utilisé |
+| `ModulatedCreativeScope` (type) | promptGenerator.ts | Non utilisé |
+| `generateContextualDerivativePrompt` | contextualDerivatives.ts | Legacy FAITHFUL |
+
+### Fonctions Supprimées
+
+| Fonction | Fichier | Lignes | Remplacée Par |
+|----------|---------|--------|---------------|
+| `buildPreservationRules()` | promptGenerator.ts | 34 | STRUCTURE_LOCKS + signatureBlend |
+
+### Architecture Finale v7.5.0
 
 ```
-FAITHFUL MODE (v7.5.0):
-┌─────────────────────────────────────────┐
-│ STRUCTURE_LOCKS (Osteo + Clothing)      │
-│            ↓                            │
-│ zoneSystemPrefix (V1-V4 Zone System)    │
-│            ↓                            │
-│ coherentPrompt (Gemini strategy)        │
-│            ↓                            │
-│ signatureBlend (philosophy + technical) │
-│            ↓                            │
-│ ┌─────────────────────────────────┐     │
-│ │ V4 = PURISTE (LIGHT_PHYSICS_LOCK) │   │
-│ │ V1-V3 = Studio (Light allowed)    │   │
-│ └─────────────────────────────────┘     │
-│            ↓                            │
-│ CONVERGENCE_NEGATIVES (shared)          │
-│            ↓                            │
-│ FLUX (0.40 Strength)                    │
-└─────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                           FAITHFUL MODE                                  │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ STRUCTURE_LOCKS (enhance-image/index.ts:XXX)                     │   │
+│  │ ├── CLOTHING_LOCK: Preserve exact garment                       │   │
+│  │ └── OSTEOLOGICAL_ANCHORS: Preserve bone structure               │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ zoneSystemPrefix (Zone System V1-V4)                             │   │
+│  │ ├── SOURCE zones (light emitters)                                │   │
+│  │ ├── RECEIVER zones (lit surfaces)                                │   │
+│  │ ├── REFLECTIVE zones (bounced light)                             │   │
+│  │ └── TRANSMISSIVE zones (translucent materials)                   │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ coherentPrompt (Gemini strategy)                                 │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ signatureBlend (getSignatureBlend → buildXxxBlend)               │   │
+│  │                                                                   │   │
+│  │  V1: buildPuristBlend()    → Golden Hour (Semantic Relighting OK)│   │
+│  │  V2: buildSculptorBlend()  → Editorial (Semantic Relighting OK)  │   │
+│  │  V3: buildEditorialBlend() → Vibrant (Semantic Relighting OK)    │   │
+│  │  V4: buildCorrectorBlend() → 🔒 PURISTE (LIGHT_PHYSICS_LOCK)     │   │
+│  │                                                                   │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ CONVERGENCE_NEGATIVES (20 items - shared with Creative)         │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ FLUX API (Strength: 0.40)                                        │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
 
-CREATIVE MODE (v7.5.0):
-┌─────────────────────────────────────────┐
-│ buildCreativeEngine() - SINGLE SOURCE   │
-│ ├── Motor (Subtle/Balanced/Intense)     │
-│ ├── Scope + Lighting + Zones + Color    │
-│ ├── Group/Wedding/Material Physics      │
-│ └── antiSiblingRules                    │
-│            ↓                            │
-│ outfitDirective (Framing Guard)         │
-│            ↓                            │
-│ coherentPrompt (Gemini strategy)        │
-│            ↓                            │
-│ CONVERGENCE_NEGATIVES (shared)          │
-│            ↓                            │
-│ FLUX (0.55 / 0.65 / 0.85 Strength)      │
-└─────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                           CREATIVE MODE                                  │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ buildCreativeEngine() - SINGLE SOURCE OF TRUTH                   │   │
+│  │ (promptGenerator.ts:1053)                                        │   │
+│  │                                                                   │   │
+│  │  ┌─────────────────────────────────────────────────────────┐    │   │
+│  │  │ MOTOR ROUTING (intensity-based)                          │    │   │
+│  │  │ ├── subtle   → buildCreativeMotorSubtle()   (0.55)       │    │   │
+│  │  │ ├── balanced → buildCreativeMotorBalanced() (0.65)       │    │   │
+│  │  │ └── intense  → buildCreativeMotorIntense()  (0.85)       │    │   │
+│  │  └─────────────────────────────────────────────────────────┘    │   │
+│  │                              ↓                                   │   │
+│  │  ┌─────────────────────────────────────────────────────────┐    │   │
+│  │  │ MODULES (appelés par chaque Motor)                       │    │   │
+│  │  │ ├── scopeDirective (getModulatedCreativeScope)           │    │   │
+│  │  │ ├── lightingDirective (getCreativeLightingDirective)     │    │   │
+│  │  │ ├── zoneDirective (getCreativeZoneDirective)             │    │   │
+│  │  │ └── colorDirective (getDerivativeColorPalette)           │    │   │
+│  │  └─────────────────────────────────────────────────────────┘    │   │
+│  │                              ↓                                   │   │
+│  │  ┌─────────────────────────────────────────────────────────┐    │   │
+│  │  │ SPECIAL MODULES (wrapper level)                          │    │   │
+│  │  │ ├── groupConsistencyDirective (if Group/Couple)          │    │   │
+│  │  │ ├── weddingSpecialDirective (if Wedding derivative)      │    │   │
+│  │  │ ├── materialPhysicsDirective (if !isHuman)               │    │   │
+│  │  │ └── antiSiblingRules (if isHuman && balanced/intense)    │    │   │
+│  │  └─────────────────────────────────────────────────────────┘    │   │
+│  │                                                                   │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ outfitDirective (getOutfitDirective + Framing Guard)            │   │
+│  │ creativeZoneSystem.ts:1394                                       │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ coherentPrompt (Gemini strategy)                                 │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ CONVERGENCE_NEGATIVES (20 items - shared with Faithful)         │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                              ↓                                          │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ FLUX API (Strength: 0.55 / 0.65 / 0.85)                         │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Comparaison V4 vs V1-V3 (Décision UX)
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                    MATRICE DE COMPORTEMENT LUMINEUX                    │
+├────────────────────────────────────────────────────────────────────────┤
+│                                                                        │
+│  Intensité    │    V1-V3 (Studio)      │    V4 (PURISTE)               │
+│  ─────────────┼────────────────────────┼────────────────────────────── │
+│  SUBTLE       │ ❌ No Relighting        │ ❌ No Relighting               │
+│               │ ❌ No Light Wrap        │ ❌ No Light Wrap               │
+│  ─────────────┼────────────────────────┼────────────────────────────── │
+│  BALANCED     │ ✅ Semantic Relighting  │ ❌ FORBIDDEN (LIGHT_PHYSICS_LOCK)│
+│               │ ❌ No Light Wrap        │ ❌ No Light Wrap               │
+│  ─────────────┼────────────────────────┼────────────────────────────── │
+│  INTENSE      │ ✅ Semantic Relighting  │ ❌ FORBIDDEN (LIGHT_PHYSICS_LOCK)│
+│               │ ✅ Light Wrap           │ ❌ FORBIDDEN (LIGHT_PHYSICS_LOCK)│
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+
+Légende:
+• V1-V3: Autorisés à sublimer la lumière (selon intensité)
+• V4: JAMAIS de modification de physique lumineuse (Safe Haven)
 ```
 
 ---
