@@ -574,6 +574,12 @@ export function getDerivativeColorPalette(
       } else if (derivativeLower.includes('linkedin') || derivativeLower.includes('professional')) {
         basePalette = PRODUCT_PALETTES.sleekTech; // Clean commercial
         console.log(`[ColorPalette] 🍽️ Food + Professional → Clean Commercial`);
+      } else if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
+        basePalette = WEDDING_PALETTES.romantic; // Wedding banquet vibes
+        console.log(`[ColorPalette] 🍽️ Food + Wedding → Romantic Wedding`);
+      } else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete')) {
+        basePalette = PARTY_PALETTES.celebration; // Party food vibes
+        console.log(`[ColorPalette] 🍽️ Food + Party → Golden Celebration`);
       } else {
         basePalette = FOOD_PALETTES.fresh;
         console.log(`[ColorPalette] 🍽️ Food Default → Fresh & Natural`);
@@ -587,15 +593,88 @@ export function getDerivativeColorPalette(
       } else if (derivativeLower.includes('luxury') || derivativeLower.includes('premium')) {
         basePalette = PRODUCT_PALETTES.luxuryProduct;
         console.log(`[ColorPalette] 📦 Product + Luxury → Luxury Premium`);
+      } else if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
+        basePalette = WEDDING_PALETTES.evening; // Elegant product for wedding
+        console.log(`[ColorPalette] 📦 Product + Wedding → Evening Elegance`);
+      } else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete')) {
+        basePalette = PARTY_PALETTES.vibrant;
+        console.log(`[ColorPalette] 📦 Product + Party → Vibrant Party`);
       } else {
         basePalette = PRODUCT_PALETTES.sleekTech;
         console.log(`[ColorPalette] 📦 Product Default → Sleek Minimalist`);
       }
     }
-    // 🏞️ NATURE / ARCHITECTURE / ANIMAL
+    // ═══════════════════════════════════════════════════════════════════
+    // 🏞️ NATURE v7.4.0 GOLDEN MASTER: Now with derivative routing
+    // ═══════════════════════════════════════════════════════════════════
+    else if (categoryType === 'nature') {
+      if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
+        // Nature + Wedding = Soft Floral Palette (garden wedding vibes)
+        basePalette = WEDDING_PALETTES.garden;
+        console.log(`[ColorPalette] 🏞️ Nature + Wedding → Garden Wedding (Soft Floral)`);
+      } else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete')) {
+        // Nature + Party = Vibrant outdoor party
+        basePalette = PARTY_PALETTES.cocktail;
+        console.log(`[ColorPalette] 🏞️ Nature + Party → Cocktail Chic`);
+      } else if (derivativeLower.includes('dating') || derivativeLower.includes('rencontre') || derivativeLower.includes('romantic')) {
+        // Nature + Dating = Romantic sunset walk
+        basePalette = DATING_PALETTES.goldenHour;
+        console.log(`[ColorPalette] 🏞️ Nature + Dating → Golden Hour Romance`);
+      } else if (derivativeLower.includes('vacation') || derivativeLower.includes('vacances') || derivativeLower.includes('travel')) {
+        // Nature + Vacation = Vibrant adventure
+        basePalette = VACATION_PALETTES.tropical;
+        console.log(`[ColorPalette] 🏞️ Nature + Vacation → Tropical Paradise`);
+      } else {
+        basePalette = VACATION_PALETTES.mediterranean;
+        console.log(`[ColorPalette] 🏞️ Nature Default → Mediterranean Dream`);
+      }
+    }
+    // ═══════════════════════════════════════════════════════════════════
+    // 🐾 ANIMAL v7.4.0 GOLDEN MASTER: Now with derivative routing
+    // ═══════════════════════════════════════════════════════════════════
+    else if (categoryType === 'animal') {
+      if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
+        // Animal + Wedding = Elegant pet at wedding (soft, romantic)
+        basePalette = WEDDING_PALETTES.romantic;
+        console.log(`[ColorPalette] 🐾 Animal + Wedding → Romantic Wedding (Pet in ceremony)`);
+      } else if (derivativeLower.includes('party') || derivativeLower.includes('fête') || derivativeLower.includes('fete')) {
+        // Animal + Party = Fun pet party colors
+        basePalette = PARTY_PALETTES.celebration;
+        console.log(`[ColorPalette] 🐾 Animal + Party → Golden Celebration`);
+      } else if (derivativeLower.includes('dating') || derivativeLower.includes('rencontre')) {
+        // Animal + Dating = Cute pet profile pic, warm colors
+        basePalette = DATING_PALETTES.softCoral;
+        console.log(`[ColorPalette] 🐾 Animal + Dating → Soft Coral (Cute pet vibes)`);
+      } else if (derivativeLower.includes('vacation') || derivativeLower.includes('vacances')) {
+        // Animal + Vacation = Adventure pet
+        basePalette = VACATION_PALETTES.tropical;
+        console.log(`[ColorPalette] 🐾 Animal + Vacation → Tropical Paradise`);
+      } else {
+        // Default: Natural, warm pet palette
+        basePalette = SOCIAL_PALETTES.clean;
+        console.log(`[ColorPalette] 🐾 Animal Default → Clean Contemporary`);
+      }
+    }
+    // 🏛️ ARCHITECTURE v7.4.0
+    else if (categoryType === 'architecture') {
+      if (derivativeLower.includes('wedding') || derivativeLower.includes('mariage')) {
+        basePalette = WEDDING_PALETTES.evening; // Elegant venue
+        console.log(`[ColorPalette] 🏛️ Architecture + Wedding → Evening Elegance`);
+      } else if (derivativeLower.includes('vacation') || derivativeLower.includes('vacances') || derivativeLower.includes('travel')) {
+        basePalette = VACATION_PALETTES.mediterranean;
+        console.log(`[ColorPalette] 🏛️ Architecture + Vacation → Mediterranean Dream`);
+      } else if (derivativeLower.includes('linkedin') || derivativeLower.includes('professional') || derivativeLower.includes('real estate')) {
+        basePalette = PRODUCT_PALETTES.sleekTech; // Clean commercial real estate
+        console.log(`[ColorPalette] 🏛️ Architecture + Professional → Sleek Minimalist`);
+      } else {
+        basePalette = VACATION_PALETTES.mediterranean;
+        console.log(`[ColorPalette] 🏛️ Architecture Default → Mediterranean Dream`);
+      }
+    }
+    // Fallback for any other non-human category
     else {
       basePalette = VACATION_PALETTES.mediterranean;
-      console.log(`[ColorPalette] 🏞️ Nature/Arch Default → Mediterranean`);
+      console.log(`[ColorPalette] 📦 Non-Human Default → Mediterranean`);
     }
   }
 

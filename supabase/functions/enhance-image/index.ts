@@ -12,8 +12,9 @@ import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
 import { generateContextualDerivativePrompt, generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
-// 👔 OUTFIT DIRECTIVE v7.3.0: Dynamic clothing based on derivative context
-import { getFramingConstraint, getCompositionRules, getOutfitDirective } from "../_shared/derivativeConstraints.ts";
+import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
+// 👔 OUTFIT DIRECTIVE v7.4.0 GOLDEN MASTER: Centralized in creativeZoneSystem with Framing Guard
+import { getOutfitDirective, buildOutfitPromptSection } from "../_shared/creativeZoneSystem.ts";
 // 🎨 CREATIVE ZONE SYSTEM: Now integrated via buildCreativeEngine in promptGenerator.ts
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
@@ -1268,9 +1269,10 @@ Think: Color calibration target, passport photo accuracy.
                     skinTone: analysisData?.detected_skin_tone
                   });
 
-                  // 👔 v7.3.0: Dynamic outfit directive based on derivative
-                  const outfitDirective = derivative ? getOutfitDirective(derivative) : null;
-                  const outfitSection = outfitDirective ? `\n${outfitDirective.directive}\n❌ OUTFIT FORBIDDEN: ${outfitDirective.forbidden.join(', ')}` : '';
+                  // 👔 v7.4.0 GOLDEN MASTER: Centralized outfit directive with Framing Guard
+                  // Now passes framingType to prevent suit rendering on face-only crops
+                  const outfitDirective = derivative ? getOutfitDirective(derivative, framingType) : null;
+                  const outfitSection = outfitDirective ? buildOutfitPromptSection(outfitDirective) : '';
 
                   // ═══════════════════════════════════════════════════════════════════
                   // 🎯 v7.3.0 SINGLE SOURCE OF TRUTH - CREATIVE PROMPT ASSEMBLY

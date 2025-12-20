@@ -908,6 +908,40 @@ function getNonHumanLightingSetup(category: string): LightingSetup {
     };
   }
 
+  // ═══════════════════════════════════════════════════════════════════
+  // 🏛️ ARCHITECTURE / INTERIOR / REAL ESTATE (v7.4.0 GOLDEN MASTER)
+  // ═══════════════════════════════════════════════════════════════════
+  if (cat.includes('architecture') || cat.includes('interior') || cat.includes('intérieur') ||
+      cat.includes('real estate') || cat.includes('immobilier') || cat.includes('building') ||
+      cat.includes('room') || cat.includes('exterior') || cat.includes('extérieur')) {
+    return {
+      name: 'Architectural Light',
+      keyLight: {
+        position: 'Golden Hour Angle (low horizon) or Window Light',
+        quality: 'Long shadows emphasizing structure and texture',
+        temperature: 'Warm 4500K for exterior, Neutral 5600K for interior'
+      },
+      fillLight: 'Natural ambient bounce from sky/walls',
+      rimLight: 'Edge light for architectural line definition',
+      mood: 'Structural, textured, spatial depth. Architectural photography.',
+      directive: `LIGHTING SETUP: ARCHITECTURAL PHOTOGRAPHY
+- Key Light: Golden hour angle for exteriors (long shadows, texture emphasis)
+           OR Window light for interiors (natural, inviting)
+- DO NOT use portrait lighting patterns (Rembrandt, Softbox 45°)
+- Emphasize:
+  • Structural lines and geometric patterns
+  • Material textures (brick, wood, glass, stone)
+  • Spatial depth and perspective
+  • Natural light sources (windows, skylights)
+- Color Temperature:
+  • Exterior: Warm golden hour (4500K) for atmosphere
+  • Interior: Neutral daylight (5600K) for accuracy
+- Preserve vertical lines (no keystoning distortion)
+- Goal: Showcase architectural beauty, material quality, spatial flow
+- NOT portrait lighting - this is ARCHITECTURAL lighting`
+    };
+  }
+
   // Default: Generic product/object lighting
   return {
     name: 'Generic Object Light',
@@ -1388,5 +1422,230 @@ ${config.venueCoherenceDirective}
 ${config.makeupPreservationDirective}
 
 ═══════════════════════════════════════════════════════════════════════════
+`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 👔 PHASE 7: CENTRALIZED OUTFIT DIRECTIVE v7.4.0 (GOLDEN MASTER)
+// ═══════════════════════════════════════════════════════════════════════════
+// MOVED FROM derivativeConstraints.ts to eliminate double injection conflict
+// Now integrated with Framing Guard for Face-Only protection
+// ═══════════════════════════════════════════════════════════════════════════
+
+export interface OutfitDirective {
+  directive: string;
+  forbidden: string[];
+  examples: string[];
+  framingGuardActive: boolean;
+}
+
+export type FramingType = 'face-only' | 'upper-body' | 'full-body' | 'full-image' | 'none' | string;
+
+/**
+ * 👔 Get dynamic outfit directive based on derivative context + framing type
+ *
+ * v7.4.0 GOLDEN MASTER: Framing Guard integration
+ * - If framing === 'face-only': Only neckline/collar visible, no outfit changes below neck
+ * - Harmonized with color palette (no conflicting color instructions)
+ *
+ * @param derivative - The usage context (LinkedIn, Vacation, Dating, etc.)
+ * @param framingType - The framing constraint type
+ * @returns OutfitDirective with appropriate clothing guidance + framing protection
+ */
+export function getOutfitDirective(derivative: string, framingType?: FramingType): OutfitDirective {
+  const derivativeLower = (derivative || '').toLowerCase();
+  const framing = (framingType || '').toLowerCase();
+
+  // ═══════════════════════════════════════════════════════════════════
+  // 🛡️ FRAMING GUARD: Face-Only Protection
+  // ═══════════════════════════════════════════════════════════════════
+  // If face-only framing, outfit is NOT VISIBLE - only collar/neckline
+  // Prevents AI from trying to draw suits/blazers that won't be seen
+  const isFaceOnly = framing.includes('face') || framing === 'face-only';
+
+  if (isFaceOnly) {
+    console.log(`[OutfitDirective] 🛡️ FRAMING GUARD: Face-only detected. Limiting to collar/neckline.`);
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Face-Only Framing - FRAMING GUARD ACTIVE):
+⚠️ CRITICAL: Image is a tight FACE CROP (chin-to-forehead).
+• ONLY collar/neckline visible in frame
+• Do NOT attempt to render clothing below neck
+• Do NOT change neckline style (keep original V-neck, crew, collar, etc.)
+• FOCUS: Face enhancement ONLY, clothing irrelevant outside frame`,
+      forbidden: ['full outfit changes', 'blazer rendering', 'suit jacket', 'any clothing below neckline'],
+      examples: ['visible collar edge only', 'neckline preservation'],
+      framingGuardActive: true
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // VACATION / BEACH / TROPICAL
+  // ═══════════════════════════════════════════════════════════════════
+  if (
+    derivativeLower.includes('vacation') ||
+    derivativeLower.includes('vacances') ||
+    derivativeLower.includes('beach') ||
+    derivativeLower.includes('plage') ||
+    derivativeLower.includes('tropical') ||
+    derivativeLower.includes('summer') ||
+    derivativeLower.includes('été') ||
+    derivativeLower.includes('holiday')
+  ) {
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Vacation/Beach Context):
+• STYLE: Summer casual, relaxed, light fabrics
+• ALLOWED: Linen shirts, cotton t-shirts, sundresses, shorts, flowy dresses, swimwear covers
+• COLORS: Light, bright, tropical - white, beige, pastels, vibrant prints
+• FABRIC: Breathable, natural fibers (linen, cotton, chambray)
+• VIBE: Effortless vacation elegance, comfortable chic`,
+      forbidden: ['suits', 'blazers', 'formal attire', 'ties', 'heavy fabrics', 'dark corporate colors', 'business wear'],
+      examples: ['white linen shirt', 'flowy maxi dress', 'casual shorts', 'light cotton sundress'],
+      framingGuardActive: false
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // LINKEDIN / PROFESSIONAL / CORPORATE
+  // ═══════════════════════════════════════════════════════════════════
+  if (
+    derivativeLower.includes('linkedin') ||
+    derivativeLower.includes('professional') ||
+    derivativeLower.includes('professionnel') ||
+    derivativeLower.includes('corporate') ||
+    derivativeLower.includes('business') ||
+    derivativeLower.includes('cv') ||
+    derivativeLower.includes('resume')
+  ) {
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Professional/LinkedIn Context):
+• STYLE: Business professional, polished, authoritative
+• ALLOWED: Blazers, structured shirts, professional dresses, suits, smart casual
+• COLORS: Navy, charcoal, black, white, subtle patterns, jewel tones
+• FABRIC: Crisp, structured (wool blend, cotton poplin, silk blend)
+• VIBE: Confident, competent, trustworthy`,
+      forbidden: ['casual beachwear', 'shorts', 'flip flops', 'swimwear', 'overly casual'],
+      examples: ['navy blazer', 'crisp white shirt', 'professional dress', 'tailored suit'],
+      framingGuardActive: false
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // DATING / ROMANTIC / TINDER
+  // ═══════════════════════════════════════════════════════════════════
+  if (
+    derivativeLower.includes('dating') ||
+    derivativeLower.includes('rencontre') ||
+    derivativeLower.includes('tinder') ||
+    derivativeLower.includes('romantic') ||
+    derivativeLower.includes('romantique')
+  ) {
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Dating/Romantic Context):
+• STYLE: Approachable, attractive, confident but not overdressed
+• ALLOWED: Smart casual, well-fitted clothes, stylish but comfortable
+• COLORS: Warm tones, flattering colors, subtle patterns
+• FABRIC: Quality fabrics that drape well
+• VIBE: Genuine, warm, interesting person you'd want to meet`,
+      forbidden: ['overly formal suits', 'corporate uniforms', 'gym clothes', 'sloppy casual'],
+      examples: ['well-fitted sweater', 'stylish casual shirt', 'flattering dress', 'smart jeans with nice top'],
+      framingGuardActive: false
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // WEDDING / FORMAL EVENT
+  // ═══════════════════════════════════════════════════════════════════
+  if (
+    derivativeLower.includes('wedding') ||
+    derivativeLower.includes('mariage') ||
+    derivativeLower.includes('formal') ||
+    derivativeLower.includes('gala') ||
+    derivativeLower.includes('cocktail')
+  ) {
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Wedding/Formal Context):
+• STYLE: Elegant formal wear, event-appropriate
+• ALLOWED: Evening gowns, cocktail dresses, formal suits, tuxedos
+• COLORS: Elegant colors (avoid white for guests), rich jewel tones, classic black
+• FABRIC: Luxe fabrics (silk, satin, velvet, fine wool)
+• VIBE: Sophisticated celebration-ready`,
+      forbidden: ['casual wear', 'jeans', 'sneakers', 'white (unless bride)', 'beachwear'],
+      examples: ['elegant cocktail dress', 'formal suit', 'evening gown', 'dressy separates'],
+      framingGuardActive: false
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // PARTY / NIGHTLIFE
+  // ═══════════════════════════════════════════════════════════════════
+  if (
+    derivativeLower.includes('party') ||
+    derivativeLower.includes('fête') ||
+    derivativeLower.includes('fete') ||
+    derivativeLower.includes('nightlife') ||
+    derivativeLower.includes('club')
+  ) {
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Party/Nightlife Context):
+• STYLE: Trendy, eye-catching, party-ready
+• ALLOWED: Flashy tops, statement pieces, glitter/sequins, bold colors
+• COLORS: Vibrant, neon-friendly, metallics (gold, silver)
+• FABRIC: Shiny, textured, statement materials
+• VIBE: Ready to have fun, confident, standout`,
+      forbidden: ['office wear', 'overly conservative', 'plain basics'],
+      examples: ['sequin top', 'bold colored dress', 'leather jacket', 'metallic accents'],
+      framingGuardActive: false
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // CASUAL / EVERYDAY
+  // ═══════════════════════════════════════════════════════════════════
+  if (
+    derivativeLower.includes('casual') ||
+    derivativeLower.includes('everyday') ||
+    derivativeLower.includes('quotidien')
+  ) {
+    return {
+      directive: `👔 OUTFIT DIRECTIVE (Casual/Everyday Context):
+• STYLE: Relaxed, comfortable, authentic
+• ALLOWED: Well-fitting casual clothes, denim, comfortable layers
+• COLORS: Natural palette, personal favorites
+• FABRIC: Comfortable everyday fabrics
+• VIBE: Authentic, approachable, real person`,
+      forbidden: ['overly formal', 'costumes', 'uniforms', 'inappropriate for context'],
+      examples: ['nice jeans and sweater', 'casual dress', 'comfortable but put-together look'],
+      framingGuardActive: false
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // DEFAULT - Preserve original or adapt naturally
+  // ═══════════════════════════════════════════════════════════════════
+  return {
+    directive: `👔 OUTFIT DIRECTIVE (Default - Context Adaptive):
+• STYLE: Preserve original clothing OR adapt naturally to scene context
+• RULE: If background changes significantly, outfit should harmonize
+• VIBE: Authentic and context-appropriate`,
+    forbidden: ['jarring mismatches', 'anachronistic clothing', 'culturally inappropriate'],
+    examples: ['context-appropriate attire'],
+    framingGuardActive: false
+  };
+}
+
+/**
+ * 👔 Build complete outfit section for prompt injection
+ * Harmonized with color palette (doesn't repeat color instructions)
+ */
+export function buildOutfitPromptSection(outfitDirective: OutfitDirective): string {
+  if (outfitDirective.framingGuardActive) {
+    // Minimal section for face-only framing
+    return `\n${outfitDirective.directive}\n`;
+  }
+
+  return `
+${outfitDirective.directive}
+❌ OUTFIT FORBIDDEN: ${outfitDirective.forbidden.join(', ')}
+✅ EXAMPLES: ${outfitDirective.examples.join(', ')}
 `;
 }
