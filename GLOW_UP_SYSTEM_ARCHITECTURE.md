@@ -1,9 +1,75 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v7.0.0 - CREATIVE ENGINE v2.0 (3-Motor Architecture)
+**Version**: Golden Master v7.3.0 - PURGE FINALE (Single Source of Truth)
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🆕 v7.3.0 PURGE FINALE - Single Source of Truth
+
+### Objectif
+Éliminer les "Monstres de Frankenstein" (prompts redondants, code legacy, hallucinations contextuelles).
+
+### Changements Majeurs
+
+#### 1. SUPPRESSION CODE LEGACY (promptGenerator.ts)
+| Élément | Action | Raison |
+|---------|--------|--------|
+| `CREATIVE_PHOTOREALISM_DIRECTIVE` | PURGED | Remplacé par Creative Engine 3-Motor |
+| `CREATIVE_OSTEOLOGICAL_ANCHORS` | PURGED | Remplacé par `antiSiblingRules` centralisé |
+| `CREATIVE_TRANSFORM_SCOPES[].photorealismDirective` | Vidé | Creative Engine gère |
+| `CREATIVE_TRANSFORM_SCOPES[].osteologicalAnchors` | Vidé | antiSiblingRules gère |
+
+#### 2. FIX YEUX (IRIS SAFETY)
+| Avant | Après |
+|-------|-------|
+| "Replace existing iris catchlights" | "ADD environment reflection on TOP of iris" |
+| ❌ Causait changement couleur yeux | ✅ Préserve couleur iris |
+
+**Nouveau texte**: `CATCHLIGHT UPDATE v7.3.0 (Additive, NOT Destructive)`
+
+#### 3. OUTFIT DIRECTIVE DYNAMIQUE (derivativeConstraints.ts)
+Nouvelle fonction `getOutfitDirective(derivative)`:
+| Derivative | Outfit Directive |
+|------------|------------------|
+| Vacation/Beach | Summer casual, linen, NO SUITS |
+| LinkedIn/Professional | Blazer, structured, polished |
+| Dating | Smart casual, approachable |
+| Wedding | Formal event wear |
+
+#### 4. ASSEMBLAGE variantPrompt PURIFIÉ (enhance-image/index.ts)
+
+**FAITHFUL MODE** (inchangé):
+```
+LOCKS → zoneSystemPrefix → coherentPrompt → signatureBlend
+```
+
+**CREATIVE MODE** (purifié):
+```
+creativeEngine.fullDirective → outfitDirective → coherentPrompt → safety
+```
+
+**PHASES DÉSACTIVÉES pour Creative**:
+- ❌ PHASE 4 (contextualEnrichment) → Creative Engine gère
+- ❌ PHASE 4.2 (Background Color Grading) → Creative Engine gère
+- ❌ PHASE 4.5 sections A, B, D → Creative Engine gère
+- ❌ PLAN E → Creative Engine gère
+- ✅ PHASE 4.5 section C (Posture Correction) → Gardée (permission grant)
+
+### Fichiers Modifiés
+| Fichier | Modifications |
+|---------|---------------|
+| `promptGenerator.ts` | Legacy constants supprimées, IRIS CATCHLIGHT v7.3.0 |
+| `derivativeConstraints.ts` | +getOutfitDirective() function |
+| `enhance-image/index.ts` | Assemblage purifié, PHASES conditionnées |
+
+### Audit
+- Incohérences: 0
+- Conflits: 0
+- Duplications: 0
+- TypeScript: ✅ Compile sans erreur
 
 ---
 

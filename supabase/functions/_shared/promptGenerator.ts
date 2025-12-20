@@ -137,104 +137,72 @@ export interface CreativeTransformScope {
 }
 
 /**
- * 🚫 ANTI-FILTER DIRECTIVE
- * Injected into ALL Creative variants to prevent Instagram/VSCO effects
- * This is the key to maintaining professional photo quality
+ * 🚫 LEGACY PHOTOREALISM DIRECTIVE - REMOVED v7.3.0
+ * ═══════════════════════════════════════════════════════════════════
+ * REASON: Replaced by Creative Engine 3-Motor Architecture
+ * The new motors (Subtle/Balanced/Intense) include contextual safety rules
+ * that are more precise and less verbose.
+ * ═══════════════════════════════════════════════════════════════════
  */
-const CREATIVE_PHOTOREALISM_DIRECTIVE = `
-🚫 PHOTOREALISM ENFORCEMENT (CREATIVE MODE v6.9.0):
-This is CONTEXT transformation, NOT visual filter application.
-The output MUST be indistinguishable from a real professional photograph.
-
-FORBIDDEN (causes "filter" look):
-- Instagram/VSCO/TikTok color presets
-- Artificial lifted blacks or crushed shadows
-- Teal-orange or other trendy color grading
-- Soft focus, dreamy blur, or glow effects
-- Artificial skin smoothing beyond pore preservation
-- Oversaturation or HDR-like effects
-- Vignetting or light leaks
-
-REQUIRED (professional photo quality):
-- Natural skin undertones and melanin patterns preserved
-- Realistic lighting physics (inverse square law)
-- Natural shadow gradients and highlight rolloff
-- Authentic color science (D65 reference where appropriate)
-- Preserved skin texture variance (T-zone vs cheeks)
-
-MANTRA: "Same person, different context, photographed by a professional."
-`;
+// PURGED: CREATIVE_PHOTOREALISM_DIRECTIVE (use Creative Engine instead)
 
 /**
- * 🦴 OSTEOLOGICAL ANCHORS (shared with Faithful mode)
- * These identity locks are NON-NEGOTIABLE even in Creative mode
+ * 🦴 LEGACY OSTEOLOGICAL ANCHORS - REMOVED v7.3.0
+ * ═══════════════════════════════════════════════════════════════════
+ * REASON: Replaced by antiSiblingRules in buildCreativeEngine()
+ * The new centralized Anti-Sibling Rules (line ~1235) are:
+ * - More compact (less token usage)
+ * - Intensity-aware (only for balanced+intense)
+ * - Category-aware (skipped for non-human)
+ * ═══════════════════════════════════════════════════════════════════
  */
-const CREATIVE_OSTEOLOGICAL_ANCHORS = `
-🦴 BIOMETRIC IDENTITY LOCK (CREATIVE MODE - NON-NEGOTIABLE):
-Even during context transformation, these MUST remain UNCHANGED:
-
-BONE STRUCTURE (pixel-perfect preservation):
-• Zygomatic arch width (cheekbone distance) - EXACT
-• Mandibular angle (jawline shape and curve) - EXACT
-• Nasal bridge width and dorsum profile - EXACT
-• Orbital bone structure (eye socket shape) - EXACT
-• Interpupillary distance (IPD) - PIXEL-PERFECT
-• Canthal tilt (eye angle relative to horizontal) - EXACT
-• Philtrum length and width - EXACT
-
-🛡️ ANTI-SIBLING RULES (Identity vs Fake):
-• Preserve natural facial ASYMMETRY (eye height difference, mouth tilt, nostril size variance)
-• Perfect symmetry = FAKE identity. Real humans are asymmetrical.
-• Project ORIGINAL skin details onto new geometry - do NOT generate synthetic skin
-• Maintain unique facial proportions - siblings look similar but are NOT identical
-
-BIOMETRIC MARKERS (never remove or alter):
-• Moles, freckles, birthmarks - PRESERVE ALL
-• Skin texture patterns - PRESERVE (project onto new lighting, don't regenerate)
-• Natural melanin distribution - EXACT MATCH
-• Under-eye texture, laugh lines, skin folds - THESE ARE IDENTITY
-
-TEXTURE RULE:
-When relighting or changing background, you must PROJECT the original skin texture.
-Do NOT generate new skin - use the existing pixel data.
-Synthetic skin = Sibling effect = FAILURE.
-
-The person in the output MUST be immediately recognizable as the same individual.
-Any "beautification" that alters bone structure is FORBIDDEN.
-`;
+// PURGED: CREATIVE_OSTEOLOGICAL_ANCHORS (use antiSiblingRules instead)
 
 /**
- * 👁️ IRIS CATCHLIGHT DIRECTIVE (v6.9.2)
- * When background changes, eyes must reflect the NEW environment light source
- * This prevents the "composite photo" uncanny valley effect
+ * 👁️ IRIS CATCHLIGHT DIRECTIVE v7.3.0
+ * ═══════════════════════════════════════════════════════════════════
+ * FIX: Previous version was TOO AGGRESSIVE ("Replace existing iris catchlights")
+ * This caused the AI to change eye COLOR along with catchlights.
+ * NEW: ADD environment reflection ON TOP of existing iris, NEVER replace.
+ * ═══════════════════════════════════════════════════════════════════
  */
 const CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE = `
-👁️ IRIS CATCHLIGHT SYNCHRONIZATION (CRITICAL FOR REALISM):
-When transforming background/environment, the IRIS REFLECTIONS must match the NEW light source.
-Mismatched catchlights (e.g., white neon reflections in a sunset beach scene) instantly break immersion.
+👁️ CATCHLIGHT UPDATE v7.3.0 (Additive, NOT Destructive):
+When transforming background/environment, ADD environment reflection on top of iris.
 
-MANDATORY RULES:
-• Sunset/Golden Hour background → Warm orange/gold horizon reflection in iris
-• Studio/Office background → Softbox or window rectangular catchlights
-• Outdoor daylight background → Blue-white sky reflection, natural diffuse
-• Evening/Restaurant background → Warm point-source candlelight reflections
-• Beach/Tropical background → Blue sky + bright sun highlight
-• Urban/City background → Mixed artificial light sources, cooler tones
+🔒 IRIS SAFETY (NON-NEGOTIABLE):
+• IRIS COLOR IS IMMUTABLE - Do not change eye color under ANY circumstance
+• Do not regenerate the eye geometry - preserve pupil shape, iris texture
+• Catchlights are REFLECTIONS only - they sit ON the iris surface, not IN it
+• If iris has unique patterns (heterochromia, limbal ring), PRESERVE 100%
 
-TECHNIQUE:
-1. Identify the DOMINANT light source in the new background
-2. Replace existing iris catchlights with appropriate reflection
-3. Maintain the catchlight SIZE proportional to light source distance
-4. Preserve iris COLOR and DETAIL (only change the reflection, not the eye itself)
+✅ CATCHLIGHT UPDATE (Additive):
+• Add a soft white/warm environment reflection on TOP of existing iris
+• Match catchlight color temperature to new light source:
+  - Sunset/Golden Hour → Warm orange-gold highlight
+  - Studio/Office → Cool white softbox reflection
+  - Outdoor daylight → Bright white with slight blue tint
+  - Evening/Restaurant → Warm amber point highlight
+• Catchlight SIZE: Small (distant source) to Medium (close window)
+• Position: Upper third of iris (natural overhead light position)
 
-NEVER: Keep original catchlights when background completely changes environment type.
-The eye is a MIRROR - it MUST reflect what's supposed to be in front of it.
+❌ FORBIDDEN (causes eye color change):
+• "Replace existing iris catchlights" - NO, ADD on top
+• "Regenerate eyes to match environment" - NO, ADD reflection only
+• Any operation that alters the IRIS ITSELF
+• Removing original catchlights before adding new ones
 `;
 
 /**
- * 🎨 THE 4 CREATIVE TRANSFORM SCOPES
+ * 🎨 THE 4 CREATIVE TRANSFORM SCOPES v7.3.0
  * Progressive levels of transformation freedom
  * All maintain photorealism and identity
+ *
+ * v7.3.0 CHANGE: photorealismDirective and osteologicalAnchors REMOVED
+ * These are now handled by buildCreativeEngine() centralized directives:
+ * - Anti-Sibling Rules (line ~1235)
+ * - Material Physics (line ~1165)
+ * - Motor-specific safety directives
  */
 const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
   {
@@ -247,8 +215,8 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowExpressionOptimize: false, // Same expression
     allowPoseAdjustment: false,     // Same pose
     allowCompositionShift: false,   // Same framing
-    photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
-    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS,
+    photorealismDirective: '', // v7.3.0: Handled by Creative Engine
+    osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
     irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
   },
   {
@@ -261,8 +229,8 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowExpressionOptimize: false, // Same expression
     allowPoseAdjustment: false,     // Same pose
     allowCompositionShift: false,   // Same framing
-    photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
-    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS,
+    photorealismDirective: '', // v7.3.0: Handled by Creative Engine
+    osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
     irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
   },
   {
@@ -275,8 +243,8 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowExpressionOptimize: true,  // Confident smile, engaging gaze
     allowPoseAdjustment: false,     // Same pose
     allowCompositionShift: false,   // Same framing
-    photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
-    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS,
+    photorealismDirective: '', // v7.3.0: Handled by Creative Engine
+    osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
     irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
   },
   {
@@ -289,8 +257,8 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowExpressionOptimize: true,  // Confident smile, engaging gaze
     allowPoseAdjustment: true,      // Better posture, confident stance
     allowCompositionShift: true,    // Optimized framing/angle
-    photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
-    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS,
+    photorealismDirective: '', // v7.3.0: Handled by Creative Engine
+    osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
     irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
   }
 ];

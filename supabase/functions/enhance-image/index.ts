@@ -12,7 +12,8 @@ import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "
 // 🧠 CONTEXTUAL DERIVATIVES: Intelligent transformation system (replaces hardcoded mandates)
 import { generateContextualDerivativePrompt, generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
-import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
+// 👔 OUTFIT DIRECTIVE v7.3.0: Dynamic clothing based on derivative context
+import { getFramingConstraint, getCompositionRules, getOutfitDirective } from "../_shared/derivativeConstraints.ts";
 // 🎨 CREATIVE ZONE SYSTEM: Now integrated via buildCreativeEngine in promptGenerator.ts
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
@@ -1241,12 +1242,17 @@ Think: Color calibration target, passport photo accuracy.
                   console.log(`[Variant ${variantIndex}] ✅ Applied: LOCKS + zoneSystemPrefix + coherentPrompt + signatureBlend`);
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎨 CREATIVE ENGINE v2.0 - 3-Motor Architecture
+                  // 🎨 CREATIVE ENGINE v2.0 - 3-Motor Architecture (v7.3.0 PURGED)
                   // ═══════════════════════════════════════════════════════════════════
                   // MOTOR 1: SUBTLE   → "The Glow Up"    (0.55 Strength)
                   // MOTOR 2: BALANCED → "The Editorial"  (0.65 Strength)
                   // MOTOR 3: INTENSE  → "The Director"   (0.85 Strength)
                   // Each motor calls: Scope + Lighting + Zones + Palette modules
+                  //
+                  // v7.3.0 PURGE: Single Source of Truth
+                  // - Creative Engine provides ALL directives
+                  // - Outfit directive added for context-appropriate clothing
+                  // - NO legacy contextualEnrichment or derivativePrompt
                   // ═══════════════════════════════════════════════════════════════════
 
                   const derivative = derivatives?.[0] || '';
@@ -1262,10 +1268,19 @@ Think: Color calibration target, passport photo accuracy.
                     skinTone: analysisData?.detected_skin_tone
                   });
 
-                  // Build prompt: FULL ENGINE DIRECTIVE + coherentPrompt + safety
-                  variantPrompt = `${creativeEngine.fullDirective}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
+                  // 👔 v7.3.0: Dynamic outfit directive based on derivative
+                  const outfitDirective = derivative ? getOutfitDirective(derivative) : null;
+                  const outfitSection = outfitDirective ? `\n${outfitDirective.directive}\n❌ OUTFIT FORBIDDEN: ${outfitDirective.forbidden.join(', ')}` : '';
+
+                  // ═══════════════════════════════════════════════════════════════════
+                  // 🎯 v7.3.0 SINGLE SOURCE OF TRUTH - CREATIVE PROMPT ASSEMBLY
+                  // Order: Engine Full Directive → Outfit → coherentPrompt → Safety
+                  // NO additional phases - this IS the final prompt
+                  // ═══════════════════════════════════════════════════════════════════
+                  variantPrompt = `${creativeEngine.fullDirective}${outfitSection}\n\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
 
                   console.log(`[Variant ${variantIndex}] 🎨 CREATIVE ENGINE v2.0: 3-Motor Architecture`);
+                  console.log(`[Variant ${variantIndex}] 👔 v7.3.0: Outfit directive: ${outfitDirective ? 'APPLIED' : 'NONE'}`);
                   console.log(`[Variant ${variantIndex}] 📊 Derivative: ${derivative || 'default'} | Intensity: ${currentMode} | Lighting: ${analysisData?.lighting_conditions || 'default'}`);
                 }
 
@@ -1551,177 +1566,59 @@ Think: Color calibration target, passport photo accuracy.
                 console.log(`[Variant ${variantIndex}] 🔧 v7.2.0: SKIPPED legacy generateContextualDerivativePrompt (Creative mode uses buildCreativeEngine → creativeZoneSystem)`);
               }
 
-              // ✅ Apply contextual enrichment to final prompt
-              if (contextualEnrichment) {
+              // ═══════════════════════════════════════════════════════════════════════════
+              // ✅ v7.3.0 PURGE: Contextual enrichment ONLY for FAITHFUL mode
+              // CREATIVE mode is handled by Creative Engine (Single Source of Truth)
+              // ═══════════════════════════════════════════════════════════════════════════
+              if (isFaithfulMode && contextualEnrichment) {
                 variantPrompt += contextualEnrichment;
-                console.log(`[Variant ${variantIndex}] 🎯 PHASE 4 COMPLETE: Contextual enrichment applied`);
+                console.log(`[Variant ${variantIndex}] 🎯 PHASE 4 (FAITHFUL ONLY): Contextual enrichment applied`);
                 console.log(`[Variant ${variantIndex}] 📍 Image context: ${imageContext.background} / ${imageContext.environment} / ${imageContext.lighting}`);
-              } else {
+              } else if (isFaithfulMode) {
                 console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: No contextual enrichment needed (no framing/derivative)`);
-              }
-
-              // ═══════════════════════════════════════════════════════════════════════════
-              // 🎨 PHASE 4.2: BACKGROUND COLOR GRADING - v6.8.0
-              // ═══════════════════════════════════════════════════════════════════════════
-              // When background blur (Atmospheric Isolation) is active in Creative mode,
-              // apply complementary color grading to harmonize with subject's skin tone.
-              // A blurred "grey" background is still ugly - a blurred "Teal" becomes an asset.
-              // ═══════════════════════════════════════════════════════════════════════════
-              const isCreativeWithBackgroundTransform = currentRenderMode === 'creative' &&
-                (contextualEnrichment.includes('background') ||
-                 contextualEnrichment.includes('Background') ||
-                 contextualEnrichment.includes('BACKGROUND'));
-
-              if (isCreativeWithBackgroundTransform) {
-                const skinToneForGrading = analysisData?.detected_skin_tone;
-                const backgroundColorGrading = buildBackgroundColorGrading(skinToneForGrading, true);
-
-                if (backgroundColorGrading) {
-                  variantPrompt += `\n\n${backgroundColorGrading}`;
-                  console.log(`[Variant ${variantIndex}] 🎨 PHASE 4.2: Background Color Grading applied for skin: ${skinToneForGrading || 'unknown'}`);
-                } else {
-                  console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4.2: Background Color Grading skipped (no skin tone detected)`);
-                }
               } else {
-                console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4.2: Background Color Grading skipped (no background transform in Creative mode)`);
+                console.log(`[Variant ${variantIndex}] 🎯 v7.3.0 PURGE: PHASE 4 SKIPPED for Creative mode (Creative Engine is Single Source of Truth)`);
               }
 
-              // 🔧 PHASE 4.5: LOGIC CORRECTIONS & CONFLICT RESOLUTION
-              // Universal logic repairs that apply to ALL categories/derivatives
-              console.log(`[Variant ${variantIndex}] 🔧 PHASE 4.5: Applying universal logic corrections...`);
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🎨 PHASE 4.2: BACKGROUND COLOR GRADING - v7.3.0 DISABLED FOR CREATIVE
+              // ═══════════════════════════════════════════════════════════════════════════
+              // v7.3.0: Creative Engine already handles color grading via colorDirective
+              // This phase was causing duplicate/conflicting color instructions
+              // ═══════════════════════════════════════════════════════════════════════════
+              // LEGACY CODE - DISABLED
+              // const isCreativeWithBackgroundTransform = currentRenderMode === 'creative' && ...
+              // if (isCreativeWithBackgroundTransform) { ... }
+              console.log(`[Variant ${variantIndex}] 🎨 v7.3.0 PURGE: PHASE 4.2 DISABLED (Creative Engine handles color grading)`)
 
-              // A. BACKGROUND TRANSFORMATION PRIORITY (Universal)
-              // If Creative + Intense + derivative requests background transform + full-image framing
-              // → Resolve conflict: transformation takes priority over preservation
-              if (currentRenderMode === 'creative' && currentMode === 'intense' && derivative && framingType === 'full-image') {
-                const derivativeLower = derivative.toLowerCase();
-                const derivativePromptLower = derivativePrompt?.toLowerCase() || '';
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🔧 PHASE 4.5: v7.3.0 PURGE - MINIMAL LOGIC CORRECTIONS
+              // ═══════════════════════════════════════════════════════════════════════════
+              // v7.3.0: Most logic is now handled by Creative Engine
+              // Only FAITHFUL-specific and CREATIVE-INTENSE posture corrections remain
+              // ═══════════════════════════════════════════════════════════════════════════
+              console.log(`[Variant ${variantIndex}] 🔧 PHASE 4.5 (v7.3.0 PURGE): Minimal logic corrections...`);
 
-                // Abstract detection: does derivative prompt request background/environment transformation?
-                const requestsBackgroundTransform =
-                  (derivativePromptLower.includes('transform') &&
-                   (derivativePromptLower.includes('background') ||
-                    derivativePromptLower.includes('studio') ||
-                    derivativePromptLower.includes('setting') ||
-                    derivativePromptLower.includes('scene') ||
-                    derivativePromptLower.includes('environment')));
+              // ❌ REMOVED: A. BACKGROUND TRANSFORMATION PRIORITY
+              // v7.3.0: Creative Engine handles transformation scope via motorOutput.scopeDirective
 
-                if (requestsBackgroundTransform) {
-                  variantPrompt += `\n\n⚡ TRANSFORMATION PRIORITY (Creative Intense Mode):
-The derivative usage context requests background/environment transformation. In CREATIVE INTENSE mode, transformation requests take ABSOLUTE PRIORITY over framing preservation instructions. You have FULL PERMISSION to COMPLETELY TRANSFORM the background/environment/setting as specified by the derivative context. OVERRIDE any "preserve" or "maintain" instructions when they conflict with the transformation directive.`;
-                  console.log(`[Variant ${variantIndex}] ⚡ Background transformation priority instruction added`);
-                }
-              }
+              // ❌ REMOVED: B. TECHNICAL STYLE DIRECTIVES (Corporate/Documentary/Artistic)
+              // v7.3.0: Creative Engine handles via motorOutput.zoneDirective
 
-              // B. TECHNICAL STYLE DIRECTIVES (Universal Classification)
-              // Apply style-appropriate technical directives based on derivative nature
-              if (currentRenderMode === 'creative' && currentMode === 'intense') {
-                const derivativeLower = derivative?.toLowerCase() || '';
-                let technicalStyleDirective = '';
-
-                // Abstract classification based on derivative characteristics
-                const isCorporateProfessional = derivativeLower.includes('professional') ||
-                                                derivativeLower.includes('professionnel') ||
-                                                derivativeLower.includes('linkedin') ||
-                                                derivativeLower.includes('corporate') ||
-                                                derivativeLower.includes('business');
-
-                const isDocumentaryClarity = derivativeLower.includes('commerce') ||
-                                             derivativeLower.includes('catalog') ||
-                                             derivativeLower.includes('catalogue') ||
-                                             derivativeLower.includes('menu') ||
-                                             derivativeLower.includes('restaurant') ||
-                                             derivativeLower.includes('product') ||
-                                             derivativeLower.includes('real estate') ||
-                                             derivativeLower.includes('immobilier');
-
-                const isArtisticAtmospheric = derivativeLower.includes('dating') ||
-                                              derivativeLower.includes('rencontre') ||
-                                              derivativeLower.includes('editorial') ||
-                                              derivativeLower.includes('éditorial') ||
-                                              derivativeLower.includes('lookbook') ||
-                                              derivativeLower.includes('portrait studio');
-
-                // RÈGLE D'OR: Bokeh/effets artistiques SEULEMENT si Intense + Creative + Artistic derivative + VARIANT 0 (max 1/4)
-                const allowArtisticEffects = isArtisticAtmospheric && variantIndex === 0;
-
-                if (isCorporateProfessional) {
-                  technicalStyleDirective = `\n\n📐 TECHNICAL STYLE DIRECTIVE (Corporate/Professional):
-- Sharp professional focus (f/5.6 to f/8 equivalent depth of field)
-- Clean, crisp, corporate aesthetic
-- Minimal depth of field blur - subject sharp, background softly blurred but NOT artistic bokeh
-- Professional studio lighting quality (soft, even, flattering)
-- NO Instagram filters, NO artistic blur effects, NO heavy bokeh
-- Result must look polished and professional, not artistic or dreamy`;
-                  console.log(`[Variant ${variantIndex}] 📐 Corporate/Professional technical style applied`);
-
-                } else if (isDocumentaryClarity) {
-                  technicalStyleDirective = `\n\n📐 TECHNICAL STYLE DIRECTIVE (Documentary/Clarity):
-- Deep focus (f/11 to f/16 equivalent) - everything should be sharp and clear
-- Wide angle perspective if space/product showcase
-- Maximum clarity and detail throughout the frame
-- NO bokeh, NO artistic blur, NO depth of field effects
-- Even, bright, clear lighting
-- Documentary/commercial photography style - show everything clearly`;
-                  console.log(`[Variant ${variantIndex}] 📐 Documentary/Clarity technical style applied`);
-
-                } else if (allowArtisticEffects) {
-                  // ONLY variant 0 (1 out of 4) gets pronounced artistic effects
-                  technicalStyleDirective = `\n\n📐 TECHNICAL STYLE DIRECTIVE (Artistic/Atmospheric - Variant 1/4):
-- Beautiful bokeh allowed (f/1.8 to f/2.8 equivalent shallow depth of field)
-- Artistic depth of field with creamy background blur
-- Warm, dreamy aesthetic appropriate to context
-- Soft, flattering, atmospheric lighting
-- Professional artistic photography style
-NOTE: This is variant 1 of 4 - this variant is authorized for pronounced artistic effects`;
-                  console.log(`[Variant ${variantIndex}] 📐 Artistic/Atmospheric technical style applied (VARIANT 0 - artistic effects authorized)`);
-
-                } else if (isArtisticAtmospheric && variantIndex > 0) {
-                  // Other variants (2, 3, 4) of artistic derivatives stay professional
-                  technicalStyleDirective = `\n\n📐 TECHNICAL STYLE DIRECTIVE (Artistic Context - Professional Treatment):
-- Professional focus (f/4 to f/5.6 equivalent)
-- Natural depth of field - subject sharp, gentle background separation
-- Warm, flattering lighting appropriate to context
-- Keep effects SUBTLE and professional - this is variant ${variantIndex + 1}/4, maintain professional quality
-- Artistic context but professional execution`;
-                  console.log(`[Variant ${variantIndex}] 📐 Artistic context with professional treatment (variant ${variantIndex + 1}/4)`);
-                }
-
-                if (technicalStyleDirective) {
-                  variantPrompt += technicalStyleDirective;
-                }
-              }
-
-              // C. BODY LANGUAGE & POSTURE CORRECTION (Category-Aware - Portrait Only)
-              // In Creative Intense mode, authorize dramatic posture corrections for body-focused framings
-              // GUARD: Only applies to portrait categories (people with bodies/faces)
+              // ✅ KEPT: C. POSTURE CORRECTION (Creative Intense + Body-Focused ONLY)
+              // This is a permission grant, not a directive - Creative Engine doesn't handle this
               if (currentRenderMode === 'creative' && currentMode === 'intense') {
                 const bodyFocusedFraming = framingType === 'full-body' || framingType === 'upper-body';
 
-                if (bodyFocusedFraming) {
-                  if (isPortraitCategory) {
-                    variantPrompt += `\n\n🧍 POSTURE CORRECTION AUTHORIZATION (Creative Intense Mode):
-In CREATIVE INTENSE mode with body-focused framing, you have FULL PERMISSION to dramatically correct and improve body posture and positioning:
-- STRAIGHTEN spine and improve stance if slouched or poor posture detected
-- ADJUST shoulders, back, and body alignment for optimal presentation
-- TRANSFORM awkward or weak poses into confident, professional, or natural stances
-- Make bold posture improvements that significantly enhance the subject's presentation
-This is NOT faithful mode - you are authorized to make substantial postural corrections for dramatically better results.`;
-                    console.log(`[Variant ${variantIndex}] 🧍 Posture correction authorization added for body-focused framing (Portrait category)`);
-                  } else {
-                    console.log(`[Variant ${variantIndex}] ⏭️ Skipping posture correction (non-portrait category: "${category}")`);
-                  }
+                if (bodyFocusedFraming && isPortraitCategory) {
+                  variantPrompt += `\n\n🧍 POSTURE CORRECTION (Creative Intense):
+PERMISSION: Straighten spine, improve stance, adjust shoulders for optimal presentation.`;
+                  console.log(`[Variant ${variantIndex}] 🧍 Posture correction authorization (compact v7.3.0)`);
                 }
               }
 
-              // D. FRAMING EMPHASIS & VISIBILITY (Universal)
-              // If framing prompt exists, emphasize its mandatory nature
-              if (contextualEnrichment && framingType && framingType !== 'none' && framingType !== 'full-image') {
-                // Framing requirements (face-only, upper-body, full-body) need strong emphasis
-                variantPrompt += `\n\n🎯 FRAMING REQUIREMENT EMPHASIS:
-The framing guidance specified above (${framingType}) is a MANDATORY requirement that must be respected. This framing directive has HIGH PRIORITY and should guide the composition of the final result. Ensure the specified framing is clearly achieved.`;
-                console.log(`[Variant ${variantIndex}] 🎯 Framing emphasis added for ${framingType}`);
-              }
+              // ❌ REMOVED: D. FRAMING EMPHASIS
+              // v7.3.0: Already handled by safeFraming in main assembly
 
               // ═══════════════════════════════════════════════════════════════════════════
               // 🚫 v6.4.6: RÈGLE 50/50 SUPPRIMÉE
@@ -1736,29 +1633,36 @@ The framing guidance specified above (${framingType}) is a MANDATORY requirement
               // - La différenciation des variants se fait via la COLORIMÉTRIE, pas le background
               // ═══════════════════════════════════════════════════════════════════════════
 
-              console.log(`[Variant ${variantIndex}] ✅ PHASE 4.5 COMPLETE: Logic corrections applied (50/50 rule REMOVED v6.4.6)`);
+              console.log(`[Variant ${variantIndex}] ✅ PHASE 4.5 COMPLETE: Logic corrections applied (v7.3.0 PURGE)`);
 
-              // 🔬 PLAN E: TECHNICAL ENHANCEMENT PERCEPTUAL INTELLIGENCE
-              // Add scientifically-graded technical enhancement instructions
-              console.log(`[Variant ${variantIndex}] 🔬 PLAN E: Starting perceptual technical enhancement...`);
+              // ═══════════════════════════════════════════════════════════════════════════
+              // 🔬 PLAN E: v7.3.0 PURGE - FAITHFUL MODE ONLY
+              // ═══════════════════════════════════════════════════════════════════════════
+              // v7.3.0: Creative Engine handles technical directives via motorOutput
+              // PLAN E only applies to FAITHFUL mode for additional perceptual intelligence
+              // ═══════════════════════════════════════════════════════════════════════════
+              if (isFaithfulMode) {
+                console.log(`[Variant ${variantIndex}] 🔬 PLAN E (FAITHFUL): Starting perceptual technical enhancement...`);
 
-              try {
-                const technicalEnhancement = generateTechnicalEnhancementPrompt({
-                  category: category || 'photo',
-                  intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
-                  renderMode: currentRenderMode,
-                  imageContext
-                });
+                try {
+                  const technicalEnhancement = generateTechnicalEnhancementPrompt({
+                    category: category || 'photo',
+                    intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
+                    renderMode: currentRenderMode,
+                    imageContext
+                  });
 
-                if (technicalEnhancement) {
-                  variantPrompt += `\n\n${technicalEnhancement}`;
-                  console.log(`[Variant ${variantIndex}] ✅ PLAN E COMPLETE: Technical enhancement applied for ${category} (${currentRenderMode}/${currentMode})`);
-                  console.log(`[Variant ${variantIndex}] 🔬 Enhancement preview:`, technicalEnhancement.substring(0, 150) + '...');
-                } else {
-                  console.log(`[Variant ${variantIndex}] ⚠️ PLAN E: No technical enhancement generated`);
+                  if (technicalEnhancement) {
+                    variantPrompt += `\n\n${technicalEnhancement}`;
+                    console.log(`[Variant ${variantIndex}] ✅ PLAN E COMPLETE: Technical enhancement applied for ${category} (${currentRenderMode}/${currentMode})`);
+                  } else {
+                    console.log(`[Variant ${variantIndex}] ⚠️ PLAN E: No technical enhancement generated`);
+                  }
+                } catch (err) {
+                  console.warn(`[Variant ${variantIndex}] ⚠️ PLAN E: Technical enhancement failed:`, err);
                 }
-              } catch (err) {
-                console.warn(`[Variant ${variantIndex}] ⚠️ PLAN E: Technical enhancement failed:`, err);
+              } else {
+                console.log(`[Variant ${variantIndex}] 🎨 v7.3.0 PURGE: PLAN E SKIPPED for Creative mode (Creative Engine handles technical directives)`);
               }
 
               console.log(`[Variant ${variantIndex}] 🚀 Generating with Nano Banana using final prompt`);
