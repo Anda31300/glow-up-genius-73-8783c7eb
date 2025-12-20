@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
-import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, type SignatureBlendResult, type BlendGuardConditions } from "../_shared/promptGenerator.ts";
+import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildBackgroundColorGrading, getCreativeTransformScope, buildCreativeScopeDirective, type SignatureBlendResult, type BlendGuardConditions, type CreativeTransformScope } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig, modulateStrengthByQuality } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
@@ -1259,12 +1259,36 @@ Think: Color calibration target, passport photo accuracy.
                   console.log(`[Variant ${variantIndex}] 🔒 v6.7.0: STRUCTURE_LOCKS injected (CLOTHING + OSTEOLOGICAL)`);
                   console.log(`[Variant ${variantIndex}] ✅ Applied: LOCKS + zoneSystemPrefix + coherentPrompt + signatureBlend`);
                 } else {
-                  // CREATIVE: Gemini freedom + contextualDerivatives (added later)
-                  // NO signatureBlend - it was designed exclusively for Faithful mode
-                  variantPrompt = `${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
-                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE MODE: Contextual transformation prompt (${variantPrompt.length} chars)`);
-                  console.log(`[Variant ${variantIndex}] ✅ Applied: coherentPrompt + safety (derivativePrompt will be added in Phase 4)`);
-                  console.log(`[Variant ${variantIndex}] 🚫 Skipped: signatureBlend (designed for Faithful only)`);
+                  // ═══════════════════════════════════════════════════════════════════
+                  // 🎨 CREATIVE MODE v6.9.0: TRANSFORM SCOPES + PHOTOREALISM
+                  // ═══════════════════════════════════════════════════════════════════
+                  // Each variant has a different SCOPE of what can be transformed:
+                  // C1 (variant 0): Conservative - background only
+                  // C2 (variant 1): Contextual - + clothing adaptation
+                  // C3 (variant 2): Full Derivative - + expression optimization
+                  // C4 (variant 3): Exploration - + pose/composition adjustment
+                  //
+                  // All variants enforce PHOTOREALISM and IDENTITY LOCKS
+                  // contextualDerivatives are added later in Phase 4
+                  // ═══════════════════════════════════════════════════════════════════
+
+                  // 1. Get the scope for this variant (determines what CAN change)
+                  const creativeScope = getCreativeTransformScope(variantIndex);
+
+                  // 2. Build the scope directive (photorealism + identity locks + permissions)
+                  const derivative = derivatives?.[0] || '';
+                  const creativeScopeDirective = buildCreativeScopeDirective(
+                    creativeScope,
+                    derivative,
+                    currentMode as 'subtle' | 'balanced' | 'intense'
+                  );
+
+                  // 3. Build prompt: SCOPE DIRECTIVE (differentiates variants) + coherentPrompt + safety
+                  variantPrompt = `${creativeScopeDirective}\n${currentStrategy.coherentPrompt}\n\n${safeSkinTone}${safeFraming}${safeRendering}`;
+
+                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE MODE v6.9.0: "${creativeScope.scopeName}" scope applied`);
+                  console.log(`[Variant ${variantIndex}] 🎨 Scope permissions: BG:${creativeScope.allowBackgroundTransform} Clothes:${creativeScope.allowClothingTransform} Expression:${creativeScope.allowExpressionOptimize} Pose:${creativeScope.allowPoseAdjustment}`);
+                  console.log(`[Variant ${variantIndex}] ✅ Applied: scopeDirective + coherentPrompt + safety (derivativePrompt in Phase 4)`);
                 }
 
               } else {
@@ -1318,8 +1342,17 @@ Think: Color calibration target, passport photo accuracy.
                   variantPrompt = `${FALLBACK_LOCKS}${colorimetryPrefix}\n${signatureBlend.philosophy}\n\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
                   console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL: PRO RETOUCHING mode + LOCKS`);
                 } else {
-                  variantPrompt = `${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE: Contextual transformation mode`);
+                  // 🎨 v6.9.0: Apply Creative Transform Scope to FALLBACK path too
+                  const fallbackCreativeScope = getCreativeTransformScope(variantIndex);
+                  const fallbackDerivative = derivatives?.[0] || '';
+                  const fallbackScopeDirective = buildCreativeScopeDirective(
+                    fallbackCreativeScope,
+                    fallbackDerivative,
+                    currentMode as 'subtle' | 'balanced' | 'intense'
+                  );
+
+                  variantPrompt = `${fallbackScopeDirective}\n${skinToneProtectionText}${framingConstraintText}${renderingInstruction}\n\n${basePrompt}\n\n`;
+                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE v6.9.0: "${fallbackCreativeScope.scopeName}" scope applied`);
                 }
 
                 // 🎯 ADD RECIPE-SPECIFIC INSTRUCTIONS

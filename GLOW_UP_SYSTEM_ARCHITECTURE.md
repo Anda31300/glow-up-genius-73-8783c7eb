@@ -1,7 +1,7 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.6.0 - PRO RETOUCHING UNLOCKED
-**Date**: 2025-12-19
+**Version**: Golden Master v6.9.0 - CREATIVE TRANSFORM SCOPES
+**Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
@@ -242,33 +242,53 @@ AVANT (v6.4.9):                              APRÈS (v6.4.10):
 | `signatureBlend.philosophy` | promptGenerator | PRO TECHNIQUES (Luminosity Masking, Dodge & Burn, etc.) |
 | `signatureBlend.technicalDirectives` | promptGenerator | Zone-based colorimetry + technical stacks |
 
-#### CREATIVE MODE = CONTEXTUAL TRANSFORMATION (contextualDerivatives)
+#### CREATIVE MODE = CONTEXTUAL TRANSFORMATION + TRANSFORM SCOPES (v6.9.0)
 
 | Composant | Source | Rôle |
 |-----------|--------|------|
+| `creativeScopeDirective` | promptGenerator (v6.9.0) | **NOUVEAU** - Différenciation des 4 variantes |
 | `coherentPrompt` | Gemini via goldenMasterPrompt | Combinaisons dynamiques, noms uniques |
 | `safety modifiers` | enhance-image | Protection skin tone, framing |
 | `derivativePrompt` | contextualDerivatives | LinkedIn/Dating/Vacation transformations |
 
-**Important**: Creative mode ne reçoit PAS signatureBlend car il était conçu exclusivement pour Faithful.
+**v6.9.0 CREATIVE TRANSFORM SCOPES**:
 
-### Fichiers modifiés
+Creative mode reçoit maintenant des **scopes de transformation** qui différencient les 4 variantes:
+
+| Variante | Scope Name | Background | Clothing | Expression | Pose |
+|----------|------------|------------|----------|------------|------|
+| C1 (0) | Conservative Transform | ✅ | ❌ | ❌ | ❌ |
+| C2 (1) | Contextual Adaptation | ✅ | ✅ | ❌ | ❌ |
+| C3 (2) | Full Derivative | ✅ | ✅ | ✅ | ❌ |
+| C4 (3) | Composition Exploration | ✅ | ✅ | ✅ | ✅ |
+
+**PHOTOREALISM ENFORCEMENT** (tous les scopes):
+- Pas de filtres Instagram/VSCO
+- Pas de color grading artificiel (teal-orange, lifted blacks)
+- Pas de soft focus ou effets blur artistiques
+- Préservation des textures de peau naturelles
+
+**IDENTITY LOCKS** (tous les scopes - mêmes que Faithful):
+- Zygomatic arch, Mandibular angle, Interpupillary distance
+- Moles, freckles, birthmarks
+
+### Fichiers modifiés (v6.9.0)
 
 | Fichier | Lignes | Modification |
 |---------|--------|--------------|
-| `enhance-image/index.ts` | 1177-1189 | Conditional principal (coherentPrompt path) |
-| `enhance-image/index.ts` | 1231-1237 | Conditional fallback (basePrompt path) |
-| `enhance-image/index.ts` | 1280-1286 | Conditional technicalDirectives |
+| `_shared/promptGenerator.ts` | 50-283 | **NOUVEAU** - CreativeTransformScope interface + functions |
+| `enhance-image/index.ts` | 1261-1291 | Injection scopeDirective AVANT coherentPrompt |
+| `enhance-image/index.ts` | 1344-1355 | Scope dans fallback path aussi |
 
-### Logs de diagnostic
+### Logs de diagnostic (v6.9.0)
 
 ```
 [Variant X] 🎨 FAITHFUL MODE: PRO RETOUCHING prompt (XXXX chars)
-[Variant X] ✅ Applied: colorimetryPrefix + coherentPrompt + signatureBlend (philosophy + technicalDirectives)
+[Variant X] ✅ Applied: LOCKS + zoneSystemPrefix + coherentPrompt + signatureBlend
 
-[Variant X] 🎨 CREATIVE MODE: Contextual transformation prompt (XXX chars)
-[Variant X] ✅ Applied: coherentPrompt + safety (derivativePrompt will be added in Phase 4)
-[Variant X] 🚫 Skipped: signatureBlend (designed for Faithful only)
+[Variant X] 🎨 CREATIVE MODE v6.9.0: "Conservative Transform" scope applied
+[Variant X] 🎨 Scope permissions: BG:true Clothes:false Expression:false Pose:false
+[Variant X] ✅ Applied: scopeDirective + coherentPrompt + safety (derivativePrompt in Phase 4)
 ```
 
 ### Impact

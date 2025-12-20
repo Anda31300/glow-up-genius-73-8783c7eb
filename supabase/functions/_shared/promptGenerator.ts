@@ -47,6 +47,241 @@ export interface PhysicsParams {
   };
 }
 
+// ========================================
+// 🎨 v6.9.0 - CREATIVE TRANSFORM SCOPES
+// ========================================
+//
+// Philosophy: Creative mode = CONTEXT transformation, NOT visual filters
+// Each variant has a different SCOPE of what can be transformed
+// All variants maintain PHOTOREALISM and IDENTITY preservation
+//
+// Key insight: Differentiation comes from PERMISSION LEVELS, not color grading
+
+/**
+ * Interface defining what a Creative variant is ALLOWED to transform
+ * All variants share the same identity locks (from Faithful mode)
+ */
+export interface CreativeTransformScope {
+  variantIndex: number;
+  scopeName: string;           // Human-readable name for logging
+  scopeDescription: string;    // Description for user-facing UI
+
+  // TRANSFORMATION PERMISSIONS (what CAN change)
+  allowBackgroundTransform: boolean;   // Can change/replace background
+  allowClothingTransform: boolean;     // Can change outfit style
+  allowExpressionOptimize: boolean;    // Can optimize smile/gaze
+  allowPoseAdjustment: boolean;        // Can adjust posture
+  allowCompositionShift: boolean;      // Can adjust framing/angle
+
+  // PHOTOREALISM DIRECTIVE (always enforced)
+  photorealismDirective: string;
+
+  // IDENTITY LOCKS (same as Faithful - always enforced)
+  osteologicalAnchors: string;
+}
+
+/**
+ * 🚫 ANTI-FILTER DIRECTIVE
+ * Injected into ALL Creative variants to prevent Instagram/VSCO effects
+ * This is the key to maintaining professional photo quality
+ */
+const CREATIVE_PHOTOREALISM_DIRECTIVE = `
+🚫 PHOTOREALISM ENFORCEMENT (CREATIVE MODE v6.9.0):
+This is CONTEXT transformation, NOT visual filter application.
+The output MUST be indistinguishable from a real professional photograph.
+
+FORBIDDEN (causes "filter" look):
+- Instagram/VSCO/TikTok color presets
+- Artificial lifted blacks or crushed shadows
+- Teal-orange or other trendy color grading
+- Soft focus, dreamy blur, or glow effects
+- Artificial skin smoothing beyond pore preservation
+- Oversaturation or HDR-like effects
+- Vignetting or light leaks
+
+REQUIRED (professional photo quality):
+- Natural skin undertones and melanin patterns preserved
+- Realistic lighting physics (inverse square law)
+- Natural shadow gradients and highlight rolloff
+- Authentic color science (D65 reference where appropriate)
+- Preserved skin texture variance (T-zone vs cheeks)
+
+MANTRA: "Same person, different context, photographed by a professional."
+`;
+
+/**
+ * 🦴 OSTEOLOGICAL ANCHORS (shared with Faithful mode)
+ * These identity locks are NON-NEGOTIABLE even in Creative mode
+ */
+const CREATIVE_OSTEOLOGICAL_ANCHORS = `
+🦴 BIOMETRIC IDENTITY LOCK (CREATIVE MODE - NON-NEGOTIABLE):
+Even during context transformation, these MUST remain UNCHANGED:
+
+BONE STRUCTURE (pixel-perfect preservation):
+• Zygomatic arch width (cheekbone distance) - EXACT
+• Mandibular angle (jawline shape and curve) - EXACT
+• Nasal bridge width and dorsum profile - EXACT
+• Orbital bone structure (eye socket shape) - EXACT
+• Interpupillary distance (IPD) - PIXEL-PERFECT
+• Canthal tilt (eye angle relative to horizontal) - EXACT
+• Philtrum length and width - EXACT
+
+BIOMETRIC MARKERS (never remove or alter):
+• Moles, freckles, birthmarks - PRESERVE ALL
+• Skin texture patterns - PRESERVE
+• Natural melanin distribution - EXACT MATCH
+
+The person in the output MUST be immediately recognizable as the same individual.
+Any "beautification" that alters bone structure is FORBIDDEN.
+`;
+
+/**
+ * 🎨 THE 4 CREATIVE TRANSFORM SCOPES
+ * Progressive levels of transformation freedom
+ * All maintain photorealism and identity
+ */
+const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
+  {
+    // C1: CONSERVATIVE - Minimum change, maximum safety
+    variantIndex: 0,
+    scopeName: 'Conservative Transform',
+    scopeDescription: 'Same pose and outfit, enhanced background and lighting',
+    allowBackgroundTransform: true,
+    allowClothingTransform: false,  // Same clothes, just better quality
+    allowExpressionOptimize: false, // Same expression
+    allowPoseAdjustment: false,     // Same pose
+    allowCompositionShift: false,   // Same framing
+    photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
+    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS
+  },
+  {
+    // C2: CONTEXTUAL - Derivative-appropriate outfit
+    variantIndex: 1,
+    scopeName: 'Contextual Adaptation',
+    scopeDescription: 'Outfit and background adapted to context (LinkedIn, Dating, etc.)',
+    allowBackgroundTransform: true,
+    allowClothingTransform: true,   // Derivative-appropriate outfit
+    allowExpressionOptimize: false, // Same expression
+    allowPoseAdjustment: false,     // Same pose
+    allowCompositionShift: false,   // Same framing
+    photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
+    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS
+  },
+  {
+    // C3: FULL DERIVATIVE - Expression optimization included
+    variantIndex: 2,
+    scopeName: 'Full Derivative',
+    scopeDescription: 'Complete contextual transformation with optimized expression',
+    allowBackgroundTransform: true,
+    allowClothingTransform: true,   // Derivative-appropriate outfit
+    allowExpressionOptimize: true,  // Confident smile, engaging gaze
+    allowPoseAdjustment: false,     // Same pose
+    allowCompositionShift: false,   // Same framing
+    photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
+    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS
+  },
+  {
+    // C4: EXPLORATION - Pose and composition can be adjusted
+    variantIndex: 3,
+    scopeName: 'Composition Exploration',
+    scopeDescription: 'Full transformation with pose correction and framing optimization',
+    allowBackgroundTransform: true,
+    allowClothingTransform: true,   // Derivative-appropriate outfit
+    allowExpressionOptimize: true,  // Confident smile, engaging gaze
+    allowPoseAdjustment: true,      // Better posture, confident stance
+    allowCompositionShift: true,    // Optimized framing/angle
+    photorealismDirective: CREATIVE_PHOTOREALISM_DIRECTIVE,
+    osteologicalAnchors: CREATIVE_OSTEOLOGICAL_ANCHORS
+  }
+];
+
+/**
+ * 🎨 Get Creative Transform Scope for a specific variant
+ *
+ * @param variantIndex - 0-3 for the 4 variants
+ * @returns CreativeTransformScope with permissions and directives
+ */
+export function getCreativeTransformScope(variantIndex: number): CreativeTransformScope {
+  const safeIndex = Math.max(0, Math.min(3, variantIndex));
+  const scope = CREATIVE_TRANSFORM_SCOPES[safeIndex];
+
+  console.log(`[CreativeScope] 🎨 Variant ${safeIndex}: "${scope.scopeName}" - BG:${scope.allowBackgroundTransform} Clothes:${scope.allowClothingTransform} Expression:${scope.allowExpressionOptimize} Pose:${scope.allowPoseAdjustment} Composition:${scope.allowCompositionShift}`);
+
+  return scope;
+}
+
+/**
+ * 🎨 Build Creative Scope Directive for injection into prompt
+ * Converts the scope permissions into actionable prompt text
+ *
+ * @param scope - The CreativeTransformScope for this variant
+ * @param derivative - Optional derivative for context (LinkedIn, Dating, etc.)
+ * @param intensityMode - subtle/balanced/intense
+ * @returns Formatted directive string for prompt injection
+ */
+export function buildCreativeScopeDirective(
+  scope: CreativeTransformScope,
+  derivative?: string,
+  intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced'
+): string {
+  const derivativeContext = derivative ? ` for ${derivative} context` : '';
+
+  // Build permission list
+  const permissions: string[] = [];
+  const locks: string[] = [];
+
+  // ALWAYS allowed in Creative
+  permissions.push('✅ BACKGROUND: Transform/replace' + derivativeContext);
+
+  if (scope.allowClothingTransform) {
+    permissions.push('✅ CLOTHING: Adapt to derivative context (professional outfit for LinkedIn, casual chic for Dating, etc.)');
+  } else {
+    locks.push('🔒 CLOTHING: Preserve original outfit - only improve fabric quality/lighting');
+  }
+
+  if (scope.allowExpressionOptimize) {
+    permissions.push('✅ EXPRESSION: Optimize for context (confident smile, engaging eye contact, approachable energy)');
+  } else {
+    locks.push('🔒 EXPRESSION: Preserve original expression exactly');
+  }
+
+  if (scope.allowPoseAdjustment) {
+    permissions.push('✅ POSE: Correct posture (slouched→upright, closed→open body language)');
+  } else {
+    locks.push('🔒 POSE: Preserve original pose and body position exactly');
+  }
+
+  if (scope.allowCompositionShift) {
+    permissions.push('✅ COMPOSITION: Optimize framing and angle for better visual impact');
+  } else {
+    locks.push('🔒 COMPOSITION: Preserve original framing and camera angle');
+  }
+
+  // Intensity modulation
+  const intensityLabel = intensityMode === 'intense' ? 'DRAMATIC' :
+                         intensityMode === 'balanced' ? 'PROFESSIONAL' : 'SUBTLE';
+
+  return `
+═══════════════════════════════════════════════════════════════════
+🎨 CREATIVE TRANSFORM SCOPE: "${scope.scopeName}" (Variant ${scope.variantIndex + 1}/4)
+📋 ${scope.scopeDescription}
+⚡ Intensity: ${intensityLabel}
+═══════════════════════════════════════════════════════════════════
+
+${scope.photorealismDirective}
+
+${scope.osteologicalAnchors}
+
+📋 TRANSFORMATION PERMISSIONS (this variant):
+${permissions.join('\n')}
+
+🔒 PRESERVATION LOCKS (this variant):
+${locks.join('\n')}
+
+═══════════════════════════════════════════════════════════════════
+`;
+}
+
 export interface PromptContext {
   category: string;
   subCategory: string;
