@@ -1240,10 +1240,14 @@ Think: Color calibration target, passport photo accuracy.
                 // ═══════════════════════════════════════════════════════════════════
 
                 // ═══════════════════════════════════════════════════════════════════
-                // 🔥 v7.7.0 PROMPT ASSEMBLY - RÉÉCRITURE TOTALE
+                // 🛤️ v7.10.0 THE SINGLE PATH - ASSEMBLAGE EXCLUSIF
                 // ═══════════════════════════════════════════════════════════════════
-                // RÈGLE ABSOLUE: UNE SEULE ASSIGNATION de variantPrompt par mode
-                // INTERDIT: variantPrompt += quoi que ce soit après l'assemblage
+                // ARCHITECTURE: FAITHFUL OU CREATIVE, JAMAIS LES DEUX
+                // - FAITHFUL: signatureBlend + safeCoherentPrompt (Gemini)
+                // - CREATIVE: creativeEngine.fullDirective (100% moteur interne)
+                //
+                // ⛔ INTERDIT: += après assignation initiale
+                // ⛔ INTERDIT: mélanger logiques des deux modes
                 // ═══════════════════════════════════════════════════════════════════
 
                 if (isFaithfulMode) {
@@ -1274,14 +1278,17 @@ ${safeSkinTone}${safeFraming}`;
 
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎨 MODE 2: CREATIVE (TRANSFORMATION & STYLE)
+                  // 🎨 MODE 2: CREATIVE (TRANSFORMATION & STYLE) - v7.10.0 SINGLE PATH
                   // ═══════════════════════════════════════════════════════════════════
-                  console.log(`[Variant ${variantIndex}] 🎨 Building CREATIVE Engine v7.8.3...`);
+                  // EXCLUSIF: Aucun contenu de FAITHFUL ne doit polluer ce chemin
+                  // - NO signatureBlend, NO safeCoherentPrompt, NO contextualEnrichment
+                  // - TOUT vient de creativeEngine.fullDirective
+                  // ═══════════════════════════════════════════════════════════════════
+                  console.log(`[Variant ${variantIndex}] 🎨 Building CREATIVE Engine v7.10.0 (SINGLE PATH)...`);
 
                   const derivative = derivatives?.[0] || '';
 
-                  // 🎬 BUILD CREATIVE ENGINE - Single unified call
-                  // v7.8.3: Outfit directive now INTEGRATED inside buildCreativeEngine
+                  // 🎬 UNIQUE CALL - Tout est calculé à l'intérieur
                   const creativeEngine = buildCreativeEngine({
                     variantIndex,
                     intensity: currentMode as 'subtle' | 'balanced' | 'intense',
@@ -1292,15 +1299,10 @@ ${safeSkinTone}${safeFraming}`;
                     skinTone: analysisData?.detected_skin_tone
                   });
 
-                  // ═══════════════════════════════════════════════════════════════════
-                  // 🎯 v7.8.3 SOURCE DE VÉRITÉ UNIQUE - CREATIVE PROMPT ASSEMBLY
-                  // creativeEngine.fullDirective contient TOUT: scope, lighting, zones, palette, outfit
-                  // ⛔ ZÉRO += AUTORISÉ. FIN.
-                  // ═══════════════════════════════════════════════════════════════════
+                  // 🛤️ v7.10.0 THE SINGLE PATH - Assignation unique, FIN.
                   variantPrompt = creativeEngine.fullDirective;
 
-                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE v7.8.3: ${variantPrompt.length} chars`);
-                  console.log(`[Variant ${variantIndex}] 📊 Motor: ${currentMode.toUpperCase()} | Derivative: ${derivative || 'default'}`);
+                  console.log(`[Variant ${variantIndex}] 🛤️ CREATIVE SINGLE PATH: ${variantPrompt.length} chars`);
                 }
 
                 // ═══════════════════════════════════════════════════════════════════════════
@@ -1409,7 +1411,12 @@ ${skinToneProtectionText}${framingConstraintText}`;
                   console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL v7.7.0: PRO RETOUCHING`);
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎨 FALLBACK CREATIVE v7.7.0 - SOURCE UNIQUE = fullDirective ONLY
+                  // 🎨 FALLBACK CREATIVE v7.10.0 - THE SINGLE PATH (Exclusif)
+                  // ═══════════════════════════════════════════════════════════════════
+                  // MÊME ARCHITECTURE QUE LE CHEMIN PRINCIPAL:
+                  // - UN SEUL appel à buildCreativeEngine
+                  // - UNE SEULE assignation à variantPrompt
+                  // - ZÉRO += autorisé
                   // ═══════════════════════════════════════════════════════════════════
                   const fallbackDerivative = derivatives?.[0] || '';
 
@@ -1423,9 +1430,9 @@ ${skinToneProtectionText}${framingConstraintText}`;
                     skinTone: analysisData?.detected_skin_tone
                   });
 
-                  // 🎯 v7.7.0 SOURCE UNIQUE: fullDirective SEULEMENT, rien d'autre
+                  // 🛤️ v7.10.0 THE SINGLE PATH - Assignation unique, FIN.
                   variantPrompt = fallbackCreativeEngine.fullDirective;
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE v7.7.0: fullDirective ONLY (${variantPrompt.length} chars)`);
+                  console.log(`[Variant ${variantIndex}] 🛤️ FALLBACK CREATIVE SINGLE PATH: ${variantPrompt.length} chars`);
                 }
 
                 // ═══════════════════════════════════════════════════════════════════════════
