@@ -49,13 +49,28 @@ LINKEDIN: {
 
 | Catégorie | Dérivés | Options par Dimension |
 |-----------|---------|----------------------|
-| **PORTRAIT** | linkedin, dating, vacation, wedding, fitness, social, cyberpunk, editorial, family | 4-6 options × 5 dimensions |
-| **COUPLE** | dating, wedding, vacation, family | 4-6 options × 5 dimensions |
-| **FASHION** | ecommerce, editorial, lookbook, streetwear, luxury, supercars | 4-6 options × 5 dimensions |
+| **PORTRAIT** | linkedin, dating, vacation, wedding, fitness, social, cyberpunk, editorial, family, supercars, **party** | 4-6 options × 5 dimensions |
+| **COUPLE** | dating, wedding, vacation, family, cyberpunk, supercars, **party** | 4-6 options × 5 dimensions |
+| **FASHION** | ecommerce, editorial, lookbook, streetwear, luxury | 4-6 options × 5 dimensions |
 | **PRODUCTS** | ecommerce, luxury, tech, lifestyle | 4-6 options × 5 dimensions |
-| **PETS** | adoption, social, professional | 4-6 options × 5 dimensions |
+| **PETS** | adoption, social, professional, **party** | 4-6 options × 5 dimensions |
 | **FOOD** | restaurant, social, menu, dating | 4-6 options × 5 dimensions |
 | **ARCHITECTURE** | realestate, luxury, commercial, editorial | 4-6 options × 5 dimensions |
+
+### Palettes Couleurs v7.8.0
+
+| Dérivé | Palettes | Couleurs Primaires |
+|--------|----------|-------------------|
+| **CYBERPUNK** | neon, bladerunner, matrix | #00FFFF (Cyan), #FF00FF (Magenta), #22C55E (Matrix Green) |
+| **SUPERCARS** | racing, metallic, exotic | #DC2626 (Ferrari Red), #9CA3AF (Chrome), #16A34A (Verde Mantis) |
+| **PARTY** | vibrant, celebration, cocktail | #8B5CF6 (Neon Purple), #F59E0B (Gold), #14B8A6 (Teal) |
+
+### Connexion Frontend (v7.8.0)
+
+| Fichier | Rôle | Modifications |
+|---------|------|---------------|
+| `src/lib/translations.ts` | Labels UI 6 langues | +Cyberpunk, +Supercars, +Party/Fête/Fiesta/Festa pour selfie, couple, pets |
+| `src/lib/categoryMappings.ts` | Normalisation Frontend→Backend | +Party→Fête, +Cyberpunk→Cyberpunk, +Supercars→Supercars |
 
 ### Intégration dans le Flux
 
@@ -83,10 +98,11 @@ const atmospherePrompt = buildAtmospherePrompt(atmosphere);
 
 | Fichier | Modification |
 |---------|--------------|
-| `creativeZoneSystem.ts` | +DERIVATIVE_COMPONENTS, +getCreativeAtmosphere(), +generate4DistinctAtmospheres() |
-| `buildCreativeZoneDirective()` | Nouveaux params: category, variantIndex. Injection atmosphère randomisée |
-| `getCreativeZoneDirective()` | Nouveaux params: category, variantIndex passés au builder |
-| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | Nouveau protocole "RÈGLE ATOMIQUE" pour ajout de dérivés |
+| `creativeZoneSystem.ts` | +DERIVATIVE_COMPONENTS, +getCreativeAtmosphere(), +generate4DistinctAtmospheres(), +PARTY (3 catégories) |
+| `derivativeColorPalettes.ts` | +CYBERPUNK_PALETTES, +SUPERCARS_PALETTES, +routing dans getDerivativeColorPalette() |
+| `translations.ts` | +Cyberpunk, +Supercars, +Party dans 6 langues (en, fr, es, de, pt, it) |
+| `categoryMappings.ts` | +Mappings Frontend→Backend pour nouveaux dérivés |
+| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | Protocole "RÈGLE ATOMIQUE" + translations.ts obligatoire + checkbox dropdown |
 
 ---
 
