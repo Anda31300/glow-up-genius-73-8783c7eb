@@ -45,11 +45,11 @@ export const FAITHFUL_LIGHT_WRAP = `
 • Cool background (overcast, shade) → Subject skin +5B coolness
 • Neutral background (studio, white) → Subject skin neutral (no shift)
 
-👁️ CATCHLIGHT UPDATE (Eye Reflections):
-• New environment MUST appear in iris catchlights
-• Sunset → Warm orange/gold catchlight shape
-• Studio → Softbox rectangular catchlight
-• Outdoor → Sky/window reflection shape
+👁️ EYE SAFETY v7.5.3 (ANTI-TERMINATOR):
+• Standard soft WHITE catchlights at 10 or 2 o'clock ONLY
+• NO complex environment reflections in eyes
+• NO colored catchlights, NO glowing iris
+• Keep original eye color 100% intact
 
 🌟 RIM LIGHT INTEGRATION:
 • Background light source → Creates rim/hair light on subject
@@ -59,8 +59,8 @@ export const FAITHFUL_LIGHT_WRAP = `
 🚫 FORBIDDEN (Composite Artifacts):
 • Subject lit from LEFT, background lit from RIGHT
 • Warm subject, cool background (or vice versa)
-• Original indoor catchlights on outdoor background
 • Sharp cutout edge with no light wrap blending
+• Glowing eyes, laser eyes, colored catchlights, sun in pupils
 
 ✅ RESULT: Subject looks NATURALLY PRESENT in new environment, not pasted.
 `;

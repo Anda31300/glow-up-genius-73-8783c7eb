@@ -73,6 +73,20 @@ export const CONVERGENCE_NEGATIVES: string[] = [
   'hard cutout',                 // Subject looks pasted
   'collage effect',              // Multiple unrelated elements
   'floating object',             // Objects with no support
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👁️ v7.5.3 EYE SAFETY (ANTI-TERMINATOR) - Prevents cyborg/laser eye effect
+  // ═══════════════════════════════════════════════════════════════════════════
+  'glowing eyes',                // Laser/cyborg effect
+  'bioluminescent eyes',         // Unnatural glowing iris
+  'laser eyes',                  // Light emission from eyes
+  'sun in eye',                  // Environment reflection in pupil
+  'bright pupil',                // Glowing pupil center
+  'demonic eyes',                // Horror/supernatural effect
+  'cyborg eyes',                 // Mechanical/robotic look
+  'heterochromia',               // Different eye colors (unless original)
+  'mismatched eyes',             // Asymmetric eye appearance
+  'glowing iris',                // Luminescent iris effect
+  'eye light emission',          // Eyes emitting light
 ];
 
 // ========================================
@@ -159,38 +173,39 @@ export interface CreativeTransformScope {
 // PURGED: CREATIVE_OSTEOLOGICAL_ANCHORS (use antiSiblingRules instead)
 
 /**
- * 👁️ IRIS CATCHLIGHT DIRECTIVE v7.3.0
+ * 👁️ EYE_REFLECTION_SAFEGUARD v7.5.3
  * ═══════════════════════════════════════════════════════════════════
- * FIX: Previous version was TOO AGGRESSIVE ("Replace existing iris catchlights")
- * This caused the AI to change eye COLOR along with catchlights.
- * NEW: ADD environment reflection ON TOP of existing iris, NEVER replace.
+ * CRITICAL FIX: Previous "environment-aware catchlights" caused hallucinations
+ * (glowing eyes, suns in pupils, laser eye effect, cyborg look)
+ *
+ * NEW APPROACH: ULTRA-SIMPLE, ZERO RISK
+ * Just standard soft white specular highlights. Nothing complex.
  * ═══════════════════════════════════════════════════════════════════
  */
-const CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE = `
-👁️ CATCHLIGHT UPDATE v7.3.0 (Additive, NOT Destructive):
-When transforming background/environment, ADD environment reflection on top of iris.
+const EYE_REFLECTION_SAFEGUARD = `
+👁️ EYE_REFLECTION_SAFEGUARD v7.5.3 (ANTI-TERMINATOR):
 
-🔒 IRIS SAFETY (NON-NEGOTIABLE):
-• IRIS COLOR IS IMMUTABLE - Do not change eye color under ANY circumstance
-• Do not regenerate the eye geometry - preserve pupil shape, iris texture
-• Catchlights are REFLECTIONS only - they sit ON the iris surface, not IN it
-• If iris has unique patterns (heterochromia, limbal ring), PRESERVE 100%
+🔒 MANDATORY EYE RULES:
+• Eyes must have STANDARD SOFT WHITE specular highlights (catchlights)
+• Catchlight position: 10 o'clock OR 2 o'clock (natural overhead light)
+• Catchlight shape: Small circular or soft rectangular (standard softbox)
+• Catchlight color: NEUTRAL WHITE or SLIGHTLY WARM - NO colored reflections
 
-✅ CATCHLIGHT UPDATE (Additive):
-• Add a soft white/warm environment reflection on TOP of existing iris
-• Match catchlight color temperature to new light source:
-  - Sunset/Golden Hour → Warm orange-gold highlight
-  - Studio/Office → Cool white softbox reflection
-  - Outdoor daylight → Bright white with slight blue tint
-  - Evening/Restaurant → Warm amber point highlight
-• Catchlight SIZE: Small (distant source) to Medium (close window)
-• Position: Upper third of iris (natural overhead light position)
+❌ ABSOLUTELY FORBIDDEN (causes cyborg/laser effect):
+• NO complex environment reflections in eyes (no sunsets, no cityscapes)
+• NO glowing iris effect
+• NO light emission from eyes
+• NO colored catchlights (no orange suns, no blue skies in pupils)
+• NO oversized catchlights
+• NO multiple complex reflections
 
-❌ FORBIDDEN (causes eye color change):
-• "Replace existing iris catchlights" - NO, ADD on top
-• "Regenerate eyes to match environment" - NO, ADD reflection only
-• Any operation that alters the IRIS ITSELF
-• Removing original catchlights before adding new ones
+✅ SAFE APPROACH:
+• Keep original eye color 100% intact
+• Simple, small, white catchlights only
+• Natural wet eye surface gloss
+• Standard portrait photography catchlights
+
+⚠️ IF IN DOUBT: Leave eyes EXACTLY as they are. Do NOT enhance.
 `;
 
 /**
@@ -217,7 +232,7 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowCompositionShift: false,   // Same framing
     photorealismDirective: '', // v7.3.0: Handled by Creative Engine
     osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
-    irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
+    irisCatchlightDirective: EYE_REFLECTION_SAFEGUARD
   },
   {
     // C2: CONTEXTUAL - Derivative-appropriate outfit
@@ -231,7 +246,7 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowCompositionShift: false,   // Same framing
     photorealismDirective: '', // v7.3.0: Handled by Creative Engine
     osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
-    irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
+    irisCatchlightDirective: EYE_REFLECTION_SAFEGUARD
   },
   {
     // C3: FULL DERIVATIVE - Expression optimization included
@@ -245,7 +260,7 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowCompositionShift: false,   // Same framing
     photorealismDirective: '', // v7.3.0: Handled by Creative Engine
     osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
-    irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
+    irisCatchlightDirective: EYE_REFLECTION_SAFEGUARD
   },
   {
     // C4: EXPLORATION - Pose and composition can be adjusted
@@ -259,7 +274,7 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     allowCompositionShift: true,    // Optimized framing/angle
     photorealismDirective: '', // v7.3.0: Handled by Creative Engine
     osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
-    irisCatchlightDirective: CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE
+    irisCatchlightDirective: EYE_REFLECTION_SAFEGUARD
   }
 ];
 
@@ -927,11 +942,11 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • Warm sunset BG → Golden edge highlights
 • Unified light direction across all elements (NO collage effect)
 
-👁️ EYE COHERENCE (Catchlight Synchronization):
-• Update iris REFLECTIONS to match new environment
-• New window light? → Window-shaped catchlight
-• Outdoor scene? → Sky reflection in eyes
-• Catchlights MUST match the scene lighting direction
+👁️ NATURAL EYE GLOSS v7.5.3 (ANTI-TERMINATOR):
+• Standard soft WHITE catchlights at 10 or 2 o'clock position ONLY
+• NO complex reflections (no sunsets, no environments in pupils)
+• NO glowing eyes, NO light emission, NO colored catchlights
+• Keep original eye color 100% - NEVER modify iris
 
 🧬 ANATOMICAL INTEGRITY (If framing expands):
 • Generate shoulders/arms/legs with CORRECT proportions

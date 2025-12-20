@@ -1,9 +1,51 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v7.5.2 - SPATIAL & BODY INTELLIGENCE (V1-V3)
+**Version**: v7.5.3 - EYE SAFETY (ANTI-TERMINATOR)
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 👁️ v7.5.3 - EYE SAFETY (ANTI-TERMINATOR FIX)
+
+### Problème Critique Résolu
+**Bug:** La règle "IRIS CATCHLIGHT SYNCHRONIZATION" provoquait des hallucinations graves.
+**Effet:** L'IA dessinait des soleils, orbes lumineux dans les pupilles (effet "Laser Eye" / "Cyborg").
+**Cause:** Logique trop complexe (Sunset → warm reflection, Studio → softbox, etc.)
+
+### Solution: Simplification Radicale
+
+**Nouvelle directive `EYE_REFLECTION_SAFEGUARD` (promptGenerator.ts:171-195):**
+```
+👁️ EYE_REFLECTION_SAFEGUARD v7.5.3 (ANTI-TERMINATOR):
+• Eyes must have STANDARD SOFT WHITE specular highlights (catchlights)
+• Catchlight position: 10 o'clock OR 2 o'clock (natural overhead light)
+• NO complex environment reflections in eyes
+• NO glowing iris, NO light emission from eyes
+• IF IN DOUBT: Leave eyes EXACTLY as they are
+```
+
+### Modifications Apportées
+
+| Fichier | Modification |
+|---------|-------------|
+| `promptGenerator.ts` | `CREATIVE_IRIS_CATCHLIGHT_DIRECTIVE` → `EYE_REFLECTION_SAFEGUARD` |
+| `promptGenerator.ts` | "EYE COHERENCE (Catchlight Sync)" → "NATURAL EYE GLOSS" |
+| `promptGenerator.ts` | +11 nouveaux négatifs oculaires dans `CONVERGENCE_NEGATIVES` |
+| `universalMatrix.ts` | CATCHLIGHT UPDATE → EYE SAFETY v7.5.3 |
+
+### Nouveaux Negative Prompts (CONVERGENCE_NEGATIVES)
+```
+'glowing eyes', 'bioluminescent eyes', 'laser eyes', 'sun in eye',
+'bright pupil', 'demonic eyes', 'cyborg eyes', 'heterochromia',
+'mismatched eyes', 'glowing iris', 'eye light emission'
+```
+
+### Résultat
+- Plus de "reflets d'horizon" complexes dans les yeux
+- Catchlights simples, blancs, standard (photo portrait classique)
+- Aucun effet cyborg/laser/terminator
 
 ---
 
