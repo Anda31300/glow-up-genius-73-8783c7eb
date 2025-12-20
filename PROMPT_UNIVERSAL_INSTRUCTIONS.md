@@ -849,3 +849,151 @@ Code
 ---
 
 **⚠️ RAPPEL:** Ce fichier doit être lu AU DÉBUT de chaque session de modification.
+
+---
+
+## 🧠 LE MODÈLE MENTAL (L'ARCHITECTE & LE CHEF DE CHANTIER)
+
+Pour comprendre ce système, visualise ce flux de travail. **Si tu brises cette chaîne, le résultat est médiocre.**
+
+### LES RÔLES :
+
+| Acteur | Rôle | Analogie |
+|--------|------|----------|
+| **GEMINI** | L'Architecte | Il analyse et fait le plan (`coherentPrompt`). Il donne un diagnostic ("C'est flou, c'est sombre"). **Ce n'est pas lui qui peint.** |
+| **NANO BANANA** | L'Ouvrier | Il peint l'image pixel par pixel. Il est très obéissant mais a besoin d'ordres précis. |
+| **enhance-image (Toi)** | Le Chef de Chantier | C'est l'étape critique. Si tu donnes le plan de l'Architecte directement à l'Ouvrier, il fera n'importe quoi. **Tu dois traduire le plan en Instructions Techniques Blindées.** |
+
+### LE FLUX MILLISECONDE PAR MILLISECONDE :
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 1️⃣ LA RÉCEPTION (Matière Première)                                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Gemini envoie : "Photo sombre, bruit numérique." (Observation).         │
+│ C'est un DIAGNOSTIC, pas une commande.                                  │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 2️⃣ L'ASSEMBLAGE (La Sauce Secrète)                                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Si FAITHFUL (Restauration) :                                            │
+│   → Tu construis une ARMURE.                                            │
+│   → Tu ajoutes les verrous ("TOUCHE PAS AUX OS")                        │
+│   → Tu ajoutes la recette ("V1 : Chauffe les ombres")                   │
+│   → Tu envoies : "LOCK BONES. APPLY V1 STYLE. SUR CETTE IMAGE: [Gemini]"│
+│                                                                         │
+│ Si CREATIVE (Transformation) :                                          │
+│   → Tu utilises Gemini comme base, mais tu réécris tout via CreativeEngine│
+│   → Tu configures le Moteur ("Intensité 0.85")                          │
+│   → Tu injectes le Dérivé ("LinkedIn")                                  │
+│   → Tu génères les ordres ("CHANGE LE FOND. RELIGHTING SOFTBOX.")       │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 3️⃣ LE DOUANIER (Sanitizer)                                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Avant que le texte ne sorte, il passe le portique.                      │
+│ → Il TUE les mots interdits ("Barely", "Conservative")                  │
+│ → Il CORRIGE les bugs ([object Object])                                 │
+│ → Il VIRE le blabla inutile                                             │
+│ → Il ne laisse passer que des ORDRES SECS                               │
+└─────────────────────────────────────────────────────────────────────────┘
+                                    │
+                                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 4️⃣ L'ENVOI (Le Rendu)                                                   │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Nano Banana reçoit ce "Super-Prompt" nettoyé.                           │
+│ Sans ton système intermédiaire, il serait PERDU.                        │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 🏗️ PROTOCOLE D'ASSEMBLAGE PROMPT (ANTI-FRANKENSTEIN)
+
+**Objectif :** Empêcher la création de prompts "Mille-feuilles" contenant des instructions contradictoires, des doublons ou du code legacy.
+
+### RÈGLE 1 : L'ASSIGNATION UNIQUE (NO +=)
+
+Dans `enhance-image/index.ts` (ou tout assembleur final), l'utilisation de l'opérateur `+=` pour construire le prompt principal est **STRICTEMENT INTERDITE**.
+
+```typescript
+// ❌ INTERDIT (Patchwork) :
+let prompt = basePrompt;
+if (creative) prompt += creativeRules;     // 🚨 DANGER : Risque de doublons
+if (derivative) prompt += derivativeRules; // 🚨 DANGER : Risque de conflit
+
+// ✅ OBLIGATOIRE (Source de Vérité Unique) :
+const engine = buildEngine(...allParams);  // Le moteur gère toute la logique interne
+const prompt = engine.fullDirective;       // Une seule assignation propre
+```
+
+### RÈGLE 2 : L'ENCAPSULATION TOTALE
+
+Si une logique (ex: Outfit, Lighting, Safety) dépend du contexte, elle doit être calculée **À L'INTÉRIEUR** du Moteur (`buildCreativeEngine` ou `signatureBlend`), **jamais ajoutée comme une verrue externe** dans le fichier principal.
+
+**Pourquoi ?** Si l'Outfit est ajouté à l'extérieur, il ne "sait" pas que le Moteur a décidé d'un fond "Plage", et il risque d'injecter "Costume".
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ❌ MAUVAIS : Logique externe                                            │
+├─────────────────────────────────────────────────────────────────────────┤
+│ const engine = buildCreativeEngine({...});                              │
+│ variantPrompt = engine.fullDirective;                                   │
+│ if (outfit) variantPrompt += outfitSection;  // VERRUE EXTERNE          │
+└─────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ✅ BON : Logique encapsulée                                             │
+├─────────────────────────────────────────────────────────────────────────┤
+│ const engine = buildCreativeEngine({...});  // Outfit calculé DEDANS    │
+│ variantPrompt = engine.fullDirective;       // Tout est inclus. FIN.    │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### RÈGLE 3 : LA LOI DU REMPLACEMENT (KILL ON SIGHT)
+
+Dès qu'une nouvelle logique est implémentée (ex: `CreativeEngine`), toute ancienne logique remplissant une fonction similaire (ex: `generateContextualDerivativePrompt`) doit être **PHYSIQUEMENT SUPPRIMÉE** du fichier d'appel.
+
+```
+⛔ Pas de code commenté.
+⛔ Pas de "au cas où".
+⛔ Si le nouveau Moteur est actif, l'ancien Code doit MOURIR à l'instant T.
+```
+
+### RÈGLE 4 : TYPE SAFETY & SANITIZATION
+
+Avant tout envoi à l'API, une double vérification est **obligatoire** :
+
+```typescript
+// 1. Regex Check : Vérifier l'absence de bugs
+if (finalPrompt.includes('[object Object]')) {
+  finalPrompt = finalPrompt.replace(/\[object Object\]/g, '');
+}
+if (finalPrompt.includes('undefined')) {
+  finalPrompt = finalPrompt.replace(/undefined/g, '');
+}
+
+// 2. Sanitizer : Dernière étape OBLIGATOIRE (dans aiClient.ts)
+const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderMode);
+// → Envoyer cleanPrompt à l'API, JAMAIS finalPrompt directement
+```
+
+### 📋 CHECKLIST ANTI-FRANKENSTEIN (Avant Commit)
+
+```
+□ ZÉRO += dans l'assemblage du prompt principal ?
+□ Toute logique contextuelle est ENCAPSULÉE dans le Moteur ?
+□ Aucun code legacy commenté "au cas où" ?
+□ sanitizePromptForGeneration() est la DERNIÈRE étape avant envoi ?
+□ Regex check pour [object Object] et undefined présent ?
+```
+
+---
+
+**🔒 VERSION:** v7.8.3 - SCORCHED EARTH + ANTI-FRANKENSTEIN
+**📅 Dernière mise à jour:** 2025-12-20
