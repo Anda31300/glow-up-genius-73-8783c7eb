@@ -389,12 +389,28 @@ function applyIntensityModulation(
   intensity: 'subtle' | 'balanced' | 'intense'
 ): { modulated: CreativeTransformScope; wasDowngraded: boolean } {
 
-  // Intense = full permissions, no modulation
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔥 v7.9.0 INTENSE MODE = FULL UNLOCK (Override Variant Restrictions)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // When user selects INTENSE, ALL variants become fully permissive
+  // This overrides the C1/C2/C3/C4 progressive restrictions
+  // ═══════════════════════════════════════════════════════════════════════════
   if (intensity === 'intense') {
-    return { modulated: { ...baseScope }, wasDowngraded: false };
+    const fullyUnlocked: CreativeTransformScope = {
+      ...baseScope,
+      allowBackgroundTransform: true,
+      allowClothingTransform: true,   // UNLOCKED: Full outfit change
+      allowExpressionOptimize: true,  // UNLOCKED: Expression optimization
+      allowPoseAdjustment: true,      // UNLOCKED: Pose correction
+      allowCompositionShift: true,    // UNLOCKED: Framing optimization
+      scopeName: `${baseScope.scopeName} (Intense Override)`,
+      scopeDescription: 'Full scene with MAXIMUM creative latitude. All permissions unlocked.'
+    };
+    console.log(`[IntensityMod] 🔥 INTENSE OVERRIDE: Variant ${baseScope.variantIndex} → ALL PERMISSIONS UNLOCKED`);
+    return { modulated: fullyUnlocked, wasDowngraded: false };
   }
 
-  // Balanced = normal behavior
+  // Balanced = normal behavior (use variant's base permissions)
   if (intensity === 'balanced') {
     return { modulated: { ...baseScope }, wasDowngraded: false };
   }
@@ -528,8 +544,19 @@ function applyFramingOverride(
     }
   }
 
-  // full-body / full-image: No restrictions from framing
-  // All permissions flow through from scope
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧍 v7.9.0 FULL-BODY FRAMING: FORCE OUTFIT EXTENSION
+  // ═══════════════════════════════════════════════════════════════════════════
+  // When framing is full-body/full-length, the ENTIRE body is visible
+  // Therefore outfit MUST be generated - force allowClothingTransform = true
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (framing === 'full-body' || framing === 'full-length' || framing === 'full-image') {
+    if (!result.allowClothingTransform) {
+      result.allowClothingTransform = true;
+      wasOverridden = true;
+      console.log(`[FramingOverride] 🧍 full-body: FORCED clothing transform (body visible → outfit required)`);
+    }
+  }
 
   return { overridden: result, wasOverridden };
 }

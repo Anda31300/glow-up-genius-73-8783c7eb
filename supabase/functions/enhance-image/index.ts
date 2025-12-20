@@ -1925,20 +1925,35 @@ ${skinToneProtectionText}${framingConstraintText}`;
                 }
 
                 // ═══════════════════════════════════════════════════════════════════
-                // 🧹 v7.7.0 FINAL SANITIZATION - Prevent [object Object] bugs
+                // 🧹 v7.9.0 FINAL SANITIZATION - SURVIVAL MODE
                 // ═══════════════════════════════════════════════════════════════════
                 console.log(`[Variant ${variantIndex}] 🧹 FINAL CHECK: ${finalPrompt.length} chars`);
 
+                // 🚨 CRITICAL BUG KILLERS
                 if (finalPrompt.includes('[object Object]')) {
-                  console.error(`[Variant ${variantIndex}] 🚨 CRITICAL: Prompt contains [object Object]! Cleaning...`);
+                  console.error(`[Variant ${variantIndex}] 🚨 CRITICAL: [object Object] detected! Killing...`);
                   finalPrompt = finalPrompt.replace(/\[object Object\]/g, '');
-                  console.log(`[Variant ${variantIndex}] 🧹 Cleaned prompt: ${finalPrompt.length} chars`);
                 }
 
                 if (finalPrompt.includes('undefined')) {
-                  console.warn(`[Variant ${variantIndex}] ⚠️ Prompt contains 'undefined', cleaning...`);
-                  finalPrompt = finalPrompt.replace(/undefined/g, '');
+                  console.warn(`[Variant ${variantIndex}] ⚠️ 'undefined' detected, killing...`);
+                  finalPrompt = finalPrompt.replace(/\bundefined\b/g, '');
                 }
+
+                // 🔧 v7.9.0 ADDITIONAL SANITIZATION - Kill broken patterns
+                // Remove any bracketed translation keys like [PORTRAIT_DEFAULT] or [LINKEDIN_...]
+                if (/\[[A-Z_]+\]/.test(finalPrompt)) {
+                  console.warn(`[Variant ${variantIndex}] ⚠️ Unresolved translation key detected, killing...`);
+                  finalPrompt = finalPrompt.replace(/\[[A-Z_]+\]/g, '');
+                }
+
+                // Remove null strings
+                finalPrompt = finalPrompt.replace(/\bnull\b/g, '');
+
+                // Remove excessive whitespace and empty lines
+                finalPrompt = finalPrompt.replace(/\n{3,}/g, '\n\n').trim();
+
+                console.log(`[Variant ${variantIndex}] 🧹 Sanitized: ${finalPrompt.length} chars`);
 
                 if (bananaModel === 'banana-pro') {
                   console.log(`[Variant ${variantIndex}] 🍌🍌 Using Banana Pro (Google AI Studio)`);

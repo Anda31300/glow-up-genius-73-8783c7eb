@@ -2016,6 +2016,15 @@ export function getCreativeAtmosphere(
     mood = selectWithVariance(components.mood, variantIndex, 3);
   }
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ v7.9.0 SAFETY FALLBACKS - Prevent [object Object] or undefined in prompts
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (!background || typeof background !== 'string') background = 'professional studio backdrop with soft gradient';
+  if (!lighting || typeof lighting !== 'string') lighting = 'balanced three-point lighting with soft diffusion';
+  if (!colors || typeof colors !== 'string') colors = 'neutral professional color palette';
+  if (!bokeh || typeof bokeh !== 'string') bokeh = 'smooth creamy background blur';
+  if (!mood || typeof mood !== 'string') mood = 'professional polished confidence';
+
   // Optional props
   const props = components.props ? selectRandom(components.props) : undefined;
 
