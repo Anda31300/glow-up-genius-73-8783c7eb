@@ -529,7 +529,7 @@ function buildFaithfulMatrix(mode: string, subCategory: string, isHairFocus: boo
 ╚══════════════════════════════════════════════════════════════╝
 
 🔒 STRICT PRESERVATION RULES:
-- Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.35 (Invisible cleaning, preserve 65% pixels)' : mode === 'balanced' || mode === 'équilibré' ? '0.45 (Expert sublimation, preserve 55% pixels)' : '0.50 (High-fidelity restoration, preserve 50% pixels - MAX SAFE)'}
+- Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.38 (Invisible cleaning, preserve 62% pixels)' : mode === 'balanced' || mode === 'équilibré' ? '0.48 (Expert sublimation, preserve 52% pixels)' : '0.58 (High-fidelity restoration, preserve 42% pixels - MAX SAFE)'}
 - allowGeometryCorrection: FALSE
 - allowStaging: FALSE
 - allowBackgroundReplace: FALSE (unless subcategory is "Background/Arrière-plan")
@@ -643,7 +643,7 @@ IF detected_gender = "female" AND gender_confidence >= 0.80 AND detected_age_gro
 - NEVER apply makeup unless focus is "Maquillage/Makeup"
 
 ✅ REQUIRED Philosophy Injection in coherentPrompt:
-"Strict biometric/structural fidelity. Do NOT change geometry/pose/shape. Preserve ${mode === 'intense' || mode === 'fort' ? '50%' : mode === 'balanced' || mode === 'équilibré' ? '55%' : '65%'} of original pixels."`;
+"Strict biometric/structural fidelity. Do NOT change geometry/pose/shape. Preserve ${mode === 'intense' || mode === 'fort' ? '42%' : mode === 'balanced' || mode === 'équilibré' ? '52%' : '62%'} of original pixels."`;
 
   return matrix;
 }
@@ -660,7 +660,7 @@ function buildCreativeMatrix(mode: string, subCategory: string, isHairFocus: boo
 ╚══════════════════════════════════════════════════════════════╝
 
 🎨 TRANSFORMATION AUTHORIZATION:
-- Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.55 (Cosmetic improvements, glow OK)' : mode === 'balanced' || mode === 'équilibré' ? '0.65 (Style upgrade, professional polish)' : '0.85 (FULL UNLOCK - Staging + Geometry)'}
+- Strength: ${mode === 'subtle' || mode === 'subtil' ? '0.45 (Cosmetic improvements, glow OK - v7.2.0 lowered to prevent hallucinations)' : mode === 'balanced' || mode === 'équilibré' ? '0.65 (Style upgrade, professional polish)' : '0.85 (FULL UNLOCK - Staging + Geometry)'}
 - allowGeometryCorrection: ${mode === 'intense' || mode === 'fort' ? 'TRUE (UNLOCKED)' : 'FALSE'}
 - allowStaging: TRUE (with limits: ${mode === 'intense' || mode === 'fort' ? 'FULL - max 4 accessories + 1 object' : mode === 'balanced' || mode === 'équilibré' ? 'MODERATE - 1 object OR 2 accessories' : 'MINIMAL - 1 item only'})
 - allowBackgroundReplace: TRUE

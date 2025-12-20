@@ -520,11 +520,29 @@ OBJETS (plus grands, décor, environnement):
 | Type d'Ajout | Fichiers OBLIGATOIRES à modifier/créer | Vérifications de Connexion (Checklist) |
 |--------------|----------------------------------------|----------------------------------------|
 | **NOUVELLE CATÉGORIE**<br>*(ex: Architecture)* | 1. `_shared/organicVocabulary.ts`<br>2. `_shared/creativeZoneSystem.ts`<br>3. `_shared/promptGenerator.ts` (Routing)<br>4. `src/lib/translations.ts` (Frontend) | □ A-t-elle son vocabulaire physique/optique défini?<br>□ A-t-elle ses Zones définies (Hero/Support/Atmosphere)?<br>□ Est-elle exclue des règles "Humain" (Biometric Lock)?<br>□ Existe-t-elle dans le dropdown frontend? |
-| **NOUVEAU DÉRIVÉ**<br>*(ex: Real Estate)* | 1. `_shared/derivativeColorPalettes.ts`<br>2. `_shared/creativeZoneSystem.ts`<br>3. `_shared/contextualDerivatives.ts`<br>4. `src/lib/categoryMappings.ts` | □ A-t-il sa palette couleur (Hex) définie?<br>□ A-t-il son setup d'éclairage (Semantic Lighting) défini?<br>□ A-t-il ses règles de contexte (Prompt)?<br>□ Est-il mappé pour toutes les langues (FR/EN...)? |
+| **NOUVEAU DÉRIVÉ**<br>*(ex: Real Estate)* | 1. `_shared/creativeZoneSystem.ts` (DERIVATIVE_COMPONENTS)<br>2. `_shared/derivativeColorPalettes.ts`<br>3. `src/lib/categoryMappings.ts` | □ **RÈGLE ATOMIQUE v7.8.0:** 5 dimensions avec **3-4 options min chacune**<br>□ A-t-il sa palette couleur (Hex)?<br>□ Est-il mappé pour toutes langues? |
 | **NOUVEAU FRAMING**<br>*(ex: Macro)* | 1. `_shared/promptGenerator.ts` (Zoom Guard)<br>2. `_shared/derivativeConstraints.ts`<br>3. `_shared/creativeZoneSystem.ts` (Routing) | □ Le Zoom Guard est-il calibré (High/Low risk)?<br>□ Les règles Faithful (Composition Lock) sont-elles définies?<br>□ Le Creative Engine sait-il quoi geler (Face-only = Outfit Lock)? |
 | **NOUVELLE INTENSITÉ**<br>*(ex: Extreme)* | 1. `_shared/universalMatrix.ts`<br>2. `_shared/promptGenerator.ts` (Moteurs)<br>3. `_shared/derivativeConstraints.ts` | □ La Strength value est-elle définie dans la Matrix?<br>□ Le Creative Engine a-t-il un Moteur dédié ou un fallback?<br>□ Les contraintes dérivées sont-elles à jour? |
 
-**⚠️ ERREUR CLASSIQUE À ÉVITER:** Ajouter un dérivé dans `contextualDerivatives.ts` mais OUBLIER d'ajouter sa palette dans `derivativeColorPalettes.ts`. Résultat = Image grise ou palette par défaut incohérente.
+**⚠️ RÈGLE ATOMIQUE v7.8.0 - PROTOCOLE NOUVEAU DÉRIVÉ:**
+
+Lors de l'ajout d'un nouveau Dérivé, il est **OBLIGATOIRE** d'ajouter une entrée dans `DERIVATIVE_COMPONENTS` (`creativeZoneSystem.ts`).
+
+**STRUCTURE REQUISE (3-4 options MIN par dimension):**
+```typescript
+NOUVEAU_DERIVE: {
+  background: ['option1', 'option2', 'option3', 'option4'],  // 3-4 min
+  lighting: ['option1', 'option2', 'option3'],               // 3-4 min
+  colors: ['option1', 'option2', 'option3'],                 // 3-4 min
+  bokeh: ['option1', 'option2', 'option3'],                  // 3-4 min
+  mood: ['option1', 'option2', 'option3'],                   // 3-4 min
+  props?: ['optionnel']                                       // optionnel
+}
+```
+
+**POURQUOI:** Le générateur `getCreativeAtmosphere()` pioche **aléatoirement** dans chaque dimension pour créer des combinaisons uniques. Avec 5 dimensions × 4 options = **1024 combinaisons possibles** (au lieu de 1 seule).
+
+**❌ ERREUR CLASSIQUE:** Fournir UNE seule description par dimension = 4 variantes IDENTIQUES (échec de la diversité).
 
 ---
 ---

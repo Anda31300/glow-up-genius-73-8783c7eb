@@ -1,9 +1,92 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v7.7.0 - PROMPT ASSEMBLY REWRITE (Single Source of Truth)
+**Version**: v7.8.0 - SEMANTIC ATOMIC LIBRARY (Infinite Combinatorics)
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🧬 v7.8.0 - SEMANTIC ATOMIC LIBRARY (creativeZoneSystem.ts)
+
+### Problème Résolu
+**Symptôme:** Les 4 variantes générées étaient visuellement IDENTIQUES (même background, même lighting, même mood).
+**Cause racine:** Descriptions statiques au lieu de composants randomisés.
+
+### Solution: Combinatoire Infinie
+
+**AVANT (v7.7.0):**
+```typescript
+linkedin: {
+  backgrounds: 'sleek modern office, executive library, glass conference room', // STRING UNIQUE
+  mood: 'confident, competent, trustworthy'
+}
+// → 4 variantes utilisent la MÊME description
+```
+
+**APRÈS (v7.8.0):**
+```typescript
+LINKEDIN: {
+  background: ['neutral gray gradient', 'soft office blur', 'clean wall', 'corporate window light'],
+  lighting: ['soft diffused professional', 'Rembrandt executive', 'flat even corporate'],
+  colors: ['neutral grays', 'warm beige tones', 'cool blue-gray'],
+  bokeh: ['smooth cream blur', 'subtle depth', 'professional soft background'],
+  mood: ['confident authority', 'approachable expertise', 'trustworthy professional']
+}
+// → 4 variantes = 4 combinaisons UNIQUES
+```
+
+### Nouvelles Structures
+
+| Structure | Emplacement | Description |
+|-----------|-------------|-------------|
+| `DERIVATIVE_COMPONENTS` | creativeZoneSystem.ts:303 | Base atomique: Category → Derivative → Dimension → Array |
+| `getCreativeAtmosphere()` | creativeZoneSystem.ts:1776 | Moteur Mix & Match avec randomisation |
+| `generate4DistinctAtmospheres()` | creativeZoneSystem.ts:1845 | Garantit 4 variantes uniques |
+| `buildAtmospherePrompt()` | creativeZoneSystem.ts:1878 | Construit le prompt à partir de l'atmosphère |
+
+### Catégories Couvertes
+
+| Catégorie | Dérivés | Options par Dimension |
+|-----------|---------|----------------------|
+| **PORTRAIT** | linkedin, dating, vacation, wedding, fitness, social, cyberpunk, editorial, family | 4-6 options × 5 dimensions |
+| **COUPLE** | dating, wedding, vacation, family | 4-6 options × 5 dimensions |
+| **FASHION** | ecommerce, editorial, lookbook, streetwear, luxury, supercars | 4-6 options × 5 dimensions |
+| **PRODUCTS** | ecommerce, luxury, tech, lifestyle | 4-6 options × 5 dimensions |
+| **PETS** | adoption, social, professional | 4-6 options × 5 dimensions |
+| **FOOD** | restaurant, social, menu, dating | 4-6 options × 5 dimensions |
+| **ARCHITECTURE** | realestate, luxury, commercial, editorial | 4-6 options × 5 dimensions |
+
+### Intégration dans le Flux
+
+```typescript
+// Dans buildCreativeZoneDirective()
+const atmosphere = getCreativeAtmosphere(category, derivative, variantIndex, true);
+const atmospherePrompt = buildAtmospherePrompt(atmosphere);
+
+// Exemple de sortie:
+// BACKGROUND ATMOSPHERE: cozy café interior with Edison bulbs
+// LIGHTING SETUP: magic hour radiance
+// COLOR PALETTE: sunset oranges and pinks
+// DEPTH/BOKEH: dreamy light orbs floating
+// EMOTIONAL MOOD: approachable warmth
+```
+
+### Combinatoire Mathématique
+
+```
+5 dimensions × 5 options moyennes = 5^5 = 3,125 combinaisons par dérivé
+7 catégories × ~5 dérivés × 3,125 = ~109,375 atmosphères uniques possibles
+```
+
+### Modifications fichiers
+
+| Fichier | Modification |
+|---------|--------------|
+| `creativeZoneSystem.ts` | +DERIVATIVE_COMPONENTS, +getCreativeAtmosphere(), +generate4DistinctAtmospheres() |
+| `buildCreativeZoneDirective()` | Nouveaux params: category, variantIndex. Injection atmosphère randomisée |
+| `getCreativeZoneDirective()` | Nouveaux params: category, variantIndex passés au builder |
+| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | Nouveau protocole "RÈGLE ATOMIQUE" pour ajout de dérivés |
 
 ---
 
@@ -279,6 +362,84 @@ IRIS COLOR MUST BE PRESERVED - Do NOT brighten dark eyes to blue/green (aestheti
 
 ---
 
+## 👔 v7.2.0 - ANTI_MOIRE_GUARD (Fashion/Outfit Preservation)
+
+### Problème Résolu
+**Bug:** Les tissus à haute fréquence (herringbone, pinstripe, houndstooth) créaient des artefacts moiré quand sur-sharpénés.
+**Effet:** Rainbow/wavy patterns visibles sur les costumes et chemises à motifs fins.
+
+### Solution Implémentée
+
+**Fichier:** `supabase/functions/_shared/universalMatrix.ts` (lignes 74-102)
+
+**Constante `ANTI_MOIRE_GUARD`:**
+```
+👔 ANTI-MOIRÉ GUARD v7.2.0 (Fashion/Outfit - CRITICAL):
+
+🎯 PATTERN PRESERVATION:
+• Herringbone weave → Preserve exact stripe angle and spacing
+• Pinstripe suits → Maintain stripe width and contrast
+• Houndstooth → Keep check pattern integrity
+• Fine shirt weave → Preserve fabric texture frequency
+• Plaid/Tartan → Maintain color crossing accuracy
+
+🔧 PROCESSING RULES:
+• REDUCE sharpening on repetitive fabric patterns by 40%
+• AVOID edge enhancement on suit lapels and shirt collars
+• DO NOT boost micro-contrast on fine weave areas
+• Maintain natural fabric softness at fold points
+
+🚫 FORBIDDEN (Causes Moiré):
+• Over-sharpening repetitive patterns
+• Boosting contrast on pinstripes
+• Edge enhancement on fine weave
+• High-frequency texture projection on suits
+```
+
+---
+
+## 🍲 v7.2.0 - STEAM_ENGINE_FOOD (Creative Food Enhancement)
+
+### Problème Résolu
+**Constat:** Les plats chauds manquaient l'effet "fraîchement servi" qui déclenche l'appétit.
+**Solution:** Ajout subtil de vapeur pour les photos culinaires en mode Creative.
+
+### Solution Implémentée
+
+**Fichier:** `supabase/functions/_shared/universalMatrix.ts` (lignes 110-143)
+
+**Constante `STEAM_ENGINE_FOOD`:**
+```
+🍲 STEAM ENGINE v7.2.0 (Hot Food - Creative Atmosphere):
+
+🌫️ STEAM GENERATION RULES:
+• Add subtle rising steam wisps above hot food
+• Steam should be soft, not dense fog
+• Steam direction: Slight curve upward (not straight)
+• Steam color: Warm white with slight food color tint
+• Steam opacity: 15-25% maximum (subtle, not obvious)
+
+🍳 DISH-SPECIFIC STEAM:
+• Soup/Broth → Gentle steam across entire surface
+• Grilled meat → Steam concentrated at fresh-cut sections
+• Hot beverages → Curling steam from cup rim
+• Fresh-baked → Warm vapor from crust breaks
+• Stir-fry → Dynamic steam suggesting sizzle
+
+🚫 FORBIDDEN:
+• Dense fog obscuring food
+• Steam on cold dishes (salads, sushi, ice cream)
+• Unnatural steam color (pink, blue)
+• Steam blocking key food features
+```
+
+### Injection
+- **Mode:** Creative uniquement (pas en Faithful)
+- **Catégorie:** Food/Beverage avec détection de température "hot"
+- **Résultat:** "Just served" appearance qui déclenche l'appétit
+
+---
+
 ## 🏆 v7.5.0 GOLDEN MASTER - CONVERGENCE FINALE
 
 ### Objectif
@@ -536,7 +697,7 @@ negativePrompts: [
 │  │                                                                   │   │
 │  │  ┌─────────────────────────────────────────────────────────┐    │   │
 │  │  │ MOTOR ROUTING (intensity-based)                          │    │   │
-│  │  │ ├── subtle   → buildCreativeMotorSubtle()   (0.55)       │    │   │
+│  │  │ ├── subtle   → buildCreativeMotorSubtle()   (0.45)       │    │   │
 │  │  │ ├── balanced → buildCreativeMotorBalanced() (0.65)       │    │   │
 │  │  │ └── intense  → buildCreativeMotorIntense()  (0.85)       │    │   │
 │  │  └─────────────────────────────────────────────────────────┘    │   │
@@ -573,7 +734,7 @@ negativePrompts: [
 │  └─────────────────────────────────────────────────────────────────┘   │
 │                              ↓                                          │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │ FLUX API (Strength: 0.55 / 0.65 / 0.85)                         │   │
+│  │ FLUX API (Strength: 0.45 / 0.65 / 0.85)                         │   │
 │  └─────────────────────────────────────────────────────────────────┘   │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
@@ -1447,7 +1608,7 @@ Ajoutées dans v6.9.5 pour renforcer la préservation d'identité:
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### MOTOR 1: SUBTLE - "The Glow Up" (0.55 Strength)
+#### MOTOR 1: SUBTLE - "The Glow Up" (0.45 Strength) - v7.2.0 lowered to prevent hallucinations
 
 | Directive | Description |
 |-----------|-------------|
@@ -3547,12 +3708,12 @@ Termes audités et leur statut de risque:
 
 1. **🌐 UNIVERSAL MATRIX** (`_shared/universalMatrix.ts`):
    - **Mode × Intensity** → Strength calculation systématique
-   - **FAITHFUL MODE** (Structure Guardian):
-     - subtle: `0.35` (Invisible Cleanup - 65% pixels preserved)
-     - balanced: `0.45` (Expert Sublimation - 55% pixels preserved)
-     - intense: `0.50` (High-Fidelity Restoration - Max Security)
-   - **CREATIVE MODE** (Artistic Director):
-     - subtle: `0.55` (Cosmetic improvements, glow authorized)
+   - **FAITHFUL MODE** (Structure Guardian) - v6.6.0 calibration:
+     - subtle: `0.38` (Invisible Cleanup - 62% pixels preserved)
+     - balanced: `0.48` (Expert Sublimation - 52% pixels preserved)
+     - intense: `0.58` (High-Fidelity Restoration - 42% pixels preserved)
+   - **CREATIVE MODE** (Artistic Director) - v7.2.0 calibration:
+     - subtle: `0.45` (Cosmetic improvements, glow authorized - lowered from 0.55 to prevent hallucinations)
      - balanced: `0.65` (Style upgrade, expert polish)
      - intense: `0.85` (FULL UNLOCK - Staging + Geometry)
 
@@ -3830,15 +3991,15 @@ else if (strengthMultiplier <= 0.8) → SUBTLE
 else → BALANCED
 ```
 
-**Valeurs réelles de universalMatrix.ts**:
+**Valeurs réelles de universalMatrix.ts** (v7.2.0):
 | Mode × Intensité | Strength | Résultat avec anciens seuils |
 |------------------|----------|------------------------------|
 | CREATIVE Intense | 0.85 | ❌ BALANCED (0.8 < 0.85 < 1.3) |
 | CREATIVE Balanced | 0.65 | ✅ BALANCED |
-| CREATIVE Subtle | 0.55 | ✅ SUBTLE |
-| FAITHFUL Intense | 0.50 | ❌ SUBTLE (0.50 <= 0.8) |
-| FAITHFUL Balanced | 0.45 | ✅ SUBTLE |
-| FAITHFUL Subtle | 0.35 | ✅ SUBTLE |
+| CREATIVE Subtle | 0.45 | ✅ SUBTLE (lowered from 0.55 v7.2.0) |
+| FAITHFUL Intense | 0.58 | ❌ SUBTLE (0.58 <= 0.8) |
+| FAITHFUL Balanced | 0.48 | ✅ SUBTLE |
+| FAITHFUL Subtle | 0.38 | ✅ SUBTLE |
 
 **Solution implémentée**: Utiliser le paramètre `mode` explicite au lieu des seuils `strengthMultiplier`.
 
@@ -5674,10 +5835,10 @@ Les 5 Lois Universelles constituent le **Golden Master Prompt** - l'ensemble d'i
 ║ FAITHFUL MODE - LOCK GEOMETRY & STRUCTURE                    ║
 ╚══════════════════════════════════════════════════════════════╝
 
-🔒 STRICT PRESERVATION RULES:
-- subtle:   0.35 (Nettoyage Invisible - 65% pixels préservés)
-- balanced: 0.45 (Sublimation Studio - 55% pixels préservés)
-- intense:  0.50 (Restauration Haute Fidélité - 50% pixels - MAX SÉCURITÉ)
+🔒 STRICT PRESERVATION RULES (v6.6.0 calibration):
+- subtle:   0.38 (Nettoyage Invisible - 62% pixels préservés)
+- balanced: 0.48 (Sublimation Studio - 52% pixels préservés)
+- intense:  0.58 (Restauration Haute Fidélité - 42% pixels preserved)
 
 allowGeometryCorrection: FALSE
 allowStaging: FALSE (jamais d'objets/accessoires en Faithful)
@@ -5715,8 +5876,8 @@ allowBackgroundReplace: FALSE (sauf si subCategory = "Background")
 ║ CREATIVE MODE - UNLOCK ARTISTIC TRANSFORMATION               ║
 ╚══════════════════════════════════════════════════════════════╝
 
-🎨 TRANSFORMATION AUTHORIZATION:
-- subtle:   0.55 (Cosmetic improvements, glow authorized)
+🎨 TRANSFORMATION AUTHORIZATION (v7.2.0 calibration):
+- subtle:   0.45 (Cosmetic improvements, glow authorized - lowered from 0.55)
 - balanced: 0.65 (Style upgrade, professional polish)
 - intense:  0.85 (DÉVERROUILLAGE TOTAL - Staging + Geometry)
 
@@ -6049,7 +6210,7 @@ console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
 
 2. **Normalization & Validation** (v2.0 - Universal Matrix):
    - Mapping `renderMode × intensityMode` → `strength_multiplier` via `getModeIntensityConfig()`
-   - FAITHFUL: 0.35/0.45/0.50 | CREATIVE: 0.55/0.65/0.85
+   - FAITHFUL: 0.38/0.48/0.58 | CREATIVE: 0.45/0.65/0.85 (v7.2.0)
    - Runtime validation via `validateGeminiRecipes()` (Phase 1.2)
    - Semantic staging suggestions via abstract context analysis
 

@@ -259,6 +259,2090 @@ const DERIVATIVE_PALETTES: Record<DerivativeType, DerivativePalette> = {
 };
 
 // ═══════════════════════════════════════════════════════════════════════════
+// 🏛️ DERIVATIVE ATMOSPHERES v7.8.0 - RICH AMBIENCE LIBRARY
+// ═══════════════════════════════════════════════════════════════════════════
+// Massive semantic background library organized by Category → Derivative
+// Think like a PRO PHOTOGRAPHER for each context: "Where is the IDEAL shot?"
+//
+// EXTENSION PROTOCOL: When adding a new Derivative, MUST create entry here
+// with rich visual descriptions. Apply "Ideal Location" logic.
+// ═══════════════════════════════════════════════════════════════════════════
+
+interface AtmosphereEntry {
+  backgrounds: string;
+  mood: string;
+  lighting: string;
+  props?: string; // Optional contextual staging elements
+}
+
+type CategoryAtmospheres = Record<string, AtmosphereEntry>;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🧬 SEMANTIC ATOMIC LIBRARY v7.8.0
+// ═══════════════════════════════════════════════════════════════════════════
+// Structure: Category → Derivative → Dimension → ARRAY of atomic options
+// OBJECTIF: Combinatoire infinie via randomisation par dimension
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Interface pour les composants atomiques d'un dérivé
+ */
+export interface DerivativeComponents {
+  background: string[];    // Fond/Environnement
+  lighting: string[];      // Configuration lumière
+  colors: string[];        // Palette couleurs
+  bokeh: string[];         // Style de flou/profondeur
+  mood: string[];          // Ambiance émotionnelle
+  props?: string[];        // Accessoires optionnels
+}
+
+/**
+ * 🧬 DERIVATIVE_COMPONENTS - Base de données atomique
+ * Chaque dimension contient un TABLEAU d'options pour randomisation
+ */
+export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComponents>> = {
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👤 PORTRAIT CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  PORTRAIT: {
+    LINKEDIN: {
+      background: [
+        'neutral gray gradient with subtle texture',
+        'soft office blur with window bokeh',
+        'clean wall with professional depth',
+        'corporate window light backdrop',
+        'modern coworking space blur',
+        'executive library with warm wood tones'
+      ],
+      lighting: [
+        'soft diffused professional key at 45°',
+        'Rembrandt executive lighting with subtle shadow',
+        'flat even corporate illumination',
+        'subtle rim light for depth separation',
+        'clean window daylight simulation'
+      ],
+      colors: [
+        'neutral grays with subtle warmth',
+        'warm beige professional tones',
+        'cool blue-gray corporate palette',
+        'muted earth tones for approachability',
+        'clean white with warm accents'
+      ],
+      bokeh: [
+        'smooth cream blur with gentle falloff',
+        'subtle depth with minimal separation',
+        'professional soft background',
+        'gentle office bokeh orbs',
+        'clean gradient blur'
+      ],
+      mood: [
+        'confident authority',
+        'approachable expertise',
+        'trustworthy professional',
+        'calm competence',
+        'executive presence'
+      ],
+      props: ['subtle laptop edge', 'premium pen', 'leather portfolio corner', 'coffee cup hint']
+    },
+
+    DATING: {
+      background: [
+        'golden hour park with warm light',
+        'cozy café interior with Edison bulbs',
+        'city lights bokeh at dusk',
+        'beach sunset silhouette',
+        'rooftop terrace at magic hour',
+        'European cobblestone street blur'
+      ],
+      lighting: [
+        'warm golden glow wrapping face',
+        'soft romantic diffusion',
+        'candlelit warmth',
+        'magic hour radiance',
+        'flattering soft window light'
+      ],
+      colors: [
+        'warm amber tones',
+        'soft peachy hues',
+        'sunset oranges and pinks',
+        'cozy warm neutrals',
+        'romantic blush palette'
+      ],
+      bokeh: [
+        'dreamy light orbs floating',
+        'soft fairy lights blur',
+        'romantic blur circles',
+        'gentle sparkle bokeh',
+        'warm creamy background'
+      ],
+      mood: [
+        'inviting charm',
+        'approachable warmth',
+        'genuine smile energy',
+        'confident attraction',
+        'relaxed authenticity'
+      ],
+      props: ['artisan coffee cup edge', 'wine glass stem blur', 'fresh flowers bokeh']
+    },
+
+    VACATION: {
+      background: [
+        'tropical beach with turquoise water',
+        'mountain vista at sunrise',
+        'Mediterranean terrace with bougainvillea',
+        'pool resort shimmer',
+        'safari landscape golden hour',
+        'ancient ruins with dramatic sky'
+      ],
+      lighting: [
+        'bright travel sun with fill',
+        'adventure daylight high contrast',
+        'exotic golden hour warmth',
+        'destination magic hour',
+        'tropical paradise glow'
+      ],
+      colors: [
+        'azure blues and turquoise',
+        'tropical greens and yellows',
+        'sunset warm oranges',
+        'mediterranean whites and blues',
+        'earth adventure palette'
+      ],
+      bokeh: [
+        'palm shadow play soft',
+        'water shimmer sparkle',
+        'distant landmark blur',
+        'travel depth bokeh',
+        'paradise glow softness'
+      ],
+      mood: [
+        'explorer joy',
+        'relaxed freedom',
+        'adventure spirit',
+        'wanderlust happiness',
+        'living my best life'
+      ]
+    },
+
+    WEDDING: {
+      background: [
+        'floral arch with peonies and eucalyptus',
+        'elegant venue architecture blur',
+        'garden ceremony soft focus',
+        'ballroom elegance with chandeliers',
+        'chapel interior with window light',
+        'vineyard at golden hour'
+      ],
+      lighting: [
+        'soft ethereal glow diffused',
+        'romantic window light streaming',
+        'golden celebration warmth',
+        'fairy light twinkle ambient',
+        'cathedral light dramatic'
+      ],
+      colors: [
+        'white and blush romantic',
+        'ivory cream elegance',
+        'champagne gold accents',
+        'soft lavender touches',
+        'classic black white timeless'
+      ],
+      bokeh: [
+        'flower petal blur soft',
+        'chandelier sparkle bokeh',
+        'string light orbs magical',
+        'dreamy soft circles',
+        'fairy tale blur'
+      ],
+      mood: [
+        'eternal romance',
+        'joyful celebration',
+        'elegant timeless',
+        'fairy tale magic',
+        'once in a lifetime'
+      ]
+    },
+
+    FITNESS: {
+      background: [
+        'gym equipment blur industrial',
+        'outdoor track dynamic',
+        'crossfit box raw',
+        'yoga studio zen',
+        'mountain trail energetic',
+        'boxing ring dramatic'
+      ],
+      lighting: [
+        'dramatic side light muscle definition',
+        'energetic harsh contrast',
+        'motivational bright atmosphere',
+        'athletic natural outdoors',
+        'high contrast gym lighting'
+      ],
+      colors: [
+        'industrial grays and blacks',
+        'energetic orange accents',
+        'power red touches',
+        'clean white black contrast',
+        'neon athletic accent'
+      ],
+      bokeh: [
+        'equipment blur industrial',
+        'sweat drops shimmer',
+        'dynamic motion blur',
+        'focused depth separation',
+        'gym atmosphere bokeh'
+      ],
+      mood: [
+        'powerful determination',
+        'athletic excellence',
+        'health vitality',
+        'transformation journey',
+        'unstoppable energy'
+      ]
+    },
+
+    SOCIAL: {
+      background: [
+        'lifestyle home corner aesthetic',
+        'urban street trendy',
+        'casual café vibes',
+        'park natural golden',
+        'friend gathering blur',
+        'rooftop city views'
+      ],
+      lighting: [
+        'natural authentic daylight',
+        'lifestyle casual soft',
+        'spontaneous golden hour',
+        'relaxed soft window',
+        'Instagram perfect glow'
+      ],
+      colors: [
+        'warm naturals muted',
+        'trendy muted palette',
+        'authentic earth tones',
+        'relatable everyday colors',
+        'aesthetic soft palette'
+      ],
+      bokeh: [
+        'lifestyle blur natural',
+        'casual depth authentic',
+        'authentic softness',
+        'natural separation subtle',
+        'everyday blur'
+      ],
+      mood: [
+        'genuine authenticity',
+        'relatable charm',
+        'casual confidence',
+        'real personality',
+        'main character energy'
+      ]
+    },
+
+    CYBERPUNK: {
+      background: [
+        'neon city streets rain-slicked',
+        'rain-slicked alley reflections',
+        'LED matrix walls glowing',
+        'holographic displays floating',
+        'tech noir urban dystopia',
+        'underground server den'
+      ],
+      lighting: [
+        'neon glow mix pink cyan',
+        'electric blue magenta split',
+        'harsh contrast deep shadows',
+        'futuristic rim light colored',
+        'volumetric fog with neon beams'
+      ],
+      colors: [
+        'cyan magenta primary',
+        'electric blue purple',
+        'neon pink green accent',
+        'synthwave palette vibrant',
+        'matrix green black'
+      ],
+      bokeh: [
+        'neon light orbs floating',
+        'rain drop reflections multiplied',
+        'holographic blur artifacts',
+        'digital glitch bokeh',
+        'steam and neon blur'
+      ],
+      mood: [
+        'tech dystopia edge',
+        'futuristic rebel cool',
+        'digital age aesthetic',
+        'sci-fi noir mystery',
+        'cybernetic dreams'
+      ]
+    },
+
+    EDITORIAL: {
+      background: [
+        'studio dramatic infinity cove',
+        'architectural geometric bold',
+        'abstract art set conceptual',
+        'minimalist bold statement',
+        'fashion location exotic',
+        'brutalist concrete forms'
+      ],
+      lighting: [
+        'dramatic contrast hard key',
+        'artistic shadow play intentional',
+        'editorial precision controlled',
+        'magazine quality perfect',
+        'butterfly beauty lighting'
+      ],
+      colors: [
+        'bold statement primary',
+        'monochromatic drama',
+        'fashion forward unusual',
+        'artistic palette curated',
+        'high contrast black white'
+      ],
+      bokeh: [
+        'intentional artistic blur',
+        'editorial depth precise',
+        'conceptual softness',
+        'design element focus',
+        'negative space bokeh'
+      ],
+      mood: [
+        'high fashion impact',
+        'artistic vision bold',
+        'editorial statement',
+        'magazine cover worthy',
+        'avant-garde expression'
+      ]
+    },
+
+    FAMILY: {
+      background: [
+        'warm home interior cozy',
+        'garden gathering sunny',
+        'holiday decoration festive',
+        'generation portrait classic',
+        'cozy living room natural',
+        'beach family sunset'
+      ],
+      lighting: [
+        'warm embracing soft',
+        'soft window light gentle',
+        'loving natural glow',
+        'tender diffused warm',
+        'golden hour family'
+      ],
+      colors: [
+        'warm family earth tones',
+        'cozy neutrals comfortable',
+        'holiday festive accents',
+        'nostalgic soft palette',
+        'loving warm hues'
+      ],
+      bokeh: [
+        'home blur comfortable',
+        'family gathering depth',
+        'loving softness warm',
+        'generational blur classic',
+        'memory soft focus'
+      ],
+      mood: [
+        'loving connection',
+        'family bond strong',
+        'cherished moments',
+        'generational love',
+        'warmth togetherness'
+      ]
+    },
+
+    SUPERCARS: {
+      background: [
+        'leaning on supercar hood',
+        'luxury garage portrait setting',
+        'Monaco harbor with car blur',
+        'racetrack pit lane backdrop',
+        'showroom spotlight position',
+        'mountain road scenic pullover'
+      ],
+      lighting: [
+        'automotive showroom precision',
+        'chrome reflection on face',
+        'dramatic side light car glow',
+        'sunset golden on car hood',
+        'garage dramatic spotlight'
+      ],
+      colors: [
+        'automotive metallics accent',
+        'racing heritage palette',
+        'luxury car interior tones',
+        'exotic supercar signature',
+        'carbon fiber contrast'
+      ],
+      bokeh: [
+        'supercar blur elegant',
+        'chrome bokeh orbs',
+        'speed potential blur',
+        'luxury depth automotive',
+        'collector garage soft'
+      ],
+      mood: [
+        'automotive enthusiast portrait',
+        'collector prestige',
+        'speed passion personality',
+        'luxury lifestyle driver',
+        'supercar owner pride'
+      ],
+      props: ['car key premium', 'racing glove edge', 'helmet visor blur']
+    },
+
+    DEFAULT: {
+      background: ['professional studio gradient', 'neutral clean backdrop', 'contextual elegant setting'],
+      lighting: ['balanced three-point studio', 'natural skin-flattering', 'soft diffused key'],
+      colors: ['neutral professional', 'clean subtle warmth', 'versatile palette'],
+      bokeh: ['smooth professional blur', 'clean depth separation', 'subtle gradient'],
+      mood: ['polished professional', 'versatile enhancement', 'clean presentation']
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👫 COUPLE CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  COUPLE: {
+    DATING: {
+      background: [
+        'romantic dinner table intimate',
+        'sunset beach walk golden',
+        'city night lights twinkling',
+        'intimate café corner cozy',
+        'rooftop bar city views',
+        'wine bar velvet seating'
+      ],
+      lighting: [
+        'candlelit romance warm',
+        'golden hour love glow',
+        'intimate soft ambient',
+        'connection lighting flattering',
+        'magic hour couple'
+      ],
+      colors: [
+        'romantic warm palette',
+        'passion red accents',
+        'intimate amber tones',
+        'love story colors',
+        'sunset romantic hues'
+      ],
+      bokeh: [
+        'couple blur romantic',
+        'romantic light orbs',
+        'intimate depth soft',
+        'love story softness',
+        'connection bokeh'
+      ],
+      mood: [
+        'deep connection',
+        'romantic chemistry',
+        'love story unfolding',
+        'intimate passion',
+        'couple goals'
+      ]
+    },
+
+    WEDDING: {
+      background: [
+        'ceremony altar floral',
+        'reception dance floor sparkle',
+        'couple portrait venue elegant',
+        'romantic exit grand',
+        'cathedral stained glass',
+        'vineyard sunset rolling hills'
+      ],
+      lighting: [
+        'sacred ceremony light streaming',
+        'celebration sparkle dancing',
+        'eternal vow glow soft',
+        'newlywed radiance warm',
+        'fairy tale lighting magical'
+      ],
+      colors: [
+        'wedding whites pure',
+        'celebration gold accents',
+        'romantic blush touches',
+        'eternal classic palette',
+        'timeless ivory cream'
+      ],
+      bokeh: [
+        'wedding venue blur elegant',
+        'celebration sparkle orbs',
+        'romantic depth dreamlike',
+        'fairy tale soft focus',
+        'forever blur magical'
+      ],
+      mood: [
+        'eternal love promise',
+        'celebration joy pure',
+        'sacred union blessed',
+        'happily ever after',
+        'once in lifetime'
+      ]
+    },
+
+    VACATION: {
+      background: [
+        'tropical couple escape paradise',
+        'adventure together scenic',
+        'romantic destination iconic',
+        'honeymoon paradise perfect',
+        'Santorini terrace blue domes',
+        'safari sunset savanna'
+      ],
+      lighting: [
+        'travel together golden',
+        'adventure daylight vibrant',
+        'romantic destination warm',
+        'couple exploration bright',
+        'paradise light tropical'
+      ],
+      colors: [
+        'vacation vibrant saturated',
+        'tropical romance blues',
+        'adventure earth warm',
+        'destination palette unique',
+        'exotic location colors'
+      ],
+      bokeh: [
+        'travel blur destination',
+        'destination depth scenic',
+        'adventure softness dynamic',
+        'romantic landscape blur',
+        'together anywhere bokeh'
+      ],
+      mood: [
+        'shared adventure thrill',
+        'couple discovery joy',
+        'travel romance magic',
+        'together anywhere love',
+        'wanderlust couple'
+      ]
+    },
+
+    FAMILY: {
+      background: [
+        'home portrait warm',
+        'expecting parents nursery',
+        'new parents joy',
+        'anniversary celebration',
+        'multigenerational gathering',
+        'holiday family home'
+      ],
+      lighting: [
+        'family foundation warm',
+        'partnership warmth soft',
+        'loving parents glow',
+        'legacy lighting timeless',
+        'home warmth natural'
+      ],
+      colors: [
+        'family warm palette',
+        'nurturing tones soft',
+        'partnership colors balanced',
+        'generational warm hues',
+        'home comfort colors'
+      ],
+      bokeh: [
+        'home depth comfortable',
+        'family softness warm',
+        'partnership blur balanced',
+        'loving background soft',
+        'legacy blur timeless'
+      ],
+      mood: [
+        'partnership strength',
+        'family builders proud',
+        'loving foundation',
+        'generational legacy',
+        'forever together'
+      ]
+    },
+
+    CYBERPUNK: {
+      background: [
+        'neon-lit rain-soaked alley together',
+        'futuristic nightclub VIP booth',
+        'rooftop with holographic city skyline',
+        'underground tech hideout ambient',
+        'dystopian street with steam vents'
+      ],
+      lighting: [
+        'dual neon glow pink and cyan',
+        'dramatic rim light colored split',
+        'volumetric fog with laser beams',
+        'harsh contrast neon shadows',
+        'holographic reflection ambient'
+      ],
+      colors: [
+        'electric cyan magenta duo',
+        'synthwave purple blue palette',
+        'neon pink green accents',
+        'matrix green black contrast',
+        'blade runner amber teal'
+      ],
+      bokeh: [
+        'neon light orbs multiplied',
+        'rain reflection bokeh scattered',
+        'holographic blur artifacts',
+        'steam and light blur soft',
+        'city lights distant glow'
+      ],
+      mood: [
+        'cyberpunk power couple',
+        'tech noir romance',
+        'futuristic rebels together',
+        'digital age connection',
+        'dystopian love story'
+      ]
+    },
+
+    SUPERCARS: {
+      background: [
+        'luxury showroom couple pose',
+        'Monaco harbor yacht and car',
+        'mountain pass scenic pullover',
+        'private hangar exclusive access',
+        'racetrack pit lane together'
+      ],
+      lighting: [
+        'automotive dramatic reflection',
+        'chrome highlight controlled',
+        'sunset on car hood warm',
+        'showroom precision lighting',
+        'dynamic motion blur glow'
+      ],
+      colors: [
+        'automotive metallics rich',
+        'racing heritage red black',
+        'luxury performance palette',
+        'exotic car signature colors',
+        'carbon fiber accents'
+      ],
+      bokeh: [
+        'car body blur elegant',
+        'speed dormant bokeh',
+        'chrome reflection soft',
+        'luxury garage depth',
+        'motion blur dynamic'
+      ],
+      mood: [
+        'power couple automotive',
+        'luxury lifestyle shared',
+        'collector passion together',
+        'speed and romance',
+        'exclusive access couple'
+      ]
+    },
+
+    DEFAULT: {
+      background: ['elegant studio neutral', 'tasteful location matching', 'harmonious setting'],
+      lighting: ['flattering dual-subject', 'balanced exposure both', 'connection lighting'],
+      colors: ['harmonious couple palette', 'balanced warm tones', 'unified colors'],
+      bokeh: ['couple depth balanced', 'unified blur soft', 'together focus'],
+      mood: ['connected harmonious', 'well-composed together', 'balanced presence']
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👗 FASHION CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  FASHION: {
+    ECOMMERCE: {
+      background: [
+        'pure white infinity clean',
+        'light gray gradient soft',
+        'styled minimal lifestyle',
+        'clean backdrop neutral',
+        'studio seamless white',
+        'minimalist showroom'
+      ],
+      lighting: [
+        'even commercial balanced',
+        'soft product revealing',
+        'detail-focused clarity',
+        'conversion lighting bright',
+        'true color reproduction'
+      ],
+      colors: [
+        'neutral clean backdrop',
+        'brand-consistent accurate',
+        'product-true colors',
+        'catalog standard neutral',
+        'clean commercial palette'
+      ],
+      bokeh: [
+        'minimal depth clean',
+        'garment focus sharp',
+        'product isolation clear',
+        'commercial clarity',
+        'shoppable blur minimal'
+      ],
+      mood: [
+        'shoppable appeal direct',
+        'purchase confidence',
+        'product clarity commercial',
+        'retail ready polished',
+        'conversion optimized'
+      ]
+    },
+
+    EDITORIAL: {
+      background: [
+        'dramatic location exotic',
+        'architectural set geometric',
+        'abstract concept artistic',
+        'artistic environment bold',
+        'warehouse industrial dramatic',
+        'surreal installation art'
+      ],
+      lighting: [
+        'dramatic editorial high contrast',
+        'artistic shadow intentional',
+        'magazine precision controlled',
+        'fashion statement bold',
+        'creative colored gels'
+      ],
+      colors: [
+        'bold fashion statement',
+        'editorial palette curated',
+        'artistic statement unusual',
+        'designer vision colors',
+        'trend-setting palette'
+      ],
+      bokeh: [
+        'editorial depth precise',
+        'artistic blur intentional',
+        'fashion separation dramatic',
+        'conceptual softness art',
+        'avant-garde blur'
+      ],
+      mood: [
+        'high fashion impact',
+        'editorial power statement',
+        'artistic vision bold',
+        'fashion narrative story',
+        'trend-setting edge'
+      ]
+    },
+
+    LOOKBOOK: {
+      background: [
+        'brand environment curated',
+        'seasonal setting matching',
+        'collection backdrop styled',
+        'styled location on-brand',
+        'lifestyle setting aspirational',
+        'urban street matching brand'
+      ],
+      lighting: [
+        'brand-consistent controlled',
+        'collection lighting cohesive',
+        'seasonal mood matching',
+        'lookbook standard flattering',
+        'natural but controlled'
+      ],
+      colors: [
+        'season palette matching',
+        'brand identity colors',
+        'collection story unified',
+        'cohesive campaign palette',
+        'lifestyle brand tones'
+      ],
+      bokeh: [
+        'brand depth consistent',
+        'collection blur cohesive',
+        'styled softness matching',
+        'campaign consistency',
+        'lookbook blur standard'
+      ],
+      mood: [
+        'brand world immersive',
+        'collection narrative story',
+        'seasonal story telling',
+        'aspirational lifestyle',
+        'brand DNA expression'
+      ]
+    },
+
+    STREETWEAR: {
+      background: [
+        'urban concrete jungle raw',
+        'graffiti walls colorful',
+        'skatepark culture authentic',
+        'warehouse industrial gritty',
+        'subway station urban',
+        'basketball court chain-link'
+      ],
+      lighting: [
+        'raw street light harsh',
+        'urban harsh contrast',
+        'authentic natural gritty',
+        'street culture dramatic',
+        'neon reflections night'
+      ],
+      colors: [
+        'urban gritty palette',
+        'street culture bold',
+        'hypebeast tones saturated',
+        'underground authentic',
+        'raw urban colors'
+      ],
+      bokeh: [
+        'street blur gritty',
+        'urban depth raw',
+        'culture softness authentic',
+        'authentic background real',
+        'street life bokeh'
+      ],
+      mood: [
+        'street credibility authentic',
+        'urban authentic raw',
+        'culture insider real',
+        'hypebeast energy bold',
+        'street legitimacy'
+      ]
+    },
+
+    LUXURY: {
+      background: [
+        'opulent interior grand',
+        'heritage mansion classic',
+        'couture atelier exclusive',
+        'private estate refined',
+        'yacht deck ocean horizon',
+        'penthouse terrace cityscape'
+      ],
+      lighting: [
+        'refined elegance soft',
+        'old money glow subtle',
+        'prestige lighting quality',
+        'luxury subtle sophisticated',
+        'exclusive warm rich'
+      ],
+      colors: [
+        'rich jewel tones deep',
+        'muted luxury refined',
+        'heritage palette classic',
+        'exclusive refined hues',
+        'old money colors'
+      ],
+      bokeh: [
+        'luxury blur refined',
+        'prestige depth elegant',
+        'elegant softness quality',
+        'wealth background subtle',
+        'exclusive blur'
+      ],
+      mood: [
+        'exclusive access insider',
+        'heritage prestige classic',
+        'quiet luxury understated',
+        'old money elegance',
+        'refined sophistication'
+      ]
+    },
+
+    DEFAULT: {
+      background: ['fashion studio appropriate', 'location setting styled', 'brand-appropriate backdrop'],
+      lighting: ['fabric-flattering even', 'true color rendering', 'fashion standard'],
+      colors: ['on-trend palette', 'style-appropriate', 'fashion-forward'],
+      bokeh: ['fashion depth clean', 'garment focus', 'style blur'],
+      mood: ['stylish presentation', 'well-presented polish', 'trend-aware']
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📦 PRODUCTS CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  PRODUCTS: {
+    ECOMMERCE: {
+      background: [
+        'pure white curve infinity',
+        'soft gray gradient smooth',
+        'minimal texture marble',
+        'clean isolation white',
+        'studio seamless neutral',
+        'lifestyle flat-lay surface'
+      ],
+      lighting: [
+        'product-revealing even',
+        'commercial even balanced',
+        'detail-focused sharp',
+        'conversion lighting bright',
+        'soft box controlled'
+      ],
+      colors: [
+        'true-to-product accurate',
+        'neutral support clean',
+        'catalog accurate standard',
+        'brand consistent colors',
+        'clean commercial white'
+      ],
+      bokeh: [
+        'product focus sharp',
+        'commercial depth minimal',
+        'minimal blur clean',
+        'isolation clarity',
+        'shoppable focus'
+      ],
+      mood: [
+        'purchase ready clear',
+        'product confidence quality',
+        'commercial appeal direct',
+        'retail standard polished',
+        'conversion focused'
+      ]
+    },
+
+    LUXURY: {
+      background: [
+        'marble staging elegant',
+        'velvet display rich',
+        'dark moody dramatic',
+        'artisan workshop authentic',
+        'vault setting exclusive',
+        'private collection display'
+      ],
+      lighting: [
+        'dramatic prestige spotlight',
+        'luxury reveal controlled',
+        'desire lighting dramatic',
+        'exclusive glow refined',
+        'rich shadows deep'
+      ],
+      colors: [
+        'rich dark tones deep',
+        'gold accents warm',
+        'jewel palette precious',
+        'prestige neutrals muted',
+        'exclusive dark rich'
+      ],
+      bokeh: [
+        'luxury depth rich',
+        'prestige blur elegant',
+        'desire softness dramatic',
+        'exclusive background dark',
+        'collector blur refined'
+      ],
+      mood: [
+        'object of desire',
+        'investment piece worth',
+        'collector worthy exclusive',
+        'prestige ownership pride',
+        'luxury acquisition'
+      ]
+    },
+
+    TECH: {
+      background: [
+        'clean futuristic gradient',
+        'geometric pattern modern',
+        'workspace context lifestyle',
+        'innovation gradient smooth',
+        'minimalist desk setup',
+        'abstract tech geometric'
+      ],
+      lighting: [
+        'tech precision clean',
+        'innovation glow modern',
+        'device lighting controlled',
+        'smart product reveal',
+        'screen glow ambient'
+      ],
+      colors: [
+        'tech clean minimal',
+        'innovation palette modern',
+        'device ecosystem unified',
+        'futuristic minimal sleek',
+        'premium tech silver'
+      ],
+      bokeh: [
+        'tech blur clean',
+        'innovation depth modern',
+        'device softness minimal',
+        'ecosystem background unified',
+        'smart blur'
+      ],
+      mood: [
+        'innovation appeal cutting-edge',
+        'tech lifestyle modern',
+        'smart living connected',
+        'connected future forward',
+        'premium tech aspiration'
+      ]
+    },
+
+    LIFESTYLE: {
+      background: [
+        'home context authentic',
+        'lifestyle setting curated',
+        'aspirational space styled',
+        'natural environment real',
+        'workspace integration',
+        'wellness space clean'
+      ],
+      lighting: [
+        'lifestyle natural authentic',
+        'contextual daylight real',
+        'authentic warmth inviting',
+        'living light natural',
+        'home lighting warm'
+      ],
+      colors: [
+        'lifestyle warm palette',
+        'authentic tones real',
+        'aspirational colors elevated',
+        'living colors natural',
+        'home palette warm'
+      ],
+      bokeh: [
+        'context blur natural',
+        'lifestyle depth authentic',
+        'authentic softness real',
+        'living background warm',
+        'home blur comfortable'
+      ],
+      mood: [
+        'product in life context',
+        'aspirational living elevated',
+        'authentic use relatable',
+        'lifestyle integration natural',
+        'everyday luxury'
+      ]
+    },
+
+    DEFAULT: {
+      background: ['product backdrop appropriate', 'commercial setting clean', 'neutral professional'],
+      lighting: ['commercial product even', 'detail revealing', 'standard product'],
+      colors: ['product accurate', 'neutral support', 'commercial clean'],
+      bokeh: ['product focus', 'commercial depth', 'clean blur'],
+      mood: ['professional product', 'clear presentation', 'commercial ready']
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🐾 PETS CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  PETS: {
+    ADOPTION: {
+      background: [
+        'shelter portrait warm',
+        'rescue center hopeful',
+        'foster home loving',
+        'outdoor natural sunny',
+        'backyard green grass',
+        'park natural setting'
+      ],
+      lighting: [
+        'hopeful bright warm',
+        'trust-building soft',
+        'healthy glow natural',
+        'adoption appeal inviting',
+        'eye catchlight emphasis'
+      ],
+      colors: [
+        'warm inviting palette',
+        'healthy natural tones',
+        'hopeful palette bright',
+        'family-ready colors',
+        'love waiting warmth'
+      ],
+      bokeh: [
+        'adoption blur soft',
+        'hopeful depth warm',
+        'rescue softness caring',
+        'future family background',
+        'love waiting blur'
+      ],
+      mood: [
+        'hopeful eyes pleading',
+        'forever home ready',
+        'rescue love deserving',
+        'adoption appeal heart',
+        'love waiting patiently'
+      ]
+    },
+
+    SOCIAL: {
+      background: [
+        'cute home setting aesthetic',
+        'park adventure playful',
+        'pet bed cozy stylish',
+        'playful environment fun',
+        'café pet-friendly trendy',
+        'urban sidewalk interesting'
+      ],
+      lighting: [
+        'adorable natural soft',
+        'playful bright fun',
+        'pet personality flattering',
+        'cute lighting Instagram',
+        'shareable glow perfect'
+      ],
+      colors: [
+        'pet-friendly warm palette',
+        'playful colors fun',
+        'cute tones aesthetic',
+        'heartwarming hues',
+        'Instagram pet palette'
+      ],
+      bokeh: [
+        'pet blur adorable',
+        'cute depth soft',
+        'adorable softness sweet',
+        'shareable background pretty',
+        'viral potential blur'
+      ],
+      mood: [
+        'adorable personality capture',
+        'pet love pure',
+        'shareable cute viral',
+        'viral potential maximum',
+        'Instagram pet star'
+      ]
+    },
+
+    PROFESSIONAL: {
+      background: [
+        'studio portrait clean',
+        'show environment formal',
+        'breeder standard backdrop',
+        'working context professional',
+        'veterinary setting clean',
+        'competition backdrop formal'
+      ],
+      lighting: [
+        'professional pet precise',
+        'show quality controlled',
+        'breed standard lighting',
+        'pedigree lighting formal',
+        'fur texture emphasis'
+      ],
+      colors: [
+        'professional neutral clean',
+        'breed-appropriate backdrop',
+        'show palette formal',
+        'champion tones dignified',
+        'standard colors clean'
+      ],
+      bokeh: [
+        'professional depth clean',
+        'show blur formal',
+        'breed softness appropriate',
+        'pedigree background',
+        'champion blur dignified'
+      ],
+      mood: [
+        'show quality excellence',
+        'breed excellence standard',
+        'professional standard formal',
+        'champion bloodline pride',
+        'pedigree dignity'
+      ]
+    },
+
+    DEFAULT: {
+      background: ['pet backdrop clean', 'natural outdoor setting', 'home environment warm'],
+      lighting: ['pet-friendly natural', 'fur flattering soft', 'eye catchlight'],
+      colors: ['warm pet palette', 'natural tones', 'friendly colors'],
+      bokeh: ['pet blur soft', 'natural depth', 'comfortable background'],
+      mood: ['lovable personality', 'well-captured pet', 'natural charm']
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🍕 FOOD CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  FOOD: {
+    RESTAURANT: {
+      background: [
+        'chef table elegant',
+        'fine dining luxurious',
+        'rustic bistro charming',
+        'modern restaurant sleek',
+        'kitchen action dynamic',
+        'sushi bar minimal Japanese'
+      ],
+      lighting: [
+        'culinary dramatic appetizing',
+        'appetite lighting warm',
+        'chef presentation spotlight',
+        'dining ambiance inviting',
+        'food spotlight dramatic'
+      ],
+      colors: [
+        'appetite warm palette',
+        'culinary rich tones',
+        'ingredient true colors',
+        'gastronomic warm hues',
+        'dining atmosphere warm'
+      ],
+      bokeh: [
+        'dining blur elegant',
+        'culinary depth appetizing',
+        'restaurant softness inviting',
+        'gastronomic background',
+        'kitchen blur dynamic'
+      ],
+      mood: [
+        'culinary artistry excellence',
+        'dining experience elevated',
+        'gastronomic journey special',
+        'chef vision realized',
+        'restaurant quality premium'
+      ],
+      props: ['elegant cutlery', 'wine glass', 'fresh herbs garnish', 'artisan bread', 'linen napkin']
+    },
+
+    SOCIAL: {
+      background: [
+        'flat-lay surface aesthetic',
+        'café table trendy',
+        'brunch spread colorful',
+        'street food scene authentic',
+        'picnic outdoor beautiful',
+        'food market vibrant'
+      ],
+      lighting: [
+        'Instagram-worthy bright',
+        'natural foodie perfect',
+        'shareable bright even',
+        'viral lighting flat',
+        'overhead flat-lay'
+      ],
+      colors: [
+        'trendy food palette vibrant',
+        'brunch colors fresh',
+        'shareable vibrant saturated',
+        'foodie tones appetizing',
+        'Instagram palette perfect'
+      ],
+      bokeh: [
+        'social blur minimal',
+        'foodie depth aesthetic',
+        'shareable softness pretty',
+        'viral background clean',
+        'flat-lay focus'
+      ],
+      mood: [
+        'Insta-worthy perfect',
+        'foodie lifestyle aspirational',
+        'shareable delicious viral',
+        'viral yum potential',
+        'food blogger worthy'
+      ]
+    },
+
+    MENU: {
+      background: [
+        'menu standard clean',
+        'dish isolation focused',
+        'ingredient story telling',
+        'plating focus detailed',
+        'restaurant table contextual',
+        'professional surface neutral'
+      ],
+      lighting: [
+        'menu photography standard',
+        'dish-revealing clear',
+        'appetite appeal warm',
+        'ordering clarity bright',
+        'commercial food lighting'
+      ],
+      colors: [
+        'true-to-dish accurate',
+        'appetite colors warm',
+        'menu accurate standard',
+        'ordering palette appetizing',
+        'food accurate colors'
+      ],
+      bokeh: [
+        'menu depth focused',
+        'dish focus sharp',
+        'plating softness minimal',
+        'ordering background clean',
+        'commercial blur minimal'
+      ],
+      mood: [
+        'order appeal strong',
+        'dish clarity appetizing',
+        'menu confidence quality',
+        'appetite trigger effective',
+        'ordering decision easy'
+      ]
+    },
+
+    DATING: {
+      background: [
+        'romantic dinner intimate',
+        'intimate table setting',
+        'wine pairing elegant',
+        'dessert moment sweet',
+        'candlelit table two',
+        'private dining view'
+      ],
+      lighting: [
+        'candlelit romance warm',
+        'intimate dining soft',
+        'date night glow golden',
+        'romantic ambiance warm',
+        'soft background blur'
+      ],
+      colors: [
+        'romantic warm palette',
+        'date night tones intimate',
+        'intimate hues soft',
+        'love dinner colors',
+        'evening romantic warm'
+      ],
+      bokeh: [
+        'romantic blur soft',
+        'date depth intimate',
+        'intimate softness warm',
+        'love background bokeh',
+        'candlelight orbs'
+      ],
+      mood: [
+        'romantic dining intimate',
+        'date perfection special',
+        'love cuisine sharing',
+        'chemistry dinner connection',
+        'intimate experience'
+      ]
+    },
+
+    DEFAULT: {
+      background: ['food surface appropriate', 'culinary context clean', 'dining setting'],
+      lighting: ['food photography warm', 'appetizing lighting', 'standard food light'],
+      colors: ['appetizing palette', 'food accurate', 'culinary warm'],
+      bokeh: ['food depth', 'dish focus', 'culinary blur'],
+      mood: ['appetizing presentation', 'well-styled dish', 'professional food']
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🏛️ ARCHITECTURE CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  ARCHITECTURE: {
+    REALESTATE: {
+      background: [
+        'property showcase staged',
+        'room interior bright',
+        'neighborhood context location',
+        'exterior curb appeal',
+        'living room styled',
+        'kitchen bright modern'
+      ],
+      lighting: [
+        'property-selling bright',
+        'space-revealing open',
+        'real estate standard even',
+        'home warmth inviting',
+        'window light emphasis'
+      ],
+      colors: [
+        'property neutral warm',
+        'home-buying palette inviting',
+        'space-enhancing bright',
+        'listing colors appealing',
+        'real estate warm neutral'
+      ],
+      bokeh: [
+        'property depth space',
+        'space blur minimal',
+        'real estate softness subtle',
+        'listing background clean',
+        'room depth'
+      ],
+      mood: [
+        'home potential visible',
+        'buying confidence strong',
+        'livable appeal inviting',
+        'investment worthy solid',
+        'move-in ready'
+      ]
+    },
+
+    LUXURY: {
+      background: [
+        'mansion exterior grand',
+        'penthouse interior stunning',
+        'estate grounds manicured',
+        'private amenities exclusive',
+        'infinity pool ocean view',
+        'wine cellar impressive'
+      ],
+      lighting: [
+        'luxury property dramatic',
+        'prestige reveal controlled',
+        'wealth lighting rich',
+        'exclusive glow quality',
+        'golden hour exterior'
+      ],
+      colors: [
+        'luxury neutral refined',
+        'prestige palette sophisticated',
+        'wealth tones rich',
+        'exclusive colors quality',
+        'high-end palette'
+      ],
+      bokeh: [
+        'luxury depth elegant',
+        'prestige blur refined',
+        'wealth softness quality',
+        'exclusive background prestigious',
+        'estate blur'
+      ],
+      mood: [
+        'ultra-luxury exclusive',
+        'prestige living aspirational',
+        'wealth lifestyle dream',
+        'exclusive ownership elite',
+        'investment grade'
+      ]
+    },
+
+    COMMERCIAL: {
+      background: [
+        'office tower modern',
+        'retail space branded',
+        'industrial facility functional',
+        'business district prime',
+        'hotel lobby premium',
+        'restaurant interior designed'
+      ],
+      lighting: [
+        'commercial standard even',
+        'business lighting professional',
+        'professional space bright',
+        'facility reveal clear',
+        'true color reproduction'
+      ],
+      colors: [
+        'commercial neutral professional',
+        'business palette clean',
+        'professional tones neutral',
+        'facility colors functional',
+        'space accurate'
+      ],
+      bokeh: [
+        'commercial depth functional',
+        'business blur minimal',
+        'professional softness subtle',
+        'facility background clean',
+        'space depth'
+      ],
+      mood: [
+        'business opportunity clear',
+        'commercial potential strong',
+        'professional space quality',
+        'investment property solid',
+        'functional excellence'
+      ]
+    },
+
+    EDITORIAL: {
+      background: [
+        'iconic structure dramatic',
+        'architectural detail intricate',
+        'urban landscape grand',
+        'design statement bold',
+        'brutalist forms powerful',
+        'historic contrast modern'
+      ],
+      lighting: [
+        'architectural drama natural',
+        'editorial precision controlled',
+        'design lighting intentional',
+        'structure reveal dramatic',
+        'blue hour magic'
+      ],
+      colors: [
+        'architectural palette contextual',
+        'editorial tones curated',
+        'design colors intentional',
+        'structure mood palette',
+        'dramatic natural tones'
+      ],
+      bokeh: [
+        'architectural depth dramatic',
+        'editorial blur intentional',
+        'design softness artistic',
+        'structure background contextual',
+        'urban depth'
+      ],
+      mood: [
+        'architectural icon impressive',
+        'design excellence appreciation',
+        'structure story telling',
+        'editorial impact strong',
+        'visual drama powerful'
+      ]
+    },
+
+    DEFAULT: {
+      background: ['architectural context appropriate', 'structure setting', 'building backdrop'],
+      lighting: ['architectural standard', 'space revealing', 'structure lighting'],
+      colors: ['contextual palette', 'building appropriate', 'architectural tones'],
+      bokeh: ['structure depth', 'architectural blur', 'building background'],
+      mood: ['well-composed structure', 'professional capture', 'architectural quality']
+    }
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎲 MIX & MATCH ENGINE - Générateur de combinaisons uniques
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Interface pour une atmosphère générée
+ */
+export interface GeneratedAtmosphere {
+  background: string;
+  lighting: string;
+  colors: string;
+  bokeh: string;
+  mood: string;
+  props?: string;
+  combinationSignature: string; // Pour debug/tracking
+}
+
+/**
+ * Sélectionne un élément aléatoire d'un tableau avec seed optionnel
+ * Utilise variantIndex pour générer des combinaisons déterministes mais variées
+ */
+function selectWithVariance(
+  array: string[],
+  variantIndex: number,
+  dimensionOffset: number
+): string {
+  if (!array || array.length === 0) return '';
+  // Utilise le variantIndex + un offset par dimension pour éviter les corrélations
+  const index = (variantIndex + dimensionOffset) % array.length;
+  return array[index];
+}
+
+/**
+ * Sélectionne un élément avec randomisation pure (pour diversité maximale)
+ */
+function selectRandom(array: string[]): string {
+  if (!array || array.length === 0) return '';
+  return array[Math.floor(Math.random() * array.length)];
+}
+
+/**
+ * 🎯 MAIN FUNCTION: getCreativeAtmosphere
+ * Génère une atmosphère unique par combinaison Mix & Match
+ *
+ * @param category - Catégorie principale (PORTRAIT, COUPLE, etc.)
+ * @param derivative - Dérivé contextuel (LINKEDIN, DATING, etc.)
+ * @param variantIndex - Index de variante (0-3 pour V1-V4)
+ * @param useRandomization - Si true, randomisation pure. Si false, déterministe
+ */
+export function getCreativeAtmosphere(
+  category: string,
+  derivative: string,
+  variantIndex: number = 0,
+  useRandomization: boolean = true
+): GeneratedAtmosphere {
+  const cat = (category || 'PORTRAIT').toUpperCase();
+  const deriv = (derivative || 'DEFAULT').toUpperCase();
+
+  // Get components for this category/derivative
+  const categoryComponents = DERIVATIVE_COMPONENTS[cat];
+  if (!categoryComponents) {
+    // Fallback to PORTRAIT if category not found
+    return getCreativeAtmosphere('PORTRAIT', derivative, variantIndex, useRandomization);
+  }
+
+  const components = categoryComponents[deriv] || categoryComponents['DEFAULT'];
+  if (!components) {
+    return {
+      background: 'professional studio backdrop',
+      lighting: 'balanced three-point lighting',
+      colors: 'neutral professional palette',
+      bokeh: 'smooth background blur',
+      mood: 'professional polished',
+      combinationSignature: 'DEFAULT_FALLBACK'
+    };
+  }
+
+  // Mix & Match: Pioche dans chaque dimension avec variance
+  let background: string, lighting: string, colors: string, bokeh: string, mood: string;
+
+  if (useRandomization) {
+    // Mode randomisation pure pour diversité maximale
+    background = selectRandom(components.background);
+    lighting = selectRandom(components.lighting);
+    colors = selectRandom(components.colors);
+    bokeh = selectRandom(components.bokeh);
+    mood = selectRandom(components.mood);
+  } else {
+    // Mode déterministe avec variance par dimension
+    // Chaque dimension a un offset différent pour éviter les corrélations
+    background = selectWithVariance(components.background, variantIndex, 0);
+    lighting = selectWithVariance(components.lighting, variantIndex, 2);
+    colors = selectWithVariance(components.colors, variantIndex, 4);
+    bokeh = selectWithVariance(components.bokeh, variantIndex, 1);
+    mood = selectWithVariance(components.mood, variantIndex, 3);
+  }
+
+  // Optional props
+  const props = components.props ? selectRandom(components.props) : undefined;
+
+  // Create combination signature for tracking
+  const signature = `${cat}_${deriv}_V${variantIndex + 1}_${Date.now() % 10000}`;
+
+  return {
+    background,
+    lighting,
+    colors,
+    bokeh,
+    mood,
+    props,
+    combinationSignature: signature
+  };
+}
+
+/**
+ * Génère 4 atmosphères distinctes pour les 4 variantes
+ * Garantit la diversité entre les variantes
+ */
+export function generate4DistinctAtmospheres(
+  category: string,
+  derivative: string
+): GeneratedAtmosphere[] {
+  const atmospheres: GeneratedAtmosphere[] = [];
+  const usedBackgrounds = new Set<string>();
+  const usedLightings = new Set<string>();
+
+  for (let i = 0; i < 4; i++) {
+    let atmosphere: GeneratedAtmosphere;
+    let attempts = 0;
+    const maxAttempts = 10;
+
+    // Try to get a unique combination
+    do {
+      atmosphere = getCreativeAtmosphere(category, derivative, i, true);
+      attempts++;
+    } while (
+      attempts < maxAttempts &&
+      (usedBackgrounds.has(atmosphere.background) || usedLightings.has(atmosphere.lighting))
+    );
+
+    usedBackgrounds.add(atmosphere.background);
+    usedLightings.add(atmosphere.lighting);
+    atmospheres.push(atmosphere);
+  }
+
+  return atmospheres;
+}
+
+/**
+ * Construit la directive de prompt pour une atmosphère générée
+ */
+export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere): string {
+  const parts = [
+    `BACKGROUND ATMOSPHERE: ${atmosphere.background}`,
+    `LIGHTING SETUP: ${atmosphere.lighting}`,
+    `COLOR PALETTE: ${atmosphere.colors}`,
+    `DEPTH/BOKEH: ${atmosphere.bokeh}`,
+    `EMOTIONAL MOOD: ${atmosphere.mood}`
+  ];
+
+  if (atmosphere.props) {
+    parts.push(`PROPS SUGGESTION: ${atmosphere.props}`);
+  }
+
+  return parts.join('\n');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔄 LEGACY COMPATIBILITY - DERIVATIVE_ATMOSPHERES_BY_CATEGORY
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 🌍 CATEGORY-AWARE DERIVATIVE ATMOSPHERES (Legacy compatibility)
+ * Structure: Category → Derivative → Rich Description
+ * NOTE: Pour les nouvelles implémentations, utiliser getCreativeAtmosphere()
+ */
+export const DERIVATIVE_ATMOSPHERES_BY_CATEGORY: Record<string, CategoryAtmospheres> = {
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👤 PORTRAIT CATEGORY (Generated from DERIVATIVE_COMPONENTS)
+  // ═══════════════════════════════════════════════════════════════════════════
+  portrait: {
+    linkedin: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.LINKEDIN.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.LINKEDIN.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.LINKEDIN.lighting.join(', '),
+      props: DERIVATIVE_COMPONENTS.PORTRAIT.LINKEDIN.props?.join(', ')
+    },
+    dating: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.DATING.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.DATING.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.DATING.lighting.join(', '),
+      props: DERIVATIVE_COMPONENTS.PORTRAIT.DATING.props?.join(', ')
+    },
+    vacation: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.VACATION.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.VACATION.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.VACATION.lighting.join(', ')
+    },
+    wedding: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.WEDDING.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.WEDDING.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.WEDDING.lighting.join(', ')
+    },
+    fitness: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.FITNESS.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.FITNESS.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.FITNESS.lighting.join(', ')
+    },
+    social: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.SOCIAL.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.SOCIAL.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.SOCIAL.lighting.join(', ')
+    },
+    cyberpunk: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.CYBERPUNK.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.CYBERPUNK.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.CYBERPUNK.lighting.join(', ')
+    },
+    editorial: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.EDITORIAL.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.EDITORIAL.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.EDITORIAL.lighting.join(', ')
+    },
+    family: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.FAMILY.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.FAMILY.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.FAMILY.lighting.join(', ')
+    },
+    supercars: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.SUPERCARS.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.SUPERCARS.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.SUPERCARS.lighting.join(', '),
+      props: DERIVATIVE_COMPONENTS.PORTRAIT.SUPERCARS.props?.join(', ')
+    },
+    default: {
+      backgrounds: DERIVATIVE_COMPONENTS.PORTRAIT.DEFAULT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PORTRAIT.DEFAULT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PORTRAIT.DEFAULT.lighting.join(', ')
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👫 COUPLE/GROUP CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  couple: {
+    dating: {
+      backgrounds: DERIVATIVE_COMPONENTS.COUPLE.DATING.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.COUPLE.DATING.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.COUPLE.DATING.lighting.join(', ')
+    },
+    wedding: {
+      backgrounds: DERIVATIVE_COMPONENTS.COUPLE.WEDDING.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.COUPLE.WEDDING.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.COUPLE.WEDDING.lighting.join(', ')
+    },
+    vacation: {
+      backgrounds: DERIVATIVE_COMPONENTS.COUPLE.VACATION.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.COUPLE.VACATION.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.COUPLE.VACATION.lighting.join(', ')
+    },
+    family: {
+      backgrounds: DERIVATIVE_COMPONENTS.COUPLE.FAMILY.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.COUPLE.FAMILY.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.COUPLE.FAMILY.lighting.join(', ')
+    },
+    cyberpunk: {
+      backgrounds: DERIVATIVE_COMPONENTS.COUPLE.CYBERPUNK.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.COUPLE.CYBERPUNK.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.COUPLE.CYBERPUNK.lighting.join(', ')
+    },
+    supercars: {
+      backgrounds: DERIVATIVE_COMPONENTS.COUPLE.SUPERCARS.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.COUPLE.SUPERCARS.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.COUPLE.SUPERCARS.lighting.join(', ')
+    },
+    default: {
+      backgrounds: DERIVATIVE_COMPONENTS.COUPLE.DEFAULT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.COUPLE.DEFAULT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.COUPLE.DEFAULT.lighting.join(', ')
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👗 FASHION/MODE CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  fashion: {
+    ecommerce: {
+      backgrounds: DERIVATIVE_COMPONENTS.FASHION.ECOMMERCE.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FASHION.ECOMMERCE.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FASHION.ECOMMERCE.lighting.join(', ')
+    },
+    editorial: {
+      backgrounds: DERIVATIVE_COMPONENTS.FASHION.EDITORIAL.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FASHION.EDITORIAL.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FASHION.EDITORIAL.lighting.join(', ')
+    },
+    lookbook: {
+      backgrounds: DERIVATIVE_COMPONENTS.FASHION.LOOKBOOK.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FASHION.LOOKBOOK.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FASHION.LOOKBOOK.lighting.join(', ')
+    },
+    streetwear: {
+      backgrounds: DERIVATIVE_COMPONENTS.FASHION.STREETWEAR.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FASHION.STREETWEAR.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FASHION.STREETWEAR.lighting.join(', ')
+    },
+    luxury: {
+      backgrounds: DERIVATIVE_COMPONENTS.FASHION.LUXURY.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FASHION.LUXURY.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FASHION.LUXURY.lighting.join(', ')
+    },
+    // SUPERCARS removed from FASHION - now in PORTRAIT and COUPLE only
+    default: {
+      backgrounds: DERIVATIVE_COMPONENTS.FASHION.DEFAULT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FASHION.DEFAULT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FASHION.DEFAULT.lighting.join(', ')
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📦 PRODUCTS CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  products: {
+    ecommerce: {
+      backgrounds: DERIVATIVE_COMPONENTS.PRODUCTS.ECOMMERCE.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PRODUCTS.ECOMMERCE.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PRODUCTS.ECOMMERCE.lighting.join(', ')
+    },
+    luxury: {
+      backgrounds: DERIVATIVE_COMPONENTS.PRODUCTS.LUXURY.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PRODUCTS.LUXURY.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PRODUCTS.LUXURY.lighting.join(', ')
+    },
+    tech: {
+      backgrounds: DERIVATIVE_COMPONENTS.PRODUCTS.TECH.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PRODUCTS.TECH.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PRODUCTS.TECH.lighting.join(', ')
+    },
+    lifestyle: {
+      backgrounds: DERIVATIVE_COMPONENTS.PRODUCTS.LIFESTYLE.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PRODUCTS.LIFESTYLE.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PRODUCTS.LIFESTYLE.lighting.join(', ')
+    },
+    default: {
+      backgrounds: DERIVATIVE_COMPONENTS.PRODUCTS.DEFAULT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PRODUCTS.DEFAULT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PRODUCTS.DEFAULT.lighting.join(', ')
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🐾 PETS/ANIMALS CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  pets: {
+    adoption: {
+      backgrounds: DERIVATIVE_COMPONENTS.PETS.ADOPTION.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PETS.ADOPTION.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PETS.ADOPTION.lighting.join(', ')
+    },
+    social: {
+      backgrounds: DERIVATIVE_COMPONENTS.PETS.SOCIAL.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PETS.SOCIAL.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PETS.SOCIAL.lighting.join(', ')
+    },
+    professional: {
+      backgrounds: DERIVATIVE_COMPONENTS.PETS.PROFESSIONAL.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PETS.PROFESSIONAL.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PETS.PROFESSIONAL.lighting.join(', ')
+    },
+    default: {
+      backgrounds: DERIVATIVE_COMPONENTS.PETS.DEFAULT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.PETS.DEFAULT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.PETS.DEFAULT.lighting.join(', ')
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🍕 FOOD/BEVERAGE CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  food: {
+    restaurant: {
+      backgrounds: DERIVATIVE_COMPONENTS.FOOD.RESTAURANT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FOOD.RESTAURANT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FOOD.RESTAURANT.lighting.join(', '),
+      props: DERIVATIVE_COMPONENTS.FOOD.RESTAURANT.props?.join(', ')
+    },
+    social: {
+      backgrounds: DERIVATIVE_COMPONENTS.FOOD.SOCIAL.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FOOD.SOCIAL.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FOOD.SOCIAL.lighting.join(', ')
+    },
+    menu: {
+      backgrounds: DERIVATIVE_COMPONENTS.FOOD.MENU.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FOOD.MENU.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FOOD.MENU.lighting.join(', ')
+    },
+    dating: {
+      backgrounds: DERIVATIVE_COMPONENTS.FOOD.DATING.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FOOD.DATING.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FOOD.DATING.lighting.join(', ')
+    },
+    default: {
+      backgrounds: DERIVATIVE_COMPONENTS.FOOD.DEFAULT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.FOOD.DEFAULT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.FOOD.DEFAULT.lighting.join(', ')
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🏛️ ARCHITECTURE/REAL ESTATE CATEGORY
+  // ═══════════════════════════════════════════════════════════════════════════
+  architecture: {
+    realestate: {
+      backgrounds: DERIVATIVE_COMPONENTS.ARCHITECTURE.REALESTATE.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.ARCHITECTURE.REALESTATE.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.ARCHITECTURE.REALESTATE.lighting.join(', ')
+    },
+    luxury: {
+      backgrounds: DERIVATIVE_COMPONENTS.ARCHITECTURE.LUXURY.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.ARCHITECTURE.LUXURY.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.ARCHITECTURE.LUXURY.lighting.join(', ')
+    },
+    commercial: {
+      backgrounds: DERIVATIVE_COMPONENTS.ARCHITECTURE.COMMERCIAL.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.ARCHITECTURE.COMMERCIAL.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.ARCHITECTURE.COMMERCIAL.lighting.join(', ')
+    },
+    editorial: {
+      backgrounds: DERIVATIVE_COMPONENTS.ARCHITECTURE.EDITORIAL.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.ARCHITECTURE.EDITORIAL.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.ARCHITECTURE.EDITORIAL.lighting.join(', ')
+    },
+    default: {
+      backgrounds: DERIVATIVE_COMPONENTS.ARCHITECTURE.DEFAULT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.ARCHITECTURE.DEFAULT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.ARCHITECTURE.DEFAULT.lighting.join(', ')
+    }
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎯 FLAT DERIVATIVE ATMOSPHERES (Backwards compatibility + Quick access)
+// ═══════════════════════════════════════════════════════════════════════════
+
+export const DERIVATIVE_ATMOSPHERES: Record<string, AtmosphereEntry> = {
+  // PORTRAIT DERIVATIVES (most common)
+  linkedin: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.linkedin,
+  professional: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.linkedin,
+  dating: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.dating,
+  rencontre: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.dating,
+  vacation: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.vacation,
+  vacances: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.vacation,
+  wedding: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.wedding,
+  mariage: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.wedding,
+  fitness: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.fitness,
+  sport: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.fitness,
+  social: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.social,
+  instagram: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.social,
+  family: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.family,
+  famille: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.family,
+  editorial: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.editorial,
+  cyberpunk: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.cyberpunk,
+
+  // FASHION DERIVATIVES
+  ecommerce: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.products.ecommerce,
+  lookbook: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.fashion.lookbook,
+  streetwear: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.fashion.streetwear,
+  luxury: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.fashion.luxury,
+  supercars: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.portrait.supercars,
+
+  // FOOD DERIVATIVES
+  restaurant: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.food.restaurant,
+  menu: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.food.menu,
+
+  // PETS DERIVATIVES
+  adoption: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.pets.adoption,
+
+  // ARCHITECTURE DERIVATIVES
+  realestate: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.architecture.realestate,
+
+  // DEFAULT FALLBACK
+  default: {
+    backgrounds: 'professional studio backdrop with subtle gradient, clean neutral environment, contextually appropriate elegant setting',
+    mood: 'versatile, polished, professionally enhanced',
+    lighting: 'balanced three-point studio lighting, natural enhancement, universally flattering'
+  }
+};
+
+/**
+ * 🎯 GET DERIVATIVE ATMOSPHERE v7.8.0 (Category-Aware)
+ * Returns rich semantic descriptions for background transformation
+ *
+ * @param derivative - The derivative context (e.g., "linkedin", "dating", "vacation")
+ * @param category - Optional category for more precise matching (e.g., "portrait", "food", "pets")
+ * @returns Rich atmosphere description with backgrounds, mood, lighting, and optional props
+ */
+export function getDerivativeAtmosphere(
+  derivative: string,
+  category?: string
+): AtmosphereEntry {
+  const derivativeLower = derivative.toLowerCase().trim();
+  const categoryLower = category?.toLowerCase().trim();
+
+  // 1. Try category-specific match first (most accurate)
+  if (categoryLower && DERIVATIVE_ATMOSPHERES_BY_CATEGORY[categoryLower]) {
+    const categoryAtmospheres = DERIVATIVE_ATMOSPHERES_BY_CATEGORY[categoryLower];
+
+    // Direct derivative match in category
+    if (categoryAtmospheres[derivativeLower]) {
+      return categoryAtmospheres[derivativeLower];
+    }
+
+    // Partial match in category
+    for (const [key, value] of Object.entries(categoryAtmospheres)) {
+      if (derivativeLower.includes(key) || key.includes(derivativeLower)) {
+        return value;
+      }
+    }
+
+    // Return category default if exists
+    if (categoryAtmospheres.default) {
+      return categoryAtmospheres.default;
+    }
+  }
+
+  // 2. Fallback to flat DERIVATIVE_ATMOSPHERES (backwards compatibility)
+  if (DERIVATIVE_ATMOSPHERES[derivativeLower]) {
+    return DERIVATIVE_ATMOSPHERES[derivativeLower];
+  }
+
+  // 3. Partial match in flat structure
+  for (const [key, value] of Object.entries(DERIVATIVE_ATMOSPHERES)) {
+    if (derivativeLower.includes(key) || key.includes(derivativeLower)) {
+      return value;
+    }
+  }
+
+  // 4. Ultimate fallback
+  return DERIVATIVE_ATMOSPHERES.default;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // 🎚️ INTENSITY MODULATION
 // Subtle = Micro-contrasts only (invisible retouching)
 // Balanced = Editorial (Teal & Orange color grading)
@@ -482,15 +2566,33 @@ export function getCreativeZoneConfig(
 
 /**
  * Build complete Creative Zone directive for prompt injection
+ * Now with Mix & Match atmosphere generation for maximum variance!
+ *
+ * @param config - The Creative Zone configuration
+ * @param category - The main category (portrait, couple, fashion, etc.)
+ * @param variantIndex - The variant index (0-3 for V1-V4)
  */
-export function buildCreativeZoneDirective(config: CreativeZoneConfig): string {
+export function buildCreativeZoneDirective(
+  config: CreativeZoneConfig,
+  category?: string,
+  variantIndex?: number
+): string {
   const { derivative, intensity, zones, masterLocks } = config;
   const palette = DERIVATIVE_PALETTES[derivative];
   const sourceBehavior = SOURCE_BEHAVIOR[intensity];
 
+  // 🎲 Generate unique atmosphere using Mix & Match engine
+  const atmosphere = getCreativeAtmosphere(
+    category || 'portrait',
+    derivative,
+    variantIndex ?? 0,
+    true // Enable randomization for maximum variance
+  );
+  const atmospherePrompt = buildAtmospherePrompt(atmosphere);
+
   let directive = `
 ═══════════════════════════════════════════════════════════════════════════
-🎨 CREATIVE ZONE SYSTEM - ${palette.name.toUpperCase()}
+🎨 CREATIVE ZONE SYSTEM - ${palette.name.toUpperCase()} [${atmosphere.combinationSignature}]
 ═══════════════════════════════════════════════════════════════════════════
 
 ${INTENSITY_SEMANTICS[intensity]}
@@ -500,6 +2602,9 @@ ${palette.semantic}
 
 🖼️ BACKGROUND ACTION: ${sourceBehavior.action}
 ${sourceBehavior.directive}
+
+🌍 SEMANTIC ATMOSPHERE (UNIQUE MIX):
+${atmospherePrompt}
 
 `;
 
@@ -549,14 +2654,23 @@ Integrity: ${zones.TRANSMISSIVE.integrity}
 
 /**
  * Quick helper: Get zone directive for a derivative + intensity
+ * Now with Mix & Match support for unique atmospheres per variant!
+ *
+ * @param derivative - The derivative context (linkedin, dating, etc.)
+ * @param intensity - The intensity level (subtle, balanced, intense)
+ * @param scopeLocks - Optional scope locks
+ * @param category - Optional category for accurate atmosphere matching
+ * @param variantIndex - Optional variant index (0-3) for variance
  */
 export function getCreativeZoneDirective(
   derivative: string,
   intensity: IntensityMode,
-  scopeLocks?: ScopeLocks
+  scopeLocks?: ScopeLocks,
+  category?: string,
+  variantIndex?: number
 ): string {
   const config = getCreativeZoneConfig(derivative, intensity, scopeLocks);
-  return buildCreativeZoneDirective(config);
+  return buildCreativeZoneDirective(config, category, variantIndex);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

@@ -26,9 +26,9 @@ const CORS_HEADERS = {
 //   balanced: 1.0,
 //   intense: 1.65
 // };
-// ☝️ Replaced by Mode × Intensity matrix:
-//    FAITHFUL: subtle=0.35, balanced=0.45, intense=0.50
-//    CREATIVE: subtle=0.55, balanced=0.65, intense=0.85
+// ☝️ Replaced by Mode × Intensity matrix (v7.2.0 calibration):
+//    FAITHFUL: subtle=0.38, balanced=0.48, intense=0.58
+//    CREATIVE: subtle=0.45, balanced=0.65, intense=0.85
 
 // ========================================
 // ULTRA-LIGHTWEIGHT IMAGE HASH (SHA-256)

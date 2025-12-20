@@ -15,8 +15,14 @@
  *
  * @author Claude Code
  * @date 2025-12-05
- * @version 2.5.3 - Harmonized framing rules across ALL derivatives
+ * @version 7.7.0 - Rich descriptions migrated to creativeZoneSystem.ts
+ *
+ * ⚠️ v7.7.0 NOTE: generateContextualDerivativePrompt is now @deprecated
+ * Use getDerivativeAtmosphere() from creativeZoneSystem.ts instead
  */
+
+// v7.7.0: Import rich descriptions from centralized location
+import { getDerivativeAtmosphere } from "./creativeZoneSystem.ts";
 
 // ============================================================================
 // 🎯 v2.5.3 FRAMING HELPER - Centralized framing constraints
@@ -1568,20 +1574,16 @@ export function generateTechnicalFocusPrompt(params: TechnicalFocusParams): stri
   const { focus, derivative, imageContext, category, skinTone } = params;
 
   // 🔧 BACKGROUND FOCUS - Coordinate with derivative and context
+  // v7.7.0: Now uses getDerivativeAtmosphere() for rich semantic descriptions
   if (focus === 'background') {
     if (derivative) {
-      // Use the contextual derivative system instead of generic examples
-      const derivativePrompt = generateContextualDerivativePrompt({
-        derivative,
-        intensityMode: 'intense', // Technical focus is always applied strongly
-        renderMode: 'creative', // Allow transformation
-        category,
-        imageContext
-      });
+      // v7.7.0: Use rich descriptions from creativeZoneSystem.ts
+      const atmosphere = getDerivativeAtmosphere(derivative);
+      const richPrompt = `${atmosphere.backgrounds}. Mood: ${atmosphere.mood}. Lighting: ${atmosphere.lighting}`;
 
       const skinProtection = skinTone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${skinTone} skin tone and lighting` : '';
 
-      return `Transform background environment: ${derivativePrompt}. Create depth separation${skinProtection}`;
+      return `Transform background into: ${richPrompt}. Create depth separation${skinProtection}`;
     } else {
       // No derivative - general background enhancement
       const skinProtection = skinTone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${skinTone} skin tone and lighting` : '';
@@ -1590,20 +1592,16 @@ export function generateTechnicalFocusPrompt(params: TechnicalFocusParams): stri
   }
 
   // 🔧 ENVIRONMENT FOCUS - Coordinate with derivative and context
+  // v7.7.0: Now uses getDerivativeAtmosphere() for rich semantic descriptions
   if (focus === 'environment') {
     if (derivative) {
-      // Use contextual derivative system
-      const derivativePrompt = generateContextualDerivativePrompt({
-        derivative,
-        intensityMode: 'intense',
-        renderMode: 'creative',
-        category,
-        imageContext
-      });
+      // v7.7.0: Use rich descriptions from creativeZoneSystem.ts
+      const atmosphere = getDerivativeAtmosphere(derivative);
+      const richPrompt = `${atmosphere.backgrounds}. Mood: ${atmosphere.mood}. Lighting: ${atmosphere.lighting}`;
 
       const skinProtection = skinTone ? `, PRESERVE subject's ${skinTone} skin tone during environment transformation` : '';
 
-      return `Transform the entire environment: ${derivativePrompt}. Create contextual setting${skinProtection}`;
+      return `Transform the entire environment into: ${richPrompt}. Create contextual setting${skinProtection}`;
     } else {
       const skinProtection = skinTone ? `, PRESERVE subject's natural skin tone` : '';
       return `Enhance overall environment atmosphere, improve ambient quality${skinProtection}`;

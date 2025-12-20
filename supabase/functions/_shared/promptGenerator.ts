@@ -3194,115 +3194,12 @@ export function buildLightingAdaptation(lightingConditions?: string): string | n
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 🎨 BACKGROUND COLOR GRADING - v6.8.0
+// 🎨 BACKGROUND COLOR GRADING - v6.8.0 → REMOVED v7.7.0
 // ═══════════════════════════════════════════════════════════════════════════
-// Philosophy: When background blur (Atmospheric Isolation) is active,
-// the blurred background should be COLOR HARMONIZED with the subject's skin.
-// A blurred "grey/dirty" background is still ugly - a blurred "Teal/Cinema"
-// background becomes an asset.
-//
-// COLOR THEORY:
-// - Warm skin (Orange/Yellow) → Teal/Blue background (Split-Complementary)
-// - Cool skin (Pink/Rose) → Green/Cyan background (Complementary)
-// - Neutral skin → Subtle blue/grey with warmth (Analogous)
+// ⚠️ v7.7.0: getComplementaryBackgroundColor & buildBackgroundColorGrading REMOVED
+// These functions were replaced by the Zone System in creativeZoneSystem.ts
+// which handles colorimetry via DERIVATIVE_PALETTES with RGB anchor values.
 // ═══════════════════════════════════════════════════════════════════════════
-
-/**
- * 🎨 GET COMPLEMENTARY BACKGROUND COLOR
- * Determines the optimal background color to harmonize with skin tone.
- *
- * @param skinTone - Detected skin tone from Gemini analysis
- * @returns Background color grading instruction
- */
-export function getComplementaryBackgroundColor(skinTone?: string): string | null {
-  if (!skinTone) return null;
-
-  const st = skinTone.toLowerCase();
-
-  // WARM SKIN TONES → TEAL/BLUE BACKGROUND (Split-Complementary)
-  if (st.includes('warm') || st.includes('olive') || st.includes('golden') ||
-      st.includes('tan') || st.includes('caramel') || st.includes('bronze') ||
-      st.includes('honey') || st.includes('amber')) {
-    return 'teal-blue'; // RGB shift toward cyan/teal
-  }
-
-  // COOL SKIN TONES → GREEN/CYAN BACKGROUND (Complementary)
-  if (st.includes('cool') || st.includes('pink') || st.includes('rose') ||
-      st.includes('fair') || st.includes('porcelain') || st.includes('ivory')) {
-    return 'green-cyan'; // RGB shift toward sage green/cyan
-  }
-
-  // DEEP/RICH SKIN TONES → WARM BROWN/EARTH BACKGROUND (Analogous)
-  if (st.includes('deep') || st.includes('dark') || st.includes('ebony') ||
-      st.includes('espresso') || st.includes('mahogany') || st.includes('chestnut')) {
-    return 'warm-earth'; // RGB shift toward warm brown/terracotta
-  }
-
-  // NEUTRAL → SUBTLE GREY-BLUE (Universal flattering)
-  return 'neutral-blue';
-}
-
-/**
- * 🎨 BUILD BACKGROUND COLOR GRADING DIRECTIVE - v6.8.0
- * Generates a color grading instruction for the blurred background.
- *
- * @param skinTone - Detected skin tone
- * @param hasAtmosphericIsolation - Whether background blur is active
- * @returns Color grading instruction or null
- */
-export function buildBackgroundColorGrading(
-  skinTone?: string,
-  hasAtmosphericIsolation: boolean = true
-): string | null {
-  if (!hasAtmosphericIsolation) {
-    return null; // No grading needed if background is not blurred
-  }
-
-  const colorScheme = getComplementaryBackgroundColor(skinTone);
-
-  if (!colorScheme) {
-    return null;
-  }
-
-  const gradingInstructions: Record<string, string> = {
-    'teal-blue': `🎨 BACKGROUND COLOR GRADING (Atmospheric Isolation Active):
-Skin detected: WARM TONES → Apply TEAL/BLUE shift to blurred background.
-• Shift background hue toward teal (RGB: -10R, +5G, +15B per zone)
-• Desaturate background slightly (70-80% of original saturation)
-• Maintain luminance balance with subject
-• Creates cinematic Orange & Teal look (Hollywood color science)
-• DO NOT affect subject skin colors - background ONLY`,
-
-    'green-cyan': `🎨 BACKGROUND COLOR GRADING (Atmospheric Isolation Active):
-Skin detected: COOL TONES → Apply GREEN/CYAN shift to blurred background.
-• Shift background hue toward sage green (RGB: -5R, +10G, +8B per zone)
-• Add subtle cyan undertone for depth
-• Maintains complementary harmony with pink/rose undertones
-• Creates fresh, elegant atmosphere
-• DO NOT affect subject skin colors - background ONLY`,
-
-    'warm-earth': `🎨 BACKGROUND COLOR GRADING (Atmospheric Isolation Active):
-Skin detected: DEEP RICH TONES → Apply WARM EARTH shift to blurred background.
-• Shift background toward warm brown/terracotta (RGB: +8R, +3G, -5B per zone)
-• Enhance golden/amber undertones in background
-• Creates rich, luxurious atmosphere that enhances deep skin tones
-• Analogous color harmony for cohesive warmth
-• DO NOT affect subject skin colors - background ONLY`,
-
-    'neutral-blue': `🎨 BACKGROUND COLOR GRADING (Atmospheric Isolation Active):
-Skin detected: NEUTRAL → Apply subtle GREY-BLUE shift to blurred background.
-• Add subtle cool undertone (RGB: -3R, +2G, +5B per zone)
-• Maintains professional, clean aesthetic
-• Universal flattering for most skin tones
-• Creates subtle depth separation without strong color cast
-• DO NOT affect subject skin colors - background ONLY`
-  };
-
-  const instruction = gradingInstructions[colorScheme];
-  console.log(`[BackgroundColorGrading] 🎨 Applied ${colorScheme} grading for skin: ${skinTone || 'unknown'}`);
-
-  return instruction;
-}
 
 /**
  * 📸 PORTRAIT FRAMING LOGIC (Virtual Camera)
