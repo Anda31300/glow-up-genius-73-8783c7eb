@@ -14,9 +14,8 @@ import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "
 import { generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
 // 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
 import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
-// 👔 OUTFIT DIRECTIVE v7.4.0 GOLDEN MASTER: Centralized in creativeZoneSystem with Framing Guard
-import { getOutfitDirective, buildOutfitPromptSection } from "../_shared/creativeZoneSystem.ts";
-// 🎨 CREATIVE ZONE SYSTEM: Now integrated via buildCreativeEngine in promptGenerator.ts
+// 🎨 v7.8.3: Outfit directive now INTEGRATED inside buildCreativeEngine (promptGenerator.ts)
+// Import removed: getOutfitDirective, buildOutfitPromptSection - no longer needed here
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
 // 🎨 WATERMARK: ImageScript for Deno-native image manipulation
@@ -1277,11 +1276,12 @@ ${safeSkinTone}${safeFraming}`;
                   // ═══════════════════════════════════════════════════════════════════
                   // 🎨 MODE 2: CREATIVE (TRANSFORMATION & STYLE)
                   // ═══════════════════════════════════════════════════════════════════
-                  console.log(`[Variant ${variantIndex}] 🎨 Building CREATIVE Engine v7.7.0...`);
+                  console.log(`[Variant ${variantIndex}] 🎨 Building CREATIVE Engine v7.8.3...`);
 
                   const derivative = derivatives?.[0] || '';
 
                   // 🎬 BUILD CREATIVE ENGINE - Single unified call
+                  // v7.8.3: Outfit directive now INTEGRATED inside buildCreativeEngine
                   const creativeEngine = buildCreativeEngine({
                     variantIndex,
                     intensity: currentMode as 'subtle' | 'balanced' | 'intense',
@@ -1292,24 +1292,14 @@ ${safeSkinTone}${safeFraming}`;
                     skinTone: analysisData?.detected_skin_tone
                   });
 
-                  // 👔 Outfit directive with Framing Guard (pas de costume sur face-only)
-                  const outfitDirective = derivative ? getOutfitDirective(derivative, framingType) : null;
-                  const outfitSection = outfitDirective ? buildOutfitPromptSection(outfitDirective) : '';
-
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎯 v7.7.0 SOURCE DE VÉRITÉ UNIQUE - CREATIVE PROMPT ASSEMBLY
-                  // creativeEngine.fullDirective contient TOUT: scope, lighting, zones, palette
-                  // ⛔ INTERDICTION ABSOLUE D'AJOUTER QUOI QUE CE SOIT APRÈS
+                  // 🎯 v7.8.3 SOURCE DE VÉRITÉ UNIQUE - CREATIVE PROMPT ASSEMBLY
+                  // creativeEngine.fullDirective contient TOUT: scope, lighting, zones, palette, outfit
+                  // ⛔ ZÉRO += AUTORISÉ. FIN.
                   // ═══════════════════════════════════════════════════════════════════
                   variantPrompt = creativeEngine.fullDirective;
 
-                  // Ajouter outfit SEULEMENT si visible (Framing Guard appliqué)
-                  if (outfitSection) {
-                    variantPrompt += outfitSection;
-                  }
-
-                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE v7.7.0: ${variantPrompt.length} chars`);
-                  console.log(`[Variant ${variantIndex}] 👔 Outfit: ${outfitDirective ? 'APPLIED' : 'NONE'}`);
+                  console.log(`[Variant ${variantIndex}] 🎨 CREATIVE v7.8.3: ${variantPrompt.length} chars`);
                   console.log(`[Variant ${variantIndex}] 📊 Motor: ${currentMode.toUpperCase()} | Derivative: ${derivative || 'default'}`);
                 }
 

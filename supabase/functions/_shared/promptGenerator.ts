@@ -33,7 +33,11 @@ import {
   buildGroupConsistencyPrompt,
   isWeddingDerivative,
   getWeddingSpecialRules,
-  buildWeddingSpecialPrompt
+  buildWeddingSpecialPrompt,
+  // 👔 v7.8.3 - Outfit Directive Integration
+  getOutfitDirective,
+  buildOutfitPromptSection,
+  type FramingType
 } from './creativeZoneSystem.ts';
 // 🎨 CREATIVE ENGINE v1.0 - Phase 2 imports
 import {
@@ -1274,9 +1278,24 @@ export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngin
     : ''; // Non-human or Subtle mode doesn't need Anti-Sibling
 
   // ═══════════════════════════════════════════════════════════════════
-  // ASSEMBLE FINAL DIRECTIVE (Order: Motor > Scope > Lighting > Zones > Color > Special > Anti-Sibling)
+  // 👔 v7.8.3 OUTFIT DIRECTIVE - Integrated with Framing Guard
+  // Only applies to human categories with derivatives
+  // Framing Guard: NO outfit directive if face-only (costume invisible)
+  // ═══════════════════════════════════════════════════════════════════
+  let outfitSection = '';
+  if (isHumanCategory && derivative) {
+    const outfitDirective = getOutfitDirective(derivative, params.framingType as FramingType);
+    if (outfitDirective) {
+      outfitSection = buildOutfitPromptSection(outfitDirective);
+      console.log(`[CreativeEngine] 👔 OUTFIT: Integrated for derivative "${derivative}" (framing: ${params.framingType || 'default'})`);
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  // ASSEMBLE FINAL DIRECTIVE (Order: Motor > Scope > Lighting > Zones > Color > Special > Anti-Sibling > Outfit)
   // Motor directive comes FIRST as it sets the philosophy
   // Special directives (Group/Wedding/Material) come AFTER Color but BEFORE Anti-Sibling
+  // Outfit comes LAST (after all constraints are defined)
   // ═══════════════════════════════════════════════════════════════════
   const fullDirective = `
 ${motorOutput.motorDirective}
@@ -1287,7 +1306,8 @@ ${motorOutput.colorDirective}
 ${groupConsistencyDirective}
 ${weddingSpecialDirective}
 ${materialPhysicsDirective}
-${antiSiblingRules}`.trim();
+${antiSiblingRules}
+${outfitSection}`.trim();
 
   // ═══════════════════════════════════════════════════════════════════
   // 🚫 v7.2.0 CENTRALIZED NEGATIVE PROMPTS - Uses CONVERGENCE_NEGATIVES
