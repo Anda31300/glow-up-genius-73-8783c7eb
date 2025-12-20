@@ -791,10 +791,11 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   // Zones in ENHANCE mode
   const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks);
 
-  // Color palette
+  // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
   const skinToneBucket = normalizeSkinToneBucket(skinTone);
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
-  const colorDirective = buildColorPaletteDirective(colorPalette);
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
 
   // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Glow Up"
@@ -862,10 +863,11 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   // Zones in TRANSFORM mode
   const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks);
 
-  // Color palette with derivative harmonies
+  // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
   const skinToneBucket = normalizeSkinToneBucket(skinTone);
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
-  const colorDirective = buildColorPaletteDirective(colorPalette);
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
 
   // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Editorial"
@@ -939,10 +941,11 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   // Zones in REPLACE mode (full creative freedom)
   const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks);
 
-  // Color palette with bold harmonies
+  // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
   const skinToneBucket = normalizeSkinToneBucket(skinTone);
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
-  const colorDirective = buildColorPaletteDirective(colorPalette);
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
 
   // Detect if this is a human category for appropriate directives
   const isHumanCategory = ['selfie/portrait', 'portrait', 'couple/group', 'group', 'professional headshot']
