@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: Golden Master v6.9.3 - DERIVATIVE COLOR PALETTES
+**Version**: Golden Master v6.9.5 - CREATIVE ENGINE v1.0 (4-Phase System)
 **Date**: 2025-12-20
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -87,6 +87,9 @@ Avant TOUTE modification touchant Creative OU Faithful:
 | **COLOR PALETTES** | Sous section v6.9.3 dans CREATIVE MODE | `derivativeColorPalettes.ts` (Dynamic Color Harmony) |
 | **ZONE SYSTEM** | `#### 1. ZONE-BASED COLORIMETRY` (~ ligne 163) | `promptGenerator.ts` (zone signatures V1-V4) |
 | **SEMANTIC LIGHTING** | `#### 2. SEMANTIC RELIGHTING` (~ ligne 203) | `promptGenerator.ts` (lighting matrices) |
+| **CREATIVE ENGINE** | Sous section v6.9.5 | `creativeZoneSystem.ts`, `promptGenerator.ts` (buildCreativeEngine) |
+| **CREATIVE ZONES** | Sous section v6.9.5 Phase 3 | `creativeZoneSystem.ts` (SOURCE/RECEIVER/REFLECTIVE/TRANSMISSIVE) |
+| **CREATIVE LIGHTING** | Sous section v6.9.5 Phase 4 | `creativeZoneSystem.ts` (Semantic Lighting Engine) |
 
 ---
 
@@ -374,6 +377,164 @@ getColorPaletteDirective(derivative, category, skinTone, intensity)
 - `getDerivativeColorPalette()` - Logique principale
 - `buildColorPaletteDirective()` - Génère le prompt HEX
 - `getColorPaletteDirective()` - One-shot function pour enhance-image
+
+---
+
+### v6.9.4 - FAITHFUL MODE CRITICAL FIX (Pose Leak + Undefined Variable)
+
+**PROBLÈMES RÉSOLUS**:
+1. **Pose Leak**: Les instructions de pose Creative s'infiltraient dans Faithful mode
+2. **Undefined Variable**: `colorimetryPrefix` était undefined dans le fallback path
+
+**FICHIERS CORRIGÉS**:
+
+| Fichier | Ligne | Bug | Fix |
+|---------|-------|-----|-----|
+| `contextualDerivatives.ts` | ~242 | `poseInstruction` généré sans vérifier `renderMode` | `renderMode === 'faithful' ? 'POSE: STRICTLY LOCKED...'` |
+| `enhance-image/index.ts` | ~1346 | `colorimetryPrefix` undefined | Remplacé par `ZONE_SYSTEM_PREFIX_FAITHFUL[variantIndex]` |
+
+**AVANT (Bug)**:
+```typescript
+// contextualDerivatives.ts - poseInstruction fuitait vers Faithful
+const poseInstruction = isGroupCategory ? '...' : (intensityMode === 'intense' ? 'VERY DIFFERENT...' : ...);
+```
+
+**APRÈS (Fix)**:
+```typescript
+const poseInstruction = renderMode === 'faithful'
+  ? 'POSE: STRICTLY LOCKED. COMPOSITION: PRESERVED.'
+  : (isGroupCategory ? '...' : ...);
+```
+
+---
+
+### v6.9.5 - CREATIVE ENGINE v1.0 (4-Phase Unified System)
+
+**PROBLÈME RÉSOLU**: Le mode Creative manquait de cohérence physique (fond éclairé à gauche, visage éclairé à droite = effet collage).
+
+**SOLUTION**: Unification de 4 phases dans un seul wrapper `buildCreativeEngine`.
+
+#### ARCHITECTURE CREATIVE ENGINE
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        buildCreativeEngine()                             │
+│                      promptGenerator.ts (WRAPPER)                        │
+├─────────────────────────────────────────────────────────────────────────┤
+│  1. SCOPE (Phase 1)        │ getModulatedCreativeScope()                 │
+│     Permissions/Locks      │ buildCreativeScopeDirective()               │
+│     Anti-Sibling Rules     │ CREATIVE_OSTEOLOGICAL_ANCHORS               │
+├─────────────────────────────────────────────────────────────────────────┤
+│  2. LIGHTING (Phase 4)     │ getCreativeLightingDirective()              │
+│     Direction/Quality      │ Preserve / Enhance / Relight                │
+│     Category Routing       │ Human → Portrait, Food → Commercial         │
+├─────────────────────────────────────────────────────────────────────────┤
+│  3. ZONES (Phase 3)        │ getCreativeZoneDirective()                  │
+│     Physics Engine         │ SOURCE → RECEIVER → REFLECTIVE              │
+│     Anti-Collage           │ Photometric Light Wrap                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│  4. PALETTE (Phase 2)      │ getDerivativeColorPalette()                 │
+│     Color Harmony          │ Skin tone adaptation                        │
+│     RGB Anchors            │ buildColorPaletteDirective()                │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+#### PHASE 3: CREATIVE ZONE SYSTEM (creativeZoneSystem.ts)
+
+**4 ZONES DE LUMIÈRE**:
+| Zone | Éléments | Rôle |
+|------|----------|------|
+| `SOURCE` | Background, Lights | Émet la lumière principale, dicte la colorimétrie |
+| `RECEIVER` | Skin, Solid Objects | Reçoit lumière et ombres (TEXTURE_ONLY pour peau) |
+| `REFLECTIVE` | Eyes, Metal, Glass | Reflète SOURCE (catchlights synchro) |
+| `TRANSMISSIVE` | Hair edges, Thin fabric | SSS/Rim Light anti-collage |
+
+**INTÉGRITÉ PAR ZONE**:
+```
+PIXEL_LOCK → TEXTURE_ONLY → ADAPTIVE → FULL_FREEDOM
+```
+
+**PALETTES PAR DÉRIVÉ**:
+| Dérivé | Palette | Mood |
+|--------|---------|------|
+| LinkedIn | Corporate Authority | Cool teal, trustworthy |
+| Dating | Romantic Warmth | Golden hour, approachable |
+| Vacation | Vibrant Adventure | Saturated, energetic |
+| Casual | Natural Authentic | Balanced, effortless |
+
+**SOURCE BEHAVIOR (Par intensité)**:
+| Intensité | Action | Directive |
+|-----------|--------|-----------|
+| Subtle | ENHANCE | Clean background, no replacement |
+| Balanced | TRANSFORM | Blur/grade, Atmospheric Isolation |
+| Intense | REPLACE | New contextual environment |
+
+#### PHASE 4: SEMANTIC LIGHTING ENGINE (creativeZoneSystem.ts)
+
+**LIGHTING BEHAVIOR**:
+| Intensité | Behavior | Description |
+|-----------|----------|-------------|
+| Subtle | PRESERVE | Keep existing light direction, polish only |
+| Balanced | ENHANCE | Keep key light, add rim/fill, color grade |
+| Intense | RELIGHT | Full creative freedom, match new background |
+
+**DERIVATIVE LIGHTING SETUPS**:
+| Dérivé | Setup | Key Light |
+|--------|-------|-----------|
+| LinkedIn | Corporate Softbox | 45° Front-Left, Neutral 5600K |
+| Dating | Romantic Rembrandt | 45° Side, Warm 3200-4000K |
+| Vacation | Natural Sunlight High-Key | High overhead, Daylight 5600K |
+| Casual | Natural Window Light | Side window, Neutral 5000K |
+
+**CATEGORY ROUTING (Anti-Rembrandt-sur-Pizza)**:
+```typescript
+if (isHumanCategory(category)) {
+  return DERIVATIVE_LIGHTING[derivativeType]; // Portrait lighting
+} else {
+  return getNonHumanLightingSetup(category);  // Food/Product/Nature lighting
+}
+```
+
+**NON-HUMAN LIGHTING**:
+| Catégorie | Setup |
+|-----------|-------|
+| Food/Beverage | Side-back rim, Warm 4000K |
+| Product | Large overhead softbox, Neutral 5600K |
+| Nature/Landscape | Preserve natural sun position |
+| Pet/Animal | Soft fur-flattering light |
+
+#### ANTI-SIBLING RULES (CREATIVE_OSTEOLOGICAL_ANCHORS)
+
+Ajoutées dans v6.9.5 pour renforcer la préservation d'identité:
+```
+🛡️ ANTI-SIBLING RULES (Identity vs Fake):
+• Preserve natural facial ASYMMETRY (eye height, mouth tilt)
+• Perfect symmetry = FAKE identity
+• Project ORIGINAL skin details onto new geometry
+• Do NOT generate synthetic skin
+• Synthetic skin = Sibling effect = FAILURE
+```
+
+#### FICHIERS CRÉÉS/MODIFIÉS (v6.9.5)
+
+| Fichier | Lignes | Modification |
+|---------|--------|--------------|
+| `_shared/creativeZoneSystem.ts` | 1-1077 | **NOUVEAU** - Zone System + Semantic Lighting Engine |
+| `_shared/promptGenerator.ts` | 25-36 | Imports creativeZoneSystem + derivativeColorPalettes |
+| `_shared/promptGenerator.ts` | 132-164 | CREATIVE_OSTEOLOGICAL_ANCHORS enrichi (Anti-Sibling) |
+| `_shared/promptGenerator.ts` | 691-813 | **NOUVEAU** - buildCreativeEngine() WRAPPER |
+| `enhance-image/index.ts` | 8 | Import buildCreativeEngine |
+| `enhance-image/index.ts` | 1263-1291 | Utilise buildCreativeEngine (remplace 50+ lignes) |
+| `enhance-image/index.ts` | 1345-1361 | Fallback path avec buildCreativeEngine |
+
+#### LOGS DE DIAGNOSTIC (v6.9.5)
+
+```
+[CreativeEngine] 🎨 Built engine for variant 0: linkedin @ balanced
+[CreativeEngine] 📊 Scope: Conservative Transform, Lighting: well_lit
+[Variant 0] 🎨 CREATIVE ENGINE v1.0: Full 4-phase stack
+[Variant 0] 📊 Derivative: linkedin | Intensity: balanced | Lighting: well_lit
+```
 
 ---
 
