@@ -1252,29 +1252,56 @@ Think: Color calibration target, passport photo accuracy.
 
                 if (isFaithfulMode) {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🔒 MODE 1: FAITHFUL (RESTAURATION & SUBLIMATION)
+                  // 🔒 MODE 1: FAITHFUL (RESTAURATION & SUBLIMATION) - v7.12.0 SINGLE SOURCE
                   // ═══════════════════════════════════════════════════════════════════
-                  console.log(`[Variant ${variantIndex}] 🛡️ Building FAITHFUL Prompt v7.7.0...`);
+                  console.log(`[Variant ${variantIndex}] 🛡️ Building FAITHFUL Engine v7.12.0...`);
 
-                  // 1. Light Wrap (seulement Intense, JAMAIS pour V4)
-                  const isV4 = variantIndex === 3;
-                  const applyLightWrap = (currentMode === 'intense' && !isV4);
-                  const lightWrapDirective = applyLightWrap
-                    ? `LIGHTING PHYSICS: Amplify existing key light. Match subject shadows to environment tint.`
-                    : `LIGHTING: PRESERVE ORIGINAL DIRECTION.`;
+                  // 1. DÉFINITION DES LOCKS (Hardcoded ici pour sécurité)
+                  const FAITHFUL_CLOTHING_LOCK = "CLOTHING LOCK: Strictly preserve clothing HUE and LUMINANCE. Black stays Black. White stays White.";
+                  const FAITHFUL_OSTEOLOGICAL_LOCK = "STRUCTURE LOCK: Lock Zygomatic arch, Mandibular angle, and Interpupillary distance. Touch texture only.";
 
-                  // 2. v7.8.2 CLEAN ASSEMBLY - Minimal structure, maximum signal
-                  variantPrompt = `${CLOTHING_LOCK}
-${OSTEOLOGICAL_LOCK}
-${lightWrapDirective}
-${zoneSystemPrefix}
+                  // 2. LOGIQUE V4 PURISTE vs V1-V3 STUDIO (Cerveau)
+                  // V4 est toujours l'index 3 (Technical Polish)
+                  const isPuristMode = (variantIndex === 3);
+                  const isHighIntensity = (currentMode === 'intense' || currentMode === 'balanced');
+
+                  let lightingDirective = "";
+
+                  if (isPuristMode) {
+                    // V4: INTERDICTION TOTALE DE RELIGHTING
+                    lightingDirective = "LIGHTING: PRESERVE ORIGINAL DIRECTION. NO RELIGHTING. OPTICAL CORRECTION ONLY.";
+                  } else if (isHighIntensity) {
+                    // V1-V3 + Intense/Balanced: AUTORISATION DE RELIGHTING
+                    lightingDirective = "LIGHTING PHYSICS: Amplify existing key light. Match subject shadows to environment tint (Ambient Bounce).";
+                  } else {
+                    // V1-V3 + Subtle: ENHANCE ONLY
+                    lightingDirective = "LIGHTING: Enhance existing contrast without changing direction.";
+                  }
+
+                  // 3. ASSEMBLAGE FINAL (ASSIGNATION UNIQUE)
+                  // On construit TOUT le prompt ici. Pas d'ajouts après.
+                  variantPrompt = `
+${FAITHFUL_CLOTHING_LOCK}
+${FAITHFUL_OSTEOLOGICAL_LOCK}
+${lightingDirective}
+
+VARIANT PHILOSOPHY:
 ${signatureBlend.philosophy}
-${signatureBlend.technicalDirectives}
-${safeCoherentPrompt}
-${safeSkinTone}${safeFraming}`;
 
-                  console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL v7.7.0: ${variantPrompt.length} chars`);
-                  console.log(`[Variant ${variantIndex}] 🔒 LOCKS: CLOTHING + OSTEOLOGICAL + ${applyLightWrap ? 'LIGHT_WRAP' : 'PRESERVE_LIGHT'}`);
+TECHNICAL DIRECTIVES:
+${signatureBlend.technicalDirectives}
+
+IMAGE CONTEXT:
+${safeCoherentPrompt}
+`.trim();
+
+                  // 4. SANITIZATION PRÉVENTIVE
+                  if (variantPrompt.includes("[object Object]")) {
+                    throw new Error("CRITICAL: Faithful Blend contains invalid object data");
+                  }
+
+                  console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL v7.12.0: ${variantPrompt.length} chars`);
+                  console.log(`[Variant ${variantIndex}] 🔒 LOCKS: CLOTHING + OSTEOLOGICAL + ${isPuristMode ? 'PURIST' : (isHighIntensity ? 'LIGHT_WRAP' : 'ENHANCE')}`);
 
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
@@ -1472,53 +1499,15 @@ ${skinToneProtectionText}${framingConstraintText}`;
                 }
 
                 // ═══════════════════════════════════════════════════════════════════
-                // 🎯 v7.7.0: FALLBACK RECIPE INSTRUCTIONS - FAITHFUL ONLY
-                // Creative mode uses fullDirective as SOURCE UNIQUE - no += allowed
+                // 🎯 v7.12.0: SINGLE SOURCE OF TRUTH - NO += IN FALLBACK EITHER
+                // ═══════════════════════════════════════════════════════════════════
+                // FAITHFUL FALLBACK: Tout est dans l'assignation initiale (LOCKS + zonePrefix + signatureBlend)
+                // CREATIVE FALLBACK: Tout est dans fallbackCreativeEngine.fullDirective
                 // ═══════════════════════════════════════════════════════════════════
                 if (isFaithfulMode) {
-                  // Recipe-specific instructions (FAITHFUL only)
-                  variantPrompt += `\n🎯 SPECIFIC RECIPE: "${currentStrategy.name}"\n`;
-
-                  if (recipeDescription) {
-                    variantPrompt += `📖 Recipe Goal: ${recipeDescription}\n\n`;
-                  }
-
-                  // PLAN E - Technical focus (FAITHFUL only)
-                  if (recipeTechnicalFocus.length > 0) {
-                    variantPrompt += `🔧 TECHNICAL FOCUS:\n`;
-
-                    recipeTechnicalFocus.forEach((focus: string, idx: number) => {
-                      const weight = idx === 0 ? 'PRIMARY' : idx === 1 ? 'SECONDARY' : 'TERTIARY';
-                      const prompt = generateTechnicalFocusPrompt({
-                        focus,
-                        derivative: derivatives?.[0],
-                        imageContext,
-                        category: category || 'photo',
-                        skinTone: analysisData?.detected_skin_tone
-                      });
-                      variantPrompt += `${weight}: ${prompt}\n`;
-                    });
-
-                    variantPrompt += '\n';
-                    console.log(`[Variant ${variantIndex}] ✅ FALLBACK FAITHFUL: ${recipeTechnicalFocus.length} technical focus prompts`);
-                  }
-
-                  // Legacy support (FAITHFUL only)
-                  if (currentStrategy.parameters?.primary_focus && currentStrategy.parameters?.specific_directives) {
-                    variantPrompt += `📋 ADDITIONAL: ${currentStrategy.parameters.specific_directives}\n\n`;
-                  }
-
-                  console.log(`[Variant ${variantIndex}] ✅ FALLBACK FAITHFUL: Recipe instructions applied`);
+                  console.log(`[Variant ${variantIndex}] 🛡️ v7.12.0: FALLBACK FAITHFUL SINGLE SOURCE - signatureBlend contains all directives`);
                 } else {
-                  console.log(`[Variant ${variantIndex}] 🎨 FALLBACK CREATIVE: No += (fullDirective is SOURCE UNIQUE)`);
-                }
-
-                // v7.7.0: signatureBlend.technicalDirectives already in FALLBACK FAITHFUL assembly
-                if (isFaithfulMode) {
-                  // Already included in assembly above
-                  console.log(`[Variant ${variantIndex}] ✅ FALLBACK FUSION: Recipe data + Signature Blend "${signatureBlend.subtitle}"`);
-                } else {
-                  console.log(`[Variant ${variantIndex}] ✅ FALLBACK FUSION: Recipe data (Creative mode - no signatureBlend)`);
+                  console.log(`[Variant ${variantIndex}] 🎨 v7.12.0: FALLBACK CREATIVE SINGLE SOURCE - fullDirective is complete`);
                 }
                 console.log(`[Variant ${variantIndex}] 🎨 Generated Prompt preview:`, variantPrompt.substring(0, 200) + '...');
               }
@@ -1582,17 +1571,15 @@ ${skinToneProtectionText}${framingConstraintText}`;
               }
 
               // ═══════════════════════════════════════════════════════════════════════════
-              // ✅ v7.5.0: Contextual enrichment via Framing ONLY (derivatives removed)
-              // Signature Blends are the Single Source of Truth for FAITHFUL mode
+              // ✅ v7.12.0: SINGLE SOURCE OF TRUTH - NO += AFTER INITIAL ASSIGNMENT
               // ═══════════════════════════════════════════════════════════════════════════
-              if (isFaithfulMode && contextualEnrichment) {
-                variantPrompt += contextualEnrichment;
-                console.log(`[Variant ${variantIndex}] 🎯 PHASE 4 (FAITHFUL): Framing enrichment applied`);
-                console.log(`[Variant ${variantIndex}] 📍 Image context: ${imageContext.background} / ${imageContext.environment} / ${imageContext.lighting}`);
-              } else if (isFaithfulMode) {
-                console.log(`[Variant ${variantIndex}] ℹ️ PHASE 4: Signature Blend handles all context`);
+              // FAITHFUL: Tout est dans l'assignation initiale (LOCKS + LIGHTING + signatureBlend + safeCoherentPrompt)
+              // CREATIVE: Tout est dans creativeEngine.fullDirective
+              // ═══════════════════════════════════════════════════════════════════════════
+              if (isFaithfulMode) {
+                console.log(`[Variant ${variantIndex}] 🛡️ v7.12.0: FAITHFUL SINGLE SOURCE - No contextual enrichment injection`);
               } else {
-                console.log(`[Variant ${variantIndex}] 🎯 v7.3.0 PURGE: PHASE 4 SKIPPED for Creative mode (Creative Engine is Single Source of Truth)`);
+                console.log(`[Variant ${variantIndex}] 🎨 v7.12.0: CREATIVE SINGLE SOURCE - No contextual enrichment injection`);
               }
 
               // ═══════════════════════════════════════════════════════════════════════════
@@ -1644,31 +1631,14 @@ ${skinToneProtectionText}${framingConstraintText}`;
               console.log(`[Variant ${variantIndex}] ✅ PHASE 4.5 COMPLETE: Logic corrections applied (v7.3.0 PURGE)`);
 
               // ═══════════════════════════════════════════════════════════════════════════
-              // 🔬 PLAN E: v7.3.0 PURGE - FAITHFUL MODE ONLY
+              // 🔬 PLAN E: v7.12.0 - DISABLED (SINGLE SOURCE OF TRUTH)
               // ═══════════════════════════════════════════════════════════════════════════
-              // v7.3.0: Creative Engine handles technical directives via motorOutput
-              // PLAN E only applies to FAITHFUL mode for additional perceptual intelligence
+              // v7.12.0: FAITHFUL mode now builds COMPLETE prompt in initial assignment
+              // Technical enhancement is handled by signatureBlend.technicalDirectives
+              // NO += ALLOWED AFTER INITIAL ASSIGNMENT
               // ═══════════════════════════════════════════════════════════════════════════
               if (isFaithfulMode) {
-                console.log(`[Variant ${variantIndex}] 🔬 PLAN E (FAITHFUL): Starting perceptual technical enhancement...`);
-
-                try {
-                  const technicalEnhancement = generateTechnicalEnhancementPrompt({
-                    category: category || 'photo',
-                    intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
-                    renderMode: currentRenderMode,
-                    imageContext
-                  });
-
-                  if (technicalEnhancement) {
-                    variantPrompt += `\n\n${technicalEnhancement}`;
-                    console.log(`[Variant ${variantIndex}] ✅ PLAN E COMPLETE: Technical enhancement applied for ${category} (${currentRenderMode}/${currentMode})`);
-                  } else {
-                    console.log(`[Variant ${variantIndex}] ⚠️ PLAN E: No technical enhancement generated`);
-                  }
-                } catch (err) {
-                  console.warn(`[Variant ${variantIndex}] ⚠️ PLAN E: Technical enhancement failed:`, err);
-                }
+                console.log(`[Variant ${variantIndex}] 🔬 v7.12.0: PLAN E DISABLED - technicalDirectives in signatureBlend`);
               } else {
                 console.log(`[Variant ${variantIndex}] 🎨 v7.3.0 PURGE: PLAN E SKIPPED for Creative mode (Creative Engine handles technical directives)`);
               }
