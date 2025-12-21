@@ -513,38 +513,215 @@ OBJETS (plus grands, décor, environnement):
 ```
 ---
 
-## 🧩 PROTOCOLE D'EXTENSION (NOUVELLE ENTITÉ)
+## 🧩 PROTOCOLE D'EXTENSION v8.0.3 (NOUVELLE ENTITÉ)
 
-**🚨 RÈGLE:** Si tu ajoutes une nouvelle entité, tu DOIS toucher à TOUS les fichiers listés dans sa ligne. Sinon, tu crées une **DÉCONNEXION SYSTÉMIQUE**.
+**🚨 RÈGLE CARDINALE:** Si tu ajoutes une nouvelle entité, tu DOIS toucher à TOUS les fichiers listés. Sinon, tu crées une **DÉCONNEXION SYSTÉMIQUE**.
 
-| Type d'Ajout | Fichiers OBLIGATOIRES à modifier/créer | Vérifications de Connexion (Checklist) |
-|--------------|----------------------------------------|----------------------------------------|
-| **NOUVELLE CATÉGORIE**<br>*(ex: Architecture)* | 1. `_shared/organicVocabulary.ts`<br>2. `_shared/creativeZoneSystem.ts`<br>3. `_shared/promptGenerator.ts` (Routing)<br>4. `src/lib/translations.ts` (Frontend) | □ A-t-elle son vocabulaire physique/optique défini?<br>□ A-t-elle ses Zones définies (Hero/Support/Atmosphere)?<br>□ Est-elle exclue des règles "Humain" (Biometric Lock)?<br>□ Existe-t-elle dans le dropdown frontend? |
-| **NOUVEAU DÉRIVÉ**<br>*(ex: Real Estate)* | 1. `_shared/creativeZoneSystem.ts` (DERIVATIVE_COMPONENTS)<br>2. `_shared/derivativeColorPalettes.ts`<br>3. `src/lib/categoryMappings.ts` (Frontend→Backend)<br>4. `src/lib/translations.ts` (UI 6 langues) | □ **RÈGLE ATOMIQUE v7.8.0:** 5 dimensions avec **3-4 options min chacune**<br>□ A-t-il sa palette couleur (Hex)?<br>□ Est-il mappé dans categoryMappings.ts?<br>□ Est-il traduit dans les 6 langues (translations.ts)?<br>□ **L'option apparaît-elle dans le dropdown UI?** |
-| **NOUVEAU FRAMING**<br>*(ex: Macro)* | 1. `_shared/promptGenerator.ts` (Zoom Guard)<br>2. `_shared/derivativeConstraints.ts`<br>3. `_shared/creativeZoneSystem.ts` (Routing) | □ Le Zoom Guard est-il calibré (High/Low risk)?<br>□ Les règles Faithful (Composition Lock) sont-elles définies?<br>□ Le Creative Engine sait-il quoi geler (Face-only = Outfit Lock)? |
-| **NOUVELLE INTENSITÉ**<br>*(ex: Extreme)* | 1. `_shared/universalMatrix.ts`<br>2. `_shared/promptGenerator.ts` (Moteurs)<br>3. `_shared/derivativeConstraints.ts` | □ La Strength value est-elle définie dans la Matrix?<br>□ Le Creative Engine a-t-il un Moteur dédié ou un fallback?<br>□ Les contraintes dérivées sont-elles à jour? |
+---
 
-**⚠️ RÈGLE ATOMIQUE v7.8.0 - PROTOCOLE NOUVEAU DÉRIVÉ:**
+### 📦 NOUVELLE CATÉGORIE (ex: Architecture, Automotive)
 
-Lors de l'ajout d'un nouveau Dérivé, il est **OBLIGATOIRE** d'ajouter une entrée dans `DERIVATIVE_COMPONENTS` (`creativeZoneSystem.ts`).
+**Fichiers OBLIGATOIRES:**
 
-**STRUCTURE REQUISE (3-4 options MIN par dimension):**
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `_shared/organicVocabulary.ts` | Vocabulaire physique/optique | Export |
+| `_shared/creativeZoneSystem.ts` | Zones Hero/Support/Atmosphere | DERIVATIVE_COMPONENTS |
+| `_shared/promptGenerator.ts` | Routing catégorie dans moteurs | buildFaithfulPrompt, buildCreativeEngine |
+| `src/lib/translations.ts` | Traduction UI 6 langues | categories |
+| `src/lib/categoryMappings.ts` | Mapping Frontend→Backend | categoryToBackend |
+
+**Checklist Catégorie:**
+```
+□ Vocabulaire physique/optique défini dans organicVocabulary.ts?
+□ Zones Hero/Support/Atmosphere définies?
+□ Est-ce une catégorie HUMAINE? (→ BIOMETRIC_LOCK, SKIN_PROTECTION)
+□ Est-ce une catégorie FOOD? (→ STEAM_ENGINE_FOOD dans buildCreativeEngine)
+□ Est-ce une catégorie FASHION? (→ ANTI_MOIRE_GUARD dans buildFaithfulPrompt)
+□ Existe-t-elle dans le dropdown frontend (translations.ts)?
+□ Mapping correct dans categoryMappings.ts?
+```
+
+**Exemple d'intégration dans promptGenerator.ts:**
 ```typescript
+// Dans buildFaithfulPrompt - ligne ~1147
+const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty', 'NOUVELLE_CATEGORIE']
+  .some(h => category.toLowerCase().includes(h));
+
+// Dans buildCreativeEngine - ligne ~1374
+const isFoodCategory =
+  category.toLowerCase().includes('food') ||
+  category.toLowerCase().includes('NOUVELLE_CATEGORIE'); // si applicable
+```
+
+---
+
+### 🎨 NOUVEAU DÉRIVÉ (ex: Real Estate, Wedding)
+
+**Fichiers OBLIGATOIRES:**
+
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `_shared/creativeZoneSystem.ts` | DERIVATIVE_COMPONENTS | ~ligne 50 |
+| `_shared/derivativeColorPalettes.ts` | Palette couleur Hex | Export |
+| `src/lib/categoryMappings.ts` | Mapping Frontend→Backend | derivativeToBackend |
+| `src/lib/translations.ts` | Traduction UI 6 langues | derivatives |
+
+**⚠️ RÈGLE ATOMIQUE v8.0.3 - STRUCTURE OBLIGATOIRE:**
+
+```typescript
+// Dans DERIVATIVE_COMPONENTS (creativeZoneSystem.ts)
 NOUVEAU_DERIVE: {
-  background: ['option1', 'option2', 'option3', 'option4'],  // 3-4 min
-  lighting: ['option1', 'option2', 'option3'],               // 3-4 min
-  colors: ['option1', 'option2', 'option3'],                 // 3-4 min
-  bokeh: ['option1', 'option2', 'option3'],                  // 3-4 min
-  mood: ['option1', 'option2', 'option3'],                   // 3-4 min
+  background: ['option1', 'option2', 'option3', 'option4'],  // 3-4 MIN
+  lighting: ['option1', 'option2', 'option3'],               // 3-4 MIN
+  colors: ['option1', 'option2', 'option3'],                 // 3-4 MIN
+  bokeh: ['option1', 'option2', 'option3'],                  // 3-4 MIN
+  mood: ['option1', 'option2', 'option3'],                   // 3-4 MIN
   props?: ['optionnel']                                       // optionnel
 }
 ```
 
-**POURQUOI:** Le générateur `getCreativeAtmosphere()` pioche **aléatoirement** dans chaque dimension pour créer des combinaisons uniques. Avec 5 dimensions × 4 options = **1024 combinaisons possibles** (au lieu de 1 seule).
+**POURQUOI 3-4 options minimum?**
+- `getCreativeAtmosphere()` pioche **aléatoirement** dans chaque dimension
+- 5 dimensions × 4 options = **1024 combinaisons possibles**
+- 1 option par dimension = 4 variantes **IDENTIQUES** (ÉCHEC)
 
-**❌ ERREUR CLASSIQUE:** Fournir UNE seule description par dimension = 4 variantes IDENTIQUES (échec de la diversité).
+**Checklist Dérivé:**
+```
+□ 5 dimensions avec 3-4 options MIN chacune dans DERIVATIVE_COMPONENTS?
+□ Palette couleur définie dans derivativeColorPalettes.ts?
+□ Mapping dans categoryMappings.ts (derivativeToBackend)?
+□ Traductions 6 langues dans translations.ts?
+□ Option visible dans dropdown UI?
+□ Le dérivé est passé à buildCreativeEngine via le paramètre derivative?
+```
 
 ---
+
+### 📐 NOUVEAU FRAMING (ex: Macro, Drone)
+
+**Fichiers OBLIGATOIRES:**
+
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `_shared/derivativeConstraints.ts` | FULL_IMAGE_TEMPLATE ou nouveau template | Templates |
+| `_shared/promptGenerator.ts` | Zoom Guard calibration | buildFaithfulPrompt |
+| `_shared/creativeZoneSystem.ts` | Routing si nécessaire | getCreativeAtmosphere |
+
+**Checklist Framing:**
+```
+□ Template défini dans derivativeConstraints.ts (faithful + creative)?
+□ Zoom Guard calibré dans buildFaithfulPrompt (High/Low risk)?
+□ buildCreativeEngine sait-il quoi geler? (Face-only = Outfit Lock)
+□ framingType passé correctement à buildCreativeEngine?
+```
+
+**Exemple Zoom Guard:**
+```typescript
+// Dans buildFaithfulPrompt - Section LIGHTING_DIRECTIVE
+const isCloseUp = framingType?.toLowerCase().includes('face') ||
+                  framingType?.toLowerCase().includes('NOUVEAU_FRAMING');
+```
+
+---
+
+### ⚡ NOUVELLE INTENSITÉ (ex: Extreme, Ultra)
+
+**Fichiers OBLIGATOIRES:**
+
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `_shared/universalMatrix.ts` | Strength value + config | getModeIntensityConfig |
+| `_shared/promptGenerator.ts` | Nouveau Moteur ou fallback | buildCreativeEngine |
+| `_shared/derivativeConstraints.ts` | Contraintes par intensité | Templates |
+
+**Structure Moteur v8.0.3:**
+```typescript
+// Dans buildCreativeEngine - Routing exclusif
+if (intensity === 'extreme') {
+  // === MOTEUR 4: EXTREME (THE VISIONARY) ===
+  const motor = buildCreativeMotorExtreme(params); // À créer
+  fullDirective = `${motor.motorDirective}...`;
+}
+```
+
+**Checklist Intensité:**
+```
+□ Strength value définie dans universalMatrix.ts?
+□ Moteur dédié créé (buildCreativeMotorXXX) ou fallback défini?
+□ Routing exclusif ajouté dans buildCreativeEngine?
+□ Contraintes dérivées à jour pour cette intensité?
+□ Pas de contamination avec les autres moteurs (LOI ÉTANCHÉITÉ)?
+```
+
+---
+
+### 🔧 NOUVEAU GUARD/ENGINE (ex: Anti-Blur, HDR Engine)
+
+**v8.0.3 Pattern d'intégration:**
+
+```typescript
+// 1. Définir la constante dans universalMatrix.ts
+export const NEW_GUARD = `
+🛡️ NEW_GUARD (v8.0.3):
+• Règle 1
+• Règle 2
+`.trim();
+
+// 2. Importer dans promptGenerator.ts
+import { getModeIntensityConfig, NEW_GUARD } from './universalMatrix.ts';
+
+// 3. Intégrer DANS le moteur (pas en externe!)
+// buildFaithfulPrompt ou buildCreativeEngine selon le mode cible
+
+// Dans buildFaithfulPrompt:
+const isApplicableCategory = category.toLowerCase().includes('xxx');
+const GUARD_SECTION = isApplicableCategory ? NEW_GUARD : '';
+// Ajouter à sections[]
+
+// Dans buildCreativeEngine:
+if (isApplicableCategory) {
+  fullDirective = `${NEW_GUARD}\n\n${fullDirective}`;
+}
+```
+
+**⛔ INTERDIT (LOI UNICITÉ):**
+```typescript
+// ❌ MAUVAIS - Injection externe dans enhance-image/index.ts
+variantPrompt = buildFaithfulPrompt({...});
+variantPrompt += NEW_GUARD; // 🚨 VIOLATION LOI UNICITÉ
+```
+
+---
+
+### 📋 CHECKLIST UNIVERSELLE AVANT COMMIT (Extension)
+
+```
+□ PHASE 1: FICHIERS
+  □ Tous les fichiers obligatoires modifiés?
+  □ Imports ajoutés dans les fichiers qui en ont besoin?
+  □ Exports créés pour les nouvelles constantes/fonctions?
+
+□ PHASE 2: INTÉGRATION MOTEURS
+  □ Nouvelle logique intégrée DANS buildFaithfulPrompt ou buildCreativeEngine?
+  □ Pas d'injection externe (LOI UNICITÉ respectée)?
+  □ Routing conditionnel correct (catégorie, framing, etc.)?
+
+□ PHASE 3: FRONTEND
+  □ Traductions 6 langues dans translations.ts?
+  □ Mappings dans categoryMappings.ts?
+  □ Option visible dans les dropdowns UI?
+
+□ PHASE 4: DOCUMENTATION
+  □ GLOW_UP_SYSTEM_ARCHITECTURE.md mis à jour?
+  □ PROMPT_UNIVERSAL_INSTRUCTIONS.md mis à jour si nouvelle règle?
+
+□ PHASE 5: AUDIT
+  □ TypeScript compile sans erreur (npx tsc --noEmit)?
+  □ Pas de [object Object] ou undefined dans les prompts?
+  □ Test manuel si applicable?
+```
+
 ---
 
 ## 📊 MATRICE DES RÈGLES CONDITIONNELLES
