@@ -1,9 +1,52 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.6 - GREENFIELD + Rate Limit Bypass + SSE Fix
+**Version**: v8.0.7 - PHYSICS RESTORATION + ANTI-SOLEIL FIX
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔬 v8.0.7 - PHYSICS RESTORATION & SAFETY PROTOCOL
+
+### Problème Résolu
+**Symptôme:** "Soleil dans les yeux" en Creative mode + Manque de physique optique en Faithful V1-V3.
+**Cause racine:** Le nettoyage Greenfield a supprimé l'intelligence métier en même temps que la dette technique.
+
+### 4 Correctifs Appliqués
+
+| FIX | Fichier | Description |
+|-----|---------|-------------|
+| **1** | `creativeZoneSystem.ts` | **EYE_CATCHLIGHT_SAFEGUARD** - Yeux sanctuarisés (WHITE_ONLY), Metal/Glass gardent palettes colorées |
+| **2** | `promptGenerator.ts` | **PHYSICS V1-V3** - Ambient Bounce, Directional Sync, Atmospheric Falloff restaurés |
+| **3** | `creativeZoneSystem.ts` | **DUCHENNE MARKERS** - Lock orbicularis oculi, crow's feet, nasolabial folds |
+| **4** | `promptGenerator.ts` | **NON-HUMAN SAFEGUARD** - Interdit vocabulaire humain sur objets/produits |
+
+### Nouvelles Constantes
+
+| Constante | Fichier | Ligne | Rôle |
+|-----------|---------|-------|------|
+| `EYE_CATCHLIGHT_SAFEGUARD` | creativeZoneSystem.ts | ~49 | Catchlights blancs sur yeux, colorés sur métal/verre |
+| `NON_HUMAN_SAFEGUARD` | promptGenerator.ts | ~1423 | Interdit skin/pores/facial sur objets |
+
+### Physics V1-V3 Restaurés
+
+| Signature | Directive Physics | Action |
+|-----------|-------------------|--------|
+| **V1** | AMBIENT BOUNCE | Shadows inherit 20% BG tint |
+| **V2** | DIRECTIONAL SYNC | Key light = BG light direction |
+| **V3** | ATMOSPHERIC FALLOFF | Edge blur based on depth |
+| **V4** | PHYSICS_LOCK | NO relighting (inchangé) |
+
+### Duchenne Markers (Anti-Botox)
+
+```
+👁️ DUCHENNE MARKERS (Anti-Botox/AI Smile):
+• LOCK orbicularis oculi activation (eye crinkles during genuine smiles)
+• PRESERVE crow's feet depth and pattern
+• PRESERVE nasolabial fold patterns (smile lines)
+• A genuine smile = eyes crinkle. An AI smile = eyes stay smooth.
+```
 
 ---
 

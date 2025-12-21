@@ -39,6 +39,34 @@ export type IntensityMode = 'subtle' | 'balanced' | 'intense';
  */
 export type DerivativeType = 'linkedin' | 'dating' | 'vacation' | 'casual' | 'default';
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 👁️ v8.0.7 EYE_CATCHLIGHT_SAFEGUARD - ANTI-SOLEIL (WHITE_ONLY)
+// ═══════════════════════════════════════════════════════════════════════════
+// CRITICAL FIX: RGB color palettes on REFLECTIVE zone caused "sun in eye" effect.
+// Eyes are SANCTUARIZED: ONLY neutral white catchlights, NO colored reflections.
+// Metal/Glass/Jewelry CAN still use derivative color palettes (they should reflect environment).
+// ═══════════════════════════════════════════════════════════════════════════
+export const EYE_CATCHLIGHT_SAFEGUARD = `
+👁️ EYE CATCHLIGHT EXCEPTION (ANTI-SOLEIL v8.0.7):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ HUMAN EYES are SANCTUARIZED from colored catchlights.
+
+FOR EYES ONLY (iris, cornea, sclera):
+• Catchlights MUST be NEUTRAL WHITE or SLIGHTLY WARM (+2, +2, +2 max)
+• Position: 10 o'clock OR 2 o'clock (natural overhead light)
+• Shape: Small circular or soft rectangular (standard softbox)
+• NO colored reflections (no orange suns, no blue skies, no teal tints)
+• NO glowing iris effect, NO light emission from eyes
+
+FOR METAL/GLASS/JEWELRY (non-eye reflective surfaces):
+• CAN reflect environment colors (sunset = orange reflections OK)
+• CAN use derivative palette RGB shifts
+• SHOULD match SOURCE zone colorimetry
+
+❌ FORBIDDEN ON EYES: RGB shifts > (+3, +3, +3), colored catchlights, environment reflections
+✅ ALLOWED ON EYES: Neutral white specular highlight, natural wet surface gloss
+`.trim();
+
 /**
  * Définition d'une zone de lumière
  */
@@ -2670,11 +2698,15 @@ export function getCreativeZoneConfig(
     semanticDirective: `RECEIVER ZONE (${HUMAN_ZONES.RECEIVER.elements.join(', ')}): ${HUMAN_ZONES.RECEIVER.role}. Skin must RECEIVE light color from SOURCE zone.`
   };
 
+  // v8.0.7: REFLECTIVE zone with EYE EXCEPTION
+  // Metal/Glass/Jewelry use colored palette, but EYES are WHITE_ONLY
   const reflectiveConfig: ZoneConfig = {
     zone: 'REFLECTIVE',
     integrity: HUMAN_ZONES.REFLECTIVE.defaultIntegrity,
     rgbAnchor: modulateRGB(palette.reflective, intensity),
-    semanticDirective: `REFLECTIVE ZONE (${HUMAN_ZONES.REFLECTIVE.elements.join(', ')}): ${HUMAN_ZONES.REFLECTIVE.role}. Catchlights MUST match SOURCE light direction.`
+    semanticDirective: `REFLECTIVE ZONE (Metal accessories, Glass, Jewelry): ${HUMAN_ZONES.REFLECTIVE.role}. Metal/Glass CAN reflect environment colors.
+
+${EYE_CATCHLIGHT_SAFEGUARD}`
   };
 
   // TRANSMISSIVE: Explicit rim light directive (anti-collage weapon)
@@ -3503,13 +3535,21 @@ export function getGroupConsistencyDirective(
   // ═══════════════════════════════════════════════════════════════════
   // 🛡️ ANTI-SIBLING PROTECTION - Preserve individual identities
   // ═══════════════════════════════════════════════════════════════════
+  // v8.0.7: Added Duchenne Markers for authentic expression preservation
   const antiSiblingProtection = `
-🛡️ MULTI-SUBJECT IDENTITY PROTECTION:
+🛡️ MULTI-SUBJECT IDENTITY PROTECTION (v8.0.7):
 • Each subject maintains their UNIQUE facial structure
 • Preserve individual differences (nose shape, jaw, eye shape differ between subjects)
 • Do NOT make faces look more similar (sibling effect = FAILURE)
 • Each person's skin tone preserved individually (may differ between subjects)
 • Facial asymmetry preserved for EACH individual separately
+
+👁️ DUCHENNE MARKERS (Anti-Botox/AI Smile):
+• LOCK orbicularis oculi activation (eye crinkles during genuine smiles)
+• PRESERVE crow's feet depth and pattern for each individual
+• PRESERVE nasolabial fold patterns (smile lines unique to each person)
+• Do NOT smooth expression lines that indicate AUTHENTIC emotion
+• A genuine smile = eyes crinkle. An AI smile = eyes stay smooth. PRESERVE THE CRINKLE.
 `;
 
   console.log(`[GroupConsistency] 🧑‍🤝‍🧑 v7.2.0 Group mode activated: ${subjectCount} subjects, intensity=${intensity}, MULTI_SUBJECT_CONSISTENCY enabled`);

@@ -1404,6 +1404,44 @@ ${motor.colorDirective}`.trim();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 🚫 v8.0.7 NON-HUMAN CATEGORY SAFEGUARD - Explicit Vocabulary Routing
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Prevents AI from applying human vocabulary (skin, pores, facial) to objects
+  // ═══════════════════════════════════════════════════════════════════════════
+  const categoryLower = (category || '').toLowerCase();
+  const isHumanCategory =
+    categoryLower.includes('selfie') ||
+    categoryLower.includes('portrait') ||
+    categoryLower.includes('couple') ||
+    categoryLower.includes('group') ||
+    categoryLower.includes('fashion') ||
+    categoryLower.includes('headshot') ||
+    categoryLower.includes('beauty');
+
+  if (!isHumanCategory && !isFoodCategory) {
+    // PRODUCT, ARCHITECTURE, VEHICLE, etc.
+    const NON_HUMAN_SAFEGUARD = `
+🚫 NON-HUMAN VOCABULARY LOCK (v8.0.7):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
+
+❌ FORBIDDEN VOCABULARY (causes hallucinations on objects):
+• Skin texture, pores, subsurface scattering (human skin physics)
+• Facial anatomy, bone structure, biometric features
+• Eye enhancement, catchlights, iris (no eyes on cars/products)
+• Face sculpting, dodge/burn on face (there is no face)
+• Expression optimization (objects don't have expressions)
+
+✅ REQUIRED VOCABULARY (use MATERIAL PHYSICS instead):
+• Surface reflectivity, material roughness, specular highlights
+• Edge definition, form shadows, ambient occlusion
+• Color accuracy, texture fidelity, detail preservation
+`.trim();
+    fullDirective = `${NON_HUMAN_SAFEGUARD}\n\n${fullDirective}`;
+    console.log(`[CreativeEngine] 🚫 NON-HUMAN SAFEGUARD v8.0.7: Applied for category="${category}"`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 🧠 v8.0 GREENFIELD: GEMINI INTELLIGENCE INTEGRATION
   // ═══════════════════════════════════════════════════════════════════════════
   // Inject Gemini's recipe-specific instructions and global context
@@ -3817,12 +3855,19 @@ function buildPuristBlend(
 • Shadows: WARM RGB(+${shadowWarm}, +${Math.round(shadowWarm/2)}, -${Math.round(shadowWarm/3)})
 • Highlights: CREAM RGB(+${highlightCream}, +${Math.round(highlightCream/2)}, -${Math.round(highlightCream/3)})
 • Midtones/Skin: NO shift
-• FULL-BODY: +20% BG tint in ALL shadows (face, neck, hands, clothes)`,
+• FULL-BODY: +20% BG tint in ALL shadows (face, neck, hands, clothes)
+
+🔬 PHYSICS V1 - AMBIENT BOUNCE (v8.0.7):
+• Shadows MUST inherit 20% of background color tint
+• If BG is warm sunset → Subject shadows get +20% orange
+• If BG is cool blue → Subject shadows get +20% blue
+• Creates photographic UNITY between subject and environment`,
     technicalDirectives: `V1 TECH:
 • Split: Shadows=${shadowWarm}% orange, Highlights=${highlightCream}% cream
 • Micro-contrast: +${Math.round(8 * strength)}%, Vibrance: +${Math.round(10 * strength)}%
-• BG tint 20% → ALL shadow zones (uniform)`,
-    negativePrompts: ['cold tones', 'blue cast', 'grey shadows', 'instagram filter', 'HDR look', 'floating head', 'pasted subject', 'cutout effect']
+• BG tint 20% → ALL shadow zones (uniform)
+• AMBIENT BOUNCE: Shadow color = Original shadow + 20% BG dominant hue`,
+    negativePrompts: ['cold tones', 'blue cast', 'grey shadows', 'instagram filter', 'HDR look', 'floating head', 'pasted subject', 'cutout effect', 'mismatched lighting']
   };
 }
 
@@ -3849,13 +3894,19 @@ function buildSculptorBlend(
 • Blacks: CRUSHED +${blackCrush}%
 • Skin: WARM (NO grey skin)
 • FULL-BODY SYNC: Key light direction = BG direction (face + body)
-• Black Point: Match clothing to BG darkest`,
+• Black Point: Match clothing to BG darkest
+
+🔬 PHYSICS V2 - DIRECTIONAL SYNC (v8.0.7):
+• Key light on subject MUST align with background light source
+• If BG sun is at 45° right → Subject key light at 45° right
+• Shadow direction on face = Shadow direction on body = BG shadow direction
+• NO conflicting light angles (subject lit left, BG lit right = FAILURE)`,
     technicalDirectives: `V2 TECH:
 • Dodge/Burn: Cheeks +${Math.round(12 * strength)}%, Hollows -${Math.round(10 * strength)}%
 • Split: Shadows=TEAL, Highlights=NEUTRAL
 • Micro-contrast: +${Math.round(12 * strength)}%
-• Light sync: Face = Body = Background`,
-    negativePrompts: ['warm tones', 'orange cast', 'soft focus', 'dreamy', 'grey skin', 'sickly', 'floating subject', 'composited look', 'mismatched shadows']
+• DIRECTIONAL SYNC: Key light vector = BG light vector (±15° tolerance)`,
+    negativePrompts: ['warm tones', 'orange cast', 'soft focus', 'dreamy', 'grey skin', 'sickly', 'floating subject', 'composited look', 'mismatched shadows', 'conflicting light directions']
   };
 }
 
@@ -3883,7 +3934,14 @@ function buildEditorialBlend(
 • Physics: f/8 sharpness
 • FULL-BODY: Subject EV ±0.5 of background (skin, outfit, hair)
 • Edge roll-off at silhouette (shoulders, hair, arms)
-• FORBIDDEN: Glow, halo, rim light, dreamy, soft focus`,
+• FORBIDDEN: Glow, halo, rim light, dreamy, soft focus
+
+🔬 PHYSICS V3 - ATMOSPHERIC FALLOFF (v8.0.7):
+• Subject edges MUST blend with background depth
+• Silhouette edges (hair, shoulders, arms) get subtle blur roll-off
+• NO hard cut-out edges (cardboard effect = FAILURE)
+• Apply depth-based edge softening: closer = sharper, farther = softer
+• Creates natural z-depth integration`,
     technicalDirectives: `V3 TECHNICAL:
 • Vibrance: +${vibrance}%
 • Micro-contrast: +${microContrast}%
@@ -3891,8 +3949,8 @@ function buildEditorialBlend(
 • Clarity: +${Math.round(10 * strength)}%
 • WB: NEUTRAL
 • Exposure: Subject ±0.5 EV of background
-• Edges: Roll-off at silhouette`,
-    negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect', 'flash lit', 'cut-out subject', 'cardboard effect', 'orb', 'light orb']
+• ATMOSPHERIC FALLOFF: Edge sharpness = f(distance from camera)`,
+    negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect', 'flash lit', 'cut-out subject', 'cardboard effect', 'orb', 'light orb', 'hard edges', 'pasted look']
   };
 }
 
