@@ -311,7 +311,8 @@ serve(async (req) => {
                 intensity: intensityMode,
                 skinTone: geminiAnalysisData?.detected_skin_tone,
                 category,
-                framingType
+                subCategory,   // v8.0.19: For SCENE_LOCK - focus area
+                framingType    // v8.0.19: For SCENE_LOCK - only Full Image gets lock
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);

@@ -1080,7 +1080,9 @@ export interface FaithfulEngineParams {
   intensity: 'subtle' | 'balanced' | 'intense';
   skinTone?: string;
   category: string;
-  recipeContext?: string;  // v8.0 GREENFIELD: Gemini recipe-specific instruction
+  subCategory?: string;     // v8.0.19: For SCENE_LOCK conditional logic (focus area)
+  framingType?: string;     // v8.0.19: For SCENE_LOCK - only applies to Full Image framing
+  recipeContext?: string;   // v8.0 GREENFIELD: Gemini recipe-specific instruction
 }
 
 /**
@@ -1101,9 +1103,9 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, recipeContext } = params;
+  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext } = params;
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v8.0 for Variant ${variantIndex} (${intensity})`);
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v8.0.19 for Variant ${variantIndex} (${intensity})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 1. BIOMETRIC_LOCK - Osteological Structure + Iris Pigment
@@ -1127,6 +1129,54 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 • Do NOT add, remove, or change any clothing item.
 • Color grading applies to SKIN and BACKGROUND only, never to clothing.
 `.trim();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2b. SCENE_LOCK - v8.0.19 - Anti-Background Hallucination
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL FIX: Faithful mode was replacing backgrounds even when focus ≠ Background
+  // This lock ensures RESTORATION (quality improvement) not REPLACEMENT (scene change)
+  // CONDITIONS:
+  // 1. ONLY applies to "Full Image" framing (background visible in frame)
+  // 2. Does NOT apply if user selected "Background" as focus (they want bg changes)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const subCategoryLower = (subCategory || '').toLowerCase();
+  const framingLower = (framingType || '').toLowerCase();
+
+  // Check if framing is "Full Image" or equivalent (background is visible in frame)
+  const isFullImageFraming =
+    framingLower.includes('full') ||
+    framingLower.includes('body') ||
+    framingLower.includes('corps') ||
+    framingLower === '' ||  // Default = assume full image
+    framingLower === 'full-body' ||
+    framingLower === 'full image';
+
+  // Check if user explicitly selected Background as focus
+  const isBackgroundFocus = ['background', 'arrière-plan', 'fond', 'arriere-plan'].includes(subCategoryLower);
+
+  let SCENE_LOCK = '';
+
+  // Only apply SCENE_LOCK if: Full Image framing AND focus ≠ Background
+  if (isFullImageFraming && !isBackgroundFocus) {
+    // STANDARD CASE: Lock the background geometry and scene
+    SCENE_LOCK = `
+🏠 SCENE_LOCK (ANTI-HALLUCINATION - v8.0.19):
+• STRICTLY PRESERVE background geometry and setting.
+• Do NOT change location type (indoor/outdoor, room type, environment).
+• Do NOT add or remove objects, furniture, or architectural elements.
+• Do NOT apply bokeh/blur unless original image already has it.
+• Do NOT change walls, floors, windows, doors, or any structural element.
+• ALLOWED: Denoise, sharpen, color correct, exposure fix on background.
+• GOAL: Same scene, cleaner quality. NOT a different scene.
+`.trim();
+    console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: Background LOCKED (framing="${framingType || 'default'}", focus="${subCategory || 'none'}")`);
+  } else if (!isFullImageFraming) {
+    // NOT Full Image framing (Face, Upper Body, etc.) - background not critical
+    console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: SKIPPED (framing="${framingType}" is not Full Image)`);
+  } else {
+    // Background Focus - user wants background changes
+    console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: SKIPPED (focus="${subCategory}" = Background mode)`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 3. SKIN_PROTECTION - CIE Lab Ethnic Preservation
@@ -1284,11 +1334,12 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
     CONTEXT,            // 2. L'ANALYSE (Gemini global context)
     BIOMETRIC_LOCK,     // 3. SÉCURITÉ - Verrou biométrique
     CLOTHING_LOCK,      // 4. SÉCURITÉ - Verrou vêtements
-    SKIN_PROTECTION,    // 5. SÉCURITÉ - Protection peau
-    LIGHTING_DIRECTIVE, // 6. MOTEUR - Directive éclairage
-    ZONE_SYSTEM,        // 7. MOTEUR - Système de zones
-    MOIRE_GUARD,        // 8. SÉCURITÉ - Anti-moiré (Fashion)
-    AVOID_SECTION       // 9. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
+    SCENE_LOCK,         // 5. SÉCURITÉ - Verrou scène v8.0.19 (anti-background hallucination)
+    SKIN_PROTECTION,    // 6. SÉCURITÉ - Protection peau
+    LIGHTING_DIRECTIVE, // 7. MOTEUR - Directive éclairage
+    ZONE_SYSTEM,        // 8. MOTEUR - Système de zones
+    MOIRE_GUARD,        // 9. SÉCURITÉ - Anti-moiré (Fashion)
+    AVOID_SECTION       // 10. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
   ].filter(s => s.length > 0);
 
   const fullPrompt = sections.join('\n\n');

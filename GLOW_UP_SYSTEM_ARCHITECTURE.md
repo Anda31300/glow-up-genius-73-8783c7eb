@@ -1,9 +1,46 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.18 - SINGLE COLOR PALETTE SOURCE
+**Version**: v8.0.19 - SCENE_LOCK ANTI-HALLUCINATION
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔧 v8.0.19 - SCENE_LOCK ANTI-HALLUCINATION (Critical Faithful Fix)
+
+### Problème Résolu
+Le mode Faithful (surtout Balanced/Intense) remplaçait l'arrière-plan de l'image (ex: change les meubles, la ville) alors que le framing est "Full Image". C'est interdit - Faithful doit RESTAURER le fond, pas le REMPLACER.
+
+### Solution
+Ajout d'un **SCENE_LOCK** conditionnel dans `buildFaithfulPrompt()` avec logique:
+1. **S'applique UNIQUEMENT si** framing = "Full Image" (ou équivalent)
+2. **Ne s'applique PAS si** l'utilisateur a choisi "Background" comme focus
+
+### Logique Implémentée
+```typescript
+// CONDITIONS:
+const isFullImageFraming = framingLower.includes('full') || framingLower.includes('body') || ...;
+const isBackgroundFocus = ['background', 'arrière-plan', 'fond'].includes(subCategoryLower);
+
+// SCENE_LOCK only if: Full Image framing AND focus ≠ Background
+if (isFullImageFraming && !isBackgroundFocus) {
+  SCENE_LOCK = "🏠 SCENE_LOCK: STRICTLY PRESERVE background geometry..."
+}
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/promptGenerator.ts` | `FaithfulEngineParams` + `subCategory` + `framingType`, SCENE_LOCK logic |
+| `enhance-image/index.ts` | Pass `subCategory` and `framingType` to `buildFaithfulPrompt()` |
+
+### Comportement
+| Framing | Focus (subCategory) | SCENE_LOCK |
+|---------|---------------------|------------|
+| Full Image | Portrait, Face, etc. | ✅ ACTIF |
+| Full Image | Background | ❌ SKIPPED |
+| Face / Upper Body | Any | ❌ SKIPPED |
 
 ---
 
