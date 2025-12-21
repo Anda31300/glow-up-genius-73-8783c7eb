@@ -336,6 +336,7 @@ serve(async (req) => {
             // SSE: VARIANT_START EVENT (Pre-announce to Frontend)
             // =========================================================
             // v8.0.7: Send metadata BEFORE generation so UI can show loading state
+            // v8.0.16: Use actual strategy name from Gemini instead of hardcoded motor names
             const variantMeta = (renderMode === 'faithful' && signatureBlend)
               ? {
                   name: signatureBlend.title,
@@ -343,10 +344,11 @@ serve(async (req) => {
                   philosophy: (signatureBlend.philosophy || '').split('\n')[0] // First line only
                 }
               : {
-                  name: `Creative ${intensityMode.charAt(0).toUpperCase() + intensityMode.slice(1)}`,
-                  description: intensityMode === 'intense' ? 'The Director - Maximum Transformation'
-                             : intensityMode === 'balanced' ? 'The Editorial - Semantic Relighting'
-                             : 'The Subtle - Minimal Enhancement',
+                  // Use Gemini strategy name, fallback to motor name if missing
+                  name: currentRecipe.name || currentRecipe.label || `Creative ${intensityMode.charAt(0).toUpperCase() + intensityMode.slice(1)}`,
+                  description: recipeDescription || (intensityMode === 'intense' ? 'Maximum Transformation'
+                             : intensityMode === 'balanced' ? 'Professional Enhancement'
+                             : 'Minimal Enhancement'),
                   philosophy: `${derivative || 'default'} context`
                 };
 
