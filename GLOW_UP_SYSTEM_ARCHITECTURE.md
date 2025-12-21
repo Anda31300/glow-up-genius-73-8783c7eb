@@ -3414,6 +3414,47 @@ variantPrompt = `${coherentPrompt} → ${safetyModifiers} → ${philosophy} → 
 
 ---
 
+## ⚠️ RÈGLE CRITIQUE v8.0.15 - ORDRE DU PROMPT NANO-BANANA
+
+### Règle Absolue: GEMINI TOUJOURS EN PREMIER
+
+**Dans le prompt final envoyé à Nano-Banana, GEMINI doit TOUJOURS être en position HEAD (premier).**
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ ORDRE OBLIGATOIRE DU PROMPT NANO-BANANA                        │
+├─────────────────────────────────────────────────────────────────┤
+│ 1. 🧠 GEMINI BLOCK        → Analyse contextuelle (PRIORITÉ MAX)│
+│ 2. 🎯 Technical Directives → Moteurs et stacks techniques      │
+│ 3. 🚫 AVOID_SECTION       → Anti-hallucination + protection    │
+│ 4. (autres suffixes)      → Safety modifiers, etc.             │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Pourquoi cette règle ?
+- Nano-Banana donne **plus de poids aux premiers tokens** du prompt
+- Si un autre block (ex: BIOMETRIC_LOCK) passe avant Gemini, il **override** la direction de Gemini
+- Gemini fournit le **contexte intelligent** de l'image → doit guider tout le reste
+
+### Implémentation dans promptGenerator.ts:
+```typescript
+// CORRECT - Gemini PREFIX (sera en HEAD du prompt final)
+prefixes.push({ text: GEMINI_BLOCK, priority: 1000 });
+
+// CORRECT - Autres éléments en SUFFIX (après Gemini)
+suffixes.push({ text: AVOID_SECTION, priority: 100 });
+
+// ❌ INTERDIT - Ne jamais mettre un autre PREFIX avec priority > GEMINI
+// prefixes.push({ text: BIOMETRIC_LOCK, priority: 1001 }); // WRONG!
+```
+
+### Erreur Historique v8.0.14:
+Le `BIOMETRIC_LOCK_CREATIVE` était ajouté comme PREFIX avec haute priorité, ce qui le plaçait AVANT Gemini dans le prompt final. Cela cassait la direction intelligente de Gemini et figeait la posture de manière non désirée.
+
+**Solution v8.0.15**: Suppression de BIOMETRIC_LOCK_CREATIVE et ajout des protections d'identité dans AVOID_SECTION (suffixe).
+
+---
+
 ## 🔧 GOLDEN MASTER v5.9.4 - SAFETY GUARDRAILS v2.0 (Sharp → Gemini Vision)
 
 ### Objectif: Corriger le bug des Safety Guardrails désactivées

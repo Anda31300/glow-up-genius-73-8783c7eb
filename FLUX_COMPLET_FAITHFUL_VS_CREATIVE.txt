@@ -1148,8 +1148,8 @@ Ex: Faithful avec toggle "Optimize for context".
 
 | # | Suggestion                      | Impact | Effort | Priorite | Statut     |
 |---|--------------------------------|--------|--------|----------|------------|
-| 1 | AVOID_SECTION pour Creative    | HAUT   | FAIBLE | P1       | ✅ v8.0.14 |
-| 5 | BIOMETRIC_LOCK eleve Creative  | HAUT   | FAIBLE | P1       | ✅ v8.0.14 |
+| 1 | AVOID_SECTION pour Creative    | HAUT   | FAIBLE | P1       | ✅ v8.0.15 |
+| 5 | Identity Protection (negatives)| HAUT   | FAIBLE | P1       | ✅ v8.0.15 |
 | 7 | Smart-Rescue ameliore          | MOYEN  | MOYEN  | P2       | ⏳ Pending |
 | 2 | Signature Blends pour Creative | MOYEN  | ELEVE  | P2       | ⏳ Pending |
 | 4 | Derivative-Aware Faithful      | HAUT   | MOYEN  | P2       | ⏳ Pending |
@@ -1158,8 +1158,9 @@ Ex: Faithful avec toggle "Optimize for context".
 | 6 | Unified Strength Scale         | HAUT   | ELEVE  | P4 (v9)  | ⏳ Pending |
 
 RECOMMANDATION IMMEDIATE (Sprint actuel):
-- ✅ Implementer #1 (AVOID_SECTION pour Creative) - FAIT v8.0.14
-- ✅ Implementer #5 (BIOMETRIC_LOCK eleve pour Creative) - FAIT v8.0.14
+- ✅ Implementer #1 (AVOID_SECTION pour Creative) - FAIT v8.0.14, enrichi v8.0.15
+- ✅ Implementer #5 - CORRIGE v8.0.15: BIOMETRIC_LOCK supprime (cassait Gemini-first),
+  remplace par Identity Protection negatives dans AVOID_SECTION
 
 RECOMMANDATION COURT TERME (Prochain sprint):
 - Implementer #7 (Smart-Rescue ameliore)
