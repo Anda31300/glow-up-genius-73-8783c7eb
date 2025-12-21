@@ -999,5 +999,63 @@ const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderMode);
 
 ---
 
-**🔒 VERSION:** v8.0.0 - GREENFIELD ARCHITECTURE + ANTI-FRANKENSTEIN
+## 🧠 RÈGLE 5 : GEMINI INTELLIGENCE INTEGRATION (v8.0.3)
+
+**Objectif:** L'intelligence de Gemini (global context + recipe-specific instructions) doit être intégrée **À L'INTÉRIEUR** des moteurs, jamais en injection externe.
+
+### Paramètres Obligatoires
+
+| Paramètre | Source | Destination |
+|-----------|--------|-------------|
+| `recipeContext` | `strategy.description \|\| strategy.rationale` | buildFaithfulPrompt + buildCreativeEngine |
+| `coherentPrompt` | `currentStrategy.coherentPrompt` | buildFaithfulPrompt (déjà existant) + buildCreativeEngine (NEW) |
+
+### Structure des Sections Gemini
+
+```typescript
+// FAITHFUL MODE - Section GEMINI_RECIPE
+🎯 GEMINI RECIPE (Variant-Specific Instruction):
+${recipeContext}
+
+// CREATIVE MODE - Sections GEMINI_GUIDANCE + CONTEXT
+🎯 GEMINI GUIDANCE (Variant-Specific Instruction):
+${recipeContext}
+
+📸 CONTEXT (Gemini Analysis):
+${coherentPrompt}
+```
+
+### ❌ INTERDIT (Injection Externe)
+
+```typescript
+// ❌ MAUVAIS : Gemini data ajoutée APRÈS le moteur
+const engine = buildCreativeEngine({...});
+variantPrompt = engine.fullDirective;
+variantPrompt += `\n\nGemini says: ${recipeContext}`; // 🚨 VERRUE EXTERNE
+```
+
+### ✅ OBLIGATOIRE (Intégration Interne)
+
+```typescript
+// ✅ BON : Gemini data passée AU MOTEUR
+const engine = buildCreativeEngine({
+  ...params,
+  recipeContext: recipeInstructions,  // Intégré dedans
+  coherentPrompt: safeCoherentPrompt  // Intégré dedans
+});
+variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
+```
+
+### 📋 CHECKLIST GEMINI INTEGRATION
+
+```
+□ recipeInstructions extrait de strategy.description || strategy.rationale ?
+□ recipeContext passé à buildFaithfulPrompt ?
+□ recipeContext + coherentPrompt passés à buildCreativeEngine ?
+□ Aucune injection externe de Gemini data après le moteur ?
+```
+
+---
+
+**🔒 VERSION:** v8.0.3 - GREENFIELD + GEMINI INTELLIGENCE INTEGRATION
 **📅 Dernière mise à jour:** 2025-12-21

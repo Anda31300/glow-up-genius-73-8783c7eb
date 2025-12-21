@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.0 - GREENFIELD ARCHITECTURE (Single Source of Truth)
+**Version**: v8.0.3 - GREENFIELD + Gemini Intelligence Integration
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -106,6 +106,100 @@ finalPrompt = sanitizePromptForGeneration(finalPrompt, currentSanitizeMode);
 | LOI 1 ÉTANCHÉITÉ | ✅ |
 | LOI 2 ENCAPSULATION | ✅ |
 | LOI 3 UNICITÉ | ✅ |
+
+---
+
+## 🧠 v8.0.3 - GEMINI INTELLIGENCE INTEGRATION
+
+### Problème Résolu
+**Symptôme:** L'intelligence Gemini (recipe-specific instructions + global context) n'était pas intégrée dans les moteurs.
+**Cause racine:** `recipeContext` (description/rationale de chaque variante) n'était pas passé aux constructeurs.
+
+### Solution: Intégration Totale
+
+**NOUVELLES INTERFACES:**
+
+```typescript
+// FaithfulEngineParams (promptGenerator.ts:1089-1097)
+export interface FaithfulEngineParams {
+  variantIndex: number;
+  signatureBlend: SignatureBlendResult;
+  coherentPrompt: string;           // Gemini global analysis
+  intensity: 'subtle' | 'balanced' | 'intense';
+  skinTone?: string;
+  category: string;
+  recipeContext?: string;           // ✅ NEW: Gemini recipe-specific instruction
+}
+
+// CreativeEngineParams (promptGenerator.ts:1067-1077)
+export interface CreativeEngineParams {
+  variantIndex: number;
+  intensity: 'subtle' | 'balanced' | 'intense';
+  category: string;
+  derivative: string;
+  framingType?: string;
+  lightingConditions?: GeminiLightingCondition;
+  skinTone?: string;
+  recipeContext?: string;           // ✅ NEW: Gemini recipe-specific instruction
+  coherentPrompt?: string;          // ✅ NEW: Gemini global analysis context
+}
+```
+
+### Extraction dans enhance-image/index.ts
+
+```typescript
+// Ligne 1175 - Extraction de l'intelligence Gemini par variante
+const recipeInstructions = currentStrategy.description || currentStrategy.rationale || '';
+
+// Ligne 1259 - Passé à buildFaithfulPrompt
+recipeContext: recipeInstructions
+
+// Lignes 1285-1286 - Passé à buildCreativeEngine
+recipeContext: recipeInstructions,
+coherentPrompt: safeCoherentPrompt
+```
+
+### Structure des Prompts Finaux
+
+| Mode | Sections (dans l'ordre) |
+|------|-------------------------|
+| **FAITHFUL** | MOIRE_GUARD → BIOMETRIC_LOCK → CLOTHING_LOCK → SKIN_PROTECTION → LIGHTING → ZONE_SYSTEM → **GEMINI_RECIPE** → CONTEXT |
+| **CREATIVE** | MOTOR → SCOPE → LIGHTING → ZONES → COLOR → STEAM_ENGINE → **GEMINI_GUIDANCE** → **CONTEXT** |
+
+### Dead Code Purge v8.0.3
+
+| Fonction Supprimée | Fichier | Raison |
+|--------------------|---------|--------|
+| `generateCategorySpecificPrompt` | promptGenerator.ts | Wrapper jamais appelé |
+| `getCompositionRules` | derivativeConstraints.ts | Remplacé par Zone System |
+| `buildHumanPhysics` | promptGenerator.ts | Remplacé par Zone System |
+| `buildAnimalPhysics` | promptGenerator.ts | Remplacé par Zone System |
+| `buildFoodPhysics` | promptGenerator.ts | Remplacé par Zone System |
+| `buildProductPhysics` | promptGenerator.ts | Remplacé par Zone System |
+| `buildCategoryPhysics` | promptGenerator.ts | Remplacé par Zone System |
+| `buildTechnicalCorrections` | promptGenerator.ts | Jamais appelé |
+| `extractLightDirection` | promptGenerator.ts | Jamais appelé |
+| `buildSemanticRelightingDirective` | promptGenerator.ts | Jamais appelé |
+| `buildLightingAdaptation` | promptGenerator.ts | Jamais appelé |
+
+### Dead Variables Supprimées
+
+| Variable | Fichier | Ligne |
+|----------|---------|-------|
+| `safeSkinTone` | enhance-image/index.ts | 1173 (ancienne) |
+| `safeRendering` | enhance-image/index.ts | 1174 (ancienne) |
+
+### Audit de Conformité v8.0.3
+
+| Critère | Status |
+|---------|--------|
+| recipeContext dans FaithfulEngineParams | ✅ |
+| recipeContext + coherentPrompt dans CreativeEngineParams | ✅ |
+| GEMINI_RECIPE section dans buildFaithfulPrompt | ✅ |
+| GEMINI_GUIDANCE + CONTEXT dans buildCreativeEngine | ✅ |
+| recipeInstructions extrait dans index.ts | ✅ |
+| Dead code physiquement supprimé | ✅ |
+| LOI UNICITÉ respectée | ✅ |
 
 ---
 
