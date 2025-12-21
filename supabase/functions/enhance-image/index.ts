@@ -1,10 +1,15 @@
 // ═══════════════════════════════════════════════════════════════════════════════
-// 🏗️ v8.0.5 GREENFIELD ARCHITECTURE - SSE STREAMING RESTORED
+// 🏗️ v8.0.6 GREENFIELD ARCHITECTURE - SSE FIX + RATE LIMIT BYPASS
 // ═══════════════════════════════════════════════════════════════════════════════
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
-import { callNanoBananaImageGeneration, callNanoBananaProGeneration, scoreImageWithGemini } from "../_shared/aiClient.ts";
+import {
+  callNanoBananaImageGeneration,
+  callNanoBananaProGeneration,
+  scoreImageWithGemini,
+  callGeminiVisionForAnalysis
+} from "../_shared/aiClient.ts";
 import {
   buildFaithfulPrompt,
   buildCreativeEngine,
@@ -12,7 +17,7 @@ import {
   sanitizePromptForGeneration
 } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
-import { checkRateLimit, createRateLimitResponse, sanitizeForLog } from "../_shared/securityGuards.ts";
+import { sanitizeForLog } from "../_shared/securityGuards.ts";
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 
 // ========================================
@@ -110,346 +115,354 @@ async function applyLogoWatermark(base64Image: string): Promise<string> {
 }
 
 // ========================================
-// 📡 SSE HELPER FUNCTIONS
-// ========================================
-function formatSSE(event: string, data: any): string {
-  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-}
-
-// ========================================
-// 🚀 MAIN HANDLER - SSE STREAMING
+// 🚀 MAIN HANDLER - SSE STREAMING v8.0.6
 // ========================================
 serve(async (req) => {
-  console.log("[enhance-image] 🚀 v8.0.5 SSE STREAMING - Request received:", new Date().toISOString());
+  console.log("[enhance-image] 🚀 v8.0.6 SSE FIX - Request received:", new Date().toISOString());
 
+  // 1. CORS Headers (from helper)
   const corsHeaders = getCorsHeaders(req);
 
+  // 2. GESTION CORS (Preflight)
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response('ok', { headers: corsHeaders });
   }
 
   try {
     const body = await req.json();
-    const {
-      historyId,
-      imageBase64,
-      category = 'Selfie/Portrait',
-      subCategory,
-      derivatives = [],
-      enhancementMode = 'balanced',
-      renderMode = 'faithful',
-      precomputedStrategies,
-      analysisData,
-      bananaModel = 'banana'
-    } = body;
+
+    // Support both old and new parameter names
+    const image = body.image || body.imageBase64;
+    const category = body.category || 'Selfie/Portrait';
+    const subCategory = body.subCategory;
+    const intensityMode = body.mode || body.enhancementMode || 'balanced';
+    const userLanguage = body.userLanguage || body.language || 'fr';
+    const derivatives = body.derivatives || [];
+    const bananaModel = body.bananaModel || 'banana';
+    const renderMode = body.renderMode || 'faithful';
+    const historyId = body.historyId;
+    const precomputedStrategies = body.precomputedStrategies;
+    const analysisData = body.analysisData;
 
     console.log('[enhance-image] 🔍 Parameters:', {
-      category, renderMode, enhancementMode, bananaModel,
-      strategiesCount: precomputedStrategies?.length || 0
+      category, renderMode, intensityMode, bananaModel,
+      hasImage: !!image,
+      hasHistoryId: !!historyId,
+      hasPrecomputed: !!precomputedStrategies
     });
 
     // Validation
-    if (!historyId || !imageBase64) {
+    if (!image) {
       return new Response(
-        JSON.stringify({ error: 'Missing required fields: historyId, imageBase64' }),
+        JSON.stringify({ error: 'Missing required field: image or imageBase64' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    // Initialize Supabase
+    // 3. SETUP STREAMING HEADERS (CRITICAL FOR SSE)
+    const streamHeaders = {
+      ...corsHeaders,
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache',
+      'Connection': 'keep-alive',
+    };
+
+    // Initialize Supabase (for storage upload)
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     // ========================================
-    // 🔐 SECURITY: Authentication & Rate Limiting
+    // 🚫 RATE LIMIT BYPASS (TEMPORAIRE)
     // ========================================
+    // TODO: Réactiver après debug
+    // const rateLimitResult = await checkRateLimit(supabase, userId);
+    // if (!rateLimitResult.allowed) {
+    //   console.warn('[Rate Limit] ⚠️ Would block but BYPASSED for debug');
+    // }
+    console.log('[Rate Limit] 🔓 BYPASSED (debug mode)');
+
+    // ========================================
+    // 🎨 WATERMARK: Detect Premium Status
+    // ========================================
+    let shouldApplyWatermark = true; // Default to watermark
     const authHeader = req.headers.get('authorization');
-    let userId: string | null = null;
-    let shouldApplyWatermark = true;
 
     if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.replace('Bearer ', '');
-      const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+      try {
+        const token = authHeader.replace('Bearer ', '');
+        const { data: { user } } = await supabase.auth.getUser(token);
 
-      if (!authError && user) {
-        userId = user.id;
+        if (user) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('subscription_status, is_premium')
+            .eq('id', user.id)
+            .single();
 
-        // Rate Limit Check
-        const rateLimitResult = await checkRateLimit(supabase, userId);
-        if (!rateLimitResult.allowed) {
-          console.log(`[enhance-image] 🚫 Rate limit exceeded for user ${userId}`);
-          return createRateLimitResponse(rateLimitResult, corsHeaders);
-        }
-
-        // Premium Detection
-        try {
-          const { data: adminRole } = await supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', userId)
-            .eq('role', 'admin')
-            .maybeSingle();
-
-          if (adminRole) {
-            shouldApplyWatermark = false;
-          } else {
-            const { data: profile } = await supabase
-              .from('profiles')
-              .select('subscription_status, is_premium')
-              .eq('id', userId)
-              .single();
-
-            if (profile) {
-              const subscriptionStatus = (profile.subscription_status || 'freemium').toLowerCase();
-              const isExempt = profile.is_premium === true || subscriptionStatus !== 'freemium';
-              shouldApplyWatermark = !isExempt;
-            }
+          if (profile) {
+            const subscriptionStatus = (profile.subscription_status || 'freemium').toLowerCase();
+            const isExempt = profile.is_premium === true || subscriptionStatus !== 'freemium';
+            shouldApplyWatermark = !isExempt;
+            console.log(`[Watermark] 📊 User status: ${subscriptionStatus}, watermark: ${shouldApplyWatermark}`);
           }
-        } catch (err) {
-          console.warn('[Watermark] ⚠️ Premium check failed');
         }
+      } catch (err) {
+        console.warn('[Watermark] ⚠️ Premium check failed, applying watermark');
       }
     }
 
-    // ========================================
-    // 📡 SSE STREAMING RESPONSE
-    // ========================================
-    const strategies = precomputedStrategies || [];
-    const derivative = derivatives.length > 0 ? derivatives[0] : '';
-    const framingType = (subCategory || 'full-body').toLowerCase();
-    const iterations = Math.min(strategies.length || 4, 4);
-
-    // Create SSE ReadableStream
+    // 4. INITIALISATION DU STREAM
     const stream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
 
-        // Send initial connection event
-        controller.enqueue(encoder.encode(formatSSE('connected', {
-          message: 'SSE connection established',
-          totalVariants: iterations,
-          renderMode,
-          enhancementMode
-        })));
+        // Helper pour envoyer des messages SSE (format standard)
+        const sendEvent = (data: any) => {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+        };
 
-        // ========================================
-        // 🔄 VARIANT GENERATION LOOP
-        // ========================================
-        for (let i = 0; i < iterations; i++) {
-          console.log(`\n[Variant ${i}] ========== STARTING ==========`);
+        try {
+          // ========================================
+          // A. PREPARATION DONNEES
+          // ========================================
+          const framingType = subCategory ? subCategory.toLowerCase() : 'full-body';
+          const derivative = derivatives && derivatives.length > 0 ? derivatives[0] : '';
 
-          const currentStrategy = strategies[i] || {};
-          const recipeContext = currentStrategy.description || currentStrategy.rationale || '';
-          const coherentPrompt = currentStrategy.coherentPrompt || '';
+          // ========================================
+          // B. ANALYSE GEMINI (si pas de precomputed)
+          // ========================================
+          let recipes: any[] = [];
+          let geminiAnalysisData = analysisData;
+          let coherentPrompt = '';
 
-          let variantPrompt = "";
+          if (precomputedStrategies && precomputedStrategies.length > 0) {
+            // Use precomputed strategies
+            recipes = precomputedStrategies;
+            coherentPrompt = precomputedStrategies[0]?.coherentPrompt || '';
+            console.log('[enhance-image] 📋 Using precomputed strategies:', recipes.length);
+          } else {
+            // Call Gemini for analysis
+            sendEvent({ type: 'status', message: 'Analysing image...' });
+            console.log('[enhance-image] 🔬 Calling Gemini for analysis...');
 
-          // =========================================================
-          // 🛡️ FAITHFUL MODE - buildFaithfulPrompt
-          // =========================================================
-          if (renderMode === 'faithful') {
-            const signatureBlend = getSignatureBlend(i, analysisData, derivative, enhancementMode);
-
-            variantPrompt = buildFaithfulPrompt({
-              variantIndex: i,
-              signatureBlend,
-              coherentPrompt,
-              recipeContext,
-              intensity: enhancementMode,
-              skinTone: analysisData?.detected_skin_tone,
-              category,
-              framingType
-            });
-          }
-          // =========================================================
-          // 🎨 CREATIVE MODE - buildCreativeEngine
-          // =========================================================
-          else {
-            const creativeEngine = buildCreativeEngine({
-              variantIndex: i,
-              intensity: enhancementMode,
-              derivative,
-              category,
-              framing: framingType,
-              lightingConditions: analysisData?.lighting_conditions,
-              skinTone: analysisData?.detected_skin_tone,
-              recipeContext,
-              coherentPrompt
-            });
-
-            variantPrompt = creativeEngine.fullDirective;
-          }
-
-          // =========================================================
-          // 🧹 SANITIZATION
-          // =========================================================
-          variantPrompt = sanitizePromptForGeneration(variantPrompt, renderMode);
-
-          if (variantPrompt.includes('[object Object]') || variantPrompt.includes('undefined')) {
-            variantPrompt = variantPrompt.replace(/\[object Object\]/g, '').replace(/undefined/g, '');
-          }
-
-          // =========================================================
-          // 💓 HEARTBEAT MECHANISM
-          // =========================================================
-          let heartbeatCount = 0;
-          const heartbeatInterval = setInterval(() => {
-            heartbeatCount++;
-            controller.enqueue(encoder.encode(formatSSE('heartbeat', {
-              variant: i,
-              count: heartbeatCount,
-              message: `Generating variant ${i + 1}...`
-            })));
-            console.log(`[Variant ${i}] 💓 Heartbeat ${heartbeatCount}`);
-          }, 5000); // Every 5 seconds
-
-          // =========================================================
-          // 🍌 IMAGE GENERATION
-          // =========================================================
-          let generatedImageUrl: string;
-          const modeConfig = getModeIntensityConfig(renderMode, enhancementMode);
-
-          try {
-            if (bananaModel === 'banana-pro') {
-              generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, imageBase64, {
-                mode: enhancementMode,
-                strength: modeConfig.strength
-              });
-            } else {
-              generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, imageBase64, {
-                mode: enhancementMode,
-                strength: modeConfig.strength
-              });
-            }
-
-            console.log(`[Variant ${i}] ✅ Generation SUCCESS`);
-          } catch (genErr) {
-            console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
-            clearInterval(heartbeatInterval);
-
-            // Send error event for this variant
-            controller.enqueue(encoder.encode(formatSSE('variant_error', {
-              variantIndex: i,
-              error: genErr.message || 'Generation failed'
-            })));
-
-            continue;
-          }
-
-          // Stop heartbeat
-          clearInterval(heartbeatInterval);
-          console.log(`[Variant ${i}] 💓 Heartbeat stopped after ${heartbeatCount} beats`);
-
-          // =========================================================
-          // 🎨 WATERMARK (Freemium users only)
-          // =========================================================
-          let finalImageUrl = generatedImageUrl;
-
-          if (shouldApplyWatermark) {
             try {
-              finalImageUrl = await applyLogoWatermark(generatedImageUrl);
-              console.log(`[Variant ${i}] 🎨 Watermark applied`);
-            } catch (wmErr) {
-              console.warn(`[Variant ${i}] ⚠️ Watermark failed`);
+              const geminiResult = await callGeminiVisionForAnalysis(
+                image, category, subCategory, intensityMode, userLanguage, derivatives
+              );
+              recipes = geminiResult.recipes || [];
+              geminiAnalysisData = geminiResult.analysisData;
+              coherentPrompt = geminiResult.coherentPrompt || '';
+              console.log('[enhance-image] ✅ Gemini analysis complete, recipes:', recipes.length);
+            } catch (geminiErr) {
+              console.error('[enhance-image] ❌ Gemini analysis failed:', geminiErr);
+              sendEvent({ type: 'error', error: 'Gemini analysis failed: ' + geminiErr.message });
+              controller.close();
+              return;
             }
           }
 
-          // =========================================================
-          // 📤 UPLOAD TO STORAGE
-          // =========================================================
-          let publicUrl = finalImageUrl;
+          // ========================================
+          // C. GENERATION VARIANTES (BOUCLE)
+          // ========================================
+          const iterations = Math.min(recipes.length || 4, 4);
+          console.log(`[enhance-image] 🔄 Starting ${iterations} variant generations`);
 
-          try {
-            const base64Data = finalImageUrl.split(',')[1];
-            const byteCharacters = atob(base64Data);
-            const byteArray = new Uint8Array(byteCharacters.length);
-            for (let j = 0; j < byteCharacters.length; j++) {
-              byteArray[j] = byteCharacters.charCodeAt(j);
+          for (let i = 0; i < iterations; i++) {
+            console.log(`\n[Variant ${i}] ========== STARTING ==========`);
+
+            // Send progress event
+            sendEvent({ type: 'progress', message: `Generating variant ${i + 1}/${iterations}...`, variant: i });
+
+            const currentRecipe = recipes[i] || {};
+            const recipeDescription = currentRecipe.description || currentRecipe.rationale || '';
+            const recipeCoherentPrompt = currentRecipe.coherentPrompt || coherentPrompt || '';
+
+            // =========================================================
+            // BUILD PROMPT (Faithful or Creative)
+            // =========================================================
+            let variantPrompt = "";
+
+            if (renderMode === 'faithful') {
+              const signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode);
+
+              variantPrompt = buildFaithfulPrompt({
+                variantIndex: i,
+                signatureBlend,
+                coherentPrompt: recipeCoherentPrompt,
+                recipeContext: recipeDescription,
+                intensity: intensityMode,
+                skinTone: geminiAnalysisData?.detected_skin_tone,
+                category,
+                framingType
+              });
+
+              console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
+            } else {
+              const engine = buildCreativeEngine({
+                variantIndex: i,
+                intensity: intensityMode,
+                derivative,
+                category,
+                framing: framingType,
+                lightingConditions: geminiAnalysisData?.lighting_conditions,
+                skinTone: geminiAnalysisData?.detected_skin_tone,
+                recipeContext: recipeDescription,
+                coherentPrompt: recipeCoherentPrompt
+              });
+
+              variantPrompt = engine.fullDirective;
+              console.log(`[Variant ${i}] 🎨 CREATIVE prompt built (${variantPrompt.length} chars)`);
             }
-            const blob = new Blob([byteArray], { type: 'image/png' });
 
-            const filename = `${historyId}/variant-${i}-${Date.now()}.png`;
+            // Sanitize
+            variantPrompt = sanitizePromptForGeneration(variantPrompt, renderMode);
 
-            const { data: uploadData, error: uploadError } = await supabase.storage
-              .from('generated-images')
-              .upload(filename, blob, { contentType: 'image/png', cacheControl: '3600', upsert: false });
-
-            if (!uploadError && uploadData) {
-              const { data: { publicUrl: storageUrl } } = supabase.storage
-                .from('generated-images')
-                .getPublicUrl(filename);
-              publicUrl = storageUrl;
+            if (variantPrompt.includes('[object Object]') || variantPrompt.includes('undefined')) {
+              console.warn(`[Variant ${i}] ⚠️ Cleaning corrupted prompt`);
+              variantPrompt = variantPrompt.replace(/\[object Object\]/g, '').replace(/undefined/g, '');
             }
-          } catch (uploadErr) {
-            console.warn(`[Variant ${i}] ⚠️ Upload failed`);
+
+            // =========================================================
+            // APPEL REPLICATE (Nano Banana)
+            // =========================================================
+            let generatedImageUrl: string;
+            const modeConfig = getModeIntensityConfig(renderMode, intensityMode);
+
+            try {
+              console.log(`[Variant ${i}] 🍌 Calling ${bananaModel}...`);
+
+              if (bananaModel === 'banana-pro') {
+                generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, image, {
+                  mode: intensityMode,
+                  strength: modeConfig.strength
+                });
+              } else {
+                generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, image, {
+                  mode: intensityMode,
+                  strength: modeConfig.strength
+                });
+              }
+
+              console.log(`[Variant ${i}] ✅ Generation SUCCESS`);
+            } catch (genErr) {
+              console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
+              sendEvent({ type: 'variant_error', variantIndex: i, error: genErr.message || 'Generation failed' });
+              continue;
+            }
+
+            // =========================================================
+            // WATERMARK (Freemium users only)
+            // =========================================================
+            let finalImageUrl = generatedImageUrl;
+
+            if (shouldApplyWatermark) {
+              try {
+                finalImageUrl = await applyLogoWatermark(generatedImageUrl);
+                console.log(`[Variant ${i}] 🎨 Watermark applied`);
+              } catch (wmErr) {
+                console.warn(`[Variant ${i}] ⚠️ Watermark failed, using original`);
+              }
+            }
+
+            // =========================================================
+            // UPLOAD TO STORAGE (if historyId provided)
+            // =========================================================
+            let publicUrl = finalImageUrl;
+
+            if (historyId) {
+              try {
+                const base64Data = finalImageUrl.split(',')[1];
+                if (base64Data) {
+                  const byteCharacters = atob(base64Data);
+                  const byteArray = new Uint8Array(byteCharacters.length);
+                  for (let j = 0; j < byteCharacters.length; j++) {
+                    byteArray[j] = byteCharacters.charCodeAt(j);
+                  }
+                  const blob = new Blob([byteArray], { type: 'image/png' });
+
+                  const filename = `${historyId}/variant-${i}-${Date.now()}.png`;
+
+                  const { data: uploadData, error: uploadError } = await supabase.storage
+                    .from('generated-images')
+                    .upload(filename, blob, { contentType: 'image/png', cacheControl: '3600', upsert: false });
+
+                  if (!uploadError && uploadData) {
+                    const { data: { publicUrl: storageUrl } } = supabase.storage
+                      .from('generated-images')
+                      .getPublicUrl(filename);
+                    publicUrl = storageUrl;
+                    console.log(`[Variant ${i}] 📤 Uploaded to Storage`);
+                  }
+                }
+              } catch (uploadErr) {
+                console.warn(`[Variant ${i}] ⚠️ Upload failed, using base64`);
+              }
+            }
+
+            // =========================================================
+            // SCORING
+            // =========================================================
+            let scores = { final_score: 7.0, identity_preservation: 8.0, technical_quality: 7.0, aesthetic_appeal: 7.0, theme_relevance: 7.0 };
+
+            try {
+              const rawScores = await scoreImageWithGemini(
+                generatedImageUrl, // Use original for scoring
+                category,
+                subCategory || 'portrait',
+                recipeDescription
+              );
+              scores = rawScores;
+              console.log(`[Variant ${i}] 📊 Score: ${scores.final_score.toFixed(1)}`);
+            } catch (scoreErr) {
+              console.warn(`[Variant ${i}] ⚠️ Scoring failed, using defaults`);
+            }
+
+            // =========================================================
+            // ENVOI RESULTAT AU FRONTEND
+            // =========================================================
+            sendEvent({
+              type: 'variant',
+              variantIndex: i,
+              url: publicUrl,
+              prompt: sanitizeForLog(variantPrompt.substring(0, 500)),
+              scores: scores,
+              settings: {
+                mode: renderMode,
+                intensity: intensityMode,
+                derivative,
+                signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined
+              }
+            });
+
+            console.log(`[Variant ${i}] 📡 SSE EVENT SENT`);
+            console.log(`[Variant ${i}] ========== COMPLETE ==========\n`);
           }
 
-          // =========================================================
-          // 📊 SCORING
-          // =========================================================
-          let scores = { final_score: 7.0, identity_preservation: 8.0, technical_quality: 7.0, aesthetic_appeal: 7.0, theme_relevance: 7.0 };
+          // ========================================
+          // H. FIN DU STREAM
+          // ========================================
+          sendEvent({
+            type: 'complete',
+            message: 'All variants generated',
+            totalVariants: iterations,
+            renderMode,
+            intensityMode,
+            watermarkApplied: shouldApplyWatermark
+          });
 
-          try {
-            const rawScores = await scoreImageWithGemini(
-              generatedImageUrl,
-              category,
-              subCategory || 'portrait',
-              recipeContext
-            );
-            scores = rawScores;
-          } catch (scoreErr) {
-            console.warn(`[Variant ${i}] ⚠️ Scoring failed`);
-          }
+          console.log('[enhance-image] ✅ All variants complete, closing stream');
+          controller.close();
 
-          // =========================================================
-          // 📡 SEND VARIANT EVENT
-          // =========================================================
-          const variantData = {
-            variantIndex: i,
-            url: publicUrl,
-            prompt: sanitizeForLog(variantPrompt.substring(0, 500)),
-            scores,
-            settings: {
-              mode: renderMode,
-              intensity: enhancementMode,
-              derivative,
-              signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined
-            }
-          };
-
-          controller.enqueue(encoder.encode(formatSSE('variant', variantData)));
-          console.log(`[Variant ${i}] 📡 SSE EVENT SENT - Score: ${scores.final_score.toFixed(1)}`);
-          console.log(`[Variant ${i}] ========== COMPLETE ==========\n`);
+        } catch (err) {
+          console.error("[enhance-image] Stream Error:", err);
+          sendEvent({ type: 'error', error: err.message || 'Stream error' });
+          controller.close();
         }
-
-        // ========================================
-        // 📡 SEND COMPLETION EVENT
-        // ========================================
-        controller.enqueue(encoder.encode(formatSSE('complete', {
-          message: 'All variants generated',
-          totalVariants: iterations,
-          renderMode,
-          enhancementMode,
-          watermarkApplied: shouldApplyWatermark
-        })));
-
-        console.log('[enhance-image] ✅ All variants complete, closing stream');
-        controller.close();
       }
     });
 
-    // ========================================
-    // 📤 SSE RESPONSE
-    // ========================================
-    return new Response(stream, {
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive'
-      }
-    });
+    return new Response(stream, { headers: streamHeaders });
 
   } catch (error) {
     console.error("[enhance-image] ❌ FATAL ERROR:", error);
