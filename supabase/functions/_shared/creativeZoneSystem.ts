@@ -2317,10 +2317,12 @@ export function generate4DistinctAtmospheres(
  * Construit la directive de prompt pour une atmosphère générée
  */
 export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere): string {
+  // v8.0.18: Removed COLOR PALETTE line to avoid duplication with colorDirective
+  // The rich palette from derivativeColorPalettes.ts (with HEX values, color theory,
+  // skin tone adaptation) is now the single source of truth for colors.
   const parts = [
     `BACKGROUND ATMOSPHERE: ${atmosphere.background}`,
     `LIGHTING SETUP: ${atmosphere.lighting}`,
-    `COLOR PALETTE: ${atmosphere.colors}`,
     `DEPTH/BOKEH: ${atmosphere.bokeh}`,
     `EMOTIONAL MOOD: ${atmosphere.mood}`
   ];

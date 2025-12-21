@@ -1288,5 +1288,5 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-**🔒 VERSION:** v8.0.14 - GREENFIELD + GEMINI INTELLIGENCE + SUGGESTION TRACKING
+**🔒 VERSION:** v8.0.18 - GREENFIELD + GEMINI INTELLIGENCE + SINGLE COLOR PALETTE
 **📅 Dernière mise à jour:** 2025-12-21

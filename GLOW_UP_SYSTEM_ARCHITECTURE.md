@@ -1,9 +1,32 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.17 - EXTENDED DERIVATIVES FIX
+**Version**: v8.0.18 - SINGLE COLOR PALETTE SOURCE
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔧 v8.0.18 - SINGLE COLOR PALETTE SOURCE (Prompt Deduplication)
+
+### Problème Résolu
+Double instruction de couleur dans les prompts Creative envoyés à Nano Banana. Deux sources de palette étaient concaténées.
+
+### Cause Racine
+1. `buildAtmospherePrompt()` incluait `COLOR PALETTE: ${atmosphere.colors}` (texte simple)
+2. `buildColorPaletteDirective()` incluait une palette riche avec HEX values, théorie des couleurs
+
+Les deux étaient assemblées dans le prompt final, causant confusion pour l'IA.
+
+### Correction
+Suppression de la ligne `COLOR PALETTE:` dans `buildAtmospherePrompt()` (creativeZoneSystem.ts:2319-2335).
+
+La palette riche de `derivativeColorPalettes.ts` (avec valeurs HEX, théorie des couleurs, adaptation skin tone) est maintenant la **source unique de vérité** pour les couleurs.
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/creativeZoneSystem.ts` | Retiré `COLOR PALETTE:` de `buildAtmospherePrompt()` |
 
 ---
 
