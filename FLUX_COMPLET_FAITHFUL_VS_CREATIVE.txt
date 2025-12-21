@@ -1146,20 +1146,20 @@ Ex: Faithful avec toggle "Optimize for context".
                          MATRICE DE PRIORITE DES SUGGESTIONS
 ================================================================================
 
-| # | Suggestion                      | Impact | Effort | Priorite |
-|---|--------------------------------|--------|--------|----------|
-| 1 | AVOID_SECTION pour Creative    | HAUT   | FAIBLE | P1       |
-| 5 | BIOMETRIC_LOCK eleve Creative  | HAUT   | FAIBLE | P1       |
-| 7 | Smart-Rescue ameliore          | MOYEN  | MOYEN  | P2       |
-| 2 | Signature Blends pour Creative | MOYEN  | ELEVE  | P2       |
-| 4 | Derivative-Aware Faithful      | HAUT   | MOYEN  | P2       |
-| 3 | Zone System pour Faithful      | FAIBLE | FAIBLE | P3       |
-| 8 | Mode Contextual Faithful       | MOYEN  | ELEVE  | P3       |
-| 6 | Unified Strength Scale         | HAUT   | ELEVE  | P4 (v9)  |
+| # | Suggestion                      | Impact | Effort | Priorite | Statut     |
+|---|--------------------------------|--------|--------|----------|------------|
+| 1 | AVOID_SECTION pour Creative    | HAUT   | FAIBLE | P1       | ✅ v8.0.14 |
+| 5 | BIOMETRIC_LOCK eleve Creative  | HAUT   | FAIBLE | P1       | ✅ v8.0.14 |
+| 7 | Smart-Rescue ameliore          | MOYEN  | MOYEN  | P2       | ⏳ Pending |
+| 2 | Signature Blends pour Creative | MOYEN  | ELEVE  | P2       | ⏳ Pending |
+| 4 | Derivative-Aware Faithful      | HAUT   | MOYEN  | P2       | ⏳ Pending |
+| 3 | Zone System pour Faithful      | FAIBLE | FAIBLE | P3       | ⏳ Pending |
+| 8 | Mode Contextual Faithful       | MOYEN  | ELEVE  | P3       | ⏳ Pending |
+| 6 | Unified Strength Scale         | HAUT   | ELEVE  | P4 (v9)  | ⏳ Pending |
 
 RECOMMANDATION IMMEDIATE (Sprint actuel):
-- Implementer #1 (AVOID_SECTION pour Creative)
-- Implementer #5 (BIOMETRIC_LOCK eleve pour Creative)
+- ✅ Implementer #1 (AVOID_SECTION pour Creative) - FAIT v8.0.14
+- ✅ Implementer #5 (BIOMETRIC_LOCK eleve pour Creative) - FAIT v8.0.14
 
 RECOMMANDATION COURT TERME (Prochain sprint):
 - Implementer #7 (Smart-Rescue ameliore)

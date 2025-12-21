@@ -934,6 +934,60 @@ git push origin main
 
 **⚠️ INTERDIT:** Demander "Voulez-vous push?" - TOUJOURS push automatiquement après commit.
 
+---
+
+## 📋 MISE À JOUR DES DOCUMENTS DE SUGGESTIONS (v8.0.14+)
+
+**🚨 RÈGLE ABSOLUE:** Après implémentation d'une suggestion issue d'un document de roadmap/suggestions, TOUJOURS mettre à jour ce document pour marquer la suggestion comme complétée.
+
+### Documents concernés
+
+Tout fichier contenant des listes de suggestions à implémenter:
+- `FLUX_COMPLET_FAITHFUL_VS_CREATIVE.txt` (suggestions de fusion/simplification)
+- Tout fichier `*_ROADMAP.md` ou `*_SUGGESTIONS.txt`
+- Tout document avec une matrice de priorité de features
+
+### Procédure Obligatoire
+
+```
+□ 1. IDENTIFIER le document source de la suggestion
+   → Quel fichier contenait la recommandation implémentée?
+
+□ 2. METTRE À JOUR la matrice/liste avec:
+   → Ajouter colonne "Statut" si absente
+   → Marquer ✅ + numéro de version (ex: "✅ v8.0.14")
+   → Mettre ⏳ Pending pour les items non faits
+
+□ 3. METTRE À JOUR les recommandations textuelles:
+   → Préfixer avec ✅ les items complétés
+   → Ajouter "- FAIT vX.Y.Z" à la fin de la ligne
+
+□ 4. INCLURE le document dans le commit
+   → git add [document_suggestions.txt]
+```
+
+### Exemple de Mise à Jour
+
+```
+AVANT:
+| # | Suggestion              | Priorite |
+| 1 | AVOID_SECTION Creative  | P1       |
+
+RECOMMANDATION:
+- Implementer #1 (AVOID_SECTION)
+
+APRÈS:
+| # | Suggestion              | Priorite | Statut     |
+| 1 | AVOID_SECTION Creative  | P1       | ✅ v8.0.14 |
+
+RECOMMANDATION:
+- ✅ Implementer #1 (AVOID_SECTION) - FAIT v8.0.14
+```
+
+**POURQUOI:** Permet de tracker la progression, évite de ré-implémenter des features déjà faites, et donne une vue claire de l'état du projet.
+
+---
+
 ### Exemple de Message de Commit
 
 ```
@@ -1234,5 +1288,5 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-**🔒 VERSION:** v8.0.3 - GREENFIELD + GEMINI INTELLIGENCE INTEGRATION
+**🔒 VERSION:** v8.0.14 - GREENFIELD + GEMINI INTELLIGENCE + SUGGESTION TRACKING
 **📅 Dernière mise à jour:** 2025-12-21
