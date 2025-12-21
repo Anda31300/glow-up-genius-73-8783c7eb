@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.5 - GREENFIELD + SSE Streaming Restored
+**Version**: v8.0.6 - GREENFIELD + Rate Limit Bypass + SSE Fix
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
