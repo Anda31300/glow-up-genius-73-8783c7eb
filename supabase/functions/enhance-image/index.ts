@@ -937,48 +937,15 @@ RESULT MUST: Show the same skin tone as the original image, with improved lighti
                 }
               }
 
-              // 🎯 PRIORITY #2: CHECK FRAMING CONSTRAINTS (must be SECOND, after skin tone)
-              // 🔧 FIX v2.4.1: Use getCompositionRules() for DYNAMIC mode-aware rules instead of static compositionRules
-              let framingConstraintText = '';
-              const currentModeForFraming = enhancementMode || 'balanced';
-              const currentRenderModeForFraming = renderMode === 'creative' ? 'creative' : 'faithful';
+              // 🛡️ v8.0.0: Framing is now handled INTERNALLY by buildFaithfulPrompt and buildCreativeEngine
+              // No external framingConstraintText injection needed
 
               // 🛡️ v6.9.5 FIX: Define ALL Creative Engine dependencies EARLY
-              // These are used by buildCreativeEngine() calls before the later Phase 4 section
               const currentMode = enhancementMode || 'balanced';
               const currentRenderMode = renderMode === 'creative' ? 'creative' : 'faithful';
               // 🛡️ v6.9.5c FIX: framingType must be defined BEFORE buildCreativeEngine calls
               const earlyFramingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
               const framingType = earlyFramingConstraint?.type || undefined;
-
-              if (subCategory) {
-                try {
-                  const framingConstraint = getFramingConstraint(subCategory);
-
-                  if (framingConstraint && framingConstraint.type !== 'none') {
-                    // 🔧 FIX: Get DYNAMIC composition rules based on mode × intensity
-                    const dynamicCompositionRules = getCompositionRules(
-                      framingConstraint,
-                      currentRenderModeForFraming,
-                      currentModeForFraming as 'subtle' | 'balanced' | 'intense'
-                    );
-
-                    console.log(`[Variant ${variantIndex}] 🎯 FRAMING: ${subCategory} (${framingConstraint.type}) - ${currentRenderModeForFraming}/${currentModeForFraming}`);
-
-                    // 🔧 FIX: Only apply strict "FRAMING WINS" for non-pose-related constraints
-                    // In Creative mode, LAW 3 transformations (pose, angle, clothing) take precedence
-                    const isCreativeMode = currentRenderModeForFraming === 'creative';
-
-                    // v7.7.0: Simplified framing - no LAW 3 legacy text
-                    framingConstraintText = `🎯 FRAMING (${framingConstraint.type}): ${dynamicCompositionRules}\n`;
-                    console.log(`[Variant ${variantIndex}] ✅ FRAMING: ${framingConstraint.type} (${currentRenderModeForFraming})`);
-                  } else {
-                    console.log(`[Variant ${variantIndex}] ℹ️ No specific framing constraint for subcategory "${subCategory}"`);
-                  }
-                } catch (err) {
-                  console.warn(`[Variant ${variantIndex}] ⚠️ Failed to apply framing constraint:`, err);
-                }
-              }
 
               // 🛡️ EARLY ZOOM RISK CALCULATION (needed for Blend Guards)
               // Must calculate BEFORE blend creation to apply law hierarchy
@@ -1203,7 +1170,6 @@ Think: Color calibration target, passport photo accuracy.
 
                 // 🛡️ v7.7.0 SAFETY: Ensure all modifiers are strings (prevent "undefined" or "[object Object]" in prompt)
                 const safeSkinTone = skinToneProtectionText || '';
-                const safeFraming = framingConstraintText || '';
                 const safeRendering = renderingInstruction || '';
 
                 // 🚨 v7.7.0 CRITICAL: Validate coherentPrompt is a string (not an object)
@@ -1422,7 +1388,7 @@ ${signatureBlend.technicalDirectives}
 BASE CONTEXT:
 ${basePrompt}
 
-${skinToneProtectionText}${framingConstraintText}`;
+${skinToneProtectionText}`;
                   console.log(`[Variant ${variantIndex}] 🎨 FALLBACK FAITHFUL v7.7.0: PRO RETOUCHING`);
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
@@ -1502,48 +1468,9 @@ ${skinToneProtectionText}${framingConstraintText}`;
 
               // 🎯 PHASE 4: CONTEXTUAL ENRICHMENT (Framing + Derivative)
               // This enriches both Gemini coherentPrompt AND fallback prompts with intelligent context-aware instructions
-              console.log(`[Variant ${variantIndex}] 🎯 PHASE 4: Starting contextual enrichment (framing + derivative)...`);
-              console.log(`[Variant ${variantIndex}] 🔄 Using image context extracted earlier:`, imageContext);
-
-              let contextualEnrichment = '';
-              // 🛡️ v6.9.5: currentMode/currentRenderMode now defined earlier (line ~959) for Creative Engine
-
-              // isPortraitCategory is already defined at function level (line 138-141)
-
-              // 🎯 Extract framing constraint for Phase 4 (framingType already defined at line ~962)
-              const framingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
-              // 🛡️ v6.9.5c: framingType now defined earlier for Creative Engine
-
-              // 1️⃣ FRAMING PROMPT (always apply if subCategory exists with dynamic constraints)
-              if (subCategory && framingConstraint) {
-                if (framingConstraint.type !== 'none') {
-                  // Get dynamic composition rules based on mode
-                  const baseInstruction = getCompositionRules(
-                    framingConstraint,
-                    currentRenderMode,
-                    currentMode as 'subtle' | 'balanced' | 'intense'
-                  );
-
-                  if (baseInstruction) {
-                    // Enrich with category and context
-                    const framingPrompt = generateFramingPrompt({
-                      framingType: framingConstraint.type,
-                      subCategory,
-                      intensityMode: currentMode as 'subtle' | 'balanced' | 'intense',
-                      renderMode: currentRenderMode,
-                      category: category || 'photo',
-                      imageContext,
-                      baseInstruction
-                    });
-
-                    if (framingPrompt) {
-                      // v7.8.2: Direct framing content, no legacy headers
-                      contextualEnrichment += `\n\n${framingPrompt}`;
-                      console.log(`[Variant ${variantIndex}] ✅ FRAMING applied for "${subCategory}"`);
-                    }
-                  }
-                }
-              }
+              // 🛡️ v8.0.0: PHASE 4 DEPRECATED - Framing/Derivatives handled INTERNALLY
+              // buildFaithfulPrompt and buildCreativeEngine encapsulate all contextual logic
+              // See LOI 2: ENCAPSULATION - No external enrichment injection
 
               // ═══════════════════════════════════════════════════════════════════════════
               // 🧹 v7.5.0 GOLDEN MASTER: LEGACY generateContextualDerivativePrompt REMOVED
