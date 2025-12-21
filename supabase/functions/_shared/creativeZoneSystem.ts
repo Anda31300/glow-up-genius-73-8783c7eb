@@ -3188,6 +3188,158 @@ const DERIVATIVE_LIGHTING: Record<DerivativeType, LightingSetup> = {
 - Goal: Natural, authentic, effortless casual lighting`
   },
 
+  wedding: {
+    name: 'Elegant Ceremony Light',
+    keyLight: {
+      position: '45° Front-High (cathedral style)',
+      quality: 'Soft, luminous, ethereal',
+      temperature: 'Warm neutral 4800K'
+    },
+    fillLight: 'Soft wrap-around fill, 3:1 ratio (romantic shadows)',
+    rimLight: 'Backlight through veil/hair for bridal glow',
+    mood: 'Romantic, elegant, timeless. Dreamy wedding atmosphere.',
+    directive: `LIGHTING SETUP: ELEGANT CEREMONY LIGHT
+- Key Light: Soft source at 45° front-high, cathedral window quality
+- Color Temperature: Warm neutral 4800K (natural elegance)
+- Fill Light: Wrap-around fill, 3:1 ratio (soft romantic shadows)
+- Rim Light: Strong backlight for bridal glow, veil illumination
+- Allow soft face shadows for romantic depth
+- Goal: Elegant, timeless, dreamy wedding lighting`
+  },
+
+  fitness: {
+    name: 'Athletic Sculpting',
+    keyLight: {
+      position: 'High-side 60° (muscle definition)',
+      quality: 'Hard-soft mix, controlled shadows',
+      temperature: 'Cool neutral 5800K'
+    },
+    fillLight: 'Minimal fill - let shadows define muscles',
+    rimLight: 'Strong rim lights from both sides (sweat/skin sheen)',
+    mood: 'Powerful, dynamic, athletic. Gym/sports energy.',
+    directive: `LIGHTING SETUP: ATHLETIC SCULPTING
+- Key Light: High-side at 60° for muscle definition, semi-hard
+- Color Temperature: Cool neutral 5800K (energetic, clean)
+- Fill Light: Minimal - shadows define muscle contours
+- Rim Light: Strong dual rim lights for body separation and sweat sheen
+- Allow hard shadows on body for athletic definition
+- Goal: Powerful, dynamic, sculpted athletic lighting`
+  },
+
+  family: {
+    name: 'Warm Hearth Glow',
+    keyLight: {
+      position: 'Large soft source front',
+      quality: 'Very soft, embracing, warm',
+      temperature: 'Warm 4000K (home warmth)'
+    },
+    fillLight: 'Strong soft fill, 1.5:1 ratio (minimal shadows)',
+    rimLight: 'Gentle separation light',
+    mood: 'Warm, loving, intimate. Cozy family feeling.',
+    directive: `LIGHTING SETUP: WARM HEARTH GLOW
+- Key Light: Large soft source, frontal for even coverage
+- Color Temperature: Warm 4000K (cozy home feeling)
+- Fill Light: Strong soft fill, 1.5:1 ratio (flattering for all ages)
+- Rim Light: Gentle edge light for separation
+- Avoid harsh shadows (flattering for children and elderly)
+- Goal: Warm, loving, intimate family portrait lighting`
+  },
+
+  editorial: {
+    name: 'Fashion Dramatic',
+    keyLight: {
+      position: 'Variable creative (butterfly, split, or loop)',
+      quality: 'Controlled, stylized, high contrast',
+      temperature: 'Neutral 5600K (color-accurate)'
+    },
+    fillLight: 'Intentional shadows, 4:1 or higher ratio',
+    rimLight: 'Strong accent lights for drama',
+    mood: 'Bold, artistic, fashion-forward. Magazine-quality drama.',
+    directive: `LIGHTING SETUP: FASHION DRAMATIC
+- Key Light: Creative placement (butterfly/split/loop patterns)
+- Color Temperature: Neutral 5600K for accurate colors
+- Fill Light: Minimal, 4:1+ ratio for dramatic shadows
+- Rim Light: Strong accent/edge lights for high fashion drama
+- Allow bold shadows and contrast
+- Goal: Bold, artistic, editorial magazine lighting`
+  },
+
+  social: {
+    name: 'Influencer Ring Light',
+    keyLight: {
+      position: 'Frontal ring light (catch light circle)',
+      quality: 'Soft, flattering, even',
+      temperature: 'Neutral-warm 5200K'
+    },
+    fillLight: 'Inherent ring light fill (nearly shadowless)',
+    rimLight: 'Optional colored accent for style',
+    mood: 'Fresh, vibrant, social media optimized.',
+    directive: `LIGHTING SETUP: INFLUENCER RING LIGHT
+- Key Light: Frontal ring light for signature catch lights
+- Color Temperature: Neutral-warm 5200K (skin-flattering)
+- Fill Light: Ring light provides inherent flat fill
+- Rim Light: Optional accent light for dimension
+- Minimal shadows (selfie-optimized)
+- Goal: Fresh, vibrant, social media optimized lighting`
+  },
+
+  cyberpunk: {
+    name: 'Neon Noir',
+    keyLight: {
+      position: 'Side or underlighting (unconventional)',
+      quality: 'Hard-edged, dramatic, colored',
+      temperature: 'Mixed: Cyan 8000K + Magenta gels'
+    },
+    fillLight: 'Colored fill (opposite hue to key)',
+    rimLight: 'Strong neon rim lights (pink, cyan, purple)',
+    mood: 'Futuristic, edgy, cyberpunk aesthetic. Blade Runner vibes.',
+    directive: `LIGHTING SETUP: NEON NOIR
+- Key Light: Hard side or underlighting with color gels
+- Color Temperature: Split - Cyan (8000K+) vs Magenta/Pink gels
+- Fill Light: Complementary colored fill (color contrast)
+- Rim Light: Strong neon rim lights (pink, cyan, purple tones)
+- Strong color contrast and hard shadows allowed
+- Goal: Futuristic, edgy, cyberpunk neon noir lighting`
+  },
+
+  supercars: {
+    name: 'Automotive Showroom',
+    keyLight: {
+      position: 'Large overhead softbox (car reflection control)',
+      quality: 'Soft, controlled, gradient',
+      temperature: 'Neutral-cool 5800K (metal clarity)'
+    },
+    fillLight: 'Gradient fill panels (automotive style)',
+    rimLight: 'Edge lights for body line definition',
+    mood: 'Luxurious, powerful, prestigious. Showroom perfection.',
+    directive: `LIGHTING SETUP: AUTOMOTIVE SHOWROOM
+- Key Light: Large overhead soft source for car body reflections
+- Color Temperature: Neutral-cool 5800K (metal and paint clarity)
+- Fill Light: Gradient panels (automotive photography style)
+- Rim Light: Edge lights defining car body lines
+- Allow dramatic reflections on car surfaces
+- Goal: Luxurious, prestigious automotive showroom lighting`
+  },
+
+  party: {
+    name: 'Club Atmosphere',
+    keyLight: {
+      position: 'Dynamic multi-source (club style)',
+      quality: 'Mixed hard/soft, colorful',
+      temperature: 'Variable: Warm base + colored accents'
+    },
+    fillLight: 'Ambient club lighting bounce',
+    rimLight: 'Colored spotlights and lasers',
+    mood: 'Fun, energetic, celebratory. Nightlife vibes.',
+    directive: `LIGHTING SETUP: CLUB ATMOSPHERE
+- Key Light: Dynamic multi-source simulating club lighting
+- Color Temperature: Warm base (tungsten) with colored gel accents
+- Fill Light: Ambient bounce from club environment
+- Rim Light: Colored spots, lasers, or party lights
+- Allow color mixing and dynamic lighting effects
+- Goal: Fun, energetic, celebratory party atmosphere lighting`
+  },
+
   default: {
     name: 'Balanced Softbox 45°',
     keyLight: {
