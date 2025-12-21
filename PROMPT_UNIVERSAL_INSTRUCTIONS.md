@@ -282,6 +282,26 @@
    Ne pas mélanger les deux styles dans le même fichier.
 ```
 
+### Erreur #7: SkinTone Injecté pour Non-Humains (v9.0.3)
+```
+❌ MAUVAIS: skinToneBucket calculé AVANT détection de catégorie
+   const skinToneBucket = normalizeSkinToneBucket(skinTone);  // Pour TOUTES catégories
+   const colorPalette = getDerivativeColorPalette(..., skinToneBucket, ...);
+
+   RÉSULTAT: E005 Safety Filter - L'IA refuse les animaux avec instructions "skin tone"
+
+✅ CORRECT: skinToneBucket calculé APRÈS détection de catégorie
+   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion']
+     .some(h => catLower.includes(h));
+   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
+
+⚠️ RÈGLE SKIN_TONE_ROUTING:
+   - skinTone/skinToneBucket = 'neutral' pour Food/Product/Pet/Animal
+   - Jamais d'instructions "preserve skin tone" pour non-humains
+   - Appliquer dans: buildCreativeMotorSubtle, Balanced, Intense
+   - Appliquer dans: generateTechnicalFocusPrompt (safeSkinTone)
+```
+
 ---
 
 ## ⛔⛔⛔ DOUBLE CONFIRMATION OBLIGATOIRE - CREATIVE & FAITHFUL ⛔⛔⛔
@@ -1387,5 +1407,5 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-**🔒 VERSION:** v9.0.0 - SEMANTIC ENRICHMENT + DERIVATIVE EXCELLENCE STANDARD
+**🔒 VERSION:** v9.0.3 - SAFETY FILTER FIX (Human Anatomy Leak)
 **📅 Dernière mise à jour:** 2025-12-21

@@ -1573,6 +1573,12 @@ Professional catering portfolio quality, event service excellence.`;
 export function generateTechnicalFocusPrompt(params: TechnicalFocusParams): string {
   const { focus, derivative, imageContext, category, skinTone } = params;
 
+  // v9.0.3 FIX: skinTone protection ONLY for human categories (prevents E005 safety filter)
+  const catLower = (category || '').toLowerCase();
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
+  const safeSkinTone = isHumanCategory ? skinTone : undefined;
+
   // 🔧 BACKGROUND FOCUS - Coordinate with derivative and context
   // v7.7.0: Now uses getDerivativeAtmosphere() for rich semantic descriptions
   if (focus === 'background') {
@@ -1581,12 +1587,12 @@ export function generateTechnicalFocusPrompt(params: TechnicalFocusParams): stri
       const atmosphere = getDerivativeAtmosphere(derivative);
       const richPrompt = `${atmosphere.backgrounds}. Mood: ${atmosphere.mood}. Lighting: ${atmosphere.lighting}`;
 
-      const skinProtection = skinTone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${skinTone} skin tone and lighting` : '';
+      const skinProtection = safeSkinTone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${safeSkinTone} skin tone and lighting` : '';
 
       return `Transform background into: ${richPrompt}. Create depth separation${skinProtection}`;
     } else {
       // No derivative - general background enhancement
-      const skinProtection = skinTone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${skinTone} skin tone and lighting` : '';
+      const skinProtection = safeSkinTone ? `, CRITICAL: Transform background ONLY, preserve subject's natural ${safeSkinTone} skin tone and lighting` : '';
       return `Enhance background environment quality, create depth separation, improve visual appeal${skinProtection}`;
     }
   }
@@ -1599,18 +1605,18 @@ export function generateTechnicalFocusPrompt(params: TechnicalFocusParams): stri
       const atmosphere = getDerivativeAtmosphere(derivative);
       const richPrompt = `${atmosphere.backgrounds}. Mood: ${atmosphere.mood}. Lighting: ${atmosphere.lighting}`;
 
-      const skinProtection = skinTone ? `, PRESERVE subject's ${skinTone} skin tone during environment transformation` : '';
+      const skinProtection = safeSkinTone ? `, PRESERVE subject's ${safeSkinTone} skin tone during environment transformation` : '';
 
       return `Transform the entire environment into: ${richPrompt}. Create contextual setting${skinProtection}`;
     } else {
-      const skinProtection = skinTone ? `, PRESERVE subject's natural skin tone` : '';
+      const skinProtection = safeSkinTone ? `, PRESERVE subject's natural skin tone` : '';
       return `Enhance overall environment atmosphere, improve ambient quality${skinProtection}`;
     }
   }
 
   // 🔧 LIGHTING FOCUS
   if (focus === 'lighting') {
-    const skinProtection = skinTone ? `, PRESERVE ${skinTone} skin tone (brighten environment, NOT skin complexion)` : '';
+    const skinProtection = safeSkinTone ? `, PRESERVE ${safeSkinTone} skin tone (brighten environment, NOT skin complexion)` : '';
     return `Enhance lighting quality by BRIGHTENING the scene naturally (increase exposure/luminosity), balance shadows (LIFT shadows to recover details, do NOT crush/darken them), optimize exposure for natural radiance${skinProtection}`;
   }
 
@@ -1621,13 +1627,13 @@ export function generateTechnicalFocusPrompt(params: TechnicalFocusParams): stri
 
   // 🔧 COLOR GRADING FOCUS
   if (focus === 'color_grading') {
-    const skinProtection = skinTone ? `, PRESERVE authentic ${skinTone} skin tone (do NOT apply cinematic dark LUTs or color shifts that alter complexion)` : '';
+    const skinProtection = safeSkinTone ? `, PRESERVE authentic ${safeSkinTone} skin tone (do NOT apply cinematic dark LUTs or color shifts that alter complexion)` : '';
     return `Optimize color balance and enhance color vibrancy with NATURAL professional color correction${skinProtection}, avoid heavy color grading that darkens the image`;
   }
 
   // 🔧 CONTRAST FOCUS
   if (focus === 'contrast') {
-    const skinProtection = skinTone ? ` (which includes ${skinTone} skin)` : '';
+    const skinProtection = safeSkinTone ? ` (which includes ${safeSkinTone} skin)` : '';
     return `Improve contrast for visual clarity and separation (enhance distinction between elements) WITHOUT over-darkening mid-tones${skinProtection}, preserve luminosity in mid-tones, avoid black crush in shadows`;
   }
 
@@ -1636,9 +1642,10 @@ export function generateTechnicalFocusPrompt(params: TechnicalFocusParams): stri
     return 'Increase image sharpness and definition, enhance edge clarity, improve overall crispness WITHOUT introducing halos or artifacts';
   }
 
-  // 🔧 SKIN SMOOTHING FOCUS
+  // 🔧 SKIN SMOOTHING FOCUS - v9.0.3: Only applies to human categories
   if (focus === 'skin_smoothing') {
-    const skinProtection = skinTone ? `, MAINTAIN ${skinTone} skin tone authenticity` : '';
+    // Skin smoothing is inherently for human categories only
+    const skinProtection = safeSkinTone ? `, MAINTAIN ${safeSkinTone} skin tone authenticity` : '';
     return `Natural skin refinement, preserve texture while smoothing imperfections${skinProtection}`;
   }
 

@@ -1,9 +1,66 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.19 - SCENE_LOCK ANTI-HALLUCINATION
+**Version**: v9.0.3 - SAFETY FILTER FIX (Human Anatomy Leak)
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🛡️ v9.0.3 - SAFETY FILTER FIX (Human Anatomy Leak to Animals)
+
+### Problème Résolu
+L'IA refusait de générer des images d'animaux avec erreur E005 (Safety Filter).
+**CAUSE**: Les moteurs Creative (Subtle, Balanced, Intense) injectaient des instructions d'anatomie humaine (shoulders, legs, skin tone) même pour les catégories ANIMAL.
+
+L'IA interprétait cela comme une demande de hybride Humain-Animal et déclenchait le filtre de sécurité.
+
+### Solution Implémentée
+
+#### 1. SkinTone Category Protection
+Dans `promptGenerator.ts`, le calcul de `skinToneBucket` a été déplacé **APRÈS** la détection de catégorie, et n'est appliqué qu'aux humains:
+
+```typescript
+// v9.0.3 FIX: Category detection BEFORE skinTone to prevent human leak to animals
+const catLower = (category || '').toLowerCase();
+const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+  .some(h => catLower.includes(h));
+
+// Color palette - v9.0.3 FIX: skinTone ONLY for human categories (prevents E005 safety filter)
+const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
+```
+
+**Appliqué à:**
+- `buildCreativeMotorSubtle()` (line ~782)
+- `buildCreativeMotorBalanced()` (line ~906)
+- `buildCreativeMotorIntense()` (line ~1042)
+
+#### 2. TechnicalFocus Protection
+Dans `contextualDerivatives.ts`, la fonction `generateTechnicalFocusPrompt()` utilise maintenant `safeSkinTone`:
+
+```typescript
+// v9.0.3 FIX: skinTone protection ONLY for human categories
+const safeSkinTone = isHumanCategory ? skinTone : undefined;
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/promptGenerator.ts` | skinToneBucket conditionnel dans 3 moteurs |
+| `_shared/contextualDerivatives.ts` | safeSkinTone dans generateTechnicalFocusPrompt |
+
+### Règle Ajoutée
+**⚠️ SKIN_TONE_ROUTING (v9.0.3)**:
+- `skinTone` et `skinToneBucket` ne doivent JAMAIS être passés aux palettes couleurs pour catégories non-humaines
+- Utiliser `'neutral'` comme fallback pour Food/Product/Pet/Animal
+- Cette protection prévient le trigger E005 Safety Filter
+
+### Vérification
+Pour vérifier qu'aucun leak n'existe:
+```bash
+grep -n "skinToneBucket = normalize" _shared/promptGenerator.ts
+# Doit montrer le pattern: isHumanCategory ? normalize... : 'neutral'
+```
 
 ---
 

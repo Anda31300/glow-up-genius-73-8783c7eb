@@ -778,17 +778,17 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   // Zones in ENHANCE mode - v8.0.17: Added category+variantIndex for proper atmosphere routing
   const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks, category, variantIndex);
 
-  // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
-  const skinToneBucket = normalizeSkinToneBucket(skinTone);
-  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
-  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
-  const colorDirective = colorDirectiveObj.directive;
-
-  // v8.0.20: Category detection for human vs animal routing
+  // v9.0.3 FIX: Category detection BEFORE skinTone to prevent human leak to animals
   const catLower = (category || '').toLowerCase();
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+
+  // Color palette - v9.0.3 FIX: skinTone ONLY for human categories (prevents E005 safety filter)
+  const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
 
   // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Glow Up"
@@ -902,17 +902,17 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   // Zones in TRANSFORM mode - v8.0.17: Added category+variantIndex for proper atmosphere routing
   const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks, category, variantIndex);
 
-  // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
-  const skinToneBucket = normalizeSkinToneBucket(skinTone);
-  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
-  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
-  const colorDirective = colorDirectiveObj.directive;
-
-  // v8.0.20: Category detection for human vs animal routing
+  // v9.0.3 FIX: Category detection BEFORE skinTone to prevent human leak to animals
   const catLower = (category || '').toLowerCase();
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+
+  // Color palette - v9.0.3 FIX: skinTone ONLY for human categories (prevents E005 safety filter)
+  const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
 
   // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Editorial"
@@ -1038,19 +1038,19 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   // Zones in REPLACE mode (full creative freedom) - v8.0.17: Added category+variantIndex
   const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks, category, variantIndex);
 
-  // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
-  const skinToneBucket = normalizeSkinToneBucket(skinTone);
-  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
-  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
-  const colorDirective = colorDirectiveObj.directive;
-
-  // Detect if this is a human category for appropriate directives
+  // v9.0.3 FIX: Category detection BEFORE skinTone to prevent human leak to animals
   const catLower = category.toLowerCase();
-  const isHumanCategory = ['selfie/portrait', 'portrait', 'couple/group', 'group', 'professional headshot']
+  const isHumanCategory = ['selfie/portrait', 'portrait', 'couple/group', 'group', 'professional headshot', 'fashion', 'beauty']
     .some(h => catLower.includes(h.toLowerCase()));
 
   // v9.0.2 SÉGRÉGATION DES ESPÈCES: Animals are NOT objects!
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+
+  // Color palette - v9.0.3 FIX: skinTone ONLY for human categories (prevents E005 safety filter)
+  const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
 
   // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Director"

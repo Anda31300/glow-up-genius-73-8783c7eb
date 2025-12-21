@@ -1,11 +1,36 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v8.0.21
+                    GLOW UP GENIUS - FLUX COMPLET v9.0.3
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-21
 Auteur: Claude Code Analysis
-Version: v8.0.21 (Toxic Words Leak Fix)
+Version: v9.0.3 (Safety Filter Fix - Human Anatomy Leak)
+
+================================================================================
+                          CHANGELOG v9.0.3
+================================================================================
+
+[v9.0.3] SAFETY FILTER FIX - Human Anatomy Leak to Animals
+----------------------------------------------------------
+PROBLEME: L'IA refusait de generer des images d'animaux (E005 Safety Filter).
+CAUSE: Les 3 moteurs Creative injectaient skinTone aux palettes couleurs pour
+       TOUTES les categories, y compris les animaux. L'IA interpretait cela
+       comme une demande d'hybride humain-animal.
+
+SOLUTION:
+  - skinToneBucket calcule APRES detection de categorie (pas avant)
+  - skinToneBucket = 'neutral' pour non-humains (Food/Product/Pet/Animal)
+  - contextualDerivatives.ts: safeSkinTone = undefined pour non-humains
+
+FICHIERS MODIFIES:
+  - _shared/promptGenerator.ts (3 moteurs: Subtle, Balanced, Intense)
+  - _shared/contextualDerivatives.ts (generateTechnicalFocusPrompt)
+
+REGLE AJOUTEE:
+  ⚠️ SKIN_TONE_ROUTING: skinTone ne doit JAMAIS etre injecte si:
+     - category includes 'pet' ou 'animal'
+     - category includes 'food' ou 'product'
 
 ================================================================================
                               TABLE DES MATIERES
