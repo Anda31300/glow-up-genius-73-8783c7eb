@@ -201,10 +201,17 @@ serve(async (req) => {
             .single();
 
           if (profile) {
-            const subscriptionStatus = (profile.subscription_status || 'freemium').toLowerCase();
-            const isExempt = profile.is_premium === true || subscriptionStatus !== 'freemium';
+            const subscriptionStatus = (profile.subscription_status || 'freemium').toLowerCase().trim();
+
+            // 🎨 v8.0.10: Explicit list of PAID subscriptions (no watermark)
+            const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'premium', 'enterprise'];
+            const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
+
+            // Exempt if: is_premium flag OR has a paid subscription
+            const isExempt = profile.is_premium === true || isPaidSubscription;
             shouldApplyWatermark = !isExempt;
-            console.log(`[Watermark] 📊 User status: ${subscriptionStatus}, watermark: ${shouldApplyWatermark}`);
+
+            console.log(`[Watermark] 📊 User subscription: "${subscriptionStatus}", isPaid: ${isPaidSubscription}, watermark: ${shouldApplyWatermark}`);
           }
         }
       } catch (err) {
