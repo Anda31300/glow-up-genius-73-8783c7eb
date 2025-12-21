@@ -204,7 +204,8 @@ serve(async (req) => {
             const subscriptionStatus = (profile.subscription_status || 'freemium').toLowerCase().trim();
 
             // 🎨 v8.0.10: Explicit list of PAID subscriptions (no watermark)
-            const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'premium', 'enterprise'];
+            // DB ENUM: 'freemium', 'basic', 'standard', 'pro', 'ultra', 'inactive'
+            const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'ultra', 'premium', 'enterprise'];
             const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
 
             // Exempt if: is_premium flag OR has a paid subscription
