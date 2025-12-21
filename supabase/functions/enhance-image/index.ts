@@ -28,7 +28,7 @@ import {
   // 📊 Legacy (still used for fallback)
   generateContextualPrompt
 } from "../_shared/promptGenerator.ts";
-import { getModeIntensityConfig, modulateStrengthByQuality, ANTI_MOIRE_GUARD, STEAM_ENGINE_FOOD } from "../_shared/universalMatrix.ts";
+import { getModeIntensityConfig, modulateStrengthByQuality } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
 // 🧠 v8.0: Only extractImageContext kept (for Gemini Vision context extraction)
@@ -1169,9 +1169,11 @@ Think: Color calibration target, passport photo accuracy.
                 console.log(`[Variant ${variantIndex}] 📋 coherentPrompt length: ${currentStrategy.coherentPrompt.length} characters`);
                 console.log(`[Variant ${variantIndex}] 🔍 coherentPrompt preview:`, currentStrategy.coherentPrompt.substring(0, 150) + '...');
 
-                // 🛡️ v7.7.0 SAFETY: Ensure all modifiers are strings (prevent "undefined" or "[object Object]" in prompt)
-                const safeSkinTone = skinToneProtectionText || '';
-                const safeRendering = renderingInstruction || '';
+                // ═══════════════════════════════════════════════════════════════════
+                // 🧠 v8.0 GREENFIELD: Extract recipe-specific Gemini instructions
+                // ═══════════════════════════════════════════════════════════════════
+                const recipeInstructions = currentStrategy.description || currentStrategy.rationale || '';
+                console.log(`[Variant ${variantIndex}] 🧠 v8.0 recipeInstructions: ${recipeInstructions.length} chars`);
 
                 // 🚨 v7.7.0 CRITICAL: Validate coherentPrompt is a string (not an object)
                 let safeCoherentPrompt = '';
@@ -1253,20 +1255,21 @@ Think: Color calibration target, passport photo accuracy.
                     coherentPrompt: safeCoherentPrompt,
                     intensity: currentMode as 'subtle' | 'balanced' | 'intense',
                     skinTone: analysisData?.detected_skin_tone,
-                    category: category || 'Selfie/Portrait'
+                    category: category || 'Selfie/Portrait',
+                    recipeContext: recipeInstructions  // v8.0 GREENFIELD: Gemini recipe instructions
                   });
 
                   console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL v8.0: ${variantPrompt.length} chars`);
 
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🎨 MODE 2: CREATIVE (TRANSFORMATION & STYLE) - v7.10.0 SINGLE PATH
+                  // 🎨 MODE 2: CREATIVE (TRANSFORMATION & STYLE) - v8.0 GREENFIELD
                   // ═══════════════════════════════════════════════════════════════════
                   // EXCLUSIF: Aucun contenu de FAITHFUL ne doit polluer ce chemin
-                  // - NO signatureBlend, NO safeCoherentPrompt, NO contextualEnrichment
-                  // - TOUT vient de creativeEngine.fullDirective
+                  // v8.0: coherentPrompt + recipeContext INTÉGRÉS dans buildCreativeEngine
+                  // TOUT vient de creativeEngine.fullDirective (SINGLE SOURCE OF TRUTH)
                   // ═══════════════════════════════════════════════════════════════════
-                  console.log(`[Variant ${variantIndex}] 🎨 Building CREATIVE Engine v7.10.0 (SINGLE PATH)...`);
+                  console.log(`[Variant ${variantIndex}] 🎨 Building CREATIVE Engine v8.0 GREENFIELD...`);
 
                   const derivative = derivatives?.[0] || '';
 
@@ -1278,53 +1281,22 @@ Think: Color calibration target, passport photo accuracy.
                     derivative,
                     framingType,
                     lightingConditions: analysisData?.lighting_conditions,
-                    skinTone: analysisData?.detected_skin_tone
+                    skinTone: analysisData?.detected_skin_tone,
+                    recipeContext: recipeInstructions,  // v8.0 GREENFIELD: Gemini recipe instructions
+                    coherentPrompt: safeCoherentPrompt  // v8.0 GREENFIELD: Gemini global context
                   });
 
-                  // 🛤️ v7.10.0 THE SINGLE PATH - Assignation unique, FIN.
+                  // 🛤️ v8.0 THE SINGLE PATH - Assignation unique, FIN.
                   variantPrompt = creativeEngine.fullDirective;
 
-                  console.log(`[Variant ${variantIndex}] 🛤️ CREATIVE SINGLE PATH: ${variantPrompt.length} chars`);
+                  console.log(`[Variant ${variantIndex}] 🛤️ CREATIVE v8.0 GREENFIELD: ${variantPrompt.length} chars`);
                 }
 
                 // ═══════════════════════════════════════════════════════════════════════════
-                // 👔 v7.2.0 ANTI-MOIRE GUARD - Fashion/Outfit in Faithful Mode
+                // v8.1: ANTI_MOIRE_GUARD et STEAM_ENGINE_FOOD sont maintenant intégrés
+                // directement dans buildFaithfulPrompt() et buildCreativeEngine()
+                // pour respecter la LOI UNICITÉ (assignation unique).
                 // ═══════════════════════════════════════════════════════════════════════════
-                const isFashionCategory =
-                  category.toLowerCase().includes('fashion') ||
-                  category.toLowerCase().includes('mode') ||
-                  category.toLowerCase().includes('outfit') ||
-                  category.toLowerCase().includes('tenue') ||
-                  category.toLowerCase().includes('lookbook') ||
-                  derivatives?.some((d: string) =>
-                    d.toLowerCase().includes('outfit') ||
-                    d.toLowerCase().includes('tenue') ||
-                    d.toLowerCase().includes('fashion')
-                  );
-
-                if (isFaithfulMode && isFashionCategory) {
-                  variantPrompt = `${ANTI_MOIRE_GUARD}\n${variantPrompt}`;
-                  console.log(`[Variant ${variantIndex}] 👔 ANTI-MOIRE GUARD v7.2.0: Injected for Fashion/Outfit in Faithful mode`);
-                  console.log(`[Variant ${variantIndex}] 👔 Effect: Fabric pattern preservation, reduced sharpening on suits/shirts`);
-                }
-
-                // ═══════════════════════════════════════════════════════════════════════════
-                // 🍲 v7.2.0 STEAM ENGINE - Hot Food in Creative Mode
-                // ═══════════════════════════════════════════════════════════════════════════
-                const isFoodCategory =
-                  category.toLowerCase().includes('food') ||
-                  category.toLowerCase().includes('nourriture') ||
-                  category.toLowerCase().includes('plat') ||
-                  category.toLowerCase().includes('cuisine') ||
-                  category.toLowerCase().includes('beverage') ||
-                  category.toLowerCase().includes('boisson');
-
-                // Only add steam for Creative mode (Faithful should preserve exact state)
-                if (!isFaithfulMode && isFoodCategory) {
-                  variantPrompt = `${STEAM_ENGINE_FOOD}\n${variantPrompt}`;
-                  console.log(`[Variant ${variantIndex}] 🍲 STEAM ENGINE v7.2.0: Injected for Food category in Creative mode`);
-                  console.log(`[Variant ${variantIndex}] 🍲 Effect: Appetizing steam/atmosphere for hot dishes`);
-                }
 
               } else {
                 // Fallback: Generate prompt using parameters or generic approach
@@ -1417,40 +1389,9 @@ ${skinToneProtectionText}`;
                 }
 
                 // ═══════════════════════════════════════════════════════════════════════════
-                // 👔 v7.2.0 ANTI-MOIRE GUARD (FALLBACK PATH) - Fashion/Outfit in Faithful Mode
+                // v8.1: ANTI_MOIRE_GUARD et STEAM_ENGINE_FOOD sont intégrés dans
+                // buildFaithfulPrompt() et buildCreativeEngine() (LOI UNICITÉ)
                 // ═══════════════════════════════════════════════════════════════════════════
-                const isFashionCategoryFallback =
-                  category.toLowerCase().includes('fashion') ||
-                  category.toLowerCase().includes('mode') ||
-                  category.toLowerCase().includes('outfit') ||
-                  category.toLowerCase().includes('tenue') ||
-                  category.toLowerCase().includes('lookbook') ||
-                  derivatives?.some((d: string) =>
-                    d.toLowerCase().includes('outfit') ||
-                    d.toLowerCase().includes('tenue') ||
-                    d.toLowerCase().includes('fashion')
-                  );
-
-                if (isFaithfulMode && isFashionCategoryFallback) {
-                  variantPrompt = `${ANTI_MOIRE_GUARD}\n${variantPrompt}`;
-                  console.log(`[Variant ${variantIndex}] 👔 ANTI-MOIRE GUARD v7.2.0 (FALLBACK): Injected for Fashion/Outfit`);
-                }
-
-                // ═══════════════════════════════════════════════════════════════════════════
-                // 🍲 v7.2.0 STEAM ENGINE (FALLBACK PATH) - Hot Food in Creative Mode
-                // ═══════════════════════════════════════════════════════════════════════════
-                const isFoodCategoryFallback =
-                  category.toLowerCase().includes('food') ||
-                  category.toLowerCase().includes('nourriture') ||
-                  category.toLowerCase().includes('plat') ||
-                  category.toLowerCase().includes('cuisine') ||
-                  category.toLowerCase().includes('beverage') ||
-                  category.toLowerCase().includes('boisson');
-
-                if (!isFaithfulMode && isFoodCategoryFallback) {
-                  variantPrompt = `${STEAM_ENGINE_FOOD}\n${variantPrompt}`;
-                  console.log(`[Variant ${variantIndex}] 🍲 STEAM ENGINE v7.2.0 (FALLBACK): Injected for Food category`);
-                }
 
                 // ═══════════════════════════════════════════════════════════════════
                 // 🎯 v7.12.0: SINGLE SOURCE OF TRUTH - NO += IN FALLBACK EITHER

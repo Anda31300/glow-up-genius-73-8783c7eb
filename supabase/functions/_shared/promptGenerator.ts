@@ -20,7 +20,7 @@
 import { getIntensityParameters, getIntensityMode } from './intensityMatrix.ts';
 import { translateToConversational, type TranslationContext } from './conversationalTranslator.ts';
 import { getOrganicVocabulary, getAnimalVocabulary, ORGANIC_VOCABULARY } from './organicVocabulary.ts';
-import { getModeIntensityConfig, getPhysicsBoosters } from './universalMatrix.ts';
+import { getModeIntensityConfig, getPhysicsBoosters, ANTI_MOIRE_GUARD, STEAM_ENGINE_FOOD } from './universalMatrix.ts';
 // 🎨 CREATIVE ENGINE v1.0 - Phase 3 & 4 imports
 import {
   getCreativeZoneDirective,
@@ -1072,6 +1072,8 @@ export interface CreativeEngineParams {
   framingType?: string;
   lightingConditions?: GeminiLightingCondition;
   skinTone?: string;
+  recipeContext?: string;   // v8.0 GREENFIELD: Gemini recipe-specific instruction
+  coherentPrompt?: string;  // v8.0 GREENFIELD: Gemini global analysis context
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -1091,6 +1093,7 @@ export interface FaithfulEngineParams {
   intensity: 'subtle' | 'balanced' | 'intense';
   skinTone?: string;
   category: string;
+  recipeContext?: string;  // v8.0 GREENFIELD: Gemini recipe-specific instruction
 }
 
 /**
@@ -1111,7 +1114,7 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category } = params;
+  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, recipeContext } = params;
 
   console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v8.0 for Variant ${variantIndex} (${intensity})`);
 
@@ -1239,14 +1242,48 @@ ${safeContext}
 `.trim() : '';
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 6b. GEMINI RECIPE v8.0 - Recipe-Specific Instructions
+  // ═══════════════════════════════════════════════════════════════════════════
+  let safeRecipeContext = '';
+  if (recipeContext) {
+    if (typeof recipeContext === 'string' && recipeContext.trim().length > 0) {
+      safeRecipeContext = recipeContext.trim();
+    }
+  }
+
+  const GEMINI_RECIPE = safeRecipeContext ? `
+🎯 GEMINI RECIPE (Variant-Specific Instruction):
+${safeRecipeContext}
+`.trim() : '';
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6c. ANTI-MOIRE GUARD v8.1 - Fashion/Outfit Protection (INTERNAL)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Previously injected externally in index.ts - now integrated here for LOI UNICITÉ
+  const isFashionCategory =
+    category.toLowerCase().includes('fashion') ||
+    category.toLowerCase().includes('mode') ||
+    category.toLowerCase().includes('outfit') ||
+    category.toLowerCase().includes('tenue') ||
+    category.toLowerCase().includes('lookbook');
+
+  const MOIRE_GUARD = isFashionCategory ? ANTI_MOIRE_GUARD : '';
+
+  if (isFashionCategory) {
+    console.log(`[FaithfulEngine] 👔 ANTI-MOIRE GUARD v8.1: Integrated for Fashion/Outfit`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 7. FINAL ASSEMBLY - Single concatenation, no +=
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
+    MOIRE_GUARD,
     BIOMETRIC_LOCK,
     CLOTHING_LOCK,
     SKIN_PROTECTION,
     LIGHTING_DIRECTIVE,
     ZONE_SYSTEM,
+    GEMINI_RECIPE,  // v8.0: Variant-specific Gemini instructions
     CONTEXT
   ].filter(s => s.length > 0);
 
@@ -1284,7 +1321,7 @@ ${safeContext}
  * @returns CreativeEngineOutput with individual directives and combined fullDirective
  */
 export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngineOutput {
-  const { intensity, derivative, category, variantIndex } = params;
+  const { intensity, derivative, category, variantIndex, recipeContext, coherentPrompt } = params;
 
   console.log(`[CreativeEngine] 🚀 Building Motor for: ${intensity.toUpperCase()} / ${derivative || 'default'}`);
 
@@ -1347,6 +1384,49 @@ ${motor.colorDirective}`.trim();
       console.warn(`[CreativeEngine] ⚠️ Unknown intensity "${intensity}", using SUBTLE fallback`);
     }
     console.log(`[CreativeEngine] ✨ SUBTLE PATH: "THE GLOW UP" (${motor.motorName})`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🍲 v8.1 STEAM ENGINE - Food Atmosphere (INTERNAL)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Previously injected externally in index.ts - now integrated here for LOI UNICITÉ
+  const isFoodCategory =
+    category.toLowerCase().includes('food') ||
+    category.toLowerCase().includes('nourriture') ||
+    category.toLowerCase().includes('plat') ||
+    category.toLowerCase().includes('cuisine') ||
+    category.toLowerCase().includes('beverage') ||
+    category.toLowerCase().includes('boisson');
+
+  if (isFoodCategory) {
+    fullDirective = `${STEAM_ENGINE_FOOD}\n\n${fullDirective}`;
+    console.log(`[CreativeEngine] 🍲 STEAM ENGINE v8.1: Integrated for Food category`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧠 v8.0 GREENFIELD: GEMINI INTELLIGENCE INTEGRATION
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Inject Gemini's recipe-specific instructions and global context
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // GEMINI GUIDANCE: Recipe-specific instructions
+  if (recipeContext && typeof recipeContext === 'string' && recipeContext.trim().length > 0) {
+    const GEMINI_GUIDANCE = `
+🎯 GEMINI GUIDANCE (Variant-Specific Instruction):
+${recipeContext.trim()}
+`.trim();
+    fullDirective = `${fullDirective}\n\n${GEMINI_GUIDANCE}`;
+    console.log(`[CreativeEngine] 🎯 GEMINI GUIDANCE v8.0: ${recipeContext.length} chars integrated`);
+  }
+
+  // CONTEXT: Global Gemini analysis
+  if (coherentPrompt && typeof coherentPrompt === 'string' && coherentPrompt.trim().length > 0) {
+    const CONTEXT = `
+📸 CONTEXT (Gemini Analysis):
+${coherentPrompt.trim()}
+`.trim();
+    fullDirective = `${fullDirective}\n\n${CONTEXT}`;
+    console.log(`[CreativeEngine] 📸 CONTEXT v8.0: ${coherentPrompt.length} chars integrated`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -2440,799 +2520,31 @@ function buildGlobalQualityPhysics(intensityMode: string): string {
 • Signal: Denoise, preserve grain, no artifacts`;
 }
 
-// ========================================
-// 🆕 v5.0 - CATEGORY-SPECIFIC PHYSICS ENGINES
-// ========================================
-
-/**
- * 🧬 BUILD HUMAN PHYSICS (Portrait, Mode, Groupe)
- * Focus: Biology, Dermatology, Melanin Protection
- *
- * ENRICHES existing behavioral labels (Studio Sublimation, etc.) with scientific vocabulary
- */
-export function buildHumanPhysics(params: PhysicsParams): string {
-  let p = "🧬 SKIN PHYSICS:\n";
-
-  // Melanin guard (compact)
-  p += "• Melanin: EXACT. Undertone: PRESERVE. Moles/freckles: KEEP.\n";
-
-  // Gender-specific (compact)
-  if (params.gender === 'MALE') {
-    p += "• Male: Visible pores, stubble hints, coarser texture.\n";
-  } else if (params.gender === 'FEMALE') {
-    p += "• Female: SSS, fine pores, peach fuzz, preserve makeup.\n";
-  }
-
-  // Framing-specific (compact)
-  const framing = (params.framing || '').toUpperCase();
-  if (framing === 'CLOSEUP' || framing === 'EXTREME_CLOSEUP') {
-    p += "• Close-up: T-zone pores, eyelid veins, lip texture, lash strands.\n";
-  }
-
-  // Mode × Intensity (compact)
-  const { renderMode: m, intensity: i } = params;
-  if (m === 'faithful') {
-    p += i === 'subtle' ? "• Subtle: Denoise, WB correct, preserve texture.\n" :
-         i === 'balanced' ? "• Balanced: HDR, micro-contrast, 3-point light.\n" :
-         "• Intense: Freq separation, deconvolution, eye sharpness.\n";
-  } else {
-    p += i === 'subtle' ? "• Subtle: Gentle glow, hair shine, same pose.\n" :
-         i === 'balanced' ? "• Balanced: SSS, hair strands, material upgrade.\n" :
-         "• Intense: Full radiance, dramatic light, pose adjust.\n";
-  }
-
-  // Technical corrections (compact)
-  const d = params.technicalDiagnosis;
-  if (d) {
-    if (d.exposure && d.exposure !== 'OK') p += `• Exposure: ${d.exposure}\n`;
-    if (d.whiteBalance && d.whiteBalance !== 'neutral') p += `• WB: ${d.whiteBalance}\n`;
-    if (d.noiseLevel === 'high') p += "• Denoise: ON\n";
-    if (d.sharpness === 'soft') p += "• Sharpen: ON\n";
-  }
-
-  return p;
-}
-
-/**
- * 🐾 BUILD ANIMAL PHYSICS (Pets, Wildlife)
- * Focus: Zoology, Fur/Feather/Scale Physics, Species Fidelity
- *
- * STRICT SPECIES FIDELITY - No anthropomorphism allowed
- */
-export function buildAnimalPhysics(params: PhysicsParams): string {
-  let bioPrompt = "";
-
-  // Get zoological vocabulary
-  const animalVocab = getAnimalVocabulary(params.textureType);
-
-  // ═══════════════════════════════════════════════════════════════════
-  // A. SPECIES FIDELITY GUARD (Anti-Monster / Anti-Anthropomorphism)
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `🛡️ SPECIES FIDELITY GUARD (CRITICAL):
-Strict species fidelity. Preserve exact breed markings and coat pattern.
-Do NOT humanize animal features. Do NOT add human expressions.
-Maintain species-appropriate anatomy (paw count, ear shape, tail form).
-PRESERVE breed-specific characteristics (SACRED - these ARE the identity).
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // B. TEXTURE ADAPTATIVE (Fur / Feather / Scale)
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.textureType === 'FUR' || !params.textureType) {
-    // Default to fur for mammals
-    bioPrompt += `🦊 FUR/COAT PHYSICS (Kajiya-Kay Model):
-${animalVocab.coat}
-
-High fidelity fur rendering with anisotropic sheen.
-Individual strand definition where lighting permits.
-Guard hairs vs undercoat layer separation.
-
-`;
-  } else if (params.textureType === 'FEATHER') {
-    bioPrompt += `🦜 FEATHER PHYSICS (Avian Rendering):
-${animalVocab.coat}
-
-Layered feathering with structural iridescence.
-Contour feathers over down layer visible.
-Species-specific plumage patterns preserved.
-
-`;
-  } else if (params.textureType === 'SCALE') {
-    bioPrompt += `🦎 SCALE PHYSICS (Reptilian/Aquatic):
-${animalVocab.coat}
-
-Geometric scale pattern accuracy.
-Wet vs dry scale appearance as appropriate.
-Iridescent micro-texture on applicable species.
-
-`;
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // C. EYES - The Soul Signal for Animals
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `👁️ ANIMAL SOUL SIGNAL (Eyes - CRITICAL for Expression):
-${animalVocab.eyes}
-
-Bright catchlights essential for lifelike expression.
-Species-appropriate pupil shape (round, vertical slit, horizontal).
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // D. NOSE/SNOUT (Rhinarium)
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `👃 RHINARIUM PHYSICS (Nose/Snout):
-${animalVocab.nose}
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // E. WHISKERS (Vibrissae) - If applicable
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.textureType !== 'SCALE') {
-    bioPrompt += `🐱 VIBRISSAE PHYSICS (Whiskers):
-${animalVocab.whiskers}
-
-`;
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // F. ZOOM GUARD ANIMAL (Framing-Based Detail)
-  // ═══════════════════════════════════════════════════════════════════
-  const framingUpper = (params.framing || '').toUpperCase();
-
-  if (framingUpper === 'CLOSEUP' || framingUpper === 'EXTREME_CLOSEUP') {
-    bioPrompt += `🔬 MACRO ANIMAL DETAIL:
-- Visible whisker follicles at base
-- Individual fur strand definition
-- Nose texture micro-relief (rhinarium bump map)
-- Eye reflection detail (environment in cornea)
-
-`;
-  } else {
-    bioPrompt += `📷 FULL ANIMAL RENDERING:
-- Volumetric coat rendering (3D fur depth)
-- Sharp silhouette definition
-- Rim lighting on fur edges for separation
-- Full body proportions accuracy
-
-`;
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // G. MATRICE DÉCISIONNELLE (Mode × Intensity)
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.renderMode === 'faithful') {
-    // Fidèle : Netteté extrême, zéro changement de couleur
-    bioPrompt += `📷 FAITHFUL ANIMAL MODE:
-- Optical sharpening of existing fur/feathers/scales
-- Accurate coat colors (breed-standard accuracy)
-- Preserve exact markings and patterns (SACRED)
-- Remove only distracting elements (dust, debris)
-- NO color enhancement, NO saturation boost
-
-`;
-  } else if (params.renderMode === 'creative') {
-    // Créatif : "Hero Shot" potential
-    bioPrompt += `✨ CREATIVE ANIMAL MODE - HERO SHOT POTENTIAL:
-- Enhanced coat luster (healthy shine, groomed appearance)
-- Alert and vibrant expression (catchlights enhanced)
-- Studio rim lighting on fur edges (professional separation)
-- Background enhancement/replacement authorized
-
-`;
-
-    if (params.intensity === 'intense') {
-      bioPrompt += `🏆 MAJESTIC STAGING (Creative Intense):
-- Dramatic backdrop transformation authorized
-- Hero shot composition (rule of thirds, dynamic angle)
-- Accessories authorized IF suggested by analysis (bandana, collar, bow)
-- Epic lighting (golden hour, dramatic shadows)
-
-`;
-    }
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // H. ANTI-HALLUCINATION (Animal-Specific)
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `❌ ANIMAL FORBIDDEN (Anti-Hallucination):
-NEVER generate: human face, human hands, human skin texture, cartoon style, 3D character look,
-distorted paws, extra legs, merged animals, wrong breed features, anthropomorphized expression,
-CGI animal, stuffed toy look, Pixar/Disney style, anime animal.
-
-`;
-
-  console.log(`[buildAnimalPhysics] Generated ${params.renderMode}/${params.intensity} animal physics (${params.textureType || 'FUR'})`);
-  return bioPrompt;
-}
-
-/**
- * 🍽️ BUILD FOOD PHYSICS (Gastrophysics)
- * Focus: Appetizing appeal, Material science for food
- *
- * STRICT INGREDIENT PROTECTION - Main ingredients are SACRED
- */
-export function buildFoodPhysics(params: PhysicsParams): string {
-  let bioPrompt = "";
-
-  // Get food vocabulary
-  const foodVocab = ORGANIC_VOCABULARY.food;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // A. INGREDIENT GUARD (Main Ingredients = SACRED)
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `🛡️ INGREDIENT FIDELITY GUARD:
-MAIN INGREDIENTS are SACRED - never change type, never swap ingredients.
-Preserve dish identity and recognizability.
-GARNISH is mutable in Creative mode (can add herbs, sauces, steam).
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // B. GASTROPHYSICS VOCABULARY
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `🔬 GASTROPHYSICS RENDERING:
-${foodVocab.texture}
-
-- Maillard reaction accuracy (140-165°C caramelization browns)
-- Rayleigh scattering on steam (realistic vapor diffusion)
-- Surface tension on liquids (meniscus, sauce pooling)
-- Subsurface scattering on translucent items (tomatoes, salmon, grapes)
-- Turgor for freshness (firm cellular structure = fresh appearance)
-- Caramelization physics (sucrose breakdown visualization)
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // C. DISH TYPE SPECIFICS
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.dishType === 'HOT') {
-    bioPrompt += `🔥 HOT DISH PHYSICS:
-- Steam rising from dish (Rayleigh scattering vapor)
-- Heat shimmer on sauces
-- Melting effects where appropriate (cheese, butter)
-- Fresh-from-oven appearance
-
-`;
-  } else if (params.dishType === 'COLD') {
-    bioPrompt += `❄️ COLD DISH PHYSICS:
-- Condensation droplets on glass/container
-- Frost/ice crystal detail where appropriate
-- Cool color temperature (slight blue shift)
-- Crisp, refreshing appearance
-
-`;
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // D. LIGHTING FOR FOOD
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `💡 FOOD PHOTOGRAPHY LIGHTING:
-${foodVocab.lighting}
-
-45° overhead angle for appetizing perspective.
-Warm color temperature (2700-3200K) for appetizing warmth.
-Specular highlights on sauces and glossy elements.
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // E. MATRICE DÉCISIONNELLE (Mode × Intensity)
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.renderMode === 'faithful') {
-    bioPrompt += `📷 FAITHFUL FOOD MODE:
-- Maximize appetizing appeal (within original composition)
-- Correct white balance (remove blue cast from artificial lighting)
-- Sharpen edges on hero elements
-- Enhance specular highlights on sauces
-- Preserve original plating arrangement
-- Color correction only, no saturation nuclear boost
-
-`;
-  } else if (params.renderMode === 'creative') {
-    bioPrompt += `✨ CREATIVE FOOD MODE - FOOD STYLING:
-- Professional food styling enhancement
-- Add appropriate garnishes (herbs, drizzles, sprinkles)
-- Enhance steam effect (hot dishes)
-- Add condensation (cold drinks)
-- Boost specular highlights dramatically
-
-`;
-
-    if (params.intensity === 'intense') {
-      bioPrompt += `🍽️ FULL FOOD STYLING (Creative Intense):
-- Re-plating authorized (better composition)
-- Hero ingredient prominence boost
-- Dramatic sauce drizzle additions
-- Background/surface transformation (premium table setting)
-- Magazine-quality food photography result
-
-`;
-    }
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // F. TECHNICAL CORRECTIONS
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.technicalDiagnosis) {
-    bioPrompt += `🔧 TECHNICAL FOOD CORRECTIONS:
-`;
-    if (params.technicalDiagnosis.whiteBalance && params.technicalDiagnosis.whiteBalance !== 'neutral') {
-      bioPrompt += `- White Balance: Critical for food - correct ${params.technicalDiagnosis.whiteBalance} (food looks unappetizing with wrong WB)\n`;
-    }
-    if (params.technicalDiagnosis.exposure && params.technicalDiagnosis.exposure !== 'OK') {
-      bioPrompt += `- Exposure: ${params.technicalDiagnosis.exposure} - ensure highlights on sauces not blown\n`;
-    }
-    bioPrompt += '\n';
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // G. ANTI-HALLUCINATION (Food-Specific)
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `❌ FOOD FORBIDDEN (Anti-Human Vocabulary):
-NEVER use: pores, skin texture, hair, vellus hair, epidermis, dermis.
-NEVER generate: plastic food, wax food, fake food, wrong ingredients, mutated food.
-Food should look EDIBLE and APPETIZING, not artificial or CGI.
-
-`;
-
-  console.log(`[buildFoodPhysics] Generated ${params.renderMode}/${params.intensity} food physics`);
-  return bioPrompt;
-}
-
-/**
- * 📦 BUILD PRODUCT PHYSICS (Material Science)
- * Focus: Commercial integrity, Material-correct rendering, OCR Guard
- *
- * STRICT TEXT/LOGO PROTECTION - Branding is SACRED
- */
-export function buildProductPhysics(params: PhysicsParams): string {
-  let bioPrompt = "";
-
-  // Get product vocabulary
-  const productVocab = ORGANIC_VOCABULARY.product;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // A. OCR GUARD (Text/Logo Protection - CRITICAL)
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `🔒 OCR GUARD (Text/Logo Protection - CRITICAL):
-Text/Logo areas MUST remain 100% LEGIBLE.
-NEVER warp, blur, or distort text regions.
-NEVER generate misspelled text or garbled logos.
-Product identity and branding are SACRED.
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // B. MATERIAL PHYSICS VOCABULARY
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `🔬 MATERIAL SCIENCE RENDERING:
-${productVocab.texture}
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // C. MATERIAL-SPECIFIC PHYSICS (Based on detected material)
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.materialType === 'GLASS') {
-    bioPrompt += `🔮 GLASS PHYSICS:
-- IOR (Index of Refraction): 1.45-1.52
-- Caustic highlights (light refraction patterns)
-- Transparency with subtle reflections
-- Edge refraction (light bending at glass edges)
-- Specular highlights following Fresnel equations
-
-`;
-  } else if (params.materialType === 'METAL') {
-    bioPrompt += `⚙️ METAL PHYSICS:
-- Anisotropic reflection (brushed metal direction)
-- Fresnel coefficient 0.95 (high reflectivity)
-- Specular highlights with controlled bloom
-- Surface micro-scratches (authenticity, not damage)
-- Color-accurate reflection (gold, silver, copper, chrome)
-
-`;
-  } else if (params.materialType === 'PLASTIC') {
-    bioPrompt += `🧪 PLASTIC PHYSICS:
-- Subsurface scattering (translucent plastics)
-- Specular microstructure (matte vs glossy)
-- Controlled highlight softness
-- Material-correct color saturation
-
-`;
-  } else if (params.materialType === 'FABRIC') {
-    bioPrompt += `🧵 FABRIC PHYSICS:
-- Weave pattern detail visible
-- Material-correct drape (gravity-accurate folds)
-- Anisotropic shading (directional light response)
-- Texture contrast (smooth vs textured areas)
-
-`;
-  } else if (params.materialType === 'WOOD') {
-    bioPrompt += `🪵 WOOD PHYSICS:
-- Grain pattern accuracy and continuity
-- Natural color variation (heartwood vs sapwood)
-- Surface finish accuracy (matte, satin, gloss)
-- Knot and figure detail preservation
-
-`;
-  } else if (params.materialType === 'CERAMIC') {
-    bioPrompt += `🏺 CERAMIC PHYSICS:
-- Glaze reflectivity (high-gloss vs matte)
-- Surface imperfection authenticity (handmade character)
-- Light absorption in unglazed areas
-- Edge chip detail if present (authenticity)
-
-`;
-  } else {
-    // Default material handling
-    bioPrompt += `📦 GENERAL MATERIAL PHYSICS:
-- Material-correct specularity
-- Surface micro-detail preservation
-- Accurate light response for material type
-- Structural edge sharpness
-
-`;
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // D. STUDIO LIGHTING
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `💡 PRODUCT STUDIO LIGHTING:
-${productVocab.lighting}
-
-3-point lighting setup (key + fill + rim).
-Gradient background with soft falloff.
-Rim light separation from background.
-
-`;
-
-  // ═══════════════════════════════════════════════════════════════════
-  // E. MATRICE DÉCISIONNELLE (Mode × Intensity)
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.renderMode === 'faithful') {
-    bioPrompt += `📷 FAITHFUL PRODUCT MODE:
-- Dust removal (clean product appearance)
-- Studio strobe lighting simulation
-- Perfect white balance (neutral, accurate colors)
-- Sharp text/logo (OCR Guard active)
-- Zero modification to product shape/branding
-- Polish only - enhance existing quality
-
-`;
-  } else if (params.renderMode === 'creative') {
-    bioPrompt += `✨ CREATIVE PRODUCT MODE - COMMERCIAL STYLING:
-- Enhanced material rendering (premium appearance)
-- Dramatic shadow play
-- Lifestyle context addition authorized
-- Background transformation
-
-`;
-
-    if (params.intensity === 'intense') {
-      bioPrompt += `🎬 FULL COMMERCIAL (Creative Intense):
-- Virtual staging on premium surfaces (marble, wood, fabric)
-- Dramatic caustic reflections (glass, liquid)
-- Hero lighting with dramatic rim
-- Lifestyle props authorized (preserve product focus)
-- E-commerce to Magazine-quality transformation
-
-`;
-    }
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // F. TECHNICAL CORRECTIONS
-  // ═══════════════════════════════════════════════════════════════════
-  if (params.technicalDiagnosis) {
-    bioPrompt += `🔧 TECHNICAL PRODUCT CORRECTIONS:
-`;
-    if (params.technicalDiagnosis.whiteBalance && params.technicalDiagnosis.whiteBalance !== 'neutral') {
-      bioPrompt += `- White Balance: Critical for product colors - correct ${params.technicalDiagnosis.whiteBalance}\n`;
-    }
-    if (params.technicalDiagnosis.sharpness === 'soft') {
-      bioPrompt += `- Sharpness: Edge sharpening critical for product detail\n`;
-    }
-    bioPrompt += '\n';
-  }
-
-  // ═══════════════════════════════════════════════════════════════════
-  // G. ANTI-HALLUCINATION (Product-Specific)
-  // ═══════════════════════════════════════════════════════════════════
-  bioPrompt += `❌ PRODUCT FORBIDDEN:
-NEVER generate: warped logo, misspelled text, illegible label, distorted typography,
-blurry text, stretched logo, wrong product shape, deformed packaging,
-human skin vocabulary (pores, epidermis), CGI/fake product appearance.
-
-`;
-
-  console.log(`[buildProductPhysics] Generated ${params.renderMode}/${params.intensity} product physics (${params.materialType || 'generic'})`);
-  return bioPrompt;
-}
-
-/**
- * 🎯 BUILD CATEGORY PHYSICS (Main Router)
- * Routes to the appropriate physics engine based on category
- */
-export function buildCategoryPhysics(
-  category: string,
-  params: PhysicsParams
-): string {
-  const cat = category.toLowerCase();
-
-  // HUMAN CATEGORIES
-  if (cat.includes('selfie') || cat.includes('portrait') ||
-      cat.includes('couple') || cat.includes('group') || cat.includes('groupe') ||
-      cat.includes('fashion') || cat.includes('mode') || cat.includes('tenue')) {
-    console.log(`[buildCategoryPhysics] Routing to HUMAN physics for: ${category}`);
-    return buildHumanPhysics(params);
-  }
-
-  // ANIMAL CATEGORIES
-  if (cat.includes('animal') || cat.includes('pet') || cat.includes('chien') ||
-      cat.includes('chat') || cat.includes('dog') || cat.includes('cat') ||
-      cat.includes('bird') || cat.includes('oiseau') || cat.includes('wildlife')) {
-    console.log(`[buildCategoryPhysics] Routing to ANIMAL physics for: ${category}`);
-    return buildAnimalPhysics(params);
-  }
-
-  // FOOD CATEGORIES
-  if (cat.includes('food') || cat.includes('beverage') || cat.includes('boisson') ||
-      cat.includes('dish') || cat.includes('plat') || cat.includes('cuisine') ||
-      cat.includes('restaurant') || cat.includes('traiteur')) {
-    console.log(`[buildCategoryPhysics] Routing to FOOD physics for: ${category}`);
-    return buildFoodPhysics(params);
-  }
-
-  // PRODUCT CATEGORIES
-  if (cat.includes('product') || cat.includes('produit') || cat.includes('commerce') ||
-      cat.includes('object') || cat.includes('objet') || cat.includes('item')) {
-    console.log(`[buildCategoryPhysics] Routing to PRODUCT physics for: ${category}`);
-    return buildProductPhysics(params);
-  }
-
-  // DEFAULT: Use Human physics as fallback (most common)
-  console.log(`[buildCategoryPhysics] No specific match, defaulting to HUMAN physics for: ${category}`);
-  return buildHumanPhysics(params);
-}
-
-// ============================================================================
-// 🔬 v5.0 GAP CLOSING - TECHNICAL CORRECTIONS (Previously Orphan Data)
-// ============================================================================
-
-/**
- * 🔧 TECHNICAL CORRECTIONS BUILDER (The Retoucher)
- * Transforms Gemini's technical_diagnosis into actionable prompt instructions.
- * This data was previously captured but never used - now it drives real corrections.
- */
-export function buildTechnicalCorrections(diagnosis?: {
-  exposure?: string;
-  white_balance?: string;
-  noise_level?: string;
-  sharpness?: string;
-  corrections_needed?: string[];
-}): string | null {
-  if (!diagnosis) return null;
-
-  const corrections: string[] = [];
-
-  // EXPOSURE CORRECTIONS
-  if (diagnosis.exposure) {
-    switch (diagnosis.exposure) {
-      case 'underexposed':
-        corrections.push('Lift shadows, balanced exposure recovery, fill light simulation');
-        break;
-      case 'overexposed':
-        corrections.push('Recover highlights, reduce blown areas, balanced exposure');
-        break;
-      case 'mixed':
-        corrections.push('HDR-style exposure balancing, local tone mapping, preserve dynamic range');
-        break;
-      // 'correct' = no action needed
-    }
-  }
-
-  // WHITE BALANCE CORRECTIONS
-  if (diagnosis.white_balance) {
-    switch (diagnosis.white_balance) {
-      case 'warm':
-        corrections.push('Neutral white balance correction, reduce yellow/orange cast (-500K to -1000K)');
-        break;
-      case 'cool':
-        corrections.push('Neutral white balance correction, reduce blue cast (+500K to +1000K)');
-        break;
-      case 'mixed_lighting':
-        corrections.push('Selective white balance by region, harmonize mixed color temperatures');
-        break;
-      // 'neutral' = no action needed
-    }
-  }
-
-  // NOISE CORRECTIONS
-  if (diagnosis.noise_level) {
-    switch (diagnosis.noise_level) {
-      case 'high':
-        corrections.push('Strong luminance denoising, chroma noise reduction, preserve edge detail');
-        break;
-      case 'moderate':
-        corrections.push('Moderate denoising, clean signal preservation, maintain texture');
-        break;
-      case 'low':
-        corrections.push('Light noise reduction if needed, prioritize detail retention');
-        break;
-      // 'clean' = no action needed
-    }
-  }
-
-  // SHARPNESS CORRECTIONS
-  if (diagnosis.sharpness) {
-    switch (diagnosis.sharpness) {
-      case 'soft':
-        corrections.push('Deconvolution sharpening, enhance micro-contrast, recover edge detail');
-        break;
-      case 'motion_blur':
-        corrections.push('Motion deblur where possible, stabilize edges, accept some softness');
-        break;
-      case 'out_of_focus':
-        corrections.push('Limited sharpening (cannot fully fix OOF), enhance what detail exists');
-        break;
-      // 'sharp' = no action needed
-    }
-  }
-
-  // SPECIFIC CORRECTIONS FROM GEMINI
-  if (diagnosis.corrections_needed && diagnosis.corrections_needed.length > 0) {
-    corrections.push(...diagnosis.corrections_needed);
-  }
-
-  if (corrections.length === 0) {
-    console.log('[buildTechnicalCorrections] ✅ No technical corrections needed - image quality is good');
-    return null;
-  }
-
-  console.log(`[buildTechnicalCorrections] 🔧 Applying ${corrections.length} technical corrections`);
-
-  return `🔧 TECHNICAL CORRECTIONS (Gemini Visual Analysis):
-${corrections.map(c => `• ${c}`).join('\n')}
-
-⚠️ Apply these corrections BEFORE creative enhancements - fix technical issues first.`;
-}
-
-/**
- * 💡 LIGHTING ADAPTATION BUILDER (The Lighting Director)
- * Adapts physics instructions based on detected lighting conditions.
- * This data was previously captured but never used - now it adapts the physics.
- */
-/**
- * 🔦 SEMANTIC RELIGHTING - v6.8.0
- * Extracts light direction from lighting_conditions string
- * A real retoucher analyzes the EXISTING light direction and amplifies it,
- * instead of applying generic softbox that flattens natural volume.
- *
- * @param lightingConditions - The raw lighting conditions string from Gemini
- * @returns Light direction keyword or null if not detected
- */
-export function extractLightDirection(lightingConditions?: string): string | null {
-  if (!lightingConditions) return null;
-
-  const lc = lightingConditions.toLowerCase();
-
-  // Direction keywords (order matters - check more specific first)
-  if (lc.includes('left side') || lc.includes('from left') || lc.includes('left-side')) {
-    return 'left';
-  }
-  if (lc.includes('right side') || lc.includes('from right') || lc.includes('right-side')) {
-    return 'right';
-  }
-  if (lc.includes('top') || lc.includes('overhead') || lc.includes('above')) {
-    return 'top';
-  }
-  if (lc.includes('front') || lc.includes('frontal') || lc.includes('head-on')) {
-    return 'front';
-  }
-  if (lc.includes('back') || lc.includes('behind') || lc.includes('rear')) {
-    return 'back';
-  }
-  if (lc.includes('side') || lc.includes('lateral')) {
-    return 'side'; // Generic side (45°)
-  }
-  if (lc.includes('window') || lc.includes('natural')) {
-    return 'window'; // Natural window light (typically side)
-  }
-
-  return null; // No direction detected
-}
-
-/**
- * 🎬 SEMANTIC RELIGHTING DIRECTIVE - v6.8.0
- * Generates a relighting instruction based on detected light direction.
- * Philosophy: AMPLIFY existing key light, don't replace it.
- *
- * @param direction - Detected light direction (left, right, top, etc.)
- * @returns Relighting instruction string
- */
-export function buildSemanticRelightingDirective(direction: string | null): string {
-  if (!direction) {
-    // FALLBACK: No direction detected → Apply beauty standard 45° key light
-    return `SEMANTIC RELIGHTING: No clear key light detected. Apply sculptural 45° Rembrandt lighting (key light from upper-left, fill from front-right). Create subtle catchlights in eyes.`;
-  }
-
-  const directionInstructions: Record<string, string> = {
-    'left': `SEMANTIC RELIGHTING: Key light detected from LEFT. AMPLIFY left-side illumination. Add subtle fill on right (3:1 ratio). Enhance shadow gradient for sculptural depth. Do NOT flatten with frontal light.`,
-    'right': `SEMANTIC RELIGHTING: Key light detected from RIGHT. AMPLIFY right-side illumination. Add subtle fill on left (3:1 ratio). Enhance shadow gradient for sculptural depth. Do NOT flatten with frontal light.`,
-    'top': `SEMANTIC RELIGHTING: Overhead light detected. AMPLIFY top-down illumination. Fill eye sockets gently (avoid raccoon eyes). Enhance hair highlights. Maintain dramatic top-lit atmosphere.`,
-    'front': `SEMANTIC RELIGHTING: Frontal light detected. Add subtle side gradients for depth (avoid flat passport-photo look). Create soft shadows under chin and nose for dimension.`,
-    'back': `SEMANTIC RELIGHTING: Backlight detected. PRESERVE rim light on hair/shoulders. Add strong fill from front (2:1 ratio). Recover subject detail without killing the atmospheric backlight effect.`,
-    'side': `SEMANTIC RELIGHTING: Side lighting detected. AMPLIFY the existing gradient. Enhance Rembrandt triangle if present. Maintain dramatic chiaroscuro effect.`,
-    'window': `SEMANTIC RELIGHTING: Natural window light detected. AMPLIFY the soft directional quality. Enhance the natural gradient. Add subtle fill on shadow side. Preserve the organic, non-studio feel.`,
+// ═══════════════════════════════════════════════════════════════════════════
+// 🧹 v8.1 DEAD CODE PURGE - Physics Engines Removed
+// ═══════════════════════════════════════════════════════════════════════════
+// The following functions were NEVER CALLED and have been REMOVED:
+// - buildHumanPhysics, buildAnimalPhysics, buildFoodPhysics, buildProductPhysics
+// - buildCategoryPhysics, buildTechnicalCorrections
+// - extractLightDirection, buildSemanticRelightingDirective, buildLightingAdaptation
+// These were replaced by the Zone System in creativeZoneSystem.ts
+// ═══════════════════════════════════════════════════════════════════════════
+
+// PhysicsParams interface retained for backwards compatibility
+export interface PhysicsParams {
+  gender?: string;
+  framing?: string;
+  renderMode?: 'faithful' | 'creative';
+  intensity?: 'subtle' | 'balanced' | 'intense';
+  technicalDiagnosis?: {
+    exposure?: string;
+    whiteBalance?: string;
+    noiseLevel?: string;
+    sharpness?: string;
   };
-
-  return directionInstructions[direction] || directionInstructions['side'];
-}
-
-export function buildLightingAdaptation(lightingConditions?: string): string | null {
-  if (!lightingConditions || lightingConditions === 'well_lit') {
-    // v6.8.0: Even well-lit images get semantic relighting for enhancement
-    const direction = extractLightDirection(lightingConditions);
-    if (direction) {
-      return buildSemanticRelightingDirective(direction);
-    }
-    return null; // Truly no adaptation needed
-  }
-
-  // v6.8.0: Extract light direction FIRST for semantic relighting
-  const lightDirection = extractLightDirection(lightingConditions);
-  const semanticRelighting = buildSemanticRelightingDirective(lightDirection);
-
-  let adaptation = '💡 LIGHTING ADAPTATION (Scene-Specific Physics):\n';
-  adaptation += semanticRelighting + '\n\n';
-
-  switch (lightingConditions) {
-    case 'backlit':
-      adaptation += `• BACKLIT SCENE DETECTED:
-  - Apply fill flash simulation (front-facing light boost)
-  - HDR recovery for silhouette prevention
-  - Preserve rim light on subject edges (hair light)
-  - Balance foreground exposure with background
-  - Shadow fill without flattening the image`;
-      break;
-
-    case 'low_light':
-      adaptation += `• LOW LIGHT SCENE DETECTED:
-  - Prioritize noise reduction over sharpening
-  - Lift shadows carefully (avoid banding)
-  - Preserve atmosphere (don't over-brighten)
-  - Enhance catchlights in eyes if present
-  - Accept some grain for natural look`;
-      break;
-
-    case 'harsh_shadows':
-      adaptation += `• HARSH SHADOWS DETECTED:
-  - Softbox diffusion simulation (soften shadow edges)
-  - Shadow fill for harsh contrast reduction
-  - Preserve some shadow for depth (don't flatten)
-  - Graduated transitions between light/dark
-  - Avoid HDR "halo" artifacts`;
-      break;
-
-    case 'overexposed':
-      adaptation += `• OVEREXPOSED AREAS DETECTED:
-  - Highlight recovery is priority
-  - Reduce overall exposure if needed
-  - Preserve detail in blown areas where possible
-  - Accept some loss in extreme highlights
-  - Balance with shadow preservation`;
-      break;
-
-    default:
-      return null;
-  }
-
-  console.log(`[buildLightingAdaptation] 💡 Applied lighting adaptation for: ${lightingConditions}`);
-  return adaptation;
+  textureType?: string;
+  dishType?: string;
+  materialType?: string;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -3717,21 +3029,10 @@ HARMONY GOAL: Better visual coherence while respecting existing group dynamic`;
   return context;
 }
 
-/**
- * Generate prompt for specific category/subcategory combinations
- * (Kept for backward compatibility)
- */
-export function generateCategorySpecificPrompt(
-  category: string,
-  subCategory: string,
-  intensityMode: string
-): string {
-  return generateContextualPrompt({
-    category,
-    subCategory,
-    enhancementMode: intensityMode
-  });
-}
+// ═══════════════════════════════════════════════════════════════════════════
+// 🧹 v8.1 DEAD CODE PURGE: generateCategorySpecificPrompt REMOVED
+// Was a simple wrapper around generateContextualPrompt - NEVER CALLED
+// ═══════════════════════════════════════════════════════════════════════════
 
 // ========================================
 // 🧹 PROMPT SANITIZATION (v3.0.2)
@@ -4313,6 +3614,8 @@ export function sanitizePromptForGeneration(
     /\bangle adjustments? (?:are |is )?authorized\b/gi,
     /\bviewing angle (?:changes?|modifications?) (?:are |is )?(?:authorized|allowed)\b/gi,
     /\bchange(?:ing)? (?:the )?(?:viewing )?angle\b/gi,
+    // === v8.1 FEAR TERMS (cause under-enhancement) ===
+    /\bavoid changes?\b/gi,
   ];
 
   for (const pattern of POSE_LEAKS_BLACKLIST) {
@@ -4589,7 +3892,7 @@ function buildEditorialBlend(
 • WB: NEUTRAL
 • Exposure: Subject ±0.5 EV of background
 • Edges: Roll-off at silhouette`,
-    negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect', 'flash lit', 'cut-out subject', 'cardboard effect']
+    negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect', 'flash lit', 'cut-out subject', 'cardboard effect', 'orb', 'light orb']
   };
 }
 

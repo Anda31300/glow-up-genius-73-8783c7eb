@@ -742,18 +742,10 @@ const STORY_VERTICAL_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> 
   }
 };
 
-/**
- * Get dynamic composition rules based on render mode and intensity
- * v6.7.0: No more fallback to legacy - all entries MUST have faithful/creative structure
- */
-export function getCompositionRules(
-  constraint: FramingConstraint,
-  renderMode: 'faithful' | 'creative',
-  intensityMode: 'subtle' | 'balanced' | 'intense'
-): string {
-  // v6.7.0: Direct access - no legacy fallback
-  return constraint[renderMode]?.[intensityMode] || '';
-}
+// ═══════════════════════════════════════════════════════════════════════════
+// 🧹 v8.1 DEAD CODE PURGE: getCompositionRules REMOVED
+// Was never called - replaced by Zone System in creativeZoneSystem.ts
+// ═══════════════════════════════════════════════════════════════════════════
 
 /**
  * Détermine la contrainte de cadrage pour un derivative donné
