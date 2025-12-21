@@ -807,7 +807,7 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
 
 📸 SKIN ENHANCEMENT (Frequency Separation):
 • Smooth LOW-FREQUENCY layer (reduce uneven tones, redness, minor blemishes)
-• PRESERVE HIGH-FREQUENCY layer (pores, texture, character marks intact)
+• LOCK HIGH-FREQUENCY layer (pores, texture, character marks intact)
 • Result: Professional skin without plastic/airbrushed look
 
 💡 LIGHT OPTIMIZATION (Micro Dodge & Burn):
@@ -817,7 +817,7 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
 
 🔒 MANDATORY LOCKS:
 • BACKGROUND_LOCK: Enhance quality only, NO replacement
-• OUTFIT_LOCK: Improve fabric rendering, preserve design exactly
+• OUTFIT_LOCK: Improve fabric rendering, LOCK design exactly
 • POSE_LOCK: Identical body position, angle, and composition
 • EXPRESSION_LOCK: Same emotion, subtle refinement only
 
@@ -969,7 +969,7 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • Standard soft WHITE catchlights at 10 or 2 o'clock position ONLY
 • NO complex reflections (no sunsets, no environments in pupils)
 • NO glowing eyes, NO light emission, NO colored catchlights
-• Keep original eye color 100% - NEVER modify iris
+• LOCK original eye color 100% - iris modification FORBIDDEN
 
 🧬 ANATOMICAL INTEGRITY (If framing expands):
 • Generate shoulders/arms/legs with CORRECT proportions
@@ -1072,6 +1072,201 @@ export interface CreativeEngineParams {
   framingType?: string;
   lightingConditions?: GeminiLightingCondition;
   skinTone?: string;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// 🛡️ FAITHFUL ENGINE v8.0 - GREENFIELD ARCHITECTURE
+// ═══════════════════════════════════════════════════════════════════════════════
+// Single Source of Truth for FAITHFUL mode prompt generation.
+// Encapsulates ALL Faithful logic: Locks, Lighting, Zone System, Context.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Faithful Engine input parameters
+ */
+export interface FaithfulEngineParams {
+  variantIndex: number;
+  signatureBlend: SignatureBlendResult;
+  coherentPrompt: string;
+  intensity: 'subtle' | 'balanced' | 'intense';
+  skinTone?: string;
+  category: string;
+}
+
+/**
+ * 🛡️ BUILD FAITHFUL PROMPT v8.0 - THE GUARDIAN
+ *
+ * Generates a complete, self-contained prompt for FAITHFUL mode.
+ * Encapsulates ALL protective logic that was previously scattered in enhance-image/index.ts.
+ *
+ * Architecture:
+ * 1. BIOMETRIC_LOCK (Osteological + Iris Pigment)
+ * 2. CLOTHING_LOCK (Hue + Luminance preservation)
+ * 3. SKIN_PROTECTION (CIE Lab ethnic preservation)
+ * 4. LIGHTING_LOGIC (V4 Purist vs V1-V3 Studio)
+ * 5. ZONE_SYSTEM (signatureBlend.philosophy + technicalDirectives)
+ * 6. CONTEXT (coherentPrompt from Gemini)
+ *
+ * @param params - All required parameters for Faithful mode
+ * @returns Complete, sanitized prompt string ready for AI generation
+ */
+export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
+  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category } = params;
+
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v8.0 for Variant ${variantIndex} (${intensity})`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 1. BIOMETRIC_LOCK - Osteological Structure + Iris Pigment
+  // ═══════════════════════════════════════════════════════════════════════════
+  const BIOMETRIC_LOCK = `
+🦴 BIOMETRIC_LOCK (SACRED - v8.0):
+• OSTEOLOGICAL ANCHORS: Lock Zygomatic arch (cheekbone width), Mandibular angle (jawline shape), Interpupillary distance (eye spacing).
+• IRIS PIGMENT LOCK: Do NOT change eye color. Do NOT brighten dark eyes. Do NOT add colored reflections.
+• FACIAL GEOMETRY: Touch TEXTURE only, NEVER bone structure. Face proportions are SACRED.
+• FORBIDDEN: Golden ratio corrections, facial symmetry enforcement, nose refinement, jawline slimming.
+`.trim();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2. CLOTHING_LOCK - Hue + Luminance Preservation
+  // ═══════════════════════════════════════════════════════════════════════════
+  const CLOTHING_LOCK = `
+👔 CLOTHING_LOCK (ABSOLUTE - v8.0):
+• Strictly preserve original clothing HUE and LUMINANCE values.
+• Do NOT interpret shadow fall-off as fabric color change.
+• Black stays Black. White stays White. Navy stays Navy.
+• Do NOT add, remove, or change any clothing item.
+• Color grading applies to SKIN and BACKGROUND only, never to clothing.
+`.trim();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 3. SKIN_PROTECTION - CIE Lab Ethnic Preservation
+  // ═══════════════════════════════════════════════════════════════════════════
+  let SKIN_PROTECTION = '';
+
+  // Only apply skin protection for human categories
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => category.toLowerCase().includes(h));
+
+  if (isHumanCategory && skinTone) {
+    SKIN_PROTECTION = `
+🎨 SKIN_PROTECTION (CIE Lab - v8.0):
+DETECTED SKIN TONE: ${skinTone}
+
+• Lock Skin Tone Locus in CIE Lab color space.
+• Do NOT shift natural melanin levels (L* channel).
+• Do NOT alter ethnic characteristics (a*, b* channels).
+• FORBIDDEN: Lightening skin (colorism), Darkening skin (stereotyping), Changing ethnic features.
+• When enhancing lighting: Brighten ENVIRONMENT, NOT skin tone.
+• When adjusting contrast: Do NOT darken midtones (skin lives there).
+• Exposure correction ≠ Skin tone alteration.
+`.trim();
+    console.log(`[FaithfulEngine] 🎨 SKIN_PROTECTION applied for: ${skinTone}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 4. LIGHTING_LOGIC - V4 Purist vs V1-V3 Studio
+  // ═══════════════════════════════════════════════════════════════════════════
+  const isPuristMode = (variantIndex === 3); // V4 = Technical Polish = Purist
+  const isHighIntensity = (intensity === 'intense' || intensity === 'balanced');
+
+  let LIGHTING_DIRECTIVE = '';
+
+  if (isPuristMode) {
+    // V4: ABSOLUTE PROHIBITION of relighting
+    LIGHTING_DIRECTIVE = `
+💡 LIGHTING (V4 PURISTE - NO RELIGHTING):
+• PRESERVE original light direction exactly.
+• PRESERVE original shadow positions - do NOT fill or move.
+• PRESERVE original highlight positions - do NOT shift.
+• NO rim light, kicker light, or any light addition.
+• NO semantic relighting. NO light wrap.
+• ONLY ALLOWED: Exposure correction (histogram), Denoise, Sharpness, White Balance.
+`.trim();
+    console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
+  } else if (isHighIntensity) {
+    // V1-V3 + Intense/Balanced: Semantic Relighting authorized
+    LIGHTING_DIRECTIVE = `
+💡 LIGHTING PHYSICS (SEMANTIC RELIGHTING AUTHORIZED):
+• Amplify existing key light direction (enhance, don't change).
+• Match subject shadows to environment tint (Ambient Bounce).
+• Light Wrap: Background luminance spills onto subject edges naturally.
+• Preserve light direction while increasing dramatic impact.
+`.trim();
+    console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled (${intensity})`);
+  } else {
+    // V1-V3 + Subtle: Enhancement only
+    LIGHTING_DIRECTIVE = `
+💡 LIGHTING (ENHANCE ONLY):
+• Enhance existing contrast without changing light direction.
+• Subtle shadow fill if needed for visibility.
+• Respect lighting mood authenticity.
+`.trim();
+    console.log(`[FaithfulEngine] 💡 V1-V3 SUBTLE: Enhancement only`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 5. ZONE_SYSTEM - signatureBlend (Philosophy + Technical)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const ZONE_SYSTEM = `
+🎬 VARIANT PHILOSOPHY (${signatureBlend.subtitle}):
+${signatureBlend.philosophy}
+
+📊 TECHNICAL DIRECTIVES:
+${signatureBlend.technicalDirectives}
+`.trim();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6. CONTEXT - coherentPrompt from Gemini
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Validate coherentPrompt is a string
+  let safeContext = '';
+  if (coherentPrompt) {
+    if (typeof coherentPrompt === 'string') {
+      safeContext = coherentPrompt;
+    } else {
+      console.error(`[FaithfulEngine] 🚨 coherentPrompt is not a string!`, typeof coherentPrompt);
+      try {
+        safeContext = JSON.stringify(coherentPrompt);
+      } catch {
+        safeContext = '';
+      }
+    }
+  }
+
+  const CONTEXT = safeContext ? `
+📸 IMAGE CONTEXT (Gemini Analysis):
+${safeContext}
+`.trim() : '';
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 7. FINAL ASSEMBLY - Single concatenation, no +=
+  // ═══════════════════════════════════════════════════════════════════════════
+  const sections = [
+    BIOMETRIC_LOCK,
+    CLOTHING_LOCK,
+    SKIN_PROTECTION,
+    LIGHTING_DIRECTIVE,
+    ZONE_SYSTEM,
+    CONTEXT
+  ].filter(s => s.length > 0);
+
+  const fullPrompt = sections.join('\n\n');
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 8. INTEGRITY CHECK
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (fullPrompt.includes('[object Object]')) {
+    console.error('[FaithfulEngine] 🚨 CRITICAL: Prompt contains [object Object]!');
+    throw new Error('CRITICAL: Faithful prompt generation failed with invalid object data');
+  }
+  if (fullPrompt.includes('undefined')) {
+    console.error('[FaithfulEngine] 🚨 WARNING: Prompt contains "undefined", cleaning...');
+    return fullPrompt.replace(/undefined/g, '');
+  }
+
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v8.0 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'}`);
+
+  return fullPrompt;
 }
 
 /**
@@ -4529,17 +4724,17 @@ function getIntensityModulation(
     skin: {
       subtle: `⚙️ INTENSITY: SUBTLE (Minimal Skin Intervention)
 • Fix ONLY critical skin issues (severe blemishes, obvious imperfections)
-• Preserve 90%+ of original skin texture character
+• LOCK 90%+ of original skin texture character
 • Pores, fine lines, natural texture = UNTOUCHED
 • Philosophy: "If you can't see the flaw at arm's length, don't fix it"`,
       balanced: `⚙️ INTENSITY: BALANCED (Professional Skin Polish)
-• Fix visible skin issues while preserving texture
+• Fix visible skin issues while LOCKING texture identity
 • Gentle frequency separation - smooth imperfections, keep pores
 • Minor blemish reduction, skin tone evening
 • Philosophy: "Magazine-level polish that still looks like real skin"`,
       intense: `⚙️ INTENSITY: INTENSE (Maximum Skin Refinement)
 • Comprehensive skin correction (blemishes, unevenness, texture issues)
-• Professional retouching level - but STILL preserve identity markers
+• Professional retouching level - but STILL LOCK identity markers
 • Deep pore clarity, maximum texture definition
 • Philosophy: "High-end retouching - flawless but NEVER plastic"`
     },
@@ -4547,7 +4742,7 @@ function getIntensityModulation(
     light: {
       subtle: `⚙️ INTENSITY: SUBTLE (Minimal Light Intervention)
 • Fix ONLY critical exposure issues (severely under/overexposed)
-• Preserve original lighting mood and atmosphere
+• Respect lighting mood authenticity
 • Minor shadow/highlight recovery only if clipping
 • Philosophy: "Correct the mistake, don't redesign the light"`,
       balanced: `⚙️ INTENSITY: BALANCED (Professional Light Balance)
@@ -4565,7 +4760,7 @@ function getIntensityModulation(
     color: {
       subtle: `⚙️ INTENSITY: SUBTLE (Minimal Color Intervention)
 • Fix ONLY obvious color casts (visible green, strong orange/blue)
-• Preserve original color mood if intentional
+• Respect original color mood if intentional
 • Skin tone protection is ABSOLUTE
 • Philosophy: "Neutralize mistakes, don't impose neutral"`,
       balanced: `⚙️ INTENSITY: BALANCED (Professional Color Accuracy)
@@ -4583,9 +4778,9 @@ function getIntensityModulation(
     corrector: {
       subtle: `⚙️ INTENSITY: SUBTLE (Minimal Technical Intervention)
 • Fix ONLY critical technical issues detected by Gemini
-• Preserve original character completely
+• LOCK original character completely
 • Minimal intervention - if not broken, don't fix
-• Philosophy: "Correct what's wrong, preserve what's right"`,
+• Philosophy: "Correct what's wrong, LOCK what's right"`,
       balanced: `⚙️ INTENSITY: BALANCED (Complete Technical Polish)
 • Fix ALL issues detected by Gemini analysis
 • Balanced technical polish across all dimensions

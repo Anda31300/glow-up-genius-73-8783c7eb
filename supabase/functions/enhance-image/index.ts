@@ -5,15 +5,36 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { callNanoBananaImageGeneration, callNanoBananaProGeneration } from "../_shared/aiClient.ts";
-// v7.5.0 GOLDEN MASTER: Cleaned orphan imports (buildBackgroundColorGrading, getModulatedCreativeScope, buildCreativeScopeDirective, ModulatedCreativeScope)
-import { generateContextualPrompt, calculateZoomRisk, getSignatureBlend, SIGNATURE_BLEND_TITLES, applyBlendGuards, buildCreativeEngine, CONVERGENCE_NEGATIVES, type SignatureBlendResult, type BlendGuardConditions, type CreativeEngineParams } from "../_shared/promptGenerator.ts";
+// ═══════════════════════════════════════════════════════════════════════════════
+// 🏗️ v8.0 GREENFIELD ARCHITECTURE - SINGLE SOURCE OF TRUTH
+// ═══════════════════════════════════════════════════════════════════════════════
+import {
+  // 🛡️ FAITHFUL ENGINE (The Guardian)
+  buildFaithfulPrompt,
+  type FaithfulEngineParams,
+  // 🎨 CREATIVE ENGINE (The Creator)
+  buildCreativeEngine,
+  type CreativeEngineParams,
+  // 🎨 Signature Blend (V1-V4 for Faithful)
+  getSignatureBlend,
+  applyBlendGuards,
+  SIGNATURE_BLEND_TITLES,
+  type SignatureBlendResult,
+  type BlendGuardConditions,
+  // 🧹 Sanitization & Safety
+  calculateZoomRisk,
+  sanitizePromptForGeneration,
+  CONVERGENCE_NEGATIVES,
+  // 📊 Legacy (still used for fallback)
+  generateContextualPrompt
+} from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig, modulateStrengthByQuality, ANTI_MOIRE_GUARD, STEAM_ENGINE_FOOD } from "../_shared/universalMatrix.ts";
 // 🔬 PHASE 2.1: Safety guardrails
 import { applySafetyGuardrails, SafetyLevel, getSafetyPenaltyMultiplier } from "../_shared/safetyGuardrails.ts";
-// 🧠 CONTEXTUAL DERIVATIVES: v7.5.0 - generateContextualDerivativePrompt REMOVED (legacy)
-import { generateFramingPrompt, generateTechnicalEnhancementPrompt, generateTechnicalFocusPrompt, extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
-// 🎯 FRAMING CONSTRAINTS: Subcategory-specific composition rules (Upper Body, Face, Full Body, etc.)
-import { getFramingConstraint, getCompositionRules } from "../_shared/derivativeConstraints.ts";
+// 🧠 v8.0: Only extractImageContext kept (for Gemini Vision context extraction)
+import { extractImageContext, type ImageContext } from "../_shared/contextualDerivatives.ts";
+// 🎯 v8.0: Only getFramingConstraint kept (for framing type detection)
+import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 // 🎨 v7.8.3: Outfit directive now INTEGRATED inside buildCreativeEngine (promptGenerator.ts)
 // Import removed: getOutfitDirective, buildOutfitPromptSection - no longer needed here
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
@@ -1252,56 +1273,23 @@ Think: Color calibration target, passport photo accuracy.
 
                 if (isFaithfulMode) {
                   // ═══════════════════════════════════════════════════════════════════
-                  // 🔒 MODE 1: FAITHFUL (RESTAURATION & SUBLIMATION) - v7.12.0 SINGLE SOURCE
+                  // 🛡️ VOIE 1: FAITHFUL (RESTAURATION & SUBLIMATION) - v8.0 GREENFIELD
                   // ═══════════════════════════════════════════════════════════════════
-                  console.log(`[Variant ${variantIndex}] 🛡️ Building FAITHFUL Engine v7.12.0...`);
+                  // SINGLE SOURCE OF TRUTH: Tout est encapsulé dans buildFaithfulPrompt
+                  // ═══════════════════════════════════════════════════════════════════
+                  console.log(`[Variant ${variantIndex}] 🛡️ Building FAITHFUL Engine v8.0...`);
 
-                  // 1. DÉFINITION DES LOCKS (Hardcoded ici pour sécurité)
-                  const FAITHFUL_CLOTHING_LOCK = "CLOTHING LOCK: Strictly preserve clothing HUE and LUMINANCE. Black stays Black. White stays White.";
-                  const FAITHFUL_OSTEOLOGICAL_LOCK = "STRUCTURE LOCK: Lock Zygomatic arch, Mandibular angle, and Interpupillary distance. Touch texture only.";
+                  // 🎯 UNIQUE CALL - Tout est calculé à l'intérieur de buildFaithfulPrompt
+                  variantPrompt = buildFaithfulPrompt({
+                    variantIndex,
+                    signatureBlend,
+                    coherentPrompt: safeCoherentPrompt,
+                    intensity: currentMode as 'subtle' | 'balanced' | 'intense',
+                    skinTone: analysisData?.detected_skin_tone,
+                    category: category || 'Selfie/Portrait'
+                  });
 
-                  // 2. LOGIQUE V4 PURISTE vs V1-V3 STUDIO (Cerveau)
-                  // V4 est toujours l'index 3 (Technical Polish)
-                  const isPuristMode = (variantIndex === 3);
-                  const isHighIntensity = (currentMode === 'intense' || currentMode === 'balanced');
-
-                  let lightingDirective = "";
-
-                  if (isPuristMode) {
-                    // V4: INTERDICTION TOTALE DE RELIGHTING
-                    lightingDirective = "LIGHTING: PRESERVE ORIGINAL DIRECTION. NO RELIGHTING. OPTICAL CORRECTION ONLY.";
-                  } else if (isHighIntensity) {
-                    // V1-V3 + Intense/Balanced: AUTORISATION DE RELIGHTING
-                    lightingDirective = "LIGHTING PHYSICS: Amplify existing key light. Match subject shadows to environment tint (Ambient Bounce).";
-                  } else {
-                    // V1-V3 + Subtle: ENHANCE ONLY
-                    lightingDirective = "LIGHTING: Enhance existing contrast without changing direction.";
-                  }
-
-                  // 3. ASSEMBLAGE FINAL (ASSIGNATION UNIQUE)
-                  // On construit TOUT le prompt ici. Pas d'ajouts après.
-                  variantPrompt = `
-${FAITHFUL_CLOTHING_LOCK}
-${FAITHFUL_OSTEOLOGICAL_LOCK}
-${lightingDirective}
-
-VARIANT PHILOSOPHY:
-${signatureBlend.philosophy}
-
-TECHNICAL DIRECTIVES:
-${signatureBlend.technicalDirectives}
-
-IMAGE CONTEXT:
-${safeCoherentPrompt}
-`.trim();
-
-                  // 4. SANITIZATION PRÉVENTIVE
-                  if (variantPrompt.includes("[object Object]")) {
-                    throw new Error("CRITICAL: Faithful Blend contains invalid object data");
-                  }
-
-                  console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL v7.12.0: ${variantPrompt.length} chars`);
-                  console.log(`[Variant ${variantIndex}] 🔒 LOCKS: CLOTHING + OSTEOLOGICAL + ${isPuristMode ? 'PURIST' : (isHighIntensity ? 'LIGHT_WRAP' : 'ENHANCE')}`);
+                  console.log(`[Variant ${variantIndex}] 🎬 FAITHFUL v8.0: ${variantPrompt.length} chars`);
 
                 } else {
                   // ═══════════════════════════════════════════════════════════════════
@@ -1902,35 +1890,26 @@ ${skinToneProtectionText}${framingConstraintText}`;
                 }
 
                 // ═══════════════════════════════════════════════════════════════════
-                // 🧹 v7.9.0 FINAL SANITIZATION - SURVIVAL MODE
+                // 🧹 v8.0 FINAL SANITIZATION - SINGLE SOURCE OF TRUTH
                 // ═══════════════════════════════════════════════════════════════════
-                console.log(`[Variant ${variantIndex}] 🧹 FINAL CHECK: ${finalPrompt.length} chars`);
+                console.log(`[Variant ${variantIndex}] 🧹 PRE-SANITIZATION: ${finalPrompt.length} chars`);
 
-                // 🚨 CRITICAL BUG KILLERS
+                // 🎯 v8.0: Use centralized sanitizer from promptGenerator.ts
+                const currentSanitizeMode = isFaithfulMode ? 'faithful' : 'creative';
+                finalPrompt = sanitizePromptForGeneration(finalPrompt, currentSanitizeMode);
+
+                // 🚨 FINAL INTEGRITY CHECK (backup protection)
                 if (finalPrompt.includes('[object Object]')) {
-                  console.error(`[Variant ${variantIndex}] 🚨 CRITICAL: [object Object] detected! Killing...`);
+                  console.error(`[Variant ${variantIndex}] 🚨 CRITICAL: [object Object] survived sanitization! Emergency cleanup...`);
                   finalPrompt = finalPrompt.replace(/\[object Object\]/g, '');
                 }
 
                 if (finalPrompt.includes('undefined')) {
-                  console.warn(`[Variant ${variantIndex}] ⚠️ 'undefined' detected, killing...`);
+                  console.warn(`[Variant ${variantIndex}] ⚠️ 'undefined' survived sanitization, emergency cleanup...`);
                   finalPrompt = finalPrompt.replace(/\bundefined\b/g, '');
                 }
 
-                // 🔧 v7.9.0 ADDITIONAL SANITIZATION - Kill broken patterns
-                // Remove any bracketed translation keys like [PORTRAIT_DEFAULT] or [LINKEDIN_...]
-                if (/\[[A-Z_]+\]/.test(finalPrompt)) {
-                  console.warn(`[Variant ${variantIndex}] ⚠️ Unresolved translation key detected, killing...`);
-                  finalPrompt = finalPrompt.replace(/\[[A-Z_]+\]/g, '');
-                }
-
-                // Remove null strings
-                finalPrompt = finalPrompt.replace(/\bnull\b/g, '');
-
-                // Remove excessive whitespace and empty lines
-                finalPrompt = finalPrompt.replace(/\n{3,}/g, '\n\n').trim();
-
-                console.log(`[Variant ${variantIndex}] 🧹 Sanitized: ${finalPrompt.length} chars`);
+                console.log(`[Variant ${variantIndex}] 🧹 POST-SANITIZATION: ${finalPrompt.length} chars`);
 
                 if (bananaModel === 'banana-pro') {
                   console.log(`[Variant ${variantIndex}] 🍌🍌 Using Banana Pro (Google AI Studio)`);
