@@ -1,9 +1,111 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v7.8.0 - SEMANTIC ATOMIC LIBRARY (Infinite Combinatorics)
-**Date**: 2025-12-20
+**Version**: v8.0.0 - GREENFIELD ARCHITECTURE (Single Source of Truth)
+**Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🏗️ v8.0.0 - GREENFIELD ARCHITECTURE (Single Source of Truth)
+
+### Problème Résolu
+**Symptôme:** Code spaghetti dans `enhance-image/index.ts` avec logique Faithful/Creative éparpillée, termes toxiques dans les fonctions, et risque de contamination croisée.
+**Cause racine:** Absence d'encapsulation totale et de fonction dédiée pour le mode Faithful.
+
+### Solution: Architecture GREENFIELD
+
+**3 LOIS CARDINALES:**
+
+| Loi | Nom | Règle |
+|-----|-----|-------|
+| **LOI 1** | ÉTANCHÉITÉ | Zero crossing Faithful↔Creative. Chemins mutuellement exclusifs. |
+| **LOI 2** | ENCAPSULATION | Toute logique dans des fonctions dédiées. Pas de verrues externes. |
+| **LOI 3** | UNICITÉ | Assignment unique du prompt (`=`). Interdit: `+=` |
+
+### Nouvelles Fonctions
+
+| Fonction | Emplacement | Rôle |
+|----------|-------------|------|
+| `buildFaithfulPrompt()` | promptGenerator.ts:1113 | Encapsule 100% de la logique Faithful |
+| `buildCreativeEngine()` | promptGenerator.ts:1286 | Encapsule 100% de la logique Creative |
+| `sanitizePromptForGeneration()` | promptGenerator.ts | Dernière étape avant API |
+
+### buildFaithfulPrompt() - Contenu
+
+```typescript
+export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
+  // 1. BIOMETRIC_LOCK (v8.0) - Iris Pigment + Bone Structure
+  // 2. CLOTHING_LOCK (v8.0) - Absolute HUE/LUMINANCE preservation
+  // 3. SKIN_PROTECTION (v8.0) - CIE Lab color space + Ethnic tones
+  // 4. LIGHTING_LOGIC - V4 Purist vs V1-V3 Studio
+  // 5. ZONE_SYSTEM - Signature Blend integration
+  // 6. CONTEXT - coherentPrompt injection
+}
+```
+
+### V4 Purist vs V1-V3 Studio
+
+| Variant | Mode | Relighting | Description |
+|---------|------|------------|-------------|
+| **V4 (index 3)** | PURIST | ❌ INTERDIT | Correction optique uniquement. NO relighting. |
+| **V1-V3** | STUDIO | ✅ Autorisé | Semantic Relighting selon intensité |
+
+### buildCreativeEngine() - 3 Moteurs Exclusifs
+
+| Moteur | Intensité | Strength | Permissions |
+|--------|-----------|----------|-------------|
+| `buildCreativeMotorSubtle` | subtle | 0.55 | Downgraded. No pose/composition shift. |
+| `buildCreativeMotorBalanced` | balanced | 0.65 | Normal. Semantic Relighting OK. |
+| `buildCreativeMotorIntense` | intense | 0.85 | Full capabilities. Max enhancement. |
+
+### Purification Toxique (Sanitizer v8.0)
+
+**15+ lignes corrigées:**
+
+| Avant (TOXIQUE) | Après (SAFE) |
+|-----------------|--------------|
+| `preserve bone structure` | `LOCK bone structure` |
+| `preserve identity` | `LOCK identity` |
+| `Keep original eye color` | `LOCK original eye color` |
+| `Preserve original lighting mood` | `Respect lighting mood authenticity` |
+| `preserve design exactly` | `LOCK design exactly` |
+
+### Routing dans enhance-image/index.ts
+
+```typescript
+// v8.0 GREENFIELD - SINGLE SOURCE OF TRUTH
+if (isFaithfulMode) {
+  variantPrompt = buildFaithfulPrompt({...}); // UNIQUE CALL
+} else {
+  const creativeEngine = buildCreativeEngine({...});
+  variantPrompt = creativeEngine.fullDirective; // UNIQUE CALL
+}
+
+// Sanitization OBLIGATOIRE avant API
+finalPrompt = sanitizePromptForGeneration(finalPrompt, currentSanitizeMode);
+```
+
+### Fichiers Modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `promptGenerator.ts` | +buildFaithfulPrompt(), +FaithfulEngineParams, purification 15 lignes toxiques |
+| `enhance-image/index.ts` | Routing simplifié v8.0, imports GREENFIELD, sanitization centralisée |
+
+### Audit de Conformité
+
+| Critère | Status |
+|---------|--------|
+| BIOMETRIC_LOCK avec Iris Pigment | ✅ |
+| CLOTHING_LOCK absolute | ✅ |
+| SKIN_PROTECTION CIE Lab | ✅ |
+| V4 Purist logic | ✅ |
+| 3 Moteurs exclusifs | ✅ |
+| Zero termes toxiques | ✅ |
+| LOI 1 ÉTANCHÉITÉ | ✅ |
+| LOI 2 ENCAPSULATION | ✅ |
+| LOI 3 UNICITÉ | ✅ |
 
 ---
 

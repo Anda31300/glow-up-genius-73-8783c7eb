@@ -1,8 +1,8 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 1.1.0
-**Dernière mise à jour:** 2025-12-14
+**Version:** 2.0.0 (aligns with v8.0.0 GREENFIELD)
+**Dernière mise à jour:** 2025-12-21
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
 ---
@@ -927,14 +927,18 @@ let prompt = basePrompt;
 if (creative) prompt += creativeRules;     // 🚨 DANGER : Risque de doublons
 if (derivative) prompt += derivativeRules; // 🚨 DANGER : Risque de conflit
 
-// ✅ OBLIGATOIRE (Source de Vérité Unique) :
-const engine = buildEngine(...allParams);  // Le moteur gère toute la logique interne
-const prompt = engine.fullDirective;       // Une seule assignation propre
+// ✅ OBLIGATOIRE (Source de Vérité Unique v8.0) :
+// FAITHFUL:
+variantPrompt = buildFaithfulPrompt({...}); // Une seule fonction, tout dedans
+
+// CREATIVE:
+const engine = buildCreativeEngine({...});  // Le moteur gère toute la logique interne
+variantPrompt = engine.fullDirective;       // Une seule assignation propre
 ```
 
 ### RÈGLE 2 : L'ENCAPSULATION TOTALE
 
-Si une logique (ex: Outfit, Lighting, Safety) dépend du contexte, elle doit être calculée **À L'INTÉRIEUR** du Moteur (`buildCreativeEngine` ou `signatureBlend`), **jamais ajoutée comme une verrue externe** dans le fichier principal.
+Si une logique (ex: Outfit, Lighting, Safety) dépend du contexte, elle doit être calculée **À L'INTÉRIEUR** du Moteur (`buildFaithfulPrompt`, `buildCreativeEngine` ou `signatureBlend`), **jamais ajoutée comme une verrue externe** dans le fichier principal.
 
 **Pourquoi ?** Si l'Outfit est ajouté à l'extérieur, il ne "sait" pas que le Moteur a décidé d'un fond "Plage", et il risque d'injecter "Costume".
 
@@ -995,5 +999,5 @@ const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderMode);
 
 ---
 
-**🔒 VERSION:** v7.8.3 - SCORCHED EARTH + ANTI-FRANKENSTEIN
-**📅 Dernière mise à jour:** 2025-12-20
+**🔒 VERSION:** v8.0.0 - GREENFIELD ARCHITECTURE + ANTI-FRANKENSTEIN
+**📅 Dernière mise à jour:** 2025-12-21
