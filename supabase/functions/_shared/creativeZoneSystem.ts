@@ -625,41 +625,42 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
 
     VACATION: {
       background: [
-        'tropical beach with turquoise water',
-        'mountain vista at sunrise',
-        'Mediterranean terrace with bougainvillea',
-        'pool resort shimmer',
-        'safari landscape golden hour',
-        'ancient ruins with dramatic sky'
+        'tropical beach with turquoise Caribbean water and white sand',
+        'mountain vista at sunrise with mist layers and dramatic peaks',
+        'Mediterranean terrace with pink bougainvillea and Santorini domes',
+        'infinity pool edge with resort shimmer and palm reflection',
+        'safari landscape at golden hour with acacia tree silhouette',
+        'ancient ruins with dramatic cloud sky and warm limestone'
       ],
       lighting: [
-        'bright travel sun with fill',
-        'adventure daylight high contrast',
-        'exotic golden hour warmth',
-        'destination magic hour',
-        'tropical paradise glow'
+        'bright tropical sun 6500K with reflector fill from sand bounce',
+        'adventure daylight with high contrast and UV clarity filter effect',
+        'exotic golden hour warmth 3000K with long shadows depth',
+        'magic hour destination glow with balanced sky-subject exposure',
+        'tropical paradise rim light through palm fronds'
       ],
       colors: [
-        'azure blues and turquoise',
-        'tropical greens and yellows',
-        'sunset warm oranges',
-        'mediterranean whites and blues',
-        'earth adventure palette'
+        'azure ocean blues with turquoise highlights RGB(0,+15,+20)',
+        'tropical saturated greens and golden yellows vibrance +25',
+        'sunset warm oranges with coral undertones in skin',
+        'Mediterranean whites and Aegean blues with terracotta accents',
+        'earth adventure palette with safari browns and savanna golds'
       ],
       bokeh: [
-        'palm shadow play soft',
-        'water shimmer sparkle',
-        'distant landmark blur',
-        'travel depth bokeh',
-        'paradise glow softness'
+        'palm frond shadow play with dappled soft light patterns',
+        'water surface shimmer with sparkle highlights f/2.8',
+        'distant landmark blur maintaining recognizable silhouette',
+        'travel depth bokeh with environmental context preserved',
+        'paradise glow softness with lens flare kiss'
       ],
       mood: [
-        'explorer joy',
-        'relaxed freedom',
-        'adventure spirit',
-        'wanderlust happiness',
-        'living my best life'
-      ]
+        'explorer joy with authentic discovery excitement',
+        'relaxed vacation freedom and carefree energy',
+        'adventure spirit with wanderlust-inducing composition',
+        'living my best life hashtag-worthy moment',
+        'bucket list destination achievement glow'
+      ],
+      props: ['straw hat edge', 'sunglasses reflection', 'cocktail glass blur', 'passport corner hint', 'camera strap visible', 'suitcase tag bokeh']
     },
 
     WEDDING: {
@@ -703,80 +704,82 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
 
     FITNESS: {
       background: [
-        'gym equipment blur industrial',
-        'outdoor track dynamic',
-        'crossfit box raw',
-        'yoga studio zen',
-        'mountain trail energetic',
-        'boxing ring dramatic'
+        'CrossFit box with industrial equipment blur and exposed brick',
+        'outdoor running track with stadium lights at golden hour',
+        'premium gym floor with weight rack bokeh and mirror reflection',
+        'yoga studio zen with natural wood and soft diffused light',
+        'mountain trail with morning mist and nature backdrop',
+        'boxing ring corner with dramatic overhead spot lighting'
       ],
       lighting: [
-        'dramatic side light muscle definition',
-        'energetic harsh contrast',
-        'motivational bright atmosphere',
-        'athletic natural outdoors',
-        'high contrast gym lighting'
+        'dramatic side light for muscle definition 90° hard key ratio 8:1',
+        'high contrast athletic lighting with specular sweat highlights',
+        'motivational bright overhead with subtle fill maintaining texture',
+        'outdoor golden hour rim light on athletic silhouette 3200K',
+        'gym harsh overhead with strategic shadow for body contouring'
       ],
       colors: [
-        'industrial grays and blacks',
-        'energetic orange accents',
-        'power red touches',
-        'clean white black contrast',
-        'neon athletic accent'
+        'industrial grays with punchy skin warmth contrast RGB(+8,+4,0)',
+        'energetic orange and black athletic brand palette',
+        'power red accents against clean monochrome background',
+        'high contrast black and white with preserved skin tones',
+        'neon accent lighting reflected on skin with cyan-magenta split'
       ],
       bokeh: [
-        'equipment blur industrial',
-        'sweat drops shimmer',
-        'dynamic motion blur',
-        'focused depth separation',
-        'gym atmosphere bokeh'
+        'gym equipment bokeh with industrial metal texture blur f/2.0',
+        'sweat drop shimmer with macro detail on skin surface',
+        'dynamic motion blur suggesting explosive power movement',
+        'focused depth separation isolating physique from environment',
+        'atmospheric gym haze with light beam volumetric effect'
       ],
       mood: [
-        'powerful determination',
-        'athletic excellence',
-        'health vitality',
-        'transformation journey',
-        'unstoppable energy'
-      ]
+        'powerful determination with visible effort and grit',
+        'athletic excellence peak performance captured',
+        'health transformation journey milestone moment',
+        'unstoppable energy radiating physical confidence',
+        'gym motivation poster-worthy inspirational intensity'
+      ],
+      props: ['dumbbell in hand', 'water bottle with condensation', 'resistance band tension', 'gym towel on shoulder', 'protein shaker blur', 'fitness tracker visible']
     },
 
     SOCIAL: {
       background: [
-        'lifestyle home corner aesthetic',
-        'urban street trendy',
-        'casual café vibes',
-        'park natural golden',
-        'friend gathering blur',
-        'rooftop city views'
+        'aesthetic home corner with monstera plant and natural textures',
+        'urban street with graffiti blur and golden hour backlight',
+        'trendy café interior with Edison bulb bokeh orbs f/1.4',
+        'park bench with dappled sunlight through tree canopy',
+        'friend gathering with shallow depth candid blur',
+        'rooftop terrace with city skyline at blue hour'
       ],
       lighting: [
-        'natural authentic daylight',
-        'lifestyle casual soft',
-        'spontaneous golden hour',
-        'relaxed soft window',
-        'Instagram perfect glow'
+        'natural window light 5500K with 2:1 shadow fill ratio',
+        'golden hour backlight with lens flare kiss at 3200K',
+        'soft overcast daylight with subtle rim separation',
+        'Instagram-perfect ring light catchlights with diffused fill',
+        'lifestyle tungsten warmth mixed with natural ambient 4000K blend'
       ],
       colors: [
-        'warm naturals muted',
-        'trendy muted palette',
-        'authentic earth tones',
-        'relatable everyday colors',
-        'aesthetic soft palette'
+        'VSCO-inspired muted palette with lifted shadows RGB(+8,+5,+12)',
+        'warm naturals with orange-teal split-tone grading',
+        'authentic earth tones with subtle fade in highlights',
+        'trendy desaturated pastels with punchy skin warmth',
+        'aesthetic soft palette with crushed blacks and creamy highlights'
       ],
       bokeh: [
-        'lifestyle blur natural',
-        'casual depth authentic',
-        'authentic softness',
-        'natural separation subtle',
-        'everyday blur'
+        'lifestyle blur f/1.4 with swirly vintage lens character',
+        'casual depth with authentic out-of-focus texture',
+        'dreamy glow with subtle chromatic aberration at edges',
+        'natural separation with maintained environmental context',
+        'smartphone-quality depth simulation with edge detection'
       ],
       mood: [
-        'genuine authenticity',
-        'relatable charm',
-        'casual confidence',
-        'real personality',
-        'main character energy'
-      ]
+        'genuine authenticity with effortless cool',
+        'relatable charm with main character confidence',
+        'casual scroll-stopping magnetism',
+        'real personality with curated spontaneity',
+        'viral potential with shareable aesthetics'
+      ],
+      props: ['iced latte in hand', 'trendy tote bag edge', 'sunglasses pushed up', 'airpods visible']
     },
 
     CYBERPUNK: {
@@ -859,41 +862,42 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
 
     FAMILY: {
       background: [
-        'warm home interior cozy',
-        'garden gathering sunny',
-        'holiday decoration festive',
-        'generation portrait classic',
-        'cozy living room natural',
-        'beach family sunset'
+        'warm living room with soft natural light through sheer curtains',
+        'backyard garden with dappled sunlight and green foliage blur',
+        'holiday decorated fireplace mantel with twinkling lights bokeh',
+        'classic studio setup with warm gray seamless and family positioning',
+        'cozy kitchen with morning light streaming through window 5000K',
+        'beach sunset silhouette with golden sand and turquoise water blur'
       ],
       lighting: [
-        'warm embracing soft',
-        'soft window light gentle',
-        'loving natural glow',
-        'tender diffused warm',
-        'golden hour family'
+        'warm embracing window light 4500K with reflector fill 3:1 ratio',
+        'soft diffused natural with gentle wraparound on multiple subjects',
+        'golden hour warmth 3200K with rim light separation on hair',
+        'tender soft clamshell for flattering all ages simultaneously',
+        'holiday ambient mixed with flash fill for balanced exposure'
       ],
       colors: [
-        'warm family earth tones',
-        'cozy neutrals comfortable',
-        'holiday festive accents',
-        'nostalgic soft palette',
-        'loving warm hues'
+        'warm earth tones with coordinated outfit harmony RGB(+12,+8,+2)',
+        'cozy neutrals with autumn palette undertones in shadows',
+        'nostalgic film-inspired warmth with subtle grain texture',
+        'loving warm hues with unified color story across generations',
+        'holiday festive reds and greens balanced with skin warmth'
       ],
       bokeh: [
-        'home blur comfortable',
-        'family gathering depth',
-        'loving softness warm',
-        'generational blur classic',
-        'memory soft focus'
+        'home environment blur maintaining context and warmth f/2.8',
+        'family gathering depth with all subjects sharp focus plane',
+        'generational portrait bokeh with subtle background recognition',
+        'memory-like soft focus with dreamy quality at edges',
+        'inclusive depth allowing environmental storytelling'
       ],
       mood: [
-        'loving connection',
-        'family bond strong',
-        'cherished moments',
-        'generational love',
-        'warmth togetherness'
-      ]
+        'loving intergenerational connection captured authentically',
+        'family bond strength with individual personality visible',
+        'cherished heirloom-quality moments frozen in time',
+        'generational legacy with timeless presentation',
+        'warmth togetherness radiating through genuine expressions'
+      ],
+      props: ['family heirloom visible', 'matching outfit coordination', 'pet included naturally', 'seasonal decorations subtle']
     },
 
     SUPERCARS: {
@@ -977,11 +981,43 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
     },
 
     DEFAULT: {
-      background: ['professional studio gradient', 'neutral clean backdrop', 'contextual elegant setting'],
-      lighting: ['balanced three-point studio', 'natural skin-flattering', 'soft diffused key'],
-      colors: ['neutral professional', 'clean subtle warmth', 'versatile palette'],
-      bokeh: ['smooth professional blur', 'clean depth separation', 'subtle gradient'],
-      mood: ['polished professional', 'versatile enhancement', 'clean presentation']
+      background: [
+        'high-end commercial infinity cove gradient gray-to-white',
+        'Savage seamless paper Thunder Gray #74 with subtle texture',
+        'premium studio backdrop with Profoto B10+ spill',
+        'architectural neutral corner with natural skylight',
+        'modern minimalist wall with subtle shadow play',
+        'professional photo booth setup with ring light reflection'
+      ],
+      lighting: [
+        'Rembrandt triangle lighting at 45° with 85mm f/1.8 bokeh',
+        'classic three-point setup: key at 2:1 ratio, fill at 4:1, hair light',
+        'butterfly beauty lighting with silver reflector chin fill',
+        'soft clamshell setup with 36-inch octabox above and V-flat below',
+        'split lighting for dramatic depth with subtle fill'
+      ],
+      colors: [
+        'neutral gray with skin-complementing warm undertones RGB(+5,+3,0)',
+        'balanced D65 white point with subtle warmth in midtones',
+        'clean commercial palette optimized for CMYK conversion',
+        'versatile neutral allowing any outfit color to pop',
+        'skin-flattering warmth without color cast'
+      ],
+      bokeh: [
+        'smooth creamy f/1.8 background separation 85mm lens character',
+        'professional depth with gentle gradient falloff',
+        'studio infinity blur with no harsh edges',
+        'subject-isolating bokeh with subtle tonal variation',
+        'portrait-grade separation with maintained shoulder context'
+      ],
+      mood: [
+        'commercial-grade polish with editorial confidence',
+        'versatile excellence suitable for any platform',
+        'professional approachability with subtle warmth',
+        'clean contemporary presentation with timeless quality',
+        'premium headshot energy with natural charisma'
+      ],
+      props: ['subtle laptop edge blur', 'premium watch hint', 'professional blazer texture']
     }
   },
 
@@ -1108,41 +1144,42 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
 
     FAMILY: {
       background: [
-        'home portrait warm',
-        'expecting parents nursery',
-        'new parents joy',
-        'anniversary celebration',
-        'multigenerational gathering',
-        'holiday family home'
+        'warm home corner with afternoon window light and family photos blur',
+        'expecting parents nursery with soft pastel decor and crib bokeh',
+        'new parents joy with baby bassinet edge and soft blanket texture',
+        'anniversary venue with elegant floral arrangements blurred',
+        'multigenerational living room with heirloom furniture depth',
+        'holiday home with fireplace glow and twinkling lights bokeh'
       ],
       lighting: [
-        'family foundation warm',
-        'partnership warmth soft',
-        'loving parents glow',
-        'legacy lighting timeless',
-        'home warmth natural'
+        'family warmth 4200K with soft wraparound fill ratio 3:1',
+        'partnership unified shadow direction with baby-safe diffusion',
+        'loving parents glow with no harsh shadows gentle wrap',
+        'legacy Rembrandt 45° synchronized on both subjects',
+        'natural sheer curtain light creating soft gradient fall-off'
       ],
       colors: [
-        'family warm palette',
-        'nurturing tones soft',
-        'partnership colors balanced',
-        'generational warm hues',
-        'home comfort colors'
+        'family warm palette unified skin harmony RGB(+10,+6,+2)',
+        'nurturing soft pastels with muted background tones',
+        'partnership coordinated outfit complementary hues',
+        'generational warmth bridging different complexions gracefully',
+        'home comfort neutrals with wood and fabric undertones'
       ],
       bokeh: [
-        'home depth comfortable',
-        'family softness warm',
-        'partnership blur balanced',
-        'loving background soft',
-        'legacy blur timeless'
+        'home depth keeping couple sharp f/3.5 with nursery blur',
+        'family softness with recognizable environment context',
+        'partnership balanced blur with baby in sharp focus zone',
+        'loving background with subtle memorabilia hints visible',
+        'legacy heirloom quality separation timeless feel'
       ],
       mood: [
-        'partnership strength',
-        'family builders proud',
-        'loving foundation',
-        'generational legacy',
-        'forever together'
-      ]
+        'partnership strength with visible loving connection radiating',
+        'family builders pride with hopeful forward-looking energy',
+        'loving foundation stability and warmth emanating',
+        'generational legacy timeless portrait dignity',
+        'forever together commitment visible in body language'
+      ],
+      props: ['baby between couple', 'ultrasound photo edge', 'wedding rings visible', 'anniversary flowers blur']
     },
 
     CYBERPUNK: {
@@ -1261,11 +1298,43 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
     },
 
     DEFAULT: {
-      background: ['elegant studio neutral', 'tasteful location matching', 'harmonious setting'],
-      lighting: ['flattering dual-subject', 'balanced exposure both', 'connection lighting'],
-      colors: ['harmonious couple palette', 'balanced warm tones', 'unified colors'],
-      bokeh: ['couple depth balanced', 'unified blur soft', 'together focus'],
-      mood: ['connected harmonious', 'well-composed together', 'balanced presence']
+      background: [
+        'elegant studio with dual-subject optimized positioning gray gradient',
+        'tasteful indoor location with architectural interest and depth',
+        'harmonious outdoor setting with complementary natural backdrop',
+        'modern minimalist interior with clean lines and neutral tones',
+        'romantic garden setting with soft natural foliage blur',
+        'contemporary art gallery with white walls and subtle art blur'
+      ],
+      lighting: [
+        'dual-subject Rembrandt setup with synchronized 45° keys at 2:1 ratio',
+        'balanced exposure for both subjects with unified shadow direction',
+        'connection-emphasizing soft light wrapping both subjects equally',
+        'romantic warm fill at 4000K with subtle rim separation on both',
+        'natural window light positioning both subjects in same light zone'
+      ],
+      colors: [
+        'harmonious couple palette with coordinated warm undertones RGB(+8,+5,+2)',
+        'balanced skin tones respecting individual complexions unified warmth',
+        'unified color story with complementary outfit consideration',
+        'romantic warm palette with subtle rose in highlights',
+        'timeless neutral with subtle warmth for longevity'
+      ],
+      bokeh: [
+        'couple-optimized depth keeping both subjects sharp f/2.8 minimum',
+        'unified background blur with contextual environment hints',
+        'together-focused bokeh maintaining relationship in frame',
+        'romantic soft background with maintained couple connection',
+        'environmental storytelling blur with couple isolation'
+      ],
+      mood: [
+        'connected harmonious partnership radiating genuine affection',
+        'well-composed together with individual personalities visible',
+        'balanced dual presence with neither overshadowing',
+        'authentic couple energy with natural interaction captured',
+        'timeless partnership portrait with heirloom quality'
+      ],
+      props: ['intertwined hands visible', 'matching jewelry hint', 'shared object connection', 'coordinated outfit detail']
     }
   },
 
@@ -1469,11 +1538,41 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
     },
 
     DEFAULT: {
-      background: ['fashion studio appropriate', 'location setting styled', 'brand-appropriate backdrop'],
-      lighting: ['fabric-flattering even', 'true color rendering', 'fashion standard'],
-      colors: ['on-trend palette', 'style-appropriate', 'fashion-forward'],
-      bokeh: ['fashion depth clean', 'garment focus', 'style blur'],
-      mood: ['stylish presentation', 'well-presented polish', 'trend-aware']
+      background: [
+        'commercial infinity cove seamless with designer rack edge blur',
+        'editorial styled location with aspirational furniture context',
+        'lifestyle boutique interior with full-length mirror reflection',
+        'minimalist showroom with architectural lines and neutral walls',
+        'backstage runway area with fashion week energy and rack blur'
+      ],
+      lighting: [
+        'fashion softbox 45° fabric-flattering diffusion 5500K ratio 2:1',
+        'editorial dramatic shadow for garment texture depth 4:1 ratio',
+        'commercial even front-side balance detail-revealing balanced',
+        'beauty dish overhead with V-flat reflector bounce for drape',
+        'natural window sheer diffusion soft fabric rendering'
+      ],
+      colors: [
+        'on-trend seasonal preserving fabric true color integrity',
+        'editorial mood undertones with subtle grade RGB(+4,+2,0)',
+        'commercial neutral allowing outfit hero color prominence',
+        'lifestyle warmth with aspirational authentic representation',
+        'brand-consistent designer color palette accuracy'
+      ],
+      bokeh: [
+        'fashion f/2.8 separation garment sharp model isolated clean',
+        'editorial depth context blur with clear subject isolation',
+        'commercial f/4.0 minimal blur full outfit visible',
+        'lifestyle environmental bokeh recognizable aspirational setting',
+        'runway linear depth gradient clean background separation'
+      ],
+      mood: [
+        'stylish commercial polish campaign-ready brand confidence',
+        'fashion presentation excellence with editorial finish quality',
+        'trend-aware contemporary execution timeless technique',
+        'aspirational lifestyle attainable with authentic appeal',
+        'designer-quality output ready for brand deployment'
+      ]
     }
   },
 
@@ -1638,11 +1737,41 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
     },
 
     DEFAULT: {
-      background: ['product backdrop appropriate', 'commercial setting clean', 'neutral professional'],
-      lighting: ['commercial product even', 'detail revealing', 'standard product'],
-      colors: ['product accurate', 'neutral support', 'commercial clean'],
-      bokeh: ['product focus', 'commercial depth', 'clean blur'],
-      mood: ['professional product', 'clear presentation', 'commercial ready']
+      background: [
+        'Apple-style pure white infinity cove with seamless floor sweep',
+        'editorial marble surface with subtle veining texture detail',
+        'lifestyle wooden table with natural grain and plant edge blur',
+        'commercial gradient gray to white with shadow anchor',
+        'contextual workspace desk with laptop edge and coffee blur'
+      ],
+      lighting: [
+        'commercial softbox top-down 5500K with front fill ratio 2:1',
+        'product photography strip lights for edge definition specular',
+        'natural window side-light with reflector bounce detail reveal',
+        'editorial dramatic with intentional shadow for depth 4:1',
+        'hero lighting with rim separation and surface reflection control'
+      ],
+      colors: [
+        'product-accurate true color calibrated sRGB D65 white point',
+        'neutral support backdrop allowing product color dominance',
+        'commercial clean with subtle warmth for appeal RGB(+3,+2,0)',
+        'lifestyle contextual palette complementing product tones',
+        'brand-consistent color accuracy for catalog integrity'
+      ],
+      bokeh: [
+        'product sharp focus f/8 with minimal depth for full detail',
+        'commercial controlled blur f/4 isolating hero product',
+        'lifestyle environmental context blur with product sharp',
+        'editorial dramatic depth with intentional background softness',
+        'macro detail sharp with surrounding blur for texture emphasis'
+      ],
+      mood: [
+        'professional commercial polish purchase-ready confidence',
+        'clear product presentation with detail visibility priority',
+        'aspirational lifestyle context with authentic appeal',
+        'premium quality perception with luxury positioning',
+        'conversion-optimized shoppable with trust-building clarity'
+      ]
     }
   },
 
@@ -1691,40 +1820,40 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
 
     SOCIAL: {
       background: [
-        'cute home setting aesthetic',
-        'park adventure playful',
-        'pet bed cozy stylish',
-        'playful environment fun',
-        'café pet-friendly trendy',
-        'urban sidewalk interesting'
+        'aesthetic home corner with monstera plant and cozy pet bed',
+        'park adventure with golden hour backlight and grass bokeh',
+        'stylish pet bed with trendy blanket texture and toy edge',
+        'pet-friendly café with Edison bulb bokeh and latte blur',
+        'urban sidewalk with interesting texture and city blur f/1.8',
+        'beach with paw prints in sand and ocean shimmer background'
       ],
       lighting: [
-        'adorable natural soft',
-        'playful bright fun',
-        'pet personality flattering',
-        'cute lighting Instagram',
-        'shareable glow perfect'
+        'adorable natural soft window light 5000K with eye catchlight',
+        'playful bright outdoor with golden hour rim on fur 3200K',
+        'Instagram ring light catchlights with diffused fill flattering',
+        'cute overcast soft light for even fur rendering no harsh shadow',
+        'sunset backlight with translucent ear glow and fur halo'
       ],
       colors: [
-        'pet-friendly warm palette',
-        'playful colors fun',
-        'cute tones aesthetic',
-        'heartwarming hues',
-        'Instagram pet palette'
+        'pet-friendly warm palette with fur-complementing tones RGB(+8,+6,+2)',
+        'playful vibrant colors with maintained coat accuracy',
+        'VSCO aesthetic muted with punchy eye color emphasis',
+        'heartwarming golden warmth with cozy autumn undertones',
+        'Instagram trending tones with viral-optimized saturation'
       ],
       bokeh: [
-        'pet blur adorable',
-        'cute depth soft',
-        'adorable softness sweet',
-        'shareable background pretty',
-        'viral potential blur'
+        'pet f/1.4 blur with swirly bokeh orbs and treat edge visible',
+        'cute depth soft with toy blur suggesting playful context',
+        'adorable softness with recognizable cozy environment hints',
+        'shareable background pretty with aesthetic home blur',
+        'viral-potential bokeh with interesting light shapes'
       ],
       mood: [
-        'adorable personality capture',
-        'pet love pure',
-        'shareable cute viral',
-        'viral potential maximum',
-        'Instagram pet star'
+        'adorable personality captured with unique character visible',
+        'pure pet love radiating with irresistible appeal',
+        'shareable cute with scroll-stopping viral potential',
+        'Instagram pet star quality with professional finish',
+        'heartwarming content with universal aww factor'
       ]
     },
 
@@ -1808,11 +1937,41 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
     },
 
     DEFAULT: {
-      background: ['pet backdrop clean', 'natural outdoor setting', 'home environment warm'],
-      lighting: ['pet-friendly natural', 'fur flattering soft', 'eye catchlight'],
-      colors: ['warm pet palette', 'natural tones', 'friendly colors'],
-      bokeh: ['pet blur soft', 'natural depth', 'comfortable background'],
-      mood: ['lovable personality', 'well-captured pet', 'natural charm']
+      background: [
+        'studio portrait clean with gray seamless and pet-safe setup',
+        'natural outdoor park with grass blur and golden light',
+        'warm home living room with cozy blanket and familiar setting',
+        'backyard garden with natural foliage and afternoon light',
+        'professional pet studio with gray backdrop and toy props edge'
+      ],
+      lighting: [
+        'pet-friendly natural window 5000K with strong eye catchlight',
+        'fur-flattering soft diffused with coat texture detail visible',
+        'outdoor golden hour rim light 3200K with translucent ear glow',
+        'studio softbox with reflector fill for even coat rendering 2:1',
+        'overcast natural with no harsh shadows soft fur gradient'
+      ],
+      colors: [
+        'warm pet palette with coat-accurate representation RGB(+6,+4,+2)',
+        'natural earth tones complementing fur and eye colors',
+        'friendly warm hues with maintained breed color integrity',
+        'lifestyle warmth with natural environment undertones',
+        'balanced neutral allowing pet natural colors to dominate'
+      ],
+      bokeh: [
+        'pet f/2.8 soft blur with environmental context visible',
+        'natural depth with recognizable setting and comfort cues',
+        'comfortable home background blur with familiar elements',
+        'outdoor natural bokeh with grass and foliage softness',
+        'studio clean separation with professional depth control'
+      ],
+      mood: [
+        'lovable personality shining with unique character visible',
+        'well-captured pet with professional yet natural feel',
+        'natural charm with authentic pet expression frozen',
+        'heartwarming appeal with universal connection quality',
+        'professional pet portrait with personality priority'
+      ]
     }
   },
 
@@ -1978,11 +2137,41 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
     },
 
     DEFAULT: {
-      background: ['food surface appropriate', 'culinary context clean', 'dining setting'],
-      lighting: ['food photography warm', 'appetizing lighting', 'standard food light'],
-      colors: ['appetizing palette', 'food accurate', 'culinary warm'],
-      bokeh: ['food depth', 'dish focus', 'culinary blur'],
-      mood: ['appetizing presentation', 'well-styled dish', 'professional food']
+      background: [
+        'Bon Appétit style marble surface with fresh herb garnish edge',
+        'rustic wooden board with ingredient scatter and linen napkin',
+        'restaurant table setting with wine glass blur and cutlery',
+        'clean white plate on dark slate for contrast and drama',
+        'overhead flat-lay with multiple dishes and hands reaching in'
+      ],
+      lighting: [
+        'food photography side window 5500K with bounce fill ratio 3:1',
+        'appetizing warm directional 4500K for texture and steam glow',
+        'natural diffused daylight through sheer for soft gradients',
+        'dramatic side light for ingredient texture and condensation',
+        'overhead flat-lay even lighting with subtle shadow depth'
+      ],
+      colors: [
+        'appetizing warm palette enhancing ingredient freshness RGB(+8,+4,0)',
+        'food-accurate colors with slight saturation boost vibrance +15',
+        'culinary rich tones with maintained ingredient true colors',
+        'warm appetite-inducing with complementary garnish accent',
+        'editorial food grade with magazine-quality color depth'
+      ],
+      bokeh: [
+        'food macro f/2.8 with ingredient detail sharp and context blur',
+        'dish hero focus with plate edge and surface texture visible',
+        'culinary depth with background dining context recognizable',
+        'appetizing shallow depth emphasizing hero ingredient',
+        'overhead sharp with subtle vignette and edge softness'
+      ],
+      mood: [
+        'appetizing presentation triggering immediate hunger response',
+        'well-styled Michelin-worthy dish with chef precision',
+        'professional food photography with catalog quality',
+        'editorial worthy with story-telling composition',
+        'social-shareable with viral food content potential'
+      ]
     }
   },
 
@@ -2147,11 +2336,41 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
     },
 
     DEFAULT: {
-      background: ['architectural context appropriate', 'structure setting', 'building backdrop'],
-      lighting: ['architectural standard', 'space revealing', 'structure lighting'],
-      colors: ['contextual palette', 'building appropriate', 'architectural tones'],
-      bokeh: ['structure depth', 'architectural blur', 'building background'],
-      mood: ['well-composed structure', 'professional capture', 'architectural quality']
+      background: [
+        'architectural exterior with clean perspective and sky gradient',
+        'interior wide-angle with leading lines and spatial depth',
+        'structure detail close-up with material texture emphasis',
+        'real estate hero shot with landscaping context and curb appeal',
+        'commercial space with design elements and human scale reference'
+      ],
+      lighting: [
+        'architectural golden hour with warm facade and cool shadows',
+        'interior window-balanced HDR with no blown highlights',
+        'blue hour magic with artificial and natural light blend',
+        'commercial even lighting with true space representation',
+        'dramatic directional emphasizing architectural forms 4:1 ratio'
+      ],
+      colors: [
+        'contextual palette respecting material natural tones RGB(+4,+2,0)',
+        'building-accurate with enhanced sky blue for drama',
+        'warm interior inviting with neutral accurate walls',
+        'commercial clean with brand-appropriate accent visibility',
+        'editorial moody with intentional color story undertones'
+      ],
+      bokeh: [
+        'architectural f/8 deep focus with all elements sharp',
+        'interior f/5.6 with foreground interest and background depth',
+        'detail macro with surrounding context blur for emphasis',
+        'real estate wide-angle minimal blur for space perception',
+        'editorial selective focus for design element emphasis'
+      ],
+      mood: [
+        'well-composed structure showcasing architectural intent',
+        'professional capture with design magazine quality',
+        'inviting space presentation with livable appeal',
+        'commercial confidence with investment-grade quality',
+        'editorial impact with artistic architectural vision'
+      ]
     }
   }
 };

@@ -596,6 +596,105 @@ NOUVEAU_DERIVE: {
 □ Le dérivé est passé à buildCreativeEngine via le paramètre derivative?
 ```
 
+**📐 STANDARD D'EXCELLENCE V9.0 - RICHESSE SÉMANTIQUE OBLIGATOIRE:**
+
+Chaque dimension DOIT contenir du **vocabulaire technique de photographe professionnel**, pas des termes vagues.
+
+| Dimension | ❌ INTERDIT (Vague) | ✅ OBLIGATOIRE (Technique) |
+|-----------|---------------------|---------------------------|
+| **background** | "nice backdrop" | "infinity cove seamless with designer rack edge blur" |
+| **lighting** | "soft light" | "Rembrandt 45° key with 2:1 fill ratio 5500K" |
+| **colors** | "warm tones" | "warm palette with RGB(+8,+5,+2) in midtones" |
+| **bokeh** | "blurred background" | "f/1.8 creamy separation with swirly orb character" |
+| **mood** | "professional feel" | "commercial-grade polish with campaign-ready confidence" |
+
+**🔧 VOCABULAIRE TECHNIQUE À UTILISER:**
+
+```
+LIGHTING:
+- Kelvin: 3200K (tungsten), 4500K (warm), 5500K (daylight), 6500K (overcast)
+- Ratios: 2:1, 3:1, 4:1, 8:1 (key to fill)
+- Angles: 45°, 90°, Rembrandt, butterfly, clamshell, split
+- Equipment: softbox, octabox, beauty dish, V-flat, scrim, reflector
+
+COLORS:
+- RGB shifts: RGB(+8,+5,+2), RGB(0,+15,+20)
+- Color theory: complementary, analogous, split-tone, triadic
+- Terms: vibrance, saturation, lifted shadows, crushed blacks
+
+BOKEH:
+- F-stops: f/1.4, f/1.8, f/2.8, f/4.0, f/5.6, f/8
+- Character: creamy, swirly, orbs, edge separation
+- Context: environmental context, subject isolation
+
+MOOD:
+- Platforms: campaign-ready, editorial, catalog, viral-potential
+- Quality: Michelin-worthy, magazine-quality, brand-worthy
+- Feeling: scroll-stopping, heirloom-quality, aspirational
+```
+
+**🎯 EXEMPLE COMPLET D'UN BON DÉRIVÉ (LINKEDIN):**
+
+```typescript
+LINKEDIN: {
+  background: [
+    'neutral gray gradient executive with subtle texture',
+    'modern office glass wall with city blur bokeh',
+    'professional bookshelf with leather and wood tones',
+    'conference room with architectural lines depth',
+    'co-working space with plant accents and natural light'
+  ],
+  lighting: [
+    'soft diffused professional key at 45° ratio 2:1',
+    'Rembrandt executive triangle with fill bounce',
+    'window light corporate with reflector chin fill 3:1',
+    'beauty dish overhead with subtle rim separation',
+    'clamshell flattering with even skin rendering'
+  ],
+  colors: [
+    'neutral grays with subtle warmth RGB(+5,+3,0)',
+    'corporate blues and warm skin complement',
+    'executive neutrals with confident undertones',
+    'professional palette CMYK-safe for print',
+    'LinkedIn blue-friendly with trust warmth'
+  ],
+  bokeh: [
+    'smooth cream f/2.8 with shoulder context visible',
+    'professional depth with office environment hints',
+    'executive blur with clean separation edge',
+    'corporate softness with maintained professionalism',
+    'subtle gradient with no distracting elements'
+  ],
+  mood: [
+    'confident authority with approachable warmth',
+    'executive presence with trustworthy energy',
+    'professional excellence with hireable appeal',
+    'leadership quality with competence visible',
+    'recruiter-ready with memorable impact'
+  ],
+  props: ['laptop edge blur', 'premium pen visible', 'professional blazer texture', 'glass architecture reflection']
+}
+```
+
+**⚠️ ANTI-PATTERNS À ÉVITER:**
+
+```
+❌ Options trop similaires (pas de variance)
+   BAD:  ['nice light', 'good light', 'pretty light']
+   GOOD: ['Rembrandt 45° 2:1', 'butterfly beauty dish', 'split dramatic 8:1']
+
+❌ Descriptions vagues sans valeur technique
+   BAD:  'beautiful colors'
+   GOOD: 'warm palette with golden hour warmth 3200K split-tone shadows'
+
+❌ Moins de 4 options par dimension
+   BAD:  background: ['studio', 'outdoor']
+   GOOD: background: ['infinity cove...', 'urban street...', 'café interior...', 'park golden hour...', 'rooftop city...']
+
+❌ Props dans une dimension séparée sans intégration
+   GOOD: Intégrer dans background: "gym floor with dumbbell rack edge blur"
+```
+
 ---
 
 ### 📐 NOUVEAU FRAMING (ex: Macro, Drone)
@@ -1288,5 +1387,5 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-**🔒 VERSION:** v8.0.21 - GREENFIELD + TOXIC WORDS LEAK FIX
+**🔒 VERSION:** v9.0.0 - SEMANTIC ENRICHMENT + DERIVATIVE EXCELLENCE STANDARD
 **📅 Dernière mise à jour:** 2025-12-21
