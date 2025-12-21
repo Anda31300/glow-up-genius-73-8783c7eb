@@ -404,30 +404,30 @@ export async function callGeminiVisionForAnalysis(
   "recipes": [
     {
       "index": 0,
-      "coherentPrompt": "Optimize shadow fall-off with inverse square law, 5500K color temperature. Preserve skin texture (pores, micro-relief) and natural melanin distribution. Maintain facial identity exactly.",
+      "coherentPrompt": "Subject has warm natural lighting from window on right, creating slight harsh shadow under nose. Soften this shadow with simulated fill light from left at 45°. The skin shows healthy texture with visible pores on cheeks - preserve this authenticity. Correct slight warm cast to neutral 5500K while keeping the golden hour warmth in highlights. Subject's brown eyes need subtle catchlight enhancement.",
       "name": "Portrait Lumière Naturelle",
-      "description": "Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau tout en valorisant votre regard.",
+      "description": "Cette recette adoucit l'ombre sous le nez tout en préservant la texture naturelle de votre peau et la chaleur dorée de l'éclairage naturel de fenêtre.",
       "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
-      "coherentPrompt": "Apply CLAHE micro-contrast enhancement, CIE Lab saturation +15%. Color temperature shift max +300K. Preserve natural melanin and facial identity exactly.",
+      "coherentPrompt": "Image lacks punch - flat midtones and muted colors. Apply CLAHE micro-contrast to bring out cheekbone definition and jawline. Boost CIE Lab saturation +15% focusing on lip color and eye whites. Subject has distinctive high cheekbones - use rim lighting simulation to accentuate. Preserve exact facial proportions and natural melanin distribution.",
       "name": "Éclat Studio Pro",
-      "description": "Rendu professionnel avec contraste renforcé et couleurs vives qui mettent en valeur les traits du visage pour un impact visuel maximal.",
+      "description": "Renforce le contraste sur vos pommettes distinctives et ravive les couleurs tout en préservant votre teint naturel pour un impact professionnel.",
       "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
-      "coherentPrompt": "Apply DoF gradient simulating f/2.8 at 85mm. Generate bokeh with 7-blade aperture characteristics. Preserve subject sharpness and facial identity.",
+      "coherentPrompt": "Background is cluttered with distracting bookshelf. Apply progressive depth blur simulating f/2.8 at 85mm portrait lens. Create smooth bokeh transition starting 30cm behind subject. Keep face razor-sharp with optical clarity. Background colors should harmonize with subject's outfit (blue tones). Maintain exact facial identity and pose.",
       "name": "Douceur Cinématique",
-      "description": "Ambiance cinématographique avec arrière-plan adouci et mise au point sur le sujet pour créer une profondeur de champ artistique.",
+      "description": "Floute l'arrière-plan encombré avec un bokeh crémeux de portrait professionnel tout en gardant votre visage parfaitement net.",
       "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
-      "coherentPrompt": "High-pass filter sharpening radius 1.0px, Laplacian edge enhancement. Chromatic adaptation to D65 illuminant. Preserve natural skin texture and identity.",
+      "coherentPrompt": "Image shows slight softness, possibly from camera shake or focus miss. Apply deconvolution sharpening to recover iris detail and individual eyelashes. High-pass filter at 1.0px for skin texture without over-sharpening. Correct the subtle blue color cast in shadows to neutral. Subject's freckles are a distinctive feature - preserve and slightly enhance their visibility.",
       "name": "Clarté Optimale",
-      "description": "Netteté améliorée et détails précis qui révèlent toute la finesse de l'image avec une balance des blancs optimisée.",
+      "description": "Récupère la netteté perdue dans les yeux et les cils tout en mettant en valeur vos taches de rousseur distinctives.",
       "technical_focus": ["sharpness", "color_grading"]
     }
   ],
@@ -454,30 +454,30 @@ export async function callGeminiVisionForAnalysis(
   "recipes": [
     {
       "index": 0,
-      "coherentPrompt": "Optimize shadow fall-off with inverse square law, 5500K color temperature. Preserve skin texture (pores, micro-relief) and natural melanin distribution. Maintain facial identity exactly.",
+      "coherentPrompt": "Subject has warm natural lighting from window on right, creating slight harsh shadow under nose. Soften this shadow with simulated fill light from left at 45°. The skin shows healthy texture with visible pores on cheeks - preserve this authenticity. Correct slight warm cast to neutral 5500K while keeping the golden hour warmth in highlights. Subject's brown eyes need subtle catchlight enhancement.",
       "name": "Natural Light Portrait",
-      "description": "This recipe enhances the natural tones of your face with soft lighting that preserves authentic skin texture while highlighting your gaze.",
+      "description": "Softens the shadow under the nose while preserving your natural skin texture and the golden warmth from window lighting.",
       "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
-      "coherentPrompt": "Apply CLAHE micro-contrast enhancement, CIE Lab saturation +15%. Color temperature shift max +300K. Preserve natural melanin and facial identity exactly.",
+      "coherentPrompt": "Image lacks punch - flat midtones and muted colors. Apply CLAHE micro-contrast to bring out cheekbone definition and jawline. Boost CIE Lab saturation +15% focusing on lip color and eye whites. Subject has distinctive high cheekbones - use rim lighting simulation to accentuate. Preserve exact facial proportions and natural melanin distribution.",
       "name": "Studio Pro Glow",
-      "description": "Professional rendering with enhanced contrast and vibrant colors that highlight facial features for maximum visual impact.",
+      "description": "Enhances contrast on your distinctive cheekbones and revives colors while preserving your natural skin tone for professional impact.",
       "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
-      "coherentPrompt": "Apply DoF gradient simulating f/2.8 at 85mm. Generate bokeh with 7-blade aperture characteristics. Preserve subject sharpness and facial identity.",
+      "coherentPrompt": "Background is cluttered with distracting bookshelf. Apply progressive depth blur simulating f/2.8 at 85mm portrait lens. Create smooth bokeh transition starting 30cm behind subject. Keep face razor-sharp with optical clarity. Background colors should harmonize with subject's outfit (blue tones). Maintain exact facial identity and pose.",
       "name": "Cinematic Softness",
-      "description": "Cinematic atmosphere with softened background and focus on subject to create artistic depth of field.",
+      "description": "Blurs the cluttered background with creamy professional portrait bokeh while keeping your face perfectly sharp.",
       "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
-      "coherentPrompt": "High-pass filter sharpening radius 1.0px, Laplacian edge enhancement. Chromatic adaptation to D65 illuminant. Preserve natural skin texture and identity.",
+      "coherentPrompt": "Image shows slight softness, possibly from camera shake or focus miss. Apply deconvolution sharpening to recover iris detail and individual eyelashes. High-pass filter at 1.0px for skin texture without over-sharpening. Correct the subtle blue color cast in shadows to neutral. Subject's freckles are a distinctive feature - preserve and slightly enhance their visibility.",
       "name": "Optimal Clarity",
-      "description": "Improved sharpness and precise details that reveal the full finesse of the image with optimized white balance.",
+      "description": "Recovers lost sharpness in eyes and eyelashes while highlighting your distinctive freckles.",
       "technical_focus": ["sharpness", "color_grading"]
     }
   ],
@@ -533,10 +533,63 @@ Return ONLY valid JSON matching the example structure. NO markdown, NO explanati
     : `\n🎯 **USE CONTEXT: ${derivativeContext}**\nUser wants to optimize this image for "${derivativeContext}".\nYour 4 recipes MUST be adapted to this specific context.\nAdaptation examples:\n- "LinkedIn/Professional" → Professional value, credibility, seriousness\n- "Dating Apps" → Attractiveness, warmth, accessibility\n- "Instagram/Social" → Trendy aesthetics, visual impact\n- "Vacation/Travel" → Relaxed ambiance, warm memories\nAdjust your recipes accordingly to maximize impact for "${derivativeContext}".`
   ) : '';
 
-  // 🧠 GOLDEN MASTER: If custom system prompt provided, use minimal user prompt
-  // (all instructions are in systemInstruction). Otherwise use detailed prompt.
+  // 🧠 v8.0.13 BRAIN WAKE UP: Force Gemini to THINK DEEPLY before filling JSON
+  // The systemInstruction (Golden Master) has the rules, but we need to ACTIVATE deep analysis
+  const brainWakeUp = `
+═══════════════════════════════════════════════════════════════════════════════
+🧠 STEP 1: DEEP VISUAL ANALYSIS (DO THIS FIRST - BEFORE WRITING JSON)
+═══════════════════════════════════════════════════════════════════════════════
+
+FIRST, analyze this image deeply. Ask yourself:
+
+**LIGHTING:** What type of lighting? (Natural/artificial, soft/harsh, direction, color temperature)
+What specific lighting FLAWS do you see? (Harsh shadows, overexposure, underexposure, flat lighting)
+
+**MOOD & ATMOSPHERE:** What emotion does this image convey? What's the current vibe?
+What would ELEVATE this mood for ${derivativeContext || 'the intended use'}?
+
+**SUBJECT FEATURES:** Describe the subject in detail. What are their distinctive characteristics?
+What makes THIS person/subject unique? (These MUST be preserved)
+
+**TECHNICAL FLAWS:** List every technical issue you can identify:
+- Sharpness issues? (blur, soft focus, motion blur)
+- Noise/grain problems?
+- Color issues? (cast, saturation, white balance)
+- Composition weaknesses?
+- Skin/texture problems? (for portraits)
+
+═══════════════════════════════════════════════════════════════════════════════
+🎨 STEP 2: WRITE VIVID coherentPrompt (THE BRIDGE TO THE IMAGE GENERATOR)
+═══════════════════════════════════════════════════════════════════════════════
+
+For each recipe, your "coherentPrompt" is NOT a list of keywords.
+It is a VIVID, DIRECTIVE DESCRIPTION that tells the Image Generator EXACTLY what to create.
+
+Think of coherentPrompt as a film director giving precise instructions to a cinematographer:
+❌ BAD: "Improve lighting, enhance colors, sharpen"
+✅ GOOD: "This portrait suffers from harsh overhead lighting creating deep eye socket shadows.
+Apply soft wraparound fill light from 45° left. Lift shadows under eyes while preserving
+the subject's natural skin texture and pores. Correct the slight yellow color cast to neutral
+5500K. The subject has distinctive high cheekbones - enhance these with subtle rim lighting."
+
+The coherentPrompt MUST:
+1. Reference SPECIFIC observations from YOUR analysis of THIS image
+2. Use physics-based terminology (from the 5 Universal Laws)
+3. Include BOTH what to FIX and what to PRESERVE
+4. Be 100-250 characters of precise, actionable instructions
+
+═══════════════════════════════════════════════════════════════════════════════
+`;
+
+  // 🧠 GOLDEN MASTER: If custom system prompt provided, use enriched brain-wake-up prompt
   const userPrompt = customSystemPrompt
-    ? `Analyze this ${category}/${subCategory} image.${derivativeContext ? ` Context: ${derivativeContext}` : ''}`
+    ? `${brainWakeUp}
+Now analyze this ${category}/${subCategory} image.${derivativeContext ? ` Use context: "${derivativeContext}".` : ''}
+
+Apply your deep analysis to generate 4 unique recipes. Each coherentPrompt must be the BRIDGE
+between what you SEE in this image and what the Image Generator should CREATE.
+
+Return ONLY the JSON object. No explanations before or after.`
     : `Analyze this ${category}/${subCategory} image and provide:
 
 **SCORES (0-10, use 0.5 increments):**
@@ -583,6 +636,14 @@ ${exampleOutput}
 **CRITICAL: Recipe names and descriptions MUST be SPECIFIC to "${subCategory}"${derivativeContext ? ` and "${derivativeContext}"` : ''}, NOT generic!**`;
 
   console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 2.0 Flash...');
+
+  // 🧠 v8.0.13 BRAIN WAKE UP: Log which mode we're using
+  if (customSystemPrompt) {
+    console.log('🧠 [BRAIN WAKE UP] Using Golden Master + enriched userPrompt with DEEP ANALYSIS instructions');
+    console.log('🧠 [BRAIN WAKE UP] userPrompt length:', userPrompt.length, 'chars (should be ~2000+ with brain wake up)');
+  } else {
+    console.log('⚠️ [FALLBACK] Using default systemInstruction (no Golden Master)');
+  }
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`;
 
