@@ -15,7 +15,8 @@
       "Bash(git push:*)",
       "WebFetch(domain:replicate.com)",
       "Bash(git revert:*)",
-      "Bash(git log:*)"
+      "Bash(git log:*)",
+      "Bash(awk:*)"
     ],
     "deny": [],
     "ask": []
