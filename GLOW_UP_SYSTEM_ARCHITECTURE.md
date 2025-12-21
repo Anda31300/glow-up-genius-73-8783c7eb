@@ -1,9 +1,33 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.14 - CREATIVE MODE SECURITY ELEVATION
+**Version**: v8.0.15 - BEFORE/AFTER SLIDER
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔄 v8.0.15 - BEFORE/AFTER SLIDER (Quick Win)
+
+### Nouveau Composant
+`BeforeAfterSlider.tsx` - Comparaison avant/après avec slider draggable.
+
+### Fonctionnalités
+- Slider horizontal pour comparer original vs enhanced
+- Utilise @radix-ui/react-slider (déjà installé, zéro dépendance)
+- Clip-path CSS pour effet de révélation
+- Labels "Avant" / "Après" intégrés
+- Handle visuel au centre de la ligne de séparation
+
+### Intégration
+- Nouveau bouton (icône SplitSquareHorizontal) à côté de la loupe dans VariantCarousel
+- Ouvre un Dialog fullscreen avec le comparateur
+- `originalImageUrl` passé depuis EnhancementFlow
+
+### Fichiers modifiés
+- `src/components/BeforeAfterSlider.tsx` (NEW)
+- `src/components/VariantCarousel.tsx` (import + prop + bouton)
+- `src/components/EnhancementFlow.tsx` (passe originalImageUrl)
 
 ---
 

@@ -1880,8 +1880,8 @@ la stabilite existante.
                             │
      ┌──────────────────────┼──────────────────────┐
      │                      │                      │
-     │  3. Before/After     │  1. User Learning    │
-     │     Slider           │  10. Dashboard       │
+     │  ✅ 3. Before/After  │  1. User Learning    │
+     │     Slider (FAIT)    │  10. Dashboard       │
      │  14. Share           │  13. Progressive Gen │
      │                      │  7. Intensity Slider │
      │                      │                      │
@@ -1906,7 +1906,7 @@ la stabilite existante.
 ================================================================================
 
 PHASE 1 - QUICK WINS (1-2 semaines de dev)
-├── 3. Before/After Slider (librairie existante)
+├── ✅ 3. Before/After Slider (librairie existante) - FAIT v8.0.15
 ├── 17. Explanation Mode (data deja presente)
 └── 7. Intensity Micro-ajustement (alpha blending simple)
 

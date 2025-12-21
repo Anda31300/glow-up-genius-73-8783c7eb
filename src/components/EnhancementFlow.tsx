@@ -2629,6 +2629,7 @@ export const EnhancementFlow = ({
                     isAnalyzing={analyzing}
                     highlight={newVariantsHighlight}
                     strategies={currentStrategies}
+                    originalImageUrl={originalImageUrl}
                   />
                 </div>
               )}
@@ -2746,6 +2747,7 @@ export const EnhancementFlow = ({
                         isAnalyzing={analyzing}
                         highlight={newVariantsHighlight}
                         strategies={currentStrategies}
+                        originalImageUrl={originalImageUrl}
                       />
                     </div>
                   )}

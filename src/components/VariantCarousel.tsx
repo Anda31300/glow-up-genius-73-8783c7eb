@@ -1,6 +1,7 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
 import { ImageViewer } from "@/components/ImageViewer";
+import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
 
@@ -20,6 +21,7 @@ interface VariantCarouselProps {
     approach: string;
     aspects: string[];
   }>;
+  originalImageUrl?: string; // v8.0.14: For Before/After comparison
 }
 
 export const VariantCarousel = ({
@@ -29,7 +31,8 @@ export const VariantCarousel = ({
   onSelect,
   isAnalyzing = false,
   highlight = false,
-  strategies
+  strategies,
+  originalImageUrl
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
 
@@ -166,6 +169,16 @@ export const VariantCarousel = ({
                     src={variant.url}
                     alt={`Variant ${idx + 1}`}
                   />
+
+                  {/* Action: Before/After comparison - v8.0.14 */}
+                  {originalImageUrl && (
+                    <BeforeAfterSlider
+                      beforeSrc={originalImageUrl}
+                      afterSrc={variant.url}
+                      beforeAlt="Image originale"
+                      afterAlt={`Variante ${idx + 1}`}
+                    />
+                  )}
 
                   {/* Badge score en bas à gauche */}
                   <div className="absolute bottom-2 left-2 bg-primary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-primary-foreground/20">
