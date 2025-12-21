@@ -1012,22 +1012,70 @@ export const EnhancementFlow = ({
           if (line.startsWith('data: ')) {
             const data = JSON.parse(line.slice(6));
 
-            // 🎯 NEW SSE EVENTS from enhance-image
+            // 🎯 NEW SSE EVENTS from enhance-image (v8.0.10 FRONTEND SYNC)
             if (data.type === 'status') {
               // Initial status message
               console.log('[SSE] Status:', data.message);
               setGenerationMessage(data.message);
-            } else if (data.type === 'variant') {
-              // Individual variant completed
-              console.log(`[SSE] Variant ${data.index + 1} completed:`, data.url);
-              // 🎯 CRITICAL FIX: Use total from backend (4 for iteration 0, 2 for N+1)
-              const variantTotal = data.total || 4;
+            } else if (data.type === 'variant_start') {
+              // 🎯 v8.0.10: Pre-announcement of variant (name, description before image)
+              console.log(`[SSE] 🚀 Variant ${data.index + 1} starting:`, data.name);
+              // Show variant name/description during loading
+              const variantLabel = data.name || data.description || `Variante ${data.index + 1}`;
+              setGenerationMessage(language === 'fr'
+                ? `⏳ ${variantLabel} en cours...`
+                : `⏳ ${variantLabel} in progress...`);
+              // Update progress (variant is starting)
               setGenerationProgress({
-                current: data.index + 1,
+                current: data.index,
+                total: 4
+              });
+            } else if (data.type === 'variant') {
+              // 🎯 v8.0.10 CRITICAL FIX: Accumulate images as they arrive (don't wait for complete)
+              console.log(`[SSE] ✅ Variant ${(data.variantIndex ?? data.index) + 1} completed:`, data.url);
+
+              const variantIndex = data.variantIndex ?? data.index ?? 0;
+              const variantTotal = data.total || 4;
+
+              // 1. ACCUMULATE IMAGE (without overwriting existing ones)
+              if (data.url) {
+                setEnhancedImages(prev => {
+                  // Check for duplicates by URL or index
+                  if (prev.some(img => img.url === data.url)) {
+                    console.log(`[SSE] ⚠️ Duplicate variant ${variantIndex + 1} skipped`);
+                    return prev;
+                  }
+                  const newImage = {
+                    url: data.url,
+                    prompt: data.prompt || '',
+                    scores: data.scores || null,
+                    settings: data.settings || {},
+                    index: variantIndex,
+                    // Map additional fields for compatibility
+                    recipeId: data.recipeId || `variant-${variantIndex}`,
+                  };
+                  console.log(`[SSE] 📸 Image ${variantIndex + 1} added to state (total: ${prev.length + 1})`);
+                  return [...prev, newImage];
+                });
+
+                // Also add to allGeneratedImages for history
+                setAllGeneratedImages(prev => [...prev, {
+                  url: data.url,
+                  scores: data.scores,
+                  index: variantIndex
+                }]);
+              }
+
+              // 2. Update progress bar
+              setGenerationProgress({
+                current: variantIndex + 1,
                 total: variantTotal
               });
-              // 🎯 SIMPLIFIED: Show only variant number, not strategy name
-              setGenerationMessage(language === 'fr' ? `Génération de la variante ${data.index + 1}/${variantTotal}` : `Generating variant ${data.index + 1}/${variantTotal}`);
+
+              // 3. Update message
+              setGenerationMessage(language === 'fr'
+                ? `✅ Variante ${variantIndex + 1}/${variantTotal} générée`
+                : `✅ Variant ${variantIndex + 1}/${variantTotal} generated`);
             } else if (data.type === 'variant_error') {
               // Variant generation failed but continue
               console.error(`[SSE] Variant ${data.index + 1} error:`, data.error);
@@ -1103,20 +1151,21 @@ export const EnhancementFlow = ({
               
               return; // Stop SSE processing
             } else if (data.type === 'complete') {
-              // 🎯 NEW SSE FORMAT: data.images (array of {index, url, strategy, focus})
-              console.log('[SSE] Complete event received:', {
+              // 🎯 v8.0.10 FRONTEND SYNC: Images are already accumulated via 'variant' events
+              console.log('[SSE] ✅ Complete event received:', {
                 success: data.success,
-                historyId: data.historyId,
-                totalGenerated: data.totalGenerated,
-                hasImages: !!data.images
+                totalVariants: data.totalVariants,
+                renderMode: data.renderMode,
+                intensityMode: data.intensityMode
               });
+
+              // Clear timers
+              if (watchdogTimer) clearTimeout(watchdogTimer);
+              if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
 
               // 🎯 ÉTAPE B: Gérer early convergence
               if (data.context?.converged === true) {
                 console.log('[EnhancementFlow] 🎯 Early convergence détectée:', data.context.reason);
-
-                if (watchdogTimer) clearTimeout(watchdogTimer);
-                if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
                 setEnhancing(false);
                 setGenerationProgress(null);
 
@@ -1127,52 +1176,35 @@ export const EnhancementFlow = ({
                   duration: 5000
                 });
 
-                // Marquer comme done
                 setEnhancementDone(true);
                 return;
               }
 
-              // 🎯 CRITICAL: New SSE format uses data.images instead of data.enhancedImages
+              // 🎯 v8.0.10: Images are already in state via 'variant' events
+              // We use a ref to get current state inside the callback
+              // For backward compatibility, if data.images exists, merge them
               let tempImages = data.images || data.enhancedImages || [];
 
-              if (tempImages.length === 0) {
-                console.error('[SSE] No images in complete event!');
-                toast.error(language === 'fr'
-                  ? 'Aucune image générée'
-                  : 'No images generated');
-                setEnhancing(false);
-                setGenerationProgress(null);
-                return;
-              }
-
-              // 🎯 NEW: Transform SSE format to expected format if needed
-              // SSE format: {index, url, strategy, focus}
-              // Expected format: {url, scores?, recipeId?, ...}
-              if (tempImages.length > 0 && !tempImages[0].hasOwnProperty('url')) {
-                // Already in correct format
-              } else if (tempImages.length > 0 && typeof tempImages[0] === 'string') {
-                // Array of URLs only - wrap them
-                tempImages = tempImages.map((url: string, idx: number) => ({
-                  url,
-                  index: idx
-                }));
-              }
-              // If SSE format has {index, url, strategy}, it's already compatible
-
-              console.log('[SSE] Transformed images format:', tempImages.slice(0, 2));
-
-              // 🎯 SOLUTION 2: Valider correspondance recette → variante
-              tempImages.forEach((img: any, idx: number) => {
-                const strategy = currentStrategies.find(s => s.recipeId === img.recipeId);
-                if (!strategy && img.recipeId) {
-                  console.warn(`⚠️ Variante ${idx} (recipeId: ${img.recipeId}) sans recette associée!`);
-                } else if (strategy) {
-                  console.log(`✅ Variante ${idx} liée à recette "${strategy.strategyName}"`);
+              if (tempImages.length > 0) {
+                console.log('[SSE] 📥 Backend sent images in complete event (backward compat):', tempImages.length);
+                // Transform if needed
+                if (typeof tempImages[0] === 'string') {
+                  tempImages = tempImages.map((url: string, idx: number) => ({ url, index: idx }));
                 }
-              });
-              
-              setEnhancedImages(tempImages);
-              setAllGeneratedImages(prev => [...prev, ...tempImages]);
+                // Merge with existing images (avoid duplicates)
+                setEnhancedImages(prev => {
+                  const existingUrls = new Set(prev.map(img => img.url));
+                  const newImages = tempImages.filter((img: any) => !existingUrls.has(img.url));
+                  if (newImages.length > 0) {
+                    console.log(`[SSE] 📥 Adding ${newImages.length} new images from complete event`);
+                    return [...prev, ...newImages];
+                  }
+                  return prev;
+                });
+              } else {
+                // 🎯 v8.0.10: No images in complete = NORMAL (they came via 'variant' events)
+                console.log('[SSE] ✅ No images in complete event (expected - images already received via variant events)');
+              }
               
               // 🎯 CRITICAL FIX: Always use strategies from backend SSE (they are the real ones from Llama 3.2)
               if (data.strategies && data.strategies.length > 0) {
@@ -1214,93 +1246,95 @@ export const EnhancementFlow = ({
                 setReinforcementInfo(data.reinforcementInfo);
               }
               
-              // 🎯 FIX: Auto-redirect to "Combis" tab when variants are ready
-              if (tempImages.length > 0) {
-                console.log('[EnhancementFlow] 🎯 Auto-switching to "Combis" tab');
-                setActiveTab('combis');
-              }
-              
-              // Vérifier si les scores sont déjà inclus (pré-calculés côté backend) - VALIDATION STRICTE
-              const hasPreCalculatedScores = tempImages.length > 0 && 
-                tempImages[0].scores && 
-                tempImages[0].scores.final_score !== null && 
-                tempImages[0].scores.final_score !== undefined &&
-                typeof tempImages[0].scores.final_score === 'number';
-              
-              console.log('[EnhancementFlow] Pre-calculated scores check:', {
-                hasImages: tempImages.length > 0,
-                hasScoresObject: tempImages[0]?.scores !== undefined,
-                hasFinalScore: tempImages[0]?.scores?.final_score !== null,
-                finalScoreType: typeof tempImages[0]?.scores?.final_score,
-                result: hasPreCalculatedScores
-              });
-              
-              if (hasPreCalculatedScores) {
-                console.log('[EnhancementFlow] ✅ Scores already included from backend');
-                
-                // 🆕 EXTRACTION DES SCORES PRÉ-CALCULÉS avec logs détaillés
-                const scoreMap = new Map<number, any>();
-                tempImages.forEach((img: any, idx: number) => {
-                  if (img.scores) {
-                    scoreMap.set(idx, img.scores);
-                    console.log(`[EnhancementFlow] 📊 Score extracted for variant ${idx}:`, {
-                      final_score: img.scores.final_score,
-                      theme: img.scores.theme,
-                      technical: img.scores.technical,
-                      aesthetic: img.scores.aesthetic,
-                      preservation: img.scores.preservation
-                    });
-                  }
-                });
-                setVariantScores(scoreMap);
-                console.log('[EnhancementFlow] ✅ Scores map updated with', scoreMap.size, 'variants');
-                
-                // Validation immédiate
-                const allScores = tempImages.map((img: any) => {
-                  const finalScore = img.scores?.final_score ?? img.scores?.score ?? 0;
-                  return typeof finalScore === 'number' ? finalScore : 0;
-                });
-                const bestScore = Math.max(...allScores);
-                
-                console.log('[EnhancementFlow] ✅ Pre-calculated scores details:', {
-                  iterationCount,
-                  variantCount: tempImages.length,
-                  scores: tempImages.map((img, idx) => ({
-                    index: idx,
-                    final_score: img.scores?.final_score,
-                    theme: img.scores?.theme,
-                    technical: img.scores?.technical,
-                    aesthetic: img.scores?.aesthetic,
-                    preservation: img.scores?.preservation
-                  })),
-                  currentScore,
-                  bestNewScore: bestScore,
-                  hasImprovement: bestScore > currentScore
-                });
-                
-                // 🎯 FIX: Adjusted threshold from +0.10 to +0.10 (keep existing)
-                if (bestScore < currentScore + 0.10) {
-                  console.log('[EnhancementFlow] No significant improvement detected (< +0.10), showing choice dialog...');
-                  
-                  setPendingRegressionData({
-                    type: 'no_improvement_initial',
-                    bestScore,
-                    allVariants: tempImages,
-                    variantScores: scoreMap,
-                    previousScore: currentScore
-                  });
-                  
-                  setShowRegressionDialog(true);
-                  setEnhancing(false);
-                  return;
-                } else {
-                  toast.success(t('enhancement.generating').replace('...', ` ${tempImages.length}!`));
+              // 🎯 v8.0.10: Always switch to Combis tab (images came via variant events)
+              console.log('[EnhancementFlow] 🎯 Auto-switching to "Combis" tab');
+              setActiveTab('combis');
+
+              // 🎯 v8.0.10: Extract scores from accumulated images via setEnhancedImages callback
+              // This lets us access the current state to process scores
+              setEnhancedImages(currentImages => {
+                const imagesToProcess = tempImages.length > 0 ? tempImages : currentImages;
+
+                if (imagesToProcess.length === 0) {
+                  console.warn('[EnhancementFlow] ⚠️ No images to process scores');
+                  return currentImages; // Keep state unchanged
                 }
-                
-                // 🎯 FIX: Ensure redirection happens here too
-                setActiveTab('combis');
-                
-              } else {
+
+                // Vérifier si les scores sont déjà inclus
+                const hasPreCalculatedScores = imagesToProcess.length > 0 &&
+                  imagesToProcess[0]?.scores &&
+                  imagesToProcess[0]?.scores?.final_score !== null &&
+                  imagesToProcess[0]?.scores?.final_score !== undefined &&
+                  typeof imagesToProcess[0]?.scores?.final_score === 'number';
+
+                console.log('[EnhancementFlow] Pre-calculated scores check:', {
+                  source: tempImages.length > 0 ? 'complete event' : 'variant events',
+                  imageCount: imagesToProcess.length,
+                  hasScores: hasPreCalculatedScores
+                });
+
+                if (hasPreCalculatedScores) {
+                  console.log('[EnhancementFlow] ✅ Scores found, extracting...');
+
+                  // 🆕 EXTRACTION DES SCORES PRÉ-CALCULÉS
+                  const scoreMap = new Map<number, any>();
+                  imagesToProcess.forEach((img: any, idx: number) => {
+                    if (img.scores) {
+                      scoreMap.set(idx, img.scores);
+                      console.log(`[EnhancementFlow] 📊 Score extracted for variant ${idx}: ${img.scores.final_score?.toFixed(1)}`);
+                    }
+                  });
+                  setVariantScores(scoreMap);
+
+                  // Validation immédiate
+                  const allScores = imagesToProcess.map((img: any) => {
+                    const finalScore = img.scores?.final_score ?? img.scores?.score ?? 0;
+                    return typeof finalScore === 'number' ? finalScore : 0;
+                  });
+                  const bestScore = Math.max(...allScores);
+
+                  console.log('[EnhancementFlow] ✅ Scores summary:', {
+                    variantCount: imagesToProcess.length,
+                    bestScore: bestScore.toFixed(1),
+                    currentScore: currentScore?.toFixed(1),
+                    hasImprovement: bestScore > currentScore
+                  });
+
+                  // 🎯 Check for no significant improvement
+                  if (bestScore < currentScore + 0.10) {
+                    console.log('[EnhancementFlow] No significant improvement detected (< +0.10)');
+                    setPendingRegressionData({
+                      type: 'no_improvement_initial',
+                      bestScore,
+                      allVariants: imagesToProcess,
+                      variantScores: scoreMap,
+                      previousScore: currentScore
+                    });
+                    setShowRegressionDialog(true);
+                    setEnhancing(false);
+                  } else {
+                    toast.success(language === 'fr'
+                      ? `✅ ${imagesToProcess.length} variantes générées !`
+                      : `✅ ${imagesToProcess.length} variants generated!`);
+                  }
+                } else {
+                  console.log('[EnhancementFlow] ⚠️ No pre-calculated scores, UI will use image.scores directly');
+                }
+
+                // Return unchanged if tempImages was empty (we just processed, no merge needed)
+                return tempImages.length > 0 ? imagesToProcess : currentImages;
+              });
+
+              // Skip the old score processing block - handled above
+              const skipOldScoreProcessing = true;
+              if (skipOldScoreProcessing) {
+                // Finalize
+                setEnhancing(false);
+                setGenerationProgress(null);
+                setGenerationMessage(language === 'fr' ? '✅ Génération terminée !' : '✅ Generation complete!');
+                setEnhancementDone(true);
+                console.log('[EnhancementFlow] ✅ Generation complete, skipping old score logic');
+              } else if (false) {
                 // FALLBACK : Si les scores ne sont pas inclus (ancienne méthode)
                 console.log('[EnhancementFlow] ⚠️ Scores not included or invalid, calculating asynchronously...', {
                   hasImages: tempImages.length > 0,

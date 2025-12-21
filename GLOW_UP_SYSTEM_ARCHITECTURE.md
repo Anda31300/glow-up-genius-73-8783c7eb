@@ -1,9 +1,65 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.9 - GEMINI PRIORITY (Intelligence Restaurée)
+**Version**: v8.0.10 - FRONTEND SSE SYNC (Images visibles)
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 📡 v8.0.10 - FRONTEND SSE SYNC (Images Visibles)
+
+### Problème Résolu
+**Symptôme:** Les images générées n'apparaissaient pas dans l'UI. Écran vide malgré génération réussie.
+**Cause racine:** Déconnexion Frontend/Backend sur le protocole SSE.
+
+### Déconnexions Identifiées
+
+| Problème | Backend envoie | Frontend attendait |
+|----------|----------------|-------------------|
+| **variant_start ignoré** | `{ type: 'variant_start', name, description }` | ❌ Non écouté |
+| **variant images non stockées** | `{ type: 'variant', url, scores }` | Ignorait `url`, mettait juste à jour progress |
+| **complete sans images** | `{ type: 'complete' }` (pas d'images) | Attendait `data.images` |
+
+### Solution: 3 Corrections dans EnhancementFlow.tsx
+
+#### FIX 1: Écoute `variant_start` (ligne ~1020)
+```typescript
+else if (data.type === 'variant_start') {
+  const variantLabel = data.name || data.description;
+  setGenerationMessage(`⏳ ${variantLabel} en cours...`);
+}
+```
+
+#### FIX 2: Accumulation images dans `variant` (ligne ~1033)
+```typescript
+else if (data.type === 'variant') {
+  // 1. ACCUMULATE IMAGE (without overwriting)
+  setEnhancedImages(prev => {
+    if (prev.some(img => img.url === data.url)) return prev;
+    return [...prev, { url: data.url, scores: data.scores, ... }];
+  });
+  // 2. Update progress
+  setGenerationProgress({ current: variantIndex + 1, total: 4 });
+}
+```
+
+#### FIX 3: Simplification `complete` (ligne ~1153)
+```typescript
+else if (data.type === 'complete') {
+  // Images already in state via 'variant' events
+  // Just finalize: setEnhancing(false), switch tab
+  setActiveTab('combis');
+  setEnhancing(false);
+}
+```
+
+### Fichiers Modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `src/components/EnhancementFlow.tsx` | 3 corrections SSE parsing |
+| `GLOW_UP_SYSTEM_ARCHITECTURE.md` | Documentation v8.0.10 |
 
 ---
 
