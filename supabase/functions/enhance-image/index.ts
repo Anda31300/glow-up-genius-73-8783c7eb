@@ -194,28 +194,34 @@ serve(async (req) => {
         const { data: { user } } = await supabase.auth.getUser(token);
 
         if (user) {
+          // 🎨 v8.0.12: FIX - Read subscription from profiles, role from user_roles
+          // profiles.role column was migrated to user_roles table
           const { data: profile } = await supabase
             .from('profiles')
-            .select('subscription_status, role')
+            .select('subscription_status')
             .eq('id', user.id)
             .single();
 
-          if (profile) {
-            const subscriptionStatus = (profile.subscription_status || 'freemium').toLowerCase().trim();
-            const userRole = (profile.role || 'user').toLowerCase().trim();
+          // 🔑 Read admin role from user_roles table (same pattern as useCredits.tsx)
+          const { data: roleData } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', user.id)
+            .eq('role', 'admin')
+            .maybeSingle();
 
-            // 🎨 v8.0.11: ADMIN role OR PAID subscriptions = NO watermark
-            // DB ENUM role: 'user', 'admin'
-            // DB ENUM subscription: 'freemium', 'basic', 'standard', 'pro', 'ultra', 'inactive'
-            const isAdmin = userRole === 'admin';
-            const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'ultra'];
-            const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
+          const isAdmin = !!roleData;
+          const subscriptionStatus = (profile?.subscription_status || 'freemium').toLowerCase().trim();
 
-            // Admin bypass OR paid subscription = no watermark
-            shouldApplyWatermark = !(isAdmin || isPaidSubscription);
+          // 🎨 v8.0.12: ADMIN role OR PAID subscriptions = NO watermark
+          // DB ENUM subscription: 'freemium', 'basic', 'standard', 'pro', 'ultra', 'inactive'
+          const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'ultra'];
+          const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
 
-            console.log(`[Watermark] 📊 User role: "${userRole}", subscription: "${subscriptionStatus}", isAdmin: ${isAdmin}, isPaid: ${isPaidSubscription}, watermark: ${shouldApplyWatermark}`);
-          }
+          // Admin bypass OR paid subscription = no watermark
+          shouldApplyWatermark = !(isAdmin || isPaidSubscription);
+
+          console.log(`[Watermark] 📊 isAdmin: ${isAdmin}, subscription: "${subscriptionStatus}", isPaid: ${isPaidSubscription}, watermark: ${shouldApplyWatermark}`);
         }
       } catch (err) {
         console.warn('[Watermark] ⚠️ Premium check failed, applying watermark');

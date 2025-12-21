@@ -1495,6 +1495,50 @@ serve(async (req) => {
     const finalStrategies = normalizeStrategies(rawResult, result.advice, result.advice_quick, calculatedIntensityMode, calculatedRenderMode);
     console.log('[Processing] Normalized strategies count:', finalStrategies.length);
 
+    // 🎯 v8.0.12: GUARANTEE 4 RECIPES (V1-V4 architecture requirement)
+    // If Gemini returned less than 4 recipes, pad with fallback recipes
+    // This ensures enhance-image always generates 4 variants as per system architecture
+    if (finalStrategies.length < 4) {
+      console.warn(`[Processing] ⚠️ Only ${finalStrategies.length} recipes from Gemini. Padding to 4...`);
+
+      // V1-V4 fallback names matching architecture (Golden Hour, Editorial, Vibrant, Technical Polish)
+      const fallbackRecipes = [
+        { name: 'Golden Hour Warmth', aspect: 'lighting', technical_focus: ['lighting', 'texture'], description: 'Warm golden tones with soft natural lighting.' },
+        { name: 'Editorial Cool', aspect: 'color_grading', technical_focus: ['contrast', 'color_grading'], description: 'Cool editorial tones with enhanced contrast.' },
+        { name: 'Natural Vibrant', aspect: 'colors', technical_focus: ['sharpness', 'composition'], description: 'Vibrant natural colors with sharpness boost.' },
+        { name: 'Technical Polish', aspect: 'technical', technical_focus: ['sharpness', 'color_grading'], description: 'Pure technical corrections for optimal clarity.' }
+      ];
+
+      const modeConfig = getModeIntensityConfig(calculatedRenderMode, calculatedIntensityMode, 'general');
+
+      while (finalStrategies.length < 4) {
+        const idx = finalStrategies.length;
+        const fallback = fallbackRecipes[idx] || fallbackRecipes[3];
+
+        finalStrategies.push({
+          name: fallback.name,
+          label: fallback.name,
+          aspect: fallback.aspect,
+          description: fallback.description,
+          technical_focus: fallback.technical_focus,
+          estimatedImpact: 'medium',
+          priorityWeight: 0.5,
+          intensity: calculatedIntensityMode,
+          intensityMode: calculatedIntensityMode,
+          coherentPrompt: generatePhysicsPromptFromFocus(fallback.technical_focus, fallback.name),
+          parameters: {
+            technical_focus: fallback.technical_focus,
+            strength_multiplier: modeConfig.strength,
+            padded: true // Mark as fallback for debugging
+          }
+        });
+
+        console.log(`[Processing] ✅ Added fallback recipe ${idx + 1}: "${fallback.name}"`);
+      }
+
+      console.log('[Processing] ✅ Padded to 4 recipes successfully');
+    }
+
     // 🎯 PHASE 1.2: RUNTIME VALIDATION - Validate Gemini data integrity
     try {
       console.log('[Validation] 🔍 Validating Gemini recipes for critical fields...');
