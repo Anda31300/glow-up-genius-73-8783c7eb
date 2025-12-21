@@ -282,9 +282,10 @@ serve(async (req) => {
             // BUILD PROMPT (Faithful or Creative)
             // =========================================================
             let variantPrompt = "";
+            let signatureBlend: any = null; // v8.0.7: Declared outside for SSE access
 
             if (renderMode === 'faithful') {
-              const signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode);
+              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode);
 
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
@@ -314,6 +315,38 @@ serve(async (req) => {
               variantPrompt = engine.fullDirective;
               console.log(`[Variant ${i}] 🎨 CREATIVE prompt built (${variantPrompt.length} chars)`);
             }
+
+            // =========================================================
+            // SSE: VARIANT_START EVENT (Pre-announce to Frontend)
+            // =========================================================
+            // v8.0.7: Send metadata BEFORE generation so UI can show loading state
+            const variantMeta = (renderMode === 'faithful' && signatureBlend)
+              ? {
+                  name: signatureBlend.title,
+                  description: signatureBlend.subtitle,
+                  philosophy: (signatureBlend.philosophy || '').split('\n')[0] // First line only
+                }
+              : {
+                  name: `Creative ${intensityMode.charAt(0).toUpperCase() + intensityMode.slice(1)}`,
+                  description: intensityMode === 'intense' ? 'The Director - Maximum Transformation'
+                             : intensityMode === 'balanced' ? 'The Editorial - Semantic Relighting'
+                             : 'The Subtle - Minimal Enhancement',
+                  philosophy: `${derivative || 'default'} context`
+                };
+
+            sendEvent({
+              type: 'variant_start',
+              index: i,
+              name: variantMeta.name,
+              description: variantMeta.description,
+              philosophy: variantMeta.philosophy,
+              settings: {
+                mode: renderMode,
+                intensity: intensityMode,
+                derivative: derivative || 'default'
+              }
+            });
+            console.log(`[Variant ${i}] 📡 SSE variant_start sent: ${variantMeta.name}`);
 
             // Sanitize
             variantPrompt = sanitizePromptForGeneration(variantPrompt, renderMode);

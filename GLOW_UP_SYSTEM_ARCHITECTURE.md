@@ -1,9 +1,43 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.7 - PHYSICS RESTORATION + ANTI-SOLEIL FIX
+**Version**: v8.0.8 - SSE VARIANT_START + PHYSICS RESTORATION
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 📡 v8.0.8 - SSE VARIANT_START (Real-Time Feedback)
+
+### Problème Résolu
+**Symptôme:** Le Frontend n'affichait plus les descriptions des variantes pendant le chargement ("loading aveugle").
+**Cause racine:** Les métadonnées (titre, description) n'étaient envoyées qu'à la FIN de la génération.
+
+### Solution: Événement SSE `variant_start`
+
+```typescript
+// enhance-image/index.ts - Ligne ~337
+sendEvent({
+  type: 'variant_start',
+  index: i,
+  name: variantMeta.name,           // "Variante 1 : Texture Peau Naturelle" ou "Creative Intense"
+  description: variantMeta.description,  // "Skin Focus" ou "The Director - Maximum Transformation"
+  philosophy: variantMeta.philosophy,    // Première ligne de la philosophie
+  settings: { mode, intensity, derivative }
+});
+```
+
+### Métadonnées par Mode
+
+| Mode | `name` | `description` |
+|------|--------|---------------|
+| **Faithful V1** | Variante 1 : Texture Peau Naturelle | Skin Focus |
+| **Faithful V2** | Variante 2 : Équilibre Lumière | Light Balance |
+| **Faithful V3** | Variante 3 : Précision Couleur | Color Accuracy |
+| **Faithful V4** | Variante 4 : Correction Complète | Full Technical |
+| **Creative Subtle** | Creative Subtle | The Subtle - Minimal Enhancement |
+| **Creative Balanced** | Creative Balanced | The Editorial - Semantic Relighting |
+| **Creative Intense** | Creative Intense | The Director - Maximum Transformation |
 
 ---
 
