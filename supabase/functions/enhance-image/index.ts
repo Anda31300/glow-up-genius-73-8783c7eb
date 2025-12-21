@@ -984,7 +984,8 @@ RESULT MUST: Show the same skin tone as the original image, with improved lighti
               // CRITICAL: No "Soft", "Glow", "Rim" - these cause hallucinations
               // ⚠️ v6.6.1 FIX: Pure colorist logic (split toning by luminance zones)
               // ═══════════════════════════════════════════════════════════════════════════
-              const isFaithfulMode = currentRenderModeForFraming === 'faithful';
+              // 🛡️ v8.0.1: Use currentRenderMode (defined at line ~944)
+              const isFaithfulMode = currentRenderMode === 'faithful';
 
               // ═══════════════════════════════════════════════════════════════════════════
               // 🎬 v6.6.1 "ZONE SYSTEM" - Cinema Colorist Logic (Mathematical, NOT Poetic)
@@ -1341,8 +1342,7 @@ Think: Color calibration target, passport photo accuracy.
                 });
 
                 // Start with base context
-                // 🔧 v6.4.9 FIX: Use currentRenderModeForFraming (defined earlier at line 934)
-                // instead of currentRenderMode (defined later at line 1174)
+                // 🛡️ v8.0.1: Use currentRenderMode (defined at line ~944)
                 const basePrompt = generateContextualPrompt({
                   category: category || 'photo',
                   subCategory: subCategory || 'portrait',
@@ -1351,7 +1351,7 @@ Think: Color calibration target, passport photo accuracy.
                   advice: advice || 'Improve overall quality',
                   language: language || 'fr',
                   variantIndex: variantIndex,
-                  renderMode: currentRenderModeForFraming as 'faithful' | 'creative',
+                  renderMode: currentRenderMode as 'faithful' | 'creative',
                   detected_framing: analysisData?.detected_framing,
                   staging_suggestions: analysisData?.staging_suggestions, // 🎭 SEMANTIC SUGGESTIONS from Gemini
                   // 🔬 v5.0 GAP CLOSING - Previously orphan data now connected
@@ -1528,7 +1528,7 @@ ${skinToneProtectionText}`;
               console.log(`[Variant ${variantIndex}] 🧍 v7.7.0: Posture handled by Creative Engine (no += injection)`);
 
               // ❌ REMOVED: D. FRAMING EMPHASIS
-              // v7.3.0: Already handled by safeFraming in main assembly
+              // v8.0.0: Handled internally by buildFaithfulPrompt/buildCreativeEngine
 
               // ═══════════════════════════════════════════════════════════════════════════
               // 🚫 v6.4.6: RÈGLE 50/50 SUPPRIMÉE
