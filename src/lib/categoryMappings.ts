@@ -262,13 +262,22 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Sport': 'Fitness', // Alias
     'Sportswear': 'Fitness', // Alias
     'Activewear': 'Fitness', // Alias
+    // 🆕 v9.0.1 - Luxury derivative
+    'Luxury': 'Luxe',
 
     // FR → FR (passthrough)
     'Réseaux sociaux': 'Réseaux sociaux',
     'Publicités': 'Publicités',
     'Éditorial': 'Éditorial',
     'Mariage': 'Mariage',
-    'Fitness': 'Fitness'
+    'Fitness': 'Fitness',
+    'Luxe': 'Luxe',
+
+    // Other languages → FR
+    'Luxus': 'Luxe', // DE
+    'Lujo': 'Luxe', // ES
+    'Luxo': 'Luxe', // PT
+    'Lusso': 'Luxe' // IT
   },
 
   'Food/Beverage': {
@@ -302,11 +311,20 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     'Sport': 'Fitness', // Alias
     'Gym Equipment': 'Fitness', // Alias
     'Sports Gear': 'Fitness', // Alias
+    // 🆕 v9.0.1 - Luxury derivative
+    'Luxury': 'Luxe',
 
     // FR → FR (passthrough)
     'Publicités': 'Publicités',
     'Catalogue': 'Catalogue',
-    'Fitness': 'Fitness'
+    'Fitness': 'Fitness',
+    'Luxe': 'Luxe',
+
+    // Other languages → FR
+    'Luxus': 'Luxe', // DE
+    'Lujo': 'Luxe', // ES
+    'Luxo': 'Luxe', // PT
+    'Lusso': 'Luxe' // IT
   },
 
   'Pets/Animals': {
@@ -330,6 +348,34 @@ export const DERIVATIVE_MAPPINGS: Record<string, Record<string, string>> = {
     // Other languages → FR
     'Fiesta': 'Fête', // ES
     'Festa': 'Fête' // PT/IT
+  },
+
+  // 🆕 v9.0.1 - Architecture derivatives
+  'Architecture': {
+    // EN → FR
+    'Real Estate': 'Immobilier',
+    'Portfolio': 'Portfolio',
+    'Airbnb': 'Airbnb',
+    'Hotels': 'Hôtels',
+    'Luxury': 'Luxe',
+
+    // FR → FR (passthrough)
+    'Immobilier': 'Immobilier',
+    'Hôtels': 'Hôtels',
+    'Luxe': 'Luxe',
+
+    // Other languages → FR
+    'Inmobiliaria': 'Immobilier', // ES
+    'Immobilien': 'Immobilier', // DE
+    'Imobiliária': 'Immobilier', // PT
+    'Immobiliare': 'Immobilier', // IT
+    'Hoteles': 'Hôtels', // ES
+    'Hotéis': 'Hôtels', // PT
+    'Hotel': 'Hôtels', // IT
+    'Luxus': 'Luxe', // DE
+    'Lujo': 'Luxe', // ES
+    'Luxo': 'Luxe', // PT
+    'Lusso': 'Luxe' // IT
   }
 };
 
