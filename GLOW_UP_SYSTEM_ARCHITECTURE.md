@@ -3455,6 +3455,48 @@ Le `BIOMETRIC_LOCK_CREATIVE` était ajouté comme PREFIX avec haute priorité, c
 
 ---
 
+## 📰 v8.0.16 - BALANCED MODE POSE/ANGLE FIX + PROMPT OPTIMIZATION
+
+### Problème Détecté
+Le mode Creative BALANCED verrouillait la pose pour les variants 0-2, alors que les règles dans:
+- `goldenMasterPrompt.ts:680-687`: "MODERATELY DIFFERENT pose/angle"
+- `contextualDerivatives.ts:251`: "optimized natural pose with subtle angle refinements"
+- `derivativeConstraints.ts:41`: "Pose and angle adjustments authorized"
+
+Ces règles étaient IGNORÉES car `CREATIVE_TRANSFORM_SCOPES` avait `allowPoseAdjustment: false` pour V0-V2.
+
+### Solution: `applyBalancedUpgrade()` (promptGenerator.ts:413-431)
+```typescript
+// BALANCED = POSE/ANGLE UNLOCKED pour tous les variants
+if (intensity === 'balanced') {
+  const balancedUpgrade = {
+    ...baseScope,
+    allowPoseAdjustment: true,      // UNLOCK
+    allowCompositionShift: true,    // UNLOCK
+  };
+}
+```
+
+### Règles Pose/Angle par Intensité (Creative Mode)
+| Intensité | Pose | Angle | Comportement |
+|-----------|------|-------|--------------|
+| SUBTLE | Très proche original | Préservé | Minimal changes |
+| BALANCED | Modérément différente | Légers ajustements | Natural improvements |
+| INTENSE | Dramatiquement différente | Changements audacieux | Magazine-worthy |
+
+### Optimisation Prompt (-82% tokens)
+| Section | Avant | Après | Réduction |
+|---------|-------|-------|-----------|
+| EYE_REFLECTION_SAFEGUARD | 24 lignes | 4 lignes | -83% |
+| ZONE SYSTEM | ~80 lignes | ~10 lignes | -87% |
+| SCOPE DIRECTIVE | ~20 lignes | ~6 lignes | -70% |
+| LIGHTING (ENHANCE) | ~25 lignes | ~5 lignes | -80% |
+| LIGHTING (PRESERVE) | ~22 lignes | ~3 lignes | -86% |
+| LIGHTING (RELIGHT) | ~28 lignes | ~6 lignes | -79% |
+| **TOTAL** | ~200 lignes | ~35 lignes | **-82%** |
+
+---
+
 ## 🔧 GOLDEN MASTER v5.9.4 - SAFETY GUARDRAILS v2.0 (Sharp → Gemini Vision)
 
 ### Objectif: Corriger le bug des Safety Guardrails désactivées

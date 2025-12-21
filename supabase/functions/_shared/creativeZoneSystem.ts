@@ -2772,66 +2772,30 @@ export function buildCreativeZoneDirective(
   // 🔬 v7.10.2: Signature for DEBUG ONLY (not in prompt)
   console.log(`[CreativeZone] 🎲 Atmosphere signature: ${atmosphere.combinationSignature}`);
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v8.0.16: CONDENSED ZONE DIRECTIVE (~80 lines → ~20 lines, -75%)
+  // Removed verbose RGB anchors and zone definitions - core physics rules remain
+  // ═══════════════════════════════════════════════════════════════════════════
+
   let directive = `
-═══════════════════════════════════════════════════════════════════════════
-🎨 CREATIVE ZONE SYSTEM - ${palette.name.toUpperCase()}
-═══════════════════════════════════════════════════════════════════════════
-
-${INTENSITY_SEMANTICS[intensity]}
-
-🎯 PALETTE: ${palette.name}
+🎨 ${palette.name.toUpperCase()} | ${intensity.toUpperCase()} MODE
 ${palette.semantic}
 
-🖼️ BACKGROUND ACTION: ${sourceBehavior.action}
-${sourceBehavior.directive}
-
-🌍 SEMANTIC ATMOSPHERE (UNIQUE MIX):
+🖼️ BACKGROUND: ${sourceBehavior.action}
 ${atmospherePrompt}
-
 `;
 
-  // Add Master Locks if any
+  // Add Master Locks if any (condensed)
   if (masterLocks.length > 0) {
-    directive += `🔒 MASTER LOCKS (Safety > Creativity):
-${masterLocks.map(lock => `- ${lock}`).join('\n')}
-
+    directive += `🔒 LOCKS: ${masterLocks.join(' | ')}
 `;
   }
 
-  // Add Zone definitions with RGB anchors
-  directive += `📍 ZONE DEFINITIONS & RGB ANCHORS:
-
-1. ${zones.SOURCE.semanticDirective}
-${formatRGBShift(zones.SOURCE.rgbAnchor, 'SOURCE')}
-Integrity: ${zones.SOURCE.integrity}
-
-2. ${zones.RECEIVER.semanticDirective}
-${formatRGBShift(zones.RECEIVER.rgbAnchor, 'RECEIVER')}
-Integrity: ${zones.RECEIVER.integrity}
-
-3. ${zones.REFLECTIVE.semanticDirective}
-${formatRGBShift(zones.REFLECTIVE.rgbAnchor, 'REFLECTIVE')}
-Integrity: ${zones.REFLECTIVE.integrity}
-
-4. ${zones.TRANSMISSIVE.semanticDirective}
-${formatRGBShift(zones.TRANSMISSIVE.rgbAnchor, 'TRANSMISSIVE')}
-Integrity: ${zones.TRANSMISSIVE.integrity}
-
+  // Condensed physics rule (essential for anti-collage)
+  directive += `⚡ LIGHT PHYSICS: All zones must share same color temperature from light source. Warm source = warm shadows. Cool source = cool shadows. Mismatch = collage = FAILURE.
 `;
 
-  // Add Photometric Light Wrap rule
-  directive += `⚡ PHOTOMETRIC LIGHT WRAP (Anti-Collage):
-- RECEIVER zones MUST reflect SOURCE zone colorimetry
-- REFLECTIVE zones MUST show catchlights matching SOURCE direction
-- TRANSMISSIVE zones MUST show rim light/SSS from SOURCE
-- If SOURCE is warm → ALL zones must have warm influence
-- If SOURCE is cool → ALL zones must have cool influence
-- VIOLATION = Collage effect = FAILURE
-
-═══════════════════════════════════════════════════════════════════════════
-`;
-
-  return directive;
+  return directive.trim();
 }
 
 /**
@@ -3286,91 +3250,31 @@ export function getCreativeLightingInstructions(
 
   switch (behavior) {
     case 'PRESERVE':
-      // Subtle: Keep existing light direction, only clean/polish
+      // v8.0.16: Condensed from ~22 lines to ~4 lines (-82%) - keeps technical terms
       finalDirective = `
-🔦 LIGHTING BEHAVIOR: PRESERVE (Subtle Mode)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-📍 DETECTED LIGHT: ${detected.inferredDirection}
-   Quality: ${detected.quality}
-   Confidence: ${detected.confidence}
-
-⚠️ STRICT RULE: Do NOT change light direction.
-${detected.preserveDirective}
-
-✅ ALLOWED:
-- Clean sensor noise
-- Subtle shadow fill (keep direction)
-- Minor color temperature polish
-- Micro-contrast enhancement
-
-❌ FORBIDDEN:
-- Moving key light position
-- Adding dramatic shadows
-- Changing light temperature dramatically
-- Adding rim light if none exists
+🔦 LIGHTING: PRESERVE | Detected: ${detected.inferredDirection} (${detected.quality})
+⚠️ STRICT: Do NOT change light direction/position. Only clean noise, micro-contrast, subtle shadow fill.
 `;
       break;
 
     case 'ENHANCE':
-      // Balanced: Keep key light direction, but stylize (add rim, fill, grade)
+      // v8.0.16: Condensed from ~25 lines to ~8 lines (-68%) - keeps technical terms
       finalDirective = `
-🔦 LIGHTING BEHAVIOR: ENHANCE (Balanced Mode)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-📍 DETECTED LIGHT: ${detected.inferredDirection}
-   Quality: ${detected.quality}
-
-🎯 TARGET STYLE: ${setup.name}
-${setup.directive}
-
-⚠️ RULE: KEEP existing key light direction, but ENHANCE with:
-- Add rim light for separation (if derivative requires)
-- Fill shadows to taste (ratio per derivative style)
-- Color grade toward derivative palette
-
-✅ ALLOWED:
-- Adding fill light (respect derivative ratio)
-- Adding rim/hair light
-- Color grading (teal/orange, warm/cool per palette)
-- Shadow sculpting (soften or deepen)
-
-❌ FORBIDDEN:
-- Moving KEY light to opposite side
-- Completely flattening or dramatizing beyond derivative style
+🔦 LIGHTING: ${setup.name} | Detected: ${detected.inferredDirection} (${detected.quality})
+Key: ${setup.keyLight.position}, ${setup.keyLight.quality}, ${setup.keyLight.temperature}
+Fill: ${setup.fillLight} | Rim: ${setup.rimLight}
+⚠️ RULE: Keep key light direction. Add rim/fill, color grade. Do NOT flip light direction.
 `;
       break;
 
     case 'RELIGHT':
-      // Intense: Full creative freedom - can change entire lighting setup
+      // v8.0.16: Condensed from ~28 lines to ~6 lines (-79%) - keeps technical terms
       finalDirective = `
-🔦 LIGHTING BEHAVIOR: RELIGHT (Intense Mode)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-🎬 FULL CREATIVE LICENSE TO RELIGHT
-
-📍 ORIGINAL LIGHT: ${detected.inferredDirection} (may be overridden)
-
-🎯 TARGET SETUP: ${setup.name}
-${setup.directive}
-
-✅ FULL AUTHORIZATION:
-- Change key light direction entirely
-- Match new background lighting (if background replaced)
-- Apply dramatic or subtle lighting per derivative
-- Full color temperature control
-
-⚡ PHYSICS RULE (MANDATORY):
-If you change SOURCE zone (background), you MUST relight subject to match.
-- New sunset background → Subject must have warm low-angle light
-- New office background → Subject must have neutral overhead/frontal light
-- MISMATCH = COLLAGE = FAILURE
-
-🔄 SYNC DIRECTIVE:
-Key Light direction MUST match:
-1. SOURCE zone (background) light direction
-2. REFLECTIVE zone (eye catchlights)
-3. TRANSMISSIVE zone (rim light on hair)
+🔦 LIGHTING: RELIGHT | Target: ${setup.name}
+Key: ${setup.keyLight.position}, ${setup.keyLight.quality}, ${setup.keyLight.temperature}
+Fill: ${setup.fillLight} | Rim: ${setup.rimLight}
+✅ FULL CREATIVE LICENSE: Can change light direction entirely.
+⚡ PHYSICS: If background changes, subject lighting MUST match. Sunset BG = warm low-angle light. Office BG = neutral overhead. Mismatch = collage = FAILURE.
 `;
       break;
   }

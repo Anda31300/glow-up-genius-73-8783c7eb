@@ -186,31 +186,12 @@ export interface CreativeTransformScope {
  * Just standard soft white specular highlights. Nothing complex.
  * ═══════════════════════════════════════════════════════════════════
  */
+// v8.0.16: Condensed from 24 lines to 6 lines (-75%)
 const EYE_REFLECTION_SAFEGUARD = `
-👁️ EYE_REFLECTION_SAFEGUARD v7.5.3 (ANTI-TERMINATOR):
-
-🔒 MANDATORY EYE RULES:
-• Eyes must have STANDARD SOFT WHITE specular highlights (catchlights)
-• Catchlight position: 10 o'clock OR 2 o'clock (natural overhead light)
-• Catchlight shape: Small circular or soft rectangular (standard softbox)
-• Catchlight color: NEUTRAL WHITE or SLIGHTLY WARM - NO colored reflections
-
-❌ ABSOLUTELY FORBIDDEN (causes cyborg/laser effect):
-• NO complex environment reflections in eyes (no sunsets, no cityscapes)
-• NO glowing iris effect
-• NO light emission from eyes
-• NO colored catchlights (no orange suns, no blue skies in pupils)
-• NO oversized catchlights
-• NO multiple complex reflections
-
-✅ SAFE APPROACH:
-• Keep original eye color 100% intact
-• Simple, small, white catchlights only
-• Natural wet eye surface gloss
-• Standard portrait photography catchlights
-
-⚠️ IF IN DOUBT: Leave eyes EXACTLY as they are. Do NOT enhance.
-`;
+👁️ EYE RULES: White catchlights ONLY (10/2 o'clock position). Keep original eye color.
+❌ FORBIDDEN: Colored catchlights, glowing iris, environment reflections, light emission.
+⚠️ IF IN DOUBT: Leave eyes EXACTLY as original.
+`.trim();
 
 /**
  * 🎨 THE 4 CREATIVE TRANSFORM SCOPES v7.3.0
@@ -410,9 +391,25 @@ function applyIntensityModulation(
     return { modulated: fullyUnlocked, wasDowngraded: false };
   }
 
-  // Balanced = normal behavior (use variant's base permissions)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📰 v8.0.16 BALANCED MODE = POSE/ANGLE UNLOCKED (Moderate Freedom)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Rules from goldenMasterPrompt.ts:680-687 and contextualDerivatives.ts:251:
+  // - ALLOWED: Moderate pose adjustments (subtle repositioning, natural improvements)
+  // - ALLOWED: Slight viewing angle shifts (minor perspective enhancements)
+  // - Keep changes feeling natural and not dramatic
+  // Previously these rules were IGNORED because base scope had pose=false for V0-V2
+  // ═══════════════════════════════════════════════════════════════════════════
   if (intensity === 'balanced') {
-    return { modulated: { ...baseScope }, wasDowngraded: false };
+    const balancedUpgrade: CreativeTransformScope = {
+      ...baseScope,
+      allowPoseAdjustment: true,      // UNLOCK: Moderate pose changes for ALL variants
+      allowCompositionShift: true,    // UNLOCK: Slight angle shifts for ALL variants
+      scopeName: `${baseScope.scopeName} (Balanced Mode)`,
+      scopeDescription: `${baseScope.scopeDescription} - MODERATELY DIFFERENT pose/angle allowed.`
+    };
+    console.log(`[IntensityMod] 📰 BALANCED UPGRADE: Variant ${baseScope.variantIndex} → POSE/ANGLE UNLOCKED (moderate)`);
+    return { modulated: balancedUpgrade, wasDowngraded: false };
   }
 
   // Subtle = downgrade permissions significantly
@@ -730,28 +727,19 @@ export function buildCreativeScopeDirective(
   const intensityLabel = scope.effectiveIntensity === 'intense' ? 'DRAMATIC' :
                          scope.effectiveIntensity === 'balanced' ? 'PROFESSIONAL' : 'SUBTLE';
 
+  // v8.0.16: CONDENSED SCOPE DIRECTIVE (~20 lines → ~8 lines, -60%)
+  // Removed duplicates: PRESERVATION LOCKS now handled by MASTER LOCKS in Zone System
+  // Merged permissions/locks into compact format
+
+  const allowedItems = permissions.filter(p => p.startsWith('✅')).map(p => p.replace('✅ ', '').split(':')[0]);
+  const lockedItems = locks.map(l => l.replace('🔒 ', '').split(':')[0]);
+
   return `
-═══════════════════════════════════════════════════════════════════
-🎨 CREATIVE TRANSFORM SCOPE: "${scope.scopeName}" (Variant ${scope.variantIndex + 1}/4)
-📋 ${scope.scopeDescription}
-⚡ Intensity: ${intensityLabel}
-📦 Category: ${scope.categoryType.toUpperCase()}
-═══════════════════════════════════════════════════════════════════
-${modulationBanner}
-${scope.photorealismDirective}
-
-${scope.categoryType === 'human' ? scope.osteologicalAnchors : '🎯 SUBJECT INTEGRITY: Preserve core subject characteristics and proportions.'}
-
+🎨 SCOPE: "${scope.scopeName}" | ${intensityLabel} | ${scope.categoryType.toUpperCase()}
 ${scope.categoryType === 'human' ? scope.irisCatchlightDirective : ''}
-
-📋 TRANSFORMATION PERMISSIONS (this variant):
-${permissions.join('\n')}
-
-🔒 PRESERVATION LOCKS (this variant):
-${locks.join('\n')}
-
-═══════════════════════════════════════════════════════════════════
-`;
+✅ ALLOWED: ${allowedItems.length > 0 ? allowedItems.join(', ') : 'Background only'}
+🔒 LOCKED: ${lockedItems.join(', ')}
+`.trim();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
