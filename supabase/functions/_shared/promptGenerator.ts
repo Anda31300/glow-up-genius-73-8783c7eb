@@ -1274,6 +1274,19 @@ ${safeRecipeContext}
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 6d. ANTI-HALLUCINATION v8.0.12 - signatureBlend negativePrompts
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL FIX: V3 "orb" / "halo" problem - negativePrompts were not injected
+  const AVOID_SECTION = signatureBlend.negativePrompts && signatureBlend.negativePrompts.length > 0 ? `
+🚫 AVOID (ANTI-HALLUCINATION):
+${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
+`.trim() : '';
+
+  if (signatureBlend.negativePrompts?.length > 0) {
+    console.log(`[FaithfulEngine] 🚫 AVOID section: ${signatureBlend.negativePrompts.length} negative prompts for V${variantIndex + 1}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 7. FINAL ASSEMBLY - v8.0.9 GEMINI PRIORITY (8 ÉTAGES)
   // ═══════════════════════════════════════════════════════════════════════════
   // ORDRE CRITIQUE: INTENTION → MOTEUR → SÉCURITÉ
@@ -1287,7 +1300,8 @@ ${safeRecipeContext}
     SKIN_PROTECTION,    // 5. SÉCURITÉ - Protection peau
     LIGHTING_DIRECTIVE, // 6. MOTEUR - Directive éclairage
     ZONE_SYSTEM,        // 7. MOTEUR - Système de zones
-    MOIRE_GUARD         // 8. SÉCURITÉ FINALE - Anti-moiré (Fashion)
+    MOIRE_GUARD,        // 8. SÉCURITÉ - Anti-moiré (Fashion)
+    AVOID_SECTION       // 9. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
   ].filter(s => s.length > 0);
 
   const fullPrompt = sections.join('\n\n');
