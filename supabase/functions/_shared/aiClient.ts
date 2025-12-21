@@ -384,6 +384,8 @@ export async function callGeminiVisionForAnalysis(
     ? imageBase64.split('base64,')[1]
     : imageBase64;
 
+  // 🧠 v8.0.13: CRITICAL FIX - exampleOutput MUST include coherentPrompt to match Golden Master format
+  // Without coherentPrompt in examples, Gemini might omit it from actual recipes!
   const isFrench = userLanguage === 'fr';
   const exampleOutput = isFrench ? `{
   "theme_relevance": 7.5,
@@ -391,34 +393,46 @@ export async function callGeminiVisionForAnalysis(
   "aesthetic_appeal": 7.0,
   "identity_preservation": 8.5,
   "perceptual_similarity": 0.85,
+  "detected_skin_tone": "medium",
+  "lighting_conditions": "well_lit",
+  "detected_framing": "MEDIUM_SHOT",
+  "detected_gender": "female",
+  "gender_confidence": 0.95,
+  "detected_age_group": "adult",
   "explanation": "Portrait de qualité professionnelle avec un éclairage naturel bien maîtrisé. La composition est équilibrée.",
   "advice_quick": "1. Adoucir légèrement les ombres\\n2. Renforcer la netteté du regard\\n3. Équilibrer les tons chauds",
   "recipes": [
     {
       "index": 0,
+      "coherentPrompt": "Optimize shadow fall-off with inverse square law, 5500K color temperature. Preserve skin texture (pores, micro-relief) and natural melanin distribution. Maintain facial identity exactly.",
       "name": "Portrait Lumière Naturelle",
       "description": "Cette recette sublime les tons naturels de votre visage avec un éclairage doux qui préserve la texture authentique de votre peau tout en valorisant votre regard.",
       "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
+      "coherentPrompt": "Apply CLAHE micro-contrast enhancement, CIE Lab saturation +15%. Color temperature shift max +300K. Preserve natural melanin and facial identity exactly.",
       "name": "Éclat Studio Pro",
       "description": "Rendu professionnel avec contraste renforcé et couleurs vives qui mettent en valeur les traits du visage pour un impact visuel maximal.",
       "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
+      "coherentPrompt": "Apply DoF gradient simulating f/2.8 at 85mm. Generate bokeh with 7-blade aperture characteristics. Preserve subject sharpness and facial identity.",
       "name": "Douceur Cinématique",
       "description": "Ambiance cinématographique avec arrière-plan adouci et mise au point sur le sujet pour créer une profondeur de champ artistique.",
       "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
+      "coherentPrompt": "High-pass filter sharpening radius 1.0px, Laplacian edge enhancement. Chromatic adaptation to D65 illuminant. Preserve natural skin texture and identity.",
       "name": "Clarté Optimale",
       "description": "Netteté améliorée et détails précis qui révèlent toute la finesse de l'image avec une balance des blancs optimisée.",
       "technical_focus": ["sharpness", "color_grading"]
     }
   ],
+  "staging_suggestions": { "add": [], "remove": [] },
+  "technical_diagnosis": { "exposure": "correct", "white_balance": "neutral", "noise_level": "low", "sharpness": "sharp", "corrections_needed": [] },
   "suggestedMode": "balanced",
   "confidence": 0.8,
   "reasoning": "Image de bonne qualité technique nécessitant des ajustements légers pour atteindre un rendu professionnel optimal.",
@@ -429,34 +443,46 @@ export async function callGeminiVisionForAnalysis(
   "aesthetic_appeal": 7.0,
   "identity_preservation": 8.5,
   "perceptual_similarity": 0.85,
+  "detected_skin_tone": "medium",
+  "lighting_conditions": "well_lit",
+  "detected_framing": "MEDIUM_SHOT",
+  "detected_gender": "female",
+  "gender_confidence": 0.95,
+  "detected_age_group": "adult",
   "explanation": "Professional quality portrait with well-controlled natural lighting. The composition is balanced.",
   "advice_quick": "1. Soften shadows slightly\\n2. Enhance eye sharpness\\n3. Balance warm tones",
   "recipes": [
     {
       "index": 0,
+      "coherentPrompt": "Optimize shadow fall-off with inverse square law, 5500K color temperature. Preserve skin texture (pores, micro-relief) and natural melanin distribution. Maintain facial identity exactly.",
       "name": "Natural Light Portrait",
       "description": "This recipe enhances the natural tones of your face with soft lighting that preserves authentic skin texture while highlighting your gaze.",
       "technical_focus": ["lighting", "texture"]
     },
     {
       "index": 1,
+      "coherentPrompt": "Apply CLAHE micro-contrast enhancement, CIE Lab saturation +15%. Color temperature shift max +300K. Preserve natural melanin and facial identity exactly.",
       "name": "Studio Pro Glow",
       "description": "Professional rendering with enhanced contrast and vibrant colors that highlight facial features for maximum visual impact.",
       "technical_focus": ["contrast", "color_grading"]
     },
     {
       "index": 2,
+      "coherentPrompt": "Apply DoF gradient simulating f/2.8 at 85mm. Generate bokeh with 7-blade aperture characteristics. Preserve subject sharpness and facial identity.",
       "name": "Cinematic Softness",
       "description": "Cinematic atmosphere with softened background and focus on subject to create artistic depth of field.",
       "technical_focus": ["background", "composition"]
     },
     {
       "index": 3,
+      "coherentPrompt": "High-pass filter sharpening radius 1.0px, Laplacian edge enhancement. Chromatic adaptation to D65 illuminant. Preserve natural skin texture and identity.",
       "name": "Optimal Clarity",
       "description": "Improved sharpness and precise details that reveal the full finesse of the image with optimized white balance.",
       "technical_focus": ["sharpness", "color_grading"]
     }
   ],
+  "staging_suggestions": { "add": [], "remove": [] },
+  "technical_diagnosis": { "exposure": "correct", "white_balance": "neutral", "noise_level": "low", "sharpness": "sharp", "corrections_needed": [] },
   "suggestedMode": "balanced",
   "confidence": 0.8,
   "reasoning": "Good technical quality image requiring light adjustments to achieve optimal professional rendering.",
@@ -538,11 +564,14 @@ At least 3 of 4 recipes MUST have this focus as technical_focus[0] (PRIMARY).${d
 
 Available technical focuses: lighting, texture, color_grading, background, contrast, sharpness, composition, skin_smoothing
 
-Each recipe MUST have:
+🚨 **CRITICAL: Each recipe MUST have ALL these fields (coherentPrompt is MANDATORY):**
 - index: 0-3
+- coherentPrompt: 🔴 MANDATORY - English technical instructions (50-150 chars). Contains physics-based vocabulary from Golden Master. This is THE instruction sent to image generator. If omitted, recipe is USELESS.
 - name: Creative, SPECIFIC name in ${isFrench ? 'French' : 'English'} that reflects "${subCategory}" focus (NOT generic like "Recipe 1" or "Natural Light Portrait")
 - description: SPECIFIC to THIS image AND "${subCategory}" focus AND ${derivativeContext || 'usage'}, 15-30 words, explain WHY relevant for THIS photo in ${isFrench ? 'French' : 'English'}
 - technical_focus: Array of 2-3 focuses, with "${subCategory}"-related focus as [0]
+
+⚠️ IF YOU OMIT coherentPrompt FROM ANY RECIPE, THE ENTIRE ANALYSIS WILL FAIL!
 
 Context: ${category}/${subCategory}${derivativeContext ? ` for ${derivativeContext}` : ''}. Language: ${userLanguage}.
 

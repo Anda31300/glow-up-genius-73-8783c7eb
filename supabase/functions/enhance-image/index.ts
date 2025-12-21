@@ -470,6 +470,7 @@ serve(async (req) => {
             // =========================================================
             // ENVOI RESULTAT AU FRONTEND
             // =========================================================
+            // 🎯 v8.0.12: Include Gemini strategy data for frontend display
             sendEvent({
               type: 'variant',
               variantIndex: i,
@@ -481,6 +482,13 @@ serve(async (req) => {
                 intensity: intensityMode,
                 derivative,
                 signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined
+              },
+              // 🎯 GEMINI STRATEGY DATA - For VariantCarousel/StrategyDetailView display
+              strategy: {
+                name: currentRecipe.name || currentRecipe.label || `Variante ${i + 1}`,
+                description: recipeDescription,
+                coherentPrompt: recipeCoherentPrompt.substring(0, 300), // Limit for SSE
+                aspects: currentRecipe.technical_focus || currentRecipe.parameters?.technical_focus || []
               }
             });
 
