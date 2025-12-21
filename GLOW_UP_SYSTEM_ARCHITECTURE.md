@@ -1,9 +1,71 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.8 - SSE VARIANT_START + PHYSICS RESTORATION
+**Version**: v8.0.9 - GEMINI PRIORITY (Intelligence Restaurée)
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🧠 v8.0.9 - GEMINI PRIORITY (Restauration Intelligence)
+
+### Problème Résolu
+**Symptôme:** Les instructions Gemini (recipeContext, coherentPrompt) étaient "noyées" en fin de prompt.
+**Cause racine:** GEMINI_RECIPE et CONTEXT étaient en positions 7-8 dans buildFaithfulPrompt, et suffixés (à la fin) dans buildCreativeEngine.
+**Conséquence:** L'intention créative de Gemini était overridée par les couches de sécurité.
+
+### Solution: GEMINI EN TÊTE (Ordre INTENTION → MOTEUR → SÉCURITÉ)
+
+#### MODE FAITHFUL - Structure 8 Étages (Nouveau)
+
+```typescript
+// promptGenerator.ts - buildFaithfulPrompt() - Ligne ~1282
+const sections = [
+  GEMINI_RECIPE,      // 1. L'INTENTION (Gemini recipe-specific)
+  CONTEXT,            // 2. L'ANALYSE (Gemini global context)
+  BIOMETRIC_LOCK,     // 3. SÉCURITÉ - Verrou biométrique
+  CLOTHING_LOCK,      // 4. SÉCURITÉ - Verrou vêtements
+  SKIN_PROTECTION,    // 5. SÉCURITÉ - Protection peau
+  LIGHTING_DIRECTIVE, // 6. MOTEUR - Directive éclairage
+  ZONE_SYSTEM,        // 7. MOTEUR - Système de zones
+  MOIRE_GUARD         // 8. SÉCURITÉ FINALE - Anti-moiré (Fashion)
+].filter(s => s.length > 0);
+```
+
+#### MODE CREATIVE - Empilage Moteur (Nouveau)
+
+```
+Ordre d'assemblage v8.0.9:
+┌──────────────────────────────────────────────────────────────┐
+│ 1. GEMINI_GUIDANCE  ← PRÉFIXÉ EN DERNIER (donc EN TÊTE)      │
+│ 2. CONTEXT          ← Analyse globale Gemini                 │
+│ 3. MOTOR            ← Routing Intense/Balanced/Subtle        │
+│ 4. STEAM/NON_HUMAN  ← SUFFIXÉS (après motor)                 │
+└──────────────────────────────────────────────────────────────┘
+```
+
+**Changements dans buildCreativeEngine:**
+| Élément | Avant v8.0.9 | Après v8.0.9 |
+|---------|--------------|--------------|
+| GEMINI_GUIDANCE | Suffixé (fin) ❌ | Préfixé (tête) ✅ |
+| CONTEXT | Suffixé (fin) ❌ | Préfixé (tête) ✅ |
+| STEAM_ENGINE_FOOD | Préfixé (avant motor) | Suffixé (après motor) ✅ |
+| NON_HUMAN_SAFEGUARD | Préfixé (avant motor) | Suffixé (après motor) ✅ |
+
+### Pourquoi c'est Critique
+
+Les LLM (dont Nano Banana) accordent plus de poids aux instructions EN TÊTE du prompt.
+Avec Gemini en fin de prompt, ses intentions étaient "écrasées" par les guards de sécurité.
+Maintenant l'intention créative guide le rendu, les guards contrôlent les limites.
+
+### Fichiers Modifiés
+
+| Fichier | Modification | Ligne |
+|---------|--------------|-------|
+| `promptGenerator.ts` | Réordonnancement sections Faithful (GEMINI en 1-2) | ~1282 |
+| `promptGenerator.ts` | GEMINI_BLOCK préfixé en dernier dans Creative | ~1482 |
+| `promptGenerator.ts` | STEAM_ENGINE suffixé au lieu de préfixé | ~1432 |
+| `promptGenerator.ts` | NON_HUMAN_SAFEGUARD suffixé au lieu de préfixé | ~1471 |
 
 ---
 

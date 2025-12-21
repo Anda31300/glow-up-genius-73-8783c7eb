@@ -1274,17 +1274,20 @@ ${safeRecipeContext}
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7. FINAL ASSEMBLY - Single concatenation, no +=
+  // 7. FINAL ASSEMBLY - v8.0.9 GEMINI PRIORITY (8 ÉTAGES)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ORDRE CRITIQUE: INTENTION → MOTEUR → SÉCURITÉ
+  // Gemini doit être EN TÊTE pour ne pas être "noyé" par les couches de sécurité
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
-    MOIRE_GUARD,
-    BIOMETRIC_LOCK,
-    CLOTHING_LOCK,
-    SKIN_PROTECTION,
-    LIGHTING_DIRECTIVE,
-    ZONE_SYSTEM,
-    GEMINI_RECIPE,  // v8.0: Variant-specific Gemini instructions
-    CONTEXT
+    GEMINI_RECIPE,      // 1. L'INTENTION (Gemini recipe-specific)
+    CONTEXT,            // 2. L'ANALYSE (Gemini global context)
+    BIOMETRIC_LOCK,     // 3. SÉCURITÉ - Verrou biométrique
+    CLOTHING_LOCK,      // 4. SÉCURITÉ - Verrou vêtements
+    SKIN_PROTECTION,    // 5. SÉCURITÉ - Protection peau
+    LIGHTING_DIRECTIVE, // 6. MOTEUR - Directive éclairage
+    ZONE_SYSTEM,        // 7. MOTEUR - Système de zones
+    MOIRE_GUARD         // 8. SÉCURITÉ FINALE - Anti-moiré (Fashion)
   ].filter(s => s.length > 0);
 
   const fullPrompt = sections.join('\n\n');
@@ -1326,6 +1329,32 @@ export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngin
   console.log(`[CreativeEngine] 🚀 Building Motor for: ${intensity.toUpperCase()} / ${derivative || 'default'}`);
 
   let fullDirective = "";
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧠 v8.0.9 GEMINI PRIORITY - INTELLIGENCE EN TÊTE
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ORDRE CRITIQUE: GEMINI_GUIDANCE → CONTEXT → MOTOR → STEAM/NON_HUMAN
+  // Gemini doit être EN TÊTE du prompt pour donner l'INTENTION créative
+  // ═══════════════════════════════════════════════════════════════════════════
+  let GEMINI_BLOCK = "";
+
+  // GEMINI GUIDANCE: Recipe-specific instructions (L'INTENTION)
+  if (recipeContext && typeof recipeContext === 'string' && recipeContext.trim().length > 0) {
+    GEMINI_BLOCK += `🎯 GEMINI GUIDANCE (Variant-Specific Instruction):
+${recipeContext.trim()}
+
+`;
+    console.log(`[CreativeEngine] 🎯 GEMINI GUIDANCE v8.0.9: ${recipeContext.length} chars prepared (WILL BE PREFIXED)`);
+  }
+
+  // CONTEXT: Global Gemini analysis (L'ANALYSE)
+  if (coherentPrompt && typeof coherentPrompt === 'string' && coherentPrompt.trim().length > 0) {
+    GEMINI_BLOCK += `📸 CONTEXT (Gemini Analysis):
+${coherentPrompt.trim()}
+
+`;
+    console.log(`[CreativeEngine] 📸 CONTEXT v8.0.9: ${coherentPrompt.length} chars prepared (WILL BE PREFIXED)`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🔴 v7.11.0 ROUTING EXCLUSIF (MUTUALLY EXCLUSIVE PATHS)
@@ -1399,8 +1428,9 @@ ${motor.colorDirective}`.trim();
     category.toLowerCase().includes('boisson');
 
   if (isFoodCategory) {
-    fullDirective = `${STEAM_ENGINE_FOOD}\n\n${fullDirective}`;
-    console.log(`[CreativeEngine] 🍲 STEAM ENGINE v8.1: Integrated for Food category`);
+    // v8.0.9: SUFFIXÉ (après motor) au lieu de préfixé, Gemini sera EN TÊTE
+    fullDirective = `${fullDirective}\n\n${STEAM_ENGINE_FOOD}`;
+    console.log(`[CreativeEngine] 🍲 STEAM ENGINE v8.1: Suffixed for Food category`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1437,34 +1467,21 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
 • Edge definition, form shadows, ambient occlusion
 • Color accuracy, texture fidelity, detail preservation
 `.trim();
-    fullDirective = `${NON_HUMAN_SAFEGUARD}\n\n${fullDirective}`;
-    console.log(`[CreativeEngine] 🚫 NON-HUMAN SAFEGUARD v8.0.7: Applied for category="${category}"`);
+    // v8.0.9: SUFFIXÉ (après motor) au lieu de préfixé, Gemini sera EN TÊTE
+    fullDirective = `${fullDirective}\n\n${NON_HUMAN_SAFEGUARD}`;
+    console.log(`[CreativeEngine] 🚫 NON-HUMAN SAFEGUARD v8.0.7: Suffixed for category="${category}"`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🧠 v8.0 GREENFIELD: GEMINI INTELLIGENCE INTEGRATION
+  // 🧠 v8.0.9 GEMINI PRIORITY - PRÉFIXAGE FINAL (EN TÊTE DU PROMPT)
   // ═══════════════════════════════════════════════════════════════════════════
-  // Inject Gemini's recipe-specific instructions and global context
+  // GEMINI_BLOCK a été construit au début de la fonction
+  // On le préfixe ICI en dernier pour qu'il soit EN TÊTE du prompt final
+  // Ordre final: GEMINI_GUIDANCE → CONTEXT → MOTOR → STEAM/NON_HUMAN
   // ═══════════════════════════════════════════════════════════════════════════
-
-  // GEMINI GUIDANCE: Recipe-specific instructions
-  if (recipeContext && typeof recipeContext === 'string' && recipeContext.trim().length > 0) {
-    const GEMINI_GUIDANCE = `
-🎯 GEMINI GUIDANCE (Variant-Specific Instruction):
-${recipeContext.trim()}
-`.trim();
-    fullDirective = `${fullDirective}\n\n${GEMINI_GUIDANCE}`;
-    console.log(`[CreativeEngine] 🎯 GEMINI GUIDANCE v8.0: ${recipeContext.length} chars integrated`);
-  }
-
-  // CONTEXT: Global Gemini analysis
-  if (coherentPrompt && typeof coherentPrompt === 'string' && coherentPrompt.trim().length > 0) {
-    const CONTEXT = `
-📸 CONTEXT (Gemini Analysis):
-${coherentPrompt.trim()}
-`.trim();
-    fullDirective = `${fullDirective}\n\n${CONTEXT}`;
-    console.log(`[CreativeEngine] 📸 CONTEXT v8.0: ${coherentPrompt.length} chars integrated`);
+  if (GEMINI_BLOCK.length > 0) {
+    fullDirective = `${GEMINI_BLOCK}${fullDirective}`;
+    console.log(`[CreativeEngine] 🧠 GEMINI PRIORITY v8.0.9: ${GEMINI_BLOCK.length} chars PREFIXED (now at HEAD of prompt)`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
