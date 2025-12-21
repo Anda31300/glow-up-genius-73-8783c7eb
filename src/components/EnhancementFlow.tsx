@@ -1328,12 +1328,14 @@ export const EnhancementFlow = ({
               // Skip the old score processing block - handled above
               const skipOldScoreProcessing = true;
               if (skipOldScoreProcessing) {
-                // Finalize
+                // Finalize generation - but DON'T set enhancementDone!
+                // 🎨 v8.0.11: enhancementDone should ONLY be set when user validates
+                // or auto-stop triggers, NOT after initial generation completes
                 setEnhancing(false);
                 setGenerationProgress(null);
                 setGenerationMessage(language === 'fr' ? '✅ Génération terminée !' : '✅ Generation complete!');
-                setEnhancementDone(true);
-                console.log('[EnhancementFlow] ✅ Generation complete, skipping old score logic');
+                // ❌ REMOVED: setEnhancementDone(true); - This was causing page to unmount!
+                console.log('[EnhancementFlow] ✅ Generation complete, variants ready for selection');
               } else if (false) {
                 // FALLBACK : Si les scores ne sont pas inclus (ancienne méthode)
                 console.log('[EnhancementFlow] ⚠️ Scores not included or invalid, calculating asynchronously...', {
@@ -2694,13 +2696,48 @@ export const EnhancementFlow = ({
             <TabsContent value="combis" className="space-y-4" ref={variantsRef}>
               {iterationCount === 0 ? (
                 <div className="space-y-4">
+                  {/* 🎨 v8.0.11: Show generation progress indicator */}
+                  {enhancing && enhancedImages.length < 4 && (
+                    <div className="text-center py-6 space-y-4 animate-pulse">
+                      <div className="flex justify-center">
+                        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-primary">
+                          {generationMessage || (language === 'fr'
+                            ? '⏳ Génération des variantes en cours...'
+                            : '⏳ Generating variants...')}
+                        </h3>
+                        {generationProgress && (
+                          <p className="text-sm text-muted-foreground">
+                            {language === 'fr'
+                              ? `Variante ${generationProgress.current}/${generationProgress.total}`
+                              : `Variant ${generationProgress.current}/${generationProgress.total}`}
+                          </p>
+                        )}
+                        {enhancedImages.length > 0 && (
+                          <p className="text-xs text-muted-foreground">
+                            {language === 'fr'
+                              ? `${enhancedImages.length} variante(s) déjà générée(s)`
+                              : `${enhancedImages.length} variant(s) already generated`}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Afficher les 4 variantes initiales */}
-                  {scoresReady && enhancedImages.length > 0 && (
+                  {enhancedImages.length > 0 && (
                     <div className="space-y-4">
                       <h3 className="font-semibold text-center">
                         🪄 {enhancedImages.length} {t('enhancement.variantsGenerated')}
+                        {enhancing && enhancedImages.length < 4 && (
+                          <span className="text-sm text-muted-foreground ml-2">
+                            ({language === 'fr' ? 'en cours...' : 'in progress...'})
+                          </span>
+                        )}
                       </h3>
-                      
+
                       <VariantCarousel
                         variants={enhancedImages}
                         variantScores={variantScores}
@@ -2710,6 +2747,17 @@ export const EnhancementFlow = ({
                         highlight={newVariantsHighlight}
                         strategies={currentStrategies}
                       />
+                    </div>
+                  )}
+
+                  {/* Message si aucune variante et pas en cours de génération */}
+                  {!enhancing && enhancedImages.length === 0 && (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <p className="text-sm">
+                        {language === 'fr'
+                          ? 'Aucune variante générée pour le moment.'
+                          : 'No variants generated yet.'}
+                      </p>
                     </div>
                   )}
                 </div>

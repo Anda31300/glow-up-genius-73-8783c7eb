@@ -196,22 +196,25 @@ serve(async (req) => {
         if (user) {
           const { data: profile } = await supabase
             .from('profiles')
-            .select('subscription_status')
+            .select('subscription_status, role')
             .eq('id', user.id)
             .single();
 
           if (profile) {
             const subscriptionStatus = (profile.subscription_status || 'freemium').toLowerCase().trim();
+            const userRole = (profile.role || 'user').toLowerCase().trim();
 
-            // 🎨 v8.0.10: PAID subscriptions = NO watermark
-            // DB ENUM: 'freemium', 'basic', 'standard', 'pro', 'ultra', 'inactive'
-            // Only 'freemium' and 'inactive' get watermark
+            // 🎨 v8.0.11: ADMIN role OR PAID subscriptions = NO watermark
+            // DB ENUM role: 'user', 'admin'
+            // DB ENUM subscription: 'freemium', 'basic', 'standard', 'pro', 'ultra', 'inactive'
+            const isAdmin = userRole === 'admin';
             const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'ultra'];
             const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
 
-            shouldApplyWatermark = !isPaidSubscription;
+            // Admin bypass OR paid subscription = no watermark
+            shouldApplyWatermark = !(isAdmin || isPaidSubscription);
 
-            console.log(`[Watermark] 📊 User subscription: "${subscriptionStatus}", isPaid: ${isPaidSubscription}, watermark: ${shouldApplyWatermark}`);
+            console.log(`[Watermark] 📊 User role: "${userRole}", subscription: "${subscriptionStatus}", isAdmin: ${isAdmin}, isPaid: ${isPaidSubscription}, watermark: ${shouldApplyWatermark}`);
           }
         }
       } catch (err) {
