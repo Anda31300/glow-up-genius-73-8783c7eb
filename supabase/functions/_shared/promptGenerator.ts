@@ -3474,6 +3474,39 @@ export function sanitizePromptForGeneration(
   }
 
   // ========================================
+  // STEP 2.6b: ANTI-CARTOON TERMS - v9.0.5 CRITICAL
+  // ========================================
+  // These terms FORCE cartoon/CGI rendering and must be stripped from ALL prompts
+  // CRITICAL: "anthropomorphic" causes animal-human hybrid rendering (E005 safety filter)
+  const antiCartoonTerms = [
+    /\banthropomorphic\b/gi,               // Forces cartoon animal-human hybrid
+    /\bhumanized\b/gi,                     // Forces human features on animals
+    /\bhumanoid\b/gi,                      // Forces human-like appearance
+    /\bmascot\b/gi,                        // Character design term
+    /\bcharacter design\b/gi,              // Animation/illustration term
+    /\bcartoon\b/gi,                       // Obvious cartoon trigger
+    /\bpixar\b/gi,                         // CGI animation studio style
+    /\bdisney\b/gi,                        // Animation studio style
+    /\bdreamworks\b/gi,                    // Animation studio style
+    /\bghibli\b/gi,                        // Animation studio style
+    /\b3d render(ed)?\b/gi,                // CGI rendering
+    /\bcgi\b/gi,                           // Computer Generated Imagery
+    /\billustration\b/gi,                  // Drawing style
+    /\banimated\b/gi,                      // Animation style
+    /\banime\b/gi,                         // Anime style
+    /\bcomic\b/gi,                         // Comic book style
+    /\bplush\b/gi,                         // Stuffed toy appearance
+    /\bstuffed\b/gi,                       // Stuffed toy appearance
+    /\btoy.?like\b/gi,                     // Toy appearance
+    /\bfurry art\b/gi,                     // Anthropomorphic art style
+    /\bchibi\b/gi,                         // Cute exaggerated anime style
+    /\bstylized\b/gi,                      // Non-photorealistic
+  ];
+  for (const pattern of antiCartoonTerms) {
+    sanitized = sanitized.replace(pattern, '');
+  }
+
+  // ========================================
   // STEP 2.7: ORPHAN PREPOSITION CLEANUP - v6.7.0 BUG FIX
   // ========================================
   // Fix "with .", "without .", "using ." bugs caused by previous aggressive sanitizer

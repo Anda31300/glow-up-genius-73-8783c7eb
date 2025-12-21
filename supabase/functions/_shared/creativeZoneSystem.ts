@@ -2430,13 +2430,33 @@ export function getCreativeAtmosphere(
   variantIndex: number = 0,
   useRandomization: boolean = true
 ): GeneratedAtmosphere {
-  const cat = (category || 'PORTRAIT').toUpperCase();
+  const rawCat = (category || 'PORTRAIT').toUpperCase();
   const deriv = (derivative || 'DEFAULT').toUpperCase();
+
+  // v9.0.5 FIX: Normalize category to match DERIVATIVE_COMPONENTS keys
+  // Frontend sends "Pets/Animals" but keys are "PETS"
+  let cat = rawCat;
+  if (rawCat.includes('PET') || rawCat.includes('ANIMAL')) {
+    cat = 'PETS';
+  } else if (rawCat.includes('COUPLE') || rawCat.includes('GROUP')) {
+    cat = 'COUPLE';
+  } else if (rawCat.includes('SELFIE') || rawCat.includes('PORTRAIT') || rawCat.includes('HEADSHOT')) {
+    cat = 'PORTRAIT';
+  } else if (rawCat.includes('FOOD') || rawCat.includes('BEVERAGE')) {
+    cat = 'FOOD';
+  } else if (rawCat.includes('PRODUCT')) {
+    cat = 'PRODUCTS';
+  } else if (rawCat.includes('FASHION') || rawCat.includes('OUTFIT')) {
+    cat = 'FASHION';
+  } else if (rawCat.includes('ARCHITECTURE') || rawCat.includes('INTERIOR')) {
+    cat = 'ARCHITECTURE';
+  }
 
   // Get components for this category/derivative
   const categoryComponents = DERIVATIVE_COMPONENTS[cat];
   if (!categoryComponents) {
     // Fallback to PORTRAIT if category not found
+    console.warn(`[getCreativeAtmosphere] Category "${cat}" (from "${rawCat}") not found, falling back to PORTRAIT`);
     return getCreativeAtmosphere('PORTRAIT', derivative, variantIndex, useRandomization);
   }
 
@@ -2485,6 +2505,19 @@ export function getCreativeAtmosphere(
   const catLower = cat.toLowerCase();
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
   const props = (components.props && !isAnimalCategory) ? selectRandom(components.props) : undefined;
+
+  // v9.0.5 FIX: PARTY ANIMAL REALISM - Remove unrealistic venue terms from animal backgrounds
+  // A cat in a nightclub = cartoon. A cat at home with balloons = photo.
+  if (isAnimalCategory) {
+    const UNREALISTIC_VENUE_REGEX = /\b(nightclub|club|vip|bar|lounge|dance floor|champagne|disco|rave|festival crowd)\b/gi;
+    if (UNREALISTIC_VENUE_REGEX.test(background)) {
+      // Replace with realistic domestic party setting
+      background = 'cozy living room with colorful party decorations, birthday balloons, festive streamers';
+      console.log(`[getCreativeAtmosphere] 🐾 v9.0.5: Replaced unrealistic venue with domestic party setting for animal category`);
+    }
+    // Also sanitize mood to remove "VIP" and "nightlife" terms
+    mood = mood.replace(/\b(vip|nightlife|clubbing|glamour)\b/gi, 'festive celebration');
+  }
 
   // Create combination signature for tracking
   const signature = `${cat}_${deriv}_V${variantIndex + 1}_${Date.now() % 10000}`;

@@ -1,9 +1,76 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.4 - CARTOON POLLUTION FIX (Gemini Context Sanitizer)
+**Version**: v9.0.5 - ANTI-CARTOON & PARTY ANIMAL REALISM
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🐾 v9.0.5 - ANTI-CARTOON & PARTY ANIMAL REALISM
+
+### Problèmes Résolus
+1. **Mot "anthropomorphic"** dans le prompt positif forçait le rendu cartoon
+2. **Contexte irréaliste**: Animal dans "Nightclub VIP" forçait le mode cartoon
+
+### Solution 1: Durcissement du Sanitizer
+
+Dans `promptGenerator.ts`, ajout d'une liste anti-cartoon dans le sanitizer final:
+
+```typescript
+// STEP 2.6b: ANTI-CARTOON TERMS - v9.0.5 CRITICAL
+const antiCartoonTerms = [
+  /\banthropomorphic\b/gi,    // Forces cartoon animal-human hybrid
+  /\bhumanized\b/gi,          // Forces human features on animals
+  /\bhumanoid\b/gi,           // Forces human-like appearance
+  /\bmascot\b/gi,             // Character design term
+  /\bcharacter design\b/gi,   // Animation/illustration term
+  /\bcartoon\b/gi,            // Obvious cartoon trigger
+  /\bpixar\b/gi, /\bdisney\b/gi, /\bdreamworks\b/gi, /\bghibli\b/gi,
+  /\b3d render(ed)?\b/gi, /\bcgi\b/gi, /\billustration\b/gi,
+  /\bplush\b/gi, /\bstuffed\b/gi, /\btoy.?like\b/gi,
+  /\bfurry art\b/gi, /\bchibi\b/gi, /\bstylized\b/gi
+];
+```
+
+**Également mis à jour**: `TOXIC_CARTOON_REGEX` dans `enhance-image/index.ts`
+
+### Solution 2: Logique PARTY ANIMAL Réaliste
+
+Dans `creativeZoneSystem.ts`:
+
+**A. Normalisation de catégorie** (ligne 2436-2453):
+```typescript
+// Frontend sends "Pets/Animals" but DERIVATIVE_COMPONENTS uses "PETS"
+if (rawCat.includes('PET') || rawCat.includes('ANIMAL')) {
+  cat = 'PETS';  // Ensures PETS.PARTY is used, not PORTRAIT.PARTY
+}
+```
+
+**B. Filtre post-sélection** (ligne 2509-2520):
+```typescript
+// PARTY ANIMAL REALISM - Remove unrealistic venue terms
+if (isAnimalCategory) {
+  const UNREALISTIC_VENUE_REGEX = /\b(nightclub|club|vip|bar|lounge|dance floor|champagne|disco|rave|festival crowd)\b/gi;
+  if (UNREALISTIC_VENUE_REGEX.test(background)) {
+    background = 'cozy living room with colorful party decorations, birthday balloons, festive streamers';
+  }
+  mood = mood.replace(/\b(vip|nightlife|clubbing|glamour)\b/gi, 'festive celebration');
+}
+```
+
+### Règle Ajoutée
+**🐾 PARTY ANIMAL REALISM**:
+- Un chat dans un salon avec des ballons = PHOTO réaliste
+- Un chat dans une boîte de nuit = CARTOON (interdit)
+- Les lieux domestiques festifs sont OBLIGATOIRES pour animaux + Party
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `enhance-image/index.ts` | TOXIC_CARTOON_REGEX étendu avec anthropomorphic/humanized/mascot |
+| `_shared/promptGenerator.ts` | antiCartoonTerms dans sanitizePromptForGeneration |
+| `_shared/creativeZoneSystem.ts` | Category normalization + UNREALISTIC_VENUE_REGEX filter |
 
 ---
 
