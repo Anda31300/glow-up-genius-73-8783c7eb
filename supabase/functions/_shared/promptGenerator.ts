@@ -1045,11 +1045,16 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const colorDirective = colorDirectiveObj.directive;
 
   // Detect if this is a human category for appropriate directives
+  const catLower = category.toLowerCase();
   const isHumanCategory = ['selfie/portrait', 'portrait', 'couple/group', 'group', 'professional headshot']
-    .some(h => category.toLowerCase().includes(h.toLowerCase()));
+    .some(h => catLower.includes(h.toLowerCase()));
+
+  // v9.0.2 SÉGRÉGATION DES ESPÈCES: Animals are NOT objects!
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
 
   // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Director"
+  // v9.0.2 FIX: Separate HUMAN / ANIMAL / OBJECT branches
   // ═══════════════════════════════════════════════════════════════════════
   const motorDirective = isHumanCategory ? `
 ═══════════════════════════════════════════════════════════════════════════
@@ -1082,9 +1087,44 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 
 🎯 IDENTITY_LOCK: Strict.
 ═══════════════════════════════════════════════════════════════════════════
+` : isAnimalCategory ? `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE INTENSE: "THE DIRECTOR" - ANIMAL EDITION (0.85 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v9.0.2):
+• BREED IDENTITY: Preserve exact snout length, ear shape, eye placement
+• FUR PATTERN: EXACT color patterns, markings, unique coat features
+• BODY STRUCTURE: Natural animal proportions, realistic anatomy
+• EXPRESSION: Authentic animal expression and gaze
+
+📸 FUR/COAT RENDERING (Kajiya-Kay Anisotropic Model):
+• Anisotropic reflection on individual fur strands
+• Coat depth layering (undercoat vs guard hairs)
+• Natural sheen distribution based on fur type
+• Hair transmissive rim lighting for edge definition
+
+👁️ ANIMAL EYE PHYSICS:
+• Tapetum lucidum: Natural eye shine (green/yellow glow in low light)
+• Species-correct pupil shape (round, vertical slit, horizontal)
+• Wet cornea specularity (IOR 1.376)
+• NO human catchlight patterns
+
+🌅 SCENE INTEGRATION (Wildlife Photography):
+• Background light spills onto fur edges (rim lighting)
+• Color temperature matching with environment
+• Natural outdoor or studio pet photography aesthetic
+
+⚡ PHYSICS INTEGRITY:
+• SHADOW stays SHADOW (respect luminance hierarchy)
+• Fur shadows follow strand direction
+• Wet nose specularity (IOR 1.45)
+
+🎯 STYLE: National Geographic Wildlife Photography - Photorealistic
+═══════════════════════════════════════════════════════════════════════════
 ` : `
 ═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE INTENSE: "THE DIRECTOR" - NON-HUMAN (0.85 Strength Target)
+🎬 CREATIVE INTENSE: "THE DIRECTOR" - OBJECT (0.85 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
 
 🌅 SCENE INTEGRATION (Photometric Light Wrap):
@@ -1092,7 +1132,7 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • Unified color temperature across all elements
 • NO floating object effect (natural environmental integration)
 
-📦 MATERIAL PHYSICS (Replace Biometric Rules):
+📦 MATERIAL PHYSICS (Object-Specific):
 • GLASS: Correct Fresnel reflections based on viewing angle
 • METAL: Environment mapping for accurate reflections
 • FABRIC: Proper light absorption and subsurface behavior

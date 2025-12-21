@@ -606,11 +606,12 @@ export function getDerivativeColorPalette(
  * Format: "COLOR PALETTE: [Name]. Primary=[Hex], Accent=[Hex]. Theory=[TheoryName]. Bias=[Warm/Cool]."
  */
 export function buildColorPaletteDirective(palette: ColorPalette): ColorPaletteDirective {
+  // v9.0.2: Renamed "BALANCED" to "STANDARD" to avoid confusion with intensity modes
   const intensityNote = palette.saturationMultiplier > 1
-    ? 'INTENSE: High saturation, strong contrast.'
+    ? 'VIVID: High saturation, strong contrast.'
     : palette.saturationMultiplier < 1
-      ? 'SUBTLE: Low saturation, soft contrast.'
-      : 'BALANCED: Standard saturation and contrast.';
+      ? 'MUTED: Low saturation, soft contrast.'
+      : 'STANDARD: Normal saturation and contrast.';
 
   const theoryExplanation = {
     complementary: 'Colors opposite on the wheel for maximum pop.',

@@ -266,7 +266,7 @@ const DERIVATIVE_PALETTES: Record<DerivativeType, DerivativePalette> = {
   },
 
   default: {
-    name: 'Balanced Enhancement',
+    name: 'Professional Standard',  // v9.0.2: Renamed from "Balanced Enhancement" to avoid intensity mode confusion
     semantic: 'Versatile, professional, clean. Subtle enhancement suitable for any context.',
     source: {
       shadows: { r: 0, g: 0, b: +2 },
@@ -2481,8 +2481,10 @@ export function getCreativeAtmosphere(
   if (!bokeh || typeof bokeh !== 'string') bokeh = 'smooth creamy background blur';
   if (!mood || typeof mood !== 'string') mood = 'professional polished confidence';
 
-  // Optional props
-  const props = components.props ? selectRandom(components.props) : undefined;
+  // Optional props - v9.0.2 FIX: NO PROPS for animal categories (Premium Watch on dogs = disaster)
+  const catLower = cat.toLowerCase();
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  const props = (components.props && !isAnimalCategory) ? selectRandom(components.props) : undefined;
 
   // Create combination signature for tracking
   const signature = `${cat}_${deriv}_V${variantIndex + 1}_${Date.now() % 10000}`;
