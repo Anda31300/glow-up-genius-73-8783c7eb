@@ -1,11 +1,11 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v8.0.13
+                    GLOW UP GENIUS - FLUX COMPLET v8.0.20
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-21
 Auteur: Claude Code Analysis
-Version: v8.0.13 (Brain Wake Up)
+Version: v8.0.20 (Animal Logic Fix + Anti-Cartoon)
 
 ================================================================================
                               TABLE DES MATIERES
@@ -2177,6 +2177,82 @@ NE PAS TOUCHER (pour l'instant):
 ├── Smart-Rescue (safety net)
 ├── Golden Master (fonctionne bien)
 └── Les 2 modes Faithful/Creative (complementaires)
+
+================================================================================
+                         CHANGELOG v8.0.20 (Animal Logic Fix)
+================================================================================
+
+Date: 2025-12-21
+Auteur: Claude Code
+
+## BUGS CORRIGES
+
+### 1. INJECTION TOXIQUE (Pixar/Disney/Cartoon dans prompt positif)
+   - PROBLEME: Les termes "Pixar, Disney, Cartoon" apparaissaient dans le
+     prompt positif sans negation, causant des rendus cartoon au lieu de
+     photorealisme pour les animaux.
+   - SOLUTION:
+     a) Ajout de ANIMAL_SAFEGUARD dans buildCreativeEngine avec section
+        explicite 🚫 ANTI-CARTOON listant tous les termes interdits
+     b) Les termes sont maintenant clairement dans les sections "FORBIDDEN"
+        et non plus ambigus
+
+### 2. HUMANISATION FORCEE DES ANIMAUX
+   - PROBLEME: Les directives humaines (POSTURE CORRECTION, FACE GEOMETRY LOCK,
+     Fabric Density, double chin, cheekbones) etaient appliquees aux animaux
+   - SOLUTION:
+     a) Motor 1 (SUBTLE): Ajout guard isHumanCategory + version ANIMAL EDITION
+        avec ANIMAL MORPHOLOGY LOCK
+     b) Motor 2 (BALANCED): Ajout guard isHumanCategory + version ANIMAL EDITION
+        avec directives fur/coat specifiques
+     c) Motor 3 (INTENSE): Deja protege (etait le pattern a suivre)
+
+### 3. NON_HUMAN_SAFEGUARD TRAITAIT LES ANIMAUX COMME OBJETS
+   - PROBLEME: Le bloc NON_HUMAN_SAFEGUARD traitait les animaux comme
+     "MATERIAL OBJECTS", interdisant les yeux, expressions, etc.
+   - SOLUTION: Ajout d'un bloc ANIMAL_SAFEGUARD separe avec vocabulaire
+     animal-specifique (fur physics, tapetum lucidum, snout, breed identity)
+
+### 4. IDENTITY PROTECTION UTILISAIT VOCABULAIRE HUMAIN POUR ANIMAUX
+   - PROBLEME: La section IDENTITY PROTECTION parlait de "face shape",
+     "bone structure", "facial features" pour tous les sujets
+   - SOLUTION: Section conditionnelle:
+     - Humains: "face shape, bone structure, facial features"
+     - Animaux: "breed identity, coat pattern, snout shape, ear position"
+     - Objets: "shape, proportions, colors"
+
+## FICHIERS MODIFIES
+
+promptGenerator.ts:
+├── buildCreativeMotorSubtle(): Guard isHumanCategory + ANIMAL EDITION
+├── buildCreativeMotorBalanced(): Guard isHumanCategory + ANIMAL EDITION
+├── buildCreativeEngine(): ANIMAL_SAFEGUARD bloc separe
+└── AVOID_SECTION_CREATIVE: identityProtection conditionnelle
+
+## STRUCTURE DES GUARDS
+
+Pour chaque Motor, la structure est maintenant:
+```
+const motorDirective = isHumanCategory ? `
+  [HUMAN-SPECIFIC DIRECTIVES]
+  - SKIN ENHANCEMENT, POSTURE CORRECTION, FACE GEOMETRY LOCK
+` : isAnimalCategory ? `
+  [ANIMAL-SPECIFIC DIRECTIVES]
+  - ANIMAL MORPHOLOGY LOCK, FUR/COAT ENHANCEMENT
+  - 🚫 FORBIDDEN: cartoon, Pixar, Disney, humanized
+` : `
+  [GENERIC OBJECT DIRECTIVES]
+  - QUALITY ENHANCEMENT, SUBJECT INTEGRITY
+`;
+```
+
+## VERIFICATION
+
+✅ TypeScript compile sans erreur (npx tsc --noEmit)
+✅ isAnimalCategory detecte correctement 'pet' et 'animal'
+✅ ANTI-CARTOON explicit dans les sections animales
+✅ Vocabulaire humain (cheekbones, double chin, fabric) absent des prompts animaux
+✅ Vocabulaire animal (fur, snout, tapetum lucidum) present pour animaux
 
 ================================================================================
                               FIN DU DOCUMENT

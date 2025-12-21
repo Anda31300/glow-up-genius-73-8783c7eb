@@ -784,10 +784,17 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
   const colorDirective = colorDirectiveObj.directive;
 
+  // v8.0.20: Category detection for human vs animal routing
+  const catLower = (category || '').toLowerCase();
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+
   // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Glow Up"
+  // v8.0.20 FIX: Human directives ONLY for human categories
   // ═══════════════════════════════════════════════════════════════════════
-  const motorDirective = `
+  const motorDirective = isHumanCategory ? `
 ═══════════════════════════════════════════════════════════════════════════
 🎬 CREATIVE SUBTLE: "THE GLOW UP" (0.55 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
@@ -807,6 +814,56 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
 • OUTFIT_LOCK: Improve fabric rendering, LOCK design exactly
 • POSE_LOCK: Identical body position, angle, and composition
 • EXPRESSION_LOCK: Same emotion, subtle refinement only
+
+🎯 RESULT IDENTITY: "A better lit, better captured version of the SAME moment"
+═══════════════════════════════════════════════════════════════════════════
+` : isAnimalCategory ? `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE SUBTLE: "THE GLOW UP" - ANIMAL EDITION (0.55 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v8.0.20):
+• BREED IDENTITY: Preserve breed-specific snout length, ear shape, eye placement
+• FUR PATTERN: EXACT color patterns, markings, unique coat features
+• BODY STRUCTURE: Natural animal proportions - DO NOT HUMANIZE
+• EXPRESSION: Keep authentic animal expression, no anthropomorphic features
+
+📸 FUR/COAT ENHANCEMENT (Material Physics):
+• Anisotropic reflection on fur strands (Kajiya-Kay model)
+• Coat depth layering (undercoat vs guard hairs)
+• Natural sheen and texture fidelity
+
+💡 LIGHT OPTIMIZATION (Animal Photography):
+• Tapetum lucidum eye shine (natural eye glow for pets)
+• Wet nose specularity (IOR 1.45)
+• Soft shadow fill respecting fur depth
+
+🔒 MANDATORY LOCKS:
+• BACKGROUND_LOCK: Enhance quality only, NO replacement
+• POSE_LOCK: Identical animal position and stance
+• MARKINGS_LOCK: All distinctive markings preserved exactly
+
+🚫 FORBIDDEN (ANTI-CARTOON v8.0.20):
+• cartoon, 3D render, Pixar style, Disney style, animated
+• CGI animal, stuffed toy look, plush toy, mascot style
+• anthropomorphic, humanized animal, cartoon eyes
+
+🎯 RESULT: "National Geographic quality, NOT Pixar/Disney"
+═══════════════════════════════════════════════════════════════════════════
+` : `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE SUBTLE: "THE GLOW UP" (0.55 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+📸 QUALITY ENHANCEMENT:
+• Optimize lighting and exposure
+• Enhance detail clarity and sharpness
+• Improve color accuracy and balance
+
+🔒 MANDATORY LOCKS:
+• BACKGROUND_LOCK: Enhance quality only, NO replacement
+• SUBJECT_LOCK: Preserve subject identity and features
+• COMPOSITION_LOCK: Identical framing and position
 
 🎯 RESULT IDENTITY: "A better lit, better captured version of the SAME moment"
 ═══════════════════════════════════════════════════════════════════════════
@@ -856,10 +913,17 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
   const colorDirective = colorDirectiveObj.directive;
 
+  // v8.0.20: Category detection for human vs animal routing
+  const catLower = (category || '').toLowerCase();
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+
   // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Editorial"
+  // v8.0.20 FIX: Human directives ONLY for human categories
   // ═══════════════════════════════════════════════════════════════════════
-  const motorDirective = `
+  const motorDirective = isHumanCategory ? `
 ═══════════════════════════════════════════════════════════════════════════
 🎬 CREATIVE BALANCED: "THE EDITORIAL" (0.65 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
@@ -887,6 +951,64 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 • Eye socket shape: EXACT
 • IPD: PIXEL-PERFECT
 • Canthal tilt: EXACT
+═══════════════════════════════════════════════════════════════════════════
+` : isAnimalCategory ? `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE BALANCED: "THE EDITORIAL" - ANIMAL EDITION (0.65 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v8.0.20):
+• BREED IDENTITY: Preserve breed-specific snout length, ear shape, eye placement
+• FUR PATTERN: EXACT color patterns, markings, unique coat features
+• BODY STRUCTURE: Natural animal proportions - DO NOT HUMANIZE
+• EXPRESSION: Keep authentic animal expression, no anthropomorphic features
+
+📸 COAT ENHANCEMENT (Professional Animal Photography):
+• Anisotropic reflection on fur strands (Kajiya-Kay model)
+• Coat depth layering (undercoat vs guard hairs)
+• Enhanced texture definition without artificial sharpening
+• Natural sheen appropriate to coat type (short/long/curly)
+
+📷 DEPTH SIMULATION (85mm Optical Blur):
+• Natural background BOKEH
+• Subject ISOLATION from environment
+• Edge transitions: Smooth falloff respecting fur boundaries
+
+💡 LIGHTING ENHANCEMENT:
+• Tapetum lucidum eye shine (natural eye glow for pets)
+• Wet nose specularity (IOR 1.45)
+• Rim lighting to define fur silhouette
+
+🚫 FORBIDDEN (ANTI-CARTOON v8.0.20):
+• cartoon, 3D render, Pixar style, Disney style, animated
+• CGI animal, stuffed toy look, plush toy, mascot style
+• anthropomorphic, humanized animal, cartoon eyes
+• Human posture terms (spine, shoulders, chin adjustments)
+• Human face terms (cheekbones, jawline, double chin)
+
+🎯 RESULT: "National Geographic quality, NOT Pixar/Disney"
+═══════════════════════════════════════════════════════════════════════════
+` : `
+═══════════════════════════════════════════════════════════════════════════
+🎬 CREATIVE BALANCED: "THE EDITORIAL" (0.65 Strength Target)
+═══════════════════════════════════════════════════════════════════════════
+
+📸 QUALITY ENHANCEMENT:
+• Material texture enhancement and clarity
+• Color richness and vibrancy optimization
+• Detail preservation with professional finish
+
+📷 DEPTH SIMULATION (85mm Optical Blur):
+• Natural background BOKEH
+• Subject ISOLATION from environment
+• Edge transitions: Smooth falloff
+
+🔒 SUBJECT INTEGRITY:
+• Preserve subject shape and proportions exactly
+• Enhance surface quality without distortion
+• Lock identifying features and details
+
+🎯 RESULT: Professional quality enhancement maintaining subject authenticity
 ═══════════════════════════════════════════════════════════════════════════
 `;
 
@@ -1487,8 +1609,7 @@ ${motor.colorDirective}`.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🚫 v8.0.7 NON-HUMAN CATEGORY SAFEGUARD - Explicit Vocabulary Routing
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Prevents AI from applying human vocabulary (skin, pores, facial) to objects
+  // v8.0.20 FIX: Separate animal routing from material objects
   // ═══════════════════════════════════════════════════════════════════════════
   const categoryLower = (category || '').toLowerCase();
   const isHumanCategory =
@@ -1500,8 +1621,42 @@ ${motor.colorDirective}`.trim();
     categoryLower.includes('headshot') ||
     categoryLower.includes('beauty');
 
-  if (!isHumanCategory && !isFoodCategory) {
-    // PRODUCT, ARCHITECTURE, VEHICLE, etc.
+  // v8.0.20: Separate animal detection - animals are NOT material objects!
+  const isAnimalCategory = categoryLower.includes('pet') || categoryLower.includes('animal');
+
+  // 🐾 v8.0.20 ANIMAL SAFEGUARD - Anti-Cartoon & Anti-Humanization
+  if (isAnimalCategory) {
+    const ANIMAL_SAFEGUARD = `
+🐾 ANIMAL PHOTOGRAPHY SAFEGUARD (v8.0.20):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This is an ANIMAL subject. Apply WILDLIFE/PET photography standards.
+
+🚫 ANTI-CARTOON (CRITICAL - prevents Pixar/Disney style):
+• cartoon, 3D render, Pixar style, Disney style, animated
+• CGI animal, stuffed toy look, plush toy, mascot style
+• anthropomorphic, humanized animal, cartoon eyes
+
+❌ FORBIDDEN HUMAN VOCABULARY (causes absurd animal hallucinations):
+• Skin texture, pores, subsurface scattering (use FUR PHYSICS instead)
+• Facial anatomy: cheekbones, jawline, chin (HUMAN FACE TERMS)
+• Posture correction: spine, shoulders, neck elongation (HUMAN POSTURE)
+• Fabric/clothing terms: fabric density, weave, outfit (animals don't wear clothes)
+• Double chin reduction, face sculpting (HUMAN-ONLY operations)
+
+✅ REQUIRED VOCABULARY (ANIMAL-SPECIFIC PHYSICS):
+• Fur/coat: anisotropic reflection, Kajiya-Kay, coat layering, guard hairs
+• Eyes: tapetum lucidum eye shine (natural pet eye glow), pupil shape
+• Nose: wet nose specularity (IOR 1.45)
+• Anatomy: breed-specific snout, ear shape, paw structure, tail position
+• Expression: authentic animal expression, gaze direction
+
+🎯 QUALITY TARGET: "National Geographic wildlife photography"
+`.trim();
+    fullDirective = `${fullDirective}\n\n${ANIMAL_SAFEGUARD}`;
+    console.log(`[CreativeEngine] 🐾 ANIMAL SAFEGUARD v8.0.20: Anti-cartoon + Anti-humanization for category="${category}"`);
+  }
+  // PRODUCT, ARCHITECTURE, VEHICLE, etc. (NOT animals, NOT humans, NOT food)
+  else if (!isHumanCategory && !isFoodCategory) {
     const NON_HUMAN_SAFEGUARD = `
 🚫 NON-HUMAN VOCABULARY LOCK (v8.0.7):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1548,11 +1703,33 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🚫 v8.0.14 AVOID_SECTION - Anti-Hallucination (DUPLICATED FROM FAITHFUL)
+  // v8.0.20 FIX: Category-aware identity protection
   // ═══════════════════════════════════════════════════════════════════════════
   // Previously, CONVERGENCE_NEGATIVES were only returned as array but NOT injected
   // into the prompt. This caused orb/halo/glow issues in Creative mode.
   // Now we explicitly inject them like Faithful does with signatureBlend.negativePrompts.
   // ═══════════════════════════════════════════════════════════════════════════
+
+  // v8.0.20: Category-aware identity protection (human vs animal)
+  const identityProtection = isAnimalCategory ? `
+🔒 ANIMAL IDENTITY PROTECTION (v8.0.20):
+• different animal, wrong breed
+• changed markings, altered coat pattern
+• modified snout shape, wrong ear position
+• wrong eye color, different pupil shape
+• humanized features, cartoon expression
+` : isHumanCategory ? `
+🔒 IDENTITY PROTECTION (v8.0.15):
+• different person, changed face shape
+• altered bone structure, modified facial features
+• face swap, identity change
+• wrong eye color, different eye shape
+` : `
+🔒 SUBJECT PROTECTION:
+• altered shape, different proportions
+• wrong colors, modified details
+`;
+
   const AVOID_SECTION_CREATIVE = `
 🚫 AVOID (ANTI-HALLUCINATION v8.0.15):
 ${CONVERGENCE_NEGATIVES.map(neg => `• ${neg}`).join('\n')}
@@ -1560,16 +1737,10 @@ ${CONVERGENCE_NEGATIVES.map(neg => `• ${neg}`).join('\n')}
 • floating head, pasted subject, cutout effect
 • cartoon, illustration, digital painting, CGI
 • oversaturated, HDR look, instagram filter
-
-🔒 IDENTITY PROTECTION (v8.0.15):
-• different person, changed face shape
-• altered bone structure, modified facial features
-• face swap, identity change
-• wrong eye color, different eye shape
-`.trim();
+${identityProtection}`.trim();
 
   fullDirective = `${fullDirective}\n\n${AVOID_SECTION_CREATIVE}`;
-  console.log(`[CreativeEngine] 🚫 AVOID_SECTION v8.0.15: ${CONVERGENCE_NEGATIVES.length + 8} negative prompts injected (incl. identity protection)`);
+  console.log(`[CreativeEngine] 🚫 AVOID_SECTION v8.0.20: ${CONVERGENCE_NEGATIVES.length + 8} negative prompts + category-aware identity protection`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🚫 NEGATIVE PROMPTS (also returned for API compatibility)

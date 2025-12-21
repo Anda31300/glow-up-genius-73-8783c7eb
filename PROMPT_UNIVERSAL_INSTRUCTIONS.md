@@ -1288,5 +1288,5 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-**🔒 VERSION:** v8.0.19 - GREENFIELD + SCENE_LOCK ANTI-HALLUCINATION
+**🔒 VERSION:** v8.0.20 - GREENFIELD + ANIMAL LOGIC FIX
 **📅 Dernière mise à jour:** 2025-12-21
