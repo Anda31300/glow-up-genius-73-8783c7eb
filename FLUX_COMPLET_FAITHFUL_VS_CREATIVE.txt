@@ -1,11 +1,11 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v8.0.20
+                    GLOW UP GENIUS - FLUX COMPLET v8.0.21
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-21
 Auteur: Claude Code Analysis
-Version: v8.0.20 (Animal Logic Fix + Anti-Cartoon)
+Version: v8.0.21 (Toxic Words Leak Fix)
 
 ================================================================================
                               TABLE DES MATIERES
@@ -2177,6 +2177,48 @@ NE PAS TOUCHER (pour l'instant):
 ├── Smart-Rescue (safety net)
 ├── Golden Master (fonctionne bien)
 └── Les 2 modes Faithful/Creative (complementaires)
+
+================================================================================
+                         CHANGELOG v8.0.21 (Toxic Words Leak Fix)
+================================================================================
+
+Date: 2025-12-21
+Auteur: Claude Code
+
+## BUG CRITIQUE CORRIGE
+
+### FUITE DE MOTS TOXIQUES DANS LE PROMPT POSITIF
+
+PROBLEME:
+Les mots-cles interdits (cartoon, Pixar, Disney, anthropomorphic) etaient
+concatenes directement dans le prompt texte (fullDirective) meme dans les
+sections "FORBIDDEN". L'IA lisait "Pixar" et generait du cartoon.
+
+SOLUTION v8.0.21:
+1. RETIRE tous les termes toxiques du texte du prompt
+2. AJOUTE les termes UNIQUEMENT au tableau `negativePrompts`
+
+FICHIERS MODIFIES:
+- Motor 1 (SUBTLE) Animal: Section FORBIDDEN supprimee
+- Motor 2 (BALANCED) Animal: Section FORBIDDEN supprimee
+- ANIMAL_SAFEGUARD: Section ANTI-CARTOON supprimee
+- AVOID_SECTION_CREATIVE: "cartoon, illustration, digital painting, CGI" retire
+
+RESULTAT:
+Le prompt positif animal dit maintenant:
+✅ "STYLE: National Geographic Wildlife Photography - Photorealistic"
+
+Le prompt positif ne contient PLUS:
+❌ "Pixar", "Disney", "cartoon", "anthropomorphic"
+
+Ces termes sont dans negativePrompts UNIQUEMENT:
+```javascript
+negativePrompts.push(
+  "cartoon", "3D render", "Pixar style", "Disney style", "animated",
+  "CGI animal", "stuffed toy look", "plush toy", "mascot style",
+  "anthropomorphic", "humanized animal", "cartoon eyes"
+);
+```
 
 ================================================================================
                          CHANGELOG v8.0.20 (Animal Logic Fix)

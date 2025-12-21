@@ -1288,5 +1288,5 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-**🔒 VERSION:** v8.0.20 - GREENFIELD + ANIMAL LOGIC FIX
+**🔒 VERSION:** v8.0.21 - GREENFIELD + TOXIC WORDS LEAK FIX
 **📅 Dernière mise à jour:** 2025-12-21

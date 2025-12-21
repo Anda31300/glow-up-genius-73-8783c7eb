@@ -822,11 +822,11 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
 🎬 CREATIVE SUBTLE: "THE GLOW UP" - ANIMAL EDITION (0.55 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
 
-🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v8.0.20):
+🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v8.0.21):
 • BREED IDENTITY: Preserve breed-specific snout length, ear shape, eye placement
 • FUR PATTERN: EXACT color patterns, markings, unique coat features
-• BODY STRUCTURE: Natural animal proportions - DO NOT HUMANIZE
-• EXPRESSION: Keep authentic animal expression, no anthropomorphic features
+• BODY STRUCTURE: Natural animal proportions, realistic anatomy
+• EXPRESSION: Authentic animal expression and gaze
 
 📸 FUR/COAT ENHANCEMENT (Material Physics):
 • Anisotropic reflection on fur strands (Kajiya-Kay model)
@@ -843,12 +843,7 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
 • POSE_LOCK: Identical animal position and stance
 • MARKINGS_LOCK: All distinctive markings preserved exactly
 
-🚫 FORBIDDEN (ANTI-CARTOON v8.0.20):
-• cartoon, 3D render, Pixar style, Disney style, animated
-• CGI animal, stuffed toy look, plush toy, mascot style
-• anthropomorphic, humanized animal, cartoon eyes
-
-🎯 RESULT: "National Geographic quality, NOT Pixar/Disney"
+🎯 STYLE: National Geographic Wildlife Photography - Photorealistic
 ═══════════════════════════════════════════════════════════════════════════
 ` : `
 ═══════════════════════════════════════════════════════════════════════════
@@ -957,11 +952,11 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 🎬 CREATIVE BALANCED: "THE EDITORIAL" - ANIMAL EDITION (0.65 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
 
-🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v8.0.20):
+🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v8.0.21):
 • BREED IDENTITY: Preserve breed-specific snout length, ear shape, eye placement
 • FUR PATTERN: EXACT color patterns, markings, unique coat features
-• BODY STRUCTURE: Natural animal proportions - DO NOT HUMANIZE
-• EXPRESSION: Keep authentic animal expression, no anthropomorphic features
+• BODY STRUCTURE: Natural animal proportions, realistic anatomy
+• EXPRESSION: Authentic animal expression and gaze
 
 📸 COAT ENHANCEMENT (Professional Animal Photography):
 • Anisotropic reflection on fur strands (Kajiya-Kay model)
@@ -979,14 +974,7 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 • Wet nose specularity (IOR 1.45)
 • Rim lighting to define fur silhouette
 
-🚫 FORBIDDEN (ANTI-CARTOON v8.0.20):
-• cartoon, 3D render, Pixar style, Disney style, animated
-• CGI animal, stuffed toy look, plush toy, mascot style
-• anthropomorphic, humanized animal, cartoon eyes
-• Human posture terms (spine, shoulders, chin adjustments)
-• Human face terms (cheekbones, jawline, double chin)
-
-🎯 RESULT: "National Geographic quality, NOT Pixar/Disney"
+🎯 STYLE: National Geographic Wildlife Photography - Photorealistic
 ═══════════════════════════════════════════════════════════════════════════
 ` : `
 ═══════════════════════════════════════════════════════════════════════════
@@ -1624,24 +1612,17 @@ ${motor.colorDirective}`.trim();
   // v8.0.20: Separate animal detection - animals are NOT material objects!
   const isAnimalCategory = categoryLower.includes('pet') || categoryLower.includes('animal');
 
-  // 🐾 v8.0.20 ANIMAL SAFEGUARD - Anti-Cartoon & Anti-Humanization
+  // 🐾 v8.0.21 ANIMAL SAFEGUARD - Positive directives only (no toxic words)
   if (isAnimalCategory) {
     const ANIMAL_SAFEGUARD = `
-🐾 ANIMAL PHOTOGRAPHY SAFEGUARD (v8.0.20):
+🐾 ANIMAL PHOTOGRAPHY SAFEGUARD (v8.0.21):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 This is an ANIMAL subject. Apply WILDLIFE/PET photography standards.
 
-🚫 ANTI-CARTOON (CRITICAL - prevents Pixar/Disney style):
-• cartoon, 3D render, Pixar style, Disney style, animated
-• CGI animal, stuffed toy look, plush toy, mascot style
-• anthropomorphic, humanized animal, cartoon eyes
-
-❌ FORBIDDEN HUMAN VOCABULARY (causes absurd animal hallucinations):
-• Skin texture, pores, subsurface scattering (use FUR PHYSICS instead)
-• Facial anatomy: cheekbones, jawline, chin (HUMAN FACE TERMS)
-• Posture correction: spine, shoulders, neck elongation (HUMAN POSTURE)
-• Fabric/clothing terms: fabric density, weave, outfit (animals don't wear clothes)
-• Double chin reduction, face sculpting (HUMAN-ONLY operations)
+✅ REQUIRED STYLE: National Geographic Wildlife Photography
+• Photorealistic rendering, documentary quality
+• Real animal anatomy and proportions
+• Authentic animal behavior and expression
 
 ✅ REQUIRED VOCABULARY (ANIMAL-SPECIFIC PHYSICS):
 • Fur/coat: anisotropic reflection, Kajiya-Kay, coat layering, guard hairs
@@ -1650,10 +1631,10 @@ This is an ANIMAL subject. Apply WILDLIFE/PET photography standards.
 • Anatomy: breed-specific snout, ear shape, paw structure, tail position
 • Expression: authentic animal expression, gaze direction
 
-🎯 QUALITY TARGET: "National Geographic wildlife photography"
+🎯 QUALITY TARGET: Professional wildlife photography
 `.trim();
     fullDirective = `${fullDirective}\n\n${ANIMAL_SAFEGUARD}`;
-    console.log(`[CreativeEngine] 🐾 ANIMAL SAFEGUARD v8.0.20: Anti-cartoon + Anti-humanization for category="${category}"`);
+    console.log(`[CreativeEngine] 🐾 ANIMAL SAFEGUARD v8.0.21: Wildlife photography style for category="${category}"`);
   }
   // PRODUCT, ARCHITECTURE, VEHICLE, etc. (NOT animals, NOT humans, NOT food)
   else if (!isHumanCategory && !isFoodCategory) {
@@ -1710,14 +1691,15 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
   // Now we explicitly inject them like Faithful does with signatureBlend.negativePrompts.
   // ═══════════════════════════════════════════════════════════════════════════
 
-  // v8.0.20: Category-aware identity protection (human vs animal)
+  // v8.0.21: Category-aware identity protection (human vs animal)
+  // CRITICAL: No toxic words in text - only positive directives
   const identityProtection = isAnimalCategory ? `
-🔒 ANIMAL IDENTITY PROTECTION (v8.0.20):
+🔒 ANIMAL IDENTITY PROTECTION (v8.0.21):
 • different animal, wrong breed
 • changed markings, altered coat pattern
 • modified snout shape, wrong ear position
 • wrong eye color, different pupil shape
-• humanized features, cartoon expression
+• humanized features, unnatural expression
 ` : isHumanCategory ? `
 🔒 IDENTITY PROTECTION (v8.0.15):
 • different person, changed face shape
@@ -1730,22 +1712,40 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
 • wrong colors, modified details
 `;
 
+  // v8.0.21: AVOID section without toxic animal words (cartoon/Pixar/Disney moved to negativePrompts)
   const AVOID_SECTION_CREATIVE = `
-🚫 AVOID (ANTI-HALLUCINATION v8.0.15):
+🚫 AVOID (ANTI-HALLUCINATION v8.0.21):
 ${CONVERGENCE_NEGATIVES.map(neg => `• ${neg}`).join('\n')}
 • orb, halo, glow around body, light orb
 • floating head, pasted subject, cutout effect
-• cartoon, illustration, digital painting, CGI
 • oversaturated, HDR look, instagram filter
 ${identityProtection}`.trim();
 
   fullDirective = `${fullDirective}\n\n${AVOID_SECTION_CREATIVE}`;
-  console.log(`[CreativeEngine] 🚫 AVOID_SECTION v8.0.20: ${CONVERGENCE_NEGATIVES.length + 8} negative prompts + category-aware identity protection`);
+  console.log(`[CreativeEngine] 🚫 AVOID_SECTION v8.0.21: Cleaned (toxic words in negativePrompts only)`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🚫 NEGATIVE PROMPTS (also returned for API compatibility)
+  // 🚫 NEGATIVE PROMPTS (returned for API - these go to negative_prompt field)
+  // v8.0.21: Anti-cartoon terms ONLY in negativePrompts, never in text
   // ═══════════════════════════════════════════════════════════════════════════
   const negativePrompts: string[] = [...CONVERGENCE_NEGATIVES];
+
+  // v8.0.21: Add anti-cartoon terms to negativePrompts for animals
+  if (isAnimalCategory) {
+    negativePrompts.push(
+      // Anti-Cartoon (CRITICAL)
+      "cartoon", "3D render", "Pixar style", "Disney style", "animated",
+      "CGI animal", "stuffed toy look", "plush toy", "mascot style",
+      "anthropomorphic", "humanized animal", "cartoon eyes",
+      // Anatomical safety
+      "extra legs", "extra tails", "twisted paws", "fused ears",
+      "deformed snout", "mutated whiskers"
+    );
+    console.log(`[CreativeEngine] 🐾 Anti-cartoon terms added to negativePrompts (NOT in text)`);
+  } else {
+    // Non-animal categories still get basic anti-illustration
+    negativePrompts.push("cartoon", "illustration", "digital painting", "CGI");
+  }
 
   return {
     fullDirective: fullDirective,
@@ -2744,7 +2744,7 @@ function buildCategoryFocus(
       focus += '\n- Hero shot staging authorized (epic backdrop)';
       focus += '\n- Pose optimization and accessories allowed';
     }
-    // 🚫 ANTI-CARTOON: Output must be "National Geographic quality", NOT "Pixar/Disney"
+    // v8.0.21: Anti-cartoon terms in negativePrompts only (see buildCreativeEngine)
   }
 
   // NATURE/LANDSCAPE
