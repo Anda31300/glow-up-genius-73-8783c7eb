@@ -1,6 +1,6 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.3 - GREENFIELD + Gemini Intelligence Integration
+**Version**: v8.0.4 - GREENFIELD + enhance-image Purge
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
@@ -200,6 +200,68 @@ coherentPrompt: safeCoherentPrompt
 | recipeInstructions extrait dans index.ts | ✅ |
 | Dead code physiquement supprimé | ✅ |
 | LOI UNICITÉ respectée | ✅ |
+
+---
+
+## 🧹 v8.0.4 - ENHANCE-IMAGE PURGE (enhance-image/index.ts)
+
+### Problème Résolu
+**Symptôme:** Le fichier `enhance-image/index.ts` faisait 2345 lignes avec du code legacy dupliqué, causant des prompts incohérents et des échecs de déploiement.
+**Cause racine:** Accumulation de code legacy, doublons, et architecture non-encapsulée.
+
+### Solution: Purge Totale
+
+**AVANT (2345 lignes):**
+- Code SSE complexe jamais utilisé correctement
+- Logique Faithful/Creative éparpillée
+- Multiples wrappers inutiles
+- Duplications massives
+
+**APRÈS (425 lignes):**
+- Architecture propre GREENFIELD
+- `buildFaithfulPrompt()` + `buildCreativeEngine()` comme seules sources
+- Watermarking intégré
+- Rate limiting intégré
+- LOI UNICITÉ respectée (pas de +=)
+
+### Structure Simplifiée
+
+```typescript
+// 🔧 IMPORTS (lignes 1-16)
+// 🎨 WATERMARK CONFIG (lignes 18-52)
+// 🎨 WATERMARK FUNCTION (lignes 54-120)
+// 🚀 MAIN HANDLER (lignes 122-425)
+//    └── 🔐 Auth + Rate Limit
+//    └── 🎨 Premium Detection
+//    └── 🔄 Variant Loop
+//         └── 🛡️ FAITHFUL: buildFaithfulPrompt()
+//         └── 🎨 CREATIVE: buildCreativeEngine()
+//         └── 🧹 Sanitization
+//         └── 🍌 Generation
+//         └── 🎨 Watermark
+//         └── 📤 Upload
+//         └── 📊 Scoring
+```
+
+### Réduction de Code
+
+| Métrique | Avant | Après | Gain |
+|----------|-------|-------|------|
+| Lignes de code | 2345 | 425 | -82% |
+| Handlers `serve()` | 1 | 1 | = |
+| Duplications | ~1920 | 0 | ✅ |
+
+### Audit de Conformité v8.0.4
+
+| Critère | Status |
+|---------|--------|
+| buildFaithfulPrompt() seule source Faithful | ✅ |
+| buildCreativeEngine() seule source Creative | ✅ |
+| sanitizePromptForGeneration() avant envoi | ✅ |
+| Watermarking intégré | ✅ |
+| Rate limiting intégré | ✅ |
+| LOI UNICITÉ (pas de +=) | ✅ |
+| LOI ÉTANCHÉITÉ (if/else exclusif) | ✅ |
 
 ---
 
