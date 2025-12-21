@@ -1,14 +1,37 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.0.3
+                    GLOW UP GENIUS - FLUX COMPLET v9.0.4
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-21
 Auteur: Claude Code Analysis
-Version: v9.0.3 (Safety Filter Fix - Human Anatomy Leak)
+Version: v9.0.4 (Cartoon Pollution Fix - Gemini Context Sanitizer)
 
 ================================================================================
-                          CHANGELOG v9.0.3
+                          CHANGELOG v9.0.4
+================================================================================
+
+[v9.0.4] CARTOON POLLUTION FIX - Gemini Context Sanitizer
+----------------------------------------------------------
+PROBLEME: Images d'animaux (et humains) avaient un rendu cartoon/CGI au lieu
+          de photorealiste.
+CAUSE: Gemini analysait l'image et incluait des mots comme "Pixar-like",
+       "Disney style", "cartoon aesthetic" dans son coherentPrompt. Ces mots
+       etaient passes directement a Nano Banana qui les interpretait comme
+       instruction de style.
+
+SOLUTION:
+  - Ajout d'un regex TOXIC_CARTOON_REGEX dans enhance-image/index.ts
+  - Filtre applique AVANT de passer le context aux moteurs
+  - Mots filtres: cartoon, pixar, disney, cgi, 3d render, illustration,
+                  animated, anime, comic, claymation, stop-motion,
+                  dreamworks, ghibli, rendered, stylized
+
+FICHIERS MODIFIES:
+  - enhance-image/index.ts (sanitizer TOXIC_CARTOON_REGEX)
+
+NOTE: "bagRED" typo recherche = AUCUN MATCH TROUVE
+
 ================================================================================
 
 [v9.0.3] SAFETY FILTER FIX - Human Anatomy Leak to Animals

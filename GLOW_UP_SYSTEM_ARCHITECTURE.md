@@ -1,9 +1,49 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.3 - SAFETY FILTER FIX (Human Anatomy Leak)
+**Version**: v9.0.4 - CARTOON POLLUTION FIX (Gemini Context Sanitizer)
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🧹 v9.0.4 - CARTOON POLLUTION FIX (Gemini Context Sanitizer)
+
+### Problème Résolu
+Les images d'animaux (et parfois humains) avaient un rendu cartoon/CGI au lieu de photoréaliste.
+**CAUSE**: Gemini analysait l'image et incluait des mots comme "Pixar-like", "Disney style", "cartoon aesthetic" dans son `coherentPrompt`. Ces mots étaient ensuite passés directement à Nano Banana, qui les interprétait comme une instruction de style.
+
+### Solution Implémentée
+
+Dans `enhance-image/index.ts`, un sanitizer filtre les mots toxiques **AVANT** de passer le context aux moteurs:
+
+```typescript
+// v9.0.4 FIX: Clean toxic cartoon/CGI words from Gemini analysis
+const TOXIC_CARTOON_REGEX = /\b(cartoon|pixar|disney|cgi|3d render|illustration|animated|anime|comic|claymation|stop.?motion|dreamworks|ghibli|rendered|stylized)\b/gi;
+
+const recipeDescription = rawRecipeDescription
+  .replace(TOXIC_CARTOON_REGEX, '')
+  .replace(/\s{2,}/g, ' ')
+  .trim();
+
+const recipeCoherentPrompt = rawCoherentPrompt
+  .replace(TOXIC_CARTOON_REGEX, '')
+  .replace(/\s{2,}/g, ' ')
+  .trim();
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `enhance-image/index.ts` | TOXIC_CARTOON_REGEX sanitizer pour coherentPrompt et recipeDescription |
+
+### Mots Filtrés
+- `cartoon`, `pixar`, `disney`, `cgi`, `3d render`, `illustration`
+- `animated`, `anime`, `comic`, `claymation`, `stop-motion`
+- `dreamworks`, `ghibli`, `rendered`, `stylized`
+
+### Note sur "bagRED"
+Recherche effectuée: **AUCUN MATCH TROUVÉ**. Le typo n'existait pas dans le codebase.
 
 ---
 

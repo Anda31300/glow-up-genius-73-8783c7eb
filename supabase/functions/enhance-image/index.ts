@@ -291,8 +291,26 @@ serve(async (req) => {
             sendEvent({ type: 'progress', message: `Generating variant ${i + 1}/${iterations}...`, variant: i });
 
             const currentRecipe = recipes[i] || {};
-            const recipeDescription = currentRecipe.description || currentRecipe.rationale || '';
-            const recipeCoherentPrompt = currentRecipe.coherentPrompt || coherentPrompt || '';
+            const rawRecipeDescription = currentRecipe.description || currentRecipe.rationale || '';
+            const rawCoherentPrompt = currentRecipe.coherentPrompt || coherentPrompt || '';
+
+            // v9.0.4 FIX: Clean toxic cartoon/CGI words from Gemini analysis
+            // These words in coherentPrompt/description cause cartoon-style rendering instead of photorealistic
+            const TOXIC_CARTOON_REGEX = /\b(cartoon|pixar|disney|cgi|3d render|illustration|animated|anime|comic|claymation|stop.?motion|dreamworks|ghibli|rendered|stylized)\b/gi;
+
+            const recipeDescription = rawRecipeDescription
+              .replace(TOXIC_CARTOON_REGEX, '')
+              .replace(/\s{2,}/g, ' ')
+              .trim();
+
+            const recipeCoherentPrompt = rawCoherentPrompt
+              .replace(TOXIC_CARTOON_REGEX, '')
+              .replace(/\s{2,}/g, ' ')
+              .trim();
+
+            if (rawCoherentPrompt !== recipeCoherentPrompt || rawRecipeDescription !== recipeDescription) {
+              console.log(`[Variant ${i}] 🧹 v9.0.4: Cleaned toxic cartoon/CGI words from Gemini context`);
+            }
 
             // =========================================================
             // BUILD PROMPT (Faithful or Creative)

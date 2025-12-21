@@ -1407,5 +1407,5 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-**🔒 VERSION:** v9.0.3 - SAFETY FILTER FIX (Human Anatomy Leak)
+**🔒 VERSION:** v9.0.4 - CARTOON POLLUTION FIX (Gemini Context Sanitizer)
 **📅 Dernière mise à jour:** 2025-12-21
