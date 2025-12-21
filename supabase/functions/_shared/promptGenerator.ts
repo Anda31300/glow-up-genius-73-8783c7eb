@@ -1499,6 +1499,38 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 🦴 v8.0.14 BIOMETRIC_LOCK - Elevated Identity Protection (DUPLICATED FROM FAITHFUL)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Previously, FACE GEOMETRY LOCK was buried inside each motor.
+  // Now we add a TOP-LEVEL section like Faithful for maximum visibility.
+  // The motor-level locks remain as REINFORCEMENT (belt & suspenders approach).
+  // ═══════════════════════════════════════════════════════════════════════════
+  const isHumanCategoryForBiometric =
+    (category || '').toLowerCase().includes('selfie') ||
+    (category || '').toLowerCase().includes('portrait') ||
+    (category || '').toLowerCase().includes('couple') ||
+    (category || '').toLowerCase().includes('group') ||
+    (category || '').toLowerCase().includes('fashion') ||
+    (category || '').toLowerCase().includes('headshot') ||
+    (category || '').toLowerCase().includes('beauty');
+
+  if (isHumanCategoryForBiometric) {
+    const BIOMETRIC_LOCK_CREATIVE = `
+🦴 BIOMETRIC_LOCK (CREATIVE v8.0.14 - SACRED):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• OSTEOLOGICAL ANCHORS: Lock Zygomatic arch (cheekbone width), Mandibular angle (jawline shape), Interpupillary distance (eye spacing).
+• IRIS PIGMENT LOCK: Do NOT change eye color. Do NOT brighten dark eyes. Do NOT add colored reflections.
+• FACIAL GEOMETRY: Touch TEXTURE only, NEVER bone structure. Face proportions are SACRED.
+• FORBIDDEN: Golden ratio corrections, facial symmetry enforcement, nose refinement, jawline slimming.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+`.trim();
+
+    // Prefix AFTER Gemini block but BEFORE motor directives
+    fullDirective = `${BIOMETRIC_LOCK_CREATIVE}\n\n${fullDirective}`;
+    console.log(`[CreativeEngine] 🦴 BIOMETRIC_LOCK v8.0.14: Elevated protection PREFIXED for human category`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 🧹 v7.11.0 NETTOYAGE FINAL DE SÉCURITÉ
   // ═══════════════════════════════════════════════════════════════════════════
   // Si par miracle une fonction imbriquée a injecté un header par défaut, on le tue ici.
@@ -1509,7 +1541,26 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
   console.log(`[CreativeEngine] 🎯 Final directive: ${fullDirective.length} chars | Variant: ${variantIndex}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🚫 NEGATIVE PROMPTS (simplified)
+  // 🚫 v8.0.14 AVOID_SECTION - Anti-Hallucination (DUPLICATED FROM FAITHFUL)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Previously, CONVERGENCE_NEGATIVES were only returned as array but NOT injected
+  // into the prompt. This caused orb/halo/glow issues in Creative mode.
+  // Now we explicitly inject them like Faithful does with signatureBlend.negativePrompts.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const AVOID_SECTION_CREATIVE = `
+🚫 AVOID (ANTI-HALLUCINATION v8.0.14):
+${CONVERGENCE_NEGATIVES.map(neg => `• ${neg}`).join('\n')}
+• orb, halo, glow around body, light orb
+• floating head, pasted subject, cutout effect
+• cartoon, illustration, digital painting, CGI
+• oversaturated, HDR look, instagram filter
+`.trim();
+
+  fullDirective = `${fullDirective}\n\n${AVOID_SECTION_CREATIVE}`;
+  console.log(`[CreativeEngine] 🚫 AVOID_SECTION v8.0.14: ${CONVERGENCE_NEGATIVES.length + 4} negative prompts injected`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚫 NEGATIVE PROMPTS (also returned for API compatibility)
   // ═══════════════════════════════════════════════════════════════════════════
   const negativePrompts: string[] = [...CONVERGENCE_NEGATIVES];
 

@@ -1,0 +1,2192 @@
+================================================================================
+                    GLOW UP GENIUS - FLUX COMPLET v8.0.13
+                     FAITHFUL vs CREATIVE - ANALYSE COMPLETE
+================================================================================
+
+Document genere le: 2025-12-21
+Auteur: Claude Code Analysis
+Version: v8.0.13 (Brain Wake Up)
+
+================================================================================
+                              TABLE DES MATIERES
+================================================================================
+
+1. FLUX FAITHFUL (Mode Fidelite)
+2. FLUX CREATIVE (Mode Creatif)
+3. ANALYSE COMPARATIVE
+4. AVANTAGES / INCONVENIENTS
+5. RECOMMANDATIONS D'USAGE
+
+================================================================================
+================================================================================
+                         1. FLUX FAITHFUL (MODE FIDELITE)
+================================================================================
+================================================================================
+
+PHILOSOPHIE: "La meme photo, mais prise avec un meilleur appareil photo"
+
+--------------------------------------------------------------------------------
+ETAPE 1: UPLOAD (Frontend - Upload.tsx)
+--------------------------------------------------------------------------------
+
+[Utilisateur] --upload--> [Image] + [Category] + [SubCategory] + [Derivatives]
+                                + [EnhancementMode] + [RenderMode: FAITHFUL]
+
+                           |
+                           v
+
+   supabase.functions.invoke('analyze-image', { body: { ... } })
+
+--------------------------------------------------------------------------------
+ETAPE 2: ANALYZE-IMAGE (Supabase Edge Function)
+--------------------------------------------------------------------------------
+
+   +-------------------------------------------------------------------------+
+   |  buildGoldenMasterPrompt({                                              |
+   |    renderMode, mode, subCategory, derivatives, userLanguage, weights    |
+   |  })                                                                     |
+   |                                                                         |
+   |  -> Genere systemInstruction avec les 5 UNIVERSAL LAWS:                 |
+   |    - LAW 1: SPACE (Zoom Guard, Biometric Extension)                     |
+   |    - LAW 2: MATTER (Physics vocabulary, no marketing)                   |
+   |    - LAW 3: INTENSITY (Subtle/Balanced/Intense matrix)                  |
+   |    - LAW 4: GROUP (Multi-subject protection)                            |
+   |    - LAW 5: TRUTH (coherentPrompt = THE instruction)                    |
+   +-------------------------------------------------------------------------+
+                           |
+                           v
+   +-------------------------------------------------------------------------+
+   |  callGeminiVisionForAnalysis(imageBase64, ..., goldenMasterPrompt)      |
+   |                                                                         |
+   |  [aiClient.ts]                                                          |
+   |                                                                         |
+   |  +-------------------------------------------------------------------+  |
+   |  | BRAIN WAKE UP (v8.0.13)                                           |  |
+   |  |                                                                   |  |
+   |  | STEP 1: DEEP VISUAL ANALYSIS (avant JSON)                         |  |
+   |  |   - LIGHTING: Type, direction, defauts                            |  |
+   |  |   - MOOD: Emotion, comment l'ameliorer                            |  |
+   |  |   - SUBJECT: Caracteristiques distinctives                        |  |
+   |  |   - TECHNICAL FLAWS: Liste exhaustive                             |  |
+   |  |                                                                   |  |
+   |  | STEP 2: WRITE VIVID coherentPrompt                                |  |
+   |  |   - Pas une liste de mots-cles                                    |  |
+   |  |   - Description DIRECTIVE comme un realisateur                    |  |
+   |  |   - Reference les observations de CETTE image                     |  |
+   |  +-------------------------------------------------------------------+  |
+   |                                                                         |
+   |  -> Payload envoye a Gemini 2.0 Flash:                                  |
+   |    - systemInstruction: Golden Master Prompt (5 Laws)                   |
+   |    - contents: userPrompt (Brain Wake Up) + Image                       |
+   +-------------------------------------------------------------------------+
+                           |
+                           v
+   +-------------------------------------------------------------------------+
+   |  GEMINI 2.0 FLASH (Google AI)                                           |
+   |                                                                         |
+   |  ANALYSE L'IMAGE avec son intelligence visuelle (20-30s)                |
+   |                                                                         |
+   |  RETOURNE JSON avec:                                                    |
+   |  {                                                                      |
+   |    "theme_relevance": 7.5,                                              |
+   |    "technical_quality": 8.0,                                            |
+   |    "detected_skin_tone": "medium",                                      |
+   |    "detected_framing": "MEDIUM_SHOT",                                   |
+   |    "detected_gender": "female",                                         |
+   |    "technical_diagnosis": { exposure, white_balance, noise, sharpness },|
+   |    "recipes": [                                                         |
+   |      {                                                                  |
+   |        "index": 0,                                                      |
+   |        "coherentPrompt": "Subject has warm lighting from window...      |
+   |                           Soften shadow under nose with fill light...   |
+   |                           Preserve skin texture and pores...",          |
+   |        "name": "Portrait Lumiere Naturelle",                            |
+   |        "description": "Adoucit l'ombre sous le nez...",                 |
+   |        "technical_focus": ["lighting", "texture"]                       |
+   |      },                                                                 |
+   |      { "index": 1, "coherentPrompt": "...", ... },  // V2               |
+   |      { "index": 2, "coherentPrompt": "...", ... },  // V3               |
+   |      { "index": 3, "coherentPrompt": "...", ... }   // V4               |
+   |    ]                                                                    |
+   |  }                                                                      |
+   +-------------------------------------------------------------------------+
+                           |
+                           v
+   +-------------------------------------------------------------------------+
+   |  normalizeStrategies(rawResult, renderMode, intensityMode)              |
+   |                                                                         |
+   |  -> Transforme recipes Gemini en strategies normalisees                 |
+   |  -> Si coherentPrompt MANQUANT -> Smart-Rescue genere prompt GENERIQUE  |
+   |  -> Calcule strength_multiplier via Universal Matrix                    |
+   |  -> Garantit 4 recettes (padding si < 4)                                |
+   |                                                                         |
+   |  RETOURNE: strategies[] avec coherentPrompt VIVID de Gemini             |
+   +-------------------------------------------------------------------------+
+
+--------------------------------------------------------------------------------
+ETAPE 3: ENHANCEMENT FLOW (Frontend - EnhancementFlow.tsx)
+--------------------------------------------------------------------------------
+
+RECOIT depuis Upload.tsx via props:
+- adviceCombinations / dynamicStrategies (les 4 recettes Gemini)
+- originalScore, category, subCategory, derivatives
+- analysisData (skin_tone, lighting_conditions)
+
+AFFICHE:
+- Score original
+- Bouton "Ameliorer" avec choix Faithful/Creative + Intensity
+
+                           |
+                           v
+
+[Utilisateur clique "Ameliorer"]
+
+   +-------------------------------------------------------------------------+
+   |  fetch(`${SUPABASE_URL}/functions/v1/enhance-image`, {                  |
+   |    body: {                                                              |
+   |      imageBase64,                                                       |
+   |      category, subCategory, derivatives,                                |
+   |      precomputedStrategies: [4 recettes avec coherentPrompt],           |
+   |      enhancementMode, renderMode: 'faithful',                           |
+   |      analysisData: { detected_skin_tone, lighting_conditions },         |
+   |      bananaModel: 'banana' | 'banana-pro'                               |
+   |    }                                                                    |
+   |  })                                                                     |
+   +-------------------------------------------------------------------------+
+
+--------------------------------------------------------------------------------
+ETAPE 4: ENHANCE-IMAGE - MODE FAITHFUL (SSE Streaming)
+--------------------------------------------------------------------------------
+
+POUR CHAQUE VARIANTE (V1, V2, V3, V4):
+===================================
+
+   +-------------------------------------------------------------------------+
+   | 1. getSignatureBlend(variantIndex, subCategory, renderMode, intensity)  |
+   |                                                                         |
+   |    -> V1: Golden Hour (warm tones, soft light, natural feel)            |
+   |    -> V2: Editorial Cool (contrast, cool tones, professional)           |
+   |    -> V3: Vibrant Natural (saturation, clarity, natural colors)         |
+   |    -> V4: Technical Polish (pure correction, sharpness, clinical)       |
+   |                                                                         |
+   |    Chaque blend contient:                                               |
+   |    - philosophy: "Golden hour warmth with natural skin preservation"    |
+   |    - technicalDirectives: ["5500K color temp", "soft shadow fall-off"]  |
+   |    - negativePrompts: ["orb", "halo", "glow around body"]               |
+   +-------------------------------------------------------------------------+
+                           |
+                           v
+   +-------------------------------------------------------------------------+
+   | 2. buildFaithfulPrompt(params)                                          |
+   |                                                                         |
+   |    ASSEMBLE LE PROMPT FINAL:                                            |
+   |                                                                         |
+   |    +---------------------------------------------------------------+   |
+   |    | STRUCTURE DU PROMPT FAITHFUL:                                 |   |
+   |    |                                                               |   |
+   |    | 1. GEMINI RECIPE (L'INTENTION)                                |   |
+   |    |    -> coherentPrompt de Gemini (analyse visuelle VIVID)       |   |
+   |    |    -> "Subject has warm lighting from window on right..."     |   |
+   |    |                                                               |   |
+   |    | 2. CONTEXT (L'ANALYSE)                                        |   |
+   |    |    -> recipeContext specifique a cette variante               |   |
+   |    |                                                               |   |
+   |    | 3. BIOMETRIC LOCK (SECURITE)                                  |   |
+   |    |    -> "Preserve exact facial geometry and bone structure"     |   |
+   |    |                                                               |   |
+   |    | 4. CLOTHING LOCK (SECURITE)                                   |   |
+   |    |    -> "Maintain exact clothing style and colors"              |   |
+   |    |                                                               |   |
+   |    | 5. SKIN PROTECTION (SECURITE)                                 |   |
+   |    |    -> "Preserve natural melanin distribution exactly"         |   |
+   |    |                                                               |   |
+   |    | 6. LIGHTING DIRECTIVE (MOTEUR)                                |   |
+   |    |    -> signatureBlend.philosophy (V1/V2/V3/V4 specific)        |   |
+   |    |                                                               |   |
+   |    | 7. ZONE SYSTEM (MOTEUR)                                       |   |
+   |    |    -> signatureBlend.technicalDirectives                      |   |
+   |    |                                                               |   |
+   |    | 8. MOIRE GUARD (SECURITE)                                     |   |
+   |    |    -> "No crosshatch patterns on fabric"                      |   |
+   |    |                                                               |   |
+   |    | 9. AVOID_SECTION (ANTI-HALLUCINATION)                         |   |
+   |    |    -> signatureBlend.negativePrompts                          |   |
+   |    |    -> "Avoid: orb, halo, glow around body..."                 |   |
+   |    +---------------------------------------------------------------+   |
+   +-------------------------------------------------------------------------+
+                           |
+                           v
+   +-------------------------------------------------------------------------+
+   | 3. callNanoBananaImageGeneration(finalPrompt, imageBase64, options)     |
+   |                                                                         |
+   |    -> Envoie le prompt assemble + image source a Replicate              |
+   |    -> img2img avec strength calculee via Universal Matrix               |
+   |    -> STRENGTH FAITHFUL: 0.38 - 0.58 (conservateur)                     |
+   |    -> Retourne image generee en base64                                  |
+   +-------------------------------------------------------------------------+
+                           |
+                           v
+   +-------------------------------------------------------------------------+
+   | 4. applyLogoWatermark(generatedImage) [si pas premium/admin]            |
+   |                                                                         |
+   |    -> Check subscription_status + admin role                            |
+   |    -> Si gratuit -> applique watermark diagonal                         |
+   +-------------------------------------------------------------------------+
+                           |
+                           v
+   +-------------------------------------------------------------------------+
+   | 5. scoreImageWithGemini(enhancedImage, category, subCategory)           |
+   |                                                                         |
+   |    -> Gemini score l'image amelioree                                    |
+   |    -> Retourne scores: theme, technical, aesthetic, preservation        |
+   +-------------------------------------------------------------------------+
+                           |
+                           v
+   +-------------------------------------------------------------------------+
+   | 6. sendEvent('variant', { ... }) - SSE STREAMING                        |
+   |                                                                         |
+   |    ENVOIE AU FRONTEND:                                                  |
+   |    {                                                                    |
+   |      type: 'variant',                                                   |
+   |      index: 0-3,                                                        |
+   |      imageUrl: "data:image/png;base64,...",                             |
+   |      scores: { theme, technical, aesthetic, preservation, final },      |
+   |      strategy: {                                                        |
+   |        name: "Portrait Lumiere Naturelle",                              |
+   |        description: "Adoucit l'ombre sous le nez...",                   |
+   |        coherentPrompt: "Subject has warm lighting...",                  |
+   |        aspects: ["lighting", "texture"]                                 |
+   |      }                                                                  |
+   |    }                                                                    |
+   +-------------------------------------------------------------------------+
+
+[REPETE POUR V2, V3, V4]
+
+sendEvent('complete', { variantCount: 4, elapsed: "32.5s" })
+
+--------------------------------------------------------------------------------
+ETAPE 5: AFFICHAGE RESULTATS (Frontend - VariantCarousel.tsx)
+--------------------------------------------------------------------------------
+
+RECOIT les SSE events en temps reel
+
+AFFICHE pour chaque variante:
+   +-------------------------------------------------------------------------+
+   |                                                                         |
+   |   +---------------------------------------------------------------+    |
+   |   |                    [IMAGE GENEREE V1]                         |    |
+   |   |                                                               |    |
+   |   |   Score: 8.2/10 (+0.7)                                        |    |
+   |   +---------------------------------------------------------------+    |
+   |                                                                         |
+   |   Strategy Details (depuis SSE):                                        |
+   |   +---------------------------------------------------------------+    |
+   |   | Name: "Portrait Lumiere Naturelle"                            |    |
+   |   |                                                               |    |
+   |   | Description: "Adoucit l'ombre sous le nez tout en preservant  |    |
+   |   | la texture naturelle de votre peau et la chaleur doree de     |    |
+   |   | l'eclairage naturel de fenetre."                              |    |
+   |   |                                                               |    |
+   |   | Technical Focus: [lighting] [texture]                         |    |
+   |   +---------------------------------------------------------------+    |
+   |                                                                         |
+   |   [Choisir cette variante]  [Voir details techniques]                   |
+   |                                                                         |
+   +-------------------------------------------------------------------------+
+
+   [V1] [V2] [V3] [V4]  <- Carousel navigation
+
+
+================================================================================
+================================================================================
+                         2. FLUX CREATIVE (MODE CREATIF)
+================================================================================
+================================================================================
+
+PHILOSOPHIE: "La meilleure version de toi pour CE contexte specifique"
+
+--------------------------------------------------------------------------------
+ETAPE 1: CHOIX UTILISATEUR
+--------------------------------------------------------------------------------
+
+[Utilisateur] choisit:
+
+   +-------------------------------------------------------------------------+
+   | MODE: CREATIVE (vs Faithful)                                            |
+   |    -> "Transformer l'image pour un contexte specifique"                 |
+   |    -> Autorise: changements vetements, fond, pose, staging              |
+   |                                                                         |
+   | INTENSITE: SUBTLE / BALANCED / INTENSE                                  |
+   |    -> Determine jusqu'ou aller dans la transformation                   |
+   |                                                                         |
+   | DERIVATIVE (Contexte d'utilisation):                                    |
+   |    -> "LinkedIn", "Dating", "Instagram", "Vacation"...                  |
+   |    -> Guide les transformations creatives                               |
+   +-------------------------------------------------------------------------+
+
+--------------------------------------------------------------------------------
+ETAPE 2: GEMINI ANALYSE (analyze-image) - IDENTIQUE A FAITHFUL
+--------------------------------------------------------------------------------
+
+Golden Master Prompt -> 5 Universal Laws
+BRAIN WAKE UP -> Deep Visual Analysis
+
+GEMINI RETOURNE 4 recipes avec coherentPrompt VIVID:
+   +-------------------------------------------------------------------------+
+   | Recipe 0: "Portrait LinkedIn Elegant"                                   |
+   |   coherentPrompt: "Subject wearing casual hoodie with slouched posture. |
+   |   Transform to fitted navy blazer with confident upright stance. Add    |
+   |   professional backdrop with subtle office blur. Preserve facial        |
+   |   identity exactly. Apply warm 5500K lighting..."                       |
+   |                                                                         |
+   | Recipe 1: "Ambiance Dating Chaleureuse"                                 |
+   |   coherentPrompt: "Indoor photo with flat lighting. Transform to        |
+   |   outdoor golden hour setting with natural warmth. Soften background    |
+   |   to cafe terrace bokeh. Add approachable smile optimization.           |
+   |   Preserve exact facial features..."                                    |
+   |                                                                         |
+   | Recipe 2, 3...                                                          |
+   +-------------------------------------------------------------------------+
+
+NOTE: En Creative, le coherentPrompt peut inclure des TRANSFORMATIONS:
+   - "Transform hoodie to blazer" (vetements)
+   - "Replace background with office" (fond)
+   - "Straighten posture to confident stance" (pose)
+
+--------------------------------------------------------------------------------
+ETAPE 3: ENHANCE-IMAGE - ROUTING CREATIVE
+--------------------------------------------------------------------------------
+
+if (renderMode === 'creative') {
+    engine = buildCreativeEngine(params);
+}
+
+   +-------------------------------------------------------------------------+
+   |                                                                         |
+   |   buildCreativeEngine() selectionne le MOTEUR selon l'intensite:        |
+   |                                                                         |
+   |   +---------------------------------------------------------------+    |
+   |   |                                                               |    |
+   |   |   if (intensity === 'subtle') {                               |    |
+   |   |       -> MOTOR 1: "THE GLOW UP" (Strength: 0.55)              |    |
+   |   |   }                                                           |    |
+   |   |   else if (intensity === 'balanced') {                        |    |
+   |   |       -> MOTOR 2: "THE EDITORIAL" (Strength: 0.65)            |    |
+   |   |   }                                                           |    |
+   |   |   else if (intensity === 'intense') {                         |    |
+   |   |       -> MOTOR 3: "THE DIRECTOR" (Strength: 0.85)             |    |
+   |   |   }                                                           |    |
+   |   |                                                               |    |
+   |   +---------------------------------------------------------------+    |
+   |                                                                         |
+   +-------------------------------------------------------------------------+
+
+--------------------------------------------------------------------------------
+LES 3 MOTEURS CREATIVE:
+--------------------------------------------------------------------------------
+
++-------------------------+ +-------------------------+ +-------------------------+
+| MOTOR 1: SUBTLE         | | MOTOR 2: BALANCED       | | MOTOR 3: INTENSE        |
+|   "THE GLOW UP"         | |   "THE EDITORIAL"       | |   "THE DIRECTOR"        |
+|   Strength: 0.55        | |   Strength: 0.65        | |   Strength: 0.85        |
++-------------------------+ +-------------------------+ +-------------------------+
+|                         | |                         | |                         |
+| SKIN:                   | | STYLE:                  | | SCENE:                  |
+| - Frequency separation  | | - Fabric density        | | - Full scene            |
+| - Low-freq smooth       | |   upgrade               | |   integration           |
+| - High-freq LOCK        | | - Material quality      | | - Light wrap            |
+|                         | |   enhancement           | |   from background       |
+| LIGHT:                  | | - Color richness        | | - Unified lighting      |
+| - Micro dodge/burn      | |                         | |                         |
+| - Catch light           | | POSTURE:                | | CLOTHING:               |
+| - Soft shadow fill      | | - Spine straighten      | | - Full transform        |
+|                         | | - Shoulders relax       | |   allowed               |
+| LOCKS:                  | | - Neck elongation       | | - Style upgrade         |
+| - BACKGROUND_LOCK       | | - Chin adjustment       | | - Color change OK       |
+| - OUTFIT_LOCK           | |                         | |                         |
+| - POSE_LOCK             | | DEPTH:                  | | STAGING:                |
+| - EXPRESSION_LOCK       | | - 85mm bokeh            | | - Props addition        |
+|                         | | - Subject isolation     | | - Accessories           |
+| RESULT:                 | |                         | | - Environment           |
+| "Better lit version     | | FACE GEOMETRY:          | |   replacement           |
+|  of SAME moment"        | | - All features LOCK     | |                         |
+|                         | | - IPD pixel-perfect     | | POSE:                   |
+|                         | |                         | | - Full pose change      |
+|                         | |                         | | - Angle change          |
+|                         | |                         | | - Power poses           |
+|                         | |                         | |                         |
+|                         | |                         | | ONLY LOCK:              |
+|                         | |                         | | - Facial IDENTITY       |
+|                         | |                         | | - Skin tone             |
++-------------------------+ +-------------------------+ +-------------------------+
+
+--------------------------------------------------------------------------------
+ETAPE 4: CONSTRUCTION DU PROMPT CREATIVE
+--------------------------------------------------------------------------------
+
+ORDRE D'ASSEMBLAGE (v8.0.9 GEMINI PRIORITY):
+
+   +-------------------------------------------------------------------------+
+   |                                                                         |
+   | 1. GEMINI_BLOCK (EN TETE - L'INTENTION CREATIVE)                        |
+   |    +---------------------------------------------------------------+   |
+   |    | GEMINI GUIDANCE (Variant-Specific Instruction):               |   |
+   |    | Transform this casual selfie into a professional LinkedIn     |   |
+   |    | photo. Subject wears wrinkled t-shirt with poor posture.      |   |
+   |    |                                                               |   |
+   |    | CONTEXT (Gemini Analysis):                                    |   |
+   |    | Subject has warm natural lighting from window on right,       |   |
+   |    | creating slight harsh shadow under nose. Transform casual     |   |
+   |    | hoodie to fitted navy blazer. Straighten slouched posture     |   |
+   |    | to confident professional stance. Replace cluttered bedroom   |   |
+   |    | background with subtle office bokeh. Preserve exact facial    |   |
+   |    | features and natural skin texture...                          |   |
+   |    +---------------------------------------------------------------+   |
+   |                                                                         |
+   | 2. MOTOR DIRECTIVE (Regles du moteur selectionne)                       |
+   |    +---------------------------------------------------------------+   |
+   |    | CREATIVE BALANCED: "THE EDITORIAL" (0.65 Strength Target)     |   |
+   |    |                                                               |   |
+   |    | STYLE ENHANCEMENT:                                            |   |
+   |    | - Fabric DENSITY: Basic cotton -> Premium weave appearance    |   |
+   |    | - Material QUALITY: Fast fashion -> High-end brand feel       |   |
+   |    |                                                               |   |
+   |    | POSTURE CORRECTION:                                           |   |
+   |    | - SPINE: Straighten slumped posture to confident stance       |   |
+   |    | - SHOULDERS: Relax tension, slight pullback                   |   |
+   |    |                                                               |   |
+   |    | FACE GEOMETRY LOCK:                                           |   |
+   |    | - Cheekbone width: EXACT                                      |   |
+   |    | - Jawline shape: EXACT                                        |   |
+   |    | - IPD: PIXEL-PERFECT                                          |   |
+   |    +---------------------------------------------------------------+   |
+   |                                                                         |
+   | 3. SCOPE DIRECTIVE (Ce qui est autorise/interdit)                       |
+   |    +---------------------------------------------------------------+   |
+   |    | ALLOWED:                                                      |   |
+   |    | - Clothing style transformation (within color family)         |   |
+   |    | - Background replacement                                      |   |
+   |    | - Posture correction                                          |   |
+   |    | - Expression optimization                                     |   |
+   |    |                                                               |   |
+   |    | FORBIDDEN:                                                    |   |
+   |    | - Facial geometry changes                                     |   |
+   |    | - Skin tone modification                                      |   |
+   |    | - Age/weight alteration                                       |   |
+   |    +---------------------------------------------------------------+   |
+   |                                                                         |
+   | 4. LIGHTING DIRECTIVE (Selon le derivative)                             |
+   |    +---------------------------------------------------------------+   |
+   |    | LIGHTING BEHAVIOR: TRANSFORM (Balanced Mode)                  |   |
+   |    |                                                               |   |
+   |    | For "LinkedIn" derivative:                                    |   |
+   |    | - Studio-style 3-point lighting simulation                    |   |
+   |    | - Professional, even illumination                             |   |
+   |    | - Soft key light from upper-left                              |   |
+   |    | - Subtle fill to reduce shadows                               |   |
+   |    +---------------------------------------------------------------+   |
+   |                                                                         |
+   | 5. ZONE DIRECTIVE (Transformations par zone)                            |
+   |    +---------------------------------------------------------------+   |
+   |    | ZONE SYSTEM (Balanced):                                       |   |
+   |    |                                                               |   |
+   |    | FACE ZONE: Enhancement (skin quality, no geometry)            |   |
+   |    | HAIR ZONE: Optimization (volume, shine, flyaways)             |   |
+   |    | BODY ZONE: Posture correction allowed                         |   |
+   |    | CLOTHING ZONE: Style upgrade (same colors)                    |   |
+   |    | BACKGROUND ZONE: Replacement allowed (professional)           |   |
+   |    +---------------------------------------------------------------+   |
+   |                                                                         |
+   | 6. COLOR PALETTE DIRECTIVE (Selon derivative + skin tone)               |
+   |    +---------------------------------------------------------------+   |
+   |    | COLOR PALETTE for LinkedIn (Balanced):                        |   |
+   |    |                                                               |   |
+   |    | - Primary: Navy blue (#1E3A5F) - Professional trust           |   |
+   |    | - Secondary: Warm gray (#8C8C8C) - Approachable               |   |
+   |    | - Accent: White (#FFFFFF) - Clean, crisp                      |   |
+   |    | - Skin-safe: Preserve natural tone (detected: medium)         |   |
+   |    +---------------------------------------------------------------+   |
+   |                                                                         |
+   | 7. CATEGORY-SPECIFIC RULES (si applicable)                              |
+   |    +---------------------------------------------------------------+   |
+   |    | STEAM ENGINE (Food category only)                             |   |
+   |    | NON-HUMAN SAFEGUARD (Products, Architecture only)             |   |
+   |    | ANIMAL PHYSICS (Pets only - anti-cartoon)                     |   |
+   |    +---------------------------------------------------------------+   |
+   |                                                                         |
+   +-------------------------------------------------------------------------+
+
+PROMPT FINAL ASSEMBLE: ~3000-5000 caracteres
+
+--------------------------------------------------------------------------------
+ETAPE 5: GENERATION NANOBANANA
+--------------------------------------------------------------------------------
+
+callNanoBananaImageGeneration(prompt, sourceImage, {
+    mode: 'balanced',
+    strength: 0.65  // Higher than Faithful = More transformation
+})
+
+   +-------------------------------------------------------------------------+
+   |                                                                         |
+   |   STRENGTH EN MODE CREATIVE:                                            |
+   |                                                                         |
+   |   SUBTLE:   0.55 -> 45% pixels originaux preserves                      |
+   |   BALANCED: 0.65 -> 35% pixels originaux preserves                      |
+   |   INTENSE:  0.85 -> 15% pixels originaux preserves                      |
+   |                                                                         |
+   |   (Compare avec FAITHFUL: 0.38 - 0.58 = Plus conservateur)              |
+   |                                                                         |
+   +-------------------------------------------------------------------------+
+
+NanoBanana genere l'image transformee selon les instructions creatives
+
+--------------------------------------------------------------------------------
+ETAPE 6: RESULTAT AFFICHE
+--------------------------------------------------------------------------------
+
+SSE Event envoye au frontend avec strategy data:
+
+   +-------------------------------------------------------------------------+
+   |                                                                         |
+   |   +---------------------------------------------------------------+    |
+   |   |              [IMAGE TRANSFORMEE - CREATIVE]                   |    |
+   |   |                                                               |    |
+   |   |   - Hoodie -> Blazer navy professionnel                       |    |
+   |   |   - Posture avachie -> Posture confiante                      |    |
+   |   |   - Fond chambre -> Bokeh bureau                              |    |
+   |   |   - Eclairage flat -> Studio 3-points                         |    |
+   |   |   - VISAGE: Identique (preserve)                              |    |
+   |   |                                                               |    |
+   |   |   Score: 8.5/10 (+1.0)                                        |    |
+   |   +---------------------------------------------------------------+    |
+   |                                                                         |
+   |   Strategy: "Portrait LinkedIn Elegant"                                 |
+   |   Description: "Transforme votre selfie casual en photo                 |
+   |   professionnelle avec blazer elegant et fond de bureau subtil."        |
+   |                                                                         |
+   +-------------------------------------------------------------------------+
+
+
+================================================================================
+================================================================================
+                         3. ANALYSE COMPARATIVE
+================================================================================
+================================================================================
+
++-------------------+---------------------------+--------------------------------+
+|      ASPECT       |        FAITHFUL           |           CREATIVE             |
++-------------------+---------------------------+--------------------------------+
+|                   |                           |                                |
+| Philosophie       | "La meme photo, mais      | "La meilleure version de       |
+|                   |  avec un meilleur         |  toi pour CE contexte"         |
+|                   |  appareil photo"          |                                |
+|                   |                           |                                |
+| Prompt Builder    | buildFaithfulPrompt()     | buildCreativeEngine()          |
+|                   |                           |                                |
+| Signature Blends  | V1-V4 (Golden Hour,       | Motors (Glow Up, Editorial,    |
+|                   | Editorial, Vibrant,       | Director)                      |
+|                   | Technical Polish)         |                                |
+|                   |                           |                                |
+| Strength Range    | 0.38 - 0.58               | 0.55 - 0.85                    |
+|                   |                           |                                |
+| Vetements         | LOCK (texture only)       | Transform (selon intensity)    |
+|                   |                           |                                |
+| Arriere-plan      | LOCK (quality only)       | Replace                        |
+|                   |                           |                                |
+| Pose              | LOCK (exact)              | Correct/Transform              |
+|                   |                           |                                |
+| Expression        | LOCK (exact)              | Optimize                       |
+|                   |                           |                                |
+| Visage (geometrie)| LOCK (exact)              | LOCK (exact)                   |
+|                   |                           |                                |
+| Teint de peau     | LOCK (exact)              | LOCK (exact)                   |
+|                   |                           |                                |
+| Derivative Impact | Minimal (color temp)      | Majeur (guide toutes les       |
+|                   |                           | transformations)               |
+|                   |                           |                                |
+| Cas d'usage       | Ameliorer une photo       | Creer une photo pour un        |
+|                   | existante sans la         | contexte specifique            |
+|                   | transformer               | (LinkedIn, Dating, etc.)       |
+|                   |                           |                                |
++-------------------+---------------------------+--------------------------------+
+
+
+================================================================================
+================================================================================
+                      4. AVANTAGES / INCONVENIENTS
+================================================================================
+================================================================================
+
+================================================================================
+                              MODE FAITHFUL
+================================================================================
+
+AVANTAGES:
+----------
+
+1. FIDELITE MAXIMALE
+   - L'utilisateur recoit exactement sa photo, mais en mieux
+   - Aucune surprise: vetements, fond, pose restent identiques
+   - Ideal pour les utilisateurs prudents ou sceptiques
+
+2. SECURITE IDENTITAIRE
+   - Verrous multiples (BIOMETRIC_LOCK, CLOTHING_LOCK, POSE_LOCK)
+   - Risque minimal d'hallucination ou de deformation
+   - Le resultat est toujours "reconnaissable"
+
+3. 4 VARIANTES COMPLEMENTAIRES
+   - V1 (Golden Hour): Chaleur naturelle, ambiance douce
+   - V2 (Editorial Cool): Contraste pro, tons froids
+   - V3 (Vibrant Natural): Couleurs vives, clarte
+   - V4 (Technical Polish): Correction pure, netteté
+   - L'utilisateur a des choix esthetiques differents
+
+4. PREVISIBILITE
+   - Le strength range (0.38-0.58) limite les ecarts
+   - Moins de chance d'obtenir un resultat "weird"
+   - Confiance utilisateur plus facile a etablir
+
+5. TEMPS DE GENERATION POTENTIELLEMENT PLUS RAPIDE
+   - Moins de transformations complexes a calculer
+   - Le modele a moins de travail creatif a faire
+
+
+INCONVENIENTS:
+--------------
+
+1. LIMITE CREATIVE
+   - Ne peut pas changer un T-shirt en blazer
+   - Ne peut pas remplacer un fond encombre
+   - Ne peut pas corriger une mauvaise pose
+
+2. DEPEND DE LA QUALITE ORIGINALE
+   - Si la photo originale a des defauts majeurs (pose, vetements),
+     ils restent presents dans le resultat
+   - "Garbage in, garbage out" (ameliore, mais n'elimine pas)
+
+3. MOINS PERTINENT POUR CERTAINS CONTEXTES
+   - Une photo casual ne deviendra jamais "pro LinkedIn" en Faithful
+   - L'utilisateur doit deja avoir une bonne photo de base
+
+4. SIGNATURES BLENDS RIGIDES
+   - V1-V4 sont pre-defines, pas de personnalisation poussee
+   - Certains utilisateurs peuvent ne pas trouver leur style ideal
+
+5. PEUT SEMBLER "PAS ASSEZ DIFFERENT"
+   - Avec un strength faible, le changement peut etre subtil
+   - Utilisateur peut penser "j'ai paye pour ca?"
+
+
+================================================================================
+                              MODE CREATIVE
+================================================================================
+
+AVANTAGES:
+----------
+
+1. TRANSFORMATION CONTEXTUELLE
+   - Adapte l'image au contexte d'utilisation (LinkedIn, Dating, etc.)
+   - Peut changer vetements, fond, pose selon le besoin
+   - Maximise l'impact pour l'objectif de l'utilisateur
+
+2. FLEXIBILITE VIA LES 3 MOTEURS
+   - SUBTLE (Glow Up): Ameliorations douces, meme moment
+   - BALANCED (Editorial): Transformation moderee, pro
+   - INTENSE (Director): Transformation complete, scene integration
+   - L'utilisateur choisit son niveau de risque
+
+3. DERIVATIVE-DRIVEN
+   - Le contexte d'utilisation guide intelligemment les transformations
+   - LinkedIn = professionnel, sobre, confiance
+   - Dating = chaleureux, accessible, sourire
+   - Instagram = tendance, visuel, esthetique
+
+4. POTENTIEL DE CHANGEMENT MAJEUR
+   - Peut vraiment transformer une photo casual en photo pro
+   - Peut corriger une mauvaise pose, des vetements inadequats
+   - Ideal pour les utilisateurs qui veulent un "glow up" visible
+
+5. PALETTES DE COULEURS CONTEXTUELLES
+   - Les couleurs sont adaptees au derivative et au teint de peau
+   - Coherence visuelle avec l'objectif final
+
+
+INCONVENIENTS:
+--------------
+
+1. RISQUE D'HALLUCINATION PLUS ELEVE
+   - Strength eleve (0.55-0.85) = plus de liberte au modele
+   - Peut generer des artefacts, des incoherences
+   - Vetements inventes peuvent sembler "off"
+
+2. MOINS PREVISIBLE
+   - L'utilisateur ne sait pas exactement ce qu'il va recevoir
+   - Le "blazer" genere peut ne pas plaire
+   - Le fond remplace peut sembler artificiel
+
+3. IDENTITE A RISQUE (malgre les verrous)
+   - Meme avec FACE_GEOMETRY_LOCK, les transformations majeures
+     peuvent affecter subtilement la perception du visage
+   - Les changements de pose/expression peuvent sembler "pas moi"
+
+4. TEMPS DE GENERATION PLUS LONG
+   - Plus de calculs complexes (scene integration, light wrap)
+   - Le modele doit "inventer" plus de pixels
+
+5. ATTENTES UTILISATEUR DIFFICILES A GERER
+   - L'utilisateur peut imaginer une transformation specifique
+     que le modele ne produira pas exactement
+   - "Je voulais CE blazer, pas celui-la"
+
+6. COMPLEXITY TECHNIQUE
+   - Plus de code a maintenir (3 moteurs + routing)
+   - Plus de cas limites a gerer
+   - Debugging plus difficile quand ca ne marche pas
+
+
+================================================================================
+================================================================================
+                         5. RECOMMANDATIONS D'USAGE
+================================================================================
+================================================================================
+
+QUAND UTILISER FAITHFUL:
+------------------------
+
+1. L'utilisateur a deja une bonne photo de base
+   - Bonne pose, vetements corrects, fond acceptable
+   - Veut juste "peaufiner" sans changer
+
+2. L'utilisateur est prudent/sceptique
+   - Premier utilisateur, n'a pas confiance
+   - Veut un resultat proche de l'original
+
+3. Usage personnel/souvenir
+   - Photo de vacances a ameliorer
+   - Photo de famille a optimiser
+   - L'authenticite compte plus que le contexte
+
+4. Test initial de la plateforme
+   - Pour montrer ce que l'app peut faire sans risque
+   - Pour batir la confiance avant Creative
+
+
+QUAND UTILISER CREATIVE:
+------------------------
+
+1. L'utilisateur a un objectif specifique
+   - Photo LinkedIn pour candidature
+   - Photo Dating pour profil Tinder/Bumble
+   - Photo Instagram pour feed esthetique
+
+2. La photo originale a des defauts majeurs
+   - Mauvaise pose (slouched, awkward)
+   - Vetements inadequats (casual pour pro)
+   - Fond encombre ou distrayant
+
+3. L'utilisateur veut un changement visible
+   - "Glow up" significatif
+   - Transformation pour un nouveau chapitre de vie
+
+4. L'utilisateur accepte le risque
+   - Comprend que le resultat peut varier
+   - Est pret a regenerer si necessaire
+
+
+STRATEGIE RECOMMANDEE:
+----------------------
+
+1. DEFAULT: FAITHFUL
+   - Moins risque, plus previsible
+   - Batit la confiance utilisateur
+
+2. UPSELL: CREATIVE
+   - "Voulez-vous une version optimisee pour LinkedIn?"
+   - Propose apres un Faithful reussi
+
+3. EDUCATION:
+   - Montrer des exemples avant/apres des deux modes
+   - Expliquer clairement ce que chaque mode fait
+   - Gerer les attentes
+
+4. FEEDBACK LOOP:
+   - Si Creative echoue souvent -> ajuster les strength
+   - Si Faithful semble "pas assez different" -> augmenter legérement
+   - Iterer sur les prompts et signatures blends
+
+
+================================================================================
+================================================================================
+           6. SUGGESTIONS DE FUSION / DUPLICATION ENTRE LES FLUX
+================================================================================
+================================================================================
+
+Apres analyse approfondie des deux flux, voici mes recommandations pour
+ameliorer le systeme en fusionnant ou dupliquant certains elements.
+
+================================================================================
+                    SUGGESTION 1: AVOID_SECTION POUR CREATIVE
+================================================================================
+
+ELEMENT A DUPLIQUER: AVOID_SECTION (negativePrompts) de Faithful -> Creative
+
+SITUATION ACTUELLE:
+- Faithful: Injecte explicitement les negativePrompts via AVOID_SECTION
+  (orb, halo, glow around body, cartoon, etc.)
+- Creative: N'a pas cette section explicite, les negatives sont dans
+  CONVERGENCE_NEGATIVES mais moins visibles dans le prompt
+
+PROPOSITION:
+Ajouter dans buildCreativeEngine() une section AVOID_SECTION identique
+a celle de buildFaithfulPrompt()
+
+AVANTAGES:
++ Reduit les hallucinations en mode Creative (orbs, halos)
++ Coherence entre les deux modes sur la securite anti-artefacts
++ Le mode Intense (strength 0.85) beneficierait enormement de cette protection
++ Moins de regenerations necessaires = meilleure UX
+
+INCONVENIENTS:
+- Augmente legerement la taille du prompt Creative
+- Peut limiter certaines creativites (effets de lumiere voulus?)
+- Duplication de code (maintenabilite)
+
+VERDICT: FORTEMENT RECOMMANDE
+Le mode Creative avec son strength eleve a plus besoin de cette protection
+que Faithful. L'orb/halo V3 qu'on a corrige recemment prouve ce besoin.
+
+--------------------------------------------------------------------------------
+
+================================================================================
+                    SUGGESTION 2: SIGNATURE BLENDS POUR CREATIVE
+================================================================================
+
+ELEMENT A DUPLIQUER: Systeme V1-V4 de Faithful -> Creative
+
+SITUATION ACTUELLE:
+- Faithful: 4 variantes avec des esthetiques distinctes (Golden Hour, Editorial,
+  Vibrant, Technical Polish) via getSignatureBlend()
+- Creative: 4 variantes mais sans differenciation esthetique, le meme Motor
+  est applique 4 fois avec juste les recettes Gemini differentes
+
+PROPOSITION:
+Combiner Motors + Signature Blends:
+- V1 Creative = Motor + Golden Hour philosophy
+- V2 Creative = Motor + Editorial Cool philosophy
+- V3 Creative = Motor + Vibrant Natural philosophy
+- V4 Creative = Motor + Technical Polish philosophy
+
+AVANTAGES:
++ Variete esthetique dans les resultats Creative (pas 4 images similaires)
++ L'utilisateur a plus de choix visuels
++ Reutilise le travail deja fait sur les blends
++ Differenciation plus claire entre les 4 variantes
+
+INCONVENIENTS:
+- Complexite accrue du code (Motor x Blend = 12 combinaisons)
+- Temps de generation potentiellement plus long
+- Risque de conflits entre directives Motor et directives Blend
+- Les variantes pourraient devenir trop differentes entre elles
+
+VERDICT: RECOMMANDE AVEC PRECAUTION
+Implementer d'abord pour le Motor Balanced uniquement, tester, puis etendre.
+Le Motor Intense pourrait mal reagir aux Blends subtils.
+
+--------------------------------------------------------------------------------
+
+================================================================================
+                 SUGGESTION 3: ZONE SYSTEM EXPLICITE POUR FAITHFUL
+================================================================================
+
+ELEMENT A DUPLIQUER: Zone System structure de Creative -> Faithful
+
+SITUATION ACTUELLE:
+- Creative: Zone System explicite (FACE_ZONE, HAIR_ZONE, BODY_ZONE, etc.)
+  avec regles claires par zone
+- Faithful: Verrous globaux (BIOMETRIC_LOCK, CLOTHING_LOCK) mais pas de
+  decomposition spatiale explicite
+
+PROPOSITION:
+Ajouter dans buildFaithfulPrompt() une section ZONE_SYSTEM:
+
+```
+ZONE SYSTEM (FAITHFUL MODE - ENHANCEMENT ONLY):
+FACE_ZONE: Quality enhancement, NO geometry change
+HAIR_ZONE: Texture/shine improvement, NO style change
+CLOTHING_ZONE: Fabric rendering improvement, NO design change
+BACKGROUND_ZONE: Quality improvement, NO replacement
+```
+
+AVANTAGES:
++ Structure plus claire pour le modele AI
++ Meilleure granularite des instructions
++ Coherence architecturale avec Creative
++ Debug plus facile (quelle zone a foire?)
+
+INCONVENIENTS:
+- Augmente la taille du prompt Faithful
+- Redondance avec les LOCKs existants
+- Risque de confusion si LOCK dit une chose et ZONE autre chose
+
+VERDICT: OPTIONNEL
+Les LOCKs actuels fonctionnent bien. Utile seulement si on observe des
+problemes de comprehension du modele sur les zones specifiques.
+
+--------------------------------------------------------------------------------
+
+================================================================================
+               SUGGESTION 4: DERIVATIVE-AWARE FAITHFUL (HYBRID LITE)
+================================================================================
+
+ELEMENT A FUSIONNER: Influence Derivative de Creative -> Faithful (limitee)
+
+SITUATION ACTUELLE:
+- Creative: Le derivative (LinkedIn, Dating, etc.) influence fortement
+  les transformations (vetements, fond, pose, couleurs)
+- Faithful: Le derivative n'a presque aucun impact (peut-etre color temp)
+
+PROPOSITION:
+Creer un "Faithful+" ou "Derivative-Aware Faithful" qui:
+- Garde tous les LOCKs de Faithful (vetements, pose, fond identiques)
+- Mais ajuste l'eclairage et les couleurs selon le derivative
+- Exemple: Faithful + LinkedIn = memes vetements, mais eclairage plus pro
+
+Concretement:
+- LinkedIn: Eclairage studio 3-points simule, tons neutres professionnels
+- Dating: Golden hour warmth, tons chaleureux
+- Instagram: Contraste pop, saturation tendance
+
+AVANTAGES:
++ Offre une option intermediaire pour les utilisateurs hesitants
++ L'utilisateur garde sa photo mais optimisee pour le contexte
++ Moins risque que Creative, plus impactant que Faithful pur
++ Nouveau produit a marketer (3 modes au lieu de 2)
+
+INCONVENIENTS:
+- Complexite de gestion (3 modes au lieu de 2)
+- Peut cannibaliser Creative si trop bien
+- Code supplementaire a maintenir
+- Confusion utilisateur potentielle ("c'est quoi la difference?")
+
+VERDICT: INTERESSANT A EXPLORER
+Pourrait etre une killer feature pour les utilisateurs qui veulent
+"ma photo, mais pour LinkedIn" sans changer de vetements.
+
+--------------------------------------------------------------------------------
+
+================================================================================
+                   SUGGESTION 5: BIOMETRIC_LOCK ELEVE POUR CREATIVE
+================================================================================
+
+ELEMENT A DUPLIQUER: Niveau de protection BIOMETRIC_LOCK de Faithful -> Creative
+
+SITUATION ACTUELLE:
+- Faithful: BIOMETRIC_LOCK est une section majeure, tres visible dans le prompt
+- Creative: Face geometry lock existe mais enfoui dans les Motor directives
+
+PROPOSITION:
+Promouvoir le Face Geometry Lock de Creative au meme niveau que Faithful:
+- Section separee, formatee identiquement
+- Avant les Motor directives (priorite visuelle)
+- Memes termes exacts (IPD, canthal tilt, etc.)
+
+AVANTAGES:
++ Protection identitaire renforcee en mode Creative
++ Rassure l'utilisateur que son visage ne changera pas
++ Reduit les plaintes "ca ne me ressemble plus"
++ Coherence entre les modes
+
+INCONVENIENTS:
+- Augmente la taille du prompt
+- Pourrait limiter certaines corrections souhaitees (expression optimize)
+- Le Motor Intense pourrait etre trop contraint
+
+VERDICT: FORTEMENT RECOMMANDE
+C'est la plainte #1 des utilisateurs IA: "ca ne me ressemble plus".
+Renforcer cette protection en Creative est essentiel.
+
+--------------------------------------------------------------------------------
+
+================================================================================
+            SUGGESTION 6: UNIFIED STRENGTH SCALE (ECHELLE UNIFIEE)
+================================================================================
+
+ELEMENT A FUSIONNER: Les echelles de strength des deux modes
+
+SITUATION ACTUELLE:
+- Faithful: 0.38 (subtle) -> 0.48 (balanced) -> 0.58 (intense)
+- Creative: 0.55 (subtle) -> 0.65 (balanced) -> 0.85 (intense)
+- Chevauchement: Faithful Intense (0.58) ~ Creative Subtle (0.55)
+
+PROPOSITION:
+Creer une echelle de strength unifiee et continue:
+
+```
+NIVEAU 1 (Faithful Subtle):   0.35-0.42  "Touch-Up"
+NIVEAU 2 (Faithful Balanced): 0.43-0.50  "Enhancement"
+NIVEAU 3 (Faithful Intense):  0.51-0.58  "Optimization"
+NIVEAU 4 (Creative Subtle):   0.55-0.62  "Glow Up"
+NIVEAU 5 (Creative Balanced): 0.63-0.72  "Transformation"
+NIVEAU 6 (Creative Intense):  0.73-0.85  "Reinvention"
+```
+
+Presenter a l'utilisateur comme un slider continu plutot que 2 modes x 3 intensites.
+
+AVANTAGES:
++ UX plus intuitive (un seul slider)
++ Transition fluide entre "peu de changement" et "beaucoup de changement"
++ L'utilisateur comprend mieux ce qu'il demande
++ Moins de choix binaires confus
+
+INCONVENIENTS:
+- Refonte majeure de l'UI et du backend
+- Perte de la distinction claire Faithful/Creative
+- Les LOCKs doivent etre progressifs (complexe)
+- Difficulte a expliquer "a partir de quel niveau le fond peut changer?"
+
+VERDICT: VISION LONG TERME
+Excellente idee pour une v9.0, mais trop de changements pour une iteration.
+A garder en roadmap.
+
+--------------------------------------------------------------------------------
+
+================================================================================
+          SUGGESTION 7: SMART-RESCUE AMELIORE POUR LES DEUX MODES
+================================================================================
+
+ELEMENT A AMELIORER: Smart-Rescue dans normalizeStrategies
+
+SITUATION ACTUELLE:
+- Si Gemini ne genere pas de coherentPrompt, Smart-Rescue cree un prompt
+  generique base sur technical_focus
+- Le prompt genere est fonctionnel mais perd l'intelligence visuelle
+
+PROPOSITION:
+Ameliorer Smart-Rescue pour qu'il utilise plus de contexte:
+1. Utiliser detected_skin_tone, lighting_conditions, detected_framing
+2. Integrer le derivative dans le prompt genere
+3. Differencier le rescue Faithful vs Creative
+
+Exemple de rescue enrichi:
+```
+// Au lieu de:
+"Optimize lighting and texture enhancement"
+
+// Generer:
+"Subject has medium skin tone under well-lit conditions in medium shot.
+Apply soft shadow optimization for professional appearance.
+Preserve natural skin texture and melanin distribution."
+```
+
+AVANTAGES:
++ Fallback de meilleure qualite
++ Utilise les donnees deja extraites par Gemini (meme si coherentPrompt manque)
++ Resultats plus coherents meme en cas d'echec Gemini
+
+INCONVENIENTS:
+- Code plus complexe dans Smart-Rescue
+- Dependance aux champs optionnels de Gemini
+- Temps de traitement legerement augmente
+
+VERDICT: RECOMMANDE
+Amelioration incrementale qui beneficie aux deux modes.
+
+--------------------------------------------------------------------------------
+
+================================================================================
+                  SUGGESTION 8: MODE HYBRIDE "CONTEXTUAL FAITHFUL"
+================================================================================
+
+NOUVEAU MODE PROPOSE: Fusion Faithful + Derivative
+
+CONCEPT:
+Un 3eme mode qui combine:
+- Les LOCKs stricts de Faithful (vetements, pose, fond identiques)
+- L'intelligence contextuelle de Creative (derivative-aware)
+- Les Signature Blends de Faithful (V1-V4)
+
+Concretement:
+- L'utilisateur choisit "LinkedIn" comme contexte
+- Le systeme garde sa photo EXACTE mais:
+  - Ajuste l'eclairage pour un look plus pro
+  - Booste legerement les couleurs pour l'impact
+  - Applique les 4 Blends (V1-V4) avec twist pro
+
+COMPARAISON:
+
+| Aspect          | Faithful    | Contextual Faithful | Creative       |
+|-----------------|-------------|---------------------|----------------|
+| Vetements       | LOCK        | LOCK                | Transform      |
+| Fond            | LOCK        | LOCK                | Replace        |
+| Pose            | LOCK        | LOCK                | Correct        |
+| Eclairage       | Enhance     | Context-Aware       | Transform      |
+| Couleurs        | Blend-based | Context + Blend     | Derivative-led |
+| Strength        | 0.38-0.58   | 0.45-0.60           | 0.55-0.85      |
+
+AVANTAGES:
++ Comble le gap entre Faithful et Creative
++ Ideal pour "ma photo mais pour LinkedIn" sans changements majeurs
++ Moins risque que Creative
++ Nouvelle proposition de valeur unique
+
+INCONVENIENTS:
+- 3eme mode = complexite UX (trop de choix?)
+- Maintenance de 3 flows au lieu de 2
+- Pourrait etre trop similaire a Faithful pour justifier un mode separe
+- Risque de confusion utilisateur
+
+VERDICT: A TESTER EN A/B
+Implementer comme variante de Faithful, pas comme mode separe.
+Ex: Faithful avec toggle "Optimize for context".
+
+--------------------------------------------------------------------------------
+
+================================================================================
+                         MATRICE DE PRIORITE DES SUGGESTIONS
+================================================================================
+
+| # | Suggestion                      | Impact | Effort | Priorite |
+|---|--------------------------------|--------|--------|----------|
+| 1 | AVOID_SECTION pour Creative    | HAUT   | FAIBLE | P1       |
+| 5 | BIOMETRIC_LOCK eleve Creative  | HAUT   | FAIBLE | P1       |
+| 7 | Smart-Rescue ameliore          | MOYEN  | MOYEN  | P2       |
+| 2 | Signature Blends pour Creative | MOYEN  | ELEVE  | P2       |
+| 4 | Derivative-Aware Faithful      | HAUT   | MOYEN  | P2       |
+| 3 | Zone System pour Faithful      | FAIBLE | FAIBLE | P3       |
+| 8 | Mode Contextual Faithful       | MOYEN  | ELEVE  | P3       |
+| 6 | Unified Strength Scale         | HAUT   | ELEVE  | P4 (v9)  |
+
+RECOMMANDATION IMMEDIATE (Sprint actuel):
+- Implementer #1 (AVOID_SECTION pour Creative)
+- Implementer #5 (BIOMETRIC_LOCK eleve pour Creative)
+
+RECOMMANDATION COURT TERME (Prochain sprint):
+- Implementer #7 (Smart-Rescue ameliore)
+- Explorer #4 (Derivative-Aware Faithful)
+
+RECOMMANDATION MOYEN TERME (Roadmap):
+- Implementer #2 (Signature Blends pour Creative)
+- Valider #8 en A/B test
+
+VISION LONG TERME (v9.0):
+- Refonte avec #6 (Unified Strength Scale)
+
+
+================================================================================
+================================================================================
+        7. REFERENCE TECHNIQUE STABLE - ARCHITECTURE v8.0.13
+================================================================================
+================================================================================
+
+Cette section documente l'architecture TELLE QU'ELLE EST, pour reference stable.
+NE PAS MODIFIER sans raison majeure. Chaque element a ete itere et stabilise.
+
+================================================================================
+                    A. GOLDEN MASTER PROMPT (Le Cerveau)
+================================================================================
+
+FICHIER: supabase/functions/_shared/goldenMasterPrompt.ts
+VERSION: v2.8.0 SEMANTIC PURITY
+
+ROLE: Instruit Gemini sur COMMENT analyser les images et generer des recettes.
+      C'est le "systemInstruction" envoye a Gemini.
+
+LES 5 UNIVERSAL LAWS:
+---------------------
+
+LAW 1: THE LAW OF SPACE (Zoom Guard - Distance Physics)
+   -> Adapte le vocabulaire au cadrage detecte
+   -> CLOSEUP: pores, texture peau, subsurface scattering
+   -> FULL_BODY: resolution optique, pas de detail micro
+   -> Inclut: BIOMETRIC BODY EXTENSION RULE (v2.6.0)
+
+LAW 2: THE LAW OF MATTER (Organic Physics)
+   -> INTERDIT: buzzwords marketing ("ameliorer", "optimiser")
+   -> REQUIS: vocabulaire physique ("5500K color temp", "f/2.8 DOF")
+   -> "Comme un directeur photo, pas un commercial"
+
+LAW 3: THE LAW OF INTENSITY (Decision Matrix)
+   -> SUBTLE: 2 parametres max (focused refinement)
+   -> BALANCED: 3 parametres (harmonious)
+   -> INTENSE: 4-5 parametres (comprehensive)
+
+LAW 4: THE LAW OF GROUP (Multi-Subject Protection)
+   -> Preserve l'identite de CHAQUE personne dans un groupe
+   -> Pas de "melting" entre les sujets
+
+LAW 5: THE LAW OF TRUTH (coherentPrompt = THE instruction)
+   -> Le coherentPrompt EST l'instruction finale au generateur
+   -> Doit contenir: observations specifiques + corrections + preservations
+   -> Format VIVID + DIRECTIVE (pas une liste de mots-cles)
+
+================================================================================
+                    B. UNIVERSAL MATRIX (Le Calculateur)
+================================================================================
+
+FICHIER: supabase/functions/_shared/universalMatrix.ts
+VERSION: v6.6.0 (Faithful) / v7.2.0 (Creative)
+
+ROLE: Calcule les parametres (strength, locks, permissions) selon le mode.
+
+MATRICE FAITHFUL:
+-----------------
+| Intensity | Strength | Geometry | Staging | BG Replace |
+|-----------|----------|----------|---------|------------|
+| subtle    | 0.38     | NO       | NO      | NO         |
+| balanced  | 0.48     | NO       | NO      | NO         |
+| intense   | 0.58     | NO       | NO      | ONLY if    |
+|           |          |          |         | focus=BG   |
+
+LOCKS FAITHFUL (TOUJOURS ACTIFS):
+- CLOTHING_LOCK: couleur, luminance, texture, style = EXACT
+- GEOMETRY: jamais de correction de pose/forme
+- BIOMETRIC_ANCHORS: os, yeux, IPD, canthal tilt = EXACT
+- LIGHT DIRECTION: amplifier seulement, jamais changer
+
+MATRICE CREATIVE:
+-----------------
+| Intensity | Strength | Geometry | Staging    | BG Replace |
+|-----------|----------|----------|------------|------------|
+| subtle    | 0.45     | NO       | 1 item max | YES        |
+| balanced  | 0.65     | NO       | 2 items    | YES        |
+| intense   | 0.85     | YES      | 5 items    | YES        |
+
+PERMISSIONS CREATIVE:
+- SUBTLE: "Soft Glam" - glow autorise, mais NO hallucinations (v7.2.0)
+- BALANCED: "Expert Polish" - upgrade vetements (meme couleur), posture OK
+- INTENSE: "Metamorphosis" - transformation complete, pose/vetements/staging
+
+MODULES SPECIAUX:
+- FAITHFUL_LIGHT_WRAP: Active si Faithful + BG Focus + Intense
+- ANTI_MOIRE_GUARD: Protege les tissus a motifs (herringbone, pinstripe)
+- STEAM_ENGINE_FOOD: Ajoute vapeur appetissante sur plats chauds
+- BIOMETRIC_ANCHORS: Protection identitaire (os + pigmentation)
+
+DYNAMIC STRENGTH MODULATOR:
+- technicalQuality < 40: LOW -> strength boost + FORCE LOCKS
+- technicalQuality 40-75: STANDARD -> base strength
+- technicalQuality > 75: HIGH -> strength reduction (preserve pro grain)
+
+================================================================================
+                    C. SIGNATURE BLENDS V1-V4 (Esthetiques Faithful)
+================================================================================
+
+FICHIER: supabase/functions/_shared/promptGenerator.ts (getSignatureBlend)
+VERSION: v6.7.0 Zone System Compact
+
+ROLE: 4 philosophies visuelles distinctes pour le mode Faithful.
+      Chaque variante a son propre "look" mais TOUS preservent la fidelite.
+
+V1: GOLDEN PRESENCE (buildPuristBlend)
+----------------------------------
+SPLIT TONING: Warm Shadows + Cream Highlights
+PHYSICS: Softbox fall-off simulation, ambient bounce
+
+- Shadows: WARM (+10R, +5G, -3B) * intensity
+- Highlights: CREAM (+5R, +2G, -2B) * intensity
+- Midtones/Skin: NO shift
+- BG TINT: 20% background color → ALL shadows
+
+RESULT: Chaleur naturelle, golden hour feel, lumiere douce
+NEGATIVES: cold tones, blue cast, grey shadows, floating head
+
+V2: EDITORIAL DEPTH (buildSculptorBlend)
+------------------------------------
+SPLIT TONING: Teal Shadows + Crushed Blacks
+PHYSICS: Hard light source, defined edges, directional sync
+
+- Shadows: TEAL (-10R, +5G, +15B) * intensity
+- Blacks: CRUSHED +5% * intensity
+- Skin: WARM (NO grey skin)
+- DIRECTIONAL SYNC: Key light vector = BG light vector
+
+RESULT: Contraste editorial, tons froids, look magazine
+NEGATIVES: warm tones, orange cast, soft focus, grey skin
+
+V3: OPTICAL CLARITY (buildEditorialBlend)
+-------------------------------------
+ACTION: Micro-Contrast + Vibrance (ANTI-GLOW)
+PHYSICS: f/8 optical sharpness, atmospheric falloff
+
+- Micro-contrast: +12% * intensity
+- Vibrance: +15% * intensity
+- Clarity: +10% * intensity
+- FULL-BODY: Subject EV ±0.5 of background
+- ATMOSPHERIC FALLOFF: Edge sharpness = f(distance)
+
+RESULT: Nettete optique, couleurs vives, precision
+NEGATIVES: glow, halo, rim light, dreamy, orb, light orb (CRITICAL)
+
+V4: TECHNICAL REFERENCE (buildCorrectorBlend)
+-----------------------------------------
+ACTION: D65 Neutral Calibration - ZERO artistic bias
+PHYSICS: Color science precision, LIGHT_PHYSICS_LOCK
+
+🔒 V4 = PURISTE MODE (IMMUTABLE):
+- ZERO light direction changes
+- ZERO shadow manipulation
+- ZERO rim light addition
+- ZERO light wrap effects
+- ZERO semantic relighting
+
+ALLOWED:
+- Exposure correction (histogram)
+- Denoise (sensor noise)
+- Sharpness (optical clarity)
+- White Balance (D65 neutral)
+
+RESULT: Correction technique pure, aucun biais artistique
+NEGATIVES: color grading, semantic relighting, light wrap, rim light
+
+================================================================================
+                    D. CREATIVE MOTORS (Moteurs Creative)
+================================================================================
+
+FICHIER: supabase/functions/_shared/promptGenerator.ts (buildCreativeEngine)
+VERSION: v7.11.0 Routing Exclusif
+
+ROLE: 3 niveaux de transformation creative avec permissions progressives.
+      ROUTING EXCLUSIF: Un seul moteur actif a la fois (pas de melange).
+
+MOTOR 1: THE GLOW UP (buildCreativeMotorSubtle)
+-------------------------------------------
+TARGET STRENGTH: 0.55
+PHILOSOPHY: "Better lit version of SAME moment"
+
+SKIN (Frequency Separation):
+- Smooth LOW-FREQUENCY (uneven tones, redness)
+- LOCK HIGH-FREQUENCY (pores, texture, character)
+- Result: Pro skin without plastic look
+
+LIGHT (Micro Dodge & Burn):
+- Subtle catch light in eyes
+- Gentle highlight boost on facial planes
+- Soft shadow fill (no flatten)
+
+LOCKS:
+- BACKGROUND_LOCK: Enhance quality only, NO replacement
+- OUTFIT_LOCK: Improve fabric, LOCK design
+- POSE_LOCK: Identical body position
+- EXPRESSION_LOCK: Same emotion, subtle refinement
+
+MOTOR 2: THE EDITORIAL (buildCreativeMotorBalanced)
+-----------------------------------------------
+TARGET STRENGTH: 0.65
+PHILOSOPHY: "Style upgrade with professional finish"
+
+STYLE (Texture Upscaling):
+- Fabric DENSITY: Basic cotton → Premium weave
+- Material QUALITY: Fast fashion → High-end feel
+- Color RICHNESS: Deeper, saturated fabric tones
+
+POSTURE (Structural):
+- SPINE: Straighten slump → confident stance
+- SHOULDERS: Relax tension, slight pullback
+- NECK: Gentle elongation
+- CHIN: Subtle forward tilt (reduce double chin)
+
+DEPTH (85mm Optical Blur):
+- Natural background BOKEH
+- Subject ISOLATION
+- Smooth edge falloff
+
+FACE GEOMETRY LOCK:
+- Cheekbone width: EXACT
+- Jawline shape: EXACT
+- Nose profile: EXACT
+- IPD: PIXEL-PERFECT
+- Canthal tilt: EXACT
+
+MOTOR 3: THE DIRECTOR (buildCreativeMotorIntense)
+---------------------------------------------
+TARGET STRENGTH: 0.85
+PHILOSOPHY: "Full creative transformation with physics integrity"
+
+SCENE INTEGRATION (Light Wrap):
+- Background light SPILLS onto subject edges
+- Match color temperature: Cold BG → Cool rim
+- Unified light direction (NO collage effect)
+
+EYE SAFETY (v7.5.3 ANTI-TERMINATOR):
+- Standard soft WHITE catchlights ONLY
+- 10 or 2 o'clock position
+- NO complex reflections, NO colored catchlights
+- Keep original eye color 100% intact
+
+FULL UNLOCK:
+- Clothing transform (derivative-based)
+- Background replacement
+- Pose correction (power poses)
+- Staging (max 5 items: 4 accessories + 1 object)
+- Geometry correction (posture, positioning)
+
+ONLY LOCK:
+- Facial IDENTITY (bone structure)
+- Skin tone (melanin)
+- Gender respect (no makeup on men)
+
+================================================================================
+                    E. BRAIN WAKE UP v8.0.13 (L'Activateur)
+================================================================================
+
+FICHIER: supabase/functions/_shared/aiClient.ts
+LOCATION: callGeminiVisionForAnalysis() -> userPrompt construction
+
+ROLE: Force Gemini a REFLECHIR avant de remplir le JSON.
+      Sans cela, Gemini genere des coherentPrompt generiques.
+
+STRUCTURE (2 etapes):
+
+STEP 1: DEEP VISUAL ANALYSIS (AVANT JSON)
+-----------------------------------------
+Forces Gemini a analyser:
+- LIGHTING: Type, direction, defauts specifiques
+- MOOD: Emotion actuelle, comment l'ameliorer
+- SUBJECT: Caracteristiques distinctives (a PRESERVER)
+- TECHNICAL FLAWS: Liste exhaustive des problemes
+
+STEP 2: WRITE VIVID coherentPrompt
+----------------------------------
+Instructions pour le coherentPrompt:
+- PAS une liste de mots-cles
+- DESCRIPTION DIRECTIVE (comme un realisateur)
+- Reference les observations de CETTE image
+- Inclut: ce qu'il faut CORRIGER + ce qu'il faut PRESERVER
+- 100-250 caracteres d'instructions precises
+
+EXEMPLE FOURNI A GEMINI:
+------------------------
+BAD: "Improve lighting, enhance colors, sharpen"
+
+GOOD: "Subject has warm natural lighting from window on right,
+creating slight harsh shadow under nose. Soften this shadow
+with simulated fill light from left at 45°. The skin shows
+healthy texture with visible pores on cheeks - preserve this
+authenticity. Correct slight warm cast to neutral 5500K while
+keeping golden hour warmth in highlights."
+
+================================================================================
+                    F. SMART-RESCUE (Le Filet de Securite)
+================================================================================
+
+FICHIER: supabase/functions/analyze-image/index.ts (normalizeStrategies)
+VERSION: v2.0
+
+ROLE: Genere un coherentPrompt de secours si Gemini n'en fournit pas.
+      Evite les echecs complets, mais perd l'intelligence visuelle.
+
+DECLENCHEMENT:
+- Si coherentPrompt manquant OU < 10 caracteres
+
+ACTION:
+- Genere un prompt physique base sur technical_focus
+- Utilise generatePhysicsPromptFromFocus()
+- Log: "[Smart-Rescue] coherentPrompt MISSING... Generating from technical_focus"
+
+LIMITE:
+- Le prompt genere est GENERIQUE (pas d'observations de l'image)
+- Mieux que rien, mais inferieur a un vrai coherentPrompt Gemini
+
+================================================================================
+                    G. CHAIN DE VALEUR COMPLETE
+================================================================================
+
+FLUX SIMPLIFIE (CE QUI SE PASSE REELLEMENT):
+--------------------------------------------
+
+1. [Upload.tsx] -> appelle analyze-image avec image + params
+
+2. [analyze-image/index.ts]:
+   a. buildGoldenMasterPrompt() -> systemInstruction (5 Laws)
+   b. callGeminiVisionForAnalysis() -> envoie:
+      - systemInstruction: Golden Master
+      - userPrompt: BRAIN WAKE UP + context
+      - image: base64
+   c. Gemini analyse et retourne JSON avec:
+      - scores (theme, technical, aesthetic, preservation)
+      - detected_* (skin_tone, framing, gender, etc.)
+      - technical_diagnosis
+      - recipes[4] avec coherentPrompt VIVID
+   d. normalizeStrategies() -> adapte le format
+   e. Si coherentPrompt manquant -> Smart-Rescue
+   f. Retourne strategies + analysisData au frontend
+
+3. [EnhancementFlow.tsx]:
+   a. Recoit strategies + analysisData
+   b. User clique "Ameliorer"
+   c. Appelle enhance-image avec precomputedStrategies
+
+4. [enhance-image/index.ts]:
+   POUR CHAQUE VARIANTE (V1-V4):
+
+   a. getModeIntensityConfig() -> strength, permissions
+   b. getSignatureBlend() -> V1/V2/V3/V4 philosophy (si Faithful)
+   c. buildFaithfulPrompt() ou buildCreativeEngine()
+      -> Assemble: coherentPrompt + context + LOCKs + blend/motor
+   d. callNanoBananaImageGeneration() -> genere l'image
+   e. applyLogoWatermark() si pas premium
+   f. scoreImageWithGemini() -> score le resultat
+   g. sendEvent('variant', {...}) -> SSE au frontend
+
+5. [VariantCarousel.tsx]:
+   a. Recoit SSE events en temps reel
+   b. Affiche images + strategy details
+   c. User choisit sa variante preferee
+
+================================================================================
+                    H. FICHIERS CLES (Quick Reference)
+================================================================================
+
+ANALYSE (Backend):
+- supabase/functions/analyze-image/index.ts (2000+ lignes)
+- supabase/functions/_shared/goldenMasterPrompt.ts (500+ lignes)
+- supabase/functions/_shared/aiClient.ts (700+ lignes)
+
+GENERATION (Backend):
+- supabase/functions/enhance-image/index.ts (500+ lignes)
+- supabase/functions/_shared/promptGenerator.ts (4000+ lignes)
+- supabase/functions/_shared/universalMatrix.ts (800+ lignes)
+
+FRONTEND:
+- src/pages/Upload.tsx (point d'entree analyse)
+- src/components/EnhancementFlow.tsx (flux generation)
+- src/components/VariantCarousel.tsx (affichage resultats)
+
+CONFIGURATION:
+- supabase/functions/_shared/derivativeColorPalettes.ts
+- supabase/functions/_shared/creativeZoneSystem.ts
+- supabase/functions/_shared/organicVocabulary.ts
+
+================================================================================
+              SECTION 8: SUGGESTIONS NOUVELLES (NON IMPLEMENTEES)
+================================================================================
+
+Ces suggestions sont des idees d'ameliorations qui ne sont actuellement dans
+AUCUN des deux flux. Elles pourraient enrichir le systeme tout en preservant
+la stabilite existante.
+
+--------------------------------------------------------------------------------
+                    A. APPRENTISSAGE ET PERSONNALISATION
+--------------------------------------------------------------------------------
+
+1. USER PREFERENCE LEARNING
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Tracker les choix de variantes des utilisateurs au fil du temps        │
+   │ pour personnaliser les futures recommandations.                        │
+   │                                                                         │
+   │ Implementation:                                                         │
+   │ - Table: user_preferences (user_id, chosen_variant, context, timestamp)│
+   │ - Apres 10+ choix: ajuster les poids des Signature Blends              │
+   │ - "Tu preferes souvent V1 (Golden Hour) → on la met en premier"        │
+   │                                                                         │
+   │ Complexite: ██████░░░░ (60%)                                            │
+   │ Impact UX:  ██████████ (100%)                                           │
+   │ Priorite:   HAUTE                                                       │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+2. SMART MODE DETECTION
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Suggerer automatiquement Faithful vs Creative selon le type d'image.   │
+   │                                                                         │
+   │ Logic:                                                                  │
+   │ - Photo pro/studio detectee → suggerer Faithful                         │
+   │ - Selfie casual detecte → suggerer Creative                             │
+   │ - Photo deja stylisee → suggerer Faithful (preservation)               │
+   │ - Photo technique (LinkedIn) → suggerer Creative Editorial             │
+   │                                                                         │
+   │ Integration: Gemini analyse + nouvelle key "recommended_mode"          │
+   │                                                                         │
+   │ Complexite: ████░░░░░░ (40%)                                            │
+   │ Impact UX:  ████████░░ (80%)                                            │
+   │ Priorite:   MOYENNE                                                     │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    B. COMPARAISON ET VISUALISATION
+--------------------------------------------------------------------------------
+
+3. BEFORE/AFTER SLIDER
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Composant slider pour comparer original vs enhanced side-by-side.      │
+   │                                                                         │
+   │ UI:                                                                     │
+   │ ┌──────────────────┬──────────────────┐                                 │
+   │ │   ORIGINAL       │   ENHANCED       │                                 │
+   │ │                  │                  │                                 │
+   │ │              ◄───┼───►              │ ← Slider draggable             │
+   │ │                  │                  │                                 │
+   │ └──────────────────┴──────────────────┘                                 │
+   │                                                                         │
+   │ Existe en librairies: react-compare-image, twenty-twenty               │
+   │                                                                         │
+   │ Complexite: ██░░░░░░░░ (20%)                                            │
+   │ Impact UX:  ████████████ (100%)                                         │
+   │ Priorite:   TRES HAUTE (quick win)                                     │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+4. ZOOM DETAIL PANEL
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Permettre de zoomer sur des zones specifiques pour voir les details.   │
+   │                                                                         │
+   │ Use case: L'utilisateur veut voir si la peau est naturelle en zoom    │
+   │                                                                         │
+   │ Implementation: Magnifier glass suivant le curseur                     │
+   │                                                                         │
+   │ Complexite: ███░░░░░░░ (30%)                                            │
+   │ Impact UX:  ██████░░░░ (60%)                                            │
+   │ Priorite:   BASSE                                                       │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    C. ENHANCEMENT AVANCE
+--------------------------------------------------------------------------------
+
+5. REGION-BASED ENHANCEMENT (Masking)
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Permettre d'appliquer l'enhancement uniquement a certaines regions.    │
+   │                                                                         │
+   │ Exemple:                                                                │
+   │ - "Ameliore seulement le visage"                                        │
+   │ - "Garde le fond original, ameliore le sujet"                          │
+   │ - "Applique V2 au visage, V4 au fond"                                  │
+   │                                                                         │
+   │ Technologie: SAM (Segment Anything) pour masques auto                  │
+   │                                                                         │
+   │ Complexite: █████████░ (90%)                                            │
+   │ Impact UX:  ████████░░ (80%)                                            │
+   │ Priorite:   FUTURE (v9+)                                                │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+6. REFERENCE IMAGE STYLE TRANSFER
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ L'utilisateur fournit une image de reference pour matcher le style.    │
+   │                                                                         │
+   │ Flux:                                                                   │
+   │ User upload: Photo A (a ameliorer) + Photo B (style reference)        │
+   │ Gemini analyse Photo B: "warmth 8, contrast 6, saturation 7..."       │
+   │ Apply ces parametres a Photo A                                         │
+   │                                                                         │
+   │ Use case: "Je veux que ma photo ressemble a celle-ci"                  │
+   │                                                                         │
+   │ Complexite: ███████░░░ (70%)                                            │
+   │ Impact UX:  █████████░ (90%)                                            │
+   │ Priorite:   MOYENNE-HAUTE                                               │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+7. INTENSITY MICRO-AJUSTEMENT
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Apres generation, permettre un slider pour ajuster l'intensite.        │
+   │                                                                         │
+   │ UI Post-Generation:                                                     │
+   │ ┌───────────────────────────────────────────────────────────────┐      │
+   │ │  Intensite: ○─────●─────────────○  [Original] [Mix] [Full]   │      │
+   │ └───────────────────────────────────────────────────────────────┘      │
+   │                                                                         │
+   │ Backend: Blend entre original et enhanced via alpha compositing        │
+   │                                                                         │
+   │ Complexite: ████░░░░░░ (40%)                                            │
+   │ Impact UX:  ████████░░ (80%)                                            │
+   │ Priorite:   HAUTE                                                       │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    D. BATCH ET WORKFLOW
+--------------------------------------------------------------------------------
+
+8. BATCH PROCESSING
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Ameliorer plusieurs images avec un style coherent.                     │
+   │                                                                         │
+   │ Use case: "J'ai 20 photos de mon event, meme style pour toutes"       │
+   │                                                                         │
+   │ Implementation:                                                         │
+   │ - Upload multiple images                                                │
+   │ - Analyser la premiere → choisir variante                              │
+   │ - Appliquer meme recipe aux suivantes                                   │
+   │ - Queue system avec progress bar                                        │
+   │                                                                         │
+   │ Complexite: ███████░░░ (70%)                                            │
+   │ Impact UX:  █████████░ (90%) pour users pro                            │
+   │ Priorite:   MOYENNE (feature premium)                                   │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+9. ENHANCEMENT PRESETS (Save/Load)
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Sauvegarder ses combinaisons preferees pour reutilisation.             │
+   │                                                                         │
+   │ Exemple:                                                                │
+   │ - User cree "Mon Style LinkedIn": Creative + Editorial + intensity 4   │
+   │ - Sauvegarde comme preset                                               │
+   │ - Prochaine photo: applique preset en 1 clic                           │
+   │                                                                         │
+   │ Table: user_presets (id, user_id, name, mode, intensity, derivative)   │
+   │                                                                         │
+   │ Complexite: ████░░░░░░ (40%)                                            │
+   │ Impact UX:  ███████░░░ (70%)                                            │
+   │ Priorite:   MOYENNE                                                     │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    E. ANALYTICS ET FEEDBACK
+--------------------------------------------------------------------------------
+
+10. QUALITY METRICS DASHBOARD (Admin)
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Dashboard pour monitorer la qualite du systeme.                        │
+    │                                                                         │
+    │ Metriques:                                                              │
+    │ - Score moyen Gemini par variante (V1 > V2 > V3 > V4?)                │
+    │ - Taux de choix par variante (quelle V est la plus choisie?)          │
+    │ - Temps de generation moyen                                            │
+    │ - Taux d'erreur par etape                                              │
+    │ - Distribution mode Faithful vs Creative                               │
+    │                                                                         │
+    │ Implementation: Supabase + Recharts                                    │
+    │                                                                         │
+    │ Complexite: █████░░░░░ (50%)                                            │
+    │ Impact Business: ██████████ (100%)                                     │
+    │ Priorite:   HAUTE                                                       │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+11. FEEDBACK LOOP TO GEMINI
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Utiliser les choix utilisateurs pour affiner les recipes Gemini.      │
+    │                                                                         │
+    │ Concept:                                                                │
+    │ - Si V1 est choisie 80% du temps pour les portraits                   │
+    │ - → Ajuster le Golden Master pour favoriser V1 pour portraits         │
+    │ - Few-shot learning avec exemples de recipes gagnantes                │
+    │                                                                         │
+    │ Attention: Necessite du volume (1000+ choix) pour etre significatif   │
+    │                                                                         │
+    │ Complexite: ████████░░ (80%)                                            │
+    │ Impact Long-terme: ██████████ (100%)                                   │
+    │ Priorite:   FUTURE (v10+)                                              │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    F. PERFORMANCE ET OPTIMISATION
+--------------------------------------------------------------------------------
+
+12. SMART CACHING
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Cache intelligent pour images similaires ou re-uploads.               │
+    │                                                                         │
+    │ Implementation:                                                         │
+    │ - Hash perceptuel de l'image (pHash)                                   │
+    │ - Si image similaire deja analysee → reutiliser l'analyse             │
+    │ - Cache TTL: 24h                                                        │
+    │                                                                         │
+    │ Benefice: Economie tokens Gemini + temps de reponse                   │
+    │                                                                         │
+    │ Complexite: █████░░░░░ (50%)                                            │
+    │ Impact Perf: ████████░░ (80%)                                          │
+    │ Priorite:   MOYENNE                                                     │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+13. PROGRESSIVE GENERATION
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Generer d'abord un preview basse resolution, puis HD si user valide.  │
+    │                                                                         │
+    │ Flux:                                                                   │
+    │ 1. Generation rapide 512px → affichage instantane                      │
+    │ 2. User valide son choix                                               │
+    │ 3. Generation HD 1024px+ de la variante choisie                       │
+    │                                                                         │
+    │ Benefice: UX rapide + economies (genere HD que pour le choix final)   │
+    │                                                                         │
+    │ Complexite: █████░░░░░ (50%)                                            │
+    │ Impact UX:  █████████░ (90%)                                           │
+    │ Priorite:   HAUTE                                                       │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    G. SOCIAL ET PARTAGE
+--------------------------------------------------------------------------------
+
+14. SHARE TRANSFORMATION
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Permettre de partager le before/after sur les reseaux sociaux.        │
+    │                                                                         │
+    │ Format:                                                                 │
+    │ - GIF anime avant/apres                                                 │
+    │ - Image split 50/50                                                    │
+    │ - Story format (9:16) avec branding                                    │
+    │                                                                         │
+    │ Viral potential: Users partagent = marketing gratuit                   │
+    │                                                                         │
+    │ Complexite: ████░░░░░░ (40%)                                            │
+    │ Impact Marketing: ██████████ (100%)                                    │
+    │ Priorite:   HAUTE (growth hack)                                        │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+15. COMMUNITY RECIPES (Future)
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Les users partagent leurs recipes favorites, les autres peuvent voter. │
+    │                                                                         │
+    │ Concept:                                                                │
+    │ - "Golden Hour LinkedIn" par @user123 - 4.8★ (234 votes)              │
+    │ - "Soft Editorial Portrait" par @photopro - 4.6★ (189 votes)          │
+    │                                                                         │
+    │ Implementation: Marketplace de presets                                 │
+    │                                                                         │
+    │ Complexite: █████████░ (90%)                                            │
+    │ Impact Community: ██████████ (100%)                                    │
+    │ Priorite:   FUTURE (v10+)                                              │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    H. ACCESSIBILITE ET UX
+--------------------------------------------------------------------------------
+
+16. VOICE COMMANDS
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Commandes vocales pour l'enhancement.                                  │
+    │                                                                         │
+    │ Exemples:                                                               │
+    │ - "Rends cette photo plus chaleureuse"                                 │
+    │ - "Ameliore la luminosite"                                             │
+    │ - "Style professionnel LinkedIn"                                       │
+    │                                                                         │
+    │ Integration: Web Speech API → mapping vers mode/derivative             │
+    │                                                                         │
+    │ Complexite: ██████░░░░ (60%)                                            │
+    │ Impact UX:  ██████░░░░ (60%)                                            │
+    │ Priorite:   BASSE (nice-to-have)                                       │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+17. EXPLANATION MODE
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Expliquer a l'utilisateur POURQUOI chaque variante est differente.    │
+    │                                                                         │
+    │ UI:                                                                     │
+    │ V1 - Golden Hour                                                        │
+    │ "Cette variante ajoute de la chaleur pour simuler la lumiere du       │
+    │  coucher de soleil. Ideale pour un look naturel et accueillant."      │
+    │                                                                         │
+    │ Source: Utiliser la philosophy du Signature Blend                      │
+    │                                                                         │
+    │ Complexite: ██░░░░░░░░ (20%)                                            │
+    │ Impact Education: ████████░░ (80%)                                     │
+    │ Priorite:   MOYENNE (deja partiellement en place)                      │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+              SECTION 9: MATRICE DE PRIORITE DES NOUVELLES FEATURES
+================================================================================
+
+                        IMPACT ELEVE
+                            │
+     ┌──────────────────────┼──────────────────────┐
+     │                      │                      │
+     │  3. Before/After     │  1. User Learning    │
+     │     Slider           │  10. Dashboard       │
+     │  14. Share           │  13. Progressive Gen │
+     │                      │  7. Intensity Slider │
+     │                      │                      │
+     │  QUICK WINS          │  HIGH VALUE          │
+     │  (Faire maintenant)  │  (Planifier)         │
+     │                      │                      │
+────────────────────────────┼──────────────────────────── EFFORT
+     │                      │
+     │  2. Smart Mode       │  6. Style Transfer   │
+     │  9. Presets          │  8. Batch Process    │
+     │  17. Explanation     │  12. Smart Cache     │
+     │                      │                      │
+     │  LOW EFFORT          │  STRATEGIC           │
+     │  (Si temps dispo)    │  (Roadmap future)    │
+     │                      │                      │
+     └──────────────────────┼──────────────────────┘
+                            │
+                        IMPACT FAIBLE
+
+================================================================================
+                    ROADMAP SUGGEREE (par phase)
+================================================================================
+
+PHASE 1 - QUICK WINS (1-2 semaines de dev)
+├── 3. Before/After Slider (librairie existante)
+├── 17. Explanation Mode (data deja presente)
+└── 7. Intensity Micro-ajustement (alpha blending simple)
+
+PHASE 2 - HIGH VALUE (3-4 semaines de dev)
+├── 1. User Preference Learning
+├── 10. Quality Metrics Dashboard
+├── 13. Progressive Generation
+└── 14. Share Transformation
+
+PHASE 3 - STRATEGIC (6-8 semaines de dev)
+├── 2. Smart Mode Detection
+├── 6. Reference Image Style Transfer
+├── 8. Batch Processing
+└── 12. Smart Caching
+
+PHASE 4 - FUTURE (v10+)
+├── 5. Region-Based Enhancement
+├── 11. Feedback Loop to Gemini
+├── 15. Community Recipes
+└── 16. Voice Commands
+
+================================================================================
+         SECTION 10: SUGGESTIONS DE SIMPLIFICATION (CHOSES A ENLEVER)
+================================================================================
+
+Ces suggestions visent a SIMPLIFIER le systeme en enlevant des elements qui
+pourraient etre redondants, sur-complexes, ou contre-productifs.
+
+ATTENTION: Chaque suppression doit etre testee en A/B avant deploiement.
+
+--------------------------------------------------------------------------------
+                    A. SIMPLIFICATIONS HAUTE CONFIANCE
+--------------------------------------------------------------------------------
+
+1. REDUIRE A 3 VARIANTES AU LIEU DE 4
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Probleme: 4 variantes = paralysie de choix pour l'utilisateur          │
+   │                                                                         │
+   │ Proposition:                                                            │
+   │ - Garder V1 (Golden Hour) - le favori naturel                          │
+   │ - Garder V2 (Editorial) - le plus polyvalent                           │
+   │ - Garder V3 (Vibrant) - le plus impactant                              │
+   │ - SUPPRIMER V4 (Technical Polish) - trop subtil, souvent ignore        │
+   │                                                                         │
+   │ OU: Garder 4 mais en montrer 3, avec "Voir plus" pour la 4eme          │
+   │                                                                         │
+   │ Benefice: -25% temps de generation, UX plus claire                     │
+   │ Risque: Certains users preferent V4                                    │
+   │ Test: A/B sur conversion rate (3 vs 4 variantes)                       │
+   │                                                                         │
+   │ Confiance: ████████░░ (80%)                                             │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+2. SUPPRIMER LE SCORING POST-GENERATION
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Probleme: scoreImageWithGemini() appele pour chaque variante           │
+   │           = 4 appels Gemini supplementaires = cout + latence           │
+   │                                                                         │
+   │ Question: Ce score est-il vraiment utilise cote frontend?              │
+   │                                                                         │
+   │ Si NON utilise → SUPPRIMER completement                                │
+   │ Si utilise pour tri → Trier par score initial de la recipe Gemini     │
+   │                                                                         │
+   │ Benefice: -4 appels API par enhancement = economie significative       │
+   │ Risque: Perte de metrique qualite (mais peut-etre inutile?)           │
+   │                                                                         │
+   │ Confiance: ██████░░░░ (60%) - verifier usage frontend d'abord         │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+3. SIMPLIFIER L'UNIVERSAL MATRIX
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Probleme: La matrice est tres complexe avec beaucoup de coefficients   │
+   │           Difficile a maintenir et debugger                            │
+   │                                                                         │
+   │ Etat actuel:                                                            │
+   │ - Calculs multiples: strength, baseStructureStrength, etc.             │
+   │ - Permissions granulaires par mode/intensity/variant                   │
+   │ - Locks avec niveaux varies                                            │
+   │                                                                         │
+   │ Proposition: Simplifier en 3 profils pre-calcules:                     │
+   │ - LIGHT: strength 0.3, locks strict                                    │
+   │ - MEDIUM: strength 0.5, locks medium                                   │
+   │ - STRONG: strength 0.7, locks permissif                                │
+   │                                                                         │
+   │ Benefice: Code plus simple, moins de bugs edge-case                    │
+   │ Risque: Perte de granularite (mais est-elle vraiment percue?)         │
+   │                                                                         │
+   │ Confiance: █████░░░░░ (50%) - teste les cas extremes d'abord          │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    B. SIMPLIFICATIONS MOYENNE CONFIANCE
+--------------------------------------------------------------------------------
+
+4. SUPPRIMER LES DERIVATIVES SOUS-UTILISES
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Probleme: Beaucoup de derivatives dans derivativeColorPalettes.ts      │
+   │           Certains sont peut-etre jamais ou rarement selectionnes      │
+   │                                                                         │
+   │ Action: Ajouter analytics sur usage des derivatives pendant 1 mois     │
+   │         Supprimer ceux avec < 5% d'usage                               │
+   │                                                                         │
+   │ Benefice: Code plus simple, moins de choix confus pour l'UI           │
+   │ Risque: Supprimer un derivative niche mais apprecie                    │
+   │                                                                         │
+   │ Confiance: ██████░░░░ (60%) - necessite data d'usage                  │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+5. FUSIONNER LES CREATIVE MOTORS
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Probleme: 3 motors (Glow Up, Editorial, Director) avec overlap         │
+   │           La distinction n'est pas toujours claire pour l'utilisateur  │
+   │                                                                         │
+   │ Proposition: Fusionner en 2 motors:                                     │
+   │ - "Natural Glow" (fusion Glow Up + partie Editorial)                   │
+   │ - "Bold Creative" (fusion Director + partie Editorial)                 │
+   │                                                                         │
+   │ Benefice: Choix plus simple, differentiation plus claire               │
+   │ Risque: Perte de nuance (Editorial seul disparait)                    │
+   │                                                                         │
+   │ Confiance: ████░░░░░░ (40%) - risque de regression                    │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+6. SUPPRIMER LE SMART-RESCUE SI BRAIN WAKE UP FONCTIONNE
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Probleme: Smart-Rescue est un fallback qui cree un coherentPrompt      │
+   │           generique si Gemini n'en fournit pas                         │
+   │                                                                         │
+   │ Avec Brain Wake Up: Gemini devrait TOUJOURS fournir coherentPrompt     │
+   │                                                                         │
+   │ Action: Logger les cas ou Smart-Rescue est declenche                   │
+   │         Si < 1% des cas apres 1000 enhancements → supprimer            │
+   │                                                                         │
+   │ Benefice: Moins de code, moins de branches logiques                    │
+   │ Risque: Si Gemini fail occasionnellement, pas de fallback              │
+   │                                                                         │
+   │ Confiance: ███░░░░░░░ (30%) - garder comme safety net pour l'instant  │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    C. SIMPLIFICATIONS A INVESTIGUER
+--------------------------------------------------------------------------------
+
+7. REDUIRE LA TAILLE DU GOLDEN MASTER PROMPT
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Question: Le Golden Master fait 500+ lignes. Est-ce necessaire?        │
+   │                                                                         │
+   │ Observation: Les 5 Universal Laws sont le coeur                        │
+   │              Beaucoup de texte explicatif autour                       │
+   │                                                                         │
+   │ Proposition: Tester une version "condensee" de 200 lignes              │
+   │              Comparer la qualite des recipes                           │
+   │                                                                         │
+   │ Benefice: Moins de tokens = moins cher + plus rapide                   │
+   │ Risque: Perte de nuance dans les instructions                          │
+   │                                                                         │
+   │ Test: A/B sur 100 images, comparer scores Gemini                       │
+   │                                                                         │
+   │ Confiance: ██░░░░░░░░ (20%) - necessite experimentation               │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+8. SUPPRIMER L'ORGANIC VOCABULARY SI NON UTILISE
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Question: organicVocabulary.ts est-il vraiment utilise dans le flux?   │
+   │                                                                         │
+   │ Action: Grep pour voir ou il est importe et utilise                    │
+   │         Si jamais appele → supprimer le fichier                        │
+   │                                                                         │
+   │ Benefice: Moins de code mort                                            │
+   │ Risque: Aucun si vraiment inutilise                                    │
+   │                                                                         │
+   │ Confiance: Variable - depend de l'investigation                        │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+9. REDUIRE LE LOGGING EN PRODUCTION
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │ Observation: Beaucoup de console.log detailles dans le code            │
+   │              Utile pour debug, mais cout en production                 │
+   │                                                                         │
+   │ Proposition:                                                            │
+   │ - Garder logs d'erreur (console.error)                                 │
+   │ - Garder logs de timing (performance)                                  │
+   │ - Supprimer logs de debug detailles                                    │
+   │ - OU: Utiliser log level configurable                                  │
+   │                                                                         │
+   │ Benefice: Performances legerement meilleures                           │
+   │ Risque: Debug plus difficile en production                             │
+   │                                                                         │
+   │ Confiance: ████████░░ (80%) - bonne pratique standard                 │
+   └─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    D. ANTI-PATTERNS A EVITER
+--------------------------------------------------------------------------------
+
+10. NE PAS SUPPRIMER LES LOCKS IDENTITY
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Tentation: "Simplifier en enlevant les locks"                          │
+    │                                                                         │
+    │ DANGER: Les locks (PRESERVE_IDENTITY, LOCK_SKIN, etc.) sont CRITIQUES  │
+    │         Sans eux, les generations peuvent denaturer le sujet           │
+    │                                                                         │
+    │ GARDER: Tout le systeme de locks                                       │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+11. NE PAS SUPPRIMER LES VALIDATION CHECKS
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Tentation: "Supprimer les validations pour aller plus vite"            │
+    │                                                                         │
+    │ DANGER: Les validations (JSON schema, type checks) previennent les     │
+    │         crashs et les resultats aberrants                              │
+    │                                                                         │
+    │ GARDER: Toutes les validations de donnees                              │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+12. NE PAS SUPPRIMER LE MODE FAITHFUL
+    ┌─────────────────────────────────────────────────────────────────────────┐
+    │ Tentation: "Creative est mieux, gardons que ca"                        │
+    │                                                                         │
+    │ DANGER: Les photos pro/studio NECESSITENT Faithful                     │
+    │         Creative sur ces photos = destruction du travail du photographe│
+    │                                                                         │
+    │ GARDER: Les deux modes, ils servent des cas differents                │
+    └─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+                    MATRICE SIMPLIFICATION vs RISQUE
+================================================================================
+
+                        BENEFICE ELEVE
+                            │
+     ┌──────────────────────┼──────────────────────┐
+     │                      │                      │
+     │  9. Reduire logs     │  1. 3 variantes      │
+     │                      │  2. Suppr. scoring   │
+     │                      │                      │
+     │  SAFE WINS           │  HIGH VALUE RISKS    │
+     │  (Faire)             │  (Tester en A/B)     │
+     │                      │                      │
+────────────────────────────┼──────────────────────────── RISQUE
+     │                      │
+     │  8. Organic Vocab?   │  3. Simplif. Matrix  │
+     │  4. Derivatives?     │  5. Fusionner motors │
+     │                      │  7. Reduire Golden   │
+     │                      │                      │
+     │  INVESTIGATE FIRST   │  HIGH RISK           │
+     │  (Analyser usage)    │  (Eviter sans data)  │
+     │                      │                      │
+     └──────────────────────┼──────────────────────┘
+                            │
+                        BENEFICE FAIBLE
+
+================================================================================
+                    RECOMMANDATION FINALE
+================================================================================
+
+FAIRE MAINTENANT:
+├── 9. Reduire les logs de debug en production
+└── 8. Investiguer usage de organicVocabulary
+
+TESTER EN A/B:
+├── 1. 3 variantes au lieu de 4 (mesurer conversion)
+└── 2. Supprimer scoring post-gen (verifier si utilise)
+
+NE PAS TOUCHER (pour l'instant):
+├── Systeme de LOCKs (critique pour identite)
+├── Smart-Rescue (safety net)
+├── Golden Master (fonctionne bien)
+└── Les 2 modes Faithful/Creative (complementaires)
+
+================================================================================
+                              FIN DU DOCUMENT
+================================================================================
+
+Document genere pour reference stable.
+Toute modification doit etre testee et validee avant deploiement.
+En cas de regression, revenir a ce document comme baseline.
+
+Les suggestions de la Section 8 sont des idees pour AJOUTER au systeme.
+Les suggestions de la Section 10 sont des idees pour SIMPLIFIER le systeme.
+Implementation recommandee: une modification a la fois, avec tests A/B.
+
+================================================================================

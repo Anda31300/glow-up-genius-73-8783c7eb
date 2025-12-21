@@ -1,9 +1,61 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.10 - FRONTEND SSE SYNC (Images visibles)
+**Version**: v8.0.14 - CREATIVE MODE SECURITY ELEVATION
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🛡️ v8.0.14 - CREATIVE MODE SECURITY ELEVATION
+
+### Changements
+Duplication des mécanismes de sécurité de Faithful vers Creative pour cohérence et protection renforcée.
+
+### Modifications (promptGenerator.ts)
+
+#### 1. AVOID_SECTION pour Creative (ligne ~1544)
+```typescript
+// Previously: CONVERGENCE_NEGATIVES only returned as array, NOT in prompt
+// Now: Explicitly injected like Faithful's signatureBlend.negativePrompts
+const AVOID_SECTION_CREATIVE = `
+🚫 AVOID (ANTI-HALLUCINATION v8.0.14):
+${CONVERGENCE_NEGATIVES.map(neg => `• ${neg}`).join('\n')}
+• orb, halo, glow around body, light orb
+• floating head, pasted subject, cutout effect
+• cartoon, illustration, digital painting, CGI
+`.trim();
+fullDirective = `${fullDirective}\n\n${AVOID_SECTION_CREATIVE}`;
+```
+
+#### 2. BIOMETRIC_LOCK élevé pour Creative (ligne ~1502)
+```typescript
+// Previously: FACE GEOMETRY LOCK buried inside each motor
+// Now: Top-level section like Faithful (belt & suspenders approach)
+const BIOMETRIC_LOCK_CREATIVE = `
+🦴 BIOMETRIC_LOCK (CREATIVE v8.0.14 - SACRED):
+• OSTEOLOGICAL ANCHORS: Lock Zygomatic arch, Mandibular angle, IPD
+• IRIS PIGMENT LOCK: Do NOT change eye color
+• FACIAL GEOMETRY: Touch TEXTURE only, NEVER bone structure
+• FORBIDDEN: Golden ratio, facial symmetry, nose refinement
+`.trim();
+fullDirective = `${BIOMETRIC_LOCK_CREATIVE}\n\n${fullDirective}`;
+```
+
+### Ordre final du prompt Creative (v8.0.14)
+```
+1. GEMINI_BLOCK (recipeContext + coherentPrompt)
+2. BIOMETRIC_LOCK_CREATIVE (NEW - top-level protection)
+3. MOTOR DIRECTIVE (Subtle/Balanced/Intense)
+4. STEAM_ENGINE_FOOD (if food category)
+5. NON_HUMAN_SAFEGUARD (if non-human category)
+6. AVOID_SECTION_CREATIVE (NEW - anti-hallucination)
+```
+
+### Impact
+- **Réduction des hallucinations** (orb, halo, glow) en mode Creative
+- **Protection identitaire renforcée** (BIOMETRIC_LOCK visible, pas enfoui)
+- **Cohérence** entre Faithful et Creative sur les mécanismes de sécurité
 
 ---
 
