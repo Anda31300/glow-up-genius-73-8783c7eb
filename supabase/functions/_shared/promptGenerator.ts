@@ -186,11 +186,10 @@ export interface CreativeTransformScope {
  * Just standard soft white specular highlights. Nothing complex.
  * ═══════════════════════════════════════════════════════════════════
  */
-// v8.0.16: Condensed from 24 lines to 6 lines (-75%)
+// v8.0.17: Condensed further - removed FORBIDDEN line (already in AVOID_SECTION via CONVERGENCE_NEGATIVES)
 const EYE_REFLECTION_SAFEGUARD = `
-👁️ EYE RULES: White catchlights ONLY (10/2 o'clock position). Keep original eye color.
-❌ FORBIDDEN: Colored catchlights, glowing iris, environment reflections, light emission.
-⚠️ IF IN DOUBT: Leave eyes EXACTLY as original.
+HUMAN EYE RULES: White catchlights ONLY (10/2 o'clock position). Keep original eye color.
+IF IN DOUBT: Leave eyes EXACTLY as original.
 `.trim();
 
 /**
@@ -776,8 +775,8 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   // Lighting in ENHANCE mode (gentle optimization)
   const lightingDirective = getCreativeLightingDirective(derivative, 'subtle', lightingConditions, category);
 
-  // Zones in ENHANCE mode
-  const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks);
+  // Zones in ENHANCE mode - v8.0.17: Added category+variantIndex for proper atmosphere routing
+  const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks, category, variantIndex);
 
   // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
   const skinToneBucket = normalizeSkinToneBucket(skinTone);
@@ -848,8 +847,8 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   // Lighting in TRANSFORM mode
   const lightingDirective = getCreativeLightingDirective(derivative, 'balanced', lightingConditions, category);
 
-  // Zones in TRANSFORM mode
-  const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks);
+  // Zones in TRANSFORM mode - v8.0.17: Added category+variantIndex for proper atmosphere routing
+  const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks, category, variantIndex);
 
   // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
   const skinToneBucket = normalizeSkinToneBucket(skinTone);
@@ -926,8 +925,8 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   // Lighting in REPLACE/RELIGHT mode
   const lightingDirective = getCreativeLightingDirective(derivative, 'intense', lightingConditions, category);
 
-  // Zones in REPLACE mode (full creative freedom)
-  const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks);
+  // Zones in REPLACE mode (full creative freedom) - v8.0.17: Added category+variantIndex
+  const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks, category, variantIndex);
 
   // Color palette - EXTRACT .directive STRING (v7.10.1 FIX: prevents [object Object])
   const skinToneBucket = normalizeSkinToneBucket(skinTone);
@@ -3154,7 +3153,11 @@ export function sanitizePromptForGeneration(
   sanitized = sanitized.replace(/[═━─┌┐└┘├┤┬┴┼│║╔╗╚╝╠╣╦╩╬]/g, ''); // Box drawing chars
   sanitized = sanitized.replace(/[▪▫▬▭▮▯▰▱►▻◄◅◆◇◈◉◊○●◌◍◎]/g, ''); // Geometric shapes
   sanitized = sanitized.replace(/[★☆✓✔✕✖✗✘✙✚✛✜✝✞✟]/g, '');         // Stars, checks, crosses
-  sanitized = sanitized.replace(/[→←↑↓↔↕↖↗↘↙⇒⇐⇑⇓⇔]/g, '');         // Arrows
+  // v8.0.17: Convert arrows to ASCII equivalent instead of removing
+  // This preserves semantic meaning like "Basic cotton → Premium weave"
+  sanitized = sanitized.replace(/[→⇒]/g, '>');  // Right arrows → ">"
+  sanitized = sanitized.replace(/[←⇐]/g, '<');  // Left arrows → "<"
+  sanitized = sanitized.replace(/[↑↓↔↕↖↗↘↙⇑⇓⇔]/g, ''); // Other arrows removed
   sanitized = sanitized.replace(/[•◦‣⁃∙·]/g, '');                   // Bullets (keep - for lists)
 
   // ========================================

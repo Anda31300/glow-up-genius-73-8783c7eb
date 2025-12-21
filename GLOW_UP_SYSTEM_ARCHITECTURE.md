@@ -1,9 +1,64 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v8.0.15 - BEFORE/AFTER SLIDER
+**Version**: v8.0.17 - EXTENDED DERIVATIVES FIX
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔧 v8.0.17 - EXTENDED DERIVATIVES FIX (Critical Bug Fix)
+
+### Problème Résolu
+Les dérivés créatifs (Supercars, Cyberpunk, Party, etc.) utilisaient l'atmosphère DEFAULT au lieu de leurs atmosphères spécifiques définies dans DERIVATIVE_COMPONENTS.
+
+### Cause Racine
+`normalizeDerivative()` dans creativeZoneSystem.ts ne gérait que 4 dérivés (linkedin, dating, vacation, casual) et retournait `'default'` pour tous les autres.
+
+### Corrections
+
+#### 1. Extension de DerivativeType (creativeZoneSystem.ts:41-45)
+```typescript
+export type DerivativeType =
+  | 'linkedin' | 'dating' | 'vacation' | 'casual'
+  | 'wedding' | 'fitness' | 'family' | 'editorial' | 'social'
+  | 'cyberpunk' | 'supercars' | 'party'
+  | 'default';
+```
+
+#### 2. Nouvelles palettes RGB (creativeZoneSystem.ts:293-495)
+Ajout de 8 nouvelles palettes avec RGB zones:
+- `wedding`: Romantic Elegance
+- `fitness`: Dynamic Power
+- `family`: Warm Togetherness
+- `editorial`: Magazine Polish
+- `social`: Vibrant Social
+- `cyberpunk`: Neon Dystopia
+- `supercars`: Racing Heritage
+- `party`: Celebration Glow
+
+#### 3. normalizeDerivative() étendu (creativeZoneSystem.ts:2814-2867)
+Supporte maintenant TOUS les dérivés avec aliases multilingues.
+
+#### 4. Routing complet des atmosphères (promptGenerator.ts)
+`getCreativeZoneDirective()` reçoit maintenant `category` et `variantIndex`:
+```typescript
+getCreativeZoneDirective(derivative, intensity, scopeLocks, category, variantIndex)
+```
+
+### Autres Fixes
+
+#### Flèches → converties en ASCII (promptGenerator.ts:3157-3161)
+```typescript
+sanitized = sanitized.replace(/[→⇒]/g, '>');  // "Basic cotton → Premium" devient "Basic cotton > Premium"
+```
+
+#### EYE_REFLECTION_SAFEGUARD simplifié (promptGenerator.ts:189-193)
+Supprimé la ligne FORBIDDEN redondante (déjà dans CONVERGENCE_NEGATIVES).
+
+### Fichiers modifiés
+- `_shared/creativeZoneSystem.ts`: DerivativeType, palettes, normalizeDerivative
+- `_shared/promptGenerator.ts`: getCreativeZoneDirective calls, sanitizer, EYE_RULES
 
 ---
 

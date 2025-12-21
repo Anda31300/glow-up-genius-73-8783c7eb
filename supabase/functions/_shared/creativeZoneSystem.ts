@@ -36,8 +36,13 @@ export type IntensityMode = 'subtle' | 'balanced' | 'intense';
 
 /**
  * Dérivé contextuel (dicte la palette)
+ * v8.0.17: Extended to support ALL creative derivatives from DERIVATIVE_COMPONENTS
  */
-export type DerivativeType = 'linkedin' | 'dating' | 'vacation' | 'casual' | 'default';
+export type DerivativeType =
+  | 'linkedin' | 'dating' | 'vacation' | 'casual'
+  | 'wedding' | 'fitness' | 'family' | 'editorial' | 'social'
+  | 'cyberpunk' | 'supercars' | 'party'
+  | 'default';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 👁️ v8.0.7 EYE_CATCHLIGHT_SAFEGUARD - ANTI-SOLEIL (WHITE_ONLY)
@@ -282,6 +287,210 @@ const DERIVATIVE_PALETTES: Record<DerivativeType, DerivativePalette> = {
       shadows: { r: +1, g: +1, b: +2 },
       midtones: { r: +3, g: +2, b: +3 },
       highlights: { r: +6, g: +5, b: +6 }
+    }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🆕 v8.0.17 EXTENDED DERIVATIVE PALETTES
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  wedding: {
+    name: 'Romantic Elegance',
+    semantic: 'Soft, romantic, timeless. Dreamy whites with subtle warm undertones.',
+    source: {
+      shadows: { r: +5, g: +3, b: +2 },
+      midtones: { r: +3, g: +2, b: +1 },
+      highlights: { r: +8, g: +6, b: +4 }
+    },
+    receiver: {
+      shadows: { r: +3, g: +2, b: +1 },
+      midtones: { r: +4, g: +3, b: +2 },
+      highlights: { r: +10, g: +8, b: +5 }
+    },
+    reflective: {
+      shadows: { r: +3, g: +2, b: +2 },
+      midtones: { r: +6, g: +5, b: +4 },
+      highlights: { r: +12, g: +10, b: +8 }
+    },
+    transmissive: {
+      shadows: { r: +5, g: +3, b: +2 },
+      midtones: { r: +8, g: +5, b: +3 },
+      highlights: { r: +12, g: +8, b: +5 }
+    }
+  },
+
+  fitness: {
+    name: 'Dynamic Power',
+    semantic: 'Strong, dynamic, energetic. High contrast with warm skin tones.',
+    source: {
+      shadows: { r: +2, g: +2, b: +5 },
+      midtones: { r: +3, g: +2, b: +3 },
+      highlights: { r: +6, g: +4, b: +2 }
+    },
+    receiver: {
+      shadows: { r: +4, g: +2, b: 0 },
+      midtones: { r: +5, g: +3, b: +1 },
+      highlights: { r: +8, g: +5, b: +2 }
+    },
+    reflective: {
+      shadows: { r: +2, g: +2, b: +4 },
+      midtones: { r: +4, g: +4, b: +6 },
+      highlights: { r: +10, g: +10, b: +12 }
+    },
+    transmissive: {
+      shadows: { r: +3, g: +2, b: +4 },
+      midtones: { r: +6, g: +4, b: +5 },
+      highlights: { r: +10, g: +7, b: +8 }
+    }
+  },
+
+  family: {
+    name: 'Warm Togetherness',
+    semantic: 'Warm, loving, nostalgic. Golden tones with soft contrast.',
+    source: {
+      shadows: { r: +6, g: +3, b: -2 },
+      midtones: { r: +4, g: +2, b: 0 },
+      highlights: { r: +8, g: +5, b: +2 }
+    },
+    receiver: {
+      shadows: { r: +4, g: +2, b: 0 },
+      midtones: { r: +5, g: +3, b: +1 },
+      highlights: { r: +8, g: +6, b: +3 }
+    },
+    reflective: {
+      shadows: { r: +4, g: +2, b: +1 },
+      midtones: { r: +6, g: +4, b: +3 },
+      highlights: { r: +12, g: +10, b: +8 }
+    },
+    transmissive: {
+      shadows: { r: +5, g: +3, b: 0 },
+      midtones: { r: +8, g: +5, b: +2 },
+      highlights: { r: +12, g: +8, b: +4 }
+    }
+  },
+
+  editorial: {
+    name: 'Magazine Polish',
+    semantic: 'Sleek, polished, fashion-forward. Clean with subtle cool undertones.',
+    source: {
+      shadows: { r: -2, g: 0, b: +5 },
+      midtones: { r: 0, g: 0, b: +2 },
+      highlights: { r: +2, g: +2, b: +4 }
+    },
+    receiver: {
+      shadows: { r: 0, g: 0, b: +2 },
+      midtones: { r: +2, g: +1, b: +1 },
+      highlights: { r: +5, g: +4, b: +4 }
+    },
+    reflective: {
+      shadows: { r: -2, g: 0, b: +4 },
+      midtones: { r: 0, g: +2, b: +5 },
+      highlights: { r: +8, g: +8, b: +12 }
+    },
+    transmissive: {
+      shadows: { r: 0, g: 0, b: +3 },
+      midtones: { r: +2, g: +2, b: +5 },
+      highlights: { r: +6, g: +5, b: +8 }
+    }
+  },
+
+  social: {
+    name: 'Vibrant Social',
+    semantic: 'Bright, engaging, shareable. Punchy colors for social media pop.',
+    source: {
+      shadows: { r: +3, g: +3, b: +8 },
+      midtones: { r: +4, g: +3, b: +4 },
+      highlights: { r: +6, g: +5, b: +3 }
+    },
+    receiver: {
+      shadows: { r: +3, g: +2, b: +3 },
+      midtones: { r: +5, g: +4, b: +2 },
+      highlights: { r: +8, g: +7, b: +4 }
+    },
+    reflective: {
+      shadows: { r: +2, g: +3, b: +6 },
+      midtones: { r: +5, g: +5, b: +8 },
+      highlights: { r: +10, g: +10, b: +14 }
+    },
+    transmissive: {
+      shadows: { r: +4, g: +3, b: +6 },
+      midtones: { r: +7, g: +5, b: +8 },
+      highlights: { r: +12, g: +10, b: +12 }
+    }
+  },
+
+  cyberpunk: {
+    name: 'Neon Dystopia',
+    semantic: 'Futuristic, edgy, neon-lit. Cyan and magenta with deep shadows.',
+    source: {
+      shadows: { r: -5, g: +5, b: +15 },
+      midtones: { r: +5, g: -2, b: +10 },
+      highlights: { r: +10, g: +5, b: +15 }
+    },
+    receiver: {
+      shadows: { r: 0, g: +3, b: +8 },
+      midtones: { r: +3, g: +2, b: +5 },
+      highlights: { r: +8, g: +6, b: +10 }
+    },
+    reflective: {
+      shadows: { r: +5, g: -5, b: +10 },
+      midtones: { r: +10, g: 0, b: +15 },
+      highlights: { r: +15, g: +10, b: +20 }
+    },
+    transmissive: {
+      shadows: { r: 0, g: +5, b: +12 },
+      midtones: { r: +8, g: +3, b: +15 },
+      highlights: { r: +12, g: +8, b: +18 }
+    }
+  },
+
+  supercars: {
+    name: 'Racing Heritage',
+    semantic: 'Luxurious, powerful, prestigious. Deep blacks with metallic highlights.',
+    source: {
+      shadows: { r: -3, g: -2, b: +2 },
+      midtones: { r: +2, g: +1, b: +1 },
+      highlights: { r: +8, g: +6, b: +4 }
+    },
+    receiver: {
+      shadows: { r: +2, g: +1, b: 0 },
+      midtones: { r: +4, g: +2, b: +1 },
+      highlights: { r: +8, g: +6, b: +4 }
+    },
+    reflective: {
+      shadows: { r: -2, g: -1, b: +3 },
+      midtones: { r: +5, g: +4, b: +6 },
+      highlights: { r: +15, g: +12, b: +10 }
+    },
+    transmissive: {
+      shadows: { r: 0, g: 0, b: +2 },
+      midtones: { r: +4, g: +3, b: +4 },
+      highlights: { r: +10, g: +8, b: +8 }
+    }
+  },
+
+  party: {
+    name: 'Celebration Glow',
+    semantic: 'Festive, vibrant, energetic. Warm party lights with colorful accents.',
+    source: {
+      shadows: { r: +8, g: +2, b: +10 },
+      midtones: { r: +6, g: +3, b: +8 },
+      highlights: { r: +10, g: +8, b: +12 }
+    },
+    receiver: {
+      shadows: { r: +5, g: +2, b: +5 },
+      midtones: { r: +6, g: +4, b: +4 },
+      highlights: { r: +10, g: +8, b: +6 }
+    },
+    reflective: {
+      shadows: { r: +6, g: +2, b: +8 },
+      midtones: { r: +10, g: +5, b: +12 },
+      highlights: { r: +18, g: +12, b: +16 }
+    },
+    transmissive: {
+      shadows: { r: +6, g: +3, b: +8 },
+      midtones: { r: +10, g: +6, b: +12 },
+      highlights: { r: +15, g: +10, b: +14 }
     }
   }
 };
@@ -2600,21 +2809,59 @@ function applyScopeLocks(
 
 /**
  * Normalize derivative string to DerivativeType
+ * v8.0.17: Extended to support ALL creative derivatives
  */
 export function normalizeDerivative(derivative: string): DerivativeType {
   const lower = derivative.toLowerCase();
 
-  if (lower.includes('linkedin') || lower.includes('professionnel') || lower.includes('corporate')) {
+  // Professional/Corporate
+  if (lower.includes('linkedin') || lower.includes('professionnel') || lower.includes('corporate') || lower.includes('cv')) {
     return 'linkedin';
   }
+  // Dating/Romance
   if (lower.includes('dating') || lower.includes('tinder') || lower.includes('rencontre') || lower.includes('romance')) {
     return 'dating';
   }
+  // Vacation/Travel
   if (lower.includes('vacation') || lower.includes('vacances') || lower.includes('travel') || lower.includes('voyage')) {
     return 'vacation';
   }
+  // Casual/Everyday
   if (lower.includes('casual') || lower.includes('décontracté') || lower.includes('everyday')) {
     return 'casual';
+  }
+  // 🆕 v8.0.17 - Extended derivatives
+  // Wedding
+  if (lower.includes('wedding') || lower.includes('mariage') || lower.includes('bride') || lower.includes('groom')) {
+    return 'wedding';
+  }
+  // Fitness/Sport
+  if (lower.includes('fitness') || lower.includes('sport') || lower.includes('gym') || lower.includes('athletic')) {
+    return 'fitness';
+  }
+  // Family
+  if (lower.includes('family') || lower.includes('famille') || lower.includes('parents') || lower.includes('children')) {
+    return 'family';
+  }
+  // Editorial/Fashion
+  if (lower.includes('editorial') || lower.includes('magazine') || lower.includes('lookbook')) {
+    return 'editorial';
+  }
+  // Social Media
+  if (lower.includes('social') || lower.includes('instagram') || lower.includes('tiktok') || lower.includes('réseaux')) {
+    return 'social';
+  }
+  // Cyberpunk/Futuristic
+  if (lower.includes('cyberpunk') || lower.includes('futuristic') || lower.includes('sci-fi') || lower.includes('neon')) {
+    return 'cyberpunk';
+  }
+  // Supercars/Automotive
+  if (lower.includes('supercar') || lower.includes('automotive') || lower.includes('racing') || lower.includes('car') || lower.includes('voiture')) {
+    return 'supercars';
+  }
+  // Party/Celebration
+  if (lower.includes('party') || lower.includes('fête') || lower.includes('fete') || lower.includes('celebration') || lower.includes('nightclub')) {
+    return 'party';
   }
 
   return 'default';
