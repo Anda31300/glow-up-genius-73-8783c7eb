@@ -1,9 +1,58 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.11 - POSE_FLEX & SANITIZER UPGRADE
+**Version**: v9.0.12 - POSE SEPARATION FIX (Faithful Static / Creative Dynamic)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🚶 v9.0.12 - POSE SEPARATION FIX (Faithful Static / Creative Dynamic)
+
+### Problème Résolu
+**Confusion POSE Faithful/Creative**: La logique de POSE n'était pas clairement séparée entre les deux modes, causant des comportements incohérents.
+
+### Solution: SÉPARATION STRICTE
+
+**MODE FAITHFUL = 100% STATIQUE (toutes intensités)**
+```typescript
+// buildFaithfulPrompt - Nouvelle section POSE_LOCK (L1310-1319)
+🚶 POSE_LOCK (ABSOLUTE - v9.0.12 - FAITHFUL MODE):
+• STRICTLY PRESERVE original body position, head angle, and gesture.
+• NO movement authorized - subject stance is SACRED.
+• NO posture correction, NO angle adjustment, NO repositioning.
+• Limbs, torso, head orientation: FROZEN as photographed.
+• This applies to ALL intensities (Subtle, Balanced, Intense) in Faithful mode.
+```
+
+**MODE CREATIVE = DYNAMIQUE CONDITIONNEL**
+
+| Intensité | Comportement | Exception |
+|-----------|--------------|-----------|
+| SUBTLE | POSE_LOCK ✅ | Aucune |
+| BALANCED | DYNAMIC POSE ✅ | POSE_LOCK si framing=face-only/closeup |
+| INTENSE | DYNAMIC POSE ✅ | POSE_LOCK si framing=face-only/closeup |
+
+```typescript
+// buildCreativeMotorBalanced & buildCreativeMotorIntense (L917-943, L1085-1111)
+const isCloseUpFraming = framingLower.includes('face') ||
+                         framingLower.includes('close') ||
+                         framingLower.includes('head');
+
+if (isCloseUpFraming) {
+  poseDirective = "POSE LOCK: Preserve head angle for close-up";
+} else {
+  poseDirective = "DYNAMIC POSE: Improve stance and angle";
+}
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `promptGenerator.ts` | +POSE_LOCK dans buildFaithfulPrompt (L1310-1319) |
+| `promptGenerator.ts` | +poseDirective dynamique dans BALANCED (L917-954) |
+| `promptGenerator.ts` | +poseDirective dynamique dans INTENSE (L1085-1122) |
+| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | +RÈGLE 6: Logique POSE (L1452-1527) |
 
 ---
 

@@ -1449,5 +1449,78 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-**🔒 VERSION:** v9.0.4 - CARTOON POLLUTION FIX (Gemini Context Sanitizer)
-**📅 Dernière mise à jour:** 2025-12-21
+## 🚶 RÈGLE 6 : LOGIQUE DE POSE (SÉPARATION STRICTE FAITHFUL/CREATIVE) - v9.0.12
+
+**🚨 RÈGLE CARDINALE:** La gestion de la POSE est STRICTEMENT DIFFÉRENTE entre les deux modes. Ne JAMAIS confondre.
+
+### MODE FAITHFUL = VERROUILLAGE TOTAL (100% STATIQUE)
+
+Dans `buildFaithfulPrompt` et ses sous-composants (V1-V4, signatureBlend) :
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ FAITHFUL MODE : POSE_LOCK ABSOLU                                        │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Intensité SUBTLE   : POSE_LOCK ✅                                       │
+│ Intensité BALANCED : POSE_LOCK ✅                                       │
+│ Intensité INTENSE  : POSE_LOCK ✅                                       │
+├─────────────────────────────────────────────────────────────────────────┤
+│ Directive OBLIGATOIRE :                                                 │
+│ "POSE LOCK: STRICTLY PRESERVE original body position, head angle,      │
+│  and gesture. NO movement authorized."                                  │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+**⛔ INTERDIT:** Introduire "Dynamic Pose" ou "Pose Adjustment" en Faithful, quelle que soit l'intensité.
+
+### MODE CREATIVE = VERROUILLAGE CONDITIONNEL
+
+Dans `buildCreativeEngine` (Moteurs 1, 2, 3) :
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ CREATIVE MODE : LOGIQUE CONDITIONNELLE                                  │
+├─────────────────────────────────────────────────────────────────────────┤
+│ MOTEUR 1 (SUBTLE) : POSE_LOCK forcé                                     │
+│   → "Strictly preserve original pose"                                   │
+├─────────────────────────────────────────────────────────────────────────┤
+│ MOTEUR 2 & 3 (BALANCED / INTENSE) :                                     │
+│   PAR DÉFAUT : POSE_UNLOCK                                              │
+│   → "Dynamic Pose: Allow natural movement and better posture"           │
+│                                                                         │
+│   EXCEPTION DE SÉCURITÉ (Framing):                                      │
+│   if (framing === 'face-only' || framing === 'closeup') {               │
+│       poseDirective = "POSE LOCK: Preserve head angle for close-up";    │
+│   } else {                                                              │
+│       poseDirective = "DYNAMIC POSE: Improve stance and angle";         │
+│   }                                                                     │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### 📋 CHECKLIST POSE AVANT COMMIT
+
+```
+□ FAITHFUL : POSE_LOCK dans TOUTES les intensités (V1-V4) ?
+□ CREATIVE SUBTLE : POSE_LOCK forcé ?
+□ CREATIVE BALANCED/INTENSE : POSE_UNLOCK par défaut ?
+□ EXCEPTION face-only/closeup gérée en CREATIVE ?
+□ Aucun "Dynamic Pose" en mode FAITHFUL ?
+```
+
+### ❌ ERREURS À NE JAMAIS RÉPÉTER
+
+```
+❌ MAUVAIS: POSE_FLEX en Faithful Intense (confusion avec Creative)
+✅ CORRECT: Faithful = 100% statique, Creative = dynamique conditionnel
+
+❌ MAUVAIS: Même logique POSE pour Faithful et Creative
+✅ CORRECT: Séparation stricte des deux modes
+
+❌ MAUVAIS: POSE_UNLOCK en Creative face-only (risque de déformation)
+✅ CORRECT: Exception de sécurité pour les cadrages serrés
+```
+
+---
+
+**🔒 VERSION:** v9.0.12 - POSE SEPARATION FIX (Faithful Static / Creative Dynamic)
+**📅 Dernière mise à jour:** 2025-12-22

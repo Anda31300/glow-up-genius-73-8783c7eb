@@ -915,6 +915,34 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const colorDirective = colorDirectiveObj.directive;
 
   // ═══════════════════════════════════════════════════════════════════════
+  // v9.0.12: POSE DIRECTIVE - DYNAMIC WITH FRAMING EXCEPTION
+  // ═══════════════════════════════════════════════════════════════════════
+  const framingLower = (framingType || '').toLowerCase();
+  const isCloseUpFraming = framingLower.includes('face') || framingLower.includes('close') || framingLower.includes('head');
+
+  let poseDirective = '';
+  if (isCloseUpFraming) {
+    // EXCEPTION: Face-only/Close-up = POSE_LOCK (moving neck/head is dangerous)
+    poseDirective = `
+🚶 POSE_LOCK (v9.0.12 - CLOSE-UP SAFETY):
+• PRESERVE head angle exactly for close-up portrait stability
+• Moving the neck/head in face-only framing causes distortion
+• Body is not visible - focus on face enhancement only
+`.trim();
+    console.log(`[BalancedMotor] 🚶 POSE_LOCK: Close-up framing detected (${framingType})`);
+  } else {
+    // DEFAULT: POSE_UNLOCK for full body / upper body
+    poseDirective = `
+🚶 DYNAMIC POSE (v9.0.12 - CREATIVE FREEDOM):
+• AUTHORIZED: Improve stance, posture, and body angle
+• AUTHORIZED: Natural movement adjustments for better composition
+• Straighten slumped posture to confident stance
+• Relax shoulder tension, open body language
+`.trim();
+    console.log(`[BalancedMotor] 🚶 DYNAMIC POSE: Body visible, adjustments authorized (${framingType || 'default'})`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Editorial"
   // v8.0.20 FIX: Human directives ONLY for human categories
   // ═══════════════════════════════════════════════════════════════════════
@@ -923,16 +951,12 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 🎬 CREATIVE BALANCED: "THE EDITORIAL" (0.65 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
 
+${poseDirective}
+
 👔 STYLE ENHANCEMENT (Texture Upscaling):
 • Fabric DENSITY: Basic cotton → Premium weave appearance
 • Material QUALITY: Fast fashion → High-end brand feel
 • Color RICHNESS: Deeper, more saturated fabric tones
-
-🧍 POSTURE CORRECTION (Structural):
-• SPINE: Straighten slumped posture to confident stance
-• SHOULDERS: Relax tension, slight pullback for open body language
-• NECK: Gentle elongation for elegant proportion
-• CHIN: Subtle forward tilt to reduce double chin appearance
 
 📷 DEPTH SIMULATION (85mm Optical Blur):
 • Natural background BOKEH
@@ -1059,6 +1083,34 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const colorDirective = colorDirectiveObj.directive;
 
   // ═══════════════════════════════════════════════════════════════════════
+  // v9.0.12: POSE DIRECTIVE - DYNAMIC WITH FRAMING EXCEPTION
+  // ═══════════════════════════════════════════════════════════════════════
+  const framingLower = (framingType || '').toLowerCase();
+  const isCloseUpFraming = framingLower.includes('face') || framingLower.includes('close') || framingLower.includes('head');
+
+  let poseDirective = '';
+  if (isCloseUpFraming) {
+    // EXCEPTION: Face-only/Close-up = POSE_LOCK (moving neck/head is dangerous)
+    poseDirective = `
+🚶 POSE_LOCK (v9.0.12 - CLOSE-UP SAFETY):
+• PRESERVE head angle exactly for close-up portrait stability
+• Moving the neck/head in face-only framing causes distortion
+• Body is not visible - focus on face enhancement only
+`.trim();
+    console.log(`[IntenseMotor] 🚶 POSE_LOCK: Close-up framing detected (${framingType})`);
+  } else {
+    // DEFAULT: POSE_UNLOCK for full body / upper body - FULL CREATIVE FREEDOM
+    poseDirective = `
+🚶 DYNAMIC POSE (v9.0.12 - FULL CREATIVE FREEDOM):
+• AUTHORIZED: Bold stance improvements and angle optimization
+• AUTHORIZED: Dynamic movement adjustments for dramatic composition
+• Transform slouched posture to powerful, confident stance
+• Optimize body angle for maximum visual impact
+`.trim();
+    console.log(`[IntenseMotor] 🚶 DYNAMIC POSE: Body visible, full adjustments authorized (${framingType || 'default'})`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
   // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Director"
   // v9.0.2 FIX: Separate HUMAN / ANIMAL / OBJECT branches
   // ═══════════════════════════════════════════════════════════════════════
@@ -1066,6 +1118,8 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 ═══════════════════════════════════════════════════════════════════════════
 🎬 CREATIVE INTENSE: "THE DIRECTOR" (0.85 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
+
+${poseDirective}
 
 🌅 SCENE INTEGRATION (Photometric Light Wrap):
 • Background light SPILLS onto subject edges
@@ -1302,6 +1356,23 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 `.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 2a. POSE_LOCK - v9.0.12 - FAITHFUL MODE = 100% STATIC
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL: Faithful mode NEVER changes pose, regardless of intensity
+  // This is the key difference between Faithful and Creative modes
+  // ═══════════════════════════════════════════════════════════════════════════
+  const POSE_LOCK = `
+🚶 POSE_LOCK (ABSOLUTE - v9.0.12 - FAITHFUL MODE):
+• STRICTLY PRESERVE original body position, head angle, and gesture.
+• NO movement authorized - subject stance is SACRED.
+• NO posture correction, NO angle adjustment, NO repositioning.
+• Limbs, torso, head orientation: FROZEN as photographed.
+• This applies to ALL intensities (Subtle, Balanced, Intense) in Faithful mode.
+`.trim();
+
+  console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12: ABSOLUTE (${intensity})`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 2b. SCENE_LOCK - v8.0.19 - Anti-Background Hallucination
   // ═══════════════════════════════════════════════════════════════════════════
   // CRITICAL FIX: Faithful mode was replacing backgrounds even when focus ≠ Background
@@ -1505,12 +1576,13 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
     CONTEXT,            // 2. L'ANALYSE (Gemini global context)
     BIOMETRIC_LOCK,     // 3. SÉCURITÉ - Verrou biométrique
     CLOTHING_LOCK,      // 4. SÉCURITÉ - Verrou vêtements
-    SCENE_LOCK,         // 5. SÉCURITÉ - Verrou scène v8.0.19 (anti-background hallucination)
-    SKIN_PROTECTION,    // 6. SÉCURITÉ - Protection peau
-    LIGHTING_DIRECTIVE, // 7. MOTEUR - Directive éclairage
-    ZONE_SYSTEM,        // 8. MOTEUR - Système de zones
-    MOIRE_GUARD,        // 9. SÉCURITÉ - Anti-moiré (Fashion)
-    AVOID_SECTION       // 10. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
+    POSE_LOCK,          // 5. SÉCURITÉ - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
+    SCENE_LOCK,         // 6. SÉCURITÉ - Verrou scène v8.0.19 (anti-background hallucination)
+    SKIN_PROTECTION,    // 7. SÉCURITÉ - Protection peau
+    LIGHTING_DIRECTIVE, // 8. MOTEUR - Directive éclairage
+    ZONE_SYSTEM,        // 9. MOTEUR - Système de zones
+    MOIRE_GUARD,        // 10. SÉCURITÉ - Anti-moiré (Fashion)
+    AVOID_SECTION       // 11. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
   ].filter(s => s.length > 0);
 
   const fullPrompt = sections.join('\n\n');
