@@ -1730,7 +1730,7 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
     CLOTHING_LOCK,            // 4. LOCK - Verrou vêtements (ANTI-FILTER: no blue tint on black)
     POSE_LOCK,                // 5. LOCK - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
     SCENE_LOCK,               // 6. LOCK - Verrou scène v8.0.19 (anti-bg hallucination)
-    SMART_RESTORATION_LOCK,   // 7. LOCK - Restauration intelligente (animals only)
+    SMART_RESTORATION_LOCK,   // 7. LOCK - HIGH-FIDELITY DEBLUR v9.6 (ALL subjects)
     SKIN_PROTECTION,          // 8. LOCK - Protection peau (CIE Lab ethnic preservation)
     MOIRE_GUARD,              // 9. LOCK - Anti-moiré (Fashion categories)
 
@@ -5076,7 +5076,8 @@ export function getSignatureBlend(
     detected_gender?: string;
   } | null,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  removalPoints?: Array<{ x: number; y: number; id: string }>  // 🎯 v9.6: Magic Eraser support
 ): SignatureBlendResult {
   // Normalize variant index to 0-3
   const blendIndex = Math.max(0, Math.min(3, variantIndex));
@@ -5084,13 +5085,14 @@ export function getSignatureBlend(
   console.log(`[SignatureBlend] 🎨 Building blend ${blendIndex} for derivative="${derivative}", intensity="${intensity}"`);
 
   // Route to appropriate blend builder
+  // 🎯 v9.6: Pass removalPoints to V3 (Editorial) for Magic Eraser exception
   switch (blendIndex) {
     case 0:
       return buildPuristBlend(analysisData, derivative, intensity);
     case 1:
       return buildSculptorBlend(analysisData, derivative, intensity);
     case 2:
-      return buildEditorialBlend(analysisData, derivative, intensity);
+      return buildEditorialBlend(analysisData, derivative, intensity, removalPoints);
     case 3:
       return buildCorrectorBlend(analysisData, derivative, intensity);
     default:
@@ -5504,10 +5506,22 @@ ${intensity === 'intense' ? `
 function buildEditorialBlend(
   analysisData: any,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  removalPoints?: Array<{ x: number; y: number; id: string }>  // 🎯 v9.6: Magic Eraser support
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
+
+  // 🎯 v9.6: MAGIC ERASER EXCEPTION for V3 (Optical Clarity)
+  // V3 normally has "PRESERVE ALL DETAILS" but Magic Eraser needs surgical removal
+  const hasMagicEraserActive = removalPoints && removalPoints.length > 0;
+  const integrityInstruction = hasMagicEraserActive
+    ? "ALLOW SURGICAL REMOVAL of targeted objects. Integrate inpainting seamlessly into optical enhancement."
+    : "MAINTAIN PIXEL INTEGRITY. Preserve all original details.";
+
+  if (hasMagicEraserActive) {
+    console.log(`[V3 OPTICIAN] 🎯 MAGIC ERASER ACTIVE: ${removalPoints!.length} removal point(s) - Surgical inpainting ALLOWED`);
+  }
 
   // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
   const dzp = getDerivativeZonePriority(derivative);
@@ -5582,6 +5596,7 @@ ${tintCorrectionDirective}
 ${thermal.directive}
 
 🚨 RULE: NO dirty HDR. Clean optical look only. LEICA QUALITY.
+🎯 INTEGRITY: ${integrityInstruction}
 
 🔬 THERMAL-AWARE SHARPNESS: ${sharpnessCharacter}
 
@@ -5797,8 +5812,10 @@ function buildCorrectorBlend(
 
 PHYSICS: D65 Neutral Calibration.
 LIGHTING: PASS-THROUGH (Do not change direction, intensity, or color).
-ACTION: Denoise Luma only. Fix White Balance errors.
-OUTPUT: The exact same photo, but taken with a better sensor.
+🔬 DEBLUR CLARIFICATION: Texture restoration (Remove blur, Remove noise, Restore details) is ALLOWED.
+   DEBLUR ≠ RELIGHTING. Sharpening texture does NOT change light direction.
+ACTION: Denoise Luma only. Fix White Balance errors. DEBLUR aggressively if needed.
+OUTPUT: The exact same photo, but taken with a better sensor and sharper lens.
 
 ═══════════════════════════════════════════════════════════════════════════
 🔧 FREQUENCY SEPARATION TECHNIQUE (Texture/Color Layer Split)

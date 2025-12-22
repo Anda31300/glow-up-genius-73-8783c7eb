@@ -569,7 +569,7 @@ serve(async (req) => {
             let signatureBlend: any = null; // v8.0.7: Declared outside for SSE access
 
             if (renderMode === 'faithful') {
-              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode);
+              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints);
 
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
