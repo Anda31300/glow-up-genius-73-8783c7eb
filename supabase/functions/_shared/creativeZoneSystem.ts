@@ -1857,7 +1857,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'playful bright outdoor with golden hour rim on fur 3200K',
         'Instagram ring light catchlights with diffused fill flattering',
         'cute overcast soft light for even fur rendering no harsh shadow',
-        'sunset backlight with translucent ear glow and fur halo'
+        'sunset warmth with soft fur edge definition no glow no halo'
       ],
       colors: [
         'pet-friendly warm palette with fur-complementing tones RGB(+8,+6,+2)',
@@ -1973,7 +1973,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
       lighting: [
         'pet-friendly natural window 5000K with strong eye catchlight',
         'fur-flattering soft diffused with coat texture detail visible',
-        'outdoor golden hour rim light 3200K with translucent ear glow',
+        'outdoor golden hour soft warmth 3200K with natural ear edge contrast',
         'studio softbox with reflector fill for even coat rendering 2:1',
         'overcast natural with no harsh shadows soft fur gradient'
       ],
@@ -3242,12 +3242,14 @@ export function getCreativeZoneConfig(
 ${EYE_CATCHLIGHT_SAFEGUARD}`
   };
 
-  // TRANSMISSIVE: Explicit rim light directive (anti-collage weapon)
+  // TRANSMISSIVE: Edge integration directive (v9.0.10: Anti-halo for animals, rim for humans)
+  // NOTE: For ANIMALS, rim lighting creates unnatural "radioactive" halos on fur
+  // The directive below is for HUMANS only - animal handling is in promptGenerator.ts
   const transmissiveConfig: ZoneConfig = {
     zone: 'TRANSMISSIVE',
     integrity: HUMAN_ZONES.TRANSMISSIVE.defaultIntegrity,
     rgbAnchor: modulateRGB(palette.transmissive, intensity),
-    semanticDirective: `TRANSMISSIVE ZONE (${HUMAN_ZONES.TRANSMISSIVE.elements.join(', ')}): CRITICAL ANTI-COLLAGE DIRECTIVE - Light from SOURCE zone MUST pass through hair edges, ear edges, and thin fabrics. Apply visible rim light and subsurface scattering effect. This blends subject INTO the scene. Hard edges = COLLAGE = FAILURE.`
+    semanticDirective: `TRANSMISSIVE ZONE (${HUMAN_ZONES.TRANSMISSIVE.elements.join(', ')}): ANTI-COLLAGE - Light from SOURCE zone passes through hair edges and thin fabrics for natural scene integration. Soft edge blending. For HUMANS: subtle rim effect. For ANIMALS: NO rim glow, soft fur boundary only.`
   };
 
   // Apply Master Switch locks
@@ -3861,14 +3863,14 @@ function getNonHumanLightingSetup(category: string): LightingSetup {
         temperature: 'Neutral to warm'
       },
       fillLight: 'Ambient bounce',
-      rimLight: 'Subtle fur highlight',
+      rimLight: 'NO rim light for animals - use contrast for separation',
       mood: 'Natural, endearing. Pet photography.',
-      directive: `LIGHTING SETUP: PET/ANIMAL PHOTOGRAPHY
+      directive: `LIGHTING SETUP: PET/ANIMAL PHOTOGRAPHY (v9.0.10 ANTI-HALO)
 - Soft key light flattering for fur texture
 - Avoid harsh shadows that hide fur detail
-- Subtle rim light for fur/feather separation
-- Goal: Endearing, natural pet portrait
-- Simpler than human portrait lighting`
+- NO rim light, NO glow, NO halo - use CONTRAST for separation
+- Soft fur-to-background transition via tonal separation
+- Goal: Endearing, natural pet portrait - NOT radioactive`
     };
   }
 

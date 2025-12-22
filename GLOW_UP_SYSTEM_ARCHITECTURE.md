@@ -1,9 +1,50 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.9 - SÉCURITÉ ANIMAUX (Anti-Délire + POSE_LOCK Forcé)
+**Version**: v9.0.10 - ANTI-HALO FIX (Élimination Halos Lumineux Animaux)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔆 v9.0.10 - ANTI-HALO FIX (Élimination Halos Lumineux Animaux)
+
+### Problème Résolu
+**Halo Lumineux (Glowing Edge)**: Les animaux étaient rendus avec un contour lumineux non naturel ("radioactive fur") à cause des termes "rim lighting", "backlighting", "halo" et "glow" dans les prompts.
+
+### Solution: ANTI_HALO_REGEX + Nettoyage Vocabulaire
+
+**1. Filtre Gemini (enhance-image/index.ts:315-317)**
+```typescript
+// v9.0.10: ANTI-HALO FILTER - Rim lighting causes unnatural glowing edges on fur
+const ANTI_HALO_REGEX = /\b(rim lighting|rim light|backlighting|backlit|halo|glow|glowing|dramatic lighting|edge lighting|edge light|contour lighting|contour light)\b/gi;
+```
+Appliqué UNIQUEMENT si `isAnimalCategory = true` (humains préservés).
+
+**2. Vocabulaire Physique Animal (creativeZoneSystem.ts + promptGenerator.ts)**
+- REMPLACÉ: "Hair transmissive rim lighting for edge definition"
+- PAR: "Soft edge definition. Natural fur boundary. NO rim glow. NO halo."
+
+- REMPLACÉ: "Background light spills onto fur edges (rim lighting)"
+- PAR: "Soft fur-to-background transition. NO glowing edges. NO halo effect."
+
+**3. DERIVATIVE_COMPONENTS PETS (creativeZoneSystem.ts:1860, 1976)**
+- REMPLACÉ: "sunset backlight with translucent ear glow and fur halo"
+- PAR: "sunset warmth with soft fur edge definition no glow no halo"
+
+**4. LIGHTING SETUP PETS (creativeZoneSystem.ts:3868-3873)**
+```
+LIGHTING SETUP: PET/ANIMAL PHOTOGRAPHY (v9.0.10 ANTI-HALO)
+- NO rim light, NO glow, NO halo - use CONTRAST for separation
+- Soft fur-to-background transition via tonal separation
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `enhance-image/index.ts` | +ANTI_HALO_REGEX, appliqué aux animaux |
+| `creativeZoneSystem.ts` | TRANSMISSIVE, DERIVATIVE_COMPONENTS.PETS, LIGHTING SETUP |
+| `promptGenerator.ts` | FUR/COAT RENDERING, SCENE INTEGRATION, LIGHTING ENHANCEMENT |
 
 ---
 

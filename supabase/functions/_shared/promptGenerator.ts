@@ -973,10 +973,10 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 • Subject ISOLATION from environment
 • Edge transitions: Smooth falloff respecting fur boundaries
 
-💡 LIGHTING ENHANCEMENT:
+💡 LIGHTING ENHANCEMENT (v9.0.10 ANTI-HALO):
 • Tapetum lucidum eye shine (natural eye glow for pets)
 • Wet nose specularity (IOR 1.45)
-• Rim lighting to define fur silhouette
+• NO rim lighting - use CONTRAST to define fur silhouette
 
 🎯 STYLE: National Geographic Wildlife Photography - Photorealistic
 ═══════════════════════════════════════════════════════════════════════════
@@ -1113,7 +1113,7 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • Anisotropic reflection on individual fur strands
 • Coat depth layering (undercoat vs guard hairs)
 • Natural sheen distribution based on fur type
-• Hair transmissive rim lighting for edge definition
+• Soft edge definition. Natural fur boundary. NO rim glow. NO halo.
 
 🔒 TEXTURE ENFORCER (v9.0.7 - ANTI-CARTOON):
 • TEXTURE PRIORITY: FUR MUST LOOK COARSE AND ORGANIC
@@ -1128,10 +1128,11 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • Wet cornea specularity (IOR 1.376)
 • NO human catchlight patterns
 
-🌅 SCENE INTEGRATION (Wildlife Photography):
-• Background light spills onto fur edges (rim lighting)
+🌅 SCENE INTEGRATION (Wildlife Photography - v9.0.10 ANTI-HALO):
+• Soft fur-to-background transition. NO glowing edges. NO halo effect.
 • Color temperature matching with environment
 • Natural outdoor or studio pet photography aesthetic
+• Edge definition through CONTRAST, not rim lighting
 
 ⚡ PHYSICS INTEGRITY:
 • SHADOW stays SHADOW (respect luminance hierarchy)

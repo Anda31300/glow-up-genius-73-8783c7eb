@@ -312,6 +312,10 @@ serve(async (req) => {
             // v9.0.9: POSE MODIFICATION REMOVAL - Animals are PERFECT as photographed
             const ANIMAL_POSE_REGEX = /\b(adjust head angle|improve body stance|reposition|change pose|modify stance|alter position|tilt head|turn head|rotate body|adjust ears|perk ears|flatten ears)\b/gi;
 
+            // v9.0.10: ANTI-HALO FILTER - Rim lighting causes unnatural glowing edges on fur
+            // These lighting terms create "radioactive" halos around animals - MUST BE REMOVED
+            const ANTI_HALO_REGEX = /\b(rim lighting|rim light|backlighting|backlit|halo|glow|glowing|dramatic lighting|edge lighting|edge light|contour lighting|contour light)\b/gi;
+
             let recipeDescription = rawRecipeDescription
               .replace(TOXIC_CARTOON_REGEX, '')
               .replace(/\s{2,}/g, ' ')
@@ -322,16 +326,17 @@ serve(async (req) => {
               .replace(/\s{2,}/g, ' ')
               .trim();
 
-            // v9.0.9: ZERO TOLERANCE sanitization for animal categories
+            // v9.0.10: ZERO TOLERANCE sanitization for animal categories
             if (isAnimalCategory) {
               const beforeDesc = recipeDescription;
               const beforePrompt = recipeCoherentPrompt;
 
-              // Apply ALL three safety filters
+              // Apply ALL FOUR safety filters (v9.0.10: Added ANTI_HALO_REGEX)
               recipeDescription = recipeDescription
                 .replace(ANIMAL_ACCESSORY_REGEX, '')
                 .replace(ANIMAL_BEHAVIOR_REGEX, '')
                 .replace(ANIMAL_POSE_REGEX, '')
+                .replace(ANTI_HALO_REGEX, '')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
 
@@ -339,11 +344,12 @@ serve(async (req) => {
                 .replace(ANIMAL_ACCESSORY_REGEX, '')
                 .replace(ANIMAL_BEHAVIOR_REGEX, '')
                 .replace(ANIMAL_POSE_REGEX, '')
+                .replace(ANTI_HALO_REGEX, '')
                 .replace(/\s{2,}/g, ' ')
                 .trim();
 
               if (beforeDesc !== recipeDescription || beforePrompt !== recipeCoherentPrompt) {
-                console.log(`[Variant ${i}] 🚫 v9.0.9: ZERO TOLERANCE - Removed accessories/alcohol/pose modifications from Gemini hallucination`);
+                console.log(`[Variant ${i}] 🚫 v9.0.10: ZERO TOLERANCE - Removed accessories/alcohol/pose/halo terms from Gemini hallucination`);
               }
             }
 
