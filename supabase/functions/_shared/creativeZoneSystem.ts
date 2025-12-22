@@ -535,6 +535,7 @@ export interface DerivativeComponents {
 
 /**
  * 🧬 DERIVATIVE_COMPONENTS - Base de données atomique
+ * v9.0.8: Added sharpness options to bokeh arrays for intelligent depth selection
  * Chaque dimension contient un TABLEAU d'options pour randomisation
  */
 export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComponents>> = {
@@ -571,7 +572,11 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'subtle depth with minimal separation',
         'professional soft background',
         'gentle office bokeh orbs',
-        'clean gradient blur'
+        'clean gradient blur',
+        'hyperfocal sharpness (background visible)',   // v9.0.8
+        'deep depth of field f/11',                     // v9.0.8
+        'environmental context clear',                  // v9.0.8
+        'sharp cinematic background'                    // v9.0.8
       ],
       mood: [
         'confident authority',
@@ -611,7 +616,11 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'soft fairy lights blur',
         'romantic blur circles',
         'gentle sparkle bokeh',
-        'warm creamy background'
+        'warm creamy background',
+        'hyperfocal sharpness (background visible)',   // v9.0.8
+        'deep depth of field f/11',                     // v9.0.8
+        'environmental context clear',                  // v9.0.8
+        'sharp cinematic background'                    // v9.0.8
       ],
       mood: [
         'inviting charm',
@@ -651,7 +660,11 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'water surface shimmer with sparkle highlights f/2.8',
         'distant landmark blur maintaining recognizable silhouette',
         'travel depth bokeh with environmental context preserved',
-        'paradise glow softness with lens flare kiss'
+        'paradise glow softness with lens flare kiss',
+        'hyperfocal sharpness (background visible)',   // v9.0.8
+        'deep depth of field f/11',                     // v9.0.8
+        'environmental context clear',                  // v9.0.8
+        'sharp cinematic background'                    // v9.0.8
       ],
       mood: [
         'explorer joy with authentic discovery excitement',
@@ -1008,7 +1021,11 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'professional depth with gentle gradient falloff',
         'studio infinity blur with no harsh edges',
         'subject-isolating bokeh with subtle tonal variation',
-        'portrait-grade separation with maintained shoulder context'
+        'portrait-grade separation with maintained shoulder context',
+        'hyperfocal sharpness (background visible)',   // v9.0.8
+        'deep depth of field f/11',                     // v9.0.8
+        'environmental context clear',                  // v9.0.8
+        'sharp cinematic background'                    // v9.0.8
       ],
       mood: [
         'commercial-grade polish with editorial confidence',
@@ -1564,7 +1581,11 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'editorial depth context blur with clear subject isolation',
         'commercial f/4.0 minimal blur full outfit visible',
         'lifestyle environmental bokeh recognizable aspirational setting',
-        'runway linear depth gradient clean background separation'
+        'runway linear depth gradient clean background separation',
+        'hyperfocal sharpness (background visible)',   // v9.0.8
+        'deep depth of field f/11',                     // v9.0.8
+        'environmental context clear',                  // v9.0.8
+        'sharp cinematic background'                    // v9.0.8
       ],
       mood: [
         'stylish commercial polish campaign-ready brand confidence',
@@ -1763,7 +1784,11 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'commercial controlled blur f/4 isolating hero product',
         'lifestyle environmental context blur with product sharp',
         'editorial dramatic depth with intentional background softness',
-        'macro detail sharp with surrounding blur for texture emphasis'
+        'macro detail sharp with surrounding blur for texture emphasis',
+        'hyperfocal sharpness (background visible)',   // v9.0.8
+        'deep depth of field f/11',                     // v9.0.8
+        'environmental context clear',                  // v9.0.8
+        'sharp cinematic background'                    // v9.0.8
       ],
       mood: [
         'professional commercial polish purchase-ready confidence',
@@ -1964,7 +1989,11 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'natural depth with recognizable setting and comfort cues',
         'comfortable home background blur with familiar elements',
         'outdoor natural bokeh with grass and foliage softness',
-        'studio clean separation with professional depth control'
+        'studio clean separation with professional depth control',
+        'hyperfocal sharpness (background visible)',   // v9.0.8
+        'deep depth of field f/11',                     // v9.0.8
+        'environmental context clear',                  // v9.0.8
+        'sharp cinematic background'                    // v9.0.8
       ],
       mood: [
         'lovable personality shining with unique character visible',
@@ -3298,6 +3327,25 @@ ${atmospherePrompt}
   // Condensed physics rule (essential for anti-collage)
   directive += `⚡ LIGHT PHYSICS: All zones must share same color temperature from light source. Warm source = warm shadows. Cool source = cool shadows. Mismatch = collage = FAILURE.
 `;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v9.0.8: INTELLIGENT DEPTH STRATEGY - Context-Aware Bokeh
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (intensity === 'subtle' || intensity === 'balanced') {
+    // CAS A: SÉCURITÉ - Préserver la profondeur de champ originale
+    directive += `
+📸 DEPTH: MAINTAIN ORIGINAL DEPTH OF FIELD. Do NOT add artificial blur. Keep background sharpness exactly as source. Zero fake "Portrait Mode" effect.
+`;
+  } else {
+    // CAS B: INTENSE - Décision contextuelle intelligente
+    directive += `
+📸 DEPTH STRATEGY: Context-Aware Optical Intelligence.
+• IF background adds NARRATIVE VALUE (Landmark, Famous Location, Scenic View, Architecture, Event Context) → USE f/8-f/11 (SHARP background - story matters)
+• IF background is CLUTTER/NOISE (Random people, Messy interior, Distracting elements) → USE f/1.8 (Creamy Bokeh - isolate subject)
+• PRIORITIZE: Subject isolation WITHOUT losing environmental storytelling
+• DEFAULT: When in doubt, preserve context with slight separation (f/4)
+`;
+  }
 
   return directive.trim();
 }

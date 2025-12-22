@@ -3536,14 +3536,18 @@ export function sanitizePromptForGeneration(
   }
 
   // ========================================
-  // STEP 2.7: ORPHAN PREPOSITION CLEANUP - v6.7.0 BUG FIX
+  // STEP 2.7: ORPHAN PREPOSITION CLEANUP - v6.7.0 BUG FIX (v9.0.8: Added "by")
   // ========================================
-  // Fix "with .", "without .", "using ." bugs caused by previous aggressive sanitizer
+  // Fix "with .", "without .", "using .", "by ." bugs caused by empty variables
   // These patterns detect orphaned prepositions followed by only punctuation
-  sanitized = sanitized.replace(/\b(with|without|using|via|through)\s+\./g, '.');
-  sanitized = sanitized.replace(/\b(with|without|using|via|through)\s+,/g, ',');
+  // v9.0.8: Added "by" for patterns like "Reduce overexposure by ."
+  sanitized = sanitized.replace(/\b(with|without|using|via|through|by)\s+\./g, '.');
+  sanitized = sanitized.replace(/\b(with|without|using|via|through|by)\s+,/g, ',');
   sanitized = sanitized.replace(/\b(with|without|using|via|through)\s+(with|without|using)\b/g, '$2');
   sanitized = sanitized.replace(/\band\s+(skin|texture|detail)?\s*\./g, '.');
+  // v9.0.8: Additional cleanup for broken variable patterns
+  sanitized = sanitized.replace(/\s+by\s*\.\s*/gi, '. ');   // " by ." or " by." → ". "
+  sanitized = sanitized.replace(/\s+with\s*\.\s*/gi, '. '); // " with ." → ". "
 
   // ========================================
   // STEP 2.8: REMOVED - v6.7.0
