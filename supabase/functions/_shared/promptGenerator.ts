@@ -1376,7 +1376,7 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   // ═══════════════════════════════════════════════════════════════════════════
   const CLOTHING_LOCK = `
 👔 CLOTHING_LOCK (ABSOLUTE - v8.0):
-• Strictly preserve original clothing HUE and LUMINANCE values.
+• STRICTLY PRESERVE original clothing HUE and LUMINANCE values.
 • Do NOT interpret shadow fall-off as fabric color change.
 • Black stays Black. White stays White. Navy stays Navy.
 • Do NOT add, remove, or change any clothing item.
@@ -4808,8 +4808,13 @@ LUMINOSITY MASKING (5 zones):
 • Zone I (0-20%): Deep shadows - DEEPEN by +${shadowDeepen}% density
 • Zone II (20-40%): Shadow midtones - subtle lift
 • Zone III (40-60%): True midtones - LIFT by +${evLift} EV
-• Zone IV (60-80%): Highlight midtones - preserve
-• Zone V (80-100%): Pure highlights - protect from clipping
+• Zone IV (60-80%): Highlight midtones - Warm Cream tonality
+• Zone V (80-100%): SPECULAR LOCK - PURE WHITE (255,255,255). Do NOT tint brightest light sources.
+
+⚡ WHITE POINT PROTECTION (v9.1.4):
+• SPECULAR highlights MUST remain PURE WHITE - no color cast
+• Light sources (catchlights, lamps, sun reflections) = untinted
+• Maintain clean white point for professional finish
 
 VOLUME SCULPTING:
 • Cheekbones: Dodge highlights on upper plane
@@ -4822,6 +4827,11 @@ VOLUME SCULPTING:
 • Subject clothes MUST retain original cool/neutral tones if black/white.
 • No orange cast on white shirts. No warm tint on black suits.
 • Clothing hue/luminance is LOCKED regardless of sculpting.
+
+🌫️ ATMOSPHERIC PERSPECTIVE (v9.1.4):
+• Color grade intensity INCREASES with depth (background stronger)
+• Foreground subject remains CLOSER TO NEUTRAL
+• Creates natural depth separation without filter look
 
 ⚠️ CRITICAL: NO COLOR GRADING. This is LUMINOSITY ONLY.
 • NO global color tint applied
@@ -4957,9 +4967,10 @@ COLOR CHANNEL SEPARATION:
   → Applies to Zone I-II (0-40% luminosity) in BACKGROUND ONLY
   → FOREGROUND SUBJECT EXCLUDED from teal tint
 
-• HIGHLIGHTS: Warm Amber shift (+${highlightAmber} tint on highlight luminosity)
+• HIGHLIGHTS: Crisp Cool White with subtle Amber warmth (+${highlightAmber} tint)
   → Creates warmth and life (adjusted for ${derivative || 'default'} context)
-  → Applies to Zone IV-V (60-100% luminosity)
+  → Applies to Zone IV (60-80% luminosity)
+  → SPECULAR LOCK (Zone V 80-100%): Pure White (255,255,255). No color cast on light sources.
 
 • MIDTONES: PROTECTED - ${dzp.skinFinish === 'radiant' ? 'SUBTLE GLOW' : 'NEUTRAL'}
   → Skin tones live here (Zone III: 40-60%)
@@ -5109,6 +5120,12 @@ COLOR ACCURACY:
 • Vibrance: +${vibrance}% (derivative: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%)
 • Saturation: +${saturationBoost}% (derivative-adjusted)
 • ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'True-to-life'} color rendering
+
+🌈 CHROMATIC PURITY (v9.1.4):
+• Boost Vibrance in MIDTONES/SHADOWS only (Zones I-III)
+• HIGHLIGHTS MUST REMAIN NEUTRAL (Zone IV-V)
+• No color fringing or saturation artifacts in bright areas
+• Clean, pure whites in specular reflections
 
 OPTICAL SIMULATION:
 • Sharpness: Optical lens quality +${sharpness}%

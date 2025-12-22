@@ -1,9 +1,74 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.1.1 - DERIVATIVE-AWARE + INVERTED PYRAMID
+**Version**: v9.1.4 - SANITIZATION + COLOR SCIENCE (White Point Protection)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.1.4 - SANITIZATION + COLOR SCIENCE (White Point Protection)
+
+### Problèmes Résolus
+
+**PROBLÈME 1: Gemini injectait des verbes créatifs en Faithful mode**
+"Transform", "Add", "Create" excitaient l'IA et brisaient la promesse de préservation.
+
+**PROBLÈME 2: Effet "filtre Instagram" - lumières blanches deviennent jaunes/vertes**
+Les HIGHLIGHTS n'étaient pas protégées. Manque de "White Point Protection".
+
+**PROBLÈME 3: CLOTHING_LOCK faible - "preserve" en minuscule ignoré**
+L'IA interprétait "preserve" comme une suggestion, pas un ordre.
+
+### Solution: 4 CHANTIERS CHIRURGICAUX
+
+#### CHANTIER 1: Variables statiques (déjà clean)
+Les constantes BIOMETRIC_LOCK sont statiques - pas d'injection `${framingType}`.
+
+#### CHANTIER 2: Filtre Gemini Hardened (enhance-image/index.ts L371-413)
+```typescript
+// 1. TUEUR DE VERBES
+.replace(/\b(Transform|Change|Alter|Modify|Replace|Improve|Upgrade|Modernize|Add|Create|Insert)\b/gi, "Analyze")
+
+// 2. TUEUR DE PHRASES TOXIQUES
+.replace(/Dramatic changes are AUTHORIZED/gi, "Identity is LOCKED")
+.replace(/You may .* to .*/gi, "")
+
+// 3. TUEUR D'OBJETS
+.replace(/\b(suit|tuxedo|gown|dress|outfit|pose|stance|pocket square|watch|jewelry)\b/gi, "")
+```
+
+#### CHANTIER 3: Color Science Anti-Filtre (promptGenerator.ts)
+
+**V1 (SCULPTOR)**: White Point Protection
+```
+⚡ WHITE POINT PROTECTION (v9.1.4):
+• SPECULAR highlights MUST remain PURE WHITE - no color cast
+• Light sources (catchlights, lamps, sun reflections) = untinted
+
+🌫️ ATMOSPHERIC PERSPECTIVE:
+• Color grade intensity INCREASES with depth (background stronger)
+• Foreground subject remains CLOSER TO NEUTRAL
+```
+
+**V2 (COLORIST)**: Specular Lock
+```
+→ SPECULAR LOCK (Zone V 80-100%): Pure White (255,255,255). No color cast on light sources.
+```
+
+**V3 (OPTICIAN)**: Chromatic Purity
+```
+🌈 CHROMATIC PURITY (v9.1.4):
+• Boost Vibrance in MIDTONES/SHADOWS only (Zones I-III)
+• HIGHLIGHTS MUST REMAIN NEUTRAL (Zone IV-V)
+• No color fringing or saturation artifacts in bright areas
+```
+
+#### CHANTIER 4: CLOTHING_LOCK Emphatic (promptGenerator.ts L1379)
+```
+• STRICTLY PRESERVE original clothing HUE and LUMINANCE values.
+```
+Majuscules = ordre, minuscules = suggestion.
 
 ---
 

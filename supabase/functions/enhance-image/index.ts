@@ -364,22 +364,32 @@ serve(async (req) => {
             }
 
             // =========================================================
-            // v9.1.3: GEMINI SANITIZATION FOR FAITHFUL MODE
+            // v9.1.4: GEMINI SANITIZATION FOR FAITHFUL MODE (HARDENED)
             // Gemini sometimes injects creative verbs ("Transform", "Change")
             // which breaks the FAITHFUL promise of preservation-only
             // =========================================================
             if (renderMode === 'faithful') {
               const beforeSanitize = recipeCoherentPrompt;
 
-              // Désactive les verbes de transformation (ils excitent l'IA)
+              // 1. TUEUR DE VERBES (Transform, Add, Create, Insert...)
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /\b(Transform|Change|Alter|Modify|Replace|Modernize|Upgrade|Revamp|Reimagine|Redesign)\b/gi,
+                /\b(Transform|Change|Alter|Modify|Replace|Improve|Upgrade|Modernize|Add|Create|Insert|Revamp|Reimagine|Redesign)\b/gi,
                 "Analyze"
               );
 
-              // Supprime les hallucinations d'objets/vêtements non demandés
+              // 2. TUEUR DE PHRASES TOXIQUES
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /\b(suit|tuxedo|gown|dress|outfit|pose|stance|wardrobe|attire)\b/gi,
+                /Dramatic changes are AUTHORIZED/gi,
+                "Identity is LOCKED"
+              );
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /You may .* to .*/gi,
+                ""
+              );
+
+              // 3. TUEUR D'OBJETS (Accessoires, Vêtements non demandés)
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /\b(suit|tuxedo|gown|dress|outfit|pose|stance|pocket square|watch|jewelry|wardrobe|attire)\b/gi,
                 ""
               );
 
@@ -393,11 +403,12 @@ serve(async (req) => {
                 ". "
               );
 
-              // Nettoie les espaces multiples
+              // Nettoie les espaces multiples et orphans
               recipeCoherentPrompt = recipeCoherentPrompt.replace(/\s{2,}/g, ' ').trim();
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/\s+\./g, '.').trim();
 
               if (beforeSanitize !== recipeCoherentPrompt) {
-                console.log(`[Variant ${i}] 🧼 v9.1.3: FAITHFUL SANITIZER - Removed creative verbs/hallucinations from Gemini`);
+                console.log(`[Variant ${i}] 🧼 v9.1.4: FAITHFUL SANITIZER (HARDENED) - Removed creative verbs/hallucinations from Gemini`);
               }
             }
 
