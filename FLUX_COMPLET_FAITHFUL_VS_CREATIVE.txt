@@ -1,15 +1,104 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.1.4
+                    GLOW UP GENIUS - FLUX COMPLET v9.1.6
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.1.4 (SANITIZATION + COLOR SCIENCE - White Point Protection)
+Version: v9.1.6 (PHYSICS MASTERCLASS + ANTI-HDR V3)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v9.1.6] FIX V3 - ANTI-HDR Calibration (Optical Clarity)
+---------------------------------------------------------
+PROBLEME: V3 etait trop saturee (Vibrance +20% + derivative +20% = +40%).
+          Resultat = effet HDR sale au lieu de nettete optique propre.
+
+SOLUTION - RECALIBRAGE COMPLET:
+  ❌ SUPPRIME: baseVibrance = 20 * strength
+  ✅ NOUVEAU:  baseVibrance = 5 * strength (reduit de 75%)
+
+  ❌ SUPPRIME: vibrance = baseVibrance + dzp.vibranceMod (pouvait atteindre +40%)
+  ✅ NOUVEAU:  vibrance = Math.min(10, ...) → CAPPE A 10% MAX
+
+  ❌ SUPPRIME: "Texture boost: +microContrast%"
+  ✅ NOUVEAU:  "LOCAL CONTRAST: +25%. DEFINITION: +15%."
+
+  ❌ SUPPRIME: "Vibrance +20% (Non-linear saturation)"
+  ✅ NOUVEAU:  "COLOR FIDELITY: PRESERVE ORIGINAL SATURATION. NO BOOST."
+
+FICHIERS MODIFIES:
+  - promptGenerator.ts:5094-5103 (nouvelles variables localContrast/definition)
+  - promptGenerator.ts:5138-5141 (section PHYSICS recalibree)
+  - promptGenerator.ts:5159-5176 (LOCAL CONTRAST & COLOR FIDELITY)
+  - promptGenerator.ts:5188-5212 (technicalDirectives v9.1.6)
+
+----------------------------------------------------------
+
+[v9.1.5] PHYSICS MASTERCLASS - Ultimate Stabilization
+------------------------------------------------------
+PROBLEME 1: Hallucination de backgrounds (surtout V2).
+PROBLEME 2: Melange des temperatures de couleur (V1 devenait bleu).
+PROBLEME 3: Ressemblance a un filtre Instagram (teinte sur les blancs).
+
+SOLUTION - CHANTIER 1: SCENE_GEOMETRY_LOCK (FIRST!)
+  Nouvelle constante injectee EN PREMIER dans sections[]:
+  ```
+  🔒 SCENE_GEOMETRY_LOCK (ULTIMATE SECURITY - v9.1.5):
+  • FREEZE all background pixels. The location is IMMUTABLE.
+  • Do NOT interpret depth-of-field as an instruction to change the scene.
+  • Do NOT hallucinate new backgrounds, settings, or locations.
+  • Background pixels are READ-ONLY. Quality improvements only.
+  ```
+
+SOLUTION - CHANTIER 2: PHYSICS RULES V1-V4 (AJOUTES, pas remplaces)
+  Chaque moteur recoit maintenant une RULE + PHYSICS au debut de sa philosophy:
+
+  V1: THE SCULPTOR - Volume & Warmth
+    🚨 RULE: Do NOT tint the image blue. NO blue shift allowed.
+    PHYSICS: Kelvin Temperature 5800K (Warm).
+    LUMINOSITY MASK: Apply Warmth (+15 Red/Yellow) ONLY to Zone 0-4.
+    HIGHLIGHTS PROTECTION: Zone 8-10 MUST remain Pure White/Cream.
+
+  V2: THE COLORIST - Cinema
+    🚨 RULE: Do NOT change the background. Do NOT tint skin.
+    PHYSICS: Split Toning.
+    SHADOWS (Zone 0-3): Infuse Teal/Cyan.
+    MIDTONES (Zone 4-7): IDENTITY LOCK. Skin = neutral/warm.
+    HIGHLIGHTS (Zone 8-10): PURE WHITE ANCHOR.
+
+  V3: THE OPTICIAN - Sharpness
+    🚨 RULE: NO dirty HDR. Clean optical look only.
+    PHYSICS: Lens Simulation 85mm f/5.6.
+    LOCAL CONTRAST: +25%. DEFINITION: +15%.
+    COLOR FIDELITY: PRESERVE ORIGINAL SATURATION.
+
+  V4: THE RESTORER - Purist
+    🚨 RULE: Zero creative change. Pure technical correction only.
+    PHYSICS: D65 Neutral Calibration.
+    LIGHTING: PASS-THROUGH (no change).
+    OUTPUT: Same photo, better sensor.
+
+SOLUTION - CHANTIER 3: GEMINI BACKGROUND CENSORSHIP
+  Ajout au FAITHFUL SANITIZER:
+  ```
+  // 4. TUEUR DE BACKGROUND (v9.1.5)
+  .replace(/\b(background|setting|location|place|environment|scenery|backdrop)\b/gi, "")
+  ```
+  → Si Gemini parle du fond, on le censure en Faithful.
+
+FICHIERS MODIFIES:
+  - promptGenerator.ts:1335-1345 (SCENE_GEOMETRY_LOCK)
+  - promptGenerator.ts:1656 (sections[] - position 0)
+  - promptGenerator.ts:4812-4821 (V1 RULE + PHYSICS)
+  - promptGenerator.ts:4970-4978 (V2 RULE + PHYSICS)
+  - promptGenerator.ts:5127-5141 (V3 RULE + PHYSICS)
+  - promptGenerator.ts:5318-5325 (V4 RULE + PHYSICS)
+  - enhance-image/index.ts:396-400 (TUEUR DE BACKGROUND)
+
+----------------------------------------------------------
 
 [v9.1.4] SANITIZATION + COLOR SCIENCE (White Point Protection)
 --------------------------------------------------------------
@@ -144,6 +233,123 @@ FICHIERS MODIFIES:
   - promptGenerator.ts:4494-4576 (V2 buildSculptorBlend → THE COLORIST)
   - promptGenerator.ts:4578-4666 (V3 buildEditorialBlend → THE OPTICIAN)
   - promptGenerator.ts:4668-4791 (V4 buildCorrectorBlend → THE RESTORER)
+
+================================================================================
+                    LE DERIVATIVE = DIRECTEUR DE LA PHOTOGRAPHIE
+================================================================================
+
+Le Derive n'est pas qu'un "filtre couleur". Il agit comme un Directeur de la
+Photographie (DoP) sur un plateau de cinema. Il decide:
+  1. D'ou vient la lumiere (Lighting Pattern)
+  2. Ou elle tape (Zone prioritaire)
+  3. Quelle ambiance elle cree (Mood/Temperature)
+
+--------------------------------------------------------------------------------
+                         1. LE LIGHTING PATTERN
+--------------------------------------------------------------------------------
+
+Chaque derive impose un SCHEMA D'ECLAIRAGE classique de studio photo.
+L'IA sait exactement ou placer les ombres et highlights pour ce schema.
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ DERIVE            │ LIGHTING PATTERN       │ PLACEMENT LUMIERE             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ LinkedIn/Corporate│ BUTTERFLY LIGHTING     │ Lumiere en HAUT, de FACE      │
+│                   │ ou SOFTBOX 45° FRONT   │ → Remplit rides, efface cernes│
+│                   │                        │ → Eclaire T-Zone (front/nez)  │
+│                   │                        │ → Aspect "propre/pro"         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Dating/Romantic   │ REMBRANDT LIGHTING     │ Lumiere LATERALE (45° cote)   │
+│                   │                        │ → Triangle lumiere sur joue   │
+│                   │                        │ → Mystere et profondeur       │
+│                   │                        │ → Aspect "seduisant"          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Cyberpunk/Editorial│ SPLIT LIGHTING        │ Deux sources OPPOSEES         │
+│                   │ ou RIM LIGHT           │ (ex: rouge gauche, bleu droit)│
+│                   │                        │ → Sculpte les contours        │
+│                   │                        │ → Centre en penombre esthetique│
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Vacation/Party    │ GOLDEN HOUR            │ Lumiere BASSE et CHAUDE       │
+│                   │                        │ → 5800K dore, ombres douces   │
+│                   │                        │ → Aspect "soleil couchant"    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Fitness           │ HARD LIGHT 45°         │ Lumiere DURE et ANGLEE        │
+│                   │                        │ → Accentue muscles/definition │
+│                   │                        │ → Micro-contraste eleve       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                    2. LA CONTRAINTE DE REALITE (Faithful vs Creative)
+--------------------------------------------------------------------------------
+
+Le systeme est INTELLIGENT: il respecte la physique de la photo originale.
+
+EN MODE FAITHFUL:
+  Le systeme analyse la lumiere EXISTANTE via Gemini.
+
+  Exemple: Ta lumiere vient de GAUCHE, et tu demandes "LinkedIn".
+  → Le systeme ne va PAS forcer la lumiere a DROITE (ca ferait faux).
+  → Il applique le STYLE "Softbox" en RESPECTANT ta direction d'origine.
+  → Il "nettoie" la lumiere existante pour qu'elle RESSEMBLE a du LinkedIn,
+    sans deplacer le soleil.
+
+  C'est ca le "PASS-THROUGH" de V4 et les LOCKS de V1-V3:
+  On AMELIORE la lumiere existante, on ne la REMPLACE pas.
+
+EN MODE CREATIVE (Intense):
+  La, le systeme a le DROIT de bouger les lampes virtuelles.
+
+  Exemple: Tu demandes "Cyberpunk".
+  → Il peut "eteindre" la lumiere du plafond.
+  → "Allumer" un neon sur le cote.
+  → Changer TOTALEMENT la direction des ombres sur ton visage.
+
+  C'est le "SEMANTIC RELIGHTING" qui est AUTORISE seulement en Creative/Intense.
+
+--------------------------------------------------------------------------------
+                    3. LA CARTE TOPOGRAPHIQUE DE LA RETOUCHE
+--------------------------------------------------------------------------------
+
+En resume, le Derive definit une "carte topographique" du visage:
+
+LinkedIn:     "Eclaircis le FRONT, uniformise la peau, efface les ombres dures"
+              → Zone prioritaire: T-Zone (front, nez, menton)
+
+Dating:       "Assombris la JOUE opposee, ajoute du mystere"
+              → Zone prioritaire: Joues laterales
+
+Cyberpunk:    "Allume l'OREILLE et l'EPAULE en contre-jour"
+              → Zone prioritaire: Contours (rim light)
+
+C'est ce CIBLAGE ZONAL qui donne le volume "3D" et evite l'effet plat.
+
+--------------------------------------------------------------------------------
+                    4. IMPLEMENTATION TECHNIQUE (getDerivativeZonePriority)
+--------------------------------------------------------------------------------
+
+La fonction getDerivativeZonePriority(derivative) retourne pour chaque derive:
+
+  interface DerivativeZonePriority {
+    microContrastMod: number;     // LinkedIn: +20%, Dating: -10%
+    skinFinish: string;           // 'matte' | 'natural' | 'radiant' | 'glowy'
+    warmthShift: number;          // Kelvin offset (Dating: +400K, LinkedIn: -200K)
+    vibranceMod: number;          // Vacation: +20%, LinkedIn: -5%
+    saturationMod: number;
+    clarityMod: number;
+    blackPointMod: number;        // Cyberpunk: +5% (crush), Party: -1% (lift)
+    glowFactor: number;
+    zonePriority: string;         // 'shadows' | 'midtones' | 'highlights'
+    mood: string;
+    qualityGoal: string;
+    lightingStyle: string;        // "Studio Butterfly", "Golden Hour", etc.
+    lightingPatterns: string[];   // ["Butterfly", "Fill"], ["Rembrandt"], etc.
+  }
+
+Chaque moteur V1-V4 utilise ces valeurs pour MODULER ses operations:
+  - V1 utilise warmthShift pour doser le 5800K
+  - V2 utilise lightingPatterns pour le Split Toning
+  - V3 utilise vibranceMod (maintenant CAPPE a 10%)
+  - V4 reste en PASS-THROUGH quel que soit le derive
 
 ================================================================================
 
