@@ -1449,9 +1449,42 @@ variantPrompt = engine.fullDirective; // Tout est inclus. FIN.
 
 ---
 
-## 🚶 RÈGLE 6 : LOGIQUE DE POSE (SÉPARATION STRICTE FAITHFUL/CREATIVE) - v9.0.12
+## 🚶 RÈGLE 6 : LOGIQUE DE POSE (SÉPARATION STRICTE FAITHFUL/CREATIVE) - v9.0.12b
 
 **🚨 RÈGLE CARDINALE:** La gestion de la POSE est STRICTEMENT DIFFÉRENTE entre les deux modes. Ne JAMAIS confondre.
+
+### 🎯 CATÉGORIES APPLICABLES (RESTRICTION v9.0.12b)
+
+**POSE s'applique UNIQUEMENT aux sujets vivants (humains + animaux) :**
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ CATÉGORIES AVEC POSE (isPosableCategory = true)                         │
+├─────────────────────────────────────────────────────────────────────────┤
+│ ✅ HUMAINES: selfie, portrait, couple, group, fashion, headshot, beauty │
+│ ✅ ANIMALES: pet, animal                                                 │
+├─────────────────────────────────────────────────────────────────────────┤
+│ CATÉGORIES SANS POSE (isPosableCategory = false)                        │
+├─────────────────────────────────────────────────────────────────────────┤
+│ ❌ OBJETS: product, object, tech                                         │
+│ ❌ NOURRITURE: food, cuisine, dish                                       │
+│ ❌ ARCHITECTURE: real estate, interior, building                         │
+│ ❌ AUTRES: art, nature, landscape                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+**CODE DE VÉRIFICATION (v9.0.12b):**
+```typescript
+const isPosableCategory =
+  ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => category.toLowerCase().includes(h)) ||
+  category.toLowerCase().includes('pet') ||
+  category.toLowerCase().includes('animal');
+
+// POSE_LOCK / POSE_FLEX / DYNAMIC POSE s'activent SEULEMENT si isPosableCategory = true
+```
+
+**⚠️ POURQUOI:** Les objets, produits et nourriture n'ont pas de "pose" - ils sont inanimés. Injecter des directives POSE crée de la confusion pour le modèle AI.
 
 ### MODE FAITHFUL = VERROUILLAGE TOTAL (100% STATIQUE)
 
@@ -1500,11 +1533,13 @@ Dans `buildCreativeEngine` (Moteurs 1, 2, 3) :
 ### 📋 CHECKLIST POSE AVANT COMMIT
 
 ```
+□ POSE directives UNIQUEMENT pour isPosableCategory (humains/animaux) ?
 □ FAITHFUL : POSE_LOCK dans TOUTES les intensités (V1-V4) ?
 □ CREATIVE SUBTLE : POSE_LOCK forcé ?
 □ CREATIVE BALANCED/INTENSE : POSE_UNLOCK par défaut ?
 □ EXCEPTION face-only/closeup gérée en CREATIVE ?
 □ Aucun "Dynamic Pose" en mode FAITHFUL ?
+□ Objects/Food/Products : AUCUNE mention de "pose" ?
 ```
 
 ### ❌ ERREURS À NE JAMAIS RÉPÉTER
@@ -1522,5 +1557,5 @@ Dans `buildCreativeEngine` (Moteurs 1, 2, 3) :
 
 ---
 
-**🔒 VERSION:** v9.0.12 - POSE SEPARATION FIX (Faithful Static / Creative Dynamic)
+**🔒 VERSION:** v9.0.12b - POSE CATEGORY RESTRICTION (Human/Animal Only)
 **📅 Dernière mise à jour:** 2025-12-22

@@ -1356,12 +1356,19 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 `.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 2a. POSE_LOCK - v9.0.12 - FAITHFUL MODE = 100% STATIC
+  // 2a. POSE_LOCK - v9.0.12b - FAITHFUL MODE = 100% STATIC
   // ═══════════════════════════════════════════════════════════════════════════
-  // CRITICAL: Faithful mode NEVER changes pose, regardless of intensity
-  // This is the key difference between Faithful and Creative modes
+  // CRITICAL: Only applies to LIVING SUBJECTS (humans + animals)
+  // Objects, products, food have no "pose" to preserve
   // ═══════════════════════════════════════════════════════════════════════════
-  const POSE_LOCK = `
+  const catLower = (category || '').toLowerCase();
+  const isPosableCategory =
+    ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty'].some(h => catLower.includes(h)) ||
+    catLower.includes('pet') || catLower.includes('animal');
+
+  let POSE_LOCK = '';
+  if (isPosableCategory) {
+    POSE_LOCK = `
 🚶 POSE_LOCK (ABSOLUTE - v9.0.12 - FAITHFUL MODE):
 • STRICTLY PRESERVE original body position, head angle, and gesture.
 • NO movement authorized - subject stance is SACRED.
@@ -1369,8 +1376,10 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 • Limbs, torso, head orientation: FROZEN as photographed.
 • This applies to ALL intensities (Subtle, Balanced, Intense) in Faithful mode.
 `.trim();
-
-  console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12: ABSOLUTE (${intensity})`);
+    console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12b: ACTIVATED for ${category}`);
+  } else {
+    console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12b: SKIPPED (${category} is not a posable category)`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2b. SCENE_LOCK - v8.0.19 - Anti-Background Hallucination

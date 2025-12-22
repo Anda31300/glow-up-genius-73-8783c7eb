@@ -1,9 +1,44 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.12 - POSE SEPARATION FIX (Faithful Static / Creative Dynamic)
+**Version**: v9.0.12b - POSE CATEGORY RESTRICTION (Human/Animal Only)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎯 v9.0.12b - POSE CATEGORY RESTRICTION (Human/Animal Only)
+
+### Problème Résolu
+**POSE sur objets inanimés**: Les directives POSE (POSE_LOCK, DYNAMIC POSE) étaient injectées même pour les catégories non-vivantes (objets, produits, nourriture), causant de la confusion pour le modèle AI.
+
+### Solution: RESTRICTION PAR CATÉGORIE
+
+```typescript
+// buildFaithfulPrompt - Détection de catégorie "posable" (L1364-1367)
+const isPosableCategory =
+  ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h)) ||
+  catLower.includes('pet') || catLower.includes('animal');
+
+// POSE_LOCK s'active SEULEMENT si isPosableCategory = true
+let POSE_LOCK = '';
+if (isPosableCategory) {
+  POSE_LOCK = `...directive POSE_LOCK...`;
+}
+```
+
+| Catégorie | POSE Directive |
+|-----------|----------------|
+| selfie, portrait, couple, group, fashion | ✅ POSE_LOCK / DYNAMIC POSE |
+| pet, animal | ✅ POSE_LOCK / POSE_FLEX |
+| food, product, object, real estate | ❌ AUCUNE |
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `promptGenerator.ts` | POSE_LOCK conditionnel sur isPosableCategory (L1364-1382) |
+| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | +Section CATÉGORIES APPLICABLES dans RÈGLE 6 |
 
 ---
 
