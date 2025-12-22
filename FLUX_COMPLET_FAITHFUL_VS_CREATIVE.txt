@@ -1,15 +1,134 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.2.1
+                    GLOW UP GENIUS - FLUX COMPLET v9.2.2
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.2.1 (FINE TUNING - Anti-Crunchy Caps + Negatives Verification)
+Version: v9.2.2 (NANO BANANA OPTIMIZER - Derivative Override + Prompt Compression)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v9.2.2] NANO BANANA OPTIMIZER - Mission 1000$
+============================================================
+
+OBJECTIF: Résoudre les 6 problèmes critiques identifiés dans la génération de prompts:
+  1. CONFLIT THERMAL: Cyberpunk recevait NEUTRAL au lieu de DEEP_COOL
+  2. RÉFÉRENCES CROISÉES V1/V2/V3 dans les directives (confusion)
+  3. PROMPTS TROP LONGS: ~900 mots → cible ~200 mots
+  4. REDONDANCES: ~40% de contenu dupliqué
+  5. JARGON TECHNIQUE: Nano Banana ne comprend pas "Zone I" ou "High-Pass"
+  6. TROP DE LOCKS: 8 types → consolidés en 3
+
+MODIFICATIONS APPLIQUÉES:
+
+STEP 1: THERMAL INTELLIGENCE (promptGenerator.ts)
+-------------------------------------------------
+
+1.1 DERIVATIVE OVERRIDE - getThermalProfile() accepte maintenant `derivative?`:
+
+    COLD DERIVATIVES → Force DEEP_COOL:
+    - cyberpunk, cyber, neon, night, blue hour, twilight
+    - moonlight, blade runner, sci-fi, matrix, tron
+    - winter, frost, ice, arctic, nordic, cold
+    - gothic, dark, noir, moody night, urban night
+
+    WARM DERIVATIVES → Force DEEP_WARM:
+    - golden hour, sunset, sunrise, fire, candle, flame
+    - autumn, fall, vintage, retro, sepia, nostalgic
+    - warm, cozy, romantic, golden, amber, bronze
+
+1.2 DIRECTIVES SIMPLIFIÉES (suppression V1/V2/V3):
+
+    AVANT: "🌡️ THERMAL PROFILE: DEEP_COOL (8000K+) - FROST LOCK - v9.2.0 SPECTRUM ENGINE
+           • NO WARMTH ALLOWED. Preserve Blue/Cyan/Magenta integrity.
+           • Kelvin: 8000K+ (night/neon/cyberpunk)
+           • V1: FROST LOCK - Sculpt with LUMINANCE ONLY. Zero warmth injection.
+           • V2: NO AMBER. Shadows = Cyan. Highlights = White/Magenta. KILL YELLOW/ORANGE.
+           • V3: CLINICAL sharpness. High-Pass Icy Clarity. Blue channel micro-contrast."
+
+    APRÈS: "THERMAL: DEEP_COOL (8000K+) - FROST LOCK ACTIVE
+           Preserve Blue/Cyan/Magenta integrity. NO warmth injection.
+           Shadows: Cyan tones. Highlights: White/Magenta. KILL YELLOW/ORANGE."
+
+1.3 APPELS MIS À JOUR:
+    - V1 buildPuristBlend: getThermalProfile(lightingConditions, derivative)
+    - V2 buildSculptorBlend: getThermalProfile(lightingConditions, derivative)
+    - V3 buildEditorialBlend: getThermalProfile(lightingConditions, derivative)
+
+STEP 2: NANO BANANA OPTIMIZER (aiClient.ts)
+-------------------------------------------
+
+Nouvelle fonction: optimizeForNanoBanana(prompt: string): string
+
+2.1 TRADUCTION TECHNIQUE → VISUEL:
+
+    | Technique | Visuel |
+    |-----------|--------|
+    | Zone 0 | pure black |
+    | Zone I | deep shadows |
+    | Zone IV | dark midtones |
+    | Zone V | neutral gray |
+    | Zone VIII | highlights |
+    | Zone 0-4 | shadow regions |
+    | Micro-contrast | fine detail enhancement |
+    | High-Pass filter | edge sharpening |
+    | Dodge & Burn | selective brightening and darkening |
+    | Frequency Separation | skin texture preservation |
+    | Subsurface scattering | natural skin glow |
+    | Split Toning | color grading |
+    | 2800K | warm candlelight |
+    | 6500K | cool overcast |
+    | 8000K | cold blue light |
+
+2.2 CONSOLIDATION DES LOCKS (8 → 3 MEGA-LOCKS):
+
+    IDENTITY LOCK (facial, body, biometrics):
+      - BIOMETRIC_LOCK, IDENTITY_LOCK, FACIAL_LOCK, MORPHOLOGY_LOCK
+      → "IDENTITY LOCK: Preserve exact facial structure, features, and proportions"
+
+    SCENE LOCK (composition, framing):
+      - SCENE_LOCK, COMPOSITION_LOCK, FRAMING_LOCK, BACKGROUND_LOCK
+      → "SCENE LOCK: Maintain composition, framing, and background elements"
+
+    COLOR LOCK (thermal, tones):
+      - FROST_LOCK, THERMAL_LOCK, COLOR_LOCK, WARMTH_LOCK
+      → "COLOR LOCK: Respect thermal profile and color grading intent"
+
+2.3 EXCEPTION V4 PURIST:
+    Si le prompt contient "D65", "TECHNICAL REFERENCE", "CALIBRATED", ou "V4 THE PURIST":
+    → Garder les termes techniques (le mode Puriste a besoin de précision)
+
+2.4 DÉDUPLICATION + NETTOYAGE:
+    - Suppression emojis, version tags, brackets
+    - Fusion des lignes similaires
+    - Cible: 75% de réduction (~900 → ~200 chars)
+
+STEP 3: INTÉGRATION + DUAL LOGGING (aiClient.ts)
+------------------------------------------------
+
+Appel après sanitizePromptForGeneration():
+
+  const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
+  const cleanPrompt = optimizeForNanoBanana(sanitizedPrompt);
+
+DUAL LOGGING (pour debug):
+  [aiClient] PRE-OPTIMIZATION (894 chars): ...
+  [NANO-OPTIMIZER] Optimized: 894 → 234 chars (74% reduction)
+  [NANO-OPTIMIZER] MEGA-LOCKS: Identity=true, Scene=true, Color=true
+  [aiClient] POST-OPTIMIZATION (234 chars): ...
+
+FICHIERS MODIFIÉS:
+  - promptGenerator.ts: getThermalProfile() avec derivative override
+  - promptGenerator.ts: Directives thermiques simplifiées (sans V1/V2/V3)
+  - promptGenerator.ts: Appels V1/V2/V3 passent maintenant derivative
+  - aiClient.ts: Nouvelle fonction optimizeForNanoBanana()
+  - aiClient.ts: Intégration dans callNanoBananaImageGeneration()
+  - aiClient.ts: Dual logging avant/après optimisation
+
+----------------------------------------------------------
 
 [v9.2.1] FINE TUNING - Calibrage de Précision (Anti-Crunchy)
 ============================================================

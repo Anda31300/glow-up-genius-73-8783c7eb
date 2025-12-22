@@ -695,6 +695,250 @@ ${exampleOutput}
 }
 
 /**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🍌 v9.2.2: NANO BANANA OPTIMIZER
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Compresses and optimizes prompts for Nano Banana image generation.
+ *
+ * WHAT IT DOES:
+ * 1. Translates technical Lightroom jargon → Visual descriptions Nano Banana understands
+ * 2. Consolidates 8+ LOCKS into 3 MEGA-LOCKS (Identity / Scene / Color)
+ * 3. Deduplicates redundant instructions
+ * 4. EXCEPTION: V4 PURIST prompts with "D65" or "TECHNICAL REFERENCE" keep technical terms
+ *
+ * TARGET: ~900 words → ~200 words (75% reduction)
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+function optimizeForNanoBanana(prompt: string): string {
+  const originalLength = prompt.length;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ V4 PURIST EXCEPTION: Keep ALL technical terms - NO translation allowed
+  // This mode is "Puriste" - it needs precise calibration vocabulary
+  // ═══════════════════════════════════════════════════════════════════════════
+  const v4PuristMarkers = [
+    // Primary V4 markers
+    'D65',                       // White balance reference
+    'V4 THE PURIST',             // Explicit mode name
+    'V4 CORRECTOR',              // V4 signature
+    'TECHNICAL REFERENCE',       // Technical mode flag
+    'CALIBRATED',                // Calibration mode
+    // Technical terms that indicate V4 mode
+    'Neutral Grey',              // Calibration target
+    'Neutral Gray',              // US spelling
+    'White Balance',             // WB correction
+    'Frequency Separation',      // Technical retouching term
+    'Color Checker',             // Calibration tool reference
+    'Reference Target',          // Calibration vocabulary
+    'NO RELIGHTING',             // V4 specific rule
+    'PHYSICS:'                   // V4 physics section marker
+  ];
+
+  const isV4Purist = v4PuristMarkers.some(marker => prompt.includes(marker));
+
+  if (isV4Purist) {
+    const detectedMarker = v4PuristMarkers.find(m => prompt.includes(m));
+    console.log(`[NANO-OPTIMIZER] 🔬 V4 PURIST detected (marker: "${detectedMarker}") - SKIPPING all translations`);
+
+    // MINIMAL cleanup ONLY - preserve ALL technical vocabulary
+    let optimized = prompt
+      // Remove ONLY decorative elements (emojis, special chars)
+      .replace(/[•→═▸●🌡️🎯❄️🔥🌅🌧️☀️⚠️🛡️📐🔬🎨💼👤🏖️💍🎉👥🐾🍔🌃🏠🌿📸🎮⚡🌙🔒]/g, '')
+      // Remove version tags
+      .replace(/v\d+\.\d+(\.\d+)?[a-z]?/gi, '')
+      // Clean multiple spaces
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+    console.log(`[NANO-OPTIMIZER] V4 PURIST PRESERVED: ${originalLength} → ${optimized.length} chars`);
+    console.log(`[NANO-OPTIMIZER] 🔒 SKIPPED: Dictionary translation, Lock consolidation, Deduplication`);
+    return optimized;  // ← EARLY RETURN: Skip ALL other processing
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📚 TECHNICAL → VISUAL DICTIONARY
+  // Nano Banana doesn't understand Lightroom terms - translate to visual concepts
+  // ═══════════════════════════════════════════════════════════════════════════
+  const technicalToVisual: Record<string, string> = {
+    // Zone System (Ansel Adams) → Visual descriptions
+    'Zone 0': 'pure black',
+    'Zone I': 'deep shadows',
+    'Zone II': 'dark shadows',
+    'Zone III': 'shadow detail',
+    'Zone IV': 'dark midtones',
+    'Zone V': 'neutral gray',
+    'Zone VI': 'light midtones',
+    'Zone VII': 'bright areas',
+    'Zone VIII': 'highlights',
+    'Zone IX': 'bright highlights',
+    'Zone X': 'pure white',
+    'Zone 0-4': 'shadow regions',
+    'Zone 5-6': 'midtone regions',
+    'Zone 7-10': 'highlight regions',
+
+    // Lightroom/Technical terms → Visual
+    'Micro-contrast': 'fine detail enhancement',
+    'micro-contrast': 'fine detail enhancement',
+    'High-Pass filter': 'edge sharpening',
+    'high-pass': 'edge sharpening',
+    'Dodge & Burn': 'selective brightening and darkening',
+    'dodge and burn': 'selective brightening and darkening',
+    'Frequency Separation': 'skin texture preservation',
+    'frequency separation': 'skin texture preservation',
+    'Subsurface scattering': 'natural skin glow',
+    'subsurface scattering': 'natural skin glow',
+    'Split Toning': 'color grading',
+    'split toning': 'color grading',
+    'Luminosity mask': 'brightness-based selection',
+    'luminosity mask': 'brightness-based selection',
+    'EV lift': 'exposure increase',
+    'ev lift': 'exposure increase',
+    '+EV': 'brighter',
+    '-EV': 'darker',
+    'Kelvin': 'color temperature',
+    'kelvin': 'color temperature',
+    '2800K': 'warm candlelight',
+    '3800K': 'warm indoor light',
+    '5500K': 'daylight balanced',
+    '6500K': 'cool overcast',
+    '8000K': 'cold blue light',
+    'D65 reference': 'neutral daylight',
+    'Chromatic adaptation': 'color balance',
+    'chromatic adaptation': 'color balance',
+    'Tint correction': 'green/magenta balance',
+    'tint correction': 'green/magenta balance',
+    'Black Point': 'shadow depth',
+    'black point': 'shadow depth',
+    'White Point': 'highlight brightness',
+    'white point': 'highlight brightness'
+  };
+
+  let optimized = prompt;
+
+  // Apply technical → visual translations
+  for (const [technical, visual] of Object.entries(technicalToVisual)) {
+    optimized = optimized.replace(new RegExp(technical.replace(/[+]/g, '\\+'), 'gi'), visual);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔒 LOCK CONSOLIDATION: 8 locks → 3 MEGA-LOCKS
+  // ═══════════════════════════════════════════════════════════════════════════
+  const lockPatterns = {
+    // IDENTITY LOCK (face, body, biometrics)
+    identity: [
+      /BIOMETRIC[_\s]?LOCK[^.]*\./gi,
+      /IDENTITY[_\s]?LOCK[^.]*\./gi,
+      /FACIAL[_\s]?LOCK[^.]*\./gi,
+      /MORPHOLOGY[_\s]?LOCK[^.]*\./gi,
+      /ANTI[_\s]?MORPHING[^.]*\./gi,
+      /preserve.*facial.*structure[^.]*\./gi,
+      /no.*facial.*changes[^.]*\./gi
+    ],
+    // SCENE LOCK (composition, framing, background)
+    scene: [
+      /SCENE[_\s]?LOCK[^.]*\./gi,
+      /COMPOSITION[_\s]?LOCK[^.]*\./gi,
+      /FRAMING[_\s]?LOCK[^.]*\./gi,
+      /BACKGROUND[_\s]?LOCK[^.]*\./gi,
+      /preserve.*composition[^.]*\./gi,
+      /no.*cropping[^.]*\./gi
+    ],
+    // COLOR LOCK (thermal, tones, grading)
+    color: [
+      /FROST[_\s]?LOCK[^.]*\./gi,
+      /THERMAL[_\s]?LOCK[^.]*\./gi,
+      /COLOR[_\s]?LOCK[^.]*\./gi,
+      /WARMTH[_\s]?LOCK[^.]*\./gi,
+      /preserve.*color.*integrity[^.]*\./gi,
+      /no.*warmth[^.]*\./gi
+    ]
+  };
+
+  // Remove individual locks (will be replaced by mega-locks)
+  let hasIdentityLock = false;
+  let hasSceneLock = false;
+  let hasColorLock = false;
+
+  for (const pattern of lockPatterns.identity) {
+    if (pattern.test(optimized)) hasIdentityLock = true;
+    optimized = optimized.replace(pattern, '');
+  }
+  for (const pattern of lockPatterns.scene) {
+    if (pattern.test(optimized)) hasSceneLock = true;
+    optimized = optimized.replace(pattern, '');
+  }
+  for (const pattern of lockPatterns.color) {
+    if (pattern.test(optimized)) hasColorLock = true;
+    optimized = optimized.replace(pattern, '');
+  }
+
+  // Build consolidated MEGA-LOCKS section
+  const megaLocks: string[] = [];
+  if (hasIdentityLock) {
+    megaLocks.push('IDENTITY LOCK: Preserve exact facial structure, features, and proportions');
+  }
+  if (hasSceneLock) {
+    megaLocks.push('SCENE LOCK: Maintain composition, framing, and background elements');
+  }
+  if (hasColorLock) {
+    megaLocks.push('COLOR LOCK: Respect thermal profile and color grading intent');
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧹 DEDUPLICATION + CLEANUP
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Remove decorative elements
+  optimized = optimized
+    .replace(/[═▸→●•🌡️🎯❄️🔥🌅🌧️☀️⚠️🛡️📐🔬🎨💼👤🏖️💍🎉👥🐾🍔🌃🏠🌿📸🎮⚡🌙🔒]/g, '')
+    .replace(/v\d+\.\d+(\.\d+)?[a-z]?/gi, '')  // Version numbers
+    .replace(/\[.*?\]/g, '')  // [brackets]
+    .replace(/SPECTRUM ENGINE/gi, '')
+    .replace(/DIGITAL DARKROOM/gi, '')
+    .replace(/KELVIN-SPECTRUM/gi, '')
+    .replace(/Fine Art:/gi, '')
+    .replace(/Philosophy:/gi, '')
+    .replace(/Technique:/gi, '');
+
+  // Split into lines and deduplicate similar content
+  const lines = optimized.split(/[.\n]/).map(l => l.trim()).filter(l => l.length > 5);
+  const uniqueLines: string[] = [];
+  const seenConcepts = new Set<string>();
+
+  for (const line of lines) {
+    // Create a simplified key for comparison (lowercase, no numbers)
+    const key = line.toLowerCase().replace(/\d+/g, '').replace(/\s+/g, ' ').substring(0, 30);
+    if (!seenConcepts.has(key)) {
+      seenConcepts.add(key);
+      uniqueLines.push(line);
+    }
+  }
+
+  // Reconstruct optimized prompt
+  optimized = uniqueLines.join('. ');
+
+  // Add mega-locks at the end if any exist
+  if (megaLocks.length > 0) {
+    optimized += '\n\n' + megaLocks.join('. ') + '.';
+  }
+
+  // Final cleanup
+  optimized = optimized
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\.\s*\./g, '.')
+    .replace(/,\s*,/g, ',')
+    .trim();
+
+  const finalLength = optimized.length;
+  const reduction = Math.round((1 - finalLength / originalLength) * 100);
+
+  console.log(`[NANO-OPTIMIZER] 🍌 Optimized: ${originalLength} → ${finalLength} chars (${reduction}% reduction)`);
+  console.log(`[NANO-OPTIMIZER] 🔒 MEGA-LOCKS: Identity=${hasIdentityLock}, Scene=${hasSceneLock}, Color=${hasColorLock}`);
+
+  return optimized;
+}
+
+/**
  * ========================================
  * REPLICATE NANOBANANA - GÉNÉRATION D'IMAGES
  * ========================================
@@ -794,10 +1038,24 @@ export async function callNanoBananaImageGeneration(
       // Removes ALL emojis, markdown, and meta-comments from the COMPLETE prompt
       const renderModeForSanitizer: 'faithful' | 'creative' =
         explicitMode === 'subtle' ? 'faithful' : 'creative';
-      const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
-      console.log(`[aiClient] SANITIZER: ${finalPrompt.length} → ${cleanPrompt.length} chars (${Math.round((1 - cleanPrompt.length / finalPrompt.length) * 100)}% reduction)`);
+      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
+      console.log(`[aiClient] SANITIZER: ${finalPrompt.length} → ${sanitizedPrompt.length} chars (${Math.round((1 - sanitizedPrompt.length / finalPrompt.length) * 100)}% reduction)`);
 
-      // 🎯 v3.0.2: Final log showing EXACTLY what is sent to Replicate (100% English, no emojis, no contradictions)
+      // 🍌 v9.2.2: NANO BANANA OPTIMIZER - Compress & translate for image model
+      // DUAL LOGGING: Before/After for debugging
+      console.log(`[aiClient] ════════════════════════════════════════`);
+      console.log(`[aiClient] 🔍 PRE-OPTIMIZATION (${sanitizedPrompt.length} chars):`);
+      console.log(`[aiClient] ${sanitizedPrompt.substring(0, 300)}${sanitizedPrompt.length > 300 ? '...' : ''}`);
+      console.log(`[aiClient] ════════════════════════════════════════`);
+
+      const cleanPrompt = optimizeForNanoBanana(sanitizedPrompt);
+
+      console.log(`[aiClient] ════════════════════════════════════════`);
+      console.log(`[aiClient] 🍌 POST-OPTIMIZATION (${cleanPrompt.length} chars):`);
+      console.log(`[aiClient] ${cleanPrompt.substring(0, 300)}${cleanPrompt.length > 300 ? '...' : ''}`);
+      console.log(`[aiClient] ════════════════════════════════════════`);
+
+      // 🎯 v9.2.2: Final log showing EXACTLY what is sent to Replicate
       console.log(`[aiClient] 🚀 SENDING PROMPT TO REPLICATE (mode=${explicitMode}, ${cleanPrompt.length} chars):`);
       console.log(`[aiClient] ────────────────────────────────────────`);
       console.log(`[aiClient] ${cleanPrompt.substring(0, 500)}${cleanPrompt.length > 500 ? '...[truncated]' : ''}`);

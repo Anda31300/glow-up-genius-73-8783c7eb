@@ -4476,9 +4476,60 @@ export interface ThermalAnalysis {
   directive: string;              // Ready-to-inject prompt directive
 }
 
-export function getThermalProfile(lightingConditions: string | undefined): ThermalAnalysis {
+export function getThermalProfile(lightingConditions: string | undefined, derivative?: string): ThermalAnalysis {
   const lighting = (lightingConditions || '').toLowerCase().trim();
-  console.log(`[KELVIN-SPECTRUM] 🌡️ Analyzing lighting: "${lighting}"`);
+  const derivativeLower = (derivative || '').toLowerCase().trim();
+  console.log(`[KELVIN-SPECTRUM] 🌡️ Analyzing lighting: "${lighting}" | Derivative: "${derivativeLower}"`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚨 v9.2.2: DERIVATIVE OVERRIDE - Force thermal profile based on derivative name
+  // Priority: Derivative > Lighting Keywords (because derivative defines artistic intent)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // ❄️ COLD DERIVATIVES - Force DEEP_COOL regardless of lighting
+  const coldDerivatives = [
+    'cyberpunk', 'cyber', 'neon', 'night', 'blue hour', 'twilight',
+    'moonlight', 'blade runner', 'sci-fi', 'matrix', 'tron',
+    'winter', 'frost', 'ice', 'arctic', 'nordic', 'cold',
+    'gothic', 'dark', 'noir', 'moody night', 'urban night'
+  ];
+
+  if (coldDerivatives.some(d => derivativeLower.includes(d))) {
+    console.log(`[KELVIN-SPECTRUM] 🚨 DERIVATIVE OVERRIDE: "${derivative}" → Force DEEP_COOL (ignoring lighting)`);
+    return {
+      profile: 'DEEP_COOL',
+      kelvinEstimate: 8000,
+      warmthAllowed: 0,
+      coolBoost: 40,
+      needsTintCorrection: false,
+      directive: `THERMAL: DEEP_COOL (8000K+) - FROST LOCK ACTIVE
+Preserve Blue/Cyan/Magenta integrity. NO warmth injection.
+Shadows: Cyan tones. Highlights: White/Magenta. KILL YELLOW/ORANGE.`
+    };
+  }
+
+  // 🔥 WARM DERIVATIVES - Force DEEP_WARM regardless of lighting
+  const warmDerivatives = [
+    'golden hour', 'sunset', 'sunrise', 'fire', 'candle', 'flame',
+    'autumn', 'fall', 'vintage', 'retro', 'sepia', 'nostalgic',
+    'warm', 'cozy', 'romantic', 'golden', 'amber', 'bronze'
+  ];
+
+  if (warmDerivatives.some(d => derivativeLower.includes(d))) {
+    console.log(`[KELVIN-SPECTRUM] 🚨 DERIVATIVE OVERRIDE: "${derivative}" → Force DEEP_WARM (ignoring lighting)`);
+    return {
+      profile: 'DEEP_WARM',
+      kelvinEstimate: 2800,
+      warmthAllowed: 100,
+      coolBoost: 0,
+      needsTintCorrection: false,
+      directive: `THERMAL: DEEP_WARM (2800K) - GOLDEN MODE
+Maximize Golden/Amber tones. Allow warmth bleed into shadows.
+Shadows: Rich Chocolate/Violet. Highlights: Amber Gold. Full warmth permitted.`
+    };
+  }
+
+  console.log(`[KELVIN-SPECTRUM] ℹ️ No derivative override - using lighting keywords`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🔥 DEEP_WARM - Fire, Sunset, Golden Hour (2700K-3200K) - MASSIVE DICTIONARY
@@ -4501,12 +4552,9 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
       warmthAllowed: 100,
       coolBoost: 0,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: DEEP_WARM (2800K) - v9.2.0 SPECTRUM ENGINE
-• Maximize Golden/Amber tones. Allow warmth bleed into shadows.
-• Kelvin: 2800K (candlelight/sunset warmth)
-• V1: FULL WARMTH PERMITTED (+15 Red/Yellow in Zone 0-4)
-• V2: NO TEAL. Shadows = Rich Chocolate/Violet. Highlights = Amber Gold.
-• V3: ORGANIC sharpness. Texture-based, warm micro-contrast.`
+      directive: `THERMAL: DEEP_WARM (2800K) - GOLDEN MODE
+Maximize Golden/Amber tones. Allow warmth bleed into shadows.
+Shadows: Rich Chocolate/Violet. Highlights: Amber Gold. Full warmth permitted.`
     };
   }
 
@@ -4535,12 +4583,9 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
       warmthAllowed: 60,
       coolBoost: 0,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: SOFT_WARM (3800K) - v9.2.0 SPECTRUM ENGINE
-• Subtle warmth permitted. Don't overdo golden tones.
-• Kelvin: 3800K (warm interior/golden hour lighting)
-• V1: MODERATE WARMTH (+8 Red/Yellow in Zone 0-4)
-• V2: Balanced split. Minimal Teal, Soft Amber.
-• V3: ORGANIC sharpness. Texture-based, neutral warmth.`
+      directive: `THERMAL: SOFT_WARM (3800K) - SUBTLE WARMTH
+Gentle warmth permitted. Balanced split-toning.
+Shadows: Minimal teal. Highlights: Soft amber. Natural organic texture.`
     };
   }
 
@@ -4573,12 +4618,9 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
       warmthAllowed: 0,
       coolBoost: 40,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: DEEP_COOL (8000K+) - FROST LOCK - v9.2.0 SPECTRUM ENGINE
-• NO WARMTH ALLOWED. Preserve Blue/Cyan/Magenta integrity.
-• Kelvin: 8000K+ (night/neon/cyberpunk)
-• V1: FROST LOCK - Sculpt with LUMINANCE ONLY. Zero warmth injection.
-• V2: NO AMBER. Shadows = Cyan. Highlights = White/Magenta. KILL YELLOW/ORANGE.
-• V3: CLINICAL sharpness. High-Pass Icy Clarity. Blue channel micro-contrast.`
+      directive: `THERMAL: DEEP_COOL (8000K+) - FROST LOCK ACTIVE
+Preserve Blue/Cyan/Magenta integrity. NO warmth injection.
+Shadows: Cyan tones. Highlights: White/Magenta. KILL YELLOW/ORANGE.`
     };
   }
 
@@ -4609,12 +4651,9 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
       warmthAllowed: 0,  // v9.1.9: FROST LOCK for COOL too
       coolBoost: 20,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: COOL (6500K) - FROST LOCK - v9.2.0 SPECTRUM ENGINE
-• Crisp cool look. NO warmth injection (FROST LOCK).
-• Kelvin: 6500K (overcast/shade)
-• V1: FROST LOCK - Sculpt with LUMINANCE ONLY. Zero warmth.
-• V2: Teal Shadows + PURE WHITE Highlights (minimal amber)
-• V3: Clean clinical sharpness`
+      directive: `THERMAL: COOL (6500K) - FROST LOCK ACTIVE
+Crisp cool look. NO warmth injection.
+Shadows: Teal tones. Highlights: Pure white. No amber.`
     };
   }
 
@@ -4639,12 +4678,9 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
       warmthAllowed: 30,
       coolBoost: 0,
       needsTintCorrection: true,
-      directive: `🌡️ THERMAL PROFILE: MIXED LIGHTING (Tint Correction Required) - v9.2.0 SPECTRUM ENGINE
-• ⚠️ TINT CORRECTION: Neutralize Green/Magenta shift FIRST.
-• Fix bad artificial lighting casts before any color grading.
-• Remove fluorescent green cast. Balance white point to D65.
-• Kelvin: Correct to 5500K (daylight reference)
-• After correction: Apply subtle warmth (+5) for life.`
+      directive: `THERMAL: MIXED LIGHTING - TINT CORRECTION REQUIRED
+Neutralize Green/Magenta shift first. Fix artificial lighting casts.
+Balance white point to D65 (5500K). Then apply subtle warmth for life.`
     };
   }
 
@@ -4673,12 +4709,9 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
       warmthAllowed: 40,
       coolBoost: 0,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: NEUTRAL (5500K) - v9.2.0 SPECTRUM ENGINE
-• Balanced daylight. Inject subtle warmth (+5) for life.
-• Kelvin: 5500K (reference daylight/studio flash)
-• V1: SUBTLE WARMTH (+5 Red in Zone 0-4). Skin = alive, not sterile.
-• V2: Classic Teal/Amber split. Balanced and natural.
-• V3: ORGANIC sharpness. Micro-contrast where needed.`
+      directive: `THERMAL: NEUTRAL (5500K) - BALANCED DAYLIGHT
+Inject subtle warmth for life. Classic Teal/Amber split.
+Shadows: Natural. Highlights: Clean. Organic texture.`
     };
   }
 
@@ -4692,12 +4725,9 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
     warmthAllowed: 40,
     coolBoost: 0,
     needsTintCorrection: false,
-    directive: `🌡️ THERMAL PROFILE: NEUTRAL (5500K) - DEFAULT - v9.2.0 SPECTRUM ENGINE
-• Balanced daylight. Inject subtle warmth for life (+10%).
-• Kelvin: 5500K (daylight reference D55)
-• V1: SUBTLE WARMTH (+5 Red/Yellow) to create separation and life.
-• V2: Classic Teal/Amber split. Balanced cinematic look.
-• V3: Organic sharpness with slight warmth in micro-contrast.`
+    directive: `THERMAL: NEUTRAL (5500K) - DEFAULT
+Balanced daylight. Subtle warmth for life.
+Classic Teal/Amber split. Organic texture preservation.`
   };
 }
 
@@ -5027,9 +5057,9 @@ function buildPuristBlend(
   const dzp = getDerivativeZonePriority(derivative);
   console.log(`[V1 SCULPTOR] 🎯 Derivative="${derivative}" → microContrastMod=${dzp.microContrastMod}, skinFinish=${dzp.skinFinish}`);
 
-  // v9.1.8: KELVIN-SPECTRUM ENGINE - Analyze image lighting, not just derivative name
+  // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
   const lightingConditions = analysisData?.lighting_conditions || '';
-  const thermal = getThermalProfile(lightingConditions);
+  const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V1 SCULPTOR] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, warmthAllowed=${thermal.warmthAllowed}%, kelvin=${thermal.kelvinEstimate}K`);
 
   // v9.1.9: SMART WARMTH based on ACTUAL IMAGE LIGHTING (FINE ART)
@@ -5202,9 +5232,9 @@ function buildSculptorBlend(
   const dzp = getDerivativeZonePriority(derivative);
   console.log(`[V2 COLORIST] 🎨 Derivative="${derivative}" → warmthShift=${dzp.warmthShift}K, saturationMod=${dzp.saturationMod}%`);
 
-  // v9.1.8: KELVIN-SPECTRUM ENGINE - Analyze image lighting for color grading decisions
+  // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
   const lightingConditions = analysisData?.lighting_conditions || '';
-  const thermal = getThermalProfile(lightingConditions);
+  const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V2 COLORIST] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, kelvin=${thermal.kelvinEstimate}K`);
 
   // v9.1.8: TINT CORRECTION directive for mixed/fluorescent lighting
@@ -5422,9 +5452,9 @@ function buildEditorialBlend(
   const dzp = getDerivativeZonePriority(derivative);
   console.log(`[V3 OPTICIAN] 🔬 Derivative="${derivative}" → vibranceMod=${dzp.vibranceMod}%, clarityMod=${dzp.clarityMod}%`);
 
-  // v9.1.8: KELVIN-SPECTRUM ENGINE - Analyze image lighting for sharpening character
+  // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
   const lightingConditions = analysisData?.lighting_conditions || '';
-  const thermal = getThermalProfile(lightingConditions);
+  const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V3 OPTICIAN] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, kelvin=${thermal.kelvinEstimate}K`);
 
   // v9.1.8: TINT CORRECTION directive for mixed/fluorescent lighting
