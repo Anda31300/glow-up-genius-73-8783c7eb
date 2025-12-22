@@ -1897,41 +1897,42 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
     },
 
     PARTY: {
+      // v9.0.7 FIX: Documentary style - NO cartoon/playful terms for photorealistic rendering
       background: [
-        'birthday party pet decorations',
-        'celebration balloons confetti',
-        'pet party venue festive',
-        'backyard celebration outdoor',
-        'holiday setting decorated',
-        'gotcha day anniversary backdrop'
+        'domestic celebration setting with real decorations',
+        'home interior with birthday decorations natural',
+        'backyard party authentic setting',
+        'living room celebration real environment',
+        'holiday home decorated authentic',
+        'family gathering domestic backdrop'
       ],
       lighting: [
-        'party festive colorful pet',
-        'celebration bright cheerful',
-        'birthday candle glow warm',
-        'holiday lights twinkling',
-        'fun playful ambient'
+        'real flash photography distinct shadows',  // v9.0.7: Documentary style
+        'natural indoor ambient with flash fill',
+        'candid snapshot lighting authentic',
+        'real camera flash harsh realistic',
+        'domestic interior mixed lighting'
       ],
       colors: [
-        'party colors bright fun',
-        'celebration palette festive',
-        'birthday vibrant cheerful',
-        'pet party pastels fun',
-        'holiday themed colors'
+        'natural color palette unprocessed',  // v9.0.7: NO vibrant/fun colors
+        'realistic domestic colors authentic',
+        'true-to-life color rendering',
+        'natural saturation unenhanced',
+        'documentary color grading'
       ],
       bokeh: [
-        'party blur festive pet',
-        'celebration balloons soft',
-        'confetti depth colorful',
-        'festive background fun',
-        'holiday lights bokeh'
+        'real optical lens blur f/2.8',  // v9.0.7: Real camera optics
+        'authentic depth of field natural',
+        'photographic background separation',
+        'real camera bokeh optical',
+        'natural focus falloff genuine'
       ],
       mood: [
-        'happy energetic playful pet',  // v9.0.6 FIX: "party animal" triggers safety filters
-        'celebration pet joy',
-        'birthday pet excitement',
-        'festive furry fun',
-        'gotcha day happiness'
+        'candid documentary style sharp focus authentic moment',  // v9.0.7: National Geographic style
+        'genuine pet behavior captured naturally',
+        'authentic celebration moment documentary',
+        'real life pet snapshot candid',
+        'unposed natural pet behavior'
       ],
       props: ['party hat pet', 'birthday bandana', 'celebration toy']
     },

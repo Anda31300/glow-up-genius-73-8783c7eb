@@ -1104,6 +1104,13 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • Natural sheen distribution based on fur type
 • Hair transmissive rim lighting for edge definition
 
+🔒 TEXTURE ENFORCER (v9.0.7 - ANTI-CARTOON):
+• TEXTURE PRIORITY: FUR MUST LOOK COARSE AND ORGANIC
+• Do NOT smooth fur - preserve individual strand visibility
+• Do NOT stylize - this is DOCUMENTARY photography
+• Every hair follicle must be photorealistic
+• NO plush toy appearance, NO CGI smoothness
+
 👁️ ANIMAL EYE PHYSICS:
 • Tapetum lucidum: Natural eye shine (green/yellow glow in low light)
 • Species-correct pupil shape (round, vertical slit, horizontal)

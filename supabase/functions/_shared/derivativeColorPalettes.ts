@@ -580,7 +580,30 @@ export function getDerivativeColorPalette(
         console.log(`[ColorPalette] 📦 Product Default → Sleek Minimalist`);
       }
     }
-    // 🏞️ NATURE / ARCHITECTURE / ANIMAL
+    // 🐾 ANIMAL (v9.0.7: Force NATURAL saturation - ANTI-CARTOON)
+    else if (categoryType === 'animal') {
+      // v9.0.7 FIX: Animals ALWAYS get natural/documentary saturation
+      // Override vivid settings to prevent cartoon appearance
+      basePalette = {
+        name: 'Documentary Wildlife',
+        primary: '#8B7355',     // Natural earth brown
+        secondary: '#6B7B4D',   // Organic green
+        accent: '#D4A574',      // Natural tan
+        shadows: '#3D3D3D',     // Documentary shadows
+        highlights: '#F5F5DC',  // Natural beige highlights
+        theory: 'neutral' as ColorTheory,
+        bias: 'neutral' as ColorBias
+      };
+      console.log(`[ColorPalette] 🐾 Animal → Documentary Wildlife (FORCED NATURAL saturation)`);
+
+      // v9.0.7: FORCE NATURAL saturation for animals - ignore intensity setting
+      return {
+        ...basePalette,
+        saturationMultiplier: 0.75,  // NATURAL - no vivid cartoon colors
+        contrastMultiplier: 1.0
+      };
+    }
+    // 🏞️ NATURE / ARCHITECTURE
     else {
       basePalette = VACATION_PALETTES.mediterranean;
       console.log(`[ColorPalette] 🏞️ Nature/Arch Default → Mediterranean`);
