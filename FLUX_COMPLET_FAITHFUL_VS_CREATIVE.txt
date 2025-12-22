@@ -1,15 +1,55 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.1.0
+                    GLOW UP GENIUS - FLUX COMPLET v9.1.1
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.1.0 (DIGITAL DARKROOM - Zone-Based Mathematical Operations)
+Version: v9.1.1 (DERIVATIVE-AWARE + INVERTED PYRAMID)
 
 ================================================================================
-                          CHANGELOG v9.1.0
+                          CHANGELOG
 ================================================================================
+
+[v9.1.1] DERIVATIVE-AWARE FAITHFUL + INVERTED PYRAMID
+------------------------------------------------------
+PROBLEME 1: Le parametre 'derivative' etait IGNORE dans les 4 moteurs V1-V4.
+            Les variantes LinkedIn et Dating produisaient le meme resultat.
+
+PROBLEME 2: Les LOCKS etaient en debut de prompt, paralysant l'IA avant
+            qu'elle puisse executer les techniques.
+
+SOLUTION - CHANTIER 1: INTELLIGENCE DERIVEE
+  Nouvelle fonction getDerivativeZonePriority(derivative) qui retourne:
+  - microContrastMod: LinkedIn +20%, Dating -10%
+  - skinFinish: LinkedIn "matte", Dating "radiant"
+  - warmthShift: LinkedIn -200K (cool), Dating +400K (warm)
+  - vibranceMod, glowFactor, lightingStyle, lightingPatterns...
+
+  12 DERIVES SUPPORTES: LinkedIn, Dating, Vacation, Wedding, Fitness, Social,
+                        Cyberpunk, Editorial, Family, Supercars, Party, Default
+
+SOLUTION - CHANTIER 2: PYRAMIDE INVERSEE
+  NOUVEL ORDRE dans buildFaithfulPrompt:
+  1. CONTEXT (Gemini Analysis)
+  2. GEMINI_RECIPE (Variant-Specific)
+  3. ZONE_SYSTEM (V1-V4 Blends - DERIVATIVE-AWARE)
+  4. LIGHTING_DIRECTIVE (Semantic Relighting)
+  5. AVOID_SECTION (Negative prompts)
+  6-12. TOUS LES LOCKS A LA FIN
+
+  → L'IA execute les techniques AVANT de lire les restrictions.
+
+FICHIERS MODIFIES:
+  - promptGenerator.ts:4385-4409 (DerivativeZonePriority interface)
+  - promptGenerator.ts:4411-4651 (getDerivativeZonePriority function)
+  - promptGenerator.ts:4709-4820 (V1 buildPuristBlend - derivative-aware)
+  - promptGenerator.ts:4830-4959 (V2 buildSculptorBlend - derivative-aware)
+  - promptGenerator.ts:4969-5093 (V3 buildEditorialBlend - derivative-aware)
+  - promptGenerator.ts:5105-5263 (V4 buildCorrectorBlend - derivative-aware)
+  - promptGenerator.ts:1627-1670 (buildFaithfulPrompt - INVERTED PYRAMID)
+
+----------------------------------------------------------
 
 [v9.1.0] DIGITAL DARKROOM - Faithful Mode Engine Overhaul
 ----------------------------------------------------------

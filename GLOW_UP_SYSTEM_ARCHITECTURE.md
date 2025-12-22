@@ -1,9 +1,80 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.1.0 - DIGITAL DARKROOM (Zone-Based Mathematical Operations)
+**Version**: v9.1.1 - DERIVATIVE-AWARE + INVERTED PYRAMID
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.1.1 - DERIVATIVE-AWARE FAITHFUL + INVERTED PYRAMID
+
+### Problèmes Résolus
+
+**PROBLÈME 1: Le paramètre `derivative` était ignoré**
+Les 4 variantes Faithful recevaient le dérivé (LinkedIn, Dating, etc.) mais ne l'utilisaient pas. Résultat = TOUTES les variantes identiques quelle que soit la cible.
+
+**PROBLÈME 2: Structure "Security-First" paralysait l'IA**
+Les LOCKS étaient en début de prompt. L'IA lisait "NE TOUCHE PAS À..." avant de lire "APPLIQUE cette technique". Résultat = IA paralysée, directives ignorées.
+
+### Solution: CHANTIER 1 - Intelligence Dérivée (getDerivativeZonePriority)
+
+Nouvelle fonction centrale qui retourne des modificateurs spécifiques par dérivé:
+
+```typescript
+// promptGenerator.ts (L4411-4651)
+export function getDerivativeZonePriority(derivative: string): DerivativeZonePriority {
+  // 12 DÉRIVÉS SUPPORTÉS:
+  // LinkedIn, Dating, Vacation, Wedding, Fitness, Social,
+  // Cyberpunk, Editorial, Family, Supercars, Party, Default
+}
+
+interface DerivativeZonePriority {
+  microContrastMod: number;   // -30 to +30 (LinkedIn: +20, Dating: -10)
+  skinFinish: 'matte' | 'natural' | 'radiant' | 'glowy';
+  warmthShift: number;        // Kelvin offset (Dating: +400K, LinkedIn: -200K)
+  vibranceMod: number;        // Vacation: +20, LinkedIn: -5
+  lightingStyle: string;      // "Studio Butterfly" vs "Golden Hour"
+  // ... plus d'autres modificateurs
+}
+```
+
+### Exemple: LinkedIn vs Dating
+
+| Paramètre | LinkedIn (Pro) | Dating (Romantic) |
+|-----------|----------------|-------------------|
+| **microContrastMod** | +20% | -10% |
+| **skinFinish** | matte | radiant |
+| **warmthShift** | -200K (cool) | +400K (warm) |
+| **lightingStyle** | Studio Butterfly/Rembrandt | Golden Hour/Candlelight |
+| **vibranceMod** | -5% | +10% |
+| **glowFactor** | 0.2 | 0.8 |
+
+### Solution: CHANTIER 2 - Pyramide Inversée (buildFaithfulPrompt)
+
+**ANCIEN ORDRE (problématique):**
+```
+1. GEMINI_RECIPE
+2. CONTEXT
+3. BIOMETRIC_LOCK ← SÉCURITÉ D'ABORD = IA PARALYSÉE
+4. CLOTHING_LOCK
+5. ...locks...
+9. LIGHTING_DIRECTIVE ← TROP TARD
+10. ZONE_SYSTEM ← TROP TARD
+```
+
+**NOUVEL ORDRE (v9.1.1):**
+```
+1. CONTEXT           ← L'IA comprend d'abord
+2. GEMINI_RECIPE
+3. ZONE_SYSTEM       ← PHILOSOPHIE & TECHNIQUE (derivative-aware)
+4. LIGHTING_DIRECTIVE ← PHYSIQUE OPTIQUE
+5. AVOID_SECTION     ← CE QU'IL FAUT ÉVITER
+6. BIOMETRIC_LOCK    ← SÉCURITÉ À LA FIN
+7. ...tous les locks...
+```
+
+**POURQUOI:** L'IA exécute les techniques AVANT de lire les restrictions.
 
 ---
 

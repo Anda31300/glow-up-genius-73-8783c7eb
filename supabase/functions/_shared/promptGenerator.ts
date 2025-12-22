@@ -1330,7 +1330,7 @@ export interface FaithfulEngineParams {
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext } = params;
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v8.0.19 for Variant ${variantIndex} (${intensity})`);
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.1.1 (DERIVATIVE-AWARE + INVERTED PYRAMID) for Variant ${variantIndex} (${intensity})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 1. BIOMETRIC_LOCK - v9.0.13 SPECIES-AWARE (Human vs Animal)
@@ -1625,25 +1625,48 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7. FINAL ASSEMBLY - v9.0.13b GEMINI PRIORITY (12 ÉTAGES)
+  // 7. FINAL ASSEMBLY - v9.1.1 INVERTED PYRAMID (ACTION-FIRST → SECURITY-LAST)
   // ═══════════════════════════════════════════════════════════════════════════
-  // ORDRE CRITIQUE: INTENTION → MOTEUR → SÉCURITÉ
-  // Gemini doit être EN TÊTE pour ne pas être "noyé" par les couches de sécurité
-  // v9.0.13b: SMART_RESTORATION_LOCK for animal high-fidelity deblur (not blur preservation)
+  // NOUVEL ORDRE: CONTEXTE → PHILOSOPHIE → PHYSIQUE → SÉCURITÉ
+  //
+  // POURQUOI: Si les LOCKS sont en premier, l'IA devient "paralysée" et n'ose
+  // pas appliquer les nouvelles directives dérivées. En mettant l'ACTION en
+  // premier, l'IA exécute les techniques AVANT de lire les restrictions.
+  //
+  // v9.1.1: Derivative-aware blends now work because AI processes them FIRST
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
-    GEMINI_RECIPE,            // 1. L'INTENTION (Gemini recipe-specific)
-    CONTEXT,                  // 2. L'ANALYSE (Gemini global context)
-    BIOMETRIC_LOCK,           // 3. SÉCURITÉ - Verrou biométrique (v9.0.13b: species-aware human/animal)
-    SMART_RESTORATION_LOCK,   // 4. SÉCURITÉ - Restauration intelligente v9.0.13b (animals - high-fidelity deblur)
-    CLOTHING_LOCK,            // 5. SÉCURITÉ - Verrou vêtements
-    POSE_LOCK,                // 6. SÉCURITÉ - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
-    SCENE_LOCK,               // 7. SÉCURITÉ - Verrou scène v8.0.19 (anti-background hallucination)
-    SKIN_PROTECTION,          // 8. SÉCURITÉ - Protection peau
-    LIGHTING_DIRECTIVE,       // 9. MOTEUR - Directive éclairage
-    ZONE_SYSTEM,              // 10. MOTEUR - Système de zones
-    MOIRE_GUARD,              // 11. SÉCURITÉ - Anti-moiré (Fashion)
-    AVOID_SECTION             // 12. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
+    // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 1: CONTEXTE (L'IA comprend d'abord ce qu'elle analyse)
+    // ─────────────────────────────────────────────────────────────────────────
+    CONTEXT,                  // 1. L'ANALYSE (Gemini global context - la base)
+    GEMINI_RECIPE,            // 2. L'INTENTION (Gemini recipe-specific instruction)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 2: PHILOSOPHIE & TECHNIQUE (Les Blends V1-V4 avec directives dérivées)
+    // ─────────────────────────────────────────────────────────────────────────
+    ZONE_SYSTEM,              // 3. MOTEUR - Système de zones (DERIVATIVE-AWARE v9.1.1)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 3: PHYSIQUE OPTIQUE (Relighting, Bounce - exécuté AVANT les locks)
+    // ─────────────────────────────────────────────────────────────────────────
+    LIGHTING_DIRECTIVE,       // 4. MOTEUR - Directive éclairage (Semantic Relighting si Intense)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 4: ANTI-HALLUCINATION (Ce qu'il faut éviter)
+    // ─────────────────────────────────────────────────────────────────────────
+    AVOID_SECTION,            // 5. ANTI-HALLUCINATION - negativePrompts (glow, halo, etc.)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 5: SÉCURITÉ (Les LOCKS à la FIN - restrictions après les actions)
+    // ─────────────────────────────────────────────────────────────────────────
+    BIOMETRIC_LOCK,           // 6. SÉCURITÉ - Verrou biométrique (v9.0.13b: human/animal)
+    SMART_RESTORATION_LOCK,   // 7. SÉCURITÉ - Restauration intelligente (animals)
+    CLOTHING_LOCK,            // 8. SÉCURITÉ - Verrou vêtements
+    POSE_LOCK,                // 9. SÉCURITÉ - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
+    SCENE_LOCK,               // 10. SÉCURITÉ - Verrou scène v8.0.19 (anti-bg hallucination)
+    SKIN_PROTECTION,          // 11. SÉCURITÉ - Protection peau (CIE Lab ethnic preservation)
+    MOIRE_GUARD               // 12. SÉCURITÉ - Anti-moiré (Fashion categories)
   ].filter(s => s.length > 0);
 
   const fullPrompt = sections.join('\n\n');
@@ -1660,7 +1683,7 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v8.0 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'}`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.1.1 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | INVERTED PYRAMID`);
 
   return fullPrompt;
 }
@@ -4367,6 +4390,290 @@ export const SIGNATURE_BLEND_TITLES = {
 } as const;
 
 /**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🎯 DERIVATIVE ZONE PRIORITY - v9.1.1 INTELLIGENT CONTEXT MODULATION
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Returns derivative-specific modifiers that alter the mathematical operations
+ * in each V1-V4 blend to match the INTENT of the target context.
+ *
+ * SCIENCE BEHIND THE VALUES:
+ * - microContrastMod: Controls texture detail perception (Poynton 1998 - gamma perception)
+ * - skinFinish: Specular vs diffuse reflection balance (Ward BRDF model)
+ * - lightingStyle: Professional lighting patterns (Adams Zone System + Rembrandt)
+ * - vibranceMod: Selective saturation (CIE LAB chroma boosting)
+ * - warmthShift: Kelvin temperature offset (D65 reference point)
+ * - glowFactor: Subsurface scattering simulation intensity
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+export interface DerivativeZonePriority {
+  // Texture & Contrast
+  microContrastMod: number;      // -30 to +30 (% modification)
+  clarityMod: number;            // -20 to +20
+
+  // Skin Rendering
+  skinFinish: 'matte' | 'natural' | 'radiant' | 'glowy';
+  glowFactor: number;            // 0 to 1.5 (subsurface scattering intensity)
+
+  // Color Science
+  vibranceMod: number;           // -15 to +25
+  warmthShift: number;           // Kelvin offset: -500 to +800
+  saturationMod: number;         // -10 to +15
+
+  // Lighting Intent (for Intense mode Semantic Relighting)
+  lightingStyle: string;         // Technical lighting description
+  lightingPatterns: string[];    // Specific patterns to simulate
+
+  // Zone Priorities (which luminosity zones to emphasize)
+  zonePriority: 'shadows' | 'midtones' | 'highlights' | 'balanced';
+
+  // Semantic descriptors for prompt injection
+  mood: string;
+  qualityGoal: string;
+}
+
+export function getDerivativeZonePriority(derivative: string): DerivativeZonePriority {
+  const d = (derivative || 'default').toLowerCase().trim();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 💼 PROFESSIONAL / LINKEDIN - Authority + Sharpness + Matte
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('linkedin') || d.includes('profess') || d.includes('business') || d.includes('corporate')) {
+    return {
+      microContrastMod: +20,      // High definition authority
+      clarityMod: +15,            // Crisp, decisive appearance
+      skinFinish: 'matte',        // No shine = no stress sweat
+      glowFactor: 0.2,            // Minimal glow
+      vibranceMod: -5,            // Slightly desaturated = serious
+      warmthShift: -200,          // Cooler = professional
+      saturationMod: -5,
+      lightingStyle: 'Studio Butterfly/Rembrandt 45° key with 2:1 fill ratio',
+      lightingPatterns: ['butterfly', 'rembrandt', 'clamshell', 'corporate softbox'],
+      zonePriority: 'highlights', // Emphasis on clean highlights
+      mood: 'authoritative confident professional trustworthy',
+      qualityGoal: 'recruiter-ready executive presence'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 💕 DATING / ROMANCE - Softness + Glow + Warmth
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('dating') || d.includes('rencontre') || d.includes('tinder') || d.includes('romance')) {
+    return {
+      microContrastMod: -10,      // Softer, more approachable
+      clarityMod: -5,             // Slight softness = romantic
+      skinFinish: 'radiant',      // Healthy glow
+      glowFactor: 0.8,            // Noticeable but natural glow
+      vibranceMod: +10,           // Lively colors
+      warmthShift: +400,          // Warm = inviting
+      saturationMod: +8,
+      lightingStyle: 'Golden Hour warmth with soft wraparound fill',
+      lightingPatterns: ['golden hour', 'candlelight', 'window light warm', 'sunset glow'],
+      zonePriority: 'midtones',   // Skin lives in midtones
+      mood: 'approachable warm inviting genuine healthy',
+      qualityGoal: 'attractive genuine connection-worthy'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🏖️ VACATION / TRAVEL - Energy + Vibrance + Natural Light
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('vacation') || d.includes('travel') || d.includes('voyage') || d.includes('vacances')) {
+    return {
+      microContrastMod: +5,       // Slight crispness
+      clarityMod: +10,            // Clear, vivid memories
+      skinFinish: 'natural',      // Sun-kissed natural
+      glowFactor: 0.5,            // Healthy outdoor glow
+      vibranceMod: +20,           // Vivid vacation colors
+      warmthShift: +300,          // Warm sunlight
+      saturationMod: +12,
+      lightingStyle: 'Natural bright sunlight with open sky fill',
+      lightingPatterns: ['high sun', 'golden hour', 'beach light', 'tropical bright'],
+      zonePriority: 'balanced',   // Full dynamic range
+      mood: 'adventurous joyful carefree vibrant',
+      qualityGoal: 'instagram-worthy travel memory'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 💒 WEDDING / FORMAL - Elegant + Soft + Timeless
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('wedding') || d.includes('mariage') || d.includes('formal') || d.includes('ceremony')) {
+    return {
+      microContrastMod: 0,        // Balanced, not harsh
+      clarityMod: +5,             // Gentle clarity
+      skinFinish: 'radiant',      // Bridal glow
+      glowFactor: 0.7,            // Romantic softness
+      vibranceMod: +5,            // Subtle color enhancement
+      warmthShift: +200,          // Slight warmth
+      saturationMod: +3,
+      lightingStyle: 'Soft diffused window light with romantic fill',
+      lightingPatterns: ['soft window', 'cathedral light', 'romantic backlight', 'dreamy diffused'],
+      zonePriority: 'midtones',   // Skin perfection
+      mood: 'romantic elegant timeless graceful',
+      qualityGoal: 'heirloom-quality wedding portrait'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 💪 FITNESS / SPORT - Definition + Power + High Contrast
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('fitness') || d.includes('sport') || d.includes('gym') || d.includes('athletic')) {
+    return {
+      microContrastMod: +25,      // Maximum muscle definition
+      clarityMod: +20,            // Ultra-sharp
+      skinFinish: 'natural',      // Athletic sheen acceptable
+      glowFactor: 0.4,            // Slight healthy glow
+      vibranceMod: +10,           // Energy colors
+      warmthShift: 0,             // Neutral
+      saturationMod: +5,
+      lightingStyle: 'Dramatic side light for muscle definition with rim separation',
+      lightingPatterns: ['side light', 'rim light', 'dramatic split', 'gym harsh'],
+      zonePriority: 'shadows',    // Deep shadows = definition
+      mood: 'powerful dynamic strong athletic',
+      qualityGoal: 'fitness influencer quality'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📱 SOCIAL / INSTAGRAM - Trendy + Polished + Scroll-Stopping
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('social') || d.includes('instagram') || d.includes('réseaux') || d.includes('influencer')) {
+    return {
+      microContrastMod: +10,      // Punchy but not harsh
+      clarityMod: +10,            // Clear definition
+      skinFinish: 'natural',      // Natural beauty
+      glowFactor: 0.5,            // Moderate glow
+      vibranceMod: +15,           // Pop colors
+      warmthShift: +150,          // Slightly warm
+      saturationMod: +10,
+      lightingStyle: 'Bright even lighting with subtle dimension',
+      lightingPatterns: ['ring light', 'beauty dish', 'soft front', 'influencer lighting'],
+      zonePriority: 'balanced',
+      mood: 'trendy polished aspirational authentic',
+      qualityGoal: 'viral-worthy scroll-stopping'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🌆 CYBERPUNK / CREATIVE - High Contrast + Neon + Dramatic
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('cyberpunk') || d.includes('neon') || d.includes('futuristic') || d.includes('sci-fi')) {
+    return {
+      microContrastMod: +30,      // Maximum edge definition
+      clarityMod: +25,            // Ultra sharp
+      skinFinish: 'natural',      // Can have slight sheen
+      glowFactor: 0.3,            // Minimal natural glow
+      vibranceMod: +25,           // Intense colors
+      warmthShift: -300,          // Cool futuristic
+      saturationMod: +15,
+      lightingStyle: 'Hard neon edge lights with deep contrast',
+      lightingPatterns: ['neon rim', 'colored gel', 'hard edge', 'cyberpunk split'],
+      zonePriority: 'highlights', // Neon pops in highlights
+      mood: 'futuristic edgy bold dramatic',
+      qualityGoal: 'cinematic cyberpunk aesthetic'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📰 EDITORIAL / MAGAZINE - Polished + Fashion-Forward + High-End
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('editorial') || d.includes('magazine') || d.includes('fashion') || d.includes('vogue')) {
+    return {
+      microContrastMod: +15,      // Editorial crispness
+      clarityMod: +12,            // Fashion clarity
+      skinFinish: 'matte',        // High-fashion matte
+      glowFactor: 0.25,           // Minimal
+      vibranceMod: +5,            // Controlled colors
+      warmthShift: -100,          // Slightly cool
+      saturationMod: 0,
+      lightingStyle: 'Fashion strobe with beauty dish and V-flats',
+      lightingPatterns: ['beauty dish', 'fashion strobe', 'clamshell pro', 'editorial hard'],
+      zonePriority: 'highlights',
+      mood: 'high-fashion editorial polished sophisticated',
+      qualityGoal: 'magazine-cover ready'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👨‍👩‍👧‍👦 FAMILY - Warm + Natural + Authentic
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('family') || d.includes('famille') || d.includes('kids') || d.includes('enfant')) {
+    return {
+      microContrastMod: -5,       // Soft, not harsh
+      clarityMod: 0,              // Natural
+      skinFinish: 'natural',      // Authentic
+      glowFactor: 0.6,            // Healthy family glow
+      vibranceMod: +8,            // Cheerful colors
+      warmthShift: +350,          // Very warm = love
+      saturationMod: +5,
+      lightingStyle: 'Soft natural window light with warm fill',
+      lightingPatterns: ['window light', 'open shade', 'warm ambient', 'natural indoor'],
+      zonePriority: 'midtones',
+      mood: 'warm loving authentic genuine joyful',
+      qualityGoal: 'cherished family memory'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚗 SUPERCARS / LUXURY - Sharp + Premium + Metallic
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('supercar') || d.includes('luxury') || d.includes('car') || d.includes('voiture')) {
+    return {
+      microContrastMod: +20,      // Sharp metallic edges
+      clarityMod: +18,            // Premium crispness
+      skinFinish: 'natural',      // If person visible
+      glowFactor: 0.3,
+      vibranceMod: +12,           // Rich paint colors
+      warmthShift: -150,          // Cool = premium
+      saturationMod: +8,
+      lightingStyle: 'Studio automotive lighting with reflection control',
+      lightingPatterns: ['automotive studio', 'gradient sweep', 'metallic highlight', 'showroom'],
+      zonePriority: 'highlights', // Metallic reflections
+      mood: 'luxurious powerful prestigious exclusive',
+      qualityGoal: 'automotive magazine quality'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎉 PARTY / EVENT - Fun + Dynamic + Vibrant
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (d.includes('party') || d.includes('event') || d.includes('fête') || d.includes('soirée')) {
+    return {
+      microContrastMod: +8,       // Punchy
+      clarityMod: +5,             // Clear
+      skinFinish: 'radiant',      // Festive glow
+      glowFactor: 0.7,            // Party glow
+      vibranceMod: +18,           // Festive colors
+      warmthShift: +200,          // Warm party ambiance
+      saturationMod: +12,
+      lightingStyle: 'Mixed ambient with colorful accents',
+      lightingPatterns: ['party lights', 'mixed color', 'warm ambient', 'festive glow'],
+      zonePriority: 'balanced',
+      mood: 'festive joyful energetic celebratory',
+      qualityGoal: 'party-ready memorable'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔷 DEFAULT - Balanced Professional Standard
+  // ═══════════════════════════════════════════════════════════════════════════
+  return {
+    microContrastMod: +5,
+    clarityMod: +5,
+    skinFinish: 'natural',
+    glowFactor: 0.4,
+    vibranceMod: +5,
+    warmthShift: 0,
+    saturationMod: 0,
+    lightingStyle: 'Soft professional lighting with natural fill',
+    lightingPatterns: ['soft key', 'natural fill', 'balanced studio'],
+    zonePriority: 'balanced',
+    mood: 'polished professional natural',
+    qualityGoal: 'high-quality enhanced portrait'
+  };
+}
+
+/**
  * 🎨 GET SIGNATURE BLEND
  * Main entry point for the Pro Retoucher Engine
  *
@@ -4416,10 +4723,11 @@ export function getSignatureBlend(
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 🗿 V1: THE SCULPTOR - v9.1.0 DIGITAL DARKROOM
+ * 🗿 V1: THE SCULPTOR - v9.1.1 DERIVATIVE-AWARE DIGITAL DARKROOM
  * ═══════════════════════════════════════════════════════════════════════════
  * Technique: Global Dodge & Burn + Luminosity Masking
  * Philosophy: 3D Facial Sculpting via Luminosity Masks (NO color, pure volume)
+ * v9.1.1: Now ADAPTS to derivative context (LinkedIn = sharp, Dating = soft)
  * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildPuristBlend(
@@ -4430,11 +4738,39 @@ function buildPuristBlend(
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
 
-  // Modulated values for Dodge & Burn
-  const evLift = (0.3 * strength).toFixed(2);           // +0.15 / +0.30 / +0.45 EV
-  const shadowDeepen = Math.round(15 * strength);       // +8% / +15% / +23%
-  const highPassRadius = (2.0 * strength).toFixed(1);   // 1.0 / 2.0 / 3.0 px
-  const microContrast = Math.round(10 * strength);      // +5% / +10% / +15%
+  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
+  const dzp = getDerivativeZonePriority(derivative);
+  console.log(`[V1 SCULPTOR] 🎯 Derivative="${derivative}" → microContrastMod=${dzp.microContrastMod}, skinFinish=${dzp.skinFinish}`);
+
+  // Modulated values for Dodge & Burn (NOW DERIVATIVE-AWARE)
+  const baseEvLift = 0.3 * strength;
+  const evLift = (baseEvLift + (dzp.clarityMod / 100)).toFixed(2);           // Adjusted by derivative clarity
+
+  const baseShadowDeepen = 15 * strength;
+  const shadowDeepen = Math.round(baseShadowDeepen * (dzp.zonePriority === 'shadows' ? 1.3 : 1.0));
+
+  const baseHighPassRadius = 2.0 * strength;
+  const highPassRadius = (baseHighPassRadius + (dzp.microContrastMod / 20)).toFixed(1);
+
+  // CORE DERIVATIVE-AWARE VALUE: Micro-contrast
+  const baseMicroContrast = 10 * strength;
+  const microContrast = Math.round(baseMicroContrast + dzp.microContrastMod);  // LinkedIn: +30%, Dating: 0%
+
+  // Skin Finish directive based on derivative
+  const skinFinishDirective = {
+    'matte': 'MATTE FINISH: Remove specular highlights, powdered look, no shine/sweat visible',
+    'natural': 'NATURAL FINISH: Preserve authentic skin texture, minimal processing',
+    'radiant': 'RADIANT FINISH: Enhance healthy glow, subtle luminosity in midtones',
+    'glowy': 'GLOWY FINISH: Subsurface scattering simulation, soft inner light effect'
+  }[dzp.skinFinish] || 'NATURAL FINISH: Preserve authentic skin texture';
+
+  // Zone priority directive
+  const zonePriorityDirective = {
+    'shadows': 'ZONE PRIORITY: Emphasize shadow depth for dramatic definition',
+    'midtones': 'ZONE PRIORITY: Prioritize midtone perfection (skin zone)',
+    'highlights': 'ZONE PRIORITY: Protect and clean highlights (no blown areas)',
+    'balanced': 'ZONE PRIORITY: Full dynamic range optimization'
+  }[dzp.zonePriority] || 'ZONE PRIORITY: Balanced tonal range';
 
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
@@ -4444,6 +4780,12 @@ function buildPuristBlend(
 ═══════════════════════════════════════════════════════════════════════════
 🗿 DODGE & BURN TECHNIQUE (Mathematical, NOT artistic)
 ═══════════════════════════════════════════════════════════════════════════
+
+🎯 CONTEXT ADAPTATION [${derivative || 'Default'}]:
+• Target mood: ${dzp.mood}
+• Quality goal: ${dzp.qualityGoal}
+• ${skinFinishDirective}
+• ${zonePriorityDirective}
 
 LUMINOSITY MASKING (5 zones):
 • Zone I (0-20%): Deep shadows - DEEPEN by +${shadowDeepen}% density
@@ -4462,7 +4804,13 @@ VOLUME SCULPTING:
 • NO global color tint applied
 • NO warm/cool shift
 • Pure light/dark mathematical operations`,
-    technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - v9.1.0):
+    technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - v9.1.1 DERIVATIVE-AWARE):
+
+🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
+• Micro-contrast: +${microContrast}% (base ${Math.round(baseMicroContrast)}% + derivative ${dzp.microContrastMod > 0 ? '+' : ''}${dzp.microContrastMod}%)
+• Clarity boost: +${dzp.clarityMod}%
+• Skin finish: ${dzp.skinFinish.toUpperCase()}
+• Glow factor: ${dzp.glowFactor} (subsurface scattering intensity)
 
 🔬 MATHEMATICAL OPERATIONS:
 • Mid-tone luminosity: LIFT +${evLift} EV
@@ -4473,30 +4821,34 @@ VOLUME SCULPTING:
 📐 ZONE-BASED TARGETING:
 • Apply dodge/burn ONLY to luminosity channel
 • Preserve original color information 100%
-• Skin texture pores: VISIBLE and SHARP
-• No smoothing, no frequency separation here
+• Skin texture pores: ${dzp.skinFinish === 'matte' ? 'SHARP and DEFINED' : 'VISIBLE and NATURAL'}
+• ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'Allow subtle skin luminosity' : 'No smoothing, no frequency separation here'}
 
 🎯 QUALITY METRICS:
 • Histogram: Maximize dynamic range
 • Black point: Set to Zone I threshold
 • White point: Protect from clipping
-• Preserve skin texture authenticity`,
+• Target: ${dzp.qualityGoal}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
       // V1-specific negatives (anti-color grading)
       'color grading', 'warm tones', 'cool tones', 'color cast', 'tinted shadows',
-      'split toning', 'color shift', 'hue rotation'
+      'split toning', 'color shift', 'hue rotation',
+      // Derivative-specific negatives for skin finish
+      ...(dzp.skinFinish === 'matte' ? ['oily skin', 'shiny face', 'sweaty', 'glossy skin'] : []),
+      ...(dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? ['dull skin', 'flat lighting', 'lifeless'] : [])
     ]
   };
 }
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 🎬 V2: THE COLORIST - v9.1.0 DIGITAL DARKROOM
+ * 🎬 V2: THE COLORIST - v9.1.1 DERIVATIVE-AWARE DIGITAL DARKROOM
  * ═══════════════════════════════════════════════════════════════════════════
  * Technique: Cinematic Split Toning (Teal/Amber complementary)
  * Philosophy: Hollywood Color Science with Protected Skin Tones
+ * v9.1.1: Adapts warmth/saturation to derivative (Dating = warm, LinkedIn = cool)
  * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildSculptorBlend(
@@ -4507,11 +4859,44 @@ function buildSculptorBlend(
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
 
-  // Modulated values for Split Toning
-  const shadowTeal = Math.round(10 * strength);         // -5 / -10 / -15 tint
-  const highlightAmber = Math.round(10 * strength);     // +5 / +10 / +15 tint
-  const contrastCurve = Math.round(12 * strength);      // +6% / +12% / +18%
-  const blackCrush = Math.round(3 * strength);          // +2% / +3% / +5%
+  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
+  const dzp = getDerivativeZonePriority(derivative);
+  console.log(`[V2 COLORIST] 🎨 Derivative="${derivative}" → warmthShift=${dzp.warmthShift}K, saturationMod=${dzp.saturationMod}%`);
+
+  // Modulated values for Split Toning (NOW DERIVATIVE-AWARE)
+  // Warmth shift affects the Amber intensity: positive = more amber, negative = less amber (cooler)
+  const warmthFactor = 1 + (dzp.warmthShift / 1000);  // e.g., +400K → 1.4, -200K → 0.8
+  const baseShadowTeal = 10 * strength;
+  const baseHighlightAmber = 10 * strength;
+
+  // Derivative-adjusted values
+  const shadowTeal = Math.round(baseShadowTeal * (dzp.warmthShift < 0 ? 1.2 : 0.8));  // Cool = more teal
+  const highlightAmber = Math.round(baseHighlightAmber * warmthFactor);                // Warm = more amber
+
+  const baseContrastCurve = 12 * strength;
+  const contrastCurve = Math.round(baseContrastCurve + (dzp.microContrastMod / 3));   // Contrast influenced by micro-contrast
+
+  const blackCrush = Math.round(3 * strength);
+
+  // Saturation modulation from derivative
+  const saturationBoost = dzp.saturationMod;
+
+  // Color temperature description
+  const colorTempDescription = dzp.warmthShift >= 200
+    ? `WARM BIAS (+${dzp.warmthShift}K): Golden/amber emphasis for ${dzp.mood}`
+    : dzp.warmthShift <= -100
+      ? `COOL BIAS (${dzp.warmthShift}K): Teal/cyan emphasis for ${dzp.mood}`
+      : 'NEUTRAL: Balanced teal/amber for natural look';
+
+  // Semantic relighting style for Intense mode
+  const lightingInstruction = intensity === 'intense'
+    ? `\n\n💡 SEMANTIC RELIGHTING [${derivative || 'Default'}]:\n• Style: ${dzp.lightingStyle}\n• Patterns: ${dzp.lightingPatterns.join(', ')}`
+    : '';
+
+  // Skin finish affects glow in midtones
+  const skinGlowInstruction = dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy'
+    ? 'MIDTONE GLOW: Allow subtle luminosity in skin (healthy radiance)'
+    : 'MIDTONE NEUTRAL: Keep skin zone color-neutral';
 
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
@@ -4522,65 +4907,87 @@ function buildSculptorBlend(
 🎬 SPLIT TONING TECHNIQUE (Hollywood Color Science)
 ═══════════════════════════════════════════════════════════════════════════
 
+🎯 CONTEXT ADAPTATION [${derivative || 'Default'}]:
+• ${colorTempDescription}
+• Saturation boost: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%
+• Target mood: ${dzp.mood}
+• Quality goal: ${dzp.qualityGoal}
+
 COLOR CHANNEL SEPARATION:
 • SHADOWS: Teal/Cyan shift (-${shadowTeal} tint on shadow luminosity)
   → Creates depth and cinematic mood
   → Applies to Zone I-II (0-40% luminosity)
 
 • HIGHLIGHTS: Warm Amber shift (+${highlightAmber} tint on highlight luminosity)
-  → Creates warmth and life
+  → Creates warmth and life (adjusted for ${derivative || 'default'} context)
   → Applies to Zone IV-V (60-100% luminosity)
 
-• MIDTONES: PROTECTED - NEUTRAL
+• MIDTONES: PROTECTED - ${dzp.skinFinish === 'radiant' ? 'SUBTLE GLOW' : 'NEUTRAL'}
   → Skin tones live here (Zone III: 40-60%)
-  → NO color shift applied to midtones
+  → ${skinGlowInstruction}
   → Skin remains natural and healthy
 
 CONTRAST ENHANCEMENT:
 • S-curve contrast: +${contrastCurve}% intensity
 • Clean whites (no yellow cast)
-• Crushed blacks: +${blackCrush}% density
+• Crushed blacks: +${blackCrush}% density${lightingInstruction}
 
-⚠️ CRITICAL: SKIN TONES MUST REMAIN NEUTRAL/NATURAL
+⚠️ CRITICAL: SKIN TONES MUST REMAIN NATURAL
 • Midtone protection is ABSOLUTE
 • No grey skin, no sickly tones
 • Teal affects shadows ONLY, never skin`,
-    technicalDirectives: `V2 TECHNICAL (THE COLORIST - v9.1.0):
+    technicalDirectives: `V2 TECHNICAL (THE COLORIST - v9.1.1 DERIVATIVE-AWARE):
+
+🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
+• Warmth shift: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K (D65 reference)
+• Saturation boost: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%
+• Vibrance boost: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%
+• Skin finish: ${dzp.skinFinish.toUpperCase()} (glow factor: ${dzp.glowFactor})
 
 🎨 SPLIT TONING OPERATIONS:
 • Shadow tint: Teal/Cyan -${shadowTeal} (Hue 180-200°)
 • Highlight tint: Warm Amber +${highlightAmber} (Hue 30-45°)
-• Midtone protection: ABSOLUTE NEUTRAL
+• Midtone protection: ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'SUBTLE GLOW ALLOWED' : 'ABSOLUTE NEUTRAL'}
 • S-curve contrast: +${contrastCurve}%
 
 🎥 CINEMATIC STANDARDS:
-• Color grading: Complementary Teal/Orange palette
+• Color grading: ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'Balanced'} Teal/Orange palette
 • Black point: Crushed +${blackCrush}% for cinema density
 • White point: Clean, no vintage overlay
-• Skin: WARM undertone preserved (never grey/green)
+• Skin: ${dzp.warmthShift >= 0 ? 'WARM' : 'NEUTRAL'} undertone preserved (never grey/green)
+${intensity === 'intense' ? `
+💡 SEMANTIC RELIGHTING:
+• Target style: ${dzp.lightingStyle}
+• Light patterns: ${dzp.lightingPatterns.slice(0, 2).join(', ')}` : ''}
 
 📐 ZONE APPLICATION:
 • Zone I-II (shadows): Teal shift applied
-• Zone III (midtones/skin): NO shift - PROTECTED
+• Zone III (midtones/skin): ${dzp.skinFinish === 'radiant' ? 'Subtle glow' : 'NO shift'} - PROTECTED
 • Zone IV-V (highlights): Amber shift applied
-• Transition: Smooth gradient between zones`,
+• Transition: Smooth gradient between zones
+• Target: ${dzp.qualityGoal}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
       // V2-specific negatives (anti-bad color grading)
       'grey skin', 'sickly tones', 'green skin', 'muddy colors',
       'vintage filter', 'faded look', 'orange and teal overdone',
-      'monochromatic', 'desaturated skin'
+      'monochromatic', 'desaturated skin',
+      // Derivative-specific negatives
+      ...(dzp.warmthShift >= 200 ? ['cold look', 'clinical', 'sterile'] : []),
+      ...(dzp.warmthShift <= -100 ? ['orange cast', 'yellow skin', 'overly warm'] : []),
+      ...(dzp.skinFinish === 'matte' ? ['shiny skin', 'oily', 'sweaty'] : [])
     ]
   };
 }
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 🔬 V3: THE OPTICIAN - v9.1.0 DIGITAL DARKROOM
+ * 🔬 V3: THE OPTICIAN - v9.1.1 DERIVATIVE-AWARE DIGITAL DARKROOM
  * ═══════════════════════════════════════════════════════════════════════════
  * Technique: Micro-Contrast + Dehaze (Optical Lens Simulation)
  * Philosophy: f/5.6 Optical Clarity - Zero Haze, True-to-Life Colors
+ * v9.1.1: Adapts vibrance/clarity to derivative (Vacation = vivid, Wedding = soft)
  * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildEditorialBlend(
@@ -4591,11 +4998,39 @@ function buildEditorialBlend(
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
 
-  // Modulated values for Optical Clarity
-  const vibrance = Math.round(20 * strength);           // +10 / +20 / +30
-  const microContrast = Math.round(15 * strength);      // +8% / +15% / +23%
-  const dehaze = Math.round(20 * strength);             // +10% / +20% / +30%
-  const sharpness = Math.round(30 * strength);          // +15% / +30% / +45%
+  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
+  const dzp = getDerivativeZonePriority(derivative);
+  console.log(`[V3 OPTICIAN] 🔬 Derivative="${derivative}" → vibranceMod=${dzp.vibranceMod}%, clarityMod=${dzp.clarityMod}%`);
+
+  // Modulated values for Optical Clarity (NOW DERIVATIVE-AWARE)
+  const baseVibrance = 20 * strength;
+  const vibrance = Math.round(baseVibrance + dzp.vibranceMod);  // Vacation: +35, LinkedIn: +15
+
+  const baseMicroContrast = 15 * strength;
+  const microContrast = Math.round(baseMicroContrast + dzp.microContrastMod);  // Fitness: +40%, Dating: +5%
+
+  const baseDehaze = 20 * strength;
+  const dehaze = Math.round(baseDehaze + dzp.clarityMod);  // Adjusted by clarity modifier
+
+  const baseSharpness = 30 * strength;
+  const sharpness = Math.round(baseSharpness + (dzp.microContrastMod / 2));  // Sharpness follows micro-contrast
+
+  // White balance shift based on derivative warmth
+  const wbDescription = dzp.warmthShift >= 200
+    ? `WARM WHITE BALANCE: +${dzp.warmthShift}K shift (${dzp.warmthShift >= 300 ? 'golden hour' : 'slightly warm'})`
+    : dzp.warmthShift <= -100
+      ? `COOL WHITE BALANCE: ${dzp.warmthShift}K shift (professional/clinical)`
+      : 'NEUTRAL WHITE BALANCE: D65 reference (true-to-life)';
+
+  // Saturation from derivative
+  const saturationBoost = dzp.saturationMod;
+
+  // Clarity description based on derivative
+  const clarityPhilosophy = dzp.microContrastMod >= 15
+    ? 'AGGRESSIVE CLARITY: Maximum definition for impactful presence'
+    : dzp.microContrastMod <= -5
+      ? 'SOFT CLARITY: Gentle definition for approachable look'
+      : 'BALANCED CLARITY: Professional definition without harshness';
 
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
@@ -4606,6 +5041,12 @@ function buildEditorialBlend(
 🔬 OPTICAL CLARITY TECHNIQUE (Zero Haze, Maximum Definition)
 ═══════════════════════════════════════════════════════════════════════════
 
+🎯 CONTEXT ADAPTATION [${derivative || 'Default'}]:
+• ${clarityPhilosophy}
+• ${wbDescription}
+• Target mood: ${dzp.mood}
+• Quality goal: ${dzp.qualityGoal}
+
 DEHAZE OPERATION:
 • Remove atmospheric haze: +${dehaze}%
 • Lift veiled shadows caused by lens flare or fog
@@ -4613,16 +5054,15 @@ DEHAZE OPERATION:
 • Reveal hidden texture detail in shadows
 
 MICRO-CONTRAST ENHANCEMENT:
-• Texture boost: +${microContrast}%
+• Texture boost: +${microContrast}% (derivative-adjusted)
 • Enhance fine detail (pores, fabric weave, hair strands)
 • Local contrast on small-radius areas
-• Creates "3D pop" effect without global contrast increase
+• Creates "${dzp.microContrastMod >= 15 ? 'powerful' : 'subtle'} 3D pop" effect
 
 COLOR ACCURACY:
-• Vibrance: +${vibrance}% (saturate weak colors, protect saturated)
-• Saturation: +0% (NO global saturation boost)
-• True-to-life color rendering
-• No color cast, no tinting
+• Vibrance: +${vibrance}% (derivative: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%)
+• Saturation: +${saturationBoost}% (derivative-adjusted)
+• ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'True-to-life'} color rendering
 
 OPTICAL SIMULATION:
 • Sharpness: Optical lens quality +${sharpness}%
@@ -4634,12 +5074,18 @@ OPTICAL SIMULATION:
 • Natural dynamic range only
 • No local tonemapping artifacts
 • No "overcooked" look`,
-    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.0):
+    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.1 DERIVATIVE-AWARE):
+
+🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
+• Vibrance: +${vibrance}% (base ${Math.round(baseVibrance)}% + derivative ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%)
+• Micro-contrast: +${microContrast}% (base ${Math.round(baseMicroContrast)}% + derivative ${dzp.microContrastMod >= 0 ? '+' : ''}${dzp.microContrastMod}%)
+• Clarity/Dehaze: +${dehaze}% (base ${Math.round(baseDehaze)}% + derivative ${dzp.clarityMod >= 0 ? '+' : ''}${dzp.clarityMod}%)
+• Warmth shift: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K
 
 🔬 OPTICAL OPERATIONS:
 • Dehaze: +${dehaze}%
 • Micro-contrast: +${microContrast}%
-• Vibrance: +${vibrance}%, Saturation: +0%
+• Vibrance: +${vibrance}%, Saturation: +${saturationBoost}%
 • Sharpness: +${sharpness}% (optical simulation)
 
 🎯 CLARITY STANDARDS:
@@ -4647,12 +5093,13 @@ OPTICAL SIMULATION:
 • Lens distortion: CORRECTED
 • Atmospheric haze: ELIMINATED
 • True black point: RESTORED
+• Skin texture: ${dzp.skinFinish === 'matte' ? 'SHARP pores visible' : dzp.skinFinish === 'radiant' ? 'SOFT glow allowed' : 'NATURAL texture'}
 
 📐 COLOR SCIENCE:
-• White Balance: NEUTRAL (D65 reference)
-• Color accuracy: TRUE-TO-LIFE
-• No color cast, no tinting
-• Preserve original color intent`,
+• White Balance: ${dzp.warmthShift >= 200 ? 'WARM' : dzp.warmthShift <= -100 ? 'COOL' : 'NEUTRAL'} (${5500 + dzp.warmthShift}K)
+• Color accuracy: ${dzp.vibranceMod >= 15 ? 'VIVID enhancement' : 'TRUE-TO-LIFE'}
+• Preserve original color intent while enhancing for ${derivative || 'default'} context
+• Target: ${dzp.qualityGoal}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -4660,17 +5107,23 @@ OPTICAL SIMULATION:
       'glow', 'halo', 'bloom', 'orb', 'light orb',
       'HDR effect', 'tonemapping', 'overprocessed',
       'chromatic aberration', 'purple fringing', 'lens flare',
-      'hazy', 'foggy', 'veiled'
+      'hazy', 'foggy', 'veiled',
+      // Derivative-specific negatives
+      ...(dzp.microContrastMod >= 20 ? ['soft focus', 'blurry', 'unfocused'] : []),
+      ...(dzp.microContrastMod <= -5 ? ['harsh', 'oversharpened', 'crunchy'] : []),
+      ...(dzp.vibranceMod >= 15 ? ['dull', 'desaturated', 'lifeless colors'] : [])
     ]
   };
 }
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 🔧 V4: THE RESTORER - v9.1.0 DIGITAL DARKROOM
+ * 🔧 V4: THE RESTORER - v9.1.1 DERIVATIVE-AWARE DIGITAL DARKROOM
  * ═══════════════════════════════════════════════════════════════════════════
  * Technique: Frequency Separation Cleaning (Texture/Color Split)
  * Philosophy: Perfect Skin via Layer Separation - Grain Preserved, Tones Unified
+ * v9.1.1: White balance target adjusted per derivative (LinkedIn = cooler, Dating = warmer)
+ * PRESERVED: Gemini diagnosis-based dynamic corrections
  * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildCorrectorBlend(
@@ -4682,10 +5135,29 @@ function buildCorrectorBlend(
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
   const diagnosis = analysisData?.technical_diagnosis;
 
-  // Modulated values for Frequency Separation
-  const lowFreqSmooth = Math.round(50 * strength);      // 25% / 50% / 75%
-  const denoiseLuminance = Math.round(50 * strength);   // 25% / 50% / 75%
+  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
+  const dzp = getDerivativeZonePriority(derivative);
+  console.log(`[V4 RESTORER] 🔧 Derivative="${derivative}" → warmthShift=${dzp.warmthShift}K, skinFinish=${dzp.skinFinish}`);
+
+  // Modulated values for Frequency Separation (NOW DERIVATIVE-AWARE)
+  // Skin finish affects low-frequency smoothing: matte = more smooth, radiant = less smooth to preserve glow
+  const baseLowFreqSmooth = 50 * strength;
+  const lowFreqSmooth = dzp.skinFinish === 'matte'
+    ? Math.round(baseLowFreqSmooth * 1.2)  // More smoothing for matte (professional)
+    : dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy'
+      ? Math.round(baseLowFreqSmooth * 0.8)  // Less smoothing to preserve natural glow
+      : Math.round(baseLowFreqSmooth);
+
+  const denoiseLuminance = Math.round(50 * strength);
   const grainPreserve = 100; // Always 100% - high-freq layer NEVER touched
+
+  // White balance target adjusted by derivative (SUBTLE shift, not creative grading)
+  const targetWBKelvin = 6500 + Math.round(dzp.warmthShift * 0.3);  // LinkedIn: ~6440K, Dating: ~6620K
+  const wbDescription = dzp.warmthShift >= 200
+    ? `WARM-BIASED (${targetWBKelvin}K): Slightly warmer for ${dzp.mood}`
+    : dzp.warmthShift <= -100
+      ? `COOL-BIASED (${targetWBKelvin}K): Slightly cooler for ${dzp.mood}`
+      : `NEUTRAL D65 (${targetWBKelvin}K): Pure technical accuracy`;
 
   // v9.1.0: Build dynamic corrections based on Gemini diagnosis (PRESERVED)
   const corrections: string[] = [];
@@ -4705,7 +5177,7 @@ function buildCorrectorBlend(
   }
 
   if (diagnosis?.white_balance === 'warm' || diagnosis?.white_balance === 'cool') {
-    corrections.push(`White Balance: Correct to Neutral Grey (18%)`);
+    corrections.push(`White Balance: Correct to target (${targetWBKelvin}K)`);
   }
 
   // Always have frequency separation as base
@@ -4713,6 +5185,14 @@ function buildCorrectorBlend(
     corrections.push('Dynamic range: optimize histogram');
     corrections.push(`Low-frequency: smooth tone transitions ${lowFreqSmooth}%`);
   }
+
+  // Skin finish directive for frequency separation
+  const skinFinishFS = {
+    'matte': 'MATTE FINISH: Aggressive low-freq smoothing, zero shine in final output',
+    'natural': 'NATURAL FINISH: Balanced low-freq smoothing, authentic skin appearance',
+    'radiant': 'RADIANT FINISH: Gentle low-freq smoothing, preserve healthy luminosity',
+    'glowy': 'GLOWY FINISH: Minimal low-freq smoothing, maximize natural skin glow'
+  }[dzp.skinFinish] || 'NATURAL FINISH: Balanced approach';
 
   return {
     title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
@@ -4722,6 +5202,12 @@ function buildCorrectorBlend(
 ═══════════════════════════════════════════════════════════════════════════
 🔧 FREQUENCY SEPARATION TECHNIQUE (Texture/Color Layer Split)
 ═══════════════════════════════════════════════════════════════════════════
+
+🎯 CONTEXT ADAPTATION [${derivative || 'Default'}]:
+• ${skinFinishFS}
+• ${wbDescription}
+• Target mood: ${dzp.mood}
+• Quality goal: ${dzp.qualityGoal}
 
 LAYER SEPARATION:
 The image is mathematically split into two layers:
@@ -4734,19 +5220,19 @@ HIGH-FREQUENCY LAYER (Texture):
 
 LOW-FREQUENCY LAYER (Color/Tone):
 • Contains: Color transitions, skin tone gradients, shadow gradients
-• Action: SMOOTH ${lowFreqSmooth}% (modulated by intensity)
+• Action: SMOOTH ${lowFreqSmooth}% (${dzp.skinFinish}-adjusted)
 • Unifies patchy skin tones
 • Creates seamless color transitions
 
 RECOMBINATION:
 • High-freq (original) + Low-freq (smoothed) = Perfect skin
 • Texture visible, tones unified
-• No plastic look, no airbrushed effect
+• ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'Healthy glow preserved' : 'No plastic look, no airbrushed effect'}
 
 WHITE BALANCE CALIBRATION:
-• Target: Neutral Grey (18% reflectance)
-• D65 daylight reference (6500K)
-• ZERO color cast - pure accuracy
+• Target: ${targetWBKelvin}K (${dzp.warmthShift >= 0 ? 'slightly warm' : 'slightly cool'} for ${derivative || 'default'})
+• Reference: 18% grey card
+• MINIMAL color shift - technical accuracy prioritized
 
 TARGETED CORRECTIONS (Gemini Diagnosis):
 ${corrections.map(c => `• ${c}`).join('\n')}
@@ -4754,8 +5240,14 @@ ${corrections.map(c => `• ${c}`).join('\n')}
 ⚠️ CRITICAL: This is RESTORATION, not creative grading.
 • NO color grading, NO split toning
 • NO artistic interpretation
-• Pure technical correction only`,
-    technicalDirectives: `V4 TECHNICAL (THE RESTORER - v9.1.0):
+• Pure technical correction with derivative-appropriate finish`,
+    technicalDirectives: `V4 TECHNICAL (THE RESTORER - v9.1.1 DERIVATIVE-AWARE):
+
+🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
+• White Balance target: ${targetWBKelvin}K (D65 ${dzp.warmthShift >= 0 ? '+' : ''}${Math.round(dzp.warmthShift * 0.3)}K)
+• Skin finish: ${dzp.skinFinish.toUpperCase()}
+• Low-freq smoothing: ${lowFreqSmooth}% (base 50% × ${dzp.skinFinish === 'matte' ? '1.2' : dzp.skinFinish === 'radiant' ? '0.8' : '1.0'})
+• Glow factor: ${dzp.glowFactor} (affects final luminosity)
 
 🔬 FREQUENCY SEPARATION OPERATIONS:
 • High-Frequency layer: KEEP original grain and pores (${grainPreserve}%)
@@ -4764,20 +5256,20 @@ ${corrections.map(c => `• ${c}`).join('\n')}
 • Blend mode: Linear Light for recombination
 
 🎯 WHITE BALANCE CALIBRATION:
-• Target: Neutral Grey (18% reflectance reference)
-• Color temperature: D65 (6500K)
+• Target: ${targetWBKelvin}K (derivative-adjusted)
+• Reference: 18% grey card
 • Remove ISO noise luminance: ${denoiseLuminance}%
 • Keep grain texture: 100%
 
-📐 DIAGNOSTIC CORRECTIONS:
+📐 DIAGNOSTIC CORRECTIONS (GEMINI):
 ${corrections.map(c => `• ${c}`).join('\n')}
 
 🔒 PURISTE CONSTRAINTS (IMMUTABLE):
 • PRESERVE original light direction
 • NO semantic relighting
 • NO creative lighting effects
-• NO color grading or split toning
-• Technical accuracy ONLY`,
+• NO split toning (color corrections are TECHNICAL only)
+• Target: ${dzp.qualityGoal}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -4785,7 +5277,10 @@ ${corrections.map(c => `• ${c}`).join('\n')}
       'color grading', 'warm cast', 'cool cast', 'film look', 'cinematic',
       'artistic interpretation', 'creative lighting', 'split toning',
       'semantic relighting', 'light wrap', 'rim light addition',
-      'skin smoothing overdone', 'plastic skin', 'poreless skin'
+      'skin smoothing overdone', 'plastic skin', 'poreless skin',
+      // Derivative-specific negatives for skin finish
+      ...(dzp.skinFinish === 'matte' ? ['oily skin', 'shiny forehead', 'sweaty'] : []),
+      ...(dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? ['dull skin', 'flat', 'lifeless'] : [])
     ]
   };
 }
