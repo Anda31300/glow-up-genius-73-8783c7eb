@@ -1,15 +1,98 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.1.6
+                    GLOW UP GENIUS - FLUX COMPLET v9.1.8
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.1.6 (PHYSICS MASTERCLASS + ANTI-HDR V3)
+Version: v9.1.8 (KELVIN-SPECTRUM ENGINE - Thermal Profile Detection)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v9.1.8] KELVIN-SPECTRUM ENGINE - Thermal Profile Detection
+============================================================
+PROBLEME: V1 (Sculptor) ajoutait du jaune a des photos froides (Cyberpunk, Night).
+          Detection basee sur le NOM du derive ("Cyberpunk") = trop fragile.
+          L'utilisateur a raison: on doit analyser L'IMAGE, pas le nom.
+
+SOLUTION: Nouvelle fonction getThermalProfile() qui analyse lighting_conditions
+          retourne par Gemini pour determiner le PROFIL THERMIQUE de l'image.
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🌡️ LES 5 PROFILS THERMIQUES (Kelvin Spectrum)                               │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ DEEP_WARM (3000K)  │ Sunset, Fire, Candle     │ Warmth: 100% │ Cool: 0%     │
+│ SOFT_WARM (4000K)  │ Indoor, Tungsten, Lamp   │ Warmth: 60%  │ Cool: 0%     │
+│ NEUTRAL  (5500K)   │ Daylight, Studio, Flash  │ Warmth: 40%  │ Cool: 0%     │
+│ COOL     (6500K)   │ Overcast, Shade, Rain    │ Warmth: 10%  │ Cool: 20%    │
+│ DEEP_COOL (9000K)  │ Neon, Night, Cyberpunk   │ Warmth: 0%   │ Cool: 40%    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+ADAPTATION PAR MOTEUR (V1, V2, V3):
+
+  V1: THE SCULPTOR - Warmth dynamique selon profil thermique
+    DEEP_WARM:  +15 Red/Yellow. Maximize golden tones. Allow warmth bleed.
+    NEUTRAL:    +5 Red/Yellow. Subtle warmth for life.
+    DEEP_COOL:  FROST LOCK. Warmth = 0. Sculpt with LUMINANCE ONLY.
+
+  V2: THE COLORIST - Split Toning adapte au spectre
+    DEEP_WARM:  Teal Shadows + RICH Amber Highlights (+18).
+    NEUTRAL:    Classic Teal/Amber balance.
+    COOL:       Teal Shadows + Pure White Highlights. Minimal amber.
+    DEEP_COOL:  CYAN Shadows + Magenta/White. KILL YELLOW completely.
+
+  V3: THE OPTICIAN - Caractere de nettete adapte
+    WARM/NEUTRAL: ORGANIC Sharpness. Allow micro-contrast to have warmth.
+    COOL/DEEP_COOL: CLINICAL Sharpness. Icy Clarity. Blue channel boost.
+
+BONUS GENIE - MIXED LIGHTING PROTECTION:
+  Si Gemini detecte "Mixed" ou "Fluorescent":
+    → needsTintCorrection = true
+    → Directive universelle: "TINT CORRECTION: Neutralize Green/Magenta shift FIRST."
+    → Corrige les mauvaises lumieres artificielles AVANT le color grading.
+
+AVANTAGES DU KELVIN-SPECTRUM ENGINE:
+  ✅ Detection basee sur l'IMAGE (lighting_conditions), pas sur le nom du derive
+  ✅ Plus de teinte verte sur Cyberpunk (Warmth + Blue = Green conflit resolu)
+  ✅ Les photos de nuit restent froides (FROST LOCK)
+  ✅ Les photos de coucher de soleil maximisent les tons dores
+  ✅ Les photos en lumiere fluorescente sont corrigees automatiquement
+  ✅ Chaque moteur reagit intelligemment au profil thermique
+
+FICHIERS MODIFIES:
+  - promptGenerator.ts:4450-4605 (ThermalProfile type + getThermalProfile function)
+  - promptGenerator.ts:4933-4996 (V1 SCULPTOR - KELVIN-SPECTRUM integration)
+  - promptGenerator.ts:5107-5195 (V2 COLORIST - Thermal-aware split toning)
+  - promptGenerator.ts:5311-5399 (V3 OPTICIAN - Thermal-aware sharpness)
+
+----------------------------------------------------------
+
+[v9.1.7] FINE ART CALIBRATION - Precision & Neutrality
+-------------------------------------------------------
+PROBLEME: V1 rendait les images Cyberpunk "Vertes" (conflit Warmth + Blue).
+          V3 rendait les images "Sales/Crunchy" (trop de Dehaze/Sharpening).
+
+SOLUTION V1 - SMART WARMTH:
+  ❌ SUPPRIME: Detection basee sur nom du derive ("cyberpunk")
+  ✅ NOUVEAU:  isCoolDerivative = dzp.warmthShift < 0 (basé sur valeur)
+  ✅ NOUVEAU:  Warmth +15 → +5 (reduction 66%)
+  ✅ NOUVEAU:  Cool derivatives → WARMTH: 0
+
+SOLUTION V3 - FINE ART CAPS:
+  ❌ SUPPRIME: baseDehaze = 20 (pouvait atteindre 52%)
+  ✅ NOUVEAU:  baseDehaze = 12, HARD CAP 20%
+
+  ❌ SUPPRIME: baseMicroContrast = 15
+  ✅ NOUVEAU:  baseMicroContrast = 10, HARD CAP 20%
+
+  ❌ SUPPRIME: baseSharpness = 30
+  ✅ NOUVEAU:  baseSharpness = 15, HARD CAP 25%
+
+  ✅ NOUVEAU:  SMOOTH ROLL-OFF - Sharpness on eyes/lips only, skin organic
+
+----------------------------------------------------------
 
 [v9.1.6] FIX V3 - ANTI-HDR Calibration (Optical Clarity)
 ---------------------------------------------------------
