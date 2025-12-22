@@ -4773,6 +4773,17 @@ function buildPuristBlend(
   const dzp = getDerivativeZonePriority(derivative);
   console.log(`[V1 SCULPTOR] 🎯 Derivative="${derivative}" → microContrastMod=${dzp.microContrastMod}, skinFinish=${dzp.skinFinish}`);
 
+  // v9.1.7: SMART WARMTH - Cool derivatives get ZERO warmth to avoid green tint conflict
+  const derivativeLower = (derivative || '').toLowerCase();
+  const isCoolDerivative = derivativeLower.includes('cyberpunk') ||
+                           derivativeLower.includes('night') ||
+                           derivativeLower.includes('cool') ||
+                           dzp.warmthShift < 0;  // Any derivative with negative warmth = cool
+
+  // v9.1.7: RECALIBRATED - Warmth +15 → +5 (default), WARMTH:0 for cool derivatives
+  const warmthValue = isCoolDerivative ? 0 : 5;  // Was +15, now +5 max (or 0 for cool)
+  console.log(`[V1 SCULPTOR] 🌡️ Warmth=${warmthValue} (isCoolDerivative=${isCoolDerivative})`);
+
   // Modulated values for Dodge & Burn (NOW DERIVATIVE-AWARE)
   const baseEvLift = 0.3 * strength;
   const evLift = (baseEvLift + (dzp.clarityMod / 100)).toFixed(2);           // Adjusted by derivative clarity
@@ -4809,14 +4820,14 @@ function buildPuristBlend(
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `V1: THE SCULPTOR - Volume & Warmth (PHYSICS v9.1.5)
+    philosophy: `V1: THE SCULPTOR - Volume & Warmth (PHYSICS v9.1.7)
 
-🚨 RULE: Do NOT tint the image blue. NO blue shift allowed.
+🚨 RULE: ${isCoolDerivative ? 'COOL DERIVATIVE DETECTED. WARMTH: 0 (no warm shift).' : 'Do NOT tint the image blue. NO blue shift allowed.'}
 
-PHYSICS: Kelvin Temperature 5800K (Warm).
-LUMINOSITY MASK: Apply Warmth (+15 Red/Yellow) ONLY to Zone 0-4 (Shadows/Mids).
+PHYSICS: Kelvin Temperature ${isCoolDerivative ? '6500K (Neutral/Cool)' : '5800K (Warm)'}.
+LUMINOSITY MASK: ${warmthValue > 0 ? `Apply Warmth (+${warmthValue} Red/Yellow) ONLY to Zone 0-4 (Shadows/Mids).` : 'NO WARMTH APPLIED. Volume from CONTRAST only.'}
 HIGHLIGHTS PROTECTION: Zone 8-10 MUST remain Pure White/Cream. NO global tint.
-RESULT: Sun-kissed volume, not a yellow filter.
+RESULT: ${isCoolDerivative ? 'Volumetric depth via contrast, no color shift.' : 'Subtle sun-kissed volume, not a yellow filter.'}
 
 ═══════════════════════════════════════════════════════════════════════════
 🗿 DODGE & BURN TECHNIQUE (Mathematical, NOT artistic)
@@ -5102,14 +5113,17 @@ function buildEditorialBlend(
   const baseDefinition = 15 * strength;  // NEW: Definition +15%
   const definition = Math.round(baseDefinition);
 
-  const baseMicroContrast = 15 * strength;
-  const microContrast = Math.round(baseMicroContrast + dzp.microContrastMod);
+  // v9.1.7: RECALIBRATED - Fine Art values (÷2), Hard-capped for clean optical look
+  const baseMicroContrast = 10 * strength;  // REDUCED from 15 to 10
+  const microContrast = Math.min(20, Math.round(baseMicroContrast + dzp.microContrastMod));  // CAPPED at 20% MAX
 
-  const baseDehaze = 20 * strength;
-  const dehaze = Math.round(baseDehaze + dzp.clarityMod);  // Adjusted by clarity modifier
+  const baseDehaze = 12 * strength;  // REDUCED from 20 to 12
+  const dehaze = Math.min(20, Math.round(baseDehaze + dzp.clarityMod));  // CAPPED at 20% MAX
 
-  const baseSharpness = 30 * strength;
-  const sharpness = Math.round(baseSharpness + (dzp.microContrastMod / 2));  // Sharpness follows micro-contrast
+  const baseSharpness = 15 * strength;  // REDUCED from 30 to 15
+  const sharpness = Math.min(25, Math.round(baseSharpness + (dzp.microContrastMod / 2)));  // CAPPED at 25% MAX
+
+  console.log(`[V3 OPTICIAN] 🎯 v9.1.7 FINE ART: dehaze=${dehaze}% (max 20), microContrast=${microContrast}% (max 20), sharpness=${sharpness}% (max 25)`);
 
   // White balance shift based on derivative warmth
   const wbDescription = dzp.warmthShift >= 200
@@ -5131,14 +5145,26 @@ function buildEditorialBlend(
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS v9.1.6)
+    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS v9.1.7 FINE ART)
 
-🚨 RULE: NO dirty HDR. Clean optical look only.
+🚨 RULE: NO dirty HDR. Clean optical look only. LEICA QUALITY.
 
 PHYSICS: Lens Simulation 85mm f/5.6.
 LOCAL CONTRAST: +${localContrast}%. DEFINITION: +${definition}%.
 COLOR FIDELITY: PRESERVE ORIGINAL SATURATION. NO BOOST. Vibrance MAX +${vibrance}%.
-SAFETY: NO Halo. NO Sharpening artifacts. NO HDR look.
+
+🎯 v9.1.7 FINE ART CAPS (Leica-Quality Rendering):
+• Dehaze: MAX +${dehaze}% (HARD CAP: 20%)
+• Micro-contrast: MAX +${microContrast}% (HARD CAP: 20%)
+• Sharpness: MAX +${sharpness}% (HARD CAP: 25%)
+
+🧴 SMOOTH ROLL-OFF (v9.1.7):
+• Sharpness applies to EYES and LIPS only (high-frequency detail zones)
+• SKIN TEXTURE must remain ORGANIC, not gritty or crunchy
+• No sharpening on cheeks, forehead, or body skin
+• Falloff: Sharp edges → Soft organic surfaces
+
+SAFETY: NO Halo. NO Sharpening artifacts. NO HDR look. NO crunchy texture.
 
 ═══════════════════════════════════════════════════════════════════════════
 🔬 OPTICAL CLARITY TECHNIQUE (Zero Haze, Maximum Definition)
@@ -5185,29 +5211,34 @@ OPTICAL SIMULATION:
 • Natural dynamic range only
 • No local tonemapping artifacts
 • No "overcooked" look`,
-    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.6 ANTI-HDR):
+    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.7 FINE ART):
 
-🎯 RECALIBRATED OPERATIONS [${derivative || 'Default'}]:
+🎯 RECALIBRATED OPERATIONS [${derivative || 'Default'}] (HARD CAPS APPLIED):
 • LOCAL CONTRAST: +${localContrast}% (edge-aware)
 • DEFINITION: +${definition}% (mid-frequency)
-• Micro-contrast: +${microContrast}%
-• Dehaze: +${dehaze}%
-• Vibrance: +${vibrance}% MAX (CAPPED - Anti-HDR)
+• Micro-contrast: +${microContrast}% (HARD CAP: 20%)
+• Dehaze: +${dehaze}% (HARD CAP: 20%)
+• Vibrance: +${vibrance}% (HARD CAP: 10%)
 
-🔬 OPTICAL OPERATIONS:
-• Sharpness: +${sharpness}% (optical simulation)
+🔬 OPTICAL OPERATIONS (Leica Quality):
+• Sharpness: +${sharpness}% (HARD CAP: 25%)
 • Chromatic aberration: REMOVED
 • Lens distortion: CORRECTED
 • Black point: ${dzp.blackPointMod > 0 ? `Crushed +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `Lifted ${Math.abs(dzp.blackPointMod)}%` : 'True neutral'}
 
+🧴 SMOOTH ROLL-OFF (v9.1.7 - CRITICAL):
+• APPLY sharpness to: Eyes, Lips, Eyebrows, Hair edges
+• DO NOT SHARPEN: Cheeks, Forehead, Neck, Body skin
+• Skin must look ORGANIC, never gritty or crunchy
+• Transition: Sharp detail zones → Soft organic surfaces
+
 🎨 COLOR FIDELITY (ANTI-HDR):
 • PRESERVE ORIGINAL SATURATION - NO boost
-• Vibrance CAPPED at +${vibrance}% (was +40%, now +10% max)
+• Vibrance CAPPED at +${vibrance}%
 • White Balance: ${dzp.warmthShift >= 200 ? 'WARM' : dzp.warmthShift <= -100 ? 'COOL' : 'NEUTRAL'}
-• Do NOT over-saturate
 
 🎯 CLARITY STANDARDS:
-• Atmospheric haze: ELIMINATED
+• Atmospheric haze: ELIMINATED (max +${dehaze}%)
 • Skin texture: ${dzp.skinFinish === 'matte' ? 'SHARP pores visible' : dzp.skinFinish === 'radiant' ? 'SOFT glow allowed' : 'NATURAL texture'}
 • Target: ${dzp.qualityGoal}`,
     negativePrompts: [
@@ -5218,6 +5249,8 @@ OPTICAL SIMULATION:
       'HDR effect', 'tonemapping', 'overprocessed',
       'chromatic aberration', 'purple fringing', 'lens flare',
       'hazy', 'foggy', 'veiled',
+      // v9.1.7: SMOOTH ROLL-OFF enforcement - NO crunchy skin
+      'crunchy texture', 'gritty skin', 'oversharpened skin', 'harsh skin texture',
       // Derivative-specific negatives
       ...(dzp.microContrastMod >= 20 ? ['soft focus', 'blurry', 'unfocused'] : []),
       ...(dzp.microContrastMod <= -5 ? ['harsh', 'oversharpened', 'crunchy'] : []),
