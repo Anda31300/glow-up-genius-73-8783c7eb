@@ -1,15 +1,58 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.2.4
+                    GLOW UP GENIUS - FLUX COMPLET v9.6.2
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.2.4 (FINITION DE PRÉCISION - Bugs Textuels & Gemini)
+Version: v9.6.2 (BLUR BOOST + SMART_RESTORATION_LOCK Uniformization)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v9.6.2] BLUR BOOST - Automatic Quality Restoration
+============================================================
+
+OBJECTIF: Compléter le système DEBLUR avec la LATITUDE (strength) manquante.
+
+PROBLÈME RÉSOLU:
+  - SMART_RESTORATION_LOCK disait "sharpen aggressively" (QUOI faire)
+  - MAIS strength restait conservative (COMBIEN changer)
+  - Résultat: Images floues restaient avec grain au lieu d'être nettes
+
+IMPLÉMENTATION (enhance-image/index.ts):
+  - Détection: sharpness = "soft" | "motion_blur" | "out_of_focus"
+  - Boost: +0.12 à la strength de base
+  - Cap: 0.70 maximum (préservation identité)
+  - Logs: "BLUR BOOST ACTIVATED: strength X → Y (+0.12)"
+
+SYNERGIE v9.6:
+  SMART_RESTORATION_LOCK (prompt) + BLUR BOOST (strength)
+  = Reconstruction détails haute-fidélité
+
+----------------------------------------------------------
+
+[v9.6.1] UNIFORMIZATION - SMART_RESTORATION_LOCK + Magic Eraser
+============================================================
+
+OBJECTIF: Uniformiser le déploiement des fonctionnalités DEBLUR et Magic Eraser.
+
+CORRECTIONS:
+  1. Commentaire "(animals only)" → "(ALL subjects)" à ligne 1733
+  2. getSignatureBlend: Ajout paramètre removalPoints pour V3
+  3. buildEditorialBlend (V3): Exception Magic Eraser
+     - Si removalPoints.length > 0 → "ALLOW SURGICAL REMOVAL"
+     - Sinon → "MAINTAIN PIXEL INTEGRITY"
+  4. buildCorrectorBlend (V4): Clarification DEBLUR ≠ RELIGHTING
+     - "DEBLUR CLARIFICATION: Texture restoration is ALLOWED"
+     - "Sharpening texture does NOT change light direction"
+
+FICHIERS MODIFIÉS:
+  - promptGenerator.ts: getSignatureBlend, buildEditorialBlend, buildCorrectorBlend
+  - enhance-image/index.ts: appel getSignatureBlend avec removalPoints
+
+----------------------------------------------------------
 
 [v9.2.2] NANO BANANA OPTIMIZER - Mission 1000$
 ============================================================

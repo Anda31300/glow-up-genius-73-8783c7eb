@@ -1,9 +1,25 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.2.4 - FINITION DE PRÉCISION (Bugs Textuels & Gemini)
+**Version**: v9.6.2 - BLUR BOOST + SMART_RESTORATION_LOCK Uniformization
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.2 - BLUR BOOST + SMART_RESTORATION_LOCK Uniformization
+
+### Nouveautés v9.6
+
+**v9.6.2 - BLUR BOOST IMPLÉMENTÉ:**
+- Détection automatique: sharpness = "soft" | "motion_blur" | "out_of_focus"
+- Boost: +0.12 à la strength de base, cap 0.70
+- Synergie avec SMART_RESTORATION_LOCK: prompt + latitude
+
+**v9.6.1 - UNIFORMIZATION:**
+- SMART_RESTORATION_LOCK: Maintenant pour TOUS les sujets (pas seulement animaux)
+- V3 buildEditorialBlend: Exception Magic Eraser intégrée
+- V4 buildCorrectorBlend: Clarification DEBLUR ≠ RELIGHTING
 
 ---
 
@@ -414,38 +430,45 @@ const ANIMAL_BIOMETRIC_LOCK = `
 const BIOMETRIC_LOCK = isAnimalCategoryBio ? ANIMAL_BIOMETRIC_LOCK : HUMAN_BIOMETRIC_LOCK;
 ```
 
-### SMART_RESTORATION_LOCK (Restauration Intelligente - v9.0.13b)
+### SMART_RESTORATION_LOCK (Restauration Intelligente - v9.6 ALL SUBJECTS)
 
 ```typescript
-// buildFaithfulPrompt (L1392-1406)
-let SMART_RESTORATION_LOCK = '';
-if (isAnimalCategoryBio) {
-  SMART_RESTORATION_LOCK = `
-🔬 SMART_RESTORATION_LOCK (v9.0.13b - HIGH-FIDELITY DEBLUR):
+// buildFaithfulPrompt (L1418-1428) - v9.6: NOW UNCONDITIONAL
+const SMART_RESTORATION_LOCK = `
+🔬 SMART_RESTORATION_LOCK (v9.6 - HIGH-FIDELITY DEBLUR):
 • DEBLUR STRATEGY: High-Fidelity Restoration. Sharpen AGGRESSIVELY.
+• Remove blur, Remove noise, Restore details - these are AUTHORIZED technical operations.
 • CONSTRAINT: Every reconstructed feature must ALIGN PERFECTLY with original blurred pixels.
 • Do NOT move features. Do NOT change gaze direction.
 • REVEAL the true underlying subject - do NOT generate a new one.
-• GOAL: Sharp version of THIS animal, not a sharp version of A SIMILAR animal.
+• GOAL: Sharp version of THIS subject, not a sharp version of A SIMILAR subject.
+• TECHNICAL OPERATIONS ALLOWED: Remove blur, Remove noise, Remove chromatic aberration, Restore iris details.
 `;
-}
+// sections[] at L1733: SMART_RESTORATION_LOCK injected for ALL variants (V1-V4)
 ```
 
-**⚠️ CORRECTION v9.0.13b:** On veut RESTAURER, pas "respecter le flou". Reconstruction agressive mais alignée sur les pixels originaux.
+**⚠️ v9.6.1 UPDATE:** SMART_RESTORATION_LOCK est maintenant INCONDITIONNEL - appliqué à TOUTES les catégories (humains, animaux, objets), pas seulement les animaux.
+
+**🔧 v9.6.1 - Uniformization des variantes:**
+- V3 (buildEditorialBlend): Exception Magic Eraser - permet "SURGICAL REMOVAL" si removalPoints actif
+- V4 (buildCorrectorBlend): Clarification "DEBLUR ≠ RELIGHTING" - texture restoration autorisée malgré NO RELIGHTING
 
 ### Fichiers Modifiés
 | Fichier | Modification |
 |---------|--------------|
 | `promptGenerator.ts` | +ANIMAL_BIOMETRIC_LOCK (L1344-1354) avec EXPRESSION LOCK |
 | `promptGenerator.ts` | +HUMAN_BIOMETRIC_LOCK (L1356-1363) |
-| `promptGenerator.ts` | +SMART_RESTORATION_LOCK (L1392-1406) - High-Fidelity Deblur |
-| `promptGenerator.ts` | sections[] updated avec SMART_RESTORATION_LOCK (L1638) |
-| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | +RÈGLE 7: Animal Biometric Lock + Smart Restoration |
+| `promptGenerator.ts` | SMART_RESTORATION_LOCK (L1418-1428) - v9.6 ALL SUBJECTS |
+| `promptGenerator.ts` | getSignatureBlend accepte removalPoints (L5080) |
+| `promptGenerator.ts` | buildEditorialBlend Magic Eraser exception (L5515-5524) |
+| `promptGenerator.ts` | buildCorrectorBlend DEBLUR clarification (L5815-5818) |
+| `promptGenerator.ts` | sections[] L1733 - SMART_RESTORATION_LOCK pour TOUS |
 
 ### Logs Attendus
 ```
 [FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v9.0.13b: ACTIVATED for Pets
-[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.0.13b: ACTIVATED for animal category
+[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.6: ACTIVATED for ${category}
+[V3 OPTICIAN] 🎯 MAGIC ERASER ACTIVE: X removal point(s) - Surgical inpainting ALLOWED
 ```
 
 ---
@@ -4962,7 +4985,7 @@ FAITHFUL mode cannot extend body - preserving original framing. Use CREATIVE mod
 
 ---
 
-## 🔬 GOLDEN MASTER v5.8.0 - BLUR BOOST (Automatic Quality Restoration)
+## 🔬 BLUR BOOST v9.6.2 - Automatic Quality Restoration ✅ IMPLEMENTED
 
 ### Objectif: Corriger automatiquement les images floues sans compromis
 
@@ -4970,11 +4993,13 @@ FAITHFUL mode cannot extend body - preserving original framing. Use CREATIVE mod
 
 **Solution**: **BLUR BOOST** - Détection automatique du flou et augmentation de la strength.
 
+**✅ STATUS: IMPLÉMENTÉ en v9.6.2** (était documenté mais non implémenté jusqu'à v9.6.2)
+
 ### Mécanisme
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                    BLUR BOOST v1.0 - Auto-Detection                      │
+│                    BLUR BOOST v9.6.2 - Auto-Detection                    │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                          │
 │  1. Gemini détecte: technical_diagnosis.sharpness = "soft" | "motion_blur" | "out_of_focus"
@@ -4992,6 +5017,32 @@ FAITHFUL mode cannot extend body - preserving original framing. Use CREATIVE mod
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
+### Implémentation v9.6.2 (enhance-image/index.ts L655-673)
+
+```typescript
+// 🔬 BLUR BOOST v5.8.0 - Automatic Quality Restoration
+const BLUR_BOOST_AMOUNT = 0.12;
+const BLUR_BOOST_MAX_CAP = 0.70;
+
+const sharpnessValue = geminiAnalysisData?.technical_diagnosis?.sharpness || 'sharp';
+const isBlurry = sharpnessValue === 'soft' ||
+                 sharpnessValue === 'motion_blur' ||
+                 sharpnessValue === 'out_of_focus';
+
+let finalStrength = modeConfig.strength;
+if (isBlurry) {
+  finalStrength = Math.min(BLUR_BOOST_MAX_CAP, modeConfig.strength + BLUR_BOOST_AMOUNT);
+  console.log(`[Variant ${i}] 🔬 BLUR BOOST ACTIVATED: strength ${modeConfig.strength} → ${finalStrength}`);
+}
+```
+
+### Synergie v9.6
+
+| Composant | Rôle | Fichier |
+|-----------|------|---------|
+| SMART_RESTORATION_LOCK | Prompt: "Sharpen aggressively" (QUOI faire) | promptGenerator.ts |
+| BLUR BOOST | Strength: +0.12 latitude (COMBIEN changer) | enhance-image/index.ts |
+
 ### Paramètres
 
 | Paramètre | Valeur | Raison |
@@ -5008,20 +5059,21 @@ FAITHFUL mode cannot extend body - preserving original framing. Use CREATIVE mod
 | `"motion_blur"` | ✅ Oui | Flou de mouvement |
 | `"out_of_focus"` | ✅ Oui | Hors focus |
 
-### Fichiers Modifiés
+### Logs Attendus
 
-| Fichier | Changements |
-|---------|-------------|
-| `enhance-image/index.ts` | +25 lignes: Section BLUR BOOST après calcul strength, avant Zoom Guard |
+```
+[Variant 0] 🔬 BLUR BOOST ACTIVATED: sharpness="soft" → strength 0.50 → 0.62 (+0.12)
+[Variant 1] 🔬 Image sharp: sharpness="sharp" → strength 0.50 (no boost)
+```
 
 ### Ordre des Guards (Important)
 
 ```
 1. Calcul strength initial (universalMatrix)
-2. 🔬 BLUR BOOST (nouveau) ← Augmente si flou
+2. 🔬 BLUR BOOST ← Augmente si flou (+0.12, cap 0.70)
 3. 📸 ZOOM GUARD ← Peut réduire si zoom risk
 4. 🛡️ BIOMETRIC CAP ← Peut réduire si Creative Intense + Human
-5. → Strength finale utilisée pour génération
+5. → finalStrength utilisée pour génération
 ```
 
 ---
