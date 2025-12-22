@@ -1,8 +1,8 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.0.0 (aligns with v8.0.0 GREENFIELD)
-**Dernière mise à jour:** 2025-12-21
+**Version:** 2.1.0 (aligns with v9.0.7 ANTI-CARTOON Animal Realism)
+**Dernière mise à jour:** 2025-12-22
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
 ---
@@ -300,6 +300,30 @@
    - Jamais d'instructions "preserve skin tone" pour non-humains
    - Appliquer dans: buildCreativeMotorSubtle, Balanced, Intense
    - Appliquer dans: generateTechnicalFocusPrompt (safeSkinTone)
+```
+
+### Erreur #8: Animaux Rendus en Style Cartoon/Pixar (v9.0.7)
+```
+❌ MAUVAIS: Vocabulaire "fun/playful/festive" + Saturation élevée pour animaux
+   PETS.PARTY = { mood: ['happy playful fun', 'festive colorful bright'], ... }
+   saturationMultiplier = 1.4 (INTENSE mode)
+
+   RÉSULTAT: Animaux rendus avec apparence Pixar/Disney (fourrure lisse, couleurs vives)
+
+✅ CORRECT: Style Documentary Wildlife pour TOUS les animaux
+   PETS.PARTY = { mood: ['candid documentary style sharp focus authentic'], ... }
+   saturationMultiplier = 0.75 FORCÉ pour categoryType === 'animal'
+   TEXTURE ENFORCER: "FUR MUST LOOK COARSE AND ORGANIC"
+
+⚠️ RÈGLE ANIMAL_REALISM_ROUTING:
+   - Vocabulaire: JAMAIS "fun", "playful", "festive", "colorful" pour animaux
+   - Saturation: FORCÉE à 0.75 (NATURAL) - ignorer le mode Intense
+   - Fourrure: Texture organique, PAS lisse/stylisée
+   - Style cible: National Geographic Wildlife Photography
+   - Fichiers concernés:
+     • creativeZoneSystem.ts: PETS.* derivatives
+     • derivativeColorPalettes.ts: getDerivativeColorPalette() branch animal
+     • promptGenerator.ts: TEXTURE ENFORCER dans motorDirective ANIMAL
 ```
 
 ---

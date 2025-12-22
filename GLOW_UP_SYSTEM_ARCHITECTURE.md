@@ -1,9 +1,108 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.6 - FINAL SAFETY: Human Anatomy Filter for Animals
-**Date**: 2025-12-21
+**Version**: v9.0.7 - ANTI-CARTOON Animal Realism (Documentary Photography Style)
+**Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🐾 v9.0.7 - ANTI-CARTOON Animal Realism (Documentary Photography Style)
+
+### Problème Résolu
+Malgré les corrections précédentes (TOXIC_CARTOON_REGEX, HUMAN_ANATOMY_REGEX), les animaux en mode "PARTY" ou avec intensité "intense" rendaient toujours avec une apparence Pixar/cartoon:
+- Couleurs trop vives (saturées façon dessin animé)
+- Fourrure lisse "plush toy" au lieu de texture réaliste
+- Ambiance "festive colorful fun" = vocabulaire cartoon
+
+### Solution Triple: Documentary Photography Enforcement
+
+#### 1. PETS.PARTY Recalibré (creativeZoneSystem.ts)
+
+**Vocabulaire SUPPRIMÉ:**
+- "fun", "playful", "festive", "cheerful", "colorful", "bright"
+
+**Vocabulaire REMPLAÇANT:**
+```typescript
+PARTY: {
+  // v9.0.7 FIX: Documentary style - NO cartoon/playful terms
+  background: ['domestic celebration setting with real decorations', ...],
+  lighting: ['real flash photography distinct shadows', ...],  // v9.0.7
+  colors: ['natural color palette unprocessed', ...],          // NO vibrant
+  bokeh: ['real optical lens blur f/2.8', ...],                // Real optics
+  mood: ['candid documentary style sharp focus authentic moment', ...]  // NatGeo
+}
+```
+
+#### 2. TEXTURE ENFORCER (promptGenerator.ts)
+
+Ajouté dans `buildCreativeMotorIntense()` section ANIMAL:
+
+```typescript
+🔒 TEXTURE ENFORCER (v9.0.7 - ANTI-CARTOON):
+• TEXTURE PRIORITY: FUR MUST LOOK COARSE AND ORGANIC
+• Do NOT smooth fur - preserve individual strand visibility
+• Do NOT stylize - this is DOCUMENTARY photography
+• Every hair follicle must be photorealistic
+• NO plush toy appearance, NO CGI smoothness
+```
+
+#### 3. Saturation NATURAL Forcée (derivativeColorPalettes.ts)
+
+**Avant:** Animals héritaient la saturation de l'intensité (Intense = 1.4 = VIVID = cartoon)
+
+**Maintenant:** Override FORCÉ pour les animaux:
+
+```typescript
+else if (categoryType === 'animal') {
+  // v9.0.7 FIX: Animals ALWAYS get natural/documentary saturation
+  basePalette = {
+    name: 'Documentary Wildlife',
+    primary: '#8B7355',     // Natural earth brown
+    secondary: '#6B7B4D',   // Organic green
+    accent: '#D4A574',      // Natural tan
+    theory: 'neutral',
+    bias: 'neutral'
+  };
+  // FORCE NATURAL saturation - ignore intensity setting
+  return { ...basePalette, saturationMultiplier: 0.75, contrastMultiplier: 1.0 };
+}
+```
+
+### Architecture de Protection v9.0.7
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ NIVEAU 1: Gemini coherentPrompt Sanitizer (enhance-image)       │
+│   → TOXIC_CARTOON_REGEX nettoie avant passage aux moteurs       │
+├─────────────────────────────────────────────────────────────────┤
+│ NIVEAU 2: Motor Branching (promptGenerator.ts)                  │
+│   → isHumanCategory / isAnimalCategory / isObject routing       │
+│   → TEXTURE ENFORCER (v9.0.7) dans section ANIMAL               │
+├─────────────────────────────────────────────────────────────────┤
+│ NIVEAU 3: Atmosphere Selection (creativeZoneSystem.ts)          │
+│   → PETS.PARTY recalibré: Documentary vocabulary (v9.0.7)       │
+│   → UNREALISTIC_VENUE_REGEX pour contextes irréalistes          │
+├─────────────────────────────────────────────────────────────────┤
+│ NIVEAU 4: Color Palette (derivativeColorPalettes.ts)            │
+│   → Animals: saturationMultiplier = 0.75 FORCÉ (v9.0.7)         │
+│   → "Documentary Wildlife" palette - earth tones only           │
+├─────────────────────────────────────────────────────────────────┤
+│ NIVEAU 5: FINAL SAFETY Filter (buildCreativeEngine)             │
+│   → HUMAN_ANATOMY_REGEX supprime shoulders/arms/legs/skin tone  │
+│   → Dernière ligne de défense APRÈS assemblage complet          │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/creativeZoneSystem.ts` | PETS.PARTY recalibré: vocabulaire documentaire |
+| `_shared/promptGenerator.ts` | TEXTURE ENFORCER ajouté au motor Intense/Animal |
+| `_shared/derivativeColorPalettes.ts` | Animal saturation forcée à 0.75 (NATURAL) |
+
+### Style Cible
+**National Geographic Wildlife Photography** - Photorealistic, Documentary, Authentic
 
 ---
 
