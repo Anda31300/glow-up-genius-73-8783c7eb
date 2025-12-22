@@ -1,9 +1,105 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.1.4 - SANITIZATION + COLOR SCIENCE (White Point Protection)
+**Version**: v9.2.3 - CRITICAL FIX (Variables Fantômes + V4 Markers)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.2.3 - CRITICAL FIX (Variables Fantômes + V4 Markers)
+
+### Problèmes Résolus
+
+**PROBLÈME 1: Bug "Background" dans BIOMETRIC_LOCK**
+BIOMETRIC_LOCK affichait `(background - )` au lieu du titre prévu.
+Le mot "SACRED" était filtré par Replicate (content filter externe).
+
+**PROBLÈME 2: Parenthèses vides "(ULTIMATE SECURITY - )"**
+Les numéros de version étaient strippés par le sanitizer, laissant des parenthèses vides.
+
+**PROBLÈME 3: Contradiction V1 "NO COLOR GRADING"**
+V1 disait "NO COLOR GRADING" puis la directive thermique mentionnait "Teal/Amber split".
+
+**PROBLÈME 4: Optimiseur ignorait V1/V2/V3**
+Les V4 PURIST markers incluaient 'PHYSICS:' qui matchait aussi V1!
+
+### Solution: 3 FIXES CRITIQUES
+
+#### FIX 1: Titres HARDCODÉS (promptGenerator.ts)
+```
+AVANT: BIOMETRIC_LOCK (SACRED - ${version})
+APRÈS: BIOMETRIC_LOCK (IMMUTABLE)
+
+AVANT: SCENE_GEOMETRY_LOCK (ULTIMATE SECURITY - ${version})
+APRÈS: SCENE_GEOMETRY_LOCK (ABSOLUTE)
+```
+
+**Mots bannis** (filtrés par Replicate):
+- "SACRED" → remplacé par "IMMUTABLE" ou "LOCKED"
+- Numéros de version (v8.0, v9.1.5, etc.)
+
+#### FIX 2: Harmonisation V1 (promptGenerator.ts)
+```
+AVANT: "NO COLOR GRADING. This is LUMINOSITY ONLY."
+APRÈS: "LUMINOSITY GRADING: No global filter overlay.
+        Color adjustments apply strictly to specific zones."
+```
+
+#### FIX 3: V4 Markers Corrigés (aiClient.ts)
+```typescript
+// SUPPRIMÉS (trop larges - matchaient V1/V2/V3):
+// 'PHYSICS:', 'White Balance', 'Frequency Separation', 'Neutral Grey'
+
+// CONSERVÉS (spécifiques V4):
+'D65', 'V4 THE PURIST', 'V4 CORRECTOR', 'V4 RESTORER',
+'TECHNICAL REFERENCE', 'CALIBRATED NEUTRAL', 'Color Checker'
+```
+
+---
+
+## 🎬 v9.2.2 - NANO BANANA OPTIMIZER (Mission 1000$)
+
+### Problèmes Résolus
+
+**PROBLÈME 1: CONFLIT THERMAL**
+Cyberpunk recevait NEUTRAL au lieu de DEEP_COOL.
+
+**PROBLÈME 2: Prompts trop longs**
+~900 mots → cible ~200 mots.
+
+**PROBLÈME 3: Jargon technique**
+"Zone I", "High-Pass filter" incompréhensibles pour Nano Banana.
+
+**PROBLÈME 4: Trop de LOCKS**
+8 types différents → consolidés en 3 MEGA-LOCKS.
+
+### Solution: THERMAL INTELLIGENCE + OPTIMIZER
+
+#### DERIVATIVE OVERRIDE (promptGenerator.ts)
+```typescript
+getThermalProfile(lightingConditions, derivative)
+
+// COLD derivatives → Force DEEP_COOL:
+cyberpunk, neon, night, blue hour, blade runner, matrix
+
+// WARM derivatives → Force DEEP_WARM:
+golden hour, sunset, sunrise, vintage, autumn, amber
+```
+
+#### NANO BANANA OPTIMIZER (aiClient.ts)
+```typescript
+optimizeForNanoBanana(prompt: string): string
+
+// Traduction Zone System → Langage visuel:
+"Zone I" → "deep shadows"
+"Zone V" → "neutral gray"
+"High-Pass filter" → "edge sharpening"
+"Frequency Separation" → "skin texture preservation"
+
+// Consolidation LOCKS:
+8 locks → IDENTITY LOCK, SCENE LOCK, COLOR LOCK
+```
 
 ---
 
