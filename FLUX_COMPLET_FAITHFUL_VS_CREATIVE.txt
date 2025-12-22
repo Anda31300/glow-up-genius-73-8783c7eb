@@ -1,15 +1,192 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.1.9
+                    GLOW UP GENIUS - FLUX COMPLET v9.2.0
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.1.9 (FINE ART KELVIN-SPECTRUM - Precision Thermal Calibration)
+Version: v9.2.0 (KELVIN-SPECTRUM ENGINE - Gemini Calibration + Massive Dictionary)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v9.2.0] KELVIN-SPECTRUM ENGINE - Gemini Calibration + Massive Dictionary
+==========================================================================
+
+🎯 PROBLÈME IDENTIFIÉ:
+Le moteur Kelvin-Spectrum dépend de la qualité des données de Gemini.
+Si Gemini dit juste "well lit" ou "good lighting", le moteur ne peut pas
+déterminer le profil thermique correct → résultat médiocre.
+
+📐 SOLUTION EN 2 ÉTAPES CHIRURGICALES:
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🌡️ ÉTAPE 1: CALIBRATION GEMINI (aiClient.ts)                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│ AJOUT dans brainWakeUp (instruction envoyée à Gemini):                      │
+│                                                                             │
+│   🌡️ COLOR TEMPERATURE (CRITICAL for lighting_conditions field):           │
+│   You MUST describe color temperature using SPECIFIC THERMAL KEYWORDS:      │
+│   - WARM: sunset, golden hour, fire, candle, tungsten, amber, orange        │
+│   - COOL: overcast, cloudy, shade, rain, grey sky, winter, shadow           │
+│   - NEON/NIGHT: neon lights, night scene, blue hour, moonlight, cyberpunk   │
+│   - NEUTRAL: daylight, studio flash, noon sun, white balanced               │
+│   - MIXED: fluorescent office, multiple sources, green cast                 │
+│                                                                             │
+│   ⚠️ NEVER say just "well lit" or "good lighting"!                          │
+│                                                                             │
+│ EXEMPLES JSON mis à jour:                                                   │
+│   ❌ AVANT: "lighting_conditions": "well_lit"                               │
+│   ✅ APRÈS: "lighting_conditions": "warm natural window light with golden   │
+│             hour warmth"                                                    │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 📖 ÉTAPE 2: DICTIONNAIRE ROBUSTE (promptGenerator.ts)                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│ getThermalProfile() réécrit avec DICTIONNAIRE MASSIF (100+ mots-clés)       │
+│                                                                             │
+│ 🔥 DEEP_WARM (2800K) - 16 mots-clés:                                        │
+│    fire, candle, candlelight, flame, bonfire, fireplace, torch,             │
+│    sunset, sunrise, golden hour, golden, dusk, dawn,                        │
+│    orange, amber, warm glow, deep warm, very warm, extremely warm,          │
+│    2700k, 2800k, 2900k, 3000k, 3100k, 3200k                                  │
+│                                                                             │
+│ 🌅 SOFT_WARM (3800K) - 22 mots-clés:                                        │
+│    indoor, interior, tungsten, incandescent, lamp, warm light,              │
+│    cozy, home, living room, bedroom, restaurant, café, cafe,                │
+│    afternoon, late afternoon, afternoon sun, warm afternoon,                │
+│    window light, soft warm, warm window, yellow, yellowish,                 │
+│    warm tones, warm cast, 3200k-4200k                                       │
+│                                                                             │
+│ ☀️ NEUTRAL (5500K) - 18 mots-clés:                                          │
+│    studio, studio light, studio lighting, softbox, strobe,                  │
+│    flash, flash photography, speedlight, off-camera flash,                  │
+│    daylight, natural daylight, midday, noon, noon sun, bright day,          │
+│    white, white light, neutral, neutral light, balanced,                    │
+│    outdoor, outdoor daylight, clear sky, sunny, 5000k-5600k                 │
+│                                                                             │
+│ 🌧️ COOL (6500K) - 24 mots-clés:                                             │
+│    overcast, cloudy, clouds, rain, rainy, drizzle, storm,                   │
+│    shade, shadow, shaded, in the shade, open shade,                         │
+│    grey, gray, grey sky, gray sky, dull, flat light,                        │
+│    fog, foggy, mist, misty, haze, hazy,                                     │
+│    winter, snow, snowy, cold day, cool weather,                             │
+│    cool light, cool tones, cool cast, 6000k-7500k                           │
+│                                                                             │
+│ ❄️ DEEP_COOL (8000K) - 28 mots-clés:                                        │
+│    night, nighttime, night scene, night time, midnight, blue hour,          │
+│    neon, neon lights, neon sign, club, club lighting, disco, rave,          │
+│    cyberpunk, cyber, futuristic, sci-fi, blade runner,                      │
+│    moonlight, moon, starlight, led, led lights, rgb, rgb lighting,          │
+│    cold, icy, frost, frozen, ice, frigid,                                   │
+│    blue, blue light, blue cast, blue tones, 7500k-10000k                    │
+│                                                                             │
+│ ⚠️ MIXED (Tint Correction) - 12 mots-clés:                                  │
+│    fluorescent, fluorescent light, office light, office lighting,           │
+│    mixed, mixed lighting, multiple sources, combination,                    │
+│    green cast, green tint, greenish, magenta cast,                          │
+│    artificial, artificial mix, tungsten mix, bad white balance              │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+📊 EXEMPLES CONCRETS DE DÉTECTION:
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXEMPLE 1: Photo de portrait en intérieur                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Gemini retourne: "warm natural window light with golden hour warmth"        │
+│                                                                             │
+│ Mots-clés détectés: "warm", "window light", "golden"                        │
+│ → Profil: SOFT_WARM (3800K)                                                 │
+│                                                                             │
+│ V1 SCULPTOR: Warmth = +9 (60% de 15)                                        │
+│ V2 COLORIST: Minimal Teal + Soft Amber                                      │
+│ V3 OPTICIAN: ORGANIC sharpness                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXEMPLE 2: Photo de nuit en ville avec néons                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Gemini retourne: "neon lights with blue and magenta night scene"            │
+│                                                                             │
+│ Mots-clés détectés: "neon", "night"                                         │
+│ → Profil: DEEP_COOL (8000K)                                                 │
+│                                                                             │
+│ V1 SCULPTOR: 🧊 FROST LOCK - Warmth = 0 (LUMINANCE ONLY)                    │
+│ V2 COLORIST: NO AMBER! Cyan + Magenta/White. KILL YELLOW.                   │
+│ V3 OPTICIAN: CLINICAL sharpness, Blue channel boost                         │
+│                                                                             │
+│ ✅ Plus de teinte verte! (Le conflit Warmth + Blue est résolu)              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXEMPLE 3: Photo de coucher de soleil                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Gemini retourne: "golden hour sunset with warm amber glow"                  │
+│                                                                             │
+│ Mots-clés détectés: "golden", "sunset", "amber"                             │
+│ → Profil: DEEP_WARM (2800K)                                                 │
+│                                                                             │
+│ V1 SCULPTOR: Warmth = +15 (100% = Full golden)                              │
+│ V2 COLORIST: NO TEAL! Chocolate/Violet Shadows + Amber Gold                 │
+│ V3 OPTICIAN: ORGANIC sharpness, warm micro-contrast                         │
+│                                                                             │
+│ ✅ Les tons dorés sont maximisés sans teinte froide                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXEMPLE 4: Photo en extérieur nuageux                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Gemini retourne: "overcast cloudy sky with soft diffused light"             │
+│                                                                             │
+│ Mots-clés détectés: "overcast", "cloudy"                                    │
+│ → Profil: COOL (6500K)                                                      │
+│                                                                             │
+│ V1 SCULPTOR: 🧊 FROST LOCK - Warmth = 0 (pas de jaune)                      │
+│ V2 COLORIST: Teal Shadows + Pure White Highlights                           │
+│ V3 OPTICIAN: CLINICAL sharpness, clean clarity                              │
+│                                                                             │
+│ ✅ L'ambiance froide naturelle est préservée                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXEMPLE 5: Photo en bureau avec lumière fluorescente                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Gemini retourne: "fluorescent office lighting with greenish cast"           │
+│                                                                             │
+│ Mots-clés détectés: "fluorescent", "office", "greenish"                     │
+│ → Profil: NEUTRAL + needsTintCorrection = true                              │
+│                                                                             │
+│ DIRECTIVE SPÉCIALE:                                                         │
+│ "⚠️ TINT CORRECTION: Neutralize Green/Magenta shift FIRST."                 │
+│                                                                             │
+│ ✅ La teinte verte du fluorescent est corrigée AVANT le color grading       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+🔄 FLUX COMPLET DU SYSTÈME:
+
+  ┌─────────────┐     ┌─────────────────────────────┐     ┌──────────────────┐
+  │   IMAGE     │────▶│        GEMINI 2.0           │────▶│ lighting_        │
+  │  ORIGINALE  │     │  (Calibré avec brainWakeUp) │     │ conditions       │
+  └─────────────┘     └─────────────────────────────┘     └────────┬─────────┘
+                                                                   │
+                                                                   ▼
+  ┌─────────────┐     ┌─────────────────────────────┐     ┌──────────────────┐
+  │   IMAGE     │◀────│     NANO BANANA             │◀────│ getThermalProfile│
+  │  AMÉLIORÉE  │     │  (Reçoit directives V1-V3)  │     │ (100+ mots-clés) │
+  └─────────────┘     └─────────────────────────────┘     └──────────────────┘
+
+FICHIERS MODIFIÉS:
+  - aiClient.ts: brainWakeUp (instruction COLOR TEMPERATURE)
+  - aiClient.ts: exampleOutput FR/EN (lighting_conditions amélioré)
+  - promptGenerator.ts: getThermalProfile() (dictionnaire massif)
+
+----------------------------------------------------------
 
 [v9.1.8] KELVIN-SPECTRUM ENGINE - Thermal Profile Detection
 ============================================================
