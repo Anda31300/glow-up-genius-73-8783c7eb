@@ -1,7 +1,7 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.1.0 (aligns with v9.0.7 ANTI-CARTOON Animal Realism)
+**Version:** 2.2.0 (aligns with v9.0.8 INTELLIGENT DEPTH GOLDEN MASTER)
 **Dernière mise à jour:** 2025-12-22
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 

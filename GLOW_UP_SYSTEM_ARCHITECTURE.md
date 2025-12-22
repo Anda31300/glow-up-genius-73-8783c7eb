@@ -1,9 +1,66 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.7 - ANTI-CARTOON Animal Realism (Documentary Photography Style)
+**Version**: v9.0.8 - INTELLIGENT DEPTH & SANITIZER GOLDEN MASTER
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 📸 v9.0.8 - INTELLIGENT DEPTH & SANITIZER GOLDEN MASTER
+
+### Problèmes Résolus
+1. **Flou systématique en INTENSE**: Le bokeh était appliqué "tout flou" même quand le fond racontait une histoire (Tour Eiffel, landmarks)
+2. **Phrases cassées**: "Reduce overexposure by ." causées par variables vides
+3. **bagRED vs SACRED**: Confusion sur la terminologie
+
+### Solution 1: INTELLIGENT DEPTH STRATEGY (creativeZoneSystem.ts)
+
+Ajouté dans `buildCreativeZoneDirective()`:
+
+```typescript
+// CAS A: SUBTLE/BALANCED - Préserver la profondeur originale
+if (intensity === 'subtle' || intensity === 'balanced') {
+  directive += `DEPTH: MAINTAIN ORIGINAL DEPTH OF FIELD.
+  Do NOT add artificial blur. Zero fake "Portrait Mode" effect.`;
+}
+// CAS B: INTENSE - Décision contextuelle intelligente
+else {
+  directive += `DEPTH STRATEGY: Context-Aware Optical Intelligence.
+  • IF background adds NARRATIVE VALUE → USE f/8-f/11 (SHARP)
+  • IF background is CLUTTER/NOISE → USE f/1.8 (Creamy Bokeh)
+  • DEFAULT: f/4 (slight separation)`;
+}
+```
+
+### Solution 2: SHARPNESS OPTIONS (DERIVATIVE_COMPONENTS)
+
+Ajouté aux listes bokeh de chaque catégorie:
+- `hyperfocal sharpness (background visible)`
+- `deep depth of field f/11`
+- `environmental context clear`
+- `sharp cinematic background`
+
+Catégories: LINKEDIN, DATING, VACATION, DEFAULT (HUMAN, FASHION, PRODUCTS, PETS)
+
+### Solution 3: SANITIZER FIX (promptGenerator.ts)
+
+```typescript
+// v9.0.8: Added "by" to orphan preposition cleanup
+sanitized = sanitized.replace(/\b(with|without|using|via|through|by)\s+\./g, '.');
+sanitized = sanitized.replace(/\s+by\s*\.\s*/gi, '. ');  // " by ." → ". "
+sanitized = sanitized.replace(/\s+with\s*\.\s*/gi, '. '); // " with ." → ". "
+```
+
+### Vérification bagRED
+
+**STATUT: INEXISTANT DANS LE CODE**
+- Ligne 825: `SACRED - v8.0.21`
+- Ligne 955: `SACRED - v8.0.21`
+- Ligne 1095: `SACRED - v9.0.2`
+- `grep "bagRED" supabase/` → 0 résultats
+
+Si tu vois "bagRED" dans les prompts → **redéployer les fonctions Supabase**
 
 ---
 
