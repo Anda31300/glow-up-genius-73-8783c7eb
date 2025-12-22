@@ -14,19 +14,34 @@
 2. **POSE_LOCK manquant en Intense**: Les animaux pouvaient avoir leur pose modifiée
 3. **bagRED persistant**: Le typo apparaît encore dans les prompts générés malgré le code corrigé
 
-### Solution 1: ANTI-DÉLIRE FILTER (enhance-image/index.ts)
+### Solution 1: ANTI-DÉLIRE FILTER - ZERO TOLERANCE (enhance-image/index.ts)
 
-Ajouté un filtre de sécurité spécifique pour les catégories animales:
+Ajouté 3 filtres regex agressifs pour les catégories animales:
 
 ```typescript
-// v9.0.9 FIX: ANTI-DÉLIRE filter for animals
-const isAnimalCategory = category.toLowerCase().includes('animal') || category.toLowerCase().includes('pet');
-const ANIMAL_SAFETY_REGEX = /\b(champagne|wine|beer|alcohol|cocktail|whiskey|vodka|drinking|glass of|holding glass|paw holding|holding in paw|wearing glasses|sunglasses on|hat on|bow tie|tuxedo|dress|clothing|costume|human.?like pose|standing upright|bipedal|two legs)\b/gi;
+// v9.0.9: AGGRESSIVE ACCESSORY REMOVAL - Zero tolerance for anthropomorphism
+const ANIMAL_ACCESSORY_REGEX = /\b(bow tie|bowtie|tie|necktie|hat|top hat|party hat|cap|glasses|sunglasses|eyeglasses|spectacles|monocle|clothing|outfit|shirt|shoes|boots|sneakers|collar with tag|decorative collar|ribbon|bandana|scarf|jewelry|necklace|bracelet|watch|earrings|crown|tiara|costume|suit|tuxedo|dress|jacket|vest|sweater|hoodie)\b/gi;
 
-if (isAnimalCategory) {
-  recipeDescription = recipeDescription.replace(ANIMAL_SAFETY_REGEX, '').replace(/\s{2,}/g, ' ').trim();
-  recipeCoherentPrompt = recipeCoherentPrompt.replace(ANIMAL_SAFETY_REGEX, '').replace(/\s{2,}/g, ' ').trim();
-}
+// v9.0.9: ALCOHOL & HUMAN BEHAVIOR REMOVAL
+const ANIMAL_BEHAVIOR_REGEX = /\b(champagne|wine|beer|alcohol|cocktail|whiskey|vodka|martini|drinking|glass of|holding glass|paw holding|holding in paw|holding a|gripping|grasping|human.?like pose|standing upright|bipedal|two legs|walking upright|sitting at table|using phone|reading|writing|typing)\b/gi;
+
+// v9.0.9: POSE MODIFICATION REMOVAL - Animals are PERFECT as photographed
+const ANIMAL_POSE_REGEX = /\b(adjust head angle|improve body stance|reposition|change pose|modify stance|alter position|tilt head|turn head|rotate body|adjust ears|perk ears|flatten ears)\b/gi;
+```
+
+### Solution 1b: GEMINI MASTER PROMPT FIX (goldenMasterPrompt.ts)
+
+**CAUSE RACINE TROUVÉE**: Le fichier `goldenMasterPrompt.ts` lignes 964-971 autorisait explicitement:
+- "Adjust head angle for better framing"
+- "Improve body stance"
+- "Add accessories (bandana, bow tie)"
+
+**CORRECTION**: Remplacé par `FORBIDDEN` dans INTENSE et BALANCED modes:
+```typescript
+🔒 INTENSE - Hero Shot BUT POSE LOCKED (v9.0.9):
+- FORBIDDEN: Adjust head angle - animal pose is SACRED as photographed
+- FORBIDDEN: Change body stance - animals are PERFECT in their natural position
+- FORBIDDEN: Add ANY accessories (bow tie, hat, glasses, bandana, clothing)
 ```
 
 ### Solution 2: POSE_LOCK FORCÉ POUR ANIMAUX

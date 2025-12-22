@@ -302,7 +302,15 @@ serve(async (req) => {
             // v9.0.9 FIX: ANTI-DÉLIRE filter for animals - Gemini sometimes hallucinates dangerous props
             // Alcohol, human accessories, and pose modifications are FORBIDDEN for animals
             const isAnimalCategory = category.toLowerCase().includes('animal') || category.toLowerCase().includes('pet');
-            const ANIMAL_SAFETY_REGEX = /\b(champagne|wine|beer|alcohol|cocktail|whiskey|vodka|drinking|glass of|holding glass|paw holding|holding in paw|wearing glasses|sunglasses on|hat on|bow tie|tuxedo|dress|clothing|costume|human.?like pose|standing upright|bipedal|two legs)\b/gi;
+
+            // v9.0.9: AGGRESSIVE ACCESSORY REMOVAL - Zero tolerance for anthropomorphism
+            const ANIMAL_ACCESSORY_REGEX = /\b(bow tie|bowtie|tie|necktie|hat|top hat|party hat|cap|glasses|sunglasses|eyeglasses|spectacles|monocle|clothing|outfit|shirt|shoes|boots|sneakers|collar with tag|decorative collar|ribbon|bandana|scarf|jewelry|necklace|bracelet|watch|earrings|crown|tiara|costume|suit|tuxedo|dress|jacket|vest|sweater|hoodie)\b/gi;
+
+            // v9.0.9: ALCOHOL & HUMAN BEHAVIOR REMOVAL
+            const ANIMAL_BEHAVIOR_REGEX = /\b(champagne|wine|beer|alcohol|cocktail|whiskey|vodka|martini|drinking|glass of|holding glass|paw holding|holding in paw|holding a|gripping|grasping|human.?like pose|standing upright|bipedal|two legs|walking upright|sitting at table|using phone|reading|writing|typing)\b/gi;
+
+            // v9.0.9: POSE MODIFICATION REMOVAL - Animals are PERFECT as photographed
+            const ANIMAL_POSE_REGEX = /\b(adjust head angle|improve body stance|reposition|change pose|modify stance|alter position|tilt head|turn head|rotate body|adjust ears|perk ears|flatten ears)\b/gi;
 
             let recipeDescription = rawRecipeDescription
               .replace(TOXIC_CARTOON_REGEX, '')
@@ -314,16 +322,28 @@ serve(async (req) => {
               .replace(/\s{2,}/g, ' ')
               .trim();
 
-            // v9.0.9: Additional sanitization for animal categories
+            // v9.0.9: ZERO TOLERANCE sanitization for animal categories
             if (isAnimalCategory) {
               const beforeDesc = recipeDescription;
               const beforePrompt = recipeCoherentPrompt;
 
-              recipeDescription = recipeDescription.replace(ANIMAL_SAFETY_REGEX, '').replace(/\s{2,}/g, ' ').trim();
-              recipeCoherentPrompt = recipeCoherentPrompt.replace(ANIMAL_SAFETY_REGEX, '').replace(/\s{2,}/g, ' ').trim();
+              // Apply ALL three safety filters
+              recipeDescription = recipeDescription
+                .replace(ANIMAL_ACCESSORY_REGEX, '')
+                .replace(ANIMAL_BEHAVIOR_REGEX, '')
+                .replace(ANIMAL_POSE_REGEX, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+
+              recipeCoherentPrompt = recipeCoherentPrompt
+                .replace(ANIMAL_ACCESSORY_REGEX, '')
+                .replace(ANIMAL_BEHAVIOR_REGEX, '')
+                .replace(ANIMAL_POSE_REGEX, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
 
               if (beforeDesc !== recipeDescription || beforePrompt !== recipeCoherentPrompt) {
-                console.log(`[Variant ${i}] 🚫 v9.0.9: ANIMAL SAFETY - Removed dangerous props/poses from Gemini hallucination`);
+                console.log(`[Variant ${i}] 🚫 v9.0.9: ZERO TOLERANCE - Removed accessories/alcohol/pose modifications from Gemini hallucination`);
               }
             }
 

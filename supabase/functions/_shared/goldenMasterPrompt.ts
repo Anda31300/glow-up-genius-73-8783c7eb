@@ -961,22 +961,24 @@ ${renderMode === 'faithful' ? `
 ` : `
 🎨 CREATIVE MODE - Pose & Angle Transformation:
 ${mode === 'intense' || mode === 'fort' ? `
-✅ INTENSE - Hero Shot Authorized:
-- ALLOWED: Adjust head angle for better framing (up to 30°)
-- ALLOWED: Optimize ear position for breed-appropriate alertness
-- ALLOWED: Enhance eye contact with camera (tapetum lucidum effect)
-- ALLOWED: Improve body stance (sitting, standing, alert positions)
+🔒 INTENSE - Hero Shot BUT POSE LOCKED (v9.0.9):
+- FORBIDDEN: Adjust head angle - animal pose is SACRED as photographed
+- FORBIDDEN: Change body stance - animals are PERFECT in their natural position
+- FORBIDDEN: Add ANY accessories (bow tie, hat, glasses, bandana, clothing)
 - ALLOWED: Epic background staging (forest, mountains, studio)
-- ALLOWED: Add accessories if contextually appropriate (bandana, bow tie)
-- Write: "Create hero shot. Adjust head to 3/4 profile. Alert ears. Epic [forest/studio] backdrop. Anisotropic fur rendering."
+- ALLOWED: Enhance eye contact with camera (tapetum lucidum effect)
+- ALLOWED: Dramatic lighting, rim lights, cinematic mood
+- ALLOWED: Fur texture enhancement (anisotropic reflection)
+- Write: "PRESERVE EXACT POSE. Epic [forest/studio] backdrop. Dramatic lighting. Anisotropic fur rendering. NO accessories."
 ` : mode === 'balanced' || mode === 'équilibré' ? `
-✅ BALANCED - Moderate Enhancements:
-- ALLOWED: Subtle head angle adjustment (up to 15°)
-- ALLOWED: Slight ear position optimization
+🔒 BALANCED - POSE LOCKED (v9.0.9):
+- FORBIDDEN: ANY head angle adjustment - pose is SACRED
+- FORBIDDEN: Ear position changes - natural as photographed
+- FORBIDDEN: ANY accessories (bow tie, hat, glasses, collar visible ok)
 - ALLOWED: Natural eye brightness enhancement
 - ALLOWED: Background blur enhancement (f/2.8 simulation)
-- FORBIDDEN: Major pose changes, accessories
-- Write: "Subtle head refinement. Natural ear alertness. Bright engaged eyes. Soft background bokeh."
+- ALLOWED: Fur texture and lighting improvements
+- Write: "PRESERVE EXACT POSE. Bright engaged eyes. Soft background bokeh. Enhanced fur texture."
 ` : `
 ✅ SUBTLE - Minimal Changes:
 - ALLOWED: Eye brightness only
