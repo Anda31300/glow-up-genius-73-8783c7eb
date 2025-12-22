@@ -364,37 +364,61 @@ serve(async (req) => {
             }
 
             // =========================================================
-            // v9.1.4: GEMINI SANITIZATION FOR FAITHFUL MODE (HARDENED)
+            // v9.2.5: GEMINI SANITIZATION FOR FAITHFUL MODE (NUCLEAR)
             // Gemini sometimes injects creative verbs ("Transform", "Change")
             // which breaks the FAITHFUL promise of preservation-only
             // =========================================================
             if (renderMode === 'faithful') {
               const beforeSanitize = recipeCoherentPrompt;
+              const isBackgroundFocus = subCategory?.toLowerCase().includes('background') || false;
 
-              // 1. TUEUR DE VERBES (Transform, Add, Create, Insert...)
-              recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /\b(Transform|Change|Alter|Modify|Replace|Improve|Upgrade|Modernize|Add|Create|Insert|Revamp|Reimagine|Redesign)\b/gi,
-                "Analyze"
-              );
+              // ═══════════════════════════════════════════════════════════════
+              // 1. TUEUR DE "DRAMATIC CHANGES" (v9.2.5 - NUCLEAR)
+              // ═══════════════════════════════════════════════════════════════
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/Dramatic changes are AUTHORIZED\.?/gi, "");
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/Dramatic changes/gi, "");
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/changes are AUTHORIZED/gi, "");
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/AUTHORIZED/gi, "LOCKED");
 
-              // 2. TUEUR DE PHRASES TOXIQUES
+              // ═══════════════════════════════════════════════════════════════
+              // 2. TUEUR DE TRANSFORMATIONS COMPLEXES (v9.2.5 - NUCLEAR)
+              // Cible: "Analyze X to Y", "Transform the car to sunny road"
+              // ═══════════════════════════════════════════════════════════════
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /Dramatic changes are AUTHORIZED/gi,
-                "Identity is LOCKED"
+                /(Analyze|Transform|Change|Move|Relocate|Transport|Place|Set)\s+.*?\s+to\s+[^.]+\./gi,
+                ""
               );
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /You may .* to .*/gi,
+                /\bto\s+a\s+(sunny|coastal|beach|mountain|forest|urban|city|luxury|modern|rustic|tropical)[^.]*\./gi,
                 ""
               );
 
-              // 3. TUEUR D'OBJETS (Accessoires, Vêtements non demandés)
+              // ═══════════════════════════════════════════════════════════════
+              // 3. TUEUR DE VERBES (Transform, Add, Create, Insert...)
+              // ═══════════════════════════════════════════════════════════════
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /\b(Transform|Change|Alter|Modify|Replace|Improve|Upgrade|Modernize|Add|Create|Insert|Revamp|Reimagine|Redesign|Relocate|Transport|Move)\b/gi,
+                "Preserve"
+              );
+
+              // ═══════════════════════════════════════════════════════════════
+              // 4. TUEUR DE PHRASES TOXIQUES
+              // ═══════════════════════════════════════════════════════════════
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/You may .* to .*/gi, "");
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/Feel free to .*/gi, "");
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/Consider .* to .*/gi, "");
+
+              // ═══════════════════════════════════════════════════════════════
+              // 5. TUEUR D'OBJETS (Accessoires, Vêtements non demandés)
+              // ═══════════════════════════════════════════════════════════════
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
                 /\b(suit|tuxedo|gown|dress|outfit|pose|stance|pocket square|watch|jewelry|wardrobe|attire)\b/gi,
                 ""
               );
 
-              // 3b. v9.2.4: TUEUR DE TRANSFORMATIONS HALLUCINEES
-              // Gemini parfois propose de transformer l'intérieur en "Private Jet" etc.
+              // ═══════════════════════════════════════════════════════════════
+              // 6. TUEUR DE TRANSFORMATIONS HALLUCINEES (v9.2.4+)
+              // ═══════════════════════════════════════════════════════════════
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
                 /\b(interior|setting|environment)\s+(to|into)\s+[^,.;!?]+/gi,
                 ""
@@ -409,32 +433,33 @@ serve(async (req) => {
               );
               // Kill specific hallucinations
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /private\s+jet|yacht|mansion|penthouse|luxury\s+villa/gi,
+                /private\s+jet|yacht|mansion|penthouse|luxury\s+villa|sunny\s+road|coastal\s+road|beach\s+road/gi,
                 ""
               );
 
-              // 4. TUEUR DE BACKGROUND (v9.1.5 - Si Gemini parle du fond, on le censure)
-              recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /\b(background|setting|location|place|environment|scenery|backdrop)\b/gi,
-                ""
-              );
+              // ═══════════════════════════════════════════════════════════════
+              // 7. TUEUR DE LIEUX (v9.2.5 - SI FOCUS != BACKGROUND)
+              // Si on n'est pas en focus Background, Gemini ne peut pas suggérer de lieux
+              // ═══════════════════════════════════════════════════════════════
+              if (!isBackgroundFocus) {
+                recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                  /\b(background|setting|location|scene|backdrop|environment|scenery|place)\b[^.]*(?=\.|$)/gi,
+                  ""
+                );
+              }
 
-              // Supprime les phrases cassées (artefacts de hallucination)
-              recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /pose\s*\.\s*to\s*power\s*pose/gi,
-                ""
-              );
-              recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /\s+\.\s*/g,
-                ". "
-              );
-
-              // Nettoie les espaces multiples et orphans
+              // ═══════════════════════════════════════════════════════════════
+              // 8. NETTOYAGE FIN DE PHRASE (Points orphelins, espaces)
+              // ═══════════════════════════════════════════════════════════════
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/pose\s*\.\s*to\s*power\s*pose/gi, "");
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/\s+\.\s+/g, ". ");
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/\.\./g, ".");
               recipeCoherentPrompt = recipeCoherentPrompt.replace(/\s{2,}/g, ' ').trim();
               recipeCoherentPrompt = recipeCoherentPrompt.replace(/\s+\./g, '.').trim();
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/^\.\s*/g, '').trim();
 
               if (beforeSanitize !== recipeCoherentPrompt) {
-                console.log(`[Variant ${i}] 🧼 v9.1.5: FAITHFUL SANITIZER (PHYSICS) - Removed creative verbs/background/hallucinations from Gemini`);
+                console.log(`[Variant ${i}] 🧼 v9.2.5: FAITHFUL SANITIZER (NUCLEAR) - Removed ${beforeSanitize.length - recipeCoherentPrompt.length} chars of Gemini hallucinations`);
               }
             }
 
