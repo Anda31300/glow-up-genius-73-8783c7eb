@@ -1333,15 +1333,43 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v8.0.19 for Variant ${variantIndex} (${intensity})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 1. BIOMETRIC_LOCK - Osteological Structure + Iris Pigment
+  // 1. BIOMETRIC_LOCK - v9.0.13 SPECIES-AWARE (Human vs Animal)
   // ═══════════════════════════════════════════════════════════════════════════
-  const BIOMETRIC_LOCK = `
+  // CRITICAL FIX: Animals were losing identity because human-specific locks
+  // (osteological anchors) don't apply to animal morphology
+  // ═══════════════════════════════════════════════════════════════════════════
+  const catLowerBio = (category || '').toLowerCase();
+  const isAnimalCategoryBio = catLowerBio.includes('pet') || catLowerBio.includes('animal');
+
+  // 🐾 ANIMAL BIOMETRIC LOCK - Morphology + Breed Identity
+  const ANIMAL_BIOMETRIC_LOCK = `
+🐾 ANIMAL_BIOMETRIC_LOCK (SACRED - v9.0.13):
+• STRICT MORPHOLOGY LOCK: Preserve EXACT snout length, ear shape/position, and eye placement.
+• BREED IDENTITY: Do NOT change breed. A tabby stays a tabby. A golden retriever stays golden.
+• FUR PATTERN LOCK: Markings are ID. Stripes, spots, patches = PIXEL-PERFECT preservation.
+• EYE COLOR: Lock original iris color. No brightening, no color shift.
+• POSE FREEZE: Keep original body position, head tilt, and limb arrangement EXACTLY.
+• FORBIDDEN: Breed mixing, pattern alteration, snout reshaping, ear repositioning.
+• If unclear features (blur), PRESERVE AMBIGUITY. Do NOT invent details.
+`.trim();
+
+  // 🦴 HUMAN BIOMETRIC LOCK - Osteological Structure + Iris Pigment
+  const HUMAN_BIOMETRIC_LOCK = `
 🦴 BIOMETRIC_LOCK (SACRED - v8.0):
 • OSTEOLOGICAL ANCHORS: Lock Zygomatic arch (cheekbone width), Mandibular angle (jawline shape), Interpupillary distance (eye spacing).
 • IRIS PIGMENT LOCK: Do NOT change eye color. Do NOT brighten dark eyes. Do NOT add colored reflections.
 • FACIAL GEOMETRY: Touch TEXTURE only, NEVER bone structure. Face proportions are SACRED.
 • FORBIDDEN: Golden ratio corrections, facial symmetry enforcement, nose refinement, jawline slimming.
 `.trim();
+
+  // Select appropriate biometric lock based on category
+  const BIOMETRIC_LOCK = isAnimalCategoryBio ? ANIMAL_BIOMETRIC_LOCK : HUMAN_BIOMETRIC_LOCK;
+
+  if (isAnimalCategoryBio) {
+    console.log(`[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v9.0.13: ACTIVATED for ${category}`);
+  } else {
+    console.log(`[FaithfulEngine] 🦴 HUMAN_BIOMETRIC_LOCK: ACTIVATED for ${category}`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2. CLOTHING_LOCK - Hue + Luminance Preservation
@@ -1356,7 +1384,29 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 `.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 2a. POSE_LOCK - v9.0.12b - FAITHFUL MODE = 100% STATIC
+  // 2a. BLUR_PROTECTION - v9.0.13 ANTI-HALLUCINATION FOR BLURRY IMAGES
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL: If source image is blurry (motion blur, out of focus), do NOT
+  // invent details that don't exist. Preserve the ambiguity.
+  // ═══════════════════════════════════════════════════════════════════════════
+  let BLUR_PROTECTION = '';
+  if (isAnimalCategoryBio) {
+    // Animals are particularly vulnerable to hallucination when blurry
+    BLUR_PROTECTION = `
+📷 BLUR_PROTECTION (v9.0.13 - ANTI-HALLUCINATION):
+• If source image has motion blur or is out of focus: CONSERVATIVE sharpening only.
+• Do NOT invent eyes, nose, or facial features where blur hides them.
+• Do NOT guess breed details from unclear shapes.
+• Do NOT add fur patterns that are not clearly visible in source.
+• RESPECT the blur: If features are hidden, they stay hidden.
+• GOAL: Cleaner version of BLURRY photo, NOT imagined sharp version.
+• Maximum allowed sharpening: +15% localized high-pass filter.
+`.trim();
+    console.log(`[FaithfulEngine] 📷 BLUR_PROTECTION v9.0.13: ACTIVATED for animal category`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2b. POSE_LOCK - v9.0.12b - FAITHFUL MODE = 100% STATIC
   // ═══════════════════════════════════════════════════════════════════════════
   // CRITICAL: Only applies to LIVING SUBJECTS (humans + animals)
   // Objects, products, food have no "pose" to preserve
@@ -1575,23 +1625,25 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7. FINAL ASSEMBLY - v8.0.9 GEMINI PRIORITY (8 ÉTAGES)
+  // 7. FINAL ASSEMBLY - v9.0.13 GEMINI PRIORITY (12 ÉTAGES)
   // ═══════════════════════════════════════════════════════════════════════════
   // ORDRE CRITIQUE: INTENTION → MOTEUR → SÉCURITÉ
   // Gemini doit être EN TÊTE pour ne pas être "noyé" par les couches de sécurité
+  // v9.0.13: Added BLUR_PROTECTION for animal anti-hallucination
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
     GEMINI_RECIPE,      // 1. L'INTENTION (Gemini recipe-specific)
     CONTEXT,            // 2. L'ANALYSE (Gemini global context)
-    BIOMETRIC_LOCK,     // 3. SÉCURITÉ - Verrou biométrique
-    CLOTHING_LOCK,      // 4. SÉCURITÉ - Verrou vêtements
-    POSE_LOCK,          // 5. SÉCURITÉ - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
-    SCENE_LOCK,         // 6. SÉCURITÉ - Verrou scène v8.0.19 (anti-background hallucination)
-    SKIN_PROTECTION,    // 7. SÉCURITÉ - Protection peau
-    LIGHTING_DIRECTIVE, // 8. MOTEUR - Directive éclairage
-    ZONE_SYSTEM,        // 9. MOTEUR - Système de zones
-    MOIRE_GUARD,        // 10. SÉCURITÉ - Anti-moiré (Fashion)
-    AVOID_SECTION       // 11. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
+    BIOMETRIC_LOCK,     // 3. SÉCURITÉ - Verrou biométrique (v9.0.13: species-aware human/animal)
+    BLUR_PROTECTION,    // 4. SÉCURITÉ - Protection flou v9.0.13 (animals only - anti-hallucination)
+    CLOTHING_LOCK,      // 5. SÉCURITÉ - Verrou vêtements
+    POSE_LOCK,          // 6. SÉCURITÉ - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
+    SCENE_LOCK,         // 7. SÉCURITÉ - Verrou scène v8.0.19 (anti-background hallucination)
+    SKIN_PROTECTION,    // 8. SÉCURITÉ - Protection peau
+    LIGHTING_DIRECTIVE, // 9. MOTEUR - Directive éclairage
+    ZONE_SYSTEM,        // 10. MOTEUR - Système de zones
+    MOIRE_GUARD,        // 11. SÉCURITÉ - Anti-moiré (Fashion)
+    AVOID_SECTION       // 12. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
   ].filter(s => s.length > 0);
 
   const fullPrompt = sections.join('\n\n');

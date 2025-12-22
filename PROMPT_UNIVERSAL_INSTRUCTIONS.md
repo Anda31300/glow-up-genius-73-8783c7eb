@@ -1557,5 +1557,68 @@ Dans `buildCreativeEngine` (Moteurs 1, 2, 3) :
 
 ---
 
-**🔒 VERSION:** v9.0.12b - POSE CATEGORY RESTRICTION (Human/Animal Only)
+## 🐾 RÈGLE 7 : ANIMAL BIOMETRIC LOCK (Protection Identité Animale) - v9.0.13
+
+**🚨 RÈGLE CARDINALE:** Les animaux perdent leur identité en Faithful mode car les verrous humains (os du visage) ne s'appliquent pas à leur morphologie.
+
+### PROBLÈME RÉSOLU
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│ AVANT v9.0.13: BIOMETRIC_LOCK humain pour TOUTES les catégories        │
+│                                                                         │
+│ • Zygomatic arch, Mandibular angle, IPD = termes HUMAINS               │
+│ • Un chat flou → devient un chat DIFFÉRENT (race, couleur, pose)       │
+│ • Aucune protection pour: museau, oreilles, patterns de fourrure       │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### SOLUTION: BIOMETRIC LOCK ADAPTÉ PAR ESPÈCE
+
+```typescript
+// buildFaithfulPrompt (L1341-1372)
+const isAnimalCategoryBio = catLower.includes('pet') || catLower.includes('animal');
+
+const BIOMETRIC_LOCK = isAnimalCategoryBio
+  ? ANIMAL_BIOMETRIC_LOCK   // 🐾 Morphologie animale
+  : HUMAN_BIOMETRIC_LOCK;   // 🦴 Osteologie humaine
+```
+
+### ANIMAL_BIOMETRIC_LOCK (Contenu)
+
+```
+🐾 ANIMAL_BIOMETRIC_LOCK (SACRED - v9.0.13):
+• STRICT MORPHOLOGY LOCK: Preserve EXACT snout length, ear shape/position, eye placement.
+• BREED IDENTITY: Do NOT change breed. A tabby stays a tabby.
+• FUR PATTERN LOCK: Markings are ID. Stripes, spots, patches = PIXEL-PERFECT.
+• EYE COLOR: Lock original iris color. No brightening, no color shift.
+• POSE FREEZE: Keep original body position, head tilt, limbs EXACTLY.
+• FORBIDDEN: Breed mixing, pattern alteration, snout reshaping, ear repositioning.
+• If unclear features (blur), PRESERVE AMBIGUITY. Do NOT invent details.
+```
+
+### BLUR_PROTECTION (Anti-Hallucination Images Floues)
+
+```
+📷 BLUR_PROTECTION (v9.0.13 - ANTI-HALLUCINATION):
+• If source has motion blur or is out of focus: CONSERVATIVE sharpening only.
+• Do NOT invent eyes, nose, or features where blur hides them.
+• Do NOT guess breed details from unclear shapes.
+• RESPECT the blur: If features are hidden, they stay hidden.
+• GOAL: Cleaner version of BLURRY photo, NOT imagined sharp version.
+```
+
+### 📋 CHECKLIST ANIMAL AVANT COMMIT
+
+```
+□ isAnimalCategoryBio détecte correctement 'pet' et 'animal' ?
+□ ANIMAL_BIOMETRIC_LOCK activé si isAnimalCategoryBio = true ?
+□ HUMAN_BIOMETRIC_LOCK activé si isAnimalCategoryBio = false ?
+□ BLUR_PROTECTION inclus dans sections[] pour animaux ?
+□ Logs "[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK" présents ?
+```
+
+---
+
+**🔒 VERSION:** v9.0.13 - ANIMAL BIOMETRIC LOCK (Faithful Identity Protection)
 **📅 Dernière mise à jour:** 2025-12-22

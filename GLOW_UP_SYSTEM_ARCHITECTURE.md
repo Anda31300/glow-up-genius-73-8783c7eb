@@ -1,9 +1,69 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.12b - POSE CATEGORY RESTRICTION (Human/Animal Only)
+**Version**: v9.0.13 - ANIMAL BIOMETRIC LOCK (Faithful Identity Protection)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🐾 v9.0.13 - ANIMAL BIOMETRIC LOCK (Faithful Identity Protection)
+
+### Problème Résolu
+**Perte d'identité animale en Faithful mode**: Les photos floues d'animaux généraient un animal totalement différent (race, pose, couleur) car le BIOMETRIC_LOCK était humain-spécifique (os du visage).
+
+### Solution: BIOMETRIC LOCK ADAPTÉ PAR ESPÈCE
+
+```typescript
+// buildFaithfulPrompt (L1341-1372)
+const isAnimalCategoryBio = catLower.includes('pet') || catLower.includes('animal');
+
+// 🐾 ANIMAL BIOMETRIC LOCK
+const ANIMAL_BIOMETRIC_LOCK = `
+🐾 ANIMAL_BIOMETRIC_LOCK (SACRED - v9.0.13):
+• STRICT MORPHOLOGY LOCK: Preserve EXACT snout length, ear shape/position, eye placement.
+• BREED IDENTITY: Do NOT change breed. A tabby stays a tabby. A golden retriever stays golden.
+• FUR PATTERN LOCK: Markings are ID. Stripes, spots, patches = PIXEL-PERFECT.
+• EYE COLOR: Lock original iris color. No brightening, no color shift.
+• POSE FREEZE: Keep original body position, head tilt, limbs EXACTLY.
+• FORBIDDEN: Breed mixing, pattern alteration, snout reshaping.
+• If unclear features (blur), PRESERVE AMBIGUITY. Do NOT invent details.
+`;
+
+// Sélection dynamique
+const BIOMETRIC_LOCK = isAnimalCategoryBio ? ANIMAL_BIOMETRIC_LOCK : HUMAN_BIOMETRIC_LOCK;
+```
+
+### BLUR_PROTECTION (Anti-Hallucination Images Floues)
+
+```typescript
+// buildFaithfulPrompt (L1392-1406)
+let BLUR_PROTECTION = '';
+if (isAnimalCategoryBio) {
+  BLUR_PROTECTION = `
+📷 BLUR_PROTECTION (v9.0.13 - ANTI-HALLUCINATION):
+• If source has motion blur: CONSERVATIVE sharpening only.
+• Do NOT invent eyes/nose where blur hides them.
+• RESPECT the blur: If features are hidden, they stay hidden.
+• Maximum allowed sharpening: +15% localized high-pass filter.
+`;
+}
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `promptGenerator.ts` | +ANIMAL_BIOMETRIC_LOCK (L1344-1354) |
+| `promptGenerator.ts` | +HUMAN_BIOMETRIC_LOCK (L1356-1363) |
+| `promptGenerator.ts` | +BLUR_PROTECTION (L1392-1406) |
+| `promptGenerator.ts` | sections[] updated avec BLUR_PROTECTION (L1638) |
+| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | +RÈGLE 7: Animal Biometric Lock |
+
+### Logs Attendus
+```
+[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v9.0.13: ACTIVATED for Pets
+[FaithfulEngine] 📷 BLUR_PROTECTION v9.0.13: ACTIVATED for animal category
+```
 
 ---
 
