@@ -1,15 +1,54 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.6.2
+                    GLOW UP GENIUS - FLUX COMPLET v9.6.3
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.6.2 (BLUR BOOST + SMART_RESTORATION_LOCK Uniformization)
+Version: v9.6.3 (ASPECT RATIO FIX - User choice > Auto-detection)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v9.6.3] ASPECT RATIO FIX - User choice > Auto-detection (OUTPAINTING)
+============================================================
+
+PROBLÈME RÉSOLU:
+  - L'utilisateur choisissait "Carré (1:1)" mais recevait le format Portrait original
+  - La fonction detectAspectRatio() écrasait systématiquement le choix utilisateur
+  - Le paramètre aspectRatio n'était pas transmis à Replicate
+
+CORRECTIONS:
+
+1. enhance-image/index.ts:
+   - Import detectAspectRatio pour comparaison SCENE EXTENSION
+   - Log explicite: "User requested Ratio: X"
+   - Détection originalAspectRatio pour comparaison prompt
+   - Passage aspectRatio + originalAspectRatio à buildFaithfulPrompt
+   - Passage aspectRatio à callNanoBananaImageGeneration
+
+2. aiClient.ts (callNanoBananaImageGeneration + callNanoBananaProGeneration):
+   - Ajout options.aspectRatio et options.strength dans l'interface
+   - Logique priorité User > Auto:
+     ```
+     const finalRatio = options?.aspectRatio && options.aspectRatio !== 'original'
+       ? options.aspectRatio   // User choice PRIORITY
+       : detectAspectRatio()   // Auto fallback
+     ```
+   - Log diagnostic: "Aspect Ratio: user=X, detected=Y, final=Z"
+
+FLUX CORRIGÉ:
+  AVANT: User "1:1" → detectAspectRatio() → "9:16" → Portrait ❌
+  APRÈS: User "1:1" → Priorité user → "1:1" → Carré ✅
+
+LOGS ATTENDUS:
+  [enhance-image] 📐 User requested Ratio: 1:1
+  [enhance-image] 📐 Original detected Ratio: 9:16
+  [aiClient] 📐 Aspect Ratio: user=1:1, detected=9:16, final=1:1
+  [FaithfulEngine] 🔲 ASPECT RATIO EXTENSION v9.6: 9:16 → 1:1
+
+----------------------------------------------------------
 
 [v9.6.2] BLUR BOOST - Automatic Quality Restoration
 ============================================================
