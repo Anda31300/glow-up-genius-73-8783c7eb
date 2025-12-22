@@ -5091,12 +5091,19 @@ function buildEditorialBlend(
   const dzp = getDerivativeZonePriority(derivative);
   console.log(`[V3 OPTICIAN] 🔬 Derivative="${derivative}" → vibranceMod=${dzp.vibranceMod}%, clarityMod=${dzp.clarityMod}%`);
 
-  // Modulated values for Optical Clarity (NOW DERIVATIVE-AWARE)
-  const baseVibrance = 20 * strength;
-  const vibrance = Math.round(baseVibrance + dzp.vibranceMod);  // Vacation: +35, LinkedIn: +15
+  // v9.1.6: RECALIBRATED - Anti-HDR fix (was +20%, now +10% MAX)
+  const baseVibrance = 5 * strength;  // REDUCED from 20 to 5
+  const vibrance = Math.min(10, Math.round(baseVibrance + dzp.vibranceMod));  // CAPPED at 10% MAX
+
+  // v9.1.6: LOCAL CONTRAST replaces texture boost
+  const baseLocalContrast = 25 * strength;  // NEW: Local contrast +25%
+  const localContrast = Math.round(baseLocalContrast);
+
+  const baseDefinition = 15 * strength;  // NEW: Definition +15%
+  const definition = Math.round(baseDefinition);
 
   const baseMicroContrast = 15 * strength;
-  const microContrast = Math.round(baseMicroContrast + dzp.microContrastMod);  // Fitness: +40%, Dating: +5%
+  const microContrast = Math.round(baseMicroContrast + dzp.microContrastMod);
 
   const baseDehaze = 20 * strength;
   const dehaze = Math.round(baseDehaze + dzp.clarityMod);  // Adjusted by clarity modifier
@@ -5124,13 +5131,13 @@ function buildEditorialBlend(
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS v9.1.5)
+    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS v9.1.6)
 
 🚨 RULE: NO dirty HDR. Clean optical look only.
 
 PHYSICS: Lens Simulation 85mm f/5.6.
-MICRO-CONTRAST: Boost local texture details (+15%).
-CHROMATICITY: Vibrance +20% (Non-linear saturation).
+LOCAL CONTRAST: +${localContrast}%. DEFINITION: +${definition}%.
+COLOR FIDELITY: PRESERVE ORIGINAL SATURATION. NO BOOST. Vibrance MAX +${vibrance}%.
 SAFETY: NO Halo. NO Sharpening artifacts. NO HDR look.
 
 ═══════════════════════════════════════════════════════════════════════════
@@ -5149,22 +5156,24 @@ DEHAZE OPERATION:
 • Restore true black point (not grey-washed)
 • Reveal hidden texture detail in shadows
 
-MICRO-CONTRAST ENHANCEMENT:
-• Texture boost: +${microContrast}% (derivative-adjusted)
+LOCAL CONTRAST & DEFINITION (v9.1.6):
+• LOCAL CONTRAST: +${localContrast}% (edge-aware sharpening)
+• DEFINITION: +${definition}% (mid-frequency detail)
+• Micro-contrast: +${microContrast}% (derivative-adjusted)
 • Enhance fine detail (pores, fabric weave, hair strands)
-• Local contrast on small-radius areas
 • Creates "${dzp.microContrastMod >= 15 ? 'powerful' : 'subtle'} 3D pop" effect
 
-COLOR ACCURACY:
-• Vibrance: +${vibrance}% (derivative: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%)
-• Saturation: +${saturationBoost}% (derivative-adjusted)
+🎨 COLOR FIDELITY (v9.1.6 - ANTI-HDR):
+• PRESERVE ORIGINAL SATURATION - NO global saturation boost
+• Vibrance: +${vibrance}% MAX (CAPPED - was +40%, now +10% max)
 • ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'True-to-life'} color rendering
+• Do NOT over-saturate. This is OPTICAL clarity, not Instagram filter.
 
-🌈 CHROMATIC PURITY (v9.1.4):
-• Boost Vibrance in MIDTONES/SHADOWS only (Zones I-III)
+⚡ CHROMATIC PURITY (v9.1.6):
 • HIGHLIGHTS MUST REMAIN NEUTRAL (Zone IV-V)
 • No color fringing or saturation artifacts in bright areas
 • Clean, pure whites in specular reflections
+• NO vibrance applied to highlights
 
 OPTICAL SIMULATION:
 • Sharpness: Optical lens quality +${sharpness}%
@@ -5176,33 +5185,30 @@ OPTICAL SIMULATION:
 • Natural dynamic range only
 • No local tonemapping artifacts
 • No "overcooked" look`,
-    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.2 DERIVATIVE-AWARE):
+    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.6 ANTI-HDR):
 
-🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
-• Vibrance: +${vibrance}% (base ${Math.round(baseVibrance)}% + derivative ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%)
-• Micro-contrast: +${microContrast}% (base ${Math.round(baseMicroContrast)}% + derivative ${dzp.microContrastMod >= 0 ? '+' : ''}${dzp.microContrastMod}%)
-• Clarity/Dehaze: +${dehaze}% (base ${Math.round(baseDehaze)}% + derivative ${dzp.clarityMod >= 0 ? '+' : ''}${dzp.clarityMod}%)
-• Black point: ${dzp.blackPointMod > 0 ? `CRUSH +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT ${dzp.blackPointMod}%` : 'NEUTRAL'}
-• Warmth shift: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K
+🎯 RECALIBRATED OPERATIONS [${derivative || 'Default'}]:
+• LOCAL CONTRAST: +${localContrast}% (edge-aware)
+• DEFINITION: +${definition}% (mid-frequency)
+• Micro-contrast: +${microContrast}%
+• Dehaze: +${dehaze}%
+• Vibrance: +${vibrance}% MAX (CAPPED - Anti-HDR)
 
 🔬 OPTICAL OPERATIONS:
-• Dehaze: +${dehaze}%
-• Micro-contrast: +${microContrast}%
-• Vibrance: +${vibrance}%, Saturation: +${saturationBoost}%
 • Sharpness: +${sharpness}% (optical simulation)
-• Black point: ${dzp.blackPointMod > 0 ? `Crushed +${dzp.blackPointMod}% for cinematic depth` : dzp.blackPointMod < 0 ? `Lifted ${Math.abs(dzp.blackPointMod)}% for airy feel` : 'True neutral restored'}
-
-🎯 CLARITY STANDARDS:
 • Chromatic aberration: REMOVED
 • Lens distortion: CORRECTED
-• Atmospheric haze: ELIMINATED
-• Black point: ${dzp.blackPointMod > 0 ? 'CRUSHED for cinematic depth' : dzp.blackPointMod < 0 ? 'LIFTED for airy transparency' : 'TRUE NEUTRAL (restored)'}
-• Skin texture: ${dzp.skinFinish === 'matte' ? 'SHARP pores visible' : dzp.skinFinish === 'radiant' ? 'SOFT glow allowed' : dzp.skinFinish === 'hyper-real' ? 'ULTRA-SHARP every pore' : dzp.skinFinish === 'flash-ready' ? 'BALANCED anti-burn' : 'NATURAL texture'}
+• Black point: ${dzp.blackPointMod > 0 ? `Crushed +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `Lifted ${Math.abs(dzp.blackPointMod)}%` : 'True neutral'}
 
-📐 COLOR SCIENCE:
-• White Balance: ${dzp.warmthShift >= 200 ? 'WARM' : dzp.warmthShift <= -100 ? 'COOL' : 'NEUTRAL'} (${5500 + dzp.warmthShift}K)
-• Color accuracy: ${dzp.vibranceMod >= 15 ? 'VIVID enhancement' : 'TRUE-TO-LIFE'}
-• Preserve original color intent while enhancing for ${derivative || 'default'} context
+🎨 COLOR FIDELITY (ANTI-HDR):
+• PRESERVE ORIGINAL SATURATION - NO boost
+• Vibrance CAPPED at +${vibrance}% (was +40%, now +10% max)
+• White Balance: ${dzp.warmthShift >= 200 ? 'WARM' : dzp.warmthShift <= -100 ? 'COOL' : 'NEUTRAL'}
+• Do NOT over-saturate
+
+🎯 CLARITY STANDARDS:
+• Atmospheric haze: ELIMINATED
+• Skin texture: ${dzp.skinFinish === 'matte' ? 'SHARP pores visible' : dzp.skinFinish === 'radiant' ? 'SOFT glow allowed' : 'NATURAL texture'}
 • Target: ${dzp.qualityGoal}`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
