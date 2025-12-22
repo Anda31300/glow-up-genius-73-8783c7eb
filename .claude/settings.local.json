@@ -18,7 +18,8 @@
       "Bash(git log:*)",
       "Bash(awk:*)",
       "Bash(npx supabase:*)",
-      "Bash(echo:*)"
+      "Bash(echo:*)",
+      "Bash(npx vite build --mode development)"
     ],
     "deny": [],
     "ask": []

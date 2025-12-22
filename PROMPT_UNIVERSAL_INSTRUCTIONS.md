@@ -898,6 +898,69 @@ variantPrompt += NEW_GUARD; // 🚨 VIOLATION LOI UNICITÉ
 
 ---
 
+### 🎯 PRO TOOLS: MANIPULATION SPATIALE v9.6 (Crop, Remove, Outpainting)
+
+**v9.6 Règles cardinales pour toute fonctionnalité de manipulation spatiale:**
+
+```
+□ 1. TOUJOURS passer par l'analyseur Gemini pour traduction sémantique
+    - Coordonnées brutes (x,y) → Description d'objet/personne
+    - Gemini identifie CE QUI se trouve aux coordonnées marquées
+    - L'instruction devient: "Remove [Object Name] at [Location]"
+
+□ 2. VERROUILLER le mode Créatif si manipulation spatiale active
+    - Si removalPoints.length > 0 → Creative mode DISABLED
+    - Évite les conflits d'hallucination entre suppression ET transformation créative
+    - UI: Griser le toggle Creative avec message explicatif
+
+□ 3. AJOUTER une exception explicite au SCENE_LOCK
+    - SCENE_LOCK interdit toute modification du background
+    - Magic Eraser a besoin de modifier le background pour inpainter
+    - Exception: "For removal areas ONLY, background modification is AUTHORIZED"
+```
+
+**Fichiers OBLIGATOIRES pour une nouvelle fonctionnalité spatiale:**
+
+| Fichier | Modification |
+|---------|--------------|
+| `src/components/[NouvelOutil].tsx` | Composant UI (marqueurs, sélection zone) |
+| `src/pages/Upload.tsx` | Intégration + logique de verrouillage |
+| `_shared/aiClient.ts` | Passer les données à Gemini pour traduction sémantique |
+| `_shared/promptGenerator.ts` | Directive d'exécution dans buildFaithfulPrompt |
+| `supabase/functions/analyze-image/index.ts` | Extraction du body + passage à aiClient |
+
+**Pattern de verrouillage UI:**
+```typescript
+// Dans Upload.tsx - Si removal active, force Faithful
+{removalPoints.length > 0 && (
+  <div className="text-destructive text-xs">
+    🔒 Creative mode is unavailable with the "Remove anything/anyone" option
+  </div>
+)}
+<ScoringModeToggle
+  mode={removalPoints.length > 0 ? 'faithful' : renderMode}
+  onToggle={(mode) => {
+    if (removalPoints.length > 0 && mode === 'creative') return; // Block
+    setRenderMode(mode);
+  }}
+/>
+```
+
+**Pattern d'injection promptGenerator.ts:**
+```typescript
+// Exception chirurgicale au SCENE_LOCK
+const hasRemovalPoints = removalPoints && removalPoints.length > 0;
+if (hasRemovalPoints) {
+  MAGIC_ERASER_DIRECTIVE = `
+🎯 SURGICAL REMOVAL (MAGIC ERASER):
+EXCEPTION TO SCENE_LOCK: For removal areas ONLY, background modification is AUTHORIZED.
+// ... directives de suppression ...
+`.trim();
+}
+```
+
+---
+
 ### 📋 CHECKLIST UNIVERSELLE AVANT COMMIT (Extension)
 
 ```

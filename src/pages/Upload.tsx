@@ -32,6 +32,8 @@ import { CompactScoreCard } from "@/components/CompactScoreCard";
 import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
 import { generateAnalyticalBlocks } from "@/lib/utils";
 import { FaithfulModePopup, isFocusValidForFaithful } from "@/components/FaithfulModePopup";
+import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioSelector";
+import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -50,6 +52,9 @@ const Upload = () => {
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
   const [showFaithfulPopup, setShowFaithfulPopup] = useState(false);
+  // Pro Tools: Aspect Ratio & Magic Eraser
+  const [targetAspectRatio, setTargetAspectRatio] = useState<AspectRatio>('original');
+  const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
   const [dynamicStrategies, setDynamicStrategies] = useState<any[]>([]);
@@ -226,6 +231,9 @@ const Upload = () => {
             renderMode: renderMode,
             variantIndex: 0,
             iterationCount: 0,
+            // Pro Tools v9.6
+            targetAspectRatio: targetAspectRatio,
+            removalPoints: removalPoints,
           },
         });
         
@@ -814,7 +822,36 @@ const Upload = () => {
               />
               <ImageViewer src={imageData} alt="Preview" />
             </div>
-            
+
+            {/* Pro Tools: Aspect Ratio & Magic Eraser */}
+            <div className="max-w-sm mx-auto space-y-4 p-4 bg-muted/20 rounded-xl border border-border/50">
+              <h3 className="text-sm font-semibold text-center mb-3">
+                {language === 'fr' ? '🛠️ Outils Pro' : '🛠️ Pro Tools'}
+              </h3>
+
+              {/* Aspect Ratio Selector */}
+              <AspectRatioSelector
+                value={targetAspectRatio}
+                onChange={setTargetAspectRatio}
+              />
+
+              {/* Divider */}
+              <div className="border-t border-border/50" />
+
+              {/* Magic Eraser / Removal Tool */}
+              <RemovalTool
+                imageUrl={imageData}
+                removalPoints={removalPoints}
+                onPointsChange={(points) => {
+                  setRemovalPoints(points);
+                  // AUTO-LOCK: If points added, force Faithful mode
+                  if (points.length > 0 && renderMode === 'creative') {
+                    setRenderMode('faithful');
+                  }
+                }}
+              />
+            </div>
+
             {/* Drawer pour CategorySelector sur mobile */}
             <div className="block">
               <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -860,9 +897,22 @@ const Upload = () => {
             
             {/* Scoring Mode Toggle */}
             <div className="mt-6">
+              {/* UI LOCKING: If Magic Eraser is active, Creative mode is LOCKED */}
+              {removalPoints.length > 0 && (
+                <div className="mb-2 p-2 bg-destructive/10 border border-destructive/30 rounded-lg">
+                  <p className="text-xs text-destructive font-medium flex items-center gap-1">
+                    <span className="text-sm">🔒</span>
+                    Creative mode is unavailable with the "Remove anything/anyone" option
+                  </p>
+                </div>
+              )}
               <ScoringModeToggle
-                mode={renderMode}
+                mode={removalPoints.length > 0 ? 'faithful' : renderMode}
                 onToggle={(mode) => {
+                  // LOCK LOGIC: If removal points exist, BLOCK creative mode
+                  if (removalPoints.length > 0 && mode === 'creative') {
+                    return; // Block the toggle
+                  }
                   setRenderMode(mode);
                   // If switching to faithful, check if current focus is valid
                   if (mode === 'faithful' && subCategory) {
@@ -1069,6 +1119,9 @@ const Upload = () => {
                       enhancementMode: enhancementMode,
                       renderMode: renderMode,
                       bananaModel: bananaModel, // 🍌 Pass banana model to EnhancementFlow
+                      // Pro Tools v9.6
+                      targetAspectRatio: targetAspectRatio,
+                      removalPoints: removalPoints,
                       autoStart: true
                     }
                   });

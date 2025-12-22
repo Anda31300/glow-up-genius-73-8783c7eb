@@ -1165,10 +1165,13 @@ serve(async (req) => {
       variantIndex,
       iterationCount,
       scoringMode,
-      enhancementMode
+      enhancementMode,
+      // Pro Tools v9.6
+      targetAspectRatio,
+      removalPoints
     } = await req.json();
 
-    console.log('[Request] Parsed:', { category, subCategory, language, variantIndex, iterationCount, enhancementMode });
+    console.log('[Request] Parsed:', { category, subCategory, language, variantIndex, iterationCount, enhancementMode, targetAspectRatio, removalPointsCount: removalPoints?.length || 0 });
 
     // Validate required fields
     if (!imageBase64 || !category || !subCategory) {
@@ -1400,7 +1403,8 @@ serve(async (req) => {
       mode || 'balanced',
       userLanguage,
       derivatives, // 🎯 BUG FIX #4: Pass derivatives for contextual strategies
-      prompt // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws
+      prompt, // 🧠 GOLDEN MASTER: Complete system prompt with 5 Universal Laws
+      removalPoints // 🎯 v9.6 MAGIC ERASER: Pass removal points for spatial translation
     );
 
     console.log('[AI] Gemini response received in <2s, parsing JSON...');

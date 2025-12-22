@@ -815,6 +815,11 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
 • POSE_LOCK: Identical body position, angle, and composition
 • EXPRESSION_LOCK: Same emotion, subtle refinement only
 
+🧹 SMART CLEANUP (AUTO):
+• Remove distracting background clutter (trash, debris, stray objects)
+• Remove unintentional photobombers in background
+• Keep all focus on main subject
+
 🎯 RESULT IDENTITY: "A better lit, better captured version of the SAME moment"
 ═══════════════════════════════════════════════════════════════════════════
 ` : isAnimalCategory ? `
@@ -970,6 +975,11 @@ ${poseDirective}
 • Eye socket shape: EXACT
 • IPD: PIXEL-PERFECT
 • Canthal tilt: EXACT
+
+🧹 SMART CLEANUP (AUTO):
+• Remove distracting background clutter (trash, debris, stray objects)
+• Remove unintentional photobombers in background
+• Keep all focus on main subject
 ═══════════════════════════════════════════════════════════════════════════
 ` : isAnimalCategory ? `
 ═══════════════════════════════════════════════════════════════════════════
@@ -1308,6 +1318,10 @@ export interface FaithfulEngineParams {
   subCategory?: string;     // v8.0.19: For SCENE_LOCK conditional logic (focus area)
   framingType?: string;     // v8.0.19: For SCENE_LOCK - only applies to Full Image framing
   recipeContext?: string;   // v8.0 GREENFIELD: Gemini recipe-specific instruction
+  // 🎯 v9.6 PRO TOOLS
+  targetAspectRatio?: 'original' | '1:1' | '4:5' | '9:16' | '16:9';
+  originalAspectRatio?: string;  // Detected from image (e.g., "3:4", "16:9")
+  removalPoints?: Array<{ x: number; y: number; id: string }>;  // Magic Eraser points
 }
 
 /**
@@ -1328,7 +1342,7 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext } = params;
+  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints } = params;
 
   console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.1.5 (PHYSICS MASTERCLASS) for Variant ${variantIndex} (${intensity})`);
 
@@ -1621,6 +1635,46 @@ ${safeRecipeContext}
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 6e. ASPECT RATIO EXTENSION v9.6 - Outpainting Directive
+  // ═══════════════════════════════════════════════════════════════════════════
+  let ASPECT_RATIO_DIRECTIVE = '';
+  const needsAspectRatioChange = targetAspectRatio && targetAspectRatio !== 'original' && targetAspectRatio !== originalAspectRatio;
+
+  if (needsAspectRatioChange) {
+    ASPECT_RATIO_DIRECTIVE = `
+🔲 SCENE EXTENSION (OUTPAINTING TO ${targetAspectRatio}):
+CANVAS EXPANSION: Extend image to ${targetAspectRatio} aspect ratio.
+SEAMLESS EXTENSION: Continue background geometry naturally beyond original edges.
+CENTRAL SUBJECT: Maintain subject scale and position - do NOT shrink subject.
+ARCHITECTURAL COHERENCE: Continue lines, patterns, textures from original edges.
+LIGHTING CONSISTENCY: Extended areas MUST match existing light direction and color.
+NO HALLUCINATION: Extended background must be plausible continuation, not fantasy.
+`.trim();
+    console.log(`[FaithfulEngine] 🔲 ASPECT RATIO EXTENSION v9.6: ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6f. MAGIC ERASER v9.6 - Surgical Removal Directive (FAITHFUL ONLY)
+  // ═══════════════════════════════════════════════════════════════════════════
+  let MAGIC_ERASER_DIRECTIVE = '';
+  const hasRemovalPoints = removalPoints && removalPoints.length > 0;
+
+  if (hasRemovalPoints) {
+    // The coherentPrompt from Gemini already contains the identified objects
+    // This directive provides the execution instructions
+    MAGIC_ERASER_DIRECTIVE = `
+🎯 SURGICAL REMOVAL (MAGIC ERASER - ${removalPoints.length} TARGET${removalPoints.length > 1 ? 'S' : ''}):
+EXCEPTION TO SCENE_LOCK: For removal areas ONLY, background modification is AUTHORIZED.
+SURGICAL PRECISION: Remove ONLY the identified objects/persons at marked locations.
+INPAINTING QUALITY: Fill void with seamless background continuation.
+TEXTURE MATCHING: Inpainted areas must match surrounding texture, lighting, perspective.
+NO COLLATERAL: Do NOT modify any other part of the scene.
+EDGE BLENDING: Ensure no visible seams or artifacts at removal boundaries.
+`.trim();
+    console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v9.6: ${removalPoints.length} removal point(s) configured`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 6d. ANTI-HALLUCINATION v8.0.12 - signatureBlend negativePrompts
   // ═══════════════════════════════════════════════════════════════════════════
   // CRITICAL FIX: V3 "orb" / "halo" problem - negativePrompts were not injected
@@ -1669,6 +1723,12 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
     SMART_RESTORATION_LOCK,   // 7. LOCK - Restauration intelligente (animals only)
     SKIN_PROTECTION,          // 8. LOCK - Protection peau (CIE Lab ethnic preservation)
     MOIRE_GUARD,              // 9. LOCK - Anti-moiré (Fashion categories)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 2b: PRO TOOLS v9.6 (Outpainting + Magic Eraser)
+    // ─────────────────────────────────────────────────────────────────────────
+    ASPECT_RATIO_DIRECTIVE,   // 10. PRO TOOLS - Outpainting to target ratio
+    MAGIC_ERASER_DIRECTIVE,   // 11. PRO TOOLS - Surgical object/person removal
 
     // ─────────────────────────────────────────────────────────────────────────
     // ÉTAGE 3: PHYSICS (L'IA COMPREND la physique - Depth Masking, Relighting)
