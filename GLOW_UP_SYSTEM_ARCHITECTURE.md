@@ -1,9 +1,45 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.2.3 - CRITICAL FIX (Variables Fantômes + V4 Markers)
+**Version**: v9.2.4 - FINITION DE PRÉCISION (Bugs Textuels & Gemini)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.2.4 - FINITION DE PRÉCISION (Bugs Textuels & Gemini)
+
+### Problèmes Résolus
+
+**PROBLÈME 1: Bug "Deep shadowsII"**
+L'optimiseur remplaçait "Zone I" dans "Zone II", créant "deep shadowsI".
+
+**PROBLÈME 2: Gemini "Private Jet"**
+En Faithful, Gemini proposait de transformer l'intérieur en "Private Jet".
+
+**PROBLÈME 3: Versions dans templates**
+"(v8.0.21)", "(v9.1.4)" apparaissaient dans les prompts générés.
+
+### Solution: 3 FIXES
+
+#### FIX 1: Regex Word Boundaries (aiClient.ts)
+```typescript
+// Sort by length (longest first) + word boundaries
+const sortedEntries = Object.entries(technicalToVisual)
+  .sort((a, b) => b[0].length - a[0].length);
+const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
+```
+
+#### FIX 2: Tueur de Transformations Gemini (enhance-image/index.ts)
+```typescript
+.replace(/\b(interior|setting|environment)\s+(to|into)\s+[^,.;!?]+/gi, "")
+.replace(/private\s+jet|yacht|mansion|penthouse|luxury\s+villa/gi, "")
+```
+
+#### FIX 3: Suppression Versions (promptGenerator.ts)
+- `(SACRED - v8.0.21)` → `(IMMUTABLE)`
+- `(ANTI-FILTER v9.1.3)` → `(ANTI-FILTER)`
+- ~30 suppressions de numéros de version
 
 ---
 
