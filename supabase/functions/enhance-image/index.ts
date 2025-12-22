@@ -393,6 +393,26 @@ serve(async (req) => {
                 ""
               );
 
+              // 3b. v9.2.4: TUEUR DE TRANSFORMATIONS HALLUCINEES
+              // Gemini parfois propose de transformer l'intérieur en "Private Jet" etc.
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /\b(interior|setting|environment)\s+(to|into)\s+[^,.;!?]+/gi,
+                ""
+              );
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /transform\s+(the\s+)?(interior|setting|background|scene)\s+to\s+[^,.;!?]+/gi,
+                ""
+              );
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /change\s+(the\s+)?(interior|setting|background|scene)\s+to\s+[^,.;!?]+/gi,
+                ""
+              );
+              // Kill specific hallucinations
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /private\s+jet|yacht|mansion|penthouse|luxury\s+villa/gi,
+                ""
+              );
+
               // 4. TUEUR DE BACKGROUND (v9.1.5 - Si Gemini parle du fond, on le censure)
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
                 /\b(background|setting|location|place|environment|scenery|backdrop)\b/gi,

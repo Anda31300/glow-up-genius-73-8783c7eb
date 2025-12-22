@@ -822,7 +822,7 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
 🎬 CREATIVE SUBTLE: "THE GLOW UP" - ANIMAL EDITION (0.55 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
 
-🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v8.0.21):
+🐾 ANIMAL MORPHOLOGY LOCK (IMMUTABLE):
 • BREED IDENTITY: Preserve breed-specific snout length, ear shape, eye placement
 • FUR PATTERN: EXACT color patterns, markings, unique coat features
 • BODY STRUCTURE: Natural animal proportions, realistic anatomy
@@ -924,7 +924,7 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   if (isCloseUpFraming) {
     // EXCEPTION: Face-only/Close-up = POSE_LOCK (moving neck/head is dangerous)
     poseDirective = `
-🚶 POSE_LOCK (v9.0.12 - CLOSE-UP SAFETY):
+🚶 POSE_LOCK (CLOSE-UP SAFETY):
 • PRESERVE head angle exactly for close-up portrait stability
 • Moving the neck/head in face-only framing causes distortion
 • Body is not visible - focus on face enhancement only
@@ -933,7 +933,7 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   } else {
     // DEFAULT: POSE_UNLOCK for full body / upper body
     poseDirective = `
-🚶 DYNAMIC POSE (v9.0.12 - CREATIVE FREEDOM):
+🚶 DYNAMIC POSE (CREATIVE FREEDOM):
 • AUTHORIZED: Improve stance, posture, and body angle
 • AUTHORIZED: Natural movement adjustments for better composition
 • Straighten slumped posture to confident stance
@@ -976,13 +976,13 @@ ${poseDirective}
 🎬 CREATIVE BALANCED: "THE EDITORIAL" - ANIMAL EDITION (0.65 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
 
-🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v8.0.21):
+🐾 ANIMAL MORPHOLOGY LOCK (IMMUTABLE):
 • BREED IDENTITY: Preserve breed-specific snout length, ear shape, eye placement
 • FUR PATTERN: EXACT color patterns, markings, unique coat features
 • BODY STRUCTURE: Natural animal proportions, realistic anatomy
 • EXPRESSION: Authentic animal expression and gaze
 
-🔐 POSE_FLEX (v9.0.11 - BALANCED CREATIVE FREEDOM):
+🔐 POSE_FLEX (BALANCED CREATIVE FREEDOM):
 • PRESERVE breed identity and anatomical correctness
 • ALLOW subtle pose adjustments for better composition
 • KEEP authentic animal expression and natural movement
@@ -999,7 +999,7 @@ ${poseDirective}
 • Subject ISOLATION from environment
 • Edge transitions: Smooth falloff respecting fur boundaries
 
-💡 LIGHTING ENHANCEMENT (v9.0.10 ANTI-HALO):
+💡 LIGHTING ENHANCEMENT (ANTI-HALO):
 • Tapetum lucidum eye shine (natural eye glow for pets)
 • Wet nose specularity (IOR 1.45)
 • NO rim lighting - use CONTRAST to define fur silhouette
@@ -1092,7 +1092,7 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   if (isCloseUpFraming) {
     // EXCEPTION: Face-only/Close-up = POSE_LOCK (moving neck/head is dangerous)
     poseDirective = `
-🚶 POSE_LOCK (v9.0.12 - CLOSE-UP SAFETY):
+🚶 POSE_LOCK (CLOSE-UP SAFETY):
 • PRESERVE head angle exactly for close-up portrait stability
 • Moving the neck/head in face-only framing causes distortion
 • Body is not visible - focus on face enhancement only
@@ -1101,7 +1101,7 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   } else {
     // DEFAULT: POSE_UNLOCK for full body / upper body - FULL CREATIVE FREEDOM
     poseDirective = `
-🚶 DYNAMIC POSE (v9.0.12 - FULL CREATIVE FREEDOM):
+🚶 DYNAMIC POSE (FULL CREATIVE FREEDOM):
 • AUTHORIZED: Bold stance improvements and angle optimization
 • AUTHORIZED: Dynamic movement adjustments for dramatic composition
 • Transform slouched posture to powerful, confident stance
@@ -1152,13 +1152,13 @@ ${poseDirective}
 🎬 CREATIVE INTENSE: "THE DIRECTOR" - ANIMAL EDITION (0.85 Strength Target)
 ═══════════════════════════════════════════════════════════════════════════
 
-🐾 ANIMAL MORPHOLOGY LOCK (SACRED - v9.0.2):
+🐾 ANIMAL MORPHOLOGY LOCK (IMMUTABLE):
 • BREED IDENTITY: Preserve exact snout length, ear shape, eye placement
 • FUR PATTERN: EXACT color patterns, markings, unique coat features
 • BODY STRUCTURE: Natural animal proportions, realistic anatomy
 • EXPRESSION: Authentic animal expression and gaze
 
-🔐 POSE_FLEX (v9.0.11 - INTENSE CREATIVE FREEDOM):
+🔐 POSE_FLEX (INTENSE CREATIVE FREEDOM):
 • PRESERVE breed identity and core anatomical features
 • ALLOW dynamic pose adjustments for artistic expression
 • MAINTAIN natural animal movement and authentic expression
@@ -1171,7 +1171,7 @@ ${poseDirective}
 • Natural sheen distribution based on fur type
 • Soft edge definition. Natural fur boundary. NO rim glow. NO halo.
 
-🔒 TEXTURE ENFORCER (v9.0.7 - ANTI-CARTOON):
+🔒 TEXTURE ENFORCER (ANTI-CARTOON):
 • TEXTURE PRIORITY: FUR MUST LOOK COARSE AND ORGANIC
 • Do NOT smooth fur - preserve individual strand visibility
 • Do NOT stylize - this is DOCUMENTARY photography
@@ -1184,7 +1184,7 @@ ${poseDirective}
 • Wet cornea specularity (IOR 1.376)
 • NO human catchlight patterns
 
-🌅 SCENE INTEGRATION (Wildlife Photography - v9.0.10 ANTI-HALO):
+🌅 SCENE INTEGRATION (Wildlife Photography - ANTI-HALO):
 • Soft fur-to-background transition. NO glowing edges. NO halo effect.
 • Color temperature matching with environment
 • Natural outdoor or studio pet photography aesthetic
@@ -1470,7 +1470,7 @@ Limbs, torso, head orientation: FROZEN as photographed.
   if (isFullImageFraming && !isBackgroundFocus) {
     // STANDARD CASE: Lock the background geometry and scene
     SCENE_LOCK = `
-🏠 SCENE_LOCK (ANTI-HALLUCINATION - v8.0.19):
+🏠 SCENE_LOCK (ANTI-HALLUCINATION):
 • STRICTLY PRESERVE background geometry and setting.
 • Do NOT change location type (indoor/outdoor, room type, environment).
 • Do NOT add or remove objects, furniture, or architectural elements.
@@ -1499,7 +1499,7 @@ Limbs, torso, head orientation: FROZEN as photographed.
 
   if (isHumanCategory && skinTone) {
     SKIN_PROTECTION = `
-🎨 SKIN_PROTECTION (CIE Lab - v8.0):
+🎨 SKIN_PROTECTION (CIE Lab):
 DETECTED SKIN TONE: ${skinTone}
 
 • Lock Skin Tone Locus in CIE Lab color space.
@@ -1845,7 +1845,7 @@ ${motor.colorDirective}`.trim();
   // 🐾 v8.0.21 ANIMAL SAFEGUARD - Positive directives only (no toxic words)
   if (isAnimalCategory) {
     const ANIMAL_SAFEGUARD = `
-🐾 ANIMAL PHOTOGRAPHY SAFEGUARD (v8.0.21):
+🐾 ANIMAL PHOTOGRAPHY SAFEGUARD:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 This is an ANIMAL subject. Apply WILDLIFE/PET photography standards.
 
@@ -1869,7 +1869,7 @@ This is an ANIMAL subject. Apply WILDLIFE/PET photography standards.
   // PRODUCT, ARCHITECTURE, VEHICLE, etc. (NOT animals, NOT humans, NOT food)
   else if (!isHumanCategory && !isFoodCategory) {
     const NON_HUMAN_SAFEGUARD = `
-🚫 NON-HUMAN VOCABULARY LOCK (v8.0.7):
+🚫 NON-HUMAN VOCABULARY LOCK:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
 
@@ -1946,14 +1946,14 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
   // v8.0.21: Category-aware identity protection (human vs animal)
   // CRITICAL: No toxic words in text - only positive directives
   const identityProtection = isAnimalCategory ? `
-🔒 ANIMAL IDENTITY PROTECTION (v8.0.21):
+🔒 ANIMAL IDENTITY PROTECTION:
 • different animal, wrong breed
 • changed markings, altered coat pattern
 • modified snout shape, wrong ear position
 • wrong eye color, different pupil shape
 • humanized features, unnatural expression
 ` : isHumanCategory ? `
-🔒 IDENTITY PROTECTION (v8.0.15):
+🔒 IDENTITY PROTECTION:
 • different person, changed face shape
 • altered bone structure, modified facial features
 • face swap, identity change
@@ -1966,7 +1966,7 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
 
   // v8.0.21: AVOID section without toxic animal words (cartoon/Pixar/Disney moved to negativePrompts)
   const AVOID_SECTION_CREATIVE = `
-🚫 AVOID (ANTI-HALLUCINATION v8.0.21):
+🚫 AVOID (ANTI-HALLUCINATION):
 ${CONVERGENCE_NEGATIVES.map(neg => `• ${neg}`).join('\n')}
 • orb, halo, glow around body, light orb
 • floating head, pasted subject, cutout effect
@@ -5109,7 +5109,7 @@ function buildPuristBlend(
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `V1: THE SCULPTOR - Volume & Warmth (PHYSICS v9.1.9 FINE ART KELVIN-SPECTRUM)
+    philosophy: `V1: THE SCULPTOR - Volume & Warmth (PHYSICS FINE ART KELVIN-SPECTRUM)
 ${tintCorrectionDirective}
 ${thermal.directive}
 
@@ -5138,7 +5138,7 @@ LUMINOSITY MASKING (5 zones):
 • Zone IV (60-80%): Highlight midtones - LIFT for dimension
 • Zone V (80-100%): SPECULAR LOCK - PURE WHITE (255,255,255). Do NOT tint brightest light sources.
 
-⚡ WHITE POINT PROTECTION (v9.1.4):
+⚡ WHITE POINT PROTECTION:
 • SPECULAR highlights MUST remain PURE WHITE - no color cast
 • Light sources (catchlights, lamps, sun reflections) = untinted
 • Maintain clean white point for professional finish
@@ -5149,13 +5149,13 @@ VOLUME SCULPTING:
 • Nose bridge: Dodge center, burn sides for 3D effect
 • Jawline: Burn shadow line for definition
 
-🎭 SUBJECT ISOLATION (ANTI-FILTER v9.1.3):
+🎭 SUBJECT ISOLATION (ANTI-FILTER):
 • Warmth/luminosity changes apply to ATMOSPHERE only.
 • Subject clothes MUST retain original cool/neutral tones if black/white.
 • No orange cast on white shirts. No warm tint on black suits.
 • Clothing hue/luminance is LOCKED regardless of sculpting.
 
-🌫️ ATMOSPHERIC PERSPECTIVE (v9.1.4):
+🌫️ ATMOSPHERIC PERSPECTIVE:
 • Contrast intensity INCREASES with depth (background has more contrast)
 • Foreground subject: Preserve natural luminosity
 • Creates depth separation via LUMINOSITY only
@@ -5163,7 +5163,7 @@ VOLUME SCULPTING:
 LUMINOSITY GRADING: No global filter overlay.
 Color adjustments apply strictly to specific zones.
 Pure light/dark mathematical operations for depth.`,
-    technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - v9.1.2 DERIVATIVE-AWARE):
+    technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - DERIVATIVE-AWARE):
 
 🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
 • Micro-contrast: +${microContrast}% (base ${Math.round(baseMicroContrast)}% + derivative ${dzp.microContrastMod > 0 ? '+' : ''}${dzp.microContrastMod}%)
@@ -5185,7 +5185,7 @@ Pure light/dark mathematical operations for depth.`,
 • Skin texture pores: ${dzp.skinFinish === 'matte' ? 'SHARP and DEFINED' : dzp.skinFinish === 'hyper-real' ? 'ULTRA-SHARP, TEXTURED, EVERY PORE VISIBLE' : dzp.skinFinish === 'flash-ready' ? 'BALANCED, anti-flash-burn protection' : 'VISIBLE and NATURAL'}
 • ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'Allow subtle skin luminosity' : dzp.skinFinish === 'hyper-real' ? 'Maximum texture detail, no softening' : 'No smoothing, no frequency separation here'}
 
-🎭 SUBJECT ISOLATION (v9.1.3):
+🎭 SUBJECT ISOLATION:
 • Luminosity adjustments: ATMOSPHERE only, NOT clothing
 • Black/white/neutral clothes: PRESERVE original values
 • No warm cast leaking onto subject garments
@@ -5321,7 +5321,7 @@ function buildSculptorBlend(
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `V2: THE COLORIST - Cinema (PHYSICS v9.1.9 FINE ART KELVIN-SPECTRUM)
+    philosophy: `V2: THE COLORIST - Cinema (PHYSICS FINE ART KELVIN-SPECTRUM)
 ${tintCorrectionDirective}
 ${thermal.directive}
 
@@ -5345,7 +5345,7 @@ DEPTH: Color grade applies to ATMOSPHERE, not SURFACE.
 • Target mood: ${dzp.mood}
 • Quality goal: ${dzp.qualityGoal}
 
-🎭 DEPTH MASKING (ANTI-FILTER v9.1.3):
+🎭 DEPTH MASKING (ANTI-FILTER):
 • Apply Teal color grading to BACKGROUND SHADOWS only.
 • Keep FOREGROUND SUBJECT (Suit/Clothing) strictly NEUTRAL BLACK.
 • Isolate subject from the color grade. Do NOT tint the outfit.
@@ -5376,7 +5376,7 @@ CONTRAST ENHANCEMENT:
 • Midtone protection is ABSOLUTE
 • No grey skin, no sickly tones
 • Teal affects shadows ONLY, never skin`,
-    technicalDirectives: `V2 TECHNICAL (THE COLORIST - v9.1.2 DERIVATIVE-AWARE):
+    technicalDirectives: `V2 TECHNICAL (THE COLORIST - DERIVATIVE-AWARE):
 
 🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
 • Warmth shift: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K (D65 reference)
@@ -5385,7 +5385,7 @@ CONTRAST ENHANCEMENT:
 • Black point: ${dzp.blackPointMod > 0 ? `CRUSH +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT ${dzp.blackPointMod}%` : 'NEUTRAL'}
 • Skin finish: ${dzp.skinFinish.toUpperCase()} (glow factor: ${dzp.glowFactor})
 
-🎭 DEPTH MASKING (ANTI-FILTER v9.1.3):
+🎭 DEPTH MASKING (ANTI-FILTER):
 • BACKGROUND SHADOWS: Apply Teal tint
 • FOREGROUND SUBJECT: Keep NEUTRAL - NO tint on clothing/suit
 • Black suits/outfits MUST remain TRUE BLACK, not blue-tinted
@@ -5513,7 +5513,7 @@ function buildEditorialBlend(
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS v9.1.9 FINE ART KELVIN-SPECTRUM)
+    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS FINE ART KELVIN-SPECTRUM)
 ${tintCorrectionDirective}
 ${thermal.directive}
 
@@ -5531,7 +5531,7 @@ ${blueChannelBoost > 0 ? `BLUE CHANNEL BOOST: +${blueChannelBoost}% micro-contra
 • Micro-contrast: MAX +${microContrast}% (HARD CAP: 20%)
 • Sharpness: MAX +${sharpness}% (HARD CAP: 25%)
 
-🧴 SMOOTH ROLL-OFF (v9.1.7):
+🧴 SMOOTH ROLL-OFF:
 • Sharpness applies to EYES and LIPS only (high-frequency detail zones)
 • SKIN TEXTURE must remain ORGANIC, not gritty or crunchy
 • No sharpening on cheeks, forehead, or body skin
@@ -5555,7 +5555,7 @@ DEHAZE OPERATION:
 • Restore true black point (not grey-washed)
 • Reveal hidden texture detail in shadows
 
-LOCAL CONTRAST & DEFINITION (v9.1.6):
+LOCAL CONTRAST & DEFINITION:
 • LOCAL CONTRAST: +${localContrast}% (edge-aware sharpening)
 • DEFINITION: +${definition}% (mid-frequency detail)
 • Micro-contrast: +${microContrast}% (derivative-adjusted)
@@ -5568,7 +5568,7 @@ LOCAL CONTRAST & DEFINITION (v9.1.6):
 • ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'True-to-life'} color rendering
 • Do NOT over-saturate. This is OPTICAL clarity, not Instagram filter.
 
-⚡ CHROMATIC PURITY (v9.1.6):
+⚡ CHROMATIC PURITY:
 • HIGHLIGHTS MUST REMAIN NEUTRAL (Zone IV-V)
 • No color fringing or saturation artifacts in bright areas
 • Clean, pure whites in specular reflections
@@ -5584,7 +5584,7 @@ OPTICAL SIMULATION:
 • Natural dynamic range only
 • No local tonemapping artifacts
 • No "overcooked" look`,
-    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.7 FINE ART):
+    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - FINE ART):
 
 🎯 RECALIBRATED OPERATIONS [${derivative || 'Default'}] (HARD CAPS APPLIED):
 • LOCAL CONTRAST: +${localContrast}% (edge-aware)
@@ -5727,7 +5727,7 @@ function buildCorrectorBlend(
   return {
     title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
-    philosophy: `V4: THE RESTORER - Purist (PHYSICS v9.1.5)
+    philosophy: `V4: THE RESTORER - Purist (PHYSICS)
 
 🚨 RULE: Zero creative change. Pure technical correction only.
 

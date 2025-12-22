@@ -815,8 +815,16 @@ function optimizeForNanoBanana(prompt: string): string {
   let optimized = prompt;
 
   // Apply technical → visual translations
-  for (const [technical, visual] of Object.entries(technicalToVisual)) {
-    optimized = optimized.replace(new RegExp(technical.replace(/[+]/g, '\\+'), 'gi'), visual);
+  // v9.2.4: STRICT WORD BOUNDARIES to avoid "Zone I" matching within "Zone II"
+  // Sort by length (longest first) to prevent partial matches
+  const sortedEntries = Object.entries(technicalToVisual).sort((a, b) => b[0].length - a[0].length);
+
+  for (const [technical, visual] of sortedEntries) {
+    // Escape special regex characters and add word boundaries
+    const escaped = technical.replace(/[+]/g, '\\+').replace(/[-]/g, '\\-');
+    // Use word boundary \b to prevent partial matches
+    const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
+    optimized = optimized.replace(regex, visual);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
