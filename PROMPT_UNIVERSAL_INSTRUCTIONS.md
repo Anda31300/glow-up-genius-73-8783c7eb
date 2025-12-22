@@ -1,7 +1,7 @@
 # 🛡️ PROMPT UNIVERSAL INSTRUCTIONS
 ## Guide Anti-Régression pour Claude Code
 
-**Version:** 2.2.0 (aligns with v9.0.8 INTELLIGENT DEPTH GOLDEN MASTER)
+**Version:** 2.3.0 (aligns with v9.0.9 ZERO TOLERANCE ANIMAL SAFETY)
 **Dernière mise à jour:** 2025-12-22
 **Objectif:** Prévenir systématiquement les erreurs et incohérences lors de toute modification du codebase.
 
@@ -466,6 +466,24 @@ grep -r "allowStaging\|allowGeometry" --include="*.ts"
 1. `analyze-image/index.ts` - LAW 3 cohérente?
 2. `enhance-image/index.ts` - Consommation correcte?
 3. `_shared/contextualDerivatives.ts` - Dérivés cohérents?
+4. **`_shared/goldenMasterPrompt.ts`** - ⚠️ VÉRIFICATION OBLIGATOIRE (v9.0.9)
+
+### 🚨 ALERTE v9.0.9: TOUJOURS VÉRIFIER `goldenMasterPrompt.ts`
+
+**Leçon apprise:** Le fichier `goldenMasterPrompt.ts` est le **MASTER PROMPT** envoyé à Gemini pour l'analyse.
+Si ce fichier autorise un comportement (ex: "ALLOWED: Adjust head angle"), Gemini le suggérera dans ses réponses.
+
+**AVANT toute modification concernant les ANIMAUX, POSES, ou ACCESSOIRES:**
+1. ⚠️ LIRE `goldenMasterPrompt.ts` lignes 950-990 (POSE RULES FOR PETS)
+2. ⚠️ Vérifier que les ALLOWED/FORBIDDEN sont cohérents avec ta modification
+3. ⚠️ Si tu ajoutes un filtre dans enhance-image, vérifie que goldenMasterPrompt ne l'autorise pas!
+
+**Exemple réel de bug:**
+- enhance-image bloquait "bow tie" via regex
+- MAIS goldenMasterPrompt disait "ALLOWED: Add accessories (bow tie)"
+- Résultat: Gemini continuait à suggérer des nœuds papillon
+
+**RÈGLE:** Le filtre en aval (enhance-image) ne suffit pas si la source (Gemini) est mal configurée.
 
 ### Si je modifie un SCHÉMA JSON:
 1. Fonction `normalizeScores()` dans analyze-image
