@@ -131,12 +131,18 @@ export function validateGeminiRecipe(recipe: any, index?: number): GeminiRecipe 
     strength = Math.max(0.3, Math.min(2.5, strength));
   }
 
+  // v9.0.11: BAGRED EXTERMINATION - Clean coherentPrompt from Gemini hallucinations
+  let cleanedPrompt = recipe.coherentPrompt
+    .replace(/\bbagRED\b/gi, 'background')
+    .replace(/\bbag\s*RED\b/gi, 'background')
+    .replace(/\bbackgr[oe]und\s*RED\b/gi, 'background');
+
   // Normalize structure (guaranteed valid at this point)
   return {
     index: recipe.index || 0,
     name: recipe.name || 'Unknown Recipe',
     description: recipe.description || '',
-    coherentPrompt: recipe.coherentPrompt, // Now guaranteed to exist
+    coherentPrompt: cleanedPrompt, // v9.0.11: Now sanitized + guaranteed to exist
     technical_focus: recipe.technical_focus || [],
     parameters: {
       ...recipe.parameters,

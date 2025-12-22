@@ -326,6 +326,12 @@ serve(async (req) => {
               .replace(/\s{2,}/g, ' ')
               .trim();
 
+            // v9.0.11: BAGRED NUCLEAR EXTERMINATION - Ghost typo from unknown source
+            recipeCoherentPrompt = recipeCoherentPrompt
+              .replace(/\bbagRED\b/gi, 'background')
+              .replace(/\bbag\s*RED\b/gi, 'background')
+              .replace(/\bbackgr[oe]und\s*RED\b/gi, 'background');
+
             // v9.0.10: ZERO TOLERANCE sanitization for animal categories
             if (isAnimalCategory) {
               const beforeDesc = recipeDescription;

@@ -45,11 +45,31 @@ Nouveau STEP 7.5 ajouté avec patterns pour:
 - Double periods: `".."` → `"."`
 - Orphan colons: `": ."` → `"."`
 
+**4. BAGRED NUCLEAR EXTERMINATION (3 points de filtrage)**
+
+Le typo "bagRED" provient d'une source inconnue (possiblement hallucination Gemini).
+**Solution : Filtrage en 3 couches pour garantir l'extermination.**
+
+```typescript
+// Regex appliqué dans 3 fichiers:
+.replace(/\bbagRED\b/gi, 'background')
+.replace(/\bbag\s*RED\b/gi, 'background')
+.replace(/\bbackgr[oe]und\s*RED\b/gi, 'background')
+```
+
+| Point de filtrage | Fichier | Ligne |
+|-------------------|---------|-------|
+| 1. Gemini Response | `types/gemini.ts` | 134-138 |
+| 2. Recipe Processing | `enhance-image/index.ts` | 329-333 |
+| 3. Final Sanitizer | `promptGenerator.ts` | 3567-3575 |
+
 ### Fichiers Modifiés
 | Fichier | Modification |
 |---------|--------------|
-| `promptGenerator.ts` | POSE_FLEX BALANCED/INTENSE + STEP 7.5 sanitizer |
+| `promptGenerator.ts` | POSE_FLEX + STEP 7.5 sanitizer + STEP 2.7b bagRED |
 | `creativeZoneSystem.ts` | TRANSMISSIVE zone renforcée pour animaux |
+| `types/gemini.ts` | Filtre bagRED sur coherentPrompt Gemini |
+| `enhance-image/index.ts` | Filtre bagRED sur recipeCoherentPrompt |
 
 ---
 

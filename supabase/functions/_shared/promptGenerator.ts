@@ -3564,6 +3564,17 @@ export function sanitizePromptForGeneration(
   sanitized = sanitized.replace(/\s+with\s*\.\s*/gi, '. '); // " with ." → ". "
 
   // ========================================
+  // STEP 2.7b: TYPO EXTERMINATION - v9.0.11 NUCLEAR
+  // ========================================
+  // DIRECT KILL: "bagRED" is a persistent ghost typo (source unknown, possibly Gemini hallucination)
+  // This regex will catch it regardless of where it comes from
+  sanitized = sanitized.replace(/\bbagRED\b/gi, 'background');  // bagRED → background
+  sanitized = sanitized.replace(/\bbag\s*RED\b/gi, 'background'); // bag RED → background
+  sanitized = sanitized.replace(/\bbackgr[oe]und\s*RED\b/gi, 'background'); // backgroundRED → background
+
+  console.log(`[Sanitizer] 💀 v9.0.11: bagRED extermination check passed`);
+
+  // ========================================
   // STEP 2.8: REMOVED - v6.7.0
   // ========================================
   // Previous version stripped technical enhancement lines, destroying Zone System.
