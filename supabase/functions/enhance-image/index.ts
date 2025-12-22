@@ -652,18 +652,38 @@ serve(async (req) => {
             let generatedImageUrl: string;
             const modeConfig = getModeIntensityConfig(renderMode, intensityMode);
 
+            // =========================================================
+            // 🔬 BLUR BOOST v5.8.0 - Automatic Quality Restoration
+            // =========================================================
+            // If image is blurry, give AI more latitude to reconstruct details
+            const BLUR_BOOST_AMOUNT = 0.12;
+            const BLUR_BOOST_MAX_CAP = 0.70;
+
+            const sharpnessValue = geminiAnalysisData?.technical_diagnosis?.sharpness || 'sharp';
+            const isBlurry = sharpnessValue === 'soft' ||
+                             sharpnessValue === 'motion_blur' ||
+                             sharpnessValue === 'out_of_focus';
+
+            let finalStrength = modeConfig.strength;
+            if (isBlurry) {
+              finalStrength = Math.min(BLUR_BOOST_MAX_CAP, modeConfig.strength + BLUR_BOOST_AMOUNT);
+              console.log(`[Variant ${i}] 🔬 BLUR BOOST ACTIVATED: sharpness="${sharpnessValue}" → strength ${modeConfig.strength} → ${finalStrength} (+${BLUR_BOOST_AMOUNT})`);
+            } else {
+              console.log(`[Variant ${i}] 🔬 Image sharp: sharpness="${sharpnessValue}" → strength ${finalStrength} (no boost)`);
+            }
+
             try {
               console.log(`[Variant ${i}] 🍌 Calling ${bananaModel}...`);
 
               if (bananaModel === 'banana-pro') {
                 generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, image, {
                   mode: intensityMode,
-                  strength: modeConfig.strength
+                  strength: finalStrength  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                 });
               } else {
                 generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, image, {
                   mode: intensityMode,
-                  strength: modeConfig.strength
+                  strength: finalStrength  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                 });
               }
 
