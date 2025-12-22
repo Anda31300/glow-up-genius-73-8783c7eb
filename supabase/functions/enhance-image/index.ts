@@ -8,7 +8,8 @@ import {
   callNanoBananaImageGeneration,
   callNanoBananaProGeneration,
   scoreImageWithGemini,
-  callGeminiVisionForAnalysis
+  callGeminiVisionForAnalysis,
+  detectAspectRatio  // 🎯 v9.6.3: For SCENE EXTENSION comparison
 } from "../_shared/aiClient.ts";
 import {
   buildFaithfulPrompt,
@@ -146,6 +147,11 @@ serve(async (req) => {
     // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
     const removalPoints = body.removalPoints || [];
     const targetAspectRatio = body.targetAspectRatio || 'original';
+
+    // 🎯 v9.6.3 FIX: Detect original ratio for SCENE EXTENSION comparison
+    const originalAspectRatio = image ? detectAspectRatio(image) : '1:1';
+    console.log('[enhance-image] 📐 User requested Ratio:', targetAspectRatio);
+    console.log('[enhance-image] 📐 Original detected Ratio:', originalAspectRatio);
 
     console.log('[enhance-image] 🔍 Parameters:', {
       category, renderMode, intensityMode, bananaModel,
@@ -583,7 +589,8 @@ serve(async (req) => {
                 framingType,   // v8.0.19: For SCENE_LOCK - only Full Image gets lock
                 // 🎯 v9.6 PRO TOOLS: Magic Eraser & Outpainting
                 removalPoints,
-                targetAspectRatio
+                targetAspectRatio,
+                originalAspectRatio  // 🎯 v9.6.3: For SCENE EXTENSION comparison
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
@@ -678,12 +685,14 @@ serve(async (req) => {
               if (bananaModel === 'banana-pro') {
                 generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, image, {
                   mode: intensityMode,
-                  strength: finalStrength  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
+                  strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
+                  aspectRatio: targetAspectRatio  // 🎯 v9.6.3: User ratio > Auto-detection
                 });
               } else {
                 generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, image, {
                   mode: intensityMode,
-                  strength: finalStrength  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
+                  strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
+                  aspectRatio: targetAspectRatio  // 🎯 v9.6.3: User ratio > Auto-detection
                 });
               }
 

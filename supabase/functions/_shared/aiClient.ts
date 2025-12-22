@@ -1011,7 +1011,14 @@ function optimizeForNanoBanana(prompt: string): string {
 export async function callNanoBananaImageGeneration(
   prompt: string,
   imageBase64?: string,
-  options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number; category?: string; zoomNegativePrompts?: string[] }
+  options?: {
+    mode?: 'subtle' | 'balanced' | 'intense';
+    strengthMultiplier?: number;
+    strength?: number;  // 🔬 v9.6.2: Direct strength from BLUR BOOST
+    category?: string;
+    zoomNegativePrompts?: string[];
+    aspectRatio?: string;  // 🎯 v9.6.3: User-selected aspect ratio (priority over auto-detection)
+  }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
   if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
@@ -1125,13 +1132,18 @@ export async function callNanoBananaImageGeneration(
       console.log(`[aiClient] ${cleanPrompt.substring(0, 500)}${cleanPrompt.length > 500 ? '...[truncated]' : ''}`);
       console.log(`[aiClient] ────────────────────────────────────────`);
 
-      // 🎯 v3.0.2 FIX: Dynamic aspect ratio detection (anti-déformation)
-      // Detect original image ratio instead of forcing 1:1 (which crushes portraits)
+      // 🎯 v9.6.3 FIX: User ratio > Auto-detection (OUTPAINTING FIX)
+      // If user selected a ratio, use it. Otherwise, detect from original image.
       const detectedAspectRatio = imageBase64 ? detectAspectRatio(imageBase64) : "1:1";
+      const finalRatio = options?.aspectRatio && options.aspectRatio !== 'original'
+        ? options.aspectRatio
+        : detectedAspectRatio;
+
+      console.log(`[aiClient] 📐 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
       const input: any = {
         prompt: cleanPrompt,
-        aspect_ratio: detectedAspectRatio,
+        aspect_ratio: finalRatio,
         output_format: "png"
       };
 
@@ -1806,7 +1818,14 @@ Return JSON with severity score and flags.`;
 export async function callNanoBananaProGeneration(
   prompt: string,
   imageBase64?: string,
-  options?: { mode?: 'subtle' | 'balanced' | 'intense'; strengthMultiplier?: number; category?: string; zoomNegativePrompts?: string[] }
+  options?: {
+    mode?: 'subtle' | 'balanced' | 'intense';
+    strengthMultiplier?: number;
+    strength?: number;  // 🔬 v9.6.2: Direct strength from BLUR BOOST
+    category?: string;
+    zoomNegativePrompts?: string[];
+    aspectRatio?: string;  // 🎯 v9.6.3: User-selected aspect ratio (priority over auto-detection)
+  }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
   if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
@@ -1862,8 +1881,14 @@ export async function callNanoBananaProGeneration(
 
       console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Prompt: ${cleanPrompt.length} chars`);
 
-      // 🎯 DETECT ASPECT RATIO
+      // 🎯 v9.6.3 FIX: User ratio > Auto-detection (OUTPAINTING FIX)
+      // If user selected a ratio, use it. Otherwise, detect from original image.
       const detectedAspectRatio = imageBase64 ? detectAspectRatio(imageBase64) : "1:1";
+      const finalRatio = options?.aspectRatio && options.aspectRatio !== 'original'
+        ? options.aspectRatio
+        : detectedAspectRatio;
+
+      console.log(`[aiClient] 📐 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
       // ═══════════════════════════════════════════════════════════════
       // 🎯 BUILD INPUT (same format as Nano Banana standard)
@@ -1871,7 +1896,7 @@ export async function callNanoBananaProGeneration(
 
       const input: any = {
         prompt: cleanPrompt,
-        aspect_ratio: detectedAspectRatio,
+        aspect_ratio: finalRatio,
         output_format: "png",
         resolution: "2K", // Pro supports up to 4K
         safety_filter_level: "block_only_high"
