@@ -4409,9 +4409,10 @@ export interface DerivativeZonePriority {
   // Texture & Contrast
   microContrastMod: number;      // -30 to +30 (% modification)
   clarityMod: number;            // -20 to +20
+  blackPointMod: number;         // 🆕 v9.1.2 - Black point lift/crush (-10 to +10)
 
   // Skin Rendering
-  skinFinish: 'matte' | 'natural' | 'radiant' | 'glowy';
+  skinFinish: 'matte' | 'natural' | 'radiant' | 'glowy' | 'hyper-real' | 'flash-ready';
   glowFactor: number;            // 0 to 1.5 (subsurface scattering intensity)
 
   // Color Science
@@ -4441,6 +4442,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
     return {
       microContrastMod: +20,      // High definition authority
       clarityMod: +15,            // Crisp, decisive appearance
+      blackPointMod: 0,           // Neutral black point
       skinFinish: 'matte',        // No shine = no stress sweat
       glowFactor: 0.2,            // Minimal glow
       vibranceMod: -5,            // Slightly desaturated = serious
@@ -4461,6 +4463,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
     return {
       microContrastMod: -10,      // Softer, more approachable
       clarityMod: -5,             // Slight softness = romantic
+      blackPointMod: 0,           // Neutral black point
       skinFinish: 'radiant',      // Healthy glow
       glowFactor: 0.8,            // Noticeable but natural glow
       vibranceMod: +10,           // Lively colors
@@ -4481,6 +4484,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
     return {
       microContrastMod: +5,       // Slight crispness
       clarityMod: +10,            // Clear, vivid memories
+      blackPointMod: 0,           // Neutral black point
       skinFinish: 'natural',      // Sun-kissed natural
       glowFactor: 0.5,            // Healthy outdoor glow
       vibranceMod: +20,           // Vivid vacation colors
@@ -4501,6 +4505,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
     return {
       microContrastMod: 0,        // Balanced, not harsh
       clarityMod: +5,             // Gentle clarity
+      blackPointMod: 0,           // Neutral black point
       skinFinish: 'radiant',      // Bridal glow
       glowFactor: 0.7,            // Romantic softness
       vibranceMod: +5,            // Subtle color enhancement
@@ -4521,6 +4526,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
     return {
       microContrastMod: +25,      // Maximum muscle definition
       clarityMod: +20,            // Ultra-sharp
+      blackPointMod: +3,          // Slight crush for definition
       skinFinish: 'natural',      // Athletic sheen acceptable
       glowFactor: 0.4,            // Slight healthy glow
       vibranceMod: +10,           // Energy colors
@@ -4541,6 +4547,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
     return {
       microContrastMod: +10,      // Punchy but not harsh
       clarityMod: +10,            // Clear definition
+      blackPointMod: 0,           // Neutral black point
       skinFinish: 'natural',      // Natural beauty
       glowFactor: 0.5,            // Moderate glow
       vibranceMod: +15,           // Pop colors
@@ -4556,21 +4563,23 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🌆 CYBERPUNK / CREATIVE - High Contrast + Neon + Dramatic
+  // v9.1.2: User specs: microContrast +25%, vibrance +20%, blackPoint +5%, skinFinish "Hyper-Real"
   // ═══════════════════════════════════════════════════════════════════════════
   if (d.includes('cyberpunk') || d.includes('neon') || d.includes('futuristic') || d.includes('sci-fi')) {
     return {
-      microContrastMod: +30,      // Maximum edge definition
-      clarityMod: +25,            // Ultra sharp
-      skinFinish: 'natural',      // Can have slight sheen
-      glowFactor: 0.3,            // Minimal natural glow
-      vibranceMod: +25,           // Intense colors
+      microContrastMod: +25,      // 🔧 User spec: +25% edge definition
+      clarityMod: +22,            // High sharpness for hyper-real look
+      blackPointMod: +5,          // 🆕 User spec: +5% crushed blacks for cinema
+      skinFinish: 'hyper-real',   // 🔧 User spec: Hyper-Real texture
+      glowFactor: 0.2,            // Minimal glow = hard cyberpunk
+      vibranceMod: +20,           // 🔧 User spec: +20% neon pop
       warmthShift: -300,          // Cool futuristic
       saturationMod: +15,
-      lightingStyle: 'Hard neon edge lights with deep contrast',
-      lightingPatterns: ['neon rim', 'colored gel', 'hard edge', 'cyberpunk split'],
+      lightingStyle: 'Hard neon edge lights with deep contrast and crushed blacks',
+      lightingPatterns: ['neon rim', 'colored gel', 'hard edge', 'cyberpunk split', 'blade runner'],
       zonePriority: 'highlights', // Neon pops in highlights
-      mood: 'futuristic edgy bold dramatic',
-      qualityGoal: 'cinematic cyberpunk aesthetic'
+      mood: 'futuristic edgy bold dramatic hyper-real',
+      qualityGoal: 'cinematic cyberpunk aesthetic with hyper-real skin texture'
     };
   }
 
@@ -4581,6 +4590,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
     return {
       microContrastMod: +15,      // Editorial crispness
       clarityMod: +12,            // Fashion clarity
+      blackPointMod: +2,          // Slight crush for drama
       skinFinish: 'matte',        // High-fashion matte
       glowFactor: 0.25,           // Minimal
       vibranceMod: +5,            // Controlled colors
@@ -4601,6 +4611,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
     return {
       microContrastMod: -5,       // Soft, not harsh
       clarityMod: 0,              // Natural
+      blackPointMod: -2,          // Lifted blacks = airy family feel
       skinFinish: 'natural',      // Authentic
       glowFactor: 0.6,            // Healthy family glow
       vibranceMod: +8,            // Cheerful colors
@@ -4616,41 +4627,45 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🚗 SUPERCARS / LUXURY - Sharp + Premium + Metallic
+  // v9.1.2: User specs: sharpness +20%, saturation +10%, warmthShift -150K (interpreted from -15%)
   // ═══════════════════════════════════════════════════════════════════════════
   if (d.includes('supercar') || d.includes('luxury') || d.includes('car') || d.includes('voiture')) {
     return {
-      microContrastMod: +20,      // Sharp metallic edges
-      clarityMod: +18,            // Premium crispness
+      microContrastMod: +18,      // Sharp metallic edges
+      clarityMod: +20,            // 🔧 User spec: +20% sharpness
+      blackPointMod: +2,          // Slight crush for premium depth
       skinFinish: 'natural',      // If person visible
       glowFactor: 0.3,
       vibranceMod: +12,           // Rich paint colors
-      warmthShift: -150,          // Cool = premium
-      saturationMod: +8,
-      lightingStyle: 'Studio automotive lighting with reflection control',
-      lightingPatterns: ['automotive studio', 'gradient sweep', 'metallic highlight', 'showroom'],
+      warmthShift: -150,          // 🔧 User spec: -150K (cool = premium)
+      saturationMod: +10,         // 🔧 User spec: +10% saturation
+      lightingStyle: 'Studio automotive lighting with reflection control and gradient sweep',
+      lightingPatterns: ['automotive studio', 'gradient sweep', 'metallic highlight', 'showroom', 'carbon fiber detail'],
       zonePriority: 'highlights', // Metallic reflections
-      mood: 'luxurious powerful prestigious exclusive',
-      qualityGoal: 'automotive magazine quality'
+      mood: 'luxurious powerful prestigious exclusive razor-sharp',
+      qualityGoal: 'automotive magazine quality with premium sharpness'
     };
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🎉 PARTY / EVENT - Fun + Dynamic + Vibrant
+  // v9.1.2: User specs: contrast +15%, highlights "Preserve sparkle", skinFinish "Flash-ready"
   // ═══════════════════════════════════════════════════════════════════════════
   if (d.includes('party') || d.includes('event') || d.includes('fête') || d.includes('soirée')) {
     return {
-      microContrastMod: +8,       // Punchy
-      clarityMod: +5,             // Clear
-      skinFinish: 'radiant',      // Festive glow
-      glowFactor: 0.7,            // Party glow
+      microContrastMod: +15,      // 🔧 User spec: +15% contrast
+      clarityMod: +10,            // Enhanced clarity for flash
+      blackPointMod: -1,          // Slight lift to preserve shadow detail
+      skinFinish: 'flash-ready',  // 🔧 User spec: Flash-ready (anti-flash-burn)
+      glowFactor: 0.6,            // Controlled party glow
       vibranceMod: +18,           // Festive colors
       warmthShift: +200,          // Warm party ambiance
       saturationMod: +12,
-      lightingStyle: 'Mixed ambient with colorful accents',
-      lightingPatterns: ['party lights', 'mixed color', 'warm ambient', 'festive glow'],
-      zonePriority: 'balanced',
-      mood: 'festive joyful energetic celebratory',
-      qualityGoal: 'party-ready memorable'
+      lightingStyle: 'Mixed ambient with colorful accents and flash recovery',
+      lightingPatterns: ['party lights', 'mixed color', 'flash fill', 'sparkle preservation'],
+      zonePriority: 'highlights', // 🔧 User spec: Preserve sparkle in highlights
+      mood: 'festive joyful energetic celebratory flash-friendly',
+      qualityGoal: 'party-ready memorable with preserved highlight sparkle'
     };
   }
 
@@ -4660,6 +4675,7 @@ export function getDerivativeZonePriority(derivative: string): DerivativeZonePri
   return {
     microContrastMod: +5,
     clarityMod: +5,
+    blackPointMod: 0,             // Neutral default
     skinFinish: 'natural',
     glowFactor: 0.4,
     vibranceMod: +5,
@@ -4757,11 +4773,14 @@ function buildPuristBlend(
   const microContrast = Math.round(baseMicroContrast + dzp.microContrastMod);  // LinkedIn: +30%, Dating: 0%
 
   // Skin Finish directive based on derivative
+  // v9.1.2: Added hyper-real and flash-ready skin finish types
   const skinFinishDirective = {
     'matte': 'MATTE FINISH: Remove specular highlights, powdered look, no shine/sweat visible',
     'natural': 'NATURAL FINISH: Preserve authentic skin texture, minimal processing',
     'radiant': 'RADIANT FINISH: Enhance healthy glow, subtle luminosity in midtones',
-    'glowy': 'GLOWY FINISH: Subsurface scattering simulation, soft inner light effect'
+    'glowy': 'GLOWY FINISH: Subsurface scattering simulation, soft inner light effect',
+    'hyper-real': 'HYPER-REAL FINISH: Maximum texture visibility, every pore sharp, cinematic detail',
+    'flash-ready': 'FLASH-READY FINISH: Anti-flash-burn protection, balanced highlights, party-optimized'
   }[dzp.skinFinish] || 'NATURAL FINISH: Preserve authentic skin texture';
 
   // Zone priority directive
@@ -4804,11 +4823,12 @@ VOLUME SCULPTING:
 • NO global color tint applied
 • NO warm/cool shift
 • Pure light/dark mathematical operations`,
-    technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - v9.1.1 DERIVATIVE-AWARE):
+    technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - v9.1.2 DERIVATIVE-AWARE):
 
 🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
 • Micro-contrast: +${microContrast}% (base ${Math.round(baseMicroContrast)}% + derivative ${dzp.microContrastMod > 0 ? '+' : ''}${dzp.microContrastMod}%)
 • Clarity boost: +${dzp.clarityMod}%
+• Black point: ${dzp.blackPointMod > 0 ? `CRUSH +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT ${dzp.blackPointMod}%` : 'NEUTRAL (Zone I)'}
 • Skin finish: ${dzp.skinFinish.toUpperCase()}
 • Glow factor: ${dzp.glowFactor} (subsurface scattering intensity)
 
@@ -4817,16 +4837,17 @@ VOLUME SCULPTING:
 • Shadow density: DEEPEN +${shadowDeepen}%
 • High-pass filter sharpness: radius ${highPassRadius}px
 • Micro-contrast boost: +${microContrast}%
+• Black point adjustment: ${dzp.blackPointMod > 0 ? `CRUSH shadows by ${dzp.blackPointMod}% for cinematic depth` : dzp.blackPointMod < 0 ? `LIFT shadows by ${Math.abs(dzp.blackPointMod)}% for airy feel` : 'MAINTAIN neutral Zone I threshold'}
 
 📐 ZONE-BASED TARGETING:
 • Apply dodge/burn ONLY to luminosity channel
 • Preserve original color information 100%
-• Skin texture pores: ${dzp.skinFinish === 'matte' ? 'SHARP and DEFINED' : 'VISIBLE and NATURAL'}
-• ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'Allow subtle skin luminosity' : 'No smoothing, no frequency separation here'}
+• Skin texture pores: ${dzp.skinFinish === 'matte' ? 'SHARP and DEFINED' : dzp.skinFinish === 'hyper-real' ? 'ULTRA-SHARP, TEXTURED, EVERY PORE VISIBLE' : dzp.skinFinish === 'flash-ready' ? 'BALANCED, anti-flash-burn protection' : 'VISIBLE and NATURAL'}
+• ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'Allow subtle skin luminosity' : dzp.skinFinish === 'hyper-real' ? 'Maximum texture detail, no softening' : 'No smoothing, no frequency separation here'}
 
 🎯 QUALITY METRICS:
 • Histogram: Maximize dynamic range
-• Black point: Set to Zone I threshold
+• Black point: ${dzp.blackPointMod > 0 ? `Crushed +${dzp.blackPointMod}% for depth` : dzp.blackPointMod < 0 ? `Lifted ${dzp.blackPointMod}% for airiness` : 'Zone I threshold (neutral)'}
 • White point: Protect from clipping
 • Target: ${dzp.qualityGoal}`,
     negativePrompts: [
@@ -4876,7 +4897,9 @@ function buildSculptorBlend(
   const baseContrastCurve = 12 * strength;
   const contrastCurve = Math.round(baseContrastCurve + (dzp.microContrastMod / 3));   // Contrast influenced by micro-contrast
 
-  const blackCrush = Math.round(3 * strength);
+  // v9.1.2: Black point now derivative-aware
+  const baseBlackCrush = 3 * strength;
+  const blackCrush = Math.round(baseBlackCrush + dzp.blackPointMod);  // Cyberpunk: +5, Party: -1
 
   // Saturation modulation from derivative
   const saturationBoost = dzp.saturationMod;
@@ -4936,12 +4959,13 @@ CONTRAST ENHANCEMENT:
 • Midtone protection is ABSOLUTE
 • No grey skin, no sickly tones
 • Teal affects shadows ONLY, never skin`,
-    technicalDirectives: `V2 TECHNICAL (THE COLORIST - v9.1.1 DERIVATIVE-AWARE):
+    technicalDirectives: `V2 TECHNICAL (THE COLORIST - v9.1.2 DERIVATIVE-AWARE):
 
 🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
 • Warmth shift: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K (D65 reference)
 • Saturation boost: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%
 • Vibrance boost: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%
+• Black point: ${dzp.blackPointMod > 0 ? `CRUSH +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT ${dzp.blackPointMod}%` : 'NEUTRAL'}
 • Skin finish: ${dzp.skinFinish.toUpperCase()} (glow factor: ${dzp.glowFactor})
 
 🎨 SPLIT TONING OPERATIONS:
@@ -4952,7 +4976,7 @@ CONTRAST ENHANCEMENT:
 
 🎥 CINEMATIC STANDARDS:
 • Color grading: ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'Balanced'} Teal/Orange palette
-• Black point: Crushed +${blackCrush}% for cinema density
+• Black point: ${blackCrush > 3 ? `CRUSHED +${blackCrush}% for deep cinematic density` : blackCrush < 3 ? `LIFTED to +${blackCrush}% for airy feel` : `Crushed +${blackCrush}% for standard cinema density`}
 • White point: Clean, no vintage overlay
 • Skin: ${dzp.warmthShift >= 0 ? 'WARM' : 'NEUTRAL'} undertone preserved (never grey/green)
 ${intensity === 'intense' ? `
@@ -5074,12 +5098,13 @@ OPTICAL SIMULATION:
 • Natural dynamic range only
 • No local tonemapping artifacts
 • No "overcooked" look`,
-    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.1 DERIVATIVE-AWARE):
+    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.2 DERIVATIVE-AWARE):
 
 🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
 • Vibrance: +${vibrance}% (base ${Math.round(baseVibrance)}% + derivative ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%)
 • Micro-contrast: +${microContrast}% (base ${Math.round(baseMicroContrast)}% + derivative ${dzp.microContrastMod >= 0 ? '+' : ''}${dzp.microContrastMod}%)
 • Clarity/Dehaze: +${dehaze}% (base ${Math.round(baseDehaze)}% + derivative ${dzp.clarityMod >= 0 ? '+' : ''}${dzp.clarityMod}%)
+• Black point: ${dzp.blackPointMod > 0 ? `CRUSH +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT ${dzp.blackPointMod}%` : 'NEUTRAL'}
 • Warmth shift: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K
 
 🔬 OPTICAL OPERATIONS:
@@ -5087,13 +5112,14 @@ OPTICAL SIMULATION:
 • Micro-contrast: +${microContrast}%
 • Vibrance: +${vibrance}%, Saturation: +${saturationBoost}%
 • Sharpness: +${sharpness}% (optical simulation)
+• Black point: ${dzp.blackPointMod > 0 ? `Crushed +${dzp.blackPointMod}% for cinematic depth` : dzp.blackPointMod < 0 ? `Lifted ${Math.abs(dzp.blackPointMod)}% for airy feel` : 'True neutral restored'}
 
 🎯 CLARITY STANDARDS:
 • Chromatic aberration: REMOVED
 • Lens distortion: CORRECTED
 • Atmospheric haze: ELIMINATED
-• True black point: RESTORED
-• Skin texture: ${dzp.skinFinish === 'matte' ? 'SHARP pores visible' : dzp.skinFinish === 'radiant' ? 'SOFT glow allowed' : 'NATURAL texture'}
+• Black point: ${dzp.blackPointMod > 0 ? 'CRUSHED for cinematic depth' : dzp.blackPointMod < 0 ? 'LIFTED for airy transparency' : 'TRUE NEUTRAL (restored)'}
+• Skin texture: ${dzp.skinFinish === 'matte' ? 'SHARP pores visible' : dzp.skinFinish === 'radiant' ? 'SOFT glow allowed' : dzp.skinFinish === 'hyper-real' ? 'ULTRA-SHARP every pore' : dzp.skinFinish === 'flash-ready' ? 'BALANCED anti-burn' : 'NATURAL texture'}
 
 📐 COLOR SCIENCE:
 • White Balance: ${dzp.warmthShift >= 200 ? 'WARM' : dzp.warmthShift <= -100 ? 'COOL' : 'NEUTRAL'} (${5500 + dzp.warmthShift}K)
@@ -5141,12 +5167,17 @@ function buildCorrectorBlend(
 
   // Modulated values for Frequency Separation (NOW DERIVATIVE-AWARE)
   // Skin finish affects low-frequency smoothing: matte = more smooth, radiant = less smooth to preserve glow
+  // v9.1.2: Added hyper-real (minimal smoothing) and flash-ready (balanced)
   const baseLowFreqSmooth = 50 * strength;
   const lowFreqSmooth = dzp.skinFinish === 'matte'
     ? Math.round(baseLowFreqSmooth * 1.2)  // More smoothing for matte (professional)
     : dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy'
       ? Math.round(baseLowFreqSmooth * 0.8)  // Less smoothing to preserve natural glow
-      : Math.round(baseLowFreqSmooth);
+      : dzp.skinFinish === 'hyper-real'
+        ? Math.round(baseLowFreqSmooth * 0.5)  // Minimal smoothing for cyberpunk texture
+        : dzp.skinFinish === 'flash-ready'
+          ? Math.round(baseLowFreqSmooth * 0.9)  // Balanced for flash photography
+          : Math.round(baseLowFreqSmooth);
 
   const denoiseLuminance = Math.round(50 * strength);
   const grainPreserve = 100; // Always 100% - high-freq layer NEVER touched
@@ -5186,12 +5217,21 @@ function buildCorrectorBlend(
     corrections.push(`Low-frequency: smooth tone transitions ${lowFreqSmooth}%`);
   }
 
-  // Skin finish directive for frequency separation
+  // v9.1.2: Black point adjustment from derivative
+  const blackPointAdjustment = dzp.blackPointMod !== 0
+    ? dzp.blackPointMod > 0
+      ? `Black point: CRUSH +${dzp.blackPointMod}% for cinematic depth`
+      : `Black point: LIFT ${dzp.blackPointMod}% for airy transparency`
+    : 'Black point: NEUTRAL (technical accuracy)';
+
+  // Skin finish directive for frequency separation (v9.1.2: added hyper-real and flash-ready)
   const skinFinishFS = {
     'matte': 'MATTE FINISH: Aggressive low-freq smoothing, zero shine in final output',
     'natural': 'NATURAL FINISH: Balanced low-freq smoothing, authentic skin appearance',
     'radiant': 'RADIANT FINISH: Gentle low-freq smoothing, preserve healthy luminosity',
-    'glowy': 'GLOWY FINISH: Minimal low-freq smoothing, maximize natural skin glow'
+    'glowy': 'GLOWY FINISH: Minimal low-freq smoothing, maximize natural skin glow',
+    'hyper-real': 'HYPER-REAL FINISH: Minimal smoothing, maximum pore/texture visibility',
+    'flash-ready': 'FLASH-READY FINISH: Balanced smoothing with flash-burn protection'
   }[dzp.skinFinish] || 'NATURAL FINISH: Balanced approach';
 
   return {
@@ -5241,12 +5281,13 @@ ${corrections.map(c => `• ${c}`).join('\n')}
 • NO color grading, NO split toning
 • NO artistic interpretation
 • Pure technical correction with derivative-appropriate finish`,
-    technicalDirectives: `V4 TECHNICAL (THE RESTORER - v9.1.1 DERIVATIVE-AWARE):
+    technicalDirectives: `V4 TECHNICAL (THE RESTORER - v9.1.2 DERIVATIVE-AWARE):
 
 🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
 • White Balance target: ${targetWBKelvin}K (D65 ${dzp.warmthShift >= 0 ? '+' : ''}${Math.round(dzp.warmthShift * 0.3)}K)
 • Skin finish: ${dzp.skinFinish.toUpperCase()}
-• Low-freq smoothing: ${lowFreqSmooth}% (base 50% × ${dzp.skinFinish === 'matte' ? '1.2' : dzp.skinFinish === 'radiant' ? '0.8' : '1.0'})
+• Low-freq smoothing: ${lowFreqSmooth}% (base 50% × ${dzp.skinFinish === 'matte' ? '1.2' : dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? '0.8' : dzp.skinFinish === 'hyper-real' ? '0.5' : '1.0'})
+• ${blackPointAdjustment}
 • Glow factor: ${dzp.glowFactor} (affects final luminosity)
 
 🔬 FREQUENCY SEPARATION OPERATIONS:
@@ -5254,6 +5295,7 @@ ${corrections.map(c => `• ${c}`).join('\n')}
 • Low-Frequency layer: Smooth skin tone transitions (${lowFreqSmooth}%)
 • Separation radius: 4-8px (skin scale appropriate)
 • Blend mode: Linear Light for recombination
+• ${blackPointAdjustment}
 
 🎯 WHITE BALANCE CALIBRATION:
 • Target: ${targetWBKelvin}K (derivative-adjusted)
