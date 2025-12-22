@@ -4584,8 +4584,8 @@ Shadows: Rich Chocolate/Violet. Highlights: Amber Gold. Full warmth permitted.`
       coolBoost: 0,
       needsTintCorrection: false,
       directive: `THERMAL: SOFT_WARM (3800K) - SUBTLE WARMTH
-Gentle warmth permitted. Balanced split-toning.
-Shadows: Minimal teal. Highlights: Soft amber. Natural organic texture.`
+Gentle warmth permitted. Indoor tungsten feel.
+Allow warm tones in shadows and highlights.`
     };
   }
 
@@ -4710,8 +4710,8 @@ Balance white point to D65 (5500K). Then apply subtle warmth for life.`
       coolBoost: 0,
       needsTintCorrection: false,
       directive: `THERMAL: NEUTRAL (5500K) - BALANCED DAYLIGHT
-Inject subtle warmth for life. Classic Teal/Amber split.
-Shadows: Natural. Highlights: Clean. Organic texture.`
+Subtle warmth for skin life. Neutral color balance.
+Preserve natural shadow/highlight tones.`
     };
   }
 
@@ -4727,7 +4727,7 @@ Shadows: Natural. Highlights: Clean. Organic texture.`
     needsTintCorrection: false,
     directive: `THERMAL: NEUTRAL (5500K) - DEFAULT
 Balanced daylight. Subtle warmth for life.
-Classic Teal/Amber split. Organic texture preservation.`
+Preserve natural color balance.`
   };
 }
 
@@ -5137,7 +5137,7 @@ LUMINOSITY MASKING (5 zones):
 • Zone I (0-20%): Deep shadows - DEEPEN by +${shadowDeepen}% density
 • Zone II (20-40%): Shadow midtones - subtle lift
 • Zone III (40-60%): True midtones - LIFT by +${evLift} EV
-• Zone IV (60-80%): Highlight midtones - Warm Cream tonality
+• Zone IV (60-80%): Highlight midtones - LIFT for dimension
 • Zone V (80-100%): SPECULAR LOCK - PURE WHITE (255,255,255). Do NOT tint brightest light sources.
 
 ⚡ WHITE POINT PROTECTION (v9.1.4):
@@ -5158,9 +5158,9 @@ VOLUME SCULPTING:
 • Clothing hue/luminance is LOCKED regardless of sculpting.
 
 🌫️ ATMOSPHERIC PERSPECTIVE (v9.1.4):
-• Color grade intensity INCREASES with depth (background stronger)
-• Foreground subject remains CLOSER TO NEUTRAL
-• Creates natural depth separation without filter look
+• Contrast intensity INCREASES with depth (background has more contrast)
+• Foreground subject: Preserve natural luminosity
+• Creates depth separation via LUMINOSITY only
 
 ⚠️ CRITICAL: NO COLOR GRADING. This is LUMINOSITY ONLY.
 • NO global color tint applied

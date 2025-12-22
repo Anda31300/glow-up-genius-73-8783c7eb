@@ -924,6 +924,19 @@ function optimizeForNanoBanana(prompt: string): string {
 
   // Final cleanup
   optimized = optimized
+    // v9.2.2b: Clean empty parentheses left after version removal
+    .replace(/\(\s*-\s*\)/g, '')                    // ( - ) → empty
+    .replace(/\([^)]*\s+-\s*\)/g, (match) => {      // (TEXT - ) → (TEXT) or empty
+      const content = match.replace(/\s*-\s*\)$/, ')').replace(/^\(|\)$/g, '').trim();
+      return content ? `(${content})` : '';
+    })
+    .replace(/\(\s*\)/g, '')                        // () → empty
+    // v9.2.2b: Clean orphan colons after lock names
+    .replace(/LOCK\s*:\s*(?=[A-Z])/g, 'LOCK: ')     // Normalize LOCK: spacing
+    .replace(/:\s*:/g, ':')                          // :: → :
+    // v9.2.2b: Clean orphan dashes
+    .replace(/\s+-\s+(?=[A-Z])/g, ' ')              // " - " before capital → " "
+    // Original cleanup
     .replace(/\s{2,}/g, ' ')
     .replace(/\.\s*\./g, '.')
     .replace(/,\s*,/g, ',')
