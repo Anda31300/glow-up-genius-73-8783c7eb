@@ -1,15 +1,42 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.6.3
+                    GLOW UP GENIUS - FLUX COMPLET v9.6.4
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.6.3 (ASPECT RATIO FIX - User choice > Auto-detection)
+Version: v9.6.4 (DEBLUR FIX - prompt_strength applied to Replicate)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v9.6.4] DEBLUR FIX - prompt_strength applied to Replicate API
+============================================================
+
+PROBLÈME RÉSOLU:
+  - Le BLUR BOOST calculait `finalStrength` (ex: 0.62)
+  - MAIS cette valeur n'était JAMAIS envoyée à Replicate !
+  - L'input API n'avait pas de `prompt_strength`
+  - Résultat: Images floues restaient floues
+
+CORRECTION (aiClient.ts):
+  - ADD: `prompt_strength: finalStrength` dans l'input Replicate
+  - ADD: Logique strength avec fallback par mode (subtle=0.45, balanced=0.50, intense=0.55)
+  - ADD: Log "Strength: provided=X, default=Y, final=Z"
+
+FLUX CORRIGÉ:
+  BLUR BOOST: strength 0.50 → 0.62 (image floue)
+  ↓
+  aiClient: prompt_strength: 0.62 → Replicate API
+  ↓
+  Image défloutée ✅
+
+LOGS ATTENDUS:
+  [Variant 0] 🔬 BLUR BOOST ACTIVATED: sharpness="soft" → strength 0.50 → 0.62
+  [aiClient] 🔬 Strength: provided=0.62, default=0.50, final=0.62
+
+----------------------------------------------------------
 
 [v9.6.3] ASPECT RATIO FIX - User choice > Auto-detection (OUTPAINTING)
 ============================================================

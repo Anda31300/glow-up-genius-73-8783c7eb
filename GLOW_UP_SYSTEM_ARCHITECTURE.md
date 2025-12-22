@@ -1,9 +1,38 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.3 - ASPECT RATIO FIX (User choice > Auto-detection)
+**Version**: v9.6.4 - DEBLUR FIX (prompt_strength applied to Replicate)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.4 - DEBLUR FIX (prompt_strength applied)
+
+### Problème Résolu
+Le BLUR BOOST calculait `finalStrength` mais ne l'envoyait JAMAIS à Replicate.
+L'input API n'avait pas de `prompt_strength` → images floues restaient floues.
+
+### Solution: Injection prompt_strength
+
+```typescript
+// aiClient.ts - callNanoBananaImageGeneration & callNanoBananaProGeneration
+const defaultStrength = explicitMode === 'subtle' ? 0.45 : explicitMode === 'intense' ? 0.55 : 0.50;
+const finalStrength = options?.strength ?? defaultStrength;
+
+const input: any = {
+  prompt: cleanPrompt,
+  aspect_ratio: finalRatio,
+  output_format: "png",
+  prompt_strength: finalStrength  // 🔬 v9.6.4: BLUR BOOST strength applied
+};
+```
+
+### Logs Attendus
+```
+[Variant 0] 🔬 BLUR BOOST ACTIVATED: sharpness="soft" → strength 0.50 → 0.62
+[aiClient] 🔬 Strength: provided=0.62, default=0.50, final=0.62
+```
 
 ---
 
