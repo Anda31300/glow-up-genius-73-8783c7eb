@@ -1,13 +1,13 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.13 - ANIMAL BIOMETRIC LOCK (Faithful Identity Protection)
+**Version**: v9.0.13b - SMART RESTORATION LOCK (High-Fidelity Deblur)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🐾 v9.0.13 - ANIMAL BIOMETRIC LOCK (Faithful Identity Protection)
+## 🐾 v9.0.13b - ANIMAL BIOMETRIC LOCK + SMART RESTORATION (Faithful Identity Protection)
 
 ### Problème Résolu
 **Perte d'identité animale en Faithful mode**: Les photos floues d'animaux généraient un animal totalement différent (race, pose, couleur) car le BIOMETRIC_LOCK était humain-spécifique (os du visage).
@@ -34,35 +34,38 @@ const ANIMAL_BIOMETRIC_LOCK = `
 const BIOMETRIC_LOCK = isAnimalCategoryBio ? ANIMAL_BIOMETRIC_LOCK : HUMAN_BIOMETRIC_LOCK;
 ```
 
-### BLUR_PROTECTION (Anti-Hallucination Images Floues)
+### SMART_RESTORATION_LOCK (Restauration Intelligente - v9.0.13b)
 
 ```typescript
 // buildFaithfulPrompt (L1392-1406)
-let BLUR_PROTECTION = '';
+let SMART_RESTORATION_LOCK = '';
 if (isAnimalCategoryBio) {
-  BLUR_PROTECTION = `
-📷 BLUR_PROTECTION (v9.0.13 - ANTI-HALLUCINATION):
-• If source has motion blur: CONSERVATIVE sharpening only.
-• Do NOT invent eyes/nose where blur hides them.
-• RESPECT the blur: If features are hidden, they stay hidden.
-• Maximum allowed sharpening: +15% localized high-pass filter.
+  SMART_RESTORATION_LOCK = `
+🔬 SMART_RESTORATION_LOCK (v9.0.13b - HIGH-FIDELITY DEBLUR):
+• DEBLUR STRATEGY: High-Fidelity Restoration. Sharpen AGGRESSIVELY.
+• CONSTRAINT: Every reconstructed feature must ALIGN PERFECTLY with original blurred pixels.
+• Do NOT move features. Do NOT change gaze direction.
+• REVEAL the true underlying subject - do NOT generate a new one.
+• GOAL: Sharp version of THIS animal, not a sharp version of A SIMILAR animal.
 `;
 }
 ```
 
+**⚠️ CORRECTION v9.0.13b:** On veut RESTAURER, pas "respecter le flou". Reconstruction agressive mais alignée sur les pixels originaux.
+
 ### Fichiers Modifiés
 | Fichier | Modification |
 |---------|--------------|
-| `promptGenerator.ts` | +ANIMAL_BIOMETRIC_LOCK (L1344-1354) |
+| `promptGenerator.ts` | +ANIMAL_BIOMETRIC_LOCK (L1344-1354) avec EXPRESSION LOCK |
 | `promptGenerator.ts` | +HUMAN_BIOMETRIC_LOCK (L1356-1363) |
-| `promptGenerator.ts` | +BLUR_PROTECTION (L1392-1406) |
-| `promptGenerator.ts` | sections[] updated avec BLUR_PROTECTION (L1638) |
-| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | +RÈGLE 7: Animal Biometric Lock |
+| `promptGenerator.ts` | +SMART_RESTORATION_LOCK (L1392-1406) - High-Fidelity Deblur |
+| `promptGenerator.ts` | sections[] updated avec SMART_RESTORATION_LOCK (L1638) |
+| `PROMPT_UNIVERSAL_INSTRUCTIONS.md` | +RÈGLE 7: Animal Biometric Lock + Smart Restoration |
 
 ### Logs Attendus
 ```
-[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v9.0.13: ACTIVATED for Pets
-[FaithfulEngine] 📷 BLUR_PROTECTION v9.0.13: ACTIVATED for animal category
+[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v9.0.13b: ACTIVATED for Pets
+[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.0.13b: ACTIVATED for animal category
 ```
 
 ---

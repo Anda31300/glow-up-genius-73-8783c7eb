@@ -1597,16 +1597,19 @@ const BIOMETRIC_LOCK = isAnimalCategoryBio
 • If unclear features (blur), PRESERVE AMBIGUITY. Do NOT invent details.
 ```
 
-### BLUR_PROTECTION (Anti-Hallucination Images Floues)
+### SMART_RESTORATION_LOCK (Restauration Intelligente - PAS Conservation du Flou)
 
 ```
-📷 BLUR_PROTECTION (v9.0.13 - ANTI-HALLUCINATION):
-• If source has motion blur or is out of focus: CONSERVATIVE sharpening only.
-• Do NOT invent eyes, nose, or features where blur hides them.
-• Do NOT guess breed details from unclear shapes.
-• RESPECT the blur: If features are hidden, they stay hidden.
-• GOAL: Cleaner version of BLURRY photo, NOT imagined sharp version.
+🔬 SMART_RESTORATION_LOCK (v9.0.13b - HIGH-FIDELITY DEBLUR):
+• DEBLUR STRATEGY: High-Fidelity Restoration. Sharpen and recover details AGGRESSIVELY.
+• CONSTRAINT: Every reconstructed feature must ALIGN PERFECTLY with original blurred pixels.
+• Do NOT move features. Do NOT change gaze direction. Do NOT shift eye position.
+• REVEAL the true underlying subject - do NOT generate a new one.
+• Reconstructed snout, ears, eyes must occupy the SAME pixel locations as source.
+• GOAL: Sharp version of THIS animal, not a sharp version of A SIMILAR animal.
 ```
+
+**⚠️ IMPORTANT:** On veut RESTAURER l'image, pas "respecter le flou". L'IA doit reconstruire agressivement MAIS en alignant parfaitement avec les pixels originaux.
 
 ### 📋 CHECKLIST ANIMAL AVANT COMMIT
 
@@ -1614,11 +1617,12 @@ const BIOMETRIC_LOCK = isAnimalCategoryBio
 □ isAnimalCategoryBio détecte correctement 'pet' et 'animal' ?
 □ ANIMAL_BIOMETRIC_LOCK activé si isAnimalCategoryBio = true ?
 □ HUMAN_BIOMETRIC_LOCK activé si isAnimalCategoryBio = false ?
-□ BLUR_PROTECTION inclus dans sections[] pour animaux ?
+□ SMART_RESTORATION_LOCK inclus dans sections[] pour animaux ?
 □ Logs "[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK" présents ?
+□ Logs "[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK" présents ?
 ```
 
 ---
 
-**🔒 VERSION:** v9.0.13 - ANIMAL BIOMETRIC LOCK (Faithful Identity Protection)
+**🔒 VERSION:** v9.0.13b - SMART RESTORATION LOCK (High-Fidelity Deblur)
 **📅 Dernière mise à jour:** 2025-12-22

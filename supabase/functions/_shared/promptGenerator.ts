@@ -1343,14 +1343,14 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 
   // 🐾 ANIMAL BIOMETRIC LOCK - Morphology + Breed Identity
   const ANIMAL_BIOMETRIC_LOCK = `
-🐾 ANIMAL_BIOMETRIC_LOCK (SACRED - v9.0.13):
+🐾 ANIMAL_BIOMETRIC_LOCK (SACRED - v9.0.13b):
 • STRICT MORPHOLOGY LOCK: Preserve EXACT snout length, ear shape/position, and eye placement.
 • BREED IDENTITY: Do NOT change breed. A tabby stays a tabby. A golden retriever stays golden.
 • FUR PATTERN LOCK: Markings are ID. Stripes, spots, patches = PIXEL-PERFECT preservation.
 • EYE COLOR: Lock original iris color. No brightening, no color shift.
+• EXPRESSION LOCK: Expression must remain IDENTICAL. Same gaze direction, same mouth position.
 • POSE FREEZE: Keep original body position, head tilt, and limb arrangement EXACTLY.
-• FORBIDDEN: Breed mixing, pattern alteration, snout reshaping, ear repositioning.
-• If unclear features (blur), PRESERVE AMBIGUITY. Do NOT invent details.
+• FORBIDDEN: Breed mixing, pattern alteration, snout reshaping, ear repositioning, expression change.
 `.trim();
 
   // 🦴 HUMAN BIOMETRIC LOCK - Osteological Structure + Iris Pigment
@@ -1384,25 +1384,25 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 `.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 2a. BLUR_PROTECTION - v9.0.13 ANTI-HALLUCINATION FOR BLURRY IMAGES
+  // 2a. SMART_RESTORATION_LOCK - v9.0.13b HIGH-FIDELITY DEBLUR
   // ═══════════════════════════════════════════════════════════════════════════
-  // CRITICAL: If source image is blurry (motion blur, out of focus), do NOT
-  // invent details that don't exist. Preserve the ambiguity.
+  // CRITICAL FIX: User wants RESTORATION, not "blur preservation"
+  // Goal: Sharpen aggressively BUT align with original pixels (don't invent new animal)
   // ═══════════════════════════════════════════════════════════════════════════
-  let BLUR_PROTECTION = '';
+  let SMART_RESTORATION_LOCK = '';
   if (isAnimalCategoryBio) {
-    // Animals are particularly vulnerable to hallucination when blurry
-    BLUR_PROTECTION = `
-📷 BLUR_PROTECTION (v9.0.13 - ANTI-HALLUCINATION):
-• If source image has motion blur or is out of focus: CONSERVATIVE sharpening only.
-• Do NOT invent eyes, nose, or facial features where blur hides them.
-• Do NOT guess breed details from unclear shapes.
-• Do NOT add fur patterns that are not clearly visible in source.
-• RESPECT the blur: If features are hidden, they stay hidden.
-• GOAL: Cleaner version of BLURRY photo, NOT imagined sharp version.
-• Maximum allowed sharpening: +15% localized high-pass filter.
+    // Animals need aggressive restoration while preserving identity
+    SMART_RESTORATION_LOCK = `
+🔬 SMART_RESTORATION_LOCK (v9.0.13b - HIGH-FIDELITY DEBLUR):
+• DEBLUR STRATEGY: High-Fidelity Restoration. Sharpen and recover details AGGRESSIVELY.
+• CONSTRAINT: Every reconstructed feature must ALIGN PERFECTLY with original blurred pixels.
+• Do NOT move features. Do NOT change gaze direction. Do NOT shift eye position.
+• REVEAL the true underlying subject - do NOT generate a new one.
+• Reconstructed snout, ears, eyes must occupy the SAME pixel locations as source.
+• If source shows left ear at position X, restored ear must be at position X.
+• GOAL: Sharp version of THIS animal, not a sharp version of A SIMILAR animal.
 `.trim();
-    console.log(`[FaithfulEngine] 📷 BLUR_PROTECTION v9.0.13: ACTIVATED for animal category`);
+    console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.0.13b: ACTIVATED for animal category`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1625,25 +1625,25 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7. FINAL ASSEMBLY - v9.0.13 GEMINI PRIORITY (12 ÉTAGES)
+  // 7. FINAL ASSEMBLY - v9.0.13b GEMINI PRIORITY (12 ÉTAGES)
   // ═══════════════════════════════════════════════════════════════════════════
   // ORDRE CRITIQUE: INTENTION → MOTEUR → SÉCURITÉ
   // Gemini doit être EN TÊTE pour ne pas être "noyé" par les couches de sécurité
-  // v9.0.13: Added BLUR_PROTECTION for animal anti-hallucination
+  // v9.0.13b: SMART_RESTORATION_LOCK for animal high-fidelity deblur (not blur preservation)
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
-    GEMINI_RECIPE,      // 1. L'INTENTION (Gemini recipe-specific)
-    CONTEXT,            // 2. L'ANALYSE (Gemini global context)
-    BIOMETRIC_LOCK,     // 3. SÉCURITÉ - Verrou biométrique (v9.0.13: species-aware human/animal)
-    BLUR_PROTECTION,    // 4. SÉCURITÉ - Protection flou v9.0.13 (animals only - anti-hallucination)
-    CLOTHING_LOCK,      // 5. SÉCURITÉ - Verrou vêtements
-    POSE_LOCK,          // 6. SÉCURITÉ - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
-    SCENE_LOCK,         // 7. SÉCURITÉ - Verrou scène v8.0.19 (anti-background hallucination)
-    SKIN_PROTECTION,    // 8. SÉCURITÉ - Protection peau
-    LIGHTING_DIRECTIVE, // 9. MOTEUR - Directive éclairage
-    ZONE_SYSTEM,        // 10. MOTEUR - Système de zones
-    MOIRE_GUARD,        // 11. SÉCURITÉ - Anti-moiré (Fashion)
-    AVOID_SECTION       // 12. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
+    GEMINI_RECIPE,            // 1. L'INTENTION (Gemini recipe-specific)
+    CONTEXT,                  // 2. L'ANALYSE (Gemini global context)
+    BIOMETRIC_LOCK,           // 3. SÉCURITÉ - Verrou biométrique (v9.0.13b: species-aware human/animal)
+    SMART_RESTORATION_LOCK,   // 4. SÉCURITÉ - Restauration intelligente v9.0.13b (animals - high-fidelity deblur)
+    CLOTHING_LOCK,            // 5. SÉCURITÉ - Verrou vêtements
+    POSE_LOCK,                // 6. SÉCURITÉ - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
+    SCENE_LOCK,               // 7. SÉCURITÉ - Verrou scène v8.0.19 (anti-background hallucination)
+    SKIN_PROTECTION,          // 8. SÉCURITÉ - Protection peau
+    LIGHTING_DIRECTIVE,       // 9. MOTEUR - Directive éclairage
+    ZONE_SYSTEM,              // 10. MOTEUR - Système de zones
+    MOIRE_GUARD,              // 11. SÉCURITÉ - Anti-moiré (Fashion)
+    AVOID_SECTION             // 12. ANTI-HALLUCINATION v8.0.12 - negativePrompts (orb, halo, glow...)
   ].filter(s => s.length > 0);
 
   const fullPrompt = sections.join('\n\n');
