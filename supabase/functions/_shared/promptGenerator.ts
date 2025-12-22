@@ -1330,7 +1330,7 @@ export interface FaithfulEngineParams {
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext } = params;
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.1.1 (DERIVATIVE-AWARE + INVERTED PYRAMID) for Variant ${variantIndex} (${intensity})`);
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.1.3 (SECURITY-FIRST + DEPTH MASKING) for Variant ${variantIndex} (${intensity})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 1. BIOMETRIC_LOCK - v9.0.13 SPECIES-AWARE (Human vs Animal)
@@ -1424,7 +1424,6 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 • NO movement authorized - subject stance is SACRED.
 • NO posture correction, NO angle adjustment, NO repositioning.
 • Limbs, torso, head orientation: FROZEN as photographed.
-• This applies to ALL intensities (Subtle, Balanced, Intense) in Faithful mode.
 `.trim();
     console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12b: ACTIVATED for ${category}`);
   } else {
@@ -1625,48 +1624,47 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7. FINAL ASSEMBLY - v9.1.1 INVERTED PYRAMID (ACTION-FIRST → SECURITY-LAST)
+  // 7. FINAL ASSEMBLY - v9.1.3 OPTIMAL ORDER (CONTEXT → LOCKS → PHYSICS → BLEND)
   // ═══════════════════════════════════════════════════════════════════════════
-  // NOUVEL ORDRE: CONTEXTE → PHILOSOPHIE → PHYSIQUE → SÉCURITÉ
+  // ORDRE OPTIMAL v9.1.3: CONTEXT → LOCKS → PHYSICS → BLEND
   //
-  // POURQUOI: Si les LOCKS sont en premier, l'IA devient "paralysée" et n'ose
-  // pas appliquer les nouvelles directives dérivées. En mettant l'ACTION en
-  // premier, l'IA exécute les techniques AVANT de lire les restrictions.
+  // LOGIQUE "Vision → Sécurité → Action":
+  // 1. CONTEXT: L'IA VOIT l'image d'abord (Gemini nettoyé)
+  // 2. LOCKS: Elle COMPREND les limites (vêtements, os, pose = SACRÉ)
+  // 3. PHYSICS: Elle COMPREND la physique (Depth Masking, No Relighting)
+  // 4. BLEND: Elle APPLIQUE le style à la fin (Zone System avec isolation)
   //
-  // v9.1.1: Derivative-aware blends now work because AI processes them FIRST
+  // POURQUOI: L'IA doit d'abord comprendre CE QU'ELLE VOIT avant de savoir
+  // ce qu'elle peut/ne peut pas modifier, puis appliquer les techniques.
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 1: CONTEXTE (L'IA comprend d'abord ce qu'elle analyse)
+    // ÉTAGE 1: CONTEXT (L'IA VOIT l'image d'abord)
     // ─────────────────────────────────────────────────────────────────────────
-    CONTEXT,                  // 1. L'ANALYSE (Gemini global context - la base)
-    GEMINI_RECIPE,            // 2. L'INTENTION (Gemini recipe-specific instruction)
+    CONTEXT,                  // 1. CONTEXT - L'ANALYSE (Gemini nettoyé v9.1.3)
+    GEMINI_RECIPE,            // 2. CONTEXT - L'INTENTION (recipe-specific instruction)
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 2: PHILOSOPHIE & TECHNIQUE (Les Blends V1-V4 avec directives dérivées)
+    // ÉTAGE 2: LOCKS (L'IA COMPREND les limites - ce qui est SACRÉ)
     // ─────────────────────────────────────────────────────────────────────────
-    ZONE_SYSTEM,              // 3. MOTEUR - Système de zones (DERIVATIVE-AWARE v9.1.1)
+    BIOMETRIC_LOCK,           // 3. LOCK - Verrou biométrique (v9.0.13b: human/animal)
+    CLOTHING_LOCK,            // 4. LOCK - Verrou vêtements (ANTI-FILTER: no blue tint on black)
+    POSE_LOCK,                // 5. LOCK - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
+    SCENE_LOCK,               // 6. LOCK - Verrou scène v8.0.19 (anti-bg hallucination)
+    SMART_RESTORATION_LOCK,   // 7. LOCK - Restauration intelligente (animals only)
+    SKIN_PROTECTION,          // 8. LOCK - Protection peau (CIE Lab ethnic preservation)
+    MOIRE_GUARD,              // 9. LOCK - Anti-moiré (Fashion categories)
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 3: PHYSIQUE OPTIQUE (Relighting, Bounce - exécuté AVANT les locks)
+    // ÉTAGE 3: PHYSICS (L'IA COMPREND la physique - Depth Masking, Relighting)
     // ─────────────────────────────────────────────────────────────────────────
-    LIGHTING_DIRECTIVE,       // 4. MOTEUR - Directive éclairage (Semantic Relighting si Intense)
+    LIGHTING_DIRECTIVE,       // 10. PHYSICS - Depth Masking + No Relighting
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 4: ANTI-HALLUCINATION (Ce qu'il faut éviter)
+    // ÉTAGE 4: BLEND (L'IA APPLIQUE le style - après avoir tout compris)
     // ─────────────────────────────────────────────────────────────────────────
-    AVOID_SECTION,            // 5. ANTI-HALLUCINATION - negativePrompts (glow, halo, etc.)
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 5: SÉCURITÉ (Les LOCKS à la FIN - restrictions après les actions)
-    // ─────────────────────────────────────────────────────────────────────────
-    BIOMETRIC_LOCK,           // 6. SÉCURITÉ - Verrou biométrique (v9.0.13b: human/animal)
-    SMART_RESTORATION_LOCK,   // 7. SÉCURITÉ - Restauration intelligente (animals)
-    CLOTHING_LOCK,            // 8. SÉCURITÉ - Verrou vêtements
-    POSE_LOCK,                // 9. SÉCURITÉ - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
-    SCENE_LOCK,               // 10. SÉCURITÉ - Verrou scène v8.0.19 (anti-bg hallucination)
-    SKIN_PROTECTION,          // 11. SÉCURITÉ - Protection peau (CIE Lab ethnic preservation)
-    MOIRE_GUARD               // 12. SÉCURITÉ - Anti-moiré (Fashion categories)
+    ZONE_SYSTEM,              // 11. BLEND - Système de zones avec Subject Isolation
+    AVOID_SECTION             // 12. BLEND - ANTI-HALLUCINATION (negativePrompts)
   ].filter(s => s.length > 0);
 
   const fullPrompt = sections.join('\n\n');
@@ -1683,7 +1681,7 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.1.1 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | INVERTED PYRAMID`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.1.3 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | SECURITY-FIRST PYRAMID`);
 
   return fullPrompt;
 }
@@ -4819,6 +4817,12 @@ VOLUME SCULPTING:
 • Nose bridge: Dodge center, burn sides for 3D effect
 • Jawline: Burn shadow line for definition
 
+🎭 SUBJECT ISOLATION (ANTI-FILTER v9.1.3):
+• Warmth/luminosity changes apply to ATMOSPHERE only.
+• Subject clothes MUST retain original cool/neutral tones if black/white.
+• No orange cast on white shirts. No warm tint on black suits.
+• Clothing hue/luminance is LOCKED regardless of sculpting.
+
 ⚠️ CRITICAL: NO COLOR GRADING. This is LUMINOSITY ONLY.
 • NO global color tint applied
 • NO warm/cool shift
@@ -4844,6 +4848,11 @@ VOLUME SCULPTING:
 • Preserve original color information 100%
 • Skin texture pores: ${dzp.skinFinish === 'matte' ? 'SHARP and DEFINED' : dzp.skinFinish === 'hyper-real' ? 'ULTRA-SHARP, TEXTURED, EVERY PORE VISIBLE' : dzp.skinFinish === 'flash-ready' ? 'BALANCED, anti-flash-burn protection' : 'VISIBLE and NATURAL'}
 • ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'Allow subtle skin luminosity' : dzp.skinFinish === 'hyper-real' ? 'Maximum texture detail, no softening' : 'No smoothing, no frequency separation here'}
+
+🎭 SUBJECT ISOLATION (v9.1.3):
+• Luminosity adjustments: ATMOSPHERE only, NOT clothing
+• Black/white/neutral clothes: PRESERVE original values
+• No warm cast leaking onto subject garments
 
 🎯 QUALITY METRICS:
 • Histogram: Maximize dynamic range
@@ -4936,10 +4945,17 @@ function buildSculptorBlend(
 • Target mood: ${dzp.mood}
 • Quality goal: ${dzp.qualityGoal}
 
+🎭 DEPTH MASKING (ANTI-FILTER v9.1.3):
+• Apply Teal color grading to BACKGROUND SHADOWS only.
+• Keep FOREGROUND SUBJECT (Suit/Clothing) strictly NEUTRAL BLACK.
+• Isolate subject from the color grade. Do NOT tint the outfit.
+• Subject clothing MUST retain original hue/luminance values.
+
 COLOR CHANNEL SEPARATION:
-• SHADOWS: Teal/Cyan shift (-${shadowTeal} tint on shadow luminosity)
+• SHADOWS: Teal/Cyan shift (-${shadowTeal} tint on BACKGROUND shadow luminosity ONLY)
   → Creates depth and cinematic mood
-  → Applies to Zone I-II (0-40% luminosity)
+  → Applies to Zone I-II (0-40% luminosity) in BACKGROUND ONLY
+  → FOREGROUND SUBJECT EXCLUDED from teal tint
 
 • HIGHLIGHTS: Warm Amber shift (+${highlightAmber} tint on highlight luminosity)
   → Creates warmth and life (adjusted for ${derivative || 'default'} context)
@@ -4968,11 +4984,17 @@ CONTRAST ENHANCEMENT:
 • Black point: ${dzp.blackPointMod > 0 ? `CRUSH +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT ${dzp.blackPointMod}%` : 'NEUTRAL'}
 • Skin finish: ${dzp.skinFinish.toUpperCase()} (glow factor: ${dzp.glowFactor})
 
+🎭 DEPTH MASKING (ANTI-FILTER v9.1.3):
+• BACKGROUND SHADOWS: Apply Teal tint
+• FOREGROUND SUBJECT: Keep NEUTRAL - NO tint on clothing/suit
+• Black suits/outfits MUST remain TRUE BLACK, not blue-tinted
+
 🎨 SPLIT TONING OPERATIONS:
-• Shadow tint: Teal/Cyan -${shadowTeal} (Hue 180-200°)
+• Shadow tint: Teal/Cyan -${shadowTeal} (Hue 180-200°) - BACKGROUND ONLY
 • Highlight tint: Warm Amber +${highlightAmber} (Hue 30-45°)
 • Midtone protection: ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'SUBTLE GLOW ALLOWED' : 'ABSOLUTE NEUTRAL'}
 • S-curve contrast: +${contrastCurve}%
+• SUBJECT ISOLATION: Clothing excluded from color grade
 
 🎥 CINEMATIC STANDARDS:
 • Color grading: ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'Balanced'} Teal/Orange palette

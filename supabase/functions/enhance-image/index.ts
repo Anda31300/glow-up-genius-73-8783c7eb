@@ -364,6 +364,44 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // v9.1.3: GEMINI SANITIZATION FOR FAITHFUL MODE
+            // Gemini sometimes injects creative verbs ("Transform", "Change")
+            // which breaks the FAITHFUL promise of preservation-only
+            // =========================================================
+            if (renderMode === 'faithful') {
+              const beforeSanitize = recipeCoherentPrompt;
+
+              // Désactive les verbes de transformation (ils excitent l'IA)
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /\b(Transform|Change|Alter|Modify|Replace|Modernize|Upgrade|Revamp|Reimagine|Redesign)\b/gi,
+                "Analyze"
+              );
+
+              // Supprime les hallucinations d'objets/vêtements non demandés
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /\b(suit|tuxedo|gown|dress|outfit|pose|stance|wardrobe|attire)\b/gi,
+                ""
+              );
+
+              // Supprime les phrases cassées (artefacts de hallucination)
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /pose\s*\.\s*to\s*power\s*pose/gi,
+                ""
+              );
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /\s+\.\s*/g,
+                ". "
+              );
+
+              // Nettoie les espaces multiples
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(/\s{2,}/g, ' ').trim();
+
+              if (beforeSanitize !== recipeCoherentPrompt) {
+                console.log(`[Variant ${i}] 🧼 v9.1.3: FAITHFUL SANITIZER - Removed creative verbs/hallucinations from Gemini`);
+              }
+            }
+
+            // =========================================================
             // BUILD PROMPT (Faithful or Creative)
             // =========================================================
             let variantPrompt = "";
