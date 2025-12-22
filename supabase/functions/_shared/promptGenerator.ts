@@ -1409,24 +1409,23 @@ Color adjustments apply to SKIN and BACKGROUND only, never to clothing.
 `.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 2a. SMART_RESTORATION_LOCK - v9.0.13b HIGH-FIDELITY DEBLUR
+  // 2a. SMART_RESTORATION_LOCK - v9.6 HIGH-FIDELITY DEBLUR (ALL SUBJECTS)
   // ═══════════════════════════════════════════════════════════════════════════
   // CRITICAL FIX: User wants RESTORATION, not "blur preservation"
-  // Goal: Sharpen aggressively BUT align with original pixels (don't invent new animal)
+  // Goal: Sharpen aggressively BUT align with original pixels (don't invent new subject)
+  // v9.6: Now applies to ALL living subjects (humans + animals), not just animals
   // ═══════════════════════════════════════════════════════════════════════════
-  // v9.2.3: HARDCODED
-  let SMART_RESTORATION_LOCK = '';
-  if (isAnimalCategoryBio) {
-    SMART_RESTORATION_LOCK = `
-SMART_RESTORATION_LOCK (HIGH-FIDELITY):
-DEBLUR STRATEGY: Sharpen and recover details AGGRESSIVELY.
-CONSTRAINT: Every reconstructed feature must ALIGN with original pixels.
-Do NOT move features. Do NOT change gaze direction.
-REVEAL the true underlying subject - do NOT generate a new one.
-GOAL: Sharp version of THIS animal, not a similar animal.
+  const SMART_RESTORATION_LOCK = `
+🔬 SMART_RESTORATION_LOCK (v9.6 - HIGH-FIDELITY DEBLUR):
+• DEBLUR STRATEGY: High-Fidelity Restoration. Sharpen AGGRESSIVELY.
+• Remove blur, Remove noise, Restore details - these are AUTHORIZED technical operations.
+• CONSTRAINT: Every reconstructed feature must ALIGN PERFECTLY with original blurred pixels.
+• Do NOT move features. Do NOT change gaze direction.
+• REVEAL the true underlying subject - do NOT generate a new one.
+• GOAL: Sharp version of THIS subject, not a sharp version of A SIMILAR subject.
+• TECHNICAL OPERATIONS ALLOWED: Remove blur, Remove noise, Remove chromatic aberration, Restore iris details, Reduce artifacts, Correct distortion, Eliminate haze.
 `.trim();
-    console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.0.13b: ACTIVATED for animal category`);
-  }
+  console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.6: ACTIVATED for ${category}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2b. POSE_LOCK - v9.0.12b - FAITHFUL MODE = 100% STATIC
@@ -1703,9 +1702,20 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 0: ULTIMATE SECURITY (FIRST - Background FROZEN)
+    // 🎯 ÉTAGE -1: MAGIC ERASER OVERRIDE (FIRST - Before ALL locks)
+    // v9.6: Surgical removal MUST be seen FIRST so AI knows locks have exceptions
     // ─────────────────────────────────────────────────────────────────────────
-    SCENE_GEOMETRY_LOCK,      // 0. LOCK - v9.1.5 FREEZE all background pixels FIRST
+    MAGIC_ERASER_DIRECTIVE,   // -1. PRO TOOLS - OVERRIDE: Surgical removal (exception to locks)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 0: ULTIMATE SECURITY (Background FROZEN - except for removal areas)
+    // ─────────────────────────────────────────────────────────────────────────
+    SCENE_GEOMETRY_LOCK,      // 0. LOCK - v9.1.5 FREEZE all background pixels
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 0b: OUTPAINTING (Aspect Ratio Extension)
+    // ─────────────────────────────────────────────────────────────────────────
+    ASPECT_RATIO_DIRECTIVE,   // 0b. PRO TOOLS - Outpainting to target ratio
 
     // ─────────────────────────────────────────────────────────────────────────
     // ÉTAGE 1: CONTEXT (L'IA VOIT l'image d'abord)
@@ -1723,12 +1733,6 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
     SMART_RESTORATION_LOCK,   // 7. LOCK - Restauration intelligente (animals only)
     SKIN_PROTECTION,          // 8. LOCK - Protection peau (CIE Lab ethnic preservation)
     MOIRE_GUARD,              // 9. LOCK - Anti-moiré (Fashion categories)
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 2b: PRO TOOLS v9.6 (Outpainting + Magic Eraser)
-    // ─────────────────────────────────────────────────────────────────────────
-    ASPECT_RATIO_DIRECTIVE,   // 10. PRO TOOLS - Outpainting to target ratio
-    MAGIC_ERASER_DIRECTIVE,   // 11. PRO TOOLS - Surgical object/person removal
 
     // ─────────────────────────────────────────────────────────────────────────
     // ÉTAGE 3: PHYSICS (L'IA COMPREND la physique - Depth Masking, Relighting)

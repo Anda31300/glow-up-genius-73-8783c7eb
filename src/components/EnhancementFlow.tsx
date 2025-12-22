@@ -63,6 +63,9 @@ interface EnhancementFlowProps {
   analysisData?: { detected_skin_tone?: string; lighting_conditions?: string }; // 🎨 CRITICAL FIX: Skin tone data
   onComplete: (finalData: any) => void;
   autoStart?: boolean;
+  // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
+  removalPoints?: Array<{ x: number; y: number; id: string }>;
+  targetAspectRatio?: 'original' | '1:1' | '4:5' | '9:16' | '16:9';
 }
 
 export const EnhancementFlow = ({
@@ -85,7 +88,10 @@ export const EnhancementFlow = ({
   initialExplanation,
   analysisData, // 🎨 CRITICAL FIX: Skin tone data from analyze-image
   onComplete,
-  autoStart = false
+  autoStart = false,
+  // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
+  removalPoints = [],
+  targetAspectRatio = 'original'
 }: EnhancementFlowProps) => {
   // 🔍 DIAGNOSTIC: Log all received props immediately
   console.log('[EnhancementFlow] 🔍 PROPS RECEIVED:', {
@@ -784,7 +790,10 @@ export const EnhancementFlow = ({
               // 🎨 CRITICAL FIX: Pass skin tone data for protection
               analysisData: analysisData || null,
               // 🍌 Banana Model: 'banana' (Replicate) or 'banana-pro' (Google AI Studio)
-              bananaModel: bananaModel || 'banana'
+              bananaModel: bananaModel || 'banana',
+              // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
+              removalPoints: removalPoints || [],
+              targetAspectRatio: targetAspectRatio || 'original'
             })
         }
       );

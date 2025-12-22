@@ -897,15 +897,6 @@ const Upload = () => {
             
             {/* Scoring Mode Toggle */}
             <div className="mt-6">
-              {/* UI LOCKING: If Magic Eraser is active, Creative mode is LOCKED */}
-              {removalPoints.length > 0 && (
-                <div className="mb-2 p-2 bg-destructive/10 border border-destructive/30 rounded-lg">
-                  <p className="text-xs text-destructive font-medium flex items-center gap-1">
-                    <span className="text-sm">🔒</span>
-                    Creative mode is unavailable with the "Remove anything/anyone" option
-                  </p>
-                </div>
-              )}
               <ScoringModeToggle
                 mode={removalPoints.length > 0 ? 'faithful' : renderMode}
                 onToggle={(mode) => {
@@ -931,6 +922,7 @@ const Upload = () => {
                     }
                   }
                 }}
+                isCreativeLocked={removalPoints.length > 0}
               />
 
               {/* 🍌 Banana Model Selector */}

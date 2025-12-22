@@ -234,6 +234,9 @@ export default function Enhance() {
               analysisData={historyData.analysisData || location.state?.analysisData} // 🎨 CRITICAL FIX: Skin tone data
               onComplete={handleComplete}
               autoStart={true}
+              // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
+              removalPoints={historyData.removalPoints || location.state?.removalPoints || []}
+              targetAspectRatio={historyData.targetAspectRatio || location.state?.targetAspectRatio || 'original'}
             />
           </Suspense>
         </EnhancementErrorBoundary>

@@ -143,12 +143,17 @@ serve(async (req) => {
     const historyId = body.historyId;
     const precomputedStrategies = body.precomputedStrategies;
     const analysisData = body.analysisData;
+    // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
+    const removalPoints = body.removalPoints || [];
+    const targetAspectRatio = body.targetAspectRatio || 'original';
 
     console.log('[enhance-image] 🔍 Parameters:', {
       category, renderMode, intensityMode, bananaModel,
       hasImage: !!image,
       hasHistoryId: !!historyId,
-      hasPrecomputed: !!precomputedStrategies
+      hasPrecomputed: !!precomputedStrategies,
+      removalPointsCount: removalPoints.length,
+      targetAspectRatio
     });
 
     // Validation
@@ -364,13 +369,80 @@ serve(async (req) => {
             }
 
             // =========================================================
-            // v9.2.5: GEMINI SANITIZATION FOR FAITHFUL MODE (NUCLEAR)
-            // Gemini sometimes injects creative verbs ("Transform", "Change")
-            // which breaks the FAITHFUL promise of preservation-only
+            // v9.6: GEMINI SANITIZATION FOR FAITHFUL MODE (INTELLIGENT)
+            // Strategy: PROTECT → CLEAN → RESTORE
+            // Protects technical restoration terms while killing creative verbs
             // =========================================================
             if (renderMode === 'faithful') {
               const beforeSanitize = recipeCoherentPrompt;
               const isBackgroundFocus = subCategory?.toLowerCase().includes('background') || false;
+              const hasMagicEraserActive = removalPoints && removalPoints.length > 0;
+
+              // ═══════════════════════════════════════════════════════════════
+              // STEP 0: PROTECT TECHNICAL TERMS (v9.6 - WHITELIST)
+              // These are VALID restoration operations, NOT creative changes
+              // ═══════════════════════════════════════════════════════════════
+              const technicalProtections: [RegExp, string, string][] = [
+                // REMOVE operations (restoration)
+                [/\bRemove\s+blur\b/gi, '__KEEP_REMOVE_BLUR__', 'Remove blur'],
+                [/\bRemove\s+noise\b/gi, '__KEEP_REMOVE_NOISE__', 'Remove noise'],
+                [/\bRemove\s+chromatic\s+aberration\b/gi, '__KEEP_REMOVE_CHROMA__', 'Remove chromatic aberration'],
+                [/\bRemove\s+artifacts?\b/gi, '__KEEP_REMOVE_ARTIFACTS__', 'Remove artifacts'],
+                [/\bRemove\s+grain\b/gi, '__KEEP_REMOVE_GRAIN__', 'Remove grain'],
+                [/\bRemove\s+haze\b/gi, '__KEEP_REMOVE_HAZE__', 'Remove haze'],
+                [/\bRemove\s+distortion\b/gi, '__KEEP_REMOVE_DISTORTION__', 'Remove distortion'],
+                [/\bRemove\s+(?:distracting\s+)?(?:background\s+)?clutter\b/gi, '__KEEP_REMOVE_CLUTTER__', 'Remove clutter'],
+                [/\bRemove\s+(?:unintentional\s+)?photobombers?\b/gi, '__KEEP_REMOVE_PHOTOBOMBERS__', 'Remove photobombers'],
+                [/\bRemove\s+wrinkles?\b/gi, '__KEEP_REMOVE_WRINKLES__', 'Remove wrinkles'],
+                [/\bRemove\s+blemish(?:es)?\b/gi, '__KEEP_REMOVE_BLEMISHES__', 'Remove blemishes'],
+                [/\bRemove\s+(?:ISO\s+)?noise\s+luminance\b/gi, '__KEEP_REMOVE_ISO_NOISE__', 'Remove ISO noise'],
+                [/\bRemove\s+atmospheric\s+haze\b/gi, '__KEEP_REMOVE_ATMO_HAZE__', 'Remove atmospheric haze'],
+                [/\bRemove\s+specular\s+highlights?\b/gi, '__KEEP_REMOVE_SPECULAR__', 'Remove specular highlights'],
+                // RESTORE operations
+                [/\bRestore\s+details?\b/gi, '__KEEP_RESTORE_DETAILS__', 'Restore details'],
+                [/\bRestore\s+iris\b/gi, '__KEEP_RESTORE_IRIS__', 'Restore iris'],
+                [/\bRestore\s+sharpness\b/gi, '__KEEP_RESTORE_SHARPNESS__', 'Restore sharpness'],
+                [/\bRestore\s+clarity\b/gi, '__KEEP_RESTORE_CLARITY__', 'Restore clarity'],
+                [/\bRestore\s+texture\b/gi, '__KEEP_RESTORE_TEXTURE__', 'Restore texture'],
+                [/\bRestore\s+resolution\b/gi, '__KEEP_RESTORE_RESOLUTION__', 'Restore resolution'],
+                [/\bRestore\s+(?:true\s+)?black\s+point\b/gi, '__KEEP_RESTORE_BLACK__', 'Restore black point'],
+                // REDUCE operations
+                [/\bReduce\s+artifacts?\b/gi, '__KEEP_REDUCE_ARTIFACTS__', 'Reduce artifacts'],
+                [/\bReduce\s+noise\b/gi, '__KEEP_REDUCE_NOISE__', 'Reduce noise'],
+                // ELIMINATE operations
+                [/\bEliminate\s+haze\b/gi, '__KEEP_ELIMINATE_HAZE__', 'Eliminate haze'],
+                // CORRECT operations
+                [/\bCorrect\s+distortion\b/gi, '__KEEP_CORRECT_DISTORTION__', 'Correct distortion'],
+                [/\bCorrect\s+exposure\b/gi, '__KEEP_CORRECT_EXPOSURE__', 'Correct exposure'],
+                [/\bCorrect\s+(?:lens\s+)?distortion\b/gi, '__KEEP_CORRECT_LENS__', 'Correct lens distortion'],
+                [/\bCorrect\s+posture\b/gi, '__KEEP_CORRECT_POSTURE__', 'Correct posture'],
+                // FIX operations
+                [/\bFix\s+(?:lens\s+)?distortion\b/gi, '__KEEP_FIX_DISTORTION__', 'Fix distortion'],
+                [/\bFix\s+exposure\b/gi, '__KEEP_FIX_EXPOSURE__', 'Fix exposure'],
+                [/\bFix\s+(?:white\s+)?balance\b/gi, '__KEEP_FIX_WB__', 'Fix white balance'],
+                [/\bFix\s+(?:color\s+)?casts?\b/gi, '__KEEP_FIX_CAST__', 'Fix color cast'],
+                [/\bFix\s+(?:skin\s+)?issues?\b/gi, '__KEEP_FIX_SKIN__', 'Fix skin issues'],
+                // CLEAN operations
+                [/\bClean\s+(?:up\s+)?wrinkles?\b/gi, '__KEEP_CLEAN_WRINKLES__', 'Clean wrinkles'],
+                [/\bClean\s+(?:sharp\s+)?(?:fabric|detail)\b/gi, '__KEEP_CLEAN_FABRIC__', 'Clean sharp fabric'],
+                [/\bClean\s+signal\b/gi, '__KEEP_CLEAN_SIGNAL__', 'Clean signal'],
+                [/\bClean\s+whites?\b/gi, '__KEEP_CLEAN_WHITES__', 'Clean whites'],
+                // ENHANCE operations
+                [/\bEnhance\s+sharpness\b/gi, '__KEEP_ENHANCE_SHARPNESS__', 'Enhance sharpness'],
+                [/\bEnhance\s+clarity\b/gi, '__KEEP_ENHANCE_CLARITY__', 'Enhance clarity'],
+                [/\bEnhance\s+details?\b/gi, '__KEEP_ENHANCE_DETAILS__', 'Enhance details'],
+                [/\bEnhance\s+(?:fabric\s+)?texture\b/gi, '__KEEP_ENHANCE_TEXTURE__', 'Enhance texture'],
+                // SHARPEN operations
+                [/\bSharpen\s+(?:the\s+)?(?:image|photo|subject|eyes?|features?)\b/gi, '__KEEP_SHARPEN__', 'Sharpen'],
+                // Single-word technical terms
+                [/\bDeblur\b/gi, '__KEEP_DEBLUR__', 'Deblur'],
+                [/\bDenoise\b/gi, '__KEEP_DENOISE__', 'Denoise'],
+              ];
+
+              // PROTECT: Replace technical terms with placeholders
+              for (const [regex, placeholder] of technicalProtections) {
+                recipeCoherentPrompt = recipeCoherentPrompt.replace(regex, placeholder);
+              }
 
               // ═══════════════════════════════════════════════════════════════
               // 1. TUEUR DE "DRAMATIC CHANGES" (v9.2.5 - NUCLEAR)
@@ -395,11 +467,22 @@ serve(async (req) => {
 
               // ═══════════════════════════════════════════════════════════════
               // 3. TUEUR DE VERBES (Transform, Add, Create, Insert...)
+              // 🎯 v9.6: Magic Eraser exception + technical terms already protected
               // ═══════════════════════════════════════════════════════════════
-              recipeCoherentPrompt = recipeCoherentPrompt.replace(
-                /\b(Transform|Change|Alter|Modify|Replace|Improve|Upgrade|Modernize|Add|Create|Insert|Revamp|Reimagine|Redesign|Relocate|Transport|Move)\b/gi,
-                "Preserve"
-              );
+              if (hasMagicEraserActive) {
+                // Magic Eraser active: Allow "Remove" verb for object removal
+                recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                  /\b(Transform|Change|Alter|Modify|Replace|Improve|Upgrade|Modernize|Add|Create|Insert|Revamp|Reimagine|Redesign|Relocate|Transport|Move)\b/gi,
+                  "Preserve"
+                );
+                console.log(`[Variant ${i}] 🎯 v9.6: MAGIC ERASER ACTIVE - "Remove" verb AUTHORIZED`);
+              } else {
+                // No Magic Eraser: Kill creative verbs (but protected technical terms are safe!)
+                recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                  /\b(Transform|Change|Alter|Modify|Replace|Improve|Upgrade|Modernize|Add|Create|Insert|Revamp|Reimagine|Redesign|Relocate|Transport|Move|Remove|Erase|Delete|Restore|Eliminate)\b/gi,
+                  "Preserve"
+                );
+              }
 
               // ═══════════════════════════════════════════════════════════════
               // 4. TUEUR DE PHRASES TOXIQUES
@@ -440,12 +523,15 @@ serve(async (req) => {
               // ═══════════════════════════════════════════════════════════════
               // 7. TUEUR DE LIEUX (v9.2.5 - SI FOCUS != BACKGROUND)
               // Si on n'est pas en focus Background, Gemini ne peut pas suggérer de lieux
+              // 🎯 v9.6: EXCEPTION for Magic Eraser - background mentions are needed for inpainting
               // ═══════════════════════════════════════════════════════════════
-              if (!isBackgroundFocus) {
+              if (!isBackgroundFocus && !hasMagicEraserActive) {
                 recipeCoherentPrompt = recipeCoherentPrompt.replace(
                   /\b(background|setting|location|scene|backdrop|environment|scenery|place)\b[^.]*(?=\.|$)/gi,
                   ""
                 );
+              } else if (hasMagicEraserActive) {
+                console.log(`[Variant ${i}] 🎯 v9.6: MAGIC ERASER - Background inpainting terms PROTECTED`);
               }
 
               // ═══════════════════════════════════════════════════════════════
@@ -458,8 +544,21 @@ serve(async (req) => {
               recipeCoherentPrompt = recipeCoherentPrompt.replace(/\s+\./g, '.').trim();
               recipeCoherentPrompt = recipeCoherentPrompt.replace(/^\.\s*/g, '').trim();
 
+              // ═══════════════════════════════════════════════════════════════
+              // STEP 9: RESTORE PROTECTED TECHNICAL TERMS (v9.6)
+              // Replace placeholders back with original technical terms
+              // ═══════════════════════════════════════════════════════════════
+              for (const [, placeholder, original] of technicalProtections) {
+                recipeCoherentPrompt = recipeCoherentPrompt.replace(new RegExp(placeholder, 'g'), original);
+              }
+
+              // Count protected terms that survived
+              const protectedTermsRestored = technicalProtections.filter(([, , orig]) =>
+                recipeCoherentPrompt.toLowerCase().includes(orig.toLowerCase())
+              ).length;
+
               if (beforeSanitize !== recipeCoherentPrompt) {
-                console.log(`[Variant ${i}] 🧼 v9.2.5: FAITHFUL SANITIZER (NUCLEAR) - Removed ${beforeSanitize.length - recipeCoherentPrompt.length} chars of Gemini hallucinations`);
+                console.log(`[Variant ${i}] 🧼 v9.6: FAITHFUL SANITIZER (INTELLIGENT) - Removed ${beforeSanitize.length - recipeCoherentPrompt.length} chars | Protected ${protectedTermsRestored} technical terms`);
               }
             }
 
@@ -481,7 +580,10 @@ serve(async (req) => {
                 skinTone: geminiAnalysisData?.detected_skin_tone,
                 category,
                 subCategory,   // v8.0.19: For SCENE_LOCK - focus area
-                framingType    // v8.0.19: For SCENE_LOCK - only Full Image gets lock
+                framingType,   // v8.0.19: For SCENE_LOCK - only Full Image gets lock
+                // 🎯 v9.6 PRO TOOLS: Magic Eraser & Outpainting
+                removalPoints,
+                targetAspectRatio
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
