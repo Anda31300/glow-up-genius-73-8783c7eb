@@ -1141,10 +1141,17 @@ export async function callNanoBananaImageGeneration(
 
       console.log(`[aiClient] 📐 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
+      // 🔬 v9.6.4 FIX: Apply strength from BLUR BOOST
+      // If strength is provided (from BLUR BOOST), use it. Otherwise use default based on mode.
+      const defaultStrength = explicitMode === 'subtle' ? 0.45 : explicitMode === 'intense' ? 0.55 : 0.50;
+      const finalStrength = options?.strength ?? defaultStrength;
+      console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
+
       const input: any = {
         prompt: cleanPrompt,
         aspect_ratio: finalRatio,
-        output_format: "png"
+        output_format: "png",
+        prompt_strength: finalStrength  // 🔬 v9.6.4: BLUR BOOST strength applied
       };
 
       // 🚨 CRITICAL: Negative prompt for ETHICAL protection and QUALITY control
@@ -1890,6 +1897,12 @@ export async function callNanoBananaProGeneration(
 
       console.log(`[aiClient] 📐 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
+      // 🔬 v9.6.4 FIX: Apply strength from BLUR BOOST
+      // If strength is provided (from BLUR BOOST), use it. Otherwise use default based on mode.
+      const defaultStrength = explicitMode === 'subtle' ? 0.45 : explicitMode === 'intense' ? 0.55 : 0.50;
+      const finalStrength = options?.strength ?? defaultStrength;
+      console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
+
       // ═══════════════════════════════════════════════════════════════
       // 🎯 BUILD INPUT (same format as Nano Banana standard)
       // ═══════════════════════════════════════════════════════════════
@@ -1899,7 +1912,8 @@ export async function callNanoBananaProGeneration(
         aspect_ratio: finalRatio,
         output_format: "png",
         resolution: "2K", // Pro supports up to 4K
-        safety_filter_level: "block_only_high"
+        safety_filter_level: "block_only_high",
+        prompt_strength: finalStrength  // 🔬 v9.6.4: BLUR BOOST strength applied
       };
 
       // Add image for img2img mode
