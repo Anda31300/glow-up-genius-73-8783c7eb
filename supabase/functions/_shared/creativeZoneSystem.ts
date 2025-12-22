@@ -1927,7 +1927,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'holiday lights bokeh'
       ],
       mood: [
-        'party animal energy',
+        'happy energetic playful pet',  // v9.0.6 FIX: "party animal" triggers safety filters
         'celebration pet joy',
         'birthday pet excitement',
         'festive furry fun',

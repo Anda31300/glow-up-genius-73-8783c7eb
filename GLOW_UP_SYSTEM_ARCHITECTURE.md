@@ -1,9 +1,70 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.5 - ANTI-CARTOON & PARTY ANIMAL REALISM
+**Version**: v9.0.6 - FINAL SAFETY: Human Anatomy Filter for Animals
 **Date**: 2025-12-21
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🛡️ v9.0.6 - FINAL SAFETY: Human Anatomy Filter for Animals (E005 Fix)
+
+### Problème Résolu
+Malgré les corrections précédentes, le prompt FINAL envoyé à Nano Banana contenait encore des termes d'anatomie humaine ("shoulders", "arms", "legs", "skin tone") pour les catégories animales. Cela déclenchait le Safety Filter E005 (body horror/human-animal hybrid).
+
+### Cause Identifiée
+Même si les moteurs étaient correctement branchés (Human vs Animal), le **coherentPrompt de Gemini** pouvait contenir ces termes car Gemini analysait l'image sans savoir qu'il ne fallait pas mentionner l'anatomie humaine.
+
+### Solution: FINAL SAFETY Filter
+
+Dans `buildCreativeEngine()` (promptGenerator.ts), ajout d'un filtre FINAL qui s'exécute APRÈS l'assemblage du prompt complet:
+
+```typescript
+// v9.0.6 FINAL SAFETY: Remove human anatomy terms from ANIMAL prompts
+if (isAnimalCategory) {
+  const HUMAN_ANATOMY_REGEX = /\b(shoulders|arms|legs|skin tone|human skin|hands|
+    fingers|torso|chest|waist|hips|ankles|wrists|elbows|knees|human body|
+    human proportions|human anatomy|anatomical integrity|generate shoulders|
+    generate arms|generate legs|SAME skin tone|preserve skin tone|skin texture|
+    facial planes|bone structure|facial geometry|cheekbone|jawline|chin|forehead)\b/gi;
+
+  fullDirective = fullDirective.replace(HUMAN_ANATOMY_REGEX, '');
+}
+```
+
+### Corrections Additionnelles
+
+**"party animal energy" → "happy energetic playful pet"** (creativeZoneSystem.ts)
+- Le terme "party animal" déclenchait aussi les filtres de sécurité
+
+**Typo "bagRED"**
+- Recherche effectuée: **AUCUN MATCH** dans le code (seulement dans la documentation)
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/promptGenerator.ts` | HUMAN_ANATOMY_REGEX filter dans buildCreativeEngine |
+| `_shared/creativeZoneSystem.ts` | "party animal energy" → "happy energetic playful pet" |
+
+### Architecture de Protection Finale
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ NIVEAU 1: Gemini coherentPrompt Sanitizer (enhance-image)       │
+│   → TOXIC_CARTOON_REGEX nettoie avant passage aux moteurs       │
+├─────────────────────────────────────────────────────────────────┤
+│ NIVEAU 2: Motor Branching (promptGenerator.ts)                  │
+│   → isHumanCategory / isAnimalCategory / isObject routing       │
+│   → Chaque catégorie a son propre motorDirective                │
+├─────────────────────────────────────────────────────────────────┤
+│ NIVEAU 3: Atmosphere Selection (creativeZoneSystem.ts)          │
+│   → Category normalization + UNREALISTIC_VENUE_REGEX            │
+├─────────────────────────────────────────────────────────────────┤
+│ NIVEAU 4: FINAL SAFETY Filter (buildCreativeEngine)             │
+│   → HUMAN_ANATOMY_REGEX supprime shoulders/arms/legs/skin tone  │
+│   → Dernière ligne de défense APRÈS assemblage complet          │
+└─────────────────────────────────────────────────────────────────┘
+```
 
 ---
 

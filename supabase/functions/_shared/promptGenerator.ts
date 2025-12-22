@@ -1720,6 +1720,28 @@ This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
   fullDirective = fullDirective.replace(/\[object Object\]/g, ""); // Anti-bug JS
   fullDirective = fullDirective.replace(/undefined/g, ""); // Anti-bug JS
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ v9.0.6 FINAL SAFETY: Remove human anatomy terms from ANIMAL prompts
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL FIX: Even if motors are correctly branched, Gemini coherentPrompt
+  // might still contain human anatomy terms. This is the LAST LINE OF DEFENSE.
+  // If these terms reach Nano Banana for an animal, it triggers E005 (body horror).
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isAnimalCategory) {
+    const beforeLength = fullDirective.length;
+
+    // HUMAN ANATOMY TERMS that trigger E005 on animals
+    const HUMAN_ANATOMY_REGEX = /\b(shoulders|arms|legs|skin tone|human skin|hands|fingers|torso|chest|waist|hips|ankles|wrists|elbows|knees|human body|human proportions|human anatomy|anatomical integrity|generate shoulders|generate arms|generate legs|SAME skin tone|preserve skin tone|skin texture|facial planes|bone structure|facial geometry|cheekbone|jawline|chin|forehead)\b/gi;
+
+    fullDirective = fullDirective.replace(HUMAN_ANATOMY_REGEX, '');
+    fullDirective = fullDirective.replace(/\s{2,}/g, ' '); // Clean double spaces
+
+    const removedChars = beforeLength - fullDirective.length;
+    if (removedChars > 0) {
+      console.log(`[CreativeEngine] 🛡️ v9.0.6 FINAL SAFETY: Removed ${removedChars} chars of human anatomy terms from ANIMAL prompt`);
+    }
+  }
+
   console.log(`[CreativeEngine] 🎯 Final directive: ${fullDirective.length} chars | Variant: ${variantIndex}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
