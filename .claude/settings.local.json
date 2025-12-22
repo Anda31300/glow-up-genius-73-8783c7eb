@@ -16,7 +16,8 @@
       "WebFetch(domain:replicate.com)",
       "Bash(git revert:*)",
       "Bash(git log:*)",
-      "Bash(awk:*)"
+      "Bash(awk:*)",
+      "Bash(npx supabase:*)"
     ],
     "deny": [],
     "ask": []

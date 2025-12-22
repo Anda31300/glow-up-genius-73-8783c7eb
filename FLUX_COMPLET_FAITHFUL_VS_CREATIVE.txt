@@ -1,15 +1,103 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.2.0
+                    GLOW UP GENIUS - FLUX COMPLET v9.2.1
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.2.0 (KELVIN-SPECTRUM ENGINE - Gemini Calibration + Massive Dictionary)
+Version: v9.2.1 (FINE TUNING - Anti-Crunchy Caps + Negatives Verification)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v9.2.1] FINE TUNING - Calibrage de Précision (Anti-Crunchy)
+============================================================
+
+🎯 OBJECTIF: Verrouiller les valeurs numériques pour garantir la subtilité "Fine Art".
+             Éliminer les réglages agressifs qui créent un look "crunchy" ou "filtre Instagram".
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 📊 CAPS DE VALEURS (Anti-Crunchy)                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│ V1 SCULPTOR - Warmth:                                                       │
+│   ❌ AVANT: maxWarmth = 15%                                                 │
+│   ✅ APRÈS: maxWarmth = 12% (prévient la peau orange)                       │
+│                                                                             │
+│ V3 OPTICIAN - Vibrance:                                                     │
+│   ❌ AVANT: vibrance = Math.min(10, ...)                                    │
+│   ✅ APRÈS: vibrance = Math.min(15, ...) (prévient les couleurs fluo)       │
+│                                                                             │
+│ V3 OPTICIAN - Sharpness:                                                    │
+│   ✅ DÉJÀ OK: sharpness = Math.min(25, ...) (au-delà = bruit)               │
+│                                                                             │
+│ V3 OPTICIAN - Autres caps:                                                  │
+│   ✅ microContrast = Math.min(20, ...)                                      │
+│   ✅ dehaze = Math.min(20, ...)                                             │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🚫 DIGITAL_DARKROOM_NEGATIVES (Anti-Filtre)                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│ ✅ VÉRIFIÉ: La constante existe et est injectée dans TOUS les blends:       │
+│                                                                             │
+│ export const DIGITAL_DARKROOM_NEGATIVES = [                                 │
+│   // Anti-Filter                                                            │
+│   'global color tint', 'instagram filter', 'vsco preset',                   │
+│   'sepia', 'washed out',                                                    │
+│                                                                             │
+│   // Anti-Fake Skin                                                         │
+│   'flat lighting', 'plastic skin', 'airbrushed',                            │
+│   'glowing skin', 'soft focus', 'dreamy haze',                              │
+│                                                                             │
+│   // Anti-Over-Processing                                                   │
+│   'HDR look', 'over-saturated', 'cartoon',                                  │
+│   'painted look', 'digital noise pattern'                                   │
+│ ];                                                                          │
+│                                                                             │
+│ INJECTION CONFIRMÉE:                                                        │
+│   • V1 (buildPuristBlend): ligne 5173                                       │
+│   • V2 (buildSculptorBlend): ligne 5391                                     │
+│   • V3 (buildEditorialBlend): ligne 5592                                    │
+│   • V4 (buildCorrectorBlend): ligne 5787                                    │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🎨 V4 RESTORER - Vérification D65 + NO RELIGHTING                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│ ✅ VÉRIFIÉ dans buildCorrectorBlend (V4):                                   │
+│                                                                             │
+│ "PHYSICS: D65 Neutral Calibration." (ligne 5707)                            │
+│ "💡 LIGHTING (V4 PURISTE - NO RELIGHTING):" (ligne 1529)                    │
+│ "White Balance target: ${targetWBKelvin}K (D65...)" (ligne 5757)            │
+│                                                                             │
+│ V4 = MODE PURISTE:                                                          │
+│   • Zéro relighting (conserve l'éclairage original)                         │
+│   • D65 comme référence neutre (5500K daylight)                             │
+│   • Correction technique pure, pas de "créativité"                          │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+📋 RÉSUMÉ TECHNIQUE v9.2.1:
+
+| Paramètre | Valeur Max | Raison |
+|-----------|------------|--------|
+| V1 Warmth | +12% | Prévient peau orange |
+| V3 Vibrance | +15% | Prévient couleurs fluo |
+| V3 Sharpness | +25% | Au-delà = bruit |
+| V3 Micro-contrast | +20% | Prévient look HDR |
+| V3 Dehaze | +20% | Prévient look "crunchy" |
+
+FICHIERS MODIFIÉS:
+  - promptGenerator.ts: maxWarmth 15→12 (ligne 5039)
+  - promptGenerator.ts: vibrance cap 10→15 (ligne 5448)
+
+----------------------------------------------------------
 
 [v9.2.0] KELVIN-SPECTRUM ENGINE - Gemini Calibration + Massive Dictionary
 ==========================================================================

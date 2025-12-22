@@ -5036,7 +5036,7 @@ function buildPuristBlend(
   // RULE: COOL or DEEP_COOL → WARMTH = 0% (Luminance Sculpting Only)
   // RULE: WARM/NEUTRAL → Warmth = +5% (Subtle) to +15% (Intense)
   const isFrostLock = thermal.profile === 'DEEP_COOL' || thermal.profile === 'COOL';
-  const maxWarmth = 15;  // Maximum warmth value (Fine Art: never more than +15%)
+  const maxWarmth = 12;  // v9.2.1: Maximum warmth value (Fine Art: never more than +12% - prevents orange skin)
   const warmthValue = isFrostLock ? 0 : Math.round((thermal.warmthAllowed / 100) * maxWarmth);
   console.log(`[V1 SCULPTOR] 🌡️ v9.1.9 FINE ART: Warmth=${warmthValue}% (isFrostLock=${isFrostLock}, profile=${thermal.profile})`);
 
@@ -5445,7 +5445,7 @@ function buildEditorialBlend(
 
   // v9.1.6: RECALIBRATED - Anti-HDR fix (was +20%, now +10% MAX)
   const baseVibrance = 5 * strength;  // REDUCED from 20 to 5
-  const vibrance = Math.min(10, Math.round(baseVibrance + dzp.vibranceMod));  // CAPPED at 10% MAX
+  const vibrance = Math.min(15, Math.round(baseVibrance + dzp.vibranceMod));  // v9.2.1: CAPPED at 15% MAX (prevents fluo colors)
 
   // v9.1.6: LOCAL CONTRAST replaces texture boost
   const baseLocalContrast = 25 * strength;  // NEW: Local contrast +25%
