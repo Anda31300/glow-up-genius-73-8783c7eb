@@ -4481,18 +4481,27 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
   console.log(`[KELVIN-SPECTRUM] 🌡️ Analyzing lighting: "${lighting}"`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🔥 DEEP_WARM - Fire, Sunset, Golden Hour (2700K-3500K)
+  // 🔥 DEEP_WARM - Fire, Sunset, Golden Hour (2700K-3200K) - MASSIVE DICTIONARY
   // ═══════════════════════════════════════════════════════════════════════════
-  const deepWarmKeywords = ['sunset', 'sunrise', 'golden', 'fire', 'candle', 'flame', 'warm glow', 'orange', 'amber'];
+  const deepWarmKeywords = [
+    // Fire & Candle
+    'fire', 'candle', 'candlelight', 'flame', 'bonfire', 'fireplace', 'torch',
+    // Sunset & Golden Hour
+    'sunset', 'sunrise', 'golden hour', 'golden', 'dusk', 'dawn',
+    // Color Terms
+    'orange', 'amber', 'warm glow', 'deep warm', 'very warm', 'extremely warm',
+    // Numeric Kelvin
+    '2700k', '2800k', '2900k', '3000k', '3100k', '3200k'
+  ];
   if (deepWarmKeywords.some(k => lighting.includes(k))) {
     console.log(`[KELVIN-SPECTRUM] 🔥 DEEP_WARM detected → Maximize Golden Tones`);
     return {
       profile: 'DEEP_WARM',
-      kelvinEstimate: 2800,  // v9.1.9: Fine Art calibration
+      kelvinEstimate: 2800,
       warmthAllowed: 100,
       coolBoost: 0,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: DEEP_WARM (2800K) - FINE ART v9.1.9
+      directive: `🌡️ THERMAL PROFILE: DEEP_WARM (2800K) - v9.2.0 SPECTRUM ENGINE
 • Maximize Golden/Amber tones. Allow warmth bleed into shadows.
 • Kelvin: 2800K (candlelight/sunset warmth)
 • V1: FULL WARMTH PERMITTED (+15 Red/Yellow in Zone 0-4)
@@ -4502,18 +4511,31 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🌅 SOFT_WARM - Indoor Tungsten, Window Light (3500K-4500K)
+  // 🌅 SOFT_WARM - Indoor Tungsten, Afternoon (3200K-4500K) - MASSIVE DICTIONARY
   // ═══════════════════════════════════════════════════════════════════════════
-  const softWarmKeywords = ['indoor', 'tungsten', 'incandescent', 'warm light', 'cozy', 'interior', 'lamp', 'soft warm'];
+  const softWarmKeywords = [
+    // Indoor Lighting
+    'indoor', 'interior', 'tungsten', 'incandescent', 'lamp', 'warm light',
+    // Home & Cozy
+    'cozy', 'home', 'living room', 'bedroom', 'restaurant', 'café', 'cafe',
+    // Afternoon
+    'afternoon', 'late afternoon', 'afternoon sun', 'warm afternoon',
+    // Window Light (warm)
+    'window light', 'soft warm', 'warm window',
+    // Color Terms
+    'yellow', 'yellowish', 'warm tones', 'warm cast',
+    // Numeric Kelvin
+    '3200k', '3300k', '3400k', '3500k', '3600k', '3700k', '3800k', '4000k', '4200k'
+  ];
   if (softWarmKeywords.some(k => lighting.includes(k))) {
     console.log(`[KELVIN-SPECTRUM] 🌅 SOFT_WARM detected → Subtle warmth OK`);
     return {
       profile: 'SOFT_WARM',
-      kelvinEstimate: 3800,  // v9.1.9: Fine Art calibration
+      kelvinEstimate: 3800,
       warmthAllowed: 60,
       coolBoost: 0,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: SOFT_WARM (3800K) - FINE ART v9.1.9
+      directive: `🌡️ THERMAL PROFILE: SOFT_WARM (3800K) - v9.2.0 SPECTRUM ENGINE
 • Subtle warmth permitted. Don't overdo golden tones.
 • Kelvin: 3800K (warm interior/golden hour lighting)
 • V1: MODERATE WARMTH (+8 Red/Yellow in Zone 0-4)
@@ -4523,18 +4545,35 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ❄️ DEEP_COOL - Neon, Night, Blue Hour, Moonlight (7500K-10000K+)
+  // ❄️ DEEP_COOL - Neon, Night, Blue Hour, Cyberpunk (7500K-10000K+) - MASSIVE DICTIONARY
   // ═══════════════════════════════════════════════════════════════════════════
-  const deepCoolKeywords = ['neon', 'night', 'midnight', 'blue hour', 'moonlight', 'cyberpunk', 'club', 'led', 'cold', 'icy', 'frost'];
+  const deepCoolKeywords = [
+    // Night & Blue Hour
+    'night', 'nighttime', 'night scene', 'night time', 'midnight', 'blue hour', 'twilight',
+    // Neon & Club
+    'neon', 'neon lights', 'neon sign', 'club', 'club lighting', 'disco', 'rave',
+    // Cyberpunk & Futuristic
+    'cyberpunk', 'cyber', 'futuristic', 'sci-fi', 'blade runner',
+    // Moon & Stars
+    'moonlight', 'moon', 'starlight',
+    // LED & Modern
+    'led', 'led lights', 'rgb', 'rgb lighting', 'colored led',
+    // Cold & Ice
+    'cold', 'icy', 'frost', 'frozen', 'ice', 'frigid',
+    // Blue Terms
+    'blue', 'blue light', 'blue cast', 'blue tones', 'deep blue', 'electric blue',
+    // Numeric Kelvin
+    '7500k', '8000k', '8500k', '9000k', '9500k', '10000k'
+  ];
   if (deepCoolKeywords.some(k => lighting.includes(k))) {
     console.log(`[KELVIN-SPECTRUM] ❄️ DEEP_COOL detected → FROST LOCK, no warmth`);
     return {
       profile: 'DEEP_COOL',
-      kelvinEstimate: 8000,  // v9.1.9: Fine Art calibration
+      kelvinEstimate: 8000,
       warmthAllowed: 0,
       coolBoost: 40,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: DEEP_COOL (8000K+) - FROST LOCK - FINE ART v9.1.9
+      directive: `🌡️ THERMAL PROFILE: DEEP_COOL (8000K+) - FROST LOCK - v9.2.0 SPECTRUM ENGINE
 • NO WARMTH ALLOWED. Preserve Blue/Cyan/Magenta integrity.
 • Kelvin: 8000K+ (night/neon/cyberpunk)
 • V1: FROST LOCK - Sculpt with LUMINANCE ONLY. Zero warmth injection.
@@ -4544,22 +4583,37 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🌧️ COOL - Overcast, Shade, Rain, Cloudy (5500K-7500K)
+  // 🌧️ COOL - Overcast, Shade, Rain (5500K-7500K) - MASSIVE DICTIONARY
   // ═══════════════════════════════════════════════════════════════════════════
-  const coolKeywords = ['overcast', 'cloudy', 'shade', 'shadow', 'rain', 'grey', 'gray', 'fog', 'mist', 'cool light'];
+  const coolKeywords = [
+    // Weather
+    'overcast', 'cloudy', 'clouds', 'rain', 'rainy', 'drizzle', 'storm',
+    // Shade & Shadow
+    'shade', 'shadow', 'shaded', 'in the shade', 'open shade',
+    // Grey Sky
+    'grey', 'gray', 'grey sky', 'gray sky', 'dull', 'flat light',
+    // Fog & Mist
+    'fog', 'foggy', 'mist', 'misty', 'haze', 'hazy',
+    // Winter & Cold Weather
+    'winter', 'snow', 'snowy', 'cold day', 'cool weather',
+    // Cool Terms
+    'cool light', 'cool tones', 'cool cast', 'slightly cool',
+    // Numeric Kelvin
+    '6000k', '6500k', '7000k', '7500k'
+  ];
   if (coolKeywords.some(k => lighting.includes(k))) {
-    console.log(`[KELVIN-SPECTRUM] 🌧️ COOL detected → Crisp cool look`);
+    console.log(`[KELVIN-SPECTRUM] 🌧️ COOL detected → FROST LOCK (v9.1.9 rule)`);
     return {
       profile: 'COOL',
       kelvinEstimate: 6500,
-      warmthAllowed: 10,
+      warmthAllowed: 0,  // v9.1.9: FROST LOCK for COOL too
       coolBoost: 20,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: COOL (6500K)
-• Crisp cool look. Minimal warmth for natural feel.
+      directive: `🌡️ THERMAL PROFILE: COOL (6500K) - FROST LOCK - v9.2.0 SPECTRUM ENGINE
+• Crisp cool look. NO warmth injection (FROST LOCK).
 • Kelvin: 6500K (overcast/shade)
-• V1: MINIMAL WARMTH (+3 only, or 0). Preserve cool ambiance.
-• V2: Teal Shadows + PURE WHITE Highlights (no amber)
+• V1: FROST LOCK - Sculpt with LUMINANCE ONLY. Zero warmth.
+• V2: Teal Shadows + PURE WHITE Highlights (minimal amber)
 • V3: Clean clinical sharpness`
     };
   }
@@ -4567,7 +4621,16 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
   // ═══════════════════════════════════════════════════════════════════════════
   // ⚠️ MIXED LIGHTING - Fluorescent, Multiple Sources (needs tint correction)
   // ═══════════════════════════════════════════════════════════════════════════
-  const mixedKeywords = ['mixed', 'fluorescent', 'artificial', 'office light', 'multiple sources', 'green cast', 'tungsten mix'];
+  const mixedKeywords = [
+    // Fluorescent
+    'fluorescent', 'fluorescent light', 'office light', 'office lighting',
+    // Mixed Sources
+    'mixed', 'mixed lighting', 'multiple sources', 'combination',
+    // Green Cast Issues
+    'green cast', 'green tint', 'greenish', 'magenta cast',
+    // Artificial Problems
+    'artificial', 'artificial mix', 'tungsten mix', 'bad white balance'
+  ];
   if (mixedKeywords.some(k => lighting.includes(k))) {
     console.log(`[KELVIN-SPECTRUM] ⚠️ MIXED LIGHTING detected → Tint correction needed`);
     return {
@@ -4576,7 +4639,7 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
       warmthAllowed: 30,
       coolBoost: 0,
       needsTintCorrection: true,
-      directive: `🌡️ THERMAL PROFILE: MIXED LIGHTING (Tint Correction Required)
+      directive: `🌡️ THERMAL PROFILE: MIXED LIGHTING (Tint Correction Required) - v9.2.0 SPECTRUM ENGINE
 • ⚠️ TINT CORRECTION: Neutralize Green/Magenta shift FIRST.
 • Fix bad artificial lighting casts before any color grading.
 • Remove fluorescent green cast. Balance white point to D65.
@@ -4586,16 +4649,50 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ☀️ NEUTRAL - Studio, Daylight, Flash, Well-lit (4500K-5500K) - DEFAULT
+  // ☀️ NEUTRAL - Studio, Daylight, Flash (4500K-5500K) - MASSIVE DICTIONARY
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[KELVIN-SPECTRUM] ☀️ NEUTRAL detected (default) → Inject subtle warmth for life`);
+  const neutralKeywords = [
+    // Studio
+    'studio', 'studio light', 'studio lighting', 'softbox', 'strobe',
+    // Flash
+    'flash', 'flash photography', 'speedlight', 'off-camera flash',
+    // Daylight
+    'daylight', 'natural daylight', 'midday', 'noon', 'noon sun', 'bright day',
+    // White/Neutral
+    'white', 'white light', 'neutral', 'neutral light', 'balanced', 'white balanced',
+    // Outdoor (neutral)
+    'outdoor', 'outdoor daylight', 'clear sky', 'sunny',
+    // Numeric Kelvin
+    '5000k', '5200k', '5500k', '5600k'
+  ];
+  if (neutralKeywords.some(k => lighting.includes(k))) {
+    console.log(`[KELVIN-SPECTRUM] ☀️ NEUTRAL detected → Subtle warmth for life`);
+    return {
+      profile: 'NEUTRAL',
+      kelvinEstimate: 5500,
+      warmthAllowed: 40,
+      coolBoost: 0,
+      needsTintCorrection: false,
+      directive: `🌡️ THERMAL PROFILE: NEUTRAL (5500K) - v9.2.0 SPECTRUM ENGINE
+• Balanced daylight. Inject subtle warmth (+5) for life.
+• Kelvin: 5500K (reference daylight/studio flash)
+• V1: SUBTLE WARMTH (+5 Red in Zone 0-4). Skin = alive, not sterile.
+• V2: Classic Teal/Amber split. Balanced and natural.
+• V3: ORGANIC sharpness. Micro-contrast where needed.`
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔄 DEFAULT FALLBACK - If no keywords match, assume NEUTRAL
+  // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[KELVIN-SPECTRUM] 🔄 NO MATCH - Defaulting to NEUTRAL → Inject subtle warmth for life`);
   return {
     profile: 'NEUTRAL',
     kelvinEstimate: 5500,
     warmthAllowed: 40,
     coolBoost: 0,
     needsTintCorrection: false,
-    directive: `🌡️ THERMAL PROFILE: NEUTRAL (5500K)
+    directive: `🌡️ THERMAL PROFILE: NEUTRAL (5500K) - DEFAULT - v9.2.0 SPECTRUM ENGINE
 • Balanced daylight. Inject subtle warmth for life (+10%).
 • Kelvin: 5500K (daylight reference D55)
 • V1: SUBTLE WARMTH (+5 Red/Yellow) to create separation and life.

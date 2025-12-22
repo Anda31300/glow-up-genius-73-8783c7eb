@@ -394,12 +394,12 @@ export async function callGeminiVisionForAnalysis(
   "identity_preservation": 8.5,
   "perceptual_similarity": 0.85,
   "detected_skin_tone": "medium",
-  "lighting_conditions": "well_lit",
+  "lighting_conditions": "warm natural window light with golden hour warmth",
   "detected_framing": "MEDIUM_SHOT",
   "detected_gender": "female",
   "gender_confidence": 0.95,
   "detected_age_group": "adult",
-  "explanation": "Portrait de qualité professionnelle avec un éclairage naturel bien maîtrisé. La composition est équilibrée.",
+  "explanation": "Portrait de qualité professionnelle avec un éclairage naturel chaud de type golden hour. La composition est équilibrée.",
   "advice_quick": "1. Adoucir légèrement les ombres\\n2. Renforcer la netteté du regard\\n3. Équilibrer les tons chauds",
   "recipes": [
     {
@@ -444,12 +444,12 @@ export async function callGeminiVisionForAnalysis(
   "identity_preservation": 8.5,
   "perceptual_similarity": 0.85,
   "detected_skin_tone": "medium",
-  "lighting_conditions": "well_lit",
+  "lighting_conditions": "warm natural window light with golden hour warmth",
   "detected_framing": "MEDIUM_SHOT",
   "detected_gender": "female",
   "gender_confidence": 0.95,
   "detected_age_group": "adult",
-  "explanation": "Professional quality portrait with well-controlled natural lighting. The composition is balanced.",
+  "explanation": "Professional quality portrait with warm golden hour natural lighting. The composition is balanced.",
   "advice_quick": "1. Soften shadows slightly\\n2. Enhance eye sharpness\\n3. Balance warm tones",
   "recipes": [
     {
@@ -544,6 +544,16 @@ FIRST, analyze this image deeply. Ask yourself:
 
 **LIGHTING:** What type of lighting? (Natural/artificial, soft/harsh, direction, color temperature)
 What specific lighting FLAWS do you see? (Harsh shadows, overexposure, underexposure, flat lighting)
+
+🌡️ **COLOR TEMPERATURE (CRITICAL for lighting_conditions field):**
+You MUST describe color temperature using SPECIFIC THERMAL KEYWORDS:
+- WARM: sunset, golden hour, fire, candle, tungsten, amber, orange, cozy, interior lamp
+- COOL: overcast, cloudy, shade, rain, grey sky, winter, shadow, fog, mist
+- NEON/NIGHT: neon lights, night scene, blue hour, moonlight, cyberpunk, club lighting, LED
+- NEUTRAL: daylight, studio flash, noon sun, white balanced, outdoor daylight
+- MIXED: fluorescent office, multiple sources, green cast, artificial mix
+
+⚠️ NEVER say just "well lit" or "good lighting" - ALWAYS specify the thermal character!
 
 **MOOD & ATMOSPHERE:** What emotion does this image convey? What's the current vibe?
 What would ELEVATE this mood for ${derivativeContext || 'the intended use'}?
