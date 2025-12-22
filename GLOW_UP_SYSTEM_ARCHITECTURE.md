@@ -1,9 +1,40 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.2 - BLUR BOOST + SMART_RESTORATION_LOCK Uniformization
+**Version**: v9.6.3 - ASPECT RATIO FIX (User choice > Auto-detection)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.3 - ASPECT RATIO FIX (OUTPAINTING REPAIR)
+
+### Problème Résolu
+L'utilisateur choisissait un format (ex: "Carré 1:1") mais recevait le format original (Portrait).
+La fonction `detectAspectRatio()` écrasait systématiquement le choix utilisateur.
+
+### Solution: Priorité User > Auto-detection
+
+```typescript
+// aiClient.ts - callNanoBananaImageGeneration & callNanoBananaProGeneration
+const finalRatio = options?.aspectRatio && options.aspectRatio !== 'original'
+  ? options.aspectRatio   // User choice PRIORITY
+  : detectAspectRatio()   // Auto fallback only if 'original'
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `enhance-image/index.ts` | +Import detectAspectRatio, +logs, +passage originalAspectRatio |
+| `aiClient.ts` | +Options interface (aspectRatio, strength), +logique priorité |
+
+### Logs Attendus
+```
+[enhance-image] 📐 User requested Ratio: 1:1
+[enhance-image] 📐 Original detected Ratio: 9:16
+[aiClient] 📐 Aspect Ratio: user=1:1, detected=9:16, final=1:1
+[FaithfulEngine] 🔲 ASPECT RATIO EXTENSION v9.6: 9:16 → 1:1
+```
 
 ---
 
