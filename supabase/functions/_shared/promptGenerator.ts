@@ -958,9 +958,11 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 • BODY STRUCTURE: Natural animal proportions, realistic anatomy
 • EXPRESSION: Authentic animal expression and gaze
 
-🔐 POSE_LOCK (v9.0.9 - MANDATORY FOR ANIMALS):
-• IDENTICAL body position, angle, and composition as original
-• NO pose modifications - animals are PERFECT as photographed
+🔐 POSE_FLEX (v9.0.11 - BALANCED CREATIVE FREEDOM):
+• PRESERVE breed identity and anatomical correctness
+• ALLOW subtle pose adjustments for better composition
+• KEEP authentic animal expression and natural movement
+• NO extreme distortions - maintain realistic animal proportions
 
 📸 COAT ENHANCEMENT (Professional Animal Photography):
 • Anisotropic reflection on fur strands (Kajiya-Kay model)
@@ -1102,12 +1104,12 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • BODY STRUCTURE: Natural animal proportions, realistic anatomy
 • EXPRESSION: Authentic animal expression and gaze
 
-🔐 POSE_LOCK (v9.0.9 - MANDATORY FOR ANIMALS):
-• IDENTICAL body position, angle, and composition as original
-• NO "Adjust head angle" - head position is SACRED
-• NO "Improve body stance" - body posture is FROZEN
-• Animals do NOT need "pose optimization" - they are PERFECT as photographed
-• ANY pose modification = REJECTED output
+🔐 POSE_FLEX (v9.0.11 - INTENSE CREATIVE FREEDOM):
+• PRESERVE breed identity and core anatomical features
+• ALLOW dynamic pose adjustments for artistic expression
+• MAINTAIN natural animal movement and authentic expression
+• CREATIVE liberty on positioning while respecting species anatomy
+• NO anatomical impossibilities - keep realistic animal physics
 
 📸 FUR/COAT RENDERING (Kajiya-Kay Anisotropic Model):
 • Anisotropic reflection on individual fur strands
@@ -4104,6 +4106,37 @@ export function sanitizePromptForGeneration(
   for (const pattern of redundantLabels) {
     sanitized = sanitized.replace(pattern, '');
   }
+
+  // ========================================
+  // STEP 7.5: ORPHAN SYNTAX CLEANUP - v9.0.11
+  // ========================================
+  // Fix broken phrases from variable stripping or translation artifacts
+  // Examples: "Add a to the cat" → "Add to the cat"
+  //           ", , , ," → ","
+  //           "created by ." → "created"
+
+  // Orphan articles before "to the": "Add a to the" → "Add to the"
+  sanitized = sanitized.replace(/\b(a|an)\s+to\s+the\b/gi, 'to the');
+
+  // Multiple commas with optional spaces: ", , ," → ","
+  sanitized = sanitized.replace(/,(\s*,)+/g, ',');
+
+  // Orphan "the the" duplicates
+  sanitized = sanitized.replace(/\bthe\s+the\b/gi, 'the');
+
+  // Orphan prepositions at end: "Add to ." → "Add."
+  sanitized = sanitized.replace(/\b(to|for|from|in|on|at)\s+\./g, '.');
+
+  // Double periods: ".." → "."
+  sanitized = sanitized.replace(/\.{2,}/g, '.');
+
+  // Orphan colons: ": ." → "."
+  sanitized = sanitized.replace(/:\s*\./g, '.');
+
+  // Empty parenthetical content: "( )" or "(  )" → ""
+  sanitized = sanitized.replace(/\(\s+\)/g, '');
+
+  console.log(`[Sanitizer] 🧹 v9.0.11: Orphan syntax cleaned`);
 
   // ========================================
   // STEP 8: FINAL CLEANUP (v6.5.6 Enhanced)

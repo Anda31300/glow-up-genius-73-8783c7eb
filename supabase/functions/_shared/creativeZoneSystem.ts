@@ -3249,7 +3249,7 @@ ${EYE_CATCHLIGHT_SAFEGUARD}`
     zone: 'TRANSMISSIVE',
     integrity: HUMAN_ZONES.TRANSMISSIVE.defaultIntegrity,
     rgbAnchor: modulateRGB(palette.transmissive, intensity),
-    semanticDirective: `TRANSMISSIVE ZONE (${HUMAN_ZONES.TRANSMISSIVE.elements.join(', ')}): ANTI-COLLAGE - Light from SOURCE zone passes through hair edges and thin fabrics for natural scene integration. Soft edge blending. For HUMANS: subtle rim effect. For ANIMALS: NO rim glow, soft fur boundary only.`
+    semanticDirective: `TRANSMISSIVE ZONE (${HUMAN_ZONES.TRANSMISSIVE.elements.join(', ')}): ANTI-COLLAGE - Light from SOURCE zone passes through hair edges and thin fabrics for natural scene integration. Soft edge blending. For HUMANS: subtle rim effect. For ANIMALS: Opaque fur density. Sharp edge definition. No light bleed. No rim glow.`
   };
 
   // Apply Master Switch locks

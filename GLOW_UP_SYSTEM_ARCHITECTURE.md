@@ -1,9 +1,55 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.10 - ANTI-HALO FIX (Élimination Halos Lumineux Animaux)
+**Version**: v9.0.11 - POSE_FLEX & SANITIZER UPGRADE
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔓 v9.0.11 - POSE_FLEX & SANITIZER UPGRADE
+
+### Correctifs Appliqués
+
+**1. LOGIQUE DE POSE DYNAMIQUE (promptGenerator.ts)**
+- **SUBTLE**: POSE_LOCK conservé (verrouillé) ✅
+- **BALANCED/INTENSE**: POSE_FLEX (déverrouillé) - liberté créative tout en préservant l'anatomie
+
+```typescript
+// BALANCED Animal (ligne 961-965):
+🔐 POSE_FLEX (v9.0.11 - BALANCED CREATIVE FREEDOM):
+• PRESERVE breed identity and anatomical correctness
+• ALLOW subtle pose adjustments for better composition
+• KEEP authentic animal expression and natural movement
+• NO extreme distortions - maintain realistic animal proportions
+
+// INTENSE Animal (ligne 1107-1112):
+🔐 POSE_FLEX (v9.0.11 - INTENSE CREATIVE FREEDOM):
+• PRESERVE breed identity and core anatomical features
+• ALLOW dynamic pose adjustments for artistic expression
+• CREATIVE liberty on positioning while respecting species anatomy
+• NO anatomical impossibilities - keep realistic animal physics
+```
+
+**2. RENFORCEMENT TRANSMISSIVE ZONE (creativeZoneSystem.ts:3252)**
+```
+For ANIMALS: Opaque fur density. Sharp edge definition. No light bleed. No rim glow.
+```
+
+**3. NETTOYAGE SANITIZER (promptGenerator.ts:4111-4139)**
+Nouveau STEP 7.5 ajouté avec patterns pour:
+- Orphan articles: `"Add a to the cat"` → `"Add to the cat"`
+- Multiple commas: `", , , ,"` → `","`
+- Duplicate "the the" → "the"
+- Orphan prepositions: `"Add to ."` → `"Add."`
+- Double periods: `".."` → `"."`
+- Orphan colons: `": ."` → `"."`
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `promptGenerator.ts` | POSE_FLEX BALANCED/INTENSE + STEP 7.5 sanitizer |
+| `creativeZoneSystem.ts` | TRANSMISSIVE zone renforcée pour animaux |
 
 ---
 
