@@ -1,11 +1,11 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.1.8
+                    GLOW UP GENIUS - FLUX COMPLET v9.1.9
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.1.8 (KELVIN-SPECTRUM ENGINE - Thermal Profile Detection)
+Version: v9.1.9 (FINE ART KELVIN-SPECTRUM - Precision Thermal Calibration)
 
 ================================================================================
                           CHANGELOG
@@ -21,27 +21,30 @@ SOLUTION: Nouvelle fonction getThermalProfile() qui analyse lighting_conditions
           retourne par Gemini pour determiner le PROFIL THERMIQUE de l'image.
 
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ 🌡️ LES 5 PROFILS THERMIQUES (Kelvin Spectrum)                               │
+│ 🌡️ LES 5 PROFILS THERMIQUES (Kelvin Spectrum) - v9.1.9 FINE ART             │
 ├──────────────────────────────────────────────────────────────────────────────┤
-│ DEEP_WARM (3000K)  │ Sunset, Fire, Candle     │ Warmth: 100% │ Cool: 0%     │
-│ SOFT_WARM (4000K)  │ Indoor, Tungsten, Lamp   │ Warmth: 60%  │ Cool: 0%     │
+│ DEEP_WARM (2800K)  │ Sunset, Fire, Candle     │ Warmth: 100% │ Cool: 0%     │
+│ SOFT_WARM (3800K)  │ Indoor, Tungsten, Lamp   │ Warmth: 60%  │ Cool: 0%     │
 │ NEUTRAL  (5500K)   │ Daylight, Studio, Flash  │ Warmth: 40%  │ Cool: 0%     │
-│ COOL     (6500K)   │ Overcast, Shade, Rain    │ Warmth: 10%  │ Cool: 20%    │
-│ DEEP_COOL (9000K)  │ Neon, Night, Cyberpunk   │ Warmth: 0%   │ Cool: 40%    │
+│ COOL     (6500K)   │ Overcast, Shade, Rain    │ Warmth: 0%   │ Cool: 20%    │
+│ DEEP_COOL (8000K)  │ Neon, Night, Cyberpunk   │ Warmth: 0%   │ Cool: 40%    │
 └──────────────────────────────────────────────────────────────────────────────┘
 
-ADAPTATION PAR MOTEUR (V1, V2, V3):
+ADAPTATION PAR MOTEUR (V1, V2, V3) - v9.1.9:
 
   V1: THE SCULPTOR - Warmth dynamique selon profil thermique
     DEEP_WARM:  +15 Red/Yellow. Maximize golden tones. Allow warmth bleed.
-    NEUTRAL:    +5 Red/Yellow. Subtle warmth for life.
-    DEEP_COOL:  FROST LOCK. Warmth = 0. Sculpt with LUMINANCE ONLY.
+    SOFT_WARM:  +9 Red/Yellow. Subtle warm glow for indoor scenes.
+    NEUTRAL:    +6 Red/Yellow. Subtle warmth for life.
+    COOL:       🧊 FROST LOCK. Warmth = 0. Sculpt with LUMINANCE ONLY.
+    DEEP_COOL:  🧊 FROST LOCK. Warmth = 0. Sculpt with LUMINANCE ONLY.
 
-  V2: THE COLORIST - Split Toning adapte au spectre
-    DEEP_WARM:  Teal Shadows + RICH Amber Highlights (+18).
+  V2: THE COLORIST - Split Toning adapte au spectre (v9.1.9 NO AMBER/NO TEAL)
+    DEEP_WARM:  NO TEAL! Chocolate/Violet Shadows + RICH Amber Gold (+18).
+    SOFT_WARM:  Minimal Teal Shadows + Warm Amber Highlights.
     NEUTRAL:    Classic Teal/Amber balance.
-    COOL:       Teal Shadows + Pure White Highlights. Minimal amber.
-    DEEP_COOL:  CYAN Shadows + Magenta/White. KILL YELLOW completely.
+    COOL:       Teal Shadows + Pure White Highlights. Reduced amber.
+    DEEP_COOL:  NO AMBER! Cyan Shadows + Magenta/White. KILL YELLOW/ORANGE.
 
   V3: THE OPTICIAN - Caractere de nettete adapte
     WARM/NEUTRAL: ORGANIC Sharpness. Allow micro-contrast to have warmth.
@@ -66,6 +69,81 @@ FICHIERS MODIFIES:
   - promptGenerator.ts:4933-4996 (V1 SCULPTOR - KELVIN-SPECTRUM integration)
   - promptGenerator.ts:5107-5195 (V2 COLORIST - Thermal-aware split toning)
   - promptGenerator.ts:5311-5399 (V3 OPTICIAN - Thermal-aware sharpness)
+
+----------------------------------------------------------
+
+[v9.1.9] FINE ART KELVIN-SPECTRUM - Precision Thermal Calibration
+=================================================================
+OBJECTIF: Affiner le Kelvin-Spectrum Engine pour une precision Fine Art.
+          Resoudre les derniers cas de conflits couleurs/temperature.
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🎨 CHANGEMENT 1: VALEURS KELVIN AFFINÉES (Fine Art Standards)               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ ❌ AVANT       │ ✅ APRÈS       │ RAISON                                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ DEEP_WARM 3000K │ DEEP_WARM 2800K │ Plus chaud = plus dore (candle ~2700K)  │
+│ SOFT_WARM 4000K │ SOFT_WARM 3800K │ Tungsten réel = 3200-3800K              │
+│ DEEP_COOL 9000K │ DEEP_COOL 8000K │ Neon/Cyberpunk = 7000-8500K realiste    │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🧊 CHANGEMENT 2: V1 SCULPTOR - FROST LOCK ÉTENDU                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ ❌ AVANT:  Seulement DEEP_COOL → WARMTH = 0                                 │
+│ ✅ APRÈS:  COOL OR DEEP_COOL → WARMTH = 0 (Luminance Sculpting Only)        │
+│                                                                             │
+│ RAISON: Une photo en lumiere nuageuse (COOL 6500K) n'a pas besoin de       │
+│         warmth. Ajouter du jaune casse l'ambiance froide naturelle.         │
+│                                                                             │
+│ CODE:                                                                       │
+│   const isFrostLock = thermal.profile === 'DEEP_COOL' ||                    │
+│                       thermal.profile === 'COOL';                           │
+│   const warmthValue = isFrostLock ? 0 : Math.round(warmthAllowed * 15);     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🎨 CHANGEMENT 3: V2 COLORIST - NO AMBER / NO TEAL LOGIC                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ DEEP_COOL (Neon/Cyberpunk/Night):                                           │
+│   ❌ AVANT: shadowTeal=15, highlightAmber=10 → teinte jaune indésirable    │
+│   ✅ APRÈS: shadowTeal=22, highlightAmber=0 (NO AMBER)                      │
+│             Shadows: CYAN | Highlights: WHITE/MAGENTA                        │
+│             → KILL YELLOW/ORANGE complètement                               │
+│                                                                             │
+│ DEEP_WARM (Golden Hour/Fire/Candle):                                        │
+│   ❌ AVANT: shadowTeal=10, highlightAmber=18 → teinte froide dans ombres   │
+│   ✅ APRÈS: shadowTeal=0 (NO TEAL), highlightAmber=18                       │
+│             Shadows: CHOCOLATE/VIOLET | Highlights: AMBER GOLD              │
+│             → Ombres chaudes, pas froides                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ 🔍 CHANGEMENT 4: V3 OPTICIAN - FINE ART CAPS VÉRIFIÉS                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ Les caps v9.1.7 sont préservés et renforcés:                                │
+│   • Dehaze: max 20% (baseDehaze 12 + mods)                                  │
+│   • Micro-contrast: max 20% (baseMicroContrast 10 + mods)                   │
+│   • Sharpness: max 25% (baseSharpness 15 + mods)                            │
+│                                                                             │
+│ Sharpness Style par température:                                            │
+│   WARM/NEUTRAL: ORGANIC (contours doux, peau naturelle)                     │
+│   COOL/DEEP_COOL: CLINICAL (netteté glaciale, boost canal bleu)             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+RÉSUMÉ TECHNIQUE v9.1.9:
+  ✅ Kelvin values Fine Art: 2800K / 3800K / 5500K / 6500K / 8000K
+  ✅ V1: FROST LOCK si COOL ou DEEP_COOL (warmth = 0)
+  ✅ V2: NO AMBER pour DEEP_COOL (kill yellow/orange)
+  ✅ V2: NO TEAL pour DEEP_WARM (chocolate/violet shadows)
+  ✅ V3: Fine Art caps preservés (20/20/25%)
+  ✅ Anciennes logiques hardcodées supprimées
+
+FICHIERS MODIFIES:
+  - promptGenerator.ts: getThermalProfile() (kelvin values)
+  - promptGenerator.ts: buildPuristBlend() (V1 FROST LOCK extended)
+  - promptGenerator.ts: buildSculptorBlend() (V2 NO AMBER/TEAL logic)
+  - promptGenerator.ts: buildEditorialBlend() (V3 Fine Art verified)
 
 ----------------------------------------------------------
 

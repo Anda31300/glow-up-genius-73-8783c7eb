@@ -4488,16 +4488,16 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
     console.log(`[KELVIN-SPECTRUM] 🔥 DEEP_WARM detected → Maximize Golden Tones`);
     return {
       profile: 'DEEP_WARM',
-      kelvinEstimate: 3000,
+      kelvinEstimate: 2800,  // v9.1.9: Fine Art calibration
       warmthAllowed: 100,
       coolBoost: 0,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: DEEP_WARM (3000K)
+      directive: `🌡️ THERMAL PROFILE: DEEP_WARM (2800K) - FINE ART v9.1.9
 • Maximize Golden/Amber tones. Allow warmth bleed into shadows.
-• Kelvin: 3000K (candlelight/sunset warmth)
+• Kelvin: 2800K (candlelight/sunset warmth)
 • V1: FULL WARMTH PERMITTED (+15 Red/Yellow in Zone 0-4)
-• V2: Teal Shadows + RICH Amber Highlights
-• V3: Organic warmth in micro-contrast allowed`
+• V2: NO TEAL. Shadows = Rich Chocolate/Violet. Highlights = Amber Gold.
+• V3: ORGANIC sharpness. Texture-based, warm micro-contrast.`
     };
   }
 
@@ -4509,16 +4509,16 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
     console.log(`[KELVIN-SPECTRUM] 🌅 SOFT_WARM detected → Subtle warmth OK`);
     return {
       profile: 'SOFT_WARM',
-      kelvinEstimate: 4000,
+      kelvinEstimate: 3800,  // v9.1.9: Fine Art calibration
       warmthAllowed: 60,
       coolBoost: 0,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: SOFT_WARM (4000K)
+      directive: `🌡️ THERMAL PROFILE: SOFT_WARM (3800K) - FINE ART v9.1.9
 • Subtle warmth permitted. Don't overdo golden tones.
-• Kelvin: 4000K (warm interior lighting)
+• Kelvin: 3800K (warm interior/golden hour lighting)
 • V1: MODERATE WARMTH (+8 Red/Yellow in Zone 0-4)
-• V2: Balanced Teal/Amber split
-• V3: Neutral sharpening, slight warmth OK`
+• V2: Balanced split. Minimal Teal, Soft Amber.
+• V3: ORGANIC sharpness. Texture-based, neutral warmth.`
     };
   }
 
@@ -4530,16 +4530,16 @@ export function getThermalProfile(lightingConditions: string | undefined): Therm
     console.log(`[KELVIN-SPECTRUM] ❄️ DEEP_COOL detected → FROST LOCK, no warmth`);
     return {
       profile: 'DEEP_COOL',
-      kelvinEstimate: 9000,
+      kelvinEstimate: 8000,  // v9.1.9: Fine Art calibration
       warmthAllowed: 0,
       coolBoost: 40,
       needsTintCorrection: false,
-      directive: `🌡️ THERMAL PROFILE: DEEP_COOL (9000K) - FROST LOCK
+      directive: `🌡️ THERMAL PROFILE: DEEP_COOL (8000K+) - FROST LOCK - FINE ART v9.1.9
 • NO WARMTH ALLOWED. Preserve Blue/Cyan/Magenta integrity.
-• Kelvin: 9000K+ (night/neon/cyberpunk)
+• Kelvin: 8000K+ (night/neon/cyberpunk)
 • V1: FROST LOCK - Sculpt with LUMINANCE ONLY. Zero warmth injection.
-• V2: Cyan Shadows + Magenta/White Highlights. KILL YELLOW.
-• V3: Clinical Sharpness. Icy Clarity. Boost Blue channel micro-contrast.`
+• V2: NO AMBER. Shadows = Cyan. Highlights = White/Magenta. KILL YELLOW/ORANGE.
+• V3: CLINICAL sharpness. High-Pass Icy Clarity. Blue channel micro-contrast.`
     };
   }
 
@@ -4935,12 +4935,13 @@ function buildPuristBlend(
   const thermal = getThermalProfile(lightingConditions);
   console.log(`[V1 SCULPTOR] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, warmthAllowed=${thermal.warmthAllowed}%, kelvin=${thermal.kelvinEstimate}K`);
 
-  // v9.1.8: SMART WARMTH based on ACTUAL IMAGE LIGHTING (not derivative name)
-  // warmthAllowed: 0-100% → warmthValue: 0-15
-  const maxWarmth = 15;  // Maximum warmth value
-  const warmthValue = Math.round((thermal.warmthAllowed / 100) * maxWarmth);
-  const isFrostLock = thermal.profile === 'DEEP_COOL' || thermal.warmthAllowed === 0;
-  console.log(`[V1 SCULPTOR] 🌡️ Warmth=${warmthValue} (isFrostLock=${isFrostLock})`);
+  // v9.1.9: SMART WARMTH based on ACTUAL IMAGE LIGHTING (FINE ART)
+  // RULE: COOL or DEEP_COOL → WARMTH = 0% (Luminance Sculpting Only)
+  // RULE: WARM/NEUTRAL → Warmth = +5% (Subtle) to +15% (Intense)
+  const isFrostLock = thermal.profile === 'DEEP_COOL' || thermal.profile === 'COOL';
+  const maxWarmth = 15;  // Maximum warmth value (Fine Art: never more than +15%)
+  const warmthValue = isFrostLock ? 0 : Math.round((thermal.warmthAllowed / 100) * maxWarmth);
+  console.log(`[V1 SCULPTOR] 🌡️ v9.1.9 FINE ART: Warmth=${warmthValue}% (isFrostLock=${isFrostLock}, profile=${thermal.profile})`);
 
   // v9.1.8: TINT CORRECTION directive for mixed/fluorescent lighting
   const tintCorrectionDirective = thermal.needsTintCorrection
@@ -4983,7 +4984,7 @@ function buildPuristBlend(
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `V1: THE SCULPTOR - Volume & Warmth (PHYSICS v9.1.8 KELVIN-SPECTRUM)
+    philosophy: `V1: THE SCULPTOR - Volume & Warmth (PHYSICS v9.1.9 FINE ART KELVIN-SPECTRUM)
 ${tintCorrectionDirective}
 ${thermal.directive}
 
@@ -5118,37 +5119,53 @@ function buildSculptorBlend(
   const baseShadowTeal = 10 * strength;
   const baseHighlightAmber = 10 * strength;
 
-  // KELVIN-SPECTRUM color grading logic:
-  // DEEP_WARM: Rich amber highlights, reduced teal
-  // NEUTRAL: Classic teal/amber balance
-  // COOL: More teal, pure white highlights (no amber)
-  // DEEP_COOL: Cyan shadows, KILL YELLOW, add magenta accents
+  // v9.1.9: KELVIN-SPECTRUM FINE ART Split Toning Logic
+  // RULE: DEEP_COOL → NO AMBER. Highlights = White/Magenta.
+  // RULE: DEEP_WARM → NO TEAL. Shadows = Chocolate/Violet.
   let shadowTeal: number;
   let highlightAmber: number;
   let colorGradeStyle: string;
+  let shadowColor: string;
+  let highlightColor: string;
 
   if (thermal.profile === 'DEEP_COOL') {
+    // ❄️ CYBERPUNK/NIGHT: NO AMBER - Kill all yellow/orange
     shadowTeal = Math.round(baseShadowTeal * 1.5);  // Enhanced cyan shadows
-    highlightAmber = 0;  // KILL YELLOW completely
-    colorGradeStyle = 'CYBER/NIGHT: Cyan Shadows + Magenta/White Highlights. KILL YELLOW.';
+    highlightAmber = 0;  // NO AMBER - KILL YELLOW/ORANGE completely
+    shadowColor = 'CYAN';
+    highlightColor = 'WHITE/MAGENTA';
+    colorGradeStyle = 'CYBER/NIGHT: NO AMBER. Cyan Shadows + Magenta/White Highlights. KILL YELLOW.';
   } else if (thermal.profile === 'COOL') {
-    shadowTeal = Math.round(baseShadowTeal * 1.3);  // More teal
-    highlightAmber = Math.round(baseHighlightAmber * 0.3);  // Minimal amber
-    colorGradeStyle = 'CRISP COOL: Teal Shadows + Pure White Highlights. Minimal amber.';
+    // 🌧️ OVERCAST: Teal shadows, pure white highlights
+    shadowTeal = Math.round(baseShadowTeal * 1.3);
+    highlightAmber = 0;  // No amber for cool images
+    shadowColor = 'TEAL';
+    highlightColor = 'PURE WHITE';
+    colorGradeStyle = 'CRISP COOL: Teal Shadows + Pure White Highlights. No amber.';
   } else if (thermal.profile === 'DEEP_WARM') {
-    shadowTeal = Math.round(baseShadowTeal * 0.6);  // Reduced teal
-    highlightAmber = Math.round(baseHighlightAmber * 1.8);  // Rich amber
-    colorGradeStyle = 'CINEMATIC WARMTH: Teal Shadows + RICH Amber Highlights.';
+    // 🔥 SUNSET/FIRE: NO TEAL - Rich chocolate/violet shadows
+    shadowTeal = 0;  // NO TEAL - Kill blue in shadows
+    highlightAmber = Math.round(baseHighlightAmber * 1.8);  // Rich amber gold
+    shadowColor = 'CHOCOLATE/VIOLET';
+    highlightColor = 'AMBER GOLD';
+    colorGradeStyle = 'GOLDEN HOUR: NO TEAL. Chocolate/Violet Shadows + Amber Gold Highlights.';
   } else if (thermal.profile === 'SOFT_WARM') {
-    shadowTeal = Math.round(baseShadowTeal * 0.8);
-    highlightAmber = Math.round(baseHighlightAmber * 1.3);
-    colorGradeStyle = 'WARM CINEMA: Balanced Teal/Amber with warm bias.';
+    // 🌅 INDOOR/GOLDEN: Minimal teal, warm amber
+    shadowTeal = Math.round(baseShadowTeal * 0.3);  // Minimal teal
+    highlightAmber = Math.round(baseHighlightAmber * 1.5);
+    shadowColor = 'SUBTLE TEAL';
+    highlightColor = 'SOFT AMBER';
+    colorGradeStyle = 'WARM CINEMA: Minimal Teal Shadows + Soft Amber Highlights.';
   } else {
-    // NEUTRAL - classic Hollywood split tone
+    // ☀️ NEUTRAL - classic Hollywood split tone
     shadowTeal = Math.round(baseShadowTeal);
     highlightAmber = Math.round(baseHighlightAmber);
+    shadowColor = 'TEAL';
+    highlightColor = 'AMBER';
     colorGradeStyle = 'CLASSIC CINEMA: Balanced Teal Shadows + Amber Highlights.';
   }
+
+  console.log(`[V2 COLORIST] 🎬 v9.1.9 FINE ART: ${colorGradeStyle} (shadowTeal=${shadowTeal}, highlightAmber=${highlightAmber})`);
 
   const baseContrastCurve = 12 * strength;
   const contrastCurve = Math.round(baseContrastCurve + (dzp.microContrastMod / 3));   // Contrast influenced by micro-contrast
@@ -5180,18 +5197,18 @@ function buildSculptorBlend(
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `V2: THE COLORIST - Cinema (PHYSICS v9.1.8 KELVIN-SPECTRUM)
+    philosophy: `V2: THE COLORIST - Cinema (PHYSICS v9.1.9 FINE ART KELVIN-SPECTRUM)
 ${tintCorrectionDirective}
 ${thermal.directive}
 
 🚨 RULE: Do NOT change the background. Do NOT tint skin.
 
-🎬 THERMAL-AWARE COLOR GRADE: ${colorGradeStyle}
+🎬 v9.1.9 THERMAL-AWARE COLOR GRADE: ${colorGradeStyle}
 
 PHYSICS: Split Toning @ ${thermal.kelvinEstimate}K (${thermal.profile}).
-SHADOWS (Zone 0-3): ${thermal.profile === 'DEEP_COOL' ? 'CYAN infusion (+' + shadowTeal + '%). No teal, pure cyan.' : 'Teal/Cyan infusion (+' + shadowTeal + '%).'}
+SHADOWS (Zone 0-3): ${shadowColor} ${shadowTeal > 0 ? '(+' + shadowTeal + '%)' : '(NO TEAL)'}. ${thermal.profile === 'DEEP_WARM' ? 'Rich chocolate/violet depth.' : ''}
 MIDTONES (Zone 4-7): IDENTITY LOCK. Skin tones must remain neutral/warm.
-HIGHLIGHTS (Zone 8-10): ${thermal.profile === 'DEEP_COOL' ? 'MAGENTA/WHITE. KILL ALL YELLOW.' : highlightAmber > 0 ? 'Amber warmth (+' + highlightAmber + '%).' : 'PURE WHITE ANCHOR. No amber.'}
+HIGHLIGHTS (Zone 8-10): ${highlightColor} ${highlightAmber > 0 ? '(+' + highlightAmber + '%)' : '(NO AMBER)'}. ${thermal.profile === 'DEEP_COOL' ? 'KILL ALL YELLOW/ORANGE.' : ''}
 DEPTH: Color grade applies to ATMOSPHERE, not SURFACE.
 
 ═══════════════════════════════════════════════════════════════════════════
@@ -5350,7 +5367,7 @@ function buildEditorialBlend(
   const baseSharpness = 15 * strength;  // REDUCED from 30 to 15
   const sharpness = Math.min(25, Math.round(baseSharpness + (dzp.microContrastMod / 2)));  // CAPPED at 25% MAX
 
-  console.log(`[V3 OPTICIAN] 🎯 v9.1.8 FINE ART: dehaze=${dehaze}%, microContrast=${microContrast}%, sharpness=${sharpness}%, blueBoost=${blueChannelBoost}%`);
+  console.log(`[V3 OPTICIAN] 🎯 v9.1.9 FINE ART: dehaze=${dehaze}% (max 20), microContrast=${microContrast}% (max 20), sharpness=${sharpness}% (max 25), blueBoost=${blueChannelBoost}%`);
 
   // White balance shift based on derivative warmth
   const wbDescription = dzp.warmthShift >= 200
@@ -5372,7 +5389,7 @@ function buildEditorialBlend(
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS v9.1.8 KELVIN-SPECTRUM)
+    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS v9.1.9 FINE ART KELVIN-SPECTRUM)
 ${tintCorrectionDirective}
 ${thermal.directive}
 
