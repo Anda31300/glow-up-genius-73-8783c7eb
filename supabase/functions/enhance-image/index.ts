@@ -299,15 +299,33 @@ serve(async (req) => {
             // CRITICAL: "anthropomorphic" and "humanized" force cartoon rendering on animals
             const TOXIC_CARTOON_REGEX = /\b(cartoon|pixar|disney|cgi|3d render|illustration|animated|anime|comic|claymation|stop.?motion|dreamworks|ghibli|rendered|stylized|anthropomorphic|humanized|humanoid|mascot|character design|plush|stuffed|toy.?like|furry art|chibi)\b/gi;
 
-            const recipeDescription = rawRecipeDescription
+            // v9.0.9 FIX: ANTI-DÉLIRE filter for animals - Gemini sometimes hallucinates dangerous props
+            // Alcohol, human accessories, and pose modifications are FORBIDDEN for animals
+            const isAnimalCategory = category.toLowerCase().includes('animal') || category.toLowerCase().includes('pet');
+            const ANIMAL_SAFETY_REGEX = /\b(champagne|wine|beer|alcohol|cocktail|whiskey|vodka|drinking|glass of|holding glass|paw holding|holding in paw|wearing glasses|sunglasses on|hat on|bow tie|tuxedo|dress|clothing|costume|human.?like pose|standing upright|bipedal|two legs)\b/gi;
+
+            let recipeDescription = rawRecipeDescription
               .replace(TOXIC_CARTOON_REGEX, '')
               .replace(/\s{2,}/g, ' ')
               .trim();
 
-            const recipeCoherentPrompt = rawCoherentPrompt
+            let recipeCoherentPrompt = rawCoherentPrompt
               .replace(TOXIC_CARTOON_REGEX, '')
               .replace(/\s{2,}/g, ' ')
               .trim();
+
+            // v9.0.9: Additional sanitization for animal categories
+            if (isAnimalCategory) {
+              const beforeDesc = recipeDescription;
+              const beforePrompt = recipeCoherentPrompt;
+
+              recipeDescription = recipeDescription.replace(ANIMAL_SAFETY_REGEX, '').replace(/\s{2,}/g, ' ').trim();
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(ANIMAL_SAFETY_REGEX, '').replace(/\s{2,}/g, ' ').trim();
+
+              if (beforeDesc !== recipeDescription || beforePrompt !== recipeCoherentPrompt) {
+                console.log(`[Variant ${i}] 🚫 v9.0.9: ANIMAL SAFETY - Removed dangerous props/poses from Gemini hallucination`);
+              }
+            }
 
             if (rawCoherentPrompt !== recipeCoherentPrompt || rawRecipeDescription !== recipeDescription) {
               console.log(`[Variant ${i}] 🧹 v9.0.4: Cleaned toxic cartoon/CGI words from Gemini context`);

@@ -1,9 +1,65 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.8 - INTELLIGENT DEPTH & SANITIZER GOLDEN MASTER
+**Version**: v9.0.9 - SÉCURITÉ ANIMAUX (Anti-Délire + POSE_LOCK Forcé)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🔐 v9.0.9 - SÉCURITÉ ANIMAUX (Anti-Délire + POSE_LOCK Forcé)
+
+### Problèmes Résolus
+1. **Hallucinations Gemini**: Gemini suggérait des props dangereux pour animaux (champagne, verre, costume)
+2. **POSE_LOCK manquant en Intense**: Les animaux pouvaient avoir leur pose modifiée
+3. **bagRED persistant**: Le typo apparaît encore dans les prompts générés malgré le code corrigé
+
+### Solution 1: ANTI-DÉLIRE FILTER (enhance-image/index.ts)
+
+Ajouté un filtre de sécurité spécifique pour les catégories animales:
+
+```typescript
+// v9.0.9 FIX: ANTI-DÉLIRE filter for animals
+const isAnimalCategory = category.toLowerCase().includes('animal') || category.toLowerCase().includes('pet');
+const ANIMAL_SAFETY_REGEX = /\b(champagne|wine|beer|alcohol|cocktail|whiskey|vodka|drinking|glass of|holding glass|paw holding|holding in paw|wearing glasses|sunglasses on|hat on|bow tie|tuxedo|dress|clothing|costume|human.?like pose|standing upright|bipedal|two legs)\b/gi;
+
+if (isAnimalCategory) {
+  recipeDescription = recipeDescription.replace(ANIMAL_SAFETY_REGEX, '').replace(/\s{2,}/g, ' ').trim();
+  recipeCoherentPrompt = recipeCoherentPrompt.replace(ANIMAL_SAFETY_REGEX, '').replace(/\s{2,}/g, ' ').trim();
+}
+```
+
+### Solution 2: POSE_LOCK FORCÉ POUR ANIMAUX
+
+Ajouté `POSE_LOCK (v9.0.9 - MANDATORY FOR ANIMALS)` dans:
+- `buildCreativeMotorIntense()` - section ANIMAL EDITION
+- `buildCreativeMotorBalanced()` - section ANIMAL EDITION
+- `buildCreativeMotorSubtle()` - déjà présent (POSE_LOCK existait)
+
+```typescript
+🔐 POSE_LOCK (v9.0.9 - MANDATORY FOR ANIMALS):
+• IDENTICAL body position, angle, and composition as original
+• NO "Adjust head angle" - head position is SACRED
+• NO "Improve body stance" - body posture is FROZEN
+• Animals do NOT need "pose optimization" - they are PERFECT as photographed
+• ANY pose modification = REJECTED output
+```
+
+### Solution 3: bagRED - DIAGNOSTIC
+
+**STATUT: ZÉRO INSTANCE DANS LE CODE SOURCE**
+```bash
+grep -r "bagRED" supabase/functions/ → 0 résultats
+```
+
+Toutes les instances utilisent `SACRED`:
+- Ligne 825: `SACRED - v8.0.21` (Subtle)
+- Ligne 955: `SACRED - v8.0.21` (Balanced)
+- Ligne 1101: `SACRED - v9.0.2` (Intense)
+
+**SI bagRED APPARAÎT ENCORE DANS LES PROMPTS:**
+→ Les fonctions Supabase n'ont PAS été redéployées
+→ Solution: `npx supabase functions deploy enhance-image`
 
 ---
 

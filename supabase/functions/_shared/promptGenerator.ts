@@ -958,6 +958,10 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 • BODY STRUCTURE: Natural animal proportions, realistic anatomy
 • EXPRESSION: Authentic animal expression and gaze
 
+🔐 POSE_LOCK (v9.0.9 - MANDATORY FOR ANIMALS):
+• IDENTICAL body position, angle, and composition as original
+• NO pose modifications - animals are PERFECT as photographed
+
 📸 COAT ENHANCEMENT (Professional Animal Photography):
 • Anisotropic reflection on fur strands (Kajiya-Kay model)
 • Coat depth layering (undercoat vs guard hairs)
@@ -1097,6 +1101,13 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 • FUR PATTERN: EXACT color patterns, markings, unique coat features
 • BODY STRUCTURE: Natural animal proportions, realistic anatomy
 • EXPRESSION: Authentic animal expression and gaze
+
+🔐 POSE_LOCK (v9.0.9 - MANDATORY FOR ANIMALS):
+• IDENTICAL body position, angle, and composition as original
+• NO "Adjust head angle" - head position is SACRED
+• NO "Improve body stance" - body posture is FROZEN
+• Animals do NOT need "pose optimization" - they are PERFECT as photographed
+• ANY pose modification = REJECTED output
 
 📸 FUR/COAT RENDERING (Kajiya-Kay Anisotropic Model):
 • Anisotropic reflection on individual fur strands
