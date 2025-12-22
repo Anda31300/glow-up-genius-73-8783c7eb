@@ -1335,12 +1335,12 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   // ═══════════════════════════════════════════════════════════════════════════
   // 0. SCENE_GEOMETRY_LOCK - v9.1.5 ULTIMATE SECURITY (FIRST!)
   // ═══════════════════════════════════════════════════════════════════════════
+  // v9.2.3: HARDCODED TITLES - No variables, no versions (prevents ghost text bugs)
   const SCENE_GEOMETRY_LOCK = `
-🔒 SCENE_GEOMETRY_LOCK (ULTIMATE SECURITY - v9.1.5):
-• FREEZE all background pixels. The location is IMMUTABLE.
-• Do NOT interpret depth-of-field as an instruction to change the scene.
-• Do NOT hallucinate new backgrounds, settings, or locations.
-• Background pixels are READ-ONLY. Only QUALITY improvements allowed (denoise, sharpen).
+SCENE_GEOMETRY_LOCK (ABSOLUTE):
+FREEZE all background pixels. Location is LOCKED.
+Do NOT hallucinate new backgrounds, settings, or locations.
+Background pixels are READ-ONLY. Only QUALITY improvements allowed.
 `.trim();
   console.log(`[FaithfulEngine] 🔒 SCENE_GEOMETRY_LOCK v9.1.5: ACTIVATED`);
 
@@ -1353,25 +1353,24 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const catLowerBio = (category || '').toLowerCase();
   const isAnimalCategoryBio = catLowerBio.includes('pet') || catLowerBio.includes('animal');
 
-  // 🐾 ANIMAL BIOMETRIC LOCK - Morphology + Breed Identity
+  // v9.2.3: HARDCODED - No SACRED (gets filtered), no versions
   const ANIMAL_BIOMETRIC_LOCK = `
-🐾 ANIMAL_BIOMETRIC_LOCK (SACRED - v9.0.13b):
-• STRICT MORPHOLOGY LOCK: Preserve EXACT snout length, ear shape/position, and eye placement.
-• BREED IDENTITY: Do NOT change breed. A tabby stays a tabby. A golden retriever stays golden.
-• FUR PATTERN LOCK: Markings are ID. Stripes, spots, patches = PIXEL-PERFECT preservation.
-• EYE COLOR: Lock original iris color. No brightening, no color shift.
-• EXPRESSION LOCK: Expression must remain IDENTICAL. Same gaze direction, same mouth position.
-• POSE FREEZE: Keep original body position, head tilt, and limb arrangement EXACTLY.
-• FORBIDDEN: Breed mixing, pattern alteration, snout reshaping, ear repositioning, expression change.
+ANIMAL_BIOMETRIC_LOCK (IMMUTABLE):
+STRICT MORPHOLOGY: Preserve EXACT snout length, ear shape, eye placement.
+BREED IDENTITY: Do NOT change breed. A tabby stays a tabby.
+FUR PATTERN: Markings are ID. Stripes, spots, patches = PIXEL-PERFECT.
+EYE COLOR: Lock original iris color. No brightening, no color shift.
+EXPRESSION: Must remain IDENTICAL. Same gaze direction, same mouth position.
+FORBIDDEN: Breed mixing, pattern alteration, snout reshaping.
 `.trim();
 
-  // 🦴 HUMAN BIOMETRIC LOCK - Osteological Structure + Iris Pigment
+  // v9.2.3: HARDCODED - No SACRED (gets filtered to "background"), no versions
   const HUMAN_BIOMETRIC_LOCK = `
-🦴 BIOMETRIC_LOCK (SACRED - v8.0):
-• OSTEOLOGICAL ANCHORS: Lock Zygomatic arch (cheekbone width), Mandibular angle (jawline shape), Interpupillary distance (eye spacing).
-• IRIS PIGMENT LOCK: Do NOT change eye color. Do NOT brighten dark eyes. Do NOT add colored reflections.
-• FACIAL GEOMETRY: Touch TEXTURE only, NEVER bone structure. Face proportions are SACRED.
-• FORBIDDEN: Golden ratio corrections, facial symmetry enforcement, nose refinement, jawline slimming.
+BIOMETRIC_LOCK (IMMUTABLE):
+BONE STRUCTURE: Lock cheekbone width, jawline shape, eye spacing.
+IRIS PIGMENT: Do NOT change eye color. Do NOT brighten dark eyes.
+FACIAL GEOMETRY: Touch TEXTURE only, NEVER bone structure. Face proportions are LOCKED.
+FORBIDDEN: Golden ratio corrections, facial symmetry enforcement, nose refinement, jawline slimming.
 `.trim();
 
   // Select appropriate biometric lock based on category
@@ -1386,13 +1385,13 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   // ═══════════════════════════════════════════════════════════════════════════
   // 2. CLOTHING_LOCK - Hue + Luminance Preservation
   // ═══════════════════════════════════════════════════════════════════════════
+  // v9.2.3: HARDCODED
   const CLOTHING_LOCK = `
-👔 CLOTHING_LOCK (ABSOLUTE - v8.0):
-• STRICTLY PRESERVE original clothing HUE and LUMINANCE values.
-• Do NOT interpret shadow fall-off as fabric color change.
-• Black stays Black. White stays White. Navy stays Navy.
-• Do NOT add, remove, or change any clothing item.
-• Color grading applies to SKIN and BACKGROUND only, never to clothing.
+CLOTHING_LOCK (ABSOLUTE):
+PRESERVE original clothing HUE and LUMINANCE values.
+Black stays Black. White stays White. Navy stays Navy.
+Do NOT add, remove, or change any clothing item.
+Color adjustments apply to SKIN and BACKGROUND only, never to clothing.
 `.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1401,18 +1400,16 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   // CRITICAL FIX: User wants RESTORATION, not "blur preservation"
   // Goal: Sharpen aggressively BUT align with original pixels (don't invent new animal)
   // ═══════════════════════════════════════════════════════════════════════════
+  // v9.2.3: HARDCODED
   let SMART_RESTORATION_LOCK = '';
   if (isAnimalCategoryBio) {
-    // Animals need aggressive restoration while preserving identity
     SMART_RESTORATION_LOCK = `
-🔬 SMART_RESTORATION_LOCK (v9.0.13b - HIGH-FIDELITY DEBLUR):
-• DEBLUR STRATEGY: High-Fidelity Restoration. Sharpen and recover details AGGRESSIVELY.
-• CONSTRAINT: Every reconstructed feature must ALIGN PERFECTLY with original blurred pixels.
-• Do NOT move features. Do NOT change gaze direction. Do NOT shift eye position.
-• REVEAL the true underlying subject - do NOT generate a new one.
-• Reconstructed snout, ears, eyes must occupy the SAME pixel locations as source.
-• If source shows left ear at position X, restored ear must be at position X.
-• GOAL: Sharp version of THIS animal, not a sharp version of A SIMILAR animal.
+SMART_RESTORATION_LOCK (HIGH-FIDELITY):
+DEBLUR STRATEGY: Sharpen and recover details AGGRESSIVELY.
+CONSTRAINT: Every reconstructed feature must ALIGN with original pixels.
+Do NOT move features. Do NOT change gaze direction.
+REVEAL the true underlying subject - do NOT generate a new one.
+GOAL: Sharp version of THIS animal, not a similar animal.
 `.trim();
     console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.0.13b: ACTIVATED for animal category`);
   }
@@ -1428,14 +1425,15 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
     ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty'].some(h => catLower.includes(h)) ||
     catLower.includes('pet') || catLower.includes('animal');
 
+  // v9.2.3: HARDCODED - No SACRED (gets filtered), no versions
   let POSE_LOCK = '';
   if (isPosableCategory) {
     POSE_LOCK = `
-🚶 POSE_LOCK (ABSOLUTE - v9.0.12 - FAITHFUL MODE):
-• STRICTLY PRESERVE original body position, head angle, and gesture.
-• NO movement authorized - subject stance is SACRED.
-• NO posture correction, NO angle adjustment, NO repositioning.
-• Limbs, torso, head orientation: FROZEN as photographed.
+POSE_LOCK (ABSOLUTE):
+PRESERVE original body position, head angle, and gesture.
+NO movement authorized - subject stance is LOCKED.
+NO posture correction, NO angle adjustment, NO repositioning.
+Limbs, torso, head orientation: FROZEN as photographed.
 `.trim();
     console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12b: ACTIVATED for ${category}`);
   } else {
@@ -5162,10 +5160,9 @@ VOLUME SCULPTING:
 • Foreground subject: Preserve natural luminosity
 • Creates depth separation via LUMINOSITY only
 
-⚠️ CRITICAL: NO COLOR GRADING. This is LUMINOSITY ONLY.
-• NO global color tint applied
-• NO warm/cool shift
-• Pure light/dark mathematical operations`,
+LUMINOSITY GRADING: No global filter overlay.
+Color adjustments apply strictly to specific zones.
+Pure light/dark mathematical operations for depth.`,
     technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - v9.1.2 DERIVATIVE-AWARE):
 
 🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:

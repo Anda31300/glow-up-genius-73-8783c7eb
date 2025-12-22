@@ -544,6 +544,49 @@ Avant de valider toute modification, répondre OUI à chaque question:
 
 ---
 
+## 🔒 RÈGLES DE TEMPLATES PROMPT (v9.2.3)
+
+### TITRES DES LOCKS - HARDCODÉS UNIQUEMENT
+
+**INTERDICTION ABSOLUE** d'utiliser des variables dans les titres de LOCKS.
+
+```typescript
+// ❌ INTERDIT - Variables dans les titres (cause bugs "ghost text")
+const BIOMETRIC_LOCK = `
+🦴 BIOMETRIC_LOCK (${framing} - ${version}):
+• Face proportions are ${framing}.
+`.trim();
+
+// ✅ CORRECT - Titres hardcodés, pas de versions
+const BIOMETRIC_LOCK = `
+BIOMETRIC_LOCK (IMMUTABLE):
+BONE STRUCTURE: Lock cheekbone width, jawline shape, eye spacing.
+Face proportions are LOCKED.
+`.trim();
+```
+
+**Raisons:**
+1. Les variables peuvent être `undefined` → texte fantôme "(background - )"
+2. Les versions (v9.x.x) sont supprimées par le sanitizer → parenthèses vides
+3. Certains mots ("SACRED") sont filtrés par Replicate → remplacés par "background"
+
+**MOTS À ÉVITER DANS LES PROMPTS:**
+- `SACRED` → Utiliser `IMMUTABLE` ou `LOCKED`
+- Versions `vX.X.X` → Ne pas inclure dans le texte visible
+- Variables `${anything}` dans les titres de sections
+
+### NOMS STANDARDS DES LOCKS
+
+| Lock | Titre Correct |
+|------|---------------|
+| SCENE_GEOMETRY_LOCK | `(ABSOLUTE)` |
+| BIOMETRIC_LOCK | `(IMMUTABLE)` |
+| CLOTHING_LOCK | `(ABSOLUTE)` |
+| POSE_LOCK | `(ABSOLUTE)` |
+| SMART_RESTORATION_LOCK | `(HIGH-FIDELITY)` |
+
+---
+
 ## 📖 GLOSSAIRE DES TERMES MÉTIER
 
 | Terme | Définition | Exemple |

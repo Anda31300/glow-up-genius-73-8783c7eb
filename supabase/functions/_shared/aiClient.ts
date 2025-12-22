@@ -716,22 +716,21 @@ function optimizeForNanoBanana(prompt: string): string {
   // 🛡️ V4 PURIST EXCEPTION: Keep ALL technical terms - NO translation allowed
   // This mode is "Puriste" - it needs precise calibration vocabulary
   // ═══════════════════════════════════════════════════════════════════════════
+  // v9.2.3: FIXED - Removed overly broad markers that matched V1 prompts
   const v4PuristMarkers = [
-    // Primary V4 markers
-    'D65',                       // White balance reference
+    // Primary V4 markers (SPECIFIC to V4 only)
+    'D65',                       // White balance reference (V4 specific)
     'V4 THE PURIST',             // Explicit mode name
     'V4 CORRECTOR',              // V4 signature
+    'V4 RESTORER',               // V4 signature
     'TECHNICAL REFERENCE',       // Technical mode flag
-    'CALIBRATED',                // Calibration mode
-    // Technical terms that indicate V4 mode
-    'Neutral Grey',              // Calibration target
-    'Neutral Gray',              // US spelling
-    'White Balance',             // WB correction
-    'Frequency Separation',      // Technical retouching term
+    'CALIBRATED NEUTRAL',        // Calibration mode (more specific)
+    // Technical terms ONLY in V4 context
+    'Neutral Grey Card',         // Calibration target (more specific)
     'Color Checker',             // Calibration tool reference
     'Reference Target',          // Calibration vocabulary
-    'NO RELIGHTING',             // V4 specific rule
-    'PHYSICS:'                   // V4 physics section marker
+    // REMOVED: 'PHYSICS:', 'White Balance', 'Frequency Separation', 'Neutral Grey/Gray'
+    // These were too broad and matched V1/V2/V3 prompts!
   ];
 
   const isV4Purist = v4PuristMarkers.some(marker => prompt.includes(marker));
@@ -1067,6 +1066,15 @@ export async function callNanoBananaImageGeneration(
       console.log(`[aiClient] 🍌 POST-OPTIMIZATION (${cleanPrompt.length} chars):`);
       console.log(`[aiClient] ${cleanPrompt.substring(0, 300)}${cleanPrompt.length > 300 ? '...' : ''}`);
       console.log(`[aiClient] ════════════════════════════════════════`);
+
+      // 🔍 v9.2.3 DEBUG: Check if technical jargon was translated
+      console.log(`[FINAL CHECK] Has "Zone I"? ${cleanPrompt.includes('Zone I')}`);
+      console.log(`[FINAL CHECK] Has "Zone 0-4"? ${cleanPrompt.includes('Zone 0-4')}`);
+      console.log(`[FINAL CHECK] Has "High-Pass"? ${cleanPrompt.includes('High-Pass') || cleanPrompt.includes('High-pass')}`);
+      console.log(`[FINAL CHECK] Has "Micro-contrast"? ${cleanPrompt.includes('Micro-contrast') || cleanPrompt.includes('micro-contrast')}`);
+      if (cleanPrompt.includes('Zone I') || cleanPrompt.includes('High-Pass') || cleanPrompt.includes('High-pass')) {
+        console.warn(`[FINAL CHECK] ⚠️ TECHNICAL JARGON STILL PRESENT - Optimizer may have failed!`);
+      }
 
       // 🎯 v9.2.2: Final log showing EXACTLY what is sent to Replicate
       console.log(`[aiClient] 🚀 SENDING PROMPT TO REPLICATE (mode=${explicitMode}, ${cleanPrompt.length} chars):`);

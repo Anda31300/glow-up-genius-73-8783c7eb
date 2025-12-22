@@ -130,6 +130,102 @@ FICHIERS MODIFIÉS:
 
 ----------------------------------------------------------
 
+[v9.2.2b] HOTFIX - Nettoyage Parenthèses Vides
+============================================================
+
+PROBLÈMES IDENTIFIÉS:
+  1. Parenthèses vides: "(ULTIMATE SECURITY - )" après nettoyage des versions
+  2. Contradiction V1: "NO COLOR GRADING" puis "Teal/Amber split"
+
+CORRECTIONS:
+  - Ajout regex cleanup: `(/\([^)]*-\s*\)/g, '')` pour nettoyer les parenthèses vides
+  - Fix contradiction thermique: suppression "Teal/Amber" des directives NEUTRAL
+
+----------------------------------------------------------
+
+[v9.2.3] CRITICAL FIX - Variables Fantômes & Optimiseur
+============================================================
+
+🚨 MISSION CRITIQUE: Réparer les bugs de syntaxe et contradictions identifiés.
+
+DIAGNOSTIC DES BUGS:
+  1. Bug "Background": BIOMETRIC_LOCK (background - )
+     → Variable ${framing} évaluée à "background" par filtre externe
+  2. Bug "Vides": (ULTIMATE SECURITY - )
+     → Variable de version manquante après sanitization
+  3. Bug "Contradiction": V1 dit "NO COLOR GRADING" puis applique "Teal/Amber"
+  4. Échec Optimiseur: Jargon technique ("Zone I", "High-pass") toujours présent
+     → V4 markers trop larges matchaient V1/V2/V3!
+
+FIX 1: TITRES HARDCODÉS (promptGenerator.ts)
+--------------------------------------------
+
+AVANT (variables dynamiques):
+  SCENE_GEOMETRY_LOCK (ULTIMATE SECURITY - ${version})
+  BIOMETRIC_LOCK (SACRED - ${version})
+  CLOTHING_LOCK (ABSOLUTE - ${version})
+  POSE_LOCK (ABSOLUTE - ${version})
+  SMART_RESTORATION_LOCK (${version} - HIGH-FIDELITY)
+
+APRÈS (hardcodé):
+  SCENE_GEOMETRY_LOCK (ABSOLUTE)
+  BIOMETRIC_LOCK (IMMUTABLE)
+  CLOTHING_LOCK (ABSOLUTE)
+  POSE_LOCK (ABSOLUTE)
+  SMART_RESTORATION_LOCK (HIGH-FIDELITY)
+
+🚫 MOTS BANNIS (filtrés par Replicate):
+  - "SACRED" → remplacé par "IMMUTABLE" ou "LOCKED"
+  - Numéros de version (v8.0, v9.1.5, etc.)
+
+FIX 2: HARMONISATION V1 (promptGenerator.ts)
+--------------------------------------------
+
+AVANT (contradiction):
+  "NO COLOR GRADING. This is LUMINOSITY ONLY."
+  ... puis plus loin: "Teal/Amber split"
+
+APRÈS (cohérent):
+  "LUMINOSITY GRADING: No global filter overlay.
+   Color adjustments apply strictly to specific zones.
+   Pure light/dark mathematical operations for depth."
+
+FIX 3: V4 MARKERS CORRIGÉS (aiClient.ts)
+----------------------------------------
+
+Le V4 PURIST exception ne marchait pas car les markers étaient trop larges!
+
+MARKERS SUPPRIMÉS (matchaient V1/V2/V3):
+  ❌ 'PHYSICS:' → V1 contient "PHYSICS: Kelvin Temperature..."
+  ❌ 'White Balance' → Présent dans toutes les versions
+  ❌ 'Frequency Separation' → Terme technique commun
+  ❌ 'Neutral Grey/Gray' → Trop générique
+
+MARKERS CONSERVÉS (spécifiques V4):
+  ✅ 'D65' → White balance reference unique à V4
+  ✅ 'V4 THE PURIST' → Nom explicite du mode
+  ✅ 'V4 CORRECTOR' → Signature V4
+  ✅ 'V4 RESTORER' → Signature V4
+  ✅ 'TECHNICAL REFERENCE' → Flag technique V4
+  ✅ 'CALIBRATED NEUTRAL' → Mode calibration
+  ✅ 'Neutral Grey Card' → Outil calibration
+  ✅ 'Color Checker' → Référence calibration
+  ✅ 'Reference Target' → Vocabulaire calibration
+
+DEBUG LOGGING AJOUTÉ:
+  [FINAL CHECK] Has "Zone I"? true/false
+  [FINAL CHECK] Has "High-Pass"? true/false
+  ⚠️ TECHNICAL JARGON STILL PRESENT - Optimizer may have failed!
+
+FICHIERS MODIFIÉS:
+  - promptGenerator.ts: Tous les LOCK templates hardcodés
+  - promptGenerator.ts: V1 "LUMINOSITY GRADING" au lieu de "NO COLOR GRADING"
+  - aiClient.ts: V4 markers corrigés (supprimé les trop larges)
+  - aiClient.ts: Debug logging pour vérifier optimisation
+  - PROMPT_UNIVERSAL_INSTRUCTIONS.md: Nouvelle section règles templates
+
+----------------------------------------------------------
+
 [v9.2.1] FINE TUNING - Calibrage de Précision (Anti-Crunchy)
 ============================================================
 
