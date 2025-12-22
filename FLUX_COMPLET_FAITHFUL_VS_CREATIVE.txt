@@ -1,14 +1,47 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.0.4
+                    GLOW UP GENIUS - FLUX COMPLET v9.1.0
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
-Document genere le: 2025-12-21
+Document genere le: 2025-12-22
 Auteur: Claude Code Analysis
-Version: v9.0.4 (Cartoon Pollution Fix - Gemini Context Sanitizer)
+Version: v9.1.0 (DIGITAL DARKROOM - Zone-Based Mathematical Operations)
 
 ================================================================================
-                          CHANGELOG v9.0.4
+                          CHANGELOG v9.1.0
+================================================================================
+
+[v9.1.0] DIGITAL DARKROOM - Faithful Mode Engine Overhaul
+----------------------------------------------------------
+PROBLEME: Mode Faithful = "Filtre Instagram". Les 4 variantes appliquaient des
+          teintes globales (Golden Hour, Teal/Cool) au lieu d'operations
+          mathematiques par zones. Resultat = aspect "filtre" pas "retouche pro".
+
+SOLUTION: Paradigme "DIGITAL DARKROOM" - Operations Mathematiques par Zones
+  - V1 "Le Sculpteur": Dodge & Burn + Luminosity Masking (NO color, pure volume)
+  - V2 "Le Coloriste": Split Toning Cinematique (Teal/Amber avec skin protected)
+  - V3 "L'Opticien": Micro-Contrast + Dehaze (Optical Lens Simulation f/5.6)
+  - V4 "Le Restaurateur": Frequency Separation Cleaning (Texture/Color Split)
+
+NOUVELLE CONSTANTE:
+  DIGITAL_DARKROOM_NEGATIVES = [
+    'global color tint', 'instagram filter', 'vsco preset', 'sepia',
+    'plastic skin', 'airbrushed', 'glowing skin', 'HDR look'...
+  ]
+  → Injectee dans TOUS les blends via spread operator
+
+MODULATION PAR INTENSITE (PRESERVEE):
+  strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }
+  Toutes les valeurs (EV, %, radius) sont modulees dynamiquement
+
+FICHIERS MODIFIES:
+  - promptGenerator.ts:4348-4355 (DIGITAL_DARKROOM_NEGATIVES)
+  - promptGenerator.ts:4362-4367 (SIGNATURE_BLEND_TITLES)
+  - promptGenerator.ts:4417-4492 (V1 buildPuristBlend → THE SCULPTOR)
+  - promptGenerator.ts:4494-4576 (V2 buildSculptorBlend → THE COLORIST)
+  - promptGenerator.ts:4578-4666 (V3 buildEditorialBlend → THE OPTICIAN)
+  - promptGenerator.ts:4668-4791 (V4 buildCorrectorBlend → THE RESTORER)
+
 ================================================================================
 
 [v9.0.4] CARTOON POLLUTION FIX - Gemini Context Sanitizer
@@ -1322,71 +1355,99 @@ DYNAMIC STRENGTH MODULATOR:
 ================================================================================
 
 FICHIER: supabase/functions/_shared/promptGenerator.ts (getSignatureBlend)
-VERSION: v6.7.0 Zone System Compact
+VERSION: v9.1.0 DIGITAL DARKROOM
 
-ROLE: 4 philosophies visuelles distinctes pour le mode Faithful.
-      Chaque variante a son propre "look" mais TOUS preservent la fidelite.
+ROLE: 4 techniques de retouche professionnelle pour le mode Faithful.
+      Operations MATHEMATIQUES par zones (pas de filtres globaux).
 
-V1: GOLDEN PRESENCE (buildPuristBlend)
-----------------------------------
-SPLIT TONING: Warm Shadows + Cream Highlights
-PHYSICS: Softbox fall-off simulation, ambient bounce
+PARADIGME: "DIGITAL DARKROOM" - Zone-Based Mathematical Operations
+          (remplace l'ancien paradigme "Color Grading Global")
 
-- Shadows: WARM (+10R, +5G, -3B) * intensity
-- Highlights: CREAM (+5R, +2G, -2B) * intensity
-- Midtones/Skin: NO shift
-- BG TINT: 20% background color → ALL shadows
+DIGITAL_DARKROOM_NEGATIVES (injectes dans TOUS les blends):
+  'global color tint', 'instagram filter', 'vsco preset', 'sepia',
+  'plastic skin', 'airbrushed', 'glowing skin', 'HDR look'...
 
-RESULT: Chaleur naturelle, golden hour feel, lumiere douce
-NEGATIVES: cold tones, blue cast, grey shadows, floating head
+--------------------------------------------------------------------------------
 
-V2: EDITORIAL DEPTH (buildSculptorBlend)
-------------------------------------
-SPLIT TONING: Teal Shadows + Crushed Blacks
-PHYSICS: Hard light source, defined edges, directional sync
+V1: LE SCULPTEUR (buildPuristBlend) - "Volume & Relief"
+--------------------------------------------------------
+TECHNIQUE: Dodge & Burn + Luminosity Masking
+PHILOSOPHY: 3D Facial Sculpting via Luminosity Masks (NO color, pure volume)
 
-- Shadows: TEAL (-10R, +5G, +15B) * intensity
-- Blacks: CRUSHED +5% * intensity
-- Skin: WARM (NO grey skin)
-- DIRECTIONAL SYNC: Key light vector = BG light vector
+LUMINOSITY MASKING (5 zones):
+- Zone I (0-20%): Deep shadows - DEEPEN +15% * intensity
+- Zone II (20-40%): Shadow midtones - subtle lift
+- Zone III (40-60%): True midtones - LIFT +0.3 EV * intensity
+- Zone IV (60-80%): Highlight midtones - preserve
+- Zone V (80-100%): Pure highlights - protect from clipping
 
-RESULT: Contraste editorial, tons froids, look magazine
-NEGATIVES: warm tones, orange cast, soft focus, grey skin
+OPERATIONS:
+- High-pass filter sharpness: radius 2.0px * intensity
+- Micro-contrast boost: +10% * intensity
 
-V3: OPTICAL CLARITY (buildEditorialBlend)
--------------------------------------
-ACTION: Micro-Contrast + Vibrance (ANTI-GLOW)
-PHYSICS: f/8 optical sharpness, atmospheric falloff
+⚠️ CRITICAL: NO COLOR GRADING. Pure light/dark mathematical operations.
+NEGATIVES: + color grading, warm tones, cool tones, color cast, tinted shadows
 
-- Micro-contrast: +12% * intensity
-- Vibrance: +15% * intensity
-- Clarity: +10% * intensity
-- FULL-BODY: Subject EV ±0.5 of background
-- ATMOSPHERIC FALLOFF: Edge sharpness = f(distance)
+--------------------------------------------------------------------------------
 
-RESULT: Nettete optique, couleurs vives, precision
-NEGATIVES: glow, halo, rim light, dreamy, orb, light orb (CRITICAL)
+V2: LE COLORISTE (buildSculptorBlend) - "Cinema"
+-------------------------------------------------
+TECHNIQUE: Cinematic Split Toning (Teal/Amber complementary)
+PHILOSOPHY: Hollywood Color Science with Protected Skin Tones
 
-V4: TECHNICAL REFERENCE (buildCorrectorBlend)
------------------------------------------
-ACTION: D65 Neutral Calibration - ZERO artistic bias
-PHYSICS: Color science precision, LIGHT_PHYSICS_LOCK
+COLOR CHANNEL SEPARATION:
+- SHADOWS: Teal/Cyan shift (-10 tint * intensity) → Zone I-II
+- HIGHLIGHTS: Warm Amber shift (+10 tint * intensity) → Zone IV-V
+- MIDTONES: PROTECTED - NEUTRAL (skin lives here) → Zone III
 
-🔒 V4 = PURISTE MODE (IMMUTABLE):
-- ZERO light direction changes
-- ZERO shadow manipulation
-- ZERO rim light addition
-- ZERO light wrap effects
-- ZERO semantic relighting
+OPERATIONS:
+- S-curve contrast: +12% * intensity
+- Black point: Crushed +3% * intensity for cinema density
 
-ALLOWED:
-- Exposure correction (histogram)
-- Denoise (sensor noise)
-- Sharpness (optical clarity)
-- White Balance (D65 neutral)
+⚠️ CRITICAL: SKIN TONES MUST REMAIN NEUTRAL/NATURAL (midtone protection)
+NEGATIVES: + grey skin, sickly tones, green skin, muddy colors, vintage filter
 
-RESULT: Correction technique pure, aucun biais artistique
-NEGATIVES: color grading, semantic relighting, light wrap, rim light
+--------------------------------------------------------------------------------
+
+V3: L'OPTICIEN (buildEditorialBlend) - "Clarte HD"
+----------------------------------------------------
+TECHNIQUE: Micro-Contrast + Dehaze (Optical Lens Simulation)
+PHILOSOPHY: f/5.6 Optical Clarity - Zero Haze, True-to-Life Colors
+
+OPERATIONS:
+- Dehaze: +20% * intensity (remove atmospheric haze)
+- Micro-contrast: +15% * intensity (texture boost)
+- Vibrance: +20% * intensity (saturate weak colors, protect saturated)
+- Saturation: +0% (NO global saturation boost)
+- Sharpness: +30% * intensity (optical lens quality)
+- Chromatic aberration: REMOVED
+
+⚠️ CRITICAL: NO HDR EFFECT. Natural dynamic range only.
+NEGATIVES: + glow, halo, bloom, orb, HDR effect, tonemapping, overprocessed
+
+--------------------------------------------------------------------------------
+
+V4: LE RESTAURATEUR (buildCorrectorBlend) - "Correction Pure"
+--------------------------------------------------------------
+TECHNIQUE: Frequency Separation Cleaning (Texture/Color Split)
+PHILOSOPHY: Perfect Skin via Layer Separation - Grain Preserved, Tones Unified
+
+LAYER SEPARATION:
+- HIGH-FREQUENCY (Texture): Grain, pores, fabric → KEEP 100%
+- LOW-FREQUENCY (Color): Tone transitions → SMOOTH 50% * intensity
+
+WHITE BALANCE CALIBRATION:
+- Target: Neutral Grey (18% reflectance)
+- D65 daylight reference (6500K)
+
+DYNAMIC GEMINI DIAGNOSIS (PRESERVED):
+- Underexposed → Shadows lift +40% * intensity
+- Overexposed → Highlights recover -35% * intensity
+- Soft/Blur → Deconvolution sharpness +50% * intensity
+- High Noise → Luminance denoise +50% * intensity
+
+⚠️ CRITICAL: This is RESTORATION, not creative grading.
+NEGATIVES: + artistic interpretation, split toning, semantic relighting
 
 ================================================================================
                     D. CREATIVE MOTORS (Moteurs Creative)

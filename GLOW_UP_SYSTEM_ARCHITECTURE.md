@@ -1,9 +1,121 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.0.13b - SMART RESTORATION LOCK (High-Fidelity Deblur)
+**Version**: v9.1.0 - DIGITAL DARKROOM (Zone-Based Mathematical Operations)
 **Date**: 2025-12-22
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.1.0 - DIGITAL DARKROOM (Faithful Mode Engine Overhaul)
+
+### Problème Résolu
+**Mode Faithful = "Filtre Instagram"**: Les 4 variantes appliquaient des teintes globales (Golden Hour, Teal/Cool) au lieu d'opérations mathématiques par zones. Résultat = aspect "filtre" au lieu de "retouche pro".
+
+### Solution: DIGITAL DARKROOM - Opérations Mathématiques par Zones
+
+Le paradigme passe de **"Color Grading Global"** à **"Zone-Based Mathematical Operations"** :
+
+```typescript
+// promptGenerator.ts (L4348-4355)
+export const DIGITAL_DARKROOM_NEGATIVES = [
+  'global color tint', 'instagram filter', 'vsco preset', 'sepia', 'washed out',
+  'flat lighting', 'plastic skin', 'airbrushed', 'glowing skin', 'soft focus', 'dreamy haze',
+  'HDR look', 'over-saturated', 'cartoon', 'painted look', 'digital noise pattern'
+] as const;
+```
+
+### LES 4 NOUVEAUX MOTEURS FAITHFUL (v9.1.0)
+
+| Variante | Ancien Nom | Nouveau Nom | Technique |
+|----------|------------|-------------|-----------|
+| **V1** | Golden Presence | **LE SCULPTEUR** | Dodge & Burn + Luminosity Masking |
+| **V2** | Editorial Depth | **LE COLORISTE** | Split Toning Cinématique (Teal/Amber) |
+| **V3** | Optical Clarity | **L'OPTICIEN** | Micro-Contrast + Dehaze |
+| **V4** | Technical Reference | **LE RESTAURATEUR** | Frequency Separation Cleaning |
+
+### V1: LE SCULPTEUR (buildPuristBlend)
+```
+Technique: Global Dodge & Burn + Luminosity Masking
+Philosophy: 3D Facial Sculpting via Luminosity Masks (NO color, pure volume)
+
+LUMINOSITY MASKING (5 zones):
+• Zone I (0-20%): Deep shadows - DEEPEN
+• Zone II (20-40%): Shadow midtones - subtle lift
+• Zone III (40-60%): True midtones - LIFT +0.3 EV
+• Zone IV (60-80%): Highlight midtones - preserve
+• Zone V (80-100%): Pure highlights - protect
+
+⚠️ CRITICAL: NO COLOR GRADING. Pure light/dark operations.
+```
+
+### V2: LE COLORISTE (buildSculptorBlend)
+```
+Technique: Cinematic Split Toning (Teal/Amber complementary)
+Philosophy: Hollywood Color Science with Protected Skin Tones
+
+COLOR CHANNEL SEPARATION:
+• SHADOWS: Teal/Cyan shift (-10 tint) → Zone I-II
+• HIGHLIGHTS: Warm Amber shift (+10 tint) → Zone IV-V
+• MIDTONES: PROTECTED - NEUTRAL (skin lives here) → Zone III
+
+⚠️ CRITICAL: SKIN TONES MUST REMAIN NEUTRAL/NATURAL
+```
+
+### V3: L'OPTICIEN (buildEditorialBlend)
+```
+Technique: Micro-Contrast + Dehaze (Optical Lens Simulation)
+Philosophy: f/5.6 Optical Clarity - Zero Haze, True-to-Life Colors
+
+OPERATIONS:
+• Dehaze: +20% (remove atmospheric haze)
+• Micro-contrast: +15% (texture boost)
+• Vibrance: +20% (saturate weak colors)
+• Sharpness: Optical lens quality +30%
+
+⚠️ CRITICAL: NO HDR EFFECT. Natural dynamic range only.
+```
+
+### V4: LE RESTAURATEUR (buildCorrectorBlend)
+```
+Technique: Frequency Separation Cleaning (Texture/Color Split)
+Philosophy: Perfect Skin via Layer Separation - Grain Preserved, Tones Unified
+
+LAYER SEPARATION:
+• HIGH-FREQUENCY: Grain, pores, texture → KEEP 100%
+• LOW-FREQUENCY: Color transitions → SMOOTH 50%
+
++ Dynamic Gemini Diagnosis Corrections (PRESERVED):
+  - Underexposed → Shadows lift
+  - Overexposed → Highlights recover
+  - Soft/Blur → Deconvolution sharpness
+  - High Noise → Luminance denoise
+
+⚠️ CRITICAL: This is RESTORATION, not creative grading.
+```
+
+### Modulation par Intensité (PRESERVED)
+
+Toutes les valeurs sont modulées par intensité:
+```
+strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }
+
+Example V1 (EV Lift):
+• subtle:   +0.15 EV
+• balanced: +0.30 EV
+• intense:  +0.45 EV
+```
+
+### Fichiers modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `promptGenerator.ts:4348-4355` | DIGITAL_DARKROOM_NEGATIVES créée |
+| `promptGenerator.ts:4362-4367` | SIGNATURE_BLEND_TITLES mis à jour |
+| `promptGenerator.ts:4417-4492` | V1 buildPuristBlend → THE SCULPTOR |
+| `promptGenerator.ts:4494-4576` | V2 buildSculptorBlend → THE COLORIST |
+| `promptGenerator.ts:4578-4666` | V3 buildEditorialBlend → THE OPTICIAN |
+| `promptGenerator.ts:4668-4791` | V4 buildCorrectorBlend → THE RESTORER |
 
 ---
 

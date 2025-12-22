@@ -4338,15 +4338,32 @@ export const BASE_HYGIENE = `🧼 BASE HYGIENE (Technical Excellence - ALWAYS AC
 • No compression artifacts, no banding in gradients`;
 
 /**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🎬 DIGITAL DARKROOM NEGATIVES v9.1.0
+ * ═══════════════════════════════════════════════════════════════════════════
+ * SURGICAL NEGATIVE PROMPTS - Injected into ALL Faithful blends
+ * These prevent "Instagram Filter" behavior and enforce mathematical operations
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+export const DIGITAL_DARKROOM_NEGATIVES = [
+  // Anti-Filter (the core problem)
+  'global color tint', 'instagram filter', 'vsco preset', 'sepia', 'washed out',
+  // Anti-Fake Skin
+  'flat lighting', 'plastic skin', 'airbrushed', 'glowing skin', 'soft focus', 'dreamy haze',
+  // Anti-Over-Processing
+  'HDR look', 'over-saturated', 'cartoon', 'painted look', 'digital noise pattern'
+] as const;
+
+/**
  * 🎯 SIGNATURE BLEND TITLES (French - for Frontend Display)
- * v6.0.0 - "4×CORRECTOR" Architecture: All variants are intelligent corrections
- * Each variant prioritizes different aspects of professional retouching
+ * v9.1.0 - "DIGITAL DARKROOM" Architecture: Zone-Based Mathematical Operations
+ * Each variant applies PRO retouching techniques (Dodge&Burn, Split Toning, etc.)
  */
 export const SIGNATURE_BLEND_TITLES = {
-  0: { title: 'Texture Peau Naturelle', subtitle: 'Skin Focus' },
-  1: { title: 'Équilibre Lumière', subtitle: 'Light Balance' },
-  2: { title: 'Précision Couleur', subtitle: 'Color Accuracy' },
-  3: { title: 'Correction Complète', subtitle: 'Full Technical' }
+  0: { title: 'Le Sculpteur', subtitle: 'Volume & Relief' },
+  1: { title: 'Le Coloriste', subtitle: 'Cinéma' },
+  2: { title: "L'Opticien", subtitle: 'Clarté HD' },
+  3: { title: 'Le Restaurateur', subtitle: 'Correction Pure' }
 } as const;
 
 /**
@@ -4398,141 +4415,279 @@ export function getSignatureBlend(
 }
 
 /**
- * 🌟 V1: GOLDEN PRESENCE - v6.7.0 Zone System Compact
- * Split Toning: Warm Shadows + Cream Highlights
- * Physics: Softbox fall-off simulation
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🗿 V1: THE SCULPTOR - v9.1.0 DIGITAL DARKROOM
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Technique: Global Dodge & Burn + Luminosity Masking
+ * Philosophy: 3D Facial Sculpting via Luminosity Masks (NO color, pure volume)
+ * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildPuristBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
-  // v6.7.0: Compact intensity multipliers
+  // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
-  const shadowWarm = Math.round(10 * strength);
-  const highlightCream = Math.round(5 * strength);
+
+  // Modulated values for Dodge & Burn
+  const evLift = (0.3 * strength).toFixed(2);           // +0.15 / +0.30 / +0.45 EV
+  const shadowDeepen = Math.round(15 * strength);       // +8% / +15% / +23%
+  const highPassRadius = (2.0 * strength).toFixed(1);   // 1.0 / 2.0 / 3.0 px
+  const microContrast = Math.round(10 * strength);      // +5% / +10% / +15%
 
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `V1: GOLDEN PRESENCE
-• Shadows: WARM RGB(+${shadowWarm}, +${Math.round(shadowWarm/2)}, -${Math.round(shadowWarm/3)})
-• Highlights: CREAM RGB(+${highlightCream}, +${Math.round(highlightCream/2)}, -${Math.round(highlightCream/3)})
-• Midtones/Skin: NO shift
-• FULL-BODY: +20% BG tint in ALL shadows (face, neck, hands, clothes)
+    philosophy: `V1: THE SCULPTOR - 3D Facial Sculpting via Luminosity Masks
 
-🔬 PHYSICS V1 - AMBIENT BOUNCE (v8.0.7):
-• Shadows MUST inherit 20% of background color tint
-• If BG is warm sunset → Subject shadows get +20% orange
-• If BG is cool blue → Subject shadows get +20% blue
-• Creates photographic UNITY between subject and environment`,
-    technicalDirectives: `V1 TECH:
-• Split: Shadows=${shadowWarm}% orange, Highlights=${highlightCream}% cream
-• Micro-contrast: +${Math.round(8 * strength)}%, Vibrance: +${Math.round(10 * strength)}%
-• BG tint 20% → ALL shadow zones (uniform)
-• AMBIENT BOUNCE: Shadow color = Original shadow + 20% BG dominant hue`,
-    negativePrompts: ['cold tones', 'blue cast', 'grey shadows', 'instagram filter', 'HDR look', 'floating head', 'pasted subject', 'cutout effect', 'mismatched lighting']
+═══════════════════════════════════════════════════════════════════════════
+🗿 DODGE & BURN TECHNIQUE (Mathematical, NOT artistic)
+═══════════════════════════════════════════════════════════════════════════
+
+LUMINOSITY MASKING (5 zones):
+• Zone I (0-20%): Deep shadows - DEEPEN by +${shadowDeepen}% density
+• Zone II (20-40%): Shadow midtones - subtle lift
+• Zone III (40-60%): True midtones - LIFT by +${evLift} EV
+• Zone IV (60-80%): Highlight midtones - preserve
+• Zone V (80-100%): Pure highlights - protect from clipping
+
+VOLUME SCULPTING:
+• Cheekbones: Dodge highlights on upper plane
+• Under-eye hollows: Burn to add depth definition
+• Nose bridge: Dodge center, burn sides for 3D effect
+• Jawline: Burn shadow line for definition
+
+⚠️ CRITICAL: NO COLOR GRADING. This is LUMINOSITY ONLY.
+• NO global color tint applied
+• NO warm/cool shift
+• Pure light/dark mathematical operations`,
+    technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - v9.1.0):
+
+🔬 MATHEMATICAL OPERATIONS:
+• Mid-tone luminosity: LIFT +${evLift} EV
+• Shadow density: DEEPEN +${shadowDeepen}%
+• High-pass filter sharpness: radius ${highPassRadius}px
+• Micro-contrast boost: +${microContrast}%
+
+📐 ZONE-BASED TARGETING:
+• Apply dodge/burn ONLY to luminosity channel
+• Preserve original color information 100%
+• Skin texture pores: VISIBLE and SHARP
+• No smoothing, no frequency separation here
+
+🎯 QUALITY METRICS:
+• Histogram: Maximize dynamic range
+• Black point: Set to Zone I threshold
+• White point: Protect from clipping
+• Preserve skin texture authenticity`,
+    negativePrompts: [
+      // DIGITAL_DARKROOM base negatives
+      ...DIGITAL_DARKROOM_NEGATIVES,
+      // V1-specific negatives (anti-color grading)
+      'color grading', 'warm tones', 'cool tones', 'color cast', 'tinted shadows',
+      'split toning', 'color shift', 'hue rotation'
+    ]
   };
 }
 
 /**
- * 🎭 V2: EDITORIAL DEPTH - v6.7.0 Zone System Compact
- * Split Toning: Teal Shadows + Crushed Blacks
- * Physics: Hard light source, defined edges
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🎬 V2: THE COLORIST - v9.1.0 DIGITAL DARKROOM
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Technique: Cinematic Split Toning (Teal/Amber complementary)
+ * Philosophy: Hollywood Color Science with Protected Skin Tones
+ * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildSculptorBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
-  // v6.7.0: Compact intensity multipliers
+  // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
-  const tealShift = Math.round(10 * strength);
-  const blackCrush = Math.round(5 * strength);
+
+  // Modulated values for Split Toning
+  const shadowTeal = Math.round(10 * strength);         // -5 / -10 / -15 tint
+  const highlightAmber = Math.round(10 * strength);     // +5 / +10 / +15 tint
+  const contrastCurve = Math.round(12 * strength);      // +6% / +12% / +18%
+  const blackCrush = Math.round(3 * strength);          // +2% / +3% / +5%
 
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `V2: EDITORIAL DEPTH
-• Shadows: TEAL RGB(-${tealShift}, +${Math.round(tealShift/2)}, +${Math.round(tealShift*1.5)})
-• Blacks: CRUSHED +${blackCrush}%
-• Skin: WARM (NO grey skin)
-• FULL-BODY SYNC: Key light direction = BG direction (face + body)
-• Black Point: Match clothing to BG darkest
+    philosophy: `V2: THE COLORIST - Cinematic Split Toning (Teal/Amber)
 
-🔬 PHYSICS V2 - DIRECTIONAL SYNC (v8.0.7):
-• Key light on subject MUST align with background light source
-• If BG sun is at 45° right → Subject key light at 45° right
-• Shadow direction on face = Shadow direction on body = BG shadow direction
-• NO conflicting light angles (subject lit left, BG lit right = FAILURE)`,
-    technicalDirectives: `V2 TECH:
-• Dodge/Burn: Cheeks +${Math.round(12 * strength)}%, Hollows -${Math.round(10 * strength)}%
-• Split: Shadows=TEAL, Highlights=NEUTRAL
-• Micro-contrast: +${Math.round(12 * strength)}%
-• DIRECTIONAL SYNC: Key light vector = BG light vector (±15° tolerance)`,
-    negativePrompts: ['warm tones', 'orange cast', 'soft focus', 'dreamy', 'grey skin', 'sickly', 'floating subject', 'composited look', 'mismatched shadows', 'conflicting light directions']
+═══════════════════════════════════════════════════════════════════════════
+🎬 SPLIT TONING TECHNIQUE (Hollywood Color Science)
+═══════════════════════════════════════════════════════════════════════════
+
+COLOR CHANNEL SEPARATION:
+• SHADOWS: Teal/Cyan shift (-${shadowTeal} tint on shadow luminosity)
+  → Creates depth and cinematic mood
+  → Applies to Zone I-II (0-40% luminosity)
+
+• HIGHLIGHTS: Warm Amber shift (+${highlightAmber} tint on highlight luminosity)
+  → Creates warmth and life
+  → Applies to Zone IV-V (60-100% luminosity)
+
+• MIDTONES: PROTECTED - NEUTRAL
+  → Skin tones live here (Zone III: 40-60%)
+  → NO color shift applied to midtones
+  → Skin remains natural and healthy
+
+CONTRAST ENHANCEMENT:
+• S-curve contrast: +${contrastCurve}% intensity
+• Clean whites (no yellow cast)
+• Crushed blacks: +${blackCrush}% density
+
+⚠️ CRITICAL: SKIN TONES MUST REMAIN NEUTRAL/NATURAL
+• Midtone protection is ABSOLUTE
+• No grey skin, no sickly tones
+• Teal affects shadows ONLY, never skin`,
+    technicalDirectives: `V2 TECHNICAL (THE COLORIST - v9.1.0):
+
+🎨 SPLIT TONING OPERATIONS:
+• Shadow tint: Teal/Cyan -${shadowTeal} (Hue 180-200°)
+• Highlight tint: Warm Amber +${highlightAmber} (Hue 30-45°)
+• Midtone protection: ABSOLUTE NEUTRAL
+• S-curve contrast: +${contrastCurve}%
+
+🎥 CINEMATIC STANDARDS:
+• Color grading: Complementary Teal/Orange palette
+• Black point: Crushed +${blackCrush}% for cinema density
+• White point: Clean, no vintage overlay
+• Skin: WARM undertone preserved (never grey/green)
+
+📐 ZONE APPLICATION:
+• Zone I-II (shadows): Teal shift applied
+• Zone III (midtones/skin): NO shift - PROTECTED
+• Zone IV-V (highlights): Amber shift applied
+• Transition: Smooth gradient between zones`,
+    negativePrompts: [
+      // DIGITAL_DARKROOM base negatives
+      ...DIGITAL_DARKROOM_NEGATIVES,
+      // V2-specific negatives (anti-bad color grading)
+      'grey skin', 'sickly tones', 'green skin', 'muddy colors',
+      'vintage filter', 'faded look', 'orange and teal overdone',
+      'monochromatic', 'desaturated skin'
+    ]
   };
 }
 
 /**
- * 🔍 V3: OPTICAL CLARITY - v6.7.0 Zone System Compact
- * Action: Micro-Contrast + Vibrance (Anti-Glow)
- * Physics: f/8 optical sharpness, high resolution
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🔬 V3: THE OPTICIAN - v9.1.0 DIGITAL DARKROOM
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Technique: Micro-Contrast + Dehaze (Optical Lens Simulation)
+ * Philosophy: f/5.6 Optical Clarity - Zero Haze, True-to-Life Colors
+ * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildEditorialBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
+  // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
-  const vibrance = Math.round(15 * strength);
-  const microContrast = Math.round(12 * strength);
+
+  // Modulated values for Optical Clarity
+  const vibrance = Math.round(20 * strength);           // +10 / +20 / +30
+  const microContrast = Math.round(15 * strength);      // +8% / +15% / +23%
+  const dehaze = Math.round(20 * strength);             // +10% / +20% / +30%
+  const sharpness = Math.round(30 * strength);          // +15% / +30% / +45%
 
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: OPTICAL CLARITY
-• Micro-contrast: +${microContrast}%
-• Vibrance: +${vibrance}%
-• Clarity: +${Math.round(10 * strength)}%
-• Physics: f/8 sharpness
-• FULL-BODY: Subject EV ±0.5 of background (skin, outfit, hair)
-• Edge roll-off at silhouette (shoulders, hair, arms)
-• FORBIDDEN: Glow, halo, rim light, dreamy, soft focus
+    philosophy: `V3: THE OPTICIAN - Optical Lens Simulation (f/5.6)
 
-🔬 PHYSICS V3 - ATMOSPHERIC FALLOFF (v8.0.7):
-• Subject edges MUST blend with background depth
-• Silhouette edges (hair, shoulders, arms) get subtle blur roll-off
-• NO hard cut-out edges (cardboard effect = FAILURE)
-• Apply depth-based edge softening: closer = sharper, farther = softer
-• Creates natural z-depth integration`,
-    technicalDirectives: `V3 TECHNICAL:
-• Vibrance: +${vibrance}%
+═══════════════════════════════════════════════════════════════════════════
+🔬 OPTICAL CLARITY TECHNIQUE (Zero Haze, Maximum Definition)
+═══════════════════════════════════════════════════════════════════════════
+
+DEHAZE OPERATION:
+• Remove atmospheric haze: +${dehaze}%
+• Lift veiled shadows caused by lens flare or fog
+• Restore true black point (not grey-washed)
+• Reveal hidden texture detail in shadows
+
+MICRO-CONTRAST ENHANCEMENT:
+• Texture boost: +${microContrast}%
+• Enhance fine detail (pores, fabric weave, hair strands)
+• Local contrast on small-radius areas
+• Creates "3D pop" effect without global contrast increase
+
+COLOR ACCURACY:
+• Vibrance: +${vibrance}% (saturate weak colors, protect saturated)
+• Saturation: +0% (NO global saturation boost)
+• True-to-life color rendering
+• No color cast, no tinting
+
+OPTICAL SIMULATION:
+• Sharpness: Optical lens quality +${sharpness}%
+• Chromatic aberration: REMOVE (purple/green fringing)
+• Lens distortion: NEUTRAL
+• f/5.6 aperture simulation (sharp across frame)
+
+⚠️ CRITICAL: NO HDR EFFECT
+• Natural dynamic range only
+• No local tonemapping artifacts
+• No "overcooked" look`,
+    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - v9.1.0):
+
+🔬 OPTICAL OPERATIONS:
+• Dehaze: +${dehaze}%
 • Micro-contrast: +${microContrast}%
-• Shadow: -${Math.round(8 * strength)}% (rich blacks)
-• Clarity: +${Math.round(10 * strength)}%
-• WB: NEUTRAL
-• Exposure: Subject ±0.5 EV of background
-• ATMOSPHERIC FALLOFF: Edge sharpness = f(distance from camera)`,
-    negativePrompts: ['glow', 'halo', 'rim light', 'dreamy', 'soft focus', 'bloom', 'backlit effect', 'flash lit', 'cut-out subject', 'cardboard effect', 'orb', 'light orb', 'hard edges', 'pasted look']
+• Vibrance: +${vibrance}%, Saturation: +0%
+• Sharpness: +${sharpness}% (optical simulation)
+
+🎯 CLARITY STANDARDS:
+• Chromatic aberration: REMOVED
+• Lens distortion: CORRECTED
+• Atmospheric haze: ELIMINATED
+• True black point: RESTORED
+
+📐 COLOR SCIENCE:
+• White Balance: NEUTRAL (D65 reference)
+• Color accuracy: TRUE-TO-LIFE
+• No color cast, no tinting
+• Preserve original color intent`,
+    negativePrompts: [
+      // DIGITAL_DARKROOM base negatives
+      ...DIGITAL_DARKROOM_NEGATIVES,
+      // V3-specific negatives (anti-optical artifacts)
+      'glow', 'halo', 'bloom', 'orb', 'light orb',
+      'HDR effect', 'tonemapping', 'overprocessed',
+      'chromatic aberration', 'purple fringing', 'lens flare',
+      'hazy', 'foggy', 'veiled'
+    ]
   };
 }
 
 /**
- * 🔧 V4: TECHNICAL REFERENCE - v6.7.0 Zone System Compact
- * Action: D65 Neutral Calibration
- * Physics: Color science precision, zero artistic bias
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🔧 V4: THE RESTORER - v9.1.0 DIGITAL DARKROOM
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Technique: Frequency Separation Cleaning (Texture/Color Split)
+ * Philosophy: Perfect Skin via Layer Separation - Grain Preserved, Tones Unified
+ * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildCorrectorBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense'
 ): SignatureBlendResult {
-  // v6.7.0: Compact intensity multipliers
+  // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
   const diagnosis = analysisData?.technical_diagnosis;
 
-  // v6.7.0: Build dynamic corrections (removed "NO CRITICAL ISSUES DETECTED")
+  // Modulated values for Frequency Separation
+  const lowFreqSmooth = Math.round(50 * strength);      // 25% / 50% / 75%
+  const denoiseLuminance = Math.round(50 * strength);   // 25% / 50% / 75%
+  const grainPreserve = 100; // Always 100% - high-freq layer NEVER touched
+
+  // v9.1.0: Build dynamic corrections based on Gemini diagnosis (PRESERVED)
   const corrections: string[] = [];
 
   if (diagnosis?.exposure === 'underexposed') {
@@ -4546,90 +4701,91 @@ function buildCorrectorBlend(
   }
 
   if (diagnosis?.noise_level === 'high') {
-    corrections.push(`Denoise: luminance -${Math.round(70 * strength)}%`);
+    corrections.push(`Denoise: luminance -${denoiseLuminance}%`);
   }
 
-  // Always have at least one directive
+  if (diagnosis?.white_balance === 'warm' || diagnosis?.white_balance === 'cool') {
+    corrections.push(`White Balance: Correct to Neutral Grey (18%)`);
+  }
+
+  // Always have frequency separation as base
   if (corrections.length === 0) {
     corrections.push('Dynamic range: optimize histogram');
-    corrections.push('Micro-contrast: enhance edges');
+    corrections.push(`Low-frequency: smooth tone transitions ${lowFreqSmooth}%`);
   }
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // 🔒 v7.5.0 GOLDEN MASTER: V4 PURISTE - LIGHT_PHYSICS_LOCK
-  // ═══════════════════════════════════════════════════════════════════════════
-  // V4 is the "Safe Haven" for users who want ZERO light physics changes.
-  // NO Semantic Relighting, NO Light Wrap, NO creative light manipulation.
-  // ONLY optical corrections: Denoise, Sharpness, White Balance, Histogram.
-  // This is IMMUTABLE regardless of intensity (subtle/balanced/intense).
-  // ═══════════════════════════════════════════════════════════════════════════
 
   return {
     title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
-    philosophy: `V4: TECHNICAL REFERENCE - D65 Neutral Calibration
+    philosophy: `V4: THE RESTORER - Frequency Separation Cleaning
 
 ═══════════════════════════════════════════════════════════════════════════
-🔒 LIGHT_PHYSICS_LOCK (V4 PURISTE MODE - IMMUTABLE)
-═══════════════════════════════════════════════════════════════════════════
-LIGHTING: PRESERVE ORIGINAL. NO RELIGHTING. OPTICAL CORRECTION ONLY.
-
-This variant is the USER'S SAFE HAVEN. They chose V4 because they want:
-• ZERO light direction changes
-• ZERO shadow manipulation
-• ZERO rim light addition
-• ZERO light wrap effects
-• ZERO semantic relighting
-
-The ONLY light-related operations allowed are:
-• Exposure correction (histogram optimization)
-• Denoise (sensor noise reduction)
-• Sharpness (optical clarity restoration)
-• White Balance (color temperature neutralization)
-
-⚠️ CRITICAL: Even if intensity is "intense", V4 NEVER adds creative lighting.
+🔧 FREQUENCY SEPARATION TECHNIQUE (Texture/Color Layer Split)
 ═══════════════════════════════════════════════════════════════════════════
 
-ACTION:
-• White Balance: D65 daylight neutral target
-• Histogram: Maximize dynamic range without clipping
-• Color: Zero artistic bias - pure accuracy
+LAYER SEPARATION:
+The image is mathematically split into two layers:
 
-CORRECTIONS:
+HIGH-FREQUENCY LAYER (Texture):
+• Contains: Skin pores, fine lines, hair strands, fabric weave
+• Action: KEEP 100% - DO NOT SMOOTH
+• This layer holds the subject's AUTHENTICITY
+• Grain texture: PRESERVED (${grainPreserve}%)
+
+LOW-FREQUENCY LAYER (Color/Tone):
+• Contains: Color transitions, skin tone gradients, shadow gradients
+• Action: SMOOTH ${lowFreqSmooth}% (modulated by intensity)
+• Unifies patchy skin tones
+• Creates seamless color transitions
+
+RECOMBINATION:
+• High-freq (original) + Low-freq (smoothed) = Perfect skin
+• Texture visible, tones unified
+• No plastic look, no airbrushed effect
+
+WHITE BALANCE CALIBRATION:
+• Target: Neutral Grey (18% reflectance)
+• D65 daylight reference (6500K)
+• ZERO color cast - pure accuracy
+
+TARGETED CORRECTIONS (Gemini Diagnosis):
 ${corrections.map(c => `• ${c}`).join('\n')}
 
-BIAS: ZERO artistic interpretation - technical accuracy only`,
-    technicalDirectives: `V4 TECHNICAL DIRECTIVES (PURISTE MODE):
+⚠️ CRITICAL: This is RESTORATION, not creative grading.
+• NO color grading, NO split toning
+• NO artistic interpretation
+• Pure technical correction only`,
+    technicalDirectives: `V4 TECHNICAL (THE RESTORER - v9.1.0):
 
-🔒 LIGHT_PHYSICS_LOCK ACTIVE:
-• PRESERVE original light direction - DO NOT MODIFY
-• PRESERVE original shadow positions - DO NOT FILL/MOVE
-• PRESERVE original highlight positions - DO NOT SHIFT
-• NO rim light, kicker light, or any light addition
-• NO light wrap from background to subject
-• NO semantic relighting based on context
+🔬 FREQUENCY SEPARATION OPERATIONS:
+• High-Frequency layer: KEEP original grain and pores (${grainPreserve}%)
+• Low-Frequency layer: Smooth skin tone transitions (${lowFreqSmooth}%)
+• Separation radius: 4-8px (skin scale appropriate)
+• Blend mode: Linear Light for recombination
 
-✅ ALLOWED OPTICAL CORRECTIONS:
-• White Balance: D65 neutral (6500K reference)
-• Exposure: Histogram-centered, no clipping
-• Color: sRGB accurate, no grading
-• Sharpness: Optical clarity restoration
-• Denoise: Luminance noise reduction
+🎯 WHITE BALANCE CALIBRATION:
+• Target: Neutral Grey (18% reflectance reference)
+• Color temperature: D65 (6500K)
+• Remove ISO noise luminance: ${denoiseLuminance}%
+• Keep grain texture: 100%
 
-❌ FORBIDDEN (V4 PURISTE = ABSOLUTE):
-• Semantic Relighting
-• Light Wrap / Photometric Light Wrap
-• Shadow fill that changes light direction
-• Rim light addition
-• Creative light manipulation
-• Warm grading, cool grading, split toning, vibrance boost`,
+📐 DIAGNOSTIC CORRECTIONS:
+${corrections.map(c => `• ${c}`).join('\n')}
+
+🔒 PURISTE CONSTRAINTS (IMMUTABLE):
+• PRESERVE original light direction
+• NO semantic relighting
+• NO creative lighting effects
+• NO color grading or split toning
+• Technical accuracy ONLY`,
     negativePrompts: [
-      // Original V4 negatives
-      'color grading', 'warm cast', 'cool cast', 'film look', 'cinematic', 'artistic',
-      // v7.5.0 PURISTE: Light physics negatives
-      'semantic relighting', 'light wrap', 'photometric light wrap', 'relighting',
-      'rim light', 'added rim light', 'kicker light', 'creative lighting',
-      'shadow fill', 'light direction change', 'dramatic lighting'
+      // DIGITAL_DARKROOM base negatives
+      ...DIGITAL_DARKROOM_NEGATIVES,
+      // V4-specific negatives (anti-creative grading)
+      'color grading', 'warm cast', 'cool cast', 'film look', 'cinematic',
+      'artistic interpretation', 'creative lighting', 'split toning',
+      'semantic relighting', 'light wrap', 'rim light addition',
+      'skin smoothing overdone', 'plastic skin', 'poreless skin'
     ]
   };
 }
