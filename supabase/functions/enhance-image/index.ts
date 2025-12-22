@@ -393,6 +393,12 @@ serve(async (req) => {
                 ""
               );
 
+              // 4. TUEUR DE BACKGROUND (v9.1.5 - Si Gemini parle du fond, on le censure)
+              recipeCoherentPrompt = recipeCoherentPrompt.replace(
+                /\b(background|setting|location|place|environment|scenery|backdrop)\b/gi,
+                ""
+              );
+
               // Supprime les phrases cassées (artefacts de hallucination)
               recipeCoherentPrompt = recipeCoherentPrompt.replace(
                 /pose\s*\.\s*to\s*power\s*pose/gi,
@@ -408,7 +414,7 @@ serve(async (req) => {
               recipeCoherentPrompt = recipeCoherentPrompt.replace(/\s+\./g, '.').trim();
 
               if (beforeSanitize !== recipeCoherentPrompt) {
-                console.log(`[Variant ${i}] 🧼 v9.1.4: FAITHFUL SANITIZER (HARDENED) - Removed creative verbs/hallucinations from Gemini`);
+                console.log(`[Variant ${i}] 🧼 v9.1.5: FAITHFUL SANITIZER (PHYSICS) - Removed creative verbs/background/hallucinations from Gemini`);
               }
             }
 

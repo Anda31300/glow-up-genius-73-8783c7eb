@@ -1330,7 +1330,19 @@ export interface FaithfulEngineParams {
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext } = params;
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.1.3 (SECURITY-FIRST + DEPTH MASKING) for Variant ${variantIndex} (${intensity})`);
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.1.5 (PHYSICS MASTERCLASS) for Variant ${variantIndex} (${intensity})`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 0. SCENE_GEOMETRY_LOCK - v9.1.5 ULTIMATE SECURITY (FIRST!)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const SCENE_GEOMETRY_LOCK = `
+🔒 SCENE_GEOMETRY_LOCK (ULTIMATE SECURITY - v9.1.5):
+• FREEZE all background pixels. The location is IMMUTABLE.
+• Do NOT interpret depth-of-field as an instruction to change the scene.
+• Do NOT hallucinate new backgrounds, settings, or locations.
+• Background pixels are READ-ONLY. Only QUALITY improvements allowed (denoise, sharpen).
+`.trim();
+  console.log(`[FaithfulEngine] 🔒 SCENE_GEOMETRY_LOCK v9.1.5: ACTIVATED`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 1. BIOMETRIC_LOCK - v9.0.13 SPECIES-AWARE (Human vs Animal)
@@ -1639,9 +1651,14 @@ ${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
     // ─────────────────────────────────────────────────────────────────────────
+    // ÉTAGE 0: ULTIMATE SECURITY (FIRST - Background FROZEN)
+    // ─────────────────────────────────────────────────────────────────────────
+    SCENE_GEOMETRY_LOCK,      // 0. LOCK - v9.1.5 FREEZE all background pixels FIRST
+
+    // ─────────────────────────────────────────────────────────────────────────
     // ÉTAGE 1: CONTEXT (L'IA VOIT l'image d'abord)
     // ─────────────────────────────────────────────────────────────────────────
-    CONTEXT,                  // 1. CONTEXT - L'ANALYSE (Gemini nettoyé v9.1.3)
+    CONTEXT,                  // 1. CONTEXT - L'ANALYSE (Gemini nettoyé v9.1.5)
     GEMINI_RECIPE,            // 2. CONTEXT - L'INTENTION (recipe-specific instruction)
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -4792,7 +4809,14 @@ function buildPuristBlend(
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `V1: THE SCULPTOR - 3D Facial Sculpting via Luminosity Masks
+    philosophy: `V1: THE SCULPTOR - Volume & Warmth (PHYSICS v9.1.5)
+
+🚨 RULE: Do NOT tint the image blue. NO blue shift allowed.
+
+PHYSICS: Kelvin Temperature 5800K (Warm).
+LUMINOSITY MASK: Apply Warmth (+15 Red/Yellow) ONLY to Zone 0-4 (Shadows/Mids).
+HIGHLIGHTS PROTECTION: Zone 8-10 MUST remain Pure White/Cream. NO global tint.
+RESULT: Sun-kissed volume, not a yellow filter.
 
 ═══════════════════════════════════════════════════════════════════════════
 🗿 DODGE & BURN TECHNIQUE (Mathematical, NOT artistic)
@@ -4943,7 +4967,15 @@ function buildSculptorBlend(
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `V2: THE COLORIST - Cinematic Split Toning (Teal/Amber)
+    philosophy: `V2: THE COLORIST - Cinema (PHYSICS v9.1.5)
+
+🚨 RULE: Do NOT change the background. Do NOT tint skin.
+
+PHYSICS: Split Toning.
+SHADOWS (Zone 0-3): Infuse Teal/Cyan.
+MIDTONES (Zone 4-7): IDENTITY LOCK. Skin tones must remain neutral/warm.
+HIGHLIGHTS (Zone 8-10): PURE WHITE ANCHOR. Lights must not turn blue.
+DEPTH: Color grade applies to ATMOSPHERE, not SURFACE.
 
 ═══════════════════════════════════════════════════════════════════════════
 🎬 SPLIT TONING TECHNIQUE (Hollywood Color Science)
@@ -5092,7 +5124,14 @@ function buildEditorialBlend(
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: THE OPTICIAN - Optical Lens Simulation (f/5.6)
+    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS v9.1.5)
+
+🚨 RULE: NO dirty HDR. Clean optical look only.
+
+PHYSICS: Lens Simulation 85mm f/5.6.
+MICRO-CONTRAST: Boost local texture details (+15%).
+CHROMATICITY: Vibrance +20% (Non-linear saturation).
+SAFETY: NO Halo. NO Sharpening artifacts. NO HDR look.
 
 ═══════════════════════════════════════════════════════════════════════════
 🔬 OPTICAL CLARITY TECHNIQUE (Zero Haze, Maximum Definition)
@@ -5276,7 +5315,14 @@ function buildCorrectorBlend(
   return {
     title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
-    philosophy: `V4: THE RESTORER - Frequency Separation Cleaning
+    philosophy: `V4: THE RESTORER - Purist (PHYSICS v9.1.5)
+
+🚨 RULE: Zero creative change. Pure technical correction only.
+
+PHYSICS: D65 Neutral Calibration.
+LIGHTING: PASS-THROUGH (Do not change direction, intensity, or color).
+ACTION: Denoise Luma only. Fix White Balance errors.
+OUTPUT: The exact same photo, but taken with a better sensor.
 
 ═══════════════════════════════════════════════════════════════════════════
 🔧 FREQUENCY SEPARATION TECHNIQUE (Texture/Color Layer Split)
