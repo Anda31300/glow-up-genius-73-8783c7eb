@@ -1094,7 +1094,7 @@ export interface FaithfulEngineParams {
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints } = params;
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v10.1 (PHYSICS MASTERCLASS) for Variant ${variantIndex} (${intensity})`);
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v10.3 (ANATOMICAL SAFETY) for Variant ${variantIndex} (${intensity})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 0a. PRO TOOLS DETECTION - v10.1 FIX 1: SCENE_LOCK CONDITIONAL
@@ -1291,13 +1291,13 @@ ALLOWED: exposure_histogram,denoise,sharpness,WB.`.trim();
     console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
   } else if (isHighIntensity) {
     // V1-V3 + Intense/Balanced: Semantic Relighting authorized
-    // v10.1 FIX 4: Disable Light_wrap for backlit subjects
+    // v10.2 FIX: Light_wrap = 10% if backlit (not disabled, just reduced to prevent halo burn)
     if (isBacklit) {
       LIGHTING_DIRECTIVE = `
 LIGHTING_STUDIO:
 SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce.
-⚠️ BACKLIT_DETECTED: Light_wrap=DISABLED (preserve natural rim/silhouette).`.trim();
-      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled, Light_wrap DISABLED (backlit detected)`);
+⚠️ BACKLIT_DETECTED: Light_wrap=10% LOW (preserve rim/silhouette, prevent edge burn).`.trim();
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled, Light_wrap=10% LOW (backlit detected)`);
     } else {
       LIGHTING_DIRECTIVE = `
 LIGHTING_STUDIO:
@@ -1531,7 +1531,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.1 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${isProToolsActive ? 'PRO_TOOLS_ACTIVE' : 'STANDARD'} | SECURITY-FIRST PYRAMID`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.3 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${isProToolsActive ? 'PRO_TOOLS_ACTIVE' : 'STANDARD'} | ANATOMICAL_SAFETY`);
 
   return fullPrompt;
 }
@@ -5169,6 +5169,8 @@ export function getDerivativeZonePriority(derivative: string, thermalProfile?: T
  * @param analysisData - Gemini's analysis output (technical_diagnosis, lighting, etc.)
  * @param derivative - User's target context (LinkedIn, Dating, Social, etc.)
  * @param intensity - subtle | balanced | intense
+ * @param removalPoints - Magic Eraser points (v9.6)
+ * @param category - v10.3: Category for anatomical safety (human vs object)
  * @returns SignatureBlendResult with philosophy, directives, and metadata
  */
 export function getSignatureBlend(
@@ -5188,42 +5190,50 @@ export function getSignatureBlend(
   } | null,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
-  removalPoints?: Array<{ x: number; y: number; id: string }>  // 🎯 v9.6: Magic Eraser support
+  removalPoints?: Array<{ x: number; y: number; id: string }>,  // 🎯 v9.6: Magic Eraser support
+  category?: string  // 🛡️ v10.3: Category for anatomical safety
 ): SignatureBlendResult {
   // Normalize variant index to 0-3
   const blendIndex = Math.max(0, Math.min(3, variantIndex));
 
-  console.log(`[SignatureBlend] 🎨 Building blend ${blendIndex} for derivative="${derivative}", intensity="${intensity}"`);
+  // v10.3: ANATOMICAL SAFETY - Detect if human category
+  const catLower = (category || '').toLowerCase();
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
+
+  console.log(`[SignatureBlend] 🎨 Building blend ${blendIndex} for derivative="${derivative}", intensity="${intensity}", isHuman=${isHumanCategory}`);
 
   // Route to appropriate blend builder
   // 🎯 v9.6: Pass removalPoints to V3 (Editorial) for Magic Eraser exception
+  // 🛡️ v10.3: Pass isHumanCategory for anatomical safety
   switch (blendIndex) {
     case 0:
-      return buildPuristBlend(analysisData, derivative, intensity);
+      return buildPuristBlend(analysisData, derivative, intensity, isHumanCategory);
     case 1:
-      return buildSculptorBlend(analysisData, derivative, intensity);
+      return buildSculptorBlend(analysisData, derivative, intensity, isHumanCategory);
     case 2:
       return buildEditorialBlend(analysisData, derivative, intensity, removalPoints);
     case 3:
       return buildCorrectorBlend(analysisData, derivative, intensity);
     default:
-      return buildPuristBlend(analysisData, derivative, intensity);
+      return buildPuristBlend(analysisData, derivative, intensity, isHumanCategory);
   }
 }
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 🗿 V1: THE SCULPTOR - v9.1.1 DERIVATIVE-AWARE DIGITAL DARKROOM
+ * 🗿 V1: THE SCULPTOR - v10.3 ANATOMICAL SAFETY
  * ═══════════════════════════════════════════════════════════════════════════
  * Technique: Global Dodge & Burn + Luminosity Masking
- * Philosophy: 3D Facial Sculpting via Luminosity Masks (NO color, pure volume)
- * v9.1.1: Now ADAPTS to derivative context (LinkedIn = sharp, Dating = soft)
+ * Philosophy: 3D Volume Sculpting (HUMAN = facial anatomy, OBJECT = geometry)
+ * v10.3: ANATOMICAL SAFETY - Uses human terms only for human categories
  * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildPuristBlend(
   analysisData: any,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  isHumanCategory: boolean = true  // 🛡️ v10.3: Default to human for backward compatibility
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
@@ -5245,35 +5255,47 @@ function buildPuristBlend(
   const dzp = getDerivativeZonePriority(derivative, thermal);
   console.log(`[V1 SCULPTOR] 🎯 Derivative="${derivative}" → microContrastMod=${dzp.microContrastMod}, skinFinish=${dzp.skinFinish}`);
 
-  // v9.1.9: SMART WARMTH based on ACTUAL IMAGE LIGHTING (FINE ART)
-  // v10.0: Apply Quantum Fusion delta to warmth
-  // RULE: COOL or DEEP_COOL → WARMTH = 0% (Luminance Sculpting Only)
-  // RULE: WARM/NEUTRAL → Warmth = +5% (Subtle) to +15% (Intense)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.2 DYNAMIC MATH ENGINE: V1 WARMTH
+  // ═══════════════════════════════════════════════════════════════════════════
+  // BASE: 8% | CAP: 12% | RULE: COOL/DEEP_COOL = 0%
+  // Subtle=4%, Balanced=8%, Intense=12% (prevents orange skin)
+  // ═══════════════════════════════════════════════════════════════════════════
   const isFrostLock = thermal.profile === 'DEEP_COOL' || thermal.profile === 'COOL';
-  const maxWarmth = 12;  // v9.2.1: Maximum warmth value (Fine Art: never more than +12% - prevents orange skin)
-  const baseWarmth = isFrostLock ? 0 : Math.round((thermal.warmthAllowed / 100) * maxWarmth);
-  // v10.0: Apply quantum fusion warmth delta
-  const warmthValue = Math.max(0, Math.min(15, baseWarmth + Math.round(quantumFusion.warmthDelta / 50)));
-  console.log(`[V1 SCULPTOR] 🌡️ v10.0 QUANTUM WARMTH: base=${baseWarmth}% + delta=${Math.round(quantumFusion.warmthDelta / 50)}% = ${warmthValue}% (isFrostLock=${isFrostLock})`);
+  const warmthBase = 8;  // v10.2: BASE = 8%
+  const warmthCap = 12;  // v10.2: CAP = 12% (Anti-Orange)
+  const rawWarmth = Math.round(warmthBase * strength);  // Subtle=4%, Balanced=8%, Intense=12%
+  const warmthValue = isFrostLock ? 0 : Math.min(warmthCap, rawWarmth);
+  console.log(`[V1 SCULPTOR] 🌡️ v10.2 WARMTH: base=${warmthBase}% × strength=${strength} = ${rawWarmth}% → CAP=${warmthCap}% → final=${warmthValue}% (isFrostLock=${isFrostLock})`);
 
   // v9.1.8: TINT CORRECTION directive for mixed/fluorescent lighting
   const tintCorrectionDirective = thermal.needsTintCorrection
     ? `\n⚠️ TINT CORRECTION REQUIRED: Neutralize Green/Magenta shift FIRST. Fix bad artificial lighting casts before grading.`
     : '';
 
-  // Modulated values for Dodge & Burn (NOW DERIVATIVE-AWARE)
-  const baseEvLift = 0.3 * strength;
-  const evLift = (baseEvLift + (dzp.clarityMod / 100)).toFixed(2);           // Adjusted by derivative clarity
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.2 DYNAMIC MATH ENGINE: V1 DODGE & BURN VALUES
+  // ═══════════════════════════════════════════════════════════════════════════
+  // All values use: Base × Multiplier (Subtle=0.5, Balanced=1.0, Intense=1.5)
+  // ═══════════════════════════════════════════════════════════════════════════
 
-  const baseShadowDeepen = 15 * strength;
-  const shadowDeepen = Math.round(baseShadowDeepen * (dzp.zonePriority === 'shadows' ? 1.3 : 1.0));
+  // EV LIFT: Base 0.3EV
+  const evLiftBase = 0.3;
+  const evLift = (evLiftBase * strength + (dzp.clarityMod / 100)).toFixed(2);
 
-  const baseHighPassRadius = 2.0 * strength;
-  const highPassRadius = (baseHighPassRadius + (dzp.microContrastMod / 20)).toFixed(1);
+  // SHADOW DEEPEN: Base 15%
+  const shadowDeepenBase = 15;
+  const shadowDeepen = Math.round(shadowDeepenBase * strength * (dzp.zonePriority === 'shadows' ? 1.3 : 1.0));
 
-  // CORE DERIVATIVE-AWARE VALUE: Micro-contrast
-  const baseMicroContrast = 10 * strength;
-  const microContrast = Math.round(baseMicroContrast + dzp.microContrastMod);  // LinkedIn: +30%, Dating: 0%
+  // HIGH PASS RADIUS: Base 2.0px
+  const highPassBase = 2.0;
+  const highPassRadius = (highPassBase * strength + (dzp.microContrastMod / 20)).toFixed(1);
+
+  // MICRO-CONTRAST: Base 10%
+  const microContrastBase = 10;
+  const microContrast = Math.round(microContrastBase * strength + dzp.microContrastMod);
+
+  console.log(`[V1 SCULPTOR] 📐 v10.2 MATH: shadowDeepen=${shadowDeepen}% (base=${shadowDeepenBase}×${strength}), microContrast=${microContrast}% (base=${microContrastBase}×${strength})`);
 
   // Skin Finish directive based on derivative
   // v9.1.2: Added hyper-real and flash-ready skin finish types
@@ -5294,6 +5316,17 @@ function buildPuristBlend(
     'balanced': 'ZONE PRIORITY: Full dynamic range optimization'
   }[dzp.zonePriority] || 'ZONE PRIORITY: Balanced tonal range';
 
+  // 🛡️ v10.3: ANATOMICAL SAFETY - Conditional terminology
+  const sculptDirective = isHumanCategory
+    ? 'SCULPT: Cheekbones=Dodge | UnderEye=Burn | Nose=Dodge/Burn | Jawline=Burn.'
+    : 'GEOMETRY_SCULPT: Edges=Dodge | Crevices=Burn | Surfaces=Polish | Materials=Respect_Physics(Metal/Glass/Food).';
+
+  const depthMaskingDirective = isHumanCategory
+    ? 'DEPTH_MASKING: Apply warmth and contrast to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes) protected from global tint.\nCLOTHING_LOCK: Original garment hue/luminance LOCKED. No warm cast on clothes.'
+    : 'DEPTH_MASKING: Apply warmth and contrast to BACKGROUND ONLY. Keep FOREGROUND OBJECT protected from global tint.\nMATERIAL_LOCK: Original material properties (reflectivity, texture) LOCKED.';
+
+  console.log(`[V1 SCULPTOR] 🛡️ v10.3 ANATOMICAL SAFETY: isHuman=${isHumanCategory} → ${isHumanCategory ? 'FACIAL_TERMS' : 'GEOMETRY_TERMS'}`);
+
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
@@ -5301,11 +5334,10 @@ function buildPuristBlend(
 THERMAL: ${thermal.profile} ${thermal.kelvinEstimate}K. ${isFrostLock ? 'FROST_LOCK. LUMINANCE ONLY.' : `WARMTH: +${warmthValue}%.`}
 ${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.\n' : ''}
 ZONES: I(0-20%)=DEEPEN+${shadowDeepen}% | III(40-60%)=LIFT+${evLift}EV | V(80-100%)=SPECULAR_LOCK(255,255,255).
-SCULPT: Cheekbones=Dodge | UnderEye=Burn | Nose=Dodge/Burn | Jawline=Burn.
-SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor || 'Standard'}.
+${sculptDirective}
+${isHumanCategory ? `SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor || 'Standard'}.` : 'SURFACE: ENHANCED. MATERIAL_INTEGRITY: Preserved.'}
 
-DEPTH_MASKING: Apply warmth and contrast to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes) protected from global tint.
-CLOTHING_LOCK: Original garment hue/luminance LOCKED. No warm cast on clothes.`,
+${depthMaskingDirective}`,
     technicalDirectives: `V1 TECHNICAL:
 MICRO_CONTRAST: +${microContrast}%. CLARITY: +${dzp.clarityMod || 0}%. BLACK_POINT: ${dzp.blackPointMod > 0 ? `CRUSH+${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT${dzp.blackPointMod}%` : 'NEUTRAL'}.
 MIDTONE_LIFT: +${evLift}EV. SHADOW_DEEPEN: +${shadowDeepen}%. HIGH_PASS: ${highPassRadius}px.
@@ -5325,17 +5357,18 @@ HISTOGRAM: Max dynamic range. WHITE_POINT: Protected. TARGET: ${dzp.qualityGoal 
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 🎬 V2: THE COLORIST - v9.1.1 DERIVATIVE-AWARE DIGITAL DARKROOM
+ * 🎬 V2: THE COLORIST - v10.3 ANATOMICAL SAFETY
  * ═══════════════════════════════════════════════════════════════════════════
  * Technique: Cinematic Split Toning (Teal/Amber complementary)
- * Philosophy: Hollywood Color Science with Protected Skin Tones
- * v9.1.1: Adapts warmth/saturation to derivative (Dating = warm, LinkedIn = cool)
+ * Philosophy: Hollywood Color Science (HUMAN = skin protection, OBJECT = material color)
+ * v10.3: ANATOMICAL SAFETY - Uses human terms only for human categories
  * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildSculptorBlend(
   analysisData: any,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  isHumanCategory: boolean = true  // 🛡️ v10.3: Default to human for backward compatibility
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
@@ -5362,9 +5395,14 @@ function buildSculptorBlend(
     ? `\n⚠️ TINT CORRECTION: Neutralize Green/Magenta shift FIRST. Fix bad artificial lighting.`
     : '';
 
-  // v9.1.8: Thermal-aware Split Toning
-  const baseShadowTeal = 10 * strength;
-  const baseHighlightAmber = 10 * strength;
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.2 DYNAMIC MATH ENGINE: V2 SPLIT TONING
+  // ═══════════════════════════════════════════════════════════════════════════
+  // TEAL/AMBER BASE: 10 | RULE: DEEP_WARM = Teal 0
+  // ═══════════════════════════════════════════════════════════════════════════
+  const tealAmberBase = 10;  // v10.2: BASE = 10
+  const baseShadowTeal = tealAmberBase * strength;
+  const baseHighlightAmber = tealAmberBase * strength;
 
   // v9.1.9: KELVIN-SPECTRUM FINE ART Split Toning Logic
   // v10.0: Apply Quantum Fusion tealStrengthMod (ANTI-AVATAR protection)
@@ -5425,14 +5463,22 @@ function buildSculptorBlend(
     colorGradeStyle = 'CLASSIC CINEMA: Balanced Teal Shadows + Amber Highlights.';
   }
 
-  console.log(`[V2 COLORIST] 🎬 v10.0 QUANTUM COLOR GRADE: ${colorGradeStyle} (shadowTeal=${shadowTeal}, highlightAmber=${highlightAmber}, antiAvatar=${antiAvatarActive})`);
+  console.log(`[V2 COLORIST] 🎬 v10.2 QUANTUM COLOR GRADE: ${colorGradeStyle} (shadowTeal=${shadowTeal}, highlightAmber=${highlightAmber}, antiAvatar=${antiAvatarActive})`);
 
-  const baseContrastCurve = 12 * strength;
-  const contrastCurve = Math.round(baseContrastCurve + (dzp.microContrastMod / 3));   // Contrast influenced by micro-contrast
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.2 DYNAMIC MATH ENGINE: V2 CONTRAST
+  // ═══════════════════════════════════════════════════════════════════════════
+  // BASE: 10% (Subtle=5%, Balanced=10%, Intense=15%)
+  // Prevents crushing blacks while maintaining cinematic feel
+  // ═══════════════════════════════════════════════════════════════════════════
+  const contrastBase = 10;  // v10.2: BASE = 10% (was 12%)
+  const contrastCurve = Math.round(contrastBase * strength + (dzp.microContrastMod / 3));
 
-  // v9.1.2: Black point now derivative-aware
-  const baseBlackCrush = 3 * strength;
-  const blackCrush = Math.round(baseBlackCrush + dzp.blackPointMod);  // Cyberpunk: +5, Party: -1
+  // BLACK CRUSH: Base 3%
+  const blackCrushBase = 3;
+  const blackCrush = Math.round(blackCrushBase * strength + dzp.blackPointMod);
+
+  console.log(`[V2 COLORIST] 📐 v10.2 MATH: contrast=${contrastCurve}% (base=${contrastBase}×${strength}), blackCrush=${blackCrush}%`);
 
   // Saturation modulation from derivative
   const saturationBoost = dzp.saturationMod;
@@ -5454,6 +5500,17 @@ function buildSculptorBlend(
     ? 'MIDTONE GLOW: Allow subtle luminosity in skin (healthy radiance)'
     : 'MIDTONE NEUTRAL: Keep skin zone color-neutral';
 
+  // 🛡️ v10.3: ANATOMICAL SAFETY - Conditional terminology
+  const midtoneLock = isHumanCategory
+    ? `MIDTONES(40-60%): SKIN_LOCK. ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'GLOW_ALLOWED.' : 'NEUTRAL.'}`
+    : 'MIDTONES(40-60%): SURFACE_LOCK. Material color integrity preserved.';
+
+  const depthMaskingV2 = isHumanCategory
+    ? 'DEPTH_MASKING: Apply teal/color grading to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes) protected from split toning.\nCLOTHING_LOCK: No tint on outfit. Black suits=TRUE_BLACK. Navy=NAVY.'
+    : 'DEPTH_MASKING: Apply teal/color grading to BACKGROUND ONLY. Keep FOREGROUND OBJECT protected from split toning.\nMATERIAL_LOCK: No tint on surfaces. Metal=REFLECTIVE. Glass=TRANSPARENT. Food=APPETIZING.';
+
+  console.log(`[V2 COLORIST] 🛡️ v10.3 ANATOMICAL SAFETY: isHuman=${isHumanCategory} → ${isHumanCategory ? 'SKIN_TERMS' : 'MATERIAL_TERMS'}`);
+
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
@@ -5461,11 +5518,10 @@ function buildSculptorBlend(
 THERMAL: ${thermal.profile} ${thermal.kelvinEstimate}K. ${antiAvatarActive ? 'ANTI_AVATAR: Teal-50%.' : ''}
 ${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.\n' : ''}
 SHADOWS(0-40%): ${shadowColor} ${shadowTeal > 0 ? '+' + shadowTeal + '%' : 'DISABLED'}. BACKGROUND_ONLY.
-MIDTONES(40-60%): SKIN_LOCK. ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'GLOW_ALLOWED.' : 'NEUTRAL.'}
+${midtoneLock}
 HIGHLIGHTS(60-100%): ${highlightColor} ${highlightAmber > 0 ? '+' + highlightAmber + '%' : 'DISABLED'}. SPECULAR_LOCK(255,255,255).
 
-DEPTH_MASKING: Apply teal/color grading to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes) protected from split toning.
-CLOTHING_LOCK: No tint on outfit. Black suits=TRUE_BLACK. Navy=NAVY.
+${depthMaskingV2}
 CONTRAST: S-curve +${contrastCurve}%. BLACK_CRUSH: +${blackCrush}%.`,
     technicalDirectives: `V2 TECHNICAL:
 WARMTH: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K. SAT: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%. VIBRANCE: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%.
@@ -5566,31 +5622,48 @@ function buildEditorialBlend(
   const blueChannelBoost = isDeepCool ? Math.round(baseBlueBoost * 1.5) : baseBlueBoost; // +50% for DEEP_COOL
   console.log(`[V3 OPTICIAN] 🔵 BLUE CHANNEL BOOST: ${blueChannelBoost}% (isDeepCool=${isDeepCool})`);
 
-  // v9.1.6: RECALIBRATED - Anti-HDR fix (was +20%, now +10% MAX)
-  const baseVibrance = 5 * strength;  // REDUCED from 20 to 5
-  const vibrance = Math.min(15, Math.round(baseVibrance + dzp.vibranceMod));  // v9.2.1: CAPPED at 15% MAX (prevents fluo colors)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.2 DYNAMIC MATH ENGINE: V3 OPTICAL CLARITY VALUES
+  // ═══════════════════════════════════════════════════════════════════════════
+  // VIBRANCE: Base 10%, CAP 15% (more pep than old 5%, prevents fluo)
+  // MICRO-CONTRAST: Base 10%
+  // SHARPNESS: Base 15%, CAP 25% ABSOLUTE (anti-noise explosion)
+  // ═══════════════════════════════════════════════════════════════════════════
 
-  // v9.1.6: LOCAL CONTRAST replaces texture boost
-  const baseLocalContrast = 25 * strength;  // NEW: Local contrast +25%
-  const localContrast = Math.round(baseLocalContrast);
+  // VIBRANCE: Base 10%, CAP 15%
+  const vibranceBase = 10;  // v10.2: BASE = 10% (was 5%)
+  const vibranceCap = 15;   // v10.2: CAP = 15% (Anti-Fluo)
+  const rawVibrance = Math.round(vibranceBase * strength + dzp.vibranceMod);
+  const vibrance = Math.min(vibranceCap, rawVibrance);
 
-  const baseDefinition = 15 * strength;  // NEW: Definition +15%
-  const definition = Math.round(baseDefinition);
+  // LOCAL CONTRAST: Base 25%
+  const localContrastBase = 25;
+  const localContrast = Math.round(localContrastBase * strength);
 
-  // v9.1.7: RECALIBRATED - Fine Art values (÷2), Hard-capped for clean optical look
-  // v10.0: Apply BLUR QUANTUM multiplier for intelligent sharpness adjustment
-  const baseMicroContrast = 10 * strength;  // REDUCED from 15 to 10
-  const rawMicroContrast = Math.round(baseMicroContrast + dzp.microContrastMod);
-  const microContrast = Math.min(20, Math.round(rawMicroContrast * blurQuantum.sharpnessMultiplier));  // CAPPED at 20% MAX
+  // DEFINITION: Base 15%
+  const definitionBase = 15;
+  const definition = Math.round(definitionBase * strength);
 
-  const baseDehaze = 12 * strength;  // REDUCED from 20 to 12
-  const rawDehaze = Math.round(baseDehaze + dzp.clarityMod);
-  const dehaze = Math.min(20, Math.round(rawDehaze * blurQuantum.sharpnessMultiplier));  // CAPPED at 20% MAX
+  // MICRO-CONTRAST: Base 10%, CAP 20%
+  const microContrastBase = 10;  // v10.2: BASE = 10%
+  const microContrastCap = 20;
+  const rawMicroContrast = Math.round(microContrastBase * strength + dzp.microContrastMod);
+  const microContrast = Math.min(microContrastCap, Math.round(rawMicroContrast * blurQuantum.sharpnessMultiplier));
 
-  const baseSharpness = 15 * strength;  // REDUCED from 30 to 15
-  const rawSharpness = Math.round(baseSharpness + (dzp.microContrastMod / 2));
-  // v10.0: Add deblur boost for motion blur recovery
-  const sharpness = Math.min(30, Math.round((rawSharpness * blurQuantum.sharpnessMultiplier) + (blurQuantum.deblurBoost * 100)));  // CAP raised to 30% for deblur cases
+  // DEHAZE: Base 12%, CAP 20%
+  const dehazeBase = 12;
+  const dehazeCap = 20;
+  const rawDehaze = Math.round(dehazeBase * strength + dzp.clarityMod);
+  const dehaze = Math.min(dehazeCap, Math.round(rawDehaze * blurQuantum.sharpnessMultiplier));
+
+  // SHARPNESS: Base 15%, CAP 25% ABSOLUTE (v10.2 Anti-Crunchy)
+  const sharpnessBase = 15;  // v10.2: BASE = 15%
+  const sharpnessCap = 25;   // v10.2: CAP = 25% ABSOLUTE (was 30% - causes noise explosion)
+  const rawSharpness = Math.round(sharpnessBase * strength + (dzp.microContrastMod / 2));
+  const sharpnessWithBoost = Math.round((rawSharpness * blurQuantum.sharpnessMultiplier) + (blurQuantum.deblurBoost * 100));
+  const sharpness = Math.min(sharpnessCap, sharpnessWithBoost);
+
+  console.log(`[V3 OPTICIAN] 📐 v10.2 MATH: vibrance=${vibrance}% (base=${vibranceBase}, CAP=${vibranceCap}), sharpness=${sharpness}% (base=${sharpnessBase}, CAP=${sharpnessCap}), microContrast=${microContrast}%`);
 
   // v10.0: ISO SAFETY - Reduce sharpness if noise detected
   const isoSafetyActive = blurQuantum.noiseProtection;
@@ -5678,11 +5751,17 @@ function buildCorrectorBlend(
   const dzp = getDerivativeZonePriority(derivative);
   console.log(`[V4 RESTORER] 🔧 Derivative="${derivative}" → warmthShift=${dzp.warmthShift}K, skinFinish=${dzp.skinFinish}`);
 
-  // Modulated values for Frequency Separation (NOW DERIVATIVE-AWARE)
-  // Skin finish affects low-frequency smoothing: matte = more smooth, radiant = less smooth to preserve glow
-  // v9.1.2: Added hyper-real (minimal smoothing) and flash-ready (balanced)
-  // v10.1 FIX 2: ANTI-BLUR CAPS - Math.min prevents over-smoothing even at intense
-  const baseLowFreqSmooth = 50 * strength;
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.2 DYNAMIC MATH ENGINE: V4 FREQUENCY SEPARATION VALUES
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SMOOTHING: Base 20%, CAP 40% (Anti-Blur)
+  // DENOISE: Base 25%, CAP 50%
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // SMOOTHING: Base 20%, CAP 40%
+  const smoothingBase = 20;  // v10.2: BASE = 20% (was 50% - caused blur)
+  const smoothingCap = 40;   // v10.2: CAP = 40% (Anti-Blur)
+  const baseLowFreqSmooth = smoothingBase * strength;
   const rawLowFreqSmooth = dzp.skinFinish === 'matte'
     ? Math.round(baseLowFreqSmooth * 1.2)  // More smoothing for matte (professional)
     : dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy'
@@ -5692,12 +5771,14 @@ function buildCorrectorBlend(
         : dzp.skinFinish === 'flash-ready'
           ? Math.round(baseLowFreqSmooth * 0.9)  // Balanced for flash photography
           : Math.round(baseLowFreqSmooth);
+  const lowFreqSmooth = Math.min(smoothingCap, rawLowFreqSmooth);
 
-  // v10.1 FIX 2: CAP at 40% to prevent blur (even intense matte can't exceed 40%)
-  const lowFreqSmooth = Math.min(40, rawLowFreqSmooth);
+  // DENOISE: Base 25%, CAP 50%
+  const denoiseBase = 25;  // v10.2: BASE = 25% (was 50% - too aggressive)
+  const denoiseCap = 50;   // v10.2: CAP = 50%
+  const denoiseLuminance = Math.min(denoiseCap, Math.round(denoiseBase * strength));
 
-  // v10.1 FIX 2: CAP at 50% to prevent over-denoising (preserves texture)
-  const denoiseLuminance = Math.min(50, Math.round(50 * strength));
+  console.log(`[V4 RESTORER] 📐 v10.2 MATH: smoothing=${lowFreqSmooth}% (base=${smoothingBase}, CAP=${smoothingCap}), denoise=${denoiseLuminance}% (base=${denoiseBase}, CAP=${denoiseCap})`);
   const grainPreserve = 100; // Always 100% - high-freq layer NEVER touched
 
   // White balance target adjusted by derivative (SUBTLE shift, not creative grading)

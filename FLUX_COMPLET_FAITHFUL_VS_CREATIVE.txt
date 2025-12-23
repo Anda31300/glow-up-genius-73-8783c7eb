@@ -1,15 +1,187 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v10.1
+                    GLOW UP GENIUS - FLUX COMPLET v10.3
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-23
 Auteur: Claude Code Analysis
-Version: v10.1 (5 CRITICAL FIXES - Pro Tools + Anti-Blur + Backlit Protection)
+Version: v10.3 (ANATOMICAL SAFETY + FINAL SAFETY CHECK)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v10.3] ANATOMICAL SAFETY + FINAL SAFETY CHECK
+===============================================
+
+DATE: 2025-12-23
+
+RÉSUMÉ: Sécurité anatomique dans V1/V2 (termes humains vs objets) +
+confirmation logique Watermark Admin/Premium.
+
+----------------------------------------------------------
+
+FIX 1: SÉCURITÉ ANATOMIQUE V1/V2 (Humain vs Objet)
+===================================================
+
+PROBLÈME: V1/V2 utilisaient "Cheekbones", "Jawline", "Skin" pour TOUTES catégories
+          → Hallucinations AI sur voitures, produits, nourriture
+
+SOLUTION: Terminologie conditionnelle basée sur isHumanCategory
+
+CATÉGORIES HUMAINES: selfie, portrait, couple, group, fashion, headshot, beauty
+
+V1 SCULPTOR:
+  HUMAIN: 'SCULPT: Cheekbones=Dodge | UnderEye=Burn | Nose=Dodge/Burn | Jawline=Burn.'
+  OBJET:  'GEOMETRY_SCULPT: Edges=Dodge | Crevices=Burn | Surfaces=Polish | Materials=Respect_Physics.'
+
+V2 COLORIST:
+  HUMAIN: 'MIDTONES(40-60%): SKIN_LOCK.' + 'CLOTHING_LOCK: No tint on outfit.'
+  OBJET:  'MIDTONES(40-60%): SURFACE_LOCK.' + 'MATERIAL_LOCK: Metal=REFLECTIVE. Glass=TRANSPARENT.'
+
+----------------------------------------------------------
+
+FIX 2: VÉRIFICATION WATERMARK ✅
+================================
+
+LOGIQUE CONFIRMÉE (enhance-image/index.ts):
+  - Admin (role='admin' dans user_roles) → PAS DE WATERMARK
+  - Abonnement payant (basic/standard/pro/ultra) → PAS DE WATERMARK
+  - Freemium/inactive → WATERMARK APPLIQUÉ
+
+----------------------------------------------------------
+
+FIX 3: MATH v10.2 CONFIRMÉE ✅
+==============================
+
+Toutes les bases et CAPs de v10.2 sont en place.
+
+----------------------------------------------------------
+
+[v10.2] DYNAMIC MATH ENGINE - Calibrage Mathematique Systemique
+================================================================
+
+DATE: 2025-12-23
+
+RÉSUMÉ: Toutes les valeurs numériques sont maintenant DYNAMIQUES avec des
+multiplicateurs d'intensité (Subtle=0.5, Balanced=1.0, Intense=1.5) et des CAPs.
+
+----------------------------------------------------------
+
+V1 SCULPTOR - CALIBRAGE MATHÉMATIQUE
+=====================================
+
+| Paramètre       | Base | Subtle | Balanced | Intense | CAP  | Règle          |
+|-----------------|------|--------|----------|---------|------|----------------|
+| Warmth          | 8%   | 4%     | 8%       | 12%     | 12%  | COOL/DEEP_COOL = 0% |
+| Shadow Deepen   | 15%  | 8%     | 15%      | 23%     | -    | ×1.3 si shadows priority |
+| Micro-Contrast  | 10%  | 5%     | 10%      | 15%     | -    | +dzp.microContrastMod |
+| EV Lift         | 0.3  | 0.15   | 0.3      | 0.45    | -    | +clarityMod |
+| High Pass       | 2.0px| 1.0px  | 2.0px    | 3.0px   | -    | +microContrastMod/20 |
+
+CODE:
+```typescript
+const warmthBase = 8;    // v10.2: BASE = 8%
+const warmthCap = 12;    // v10.2: CAP = 12% (Anti-Orange)
+const rawWarmth = Math.round(warmthBase * strength);
+const warmthValue = isFrostLock ? 0 : Math.min(warmthCap, rawWarmth);
+```
+
+----------------------------------------------------------
+
+V2 COLORIST - CALIBRAGE MATHÉMATIQUE
+=====================================
+
+| Paramètre       | Base | Subtle | Balanced | Intense | CAP  | Règle          |
+|-----------------|------|--------|----------|---------|------|----------------|
+| Teal            | 10   | 5      | 10       | 15      | -    | DEEP_WARM = 0  |
+| Amber           | 10   | 5      | 10       | 15      | -    | DEEP_COOL = 0  |
+| Contrast        | 10%  | 5%     | 10%      | 15%     | -    | Anti-noir bouché |
+| Black Crush     | 3%   | 2%     | 3%       | 5%      | -    | +blackPointMod |
+
+CODE:
+```typescript
+const contrastBase = 10;  // v10.2: BASE = 10% (was 12%)
+const contrastCurve = Math.round(contrastBase * strength + (dzp.microContrastMod / 3));
+```
+
+----------------------------------------------------------
+
+V3 OPTICIAN - CALIBRAGE MATHÉMATIQUE
+=====================================
+
+| Paramètre       | Base | Subtle | Balanced | Intense | CAP  | Règle          |
+|-----------------|------|--------|----------|---------|------|----------------|
+| Vibrance        | 10%  | 5%     | 10%      | 15%     | 15%  | Anti-Fluo      |
+| Micro-Contrast  | 10%  | 5%     | 10%      | 15%     | 20%  | ×blurQuantum   |
+| Dehaze          | 12%  | 6%     | 12%      | 18%     | 20%  | ×blurQuantum   |
+| Sharpness       | 15%  | 8%     | 15%      | 23%     | 25%  | Anti-Crunchy   |
+| Local Contrast  | 25%  | 13%    | 25%      | 38%     | -    | -              |
+| Definition      | 15%  | 8%     | 15%      | 23%     | -    | -              |
+
+CODE:
+```typescript
+const vibranceBase = 10;   // v10.2: BASE = 10% (was 5%)
+const vibranceCap = 15;    // v10.2: CAP = 15% (Anti-Fluo)
+const sharpnessBase = 15;  // v10.2: BASE = 15%
+const sharpnessCap = 25;   // v10.2: CAP = 25% ABSOLUTE (was 30% - noise explosion)
+```
+
+----------------------------------------------------------
+
+V4 RESTORER - CALIBRAGE MATHÉMATIQUE
+=====================================
+
+| Paramètre       | Base | Subtle | Balanced | Intense | CAP  | Règle          |
+|-----------------|------|--------|----------|---------|------|----------------|
+| Smoothing       | 20%  | 10%    | 20%      | 30%     | 40%  | Anti-Blur      |
+| Denoise         | 25%  | 13%    | 25%      | 38%     | 50%  | Preserve texture |
+
+CODE:
+```typescript
+const smoothingBase = 20;  // v10.2: BASE = 20% (was 50% - caused blur)
+const smoothingCap = 40;   // v10.2: CAP = 40% (Anti-Blur)
+const denoiseBase = 25;    // v10.2: BASE = 25% (was 50% - too aggressive)
+const denoiseCap = 50;     // v10.2: CAP = 50%
+```
+
+----------------------------------------------------------
+
+LIGHT WRAP BACKLIT FIX
+=======================
+
+AVANT (v10.1): Light_wrap=DISABLED si backlit
+APRÈS (v10.2): Light_wrap=10% LOW si backlit
+
+POURQUOI: Désactiver complètement le Light Wrap perdait l'intégration
+fond/sujet. 10% permet une intégration subtile sans brûler les contours.
+
+CODE:
+```typescript
+if (isBacklit) {
+  LIGHTING_DIRECTIVE = `
+LIGHTING_STUDIO:
+SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce.
+⚠️ BACKLIT_DETECTED: Light_wrap=10% LOW (preserve rim/silhouette, prevent edge burn).`;
+}
+```
+
+----------------------------------------------------------
+
+LOGS ATTENDUS v10.2
+====================
+
+```
+[FaithfulEngine] 🛡️ Building FAITHFUL v10.2 (DYNAMIC MATH ENGINE)
+[V1 SCULPTOR] 🌡️ v10.2 WARMTH: base=8% × strength=1 = 8% → CAP=12% → final=8%
+[V1 SCULPTOR] 📐 v10.2 MATH: shadowDeepen=15% (base=15×1), microContrast=10%
+[V2 COLORIST] 📐 v10.2 MATH: contrast=10% (base=10×1), blackCrush=3%
+[V3 OPTICIAN] 📐 v10.2 MATH: vibrance=10% (base=10, CAP=15), sharpness=15% (base=15, CAP=25)
+[V4 RESTORER] 📐 v10.2 MATH: smoothing=20% (base=20, CAP=40), denoise=25% (base=25, CAP=50)
+[FaithfulEngine] ✅ FAITHFUL v10.2 complete | DYNAMIC_MATH_ENGINE
+```
+
+----------------------------------------------------------
 
 [v10.1] 5 CRITICAL FIXES - Pro Tools + Anti-Blur + Backlit Protection
 ======================================================================

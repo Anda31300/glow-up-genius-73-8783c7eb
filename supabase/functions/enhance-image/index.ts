@@ -575,7 +575,8 @@ serve(async (req) => {
             let signatureBlend: any = null; // v8.0.7: Declared outside for SSE access
 
             if (renderMode === 'faithful') {
-              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints);
+              // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)
+              signatureBlend = getSignatureBlend(i, geminiAnalysisData, derivative, intensityMode, removalPoints, category);
 
               variantPrompt = buildFaithfulPrompt({
                 variantIndex: i,
