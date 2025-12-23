@@ -1094,16 +1094,41 @@ export interface FaithfulEngineParams {
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints } = params;
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.1.5 (PHYSICS MASTERCLASS) for Variant ${variantIndex} (${intensity})`);
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v10.1 (PHYSICS MASTERCLASS) for Variant ${variantIndex} (${intensity})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 0. SCENE_GEOMETRY_LOCK - v9.1.5 ULTIMATE SECURITY (FIRST!)
+  // 0a. PRO TOOLS DETECTION - v10.1 FIX 1: SCENE_LOCK CONDITIONAL
   // ═══════════════════════════════════════════════════════════════════════════
-  // v9.2.3: HARDCODED TITLES - No variables, no versions (prevents ghost text bugs)
-  const SCENE_GEOMETRY_LOCK = `
+  // CRITICAL: Compute PRO TOOLS status EARLY because it affects SCENE_GEOMETRY_LOCK
+  // Outpainting and Magic Eraser REQUIRE modifying the scene, so locks must adapt
+  // ═══════════════════════════════════════════════════════════════════════════
+  const needsAspectRatioChange = targetAspectRatio && targetAspectRatio !== 'original' && targetAspectRatio !== originalAspectRatio;
+  const hasRemovalPoints = removalPoints && removalPoints.length > 0;
+  const isProToolsActive = needsAspectRatioChange || hasRemovalPoints;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 0b. SCENE_GEOMETRY_LOCK - v10.1 CONDITIONAL (Pro Tools Exception)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.1 FIX 1: If Outpainting or Magic Eraser active, use permissive CENTER_SAFE mode
+  // Standard mode: BG_PIXELS=FROZEN (no changes)
+  // Pro Tools mode: CENTER_SAFE (protect subject, allow BG extension/removal)
+  // ═══════════════════════════════════════════════════════════════════════════
+  let SCENE_GEOMETRY_LOCK = '';
+
+  if (isProToolsActive) {
+    // PRO TOOLS MODE: Allow scene modification for outpainting/eraser
+    SCENE_GEOMETRY_LOCK = `
+SCENE_LOCK_PRO:
+CENTER_SAFE=SUBJECT_PROTECTED. BG_MODIFY=ALLOWED(outpaint|inpaint). LIGHT=MATCH_EXISTING.
+PRO_TOOLS_ACTIVE: ${needsAspectRatioChange ? 'OUTPAINTING' : ''}${needsAspectRatioChange && hasRemovalPoints ? '+' : ''}${hasRemovalPoints ? 'MAGIC_ERASER' : ''}.`.trim();
+    console.log(`[FaithfulEngine] 🔓 SCENE_LOCK_PRO v10.1: CENTER_SAFE mode (${needsAspectRatioChange ? 'Outpainting' : ''}${needsAspectRatioChange && hasRemovalPoints ? '+' : ''}${hasRemovalPoints ? 'Eraser' : ''})`);
+  } else {
+    // STANDARD MODE: Full background lock
+    SCENE_GEOMETRY_LOCK = `
 SCENE_GEOMETRY_LOCK:
 BG_PIXELS=FROZEN. Location=LOCKED. No hallucination. QUALITY_ONLY.`.trim();
-  console.log(`[FaithfulEngine] 🔒 SCENE_GEOMETRY_LOCK v9.1.5: ACTIVATED`);
+    console.log(`[FaithfulEngine] 🔒 SCENE_GEOMETRY_LOCK v10.1: ACTIVATED (Standard mode)`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 1. BIOMETRIC_LOCK - v9.0.13 SPECIES-AWARE (Human vs Animal)
@@ -1245,6 +1270,16 @@ FORBIDDEN: lighten,darken,ethnic_alter. Brighten_ENV_not_skin.`.trim();
   const isPuristMode = (variantIndex === 3); // V4 = Technical Polish = Purist
   const isHighIntensity = (intensity === 'intense' || intensity === 'balanced');
 
+  // v10.1 FIX 4: Detect backlit subjects from Gemini context
+  // Light_wrap on backlit = DISASTER (halo artifacts around silhouette)
+  const contextLower = (coherentPrompt || '').toLowerCase();
+  const isBacklit = contextLower.includes('backlit') ||
+    contextLower.includes('backlighting') ||
+    contextLower.includes('contre-jour') ||
+    contextLower.includes('silhouette') ||
+    contextLower.includes('rim light') ||
+    contextLower.includes('behind subject');
+
   let LIGHTING_DIRECTIVE = '';
 
   if (isPuristMode) {
@@ -1256,10 +1291,19 @@ ALLOWED: exposure_histogram,denoise,sharpness,WB.`.trim();
     console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
   } else if (isHighIntensity) {
     // V1-V3 + Intense/Balanced: Semantic Relighting authorized
-    LIGHTING_DIRECTIVE = `
+    // v10.1 FIX 4: Disable Light_wrap for backlit subjects
+    if (isBacklit) {
+      LIGHTING_DIRECTIVE = `
+LIGHTING_STUDIO:
+SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce.
+⚠️ BACKLIT_DETECTED: Light_wrap=DISABLED (preserve natural rim/silhouette).`.trim();
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled, Light_wrap DISABLED (backlit detected)`);
+    } else {
+      LIGHTING_DIRECTIVE = `
 LIGHTING_STUDIO:
 SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce. Light_wrap=BG→edges.`.trim();
-    console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled (${intensity})`);
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled (${intensity})`);
+    }
   } else {
     // V1-V3 + Subtle: Enhancement only
     LIGHTING_DIRECTIVE = `
@@ -1282,18 +1326,53 @@ ${signatureBlend.technicalDirectives}`.trim();
   // 6. CONTEXT - coherentPrompt from Gemini
   // ═══════════════════════════════════════════════════════════════════════════
   // Validate coherentPrompt is a string
-  let safeContext = '';
+  let rawContext = '';
   if (coherentPrompt) {
     if (typeof coherentPrompt === 'string') {
-      safeContext = coherentPrompt;
+      rawContext = coherentPrompt;
     } else {
       console.error(`[FaithfulEngine] 🚨 coherentPrompt is not a string!`, typeof coherentPrompt);
       try {
-        safeContext = JSON.stringify(coherentPrompt);
+        rawContext = JSON.stringify(coherentPrompt);
       } catch {
-        safeContext = '';
+        rawContext = '';
       }
     }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.1 FIX 5: STERILIZE GEMINI CONTEXT (Transform → Analyze)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL: Gemini context is DESCRIPTIVE, not PRESCRIPTIVE
+  // Replace transformation verbs that could cause AI to modify the image
+  // with analysis verbs that describe what is OBSERVED
+  // ═══════════════════════════════════════════════════════════════════════════
+  const safeContext = rawContext
+    // Transform → Observe/Detect
+    .replace(/\btransform\b/gi, 'observe')
+    .replace(/\btransforming\b/gi, 'observing')
+    .replace(/\btransformed\b/gi, 'observed')
+    // Change → Detect
+    .replace(/\bchange\b/gi, 'detect')
+    .replace(/\bchanging\b/gi, 'detecting')
+    .replace(/\bchanged\b/gi, 'detected')
+    // Modify → Analyze
+    .replace(/\bmodify\b/gi, 'analyze')
+    .replace(/\bmodifying\b/gi, 'analyzing')
+    .replace(/\bmodified\b/gi, 'analyzed')
+    // Convert → Identify
+    .replace(/\bconvert\b/gi, 'identify')
+    .replace(/\bconverting\b/gi, 'identifying')
+    .replace(/\bconverted\b/gi, 'identified')
+    // Make it → Note
+    .replace(/\bmake it\b/gi, 'note')
+    // Should be → Appears to be
+    .replace(/\bshould be\b/gi, 'appears to be')
+    // Will be → Is currently
+    .replace(/\bwill be\b/gi, 'is currently');
+
+  if (rawContext !== safeContext && rawContext.length > 0) {
+    console.log(`[FaithfulEngine] 🧼 v10.1 FIX 5: Sterilized Gemini context (Transform→Analyze verbs replaced)`);
   }
 
   // v10.0: GEMINI CONTEXT - Non-compressed, natural language preserved
@@ -1339,8 +1418,8 @@ ${safeRecipeContext}`.trim() : '';
   // ═══════════════════════════════════════════════════════════════════════════
   // 6e. ASPECT RATIO EXTENSION v9.6 - Outpainting Directive
   // ═══════════════════════════════════════════════════════════════════════════
+  // v10.1: needsAspectRatioChange already computed at top (0a. PRO TOOLS DETECTION)
   let ASPECT_RATIO_DIRECTIVE = '';
-  const needsAspectRatioChange = targetAspectRatio && targetAspectRatio !== 'original' && targetAspectRatio !== originalAspectRatio;
 
   if (needsAspectRatioChange) {
     ASPECT_RATIO_DIRECTIVE = `
@@ -1350,22 +1429,24 @@ TARGET=${targetAspectRatio}. Subject=NO_SHRINK. Extend_BG=seamless. Light=MATCH_
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 6f. MAGIC ERASER v10.0 - Surgical Removal Directive (FAITHFUL ONLY)
+  // 6f. MAGIC ERASER v10.1 - Surgical Removal Directive (FAITHFUL ONLY)
   // ═══════════════════════════════════════════════════════════════════════════
+  // v10.1: hasRemovalPoints already computed at top (0a. PRO TOOLS DETECTION)
+  // v10.1 FIX 3: Safe terminology (DELETE_TARGET+SEAMLESS_FILL instead of DELETE+INPAINT)
   let MAGIC_ERASER_DIRECTIVE = '';
-  const hasRemovalPoints = removalPoints && removalPoints.length > 0;
 
   if (hasRemovalPoints) {
-    // v10.0 FIX: Complete directive with explicit action and priority
-    // The coherentPrompt from Gemini already contains the identified objects
+    // v10.1 FIX 3: Use stable terminology that AI models understand consistently
+    // "DELETE_TARGET" is clearer than "DELETE" (which can be misinterpreted)
+    // "SEAMLESS_FILL" is more descriptive than "INPAINT" (less ambiguous)
     MAGIC_ERASER_DIRECTIVE = `
 🔴 SURGICAL_REMOVAL (MAGIC ERASER):
-TARGETS=${removalPoints.length}. ACTION=DELETE+INPAINT. PRIORITY=HIGHEST.
-EXCEPTION: SCENE_LOCK does NOT apply to removal zones.
-INPAINT_QUALITY: Seamless background continuation. Match texture, lighting, perspective.
-NO_COLLATERAL: Do NOT modify anything outside target areas.
-EDGE_BLEND: Zero visible seams at removal boundaries.`.trim();
-    console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v10.0: ${removalPoints.length} removal point(s) - PRIORITY HIGHEST`);
+TARGETS=${removalPoints.length}. ACTION=DELETE_TARGET+SEAMLESS_FILL. PRIORITY=HIGHEST.
+REMOVAL_ZONE: Fill with background continuation (NOT blur, NOT clone stamp artifacts).
+SEAMLESS_FILL: Match surrounding texture, lighting angle, perspective lines.
+PRESERVE: Everything OUTSIDE target zones remains PIXEL-PERFECT unchanged.
+EDGE_BLEND: Zero visible seams. Transition must be imperceptible.`.trim();
+    console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v10.1: ${removalPoints.length} removal point(s) - DELETE_TARGET+SEAMLESS_FILL`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1450,7 +1531,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.1.3 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | SECURITY-FIRST PYRAMID`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.1 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${isProToolsActive ? 'PRO_TOOLS_ACTIVE' : 'STANDARD'} | SECURITY-FIRST PYRAMID`);
 
   return fullPrompt;
 }
@@ -5600,8 +5681,9 @@ function buildCorrectorBlend(
   // Modulated values for Frequency Separation (NOW DERIVATIVE-AWARE)
   // Skin finish affects low-frequency smoothing: matte = more smooth, radiant = less smooth to preserve glow
   // v9.1.2: Added hyper-real (minimal smoothing) and flash-ready (balanced)
+  // v10.1 FIX 2: ANTI-BLUR CAPS - Math.min prevents over-smoothing even at intense
   const baseLowFreqSmooth = 50 * strength;
-  const lowFreqSmooth = dzp.skinFinish === 'matte'
+  const rawLowFreqSmooth = dzp.skinFinish === 'matte'
     ? Math.round(baseLowFreqSmooth * 1.2)  // More smoothing for matte (professional)
     : dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy'
       ? Math.round(baseLowFreqSmooth * 0.8)  // Less smoothing to preserve natural glow
@@ -5611,7 +5693,11 @@ function buildCorrectorBlend(
           ? Math.round(baseLowFreqSmooth * 0.9)  // Balanced for flash photography
           : Math.round(baseLowFreqSmooth);
 
-  const denoiseLuminance = Math.round(50 * strength);
+  // v10.1 FIX 2: CAP at 40% to prevent blur (even intense matte can't exceed 40%)
+  const lowFreqSmooth = Math.min(40, rawLowFreqSmooth);
+
+  // v10.1 FIX 2: CAP at 50% to prevent over-denoising (preserves texture)
+  const denoiseLuminance = Math.min(50, Math.round(50 * strength));
   const grainPreserve = 100; // Always 100% - high-freq layer NEVER touched
 
   // White balance target adjusted by derivative (SUBTLE shift, not creative grading)

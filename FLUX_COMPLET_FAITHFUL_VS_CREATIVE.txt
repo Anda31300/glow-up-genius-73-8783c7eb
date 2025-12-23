@@ -1,15 +1,203 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v9.6.4
+                    GLOW UP GENIUS - FLUX COMPLET v10.1
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
-Document genere le: 2025-12-22
+Document genere le: 2025-12-23
 Auteur: Claude Code Analysis
-Version: v9.6.4 (DEBLUR FIX - prompt_strength applied to Replicate)
+Version: v10.1 (5 CRITICAL FIXES - Pro Tools + Anti-Blur + Backlit Protection)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v10.1] 5 CRITICAL FIXES - Pro Tools + Anti-Blur + Backlit Protection
+======================================================================
+
+DATE: 2025-12-23
+
+RÉSUMÉ DES 5 FIXES:
+  FIX 1: SCENE_LOCK conditionnel (Outpainting/Eraser)
+  FIX 2: Calibrage dynamique V4 (Anti-Blur caps)
+  FIX 3: Magic Eraser - Terme safe (DELETE_TARGET)
+  FIX 4: Light Wrap backlit protection
+  FIX 5: Stériliser CONTEXT Gemini (Transform→Analyze)
+
+----------------------------------------------------------
+
+FIX 1: SCENE_LOCK CONDITIONNEL (Outpainting/Eraser)
+====================================================
+
+PROBLÈME RÉSOLU:
+  - SCENE_GEOMETRY_LOCK bloquait les modifications MÊME quand l'utilisateur
+    demandait explicitement un changement de ratio (Outpainting) ou une suppression
+    d'élément (Magic Eraser)
+  - Résultat: Outpainting échouait, Magic Eraser ne supprimait pas correctement
+
+SOLUTION (promptGenerator.ts):
+  - Calcul PRO TOOLS DETECTION au début de buildFaithfulPrompt():
+    ```typescript
+    const needsAspectRatioChange = targetAspectRatio && targetAspectRatio !== 'original' && targetAspectRatio !== originalAspectRatio;
+    const hasRemovalPoints = removalPoints && removalPoints.length > 0;
+    const isProToolsActive = needsAspectRatioChange || hasRemovalPoints;
+    ```
+
+  - SCENE_GEOMETRY_LOCK devient CONDITIONNEL:
+    * PRO TOOLS MODE: SCENE_LOCK_PRO (CENTER_SAFE=SUBJECT_PROTECTED, BG_MODIFY=ALLOWED)
+    * STANDARD MODE: SCENE_GEOMETRY_LOCK (BG_PIXELS=FROZEN, ancienne logique)
+
+LOGS ATTENDUS:
+  PRO TOOLS: [FaithfulEngine] 🔓 SCENE_LOCK_PRO v10.1: CENTER_SAFE mode (Outpainting+Eraser)
+  STANDARD:  [FaithfulEngine] 🔒 SCENE_GEOMETRY_LOCK v10.1: ACTIVATED (Standard mode)
+
+----------------------------------------------------------
+
+FIX 2: CALIBRAGE DYNAMIQUE V4 (Anti-Blur Caps)
+==============================================
+
+PROBLÈME RÉSOLU:
+  - V4 Restorer pouvait appliquer trop de smoothing (lowFreqSmooth > 40%)
+    et trop de denoise (denoiseLuminance > 50%) sur intense + matte
+  - Résultat: Images floues, perte de texture
+
+SOLUTION (promptGenerator.ts, buildCorrectorBlend):
+  ```typescript
+  // AVANT:
+  const lowFreqSmooth = Math.round(baseLowFreqSmooth * multiplier);
+  const denoiseLuminance = Math.round(50 * strength);
+
+  // APRÈS v10.1:
+  const rawLowFreqSmooth = Math.round(baseLowFreqSmooth * multiplier);
+  const lowFreqSmooth = Math.min(40, rawLowFreqSmooth);  // CAP 40%
+  const denoiseLuminance = Math.min(50, Math.round(50 * strength));  // CAP 50%
+  ```
+
+GARANTIE:
+  - lowFreqSmooth JAMAIS > 40% (même intense + matte = 40% max)
+  - denoiseLuminance JAMAIS > 50% (préserve texture)
+
+----------------------------------------------------------
+
+FIX 3: MAGIC ERASER - TERME SAFE (DELETE_TARGET)
+================================================
+
+PROBLÈME RÉSOLU:
+  - Terminologie "DELETE+INPAINT" pouvait être mal interprétée par certains modèles AI
+  - "DELETE" seul = ambigu, "INPAINT" = terme technique moins stable
+
+SOLUTION (promptGenerator.ts):
+  ```typescript
+  // AVANT:
+  ACTION=DELETE+INPAINT. PRIORITY=HIGHEST.
+
+  // APRÈS v10.1:
+  ACTION=DELETE_TARGET+SEAMLESS_FILL. PRIORITY=HIGHEST.
+  REMOVAL_ZONE: Fill with background continuation (NOT blur, NOT clone stamp artifacts).
+  SEAMLESS_FILL: Match surrounding texture, lighting angle, perspective lines.
+  PRESERVE: Everything OUTSIDE target zones remains PIXEL-PERFECT unchanged.
+  ```
+
+AVANTAGE:
+  - "DELETE_TARGET" = clair et non-ambigu
+  - "SEAMLESS_FILL" = descriptif, pas technique
+  - Instructions explicites sur ce qui est attendu (pas blur, pas clone stamp)
+
+----------------------------------------------------------
+
+FIX 4: LIGHT WRAP BACKLIT PROTECTION
+====================================
+
+PROBLÈME RÉSOLU:
+  - Light_wrap appliqué sur sujets backlit (contre-jour) créait des halos
+  - Le rim light naturel du contre-jour était "doublé" par Light_wrap
+
+SOLUTION (promptGenerator.ts, LIGHTING_DIRECTIVE):
+  ```typescript
+  // Détection backlit via Gemini context
+  const isBacklit = contextLower.includes('backlit') ||
+    contextLower.includes('backlighting') ||
+    contextLower.includes('contre-jour') ||
+    contextLower.includes('silhouette') ||
+    contextLower.includes('rim light') ||
+    contextLower.includes('behind subject');
+
+  // Si backlit détecté, désactiver Light_wrap
+  if (isBacklit && isHighIntensity) {
+    LIGHTING_DIRECTIVE = `
+LIGHTING_STUDIO:
+SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce.
+⚠️ BACKLIT_DETECTED: Light_wrap=DISABLED (preserve natural rim/silhouette).`;
+  }
+  ```
+
+LOGS ATTENDUS:
+  [FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled, Light_wrap DISABLED (backlit detected)
+
+----------------------------------------------------------
+
+FIX 5: STÉRILISER CONTEXT GEMINI (Transform→Analyze)
+====================================================
+
+PROBLÈME RÉSOLU:
+  - Le context Gemini pouvait contenir des verbes de transformation
+    ("transform this", "change the", "modify")
+  - L'AI interprétait ces verbes comme des INSTRUCTIONS au lieu d'OBSERVATIONS
+
+SOLUTION (promptGenerator.ts):
+  ```typescript
+  const safeContext = rawContext
+    .replace(/\btransform\b/gi, 'observe')
+    .replace(/\btransforming\b/gi, 'observing')
+    .replace(/\bchange\b/gi, 'detect')
+    .replace(/\bchanging\b/gi, 'detecting')
+    .replace(/\bmodify\b/gi, 'analyze')
+    .replace(/\bmodifying\b/gi, 'analyzing')
+    .replace(/\bconvert\b/gi, 'identify')
+    .replace(/\bmake it\b/gi, 'note')
+    .replace(/\bshould be\b/gi, 'appears to be')
+    .replace(/\bwill be\b/gi, 'is currently');
+  ```
+
+GARANTIE:
+  - Le contexte Gemini est DESCRIPTIF (ce que l'AI VOIT)
+  - Pas de verbes prescriptifs qui ordonnent des modifications
+
+LOGS ATTENDUS:
+  [FaithfulEngine] 🧼 v10.1 FIX 5: Sterilized Gemini context (Transform→Analyze verbs replaced)
+
+----------------------------------------------------------
+
+ARCHITECTURE v10.1 - BLUEPRINT ORDER CONFIRMÉ
+=============================================
+
+ORDRE D'ASSEMBLAGE DU PROMPT FAITHFUL (FUNNEL PYRAMID):
+
+  🔴 ÉTAGE 0: PRO TOOLS OVERRIDES (HIGHEST PRIORITY)
+     ├─ MAGIC_ERASER_DIRECTIVE  (DELETE_TARGET+SEAMLESS_FILL)
+     └─ ASPECT_RATIO_DIRECTIVE  (Outpainting)
+
+  📸 ÉTAGE 1: GEMINI CONTEXT (AI VISION - STERILIZED)
+     ├─ CONTEXT  (Image analysis, Transform→Analyze)
+     └─ GEMINI_RECIPE  (Variant-specific instruction)
+
+  🔒 ÉTAGE 2: SECURITY LOCKS (FORBIDDEN OPERATIONS)
+     ├─ SCENE_GEOMETRY_LOCK / SCENE_LOCK_PRO  (Conditionnel v10.1)
+     ├─ BIOMETRIC_LOCK  (Human ou Animal)
+     ├─ CLOTHING_LOCK
+     ├─ POSE_LOCK
+     ├─ SCENE_LOCK
+     ├─ SKIN_PROTECTION
+     └─ SMART_RESTORATION_LOCK
+
+  💡 ÉTAGE 3: PHYSICS ENGINE
+     ├─ LIGHTING_DIRECTIVE  (V4=PURIST, V1-V3=STUDIO/ENHANCE, +Backlit protection)
+     └─ MOIRE_GUARD  (Fashion only)
+
+  🎬 ÉTAGE 4: DIGITAL DARKROOM (Style Application)
+     ├─ ZONE_SYSTEM  (Signature blend philosophy + technical)
+     └─ AVOID_SECTION  (Negative prompts)
+
+----------------------------------------------------------
 
 [v9.6.4] DEBLUR FIX - prompt_strength applied to Replicate API
 ============================================================
