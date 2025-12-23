@@ -20,7 +20,8 @@
       "Bash(npx supabase:*)",
       "Bash(echo:*)",
       "Bash(npx vite build --mode development)",
-      "Bash(npx deno check supabase/functions/_shared/promptGenerator.ts)"
+      "Bash(npx deno check supabase/functions/_shared/promptGenerator.ts)",
+      "Bash(npx deno check:*)"
     ],
     "deny": [],
     "ask": []

@@ -795,78 +795,19 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   // v8.0.20 FIX: Human directives ONLY for human categories
   // ═══════════════════════════════════════════════════════════════════════
   const motorDirective = isHumanCategory ? `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE SUBTLE: "THE GLOW UP" (0.55 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
-📸 SKIN ENHANCEMENT (Frequency Separation):
-• Smooth LOW-FREQUENCY layer (reduce uneven tones, redness, minor blemishes)
-• LOCK HIGH-FREQUENCY layer (pores, texture, character marks intact)
-• Result: Professional skin without plastic/airbrushed look
-
-💡 LIGHT OPTIMIZATION (Micro Dodge & Burn):
-• Subtle catch light enhancement in eyes
-• Gentle highlight boost on facial planes
-• Soft shadow fill for depth without flattening
-
-🔒 MANDATORY LOCKS:
-• BACKGROUND_LOCK: Enhance quality only, NO replacement
-• OUTFIT_LOCK: Improve fabric rendering, LOCK design exactly
-• POSE_LOCK: Identical body position, angle, and composition
-• EXPRESSION_LOCK: Same emotion, subtle refinement only
-
-🧹 SMART CLEANUP (AUTO):
-• Remove distracting background clutter (trash, debris, stray objects)
-• Remove unintentional photobombers in background
-• Keep all focus on main subject
-
-🎯 RESULT IDENTITY: "A better lit, better captured version of the SAME moment"
-═══════════════════════════════════════════════════════════════════════════
+MOTOR_SUBTLE_HUMAN: Strength=0.55
+FREQ_SEP: LOW=smooth_tones | HIGH=LOCK_pores. DODGE_BURN: catchlight+highlight+shadow_fill.
+LOCKS: BG=enhance_only | OUTFIT=fabric_ok,design_lock | POSE=identical | EXPRESSION=same.
+CLEANUP: Remove_clutter+photobombers. RESULT: Better_version_SAME_moment.
 ` : isAnimalCategory ? `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE SUBTLE: "THE GLOW UP" - ANIMAL EDITION (0.55 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
-🐾 ANIMAL MORPHOLOGY LOCK (IMMUTABLE):
-• BREED IDENTITY: Preserve breed-specific snout length, ear shape, eye placement
-• FUR PATTERN: EXACT color patterns, markings, unique coat features
-• BODY STRUCTURE: Natural animal proportions, realistic anatomy
-• EXPRESSION: Authentic animal expression and gaze
-
-📸 FUR/COAT ENHANCEMENT (Material Physics):
-• Anisotropic reflection on fur strands (Kajiya-Kay model)
-• Coat depth layering (undercoat vs guard hairs)
-• Natural sheen and texture fidelity
-
-💡 LIGHT OPTIMIZATION (Animal Photography):
-• Tapetum lucidum eye shine (natural eye glow for pets)
-• Wet nose specularity (IOR 1.45)
-• Soft shadow fill respecting fur depth
-
-🔒 MANDATORY LOCKS:
-• BACKGROUND_LOCK: Enhance quality only, NO replacement
-• POSE_LOCK: Identical animal position and stance
-• MARKINGS_LOCK: All distinctive markings preserved exactly
-
-🎯 STYLE: National Geographic Wildlife Photography - Photorealistic
-═══════════════════════════════════════════════════════════════════════════
+MOTOR_SUBTLE_ANIMAL: Strength=0.55
+MORPH_LOCK: Breed+FurPattern+Body+Expression=IMMUTABLE. Kajiya-Kay_fur_reflection.
+LIGHT: Tapetum_eye_shine. Wet_nose_IOR=1.45. LOCKS: BG=enhance | POSE=identical | MARKINGS=exact.
+STYLE: NatGeo_Wildlife_Photorealistic.
 ` : `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE SUBTLE: "THE GLOW UP" (0.55 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
-📸 QUALITY ENHANCEMENT:
-• Optimize lighting and exposure
-• Enhance detail clarity and sharpness
-• Improve color accuracy and balance
-
-🔒 MANDATORY LOCKS:
-• BACKGROUND_LOCK: Enhance quality only, NO replacement
-• SUBJECT_LOCK: Preserve subject identity and features
-• COMPOSITION_LOCK: Identical framing and position
-
-🎯 RESULT IDENTITY: "A better lit, better captured version of the SAME moment"
-═══════════════════════════════════════════════════════════════════════════
+MOTOR_SUBTLE: Strength=0.55
+ENHANCE: light+exposure+detail+color. LOCKS: BG=enhance_only | SUBJECT=preserve | COMP=identical.
+RESULT: Better_version_SAME_moment.
 `;
 
   return {
@@ -927,23 +868,10 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 
   let poseDirective = '';
   if (isCloseUpFraming) {
-    // EXCEPTION: Face-only/Close-up = POSE_LOCK (moving neck/head is dangerous)
-    poseDirective = `
-🚶 POSE_LOCK (CLOSE-UP SAFETY):
-• PRESERVE head angle exactly for close-up portrait stability
-• Moving the neck/head in face-only framing causes distortion
-• Body is not visible - focus on face enhancement only
-`.trim();
+    poseDirective = `POSE: LOCKED (close-up). Head_angle=EXACT.`;
     console.log(`[BalancedMotor] 🚶 POSE_LOCK: Close-up framing detected (${framingType})`);
   } else {
-    // DEFAULT: POSE_UNLOCK for full body / upper body
-    poseDirective = `
-🚶 DYNAMIC POSE (CREATIVE FREEDOM):
-• AUTHORIZED: Improve stance, posture, and body angle
-• AUTHORIZED: Natural movement adjustments for better composition
-• Straighten slumped posture to confident stance
-• Relax shoulder tension, open body language
-`.trim();
+    poseDirective = `POSE: FLEX. Stance/posture/angle=AUTHORIZED.`;
     console.log(`[BalancedMotor] 🚶 DYNAMIC POSE: Body visible, adjustments authorized (${framingType || 'default'})`);
   }
 
@@ -952,92 +880,20 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   // v8.0.20 FIX: Human directives ONLY for human categories
   // ═══════════════════════════════════════════════════════════════════════
   const motorDirective = isHumanCategory ? `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE BALANCED: "THE EDITORIAL" (0.65 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
+MOTOR_BALANCED_HUMAN: Strength=0.65
 ${poseDirective}
-
-👔 STYLE ENHANCEMENT (Texture Upscaling):
-• Fabric DENSITY: Basic cotton → Premium weave appearance
-• Material QUALITY: Fast fashion → High-end brand feel
-• Color RICHNESS: Deeper, more saturated fabric tones
-
-📷 DEPTH SIMULATION (85mm Optical Blur):
-• Natural background BOKEH
-• Subject ISOLATION from environment
-• Edge transitions: Smooth falloff
-
-🦴 FACE GEOMETRY LOCK:
-• Cheekbone width: EXACT
-• Jawline shape: EXACT
-• Nose profile: EXACT
-• Eye socket shape: EXACT
-• IPD: PIXEL-PERFECT
-• Canthal tilt: EXACT
-
-🧹 SMART CLEANUP (AUTO):
-• Remove distracting background clutter (trash, debris, stray objects)
-• Remove unintentional photobombers in background
-• Keep all focus on main subject
-═══════════════════════════════════════════════════════════════════════════
+FABRIC: cotton→premium_weave. Color=deeper+saturated. BOKEH: 85mm_blur.
+FACE_LOCK: Cheekbones+Jawline+Nose+EyeSocket+IPD+Canthal=EXACT.
+CLEANUP: Remove_clutter+photobombers.
 ` : isAnimalCategory ? `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE BALANCED: "THE EDITORIAL" - ANIMAL EDITION (0.65 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
-🐾 ANIMAL MORPHOLOGY LOCK (IMMUTABLE):
-• BREED IDENTITY: Preserve breed-specific snout length, ear shape, eye placement
-• FUR PATTERN: EXACT color patterns, markings, unique coat features
-• BODY STRUCTURE: Natural animal proportions, realistic anatomy
-• EXPRESSION: Authentic animal expression and gaze
-
-🔐 POSE_FLEX (BALANCED CREATIVE FREEDOM):
-• PRESERVE breed identity and anatomical correctness
-• ALLOW subtle pose adjustments for better composition
-• KEEP authentic animal expression and natural movement
-• NO extreme distortions - maintain realistic animal proportions
-
-📸 COAT ENHANCEMENT (Professional Animal Photography):
-• Anisotropic reflection on fur strands (Kajiya-Kay model)
-• Coat depth layering (undercoat vs guard hairs)
-• Enhanced texture definition without artificial sharpening
-• Natural sheen appropriate to coat type (short/long/curly)
-
-📷 DEPTH SIMULATION (85mm Optical Blur):
-• Natural background BOKEH
-• Subject ISOLATION from environment
-• Edge transitions: Smooth falloff respecting fur boundaries
-
-💡 LIGHTING ENHANCEMENT (ANTI-HALO):
-• Tapetum lucidum eye shine (natural eye glow for pets)
-• Wet nose specularity (IOR 1.45)
-• NO rim lighting - use CONTRAST to define fur silhouette
-
-🎯 STYLE: National Geographic Wildlife Photography - Photorealistic
-═══════════════════════════════════════════════════════════════════════════
+MOTOR_BALANCED_ANIMAL: Strength=0.65
+MORPH_LOCK: Breed+FurPattern+Body+Expression=IMMUTABLE. POSE_FLEX: subtle_comp_adjust.
+COAT: Kajiya-Kay_fur. Layering=undercoat+guard_hairs. BOKEH: 85mm_fur_edge_soft.
+LIGHT: Tapetum_eye+Wet_nose. NO_RIM→use_contrast. STYLE: NatGeo_Photorealistic.
 ` : `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE BALANCED: "THE EDITORIAL" (0.65 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
-📸 QUALITY ENHANCEMENT:
-• Material texture enhancement and clarity
-• Color richness and vibrancy optimization
-• Detail preservation with professional finish
-
-📷 DEPTH SIMULATION (85mm Optical Blur):
-• Natural background BOKEH
-• Subject ISOLATION from environment
-• Edge transitions: Smooth falloff
-
-🔒 SUBJECT INTEGRITY:
-• Preserve subject shape and proportions exactly
-• Enhance surface quality without distortion
-• Lock identifying features and details
-
-🎯 RESULT: Professional quality enhancement maintaining subject authenticity
-═══════════════════════════════════════════════════════════════════════════
+MOTOR_BALANCED: Strength=0.65
+ENHANCE: material_texture+color_richness+detail. BOKEH: 85mm_blur.
+LOCK: Subject_shape+proportions+features=EXACT. RESULT: Pro_quality_authentic.
 `;
 
   return {
@@ -1100,23 +956,10 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 
   let poseDirective = '';
   if (isCloseUpFraming) {
-    // EXCEPTION: Face-only/Close-up = POSE_LOCK (moving neck/head is dangerous)
-    poseDirective = `
-🚶 POSE_LOCK (CLOSE-UP SAFETY):
-• PRESERVE head angle exactly for close-up portrait stability
-• Moving the neck/head in face-only framing causes distortion
-• Body is not visible - focus on face enhancement only
-`.trim();
+    poseDirective = `POSE: LOCKED (close-up). Head_angle=EXACT.`;
     console.log(`[IntenseMotor] 🚶 POSE_LOCK: Close-up framing detected (${framingType})`);
   } else {
-    // DEFAULT: POSE_UNLOCK for full body / upper body - FULL CREATIVE FREEDOM
-    poseDirective = `
-🚶 DYNAMIC POSE (FULL CREATIVE FREEDOM):
-• AUTHORIZED: Bold stance improvements and angle optimization
-• AUTHORIZED: Dynamic movement adjustments for dramatic composition
-• Transform slouched posture to powerful, confident stance
-• Optimize body angle for maximum visual impact
-`.trim();
+    poseDirective = `POSE: FULL_FLEX. Bold_stance+dynamic_movement=AUTHORIZED.`;
     console.log(`[IntenseMotor] 🚶 DYNAMIC POSE: Body visible, full adjustments authorized (${framingType || 'default'})`);
   }
 
@@ -1125,117 +968,24 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   // v9.0.2 FIX: Separate HUMAN / ANIMAL / OBJECT branches
   // ═══════════════════════════════════════════════════════════════════════
   const motorDirective = isHumanCategory ? `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE INTENSE: "THE DIRECTOR" (0.85 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
+MOTOR_INTENSE_HUMAN: Strength=0.85
 ${poseDirective}
-
-🌅 SCENE INTEGRATION (Photometric Light Wrap):
-• Background light SPILLS onto subject edges
-• Match color temperature: Cold BG → Cool rim light on hair/shoulders
-• Warm sunset BG → Golden edge highlights
-• Unified light direction across all elements (NO collage effect)
-
-👁️ NATURAL EYE GLOSS v7.5.3 (ANTI-TERMINATOR):
-• Standard soft WHITE catchlights at 10 or 2 o'clock position ONLY
-• NO complex reflections (no sunsets, no environments in pupils)
-• NO glowing eyes, NO light emission, NO colored catchlights
-• LOCK original eye color 100% - iris modification FORBIDDEN
-
-🧬 ANATOMICAL INTEGRITY (If framing expands):
-• Generate shoulders/arms/legs with CORRECT proportions
-• Use SAME skin tone, texture quality across all generated areas
-
-💇 HAIR PHYSICS (Transmissive Light):
-• Light passes THROUGH hair edges (rim light effect)
-• Natural edge blending with background
-
-⚡ PHYSICS INTEGRITY:
-• SHADOW stays SHADOW (respect luminance hierarchy)
-• Specular highlights match new light source position
-
-🎯 IDENTITY_LOCK: Strict.
-═══════════════════════════════════════════════════════════════════════════
+LIGHT_WRAP: BG→subject_edges. ColdBG=cool_rim. WarmBG=golden_edge.
+EYES: White_catchlight_10/2_oclock. NO_glow. IRIS=LOCKED.
+ANATOMY: Expand→correct_proportions+same_skin_tone. HAIR: Transmissive_rim.
+PHYSICS: Shadow=shadow. Specular=match_source. IDENTITY_LOCK: Strict.
 ` : isAnimalCategory ? `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE INTENSE: "THE DIRECTOR" - ANIMAL EDITION (0.85 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
-🐾 ANIMAL MORPHOLOGY LOCK (IMMUTABLE):
-• BREED IDENTITY: Preserve exact snout length, ear shape, eye placement
-• FUR PATTERN: EXACT color patterns, markings, unique coat features
-• BODY STRUCTURE: Natural animal proportions, realistic anatomy
-• EXPRESSION: Authentic animal expression and gaze
-
-🔐 POSE_FLEX (INTENSE CREATIVE FREEDOM):
-• PRESERVE breed identity and core anatomical features
-• ALLOW dynamic pose adjustments for artistic expression
-• MAINTAIN natural animal movement and authentic expression
-• CREATIVE liberty on positioning while respecting species anatomy
-• NO anatomical impossibilities - keep realistic animal physics
-
-📸 FUR/COAT RENDERING (Kajiya-Kay Anisotropic Model):
-• Anisotropic reflection on individual fur strands
-• Coat depth layering (undercoat vs guard hairs)
-• Natural sheen distribution based on fur type
-• Soft edge definition. Natural fur boundary. NO rim glow. NO halo.
-
-🔒 TEXTURE ENFORCER (ANTI-CARTOON):
-• TEXTURE PRIORITY: FUR MUST LOOK COARSE AND ORGANIC
-• Do NOT smooth fur - preserve individual strand visibility
-• Do NOT stylize - this is DOCUMENTARY photography
-• Every hair follicle must be photorealistic
-• NO plush toy appearance, NO CGI smoothness
-
-👁️ ANIMAL EYE PHYSICS:
-• Tapetum lucidum: Natural eye shine (green/yellow glow in low light)
-• Species-correct pupil shape (round, vertical slit, horizontal)
-• Wet cornea specularity (IOR 1.376)
-• NO human catchlight patterns
-
-🌅 SCENE INTEGRATION (Wildlife Photography - ANTI-HALO):
-• Soft fur-to-background transition. NO glowing edges. NO halo effect.
-• Color temperature matching with environment
-• Natural outdoor or studio pet photography aesthetic
-• Edge definition through CONTRAST, not rim lighting
-
-⚡ PHYSICS INTEGRITY:
-• SHADOW stays SHADOW (respect luminance hierarchy)
-• Fur shadows follow strand direction
-• Wet nose specularity (IOR 1.45)
-
-🎯 STYLE: National Geographic Wildlife Photography - Photorealistic
-═══════════════════════════════════════════════════════════════════════════
+MOTOR_INTENSE_ANIMAL: Strength=0.85
+MORPH_LOCK: Breed+FurPattern+Body+Expression=IMMUTABLE. POSE_FLEX: dynamic_artistic.
+FUR: Kajiya-Kay_anisotropic. Layering=undercoat+guard. Soft_edge. NO_HALO.
+TEXTURE: COARSE+ORGANIC. No_smooth. Documentary_style. Photorealistic.
+EYES: Tapetum_glow. Species_pupil. Cornea_IOR=1.376. No_human_catchlight.
+PHYSICS: Shadow=shadow. Fur_strand_shadows. Wet_nose_IOR=1.45. NatGeo_style.
 ` : `
-═══════════════════════════════════════════════════════════════════════════
-🎬 CREATIVE INTENSE: "THE DIRECTOR" - OBJECT (0.85 Strength Target)
-═══════════════════════════════════════════════════════════════════════════
-
-🌅 SCENE INTEGRATION (Photometric Light Wrap):
-• Background light SPILLS onto product/food edges
-• Unified color temperature across all elements
-• NO floating object effect (natural environmental integration)
-
-📦 MATERIAL PHYSICS (Object-Specific):
-• GLASS: Correct Fresnel reflections based on viewing angle
-• METAL: Environment mapping for accurate reflections
-• FABRIC: Proper light absorption and subsurface behavior
-• FOOD: Appetizing highlight placement, steam/moisture physics
-
-💡 COMMERCIAL LIGHTING:
-• Hero light positioned for maximum product appeal
-• Fill light to show detail without flattening
-• Rim/separation light from background
-• Shadows that ground the subject
-
-⚡ PHYSICS INTEGRITY:
-• SHADOW stays SHADOW (respect luminance values)
-• Reflections match new environment
-• Transparency/translucency physically accurate
-
-🎯 RESULT IDENTITY: "Commercial-grade product photography"
-═══════════════════════════════════════════════════════════════════════════
+MOTOR_INTENSE_OBJECT: Strength=0.85
+LIGHT_WRAP: BG→product_edges. No_float. MATERIALS: Glass=Fresnel | Metal=EnvMap | Fabric=SSS.
+COMMERCIAL: Hero+Fill+Rim. Shadows_ground. PHYSICS: Shadow=shadow. Reflect=match_env.
+RESULT: Commercial_grade_photography.
 `;
 
   return {
@@ -1351,11 +1101,8 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   // ═══════════════════════════════════════════════════════════════════════════
   // v9.2.3: HARDCODED TITLES - No variables, no versions (prevents ghost text bugs)
   const SCENE_GEOMETRY_LOCK = `
-SCENE_GEOMETRY_LOCK (ABSOLUTE):
-FREEZE all background pixels. Location is LOCKED.
-Do NOT hallucinate new backgrounds, settings, or locations.
-Background pixels are READ-ONLY. Only QUALITY improvements allowed.
-`.trim();
+SCENE_GEOMETRY_LOCK:
+BG_PIXELS=FROZEN. Location=LOCKED. No hallucination. QUALITY_ONLY.`.trim();
   console.log(`[FaithfulEngine] 🔒 SCENE_GEOMETRY_LOCK v9.1.5: ACTIVATED`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1369,23 +1116,15 @@ Background pixels are READ-ONLY. Only QUALITY improvements allowed.
 
   // v9.2.3: HARDCODED - No SACRED (gets filtered), no versions
   const ANIMAL_BIOMETRIC_LOCK = `
-ANIMAL_BIOMETRIC_LOCK (IMMUTABLE):
-STRICT MORPHOLOGY: Preserve EXACT snout length, ear shape, eye placement.
-BREED IDENTITY: Do NOT change breed. A tabby stays a tabby.
-FUR PATTERN: Markings are ID. Stripes, spots, patches = PIXEL-PERFECT.
-EYE COLOR: Lock original iris color. No brightening, no color shift.
-EXPRESSION: Must remain IDENTICAL. Same gaze direction, same mouth position.
-FORBIDDEN: Breed mixing, pattern alteration, snout reshaping.
-`.trim();
+ANIMAL_BIOMETRIC_LOCK:
+MORPH=EXACT(snout,ears,eyes). BREED=LOCKED. FUR_PATTERN=PIXEL-PERFECT.
+IRIS=LOCKED. GAZE=LOCKED. FORBIDDEN: breed_mix, pattern_alter, snout_reshape.`.trim();
 
   // v9.2.3: HARDCODED - No SACRED (gets filtered to "background"), no versions
   const HUMAN_BIOMETRIC_LOCK = `
-BIOMETRIC_LOCK (IMMUTABLE):
-BONE STRUCTURE: Lock cheekbone width, jawline shape, eye spacing.
-IRIS PIGMENT: Do NOT change eye color. Do NOT brighten dark eyes.
-FACIAL GEOMETRY: Touch TEXTURE only, NEVER bone structure. Face proportions are LOCKED.
-FORBIDDEN: Golden ratio corrections, facial symmetry enforcement, nose refinement, jawline slimming.
-`.trim();
+BIOMETRIC_LOCK:
+BONE=LOCKED(cheekbones,jawline,eye_spacing). IRIS=NO_CHANGE. TEXTURE_ONLY.
+FORBIDDEN: golden_ratio, symmetry_fix, nose_refine, jaw_slim.`.trim();
 
   // Select appropriate biometric lock based on category
   const BIOMETRIC_LOCK = isAnimalCategoryBio ? ANIMAL_BIOMETRIC_LOCK : HUMAN_BIOMETRIC_LOCK;
@@ -1401,12 +1140,9 @@ FORBIDDEN: Golden ratio corrections, facial symmetry enforcement, nose refinemen
   // ═══════════════════════════════════════════════════════════════════════════
   // v9.2.3: HARDCODED
   const CLOTHING_LOCK = `
-CLOTHING_LOCK (ABSOLUTE):
-PRESERVE original clothing HUE and LUMINANCE values.
-Black stays Black. White stays White. Navy stays Navy.
-Do NOT add, remove, or change any clothing item.
-Color adjustments apply to SKIN and BACKGROUND only, never to clothing.
-`.trim();
+CLOTHING_LOCK:
+HUE+LUMINANCE=PRESERVED. Black=Black. White=White. Navy=Navy.
+No_add/remove/change. Color_adjust=SKIN+BG_ONLY.`.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2a. SMART_RESTORATION_LOCK - v9.6 HIGH-FIDELITY DEBLUR (ALL SUBJECTS)
@@ -1416,15 +1152,9 @@ Color adjustments apply to SKIN and BACKGROUND only, never to clothing.
   // v9.6: Now applies to ALL living subjects (humans + animals), not just animals
   // ═══════════════════════════════════════════════════════════════════════════
   const SMART_RESTORATION_LOCK = `
-🔬 SMART_RESTORATION_LOCK (v9.6 - HIGH-FIDELITY DEBLUR):
-• DEBLUR STRATEGY: High-Fidelity Restoration. Sharpen AGGRESSIVELY.
-• Remove blur, Remove noise, Restore details - these are AUTHORIZED technical operations.
-• CONSTRAINT: Every reconstructed feature must ALIGN PERFECTLY with original blurred pixels.
-• Do NOT move features. Do NOT change gaze direction.
-• REVEAL the true underlying subject - do NOT generate a new one.
-• GOAL: Sharp version of THIS subject, not a sharp version of A SIMILAR subject.
-• TECHNICAL OPERATIONS ALLOWED: Remove blur, Remove noise, Remove chromatic aberration, Restore iris details, Reduce artifacts, Correct distortion, Eliminate haze.
-`.trim();
+SMART_RESTORATION_LOCK:
+DEBLUR=AGGRESSIVE. ALIGN=ORIGINAL_PIXELS. Features=NO_MOVE. Gaze=LOCKED.
+GOAL: Sharp_THIS_subject (not_similar). ALLOWED: deblur,denoise,dehaze,iris_restore,artifact_reduce.`.trim();
   console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.6: ACTIVATED for ${category}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1442,12 +1172,8 @@ Color adjustments apply to SKIN and BACKGROUND only, never to clothing.
   let POSE_LOCK = '';
   if (isPosableCategory) {
     POSE_LOCK = `
-POSE_LOCK (ABSOLUTE):
-PRESERVE original body position, head angle, and gesture.
-NO movement authorized - subject stance is LOCKED.
-NO posture correction, NO angle adjustment, NO repositioning.
-Limbs, torso, head orientation: FROZEN as photographed.
-`.trim();
+POSE_LOCK:
+BODY+HEAD+GESTURE=FROZEN. No_movement. No_posture_correction. LOCKED_AS_SHOT.`.trim();
     console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12b: ACTIVATED for ${category}`);
   } else {
     console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12b: SKIPPED (${category} is not a posable category)`);
@@ -1483,15 +1209,9 @@ Limbs, torso, head orientation: FROZEN as photographed.
   if (isFullImageFraming && !isBackgroundFocus) {
     // STANDARD CASE: Lock the background geometry and scene
     SCENE_LOCK = `
-🏠 SCENE_LOCK (ANTI-HALLUCINATION):
-• STRICTLY PRESERVE background geometry and setting.
-• Do NOT change location type (indoor/outdoor, room type, environment).
-• Do NOT add or remove objects, furniture, or architectural elements.
-• Do NOT apply bokeh/blur unless original image already has it.
-• Do NOT change walls, floors, windows, doors, or any structural element.
-• ALLOWED: Denoise, sharpen, color correct, exposure fix on background.
-• GOAL: Same scene, cleaner quality. NOT a different scene.
-`.trim();
+SCENE_LOCK:
+BG_GEOMETRY=PRESERVED. Location_type=LOCKED. Objects=NO_ADD/REMOVE.
+Bokeh=ONLY_IF_ORIGINAL. ALLOWED: denoise,sharpen,color_fix. GOAL: same_scene+better_quality.`.trim();
     console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: Background LOCKED (framing="${framingType || 'default'}", focus="${subCategory || 'none'}")`);
   } else if (!isFullImageFraming) {
     // NOT Full Image framing (Face, Upper Body, etc.) - background not critical
@@ -1512,17 +1232,9 @@ Limbs, torso, head orientation: FROZEN as photographed.
 
   if (isHumanCategory && skinTone) {
     SKIN_PROTECTION = `
-🎨 SKIN_PROTECTION (CIE Lab):
-DETECTED SKIN TONE: ${skinTone}
-
-• Lock Skin Tone Locus in CIE Lab color space.
-• Do NOT shift natural melanin levels (L* channel).
-• Do NOT alter ethnic characteristics (a*, b* channels).
-• FORBIDDEN: Lightening skin (colorism), Darkening skin (stereotyping), Changing ethnic features.
-• When enhancing lighting: Brighten ENVIRONMENT, NOT skin tone.
-• When adjusting contrast: Do NOT darken midtones (skin lives there).
-• Exposure correction ≠ Skin tone alteration.
-`.trim();
+SKIN_PROTECTION:
+TONE=${skinTone}. CIE_Lab=LOCKED. L*=NO_SHIFT. a*b*=ETHNIC_PRESERVED.
+FORBIDDEN: lighten,darken,ethnic_alter. Brighten_ENV_not_skin.`.trim();
     console.log(`[FaithfulEngine] 🎨 SKIN_PROTECTION applied for: ${skinTone}`);
   }
 
@@ -1537,33 +1249,21 @@ DETECTED SKIN TONE: ${skinTone}
   if (isPuristMode) {
     // V4: ABSOLUTE PROHIBITION of relighting
     LIGHTING_DIRECTIVE = `
-💡 LIGHTING (V4 PURISTE - NO RELIGHTING):
-• PRESERVE original light direction exactly.
-• PRESERVE original shadow positions - do NOT fill or move.
-• PRESERVE original highlight positions - do NOT shift.
-• NO rim light, kicker light, or any light addition.
-• NO semantic relighting. NO light wrap.
-• ONLY ALLOWED: Exposure correction (histogram), Denoise, Sharpness, White Balance.
-`.trim();
+LIGHTING_V4_PURIST:
+DIRECTION=LOCKED. SHADOWS=LOCKED. HIGHLIGHTS=LOCKED. No_rim/kicker/relighting.
+ALLOWED: exposure_histogram,denoise,sharpness,WB.`.trim();
     console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
   } else if (isHighIntensity) {
     // V1-V3 + Intense/Balanced: Semantic Relighting authorized
     LIGHTING_DIRECTIVE = `
-💡 LIGHTING PHYSICS (SEMANTIC RELIGHTING AUTHORIZED):
-• Amplify existing key light direction (enhance, don't change).
-• Match subject shadows to environment tint (Ambient Bounce).
-• Light Wrap: Background luminance spills onto subject edges naturally.
-• Preserve light direction while increasing dramatic impact.
-`.trim();
+LIGHTING_STUDIO:
+SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce. Light_wrap=BG→edges.`.trim();
     console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled (${intensity})`);
   } else {
     // V1-V3 + Subtle: Enhancement only
     LIGHTING_DIRECTIVE = `
-💡 LIGHTING (ENHANCE ONLY):
-• Enhance existing contrast without changing light direction.
-• Subtle shadow fill if needed for visibility.
-• Respect lighting mood authenticity.
-`.trim();
+LIGHTING_ENHANCE:
+DIRECTION=PRESERVE. Contrast_enhance. Subtle_shadow_fill. Mood=AUTHENTIC.`.trim();
     console.log(`[FaithfulEngine] 💡 V1-V3 SUBTLE: Enhancement only`);
   }
 
@@ -1571,12 +1271,11 @@ DETECTED SKIN TONE: ${skinTone}
   // 5. ZONE_SYSTEM - signatureBlend (Philosophy + Technical)
   // ═══════════════════════════════════════════════════════════════════════════
   const ZONE_SYSTEM = `
-🎬 VARIANT PHILOSOPHY (${signatureBlend.subtitle}):
+VARIANT:
 ${signatureBlend.philosophy}
 
-📊 TECHNICAL DIRECTIVES:
-${signatureBlend.technicalDirectives}
-`.trim();
+TECHNICAL:
+${signatureBlend.technicalDirectives}`.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 6. CONTEXT - coherentPrompt from Gemini
@@ -1597,9 +1296,8 @@ ${signatureBlend.technicalDirectives}
   }
 
   const CONTEXT = safeContext ? `
-📸 IMAGE CONTEXT (Gemini Analysis):
-${safeContext}
-`.trim() : '';
+CONTEXT:
+${safeContext}`.trim() : '';
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 6b. GEMINI RECIPE v8.0 - Recipe-Specific Instructions
@@ -1612,9 +1310,8 @@ ${safeContext}
   }
 
   const GEMINI_RECIPE = safeRecipeContext ? `
-🎯 GEMINI RECIPE (Variant-Specific Instruction):
-${safeRecipeContext}
-`.trim() : '';
+RECIPE:
+${safeRecipeContext}`.trim() : '';
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 6c. ANTI-MOIRE GUARD v8.1 - Fashion/Outfit Protection (INTERNAL)
@@ -1641,14 +1338,8 @@ ${safeRecipeContext}
 
   if (needsAspectRatioChange) {
     ASPECT_RATIO_DIRECTIVE = `
-🔲 SCENE EXTENSION (OUTPAINTING TO ${targetAspectRatio}):
-CANVAS EXPANSION: Extend image to ${targetAspectRatio} aspect ratio.
-SEAMLESS EXTENSION: Continue background geometry naturally beyond original edges.
-CENTRAL SUBJECT: Maintain subject scale and position - do NOT shrink subject.
-ARCHITECTURAL COHERENCE: Continue lines, patterns, textures from original edges.
-LIGHTING CONSISTENCY: Extended areas MUST match existing light direction and color.
-NO HALLUCINATION: Extended background must be plausible continuation, not fantasy.
-`.trim();
+OUTPAINTING:
+TARGET=${targetAspectRatio}. Subject=NO_SHRINK. Extend_BG=seamless. Light=MATCH_EXISTING.`.trim();
     console.log(`[FaithfulEngine] 🔲 ASPECT RATIO EXTENSION v9.6: ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
   }
 
@@ -1662,14 +1353,8 @@ NO HALLUCINATION: Extended background must be plausible continuation, not fantas
     // The coherentPrompt from Gemini already contains the identified objects
     // This directive provides the execution instructions
     MAGIC_ERASER_DIRECTIVE = `
-🎯 SURGICAL REMOVAL (MAGIC ERASER - ${removalPoints.length} TARGET${removalPoints.length > 1 ? 'S' : ''}):
-EXCEPTION TO SCENE_LOCK: For removal areas ONLY, background modification is AUTHORIZED.
-SURGICAL PRECISION: Remove ONLY the identified objects/persons at marked locations.
-INPAINTING QUALITY: Fill void with seamless background continuation.
-TEXTURE MATCHING: Inpainted areas must match surrounding texture, lighting, perspective.
-NO COLLATERAL: Do NOT modify any other part of the scene.
-EDGE BLENDING: Ensure no visible seams or artifacts at removal boundaries.
-`.trim();
+MAGIC_ERASER:
+TARGETS=${removalPoints.length}. SCENE_LOCK_EXCEPTION=removal_zones. Inpaint=seamless. No_collateral.`.trim();
     console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v9.6: ${removalPoints.length} removal point(s) configured`);
   }
 
@@ -1678,9 +1363,8 @@ EDGE BLENDING: Ensure no visible seams or artifacts at removal boundaries.
   // ═══════════════════════════════════════════════════════════════════════════
   // CRITICAL FIX: V3 "orb" / "halo" problem - negativePrompts were not injected
   const AVOID_SECTION = signatureBlend.negativePrompts && signatureBlend.negativePrompts.length > 0 ? `
-🚫 AVOID (ANTI-HALLUCINATION):
-${signatureBlend.negativePrompts.map(neg => `• ${neg}`).join('\n')}
-`.trim() : '';
+AVOID:
+${signatureBlend.negativePrompts.join(', ')}.`.trim() : '';
 
   if (signatureBlend.negativePrompts?.length > 0) {
     console.log(`[FaithfulEngine] 🚫 AVOID section: ${signatureBlend.negativePrompts.length} negative prompts for V${variantIndex + 1}`);
@@ -5526,92 +5210,20 @@ function buildPuristBlend(
   return {
     title: `Variante 1 : ${SIGNATURE_BLEND_TITLES[0].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
-    philosophy: `V1: THE SCULPTOR - Volume & Warmth (PHYSICS FINE ART KELVIN-SPECTRUM)
-${tintCorrectionDirective}
-${thermal.directive}
+    philosophy: `V1 SCULPTOR: DODGE & BURN
+THERMAL: ${thermal.profile} ${thermal.kelvinEstimate}K. ${isFrostLock ? 'FROST_LOCK. LUMINANCE ONLY.' : `WARMTH: +${warmthValue}%.`}
+${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.' : ''}
 
-🚨 RULE: ${isFrostLock ? 'FROST LOCK ACTIVE. NO WARMTH. Sculpt with LUMINANCE ONLY.' : thermal.profile === 'DEEP_WARM' ? 'DEEP WARM DETECTED. Maximize Golden Tones. Allow warmth bleed.' : 'Balanced warmth. Do NOT tint the image blue.'}
+ZONES: I(0-20%)=DEEPEN+${shadowDeepen}% | III(40-60%)=LIFT+${evLift}EV | V(80-100%)=SPECULAR_LOCK(255,255,255).
+SCULPT: Cheekbones=Dodge | UnderEye=Burn | Nose=Dodge/Burn | Jawline=Burn.
+SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor}.
 
-PHYSICS: Kelvin Temperature ${thermal.kelvinEstimate}K (${thermal.profile}).
-LUMINOSITY MASK: ${warmthValue > 0 ? `Apply Warmth (+${warmthValue} Red/Yellow) ONLY to Zone 0-4 (Shadows/Mids).` : 'NO WARMTH APPLIED. Volume from CONTRAST only.'}
-HIGHLIGHTS PROTECTION: Zone 8-10 MUST remain Pure White/Cream. NO global tint.
-COOL BOOST: ${thermal.coolBoost > 0 ? `+${thermal.coolBoost}% Blue/Cyan channel enhancement.` : 'None (warm/neutral lighting).'}
-RESULT: ${isFrostLock ? 'Icy volumetric depth via contrast only.' : thermal.profile === 'DEEP_WARM' ? 'Rich golden-hour volume.' : 'Natural sun-kissed volume.'}
-
-═══════════════════════════════════════════════════════════════════════════
-🗿 DODGE & BURN TECHNIQUE (Mathematical, NOT artistic)
-═══════════════════════════════════════════════════════════════════════════
-
-🎯 CONTEXT ADAPTATION [${derivative || 'Default'}]:
-• Target mood: ${dzp.mood}
-• Quality goal: ${dzp.qualityGoal}
-• ${skinFinishDirective}
-• ${zonePriorityDirective}
-
-LUMINOSITY MASKING (5 zones):
-• Zone I (0-20%): Deep shadows - DEEPEN by +${shadowDeepen}% density
-• Zone II (20-40%): Shadow midtones - subtle lift
-• Zone III (40-60%): True midtones - LIFT by +${evLift} EV
-• Zone IV (60-80%): Highlight midtones - LIFT for dimension
-• Zone V (80-100%): SPECULAR LOCK - PURE WHITE (255,255,255). Do NOT tint brightest light sources.
-
-⚡ WHITE POINT PROTECTION:
-• SPECULAR highlights MUST remain PURE WHITE - no color cast
-• Light sources (catchlights, lamps, sun reflections) = untinted
-• Maintain clean white point for professional finish
-
-VOLUME SCULPTING:
-• Cheekbones: Dodge highlights on upper plane
-• Under-eye hollows: Burn to add depth definition
-• Nose bridge: Dodge center, burn sides for 3D effect
-• Jawline: Burn shadow line for definition
-
-🎭 SUBJECT ISOLATION (ANTI-FILTER):
-• Warmth/luminosity changes apply to ATMOSPHERE only.
-• Subject clothes MUST retain original cool/neutral tones if black/white.
-• No orange cast on white shirts. No warm tint on black suits.
-• Clothing hue/luminance is LOCKED regardless of sculpting.
-
-🌫️ ATMOSPHERIC PERSPECTIVE:
-• Contrast intensity INCREASES with depth (background has more contrast)
-• Foreground subject: Preserve natural luminosity
-• Creates depth separation via LUMINOSITY only
-
-LUMINOSITY GRADING: No global filter overlay.
-Color adjustments apply strictly to specific zones.
-Pure light/dark mathematical operations for depth.`,
-    technicalDirectives: `V1 TECHNICAL (THE SCULPTOR - DERIVATIVE-AWARE):
-
-🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
-• Micro-contrast: +${microContrast}% (base ${Math.round(baseMicroContrast)}% + derivative ${dzp.microContrastMod > 0 ? '+' : ''}${dzp.microContrastMod}%)
-• Clarity boost: +${dzp.clarityMod}%
-• Black point: ${dzp.blackPointMod > 0 ? `CRUSH +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT ${dzp.blackPointMod}%` : 'NEUTRAL (Zone I)'}
-• Skin finish: ${dzp.skinFinish.toUpperCase()}
-• Glow factor: ${dzp.glowFactor} (subsurface scattering intensity)
-
-🔬 MATHEMATICAL OPERATIONS:
-• Mid-tone luminosity: LIFT +${evLift} EV
-• Shadow density: DEEPEN +${shadowDeepen}%
-• High-pass filter sharpness: radius ${highPassRadius}px
-• Micro-contrast boost: +${microContrast}%
-• Black point adjustment: ${dzp.blackPointMod > 0 ? `CRUSH shadows by ${dzp.blackPointMod}% for cinematic depth` : dzp.blackPointMod < 0 ? `LIFT shadows by ${Math.abs(dzp.blackPointMod)}% for airy feel` : 'MAINTAIN neutral Zone I threshold'}
-
-📐 ZONE-BASED TARGETING:
-• Apply dodge/burn ONLY to luminosity channel
-• Preserve original color information 100%
-• Skin texture pores: ${dzp.skinFinish === 'matte' ? 'SHARP and DEFINED' : dzp.skinFinish === 'hyper-real' ? 'ULTRA-SHARP, TEXTURED, EVERY PORE VISIBLE' : dzp.skinFinish === 'flash-ready' ? 'BALANCED, anti-flash-burn protection' : 'VISIBLE and NATURAL'}
-• ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'Allow subtle skin luminosity' : dzp.skinFinish === 'hyper-real' ? 'Maximum texture detail, no softening' : 'No smoothing, no frequency separation here'}
-
-🎭 SUBJECT ISOLATION:
-• Luminosity adjustments: ATMOSPHERE only, NOT clothing
-• Black/white/neutral clothes: PRESERVE original values
-• No warm cast leaking onto subject garments
-
-🎯 QUALITY METRICS:
-• Histogram: Maximize dynamic range
-• Black point: ${dzp.blackPointMod > 0 ? `Crushed +${dzp.blackPointMod}% for depth` : dzp.blackPointMod < 0 ? `Lifted ${dzp.blackPointMod}% for airiness` : 'Zone I threshold (neutral)'}
-• White point: Protect from clipping
-• Target: ${dzp.qualityGoal}`,
+DEPTH_MASKING: Warmth/Contrast=BACKGROUND_ONLY. Subject=NATURAL.
+CLOTHING_LOCK: Original garment hue/luminance LOCKED. No warm cast on clothes.`,
+    technicalDirectives: `V1 TECHNICAL:
+MICRO_CONTRAST: +${microContrast}%. CLARITY: +${dzp.clarityMod}%. BLACK_POINT: ${dzp.blackPointMod > 0 ? `CRUSH+${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT${dzp.blackPointMod}%` : 'NEUTRAL'}.
+MIDTONE_LIFT: +${evLift}EV. SHADOW_DEEPEN: +${shadowDeepen}%. HIGH_PASS: ${highPassRadius}px.
+HISTOGRAM: Max dynamic range. WHITE_POINT: Protected. TARGET: ${dzp.qualityGoal}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -5759,98 +5371,22 @@ function buildSculptorBlend(
   return {
     title: `Variante 2 : ${SIGNATURE_BLEND_TITLES[1].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
-    philosophy: `V2: THE COLORIST - Cinema (PHYSICS FINE ART KELVIN-SPECTRUM)
-${tintCorrectionDirective}
-${thermal.directive}
+    philosophy: `V2 COLORIST: SPLIT TONING
+THERMAL: ${thermal.profile} ${thermal.kelvinEstimate}K. ${antiAvatarActive ? 'ANTI_AVATAR: Teal-50%.' : ''}
+${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.' : ''}
 
-🚨 RULE: Do NOT change the background. Do NOT tint skin.
+SHADOWS(0-40%): ${shadowColor} ${shadowTeal > 0 ? '+' + shadowTeal + '%' : 'DISABLED'}. BACKGROUND_ONLY.
+MIDTONES(40-60%): SKIN_LOCK. ${dzp.skinFinish === 'radiant' ? 'GLOW_ALLOWED.' : 'NEUTRAL.'}
+HIGHLIGHTS(60-100%): ${highlightColor} ${highlightAmber > 0 ? '+' + highlightAmber + '%' : 'DISABLED'}. SPECULAR_LOCK(255,255,255).
 
-🎬 v9.1.9 THERMAL-AWARE COLOR GRADE: ${colorGradeStyle}
-
-PHYSICS: Split Toning @ ${thermal.kelvinEstimate}K (${thermal.profile}).
-SHADOWS (Zone 0-3): ${shadowColor} ${shadowTeal > 0 ? '(+' + shadowTeal + '%)' : '(NO TEAL)'}. ${thermal.profile === 'DEEP_WARM' ? 'Rich chocolate/violet depth.' : ''}
-MIDTONES (Zone 4-7): IDENTITY LOCK. Skin tones must remain neutral/warm.
-HIGHLIGHTS (Zone 8-10): ${highlightColor} ${highlightAmber > 0 ? '(+' + highlightAmber + '%)' : '(NO AMBER)'}. ${thermal.profile === 'DEEP_COOL' ? 'KILL ALL YELLOW/ORANGE.' : ''}
-DEPTH: Color grade applies to ATMOSPHERE, not SURFACE.
-
-═══════════════════════════════════════════════════════════════════════════
-🎬 SPLIT TONING TECHNIQUE (Hollywood Color Science)
-═══════════════════════════════════════════════════════════════════════════
-
-🎯 CONTEXT ADAPTATION [${derivative || 'Default'}]:
-• ${colorTempDescription}
-• Saturation boost: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%
-• Target mood: ${dzp.mood}
-• Quality goal: ${dzp.qualityGoal}
-
-🎭 DEPTH MASKING (ANTI-FILTER):
-• Apply Teal color grading to BACKGROUND SHADOWS only.
-• Keep FOREGROUND SUBJECT (Suit/Clothing) strictly NEUTRAL BLACK.
-• Isolate subject from the color grade. Do NOT tint the outfit.
-• Subject clothing MUST retain original hue/luminance values.
-
-COLOR CHANNEL SEPARATION:
-• SHADOWS: Teal/Cyan shift (-${shadowTeal} tint on BACKGROUND shadow luminosity ONLY)
-  → Creates depth and cinematic mood
-  → Applies to Zone I-II (0-40% luminosity) in BACKGROUND ONLY
-  → FOREGROUND SUBJECT EXCLUDED from teal tint
-
-• HIGHLIGHTS: Crisp Cool White with subtle Amber warmth (+${highlightAmber} tint)
-  → Creates warmth and life (adjusted for ${derivative || 'default'} context)
-  → Applies to Zone IV (60-80% luminosity)
-  → SPECULAR LOCK (Zone V 80-100%): Pure White (255,255,255). No color cast on light sources.
-
-• MIDTONES: PROTECTED - ${dzp.skinFinish === 'radiant' ? 'SUBTLE GLOW' : 'NEUTRAL'}
-  → Skin tones live here (Zone III: 40-60%)
-  → ${skinGlowInstruction}
-  → Skin remains natural and healthy
-
-CONTRAST ENHANCEMENT:
-• S-curve contrast: +${contrastCurve}% intensity
-• Clean whites (no yellow cast)
-• Crushed blacks: +${blackCrush}% density${lightingInstruction}
-
-⚠️ CRITICAL: SKIN TONES MUST REMAIN NATURAL
-• Midtone protection is ABSOLUTE
-• No grey skin, no sickly tones
-• Teal affects shadows ONLY, never skin`,
-    technicalDirectives: `V2 TECHNICAL (THE COLORIST - DERIVATIVE-AWARE):
-
-🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
-• Warmth shift: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K (D65 reference)
-• Saturation boost: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%
-• Vibrance boost: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%
-• Black point: ${dzp.blackPointMod > 0 ? `CRUSH +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT ${dzp.blackPointMod}%` : 'NEUTRAL'}
-• Skin finish: ${dzp.skinFinish.toUpperCase()} (glow factor: ${dzp.glowFactor})
-
-🎭 DEPTH MASKING (ANTI-FILTER):
-• BACKGROUND SHADOWS: Apply Teal tint
-• FOREGROUND SUBJECT: Keep NEUTRAL - NO tint on clothing/suit
-• Black suits/outfits MUST remain TRUE BLACK, not blue-tinted
-
-🎨 SPLIT TONING OPERATIONS:
-• Shadow tint: Teal/Cyan -${shadowTeal} (Hue 180-200°) - BACKGROUND ONLY
-• Highlight tint: Warm Amber +${highlightAmber} (Hue 30-45°)
-• Midtone protection: ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'SUBTLE GLOW ALLOWED' : 'ABSOLUTE NEUTRAL'}
-• S-curve contrast: +${contrastCurve}%
-• SUBJECT ISOLATION: Clothing excluded from color grade
-
-🎥 CINEMATIC STANDARDS:
-• Color grading: ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'Balanced'} Teal/Orange palette
-• Black point: ${blackCrush > 3 ? `CRUSHED +${blackCrush}% for deep cinematic density` : blackCrush < 3 ? `LIFTED to +${blackCrush}% for airy feel` : `Crushed +${blackCrush}% for standard cinema density`}
-• White point: Clean, no vintage overlay
-• Skin: ${dzp.warmthShift >= 0 ? 'WARM' : 'NEUTRAL'} undertone preserved (never grey/green)
-${intensity === 'intense' ? `
-💡 SEMANTIC RELIGHTING:
-• Target style: ${dzp.lightingStyle}
-• Light patterns: ${dzp.lightingPatterns.slice(0, 2).join(', ')}` : ''}
-
-📐 ZONE APPLICATION:
-• Zone I-II (shadows): Teal shift applied
-• Zone III (midtones/skin): ${dzp.skinFinish === 'radiant' ? 'Subtle glow' : 'NO shift'} - PROTECTED
-• Zone IV-V (highlights): Amber shift applied
-• Transition: Smooth gradient between zones
-• Target: ${dzp.qualityGoal}`,
+DEPTH_MASKING: Teal=BACKGROUND_ONLY. CLOTHING_LOCK: No tint on outfit. Black suits=TRUE_BLACK.
+CONTRAST: S-curve +${contrastCurve}%. BLACK_CRUSH: +${blackCrush}%.`,
+    technicalDirectives: `V2 TECHNICAL:
+WARMTH: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K. SAT: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%. VIBRANCE: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%.
+SPLIT_TONE: Shadow=Teal(180-200°) -${shadowTeal}. Highlight=Amber(30-45°) +${highlightAmber}.
+SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor}. MIDTONE_PROTECTION: ABSOLUTE.
+${intensity === 'intense' ? `RELIGHTING: ${dzp.lightingStyle}.` : ''}
+TARGET: ${dzp.qualityGoal}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -5998,111 +5534,23 @@ function buildEditorialBlend(
   return {
     title: `Variante 3 : ${SIGNATURE_BLEND_TITLES[2].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[2].subtitle,
-    philosophy: `V3: THE OPTICIAN - Sharpness (PHYSICS FINE ART KELVIN-SPECTRUM)
-${tintCorrectionDirective}
-${thermal.directive}
+    philosophy: `V3 OPTICIAN: OPTICAL CLARITY
+THERMAL: ${thermal.profile} ${thermal.kelvinEstimate}K. ${isDeepCool ? 'BLUE_CHANNEL_BOOST: +' + blueChannelBoost + '%.' : ''}
+${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.' : ''}
+${hasMagicEraserActive ? 'MAGIC_ERASER: Surgical removal ALLOWED.' : 'PIXEL_INTEGRITY: Preserve all details.'}
 
-🚨 RULE: NO dirty HDR. Clean optical look only. LEICA QUALITY.
-🎯 INTEGRITY: ${integrityInstruction}
+QUANTUM_SHARPNESS: Multiplier=${blurQuantum.sharpnessMultiplier.toFixed(2)}x. Deblur=+${Math.round(blurQuantum.deblurBoost * 100)}%.
+${isoSafetyActive ? 'ISO_SAFETY: Noise detected. Sharpness-25%.' : ''}
+DEHAZE: +${dehaze}%. MICRO_CONTRAST: +${microContrast}%. SHARPNESS: +${sharpness}%.
+LOCAL_CONTRAST: +${localContrast}%. DEFINITION: +${definition}%. VIBRANCE: +${vibrance}%(MAX).
 
-🔬 THERMAL-AWARE SHARPNESS: ${sharpnessCharacter}
-
-PHYSICS: Lens Simulation 85mm f/5.6 @ ${thermal.kelvinEstimate}K (${thermal.profile}).
-LOCAL CONTRAST: +${localContrast}%. DEFINITION: +${definition}%.
-COLOR FIDELITY: PRESERVE ORIGINAL SATURATION. NO BOOST. Vibrance MAX +${vibrance}%.
-${blueChannelBoost > 0 ? `BLUE CHANNEL BOOST: +${blueChannelBoost}% micro-contrast in blue channel (icy clarity).` : ''}
-
-🎯 v10.0 QUANTUM SHARPNESS (Blur-Aware Rendering):
-• Dehaze: +${dehaze}% (Quantum-adjusted)
-• Micro-contrast: +${microContrast}% (Quantum-adjusted)
-• Sharpness: +${sharpness}% (includes deblur boost: +${Math.round(blurQuantum.deblurBoost * 100)}%)
-• Blur Quantum Multiplier: ${blurQuantum.sharpnessMultiplier.toFixed(2)}x
-${blurQuantum.directive}
-${isoSafetyDirective}
-
-🧴 SMOOTH ROLL-OFF:
-• Sharpness applies to EYES and LIPS only (high-frequency detail zones)
-• SKIN TEXTURE must remain ORGANIC, not gritty or crunchy
-• No sharpening on cheeks, forehead, or body skin
-• Falloff: Sharp edges → Soft organic surfaces
-
-SAFETY: NO Halo. NO Sharpening artifacts. NO HDR look. NO crunchy texture.
-
-═══════════════════════════════════════════════════════════════════════════
-🔬 OPTICAL CLARITY TECHNIQUE (Zero Haze, Maximum Definition)
-═══════════════════════════════════════════════════════════════════════════
-
-🎯 CONTEXT ADAPTATION [${derivative || 'Default'}]:
-• ${clarityPhilosophy}
-• ${wbDescription}
-• Target mood: ${dzp.mood}
-• Quality goal: ${dzp.qualityGoal}
-
-DEHAZE OPERATION:
-• Remove atmospheric haze: +${dehaze}%
-• Lift veiled shadows caused by lens flare or fog
-• Restore true black point (not grey-washed)
-• Reveal hidden texture detail in shadows
-
-LOCAL CONTRAST & DEFINITION:
-• LOCAL CONTRAST: +${localContrast}% (edge-aware sharpening)
-• DEFINITION: +${definition}% (mid-frequency detail)
-• Micro-contrast: +${microContrast}% (derivative-adjusted)
-• Enhance fine detail (pores, fabric weave, hair strands)
-• Creates "${dzp.microContrastMod >= 15 ? 'powerful' : 'subtle'} 3D pop" effect
-
-🎨 COLOR FIDELITY (v9.1.6 - ANTI-HDR):
-• PRESERVE ORIGINAL SATURATION - NO global saturation boost
-• Vibrance: +${vibrance}% MAX (CAPPED - was +40%, now +10% max)
-• ${dzp.warmthShift >= 200 ? 'Warm-shifted' : dzp.warmthShift <= -100 ? 'Cool-shifted' : 'True-to-life'} color rendering
-• Do NOT over-saturate. This is OPTICAL clarity, not Instagram filter.
-
-⚡ CHROMATIC PURITY:
-• HIGHLIGHTS MUST REMAIN NEUTRAL (Zone IV-V)
-• No color fringing or saturation artifacts in bright areas
-• Clean, pure whites in specular reflections
-• NO vibrance applied to highlights
-
-OPTICAL SIMULATION:
-• Sharpness: Optical lens quality +${sharpness}%
-• Chromatic aberration: REMOVE (purple/green fringing)
-• Lens distortion: NEUTRAL
-• f/5.6 aperture simulation (sharp across frame)
-
-⚠️ CRITICAL: NO HDR EFFECT
-• Natural dynamic range only
-• No local tonemapping artifacts
-• No "overcooked" look`,
-    technicalDirectives: `V3 TECHNICAL (THE OPTICIAN - FINE ART):
-
-🎯 RECALIBRATED OPERATIONS [${derivative || 'Default'}] (HARD CAPS APPLIED):
-• LOCAL CONTRAST: +${localContrast}% (edge-aware)
-• DEFINITION: +${definition}% (mid-frequency)
-• Micro-contrast: +${microContrast}% (HARD CAP: 20%)
-• Dehaze: +${dehaze}% (HARD CAP: 20%)
-• Vibrance: +${vibrance}% (HARD CAP: 10%)
-
-🔬 OPTICAL OPERATIONS (Leica Quality):
-• Sharpness: +${sharpness}% (HARD CAP: 25%)
-• Chromatic aberration: REMOVED
-• Lens distortion: CORRECTED
-• Black point: ${dzp.blackPointMod > 0 ? `Crushed +${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `Lifted ${Math.abs(dzp.blackPointMod)}%` : 'True neutral'}
-
-🧴 SMOOTH ROLL-OFF (v9.1.7 - CRITICAL):
-• APPLY sharpness to: Eyes, Lips, Eyebrows, Hair edges
-• DO NOT SHARPEN: Cheeks, Forehead, Neck, Body skin
-• Skin must look ORGANIC, never gritty or crunchy
-• Transition: Sharp detail zones → Soft organic surfaces
-
-🎨 COLOR FIDELITY (ANTI-HDR):
-• PRESERVE ORIGINAL SATURATION - NO boost
-• Vibrance CAPPED at +${vibrance}%
-• White Balance: ${dzp.warmthShift >= 200 ? 'WARM' : dzp.warmthShift <= -100 ? 'COOL' : 'NEUTRAL'}
-
-🎯 CLARITY STANDARDS:
-• Atmospheric haze: ELIMINATED (max +${dehaze}%)
-• Skin texture: ${dzp.skinFinish === 'matte' ? 'SHARP pores visible' : dzp.skinFinish === 'radiant' ? 'SOFT glow allowed' : 'NATURAL texture'}
-• Target: ${dzp.qualityGoal}`,
+ROLL_OFF: Sharp=Eyes,Lips,Hair. Soft=Cheeks,Forehead,Skin. NO_HDR. NO_HALO. LEICA_QUALITY.`,
+    technicalDirectives: `V3 TECHNICAL:
+OPTICAL: Dehaze+${dehaze}%. MicroContrast+${microContrast}%. Sharpness+${sharpness}%. LocalContrast+${localContrast}%. Definition+${definition}%.
+CAPS: MicroContrast≤20%. Dehaze≤20%. Sharpness≤30%. Vibrance≤15%.
+LENS: 85mm f/5.6. ChromaticAberration=REMOVED. Distortion=CORRECTED.
+SKIN_ROLLOFF: Eyes/Lips=SHARP. Cheeks/Forehead/Body=ORGANIC(no crunchy). WB: ${dzp.warmthShift >= 200 ? 'WARM' : dzp.warmthShift <= -100 ? 'COOL' : 'NEUTRAL'}.
+TARGET: ${dzp.qualityGoal}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -6216,90 +5664,20 @@ function buildCorrectorBlend(
   return {
     title: `Variante 4 : ${SIGNATURE_BLEND_TITLES[3].title}`,
     subtitle: SIGNATURE_BLEND_TITLES[3].subtitle,
-    philosophy: `V4: THE RESTORER - Purist (PHYSICS)
+    philosophy: `V4 RESTORER: FREQUENCY SEPARATION
+RULE: ZERO_CREATIVE. Technical correction ONLY. DEBLUR≠RELIGHTING.
 
-🚨 RULE: Zero creative change. Pure technical correction only.
+FREQ_SPLIT: HIGH(Texture)=${grainPreserve}%_LOCK | LOW(Tone)=SMOOTH_${lowFreqSmooth}%.
+SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor}.
+WB: ${targetWBKelvin}K (D65${dzp.warmthShift >= 0 ? '+' : ''}${Math.round(dzp.warmthShift * 0.3)}K). ${blackPointAdjustment.split(':')[1]?.trim() || 'NEUTRAL'}.
 
-PHYSICS: D65 Neutral Calibration.
-LIGHTING: PASS-THROUGH (Do not change direction, intensity, or color).
-🔬 DEBLUR CLARIFICATION: Texture restoration (Remove blur, Remove noise, Restore details) is ALLOWED.
-   DEBLUR ≠ RELIGHTING. Sharpening texture does NOT change light direction.
-ACTION: Denoise Luma only. Fix White Balance errors. DEBLUR aggressively if needed.
-OUTPUT: The exact same photo, but taken with a better sensor and sharper lens.
-
-═══════════════════════════════════════════════════════════════════════════
-🔧 FREQUENCY SEPARATION TECHNIQUE (Texture/Color Layer Split)
-═══════════════════════════════════════════════════════════════════════════
-
-🎯 CONTEXT ADAPTATION [${derivative || 'Default'}]:
-• ${skinFinishFS}
-• ${wbDescription}
-• Target mood: ${dzp.mood}
-• Quality goal: ${dzp.qualityGoal}
-
-LAYER SEPARATION:
-The image is mathematically split into two layers:
-
-HIGH-FREQUENCY LAYER (Texture):
-• Contains: Skin pores, fine lines, hair strands, fabric weave
-• Action: KEEP 100% - DO NOT SMOOTH
-• This layer holds the subject's AUTHENTICITY
-• Grain texture: PRESERVED (${grainPreserve}%)
-
-LOW-FREQUENCY LAYER (Color/Tone):
-• Contains: Color transitions, skin tone gradients, shadow gradients
-• Action: SMOOTH ${lowFreqSmooth}% (${dzp.skinFinish}-adjusted)
-• Unifies patchy skin tones
-• Creates seamless color transitions
-
-RECOMBINATION:
-• High-freq (original) + Low-freq (smoothed) = Perfect skin
-• Texture visible, tones unified
-• ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'Healthy glow preserved' : 'No plastic look, no airbrushed effect'}
-
-WHITE BALANCE CALIBRATION:
-• Target: ${targetWBKelvin}K (${dzp.warmthShift >= 0 ? 'slightly warm' : 'slightly cool'} for ${derivative || 'default'})
-• Reference: 18% grey card
-• MINIMAL color shift - technical accuracy prioritized
-
-TARGETED CORRECTIONS (Gemini Diagnosis):
-${corrections.map(c => `• ${c}`).join('\n')}
-
-⚠️ CRITICAL: This is RESTORATION, not creative grading.
-• NO color grading, NO split toning
-• NO artistic interpretation
-• Pure technical correction with derivative-appropriate finish`,
-    technicalDirectives: `V4 TECHNICAL (THE RESTORER - v9.1.2 DERIVATIVE-AWARE):
-
-🎯 DERIVATIVE MODULATION [${derivative || 'Default'}]:
-• White Balance target: ${targetWBKelvin}K (D65 ${dzp.warmthShift >= 0 ? '+' : ''}${Math.round(dzp.warmthShift * 0.3)}K)
-• Skin finish: ${dzp.skinFinish.toUpperCase()}
-• Low-freq smoothing: ${lowFreqSmooth}% (base 50% × ${dzp.skinFinish === 'matte' ? '1.2' : dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? '0.8' : dzp.skinFinish === 'hyper-real' ? '0.5' : '1.0'})
-• ${blackPointAdjustment}
-• Glow factor: ${dzp.glowFactor} (affects final luminosity)
-
-🔬 FREQUENCY SEPARATION OPERATIONS:
-• High-Frequency layer: KEEP original grain and pores (${grainPreserve}%)
-• Low-Frequency layer: Smooth skin tone transitions (${lowFreqSmooth}%)
-• Separation radius: 4-8px (skin scale appropriate)
-• Blend mode: Linear Light for recombination
-• ${blackPointAdjustment}
-
-🎯 WHITE BALANCE CALIBRATION:
-• Target: ${targetWBKelvin}K (derivative-adjusted)
-• Reference: 18% grey card
-• Remove ISO noise luminance: ${denoiseLuminance}%
-• Keep grain texture: 100%
-
-📐 DIAGNOSTIC CORRECTIONS (GEMINI):
-${corrections.map(c => `• ${c}`).join('\n')}
-
-🔒 PURISTE CONSTRAINTS (IMMUTABLE):
-• PRESERVE original light direction
-• NO semantic relighting
-• NO creative lighting effects
-• NO split toning (color corrections are TECHNICAL only)
-• Target: ${dzp.qualityGoal}`,
+CORRECTIONS: ${corrections.join(' | ')}.
+RECOMBINE: LinearLight. Radius=4-8px. OUTPUT: Same_photo+better_sensor.`,
+    technicalDirectives: `V4 TECHNICAL RESTORER:
+HIGH_FREQ: Pores+Grain+Hair=${grainPreserve}%_UNTOUCHED. LOW_FREQ: Tone_smooth=${lowFreqSmooth}%.
+DENOISE: Luminance-${denoiseLuminance}%. GRAIN: 100%_PRESERVED.
+DIAG: ${corrections.join(' | ')}.
+PURIST_LOCK: No_relighting. No_split_toning. No_creative. Goal=${dzp.qualityGoal}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
