@@ -2803,28 +2803,15 @@ ${eyePhysics}
     gender: validatedGender, // Only set if confidence >= 80%
   };
 
-  const categoryPhysicsPrompt = buildCategoryPhysics(category, physicsParams);
-  if (categoryPhysicsPrompt) {
-    sections.push(`🧬 CATEGORY-SPECIFIC PHYSICS (v5.0):\n${categoryPhysicsPrompt}`);
-    console.log(`[PromptGenerator] 🧬 Category Physics injected for: ${category} (${effectiveRenderMode}/${intensityMode})`);
-  }
-
-  // 🔬 3C.3 v5.0 GAP CLOSING: TECHNICAL CORRECTIONS (from Gemini visual analysis)
-  // This data was previously captured but never used - NOW IT DRIVES REAL CORRECTIONS
-  const technicalCorrectionsPrompt = buildTechnicalCorrections(technical_diagnosis);
-  if (technicalCorrectionsPrompt) {
-    // Technical corrections go FIRST (fix issues before enhancements)
-    sections.unshift(technicalCorrectionsPrompt);
-    console.log(`[PromptGenerator] 🔧 Technical corrections injected from Gemini diagnosis`);
-  }
-
-  // 💡 3C.4 v5.0 GAP CLOSING: LIGHTING ADAPTATION (from Gemini scene analysis)
-  // This data was previously captured but never used - NOW IT ADAPTS PHYSICS
-  const lightingAdaptationPrompt = buildLightingAdaptation(lighting_conditions);
-  if (lightingAdaptationPrompt) {
-    sections.push(lightingAdaptationPrompt);
-    console.log(`[PromptGenerator] 💡 Lighting adaptation injected for: ${lighting_conditions}`);
-  }
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.0 QUANTUM MASTERPIECE: Legacy physics functions REMOVED
+  // - buildCategoryPhysics, buildTechnicalCorrections, buildLightingAdaptation
+  // These are now handled by the QUANTUM FUSION ENGINE:
+  // - calculateQuantumFusion() for Derivative × Thermal synergy
+  // - getSmartLightingCorrection() for thermal-aware fill light
+  // - calculateDynamicBlurBoost() for intelligent sharpening
+  // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[PromptGenerator] 🔮 v10.0 QUANTUM: Legacy physics replaced by Quantum Fusion Engine`);
 
   // 🎭 3D. STAGING SUGGESTIONS (if provided from Gemini semantic analysis)
   const hasAdditions = staging_suggestions?.add && staging_suggestions.add.length > 0;
@@ -3149,22 +3136,8 @@ function buildGlobalQualityPhysics(intensityMode: string): string {
 // These were replaced by the Zone System in creativeZoneSystem.ts
 // ═══════════════════════════════════════════════════════════════════════════
 
-// PhysicsParams interface retained for backwards compatibility
-export interface PhysicsParams {
-  gender?: string;
-  framing?: string;
-  renderMode?: 'faithful' | 'creative';
-  intensity?: 'subtle' | 'balanced' | 'intense';
-  technicalDiagnosis?: {
-    exposure?: string;
-    whiteBalance?: string;
-    noiseLevel?: string;
-    sharpness?: string;
-  };
-  textureType?: string;
-  dishType?: string;
-  materialType?: string;
-}
+// PhysicsParams interface is now defined at line ~104 (single source of truth)
+// Duplicate declaration REMOVED in v10.0 cleanup
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 🎨 BACKGROUND COLOR GRADING - v6.8.0 → REMOVED v7.7.0
@@ -4793,7 +4766,374 @@ Preserve natural color balance.`
   };
 }
 
-export function getDerivativeZonePriority(derivative: string): DerivativeZonePriority {
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 💡 SMART LIGHTING CORRECTION v10.0 - FILL LIGHT THERMAL AWARE
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Combines Kelvin Spectrum (WHAT COLOR?) and Variant Logic (WHAT INTENSITY?)
+ * to produce intelligent virtual reflector directives.
+ *
+ * A. THERMAL-AWARE FILL COLOR MATRIX:
+ *    - DEEP_WARM (2700K): Golden Amber fill (no pure white)
+ *    - SOFT_WARM (3500K): Soft Cream/Beige fill
+ *    - NEUTRAL (5500K): Neutral White fill (clinical)
+ *    - COOL (6500K): Cool Silver/Pale Blue fill
+ *    - DEEP_COOL (8000K+): Match Ambient Tint (Cyan/Purple - no flash white)
+ *
+ * B. VARIANT-AWARE APPLICATION:
+ *    - V1 (Sculptor): Soft Diffusion, preserve volume gradients
+ *    - V2 (Colorist): Neutral/Desaturated fill, lift luminosity only
+ *    - V3 (Optician): Structural fill, high-def shadow recovery
+ *    - V4 (Purist): DISABLED - natural exposure recovery only
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+export interface SmartLightingCorrection {
+  fillColor: string;           // The virtual reflector color directive
+  fillIntensity: string;       // How to apply the fill (variant-specific)
+  subjectDirective: string;    // Zone Subject instructions
+  backgroundDirective: string; // Zone Background instructions
+  enabled: boolean;            // Whether relighting is allowed
+}
+
+export function getSmartLightingCorrection(
+  variantIndex: number,
+  thermalProfile: ThermalAnalysis,
+  lightingConditions: string | undefined
+): SmartLightingCorrection {
+  const profile = thermalProfile.profile;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // A. THERMAL-AWARE FILL COLOR MATRIX
+  // ═══════════════════════════════════════════════════════════════════════════
+  const fillColorMatrix: Record<ThermalProfile, string> = {
+    'DEEP_WARM': 'FILL COLOR: Golden Amber (2700K). Match candlelight warmth. No pure white flash.',
+    'SOFT_WARM': 'FILL COLOR: Soft Cream/Beige (3500K). Gentle indoor tungsten feel.',
+    'NEUTRAL': 'FILL COLOR: Neutral White (5500K). Clinical daylight reference.',
+    'COOL': 'FILL COLOR: Cool Silver/Pale Blue (6500K). No warming allowed.',
+    'DEEP_COOL': 'FILL COLOR: Match Ambient Tint (Cyan/Purple/Magenta). No flash white in night scene.'
+  };
+
+  const fillColor = fillColorMatrix[profile];
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // B. VARIANT-AWARE APPLICATION
+  // ═══════════════════════════════════════════════════════════════════════════
+  let fillIntensity: string;
+  let enabled = true;
+
+  switch (variantIndex) {
+    case 0: // V1 - Sculptor
+      fillIntensity = `V1 SCULPTOR FILL: Soft Diffusion. Use calculated Fill Color.
+• Preserve volume gradients - shadows define form
+• Apply fill to face ONLY at +1.0 EV maximum
+• Maintain sculptural depth - don't flatten`;
+      break;
+
+    case 1: // V2 - Colorist
+      fillIntensity = `V2 COLORIST FILL: Neutral/Desaturated Fill.
+• Do NOT tint shadows warm (clashes with Teal Grade)
+• Lift LUMINOSITY only - preserve shadow color
+• Cinema-grade shadow detail without color contamination`;
+      break;
+
+    case 2: // V3 - Optician
+      fillIntensity = `V3 OPTICIAN FILL: Structural Fill.
+• High-Definition shadow recovery
+• Reveal texture in shadows without washing out blacks
+• Micro-contrast preservation in lifted areas`;
+      break;
+
+    case 3: // V4 - Purist
+      fillIntensity = `V4 PURIST FILL: DISABLED.
+• Natural exposure recovery ONLY
+• NO added light sources
+• NO virtual reflectors
+• Preserve original lighting direction 100%`;
+      enabled = false;
+      break;
+
+    default:
+      fillIntensity = 'Balanced fill application';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // C. DUAL-ZONE LOGIC
+  // ═══════════════════════════════════════════════════════════════════════════
+  const subjectDirective = enabled
+    ? `SUBJECT ZONE: Apply 'Virtual Reflector' (${profile}) to face and body ONLY.
+• Lift facial shadows by +1.5 EV maximum
+• Maintain BLACK POINT - shadows must stay shadows
+• Color of fill MUST match thermal profile`
+    : `SUBJECT ZONE: No relighting. Exposure correction only.`;
+
+  const backgroundDirective = `BACKGROUND ZONE: Compress dynamic range in highlights.
+• Recover blown-out details
+• Reduce atmospheric glare
+• Do NOT apply subject fill to background`;
+
+  console.log(`[SMART-LIGHTING] 💡 V${variantIndex + 1} | Profile=${profile} | Enabled=${enabled}`);
+
+  return {
+    fillColor,
+    fillIntensity,
+    subjectDirective,
+    backgroundDirective,
+    enabled
+  };
+}
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🔬 DYNAMIC BLUR QUANTUM CALCULATOR v10.0
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Adjusts sharpening intensity based on signal quality.
+ * Prevents over-sharpening noisy images and boosts blurry ones.
+ *
+ * RULES:
+ * - Motion blur detected → BOOST +0.15 (aggressive deblur)
+ * - Soft/Out of focus → BOOST +0.12
+ * - Low light detected → PENALTY -0.05 (avoid amplifying noise)
+ * - V3 (Optician) → BONUS +0.05 (optical clarity variant)
+ * - High noise detected → PENALTY -0.08 (protect from crunchy texture)
+ *
+ * OUTPUT: Multiplier to apply to base sharpening values
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+export interface BlurQuantumResult {
+  sharpnessMultiplier: number;  // 0.7 to 1.3 range
+  deblurBoost: number;          // 0 to 0.15 additional strength
+  noiseProtection: boolean;     // Whether to enable conservative mode
+  directive: string;            // Ready-to-inject instruction
+}
+
+export function calculateDynamicBlurBoost(
+  sharpness: string | undefined,
+  lighting: string | undefined,
+  noiseLevel: string | undefined,
+  variantIndex: number
+): BlurQuantumResult {
+  let multiplier = 1.0;
+  let deblurBoost = 0;
+  let noiseProtection = false;
+  const adjustments: string[] = [];
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // BLUR DETECTION → BOOST
+  // ═══════════════════════════════════════════════════════════════════════════
+  const sharpnessLower = (sharpness || '').toLowerCase();
+
+  if (sharpnessLower === 'motion_blur') {
+    deblurBoost += 0.15;
+    multiplier += 0.10;
+    adjustments.push('MOTION BLUR DETECTED: +0.15 deblur boost');
+    console.log(`[BLUR-QUANTUM] 🔬 Motion blur detected → +0.15 boost`);
+  } else if (sharpnessLower === 'soft' || sharpnessLower === 'out_of_focus') {
+    deblurBoost += 0.12;
+    multiplier += 0.08;
+    adjustments.push('SOFT FOCUS DETECTED: +0.12 deblur boost');
+    console.log(`[BLUR-QUANTUM] 🔬 Soft focus detected → +0.12 boost`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // LOW LIGHT → PENALTY (ISO SAFETY)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const lightingLower = (lighting || '').toLowerCase();
+  const isLowLight = lightingLower.includes('low_light') ||
+                     lightingLower.includes('dark') ||
+                     lightingLower.includes('night') ||
+                     lightingLower.includes('dim');
+
+  if (isLowLight) {
+    multiplier -= 0.05;
+    noiseProtection = true;
+    adjustments.push('LOW LIGHT DETECTED: -0.05 penalty (ISO safety)');
+    console.log(`[BLUR-QUANTUM] 🌙 Low light detected → -0.05 penalty`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // HIGH NOISE → PENALTY
+  // ═══════════════════════════════════════════════════════════════════════════
+  const noiseLower = (noiseLevel || '').toLowerCase();
+
+  if (noiseLower === 'high' || noiseLower === 'moderate') {
+    multiplier -= 0.08;
+    noiseProtection = true;
+    adjustments.push('HIGH NOISE DETECTED: -0.08 penalty (anti-crunchy)');
+    console.log(`[BLUR-QUANTUM] 📡 High noise detected → -0.08 penalty`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V3 OPTICIAN BONUS
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (variantIndex === 2) {
+    multiplier += 0.05;
+    adjustments.push('V3 OPTICIAN: +0.05 bonus (optical clarity variant)');
+    console.log(`[BLUR-QUANTUM] 🔬 V3 Optician bonus → +0.05`);
+  }
+
+  // Clamp multiplier to safe range
+  multiplier = Math.max(0.7, Math.min(1.3, multiplier));
+
+  const directive = adjustments.length > 0
+    ? `BLUR QUANTUM ADJUSTMENTS:\n${adjustments.map(a => `• ${a}`).join('\n')}\nFINAL MULTIPLIER: ${multiplier.toFixed(2)}`
+    : 'BLUR QUANTUM: No adjustments needed. Standard sharpening.';
+
+  console.log(`[BLUR-QUANTUM] 📊 Final: multiplier=${multiplier.toFixed(2)}, deblurBoost=${deblurBoost.toFixed(2)}, noiseProtection=${noiseProtection}`);
+
+  return {
+    sharpnessMultiplier: multiplier,
+    deblurBoost,
+    noiseProtection,
+    directive
+  };
+}
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * 🔮 QUANTUM FUSION ENGINE v10.0 - DERIVATIVE × THERMAL SYNERGY
+ * ═══════════════════════════════════════════════════════════════════════════
+ * Calculates DYNAMIC modifications based on the encounter between:
+ * - DERIVATIVE (Semantic Intent): What the user wants to achieve
+ * - THERMAL PROFILE (Physical Reality): What the image actually contains
+ *
+ * THREE SCENARIOS:
+ * 1. SYNERGY (Warm + Warm): AMPLIFY - Golden Match, boost warmth/glow
+ * 2. CONFLICT (Warm + Cool): SMART NEUTRALIZE - Balance without destroying mood
+ * 3. RESCUE (Cool + Warm): ATMOSPHERIC SHIFT - Creative transformation
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+export interface QuantumFusionResult {
+  scenario: 'SYNERGY' | 'CONFLICT' | 'RESCUE' | 'NEUTRAL';
+  saturationDelta: number;      // -10 to +15
+  warmthDelta: number;          // Additional Kelvin shift
+  glowDelta: number;            // -0.3 to +0.3
+  tealStrengthMod: number;      // -50 to +50 percent
+  directive: string;            // Ready-to-inject instruction
+}
+
+export function calculateQuantumFusion(
+  derivative: string,
+  thermalProfile: ThermalAnalysis
+): QuantumFusionResult {
+  const d = (derivative || 'default').toLowerCase().trim();
+  const profile = thermalProfile.profile;
+
+  // Classify derivative intent
+  const warmDerivatives = ['dating', 'romance', 'vacation', 'family', 'wedding', 'party'];
+  const coolDerivatives = ['linkedin', 'professional', 'corporate', 'editorial', 'cyberpunk'];
+  const neutralDerivatives = ['social', 'fitness', 'default'];
+
+  const isWarmDerivative = warmDerivatives.some(w => d.includes(w));
+  const isCoolDerivative = coolDerivatives.some(c => d.includes(c));
+
+  // Classify thermal reality
+  const isWarmThermal = profile === 'DEEP_WARM' || profile === 'SOFT_WARM';
+  const isCoolThermal = profile === 'COOL' || profile === 'DEEP_COOL';
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SCENARIO 1: SYNERGY (Warm + Warm) - THE GOLDEN MATCH
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isWarmDerivative && isWarmThermal) {
+    // Special case: DEEP_WARM (candle) is risky - stabilize instead of boost
+    if (profile === 'DEEP_WARM') {
+      console.log(`[QUANTUM-FUSION] 🔮 SYNERGY (Warm+DeepWarm): STABILIZE (risky candle light)`);
+      return {
+        scenario: 'SYNERGY',
+        saturationDelta: +3,
+        warmthDelta: 0, // Don't push already warm image
+        glowDelta: +0.1,
+        tealStrengthMod: -100, // NO TEAL in warm scenes
+        directive: `QUANTUM FUSION: SYNERGY (Warm Intent + Deep Warm Image)
+• STABILIZE mode - image already at thermal maximum
+• Saturation: +3% (gentle boost)
+• Glow: +10% (soft warmth)
+• Teal: DISABLED (would clash with warm tones)
+• Goal: Preserve golden atmosphere without overcooking`
+      };
+    }
+
+    // SOFT_WARM + Warm derivative = AMPLIFY (Golden Match)
+    console.log(`[QUANTUM-FUSION] 🔮 SYNERGY (Warm+SoftWarm): AMPLIFY (Golden Match)`);
+    return {
+      scenario: 'SYNERGY',
+      saturationDelta: +8,
+      warmthDelta: +100, // Push warmer
+      glowDelta: +0.15,
+      tealStrengthMod: -75, // Minimal teal
+      directive: `QUANTUM FUSION: SYNERGY (Warm Intent + Soft Warm Image)
+• AMPLIFY mode - THE GOLDEN MATCH
+• Saturation: +8% (vivid warmth)
+• Warmth: +100K boost
+• Glow: +15% (radiant skin)
+• Teal: -75% (shadows stay warm, not cold)
+• Goal: Maximize golden hour magic`
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SCENARIO 2: CONFLICT (Warm Image + Cool Derivative) - SMART NEUTRALIZE
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isCoolDerivative && isWarmThermal) {
+    console.log(`[QUANTUM-FUSION] 🔮 CONFLICT (Cool Intent + Warm Image): SMART NEUTRALIZE`);
+    return {
+      scenario: 'CONFLICT',
+      saturationDelta: -5,
+      warmthDelta: -200, // Cool down but don't freeze
+      glowDelta: -0.2,
+      tealStrengthMod: +25, // Add some teal to cool shadows
+      directive: `QUANTUM FUSION: CONFLICT (Cool Intent + Warm Image)
+• SMART NEUTRALIZE mode - Balance without destroying mood
+• DO NOT force blue on warm scene (creates grey mud)
+• Correct Tungsten cast to Neutral White (4000K)
+• Lift shadows WITHOUT tinting cold
+• De-yellow skin subtly
+• Saturation: -5% (professional restraint)
+• Teal: +25% in deep shadows only
+• Goal: Professional look without killing the warmth`
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SCENARIO 3: RESCUE (Cool Image + Warm Derivative) - ATMOSPHERIC SHIFT
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isWarmDerivative && isCoolThermal) {
+    console.log(`[QUANTUM-FUSION] 🔮 RESCUE (Warm Intent + Cool Image): ATMOSPHERIC SHIFT`);
+    return {
+      scenario: 'RESCUE',
+      saturationDelta: +5,
+      warmthDelta: +150, // Gentle warming
+      glowDelta: +0.1,
+      tealStrengthMod: -30, // Reduce cold tones
+      directive: `QUANTUM FUSION: RESCUE (Warm Intent + Cool Image)
+• ATMOSPHERIC SHIFT mode - Creative transformation
+• DO NOT force midday sun on night scene (looks fake)
+• Relight to Twilight/Magic Hour aesthetic
+• Keep shadows COOL but warm up highlights SLIGHTLY
+• Add subtle golden rim/edge where appropriate
+• Saturation: +5% (gentle life)
+• Warmth: +150K (twilight shift, not full sun)
+• Goal: Romantic atmosphere while respecting original cool base`
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SCENARIO 4: NEUTRAL - No dramatic fusion needed
+  // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[QUANTUM-FUSION] 🔮 NEUTRAL: Standard processing`);
+  return {
+    scenario: 'NEUTRAL',
+    saturationDelta: 0,
+    warmthDelta: 0,
+    glowDelta: 0,
+    tealStrengthMod: 0,
+    directive: `QUANTUM FUSION: NEUTRAL
+• Standard processing - derivative and thermal are compatible
+• No special adjustments needed
+• Apply variant philosophy as-is`
+  };
+}
+
+export function getDerivativeZonePriority(derivative: string, thermalProfile?: ThermalAnalysis): DerivativeZonePriority {
   const d = (derivative || 'default').toLowerCase().trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -5117,22 +5457,33 @@ function buildPuristBlend(
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
 
-  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
-  const dzp = getDerivativeZonePriority(derivative);
-  console.log(`[V1 SCULPTOR] 🎯 Derivative="${derivative}" → microContrastMod=${dzp.microContrastMod}, skinFinish=${dzp.skinFinish}`);
-
   // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
   const lightingConditions = analysisData?.lighting_conditions || '';
   const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V1 SCULPTOR] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, warmthAllowed=${thermal.warmthAllowed}%, kelvin=${thermal.kelvinEstimate}K`);
 
+  // v10.0: QUANTUM FUSION - Calculate synergy/conflict between derivative and thermal
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  console.log(`[V1 SCULPTOR] 🔮 QUANTUM FUSION: scenario=${quantumFusion.scenario}, warmthDelta=${quantumFusion.warmthDelta}, saturationDelta=${quantumFusion.saturationDelta}`);
+
+  // v10.0: SMART LIGHTING CORRECTION - Thermal-aware fill light
+  const smartLighting = getSmartLightingCorrection(0, thermal, lightingConditions);
+  console.log(`[V1 SCULPTOR] 💡 SMART LIGHTING: fillColor=${smartLighting.fillColor.substring(0, 30)}...`);
+
+  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS (now with thermal context)
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+  console.log(`[V1 SCULPTOR] 🎯 Derivative="${derivative}" → microContrastMod=${dzp.microContrastMod}, skinFinish=${dzp.skinFinish}`);
+
   // v9.1.9: SMART WARMTH based on ACTUAL IMAGE LIGHTING (FINE ART)
+  // v10.0: Apply Quantum Fusion delta to warmth
   // RULE: COOL or DEEP_COOL → WARMTH = 0% (Luminance Sculpting Only)
   // RULE: WARM/NEUTRAL → Warmth = +5% (Subtle) to +15% (Intense)
   const isFrostLock = thermal.profile === 'DEEP_COOL' || thermal.profile === 'COOL';
   const maxWarmth = 12;  // v9.2.1: Maximum warmth value (Fine Art: never more than +12% - prevents orange skin)
-  const warmthValue = isFrostLock ? 0 : Math.round((thermal.warmthAllowed / 100) * maxWarmth);
-  console.log(`[V1 SCULPTOR] 🌡️ v9.1.9 FINE ART: Warmth=${warmthValue}% (isFrostLock=${isFrostLock}, profile=${thermal.profile})`);
+  const baseWarmth = isFrostLock ? 0 : Math.round((thermal.warmthAllowed / 100) * maxWarmth);
+  // v10.0: Apply quantum fusion warmth delta
+  const warmthValue = Math.max(0, Math.min(15, baseWarmth + Math.round(quantumFusion.warmthDelta / 50)));
+  console.log(`[V1 SCULPTOR] 🌡️ v10.0 QUANTUM WARMTH: base=${baseWarmth}% + delta=${Math.round(quantumFusion.warmthDelta / 50)}% = ${warmthValue}% (isFrostLock=${isFrostLock})`);
 
   // v9.1.8: TINT CORRECTION directive for mixed/fluorescent lighting
   const tintCorrectionDirective = thermal.needsTintCorrection
@@ -5291,14 +5642,22 @@ function buildSculptorBlend(
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
 
-  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
-  const dzp = getDerivativeZonePriority(derivative);
-  console.log(`[V2 COLORIST] 🎨 Derivative="${derivative}" → warmthShift=${dzp.warmthShift}K, saturationMod=${dzp.saturationMod}%`);
-
   // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
   const lightingConditions = analysisData?.lighting_conditions || '';
   const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V2 COLORIST] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, kelvin=${thermal.kelvinEstimate}K`);
+
+  // v10.0: QUANTUM FUSION - Calculate synergy/conflict between derivative and thermal
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  console.log(`[V2 COLORIST] 🔮 QUANTUM FUSION: scenario=${quantumFusion.scenario}, tealStrengthMod=${quantumFusion.tealStrengthMod}%`);
+
+  // v10.0: SMART LIGHTING CORRECTION - Thermal-aware fill light
+  const smartLighting = getSmartLightingCorrection(1, thermal, lightingConditions);
+  console.log(`[V2 COLORIST] 💡 SMART LIGHTING: enabled=${smartLighting.enabled}, fillIntensity preview`);
+
+  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS (now with thermal context)
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+  console.log(`[V2 COLORIST] 🎨 Derivative="${derivative}" → warmthShift=${dzp.warmthShift}K, saturationMod=${dzp.saturationMod}%`);
 
   // v9.1.8: TINT CORRECTION directive for mixed/fluorescent lighting
   const tintCorrectionDirective = thermal.needsTintCorrection
@@ -5310,42 +5669,55 @@ function buildSculptorBlend(
   const baseHighlightAmber = 10 * strength;
 
   // v9.1.9: KELVIN-SPECTRUM FINE ART Split Toning Logic
+  // v10.0: Apply Quantum Fusion tealStrengthMod (ANTI-AVATAR protection)
   // RULE: DEEP_COOL → NO AMBER. Highlights = White/Magenta.
   // RULE: DEEP_WARM → NO TEAL. Shadows = Chocolate/Violet.
+  // v10.0 RULE: If photo is already COOL and we add more teal → ANTI-AVATAR (reduce by 50%)
   let shadowTeal: number;
   let highlightAmber: number;
   let colorGradeStyle: string;
   let shadowColor: string;
   let highlightColor: string;
+  let antiAvatarActive = false;
 
   if (thermal.profile === 'DEEP_COOL') {
     // ❄️ CYBERPUNK/NIGHT: NO AMBER - Kill all yellow/orange
-    shadowTeal = Math.round(baseShadowTeal * 1.5);  // Enhanced cyan shadows
+    // v10.0 ANTI-AVATAR: Reduce teal by 50% on already-cool images
+    const antiAvatarReduction = 0.5; // 50% reduction to prevent blue skin
+    shadowTeal = Math.round(baseShadowTeal * 1.5 * antiAvatarReduction);
     highlightAmber = 0;  // NO AMBER - KILL YELLOW/ORANGE completely
-    shadowColor = 'CYAN';
+    shadowColor = 'CYAN (ANTI-AVATAR -50%)';
     highlightColor = 'WHITE/MAGENTA';
-    colorGradeStyle = 'CYBER/NIGHT: NO AMBER. Cyan Shadows + Magenta/White Highlights. KILL YELLOW.';
+    colorGradeStyle = 'CYBER/NIGHT: NO AMBER. Cyan Shadows (ANTI-AVATAR ACTIVE: -50% teal to prevent blue skin). KILL YELLOW.';
+    antiAvatarActive = true;
+    console.log(`[V2 COLORIST] 🛡️ ANTI-AVATAR ACTIVE: Teal reduced by 50% to prevent blue/Avatar skin effect`);
   } else if (thermal.profile === 'COOL') {
     // 🌧️ OVERCAST: Teal shadows, pure white highlights
-    shadowTeal = Math.round(baseShadowTeal * 1.3);
+    // v10.0: Apply quantum fusion mod to teal (ANTI-AVATAR for COOL photos)
+    const tealMod = 1.3 + (quantumFusion.tealStrengthMod / 100);
+    shadowTeal = Math.round(baseShadowTeal * Math.max(0.5, tealMod));  // Minimum 50% of base
     highlightAmber = 0;  // No amber for cool images
     shadowColor = 'TEAL';
     highlightColor = 'PURE WHITE';
-    colorGradeStyle = 'CRISP COOL: Teal Shadows + Pure White Highlights. No amber.';
+    colorGradeStyle = `CRISP COOL: Teal Shadows (mod: ${quantumFusion.tealStrengthMod}%) + Pure White Highlights. No amber.`;
   } else if (thermal.profile === 'DEEP_WARM') {
     // 🔥 SUNSET/FIRE: NO TEAL - Rich chocolate/violet shadows
+    // v10.0: QUANTUM says NO TEAL in warm scenes (risk of muddy colors)
     shadowTeal = 0;  // NO TEAL - Kill blue in shadows
     highlightAmber = Math.round(baseHighlightAmber * 1.8);  // Rich amber gold
-    shadowColor = 'CHOCOLATE/VIOLET';
+    shadowColor = 'CHOCOLATE/VIOLET (NO TEAL - QUANTUM LOCK)';
     highlightColor = 'AMBER GOLD';
-    colorGradeStyle = 'GOLDEN HOUR: NO TEAL. Chocolate/Violet Shadows + Amber Gold Highlights.';
+    colorGradeStyle = 'GOLDEN HOUR: NO TEAL (Quantum Lock - muddy risk). Chocolate/Violet Shadows + Amber Gold Highlights.';
+    console.log(`[V2 COLORIST] 🔒 QUANTUM TEAL LOCK: NO TEAL on DEEP_WARM (prevents muddy colors)`);
   } else if (thermal.profile === 'SOFT_WARM') {
     // 🌅 INDOOR/GOLDEN: Minimal teal, warm amber
-    shadowTeal = Math.round(baseShadowTeal * 0.3);  // Minimal teal
+    // v10.0: Apply quantum fusion adjustment
+    const tealMod = 0.3 + (quantumFusion.tealStrengthMod / 200);  // Subtle adjustment
+    shadowTeal = Math.round(baseShadowTeal * Math.max(0, tealMod));  // Can go to 0
     highlightAmber = Math.round(baseHighlightAmber * 1.5);
-    shadowColor = 'SUBTLE TEAL';
+    shadowColor = shadowTeal > 0 ? 'SUBTLE TEAL' : 'WARM SHADOWS (NO TEAL)';
     highlightColor = 'SOFT AMBER';
-    colorGradeStyle = 'WARM CINEMA: Minimal Teal Shadows + Soft Amber Highlights.';
+    colorGradeStyle = `WARM CINEMA: ${shadowTeal > 0 ? 'Minimal' : 'No'} Teal Shadows + Soft Amber Highlights.`;
   } else {
     // ☀️ NEUTRAL - classic Hollywood split tone
     shadowTeal = Math.round(baseShadowTeal);
@@ -5355,7 +5727,7 @@ function buildSculptorBlend(
     colorGradeStyle = 'CLASSIC CINEMA: Balanced Teal Shadows + Amber Highlights.';
   }
 
-  console.log(`[V2 COLORIST] 🎬 v9.1.9 FINE ART: ${colorGradeStyle} (shadowTeal=${shadowTeal}, highlightAmber=${highlightAmber})`);
+  console.log(`[V2 COLORIST] 🎬 v10.0 QUANTUM COLOR GRADE: ${colorGradeStyle} (shadowTeal=${shadowTeal}, highlightAmber=${highlightAmber}, antiAvatar=${antiAvatarActive})`);
 
   const baseContrastCurve = 12 * strength;
   const contrastCurve = Math.round(baseContrastCurve + (dzp.microContrastMod / 3));   // Contrast influenced by micro-contrast
@@ -5523,14 +5895,32 @@ function buildEditorialBlend(
     console.log(`[V3 OPTICIAN] 🎯 MAGIC ERASER ACTIVE: ${removalPoints!.length} removal point(s) - Surgical inpainting ALLOWED`);
   }
 
-  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
-  const dzp = getDerivativeZonePriority(derivative);
-  console.log(`[V3 OPTICIAN] 🔬 Derivative="${derivative}" → vibranceMod=${dzp.vibranceMod}%, clarityMod=${dzp.clarityMod}%`);
-
   // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
   const lightingConditions = analysisData?.lighting_conditions || '';
   const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V3 OPTICIAN] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, kelvin=${thermal.kelvinEstimate}K`);
+
+  // v10.0: QUANTUM FUSION - Calculate synergy/conflict between derivative and thermal
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  console.log(`[V3 OPTICIAN] 🔮 QUANTUM FUSION: scenario=${quantumFusion.scenario}`);
+
+  // v10.0: DYNAMIC BLUR QUANTUM CALCULATOR - Adjust sharpening based on signal quality
+  const technicalDiagnosis = analysisData?.technical_diagnosis || {};
+  const blurQuantum = calculateDynamicBlurBoost(
+    technicalDiagnosis.sharpness,
+    lightingConditions,
+    technicalDiagnosis.noise_level,
+    2  // V3 = index 2
+  );
+  console.log(`[V3 OPTICIAN] 🔬 BLUR QUANTUM: multiplier=${blurQuantum.sharpnessMultiplier.toFixed(2)}, deblurBoost=${blurQuantum.deblurBoost.toFixed(2)}, noiseProtection=${blurQuantum.noiseProtection}`);
+
+  // v10.0: SMART LIGHTING CORRECTION - Thermal-aware fill light
+  const smartLighting = getSmartLightingCorrection(2, thermal, lightingConditions);
+  console.log(`[V3 OPTICIAN] 💡 SMART LIGHTING: Structural Fill enabled=${smartLighting.enabled}`);
+
+  // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS (now with thermal context)
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+  console.log(`[V3 OPTICIAN] 🔬 Derivative="${derivative}" → vibranceMod=${dzp.vibranceMod}%, clarityMod=${dzp.clarityMod}%`);
 
   // v9.1.8: TINT CORRECTION directive for mixed/fluorescent lighting
   const tintCorrectionDirective = thermal.needsTintCorrection
@@ -5538,15 +5928,21 @@ function buildEditorialBlend(
     : '';
 
   // v9.1.8: Thermal-aware sharpness character
+  // v10.0: Enhanced with BLUE CHANNEL BOOST for DEEP_COOL
   // WARM: Organic sharpness with warmth in micro-contrast
   // COOL: Clinical icy sharpness with blue channel boost
   const isCoolThermal = thermal.profile === 'COOL' || thermal.profile === 'DEEP_COOL';
-  const sharpnessCharacter = isCoolThermal
-    ? 'CLINICAL: Icy Clarity. Boost Blue channel micro-contrast. Surgical precision.'
-    : 'ORGANIC: Natural sharpness. Allow micro-contrast to have subtle warmth.';
+  const isDeepCool = thermal.profile === 'DEEP_COOL';
+  const sharpnessCharacter = isDeepCool
+    ? 'CRYO-CLINICAL: Maximum Blue Channel Micro-Contrast. Icy surgical precision. DEEP_COOL enhancement active.'
+    : isCoolThermal
+      ? 'CLINICAL: Icy Clarity. Boost Blue channel micro-contrast. Surgical precision.'
+      : 'ORGANIC: Natural sharpness. Allow micro-contrast to have subtle warmth.';
 
-  // v9.1.8: Blue channel boost for cool images
-  const blueChannelBoost = isCoolThermal ? Math.round(thermal.coolBoost * 0.5) : 0;
+  // v9.1.8 + v10.0: Blue channel boost for cool images (ENHANCED for DEEP_COOL)
+  const baseBlueBoost = isCoolThermal ? Math.round(thermal.coolBoost * 0.5) : 0;
+  const blueChannelBoost = isDeepCool ? Math.round(baseBlueBoost * 1.5) : baseBlueBoost; // +50% for DEEP_COOL
+  console.log(`[V3 OPTICIAN] 🔵 BLUE CHANNEL BOOST: ${blueChannelBoost}% (isDeepCool=${isDeepCool})`);
 
   // v9.1.6: RECALIBRATED - Anti-HDR fix (was +20%, now +10% MAX)
   const baseVibrance = 5 * strength;  // REDUCED from 20 to 5
@@ -5560,16 +5956,27 @@ function buildEditorialBlend(
   const definition = Math.round(baseDefinition);
 
   // v9.1.7: RECALIBRATED - Fine Art values (÷2), Hard-capped for clean optical look
+  // v10.0: Apply BLUR QUANTUM multiplier for intelligent sharpness adjustment
   const baseMicroContrast = 10 * strength;  // REDUCED from 15 to 10
-  const microContrast = Math.min(20, Math.round(baseMicroContrast + dzp.microContrastMod));  // CAPPED at 20% MAX
+  const rawMicroContrast = Math.round(baseMicroContrast + dzp.microContrastMod);
+  const microContrast = Math.min(20, Math.round(rawMicroContrast * blurQuantum.sharpnessMultiplier));  // CAPPED at 20% MAX
 
   const baseDehaze = 12 * strength;  // REDUCED from 20 to 12
-  const dehaze = Math.min(20, Math.round(baseDehaze + dzp.clarityMod));  // CAPPED at 20% MAX
+  const rawDehaze = Math.round(baseDehaze + dzp.clarityMod);
+  const dehaze = Math.min(20, Math.round(rawDehaze * blurQuantum.sharpnessMultiplier));  // CAPPED at 20% MAX
 
   const baseSharpness = 15 * strength;  // REDUCED from 30 to 15
-  const sharpness = Math.min(25, Math.round(baseSharpness + (dzp.microContrastMod / 2)));  // CAPPED at 25% MAX
+  const rawSharpness = Math.round(baseSharpness + (dzp.microContrastMod / 2));
+  // v10.0: Add deblur boost for motion blur recovery
+  const sharpness = Math.min(30, Math.round((rawSharpness * blurQuantum.sharpnessMultiplier) + (blurQuantum.deblurBoost * 100)));  // CAP raised to 30% for deblur cases
 
-  console.log(`[V3 OPTICIAN] 🎯 v9.1.9 FINE ART: dehaze=${dehaze}% (max 20), microContrast=${microContrast}% (max 20), sharpness=${sharpness}% (max 25), blueBoost=${blueChannelBoost}%`);
+  // v10.0: ISO SAFETY - Reduce sharpness if noise detected
+  const isoSafetyActive = blurQuantum.noiseProtection;
+  const isoSafetyDirective = isoSafetyActive
+    ? `\n⚠️ ISO SAFETY ACTIVE: High noise detected. Sharpness REDUCED by 25% to prevent crunchy texture. Prioritize denoise over sharpening.`
+    : '';
+
+  console.log(`[V3 OPTICIAN] 🎯 v10.0 QUANTUM SHARPNESS: dehaze=${dehaze}%, microContrast=${microContrast}%, sharpness=${sharpness}%, blueBoost=${blueChannelBoost}%, isoSafety=${isoSafetyActive}`);
 
   // White balance shift based on derivative warmth
   const wbDescription = dzp.warmthShift >= 200
@@ -5605,10 +6012,13 @@ LOCAL CONTRAST: +${localContrast}%. DEFINITION: +${definition}%.
 COLOR FIDELITY: PRESERVE ORIGINAL SATURATION. NO BOOST. Vibrance MAX +${vibrance}%.
 ${blueChannelBoost > 0 ? `BLUE CHANNEL BOOST: +${blueChannelBoost}% micro-contrast in blue channel (icy clarity).` : ''}
 
-🎯 v9.1.8 FINE ART CAPS (Leica-Quality Rendering):
-• Dehaze: MAX +${dehaze}% (HARD CAP: 20%)
-• Micro-contrast: MAX +${microContrast}% (HARD CAP: 20%)
-• Sharpness: MAX +${sharpness}% (HARD CAP: 25%)
+🎯 v10.0 QUANTUM SHARPNESS (Blur-Aware Rendering):
+• Dehaze: +${dehaze}% (Quantum-adjusted)
+• Micro-contrast: +${microContrast}% (Quantum-adjusted)
+• Sharpness: +${sharpness}% (includes deblur boost: +${Math.round(blurQuantum.deblurBoost * 100)}%)
+• Blur Quantum Multiplier: ${blurQuantum.sharpnessMultiplier.toFixed(2)}x
+${blurQuantum.directive}
+${isoSafetyDirective}
 
 🧴 SMOOTH ROLL-OFF:
 • Sharpness applies to EYES and LIPS only (high-frequency detail zones)

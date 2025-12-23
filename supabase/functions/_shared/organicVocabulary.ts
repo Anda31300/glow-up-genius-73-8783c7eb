@@ -145,7 +145,8 @@ export function getOrganicVocabulary(
     if (aspect === 'whiskers') return animalVocab?.whiskers || '';
   }
 
-  return vocab?.[aspect] || ORGANIC_VOCABULARY.universal[aspect];
+  // v10.0: Type-safe indexing with fallback to universal vocabulary
+  return (vocab as Record<string, string>)?.[aspect] || (ORGANIC_VOCABULARY.universal as Record<string, string>)[aspect] || '';
 }
 
 /**
