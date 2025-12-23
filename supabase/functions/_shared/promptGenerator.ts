@@ -1114,17 +1114,18 @@ BG_PIXELS=FROZEN. Location=LOCKED. No hallucination. QUALITY_ONLY.`.trim();
   const catLowerBio = (category || '').toLowerCase();
   const isAnimalCategoryBio = catLowerBio.includes('pet') || catLowerBio.includes('animal');
 
-  // v9.2.3: HARDCODED - No SACRED (gets filtered), no versions
+  // v10.0: HARDCODED - Explicit FORBIDDEN_OPERATIONS header (prevents AI confusion)
   const ANIMAL_BIOMETRIC_LOCK = `
 ANIMAL_BIOMETRIC_LOCK:
 MORPH=EXACT(snout,ears,eyes). BREED=LOCKED. FUR_PATTERN=PIXEL-PERFECT.
-IRIS=LOCKED. GAZE=LOCKED. FORBIDDEN: breed_mix, pattern_alter, snout_reshape.`.trim();
+IRIS=LOCKED. GAZE=LOCKED.
+⛔ FORBIDDEN_OPERATIONS: breed_mix, pattern_alter, snout_reshape, eye_color_change.`.trim();
 
-  // v9.2.3: HARDCODED - No SACRED (gets filtered to "background"), no versions
+  // v10.0: HARDCODED - Explicit FORBIDDEN_OPERATIONS header (prevents AI confusion)
   const HUMAN_BIOMETRIC_LOCK = `
 BIOMETRIC_LOCK:
 BONE=LOCKED(cheekbones,jawline,eye_spacing). IRIS=NO_CHANGE. TEXTURE_ONLY.
-FORBIDDEN: golden_ratio, symmetry_fix, nose_refine, jaw_slim.`.trim();
+⛔ FORBIDDEN_OPERATIONS: golden_ratio, symmetry_fix, nose_refine, jaw_slim, eye_brighten.`.trim();
 
   // Select appropriate biometric lock based on category
   const BIOMETRIC_LOCK = isAnimalCategoryBio ? ANIMAL_BIOMETRIC_LOCK : HUMAN_BIOMETRIC_LOCK;
@@ -1295,9 +1296,13 @@ ${signatureBlend.technicalDirectives}`.trim();
     }
   }
 
+  // v10.0: GEMINI CONTEXT - Non-compressed, natural language preserved
+  // CRITICAL: This is the AI's "vision" - must be at TOP and readable
   const CONTEXT = safeContext ? `
-CONTEXT:
-${safeContext}`.trim() : '';
+📸 IMAGE ANALYSIS (Gemini Vision):
+${safeContext}
+
+⚠️ The above analysis describes what the AI SEES. Apply enhancements while respecting these observations.`.trim() : '';
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 6b. GEMINI RECIPE v8.0 - Recipe-Specific Instructions
@@ -1309,8 +1314,9 @@ ${safeContext}`.trim() : '';
     }
   }
 
+  // v10.0: GEMINI RECIPE - Variant-specific instructions from Gemini
   const GEMINI_RECIPE = safeRecipeContext ? `
-RECIPE:
+🎯 VARIANT RECIPE (Gemini Instruction):
 ${safeRecipeContext}`.trim() : '';
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1344,91 +1350,91 @@ TARGET=${targetAspectRatio}. Subject=NO_SHRINK. Extend_BG=seamless. Light=MATCH_
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 6f. MAGIC ERASER v9.6 - Surgical Removal Directive (FAITHFUL ONLY)
+  // 6f. MAGIC ERASER v10.0 - Surgical Removal Directive (FAITHFUL ONLY)
   // ═══════════════════════════════════════════════════════════════════════════
   let MAGIC_ERASER_DIRECTIVE = '';
   const hasRemovalPoints = removalPoints && removalPoints.length > 0;
 
   if (hasRemovalPoints) {
+    // v10.0 FIX: Complete directive with explicit action and priority
     // The coherentPrompt from Gemini already contains the identified objects
-    // This directive provides the execution instructions
     MAGIC_ERASER_DIRECTIVE = `
-MAGIC_ERASER:
-TARGETS=${removalPoints.length}. SCENE_LOCK_EXCEPTION=removal_zones. Inpaint=seamless. No_collateral.`.trim();
-    console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v9.6: ${removalPoints.length} removal point(s) configured`);
+🔴 SURGICAL_REMOVAL (MAGIC ERASER):
+TARGETS=${removalPoints.length}. ACTION=DELETE+INPAINT. PRIORITY=HIGHEST.
+EXCEPTION: SCENE_LOCK does NOT apply to removal zones.
+INPAINT_QUALITY: Seamless background continuation. Match texture, lighting, perspective.
+NO_COLLATERAL: Do NOT modify anything outside target areas.
+EDGE_BLEND: Zero visible seams at removal boundaries.`.trim();
+    console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v10.0: ${removalPoints.length} removal point(s) - PRIORITY HIGHEST`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 6d. ANTI-HALLUCINATION v8.0.12 - signatureBlend negativePrompts
+  // 6d. ANTI-HALLUCINATION v10.0 - signatureBlend negativePrompts
   // ═══════════════════════════════════════════════════════════════════════════
-  // CRITICAL FIX: V3 "orb" / "halo" problem - negativePrompts were not injected
+  // v10.0 FIX: Explicit AVOID header with clear negative context
   const AVOID_SECTION = signatureBlend.negativePrompts && signatureBlend.negativePrompts.length > 0 ? `
-AVOID:
-${signatureBlend.negativePrompts.join(', ')}.`.trim() : '';
+🚫 AVOID (DO NOT GENERATE):
+${signatureBlend.negativePrompts.join(', ')}.
+These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() : '';
 
   if (signatureBlend.negativePrompts?.length > 0) {
     console.log(`[FaithfulEngine] 🚫 AVOID section: ${signatureBlend.negativePrompts.length} negative prompts for V${variantIndex + 1}`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7. FINAL ASSEMBLY - v9.1.3 OPTIMAL ORDER (CONTEXT → LOCKS → PHYSICS → BLEND)
+  // 7. FINAL ASSEMBLY - v10.0 BLUEPRINT ORDER (MAGIC → CONTEXT → LOCKS → PHYSICS → BLEND)
   // ═══════════════════════════════════════════════════════════════════════════
-  // ORDRE OPTIMAL v9.1.3: CONTEXT → LOCKS → PHYSICS → BLEND
+  // v10.0 BLUEPRINT ORDER:
+  // 1. MAGIC ERASER / OUTPAINTING (Priority overrides)
+  // 2. GEMINI CONTEXT (AI SEES the image FIRST - non-compressed)
+  // 3. LOCKS (Security layer - FORBIDDEN operations)
+  // 4. PHYSICS (Lighting rules)
+  // 5. BLEND (Digital Darkroom style)
   //
-  // LOGIQUE "Vision → Sécurité → Action":
-  // 1. CONTEXT: L'IA VOIT l'image d'abord (Gemini nettoyé)
-  // 2. LOCKS: Elle COMPREND les limites (vêtements, os, pose = SACRÉ)
-  // 3. PHYSICS: Elle COMPREND la physique (Depth Masking, No Relighting)
-  // 4. BLEND: Elle APPLIQUE le style à la fin (Zone System avec isolation)
-  //
-  // POURQUOI: L'IA doit d'abord comprendre CE QU'ELLE VOIT avant de savoir
-  // ce qu'elle peut/ne peut pas modifier, puis appliquer les techniques.
+  // LOGIQUE: L'IA doit d'abord VOIR ce qu'elle traite, puis comprendre les LIMITES,
+  // puis appliquer les TECHNIQUES. Order is CRITICAL for prompt comprehension.
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
     // ─────────────────────────────────────────────────────────────────────────
-    // 🎯 ÉTAGE -1: MAGIC ERASER OVERRIDE (FIRST - Before ALL locks)
-    // v9.6: Surgical removal MUST be seen FIRST so AI knows locks have exceptions
+    // 🔴 ÉTAGE 0: PRO TOOLS OVERRIDES (HIGHEST PRIORITY)
+    // Magic Eraser and Outpainting MUST come first - they override locks
     // ─────────────────────────────────────────────────────────────────────────
-    MAGIC_ERASER_DIRECTIVE,   // -1. PRO TOOLS - OVERRIDE: Surgical removal (exception to locks)
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 0: ULTIMATE SECURITY (Background FROZEN - except for removal areas)
-    // ─────────────────────────────────────────────────────────────────────────
-    SCENE_GEOMETRY_LOCK,      // 0. LOCK - v9.1.5 FREEZE all background pixels
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 0b: OUTPAINTING (Aspect Ratio Extension)
-    // ─────────────────────────────────────────────────────────────────────────
+    MAGIC_ERASER_DIRECTIVE,   // 0a. PRO TOOLS - Surgical removal (SCENE_LOCK exception)
     ASPECT_RATIO_DIRECTIVE,   // 0b. PRO TOOLS - Outpainting to target ratio
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 1: CONTEXT (L'IA VOIT l'image d'abord)
+    // 📸 ÉTAGE 1: GEMINI CONTEXT (AI VISION - NON-COMPRESSED)
+    // AI must SEE the image BEFORE receiving constraints
     // ─────────────────────────────────────────────────────────────────────────
-    CONTEXT,                  // 1. CONTEXT - L'ANALYSE (Gemini nettoyé v9.1.5)
-    GEMINI_RECIPE,            // 2. CONTEXT - L'INTENTION (recipe-specific instruction)
+    CONTEXT,                  // 1a. CONTEXT - Gemini analysis (FULL natural language)
+    GEMINI_RECIPE,            // 1b. CONTEXT - Variant-specific recipe instruction
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 2: LOCKS (L'IA COMPREND les limites - ce qui est SACRÉ)
+    // 🔒 ÉTAGE 2: SECURITY LOCKS (FORBIDDEN OPERATIONS)
+    // AI UNDERSTANDS what it CANNOT modify
     // ─────────────────────────────────────────────────────────────────────────
-    BIOMETRIC_LOCK,           // 3. LOCK - Verrou biométrique (v9.0.13b: human/animal)
-    CLOTHING_LOCK,            // 4. LOCK - Verrou vêtements (ANTI-FILTER: no blue tint on black)
-    POSE_LOCK,                // 5. LOCK - Verrou pose v9.0.12 (FAITHFUL = 100% STATIC)
-    SCENE_LOCK,               // 6. LOCK - Verrou scène v8.0.19 (anti-bg hallucination)
-    SMART_RESTORATION_LOCK,   // 7. LOCK - HIGH-FIDELITY DEBLUR v9.6 (ALL subjects)
-    SKIN_PROTECTION,          // 8. LOCK - Protection peau (CIE Lab ethnic preservation)
-    MOIRE_GUARD,              // 9. LOCK - Anti-moiré (Fashion categories)
+    SCENE_GEOMETRY_LOCK,      // 2a. LOCK - Background pixels FROZEN
+    BIOMETRIC_LOCK,           // 2b. LOCK - Facial/Animal structure LOCKED
+    CLOTHING_LOCK,            // 2c. LOCK - Garment hue/luminance PRESERVED
+    POSE_LOCK,                // 2d. LOCK - Body position STATIC
+    SCENE_LOCK,               // 2e. LOCK - Scene geometry PRESERVED
+    SKIN_PROTECTION,          // 2f. LOCK - Ethnic skin tone CIE Lab LOCKED
+    SMART_RESTORATION_LOCK,   // 2g. LOCK - Deblur alignment with original pixels
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 3: PHYSICS (L'IA COMPREND la physique - Depth Masking, Relighting)
+    // 💡 ÉTAGE 3: PHYSICS ENGINE (Lighting + Depth Masking)
+    // AI UNDERSTANDS the physics rules for this variant
     // ─────────────────────────────────────────────────────────────────────────
-    LIGHTING_DIRECTIVE,       // 10. PHYSICS - Depth Masking + No Relighting
+    LIGHTING_DIRECTIVE,       // 3a. PHYSICS - Relighting rules (V4=NONE, V1-V3=ALLOWED)
+    MOIRE_GUARD,              // 3b. PHYSICS - Anti-moiré for fashion
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ÉTAGE 4: BLEND (L'IA APPLIQUE le style - après avoir tout compris)
+    // 🎬 ÉTAGE 4: DIGITAL DARKROOM (Style Application)
+    // AI APPLIES the signature blend AFTER understanding all constraints
     // ─────────────────────────────────────────────────────────────────────────
-    ZONE_SYSTEM,              // 11. BLEND - Système de zones avec Subject Isolation
-    AVOID_SECTION             // 12. BLEND - ANTI-HALLUCINATION (negativePrompts)
-  ].filter(s => s.length > 0);
+    ZONE_SYSTEM,              // 4a. BLEND - V1/V2/V3/V4 signature technique
+    AVOID_SECTION             // 4b. BLEND - Negative prompts (what to avoid)
+  ].filter(s => s && s.length > 0);
 
   const fullPrompt = sections.join('\n\n');
 
@@ -5212,18 +5218,17 @@ function buildPuristBlend(
     subtitle: SIGNATURE_BLEND_TITLES[0].subtitle,
     philosophy: `V1 SCULPTOR: DODGE & BURN
 THERMAL: ${thermal.profile} ${thermal.kelvinEstimate}K. ${isFrostLock ? 'FROST_LOCK. LUMINANCE ONLY.' : `WARMTH: +${warmthValue}%.`}
-${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.' : ''}
-
+${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.\n' : ''}
 ZONES: I(0-20%)=DEEPEN+${shadowDeepen}% | III(40-60%)=LIFT+${evLift}EV | V(80-100%)=SPECULAR_LOCK(255,255,255).
 SCULPT: Cheekbones=Dodge | UnderEye=Burn | Nose=Dodge/Burn | Jawline=Burn.
-SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor}.
+SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor || 'Standard'}.
 
-DEPTH_MASKING: Warmth/Contrast=BACKGROUND_ONLY. Subject=NATURAL.
+DEPTH_MASKING: Apply warmth and contrast to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes) protected from global tint.
 CLOTHING_LOCK: Original garment hue/luminance LOCKED. No warm cast on clothes.`,
     technicalDirectives: `V1 TECHNICAL:
-MICRO_CONTRAST: +${microContrast}%. CLARITY: +${dzp.clarityMod}%. BLACK_POINT: ${dzp.blackPointMod > 0 ? `CRUSH+${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT${dzp.blackPointMod}%` : 'NEUTRAL'}.
+MICRO_CONTRAST: +${microContrast}%. CLARITY: +${dzp.clarityMod || 0}%. BLACK_POINT: ${dzp.blackPointMod > 0 ? `CRUSH+${dzp.blackPointMod}%` : dzp.blackPointMod < 0 ? `LIFT${dzp.blackPointMod}%` : 'NEUTRAL'}.
 MIDTONE_LIFT: +${evLift}EV. SHADOW_DEEPEN: +${shadowDeepen}%. HIGH_PASS: ${highPassRadius}px.
-HISTOGRAM: Max dynamic range. WHITE_POINT: Protected. TARGET: ${dzp.qualityGoal}.`,
+HISTOGRAM: Max dynamic range. WHITE_POINT: Protected. TARGET: ${dzp.qualityGoal || 'Professional quality'}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -5373,20 +5378,20 @@ function buildSculptorBlend(
     subtitle: SIGNATURE_BLEND_TITLES[1].subtitle,
     philosophy: `V2 COLORIST: SPLIT TONING
 THERMAL: ${thermal.profile} ${thermal.kelvinEstimate}K. ${antiAvatarActive ? 'ANTI_AVATAR: Teal-50%.' : ''}
-${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.' : ''}
-
+${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.\n' : ''}
 SHADOWS(0-40%): ${shadowColor} ${shadowTeal > 0 ? '+' + shadowTeal + '%' : 'DISABLED'}. BACKGROUND_ONLY.
-MIDTONES(40-60%): SKIN_LOCK. ${dzp.skinFinish === 'radiant' ? 'GLOW_ALLOWED.' : 'NEUTRAL.'}
+MIDTONES(40-60%): SKIN_LOCK. ${dzp.skinFinish === 'radiant' || dzp.skinFinish === 'glowy' ? 'GLOW_ALLOWED.' : 'NEUTRAL.'}
 HIGHLIGHTS(60-100%): ${highlightColor} ${highlightAmber > 0 ? '+' + highlightAmber + '%' : 'DISABLED'}. SPECULAR_LOCK(255,255,255).
 
-DEPTH_MASKING: Teal=BACKGROUND_ONLY. CLOTHING_LOCK: No tint on outfit. Black suits=TRUE_BLACK.
+DEPTH_MASKING: Apply teal/color grading to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes) protected from split toning.
+CLOTHING_LOCK: No tint on outfit. Black suits=TRUE_BLACK. Navy=NAVY.
 CONTRAST: S-curve +${contrastCurve}%. BLACK_CRUSH: +${blackCrush}%.`,
     technicalDirectives: `V2 TECHNICAL:
 WARMTH: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K. SAT: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%. VIBRANCE: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%.
 SPLIT_TONE: Shadow=Teal(180-200°) -${shadowTeal}. Highlight=Amber(30-45°) +${highlightAmber}.
-SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor}. MIDTONE_PROTECTION: ABSOLUTE.
-${intensity === 'intense' ? `RELIGHTING: ${dzp.lightingStyle}.` : ''}
-TARGET: ${dzp.qualityGoal}.`,
+SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor || 'Standard'}. MIDTONE_PROTECTION: ABSOLUTE.
+${intensity === 'intense' ? `RELIGHTING: ${dzp.lightingStyle || 'Cinematic'}.` : ''}
+TARGET: ${dzp.qualityGoal || 'Professional quality'}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -5550,7 +5555,7 @@ OPTICAL: Dehaze+${dehaze}%. MicroContrast+${microContrast}%. Sharpness+${sharpne
 CAPS: MicroContrast≤20%. Dehaze≤20%. Sharpness≤30%. Vibrance≤15%.
 LENS: 85mm f/5.6. ChromaticAberration=REMOVED. Distortion=CORRECTED.
 SKIN_ROLLOFF: Eyes/Lips=SHARP. Cheeks/Forehead/Body=ORGANIC(no crunchy). WB: ${dzp.warmthShift >= 200 ? 'WARM' : dzp.warmthShift <= -100 ? 'COOL' : 'NEUTRAL'}.
-TARGET: ${dzp.qualityGoal}.`,
+TARGET: ${dzp.qualityGoal || 'Optical excellence'}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
@@ -5668,16 +5673,16 @@ function buildCorrectorBlend(
 RULE: ZERO_CREATIVE. Technical correction ONLY. DEBLUR≠RELIGHTING.
 
 FREQ_SPLIT: HIGH(Texture)=${grainPreserve}%_LOCK | LOW(Tone)=SMOOTH_${lowFreqSmooth}%.
-SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor}.
-WB: ${targetWBKelvin}K (D65${dzp.warmthShift >= 0 ? '+' : ''}${Math.round(dzp.warmthShift * 0.3)}K). ${blackPointAdjustment.split(':')[1]?.trim() || 'NEUTRAL'}.
+SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor || 'Standard'}.
+WB: ${targetWBKelvin}K (D65${dzp.warmthShift >= 0 ? '+' : ''}${Math.round(dzp.warmthShift * 0.3)}K). BLACK_POINT: ${dzp.blackPointMod > 0 ? 'CRUSH +' + dzp.blackPointMod + '%' : dzp.blackPointMod < 0 ? 'LIFT ' + dzp.blackPointMod + '%' : 'NEUTRAL'}.
 
-CORRECTIONS: ${corrections.join(' | ')}.
+CORRECTIONS: ${corrections.length > 0 ? corrections.join(' | ') : 'Optimize dynamic range'}.
 RECOMBINE: LinearLight. Radius=4-8px. OUTPUT: Same_photo+better_sensor.`,
     technicalDirectives: `V4 TECHNICAL RESTORER:
 HIGH_FREQ: Pores+Grain+Hair=${grainPreserve}%_UNTOUCHED. LOW_FREQ: Tone_smooth=${lowFreqSmooth}%.
 DENOISE: Luminance-${denoiseLuminance}%. GRAIN: 100%_PRESERVED.
-DIAG: ${corrections.join(' | ')}.
-PURIST_LOCK: No_relighting. No_split_toning. No_creative. Goal=${dzp.qualityGoal}.`,
+DIAG: ${corrections.length > 0 ? corrections.join(' | ') : 'Optimize histogram'}.
+PURIST_LOCK: No_relighting. No_split_toning. No_creative. Goal=${dzp.qualityGoal || 'Technical excellence'}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
       ...DIGITAL_DARKROOM_NEGATIVES,
