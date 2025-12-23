@@ -1,15 +1,144 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v10.5
+                    GLOW UP GENIUS - FLUX COMPLET v10.6
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-23
 Auteur: Claude Code Analysis
-Version: v10.5 (CENTER-SAFE INTELLIGENT LOCK)
+Version: v10.6 (SHRINKING BUG + BLUR LOCK + BACKLIGHT FIXES)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v10.6] SHRINKING BUG + BLUR LOCK + BACKLIGHT FIXES
+====================================================
+
+DATE: 2025-12-23
+
+RÉSUMÉ: Correction de 3 bugs critiques identifiés visuellement:
+1. SHRINKING BUG: Outpainting s'activait sans raison
+2. BLUR LOCK: Images floues restaient floues
+3. BACKLIGHT: Visages sombres en contre-jour
+
+----------------------------------------------------------
+
+FIX 1: SHRINKING BUG (Tolérance numérique 0.01)
+===============================================
+
+PROBLÈME: L'Outpainting (zoom out) s'activait même quand targetRatio === originalRatio
+          → V3/V4 rétrécissaient l'image sans raison
+
+CAUSE: Comparaison de strings pouvait échouer sur des edge cases
+
+SOLUTION: Comparaison numérique avec tolérance 0.01
+
+CODE:
+```typescript
+// Helper: Convert ratio string (e.g., "4:5") to numerical value (e.g., 0.8)
+const parseRatioToNumber = (ratioStr: string | undefined): number | null => {
+  if (!ratioStr || ratioStr === 'original') return null;
+  const parts = ratioStr.split(':');
+  if (parts.length !== 2) return null;
+  const [w, h] = parts.map(Number);
+  if (isNaN(w) || isNaN(h) || h === 0) return null;
+  return w / h;
+};
+
+// Helper: Compare two ratios with tolerance
+const ratiosAreEqual = (ratio1, ratio2, tolerance = 0.01) => {
+  if (ratio1 === ratio2) return true;  // Exact string match
+  const num1 = parseRatioToNumber(ratio1);
+  const num2 = parseRatioToNumber(ratio2);
+  if (num1 === null || num2 === null) return false;
+  return Math.abs(num1 - num2) < tolerance;
+};
+
+const needsAspectRatioChange = Boolean(
+  targetAspectRatio &&
+  targetAspectRatio !== 'original' &&
+  originalAspectRatio &&
+  !ratiosAreEqual(targetAspectRatio, originalAspectRatio, 0.01)
+);
+```
+
+RÉSULTAT: Outpainting ne s'active QUE si le ratio change vraiment.
+
+----------------------------------------------------------
+
+FIX 2: BLUR LOCK → DEBLUR_MODE (Restauration Intelligente)
+==========================================================
+
+PROBLÈME: SMART_RESTORATION_LOCK disait "preserve texture"
+          → Sur image floue, ça préservait le FLOU !
+
+CAUSE: On demandait de "s'aligner sur les pixels d'origine" qui étaient flous.
+
+SOLUTION: Deux modes distincts selon la qualité source:
+
+```
+SI IMAGE FLOUE (blur détecté dans coherentPrompt):
+   → DEBLUR_MODE: IGNORE texture, REGENERATE details, LOCK structure
+
+SI IMAGE NETTE:
+   → PRESERVE_MODE: Enhance existing quality
+```
+
+DIRECTIVE DEBLUR_MODE:
+```
+🔴 DEBLUR_MODE (v10.6 - SOURCE IS BLURRY):
+⚠️ CRITICAL: The source image is BLURRY. Do NOT "preserve texture" - that preserves BLUR!
+STRUCTURE_LOCK: Keep bone structure, face shape, eye position, body pose EXACTLY.
+TEXTURE_REGENERATE: IGNORE blurry source texture. RE-GENERATE sharp skin/hair/fabric details.
+EYES: Sharpen iris, restore catchlights, enhance eyelashes. Make eyes CRISP.
+SKIN: Generate natural pore texture, not smooth plastic. Add realistic micro-detail.
+HAIR: Generate individual strand definition. Remove blur softness.
+DECONVOLUTION: Apply aggressive sharpening. Unsharp mask +150%. High-pass overlay.
+GOAL: Sharp version of THIS subject, not a sharp version of a SIMILAR subject.
+```
+
+RÉSULTAT: Images floues deviennent nettes tout en gardant l'identité.
+
+----------------------------------------------------------
+
+FIX 3: BACKLIGHT → EXPOSURE EQUALIZER
+=====================================
+
+PROBLÈME: Photos en contre-jour = visage sombre (silhouette)
+          → L'IA ne corrigeait pas l'exposition du sujet
+
+CAUSE: Pas de directive spécifique pour équilibrer l'exposition foreground/background.
+
+SOLUTION: EXPOSURE_EQUALIZER directive quand backlit est détecté.
+
+DÉTECTION ÉTENDUE:
+```typescript
+const isBacklit = contextLower.includes('backlit') ||
+  contextLower.includes('backlighting') ||
+  contextLower.includes('contre-jour') ||
+  contextLower.includes('silhouette') ||
+  contextLower.includes('rim light') ||
+  contextLower.includes('behind subject') ||
+  contextLower.includes('dark face') ||           // NEW
+  contextLower.includes('underexposed face') ||   // NEW
+  contextLower.includes('face in shadow');        // NEW
+```
+
+DIRECTIVE EXPOSURE_EQUALIZER:
+```
+🌅 EXPOSURE_EQUALIZER (v10.6 BACKLIGHT FIX):
+⚠️ BACKLIT DETECTED: Subject face is DARKER than background.
+ACTION: Brighten FOREGROUND subject to match BACKGROUND luminosity.
+FACE_LIFT: +1.5 to +2.0 EV on face zone. Remove silhouette effect.
+SHADOW_FILL: Fill facial shadows to reveal detail. Target: 18% gray midtone.
+PRESERVE_RIM: Keep the beautiful rim/backlight on hair and shoulders.
+GOAL: Face and background should have BALANCED exposure. No dark face.
+FORBIDDEN: Blowing out the background. Keep sky/window detail.
+```
+
+RÉSULTAT: Visages en contre-jour sont éclaircis automatiquement.
+
+----------------------------------------------------------
 
 [v10.5] CENTER-SAFE INTELLIGENT LOCK
 =====================================

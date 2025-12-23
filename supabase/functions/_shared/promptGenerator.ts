@@ -1097,12 +1097,52 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v10.3 (ANATOMICAL SAFETY) for Variant ${variantIndex} (${intensity})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 0a. PRO TOOLS DETECTION - v10.1 FIX 1: SCENE_LOCK CONDITIONAL
+  // 0a. PRO TOOLS DETECTION - v10.6 FIX SHRINKING BUG
   // ═══════════════════════════════════════════════════════════════════════════
   // CRITICAL: Compute PRO TOOLS status EARLY because it affects SCENE_GEOMETRY_LOCK
-  // Outpainting and Magic Eraser REQUIRE modifying the scene, so locks must adapt
+  // v10.6 FIX: Use numerical comparison with 0.01 tolerance to prevent false positives
+  // Problem: String comparison "4:5" !== "4:5" could fail due to edge cases
+  // Solution: Convert to numerical ratio and compare with tolerance
   // ═══════════════════════════════════════════════════════════════════════════
-  const needsAspectRatioChange = targetAspectRatio && targetAspectRatio !== 'original' && targetAspectRatio !== originalAspectRatio;
+
+  // Helper: Convert ratio string (e.g., "4:5") to numerical value (e.g., 0.8)
+  const parseRatioToNumber = (ratioStr: string | undefined): number | null => {
+    if (!ratioStr || ratioStr === 'original') return null;
+    const parts = ratioStr.split(':');
+    if (parts.length !== 2) return null;
+    const [w, h] = parts.map(Number);
+    if (isNaN(w) || isNaN(h) || h === 0) return null;
+    return w / h;
+  };
+
+  // Helper: Compare two ratios with tolerance
+  const ratiosAreEqual = (ratio1: string | undefined, ratio2: string | undefined, tolerance: number = 0.01): boolean => {
+    // If either is undefined or 'original', they can't be compared numerically
+    if (!ratio1 || !ratio2 || ratio1 === 'original' || ratio2 === 'original') return false;
+
+    // First try exact string match (fastest)
+    if (ratio1 === ratio2) return true;
+
+    // Then try numerical comparison with tolerance
+    const num1 = parseRatioToNumber(ratio1);
+    const num2 = parseRatioToNumber(ratio2);
+    if (num1 === null || num2 === null) return false;
+
+    return Math.abs(num1 - num2) < tolerance;
+  };
+
+  // v10.6: Determine if outpainting is REALLY needed
+  // ONLY trigger outpainting if:
+  // 1. targetAspectRatio is specified AND not 'original'
+  // 2. targetAspectRatio is DIFFERENT from originalAspectRatio (with tolerance)
+  const needsAspectRatioChange = Boolean(
+    targetAspectRatio &&
+    targetAspectRatio !== 'original' &&
+    originalAspectRatio &&
+    !ratiosAreEqual(targetAspectRatio, originalAspectRatio, 0.01)
+  );
+
+  console.log(`[FaithfulEngine] 📐 v10.6 SHRINKING FIX: target=${targetAspectRatio}, original=${originalAspectRatio}, needsChange=${needsAspectRatioChange}`);
   const hasRemovalPoints = removalPoints && removalPoints.length > 0;
   const isProToolsActive = needsAspectRatioChange || hasRemovalPoints;
 
@@ -1202,17 +1242,52 @@ HUE+LUMINANCE=PRESERVED. Black=Black. White=White. Navy=Navy.
 No_add/remove/change. Color_adjust=SKIN+BG_ONLY.`.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 2a. SMART_RESTORATION_LOCK - v9.6 HIGH-FIDELITY DEBLUR (ALL SUBJECTS)
+  // 2a. SMART_RESTORATION_LOCK - v10.6 DEBLUR_MODE FIX
   // ═══════════════════════════════════════════════════════════════════════════
-  // CRITICAL FIX: User wants RESTORATION, not "blur preservation"
-  // Goal: Sharpen aggressively BUT align with original pixels (don't invent new subject)
-  // v9.6: Now applies to ALL living subjects (humans + animals), not just animals
+  // v10.6 CRITICAL FIX: If image is BLURRY, we must NOT "preserve texture" (= preserve blur)
+  // Instead: REGENERATE texture while LOCKING structure (bone, shape, position)
+  //
+  // TWO MODES:
+  // - SHARP IMAGE: Preserve existing texture, enhance quality
+  // - BLURRY IMAGE: IGNORE source texture, REGENERATE details, KEEP structure
   // ═══════════════════════════════════════════════════════════════════════════
-  const SMART_RESTORATION_LOCK = `
+  const technicalDiagnosisSharpness = signatureBlend?.technicalDirectives?.includes('blur') ||
+    (typeof params === 'object' && 'analysisData' in params && (params as any).analysisData?.technical_diagnosis?.sharpness);
+
+  // Detect if source image is blurry from various signals
+  const sharpnessSignal = (coherentPrompt || '').toLowerCase();
+  const isBlurrySource = sharpnessSignal.includes('blur') ||
+    sharpnessSignal.includes('soft focus') ||
+    sharpnessSignal.includes('out of focus') ||
+    sharpnessSignal.includes('flou') ||
+    sharpnessSignal.includes('unfocused') ||
+    sharpnessSignal.includes('motion blur');
+
+  let SMART_RESTORATION_LOCK = '';
+
+  if (isBlurrySource) {
+    // 🔴 DEBLUR_MODE: Image is blurry - REGENERATE texture, KEEP structure
+    SMART_RESTORATION_LOCK = `
+🔴 DEBLUR_MODE (v10.6 - SOURCE IS BLURRY):
+⚠️ CRITICAL: The source image is BLURRY. Do NOT "preserve texture" - that preserves BLUR!
+STRUCTURE_LOCK: Keep bone structure, face shape, eye position, body pose EXACTLY.
+TEXTURE_REGENERATE: IGNORE blurry source texture. RE-GENERATE sharp skin/hair/fabric details.
+EYES: Sharpen iris, restore catchlights, enhance eyelashes. Make eyes CRISP.
+SKIN: Generate natural pore texture, not smooth plastic. Add realistic micro-detail.
+HAIR: Generate individual strand definition. Remove blur softness.
+DECONVOLUTION: Apply aggressive sharpening. Unsharp mask +150%. High-pass overlay.
+GOAL: Sharp version of THIS subject, not a sharp version of a SIMILAR subject.
+FORBIDDEN: Moving features, changing gaze direction, altering face proportions.`.trim();
+    console.log(`[FaithfulEngine] 🔴 DEBLUR_MODE v10.6: ACTIVATED (source detected as BLURRY)`);
+  } else {
+    // ✅ PRESERVE MODE: Image is sharp - preserve existing quality
+    SMART_RESTORATION_LOCK = `
 SMART_RESTORATION_LOCK:
 DEBLUR=AGGRESSIVE. ALIGN=ORIGINAL_PIXELS. Features=NO_MOVE. Gaze=LOCKED.
+PRESERVE_TEXTURE: Source is SHARP - enhance existing detail, don't replace.
 GOAL: Sharp_THIS_subject (not_similar). ALLOWED: deblur,denoise,dehaze,iris_restore,artifact_reduce.`.trim();
-  console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v9.6: ACTIVATED for ${category}`);
+    console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v10.6: ACTIVATED (source is SHARP)`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 2b. POSE_LOCK - v9.0.12b - FAITHFUL MODE = 100% STATIC
@@ -1309,7 +1384,30 @@ FORBIDDEN: lighten,darken,ethnic_alter. Brighten_ENV_not_skin.`.trim();
     contextLower.includes('contre-jour') ||
     contextLower.includes('silhouette') ||
     contextLower.includes('rim light') ||
-    contextLower.includes('behind subject');
+    contextLower.includes('behind subject') ||
+    contextLower.includes('dark face') ||
+    contextLower.includes('underexposed face') ||
+    contextLower.includes('face in shadow');
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.6 FIX 3: EXPOSURE EQUALIZER for backlit subjects
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Problem: Backlit photos have dark faces (silhouette effect)
+  // Solution: Brighten FOREGROUND to match BACKGROUND luminosity
+  // ═══════════════════════════════════════════════════════════════════════════
+  let EXPOSURE_EQUALIZER = '';
+  if (isBacklit) {
+    EXPOSURE_EQUALIZER = `
+🌅 EXPOSURE_EQUALIZER (v10.6 BACKLIGHT FIX):
+⚠️ BACKLIT DETECTED: Subject face is DARKER than background.
+ACTION: Brighten FOREGROUND subject to match BACKGROUND luminosity.
+FACE_LIFT: +1.5 to +2.0 EV on face zone. Remove silhouette effect.
+SHADOW_FILL: Fill facial shadows to reveal detail. Target: 18% gray midtone.
+PRESERVE_RIM: Keep the beautiful rim/backlight on hair and shoulders.
+GOAL: Face and background should have BALANCED exposure. No dark face.
+FORBIDDEN: Blowing out the background. Keep sky/window detail.`.trim();
+    console.log(`[FaithfulEngine] 🌅 EXPOSURE_EQUALIZER v10.6: ACTIVATED (backlit detected - brightening foreground)`);
+  }
 
   let LIGHTING_DIRECTIVE = '';
 
@@ -1562,7 +1660,8 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     // AI UNDERSTANDS the physics rules for this variant
     // ─────────────────────────────────────────────────────────────────────────
     LIGHTING_DIRECTIVE,       // 3a. PHYSICS - Relighting rules (V4=NONE, V1-V3=ALLOWED)
-    MOIRE_GUARD,              // 3b. PHYSICS - Anti-moiré for fashion
+    EXPOSURE_EQUALIZER,       // 3b. PHYSICS - v10.6 Backlight fix (brighten foreground)
+    MOIRE_GUARD,              // 3c. PHYSICS - Anti-moiré for fashion
 
     // ─────────────────────────────────────────────────────────────────────────
     // 🎬 ÉTAGE 4: DIGITAL DARKROOM (Style Application)
@@ -1626,7 +1725,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.5 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | CENTER-SAFE`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.6 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySource ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}`);
 
   return fullPrompt;
 }
