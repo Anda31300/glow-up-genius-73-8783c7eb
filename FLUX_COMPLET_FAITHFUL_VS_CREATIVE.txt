@@ -1,15 +1,243 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v10.3
+                    GLOW UP GENIUS - FLUX COMPLET v10.5
                      FAITHFUL vs CREATIVE - ANALYSE COMPLETE
 ================================================================================
 
 Document genere le: 2025-12-23
 Auteur: Claude Code Analysis
-Version: v10.3 (ANATOMICAL SAFETY + FINAL SAFETY CHECK)
+Version: v10.5 (CENTER-SAFE INTELLIGENT LOCK)
 
 ================================================================================
                           CHANGELOG
 ================================================================================
+
+[v10.5] CENTER-SAFE INTELLIGENT LOCK
+=====================================
+
+DATE: 2025-12-23
+
+RÉSUMÉ: Système de verrouillage intelligent à 3 niveaux pour protéger le sujet
+tout en permettant l'Outpainting et le Magic Eraser.
+
+----------------------------------------------------------
+
+ARCHITECTURE TRIPARTITE DU SCENE_LOCK v10.5
+============================================
+
+┌─────────────────────────────────────────────────────────────────┐
+│                    SCENE_LOCK v10.5                              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  CAS 1: STANDARD MODE (Pas de Pro Tools)                        │
+│  ├── SCENE_GEOMETRY_LOCK (ABSOLUTE)                             │
+│  ├── BG_PIXELS = FROZEN                                         │
+│  ├── ⛔ Additions, removals, composition changes                │
+│  └── ✅ Color, sharpness, lighting adjustments ONLY             │
+│                                                                  │
+│  CAS 2: OUTPAINTING (Ratio modifié)                             │
+│  ├── SUBJECT_ISOLATION_LOCK (ABSOLUTE)                          │
+│  ├── 🚨 THE PERSON IS SACRED - Not a single pixel altered       │
+│  ├── ⛔ Morphing, resizing, repositioning, color change         │
+│  ├── ✅ Background extension at BORDERS ONLY                    │
+│  └── ⚠️ SAFETY BELT: BIOMETRIC + CLOTHING + POSE = ENFORCED    │
+│                                                                  │
+│  CAS 3: MAGIC ERASER (Points de suppression)                    │
+│  ├── SUBJECT_PROTECTION_LOCK (SURGICAL)                         │
+│  ├── 🚨 THE SUBJECT IS PROTECTED                                │
+│  ├── ⛔ Any change to main subject                              │
+│  ├── ✅ Remove ONLY marked targets                              │
+│  └── ⚠️ SAFETY BELT: BIOMETRIC + CLOTHING + POSE = ENFORCED    │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+
+----------------------------------------------------------
+
+SUBJECT_ISOLATION_LOCK (OUTPAINTING)
+=====================================
+
+DIRECTIVE COMPLÈTE:
+```
+🔐 SUBJECT_ISOLATION_LOCK (ABSOLUTE):
+The central SUBJECT, FACE, and CLOTHING are STRICTLY FROZEN. DO NOT MODIFY THE PERSON.
+⛔ FORBIDDEN ON SUBJECT: Any morphing, resizing, repositioning, color change, style change.
+⛔ THE PERSON IS SACRED: Not a single pixel of the subject may be altered.
+
+🖼️ SCENE EXTENSION: BORDERS ONLY.
+Generate seamless background extension to fill the new aspect ratio.
+EXTEND: Architectural lines, natural elements, sky, floor, walls.
+MATCH: Lighting direction, color temperature, texture quality.
+BLEND: Zero visible seams at original frame boundary.
+
+⚠️ SAFETY BELT ACTIVE: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK remain ENFORCED.
+```
+
+----------------------------------------------------------
+
+FINAL REMINDER (OUTPAINTING)
+============================
+
+```
+🔐 FINAL REMINDER (v10.5 SUBJECT_ISOLATION - OUTPAINTING):
+🚨 THE PERSON IS SACRED. DO NOT MODIFY THE SUBJECT. NOT A SINGLE PIXEL.
+✅ ALLOWED: Extend background at frame BORDERS to fill new aspect ratio
+⛔ FORBIDDEN: Any change to subject (face, body, clothing, pose, position, size)
+⚠️ SAFETY BELT: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK = ALWAYS ACTIVE
+🎯 RULE: Generate NEW background pixels OUTSIDE the subject. The subject is UNTOUCHABLE.
+```
+
+----------------------------------------------------------
+
+SÉCURITÉ MULTICOUCHE (CEINTURE DE SÉCURITÉ)
+===========================================
+
+Même en mode Outpainting ou Magic Eraser, ces locks restent TOUJOURS actifs:
+
+1. BIOMETRIC_LOCK
+   - BONE=LOCKED(cheekbones, jawline, eye_spacing)
+   - IRIS=NO_CHANGE
+   - ⛔ FORBIDDEN: golden_ratio, symmetry_fix, nose_refine, jaw_slim
+
+2. CLOTHING_LOCK
+   - GARMENT_HUE=LOCKED
+   - GARMENT_LUMINANCE=LOCKED
+   - ⛔ FORBIDDEN: Color change, pattern change
+
+3. POSE_LOCK
+   - BODY_POSITION=STATIC
+   - LIMB_ANGLES=LOCKED
+   - ⛔ FORBIDDEN: Pose change, repositioning
+
+----------------------------------------------------------
+
+[v10.4] CORRECTIFS CIBLÉS PAR VARIANTE
+=======================================
+
+DATE: 2025-12-23
+
+RÉSUMÉ: 6 correctifs ciblés basés sur l'analyse visuelle des résultats v10.3.
+
+----------------------------------------------------------
+
+FIX 1: OUTPAINTING - CAMERA ZOOM OUT DIRECTIVE
+===============================================
+
+PROBLÈME: L'IA zoomait vers l'intérieur au lieu d'étendre le cadre
+          → Le sujet devenait plus grand au lieu de plus petit
+
+SOLUTION: Directive CAMERA_ZOOM_OUT explicite
+
+AVANT:
+  ASPECT_RATIO_DIRECTIVE = "Extend frame to 4:5..."
+
+APRÈS:
+  🎥 CAMERA_ZOOM_OUT (OUTPAINTING):
+  ZOOM: 0.5x PULL BACK. WIDE_ANGLE_LENS: 16mm equivalent.
+  ACTION: Create NEGATIVE SPACE around subject. SHRINK subject to fit new frame. DO NOT CROP.
+  TARGET_RATIO: ${targetAspectRatio}. EXTEND_BORDERS: Generate new background content seamlessly.
+  ⚠️ CRITICAL: The subject MUST appear SMALLER in frame, NOT larger. This is DEZOOM, not zoom.
+
+----------------------------------------------------------
+
+FIX 2: V1 SCULPTOR - BG TINT 5% MAX + FACE CONTRAST PROTECTION
+===============================================================
+
+PROBLÈME: L'Ambient Bounce contaminait le visage (20% trop fort)
+          → Teintes parasites sur la peau
+
+SOLUTION:
+  1. Cap BG tint à 5% maximum
+  2. FACE_CONTRAST_PROTECTION directive
+
+NOUVEAUX DIRECTIVES:
+  LIGHTING_STUDIO:
+  Ambient_bounce=5%_MAX(BG_only).
+  🛡️ FACE_SHADOW_LOCK: No ambient bounce on facial shadows. Keep contrast deep.
+
+  DEPTH_MASKING:
+  🛡️ FACE_CONTRAST_PROTECTION: Shadows on face MUST remain deep/neutral.
+     Only clothing/background absorbs environment color. Face contrast = SACRED.
+
+----------------------------------------------------------
+
+FIX 3: V2 COLORIST - SUPPRESSION VOCABULAIRE HOLLYWOOD/CINEMA
+==============================================================
+
+PROBLÈME: Termes "Hollywood", "Cinema", "Dramatic" induisaient un traitement
+          over-processed de type film blockbuster
+
+SOLUTION: Remplacement par vocabulaire professionnel neutre
+
+REMPLACEMENTS:
+  - "Hollywood Color Science" → "Color Science"
+  - "Cinematic Split Toning" → "Professional Split Toning"
+  - "WARM CINEMA" → "WARM GRADING"
+  - "CLASSIC CINEMA" → "CLASSIC GRADING"
+  - "Cinematic" (fallback) → "Professional"
+  - "cinematic feel" → "professional color grade feel"
+
+----------------------------------------------------------
+
+FIX 4: V3 OPTICIAN - HARD SHARPEN MODE (BLUR RECOVERY)
+=======================================================
+
+PROBLÈME: Sharpness 25% CAP insuffisant pour images très floues
+          → Les photos floues d'origine restaient floues
+
+SOLUTION: Mode HARD_SHARPEN activé si blur détecté
+
+CONDITIONS D'ACTIVATION:
+  - blurQuantum.sharpnessMultiplier >= 1.3 OU deblurBoost >= 0.12
+  - ET pas de bruit excessif (isoSafetyActive = false)
+
+DIRECTIVE HARD_SHARPEN:
+  🔪 HARD_SHARPEN_MODE ACTIVE: Source image HEAVILY BLURRED.
+  DECONVOLUTION: Apply unsharp mask at 150% radius. HIGH_PASS: 3.0px overlay at 50% opacity.
+  EDGE_ENHANCE: Aggressive edge detection. STRUCTURE: +30%. CLARITY: +40%.
+  ⚠️ IMPORTANT: Apply HARD sharpening to ENTIRE image. Restore lost detail aggressively.
+
+----------------------------------------------------------
+
+FIX 5: MAGIC ERASER - FALLBACK AVEC COORDONNÉES EXPLICITES
+===========================================================
+
+PROBLÈME: Gemini ne décrit pas toujours ce qu'il faut supprimer
+          → L'IA de génération ne sait pas quoi effacer
+
+SOLUTION: Fallback texte + coordonnées explicites
+
+NOUVEAU FORMAT:
+  📍 TARGET COORDINATES (Normalized from top-left corner):
+  Point 1: (30%, 50%) from top-left. Point 2: (80%, 20%) from top-left.
+
+  🔍 FALLBACK INSTRUCTION (If Gemini description missing):
+  Look at each coordinate above. Whatever object/person/element exists
+  at that location MUST be DELETED. The user marked these points for
+  a reason - REMOVE what's there, no questions asked.
+
+----------------------------------------------------------
+
+FIX 6: SCENE_LOCK_REMINDER - RENFORCEMENT FINAL
+================================================
+
+PROBLÈME: L'IA ignore parfois les locks au milieu des longs prompts
+          → Modifications non autorisées malgré les locks
+
+SOLUTION: Rappel final à la fin de chaque prompt
+
+STANDARD MODE:
+  🔐 FINAL REMINDER (v10.4 SCENE_LOCK_STANDARD):
+  ⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition
+  ⛔ FORBIDDEN: Face morphing, pose change, clothing color change
+  ✅ ALLOWED: Color correction, sharpening, lighting enhancement, noise reduction
+  🎯 RULE: This is RETOUCHING, not TRANSFORMATION. Enhance what EXISTS. Create NOTHING new.
+
+PRO TOOLS MODE:
+  🔐 FINAL REMINDER (v10.4 SCENE_LOCK_PRO):
+  ✅ ALLOWED: Outpainting (extend frame), Magic Eraser (remove targets)
+  ⛔ FORBIDDEN: Face morphing, pose change, clothing color, new elements, style change
+  🎯 RULE: Enhance QUALITY only. The SCENE is LOCKED except for authorized PRO TOOLS operations.
+
+----------------------------------------------------------
 
 [v10.3] ANATOMICAL SAFETY + FINAL SAFETY CHECK
 ===============================================

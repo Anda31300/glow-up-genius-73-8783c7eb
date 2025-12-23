@@ -1107,27 +1107,58 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const isProToolsActive = needsAspectRatioChange || hasRemovalPoints;
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 0b. SCENE_GEOMETRY_LOCK - v10.1 CONDITIONAL (Pro Tools Exception)
+  // 0b. SCENE_GEOMETRY_LOCK - v10.5 CENTER-SAFE INTELLIGENT
   // ═══════════════════════════════════════════════════════════════════════════
-  // v10.1 FIX 1: If Outpainting or Magic Eraser active, use permissive CENTER_SAFE mode
-  // Standard mode: BG_PIXELS=FROZEN (no changes)
-  // Pro Tools mode: CENTER_SAFE (protect subject, allow BG extension/removal)
+  // v10.5 EVOLUTION: SUBJECT_ISOLATION_LOCK for Outpainting security
+  // CAS 1: Standard mode → BG_PIXELS=FROZEN (no changes at all)
+  // CAS 2: Outpainting → SUBJECT_ISOLATION_LOCK (protect subject, extend borders ONLY)
+  // CAS 3: Magic Eraser only → Surgical removal with subject protection
+  // CRITICAL: BIOMETRIC, CLOTHING, POSE locks are ALWAYS active as safety belt
   // ═══════════════════════════════════════════════════════════════════════════
   let SCENE_GEOMETRY_LOCK = '';
 
-  if (isProToolsActive) {
-    // PRO TOOLS MODE: Allow scene modification for outpainting/eraser
+  if (needsAspectRatioChange) {
+    // CAS 2: OUTPAINTING ACTIVE - SUBJECT_ISOLATION_LOCK (most protective)
     SCENE_GEOMETRY_LOCK = `
-SCENE_LOCK_PRO:
-CENTER_SAFE=SUBJECT_PROTECTED. BG_MODIFY=ALLOWED(outpaint|inpaint). LIGHT=MATCH_EXISTING.
-PRO_TOOLS_ACTIVE: ${needsAspectRatioChange ? 'OUTPAINTING' : ''}${needsAspectRatioChange && hasRemovalPoints ? '+' : ''}${hasRemovalPoints ? 'MAGIC_ERASER' : ''}.`.trim();
-    console.log(`[FaithfulEngine] 🔓 SCENE_LOCK_PRO v10.1: CENTER_SAFE mode (${needsAspectRatioChange ? 'Outpainting' : ''}${needsAspectRatioChange && hasRemovalPoints ? '+' : ''}${hasRemovalPoints ? 'Eraser' : ''})`);
+🔐 SUBJECT_ISOLATION_LOCK (ABSOLUTE):
+The central SUBJECT, FACE, and CLOTHING are STRICTLY FROZEN. DO NOT MODIFY THE PERSON.
+⛔ FORBIDDEN ON SUBJECT: Any morphing, resizing, repositioning, color change, style change.
+⛔ THE PERSON IS SACRED: Not a single pixel of the subject may be altered.
+
+🖼️ SCENE EXTENSION: BORDERS ONLY.
+Generate seamless background extension to fill the new aspect ratio.
+EXTEND: Architectural lines, natural elements, sky, floor, walls - whatever surrounds the subject.
+MATCH: Lighting direction, color temperature, texture quality of existing background.
+BLEND: Zero visible seams at original frame boundary.
+
+⚠️ SAFETY BELT ACTIVE: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK remain ENFORCED.
+PRO_TOOLS: OUTPAINTING${hasRemovalPoints ? '+MAGIC_ERASER' : ''}.`.trim();
+    console.log(`[FaithfulEngine] 🔐 SUBJECT_ISOLATION_LOCK v10.5: OUTPAINTING mode - Subject SACRED, Borders EXTEND`);
+
+  } else if (hasRemovalPoints) {
+    // CAS 3: MAGIC ERASER ONLY - Surgical removal with protection
+    SCENE_GEOMETRY_LOCK = `
+🔐 SUBJECT_PROTECTION_LOCK (SURGICAL):
+The SUBJECT (person/animal/main object) is STRICTLY PROTECTED. DO NOT MODIFY THE SUBJECT.
+⛔ FORBIDDEN: Any change to the main subject - face, body, clothing, pose.
+
+🎯 SURGICAL ZONE: Removal targets ONLY.
+Remove ONLY the marked targets. Fill with seamless background continuation.
+PRESERVE: Everything outside target zones remains PIXEL-PERFECT unchanged.
+
+⚠️ SAFETY BELT ACTIVE: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK remain ENFORCED.
+PRO_TOOLS: MAGIC_ERASER.`.trim();
+    console.log(`[FaithfulEngine] 🔐 SUBJECT_PROTECTION_LOCK v10.5: MAGIC_ERASER mode - Surgical removal only`);
+
   } else {
-    // STANDARD MODE: Full background lock
+    // CAS 1: STANDARD MODE - Full scene lock (no Pro Tools)
     SCENE_GEOMETRY_LOCK = `
-SCENE_GEOMETRY_LOCK:
-BG_PIXELS=FROZEN. Location=LOCKED. No hallucination. QUALITY_ONLY.`.trim();
-    console.log(`[FaithfulEngine] 🔒 SCENE_GEOMETRY_LOCK v10.1: ACTIVATED (Standard mode)`);
+🔒 SCENE_GEOMETRY_LOCK (ABSOLUTE):
+FREEZE all background pixels. Location is IMMUTABLE.
+BG_PIXELS=FROZEN. No additions. No removals. No hallucination.
+QUALITY_ENHANCEMENT_ONLY: Color, sharpness, lighting adjustments permitted.
+⛔ FORBIDDEN: New objects, removed objects, changed composition.`.trim();
+    console.log(`[FaithfulEngine] 🔒 SCENE_GEOMETRY_LOCK v10.5: STANDARD mode - Full lock active`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1292,17 +1323,20 @@ ALLOWED: exposure_histogram,denoise,sharpness,WB.`.trim();
   } else if (isHighIntensity) {
     // V1-V3 + Intense/Balanced: Semantic Relighting authorized
     // v10.2 FIX: Light_wrap = 10% if backlit (not disabled, just reduced to prevent halo burn)
+    // v10.4 FIX: Ambient_bounce capped at 5% to prevent face contamination
     if (isBacklit) {
       LIGHTING_DIRECTIVE = `
 LIGHTING_STUDIO:
-SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce.
-⚠️ BACKLIT_DETECTED: Light_wrap=10% LOW (preserve rim/silhouette, prevent edge burn).`.trim();
-      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled, Light_wrap=10% LOW (backlit detected)`);
+SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce=5%_MAX(BG_only).
+⚠️ BACKLIT_DETECTED: Light_wrap=10% LOW (preserve rim/silhouette, prevent edge burn).
+🛡️ FACE_SHADOW_LOCK: No ambient bounce on facial shadows. Keep contrast deep.`.trim();
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled, Light_wrap=10% LOW (backlit), Ambient_bounce=5%MAX`);
     } else {
       LIGHTING_DIRECTIVE = `
 LIGHTING_STUDIO:
-SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce. Light_wrap=BG→edges.`.trim();
-      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled (${intensity})`);
+SEMANTIC_RELIGHT=AUTHORIZED. Amplify_key_light. Ambient_bounce=5%_MAX(BG_only). Light_wrap=BG→edges.
+🛡️ FACE_SHADOW_LOCK: No ambient bounce on facial shadows. Keep contrast deep.`.trim();
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled (${intensity}), Ambient_bounce=5%MAX`);
     }
   } else {
     // V1-V3 + Subtle: Enhancement only
@@ -1416,16 +1450,22 @@ ${safeRecipeContext}`.trim() : '';
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 6e. ASPECT RATIO EXTENSION v9.6 - Outpainting Directive
+  // 6e. ASPECT RATIO EXTENSION v10.4 - Outpainting Directive with ZOOM OUT
   // ═══════════════════════════════════════════════════════════════════════════
   // v10.1: needsAspectRatioChange already computed at top (0a. PRO TOOLS DETECTION)
+  // v10.4 FIX: Add explicit CAMERA ZOOM OUT to prevent zoom-in instead of extend
   let ASPECT_RATIO_DIRECTIVE = '';
 
   if (needsAspectRatioChange) {
+    // v10.4 FIX: CAMERA ZOOM OUT prevents AI from zooming IN instead of extending OUT
     ASPECT_RATIO_DIRECTIVE = `
-OUTPAINTING:
-TARGET=${targetAspectRatio}. Subject=NO_SHRINK. Extend_BG=seamless. Light=MATCH_EXISTING.`.trim();
-    console.log(`[FaithfulEngine] 🔲 ASPECT RATIO EXTENSION v9.6: ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
+🎥 CAMERA_ZOOM_OUT (OUTPAINTING):
+ZOOM: 0.5x PULL BACK. WIDE_ANGLE_LENS: 16mm equivalent.
+ACTION: Create NEGATIVE SPACE around subject. SHRINK subject to fit new frame. DO NOT CROP.
+TARGET_RATIO: ${targetAspectRatio}. EXTEND_BORDERS: Generate new background content seamlessly.
+LIGHT_CONTINUITY: Match existing lighting direction and color temperature on new pixels.
+⚠️ CRITICAL: The subject MUST appear SMALLER in frame, NOT larger. This is DEZOOM, not zoom.`.trim();
+    console.log(`[FaithfulEngine] 🎥 OUTPAINTING v10.4: ZOOM OUT 0.5x | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1439,14 +1479,29 @@ TARGET=${targetAspectRatio}. Subject=NO_SHRINK. Extend_BG=seamless. Light=MATCH_
     // v10.1 FIX 3: Use stable terminology that AI models understand consistently
     // "DELETE_TARGET" is clearer than "DELETE" (which can be misinterpreted)
     // "SEAMLESS_FILL" is more descriptive than "INPAINT" (less ambiguous)
+    // v10.4 FIX 5: Add fallback text + explicit coordinates when Gemini description is empty
+    const removalCoordinates = removalPoints!.map((p, i) =>
+      `Point ${i + 1}: (${(p.x * 100).toFixed(0)}%, ${(p.y * 100).toFixed(0)}%) from top-left`
+    ).join('. ');
+
     MAGIC_ERASER_DIRECTIVE = `
 🔴 SURGICAL_REMOVAL (MAGIC ERASER):
 TARGETS=${removalPoints.length}. ACTION=DELETE_TARGET+SEAMLESS_FILL. PRIORITY=HIGHEST.
+
+📍 TARGET COORDINATES (Normalized from top-left corner):
+${removalCoordinates}
+
+🔍 FALLBACK INSTRUCTION (If Gemini description missing):
+Look at each coordinate above. Whatever object/person/element exists at that location MUST be DELETED.
+If coordinate is at (30%, 50%) and there's a person there → DELETE that person.
+If coordinate is at (80%, 20%) and there's a sign there → DELETE that sign.
+The user marked these points for a reason - REMOVE what's there, no questions asked.
+
 REMOVAL_ZONE: Fill with background continuation (NOT blur, NOT clone stamp artifacts).
 SEAMLESS_FILL: Match surrounding texture, lighting angle, perspective lines.
 PRESERVE: Everything OUTSIDE target zones remains PIXEL-PERFECT unchanged.
 EDGE_BLEND: Zero visible seams. Transition must be imperceptible.`.trim();
-    console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v10.1: ${removalPoints.length} removal point(s) - DELETE_TARGET+SEAMLESS_FILL`);
+    console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v10.4: ${removalPoints.length} removal point(s) with FALLBACK - Coords: ${removalCoordinates}`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1517,6 +1572,46 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     AVOID_SECTION             // 4b. BLEND - Negative prompts (what to avoid)
   ].filter(s => s && s.length > 0);
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.5 CENTER-SAFE REMINDER - Final reinforcement at prompt end
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Problem: AI sometimes ignores locks in the middle of long prompts
+  // Fix: Add a final reminder that summarizes all CRITICAL locks
+  // v10.5: Distinct reminders for OUTPAINTING vs ERASER vs STANDARD
+  // ═══════════════════════════════════════════════════════════════════════════
+  let SCENE_LOCK_REMINDER = '';
+
+  if (needsAspectRatioChange) {
+    // OUTPAINTING MODE - Emphasize subject is SACRED
+    SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v10.5 SUBJECT_ISOLATION - OUTPAINTING):
+🚨 THE PERSON IS SACRED. DO NOT MODIFY THE SUBJECT. NOT A SINGLE PIXEL.
+✅ ALLOWED: Extend background at frame BORDERS to fill new aspect ratio
+⛔ FORBIDDEN: Any change to subject (face, body, clothing, pose, position, size)
+⚠️ SAFETY BELT: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK = ALWAYS ACTIVE
+🎯 RULE: Generate NEW background pixels OUTSIDE the subject. The subject is UNTOUCHABLE.`;
+  } else if (hasRemovalPoints) {
+    // MAGIC ERASER MODE - Surgical removal only
+    SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v10.5 SUBJECT_PROTECTION - MAGIC ERASER):
+🚨 THE SUBJECT IS PROTECTED. Remove ONLY the marked targets.
+✅ ALLOWED: Delete marked objects, fill with seamless background
+⛔ FORBIDDEN: Any change to main subject (face, body, clothing, pose)
+⚠️ SAFETY BELT: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK = ALWAYS ACTIVE
+🎯 RULE: Surgical removal ONLY. Everything outside targets = PIXEL-PERFECT preserved.`;
+  } else {
+    // STANDARD MODE - Full lock
+    SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v10.5 SCENE_GEOMETRY_LOCK - STANDARD):
+⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition
+⛔ FORBIDDEN: Face morphing, pose change, clothing color change
+✅ ALLOWED: Color correction, sharpening, lighting enhancement, noise reduction
+🎯 RULE: This is RETOUCHING, not TRANSFORMATION. Enhance what EXISTS. Create NOTHING new.`;
+  }
+
+  sections.push(SCENE_LOCK_REMINDER);
+  console.log(`[FaithfulEngine] 🔐 v10.5 CENTER-SAFE REMINDER added (${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} mode)`);
+
   const fullPrompt = sections.join('\n\n');
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1531,7 +1626,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.3 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${isProToolsActive ? 'PRO_TOOLS_ACTIVE' : 'STANDARD'} | ANATOMICAL_SAFETY`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.5 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | CENTER-SAFE`);
 
   return fullPrompt;
 }
@@ -5321,9 +5416,20 @@ function buildPuristBlend(
     ? 'SCULPT: Cheekbones=Dodge | UnderEye=Burn | Nose=Dodge/Burn | Jawline=Burn.'
     : 'GEOMETRY_SCULPT: Edges=Dodge | Crevices=Burn | Surfaces=Polish | Materials=Respect_Physics(Metal/Glass/Food).';
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.4 FIX: BG TINT CAP = 5% MAX + FACE CONTRAST PROTECTION
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Problem: Ambient_bounce was contaminating faces (user reported "20% too strong")
+  // Fix: Cap BG influence at 5% and add explicit face protection directive
+  // ═══════════════════════════════════════════════════════════════════════════
+  const bgTintCap = 5;  // v10.4: MAX 5% (was uncapped)
+
   const depthMaskingDirective = isHumanCategory
-    ? 'DEPTH_MASKING: Apply warmth and contrast to BACKGROUND ONLY. Keep FOREGROUND SUBJECT (skin, clothes) protected from global tint.\nCLOTHING_LOCK: Original garment hue/luminance LOCKED. No warm cast on clothes.'
-    : 'DEPTH_MASKING: Apply warmth and contrast to BACKGROUND ONLY. Keep FOREGROUND OBJECT protected from global tint.\nMATERIAL_LOCK: Original material properties (reflectivity, texture) LOCKED.';
+    ? `DEPTH_MASKING: Apply warmth/tint to BACKGROUND ONLY (max ${bgTintCap}% influence). FOREGROUND SUBJECT (skin, face, clothes) protected from global tint.
+CLOTHING_LOCK: Original garment hue/luminance LOCKED. No warm cast on clothes.
+🛡️ FACE_CONTRAST_PROTECTION: Shadows on face MUST remain deep/neutral (no warm tint in skin shadows). Only clothing/background absorbs environment color. Face contrast = SACRED.`
+    : `DEPTH_MASKING: Apply warmth/tint to BACKGROUND ONLY (max ${bgTintCap}% influence). FOREGROUND OBJECT protected from global tint.
+MATERIAL_LOCK: Original material properties (reflectivity, texture) LOCKED.`;
 
   console.log(`[V1 SCULPTOR] 🛡️ v10.3 ANATOMICAL SAFETY: isHuman=${isHumanCategory} → ${isHumanCategory ? 'FACIAL_TERMS' : 'GEOMETRY_TERMS'}`);
 
@@ -5357,11 +5463,12 @@ HISTOGRAM: Max dynamic range. WHITE_POINT: Protected. TARGET: ${dzp.qualityGoal 
 
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * 🎬 V2: THE COLORIST - v10.3 ANATOMICAL SAFETY
+ * 🎨 V2: THE COLORIST - v10.4 VOCABULARY CLEANUP
  * ═══════════════════════════════════════════════════════════════════════════
- * Technique: Cinematic Split Toning (Teal/Amber complementary)
- * Philosophy: Hollywood Color Science (HUMAN = skin protection, OBJECT = material color)
+ * Technique: Professional Split Toning (Teal/Amber complementary)
+ * Philosophy: Color Science (HUMAN = skin protection, OBJECT = material color)
  * v10.3: ANATOMICAL SAFETY - Uses human terms only for human categories
+ * v10.4: VOCABULARY FIX - Removed Hollywood/Cinema/Dramatic/Movie terms
  * ═══════════════════════════════════════════════════════════════════════════
  */
 function buildSculptorBlend(
@@ -5453,14 +5560,14 @@ function buildSculptorBlend(
     highlightAmber = Math.round(baseHighlightAmber * 1.5);
     shadowColor = shadowTeal > 0 ? 'SUBTLE TEAL' : 'WARM SHADOWS (NO TEAL)';
     highlightColor = 'SOFT AMBER';
-    colorGradeStyle = `WARM CINEMA: ${shadowTeal > 0 ? 'Minimal' : 'No'} Teal Shadows + Soft Amber Highlights.`;
+    colorGradeStyle = `WARM GRADING: ${shadowTeal > 0 ? 'Minimal' : 'No'} Teal Shadows + Soft Amber Highlights.`;
   } else {
-    // ☀️ NEUTRAL - classic Hollywood split tone
+    // ☀️ NEUTRAL - classic professional split tone
     shadowTeal = Math.round(baseShadowTeal);
     highlightAmber = Math.round(baseHighlightAmber);
     shadowColor = 'TEAL';
     highlightColor = 'AMBER';
-    colorGradeStyle = 'CLASSIC CINEMA: Balanced Teal Shadows + Amber Highlights.';
+    colorGradeStyle = 'CLASSIC GRADING: Balanced Teal Shadows + Amber Highlights.';
   }
 
   console.log(`[V2 COLORIST] 🎬 v10.2 QUANTUM COLOR GRADE: ${colorGradeStyle} (shadowTeal=${shadowTeal}, highlightAmber=${highlightAmber}, antiAvatar=${antiAvatarActive})`);
@@ -5469,7 +5576,7 @@ function buildSculptorBlend(
   // v10.2 DYNAMIC MATH ENGINE: V2 CONTRAST
   // ═══════════════════════════════════════════════════════════════════════════
   // BASE: 10% (Subtle=5%, Balanced=10%, Intense=15%)
-  // Prevents crushing blacks while maintaining cinematic feel
+  // Prevents crushing blacks while maintaining professional color grade feel
   // ═══════════════════════════════════════════════════════════════════════════
   const contrastBase = 10;  // v10.2: BASE = 10% (was 12%)
   const contrastCurve = Math.round(contrastBase * strength + (dzp.microContrastMod / 3));
@@ -5527,7 +5634,7 @@ CONTRAST: S-curve +${contrastCurve}%. BLACK_CRUSH: +${blackCrush}%.`,
 WARMTH: ${dzp.warmthShift >= 0 ? '+' : ''}${dzp.warmthShift}K. SAT: ${saturationBoost >= 0 ? '+' : ''}${saturationBoost}%. VIBRANCE: ${dzp.vibranceMod >= 0 ? '+' : ''}${dzp.vibranceMod}%.
 SPLIT_TONE: Shadow=Teal(180-200°) -${shadowTeal}. Highlight=Amber(30-45°) +${highlightAmber}.
 SKIN: ${dzp.skinFinish.toUpperCase()}. GLOW: ${dzp.glowFactor || 'Standard'}. MIDTONE_PROTECTION: ABSOLUTE.
-${intensity === 'intense' ? `RELIGHTING: ${dzp.lightingStyle || 'Cinematic'}.` : ''}
+${intensity === 'intense' ? `RELIGHTING: ${dzp.lightingStyle || 'Professional'}.` : ''}
 TARGET: ${dzp.qualityGoal || 'Professional quality'}.`,
     negativePrompts: [
       // DIGITAL_DARKROOM base negatives
@@ -5671,6 +5778,23 @@ function buildEditorialBlend(
     ? `\n⚠️ ISO SAFETY ACTIVE: High noise detected. Sharpness REDUCED by 25% to prevent crunchy texture. Prioritize denoise over sharpening.`
     : '';
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.4 FIX: HARD SHARPEN MODE for heavily blurred images
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Problem: 25% sharpness cap insufficient for very blurry source images
+  // Fix: Detect heavy blur (multiplier > 1.3) and activate HARD SHARPEN mode
+  // ═══════════════════════════════════════════════════════════════════════════
+  const isHeavyBlur = blurQuantum.sharpnessMultiplier >= 1.3 || blurQuantum.deblurBoost >= 0.12;
+  const hardSharpenActive = isHeavyBlur && !isoSafetyActive;  // Don't hard sharpen if noisy
+  const hardSharpenDirective = hardSharpenActive
+    ? `\n🔪 HARD_SHARPEN_MODE ACTIVE: Source image HEAVILY BLURRED.
+DECONVOLUTION: Apply unsharp mask at 150% radius. HIGH_PASS: 3.0px overlay at 50% opacity.
+EDGE_ENHANCE: Aggressive edge detection. STRUCTURE: +30%. CLARITY: +40%.
+⚠️ IMPORTANT: Apply HARD sharpening to ENTIRE image, not just edges. Restore lost detail aggressively.
+TARGET: Make blurry photo CRISP. User expects SHARP result from soft input.`
+    : '';
+
+  console.log(`[V3 OPTICIAN] 🔪 v10.4 HARD_SHARPEN: isHeavyBlur=${isHeavyBlur}, hardSharpenActive=${hardSharpenActive}, multiplier=${blurQuantum.sharpnessMultiplier.toFixed(2)}, deblurBoost=${blurQuantum.deblurBoost.toFixed(2)}`);
   console.log(`[V3 OPTICIAN] 🎯 v10.0 QUANTUM SHARPNESS: dehaze=${dehaze}%, microContrast=${microContrast}%, sharpness=${sharpness}%, blueBoost=${blueChannelBoost}%, isoSafety=${isoSafetyActive}`);
 
   // White balance shift based on derivative warmth
@@ -5699,7 +5823,7 @@ ${tintCorrectionDirective ? 'TINT_FIX: Neutralize Green/Magenta first.' : ''}
 ${hasMagicEraserActive ? 'MAGIC_ERASER: Surgical removal ALLOWED.' : 'PIXEL_INTEGRITY: Preserve all details.'}
 
 QUANTUM_SHARPNESS: Multiplier=${blurQuantum.sharpnessMultiplier.toFixed(2)}x. Deblur=+${Math.round(blurQuantum.deblurBoost * 100)}%.
-${isoSafetyActive ? 'ISO_SAFETY: Noise detected. Sharpness-25%.' : ''}
+${isoSafetyActive ? 'ISO_SAFETY: Noise detected. Sharpness-25%.' : ''}${hardSharpenActive ? hardSharpenDirective : ''}
 DEHAZE: +${dehaze}%. MICRO_CONTRAST: +${microContrast}%. SHARPNESS: +${sharpness}%.
 LOCAL_CONTRAST: +${localContrast}%. DEFINITION: +${definition}%. VIBRANCE: +${vibrance}%(MAX).
 
