@@ -1236,22 +1236,29 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   let SCENE_GEOMETRY_LOCK = '';
 
   if (needsAspectRatioChange) {
-    // CAS 2: OUTPAINTING ACTIVE - SUBJECT_ISOLATION_LOCK (most protective)
+    // CAS 2: OUTPAINTING ACTIVE - CENTER_LOCK + BORDER_FLUIDITY (v10.7)
+    // FIX: Prevents "collage" effect by allowing pixel blending at edges
     SCENE_GEOMETRY_LOCK = `
-🔐 SUBJECT_ISOLATION_LOCK (ABSOLUTE):
-The central SUBJECT, FACE, and CLOTHING are STRICTLY FROZEN. DO NOT MODIFY THE PERSON.
-⛔ FORBIDDEN ON SUBJECT: Any morphing, resizing, repositioning, color change, style change.
-⛔ THE PERSON IS SACRED: Not a single pixel of the subject may be altered.
+🔐 CENTER_LOCK (OUTPAINTING v10.7):
+Preserve central subject pixels EXACTLY. The SUBJECT is SACRED and UNTOUCHABLE.
+⛔ FORBIDDEN ON SUBJECT: Any morphing, resizing, repositioning, color change, pixel alteration.
+⛔ SUBJECT_PIXELS=FROZEN: Face, body, clothing, pose - NOT A SINGLE PIXEL may change.
 
-🖼️ SCENE EXTENSION: BORDERS ONLY.
-Generate seamless background extension to fill the new aspect ratio.
-EXTEND: Architectural lines, natural elements, sky, floor, walls - whatever surrounds the subject.
+🌊 BORDER_FLUIDITY (SEAMLESS EXTENSION):
+Allow pixel BLENDING at image EDGES to merge with new background extension.
+TECHNIQUE: Feathered transition (15-30px gradient) at original frame boundary.
+EXTEND: Continue architectural lines, natural elements, sky, floor, walls seamlessly.
 MATCH: Lighting direction, color temperature, texture quality of existing background.
-BLEND: Zero visible seams at original frame boundary.
+BLEND_QUALITY: Zero visible seams. Transition must be IMPERCEPTIBLE.
+⚠️ CRITICAL: The transition zone is at the BORDER, not near the subject.
+
+🎯 SEAMLESS_OUTPAINTING_REQUIRED:
+Result should look like the photo was originally taken at this aspect ratio.
+NO "collage" effect. NO visible boundary. NO jarring transitions.
 
 ⚠️ SAFETY BELT ACTIVE: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK remain ENFORCED.
 PRO_TOOLS: OUTPAINTING${hasRemovalPoints ? '+MAGIC_ERASER' : ''}.`.trim();
-    console.log(`[FaithfulEngine] 🔐 SUBJECT_ISOLATION_LOCK v10.5: OUTPAINTING mode - Subject SACRED, Borders EXTEND`);
+    console.log(`[FaithfulEngine] 🔐 CENTER_LOCK v10.7: OUTPAINTING mode - Subject FROZEN, Borders FLUID`);
 
   } else if (hasRemovalPoints) {
     // CAS 3: MAGIC ERASER ONLY - Surgical removal with protection
@@ -1490,12 +1497,28 @@ FORBIDDEN: Blowing out the background. Keep sky/window detail.`.trim();
   let LIGHTING_DIRECTIVE = '';
 
   if (isPuristMode) {
-    // V4: ABSOLUTE PROHIBITION of relighting
-    LIGHTING_DIRECTIVE = `
+    // V4: ABSOLUTE PROHIBITION of relighting (EXCEPT for Magic Eraser inpainting zones)
+    if (hasRemovalPoints) {
+      // v10.7 FIX: V4 + Magic Eraser = Allow LOCAL relighting on removed areas only
+      LIGHTING_DIRECTIVE = `
+LIGHTING_V4_PURIST (MAGIC_ERASER_EXCEPTION):
+DIRECTION=LOCKED. SHADOWS=LOCKED. HIGHLIGHTS=LOCKED. No_rim/kicker/relighting.
+ALLOWED: exposure_histogram,denoise,sharpness,WB.
+
+🎯 INPAINTING_QUALITY (v10.7 - LOCAL EXCEPTION):
+Relighting AUTHORIZED LOCALLY on removed/inpainted areas ONLY.
+PURPOSE: Ensure seamless blend between original and inpainted zones.
+MATCH: Lighting direction, shadow angle, highlight position of surrounding area.
+RESULT: The inpainted zone must be INVISIBLE. No lighting discontinuity.
+⛔ GLOBAL RELIGHTING: Still FORBIDDEN on rest of image.`.trim();
+      console.log(`[FaithfulEngine] 💡 V4 PURIST + MAGIC_ERASER: Local inpainting relighting authorized`);
+    } else {
+      LIGHTING_DIRECTIVE = `
 LIGHTING_V4_PURIST:
 DIRECTION=LOCKED. SHADOWS=LOCKED. HIGHLIGHTS=LOCKED. No_rim/kicker/relighting.
 ALLOWED: exposure_histogram,denoise,sharpness,WB.`.trim();
-    console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
+      console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
+    }
   } else if (isHighIntensity) {
     // V1-V3 + Intense/Balanced: Semantic Relighting authorized
     // v10.2 FIX: Light_wrap = 10% if backlit (not disabled, just reduced to prevent halo burn)
@@ -1758,14 +1781,15 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   let SCENE_LOCK_REMINDER = '';
 
   if (needsAspectRatioChange) {
-    // OUTPAINTING MODE - Emphasize subject is SACRED
+    // OUTPAINTING MODE - CENTER_LOCK + BORDER_FLUIDITY (v10.7)
     SCENE_LOCK_REMINDER = `
-🔐 FINAL REMINDER (v10.5 SUBJECT_ISOLATION - OUTPAINTING):
-🚨 THE PERSON IS SACRED. DO NOT MODIFY THE SUBJECT. NOT A SINGLE PIXEL.
-✅ ALLOWED: Extend background at frame BORDERS to fill new aspect ratio
+🔐 FINAL REMINDER (v10.7 CENTER_LOCK - OUTPAINTING):
+🚨 CENTER_LOCK: THE SUBJECT IS FROZEN. NOT A SINGLE PIXEL MAY CHANGE.
+🌊 BORDER_FLUIDITY: Blend edges seamlessly with new background extension.
+✅ ALLOWED: Feathered transition at frame BORDERS to fill new aspect ratio
 ⛔ FORBIDDEN: Any change to subject (face, body, clothing, pose, position, size)
 ⚠️ SAFETY BELT: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK = ALWAYS ACTIVE
-🎯 RULE: Generate NEW background pixels OUTSIDE the subject. The subject is UNTOUCHABLE.`;
+🎯 SEAMLESS_RESULT: No "collage" effect. No visible boundary. Photo looks native.`;
   } else if (hasRemovalPoints) {
     // MAGIC ERASER MODE - Surgical removal only
     SCENE_LOCK_REMINDER = `
@@ -4458,6 +4482,12 @@ export function sanitizePromptForGeneration(
 
   // Empty parenthetical content: "( )" or "(  )" → ""
   sanitized = sanitized.replace(/\(\s+\)/g, '');
+  // v10.7 FIX: Remove parentheses with only whitespace or trailing space before )
+  sanitized = sanitized.replace(/\(\s*\)/g, '');                    // ()
+  sanitized = sanitized.replace(/\([^)]*\s+\)/g, (match) => {       // (SOMETHING )
+    const inner = match.slice(1, -1).trim();
+    return inner ? `(${inner})` : '';
+  });
 
   console.log(`[Sanitizer] 🧹 v9.0.11: Orphan syntax cleaned`);
 
