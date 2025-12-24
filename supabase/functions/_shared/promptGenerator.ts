@@ -1656,15 +1656,31 @@ ${safeRecipeContext}`.trim() : '';
   let ASPECT_RATIO_DIRECTIVE = '';
 
   if (needsAspectRatioChange) {
-    // v10.4 FIX: CAMERA ZOOM OUT prevents AI from zooming IN instead of extending OUT
+    // v10.8 FIX: GENERATIVE FILL directive to prevent blurred/mirrored borders
     ASPECT_RATIO_DIRECTIVE = `
-🎥 CAMERA_ZOOM_OUT (OUTPAINTING):
-ZOOM: 0.5x PULL BACK. WIDE_ANGLE_LENS: 16mm equivalent.
-ACTION: Create NEGATIVE SPACE around subject. SHRINK subject to fit new frame. DO NOT CROP.
-TARGET_RATIO: ${targetAspectRatio}. EXTEND_BORDERS: Generate new background content seamlessly.
-LIGHT_CONTINUITY: Match existing lighting direction and color temperature on new pixels.
-⚠️ CRITICAL: The subject MUST appear SMALLER in frame, NOT larger. This is DEZOOM, not zoom.`.trim();
-    console.log(`[FaithfulEngine] 🎥 OUTPAINTING v10.4: ZOOM OUT 0.5x | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
+🎥 CAMERA_ZOOM_OUT (OUTPAINTING v10.8):
+ZOOM: 0.5x PULL BACK. TARGET: ${targetAspectRatio}.
+ACTION: GENERATIVE FILL of new borders. CREATE NEW PIXELS.
+
+🎨 GENERATION REQUIREMENTS:
+✅ REQUIRED: Generate NEW architectural/natural elements to fill empty space.
+✅ REQUIRED: Continue perspective lines, textures, patterns from existing image.
+✅ REQUIRED: Match lighting direction, color temperature, shadow angles.
+✅ REQUIRED: Seamless blend at original frame boundary (feathered transition).
+
+⛔ FORBIDDEN ARTIFACTS (CRITICAL):
+⛔ NO blurred borders or soft edges around image.
+⛔ NO mirrored/reflected edges (copy-paste effect).
+⛔ NO pixel stretching or smearing.
+⛔ NO "frame-within-frame" effect (visible original boundary).
+⛔ NO vignette or fade-to-black at edges.
+⛔ NO color shift or tone change at boundary.
+
+🎯 SUCCESS CRITERIA:
+Result must look like photo was ORIGINALLY taken at ${targetAspectRatio}.
+The extended areas must contain REAL generated content, not blur artifacts.
+DEZOOM the subject - subject appears SMALLER in the new frame.`.trim();
+    console.log(`[FaithfulEngine] 🎥 OUTPAINTING v10.8: GENERATIVE FILL | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

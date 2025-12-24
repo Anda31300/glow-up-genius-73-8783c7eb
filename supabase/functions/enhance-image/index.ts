@@ -680,6 +680,24 @@ serve(async (req) => {
               console.log(`[Variant ${i}] 🔬 Image sharp: sharpness="${sharpnessValue}" → strength ${finalStrength} (no boost)`);
             }
 
+            // =========================================================
+            // 🎥 OUTPAINTING STRENGTH BOOST v10.8 - Generative Fill Power
+            // =========================================================
+            // Outpainting requires creative power to generate NEW pixels.
+            // If strength is too low, AI creates blurred/mirrored borders instead of real content.
+            // Solution: Boost to minimum 0.80 when outpainting is active.
+            // Subject protection is handled by CENTER_LOCK in the prompt.
+            const OUTPAINTING_MIN_STRENGTH = 0.80;
+            const needsOutpainting = targetAspectRatio !== 'original' && targetAspectRatio !== originalAspectRatio;
+
+            if (needsOutpainting && finalStrength < OUTPAINTING_MIN_STRENGTH) {
+              const previousStrength = finalStrength;
+              finalStrength = OUTPAINTING_MIN_STRENGTH;
+              console.log(`[Variant ${i}] 🎥 OUTPAINTING BOOST ACTIVATED: strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (min ${OUTPAINTING_MIN_STRENGTH} required for generative fill)`);
+            } else if (needsOutpainting) {
+              console.log(`[Variant ${i}] 🎥 OUTPAINTING: strength ${finalStrength.toFixed(2)} already sufficient (min ${OUTPAINTING_MIN_STRENGTH})`);
+            }
+
             try {
               console.log(`[Variant ${i}] 🍌 Calling ${bananaModel}...`);
 
