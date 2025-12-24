@@ -1275,9 +1275,23 @@ Do not change, add, or remove any clothing items. Improve fabric texture only.`.
     sharpnessSignal.includes('motion blur');
 
   // v10.11: SEMANTIC COMPRESSION - Telegraphic style
+  // v10.12: GROUP-AWARE DEBLUR - Multi-face deep focus for group photos
+  const catLowerForGroup = (category || '').toLowerCase();
+  const isGroupCategory = catLowerForGroup.includes('group') || catLowerForGroup.includes('couple');
+
   let SMART_RESTORATION_LOCK = '';
 
-  if (isBlurrySource) {
+  if (isBlurrySource && isGroupCategory) {
+    // GROUP DEBLUR: Multi-plane focus for ALL faces
+    SMART_RESTORATION_LOCK = `
+MULTI-FACE DEBLUR MODE: Group photo is blurry.
+Deep focus f/16 simulation. ALL faces sharp, front row and back row equally.
+No bokeh on any face. Ensemble restoration.
+Each person: structure locked, identity preserved.
+Sharpen all subjects simultaneously. Same group, sharp quality.`.trim();
+    console.log(`[FaithfulEngine] 👥 GROUP_DEBLUR v10.12: ACTIVATED (group photo, multi-face restoration)`);
+  } else if (isBlurrySource) {
+    // SINGLE SUBJECT DEBLUR
     SMART_RESTORATION_LOCK = `
 DEBLUR MODE: Source is blurry.
 Structure locked. Same face, same pose. Regenerate sharp texture.

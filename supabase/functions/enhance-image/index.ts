@@ -343,6 +343,31 @@ serve(async (req) => {
               .replace(/\bbag\s*RED\b/gi, 'background')
               .replace(/\bbackgr[oe]und\s*RED\b/gi, 'background');
 
+            // v10.12: FIX "Re Recover" stutter - Gemini sometimes stutters at sentence start
+            recipeCoherentPrompt = recipeCoherentPrompt
+              .replace(/^Re\s+/i, '')                    // "Re Recover..." → "Recover..."
+              .replace(/\.\s*Re\s+/gi, '. ')             // "...detail. Re Recover..." → "...detail. "
+              .replace(/\bRe\s+(Re\s+)+/gi, '')          // "Re Re Re..." → ""
+              .replace(/\s{2,}/g, ' ')
+              .trim();
+
+            // v10.12: FIX Creative Leak - Strip Creative-specific instructions when in Faithful mode
+            // Issue: precomputedStrategies might have been generated in Creative mode but user switched to Faithful
+            if (renderMode === 'faithful') {
+              const CREATIVE_LEAK_REGEX = /\b(CREATIVE\s+INTENSE|CREATIVE\s+BALANCED|CREATIVE\s+SUBTLE|MANDATORY\s+for\s+.*?Creative|Add\s+elegant\s+visible\s+makeup|Add\s+manicure\s+with\s+color|bold\s+artistic\s+full-face\s+makeup|cosplay-level)\b[^.]*\.?/gi;
+              recipeCoherentPrompt = recipeCoherentPrompt
+                .replace(CREATIVE_LEAK_REGEX, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+
+              recipeDescription = recipeDescription
+                .replace(CREATIVE_LEAK_REGEX, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+
+              console.log(`[Variant ${i}] 🔒 FAITHFUL MODE: Creative-specific instructions stripped from coherentPrompt`);
+            }
+
             // v9.0.10: ZERO TOLERANCE sanitization for animal categories
             if (isAnimalCategory) {
               const beforeDesc = recipeDescription;
