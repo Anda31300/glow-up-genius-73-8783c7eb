@@ -344,10 +344,27 @@ serve(async (req) => {
               .replace(/\bbackgr[oe]und\s*RED\b/gi, 'background');
 
             // v10.12: FIX "Re Recover" stutter - Gemini sometimes stutters at sentence start
+            // v10.2: ENHANCED - More aggressive cleanup for "Re " residuals and CRITICAL() debug blocks
             recipeCoherentPrompt = recipeCoherentPrompt
-              .replace(/^Re\s+/i, '')                    // "Re Recover..." → "Recover..."
+              .replace(/^Re\s+/gim, '')                  // "Re Recover..." at line start → "Recover..."
               .replace(/\.\s*Re\s+/gi, '. ')             // "...detail. Re Recover..." → "...detail. "
               .replace(/\bRe\s+(Re\s+)+/gi, '')          // "Re Re Re..." → ""
+              .replace(/\bRe\s+(Male|Female|Subject|Person|Photo|Image)\b/gi, '$1')  // "Re Male subjects" → "Male subjects"
+              .replace(/CRITICAL\s*\([^)]*\)/gi, '')     // "CRITICAL (FEMALE...)" → "" (debug blocks)
+              .replace(/\(FEMALE[^)]*\)/gi, '')          // "(FEMALE...)" → "" (leftover debug)
+              .replace(/\(MALE[^)]*\)/gi, '')            // "(MALE...)" → "" (leftover debug)
+              .replace(/\s{2,}/g, ' ')
+              .trim();
+
+            // v10.2: Apply same cleanup to recipeDescription
+            recipeDescription = recipeDescription
+              .replace(/^Re\s+/gim, '')
+              .replace(/\.\s*Re\s+/gi, '. ')
+              .replace(/\bRe\s+(Re\s+)+/gi, '')
+              .replace(/\bRe\s+(Male|Female|Subject|Person|Photo|Image)\b/gi, '$1')
+              .replace(/CRITICAL\s*\([^)]*\)/gi, '')
+              .replace(/\(FEMALE[^)]*\)/gi, '')
+              .replace(/\(MALE[^)]*\)/gi, '')
               .replace(/\s{2,}/g, ' ')
               .trim();
 
@@ -730,13 +747,15 @@ serve(async (req) => {
                 generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, image, {
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
-                  aspectRatio: targetAspectRatio  // 🎯 v9.6.3: User ratio > Auto-detection
+                  aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
+                  renderMode  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
                 });
               } else {
                 generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, image, {
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
-                  aspectRatio: targetAspectRatio  // 🎯 v9.6.3: User ratio > Auto-detection
+                  aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
+                  renderMode  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
                 });
               }
 

@@ -1804,6 +1804,24 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   sections.push(SCENE_LOCK_REMINDER);
   console.log(`[FaithfulEngine] 🔐 v10.5 CENTER-SAFE REMINDER added (${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} mode)`);
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 7b. GROUP FOCUS LOCK - v10.2 CRITICAL FIX (AFTER BLEND to prevent overwrite)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Problem: Group photos still had bokeh on back row faces even with multi-face deblur
+  // Solution: Force f/16 deep focus instruction at the VERY END to ensure it's not overwritten
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isGroupCategory) {
+    const GROUP_FOCUS_LOCK = `
+🎯 FINAL GROUP FOCUS (v10.2 - ABSOLUTE PRIORITY):
+DEEP FOCUS f/16. ALL FACES MUST BE SHARP.
+Front row faces = SHARP. Back row faces = EQUALLY SHARP.
+NO bokeh on ANY face. NO soft focus on ANY person.
+This is a GROUP PHOTO. Every single person must be in perfect focus.
+FAILURE TO SHARPEN ALL FACES = FAILURE.`.trim();
+    sections.push(GROUP_FOCUS_LOCK);
+    console.log(`[FaithfulEngine] 👥 v10.2 GROUP_FOCUS_LOCK: FORCED f/16 deep focus at END of prompt`);
+  }
+
   const fullPrompt = sections.join('\n\n');
 
   // ═══════════════════════════════════════════════════════════════════════════

@@ -1018,6 +1018,7 @@ export async function callNanoBananaImageGeneration(
     category?: string;
     zoomNegativePrompts?: string[];
     aspectRatio?: string;  // 🎯 v9.6.3: User-selected aspect ratio (priority over auto-detection)
+    renderMode?: 'faithful' | 'creative';  // 🛡️ v10.2: For optimizer bypass
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -1098,24 +1099,35 @@ export async function callNanoBananaImageGeneration(
       // 🧹 v3.0.2 FIX: SANITIZE PROMPT HERE - The "Douanier Final"
       // This is the LAST checkpoint before sending to Replicate
       // Removes ALL emojis, markdown, and meta-comments from the COMPLETE prompt
-      const renderModeForSanitizer: 'faithful' | 'creative' =
-        explicitMode === 'subtle' ? 'faithful' : 'creative';
+      // 🛡️ v10.2 FIX: Use actual renderMode from options, not inferred from intensity
+      const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
+        (explicitMode === 'subtle' ? 'faithful' : 'creative');
       const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
       console.log(`[aiClient] SANITIZER: ${finalPrompt.length} → ${sanitizedPrompt.length} chars (${Math.round((1 - sanitizedPrompt.length / finalPrompt.length) * 100)}% reduction)`);
 
       // 🍌 v9.2.2: NANO BANANA OPTIMIZER - Compress & translate for image model
-      // DUAL LOGGING: Before/After for debugging
+      // 🛡️ v10.2 CRITICAL FIX: BYPASS optimizer for FAITHFUL mode
+      // Faithful prompts need surgical precision - optimizer destroys technical directives
+      const isFaithfulMode = options?.renderMode === 'faithful';
+
       console.log(`[aiClient] ════════════════════════════════════════`);
-      console.log(`[aiClient] 🔍 PRE-OPTIMIZATION (${sanitizedPrompt.length} chars):`);
+      console.log(`[aiClient] 🔍 PRE-OPTIMIZATION (${sanitizedPrompt.length} chars, renderMode=${options?.renderMode || 'unknown'}):`);
       console.log(`[aiClient] ${sanitizedPrompt.substring(0, 300)}${sanitizedPrompt.length > 300 ? '...' : ''}`);
       console.log(`[aiClient] ════════════════════════════════════════`);
 
-      const cleanPrompt = optimizeForNanoBanana(sanitizedPrompt);
+      // 🛡️ v10.2: FAITHFUL = sanitize only, CREATIVE = optimize aggressively
+      const cleanPrompt = isFaithfulMode
+        ? sanitizedPrompt  // Faithful: Keep full technical prompt, no optimization
+        : optimizeForNanoBanana(sanitizedPrompt);  // Creative: Compress for image model
 
       console.log(`[aiClient] ════════════════════════════════════════`);
-      console.log(`[aiClient] 🍌 POST-OPTIMIZATION (${cleanPrompt.length} chars):`);
+      console.log(`[aiClient] 🍌 POST-PROCESSING (${cleanPrompt.length} chars, optimizer=${isFaithfulMode ? 'BYPASSED' : 'ACTIVE'}):`);
       console.log(`[aiClient] ${cleanPrompt.substring(0, 300)}${cleanPrompt.length > 300 ? '...' : ''}`);
       console.log(`[aiClient] ════════════════════════════════════════`);
+
+      if (isFaithfulMode) {
+        console.log(`[aiClient] 🛡️ v10.2 FAITHFUL BYPASS: Optimizer SKIPPED - Technical directives preserved`);
+      }
 
       // 🔍 v9.2.3 DEBUG: Check if technical jargon was translated
       console.log(`[FINAL CHECK] Has "Zone I"? ${cleanPrompt.includes('Zone I')}`);
@@ -1832,6 +1844,7 @@ export async function callNanoBananaProGeneration(
     category?: string;
     zoomNegativePrompts?: string[];
     aspectRatio?: string;  // 🎯 v9.6.3: User-selected aspect ratio (priority over auto-detection)
+    renderMode?: 'faithful' | 'creative';  // 🛡️ v10.2: For sanitizer mode
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -1883,7 +1896,9 @@ export async function callNanoBananaProGeneration(
       }
 
       // 🧹 SANITIZE PROMPT
-      const renderModeForSanitizer: 'faithful' | 'creative' = explicitMode === 'subtle' ? 'faithful' : 'creative';
+      // 🛡️ v10.2 FIX: Use actual renderMode from options, not inferred from intensity
+      const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
+        (explicitMode === 'subtle' ? 'faithful' : 'creative');
       const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
 
       console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Prompt: ${cleanPrompt.length} chars`);
