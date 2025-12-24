@@ -760,11 +760,23 @@ ${scope.categoryType === 'human' ? scope.irisCatchlightDirective : ''}
 function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
 
+  console.log(`[MotorSubtle] 🚀 V10.0 QUANTUM BUILD for: ${derivative || 'default'}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM HELPERS - Thermal + Blur + Lighting + Fusion
+  // ═══════════════════════════════════════════════════════════════════════════
+  const thermal = getThermalProfile(lightingConditions, derivative);
+  const blurQuantum = calculateDynamicBlurBoost(undefined, lightingConditions, undefined, variantIndex);
+  const smartLighting = getSmartLightingCorrection(variantIndex, thermal, lightingConditions);
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+
+  console.log(`[MotorSubtle] 🌡️ Thermal=${thermal.profile} | 🔬 BlurMult=${blurQuantum.sharpnessMultiplier} | 💡 Relight=${smartLighting.enabled}`);
+
   // Get base modules with SUBTLE settings
   const creativeScope = getModulatedCreativeScope(variantIndex, 'subtle', category, framingType);
   const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
 
-  // Scope locks for zones
   const scopeLocks: ScopeLocks = {
     allowClothingTransform: creativeScope.allowClothingTransform,
     allowExpressionOptimize: creativeScope.allowExpressionOptimize,
@@ -772,41 +784,48 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
     allowBackgroundReplace: true
   };
 
-  // Lighting in ENHANCE mode (gentle optimization)
   const lightingDirective = getCreativeLightingDirective(derivative, 'subtle', lightingConditions, category);
-
-  // Zones in ENHANCE mode - v8.0.17: Added category+variantIndex for proper atmosphere routing
   const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks, category, variantIndex);
 
-  // v9.0.3 FIX: Category detection BEFORE skinTone to prevent human leak to animals
   const catLower = (category || '').toLowerCase();
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
 
-  // Color palette - v9.0.3 FIX: skinTone ONLY for human categories (prevents E005 safety filter)
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
   const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
   const colorDirective = colorDirectiveObj.directive;
 
-  // ═══════════════════════════════════════════════════════════════════════
-  // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Glow Up"
-  // v8.0.20 FIX: Human directives ONLY for human categories
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM PHYSICS BLOCK
+  // ═══════════════════════════════════════════════════════════════════════════
+  const quantumPhysics = `
+🔬 QUANTUM_PHYSICS (V10.0):
+THERMAL: ${thermal.profile} @ ${thermal.kelvinEstimate}K | WARMTH: ${thermal.warmthAllowed}%
+FUSION: ${quantumFusion.scenario} | SAT: ${quantumFusion.saturationDelta > 0 ? '+' : ''}${quantumFusion.saturationDelta}%
+BLUR: x${blurQuantum.sharpnessMultiplier} | DEBLUR: +${blurQuantum.deblurBoost}
+LIGHT: ${smartLighting.enabled ? 'ENABLED' : 'DISABLED'} | FILL: ${smartLighting.fillColor.substring(0, 40)}
+SKIN: ${dzp.skinFinish} | GLOW: ${dzp.glowFactor} | µCONTRAST: ${dzp.microContrastMod > 0 ? '+' : ''}${dzp.microContrastMod}%`;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎬 MOTOR DIRECTIVE - "The Glow Up" V10.0
+  // ═══════════════════════════════════════════════════════════════════════════
   const motorDirective = isHumanCategory ? `
-MOTOR_SUBTLE_HUMAN: Strength=0.55
-FREQ_SEP: LOW=smooth_tones | HIGH=LOCK_pores. DODGE_BURN: catchlight+highlight+shadow_fill.
-LOCKS: BG=enhance_only | OUTFIT=fabric_ok,design_lock | POSE=identical | EXPRESSION=same.
-CLEANUP: Remove_clutter+photobombers. RESULT: Better_version_SAME_moment.
+MOTOR_SUBTLE_HUMAN (V10.0): Strength=0.55
+${quantumPhysics}
+FREQ_SEP: LOW=smooth | HIGH=LOCK_pores. DODGE_BURN: catchlight+shadow_fill.
+LOCKS: BG=enhance | OUTFIT=fabric_ok | POSE=identical | EXPRESSION=same.
+RESULT: Better_version_SAME_moment.
 ` : isAnimalCategory ? `
-MOTOR_SUBTLE_ANIMAL: Strength=0.55
-MORPH_LOCK: Breed+FurPattern+Body+Expression=IMMUTABLE. Kajiya-Kay_fur_reflection.
-LIGHT: Tapetum_eye_shine. Wet_nose_IOR=1.45. LOCKS: BG=enhance | POSE=identical | MARKINGS=exact.
-STYLE: NatGeo_Wildlife_Photorealistic.
+MOTOR_SUBTLE_ANIMAL (V10.0): Strength=0.55
+${quantumPhysics}
+MORPH_LOCK: Breed+FurPattern+Body=IMMUTABLE. Kajiya-Kay_fur.
+LIGHT: Tapetum_eye. Wet_nose_IOR=1.45. STYLE: NatGeo_Wildlife.
 ` : `
-MOTOR_SUBTLE: Strength=0.55
-ENHANCE: light+exposure+detail+color. LOCKS: BG=enhance_only | SUBJECT=preserve | COMP=identical.
+MOTOR_SUBTLE_OBJECT (V10.0): Strength=0.55
+${quantumPhysics}
+MATERIAL_PHYSICS: Reflectivity+roughness. LOCKS: SUBJECT=preserve.
 RESULT: Better_version_SAME_moment.
 `;
 
@@ -831,6 +850,19 @@ RESULT: Better_version_SAME_moment.
 function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
 
+  console.log(`[MotorBalanced] 🚀 V10.0 QUANTUM BUILD for: ${derivative || 'default'}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM HELPERS - Thermal + Blur + Lighting + Fusion
+  // ═══════════════════════════════════════════════════════════════════════════
+  const thermal = getThermalProfile(lightingConditions, derivative);
+  const blurQuantum = calculateDynamicBlurBoost(undefined, lightingConditions, undefined, variantIndex);
+  const smartLighting = getSmartLightingCorrection(variantIndex, thermal, lightingConditions);
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+
+  console.log(`[MotorBalanced] 🌡️ Thermal=${thermal.profile} | 🔬 BlurMult=${blurQuantum.sharpnessMultiplier} | 💡 Relight=${smartLighting.enabled}`);
+
   // Get base modules with BALANCED settings
   const creativeScope = getModulatedCreativeScope(variantIndex, 'balanced', category, framingType);
   const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
@@ -842,58 +874,73 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
     allowBackgroundReplace: true
   };
 
-  // Lighting in TRANSFORM mode
   const lightingDirective = getCreativeLightingDirective(derivative, 'balanced', lightingConditions, category);
-
-  // Zones in TRANSFORM mode - v8.0.17: Added category+variantIndex for proper atmosphere routing
   const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks, category, variantIndex);
 
-  // v9.0.3 FIX: Category detection BEFORE skinTone to prevent human leak to animals
   const catLower = (category || '').toLowerCase();
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
 
-  // Color palette - v9.0.3 FIX: skinTone ONLY for human categories (prevents E005 safety filter)
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
   const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
   const colorDirective = colorDirectiveObj.directive;
 
-  // ═══════════════════════════════════════════════════════════════════════
-  // v9.0.12: POSE DIRECTIVE - DYNAMIC WITH FRAMING EXCEPTION
-  // ═══════════════════════════════════════════════════════════════════════
+  // POSE DIRECTIVE - DYNAMIC WITH FRAMING EXCEPTION
   const framingLower = (framingType || '').toLowerCase();
   const isCloseUpFraming = framingLower.includes('face') || framingLower.includes('close') || framingLower.includes('head');
 
   let poseDirective = '';
   if (isCloseUpFraming) {
     poseDirective = `POSE: LOCKED (close-up). Head_angle=EXACT.`;
-    console.log(`[BalancedMotor] 🚶 POSE_LOCK: Close-up framing detected (${framingType})`);
+    console.log(`[MotorBalanced] 🚶 POSE_LOCK: Close-up framing`);
   } else {
-    poseDirective = `POSE: FLEX. Stance/posture/angle=AUTHORIZED.`;
-    console.log(`[BalancedMotor] 🚶 DYNAMIC POSE: Body visible, adjustments authorized (${framingType || 'default'})`);
+    poseDirective = `POSE: FLEX. Stance/posture=AUTHORIZED.`;
+    console.log(`[MotorBalanced] 🚶 DYNAMIC POSE: Body adjustments authorized`);
   }
 
-  // ═══════════════════════════════════════════════════════════════════════
-  // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Editorial"
-  // v8.0.20 FIX: Human directives ONLY for human categories
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM PHYSICS BLOCK + IDENTITY_SAFETY
+  // ═══════════════════════════════════════════════════════════════════════════
+  const quantumPhysics = `
+🔬 QUANTUM_PHYSICS (V10.0):
+THERMAL: ${thermal.profile} @ ${thermal.kelvinEstimate}K | WARMTH: ${thermal.warmthAllowed}%
+FUSION: ${quantumFusion.scenario} | SAT: ${quantumFusion.saturationDelta > 0 ? '+' : ''}${quantumFusion.saturationDelta}%
+BLUR: x${blurQuantum.sharpnessMultiplier} | DEBLUR: +${blurQuantum.deblurBoost}
+LIGHT: ${smartLighting.enabled ? 'TRANSFORM' : 'DISABLED'} | ${smartLighting.fillIntensity.substring(0, 50)}
+SKIN: ${dzp.skinFinish} | GLOW: ${dzp.glowFactor} | µCONTRAST: ${dzp.microContrastMod > 0 ? '+' : ''}${dzp.microContrastMod}%`;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ V10.0 IDENTITY_SAFETY - Anti-Sibling Effect
+  // ═══════════════════════════════════════════════════════════════════════════
+  const identitySafety = isHumanCategory ? `
+🛡️ IDENTITY_SAFETY (ANTI-SIBLING):
+BONE_STRUCTURE: Cheekbones+Jawline+Nose+EyeSocket=LOCKED.
+IPD+CANTHAL_TILT: EXACT. No golden_ratio. No symmetry_fix.
+RESULT: Same_person_better_quality. NOT similar_person.` : '';
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎬 MOTOR DIRECTIVE - "The Editorial" V10.0
+  // ═══════════════════════════════════════════════════════════════════════════
   const motorDirective = isHumanCategory ? `
-MOTOR_BALANCED_HUMAN: Strength=0.65
+MOTOR_BALANCED_HUMAN (V10.0): Strength=0.65
+${quantumPhysics}
+${identitySafety}
 ${poseDirective}
-FABRIC: cotton→premium_weave. Color=deeper+saturated. BOKEH: 85mm_blur.
-FACE_LOCK: Cheekbones+Jawline+Nose+EyeSocket+IPD+Canthal=EXACT.
+FABRIC: cotton→premium_weave. Color=deeper+saturated. BOKEH: 85mm.
 CLEANUP: Remove_clutter+photobombers.
 ` : isAnimalCategory ? `
-MOTOR_BALANCED_ANIMAL: Strength=0.65
-MORPH_LOCK: Breed+FurPattern+Body+Expression=IMMUTABLE. POSE_FLEX: subtle_comp_adjust.
-COAT: Kajiya-Kay_fur. Layering=undercoat+guard_hairs. BOKEH: 85mm_fur_edge_soft.
-LIGHT: Tapetum_eye+Wet_nose. NO_RIM→use_contrast. STYLE: NatGeo_Photorealistic.
+MOTOR_BALANCED_ANIMAL (V10.0): Strength=0.65
+${quantumPhysics}
+MORPH_LOCK: Breed+FurPattern+Body=IMMUTABLE. POSE_FLEX: subtle_adjust.
+COAT: Kajiya-Kay_fur. Layering=undercoat+guard. BOKEH: 85mm.
+LIGHT: Tapetum_eye+Wet_nose. NO_RIM→contrast. STYLE: NatGeo.
 ` : `
-MOTOR_BALANCED: Strength=0.65
-ENHANCE: material_texture+color_richness+detail. BOKEH: 85mm_blur.
-LOCK: Subject_shape+proportions+features=EXACT. RESULT: Pro_quality_authentic.
+MOTOR_BALANCED_OBJECT (V10.0): Strength=0.65
+${quantumPhysics}
+MATERIAL_PHYSICS: Texture+color+reflectivity. BOKEH: 85mm.
+LOCK: Shape+proportions=EXACT. RESULT: Pro_commercial.
 `;
 
   return {
@@ -917,6 +964,19 @@ LOCK: Subject_shape+proportions+features=EXACT. RESULT: Pro_quality_authentic.
 function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
 
+  console.log(`[MotorIntense] 🚀 V10.0 QUANTUM BUILD for: ${derivative || 'default'}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM HELPERS - Thermal + Blur + Lighting + Fusion
+  // ═══════════════════════════════════════════════════════════════════════════
+  const thermal = getThermalProfile(lightingConditions, derivative);
+  const blurQuantum = calculateDynamicBlurBoost(undefined, lightingConditions, undefined, variantIndex);
+  const smartLighting = getSmartLightingCorrection(variantIndex, thermal, lightingConditions);
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+
+  console.log(`[MotorIntense] 🌡️ Thermal=${thermal.profile} | 🔬 BlurMult=${blurQuantum.sharpnessMultiplier} | 💡 Relight=${smartLighting.enabled}`);
+
   // Get base modules with INTENSE settings
   const creativeScope = getModulatedCreativeScope(variantIndex, 'intense', category, framingType);
   const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
@@ -928,64 +988,82 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
     allowBackgroundReplace: true
   };
 
-  // Lighting in REPLACE/RELIGHT mode
   const lightingDirective = getCreativeLightingDirective(derivative, 'intense', lightingConditions, category);
-
-  // Zones in REPLACE mode (full creative freedom) - v8.0.17: Added category+variantIndex
   const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks, category, variantIndex);
 
-  // v9.0.3 FIX: Category detection BEFORE skinTone to prevent human leak to animals
-  const catLower = category.toLowerCase();
-  const isHumanCategory = ['selfie/portrait', 'portrait', 'couple/group', 'group', 'professional headshot', 'fashion', 'beauty']
-    .some(h => catLower.includes(h.toLowerCase()));
-
-  // v9.0.2 SÉGRÉGATION DES ESPÈCES: Animals are NOT objects!
+  const catLower = (category || '').toLowerCase();
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
 
-  // Color palette - v9.0.3 FIX: skinTone ONLY for human categories (prevents E005 safety filter)
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
   const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
   const colorDirective = colorDirectiveObj.directive;
 
-  // ═══════════════════════════════════════════════════════════════════════
-  // v9.0.12: POSE DIRECTIVE - DYNAMIC WITH FRAMING EXCEPTION
-  // ═══════════════════════════════════════════════════════════════════════
+  // POSE DIRECTIVE - DYNAMIC WITH FRAMING EXCEPTION
   const framingLower = (framingType || '').toLowerCase();
   const isCloseUpFraming = framingLower.includes('face') || framingLower.includes('close') || framingLower.includes('head');
 
   let poseDirective = '';
   if (isCloseUpFraming) {
     poseDirective = `POSE: LOCKED (close-up). Head_angle=EXACT.`;
-    console.log(`[IntenseMotor] 🚶 POSE_LOCK: Close-up framing detected (${framingType})`);
+    console.log(`[MotorIntense] 🚶 POSE_LOCK: Close-up framing`);
   } else {
-    poseDirective = `POSE: FULL_FLEX. Bold_stance+dynamic_movement=AUTHORIZED.`;
-    console.log(`[IntenseMotor] 🚶 DYNAMIC POSE: Body visible, full adjustments authorized (${framingType || 'default'})`);
+    poseDirective = `POSE: FULL_FLEX. Bold_stance+dynamic=AUTHORIZED.`;
+    console.log(`[MotorIntense] 🚶 DYNAMIC POSE: Full adjustments authorized`);
   }
 
-  // ═══════════════════════════════════════════════════════════════════════
-  // 🎬 MOTOR-SPECIFIC DIRECTIVES - "The Director"
-  // v9.0.2 FIX: Separate HUMAN / ANIMAL / OBJECT branches
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM PHYSICS BLOCK + SMART LIGHTING
+  // ═══════════════════════════════════════════════════════════════════════════
+  const quantumPhysics = `
+🔬 QUANTUM_PHYSICS (V10.0):
+THERMAL: ${thermal.profile} @ ${thermal.kelvinEstimate}K | WARMTH: ${thermal.warmthAllowed}%
+FUSION: ${quantumFusion.scenario} | SAT: ${quantumFusion.saturationDelta > 0 ? '+' : ''}${quantumFusion.saturationDelta}%
+BLUR: x${blurQuantum.sharpnessMultiplier} | DEBLUR: +${blurQuantum.deblurBoost}
+${quantumFusion.directive}
+
+💡 SMART_LIGHTING (V10.0):
+${smartLighting.fillColor}
+${smartLighting.fillIntensity}
+${smartLighting.subjectDirective}
+${smartLighting.backgroundDirective}`;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ V10.0 IDENTITY_SAFETY - Anti-Sibling Effect (CRITICAL FOR INTENSE)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const identitySafety = isHumanCategory ? `
+🛡️ IDENTITY_SAFETY (ANTI-SIBLING - CRITICAL):
+BONE_STRUCTURE: Cheekbones+Jawline+Nose+EyeSocket+Brow_ridge=LOCKED.
+IPD+CANTHAL_TILT+PHILTRUM: EXACT. IRIS_PATTERN+EYE_COLOR=LOCKED.
+⛔ FORBIDDEN: golden_ratio, symmetry_fix, nose_refine, jaw_slim.
+RESULT: Same_person_transformed_quality. NOT different_person.` : '';
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎬 MOTOR DIRECTIVE - "The Director" V10.0
+  // ═══════════════════════════════════════════════════════════════════════════
   const motorDirective = isHumanCategory ? `
-MOTOR_INTENSE_HUMAN: Strength=0.85
+MOTOR_INTENSE_HUMAN (V10.0): Strength=0.85
+${quantumPhysics}
+${identitySafety}
 ${poseDirective}
 LIGHT_WRAP: BG→subject_edges. ColdBG=cool_rim. WarmBG=golden_edge.
-EYES: White_catchlight_10/2_oclock. NO_glow. IRIS=LOCKED.
-ANATOMY: Expand→correct_proportions+same_skin_tone. HAIR: Transmissive_rim.
-PHYSICS: Shadow=shadow. Specular=match_source. IDENTITY_LOCK: Strict.
+EYES: Catchlight_10/2_oclock. NO_glow. IRIS=LOCKED.
+HAIR: Transmissive_rim. PHYSICS: Shadow=shadow. Specular=match.
 ` : isAnimalCategory ? `
-MOTOR_INTENSE_ANIMAL: Strength=0.85
-MORPH_LOCK: Breed+FurPattern+Body+Expression=IMMUTABLE. POSE_FLEX: dynamic_artistic.
-FUR: Kajiya-Kay_anisotropic. Layering=undercoat+guard. Soft_edge. NO_HALO.
-TEXTURE: COARSE+ORGANIC. No_smooth. Documentary_style. Photorealistic.
-EYES: Tapetum_glow. Species_pupil. Cornea_IOR=1.376. No_human_catchlight.
-PHYSICS: Shadow=shadow. Fur_strand_shadows. Wet_nose_IOR=1.45. NatGeo_style.
+MOTOR_INTENSE_ANIMAL (V10.0): Strength=0.85
+${quantumPhysics}
+MORPH_LOCK: Breed+FurPattern+Body=IMMUTABLE. POSE_FLEX: dynamic.
+FUR: Kajiya-Kay_anisotropic. Layering=undercoat+guard. NO_HALO.
+TEXTURE: COARSE+ORGANIC. Documentary. Photorealistic.
+EYES: Tapetum_glow. Species_pupil. IOR=1.376. NatGeo_style.
 ` : `
-MOTOR_INTENSE_OBJECT: Strength=0.85
-LIGHT_WRAP: BG→product_edges. No_float. MATERIALS: Glass=Fresnel | Metal=EnvMap | Fabric=SSS.
-COMMERCIAL: Hero+Fill+Rim. Shadows_ground. PHYSICS: Shadow=shadow. Reflect=match_env.
-RESULT: Commercial_grade_photography.
+MOTOR_INTENSE_OBJECT (V10.0): Strength=0.85
+${quantumPhysics}
+LIGHT_WRAP: BG→product_edges. No_float.
+MATERIALS: Glass=Fresnel | Metal=EnvMap | Fabric=SSS.
+COMMERCIAL: Hero+Fill+Rim. Shadows_ground. RESULT: Commercial_grade.
 `;
 
   return {
@@ -1616,17 +1694,17 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7. FINAL ASSEMBLY - v10.0 BLUEPRINT ORDER (MAGIC → CONTEXT → LOCKS → PHYSICS → BLEND)
+  // 7. FINAL ASSEMBLY - V10.0 QUANTUM ORDER (GEMINI → PHYSICS → BLEND → LOCKS)
   // ═══════════════════════════════════════════════════════════════════════════
-  // v10.0 BLUEPRINT ORDER:
-  // 1. MAGIC ERASER / OUTPAINTING (Priority overrides)
-  // 2. GEMINI CONTEXT (AI SEES the image FIRST - non-compressed)
-  // 3. LOCKS (Security layer - FORBIDDEN operations)
-  // 4. PHYSICS (Lighting rules)
-  // 5. BLEND (Digital Darkroom style)
+  // V10.0 QUANTUM ORDER:
+  // 0. PRO TOOLS (Magic Eraser / Outpainting - Priority overrides)
+  // 1. GEMINI INTENT (AI SEES the image FIRST - L'intention avant l'action)
+  // 2. PHYSICS ENGINE (Relighting, Exposure - Le moteur physique)
+  // 3. BLEND (Digital Darkroom style - Le style artistique)
+  // 4. SECURITY LOCKS (Contraintes EN DERNIER - Pour verrouiller le résultat)
   //
-  // LOGIQUE: L'IA doit d'abord VOIR ce qu'elle traite, puis comprendre les LIMITES,
-  // puis appliquer les TECHNIQUES. Order is CRITICAL for prompt comprehension.
+  // LOGIQUE: L'IA doit d'abord VOIR, puis COMPRENDRE la physique, puis APPLIQUER
+  // le style, et finalement être CONTRAINTE par les locks de sécurité.
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
     // ─────────────────────────────────────────────────────────────────────────
@@ -1637,38 +1715,37 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     ASPECT_RATIO_DIRECTIVE,   // 0b. PRO TOOLS - Outpainting to target ratio
 
     // ─────────────────────────────────────────────────────────────────────────
-    // 📸 ÉTAGE 1: GEMINI CONTEXT (AI VISION - NON-COMPRESSED)
-    // AI must SEE the image BEFORE receiving constraints
+    // 📸 ÉTAGE 1: GEMINI INTENT (AI VISION - L'IA voit avant d'agir)
     // ─────────────────────────────────────────────────────────────────────────
-    CONTEXT,                  // 1a. CONTEXT - Gemini analysis (FULL natural language)
-    GEMINI_RECIPE,            // 1b. CONTEXT - Variant-specific recipe instruction
+    CONTEXT,                  // 1a. GEMINI - Analyse de l'image (vision)
+    GEMINI_RECIPE,            // 1b. GEMINI - Instructions variant-spécifiques
 
     // ─────────────────────────────────────────────────────────────────────────
-    // 🔒 ÉTAGE 2: SECURITY LOCKS (FORBIDDEN OPERATIONS)
-    // AI UNDERSTANDS what it CANNOT modify
-    // ─────────────────────────────────────────────────────────────────────────
-    SCENE_GEOMETRY_LOCK,      // 2a. LOCK - Background pixels FROZEN
-    BIOMETRIC_LOCK,           // 2b. LOCK - Facial/Animal structure LOCKED
-    CLOTHING_LOCK,            // 2c. LOCK - Garment hue/luminance PRESERVED
-    POSE_LOCK,                // 2d. LOCK - Body position STATIC
-    SCENE_LOCK,               // 2e. LOCK - Scene geometry PRESERVED
-    SKIN_PROTECTION,          // 2f. LOCK - Ethnic skin tone CIE Lab LOCKED
-    SMART_RESTORATION_LOCK,   // 2g. LOCK - Deblur alignment with original pixels
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // 💡 ÉTAGE 3: PHYSICS ENGINE (Lighting + Depth Masking)
+    // 💡 ÉTAGE 2: PHYSICS ENGINE (Lighting + Exposure + Technical)
     // AI UNDERSTANDS the physics rules for this variant
     // ─────────────────────────────────────────────────────────────────────────
-    LIGHTING_DIRECTIVE,       // 3a. PHYSICS - Relighting rules (V4=NONE, V1-V3=ALLOWED)
-    EXPOSURE_EQUALIZER,       // 3b. PHYSICS - v10.6 Backlight fix (brighten foreground)
-    MOIRE_GUARD,              // 3c. PHYSICS - Anti-moiré for fashion
+    LIGHTING_DIRECTIVE,       // 2a. PHYSICS - Relighting rules (V4=NONE, V1-V3=ALLOWED)
+    EXPOSURE_EQUALIZER,       // 2b. PHYSICS - v10.6 Backlight fix (brighten foreground)
+    MOIRE_GUARD,              // 2c. PHYSICS - Anti-moiré for fashion
+    SMART_RESTORATION_LOCK,   // 2d. PHYSICS - Deblur strategy (DEBLUR_MODE or PRESERVE)
 
     // ─────────────────────────────────────────────────────────────────────────
-    // 🎬 ÉTAGE 4: DIGITAL DARKROOM (Style Application)
-    // AI APPLIES the signature blend AFTER understanding all constraints
+    // 🎬 ÉTAGE 3: BLEND (Digital Darkroom Style Application)
+    // AI APPLIES the signature blend (V1/V2/V3/V4 technique)
     // ─────────────────────────────────────────────────────────────────────────
-    ZONE_SYSTEM,              // 4a. BLEND - V1/V2/V3/V4 signature technique
-    AVOID_SECTION             // 4b. BLEND - Negative prompts (what to avoid)
+    ZONE_SYSTEM,              // 3a. BLEND - Signature technique (Sculptor/Colorist/etc.)
+    AVOID_SECTION,            // 3b. BLEND - Negative prompts (what to avoid)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🔒 ÉTAGE 4: SECURITY LOCKS (CONSTRAINTS LAST - Verrouillage final)
+    // AI is CONSTRAINED after understanding what to do
+    // ─────────────────────────────────────────────────────────────────────────
+    SCENE_GEOMETRY_LOCK,      // 4a. LOCK - Background pixels FROZEN
+    BIOMETRIC_LOCK,           // 4b. LOCK - Facial/Animal structure LOCKED
+    CLOTHING_LOCK,            // 4c. LOCK - Garment hue/luminance PRESERVED
+    POSE_LOCK,                // 4d. LOCK - Body position STATIC
+    SCENE_LOCK,               // 4e. LOCK - Scene geometry PRESERVED
+    SKIN_PROTECTION           // 4f. LOCK - Ethnic skin tone CIE Lab LOCKED
   ].filter(s => s && s.length > 0);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1855,10 +1932,12 @@ ${motor.colorDirective}`.trim();
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 🚫 v8.0.7 NON-HUMAN CATEGORY SAFEGUARD - Explicit Vocabulary Routing
-  // v8.0.20 FIX: Separate animal routing from material objects
+  // 👔 V10.0 OUTFIT LOGIC (INTERNAL) - Replaces external getOutfitDirective
   // ═══════════════════════════════════════════════════════════════════════════
   const categoryLower = (category || '').toLowerCase();
+  const derivativeLower = (derivative || '').toLowerCase();
+  const framingLower = (params.framingType || '').toLowerCase();
+
   const isHumanCategory =
     categoryLower.includes('selfie') ||
     categoryLower.includes('portrait') ||
@@ -1867,6 +1946,68 @@ ${motor.colorDirective}`.trim();
     categoryLower.includes('fashion') ||
     categoryLower.includes('headshot') ||
     categoryLower.includes('beauty');
+
+  // OUTFIT applies ONLY to humans with visible body
+  if (isHumanCategory) {
+    let outfitDirective = '';
+
+    // Check Framing FIRST - Face/Closeup = LOCK (no outfit changes)
+    if (framingLower.includes('face') || framingLower.includes('closeup') || framingLower.includes('headshot') || framingLower.includes('close')) {
+      outfitDirective = `
+👔 OUTFIT_LOCK (FACE-ONLY):
+Framing=Face/Closeup. Visible_collar/neckline=PRESERVED. No_wardrobe_change.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: LOCKED (face-only framing)`);
+    }
+    // Body visible - apply derivative-specific outfit logic
+    else if (derivativeLower.includes('cyberpunk') || derivativeLower.includes('cyber') || derivativeLower.includes('neon')) {
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (CYBERPUNK):
+STYLE: Techwear, matte black layers, futuristic structure.
+FABRIC: Technical materials, reflective accents, urban tactical.
+⛔ FORBIDDEN: Traditional suits, formal wear, bright colors.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: CYBERPUNK techwear applied`);
+    }
+    else if (derivativeLower.includes('vacation') || derivativeLower.includes('travel') || derivativeLower.includes('beach')) {
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (VACATION):
+STYLE: Casual linen, summer wear, relaxed fit.
+FABRIC: Light, breathable, natural textures.
+⛔ FORBIDDEN: Suits, formal wear, heavy fabrics.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: VACATION casual applied`);
+    }
+    else if (derivativeLower.includes('linkedin') || derivativeLower.includes('corporate') || derivativeLower.includes('business') || derivativeLower.includes('professional')) {
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (PROFESSIONAL):
+STYLE: Professional blazer, structured shoulders, business attire.
+FABRIC: Premium wool, crisp cotton, quality textures.
+COLORS: Navy, charcoal, black, subtle patterns.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: PROFESSIONAL blazer applied`);
+    }
+    else if (derivativeLower.includes('dating') || derivativeLower.includes('tinder') || derivativeLower.includes('romance')) {
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (DATING):
+STYLE: Stylish casual, well-fitted, approachable yet attractive.
+FABRIC: Quality fabrics with texture. Avoid formal stiffness.
+VIBE: Confident but not overdressed.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: DATING casual applied`);
+    }
+    else {
+      // Default: High quality upgrade of existing style
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (DEFAULT):
+STYLE: High-quality fabric upgrade. Preserve original style category.
+FABRIC: Enhance texture quality, improve fit appearance.
+RULE: Better version of current style, not a costume change.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: DEFAULT upgrade applied`);
+    }
+
+    fullDirective = `${fullDirective}\n${outfitDirective}`;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚫 v8.0.7 NON-HUMAN CATEGORY SAFEGUARD - Explicit Vocabulary Routing
+  // v8.0.20 FIX: Separate animal routing from material objects
+  // ═══════════════════════════════════════════════════════════════════════════
 
   // v8.0.20: Separate animal detection - animals are NOT material objects!
   const isAnimalCategory = categoryLower.includes('pet') || categoryLower.includes('animal');
