@@ -1279,6 +1279,13 @@ Do not change, add, or remove any clothing items. Improve fabric texture only.`.
   const catLowerForGroup = (category || '').toLowerCase();
   const isGroupCategory = catLowerForGroup.includes('group') || catLowerForGroup.includes('couple');
 
+  // 🛡️ v10.2: POLYMORPHIC DEBLUR - Category-aware restoration terminology
+  const isAnimalCategoryDeblur = catLowerForGroup.includes('pet') || catLowerForGroup.includes('animal');
+  const isFoodCategoryDeblur = catLowerForGroup.includes('food') || catLowerForGroup.includes('cuisine') || catLowerForGroup.includes('dish');
+  const isProductCategoryDeblur = catLowerForGroup.includes('product') || catLowerForGroup.includes('object') || catLowerForGroup.includes('tech');
+  const isArchCategoryDeblur = catLowerForGroup.includes('architecture') || catLowerForGroup.includes('real estate') || catLowerForGroup.includes('interior');
+  const isHumanCategoryDeblur = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty'].some(h => catLowerForGroup.includes(h));
+
   let SMART_RESTORATION_LOCK = '';
 
   if (isBlurrySource && isGroupCategory) {
@@ -1290,8 +1297,43 @@ No bokeh on any face. Ensemble restoration.
 Each person: structure locked, identity preserved.
 Sharpen all subjects simultaneously. Same group, sharp quality.`.trim();
     console.log(`[FaithfulEngine] 👥 GROUP_DEBLUR v10.12: ACTIVATED (group photo, multi-face restoration)`);
+  } else if (isBlurrySource && isAnimalCategoryDeblur) {
+    // ANIMAL DEBLUR: Fur-specific restoration
+    SMART_RESTORATION_LOCK = `
+ANIMAL DEBLUR MODE: Source is blurry.
+Structure locked. Same animal, same pose. Regenerate sharp fur texture.
+Fur strands defined. Whiskers visible. Eye detail crisp.
+Aggressive sharpening. Same animal, sharp quality. No breed change.`.trim();
+    console.log(`[FaithfulEngine] 🐾 ANIMAL_DEBLUR v10.2: ACTIVATED (animal category, fur restoration)`);
+  } else if (isBlurrySource && isFoodCategoryDeblur) {
+    // FOOD DEBLUR: Texture and freshness restoration
+    SMART_RESTORATION_LOCK = `
+FOOD DEBLUR MODE: Source is blurry.
+Composition locked. Same dish, same presentation. Regenerate sharp textures.
+Surface details crisp. Steam visible. Colors appetizing (no blue cast).
+Deep focus f/16 simulation. ENTIRE dish sharp, no macro blur.
+Aggressive sharpening. Same food, sharp appetizing quality.`.trim();
+    console.log(`[FaithfulEngine] 🍕 FOOD_DEBLUR v10.2: ACTIVATED (food category, texture restoration)`);
+  } else if (isBlurrySource && isProductCategoryDeblur) {
+    // PRODUCT DEBLUR: Material and label restoration
+    SMART_RESTORATION_LOCK = `
+PRODUCT DEBLUR MODE: Source is blurry.
+Object locked. Same product, same angle. Regenerate sharp material textures.
+Edges crisp. Label text readable. Material definition sharp.
+Deep focus f/16 simulation. ENTIRE product sharp, front to back.
+Aggressive sharpening. Same product, sharp commercial quality.`.trim();
+    console.log(`[FaithfulEngine] 📦 PRODUCT_DEBLUR v10.2: ACTIVATED (product category, material restoration)`);
+  } else if (isBlurrySource && isArchCategoryDeblur) {
+    // ARCHITECTURE DEBLUR: Lines and material restoration
+    SMART_RESTORATION_LOCK = `
+ARCHITECTURE DEBLUR MODE: Source is blurry.
+Geometry locked. Same building, same angle. Regenerate sharp details.
+Lines crisp. Material textures defined. Edges sharp.
+Deep focus simulation. ENTIRE scene sharp, foreground to background.
+Aggressive sharpening. Same architecture, sharp quality.`.trim();
+    console.log(`[FaithfulEngine] 🏛️ ARCHITECTURE_DEBLUR v10.2: ACTIVATED (architecture category)`);
   } else if (isBlurrySource) {
-    // SINGLE SUBJECT DEBLUR
+    // SINGLE SUBJECT DEBLUR (Human default)
     SMART_RESTORATION_LOCK = `
 DEBLUR MODE: Source is blurry.
 Structure locked. Same face, same pose. Regenerate sharp texture.
@@ -1299,10 +1341,20 @@ Eyes crisp. Skin pores visible. Hair strands defined.
 Aggressive sharpening. Same person, sharp quality.`.trim();
     console.log(`[FaithfulEngine] 🔴 DEBLUR_MODE v10.6: ACTIVATED (source detected as BLURRY)`);
   } else {
+    // PRESERVE MODE (Sharp source)
+    const preserveDetail = isHumanCategoryDeblur
+      ? 'Gaze locked. Same person, improved quality.'
+      : isAnimalCategoryDeblur
+        ? 'Same animal, improved quality.'
+        : isFoodCategoryDeblur
+          ? 'Same dish, improved appetizing quality.'
+          : isProductCategoryDeblur
+            ? 'Same product, improved commercial quality.'
+            : 'Same subject, improved quality.';
+
     SMART_RESTORATION_LOCK = `
 PRESERVE MODE: Source is sharp.
-Enhance existing detail. No feature movement. Gaze locked.
-Same person, improved quality.`.trim();
+Enhance existing detail. No feature movement. ${preserveDetail}`.trim();
     console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v10.6: ACTIVATED (source is SHARP)`);
   }
 
@@ -5511,15 +5563,16 @@ export function getSignatureBlend(
   // Route to appropriate blend builder
   // 🎯 v9.6: Pass removalPoints to V3 (Editorial) for Magic Eraser exception
   // 🛡️ v10.3: Pass isHumanCategory for anatomical safety
+  // 🛡️ v10.2: Pass catLower to V3/V4 for POLYMORPHIC category adaptation (Food/Animal/Product)
   switch (blendIndex) {
     case 0:
       return buildPuristBlend(analysisData, derivative, intensity, isHumanCategory);
     case 1:
       return buildSculptorBlend(analysisData, derivative, intensity, isHumanCategory);
     case 2:
-      return buildEditorialBlend(analysisData, derivative, intensity, removalPoints);
+      return buildEditorialBlend(analysisData, derivative, intensity, removalPoints, isHumanCategory, catLower);
     case 3:
-      return buildCorrectorBlend(analysisData, derivative, intensity);
+      return buildCorrectorBlend(analysisData, derivative, intensity, isHumanCategory, catLower);
     default:
       return buildPuristBlend(analysisData, derivative, intensity, isHumanCategory);
   }
@@ -5879,7 +5932,9 @@ function buildEditorialBlend(
   analysisData: any,
   derivative: string,
   intensity: 'subtle' | 'balanced' | 'intense',
-  removalPoints?: Array<{ x: number; y: number; id: string }>  // 🎯 v9.6: Magic Eraser support
+  removalPoints?: Array<{ x: number; y: number; id: string }>,  // 🎯 v9.6: Magic Eraser support
+  isHumanCategory: boolean = true,  // 🛡️ v10.2: POLYMORPHIC category adaptation
+  catLower: string = ''  // 🛡️ v10.2: Full category string for fine-grained detection
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
@@ -6035,7 +6090,25 @@ TARGET: Make blurry photo CRISP. User expects SHARP result from soft input.`
   const eraserTag = hasMagicEraserActive ? 'Surgical removal allowed.' : 'Pixel integrity.';
   const noiseTag = isoSafetyActive ? 'Noise detected, gentle sharpening.' : '';
   const blurTag = hardSharpenActive ? 'Heavy deblur active, crisp restoration.' : '';
-  const rolloffTag = 'Eyes sharp. Skin smooth. No crunchy texture.';
+  // 🛡️ v10.2: POLYMORPHIC TEXTURE DIRECTIVE based on category
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
+  const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+
+  const rolloffTag = isHumanCategory
+    ? 'Eyes sharp. Skin smooth. No crunchy texture.'
+    : isAnimalCategory
+      ? 'FUR DEFINITION. Individual strand clarity. Eye detail sharp.'
+      : isFoodCategory
+        ? 'FOOD TEXTURE. Fresh, appetizing. Steam and moisture visible.'
+        : isProductCategory
+          ? 'MATERIAL SHARPNESS. Crisp edges. Label text readable.'
+          : isArchCategory
+            ? 'ARCHITECTURAL DETAIL. Lines crisp. Material textures defined.'
+            : 'SURFACE DETAIL. Crisp textures. No crunchy artifacts.';
+
+  console.log(`[V3 OPTICIAN] 🛡️ v10.2 POLYMORPHIC: isHuman=${isHumanCategory}, isAnimal=${isAnimalCategory}, isFood=${isFoodCategory}, isProduct=${isProductCategory}`);
   const wbTag = dzp.warmthShift >= 200 ? 'Warm tones.' : dzp.warmthShift <= -100 ? 'Cool clinical.' : 'Neutral balance.';
 
   return {
@@ -6080,7 +6153,9 @@ ${wbTag} Chromatic aberration removed. Lens distortion corrected.
 function buildCorrectorBlend(
   analysisData: any,
   derivative: string,
-  intensity: 'subtle' | 'balanced' | 'intense'
+  intensity: 'subtle' | 'balanced' | 'intense',
+  isHumanCategory: boolean = true,  // 🛡️ v10.2: POLYMORPHIC category adaptation
+  catLower: string = ''  // 🛡️ v10.2: Full category string for fine-grained detection
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
@@ -6162,18 +6237,43 @@ function buildCorrectorBlend(
       : `Black point: LIFT ${dzp.blackPointMod}% for airy transparency`
     : 'Black point: NEUTRAL (technical accuracy)';
 
+  // 🛡️ v10.2: POLYMORPHIC surface finish based on category
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
+
   // Skin finish directive for frequency separation (v9.1.2: added hyper-real and flash-ready)
-  const skinFinishFS = {
-    'matte': 'MATTE FINISH: Aggressive low-freq smoothing, zero shine in final output',
-    'natural': 'NATURAL FINISH: Balanced low-freq smoothing, authentic skin appearance',
-    'radiant': 'RADIANT FINISH: Gentle low-freq smoothing, preserve healthy luminosity',
-    'glowy': 'GLOWY FINISH: Minimal low-freq smoothing, maximize natural skin glow',
-    'hyper-real': 'HYPER-REAL FINISH: Minimal smoothing, maximum pore/texture visibility',
-    'flash-ready': 'FLASH-READY FINISH: Balanced smoothing with flash-burn protection'
-  }[dzp.skinFinish] || 'NATURAL FINISH: Balanced approach';
+  // v10.2: POLYMORPHIC - adapts terminology to category
+  const skinFinishFS = isHumanCategory
+    ? {
+        'matte': 'MATTE SKIN: Aggressive low-freq smoothing, zero shine',
+        'natural': 'NATURAL SKIN: Balanced smoothing, authentic texture',
+        'radiant': 'RADIANT SKIN: Gentle smoothing, healthy luminosity',
+        'glowy': 'GLOWY SKIN: Minimal smoothing, natural glow preserved',
+        'hyper-real': 'HYPER-REAL SKIN: Maximum pore/texture visibility',
+        'flash-ready': 'FLASH-READY SKIN: Balanced with flash-burn protection'
+      }[dzp.skinFinish] || 'NATURAL SKIN: Authentic appearance'
+    : isAnimalCategory
+      ? 'FUR TEXTURE PRESERVED: Individual strands sharp. No smoothing on fur. Coat patterns locked.'
+      : isFoodCategory
+        ? 'FOOD FRESHNESS PRESERVED: Texture crisp. Colors appetizing. No blue/cold cast. Steam visible.'
+        : isProductCategory
+          ? 'MATERIAL INTEGRITY PRESERVED: Surface finish locked. Reflections accurate. Label text crisp.'
+          : 'SURFACE TEXTURE PRESERVED: Original material properties maintained.';
+
+  console.log(`[V4 RESTORER] 🛡️ v10.2 POLYMORPHIC: isHuman=${isHumanCategory}, isAnimal=${isAnimalCategory}, isFood=${isFoodCategory}, isProduct=${isProductCategory}`);
 
   // v10.11: SEMANTIC COMPRESSION - Telegraphic Midjourney style
-  const skinTag = { 'matte': 'Matte finish.', 'natural': 'Natural texture.', 'radiant': 'Radiant glow.', 'glowy': 'Luminous.', 'hyper-real': 'Maximum detail.', 'flash-ready': 'Flash optimized.' }[dzp.skinFinish] || 'Natural.';
+  // v10.2: POLYMORPHIC skinTag based on category
+  const skinTag = isHumanCategory
+    ? { 'matte': 'Matte finish.', 'natural': 'Natural texture.', 'radiant': 'Radiant glow.', 'glowy': 'Luminous.', 'hyper-real': 'Maximum detail.', 'flash-ready': 'Flash optimized.' }[dzp.skinFinish] || 'Natural.'
+    : isAnimalCategory
+      ? 'Fur strands sharp.'
+      : isFoodCategory
+        ? 'Food textures fresh.'
+        : isProductCategory
+          ? 'Material surfaces crisp.'
+          : 'Textures preserved.';
   const blackTag = dzp.blackPointMod > 0 ? 'Crushed blacks.' : dzp.blackPointMod < 0 ? 'Lifted shadows.' : '';
   const corrTag = corrections.length > 0 ? corrections.map(c => c.split(':')[0]).join(', ') + ' corrected.' : 'Optimized.';
 
