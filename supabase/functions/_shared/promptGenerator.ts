@@ -1110,7 +1110,7 @@ export interface FaithfulEngineParams {
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints } = params;
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v10.3 (ANATOMICAL SAFETY) for Variant ${variantIndex} (${intensity})`);
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v10.14 (GROUP PRIORITY FIX) for Variant ${variantIndex} (${intensity})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 0a. PRO TOOLS DETECTION - v10.6 FIX SHRINKING BUG
@@ -1709,19 +1709,47 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7. FINAL ASSEMBLY - V10.0 QUANTUM ORDER (GEMINI → PHYSICS → BLEND → LOCKS)
+  // 6g. GROUP_PRIORITY - v10.14 FIX: Multi-Face Focus MUST BE FIRST
   // ═══════════════════════════════════════════════════════════════════════════
-  // V10.0 QUANTUM ORDER:
-  // 0. PRO TOOLS (Magic Eraser / Outpainting - Priority overrides)
-  // 1. GEMINI INTENT (AI SEES the image FIRST - L'intention avant l'action)
-  // 2. PHYSICS ENGINE (Relighting, Exposure - Le moteur physique)
-  // 3. BLEND (Digital Darkroom style - Le style artistique)
-  // 4. SECURITY LOCKS (Contraintes EN DERNIER - Pour verrouiller le résultat)
+  // CRITICAL FIX: Group photo bokeh persists because focus instruction was at END
+  // Nano Banana applies Style (bokeh) BEFORE reading the focus instruction
+  // SOLUTION: GROUP_PRIORITY must be THE VERY FIRST LINE of the prompt
+  // ORDER: [GROUP_PRIORITY] → [PRO_TOOLS] → [GEMINI] → [PHYSICS] → [BLEND] → [LOCKS]
+  // ═══════════════════════════════════════════════════════════════════════════
+  let GROUP_PRIORITY = '';
+
+  if (isGroupCategory) {
+    GROUP_PRIORITY = `
+🎯 GROUP PHOTO PRIORITY (v10.14 - READ THIS FIRST):
+MULTI-PLANE FOCUS: f/16 deep focus simulation. INFINITE DEPTH OF FIELD.
+RECONSTRUCT ALL FACES: Sharpen background faces to match foreground quality.
+EVERY person in this photo MUST be in SHARP focus - front row AND back row equally.
+⛔ NO BOKEH on ANY face. ⛔ NO soft focus on ANY person. ⛔ REMOVE motion blur.
+This is a GROUP/COUPLE photo. ALL faces are equally important.
+FAILURE TO SHARPEN ALL FACES = COMPLETE FAILURE.`.trim();
+    console.log(`[FaithfulEngine] 👥 v10.14 GROUP_PRIORITY: INJECTED AT TOP (multi-face deep focus)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 7. FINAL ASSEMBLY - V10.14 QUANTUM ORDER (GROUP → GEMINI → PHYSICS → BLEND → LOCKS)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.14 QUANTUM ORDER:
+  // 0. GROUP_PRIORITY (Multi-face focus - MUST BE FIRST for groups/couples)
+  // 1. PRO TOOLS (Magic Eraser / Outpainting - Priority overrides)
+  // 2. GEMINI INTENT (AI SEES the image FIRST - L'intention avant l'action)
+  // 3. PHYSICS ENGINE (Relighting, Exposure - Le moteur physique)
+  // 4. BLEND (Digital Darkroom style - Le style artistique)
+  // 5. SECURITY LOCKS (Contraintes EN DERNIER - Pour verrouiller le résultat)
   //
-  // LOGIQUE: L'IA doit d'abord VOIR, puis COMPRENDRE la physique, puis APPLIQUER
-  // le style, et finalement être CONTRAINTE par les locks de sécurité.
+  // LOGIQUE: Pour les groupes, l'IA doit d'abord COMPRENDRE que TOUS les visages
+  // doivent être nets AVANT d'appliquer tout style artistique (bokeh, etc.)
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🎯 ÉTAGE 0: GROUP PRIORITY (MUST BE FIRST - v10.14)
+    // For group/couple photos, multi-face focus instruction BEFORE any style
+    // ─────────────────────────────────────────────────────────────────────────
+    GROUP_PRIORITY,             // 0. GROUP - Multi-face deep focus (f/16) FIRST
     // ─────────────────────────────────────────────────────────────────────────
     // 🔴 ÉTAGE 0: PRO TOOLS OVERRIDES (HIGHEST PRIORITY)
     // Magic Eraser and Outpainting MUST come first - they override locks
@@ -1805,21 +1833,18 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   console.log(`[FaithfulEngine] 🔐 v10.5 CENTER-SAFE REMINDER added (${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} mode)`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 7b. GROUP FOCUS LOCK - v10.2 CRITICAL FIX (AFTER BLEND to prevent overwrite)
+  // 7b. GROUP FOCUS REINFORCEMENT - v10.14 DUAL INJECTION STRATEGY
   // ═══════════════════════════════════════════════════════════════════════════
-  // Problem: Group photos still had bokeh on back row faces even with multi-face deblur
-  // Solution: Force f/16 deep focus instruction at the VERY END to ensure it's not overwritten
+  // v10.14 FIX: GROUP_PRIORITY is now injected at TOP (BEFORE style application)
+  // However, we ALSO add a final reminder at END for maximum reinforcement
+  // The AI sees "ALL FACES SHARP" FIRST and LAST = maximum compliance
   // ═══════════════════════════════════════════════════════════════════════════
   if (isGroupCategory) {
-    const GROUP_FOCUS_LOCK = `
-🎯 FINAL GROUP FOCUS (v10.2 - ABSOLUTE PRIORITY):
-DEEP FOCUS f/16. ALL FACES MUST BE SHARP.
-Front row faces = SHARP. Back row faces = EQUALLY SHARP.
-NO bokeh on ANY face. NO soft focus on ANY person.
-This is a GROUP PHOTO. Every single person must be in perfect focus.
-FAILURE TO SHARPEN ALL FACES = FAILURE.`.trim();
-    sections.push(GROUP_FOCUS_LOCK);
-    console.log(`[FaithfulEngine] 👥 v10.2 GROUP_FOCUS_LOCK: FORCED f/16 deep focus at END of prompt`);
+    const GROUP_FINAL_REINFORCEMENT = `
+⛔ FINAL GROUP REMINDER (v10.14):
+REREAD THE TOP INSTRUCTION. ALL faces sharp. NO bokeh. f/16 deep focus.`.trim();
+    sections.push(GROUP_FINAL_REINFORCEMENT);
+    console.log(`[FaithfulEngine] 👥 v10.14 GROUP_FINAL_REINFORCEMENT: DUAL INJECTION (TOP + END)`);
   }
 
   const fullPrompt = sections.join('\n\n');
@@ -1836,7 +1861,7 @@ FAILURE TO SHARPEN ALL FACES = FAILURE.`.trim();
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.6 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySource ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.14 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySource ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ' | GROUP_PRIORITY' : ''}`);
 
   return fullPrompt;
 }
