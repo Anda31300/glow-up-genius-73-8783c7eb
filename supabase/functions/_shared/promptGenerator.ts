@@ -1697,7 +1697,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     // AI APPLIES the signature blend (V1/V2/V3/V4 technique)
     // ─────────────────────────────────────────────────────────────────────────
     ZONE_SYSTEM,              // 3a. BLEND - Signature technique (Sculptor/Colorist/etc.)
-    AVOID_SECTION,            // 3b. BLEND - Negative prompts (what to avoid)
+    // v10.13: AVOID_SECTION REMOVED - Negatives go to API negative_prompt (aiClient.ts), not in positive prompt
 
     // ─────────────────────────────────────────────────────────────────────────
     // 🔒 ÉTAGE 4: SECURITY LOCKS (CONSTRAINTS LAST - Verrouillage final)
