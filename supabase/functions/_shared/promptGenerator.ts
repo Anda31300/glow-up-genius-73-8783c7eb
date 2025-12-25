@@ -1822,14 +1822,22 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
 
     // ─────────────────────────────────────────────────────────────────────────
     // 🔒 ÉTAGE 4: SECURITY LOCKS (CONSTRAINTS LAST - Verrouillage final)
-    // AI is CONSTRAINED after understanding what to do
+    // v9.6.11 GROUP UNLOCK: For groups, DISABLE preservation locks to allow RECONSTRUCTION
     // ─────────────────────────────────────────────────────────────────────────
-    SCENE_GEOMETRY_LOCK,      // 4a. LOCK - Background pixels FROZEN
-    BIOMETRIC_LOCK,           // 4b. LOCK - Facial/Animal structure LOCKED
-    CLOTHING_LOCK,            // 4c. LOCK - Garment hue/luminance PRESERVED
-    POSE_LOCK,                // 4d. LOCK - Body position STATIC
-    SCENE_LOCK,               // 4e. LOCK - Scene geometry PRESERVED
-    SKIN_PROTECTION           // 4f. LOCK - Ethnic skin tone CIE Lab LOCKED
+    // 🔥 GROUP UNLOCK v9.6.11: Groups get RECONSTRUCTION priority, not PRESERVATION
+    isGroupCategory ? '' : SCENE_GEOMETRY_LOCK,      // 4a. DISABLED for groups
+    BIOMETRIC_LOCK,                                   // 4b. KEEP - Face structure still matters
+    isGroupCategory ? '' : CLOTHING_LOCK,            // 4c. DISABLED for groups
+    isGroupCategory ? '' : POSE_LOCK,                // 4d. DISABLED for groups
+    isGroupCategory ? '' : SCENE_LOCK,               // 4e. DISABLED for groups
+    SKIN_PROTECTION,                                  // 4f. KEEP - Skin tone protection
+    // 🔥 GROUP UNLOCK: Inject compact reconstruction priority for groups
+    isGroupCategory ? `
+🔥 GROUP PRIORITY (v9.6.11 - RECONSTRUCTION MODE):
+SACRIFICE background detail to SAVE faces. RECONSTRUCT facial features at all costs.
+IGNORE clothing texture if necessary to sharpen faces. F/16 DEEP FOCUS MANDATORY.
+ALL faces = PRIMARY targets. Background = secondary. Quality > Preservation.
+RE-DRAW blurry features. Do not just "enhance" - RESTORE from context.` : ''
   ].filter(s => s && s.length > 0);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1863,9 +1871,10 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
 🎯 RULE: Surgical removal ONLY. Everything outside targets = PIXEL-PERFECT preserved.`;
   } else {
     // STANDARD MODE - Full lock (with GROUP RESTORATION variant v9.6.6)
-    const isGroupCategoryForReminder = catLower.includes('couple') || catLower.includes('group');
+    // 🔥 v9.6.11 FIX: Use isGroupCategory (FORCE BRUTE) instead of weak detection
+    // This ensures "Enhance what EXISTS" is replaced with "HIGH-FIDELITY RESTORATION" for all groups
 
-    if (isGroupCategoryForReminder) {
+    if (isGroupCategory) {
       // v9.6.6: GROUP RESTORATION PROTOCOL - Aggressive face reconstruction
       SCENE_LOCK_REMINDER = `
 🔐 FINAL REMINDER (v9.6.6 GROUP RESTORATION PROTOCOL):
@@ -1877,7 +1886,7 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
 The input has motion blur/defocus on background faces. Do NOT preserve the blur.
 RECONSTRUCT lost facial features. INFER details from context.
 Sharpening is PRIORITY 1. ALL faces must be EQUALLY sharp.
-🎯 RULE: This is HIGH-FIDELITY RESTORATION, not conservative preservation.`;
+🎯 RULE: RESTORE quality. RE-DRAW faces. Do not just "enhance" - REBUILD.`;
       console.log(`[FaithfulEngine] 👥 v9.6.6 GROUP RESTORATION PROTOCOL: Aggressive face reconstruction enabled`);
     } else {
       // Standard non-group mode
