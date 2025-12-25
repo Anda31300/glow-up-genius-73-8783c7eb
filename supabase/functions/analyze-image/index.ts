@@ -255,6 +255,21 @@ function normalizeScores(rawResult: any, weights: Weights): any {
     detected_gender: rawResult.detected_gender || null,
     gender_confidence: rawResult.gender_confidence || null,
     detected_age_group: rawResult.detected_age_group || null,
+    // 👥 PERSON COUNT v9.6.8: Transfer for group deblur algorithms
+    person_count: (() => {
+      const count = parseInt(rawResult.person_count, 10);
+      if (Number.isFinite(count) && count >= 0) {
+        console.log(`[normalizeScores] 👥 PERSON COUNT: ${count} people detected`);
+        return count;
+      }
+      // Fallback: infer from detected_gender
+      if (rawResult.detected_gender === 'mixed') {
+        console.log(`[normalizeScores] 👥 PERSON COUNT: Inferred 2+ from mixed gender`);
+        return 2; // At least 2 for mixed
+      }
+      console.log(`[normalizeScores] 👥 PERSON COUNT: Defaulting to 1`);
+      return 1; // Default to 1 person
+    })(),
     // 🎭 STAGING SUGGESTIONS: Transfer add/remove suggestions from Gemini
     staging_suggestions: rawResult.staging_suggestions || { add: [], remove: [] },
     // 🔬 TECHNICAL DIAGNOSIS v5.0: Transfer photo retoucher analysis from Gemini
@@ -772,6 +787,8 @@ interface ComplianceContext {
   gender_confidence: number | null;
   detected_age_group: string | null;
   staging_suggestions: { add: string[]; remove: string[] } | null;
+  // 👥 v9.6.8 - Person count for group deblur
+  person_count: number;
 }
 
 /**
@@ -1573,7 +1590,9 @@ serve(async (req) => {
         detected_gender: result.detected_gender,
         gender_confidence: result.gender_confidence,
         detected_age_group: result.detected_age_group,
-        staging_suggestions: result.staging_suggestions
+        staging_suggestions: result.staging_suggestions,
+        // 👥 v9.6.8 - Person count for group deblur
+        person_count: result.person_count
       };
 
       const guardedStrategies = applyComplianceGuards(finalStrategies, complianceContext);

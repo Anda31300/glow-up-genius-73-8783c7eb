@@ -633,7 +633,12 @@ serve(async (req) => {
                 // 🎯 v9.6 PRO TOOLS: Magic Eraser & Outpainting
                 removalPoints,
                 targetAspectRatio,
-                originalAspectRatio  // 🎯 v9.6.3: For SCENE EXTENSION comparison
+                originalAspectRatio,  // 🎯 v9.6.3: For SCENE EXTENSION comparison
+                // 👥 v9.6.8: Person count for group deblur
+                personCount: geminiAnalysisData?.person_count || 1,
+                isBlurrySource: geminiAnalysisData?.technical_diagnosis?.sharpness === 'soft' ||
+                                geminiAnalysisData?.technical_diagnosis?.sharpness === 'motion_blur' ||
+                                geminiAnalysisData?.technical_diagnosis?.sharpness === 'out_of_focus'
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
@@ -723,18 +728,23 @@ serve(async (req) => {
             }
 
             // =========================================================
-            // 👥 GROUP STRENGTH BOOST v9.6.6 - Multi-Face Deblur Power
+            // 👥 GROUP STRENGTH BOOST v9.6.8 - AGGRESSIVE Multi-Face Deblur
             // =========================================================
-            // Group photos have faces at various distances from camera.
-            // Background faces are often blurry and need aggressive reconstruction.
-            // Below 0.62, the AI cannot mathematically reconstruct lost facial details.
-            const GROUP_MIN_STRENGTH = 0.62;
+            // PROBLEM: With 5+ faces, background faces remain blurry because:
+            // 1. Small faces = fewer pixels to work with
+            // 2. AI "attention budget" is split across all faces
+            // 3. 0.62 is not enough latitude for aggressive reconstruction
+            //
+            // SOLUTION v9.6.8: AGGRESSIVE strength for groups
+            // - 0.75 gives AI enough freedom to RECONSTRUCT detail for tiny faces
+            // - Combined with INVERSE_PRIORITY (smallest first) and ANTI-BLUR negative prompts
+            const GROUP_MIN_STRENGTH = 0.75; // v9.6.8 AGGRESSIVE: Was 0.62, now 0.75
             const isGroupCategory = category.toLowerCase().includes('couple') || category.toLowerCase().includes('group');
 
             if (isGroupCategory && renderMode === 'faithful' && finalStrength < GROUP_MIN_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = GROUP_MIN_STRENGTH;
-              console.log(`[Variant ${i}] 👥 GROUP STRENGTH BOOST v9.6.6: Couple/Group Faithful → strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (min ${GROUP_MIN_STRENGTH} for face reconstruction)`);
+              console.log(`[Variant ${i}] 👥 GROUP STRENGTH BOOST v9.6.8 AGGRESSIVE: Couple/Group Faithful → strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (AGGRESSIVE min ${GROUP_MIN_STRENGTH} for multi-face reconstruction)`);
             }
 
             // =========================================================

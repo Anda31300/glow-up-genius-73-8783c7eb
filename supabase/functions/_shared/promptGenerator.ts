@@ -1088,6 +1088,9 @@ export interface FaithfulEngineParams {
   targetAspectRatio?: 'original' | '1:1' | '4:5' | '9:16' | '16:9';
   originalAspectRatio?: string;  // Detected from image (e.g., "3:4", "16:9")
   removalPoints?: Array<{ x: number; y: number; id: string }>;  // Magic Eraser points
+  // 👥 v9.6.8 GROUP DEBLUR
+  personCount?: number;      // Number of people in image (from Gemini)
+  isBlurrySource?: boolean;  // True if image has blur/motion blur/out of focus
 }
 
 /**
@@ -1108,9 +1111,13 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints } = params;
+  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource } = params;
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v10.14 (GROUP PRIORITY FIX) for Variant ${variantIndex} (${intensity})`);
+  // 👥 v9.6.8: Detect if this is a multi-person image
+  const isMultiPerson = (personCount || 1) > 1;
+  const effectivePersonCount = personCount || 1;
+
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.6.8 (PERSON_COUNT ACTIVATED) for Variant ${variantIndex} (${intensity}) | 👥 ${effectivePersonCount} person(s) | Blurry: ${isBlurrySource}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 0a. PRO TOOLS DETECTION - v10.6 FIX SHRINKING BUG
@@ -1267,17 +1274,21 @@ Do not change, add, or remove any clothing items. Improve fabric texture only.`.
 
   // Detect if source image is blurry from various signals
   const sharpnessSignal = (coherentPrompt || '').toLowerCase();
-  const isBlurrySource = sharpnessSignal.includes('blur') ||
+  const isBlurryFromPrompt = sharpnessSignal.includes('blur') ||
     sharpnessSignal.includes('soft focus') ||
     sharpnessSignal.includes('out of focus') ||
     sharpnessSignal.includes('flou') ||
     sharpnessSignal.includes('unfocused') ||
     sharpnessSignal.includes('motion blur');
 
+  // v9.6.8: Combine BOTH blur detection methods (param from Gemini + prompt analysis)
+  const isBlurrySourceFinal = isBlurrySource || isBlurryFromPrompt;
+
   // v10.11: SEMANTIC COMPRESSION - Telegraphic style
   // v10.12: GROUP-AWARE DEBLUR - Multi-face deep focus for group photos
+  // v9.6.8: Use personCount for smarter group detection
   const catLowerForGroup = (category || '').toLowerCase();
-  const isGroupCategory = catLowerForGroup.includes('group') || catLowerForGroup.includes('couple');
+  const isGroupCategory = catLowerForGroup.includes('group') || catLowerForGroup.includes('couple') || isMultiPerson;
 
   // 🛡️ v10.2: POLYMORPHIC DEBLUR - Category-aware restoration terminology
   const isAnimalCategoryDeblur = catLowerForGroup.includes('pet') || catLowerForGroup.includes('animal');
@@ -1288,16 +1299,21 @@ Do not change, add, or remove any clothing items. Improve fabric texture only.`.
 
   let SMART_RESTORATION_LOCK = '';
 
-  if (isBlurrySource && isGroupCategory) {
-    // GROUP DEBLUR: Multi-plane focus for ALL faces
+  if (isBlurrySourceFinal && isGroupCategory) {
+    // 👥 v9.6.8: AGGRESSIVE GROUP DEBLUR with personCount awareness
+    const faceCount = effectivePersonCount > 1 ? `${effectivePersonCount} FACES DETECTED.` : '';
     SMART_RESTORATION_LOCK = `
-MULTI-FACE DEBLUR MODE: Group photo is blurry.
-Deep focus f/16 simulation. ALL faces sharp, front row and back row equally.
-No bokeh on any face. Ensemble restoration.
-Each person: structure locked, identity preserved.
-Sharpen all subjects simultaneously. Same group, sharp quality.`.trim();
-    console.log(`[FaithfulEngine] 👥 GROUP_DEBLUR v10.12: ACTIVATED (group photo, multi-face restoration)`);
-  } else if (isBlurrySource && isAnimalCategoryDeblur) {
+🚨 MULTI-FACE AGGRESSIVE DEBLUR MODE (v9.6.8): ${faceCount}
+PROBLEM: Background faces are BLURRY. Foreground faces may be sharp.
+SOLUTION: Process SMALLEST faces FIRST. They need MAXIMUM reconstruction.
+Deep focus f/16 simulation. INFINITE depth of field.
+ALL ${effectivePersonCount} faces EQUALLY sharp - front row AND back row.
+⛔ NO bokeh on ANY face. ⛔ NO soft focus on ANY person.
+RECONSTRUCT lost facial features. INFER details from context.
+Sharpening is PRIORITY 1. This is HIGH-FIDELITY RESTORATION, not preservation.
+FAILURE TO SHARPEN ALL FACES = COMPLETE FAILURE.`.trim();
+    console.log(`[FaithfulEngine] 👥 GROUP_DEBLUR v9.6.8 AGGRESSIVE: ACTIVATED (${effectivePersonCount} people, multi-face restoration)`);
+  } else if (isBlurrySourceFinal && isAnimalCategoryDeblur) {
     // ANIMAL DEBLUR: Fur-specific restoration
     SMART_RESTORATION_LOCK = `
 ANIMAL DEBLUR MODE: Source is blurry.
@@ -1305,7 +1321,7 @@ Structure locked. Same animal, same pose. Regenerate sharp fur texture.
 Fur strands defined. Whiskers visible. Eye detail crisp.
 Aggressive sharpening. Same animal, sharp quality. No breed change.`.trim();
     console.log(`[FaithfulEngine] 🐾 ANIMAL_DEBLUR v10.2: ACTIVATED (animal category, fur restoration)`);
-  } else if (isBlurrySource && isFoodCategoryDeblur) {
+  } else if (isBlurrySourceFinal && isFoodCategoryDeblur) {
     // FOOD DEBLUR: Texture and freshness restoration
     SMART_RESTORATION_LOCK = `
 FOOD DEBLUR MODE: Source is blurry.
@@ -1314,7 +1330,7 @@ Surface details crisp. Steam visible. Colors appetizing (no blue cast).
 Deep focus f/16 simulation. ENTIRE dish sharp, no macro blur.
 Aggressive sharpening. Same food, sharp appetizing quality.`.trim();
     console.log(`[FaithfulEngine] 🍕 FOOD_DEBLUR v10.2: ACTIVATED (food category, texture restoration)`);
-  } else if (isBlurrySource && isProductCategoryDeblur) {
+  } else if (isBlurrySourceFinal && isProductCategoryDeblur) {
     // PRODUCT DEBLUR: Material and label restoration
     SMART_RESTORATION_LOCK = `
 PRODUCT DEBLUR MODE: Source is blurry.
@@ -1323,7 +1339,7 @@ Edges crisp. Label text readable. Material definition sharp.
 Deep focus f/16 simulation. ENTIRE product sharp, front to back.
 Aggressive sharpening. Same product, sharp commercial quality.`.trim();
     console.log(`[FaithfulEngine] 📦 PRODUCT_DEBLUR v10.2: ACTIVATED (product category, material restoration)`);
-  } else if (isBlurrySource && isArchCategoryDeblur) {
+  } else if (isBlurrySourceFinal && isArchCategoryDeblur) {
     // ARCHITECTURE DEBLUR: Lines and material restoration
     SMART_RESTORATION_LOCK = `
 ARCHITECTURE DEBLUR MODE: Source is blurry.
@@ -1332,7 +1348,7 @@ Lines crisp. Material textures defined. Edges sharp.
 Deep focus simulation. ENTIRE scene sharp, foreground to background.
 Aggressive sharpening. Same architecture, sharp quality.`.trim();
     console.log(`[FaithfulEngine] 🏛️ ARCHITECTURE_DEBLUR v10.2: ACTIVATED (architecture category)`);
-  } else if (isBlurrySource) {
+  } else if (isBlurrySourceFinal) {
     // SINGLE SUBJECT DEBLUR (Human default)
     SMART_RESTORATION_LOCK = `
 DEBLUR MODE: Source is blurry.
@@ -1880,7 +1896,7 @@ REREAD THE TOP INSTRUCTION. ALL faces sharp. NO bokeh. f/16 deep focus.`.trim();
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v10.14 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySource ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ' | GROUP_PRIORITY' : ''}`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.6.8 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySourceFinal ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ` | GROUP_PRIORITY(${effectivePersonCount})` : ''}`);
 
   return fullPrompt;
 }
@@ -2848,9 +2864,32 @@ ${eyePhysics}
   }
 
   // 📸 3B. ZOOM GUARD PROTECTION (if zoom risk detected)
+  // v9.6.8: Clean toxic "accept blur" phrases for group deblur mode
   if (zoomRisk.preservationInjection) {
+    let cleanedInjection = zoomRisk.preservationInjection;
+
+    // 🔧 v9.6.8 GROUP DEBLUR OVERRIDE: Calculate blur and group status from context
+    const catLowerZoom = (category || '').toLowerCase();
+    const isGroupCategoryZoom = catLowerZoom.includes('group') || catLowerZoom.includes('couple');
+    const isBlurrySourceZoom = technical_diagnosis?.sharpness === 'soft' ||
+                                technical_diagnosis?.sharpness === 'motion_blur' ||
+                                technical_diagnosis?.sharpness === 'out_of_focus';
+
+    // Remove blur-preserving instructions if in group deblur mode
+    if (isBlurrySourceZoom && isGroupCategoryZoom) {
+      cleanedInjection = cleanedInjection
+        // Remove "accept blur" type phrases
+        .replace(/if blurry,?\s*accept blur[^.]*\./gi, 'RECONSTRUCT sharp details from context.')
+        .replace(/keep it soft[^.]*authentic[^.]*\./gi, 'SHARPEN all faces equally.')
+        .replace(/preserve.*blur/gi, 'RESTORE sharpness')
+        .replace(/don'?t invent sharp details/gi, 'INFER sharp details from facial context')
+        .replace(/preserve biological texture/gi, 'RECONSTRUCT biological texture')
+        .replace(/preserve.*texture/gi, 'RESTORE texture');
+      console.log(`[ContextualPrompt] 🔧 v9.6.8: Cleaned toxic "accept blur" from ZOOM GUARD for GROUP DEBLUR`);
+    }
+
     sections.push('📸 ZOOM GUARD (Anti-Hallucination Protection):');
-    sections.push(zoomRisk.preservationInjection);
+    sections.push(cleanedInjection);
   }
 
   // 🌐 3C. MODE PHILOSOPHY (from Universal Matrix)

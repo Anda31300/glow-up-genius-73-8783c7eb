@@ -370,6 +370,7 @@ You MUST return ONLY valid JSON. NO explanations, NO markdown, NO "Here is...".
   "detected_gender": "female" | "male" | "mixed" | "unknown",
   "gender_confidence": 0.0-1.0,
   "detected_age_group": "child" | "teen" | "adult" | "senior" | "unknown",
+  "person_count": 1, // INTEGER: Exact number of people visible (0 if no people)
   "staging_suggestions": {
     "add": ["element1", "element2"],
     "remove": ["unwanted_element"]
@@ -432,6 +433,18 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
   • "detected_gender": "female" | "male" | "mixed" | "unknown"
   • "gender_confidence": 0.95 (0.0-1.0 scale)
   • "detected_age_group": "adult" | "child" | "teen" | "senior" | "unknown"
+
+👥 **MANDATORY: PERSON COUNT** (v9.6.8 - CRITICAL FOR GROUP DEBLUR):
+- Count the EXACT number of people visible in the image
+- Include ALL people: foreground AND background, regardless of size or blur level
+- This is CRITICAL for multi-face sharpening algorithms
+- Return in field: "person_count": 5 (integer, 0 if no people visible)
+- Examples:
+  • Solo portrait → person_count: 1
+  • Couple → person_count: 2
+  • Family photo with 5 people → person_count: 5
+  • Group photo with 9 people (some blurry in back) → person_count: 9
+  • Product photo (no people) → person_count: 0
 
 🔬 **CRITICAL: TECHNICAL DIAGNOSIS** (Photo Retoucher Analysis):
 - Analyze the image like a professional photo retoucher would:
