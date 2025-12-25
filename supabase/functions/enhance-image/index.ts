@@ -723,6 +723,21 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // 👥 GROUP STRENGTH BOOST v9.6.6 - Multi-Face Deblur Power
+            // =========================================================
+            // Group photos have faces at various distances from camera.
+            // Background faces are often blurry and need aggressive reconstruction.
+            // Below 0.62, the AI cannot mathematically reconstruct lost facial details.
+            const GROUP_MIN_STRENGTH = 0.62;
+            const isGroupCategory = category.toLowerCase().includes('couple') || category.toLowerCase().includes('group');
+
+            if (isGroupCategory && renderMode === 'faithful' && finalStrength < GROUP_MIN_STRENGTH) {
+              const previousStrength = finalStrength;
+              finalStrength = GROUP_MIN_STRENGTH;
+              console.log(`[Variant ${i}] 👥 GROUP STRENGTH BOOST v9.6.6: Couple/Group Faithful → strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (min ${GROUP_MIN_STRENGTH} for face reconstruction)`);
+            }
+
+            // =========================================================
             // 🎥 OUTPAINTING STRENGTH BOOST v10.8 - Generative Fill Power
             // =========================================================
             // Outpainting requires creative power to generate NEW pixels.

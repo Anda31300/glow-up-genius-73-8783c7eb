@@ -1,9 +1,53 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.5 - FAITHFUL MODE: Group Composition allowed for Couple
+**Version**: v9.6.6 - GROUP DEBLUR FIX (Strength Boost + Sanitizer + Restoration Protocol)
 **Date**: 2025-12-25
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.6 - GROUP DEBLUR FIX (3 Critical Fixes)
+
+### Problèmes Résolus
+1. **Visages flous dans les groupes** - L'IA n'avait pas assez de force pour reconstruire les visages lointains
+2. **Sanitizer cassé** - "FORBIDDEN:" et "AVOID:" étaient strippés → les interdictions devenaient des instructions positives
+3. **Philosophie inadaptée** - "Enhance what EXISTS" préservait le flou au lieu de le corriger
+
+### Solutions Implémentées
+
+#### FIX 1: GROUP STRENGTH BOOST (enhance-image/index.ts)
+```typescript
+const GROUP_MIN_STRENGTH = 0.62;
+if (isGroupCategory && renderMode === 'faithful' && finalStrength < GROUP_MIN_STRENGTH) {
+  finalStrength = GROUP_MIN_STRENGTH;
+}
+```
+**Raison:** En dessous de 0.62, le défloutage des visages lointains est mathématiquement impossible.
+
+#### FIX 2: SANITIZER BUG (promptGenerator.ts)
+```typescript
+// v9.6.6 FIX: AVOID: and FORBIDDEN: REMOVED from stripping!
+// /\bAVOID\s*:/gi,     ❌ REMOVED - Stripping this inverts negative instructions
+// /\bFORBIDDEN\s*:/gi, ❌ REMOVED - Stripping this inverts negative instructions
+```
+**Bug:** "⛔ FORBIDDEN: Add objects" → "⛔ Add objects" = instruction POSITIVE !
+
+#### FIX 3: GROUP RESTORATION PROTOCOL (promptGenerator.ts)
+```
+🚨 RESTORATION PROTOCOL (CRITICAL FOR GROUPS):
+The input has motion blur/defocus on background faces. Do NOT preserve the blur.
+RECONSTRUCT lost facial features. INFER details from context.
+Sharpening is PRIORITY 1. ALL faces must be EQUALLY sharp.
+```
+**Avant:** "Enhance what EXISTS" → préservait le flou
+**Après:** "HIGH-FIDELITY RESTORATION" → reconstruit agressivement
+
+### Logs Attendus
+```
+[Variant 0] 👥 GROUP STRENGTH BOOST v9.6.6: Couple/Group Faithful → strength 0.50 → 0.62
+[FaithfulEngine] 👥 v9.6.6 GROUP RESTORATION PROTOCOL: Aggressive face reconstruction enabled
+```
 
 ---
 

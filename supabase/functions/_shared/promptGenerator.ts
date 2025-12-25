@@ -1820,13 +1820,32 @@ FAILURE TO SHARPEN ALL FACES = COMPLETE FAILURE.`.trim();
 ⚠️ SAFETY BELT: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK = ALWAYS ACTIVE
 🎯 RULE: Surgical removal ONLY. Everything outside targets = PIXEL-PERFECT preserved.`;
   } else {
-    // STANDARD MODE - Full lock
-    SCENE_LOCK_REMINDER = `
+    // STANDARD MODE - Full lock (with GROUP RESTORATION variant v9.6.6)
+    const isGroupCategoryForReminder = catLower.includes('couple') || catLower.includes('group');
+
+    if (isGroupCategoryForReminder) {
+      // v9.6.6: GROUP RESTORATION PROTOCOL - Aggressive face reconstruction
+      SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v9.6.6 GROUP RESTORATION PROTOCOL):
+⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition
+⛔ FORBIDDEN: Face morphing, pose change, clothing color change
+✅ ALLOWED: Color correction, sharpening, lighting enhancement, noise reduction
+
+🚨 RESTORATION PROTOCOL (CRITICAL FOR GROUPS):
+The input has motion blur/defocus on background faces. Do NOT preserve the blur.
+RECONSTRUCT lost facial features. INFER details from context.
+Sharpening is PRIORITY 1. ALL faces must be EQUALLY sharp.
+🎯 RULE: This is HIGH-FIDELITY RESTORATION, not conservative preservation.`;
+      console.log(`[FaithfulEngine] 👥 v9.6.6 GROUP RESTORATION PROTOCOL: Aggressive face reconstruction enabled`);
+    } else {
+      // Standard non-group mode
+      SCENE_LOCK_REMINDER = `
 🔐 FINAL REMINDER (v10.5 SCENE_GEOMETRY_LOCK - STANDARD):
 ⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition
 ⛔ FORBIDDEN: Face morphing, pose change, clothing color change
 ✅ ALLOWED: Color correction, sharpening, lighting enhancement, noise reduction
 🎯 RULE: This is RETOUCHING, not TRANSFORMATION. Enhance what EXISTS. Create NOTHING new.`;
+    }
   }
 
   sections.push(SCENE_LOCK_REMINDER);
@@ -4477,12 +4496,15 @@ export function sanitizePromptForGeneration(
     /\bGOAL\s*:/gi,                          // GOAL:
     /\bADJUSTMENT\s*:/gi,                    // ADJUSTMENT:
     /\bEMPHASIS\s*:/gi,                      // EMPHASIS:
-    /\bAVOID\s*:/gi,                         // AVOID:
+    // v9.6.6 FIX: AVOID: and FORBIDDEN: REMOVED from stripping!
+    // These labels are CRITICAL for negative instructions - stripping them inverts the meaning!
+    // Before: "⛔ FORBIDDEN: Add objects" → After strip: "⛔ Add objects" = POSITIVE instruction = BUG!
+    // /\bAVOID\s*:/gi,                      // ❌ REMOVED - Stripping this inverts negative instructions
     /\bBALANCE\s*:/gi,                       // BALANCE:
     /\bPRIORITY\s*:/gi,                      // PRIORITY:
     /\bCONCEPT\s*:/gi,                       // CONCEPT:
     /\bEFFECT\s*:/gi,                        // EFFECT:
-    /\bFORBIDDEN\s*:/gi,                     // FORBIDDEN: (keep content after)
+    // /\bFORBIDDEN\s*:/gi,                  // ❌ REMOVED - Stripping this inverts negative instructions
   ];
 
   for (const pattern of redundantLabels) {
