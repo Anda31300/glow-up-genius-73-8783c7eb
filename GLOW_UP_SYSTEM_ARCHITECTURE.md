@@ -1,9 +1,31 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.4 - DEBLUR FIX (prompt_strength applied to Replicate)
-**Date**: 2025-12-22
+**Version**: v9.6.5 - FAITHFUL MODE: Group Composition allowed for Couple
+**Date**: 2025-12-25
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.5 - FAITHFUL MODE: Group Composition for Couple
+
+### Changement
+Le framing "Group Composition" / "Composition de groupe" est maintenant autorisé en mode Faithful pour la catégorie Couple/Group.
+
+### Fichier modifié
+`src/components/FaithfulModePopup.tsx`:
+- `FAITHFUL_ALLOWED_FOCUS.couple`: `[0]` → `[0, 3]` (Full Image + Group Composition)
+- Ajout `GROUP_COMPOSITION_EQUIVALENTS` (6 langues)
+- `isFocusValidForFaithful()`: Validation pour couple + Group Composition
+
+### Options Faithful pour Couple (après v9.6.5)
+| Index | Focus | Autorisé |
+|-------|-------|----------|
+| 0 | Full Image | ✅ |
+| 1 | Faces Only | ❌ |
+| 2 | Upper Body | ❌ |
+| 3 | Group Composition | ✅ |
+| - | Background | ✅ (toujours) |
 
 ---
 

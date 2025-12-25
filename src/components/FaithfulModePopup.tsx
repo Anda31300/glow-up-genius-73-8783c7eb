@@ -25,7 +25,7 @@ interface FaithfulModePopupProps {
 const FAITHFUL_ALLOWED_FOCUS: Record<string, number[]> = {
   // Index positions of allowed focus options from subCategories arrays
   selfie: [0, 5], // Full Image (0), Make-up (5) + Background (added dynamically) - Hairstyle removed
-  couple: [0], // Full Image only + Background
+  couple: [0, 3], // Full Image (0) + Group Composition (3) + Background
   fashion: [0], // Full Image only + Background
   food: [0], // Full Image only + Background
   products: [0], // Full Image only + Background
@@ -173,6 +173,11 @@ const BACKGROUND_EQUIVALENTS = [
   'Background', 'Arrière-plan', 'Fondo', 'Hintergrund', 'Fundo', 'Sfondo'
 ];
 
+const GROUP_COMPOSITION_EQUIVALENTS = [
+  'Group Composition', 'Composition de groupe', 'Composición grupal',
+  'Gruppenkomposition', 'Composição de grupo', 'Composizione di gruppo'
+];
+
 /**
  * Helper function to check if a focus is valid for Faithful mode
  */
@@ -199,6 +204,14 @@ export function isFocusValidForFaithful(category: string, focus: string, t: (key
     }
     // Index 6 = Hairstyle
     if (allowedIndices.includes(6) && HAIRSTYLE_EQUIVALENTS.some(h => h.toLowerCase() === focusLower)) {
+      return true;
+    }
+  }
+
+  // For couple category, also check Group Composition
+  if (category === 'couple') {
+    // Index 3 = Group Composition
+    if (allowedIndices.includes(3) && GROUP_COMPOSITION_EQUIVALENTS.some(gc => gc.toLowerCase() === focusLower)) {
       return true;
     }
   }
