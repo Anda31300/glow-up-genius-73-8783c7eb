@@ -1,9 +1,35 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.6 - GROUP DEBLUR FIX (Strength Boost + Sanitizer + Restoration Protocol)
+**Version**: v9.6.7 - GROUP DEBLUR FIX v2 (Toxic "preserve as-is" removed)
 **Date**: 2025-12-25
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.7 - GROUP DEBLUR FIX v2 (Toxic Instruction Removed)
+
+### Problème Résolu
+Le prompt contenait : `"preserve natural masculine appearance exactly as-is"`
+L'IA interprétait ça comme : **"Ne touche pas aux visages masculins = garde-les FLOUS"**
+
+### Solution
+**Fichier:** `analyze-image/index.ts` ligne 982
+
+**Avant (TOXIQUE):**
+```javascript
+coherentPrompt += ' CRITICAL MIXED GROUP RULE: Apply makeup ONLY to female subjects. Male subjects: NO makeup, NO manicure, preserve natural masculine appearance exactly as-is.';
+```
+
+**Après (CORRIGÉ):**
+```javascript
+coherentPrompt += ' CRITICAL MIXED GROUP RULE: Apply makeup ONLY to female subjects. Male subjects: NO makeup, NO manicure. IMPORTANT: SHARPEN and DEBLUR ALL faces equally (male AND female). LOCK masculine identity but IMPROVE image quality on everyone.';
+```
+
+### Impact
+- Maquillage : toujours réservé aux femmes ✅
+- Défloutage : s'applique maintenant à TOUS les visages (hommes ET femmes) ✅
+- Identité : préservée (LOCK) mais qualité améliorée (IMPROVE) ✅
 
 ---
 

@@ -979,7 +979,9 @@ function applyComplianceGuards(
       // 🎯 FIX AUDIT Phase 3: Anti-redundancy check to avoid duplicate makeup instructions
       if (isMixed && !hasMakeupTerms) {
         console.log(`[Guard] 💄 MAKEUP GUARD ACTIVATED - Recipe ${index + 1}: Mixed group detected, adding gender-specific instruction`);
-        coherentPrompt += ' CRITICAL MIXED GROUP RULE: Apply makeup ONLY to female subjects. Male subjects: NO makeup, NO manicure, preserve natural masculine appearance exactly as-is.';
+        // v9.6.7 FIX: "preserve exactly as-is" was causing blur preservation on male faces!
+        // Clarify: NO makeup for males, BUT sharpening/deblur applies to ALL faces equally
+        coherentPrompt += ' CRITICAL MIXED GROUP RULE: Apply makeup ONLY to female subjects. Male subjects: NO makeup, NO manicure. IMPORTANT: SHARPEN and DEBLUR ALL faces equally (male AND female). LOCK masculine identity but IMPROVE image quality on everyone.';
         modifications.push('MAKEUP_MIXED_GROUP');
         totalGuardsActivated++;
       } else if (isMixed && hasMakeupTerms) {
