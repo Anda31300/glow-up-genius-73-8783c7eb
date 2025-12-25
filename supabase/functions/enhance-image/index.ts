@@ -295,6 +295,18 @@ serve(async (req) => {
           const iterations = Math.min(recipes.length || 4, 4);
           console.log(`[enhance-image] 🔄 Starting ${iterations} variant generations`);
 
+          // =========================================================
+          // 👥 CROWD CONTROL v9.6.9: SAFETY FALLBACK for GROUP photos
+          // =========================================================
+          // If category is GROUP but Gemini missed the count, FORCE group logic
+          // This prevents single-person treatment on obvious group photos
+          if (category === 'Couple/Group' && (!geminiAnalysisData?.person_count || geminiAnalysisData.person_count < 2)) {
+            console.log(`⚠️ [CROWD CONTROL] GROUP CATEGORY but low person_count (${geminiAnalysisData?.person_count || 0}). FORCING count to 2 to activate Group Logic.`);
+            if (geminiAnalysisData) {
+              geminiAnalysisData.person_count = 2;
+            }
+          }
+
           for (let i = 0; i < iterations; i++) {
             console.log(`\n[Variant ${i}] ========== STARTING ==========`);
 
@@ -661,26 +673,11 @@ serve(async (req) => {
                   console.log(`[Variant ${i}] 👥 PERSON COUNT FALLBACK: 1 (default)`);
                   return 1;
                 })(),
-                // 👥 v9.6.8c: More aggressive blur detection for groups
-                // For group photos, ALWAYS assume background faces need deblur
-                isBlurrySource: (() => {
-                  const sharpness = geminiAnalysisData?.technical_diagnosis?.sharpness;
-                  const isExplicitlyBlurry = sharpness === 'soft' || sharpness === 'motion_blur' || sharpness === 'out_of_focus';
-
-                  // For groups/couples, be aggressive - background faces are often blurry
-                  const catLower = category.toLowerCase();
-                  const subCatLower = (subCategory || '').toLowerCase();
-                  const isGroupPhoto = catLower.includes('group') || catLower.includes('groupe') ||
-                                       catLower.includes('couple') ||
-                                       subCatLower.includes('group') || subCatLower.includes('composition');
-
-                  if (isGroupPhoto) {
-                    console.log(`[Variant ${i}] 👥 GROUP PHOTO: Forcing isBlurrySource=true for aggressive deblur`);
-                    return true; // Always treat group photos as needing deblur
-                  }
-
-                  return isExplicitlyBlurry;
-                })()
+                // 👥 v9.6.9: Blur detection based on Gemini diagnosis only
+                // Don't force blur - let Gemini decide, then apply balanced restoration
+                isBlurrySource: geminiAnalysisData?.technical_diagnosis?.sharpness === 'soft' ||
+                                geminiAnalysisData?.technical_diagnosis?.sharpness === 'motion_blur' ||
+                                geminiAnalysisData?.technical_diagnosis?.sharpness === 'out_of_focus'
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
@@ -780,7 +777,7 @@ serve(async (req) => {
             // SOLUTION v9.6.8: AGGRESSIVE strength for groups
             // - 0.75 gives AI enough freedom to RECONSTRUCT detail for tiny faces
             // - Combined with INVERSE_PRIORITY (smallest first) and ANTI-BLUR negative prompts
-            const GROUP_MIN_STRENGTH = 0.75; // v9.6.8 AGGRESSIVE: Was 0.62, now 0.75
+            const GROUP_MIN_STRENGTH = 0.65; // v9.6.9 BALANCED: Was 0.75 (too aggressive, caused hallucinations)
             const isGroupCategory = category.toLowerCase().includes('couple') || category.toLowerCase().includes('group');
 
             if (isGroupCategory && renderMode === 'faithful' && finalStrength < GROUP_MIN_STRENGTH) {

@@ -1300,19 +1300,16 @@ Do not change, add, or remove any clothing items. Improve fabric texture only.`.
   let SMART_RESTORATION_LOCK = '';
 
   if (isBlurrySourceFinal && isGroupCategory) {
-    // 👥 v9.6.8: AGGRESSIVE GROUP DEBLUR with personCount awareness
-    const faceCount = effectivePersonCount > 1 ? `${effectivePersonCount} FACES DETECTED.` : '';
+    // 👥 v9.6.9: BALANCED GROUP DEBLUR - enough to sharpen, not enough to hallucinate
+    const faceCount = effectivePersonCount > 1 ? `${effectivePersonCount} faces detected.` : '';
     SMART_RESTORATION_LOCK = `
-🚨 MULTI-FACE AGGRESSIVE DEBLUR MODE (v9.6.8): ${faceCount}
-PROBLEM: Background faces are BLURRY. Foreground faces may be sharp.
-SOLUTION: Process SMALLEST faces FIRST. They need MAXIMUM reconstruction.
-Deep focus f/16 simulation. INFINITE depth of field.
-ALL ${effectivePersonCount} faces EQUALLY sharp - front row AND back row.
-⛔ NO bokeh on ANY face. ⛔ NO soft focus on ANY person.
-RECONSTRUCT lost facial features. INFER details from context.
-Sharpening is PRIORITY 1. This is HIGH-FIDELITY RESTORATION, not preservation.
-FAILURE TO SHARPEN ALL FACES = COMPLETE FAILURE.`.trim();
-    console.log(`[FaithfulEngine] 👥 GROUP_DEBLUR v9.6.8 AGGRESSIVE: ACTIVATED (${effectivePersonCount} people, multi-face restoration)`);
+🔬 GROUP RESTORATION MODE (v9.6.9): ${faceCount}
+UNIFORM SHARPNESS: All faces get equal treatment - foreground AND background.
+SMALL FACE PRIORITY: Background faces need MORE sharpening, but KEEP PROPORTIONS.
+RESTORE eyes/nose/mouth on distant faces. Do NOT invent new features.
+REMOVE atmospheric haze. Clean separation between subjects.
+CONSTRAINT: Stay TRUE to source pixels. Sharpen what EXISTS, don't fabricate.`.trim();
+    console.log(`[FaithfulEngine] 👥 GROUP_RESTORATION v9.6.9: ACTIVATED (${effectivePersonCount} people, balanced approach)`);
   } else if (isBlurrySourceFinal && isAnimalCategoryDeblur) {
     // ANIMAL DEBLUR: Fur-specific restoration
     SMART_RESTORATION_LOCK = `
@@ -1736,14 +1733,15 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
 
   if (isGroupCategory) {
     GROUP_PRIORITY = `
-🎯 GROUP PHOTO PRIORITY (v10.14 - READ THIS FIRST):
-MULTI-PLANE FOCUS: f/16 deep focus simulation. INFINITE DEPTH OF FIELD.
-RECONSTRUCT ALL FACES: Sharpen background faces to match foreground quality.
-EVERY person in this photo MUST be in SHARP focus - front row AND back row equally.
-⛔ NO BOKEH on ANY face. ⛔ NO soft focus on ANY person. ⛔ REMOVE motion blur.
-This is a GROUP/COUPLE photo. ALL faces are equally important.
-FAILURE TO SHARPEN ALL FACES = COMPLETE FAILURE.`.trim();
-    console.log(`[FaithfulEngine] 👥 v10.14 GROUP_PRIORITY: INJECTED AT TOP (multi-face deep focus)`);
+🎯 CROWD FOCUS (v9.6.9 - READ THIS FIRST):
+UNIFORM SHARPNESS FIELD: Do NOT focus only on foreground.
+TREAT BACKGROUND FACES AS PRIMARY SUBJECTS - they need MORE attention, not less.
+RESTORE facial features (eyes/nose/mouth) on SMALL faces WITHOUT distorting proportions.
+REMOVE ATMOSPHERIC HAZE between subjects. Clean depth separation.
+f/11-f/16 deep focus. ALL planes equally sharp.
+⛔ NO bokeh on faces. ⛔ NO soft-focus artistic effect on people.
+CONSTRAINT: Small faces get MAXIMUM detail recovery while staying proportional.`.trim();
+    console.log(`[FaithfulEngine] 👥 v9.6.9 CROWD FOCUS: Background faces = PRIMARY subjects`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1896,7 +1894,7 @@ REREAD THE TOP INSTRUCTION. ALL faces sharp. NO bokeh. f/16 deep focus.`.trim();
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.6.8 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySourceFinal ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ` | GROUP_PRIORITY(${effectivePersonCount})` : ''}`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.6.9 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySourceFinal ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ` | GROUP_PRIORITY(${effectivePersonCount})` : ''}`);
 
   return fullPrompt;
 }
