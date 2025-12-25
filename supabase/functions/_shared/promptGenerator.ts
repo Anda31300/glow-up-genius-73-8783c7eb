@@ -1111,13 +1111,40 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  const { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource } = params;
+  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource } = params;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔥 v9.6.10 FORCE BRUTE: HYBRID GROUP DETECTION (INFAILLIBLE)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const catLowerEarly = (category || '').toLowerCase();
+  const subCatLowerEarly = (subCategory || '').toLowerCase();
+
+  // FORCE BRUTE: Multiple detection paths to ensure group logic activates
+  const isGroupLogicActive =
+    catLowerEarly.includes('group') ||
+    catLowerEarly.includes('couple') ||
+    catLowerEarly.includes('famille') ||
+    catLowerEarly.includes('family') ||
+    subCatLowerEarly.includes('group') ||
+    subCatLowerEarly.includes('composition') ||
+    (personCount && personCount > 1);
 
   // 👥 v9.6.8: Detect if this is a multi-person image
   const isMultiPerson = (personCount || 1) > 1;
-  const effectivePersonCount = personCount || 1;
+  const effectivePersonCount = personCount || (isGroupLogicActive ? 2 : 1);
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.6.8 (PERSON_COUNT ACTIVATED) for Variant ${variantIndex} (${intensity}) | 👥 ${effectivePersonCount} person(s) | Blurry: ${isBlurrySource}`);
+  // 🔥 v9.6.10: Clean coherentPrompt for groups - Replace "Preserve" with action verbs
+  if (isGroupLogicActive && coherentPrompt) {
+    coherentPrompt = coherentPrompt
+      .replace(/\bPreserve\b/gi, 'RECONSTRUCT')
+      .replace(/\bMaintain\b/gi, 'REPAIR')
+      .replace(/\bedge details\b/gi, 'facial features')
+      .replace(/\bkeep original\b/gi, 'restore original')
+      .replace(/\bas-is\b/gi, 'with enhanced clarity');
+    console.log(`[FaithfulEngine] 🔥 v9.6.10: Cleaned "Preserve" vocabulary for GROUP mode`);
+  }
+
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.6.10 for Variant ${variantIndex} (${intensity}) | 🔥 GROUP_LOGIC: ${isGroupLogicActive} | 👥 ${effectivePersonCount} person(s) | Blurry: ${isBlurrySource}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 0a. PRO TOOLS DETECTION - v10.6 FIX SHRINKING BUG
@@ -1286,9 +1313,9 @@ Do not change, add, or remove any clothing items. Improve fabric texture only.`.
 
   // v10.11: SEMANTIC COMPRESSION - Telegraphic style
   // v10.12: GROUP-AWARE DEBLUR - Multi-face deep focus for group photos
-  // v9.6.8: Use personCount for smarter group detection
+  // v9.6.10: Use isGroupLogicActive (FORCE BRUTE detection from top of function)
   const catLowerForGroup = (category || '').toLowerCase();
-  const isGroupCategory = catLowerForGroup.includes('group') || catLowerForGroup.includes('couple') || isMultiPerson;
+  const isGroupCategory = isGroupLogicActive; // Use the FORCE BRUTE detection
 
   // 🛡️ v10.2: POLYMORPHIC DEBLUR - Category-aware restoration terminology
   const isAnimalCategoryDeblur = catLowerForGroup.includes('pet') || catLowerForGroup.includes('animal');
@@ -1733,15 +1760,15 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
 
   if (isGroupCategory) {
     GROUP_PRIORITY = `
-🎯 CROWD FOCUS (v9.6.9 - READ THIS FIRST):
-UNIFORM SHARPNESS FIELD: Do NOT focus only on foreground.
-TREAT BACKGROUND FACES AS PRIMARY SUBJECTS - they need MORE attention, not less.
-RESTORE facial features (eyes/nose/mouth) on SMALL faces WITHOUT distorting proportions.
-REMOVE ATMOSPHERIC HAZE between subjects. Clean depth separation.
-f/11-f/16 deep focus. ALL planes equally sharp.
-⛔ NO bokeh on faces. ⛔ NO soft-focus artistic effect on people.
-CONSTRAINT: Small faces get MAXIMUM detail recovery while staying proportional.`.trim();
-    console.log(`[FaithfulEngine] 👥 v9.6.9 CROWD FOCUS: Background faces = PRIMARY subjects`);
+🔥🔥 GROUP RESTORATION PRIORITY (f/16 DEEP FOCUS):
+• CRITICAL: IGNORE depth of field. ALL faces must be TACK SHARP.
+• RECONSTRUCT background faces. Do not just "sharpen" noise, RE-DRAW features.
+• UNIFORMITY: The person in the back MUST be as sharp as the person in front.
+• REMOVE MOTION BLUR. Stabilize features.
+• EYE RESCUE: Fix distorted eyes on small faces.
+• ATMOSPHERIC HAZE: Remove any haze/fog between subjects.
+• f/16 SIMULATION: Treat this as if shot with a small aperture - everything in focus.`.trim();
+    console.log(`[FaithfulEngine] 🔥🔥 v9.6.10 GROUP RESTORATION PRIORITY: f/16 DEEP FOCUS activated`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1812,7 +1839,8 @@ CONSTRAINT: Small faces get MAXIMUM detail recovery while staying proportional.`
   // Fix: Add a final reminder that summarizes all CRITICAL locks
   // v10.5: Distinct reminders for OUTPAINTING vs ERASER vs STANDARD
   // ═══════════════════════════════════════════════════════════════════════════
-  let SCENE_LOCK_REMINDER = '';
+  // v9.6.10: Default SCENE_LOCK_REMINDER (never empty)
+  let SCENE_LOCK_REMINDER = '⛔ FINAL LOCK: Do not add objects. Do not change identity. Restore quality only.';
 
   if (needsAspectRatioChange) {
     // OUTPAINTING MODE - SCENE_EXPANSION_PROTOCOL (v10.9)
@@ -1894,7 +1922,7 @@ REREAD THE TOP INSTRUCTION. ALL faces sharp. NO bokeh. f/16 deep focus.`.trim();
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.6.9 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySourceFinal ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ` | GROUP_PRIORITY(${effectivePersonCount})` : ''}`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.6.10 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySourceFinal ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ` | GROUP_PRIORITY(${effectivePersonCount})` : ''}`);
 
   return fullPrompt;
 }
