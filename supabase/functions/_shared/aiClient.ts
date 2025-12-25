@@ -400,6 +400,7 @@ export async function callGeminiVisionForAnalysis(
   "detected_gender": "female",
   "gender_confidence": 0.95,
   "detected_age_group": "adult",
+  "person_count": 1,
   "explanation": "Portrait de qualité professionnelle avec un éclairage naturel chaud de type golden hour. La composition est équilibrée.",
   "advice_quick": "1. Adoucir légèrement les ombres\\n2. Renforcer la netteté du regard\\n3. Équilibrer les tons chauds",
   "recipes": [
@@ -450,6 +451,7 @@ export async function callGeminiVisionForAnalysis(
   "detected_gender": "female",
   "gender_confidence": 0.95,
   "detected_age_group": "adult",
+  "person_count": 1,
   "explanation": "Professional quality portrait with warm golden hour natural lighting. The composition is balanced.",
   "advice_quick": "1. Soften shadows slightly\\n2. Enhance eye sharpness\\n3. Balance warm tones",
   "recipes": [
