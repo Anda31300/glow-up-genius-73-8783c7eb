@@ -634,11 +634,53 @@ serve(async (req) => {
                 removalPoints,
                 targetAspectRatio,
                 originalAspectRatio,  // 🎯 v9.6.3: For SCENE EXTENSION comparison
-                // 👥 v9.6.8: Person count for group deblur
-                personCount: geminiAnalysisData?.person_count || 1,
-                isBlurrySource: geminiAnalysisData?.technical_diagnosis?.sharpness === 'soft' ||
-                                geminiAnalysisData?.technical_diagnosis?.sharpness === 'motion_blur' ||
-                                geminiAnalysisData?.technical_diagnosis?.sharpness === 'out_of_focus'
+                // 👥 v9.6.8c: Person count for group deblur with SMART FALLBACK
+                // If Gemini doesn't return person_count, infer from category/subCategory
+                personCount: (() => {
+                  const geminiCount = geminiAnalysisData?.person_count;
+                  if (geminiCount && geminiCount > 0) {
+                    console.log(`[Variant ${i}] 👥 PERSON COUNT from Gemini: ${geminiCount}`);
+                    return geminiCount;
+                  }
+                  // SMART FALLBACK: Infer from category + subCategory
+                  const catLower = category.toLowerCase();
+                  const subCatLower = (subCategory || '').toLowerCase();
+                  // Check for group indicators in category OR subCategory
+                  const isGroupIndicator = catLower.includes('group') || catLower.includes('groupe') ||
+                                           subCatLower.includes('group') || subCatLower.includes('groupe') ||
+                                           subCatLower.includes('composition');
+                  const isCoupleIndicator = catLower.includes('couple');
+                  if (isGroupIndicator) {
+                    console.log(`[Variant ${i}] 👥 PERSON COUNT FALLBACK: 5 (group detected in category/subCategory)`);
+                    return 5; // Assume 5 for groups
+                  }
+                  if (isCoupleIndicator) {
+                    console.log(`[Variant ${i}] 👥 PERSON COUNT FALLBACK: 2 (couple category detected)`);
+                    return 2; // Assume 2 for couples
+                  }
+                  console.log(`[Variant ${i}] 👥 PERSON COUNT FALLBACK: 1 (default)`);
+                  return 1;
+                })(),
+                // 👥 v9.6.8c: More aggressive blur detection for groups
+                // For group photos, ALWAYS assume background faces need deblur
+                isBlurrySource: (() => {
+                  const sharpness = geminiAnalysisData?.technical_diagnosis?.sharpness;
+                  const isExplicitlyBlurry = sharpness === 'soft' || sharpness === 'motion_blur' || sharpness === 'out_of_focus';
+
+                  // For groups/couples, be aggressive - background faces are often blurry
+                  const catLower = category.toLowerCase();
+                  const subCatLower = (subCategory || '').toLowerCase();
+                  const isGroupPhoto = catLower.includes('group') || catLower.includes('groupe') ||
+                                       catLower.includes('couple') ||
+                                       subCatLower.includes('group') || subCatLower.includes('composition');
+
+                  if (isGroupPhoto) {
+                    console.log(`[Variant ${i}] 👥 GROUP PHOTO: Forcing isBlurrySource=true for aggressive deblur`);
+                    return true; // Always treat group photos as needing deblur
+                  }
+
+                  return isExplicitlyBlurry;
+                })()
               });
 
               console.log(`[Variant ${i}] 🛡️ FAITHFUL prompt built (${variantPrompt.length} chars)`);
