@@ -1701,11 +1701,19 @@ ${safeRecipeContext}`.trim() : '';
   let ASPECT_RATIO_DIRECTIVE = '';
 
   if (needsAspectRatioChange) {
-    // v10.8 FIX: GENERATIVE FILL directive to prevent blurred/mirrored borders
+    // v9.9 FIX: AGGRESSIVE ZOOM OUT for full body visibility + GENERATIVE FILL
     ASPECT_RATIO_DIRECTIVE = `
-🎥 CAMERA_ZOOM_OUT (OUTPAINTING v10.8):
-ZOOM: 0.5x PULL BACK. TARGET: ${targetAspectRatio}.
+🎥 CAMERA_ZOOM_OUT (OUTPAINTING v9.9 - AGGRESSIVE):
+ZOOM: 0.35x PULL BACK (MORE RECUL). TARGET: ${targetAspectRatio}.
+CAMERA DISTANCE: FAR. Create negative space above head AND below feet.
 ACTION: GENERATIVE FILL of new borders. CREATE NEW PIXELS.
+
+🦶 ANATOMICAL ANCHORING FOR OUTPAINTING (v9.9):
+✅ If extending DOWN: Generate floor/ground + feet/shoes visible
+✅ If extending UP: Generate ceiling/sky + headroom
+✅ If extending SIDES: Generate environment continuation
+⛔ DO NOT crop at knees or ankles when extending to full body
+⛔ DO NOT leave subject floating without grounding
 
 🎨 GENERATION REQUIREMENTS:
 ✅ REQUIRED: Generate NEW architectural/natural elements to fill empty space.
@@ -1724,7 +1732,8 @@ ACTION: GENERATIVE FILL of new borders. CREATE NEW PIXELS.
 🎯 SUCCESS CRITERIA:
 Result must look like photo was ORIGINALLY taken at ${targetAspectRatio}.
 The extended areas must contain REAL generated content, not blur artifacts.
-DEZOOM the subject - subject appears SMALLER in the new frame.`.trim();
+DEZOOM the subject - subject appears SMALLER in the new frame.
+If full body requested: SHOES MUST BE VISIBLE at bottom.`.trim();
     console.log(`[FaithfulEngine] 🎥 OUTPAINTING v10.8: GENERATIVE FILL | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
   }
 
@@ -3331,15 +3340,17 @@ function buildCategoryFocus(
     focus += '- Preserve ALL identities (CRITICAL)';
   }
 
-  // FASHION - Editorial Textile Physics (LAW 4e)
+  // FASHION - Editorial Textile Physics (LAW 4e) + v9.9 Full Body Anchoring
   else if (cat.includes('fashion') || cat.includes('outfit') || cat.includes('tenue') || cat.includes('mode')) {
     focus += '- Anisotropic shading on fabric weave (directional light response)\n';
     focus += '- Gravity-accurate drape physics (natural fold patterns)\n';
     focus += '- Material-correct specularity (silk sheen vs cotton matte)\n';
-    focus += '- Wrinkle realism at stress points (elbows, knees, waist)';
+    focus += '- Wrinkle realism at stress points (elbows, knees, waist)\n';
+    focus += '- 🦶 FULL BODY CRITICAL: If full outfit requested, MUST show complete garment from collar to hem/shoes';
     if (intensityMode === 'intense') {
       focus += '\n- Editorial/runway quality lighting with rim separation';
       focus += '\n- STYLE UPGRADE authorized based on derivative context';
+      focus += '\n- FULL BODY: Long shot framing, shoes visible, complete outfit head-to-toe';
     }
   }
 
@@ -3558,9 +3569,21 @@ ${renderMode === 'creative' ? '- CREATIVE MODE: AI has PRIORITY to transform clo
   // CORPS ENTIER / FULL BODY
   else if ((sub.includes('corps') && sub.includes('entier')) ||
            (sub.includes('full') && sub.includes('body'))) {
-    framing += `- FULL BODY SHOT: Complete body visible from head to feet
-- Wide angle framing (but NOT ultra-wide to avoid distortion)
-- Professional full-length portrait composition
+    framing += `- FULL BODY SHOT: Complete body visible from HEAD TO TOE
+- FRAMING: LONG SHOT / WIDE ANGLE. Camera pulls back.
+- COMPOSITION: HEAD TO TOE VISIBLE. Include shoes/feet on the ground.
+
+🦶 ANATOMICAL ANCHORING (v9.9 - MANDATORY FOR FULL BODY):
+✅ REQUIRED: Shoes/feet MUST be visible at bottom of frame
+✅ REQUIRED: Grounding shadow visible beneath feet (contact with floor)
+✅ REQUIRED: Negative space above head (10-15% of frame)
+✅ REQUIRED: Negative space below feet (5-10% of frame)
+⛔ DO NOT crop at knees (American shot)
+⛔ DO NOT crop at ankles
+⛔ DO NOT cut off feet or shoes
+
+📐 CAMERA DISTANCE: FAR. Subject appears smaller in frame.
+📐 LENS: 35mm equivalent (slight wide angle for full body coverage)
 
 ⚠️ SAFETY CHECK:
 IF source image is a HEADSHOT/CLOSE-UP (only face/shoulders visible):
@@ -3767,10 +3790,22 @@ ${renderMode === 'creative' ? '- CREATIVE MODE: Enhance connection, reduce visua
   // IMAGE COMPLÈTE / FULL BODY - Complete group
   else if ((sub.includes('complète') || sub.includes('complete') || sub.includes('image')) ||
            ((sub.includes('corps') && sub.includes('entier')) || (sub.includes('full') && sub.includes('body')))) {
-    framing += `- FULL BODY GROUP SHOT: Complete bodies visible from head to feet
-- Wide angle framing (but NOT ultra-wide to avoid edge distortion)
-- Extended depth of field (f/8 minimum) to keep ALL subjects sharp
-- CRITICAL: Grounding shadows at feet (prevent floating appearance)
+    framing += `- FULL BODY GROUP SHOT: Complete bodies visible from HEAD TO TOE for ALL subjects
+- FRAMING: LONG SHOT / WIDE ANGLE. Camera pulls back significantly.
+- COMPOSITION: ALL heads to ALL feet visible. Include ALL shoes on the ground.
+
+🦶 ANATOMICAL ANCHORING (v9.9 - MANDATORY FOR FULL BODY GROUP):
+✅ REQUIRED: ALL shoes/feet MUST be visible at bottom of frame
+✅ REQUIRED: Grounding shadow visible beneath EACH person's feet
+✅ REQUIRED: Negative space above tallest person's head (10-15% of frame)
+✅ REQUIRED: Negative space below feet (5-10% of frame)
+⛔ DO NOT crop at knees (American shot) for ANY person
+⛔ DO NOT crop at ankles for ANY person
+⛔ DO NOT cut off feet or shoes for ANY person
+
+📐 CAMERA DISTANCE: FAR. Group appears smaller in frame.
+📐 LENS: 28-35mm equivalent (wide angle for full group coverage)
+📐 APERTURE: f/8 minimum to keep ALL subjects sharp
 
 BACKGROUND HANDLING:
 ${renderMode === 'faithful' ? `FAITHFUL MODE - PRESERVATION PRIORITY:
