@@ -1,9 +1,86 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.7 - GROUP DEBLUR FIX v2 (Toxic "preserve as-is" removed)
-**Date**: 2025-12-25
+**Version**: v9.6.12 - FLUX UPGRADE: Group Identity Protection Restored
+**Date**: 2025-12-26
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.12 - FLUX UPGRADE: Group Identity Protection Restored
+
+### Contexte
+Préparation au passage au modèle FLUX. FLUX est suffisamment puissant pour restaurer la netteté des photos de groupe SANS avoir besoin de désactiver les locks d'identité.
+
+### Changements Principaux
+
+#### 1. RÉACTIVATION DES LOCKS POUR LES GROUPES
+**Fichier:** `promptGenerator.ts` lignes 1843-1848
+
+**Avant (v9.6.11 - Locks désactivés):**
+```typescript
+isGroupCategory ? '' : SCENE_GEOMETRY_LOCK,  // DISABLED for groups
+BIOMETRIC_LOCK,                               // KEEP
+isGroupCategory ? '' : CLOTHING_LOCK,        // DISABLED for groups
+isGroupCategory ? '' : POSE_LOCK,            // DISABLED for groups
+isGroupCategory ? '' : SCENE_LOCK,           // DISABLED for groups
+```
+
+**Après (v9.6.12 - Tous les locks actifs):**
+```typescript
+SCENE_GEOMETRY_LOCK,  // Active for all
+BIOMETRIC_LOCK,       // Uses MULTI_SUBJECT version for groups
+CLOTHING_LOCK,        // Active for all
+POSE_LOCK,            // Active for all
+SCENE_LOCK,           // Active for all
+```
+
+#### 2. NOUVEAU BIOMETRIC_LOCK MULTI-SUJET
+**Fichier:** `promptGenerator.ts` lignes 1270-1277
+
+```typescript
+const MULTI_SUBJECT_BIOMETRIC_LOCK = `
+MULTI-SUBJECT IDENTITY PROTECTION (${effectivePersonCount} people):
+For EACH person in the photo: lock face structure, bone structure, and facial features.
+Every individual must remain clearly recognizable as themselves.
+Do not reshape any nose, jaw, cheekbones, or eye spacing on any subject.
+Do not blend features between subjects. Each identity is distinct and protected.
+Improve skin quality only. All ${effectivePersonCount} faces get equal identity protection.`.trim();
+```
+
+#### 3. GROUP_PRIORITY (f/16) MAINTENU
+Le bloc de mise au point profonde reste actif pour garantir la netteté de tous les visages :
+```
+🔥🔥 GROUP RESTORATION PRIORITY (f/16 DEEP FOCUS):
+• CRITICAL: IGNORE depth of field. ALL faces must be TACK SHARP.
+• f/16 SIMULATION: Treat this as if shot with a small aperture - everything in focus.
+```
+
+### Ordre Final du Prompt pour Groupes (v9.6.12)
+```
+1. GROUP_PRIORITY (f/16 Deep Focus) → L'Ordre Optique
+2. PRO TOOLS (Magic Eraser / Outpainting)
+3. GEMINI (Context + Recipe)
+4. PHYSICS (Lighting, Exposure)
+5. BLEND (Zone System)
+6. LOCKS (TOUS actifs):
+   - SCENE_GEOMETRY_LOCK
+   - MULTI_SUBJECT_BIOMETRIC_LOCK
+   - CLOTHING_LOCK
+   - POSE_LOCK
+   - SCENE_LOCK
+   - SKIN_PROTECTION
+```
+
+### Objectif
+Des groupes **nets** (grâce à FLUX + f/16) ET **fidèles** (grâce aux locks réactivés).
+
+### Logs Attendus
+```
+[FaithfulEngine] 🛡️ Building FAITHFUL v9.6.12 for Variant X (intensity) | 🔥 GROUP_LOGIC: true | 👥 N person(s)
+[FaithfulEngine] 👥 MULTI_SUBJECT_BIOMETRIC_LOCK v9.6.12: ACTIVATED for N people
+[FaithfulEngine] ✅ FAITHFUL v9.6.12 complete: ... | GROUP_PRIORITY(N) | ALL_LOCKS_ACTIVE
+```
 
 ---
 

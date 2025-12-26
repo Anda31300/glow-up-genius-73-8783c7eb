@@ -1144,7 +1144,7 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
     console.log(`[FaithfulEngine] 🔥 v9.6.10: Cleaned "Preserve" vocabulary for GROUP mode`);
   }
 
-  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.6.10 for Variant ${variantIndex} (${intensity}) | 🔥 GROUP_LOGIC: ${isGroupLogicActive} | 👥 ${effectivePersonCount} person(s) | Blurry: ${isBlurrySource}`);
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.6.12 for Variant ${variantIndex} (${intensity}) | 🔥 GROUP_LOGIC: ${isGroupLogicActive} | 👥 ${effectivePersonCount} person(s) | Blurry: ${isBlurrySource}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 0a. PRO TOOLS DETECTION - v10.6 FIX SHRINKING BUG
@@ -1260,18 +1260,33 @@ Same animal, same breed, same unique markings and fur pattern.
 Eyes, ears, snout shape must remain exactly as in the original photo.
 Do not change the animal's appearance or mix with other breeds.`.trim();
 
-  // v10.10: Natural language biometric lock
+  // v10.10: Natural language biometric lock (single subject)
   const HUMAN_BIOMETRIC_LOCK = `
 FACE IDENTITY PROTECTION:
 Same face structure. Same bone structure. Facial features unchanged.
 The person must be clearly recognizable as the same individual.
 Do not reshape nose, jaw, cheekbones, or eye spacing. Improve skin quality only.`.trim();
 
-  // Select appropriate biometric lock based on category
-  const BIOMETRIC_LOCK = isAnimalCategoryBio ? ANIMAL_BIOMETRIC_LOCK : HUMAN_BIOMETRIC_LOCK;
+  // v9.6.12 FLUX UPGRADE: Multi-subject biometric lock for groups/couples
+  const MULTI_SUBJECT_BIOMETRIC_LOCK = `
+MULTI-SUBJECT IDENTITY PROTECTION (${effectivePersonCount} people):
+For EACH person in the photo: lock face structure, bone structure, and facial features.
+Every individual must remain clearly recognizable as themselves.
+Do not reshape any nose, jaw, cheekbones, or eye spacing on any subject.
+Do not blend features between subjects. Each identity is distinct and protected.
+Improve skin quality only. All ${effectivePersonCount} faces get equal identity protection.`.trim();
+
+  // Select appropriate biometric lock based on category AND group status
+  const BIOMETRIC_LOCK = isAnimalCategoryBio
+    ? ANIMAL_BIOMETRIC_LOCK
+    : isGroupLogicActive
+      ? MULTI_SUBJECT_BIOMETRIC_LOCK
+      : HUMAN_BIOMETRIC_LOCK;
 
   if (isAnimalCategoryBio) {
     console.log(`[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v9.0.13: ACTIVATED for ${category}`);
+  } else if (isGroupLogicActive) {
+    console.log(`[FaithfulEngine] 👥 MULTI_SUBJECT_BIOMETRIC_LOCK v9.6.12: ACTIVATED for ${effectivePersonCount} people`);
   } else {
     console.log(`[FaithfulEngine] 🦴 HUMAN_BIOMETRIC_LOCK: ACTIVATED for ${category}`);
   }
@@ -1822,22 +1837,15 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
 
     // ─────────────────────────────────────────────────────────────────────────
     // 🔒 ÉTAGE 4: SECURITY LOCKS (CONSTRAINTS LAST - Verrouillage final)
-    // v9.6.11 GROUP UNLOCK: For groups, DISABLE preservation locks to allow RECONSTRUCTION
+    // v9.6.12 FLUX UPGRADE: ALL locks now active for groups (FLUX handles restoration)
     // ─────────────────────────────────────────────────────────────────────────
-    // 🔥 GROUP UNLOCK v9.6.11: Groups get RECONSTRUCTION priority, not PRESERVATION
-    isGroupCategory ? '' : SCENE_GEOMETRY_LOCK,      // 4a. DISABLED for groups
-    BIOMETRIC_LOCK,                                   // 4b. KEEP - Face structure still matters
-    isGroupCategory ? '' : CLOTHING_LOCK,            // 4c. DISABLED for groups
-    isGroupCategory ? '' : POSE_LOCK,                // 4d. DISABLED for groups
-    isGroupCategory ? '' : SCENE_LOCK,               // 4e. DISABLED for groups
-    SKIN_PROTECTION,                                  // 4f. KEEP - Skin tone protection
-    // 🔥 GROUP UNLOCK: Inject compact reconstruction priority for groups
-    isGroupCategory ? `
-🔥 GROUP PRIORITY (v9.6.11 - RECONSTRUCTION MODE):
-SACRIFICE background detail to SAVE faces. RECONSTRUCT facial features at all costs.
-IGNORE clothing texture if necessary to sharpen faces. F/16 DEEP FOCUS MANDATORY.
-ALL faces = PRIMARY targets. Background = secondary. Quality > Preservation.
-RE-DRAW blurry features. Do not just "enhance" - RESTORE from context.` : ''
+    // v9.6.12: FLUX model is powerful enough to restore sharpness WITH identity locks
+    SCENE_GEOMETRY_LOCK,      // 4a. Scene preservation (active for all)
+    BIOMETRIC_LOCK,           // 4b. Face identity (uses MULTI_SUBJECT version for groups)
+    CLOTHING_LOCK,            // 4c. Outfit preservation (active for all)
+    POSE_LOCK,                // 4d. Pose preservation (active for all)
+    SCENE_LOCK,               // 4e. Background preservation (active for all)
+    SKIN_PROTECTION,          // 4f. Skin tone protection (active for all)
   ].filter(s => s && s.length > 0);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1871,7 +1879,7 @@ RE-DRAW blurry features. Do not just "enhance" - RESTORE from context.` : ''
 🎯 RULE: Surgical removal ONLY. Everything outside targets = PIXEL-PERFECT preserved.`;
   } else {
     // STANDARD MODE - Full lock (with GROUP RESTORATION variant v9.6.6)
-    // 🔥 v9.6.11 FIX: Use isGroupCategory (FORCE BRUTE) instead of weak detection
+    // 🔥 v9.6.12 FIX: Use isGroupCategory (FORCE BRUTE) instead of weak detection
     // This ensures "Enhance what EXISTS" is replaced with "HIGH-FIDELITY RESTORATION" for all groups
 
     if (isGroupCategory) {
@@ -1931,7 +1939,7 @@ REREAD THE TOP INSTRUCTION. ALL faces sharp. NO bokeh. f/16 deep focus.`.trim();
     return fullPrompt.replace(/undefined/g, '');
   }
 
-  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.6.10 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySourceFinal ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ` | GROUP_PRIORITY(${effectivePersonCount})` : ''}`);
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.6.12 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySourceFinal ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ` | GROUP_PRIORITY(${effectivePersonCount}) | ALL_LOCKS_ACTIVE` : ''}`);
 
   return fullPrompt;
 }
