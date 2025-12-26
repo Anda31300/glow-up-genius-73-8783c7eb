@@ -908,10 +908,11 @@ variantPrompt += NEW_GUARD; // 🚨 VIOLATION LOI UNICITÉ
     - Gemini identifie CE QUI se trouve aux coordonnées marquées
     - L'instruction devient: "Remove [Object Name] at [Location]"
 
-□ 2. VERROUILLER le mode Créatif si manipulation spatiale active
-    - Si removalPoints.length > 0 → Creative mode DISABLED
-    - Évite les conflits d'hallucination entre suppression ET transformation créative
-    - UI: Griser le toggle Creative avec message explicatif
+□ 2. MODE CRÉATIF DÉVERROUILLÉ (v9.6.14)
+    - Le mode Créatif est maintenant AUTORISÉ avec removalPoints
+    - Utilise GENERATIVE FILL pour reconstruire les zones supprimées
+    - Permet: suppression de vêtements, objets complexes, personnes
+    - L'IA hallucine de manière créative pour remplir le vide
 
 □ 3. AJOUTER une exception explicite au SCENE_LOCK
     - SCENE_LOCK interdit toute modification du background
@@ -929,21 +930,18 @@ variantPrompt += NEW_GUARD; // 🚨 VIOLATION LOI UNICITÉ
 | `_shared/promptGenerator.ts` | Directive d'exécution dans buildFaithfulPrompt |
 | `supabase/functions/analyze-image/index.ts` | Extraction du body + passage à aiClient |
 
-**Pattern de verrouillage UI:**
+**Pattern UI v9.6.14 (DÉVERROUILLÉ):**
 ```typescript
-// Dans Upload.tsx - Si removal active, force Faithful
-{removalPoints.length > 0 && (
-  <div className="text-destructive text-xs">
-    🔒 Creative mode is unavailable with the "Remove anything/anyone" option
-  </div>
-)}
-<ScoringModeToggle
-  mode={removalPoints.length > 0 ? 'faithful' : renderMode}
-  onToggle={(mode) => {
-    if (removalPoints.length > 0 && mode === 'creative') return; // Block
-    setRenderMode(mode);
+// Dans Upload.tsx - Removal points n'affectent plus le mode
+<DualModeSelector
+  currentMode={renderMode}  // Pas de forçage
+  currentIntensity={enhancementMode}
+  onModeSelect={(mode, intensity) => {
+    setRenderMode(mode);  // Libre choix Faithful/Creative
+    setEnhancementMode(intensity);
   }}
 />
+// Note: removalPoints est passé à buildCreativeEngine pour GENERATIVE FILL
 ```
 
 **Pattern d'injection promptGenerator.ts:**

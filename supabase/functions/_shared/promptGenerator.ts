@@ -1062,6 +1062,8 @@ export interface CreativeEngineParams {
   skinTone?: string;
   recipeContext?: string;   // v8.0 GREENFIELD: Gemini recipe-specific instruction
   coherentPrompt?: string;  // v8.0 GREENFIELD: Gemini global analysis context
+  // v9.6.14: CREATIVE ERASER - Generative fill for object removal
+  removalPoints?: { x: number; y: number; id: string }[];
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -1989,6 +1991,44 @@ ${coherentPrompt.trim()}
 
 `;
     console.log(`[CreativeEngine] 📸 CONTEXT v8.0.9: ${coherentPrompt.length} chars prepared (WILL BE PREFIXED)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎯 v9.6.14 CREATIVE ERASER - GENERATIVE FILL FOR OBJECT REMOVAL
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Injected in HIGH PRIORITY (after Context, before Style)
+  // Uses GENERATIVE FILL strategy instead of simple inpainting
+  // ═══════════════════════════════════════════════════════════════════════════
+  const { removalPoints } = params;
+  if (removalPoints && Array.isArray(removalPoints) && removalPoints.length > 0) {
+    // Format coordinates for the AI
+    const coordsList = removalPoints.map((p, idx) =>
+      `  ${idx + 1}. Position (${(p.x * 100).toFixed(0)}% from left, ${(p.y * 100).toFixed(0)}% from top)`
+    ).join('\n');
+
+    const CREATIVE_ERASER_BLOCK = `
+🎯 CREATIVE ERASER (HIGH PRIORITY):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TASK: Remove objects at marked coordinates using GENERATIVE FILL.
+
+📍 REMOVAL TARGETS:
+${coordsList}
+
+🔧 INPAINTING STRATEGY: GENERATIVE FILL
+• Hallucinate missing details to fill the void REALISTICALLY
+• If clothing is removed, generate appropriate underlying texture/skin/fabric based on context
+• Match lighting, perspective, and style of surrounding area
+• Seamless integration - no visible seams or artifacts
+
+⚠️ CONSTRAINTS:
+• Preserve all OTHER elements in the image
+• Maintain overall composition and balance
+• Generated content must be contextually appropriate
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+`.trim();
+
+    GEMINI_BLOCK += CREATIVE_ERASER_BLOCK + '\n\n';
+    console.log(`[CreativeEngine] 🎯 CREATIVE ERASER v9.6.14: ${removalPoints.length} removal points injected (GENERATIVE FILL)`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

@@ -1,9 +1,73 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.13 - FLUX 2 MAX Engine + DualModeSelector UI
+**Version**: v9.6.14 - UNLOCK CREATIVE ERASER (Generative Fill)
 **Date**: 2025-12-26
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.14 - UNLOCK CREATIVE ERASER (Generative Fill)
+
+### Contexte
+Le Magic Eraser était précédemment verrouillé en mode Faithful uniquement.
+Cette version débloque le mode Créatif pour permettre le GENERATIVE FILL:
+- Suppression d'objets complexes (vêtements, personnes, objets)
+- Réinvention du fond avec hallucination créative
+- Utilisation de l'intelligence créative pour remplir les vides
+
+### Changements Principaux
+
+#### 1. DÉVERROUILLAGE FRONTEND (Upload.tsx)
+- Suppression du AUTO-LOCK qui forçait Faithful quand `removalPoints > 0`
+- Retrait de la prop `isCreativeLocked` du DualModeSelector
+- L'utilisateur peut maintenant librement choisir Faithful OU Creative avec des points de suppression
+
+#### 2. NETTOYAGE DualModeSelector.tsx
+- Retrait complet de la prop `isCreativeLocked`
+- Suppression de l'icône Lock et du message d'avertissement rouge
+- Tous les boutons Creative sont maintenant toujours actifs
+
+#### 3. CREATIVE ERASER dans buildCreativeEngine (promptGenerator.ts)
+Nouvelle directive CREATIVE ERASER injectée en PRIORITÉ HAUTE:
+
+```typescript
+// Interface mise à jour
+interface CreativeEngineParams {
+  // ... autres params
+  removalPoints?: { x: number; y: number; id: string }[];
+}
+
+// Injection dans buildCreativeEngine
+if (removalPoints && removalPoints.length > 0) {
+  const CREATIVE_ERASER_BLOCK = `
+  🎯 CREATIVE ERASER (HIGH PRIORITY):
+  TASK: Remove objects at marked coordinates using GENERATIVE FILL.
+  📍 REMOVAL TARGETS: [coordonnées formatées]
+  🔧 INPAINTING STRATEGY: GENERATIVE FILL
+  • Hallucinate missing details to fill the void REALISTICALLY
+  • If clothing is removed, generate underlying texture/skin/fabric
+  • Match lighting, perspective, and style of surrounding area
+  `;
+}
+```
+
+#### 4. CÂBLAGE Backend (enhance-image/index.ts)
+- `removalPoints` est maintenant passé à `buildCreativeEngine`
+- Correction du paramètre `framing` → `framingType`
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `src/pages/Upload.tsx` | Suppression AUTO-LOCK + isCreativeLocked prop |
+| `src/components/DualModeSelector.tsx` | Retrait complet de isCreativeLocked |
+| `supabase/functions/_shared/promptGenerator.ts` | CreativeEngineParams + CREATIVE ERASER |
+| `supabase/functions/enhance-image/index.ts` | Passage de removalPoints + fix framingType |
+
+### Cas d'Usage Débloqués
+1. **Suppression de vêtements** (veste, manteau) → génère texture sous-jacente appropriée
+2. **Suppression d'objets complexes** → réinvente le fond de manière créative
+3. **Suppression de personnes** → hallucine l'environnement manquant
 
 ---
 

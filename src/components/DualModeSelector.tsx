@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wrench, Activity, Zap, Sparkles, Wand2, Lock, Flame } from 'lucide-react';
+import { Wrench, Activity, Zap, Sparkles, Wand2, Flame } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
 type RenderMode = 'faithful' | 'creative';
@@ -9,7 +9,6 @@ interface DualModeSelectorProps {
   currentMode: RenderMode;
   currentIntensity: IntensityMode;
   onModeSelect: (mode: RenderMode, intensity: IntensityMode) => void;
-  isCreativeLocked?: boolean;
 }
 
 /**
@@ -21,17 +20,15 @@ interface DualModeSelectorProps {
  * - Studio Restore (Faithful): Subtle, Medium, Intense
  * - Magic Transform (Creative): Subtle, Medium, Intense
  *
- * v9.6.12: Added isCreativeLocked prop for Magic Eraser compatibility
+ * v9.6.14: UNLOCKED - Creative mode now supports Magic Eraser (generative fill)
  */
 export function DualModeSelector({
   currentMode,
   currentIntensity,
-  onModeSelect,
-  isCreativeLocked = false
+  onModeSelect
 }: DualModeSelectorProps) {
 
   const handleSelect = (mode: RenderMode, intensity: IntensityMode) => {
-    if (mode === 'creative' && isCreativeLocked) return;
     onModeSelect(mode, intensity);
   };
 
@@ -122,22 +119,19 @@ export function DualModeSelector({
         </div>
 
         {/* === RIGHT COLUMN: MAGIC TRANSFORM (Creative) === */}
-        <div className={cn("flex flex-col gap-2", isCreativeLocked && "opacity-50")}>
+        <div className="flex flex-col gap-2">
           <div className="flex items-center justify-center gap-1">
             <span className="text-[10px] font-bold tracking-[0.2em] text-gray-500 uppercase">
               Magic Transform
             </span>
-            {isCreativeLocked && <Lock className="w-3 h-3 text-gray-500" />}
           </div>
           <div className="grid grid-cols-3 gap-1">
             {/* Subtle */}
             <button
               type="button"
               onClick={() => handleSelect('creative', 'subtle')}
-              disabled={isCreativeLocked}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'subtle')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
                   : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
@@ -151,10 +145,8 @@ export function DualModeSelector({
             <button
               type="button"
               onClick={() => handleSelect('creative', 'balanced')}
-              disabled={isCreativeLocked}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'balanced')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
                   : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
@@ -168,10 +160,8 @@ export function DualModeSelector({
             <button
               type="button"
               onClick={() => handleSelect('creative', 'intense')}
-              disabled={isCreativeLocked}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
-                isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'intense')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
                   : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
@@ -183,13 +173,6 @@ export function DualModeSelector({
           </div>
         </div>
       </div>
-
-      {/* Lock warning message - displayed when Creative is locked */}
-      {isCreativeLocked && (
-        <p className="text-[10px] text-red-400 leading-tight font-medium text-center pb-2">
-          Magic Transform is unavailable with the "Remove anything/anyone" option
-        </p>
-      )}
     </div>
   );
 }

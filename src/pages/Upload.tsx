@@ -842,13 +842,7 @@ const Upload = () => {
               <RemovalTool
                 imageUrl={imageData}
                 removalPoints={removalPoints}
-                onPointsChange={(points) => {
-                  setRemovalPoints(points);
-                  // AUTO-LOCK: If points added, force Faithful mode
-                  if (points.length > 0 && renderMode === 'creative') {
-                    setRenderMode('faithful');
-                  }
-                }}
+                onPointsChange={setRemovalPoints}
               />
             </div>
 
@@ -892,13 +886,9 @@ const Upload = () => {
             {/* v9.6.13: DualModeSelector replaces ModeSelector - Combined Mode + Intensity selection */}
             <div>
               <DualModeSelector
-                currentMode={removalPoints.length > 0 ? 'faithful' : renderMode}
+                currentMode={renderMode}
                 currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}
                 onModeSelect={(mode, intensity) => {
-                  // LOCK LOGIC: If removal points exist, BLOCK creative mode
-                  if (removalPoints.length > 0 && mode === 'creative') {
-                    return; // Block the selection
-                  }
                   setRenderMode(mode);
                   setEnhancementMode(intensity);
                   // If switching to faithful, check if current focus is valid
@@ -918,7 +908,6 @@ const Upload = () => {
                     }
                   }
                 }}
-                isCreativeLocked={removalPoints.length > 0}
               />
 
               {/* 🍌 Banana Model Selector */}

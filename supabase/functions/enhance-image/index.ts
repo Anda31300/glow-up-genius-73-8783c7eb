@@ -704,11 +704,13 @@ serve(async (req) => {
                 intensity: intensityMode,
                 derivative,
                 category,
-                framing: framingType,
+                framingType: framingType,
                 lightingConditions: geminiAnalysisData?.lighting_conditions,
                 skinTone: geminiAnalysisData?.detected_skin_tone,
                 recipeContext: recipeDescription,
-                coherentPrompt: recipeCoherentPrompt
+                coherentPrompt: recipeCoherentPrompt,
+                // v9.6.14: CREATIVE ERASER - Pass removal points for generative fill
+                removalPoints: removalPoints
               });
 
               variantPrompt = engine.fullDirective;
