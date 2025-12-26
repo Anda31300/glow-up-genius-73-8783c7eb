@@ -308,7 +308,23 @@ serve(async (req) => {
             }
           }
 
-          for (let i = 0; i < iterations; i++) {
+          // =========================================================
+          // 🚀 v9.6.15: PARALLEL EXECUTION with Promise.allSettled
+          // =========================================================
+          // Edge Function timeout is 60s. Sequential = 4x15s = TIMEOUT
+          // Parallel = 1x15s max = SUCCESS
+          // Heartbeat keeps SSE connection alive during async work
+
+          // 💓 HEARTBEAT: Keep SSE alive during long async operations
+          let heartbeatCount = 0;
+          const heartbeatInterval = setInterval(() => {
+            heartbeatCount++;
+            sendEvent({ type: 'heartbeat', count: heartbeatCount, timestamp: Date.now() });
+            console.log(`[Heartbeat] 💓 #${heartbeatCount} - Keeping SSE alive...`);
+          }, 5000); // Every 5 seconds
+
+          // 🚀 PARALLEL GENERATION: Create all variant promises
+          const variantPromises = Array.from({ length: iterations }).map(async (_, i) => {
             console.log(`\n[Variant ${i}] ========== STARTING ==========`);
 
             // Send progress event
@@ -830,7 +846,7 @@ serve(async (req) => {
             } catch (genErr) {
               console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
               sendEvent({ type: 'variant_error', variantIndex: i, error: genErr.message || 'Generation failed' });
-              continue;
+              return; // 🚀 v9.6.15: Return instead of continue (inside map)
             }
 
             // =========================================================
@@ -927,7 +943,22 @@ serve(async (req) => {
 
             console.log(`[Variant ${i}] 📡 SSE EVENT SENT`);
             console.log(`[Variant ${i}] ========== COMPLETE ==========\n`);
-          }
+          }); // End of map callback
+
+          // =========================================================
+          // 🚀 v9.6.15: AWAIT ALL VARIANTS IN PARALLEL
+          // =========================================================
+          console.log(`[enhance-image] 🚀 Awaiting ${iterations} variants in PARALLEL...`);
+          const results = await Promise.allSettled(variantPromises);
+
+          // 💓 Stop heartbeat - parallel execution complete
+          clearInterval(heartbeatInterval);
+          console.log(`[enhance-image] 💓 Heartbeat stopped after ${heartbeatCount} pulses`);
+
+          // Log results summary
+          const fulfilled = results.filter(r => r.status === 'fulfilled').length;
+          const rejected = results.filter(r => r.status === 'rejected').length;
+          console.log(`[enhance-image] 📊 Parallel Results: ${fulfilled} success, ${rejected} failed`);
 
           // ========================================
           // H. FIN DU STREAM
@@ -936,6 +967,8 @@ serve(async (req) => {
             type: 'complete',
             message: 'All variants generated',
             totalVariants: iterations,
+            successfulVariants: fulfilled,
+            failedVariants: rejected,
             renderMode,
             intensityMode,
             watermarkApplied: shouldApplyWatermark
