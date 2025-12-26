@@ -1,9 +1,55 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.14 - UNLOCK CREATIVE ERASER (Generative Fill)
+**Version**: v9.7 - FLUX Calibration + Semantic Eraser
 **Date**: 2025-12-26
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.7 - FLUX Calibration + Semantic Eraser + Face Structure Lock
+
+### Contexte
+Le modèle FLUX 2 MAX était trop puissant à 0.85, causant des déformations faciales ("Baby face effect").
+Le Magic Eraser manquait de finesse pour distinguer les intentions de l'utilisateur.
+
+### Changements Principaux
+
+#### 1. RECALIBRAGE DES STRENGTHS (universalMatrix.ts)
+Valeurs FLUX-SAFE pour éviter le morphing facial:
+
+| Intensité | Ancien | Nouveau | Raison |
+|-----------|--------|---------|--------|
+| Subtle    | 0.45   | **0.40** | Anti-hallucination précoce |
+| Balanced  | 0.65   | **0.60** | Stabilité faciale |
+| Intense   | 0.85   | **0.72** | Seuil de sécurité anti-baby-face |
+
+#### 2. FACE STRUCTURE LOCK (promptGenerator.ts)
+Nouvelle directive injectée dans les moteurs Balanced et Intense:
+
+```
+FACIAL STRUCTURE LOCK: Maintain original jawline width and cheekbone structure.
+Do NOT round the face. Do NOT baby-face. Keep original facial volume.
+```
+
+Injection: APRÈS les directives de style, AVANT IDENTITY_SAFETY.
+
+#### 3. SEMANTIC ERASER v9.7 (aiClient.ts)
+Logique conditionnelle intelligente pour distinguer les intentions:
+
+| Type détecté | Action | Format |
+|--------------|--------|--------|
+| SPOT/STAIN | CLEAN | "CLEAN stain on [Item]. Keep the item." |
+| ITEM/ACCESSORY | REMOVE + REVEAL | "REMOVE [Item]. REVEAL [Underlying layer]." |
+| PERSON | REMOVE + FILL | "REMOVE person at [location]. Fill with background." |
+| OBJECT/CLUTTER | REMOVE + EXTEND | "REMOVE [Object]. Extend [surrounding] seamlessly." |
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `universalMatrix.ts` | Strengths: 0.40/0.60/0.72 (FLUX-SAFE) |
+| `promptGenerator.ts` | FACE_STRUCTURE_LOCK dans Balanced + Intense |
+| `aiClient.ts` | SEMANTIC ERASER v9.7 (Intent Detection) |
 
 ---
 

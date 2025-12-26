@@ -898,12 +898,17 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const poseTag = isCloseUpFraming ? 'Pose locked.' : 'Posture adjustable.';
   const satTag = quantumFusion.saturationDelta > 5 ? 'Colors enhanced.' : quantumFusion.saturationDelta < -5 ? 'Colors refined.' : 'True colors.';
 
+  // v9.7 FACE STRUCTURE LOCK - Anti baby-face protection for FLUX
+  const FACE_STRUCTURE_LOCK = `
+FACIAL STRUCTURE LOCK: Maintain original jawline width and cheekbone structure. Do NOT round the face. Do NOT baby-face. Keep original facial volume.`;
+
   const motorDirective = isHumanCategory ? `
 BALANCED: The Editorial.
 ${warmthTag} ${lightTag} ${satTag}
 Face structure unchanged. Same person guaranteed.
 ${poseTag} Fabric quality upgraded. 85mm portrait bokeh.
 Clutter removed. Professional polish.
+${FACE_STRUCTURE_LOCK}
 ` : isAnimalCategory ? `
 BALANCED ANIMAL: Editorial quality.
 ${warmthTag} ${lightTag}
@@ -923,7 +928,7 @@ Shape and proportions exact. Material quality enhanced.
     colorDirective,
     motorDirective,
     motorName: 'The Editorial',
-    targetStrength: 0.65
+    targetStrength: 0.60 // v9.7 FLUX-SAFE
   };
 }
 
@@ -983,6 +988,10 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const poseTag = isCloseUpFraming ? 'Pose locked.' : 'Dynamic pose allowed.';
   const satTag = quantumFusion.saturationDelta > 5 ? 'Vibrant colors.' : quantumFusion.saturationDelta < -5 ? 'Moody tones.' : 'Rich colors.';
 
+  // v9.7 FACE STRUCTURE LOCK - Anti baby-face protection for FLUX
+  const FACE_STRUCTURE_LOCK = `
+FACIAL STRUCTURE LOCK: Maintain original jawline width and cheekbone structure. Do NOT round the face. Do NOT baby-face. Keep original facial volume.`;
+
   const motorDirective = isHumanCategory ? `
 INTENSE: The Director.
 ${warmthTag} ${lightTag} ${satTag}
@@ -990,6 +999,7 @@ Face structure sacred. Same person always.
 No symmetry fix. No face reshaping. Eyes color locked.
 ${poseTag} Light wraps from background. Catchlights natural.
 Hair rim light. Cinematic quality.
+${FACE_STRUCTURE_LOCK}
 ` : isAnimalCategory ? `
 INTENSE ANIMAL: Cinematic wildlife.
 ${warmthTag} ${lightTag}
@@ -1011,7 +1021,7 @@ Commercial hero quality.
     colorDirective,
     motorDirective,
     motorName: 'The Director',
-    targetStrength: 0.85
+    targetStrength: 0.72 // v9.7 FLUX-SAFE: Hard ceiling for face safety
   };
 }
 

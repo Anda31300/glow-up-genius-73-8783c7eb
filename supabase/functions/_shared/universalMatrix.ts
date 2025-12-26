@@ -123,10 +123,10 @@ export const BIOMETRIC_ANCHORS = `
  * The previous 0.50 cap was limiting texture/lighting improvement.
  * Safety is ensured by OSTEOLOGICAL ANCHORS (biometric prompts), not just caps.
  *
- * CREATIVE MODE (Artistic Director):
- * - subtle: 0.55 (Cosmetic improvements, glow authorized)
- * - balanced: 0.65 (Style upgrade, professional polish)
- * - intense: 0.85 (FULL UNLOCK - Staging + Geometry)
+ * CREATIVE MODE (Artistic Director) - v9.7 FLUX-SAFE:
+ * - subtle: 0.40 (Anti-hallucination, preserve details)
+ * - balanced: 0.60 (Style upgrade, controlled enhancement)
+ * - intense: 0.72 (FLUX MAX - Face-safe ceiling, no baby-face morphing)
  */
 export function getModeIntensityConfig(
   renderMode: 'faithful' | 'creative',
@@ -275,16 +275,16 @@ The user wants a "Wow" result that looks 95% like them, not a "Bof" result that 
       case 'subtle':
         return {
           ...baseConfig,
-          strength: 0.45, // v7.2.0: Lowered from 0.55 to prevent hallucinations
+          strength: 0.40, // v9.7 FLUX-SAFE: Further reduced to prevent hallucinations
           allowGeometryCorrection: false,
           allowStaging: true,
           stagingLimit: 1, // 🎯 SSOT: Subtle = 1 item max
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-SUBTLE CREATIVE ("Soft Glam" - The Enhancement) - v7.2.0:
+SUBTLE CREATIVE ("Soft Glam" - The Enhancement) - v9.7 FLUX-SAFE:
 ✨ ACTION: Flattering lighting, healthy glow, polished finish
-⚠️ STRENGTH 0.45: Preserve original details, NO hallucinations!
+⚠️ STRENGTH 0.40: Maximum detail preservation, ZERO hallucinations!
 
 👤 SUBJECT:
 - Flattering lighting (soft key with fill)
@@ -317,14 +317,14 @@ SUBTLE CREATIVE ("Soft Glam" - The Enhancement) - v7.2.0:
       case 'balanced':
         return {
           ...baseConfig,
-          strength: 0.65,
+          strength: 0.60, // v9.7 FLUX-SAFE: Reduced from 0.65 for face stability
           allowGeometryCorrection: false,
           allowStaging: true,
           stagingLimit: 2, // 🎯 SSOT: Balanced = 2 items max (1 object OR 2 accessories)
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-BALANCED CREATIVE ("Expert Polish" - The Style Upgrade):
+BALANCED CREATIVE ("Expert Polish" - The Style Upgrade) - v9.7 FLUX-SAFE:
 ✨ ACTION: Style upgrade with professional finish
 
 👤 SUBJECT:
@@ -352,14 +352,14 @@ BALANCED CREATIVE ("Expert Polish" - The Style Upgrade):
       case 'intense':
         return {
           ...baseConfig,
-          strength: 0.85,
+          strength: 0.72, // v9.7 FLUX-SAFE: Hard ceiling to prevent baby-face morphing
           allowGeometryCorrection: true, // GEOMETRY UNLOCK
           allowStaging: true, // FULL STAGING UNLOCK
           stagingLimit: 5, // 🎯 SSOT: Intense = 5 items max (4 accessories + 1 object)
           allowBackgroundReplace: true,
           philosophyInjection: baseConfig.philosophyInjection + `
 
-INTENSE CREATIVE ("Metamorphosis" - The Transformation):
+INTENSE CREATIVE ("Metamorphosis" - The Transformation) - v9.7 FLUX-SAFE:
 ✨ ACTION: Complete professional transformation
 
 👤 SUBJECT:

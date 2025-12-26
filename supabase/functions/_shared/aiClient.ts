@@ -594,36 +594,46 @@ The coherentPrompt MUST:
 ═══════════════════════════════════════════════════════════════════════════════
 `;
 
-  // 🎯 v9.6 MAGIC ERASER: Generate spatial removal instructions if points exist
+  // 🎯 v9.7 SEMANTIC ERASER: Context-aware removal with intent detection
   const removalInstructions = (removalPoints && removalPoints.length > 0) ? `
 
 ═══════════════════════════════════════════════════════════════════════════════
-🎯 USER REMOVAL REQUESTS (CRITICAL - SURGICAL OBJECT REMOVAL)
+🎯 SEMANTIC ERASER v9.7 (INTELLIGENT CONTEXT-AWARE REMOVAL)
 ═══════════════════════════════════════════════════════════════════════════════
 
-The user has marked ${removalPoints.length} point(s) on the image for SURGICAL REMOVAL:
+The user has marked ${removalPoints.length} point(s) on the image:
 ${JSON.stringify(removalPoints.map(p => ({ x: p.x.toFixed(3), y: p.y.toFixed(3) })))}
 
 Coordinates are NORMALIZED (0,0 = top-left corner, 1,1 = bottom-right corner).
 
-YOUR TASK:
-1. Look at EACH coordinate carefully on the image
-2. IDENTIFY what object or person is at/near that point
-3. In your 'coherentPrompt' for EVERY recipe, explicitly include:
+🧠 INTENT DETECTION FOR REMOVAL POINTS:
+Look closely at what is under each crosshair (x,y) and CATEGORIZE:
 
-   "SURGICAL REMOVAL: Remove [Object Name] at [Location]. Fill void seamlessly matching background."
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📌 IF SPOT/STAIN/BLEMISH:
+   If the point is on a stain, dirt, or blemish on clothing/surface → CLEAN IT.
+   Write: "CLEAN stain on [Clothing Item/Surface]. Keep the item intact."
+   Example: "CLEAN coffee stain on white shirt. Preserve shirt fabric texture."
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📌 IF ITEM/ACCESSORY/CLOTHING:
+   If the point covers a distinct item (Hat, Glasses, Jacket, Bag, Jewelry) → REMOVE ITEM.
+   Write: "REMOVE [Item Name]. REVEAL [Underlying layer/Skin/Background]."
+   Example: "REMOVE sunglasses. REVEAL eyes and eye area naturally."
+   Example: "REMOVE jacket. REVEAL shirt underneath or generate appropriate underlayer."
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📌 IF PERSON:
+   If the point is on a person → REMOVE PERSON.
+   Write: "REMOVE person at [location description]. Fill with background continuation."
+   Example: "REMOVE person standing left of subject. Inpaint with matching wall texture."
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📌 IF OBJECT/CLUTTER:
+   If the point is on an environmental object (sign, trash, cable) → REMOVE OBJECT.
+   Write: "REMOVE [Object Name] at [Location]. Extend [surrounding element] seamlessly."
+   Example: "REMOVE trash bin in background. Extend grass pattern naturally."
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-EXAMPLES:
-- Point at (0.3, 0.5) might be a person → "SURGICAL REMOVAL: Remove person standing left of subject. Inpaint with matching wall texture."
-- Point at (0.8, 0.2) might be a sign → "SURGICAL REMOVAL: Remove sign in top-right corner. Extend sky seamlessly."
-- Point at (0.5, 0.9) might be trash → "SURGICAL REMOVAL: Remove trash/debris at bottom center. Continue floor/ground texture."
-
-BE PRECISE:
-- Point on a person = Remove the person
-- Point on an object = Remove that specific object
-- If unclear, describe the general area that needs removal
-
-⚠️ CRITICAL: All 4 recipes MUST include these removal instructions in their coherentPrompt!
+⚠️ CRITICAL: All 4 recipes MUST include the appropriate removal instruction in their coherentPrompt!
+⚠️ USE THE CORRECT VERB: CLEAN for stains, REMOVE for items/people, REVEAL for what's underneath.
 ═══════════════════════════════════════════════════════════════════════════════
 ` : '';
 
