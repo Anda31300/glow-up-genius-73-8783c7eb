@@ -1069,7 +1069,7 @@ export interface CreativeEngineParams {
   intensity: 'subtle' | 'balanced' | 'intense';
   category: string;
   derivative: string;
-  framingType?: string;
+  framingType?: string; // v9.10.1: Used for framing logic injection (= subCategory.toLowerCase())
   lightingConditions?: GeminiLightingCondition;
   skinTone?: string;
   recipeContext?: string;   // v8.0 GREENFIELD: Gemini recipe-specific instruction
@@ -2216,6 +2216,69 @@ Generate appropriate underlayer (skin, underlying clothing) as specified.`;
     }
 
     fullDirective = `${fullDirective}\n${outfitDirective}`;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📐 v9.10.1 FRAMING LOGIC INJECTION (CREATIVE MODE)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Injects anatomical framing instructions for ALL categories in Creative mode.
+  // Ensures Full Body = shoes visible, Face = no body instructions, etc.
+  // Previously missing: buildCreativeEngine never called framing functions.
+  // Uses framingType (= subCategory.toLowerCase()) already passed in params.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const framingForLogic = params.framingType || '';
+  if (framingForLogic) {
+    let framingDirective: string | null = null;
+
+    // 📸 SELFIE/PORTRAIT
+    if (categoryLower.includes('selfie') || categoryLower.includes('portrait')) {
+      framingDirective = buildPortraitFramingLogic(framingForLogic, intensity, 'creative', variantIndex);
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 PORTRAIT FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 👥 COUPLE/GROUP
+    else if (categoryLower.includes('couple') || categoryLower.includes('group')) {
+      framingDirective = buildCoupleGroupFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 COUPLE/GROUP FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 👗 FASHION/OUTFIT
+    else if (categoryLower.includes('fashion') || categoryLower.includes('outfit') ||
+             categoryLower.includes('mode') || categoryLower.includes('tenue')) {
+      framingDirective = buildFashionFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 FASHION FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 🐾 PETS/ANIMALS
+    else if (categoryLower.includes('pet') || categoryLower.includes('animal')) {
+      framingDirective = buildPetFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 PET FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 🍽️ FOOD/BEVERAGE
+    else if (categoryLower.includes('food') || categoryLower.includes('nourriture') ||
+             categoryLower.includes('beverage') || categoryLower.includes('boisson')) {
+      framingDirective = buildFoodFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 FOOD FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 📦 PRODUCTS
+    else if (categoryLower.includes('product') || categoryLower.includes('produit')) {
+      framingDirective = buildProductFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 PRODUCT FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+
+    // Inject framing if generated
+    if (framingDirective && framingDirective.trim().length > 0) {
+      fullDirective = `${fullDirective}\n\n${framingDirective}`;
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
