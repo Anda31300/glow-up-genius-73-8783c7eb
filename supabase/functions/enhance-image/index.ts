@@ -7,6 +7,7 @@ import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import {
   callNanoBananaImageGeneration,
   callNanoBananaProGeneration,
+  callFlux2MaxGeneration,
   scoreImageWithGemini,
   callGeminiVisionForAnalysis,
   detectAspectRatio  // 🎯 v9.6.3: For SCENE EXTENSION comparison
@@ -805,9 +806,9 @@ serve(async (req) => {
             }
 
             try {
-              console.log(`[Variant ${i}] 🍌 Calling ${bananaModel}...`);
-
+              // v9.6.13: FLUX 2 MAX replaces Nano Banana standard, Banana Pro stays unchanged
               if (bananaModel === 'banana-pro') {
+                console.log(`[Variant ${i}] 🍌🍌 Calling BANANA PRO...`);
                 generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, image, {
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
@@ -815,7 +816,9 @@ serve(async (req) => {
                   renderMode  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
                 });
               } else {
-                generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, image, {
+                // Standard mode now uses FLUX 2 MAX (replaces Nano Banana)
+                console.log(`[Variant ${i}] 🌲🌲 Calling FLUX 2 MAX...`);
+                generatedImageUrl = await callFlux2MaxGeneration(variantPrompt, image, {
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                   aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection

@@ -1,9 +1,87 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.6.12 - FLUX UPGRADE: Group Identity Protection Restored
+**Version**: v9.6.13 - FLUX 2 MAX Engine + DualModeSelector UI
 **Date**: 2025-12-26
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.6.13 - FLUX 2 MAX Engine + DualModeSelector UI
+
+### Contexte
+Migration du moteur de génération d'images standard vers FLUX 2 MAX (Black Forest Labs).
+Nouvelle interface utilisateur avec DualModeSelector combinant mode et intensité.
+
+### Changements Principaux
+
+#### 1. NOUVEAU MOTEUR FLUX 2 MAX (Backend)
+**Fichier:** `aiClient.ts` - Nouvelle fonction `callFlux2MaxGeneration`
+
+```typescript
+// Model: black-forest-labs/flux-2-max
+// Endpoint: /v1/models/black-forest-labs/flux-2-max/predictions
+const input = {
+  prompt: cleanPrompt,
+  input_images: [imageBase64],  // Array format for FLUX
+  aspect_ratio: finalRatio,
+  output_format: "jpg",
+  output_quality: 90,
+  safety_tolerance: 2,
+  prompt_strength: finalStrength  // 0.45 to 0.85
+};
+```
+
+#### 2. ROUTAGE MIS À JOUR (enhance-image/index.ts)
+```typescript
+if (bananaModel === 'banana-pro') {
+  // Premium: Banana Pro (inchangé)
+  await callNanoBananaProGeneration(...)
+} else {
+  // Standard: FLUX 2 MAX (nouveau!)
+  await callFlux2MaxGeneration(...)
+}
+```
+
+#### 3. NOUVEAU COMPOSANT UI: DualModeSelector
+**Fichier:** `src/components/DualModeSelector.tsx`
+
+Design sombre avec effet glow organique. Combine:
+- **Studio Restore** (Faithful): Subtle, Medium, Intense
+- **Magic Transform** (Creative): Subtle, Medium, Intense
+
+```tsx
+<DualModeSelector
+  currentMode={renderMode}
+  currentIntensity={enhancementMode}
+  onModeSelect={(mode, intensity) => {
+    setRenderMode(mode);
+    setEnhancementMode(intensity);
+  }}
+  isCreativeLocked={removalPoints.length > 0}
+/>
+```
+
+#### 4. BananaModelSelector MIS À JOUR
+- **Bouton Standard**: "FLUX 2 MAX" 🌲🌲 (vert émeraude)
+- **Bouton Pro**: "Banana Pro" 🍌🍌 (inchangé)
+
+### Logs Attendus
+```
+[Variant 0] 🌲🌲 Calling FLUX 2 MAX...
+[aiClient] 🌲🌲 Calling FLUX 2 MAX (attempt 1/4)
+[aiClient] 🌲🌲 Mode: BALANCED, Prompt: 2345 chars, Optimizer: BYPASSED
+[aiClient] 🌲🌲 ✅ FLUX 2 MAX generation complete
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `aiClient.ts` | +callFlux2MaxGeneration (L2095-2330) |
+| `enhance-image/index.ts` | Import + routage FLUX 2 MAX |
+| `DualModeSelector.tsx` | Nouveau composant UI |
+| `BananaModelSelector.tsx` | 🌲🌲 FLUX 2 MAX + couleur verte |
+| `Upload.tsx` | Import DualModeSelector |
 
 ---
 

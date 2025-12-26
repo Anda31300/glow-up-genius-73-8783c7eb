@@ -5,6 +5,7 @@ import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
 import { ModeSelector } from "@/components/ModeSelector";
 import { ScoringModeToggle } from "@/components/ScoringModeToggle";
+import { DualModeSelector } from "@/components/DualModeSelector";
 import { BananaModelSelector, type BananaModel } from "@/components/BananaModelSelector";
 import MobileNav from "@/components/MobileNav";
 import ProgressStepper from "@/components/ProgressStepper";
@@ -895,16 +896,18 @@ const Upload = () => {
               currentMode={enhancementMode}
             />
             
-            {/* Scoring Mode Toggle */}
+            {/* v9.6.13: DualModeSelector - Combined Mode + Intensity selection */}
             <div className="mt-6">
-              <ScoringModeToggle
-                mode={removalPoints.length > 0 ? 'faithful' : renderMode}
-                onToggle={(mode) => {
+              <DualModeSelector
+                currentMode={removalPoints.length > 0 ? 'faithful' : renderMode}
+                currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}
+                onModeSelect={(mode, intensity) => {
                   // LOCK LOGIC: If removal points exist, BLOCK creative mode
                   if (removalPoints.length > 0 && mode === 'creative') {
-                    return; // Block the toggle
+                    return; // Block the selection
                   }
                   setRenderMode(mode);
+                  setEnhancementMode(intensity);
                   // If switching to faithful, check if current focus is valid
                   if (mode === 'faithful' && subCategory) {
                     // Get category key (e.g., 'selfie' from 'Selfie/Portrait')

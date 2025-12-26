@@ -2078,3 +2078,254 @@ export async function callNanoBananaProGeneration(
   return null;
 }
 
+/**
+ * 🌲🌲 FLUX 2 MAX - Next-Gen Image Generation
+ *
+ * High-quality image generation using Black Forest Labs FLUX.2 [max] model.
+ * This replaces the standard Nano Banana model for superior quality.
+ *
+ * Model: black-forest-labs/flux-2-max
+ * Features: Superior restoration, better identity preservation, higher fidelity
+ *
+ * @param prompt - The generation prompt (pre-sanitized by buildFaithfulPrompt or buildCreativeEngine)
+ * @param imageBase64 - Source image for img2img mode
+ * @param options - Generation options (mode, strength, aspectRatio, renderMode)
+ * @returns Data URL of generated image (data:image/jpg;base64,...) or null
+ */
+export async function callFlux2MaxGeneration(
+  prompt: string,
+  imageBase64?: string,
+  options?: {
+    mode?: 'subtle' | 'balanced' | 'intense';
+    strengthMultiplier?: number;
+    strength?: number;
+    category?: string;
+    aspectRatio?: string;
+    renderMode?: 'faithful' | 'creative';
+  }
+): Promise<string | null> {
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
+
+  const MAX_RETRIES = 3;
+  let retryCount = 0;
+
+  while (retryCount <= MAX_RETRIES) {
+    try {
+      console.log(`[aiClient] 🌲🌲 Calling FLUX 2 MAX (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
+
+      // ═══════════════════════════════════════════════════════════════
+      // 🎯 PROMPT PROCESSING (Same logic as other generators)
+      // ═══════════════════════════════════════════════════════════════
+
+      let finalPrompt = prompt;
+
+      // 🛡️ NORMALIZE MODE
+      const rawMode = (options?.mode || 'balanced').toLowerCase().trim();
+      const validModes = ['intense', 'subtle', 'balanced', 'fort', 'subtil'];
+
+      const explicitMode =
+        rawMode === 'fort' ? 'intense' :
+        rawMode === 'subtil' ? 'subtle' :
+        validModes.includes(rawMode) ? rawMode : 'balanced';
+
+      // 🛡️ Add mode suffix if needed (short prompts only)
+      const promptLower = prompt.toLowerCase();
+      const hasExistingModeInstructions =
+        promptLower.includes('intense') ||
+        promptLower.includes('transformation') ||
+        promptLower.includes('subtle') ||
+        promptLower.includes('balanced') ||
+        prompt.length > 500;
+
+      if (!hasExistingModeInstructions) {
+        if (explicitMode === 'intense') {
+          finalPrompt = `${prompt}\n\nINTENSE TRANSFORMATION: Make dramatic, bold, clearly visible changes. Transform 70-90% of elements.`;
+        } else if (explicitMode === 'subtle') {
+          finalPrompt = `${prompt}\n\nSUBTLE REFINEMENT: Apply precise micro-adjustments. LOCK 85-90% of original structure while optimizing lighting and color.`;
+        } else if (explicitMode === 'balanced') {
+          finalPrompt = `${prompt}\n\nBALANCED ENHANCEMENT: Make moderate, visible changes. 40-60% transformation.`;
+        }
+      }
+
+      // 🧹 SANITIZE PROMPT
+      const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
+        (explicitMode === 'subtle' ? 'faithful' : 'creative');
+      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
+
+      // 🛡️ v10.2: FAITHFUL = sanitize only, CREATIVE = optimize
+      const isFaithfulMode = options?.renderMode === 'faithful';
+      const cleanPrompt = isFaithfulMode
+        ? sanitizedPrompt
+        : optimizeForNanoBanana(sanitizedPrompt);
+
+      console.log(`[aiClient] 🌲🌲 Mode: ${explicitMode.toUpperCase()}, Prompt: ${cleanPrompt.length} chars, Optimizer: ${isFaithfulMode ? 'BYPASSED' : 'ACTIVE'}`);
+
+      // 🎯 Aspect Ratio
+      const detectedAspectRatio = imageBase64 ? detectAspectRatio(imageBase64) : "1:1";
+      const finalRatio = options?.aspectRatio && options.aspectRatio !== 'original'
+        ? options.aspectRatio
+        : detectedAspectRatio;
+
+      console.log(`[aiClient] 🌲🌲 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
+
+      // 🔬 Strength calculation (FLUX uses prompt_strength 0.45 to 0.85)
+      const defaultStrength = explicitMode === 'subtle' ? 0.45 : explicitMode === 'intense' ? 0.65 : 0.55;
+      const finalStrength = options?.strength ?? defaultStrength;
+      console.log(`[aiClient] 🌲🌲 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
+
+      // ═══════════════════════════════════════════════════════════════
+      // 🎯 BUILD INPUT (FLUX 2 MAX specific format)
+      // ═══════════════════════════════════════════════════════════════
+
+      const input: Record<string, unknown> = {
+        prompt: cleanPrompt,
+        aspect_ratio: finalRatio,
+        output_format: "jpg",
+        output_quality: 90,
+        safety_tolerance: 2,
+        prompt_strength: finalStrength
+      };
+
+      // Add image for img2img mode (FLUX uses input_images array)
+      if (imageBase64) {
+        const cleanBase64 = imageBase64.includes('base64,')
+          ? imageBase64
+          : `data:image/jpeg;base64,${imageBase64}`;
+
+        input.input_images = [cleanBase64];
+        console.log(`[aiClient] 🌲🌲 img2img mode with source image`);
+      }
+
+      console.log(`[aiClient] 🌲🌲 Sending to FLUX 2 MAX...`);
+
+      // ═══════════════════════════════════════════════════════════════
+      // 🎯 CALL REPLICATE API
+      // ═══════════════════════════════════════════════════════════════
+
+      const createResponse = await fetch("https://api.replicate.com/v1/models/black-forest-labs/flux-2-max/predictions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json",
+          "Prefer": "wait"
+        },
+        body: JSON.stringify({ input }),
+        signal: createTimeoutSignal(API_TIMEOUT_MS)
+      });
+
+      // Handle rate limiting
+      if (createResponse.status === 429) {
+        const errorData = await createResponse.json();
+        const retryAfter = errorData.retry_after || 10;
+        console.warn(`[aiClient] 🌲🌲 Rate limited. Waiting ${retryAfter}s...`);
+        if (retryCount < MAX_RETRIES) {
+          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
+          retryCount++;
+          continue;
+        }
+        throw new Error(`Rate limit exceeded after ${MAX_RETRIES} retries`);
+      }
+
+      if (!createResponse.ok) {
+        const errorText = await createResponse.text();
+        console.error(`[aiClient] 🌲🌲 API Error ${createResponse.status}:`, errorText);
+        throw new Error(`Replicate API Error: ${createResponse.status}`);
+      }
+
+      // Parse response
+      const initialResponseText = await createResponse.text();
+      console.log(`[aiClient] 🌲🌲 Response preview:`, initialResponseText.substring(0, 300));
+
+      const extractUrlFromJsonText = (jsonText: string): { status: string; url: string | null; id?: string } => {
+        const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
+        const status = statusMatch ? statusMatch[1] : "unknown";
+
+        const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
+        const id = idMatch ? idMatch[1] : undefined;
+
+        let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        outputMatch = jsonText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+        if (outputMatch) return { status, url: outputMatch[1], id };
+
+        return { status, url: null, id };
+      };
+
+      const initialData = extractUrlFromJsonText(initialResponseText);
+      const predictionId = initialData.id;
+      let currentStatus = initialData.status;
+      let imageUrl = initialData.url;
+
+      console.log(`[aiClient] 🌲🌲 id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+
+      if (!predictionId) throw new Error("No prediction ID in response");
+
+      // Polling if needed
+      if (!imageUrl) {
+        const maxAttempts = 60;
+        let attempts = 0;
+
+        while (!imageUrl && currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          attempts++;
+
+          const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
+            headers: {
+              "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+              "Content-Type": "application/json"
+            },
+            signal: createTimeoutSignal(15000)
+          });
+
+          if (!pollResponse.ok) break;
+
+          const responseText = await pollResponse.text();
+          const extracted = extractUrlFromJsonText(responseText);
+          currentStatus = extracted.status;
+          imageUrl = extracted.url;
+
+          console.log(`[aiClient] 🌲🌲 Poll ${attempts}: status=${currentStatus}, hasURL=${!!imageUrl}`);
+        }
+      }
+
+      if (!imageUrl) throw new Error("No image URL in prediction output");
+
+      console.log(`[aiClient] 🌲🌲 ✅ Image URL: ${imageUrl.substring(0, 80)}...`);
+
+      // Download and convert to base64
+      const imageResponse = await fetch(imageUrl, { signal: createTimeoutSignal(30000) });
+      if (!imageResponse.ok) throw new Error(`Failed to fetch image: ${imageResponse.status}`);
+
+      const imageBlob = await imageResponse.arrayBuffer();
+      const bytes = new Uint8Array(imageBlob);
+
+      let binary = '';
+      const chunkSize = 8192;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+        binary += String.fromCharCode(...chunk);
+      }
+
+      console.log(`[aiClient] 🌲🌲 ✅ FLUX 2 MAX generation complete`);
+      return `data:image/jpeg;base64,${btoa(binary)}`;
+
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error(`[aiClient] 🌲🌲 Attempt ${retryCount + 1} failed:`, errorMessage);
+      retryCount++;
+      if (retryCount > MAX_RETRIES) {
+        console.error("[aiClient] 🌲🌲 FLUX 2 MAX failed after all retries");
+        return null;
+      }
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
+
+  return null;
+}
+

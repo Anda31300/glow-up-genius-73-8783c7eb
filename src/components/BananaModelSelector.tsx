@@ -13,8 +13,10 @@ interface BananaModelSelectorProps {
 
 /**
  * Selector for image generation model
- * - Banana: Standard model via Replicate (available to all)
+ * - FLUX 2 MAX: Next-gen standard model via Replicate (available to all)
  * - Banana Pro: Premium model via Google AI Studio (Standard/Pro only)
+ *
+ * v9.6.13: Standard model changed from Nano Banana to FLUX 2 MAX
  */
 export const BananaModelSelector = ({
   model,
@@ -40,7 +42,7 @@ export const BananaModelSelector = ({
       <Label className="text-sm font-medium">Modèle de génération</Label>
 
       <div className="grid grid-cols-2 gap-2 p-1 bg-muted/30 rounded-lg">
-        {/* Banana Standard */}
+        {/* FLUX 2 MAX (Standard) */}
         <Button
           type="button"
           variant={model === 'banana' ? 'default' : 'ghost'}
@@ -48,13 +50,13 @@ export const BananaModelSelector = ({
           onClick={() => onSelect('banana')}
           className={`flex items-center justify-center gap-2 h-auto py-2 transition-all ${
             model === 'banana'
-              ? 'bg-yellow-500 hover:bg-yellow-600 text-white'
+              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
               : 'hover:bg-muted'
           }`}
         >
-          <span className="text-lg">🍌</span>
+          <span className="text-lg">🌲🌲</span>
           <div className="text-left">
-            <div className="text-xs font-semibold">Banana</div>
+            <div className="text-xs font-semibold">FLUX 2 MAX</div>
           </div>
         </Button>
 
@@ -83,7 +85,7 @@ export const BananaModelSelector = ({
       {/* Explanatory text */}
       <p className="text-[10px] text-muted-foreground leading-tight">
         {model === 'banana'
-          ? '🍌 Modèle standard - Génération d\'images via Replicate'
+          ? '🌲🌲 FLUX 2 MAX - Modèle next-gen haute qualité'
           : hasProAccess
             ? '🍌🍌 Modèle premium - Qualité supérieure via Google AI Studio'
             : '🔒 Passez à Standard ou Pro pour débloquer Banana Pro'
