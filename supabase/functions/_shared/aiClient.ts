@@ -2233,67 +2233,155 @@ export async function callFlux2MaxGeneration(
         throw new Error(`Replicate API Error: ${createResponse.status}`);
       }
 
-      // Parse response
+      // ═══════════════════════════════════════════════════════════════
+      // 🔧 v9.6.14 HEAVY DUTY POLLING - Robust for slow models like FLUX
+      // ═══════════════════════════════════════════════════════════════
       const initialResponseText = await createResponse.text();
-      console.log(`[aiClient] 🌲🌲 Response preview:`, initialResponseText.substring(0, 300));
+      console.log(`[aiClient] 🌲🌲 Response preview:`, initialResponseText.substring(0, 400));
 
-      const extractUrlFromJsonText = (jsonText: string): { status: string; url: string | null; id?: string } => {
-        const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
-        const status = statusMatch ? statusMatch[1] : "unknown";
+      // 🎯 UNIVERSAL OUTPUT PARSER - Handles string, array, object formats
+      const extractFromResponse = (jsonText: string): {
+        status: string;
+        url: string | null;
+        id?: string;
+        error?: string;
+      } => {
+        try {
+          const data = JSON.parse(jsonText);
 
-        const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
-        const id = idMatch ? idMatch[1] : undefined;
+          const status = data.status || "unknown";
+          const id = data.id;
+          const error = data.error; // Replicate error message
 
-        let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
-        if (outputMatch) return { status, url: outputMatch[1], id };
+          // 🔧 UNIVERSAL OUTPUT PARSING
+          let imageUrl: string | null = null;
+          const output = data.output;
 
-        outputMatch = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
-        if (outputMatch) return { status, url: outputMatch[1], id };
+          if (output) {
+            // Case 1: Array of URLs (most common)
+            if (Array.isArray(output) && output.length > 0) {
+              imageUrl = typeof output[0] === 'string' ? output[0] : null;
+            }
+            // Case 2: Direct string URL
+            else if (typeof output === 'string') {
+              imageUrl = output;
+            }
+            // Case 3: Object with url property
+            else if (typeof output === 'object' && output !== null && 'url' in output) {
+              imageUrl = (output as { url: string }).url;
+            }
+          }
 
-        outputMatch = jsonText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
-        if (outputMatch) return { status, url: outputMatch[1], id };
+          // Validate URL format
+          if (imageUrl && !imageUrl.startsWith('http')) {
+            console.warn(`[aiClient] 🌲🌲 Invalid URL format: ${imageUrl}`);
+            imageUrl = null;
+          }
 
-        return { status, url: null, id };
+          return { status, url: imageUrl, id, error };
+        } catch (parseErr) {
+          // Fallback to regex parsing if JSON fails
+          console.warn(`[aiClient] 🌲🌲 JSON parse failed, using regex fallback`);
+
+          const statusMatch = jsonText.match(/"status"\s*:\s*"([^"]+)"/);
+          const status = statusMatch ? statusMatch[1] : "unknown";
+
+          const idMatch = jsonText.match(/"id"\s*:\s*"([^"]+)"/);
+          const id = idMatch ? idMatch[1] : undefined;
+
+          const errorMatch = jsonText.match(/"error"\s*:\s*"([^"]+)"/);
+          const error = errorMatch ? errorMatch[1] : undefined;
+
+          // Try multiple URL patterns
+          let outputMatch = jsonText.match(/"output"\s*:\s*\[\s*"(https?:\/\/[^"]+)"/);
+          if (outputMatch) return { status, url: outputMatch[1], id, error };
+
+          outputMatch = jsonText.match(/"output"\s*:\s*"(https?:\/\/[^"]+)"/);
+          if (outputMatch) return { status, url: outputMatch[1], id, error };
+
+          outputMatch = jsonText.match(/(https?:\/\/replicate\.delivery\/[^\s"']+)/);
+          if (outputMatch) return { status, url: outputMatch[1], id, error };
+
+          return { status, url: null, id, error };
+        }
       };
 
-      const initialData = extractUrlFromJsonText(initialResponseText);
+      const initialData = extractFromResponse(initialResponseText);
       const predictionId = initialData.id;
       let currentStatus = initialData.status;
       let imageUrl = initialData.url;
+      let lastError = initialData.error;
 
-      console.log(`[aiClient] 🌲🌲 id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}`);
+      console.log(`[aiClient] 🌲🌲 id=${predictionId}, status=${currentStatus}, hasURL=${!!imageUrl}${lastError ? `, error=${lastError}` : ''}`);
 
       if (!predictionId) throw new Error("No prediction ID in response");
 
-      // Polling if needed
-      if (!imageUrl) {
-        const maxAttempts = 60;
+      // ═══════════════════════════════════════════════════════════════
+      // 🔧 HEAVY DUTY POLLING - 2s interval, 60 attempts (2 min max)
+      // ═══════════════════════════════════════════════════════════════
+      if (!imageUrl && currentStatus !== "succeeded") {
+        const POLL_INTERVAL_MS = 2000;  // 2 seconds between polls
+        const MAX_POLL_ATTEMPTS = 60;   // 2 minutes max wait (Cold Boot tolerance)
         let attempts = 0;
 
-        while (!imageUrl && currentStatus !== "succeeded" && currentStatus !== "failed" && attempts < maxAttempts) {
-          await new Promise(resolve => setTimeout(resolve, 2000));
+        console.log(`[aiClient] 🌲🌲 Starting HEAVY DUTY polling (max ${MAX_POLL_ATTEMPTS} attempts, ${POLL_INTERVAL_MS}ms interval)...`);
+
+        while (attempts < MAX_POLL_ATTEMPTS) {
+          // Check terminal states
+          if (currentStatus === "succeeded" && imageUrl) break;
+          if (currentStatus === "failed") {
+            console.error(`[aiClient] 🌲🌲 ❌ FLUX generation FAILED: ${lastError || 'Unknown error'}`);
+            throw new Error(`FLUX generation failed: ${lastError || 'Model returned failed status'}`);
+          }
+          if (currentStatus === "canceled") {
+            console.error(`[aiClient] 🌲🌲 ❌ FLUX generation CANCELED`);
+            throw new Error("FLUX generation was canceled");
+          }
+
+          await new Promise(resolve => setTimeout(resolve, POLL_INTERVAL_MS));
           attempts++;
 
-          const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
-            headers: {
-              "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-              "Content-Type": "application/json"
-            },
-            signal: createTimeoutSignal(15000)
-          });
+          try {
+            const pollResponse = await fetch(`https://api.replicate.com/v1/predictions/${predictionId}`, {
+              headers: {
+                "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+                "Content-Type": "application/json"
+              },
+              signal: createTimeoutSignal(15000)
+            });
 
-          if (!pollResponse.ok) break;
+            if (!pollResponse.ok) {
+              console.warn(`[aiClient] 🌲🌲 Poll ${attempts} HTTP error: ${pollResponse.status}`);
+              continue; // Don't break, keep trying
+            }
 
-          const responseText = await pollResponse.text();
-          const extracted = extractUrlFromJsonText(responseText);
-          currentStatus = extracted.status;
-          imageUrl = extracted.url;
+            const responseText = await pollResponse.text();
+            const extracted = extractFromResponse(responseText);
+            currentStatus = extracted.status;
+            imageUrl = extracted.url;
+            lastError = extracted.error;
 
-          console.log(`[aiClient] 🌲🌲 Poll ${attempts}: status=${currentStatus}, hasURL=${!!imageUrl}`);
+            // Log progress every 5 attempts or on status change
+            if (attempts % 5 === 0 || imageUrl || currentStatus === "succeeded") {
+              console.log(`[aiClient] 🌲🌲 Poll ${attempts}/${MAX_POLL_ATTEMPTS}: status=${currentStatus}, hasURL=${!!imageUrl}`);
+            }
+          } catch (pollErr) {
+            console.warn(`[aiClient] 🌲🌲 Poll ${attempts} error:`, pollErr instanceof Error ? pollErr.message : 'Unknown');
+            // Continue polling despite individual errors
+          }
+        }
+
+        // Final check after polling loop
+        if (currentStatus === "failed") {
+          throw new Error(`FLUX generation failed after polling: ${lastError || 'Unknown error'}`);
         }
       }
 
-      if (!imageUrl) throw new Error("No image URL in prediction output");
+      // Validate final output
+      if (!imageUrl || !imageUrl.startsWith('http')) {
+        console.error(`[aiClient] 🌲🌲 ❌ No valid image URL after ${currentStatus === 'succeeded' ? 'success' : 'timeout'}. Status: ${currentStatus}`);
+        throw new Error(`Invalid FLUX output: status=${currentStatus}, hasURL=${!!imageUrl}`);
+      }
 
       console.log(`[aiClient] 🌲🌲 ✅ Image URL: ${imageUrl.substring(0, 80)}...`);
 
