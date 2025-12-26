@@ -890,14 +890,8 @@ const Upload = () => {
 
         {step === 'mode' && (
           <div className="max-w-2xl mx-auto space-y-4 animate-fade-in">
-            <ModeSelector 
-              onSelect={handleModeChange}
-              suggestedMode={suggestedMode || undefined}
-              currentMode={enhancementMode}
-            />
-            
-            {/* v9.6.13: DualModeSelector - Combined Mode + Intensity selection */}
-            <div className="mt-6">
+            {/* v9.6.13: DualModeSelector replaces ModeSelector - Combined Mode + Intensity selection */}
+            <div>
               <DualModeSelector
                 currentMode={removalPoints.length > 0 ? 'faithful' : renderMode}
                 currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wrench, Activity, Zap, Sparkles, Wand2, Lock } from 'lucide-react';
+import { Wrench, Activity, Zap, Sparkles, Wand2, Lock, Flame } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
 type RenderMode = 'faithful' | 'creative';
@@ -42,16 +42,16 @@ export function DualModeSelector({
   return (
     <div className="w-full relative overflow-hidden rounded-3xl bg-[#0F1115] border border-white/10 p-1.5 shadow-2xl ring-1 ring-black/50">
 
-      {/* Dynamic Background Glow - Magic Transform Side */}
+      {/* Dynamic Background Glow - Magic Transform Side (Orange/Red Vif) */}
       <div
         className={cn(
-          "absolute inset-y-0 right-0 w-[55%] transition-opacity duration-500 ease-in-out pointer-events-none",
+          "absolute inset-y-0 right-0 w-[60%] transition-opacity duration-500 ease-in-out pointer-events-none mix-blend-screen",
           currentMode === 'creative' ? "opacity-100" : "opacity-0"
         )}
         style={{
-          background: 'linear-gradient(90deg, rgba(255,87,87,0) 0%, rgba(255,90,70,0.6) 30%, rgba(255,70,50,0.9) 100%)',
-          filter: 'blur(24px)',
-          transform: 'scale(1.2) translateX(10%)'
+          background: 'linear-gradient(90deg, transparent 0%, rgba(255,100,50,0.6) 40%, rgba(255,60,20,0.9) 100%)',
+          filter: 'blur(30px)',
+          transform: 'scale(1.3)'
         }}
       />
 
@@ -166,7 +166,7 @@ export function DualModeSelector({
               <span className="text-[9px] font-medium">Medium</span>
             </button>
 
-            {/* Intense */}
+            {/* Intense - with Flame icon */}
             <button
               type="button"
               onClick={() => handleSelect('creative', 'intense')}
@@ -179,7 +179,7 @@ export function DualModeSelector({
                   : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
               )}
             >
-              <Zap className="w-4 h-4" />
+              <Flame className="w-4 h-4" />
               <span className="text-[9px] font-medium">Intense</span>
             </button>
           </div>
