@@ -898,17 +898,18 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const poseTag = isCloseUpFraming ? 'Pose locked.' : 'Posture adjustable.';
   const satTag = quantumFusion.saturationDelta > 5 ? 'Colors enhanced.' : quantumFusion.saturationDelta < -5 ? 'Colors refined.' : 'True colors.';
 
-  // v9.7 FACE STRUCTURE LOCK - Anti baby-face protection for FLUX
-  const FACE_STRUCTURE_LOCK = `
-FACIAL STRUCTURE LOCK: Maintain original jawline width and cheekbone structure. Do NOT round the face. Do NOT baby-face. Keep original facial volume.`;
+  // v9.8 IDENTITY BONE LOCK + DYNAMIC EXPRESSION ENGINE (OS vs MUSCLES)
+  const IDENTITY_EXPRESSION_ENGINE = `
+IDENTITY BONE LOCK: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE. Do NOT round the face. Do NOT baby-face.
+DYNAMIC EXPRESSION ENGINE: ALLOW natural facial movements matching context. Authorized: Smile, Smirk, Soft Gaze, Confidence. ADAPT emotion to scene (e.g. Joy for Party, Confidence for LinkedIn).`;
 
   const motorDirective = isHumanCategory ? `
 BALANCED: The Editorial.
 ${warmthTag} ${lightTag} ${satTag}
-Face structure unchanged. Same person guaranteed.
+Bone structure sacred. Expression adaptive. Same person guaranteed.
 ${poseTag} Fabric quality upgraded. 85mm portrait bokeh.
 Clutter removed. Professional polish.
-${FACE_STRUCTURE_LOCK}
+${IDENTITY_EXPRESSION_ENGINE}
 ` : isAnimalCategory ? `
 BALANCED ANIMAL: Editorial quality.
 ${warmthTag} ${lightTag}
@@ -988,18 +989,19 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const poseTag = isCloseUpFraming ? 'Pose locked.' : 'Dynamic pose allowed.';
   const satTag = quantumFusion.saturationDelta > 5 ? 'Vibrant colors.' : quantumFusion.saturationDelta < -5 ? 'Moody tones.' : 'Rich colors.';
 
-  // v9.7 FACE STRUCTURE LOCK - Anti baby-face protection for FLUX
-  const FACE_STRUCTURE_LOCK = `
-FACIAL STRUCTURE LOCK: Maintain original jawline width and cheekbone structure. Do NOT round the face. Do NOT baby-face. Keep original facial volume.`;
+  // v9.8 IDENTITY BONE LOCK + DYNAMIC EXPRESSION ENGINE (OS vs MUSCLES)
+  const IDENTITY_EXPRESSION_ENGINE = `
+IDENTITY BONE LOCK: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE. Do NOT round the face. Do NOT baby-face.
+DYNAMIC EXPRESSION ENGINE: ALLOW natural facial movements matching context. Authorized: Smile, Smirk, Soft Gaze, Confidence. ADAPT emotion to scene (e.g. Joy for Party, Confidence for LinkedIn).`;
 
   const motorDirective = isHumanCategory ? `
 INTENSE: The Director.
 ${warmthTag} ${lightTag} ${satTag}
-Face structure sacred. Same person always.
+Bone structure sacred. Expression liberated. Same person always.
 No symmetry fix. No face reshaping. Eyes color locked.
 ${poseTag} Light wraps from background. Catchlights natural.
 Hair rim light. Cinematic quality.
-${FACE_STRUCTURE_LOCK}
+${IDENTITY_EXPRESSION_ENGINE}
 ` : isAnimalCategory ? `
 INTENSE ANIMAL: Cinematic wildlife.
 ${warmthTag} ${lightTag}
@@ -2186,6 +2188,22 @@ STYLE: High-quality fabric upgrade. Preserve original style category.
 FABRIC: Enhance texture quality, improve fit appearance.
 RULE: Better version of current style, not a costume change.`;
       console.log(`[CreativeEngine] 👔 OUTFIT: DEFAULT upgrade applied`);
+    }
+
+    // v9.8 DEEP REMOVAL PRIORITY: If Magic Eraser targets clothing, OVERRIDE outfit directive
+    const hasRemovalCommand = recipeContext && (
+      recipeContext.includes('REMOVE') ||
+      recipeContext.includes('DELETE') ||
+      recipeContext.includes('STRIP') ||
+      recipeContext.includes('REVEAL')
+    );
+
+    if (hasRemovalCommand) {
+      outfitDirective = `
+👔 OUTFIT MODIFICATION: EXECUTING REMOVAL REQUEST.
+Ignore original outfit consistency. Prioritize REMOVAL/STRIP instructions from Gemini context.
+Generate appropriate underlayer (skin, underlying clothing) as specified.`;
+      console.log(`[CreativeEngine] 👔 v9.8 DEEP REMOVAL: Outfit directive OVERRIDDEN for clothing removal`);
     }
 
     fullDirective = `${fullDirective}\n${outfitDirective}`;

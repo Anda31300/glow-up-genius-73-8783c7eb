@@ -1,9 +1,55 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.7 - FLUX Calibration + Semantic Eraser
+**Version**: v9.8 - Expression Liberation + Deep Removal
 **Date**: 2025-12-26
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v9.8 - Expression Liberation + Deep Clothing Removal
+
+### Contexte
+Le verrouillage facial v9.7 était trop strict, empêchant les expressions adaptatives.
+Le Magic Eraser "nettoyait" les vêtements au lieu de les supprimer complètement.
+
+### Changements Principaux
+
+#### 1. IDENTITY BONE LOCK + DYNAMIC EXPRESSION ENGINE (promptGenerator.ts)
+Remplace le FACE_STRUCTURE_LOCK rigide par la logique "OS vs MUSCLES":
+
+```
+IDENTITY BONE LOCK: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.
+DYNAMIC EXPRESSION ENGINE: ALLOW natural facial movements matching context.
+Authorized: Smile, Smirk, Soft Gaze, Confidence. ADAPT emotion to scene.
+```
+
+- **Os (Immutables)**: Structure crânienne, largeur pommettes, forme mâchoire, espacement yeux
+- **Muscles (Libres)**: Expressions faciales adaptées au contexte (sourire, regard confiant)
+
+#### 2. DEEP REMOVAL pour vêtements (aiClient.ts)
+Nouvelle catégorie séparée pour les vêtements avec commande STRIP explicite:
+
+| Type | Action | Commande |
+|------|--------|----------|
+| Accessoire (lunettes, chapeau) | REMOVE | "REMOVE [Item]. REVEAL [layer]." |
+| **Vêtement (veste, chemise)** | **STRIP** | "STRIP ITEM: [Clothing]. REVEAL [Skin/Underlayer]. DELETE completely." |
+
+#### 3. PRIORITÉ DE SUPPRESSION (promptGenerator.ts)
+Si `recipeContext` contient REMOVE/DELETE/STRIP/REVEAL → écrase `outfitDirective`:
+
+```typescript
+if (recipeContext.includes('STRIP') || recipeContext.includes('REMOVE')) {
+  outfitDirective = "OUTFIT MODIFICATION: EXECUTING REMOVAL REQUEST.";
+}
+```
+
+### Fichiers Modifiés
+| Fichier | Modification |
+|---------|--------------|
+| `promptGenerator.ts` | IDENTITY_EXPRESSION_ENGINE (Balanced + Intense) |
+| `promptGenerator.ts` | DEEP REMOVAL PRIORITY override |
+| `aiClient.ts` | SEMANTIC ERASER v9.8 avec STRIP ITEM |
 
 ---
 

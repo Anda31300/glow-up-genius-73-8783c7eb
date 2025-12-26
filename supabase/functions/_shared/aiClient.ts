@@ -615,11 +615,17 @@ Look closely at what is under each crosshair (x,y) and CATEGORIZE:
    Write: "CLEAN stain on [Clothing Item/Surface]. Keep the item intact."
    Example: "CLEAN coffee stain on white shirt. Preserve shirt fabric texture."
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📌 IF ITEM/ACCESSORY/CLOTHING:
-   If the point covers a distinct item (Hat, Glasses, Jacket, Bag, Jewelry) → REMOVE ITEM.
+📌 IF ACCESSORY (Hat, Glasses, Jewelry, Bag):
    Write: "REMOVE [Item Name]. REVEAL [Underlying layer/Skin/Background]."
    Example: "REMOVE sunglasses. REVEAL eyes and eye area naturally."
-   Example: "REMOVE jacket. REVEAL shirt underneath or generate appropriate underlayer."
+   Example: "REMOVE hat. REVEAL hair underneath naturally."
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📌 IF CLOTHING (Jacket, Shirt, Coat, Sweater, Dress, Pants) → DEEP REMOVAL:
+   ⚠️ Do NOT just say "REMOVE". You must use EXPLICIT STRIP command:
+   Write: "STRIP ITEM: [Clothing Name]. REVEAL [Underlying Layer/Skin/Body]. DELETE [Clothing Name] completely from torso/legs."
+   Example: "STRIP ITEM: Jacket. REVEAL shirt underneath or bare skin. DELETE jacket completely from shoulders and arms."
+   Example: "STRIP ITEM: Sweater. REVEAL t-shirt or skin beneath. DELETE sweater completely from torso."
+   Example: "STRIP ITEM: Coat. REVEAL underlying layers. DELETE coat completely from body."
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 📌 IF PERSON:
    If the point is on a person → REMOVE PERSON.
