@@ -3229,6 +3229,44 @@ ADDITION INSTRUCTIONS:
     }
   }
 
+  // 👗 4C. FASHION SPECIALIZATION (Outfit Camera) - v9.10
+  if (category.toLowerCase().includes('fashion') || category.toLowerCase().includes('outfit') ||
+      category.toLowerCase().includes('mode') || category.toLowerCase().includes('tenue')) {
+    const fashionFraming = buildFashionFramingLogic(subCategory, intensityMode, effectiveRenderMode);
+    if (fashionFraming) {
+      sections.push(fashionFraming);
+      console.log(`[PromptGenerator] 👗 Fashion framing applied for subCategory: ${subCategory}`);
+    }
+  }
+
+  // 🐾 4D. PET/ANIMAL SPECIALIZATION (Animal Camera) - v9.10
+  if (category.toLowerCase().includes('pet') || category.toLowerCase().includes('animal')) {
+    const petFraming = buildPetFramingLogic(subCategory, intensityMode, effectiveRenderMode);
+    if (petFraming) {
+      sections.push(petFraming);
+      console.log(`[PromptGenerator] 🐾 Pet framing applied for subCategory: ${subCategory}`);
+    }
+  }
+
+  // 🍽️ 4E. FOOD/BEVERAGE SPECIALIZATION (Culinary Camera) - v9.10
+  if (category.toLowerCase().includes('food') || category.toLowerCase().includes('beverage') ||
+      category.toLowerCase().includes('boisson') || category.toLowerCase().includes('cuisine')) {
+    const foodFraming = buildFoodFramingLogic(subCategory, intensityMode, effectiveRenderMode);
+    if (foodFraming) {
+      sections.push(foodFraming);
+      console.log(`[PromptGenerator] 🍽️ Food framing applied for subCategory: ${subCategory}`);
+    }
+  }
+
+  // 📦 4F. PRODUCT SPECIALIZATION (Commercial Camera) - v9.10
+  if (category.toLowerCase().includes('product') || category.toLowerCase().includes('produit')) {
+    const productFraming = buildProductFramingLogic(subCategory, intensityMode, effectiveRenderMode);
+    if (productFraming) {
+      sections.push(productFraming);
+      console.log(`[PromptGenerator] 📦 Product framing applied for subCategory: ${subCategory}`);
+    }
+  }
+
   // 5. CONVERSATIONAL INSTRUCTIONS (core transformation)
   if (conversationalInstructions) {
     sections.push('SPECIFIC INSTRUCTIONS:');
@@ -3988,6 +4026,385 @@ HARMONY GOAL: Better visual coherence while respecting existing group dynamic`;
   }
 
   return context;
+}
+
+/**
+ * 👗 FASHION FRAMING LOGIC (Outfit Camera) - v9.10
+ * Handles Focus/subCategory for Fashion/Outfit category
+ * CRITICAL: Full body shots MUST show complete outfit from head to toe
+ */
+function buildFashionFramingLogic(
+  subCategory: string,
+  intensityMode: string,
+  renderMode: string
+): string | null {
+  const sub = (subCategory || '').toLowerCase();
+
+  let framing = '👗 FASHION FRAMING (Outfit Camera):\n';
+
+  // TENUE COMPLÈTE / FULL OUTFIT / FULL IMAGE / PHOTO COMPLÈTE
+  if (sub.includes('tenue') || sub.includes('outfit') || sub.includes('complète') ||
+      sub.includes('complete') || sub.includes('full') || sub.includes('image') ||
+      sub.includes('corps') || sub.includes('body')) {
+    framing += `- FULL BODY FASHION SHOT: Complete outfit from HEAD TO TOE
+- FRAMING: LONG SHOT / WIDE ANGLE. Camera pulls back.
+- COMPOSITION: HEAD TO TOE VISIBLE. Include shoes on the ground.
+
+🦶 ANATOMICAL ANCHORING (v9.10 - MANDATORY FOR FASHION):
+✅ REQUIRED: Complete outfit visible from collar to hem to shoes
+✅ REQUIRED: Shoes/feet MUST be visible at bottom of frame
+✅ REQUIRED: Heels visible if wearing heels
+✅ REQUIRED: Grounding shadow visible beneath feet
+✅ REQUIRED: Negative space above head (10-15% of frame)
+✅ REQUIRED: Negative space below feet (5-10% of frame)
+⛔ DO NOT crop at knees - destroys outfit proportion
+⛔ DO NOT crop at ankles - hides shoe/pant interaction
+⛔ DO NOT cut off footwear - incomplete outfit presentation
+⛔ NO CROP ON FOOTWEAR
+
+📐 CAMERA DISTANCE: FAR. Model appears smaller in frame.
+📐 LENS: 35-50mm equivalent (fashion editorial standard)
+📐 Show full silhouette and garment drape.`;
+  }
+
+  // HAUT / UPPER
+  else if (sub.includes('haut') || sub.includes('upper') || sub.includes('top')) {
+    framing += `- MEDIUM SHOT: Waist up composition for upper garment
+- FRAMING: From waist to top of head
+- Focus on: collar, shoulders, chest, sleeves, fit, garment details
+- Show garment construction and drape on upper body
+- Lens: 50-85mm equivalent (fashion portrait)`;
+  }
+
+  // BAS / LOWER
+  else if (sub.includes('bas') || sub.includes('lower') || sub.includes('bottom')) {
+    framing += `- LOWER BODY SHOT: Hip down composition for pants/skirt
+- FRAMING: From waist to shoes (MUST include shoes)
+- Focus on: waistband, legs, hem, shoe interaction
+- Show garment length and silhouette
+- 🦶 CRITICAL: Shoes/feet MUST be visible at bottom of frame`;
+  }
+
+  // FLAT LAY
+  else if (sub.includes('flat') || sub.includes('lay')) {
+    framing += `- FLAT LAY: Top-down overhead composition
+- FRAMING: Bird's eye view (90° from above)
+- Garments laid flat on clean surface
+- Show complete item shape and texture
+- Professional product photography style`;
+  }
+
+  // ACCESSOIRES / ACCESSORIES
+  else if (sub.includes('accessoire') || sub.includes('accessory') || sub.includes('accessories')) {
+    framing += `- ACCESSORY DETAIL SHOT: Focus on jewelry/bags/accessories
+- FRAMING: Close-up with shallow DOF (f/2.8)
+- Subject isolation with creamy bokeh
+- Show craftsmanship and material quality
+- CRITICAL: Preserve logo/brand details with maximum sharpness`;
+  }
+
+  // CHAUSSURES / FOOTWEAR
+  else if (sub.includes('chaussure') || sub.includes('shoe') || sub.includes('footwear')) {
+    framing += `- SHOE DETAIL SHOT: Full footwear visibility
+- Show: sole, heel, toe box, material, texture
+- Angle: 3/4 view or profile for complete shoe shape
+- GROUNDING: Show floor contact and shadow
+- CRITICAL: Complete shoe visible, no cropping`;
+  }
+
+  // AMÉLIORATION DE STYLE / STYLE ENHANCEMENT
+  else if (sub.includes('style') || sub.includes('amélioration')) {
+    framing += `- STYLE ENHANCEMENT: Full look visibility
+- Show complete outfit for style analysis
+- Focus on fabric quality, fit, color coordination
+- Professional fashion photography standards
+- Include footwear for complete style assessment`;
+  }
+
+  // ARRIÈRE-PLAN / BACKGROUND
+  else if (sub.includes('arrière') || sub.includes('background')) {
+    framing += `- BACKGROUND REPLACEMENT MODE (Fashion)
+- Subject: MASK and PROTECT outfit exactly
+- Background: Replace with contextual location (studio, outdoor, runway)
+- Ensure lighting coherence: Background lighting MUST match outfit lighting
+- Apply depth separation for professional look`;
+  }
+
+  // DEFAULT - Fallback to full outfit
+  else {
+    framing += `- DEFAULT FASHION SHOT: Full outfit visibility
+- Show complete look from head to toe
+- Professional fashion photography framing
+- Include footwear for complete presentation`;
+  }
+
+  return framing;
+}
+
+/**
+ * 🐾 PET FRAMING LOGIC (Animal Camera) - v9.10
+ * Handles Focus/subCategory for Pets/Animals category
+ * CRITICAL: Full body shots MUST show complete animal with paws visible
+ */
+function buildPetFramingLogic(
+  subCategory: string,
+  intensityMode: string,
+  renderMode: string
+): string | null {
+  const sub = (subCategory || '').toLowerCase();
+
+  let framing = '🐾 PET FRAMING (Animal Camera):\n';
+
+  // PHOTO COMPLÈTE / FULL IMAGE / PORTRAIT D'ANIMAL
+  if (sub.includes('complète') || sub.includes('complete') || sub.includes('full') ||
+      sub.includes('image') || sub.includes('portrait') || sub.includes('animal')) {
+    framing += `- FULL BODY ANIMAL SHOT: Complete animal from HEAD TO PAWS
+- FRAMING: WIDE ANGLE LOW LEVEL. Camera at animal eye level.
+- COMPOSITION: HEAD TO PAWS/HOOVES VISIBLE.
+
+🐾 ANATOMICAL ANCHORING (v9.10 - MANDATORY FOR PETS):
+✅ REQUIRED: ALL paws/hooves MUST be visible at bottom of frame
+✅ REQUIRED: PAWS ON GROUND with grounding shadow
+✅ REQUIRED: TAIL VISIBLE (if present)
+✅ REQUIRED: EARS IN FRAME (no cropping)
+✅ REQUIRED: Negative space around animal (10-15%)
+⛔ DO NOT crop at legs - shows incomplete animal
+⛔ DO NOT crop limbs
+⛔ DO NOT cut off paws/hooves
+⛔ DO NOT crop tail or ears
+
+📐 CAMERA DISTANCE: Appropriate for animal size
+📐 ANGLE: Eye level with animal for intimate connection
+📐 Animal centered with breathing room.
+
+🐾 BREED IDENTITY LOCK:
+- Snout length/shape: EXACT preservation
+- Ear shape/position: PIXEL-PERFECT
+- Coat pattern/markings: UNCHANGED
+- Eye color: LOCKED`;
+  }
+
+  // PROPRIÉTAIRE+ANIMAL / OWNER+PET
+  else if (sub.includes('propriétaire') || sub.includes('owner') || sub.includes('+')) {
+    framing += `- OWNER+PET PORTRAIT: Both subjects fully visible
+- FRAMING: Medium to wide shot for both subjects
+- Human AND animal fully in frame
+- Focus: Equal sharpness on both (f/5.6+)
+- Connection: Show bond between owner and pet
+- Paws and feet visible if full body composition`;
+  }
+
+  // ACTION
+  else if (sub.includes('action') || sub.includes('mouvement') || sub.includes('movement')) {
+    framing += `- ACTION SHOT: Capture animal in motion
+- FRAMING: Wide enough for movement capture
+- Lens: Fast shutter simulation (frozen motion)
+- Paws: At least 2 paws visible for movement context
+- Expression: Authentic dynamic expression (tongue, ears back)
+- GROUNDING: Show surface interaction (grass, floor, water)`;
+  }
+
+  // DÉTAIL DE RACE / BREED DETAIL
+  else if (sub.includes('détail') || sub.includes('detail') || sub.includes('race') || sub.includes('breed')) {
+    framing += `- BREED DETAIL SHOT: Close-up on distinctive features
+- FRAMING: Tight on face/snout OR specific breed feature
+- Focus on: eyes, nose, ears, whiskers, markings
+- Eye contact: Sharp focus on eyes (catchlight visible)
+- Fur detail: Individual hair strands visible
+- Show breed-specific characteristics`;
+  }
+
+  // ARRIÈRE-PLAN / BACKGROUND
+  else if (sub.includes('arrière') || sub.includes('background')) {
+    framing += `- BACKGROUND REPLACEMENT MODE (Pet)
+- Subject: MASK and PROTECT animal exactly
+- Background: Replace with contextual location (nature, studio, home)
+- Ensure lighting coherence with animal
+- Maintain all breed characteristics`;
+  }
+
+  // ÉCLAIRAGE / LIGHTING
+  else if (sub.includes('éclairage') || sub.includes('lighting')) {
+    framing += `- LIGHTING ENHANCEMENT: Optimize light on animal
+- Professional pet photography lighting
+- Catchlights in eyes for life
+- Fur texture revelation through rim lighting
+- Preserve all breed markings and colors`;
+  }
+
+  // DEFAULT
+  else {
+    framing += `- DEFAULT PET SHOT: Full animal visibility
+- Show complete animal with all paws visible
+- Professional pet photography framing
+- Eye-level angle for connection`;
+  }
+
+  return framing;
+}
+
+/**
+ * 🍽️ FOOD FRAMING LOGIC (Culinary Camera) - v9.10
+ * Handles Focus/subCategory for Food/Beverage category
+ */
+function buildFoodFramingLogic(
+  subCategory: string,
+  intensityMode: string,
+  renderMode: string
+): string | null {
+  const sub = (subCategory || '').toLowerCase();
+
+  let framing = '🍽️ FOOD FRAMING (Culinary Camera):\n';
+
+  // PLAT COMPLET / FULL DISH / PHOTO COMPLÈTE
+  if (sub.includes('plat') || sub.includes('dish') || sub.includes('complète') ||
+      sub.includes('complete') || sub.includes('full') || sub.includes('image')) {
+    framing += `- FULL DISH SHOT: Complete plate/bowl visible
+- FRAMING: 45° angle (hero angle) OR top-down
+- COMPOSITION: Entire dish in frame with plate edges
+- Show: food styling, garnish, sauce placement
+- Professional food photography standards
+- Centered with breathing room`;
+  }
+
+  // GROS PLAN / CLOSE-UP
+  else if (sub.includes('gros') || sub.includes('close') || sub.includes('detail')) {
+    framing += `- CLOSE-UP FOOD SHOT: Texture and detail focus
+- FRAMING: Macro/close-up on specific element
+- Focus on: texture, steam, glaze, freshness
+- Shallow DOF for appetizing blur
+- Hero ingredient isolation`;
+  }
+
+  // BOISSON / DRINK
+  else if (sub.includes('boisson') || sub.includes('drink') || sub.includes('beverage')) {
+    framing += `- BEVERAGE SHOT: Full glass/cup visible
+- FRAMING: Straight-on or slight angle
+- Show: liquid level, condensation, garnish
+- Ice/bubbles visible if present
+- Background blur for focus`;
+  }
+
+  // DESSERT
+  else if (sub.includes('dessert') || sub.includes('sweet') || sub.includes('cake')) {
+    framing += `- DESSERT SHOT: Full dessert presentation
+- FRAMING: 45° or eye-level for height
+- Show: layers, texture, toppings, drizzle
+- Professional pastry photography style`;
+  }
+
+  // INGRÉDIENTS / INGREDIENTS
+  else if (sub.includes('ingrédient') || sub.includes('ingredient') || sub.includes('raw')) {
+    framing += `- INGREDIENTS SHOT: Raw components display
+- FRAMING: Top-down or 45° spread
+- Show: freshness, color, texture variety
+- Organized arrangement for visual appeal`;
+  }
+
+  // DRESSAGE DE TABLE / TABLE SETTING
+  else if (sub.includes('dressage') || sub.includes('table') || sub.includes('setting')) {
+    framing += `- TABLE SETTING SHOT: Full spread composition
+- FRAMING: Wide top-down or angled overview
+- Show: multiple dishes, utensils, ambiance
+- Restaurant/home atmosphere capture`;
+  }
+
+  // ARRIÈRE-PLAN / BACKGROUND
+  else if (sub.includes('arrière') || sub.includes('background')) {
+    framing += `- BACKGROUND REPLACEMENT (Food)
+- Subject: MASK and PROTECT food exactly
+- Background: Replace with contextual setting
+- Lighting coherence with food`;
+  }
+
+  // DEFAULT
+  else {
+    framing += `- DEFAULT FOOD SHOT: Full dish presentation
+- Professional food photography framing
+- Appetizing angle and composition
+- Centered with appropriate negative space`;
+  }
+
+  return framing;
+}
+
+/**
+ * 📦 PRODUCT FRAMING LOGIC (Commercial Camera) - v9.10
+ * Handles Focus/subCategory for Products category
+ */
+function buildProductFramingLogic(
+  subCategory: string,
+  intensityMode: string,
+  renderMode: string
+): string | null {
+  const sub = (subCategory || '').toLowerCase();
+
+  let framing = '📦 PRODUCT FRAMING (Commercial Camera):\n';
+
+  // PRODUIT COMPLET / FULL PRODUCT / PHOTO COMPLÈTE
+  if (sub.includes('produit') || sub.includes('product') || sub.includes('complète') ||
+      sub.includes('complete') || sub.includes('full') || sub.includes('image')) {
+    framing += `- FULL PRODUCT SHOT: Complete product visible
+- FRAMING: Centered, sharp edges, full visibility
+- COMPOSITION: Product fills 60-70% of frame
+- Show: complete form, labels, branding
+- Studio strobe 3-point lighting simulation
+- Sharp edge-to-edge rendering
+- TEXT/LOGO PROTECTION: Maximum legibility, zero warping`;
+  }
+
+  // GROS PLAN / CLOSE-UP
+  else if (sub.includes('gros') || sub.includes('close') || sub.includes('detail')) {
+    framing += `- CLOSE-UP PRODUCT SHOT: Detail and texture focus
+- FRAMING: Macro on specific feature
+- Focus on: material texture, finish, craftsmanship
+- Shallow DOF for premium feel
+- Highlight quality and detail`;
+  }
+
+  // EMBALLAGE / PACKAGING
+  else if (sub.includes('emballage') || sub.includes('packaging') || sub.includes('pack')) {
+    framing += `- PACKAGING SHOT: Full package visible
+- FRAMING: Front-facing or 3/4 angle
+- Show: complete package, all labels readable
+- TEXT LEGIBILITY: Critical priority
+- Logo and brand elements sharp`;
+  }
+
+  // STYLE DE VIE / LIFESTYLE
+  else if (sub.includes('vie') || sub.includes('lifestyle') || sub.includes('use') || sub.includes('utilisation')) {
+    framing += `- LIFESTYLE PRODUCT SHOT: In-use context
+- FRAMING: Product in natural environment
+- Show: product being used or in context
+- Balance: product focus + lifestyle atmosphere
+- Environmental context for relatability`;
+  }
+
+  // ARRIÈRE-PLAN / BACKGROUND
+  else if (sub.includes('arrière') || sub.includes('background')) {
+    framing += `- BACKGROUND REPLACEMENT (Product)
+- Subject: MASK and PROTECT product exactly
+- Background: Clean studio or contextual setting
+- Preserve all product details and text`;
+  }
+
+  // ÉCLAIRAGE / LIGHTING
+  else if (sub.includes('éclairage') || sub.includes('lighting')) {
+    framing += `- LIGHTING ENHANCEMENT: Professional product lighting
+- Studio strobe simulation
+- Material-correct specularity
+- Edge definition and form shadows`;
+  }
+
+  // DEFAULT
+  else {
+    framing += `- DEFAULT PRODUCT SHOT: Centered, sharp, complete
+- Professional commercial photography
+- Studio quality presentation
+- All edges and text sharp`;
+  }
+
+  return framing;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
