@@ -42,29 +42,27 @@ export function DualModeSelector({
   return (
     <div className="w-full relative overflow-hidden rounded-3xl bg-[#0F1115] border border-white/10 p-1.5 shadow-2xl ring-1 ring-black/50">
 
-      {/* Dynamic Background Glow - Magic Transform Side (Orange/Red Vif) */}
+      {/* 1. AMBIANCE FAITHFUL (Bleu Nuit - Visible seulement si faithful) */}
       <div
         className={cn(
-          "absolute inset-y-0 right-0 w-[60%] transition-opacity duration-500 ease-in-out pointer-events-none mix-blend-screen",
-          currentMode === 'creative' ? "opacity-100" : "opacity-0"
-        )}
-        style={{
-          background: 'linear-gradient(90deg, transparent 0%, rgba(255,100,50,0.6) 40%, rgba(255,60,20,0.9) 100%)',
-          filter: 'blur(30px)',
-          transform: 'scale(1.3)'
-        }}
-      />
-
-      {/* Dynamic Background Glow - Studio Restore Side */}
-      <div
-        className={cn(
-          "absolute inset-y-0 left-0 w-[55%] transition-opacity duration-500 ease-in-out pointer-events-none",
+          "absolute inset-0 transition-opacity duration-500 ease-in-out pointer-events-none",
           currentMode === 'faithful' ? "opacity-100" : "opacity-0"
         )}
         style={{
-          background: 'linear-gradient(270deg, rgba(59,130,246,0) 0%, rgba(59,130,246,0.5) 30%, rgba(37,99,235,0.8) 100%)',
-          filter: 'blur(24px)',
-          transform: 'scale(1.2) translateX(-10%)'
+          background: 'linear-gradient(90deg, rgba(20,30,50,0.8) 0%, rgba(15,23,42,0) 60%)',
+        }}
+      />
+
+      {/* 2. AMBIANCE CREATIVE (Noir vers Corail - Visible seulement si creative) */}
+      <div
+        className={cn(
+          "absolute inset-0 transition-opacity duration-500 ease-in-out pointer-events-none",
+          currentMode === 'creative' ? "opacity-100" : "opacity-0"
+        )}
+        style={{
+          background: 'linear-gradient(90deg, rgba(0,0,0,0) 20%, rgba(255,120,90,0.5) 60%, rgba(255,80,60,0.9) 100%)',
+          filter: 'blur(20px)',
+          transform: 'scale(1.1)'
         }}
       />
 

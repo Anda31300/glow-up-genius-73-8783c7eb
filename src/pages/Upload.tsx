@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Logo from "@/components/Logo";
 import UploadZone from "@/components/UploadZone";
 import CategorySelector from "@/components/CategorySelector";
-import { ModeSelector } from "@/components/ModeSelector";
-import { ScoringModeToggle } from "@/components/ScoringModeToggle";
+// ModeSelector and ScoringModeToggle replaced by DualModeSelector in v9.6.13
 import { DualModeSelector } from "@/components/DualModeSelector";
 import { BananaModelSelector, type BananaModel } from "@/components/BananaModelSelector";
 import MobileNav from "@/components/MobileNav";
