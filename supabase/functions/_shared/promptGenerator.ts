@@ -903,23 +903,20 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const poseTag = isCloseUpFraming ? 'Pose locked.' : 'Posture adjustable.';
   const satTag = quantumFusion.saturationDelta > 5 ? 'Colors enhanced.' : quantumFusion.saturationDelta < -5 ? 'Colors refined.' : 'True colors.';
 
-  // v9.8 IDENTITY BONE LOCK + DYNAMIC EXPRESSION ENGINE (OS vs MUSCLES)
-  const IDENTITY_EXPRESSION_ENGINE = `
-IDENTITY BONE LOCK: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE. Do NOT round the face. Do NOT baby-face.
-DYNAMIC EXPRESSION ENGINE: ALLOW natural facial movements matching context. Authorized: Smile, Smirk, Soft Gaze, Confidence. ADAPT emotion to scene (e.g. Joy for Party, Confidence for LinkedIn).`;
-
-  // v9.8 SKIN PERFECTOR - Counterbalances global contrast, prevents "bumpy skin"
-  const SKIN_PERFECTOR = `
-SKIN RENDERING: Soft-Focus on skin texture. Micro-contrast REDUCTION on face. Retain pores but eliminate blemishes. Smooth gradients. NO harsh shadows on face.`;
+  // v9.8.1 EXPRESSION ANCHOR - Strict identity preservation (replaces DYNAMIC EXPRESSION)
+  const EXPRESSION_ANCHOR = `
+EXPRESSION ANCHOR: Maintain EXACT original emotional state. Do NOT force a smile if source is serious. Do NOT add cheerfulness to neutral expression.
+FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows (they define age/identity). NO BABY FACE.
+SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
+BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
 
   const motorDirective = isHumanCategory ? `
 BALANCED: The Editorial.
 ${warmthTag} ${lightTag} ${satTag}
-Bone structure sacred. Expression adaptive. Same person guaranteed.
+Bone structure sacred. Same person guaranteed.
 ${poseTag} Fabric quality upgraded. 85mm portrait bokeh.
 Clutter removed. Professional polish.
-${IDENTITY_EXPRESSION_ENGINE}
-${SKIN_PERFECTOR}
+${EXPRESSION_ANCHOR}
 ` : isAnimalCategory ? `
 BALANCED ANIMAL: Editorial quality.
 ${warmthTag} ${lightTag}
@@ -999,24 +996,21 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const poseTag = isCloseUpFraming ? 'Pose locked.' : 'Dynamic pose allowed.';
   const satTag = quantumFusion.saturationDelta > 5 ? 'Vibrant colors.' : quantumFusion.saturationDelta < -5 ? 'Moody tones.' : 'Rich colors.';
 
-  // v9.8 IDENTITY BONE LOCK + DYNAMIC EXPRESSION ENGINE (OS vs MUSCLES)
-  const IDENTITY_EXPRESSION_ENGINE = `
-IDENTITY BONE LOCK: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE. Do NOT round the face. Do NOT baby-face.
-DYNAMIC EXPRESSION ENGINE: ALLOW natural facial movements matching context. Authorized: Smile, Smirk, Soft Gaze, Confidence. ADAPT emotion to scene (e.g. Joy for Party, Confidence for LinkedIn).`;
-
-  // v9.8 SKIN PERFECTOR - Counterbalances global contrast, prevents "bumpy skin"
-  const SKIN_PERFECTOR = `
-SKIN RENDERING: Soft-Focus on skin texture. Micro-contrast REDUCTION on face. Retain pores but eliminate blemishes. Smooth gradients. NO harsh shadows on face.`;
+  // v9.8.1 EXPRESSION ANCHOR - Strict identity preservation (replaces DYNAMIC EXPRESSION)
+  const EXPRESSION_ANCHOR = `
+EXPRESSION ANCHOR: Maintain EXACT original emotional state. Do NOT force a smile if source is serious. Do NOT add cheerfulness to neutral expression.
+FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows (they define age/identity). NO BABY FACE.
+SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
+BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
 
   const motorDirective = isHumanCategory ? `
 INTENSE: The Director.
 ${warmthTag} ${lightTag} ${satTag}
-Bone structure sacred. Expression liberated. Same person always.
+Bone structure sacred. Same person always.
 No symmetry fix. No face reshaping. Eyes color locked.
 ${poseTag} Light wraps from background. Catchlights natural.
 Hair rim light. Cinematic quality.
-${IDENTITY_EXPRESSION_ENGINE}
-${SKIN_PERFECTOR}
+${EXPRESSION_ANCHOR}
 ` : isAnimalCategory ? `
 INTENSE ANIMAL: Cinematic wildlife.
 ${warmthTag} ${lightTag}
@@ -2259,7 +2253,7 @@ LUXURY ACCESSORIES: INJECT premium details for elevated look.
 💅 BEAUTY DETAILS:
 • Manicure: Clean, polished nails (neutral or sophisticated color)
 • Makeup: Enhanced, editorial-quality (smoky eye, defined brows, lip color)
-• Skin: Flawless, photographically retouched (subsurface scattering, pore refinement)
+• Skin: High definition texture, natural depth (subsurface scattering, visible pores, NO plastic perfection)
 • Hair: Styled, voluminous, salon-quality finish
 
 ✨ LUXURY MARKERS:
