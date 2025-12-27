@@ -655,6 +655,60 @@ export function getPhysicsBoosters(detected_framing: string | undefined): Physic
   };
 }
 
+// ========================================
+// 🎯 v9.10.2: MODEL-SPECIFIC STRENGTH MATRICES
+// ========================================
+// Nano Banana is "softer" - needs MORE strength to achieve visible results
+// FLUX 2 MAX is "powerful" - needs LESS strength to avoid over-transformation
+// ========================================
+
+/**
+ * NANO BANANA STRENGTH MATRIX
+ * Model is softer/less aggressive - push values higher
+ */
+const NANO_MATRIX = {
+  faithful: { subtle: 0.38, balanced: 0.48, intense: 0.58 },
+  creative: { subtle: 0.55, balanced: 0.70, intense: 0.85 }
+} as const;
+
+/**
+ * FLUX 2 MAX STRENGTH MATRIX
+ * Model is powerful - reduce values to preserve identity
+ * Faithful max 0.50 to stay true, Creative max 0.75 to avoid total morphing
+ */
+const FLUX_MATRIX = {
+  faithful: { subtle: 0.30, balanced: 0.40, intense: 0.50 },
+  creative: { subtle: 0.45, balanced: 0.60, intense: 0.75 }
+} as const;
+
+/**
+ * 🎯 MODEL-AWARE STRENGTH SELECTOR
+ *
+ * Returns the appropriate strength value based on:
+ * - model: 'banana' (Nano Banana) or 'banana-pro' (FLUX 2 MAX)
+ * - renderMode: 'faithful' or 'creative'
+ * - intensity: 'subtle', 'balanced', or 'intense'
+ *
+ * @param model - The generation model ('banana' | 'banana-pro')
+ * @param renderMode - The render philosophy ('faithful' | 'creative')
+ * @param intensity - The intensity level ('subtle' | 'balanced' | 'intense')
+ * @returns The calibrated strength value for the specific model
+ */
+export function getModelStrength(
+  model: 'banana' | 'banana-pro',
+  renderMode: 'faithful' | 'creative',
+  intensity: 'subtle' | 'balanced' | 'intense'
+): number {
+  // 'banana-pro' = FLUX 2 MAX (powerful, needs less strength)
+  // 'banana' = Nano Banana (softer, needs more strength)
+  const matrix = model === 'banana-pro' ? FLUX_MATRIX : NANO_MATRIX;
+  const strength = matrix[renderMode][intensity];
+
+  console.log(`[ModelStrength] 🎯 ${model === 'banana-pro' ? 'FLUX' : 'NANO'} | ${renderMode} | ${intensity} → ${strength}`);
+
+  return strength;
+}
+
 /**
  * ABSTRACT SEMANTIC CONTEXT
  *

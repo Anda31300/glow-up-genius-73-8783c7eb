@@ -6,7 +6,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import {
   callNanoBananaImageGeneration,
-  callNanoBananaProGeneration,
   callFlux2MaxGeneration,
   scoreImageWithGemini,
   callGeminiVisionForAnalysis,
@@ -18,7 +17,7 @@ import {
   getSignatureBlend,
   sanitizePromptForGeneration
 } from "../_shared/promptGenerator.ts";
-import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
+import { getModeIntensityConfig, getModelStrength } from "../_shared/universalMatrix.ts";
 import { sanitizeForLog } from "../_shared/securityGuards.ts";
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 
@@ -760,10 +759,21 @@ serve(async (req) => {
             }
 
             // =========================================================
-            // APPEL REPLICATE (Nano Banana)
+            // APPEL REPLICATE (Nano Banana / FLUX 2 MAX)
             // =========================================================
             let generatedImageUrl: string;
             const modeConfig = getModeIntensityConfig(renderMode, intensityMode);
+
+            // =========================================================
+            // 🎯 v9.10.2: MODEL-AWARE STRENGTH SELECTION
+            // =========================================================
+            // Use model-specific strength matrix instead of generic modeConfig.strength
+            // Nano Banana (banana) needs more strength, FLUX 2 MAX (banana-pro) needs less
+            const modelAwareStrength = getModelStrength(
+              bananaModel as 'banana' | 'banana-pro',
+              renderMode as 'faithful' | 'creative',
+              intensityMode as 'subtle' | 'balanced' | 'intense'
+            );
 
             // =========================================================
             // 🔬 BLUR BOOST v5.8.0 - Automatic Quality Restoration
@@ -777,10 +787,10 @@ serve(async (req) => {
                              sharpnessValue === 'motion_blur' ||
                              sharpnessValue === 'out_of_focus';
 
-            let finalStrength = modeConfig.strength;
+            let finalStrength = modelAwareStrength;
             if (isBlurry) {
-              finalStrength = Math.min(BLUR_BOOST_MAX_CAP, modeConfig.strength + BLUR_BOOST_AMOUNT);
-              console.log(`[Variant ${i}] 🔬 BLUR BOOST ACTIVATED: sharpness="${sharpnessValue}" → strength ${modeConfig.strength} → ${finalStrength} (+${BLUR_BOOST_AMOUNT})`);
+              finalStrength = Math.min(BLUR_BOOST_MAX_CAP, modelAwareStrength + BLUR_BOOST_AMOUNT);
+              console.log(`[Variant ${i}] 🔬 BLUR BOOST ACTIVATED: sharpness="${sharpnessValue}" → strength ${modelAwareStrength} → ${finalStrength} (+${BLUR_BOOST_AMOUNT})`);
             } else {
               console.log(`[Variant ${i}] 🔬 Image sharp: sharpness="${sharpnessValue}" → strength ${finalStrength} (no boost)`);
             }
@@ -824,19 +834,20 @@ serve(async (req) => {
             }
 
             try {
-              // v9.6.13: FLUX 2 MAX replaces Nano Banana standard, Banana Pro stays unchanged
+              // v9.10.2: Nano Banana (standard) / FLUX 2 MAX (premium)
               if (bananaModel === 'banana-pro') {
-                console.log(`[Variant ${i}] 🍌🍌 Calling BANANA PRO...`);
-                generatedImageUrl = await callNanoBananaProGeneration(variantPrompt, image, {
+                // FLUX 2 MAX - Premium model via Replicate
+                console.log(`[Variant ${i}] 🌲🌲 Calling FLUX 2 MAX...`);
+                generatedImageUrl = await callFlux2MaxGeneration(variantPrompt, image, {
                   mode: intensityMode,
-                  strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
-                  aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
+                  strength: finalStrength,  // 🎯 v9.10.2: Model-aware strength
+                  aspectRatio: targetAspectRatio,
                   renderMode  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
                 });
               } else {
-                // Standard mode now uses FLUX 2 MAX (replaces Nano Banana)
-                console.log(`[Variant ${i}] 🌲🌲 Calling FLUX 2 MAX...`);
-                generatedImageUrl = await callFlux2MaxGeneration(variantPrompt, image, {
+                // Nano Banana - Standard model via Replicate
+                console.log(`[Variant ${i}] 🍌 Calling NANO BANANA...`);
+                generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, image, {
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                   aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection

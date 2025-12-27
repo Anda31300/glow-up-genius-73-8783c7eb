@@ -13,10 +13,10 @@ interface BananaModelSelectorProps {
 
 /**
  * Selector for image generation model
- * - FLUX 2 MAX: Next-gen standard model via Replicate (available to all)
- * - Banana Pro: Premium model via Google AI Studio (Standard/Pro only)
+ * - Nano Banana: Standard model (available to all)
+ * - FLUX 2 MAX: Premium next-gen model via Replicate (Standard/Pro only)
  *
- * v9.6.13: Standard model changed from Nano Banana to FLUX 2 MAX
+ * v9.10.2: Restored Nano Banana as standard, FLUX 2 MAX as premium
  */
 export const BananaModelSelector = ({
   model,
@@ -25,12 +25,12 @@ export const BananaModelSelector = ({
 }: BananaModelSelectorProps) => {
   const navigate = useNavigate();
 
-  // Check if user has access to Banana Pro (Standard or Pro subscription)
-  const hasProAccess = ['standard', 'pro', 'admin'].includes(subscriptionStatus?.toLowerCase() || '');
+  // Check if user has access to FLUX 2 MAX (Standard or Pro subscription)
+  const hasFluxAccess = ['standard', 'pro', 'admin'].includes(subscriptionStatus?.toLowerCase() || '');
 
-  const handleBananaProClick = () => {
-    if (hasProAccess) {
-      onSelect('banana-pro');
+  const handleFluxMaxClick = () => {
+    if (hasFluxAccess) {
+      onSelect('banana-pro'); // Internal value stays 'banana-pro' for state compatibility
     } else {
       // Redirect to plans page for upgrade
       navigate('/plans');
@@ -42,7 +42,7 @@ export const BananaModelSelector = ({
       <Label className="text-sm font-medium">Modèle de génération</Label>
 
       <div className="grid grid-cols-2 gap-2 p-1 bg-muted/30 rounded-lg">
-        {/* FLUX 2 MAX (Standard) */}
+        {/* Nano Banana (Standard) */}
         <Button
           type="button"
           variant={model === 'banana' ? 'default' : 'ghost'}
@@ -50,34 +50,34 @@ export const BananaModelSelector = ({
           onClick={() => onSelect('banana')}
           className={`flex items-center justify-center gap-2 h-auto py-2 transition-all ${
             model === 'banana'
-              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              ? 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white'
               : 'hover:bg-muted'
           }`}
         >
-          <span className="text-lg">🌲🌲</span>
+          <span className="text-lg">🍌</span>
           <div className="text-left">
-            <div className="text-xs font-semibold">FLUX 2 MAX</div>
+            <div className="text-xs font-semibold">Nano Banana</div>
           </div>
         </Button>
 
-        {/* Banana Pro */}
+        {/* FLUX 2 MAX (Premium) */}
         <Button
           type="button"
           variant={model === 'banana-pro' ? 'default' : 'ghost'}
           size="sm"
-          onClick={handleBananaProClick}
+          onClick={handleFluxMaxClick}
           className={`flex items-center justify-center gap-2 h-auto py-2 transition-all ${
             model === 'banana-pro'
-              ? 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white'
-              : hasProAccess
+              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              : hasFluxAccess
                 ? 'hover:bg-muted'
                 : 'opacity-60 cursor-pointer hover:bg-muted/50'
           }`}
         >
-          <span className="text-lg">🍌🍌</span>
+          <span className="text-lg">🌲🌲</span>
           <div className="text-left flex items-center gap-1">
-            <div className="text-xs font-semibold">Banana Pro</div>
-            {!hasProAccess && <Lock className="w-3 h-3" />}
+            <div className="text-xs font-semibold">FLUX 2 MAX</div>
+            {!hasFluxAccess && <Lock className="w-3 h-3" />}
           </div>
         </Button>
       </div>
@@ -85,10 +85,10 @@ export const BananaModelSelector = ({
       {/* Explanatory text */}
       <p className="text-[10px] text-muted-foreground leading-tight">
         {model === 'banana'
-          ? '🌲🌲 FLUX 2 MAX - Modèle next-gen haute qualité'
-          : hasProAccess
-            ? '🍌🍌 Modèle premium - Qualité supérieure via Google AI Studio'
-            : '🔒 Passez à Standard ou Pro pour débloquer Banana Pro'
+          ? '🍌 Nano Banana - Modèle standard fiable'
+          : hasFluxAccess
+            ? '🌲🌲 FLUX 2 MAX - Modèle next-gen haute qualité'
+            : '🔒 Passez à Standard ou Pro pour débloquer FLUX 2 MAX'
         }
       </p>
     </div>
