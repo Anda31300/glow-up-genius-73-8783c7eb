@@ -214,17 +214,19 @@ IF IN DOUBT: Leave eyes EXACTLY as original.
  * - Material Physics (line ~1165)
  * - Motor-specific safety directives
  */
+// v9.10.4: CREATIVE MODE UNLOCK - All variants allow composition shift (reframing/dezoom)
+// This enables Full Body from Headshot, Medium Shot from Close-up, etc.
 const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
   {
-    // C1: MINIMAL - Minimum change, maximum safety
+    // C1: CREATIVE RE-FRAMING - v9.10.4: Reframing UNLOCKED for all Creative variants
     variantIndex: 0,
-    scopeName: 'Minimal Transform',
-    scopeDescription: 'Same pose and outfit, enhanced background and lighting',
+    scopeName: 'Creative Re-framing',
+    scopeDescription: 'Enhanced background, lighting, and FLEXIBLE FRAMING (can zoom out)',
     allowBackgroundTransform: true,
     allowClothingTransform: false,  // Same clothes, just better quality
     allowExpressionOptimize: false, // Same expression
     allowPoseAdjustment: false,     // Same pose
-    allowCompositionShift: false,   // Same framing
+    allowCompositionShift: true,    // v9.10.4: UNLOCKED - Can dezoom/reframe
     photorealismDirective: '', // v7.3.0: Handled by Creative Engine
     osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
     irisCatchlightDirective: EYE_REFLECTION_SAFEGUARD
@@ -233,12 +235,12 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     // C2: CONTEXTUAL - Derivative-appropriate outfit
     variantIndex: 1,
     scopeName: 'Contextual Adaptation',
-    scopeDescription: 'Outfit and background adapted to context (LinkedIn, Dating, etc.)',
+    scopeDescription: 'Outfit, background, and FRAMING adapted to context',
     allowBackgroundTransform: true,
     allowClothingTransform: true,   // Derivative-appropriate outfit
     allowExpressionOptimize: false, // Same expression
     allowPoseAdjustment: false,     // Same pose
-    allowCompositionShift: false,   // Same framing
+    allowCompositionShift: true,    // v9.10.4: UNLOCKED - Can dezoom/reframe
     photorealismDirective: '', // v7.3.0: Handled by Creative Engine
     osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
     irisCatchlightDirective: EYE_REFLECTION_SAFEGUARD
@@ -247,18 +249,18 @@ const CREATIVE_TRANSFORM_SCOPES: CreativeTransformScope[] = [
     // C3: FULL DERIVATIVE - Expression optimization included
     variantIndex: 2,
     scopeName: 'Full Derivative',
-    scopeDescription: 'Complete contextual transformation with optimized expression',
+    scopeDescription: 'Complete contextual transformation with optimized expression and FRAMING',
     allowBackgroundTransform: true,
     allowClothingTransform: true,   // Derivative-appropriate outfit
     allowExpressionOptimize: true,  // Confident smile, engaging gaze
     allowPoseAdjustment: false,     // Same pose
-    allowCompositionShift: false,   // Same framing
+    allowCompositionShift: true,    // v9.10.4: UNLOCKED - Can dezoom/reframe
     photorealismDirective: '', // v7.3.0: Handled by Creative Engine
     osteologicalAnchors: '',   // v7.3.0: Handled by antiSiblingRules
     irisCatchlightDirective: EYE_REFLECTION_SAFEGUARD
   },
   {
-    // C4: EXPLORATION - Pose and composition can be adjusted
+    // C4: EXPLORATION - Full transformation power
     variantIndex: 3,
     scopeName: 'Composition Exploration',
     scopeDescription: 'Full transformation with pose correction and framing optimization',
@@ -433,11 +435,14 @@ function applyIntensityModulation(
     wasDowngraded = true;
   }
 
-  // Subtle always blocks composition shift (preserve framing)
-  if (downgraded.allowCompositionShift) {
-    downgraded.allowCompositionShift = false;
-    wasDowngraded = true;
-  }
+  // v9.10.4: REMOVED - Subtle NO LONGER blocks composition shift
+  // Reframing (dezoom, zoom out) must be allowed for all Creative modes
+  // This enables Full Body from Headshot, Medium Shot from Close-up, etc.
+  // Old code that blocked reframing:
+  // if (downgraded.allowCompositionShift) {
+  //   downgraded.allowCompositionShift = false;
+  //   wasDowngraded = true;
+  // }
 
   // Subtle blocks expression optimization for C3/C4 (keep natural)
   if (downgraded.allowExpressionOptimize && baseScope.variantIndex >= 2) {
@@ -3670,27 +3675,43 @@ ${renderMode === 'creative' ? '- CREATIVE MODE: AI has PRIORITY to transform clo
   // CORPS ENTIER / FULL BODY
   else if ((sub.includes('corps') && sub.includes('entier')) ||
            (sub.includes('full') && sub.includes('body'))) {
-    framing += `- FULL BODY SHOT: Complete body visible from HEAD TO TOE
-- FRAMING: LONG SHOT / WIDE ANGLE. Camera pulls back.
-- COMPOSITION: HEAD TO TOE VISIBLE. Include shoes/feet on the ground.
+    // v9.10.4: FULL BODY OUTPAINTING - Remove safety fallbacks, force full body generation
+    framing += `🎬 FULL BODY OUTPAINTING MODE (v9.10.4):
 
-🦶 ANATOMICAL ANCHORING (v9.9 - MANDATORY FOR FULL BODY):
-✅ REQUIRED: Shoes/feet MUST be visible at bottom of frame
-✅ REQUIRED: Grounding shadow visible beneath feet (contact with floor)
-✅ REQUIRED: Negative space above head (10-15% of frame)
-✅ REQUIRED: Negative space below feet (5-10% of frame)
-⛔ DO NOT crop at knees (American shot)
-⛔ DO NOT crop at ankles
-⛔ DO NOT cut off feet or shoes
+🔓 ACTION: ZOOM OUT and GENERATE LOWER BODY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+The AI MUST generate the complete body from HEAD TO TOE.
+If source image only shows face/shoulders, OUTPAINT the rest.
 
-📐 CAMERA DISTANCE: FAR. Subject appears smaller in frame.
-📐 LENS: 35mm equivalent (slight wide angle for full body coverage)
+🎯 INTEGRATION: Seamlessly OUTPAINT legs and shoes
+• Generate lower body (waist, hips, legs, feet, shoes) that matches:
+  - Body proportions consistent with visible upper body
+  - Clothing style coherent with visible garments
+  - Lighting and color grading matching the source
+  - Natural pose continuation
 
-⚠️ SAFETY CHECK:
-IF source image is a HEADSHOT/CLOSE-UP (only face/shoulders visible):
-  → FALLBACK to MEDIUM SHOT (waist up) instead of full body
-  → REASON: Avoid generating disproportionate or hallucinated body parts
-  → DO NOT attempt to "imagine" missing body - preserve realism`;
+🖼️ COMPOSITION: Subject visible HEAD TO TOE
+• Complete figure must be visible in final output
+• Include appropriate negative space above head (10-15%)
+• Include feet/shoes grounded on floor with contact shadow
+• NO cropping at knees, ankles, or mid-body
+
+🦶 ANATOMICAL REQUIREMENTS:
+✅ Generate: Legs with natural proportions
+✅ Generate: Feet with appropriate footwear
+✅ Generate: Ground contact shadow for realism
+✅ Generate: Environment continuation below original frame
+
+📐 CAMERA: Long shot / Wide angle (35mm equivalent)
+📐 FRAME: Pull back to reveal full figure
+
+🚫 FORBIDDEN:
+• DO NOT fallback to medium shot
+• DO NOT preserve original tight framing
+• DO NOT refuse to generate missing body parts
+• DO NOT create disproportionate limbs
+
+🎨 SCENE: Maintain background atmosphere and color grading intent.`;
   }
 
   // ARRIÈRE-PLAN / BACKGROUND
