@@ -2195,13 +2195,17 @@ VIBE: Confident but not overdressed.`;
       console.log(`[CreativeEngine] 👔 OUTFIT: DATING casual applied`);
     }
     else {
-      // Default: High quality upgrade of existing style
+      // v9.10.5: AGGRESSIVE OUTFIT SWAP - Creative Mode UNLOCKED
+      // If intensity is balanced/intense, allow full wardrobe change
       outfitDirective = `
-👔 OUTFIT_DIRECTIVE (DEFAULT):
-STYLE: High-quality fabric upgrade. Preserve original style category.
-FABRIC: Enhance texture quality, improve fit appearance.
-RULE: Better version of current style, not a costume change.`;
-      console.log(`[CreativeEngine] 👔 OUTFIT: DEFAULT upgrade applied`);
+👔 OUTFIT_DIRECTIVE (CREATIVE DEFAULT - v9.10.5 UNLOCKED):
+🔓 OUTFIT SWAP: AUTHORIZED in Creative Mode.
+STYLE: Generate contextually appropriate attire based on prompt.
+FABRIC: Premium quality textures (cashmere, silk, tailored wool, luxury materials).
+FIT: Well-fitted, flattering silhouette, professional tailoring.
+IF prompt specifies outfit (blazer, suit, dress, etc.) → EXECUTE FULL WARDROBE CHANGE.
+IF no outfit specified → UPGRADE to refined, elegant version of current style category.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: CREATIVE UNLOCKED - Outfit swap authorized`);
     }
 
     // v9.8 DEEP REMOVAL PRIORITY: If Magic Eraser targets clothing, OVERRIDE outfit directive
@@ -2221,6 +2225,72 @@ Generate appropriate underlayer (skin, underlying clothing) as specified.`;
     }
 
     fullDirective = `${fullDirective}\n${outfitDirective}`;
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // 💎 v9.10.5 GLAMOUR INJECTION - Luxury Details Based on Intensity
+    // ═══════════════════════════════════════════════════════════════════════════
+    // Dynamically injects accessories, jewelry, makeup, and luxury details
+    // based on intensity level: Subtle=Natural, Balanced=Refined, Intense=Glamour
+    // ═══════════════════════════════════════════════════════════════════════════
+    let glamourDirective = '';
+
+    if (intensity === 'intense') {
+      glamourDirective = `
+💎 GLAMOUR INJECTION (INTENSE - v9.10.5):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LUXURY ACCESSORIES: INJECT premium details for elevated look.
+
+💍 JEWELRY (Generate if contextually appropriate):
+• Elegant watch (leather strap or metal bracelet)
+• Subtle rings, refined bracelets
+• Necklace/pendant if neckline visible
+• Earrings for female subjects (studs or drops)
+
+💅 BEAUTY DETAILS:
+• Manicure: Clean, polished nails (neutral or sophisticated color)
+• Makeup: Enhanced, editorial-quality (smoky eye, defined brows, lip color)
+• Skin: Flawless, photographically retouched (subsurface scattering, pore refinement)
+• Hair: Styled, voluminous, salon-quality finish
+
+✨ LUXURY MARKERS:
+• Premium fabric textures visible (silk sheen, cashmere softness, tailored wool)
+• Quality accessories (designer-inspired details)
+• Refined overall aesthetic: EDITORIAL / LUXURY / HIGH-END`;
+      console.log(`[CreativeEngine] 💎 GLAMOUR: INTENSE - Full luxury injection`);
+    }
+    else if (intensity === 'balanced') {
+      glamourDirective = `
+💎 GLAMOUR INJECTION (BALANCED - v9.10.5):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+REFINED DETAILS: Add subtle elegance without overdoing.
+
+💍 ACCESSORIES (If contextually appropriate):
+• Simple, elegant watch
+• Minimal jewelry (one statement piece max)
+
+💅 BEAUTY:
+• Natural-enhanced makeup (fresh, polished look)
+• Well-groomed nails
+• Healthy skin glow, refined pores
+• Styled hair (neat, intentional)
+
+✨ QUALITY MARKERS:
+• Quality fabric appearance
+• Clean, professional aesthetic`;
+      console.log(`[CreativeEngine] 💎 GLAMOUR: BALANCED - Refined elegance`);
+    }
+    else {
+      // Subtle = Natural, minimal additions
+      glamourDirective = `
+💎 GLAMOUR INJECTION (SUBTLE - v9.10.5):
+NATURAL LOOK: Minimal additions, focus on enhancing existing features.
+• Clean, natural appearance
+• Subtle skin enhancement (pore refinement, even tone)
+• Natural hair texture improvement`;
+      console.log(`[CreativeEngine] 💎 GLAMOUR: SUBTLE - Natural enhancement`);
+    }
+
+    fullDirective = `${fullDirective}\n${glamourDirective}`;
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
