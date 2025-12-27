@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wrench, Activity, Zap, Sparkles, Wand2, Flame } from 'lucide-react';
+import { Wrench, Activity, Zap, Sparkles, Wand2, Flame, Lock } from 'lucide-react';
 import { cn } from "@/lib/utils";
 
 type RenderMode = 'faithful' | 'creative';
@@ -9,6 +9,7 @@ interface DualModeSelectorProps {
   currentMode: RenderMode;
   currentIntensity: IntensityMode;
   onModeSelect: (mode: RenderMode, intensity: IntensityMode) => void;
+  isCreativeLocked?: boolean; // v9.9: Lock Creative when Magic Eraser is active
 }
 
 /**
@@ -20,15 +21,18 @@ interface DualModeSelectorProps {
  * - Studio Restore (Faithful): Subtle, Medium, Intense
  * - Magic Transform (Creative): Subtle, Medium, Intense
  *
- * v9.6.14: UNLOCKED - Creative mode now supports Magic Eraser (generative fill)
+ * v9.9: isCreativeLocked prop - Locks Creative mode when Magic Eraser is active
  */
 export function DualModeSelector({
   currentMode,
   currentIntensity,
-  onModeSelect
+  onModeSelect,
+  isCreativeLocked = false
 }: DualModeSelectorProps) {
 
   const handleSelect = (mode: RenderMode, intensity: IntensityMode) => {
+    // Block Creative selection if locked
+    if (mode === 'creative' && isCreativeLocked) return;
     onModeSelect(mode, intensity);
   };
 
@@ -119,19 +123,25 @@ export function DualModeSelector({
         </div>
 
         {/* === RIGHT COLUMN: MAGIC TRANSFORM (Creative) === */}
-        <div className="flex flex-col gap-2">
+        <div className={cn(
+          "flex flex-col gap-2 transition-opacity duration-300",
+          isCreativeLocked && "opacity-40"
+        )}>
           <div className="flex items-center justify-center gap-1">
             <span className="text-[10px] font-bold tracking-[0.2em] text-gray-500 uppercase">
               Magic Transform
             </span>
+            {isCreativeLocked && <Lock className="w-3 h-3 text-gray-500" />}
           </div>
           <div className="grid grid-cols-3 gap-1">
             {/* Subtle */}
             <button
               type="button"
               onClick={() => handleSelect('creative', 'subtle')}
+              disabled={isCreativeLocked}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
+                isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'subtle')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
                   : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
@@ -145,8 +155,10 @@ export function DualModeSelector({
             <button
               type="button"
               onClick={() => handleSelect('creative', 'balanced')}
+              disabled={isCreativeLocked}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
+                isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'balanced')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
                   : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
@@ -160,8 +172,10 @@ export function DualModeSelector({
             <button
               type="button"
               onClick={() => handleSelect('creative', 'intense')}
+              disabled={isCreativeLocked}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
+                isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'intense')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
                   : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"

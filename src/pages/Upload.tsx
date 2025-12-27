@@ -842,7 +842,13 @@ const Upload = () => {
               <RemovalTool
                 imageUrl={imageData}
                 removalPoints={removalPoints}
-                onPointsChange={setRemovalPoints}
+                onPointsChange={(points) => {
+                  setRemovalPoints(points);
+                  // v9.9: Force Faithful mode when Magic Eraser is active
+                  if (points.length > 0) {
+                    setRenderMode('faithful');
+                  }
+                }}
               />
             </div>
 
@@ -888,6 +894,7 @@ const Upload = () => {
               <DualModeSelector
                 currentMode={renderMode}
                 currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}
+                isCreativeLocked={removalPoints.length > 0}
                 onModeSelect={(mode, intensity) => {
                   setRenderMode(mode);
                   setEnhancementMode(intensity);

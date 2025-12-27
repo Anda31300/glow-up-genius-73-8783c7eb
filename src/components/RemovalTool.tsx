@@ -114,7 +114,7 @@ export const RemovalTool = ({
           <span className="text-sm">
             {hasPoints
               ? `Remove ${removalPoints.length} item${removalPoints.length > 1 ? 's' : ''}`
-              : 'Remove anything/anybody from your picture'
+              : 'Magic Eraser'
             }
           </span>
         </Button>

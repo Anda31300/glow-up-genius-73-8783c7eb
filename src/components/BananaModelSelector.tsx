@@ -42,7 +42,7 @@ export const BananaModelSelector = ({
       <Label className="text-sm font-medium">Modèle de génération</Label>
 
       <div className="grid grid-cols-2 gap-2 p-1 bg-muted/30 rounded-lg">
-        {/* Nano Banana (Standard) */}
+        {/* Nano Banana (Standard) - NOIR PROFOND */}
         <Button
           type="button"
           variant={model === 'banana' ? 'default' : 'ghost'}
@@ -50,8 +50,8 @@ export const BananaModelSelector = ({
           onClick={() => onSelect('banana')}
           className={`flex items-center justify-center gap-2 h-auto py-2 transition-all ${
             model === 'banana'
-              ? 'bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white'
-              : 'hover:bg-muted'
+              ? 'bg-black border border-white/10 text-white hover:bg-gray-900'
+              : 'hover:bg-muted border border-transparent'
           }`}
         >
           <span className="text-lg">🍌</span>
@@ -60,7 +60,7 @@ export const BananaModelSelector = ({
           </div>
         </Button>
 
-        {/* FLUX 2 MAX (Premium) */}
+        {/* FLUX 2 MAX (Premium) - GRADIENT CORAIL */}
         <Button
           type="button"
           variant={model === 'banana-pro' ? 'default' : 'ghost'}
@@ -68,10 +68,10 @@ export const BananaModelSelector = ({
           onClick={handleFluxMaxClick}
           className={`flex items-center justify-center gap-2 h-auto py-2 transition-all ${
             model === 'banana-pro'
-              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              ? 'bg-gradient-to-r from-orange-400 to-red-500 text-white border-transparent shadow-lg shadow-orange-500/20'
               : hasFluxAccess
-                ? 'hover:bg-muted'
-                : 'opacity-60 cursor-pointer hover:bg-muted/50'
+                ? 'hover:bg-muted border border-transparent'
+                : 'opacity-60 cursor-pointer hover:bg-muted/50 border border-transparent'
           }`}
         >
           <span className="text-lg">🌲🌲</span>
