@@ -672,13 +672,18 @@ const NANO_MATRIX = {
 } as const;
 
 /**
- * FLUX 2 MAX STRENGTH MATRIX
- * Model is powerful - reduce values to preserve identity
- * Faithful max 0.50 to stay true, Creative max 0.75 to avoid total morphing
+ * FLUX 2 MAX STRENGTH MATRIX - v9.8 SKIN-SAFE RECALIBRATION
+ * Model is VERY powerful - MUST reduce values to prevent face morphing
+ *
+ * v9.8 FIX: "Bumpy skin" caused by too much strength on Flux.
+ * FLUX exaggerates micro-contrast → causes "cabossé" effect on skin.
+ *
+ * Faithful: 0.30-0.50 (safe zone, no morphing)
+ * Creative Intense: 0.68 is the GLASS CEILING. Above 0.70, Flux deforms faces.
  */
 const FLUX_MATRIX = {
   faithful: { subtle: 0.30, balanced: 0.40, intense: 0.50 },
-  creative: { subtle: 0.45, balanced: 0.60, intense: 0.75 }
+  creative: { subtle: 0.40, balanced: 0.55, intense: 0.68 }  // v9.8: 0.68 = GLASS CEILING for face safety
 } as const;
 
 /**

@@ -908,6 +908,10 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
 IDENTITY BONE LOCK: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE. Do NOT round the face. Do NOT baby-face.
 DYNAMIC EXPRESSION ENGINE: ALLOW natural facial movements matching context. Authorized: Smile, Smirk, Soft Gaze, Confidence. ADAPT emotion to scene (e.g. Joy for Party, Confidence for LinkedIn).`;
 
+  // v9.8 SKIN PERFECTOR - Counterbalances global contrast, prevents "bumpy skin"
+  const SKIN_PERFECTOR = `
+SKIN RENDERING: Soft-Focus on skin texture. Micro-contrast REDUCTION on face. Retain pores but eliminate blemishes. Smooth gradients. NO harsh shadows on face.`;
+
   const motorDirective = isHumanCategory ? `
 BALANCED: The Editorial.
 ${warmthTag} ${lightTag} ${satTag}
@@ -915,6 +919,7 @@ Bone structure sacred. Expression adaptive. Same person guaranteed.
 ${poseTag} Fabric quality upgraded. 85mm portrait bokeh.
 Clutter removed. Professional polish.
 ${IDENTITY_EXPRESSION_ENGINE}
+${SKIN_PERFECTOR}
 ` : isAnimalCategory ? `
 BALANCED ANIMAL: Editorial quality.
 ${warmthTag} ${lightTag}
@@ -999,6 +1004,10 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
 IDENTITY BONE LOCK: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE. Do NOT round the face. Do NOT baby-face.
 DYNAMIC EXPRESSION ENGINE: ALLOW natural facial movements matching context. Authorized: Smile, Smirk, Soft Gaze, Confidence. ADAPT emotion to scene (e.g. Joy for Party, Confidence for LinkedIn).`;
 
+  // v9.8 SKIN PERFECTOR - Counterbalances global contrast, prevents "bumpy skin"
+  const SKIN_PERFECTOR = `
+SKIN RENDERING: Soft-Focus on skin texture. Micro-contrast REDUCTION on face. Retain pores but eliminate blemishes. Smooth gradients. NO harsh shadows on face.`;
+
   const motorDirective = isHumanCategory ? `
 INTENSE: The Director.
 ${warmthTag} ${lightTag} ${satTag}
@@ -1007,6 +1016,7 @@ No symmetry fix. No face reshaping. Eyes color locked.
 ${poseTag} Light wraps from background. Catchlights natural.
 Hair rim light. Cinematic quality.
 ${IDENTITY_EXPRESSION_ENGINE}
+${SKIN_PERFECTOR}
 ` : isAnimalCategory ? `
 INTENSE ANIMAL: Cinematic wildlife.
 ${warmthTag} ${lightTag}

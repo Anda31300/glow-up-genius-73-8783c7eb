@@ -12,8 +12,14 @@
  * - HUMAIN: Théorie des couleurs (Complémentaire/Analogue selon skin tone)
  * - NON-HUMAIN: Psychologie des couleurs commerciale
  *
- * @version 6.9.3
- * @date 2025-12-20
+ * v9.8 FIX: SKIN SAFETY CAP
+ * Human categories get CAPPED contrast/saturation to prevent "bumpy skin".
+ * - Max Contrast: 110% (instead of 125-130%)
+ * - Max Saturation: 120% (instead of 140%)
+ * - Reason: FLUX exaggerates skin micro-contrast at high values → orange/spotty skin
+ *
+ * @version 9.8.0
+ * @date 2025-12-27
  */
 
 // ============================================================================
@@ -470,9 +476,31 @@ export function getDerivativeColorPalette(
   const categoryType = classifyCategoryForColor(category);
   const isHuman = categoryType === 'human';
 
-  // Intensity modulation
-  const saturationMultiplier = { subtle: 0.6, balanced: 1.0, intense: 1.4 }[intensity] || 1.0;
-  const contrastMultiplier = { subtle: 0.85, balanced: 1.0, intense: 1.25 }[intensity] || 1.0;
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v9.8 SKIN SAFETY CAP - Prevent "bumpy/cabossé" skin on humans
+  // ═══════════════════════════════════════════════════════════════════════════
+  // FLUX exaggerates micro-contrast at high saturation/contrast values
+  // Human skin becomes orange/spotty/bumpy at values > 110% contrast / 120% saturation
+  // Non-human categories (products, food) can handle higher values
+  // ═══════════════════════════════════════════════════════════════════════════
+  const HUMAN_SATURATION_CAP = 1.20;  // Max 120% for humans (was 140%)
+  const HUMAN_CONTRAST_CAP = 1.10;    // Max 110% for humans (was 125%)
+
+  // Base intensity values
+  const baseSaturation = { subtle: 0.6, balanced: 1.0, intense: 1.4 }[intensity] || 1.0;
+  const baseContrast = { subtle: 0.85, balanced: 1.0, intense: 1.25 }[intensity] || 1.0;
+
+  // Apply HUMAN SAFETY CAP if category is human
+  const saturationMultiplier = isHuman
+    ? Math.min(baseSaturation, HUMAN_SATURATION_CAP)
+    : baseSaturation;
+  const contrastMultiplier = isHuman
+    ? Math.min(baseContrast, HUMAN_CONTRAST_CAP)
+    : baseContrast;
+
+  if (isHuman && (baseSaturation > HUMAN_SATURATION_CAP || baseContrast > HUMAN_CONTRAST_CAP)) {
+    console.log(`[ColorPalette] 🛡️ v9.8 SKIN SAFETY CAP applied: sat=${baseSaturation}→${saturationMultiplier}, contrast=${baseContrast}→${contrastMultiplier}`);
+  }
 
   let basePalette: Omit<ColorPalette, 'saturationMultiplier' | 'contrastMultiplier'>;
 

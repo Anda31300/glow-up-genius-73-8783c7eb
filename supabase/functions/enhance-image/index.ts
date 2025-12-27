@@ -384,6 +384,25 @@ serve(async (req) => {
               .replace(/\s{2,}/g, ' ')
               .trim();
 
+            // ═══════════════════════════════════════════════════════════════
+            // v9.8 ANTI-SHARPENING FILTER (CREATIVE MODE ONLY)
+            // ═══════════════════════════════════════════════════════════════
+            // In Creative mode, FLUX already adds detail. If Gemini says "Sharpen",
+            // it creates noise/grain → "bumpy skin" effect.
+            // Kill technical sharpening jargon that pollutes the creative render.
+            // ═══════════════════════════════════════════════════════════════
+            if (renderMode === 'creative') {
+              const beforeSharpFilter = recipeCoherentPrompt;
+              recipeCoherentPrompt = recipeCoherentPrompt
+                .replace(/\b(deconvolution|sharpening|unsharp\s*mask|laplacian|high-pass|high\s*pass|grain|sharpen)\b/gi, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+
+              if (beforeSharpFilter !== recipeCoherentPrompt) {
+                console.log(`[Variant ${i}] 🧼 v9.8 ANTI-SHARPENING: Removed technical sharpening terms from Gemini analysis`);
+              }
+            }
+
             // v10.2: Apply same cleanup to recipeDescription
             recipeDescription = recipeDescription
               .replace(/^Re\s+/gim, '')
