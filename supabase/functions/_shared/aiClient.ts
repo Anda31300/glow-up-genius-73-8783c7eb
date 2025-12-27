@@ -1171,10 +1171,14 @@ export async function callNanoBananaImageGeneration(
 
       console.log(`[aiClient] 📐 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
-      // 🔬 v9.6.4 FIX: Apply strength from BLUR BOOST
-      // If strength is provided (from BLUR BOOST), use it. Otherwise use default based on mode.
-      const defaultStrength = explicitMode === 'subtle' ? 0.45 : explicitMode === 'intense' ? 0.55 : 0.50;
+      // 🔬 v9.10.2: Strength calculation aligned with NANO_MATRIX (conservative defaults)
+      // Nano Banana is softer - needs MORE strength but these are safe defaults
+      // These defaults match NANO_MATRIX faithful values
+      const defaultStrength = explicitMode === 'subtle' ? 0.38 : explicitMode === 'intense' ? 0.58 : 0.48;
       const finalStrength = options?.strength ?? defaultStrength;
+      if (options?.strength === undefined) {
+        console.warn(`[aiClient] 🍌 ⚠️ No strength provided, using NANO_MATRIX default: ${defaultStrength}`);
+      }
       console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
 
       const input: any = {
@@ -2185,9 +2189,14 @@ export async function callFlux2MaxGeneration(
 
       console.log(`[aiClient] 🌲🌲 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
-      // 🔬 Strength calculation (FLUX uses prompt_strength 0.45 to 0.85)
-      const defaultStrength = explicitMode === 'subtle' ? 0.45 : explicitMode === 'intense' ? 0.65 : 0.55;
+      // 🔬 v9.10.2: Strength calculation aligned with FLUX_MATRIX (conservative defaults)
+      // FLUX is powerful - needs LESS strength to avoid over-transformation
+      // These defaults match FLUX_MATRIX faithful values (safest for identity preservation)
+      const defaultStrength = explicitMode === 'subtle' ? 0.30 : explicitMode === 'intense' ? 0.50 : 0.40;
       const finalStrength = options?.strength ?? defaultStrength;
+      if (options?.strength === undefined) {
+        console.warn(`[aiClient] 🌲🌲 ⚠️ No strength provided, using FLUX_MATRIX default: ${defaultStrength}`);
+      }
       console.log(`[aiClient] 🌲🌲 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
 
       // ═══════════════════════════════════════════════════════════════
