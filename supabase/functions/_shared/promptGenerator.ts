@@ -4725,6 +4725,34 @@ export function sanitizePromptForGeneration(
   console.log(`[Sanitizer] 💀 v9.0.11: bagRED extermination check passed`);
 
   // ========================================
+  // STEP 2.7c: FAITHFUL LEAK KILLER - v9.8.1 NUCLEAR
+  // ========================================
+  // When in CREATIVE mode, strip all Faithful-mode directives that might
+  // have leaked from precomputedStrategies or Gemini analysis.
+  // These terms restrict Creative freedom and cause "SCENE LOCK" pollution.
+  if (renderMode === 'creative') {
+    const faithfulLeakTerms = [
+      /\bSCENE[_\s]?LOCK\b[^.]*\.?/gi,
+      /\bCOLOR[_\s]?LOCK\b[^.]*\.?/gi,
+      /\bPOSE[_\s]?LOCK\b[^.]*\.?/gi,
+      /\bCLOTHING[_\s]?LOCK\b[^.]*\.?/gi,
+      /\bGEOMETRY[_\s]?LOCK\b[^.]*\.?/gi,
+      /\bFINAL[_\s]?LOCK\b[^.]*\.?/gi,
+      /\bBACKGROUND\s+PRESERVATION\b[^.]*\.?/gi,
+      /\bSCENE\s+PRESERVATION\b[^.]*\.?/gi,
+      /\bMaintain\s+composition\b[^.]*\.?/gi,
+      /\bDo\s+not\s+add\s+objects\b[^.]*\.?/gi,
+      /\bDo\s+not\s+change\s+identity\b[^.]*\.?/gi,
+      /\bRestore\s+quality\s+only\b[^.]*\.?/gi,
+      /\bFORBIDDEN:\s*Add\s+objects\b[^.]*\.?/gi,
+    ];
+    for (const pattern of faithfulLeakTerms) {
+      sanitized = sanitized.replace(pattern, '');
+    }
+    console.log(`[Sanitizer] 🧹 v9.8.1: FAITHFUL LEAK KILLER active (Creative mode)`);
+  }
+
+  // ========================================
   // STEP 2.8: REMOVED - v6.7.0
   // ========================================
   // Previous version stripped technical enhancement lines, destroying Zone System.

@@ -432,6 +432,31 @@ serve(async (req) => {
               console.log(`[Variant ${i}] 🔒 FAITHFUL MODE: Creative-specific instructions stripped from coherentPrompt`);
             }
 
+            // ═══════════════════════════════════════════════════════════════
+            // v9.8.1 FIX Faithful Leak - Strip Faithful-specific instructions when in CREATIVE mode
+            // ═══════════════════════════════════════════════════════════════
+            // Issue: precomputedStrategies might contain SCENE LOCK, COLOR LOCK, etc.
+            // These are Faithful directives that pollute Creative mode prompts.
+            // ═══════════════════════════════════════════════════════════════
+            if (renderMode === 'creative') {
+              const FAITHFUL_LEAK_REGEX = /\b(SCENE[_\s]?LOCK|COLOR[_\s]?LOCK|POSE[_\s]?LOCK|CLOTHING[_\s]?LOCK|GEOMETRY[_\s]?LOCK|FINAL[_\s]?LOCK|BACKGROUND\s+PRESERVATION|SCENE\s+PRESERVATION|Maintain\s+composition|Do\s+not\s+add\s+objects|Do\s+not\s+change\s+identity|Restore\s+quality\s+only|FORBIDDEN:\s+Add\s+objects)\b[^.]*\.?/gi;
+
+              const beforeFaithfulFilter = recipeCoherentPrompt;
+              recipeCoherentPrompt = recipeCoherentPrompt
+                .replace(FAITHFUL_LEAK_REGEX, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+
+              recipeDescription = recipeDescription
+                .replace(FAITHFUL_LEAK_REGEX, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+
+              if (beforeFaithfulFilter !== recipeCoherentPrompt) {
+                console.log(`[Variant ${i}] 🧹 v9.8.1 FAITHFUL LEAK KILLER: Stripped SCENE_LOCK/COLOR_LOCK/etc from Creative prompt`);
+              }
+            }
+
             // v9.0.10: ZERO TOLERANCE sanitization for animal categories
             if (isAnimalCategory) {
               const beforeDesc = recipeDescription;
