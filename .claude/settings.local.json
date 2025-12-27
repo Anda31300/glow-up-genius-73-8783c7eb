@@ -21,7 +21,10 @@
       "Bash(echo:*)",
       "Bash(npx vite build --mode development)",
       "Bash(npx deno check supabase/functions/_shared/promptGenerator.ts)",
-      "Bash(npx deno check:*)"
+      "Bash(npx deno check:*)",
+      "Bash(Do NOT round the face. Do NOT baby-face.\"\n\n## CHANTIER 3: SEMANTIC ERASER v9.7 \\(aiClient.ts\\)\n- SPOT/STAIN → CLEAN \\(keep item\\)\n- ITEM/ACCESSORY → REMOVE + REVEAL \\(underlying layer\\)\n- PERSON → REMOVE + FILL \\(background\\)\n- OBJECT/CLUTTER → REMOVE + EXTEND \\(surrounding\\)\n\n## Audit ✅\n- Build Vite: OK\n- TypeScript: OK\n\n🤖 Generated with [Claude Code]\\(https://claude.com/claude-code\\)\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git pull:*)",
+      "Bash(git stash:*)"
     ],
     "deny": [],
     "ask": []
