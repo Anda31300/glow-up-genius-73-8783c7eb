@@ -1317,25 +1317,30 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 
   if (needsAspectRatioChange) {
     // ═══════════════════════════════════════════════════════════════════════
-    // 🎥 PROPORTIONAL INTEGRATION v10.15 - NEW DOCTRINE (Replaces v10.12)
+    // 🎥 CANVAS EXTENSION v10.16 - CONSTANT FOCAL LENGTH DOCTRINE
     // ═══════════════════════════════════════════════════════════════════════
-    // v10.15 FIX: v10.12 had a LOGICAL CONFLICT causing deformations:
-    // - Demanded "SAME SIZE" lock on subject
-    // - While also demanding "wide shot with full background"
-    // This is physically impossible → causes grotesque distortions.
+    // v10.16 FIX: v10.15 caused "DWARF SYNDROME" - subject appeared too small
+    // TOXIC TERMS REMOVED: "wide angle", "stepping back", "RESCALE", "further away"
+    // These instructed the model to shrink the subject to simulate camera distance.
     //
-    // NEW DOCTRINE: "PROPORTIONAL INTEGRATION"
-    // - Subject MAY be rescaled to fit natural wide-angle perspective
-    // - BUT must maintain EXACT anatomical proportions (no head/body distortion)
+    // NEW DOCTRINE: "CANVAS EXTENSION AT CONSTANT FOCAL LENGTH"
+    // - Subject MAINTAINS same scale and visual presence in the frame
+    // - Canvas is EXTENDED around the subject (like adding canvas to a painting)
+    // - Focal length and perspective match EXACTLY the original photograph
     // - Face identity is ABSOLUTELY LOCKED (PIXEL PERFECT + IMMUTABLE)
     // ═══════════════════════════════════════════════════════════════════════
     SCENE_GEOMETRY_LOCK = `
 ═══════════════════════════════════════════════════════════════════════════
-🎥 PROPORTIONAL INTEGRATION v10.15 - FAITHFUL WIDE ANGLE MODE
+🎥 CANVAS EXTENSION v10.16 - CONSTANT FOCAL LENGTH MODE
 ═══════════════════════════════════════════════════════════════════════════
-MISSION: Create a realistic WIDE ANGLE photograph at ${targetAspectRatio} format.
-Simulate stepping back with the camera to reveal more environment.
+MISSION: Extend the canvas to ${targetAspectRatio} format by ADDING pixels
+around the existing image content. This is a CANVAS EXTENSION, not a zoom.
 THIS INSTRUCTION OVERRIDES ALL OTHER BACKGROUND/SCENE PRESERVATION RULES.
+
+FOCAL LENGTH RULE (CRITICAL):
+The perspective and focal length must match EXACTLY those of the original
+photograph. DO NOT simulate a different lens. The camera position is FIXED.
+The subject maintains the SAME scale and visual presence in the new frame.
 
 ═══════════════════════════════════════════════════════════════════════════
 🔒 ABSOLUTE IDENTITY LOCK (PIXEL PERFECT - IMMUTABLE - ZERO TOLERANCE)
@@ -1352,26 +1357,30 @@ A viewer who knows this person must identify them immediately.
 If recognition fails, the entire image FAILS.
 
 ═══════════════════════════════════════════════════════════════════════════
-📐 PROPORTIONAL SCALING (NATURAL WIDE-ANGLE PERSPECTIVE)
+📐 SUBJECT SCALE PRESERVATION (MAINTAIN VISUAL PRESENCE)
 ═══════════════════════════════════════════════════════════════════════════
-To create a realistic wide-angle composition, you ARE AUTHORIZED to:
-• RESCALE the entire subject uniformly to fit the wider frame naturally
-• This simulates stepping back with a camera - subject appears at natural distance
+This is a CANVAS EXTENSION operation - like adding canvas around a painting:
+• ADD new pixels around the existing frame to reach ${targetAspectRatio}
+• The subject KEEPS the same size and visual prominence as in the original
+• DO NOT shrink the subject to fit a "wider shot" aesthetic
+• The subject's presence and impact in the frame must remain SIMILAR
 
 ABSOLUTE ANATOMICAL RULE (ZERO TOLERANCE FOR DISTORTION):
 • HEAD-TO-BODY RATIO: Must remain EXACTLY as in original photograph
 • LIMB PROPORTIONS: Arms, legs, torso = NATURAL human anatomy preserved
 • CLOTHING FIT: Garments must fit the body naturally, same style and colors
+• SUBJECT SIZE: Same scale as original - DO NOT make subject smaller
 
 FORBIDDEN DISTORTIONS (AUTOMATIC FAILURE):
+• ❌ DWARF EFFECT: Subject appearing smaller than in original = FAILURE
 • ❌ BOBBLEHEAD: Oversized head on normal/small body
 • ❌ PINHEAD: Undersized head on normal/large body
 • ❌ COMPRESSION: Squashed torso, shortened limbs
 • ❌ STRETCHING: Elongated body parts
 • ❌ CARICATURE: Any exaggeration of proportions
 
-The subject should look like a NATURAL photograph taken from further away,
-NOT like someone was shrunk, stretched, or distorted to fit the frame.
+The subject should occupy a SIMILAR visual presence as in the original photo.
+The new frame simply reveals MORE ENVIRONMENT around the same-sized subject.
 
 ═══════════════════════════════════════════════════════════════════════════
 🦶 ANATOMICAL COMPLETION (IF BODY WAS CROPPED)
@@ -1387,22 +1396,23 @@ No floating figures. Feet must rest on a visible surface.
 Extended anatomy inherits the same lighting and color grading as original.
 
 ═══════════════════════════════════════════════════════════════════════════
-🌍 ENVIRONMENT GENERATION (COHERENT WORLD-BUILDING)
+🌍 ENVIRONMENT EXTENSION (COHERENT WORLD-BUILDING)
 ═══════════════════════════════════════════════════════════════════════════
-Generate new background that:
-• EXTENDS logically from visible environment cues in the original
+Extend the background by ADDING more environment around the subject:
+• CONTINUES logically from visible environment cues in the original
 • MATCHES lighting direction, shadow angles, color temperature
-• RESPECTS perspective lines and vanishing points
-• Creates a BELIEVABLE space that feels native to the scene
+• RESPECTS perspective lines and vanishing points (SAME focal length)
+• Creates a BELIEVABLE extension that feels native to the scene
 • GROUNDS the subject naturally with visible floor/ground connection
 
-PRIORITY RULE: If conflict between perfect background and subject proportions,
-ALWAYS prioritize subject proportions. A simpler background with perfect
-subject is better than elaborate background with distorted subject.
+PRIORITY RULE: If conflict between environment and subject preservation,
+ALWAYS prioritize subject. A simpler environment with preserved subject
+is better than elaborate environment with altered subject.
 
 ═══════════════════════════════════════════════════════════════════════════
 ⛔ FORBIDDEN ARTIFACTS (CRITICAL QUALITY CONTROL)
 ═══════════════════════════════════════════════════════════════════════════
+• ❌ SHRUNKEN SUBJECT: Subject appearing smaller than original = FAILURE
 • ❌ DISTORTED PROPORTIONS: Any change to head/body ratio = FAILURE
 • ❌ FACE CHANGE: Different person appearance = FAILURE
 • ❌ FLOATING SUBJECT: No ground connection = FAILURE
@@ -1412,18 +1422,19 @@ subject is better than elaborate background with distorted subject.
 • ❌ COLOR MISMATCH: Tone difference between zones = FAILURE
 
 ═══════════════════════════════════════════════════════════════════════════
-🎯 SUCCESS CRITERIA (PROFESSIONAL WIDE ANGLE STANDARD)
+🎯 SUCCESS CRITERIA (PROFESSIONAL CANVAS EXTENSION STANDARD)
 ═══════════════════════════════════════════════════════════════════════════
 ✅ Subject is INSTANTLY RECOGNIZABLE (same person, same identity)
+✅ Subject maintains SAME SCALE and visual presence as original
 ✅ Anatomical proportions are PERFECTLY NATURAL (no distortion whatsoever)
 ✅ Subject is GROUNDED in the scene (connected to floor/environment)
 ✅ Extended environment is SEAMLESS and COHERENT
-✅ Result looks like a NATURAL photograph shot at ${targetAspectRatio}
+✅ Result looks like the original photo with MORE ENVIRONMENT revealed
 ✅ Professional quality: sharp, well-lit, magazine-worthy
 ✅ Impossible to detect where original frame ended
 ═══════════════════════════════════════════════════════════════════════════`.trim();
 
-    console.log(`[FaithfulEngine] 🎥 PROPORTIONAL_INTEGRATION v10.15: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
+    console.log(`[FaithfulEngine] 🎥 CANVAS_EXTENSION v10.16: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
 
   } else if (hasRemovalPoints) {
     // CAS 2: MAGIC ERASER ONLY - Surgical removal with protection
@@ -2040,16 +2051,16 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   let SCENE_LOCK_REMINDER = '⛔ FINAL LOCK: Do not add objects. Do not change identity. Restore quality only.';
 
   if (needsAspectRatioChange) {
-    // OUTPAINTING MODE - PROPORTIONAL INTEGRATION v10.15
+    // OUTPAINTING MODE - CANVAS EXTENSION v10.16
     SCENE_LOCK_REMINDER = `
-🔓 FINAL REMINDER (v10.15 PROPORTIONAL INTEGRATION):
-🎬 WIDE ANGLE: Simulate stepping back with camera for ${targetAspectRatio} frame.
-📐 SCALING OK: Subject may appear smaller (natural wide-angle perspective).
+🔓 FINAL REMINDER (v10.16 CANVAS EXTENSION - CONSTANT FOCAL LENGTH):
+🎨 CANVAS EXTENSION: ADD pixels around the existing content for ${targetAspectRatio} frame.
+📐 SAME SCALE: Subject keeps the SAME size and visual presence. DO NOT shrink.
 🔒 PROPORTIONS LOCKED: Head-to-body ratio MUST stay EXACTLY the same. NO distortion.
 👤 IDENTITY IMMUTABLE: Face MUST be instantly recognizable. ZERO tolerance for change.
 🦶 GROUNDING: Subject MUST connect to ground/floor. NO floating figures.
-🌍 ENVIRONMENT: Generate coherent background. Prioritize subject proportions over décor.
-🎯 SUCCESS: Natural wide-angle photo. Same person. Perfect proportions. Seamless.`;
+🌍 ENVIRONMENT: Extend background around subject. Prioritize subject over elaborate décor.
+🎯 SUCCESS: Same-sized subject with more environment revealed. Seamless extension.`;
   } else if (hasRemovalPoints) {
     // MAGIC ERASER MODE - Surgical removal only
     SCENE_LOCK_REMINDER = `
