@@ -69,16 +69,18 @@ const UPPER_BODY_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
   }
 };
 
+// v12.4: NEUTRALIZED for Master Canvas compatibility
+// Post-Master Canvas, image is already 1:1 perfect - AI should ENHANCE, not EXTEND
 const FULL_BODY_TEMPLATE: Pick<FramingConstraint, 'faithful' | 'creative'> = {
   faithful: {
-    subtle: "Show more body if cropped. Minimal extension. Work with existing elements.",
-    balanced: "Extend frame to reveal more body naturally. Anatomical correctness mandatory.",
-    intense: "Full head-to-feet framing. Bold composition adjustments. Anatomy and identity LOCKED."
+    subtle: "Ensure full body is visible. Minimal adjustments. Work with existing elements.",
+    balanced: "Full body composition. Optimize visible anatomy. Anatomical correctness mandatory.",
+    intense: "Full head-to-feet framing. Professional polish. Anatomy and identity LOCKED."
   },
   creative: {
-    subtle: "Expand to suggest full body. Subtle artistic adjustments.",
-    balanced: "Full body with natural pose. Generate missing parts with correct anatomy.",
-    intense: "Professional full-body shot. GENERATE missing parts with PERFECT anatomy. Dynamic pose AUTHORIZED."
+    subtle: "Full body presentation. Subtle artistic adjustments.",
+    balanced: "Full body with natural pose. Ensure anatomical coherence.",
+    intense: "Professional full-body shot. Perfect anatomical presentation. Dynamic pose AUTHORIZED."
   }
 };
 

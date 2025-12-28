@@ -323,6 +323,50 @@ La Preservation compte le plus car votre identite est notre priorite.
 ================================================================================
 ================================================================================
 
+[v12.4] TEMPLATE NEUTRALIZATION + GHOST CLEANUP
+================================================
+
+DATE: 2025-12-28
+
+DIAGNOSTIC DES CONFLITS v12.3:
+------------------------------
+| Probleme          | Source                        | Symptome                              |
+|-------------------|-------------------------------|---------------------------------------|
+| Double Extension  | FULL_BODY_TEMPLATE actif      | IA tente d'etendre apres Master Canvas|
+| Ghost Prompts     | NATURAL CANVAS v12.0          | Prompts redondants pour images 1:1    |
+
+SOLUTION 1: NEUTRALISATION FULL_BODY_TEMPLATE (derivativeConstraints.ts)
+-------------------------------------------------------------------------
+AVANT (Actif - Conflit):
+- "Extend frame to reveal more body naturally"
+- "Generate missing parts with correct anatomy"
+
+APRES (Passif - Compatible Post-Canvas):
+- "Full body composition. Optimize visible anatomy."
+- "Ensure anatomical coherence."
+
+Rationale: Apres Master Canvas, l'image est deja 1:1 complete. L'IA doit SUBLIMER, pas RE-ETENDRE.
+
+SOLUTION 2: ELIMINATION DES GHOSTS (Flag-Based)
+-----------------------------------------------
+Dans enhance-image/index.ts, apres Master Canvas:
+```typescript
+effectiveOriginalRatio = targetAspectRatio;  // Desactive CANVAS EXTENSION
+removalPoints = [];  // Vide eraser pour variantes
+```
+
+Dans promptGenerator.ts:
+```typescript
+const needsAspectRatioChange = targetAspectRatio !== originalAspectRatio;
+// Apres Master Canvas: target === original → FALSE → Pas de bloc v12.0
+```
+
+FICHIERS MODIFIES:
+- derivativeConstraints.ts: FULL_BODY_TEMPLATE neutralise (~72-85)
+- enhance-image/index.ts: Flag cleanup post-Master Canvas (~408-419)
+
+--------------------------------------------------------------------------------
+
 [v12.3] ANATOMICAL MARGIN GEOMETRY + PRE-MASKING ERASER
 ========================================================
 

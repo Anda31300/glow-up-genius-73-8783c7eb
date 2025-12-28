@@ -1,9 +1,78 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v12.3 - Anatomical Margin Geometry + Pre-Masking Eraser
+**Version**: v12.4 - TEMPLATE NEUTRALIZATION + GHOST CLEANUP
 **Date**: 2025-12-28
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v12.4 - TEMPLATE NEUTRALIZATION + GHOST CLEANUP
+
+### Diagnostic des Conflits v12.3
+
+| Problème | Source | Symptôme |
+|----------|--------|----------|
+| **Double Extension** | FULL_BODY_TEMPLATE active phrases | AI tries to "Extend frame" after Master Canvas already extended |
+| **Ghost Prompts** | NATURAL CANVAS INTEGRATION v12.0 | Redundant extension prompts for 1:1 images |
+
+### Solution v12.4: Neutralization + Flag Cleanup
+
+#### 1. FULL_BODY_TEMPLATE NEUTRALIZATION (derivativeConstraints.ts)
+
+**BEFORE (Active - Conflicting):**
+```typescript
+faithful: {
+  balanced: "Extend frame to reveal more body naturally...",
+  intense: "Full head-to-feet framing. Bold composition adjustments..."
+},
+creative: {
+  balanced: "Full body with natural pose. Generate missing parts...",
+  intense: "GENERATE missing parts with PERFECT anatomy..."
+}
+```
+
+**AFTER (Passive - Post-Canvas Compatible):**
+```typescript
+faithful: {
+  balanced: "Full body composition. Optimize visible anatomy...",
+  intense: "Full head-to-feet framing. Professional polish..."
+},
+creative: {
+  balanced: "Full body with natural pose. Ensure anatomical coherence.",
+  intense: "Perfect anatomical presentation. Dynamic pose AUTHORIZED."
+}
+```
+
+**Rationale**: After Master Canvas, the image is already 1:1 with complete anatomy. The AI should ENHANCE, not EXTEND again.
+
+#### 2. GHOST PROMPT ELIMINATION (Flag-Based)
+
+In `enhance-image/index.ts`, after Master Canvas completes:
+```typescript
+// CRITICAL: Disables CANVAS EXTENSION in prompts
+effectiveOriginalRatio = targetAspectRatio;
+
+// CRITICAL: Clears eraser for variants
+if (removalPoints.length > 0) {
+  removalPoints = [];
+}
+```
+
+In `promptGenerator.ts`, the calculation:
+```typescript
+const needsAspectRatioChange = Boolean(
+  targetAspectRatio !== originalAspectRatio
+);
+// After Master Canvas: target === original → FALSE → No v12.0 block
+```
+
+### Fichiers Modifiés
+
+| Fichier | Modification | Ligne |
+|---------|--------------|-------|
+| `derivativeConstraints.ts` | FULL_BODY_TEMPLATE neutralized | ~72-85 |
+| `enhance-image/index.ts` | Flag cleanup post-Master Canvas | ~408-419 |
 
 ---
 
