@@ -2525,7 +2525,7 @@ export async function prepareMasterCanvas(
   detectedFraming: string = 'MEDIUM_SHOT',
   category: string = 'Selfie/Portrait'
 ): Promise<MasterCanvasResult | null> {
-  console.log(`[MasterCanvas] 🎨 v12.6 CLEAN MASTER CANVAS - Average Color + FIT HEIGHT + NO HACKS`);
+  console.log(`[MasterCanvas] 🎨 v12.7 SMART MIRROR - Universal Ratio + Mirror Extension`);
   console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
   console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
   console.log(`[MasterCanvas] 🔍 Detected framing: ${detectedFraming}`);
@@ -2545,25 +2545,36 @@ export async function prepareMasterCanvas(
   console.log(`[MasterCanvas] 📏 Source dimensions: ${sourceWidth}x${sourceHeight}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 2: FIT HEIGHT GEOMETRY v12.6
+  // STEP 2: SMART CONTAIN GEOMETRY v12.7 (UNIVERSAL RATIO)
   // ═══════════════════════════════════════════════════════════════════════════
-  // OBJECTIF: Le sujet garde sa taille relative (plan moyen = plan moyen).
-  // L'image remplit 100% de la HAUTEUR. Les côtés sont étendus.
-  // Position: Centre X, Top Y (aligné en haut).
+  // OBJECTIF: L'image est la PLUS GRANDE possible sans être coupée.
+  // Math.min(scaleX, scaleY) = CONTAIN (pas de crop).
+  // Si portrait 9:16 → carré 1:1: touche HAUT et BAS, gaps sur les CÔTÉS.
+  // Si paysage 16:9 → carré 1:1: touche GAUCHE et DROITE, gaps HAUT/BAS.
+  // UNIVERSEL pour tout ratio cible.
   // ═══════════════════════════════════════════════════════════════════════════
-  const fitHeightScale = targetHeight / sourceHeight;
-  const scaledWidth = Math.round(sourceWidth * fitHeightScale);
-  const scaledHeight = targetHeight;  // Exactement la hauteur cible
+  const scaleX = targetWidth / sourceWidth;
+  const scaleY = targetHeight / sourceHeight;
+  const containScale = Math.min(scaleX, scaleY);  // CONTAIN = no crop
 
-  // Position: Centré horizontalement, collé en HAUT
+  const scaledWidth = Math.round(sourceWidth * containScale);
+  const scaledHeight = Math.round(sourceHeight * containScale);
+
+  // Position: CENTRÉ sur le canvas
   const offsetX = Math.round((targetWidth - scaledWidth) / 2);
-  const offsetY = 0;  // TOP ALIGNED
+  const offsetY = Math.round((targetHeight - scaledHeight) / 2);
 
-  console.log(`[MasterCanvas] 📐 FIT HEIGHT v12.6:`);
-  console.log(`[MasterCanvas]    Scale: ${fitHeightScale.toFixed(3)} (FIT HEIGHT)`);
+  // Calculate gaps (pixels vides à remplir)
+  const gapLeft = offsetX;
+  const gapRight = targetWidth - offsetX - scaledWidth;
+  const gapTop = offsetY;
+  const gapBottom = targetHeight - offsetY - scaledHeight;
+
+  console.log(`[MasterCanvas] 📐 SMART CONTAIN v12.7:`);
+  console.log(`[MasterCanvas]    Scale: ${containScale.toFixed(3)} (CONTAIN - max size, no crop)`);
   console.log(`[MasterCanvas]    Scaled size: ${scaledWidth}x${scaledHeight}`);
-  console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - CENTER X, TOP Y`);
-  console.log(`[MasterCanvas]    Side padding: ${Math.abs(offsetX)}px each side`);
+  console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - CENTERED`);
+  console.log(`[MasterCanvas]    Gaps: L=${gapLeft} R=${gapRight} T=${gapTop} B=${gapBottom}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // OVERLAY LOGIC
@@ -2572,10 +2583,7 @@ export async function prepareMasterCanvas(
   const isFaithfulMode = renderMode === 'faithful';
   const shouldApplyOverlay = isFaithfulMode && !hasEraserPoints;
 
-  console.log(`[MasterCanvas] 🛡️ OVERLAY LOGIC:`);
-  console.log(`[MasterCanvas]    Mode: ${renderMode.toUpperCase()}`);
-  console.log(`[MasterCanvas]    Eraser: ${hasEraserPoints ? 'YES' : 'NO'}`);
-  console.log(`[MasterCanvas]    Will overlay: ${shouldApplyOverlay ? 'YES' : 'NO'}`);
+  console.log(`[MasterCanvas] 🛡️ OVERLAY: ${shouldApplyOverlay ? 'YES (Faithful + no eraser)' : 'NO'}`);
 
   // Import imagescript
   const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
@@ -2590,141 +2598,163 @@ export async function prepareMasterCanvas(
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 3: AVERAGE COLOR BACKGROUND v12.6 (CLEAN - NO BLUR HACK)
+  // STEP 3: SMART MIRROR EXTENSION v12.7
   // ═══════════════════════════════════════════════════════════════════════════
-  // MÉTHODE: Calculer la couleur moyenne de l'image source.
-  // L'IA voit un fond neutre et homogène, pas de "cadre" noir ni de pixels bizarres.
-  // Elle va simplement peindre par-dessus avec le décor approprié.
+  // ALGORITHME: Pour chaque gap, prendre une tranche de l'image adjacente,
+  // la FLIPPER (miroir), et la coller dans le vide.
+  // RÉSULTAT: Les couleurs/textures continuent naturellement. Pas de noir.
+  // L'IA n'aura qu'à "lisser" l'effet miroir avec un faible strength.
   // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[MasterCanvas] 🪞 SMART MIRROR v12.7: Filling gaps with mirrored slices`);
 
-  // Calculate average color from source image
-  let totalR = 0, totalG = 0, totalB = 0, pixelCount = 0;
-  for (let y = 1; y <= sourceImage.height; y++) {
-    for (let x = 1; x <= sourceImage.width; x++) {
-      const pixel = sourceImage.getPixelAt(x, y);
-      totalR += (pixel >> 24) & 0xFF;
-      totalG += (pixel >> 16) & 0xFF;
-      totalB += (pixel >> 8) & 0xFF;
-      pixelCount++;
-    }
-  }
-  const avgR = Math.round(totalR / pixelCount);
-  const avgG = Math.round(totalG / pixelCount);
-  const avgB = Math.round(totalB / pixelCount);
-  const avgColor = ((avgR << 24) | (avgG << 16) | (avgB << 8) | 0xFF) >>> 0;
-
-  console.log(`[MasterCanvas] 🎨 AVERAGE COLOR v12.6:`);
-  console.log(`[MasterCanvas]    RGB: (${avgR}, ${avgG}, ${avgB})`);
-  console.log(`[MasterCanvas]    Result: Neutral background for AI to paint over`);
-
-  // Create canvas with average color background
+  // Create master canvas
   const masterCanvas = new Image(targetWidth, targetHeight);
-  masterCanvas.fill(avgColor);
 
-  // Resize source to FIT HEIGHT dimensions
+  // Resize source to contain dimensions
   const resizedSource = sourceImage.resize(scaledWidth, scaledHeight);
 
-  // Composite source onto canvas (CENTER X, TOP Y)
+  // Place centered source first
   masterCanvas.composite(resizedSource, offsetX, offsetY);
-  console.log(`[MasterCanvas] ✅ Source composited at (${offsetX}, ${offsetY})`);
+
+  // MIRROR LEFT GAP (flip horizontal)
+  if (gapLeft > 0) {
+    const sliceWidth = Math.min(gapLeft, scaledWidth);  // Don't exceed source width
+    // Extract left edge of resized source
+    const leftSlice = resizedSource.clone().crop(1, 1, sliceWidth, scaledHeight);
+    // Flip horizontally
+    leftSlice.flip(true, false);
+    // Place at left edge (right-aligned to touch the source)
+    const leftX = offsetX - sliceWidth;
+    if (leftX >= 0) {
+      masterCanvas.composite(leftSlice, leftX, offsetY);
+    }
+    console.log(`[MasterCanvas]    LEFT gap: ${gapLeft}px filled with ${sliceWidth}px mirrored slice`);
+  }
+
+  // MIRROR RIGHT GAP (flip horizontal)
+  if (gapRight > 0) {
+    const sliceWidth = Math.min(gapRight, scaledWidth);
+    // Extract right edge of resized source
+    const rightSlice = resizedSource.clone().crop(scaledWidth - sliceWidth + 1, 1, sliceWidth, scaledHeight);
+    // Flip horizontally
+    rightSlice.flip(true, false);
+    // Place at right of source
+    const rightX = offsetX + scaledWidth;
+    masterCanvas.composite(rightSlice, rightX, offsetY);
+    console.log(`[MasterCanvas]    RIGHT gap: ${gapRight}px filled with ${sliceWidth}px mirrored slice`);
+  }
+
+  // MIRROR TOP GAP (flip vertical)
+  if (gapTop > 0) {
+    const sliceHeight = Math.min(gapTop, scaledHeight);
+    // Extract top edge of resized source
+    const topSlice = resizedSource.clone().crop(1, 1, scaledWidth, sliceHeight);
+    // Flip vertically
+    topSlice.flip(false, true);
+    // Place at top (bottom-aligned to touch the source)
+    const topY = offsetY - sliceHeight;
+    if (topY >= 0) {
+      masterCanvas.composite(topSlice, offsetX, topY);
+    }
+    console.log(`[MasterCanvas]    TOP gap: ${gapTop}px filled with ${sliceHeight}px mirrored slice`);
+  }
+
+  // MIRROR BOTTOM GAP (flip vertical)
+  if (gapBottom > 0) {
+    const sliceHeight = Math.min(gapBottom, scaledHeight);
+    // Extract bottom edge of resized source
+    const bottomSlice = resizedSource.clone().crop(1, scaledHeight - sliceHeight + 1, scaledWidth, sliceHeight);
+    // Flip vertically
+    bottomSlice.flip(false, true);
+    // Place at bottom of source
+    const bottomY = offsetY + scaledHeight;
+    masterCanvas.composite(bottomSlice, offsetX, bottomY);
+    console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with ${sliceHeight}px mirrored slice`);
+  }
+
+  // Handle corners (if both horizontal and vertical gaps exist)
+  // Top-left corner
+  if (gapLeft > 0 && gapTop > 0) {
+    const cornerW = Math.min(gapLeft, scaledWidth);
+    const cornerH = Math.min(gapTop, scaledHeight);
+    const cornerSlice = resizedSource.clone().crop(1, 1, cornerW, cornerH);
+    cornerSlice.flip(true, true);  // Flip both
+    masterCanvas.composite(cornerSlice, offsetX - cornerW, offsetY - cornerH);
+  }
+  // Top-right corner
+  if (gapRight > 0 && gapTop > 0) {
+    const cornerW = Math.min(gapRight, scaledWidth);
+    const cornerH = Math.min(gapTop, scaledHeight);
+    const cornerSlice = resizedSource.clone().crop(scaledWidth - cornerW + 1, 1, cornerW, cornerH);
+    cornerSlice.flip(true, true);
+    masterCanvas.composite(cornerSlice, offsetX + scaledWidth, offsetY - cornerH);
+  }
+  // Bottom-left corner
+  if (gapLeft > 0 && gapBottom > 0) {
+    const cornerW = Math.min(gapLeft, scaledWidth);
+    const cornerH = Math.min(gapBottom, scaledHeight);
+    const cornerSlice = resizedSource.clone().crop(1, scaledHeight - cornerH + 1, cornerW, cornerH);
+    cornerSlice.flip(true, true);
+    masterCanvas.composite(cornerSlice, offsetX - cornerW, offsetY + scaledHeight);
+  }
+  // Bottom-right corner
+  if (gapRight > 0 && gapBottom > 0) {
+    const cornerW = Math.min(gapRight, scaledWidth);
+    const cornerH = Math.min(gapBottom, scaledHeight);
+    const cornerSlice = resizedSource.clone().crop(scaledWidth - cornerW + 1, scaledHeight - cornerH + 1, cornerW, cornerH);
+    cornerSlice.flip(true, true);
+    masterCanvas.composite(cornerSlice, offsetX + scaledWidth, offsetY + scaledHeight);
+  }
+
+  console.log(`[MasterCanvas] ✅ Mirror extension complete - canvas fully filled`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 4: ERASER COORDINATES (NO DRAWING - PROMPT ONLY) v12.6
-  // ═══════════════════════════════════════════════════════════════════════════
-  // On ne dessine plus de ronds gris. On recalcule juste les coordonnées
-  // et on les passe au prompt pour que l'IA efface.
+  // STEP 4: ERASER COORDINATES (PROMPT ONLY)
   // ═══════════════════════════════════════════════════════════════════════════
   let eraserPromptSection = '';
 
   if (hasEraserPoints) {
-    console.log(`[MasterCanvas] 🧹 ERASER: Translating ${removalPoints.length} points (NO DRAWING)`);
+    console.log(`[MasterCanvas] 🧹 ERASER: ${removalPoints.length} points`);
 
     const translatedDescriptions = removalPoints.map((point, idx) => {
-      // Translate normalized coords (0-1) to canvas position
       const canvasX = point.x * scaledWidth + offsetX;
       const canvasY = point.y * scaledHeight + offsetY;
-      const normalizedCanvasX = canvasX / targetWidth;
-      const normalizedCanvasY = canvasY / targetHeight;
-
-      console.log(`[MasterCanvas] 🎯 Point ${idx + 1}: (${(normalizedCanvasX * 100).toFixed(0)}%, ${(normalizedCanvasY * 100).toFixed(0)}%)`);
-
-      return `Zone ${idx + 1}: at ${(normalizedCanvasX * 100).toFixed(0)}% from left, ${(normalizedCanvasY * 100).toFixed(0)}% from top`;
+      const normalizedX = canvasX / targetWidth;
+      const normalizedY = canvasY / targetHeight;
+      return `Zone ${idx + 1}: ${(normalizedX * 100).toFixed(0)}% from left, ${(normalizedY * 100).toFixed(0)}% from top`;
     }).join('. ');
 
     eraserPromptSection = `
 
-OBJECT REMOVAL:
-Remove the unwanted elements at these locations: ${translatedDescriptions}.
-Fill with matching background. Make removal INVISIBLE - no seams, no artifacts.`;
+REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
   }
 
   // Encode canvas
   const preparedCanvasBytes = await masterCanvas.encode();
   const preparedCanvasBase64 = bytesToBase64DataUrl(preparedCanvasBytes, 'image/png');
-  console.log(`[MasterCanvas] 📦 Canvas size: ${preparedCanvasBase64.length} chars`);
+  console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: DYNAMIC PROMPT v12.6 (CORRECTED HUMAN LOGIC)
+  // STEP 5: PROMPT v12.7 (FIX SYMMETRY ARTIFACTS)
   // ═══════════════════════════════════════════════════════════════════════════
-  // CORRECTION: Pour les humains en MEDIUM_SHOT/CLOSEUP/EXTREME_CLOSEUP,
-  // on NE génère PAS les jambes. On étend juste le décor latéralement.
+  // Le prompt demande à l'IA de "casser" l'effet miroir en le rendant naturel.
+  // Strength faible (0.60) = juste assez pour lisser sans changer le sujet.
   // ═══════════════════════════════════════════════════════════════════════════
-  const catLower = (category || '').toLowerCase();
-  const framingUpper = (detectedFraming || 'MEDIUM_SHOT').toUpperCase();
+  const MASTER_CANVAS_PROMPT = `Outpainting. Fix symmetry artifacts in the extended areas. Seamlessly blend the mirrored background into natural scenery. Keep the central subject UNTOUCHED and pixel-perfect.
 
-  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
-    .some(h => catLower.includes(h));
-  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
-  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish') || catLower.includes('beverage');
-  const isProductCategory = catLower.includes('product') || catLower.includes('sneaker') || catLower.includes('object') || catLower.includes('tech');
-
-  let completionInstruction = '';
-
-  if (isHumanCategory) {
-    // v12.6 FIX: MEDIUM_SHOT/CLOSEUP = extend background ONLY, NO legs
-    if (framingUpper === 'MEDIUM_SHOT' || framingUpper === 'CLOSEUP' || framingUpper === 'EXTREME_CLOSEUP') {
-      completionInstruction = `Seamlessly extend the background to the left and right. Maintain the original depth of field. DO NOT change the subject's scale. DO NOT generate full body or legs. Keep the composition as a ${framingUpper.toLowerCase().replace('_', ' ')}.`;
-      console.log(`[MasterCanvas] 👤 HUMAN ${framingUpper}: Extend background ONLY (no legs)`);
-    } else {
-      // FULL_BODY or LONG_SHOT - extend environment
-      completionInstruction = `Extend the environment around the full-body subject seamlessly.`;
-      console.log(`[MasterCanvas] 👤 HUMAN ${framingUpper}: Extend environment`);
-    }
-
-  } else if (isAnimalCategory) {
-    completionInstruction = `Complete the animal's anatomy naturally if cropped (paws, tail, ears). Ground on surface.`;
-    console.log(`[MasterCanvas] 🐾 ANIMAL: Complete anatomy`);
-
-  } else if (isFoodCategory) {
-    completionInstruction = `Complete the dish/plate geometry if cropped. Extend table setting seamlessly.`;
-    console.log(`[MasterCanvas] 🍽️ FOOD: Complete dish geometry`);
-
-  } else if (isProductCategory) {
-    completionInstruction = `Complete the object's shape if cropped. Maintain symmetry. Extend background.`;
-    console.log(`[MasterCanvas] 📦 PRODUCT: Complete object shape`);
-
-  } else {
-    completionInstruction = `Seamlessly extend the scenery. Maintain atmospheric continuity.`;
-    console.log(`[MasterCanvas] 🌍 DEFAULT: Extend scenery`);
-  }
-
-  // Build final prompt
-  const MASTER_CANVAS_PROMPT = `Outpainting task.
-
-${completionInstruction}
-
-RULES:
-- Dissolve all edges where original meets generated content.
-- Match perspective, lighting, color temperature.
-- Subject must remain EXACTLY as photographed.
-- Only EXTEND - never replace or shrink.${eraserPromptSection}`;
+CRITICAL RULES:
+- The central subject must remain EXACTLY as photographed.
+- Only modify the extended/mirrored areas on the edges.
+- Break the mirror symmetry with natural variations.
+- Match perspective, lighting, and color temperature.
+- Dissolve all visible seams.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 6: CALL NANO
+  // STEP 6: CALL NANO (Strength 0.60 - just enough to fix mirror artifacts)
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_STRENGTH = 0.65;
+  const MASTER_CANVAS_STRENGTH = 0.60;  // v12.7: Low strength to preserve subject
 
   console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with prepared canvas`);
   console.log(`[MasterCanvas]    Strength: ${MASTER_CANVAS_STRENGTH}`);
