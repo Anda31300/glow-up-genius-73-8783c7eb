@@ -1353,7 +1353,8 @@ You have COMPLETE CREATIVE FREEDOM to generate new background content:
 • Generate coherent new space that feels native to the scene
 • Match lighting direction, color temperature, ambient mood
 
-CAMERA DIRECTIVE: ZOOM OUT (0.35x pull back). Subject appears SMALLER.
+CANVAS EXPANSION (NOT ZOOM): The subject stays EXACTLY THE SAME SIZE.
+The canvas grows AROUND the subject. Fill new areas with generated content.
 Result must look like photo was ORIGINALLY shot at ${targetAspectRatio}.
 
 ═══════════════════════════════════════════════════════════════════════════
@@ -1373,7 +1374,7 @@ The following artifacts will cause FAILURE:
 ═══════════════════════════════════════════════════════════════════════════
 ✅ Impossible to detect where original frame ended
 ✅ Extended areas contain REAL generated content (not blur)
-✅ Subject is smaller in frame (zoom out effect)
+✅ Subject SAME SIZE as original (canvas grew around it)
 ✅ If full body: SHOES VISIBLE at bottom
 ✅ Seamless blend at all boundaries
 ✅ Photo looks NATIVE to ${targetAspectRatio} format
