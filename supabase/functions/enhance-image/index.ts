@@ -208,6 +208,13 @@ serve(async (req) => {
     // }
     console.log('[Rate Limit] 🔓 BYPASSED (debug mode)');
 
+    // 🚨 DEBUG TRACE v12.7.2 - OUTSIDE STREAM
+    console.log(`🚨🚨🚨 DEBUG TRACE v12.7.2 🚨🚨🚨`);
+    console.log(`🚨 targetAspectRatio (from body): "${targetAspectRatio}"`);
+    console.log(`🚨 detectedOriginalRatio: "${detectedOriginalRatio}"`);
+    console.log(`🚨 renderMode: "${renderMode}"`);
+    console.log(`🚨 Will need ratio change: ${targetAspectRatio !== 'original' && targetAspectRatio !== detectedOriginalRatio}`);
+
     // ========================================
     // 🎨 WATERMARK: Detect Premium Status
     // ========================================
@@ -265,6 +272,9 @@ serve(async (req) => {
         };
 
         try {
+          // 🚨 DEBUG TRACE v12.7.2 - INSIDE STREAM
+          console.log(`🚨🚨🚨 STREAM STARTED - INSIDE TRY BLOCK 🚨🚨🚨`);
+
           // ========================================
           // A. PREPARATION DONNEES
           // ========================================
