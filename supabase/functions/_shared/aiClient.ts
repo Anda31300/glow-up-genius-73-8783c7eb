@@ -2521,16 +2521,15 @@ export async function prepareMasterCanvas(
   targetWidth: number,
   targetHeight: number,
   removalPoints: Array<{ x: number; y: number; radius?: number }> = [],
-  renderMode: 'faithful' | 'creative' = 'faithful',  // v12.4.1: LOI 3 FIX - Creative mode = NO overlay
-  detectedFraming: string = 'MEDIUM_SHOT',  // v12.5: SMART MASTER CANVAS - Intelligence anatomique
-  category: string = 'Selfie/Portrait'  // v12.5: ALL CATEGORIES - Instructions dynamiques par catégorie
+  renderMode: 'faithful' | 'creative' = 'faithful',
+  detectedFraming: string = 'MEDIUM_SHOT',
+  category: string = 'Selfie/Portrait'
 ): Promise<MasterCanvasResult | null> {
-  console.log(`[MasterCanvas] 🎨 v12.5 SMART MASTER CANVAS - Blurred Fill + Smart Contain + ALL CATEGORIES`);
+  console.log(`[MasterCanvas] 🎨 v12.6 CLEAN MASTER CANVAS - Average Color + FIT HEIGHT + NO HACKS`);
   console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
   console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
   console.log(`[MasterCanvas] 🔍 Detected framing: ${detectedFraming}`);
   console.log(`[MasterCanvas] 📦 Category: ${category}`);
-  console.log(`[MasterCanvas] 💰 ECONOMY: 1 Nano unit (geometry + eraser)`);
   console.log(`[MasterCanvas] 🧹 Eraser points: ${removalPoints.length}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -2546,67 +2545,42 @@ export async function prepareMasterCanvas(
   console.log(`[MasterCanvas] 📏 Source dimensions: ${sourceWidth}x${sourceHeight}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 2: SMART CONTAIN GEOMETRY v12.5
+  // STEP 2: FIT HEIGHT GEOMETRY v12.6
   // ═══════════════════════════════════════════════════════════════════════════
-  // OBJECTIF: L'image source est agrandie au MAXIMUM pour toucher les bords
-  // (Haut/Bas OU Gauche/Droite) SANS être coupée.
-  // EFFET: Taille maximale du sujet garantie. ANTI-NAIN.
+  // OBJECTIF: Le sujet garde sa taille relative (plan moyen = plan moyen).
+  // L'image remplit 100% de la HAUTEUR. Les côtés sont étendus.
+  // Position: Centre X, Top Y (aligné en haut).
   // ═══════════════════════════════════════════════════════════════════════════
+  const fitHeightScale = targetHeight / sourceHeight;
+  const scaledWidth = Math.round(sourceWidth * fitHeightScale);
+  const scaledHeight = targetHeight;  // Exactement la hauteur cible
 
-  // SMART CONTAIN: Scale to fit entirely within target, maximizing size
-  const scaleX = targetWidth / sourceWidth;
-  const scaleY = targetHeight / sourceHeight;
-  const smartContainScale = Math.min(scaleX, scaleY);  // CONTAIN (no crop)
-
-  const scaledWidth = Math.round(sourceWidth * smartContainScale);
-  const scaledHeight = Math.round(sourceHeight * smartContainScale);
-
-  // CENTER positioning (not top-aligned)
+  // Position: Centré horizontalement, collé en HAUT
   const offsetX = Math.round((targetWidth - scaledWidth) / 2);
-  const offsetY = Math.round((targetHeight - scaledHeight) / 2);
+  const offsetY = 0;  // TOP ALIGNED
 
-  console.log(`[MasterCanvas] 📐 SMART CONTAIN v12.5:`);
-  console.log(`[MasterCanvas]    Scale: ${smartContainScale.toFixed(3)} (CONTAIN - no crop)`);
+  console.log(`[MasterCanvas] 📐 FIT HEIGHT v12.6:`);
+  console.log(`[MasterCanvas]    Scale: ${fitHeightScale.toFixed(3)} (FIT HEIGHT)`);
   console.log(`[MasterCanvas]    Scaled size: ${scaledWidth}x${scaledHeight}`);
-  console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - CENTERED`);
+  console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - CENTER X, TOP Y`);
+  console.log(`[MasterCanvas]    Side padding: ${Math.abs(offsetX)}px each side`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 3: PRE-MASKING - Créer le canvas avec l'image positionnée
-  // Si eraser présent: dessiner des zones grises pour "détruire" les pixels
-  // ═══════════════════════════════════════════════════════════════════════════
-  //
-  // ═══════════════════════════════════════════════════════════════════════════
-  // v12.4.1 LOI 3 (INTENSITY) FIX - OVERLAY CONDITIONNEL PAR MODE
-  // ═══════════════════════════════════════════════════════════════════════════
-  // FAITHFUL MODE: Overlay appliqué (recoller l'original) pour préserver l'identité
-  // CREATIVE MODE: PAS d'overlay - l'IA a la liberté de transformer (allowGeometryCorrection)
-  //
-  // La Bible dit que le Mode Créatif a des permissions étendues:
-  // - allowBackgroundReplace: true
-  // - allowGeometryCorrection: true
-  //
-  // Si on appliquait l'overlay en mode Créatif, on violerait la Loi 3 car on
-  // interdirait la transformation que le mode est censé permettre.
+  // OVERLAY LOGIC
   // ═══════════════════════════════════════════════════════════════════════════
   const hasEraserPoints = removalPoints && removalPoints.length > 0;
   const isFaithfulMode = renderMode === 'faithful';
-
-  // LOI 3: Overlay SEULEMENT si Faithful ET pas d'eraser
-  // Creative = jamais d'overlay (liberté de transformation)
   const shouldApplyOverlay = isFaithfulMode && !hasEraserPoints;
 
-  console.log(`[MasterCanvas] 🛡️ OVERLAY LOGIC v12.4.1:`);
+  console.log(`[MasterCanvas] 🛡️ OVERLAY LOGIC:`);
   console.log(`[MasterCanvas]    Mode: ${renderMode.toUpperCase()}`);
-  console.log(`[MasterCanvas]    Eraser points: ${hasEraserPoints ? 'YES' : 'NO'}`);
-  console.log(`[MasterCanvas]    Will apply overlay: ${shouldApplyOverlay ? 'YES (Faithful + no eraser)' : 'NO'}`);
-  if (!isFaithfulMode) {
-    console.log(`[MasterCanvas]    📐 LOI 3 RESPECTED: Creative mode = NO overlay (transformation freedom)`);
-  }
+  console.log(`[MasterCanvas]    Eraser: ${hasEraserPoints ? 'YES' : 'NO'}`);
+  console.log(`[MasterCanvas]    Will overlay: ${shouldApplyOverlay ? 'YES' : 'NO'}`);
 
-  // Import imagescript for canvas operations
+  // Import imagescript
   const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
 
-  // Decode the source image
+  // Decode source image
   const sourceBytes = base64ToBytes(originalImageBase64);
   const sourceImage = await decode(sourceBytes) as InstanceType<typeof Image>;
 
@@ -2616,194 +2590,141 @@ export async function prepareMasterCanvas(
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 3a: BLURRED FILL BACKGROUND v12.5 (ANTI-NOIR)
+  // STEP 3: AVERAGE COLOR BACKGROUND v12.6 (CLEAN - NO BLUR HACK)
   // ═══════════════════════════════════════════════════════════════════════════
-  // MÉTHODE: Downscale → Upscale = Pseudo-blur rapide
-  // L'image source est réduite à 32x32 puis agrandie à la taille cible.
-  // Cela crée une "moyenne locale des couleurs" = fond flou naturel.
-  // L'IA utilisera cette base colorimétrique pour inventer les détails.
+  // MÉTHODE: Calculer la couleur moyenne de l'image source.
+  // L'IA voit un fond neutre et homogène, pas de "cadre" noir ni de pixels bizarres.
+  // Elle va simplement peindre par-dessus avec le décor approprié.
   // ═══════════════════════════════════════════════════════════════════════════
-  const BLUR_DOWNSCALE_SIZE = 32;  // Taille intermédiaire pour le flou
 
-  // Downscale: Source → 32x32 (averaging colors)
-  const blurredTiny = sourceImage.clone().resize(BLUR_DOWNSCALE_SIZE, BLUR_DOWNSCALE_SIZE);
+  // Calculate average color from source image
+  let totalR = 0, totalG = 0, totalB = 0, pixelCount = 0;
+  for (let y = 1; y <= sourceImage.height; y++) {
+    for (let x = 1; x <= sourceImage.width; x++) {
+      const pixel = sourceImage.getPixelAt(x, y);
+      totalR += (pixel >> 24) & 0xFF;
+      totalG += (pixel >> 16) & 0xFF;
+      totalB += (pixel >> 8) & 0xFF;
+      pixelCount++;
+    }
+  }
+  const avgR = Math.round(totalR / pixelCount);
+  const avgG = Math.round(totalG / pixelCount);
+  const avgB = Math.round(totalB / pixelCount);
+  const avgColor = ((avgR << 24) | (avgG << 16) | (avgB << 8) | 0xFF) >>> 0;
 
-  // Upscale: 32x32 → Target size (creates smooth gradient effect)
-  const blurredBackground = blurredTiny.resize(targetWidth, targetHeight);
+  console.log(`[MasterCanvas] 🎨 AVERAGE COLOR v12.6:`);
+  console.log(`[MasterCanvas]    RGB: (${avgR}, ${avgG}, ${avgB})`);
+  console.log(`[MasterCanvas]    Result: Neutral background for AI to paint over`);
 
-  console.log(`[MasterCanvas] 🌫️ BLURRED FILL v12.5:`);
-  console.log(`[MasterCanvas]    Downscale: ${sourceWidth}x${sourceHeight} → ${BLUR_DOWNSCALE_SIZE}x${BLUR_DOWNSCALE_SIZE}`);
-  console.log(`[MasterCanvas]    Upscale: ${BLUR_DOWNSCALE_SIZE}x${BLUR_DOWNSCALE_SIZE} → ${targetWidth}x${targetHeight}`);
-  console.log(`[MasterCanvas]    Result: Smooth color gradient background (no black borders)`);
+  // Create canvas with average color background
+  const masterCanvas = new Image(targetWidth, targetHeight);
+  masterCanvas.fill(avgColor);
 
-  // Create master canvas from blurred background
-  const masterCanvas = blurredBackground;
-
-  // Resize source to Smart Contain dimensions
+  // Resize source to FIT HEIGHT dimensions
   const resizedSource = sourceImage.resize(scaledWidth, scaledHeight);
 
-  // Composite source onto blurred canvas (CENTERED)
+  // Composite source onto canvas (CENTER X, TOP Y)
   masterCanvas.composite(resizedSource, offsetX, offsetY);
-  console.log(`[MasterCanvas] ✅ Sharp source composited at (${offsetX}, ${offsetY}) on blurred background`);
+  console.log(`[MasterCanvas] ✅ Source composited at (${offsetX}, ${offsetY})`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 4: PRE-MASKING ERASER - Destruction des pixels par dessin
-  // Au lieu d'espérer que l'IA efface, on détruit les pixels AVANT l'envoi
+  // STEP 4: ERASER COORDINATES (NO DRAWING - PROMPT ONLY) v12.6
   // ═══════════════════════════════════════════════════════════════════════════
-  interface TranslatedPoint {
-    pixelX: number;
-    pixelY: number;
-    pixelRadius: number;
-    normalizedX: number;
-    normalizedY: number;
-  }
-
-  let translatedPoints: TranslatedPoint[] = [];
+  // On ne dessine plus de ronds gris. On recalcule juste les coordonnées
+  // et on les passe au prompt pour que l'IA efface.
+  // ═══════════════════════════════════════════════════════════════════════════
   let eraserPromptSection = '';
 
   if (hasEraserPoints) {
-    console.log(`[MasterCanvas] 🧹 PRE-MASKING: Destroying ${removalPoints.length} eraser zones`);
+    console.log(`[MasterCanvas] 🧹 ERASER: Translating ${removalPoints.length} points (NO DRAWING)`);
 
-    translatedPoints = removalPoints.map((point, idx) => {
-      // Traduire les coordonnées normalisées (0-1) vers le canvas
-      // point.x/y sont relatifs à l'image source originale
-      const pixelX = Math.round(point.x * scaledWidth + offsetX);
-      const pixelY = Math.round(point.y * scaledHeight + offsetY);
-      const pixelRadius = Math.round((point.radius || 0.08) * Math.min(scaledWidth, scaledHeight));
+    const translatedDescriptions = removalPoints.map((point, idx) => {
+      // Translate normalized coords (0-1) to canvas position
+      const canvasX = point.x * scaledWidth + offsetX;
+      const canvasY = point.y * scaledHeight + offsetY;
+      const normalizedCanvasX = canvasX / targetWidth;
+      const normalizedCanvasY = canvasY / targetHeight;
 
-      console.log(`[MasterCanvas] 🎯 Point ${idx + 1}: src(${(point.x * 100).toFixed(0)}%, ${(point.y * 100).toFixed(0)}%) → canvas(${pixelX}, ${pixelY}) radius=${pixelRadius}px`);
+      console.log(`[MasterCanvas] 🎯 Point ${idx + 1}: (${(normalizedCanvasX * 100).toFixed(0)}%, ${(normalizedCanvasY * 100).toFixed(0)}%)`);
 
-      // PRE-MASKING: Dessiner un cercle gris pour "détruire" les pixels
-      // Cela donne à l'IA une zone vide à remplir au lieu de pixels à ignorer
-      const MASK_COLOR = 0x808080FF;  // Gris moyen opaque
-
-      for (let dy = -pixelRadius; dy <= pixelRadius; dy++) {
-        for (let dx = -pixelRadius; dx <= pixelRadius; dx++) {
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist <= pixelRadius) {
-            const px = pixelX + dx;
-            const py = pixelY + dy;
-            if (px >= 0 && px < targetWidth && py >= 0 && py < targetHeight) {
-              masterCanvas.setPixelAt(px + 1, py + 1, MASK_COLOR);  // imagescript uses 1-indexed
-            }
-          }
-        }
-      }
-
-      return {
-        pixelX,
-        pixelY,
-        pixelRadius,
-        normalizedX: pixelX / targetWidth,
-        normalizedY: pixelY / targetHeight
-      };
-    });
-
-    console.log(`[MasterCanvas] ✅ PRE-MASKING COMPLETE: ${translatedPoints.length} gray zones drawn`);
-
-    // Build eraser prompt section
-    const eraserDescriptions = translatedPoints.map((p, i) =>
-      `Zone ${i + 1}: gray masked area at ${(p.normalizedX * 100).toFixed(0)}% from left, ${(p.normalizedY * 100).toFixed(0)}% from top`
-    ).join('. ');
+      return `Zone ${idx + 1}: at ${(normalizedCanvasX * 100).toFixed(0)}% from left, ${(normalizedCanvasY * 100).toFixed(0)}% from top`;
+    }).join('. ');
 
     eraserPromptSection = `
 
-MASKED ZONES (GENERATIVE FILL):
-The gray circular areas are PRE-MASKED zones that need to be filled.
-${eraserDescriptions}.
-Fill these gray zones seamlessly with matching background context. The result must be INVISIBLE - no seams, no artifacts, complete integration with surroundings.`;
+OBJECT REMOVAL:
+Remove the unwanted elements at these locations: ${translatedDescriptions}.
+Fill with matching background. Make removal INVISIBLE - no seams, no artifacts.`;
   }
 
-  // Encode the pre-processed canvas to base64
+  // Encode canvas
   const preparedCanvasBytes = await masterCanvas.encode();
   const preparedCanvasBase64 = bytesToBase64DataUrl(preparedCanvasBytes, 'image/png');
-  console.log(`[MasterCanvas] 📦 Prepared canvas size: ${preparedCanvasBase64.length} chars`);
+  console.log(`[MasterCanvas] 📦 Canvas size: ${preparedCanvasBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: BUILD DYNAMIC PROMPT v12.5 (ALL CATEGORIES)
+  // STEP 5: DYNAMIC PROMPT v12.6 (CORRECTED HUMAN LOGIC)
   // ═══════════════════════════════════════════════════════════════════════════
-  // INTELLIGENCE CONTEXTUELLE: Le prompt change selon:
-  // - category: Humain, Animal, Food, Product, Architecture, etc.
-  // - detectedFraming: FULL_BODY, MEDIUM_SHOT, CLOSEUP, etc.
+  // CORRECTION: Pour les humains en MEDIUM_SHOT/CLOSEUP/EXTREME_CLOSEUP,
+  // on NE génère PAS les jambes. On étend juste le décor latéralement.
   // ═══════════════════════════════════════════════════════════════════════════
-
   const catLower = (category || '').toLowerCase();
-  const framingLower = (detectedFraming || 'MEDIUM_SHOT').toUpperCase();
+  const framingUpper = (detectedFraming || 'MEDIUM_SHOT').toUpperCase();
 
-  // DÉTECTION DE TYPE DE SUJET
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
   const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish') || catLower.includes('beverage');
   const isProductCategory = catLower.includes('product') || catLower.includes('sneaker') || catLower.includes('object') || catLower.includes('tech');
-  const isArchitectureCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
 
-  // DÉTECTION SI FULL_BODY (pas besoin de générer les membres)
-  const isFullBodyFraming = framingLower === 'FULL_BODY' || framingLower === 'LONG_SHOT';
-
-  // ═══════════════════════════════════════════════════════════════════════════
-  // GÉNÉRATEUR D'INSTRUCTION CONTEXTUELLE
-  // ═══════════════════════════════════════════════════════════════════════════
   let completionInstruction = '';
 
   if (isHumanCategory) {
-    // CAS A: HUMAINS (Portrait, Couple, Fashion)
-    if (!isFullBodyFraming) {
-      completionInstruction = `CRITICAL: Generate anatomically correct legs and feet to complete the subject. Ground feet on floor with contact shadows.`;
+    // v12.6 FIX: MEDIUM_SHOT/CLOSEUP = extend background ONLY, NO legs
+    if (framingUpper === 'MEDIUM_SHOT' || framingUpper === 'CLOSEUP' || framingUpper === 'EXTREME_CLOSEUP') {
+      completionInstruction = `Seamlessly extend the background to the left and right. Maintain the original depth of field. DO NOT change the subject's scale. DO NOT generate full body or legs. Keep the composition as a ${framingUpper.toLowerCase().replace('_', ' ')}.`;
+      console.log(`[MasterCanvas] 👤 HUMAN ${framingUpper}: Extend background ONLY (no legs)`);
     } else {
-      completionInstruction = `Ensure full body visibility. Extend environment seamlessly.`;
+      // FULL_BODY or LONG_SHOT - extend environment
+      completionInstruction = `Extend the environment around the full-body subject seamlessly.`;
+      console.log(`[MasterCanvas] 👤 HUMAN ${framingUpper}: Extend environment`);
     }
-    console.log(`[MasterCanvas] 👤 HUMAN category detected | Framing: ${framingLower} | Generate legs: ${!isFullBodyFraming}`);
 
   } else if (isAnimalCategory) {
-    // CAS B: ANIMAUX (Pet, Animal)
-    completionInstruction = `CRITICAL: Complete the animal's anatomy naturally. If cropped, generate missing paws, tail, or ears consistent with the breed. Ground paws on surface with natural contact.`;
-    console.log(`[MasterCanvas] 🐾 ANIMAL category detected | Complete anatomy: paws, tail, ears`);
+    completionInstruction = `Complete the animal's anatomy naturally if cropped (paws, tail, ears). Ground on surface.`;
+    console.log(`[MasterCanvas] 🐾 ANIMAL: Complete anatomy`);
 
   } else if (isFoodCategory) {
-    // CAS C: FOOD (Food, Beverage)
-    completionInstruction = `CRITICAL: Complete the dish/plate/glass geometry naturally if cropped. Extend the table setting and surface texture seamlessly.`;
-    console.log(`[MasterCanvas] 🍽️ FOOD category detected | Complete dish geometry + table setting`);
+    completionInstruction = `Complete the dish/plate geometry if cropped. Extend table setting seamlessly.`;
+    console.log(`[MasterCanvas] 🍽️ FOOD: Complete dish geometry`);
 
   } else if (isProductCategory) {
-    // CAS D: PRODUIT (Product, Sneaker)
-    completionInstruction = `CRITICAL: Complete the object's shape and geometry if cropped. Maintain symmetry and design consistency. Extend the studio background or context.`;
-    console.log(`[MasterCanvas] 📦 PRODUCT category detected | Complete object geometry + studio background`);
-
-  } else if (isArchitectureCategory) {
-    // CAS E: ARCHITECTURE
-    completionInstruction = `Seamlessly extend the architectural lines and perspective. Maintain structural coherence and atmospheric continuity.`;
-    console.log(`[MasterCanvas] 🏛️ ARCHITECTURE category detected | Extend perspective lines`);
+    completionInstruction = `Complete the object's shape if cropped. Maintain symmetry. Extend background.`;
+    console.log(`[MasterCanvas] 📦 PRODUCT: Complete object shape`);
 
   } else {
-    // CAS DÉFAUT: Nature, Autre
-    completionInstruction = `Seamlessly extend the scenery and perspective lines. Maintain atmospheric continuity.`;
-    console.log(`[MasterCanvas] 🌍 DEFAULT category | Extend scenery`);
+    completionInstruction = `Seamlessly extend the scenery. Maintain atmospheric continuity.`;
+    console.log(`[MasterCanvas] 🌍 DEFAULT: Extend scenery`);
   }
 
-  // CONSTRUCTION DU PROMPT FINAL
-  const MASTER_CANVAS_PROMPT = `Outpainting. Seamlessly blend the sharp central image into the blurred background side areas.
+  // Build final prompt
+  const MASTER_CANVAS_PROMPT = `Outpainting task.
 
 ${completionInstruction}
 
-SEAMLESS BLENDING RULES:
-- Completely DISSOLVE all hard edges where original pixels meet generated content.
-- NO visible seams, frames, or boundaries. Transition must be photorealistic.
-- Match perspective, lighting direction, and color temperature of the original scene.
+RULES:
+- Dissolve all edges where original meets generated content.
+- Match perspective, lighting, color temperature.
+- Subject must remain EXACTLY as photographed.
+- Only EXTEND - never replace or shrink.${eraserPromptSection}`;
 
-IDENTITY PRESERVATION (CRITICAL):
-- The existing subject must remain EXACTLY as photographed.
-- DO NOT distort, resize, or move the existing subject.
-- Only EXTEND - never REPLACE or SHRINK.${eraserPromptSection}
-
-SUCCESS: Natural extension with seamless blending, preserved identity, no compression artifacts.`;
-
-  console.log(`[MasterCanvas] 📝 Dynamic prompt generated (${MASTER_CANVAS_PROMPT.length} chars)`);
+  console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 6: CALL NANO BANANA with prepared canvas
+  // STEP 6: CALL NANO
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_STRENGTH = 0.65;  // v12.5: Optimal pour déflouter + générer sans détruire
+  const MASTER_CANVAS_STRENGTH = 0.65;
 
   console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with prepared canvas`);
   console.log(`[MasterCanvas]    Strength: ${MASTER_CANVAS_STRENGTH}`);
