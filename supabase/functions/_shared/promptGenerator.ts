@@ -1220,35 +1220,94 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
   const isProToolsActive = needsAspectRatioChange || hasRemovalPoints;
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 0b. SCENE_GEOMETRY_LOCK - v10.5 CENTER-SAFE INTELLIGENT
+  // 0b. OUTPAINTING_SURGICAL_BLOCK - v10.12 MONOLITHIC (Plan A)
   // ═══════════════════════════════════════════════════════════════════════════
-  // v10.5 EVOLUTION: SUBJECT_ISOLATION_LOCK for Outpainting security
-  // CAS 1: Standard mode → BG_PIXELS=FROZEN (no changes at all)
-  // CAS 2: Outpainting → SUBJECT_ISOLATION_LOCK (protect subject, extend borders ONLY)
-  // CAS 3: Magic Eraser only → Surgical removal with subject protection
-  // CRITICAL: BIOMETRIC, CLOTHING, POSE locks are ALWAYS active as safety belt
+  // v10.12 EVOLUTION: Single Source of Truth for Outpainting
+  // This block OVERRIDES all other scene/background locks when active
+  //
+  // CAS 1: OUTPAINTING → Full surgical block with anatomical extension
+  // CAS 2: Magic Eraser only → Surgical removal with subject protection
+  // CAS 3: Standard mode → Full scene preservation (default)
+  //
+  // CRITICAL: When outpainting, this block REPLACES SCENE_LOCK entirely
   // ═══════════════════════════════════════════════════════════════════════════
   let SCENE_GEOMETRY_LOCK = '';
 
   if (needsAspectRatioChange) {
-    // v10.11: SEMANTIC COMPRESSION - Outpainting telegraphic
+    // ═══════════════════════════════════════════════════════════════════════
+    // 🎥 OUTPAINTING_SURGICAL_BLOCK v10.12 - MONOLITHIC SINGLE SOURCE OF TRUTH
+    // ═══════════════════════════════════════════════════════════════════════
+    // This block SUPERSEDES all other background/scene instructions
+    // It contains: Subject Protection + Creative Extension + Anti-Artifacts
+    // ═══════════════════════════════════════════════════════════════════════
     SCENE_GEOMETRY_LOCK = `
-OUTPAINTING: Expand to ${targetAspectRatio}.
-Generate new background. Seamless merge. Invisible boundary.
-Continue lines, horizon, floor, sky into new space.
-Match lighting and colors from original.
+═══════════════════════════════════════════════════════════════════════════
+🎥 OUTPAINTING MODE ACTIVE - SURGICAL EXPANSION PROTOCOL v10.12
+═══════════════════════════════════════════════════════════════════════════
+TARGET: Expand canvas from ${originalAspectRatio || 'original'} to ${targetAspectRatio}.
+THIS INSTRUCTION OVERRIDES ALL OTHER BACKGROUND/SCENE PRESERVATION RULES.
 
-No frame effect. No borders. No picture-in-picture.
-No blurred edges. No stretched pixels.
+═══════════════════════════════════════════════════════════════════════════
+🔒 SUBJECT PROTECTION ZONE (ABSOLUTE LOCK)
+═══════════════════════════════════════════════════════════════════════════
+The following elements are FROZEN and UNTOUCHABLE:
+• FACE: Bone structure, eye spacing, nose shape, jaw line - PIXEL PERFECT
+• BODY: Torso, arms, hands visible in original frame - NO MODIFICATION
+• CLOTHING: All garments visible in original - EXACT colors and style
+• POSE: Body position and gesture - COMPLETELY STATIC
 
-Subject untouched. Face, body, clothing locked.
-Background expands naturally around subject.
-Result looks originally shot at ${targetAspectRatio}.`.trim();
-    console.log(`[FaithfulEngine] 🔓 SCENE_EXPANSION_PROTOCOL v10.9: OUTPAINTING mode - Environment EXPANDS, Subject PROTECTED`);
+═══════════════════════════════════════════════════════════════════════════
+🦶 ANATOMICAL EXTENSION AUTHORIZED (CREATIVE GENERATION)
+═══════════════════════════════════════════════════════════════════════════
+If the original frame CUTS body parts, you MUST complete them naturally:
+• FEET CUT: Generate realistic feet/shoes matching the person's style
+• LEGS CUT: Continue legs naturally to feet, maintain proportions
+• ARMS CUT: Extend arms naturally if extending sideways
+• HEAD CUT: Generate hair continuation and headroom
+
+RULE: Extended anatomy must be anatomically correct and style-consistent.
+Extended limbs inherit clothing style from visible portions.
+
+═══════════════════════════════════════════════════════════════════════════
+🌍 ENVIRONMENT EXPANSION (FULL CREATIVE LICENSE)
+═══════════════════════════════════════════════════════════════════════════
+You have COMPLETE CREATIVE FREEDOM to generate new background content:
+• Continue architectural elements: walls, floors, ceilings, doorframes
+• Extend natural elements: sky, ground, vegetation, horizon
+• Match perspective lines and vanishing points from original
+• Generate coherent new space that feels native to the scene
+• Match lighting direction, color temperature, ambient mood
+
+CAMERA DIRECTIVE: ZOOM OUT (0.35x pull back). Subject appears SMALLER.
+Result must look like photo was ORIGINALLY shot at ${targetAspectRatio}.
+
+═══════════════════════════════════════════════════════════════════════════
+⛔ FORBIDDEN ARTIFACTS (CRITICAL QUALITY CONTROL)
+═══════════════════════════════════════════════════════════════════════════
+The following artifacts will cause FAILURE:
+• ❌ BLURRED EDGES: No soft/fuzzy borders around original content
+• ❌ MIRROR EFFECT: No reflected/duplicated edges (copy-paste look)
+• ❌ STRETCHED PIXELS: No smearing or elongation artifacts
+• ❌ FRAME-IN-FRAME: No visible boundary where original ended
+• ❌ VIGNETTE: No fade-to-black or darkened edges
+• ❌ COLOR SHIFT: No tone difference between original and extended areas
+• ❌ FLOATING SUBJECT: No subject without ground/floor connection
+
+═══════════════════════════════════════════════════════════════════════════
+🎯 SUCCESS CRITERIA
+═══════════════════════════════════════════════════════════════════════════
+✅ Impossible to detect where original frame ended
+✅ Extended areas contain REAL generated content (not blur)
+✅ Subject is smaller in frame (zoom out effect)
+✅ If full body: SHOES VISIBLE at bottom
+✅ Seamless blend at all boundaries
+✅ Photo looks NATIVE to ${targetAspectRatio} format
+═══════════════════════════════════════════════════════════════════════════`.trim();
+
+    console.log(`[FaithfulEngine] 🎥 OUTPAINTING_SURGICAL_BLOCK v10.12: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
 
   } else if (hasRemovalPoints) {
-    // CAS 3: MAGIC ERASER ONLY - Surgical removal with protection
-    // v10.10: Natural language output
+    // CAS 2: MAGIC ERASER ONLY - Surgical removal with protection
     SCENE_GEOMETRY_LOCK = `
 OBJECT REMOVAL MODE:
 Remove only the marked unwanted elements. Fill with matching background.
@@ -1257,8 +1316,7 @@ Everything else in the scene remains identical to the original.`.trim();
     console.log(`[FaithfulEngine] MAGIC_ERASER mode - Surgical removal only`);
 
   } else {
-    // CAS 1: STANDARD MODE - Full scene lock (no Pro Tools)
-    // v10.10: Natural language output
+    // CAS 3: STANDARD MODE - Full scene lock (no Pro Tools)
     SCENE_GEOMETRY_LOCK = `
 SCENE PRESERVATION:
 Same background location. Same environment. Same composition.
@@ -1486,8 +1544,9 @@ Do not adjust or "correct" the pose in any way.`.trim();
 
   let SCENE_LOCK = '';
 
-  // Only apply SCENE_LOCK if: Full Image framing AND focus ≠ Background
-  if (isFullImageFraming && !isBackgroundFocus) {
+  // v10.12: Only apply SCENE_LOCK if: Full Image framing AND focus ≠ Background AND NOT outpainting
+  // When outpainting is active, SCENE_GEOMETRY_LOCK takes priority with its surgical expansion rules
+  if (isFullImageFraming && !isBackgroundFocus && !needsAspectRatioChange) {
     // v10.10: Natural language scene lock
     SCENE_LOCK = `
 BACKGROUND PRESERVATION:
@@ -1495,6 +1554,9 @@ Same location, same setting, same environment as the original.
 Do not add or remove objects from the background.
 Enhance quality (sharper, cleaner, better colors) while keeping the scene identical.`.trim();
     console.log(`[FaithfulEngine] SCENE_LOCK: Background preserved`);
+  } else if (needsAspectRatioChange) {
+    // v10.12: Outpainting mode - SCENE_GEOMETRY_LOCK handles this with creative expansion
+    console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: SKIPPED (OUTPAINTING mode - SCENE_GEOMETRY_LOCK active)`);
   } else if (!isFullImageFraming) {
     // NOT Full Image framing (Face, Upper Body, etc.) - background not critical
     console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: SKIPPED (framing="${framingType}" is not Full Image)`);
@@ -1703,48 +1765,16 @@ ${safeRecipeContext}`.trim() : '';
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // 6e. ASPECT RATIO EXTENSION v10.4 - Outpainting Directive with ZOOM OUT
+  // 6e. ASPECT RATIO EXTENSION - v10.12: Merged into SCENE_GEOMETRY_LOCK
   // ═══════════════════════════════════════════════════════════════════════════
-  // v10.1: needsAspectRatioChange already computed at top (0a. PRO TOOLS DETECTION)
-  // v10.4 FIX: Add explicit CAMERA ZOOM OUT to prevent zoom-in instead of extend
-  let ASPECT_RATIO_DIRECTIVE = '';
-
-  if (needsAspectRatioChange) {
-    // v9.9 FIX: AGGRESSIVE ZOOM OUT for full body visibility + GENERATIVE FILL
-    ASPECT_RATIO_DIRECTIVE = `
-🎥 CAMERA_ZOOM_OUT (OUTPAINTING v9.9 - AGGRESSIVE):
-ZOOM: 0.35x PULL BACK (MORE RECUL). TARGET: ${targetAspectRatio}.
-CAMERA DISTANCE: FAR. Create negative space above head AND below feet.
-ACTION: GENERATIVE FILL of new borders. CREATE NEW PIXELS.
-
-🦶 ANATOMICAL ANCHORING FOR OUTPAINTING (v9.9):
-✅ If extending DOWN: Generate floor/ground + feet/shoes visible
-✅ If extending UP: Generate ceiling/sky + headroom
-✅ If extending SIDES: Generate environment continuation
-⛔ DO NOT crop at knees or ankles when extending to full body
-⛔ DO NOT leave subject floating without grounding
-
-🎨 GENERATION REQUIREMENTS:
-✅ REQUIRED: Generate NEW architectural/natural elements to fill empty space.
-✅ REQUIRED: Continue perspective lines, textures, patterns from existing image.
-✅ REQUIRED: Match lighting direction, color temperature, shadow angles.
-✅ REQUIRED: Seamless blend at original frame boundary (feathered transition).
-
-⛔ FORBIDDEN ARTIFACTS (CRITICAL):
-⛔ NO blurred borders or soft edges around image.
-⛔ NO mirrored/reflected edges (copy-paste effect).
-⛔ NO pixel stretching or smearing.
-⛔ NO "frame-within-frame" effect (visible original boundary).
-⛔ NO vignette or fade-to-black at edges.
-⛔ NO color shift or tone change at boundary.
-
-🎯 SUCCESS CRITERIA:
-Result must look like photo was ORIGINALLY taken at ${targetAspectRatio}.
-The extended areas must contain REAL generated content, not blur artifacts.
-DEZOOM the subject - subject appears SMALLER in the new frame.
-If full body requested: SHOES MUST BE VISIBLE at bottom.`.trim();
-    console.log(`[FaithfulEngine] 🎥 OUTPAINTING v10.8: GENERATIVE FILL | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
-  }
+  // v10.12: ASPECT_RATIO_DIRECTIVE removed - all outpainting instructions are now
+  // consolidated in SCENE_GEOMETRY_LOCK (section 0b) which provides:
+  // - Unified surgical expansion protocol
+  // - Subject protection zone (face, body, clothing, pose)
+  // - Anatomical extension authorization (feet, legs)
+  // - Environment expansion with full creative license
+  // - Quality control and forbidden artifacts
+  // This prevents conflicting instructions between "preserve scene" and "generate new pixels"
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 6f. MAGIC ERASER v10.1 - Surgical Removal Directive (FAITHFUL ONLY)
@@ -1840,10 +1870,10 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
     GROUP_PRIORITY,             // 0. GROUP - Multi-face deep focus (f/16) FIRST
     // ─────────────────────────────────────────────────────────────────────────
     // 🔴 ÉTAGE 0: PRO TOOLS OVERRIDES (HIGHEST PRIORITY)
-    // Magic Eraser and Outpainting MUST come first - they override locks
+    // Magic Eraser directive here, Outpainting now in SCENE_GEOMETRY_LOCK (ÉTAGE 4a)
     // ─────────────────────────────────────────────────────────────────────────
     MAGIC_ERASER_DIRECTIVE,   // 0a. PRO TOOLS - Surgical removal (SCENE_LOCK exception)
-    ASPECT_RATIO_DIRECTIVE,   // 0b. PRO TOOLS - Outpainting to target ratio
+    // v10.12: ASPECT_RATIO_DIRECTIVE removed - merged into SCENE_GEOMETRY_LOCK
 
     // ─────────────────────────────────────────────────────────────────────────
     // 📸 ÉTAGE 1: GEMINI INTENT (AI VISION - L'IA voit avant d'agir)
