@@ -45,6 +45,119 @@ export interface IterationLog {
   timestamp: number;
 }
 
+// ========== v10.0 SINGLE SHOT TARGETING ==========
+export interface WeakestScoreTarget {
+  factor: 'theme' | 'technical' | 'aesthetic' | 'preservation';
+  score: number;
+  weight: number;
+  priority: number; // Composite priority = (10 - score) * weight * basePriority
+  rationale: string;
+  shouldReinforceIdentity: boolean; // Trigger Identity Pass if true
+}
+
+/**
+ * 🎯 v10.0 SINGLE SHOT TARGETING ALGORITHM
+ * Identifies the weakest score dimension to target for the unique improvement iteration.
+ *
+ * Priority logic:
+ * 1. Identify lowest score
+ * 2. If multiple scores are close (<0.5 diff), prioritize by weight
+ * 3. Weight priority: preservation (40%) > aesthetic (25%) > technical (20%) > theme (15%)
+ *
+ * @param scores Initial 4-factor scores from image analysis
+ * @param contextWeights Optional contextual weights from 2D matrix
+ * @returns Target info with the factor to improve and whether to trigger Identity Pass
+ */
+export function identifyWeakestScore(
+  scores: { theme: number; technical: number; aesthetic: number; preservation: number },
+  contextWeights?: { theme: number; technical: number; aesthetic: number; preservation: number }
+): WeakestScoreTarget {
+  // Default weights as per user requirements (preservation highest priority)
+  const weights = contextWeights || {
+    theme: 0.15,
+    technical: 0.20,
+    aesthetic: 0.25,
+    preservation: 0.40
+  };
+
+  // Base priority multipliers for tie-breaking (preservation > aesthetic > technical > theme)
+  const basePriority: Record<string, number> = {
+    preservation: 4,
+    aesthetic: 3,
+    technical: 2,
+    theme: 1
+  };
+
+  // Calculate composite priority for each factor
+  // Priority = (10 - score) × weight × basePriority
+  // Higher priority = worse score that matters more
+  const factors: Array<{
+    factor: 'theme' | 'technical' | 'aesthetic' | 'preservation';
+    score: number;
+    weight: number;
+    priority: number;
+  }> = [
+    {
+      factor: 'theme',
+      score: scores.theme,
+      weight: weights.theme,
+      priority: (10 - scores.theme) * weights.theme * basePriority.theme
+    },
+    {
+      factor: 'technical',
+      score: scores.technical,
+      weight: weights.technical,
+      priority: (10 - scores.technical) * weights.technical * basePriority.technical
+    },
+    {
+      factor: 'aesthetic',
+      score: scores.aesthetic,
+      weight: weights.aesthetic,
+      priority: (10 - scores.aesthetic) * weights.aesthetic * basePriority.aesthetic
+    },
+    {
+      factor: 'preservation',
+      score: scores.preservation,
+      weight: weights.preservation,
+      priority: (10 - scores.preservation) * weights.preservation * basePriority.preservation
+    }
+  ];
+
+  // Sort by priority (highest first = worst score × weight × base)
+  factors.sort((a, b) => b.priority - a.priority);
+
+  const target = factors[0];
+
+  // Trigger Identity Pass if preservation is targeted OR preservation is critically low (<6.5)
+  const shouldReinforceIdentity = target.factor === 'preservation' || scores.preservation < 6.5;
+
+  // Generate human-readable rationale
+  const rationales: Record<string, string> = {
+    theme: `Thématique faible (${target.score.toFixed(1)}/10) - Amélioration de la cohérence contextuelle`,
+    technical: `Qualité technique insuffisante (${target.score.toFixed(1)}/10) - Optimisation netteté/exposition/bruit`,
+    aesthetic: `Esthétique à améliorer (${target.score.toFixed(1)}/10) - Renforcement attrait visuel et composition`,
+    preservation: `Préservation identité critique (${target.score.toFixed(1)}/10) - ACTIVATION IDENTITY PASS`
+  };
+
+  console.log('[SINGLE SHOT] 🎯 Target Analysis:', {
+    inputScores: scores,
+    weights,
+    sortedFactors: factors.map(f => `${f.factor}: ${f.score.toFixed(1)} × ${f.weight} = priority ${f.priority.toFixed(2)}`),
+    selectedTarget: target.factor,
+    shouldReinforceIdentity,
+    rationale: rationales[target.factor]
+  });
+
+  return {
+    factor: target.factor,
+    score: target.score,
+    weight: target.weight,
+    priority: target.priority,
+    rationale: rationales[target.factor],
+    shouldReinforceIdentity
+  };
+}
+
 // ========== CONSTANTES SYSTÈME ==========
 const ABSOLUTE_CEILING = 10.0;
 const PERFECTION_THRESHOLD = 9.5;

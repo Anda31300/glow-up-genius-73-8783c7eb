@@ -211,9 +211,10 @@ export const EnhancementFlow = ({
     intensityMode: 'subtle' | 'balanced' | 'intense';
   }[]>([]);
 
-  // 🎯 MAX ITERATIONS: 3 phases (0, 1, 2) - Système GlowRate calibré
+  // 🎯 v10.0 SINGLE SHOT: 1 itération unique intelligente et ciblée
+  // L'algorithme identifie le pire score et génère UNE SEULE variante optimale
   const getMaxIterations = (mode: string): number => {
-    return 3; // Phase 0: 4 variantes | Phase 1: 2 variantes | Phase 2: 2 variantes
+    return 1; // Single Shot: 1 variante ciblée sur le pire facteur
   };
 
   const MAX_ITERATIONS = getMaxIterations(enhancementMode || 'balanced');
