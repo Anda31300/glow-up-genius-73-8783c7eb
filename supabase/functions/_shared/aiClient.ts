@@ -2588,6 +2588,35 @@ export async function prepareMasterCanvas(
   // Import imagescript
   const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v12.7.2 FIX: Manual flip functions (imagescript doesn't have native flip)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const flipHorizontal = (img: InstanceType<typeof Image>): InstanceType<typeof Image> => {
+    const flipped = new Image(img.width, img.height);
+    for (let y = 1; y <= img.height; y++) {
+      for (let x = 1; x <= img.width; x++) {
+        const pixel = img.getPixelAt(x, y);
+        flipped.setPixelAt(img.width - x + 1, y, pixel);
+      }
+    }
+    return flipped;
+  };
+
+  const flipVertical = (img: InstanceType<typeof Image>): InstanceType<typeof Image> => {
+    const flipped = new Image(img.width, img.height);
+    for (let y = 1; y <= img.height; y++) {
+      for (let x = 1; x <= img.width; x++) {
+        const pixel = img.getPixelAt(x, y);
+        flipped.setPixelAt(x, img.height - y + 1, pixel);
+      }
+    }
+    return flipped;
+  };
+
+  const flipBoth = (img: InstanceType<typeof Image>): InstanceType<typeof Image> => {
+    return flipVertical(flipHorizontal(img));
+  };
+
   // Decode source image
   const sourceBytes = base64ToBytes(originalImageBase64);
   const sourceImage = await decode(sourceBytes) as InstanceType<typeof Image>;
@@ -2620,9 +2649,9 @@ export async function prepareMasterCanvas(
   if (gapLeft > 0) {
     const sliceWidth = Math.min(gapLeft, scaledWidth);  // Don't exceed source width
     // Extract left edge of resized source
-    const leftSlice = resizedSource.clone().crop(1, 1, sliceWidth, scaledHeight);
-    // Flip horizontally
-    leftSlice.flip(true, false);
+    const leftSliceCropped = resizedSource.clone().crop(1, 1, sliceWidth, scaledHeight);
+    // Flip horizontally using manual function
+    const leftSlice = flipHorizontal(leftSliceCropped);
     // Place at left edge (right-aligned to touch the source)
     const leftX = offsetX - sliceWidth;
     if (leftX >= 0) {
@@ -2635,9 +2664,9 @@ export async function prepareMasterCanvas(
   if (gapRight > 0) {
     const sliceWidth = Math.min(gapRight, scaledWidth);
     // Extract right edge of resized source
-    const rightSlice = resizedSource.clone().crop(scaledWidth - sliceWidth + 1, 1, sliceWidth, scaledHeight);
-    // Flip horizontally
-    rightSlice.flip(true, false);
+    const rightSliceCropped = resizedSource.clone().crop(scaledWidth - sliceWidth + 1, 1, sliceWidth, scaledHeight);
+    // Flip horizontally using manual function
+    const rightSlice = flipHorizontal(rightSliceCropped);
     // Place at right of source
     const rightX = offsetX + scaledWidth;
     masterCanvas.composite(rightSlice, rightX, offsetY);
@@ -2648,9 +2677,9 @@ export async function prepareMasterCanvas(
   if (gapTop > 0) {
     const sliceHeight = Math.min(gapTop, scaledHeight);
     // Extract top edge of resized source
-    const topSlice = resizedSource.clone().crop(1, 1, scaledWidth, sliceHeight);
-    // Flip vertically
-    topSlice.flip(false, true);
+    const topSliceCropped = resizedSource.clone().crop(1, 1, scaledWidth, sliceHeight);
+    // Flip vertically using manual function
+    const topSlice = flipVertical(topSliceCropped);
     // Place at top (bottom-aligned to touch the source)
     const topY = offsetY - sliceHeight;
     if (topY >= 0) {
@@ -2663,9 +2692,9 @@ export async function prepareMasterCanvas(
   if (gapBottom > 0) {
     const sliceHeight = Math.min(gapBottom, scaledHeight);
     // Extract bottom edge of resized source
-    const bottomSlice = resizedSource.clone().crop(1, scaledHeight - sliceHeight + 1, scaledWidth, sliceHeight);
-    // Flip vertically
-    bottomSlice.flip(false, true);
+    const bottomSliceCropped = resizedSource.clone().crop(1, scaledHeight - sliceHeight + 1, scaledWidth, sliceHeight);
+    // Flip vertically using manual function
+    const bottomSlice = flipVertical(bottomSliceCropped);
     // Place at bottom of source
     const bottomY = offsetY + scaledHeight;
     masterCanvas.composite(bottomSlice, offsetX, bottomY);
@@ -2677,32 +2706,32 @@ export async function prepareMasterCanvas(
   if (gapLeft > 0 && gapTop > 0) {
     const cornerW = Math.min(gapLeft, scaledWidth);
     const cornerH = Math.min(gapTop, scaledHeight);
-    const cornerSlice = resizedSource.clone().crop(1, 1, cornerW, cornerH);
-    cornerSlice.flip(true, true);  // Flip both
+    const cornerCropped = resizedSource.clone().crop(1, 1, cornerW, cornerH);
+    const cornerSlice = flipBoth(cornerCropped);  // Flip both using manual function
     masterCanvas.composite(cornerSlice, offsetX - cornerW, offsetY - cornerH);
   }
   // Top-right corner
   if (gapRight > 0 && gapTop > 0) {
     const cornerW = Math.min(gapRight, scaledWidth);
     const cornerH = Math.min(gapTop, scaledHeight);
-    const cornerSlice = resizedSource.clone().crop(scaledWidth - cornerW + 1, 1, cornerW, cornerH);
-    cornerSlice.flip(true, true);
+    const cornerCropped = resizedSource.clone().crop(scaledWidth - cornerW + 1, 1, cornerW, cornerH);
+    const cornerSlice = flipBoth(cornerCropped);
     masterCanvas.composite(cornerSlice, offsetX + scaledWidth, offsetY - cornerH);
   }
   // Bottom-left corner
   if (gapLeft > 0 && gapBottom > 0) {
     const cornerW = Math.min(gapLeft, scaledWidth);
     const cornerH = Math.min(gapBottom, scaledHeight);
-    const cornerSlice = resizedSource.clone().crop(1, scaledHeight - cornerH + 1, cornerW, cornerH);
-    cornerSlice.flip(true, true);
+    const cornerCropped = resizedSource.clone().crop(1, scaledHeight - cornerH + 1, cornerW, cornerH);
+    const cornerSlice = flipBoth(cornerCropped);
     masterCanvas.composite(cornerSlice, offsetX - cornerW, offsetY + scaledHeight);
   }
   // Bottom-right corner
   if (gapRight > 0 && gapBottom > 0) {
     const cornerW = Math.min(gapRight, scaledWidth);
     const cornerH = Math.min(gapBottom, scaledHeight);
-    const cornerSlice = resizedSource.clone().crop(scaledWidth - cornerW + 1, scaledHeight - cornerH + 1, cornerW, cornerH);
-    cornerSlice.flip(true, true);
+    const cornerCropped = resizedSource.clone().crop(scaledWidth - cornerW + 1, scaledHeight - cornerH + 1, cornerW, cornerH);
+    const cornerSlice = flipBoth(cornerCropped);
     masterCanvas.composite(cornerSlice, offsetX + scaledWidth, offsetY + scaledHeight);
   }
 
