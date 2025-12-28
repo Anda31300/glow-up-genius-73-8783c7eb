@@ -807,6 +807,10 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  // v10.13: Non-living category detection for volumetric lighting
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
@@ -818,6 +822,7 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   const sharpTag = blurQuantum.sharpnessMultiplier > 1.2 ? 'Sharpening applied.' : 'Natural clarity.';
   const lightTag = smartLighting.enabled ? 'Soft fill light.' : 'Natural lighting preserved.';
 
+  // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (SUBTLE = light volume)
   const motorDirective = isHumanCategory ? `
 SUBTLE: The Glow Up.
 ${warmthTag} ${sharpTag} ${lightTag}
@@ -829,11 +834,30 @@ SUBTLE ANIMAL: Natural enhancement.
 ${warmthTag} ${sharpTag}
 Breed identity locked. Fur texture preserved.
 Eyes bright. Wet nose detail. Wildlife documentary style.
-` : `
-SUBTLE OBJECT: Quality boost.
+` : isFoodCategory ? `
+SUBTLE FOOD: Appetizing enhancement.
 ${warmthTag} ${sharpTag}
-Material physics respected. Subject preserved.
-Better version, same moment.
+Soft directional light reveals texture depth.
+Steam and moisture enhanced. Colors appetizing.
+Gentle shadows define form. Fresh, inviting quality.
+` : isArchCategory ? `
+SUBTLE ARCHITECTURE: Space enhancement.
+${warmthTag} ${sharpTag}
+Soft light sculpts surfaces gently.
+Architectural lines crisp. Material textures defined.
+Gentle shadows add depth. Inviting atmosphere.
+` : isProductCategory ? `
+SUBTLE PRODUCT: Commercial polish.
+${warmthTag} ${sharpTag}
+Soft light wraps edges gently. Subtle shadows define form.
+Material surfaces enhanced. Shape respected, light sculpts volume.
+Clean, professional presentation.
+` : `
+SUBTLE OBJECT: Quality enhancement.
+${warmthTag} ${sharpTag}
+Soft directional light adds gentle depth.
+Shape respected, light sculpts volume.
+Professional quality boost.
 `;
 
   return {
@@ -888,6 +912,10 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  // v10.13: Non-living category detection for volumetric lighting
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
@@ -910,6 +938,7 @@ FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks
 SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
 BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
 
+  // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (BALANCED = commercial volume)
   const motorDirective = isHumanCategory ? `
 BALANCED: The Editorial.
 ${warmthTag} ${lightTag} ${satTag}
@@ -922,11 +951,30 @@ BALANCED ANIMAL: Editorial quality.
 ${warmthTag} ${lightTag}
 Breed identity locked. Subtle pose adjustment allowed.
 Fur layers detailed. Eyes bright. Documentary style.
-` : `
-BALANCED OBJECT: Commercial grade.
+` : isFoodCategory ? `
+BALANCED FOOD: Commercial appetizing.
 ${warmthTag} ${lightTag}
-Shape and proportions exact. Material quality enhanced.
-85mm product bokeh. Professional commercial result.
+Directional key light sculpts dish volume. Defined shadows create depth.
+Steam rises naturally. Textures crisp and inviting.
+Colors rich and appetizing. Magazine food photography quality.
+` : isArchCategory ? `
+BALANCED ARCHITECTURE: Editorial space.
+${warmthTag} ${lightTag}
+Light sculpts architectural volumes. Shadows define depth and form.
+Lines crisp. Materials rendered with texture depth.
+Professional real estate magazine quality.
+` : isProductCategory ? `
+BALANCED PRODUCT: Commercial hero.
+${warmthTag} ${lightTag}
+Light wraps and sculpts product form. Shadows define edges and volume.
+Material surfaces rendered with depth. Shape respected, light creates 3D.
+85mm product bokeh. Professional catalog quality.
+` : `
+BALANCED OBJECT: Commercial quality.
+${warmthTag} ${lightTag}
+Directional light sculpts form. Shadows define volume and depth.
+Shape respected, light creates dimensionality.
+Professional commercial result.
 `;
 
   return {
@@ -981,6 +1029,10 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
     .some(h => catLower.includes(h));
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  // v10.13: Non-living category detection for volumetric lighting
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
 
   const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
   const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
@@ -1003,6 +1055,7 @@ FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks
 SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
 BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
 
+  // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (INTENSE = hero shot dramatic)
   const motorDirective = isHumanCategory ? `
 INTENSE: The Director.
 ${warmthTag} ${lightTag} ${satTag}
@@ -1017,12 +1070,34 @@ ${warmthTag} ${lightTag}
 Breed identity locked. Dynamic pose allowed.
 Fur detailed, coarse texture. Eyes glowing naturally.
 Photorealistic documentary quality.
-` : `
-INTENSE OBJECT: Hero shot.
+` : isFoodCategory ? `
+INTENSE FOOD: Hero culinary shot.
 ${warmthTag} ${lightTag}
-Light wraps product edges. Grounded shadows.
-Glass, metal, fabric rendered realistically.
-Commercial hero quality.
+Dramatic key light carves dish volume. Deep shadows create sculptural depth.
+Steam billows cinematically. Textures hyper-detailed.
+Colors saturated and mouthwatering. Michelin-star presentation.
+Cinematic food photography, advertisement quality.
+` : isArchCategory ? `
+INTENSE ARCHITECTURE: Cinematic space.
+${warmthTag} ${lightTag}
+Dramatic light sculpts every surface. Deep shadows carve architectural volume.
+Volumetric light rays through windows. Materials hyper-textured.
+Lines razor sharp. Magazine cover real estate quality.
+Cinematic architectural photography.
+` : isProductCategory ? `
+INTENSE PRODUCT: Hero advertisement.
+${warmthTag} ${lightTag}
+Dramatic light wraps and sculpts product. Deep shadows define every edge.
+Volumetric lighting creates 3D depth. Materials hyper-realistic.
+Glass refracts, metal gleams, fabric has weight.
+Shape respected, light creates sculptural volume.
+Commercial advertisement hero shot quality.
+` : `
+INTENSE OBJECT: Cinematic hero.
+${warmthTag} ${lightTag}
+Dramatic volumetric light sculpts form. Deep shadows carve depth.
+Shape respected, light creates sculptural dimensionality.
+Hyper-realistic material rendering. Advertisement quality.
 `;
 
   return {

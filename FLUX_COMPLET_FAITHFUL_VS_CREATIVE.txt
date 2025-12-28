@@ -1,17 +1,11 @@
 ================================================================================
-                    GLOW UP GENIUS - FLUX COMPLET v10.12
-                     FAITHFUL vs CREATIVE - GUIDE COMPLET
+                    GLOW UP GENIUS - GUIDE COMPLET
+                         FAITHFUL vs CREATIVE
 ================================================================================
 
-Document mis a jour le: 2025-12-28
-Auteur: Claude Code Analysis
-Version: v10.12 (OUTPAINTING SURGICAL FIX + SINGLE SHOT + IDENTITY PASS)
-
-================================================================================
 ================================================================================
            COMPRENDRE LES DEUX MODES : FAITHFUL ET CREATIVE
                     EXPLICATION SIMPLE POUR TOUS
-================================================================================
 ================================================================================
 
 Glow Up Genius propose deux modes d'amelioration de vos photos. Chacun repond
@@ -68,11 +62,10 @@ Chacune applique un style de retouche professionnel distinct :
    Ce qu'il fait : Corrige uniquement les defauts techniques sans aucun parti
    pris esthetique - la version la plus neutre et fidele
 
-NOUVEAUTE v10.0 - SINGLE SHOT INTELLIGENT :
+SINGLE SHOT INTELLIGENT :
 
-Avant, le systeme generait 3 iterations pour choisir la meilleure.
-Maintenant, grace a l'Intelligence Artificielle, le systeme analyse votre photo
-et genere directement LA meilleure version en une seule fois.
+Le systeme analyse votre photo et genere directement LA meilleure version
+en une seule fois grace a l'Intelligence Artificielle.
 
 Comment ca marche :
 - L'IA analyse les 4 scores de votre photo (Theme, Technique, Esthetique, Preservation)
@@ -80,7 +73,7 @@ Comment ca marche :
 - Elle cible sa retouche specifiquement sur ce point faible
 - Resultat : amelioration plus pertinente, temps de traitement reduit
 
-NOUVEAUTE v10.0 - IDENTITY PASS :
+IDENTITY PASS :
 
 Si votre photo a un score de preservation bas apres le premier passage,
 le systeme effectue automatiquement un deuxieme passage "Identity Pass" qui :
@@ -100,7 +93,7 @@ PHILOSOPHIE : "La meilleure version de vous pour CE contexte precis"
 Ce que Creative peut faire :
 - Transformer vos vetements (T-shirt casual en blazer professionnel)
 - Remplacer l'arriere-plan (chambre en bureau, interieur en exterieur)
-- Corriger votre posture (dos vouté en posture confiante)
+- Corriger votre posture (dos voute en posture confiante)
 - Adapter l'eclairage au contexte (lumiere plate en eclairage studio)
 - Optimiser votre expression (plus souriant, plus professionnel)
 
@@ -128,7 +121,7 @@ LES 3 NIVEAUX D'INTENSITE CREATIVE :
    Ce qui change : Tout sauf votre visage et votre teint
    Pour qui : Ceux qui veulent une reimagination complete pour un contexte precis
 
-LES CONTEXTES D'UTILISATION (DERIVATIVES) :
+LES CONTEXTES D'UTILISATION :
 
 Le mode Creative s'adapte a votre objectif. Voici quelques exemples :
 
@@ -167,8 +160,6 @@ PRO TOOLS - OUTILS PROFESSIONNELS DISPONIBLES :
 1. CHANGEMENT DE FORMAT (OUTPAINTING)
    Votre photo est en portrait 9:16 mais vous la voulez en carre 1:1 ?
    Le systeme genere intelligemment les parties manquantes de l'image.
-
-   NOUVEAUTE v10.12 - OUTPAINTING CHIRURGICAL :
    - Votre visage et corps restent INTACTS (protection absolue)
    - Les parties coupees (pieds, jambes) sont generees naturellement
    - Le fond est etendu de maniere creative et coherente
