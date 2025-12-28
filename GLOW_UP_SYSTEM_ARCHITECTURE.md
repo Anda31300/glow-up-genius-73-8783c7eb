@@ -1,9 +1,66 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v9.9 - Framing Integrity + Anatomical Anchoring
-**Date**: 2025-12-26
+**Version**: v10.16 - Canvas Extension (Constant Focal Length)
+**Date**: 2025-12-28
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v10.16 - CANVAS EXTENSION (Fix Dwarf Syndrome)
+
+### Contexte
+v10.15 (PROPORTIONAL INTEGRATION) causait le "Syndrome du Nain" - le sujet apparaissait trop petit après outpainting.
+La terminologie toxique ("wide angle", "stepping back", "RESCALE") instruisait le modèle à rétrécir le sujet pour simuler une distance de caméra.
+
+### Problème Identifié
+| Terme Toxique v10.15 | Effet Négatif |
+|---------------------|---------------|
+| `WIDE ANGLE photograph` | Simule un grand angle → rétrécit le sujet |
+| `Simulate stepping back` | Implique distance → sujet plus petit |
+| `RESCALE the entire subject` | Autorise explicitement le rétrécissement |
+| `photograph taken from further away` | Implique distance → sujet plus petit |
+| `Subject may appear smaller` | Permission de rétrécir |
+
+### Solution: Doctrine "Extension Canevas à Focale Constante"
+
+#### Nouveaux Termes (v10.16)
+| Ancien (Toxique) | Nouveau (Sûr) |
+|------------------|---------------|
+| `WIDE ANGLE MODE` | `CONSTANT FOCAL LENGTH MODE` |
+| `Simulate stepping back` | `ADD pixels around existing content` |
+| `RESCALE the entire subject` | `MAINTAIN SAME SCALE` |
+| `further away` | `MORE ENVIRONMENT revealed` |
+| `may appear smaller` | `KEEPS same size and visual prominence` |
+
+#### Nouveau Bloc CANVAS_EXTENSION v10.16
+```
+MISSION: Extend the canvas by ADDING pixels around the existing image content.
+This is a CANVAS EXTENSION, not a zoom.
+
+FOCAL LENGTH RULE (CRITICAL):
+The perspective and focal length must match EXACTLY those of the original
+photograph. DO NOT simulate a different lens. The camera position is FIXED.
+The subject maintains the SAME scale and visual presence in the new frame.
+```
+
+#### Nouveau Garde-Fou
+```
+FORBIDDEN DISTORTIONS:
+• ❌ DWARF EFFECT: Subject appearing smaller than in original = FAILURE
+```
+
+### Fichiers Modifiés
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `promptGenerator.ts` | CANVAS_EXTENSION v10.16 block | ~1318-1437 |
+| `promptGenerator.ts` | SCENE_LOCK_REMINDER v10.16 | ~2053-2063 |
+
+### Localisation dans promptGenerator.ts
+```
+📍 CANVAS_EXTENSION v10.16: lignes 1318-1437 (bloc principal)
+📍 SCENE_LOCK_REMINDER: lignes 2053-2063 (rappel final)
+```
 
 ---
 
