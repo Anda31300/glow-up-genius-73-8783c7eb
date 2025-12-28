@@ -19,7 +19,7 @@ import {
   getSignatureBlend,
   sanitizePromptForGeneration
 } from "../_shared/promptGenerator.ts";
-import { getModeIntensityConfig, getModelStrength } from "../_shared/universalMatrix.ts";
+import { getModelStrength } from "../_shared/universalMatrix.ts";
 import { sanitizeForLog } from "../_shared/securityGuards.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
@@ -393,14 +393,16 @@ serve(async (req) => {
 
             try {
               // APPEL DU PRE-PROCESSING (Coût: 1 Unité Nano)
-              // On passe les removalPoints pour qu'ils soient traités dans la nouvelle géométrie
-              // v12.4.1: On passe renderMode pour que l'overlay respecte la LOI 3
+              // v12.5 SMART MASTER CANVAS: Blurred Fill + Dynamic Instructions
+              // On passe category + detectedFraming pour instructions contextuelles
               const masterCanvasResult = await prepareMasterCanvas(
                 workingImage,
                 targetWidth,
                 targetHeight,
                 removalPoints,  // Points eraser (ou tableau vide)
-                renderMode      // v12.4.1: LOI 3 - Creative mode = NO overlay
+                renderMode,     // v12.4.1: LOI 3 - Creative mode = NO overlay
+                geminiAnalysisData?.detected_framing || 'MEDIUM_SHOT',  // v12.5: Intelligence anatomique
+                category  // v12.5: ALL CATEGORIES - Instructions dynamiques
               );
 
               if (masterCanvasResult) {
@@ -938,12 +940,10 @@ serve(async (req) => {
             // APPEL REPLICATE (Nano Banana / FLUX 2 MAX)
             // =========================================================
             let generatedImageUrl: string;
-            const modeConfig = getModeIntensityConfig(renderMode, intensityMode);
 
             // =========================================================
             // 🎯 v9.10.2: MODEL-AWARE STRENGTH SELECTION
             // =========================================================
-            // Use model-specific strength matrix instead of generic modeConfig.strength
             // Nano Banana (banana) needs more strength, FLUX 2 MAX (banana-pro) needs less
             const modelAwareStrength = getModelStrength(
               bananaModel as 'banana' | 'banana-pro',

@@ -1317,19 +1317,20 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 
   if (needsAspectRatioChange) {
     // ═══════════════════════════════════════════════════════════════════════
-    // 🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.0
+    // 🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.5 (FALLBACK MODE)
     // ═══════════════════════════════════════════════════════════════════════
-    // v12.0 FIX: Resolves TWO root causes of outpainting failures:
-    // 1. SCALE CONTRADICTION: "SAME SCALE" was physically impossible when
-    //    extending from tight crop to wide frame. Now uses "NATURAL INTEGRATION".
-    // 2. FRAME-IN-FRAME: Missing global blending directive caused visible
-    //    rectangular borders. Now explicitly dissolves source boundaries.
+    // v12.5 ARCHITECTURE: This block is a FALLBACK for when Master Canvas fails.
     //
-    // NEW DOCTRINE: "NATURAL CANVAS INTEGRATION"
-    // - Subject is NATURALLY integrated (not forced to same size)
-    // - Source image boundaries are COMPLETELY DISSOLVED
-    // - Face identity remains ABSOLUTELY IMMUTABLE
-    // - Anatomical proportions remain ZERO DISTORTION
+    // NORMAL FLOW (Master Canvas Success):
+    // - Master Canvas pre-processes the image with Blurred Fill + Smart Contain
+    // - effectiveOriginalRatio is set to targetAspectRatio
+    // - needsAspectRatioChange becomes FALSE → This block is SKIPPED
+    // - Variants receive a pre-extended image → SCENE_LOCK standard is used
+    //
+    // FALLBACK FLOW (Master Canvas Failure):
+    // - effectiveOriginalRatio remains unchanged
+    // - needsAspectRatioChange remains TRUE → This block is ACTIVATED
+    // - Flux handles the extension with these detailed instructions
     // ═══════════════════════════════════════════════════════════════════════
     SCENE_GEOMETRY_LOCK = `
 ═══════════════════════════════════════════════════════════════════════════

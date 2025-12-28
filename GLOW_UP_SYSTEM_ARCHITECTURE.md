@@ -1,9 +1,92 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v12.4 - TEMPLATE NEUTRALIZATION + GHOST CLEANUP
+**Version**: v12.5 - SMART MASTER CANVAS (Blurred Fill + ALL CATEGORIES)
 **Date**: 2025-12-28
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v12.5 - SMART MASTER CANVAS (ARCHITECTURE ÉCONOMIQUE)
+
+### Objectifs Résolus
+
+| Problème | Cause | Solution v12.5 |
+|----------|-------|----------------|
+| **Bordures Noires** | Fond noir = pas d'indices colorimétriques | **BLURRED FILL**: Fond flou via downscale/upscale |
+| **Syndrome du Nain** | Marge anatomique 85% trop agressive | **SMART CONTAIN**: Math.min(scaleX, scaleY) centré |
+| **Instructions Uniformes** | Prompt "jambes" pour tous les sujets | **ALL CATEGORIES**: Instructions dynamiques par catégorie |
+
+### SMART CONTAIN GEOMETRY
+
+```
+OBJECTIF: L'image est agrandie au MAXIMUM pour toucher les bords SANS être coupée.
+EFFET: Taille maximale du sujet garantie (ANTI-NAIN).
+
+// Algorithme
+const scaleX = targetWidth / sourceWidth;
+const scaleY = targetHeight / sourceHeight;
+const smartContainScale = Math.min(scaleX, scaleY);  // CONTAIN
+
+// Positionnement CENTRÉ (pas top-aligned)
+const offsetX = (targetWidth - scaledWidth) / 2;
+const offsetY = (targetHeight - scaledHeight) / 2;
+```
+
+### BLURRED FILL BACKGROUND
+
+```
+MÉTHODE: Downscale → Upscale = Pseudo-blur rapide
+L'image source est réduite à 32x32 puis agrandie à la taille cible.
+Cela crée une "moyenne locale des couleurs" = fond flou naturel.
+
+const BLUR_DOWNSCALE_SIZE = 32;
+const blurredTiny = sourceImage.resize(32, 32);
+const blurredBackground = blurredTiny.resize(targetWidth, targetHeight);
+
+RÉSULTAT: Zéro bordure noire, base colorimétrique pour l'IA.
+```
+
+### INSTRUCTIONS DYNAMIQUES PAR CATÉGORIE
+
+| Catégorie | Condition | Instruction |
+|-----------|-----------|-------------|
+| **HUMAINS** | !FULL_BODY | "Generate anatomically correct legs and feet. Ground feet on floor." |
+| **HUMAINS** | FULL_BODY | "Ensure full body visibility. Extend environment." |
+| **ANIMAUX** | Toujours | "Complete paws, tail, or ears consistent with breed. Ground paws on surface." |
+| **FOOD** | Toujours | "Complete dish/plate/glass geometry. Extend table setting." |
+| **PRODUIT** | Toujours | "Complete object shape and geometry. Maintain symmetry." |
+| **ARCHITECTURE** | Toujours | "Extend architectural lines and perspective." |
+| **DÉFAUT** | Toujours | "Extend scenery and perspective lines." |
+
+### Flux Complet v12.5
+
+```
+USER: Portrait 9:16 (Buste) → Demande 1:1
+
+BACKEND (prepareMasterCanvas):
+1. Détecte "MEDIUM_SHOT" (pas FULL_BODY)
+2. Crée fond FLOU via downscale/upscale
+3. Colle image NET au centre (Smart Contain)
+4. Prompt: "Outpainting + Generate legs" (humain) ou "Complete paws" (animal)
+5. NANO génère les jambes/pattes + décor (Strength: 0.65)
+6. OVERLAY: Recolle l'original au centre (si Faithful + pas Eraser)
+
+VARIANTES (Flux):
+- Reçoivent image 1:1, sujet COMPLET
+- needsAspectRatioChange = FALSE (car effectiveOriginalRatio = targetAspectRatio)
+- Prompt: SCENE_LOCK standard ("Sublimate Quality")
+- Flux: Rendu HD homogène
+```
+
+### Fichiers Modifiés v12.5
+
+| Fichier | Modification | Impact |
+|---------|--------------|--------|
+| `aiClient.ts` | `prepareMasterCanvas()` avec Blurred Fill + Dynamic Instructions | Génération outpainting |
+| `aiClient.ts` | Paramètres `detectedFraming` + `category` | Intelligence contextuelle |
+| `enhance-image/index.ts` | Passage des nouveaux paramètres | Connexion Frontend-Backend |
+| `promptGenerator.ts` | NATURAL_CANVAS v12.5 en mode FALLBACK | Sécurité si Master Canvas échoue |
 
 ---
 

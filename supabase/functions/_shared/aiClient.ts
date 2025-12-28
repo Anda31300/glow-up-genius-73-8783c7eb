@@ -2521,12 +2521,16 @@ export async function prepareMasterCanvas(
   targetWidth: number,
   targetHeight: number,
   removalPoints: Array<{ x: number; y: number; radius?: number }> = [],
-  renderMode: 'faithful' | 'creative' = 'faithful'  // v12.4.1: LOI 3 FIX - Creative mode = NO overlay
+  renderMode: 'faithful' | 'creative' = 'faithful',  // v12.4.1: LOI 3 FIX - Creative mode = NO overlay
+  detectedFraming: string = 'MEDIUM_SHOT',  // v12.5: SMART MASTER CANVAS - Intelligence anatomique
+  category: string = 'Selfie/Portrait'  // v12.5: ALL CATEGORIES - Instructions dynamiques par catégorie
 ): Promise<MasterCanvasResult | null> {
-  console.log(`[MasterCanvas] 🎨 v12.4.1 MASTER CANVAS - ANATOMICAL MARGIN GEOMETRY + MODE-AWARE OVERLAY`);
+  console.log(`[MasterCanvas] 🎨 v12.5 SMART MASTER CANVAS - Blurred Fill + Smart Contain + ALL CATEGORIES`);
   console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
   console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
-  console.log(`[MasterCanvas] 💰 ECONOMY STRUCTURE PASS: Using NANO model (geometry + eraser)`);
+  console.log(`[MasterCanvas] 🔍 Detected framing: ${detectedFraming}`);
+  console.log(`[MasterCanvas] 📦 Category: ${category}`);
+  console.log(`[MasterCanvas] 💰 ECONOMY: 1 Nano unit (geometry + eraser)`);
   console.log(`[MasterCanvas] 🧹 Eraser points: ${removalPoints.length}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -2542,37 +2546,29 @@ export async function prepareMasterCanvas(
   console.log(`[MasterCanvas] 📏 Source dimensions: ${sourceWidth}x${sourceHeight}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 2: ANATOMICAL MARGIN GEOMETRY (v12.3 FIX)
+  // STEP 2: SMART CONTAIN GEOMETRY v12.5
   // ═══════════════════════════════════════════════════════════════════════════
-  // PROBLÈME v12.2: Fit-height à 100% ne laisse pas d'espace pour les pieds
-  // SOLUTION: Appliquer un facteur de sécurité (85%) et aligner en HAUT
-  // Cela laisse une zone vide EN BAS pour les pieds/jambes
+  // OBJECTIF: L'image source est agrandie au MAXIMUM pour toucher les bords
+  // (Haut/Bas OU Gauche/Droite) SANS être coupée.
+  // EFFET: Taille maximale du sujet garantie. ANTI-NAIN.
   // ═══════════════════════════════════════════════════════════════════════════
 
-  const ANATOMICAL_SAFETY_MARGIN = 0.85;  // 85% de la hauteur cible
-  const HEAD_MARGIN_PERCENT = 0.03;       // 3% de marge en haut pour la tête
-
-  // Calcul du scale avec marge anatomique
+  // SMART CONTAIN: Scale to fit entirely within target, maximizing size
   const scaleX = targetWidth / sourceWidth;
-  const scaleY = (targetHeight / sourceHeight) * ANATOMICAL_SAFETY_MARGIN;
-  const anatomicalScale = Math.min(scaleX, scaleY);  // CONTAIN avec marge
+  const scaleY = targetHeight / sourceHeight;
+  const smartContainScale = Math.min(scaleX, scaleY);  // CONTAIN (no crop)
 
-  const scaledWidth = Math.round(sourceWidth * anatomicalScale);
-  const scaledHeight = Math.round(sourceHeight * anatomicalScale);
+  const scaledWidth = Math.round(sourceWidth * smartContainScale);
+  const scaledHeight = Math.round(sourceHeight * smartContainScale);
 
-  // Positionnement: Centré horizontal, aligné HAUT avec petite marge
+  // CENTER positioning (not top-aligned)
   const offsetX = Math.round((targetWidth - scaledWidth) / 2);
-  const offsetY = Math.round(targetHeight * HEAD_MARGIN_PERCENT);  // Petite marge en haut
+  const offsetY = Math.round((targetHeight - scaledHeight) / 2);
 
-  // Calcul de l'espace vide en bas (pour les pieds)
-  const bottomPadding = targetHeight - offsetY - scaledHeight;
-
-  console.log(`[MasterCanvas] 🦶 ANATOMICAL MARGIN v12.3:`);
-  console.log(`[MasterCanvas]    Safety factor: ${(ANATOMICAL_SAFETY_MARGIN * 100).toFixed(0)}%`);
-  console.log(`[MasterCanvas]    Scale: ${anatomicalScale.toFixed(3)}`);
+  console.log(`[MasterCanvas] 📐 SMART CONTAIN v12.5:`);
+  console.log(`[MasterCanvas]    Scale: ${smartContainScale.toFixed(3)} (CONTAIN - no crop)`);
   console.log(`[MasterCanvas]    Scaled size: ${scaledWidth}x${scaledHeight}`);
-  console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - TOP ALIGNED`);
-  console.log(`[MasterCanvas]    Bottom padding for feet: ${bottomPadding}px`);
+  console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - CENTERED`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 3: PRE-MASKING - Créer le canvas avec l'image positionnée
@@ -2610,11 +2606,7 @@ export async function prepareMasterCanvas(
   // Import imagescript for canvas operations
   const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
 
-  // Create the master canvas (black background)
-  const masterCanvas = new Image(targetWidth, targetHeight);
-  masterCanvas.fill(0x000000FF);  // Noir opaque
-
-  // Decode and resize the source image
+  // Decode the source image
   const sourceBytes = base64ToBytes(originalImageBase64);
   const sourceImage = await decode(sourceBytes) as InstanceType<typeof Image>;
 
@@ -2623,12 +2615,36 @@ export async function prepareMasterCanvas(
     return null;
   }
 
-  // Resize source to anatomical dimensions
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 3a: BLURRED FILL BACKGROUND v12.5 (ANTI-NOIR)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // MÉTHODE: Downscale → Upscale = Pseudo-blur rapide
+  // L'image source est réduite à 32x32 puis agrandie à la taille cible.
+  // Cela crée une "moyenne locale des couleurs" = fond flou naturel.
+  // L'IA utilisera cette base colorimétrique pour inventer les détails.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const BLUR_DOWNSCALE_SIZE = 32;  // Taille intermédiaire pour le flou
+
+  // Downscale: Source → 32x32 (averaging colors)
+  const blurredTiny = sourceImage.clone().resize(BLUR_DOWNSCALE_SIZE, BLUR_DOWNSCALE_SIZE);
+
+  // Upscale: 32x32 → Target size (creates smooth gradient effect)
+  const blurredBackground = blurredTiny.resize(targetWidth, targetHeight);
+
+  console.log(`[MasterCanvas] 🌫️ BLURRED FILL v12.5:`);
+  console.log(`[MasterCanvas]    Downscale: ${sourceWidth}x${sourceHeight} → ${BLUR_DOWNSCALE_SIZE}x${BLUR_DOWNSCALE_SIZE}`);
+  console.log(`[MasterCanvas]    Upscale: ${BLUR_DOWNSCALE_SIZE}x${BLUR_DOWNSCALE_SIZE} → ${targetWidth}x${targetHeight}`);
+  console.log(`[MasterCanvas]    Result: Smooth color gradient background (no black borders)`);
+
+  // Create master canvas from blurred background
+  const masterCanvas = blurredBackground;
+
+  // Resize source to Smart Contain dimensions
   const resizedSource = sourceImage.resize(scaledWidth, scaledHeight);
 
-  // Composite source onto master canvas (TOP ALIGNED)
+  // Composite source onto blurred canvas (CENTERED)
   masterCanvas.composite(resizedSource, offsetX, offsetY);
-  console.log(`[MasterCanvas] ✅ Source composited at (${offsetX}, ${offsetY})`);
+  console.log(`[MasterCanvas] ✅ Sharp source composited at (${offsetX}, ${offsetY}) on blurred background`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 4: PRE-MASKING ERASER - Destruction des pixels par dessin
@@ -2704,44 +2720,90 @@ Fill these gray zones seamlessly with matching background context. The result mu
   console.log(`[MasterCanvas] 📦 Prepared canvas size: ${preparedCanvasBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: Build ANATOMICAL prompt (v12.3)
-  // Explique la nouvelle géométrie à l'IA
+  // STEP 5: BUILD DYNAMIC PROMPT v12.5 (ALL CATEGORIES)
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_PROMPT = `GENERATIVE FILL TASK - Outpainting with Anatomical Completion.
+  // INTELLIGENCE CONTEXTUELLE: Le prompt change selon:
+  // - category: Humain, Animal, Food, Product, Architecture, etc.
+  // - detectedFraming: FULL_BODY, MEDIUM_SHOT, CLOSEUP, etc.
+  // ═══════════════════════════════════════════════════════════════════════════
 
-GEOMETRY CONTEXT:
-- The subject is positioned at the TOP of the frame with space below for feet/legs.
-- The black areas at the BOTTOM need anatomical completion (legs, feet, floor).
-- The black areas on the SIDES need seamless background extension.
+  const catLower = (category || '').toLowerCase();
+  const framingLower = (detectedFraming || 'MEDIUM_SHOT').toUpperCase();
 
-CRITICAL INSTRUCTIONS:
+  // DÉTECTION DE TYPE DE SUJET
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish') || catLower.includes('beverage');
+  const isProductCategory = catLower.includes('product') || catLower.includes('sneaker') || catLower.includes('object') || catLower.includes('tech');
+  const isArchitectureCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
 
-1. BOTTOM AREA (Anatomical Extension):
-   Generate complete legs and feet to finish the subject naturally.
-   The subject is cropped at knee/thigh level in the source.
-   Use visible body structure (skin tone, clothing style, muscle definition) to infer anatomy.
-   Feet MUST be GROUNDED on a realistic floor surface with contact shadows.
-   DO NOT shrink or compress the existing subject - EXTEND DOWNWARD only.
+  // DÉTECTION SI FULL_BODY (pas besoin de générer les membres)
+  const isFullBodyFraming = framingLower === 'FULL_BODY' || framingLower === 'LONG_SHOT';
 
-2. SIDE AREAS (Scene Extension):
-   Fill empty side areas with coherent background context.
-   Match perspective, lighting direction, and color temperature of the original scene.
+  // ═══════════════════════════════════════════════════════════════════════════
+  // GÉNÉRATEUR D'INSTRUCTION CONTEXTUELLE
+  // ═══════════════════════════════════════════════════════════════════════════
+  let completionInstruction = '';
 
-3. SEAMLESS BLENDING:
-   Completely DISSOLVE all hard edges where original pixels meet generated content.
-   NO visible seams, frames, or boundaries. Transition must be photorealistic.
+  if (isHumanCategory) {
+    // CAS A: HUMAINS (Portrait, Couple, Fashion)
+    if (!isFullBodyFraming) {
+      completionInstruction = `CRITICAL: Generate anatomically correct legs and feet to complete the subject. Ground feet on floor with contact shadows.`;
+    } else {
+      completionInstruction = `Ensure full body visibility. Extend environment seamlessly.`;
+    }
+    console.log(`[MasterCanvas] 👤 HUMAN category detected | Framing: ${framingLower} | Generate legs: ${!isFullBodyFraming}`);
 
-4. IDENTITY PRESERVATION (CRITICAL):
-   The existing subject (face, torso, visible body) must remain EXACTLY as photographed.
-   DO NOT distort, resize, or move the existing subject.
-   Only EXTEND - never REPLACE or SHRINK.${eraserPromptSection}
+  } else if (isAnimalCategory) {
+    // CAS B: ANIMAUX (Pet, Animal)
+    completionInstruction = `CRITICAL: Complete the animal's anatomy naturally. If cropped, generate missing paws, tail, or ears consistent with the breed. Ground paws on surface with natural contact.`;
+    console.log(`[MasterCanvas] 🐾 ANIMAL category detected | Complete anatomy: paws, tail, ears`);
 
-SUCCESS CRITERIA: Natural full-body result with grounded feet, seamless extensions, preserved identity, no compression artifacts.`;
+  } else if (isFoodCategory) {
+    // CAS C: FOOD (Food, Beverage)
+    completionInstruction = `CRITICAL: Complete the dish/plate/glass geometry naturally if cropped. Extend the table setting and surface texture seamlessly.`;
+    console.log(`[MasterCanvas] 🍽️ FOOD category detected | Complete dish geometry + table setting`);
+
+  } else if (isProductCategory) {
+    // CAS D: PRODUIT (Product, Sneaker)
+    completionInstruction = `CRITICAL: Complete the object's shape and geometry if cropped. Maintain symmetry and design consistency. Extend the studio background or context.`;
+    console.log(`[MasterCanvas] 📦 PRODUCT category detected | Complete object geometry + studio background`);
+
+  } else if (isArchitectureCategory) {
+    // CAS E: ARCHITECTURE
+    completionInstruction = `Seamlessly extend the architectural lines and perspective. Maintain structural coherence and atmospheric continuity.`;
+    console.log(`[MasterCanvas] 🏛️ ARCHITECTURE category detected | Extend perspective lines`);
+
+  } else {
+    // CAS DÉFAUT: Nature, Autre
+    completionInstruction = `Seamlessly extend the scenery and perspective lines. Maintain atmospheric continuity.`;
+    console.log(`[MasterCanvas] 🌍 DEFAULT category | Extend scenery`);
+  }
+
+  // CONSTRUCTION DU PROMPT FINAL
+  const MASTER_CANVAS_PROMPT = `Outpainting. Seamlessly blend the sharp central image into the blurred background side areas.
+
+${completionInstruction}
+
+SEAMLESS BLENDING RULES:
+- Completely DISSOLVE all hard edges where original pixels meet generated content.
+- NO visible seams, frames, or boundaries. Transition must be photorealistic.
+- Match perspective, lighting direction, and color temperature of the original scene.
+
+IDENTITY PRESERVATION (CRITICAL):
+- The existing subject must remain EXACTLY as photographed.
+- DO NOT distort, resize, or move the existing subject.
+- Only EXTEND - never REPLACE or SHRINK.${eraserPromptSection}
+
+SUCCESS: Natural extension with seamless blending, preserved identity, no compression artifacts.`;
+
+  console.log(`[MasterCanvas] 📝 Dynamic prompt generated (${MASTER_CANVAS_PROMPT.length} chars)`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 6: CALL NANO BANANA with prepared canvas
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_STRENGTH = 0.85;
+  const MASTER_CANVAS_STRENGTH = 0.65;  // v12.5: Optimal pour déflouter + générer sans détruire
 
   console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with prepared canvas`);
   console.log(`[MasterCanvas]    Strength: ${MASTER_CANVAS_STRENGTH}`);
