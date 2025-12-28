@@ -374,12 +374,31 @@ serve(async (req) => {
             console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight} (ratio: ${targetAspectRatio})`);
           }
 
-          // DÉCISION D'ACTIVATION: Outpainting pour FAITHFUL et CREATIVE (v12.4)
+          // ═══════════════════════════════════════════════════════════════════════
+          // DÉCISION D'ACTIVATION v12.7.1: LOGIQUE SIMPLIFIÉE
+          // ═══════════════════════════════════════════════════════════════════════
+          // RÈGLE: Si on change le ratio, on FORCE le Master Canvas.
+          // Peu importe si on agrandit ou réduit - le Mirror Padding est nécessaire.
+          // ═══════════════════════════════════════════════════════════════════════
           const isFaithfulMode = renderMode === 'faithful';
           const isCreativeMode = renderMode === 'creative';
-          const needsAspectRatioChange = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;
-          const isOutpainting = needsAspectRatioChange && (targetWidth > sourceWidth || targetHeight > sourceHeight);
-          const requiresMasterCanvas = (isFaithfulMode || isCreativeMode) && isOutpainting;
+          let needsAspectRatioChange = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;
+
+          // v12.7.1: LOGIQUE SIMPLIFIÉE - Plus de vérification de taille!
+          const requiresMasterCanvas = needsAspectRatioChange;
+
+          // 🔍 LOGS DE DÉBUGAGE HURLEURS
+          console.log(`🔍 ═══════════════════════════════════════════════════════════`);
+          console.log(`🔍 MASTER CANVAS CHECK v12.7.1:`);
+          console.log(`🔍   - isFaithfulMode: ${isFaithfulMode}`);
+          console.log(`🔍   - isCreativeMode: ${isCreativeMode}`);
+          console.log(`🔍   - targetAspectRatio: ${targetAspectRatio}`);
+          console.log(`🔍   - effectiveOriginalRatio: ${effectiveOriginalRatio}`);
+          console.log(`🔍   - needsAspectRatioChange: ${needsAspectRatioChange}`);
+          console.log(`🔍   - sourceSize: ${sourceWidth}x${sourceHeight}`);
+          console.log(`🔍   - targetSize: ${targetWidth}x${targetHeight}`);
+          console.log(`🔍   👉 DECISION: ${requiresMasterCanvas ? '✅ MASTER CANVAS ACTIVATED' : '❌ MASTER CANVAS SKIPPED'}`);
+          console.log(`🔍 ═══════════════════════════════════════════════════════════`);
 
           if (requiresMasterCanvas) {
             console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
@@ -407,14 +426,19 @@ serve(async (req) => {
 
               if (masterCanvasResult) {
                 // ═══════════════════════════════════════════════════════════
-                // MISE À JOUR DU CONTEXTE GLOBAL
+                // MISE À JOUR DU CONTEXTE GLOBAL v12.7.1
                 // ═══════════════════════════════════════════════════════════
                 workingImage = masterCanvasResult.image;
                 effectiveOriginalRatio = targetAspectRatio;  // CRITICAL: Disables CANVAS EXTENSION in prompts
 
+                // 🧹 FLAG RESET OBLIGATOIRE v12.7.1
+                // Le Master Canvas a fait le travail - les variantes n'ont plus besoin d'extension
+                needsAspectRatioChange = false;
+
                 console.log(`[MasterCanvas] ✅ SWAP COMPLETE`);
                 console.log(`[MasterCanvas] 📊 New dimensions: ${masterCanvasResult.width}x${masterCanvasResult.height}`);
                 console.log(`[MasterCanvas] 📐 effectiveOriginalRatio = ${effectiveOriginalRatio} (matches target → no CANVAS EXTENSION)`);
+                console.log(`[MasterCanvas] 🧹 FLAG RESET: needsAspectRatioChange = FALSE for variants`);
 
                 // NETTOYAGE DES FLAGS (CRUCIAL)
                 // Si on a traité l'eraser dans le Master Canvas, on vide la liste pour les variantes
