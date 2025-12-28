@@ -374,15 +374,16 @@ serve(async (req) => {
             console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight} (ratio: ${targetAspectRatio})`);
           }
 
-          // DÉCISION D'ACTIVATION: Outpainting Fidèle UNIQUEMENT (extension de matière)
+          // DÉCISION D'ACTIVATION: Outpainting pour FAITHFUL et CREATIVE (v12.4)
           const isFaithfulMode = renderMode === 'faithful';
+          const isCreativeMode = renderMode === 'creative';
           const needsAspectRatioChange = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;
           const isOutpainting = needsAspectRatioChange && (targetWidth > sourceWidth || targetHeight > sourceHeight);
-          const requiresMasterCanvas = isFaithfulMode && isOutpainting;
+          const requiresMasterCanvas = (isFaithfulMode || isCreativeMode) && isOutpainting;
 
           if (requiresMasterCanvas) {
             console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
-            console.log(`[MasterCanvas] 🔄 MASTER CANVAS ACTIVÉ: Outpainting Fidèle détecté`);
+            console.log(`[MasterCanvas] 🔄 MASTER CANVAS ACTIVÉ: Outpainting ${renderMode.toUpperCase()} détecté`);
             console.log(`[MasterCanvas] 📐 Extension: ${sourceWidth}x${sourceHeight} → ${targetWidth}x${targetHeight}`);
             console.log(`[MasterCanvas] 🧹 Magic Eraser points: ${removalPoints.length}`);
             console.log(`[MasterCanvas] 💰 Coût: 1 unité Nano (géométrie + eraser si présent)`);
@@ -428,7 +429,7 @@ serve(async (req) => {
               console.warn(`[MasterCanvas] ⚠️ Falling back to normal flow with CANVAS EXTENSION`);
             }
           } else {
-            console.log(`[MasterCanvas] ⏩ MASTER CANVAS IGNORÉ: Pas d'outpainting fidèle requis`);
+            console.log(`[MasterCanvas] ⏩ MASTER CANVAS IGNORÉ: Pas d'outpainting requis`);
             if (removalPoints.length > 0) {
               console.log(`[MasterCanvas] 🧹 Magic Eraser (${removalPoints.length} points) sera géré par le flux standard des variantes`);
             }
