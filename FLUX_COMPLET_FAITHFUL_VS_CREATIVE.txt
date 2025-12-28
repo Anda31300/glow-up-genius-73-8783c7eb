@@ -323,7 +323,76 @@ La Preservation compte le plus car votre identite est notre priorite.
 ================================================================================
 ================================================================================
 
-[v12.1] MASTER CANVAS - Pre-Processing Outpainting Architecture
+[v12.2] MASTER CANVAS CONDITIONNEL + MAGIC ERASER INTÉGRÉ
+==========================================================
+
+DATE: 2025-12-28
+
+RESUME: Optimisation economique du Master Canvas. Il ne s'active UNIQUEMENT pour
+l'outpainting (extension) en mode Fidele. Le Magic Eraser est embarque dans le
+Master Canvas quand les deux sont necessaires, sinon il reste gere par le flux
+standard des variantes (0 cout Nano supplementaire).
+
+ARCHITECTURE ECONOMIQUE:
+------------------------
+| Condition                    | Master Canvas | Magic Eraser          | Cout Nano |
+|------------------------------|---------------|----------------------|-----------|
+| Outpainting Fidele + Eraser  | ACTIVE        | Embarque             | 1 unite   |
+| Outpainting Fidele SEUL      | ACTIVE        | N/A                  | 1 unite   |
+| Eraser SANS Outpainting      | IGNORE        | Flux standard        | 0 unite   |
+| Pas d'Outpainting            | IGNORE        | N/A                  | 0 unite   |
+
+REGLE D'ACTIVATION:
+-------------------
+```typescript
+const isOutpainting = needsAspectRatioChange &&
+  (targetWidth > sourceWidth || targetHeight > sourceHeight);
+const requiresMasterCanvas = isFaithfulMode && isOutpainting;
+```
+EXPANSION ONLY: Le Master Canvas ne s'active que pour l'extension de matiere.
+
+NOUVELLE SIGNATURE prepareMasterCanvas:
+---------------------------------------
+```typescript
+interface MasterCanvasResult {
+  image: string;   // base64
+  width: number;
+  height: number;
+}
+
+async function prepareMasterCanvas(
+  originalImageBase64: string,
+  targetWidth: number,
+  targetHeight: number,
+  removalPoints: Array<{ x: number; y: number; radius?: number }> = []
+): Promise<MasterCanvasResult | null>
+```
+
+OVERLAY CONDITIONNEL (SECURITE):
+--------------------------------
+| Situation            | Overlay    | Raison                              |
+|----------------------|------------|-------------------------------------|
+| Outpainting SEUL     | APPLIQUE   | Protege le sujet (PIXEL PERFECT)    |
+| Outpainting + Eraser | DESACTIVE  | L'objet gomme reviendrait sinon     |
+
+TRANSLATION COORDONNEES ERASER:
+-------------------------------
+Formule pour recalculer les coordonnees (pourcentages 0-1) vers le nouveau canvas:
+```typescript
+const newX = (point.x * scaledWidth + offsetX) / targetWidth;
+const newY = (point.y * scaledHeight + offsetY) / targetHeight;
+```
+
+FICHIERS MODIFIES:
+- aiClient.ts: prepareMasterCanvas() nouvelle signature (~2519-2740)
+- aiClient.ts: detectImageDimensions() export (~46)
+- aiClient.ts: MasterCanvasResult interface (~2513-2517)
+- enhance-image/index.ts: Logique conditionnelle Master Canvas (~333-435)
+- enhance-image/index.ts: let removalPoints (mutable) (~152)
+
+----------------------------------------------------------
+
+[v12.1] MASTER CANVAS - Pre-Processing Outpainting Architecture (Deprecated by v12.2)
 ================================================================
 
 DATE: 2025-12-28

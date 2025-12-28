@@ -10,7 +10,8 @@ import {
   scoreImageWithGemini,
   callGeminiVisionForAnalysis,
   detectAspectRatio,  // 🎯 v9.6.3: For SCENE EXTENSION comparison
-  prepareMasterCanvas  // 🎨 v12.1: Master Canvas pre-processing for outpainting
+  detectImageDimensions,  // 🎨 v12.2: For Master Canvas dimension calculations
+  prepareMasterCanvas  // 🎨 v12.2: Master Canvas pre-processing for outpainting
 } from "../_shared/aiClient.ts";
 import {
   buildFaithfulPrompt,
@@ -148,7 +149,8 @@ serve(async (req) => {
     const precomputedStrategies = body.precomputedStrategies;
     const analysisData = body.analysisData;
     // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
-    const removalPoints = body.removalPoints || [];
+    // 🎨 v12.2: Made mutable - can be cleared after Master Canvas processes them
+    let removalPoints = body.removalPoints || [];
     const targetAspectRatio = body.targetAspectRatio || 'original';
 
     // 🎯 v10.0 SINGLE SHOT: Targeting parameters for intelligent single-variant generation
@@ -329,48 +331,92 @@ serve(async (req) => {
           }
 
           // =========================================================
-          // 🎨 v12.1 MASTER CANVAS: Pre-processing Outpainting
+          // 🎨 v12.2 MASTER CANVAS: Conditional Outpainting + Magic Eraser
           // =========================================================
-          // ARCHITECTURE: When faithful mode needs aspect ratio change, we:
-          // 1. Generate a Master Canvas (Nano - cheap) with outpainting + biometric completion
-          // 2. Swap the working image to this Master Canvas
-          // 3. Set effectiveOriginalRatio = targetAspectRatio (disables CANVAS EXTENSION in prompts)
-          // 4. The variants then only do "sublimation" (texture, lighting, sharpness) on a perfect base
-          //
-          // This moves all outpainting complexity to a single robust pre-processing step.
+          // ARCHITECTURE ÉCONOMIQUE:
+          // - Master Canvas s'active UNIQUEMENT pour l'Outpainting Fidèle (extension)
+          // - Si activé, il EMBARQUE le Magic Eraser (coordonnées recalculées)
+          // - Si pas d'Outpainting, Magic Eraser reste géré par le flux standard (0 coût Nano)
           // =========================================================
-          const needsMasterCanvas =
-            renderMode === 'faithful' &&
-            targetAspectRatio !== 'original' &&
-            targetAspectRatio !== effectiveOriginalRatio;
 
-          if (needsMasterCanvas) {
+          // Helper: Parse ratio string to numeric value (e.g., "16:9" → 1.778)
+          const parseRatioToNumeric = (ratioStr: string): number => {
+            if (!ratioStr || ratioStr === 'original') return 0;
+            const parts = ratioStr.split(':');
+            if (parts.length !== 2) return 0;
+            const [w, h] = parts.map(Number);
+            if (isNaN(w) || isNaN(h) || h === 0) return 0;
+            return w / h;
+          };
+
+          // Detect source image dimensions
+          const sourceDimensions = detectImageDimensions(workingImage);
+          const sourceWidth = sourceDimensions?.width || 1024;
+          const sourceHeight = sourceDimensions?.height || 1024;
+          console.log(`[MasterCanvas] 📏 Source dimensions: ${sourceWidth}x${sourceHeight}`);
+
+          // Calculate target dimensions using OPTION B (max dimension as base)
+          const maxSourceDimension = Math.max(sourceWidth, sourceHeight);
+          const targetRatioNumeric = parseRatioToNumeric(targetAspectRatio);
+          let targetWidth = sourceWidth;
+          let targetHeight = sourceHeight;
+
+          if (targetAspectRatio !== 'original' && targetRatioNumeric > 0) {
+            if (targetRatioNumeric >= 1) {
+              // Landscape or square: width is larger
+              targetWidth = maxSourceDimension;
+              targetHeight = Math.round(maxSourceDimension / targetRatioNumeric);
+            } else {
+              // Portrait: height is larger
+              targetHeight = maxSourceDimension;
+              targetWidth = Math.round(maxSourceDimension * targetRatioNumeric);
+            }
+            console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight} (ratio: ${targetAspectRatio})`);
+          }
+
+          // DÉCISION D'ACTIVATION: Outpainting Fidèle UNIQUEMENT (extension de matière)
+          const isFaithfulMode = renderMode === 'faithful';
+          const needsAspectRatioChange = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;
+          const isOutpainting = needsAspectRatioChange && (targetWidth > sourceWidth || targetHeight > sourceHeight);
+          const requiresMasterCanvas = isFaithfulMode && isOutpainting;
+
+          if (requiresMasterCanvas) {
             console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
-            console.log(`[MasterCanvas] 🎨 MASTER CANVAS PRE-PROCESSING TRIGGERED`);
-            console.log(`[MasterCanvas] 📐 Ratio change: ${effectiveOriginalRatio} → ${targetAspectRatio}`);
-            console.log(`[MasterCanvas] 🛡️ Mode: ${renderMode} (faithful = Master Canvas enabled)`);
+            console.log(`[MasterCanvas] 🔄 MASTER CANVAS ACTIVÉ: Outpainting Fidèle détecté`);
+            console.log(`[MasterCanvas] 📐 Extension: ${sourceWidth}x${sourceHeight} → ${targetWidth}x${targetHeight}`);
+            console.log(`[MasterCanvas] 🧹 Magic Eraser points: ${removalPoints.length}`);
+            console.log(`[MasterCanvas] 💰 Coût: 1 unité Nano (géométrie + eraser si présent)`);
             console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
 
-            sendEvent({ type: 'status', message: 'Preparing Master Canvas (outpainting + biometric completion)...' });
+            sendEvent({ type: 'status', message: 'Preparing Master Canvas (outpainting + eraser)...' });
 
             try {
+              // APPEL DU PRE-PROCESSING (Coût: 1 Unité Nano)
+              // On passe les removalPoints pour qu'ils soient traités dans la nouvelle géométrie
               const masterCanvasResult = await prepareMasterCanvas(
                 workingImage,
-                targetAspectRatio,
-                effectiveOriginalRatio
+                targetWidth,
+                targetHeight,
+                removalPoints  // Points eraser (ou tableau vide)
               );
 
               if (masterCanvasResult) {
                 // ═══════════════════════════════════════════════════════════
-                // THE SWAP: Replace working image with Master Canvas
+                // MISE À JOUR DU CONTEXTE GLOBAL
                 // ═══════════════════════════════════════════════════════════
-                workingImage = masterCanvasResult;
+                workingImage = masterCanvasResult.image;
                 effectiveOriginalRatio = targetAspectRatio;  // CRITICAL: Disables CANVAS EXTENSION in prompts
 
                 console.log(`[MasterCanvas] ✅ SWAP COMPLETE`);
-                console.log(`[MasterCanvas] 📊 New working image size: ${workingImage.length} chars`);
-                console.log(`[MasterCanvas] 📐 effectiveOriginalRatio = ${effectiveOriginalRatio} (matches target → no more CANVAS EXTENSION)`);
-                console.log(`[MasterCanvas] 💡 Variants will now do sublimation only (texture, lighting, sharpness)`);
+                console.log(`[MasterCanvas] 📊 New dimensions: ${masterCanvasResult.width}x${masterCanvasResult.height}`);
+                console.log(`[MasterCanvas] 📐 effectiveOriginalRatio = ${effectiveOriginalRatio} (matches target → no CANVAS EXTENSION)`);
+
+                // NETTOYAGE DES FLAGS (CRUCIAL)
+                // Si on a traité l'eraser dans le Master Canvas, on vide la liste pour les variantes
+                if (removalPoints && removalPoints.length > 0) {
+                  console.log(`[MasterCanvas] ✨ Eraser appliqué sur Master Canvas. Liste vidée pour les variantes.`);
+                  removalPoints = [];  // Vidé pour ne pas re-gommes dans les variantes
+                }
 
                 sendEvent({ type: 'status', message: 'Master Canvas ready. Starting variant generation...' });
               } else {
@@ -382,7 +428,10 @@ serve(async (req) => {
               console.warn(`[MasterCanvas] ⚠️ Falling back to normal flow with CANVAS EXTENSION`);
             }
           } else {
-            console.log(`[MasterCanvas] ⏭️ SKIPPED (no ratio change needed or not faithful mode)`);
+            console.log(`[MasterCanvas] ⏩ MASTER CANVAS IGNORÉ: Pas d'outpainting fidèle requis`);
+            if (removalPoints.length > 0) {
+              console.log(`[MasterCanvas] 🧹 Magic Eraser (${removalPoints.length} points) sera géré par le flux standard des variantes`);
+            }
           }
 
           // =========================================================

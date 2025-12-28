@@ -1,13 +1,117 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v12.1 - Master Canvas Pre-processing
+**Version**: v12.2 - Master Canvas Conditionnel + Magic Eraser Intégré
 **Date**: 2025-12-28
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🎬 v12.1 - MASTER CANVAS PRE-PROCESSING
+## 🎬 v12.2 - MASTER CANVAS CONDITIONNEL + MAGIC ERASER
+
+### Contexte
+v12.1 introduisait le Master Canvas mais s'activait pour tout changement de ratio. v12.2 optimise l'économie et intègre le Magic Eraser.
+
+### Architecture Économique
+
+| Condition | Master Canvas | Magic Eraser | Coût Nano |
+|-----------|---------------|--------------|-----------|
+| Outpainting Fidèle + Eraser | ✅ ACTIVÉ | Embarqué dans Master Canvas | 1 unité |
+| Outpainting Fidèle SEUL | ✅ ACTIVÉ | N/A | 1 unité |
+| Eraser SANS Outpainting | ❌ IGNORÉ | Flux standard (prompt variantes) | 0 unité |
+| Pas d'Outpainting | ❌ IGNORÉ | N/A | 0 unité |
+
+### Règle d'Activation
+
+```typescript
+const isOutpainting = needsAspectRatioChange && (targetWidth > sourceWidth || targetHeight > sourceHeight);
+const requiresMasterCanvas = isFaithfulMode && isOutpainting;
+```
+
+**EXPANSION ONLY**: Le Master Canvas ne s'active que pour l'extension de matière, pas pour le crop.
+
+### Nouvelle Signature prepareMasterCanvas
+
+```typescript
+interface MasterCanvasResult {
+  image: string;   // base64
+  width: number;
+  height: number;
+}
+
+async function prepareMasterCanvas(
+  originalImageBase64: string,
+  targetWidth: number,
+  targetHeight: number,
+  removalPoints: Array<{ x: number; y: number; radius?: number }> = []
+): Promise<MasterCanvasResult | null>
+```
+
+### Flux d'Exécution v12.2
+
+```
+1. DÉTECTION DIMENSIONS:
+   - sourceDimensions = detectImageDimensions(workingImage)
+   - targetDimensions = calculer via max(source) × targetRatio
+
+2. CONDITION D'ACTIVATION:
+   - isOutpainting = (targetWidth > sourceWidth OR targetHeight > sourceHeight)
+   - requiresMasterCanvas = isFaithfulMode && isOutpainting
+
+3. SI MASTER CANVAS ACTIVÉ:
+   A. CONTAIN FIT: Source redimensionnée pour tenir dans le canvas sans crop
+   B. CENTRAGE: Calcul offsetX, offsetY pour centrer
+   C. TRANSLATION ERASER: Coordonnées recalculées pour nouvelle géométrie
+   D. OVERLAY CONDITIONNEL:
+      - Si Eraser présent: Overlay DÉSACTIVÉ (sinon objet revient)
+      - Si pas d'Eraser: Overlay ACTIVÉ (protection sujet)
+   E. APPEL NANO: Strength 0.85, prompt dynamique (outpainting + eraser si présent)
+   F. NETTOYAGE FLAGS:
+      - effectiveOriginalRatio = targetAspectRatio
+      - removalPoints = [] (si traités)
+
+4. SI MASTER CANVAS IGNORÉ:
+   - Magic Eraser reste géré par prompt variantes (coût: 0)
+```
+
+### Composite Overlay Safety v12.2
+
+| Situation | Overlay | Raison |
+|-----------|---------|--------|
+| Outpainting SEUL | ✅ Appliqué | Protège le sujet (PIXEL PERFECT) |
+| Outpainting + Eraser | ❌ Désactivé | L'objet gommé reviendrait sinon |
+
+### Translation Coordonnées Eraser
+
+Formule pour recalculer les coordonnées (pourcentages 0-1) vers le nouveau canvas:
+
+```typescript
+const newX = (point.x * scaledWidth + offsetX) / targetWidth;
+const newY = (point.y * scaledHeight + offsetY) / targetHeight;
+```
+
+### Fichiers Modifiés
+
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `aiClient.ts` | `prepareMasterCanvas()` - nouvelle signature | ~2519-2740 |
+| `aiClient.ts` | `detectImageDimensions()` - export | ~46 |
+| `aiClient.ts` | `MasterCanvasResult` interface | ~2513-2517 |
+| `enhance-image/index.ts` | Logique conditionnelle Master Canvas | ~333-435 |
+| `enhance-image/index.ts` | `let removalPoints` (mutable) | ~152 |
+
+### Localisation
+
+```
+📍 MasterCanvasResult interface: aiClient.ts:2513-2517
+📍 prepareMasterCanvas: aiClient.ts:2519-2740
+📍 Master Canvas Condition: enhance-image/index.ts:377-381
+📍 Master Canvas Interception: enhance-image/index.ts:383-435
+```
+
+---
+
+## 🎬 v12.1 - MASTER CANVAS PRE-PROCESSING (Deprecated → Enhanced by v12.2)
 
 ### Contexte
 v12.0 (NATURAL CANVAS INTEGRATION) améliorait les prompts mais l'outpainting échouait encore avec le "Syndrome du Nain" et le "Cadre dans le Cadre" car l'IA tentait de faire tout en une seule passe.
@@ -19,50 +123,9 @@ v12.0 (NATURAL CANVAS INTEGRATION) améliorait les prompts mais l'outpainting é
 | **Passe 1 (Master Canvas)** | Nano Banana (économique) | Géométrie, composition, anatomie | 0.80 |
 | **Passe 2 (Variantes)** | Flux 2 Max (premium) | Texture HD, lumière, détails fins | 0.40-0.60 |
 
-### Nouveau Flux d'Exécution
-
-```
-1. DÉTECTION: isFaithful && targetRatio ≠ originalRatio
-2. MASTER CANVAS (Nano - Economy Pass):
-   - Génération outpainting avec strength 0.80
-   - COMPOSITE OVERLAY: Original recollé au centre (PIXEL PERFECT)
-   - Résultat: Base géométrique parfaite
-3. SWAP CRITIQUE:
-   - workingImage = masterCanvasResult
-   - effectiveOriginalRatio = targetAspectRatio
-   - → Désactive CANVAS EXTENSION dans les prompts suivants
-4. VARIANTES (Flux - Sublimation Pass):
-   - Reçoivent une image déjà outpaintée
-   - Ne font que texture, lumière, netteté
-   - Strength modérée (0.40-0.60) pour lissage couture
-```
-
-### Composite Overlay Safety
-
-Après génération Nano (strength 0.80), l'image originale est recollée au centre:
-- Le sujet reste **PIXEL PERFECT** (non touché par l'IA)
-- Seules les bordures générées sont nouvelles
-- Les variantes (Passe 2) lissent la couture avec strength douce
-
-### Fichiers Modifiés
-
-| Fichier | Modification | Ligne Approx. |
-|---------|--------------|---------------|
-| `aiClient.ts` | `prepareMasterCanvas()` function | ~2445-2650 |
-| `enhance-image/index.ts` | Master Canvas interception | ~331-386 |
-| `enhance-image/index.ts` | `workingImage` / `effectiveOriginalRatio` | ~164-167 |
-
-### Localisation
-
-```
-📍 prepareMasterCanvas: aiClient.ts:2507-2649
-📍 Master Canvas Interception: enhance-image/index.ts:331-386
-📍 Variable Swap: enhance-image/index.ts:164-167
-```
-
 ---
 
-## 🎬 v12.0 - NATURAL CANVAS INTEGRATION PROTOCOL (Deprecated → Enhanced by v12.1)
+## 🎬 v12.0 - NATURAL CANVAS INTEGRATION PROTOCOL (Deprecated → Enhanced by v12.2)
 
 ### Contexte
 Malgré les corrections v10.16/v10.17, l'outpainting fidèle échouait toujours avec :

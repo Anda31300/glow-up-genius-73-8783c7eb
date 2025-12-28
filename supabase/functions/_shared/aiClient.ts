@@ -41,8 +41,9 @@ const STANDARD_ASPECT_RATIOS: { ratio: number; label: string }[] = [
 /**
  * Detect image dimensions from base64 data URL
  * Supports PNG, JPEG, GIF headers
+ * @exported v12.2 for Master Canvas dimension calculations
  */
-function detectImageDimensions(base64DataUrl: string): { width: number; height: number } | null {
+export function detectImageDimensions(base64DataUrl: string): { width: number; height: number } | null {
   try {
     // Remove data URL prefix
     const base64Clean = base64DataUrl.replace(/^data:image\/\w+;base64,/, '');
@@ -2495,41 +2496,120 @@ function bytesToBase64DataUrl(bytes: Uint8Array, mimeType: string = 'image/png')
 }
 
 /**
- * Prepares a Master Canvas by outpainting the source image to target ratio.
- * Uses NANO model (Economy Pass) for geometry-only generation.
- * Applies Composite Overlay safety: pastes original back at center after generation.
+ * v12.2 MASTER CANVAS - Pre-processing Outpainting avec Magic Eraser intégré
+ *
+ * ARCHITECTURE:
+ * - CONTAIN fit: L'image source est redimensionnée pour tenir dans le canvas cible
+ * - CENTRAGE: L'image source est centrée dans le canvas
+ * - ERASER TRANSLATION: Les coordonnées eraser sont recalculées pour le nouveau canvas
+ * - OVERLAY CONDITIONNEL: Overlay appliqué SEULEMENT si pas d'eraser (sinon l'objet revient)
  *
  * @param originalImageBase64 - Source image as base64 data URL
- * @param targetAspectRatio - Target aspect ratio (e.g., "1:1", "16:9")
- * @param originalAspectRatio - Original aspect ratio for logging
- * @returns Base64 data URL of the outpainted Master Canvas, or null on failure
+ * @param targetWidth - Target canvas width in pixels
+ * @param targetHeight - Target canvas height in pixels
+ * @param removalPoints - Magic Eraser points (normalized 0-1 coordinates)
+ * @returns Object { image, width, height } or null on failure
  */
+export interface MasterCanvasResult {
+  image: string;
+  width: number;
+  height: number;
+}
+
 export async function prepareMasterCanvas(
   originalImageBase64: string,
-  targetAspectRatio: string,
-  originalAspectRatio?: string
-): Promise<string | null> {
-  console.log(`[MasterCanvas] 🎨 v12.1 MASTER CANVAS PREPARATION STARTING`);
-  console.log(`[MasterCanvas] 📐 Ratio: ${originalAspectRatio || 'unknown'} → ${targetAspectRatio}`);
-  console.log(`[MasterCanvas] 💰 ECONOMY STRUCTURE PASS: Using NANO model (geometry-only)`);
-  console.log(`[MasterCanvas] 🛡️ COMPOSITE OVERLAY: Original will be pasted back at center`);
+  targetWidth: number,
+  targetHeight: number,
+  removalPoints: Array<{ x: number; y: number; radius?: number }> = []
+): Promise<MasterCanvasResult | null> {
+  console.log(`[MasterCanvas] 🎨 v12.2 MASTER CANVAS PREPARATION STARTING`);
+  console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
+  console.log(`[MasterCanvas] 💰 ECONOMY STRUCTURE PASS: Using NANO model (geometry + eraser)`);
+  console.log(`[MasterCanvas] 🧹 Eraser points: ${removalPoints.length}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 1: Detect original image dimensions for later overlay
+  // STEP 1: Detect source image dimensions
   // ═══════════════════════════════════════════════════════════════════════════
-  const originalDimensions = detectImageDimensions(originalImageBase64);
-  if (!originalDimensions) {
-    console.error(`[MasterCanvas] ❌ Failed to detect original image dimensions`);
+  const sourceDimensions = detectImageDimensions(originalImageBase64);
+  if (!sourceDimensions) {
+    console.error(`[MasterCanvas] ❌ Failed to detect source image dimensions`);
     return null;
   }
-  console.log(`[MasterCanvas] 📏 Original dimensions: ${originalDimensions.width}x${originalDimensions.height}`);
+  const sourceWidth = sourceDimensions.width;
+  const sourceHeight = sourceDimensions.height;
+  console.log(`[MasterCanvas] 📏 Source dimensions: ${sourceWidth}x${sourceHeight}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // MASTER CANVAS PROMPT - Geometry + Biometric Extension + Seamless Blending
+  // STEP 2: Calculate CONTAIN fit (best fit without cropping)
+  // L'image source doit être la plus grande possible dans le canvas sans être rognée
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_PROMPT = `High-quality Outpainting for ${targetAspectRatio} format.
+  const scaleX = targetWidth / sourceWidth;
+  const scaleY = targetHeight / sourceHeight;
+  const containScale = Math.min(scaleX, scaleY);  // CONTAIN = min scale (fits inside)
 
-1. SCENE EXTENSION: Fill the empty areas with coherent background context matching the original scene's perspective, lighting direction, and color temperature.
+  const scaledWidth = Math.round(sourceWidth * containScale);
+  const scaledHeight = Math.round(sourceHeight * containScale);
+
+  // Calculate offset for centering
+  const offsetX = Math.round((targetWidth - scaledWidth) / 2);
+  const offsetY = Math.round((targetHeight - scaledHeight) / 2);
+
+  console.log(`[MasterCanvas] 📐 CONTAIN fit: ${sourceWidth}x${sourceHeight} → ${scaledWidth}x${scaledHeight} (scale: ${containScale.toFixed(3)})`);
+  console.log(`[MasterCanvas] 📍 Centering offset: (${offsetX}, ${offsetY})`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 3: Translate eraser coordinates to new canvas geometry
+  // Les coordonnées sont normalisées (0-1) relatives à l'image source
+  // On doit les recalculer pour le canvas cible
+  // ═══════════════════════════════════════════════════════════════════════════
+  const hasEraserPoints = removalPoints && removalPoints.length > 0;
+  let translatedEraserPrompt = '';
+
+  if (hasEraserPoints) {
+    console.log(`[MasterCanvas] 🧹 Translating ${removalPoints.length} eraser points to new geometry`);
+
+    const translatedPoints = removalPoints.map((point, idx) => {
+      // Formule de translation:
+      // newX = (oldX * sourceWidth * containScale + offsetX) / targetWidth
+      // newY = (oldY * sourceHeight * containScale + offsetY) / targetHeight
+      const newX = (point.x * scaledWidth + offsetX) / targetWidth;
+      const newY = (point.y * scaledHeight + offsetY) / targetHeight;
+      const newRadius = point.radius ? point.radius * containScale : 0.05;
+
+      console.log(`[MasterCanvas] 🎯 Point ${idx + 1}: (${(point.x * 100).toFixed(1)}%, ${(point.y * 100).toFixed(1)}%) → (${(newX * 100).toFixed(1)}%, ${(newY * 100).toFixed(1)}%)`);
+
+      return { x: newX, y: newY, radius: newRadius };
+    });
+
+    // Build eraser prompt section
+    const eraserDescriptions = translatedPoints.map((p, i) =>
+      `Point ${i + 1}: at ${(p.x * 100).toFixed(0)}% from left, ${(p.y * 100).toFixed(0)}% from top`
+    ).join('. ');
+
+    translatedEraserPrompt = `
+
+MAGIC ERASER (CRITICAL):
+Remove the object/element at the following coordinates and fill seamlessly with matching background:
+${eraserDescriptions}.
+The removal must be INVISIBLE - no seams, no artifacts, no evidence of editing.`;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 4: SÉCURITÉ OVERLAY
+  // Si on gomme (Eraser), pas d'overlay (sinon l'objet revient)
+  // Si on étend juste (Outpainting), Overlay OUI (pour protéger le sujet)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const shouldApplyOverlay = !hasEraserPoints;
+  console.log(`[MasterCanvas] 🛡️ OVERLAY SAFETY: ${shouldApplyOverlay ? 'WILL APPLY (no eraser)' : 'DISABLED (eraser active - object would return)'}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 5: Build dynamic prompt
+  // ═══════════════════════════════════════════════════════════════════════════
+  const targetRatioLabel = `${targetWidth}:${targetHeight}`;
+
+  const MASTER_CANVAS_PROMPT = `High-quality Outpainting for ${targetRatioLabel} format.
+
+1. SCENE EXTENSION: Fill the empty black/transparent areas with coherent background context matching the original scene's perspective, lighting direction, and color temperature.
 
 2. SEAMLESS BLENDING (CRITICAL): Completely DISSOLVE the rectangular hard edges of the central source image. There must be NO visible seams, frames, boxes, or boundaries where the original pixels end. The transition must be photorealistic and undetectable.
 
@@ -2539,27 +2619,32 @@ export async function prepareMasterCanvas(
 
 5. IDENTITY PRESERVATION: Do NOT distort or alter the existing central subject. The face and body proportions of the original must remain EXACTLY as photographed.
 
-6. NATURAL INTEGRATION: The subject should sit naturally in the expanded frame. The result must look like a professional photograph taken with appropriate framing.
+6. NATURAL INTEGRATION: The subject should sit naturally in the expanded frame. The result must look like a professional photograph taken with appropriate framing.${translatedEraserPrompt}
 
-SUCCESS CRITERIA: Seamless extension with invisible boundaries, complete anatomy, grounded subject, preserved identity.`;
+SUCCESS CRITERIA: Seamless extension with invisible boundaries, complete anatomy, grounded subject, preserved identity${hasEraserPoints ? ', clean object removal' : ''}.`;
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 2: CALL NANO BANANA (FORCED - Economy Structure Pass)
-  // Strength: 0.80 (high - freedom to generate missing content)
+  // STEP 6: CALL NANO BANANA (FORCED - Economy Structure Pass)
+  // Strength: 0.85 (high - freedom to generate missing content)
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_STRENGTH = 0.80;  // High strength for geometry generation
+  const MASTER_CANVAS_STRENGTH = 0.85;  // High strength for geometry + eraser generation
 
-  console.log(`[MasterCanvas] 🍌 STEP 2: Calling NANO BANANA with strength=${MASTER_CANVAS_STRENGTH}`);
+  console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with strength=${MASTER_CANVAS_STRENGTH}`);
   console.log(`[MasterCanvas] 📝 Prompt length: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   let generatedCanvasBase64: string | null = null;
 
   try {
+    // Calculate aspect ratio string for Nano
+    const aspectRatioStr = targetWidth >= targetHeight
+      ? `${Math.round(targetWidth / Math.gcd(targetWidth, targetHeight))}:${Math.round(targetHeight / Math.gcd(targetWidth, targetHeight))}`
+      : `${Math.round(targetWidth / Math.gcd(targetWidth, targetHeight))}:${Math.round(targetHeight / Math.gcd(targetWidth, targetHeight))}`;
+
     generatedCanvasBase64 = await callNanoBananaImageGeneration(
       MASTER_CANVAS_PROMPT,
       originalImageBase64,
       {
-        aspectRatio: targetAspectRatio,
+        aspectRatio: aspectRatioStr,
         strength: MASTER_CANVAS_STRENGTH,
         renderMode: 'faithful',  // Bypass optimizer - keep technical directives
         mode: 'balanced'         // Neutral mode for geometry pass
@@ -2571,7 +2656,7 @@ SUCCESS CRITERIA: Seamless extension with invisible boundaries, complete anatomy
       return null;
     }
 
-    console.log(`[MasterCanvas] ✅ STEP 2 COMPLETE: AI generation successful`);
+    console.log(`[MasterCanvas] ✅ STEP 6 COMPLETE: AI generation successful`);
 
   } catch (error) {
     console.error(`[MasterCanvas] ❌ NANO BANANA FAILED:`, error instanceof Error ? error.message : 'Unknown error');
@@ -2579,72 +2664,78 @@ SUCCESS CRITERIA: Seamless extension with invisible boundaries, complete anatomy
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 3: COMPOSITE OVERLAY - Paste original back at center (PIXEL PERFECT)
-  // This ensures the subject is UNTOUCHED by AI, only the borders are generated.
-  // The variants (Passe 2) will smooth the seam with softer strength.
+  // STEP 7: COMPOSITE OVERLAY (CONDITIONNEL)
+  // SEULEMENT si pas d'eraser actif (sinon l'objet gommé reviendrait)
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] 🛡️ STEP 3: COMPOSITE OVERLAY - Pasting original at center`);
+  let finalImageBase64 = generatedCanvasBase64;
 
-  try {
-    // Import imagescript dynamically (Deno compatible)
-    const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
+  if (shouldApplyOverlay) {
+    console.log(`[MasterCanvas] 🛡️ STEP 7: COMPOSITE OVERLAY - Pasting original at center`);
 
-    // Decode the generated canvas
-    const generatedBytes = base64ToBytes(generatedCanvasBase64);
-    const generatedImage = await decode(generatedBytes) as InstanceType<typeof Image>;
+    try {
+      // Import imagescript dynamically (Deno compatible)
+      const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
 
-    if (!generatedImage) {
-      console.error(`[MasterCanvas] ❌ Failed to decode generated canvas`);
-      return generatedCanvasBase64;  // Fallback: return without overlay
+      // Decode the generated canvas
+      const generatedBytes = base64ToBytes(generatedCanvasBase64);
+      const generatedImage = await decode(generatedBytes) as InstanceType<typeof Image>;
+
+      if (!generatedImage) {
+        console.error(`[MasterCanvas] ❌ Failed to decode generated canvas`);
+        // Continue without overlay
+      } else {
+        // Decode the original image
+        const originalBytes = base64ToBytes(originalImageBase64);
+        const originalImage = await decode(originalBytes) as InstanceType<typeof Image>;
+
+        if (originalImage) {
+          // Resize original to CONTAIN fit dimensions
+          const resizedOriginal = originalImage.resize(scaledWidth, scaledHeight);
+
+          console.log(`[MasterCanvas] 📐 Overlay: ${scaledWidth}x${scaledHeight} at (${offsetX}, ${offsetY})`);
+
+          // Composite: paste original on top of generated canvas
+          generatedImage.composite(resizedOriginal, offsetX, offsetY);
+
+          // Encode back to base64
+          const compositeBytes = await generatedImage.encode();
+          finalImageBase64 = bytesToBase64DataUrl(compositeBytes, 'image/png');
+
+          console.log(`[MasterCanvas] ✅ COMPOSITE OVERLAY COMPLETE`);
+          console.log(`[MasterCanvas] 💡 Subject is PIXEL PERFECT. Ready for variant sublimation.`);
+        }
+      }
+    } catch (overlayError) {
+      console.error(`[MasterCanvas] ⚠️ OVERLAY FAILED:`, overlayError instanceof Error ? overlayError.message : 'Unknown error');
+      console.log(`[MasterCanvas] ⚠️ Continuing WITHOUT overlay (fallback)`);
     }
+  } else {
+    console.log(`[MasterCanvas] ⏭️ STEP 7 SKIPPED: No overlay (eraser active)`);
+  }
 
-    const canvasWidth = generatedImage.width;
-    const canvasHeight = generatedImage.height;
-    console.log(`[MasterCanvas] 📏 Generated canvas dimensions: ${canvasWidth}x${canvasHeight}`);
+  // ═══════════════════════════════════════════════════════════════════════════
+  // RETURN: Object with image and dimensions
+  // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.2 COMPLETE`);
+  console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
-    // Decode the original image
-    const originalBytes = base64ToBytes(originalImageBase64);
-    const originalImage = await decode(originalBytes) as InstanceType<typeof Image>;
+  return {
+    image: finalImageBase64,
+    width: targetWidth,
+    height: targetHeight
+  };
+}
 
-    if (!originalImage) {
-      console.error(`[MasterCanvas] ❌ Failed to decode original image`);
-      return generatedCanvasBase64;  // Fallback: return without overlay
-    }
+// Helper: Calculate GCD for aspect ratio simplification
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b);
+}
 
-    // Calculate center position for overlay
-    // The original should be scaled to fit-height (touching top and bottom)
-    const scaleRatio = canvasHeight / originalImage.height;
-    const scaledWidth = Math.round(originalImage.width * scaleRatio);
-    const scaledHeight = canvasHeight;
-
-    console.log(`[MasterCanvas] 📐 Scaling original: ${originalImage.width}x${originalImage.height} → ${scaledWidth}x${scaledHeight} (ratio: ${scaleRatio.toFixed(3)})`);
-
-    // Resize original to fit-height
-    const resizedOriginal = originalImage.resize(scaledWidth, scaledHeight);
-
-    // Calculate center position
-    const centerX = Math.round((canvasWidth - scaledWidth) / 2);
-    const centerY = 0;  // Top-aligned since we fit-height
-
-    console.log(`[MasterCanvas] 📍 Overlay position: (${centerX}, ${centerY})`);
-
-    // Composite: paste original on top of generated canvas
-    generatedImage.composite(resizedOriginal, centerX, centerY);
-
-    // Encode back to base64
-    const compositeBytes = await generatedImage.encode();
-    const compositeBase64 = bytesToBase64DataUrl(compositeBytes, 'image/png');
-
-    console.log(`[MasterCanvas] ✅ COMPOSITE OVERLAY COMPLETE`);
-    console.log(`[MasterCanvas] 📊 Output size: ${compositeBase64.length} chars`);
-    console.log(`[MasterCanvas] 💡 Subject is PIXEL PERFECT. Ready for variant sublimation (Passe 2)`);
-
-    return compositeBase64;
-
-  } catch (overlayError) {
-    console.error(`[MasterCanvas] ⚠️ OVERLAY FAILED:`, overlayError instanceof Error ? overlayError.message : 'Unknown error');
-    console.log(`[MasterCanvas] ⚠️ Returning generated canvas WITHOUT overlay (fallback)`);
-    return generatedCanvasBase64;  // Fallback: return without overlay
+// Attach gcd to Math for use in prompt
+declare global {
+  interface Math {
+    gcd(a: number, b: number): number;
   }
 }
+Math.gcd = gcd;
 
