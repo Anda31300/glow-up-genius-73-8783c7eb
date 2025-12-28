@@ -2520,9 +2520,11 @@ export async function prepareMasterCanvas(
   originalImageBase64: string,
   targetWidth: number,
   targetHeight: number,
-  removalPoints: Array<{ x: number; y: number; radius?: number }> = []
+  removalPoints: Array<{ x: number; y: number; radius?: number }> = [],
+  renderMode: 'faithful' | 'creative' = 'faithful'  // v12.4.1: LOI 3 FIX - Creative mode = NO overlay
 ): Promise<MasterCanvasResult | null> {
-  console.log(`[MasterCanvas] 🎨 v12.3 MASTER CANVAS - ANATOMICAL MARGIN GEOMETRY`);
+  console.log(`[MasterCanvas] 🎨 v12.4.1 MASTER CANVAS - ANATOMICAL MARGIN GEOMETRY + MODE-AWARE OVERLAY`);
+  console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
   console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
   console.log(`[MasterCanvas] 💰 ECONOMY STRUCTURE PASS: Using NANO model (geometry + eraser)`);
   console.log(`[MasterCanvas] 🧹 Eraser points: ${removalPoints.length}`);
@@ -2576,10 +2578,34 @@ export async function prepareMasterCanvas(
   // STEP 3: PRE-MASKING - Créer le canvas avec l'image positionnée
   // Si eraser présent: dessiner des zones grises pour "détruire" les pixels
   // ═══════════════════════════════════════════════════════════════════════════
+  //
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v12.4.1 LOI 3 (INTENSITY) FIX - OVERLAY CONDITIONNEL PAR MODE
+  // ═══════════════════════════════════════════════════════════════════════════
+  // FAITHFUL MODE: Overlay appliqué (recoller l'original) pour préserver l'identité
+  // CREATIVE MODE: PAS d'overlay - l'IA a la liberté de transformer (allowGeometryCorrection)
+  //
+  // La Bible dit que le Mode Créatif a des permissions étendues:
+  // - allowBackgroundReplace: true
+  // - allowGeometryCorrection: true
+  //
+  // Si on appliquait l'overlay en mode Créatif, on violerait la Loi 3 car on
+  // interdirait la transformation que le mode est censé permettre.
+  // ═══════════════════════════════════════════════════════════════════════════
   const hasEraserPoints = removalPoints && removalPoints.length > 0;
-  const shouldApplyOverlay = !hasEraserPoints;
+  const isFaithfulMode = renderMode === 'faithful';
 
-  console.log(`[MasterCanvas] 🛡️ OVERLAY SAFETY: ${shouldApplyOverlay ? 'WILL APPLY (no eraser)' : 'DISABLED (eraser active)'}`);
+  // LOI 3: Overlay SEULEMENT si Faithful ET pas d'eraser
+  // Creative = jamais d'overlay (liberté de transformation)
+  const shouldApplyOverlay = isFaithfulMode && !hasEraserPoints;
+
+  console.log(`[MasterCanvas] 🛡️ OVERLAY LOGIC v12.4.1:`);
+  console.log(`[MasterCanvas]    Mode: ${renderMode.toUpperCase()}`);
+  console.log(`[MasterCanvas]    Eraser points: ${hasEraserPoints ? 'YES' : 'NO'}`);
+  console.log(`[MasterCanvas]    Will apply overlay: ${shouldApplyOverlay ? 'YES (Faithful + no eraser)' : 'NO'}`);
+  if (!isFaithfulMode) {
+    console.log(`[MasterCanvas]    📐 LOI 3 RESPECTED: Creative mode = NO overlay (transformation freedom)`);
+  }
 
   // Import imagescript for canvas operations
   const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");

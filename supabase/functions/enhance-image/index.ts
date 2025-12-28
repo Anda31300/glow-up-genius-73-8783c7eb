@@ -394,11 +394,13 @@ serve(async (req) => {
             try {
               // APPEL DU PRE-PROCESSING (Coût: 1 Unité Nano)
               // On passe les removalPoints pour qu'ils soient traités dans la nouvelle géométrie
+              // v12.4.1: On passe renderMode pour que l'overlay respecte la LOI 3
               const masterCanvasResult = await prepareMasterCanvas(
                 workingImage,
                 targetWidth,
                 targetHeight,
-                removalPoints  // Points eraser (ou tableau vide)
+                removalPoints,  // Points eraser (ou tableau vide)
+                renderMode      // v12.4.1: LOI 3 - Creative mode = NO overlay
               );
 
               if (masterCanvasResult) {
