@@ -1383,17 +1383,40 @@ The subject should occupy a SIMILAR visual presence as in the original photo.
 The new frame simply reveals MORE ENVIRONMENT around the same-sized subject.
 
 ═══════════════════════════════════════════════════════════════════════════
-🦶 ANATOMICAL COMPLETION (IF BODY WAS CROPPED)
+🧬 CRITICAL BIOMETRIC EXTENSION v10.17 (ANATOMICAL COMPLETION RULE)
 ═══════════════════════════════════════════════════════════════════════════
-If the original image cropped body parts, COMPLETE them naturally:
-• FEET CUT: Generate realistic feet/shoes matching visible clothing style
-• LEGS CUT: Continue legs to feet with correct proportions
-• ARMS CUT: Extend arms naturally if frame extends sideways
-• HEAD CUT: Generate hair continuation and natural headroom
+RULE: Since the canvas is expanding, NO body parts shall remain cut off by
+the frame boundary. The subject must be COMPLETE within the new view.
 
-GROUNDING RULE: The subject MUST connect to the ground/floor surface.
-No floating figures. Feet must rest on a visible surface.
-Extended anatomy inherits the same lighting and color grading as original.
+BIOMETRIC ANALYSIS & SYNTHESIS:
+• Analyze visible skin tone, texture, muscle structure (neck, shoulders,
+  visible arms) and body type from the original image.
+• Use this biometric data to generate anatomically correct missing limbs
+  (arms, hands, legs, feet) that PERFECTLY match the subject's physique.
+• INFERENCE LOGIC: Biacromial width, neck musculature, and visible tissue
+  define the body structure. Generated parts must obey these proportions.
+
+CLOTHING CONTINUATION:
+• Extend existing garments SEAMLESSLY. Match the EXACT fabric texture,
+  drape, folds, light interaction, and color patterns of visible clothing.
+• If shirt is visible → extend to full garment. If pants are cut → continue
+  to shoes with same style, color, and fit.
+
+SEAMLESS INTEGRATION:
+• The transition from original body parts to generated parts must be
+  COMPLETELY INVISIBLE. No seams, no color shifts, no texture breaks.
+• Generated skin must match exact tone, luminosity, and texture of original.
+
+GROUNDING (MANDATORY):
+• Generated feet MUST plant REALISTICALLY on the floor surface.
+• Correct contact shadows where feet meet ground.
+• No floating figures. Natural weight distribution visible.
+
+FORBIDDEN:
+• ❌ Leaving limbs cropped at frame boundary = FAILURE
+• ❌ Anatomically incorrect proportions = FAILURE
+• ❌ Visible transition between original and generated = FAILURE
+• ❌ Floating subject with no ground contact = FAILURE
 
 ═══════════════════════════════════════════════════════════════════════════
 🌍 ENVIRONMENT EXTENSION (COHERENT WORLD-BUILDING)

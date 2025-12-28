@@ -1,9 +1,64 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v10.16 - Canvas Extension (Constant Focal Length)
+**Version**: v10.17 - Critical Biometric Extension
 **Date**: 2025-12-28
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
+
+---
+
+## 🎬 v10.17 - CRITICAL BIOMETRIC EXTENSION
+
+### Contexte
+Le bloc ANATOMICAL COMPLETION v10.16 était trop basique. Lors de l'outpainting fidèle avec extension de corps coupé, l'IA ne recevait pas d'instructions suffisamment détaillées pour reconstruire le corps de manière biométriquement cohérente.
+
+### Problème Identifié
+| Ancien Bloc (v10.16) | Limitation |
+|---------------------|------------|
+| `FEET CUT: Generate realistic feet/shoes` | Trop générique, pas de référence aux proportions visibles |
+| `LEGS CUT: Continue legs to feet` | Pas d'analyse biométrique du sujet |
+| `ARMS CUT: Extend arms naturally` | Pas de correspondance texture/couleur de peau |
+| `GROUNDING RULE: connect to floor` | Pas de mention des ombres de contact |
+
+### Solution: CRITICAL BIOMETRIC EXTENSION v10.17
+
+#### Nouveau Bloc (remplace ANATOMICAL COMPLETION)
+```
+🧬 CRITICAL BIOMETRIC EXTENSION v10.17 (ANATOMICAL COMPLETION RULE)
+
+RULE: Since the canvas is expanding, NO body parts shall remain cut off by
+the frame boundary. The subject must be COMPLETE within the new view.
+
+BIOMETRIC ANALYSIS & SYNTHESIS:
+• Analyze visible skin tone, texture, muscle structure (neck, shoulders,
+  visible arms) and body type from the original image.
+• Use this biometric data to generate anatomically correct missing limbs
+  (arms, hands, legs, feet) that PERFECTLY match the subject's physique.
+• INFERENCE LOGIC: Biacromial width, neck musculature, and visible tissue
+  define the body structure. Generated parts must obey these proportions.
+
+CLOTHING CONTINUATION:
+• Extend existing garments SEAMLESSLY. Match the EXACT fabric texture,
+  drape, folds, light interaction, and color patterns of visible clothing.
+
+SEAMLESS INTEGRATION:
+• The transition from original body parts to generated parts must be
+  COMPLETELY INVISIBLE. No seams, no color shifts, no texture breaks.
+
+GROUNDING (MANDATORY):
+• Generated feet MUST plant REALISTICALLY on the floor surface.
+• Correct contact shadows where feet meet ground.
+```
+
+### Fichiers Modifiés
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `promptGenerator.ts` | CRITICAL BIOMETRIC EXTENSION v10.17 | ~1386-1419 |
+
+### Localisation dans promptGenerator.ts
+```
+📍 CRITICAL BIOMETRIC EXTENSION v10.17: lignes 1386-1419 (bloc dans CANVAS_EXTENSION)
+```
 
 ---
 
