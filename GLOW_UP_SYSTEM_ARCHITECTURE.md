@@ -1,68 +1,87 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v10.17 - Critical Biometric Extension
+**Version**: v12.0 - Natural Canvas Integration Protocol
 **Date**: 2025-12-28
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🎬 v10.17 - CRITICAL BIOMETRIC EXTENSION
+## 🎬 v12.0 - NATURAL CANVAS INTEGRATION PROTOCOL
 
 ### Contexte
-Le bloc ANATOMICAL COMPLETION v10.16 était trop basique. Lors de l'outpainting fidèle avec extension de corps coupé, l'IA ne recevait pas d'instructions suffisamment détaillées pour reconstruire le corps de manière biométriquement cohérente.
+Malgré les corrections v10.16/v10.17, l'outpainting fidèle échouait toujours avec :
+1. **Syndrome du Nain** : Sujet apparaît trop petit/lointain
+2. **Cadre dans le Cadre** : Bordures rectangulaires visibles de l'image source
 
-### Problème Identifié
-| Ancien Bloc (v10.16) | Limitation |
-|---------------------|------------|
-| `FEET CUT: Generate realistic feet/shoes` | Trop générique, pas de référence aux proportions visibles |
-| `LEGS CUT: Continue legs to feet` | Pas d'analyse biométrique du sujet |
-| `ARMS CUT: Extend arms naturally` | Pas de correspondance texture/couleur de peau |
-| `GROUNDING RULE: connect to floor` | Pas de mention des ombres de contact |
+### Causes Racines Identifiées
 
-### Solution: CRITICAL BIOMETRIC EXTENSION v10.17
+| Cause | Problème dans l'ancien code | Effet |
+|-------|----------------------------|-------|
+| **Contradiction d'Échelle** | `"SAME SCALE"`, `"same size"`, `"DO NOT shrink"` | Ordres physiquement impossibles lors d'extension de cadrage serré vers large |
+| **Absence de Fusion Globale** | Aucune directive pour dissoudre les bordures | Cadre rectangulaire visible |
 
-#### Nouveau Bloc (remplace ANATOMICAL COMPLETION)
+### Solution: NATURAL CANVAS INTEGRATION PROTOCOL v12.0
+
+#### 4 Piliers de la Nouvelle Stratégie
+
+1. **Abandon du "SAME SCALE"** → `NATURAL PROPORTIONAL INTEGRATION`
+2. **Directive de Dissolution Globale** → `GLOBAL BLENDING DIRECTIVE`
+3. **Maintien Verrous Vitaux** → Identité IMMUTABLE, Proportions ZERO DISTORTION
+4. **Intégration Biométrique** → Complétion anatomique parfaite
+
+#### Nouveau Bloc (remplace intégralement l'ancien CANVAS EXTENSION)
 ```
-🧬 CRITICAL BIOMETRIC EXTENSION v10.17 (ANATOMICAL COMPLETION RULE)
+🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.0 (FIDELITY + SEAMLESS BLENDING)
 
-RULE: Since the canvas is expanding, NO body parts shall remain cut off by
-the frame boundary. The subject must be COMPLETE within the new view.
+MISSION: Expand canvas by creating a seamless, natural photograph.
 
-BIOMETRIC ANALYSIS & SYNTHESIS:
-• Analyze visible skin tone, texture, muscle structure (neck, shoulders,
-  visible arms) and body type from the original image.
-• Use this biometric data to generate anatomically correct missing limbs
-  (arms, hands, legs, feet) that PERFECTLY match the subject's physique.
-• INFERENCE LOGIC: Biacromial width, neck musculature, and visible tissue
-  define the body structure. Generated parts must obey these proportions.
+🔓 CRITICAL GLOBAL BLENDING DIRECTIVE:
+The rectangular boundaries of the original source photograph MUST BE
+COMPLETELY DISSOLVED. NO visible hard edge, frame, box, or seam.
 
-CLOTHING CONTINUATION:
-• Extend existing garments SEAMLESSLY. Match the EXACT fabric texture,
-  drape, folds, light interaction, and color patterns of visible clothing.
+🔒 ABSOLUTE IDENTITY LOCK:
+Face and identity are IMMUTABLE and UNTOUCHABLE.
 
-SEAMLESS INTEGRATION:
-• The transition from original body parts to generated parts must be
-  COMPLETELY INVISIBLE. No seams, no color shifts, no texture breaks.
+📐 NATURAL PROPORTIONAL INTEGRATION (THE NEW SCALE RULE):
+DO NOT force subject to stay "SAME SIZE" as in cropped original.
+Subject scaled proportionally to sit naturally in new environment.
+Retain STRONG visual presence, NOT tiny or distant.
 
-GROUNDING (MANDATORY):
-• Generated feet MUST plant REALISTICALLY on the floor surface.
-• Correct contact shadows where feet meet ground.
+🦴 ABSOLUTE ANATOMICAL RULE:
+HEAD-TO-BODY RATIO must remain EXACTLY as in original.
+NO BOBBLEHEAD, NO PINHEAD, NO STRETCHING, NO COMPRESSION.
+
+🧬 CRITICAL BIOMETRIC EXTENSION:
+Complete cropped body naturally. Biometric synthesis for missing limbs.
+Clothing continuation seamless. Grounding with contact shadows.
+
+🌍 ENVIRONMENT GENERATION:
+Entire scene (old + new) must feel like ONE SINGLE, NATIVE photograph.
 ```
 
 ### Fichiers Modifiés
 | Fichier | Modification | Ligne Approx. |
 |---------|--------------|---------------|
-| `promptGenerator.ts` | CRITICAL BIOMETRIC EXTENSION v10.17 | ~1386-1419 |
+| `promptGenerator.ts` | NATURAL CANVAS INTEGRATION v12.0 | ~1334-1413 |
+| `promptGenerator.ts` | FINAL REMINDER v12.0 | ~2031-2041 |
 
 ### Localisation dans promptGenerator.ts
 ```
-📍 CRITICAL BIOMETRIC EXTENSION v10.17: lignes 1386-1419 (bloc dans CANVAS_EXTENSION)
+📍 NATURAL CANVAS INTEGRATION v12.0: lignes 1334-1413 (bloc principal)
+📍 FINAL REMINDER v12.0: lignes 2031-2041 (rappel cohérent)
 ```
 
 ---
 
-## 🎬 v10.16 - CANVAS EXTENSION (Fix Dwarf Syndrome)
+## 🎬 v10.17 - CRITICAL BIOMETRIC EXTENSION (Deprecated → Merged into v12.0)
+
+> **Note**: Cette version a été fusionnée dans v12.0. Le bloc BIOMETRIC EXTENSION
+> fait maintenant partie intégrante du NATURAL CANVAS INTEGRATION PROTOCOL.
+
+---
+
+## 🎬 v10.16 - CANVAS EXTENSION (Deprecated → Replaced by v12.0)
 
 ### Contexte
 v10.15 (PROPORTIONAL INTEGRATION) causait le "Syndrome du Nain" - le sujet apparaissait trop petit après outpainting.

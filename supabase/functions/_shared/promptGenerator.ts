@@ -1317,147 +1317,102 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 
   if (needsAspectRatioChange) {
     // ═══════════════════════════════════════════════════════════════════════
-    // 🎥 CANVAS EXTENSION v10.16 - CONSTANT FOCAL LENGTH DOCTRINE
+    // 🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.0
     // ═══════════════════════════════════════════════════════════════════════
-    // v10.16 FIX: v10.15 caused "DWARF SYNDROME" - subject appeared too small
-    // TOXIC TERMS REMOVED: "wide angle", "stepping back", "RESCALE", "further away"
-    // These instructed the model to shrink the subject to simulate camera distance.
+    // v12.0 FIX: Resolves TWO root causes of outpainting failures:
+    // 1. SCALE CONTRADICTION: "SAME SCALE" was physically impossible when
+    //    extending from tight crop to wide frame. Now uses "NATURAL INTEGRATION".
+    // 2. FRAME-IN-FRAME: Missing global blending directive caused visible
+    //    rectangular borders. Now explicitly dissolves source boundaries.
     //
-    // NEW DOCTRINE: "CANVAS EXTENSION AT CONSTANT FOCAL LENGTH"
-    // - Subject MAINTAINS same scale and visual presence in the frame
-    // - Canvas is EXTENDED around the subject (like adding canvas to a painting)
-    // - Focal length and perspective match EXACTLY the original photograph
-    // - Face identity is ABSOLUTELY LOCKED (PIXEL PERFECT + IMMUTABLE)
+    // NEW DOCTRINE: "NATURAL CANVAS INTEGRATION"
+    // - Subject is NATURALLY integrated (not forced to same size)
+    // - Source image boundaries are COMPLETELY DISSOLVED
+    // - Face identity remains ABSOLUTELY IMMUTABLE
+    // - Anatomical proportions remain ZERO DISTORTION
     // ═══════════════════════════════════════════════════════════════════════
     SCENE_GEOMETRY_LOCK = `
 ═══════════════════════════════════════════════════════════════════════════
-🎥 CANVAS EXTENSION v10.16 - CONSTANT FOCAL LENGTH MODE
+🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.0 (FIDELITY + SEAMLESS BLENDING)
 ═══════════════════════════════════════════════════════════════════════════
-MISSION: Extend the canvas to ${targetAspectRatio} format by ADDING pixels
-around the existing image content. This is a CANVAS EXTENSION, not a zoom.
+MISSION: Expand the canvas from ${originalAspectRatio || 'original'} to ${targetAspectRatio} by creating
+a seamless, natural photograph that integrates the original subject perfectly.
 THIS INSTRUCTION OVERRIDES ALL OTHER BACKGROUND/SCENE PRESERVATION RULES.
 
-FOCAL LENGTH RULE (CRITICAL):
-The perspective and focal length must match EXACTLY those of the original
-photograph. DO NOT simulate a different lens. The camera position is FIXED.
-The subject maintains the SAME scale and visual presence in the new frame.
+═══════════════════════════════════════════════════════════════════════════
+🔓 CRITICAL GLOBAL BLENDING DIRECTIVE (ZERO TOLERANCE FOR VISIBLE SEAMS)
+═══════════════════════════════════════════════════════════════════════════
+RULE: The rectangular boundaries of the original source photograph MUST BE
+COMPLETELY DISSOLVED.
+• There shall be NO visible hard edge, frame, box, or seam where the
+  original image pixels end.
+• All new generated content (anatomy, environment, background) must blend
+  SEAMLESSLY and INVISIBLY with the original content.
+• The transition must be photorealistic and undetectable.
+• If the original frame is visible, the generation is a FAILURE.
 
 ═══════════════════════════════════════════════════════════════════════════
-🔒 ABSOLUTE IDENTITY LOCK (PIXEL PERFECT - IMMUTABLE - ZERO TOLERANCE)
+🔒 ABSOLUTE IDENTITY LOCK (PIXEL PERFECT - IMMUTABLE)
 ═══════════════════════════════════════════════════════════════════════════
 The FACE and IDENTITY are IMMUTABLE and UNTOUCHABLE:
-• FACIAL BONE STRUCTURE: Cheekbones, jawline, brow ridge = PIXEL PERFECT
-• FACIAL FEATURES: Eyes, nose, mouth shape = EXACT MATCH to original
-• SKIN TEXTURE: Pores, moles, freckles, skin tone = PRESERVED
-• EXPRESSION: Smile, gaze direction, eyebrow position = IDENTICAL
-• HAIR: Style, color, texture = EXACT (may extend if cropped)
-
-CRITICAL: The person must be INSTANTLY RECOGNIZABLE as the same individual.
-A viewer who knows this person must identify them immediately.
-If recognition fails, the entire image FAILS.
+• Facial structure, features, skin texture, and expression MUST match
+  the original exactly.
+• The person must be INSTANTLY RECOGNIZABLE.
+• If recognition fails, the entire image FAILS.
 
 ═══════════════════════════════════════════════════════════════════════════
-📐 SUBJECT SCALE PRESERVATION (MAINTAIN VISUAL PRESENCE)
+📐 NATURAL PROPORTIONAL INTEGRATION (THE NEW SCALE RULE)
 ═══════════════════════════════════════════════════════════════════════════
-This is a CANVAS EXTENSION operation - like adding canvas around a painting:
-• ADD new pixels around the existing frame to reach ${targetAspectRatio}
-• The subject KEEPS the same size and visual prominence as in the original
-• DO NOT shrink the subject to fit a "wider shot" aesthetic
-• The subject's presence and impact in the frame must remain SIMILAR
-
-ABSOLUTE ANATOMICAL RULE (ZERO TOLERANCE FOR DISTORTION):
-• HEAD-TO-BODY RATIO: Must remain EXACTLY as in original photograph
-• LIMB PROPORTIONS: Arms, legs, torso = NATURAL human anatomy preserved
-• CLOTHING FIT: Garments must fit the body naturally, same style and colors
-• SUBJECT SIZE: Same scale as original - DO NOT make subject smaller
-
-FORBIDDEN DISTORTIONS (AUTOMATIC FAILURE):
-• ❌ DWARF EFFECT: Subject appearing smaller than in original = FAILURE
-• ❌ BOBBLEHEAD: Oversized head on normal/small body
-• ❌ PINHEAD: Undersized head on normal/large body
-• ❌ COMPRESSION: Squashed torso, shortened limbs
-• ❌ STRETCHING: Elongated body parts
-• ❌ CARICATURE: Any exaggeration of proportions
-
-The subject should occupy a SIMILAR visual presence as in the original photo.
-The new frame simply reveals MORE ENVIRONMENT around the same-sized subject.
+RULE: To create a realistic composition in the wider frame, the subject
+must be integrated NATURALLY.
+• DO NOT force the subject to stay the "SAME SIZE" as in the cropped original.
+• The subject should be scaled proportionally to sit naturally in the new
+  environment, creating a balanced photograph.
+• They should retain a STRONG visual presence, NOT appear tiny, distant,
+  or like a miniature.
+• The result should look like a professional photograph taken with
+  appropriate framing for the new aspect ratio.
 
 ═══════════════════════════════════════════════════════════════════════════
-🧬 CRITICAL BIOMETRIC EXTENSION v10.17 (ANATOMICAL COMPLETION RULE)
+🦴 ABSOLUTE ANATOMICAL RULE (ZERO TOLERANCE FOR DISTORTION)
 ═══════════════════════════════════════════════════════════════════════════
-RULE: Since the canvas is expanding, NO body parts shall remain cut off by
-the frame boundary. The subject must be COMPLETE within the new view.
-
-BIOMETRIC ANALYSIS & SYNTHESIS:
-• Analyze visible skin tone, texture, muscle structure (neck, shoulders,
-  visible arms) and body type from the original image.
-• Use this biometric data to generate anatomically correct missing limbs
-  (arms, hands, legs, feet) that PERFECTLY match the subject's physique.
-• INFERENCE LOGIC: Biacromial width, neck musculature, and visible tissue
-  define the body structure. Generated parts must obey these proportions.
-
-CLOTHING CONTINUATION:
-• Extend existing garments SEAMLESSLY. Match the EXACT fabric texture,
-  drape, folds, light interaction, and color patterns of visible clothing.
-• If shirt is visible → extend to full garment. If pants are cut → continue
-  to shoes with same style, color, and fit.
-
-SEAMLESS INTEGRATION:
-• The transition from original body parts to generated parts must be
-  COMPLETELY INVISIBLE. No seams, no color shifts, no texture breaks.
-• Generated skin must match exact tone, luminosity, and texture of original.
-
-GROUNDING (MANDATORY):
-• Generated feet MUST plant REALISTICALLY on the floor surface.
-• Correct contact shadows where feet meet ground.
-• No floating figures. Natural weight distribution visible.
-
-FORBIDDEN:
-• ❌ Leaving limbs cropped at frame boundary = FAILURE
-• ❌ Anatomically incorrect proportions = FAILURE
-• ❌ Visible transition between original and generated = FAILURE
-• ❌ Floating subject with no ground contact = FAILURE
+• HEAD-TO-BODY RATIO: Must remain EXACTLY as in the original photograph.
+• NO BOBBLEHEAD, NO PINHEAD, NO STRETCHING, NO COMPRESSION.
+• The subject must look physically correct and undistorted.
+• Limb proportions must be anatomically accurate.
 
 ═══════════════════════════════════════════════════════════════════════════
-🌍 ENVIRONMENT EXTENSION (COHERENT WORLD-BUILDING)
+🧬 CRITICAL BIOMETRIC EXTENSION (ANATOMICAL COMPLETION)
 ═══════════════════════════════════════════════════════════════════════════
-Extend the background by ADDING more environment around the subject:
-• CONTINUES logically from visible environment cues in the original
-• MATCHES lighting direction, shadow angles, color temperature
-• RESPECTS perspective lines and vanishing points (SAME focal length)
-• Creates a BELIEVABLE extension that feels native to the scene
-• GROUNDS the subject naturally with visible floor/ground connection
-
-PRIORITY RULE: If conflict between environment and subject preservation,
-ALWAYS prioritize subject. A simpler environment with preserved subject
-is better than elaborate environment with altered subject.
-
-═══════════════════════════════════════════════════════════════════════════
-⛔ FORBIDDEN ARTIFACTS (CRITICAL QUALITY CONTROL)
-═══════════════════════════════════════════════════════════════════════════
-• ❌ SHRUNKEN SUBJECT: Subject appearing smaller than original = FAILURE
-• ❌ DISTORTED PROPORTIONS: Any change to head/body ratio = FAILURE
-• ❌ FACE CHANGE: Different person appearance = FAILURE
-• ❌ FLOATING SUBJECT: No ground connection = FAILURE
-• ❌ VISIBLE SEAMS: Boundary between original and generated = FAILURE
-• ❌ BLURRED EDGES: Soft/fuzzy borders around content = FAILURE
-• ❌ FRAME-IN-FRAME: Original visible as nested picture = FAILURE
-• ❌ COLOR MISMATCH: Tone difference between zones = FAILURE
+RULE: If the body was cropped, complete it naturally so the subject is
+whole in the new frame.
+• BIOMETRIC SYNTHESIS: Use visible skin tone, muscle structure, and body
+  type to generate missing limbs (arms, legs, feet) that perfectly match
+  the subject's physique.
+• CLOTHING CONTINUATION: Extend existing garments seamlessly, matching
+  fabric texture, drape, folds, and light interaction.
+• GROUNDING: Generated feet must plant realistically on the floor with
+  correct contact shadows. No floating figures.
 
 ═══════════════════════════════════════════════════════════════════════════
-🎯 SUCCESS CRITERIA (PROFESSIONAL CANVAS EXTENSION STANDARD)
+🌍 ENVIRONMENT GENERATION (COHERENT & SEAMLESS)
 ═══════════════════════════════════════════════════════════════════════════
-✅ Subject is INSTANTLY RECOGNIZABLE (same person, same identity)
-✅ Subject maintains SAME SCALE and visual presence as original
-✅ Anatomical proportions are PERFECTLY NATURAL (no distortion whatsoever)
-✅ Subject is GROUNDED in the scene (connected to floor/environment)
-✅ Extended environment is SEAMLESS and COHERENT
-✅ Result looks like the original photo with MORE ENVIRONMENT revealed
-✅ Professional quality: sharp, well-lit, magazine-worthy
-✅ Impossible to detect where original frame ended
+• Generate new background that extends logically from the original scene's
+  cues (architecture, surfaces, lighting).
+• Match perspective, lighting direction, and color temperature perfectly.
+• The entire scene, old and new, must feel like ONE SINGLE, NATIVE photograph.
+
+═══════════════════════════════════════════════════════════════════════════
+🎯 SUCCESS CRITERIA (THE PERFECT EXTENSION)
+═══════════════════════════════════════════════════════════════════════════
+✅ 1. Subject Identity is PERFECT (instantly recognizable).
+✅ 2. Subject Proportions are NATURAL (no distortion).
+✅ 3. Original frame borders are INVISIBLE (perfect blending).
+✅ 4. Subject is naturally integrated (not tiny, not huge).
+✅ 5. Image looks like a professional photograph taken with a wider lens.
 ═══════════════════════════════════════════════════════════════════════════`.trim();
 
-    console.log(`[FaithfulEngine] 🎥 CANVAS_EXTENSION v10.16: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
+    console.log(`[FaithfulEngine] 🎥 NATURAL_CANVAS_INTEGRATION v12.0: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
 
   } else if (hasRemovalPoints) {
     // CAS 2: MAGIC ERASER ONLY - Surgical removal with protection
@@ -2074,16 +2029,16 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   let SCENE_LOCK_REMINDER = '⛔ FINAL LOCK: Do not add objects. Do not change identity. Restore quality only.';
 
   if (needsAspectRatioChange) {
-    // OUTPAINTING MODE - CANVAS EXTENSION v10.16
+    // OUTPAINTING MODE - NATURAL CANVAS INTEGRATION v12.0
     SCENE_LOCK_REMINDER = `
-🔓 FINAL REMINDER (v10.16 CANVAS EXTENSION - CONSTANT FOCAL LENGTH):
-🎨 CANVAS EXTENSION: ADD pixels around the existing content for ${targetAspectRatio} frame.
-📐 SAME SCALE: Subject keeps the SAME size and visual presence. DO NOT shrink.
-🔒 PROPORTIONS LOCKED: Head-to-body ratio MUST stay EXACTLY the same. NO distortion.
+🔓 FINAL REMINDER (v12.0 NATURAL CANVAS INTEGRATION):
+🔓 GLOBAL BLENDING: Original frame borders MUST be INVISIBLE. NO visible seams.
+📐 NATURAL INTEGRATION: Subject scaled naturally for balanced composition in ${targetAspectRatio} frame.
+🔒 PROPORTIONS LOCKED: Head-to-body ratio EXACTLY preserved. NO distortion.
 👤 IDENTITY IMMUTABLE: Face MUST be instantly recognizable. ZERO tolerance for change.
 🦶 GROUNDING: Subject MUST connect to ground/floor. NO floating figures.
-🌍 ENVIRONMENT: Extend background around subject. Prioritize subject over elaborate décor.
-🎯 SUCCESS: Same-sized subject with more environment revealed. Seamless extension.`;
+🌍 ENVIRONMENT: Seamless extension. Old and new must feel like ONE SINGLE photograph.
+🎯 SUCCESS: Subject naturally integrated, NOT tiny. Borders INVISIBLE. Professional quality.`;
   } else if (hasRemovalPoints) {
     // MAGIC ERASER MODE - Surgical removal only
     SCENE_LOCK_REMINDER = `
