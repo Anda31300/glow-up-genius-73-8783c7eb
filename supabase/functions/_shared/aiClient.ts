@@ -2588,35 +2588,6 @@ export async function prepareMasterCanvas(
   // Import imagescript
   const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // v12.7.2 FIX: Manual flip functions (imagescript doesn't have native flip)
-  // ═══════════════════════════════════════════════════════════════════════════
-  const flipHorizontal = (img: InstanceType<typeof Image>): InstanceType<typeof Image> => {
-    const flipped = new Image(img.width, img.height);
-    for (let y = 1; y <= img.height; y++) {
-      for (let x = 1; x <= img.width; x++) {
-        const pixel = img.getPixelAt(x, y);
-        flipped.setPixelAt(img.width - x + 1, y, pixel);
-      }
-    }
-    return flipped;
-  };
-
-  const flipVertical = (img: InstanceType<typeof Image>): InstanceType<typeof Image> => {
-    const flipped = new Image(img.width, img.height);
-    for (let y = 1; y <= img.height; y++) {
-      for (let x = 1; x <= img.width; x++) {
-        const pixel = img.getPixelAt(x, y);
-        flipped.setPixelAt(x, img.height - y + 1, pixel);
-      }
-    }
-    return flipped;
-  };
-
-  const flipBoth = (img: InstanceType<typeof Image>): InstanceType<typeof Image> => {
-    return flipVertical(flipHorizontal(img));
-  };
-
   // Decode source image
   const sourceBytes = base64ToBytes(originalImageBase64);
   const sourceImage = await decode(sourceBytes) as InstanceType<typeof Image>;
@@ -2627,14 +2598,15 @@ export async function prepareMasterCanvas(
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 3: SMART MIRROR EXTENSION v12.7
+  // STEP 3: EDGE STRETCH v12.8
   // ═══════════════════════════════════════════════════════════════════════════
-  // ALGORITHME: Pour chaque gap, prendre une tranche de l'image adjacente,
-  // la FLIPPER (miroir), et la coller dans le vide.
-  // RÉSULTAT: Les couleurs/textures continuent naturellement. Pas de noir.
-  // L'IA n'aura qu'à "lisser" l'effet miroir avec un faible strength.
+  // ALGORITHME: Pour chaque gap, prendre la COLONNE/LIGNE de pixels du bord,
+  // et l'ÉTIRER pour remplir le vide. Pas de miroir = pas de ghost effect.
+  // RÉSULTAT: Des lignes de couleurs étirées (abstrait), colorimétrie préservée,
+  // AUCUNE forme reconnaissable (pas de nez, pas d'yeux dupliqués).
+  // L'IA reconstruira un fond réaliste à partir de ces indices de couleur.
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] 🪞 SMART MIRROR v12.7: Filling gaps with mirrored slices`);
+  console.log(`[MasterCanvas] 📏 EDGE STRETCH v12.8: Filling gaps with stretched edge pixels`);
 
   // Create master canvas
   const masterCanvas = new Image(targetWidth, targetHeight);
@@ -2645,97 +2617,77 @@ export async function prepareMasterCanvas(
   // Place centered source first
   masterCanvas.composite(resizedSource, offsetX, offsetY);
 
-  // MIRROR LEFT GAP (flip horizontal)
+  // STRETCH LEFT GAP: Take 1px column from left edge, stretch horizontally
   if (gapLeft > 0) {
-    const sliceWidth = Math.min(gapLeft, scaledWidth);  // Don't exceed source width
-    // Extract left edge of resized source
-    const leftSliceCropped = resizedSource.clone().crop(1, 1, sliceWidth, scaledHeight);
-    // Flip horizontally using manual function
-    const leftSlice = flipHorizontal(leftSliceCropped);
-    // Place at left edge (right-aligned to touch the source)
-    const leftX = offsetX - sliceWidth;
-    if (leftX >= 0) {
-      masterCanvas.composite(leftSlice, leftX, offsetY);
-    }
-    console.log(`[MasterCanvas]    LEFT gap: ${gapLeft}px filled with ${sliceWidth}px mirrored slice`);
+    // Extract 1px wide column from left edge of resized source
+    const leftEdge = resizedSource.clone().crop(1, 1, 1, scaledHeight);
+    // Stretch this 1px column to fill the entire left gap
+    const leftStretch = leftEdge.resize(gapLeft, scaledHeight);
+    // Place at left edge (x=0 to offsetX)
+    masterCanvas.composite(leftStretch, offsetX - gapLeft, offsetY);
+    console.log(`[MasterCanvas]    LEFT gap: ${gapLeft}px filled with stretched edge column`);
   }
 
-  // MIRROR RIGHT GAP (flip horizontal)
+  // STRETCH RIGHT GAP: Take 1px column from right edge, stretch horizontally
   if (gapRight > 0) {
-    const sliceWidth = Math.min(gapRight, scaledWidth);
-    // Extract right edge of resized source
-    const rightSliceCropped = resizedSource.clone().crop(scaledWidth - sliceWidth + 1, 1, sliceWidth, scaledHeight);
-    // Flip horizontally using manual function
-    const rightSlice = flipHorizontal(rightSliceCropped);
+    // Extract 1px wide column from right edge of resized source
+    const rightEdge = resizedSource.clone().crop(scaledWidth, 1, 1, scaledHeight);
+    // Stretch this 1px column to fill the entire right gap
+    const rightStretch = rightEdge.resize(gapRight, scaledHeight);
     // Place at right of source
-    const rightX = offsetX + scaledWidth;
-    masterCanvas.composite(rightSlice, rightX, offsetY);
-    console.log(`[MasterCanvas]    RIGHT gap: ${gapRight}px filled with ${sliceWidth}px mirrored slice`);
+    masterCanvas.composite(rightStretch, offsetX + scaledWidth, offsetY);
+    console.log(`[MasterCanvas]    RIGHT gap: ${gapRight}px filled with stretched edge column`);
   }
 
-  // MIRROR TOP GAP (flip vertical)
+  // STRETCH TOP GAP: Take 1px row from top edge, stretch vertically
   if (gapTop > 0) {
-    const sliceHeight = Math.min(gapTop, scaledHeight);
-    // Extract top edge of resized source
-    const topSliceCropped = resizedSource.clone().crop(1, 1, scaledWidth, sliceHeight);
-    // Flip vertically using manual function
-    const topSlice = flipVertical(topSliceCropped);
-    // Place at top (bottom-aligned to touch the source)
-    const topY = offsetY - sliceHeight;
-    if (topY >= 0) {
-      masterCanvas.composite(topSlice, offsetX, topY);
-    }
-    console.log(`[MasterCanvas]    TOP gap: ${gapTop}px filled with ${sliceHeight}px mirrored slice`);
+    // Extract 1px high row from top edge of resized source
+    const topEdge = resizedSource.clone().crop(1, 1, scaledWidth, 1);
+    // Stretch this 1px row to fill the entire top gap
+    const topStretch = topEdge.resize(scaledWidth, gapTop);
+    // Place at top (y=0 to offsetY)
+    masterCanvas.composite(topStretch, offsetX, offsetY - gapTop);
+    console.log(`[MasterCanvas]    TOP gap: ${gapTop}px filled with stretched edge row`);
   }
 
-  // MIRROR BOTTOM GAP (flip vertical)
+  // STRETCH BOTTOM GAP: Take 1px row from bottom edge, stretch vertically
   if (gapBottom > 0) {
-    const sliceHeight = Math.min(gapBottom, scaledHeight);
-    // Extract bottom edge of resized source
-    const bottomSliceCropped = resizedSource.clone().crop(1, scaledHeight - sliceHeight + 1, scaledWidth, sliceHeight);
-    // Flip vertically using manual function
-    const bottomSlice = flipVertical(bottomSliceCropped);
+    // Extract 1px high row from bottom edge of resized source
+    const bottomEdge = resizedSource.clone().crop(1, scaledHeight, scaledWidth, 1);
+    // Stretch this 1px row to fill the entire bottom gap
+    const bottomStretch = bottomEdge.resize(scaledWidth, gapBottom);
     // Place at bottom of source
-    const bottomY = offsetY + scaledHeight;
-    masterCanvas.composite(bottomSlice, offsetX, bottomY);
-    console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with ${sliceHeight}px mirrored slice`);
+    masterCanvas.composite(bottomStretch, offsetX, offsetY + scaledHeight);
+    console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with stretched edge row`);
   }
 
-  // Handle corners (if both horizontal and vertical gaps exist)
+  // Handle corners: Use the corner pixel, stretched to fill
   // Top-left corner
   if (gapLeft > 0 && gapTop > 0) {
-    const cornerW = Math.min(gapLeft, scaledWidth);
-    const cornerH = Math.min(gapTop, scaledHeight);
-    const cornerCropped = resizedSource.clone().crop(1, 1, cornerW, cornerH);
-    const cornerSlice = flipBoth(cornerCropped);  // Flip both using manual function
-    masterCanvas.composite(cornerSlice, offsetX - cornerW, offsetY - cornerH);
+    const cornerPixel = resizedSource.clone().crop(1, 1, 1, 1);
+    const cornerStretch = cornerPixel.resize(gapLeft, gapTop);
+    masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY - gapTop);
   }
   // Top-right corner
   if (gapRight > 0 && gapTop > 0) {
-    const cornerW = Math.min(gapRight, scaledWidth);
-    const cornerH = Math.min(gapTop, scaledHeight);
-    const cornerCropped = resizedSource.clone().crop(scaledWidth - cornerW + 1, 1, cornerW, cornerH);
-    const cornerSlice = flipBoth(cornerCropped);
-    masterCanvas.composite(cornerSlice, offsetX + scaledWidth, offsetY - cornerH);
+    const cornerPixel = resizedSource.clone().crop(scaledWidth, 1, 1, 1);
+    const cornerStretch = cornerPixel.resize(gapRight, gapTop);
+    masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY - gapTop);
   }
   // Bottom-left corner
   if (gapLeft > 0 && gapBottom > 0) {
-    const cornerW = Math.min(gapLeft, scaledWidth);
-    const cornerH = Math.min(gapBottom, scaledHeight);
-    const cornerCropped = resizedSource.clone().crop(1, scaledHeight - cornerH + 1, cornerW, cornerH);
-    const cornerSlice = flipBoth(cornerCropped);
-    masterCanvas.composite(cornerSlice, offsetX - cornerW, offsetY + scaledHeight);
+    const cornerPixel = resizedSource.clone().crop(1, scaledHeight, 1, 1);
+    const cornerStretch = cornerPixel.resize(gapLeft, gapBottom);
+    masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY + scaledHeight);
   }
   // Bottom-right corner
   if (gapRight > 0 && gapBottom > 0) {
-    const cornerW = Math.min(gapRight, scaledWidth);
-    const cornerH = Math.min(gapBottom, scaledHeight);
-    const cornerCropped = resizedSource.clone().crop(scaledWidth - cornerW + 1, scaledHeight - cornerH + 1, cornerW, cornerH);
-    const cornerSlice = flipBoth(cornerCropped);
-    masterCanvas.composite(cornerSlice, offsetX + scaledWidth, offsetY + scaledHeight);
+    const cornerPixel = resizedSource.clone().crop(scaledWidth, scaledHeight, 1, 1);
+    const cornerStretch = cornerPixel.resize(gapRight, gapBottom);
+    masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY + scaledHeight);
   }
 
-  console.log(`[MasterCanvas] ✅ Mirror extension complete - canvas fully filled`);
+  console.log(`[MasterCanvas] ✅ Edge stretch complete - canvas fully filled (no ghost effect)`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 4: ERASER COORDINATES (PROMPT ONLY)
@@ -2764,26 +2716,27 @@ REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
   console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: PROMPT v12.7 (FIX SYMMETRY ARTIFACTS)
+  // STEP 5: PROMPT v12.8 (FIX STRETCHED PIXEL ARTIFACTS)
   // ═══════════════════════════════════════════════════════════════════════════
-  // Le prompt demande à l'IA de "casser" l'effet miroir en le rendant naturel.
-  // Strength faible (0.60) = juste assez pour lisser sans changer le sujet.
+  // Le prompt demande à l'IA de transformer les lignes étirées en fond réaliste.
+  // Les bandes de couleur donnent l'indice de colorimétrie sans forme recognizable.
+  // Strength 0.60 = assez pour reconstruire un fond, pas assez pour toucher le sujet.
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_PROMPT = `Outpainting. Fix symmetry artifacts in the extended areas. Seamlessly blend the mirrored background into natural scenery. Keep the central subject UNTOUCHED and pixel-perfect.
+  const MASTER_CANVAS_PROMPT = `Outpainting. Fix stretched pixel artifacts on sides. Reconstruct realistic background texture from color cues. Keep the central subject UNTOUCHED and pixel-perfect.
 
 CRITICAL RULES:
 - The central subject must remain EXACTLY as photographed.
-- Only modify the extended/mirrored areas on the edges.
-- Break the mirror symmetry with natural variations.
+- Only modify the stretched color bands on the edges.
+- Use the color cues to generate natural background.
 - Match perspective, lighting, and color temperature.
-- Dissolve all visible seams.${eraserPromptSection}`;
+- Create seamless transition from subject to background.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 6: CALL NANO (Strength 0.60 - just enough to fix mirror artifacts)
+  // STEP 6: CALL NANO (Strength 0.60 - reconstruct background from stretched pixels)
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_STRENGTH = 0.60;  // v12.7: Low strength to preserve subject
+  const MASTER_CANVAS_STRENGTH = 0.60;  // v12.8: Low strength to preserve subject
 
   console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with prepared canvas`);
   console.log(`[MasterCanvas]    Strength: ${MASTER_CANVAS_STRENGTH}`);
