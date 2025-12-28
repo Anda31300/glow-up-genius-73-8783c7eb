@@ -333,10 +333,10 @@ serve(async (req) => {
           // =========================================================
           // 🎨 v12.2 MASTER CANVAS: Conditional Outpainting + Magic Eraser
           // =========================================================
-          // ARCHITECTURE ÉCONOMIQUE:
-          // - Master Canvas s'active UNIQUEMENT pour l'Outpainting Fidèle (extension)
-          // - Si activé, il EMBARQUE le Magic Eraser (coordonnées recalculées)
-          // - Si pas d'Outpainting, Magic Eraser reste géré par le flux standard (0 coût Nano)
+          console.log(`🚨🚨🚨 ENTERING MASTER CANVAS ZONE 🚨🚨🚨`);
+          console.log(`🚨 targetAspectRatio received: "${targetAspectRatio}"`);
+          console.log(`🚨 renderMode: "${renderMode}"`);
+          console.log(`🚨 effectiveOriginalRatio: "${effectiveOriginalRatio}"`);
           // =========================================================
 
           // Helper: Parse ratio string to numeric value (e.g., "16:9" → 1.778)
