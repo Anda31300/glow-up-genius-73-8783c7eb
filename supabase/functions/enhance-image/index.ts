@@ -19,6 +19,8 @@ import {
 } from "../_shared/promptGenerator.ts";
 import { getModeIntensityConfig, getModelStrength } from "../_shared/universalMatrix.ts";
 import { sanitizeForLog } from "../_shared/securityGuards.ts";
+// 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
+import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 
 // ========================================
@@ -258,7 +260,12 @@ serve(async (req) => {
           // ========================================
           // A. PREPARATION DONNEES
           // ========================================
-          const framingType = subCategory ? subCategory.toLowerCase() : 'full-body';
+          // 🔧 v10.15 FIX: Restore proper subCategory → framingType translation
+          // BEFORE (broken): framingType = subCategory.toLowerCase() → "corps entier" ❌
+          // AFTER (fixed): framingType = getFramingConstraint(subCategory).type → "full-body" ✅
+          const earlyFramingConstraint = subCategory ? getFramingConstraint(subCategory) : null;
+          const framingType = earlyFramingConstraint?.type || 'full-body';
+          console.log(`[Framing Fix v10.15] subCategory: "${subCategory}" → translated framingType: "${framingType}"`);
           const derivative = derivatives && derivatives.length > 0 ? derivatives[0] : '';
 
           // ========================================
@@ -714,6 +721,8 @@ serve(async (req) => {
                 removalPoints,
                 targetAspectRatio,
                 originalAspectRatio,  // 🎯 v9.6.3: For SCENE EXTENSION comparison
+                // 📸 v10.15 FIX: Pass detected_framing for intelligent outpainting scaling
+                detected_framing: geminiAnalysisData?.detected_framing,
                 // 👥 v9.6.8c: Person count for group deblur with SMART FALLBACK
                 // If Gemini doesn't return person_count, infer from category/subCategory
                 personCount: (() => {

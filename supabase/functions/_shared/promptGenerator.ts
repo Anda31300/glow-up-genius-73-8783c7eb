@@ -1189,6 +1189,8 @@ export interface FaithfulEngineParams {
   // 👥 v9.6.8 GROUP DEBLUR
   personCount?: number;      // Number of people in image (from Gemini)
   isBlurrySource?: boolean;  // True if image has blur/motion blur/out of focus
+  // 📸 v10.15 FIX: Source image framing for intelligent outpainting scaling
+  detected_framing?: string; // From Gemini: EXTREME_CLOSEUP | CLOSEUP | MEDIUM_SHOT | FULL_BODY | LONG_SHOT
 }
 
 /**
@@ -1209,7 +1211,12 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource } = params;
+  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing } = params;
+
+  // 📸 v10.15 FIX: Log detected_framing for debugging outpainting scaling
+  if (detected_framing) {
+    console.log(`[FaithfulEngine] 📸 v10.15: Source framing detected: "${detected_framing}" | Target: "${subCategory || framingType}"`);
+  }
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 🔥 v9.6.10 FORCE BRUTE: HYBRID GROUP DETECTION (INFAILLIBLE)
@@ -1310,77 +1317,113 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
 
   if (needsAspectRatioChange) {
     // ═══════════════════════════════════════════════════════════════════════
-    // 🎥 OUTPAINTING_SURGICAL_BLOCK v10.12 - MONOLITHIC SINGLE SOURCE OF TRUTH
+    // 🎥 PROPORTIONAL INTEGRATION v10.15 - NEW DOCTRINE (Replaces v10.12)
     // ═══════════════════════════════════════════════════════════════════════
-    // This block SUPERSEDES all other background/scene instructions
-    // It contains: Subject Protection + Creative Extension + Anti-Artifacts
+    // v10.15 FIX: v10.12 had a LOGICAL CONFLICT causing deformations:
+    // - Demanded "SAME SIZE" lock on subject
+    // - While also demanding "wide shot with full background"
+    // This is physically impossible → causes grotesque distortions.
+    //
+    // NEW DOCTRINE: "PROPORTIONAL INTEGRATION"
+    // - Subject MAY be rescaled to fit natural wide-angle perspective
+    // - BUT must maintain EXACT anatomical proportions (no head/body distortion)
+    // - Face identity is ABSOLUTELY LOCKED (PIXEL PERFECT + IMMUTABLE)
     // ═══════════════════════════════════════════════════════════════════════
     SCENE_GEOMETRY_LOCK = `
 ═══════════════════════════════════════════════════════════════════════════
-🎥 OUTPAINTING MODE ACTIVE - SURGICAL EXPANSION PROTOCOL v10.12
+🎥 PROPORTIONAL INTEGRATION v10.15 - FAITHFUL WIDE ANGLE MODE
 ═══════════════════════════════════════════════════════════════════════════
-TARGET: Expand canvas from ${originalAspectRatio || 'original'} to ${targetAspectRatio}.
+MISSION: Create a realistic WIDE ANGLE photograph at ${targetAspectRatio} format.
+Simulate stepping back with the camera to reveal more environment.
 THIS INSTRUCTION OVERRIDES ALL OTHER BACKGROUND/SCENE PRESERVATION RULES.
 
 ═══════════════════════════════════════════════════════════════════════════
-🔒 SUBJECT PROTECTION ZONE (ABSOLUTE LOCK)
+🔒 ABSOLUTE IDENTITY LOCK (PIXEL PERFECT - IMMUTABLE - ZERO TOLERANCE)
 ═══════════════════════════════════════════════════════════════════════════
-The following elements are FROZEN and UNTOUCHABLE:
-• FACE: Bone structure, eye spacing, nose shape, jaw line - PIXEL PERFECT
-• BODY: Torso, arms, hands visible in original frame - NO MODIFICATION
-• CLOTHING: All garments visible in original - EXACT colors and style
-• POSE: Body position and gesture - COMPLETELY STATIC
+The FACE and IDENTITY are IMMUTABLE and UNTOUCHABLE:
+• FACIAL BONE STRUCTURE: Cheekbones, jawline, brow ridge = PIXEL PERFECT
+• FACIAL FEATURES: Eyes, nose, mouth shape = EXACT MATCH to original
+• SKIN TEXTURE: Pores, moles, freckles, skin tone = PRESERVED
+• EXPRESSION: Smile, gaze direction, eyebrow position = IDENTICAL
+• HAIR: Style, color, texture = EXACT (may extend if cropped)
+
+CRITICAL: The person must be INSTANTLY RECOGNIZABLE as the same individual.
+A viewer who knows this person must identify them immediately.
+If recognition fails, the entire image FAILS.
 
 ═══════════════════════════════════════════════════════════════════════════
-🦶 ANATOMICAL EXTENSION AUTHORIZED (CREATIVE GENERATION)
+📐 PROPORTIONAL SCALING (NATURAL WIDE-ANGLE PERSPECTIVE)
 ═══════════════════════════════════════════════════════════════════════════
-If the original frame CUTS body parts, you MUST complete them naturally:
-• FEET CUT: Generate realistic feet/shoes matching the person's style
-• LEGS CUT: Continue legs naturally to feet, maintain proportions
-• ARMS CUT: Extend arms naturally if extending sideways
-• HEAD CUT: Generate hair continuation and headroom
+To create a realistic wide-angle composition, you ARE AUTHORIZED to:
+• RESCALE the entire subject uniformly to fit the wider frame naturally
+• This simulates stepping back with a camera - subject appears at natural distance
 
-RULE: Extended anatomy must be anatomically correct and style-consistent.
-Extended limbs inherit clothing style from visible portions.
+ABSOLUTE ANATOMICAL RULE (ZERO TOLERANCE FOR DISTORTION):
+• HEAD-TO-BODY RATIO: Must remain EXACTLY as in original photograph
+• LIMB PROPORTIONS: Arms, legs, torso = NATURAL human anatomy preserved
+• CLOTHING FIT: Garments must fit the body naturally, same style and colors
+
+FORBIDDEN DISTORTIONS (AUTOMATIC FAILURE):
+• ❌ BOBBLEHEAD: Oversized head on normal/small body
+• ❌ PINHEAD: Undersized head on normal/large body
+• ❌ COMPRESSION: Squashed torso, shortened limbs
+• ❌ STRETCHING: Elongated body parts
+• ❌ CARICATURE: Any exaggeration of proportions
+
+The subject should look like a NATURAL photograph taken from further away,
+NOT like someone was shrunk, stretched, or distorted to fit the frame.
 
 ═══════════════════════════════════════════════════════════════════════════
-🌍 ENVIRONMENT EXPANSION (FULL CREATIVE LICENSE)
+🦶 ANATOMICAL COMPLETION (IF BODY WAS CROPPED)
 ═══════════════════════════════════════════════════════════════════════════
-You have COMPLETE CREATIVE FREEDOM to generate new background content:
-• Continue architectural elements: walls, floors, ceilings, doorframes
-• Extend natural elements: sky, ground, vegetation, horizon
-• Match perspective lines and vanishing points from original
-• Generate coherent new space that feels native to the scene
-• Match lighting direction, color temperature, ambient mood
+If the original image cropped body parts, COMPLETE them naturally:
+• FEET CUT: Generate realistic feet/shoes matching visible clothing style
+• LEGS CUT: Continue legs to feet with correct proportions
+• ARMS CUT: Extend arms naturally if frame extends sideways
+• HEAD CUT: Generate hair continuation and natural headroom
 
-CANVAS EXPANSION (NOT ZOOM): The subject stays EXACTLY THE SAME SIZE.
-The canvas grows AROUND the subject. Fill new areas with generated content.
-Result must look like photo was ORIGINALLY shot at ${targetAspectRatio}.
+GROUNDING RULE: The subject MUST connect to the ground/floor surface.
+No floating figures. Feet must rest on a visible surface.
+Extended anatomy inherits the same lighting and color grading as original.
+
+═══════════════════════════════════════════════════════════════════════════
+🌍 ENVIRONMENT GENERATION (COHERENT WORLD-BUILDING)
+═══════════════════════════════════════════════════════════════════════════
+Generate new background that:
+• EXTENDS logically from visible environment cues in the original
+• MATCHES lighting direction, shadow angles, color temperature
+• RESPECTS perspective lines and vanishing points
+• Creates a BELIEVABLE space that feels native to the scene
+• GROUNDS the subject naturally with visible floor/ground connection
+
+PRIORITY RULE: If conflict between perfect background and subject proportions,
+ALWAYS prioritize subject proportions. A simpler background with perfect
+subject is better than elaborate background with distorted subject.
 
 ═══════════════════════════════════════════════════════════════════════════
 ⛔ FORBIDDEN ARTIFACTS (CRITICAL QUALITY CONTROL)
 ═══════════════════════════════════════════════════════════════════════════
-The following artifacts will cause FAILURE:
-• ❌ BLURRED EDGES: No soft/fuzzy borders around original content
-• ❌ MIRROR EFFECT: No reflected/duplicated edges (copy-paste look)
-• ❌ STRETCHED PIXELS: No smearing or elongation artifacts
-• ❌ FRAME-IN-FRAME: No visible boundary where original ended
-• ❌ VIGNETTE: No fade-to-black or darkened edges
-• ❌ COLOR SHIFT: No tone difference between original and extended areas
-• ❌ FLOATING SUBJECT: No subject without ground/floor connection
+• ❌ DISTORTED PROPORTIONS: Any change to head/body ratio = FAILURE
+• ❌ FACE CHANGE: Different person appearance = FAILURE
+• ❌ FLOATING SUBJECT: No ground connection = FAILURE
+• ❌ VISIBLE SEAMS: Boundary between original and generated = FAILURE
+• ❌ BLURRED EDGES: Soft/fuzzy borders around content = FAILURE
+• ❌ FRAME-IN-FRAME: Original visible as nested picture = FAILURE
+• ❌ COLOR MISMATCH: Tone difference between zones = FAILURE
 
 ═══════════════════════════════════════════════════════════════════════════
-🎯 SUCCESS CRITERIA
+🎯 SUCCESS CRITERIA (PROFESSIONAL WIDE ANGLE STANDARD)
 ═══════════════════════════════════════════════════════════════════════════
+✅ Subject is INSTANTLY RECOGNIZABLE (same person, same identity)
+✅ Anatomical proportions are PERFECTLY NATURAL (no distortion whatsoever)
+✅ Subject is GROUNDED in the scene (connected to floor/environment)
+✅ Extended environment is SEAMLESS and COHERENT
+✅ Result looks like a NATURAL photograph shot at ${targetAspectRatio}
+✅ Professional quality: sharp, well-lit, magazine-worthy
 ✅ Impossible to detect where original frame ended
-✅ Extended areas contain REAL generated content (not blur)
-✅ Subject SAME SIZE as original (canvas grew around it)
-✅ If full body: SHOES VISIBLE at bottom
-✅ Seamless blend at all boundaries
-✅ Photo looks NATIVE to ${targetAspectRatio} format
 ═══════════════════════════════════════════════════════════════════════════`.trim();
 
-    console.log(`[FaithfulEngine] 🎥 OUTPAINTING_SURGICAL_BLOCK v10.12: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
+    console.log(`[FaithfulEngine] 🎥 PROPORTIONAL_INTEGRATION v10.15: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
 
   } else if (hasRemovalPoints) {
     // CAS 2: MAGIC ERASER ONLY - Surgical removal with protection
@@ -1997,15 +2040,16 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   let SCENE_LOCK_REMINDER = '⛔ FINAL LOCK: Do not add objects. Do not change identity. Restore quality only.';
 
   if (needsAspectRatioChange) {
-    // OUTPAINTING MODE - SCENE_EXPANSION_PROTOCOL (v10.9)
+    // OUTPAINTING MODE - PROPORTIONAL INTEGRATION v10.15
     SCENE_LOCK_REMINDER = `
-🔓 FINAL REMINDER (v10.9 SCENE_EXPANSION - OUTPAINTING):
-🎬 EXPANSION ACTIVE: Generate NEW background to fill ${targetAspectRatio} frame.
-🚫 ANTI-FRAME: NO picture-in-picture. NO borders. NO blurred edges. NO vignette.
-📐 DISSOLVE original boundaries. EXTEND environment seamlessly.
-👤 SUBJECT ONLY: Face, body, clothing = PROTECTED (locks active).
-🌍 ENVIRONMENT: FREE TO EXPAND. Generate architectural/natural continuation.
-🎯 SUCCESS: Impossible to see where original ended. Looks NATIVE to new ratio.`;
+🔓 FINAL REMINDER (v10.15 PROPORTIONAL INTEGRATION):
+🎬 WIDE ANGLE: Simulate stepping back with camera for ${targetAspectRatio} frame.
+📐 SCALING OK: Subject may appear smaller (natural wide-angle perspective).
+🔒 PROPORTIONS LOCKED: Head-to-body ratio MUST stay EXACTLY the same. NO distortion.
+👤 IDENTITY IMMUTABLE: Face MUST be instantly recognizable. ZERO tolerance for change.
+🦶 GROUNDING: Subject MUST connect to ground/floor. NO floating figures.
+🌍 ENVIRONMENT: Generate coherent background. Prioritize subject proportions over décor.
+🎯 SUCCESS: Natural wide-angle photo. Same person. Perfect proportions. Seamless.`;
   } else if (hasRemovalPoints) {
     // MAGIC ERASER MODE - Surgical removal only
     SCENE_LOCK_REMINDER = `
