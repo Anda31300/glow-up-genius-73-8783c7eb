@@ -1,13 +1,98 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v12.2 - Master Canvas Conditionnel + Magic Eraser Intégré
+**Version**: v12.3 - Anatomical Margin Geometry + Pre-Masking Eraser
 **Date**: 2025-12-28
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🎬 v12.2 - MASTER CANVAS CONDITIONNEL + MAGIC ERASER
+## 🎬 v12.3 - ANATOMICAL MARGIN GEOMETRY + PRE-MASKING
+
+### Diagnostic des Échecs v12.2
+
+| Problème | Cause | Symptôme |
+|----------|-------|----------|
+| **Syndrome du Nain** | Fit-Height 100% ne laisse pas d'espace pour les pieds | IA compresse le sujet pour créer de l'espace |
+| **Échec Magic Eraser** | L'IA ne peut pas "ignorer" les pixels existants | Hallucinations au lieu d'effacement |
+
+### Solution v12.3: Marge Anatomique + Pre-Masking
+
+#### 1. ANATOMICAL MARGIN GEOMETRY
+
+```typescript
+const ANATOMICAL_SAFETY_MARGIN = 0.85;  // 85% de la hauteur
+const HEAD_MARGIN_PERCENT = 0.03;       // 3% marge tête
+
+// Scale réduit pour laisser de l'espace en bas
+const scaleY = (targetHeight / sourceHeight) * ANATOMICAL_SAFETY_MARGIN;
+
+// Position: Aligné HAUT (pas centré)
+const offsetY = targetHeight * HEAD_MARGIN_PERCENT;
+```
+
+| Zone | Position | Contenu |
+|------|----------|---------|
+| Haut (3%) | Marge | Espace tête |
+| Milieu (85%) | Source | Image originale |
+| Bas (12%) | Padding | Zone vide pour pieds |
+
+#### 2. PRE-MASKING ERASER
+
+Au lieu de demander à l'IA d'ignorer des pixels, on les **détruit par code**:
+
+```typescript
+if (hasEraserPoints) {
+  translatedPoints.forEach(point => {
+    // Dessiner un cercle GRIS pour "détruire" les pixels
+    const MASK_COLOR = 0x808080FF;
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (Math.sqrt(dx*dx + dy*dy) <= radius) {
+          masterCanvas.setPixelAt(px + dx, py + dy, MASK_COLOR);
+        }
+      }
+    }
+  });
+}
+```
+
+**Résultat**: L'IA reçoit une image avec des "taches grises" à remplir, ce qui est beaucoup plus facile que d'ignorer un visage existant.
+
+#### 3. PROMPT ANATOMIQUE ADAPTÉ
+
+```
+GEOMETRY CONTEXT:
+- The subject is positioned at the TOP with space below for feet/legs.
+- The black areas at the BOTTOM need anatomical completion.
+- The black areas on the SIDES need seamless background extension.
+
+BOTTOM AREA (Anatomical Extension):
+Generate complete legs and feet to finish the subject naturally.
+DO NOT shrink or compress the existing subject - EXTEND DOWNWARD only.
+```
+
+### Flux d'Exécution v12.3
+
+```
+1. DETECTION DIMENSIONS: Source → Target
+2. ANATOMICAL MARGIN: 85% scale, aligned TOP
+3. CREATE MASTER CANVAS: Black background
+4. COMPOSITE SOURCE: Position top-aligned
+5. PRE-MASKING: Draw gray circles on eraser zones
+6. CALL NANO: With prepared canvas + anatomical prompt
+7. OVERLAY (if no eraser): Paste original at top-aligned position
+```
+
+### Fichiers Modifiés
+
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `aiClient.ts` | `prepareMasterCanvas()` v12.3 avec anatomical margin | ~2519-2798 |
+
+---
+
+## 🎬 v12.2 - MASTER CANVAS CONDITIONNEL (Deprecated → Enhanced by v12.3)
 
 ### Contexte
 v12.1 introduisait le Master Canvas mais s'activait pour tout changement de ratio. v12.2 optimise l'économie et intègre le Magic Eraser.

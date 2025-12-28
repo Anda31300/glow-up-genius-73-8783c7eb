@@ -323,8 +323,83 @@ La Preservation compte le plus car votre identite est notre priorite.
 ================================================================================
 ================================================================================
 
-[v12.2] MASTER CANVAS CONDITIONNEL + MAGIC ERASER INTÉGRÉ
-==========================================================
+[v12.3] ANATOMICAL MARGIN GEOMETRY + PRE-MASKING ERASER
+========================================================
+
+DATE: 2025-12-28
+
+DIAGNOSTIC DES ECHECS v12.2:
+----------------------------
+| Probleme           | Cause                                    | Symptome                    |
+|--------------------|------------------------------------------|-----------------------------|
+| Syndrome du Nain   | Fit-Height 100% pas d'espace pour pieds  | IA compresse le sujet       |
+| Echec Magic Eraser | IA ne peut pas "ignorer" pixels existants| Hallucinations              |
+
+SOLUTION: MARGE ANATOMIQUE
+--------------------------
+Au lieu de Fit-Height 100%, on applique un facteur de securite:
+
+```typescript
+const ANATOMICAL_SAFETY_MARGIN = 0.85;  // 85% de la hauteur
+const HEAD_MARGIN_PERCENT = 0.03;       // 3% marge tete
+
+// Scale reduit pour laisser de l'espace en bas
+const scaleY = (targetHeight / sourceHeight) * ANATOMICAL_SAFETY_MARGIN;
+
+// Position: Aligne HAUT (pas centre)
+const offsetY = targetHeight * HEAD_MARGIN_PERCENT;
+```
+
+REPARTITION VERTICALE:
+| Zone        | Position | Contenu              |
+|-------------|----------|----------------------|
+| Haut (3%)   | Marge    | Espace tete          |
+| Milieu (85%)| Source   | Image originale      |
+| Bas (12%)   | Padding  | Zone vide pour pieds |
+
+SOLUTION: PRE-MASKING ERASER
+----------------------------
+Au lieu de demander a l'IA d'ignorer des pixels, on les DETRUIT par code:
+
+```typescript
+if (hasEraserPoints) {
+  const MASK_COLOR = 0x808080FF;  // Gris moyen
+  translatedPoints.forEach(point => {
+    // Dessiner un cercle GRIS pour "detruire" les pixels
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (Math.sqrt(dx*dx + dy*dy) <= radius) {
+          masterCanvas.setPixelAt(px + dx, py + dy, MASK_COLOR);
+        }
+      }
+    }
+  });
+}
+```
+
+RESULTAT: L'IA recoit une image avec des "taches grises" a remplir, beaucoup
+plus facile que d'ignorer un visage existant.
+
+PROMPT ANATOMIQUE ADAPTE:
+-------------------------
+```
+GEOMETRY CONTEXT:
+- The subject is positioned at the TOP with space below for feet/legs.
+- The black areas at the BOTTOM need anatomical completion.
+- The black areas on the SIDES need seamless background extension.
+
+BOTTOM AREA (Anatomical Extension):
+Generate complete legs and feet to finish the subject naturally.
+DO NOT shrink or compress the existing subject - EXTEND DOWNWARD only.
+```
+
+FICHIERS MODIFIES:
+- aiClient.ts: prepareMasterCanvas() v12.3 (~2519-2798)
+
+----------------------------------------------------------
+
+[v12.2] MASTER CANVAS CONDITIONNEL + MAGIC ERASER INTÉGRÉ (Deprecated by v12.3)
+================================================================================
 
 DATE: 2025-12-28
 
