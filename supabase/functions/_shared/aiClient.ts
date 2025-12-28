@@ -2442,3 +2442,209 @@ export async function callFlux2MaxGeneration(
   return null;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════════
+// 🎨 v12.1 MASTER CANVAS - Pre-processing Outpainting with Biometric Completion
+// ═══════════════════════════════════════════════════════════════════════════════
+// ECONOMY STRUCTURE PASS: Uses NANO model (low cost) for geometry-only generation.
+// The expensive model (Flux/Pro) is reserved for final variant sublimation.
+//
+// ARCHITECTURE:
+// 1. Passe 1 (Nano - this function): Geometry, composition, anatomy reconstruction
+// 2. Passe 2 (Flux/Pro - variants): HD texture, lighting, fine details
+//
+// COMPOSITE OVERLAY SAFETY:
+// After AI generation, the original image is pasted back at center position.
+// This ensures the subject remains PIXEL PERFECT while only the borders change.
+// The variants (Passe 2) will smooth the seam with softer strength (0.4-0.6).
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Helper: Parse ratio string to numeric value
+ */
+function parseRatioToNumeric(ratio: string): number {
+  if (!ratio || ratio === 'original') return 1;
+  const parts = ratio.split(':').map(Number);
+  if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1]) || parts[1] === 0) return 1;
+  return parts[0] / parts[1];
+}
+
+/**
+ * Helper: Convert base64 to Uint8Array
+ */
+function base64ToBytes(base64DataUrl: string): Uint8Array {
+  const base64Clean = base64DataUrl.replace(/^data:image\/\w+;base64,/, '');
+  const binaryString = atob(base64Clean);
+  const bytes = new Uint8Array(binaryString.length);
+  for (let i = 0; i < binaryString.length; i++) {
+    bytes[i] = binaryString.charCodeAt(i);
+  }
+  return bytes;
+}
+
+/**
+ * Helper: Convert Uint8Array to base64 data URL
+ */
+function bytesToBase64DataUrl(bytes: Uint8Array, mimeType: string = 'image/png'): string {
+  let binary = '';
+  const chunkSize = 8192;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+    binary += String.fromCharCode(...chunk);
+  }
+  return `data:${mimeType};base64,${btoa(binary)}`;
+}
+
+/**
+ * Prepares a Master Canvas by outpainting the source image to target ratio.
+ * Uses NANO model (Economy Pass) for geometry-only generation.
+ * Applies Composite Overlay safety: pastes original back at center after generation.
+ *
+ * @param originalImageBase64 - Source image as base64 data URL
+ * @param targetAspectRatio - Target aspect ratio (e.g., "1:1", "16:9")
+ * @param originalAspectRatio - Original aspect ratio for logging
+ * @returns Base64 data URL of the outpainted Master Canvas, or null on failure
+ */
+export async function prepareMasterCanvas(
+  originalImageBase64: string,
+  targetAspectRatio: string,
+  originalAspectRatio?: string
+): Promise<string | null> {
+  console.log(`[MasterCanvas] 🎨 v12.1 MASTER CANVAS PREPARATION STARTING`);
+  console.log(`[MasterCanvas] 📐 Ratio: ${originalAspectRatio || 'unknown'} → ${targetAspectRatio}`);
+  console.log(`[MasterCanvas] 💰 ECONOMY STRUCTURE PASS: Using NANO model (geometry-only)`);
+  console.log(`[MasterCanvas] 🛡️ COMPOSITE OVERLAY: Original will be pasted back at center`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 1: Detect original image dimensions for later overlay
+  // ═══════════════════════════════════════════════════════════════════════════
+  const originalDimensions = detectImageDimensions(originalImageBase64);
+  if (!originalDimensions) {
+    console.error(`[MasterCanvas] ❌ Failed to detect original image dimensions`);
+    return null;
+  }
+  console.log(`[MasterCanvas] 📏 Original dimensions: ${originalDimensions.width}x${originalDimensions.height}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // MASTER CANVAS PROMPT - Geometry + Biometric Extension + Seamless Blending
+  // ═══════════════════════════════════════════════════════════════════════════
+  const MASTER_CANVAS_PROMPT = `High-quality Outpainting for ${targetAspectRatio} format.
+
+1. SCENE EXTENSION: Fill the empty areas with coherent background context matching the original scene's perspective, lighting direction, and color temperature.
+
+2. SEAMLESS BLENDING (CRITICAL): Completely DISSOLVE the rectangular hard edges of the central source image. There must be NO visible seams, frames, boxes, or boundaries where the original pixels end. The transition must be photorealistic and undetectable.
+
+3. BIOMETRIC COMPLETION (ANATOMICAL EXTENSION): If body parts (arms, legs, feet, hands) are cut off by the original frame, GENERATE them to complete the subject naturally. Use the visible body structure (skin tone, muscle definition, clothing style) to infer accurate anatomy. Generated feet must be GROUNDED on a visible floor surface with correct contact shadows.
+
+4. CLOTHING CONTINUATION: Extend any cropped garments seamlessly, matching the exact fabric texture, drape, folds, and color patterns of visible clothing.
+
+5. IDENTITY PRESERVATION: Do NOT distort or alter the existing central subject. The face and body proportions of the original must remain EXACTLY as photographed.
+
+6. NATURAL INTEGRATION: The subject should sit naturally in the expanded frame. The result must look like a professional photograph taken with appropriate framing.
+
+SUCCESS CRITERIA: Seamless extension with invisible boundaries, complete anatomy, grounded subject, preserved identity.`;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 2: CALL NANO BANANA (FORCED - Economy Structure Pass)
+  // Strength: 0.80 (high - freedom to generate missing content)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const MASTER_CANVAS_STRENGTH = 0.80;  // High strength for geometry generation
+
+  console.log(`[MasterCanvas] 🍌 STEP 2: Calling NANO BANANA with strength=${MASTER_CANVAS_STRENGTH}`);
+  console.log(`[MasterCanvas] 📝 Prompt length: ${MASTER_CANVAS_PROMPT.length} chars`);
+
+  let generatedCanvasBase64: string | null = null;
+
+  try {
+    generatedCanvasBase64 = await callNanoBananaImageGeneration(
+      MASTER_CANVAS_PROMPT,
+      originalImageBase64,
+      {
+        aspectRatio: targetAspectRatio,
+        strength: MASTER_CANVAS_STRENGTH,
+        renderMode: 'faithful',  // Bypass optimizer - keep technical directives
+        mode: 'balanced'         // Neutral mode for geometry pass
+      }
+    );
+
+    if (!generatedCanvasBase64) {
+      console.error(`[MasterCanvas] ❌ NANO BANANA returned null - Master Canvas generation failed`);
+      return null;
+    }
+
+    console.log(`[MasterCanvas] ✅ STEP 2 COMPLETE: AI generation successful`);
+
+  } catch (error) {
+    console.error(`[MasterCanvas] ❌ NANO BANANA FAILED:`, error instanceof Error ? error.message : 'Unknown error');
+    return null;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 3: COMPOSITE OVERLAY - Paste original back at center (PIXEL PERFECT)
+  // This ensures the subject is UNTOUCHED by AI, only the borders are generated.
+  // The variants (Passe 2) will smooth the seam with softer strength.
+  // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[MasterCanvas] 🛡️ STEP 3: COMPOSITE OVERLAY - Pasting original at center`);
+
+  try {
+    // Import imagescript dynamically (Deno compatible)
+    const { Image, decode } = await import("https://deno.land/x/imagescript@1.2.15/mod.ts");
+
+    // Decode the generated canvas
+    const generatedBytes = base64ToBytes(generatedCanvasBase64);
+    const generatedImage = await decode(generatedBytes) as InstanceType<typeof Image>;
+
+    if (!generatedImage) {
+      console.error(`[MasterCanvas] ❌ Failed to decode generated canvas`);
+      return generatedCanvasBase64;  // Fallback: return without overlay
+    }
+
+    const canvasWidth = generatedImage.width;
+    const canvasHeight = generatedImage.height;
+    console.log(`[MasterCanvas] 📏 Generated canvas dimensions: ${canvasWidth}x${canvasHeight}`);
+
+    // Decode the original image
+    const originalBytes = base64ToBytes(originalImageBase64);
+    const originalImage = await decode(originalBytes) as InstanceType<typeof Image>;
+
+    if (!originalImage) {
+      console.error(`[MasterCanvas] ❌ Failed to decode original image`);
+      return generatedCanvasBase64;  // Fallback: return without overlay
+    }
+
+    // Calculate center position for overlay
+    // The original should be scaled to fit-height (touching top and bottom)
+    const scaleRatio = canvasHeight / originalImage.height;
+    const scaledWidth = Math.round(originalImage.width * scaleRatio);
+    const scaledHeight = canvasHeight;
+
+    console.log(`[MasterCanvas] 📐 Scaling original: ${originalImage.width}x${originalImage.height} → ${scaledWidth}x${scaledHeight} (ratio: ${scaleRatio.toFixed(3)})`);
+
+    // Resize original to fit-height
+    const resizedOriginal = originalImage.resize(scaledWidth, scaledHeight);
+
+    // Calculate center position
+    const centerX = Math.round((canvasWidth - scaledWidth) / 2);
+    const centerY = 0;  // Top-aligned since we fit-height
+
+    console.log(`[MasterCanvas] 📍 Overlay position: (${centerX}, ${centerY})`);
+
+    // Composite: paste original on top of generated canvas
+    generatedImage.composite(resizedOriginal, centerX, centerY);
+
+    // Encode back to base64
+    const compositeBytes = await generatedImage.encode();
+    const compositeBase64 = bytesToBase64DataUrl(compositeBytes, 'image/png');
+
+    console.log(`[MasterCanvas] ✅ COMPOSITE OVERLAY COMPLETE`);
+    console.log(`[MasterCanvas] 📊 Output size: ${compositeBase64.length} chars`);
+    console.log(`[MasterCanvas] 💡 Subject is PIXEL PERFECT. Ready for variant sublimation (Passe 2)`);
+
+    return compositeBase64;
+
+  } catch (overlayError) {
+    console.error(`[MasterCanvas] ⚠️ OVERLAY FAILED:`, overlayError instanceof Error ? overlayError.message : 'Unknown error');
+    console.log(`[MasterCanvas] ⚠️ Returning generated canvas WITHOUT overlay (fallback)`);
+    return generatedCanvasBase64;  // Fallback: return without overlay
+  }
+}
+

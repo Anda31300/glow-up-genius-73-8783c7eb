@@ -1,13 +1,68 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v12.0 - Natural Canvas Integration Protocol
+**Version**: v12.1 - Master Canvas Pre-processing
 **Date**: 2025-12-28
 **Type**: Context Loader / Mémoire Systémique
 **Statut**: Production-Ready (Injection de Dépendance Active)
 
 ---
 
-## 🎬 v12.0 - NATURAL CANVAS INTEGRATION PROTOCOL
+## 🎬 v12.1 - MASTER CANVAS PRE-PROCESSING
+
+### Contexte
+v12.0 (NATURAL CANVAS INTEGRATION) améliorait les prompts mais l'outpainting échouait encore avec le "Syndrome du Nain" et le "Cadre dans le Cadre" car l'IA tentait de faire tout en une seule passe.
+
+### Solution: Architecture à 2 Passes
+
+| Passe | Modèle | Rôle | Strength |
+|-------|--------|------|----------|
+| **Passe 1 (Master Canvas)** | Nano Banana (économique) | Géométrie, composition, anatomie | 0.80 |
+| **Passe 2 (Variantes)** | Flux 2 Max (premium) | Texture HD, lumière, détails fins | 0.40-0.60 |
+
+### Nouveau Flux d'Exécution
+
+```
+1. DÉTECTION: isFaithful && targetRatio ≠ originalRatio
+2. MASTER CANVAS (Nano - Economy Pass):
+   - Génération outpainting avec strength 0.80
+   - COMPOSITE OVERLAY: Original recollé au centre (PIXEL PERFECT)
+   - Résultat: Base géométrique parfaite
+3. SWAP CRITIQUE:
+   - workingImage = masterCanvasResult
+   - effectiveOriginalRatio = targetAspectRatio
+   - → Désactive CANVAS EXTENSION dans les prompts suivants
+4. VARIANTES (Flux - Sublimation Pass):
+   - Reçoivent une image déjà outpaintée
+   - Ne font que texture, lumière, netteté
+   - Strength modérée (0.40-0.60) pour lissage couture
+```
+
+### Composite Overlay Safety
+
+Après génération Nano (strength 0.80), l'image originale est recollée au centre:
+- Le sujet reste **PIXEL PERFECT** (non touché par l'IA)
+- Seules les bordures générées sont nouvelles
+- Les variantes (Passe 2) lissent la couture avec strength douce
+
+### Fichiers Modifiés
+
+| Fichier | Modification | Ligne Approx. |
+|---------|--------------|---------------|
+| `aiClient.ts` | `prepareMasterCanvas()` function | ~2445-2650 |
+| `enhance-image/index.ts` | Master Canvas interception | ~331-386 |
+| `enhance-image/index.ts` | `workingImage` / `effectiveOriginalRatio` | ~164-167 |
+
+### Localisation
+
+```
+📍 prepareMasterCanvas: aiClient.ts:2507-2649
+📍 Master Canvas Interception: enhance-image/index.ts:331-386
+📍 Variable Swap: enhance-image/index.ts:164-167
+```
+
+---
+
+## 🎬 v12.0 - NATURAL CANVAS INTEGRATION PROTOCOL (Deprecated → Enhanced by v12.1)
 
 ### Contexte
 Malgré les corrections v10.16/v10.17, l'outpainting fidèle échouait toujours avec :

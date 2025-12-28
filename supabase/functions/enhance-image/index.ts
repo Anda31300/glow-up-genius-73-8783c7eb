@@ -9,7 +9,8 @@ import {
   callFlux2MaxGeneration,
   scoreImageWithGemini,
   callGeminiVisionForAnalysis,
-  detectAspectRatio  // 🎯 v9.6.3: For SCENE EXTENSION comparison
+  detectAspectRatio,  // 🎯 v9.6.3: For SCENE EXTENSION comparison
+  prepareMasterCanvas  // 🎨 v12.1: Master Canvas pre-processing for outpainting
 } from "../_shared/aiClient.ts";
 import {
   buildFaithfulPrompt,
@@ -156,9 +157,14 @@ serve(async (req) => {
     const originalImageUrl = body.originalImageUrl || null; // Original image for Identity Pass reference
 
     // 🎯 v9.6.3 FIX: Detect original ratio for SCENE EXTENSION comparison
-    const originalAspectRatio = image ? detectAspectRatio(image) : '1:1';
+    const detectedOriginalRatio = image ? detectAspectRatio(image) : '1:1';
     console.log('[enhance-image] 📐 User requested Ratio:', targetAspectRatio);
-    console.log('[enhance-image] 📐 Original detected Ratio:', originalAspectRatio);
+    console.log('[enhance-image] 📐 Original detected Ratio:', detectedOriginalRatio);
+
+    // 🎨 v12.1 MASTER CANVAS: Modifiable working variables
+    // These will be swapped if Master Canvas preprocessing is applied
+    let workingImage = image;
+    let effectiveOriginalRatio = detectedOriginalRatio;
 
     console.log('[enhance-image] 🔍 Parameters:', {
       category, renderMode, intensityMode, bananaModel,
@@ -320,6 +326,63 @@ serve(async (req) => {
             if (geminiAnalysisData) {
               geminiAnalysisData.person_count = 2;
             }
+          }
+
+          // =========================================================
+          // 🎨 v12.1 MASTER CANVAS: Pre-processing Outpainting
+          // =========================================================
+          // ARCHITECTURE: When faithful mode needs aspect ratio change, we:
+          // 1. Generate a Master Canvas (Nano - cheap) with outpainting + biometric completion
+          // 2. Swap the working image to this Master Canvas
+          // 3. Set effectiveOriginalRatio = targetAspectRatio (disables CANVAS EXTENSION in prompts)
+          // 4. The variants then only do "sublimation" (texture, lighting, sharpness) on a perfect base
+          //
+          // This moves all outpainting complexity to a single robust pre-processing step.
+          // =========================================================
+          const needsMasterCanvas =
+            renderMode === 'faithful' &&
+            targetAspectRatio !== 'original' &&
+            targetAspectRatio !== effectiveOriginalRatio;
+
+          if (needsMasterCanvas) {
+            console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
+            console.log(`[MasterCanvas] 🎨 MASTER CANVAS PRE-PROCESSING TRIGGERED`);
+            console.log(`[MasterCanvas] 📐 Ratio change: ${effectiveOriginalRatio} → ${targetAspectRatio}`);
+            console.log(`[MasterCanvas] 🛡️ Mode: ${renderMode} (faithful = Master Canvas enabled)`);
+            console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
+
+            sendEvent({ type: 'status', message: 'Preparing Master Canvas (outpainting + biometric completion)...' });
+
+            try {
+              const masterCanvasResult = await prepareMasterCanvas(
+                workingImage,
+                targetAspectRatio,
+                effectiveOriginalRatio
+              );
+
+              if (masterCanvasResult) {
+                // ═══════════════════════════════════════════════════════════
+                // THE SWAP: Replace working image with Master Canvas
+                // ═══════════════════════════════════════════════════════════
+                workingImage = masterCanvasResult;
+                effectiveOriginalRatio = targetAspectRatio;  // CRITICAL: Disables CANVAS EXTENSION in prompts
+
+                console.log(`[MasterCanvas] ✅ SWAP COMPLETE`);
+                console.log(`[MasterCanvas] 📊 New working image size: ${workingImage.length} chars`);
+                console.log(`[MasterCanvas] 📐 effectiveOriginalRatio = ${effectiveOriginalRatio} (matches target → no more CANVAS EXTENSION)`);
+                console.log(`[MasterCanvas] 💡 Variants will now do sublimation only (texture, lighting, sharpness)`);
+
+                sendEvent({ type: 'status', message: 'Master Canvas ready. Starting variant generation...' });
+              } else {
+                console.warn(`[MasterCanvas] ⚠️ Master Canvas generation failed - falling back to normal flow`);
+                console.warn(`[MasterCanvas] ⚠️ Variants will use original image with CANVAS EXTENSION blocks`);
+              }
+            } catch (masterCanvasError) {
+              console.error(`[MasterCanvas] ❌ Master Canvas error:`, masterCanvasError instanceof Error ? masterCanvasError.message : 'Unknown');
+              console.warn(`[MasterCanvas] ⚠️ Falling back to normal flow with CANVAS EXTENSION`);
+            }
+          } else {
+            console.log(`[MasterCanvas] ⏭️ SKIPPED (no ratio change needed or not faithful mode)`);
           }
 
           // =========================================================
@@ -720,7 +783,7 @@ serve(async (req) => {
                 // 🎯 v9.6 PRO TOOLS: Magic Eraser & Outpainting
                 removalPoints,
                 targetAspectRatio,
-                originalAspectRatio,  // 🎯 v9.6.3: For SCENE EXTENSION comparison
+                originalAspectRatio: effectiveOriginalRatio,  // 🎨 v12.1: Use effective ratio (may be swapped by Master Canvas)
                 // 📸 v10.15 FIX: Pass detected_framing for intelligent outpainting scaling
                 detected_framing: geminiAnalysisData?.detected_framing,
                 // 👥 v9.6.8c: Person count for group deblur with SMART FALLBACK
@@ -884,7 +947,7 @@ serve(async (req) => {
             // Solution: Boost to minimum 0.80 when outpainting is active.
             // Subject protection is handled by CENTER_LOCK in the prompt.
             const OUTPAINTING_MIN_STRENGTH = 0.80;
-            const needsOutpainting = targetAspectRatio !== 'original' && targetAspectRatio !== originalAspectRatio;
+            const needsOutpainting = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;  // 🎨 v12.1: Use effective ratio
 
             if (needsOutpainting && finalStrength < OUTPAINTING_MIN_STRENGTH) {
               const previousStrength = finalStrength;
@@ -899,7 +962,7 @@ serve(async (req) => {
               if (bananaModel === 'banana-pro') {
                 // FLUX 2 MAX - Premium model via Replicate
                 console.log(`[Variant ${i}] 🌲🌲 Calling FLUX 2 MAX...`);
-                generatedImageUrl = await callFlux2MaxGeneration(variantPrompt, image, {
+                generatedImageUrl = await callFlux2MaxGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
                   mode: intensityMode,
                   strength: finalStrength,  // 🎯 v9.10.2: Model-aware strength
                   aspectRatio: targetAspectRatio,
@@ -908,7 +971,7 @@ serve(async (req) => {
               } else {
                 // Nano Banana - Standard model via Replicate
                 console.log(`[Variant ${i}] 🍌 Calling NANO BANANA...`);
-                generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, image, {
+                generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                   aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
@@ -1030,7 +1093,7 @@ serve(async (req) => {
                   controlImage: originalImageUrl, // Reference: original uploaded image
                   strength: 0.28, // LOW strength - only refine facial features
                   model: bananaModel,
-                  aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : originalAspectRatio
+                  aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio  // 🎨 v12.1: Use effective ratio
                 });
 
                 if (identityResult && identityResult.imageUrl) {

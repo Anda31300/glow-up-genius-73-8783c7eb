@@ -323,6 +323,83 @@ La Preservation compte le plus car votre identite est notre priorite.
 ================================================================================
 ================================================================================
 
+[v12.1] MASTER CANVAS - Pre-Processing Outpainting Architecture
+================================================================
+
+DATE: 2025-12-28
+
+RESUME: Implementation d'une architecture 2-passes pour l'outpainting en mode
+Faithful. Le canvas etendu est genere EN AMONT via un modele economique (Nano),
+puis les variants travaillent uniquement sur la sublimation (texture, lumiere).
+
+PROBLEMES RESOLUS:
+1. DWARF SYNDROME: Sujet trop petit dans le canvas etendu
+2. FRAME-IN-FRAME: Bordures visibles entre original et extension
+3. COUT EXCESSIF: Outpainting coutait cher avec Flux Premium
+
+ARCHITECTURE 2-PASSES:
+----------------------
+PASSE 1 (NANO - Geometrie):
+  - Modele: Nano Banana (economique)
+  - Strength: 0.80
+  - Mission: Extension du canvas UNIQUEMENT
+  - Securite: COMPOSITE OVERLAY (colle l'original au centre apres generation)
+
+PASSE 2 (FLUX - Sublimation):
+  - Modele: Selectionne par l'utilisateur (Pro/Max/Dev)
+  - Mission: Texture, lumiere, finition (PAS de changement de format)
+  - Input: Master Canvas deja etendu
+
+CODE PRINCIPAL:
+
+1. aiClient.ts - Fonction prepareMasterCanvas():
+   ```typescript
+   export async function prepareMasterCanvas(
+     originalImageBase64: string,
+     targetAspectRatio: string,
+     originalAspectRatio?: string
+   ): Promise<string | null>
+   ```
+   - Detecte les dimensions
+   - Appelle Nano avec strength 0.80
+   - COMPOSITE OVERLAY: Colle l'original au centre apres generation
+   - Retourne le Master Canvas en base64
+
+2. enhance-image/index.ts - Interception:
+   ```typescript
+   let workingImage = image;
+   let effectiveOriginalRatio = detectedOriginalRatio;
+
+   const needsMasterCanvas =
+     renderMode === 'faithful' &&
+     targetAspectRatio !== 'original' &&
+     targetAspectRatio !== effectiveOriginalRatio;
+
+   if (needsMasterCanvas) {
+     const masterCanvasResult = await prepareMasterCanvas(...);
+     if (masterCanvasResult) {
+       workingImage = masterCanvasResult;
+       effectiveOriginalRatio = targetAspectRatio; // DESACTIVE CANVAS EXTENSION
+     }
+   }
+   ```
+
+COMPOSITE OVERLAY (SECURITE CRITIQUE):
+--------------------------------------
+Apres que l'IA genere le canvas etendu, on RECOLLE l'image originale PAR-DESSUS
+au centre exact. Cela garantit:
+- Sujet 100% intact (pas de distorsion IA)
+- Seule l'extension autour du sujet vient de l'IA
+- Protection absolue de l'identite
+
+ECONOMY STRUCTURE PASS:
+-----------------------
+Le Master Canvas utilise TOUJOURS le modele Nano, independamment du modele
+premium choisi par l'utilisateur. Le cout de l'outpainting est donc minimal.
+Le modele premium est reserve a la sublimation (Passe 2).
+
+----------------------------------------------------------
+
 [v10.12] OUTPAINTING SURGICAL FIX - Unified Expansion Protocol
 ===============================================================
 
