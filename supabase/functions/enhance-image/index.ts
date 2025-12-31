@@ -1004,20 +1004,43 @@ serve(async (req) => {
             if (isRefinement && refinementGoal) {
               let refinementIntensity: 'subtle' | 'balanced' | 'intense' = 'subtle';
 
-              // CRITICAL GOALS: Use minimal strength for identity recovery
-              if (refinementGoal === 'recover_identity' || refinementGoal === 'fix_skin_texture') {
+              // ═══════════════════════════════════════════════════════════════
+              // 🔬 QUANTUM SCORING v2.0 - 16 Atomic Goals Intensity Mapping
+              // ═══════════════════════════════════════════════════════════════
+
+              // IDENTITY GOALS (Priority 1-4): SUBTLE - Surgical precision required
+              if (['fix_osteological', 'fix_feature_fidelity', 'fix_skin_texture', 'fix_skin_tone'].includes(refinementGoal)) {
                 refinementIntensity = 'subtle';
-                console.log(`[Variant ${i}] 🔬 REFINEMENT OVERRIDE: Goal "${refinementGoal}" → SUBTLE intensity (surgical precision)`);
+                console.log(`[Variant ${i}] 🔬 IDENTITY FIX: Goal "${refinementGoal}" → SUBTLE (surgical biometric precision)`);
               }
-              // MEDIUM GOALS: Use balanced strength for technical fixes
-              else if (refinementGoal === 'fix_blur' || refinementGoal === 'fix_lighting' || refinementGoal === 'fix_colors') {
+              // THEME GOALS (Priority 5-8): BALANCED - Contextual adjustments
+              else if (['fix_lighting_match', 'fix_background_logic', 'fix_outfit_coherence', 'fix_mood_alignment'].includes(refinementGoal)) {
                 refinementIntensity = 'balanced';
-                console.log(`[Variant ${i}] 🔬 REFINEMENT OVERRIDE: Goal "${refinementGoal}" → BALANCED intensity`);
+                console.log(`[Variant ${i}] 🔬 THEME FIX: Goal "${refinementGoal}" → BALANCED (contextual coherence)`);
               }
-              // LOW PRIORITY GOALS: Keep default
-              else if (refinementGoal === 'reinforce_context' || refinementGoal === 'general_polish') {
+              // AESTHETICS GOALS (Priority 9-12): BALANCED - Visual adjustments
+              else if (['fix_color_harmony', 'fix_depth_bokeh', 'fix_composition', 'fix_visual_pop'].includes(refinementGoal)) {
                 refinementIntensity = 'balanced';
-                console.log(`[Variant ${i}] 🔬 REFINEMENT OVERRIDE: Goal "${refinementGoal}" → BALANCED intensity`);
+                console.log(`[Variant ${i}] 🔬 AESTHETICS FIX: Goal "${refinementGoal}" → BALANCED (visual enhancement)`);
+              }
+              // TECHNICAL GOALS (Priority 13-16): Mixed - depends on type
+              else if (refinementGoal === 'fix_sharpness') {
+                refinementIntensity = 'intense'; // Sharpness needs aggressive action
+                console.log(`[Variant ${i}] 🔬 TECHNICAL FIX: Goal "${refinementGoal}" → INTENSE (aggressive deconvolution)`);
+              }
+              else if (['fix_denoise', 'fix_exposure', 'fix_resolution'].includes(refinementGoal)) {
+                refinementIntensity = 'balanced';
+                console.log(`[Variant ${i}] 🔬 TECHNICAL FIX: Goal "${refinementGoal}" → BALANCED (signal quality)`);
+              }
+              // META GOALS: SUBTLE for general polish
+              else if (refinementGoal === 'general_polish') {
+                refinementIntensity = 'subtle';
+                console.log(`[Variant ${i}] 🔬 META FIX: Goal "${refinementGoal}" → SUBTLE (light touch-up)`);
+              }
+              else {
+                // Fallback for any unmapped goals
+                refinementIntensity = 'subtle';
+                console.log(`[Variant ${i}] 🔬 FALLBACK: Goal "${refinementGoal}" → SUBTLE (safe default)`);
               }
 
               // Override strength using model-aware matrix with refinement intensity

@@ -107,17 +107,47 @@ export interface EvaluationScores {
 }
 
 /**
- * 🔄 REFINEMENT GOAL - Diagnostic result for atomic refinement loop
+ * 🔄 REFINEMENT GOAL v2.0 - 16 Atomic Goals for Quantum Scoring
+ * Each goal targets a SPECIFIC sub-criterion from the 16-point grid
  */
 export type RefinementGoal =
-  | 'recover_identity'      // Identity score dropped - restore facial features
-  | 'fix_skin_texture'      // Skin over-smoothed - restore texture
-  | 'fix_blur'              // Sharpness dropped - apply deconvolution
-  | 'fix_lighting'          // Lighting mismatch - smart relighting
-  | 'reinforce_context'     // Theme score low - boost context alignment
-  | 'fix_colors'            // Color harmony broken - regrade
-  | 'general_polish'        // All good, minor refinements
-  | 'no_refinement_needed'; // Score already optimal
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📊 IDENTITY (Biometric Integrity) - 4 atomic goals
+  // ═══════════════════════════════════════════════════════════════════════════
+  | 'fix_osteological'      // Bone structure distorted (jaw, cheekbones, skull)
+  | 'fix_skin_texture'      // Skin waxy/plastic/noisy - restore natural grain
+  | 'fix_skin_tone'         // Melanin inaccurate - color cast on skin
+  | 'fix_feature_fidelity'  // Eyes/nose/mouth morphed - restore proportions
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎭 THEME (Contextual Logic) - 4 atomic goals
+  // ═══════════════════════════════════════════════════════════════════════════
+  | 'fix_lighting_match'    // Subject/background lighting mismatch
+  | 'fix_background_logic'  // Background incoherent with context
+  | 'fix_outfit_coherence'  // Clothing doesn't match setting
+  | 'fix_mood_alignment'    // Emotion inappropriate for context
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎨 AESTHETICS (Visual Appeal) - 4 atomic goals
+  // ═══════════════════════════════════════════════════════════════════════════
+  | 'fix_color_harmony'     // Colors unbalanced/clashing
+  | 'fix_depth_bokeh'       // Depth of field unrealistic
+  | 'fix_composition'       // Framing unprofessional
+  | 'fix_visual_pop'        // Lacks micro-contrast/punch
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔧 TECHNICAL (Signal Quality) - 4 atomic goals
+  // ═══════════════════════════════════════════════════════════════════════════
+  | 'fix_sharpness'         // Motion blur/soft focus
+  | 'fix_denoise'           // Banding/noise/compression artifacts
+  | 'fix_exposure'          // Clipped highlights/crushed shadows
+  | 'fix_resolution'        // Upscale artifacts/JPEG blocking
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔄 META Goals
+  // ═══════════════════════════════════════════════════════════════════════════
+  | 'general_polish'        // All acceptable, minor multi-axis refinements
+  | 'no_refinement_needed'; // Score already optimal (≥8.5)
 
 /**
  * 🧪 Validates and normalizes an EvaluationScores object
@@ -245,86 +275,215 @@ export function convertLegacyToEvaluationScores(legacy: {
 
 /**
  * 🎯 Calculates the refinement goal based on before/after score comparison
- * This is the BRAIN of the atomic refinement loop
+ * This is the BRAIN of the atomic refinement loop - v2.0 with 16 atomic goals
+ *
+ * Priority order (lower = more critical):
+ * 1-4:   IDENTITY issues (biometric integrity)
+ * 5-8:   THEME issues (contextual logic)
+ * 9-12:  AESTHETICS issues (visual appeal)
+ * 13-16: TECHNICAL issues (signal quality)
+ * 17:    General polish
+ * 18:    No refinement needed
  */
 export function calculateRefinementGoal(
   before: EvaluationScores,
   after: EvaluationScores
 ): { goal: RefinementGoal; diagnosis: string; priority: number } {
-  // Calculate deltas for each category
-  const deltaIdentity = after.identity.score - before.identity.score;
-  const deltaTheme = after.theme.score - before.theme.score;
-  const deltaAesthetics = after.aesthetics.score - before.aesthetics.score;
-  const deltaTechnical = after.technical.score - before.technical.score;
+  // Thresholds for regression detection
+  const CRITICAL_THRESHOLD = 5.5;   // Score below this = critical issue
+  const WARNING_THRESHOLD = 6.5;    // Score below this = needs attention
+  const REGRESSION_DELTA = -0.5;    // Delta below this = regression detected
 
-  // RULE 1: Identity regression is CRITICAL - always prioritize
-  if (deltaIdentity < -0.5 || after.identity.subScores.osteological < 6) {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📊 IDENTITY CHECKS (Priority 1-4) - Biometric integrity is SACRED
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  const identityDelta = after.identity.score - before.identity.score;
+  const { osteological, skin_texture, skin_tone, feature_fidelity } = after.identity.subScores;
+
+  // PRIORITY 1: Osteological structure (bone geometry)
+  if (osteological < CRITICAL_THRESHOLD || (identityDelta < REGRESSION_DELTA && osteological < WARNING_THRESHOLD)) {
     return {
-      goal: 'recover_identity',
-      diagnosis: `Identity regression detected (Δ=${deltaIdentity.toFixed(1)}). Bone structure score: ${after.identity.subScores.osteological}/10. Corrective pass required.`,
+      goal: 'fix_osteological',
+      diagnosis: `Bone structure distortion (${osteological.toFixed(1)}/10). Jaw/cheekbones/skull geometry needs restoration.`,
       priority: 1
     };
   }
 
-  // RULE 2: Skin texture over-smoothing
-  if (after.identity.subScores.skin_texture < 5.5) {
+  // PRIORITY 2: Feature fidelity (eyes, nose, mouth proportions)
+  if (feature_fidelity < CRITICAL_THRESHOLD) {
     return {
-      goal: 'fix_skin_texture',
-      diagnosis: `Skin texture over-smoothed (${after.identity.subScores.skin_texture}/10). Plasticity detected. Texture restoration required.`,
+      goal: 'fix_feature_fidelity',
+      diagnosis: `Facial features morphed (${feature_fidelity.toFixed(1)}/10). Eye/nose/mouth proportions need restoration.`,
       priority: 2
     };
   }
 
-  // RULE 3: Technical sharpness dropped
-  if (deltaTechnical < -0.5 || after.technical.subScores.sharpness < 6) {
+  // PRIORITY 3: Skin texture (pores, micro-detail)
+  if (skin_texture < CRITICAL_THRESHOLD) {
     return {
-      goal: 'fix_blur',
-      diagnosis: `Sharpness degradation (${after.technical.subScores.sharpness}/10). Deconvolution sharpening required.`,
+      goal: 'fix_skin_texture',
+      diagnosis: `Skin over-smoothed/waxy (${skin_texture.toFixed(1)}/10). Natural grain restoration required.`,
       priority: 3
     };
   }
 
-  // RULE 4: Theme coherence low
-  if (deltaTheme < -0.5 || after.theme.score < 6) {
+  // PRIORITY 4: Skin tone (melanin accuracy)
+  if (skin_tone < CRITICAL_THRESHOLD) {
     return {
-      goal: 'reinforce_context',
-      diagnosis: `Theme coherence weak (${after.theme.score}/10). Context reinforcement needed.`,
+      goal: 'fix_skin_tone',
+      diagnosis: `Skin tone inaccurate (${skin_tone.toFixed(1)}/10). Melanin/color cast correction needed.`,
       priority: 4
     };
   }
 
-  // RULE 5: Lighting mismatch
-  if (after.theme.subScores.lighting_match < 5.5) {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎭 THEME CHECKS (Priority 5-8) - Contextual coherence
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  const themeDelta = after.theme.score - before.theme.score;
+  const { lighting_match, background_logic, outfit_coherence, mood_alignment } = after.theme.subScores;
+
+  // PRIORITY 5: Lighting match (subject vs background)
+  if (lighting_match < CRITICAL_THRESHOLD) {
     return {
-      goal: 'fix_lighting',
-      diagnosis: `Lighting mismatch detected (${after.theme.subScores.lighting_match}/10). Smart relighting required.`,
+      goal: 'fix_lighting_match',
+      diagnosis: `Lighting mismatch (${lighting_match.toFixed(1)}/10). Subject/background light direction inconsistent.`,
       priority: 5
     };
   }
 
-  // RULE 6: Color harmony broken
-  if (after.aesthetics.subScores.color_harmony < 5.5) {
+  // PRIORITY 6: Background logic (setting coherence)
+  if (background_logic < CRITICAL_THRESHOLD) {
     return {
-      goal: 'fix_colors',
-      diagnosis: `Color harmony broken (${after.aesthetics.subScores.color_harmony}/10). Color regrading required.`,
+      goal: 'fix_background_logic',
+      diagnosis: `Background illogical (${background_logic.toFixed(1)}/10). Context/setting incoherence detected.`,
       priority: 6
     };
   }
 
-  // RULE 7: Final score already excellent
-  if (after.final_score >= 8.5) {
+  // PRIORITY 7: Outfit coherence (clothing context)
+  if (outfit_coherence < CRITICAL_THRESHOLD) {
     return {
-      goal: 'no_refinement_needed',
-      diagnosis: `Excellent score achieved (${after.final_score}/10). No refinement necessary.`,
+      goal: 'fix_outfit_coherence',
+      diagnosis: `Outfit mismatch (${outfit_coherence.toFixed(1)}/10). Clothing doesn't match context/setting.`,
+      priority: 7
+    };
+  }
+
+  // PRIORITY 8: Mood alignment (emotion appropriateness)
+  if (mood_alignment < CRITICAL_THRESHOLD) {
+    return {
+      goal: 'fix_mood_alignment',
+      diagnosis: `Mood misaligned (${mood_alignment.toFixed(1)}/10). Expression/atmosphere doesn't fit context.`,
+      priority: 8
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎨 AESTHETICS CHECKS (Priority 9-12) - Visual appeal
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  const aestheticsDelta = after.aesthetics.score - before.aesthetics.score;
+  const { color_harmony, depth_bokeh, composition, visual_pop } = after.aesthetics.subScores;
+
+  // PRIORITY 9: Color harmony
+  if (color_harmony < CRITICAL_THRESHOLD) {
+    return {
+      goal: 'fix_color_harmony',
+      diagnosis: `Colors unbalanced (${color_harmony.toFixed(1)}/10). Color grading/harmony restoration needed.`,
+      priority: 9
+    };
+  }
+
+  // PRIORITY 10: Depth/Bokeh
+  if (depth_bokeh < CRITICAL_THRESHOLD) {
+    return {
+      goal: 'fix_depth_bokeh',
+      diagnosis: `Depth unrealistic (${depth_bokeh.toFixed(1)}/10). Bokeh/DOF simulation needs correction.`,
       priority: 10
     };
   }
 
-  // DEFAULT: General polish
+  // PRIORITY 11: Composition
+  if (composition < CRITICAL_THRESHOLD) {
+    return {
+      goal: 'fix_composition',
+      diagnosis: `Composition weak (${composition.toFixed(1)}/10). Framing/rule-of-thirds adjustment needed.`,
+      priority: 11
+    };
+  }
+
+  // PRIORITY 12: Visual pop (micro-contrast, punch)
+  if (visual_pop < CRITICAL_THRESHOLD) {
+    return {
+      goal: 'fix_visual_pop',
+      diagnosis: `Lacks impact (${visual_pop.toFixed(1)}/10). Micro-contrast/vibrance enhancement needed.`,
+      priority: 12
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔧 TECHNICAL CHECKS (Priority 13-16) - Signal quality
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  const technicalDelta = after.technical.score - before.technical.score;
+  const { sharpness, denoise_quality, exposure, resolution } = after.technical.subScores;
+
+  // PRIORITY 13: Sharpness
+  if (sharpness < CRITICAL_THRESHOLD || technicalDelta < REGRESSION_DELTA) {
+    return {
+      goal: 'fix_sharpness',
+      diagnosis: `Blur/softness detected (${sharpness.toFixed(1)}/10). Deconvolution sharpening required.`,
+      priority: 13
+    };
+  }
+
+  // PRIORITY 14: Denoise quality
+  if (denoise_quality < CRITICAL_THRESHOLD) {
+    return {
+      goal: 'fix_denoise',
+      diagnosis: `Noise/artifacts (${denoise_quality.toFixed(1)}/10). Denoising/artifact removal needed.`,
+      priority: 14
+    };
+  }
+
+  // PRIORITY 15: Exposure
+  if (exposure < CRITICAL_THRESHOLD) {
+    return {
+      goal: 'fix_exposure',
+      diagnosis: `Exposure issues (${exposure.toFixed(1)}/10). Highlight/shadow recovery needed.`,
+      priority: 15
+    };
+  }
+
+  // PRIORITY 16: Resolution
+  if (resolution < CRITICAL_THRESHOLD) {
+    return {
+      goal: 'fix_resolution',
+      diagnosis: `Resolution degraded (${resolution.toFixed(1)}/10). Detail restoration needed.`,
+      priority: 16
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔄 META GOALS (Priority 17-18)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // PRIORITY 18: Already excellent - no refinement needed
+  if (after.final_score >= 8.5) {
+    return {
+      goal: 'no_refinement_needed',
+      diagnosis: `Excellent score (${after.final_score.toFixed(1)}/10). No refinement necessary.`,
+      priority: 18
+    };
+  }
+
+  // PRIORITY 17: General polish (catch-all for minor issues)
   return {
     goal: 'general_polish',
-    diagnosis: `Overall acceptable (${after.final_score}/10). Minor polish can improve.`,
-    priority: 7
+    diagnosis: `Acceptable score (${after.final_score.toFixed(1)}/10). Minor multi-axis polish can improve.`,
+    priority: 17
   };
 }
 

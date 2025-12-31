@@ -1234,152 +1234,397 @@ export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
     console.log(`[FaithfulEngine] 🔬 Diagnosis: "${refinementDiagnosis || 'No diagnosis provided'}"`);
 
     switch (refinementGoal) {
-      case 'recover_identity':
-        // 🔒 MAXIMUM BIOMETRIC LOCK - Surgical identity restoration
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 📊 IDENTITY PROTOCOLS (Priority 1-4) - Biometric Integrity
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'fix_osteological':
+        // 🔒 BONE GEOMETRY RESTORATION - Skull structure recovery
         correctivePassBlock = `
-[🔬 CORRECTIVE PASS: IDENTITY RECOVERY]
-CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to restore facial identity.
-DIAGNOSIS: ${refinementDiagnosis || 'Identity regression detected'}
+[🔬 CORRECTIVE PASS: OSTEOLOGICAL STRUCTURE]
+CRITICAL DIRECTIVE: Restore facial bone geometry - THIS IS HIGHEST PRIORITY.
+DIAGNOSIS: ${refinementDiagnosis || 'Bone structure distortion detected'}
 
 BIOMETRIC_LOCK = MAXIMUM RIGIDITY
-- OSTEOLOGICAL STRUCTURE: Restore EXACT bone geometry from source
-- FACIAL LANDMARKS: Eyes, nose, mouth positions MUST match source pixel-perfect
-- NO morphological changes allowed (jaw, cheekbones, forehead shape)
-- Revert ANY geometry drift from previous pass
-- Do NOT round the face. Do NOT baby-face.
+- RESTORE EXACT skull shape from source image
+- JAW: Match original mandible angle and width precisely
+- CHEEKBONES: Preserve zygomatic arch position exactly
+- FOREHEAD: Maintain frontal bone contour
+- CHIN: Lock mentum shape - no elongation, no rounding
+- Do NOT baby-face. Do NOT round. Do NOT soften bone structure.
 
-EXECUTION PRIORITY: Identity restoration > All other improvements
-STRENGTH: MINIMAL - Only fix what was broken, preserve everything else
+PHYSICS: Bone does NOT morph. Bone is RIGID.
+EXECUTION PRIORITY: Osteological accuracy > All other improvements
+`;
+        break;
+
+      case 'fix_feature_fidelity':
+        // 🔒 FACIAL FEATURE RESTORATION - Proportions recovery
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: FEATURE FIDELITY]
+CRITICAL DIRECTIVE: Restore facial feature proportions exactly.
+DIAGNOSIS: ${refinementDiagnosis || 'Facial features morphed/distorted'}
+
+LANDMARK_LOCK = ACTIVE
+- EYES: Restore exact interpupillary distance, eye shape, lid position
+- NOSE: Match original bridge width, nostril shape, tip angle
+- MOUTH: Preserve lip shape, cupid's bow, commissure position
+- EARS: If visible, match ear shape and position exactly
+
+GOLDEN RATIO CHECK:
+- Eye-to-eye : Eye-to-chin ratio must match source
+- Nose-to-mouth : Mouth-to-chin ratio must match source
+- No feature should shift position by more than 1%
+
+EXECUTION PRIORITY: Feature preservation > Enhancement
 `;
         break;
 
       case 'fix_skin_texture':
         // 🔬 TEXTURE RESTORATION - Anti-plasticity protocol
         correctivePassBlock = `
-[🔬 CORRECTIVE PASS: SKIN TEXTURE RESTORATION]
-CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to restore natural skin texture.
-DIAGNOSIS: ${refinementDiagnosis || 'Skin over-smoothed (plasticity detected)'}
+[🔬 CORRECTIVE PASS: SKIN TEXTURE]
+CRITICAL DIRECTIVE: Restore natural skin texture - NO plastic skin allowed.
+DIAGNOSIS: ${refinementDiagnosis || 'Skin over-smoothed/waxy appearance'}
 
 V4_TEXTURE_RESTORER = ACTIVE
-- RESTORE natural pore structure - skin must NOT look plastic
-- RE-INJECT micro-texture details: fine lines, natural imperfections
-- PRESERVE ethnic skin characteristics exactly
-- ANTI-SMOOTHING: Do NOT apply any blurring or softening
-- Reference: Real skin has visible pores, fine hairs, natural variation
+- RESTORE natural pore structure visible at normal viewing distance
+- RE-INJECT micro-texture: fine lines, natural imperfections
+- ANTI-SMOOTHING: Zero blur on skin areas
+- Reference: Real skin has pores, fine hairs, natural sebum
 
 TEXTURE_PROJECTION = HIGH FREQUENCY
-- Add subtle noise to break plasticity
-- Maintain natural sebum distribution patterns
-- Preserve freckles, moles, natural marks
+- Add controlled noise to break plasticity
+- Preserve freckles, moles, beauty marks
+- Maintain ethnic skin characteristics
 
-EXECUTION PRIORITY: Texture restoration > Beauty enhancement
+EXECUTION PRIORITY: Texture authenticity > Beauty smoothing
 `;
         break;
 
-      case 'fix_blur':
-        // 🔬 AGGRESSIVE DECONVOLUTION - Sharpness recovery
+      case 'fix_skin_tone':
+        // 🔬 MELANIN CORRECTION - Color cast removal
         correctivePassBlock = `
-[🔬 CORRECTIVE PASS: SHARPNESS RESTORATION]
-CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to restore image sharpness.
-DIAGNOSIS: ${refinementDiagnosis || 'Sharpness degradation detected'}
+[🔬 CORRECTIVE PASS: SKIN TONE]
+CRITICAL DIRECTIVE: Restore accurate skin melanin and remove color cast.
+DIAGNOSIS: ${refinementDiagnosis || 'Skin tone inaccurate/color cast detected'}
 
-BLUR_QUANTUM = +0.20 (AGGRESSIVE DECONVOLUTION)
-- Apply smart sharpening to edges and details
-- Restore crisp focus especially on eyes and facial features
-- DECONVOLUTION active: Reverse any blur introduced by previous pass
-- High-frequency detail injection enabled
+MELANIN_CALIBRATION = ACTIVE
+- MATCH original skin undertone precisely (warm/cool/neutral)
+- REMOVE any unnatural color cast (green, magenta, orange)
+- PRESERVE ethnic skin characteristics exactly
+- WHITE BALANCE: Ensure neutral reference points are neutral
+
+COLOR_SCIENCE:
+- Lab color space correction for accurate flesh tones
+- Preserve natural skin color variation (cheeks, nose, forehead differ)
+- No artificial uniformity - skin has natural color zones
+
+EXECUTION PRIORITY: Skin authenticity > Color stylization
+`;
+        break;
+
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 🎭 THEME PROTOCOLS (Priority 5-8) - Contextual Logic
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'fix_lighting_match':
+        // 🔬 SMART RELIGHTING - Subject/Background harmony
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: LIGHTING MATCH]
+CRITICAL DIRECTIVE: Harmonize lighting between subject and background.
+DIAGNOSIS: ${refinementDiagnosis || 'Subject/background lighting mismatch'}
+
+SMART_RELIGHTING = ACTIVE
+- ALIGN primary light direction across entire frame
+- MATCH color temperature: subject and background same Kelvin
+- HARMONIZE shadow direction and density
+- SOFT FILL: Reduce harsh contrast where inappropriate
+
+PHYSICS-BASED:
+- Light source direction must be consistent
+- Shadow angles must agree across all elements
+- Specular highlights must follow same light logic
+
+EXECUTION PRIORITY: Lighting coherence > Dramatic stylization
+`;
+        break;
+
+      case 'fix_background_logic':
+        // 🔬 CONTEXT COHERENCE - Background relevance
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: BACKGROUND LOGIC]
+CRITICAL DIRECTIVE: Make background logically coherent with context.
+DIAGNOSIS: ${refinementDiagnosis || 'Background incoherent with setting'}
+
+CONTEXT_LOGIC = ACTIVE
+- ENSURE background matches intended use case/derivative
+- REMOVE anachronistic or incongruent elements
+- MAINTAIN spatial logic (indoor/outdoor consistency)
+- PERSPECTIVE: Background depth must match subject depth
+
+SEMANTIC_CHECK:
+- Professional context → Clean, uncluttered background
+- Outdoor context → Natural environment cues
+- Indoor context → Appropriate interior elements
+
+EXECUTION PRIORITY: Logical coherence > Visual drama
+`;
+        break;
+
+      case 'fix_outfit_coherence':
+        // 🔬 WARDROBE LOGIC - Clothing context match
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: OUTFIT COHERENCE]
+CRITICAL DIRECTIVE: Ensure clothing matches context/setting logically.
+DIAGNOSIS: ${refinementDiagnosis || 'Clothing mismatched with context'}
+
+WARDROBE_LOGIC = ACTIVE
+- MATCH clothing formality to context (business/casual/formal)
+- ENSURE seasonal appropriateness visible
+- HARMONIZE clothing colors with background
+- MAINTAIN fabric authenticity (no plastic sheen)
+
+CONTEXT_RULES:
+- Professional → Crisp, well-fitted attire
+- Casual → Relaxed but intentional styling
+- Formal → Event-appropriate dress code
+
+EXECUTION PRIORITY: Contextual logic > Fashion enhancement
+`;
+        break;
+
+      case 'fix_mood_alignment':
+        // 🔬 ATMOSPHERE CORRECTION - Emotional coherence
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: MOOD ALIGNMENT]
+CRITICAL DIRECTIVE: Align emotional atmosphere with intended context.
+DIAGNOSIS: ${refinementDiagnosis || 'Mood/expression misaligned with context'}
+
+MOOD_CALIBRATION = ACTIVE
+- MATCH expression to intended use case
+- HARMONIZE color grading with desired emotion
+- ADJUST atmosphere cues (warmth, energy, calm)
+- PRESERVE subject authenticity while aligning mood
+
+EMOTIONAL_TARGETS:
+- Professional → Confident, approachable
+- Dating → Warm, inviting
+- Creative → Expressive, dynamic
+
+EXECUTION PRIORITY: Emotional coherence > Generic improvement
+`;
+        break;
+
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 🎨 AESTHETICS PROTOCOLS (Priority 9-12) - Visual Appeal
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'fix_color_harmony':
+        // 🔬 COLOR REGRADING - Palette harmony
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: COLOR HARMONY]
+CRITICAL DIRECTIVE: Restore balanced and harmonious color palette.
+DIAGNOSIS: ${refinementDiagnosis || 'Colors unbalanced/clashing'}
+
+COLOR_REGRADE = ACTIVE
+- RESTORE complementary/analogous color relationships
+- FIX clashing hues that distract from subject
+- BALANCE saturation across frame (no hot spots)
+- NATURAL skin tones maintained as reference anchor
+
+COLOR_THEORY:
+- Apply 60-30-10 rule for color distribution
+- Ensure color temperature consistency
+- Harmonize clothing colors with environment
+
+EXECUTION PRIORITY: Color harmony > Vibrance boost
+`;
+        break;
+
+      case 'fix_depth_bokeh':
+        // 🔬 DEPTH OF FIELD - Bokeh correction
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: DEPTH/BOKEH]
+CRITICAL DIRECTIVE: Create realistic depth of field simulation.
+DIAGNOSIS: ${refinementDiagnosis || 'Depth/bokeh unrealistic'}
+
+DOF_SIMULATION = ACTIVE
+- REALISTIC blur falloff from focal plane
+- NATURAL bokeh shape (circular, not harsh edges)
+- SUBJECT ISOLATION: Sharp subject, smooth background transition
+- NO cardboard cutout effect - gradual depth transition
+
+OPTICAL_PHYSICS:
+- Simulate f/2.8 to f/4 portrait lens behavior
+- Blur increases with distance from focus plane
+- Edge transition should be smooth, not abrupt
+
+EXECUTION PRIORITY: Realistic depth > Aggressive blur
+`;
+        break;
+
+      case 'fix_composition':
+        // 🔬 FRAMING CORRECTION - Professional composition
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: COMPOSITION]
+CRITICAL DIRECTIVE: Improve framing and compositional balance.
+DIAGNOSIS: ${refinementDiagnosis || 'Composition/framing weak'}
+
+COMPOSITION_RULES = ACTIVE
+- Apply rule of thirds for subject placement
+- Ensure appropriate headroom (not cut off, not excessive)
+- LEAD ROOM: Space in direction subject faces
+- BALANCE: Visual weight distributed appropriately
+
+FRAMING_TARGETS:
+- Portrait: Eyes on upper third line
+- Full body: Proper negative space
+- Group: All faces visible and balanced
+
+EXECUTION PRIORITY: Professional framing > Artistic asymmetry
+`;
+        break;
+
+      case 'fix_visual_pop':
+        // 🔬 MICRO-CONTRAST - Visual impact boost
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: VISUAL POP]
+CRITICAL DIRECTIVE: Enhance micro-contrast and visual impact.
+DIAGNOSIS: ${refinementDiagnosis || 'Image lacks punch/impact'}
+
+PUNCH_ENHANCEMENT = ACTIVE
+- MICRO-CONTRAST: Enhance local contrast for definition
+- CLARITY: Increase midtone contrast subtly
+- VIBRANCE: Boost muted colors without oversaturation
+- LUMINOSITY: Optimize tonal range for impact
+
+VISUAL_TARGETS:
+- Eyes should sparkle with catchlight
+- Skin should have natural luminosity
+- Colors should feel alive, not flat
+
+EXECUTION PRIORITY: Impact enhancement > Preservation
+`;
+        break;
+
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 🔧 TECHNICAL PROTOCOLS (Priority 13-16) - Signal Quality
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'fix_sharpness':
+        // 🔬 DECONVOLUTION - Sharpness recovery
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: SHARPNESS]
+CRITICAL DIRECTIVE: Restore image sharpness and detail clarity.
+DIAGNOSIS: ${refinementDiagnosis || 'Motion blur/soft focus detected'}
+
+DECONVOLUTION = ACTIVE (+0.20)
+- REVERSE blur introduced by camera shake or previous processing
+- RESTORE edge definition especially on facial features
+- SMART SHARPEN: Target edges, not noise
+- HIGH-PASS injection for fine detail recovery
 
 SHARPNESS_TARGETS:
-- Eyes: Iris detail must be crisp and defined
-- Hair: Individual strands should be distinguishable
-- Skin: Fine texture visible without noise
-- Clothing: Fabric weave pattern visible
+- Eyes: Iris texture crisp and defined
+- Hair: Individual strands visible
+- Fabric: Weave pattern distinguishable
+- Skin: Natural texture without noise amplification
 
 EXECUTION PRIORITY: Sharpness > Smoothness
 `;
         break;
 
-      case 'fix_lighting':
-        // 🔬 SMART RELIGHTING - Harmonize lighting
+      case 'fix_denoise':
+        // 🔬 ARTIFACT REMOVAL - Noise and banding fix
         correctivePassBlock = `
-[🔬 CORRECTIVE PASS: LIGHTING HARMONIZATION]
-CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to fix lighting mismatch.
-DIAGNOSIS: ${refinementDiagnosis || 'Lighting mismatch detected'}
+[🔬 CORRECTIVE PASS: DENOISE]
+CRITICAL DIRECTIVE: Remove noise, banding, and compression artifacts.
+DIAGNOSIS: ${refinementDiagnosis || 'Noise/artifacts detected'}
 
-SMART_RELIGHTING = ACTIVE
-- HARMONIZE light direction between subject and background
-- Match color temperature across entire frame
-- Correct shadow inconsistencies
-- Natural fill light for under-exposed areas
+DENOISE_PROTOCOL = ACTIVE
+- REMOVE luminance and chroma noise
+- FIX banding in gradients (sky, skin tones)
+- ELIMINATE JPEG blocking artifacts
+- PRESERVE edge detail while removing noise
 
-LIGHTING_COHERENCE:
-- Single dominant light source direction
-- Soft gradients, no harsh artifacts
-- Background lighting must complement subject
-- Preserve existing mood while fixing technical issues
+ARTIFACT_TARGETS:
+- Smooth gradients (no posterization)
+- Clean shadow areas (no color noise)
+- Preserved detail in textured areas
 
-EXECUTION PRIORITY: Lighting coherence > Dramatic effect
+EXECUTION PRIORITY: Clean signal > Maximum detail
 `;
         break;
 
-      case 'fix_colors':
-        // 🔬 COLOR REGRADING - Harmony restoration
+      case 'fix_exposure':
+        // 🔬 DYNAMIC RANGE - Exposure correction
         correctivePassBlock = `
-[🔬 CORRECTIVE PASS: COLOR HARMONY]
-CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to fix color imbalance.
-DIAGNOSIS: ${refinementDiagnosis || 'Color harmony broken'}
+[🔬 CORRECTIVE PASS: EXPOSURE]
+CRITICAL DIRECTIVE: Optimize dynamic range and exposure balance.
+DIAGNOSIS: ${refinementDiagnosis || 'Exposure issues (clipped highlights/crushed shadows)'}
 
-COLOR_REGRADE = ACTIVE
-- Restore balanced color palette
-- Fix color cast issues (too warm/cool)
-- Harmonize skin tones with environment
-- Natural saturation - not oversaturated
+EXPOSURE_CORRECTION = ACTIVE
+- RECOVER clipped highlights (blown whites)
+- LIFT crushed shadows (blocked blacks)
+- OPTIMIZE midtone contrast
+- MAINTAIN natural luminosity range
 
-COLOR_TARGETS:
-- Skin: Natural tones matching ethnic characteristics
-- Background: Complementary to subject
-- Clothing: True-to-life colors
-- Overall: Cohesive color story
+HDR_TARGETS:
+- Highlights: Detail visible in bright areas
+- Shadows: Information preserved in dark areas
+- Midtones: Proper contrast without flatness
 
-EXECUTION PRIORITY: Color accuracy > Stylization
+EXECUTION PRIORITY: Balanced exposure > Dramatic contrast
 `;
         break;
 
-      case 'reinforce_context':
-        // 🔬 CONTEXT REINFORCEMENT - Theme boost
+      case 'fix_resolution':
+        // 🔬 DETAIL RESTORATION - Resolution enhancement
         correctivePassBlock = `
-[🔬 CORRECTIVE PASS: CONTEXT REINFORCEMENT]
-CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to strengthen theme coherence.
-DIAGNOSIS: ${refinementDiagnosis || 'Theme coherence weak'}
+[🔬 CORRECTIVE PASS: RESOLUTION]
+CRITICAL DIRECTIVE: Restore fine detail and combat upscale artifacts.
+DIAGNOSIS: ${refinementDiagnosis || 'Resolution degraded/upscale artifacts'}
 
-CONTEXT_BOOST = ACTIVE
-- Strengthen visual cues for intended use case
-- Enhance background relevance
-- Adjust mood/atmosphere to match derivative
-- Outfit coherence check
+DETAIL_RESTORATION = ACTIVE
+- REDUCE upscaling artifacts (smoothed details)
+- RESTORE high-frequency information
+- FIX JPEG/compression detail loss
+- ENHANCE fine textures naturally
 
-MAINTAIN:
-- All identity characteristics unchanged
-- Technical quality preserved
-- Only adjust contextual elements
+RESOLUTION_TARGETS:
+- Hair: Fine strands visible
+- Fabric: Texture pattern clear
+- Skin: Pore detail at natural level
+- Eyes: Iris structure detailed
 
-EXECUTION PRIORITY: Context alignment > Generic enhancement
+EXECUTION PRIORITY: Detail restoration > Artificial sharpening
 `;
         break;
+
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 🔄 META PROTOCOLS
+      // ═══════════════════════════════════════════════════════════════════════════
 
       case 'general_polish':
       default:
-        // 🔬 GENERAL POLISH - Minor refinements
+        // 🔬 GENERAL POLISH - Multi-axis minor refinements
         correctivePassBlock = `
 [🔬 CORRECTIVE PASS: GENERAL POLISH]
-DIRECTIVE: Minor refinement pass for overall quality improvement.
-DIAGNOSIS: ${refinementDiagnosis || 'Minor polish requested'}
+DIRECTIVE: Minor multi-axis refinement for overall quality improvement.
+DIAGNOSIS: ${refinementDiagnosis || 'Minor polish requested - score acceptable'}
 
-APPROACH: Subtle improvements only
+APPROACH = SUBTLE
 - Light color correction if needed
-- Minor sharpness adjustment
+- Minor sharpness touch-up
 - Gentle noise reduction
+- Micro-contrast for definition
 - NO major changes to identity or composition
+
+CONSTRAINTS:
+- Identity LOCKED - no facial changes
+- Composition LOCKED - no reframing
+- Only enhance existing qualities
 
 EXECUTION PRIORITY: Preservation > Enhancement
 `;
