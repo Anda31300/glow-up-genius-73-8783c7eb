@@ -6,8 +6,331 @@
  *
  * @author Claude Code (Sonnet 4.5)
  * @date 2025-12-13
- * @version 1.0.0
+ * @version 2.0.0 - QUANTUM SCORING (16 atomic criteria)
  */
+
+// ============================================================================
+// 🔬 QUANTUM SCORING v2.0 - 16 ATOMIC CRITERIA SYSTEM
+// ============================================================================
+
+/**
+ * 🎯 IDENTITY Sub-Scores (4 criteria)
+ * Measures how well the subject's identity is preserved
+ */
+export interface IdentitySubScores {
+  /** Bone structure, skull shape, facial proportions */
+  osteological: number;
+  /** Skin pores, texture details, natural imperfections */
+  skin_texture: number;
+  /** Melanin distribution, color accuracy */
+  skin_tone: number;
+  /** Eyes, nose, mouth exact shape preservation */
+  feature_fidelity: number;
+}
+
+/**
+ * 🎨 THEME Sub-Scores (4 criteria)
+ * Measures contextual coherence with intended use
+ */
+export interface ThemeSubScores {
+  /** Light direction, temperature, shadows match context */
+  lighting_match: number;
+  /** Background coherence with derivative (LinkedIn=office, Dating=warm) */
+  background_logic: number;
+  /** Clothing style matches context */
+  outfit_coherence: number;
+  /** Overall mood/vibe alignment */
+  mood_alignment: number;
+}
+
+/**
+ * ✨ AESTHETICS Sub-Scores (4 criteria)
+ * Measures visual appeal and artistic quality
+ */
+export interface AestheticsSubScores {
+  /** Color palette harmony and balance */
+  color_harmony: number;
+  /** Depth of field, bokeh quality, separation */
+  depth_bokeh: number;
+  /** Rule of thirds, visual balance, framing */
+  composition: number;
+  /** "Wow factor", scroll-stopping appeal */
+  visual_pop: number;
+}
+
+/**
+ * 🔧 TECHNICAL Sub-Scores (4 criteria)
+ * Measures technical image quality
+ */
+export interface TechnicalSubScores {
+  /** Edge definition, focus accuracy */
+  sharpness: number;
+  /** Noise reduction quality without plasticity */
+  denoise_quality: number;
+  /** Highlight/shadow balance, dynamic range */
+  exposure: number;
+  /** Detail preservation at pixel level */
+  resolution: number;
+}
+
+/**
+ * 📊 DETAILED SCORE - Category with reasoning
+ * Each of the 4 main categories has:
+ * - A global score (0-10)
+ * - A reasoning explaining the score
+ * - 4 sub-scores for atomic analysis
+ */
+export interface DetailedScore<T> {
+  /** Global score for this category (0-10, 0.5 increments) */
+  score: number;
+  /** Human-readable explanation of why this score was given */
+  reasoning: string;
+  /** The 4 atomic sub-scores for this category */
+  subScores: T;
+}
+
+/**
+ * 🏆 EVALUATION SCORES - Full 16-point scoring system
+ * The complete quantum scoring structure with all 16 atomic criteria
+ */
+export interface EvaluationScores {
+  /** Identity preservation (osteological, skin_texture, skin_tone, feature_fidelity) */
+  identity: DetailedScore<IdentitySubScores>;
+  /** Theme coherence (lighting_match, background_logic, outfit_coherence, mood_alignment) */
+  theme: DetailedScore<ThemeSubScores>;
+  /** Aesthetic appeal (color_harmony, depth_bokeh, composition, visual_pop) */
+  aesthetics: DetailedScore<AestheticsSubScores>;
+  /** Technical quality (sharpness, denoise_quality, exposure, resolution) */
+  technical: DetailedScore<TechnicalSubScores>;
+  /** Weighted final score (0-10) */
+  final_score: number;
+}
+
+/**
+ * 🔄 REFINEMENT GOAL - Diagnostic result for atomic refinement loop
+ */
+export type RefinementGoal =
+  | 'recover_identity'      // Identity score dropped - restore facial features
+  | 'fix_skin_texture'      // Skin over-smoothed - restore texture
+  | 'fix_blur'              // Sharpness dropped - apply deconvolution
+  | 'fix_lighting'          // Lighting mismatch - smart relighting
+  | 'reinforce_context'     // Theme score low - boost context alignment
+  | 'fix_colors'            // Color harmony broken - regrade
+  | 'general_polish'        // All good, minor refinements
+  | 'no_refinement_needed'; // Score already optimal
+
+/**
+ * 🧪 Validates and normalizes an EvaluationScores object
+ * Auto-fixes missing fields with sensible defaults
+ */
+export function validateEvaluationScores(raw: any): EvaluationScores {
+  const clamp = (val: any): number => {
+    const num = parseFloat(val);
+    if (!Number.isFinite(num)) return 5.0;
+    return Math.max(0, Math.min(10, Math.round(num * 2) / 2));
+  };
+
+  const validateIdentitySubScores = (sub: any): IdentitySubScores => ({
+    osteological: clamp(sub?.osteological),
+    skin_texture: clamp(sub?.skin_texture),
+    skin_tone: clamp(sub?.skin_tone),
+    feature_fidelity: clamp(sub?.feature_fidelity)
+  });
+
+  const validateThemeSubScores = (sub: any): ThemeSubScores => ({
+    lighting_match: clamp(sub?.lighting_match),
+    background_logic: clamp(sub?.background_logic),
+    outfit_coherence: clamp(sub?.outfit_coherence),
+    mood_alignment: clamp(sub?.mood_alignment)
+  });
+
+  const validateAestheticsSubScores = (sub: any): AestheticsSubScores => ({
+    color_harmony: clamp(sub?.color_harmony),
+    depth_bokeh: clamp(sub?.depth_bokeh),
+    composition: clamp(sub?.composition),
+    visual_pop: clamp(sub?.visual_pop)
+  });
+
+  const validateTechnicalSubScores = (sub: any): TechnicalSubScores => ({
+    sharpness: clamp(sub?.sharpness),
+    denoise_quality: clamp(sub?.denoise_quality),
+    exposure: clamp(sub?.exposure),
+    resolution: clamp(sub?.resolution)
+  });
+
+  return {
+    identity: {
+      score: clamp(raw?.identity?.score),
+      reasoning: raw?.identity?.reasoning || 'Identity analysis pending',
+      subScores: validateIdentitySubScores(raw?.identity?.subScores)
+    },
+    theme: {
+      score: clamp(raw?.theme?.score),
+      reasoning: raw?.theme?.reasoning || 'Theme analysis pending',
+      subScores: validateThemeSubScores(raw?.theme?.subScores)
+    },
+    aesthetics: {
+      score: clamp(raw?.aesthetics?.score),
+      reasoning: raw?.aesthetics?.reasoning || 'Aesthetics analysis pending',
+      subScores: validateAestheticsSubScores(raw?.aesthetics?.subScores)
+    },
+    technical: {
+      score: clamp(raw?.technical?.score),
+      reasoning: raw?.technical?.reasoning || 'Technical analysis pending',
+      subScores: validateTechnicalSubScores(raw?.technical?.subScores)
+    },
+    final_score: clamp(raw?.final_score)
+  };
+}
+
+/**
+ * 🔄 Converts legacy 4-score format to new EvaluationScores format
+ * Maintains backward compatibility with existing code
+ */
+export function convertLegacyToEvaluationScores(legacy: {
+  theme_relevance: number;
+  technical_quality: number;
+  aesthetic_appeal: number;
+  identity_preservation: number;
+  final_score?: number;
+}): EvaluationScores {
+  // Distribute legacy score evenly across sub-scores (best estimate)
+  return {
+    identity: {
+      score: legacy.identity_preservation,
+      reasoning: 'Converted from legacy scoring system',
+      subScores: {
+        osteological: legacy.identity_preservation,
+        skin_texture: legacy.identity_preservation,
+        skin_tone: legacy.identity_preservation,
+        feature_fidelity: legacy.identity_preservation
+      }
+    },
+    theme: {
+      score: legacy.theme_relevance,
+      reasoning: 'Converted from legacy scoring system',
+      subScores: {
+        lighting_match: legacy.theme_relevance,
+        background_logic: legacy.theme_relevance,
+        outfit_coherence: legacy.theme_relevance,
+        mood_alignment: legacy.theme_relevance
+      }
+    },
+    aesthetics: {
+      score: legacy.aesthetic_appeal,
+      reasoning: 'Converted from legacy scoring system',
+      subScores: {
+        color_harmony: legacy.aesthetic_appeal,
+        depth_bokeh: legacy.aesthetic_appeal,
+        composition: legacy.aesthetic_appeal,
+        visual_pop: legacy.aesthetic_appeal
+      }
+    },
+    technical: {
+      score: legacy.technical_quality,
+      reasoning: 'Converted from legacy scoring system',
+      subScores: {
+        sharpness: legacy.technical_quality,
+        denoise_quality: legacy.technical_quality,
+        exposure: legacy.technical_quality,
+        resolution: legacy.technical_quality
+      }
+    },
+    final_score: legacy.final_score ?? (
+      (legacy.identity_preservation + legacy.theme_relevance +
+       legacy.aesthetic_appeal + legacy.technical_quality) / 4
+    )
+  };
+}
+
+/**
+ * 🎯 Calculates the refinement goal based on before/after score comparison
+ * This is the BRAIN of the atomic refinement loop
+ */
+export function calculateRefinementGoal(
+  before: EvaluationScores,
+  after: EvaluationScores
+): { goal: RefinementGoal; diagnosis: string; priority: number } {
+  // Calculate deltas for each category
+  const deltaIdentity = after.identity.score - before.identity.score;
+  const deltaTheme = after.theme.score - before.theme.score;
+  const deltaAesthetics = after.aesthetics.score - before.aesthetics.score;
+  const deltaTechnical = after.technical.score - before.technical.score;
+
+  // RULE 1: Identity regression is CRITICAL - always prioritize
+  if (deltaIdentity < -0.5 || after.identity.subScores.osteological < 6) {
+    return {
+      goal: 'recover_identity',
+      diagnosis: `Identity regression detected (Δ=${deltaIdentity.toFixed(1)}). Bone structure score: ${after.identity.subScores.osteological}/10. Corrective pass required.`,
+      priority: 1
+    };
+  }
+
+  // RULE 2: Skin texture over-smoothing
+  if (after.identity.subScores.skin_texture < 5.5) {
+    return {
+      goal: 'fix_skin_texture',
+      diagnosis: `Skin texture over-smoothed (${after.identity.subScores.skin_texture}/10). Plasticity detected. Texture restoration required.`,
+      priority: 2
+    };
+  }
+
+  // RULE 3: Technical sharpness dropped
+  if (deltaTechnical < -0.5 || after.technical.subScores.sharpness < 6) {
+    return {
+      goal: 'fix_blur',
+      diagnosis: `Sharpness degradation (${after.technical.subScores.sharpness}/10). Deconvolution sharpening required.`,
+      priority: 3
+    };
+  }
+
+  // RULE 4: Theme coherence low
+  if (deltaTheme < -0.5 || after.theme.score < 6) {
+    return {
+      goal: 'reinforce_context',
+      diagnosis: `Theme coherence weak (${after.theme.score}/10). Context reinforcement needed.`,
+      priority: 4
+    };
+  }
+
+  // RULE 5: Lighting mismatch
+  if (after.theme.subScores.lighting_match < 5.5) {
+    return {
+      goal: 'fix_lighting',
+      diagnosis: `Lighting mismatch detected (${after.theme.subScores.lighting_match}/10). Smart relighting required.`,
+      priority: 5
+    };
+  }
+
+  // RULE 6: Color harmony broken
+  if (after.aesthetics.subScores.color_harmony < 5.5) {
+    return {
+      goal: 'fix_colors',
+      diagnosis: `Color harmony broken (${after.aesthetics.subScores.color_harmony}/10). Color regrading required.`,
+      priority: 6
+    };
+  }
+
+  // RULE 7: Final score already excellent
+  if (after.final_score >= 8.5) {
+    return {
+      goal: 'no_refinement_needed',
+      diagnosis: `Excellent score achieved (${after.final_score}/10). No refinement necessary.`,
+      priority: 10
+    };
+  }
+
+  // DEFAULT: General polish
+  return {
+    goal: 'general_polish',
+    diagnosis: `Overall acceptable (${after.final_score}/10). Minor polish can improve.`,
+    priority: 7
+  };
+}
+
+// ============================================================================
+// 📦 LEGACY TYPES (Maintained for backward compatibility)
+// ============================================================================
 
 /**
  * Recipe générée par Gemini (analyze-image)

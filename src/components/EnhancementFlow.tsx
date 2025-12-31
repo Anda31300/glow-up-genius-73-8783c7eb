@@ -29,6 +29,216 @@ import {
   generateDynamicPrompt,
   IterationLog
 } from "@/lib/adaptivePrompts";
+
+// ============================================================================
+// 🔬 QUANTUM SCORING v2.0 - Frontend Types (mirrored from backend)
+// ============================================================================
+
+/** Sub-scores for Identity category */
+interface IdentitySubScores {
+  osteological: number;
+  skin_texture: number;
+  skin_tone: number;
+  feature_fidelity: number;
+}
+
+/** Sub-scores for Theme category */
+interface ThemeSubScores {
+  lighting_match: number;
+  background_logic: number;
+  outfit_coherence: number;
+  mood_alignment: number;
+}
+
+/** Sub-scores for Aesthetics category */
+interface AestheticsSubScores {
+  color_harmony: number;
+  depth_bokeh: number;
+  composition: number;
+  visual_pop: number;
+}
+
+/** Sub-scores for Technical category */
+interface TechnicalSubScores {
+  sharpness: number;
+  denoise_quality: number;
+  exposure: number;
+  resolution: number;
+}
+
+/** Detailed score with reasoning and sub-scores */
+interface DetailedScore<T> {
+  score: number;
+  reasoning: string;
+  subScores: T;
+}
+
+/** Full 16-point evaluation scores */
+interface EvaluationScores {
+  identity: DetailedScore<IdentitySubScores>;
+  theme: DetailedScore<ThemeSubScores>;
+  aesthetics: DetailedScore<AestheticsSubScores>;
+  technical: DetailedScore<TechnicalSubScores>;
+  final_score: number;
+}
+
+/** Refinement goal types */
+type RefinementGoal =
+  | 'recover_identity'
+  | 'fix_skin_texture'
+  | 'fix_blur'
+  | 'fix_lighting'
+  | 'reinforce_context'
+  | 'fix_colors'
+  | 'general_polish'
+  | 'no_refinement_needed';
+
+/**
+ * Convert legacy 4-score format to EvaluationScores
+ */
+function convertLegacyToEvaluationScores(legacy: {
+  theme_relevance?: number;
+  technical_quality?: number;
+  aesthetic_appeal?: number;
+  identity_preservation?: number;
+  final_score?: number;
+  theme?: number;
+  technical?: number;
+  aesthetic?: number;
+  preservation?: number;
+}): EvaluationScores {
+  const identity = legacy.identity_preservation ?? legacy.preservation ?? 7;
+  const theme = legacy.theme_relevance ?? legacy.theme ?? 7;
+  const aesthetics = legacy.aesthetic_appeal ?? legacy.aesthetic ?? 7;
+  const technical = legacy.technical_quality ?? legacy.technical ?? 7;
+
+  return {
+    identity: {
+      score: identity,
+      reasoning: 'Converted from legacy scoring',
+      subScores: {
+        osteological: identity,
+        skin_texture: identity,
+        skin_tone: identity,
+        feature_fidelity: identity
+      }
+    },
+    theme: {
+      score: theme,
+      reasoning: 'Converted from legacy scoring',
+      subScores: {
+        lighting_match: theme,
+        background_logic: theme,
+        outfit_coherence: theme,
+        mood_alignment: theme
+      }
+    },
+    aesthetics: {
+      score: aesthetics,
+      reasoning: 'Converted from legacy scoring',
+      subScores: {
+        color_harmony: aesthetics,
+        depth_bokeh: aesthetics,
+        composition: aesthetics,
+        visual_pop: aesthetics
+      }
+    },
+    technical: {
+      score: technical,
+      reasoning: 'Converted from legacy scoring',
+      subScores: {
+        sharpness: technical,
+        denoise_quality: technical,
+        exposure: technical,
+        resolution: technical
+      }
+    },
+    final_score: legacy.final_score ?? ((identity + theme + aesthetics + technical) / 4)
+  };
+}
+
+/**
+ * 🧠 Calculate refinement goal based on before/after comparison
+ * This is the BRAIN of the atomic refinement loop
+ */
+function calculateRefinementGoal(
+  before: EvaluationScores,
+  after: EvaluationScores
+): { goal: RefinementGoal; diagnosis: string; priority: number } {
+  const deltaIdentity = after.identity.score - before.identity.score;
+  const deltaTheme = after.theme.score - before.theme.score;
+  const deltaTechnical = after.technical.score - before.technical.score;
+
+  // RULE 1: Identity regression - CRITICAL priority
+  if (deltaIdentity < -0.5 || after.identity.subScores.osteological < 6) {
+    return {
+      goal: 'recover_identity',
+      diagnosis: `Identity regression detected (Δ=${deltaIdentity.toFixed(1)}). Bone structure: ${after.identity.subScores.osteological}/10.`,
+      priority: 1
+    };
+  }
+
+  // RULE 2: Skin texture over-smoothing
+  if (after.identity.subScores.skin_texture < 5.5) {
+    return {
+      goal: 'fix_skin_texture',
+      diagnosis: `Skin over-smoothed (${after.identity.subScores.skin_texture}/10). Plasticity detected.`,
+      priority: 2
+    };
+  }
+
+  // RULE 3: Sharpness degradation
+  if (deltaTechnical < -0.5 || after.technical.subScores.sharpness < 6) {
+    return {
+      goal: 'fix_blur',
+      diagnosis: `Sharpness degraded (${after.technical.subScores.sharpness}/10). Deconvolution needed.`,
+      priority: 3
+    };
+  }
+
+  // RULE 4: Theme coherence weak
+  if (deltaTheme < -0.5 || after.theme.score < 6) {
+    return {
+      goal: 'reinforce_context',
+      diagnosis: `Theme weak (${after.theme.score}/10). Context reinforcement needed.`,
+      priority: 4
+    };
+  }
+
+  // RULE 5: Lighting mismatch
+  if (after.theme.subScores.lighting_match < 5.5) {
+    return {
+      goal: 'fix_lighting',
+      diagnosis: `Lighting mismatch (${after.theme.subScores.lighting_match}/10). Smart relighting needed.`,
+      priority: 5
+    };
+  }
+
+  // RULE 6: Color harmony broken
+  if (after.aesthetics.subScores.color_harmony < 5.5) {
+    return {
+      goal: 'fix_colors',
+      diagnosis: `Color harmony broken (${after.aesthetics.subScores.color_harmony}/10). Regrading needed.`,
+      priority: 6
+    };
+  }
+
+  // RULE 7: Already excellent
+  if (after.final_score >= 8.5) {
+    return {
+      goal: 'no_refinement_needed',
+      diagnosis: `Excellent score (${after.final_score}/10). No refinement necessary.`,
+      priority: 10
+    };
+  }
+
+  // DEFAULT: General polish
+  return {
+    goal: 'general_polish',
+    diagnosis: `Overall acceptable (${after.final_score}/10). Minor polish available.`,
+    priority: 7
+  };
+}
 import { translations } from "@/lib/translations";
 import { sanitizeAiText } from "@/lib/utils";
 import { ZoneVisualization } from "@/components/ZoneVisualization";
@@ -198,6 +408,16 @@ export const EnhancementFlow = ({
   const [selectedStrategy, setSelectedStrategy] = useState<any>(null); // 🎯 NEW: Option C - Separate state for selected strategy
   const [reinforcementInfo, setReinforcementInfo] = useState<any>(null); // 🎯 NEW: Reinforcement info for N+1 iterations
   const [contextWeights, setContextWeights] = useState<any>(null); // 🎯 NEW: Contextual weights from 2D matrix
+
+  // 🔬 QUANTUM SCORING v2.0 - Refinement tracking
+  const [refinedVariants, setRefinedVariants] = useState<Set<number>>(new Set()); // Track which variants have been refined (max 1 time)
+  const [isRefining, setIsRefining] = useState(false); // Track if refinement is in progress
+  const [lastRefinementResult, setLastRefinementResult] = useState<{
+    goal: RefinementGoal;
+    diagnosis: string;
+    success: boolean;
+  } | null>(null);
+  const [initialQuantumScores, setInitialQuantumScores] = useState<EvaluationScores | null>(null); // Store initial (BEFORE) scores
 
   // 🎯 PHASE 5: Reinforcement Learning - Track user choices
   // 🎯 PLAN A FIX: Initialize with user's choice from Upload.tsx, fallback to 'faithful'
@@ -1497,6 +1717,234 @@ export const EnhancementFlow = ({
         setGenerationProgress(null);
         setCurrentIterationFocus(null); // Nettoyer après 2s
       }, 2000);
+    }
+  };
+
+  // ============================================================================
+  // 🔬 QUANTUM SCORING v2.0 - ATOMIC REFINEMENT LOOP
+  // ============================================================================
+
+  /**
+   * 🔬 Handle Refine - Atomic refinement based on diagnostic
+   *
+   * This function:
+   * 1. Gets the BEFORE scores (original image)
+   * 2. Gets the AFTER scores (selected variant)
+   * 3. Calculates the refinement goal (what went wrong)
+   * 4. Calls the API with isRefinement=true and the goal
+   * 5. Generates a corrective variant
+   */
+  const handleRefine = async (variantIndex: number) => {
+    // Prevent double refinement
+    if (refinedVariants.has(variantIndex)) {
+      toast.info(
+        language === 'fr'
+          ? 'Cette variante a déjà été affinée une fois.'
+          : 'This variant has already been refined once.'
+      );
+      return;
+    }
+
+    // Get variant data
+    const variant = enhancedImages[variantIndex];
+    if (!variant) {
+      console.error('[handleRefine] ❌ No variant found at index', variantIndex);
+      return;
+    }
+
+    const variantScoreData = variantScores.get(variantIndex);
+    if (!variantScoreData) {
+      toast.error(
+        language === 'fr'
+          ? 'Scores non disponibles pour cette variante.'
+          : 'Scores not available for this variant.'
+      );
+      return;
+    }
+
+    console.log('[handleRefine] 🔬 Starting atomic refinement for variant', variantIndex);
+
+    // Build BEFORE scores (initial/original image)
+    const beforeScores: EvaluationScores = initialQuantumScores || convertLegacyToEvaluationScores({
+      theme_relevance: originalTheme,
+      technical_quality: originalTechnical,
+      aesthetic_appeal: originalAesthetic,
+      identity_preservation: originalPreservation,
+      final_score: originalScore
+    });
+
+    // Build AFTER scores (variant)
+    const afterScores: EvaluationScores = variantScoreData.quantum
+      ? variantScoreData.quantum
+      : convertLegacyToEvaluationScores({
+          theme_relevance: variantScoreData.theme_relevance ?? variantScoreData.theme,
+          technical_quality: variantScoreData.technical_quality ?? variantScoreData.technical,
+          aesthetic_appeal: variantScoreData.aesthetic_appeal ?? variantScoreData.aesthetic,
+          identity_preservation: variantScoreData.identity_preservation ?? variantScoreData.preservation,
+          final_score: variantScoreData.final_score ?? variantScoreData.score
+        });
+
+    // Calculate refinement goal
+    const refinementResult = calculateRefinementGoal(beforeScores, afterScores);
+    console.log('[handleRefine] 🧠 Diagnostic:', refinementResult);
+
+    // Check if refinement is needed
+    if (refinementResult.goal === 'no_refinement_needed') {
+      toast.success(
+        language === 'fr'
+          ? `Score excellent (${afterScores.final_score}/10). Pas d'affinage nécessaire.`
+          : `Excellent score (${afterScores.final_score}/10). No refinement needed.`
+      );
+      return;
+    }
+
+    // Show diagnostic to user
+    toast.info(
+      language === 'fr'
+        ? `Diagnostic: ${refinementResult.diagnosis}`
+        : `Diagnostic: ${refinementResult.diagnosis}`,
+      { duration: 4000 }
+    );
+
+    setIsRefining(true);
+    setLastRefinementResult({ ...refinementResult, success: false });
+
+    try {
+      // Get session for API call
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('No session');
+      }
+
+      // Convert variant image to base64
+      let variantBase64: string;
+      if (variant.url.startsWith('data:')) {
+        variantBase64 = variant.url.split(',')[1];
+      } else {
+        const response = await fetch(variant.url);
+        const blob = await response.blob();
+        variantBase64 = await blobToResizedBase64(blob, 1280, 0.9);
+      }
+
+      // API call with refinement parameters
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            imageBase64: variantBase64,
+            category,
+            subCategory,
+            derivatives: derivatives || [],
+            advice: currentAdvice,
+            explanation: currentExplanation,
+            lastScores: {
+              theme: afterScores.theme.score,
+              technical: afterScores.technical.score,
+              aesthetic: afterScores.aesthetics.score,
+              preservation: afterScores.identity.score,
+              final: afterScores.final_score
+            },
+            originalScore,
+            historyId,
+            language,
+            enhancementMode: 'subtle', // Refinement always uses subtle mode
+            renderMode: 'faithful',    // Refinement always uses faithful mode
+            bananaModel: bananaModel || 'banana',
+            // 🔬 QUANTUM SCORING: Refinement-specific parameters
+            isRefinement: true,
+            refinementGoal: refinementResult.goal,
+            refinementDiagnosis: refinementResult.diagnosis,
+            granularDiagnostic: {
+              identity: afterScores.identity,
+              theme: afterScores.theme,
+              aesthetics: afterScores.aesthetics,
+              technical: afterScores.technical
+            },
+            // Request only 1 variant for refinement
+            isFirstIteration: false,
+            asyncMode: false
+          })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Refinement request failed: ${response.status}`);
+      }
+
+      // Process SSE stream for refinement result
+      const reader = response.body?.getReader();
+      if (!reader) {
+        throw new Error('No response body');
+      }
+
+      const decoder = new TextDecoder();
+      let refinedVariant: any = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+
+              if (data.type === 'variant') {
+                refinedVariant = data.variant;
+                console.log('[handleRefine] ✅ Received refined variant:', refinedVariant);
+              }
+
+              if (data.type === 'complete') {
+                console.log('[handleRefine] ✅ Refinement complete');
+              }
+            } catch (e) {
+              // Ignore parse errors for partial chunks
+            }
+          }
+        }
+      }
+
+      // Add refined variant to the list
+      if (refinedVariant) {
+        setEnhancedImages(prev => [...prev, {
+          ...refinedVariant,
+          isRefinement: true,
+          refinedFrom: variantIndex,
+          refinementGoal: refinementResult.goal
+        }]);
+
+        // Mark original variant as refined
+        setRefinedVariants(prev => new Set(prev).add(variantIndex));
+
+        setLastRefinementResult({ ...refinementResult, success: true });
+
+        toast.success(
+          language === 'fr'
+            ? `Affinage terminé (${refinementResult.goal}). Nouvelle variante ajoutée.`
+            : `Refinement complete (${refinementResult.goal}). New variant added.`
+        );
+      } else {
+        throw new Error('No refined variant received');
+      }
+
+    } catch (error) {
+      console.error('[handleRefine] ❌ Error:', error);
+      toast.error(
+        language === 'fr'
+          ? "Erreur lors de l'affinage. Veuillez réessayer."
+          : 'Error during refinement. Please try again.'
+      );
+      setLastRefinementResult({ ...refinementResult, success: false });
+    } finally {
+      setIsRefining(false);
     }
   };
 

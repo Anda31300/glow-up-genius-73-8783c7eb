@@ -10913,10 +10913,477 @@ const GENDER_CONFIDENCE_THRESHOLD = isMakeupFocus ? 0.60 : 0.80;
 
 ---
 
-**Version**: 5.9.8 (Structural Fixes Edition)
+## 🧬 v12.9 - QUANTUM SCORING v2.0 + ATOMIC REFINEMENT LOOP
+
+**Date**: 2025-12-31
+**Objectif**: Transformer le système de scoring en diagnostic granulaire à 16 critères avec boucle de raffinement atomique.
+
+### Architecture Quantum Scoring
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         QUANTUM SCORING v2.0                                 │
+│                    16 Atomic Criteria Evaluation                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│   ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐         │
+│   │    IDENTITY     │    │     THEME       │    │   AESTHETICS    │         │
+│   │   (4 scores)    │    │   (4 scores)    │    │   (4 scores)    │         │
+│   ├─────────────────┤    ├─────────────────┤    ├─────────────────┤         │
+│   │ osteological    │    │ lighting_match  │    │ color_harmony   │         │
+│   │ skin_texture    │    │ background_logic│    │ depth_bokeh     │         │
+│   │ skin_tone       │    │ outfit_coherence│    │ composition     │         │
+│   │ feature_fidelity│    │ mood_alignment  │    │ visual_pop      │         │
+│   └────────┬────────┘    └────────┬────────┘    └────────┬────────┘         │
+│            │                      │                      │                   │
+│            └──────────────────────┼──────────────────────┘                   │
+│                                   │                                          │
+│                    ┌──────────────┴──────────────┐                           │
+│                    │        TECHNICAL            │                           │
+│                    │       (4 scores)            │                           │
+│                    ├─────────────────────────────┤                           │
+│                    │ sharpness                   │                           │
+│                    │ denoise_quality             │                           │
+│                    │ exposure                    │                           │
+│                    │ resolution                  │                           │
+│                    └─────────────────────────────┘                           │
+│                                                                              │
+│                         TOTAL: 16 SUB-CRITERIA                               │
+│                         + 4 CATEGORY SCORES                                  │
+│                         + 4 REASONING BLOCKS                                 │
+│                         + 1 FINAL SCORE                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Interfaces TypeScript (`types/gemini.ts`)
+
+```typescript
+// Sub-scores par catégorie
+export interface IdentitySubScores {
+  osteological: number;      // Structure osseuse (0-1)
+  skin_texture: number;      // Texture peau (0-1)
+  skin_tone: number;         // Teint peau (0-1)
+  feature_fidelity: number;  // Fidélité traits (0-1)
+}
+
+export interface ThemeSubScores {
+  lighting_match: number;    // Cohérence éclairage (0-1)
+  background_logic: number;  // Logique arrière-plan (0-1)
+  outfit_coherence: number;  // Cohérence tenue (0-1)
+  mood_alignment: number;    // Alignement ambiance (0-1)
+}
+
+export interface AestheticsSubScores {
+  color_harmony: number;     // Harmonie couleurs (0-1)
+  depth_bokeh: number;       // Profondeur/bokeh (0-1)
+  composition: number;       // Composition (0-1)
+  visual_pop: number;        // Impact visuel (0-1)
+}
+
+export interface TechnicalSubScores {
+  sharpness: number;         // Netteté (0-1)
+  denoise_quality: number;   // Qualité débruitage (0-1)
+  exposure: number;          // Exposition (0-1)
+  resolution: number;        // Résolution (0-1)
+}
+
+// Score détaillé avec raisonnement
+export interface DetailedScore<T> {
+  score: number;             // Score global catégorie (0-1)
+  reasoning: string;         // Explication textuelle
+  subScores: T;              // 4 sous-scores atomiques
+}
+
+// Évaluation complète
+export interface EvaluationScores {
+  identity: DetailedScore<IdentitySubScores>;
+  theme: DetailedScore<ThemeSubScores>;
+  aesthetics: DetailedScore<AestheticsSubScores>;
+  technical: DetailedScore<TechnicalSubScores>;
+  final_score: number;
+}
+```
+
+### Boucle de Raffinement Atomique
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     ATOMIC REFINEMENT LOOP                                   │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌─────────────┐                              ┌─────────────┐               │
+│  │   BEFORE    │                              │    AFTER    │               │
+│  │   SCORES    │──────── COMPARISON ─────────▶│   SCORES    │               │
+│  │  (Original) │                              │  (Variant)  │               │
+│  └─────────────┘                              └──────┬──────┘               │
+│                                                      │                       │
+│                                                      ▼                       │
+│                                          ┌──────────────────┐               │
+│                                          │ calculateRefine- │               │
+│                                          │     mentGoal()   │               │
+│                                          └────────┬─────────┘               │
+│                                                   │                          │
+│                    ┌──────────────────────────────┼──────────────────────┐  │
+│                    ▼                              ▼                      ▼  │
+│          ┌─────────────────┐           ┌─────────────────┐    ┌────────────┐│
+│          │recover_identity │           │ fix_skin_texture│    │ fix_blur   ││
+│          │   Priority: 1   │           │   Priority: 2   │    │ Priority: 3││
+│          └─────────────────┘           └─────────────────┘    └────────────┘│
+│                    │                              │                      │   │
+│          ┌─────────────────┐           ┌─────────────────┐    ┌────────────┐│
+│          │  fix_lighting   │           │   fix_colors    │    │ reinforce_ ││
+│          │   Priority: 4   │           │   Priority: 5   │    │  context   ││
+│          └─────────────────┘           └─────────────────┘    │ Priority: 6││
+│                                                               └────────────┘│
+│                                                                              │
+│                              ┌─────────────────┐                            │
+│                              │ general_polish  │                            │
+│                              │   Priority: 7   │                            │
+│                              └─────────────────┘                            │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### RefinementGoal Types
+
+```typescript
+export type RefinementGoal =
+  | 'recover_identity'      // Identité perdue (Priority 1)
+  | 'fix_skin_texture'      // Texture peau dégradée (Priority 2)
+  | 'fix_blur'              // Flou introduit (Priority 3)
+  | 'fix_lighting'          // Éclairage incohérent (Priority 4)
+  | 'fix_colors'            // Couleurs dégradées (Priority 5)
+  | 'reinforce_context'     // Contexte affaibli (Priority 6)
+  | 'general_polish'        // Polissage général (Priority 7)
+  | 'no_refinement_needed'; // Aucun raffinement nécessaire
+
+export function calculateRefinementGoal(
+  before: EvaluationScores,
+  after: EvaluationScores
+): { goal: RefinementGoal; diagnosis: string; priority: number }
+```
+
+### Logique de Calcul (`types/gemini.ts`)
+
+```typescript
+// Seuils de détection
+const IDENTITY_REGRESSION_THRESHOLD = 0.08;   // Perte identité
+const TEXTURE_REGRESSION_THRESHOLD = 0.06;    // Perte texture
+const BLUR_DETECTION_THRESHOLD = 0.10;        // Flou introduit
+const LIGHTING_CHANGE_THRESHOLD = 0.08;       // Éclairage modifié
+const COLOR_REGRESSION_THRESHOLD = 0.07;      // Couleurs dégradées
+const CONTEXT_REGRESSION_THRESHOLD = 0.05;    // Contexte perdu
+
+// Algorithme de décision
+if (identityDelta < -IDENTITY_REGRESSION_THRESHOLD) {
+  return { goal: 'recover_identity', priority: 1, diagnosis: '...' };
+}
+if (skinTextureDelta < -TEXTURE_REGRESSION_THRESHOLD) {
+  return { goal: 'fix_skin_texture', priority: 2, diagnosis: '...' };
+}
+// ... etc.
+```
+
+### Corrective Pass Protocols (`promptGenerator.ts`)
+
+7 protocoles de correction injectés en ÉTAGE -1 (priorité maximale) :
+
+| Protocol | Déclencheur | Action |
+|----------|-------------|--------|
+| `IDENTITY_RECOVERY` | `recover_identity` | BIOMETRIC_LOCK MAXIMUM, restore bone geometry |
+| `V4_TEXTURE_RESTORER` | `fix_skin_texture` | V4 CORRECTOR style, micro-detail restoration |
+| `BLUR_QUANTUM` | `fix_blur` | Strength +0.20, sharpness override |
+| `SMART_RELIGHTING` | `fix_lighting` | ZONE_EXPOSURE recalibration |
+| `COLOR_REGRADE` | `fix_colors` | Color harmony restoration |
+| `CONTEXT_BOOST` | `reinforce_context` | Theme coherence reinforcement |
+| `GENERAL_POLISH` | `general_polish` | Minor multi-axis refinements |
+
+### Exemple: Corrective Pass IDENTITY_RECOVERY
+
+```
+[🔬 CORRECTIVE PASS: IDENTITY RECOVERY]
+CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to restore facial identity.
+DIAGNOSIS: ${refinementDiagnosis}
+
+BIOMETRIC_LOCK = MAXIMUM RIGIDITY
+- OSTEOLOGICAL STRUCTURE: Restore EXACT bone geometry from source
+- FACIAL LANDMARKS: Eyes, nose, mouth positions MUST match source pixel-perfect
+- NO morphological changes allowed (jaw, cheekbones, forehead shape)
+- Revert ANY geometry drift from previous pass
+
+EXECUTION PRIORITY: Identity restoration > All other improvements
+```
+
+### Model-Aware Strength Override (`enhance-image/index.ts`)
+
+```typescript
+// Intensité selon le type de raffinement
+if (refinementGoal === 'recover_identity' || refinementGoal === 'fix_skin_texture') {
+  refinementIntensity = 'subtle';      // Chirurgical
+} else if (refinementGoal === 'fix_blur' || refinementGoal === 'fix_lighting') {
+  refinementIntensity = 'balanced';    // Modéré
+}
+
+// Strength Model-Aware (via getModelStrength)
+// Flux: ~0.30 (précision haute, changements subtils)
+// Nano: ~0.45 (plus de liberté, corrections visibles)
+modelAwareStrength = getModelStrength(
+  bananaModel as 'banana' | 'banana-pro',
+  'faithful',
+  refinementIntensity
+);
+```
+
+### Frontend Integration (`EnhancementFlow.tsx`)
+
+```typescript
+// États ajoutés
+const [refinedVariants, setRefinedVariants] = useState<Set<number>>(new Set());
+const [isRefining, setIsRefining] = useState(false);
+const [lastRefinementResult, setLastRefinementResult] = useState<{
+  goal: RefinementGoal;
+  diagnosis: string;
+  success: boolean;
+} | null>(null);
+const [initialQuantumScores, setInitialQuantumScores] = useState<EvaluationScores | null>(null);
+
+// Fonction handleRefine
+const handleRefine = async (variantIndex: number) => {
+  // 1. Check: max 1 refinement par variante
+  if (refinedVariants.has(variantIndex)) return;
+
+  // 2. Score BEFORE (original)
+  const beforeScores = await scoreImageWithQuantumScoring(originalBase64, ...);
+
+  // 3. Score AFTER (variant)
+  const afterScores = await scoreImageWithQuantumScoring(variantBase64, ...);
+
+  // 4. Calculate refinement goal
+  const { goal, diagnosis, priority } = calculateRefinementGoal(beforeScores, afterScores);
+
+  // 5. API call with refinement params
+  const response = await fetch('/enhance-image', {
+    body: JSON.stringify({
+      isRefinement: true,
+      refinementGoal: goal,
+      refinementDiagnosis: diagnosis,
+      granularDiagnostic: { before: beforeScores, after: afterScores }
+    })
+  });
+
+  // 6. SSE stream processing
+  // 7. Add refined variant
+};
+```
+
+### Flux de Données Complet
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        QUANTUM REFINEMENT FLOW                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  USER CLICKS "REFINE"                                                       │
+│         │                                                                    │
+│         ▼                                                                    │
+│  ┌──────────────────┐                                                       │
+│  │ scoreImageWith   │◀─── Gemini 2.0 Flash Vision                           │
+│  │ QuantumScoring() │     JSON schema (16 criteria)                         │
+│  └────────┬─────────┘                                                       │
+│           │                                                                  │
+│           ▼                                                                  │
+│  ┌──────────────────┐    ┌──────────────────┐                               │
+│  │  BEFORE Scores   │    │   AFTER Scores   │                               │
+│  │   (Original)     │    │   (Variant)      │                               │
+│  └────────┬─────────┘    └────────┬─────────┘                               │
+│           │                       │                                          │
+│           └───────────┬───────────┘                                          │
+│                       ▼                                                      │
+│           ┌──────────────────────┐                                          │
+│           │ calculateRefinement  │                                          │
+│           │       Goal()         │                                          │
+│           └──────────┬───────────┘                                          │
+│                      │                                                       │
+│                      ▼                                                       │
+│           ┌──────────────────────┐                                          │
+│           │  RefinementGoal +    │                                          │
+│           │    Diagnosis         │                                          │
+│           └──────────┬───────────┘                                          │
+│                      │                                                       │
+│                      ▼                                                       │
+│  ┌───────────────────────────────────────────────────────────────┐          │
+│  │                    enhance-image API                          │          │
+│  │  ┌─────────────────────────────────────────────────────────┐  │          │
+│  │  │ isRefinement: true                                      │  │          │
+│  │  │ refinementGoal: "recover_identity"                      │  │          │
+│  │  │ refinementDiagnosis: "Osteological drift detected..."   │  │          │
+│  │  └─────────────────────────────────────────────────────────┘  │          │
+│  │                           │                                    │          │
+│  │                           ▼                                    │          │
+│  │            ┌──────────────────────────┐                       │          │
+│  │            │ getModelStrength()       │                       │          │
+│  │            │ Flux: 0.30 / Nano: 0.45  │                       │          │
+│  │            └──────────────────────────┘                       │          │
+│  │                           │                                    │          │
+│  │                           ▼                                    │          │
+│  │            ┌──────────────────────────┐                       │          │
+│  │            │ buildFaithfulPrompt()    │                       │          │
+│  │            │ + CORRECTIVE PASS BLOCK  │                       │          │
+│  │            │   (ÉTAGE -1)             │                       │          │
+│  │            └──────────────────────────┘                       │          │
+│  └───────────────────────────────────────────────────────────────┘          │
+│                      │                                                       │
+│                      ▼                                                       │
+│           ┌──────────────────────┐                                          │
+│           │   Flux/Nano Model    │                                          │
+│           │  Surgical Refinement │                                          │
+│           └──────────┬───────────┘                                          │
+│                      │                                                       │
+│                      ▼                                                       │
+│           ┌──────────────────────┐                                          │
+│           │   Refined Variant    │                                          │
+│           │   (Added to list)    │                                          │
+│           └──────────────────────┘                                          │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Fichiers Modifiés v12.9
+
+| Fichier | Modifications | Lignes ajoutées |
+|---------|---------------|-----------------|
+| `types/gemini.ts` | Interfaces Quantum Scoring + validation functions | ~325 |
+| `aiClient.ts` | `scoreImageWithQuantumScoring()` + `scoreImageSmart()` | ~243 |
+| `EnhancementFlow.tsx` | États + types + `handleRefine()` | ~448 |
+| `enhance-image/index.ts` | Extraction params refinement + strength override | ~47 |
+| `promptGenerator.ts` | Interface extension + 7 Corrective Pass Protocols | ~178 |
+
+### Validation & Build
+
+```bash
+✅ npx tsc --noEmit                    # TypeScript OK
+✅ npx vite build                      # Vite Build OK (11.57s)
+✅ npx deno check types/gemini.ts      # Deno OK
+✅ npx deno check aiClient.ts          # Deno OK
+✅ npx deno check promptGenerator.ts   # Deno OK
+```
+
+---
+
+## 🔄 v10.6 - MIRROR SYNC (ANALYSE PRÉDICTIVE 16 POINTS)
+
+**Date**: 2025-12-31
+**Objectif**: Aligner le cerveau de l'analyse (Début) sur le cerveau du scoring (Fin) pour une boucle fermée.
+
+### Principe MIROIR
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        MIRROR SYNCHRONIZATION v10.6                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌─────────────────┐                              ┌─────────────────┐       │
+│  │   ANALYSE       │                              │   SCORING       │       │
+│  │ (callGemini     │      SAME 16-POINT GRID      │ (Quantum        │       │
+│  │  VisionFor      │◄────────────────────────────►│  Scoring        │       │
+│  │  Analysis)      │                              │  v2.0)          │       │
+│  └────────┬────────┘                              └────────┬────────┘       │
+│           │                                                │                 │
+│           │  IDENTITY (4)     THEME (4)                   │                 │
+│           │  AESTHETICS (4)   TECHNICAL (4)               │                 │
+│           │                                                │                 │
+│           └────────────────────────────────────────────────┘                 │
+│                                                                              │
+│                      BOUCLE FERMÉE = COHÉRENCE                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### brainWakeUp 16-Point Grid (`aiClient.ts`)
+
+```typescript
+const brainWakeUp = `
+═══════════════════════════════════════════════════════════════════════════════
+🧠 STEP 1: 16-POINT DIAGNOSTIC SCAN (MIRROR GRID)
+═══════════════════════════════════════════════════════════════════════════════
+ROLE: Lead Retoucher & Optical Engineer.
+TASK: Analyze source image using EXACT 16-point grid.
+
+━━━ IDENTITY (Biometric Integrity) ━━━
+• Osteological: Bone structure clarity
+• Skin Texture: Natural grain vs waxy/noisy
+• Skin Tone: Melanin accuracy
+• Feature Fidelity: Eye/nose/mouth proportions
+
+━━━ THEME (Contextual Logic) ━━━
+• Lighting Match: Subject vs background lighting
+• Background Logic: Setting coherence
+• Outfit Coherence: Clothing context match
+• Mood Alignment: Emotion appropriateness
+
+━━━ AESTHETICS (Visual Appeal) ━━━
+• Color Harmony: Color balance
+• Depth/Bokeh: DOF realism
+• Composition: Professional framing
+• Visual Pop: Micro-contrast, punch
+
+━━━ TECHNICAL (Signal Quality) ━━━
+• Sharpness: Focus quality
+• Denoise Quality: Artifacting level
+• Exposure: Dynamic range
+• Resolution: Fine detail preservation
+
+🎯 IDENTIFY 2-3 LOWEST SCORES = FIX TARGETS
+`;
+```
+
+### Format coherentPrompt ANTI-POLLUTION
+
+```
+DIAGNOSIS: [Fix1], [Fix2], [Fix3]. VISUAL: [Description with physics terms].
+```
+
+| Section | Règle | Exemple |
+|---------|-------|---------|
+| DIAGNOSIS | MAX 3 items, MAX 5 mots chacun | "Fix Skin Texture, Correct Exposure" |
+| VISUAL | Termes physiques obligatoires | "45° fill from left, 5500K, f/2.8 bokeh" |
+
+### Sécurité Anti-Pollution
+
+```
+⚠️ FAILLE POTENTIELLE: Si Gemini écrit un diagnostic trop long/technique dans
+coherentPrompt, Nano Banana risque de le prendre pour des éléments à dessiner.
+
+✅ CORRECTION: Structure DIAGNOSIS: + VISUAL: sépare les méta-instructions
+de la description visuelle. DIAGNOSIS est ignoré par le générateur d'image.
+```
+
+### Fichier Modifié
+
+| Fichier | Modification | Lignes |
+|---------|--------------|--------|
+| `aiClient.ts` | `brainWakeUp` → 16-Point MIRROR GRID + Format DIAGNOSIS:VISUAL: | ~785-853 |
+
+### Validation
+
+```bash
+✅ npx tsc --noEmit                    # TypeScript OK
+✅ npx deno check aiClient.ts          # Deno OK
+✅ npx vite build                      # Vite Build OK (8.80s)
+```
+
+---
+
+**Version**: 12.9.1 (Quantum Scoring v2.0 + MIRROR SYNC v10.6)
 **Auteur**: Claude Code (Opus 4.5)
-**Date**: 2025-12-18
+**Date**: 2025-12-31
 **Changelog**:
+- v12.9.1: MIRROR SYNC v10.6 (Analyse Prédictive 16 Points alignée sur Quantum Scoring)
+- v12.9.0: QUANTUM SCORING v2.0 (16 critères atomiques) + Atomic Refinement Loop + Corrective Pass Protocols
+- v12.8.0: EDGE STRETCH (Replace Mirror with Pixel Stretch)
+- v12.7.1: Fix Master Canvas activation + Debug logs
+- v12.5.0: SMART MASTER CANVAS (Blurred Fill + ALL CATEGORIES)
+- v12.4.0: Template Neutralization + Ghost Cleanup
+- v12.3.0: Anatomical Margin Geometry + Pre-Masking
 - v5.9.8: 4 FIX structurels (Strength Traceability, Framing Normalization, Recipe Validation, Gender Threshold)
 - v5.9.7: Gemini-First Order (coherentPrompt AVANT philosophy)
 - v5.9.6: Dynamic strategy names from Gemini
@@ -10925,4 +11392,4 @@ const GENDER_CONFIDENCE_THRESHOLD = isMakeupFocus ? 0.60 : 0.80;
 - v2.1.0: Ajout des 5 Lois Universelles, Injection de Dépendance, Smart-Rescue Pattern
 - v2.0.0: Universal Matrix Consolidation
 - v1.0.0: Initial Production Release
-**Statut**: ✅ Production-Ready (Audit Phase Complete)
+**Statut**: ✅ Production-Ready (v12.9.1)

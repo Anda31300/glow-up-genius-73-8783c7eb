@@ -5116,6 +5116,146 @@ CLOTHING_LOCK: Original garment hue/luminance LOCKED.
 ✅ supabase functions deploy enhance-image - OK
 
 ================================================================================
+                    QUANTUM SCORING v2.0 - DIAGNOSTIC AVANCE
+                           (Mise a jour 31 Decembre 2025)
+================================================================================
+
+Le systeme Quantum Scoring v2.0 est une evolution majeure qui transforme
+l'evaluation de vos photos en un diagnostic precis et detaille.
+
+--------------------------------------------------------------------------------
+                         QU'EST-CE QUE QUANTUM SCORING ?
+--------------------------------------------------------------------------------
+
+Avant, le systeme evaluait vos photos avec 4 scores simples.
+Maintenant, il utilise 16 CRITERES ATOMIQUES pour une analyse ultra-precise.
+
+ANCIENNE METHODE (4 scores):
+- Preservation d'identite
+- Fidelite au theme
+- Qualite esthetique
+- Qualite technique
+
+NOUVELLE METHODE (16 sous-criteres):
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         16 CRITERES ATOMIQUES                           │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│   IDENTITE (4)              THEME (4)              ESTHETIQUE (4)       │
+│   ─────────────             ─────────              ───────────────      │
+│   - Structure osseuse       - Eclairage           - Harmonie couleurs   │
+│   - Texture peau            - Arriere-plan        - Profondeur/bokeh    │
+│   - Teint peau              - Tenue vestim.       - Composition         │
+│   - Fidelite traits         - Ambiance            - Impact visuel       │
+│                                                                         │
+│                        TECHNIQUE (4)                                    │
+│                        ─────────────                                    │
+│                        - Nettete                                        │
+│                        - Debruitage                                     │
+│                        - Exposition                                     │
+│                        - Resolution                                     │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+AVANTAGES:
+- Detection precise des problemes (ex: "peau trop lisse" vs "visage deforme")
+- Diagnostic intelligent du point faible exact
+- Raffinement cible sur le probleme specifique
+
+--------------------------------------------------------------------------------
+                      BOUCLE DE RAFFINEMENT ATOMIQUE
+--------------------------------------------------------------------------------
+
+Le systeme peut maintenant CORRIGER automatiquement les defauts detectes
+grace a la boucle de raffinement atomique.
+
+COMMENT CA MARCHE:
+
+1. ANALYSE AVANT/APRES
+   Le systeme compare votre photo originale avec la variante generee
+   en utilisant les 16 criteres.
+
+2. DETECTION DU PROBLEME
+   Si un score a regresse (ex: la texture peau s'est degradee),
+   le systeme identifie exactement quel aspect corriger.
+
+3. CORRECTION CIBLEE
+   Une nouvelle generation est lancee avec des instructions
+   specialisees pour corriger CE probleme specifique.
+
+TYPES DE CORRECTIONS AUTOMATIQUES:
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      PROTOCOLES DE CORRECTION                           │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  PROBLEME DETECTE          CORRECTION APPLIQUEE                         │
+│  ─────────────────         ────────────────────                         │
+│                                                                         │
+│  Identite perdue        →  RECOVERY BIOMETRIQUE                         │
+│                            Restauration de la structure du visage       │
+│                                                                         │
+│  Texture peau degradee  →  RESTAURATEUR V4                              │
+│                            Restauration des micro-details de peau       │
+│                                                                         │
+│  Image devenue floue    →  CORRECTION NETTETE                           │
+│                            Augmentation de la nettete ciblee            │
+│                                                                         │
+│  Eclairage incoherent   →  SMART RELIGHTING                             │
+│                            Recalibration des zones d'exposition         │
+│                                                                         │
+│  Couleurs degradees     →  COLOR REGRADE                                │
+│                            Restauration de l'harmonie colorimetrique    │
+│                                                                         │
+│  Contexte affaibli      →  CONTEXT BOOST                                │
+│                            Renforcement de la coherence thematique      │
+│                                                                         │
+│  Polissage general      →  GENERAL POLISH                               │
+│                            Ameliorations mineures multi-axes            │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+                      PRECISION CHIRURGICALE
+--------------------------------------------------------------------------------
+
+Le raffinement utilise des forces adaptees au modele et au probleme:
+
+PROBLEMES D'IDENTITE ou TEXTURE:
+→ Force tres faible (chirurgicale)
+→ Changements minimes mais precis
+→ Preserve au maximum l'existant
+
+PROBLEMES DE FLOU ou ECLAIRAGE:
+→ Force moderee
+→ Corrections visibles mais controlees
+
+AUTRES AMELIORATIONS:
+→ Force standard
+→ Polissage equilibre
+
+--------------------------------------------------------------------------------
+                      UTILISATION PRATIQUE
+--------------------------------------------------------------------------------
+
+Pour l'utilisateur, tout est AUTOMATIQUE:
+
+1. Vous uploadez votre photo
+2. Le systeme genere des variantes
+3. En arriere-plan, Quantum Scoring analyse chaque variante
+4. Si un probleme est detecte, le bouton "RAFFINER" devient disponible
+5. En cliquant, le systeme corrige automatiquement le probleme detecte
+
+LIMITATION:
+- Maximum 1 raffinement par variante (pour eviter la sur-correction)
+
+CONSEIL:
+Si apres raffinement le resultat n'est toujours pas satisfaisant,
+regenerez simplement de nouvelles variantes. Le systeme apprendra
+des parametres de l'image et ajustera automatiquement.
+
+================================================================================
                               FIN DU DOCUMENT
 ================================================================================
 

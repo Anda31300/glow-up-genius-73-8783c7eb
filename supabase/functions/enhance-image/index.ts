@@ -102,7 +102,7 @@ async function applyLogoWatermark(base64Image: string): Promise<string> {
     const scaleRatio = targetWidth / logo.width;
 
     logo = logo.resize(Math.round(logo.width * scaleRatio), Math.round(logo.height * scaleRatio));
-    logo = logo.rotate(diagonalAngle);
+    logo = logo.rotate(diagonalAngle) as Image;  // Cast: rotate() returns Image | Frame
     logo = logo.opacity(WATERMARK_CONFIG.opacity);
 
     const centerX = Math.round((mainImage.width - logo.width) / 2);
@@ -113,7 +113,7 @@ async function applyLogoWatermark(base64Image: string): Promise<string> {
     const watermarkedBytes = await mainImage.encode();
     return uint8ArrayToBase64DataUrl(watermarkedBytes, 'image/png');
 
-  } catch (err) {
+  } catch (err: unknown) {
     console.error('[Watermark] ❌ Watermark application failed:', err);
     return base64Image;
   }
@@ -157,6 +157,12 @@ serve(async (req) => {
     const targetFactor = body.targetFactor || null; // 'theme' | 'technical' | 'aesthetic' | 'preservation'
     const shouldReinforceIdentity = body.shouldReinforceIdentity || false; // Trigger Identity Pass
     const originalImageUrl = body.originalImageUrl || null; // Original image for Identity Pass reference
+
+    // 🔬 QUANTUM SCORING v2.0: Atomic Refinement Loop parameters
+    const isRefinement = body.isRefinement || false;
+    const refinementGoal = body.refinementGoal || null; // 'recover_identity' | 'fix_skin_texture' | 'fix_blur' | etc.
+    const refinementDiagnosis = body.refinementDiagnosis || '';
+    const granularDiagnostic = body.granularDiagnostic || null;
 
     // 🎯 v9.6.3 FIX: Detect original ratio for SCENE EXTENSION comparison
     const detectedOriginalRatio = image ? detectAspectRatio(image) : '1:1';
@@ -256,7 +262,7 @@ serve(async (req) => {
 
           console.log(`[Watermark] 📊 isAdmin: ${isAdmin}, subscription: "${subscriptionStatus}", isPaid: ${isPaidSubscription}, watermark: ${shouldApplyWatermark}`);
         }
-      } catch (err) {
+      } catch (err: unknown) {
         console.warn('[Watermark] ⚠️ Premium check failed, applying watermark');
       }
     }
@@ -306,14 +312,15 @@ serve(async (req) => {
             try {
               const geminiResult = await callGeminiVisionForAnalysis(
                 image, category, subCategory, intensityMode, userLanguage, derivatives
-              );
+              ) as { recipes?: any[]; analysisData?: any; coherentPrompt?: string };  // Type assertion for Gemini response
               recipes = geminiResult.recipes || [];
               geminiAnalysisData = geminiResult.analysisData;
               coherentPrompt = geminiResult.coherentPrompt || '';
               console.log('[enhance-image] ✅ Gemini analysis complete, recipes:', recipes.length);
-            } catch (geminiErr) {
+            } catch (geminiErr: unknown) {
+              const errMsg = geminiErr instanceof Error ? geminiErr.message : 'Unknown error';
               console.error('[enhance-image] ❌ Gemini analysis failed:', geminiErr);
-              sendEvent({ type: 'error', error: 'Gemini analysis failed: ' + geminiErr.message });
+              sendEvent({ type: 'error', error: 'Gemini analysis failed: ' + errMsg });
               controller.close();
               return;
             }
@@ -874,6 +881,10 @@ serve(async (req) => {
                 originalAspectRatio: effectiveOriginalRatio,  // 🎨 v12.1: Use effective ratio (may be swapped by Master Canvas)
                 // 📸 v10.15 FIX: Pass detected_framing for intelligent outpainting scaling
                 detected_framing: geminiAnalysisData?.detected_framing,
+                // 🔬 QUANTUM SCORING v2.0: Refinement parameters for corrective passes
+                isRefinement,
+                refinementGoal,
+                refinementDiagnosis,
                 // 👥 v9.6.8c: Person count for group deblur with SMART FALLBACK
                 // If Gemini doesn't return person_count, infer from category/subCategory
                 personCount: (() => {
@@ -979,11 +990,46 @@ serve(async (req) => {
             // 🎯 v9.10.2: MODEL-AWARE STRENGTH SELECTION
             // =========================================================
             // Nano Banana (banana) needs more strength, FLUX 2 MAX (banana-pro) needs less
-            const modelAwareStrength = getModelStrength(
+            let modelAwareStrength = getModelStrength(
               bananaModel as 'banana' | 'banana-pro',
               renderMode as 'faithful' | 'creative',
               intensityMode as 'subtle' | 'balanced' | 'intense'
             );
+
+            // =========================================================
+            // 🔬 QUANTUM SCORING v2.0: REFINEMENT STRENGTH OVERRIDE
+            // =========================================================
+            // When isRefinement=true, we override the strength based on the refinementGoal
+            // This ensures surgical precision for corrective passes
+            if (isRefinement && refinementGoal) {
+              let refinementIntensity: 'subtle' | 'balanced' | 'intense' = 'subtle';
+
+              // CRITICAL GOALS: Use minimal strength for identity recovery
+              if (refinementGoal === 'recover_identity' || refinementGoal === 'fix_skin_texture') {
+                refinementIntensity = 'subtle';
+                console.log(`[Variant ${i}] 🔬 REFINEMENT OVERRIDE: Goal "${refinementGoal}" → SUBTLE intensity (surgical precision)`);
+              }
+              // MEDIUM GOALS: Use balanced strength for technical fixes
+              else if (refinementGoal === 'fix_blur' || refinementGoal === 'fix_lighting' || refinementGoal === 'fix_colors') {
+                refinementIntensity = 'balanced';
+                console.log(`[Variant ${i}] 🔬 REFINEMENT OVERRIDE: Goal "${refinementGoal}" → BALANCED intensity`);
+              }
+              // LOW PRIORITY GOALS: Keep default
+              else if (refinementGoal === 'reinforce_context' || refinementGoal === 'general_polish') {
+                refinementIntensity = 'balanced';
+                console.log(`[Variant ${i}] 🔬 REFINEMENT OVERRIDE: Goal "${refinementGoal}" → BALANCED intensity`);
+              }
+
+              // Override strength using model-aware matrix with refinement intensity
+              // This ensures Flux gets ~0.30 for subtle (safe) and Nano gets ~0.45 (active)
+              modelAwareStrength = getModelStrength(
+                bananaModel as 'banana' | 'banana-pro',
+                'faithful', // Refinement ALWAYS uses faithful mode
+                refinementIntensity
+              );
+
+              console.log(`[Variant ${i}] 🔬 REFINEMENT STRENGTH: ${modelAwareStrength.toFixed(2)} (goal: ${refinementGoal}, model: ${bananaModel})`);
+            }
 
             // =========================================================
             // 🔬 BLUR BOOST v5.8.0 - Automatic Quality Restoration
@@ -1048,27 +1094,34 @@ serve(async (req) => {
               if (bananaModel === 'banana-pro') {
                 // FLUX 2 MAX - Premium model via Replicate
                 console.log(`[Variant ${i}] 🌲🌲 Calling FLUX 2 MAX...`);
-                generatedImageUrl = await callFlux2MaxGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
+                const fluxResult = await callFlux2MaxGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
                   mode: intensityMode,
                   strength: finalStrength,  // 🎯 v9.10.2: Model-aware strength
                   aspectRatio: targetAspectRatio,
                   renderMode  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
                 });
+                generatedImageUrl = fluxResult || '';  // Handle null case
               } else {
                 // Nano Banana - Standard model via Replicate
                 console.log(`[Variant ${i}] 🍌 Calling NANO BANANA...`);
-                generatedImageUrl = await callNanoBananaImageGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
+                const nanoResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {  // 🎨 v12.1: Use workingImage (may be Master Canvas)
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                   aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
                   renderMode  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
                 });
+                generatedImageUrl = nanoResult || '';  // Handle null case
+              }
+
+              if (!generatedImageUrl) {
+                throw new Error('No image URL returned from generation');
               }
 
               console.log(`[Variant ${i}] ✅ Generation SUCCESS`);
-            } catch (genErr) {
+            } catch (genErr: unknown) {
+              const errMsg = genErr instanceof Error ? genErr.message : 'Generation failed';
               console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
-              sendEvent({ type: 'variant_error', variantIndex: i, error: genErr.message || 'Generation failed' });
+              sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg });
               return; // 🚀 v9.6.15: Return instead of continue (inside map)
             }
 
@@ -1173,16 +1226,18 @@ serve(async (req) => {
                   This is RESTORATION, not generation - reveal the true identity.`;
 
                 // Call img2img with LOW strength to only affect facial features
-                const identityResult = await callNanoBananaImageGeneration({
-                  prompt: identityPrompt,
-                  image: generatedImageUrl, // Input: the enhanced variant
-                  controlImage: originalImageUrl, // Reference: original uploaded image
-                  strength: 0.28, // LOW strength - only refine facial features
-                  model: bananaModel,
-                  aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio  // 🎨 v12.1: Use effective ratio
-                });
+                // Note: Using generatedImageUrl as source and low strength for refinement
+                const identityResultUrl = await callNanoBananaImageGeneration(
+                  identityPrompt,
+                  generatedImageUrl, // Input: the enhanced variant
+                  {
+                    strength: 0.28, // LOW strength - only refine facial features
+                    aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,  // 🎨 v12.1: Use effective ratio
+                    renderMode: 'faithful' // Always faithful for identity pass
+                  }
+                );
 
-                if (identityResult && identityResult.imageUrl) {
+                if (identityResultUrl) {
                   console.log(`[Variant ${i}] 🔐 IDENTITY PASS SUCCESS`);
 
                   // Upload Identity Pass result
@@ -1190,8 +1245,8 @@ serve(async (req) => {
                   const identityFilePath = `enhanced/${identityFileName}`;
 
                   // Convert to buffer and upload
-                  const identityBase64 = identityResult.imageUrl.replace(/^data:image\/\w+;base64,/, '');
-                  const identityBytes = Uint8Array.from(atob(identityBase64), c => c.charCodeAt(0));
+                  const identityBase64Clean = identityResultUrl.replace(/^data:image\/\w+;base64,/, '');
+                  const identityBytes = Uint8Array.from(atob(identityBase64Clean), c => c.charCodeAt(0));
 
                   const { error: identityUploadError } = await supabase.storage
                     .from('images')
@@ -1218,7 +1273,7 @@ serve(async (req) => {
                       );
                       // Only update if preservation score improved
                       if (identityScores.identity_preservation > scores.identity_preservation) {
-                        scores = { ...identityScores, isEstimated: false, identityPassApplied: true };
+                        scores = { ...identityScores, isEstimated: false };
                         console.log(`[Variant ${i}] 🔐 Identity Pass improved preservation: ${scores.identity_preservation.toFixed(1)}`);
                       } else {
                         console.log(`[Variant ${i}] 🔐 Identity Pass did not improve preservation, keeping original scores`);
@@ -1228,9 +1283,10 @@ serve(async (req) => {
                     }
                   }
                 }
-              } catch (identityErr) {
+              } catch (identityErr: unknown) {
                 // 🛡️ FAIL-SAFE: If Identity Pass fails, silently continue with original result
-                console.warn(`[Variant ${i}] ⚠️ IDENTITY PASS FAILED - Using Step 1 result (fail-safe):`, identityErr.message);
+                const errMsg = identityErr instanceof Error ? identityErr.message : 'Unknown error';
+                console.warn(`[Variant ${i}] ⚠️ IDENTITY PASS FAILED - Using Step 1 result (fail-safe):`, errMsg);
                 // finalUrl remains the original publicUrl
                 // scores remain from Step 1
               }
@@ -1300,9 +1356,10 @@ serve(async (req) => {
           console.log('[enhance-image] ✅ All variants complete, closing stream');
           controller.close();
 
-        } catch (err) {
+        } catch (err: unknown) {
           console.error("[enhance-image] Stream Error:", err);
-          sendEvent({ type: 'error', error: err.message || 'Stream error' });
+          const errMsg = err instanceof Error ? err.message : 'Stream error';
+          sendEvent({ type: 'error', error: errMsg });
           controller.close();
         }
       }
@@ -1310,10 +1367,11 @@ serve(async (req) => {
 
     return new Response(stream, { headers: streamHeaders });
 
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("[enhance-image] ❌ FATAL ERROR:", error);
+    const errMsg = error instanceof Error ? error.message : 'Unknown error';
     return new Response(
-      JSON.stringify({ error: error.message || 'Unknown error' }),
+      JSON.stringify({ error: errMsg }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

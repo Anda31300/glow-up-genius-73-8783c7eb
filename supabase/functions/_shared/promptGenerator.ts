@@ -1191,6 +1191,10 @@ export interface FaithfulEngineParams {
   isBlurrySource?: boolean;  // True if image has blur/motion blur/out of focus
   // 📸 v10.15 FIX: Source image framing for intelligent outpainting scaling
   detected_framing?: string; // From Gemini: EXTREME_CLOSEUP | CLOSEUP | MEDIUM_SHOT | FULL_BODY | LONG_SHOT
+  // 🔬 QUANTUM SCORING v2.0: Refinement parameters for corrective passes
+  isRefinement?: boolean;
+  refinementGoal?: string;  // 'recover_identity' | 'fix_skin_texture' | 'fix_blur' | 'fix_lighting' | etc.
+  refinementDiagnosis?: string;  // Human-readable diagnosis explaining the issue
 }
 
 /**
@@ -1211,11 +1215,178 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing } = params;
+  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing, isRefinement, refinementGoal, refinementDiagnosis } = params;
 
   // 📸 v10.15 FIX: Log detected_framing for debugging outpainting scaling
   if (detected_framing) {
     console.log(`[FaithfulEngine] 📸 v10.15: Source framing detected: "${detected_framing}" | Target: "${subCategory || framingType}"`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔬 QUANTUM SCORING v2.0: CORRECTIVE PASS PROTOCOLS
+  // ═══════════════════════════════════════════════════════════════════════════
+  // When isRefinement=true, we inject special directives based on the refinementGoal
+  // These override normal behavior to surgically fix the identified issue
+  let correctivePassBlock = '';
+
+  if (isRefinement && refinementGoal) {
+    console.log(`[FaithfulEngine] 🔬 REFINEMENT MODE ACTIVATED: Goal="${refinementGoal}"`);
+    console.log(`[FaithfulEngine] 🔬 Diagnosis: "${refinementDiagnosis || 'No diagnosis provided'}"`);
+
+    switch (refinementGoal) {
+      case 'recover_identity':
+        // 🔒 MAXIMUM BIOMETRIC LOCK - Surgical identity restoration
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: IDENTITY RECOVERY]
+CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to restore facial identity.
+DIAGNOSIS: ${refinementDiagnosis || 'Identity regression detected'}
+
+BIOMETRIC_LOCK = MAXIMUM RIGIDITY
+- OSTEOLOGICAL STRUCTURE: Restore EXACT bone geometry from source
+- FACIAL LANDMARKS: Eyes, nose, mouth positions MUST match source pixel-perfect
+- NO morphological changes allowed (jaw, cheekbones, forehead shape)
+- Revert ANY geometry drift from previous pass
+- Do NOT round the face. Do NOT baby-face.
+
+EXECUTION PRIORITY: Identity restoration > All other improvements
+STRENGTH: MINIMAL - Only fix what was broken, preserve everything else
+`;
+        break;
+
+      case 'fix_skin_texture':
+        // 🔬 TEXTURE RESTORATION - Anti-plasticity protocol
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: SKIN TEXTURE RESTORATION]
+CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to restore natural skin texture.
+DIAGNOSIS: ${refinementDiagnosis || 'Skin over-smoothed (plasticity detected)'}
+
+V4_TEXTURE_RESTORER = ACTIVE
+- RESTORE natural pore structure - skin must NOT look plastic
+- RE-INJECT micro-texture details: fine lines, natural imperfections
+- PRESERVE ethnic skin characteristics exactly
+- ANTI-SMOOTHING: Do NOT apply any blurring or softening
+- Reference: Real skin has visible pores, fine hairs, natural variation
+
+TEXTURE_PROJECTION = HIGH FREQUENCY
+- Add subtle noise to break plasticity
+- Maintain natural sebum distribution patterns
+- Preserve freckles, moles, natural marks
+
+EXECUTION PRIORITY: Texture restoration > Beauty enhancement
+`;
+        break;
+
+      case 'fix_blur':
+        // 🔬 AGGRESSIVE DECONVOLUTION - Sharpness recovery
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: SHARPNESS RESTORATION]
+CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to restore image sharpness.
+DIAGNOSIS: ${refinementDiagnosis || 'Sharpness degradation detected'}
+
+BLUR_QUANTUM = +0.20 (AGGRESSIVE DECONVOLUTION)
+- Apply smart sharpening to edges and details
+- Restore crisp focus especially on eyes and facial features
+- DECONVOLUTION active: Reverse any blur introduced by previous pass
+- High-frequency detail injection enabled
+
+SHARPNESS_TARGETS:
+- Eyes: Iris detail must be crisp and defined
+- Hair: Individual strands should be distinguishable
+- Skin: Fine texture visible without noise
+- Clothing: Fabric weave pattern visible
+
+EXECUTION PRIORITY: Sharpness > Smoothness
+`;
+        break;
+
+      case 'fix_lighting':
+        // 🔬 SMART RELIGHTING - Harmonize lighting
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: LIGHTING HARMONIZATION]
+CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to fix lighting mismatch.
+DIAGNOSIS: ${refinementDiagnosis || 'Lighting mismatch detected'}
+
+SMART_RELIGHTING = ACTIVE
+- HARMONIZE light direction between subject and background
+- Match color temperature across entire frame
+- Correct shadow inconsistencies
+- Natural fill light for under-exposed areas
+
+LIGHTING_COHERENCE:
+- Single dominant light source direction
+- Soft gradients, no harsh artifacts
+- Background lighting must complement subject
+- Preserve existing mood while fixing technical issues
+
+EXECUTION PRIORITY: Lighting coherence > Dramatic effect
+`;
+        break;
+
+      case 'fix_colors':
+        // 🔬 COLOR REGRADING - Harmony restoration
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: COLOR HARMONY]
+CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to fix color imbalance.
+DIAGNOSIS: ${refinementDiagnosis || 'Color harmony broken'}
+
+COLOR_REGRADE = ACTIVE
+- Restore balanced color palette
+- Fix color cast issues (too warm/cool)
+- Harmonize skin tones with environment
+- Natural saturation - not oversaturated
+
+COLOR_TARGETS:
+- Skin: Natural tones matching ethnic characteristics
+- Background: Complementary to subject
+- Clothing: True-to-life colors
+- Overall: Cohesive color story
+
+EXECUTION PRIORITY: Color accuracy > Stylization
+`;
+        break;
+
+      case 'reinforce_context':
+        // 🔬 CONTEXT REINFORCEMENT - Theme boost
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: CONTEXT REINFORCEMENT]
+CRITICAL DIRECTIVE: This is a CORRECTIVE refinement pass to strengthen theme coherence.
+DIAGNOSIS: ${refinementDiagnosis || 'Theme coherence weak'}
+
+CONTEXT_BOOST = ACTIVE
+- Strengthen visual cues for intended use case
+- Enhance background relevance
+- Adjust mood/atmosphere to match derivative
+- Outfit coherence check
+
+MAINTAIN:
+- All identity characteristics unchanged
+- Technical quality preserved
+- Only adjust contextual elements
+
+EXECUTION PRIORITY: Context alignment > Generic enhancement
+`;
+        break;
+
+      case 'general_polish':
+      default:
+        // 🔬 GENERAL POLISH - Minor refinements
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: GENERAL POLISH]
+DIRECTIVE: Minor refinement pass for overall quality improvement.
+DIAGNOSIS: ${refinementDiagnosis || 'Minor polish requested'}
+
+APPROACH: Subtle improvements only
+- Light color correction if needed
+- Minor sharpness adjustment
+- Gentle noise reduction
+- NO major changes to identity or composition
+
+EXECUTION PRIORITY: Preservation > Enhancement
+`;
+        break;
+    }
+
+    console.log(`[FaithfulEngine] 🔬 Corrective block injected (${correctivePassBlock.length} chars)`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -1972,6 +2143,11 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   // doivent être nets AVANT d'appliquer tout style artistique (bokeh, etc.)
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🔬 ÉTAGE -1: CORRECTIVE PASS (QUANTUM SCORING v2.0 - HIGHEST PRIORITY)
+    // When in refinement mode, this block overrides everything else
+    // ─────────────────────────────────────────────────────────────────────────
+    correctivePassBlock,        // -1. REFINEMENT - Corrective pass directive (if any)
     // ─────────────────────────────────────────────────────────────────────────
     // 🎯 ÉTAGE 0: GROUP PRIORITY (MUST BE FIRST - v10.14)
     // For group/couple photos, multi-face focus instruction BEFORE any style

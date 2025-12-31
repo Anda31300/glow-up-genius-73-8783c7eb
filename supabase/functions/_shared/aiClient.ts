@@ -1,6 +1,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sanitizePromptForGeneration } from "./promptGenerator.ts";
 import { createTimeoutSignal, DEFAULT_FETCH_TIMEOUT_MS } from "./securityGuards.ts";
+import {
+  EvaluationScores,
+  validateEvaluationScores,
+  convertLegacyToEvaluationScores,
+  RefinementGoal
+} from "./types/gemini.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -334,6 +340,243 @@ Return scores as JSON object ONLY (no text before or after).`;
   };
 }
 
+// ============================================================================
+// 🔬 QUANTUM SCORING v2.0 - 16 ATOMIC CRITERIA SYSTEM
+// ============================================================================
+
+/**
+ * 🔬 QUANTUM SCORING - Score image with 16 atomic criteria
+ *
+ * This is the advanced scoring function that returns detailed scores
+ * across 4 categories, each with 4 sub-criteria and reasoning.
+ *
+ * Categories:
+ * - IDENTITY: osteological, skin_texture, skin_tone, feature_fidelity
+ * - THEME: lighting_match, background_logic, outfit_coherence, mood_alignment
+ * - AESTHETICS: color_harmony, depth_bokeh, composition, visual_pop
+ * - TECHNICAL: sharpness, denoise_quality, exposure, resolution
+ *
+ * @param imageBase64 - Image to score (base64 or data URL)
+ * @param category - Category for context (e.g., "Selfie/Portrait")
+ * @param subCategory - SubCategory for focus (e.g., "Face")
+ * @param derivative - Use context (e.g., "LinkedIn", "Dating Apps")
+ * @param context - Optional additional context string
+ * @returns Full EvaluationScores with 16 sub-scores and reasoning
+ */
+export async function scoreImageWithQuantumScoring(
+  imageBase64: string,
+  category: string,
+  subCategory: string,
+  derivative?: string,
+  context?: string
+): Promise<EvaluationScores> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) throw new Error('GOOGLE_API_KEY not configured');
+
+  // Clean base64
+  const cleanBase64 = imageBase64.includes('base64,')
+    ? imageBase64.split('base64,')[1]
+    : imageBase64;
+
+  console.log(`[QuantumScoring] 🔬 Analyzing ${category}/${subCategory} for ${derivative || 'general use'}`);
+
+  // 🧠 QUANTUM SCORING SYSTEM INSTRUCTION
+  const systemInstruction = `You are an elite image quality assessor using the QUANTUM SCORING SYSTEM.
+
+You analyze images across 16 ATOMIC CRITERIA grouped into 4 categories.
+Each category gets a global score (0-10) AND 4 sub-scores.
+You MUST provide reasoning for each category explaining WHY you gave that score.
+
+Be STRICT and CRITICAL. A score of 7 is good. A score of 9+ is exceptional.
+Use 0.5 increments. Default to 5.0 if you cannot assess a criterion.
+
+CRITICAL: Return ONLY a valid JSON object. NO markdown, NO explanations outside JSON.
+
+JSON SCHEMA (STRICT):
+{
+  "identity": {
+    "score": <0-10>,
+    "reasoning": "<1-2 sentences explaining identity preservation>",
+    "subScores": {
+      "osteological": <0-10 bone structure preservation>,
+      "skin_texture": <0-10 pores and texture detail>,
+      "skin_tone": <0-10 melanin/color accuracy>,
+      "feature_fidelity": <0-10 eyes/nose/mouth shape>
+    }
+  },
+  "theme": {
+    "score": <0-10>,
+    "reasoning": "<1-2 sentences explaining theme coherence>",
+    "subScores": {
+      "lighting_match": <0-10 light direction/temp match>,
+      "background_logic": <0-10 BG fits context>,
+      "outfit_coherence": <0-10 clothing fits vibe>,
+      "mood_alignment": <0-10 overall mood match>
+    }
+  },
+  "aesthetics": {
+    "score": <0-10>,
+    "reasoning": "<1-2 sentences explaining visual appeal>",
+    "subScores": {
+      "color_harmony": <0-10 palette balance>,
+      "depth_bokeh": <0-10 depth/separation>,
+      "composition": <0-10 framing/balance>,
+      "visual_pop": <0-10 wow factor>
+    }
+  },
+  "technical": {
+    "score": <0-10>,
+    "reasoning": "<1-2 sentences explaining technical quality>",
+    "subScores": {
+      "sharpness": <0-10 edge definition>,
+      "denoise_quality": <0-10 noise vs plasticity>,
+      "exposure": <0-10 dynamic range>,
+      "resolution": <0-10 detail preservation>
+    }
+  },
+  "final_score": <weighted average 0-10>
+}`;
+
+  // Context-aware user prompt
+  const derivativeContext = derivative
+    ? `\nUSE CONTEXT: "${derivative}" - Judge theme coherence against this specific use case.`
+    : '';
+
+  const userPrompt = `QUANTUM SCORING ANALYSIS
+
+Analyze this ${category} image (focus: ${subCategory}).${derivativeContext}
+
+SCORING CRITERIA:
+
+📍 IDENTITY (Weight: 35% for portraits, 15% for products)
+- Osteological: Bone structure, skull shape, facial proportions preserved?
+- Skin Texture: Natural pores, micro-details, not plastic/smoothed?
+- Skin Tone: Melanin accurate, no color shift, natural look?
+- Feature Fidelity: Eyes, nose, mouth exact shape preserved?
+
+🎨 THEME (Weight: 20%)
+- Lighting Match: Does light direction/temperature fit ${derivative || 'general use'}?
+- Background Logic: Does background make sense for ${derivative || 'the context'}?
+- Outfit Coherence: Does clothing style fit the intended vibe?
+- Mood Alignment: Overall emotional feel matches intended use?
+
+✨ AESTHETICS (Weight: 25%)
+- Color Harmony: Are colors balanced and pleasing?
+- Depth/Bokeh: Is subject-background separation good?
+- Composition: Is framing balanced, rule of thirds?
+- Visual Pop: Does it grab attention, scroll-stopping?
+
+🔧 TECHNICAL (Weight: 20%)
+- Sharpness: Are edges crisp, focus accurate?
+- Denoise Quality: Clean but NOT plastic/artificial?
+- Exposure: Highlights/shadows balanced, good dynamic range?
+- Resolution: Fine details preserved at pixel level?
+
+${context ? `Additional context: ${context}` : ''}
+
+REMEMBER: Be strict. 7/10 = good. 9/10 = exceptional.
+Return ONLY the JSON object.`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
+
+  const payload = {
+    contents: [{
+      parts: [
+        { text: userPrompt },
+        {
+          inline_data: {
+            mime_type: "image/jpeg",
+            data: cleanBase64
+          }
+        }
+      ]
+    }],
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    generationConfig: {
+      temperature: 0.15,  // Slightly higher for reasoning diversity
+      maxOutputTokens: 2048  // More tokens for detailed reasoning
+    }
+  };
+
+  // 🔐 SECURITY: Explicit timeout
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: createTimeoutSignal(API_TIMEOUT_MS)
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('[QuantumScoring] ❌ Gemini API Error:', errorText);
+    throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
+  }
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+
+  // Extract JSON (handle markdown wrapping)
+  const jsonMatch = text.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    console.error('[QuantumScoring] ❌ No JSON in response:', text);
+    // Fallback to legacy scoring
+    console.log('[QuantumScoring] ⚠️ Falling back to legacy scoring...');
+    const legacy = await scoreImageWithGemini(imageBase64, category, subCategory, context);
+    return convertLegacyToEvaluationScores(legacy);
+  }
+
+  try {
+    const parsed = JSON.parse(jsonMatch[0]);
+
+    // Validate and normalize using our type validator
+    const validated = validateEvaluationScores(parsed);
+
+    console.log(`[QuantumScoring] ✅ Analysis complete:`);
+    console.log(`  - Identity: ${validated.identity.score}/10 (${validated.identity.reasoning.substring(0, 50)}...)`);
+    console.log(`  - Theme: ${validated.theme.score}/10`);
+    console.log(`  - Aesthetics: ${validated.aesthetics.score}/10`);
+    console.log(`  - Technical: ${validated.technical.score}/10`);
+    console.log(`  - Final: ${validated.final_score}/10`);
+
+    return validated;
+  } catch (parseError) {
+    console.error('[QuantumScoring] ❌ JSON parse error:', parseError);
+    // Fallback to legacy
+    const legacy = await scoreImageWithGemini(imageBase64, category, subCategory, context);
+    return convertLegacyToEvaluationScores(legacy);
+  }
+}
+
+/**
+ * 🔄 Score image with automatic fallback
+ * Tries Quantum Scoring first, falls back to legacy if needed
+ */
+export async function scoreImageSmart(
+  imageBase64: string,
+  category: string,
+  subCategory: string,
+  derivative?: string,
+  context?: string
+): Promise<{ scores: EvaluationScores; isQuantum: boolean }> {
+  try {
+    const scores = await scoreImageWithQuantumScoring(
+      imageBase64,
+      category,
+      subCategory,
+      derivative,
+      context
+    );
+    return { scores, isQuantum: true };
+  } catch (error) {
+    console.warn('[scoreImageSmart] ⚠️ Quantum scoring failed, using legacy:', error);
+    const legacy = await scoreImageWithGemini(imageBase64, category, subCategory, context);
+    return {
+      scores: convertLegacyToEvaluationScores(legacy),
+      isQuantum: false
+    };
+  }
+}
+
 /**
  * ✅ GEMINI 2.0 FLASH - COMPLETE IMAGE ANALYSIS
  *
@@ -537,60 +780,74 @@ Return ONLY valid JSON matching the example structure. NO markdown, NO explanati
     : `\n🎯 **USE CONTEXT: ${derivativeContext}**\nUser wants to optimize this image for "${derivativeContext}".\nYour 4 recipes MUST be adapted to this specific context.\nAdaptation examples:\n- "LinkedIn/Professional" → Professional value, credibility, seriousness\n- "Dating Apps" → Attractiveness, warmth, accessibility\n- "Instagram/Social" → Trendy aesthetics, visual impact\n- "Vacation/Travel" → Relaxed ambiance, warm memories\nAdjust your recipes accordingly to maximize impact for "${derivativeContext}".`
   ) : '';
 
-  // 🧠 v8.0.13 BRAIN WAKE UP: Force Gemini to THINK DEEPLY before filling JSON
-  // The systemInstruction (Golden Master) has the rules, but we need to ACTIVATE deep analysis
+  // 🧠 v10.6 MIRROR SYNC: Force Gemini to analyze using EXACT 16-POINT GRID that matches Quantum Scoring
+  // This creates "MIROIR" synchronization: Analysis = Scoring criteria
   const brainWakeUp = `
 ═══════════════════════════════════════════════════════════════════════════════
-🧠 STEP 1: DEEP VISUAL ANALYSIS (DO THIS FIRST - BEFORE WRITING JSON)
+🧠 STEP 1: 16-POINT DIAGNOSTIC SCAN (MIRROR GRID - DO THIS FIRST)
+═══════════════════════════════════════════════════════════════════════════════
+ROLE: Lead Retoucher & Optical Engineer.
+TASK: Analyze source image using EXACT 16-point grid. Identify weaknesses for targeted fixes.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 IDENTITY (Biometric Integrity) - Score each 0-10:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Osteological: Is bone structure clear or distorted? (jaw, cheekbones, skull shape)
+• Skin Texture: Is grain natural or waxy/plastic/noisy? (pores, micro-detail)
+• Skin Tone: Is melanin accurate? Any unnatural tint? (green/magenta cast)
+• Feature Fidelity: Are eyes/nose/mouth proportions preserved? (no morphing)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎭 THEME (Contextual Logic) - Score each 0-10:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Lighting Match: Does subject lighting match background? (direction, intensity)
+• Background Logic: Is setting coherent? (indoor/outdoor consistency)
+• Outfit Coherence: Does clothing match context? (formal/casual alignment)
+• Mood Alignment: Is emotion appropriate for ${derivativeContext || 'intended use'}?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎨 AESTHETICS (Visual Appeal) - Score each 0-10:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Color Harmony: Are colors balanced? (complementary, analogous, or clashing)
+• Depth/Bokeh: Is depth of field realistic? (f-stop simulation, subject isolation)
+• Composition: Is framing professional? (rule of thirds, headroom, lead room)
+• Visual Pop: Does image stand out? (micro-contrast, punch, vibrance)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 TECHNICAL (Signal Quality) - Score each 0-10:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+• Sharpness: Is focus perfect? (motion blur, soft focus, camera shake)
+• Denoise Quality: Is there artifacting? (banding, noise, compression)
+• Exposure: Is dynamic range optimized? (clipped highlights, crushed shadows)
+• Resolution: Are fine details preserved? (upscale artifacts, JPEG blocking)
+
+🎯 IDENTIFY THE 2-3 LOWEST SCORING CRITERIA. These are your FIX TARGETS.
+
+═══════════════════════════════════════════════════════════════════════════════
+🎨 STEP 2: WRITE coherentPrompt (STRUCTURED FORMAT - ANTI-POLLUTION)
 ═══════════════════════════════════════════════════════════════════════════════
 
-FIRST, analyze this image deeply. Ask yourself:
+⚠️ CRITICAL FORMAT: coherentPrompt must use this EXACT structure:
 
-**LIGHTING:** What type of lighting? (Natural/artificial, soft/harsh, direction, color temperature)
-What specific lighting FLAWS do you see? (Harsh shadows, overexposure, underexposure, flat lighting)
+DIAGNOSIS: [Fix1], [Fix2], [Fix3]. VISUAL: [Image description with physics terms].
 
-🌡️ **COLOR TEMPERATURE (CRITICAL for lighting_conditions field):**
-You MUST describe color temperature using SPECIFIC THERMAL KEYWORDS:
-- WARM: sunset, golden hour, fire, candle, tungsten, amber, orange, cozy, interior lamp
-- COOL: overcast, cloudy, shade, rain, grey sky, winter, shadow, fog, mist
-- NEON/NIGHT: neon lights, night scene, blue hour, moonlight, cyberpunk, club lighting, LED
-- NEUTRAL: daylight, studio flash, noon sun, white balanced, outdoor daylight
-- MIXED: fluorescent office, multiple sources, green cast, artificial mix
+━━━ BREAKDOWN ━━━
+• DIAGNOSIS: (MAX 3 items) - Concise fix targets from your 16-point scan
+  Examples: "Fix Sharpness", "Correct Exposure", "Restore Skin Texture"
 
-⚠️ NEVER say just "well lit" or "good lighting" - ALWAYS specify the thermal character!
+• VISUAL: - Directive description for the image generator
+  Must include: lighting direction, color temperature, subject features to preserve
+  Use physics terms: 5500K, f/2.8, Kelvin, ISO, fill ratio, rim light
 
-**MOOD & ATMOSPHERE:** What emotion does this image convey? What's the current vibe?
-What would ELEVATE this mood for ${derivativeContext || 'the intended use'}?
+━━━ EXAMPLES ━━━
+❌ BAD: "Improve lighting, enhance colors, sharpen" (vague, no structure)
+❌ BAD: "DIAGNOSIS: The skin texture shows waxy appearance due to..." (too verbose)
 
-**SUBJECT FEATURES:** Describe the subject in detail. What are their distinctive characteristics?
-What makes THIS person/subject unique? (These MUST be preserved)
+✅ GOOD: "DIAGNOSIS: Fix Skin Texture, Correct Exposure. VISUAL: Portrait with harsh overhead 6500K lighting creating eye socket shadows. Apply 45° fill from left. Subject has high cheekbones and brown eyes - preserve exact bone geometry. Lift shadows +0.5EV while keeping skin pores visible."
 
-**TECHNICAL FLAWS:** List every technical issue you can identify:
-- Sharpness issues? (blur, soft focus, motion blur)
-- Noise/grain problems?
-- Color issues? (cast, saturation, white balance)
-- Composition weaknesses?
-- Skin/texture problems? (for portraits)
+✅ GOOD: "DIAGNOSIS: Fix Sharpness, Align Lighting. VISUAL: Subject lit by warm 3200K window light from right, background is cooler 5500K. Add subtle rim light separation. Deconvolution sharpen at 1.0px to recover iris detail. Lock facial proportions."
 
-═══════════════════════════════════════════════════════════════════════════════
-🎨 STEP 2: WRITE VIVID coherentPrompt (THE BRIDGE TO THE IMAGE GENERATOR)
-═══════════════════════════════════════════════════════════════════════════════
-
-For each recipe, your "coherentPrompt" is NOT a list of keywords.
-It is a VIVID, DIRECTIVE DESCRIPTION that tells the Image Generator EXACTLY what to create.
-
-Think of coherentPrompt as a film director giving precise instructions to a cinematographer:
-❌ BAD: "Improve lighting, enhance colors, sharpen"
-✅ GOOD: "This portrait suffers from harsh overhead lighting creating deep eye socket shadows.
-Apply soft wraparound fill light from 45° left. Lift shadows under eyes while preserving
-the subject's natural skin texture and pores. Correct the slight yellow color cast to neutral
-5500K. The subject has distinctive high cheekbones - enhance these with subtle rim lighting."
-
-The coherentPrompt MUST:
-1. Reference SPECIFIC observations from YOUR analysis of THIS image
-2. Use physics-based terminology (from the 5 Universal Laws)
-3. Include BOTH what to FIX and what to PRESERVE
-4. Be 100-250 characters of precise, actionable instructions
+⚠️ KEEP DIAGNOSIS SHORT: Max 3 fixes, max 5 words each. Nano Banana reads this!
 
 ═══════════════════════════════════════════════════════════════════════════════
 `;
