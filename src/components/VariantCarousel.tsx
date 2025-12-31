@@ -4,6 +4,9 @@ import { ImageViewer } from "@/components/ImageViewer";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
+import { BarChart3, User, Palette, Sparkles, Settings2 } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Progress } from "@/components/ui/progress";
 
 interface VariantCarouselProps {
   variants: Array<{
@@ -203,6 +206,78 @@ export const VariantCarousel = ({
                         +{improvement.toFixed(1)}
                       </span>
                     </div>
+                  )}
+
+                  {/* 🔬 v12.9.3: Stats Icon with 4-Score Tooltip (Quantum Scoring) */}
+                  {variantData && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="absolute bottom-2 right-2 bg-slate-800/90 backdrop-blur-sm p-1.5 rounded-full cursor-pointer hover:bg-slate-700/90 transition-colors">
+                            <BarChart3 className="w-4 h-4 text-white" />
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="w-64 p-3">
+                          <div className="space-y-2">
+                            <p className="font-semibold text-sm mb-2">
+                              {language === 'fr' ? 'Scores Détaillés' : 'Detailed Scores'}
+                            </p>
+
+                            {/* Identity Score */}
+                            <div className="flex items-center gap-2">
+                              <User className="w-3 h-3 text-blue-400" />
+                              <span className="text-xs w-16">{language === 'fr' ? 'Identité' : 'Identity'}</span>
+                              <Progress
+                                value={(variantData.identity_preservation ?? variantData.preservation ?? 7) * 10}
+                                className="h-1.5 flex-1"
+                              />
+                              <span className="text-xs font-mono w-8">
+                                {(variantData.identity_preservation ?? variantData.preservation ?? 7).toFixed(1)}
+                              </span>
+                            </div>
+
+                            {/* Theme Score */}
+                            <div className="flex items-center gap-2">
+                              <Palette className="w-3 h-3 text-purple-400" />
+                              <span className="text-xs w-16">{language === 'fr' ? 'Thème' : 'Theme'}</span>
+                              <Progress
+                                value={(variantData.theme_relevance ?? variantData.theme ?? 7) * 10}
+                                className="h-1.5 flex-1"
+                              />
+                              <span className="text-xs font-mono w-8">
+                                {(variantData.theme_relevance ?? variantData.theme ?? 7).toFixed(1)}
+                              </span>
+                            </div>
+
+                            {/* Aesthetics Score */}
+                            <div className="flex items-center gap-2">
+                              <Sparkles className="w-3 h-3 text-amber-400" />
+                              <span className="text-xs w-16">{language === 'fr' ? 'Esthétique' : 'Aesthetics'}</span>
+                              <Progress
+                                value={(variantData.aesthetic_appeal ?? variantData.aesthetic ?? 7) * 10}
+                                className="h-1.5 flex-1"
+                              />
+                              <span className="text-xs font-mono w-8">
+                                {(variantData.aesthetic_appeal ?? variantData.aesthetic ?? 7).toFixed(1)}
+                              </span>
+                            </div>
+
+                            {/* Technical Score */}
+                            <div className="flex items-center gap-2">
+                              <Settings2 className="w-3 h-3 text-green-400" />
+                              <span className="text-xs w-16">{language === 'fr' ? 'Technique' : 'Technical'}</span>
+                              <Progress
+                                value={(variantData.technical_quality ?? variantData.technical ?? 7) * 10}
+                                className="h-1.5 flex-1"
+                              />
+                              <span className="text-xs font-mono w-8">
+                                {(variantData.technical_quality ?? variantData.technical ?? 7).toFixed(1)}
+                              </span>
+                            </div>
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   )}
                 </div>
 
