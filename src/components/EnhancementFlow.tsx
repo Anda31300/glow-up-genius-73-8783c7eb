@@ -82,16 +82,34 @@ interface EvaluationScores {
   final_score: number;
 }
 
-/** Refinement goal types */
+/**
+ * 🔬 v12.9.4: 16 Atomic Refinement Goals
+ * Matching EXACTLY with promptGenerator.ts switch cases
+ */
 type RefinementGoal =
-  | 'recover_identity'
-  | 'fix_skin_texture'
-  | 'fix_blur'
-  | 'fix_lighting'
-  | 'reinforce_context'
-  | 'fix_colors'
-  | 'general_polish'
-  | 'no_refinement_needed';
+  // IDENTITY (Priority 1-4)
+  | 'fix_osteological'       // Bone structure restoration
+  | 'fix_feature_fidelity'   // Facial proportions
+  | 'fix_skin_texture'       // Anti-plasticity
+  | 'fix_skin_tone'          // Color cast removal
+  // TECHNICAL (Priority 5-8)
+  | 'fix_sharpness'          // Deconvolution
+  | 'fix_denoise'            // Noise/detail balance
+  | 'fix_exposure'           // Dynamic range
+  | 'fix_resolution'         // Detail restoration
+  // THEME (Priority 9-12)
+  | 'fix_lighting_match'     // Subject/BG lighting
+  | 'fix_background_logic'   // Context coherence
+  | 'fix_outfit_coherence'   // Wardrobe logic
+  | 'fix_mood_alignment'     // Atmosphere
+  // AESTHETICS (Priority 13-16)
+  | 'fix_color_harmony'      // Palette balance
+  | 'fix_depth_bokeh'        // Depth separation
+  | 'fix_composition'        // Framing
+  | 'fix_visual_pop'         // Impact/punch
+  // META
+  | 'general_polish'         // Minor multi-axis
+  | 'no_refinement_needed';  // Score >= 8.5
 
 /**
  * Convert legacy 4-score format to EvaluationScores
@@ -160,83 +178,227 @@ function convertLegacyToEvaluationScores(legacy: {
 /**
  * 🧠 Calculate refinement goal based on before/after comparison
  * This is the BRAIN of the atomic refinement loop
+ *
+ * v12.9.4: COMPLETE 16 ATOMIC CRITERIA CHECK
+ * - Checks ALL 16 sub-scores for regression or low values
+ * - Uses EXACT goal names matching promptGenerator.ts switch cases
+ * - Priority order: Identity > Technical > Theme > Aesthetics
  */
 function calculateRefinementGoal(
   before: EvaluationScores,
   after: EvaluationScores
-): { goal: RefinementGoal; diagnosis: string; priority: number } {
-  const deltaIdentity = after.identity.score - before.identity.score;
-  const deltaTheme = after.theme.score - before.theme.score;
-  const deltaTechnical = after.technical.score - before.technical.score;
+): { goal: RefinementGoal; diagnosis: string; priority: number; needsOriginalReference?: boolean } {
 
-  // RULE 1: Identity regression - CRITICAL priority
-  if (deltaIdentity < -0.5 || after.identity.subScores.osteological < 6) {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔬 PHASE 1: IDENTITY CHECKS (Priority 1-4) - CRITICAL
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  const deltaIdentity = after.identity.score - before.identity.score;
+
+  // RULE 1: Osteological (bone structure) - HIGHEST PRIORITY
+  const osteoDelta = (after.identity.subScores.osteological ?? 7) - (before.identity.subScores.osteological ?? 7);
+  if (osteoDelta < -0.3 || (after.identity.subScores.osteological ?? 7) < 6) {
     return {
-      goal: 'recover_identity',
-      diagnosis: `Identity regression detected (Δ=${deltaIdentity.toFixed(1)}). Bone structure: ${after.identity.subScores.osteological}/10.`,
-      priority: 1
+      goal: 'fix_osteological',
+      diagnosis: `Bone structure distortion (${(after.identity.subScores.osteological ?? 7).toFixed(1)}/10, Δ=${osteoDelta.toFixed(1)}). Skull geometry needs restoration.`,
+      priority: 1,
+      needsOriginalReference: true
     };
   }
 
-  // RULE 2: Skin texture over-smoothing
-  if (after.identity.subScores.skin_texture < 5.5) {
+  // RULE 2: Feature fidelity (facial proportions)
+  const featureDelta = (after.identity.subScores.feature_fidelity ?? 7) - (before.identity.subScores.feature_fidelity ?? 7);
+  if (featureDelta < -0.3 || (after.identity.subScores.feature_fidelity ?? 7) < 6) {
+    return {
+      goal: 'fix_feature_fidelity',
+      diagnosis: `Facial features morphed (${(after.identity.subScores.feature_fidelity ?? 7).toFixed(1)}/10, Δ=${featureDelta.toFixed(1)}). Proportions need restoration.`,
+      priority: 2,
+      needsOriginalReference: true
+    };
+  }
+
+  // RULE 3: Skin texture (over-smoothing detection)
+  const textureDelta = (after.identity.subScores.skin_texture ?? 7) - (before.identity.subScores.skin_texture ?? 7);
+  if (textureDelta < -0.3 || (after.identity.subScores.skin_texture ?? 7) < 5.5) {
     return {
       goal: 'fix_skin_texture',
-      diagnosis: `Skin over-smoothed (${after.identity.subScores.skin_texture}/10). Plasticity detected.`,
-      priority: 2
+      diagnosis: `Skin over-smoothed (${(after.identity.subScores.skin_texture ?? 7).toFixed(1)}/10, Δ=${textureDelta.toFixed(1)}). Plasticity detected.`,
+      priority: 3,
+      needsOriginalReference: true
     };
   }
 
-  // RULE 3: Sharpness degradation
-  if (deltaTechnical < -0.5 || after.technical.subScores.sharpness < 6) {
+  // RULE 4: Skin tone (color cast detection)
+  const toneDelta = (after.identity.subScores.skin_tone ?? 7) - (before.identity.subScores.skin_tone ?? 7);
+  if (toneDelta < -0.3 || (after.identity.subScores.skin_tone ?? 7) < 5.5) {
     return {
-      goal: 'fix_blur',
-      diagnosis: `Sharpness degraded (${after.technical.subScores.sharpness}/10). Deconvolution needed.`,
-      priority: 3
+      goal: 'fix_skin_tone',
+      diagnosis: `Skin tone shifted (${(after.identity.subScores.skin_tone ?? 7).toFixed(1)}/10, Δ=${toneDelta.toFixed(1)}). Color cast detected.`,
+      priority: 4,
+      needsOriginalReference: true
     };
   }
 
-  // RULE 4: Theme coherence weak
-  if (deltaTheme < -0.5 || after.theme.score < 6) {
-    return {
-      goal: 'reinforce_context',
-      diagnosis: `Theme weak (${after.theme.score}/10). Context reinforcement needed.`,
-      priority: 4
-    };
-  }
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔬 PHASE 2: TECHNICAL CHECKS (Priority 5-8)
+  // ═══════════════════════════════════════════════════════════════════════════
 
-  // RULE 5: Lighting mismatch
-  if (after.theme.subScores.lighting_match < 5.5) {
+  // RULE 5: Sharpness degradation
+  const sharpnessDelta = (after.technical.subScores.sharpness ?? 7) - (before.technical.subScores.sharpness ?? 7);
+  if (sharpnessDelta < -0.3 || (after.technical.subScores.sharpness ?? 7) < 6) {
     return {
-      goal: 'fix_lighting',
-      diagnosis: `Lighting mismatch (${after.theme.subScores.lighting_match}/10). Smart relighting needed.`,
+      goal: 'fix_sharpness',
+      diagnosis: `Sharpness degraded (${(after.technical.subScores.sharpness ?? 7).toFixed(1)}/10, Δ=${sharpnessDelta.toFixed(1)}). Deconvolution needed.`,
       priority: 5
     };
   }
 
-  // RULE 6: Color harmony broken
-  if (after.aesthetics.subScores.color_harmony < 5.5) {
+  // RULE 6: Denoise quality (noise vs plasticity balance)
+  const denoiseDelta = (after.technical.subScores.denoise_quality ?? 7) - (before.technical.subScores.denoise_quality ?? 7);
+  if (denoiseDelta < -0.3 || (after.technical.subScores.denoise_quality ?? 7) < 5.5) {
     return {
-      goal: 'fix_colors',
-      diagnosis: `Color harmony broken (${after.aesthetics.subScores.color_harmony}/10). Regrading needed.`,
+      goal: 'fix_denoise',
+      diagnosis: `Denoise balance broken (${(after.technical.subScores.denoise_quality ?? 7).toFixed(1)}/10, Δ=${denoiseDelta.toFixed(1)}). Noise/detail balance needed.`,
       priority: 6
     };
   }
 
-  // RULE 7: Already excellent
-  if (after.final_score >= 8.5) {
+  // RULE 7: Exposure issues
+  const exposureDelta = (after.technical.subScores.exposure ?? 7) - (before.technical.subScores.exposure ?? 7);
+  if (exposureDelta < -0.3 || (after.technical.subScores.exposure ?? 7) < 5.5) {
     return {
-      goal: 'no_refinement_needed',
-      diagnosis: `Excellent score (${after.final_score}/10). No refinement necessary.`,
+      goal: 'fix_exposure',
+      diagnosis: `Exposure degraded (${(after.technical.subScores.exposure ?? 7).toFixed(1)}/10, Δ=${exposureDelta.toFixed(1)}). Dynamic range needs correction.`,
+      priority: 7
+    };
+  }
+
+  // RULE 8: Resolution/detail loss
+  const resolutionDelta = (after.technical.subScores.resolution ?? 7) - (before.technical.subScores.resolution ?? 7);
+  if (resolutionDelta < -0.3 || (after.technical.subScores.resolution ?? 7) < 5.5) {
+    return {
+      goal: 'fix_resolution',
+      diagnosis: `Resolution degraded (${(after.technical.subScores.resolution ?? 7).toFixed(1)}/10, Δ=${resolutionDelta.toFixed(1)}). Detail restoration needed.`,
+      priority: 8
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔬 PHASE 3: THEME CHECKS (Priority 9-12)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // RULE 9: Lighting mismatch
+  const lightingDelta = (after.theme.subScores.lighting_match ?? 7) - (before.theme.subScores.lighting_match ?? 7);
+  if (lightingDelta < -0.3 || (after.theme.subScores.lighting_match ?? 7) < 5.5) {
+    return {
+      goal: 'fix_lighting_match',
+      diagnosis: `Lighting mismatch (${(after.theme.subScores.lighting_match ?? 7).toFixed(1)}/10, Δ=${lightingDelta.toFixed(1)}). Smart relighting needed.`,
+      priority: 9
+    };
+  }
+
+  // RULE 10: Background logic
+  const bgDelta = (after.theme.subScores.background_logic ?? 7) - (before.theme.subScores.background_logic ?? 7);
+  if (bgDelta < -0.3 || (after.theme.subScores.background_logic ?? 7) < 5.5) {
+    return {
+      goal: 'fix_background_logic',
+      diagnosis: `Background incoherent (${(after.theme.subScores.background_logic ?? 7).toFixed(1)}/10, Δ=${bgDelta.toFixed(1)}). Context logic needed.`,
       priority: 10
     };
   }
 
-  // DEFAULT: General polish
+  // RULE 11: Outfit coherence
+  const outfitDelta = (after.theme.subScores.outfit_coherence ?? 7) - (before.theme.subScores.outfit_coherence ?? 7);
+  if (outfitDelta < -0.3 || (after.theme.subScores.outfit_coherence ?? 7) < 5.5) {
+    return {
+      goal: 'fix_outfit_coherence',
+      diagnosis: `Outfit mismatch (${(after.theme.subScores.outfit_coherence ?? 7).toFixed(1)}/10, Δ=${outfitDelta.toFixed(1)}). Wardrobe logic needed.`,
+      priority: 11
+    };
+  }
+
+  // RULE 12: Mood alignment
+  const moodDelta = (after.theme.subScores.mood_alignment ?? 7) - (before.theme.subScores.mood_alignment ?? 7);
+  if (moodDelta < -0.3 || (after.theme.subScores.mood_alignment ?? 7) < 5.5) {
+    return {
+      goal: 'fix_mood_alignment',
+      diagnosis: `Mood misaligned (${(after.theme.subScores.mood_alignment ?? 7).toFixed(1)}/10, Δ=${moodDelta.toFixed(1)}). Atmosphere adjustment needed.`,
+      priority: 12
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔬 PHASE 4: AESTHETICS CHECKS (Priority 13-16)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // RULE 13: Color harmony
+  const colorDelta = (after.aesthetics.subScores.color_harmony ?? 7) - (before.aesthetics.subScores.color_harmony ?? 7);
+  if (colorDelta < -0.3 || (after.aesthetics.subScores.color_harmony ?? 7) < 5.5) {
+    return {
+      goal: 'fix_color_harmony',
+      diagnosis: `Color harmony broken (${(after.aesthetics.subScores.color_harmony ?? 7).toFixed(1)}/10, Δ=${colorDelta.toFixed(1)}). Regrading needed.`,
+      priority: 13
+    };
+  }
+
+  // RULE 14: Depth/Bokeh
+  const depthDelta = (after.aesthetics.subScores.depth_bokeh ?? 7) - (before.aesthetics.subScores.depth_bokeh ?? 7);
+  if (depthDelta < -0.3 || (after.aesthetics.subScores.depth_bokeh ?? 7) < 5.5) {
+    return {
+      goal: 'fix_depth_bokeh',
+      diagnosis: `Depth/bokeh degraded (${(after.aesthetics.subScores.depth_bokeh ?? 7).toFixed(1)}/10, Δ=${depthDelta.toFixed(1)}). Depth separation needed.`,
+      priority: 14
+    };
+  }
+
+  // RULE 15: Composition
+  const compDelta = (after.aesthetics.subScores.composition ?? 7) - (before.aesthetics.subScores.composition ?? 7);
+  if (compDelta < -0.3 || (after.aesthetics.subScores.composition ?? 7) < 5.5) {
+    return {
+      goal: 'fix_composition',
+      diagnosis: `Composition degraded (${(after.aesthetics.subScores.composition ?? 7).toFixed(1)}/10, Δ=${compDelta.toFixed(1)}). Framing adjustment needed.`,
+      priority: 15
+    };
+  }
+
+  // RULE 16: Visual pop
+  const popDelta = (after.aesthetics.subScores.visual_pop ?? 7) - (before.aesthetics.subScores.visual_pop ?? 7);
+  if (popDelta < -0.3 || (after.aesthetics.subScores.visual_pop ?? 7) < 5.5) {
+    return {
+      goal: 'fix_visual_pop',
+      diagnosis: `Visual impact weak (${(after.aesthetics.subScores.visual_pop ?? 7).toFixed(1)}/10, Δ=${popDelta.toFixed(1)}). Punch enhancement needed.`,
+      priority: 16
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔬 PHASE 5: GLOBAL CHECKS
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // RULE 17: Already excellent - no refinement needed
+  if (after.final_score >= 8.5) {
+    return {
+      goal: 'no_refinement_needed',
+      diagnosis: `Excellent score (${after.final_score.toFixed(1)}/10). No refinement necessary.`,
+      priority: 100
+    };
+  }
+
+  // RULE 18: Global identity regression (catch-all for identity issues)
+  if (deltaIdentity < -0.5) {
+    return {
+      goal: 'fix_osteological',
+      diagnosis: `Global identity regression (Δ=${deltaIdentity.toFixed(1)}). Biometric restoration needed.`,
+      priority: 1,
+      needsOriginalReference: true
+    };
+  }
+
+  // DEFAULT: General polish for minor improvements
   return {
     goal: 'general_polish',
-    diagnosis: `Overall acceptable (${after.final_score}/10). Minor polish available.`,
-    priority: 7
+    diagnosis: `Overall acceptable (${after.final_score.toFixed(1)}/10). Minor polish available.`,
+    priority: 99
   };
 }
 import { translations } from "@/lib/translations";
@@ -276,6 +438,8 @@ interface EnhancementFlowProps {
   // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
   removalPoints?: Array<{ x: number; y: number; id: string }>;
   targetAspectRatio?: 'original' | '1:1' | '4:5' | '9:16' | '16:9';
+  // 🔬 v12.9.4: Quantum Scores from analyze-image (16 atomic sub-criteria)
+  initialQuantumScores?: EvaluationScores | null;
 }
 
 export const EnhancementFlow = ({
@@ -301,7 +465,9 @@ export const EnhancementFlow = ({
   autoStart = false,
   // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
   removalPoints = [],
-  targetAspectRatio = 'original'
+  targetAspectRatio = 'original',
+  // 🔬 v12.9.4: Quantum Scores from analyze-image (16 atomic sub-criteria)
+  initialQuantumScores: initialQuantumScoresProp = null
 }: EnhancementFlowProps) => {
   // 🔍 DIAGNOSTIC: Log all received props immediately
   console.log('[EnhancementFlow] 🔍 PROPS RECEIVED:', {
@@ -417,7 +583,8 @@ export const EnhancementFlow = ({
     diagnosis: string;
     success: boolean;
   } | null>(null);
-  const [initialQuantumScores, setInitialQuantumScores] = useState<EvaluationScores | null>(null); // Store initial (BEFORE) scores
+  // 🔬 v12.9.4: Initialize with quantum scores from props (if available from analyze-image)
+  const [initialQuantumScores, setInitialQuantumScores] = useState<EvaluationScores | null>(initialQuantumScoresProp); // Store initial (BEFORE) scores
 
   // 🎯 PHASE 5: Reinforcement Learning - Track user choices
   // 🎯 PLAN A FIX: Initialize with user's choice from Upload.tsx, fallback to 'faithful'
@@ -1826,6 +1993,27 @@ export const EnhancementFlow = ({
         variantBase64 = await blobToResizedBase64(blob, 1280, 0.9);
       }
 
+      // 🔬 v12.9.4: Convert original image to base64 if identity restoration needed
+      let originalBase64: string | undefined;
+      if (refinementResult.needsOriginalReference) {
+        console.log('[handleRefine] 🔐 Identity restoration needed - preparing original image reference');
+        try {
+          if (originalImageUrl.startsWith('data:')) {
+            originalBase64 = originalImageUrl.split(',')[1];
+          } else if (originalImageUrl.startsWith('http')) {
+            const origResponse = await fetch(originalImageUrl);
+            const origBlob = await origResponse.blob();
+            originalBase64 = await blobToResizedBase64(origBlob, 1280, 0.9);
+          } else {
+            originalBase64 = originalImageUrl;
+          }
+          console.log('[handleRefine] 🔐 Original image converted successfully');
+        } catch (e) {
+          console.warn('[handleRefine] ⚠️ Failed to convert original image:', e);
+          // Continue without original reference - refinement will still work but less effectively
+        }
+      }
+
       // API call with refinement parameters
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
@@ -1855,7 +2043,7 @@ export const EnhancementFlow = ({
             enhancementMode: 'subtle', // Refinement always uses subtle mode
             renderMode: 'faithful',    // Refinement always uses faithful mode
             bananaModel: bananaModel || 'banana',
-            // 🔬 QUANTUM SCORING: Refinement-specific parameters
+            // 🔬 QUANTUM SCORING v12.9.4: Refinement-specific parameters
             isRefinement: true,
             refinementGoal: refinementResult.goal,
             refinementDiagnosis: refinementResult.diagnosis,
@@ -1865,6 +2053,9 @@ export const EnhancementFlow = ({
               aesthetics: afterScores.aesthetics,
               technical: afterScores.technical
             },
+            // 🔐 v12.9.4: Identity restoration parameters
+            shouldReinforceIdentity: refinementResult.needsOriginalReference || false,
+            originalImageBase64: originalBase64, // Original image for identity reference
             // Request only 1 variant for refinement
             isFirstIteration: false,
             asyncMode: false
@@ -3088,6 +3279,9 @@ export const EnhancementFlow = ({
                     highlight={newVariantsHighlight}
                     strategies={currentStrategies}
                     originalImageUrl={originalImageUrl}
+                    onRefine={handleRefine}
+                    refinedVariants={refinedVariants}
+                    isRefining={isRefining}
                   />
                 </div>
               )}
@@ -3206,6 +3400,9 @@ export const EnhancementFlow = ({
                         highlight={newVariantsHighlight}
                         strategies={currentStrategies}
                         originalImageUrl={originalImageUrl}
+                        onRefine={handleRefine}
+                        refinedVariants={refinedVariants}
+                        isRefining={isRefining}
                       />
                     </div>
                   )}

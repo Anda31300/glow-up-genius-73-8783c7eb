@@ -4,7 +4,7 @@ import { ImageViewer } from "@/components/ImageViewer";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
-import { BarChart3, User, Palette, Sparkles, Settings2 } from "lucide-react";
+import { BarChart3, User, Palette, Sparkles, Settings2, Wand2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
 
@@ -25,6 +25,10 @@ interface VariantCarouselProps {
     aspects: string[];
   }>;
   originalImageUrl?: string; // v8.0.14: For Before/After comparison
+  // 🔬 v12.9.4: Atomic Refinement support
+  onRefine?: (index: number) => void;
+  refinedVariants?: Set<number>;
+  isRefining?: boolean;
 }
 
 export const VariantCarousel = ({
@@ -35,7 +39,11 @@ export const VariantCarousel = ({
   isAnalyzing = false,
   highlight = false,
   strategies,
-  originalImageUrl
+  originalImageUrl,
+  // 🔬 v12.9.4: Atomic Refinement
+  onRefine,
+  refinedVariants = new Set(),
+  isRefining = false
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
 
@@ -304,14 +312,42 @@ export const VariantCarousel = ({
                   );
                 })()}
 
-                {/* Bouton sélectionner */}
-                <Button
-                  onClick={() => onSelect(idx)}
-                  className="w-full"
-                  disabled={isAnalyzing}
-                >
-                  {t('enhancement.selectVariant')} {idx + 1}
-                </Button>
+                {/* 🔬 v12.9.4: Buttons - Select + Refine */}
+                <div className="flex gap-2">
+                  {/* Bouton sélectionner */}
+                  <Button
+                    onClick={() => onSelect(idx)}
+                    className="flex-1"
+                    disabled={isAnalyzing || isRefining}
+                  >
+                    {t('enhancement.selectVariant')} {idx + 1}
+                  </Button>
+
+                  {/* 🔬 Bouton Affiner - only if onRefine is provided and not already refined */}
+                  {onRefine && variantData && (
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            onClick={() => onRefine(idx)}
+                            variant={refinedVariants.has(idx) ? "secondary" : "outline"}
+                            size="icon"
+                            disabled={isAnalyzing || isRefining || refinedVariants.has(idx)}
+                            className={refinedVariants.has(idx) ? "opacity-50" : ""}
+                          >
+                            <Wand2 className="w-4 h-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">
+                          {refinedVariants.has(idx)
+                            ? (language === 'fr' ? 'Déjà affiné' : 'Already refined')
+                            : (language === 'fr' ? 'Affiner cette variante' : 'Refine this variant')
+                          }
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  )}
+                </div>
               </div>
             </CarouselItem>
           );

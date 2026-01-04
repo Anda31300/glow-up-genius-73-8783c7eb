@@ -1100,6 +1100,13 @@ const Upload = () => {
                       adviceCombinations: adviceCombinations,
                       precomputedStrategies: adviceCombinations,
                       originalScore: result.final_score || result.score,
+                      // 🔬 v12.9.4: Pass legacy scores for fallback
+                      originalTheme: result.theme_relevance,
+                      originalTechnical: result.technical_quality,
+                      originalAesthetic: result.aesthetic_appeal,
+                      originalPreservation: result.identity_preservation,
+                      // 🔬 v12.9.4: Pass Quantum Scores (16 atomic sub-criteria) for accurate refinement
+                      initialQuantumScores: result.quantum_scores || null,
                       enhancementMode: enhancementMode,
                       renderMode: renderMode,
                       bananaModel: bananaModel, // 🍌 Pass banana model to EnhancementFlow

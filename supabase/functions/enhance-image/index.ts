@@ -156,11 +156,12 @@ serve(async (req) => {
     // 🎯 v10.0 SINGLE SHOT: Targeting parameters for intelligent single-variant generation
     const targetFactor = body.targetFactor || null; // 'theme' | 'technical' | 'aesthetic' | 'preservation'
     const shouldReinforceIdentity = body.shouldReinforceIdentity || false; // Trigger Identity Pass
-    const originalImageUrl = body.originalImageUrl || null; // Original image for Identity Pass reference
+    const originalImageUrl = body.originalImageUrl || null; // Original image URL for Identity Pass reference
+    const originalImageBase64 = body.originalImageBase64 || null; // 🔐 v12.9.4: Original image base64 for Identity Pass
 
     // 🔬 QUANTUM SCORING v2.0: Atomic Refinement Loop parameters
     const isRefinement = body.isRefinement || false;
-    const refinementGoal = body.refinementGoal || null; // 'recover_identity' | 'fix_skin_texture' | 'fix_blur' | etc.
+    const refinementGoal = body.refinementGoal || null; // 16 atomic goals: fix_osteological, fix_feature_fidelity, etc.
     const refinementDiagnosis = body.refinementDiagnosis || '';
     const granularDiagnostic = body.granularDiagnostic || null;
 
@@ -1232,8 +1233,16 @@ serve(async (req) => {
             let finalUrl = publicUrl;
             let identityPassApplied = false;
 
-            if (singleShotMode && shouldReinforceIdentity && originalImageUrl) {
+            // 🔐 v12.9.4: Identity Pass triggered by:
+            // 1. Original singleShotMode with URL reference
+            // 2. NEW: Refinement mode with base64 reference for identity restoration
+            const hasOriginalReference = originalImageUrl || originalImageBase64;
+            const shouldRunIdentityPass = (singleShotMode && shouldReinforceIdentity && hasOriginalReference) ||
+                                          (isRefinement && shouldReinforceIdentity && hasOriginalReference);
+
+            if (shouldRunIdentityPass) {
               console.log(`[Variant ${i}] 🔐 IDENTITY PASS: Reinforcing facial features from original...`);
+              console.log(`[Variant ${i}] 🔐 Source: ${originalImageUrl ? 'URL' : 'Base64'}, Mode: ${isRefinement ? 'REFINEMENT' : 'SINGLE_SHOT'}`);
               sendEvent({
                 type: 'identity_pass_start',
                 variantIndex: i,
@@ -1241,21 +1250,101 @@ serve(async (req) => {
               });
 
               try {
-                // Build identity restoration prompt
-                const identityPrompt = `Restore facial features precisely from reference image.
-                  CRITICAL: Match exact eye shape, nose structure, lip shape, jawline, and facial proportions from reference.
-                  Keep the improved lighting, color grading, and technical quality from the enhanced image.
-                  LOCK: Eye color, skin tone, facial bone structure, hair color.
-                  This is RESTORATION, not generation - reveal the true identity.`;
+                // 🔐 v12.9.4: Build identity restoration prompt - SPECIFIC to refinementGoal
+                let identityPrompt: string;
+
+                if (isRefinement && refinementGoal) {
+                  // Prompt spécifique selon le sous-critère d'identité détecté
+                  switch (refinementGoal) {
+                    case 'fix_osteological':
+                      identityPrompt = `OSTEOLOGICAL RESTORATION from reference image.
+                        HIGHEST PRIORITY: Restore EXACT skull geometry from reference.
+                        - JAW: Match original mandible angle and width precisely
+                        - CHEEKBONES: Preserve zygomatic arch position exactly
+                        - FOREHEAD: Maintain frontal bone contour
+                        - CHIN: Lock mentum shape - no elongation, no rounding
+                        - Do NOT baby-face. Do NOT round. Do NOT soften bone structure.
+                        PHYSICS: Bone does NOT morph. Bone is RIGID.
+                        Keep all technical improvements (lighting, color) from enhanced image.
+                        This is SURGICAL BONE RESTORATION.`;
+                      break;
+
+                    case 'fix_feature_fidelity':
+                      identityPrompt = `FACIAL FEATURE RESTORATION from reference image.
+                        HIGHEST PRIORITY: Restore EXACT facial proportions from reference.
+                        - EYES: Match exact interpupillary distance, eye shape, lid position
+                        - NOSE: Match original bridge width, nostril shape, tip angle
+                        - MOUTH: Preserve lip shape, cupid's bow, commissure position
+                        - EARS: If visible, match ear shape and position exactly
+                        GOLDEN RATIO CHECK: All facial ratios must match source exactly.
+                        Keep all technical improvements (lighting, color) from enhanced image.
+                        This is SURGICAL PROPORTION RESTORATION.`;
+                      break;
+
+                    case 'fix_skin_texture':
+                      identityPrompt = `SKIN TEXTURE RESTORATION from reference image.
+                        HIGHEST PRIORITY: Restore NATURAL skin texture from reference.
+                        - RESTORE natural pore structure visible at normal viewing distance
+                        - RE-INJECT micro-texture: fine lines, natural imperfections
+                        - ANTI-SMOOTHING: Zero blur on skin areas
+                        - Preserve freckles, moles, beauty marks from reference
+                        - Maintain ethnic skin characteristics exactly
+                        NO PLASTIC SKIN. Real skin has pores, fine hairs, natural sebum.
+                        Keep all technical improvements (lighting, color) from enhanced image.
+                        This is SURGICAL TEXTURE RESTORATION.`;
+                      break;
+
+                    case 'fix_skin_tone':
+                      identityPrompt = `SKIN TONE RESTORATION from reference image.
+                        HIGHEST PRIORITY: Restore EXACT melanin and undertone from reference.
+                        - MATCH original skin undertone precisely (warm/cool/neutral)
+                        - REMOVE any unnatural color cast (green, magenta, orange)
+                        - PRESERVE ethnic skin characteristics exactly
+                        - Restore natural skin color variation (cheeks, nose, forehead differ)
+                        - WHITE BALANCE: Ensure accurate flesh tones
+                        No artificial uniformity - skin has natural color zones.
+                        Keep all technical improvements (lighting, sharpness) from enhanced image.
+                        This is SURGICAL MELANIN RESTORATION.`;
+                      break;
+
+                    default:
+                      // Fallback générique pour autres goals d'identité
+                      identityPrompt = `BIOMETRIC RESTORATION from reference image.
+                        CRITICAL PRIORITY: EXACT match of bone structure - zygomatic arch, mandible angle, frontal bone.
+                        EXACT match of feature proportions - interpupillary distance, nose bridge width, lip shape.
+                        EXACT match of skin characteristics - texture, tone, melanin.
+                        Keep all technical improvements (lighting, color, sharpness) from enhanced image.
+                        LOCK: Eye color, skin tone, facial bone structure, hair color, ear shape.
+                        This is SURGICAL RESTORATION - recover the EXACT identity.`;
+                  }
+                } else {
+                  // Mode non-refinement (singleShotMode)
+                  identityPrompt = `Restore facial features precisely from reference image.
+                    CRITICAL: Match exact eye shape, nose structure, lip shape, jawline, and facial proportions from reference.
+                    Keep the improved lighting, color grading, and technical quality from the enhanced image.
+                    LOCK: Eye color, skin tone, facial bone structure, hair color.
+                    This is RESTORATION, not generation - reveal the true identity.`;
+                }
+
+                // 🔐 v12.9.4: Determine reference image source
+                const referenceImageForIdentity = originalImageUrl
+                  ? originalImageUrl
+                  : (originalImageBase64 ? `data:image/jpeg;base64,${originalImageBase64}` : null);
+
+                if (!referenceImageForIdentity) {
+                  console.warn(`[Variant ${i}] ⚠️ No reference image available for Identity Pass`);
+                  throw new Error('No reference image for identity pass');
+                }
 
                 // Call img2img with LOW strength to only affect facial features
-                // Note: Using generatedImageUrl as source and low strength for refinement
+                // 🔐 v12.9.4: Lower strength for refinement (more surgical)
+                const identityStrength = isRefinement ? 0.22 : 0.28;
                 const identityResultUrl = await callNanoBananaImageGeneration(
                   identityPrompt,
                   generatedImageUrl, // Input: the enhanced variant
                   {
-                    strength: 0.28, // LOW strength - only refine facial features
-                    aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,  // 🎨 v12.1: Use effective ratio
+                    strength: identityStrength,
+                    aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,
                     renderMode: 'faithful' // Always faithful for identity pass
                   }
                 );

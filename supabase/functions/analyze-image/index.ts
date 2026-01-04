@@ -1494,6 +1494,31 @@ serve(async (req) => {
     const result = normalizeScores(rawResult, weights);
     console.log('[Processing] Scores normalized, final score:', result.final_score);
 
+    // 🔬 v12.9.4: QUANTUM SCORING for original image - 16 atomic sub-criteria
+    // This provides granular scoring for accurate BEFORE/AFTER comparison in refinement
+    let quantumScores = null;
+    try {
+      console.log('[QuantumScoring] 🔬 Computing 16 atomic sub-criteria for original image...');
+      const { scoreImageWithQuantumScoring } = await import('../_shared/aiClient.ts');
+      quantumScores = await scoreImageWithQuantumScoring(
+        imageBase64,
+        category,
+        subCategory,
+        derivatives?.[0], // Primary derivative for context
+        'Initial image analysis - establish baseline for refinement comparison'
+      );
+      console.log('[QuantumScoring] ✅ Quantum scores computed:', {
+        identity: quantumScores.identity.score.toFixed(1),
+        theme: quantumScores.theme.score.toFixed(1),
+        aesthetics: quantumScores.aesthetics.score.toFixed(1),
+        technical: quantumScores.technical.score.toFixed(1),
+        final: quantumScores.final_score.toFixed(2)
+      });
+    } catch (quantumError) {
+      console.warn('[QuantumScoring] ⚠️ Quantum scoring failed, using legacy 4-scores only:', quantumError);
+      // Quantum scoring is optional - continue with legacy scores
+    }
+
     // 🎯 PLAN A FIX: Calculate intensityMode AND renderMode from enhancementMode for strategies
     let calculatedIntensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
     let calculatedRenderMode: 'creative' | 'faithful' = 'creative';
@@ -1697,7 +1722,10 @@ serve(async (req) => {
       determined_mode: shouldReturnDeterminedMode ? result.suggestedMode : undefined, // ✅ Only suggest if user chose 'auto'
       auto_mode_reasoning: shouldReturnDeterminedMode ? result.reasoning : undefined, // ✅ Only provide reasoning if auto
       contextualWeights: weights,
-      execution_time_ms: executionTime
+      execution_time_ms: executionTime,
+      // 🔬 v12.9.4: Include Quantum Scores for 16 atomic sub-criteria
+      // This enables accurate BEFORE/AFTER comparison in refinement loop
+      quantum_scores: quantumScores
     };
 
     console.log('[Response] 🎯 Mode handling:', {

@@ -1,9 +1,76 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v12.9.3 - UI MASTERCLASS + 16 ATOMIC REFINEMENT GOALS
-**Date**: 2025-12-31
+**Version**: v12.9.4 - ATOMIC REFINEMENT COMPLETE + QUANTUM SCORING ORIGINAL
+**Date**: 2026-01-04
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready (Quantum Scoring v2.0 + UI MASTERCLASS)
+**Statut**: Production-Ready (Quantum Scoring v2.0 + Full 16-Criteria Refinement)
+
+---
+
+## 🎬 v12.9.4 - ATOMIC REFINEMENT COMPLETE
+
+### Problèmes Résolus
+
+| Problème | Cause | Solution v12.9.4 |
+|----------|-------|------------------|
+| **Goals mismatch** | calculateRefinementGoal vs promptGenerator noms différents | **16 ATOMIC GOALS**: Noms identiques partout |
+| **Image originale sans ref** | Refinement sans originalImageUrl | **IDENTITY PASS**: Pass originalImageBase64 pour restauration |
+| **Seulement 6/16 critères** | calculateRefinementGoal incomplet | **FULL CHECK**: 16 sous-critères vérifiés |
+| **Original sans Quantum** | analyze-image = 4 scores legacy | **QUANTUM SCORING**: 16 sous-critères pour l'original aussi |
+| **Bouton Affiner manquant** | Pas dans VariantCarousel | **UI BUTTON**: Bouton Wand2 à côté de Select |
+
+### 16 Atomic Refinement Goals (Aligned)
+
+```typescript
+// IDENTITY (Priority 1-4)
+'fix_osteological'       // Bone structure restoration
+'fix_feature_fidelity'   // Facial proportions
+'fix_skin_texture'       // Anti-plasticity
+'fix_skin_tone'          // Color cast removal
+
+// TECHNICAL (Priority 5-8)
+'fix_sharpness'          // Deconvolution
+'fix_denoise'            // Noise/detail balance
+'fix_exposure'           // Dynamic range
+'fix_resolution'         // Detail restoration
+
+// THEME (Priority 9-12)
+'fix_lighting_match'     // Subject/BG lighting
+'fix_background_logic'   // Context coherence
+'fix_outfit_coherence'   // Wardrobe logic
+'fix_mood_alignment'     // Atmosphere
+
+// AESTHETICS (Priority 13-16)
+'fix_color_harmony'      // Palette balance
+'fix_depth_bokeh'        // Depth separation
+'fix_composition'        // Framing
+'fix_visual_pop'         // Impact/punch
+
+// META
+'general_polish'         // Minor multi-axis
+'no_refinement_needed'   // Score >= 8.5
+```
+
+### Identity Restoration Flow
+
+```
+1. calculateRefinementGoal() détecte needsOriginalReference=true
+2. handleRefine() convertit originalImageUrl → originalBase64
+3. API enhance-image reçoit originalImageBase64 + shouldReinforceIdentity=true
+4. Identity Pass activé avec prompt BIOMETRIC RESTORATION
+5. Strength réduit (0.22) pour restauration chirurgicale
+```
+
+### Fichiers Modifiés v12.9.4
+
+| Fichier | Modification |
+|---------|--------------|
+| `EnhancementFlow.tsx` | calculateRefinementGoal avec 16 critères, handleRefine passe originalImageBase64, prop initialQuantumScores |
+| `enhance-image/index.ts` | Support originalImageBase64, Identity Pass pour refinement |
+| `analyze-image/index.ts` | Quantum Scoring pour image originale (16 sous-critères) |
+| `VariantCarousel.tsx` | Bouton Affiner (Wand2) à côté de Select |
+| `Upload.tsx` | Pass quantum_scores + legacy scores à EnhancementFlow |
+| `promptGenerator.ts` | 16 cases dans switch (déjà présents) |
 
 ---
 
