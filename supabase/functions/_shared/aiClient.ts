@@ -2973,20 +2973,37 @@ REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
   console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: PROMPT v12.8 (FIX STRETCHED PIXEL ARTIFACTS)
+  // STEP 5: PROMPT v12.9.7 (DIRECTIONAL GAP INSTRUCTIONS)
   // ═══════════════════════════════════════════════════════════════════════════
-  // Le prompt demande à l'IA de transformer les lignes étirées en fond réaliste.
-  // Les bandes de couleur donnent l'indice de colorimétrie sans forme recognizable.
-  // Strength 0.60 = assez pour reconstruire un fond, pas assez pour toucher le sujet.
+  // Le prompt DOIT spécifier EXACTEMENT quelles directions ont des gaps.
+  // Sinon Nano Banana ne sait pas où étendre le décor (crucial pour non-1:1).
+  // Example: Portrait→Square = LEFT+RIGHT gaps. Landscape→Square = TOP+BOTTOM gaps.
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_PROMPT = `Outpainting. Fix stretched pixel artifacts on sides. Reconstruct realistic background texture from color cues. Keep the central subject UNTOUCHED and pixel-perfect.
+
+  // Build directional instructions based on actual gaps
+  const gapDirections: string[] = [];
+  if (gapLeft > 0) gapDirections.push(`LEFT (${gapLeft}px)`);
+  if (gapRight > 0) gapDirections.push(`RIGHT (${gapRight}px)`);
+  if (gapTop > 0) gapDirections.push(`TOP (${gapTop}px)`);
+  if (gapBottom > 0) gapDirections.push(`BOTTOM (${gapBottom}px)`);
+
+  const directionalInstructions = gapDirections.length > 0
+    ? `EXTEND the scene in these directions: ${gapDirections.join(', ')}. The stretched color bands in these areas need to be replaced with realistic background continuation.`
+    : 'Minimal outpainting needed.';
+
+  console.log(`[MasterCanvas] 📝 Directional: ${gapDirections.join(', ') || 'none'}`);
+
+  const MASTER_CANVAS_PROMPT = `Outpainting task. ${directionalInstructions}
+
+The central photograph shows the subject. The edges have stretched pixel artifacts (solid color bands) that MUST be transformed into realistic background.
 
 CRITICAL RULES:
-- The central subject must remain EXACTLY as photographed.
-- Only modify the stretched color bands on the edges.
-- Use the color cues to generate natural background.
-- Match perspective, lighting, and color temperature.
-- Create seamless transition from subject to background.${eraserPromptSection}`;
+- The central subject must remain EXACTLY as photographed - pixel-perfect preservation.
+- ONLY modify the stretched color bands on the specified edges (${gapDirections.join(', ') || 'edges'}).
+- Extend the scene naturally: continue the floor, wall, sky, or environment visible in the photo.
+- Match the perspective, lighting angle, color temperature, and atmosphere perfectly.
+- Create seamless transitions - no visible seam between original and generated content.
+- If the subject is a person, ensure any extended floor/ground looks natural under their feet.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
@@ -3065,7 +3082,7 @@ CRITICAL RULES:
   // ═══════════════════════════════════════════════════════════════════════════
   // RETURN
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.3 COMPLETE`);
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.9.7 COMPLETE (Directional Gaps)`);
   console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
   return {

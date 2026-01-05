@@ -312,18 +312,18 @@ export const VariantCarousel = ({
                   );
                 })()}
 
-                {/* 🔬 v12.9.4: Buttons - Select + Refine */}
-                <div className="flex gap-[7px]">
-                  {/* Bouton sélectionner */}
+                {/* 🔬 v12.9.6: Buttons - Select + Refine (flex-shrink-0 garantit l'espace du bouton icon) */}
+                <div className="flex gap-2 items-center">
+                  {/* Bouton sélectionner - prend l'espace restant */}
                   <Button
                     onClick={() => onSelect(idx)}
-                    className="flex-1"
+                    className="flex-1 min-w-0"
                     disabled={isAnalyzing || isRefining}
                   >
                     {t('enhancement.selectVariant')} {idx + 1}
                   </Button>
 
-                  {/* 🔬 Bouton Affiner - only if onRefine is provided */}
+                  {/* 🔬 Bouton Affiner - flex-shrink-0 garantit ses 40px */}
                   {onRefine && (
                     <TooltipProvider>
                       <Tooltip>
@@ -333,7 +333,7 @@ export const VariantCarousel = ({
                             variant={refinedVariants.has(idx) ? "secondary" : "outline"}
                             size="icon"
                             disabled={isAnalyzing || isRefining || refinedVariants.has(idx)}
-                            className={refinedVariants.has(idx) ? "opacity-50" : ""}
+                            className={`flex-shrink-0 ${refinedVariants.has(idx) ? "opacity-50" : ""}`}
                           >
                             <Wand2 className="w-4 h-4" />
                           </Button>
