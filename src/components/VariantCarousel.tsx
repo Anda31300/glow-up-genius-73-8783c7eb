@@ -153,7 +153,7 @@ export const VariantCarousel = ({
 
   return (
     <Carousel className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}>
-      <CarouselContent className="-ml-[13px]">
+      <CarouselContent className="-ml-6">
         {variants.map((variant, idx) => {
           const variantData = variantScores?.get(idx);
           const inlineScore = (variant as any)?.scores?.final_score ?? (variant as any)?.scores?.score;
@@ -165,7 +165,7 @@ export const VariantCarousel = ({
           const improvement = displayedVariant - displayedCurrent;
 
           return (
-            <CarouselItem key={idx} className="pl-[13px] basis-4/5 sm:basis-3/4 md:basis-1/2">
+            <CarouselItem key={idx} className="pl-6 basis-4/5 sm:basis-3/4 md:basis-1/2">
               <div className="space-y-3">
                 {/* Image miniature avec loupe */}
                 <div className="relative group">

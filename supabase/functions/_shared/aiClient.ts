@@ -2876,8 +2876,8 @@ export async function prepareMasterCanvas(
 
   // STRETCH LEFT GAP: Take 1px column from left edge, stretch horizontally
   if (gapLeft > 0) {
-    // Extract 1px wide column from left edge of resized source
-    const leftEdge = resizedSource.clone().crop(1, 1, 1, scaledHeight);
+    // Extract 1px wide column from left edge of resized source (0-based coordinates)
+    const leftEdge = resizedSource.clone().crop(0, 0, 1, scaledHeight);
     // Stretch this 1px column to fill the entire left gap
     const leftStretch = leftEdge.resize(gapLeft, scaledHeight);
     // Place at left edge (x=0 to offsetX)
@@ -2887,8 +2887,8 @@ export async function prepareMasterCanvas(
 
   // STRETCH RIGHT GAP: Take 1px column from right edge, stretch horizontally
   if (gapRight > 0) {
-    // Extract 1px wide column from right edge of resized source
-    const rightEdge = resizedSource.clone().crop(scaledWidth, 1, 1, scaledHeight);
+    // Extract 1px wide column from right edge of resized source (0-based: last column is scaledWidth-1)
+    const rightEdge = resizedSource.clone().crop(scaledWidth - 1, 0, 1, scaledHeight);
     // Stretch this 1px column to fill the entire right gap
     const rightStretch = rightEdge.resize(gapRight, scaledHeight);
     // Place at right of source
@@ -2898,8 +2898,8 @@ export async function prepareMasterCanvas(
 
   // STRETCH TOP GAP: Take 1px row from top edge, stretch vertically
   if (gapTop > 0) {
-    // Extract 1px high row from top edge of resized source
-    const topEdge = resizedSource.clone().crop(1, 1, scaledWidth, 1);
+    // Extract 1px high row from top edge of resized source (0-based coordinates)
+    const topEdge = resizedSource.clone().crop(0, 0, scaledWidth, 1);
     // Stretch this 1px row to fill the entire top gap
     const topStretch = topEdge.resize(scaledWidth, gapTop);
     // Place at top (y=0 to offsetY)
@@ -2909,8 +2909,8 @@ export async function prepareMasterCanvas(
 
   // STRETCH BOTTOM GAP: Take 1px row from bottom edge, stretch vertically
   if (gapBottom > 0) {
-    // Extract 1px high row from bottom edge of resized source
-    const bottomEdge = resizedSource.clone().crop(1, scaledHeight, scaledWidth, 1);
+    // Extract 1px high row from bottom edge of resized source (0-based: last row is scaledHeight-1)
+    const bottomEdge = resizedSource.clone().crop(0, scaledHeight - 1, scaledWidth, 1);
     // Stretch this 1px row to fill the entire bottom gap
     const bottomStretch = bottomEdge.resize(scaledWidth, gapBottom);
     // Place at bottom of source
@@ -2918,28 +2918,28 @@ export async function prepareMasterCanvas(
     console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with stretched edge row`);
   }
 
-  // Handle corners: Use the corner pixel, stretched to fill
+  // Handle corners: Use the corner pixel, stretched to fill (0-based coordinates)
   // Top-left corner
   if (gapLeft > 0 && gapTop > 0) {
-    const cornerPixel = resizedSource.clone().crop(1, 1, 1, 1);
+    const cornerPixel = resizedSource.clone().crop(0, 0, 1, 1);
     const cornerStretch = cornerPixel.resize(gapLeft, gapTop);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY - gapTop);
   }
   // Top-right corner
   if (gapRight > 0 && gapTop > 0) {
-    const cornerPixel = resizedSource.clone().crop(scaledWidth, 1, 1, 1);
+    const cornerPixel = resizedSource.clone().crop(scaledWidth - 1, 0, 1, 1);
     const cornerStretch = cornerPixel.resize(gapRight, gapTop);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY - gapTop);
   }
   // Bottom-left corner
   if (gapLeft > 0 && gapBottom > 0) {
-    const cornerPixel = resizedSource.clone().crop(1, scaledHeight, 1, 1);
+    const cornerPixel = resizedSource.clone().crop(0, scaledHeight - 1, 1, 1);
     const cornerStretch = cornerPixel.resize(gapLeft, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY + scaledHeight);
   }
   // Bottom-right corner
   if (gapRight > 0 && gapBottom > 0) {
-    const cornerPixel = resizedSource.clone().crop(scaledWidth, scaledHeight, 1, 1);
+    const cornerPixel = resizedSource.clone().crop(scaledWidth - 1, scaledHeight - 1, 1, 1);
     const cornerStretch = cornerPixel.resize(gapRight, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY + scaledHeight);
   }
