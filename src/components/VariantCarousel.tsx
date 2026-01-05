@@ -153,7 +153,7 @@ export const VariantCarousel = ({
 
   return (
     <Carousel className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}>
-      <CarouselContent className="-ml-2 md:-ml-4">
+      <CarouselContent className="-ml-[13px]">
         {variants.map((variant, idx) => {
           const variantData = variantScores?.get(idx);
           const inlineScore = (variant as any)?.scores?.final_score ?? (variant as any)?.scores?.score;
@@ -165,7 +165,7 @@ export const VariantCarousel = ({
           const improvement = displayedVariant - displayedCurrent;
 
           return (
-            <CarouselItem key={idx} className="pl-2 md:pl-4 basis-4/5 sm:basis-3/4 md:basis-1/2">
+            <CarouselItem key={idx} className="pl-[13px] basis-4/5 sm:basis-3/4 md:basis-1/2">
               <div className="space-y-3">
                 {/* Image miniature avec loupe */}
                 <div className="relative group">
@@ -313,7 +313,7 @@ export const VariantCarousel = ({
                 })()}
 
                 {/* 🔬 v12.9.4: Buttons - Select + Refine */}
-                <div className="flex gap-2">
+                <div className="flex gap-[7px]">
                   {/* Bouton sélectionner */}
                   <Button
                     onClick={() => onSelect(idx)}
@@ -323,8 +323,8 @@ export const VariantCarousel = ({
                     {t('enhancement.selectVariant')} {idx + 1}
                   </Button>
 
-                  {/* 🔬 Bouton Affiner - only if onRefine is provided and not already refined */}
-                  {onRefine && variantData && (
+                  {/* 🔬 Bouton Affiner - only if onRefine is provided */}
+                  {onRefine && (
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
