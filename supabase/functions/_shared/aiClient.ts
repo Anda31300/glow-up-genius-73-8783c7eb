@@ -3112,9 +3112,9 @@ TECHNICAL INSTRUCTIONS:
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 6: CALL NANO (Strength 0.60 - reconstruct background from stretched pixels)
+  // STEP 6: CALL NANO (Strength 0.42 - preserve subject, only reconstruct edges)
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_STRENGTH = 0.60;  // v12.8: Low strength to preserve subject
+  const MASTER_CANVAS_STRENGTH = 0.42;  // v12.9.11: Reduced from 0.60 to minimize subject modification
 
   console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with prepared canvas`);
   console.log(`[MasterCanvas]    Strength: ${MASTER_CANVAS_STRENGTH}`);
@@ -3157,7 +3157,7 @@ TECHNICAL INSTRUCTIONS:
   let finalImageBase64 = generatedCanvasBase64;
 
   if (shouldApplyOverlay) {
-    console.log(`[MasterCanvas] 🛡️ STEP 7: COMPOSITE OVERLAY - TOP ALIGNED position`);
+    console.log(`[MasterCanvas] 🛡️ STEP 7: COMPOSITE OVERLAY with CATEGORY-AWARE FEATHERING`);
 
     try {
       // Decode the generated canvas
@@ -3165,15 +3165,99 @@ TECHNICAL INSTRUCTIONS:
       const generatedImage = await decode(generatedBytes) as InstanceType<typeof Image>;
 
       if (generatedImage) {
-        // Composite: paste resized original at TOP-ALIGNED position
-        generatedImage.composite(resizedSource, offsetX, offsetY);
+        // ═══════════════════════════════════════════════════════════════════════
+        // v12.9.11: CATEGORY-AWARE FEATHERING
+        // Different categories need different feather sizes based on subject characteristics
+        // ═══════════════════════════════════════════════════════════════════════
+        const getFeatherSizeForCategory = (cat: string): number => {
+          const catLower = (cat || '').toLowerCase();
+
+          // PORTRAITS/SELFIES: Subject usually centered, minimal feather needed
+          if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot')) {
+            return 8;  // Small feather - face is usually centered away from edges
+          }
+
+          // COUPLES/GROUPS: Multiple subjects, moderate feather
+          if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
+            return 12;  // Medium feather - people may extend to edges
+          }
+
+          // PETS/ANIMALS: Fur has complex edges, needs larger feather
+          if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
+            return 22;  // Large feather - fur edges are very sensitive to seams
+          }
+
+          // FOOD: Dishes often fill frame, moderate feather
+          if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
+            return 15;  // Medium-large feather - food edges need smooth transition
+          }
+
+          // PRODUCTS: Clean edges important, moderate feather
+          if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce')) {
+            return 12;  // Medium feather - product edges should blend naturally
+          }
+
+          // FASHION: Fabric edges, moderate feather
+          if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
+            return 15;  // Medium-large feather - fabric edges need smooth transition
+          }
+
+          // ARCHITECTURE: Hard lines, minimal feather to preserve geometry
+          if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building')) {
+            return 6;  // Small feather - architectural lines should stay sharp
+          }
+
+          // DEFAULT: Conservative feather
+          return 12;
+        };
+
+        const FEATHER_SIZE = getFeatherSizeForCategory(category);
+        const featheredSource = resizedSource.clone();
+        const srcWidth = featheredSource.width;
+        const srcHeight = featheredSource.height;
+
+        console.log(`[MasterCanvas] 🌫️ Category "${category}" → ${FEATHER_SIZE}px feathering`);
+
+        // Apply alpha feathering on all 4 edges
+        for (let y = 1; y <= srcHeight; y++) {
+          for (let x = 1; x <= srcWidth; x++) {
+            // Calculate distance from nearest edge
+            const distLeft = x - 1;
+            const distRight = srcWidth - x;
+            const distTop = y - 1;
+            const distBottom = srcHeight - y;
+            const minDist = Math.min(distLeft, distRight, distTop, distBottom);
+
+            // Only modify pixels within feather zone
+            if (minDist < FEATHER_SIZE) {
+              const pixel = featheredSource.getPixelAt(x, y);
+              // Extract RGBA components (ImageScript uses RGBA format)
+              const r = (pixel >> 24) & 0xFF;
+              const g = (pixel >> 16) & 0xFF;
+              const b = (pixel >> 8) & 0xFF;
+              const a = pixel & 0xFF;
+
+              // Calculate new alpha based on distance (ease-out curve for smoother transition)
+              const t = minDist / FEATHER_SIZE;
+              const easedT = t * t * (3 - 2 * t);  // Smoothstep function
+              const featherAlpha = Math.round(easedT * a);
+              const newPixel = (r << 24) | (g << 16) | (b << 8) | featherAlpha;
+              featheredSource.setPixelAt(x, y, newPixel);
+            }
+          }
+        }
+
+        console.log(`[MasterCanvas] ✅ Feathering applied to ${srcWidth}x${srcHeight} source`);
+
+        // Composite: paste feathered original at position
+        generatedImage.composite(featheredSource, offsetX, offsetY);
 
         // Encode back to base64
         const compositeBytes = await generatedImage.encode();
         finalImageBase64 = bytesToBase64DataUrl(compositeBytes, 'image/png');
 
-        console.log(`[MasterCanvas] ✅ OVERLAY COMPLETE at (${offsetX}, ${offsetY})`);
-        console.log(`[MasterCanvas] 💡 Subject PIXEL PERFECT. Bottom area = AI generated feet.`);
+        console.log(`[MasterCanvas] ✅ OVERLAY COMPLETE at (${offsetX}, ${offsetY}) with ${FEATHER_SIZE}px feathering`);
+        console.log(`[MasterCanvas] 💡 Subject preserved with category-optimized edge transition`);
       }
     } catch (overlayError) {
       console.error(`[MasterCanvas] ⚠️ OVERLAY FAILED:`, overlayError instanceof Error ? overlayError.message : 'Unknown');
