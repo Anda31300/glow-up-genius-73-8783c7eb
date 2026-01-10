@@ -3169,46 +3169,48 @@ TECHNICAL INSTRUCTIONS:
         // v12.9.11: CATEGORY-AWARE FEATHERING
         // Different categories need different feather sizes based on subject characteristics
         // ═══════════════════════════════════════════════════════════════════════
+        // v12.9.12: REDUCED FEATHERING - Less aggressive to avoid visible gradient zones
+        // Subject Preservation Pass will handle edge sealing instead
         const getFeatherSizeForCategory = (cat: string): number => {
           const catLower = (cat || '').toLowerCase();
 
-          // PORTRAITS/SELFIES: Subject usually centered, minimal feather needed
+          // PORTRAITS/SELFIES: Subject centered, minimal feather
           if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot')) {
-            return 8;  // Small feather - face is usually centered away from edges
+            return 6;  // Minimal - Identity Pass handles edge sealing
           }
 
-          // COUPLES/GROUPS: Multiple subjects, moderate feather
+          // COUPLES/GROUPS: Multiple subjects
           if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
-            return 12;  // Medium feather - people may extend to edges
+            return 8;  // Small - Preservation Pass will seal edges
           }
 
-          // PETS/ANIMALS: Fur has complex edges, needs larger feather
+          // PETS/ANIMALS: Reduced from 22px - Preservation Pass will seal fur edges
           if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
-            return 22;  // Large feather - fur edges are very sensitive to seams
+            return 10;  // Moderate - Animal Preservation Pass handles fur sealing
           }
 
-          // FOOD: Dishes often fill frame, moderate feather
+          // FOOD: Dishes
           if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
-            return 15;  // Medium-large feather - food edges need smooth transition
+            return 10;  // Moderate - Preservation Pass handles edges
           }
 
-          // PRODUCTS: Clean edges important, moderate feather
+          // PRODUCTS: Clean edges
           if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce')) {
-            return 12;  // Medium feather - product edges should blend naturally
+            return 8;  // Small - Product Preservation Pass handles edges
           }
 
-          // FASHION: Fabric edges, moderate feather
+          // FASHION: Fabric edges
           if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
-            return 15;  // Medium-large feather - fabric edges need smooth transition
+            return 10;  // Moderate - Preservation Pass handles fabric edges
           }
 
-          // ARCHITECTURE: Hard lines, minimal feather to preserve geometry
+          // ARCHITECTURE: Hard lines, minimal feather
           if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building')) {
-            return 6;  // Small feather - architectural lines should stay sharp
+            return 4;  // Very small - architectural lines must stay sharp
           }
 
-          // DEFAULT: Conservative feather
-          return 12;
+          // DEFAULT
+          return 8;
         };
 
         const FEATHER_SIZE = getFeatherSizeForCategory(category);

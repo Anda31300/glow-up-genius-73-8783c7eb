@@ -1411,7 +1411,161 @@ serve(async (req) => {
               }
             }
 
-            // Update publicUrl to the final result (either original or identity-passed)
+            // =========================================================
+            // 🐾 v12.9.12: SUBJECT PRESERVATION PASS (Non-Portrait Categories)
+            // =========================================================
+            // Similar to Identity Pass but for pets, food, products, fashion, etc.
+            // Runs when Master Canvas was used and category is NOT portrait
+            // Seals edge boundaries by restoring subject features from original
+            // =========================================================
+            const isPortraitCategory = category.toLowerCase().includes('selfie') ||
+                                       category.toLowerCase().includes('portrait') ||
+                                       category.toLowerCase().includes('headshot');
+
+            // Only run if: NOT portrait (has Identity Pass), Master Canvas was used, faithful mode, has reference
+            const shouldRunSubjectPreservation = !isPortraitCategory &&
+                                                  requiresMasterCanvas &&
+                                                  renderMode === 'faithful' &&
+                                                  (originalImageUrl || workingImage);
+
+            if (shouldRunSubjectPreservation && !identityPassApplied) {
+              console.log(`[Variant ${i}] 🐾 SUBJECT PRESERVATION PASS: Sealing edges for ${category}...`);
+
+              try {
+                // Build category-specific preservation prompt
+                let preservationPrompt: string;
+                const catLower = category.toLowerCase();
+
+                if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
+                  preservationPrompt = `ANIMAL FEATURE RESTORATION from reference image.
+                    HIGHEST PRIORITY: Restore EXACT fur texture and pattern from reference.
+                    - FUR: Match original fur direction, texture, color pattern precisely
+                    - EYES: Restore exact eye color, pupil shape, and eye shine from reference
+                    - MARKINGS: Preserve breed-specific markings, spots, stripes exactly
+                    - EDGES: Seal any visible boundary between subject and background
+                    - WHISKERS: If visible, restore exact whisker position and count
+                    Keep all technical improvements (lighting, color) from enhanced image.
+                    This is SURGICAL RESTORATION - recover the EXACT animal appearance.
+                    CRITICAL: Remove any visible seam or cut line around the animal.`;
+                }
+                else if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
+                  preservationPrompt = `FOOD/DISH RESTORATION from reference image.
+                    HIGHEST PRIORITY: Restore EXACT food appearance from reference.
+                    - COLORS: Match original food colors precisely (sauce, ingredients)
+                    - TEXTURE: Restore food textures (crispy, smooth, glistening)
+                    - GARNISH: Preserve garnish placement and appearance exactly
+                    - PLATING: Match original plate arrangement precisely
+                    - EDGES: Seal any visible boundary between dish and background
+                    Keep all technical improvements (lighting, color) from enhanced image.
+                    This is RESTORATION - recover the EXACT dish presentation.`;
+                }
+                else if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce')) {
+                  preservationPrompt = `PRODUCT RESTORATION from reference image.
+                    HIGHEST PRIORITY: Restore EXACT product appearance from reference.
+                    - LABELS: Preserve all text legibility and label positioning
+                    - SHAPE: Match product geometry and proportions exactly
+                    - REFLECTIONS: Restore original reflection patterns and angles
+                    - MATERIALS: Match surface textures (matte, glossy, metallic)
+                    - EDGES: Seal any visible boundary between product and background
+                    Keep all technical improvements (lighting, color) from enhanced image.
+                    This is RESTORATION - recover the EXACT product appearance.`;
+                }
+                else if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
+                  preservationPrompt = `FASHION/OUTFIT RESTORATION from reference image.
+                    HIGHEST PRIORITY: Restore EXACT garment appearance from reference.
+                    - FABRIC: Match original fabric texture and weave pattern
+                    - COLORS: Restore exact color hues and gradients
+                    - DETAILS: Preserve stitching, buttons, zippers, patterns exactly
+                    - DRAPING: Match original fabric draping and folds
+                    - EDGES: Seal any visible boundary between clothing and background
+                    Keep all technical improvements (lighting, color) from enhanced image.
+                    This is RESTORATION - recover the EXACT outfit appearance.`;
+                }
+                else if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
+                  preservationPrompt = `GROUP RESTORATION from reference image.
+                    HIGHEST PRIORITY: Restore EXACT appearance of all people from reference.
+                    - FACES: Match all facial features precisely for each person
+                    - POSITIONS: Preserve relative distances between people exactly
+                    - CLOTHING: Restore all outfit details and colors
+                    - EDGES: Seal any visible boundary between group and background
+                    Keep all technical improvements (lighting, color) from enhanced image.
+                    This is RESTORATION - recover the EXACT group appearance.`;
+                }
+                else if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building') || catLower.includes('room')) {
+                  preservationPrompt = `ARCHITECTURE RESTORATION from reference image.
+                    HIGHEST PRIORITY: Restore EXACT architectural features from reference.
+                    - LINES: Match all straight lines and angles precisely
+                    - PERSPECTIVE: Preserve vanishing points and depth accurately
+                    - MATERIALS: Restore surface textures (wood, stone, glass) exactly
+                    - WINDOWS: Match reflections and transparency precisely
+                    - EDGES: Seal any visible boundary between structure and extended areas
+                    Keep all technical improvements (lighting, color) from enhanced image.
+                    This is RESTORATION - recover the EXACT architectural appearance.`;
+                }
+                else {
+                  // Generic fallback
+                  preservationPrompt = `SUBJECT RESTORATION from reference image.
+                    HIGHEST PRIORITY: Restore EXACT subject appearance from reference.
+                    - Match all visual characteristics precisely from original
+                    - Preserve colors, textures, and details exactly
+                    - EDGES: Seal any visible boundary between subject and background
+                    Keep all technical improvements (lighting, color) from enhanced image.
+                    This is RESTORATION - recover the EXACT subject appearance.`;
+                }
+
+                // Determine reference source (prefer original, fallback to working image)
+                const referenceForPreservation = originalImageUrl || workingImage;
+
+                if (referenceForPreservation) {
+                  // Use lower strength than Identity Pass for edge sealing
+                  const preservationStrength = 0.18;
+
+                  console.log(`[Variant ${i}] 🐾 Running preservation with strength ${preservationStrength}...`);
+
+                  const preservedResultUrl = await callNanoBananaImageGeneration(
+                    preservationPrompt,
+                    generatedImageUrl, // Input: the enhanced variant
+                    {
+                      strength: preservationStrength,
+                      aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,
+                      renderMode: 'faithful'
+                    }
+                  );
+
+                  if (preservedResultUrl) {
+                    console.log(`[Variant ${i}] 🐾 SUBJECT PRESERVATION SUCCESS`);
+
+                    // Upload preserved result
+                    const preservedFileName = `preserved_${historyId || 'unknown'}_${i}_${Date.now()}.png`;
+                    const preservedFilePath = `enhanced/${preservedFileName}`;
+
+                    const preservedBase64Clean = preservedResultUrl.replace(/^data:image\/\w+;base64,/, '');
+                    const preservedBytes = Uint8Array.from(atob(preservedBase64Clean), c => c.charCodeAt(0));
+
+                    const { error: preservedUploadError } = await supabase.storage
+                      .from('images')
+                      .upload(preservedFilePath, preservedBytes, {
+                        contentType: 'image/png',
+                        upsert: true
+                      });
+
+                    if (!preservedUploadError) {
+                      const { data: preservedPublicUrl } = supabase.storage
+                        .from('images')
+                        .getPublicUrl(preservedFilePath);
+
+                      finalUrl = preservedPublicUrl.publicUrl;
+                      console.log(`[Variant ${i}] 🐾 Subject edges sealed successfully`);
+                    }
+                  }
+                }
+              } catch (preserveErr: unknown) {
+                const errMsg = preserveErr instanceof Error ? preserveErr.message : 'Unknown error';
+                console.warn(`[Variant ${i}] ⚠️ SUBJECT PRESERVATION FAILED - Using previous result (fail-safe):`, errMsg);
+              }
+            }
+
+            // Update publicUrl to the final result (original, identity-passed, or preserved)
             publicUrl = finalUrl;
 
             // =========================================================
