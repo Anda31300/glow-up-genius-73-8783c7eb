@@ -1513,51 +1513,52 @@ serve(async (req) => {
                     This is RESTORATION - recover the EXACT subject appearance.`;
                 }
 
-                // Determine reference source (prefer original, fallback to working image)
-                const referenceForPreservation = originalImageUrl || workingImage;
+                // v12.9.12 FIX: No reference needed - use generatedImageUrl directly (like Identity Pass)
+                // The prompt guides the AI to restore features and seal edges
+                const preservationStrength = 0.18;
 
-                if (referenceForPreservation) {
-                  // Use lower strength than Identity Pass for edge sealing
-                  const preservationStrength = 0.18;
+                console.log(`[Variant ${i}] 🐾 Running preservation with strength ${preservationStrength}...`);
+                console.log(`[Variant ${i}] 🐾 Input image: ${generatedImageUrl ? 'OK' : 'MISSING'}`);
 
-                  console.log(`[Variant ${i}] 🐾 Running preservation with strength ${preservationStrength}...`);
-
-                  const preservedResultUrl = await callNanoBananaImageGeneration(
-                    preservationPrompt,
-                    generatedImageUrl, // Input: the enhanced variant
-                    {
-                      strength: preservationStrength,
-                      aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,
-                      renderMode: 'faithful'
-                    }
-                  );
-
-                  if (preservedResultUrl) {
-                    console.log(`[Variant ${i}] 🐾 SUBJECT PRESERVATION SUCCESS`);
-
-                    // Upload preserved result
-                    const preservedFileName = `preserved_${historyId || 'unknown'}_${i}_${Date.now()}.png`;
-                    const preservedFilePath = `enhanced/${preservedFileName}`;
-
-                    const preservedBase64Clean = preservedResultUrl.replace(/^data:image\/\w+;base64,/, '');
-                    const preservedBytes = Uint8Array.from(atob(preservedBase64Clean), c => c.charCodeAt(0));
-
-                    const { error: preservedUploadError } = await supabase.storage
-                      .from('images')
-                      .upload(preservedFilePath, preservedBytes, {
-                        contentType: 'image/png',
-                        upsert: true
-                      });
-
-                    if (!preservedUploadError) {
-                      const { data: preservedPublicUrl } = supabase.storage
-                        .from('images')
-                        .getPublicUrl(preservedFilePath);
-
-                      finalUrl = preservedPublicUrl.publicUrl;
-                      console.log(`[Variant ${i}] 🐾 Subject edges sealed successfully`);
-                    }
+                const preservedResultUrl = await callNanoBananaImageGeneration(
+                  preservationPrompt,
+                  generatedImageUrl, // Input: the enhanced variant (same as Identity Pass)
+                  {
+                    strength: preservationStrength,
+                    aspectRatio: targetAspectRatio !== 'original' ? targetAspectRatio : effectiveOriginalRatio,
+                    renderMode: 'faithful'
                   }
+                );
+
+                if (preservedResultUrl) {
+                  console.log(`[Variant ${i}] 🐾 SUBJECT PRESERVATION SUCCESS`);
+
+                  // Upload preserved result
+                  const preservedFileName = `preserved_${historyId || 'unknown'}_${i}_${Date.now()}.png`;
+                  const preservedFilePath = `enhanced/${preservedFileName}`;
+
+                  const preservedBase64Clean = preservedResultUrl.replace(/^data:image\/\w+;base64,/, '');
+                  const preservedBytes = Uint8Array.from(atob(preservedBase64Clean), c => c.charCodeAt(0));
+
+                  const { error: preservedUploadError } = await supabase.storage
+                    .from('images')
+                    .upload(preservedFilePath, preservedBytes, {
+                      contentType: 'image/png',
+                      upsert: true
+                    });
+
+                  if (!preservedUploadError) {
+                    const { data: preservedPublicUrl } = supabase.storage
+                      .from('images')
+                      .getPublicUrl(preservedFilePath);
+
+                    finalUrl = preservedPublicUrl.publicUrl;
+                    console.log(`[Variant ${i}] 🐾 Subject edges sealed successfully`);
+                  } else {
+                    console.error(`[Variant ${i}] 🐾 Upload error:`, preservedUploadError.message);
+                  }
+                } else {
+                  console.warn(`[Variant ${i}] 🐾 NANO returned null for preservation pass`);
                 }
               } catch (preserveErr: unknown) {
                 const errMsg = preserveErr instanceof Error ? preserveErr.message : 'Unknown error';
