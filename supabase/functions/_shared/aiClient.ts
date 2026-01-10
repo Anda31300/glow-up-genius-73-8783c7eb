@@ -2876,8 +2876,8 @@ export async function prepareMasterCanvas(
 
   // STRETCH LEFT GAP: Take 1px column from left edge, stretch horizontally
   if (gapLeft > 0) {
-    // Extract 1px wide column from left edge of resized source (0-based coordinates)
-    const leftEdge = resizedSource.clone().crop(0, 0, 1, scaledHeight);
+    // Extract 1px wide column from left edge of resized source
+    const leftEdge = resizedSource.clone().crop(1, 1, 1, scaledHeight);
     // Stretch this 1px column to fill the entire left gap
     const leftStretch = leftEdge.resize(gapLeft, scaledHeight);
     // Place at left edge (x=0 to offsetX)
@@ -2887,8 +2887,8 @@ export async function prepareMasterCanvas(
 
   // STRETCH RIGHT GAP: Take 1px column from right edge, stretch horizontally
   if (gapRight > 0) {
-    // Extract 1px wide column from right edge of resized source (0-based: last column is scaledWidth-1)
-    const rightEdge = resizedSource.clone().crop(scaledWidth - 1, 0, 1, scaledHeight);
+    // Extract 1px wide column from right edge of resized source
+    const rightEdge = resizedSource.clone().crop(scaledWidth, 1, 1, scaledHeight);
     // Stretch this 1px column to fill the entire right gap
     const rightStretch = rightEdge.resize(gapRight, scaledHeight);
     // Place at right of source
@@ -2898,8 +2898,8 @@ export async function prepareMasterCanvas(
 
   // STRETCH TOP GAP: Take 1px row from top edge, stretch vertically
   if (gapTop > 0) {
-    // Extract 1px high row from top edge of resized source (0-based coordinates)
-    const topEdge = resizedSource.clone().crop(0, 0, scaledWidth, 1);
+    // Extract 1px high row from top edge of resized source
+    const topEdge = resizedSource.clone().crop(1, 1, scaledWidth, 1);
     // Stretch this 1px row to fill the entire top gap
     const topStretch = topEdge.resize(scaledWidth, gapTop);
     // Place at top (y=0 to offsetY)
@@ -2909,8 +2909,8 @@ export async function prepareMasterCanvas(
 
   // STRETCH BOTTOM GAP: Take 1px row from bottom edge, stretch vertically
   if (gapBottom > 0) {
-    // Extract 1px high row from bottom edge of resized source (0-based: last row is scaledHeight-1)
-    const bottomEdge = resizedSource.clone().crop(0, scaledHeight - 1, scaledWidth, 1);
+    // Extract 1px high row from bottom edge of resized source
+    const bottomEdge = resizedSource.clone().crop(1, scaledHeight, scaledWidth, 1);
     // Stretch this 1px row to fill the entire bottom gap
     const bottomStretch = bottomEdge.resize(scaledWidth, gapBottom);
     // Place at bottom of source
@@ -2918,28 +2918,28 @@ export async function prepareMasterCanvas(
     console.log(`[MasterCanvas]    BOTTOM gap: ${gapBottom}px filled with stretched edge row`);
   }
 
-  // Handle corners: Use the corner pixel, stretched to fill (0-based coordinates)
+  // Handle corners: Use the corner pixel, stretched to fill
   // Top-left corner
   if (gapLeft > 0 && gapTop > 0) {
-    const cornerPixel = resizedSource.clone().crop(0, 0, 1, 1);
+    const cornerPixel = resizedSource.clone().crop(1, 1, 1, 1);
     const cornerStretch = cornerPixel.resize(gapLeft, gapTop);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY - gapTop);
   }
   // Top-right corner
   if (gapRight > 0 && gapTop > 0) {
-    const cornerPixel = resizedSource.clone().crop(scaledWidth - 1, 0, 1, 1);
+    const cornerPixel = resizedSource.clone().crop(scaledWidth, 1, 1, 1);
     const cornerStretch = cornerPixel.resize(gapRight, gapTop);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY - gapTop);
   }
   // Bottom-left corner
   if (gapLeft > 0 && gapBottom > 0) {
-    const cornerPixel = resizedSource.clone().crop(0, scaledHeight - 1, 1, 1);
+    const cornerPixel = resizedSource.clone().crop(1, scaledHeight, 1, 1);
     const cornerStretch = cornerPixel.resize(gapLeft, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX - gapLeft, offsetY + scaledHeight);
   }
   // Bottom-right corner
   if (gapRight > 0 && gapBottom > 0) {
-    const cornerPixel = resizedSource.clone().crop(scaledWidth - 1, scaledHeight - 1, 1, 1);
+    const cornerPixel = resizedSource.clone().crop(scaledWidth, scaledHeight, 1, 1);
     const cornerStretch = cornerPixel.resize(gapRight, gapBottom);
     masterCanvas.composite(cornerStretch, offsetX + scaledWidth, offsetY + scaledHeight);
   }
@@ -2973,37 +2973,20 @@ REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
   console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: PROMPT v12.9.7 (DIRECTIONAL GAP INSTRUCTIONS)
+  // STEP 5: PROMPT v12.8 (FIX STRETCHED PIXEL ARTIFACTS)
   // ═══════════════════════════════════════════════════════════════════════════
-  // Le prompt DOIT spécifier EXACTEMENT quelles directions ont des gaps.
-  // Sinon Nano Banana ne sait pas où étendre le décor (crucial pour non-1:1).
-  // Example: Portrait→Square = LEFT+RIGHT gaps. Landscape→Square = TOP+BOTTOM gaps.
+  // Le prompt demande à l'IA de transformer les lignes étirées en fond réaliste.
+  // Les bandes de couleur donnent l'indice de colorimétrie sans forme recognizable.
+  // Strength 0.60 = assez pour reconstruire un fond, pas assez pour toucher le sujet.
   // ═══════════════════════════════════════════════════════════════════════════
-
-  // Build directional instructions based on actual gaps
-  const gapDirections: string[] = [];
-  if (gapLeft > 0) gapDirections.push(`LEFT (${gapLeft}px)`);
-  if (gapRight > 0) gapDirections.push(`RIGHT (${gapRight}px)`);
-  if (gapTop > 0) gapDirections.push(`TOP (${gapTop}px)`);
-  if (gapBottom > 0) gapDirections.push(`BOTTOM (${gapBottom}px)`);
-
-  const directionalInstructions = gapDirections.length > 0
-    ? `EXTEND the scene in these directions: ${gapDirections.join(', ')}. The stretched color bands in these areas need to be replaced with realistic background continuation.`
-    : 'Minimal outpainting needed.';
-
-  console.log(`[MasterCanvas] 📝 Directional: ${gapDirections.join(', ') || 'none'}`);
-
-  const MASTER_CANVAS_PROMPT = `Outpainting task. ${directionalInstructions}
-
-The central photograph shows the subject. The edges have stretched pixel artifacts (solid color bands) that MUST be transformed into realistic background.
+  const MASTER_CANVAS_PROMPT = `Outpainting. Fix stretched pixel artifacts on sides. Reconstruct realistic background texture from color cues. Keep the central subject UNTOUCHED and pixel-perfect.
 
 CRITICAL RULES:
-- The central subject must remain EXACTLY as photographed - pixel-perfect preservation.
-- ONLY modify the stretched color bands on the specified edges (${gapDirections.join(', ') || 'edges'}).
-- Extend the scene naturally: continue the floor, wall, sky, or environment visible in the photo.
-- Match the perspective, lighting angle, color temperature, and atmosphere perfectly.
-- Create seamless transitions - no visible seam between original and generated content.
-- If the subject is a person, ensure any extended floor/ground looks natural under their feet.${eraserPromptSection}`;
+- The central subject must remain EXACTLY as photographed.
+- Only modify the stretched color bands on the edges.
+- Use the color cues to generate natural background.
+- Match perspective, lighting, and color temperature.
+- Create seamless transition from subject to background.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
@@ -3082,7 +3065,7 @@ CRITICAL RULES:
   // ═══════════════════════════════════════════════════════════════════════════
   // RETURN
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.9.7 COMPLETE (Directional Gaps)`);
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.3 COMPLETE`);
   console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
   return {
