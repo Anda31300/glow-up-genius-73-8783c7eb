@@ -1129,12 +1129,18 @@ serve(async (req) => {
             // (original overlaid on generated background). High strength can amplify
             // the boundary between original and generated pixels, creating visible frames.
             // Solution: Reduce strength to 0.42 when Master Canvas was used.
+            // EXCEPTION: Do NOT cap if DEBLUR or GROUP mode needs higher strength!
             // =========================================================
             const MASTER_CANVAS_MAX_STRENGTH = 0.42;
-            if (requiresMasterCanvas && !needsOutpainting && finalStrength > MASTER_CANVAS_MAX_STRENGTH) {
+            const deblurNeedsHigherStrength = isBlurry; // DEBLUR needs strength > 0.42
+            const groupNeedsHigherStrength = isGroupCategory && renderMode === 'faithful';
+
+            if (requiresMasterCanvas && !needsOutpainting && !deblurNeedsHigherStrength && !groupNeedsHigherStrength && finalStrength > MASTER_CANVAS_MAX_STRENGTH) {
               const previousStrength = finalStrength;
               finalStrength = MASTER_CANVAS_MAX_STRENGTH;
               console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP: ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (max ${MASTER_CANVAS_MAX_STRENGTH} to preserve edge blending)`);
+            } else if (requiresMasterCanvas && (deblurNeedsHigherStrength || groupNeedsHigherStrength)) {
+              console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP SKIPPED: ${deblurNeedsHigherStrength ? 'DEBLUR' : 'GROUP'} mode needs strength ${finalStrength.toFixed(2)}`);
             }
 
             try {
