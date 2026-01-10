@@ -1,9 +1,194 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v12.9.4 - ATOMIC REFINEMENT COMPLETE + QUANTUM SCORING ORIGINAL
-**Date**: 2026-01-04
+**Version**: v12.9.10 - MASTER CANVAS UNIVERSAL ACTIVATION + CONTEXTUAL INSTRUCTIONS
+**Date**: 2026-01-10
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready (Quantum Scoring v2.0 + Full 16-Criteria Refinement)
+**Statut**: Production-Ready (Master Canvas All-Categories + Dimension-Based Activation)
+
+---
+
+## 🎬 v12.9.10 - MASTER CANVAS ACTIVATION FIX (Dimension-Based)
+
+### Problème Résolu
+
+| Problème | Cause | Solution v12.9.10 |
+|----------|-------|-------------------|
+| **Master Canvas ne s'active pas** | Comparaison de ratios arrondis au lieu de dimensions réelles | **Comparaison par dimensions pixels** |
+| **Image presque-carrée ignorée** | 1000x1050 arrondi à "1:1" = même que target "1:1" | **sourceWidth !== targetWidth détecte la différence** |
+| **Faux négatifs sur tous ratios** | `detectAspectRatio()` arrondit au ratio standard | **Dimensions exactes comparées** |
+
+### Logique d'Activation v12.9.10
+
+```typescript
+// ANCIENNE LOGIQUE (BROKEN) - Comparait des strings arrondis
+let needsAspectRatioChange = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;
+// ❌ 1000x1050 → "1:1" === "1:1" → SKIPPED même si dimensions différentes!
+
+// NOUVELLE LOGIQUE v12.9.10 - Compare les dimensions réelles
+const dimensionsDiffer = sourceWidth !== targetWidth || sourceHeight !== targetHeight;
+const userRequestedRatioChange = targetAspectRatio !== 'original';
+let needsAspectRatioChange = userRequestedRatioChange && dimensionsDiffer;
+const requiresMasterCanvas = needsAspectRatioChange;
+// ✅ 1000x1050 vs 1050x1050 → dimensions différentes → ACTIVÉ!
+```
+
+### Exemples de Comportement
+
+| Image Source | Ratio Demandé | Dimensions Cibles | Résultat |
+|--------------|---------------|-------------------|----------|
+| 1000x1050 | 1:1 | 1050x1050 | **ACTIVÉ** ✅ |
+| 1024x768 | 16:9 | 1024x576 | **ACTIVÉ** ✅ |
+| 800x600 | 4:3 | 800x600 | SKIPPED (inchangé) |
+| 1920x1080 | 9:16 | 1080x1920 | **ACTIVÉ** ✅ |
+| 512x512 | 1:1 | 512x512 | SKIPPED (identique) |
+
+### Fichiers Modifiés v12.9.10
+
+| Fichier | Modification |
+|---------|--------------|
+| `enhance-image/index.ts` | Logique d'activation basée sur dimensions pixels |
+
+---
+
+## 🎬 v12.9.9 - MASTER CANVAS CONTEXTUAL INSTRUCTIONS (All Categories)
+
+### Problème Résolu
+
+| Problème | Cause | Solution v12.9.9 |
+|----------|-------|------------------|
+| **Master Canvas générique** | Prompt "central subject" trop vague | **Instructions contextuelles par catégorie** |
+| **Marche pour portrait, pas autres** | Instructions pensées pour visages humains | **7 catégories avec règles spécifiques** |
+| **Découpage/collage sur animaux** | IA ne sait pas quoi préserver | **Règles de préservation explicites** |
+
+### Interface MasterCanvasInstructions
+
+```typescript
+interface MasterCanvasInstructions {
+  subjectDescriptor: string;    // Ce qu'on protège
+  extensionType: string;        // Ce qu'on génère
+  preservationRules: string;    // Règles de préservation
+  forbiddenActions: string;     // Actions interdites
+}
+```
+
+### Instructions par Catégorie
+
+#### 1. HUMAINS (Selfie/Portrait/Headshot/Beauty)
+
+```typescript
+{
+  subjectDescriptor: 'person (face, body, skin, clothing)',
+  extensionType: 'background environment (wall, landscape, studio backdrop)',
+  preservationRules: 'Face bone structure, skin texture, skin tone, outfit colors and fabric details',
+  forbiddenActions: 'Do NOT alter facial features, smooth skin, modify clothing, or change pose'
+}
+```
+
+#### 2. GROUPES (Couple/Group/Family)
+
+```typescript
+{
+  subjectDescriptor: 'group of people (all faces, bodies, relative positions)',
+  extensionType: 'background behind the group',
+  preservationRules: 'All faces pixel-perfect, relative distances between people, all clothing',
+  forbiddenActions: 'Do NOT move any person, change any face, or alter group composition'
+}
+```
+
+#### 3. MODE (Fashion/Outfit/Clothing)
+
+```typescript
+{
+  subjectDescriptor: 'clothing and outfit (fabric texture, seams, colors, patterns)',
+  extensionType: 'surface underneath for flat lay, or studio backdrop for worn clothing',
+  preservationRules: 'Fabric weave texture, stitching details, exact color hues, pattern alignment, garment silhouette',
+  forbiddenActions: 'Do NOT alter fabric texture, change colors, modify garment shape, or add wrinkles'
+}
+```
+
+#### 4. NOURRITURE (Food/Beverage/Dish/Cuisine)
+
+```typescript
+{
+  subjectDescriptor: 'dish and beverage (food items, garnishes, steam, liquid surface)',
+  extensionType: 'table surface, tablecloth, plate edges, surrounding props and cutlery',
+  preservationRules: 'Food colors and textures, garnish placement, steam wisps, liquid reflections, sauce drips',
+  forbiddenActions: 'Do NOT modify food appearance, remove garnishes, alter plating composition, or change food colors'
+}
+```
+
+#### 5. PRODUITS (Product/Packshot/Ecommerce/Object)
+
+```typescript
+{
+  subjectDescriptor: 'product (packaging, labels, reflections, cast shadows)',
+  extensionType: 'studio surface continuation, neutral or contextual background',
+  preservationRules: 'Product shape, label text legibility, reflection accuracy, shadow direction and softness',
+  forbiddenActions: 'Do NOT alter product shape, blur labels, change reflection angles, or modify shadow direction'
+}
+```
+
+#### 6. ANIMAUX (Pet/Animal/Dog/Cat)
+
+```typescript
+{
+  subjectDescriptor: 'animal (fur/feathers texture, eyes, snout, ears, breed-specific markings)',
+  extensionType: 'natural environment (grass, floor, furniture, outdoor ground)',
+  preservationRules: 'Fur pattern and texture, eye color and shine, breed-specific features, exact body position',
+  forbiddenActions: 'Do NOT change fur pattern, alter breed appearance, modify eye color, or reposition limbs'
+}
+```
+
+#### 7. ARCHITECTURE (Architect/Real Estate/Interior/Building/Room)
+
+```typescript
+{
+  subjectDescriptor: 'building or room (architectural lines, windows, doors, furniture)',
+  extensionType: 'sky continuation, surrounding environment, floor or ground extension',
+  preservationRules: 'Straight architectural lines, perspective vanishing points, window reflections, furniture placement',
+  forbiddenActions: 'Do NOT bend straight lines, alter perspective, change window reflections, or move furniture'
+}
+```
+
+#### FALLBACK (Catégorie inconnue)
+
+```typescript
+{
+  subjectDescriptor: 'main subject in the center of the image',
+  extensionType: 'surrounding background and environment',
+  preservationRules: 'Central subject appearance, colors, textures, and position',
+  forbiddenActions: 'Do NOT alter the central subject in any way'
+}
+```
+
+### Prompt Master Canvas v12.9.9
+
+```
+Outpainting task. Extend the canvas by generating natural background around the subject.
+
+SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} must remain UNTOUCHED and pixel-perfect.
+EXTENSION GOAL: Generate realistic ${instructions.extensionType} to fill the stretched color bands on the edges.
+
+CRITICAL PRESERVATION RULES:
+- ${instructions.preservationRules}
+- The subject position and scale must remain EXACTLY as in the original.
+
+FORBIDDEN ACTIONS:
+- ${instructions.forbiddenActions}
+- Do NOT crop, resize, or reposition the subject.
+
+TECHNICAL INSTRUCTIONS:
+- The edges contain stretched pixel artifacts (solid color bands) - transform these into realistic background.
+- Match perspective, lighting direction, and color temperature from the original image.
+- Create seamless transitions - no visible seam between original and generated content.
+```
+
+### Fichiers Modifiés v12.9.9
+
+| Fichier | Modification |
+|---------|--------------|
+| `aiClient.ts` | `getMasterCanvasInstructions(category)` fonction |
+| `aiClient.ts` | `prepareMasterCanvas()` utilise instructions contextuelles |
 
 ---
 
