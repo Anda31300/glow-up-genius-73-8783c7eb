@@ -3195,46 +3195,53 @@ TECHNICAL INSTRUCTIONS:
         // ═══════════════════════════════════════════════════════════════════════
         // v12.9.12: REDUCED FEATHERING - Less aggressive to avoid visible gradient zones
         // Subject Preservation Pass will handle edge sealing instead
+        // v12.9.15: Feathering values updated - Subject Preservation Pass was removed
+        // Feathering now handles ALL edge blending (combined with Edge Blending Pass)
         const getFeatherSizeForCategory = (cat: string): number => {
           const catLower = (cat || '').toLowerCase();
 
-          // PORTRAITS/SELFIES: Subject centered, minimal feather
+          // PORTRAITS/SELFIES: Subject usually centered, Identity Pass still exists
           if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot')) {
-            return 6;  // Minimal - Identity Pass handles edge sealing
+            return 12;  // Small - Identity Pass handles facial restoration
           }
 
-          // COUPLES/GROUPS: Multiple subjects
+          // COUPLES/GROUPS: Multiple subjects, need smooth transition
           if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
-            return 8;  // Small - Preservation Pass will seal edges
+            return 25;  // Medium - multiple people may touch edges
           }
 
-          // PETS/ANIMALS: Reduced from 22px - Preservation Pass will seal fur edges
+          // PETS/ANIMALS: Fur has complex edges, needs large feather
           if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
-            return 10;  // Moderate - Animal Preservation Pass handles fur sealing
+            return 50;  // Large - fur needs gradual transition
           }
 
-          // FOOD: Dishes
+          // FOOD: Dishes often touch edges
           if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
-            return 10;  // Moderate - Preservation Pass handles edges
+            return 30;  // Medium-large - food edges need blending
           }
 
-          // PRODUCTS: Clean edges
+          // PRODUCTS: Clean edges but may touch frame
           if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce')) {
-            return 8;  // Small - Product Preservation Pass handles edges
+            return 20;  // Medium - products need clean but blended edges
           }
 
-          // FASHION: Fabric edges
+          // FASHION: Fabric has complex texture at edges
           if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
-            return 10;  // Moderate - Preservation Pass handles fabric edges
+            return 30;  // Medium-large - fabric edges need gradual blend
           }
 
           // ARCHITECTURE: Hard lines, minimal feather
           if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building')) {
-            return 4;  // Very small - architectural lines must stay sharp
+            return 8;  // Small - architectural lines should stay relatively sharp
           }
 
-          // DEFAULT
-          return 8;
+          // NATURE/LANDSCAPE: Natural edges blend well
+          if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('outdoor')) {
+            return 35;  // Medium-large - natural elements blend gradually
+          }
+
+          // DEFAULT - reasonable middle ground
+          return 20;
         };
 
         const FEATHER_SIZE = getFeatherSizeForCategory(category);
@@ -3317,11 +3324,42 @@ Keep the ${instructions.subjectDescriptor} appearance completely intact - ONLY b
 This is EDGE REFINEMENT for seamless compositing, not subject modification.
 FORBIDDEN: ${instructions.forbiddenActions}`;
 
-      // v12.9.15: Increased from 0.15 to 0.20 for better composite blending
-      const EDGE_BLEND_STRENGTH = 0.20;
+      // v12.9.15: Category-aware Edge Blending strength
+      // Different categories need different blending intensities
+      const getEdgeBlendStrength = (cat: string): number => {
+        const catLower = (cat || '').toLowerCase();
 
-      console.log(`[MasterCanvas] 🔧 Edge blend strength: ${EDGE_BLEND_STRENGTH}`);
-      console.log(`[MasterCanvas] 🔧 Category: ${category} → ${instructions.subjectDescriptor}`);
+        // Animals: Highest - fur edges are very complex
+        if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
+          return 0.35;
+        }
+        // Nature/Landscape: High - organic edges blend naturally
+        if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('outdoor')) {
+          return 0.30;
+        }
+        // Fashion/Food: Medium-high - textured edges
+        if (catLower.includes('fashion') || catLower.includes('food') || catLower.includes('outfit')) {
+          return 0.28;
+        }
+        // Groups/Couples: Medium - multiple subjects
+        if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
+          return 0.25;
+        }
+        // Products: Lower - clean edges preferred
+        if (catLower.includes('product') || catLower.includes('packshot')) {
+          return 0.22;
+        }
+        // Portraits/Architecture: Lowest - preserve sharp details
+        if (catLower.includes('portrait') || catLower.includes('selfie') || catLower.includes('architect')) {
+          return 0.18;
+        }
+        return 0.22;  // Default
+      };
+
+      const EDGE_BLEND_STRENGTH = getEdgeBlendStrength(category);
+
+      console.log(`[MasterCanvas] 🔧 Edge blend strength: ${EDGE_BLEND_STRENGTH} (category: ${category})`);
+      console.log(`[MasterCanvas] 🔧 Subject: ${instructions.subjectDescriptor}`);
 
       // Calculate aspect ratio for NANO call
       const gcdValue = gcd(targetWidth, targetHeight);
