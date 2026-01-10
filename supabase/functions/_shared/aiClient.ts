@@ -2773,6 +2773,116 @@ export interface MasterCanvasResult {
   height: number;
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎨 MASTER CANVAS v12.9.9 - CONTEXTUAL INSTRUCTIONS BY CATEGORY
+// ═══════════════════════════════════════════════════════════════════════════
+// Chaque catégorie a des besoins SPÉCIFIQUES pour l'outpainting.
+// Cette fonction retourne des instructions adaptées pour guider Nano Banana.
+// ═══════════════════════════════════════════════════════════════════════════
+
+interface MasterCanvasInstructions {
+  subjectDescriptor: string;
+  extensionType: string;
+  preservationRules: string;
+  forbiddenActions: string;
+}
+
+function getMasterCanvasInstructions(category: string): MasterCanvasInstructions {
+  const catLower = (category || '').toLowerCase();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // HUMAINS - Portraits, Selfies, Groupes
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot') || catLower.includes('beauty')) {
+    return {
+      subjectDescriptor: 'person (face, body, skin, clothing)',
+      extensionType: 'background environment (wall, landscape, studio backdrop)',
+      preservationRules: 'Face bone structure, skin texture, skin tone, outfit colors and fabric details',
+      forbiddenActions: 'Do NOT alter facial features, smooth skin, modify clothing, or change pose'
+    };
+  }
+
+  if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
+    return {
+      subjectDescriptor: 'group of people (all faces, bodies, relative positions)',
+      extensionType: 'background behind the group',
+      preservationRules: 'All faces pixel-perfect, relative distances between people, all clothing',
+      forbiddenActions: 'Do NOT move any person, change any face, or alter group composition'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // MODE - Fashion, Vêtements
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
+    return {
+      subjectDescriptor: 'clothing and outfit (fabric texture, seams, colors, patterns)',
+      extensionType: 'surface underneath for flat lay, or studio backdrop for worn clothing',
+      preservationRules: 'Fabric weave texture, stitching details, exact color hues, pattern alignment, garment silhouette',
+      forbiddenActions: 'Do NOT alter fabric texture, change colors, modify garment shape, or add wrinkles'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // NOURRITURE - Food, Boissons
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish') || catLower.includes('cuisine')) {
+    return {
+      subjectDescriptor: 'dish and beverage (food items, garnishes, steam, liquid surface)',
+      extensionType: 'table surface, tablecloth, plate edges, surrounding props and cutlery',
+      preservationRules: 'Food colors and textures, garnish placement, steam wisps, liquid reflections, sauce drips',
+      forbiddenActions: 'Do NOT modify food appearance, remove garnishes, alter plating composition, or change food colors'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PRODUITS - E-commerce, Packshots
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce') || catLower.includes('object')) {
+    return {
+      subjectDescriptor: 'product (packaging, labels, reflections, cast shadows)',
+      extensionType: 'studio surface continuation, neutral or contextual background',
+      preservationRules: 'Product shape, label text legibility, reflection accuracy, shadow direction and softness',
+      forbiddenActions: 'Do NOT alter product shape, blur labels, change reflection angles, or modify shadow direction'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ANIMAUX - Pets, Wildlife
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
+    return {
+      subjectDescriptor: 'animal (fur/feathers texture, eyes, snout, ears, breed-specific markings)',
+      extensionType: 'natural environment (grass, floor, furniture, outdoor ground)',
+      preservationRules: 'Fur pattern and texture, eye color and shine, breed-specific features, exact body position',
+      forbiddenActions: 'Do NOT change fur pattern, alter breed appearance, modify eye color, or reposition limbs'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ARCHITECTURE - Immobilier, Intérieurs
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (catLower.includes('architect') || catLower.includes('real estate') || catLower.includes('interior') || catLower.includes('building') || catLower.includes('room')) {
+    return {
+      subjectDescriptor: 'building or room (architectural lines, windows, doors, furniture)',
+      extensionType: 'sky continuation, surrounding environment, floor or ground extension',
+      preservationRules: 'Straight architectural lines, perspective vanishing points, window reflections, furniture placement',
+      forbiddenActions: 'Do NOT bend straight lines, alter perspective, change window reflections, or move furniture'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // FALLBACK - Catégorie inconnue
+  // ═══════════════════════════════════════════════════════════════════════════
+  console.log(`[MasterCanvas] ⚠️ Unknown category "${category}" - using generic instructions`);
+  return {
+    subjectDescriptor: 'main subject in the center of the image',
+    extensionType: 'surrounding background and environment',
+    preservationRules: 'Central subject appearance, colors, textures, and position',
+    forbiddenActions: 'Do NOT alter the central subject in any way'
+  };
+}
+
 export async function prepareMasterCanvas(
   originalImageBase64: string,
   targetWidth: number,
@@ -2782,7 +2892,7 @@ export async function prepareMasterCanvas(
   detectedFraming: string = 'MEDIUM_SHOT',
   category: string = 'Selfie/Portrait'
 ): Promise<MasterCanvasResult | null> {
-  console.log(`[MasterCanvas] 🎨 v12.7 SMART MIRROR - Universal Ratio + Mirror Extension`);
+  console.log(`[MasterCanvas] 🎨 v12.9.9 CONTEXTUAL INSTRUCTIONS - Universal Ratio + Category-Aware Prompt`);
   console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
   console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
   console.log(`[MasterCanvas] 🔍 Detected framing: ${detectedFraming}`);
@@ -2973,20 +3083,31 @@ REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
   console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: PROMPT v12.8 (FIX STRETCHED PIXEL ARTIFACTS)
+  // STEP 5: PROMPT v12.9.9 (CONTEXTUAL INSTRUCTIONS BY CATEGORY)
   // ═══════════════════════════════════════════════════════════════════════════
-  // Le prompt demande à l'IA de transformer les lignes étirées en fond réaliste.
-  // Les bandes de couleur donnent l'indice de colorimétrie sans forme recognizable.
-  // Strength 0.60 = assez pour reconstruire un fond, pas assez pour toucher le sujet.
+  // Chaque catégorie a des instructions SPÉCIFIQUES pour guider Nano Banana.
+  // Le prompt est adapté dynamiquement selon le type de sujet.
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_PROMPT = `Outpainting. Fix stretched pixel artifacts on sides. Reconstruct realistic background texture from color cues. Keep the central subject UNTOUCHED and pixel-perfect.
+  const instructions = getMasterCanvasInstructions(category);
+  console.log(`[MasterCanvas] 📋 Category "${category}" → Subject: ${instructions.subjectDescriptor}`);
 
-CRITICAL RULES:
-- The central subject must remain EXACTLY as photographed.
-- Only modify the stretched color bands on the edges.
-- Use the color cues to generate natural background.
-- Match perspective, lighting, and color temperature.
-- Create seamless transition from subject to background.${eraserPromptSection}`;
+  const MASTER_CANVAS_PROMPT = `Outpainting task. Extend the canvas by generating natural background around the subject.
+
+SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} must remain UNTOUCHED and pixel-perfect.
+EXTENSION GOAL: Generate realistic ${instructions.extensionType} to fill the stretched color bands on the edges.
+
+CRITICAL PRESERVATION RULES:
+- ${instructions.preservationRules}
+- The subject position and scale must remain EXACTLY as in the original.
+
+FORBIDDEN ACTIONS:
+- ${instructions.forbiddenActions}
+- Do NOT crop, resize, or reposition the subject.
+
+TECHNICAL INSTRUCTIONS:
+- The edges contain stretched pixel artifacts (solid color bands) - transform these into realistic background.
+- Match perspective, lighting direction, and color temperature from the original image.
+- Create seamless transitions - no visible seam between original and generated content.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
@@ -3065,7 +3186,7 @@ CRITICAL RULES:
   // ═══════════════════════════════════════════════════════════════════════════
   // RETURN
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.3 COMPLETE`);
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.9.9 COMPLETE (Contextual Instructions)`);
   console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
   return {
