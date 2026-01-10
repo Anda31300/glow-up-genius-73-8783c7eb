@@ -1422,11 +1422,11 @@ serve(async (req) => {
                                        category.toLowerCase().includes('portrait') ||
                                        category.toLowerCase().includes('headshot');
 
-            // Only run if: NOT portrait (has Identity Pass), Master Canvas was used, faithful mode, has reference
+            // Only run if: NOT portrait (has Identity Pass), Master Canvas was used, faithful mode
+            // v12.9.12-fix: Removed reference requirement - we use generatedImageUrl directly
             const shouldRunSubjectPreservation = !isPortraitCategory &&
                                                   requiresMasterCanvas &&
-                                                  renderMode === 'faithful' &&
-                                                  (originalImageUrl || workingImage);
+                                                  renderMode === 'faithful';
 
             if (shouldRunSubjectPreservation && !identityPassApplied) {
               console.log(`[Variant ${i}] 🐾 SUBJECT PRESERVATION PASS: Sealing edges for ${category}...`);
