@@ -1195,6 +1195,8 @@ export interface FaithfulEngineParams {
   isRefinement?: boolean;
   refinementGoal?: string;  // 'recover_identity' | 'fix_skin_texture' | 'fix_blur' | 'fix_lighting' | etc.
   refinementDiagnosis?: string;  // Human-readable diagnosis explaining the issue
+  // 🎨 v12.9.15: Master Canvas flag for anti-frame instructions
+  masterCanvasUsed?: boolean;  // True if image was pre-processed by Master Canvas
 }
 
 /**
@@ -1215,7 +1217,7 @@ export interface FaithfulEngineParams {
  * @returns Complete, sanitized prompt string ready for AI generation
  */
 export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
-  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing, isRefinement, refinementGoal, refinementDiagnosis } = params;
+  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing, isRefinement, refinementGoal, refinementDiagnosis, masterCanvasUsed } = params;
 
   // 📸 v10.15 FIX: Log detected_framing for debugging outpainting scaling
   if (detected_framing) {
@@ -1842,12 +1844,17 @@ Everything else in the scene remains identical to the original.`.trim();
 
   } else {
     // CAS 3: STANDARD MODE - Full scene lock (no Pro Tools)
+    // v12.9.15: Add anti-frame instruction if image came from Master Canvas
+    const antiFrameClause = masterCanvasUsed
+      ? `\nEDGE CONTINUITY: The image edges are seamlessly blended - preserve this continuity. Do NOT create visible borders, frames, or edge artifacts.`
+      : '';
+
     SCENE_GEOMETRY_LOCK = `
 SCENE PRESERVATION:
 Same background location. Same environment. Same composition.
 Do not add or remove any objects from the scene.
-Only improve quality: better colors, sharper details, enhanced lighting.`.trim();
-    console.log(`[FaithfulEngine] STANDARD mode - Full scene preservation active`);
+Only improve quality: better colors, sharper details, enhanced lighting.${antiFrameClause}`.trim();
+    console.log(`[FaithfulEngine] STANDARD mode - Full scene preservation active${masterCanvasUsed ? ' (with anti-frame clause)' : ''}`);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

@@ -2848,9 +2848,9 @@ function getMasterCanvasInstructions(category: string): MasterCanvasInstructions
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ANIMAUX - Pets, Wildlife
+  // ANIMAUX - Pets, Wildlife (v12.9.13: added bird, horse)
   // ═══════════════════════════════════════════════════════════════════════════
-  if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
+  if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat') || catLower.includes('bird') || catLower.includes('horse')) {
     return {
       subjectDescriptor: 'animal (fur/feathers texture, eyes, snout, ears, breed-specific markings)',
       extensionType: 'natural environment (grass, floor, furniture, outdoor ground)',
@@ -2860,14 +2860,38 @@ function getMasterCanvasInstructions(category: string): MasterCanvasInstructions
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ARCHITECTURE - Immobilier, Intérieurs
+  // ARCHITECTURE - Immobilier, Intérieurs (v12.9.13: added immobilier, maison, house)
   // ═══════════════════════════════════════════════════════════════════════════
-  if (catLower.includes('architect') || catLower.includes('real estate') || catLower.includes('interior') || catLower.includes('building') || catLower.includes('room')) {
+  if (catLower.includes('architect') || catLower.includes('real estate') || catLower.includes('interior') || catLower.includes('building') || catLower.includes('room') || catLower.includes('immobilier') || catLower.includes('maison') || catLower.includes('house')) {
     return {
       subjectDescriptor: 'building or room (architectural lines, windows, doors, furniture)',
       extensionType: 'sky continuation, surrounding environment, floor or ground extension',
       preservationRules: 'Straight architectural lines, perspective vanishing points, window reflections, furniture placement',
       forbiddenActions: 'Do NOT bend straight lines, alter perspective, change window reflections, or move furniture'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // NATURE - Paysages, Outdoor (v12.9.13: NEW)
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('paysage') || catLower.includes('outdoor') || catLower.includes('travel') || catLower.includes('voyage')) {
+    return {
+      subjectDescriptor: 'landscape or nature scene (terrain, vegetation, sky, water)',
+      extensionType: 'sky continuation, horizon extension, terrain and vegetation continuation',
+      preservationRules: 'Horizon line, sky gradient, vegetation patterns, water reflections, main focal points',
+      forbiddenActions: 'Do NOT alter the horizon level, change weather conditions, or modify main landscape features'
+    };
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ART - Créatif, Abstrait (v12.9.13: NEW)
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (catLower.includes('art') || catLower.includes('creative') || catLower.includes('abstract') || catLower.includes('design')) {
+    return {
+      subjectDescriptor: 'artwork or creative composition (style, colors, patterns, textures)',
+      extensionType: 'style-consistent extension respecting artistic language',
+      preservationRules: 'Artistic style, color palette, visual rhythm, compositional balance',
+      forbiddenActions: 'Do NOT change the artistic style, alter color palette, or modify the central composition'
     };
   }
 
@@ -3270,9 +3294,66 @@ TECHNICAL INSTRUCTIONS:
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // STEP 8: EDGE BLENDING PASS v12.9.14 (Seamless Compositing)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // After overlay, run a final NANO pass with very low strength to blend
+  // the transition zone between original subject and generated background.
+  // This eliminates the "cut and paste" look that can occur at edges.
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (shouldApplyOverlay && finalImageBase64) {
+    console.log(`[MasterCanvas] 🔧 STEP 8: EDGE BLENDING PASS (Seamless Compositing)`);
+
+    try {
+      // Build category-specific edge blending prompt
+      const instructions = getMasterCanvasInstructions(category);
+
+      const EDGE_BLEND_PROMPT = `SEAMLESS EDGE BLENDING for composited image.
+CRITICAL TASK: Blend any visible seam, cut line, or hard boundary where the ${instructions.subjectDescriptor} meets the generated background.
+- EDGES: Smooth the transition zone between subject silhouette and surrounding area
+- LIGHTING: Match lighting intensity across the boundary seamlessly
+- COLOR: Ensure color continuity at the edge - no abrupt changes
+- TEXTURE: The subject's texture should flow naturally into the background
+Keep the ${instructions.subjectDescriptor} appearance completely intact - ONLY blend the perimeter edges.
+This is EDGE REFINEMENT for seamless compositing, not subject modification.
+FORBIDDEN: ${instructions.forbiddenActions}`;
+
+      // v12.9.15: Increased from 0.15 to 0.20 for better composite blending
+      const EDGE_BLEND_STRENGTH = 0.20;
+
+      console.log(`[MasterCanvas] 🔧 Edge blend strength: ${EDGE_BLEND_STRENGTH}`);
+      console.log(`[MasterCanvas] 🔧 Category: ${category} → ${instructions.subjectDescriptor}`);
+
+      // Calculate aspect ratio for NANO call
+      const gcdValue = gcd(targetWidth, targetHeight);
+      const aspectRatioStr = `${targetWidth / gcdValue}:${targetHeight / gcdValue}`;
+
+      const blendedImageBase64 = await callNanoBananaImageGeneration(
+        EDGE_BLEND_PROMPT,
+        finalImageBase64,
+        {
+          aspectRatio: aspectRatioStr,
+          strength: EDGE_BLEND_STRENGTH,
+          renderMode: 'faithful',
+          mode: 'subtle'  // Minimal changes
+        }
+      );
+
+      if (blendedImageBase64) {
+        finalImageBase64 = blendedImageBase64;
+        console.log(`[MasterCanvas] ✅ EDGE BLENDING COMPLETE - Seamless compositing achieved`);
+      } else {
+        console.warn(`[MasterCanvas] ⚠️ EDGE BLENDING returned null - using overlay result`);
+      }
+    } catch (blendError) {
+      console.error(`[MasterCanvas] ⚠️ EDGE BLENDING FAILED:`, blendError instanceof Error ? blendError.message : 'Unknown');
+      // Continue with overlay result (still better than nothing)
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // RETURN
   // ═══════════════════════════════════════════════════════════════════════════
-  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.9.9 COMPLETE (Contextual Instructions)`);
+  console.log(`[MasterCanvas] ✅ MASTER CANVAS v12.9.15 COMPLETE (With Edge Blending)`);
   console.log(`[MasterCanvas] 📊 Output size: ${finalImageBase64.length} chars`);
 
   return {
