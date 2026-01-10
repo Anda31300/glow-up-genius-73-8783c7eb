@@ -393,28 +393,35 @@ serve(async (req) => {
           }
 
           // ═══════════════════════════════════════════════════════════════════════
-          // DÉCISION D'ACTIVATION v12.7.1: LOGIQUE SIMPLIFIÉE
+          // DÉCISION D'ACTIVATION v12.9.10: COMPARAISON PAR DIMENSIONS RÉELLES
           // ═══════════════════════════════════════════════════════════════════════
-          // RÈGLE: Si on change le ratio, on FORCE le Master Canvas.
-          // Peu importe si on agrandit ou réduit - le Mirror Padding est nécessaire.
+          // PROBLÈME v12.7.1: detectAspectRatio arrondit au ratio standard le plus proche
+          // Une image 1000x1050 devient "1:1" → Master Canvas SKIPPED alors qu'il faut étendre!
+          // SOLUTION: Comparer les DIMENSIONS réelles (sourceW/H vs targetW/H)
           // ═══════════════════════════════════════════════════════════════════════
           const isFaithfulMode = renderMode === 'faithful';
           const isCreativeMode = renderMode === 'creative';
-          let needsAspectRatioChange = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;
 
-          // v12.7.1: LOGIQUE SIMPLIFIÉE - Plus de vérification de taille!
+          // v12.9.10: Compare dimensions réelles, pas ratios arrondis
+          const dimensionsDiffer = sourceWidth !== targetWidth || sourceHeight !== targetHeight;
+          const userRequestedRatioChange = targetAspectRatio !== 'original';
+          let needsAspectRatioChange = userRequestedRatioChange && dimensionsDiffer;
+
+          // v12.9.10: LOGIQUE CORRIGÉE - Activation si dimensions différentes
           const requiresMasterCanvas = needsAspectRatioChange;
 
           // 🔍 LOGS DE DÉBUGAGE HURLEURS
           console.log(`🔍 ═══════════════════════════════════════════════════════════`);
-          console.log(`🔍 MASTER CANVAS CHECK v12.7.1:`);
+          console.log(`🔍 MASTER CANVAS CHECK v12.9.10 (DIMENSION-BASED):`);
           console.log(`🔍   - isFaithfulMode: ${isFaithfulMode}`);
           console.log(`🔍   - isCreativeMode: ${isCreativeMode}`);
           console.log(`🔍   - targetAspectRatio: ${targetAspectRatio}`);
           console.log(`🔍   - effectiveOriginalRatio: ${effectiveOriginalRatio}`);
-          console.log(`🔍   - needsAspectRatioChange: ${needsAspectRatioChange}`);
+          console.log(`🔍   - userRequestedRatioChange: ${userRequestedRatioChange}`);
           console.log(`🔍   - sourceSize: ${sourceWidth}x${sourceHeight}`);
           console.log(`🔍   - targetSize: ${targetWidth}x${targetHeight}`);
+          console.log(`🔍   - dimensionsDiffer: ${dimensionsDiffer}`);
+          console.log(`🔍   - needsAspectRatioChange: ${needsAspectRatioChange}`);
           console.log(`🔍   👉 DECISION: ${requiresMasterCanvas ? '✅ MASTER CANVAS ACTIVATED' : '❌ MASTER CANVAS SKIPPED'}`);
           console.log(`🔍 ═══════════════════════════════════════════════════════════`);
 
