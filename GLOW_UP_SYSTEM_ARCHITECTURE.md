@@ -1,9 +1,93 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v13.0 - MASTER CANVAS HUB & SURGICAL BLENDING
+**Version**: v13.1 - FORENSIC CATEGORY AUDIT & SEMANTIC ANCHORING
 **Date**: 2026-01-11
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready (Master Canvas Hub + Anti-Halo + Variant Bypass)
+**Statut**: Production-Ready (3 Iron Laws + Sacred Anchors + Environment Detection)
+
+---
+
+## 🎬 v13.1 - FORENSIC CATEGORY AUDIT & SEMANTIC ANCHORING (CURRENT)
+
+### Vision Architecturale
+
+v13.1 implémente un système de **3 LOIS DE FER** pour prévenir les échecs critiques observés (tête coupée, hallucination de décor, parties flottantes). Le Master Canvas est maintenant une **forteresse de préservation** avec détection d'environnement et ancres sémantiques par catégorie.
+
+### Problèmes Résolus (Crash Chat)
+
+| Problème | Cause | Solution v13.1 |
+|----------|-------|----------------|
+| **Tête coupée** | Pas de règle de connexion anatomique | **LOI 2: CONNEXION ANATOMIQUE** |
+| **Jardin halluciné** | extensionType trop permissif | **LOI 1: CONTINUITÉ DE SCÈNE** + environment_type |
+| **Tête flottante** | Pas de rattachement corporel | **SUBJECT INTEGRITY** (Neck→Torso→Limbs) |
+| **Flou non détecté** | sharpness avec valeurs inattendues | **FALLBACK BLUR DETECTION** (keyword-based) |
+| **Yeux modifiés** | Pas de verrou d'iris | **IRIS LOCK** (pigmentation immutable) |
+
+### Les 3 LOIS DE FER
+
+#### LOI 1 : CONTINUITÉ DE SCÈNE (Strict Mode)
+
+```typescript
+// Détection automatique via Gemini (analyze-image)
+environment_type: 'indoor' | 'outdoor' | 'studio'
+
+// Directive Master Canvas
+"EXTEND CURRENT SCENE: Use the EXACT same environment type: ${envTypeLabel}.
+Clone and extend existing textures, colors, and materials.
+Hallucinating a different location is STRICTLY FORBIDDEN."
+```
+
+#### LOI 2 : CONNEXION ANATOMIQUE (Structural Anchor)
+
+```
+SUBJECT INTEGRITY: The visible subject is part of a unified body.
+If the original image is a close-up, the generated extension MUST connect anatomically:
+- Neck → Torso
+- Torso → Limbs
+- Head → Neck
+NO FLOATING PARTS AUTHORIZED.
+```
+
+#### LOI 3 : BIOMETRIC DEBLUR (Identity Shield v2)
+
+```
+Apply HIGH STRENGTH for deblurring original pixels (to restore sharpness).
+Apply ZERO CREATIVE FREEDOM for morphology (to preserve identity).
+Match the restored pixels' grain to the new outpainted areas.
+```
+
+### Ancres Sacrées par Catégorie
+
+| Catégorie | Ancres Sacrées |
+|-----------|----------------|
+| **Animaux** | EAR PROTECTION (tips/edges), IRIS LOCK (color/reflection), Kajiya-Kay fur shading |
+| **Humains** | Subject Integrity (anatomical connection), No baby-face, No face rounding |
+| **Groupes** | Position Lock (contact points), Anti-Fusion (no member merging), All faces pixel-perfect |
+
+### Fallback Robuste de Détection de Flou
+
+```typescript
+// v13.1: Keyword-based detection (plus robuste que valeurs exactes)
+const BLUR_KEYWORDS = ['soft', 'blur', 'motion', 'unfocus', 'out_of_focus', 'hazy', 'fuzzy'];
+const SHARP_KEYWORDS = ['sharp', 'crisp', 'clear', 'high_sharpness', 'tack_sharp'];
+
+const isExplicitlyBlurry = BLUR_KEYWORDS.some(k => sharpnessLower.includes(k));
+const isExplicitlySharp = SHARP_KEYWORDS.some(k => sharpnessLower.includes(k));
+const isBlurrySource = isExplicitlyBlurry && !isExplicitlySharp;
+```
+
+### Fichiers Modifiés v13.1
+
+| Fichier | Modification |
+|---------|--------------|
+| `goldenMasterPrompt.ts` | Ajout `environment_type` detection dans schema Gemini |
+| `aiClient.ts` | Interface MasterCanvasInstructions (sacredAnchors, textureDirective) |
+| `aiClient.ts` | getMasterCanvasInstructions() avec ancres par catégorie |
+| `aiClient.ts` | prepareMasterCanvas() + environmentType parameter |
+| `aiClient.ts` | MASTER_CANVAS_PROMPT avec 3 Lois de Fer |
+| `aiClient.ts` | Fallback blur detection (keyword-based) |
+| `enhance-image/index.ts` | Passage environment_type à prepareMasterCanvas |
+| `creativeZoneSystem.ts` | LightingSetup.edgeDefinition + rimLight fixes |
 
 ---
 

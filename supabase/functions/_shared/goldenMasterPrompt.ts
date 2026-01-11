@@ -410,6 +410,15 @@ Analyze this image and rate it on 4 dimensions (0-10, use 0.5 increments):
 - Also detect lighting conditions: "well_lit", "backlit", "low_light", "harsh_shadows", "overexposed"
 - Return in new field: "lighting_conditions": "backlit" (or null)
 
+🏠 **CRITICAL: ENVIRONMENT TYPE DETECTION** (v13.1 - SCENE CONTINUITY LAW):
+- Analyze the background/environment of the image
+- Classify as one of:
+  • "indoor" - Interior space (room, office, studio, home)
+  • "outdoor" - Exterior space (garden, street, park, nature)
+  • "studio" - Professional backdrop with bokeh/gradient/solid color
+- This is CRITICAL for Master Canvas outpainting (prevents hallucinating wrong environment type)
+- Return in new field: "environment_type": "indoor" (MANDATORY field)
+
 📸 **CRITICAL: FRAMING DETECTION** (ZOOM GUARD - Universal):
 - Analyze the framing/composition of the source image
 - Classify the shot scale as one of:

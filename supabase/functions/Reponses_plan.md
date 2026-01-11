@@ -1,15 +1,24 @@
-✅ VALIDATION & INSTRUCTIONS FINALES (PLAN 1 - V13.0)
-Claude, je valide le PLAN A (Implémentation Séquentielle). Ton découpage en 5 étapes est le bon. Voici les réponses à tes questions finales :
-1. Paramètre technicalDiagnosis (Passage de données)
-OUI, tu dois impérativement le passer depuis enhance-image/index.ts vers prepareMasterCanvas().
-Pourquoi : Sans cette info, le Master Canvas ne peut pas savoir s'il doit activer le SMART_RESTORATION_LOCK. C'est le seul moyen pour Nano Banana de traiter le flou intelligemment dès la Passe 1.
-2. Purge "rim light" (60+ occurrences)
-AUTORISATION DE REMPLACEMENT GLOBAL.
-Condition : Fais-le de manière automatique pour gagner en efficacité, MAIS respecte scrupuleusement ta propre consigne : ne touche pas aux clés de diagnostic (ex: lighting_conditions: 'backlit').
-Focus : Remplace les termes dans les strings de description et les instructions créatives des dérivés. "tonal separation" et "edge definition" sont d'excellents substituts.
-3. Versioning
-OUI, documente l'ensemble de ces changements comme la version v13.0 - MASTER CANVAS HUB & SURGICAL BLENDING dans le fichier GLOW_UP_SYSTEM_ARCHITECTURE.md.
-⚠️ DERNIER RAPPEL CHIRURGICAL POUR L'ÉTAPE 1 :
-Pendant que tu réécris le MASTER_CANVAS_PROMPT (Ligne 3118 dans aiClient.ts), assure-toi que l'instruction de force asymétrique (Identity Shield) est formulée de façon à ce que Nano Banana comprenne qu'il doit être "passif" sur les pixels existants :
-Prompt logic : `"Apply technical restoration with minimal energy (bias 0.20) to the central subject area, while executing full generative outpainting (bias 0.85) for the background extension."*
-"Claude, tu as le feu vert total. Exécute l'ÉTAPE 1 du Plan A. On vise la perfection optique."
+✅ RÉPONSES ET DIRECTIVES FINALES (V13.1)
+Claude, ton diagnostic est parfait. Le Master Canvas a souffert d'un excès de liberté créative. Nous validons le PLAN A (Refonte Systémique) avec les précisions chirurgicales suivantes :
+1. RÉPONSE AUX QUESTIONS D'EXÉCUTION
+Question 1 (Plan A) : CONFIRMÉ. C'est la seule voie pour garantir la stabilité sur toutes les catégories.
+Question 2 (Loi de Scène) : OUI, mets à jour le schéma de analyze-image pour inclure environment_type: 'indoor' | 'outdoor' | 'studio'. C'est plus robuste que de parser le texte. Passe cette info au Master Canvas.
+Question 3 (Animaux) : OUI, ajoute l'instruction de texture : "If subject is an animal, prioritize Kajiya-Kay fur shading and restore individual hair follicle definition during deblurring."
+2. AFFINAGE DES 3 LOIS DE FER (À INTÉGRER AU CODE)
+LOI 1 : CONTINUITÉ DE SCÈNE (Strict Mode)
+Le prompt ne doit plus dire "Generate grass or floor", il doit dire : "EXTEND CURRENT SCENE: Use the exact same environment type (${environment_type}). Clone and extend existing textures, colors, and materials. Hallucinating a different location is strictly forbidden."
+LOI 2 : CONNEXION ANATOMIQUE (Structural Anchor)
+Pour les êtres vivants, ajoute cette directive : "SUBJECT INTEGRITY: The visible subject is part of a unified body. If the original image is a close-up, the generated extension MUST connect anatomically (Neck to Torso, Torso to Limbs). No floating parts authorized."
+LOI 3 : BIOMETRIC DEBLUR (Identity Shield v2)
+Le "Facial Guard" précédent (strength 0.20) était trop faible pour réparer le flou.
+Nouvelle règle : "Apply HIGH STRENGTH for deblurring original pixels (to restore sharpness), but ZERO CREATIVE FREEDOM for morphology (to preserve identity). Match the restored pixels' grain to the new outpainted areas."
+3. SÉCURITÉ "YEUX & OREILLES" (Sacred Anchors)
+Dans getMasterCanvasInstructions() pour les Animaux, ajoute ces verrous :
+Ear Protection : "Ear tips and edges are SACRED. Do not crop, do not reshape." (Pour éviter la tête coupée).
+Iris Lock : "Iris pigmentation and pupil shape are IMMUTABLE. Do not change eye color or reflection style."
+📋 ORDRE D'EXÉCUTION POUR CLAUDE :
+Backend (analyze-image) : Ajoute la détection environment_type.
+Shared (aiClient.ts) : Refonte de getMasterCanvasInstructions avec les 3 Lois de Fer et les verrous catégoriels (Yeux/Oreilles/Anatomie).
+Backend (enhance-image) : Assure-toi que toutes ces données (Diagnosis, environment_type) sont passées à prepareMasterCanvas.
+Shared (aiClient.ts) : Intégration du fallback de détection du flou si sharpness est vague.
+"Claude, avec ces instructions, tu transformes le Master Canvas en une forteresse de préservation. Exécute le PLAN A. On vise le One-Shot parfait."

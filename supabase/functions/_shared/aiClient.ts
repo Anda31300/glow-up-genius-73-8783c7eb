@@ -2785,29 +2785,38 @@ interface MasterCanvasInstructions {
   extensionType: string;
   preservationRules: string;
   forbiddenActions: string;
+  sacredAnchors?: string;  // v13.1: Category-specific sacred elements (ears, eyes, etc.)
+  textureDirective?: string;  // v13.1: Texture restoration instruction (Kajiya-Kay fur, etc.)
 }
 
 function getMasterCanvasInstructions(category: string): MasterCanvasInstructions {
   const catLower = (category || '').toLowerCase();
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // HUMAINS - Portraits, Selfies, Groupes
+  // HUMAINS - Portraits, Selfies (v13.1: ANATOMICAL CONNECTION)
   // ═══════════════════════════════════════════════════════════════════════════
   if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot') || catLower.includes('beauty')) {
     return {
       subjectDescriptor: 'person (face, body, skin, clothing)',
-      extensionType: 'background environment (wall, landscape, studio backdrop)',
+      extensionType: 'SAME ENVIRONMENT TYPE as original (use environment_type parameter)',  // v13.1
       preservationRules: 'Face bone structure, skin texture, skin tone, outfit colors and fabric details',
-      forbiddenActions: 'Do NOT alter facial features, smooth skin, modify clothing, or change pose'
+      forbiddenActions: 'Do NOT alter facial features, smooth skin, modify clothing, or change pose',
+      // v13.1: ANATOMICAL CONNECTION
+      sacredAnchors: 'SUBJECT INTEGRITY: The visible subject is part of a unified body. If original is a close-up, extension MUST connect anatomically (Neck→Torso, Torso→Limbs). No floating parts. Do NOT round the face. Do NOT baby-face.'
     };
   }
 
+  // ═══════════════════════════════════════════════════════════════════════════
+  // GROUPES - Couples, Familles (v13.1: ANATOMICAL CONNECTION + POSITION LOCK)
+  // ═══════════════════════════════════════════════════════════════════════════
   if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
     return {
       subjectDescriptor: 'group of people (all faces, bodies, relative positions)',
-      extensionType: 'background behind the group',
+      extensionType: 'SAME ENVIRONMENT TYPE as original (use environment_type parameter)',  // v13.1
       preservationRules: 'All faces pixel-perfect, relative distances between people, all clothing',
-      forbiddenActions: 'Do NOT move any person, change any face, or alter group composition'
+      forbiddenActions: 'Do NOT move any person, change any face, or alter group composition',
+      // v13.1: ANATOMICAL CONNECTION + ANTI-FUSION
+      sacredAnchors: 'SUBJECT INTEGRITY: Each person is a unified body. Extensions MUST connect anatomically. ANTI-FUSION: Members cannot merge or overlap. POSITION LOCK: Physical contact points are IMMUTABLE.'
     };
   }
 
@@ -2848,14 +2857,17 @@ function getMasterCanvasInstructions(category: string): MasterCanvasInstructions
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ANIMAUX - Pets, Wildlife (v12.9.13: added bird, horse)
+  // ANIMAUX - Pets, Wildlife (v13.1: SACRED ANCHORS + KAJIYA-KAY FUR)
   // ═══════════════════════════════════════════════════════════════════════════
   if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat') || catLower.includes('bird') || catLower.includes('horse')) {
     return {
       subjectDescriptor: 'animal (fur/feathers texture, eyes, snout, ears, breed-specific markings)',
-      extensionType: 'natural environment (grass, floor, furniture, outdoor ground)',
+      extensionType: 'SAME ENVIRONMENT TYPE as original (use environment_type parameter)',  // v13.1: No more generic list
       preservationRules: 'Fur pattern and texture, eye color and shine, breed-specific features, exact body position',
-      forbiddenActions: 'Do NOT change fur pattern, alter breed appearance, modify eye color, or reposition limbs'
+      forbiddenActions: 'Do NOT change fur pattern, alter breed appearance, modify eye color, or reposition limbs',
+      // v13.1: SACRED ANCHORS (from Reponses_plan.md)
+      sacredAnchors: 'EAR PROTECTION: Ear tips and edges are SACRED - do NOT crop, do NOT reshape. IRIS LOCK: Iris pigmentation and pupil shape are IMMUTABLE - do NOT change eye color or reflection style.',
+      textureDirective: 'If subject is an animal, prioritize Kajiya-Kay fur shading and restore individual hair follicle definition during deblurring.'
     };
   }
 
@@ -2915,13 +2927,15 @@ export async function prepareMasterCanvas(
   renderMode: 'faithful' | 'creative' = 'faithful',
   detectedFraming: string = 'MEDIUM_SHOT',
   category: string = 'Selfie/Portrait',
-  technicalDiagnosis?: { sharpness?: string }  // v13.0: For SMART_RESTORATION_LOCK activation
+  technicalDiagnosis?: { sharpness?: string },  // v13.0: For SMART_RESTORATION_LOCK activation
+  environmentType?: 'indoor' | 'outdoor' | 'studio'  // v13.1: For SCENE CONTINUITY LAW
 ): Promise<MasterCanvasResult | null> {
-  console.log(`[MasterCanvas] 🎨 v13.0 MASTER CANVAS HUB - SMART_RESTORATION_LOCK + IDENTITY SHIELD`);
+  console.log(`[MasterCanvas] 🎨 v13.1 MASTER CANVAS HUB - 3 IRON LAWS + SACRED ANCHORS`);
   console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
   console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
   console.log(`[MasterCanvas] 🔍 Detected framing: ${detectedFraming}`);
   console.log(`[MasterCanvas] 📦 Category: ${category}`);
+  console.log(`[MasterCanvas] 🏠 Environment type: ${environmentType || 'unknown'}`);
   console.log(`[MasterCanvas] 🧹 Eraser points: ${removalPoints.length}`);
   console.log(`[MasterCanvas] 🔬 Technical diagnosis sharpness: ${technicalDiagnosis?.sharpness || 'unknown'}`);
 
@@ -3119,36 +3133,91 @@ REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
   const instructions = getMasterCanvasInstructions(category);
   console.log(`[MasterCanvas] 📋 Category "${category}" → Subject: ${instructions.subjectDescriptor}`);
 
-  // v13.0: Detect if source is blurry from technicalDiagnosis
-  const isBlurrySource = technicalDiagnosis?.sharpness === 'soft' ||
-                         technicalDiagnosis?.sharpness === 'motion_blur' ||
-                         technicalDiagnosis?.sharpness === 'out_of_focus';
+  // v13.1: Robust blur detection with fallback for vague sharpness values
+  const sharpnessLower = (technicalDiagnosis?.sharpness || '').toLowerCase();
+  const BLUR_KEYWORDS = ['soft', 'blur', 'motion', 'unfocus', 'out_of_focus', 'hazy', 'fuzzy', 'unclear', 'low_sharpness'];
+  const SHARP_KEYWORDS = ['sharp', 'crisp', 'clear', 'high_sharpness', 'tack_sharp', 'in_focus'];
 
-  // v13.0: SMART_RESTORATION_LOCK - Conditional deblur during outpainting
-  const SMART_RESTORATION_BLOCK = isBlurrySource
+  // Check if explicitly blurry
+  const isExplicitlyBlurry = BLUR_KEYWORDS.some(keyword => sharpnessLower.includes(keyword));
+  // Check if explicitly sharp
+  const isExplicitlySharp = SHARP_KEYWORDS.some(keyword => sharpnessLower.includes(keyword));
+
+  // v13.1 FALLBACK: If vague (neither blurry nor sharp detected), assume sharp to avoid over-processing
+  const isBlurrySource = isExplicitlyBlurry && !isExplicitlySharp;
+
+  console.log(`[MasterCanvas] 🔍 Sharpness detection: "${sharpnessLower}" → Blurry: ${isExplicitlyBlurry}, Sharp: ${isExplicitlySharp}, Final: ${isBlurrySource ? 'BLURRY' : 'SHARP'}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.1: 3 IRON LAWS SYSTEM
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Resolve environment type for SCENE CONTINUITY LAW
+  const envTypeLabel = environmentType === 'indoor' ? 'INTERIOR SPACE (room, office, studio, home)'
+                     : environmentType === 'outdoor' ? 'EXTERIOR SPACE (garden, street, park, nature)'
+                     : environmentType === 'studio' ? 'PROFESSIONAL BACKDROP (bokeh, gradient, solid color)'
+                     : 'SAME ENVIRONMENT as visible in original image';
+
+  // LOI 1: SCENE CONTINUITY (from Reponses_plan.md)
+  const LAW_1_SCENE_CONTINUITY = `
+═══ LOI 1: CONTINUITÉ DE SCÈNE (Strict Mode) ═══
+EXTEND CURRENT SCENE: Use the EXACT same environment type: ${envTypeLabel}.
+Clone and extend existing textures, colors, and materials.
+Hallucinating a different location is STRICTLY FORBIDDEN.
+If original is indoor → extension MUST be indoor.
+If original is outdoor → extension MUST be outdoor.
+If original is studio backdrop → extension MUST continue the same backdrop style.
+`;
+
+  // LOI 2: ANATOMICAL CONNECTION (from Reponses_plan.md)
+  const LAW_2_ANATOMICAL_CONNECTION = `
+═══ LOI 2: CONNEXION ANATOMIQUE (Structural Anchor) ═══
+SUBJECT INTEGRITY: The visible subject is part of a unified body.
+If the original image is a close-up, the generated extension MUST connect anatomically:
+- Neck → Torso
+- Torso → Limbs
+- Head → Neck
+NO FLOATING PARTS AUTHORIZED. Every body part must be attached.
+`;
+
+  // LOI 3: BIOMETRIC DEBLUR (from Reponses_plan.md) - Conditional
+  const LAW_3_BIOMETRIC_DEBLUR = isBlurrySource
     ? `
-PRIORITY 1 - SMART_RESTORATION_LOCK (HIGH-FIDELITY DEBLUR):
-Source image is BLURRY. While generating the outpainting, SIMULTANEOUSLY restore sharpness to the ${instructions.subjectDescriptor}.
-DEBLUR aggressively - recover fine details, textures, and definition.
-Every reconstructed feature must ALIGN PERFECTLY with original pixels. Do NOT invent new features.
+═══ LOI 3: BIOMETRIC DEBLUR (Identity Shield v2) ═══
+Source is BLURRY. Apply HIGH STRENGTH for deblurring original pixels to restore sharpness.
+BUT apply ZERO CREATIVE FREEDOM for morphology to preserve identity.
+Match the restored pixels' grain to the new outpainted areas.
+${instructions.textureDirective || ''}
 REVEAL the true sharp version of THIS subject - do NOT generate a similar but different one.
 `
     : `
-PRIORITY 1 - PRESERVATION MODE:
-Source image is SHARP. Maintain existing detail quality while extending the canvas.
+═══ LOI 3: PRESERVATION MODE ═══
+Source is SHARP. Maintain existing detail quality while extending the canvas.
+Apply ZERO morphological changes. Fine sublimation ONLY.
 `;
 
-  console.log(`[MasterCanvas] 🔬 SMART_RESTORATION_LOCK: ${isBlurrySource ? 'ACTIVATED (source is blurry)' : 'SKIPPED (source is sharp)'}`);
+  console.log(`[MasterCanvas] 🔬 LOI 3 BIOMETRIC DEBLUR: ${isBlurrySource ? 'ACTIVATED (source is blurry)' : 'PRESERVATION MODE (source is sharp)'}`);
 
-  const MASTER_CANVAS_PROMPT = `${SMART_RESTORATION_BLOCK}
-PRIORITY 2 - IDENTITY SHIELD (STRENGTH BIAS):
+  // SACRED ANCHORS (category-specific)
+  const sacredAnchorsBlock = instructions.sacredAnchors
+    ? `
+═══ SACRED ANCHORS (Category: ${category}) ═══
+${instructions.sacredAnchors}
+`
+    : '';
+
+  const MASTER_CANVAS_PROMPT = `${LAW_1_SCENE_CONTINUITY}
+${LAW_2_ANATOMICAL_CONNECTION}
+${LAW_3_BIOMETRIC_DEBLUR}
+${sacredAnchorsBlock}
+═══ IDENTITY SHIELD (STRENGTH BIAS) ═══
 Apply technical restoration with minimal energy (bias 0.20) to the central ${instructions.subjectDescriptor} area.
 Execute full generative outpainting (bias 0.85) for the background extension zones.
 TRANSITION ZONE: Smooth 20px alpha gradient between original subject and generated background.
 
-PRIORITY 3 - OUTPAINTING TASK:
+═══ OUTPAINTING TASK ═══
 SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} must remain UNTOUCHED and pixel-perfect.
-EXTENSION GOAL: Generate realistic ${instructions.extensionType} to fill the stretched color bands on the edges.
+EXTENSION GOAL: Extend the ${envTypeLabel} to fill the stretched color bands on the edges.
 
 CRITICAL PRESERVATION RULES:
 - ${instructions.preservationRules}
@@ -3157,6 +3226,7 @@ CRITICAL PRESERVATION RULES:
 FORBIDDEN ACTIONS:
 - ${instructions.forbiddenActions}
 - Do NOT crop, resize, or reposition the subject.
+- Do NOT change the environment type (indoor→outdoor is FORBIDDEN).
 
 TECHNICAL INSTRUCTIONS:
 - The edges contain stretched pixel artifacts (solid color bands) - transform these into realistic background.

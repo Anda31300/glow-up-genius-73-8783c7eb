@@ -437,8 +437,8 @@ serve(async (req) => {
 
             try {
               // APPEL DU PRE-PROCESSING (Coût: 1 Unité Nano)
-              // v13.0 MASTER CANVAS HUB: SMART_RESTORATION_LOCK + IDENTITY SHIELD
-              // On passe category + detectedFraming + technicalDiagnosis pour instructions contextuelles
+              // v13.1 MASTER CANVAS HUB: 3 IRON LAWS + SACRED ANCHORS
+              // On passe category + detectedFraming + technicalDiagnosis + environmentType pour instructions contextuelles
               const masterCanvasResult = await prepareMasterCanvas(
                 workingImage,
                 targetWidth,
@@ -447,7 +447,8 @@ serve(async (req) => {
                 renderMode,     // v12.4.1: LOI 3 - Creative mode = NO overlay
                 geminiAnalysisData?.detected_framing || 'MEDIUM_SHOT',  // v12.5: Intelligence anatomique
                 category,  // v12.5: ALL CATEGORIES - Instructions dynamiques
-                geminiAnalysisData?.technical_diagnosis  // v13.0: For SMART_RESTORATION_LOCK activation
+                geminiAnalysisData?.technical_diagnosis,  // v13.0: For SMART_RESTORATION_LOCK activation
+                geminiAnalysisData?.environment_type  // v13.1: For SCENE CONTINUITY LAW
               );
 
               if (masterCanvasResult) {

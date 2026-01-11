@@ -3397,6 +3397,7 @@ export interface LightingSetup {
   };
   fillLight: string;       // "Soft fill from opposite", "None (dramatic)", "Ambient bounce"
   rimLight: string;        // "Subtle edge separation", "Strong backlight", "None"
+  edgeDefinition?: string; // v13.1: Edge tonal separation (optional)
   mood: string;            // Semantic description
   directive: string;       // Full prompt instruction
 }
@@ -3522,6 +3523,7 @@ const DERIVATIVE_LIGHTING: Record<DerivativeType, LightingSetup> = {
       temperature: 'Cool neutral 5800K'
     },
     fillLight: 'Minimal fill - let shadows define muscles',
+    rimLight: 'Tonal separation via luminance contrast',  // v13.1: Required field
     edgeDefinition: 'Strong tonal contrast from both sides (sweat/skin sheen)',
     mood: 'Powerful, dynamic, athletic. Gym/sports energy.',
     directive: `LIGHTING SETUP: ATHLETIC SCULPTING
@@ -3598,6 +3600,7 @@ const DERIVATIVE_LIGHTING: Record<DerivativeType, LightingSetup> = {
       temperature: 'Mixed: Cyan 8000K + Magenta gels'
     },
     fillLight: 'Colored fill (opposite hue to key)',
+    rimLight: 'Neon tonal separation (colored edge contrast)',  // v13.1: Required field
     edgeDefinition: 'Strong neon edge definition (pink, cyan, purple)',
     mood: 'Futuristic, edgy, cyberpunk aesthetic. Blade Runner vibes.',
     directive: `LIGHTING SETUP: NEON NOIR

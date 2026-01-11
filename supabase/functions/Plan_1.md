@@ -4,27 +4,57 @@ Avant d'écrire une seule ligne de code, tu dois LIRE ET INTÉGRER ce document m
 PROMPT_UNIVERSAL_INSTRUCTIONS.md (Suit tout de A à Z IMPERATIVEMENT;Ta Loi : Anti-régression, Checklist).
 ALERTE ROUGE : L'OPTIMISEUR DÉTRUIT LES PROMPTS FAITHFUL
 
-🚀 PLAN 1 : MASTER CANVAS HUB & SURGICAL BLENDING (BACKEND)
-Cible : aiClient.ts, enhance-image/index.ts, promptGenerator.ts
-code
-Markdown
-MISSION : MASTER CANVAS HUB & ANTI-HALO/SEAMS (V13.0)
-Claude, cet upgrade est la priorité ABSOLUE. Il s'applique à TOUTES les catégories/sous-catégories UNIQUEMENT si requiresMasterCanvas est TRUE.
+MISSION : FORENSIC CATEGORY AUDIT & SEMANTIC ANCHORING
+Claude, nous avons un échec critique sur le Plan 1 (Master Canvas). Sur une image de chat floue :
+1. La tête a été coupée.
+2. Le décor original (sombre) a été remplacé par un jardin (hallucination interdite en Faithful).
+3. La tête flotte (rupture anatomique).
+4. Le flou original n'a pas été traité en Passe 1.
 
-OBJECTIF : Centraliser la restauration en ÉTAPE 0 (Passe 1) pour livrer un canevas 100% propre aux variantes.
+TA MISSION : Réaliser un AUDIT DE PRÉSERVATION EXHAUSTIF pour chaque catégorie afin de définir ce qui est "SACRÉ" (verrouillé) et ce qui est "MUTABLE" (étendu).
 
-🛑 PHASE 1 : AUDIT CHIRURGICAL
-- Vérifie `requiresMasterCanvas` dans `enhance-image/index.ts`.
-- Analyse le moteur de blending (composition) dans `aiClient.ts`.
+🛑 PHASE 1 : DIAGNOSTIC DU CRASH "CHAT"
+Analyse pourquoi Nano Banana a halluciné un jardin et une tête flottante. 
+- Est-ce un problème de prompt de Passe 1 trop vague ? 
+- Est-ce que le 'requiresMasterCanvas' autorise trop de liberté générative ?
+- Pourquoi la Passe 1 n'a-t-elle pas exécuté le défloutage prioritairement ?
 
-📋 PLAN D'EXÉCUTION (MC-ONLY - PRIORITÉ TEMPORELLE 0) :
-1. RESTORATION AS FOUNDATION (PASSE 1) : Dans le prompt de Nano Banana (Master Canvas), l'instruction 'SMART_RESTORATION_LOCK' devient la directive n°1. Nano doit déflouter le sujet original PENDANT qu'il génère l'outpainting. 
-2. IDENTITY SHIELD (STRENGTH BIAS) : Injecte une consigne de force différenciée dans le prompt MC : "ORIGINAL PIXELS: Minimal correction (strength 0.20 equivalent) | EXTENSION AREA: Full generation (strength 0.85)". Protège l'identité dès la Passe 1.
-3. ALPHA FEATHERING (CODE) : Dans `aiClient.ts`, implémente un masque de transition progressif (20px alpha gradient) sur les bordures de l'image originale avant superposition.
-4. ANTI-HALO (CREATIVE) : Dans `creativeZoneSystem.ts`, remplace "Photometric Light Wrap" par "Luminance-Based Edge Occlusion". Interdiction des termes : `rim light`, `edge glow`, `backlit halo`.
-5. VARIANT BYPASS : Si `isPostMasterCanvas` est TRUE, désactive les instructions de sharpening agressif dans `promptGenerator.ts`. Les variantes ne doivent faire que de la sublimation de texture fine.
+📋 PHASE 2 : GRILLE D'AUDIT PAR CATÉGORIE (À COMPLÉTER À FOND)
+Pour chaque catégorie ci-dessous, liste les "Ancres Sémantiques" que le Master Canvas doit verrouiller en pixel-perfect :
 
-LIVRABLE : Une image 1:1 techniquement parfaite (nette et sans couture) livrée à la Passe 2.
+1. HUMAINS (Selfie/Portrait) :
+   - Ancres : (ex: Structure osseuse, implantation cheveux, iris)
+   - Extension autorisée : (ex: Épaules, vêtements existants)
+   - Règle de décor : (ex: Extension du mur/bokeh original uniquement)
+
+2. GROUPES (Couple/Famille) :
+   - Ancres : (ex: Positions relatives, contact physique, tous les visages)
+   - Risque majeur : (ex: Fusion de membres, disparition d'une personne)
+
+3. ANIMAUX (Ton échec actuel) :
+   - Ancres : (ex: Race, motif du pelage, oreilles, museau, iris)
+   - Extension autorisée : (ex: Continuité du corps, pattes, queue)
+   - Règle de décor : (ex: Continuité STRICTE de l'environnement intérieur/extérieur)
+
+4. MODE (Fashion/Outfit) :
+   - Ancres : (ex: Texture du tissu, coutures, logos, silhouette du vêtement)
+   - Extension : (ex: Bas du pantalon, chaussures cohérentes)
+
+5. PRODUITS / FOOD :
+   - Ancres : (ex: Étiquettes OCR, forme packaging, ingrédients principaux)
+   - Décor : (ex: Table, support, fond studio neutre)
+
+6. ARCHITECTURE / INTÉRIEUR :
+   - Ancres : (ex: Lignes de fuite, droites, matériaux)
+   - Extension : (ex: Sols, plafonds, murs dans le même axe)
+
+🛑 PHASE 3 : RÈGLES DE SÉCURITÉ TRANSVERSALES
+Définis les 3 Lois de Fer que Nano Banana (Passe 1) doit respecter peu importe la catégorie :
+1. LOI DE SCÈNE : Interdiction de changer de lieu (Jardin vs Chambre).
+2. LOI D'ANATOMIE : Le sujet doit être rattaché à son corps (Anti-tête flottante).
+3. LOI DE RÉPARATION : Le défloutage de l'original est la priorité temporelle N°1.
+
+LIVRABLE ATTENDU : Un rapport d'audit détaillé proposant une nouvelle hiérarchie de prompt pour le Master Canvas qui "verrouille" ces ancres avant de générer l'outpainting.
 
 
 💰 LE DÉFI DU GÉNIE
