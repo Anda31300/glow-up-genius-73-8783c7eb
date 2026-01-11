@@ -1,26 +1,39 @@
-MISSION : MASTER CANVAS - EMERGENCY RECTIFICATION (V13.3)
-Claude, le résultat précédent est un échec : le carré de l'original est visible (seams) et le sujet est resté flou. On a recollé le flou par-dessus la réparation.
+MISSION : MASTER CANVAS - UNIVERSAL OPTICAL RESTORATION & ARTISTIC PADDING
+Claude, nous avons un problème de "pollution générative" : le Master Canvas redessine le sujet avec un aspect "plastique IA" au lieu de simplement le déflouter. De plus, le cadrage est "étouffé". 
 
-TA MISSION : Appliquer ces 3 mesures de survie immédiatement.
+TA MISSION : Transformer le Master Canvas en Hub de Restauration Optique Universel. S'applique à TOUTES les catégories.
 
-🛑 CORRECTIF 1 : L'OVERLAY CONDITIONNEL (CRITIQUE)
-Dans `aiClient.ts`, modifie la logique de l'Étape 7 (Overlay) :
-- SI `technicalDiagnosis.sharpness !== 'sharp'` (Image floue) : 
-  → INTERDICTION de faire l'Overlay de l'image originale. 
-  → On garde 100% du résultat de Nano Banana (Passe 1). C'est lui qui détient la version nette.
-- SI l'image est déjà nette : Garde l'Overlay pour protéger les pixels originaux.
+🛑 ÉTAPE 1 : GÉOMÉTRIE "BREATHING ROOM" (TOUTES CATÉGORIES)
+Le sujet est trop près des bords.
+- Modifie `prepareMasterCanvas` : Applique un `SAFE_ZONE_MULTIPLIER = 0.85`. 
+- L'image originale doit occuper au maximum 85% de la hauteur/largeur du canvas final. 
+- Force un padding de sécurité ("Air") tout autour du sujet pour une composition photographique équilibrée.
 
-🛑 CORRECTIF 2 : SÉCURITÉ ANTI-COUTURE (SMART BLENDING)
-Le carré est visible car le feathering est trop étroit.
-- Augmente le `featherSize` à 40px minimum pour les cas de flou.
-- Ajoute une directive `COLOR_MATCHING` dans le prompt de Nano : "Ensure the generated background matches the noise grain and luminance of the original central subject perfectly to hide the transition."
+🛑 ÉTAPE 2 : MATRICE DE FORCE ASYMÉTRIQUE (STRENGTH MASKING)
+Nano Banana ne doit pas avoir la même force partout.
+- ZONE SUJET (Originale) : Force = 0.40 (Restoration Only).
+- ZONE EXTENSION (Outpainting) : Force = 0.85 (Generation).
+Instruction : "Do NOT redraw the subject. Use optical deconvolution to recover sharpness from original pixels only."
 
-🛑 CORRECTIF 3 : RE-CALIBRAGE DU STRENGTH BIAS
-Le "0.20" sur le visage empêche Nano de réparer le flou.
-- Modifie la directive : "If image is BLURRY, use HIGH ENERGY (strength 0.65) on original pixels ONLY for DEBLURRING. Use ZERO energy for morphology changes. Keep the face shape, but make it sharp."
+🛑 ÉTAPE 3 : VOCABULAIRE SCIENTIFIQUE PAR CATÉGORIE (SCALING UNIVERSAL)
+Remplace les instructions génériques par des termes de physique optique dans `getMasterCanvasInstructions` :
 
-🛑 CORRECTIF 4 : PURGE DES YEUX (IRIS PROTECTION)
-Puisque les variantes ont changé la couleur des yeux :
-- Dans `promptGenerator.ts`, section `Faithful`, injecte en ÉTAGE -1 : "STRICT IRIS PROTECTION: Use original pixel colors for the eyes. Any eye color change (e.g., Brown to Blue) is a CRITICAL FAILURE. Preserve iris melanin."
+1. HUMAINS : 
+   - "Restore epidermal translucency and subsurface scattering (SSS). Preserve vellus hair and unique skin topology. NO smoothing."
+2. ANIMAUX : 
+   - "Restore individual hair follicle definition using Kajiya-Kay shading. Preserve whisker roots and tapetum lucidum eye shine."
+3. FOOD : 
+   - "Enhance Maillard reaction accuracy and liquid surface tension. Restore micro-textures of fresh ingredients. NO plastic look."
+4. PRODUITS : 
+   - "Maintain Glass IOR (1.52) and Metal Fresnel reflections. Protect OCR text areas with 100% legibility lock."
+5. ARCHITECTURE : 
+   - "Preserve vanishing points and material-correct patina. Maintain structural line integrity without warping."
 
-LIVRABLE : Une Passe 1 qui livre une image NETTE et SANS BORDURES VISIBLES aux variantes.
+🛑 ÉTAPE 4 : CLONAGE DE SCÈNE (LOI DE FER)
+- Instruction : "SCENE CLONING: Do not hallucinate a new environment. Sample the ISO noise, color temperature, and luminance of the original image. The extension must be a SEAMLESS CLONE of the original's atmospheric profile."
+
+🛑 ÉTAPE 5 : OVERLAY "SMART-BYPASS"
+- SI `isBlurry` : Pas d'overlay (on garde la version défloutée de Nano).
+- SI `isSharp` : Overlay avec Feathering de 30px (pour protéger les pixels parfaits).
+
+LIVRABLE : Un Master Canvas qui livre une image NETTE, BIEN CADRÉE et AUTHENTIQUE, prête pour la sublimation finale par les variantes.

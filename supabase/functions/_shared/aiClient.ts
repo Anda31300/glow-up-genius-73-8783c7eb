@@ -2793,16 +2793,17 @@ function getMasterCanvasInstructions(category: string): MasterCanvasInstructions
   const catLower = (category || '').toLowerCase();
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // HUMAINS - Portraits, Selfies (v13.1: ANATOMICAL CONNECTION)
+  // HUMAINS - Portraits, Selfies (v13.4: OPTICAL RESTORATION VOCABULARY)
   // ═══════════════════════════════════════════════════════════════════════════
   if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot') || catLower.includes('beauty')) {
     return {
       subjectDescriptor: 'person (face, body, skin, clothing)',
-      extensionType: 'SAME ENVIRONMENT TYPE as original (use environment_type parameter)',  // v13.1
-      preservationRules: 'Face bone structure, skin texture, skin tone, outfit colors and fabric details',
-      forbiddenActions: 'Do NOT alter facial features, smooth skin, modify clothing, or change pose',
-      // v13.1: ANATOMICAL CONNECTION
-      sacredAnchors: 'SUBJECT INTEGRITY: The visible subject is part of a unified body. If original is a close-up, extension MUST connect anatomically (Neck→Torso, Torso→Limbs). No floating parts. Do NOT round the face. Do NOT baby-face.'
+      extensionType: 'SAME ENVIRONMENT TYPE as original (use environment_type parameter)',
+      // v13.4: Scientific optical vocabulary
+      preservationRules: 'Restore epidermal translucency and subsurface scattering (SSS). Preserve vellus hair and unique skin topology. NO smoothing. NO plastic skin.',
+      forbiddenActions: 'Do NOT alter facial features, smooth skin, modify clothing, or change pose. Do NOT apply AI beautification.',
+      sacredAnchors: 'SUBJECT INTEGRITY: The visible subject is part of a unified body. If original is a close-up, extension MUST connect anatomically (Neck→Torso, Torso→Limbs). No floating parts. Do NOT round the face. Do NOT baby-face.',
+      textureDirective: 'OPTICAL RESTORATION: Use deconvolution to recover skin micro-texture from original pixels. Preserve pore structure and fine lines.'
     };
   }
 
@@ -2833,53 +2834,59 @@ function getMasterCanvasInstructions(category: string): MasterCanvasInstructions
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // NOURRITURE - Food, Boissons
+  // NOURRITURE - Food, Boissons (v13.4: OPTICAL RESTORATION VOCABULARY)
   // ═══════════════════════════════════════════════════════════════════════════
   if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish') || catLower.includes('cuisine')) {
     return {
       subjectDescriptor: 'dish and beverage (food items, garnishes, steam, liquid surface)',
       extensionType: 'table surface, tablecloth, plate edges, surrounding props and cutlery',
-      preservationRules: 'Food colors and textures, garnish placement, steam wisps, liquid reflections, sauce drips',
-      forbiddenActions: 'Do NOT modify food appearance, remove garnishes, alter plating composition, or change food colors'
+      // v13.4: Scientific optical vocabulary
+      preservationRules: 'Enhance Maillard reaction accuracy and liquid surface tension. Restore micro-textures of fresh ingredients. NO plastic look.',
+      forbiddenActions: 'Do NOT modify food appearance, remove garnishes, alter plating composition, or change food colors. NO artificial sheen.',
+      textureDirective: 'OPTICAL RESTORATION: Preserve ingredient freshness indicators - water droplets, steam physics, sauce viscosity.'
     };
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // PRODUITS - E-commerce, Packshots
+  // PRODUITS - E-commerce, Packshots (v13.4: OPTICAL RESTORATION VOCABULARY)
   // ═══════════════════════════════════════════════════════════════════════════
   if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce') || catLower.includes('object')) {
     return {
       subjectDescriptor: 'product (packaging, labels, reflections, cast shadows)',
       extensionType: 'studio surface continuation, neutral or contextual background',
-      preservationRules: 'Product shape, label text legibility, reflection accuracy, shadow direction and softness',
-      forbiddenActions: 'Do NOT alter product shape, blur labels, change reflection angles, or modify shadow direction'
+      // v13.4: Scientific optical vocabulary
+      preservationRules: 'Maintain Glass IOR (1.52) and Metal Fresnel reflections. Protect OCR text areas with 100% legibility lock.',
+      forbiddenActions: 'Do NOT alter product shape, blur labels, change reflection angles, or modify shadow direction. Text must remain machine-readable.',
+      textureDirective: 'OPTICAL RESTORATION: Preserve material-accurate specular highlights and caustics. No fake reflections.'
     };
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ANIMAUX - Pets, Wildlife (v13.1: SACRED ANCHORS + KAJIYA-KAY FUR)
+  // ANIMAUX - Pets, Wildlife (v13.4: OPTICAL RESTORATION VOCABULARY)
   // ═══════════════════════════════════════════════════════════════════════════
   if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat') || catLower.includes('bird') || catLower.includes('horse')) {
     return {
       subjectDescriptor: 'animal (fur/feathers texture, eyes, snout, ears, breed-specific markings)',
-      extensionType: 'SAME ENVIRONMENT TYPE as original (use environment_type parameter)',  // v13.1: No more generic list
-      preservationRules: 'Fur pattern and texture, eye color and shine, breed-specific features, exact body position',
-      forbiddenActions: 'Do NOT change fur pattern, alter breed appearance, modify eye color, or reposition limbs',
-      // v13.1: SACRED ANCHORS (from Reponses_plan.md)
+      extensionType: 'SAME ENVIRONMENT TYPE as original (use environment_type parameter)',
+      // v13.4: Scientific optical vocabulary
+      preservationRules: 'Restore individual hair follicle definition using Kajiya-Kay shading. Preserve whisker roots and tapetum lucidum eye shine.',
+      forbiddenActions: 'Do NOT change fur pattern, alter breed appearance, modify eye color, or reposition limbs. NO plastic fur.',
       sacredAnchors: 'EAR PROTECTION: Ear tips and edges are SACRED - do NOT crop, do NOT reshape. IRIS LOCK: Iris pigmentation and pupil shape are IMMUTABLE - do NOT change eye color or reflection style.',
-      textureDirective: 'If subject is an animal, prioritize Kajiya-Kay fur shading and restore individual hair follicle definition during deblurring.'
+      textureDirective: 'OPTICAL RESTORATION: Use Kajiya-Kay anisotropic shading for fur. Restore individual hair strand definition. Preserve tapetum lucidum reflections in eyes.'
     };
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // ARCHITECTURE - Immobilier, Intérieurs (v12.9.13: added immobilier, maison, house)
+  // ARCHITECTURE - Immobilier, Intérieurs (v13.4: OPTICAL RESTORATION VOCABULARY)
   // ═══════════════════════════════════════════════════════════════════════════
   if (catLower.includes('architect') || catLower.includes('real estate') || catLower.includes('interior') || catLower.includes('building') || catLower.includes('room') || catLower.includes('immobilier') || catLower.includes('maison') || catLower.includes('house')) {
     return {
       subjectDescriptor: 'building or room (architectural lines, windows, doors, furniture)',
       extensionType: 'sky continuation, surrounding environment, floor or ground extension',
-      preservationRules: 'Straight architectural lines, perspective vanishing points, window reflections, furniture placement',
-      forbiddenActions: 'Do NOT bend straight lines, alter perspective, change window reflections, or move furniture'
+      // v13.4: Scientific optical vocabulary
+      preservationRules: 'Preserve vanishing points and material-correct patina. Maintain structural line integrity without warping.',
+      forbiddenActions: 'Do NOT bend straight lines, alter perspective, change window reflections, or move furniture. NO lens distortion.',
+      textureDirective: 'OPTICAL RESTORATION: Preserve material-specific surface properties - wood grain, concrete texture, glass IOR. No geometric warping.'
     };
   }
 
@@ -2952,17 +2959,17 @@ export async function prepareMasterCanvas(
   console.log(`[MasterCanvas] 📏 Source dimensions: ${sourceWidth}x${sourceHeight}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 2: SMART CONTAIN GEOMETRY v12.7 (UNIVERSAL RATIO)
+  // STEP 2: SMART CONTAIN GEOMETRY v13.4 (BREATHING ROOM)
   // ═══════════════════════════════════════════════════════════════════════════
-  // OBJECTIF: L'image est la PLUS GRANDE possible sans être coupée.
-  // Math.min(scaleX, scaleY) = CONTAIN (pas de crop).
-  // Si portrait 9:16 → carré 1:1: touche HAUT et BAS, gaps sur les CÔTÉS.
-  // Si paysage 16:9 → carré 1:1: touche GAUCHE et DROITE, gaps HAUT/BAS.
-  // UNIVERSEL pour tout ratio cible.
+  // v13.4 FIX: Le sujet était trop près des bords ("étouffé")
+  // SAFE_ZONE_MULTIPLIER = 0.85 → L'image occupe max 85% du canvas
+  // Cela force un "padding artistique" autour du sujet pour une composition équilibrée
   // ═══════════════════════════════════════════════════════════════════════════
+  const SAFE_ZONE_MULTIPLIER = 0.85;  // v13.4: Max 85% of canvas for breathing room
+
   const scaleX = targetWidth / sourceWidth;
   const scaleY = targetHeight / sourceHeight;
-  const containScale = Math.min(scaleX, scaleY);  // CONTAIN = no crop
+  const containScale = Math.min(scaleX, scaleY) * SAFE_ZONE_MULTIPLIER;  // v13.4: Apply breathing room
 
   const scaledWidth = Math.round(sourceWidth * containScale);
   const scaledHeight = Math.round(sourceHeight * containScale);
@@ -2971,17 +2978,18 @@ export async function prepareMasterCanvas(
   const offsetX = Math.round((targetWidth - scaledWidth) / 2);
   const offsetY = Math.round((targetHeight - scaledHeight) / 2);
 
-  // Calculate gaps (pixels vides à remplir)
+  // Calculate gaps (pixels vides à remplir) - v13.4: Now includes breathing room padding
   const gapLeft = offsetX;
   const gapRight = targetWidth - offsetX - scaledWidth;
   const gapTop = offsetY;
   const gapBottom = targetHeight - offsetY - scaledHeight;
 
-  console.log(`[MasterCanvas] 📐 SMART CONTAIN v12.7:`);
-  console.log(`[MasterCanvas]    Scale: ${containScale.toFixed(3)} (CONTAIN - max size, no crop)`);
+  console.log(`[MasterCanvas] 📐 SMART CONTAIN v13.4 (BREATHING ROOM):`);
+  console.log(`[MasterCanvas]    SAFE_ZONE_MULTIPLIER: ${SAFE_ZONE_MULTIPLIER} (subject uses max 85% of canvas)`);
+  console.log(`[MasterCanvas]    Scale: ${containScale.toFixed(3)} (with breathing room)`);
   console.log(`[MasterCanvas]    Scaled size: ${scaledWidth}x${scaledHeight}`);
   console.log(`[MasterCanvas]    Position: (${offsetX}, ${offsetY}) - CENTERED`);
-  console.log(`[MasterCanvas]    Gaps: L=${gapLeft} R=${gapRight} T=${gapTop} B=${gapBottom}`);
+  console.log(`[MasterCanvas]    Gaps (inc. padding): L=${gapLeft} R=${gapRight} T=${gapTop} B=${gapBottom}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // OVERLAY LOGIC
@@ -3210,12 +3218,17 @@ ${instructions.sacredAnchors}
 ${LAW_1_SCENE_CONTINUITY}
 ${LAW_2_ANATOMICAL_CONNECTION}
 ${sacredAnchorsBlock}
-═══ IDENTITY SHIELD (STRENGTH BIAS v13.3) ═══
-${isBlurrySource ? `BLURRY SOURCE DETECTED: Use HIGH ENERGY (strength 0.65) on original pixels ONLY for DEBLURRING.
-Use ZERO ENERGY for morphology changes. Keep the face shape, but make it SHARP.
-The 0.65 strength is for SHARPNESS RESTORATION, NOT for changing features.` : `SHARP SOURCE: Use minimal energy (bias 0.20) on central subject to preserve details.`}
-- Execute full generative outpainting (bias 0.85) for the background extension zones.
-TRANSITION ZONE: Smooth 40px alpha gradient between original subject and generated background.
+═══ STRENGTH MASKING v13.4 (ASYMMETRIC FORCE MATRIX) ═══
+ZONE SUJET (Original pixels): Force = 0.40 (RESTORATION ONLY)
+ZONE EXTENSION (Outpainting): Force = 0.85 (GENERATION)
+
+CRITICAL ANTI-REDRAW INSTRUCTION:
+Do NOT redraw the subject. Do NOT apply generative AI to the original pixels.
+Use OPTICAL DECONVOLUTION to recover sharpness from original pixels ONLY.
+The subject must look PHOTOGRAPHICALLY RESTORED, not AI-generated.
+${isBlurrySource ? `DEBLUR MODE: Apply optical restoration to recover high-frequency details from the blurry original.` : `PRESERVE MODE: Original is sharp - protect all existing micro-details.`}
+
+TRANSITION ZONE: Smooth 30px alpha gradient between original subject and generated background.
 
 ═══ OUTPAINTING TASK ═══
 SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} must remain UNTOUCHED and pixel-perfect.
@@ -3237,10 +3250,14 @@ TECHNICAL INSTRUCTIONS:
 - Use Luminance-Based Edge Occlusion for natural edge integration.
 - FORBIDDEN: rim lighting, edge glow, backlit halo, glowing edges.
 
-═══ GRAIN NORMALIZATION + COLOR MATCHING (v13.3) ═══
-Match film grain and noise profile between the restored subject and the extended background areas.
-The subject's grain texture must be IDENTICAL to the generated areas for seamless integration.
-COLOR_MATCHING: Ensure the generated background matches the noise grain and luminance of the original central subject PERFECTLY to hide the transition. No visible seam or boundary allowed.${eraserPromptSection}`;
+═══ SCENE CLONING v13.4 (LOI DE FER) ═══
+SCENE CLONING: Do NOT hallucinate a new environment.
+Sample the ISO noise, color temperature, and luminance of the original image.
+The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
+- Match exact film grain pattern and noise level
+- Clone color temperature (warm/cool) from original
+- Preserve luminance distribution and dynamic range
+- The generated areas must be INDISTINGUISHABLE from the original's photographic properties.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
@@ -3307,56 +3324,56 @@ COLOR_MATCHING: Ensure the generated background matches the noise grain and lumi
 
       if (generatedImage) {
         // ═══════════════════════════════════════════════════════════════════════
-        // v13.3 CATEGORY-AWARE FEATHERING with 40px MINIMUM FLOOR (ANTI-COUTURE)
+        // v13.4 CATEGORY-AWARE FEATHERING with 30px STANDARD (SMART-BYPASS)
         // ═══════════════════════════════════════════════════════════════════════
-        // v13.3: ALL categories raised to 40px minimum to hide seams
-        // 20px was still causing visible "carré" (square artifact)
+        // v13.4: Overlay only happens for SHARP sources - 30px is sufficient
+        // Because we skip overlay for blurry sources, we don't need massive feathering
         // ═══════════════════════════════════════════════════════════════════════
         const getFeatherSizeForCategory = (cat: string): number => {
           const catLower = (cat || '').toLowerCase();
 
-          // PORTRAITS/SELFIES: v13.3 - Raised to 40px floor for seamless blending
+          // PORTRAITS/SELFIES: v13.4 - 30px for sharp sources
           if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot')) {
-            return 40;  // v13.3: Raised from 20px - hide the square
+            return 30;  // v13.4: Standard for sharp sources
           }
 
-          // COUPLES/GROUPS: Multiple subjects, need smooth transition
+          // COUPLES/GROUPS: Multiple subjects
           if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
-            return 45;  // v13.3: Raised from 25px
+            return 35;  // v13.4: Slightly more for groups
           }
 
-          // PETS/ANIMALS: Fur has complex edges, needs large feather
+          // PETS/ANIMALS: Fur has complex edges
           if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
-            return 60;  // v13.3: Raised from 50px - fur needs maximum gradual transition
+            return 45;  // v13.4: More for fur edges
           }
 
           // FOOD: Dishes often touch edges
           if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
-            return 45;  // v13.3: Raised from 30px
+            return 35;  // v13.4
           }
 
-          // PRODUCTS: Clean edges but may touch frame
+          // PRODUCTS: Clean edges
           if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce')) {
-            return 40;  // v13.3: Raised from 20px
+            return 30;  // v13.4
           }
 
-          // FASHION: Fabric has complex texture at edges
+          // FASHION: Fabric edges
           if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
-            return 45;  // v13.3: Raised from 30px
+            return 35;  // v13.4
           }
 
-          // ARCHITECTURE: v13.3 - Raised to 40px floor for seamless line blending
+          // ARCHITECTURE: v13.4
           if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building')) {
-            return 40;  // v13.3: Raised from 20px
+            return 30;  // v13.4
           }
 
           // NATURE/LANDSCAPE: Natural edges blend well
           if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('outdoor')) {
-            return 50;  // v13.3: Raised from 35px
+            return 40;  // v13.4
           }
 
-          // DEFAULT - v13.3 minimum floor
-          return 40;
+          // DEFAULT - v13.4 standard
+          return 30;
         };
 
         const FEATHER_SIZE = getFeatherSizeForCategory(category);
