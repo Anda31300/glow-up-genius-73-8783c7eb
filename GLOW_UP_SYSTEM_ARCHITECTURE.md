@@ -1,9 +1,140 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v12.9.10 - MASTER CANVAS UNIVERSAL ACTIVATION + CONTEXTUAL INSTRUCTIONS
-**Date**: 2026-01-10
+**Version**: v13.0 - MASTER CANVAS HUB & SURGICAL BLENDING
+**Date**: 2026-01-11
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready (Master Canvas All-Categories + Dimension-Based Activation)
+**Statut**: Production-Ready (Master Canvas Hub + Anti-Halo + Variant Bypass)
+
+---
+
+## 🎬 v13.0 - MASTER CANVAS HUB & SURGICAL BLENDING
+
+### Vision Architecturale
+
+v13.0 centralise la restauration en **ÉTAPE 0 (Passe 1)** pour livrer un canevas 100% propre aux variantes. Le Master Canvas devient le **HUB central** de traitement, éliminant les doubles traitements et les artefacts de couture.
+
+### Problèmes Résolus
+
+| Problème | Cause | Solution v13.0 |
+|----------|-------|----------------|
+| **Halos radioactifs** | "rim light" / "edge glow" dans les prompts | **Luminance-Based Edge Occlusion** (paradigme inversé) |
+| **Coutures visibles (seams)** | Feathering 8-12px insuffisant | **Plancher 20px minimum** pour tous |
+| **Doubles contours (ghosting)** | Deblur en Passe 1 + Passe 2 | **VARIANT BYPASS** si masterCanvasUsed=TRUE |
+| **Identité déformée** | Strength uniforme sur tout le canvas | **IDENTITY SHIELD** (0.20 centre / 0.85 bords) |
+| **Flou non traité en Passe 1** | Master Canvas ignorait technicalDiagnosis | **SMART_RESTORATION_LOCK** conditionnel |
+
+### Nouvelles Directives
+
+#### 1. SMART_RESTORATION_LOCK (Passe 1)
+
+```typescript
+// v13.0: Détection du flou et défloutage conditionnel pendant outpainting
+const isBlurrySource = technicalDiagnosis?.sharpness === 'soft' ||
+                       technicalDiagnosis?.sharpness === 'motion_blur' ||
+                       technicalDiagnosis?.sharpness === 'out_of_focus';
+
+const SMART_RESTORATION_BLOCK = isBlurrySource
+  ? `PRIORITY 1 - SMART_RESTORATION_LOCK (HIGH-FIDELITY DEBLUR):
+     DEBLUR aggressively while generating outpainting...`
+  : `PRIORITY 1 - PRESERVATION MODE:
+     Source image is SHARP. Maintain existing detail quality...`;
+```
+
+#### 2. IDENTITY SHIELD (Force Asymétrique)
+
+```
+PRIORITY 2 - IDENTITY SHIELD (STRENGTH BIAS):
+• ORIGINAL PIXELS ZONE (center): Minimal correction (bias 0.20)
+• EXTENSION AREA (edges): Full generation (bias 0.85)
+• TRANSITION ZONE: Smooth 20px alpha gradient
+```
+
+#### 3. LUMINANCE-BASED EDGE OCCLUSION (Anti-Halo)
+
+**AVANT (v12.x)** - Light Wrap :
+```
+🌟 RIM LIGHT INTEGRATION:
+• Background light source → Creates rim/hair light on subject
+```
+
+**APRÈS (v13.0)** - Edge Occlusion :
+```
+🎭 EDGE DEFINITION (TONAL SEPARATION):
+• Use LUMINANCE CONTRAST for natural edge separation
+• SHADOW OCCLUSION at subject boundary - NOT light glow
+• FORBIDDEN: rim lighting, edge glow, backlit halo, glowing edges
+```
+
+#### 4. ALPHA FEATHERING (Plancher 20px)
+
+| Catégorie | Avant v13.0 | Après v13.0 | Raison |
+|-----------|-------------|-------------|--------|
+| Architecture | 8px | **20px** | Lignes droites = coutures visibles |
+| Portraits/Selfies | 12px | **20px** | Edges de visage trop nets |
+| Animaux | 50px | 50px | Inchangé - parfait pour poils |
+| Autres | 20-35px | 20-35px | Inchangé |
+
+#### 5. VARIANT BYPASS (Anti-Double-Traitement)
+
+```typescript
+// v13.0: Passe 2 skip le deblur si Passe 1 l'a déjà fait
+if (masterCanvasUsed) {
+  SMART_RESTORATION_LOCK = `
+POST-MASTER CANVAS MODE (v13.0):
+Image already restored by Master Canvas. Fine texture sublimation ONLY.
+NO deconvolution. NO aggressive sharpening. NO structure reconstruction.
+Polish existing detail. Sublimate pores and fine lines.`.trim();
+}
+```
+
+### Purge Sémantique Globale
+
+**creativeZoneSystem.ts** - 15+ remplacements :
+- `rim light` → `tonal separation` / `edge definition`
+- `rim lighting` → `luminance contrast`
+- `rimLight:` → `edgeDefinition:`
+
+**universalMatrix.ts** :
+- `PHOTOMETRIC LIGHT WRAP` → `LUMINANCE-BASED EDGE OCCLUSION`
+- `RIM LIGHT INTEGRATION` → `EDGE DEFINITION (TONAL SEPARATION)`
+
+### Fichiers Modifiés v13.0
+
+| Fichier | Modifications |
+|---------|---------------|
+| `aiClient.ts` | +technicalDiagnosis param, SMART_RESTORATION_LOCK, IDENTITY SHIELD, feathering 20px |
+| `enhance-image/index.ts` | Passage de technical_diagnosis à prepareMasterCanvas() |
+| `universalMatrix.ts` | Paradigme "Light Wrap" → "Edge Occlusion" |
+| `creativeZoneSystem.ts` | Purge globale "rim light" (15+ occurrences) |
+| `promptGenerator.ts` | VARIANT BYPASS si masterCanvasUsed=TRUE |
+
+### Flux de Traitement v13.0
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    MASTER CANVAS HUB v13.0                      │
+├─────────────────────────────────────────────────────────────────┤
+│ PASSE 1 (Nano Banana) - Strength 0.42                           │
+│ ┌─────────────────────────────────────────────────────────────┐ │
+│ │ 1. SMART_RESTORATION_LOCK (si blurry)                       │ │
+│ │ 2. IDENTITY SHIELD (0.20 centre / 0.85 bords)               │ │
+│ │ 3. OUTPAINTING + EDGE OCCLUSION                             │ │
+│ │ 4. ALPHA FEATHERING (20px minimum)                          │ │
+│ │ 5. EDGE BLENDING PASS                                       │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+│                              ↓                                  │
+│                   Image NETTE + SANS COUTURE                    │
+│                              ↓                                  │
+├─────────────────────────────────────────────────────────────────┤
+│ PASSE 2 (Flux Variantes) - masterCanvasUsed=TRUE                │
+│ ┌─────────────────────────────────────────────────────────────┐ │
+│ │ VARIANT BYPASS ACTIVÉ:                                      │ │
+│ │ - NO deconvolution                                          │ │
+│ │ - NO aggressive sharpening                                  │ │
+│ │ - Fine texture sublimation ONLY                             │ │
+│ └─────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+```
 
 ---
 

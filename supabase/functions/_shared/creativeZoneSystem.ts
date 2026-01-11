@@ -186,7 +186,7 @@ const DERIVATIVE_PALETTES: Record<DerivativeType, DerivativePalette> = {
     transmissive: {
       shadows: { r: 0, g: 0, b: +3 },
       midtones: { r: +3, g: +2, b: +5 },
-      highlights: { r: +8, g: +5, b: +10 } // Cool rim light
+      highlights: { r: +8, g: +5, b: +10 } // Cool edge tones
     }
   },
 
@@ -211,7 +211,7 @@ const DERIVATIVE_PALETTES: Record<DerivativeType, DerivativePalette> = {
     transmissive: {
       shadows: { r: +8, g: +3, b: -3 },
       midtones: { r: +10, g: +5, b: 0 },
-      highlights: { r: +15, g: +8, b: +3 } // Golden rim light
+      highlights: { r: +15, g: +8, b: +3 } // Golden edge tones
     }
   },
 
@@ -557,7 +557,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'soft diffused professional key at 45°',
         'Rembrandt executive lighting with subtle shadow',
         'flat even corporate illumination',
-        'subtle rim light for depth separation',
+        'subtle tonal separation for depth',
         'clean window daylight simulation'
       ],
       colors: [
@@ -646,7 +646,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'adventure daylight with high contrast and UV clarity filter effect',
         'exotic golden hour warmth 3000K with long shadows depth',
         'magic hour destination glow with balanced sky-subject exposure',
-        'tropical paradise rim light through palm fronds'
+        'tropical paradise dappled light through palm fronds'
       ],
       colors: [
         'azure ocean blues with turquoise highlights RGB(0,+15,+20)',
@@ -728,7 +728,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'dramatic side light for muscle definition 90° hard key ratio 8:1',
         'high contrast athletic lighting with specular sweat highlights',
         'motivational bright overhead with subtle fill maintaining texture',
-        'outdoor golden hour rim light on athletic silhouette 3200K',
+        'outdoor golden hour tonal separation on athletic silhouette 3200K',
         'gym harsh overhead with strategic shadow for body contouring'
       ],
       colors: [
@@ -808,7 +808,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'neon glow mix pink cyan',
         'electric blue magenta split',
         'harsh contrast deep shadows',
-        'futuristic rim light colored',
+        'futuristic edge definition colored',
         'volumetric fog with neon beams'
       ],
       colors: [
@@ -885,7 +885,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
       lighting: [
         'warm embracing window light 4500K with reflector fill 3:1 ratio',
         'soft diffused natural with gentle wraparound on multiple subjects',
-        'golden hour warmth 3200K with rim light separation on hair',
+        'golden hour warmth 3200K with soft edge separation on hair',
         'tender soft clamshell for flattering all ages simultaneously',
         'holiday ambient mixed with flash fill for balanced exposure'
       ],
@@ -967,7 +967,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'celebration sparkle festive',
         'nightlife dramatic colored',
         'champagne toast golden glow',
-        'dance floor rim light'
+        'dance floor tonal separation'
       ],
       colors: [
         'party neon vibrant palette',
@@ -1209,7 +1209,7 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
       ],
       lighting: [
         'dual neon glow pink and cyan',
-        'dramatic rim light colored split',
+        'dramatic edge definition colored split',
         'volumetric fog with laser beams',
         'harsh contrast neon shadows',
         'holographic reflection ambient'
@@ -3242,14 +3242,14 @@ export function getCreativeZoneConfig(
 ${EYE_CATCHLIGHT_SAFEGUARD}`
   };
 
-  // TRANSMISSIVE: Edge integration directive (v9.0.10: Anti-halo for animals, rim for humans)
-  // NOTE: For ANIMALS, rim lighting creates unnatural "radioactive" halos on fur
-  // The directive below is for HUMANS only - animal handling is in promptGenerator.ts
+  // TRANSMISSIVE: Edge integration directive (v13.0: LUMINANCE-BASED EDGE OCCLUSION)
+  // NOTE: Rim lighting creates unnatural "radioactive" halos - use TONAL SEPARATION instead
+  // v13.0: Unified anti-halo approach for all categories
   const transmissiveConfig: ZoneConfig = {
     zone: 'TRANSMISSIVE',
     integrity: HUMAN_ZONES.TRANSMISSIVE.defaultIntegrity,
     rgbAnchor: modulateRGB(palette.transmissive, intensity),
-    semanticDirective: `TRANSMISSIVE ZONE (${HUMAN_ZONES.TRANSMISSIVE.elements.join(', ')}): ANTI-COLLAGE - Light from SOURCE zone passes through hair edges and thin fabrics for natural scene integration. Soft edge blending. For HUMANS: subtle rim effect. For ANIMALS: Opaque fur density. Sharp edge definition. No light bleed. No rim glow.`
+    semanticDirective: `TRANSMISSIVE ZONE (${HUMAN_ZONES.TRANSMISSIVE.elements.join(', ')}): ANTI-COLLAGE via LUMINANCE-BASED EDGE OCCLUSION. Use tonal contrast (not light glow) for natural scene integration. Soft edge blending via shadow gradation. For ALL SUBJECTS: Subtle tonal separation. Sharp edge definition via luminance contrast. FORBIDDEN: rim light, edge glow, backlit halo, glowing edges.`
   };
 
   // Apply Master Switch locks
@@ -3522,13 +3522,13 @@ const DERIVATIVE_LIGHTING: Record<DerivativeType, LightingSetup> = {
       temperature: 'Cool neutral 5800K'
     },
     fillLight: 'Minimal fill - let shadows define muscles',
-    rimLight: 'Strong rim lights from both sides (sweat/skin sheen)',
+    edgeDefinition: 'Strong tonal contrast from both sides (sweat/skin sheen)',
     mood: 'Powerful, dynamic, athletic. Gym/sports energy.',
     directive: `LIGHTING SETUP: ATHLETIC SCULPTING
 - Key Light: High-side at 60° for muscle definition, semi-hard
 - Color Temperature: Cool neutral 5800K (energetic, clean)
 - Fill Light: Minimal - shadows define muscle contours
-- Rim Light: Strong dual rim lights for body separation and sweat sheen
+- Edge Definition: Strong tonal contrast from both sides for body separation
 - Allow hard shadows on body for athletic definition
 - Goal: Powerful, dynamic, sculpted athletic lighting`
   },
@@ -3598,13 +3598,13 @@ const DERIVATIVE_LIGHTING: Record<DerivativeType, LightingSetup> = {
       temperature: 'Mixed: Cyan 8000K + Magenta gels'
     },
     fillLight: 'Colored fill (opposite hue to key)',
-    rimLight: 'Strong neon rim lights (pink, cyan, purple)',
+    edgeDefinition: 'Strong neon edge definition (pink, cyan, purple)',
     mood: 'Futuristic, edgy, cyberpunk aesthetic. Blade Runner vibes.',
     directive: `LIGHTING SETUP: NEON NOIR
 - Key Light: Hard side or underlighting with color gels
 - Color Temperature: Split - Cyan (8000K+) vs Magenta/Pink gels
 - Fill Light: Complementary colored fill (color contrast)
-- Rim Light: Strong neon rim lights (pink, cyan, purple tones)
+- Edge Definition: Strong neon tonal separation (pink, cyan, purple tones)
 - Strong color contrast and hard shadows allowed
 - Goal: Futuristic, edgy, cyberpunk neon noir lighting`
   },
@@ -3688,9 +3688,9 @@ function analyzeGeminiLighting(lightingConditions: GeminiLightingCondition): Det
   if (condition.includes('backlit') || condition.includes('backlight')) {
     return {
       inferredDirection: 'Behind subject (backlit)',
-      quality: 'Strong rim, dark face',
+      quality: 'Strong edge silhouette, dark face',
       confidence: 'high',
-      preserveDirective: 'PRESERVE existing backlight. Key light is BEHIND subject. Add fill to face but keep rim light dominant.'
+      preserveDirective: 'PRESERVE existing backlight. Key light is BEHIND subject. Add fill to face but keep backlight edge definition dominant.'
     };
   }
 

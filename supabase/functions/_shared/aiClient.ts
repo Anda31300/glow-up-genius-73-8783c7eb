@@ -2914,14 +2914,16 @@ export async function prepareMasterCanvas(
   removalPoints: Array<{ x: number; y: number; radius?: number }> = [],
   renderMode: 'faithful' | 'creative' = 'faithful',
   detectedFraming: string = 'MEDIUM_SHOT',
-  category: string = 'Selfie/Portrait'
+  category: string = 'Selfie/Portrait',
+  technicalDiagnosis?: { sharpness?: string }  // v13.0: For SMART_RESTORATION_LOCK activation
 ): Promise<MasterCanvasResult | null> {
-  console.log(`[MasterCanvas] 🎨 v12.9.9 CONTEXTUAL INSTRUCTIONS - Universal Ratio + Category-Aware Prompt`);
+  console.log(`[MasterCanvas] 🎨 v13.0 MASTER CANVAS HUB - SMART_RESTORATION_LOCK + IDENTITY SHIELD`);
   console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
   console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);
   console.log(`[MasterCanvas] 🔍 Detected framing: ${detectedFraming}`);
   console.log(`[MasterCanvas] 📦 Category: ${category}`);
   console.log(`[MasterCanvas] 🧹 Eraser points: ${removalPoints.length}`);
+  console.log(`[MasterCanvas] 🔬 Technical diagnosis sharpness: ${technicalDiagnosis?.sharpness || 'unknown'}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 1: Detect source image dimensions
@@ -3107,16 +3109,44 @@ REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
   console.log(`[MasterCanvas] 📦 Canvas: ${preparedCanvasBase64.length} chars`);
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 5: PROMPT v12.9.9 (CONTEXTUAL INSTRUCTIONS BY CATEGORY)
+  // STEP 5: PROMPT v13.0 MASTER CANVAS HUB
   // ═══════════════════════════════════════════════════════════════════════════
-  // Chaque catégorie a des instructions SPÉCIFIQUES pour guider Nano Banana.
-  // Le prompt est adapté dynamiquement selon le type de sujet.
+  // v13.0: SMART_RESTORATION_LOCK + IDENTITY SHIELD + ANTI-HALO
+  // - PRIORITY 1: Défloutage conditionnel pendant outpainting
+  // - PRIORITY 2: Force asymétrique (0.20 centre / 0.85 bords)
+  // - PRIORITY 3: Instructions d'outpainting contextuelles
   // ═══════════════════════════════════════════════════════════════════════════
   const instructions = getMasterCanvasInstructions(category);
   console.log(`[MasterCanvas] 📋 Category "${category}" → Subject: ${instructions.subjectDescriptor}`);
 
-  const MASTER_CANVAS_PROMPT = `Outpainting task. Extend the canvas by generating natural background around the subject.
+  // v13.0: Detect if source is blurry from technicalDiagnosis
+  const isBlurrySource = technicalDiagnosis?.sharpness === 'soft' ||
+                         technicalDiagnosis?.sharpness === 'motion_blur' ||
+                         technicalDiagnosis?.sharpness === 'out_of_focus';
 
+  // v13.0: SMART_RESTORATION_LOCK - Conditional deblur during outpainting
+  const SMART_RESTORATION_BLOCK = isBlurrySource
+    ? `
+PRIORITY 1 - SMART_RESTORATION_LOCK (HIGH-FIDELITY DEBLUR):
+Source image is BLURRY. While generating the outpainting, SIMULTANEOUSLY restore sharpness to the ${instructions.subjectDescriptor}.
+DEBLUR aggressively - recover fine details, textures, and definition.
+Every reconstructed feature must ALIGN PERFECTLY with original pixels. Do NOT invent new features.
+REVEAL the true sharp version of THIS subject - do NOT generate a similar but different one.
+`
+    : `
+PRIORITY 1 - PRESERVATION MODE:
+Source image is SHARP. Maintain existing detail quality while extending the canvas.
+`;
+
+  console.log(`[MasterCanvas] 🔬 SMART_RESTORATION_LOCK: ${isBlurrySource ? 'ACTIVATED (source is blurry)' : 'SKIPPED (source is sharp)'}`);
+
+  const MASTER_CANVAS_PROMPT = `${SMART_RESTORATION_BLOCK}
+PRIORITY 2 - IDENTITY SHIELD (STRENGTH BIAS):
+Apply technical restoration with minimal energy (bias 0.20) to the central ${instructions.subjectDescriptor} area.
+Execute full generative outpainting (bias 0.85) for the background extension zones.
+TRANSITION ZONE: Smooth 20px alpha gradient between original subject and generated background.
+
+PRIORITY 3 - OUTPAINTING TASK:
 SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} must remain UNTOUCHED and pixel-perfect.
 EXTENSION GOAL: Generate realistic ${instructions.extensionType} to fill the stretched color bands on the edges.
 
@@ -3131,7 +3161,9 @@ FORBIDDEN ACTIONS:
 TECHNICAL INSTRUCTIONS:
 - The edges contain stretched pixel artifacts (solid color bands) - transform these into realistic background.
 - Match perspective, lighting direction, and color temperature from the original image.
-- Create seamless transitions - no visible seam between original and generated content.${eraserPromptSection}`;
+- Create seamless transitions - no visible seam between original and generated content.
+- Use Luminance-Based Edge Occlusion for natural edge integration.
+- FORBIDDEN: rim lighting, edge glow, backlit halo, glowing edges.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
@@ -3190,19 +3222,18 @@ TECHNICAL INSTRUCTIONS:
 
       if (generatedImage) {
         // ═══════════════════════════════════════════════════════════════════════
-        // v12.9.11: CATEGORY-AWARE FEATHERING
-        // Different categories need different feather sizes based on subject characteristics
+        // v13.0 CATEGORY-AWARE FEATHERING with 20px MINIMUM FLOOR
         // ═══════════════════════════════════════════════════════════════════════
-        // v12.9.12: REDUCED FEATHERING - Less aggressive to avoid visible gradient zones
-        // Subject Preservation Pass will handle edge sealing instead
-        // v12.9.15: Feathering values updated - Subject Preservation Pass was removed
-        // Feathering now handles ALL edge blending (combined with Edge Blending Pass)
+        // v13.0: Architecture and Portraits raised to 20px minimum floor
+        // 8px was causing visible seams ("coutures") on straight architectural lines
+        // 12px was insufficient for portrait edge blending
+        // ═══════════════════════════════════════════════════════════════════════
         const getFeatherSizeForCategory = (cat: string): number => {
           const catLower = (cat || '').toLowerCase();
 
-          // PORTRAITS/SELFIES: Subject usually centered, Identity Pass still exists
+          // PORTRAITS/SELFIES: v13.0 - Raised to 20px floor for seamless blending
           if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot')) {
-            return 12;  // Small - Identity Pass handles facial restoration
+            return 20;  // v13.0: Raised from 12px - smoother edge transition
           }
 
           // COUPLES/GROUPS: Multiple subjects, need smooth transition
@@ -3212,7 +3243,7 @@ TECHNICAL INSTRUCTIONS:
 
           // PETS/ANIMALS: Fur has complex edges, needs large feather
           if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
-            return 50;  // Large - fur needs gradual transition
+            return 50;  // Large - fur needs gradual transition (unchanged)
           }
 
           // FOOD: Dishes often touch edges
@@ -3230,9 +3261,9 @@ TECHNICAL INSTRUCTIONS:
             return 30;  // Medium-large - fabric edges need gradual blend
           }
 
-          // ARCHITECTURE: Hard lines, minimal feather
+          // ARCHITECTURE: v13.0 - Raised to 20px floor for seamless line blending
           if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building')) {
-            return 8;  // Small - architectural lines should stay relatively sharp
+            return 20;  // v13.0: Raised from 8px - 8px caused visible seams on straight lines
           }
 
           // NATURE/LANDSCAPE: Natural edges blend well

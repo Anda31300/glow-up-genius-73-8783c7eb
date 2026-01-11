@@ -22,21 +22,22 @@ export interface ModeIntensityConfig {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 🔦 v7.2.0 FAITHFUL LIGHT WRAP - Cross-Pollination from Creative
+// 🔦 v13.0 LUMINANCE-BASED EDGE OCCLUSION - Anti-Halo Paradigm Shift
 // ═══════════════════════════════════════════════════════════════════════════
-// When Faithful Intense replaces background, subject lighting MUST match new environment
-// This prevents "composite/collage" effect where subject looks pasted on new background
+// v13.0: Replaced "Photometric Light Wrap" with "Luminance-Based Edge Occlusion"
+// PARADIGM SHIFT: From light that "overflows" to shadow that "defines"
+// This prevents radioactive halos and glowing edges on composited subjects
 // ═══════════════════════════════════════════════════════════════════════════
 export const FAITHFUL_LIGHT_WRAP = `
-⚡ PHOTOMETRIC LIGHT WRAP v7.2.0 (Faithful + Background Replace):
+⚡ LUMINANCE-BASED EDGE OCCLUSION v13.0 (Faithful + Background Replace):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-⚠️ CRITICAL: New background = Subject lighting MUST adapt!
+⚠️ CRITICAL: New background = Subject edge MUST integrate naturally!
 
 🎯 LIGHT DIRECTION MATCHING:
 • New background lit from LEFT → Subject key light appears from LEFT
 • New background lit from RIGHT → Subject key light appears from RIGHT
-• Sunset/golden hour background → Subject gets warm low-angle wrap
+• Sunset/golden hour background → Subject gets warm low-angle ambient
 • Studio/neutral background → Subject gets soft frontal/3-point lighting
 • Outdoor daylight background → Subject gets natural overhead + fill
 
@@ -51,18 +52,20 @@ export const FAITHFUL_LIGHT_WRAP = `
 • NO colored catchlights, NO glowing iris
 • Keep original eye color 100% intact
 
-🌟 RIM LIGHT INTEGRATION:
-• Background light source → Creates rim/hair light on subject
-• Matches background color temperature
-• Natural edge separation without "cutout" effect
+🎭 EDGE DEFINITION (TONAL SEPARATION):
+• Use LUMINANCE CONTRAST for natural edge separation
+• SHADOW OCCLUSION at subject boundary - NOT light glow
+• Tonal gradation between subject and background
+• FORBIDDEN: rim lighting, edge glow, backlit halo, glowing edges
 
 🚫 FORBIDDEN (Composite Artifacts):
 • Subject lit from LEFT, background lit from RIGHT
 • Warm subject, cool background (or vice versa)
-• Sharp cutout edge with no light wrap blending
+• Sharp cutout edge with no tonal blending
 • Glowing eyes, laser eyes, colored catchlights, sun in pupils
+• Rim light, edge glow, backlit halo, luminous edges
 
-✅ RESULT: Subject looks NATURALLY PRESENT in new environment, not pasted.
+✅ RESULT: Subject looks NATURALLY PRESENT in new environment via tonal integration.
 `;
 
 // ═══════════════════════════════════════════════════════════════════════════

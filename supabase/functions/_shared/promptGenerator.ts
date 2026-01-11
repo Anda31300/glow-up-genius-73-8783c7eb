@@ -1954,7 +1954,22 @@ Do not change, add, or remove any clothing items. Improve fabric texture only.`.
 
   let SMART_RESTORATION_LOCK = '';
 
-  if (isBlurrySourceFinal && isGroupCategory) {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.0 VARIANT BYPASS: Skip aggressive deblur if Master Canvas already processed
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Rule: Passe 1 (Master Canvas) does the "heavy lifting" restoration.
+  //       Passe 2 (Variants) should only do fine texture sublimation.
+  // Rationale: Deconvolution on already-restored image creates double contours (ghosting)
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (masterCanvasUsed) {
+    SMART_RESTORATION_LOCK = `
+POST-MASTER CANVAS MODE (v13.0):
+Image already restored by Master Canvas. Fine texture sublimation ONLY.
+NO deconvolution. NO aggressive sharpening. NO structure reconstruction.
+Polish existing detail. Enhance micro-texture. Sublimate pores and fine lines.
+Consider the source image as ALREADY SHARP - refine, don't restore.`.trim();
+    console.log(`[FaithfulEngine] 🎨 POST-MASTER CANVAS v13.0: Deblur SKIPPED (already done in Passe 1)`);
+  } else if (isBlurrySourceFinal && isGroupCategory) {
     // 👥 v9.6.9: BALANCED GROUP DEBLUR - enough to sharpen, not enough to hallucinate
     const faceCount = effectivePersonCount > 1 ? `${effectivePersonCount} faces detected.` : '';
     SMART_RESTORATION_LOCK = `
