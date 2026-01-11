@@ -3206,13 +3206,16 @@ ${instructions.sacredAnchors}
 `
     : '';
 
-  const MASTER_CANVAS_PROMPT = `${LAW_1_SCENE_CONTINUITY}
+  // v13.1: LOI 3 (DEBLUR) EN PREMIER - Priorité temporelle N°1
+  const MASTER_CANVAS_PROMPT = `${LAW_3_BIOMETRIC_DEBLUR}
+${LAW_1_SCENE_CONTINUITY}
 ${LAW_2_ANATOMICAL_CONNECTION}
-${LAW_3_BIOMETRIC_DEBLUR}
 ${sacredAnchorsBlock}
-═══ IDENTITY SHIELD (STRENGTH BIAS) ═══
-Apply technical restoration with minimal energy (bias 0.20) to the central ${instructions.subjectDescriptor} area.
-Execute full generative outpainting (bias 0.85) for the background extension zones.
+═══ IDENTITY SHIELD (STRENGTH BIAS v13.2) ═══
+CRITICAL DISTINCTION: The bias 0.20 is for MORPHOLOGY (shape), NOT for sharpness!
+- Use HIGH ENERGY to restore sharpness on the central ${instructions.subjectDescriptor}.
+- Use ZERO ENERGY to change the SHAPE of the face, ears, or body structure.
+- Execute full generative outpainting (bias 0.85) for the background extension zones.
 TRANSITION ZONE: Smooth 20px alpha gradient between original subject and generated background.
 
 ═══ OUTPAINTING TASK ═══
@@ -3233,7 +3236,11 @@ TECHNICAL INSTRUCTIONS:
 - Match perspective, lighting direction, and color temperature from the original image.
 - Create seamless transitions - no visible seam between original and generated content.
 - Use Luminance-Based Edge Occlusion for natural edge integration.
-- FORBIDDEN: rim lighting, edge glow, backlit halo, glowing edges.${eraserPromptSection}`;
+- FORBIDDEN: rim lighting, edge glow, backlit halo, glowing edges.
+
+═══ GRAIN NORMALIZATION (v13.2) ═══
+Match film grain and noise profile between the restored subject and the extended background areas.
+The subject's grain texture must be IDENTICAL to the generated areas for seamless integration.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
@@ -3277,13 +3284,21 @@ TECHNICAL INSTRUCTIONS:
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // STEP 7: COMPOSITE OVERLAY (CONDITIONNEL - avec nouvelle géométrie)
-  // Recolle l'original à la position TOP-ALIGNED
+  // STEP 7: COMPOSITE OVERLAY (CONDITIONNEL v13.2 - LE PARADOXE DE L'OVERLAY)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.2 FIX: Si l'image est FLOUE, Nano l'a défloutée → NE PAS recoller
+  // les pixels flous originaux par-dessus sinon on annule le travail de Nano !
+  // - isBlurry = true  → OVERLAY OFF (on garde le résultat déflouté de Nano)
+  // - isBlurry = false → OVERLAY ON (on protège les pixels originaux nets)
   // ═══════════════════════════════════════════════════════════════════════════
   let finalImageBase64 = generatedCanvasBase64;
 
-  if (shouldApplyOverlay) {
+  // v13.2: OVERLAY CONDITIONNEL - Ne pas écraser le travail de Nano si source floue
+  const shouldApplyOverlayFinal = shouldApplyOverlay && !isBlurrySource;
+
+  if (shouldApplyOverlayFinal) {
     console.log(`[MasterCanvas] 🛡️ STEP 7: COMPOSITE OVERLAY with CATEGORY-AWARE FEATHERING`);
+    console.log(`[MasterCanvas] 💡 Source is SHARP → Overlay ON (protecting original crisp details)`);
 
     try {
       // Decode the generated canvas
@@ -3398,7 +3413,14 @@ TECHNICAL INSTRUCTIONS:
       // Continue without overlay
     }
   } else {
-    console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (eraser active - would restore masked objects)`);
+    // v13.2: Explain why overlay was skipped
+    if (isBlurrySource) {
+      console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (v13.2 PARADOX FIX: Source is BLURRY → Trust Nano's deblurred result)`);
+    } else if (hasEraserPoints) {
+      console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (eraser active - would restore masked objects)`);
+    } else {
+      console.log(`[MasterCanvas] ⏭️ OVERLAY SKIPPED (creative mode)`);
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -3408,7 +3430,7 @@ TECHNICAL INSTRUCTIONS:
   // the transition zone between original subject and generated background.
   // This eliminates the "cut and paste" look that can occur at edges.
   // ═══════════════════════════════════════════════════════════════════════════
-  if (shouldApplyOverlay && finalImageBase64) {
+  if (shouldApplyOverlayFinal && finalImageBase64) {
     console.log(`[MasterCanvas] 🔧 STEP 8: EDGE BLENDING PASS (Seamless Compositing)`);
 
     try {

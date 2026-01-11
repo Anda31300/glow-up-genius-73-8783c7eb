@@ -303,6 +303,17 @@ function normalizeScores(rawResult: any, weights: Weights): any {
           corrections_needed: []
         };
       }
+    })(),
+    // 🏠 ENVIRONMENT TYPE v13.2: For Master Canvas Scene Continuity Law
+    environment_type: (() => {
+      const envType = rawResult.environment_type;
+      if (envType && ['indoor', 'outdoor', 'studio'].includes(envType)) {
+        console.log(`[normalizeScores] 🏠 ENVIRONMENT TYPE: "${envType}" → Master Canvas will enforce scene continuity`);
+        return envType as 'indoor' | 'outdoor' | 'studio';
+      } else {
+        console.warn(`[normalizeScores] 🏠⚠️ ENVIRONMENT TYPE not provided or invalid ("${envType}") - defaulting to 'indoor'`);
+        return 'indoor' as const;
+      }
     })()
   };
 }
@@ -789,6 +800,8 @@ interface ComplianceContext {
   staging_suggestions: { add: string[]; remove: string[] } | null;
   // 👥 v9.6.8 - Person count for group deblur
   person_count: number;
+  // 🏠 v13.2 - Environment type for scene continuity
+  environment_type?: 'indoor' | 'outdoor' | 'studio';
 }
 
 /**
@@ -1617,7 +1630,9 @@ serve(async (req) => {
         detected_age_group: result.detected_age_group,
         staging_suggestions: result.staging_suggestions,
         // 👥 v9.6.8 - Person count for group deblur
-        person_count: result.person_count
+        person_count: result.person_count,
+        // 🏠 v13.2 - Environment type for scene continuity
+        environment_type: result.environment_type
       };
 
       const guardedStrategies = applyComplianceGuards(finalStrategies, complianceContext);

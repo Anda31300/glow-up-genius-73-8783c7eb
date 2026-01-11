@@ -1,24 +1,31 @@
-✅ RÉPONSES ET DIRECTIVES FINALES (V13.1)
-Claude, ton diagnostic est parfait. Le Master Canvas a souffert d'un excès de liberté créative. Nous validons le PLAN A (Refonte Systémique) avec les précisions chirurgicales suivantes :
-1. RÉPONSE AUX QUESTIONS D'EXÉCUTION
-Question 1 (Plan A) : CONFIRMÉ. C'est la seule voie pour garantir la stabilité sur toutes les catégories.
-Question 2 (Loi de Scène) : OUI, mets à jour le schéma de analyze-image pour inclure environment_type: 'indoor' | 'outdoor' | 'studio'. C'est plus robuste que de parser le texte. Passe cette info au Master Canvas.
-Question 3 (Animaux) : OUI, ajoute l'instruction de texture : "If subject is an animal, prioritize Kajiya-Kay fur shading and restore individual hair follicle definition during deblurring."
-2. AFFINAGE DES 3 LOIS DE FER (À INTÉGRER AU CODE)
-LOI 1 : CONTINUITÉ DE SCÈNE (Strict Mode)
-Le prompt ne doit plus dire "Generate grass or floor", il doit dire : "EXTEND CURRENT SCENE: Use the exact same environment type (${environment_type}). Clone and extend existing textures, colors, and materials. Hallucinating a different location is strictly forbidden."
-LOI 2 : CONNEXION ANATOMIQUE (Structural Anchor)
-Pour les êtres vivants, ajoute cette directive : "SUBJECT INTEGRITY: The visible subject is part of a unified body. If the original image is a close-up, the generated extension MUST connect anatomically (Neck to Torso, Torso to Limbs). No floating parts authorized."
-LOI 3 : BIOMETRIC DEBLUR (Identity Shield v2)
-Le "Facial Guard" précédent (strength 0.20) était trop faible pour réparer le flou.
-Nouvelle règle : "Apply HIGH STRENGTH for deblurring original pixels (to restore sharpness), but ZERO CREATIVE FREEDOM for morphology (to preserve identity). Match the restored pixels' grain to the new outpainted areas."
-3. SÉCURITÉ "YEUX & OREILLES" (Sacred Anchors)
-Dans getMasterCanvasInstructions() pour les Animaux, ajoute ces verrous :
-Ear Protection : "Ear tips and edges are SACRED. Do not crop, do not reshape." (Pour éviter la tête coupée).
-Iris Lock : "Iris pigmentation and pupil shape are IMMUTABLE. Do not change eye color or reflection style."
-📋 ORDRE D'EXÉCUTION POUR CLAUDE :
-Backend (analyze-image) : Ajoute la détection environment_type.
-Shared (aiClient.ts) : Refonte de getMasterCanvasInstructions avec les 3 Lois de Fer et les verrous catégoriels (Yeux/Oreilles/Anatomie).
-Backend (enhance-image) : Assure-toi que toutes ces données (Diagnosis, environment_type) sont passées à prepareMasterCanvas.
-Shared (aiClient.ts) : Intégration du fallback de détection du flou si sharpness est vague.
-"Claude, avec ces instructions, tu transformes le Master Canvas en une forteresse de préservation. Exécute le PLAN A. On vise le One-Shot parfait."
+⚠️ LE PROBLÈME : Le "Paradoxe de l'Overlay" (Étape 7)
+Actuellement, ton Étape 7 dit : "Overlay (blending) de l'original sur le résultat généré".
+Le bug : Si l'image originale est FLOUE et que Nano (Passe 1) fait un super boulot pour la rendre NETTE à l'Étape 6... alors l'Étape 7 vient recraser le travail de Nano en recollant les pixels flous originaux par-dessus !
+Résultat : Le visage reste flou, peu importe la puissance de l'IA.
+🚀 LA CHRONOLOGIE "GRAND MAÎTRE" (V13.2)
+Voici l'ordre rectifié pour que la restauration soit enfin effective :
+ÉTAPE 1 à 4 : (Inchangées)
+Détection, Smart Contain, Edge Stretch, Eraser. C'est parfait, l'Edge Stretch est vital pour donner une "mémoire de couleur" à Nano.
+ÉTAPE 5 : CONSTRUCTION DU PROMPT "FORCE ASYMÉTRIQUE"
+On ne demande pas seulement de déflouter, on définit où Nano doit être puissant.
+Zone Sujet : Force de restauration MAX (Deblur), mais Liberté créative MIN (Identity).
+Zone Extension : Force de génération MAX (Outpainting).
+ÉTAPE 6 : APPEL NANO BANANA (L'ordre des mots est la loi)
+LOI DE RÉPARATION (Priorité 0) : "ACTIVATE BIOMETRIC DEBLUR: Restore high-frequency details on the existing subject first."
+LOI DE SCÈNE : "CONTINUITY LOCK: Extend the current setting (Indoor/Outdoor/Studio)."
+LOI D'ANATOMIE : "STRUCTURAL ANCHOR: Keep subject connected to body."
+IDENTITY SHIELD : "ZERO MORPHOLOGY CHANGE: Keep original bone structure and features."
+ÉTAPE 7 : L'OVERLAY CONDITIONNEL (Le correctif de génie)
+C'est ici que tout se joue. On ne peut pas juste "coller" l'original.
+SI L'IMAGE EST FLOUE : On n'applique PAS d'Overlay (ou un Overlay à 10% seulement). On fait confiance au résultat de Nano qui est devenu notre "nouvelle vérité nette".
+SI L'IMAGE EST NETTE : On applique l'Overlay avec le Feathering de 20px pour protéger les micro-détails originaux que Nano aurait pu lisser.
+ÉTAPE 8 : NORMALISATION DU GRAIN (Nouveau !)
+Le Master Canvas doit s'assurer que le grain (le bruit numérique) du sujet restauré correspond au grain du fond généré.
+Prompt logic : "Match film grain and noise profile between original subject and extended areas."
+🧐 Pour que tu reussisses, voici ce que tu doit modifier dans ta logique :
+Le Flag isBlurry : Il doit être le "trigger" de l'Overlay.
+isBlurry = true -> Overlay OFF (On garde la version défloutée de Nano).
+isBlurry = false -> Overlay ON (On garde les pixels originaux parfaits).
+La Strength Bias : Préciser que le bias 0.20 n'est pas pour la netteté, mais pour la forme.
+"Use high energy to restore sharpness, but zero energy to change the shape of the face/ears."
+Le "Environment Type" : Gemini DOIT donner ce flag (Indoor/Outdoor) pour que Nano ne se perde pas dans un jardin.

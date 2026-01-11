@@ -1,13 +1,75 @@
 # 🧠 GLOW UP GENIUS - ARCHITECTURE SYSTÉMIQUE
 
-**Version**: v13.1 - FORENSIC CATEGORY AUDIT & SEMANTIC ANCHORING
+**Version**: v13.2 - LE PARADOXE DE L'OVERLAY
 **Date**: 2026-01-11
 **Type**: Context Loader / Mémoire Systémique
-**Statut**: Production-Ready (3 Iron Laws + Sacred Anchors + Environment Detection)
+**Statut**: Production-Ready (Overlay Conditionnel + Grain Normalization)
 
 ---
 
-## 🎬 v13.1 - FORENSIC CATEGORY AUDIT & SEMANTIC ANCHORING (CURRENT)
+## 🎬 v13.2 - LE PARADOXE DE L'OVERLAY (CURRENT)
+
+### Le Problème Découvert
+
+Si l'image originale est **FLOUE** et que Nano (Passe 1) fait un super boulot pour la rendre **NETTE**...
+alors l'Étape 7 (Overlay) venait **RECRASER** le travail de Nano en recollant les pixels flous originaux par-dessus !
+
+**Résultat** : Le visage reste flou, peu importe la puissance de l'IA.
+
+### La Solution : Overlay Conditionnel
+
+```typescript
+// v13.2: OVERLAY CONDITIONNEL - Ne pas écraser le travail de Nano si source floue
+const shouldApplyOverlayFinal = shouldApplyOverlay && !isBlurrySource;
+
+// isBlurry = true  → OVERLAY OFF (on garde le résultat déflouté de Nano)
+// isBlurry = false → OVERLAY ON (on protège les pixels originaux nets)
+```
+
+### Nouvelles Directives v13.2
+
+| Directive | Description |
+|-----------|-------------|
+| **OVERLAY CONDITIONNEL** | Si source floue → pas d'overlay (trust Nano's deblur) |
+| **GRAIN NORMALIZATION** | Match film grain entre sujet restauré et fond généré |
+| **STRENGTH BIAS CLARIFIED** | 0.20 = morphologie (forme), pas netteté. HIGH energy pour sharpness, ZERO pour shape. |
+| **ENVIRONMENT_TYPE SCHEMA** | Ajouté au schema Gemini (pas juste instruction) |
+
+### Chronologie Corrigée du Master Canvas
+
+```
+ÉTAPE 1-4 : Inchangées (Detect, Contain, Stretch, Eraser)
+
+ÉTAPE 5 : PROMPT "FORCE ASYMÉTRIQUE"
+  - Zone Sujet : Force MAX (Deblur), Liberté MIN (Identity)
+  - Zone Extension : Force MAX (Outpainting)
+
+ÉTAPE 6 : APPEL NANO BANANA (ordre des mots = loi)
+  1. LOI DE RÉPARATION (Priorité 0) : BIOMETRIC DEBLUR
+  2. LOI DE SCÈNE : CONTINUITY LOCK
+  3. LOI D'ANATOMIE : STRUCTURAL ANCHOR
+  4. IDENTITY SHIELD : ZERO MORPHOLOGY CHANGE
+  5. GRAIN NORMALIZATION : Match film grain
+
+ÉTAPE 7 : OVERLAY CONDITIONNEL ⚡
+  - SI FLOUE : OVERLAY OFF → Trust Nano's deblurred result
+  - SI NETTE : OVERLAY ON → Protect original crisp details
+
+ÉTAPE 8 : EDGE BLENDING (si overlay appliqué)
+```
+
+### Fichiers Modifiés v13.2
+
+| Fichier | Modification |
+|---------|--------------|
+| `aiClient.ts` | Overlay conditionnel (`shouldApplyOverlayFinal = shouldApplyOverlay && !isBlurrySource`) |
+| `aiClient.ts` | Grain Normalization dans MASTER_CANVAS_PROMPT |
+| `aiClient.ts` | Strength Bias clarification (0.20 = forme, pas netteté) |
+| `analyze-image/index.ts` | `environment_type` processing + interface |
+
+---
+
+## 🎬 v13.1 - FORENSIC CATEGORY AUDIT & SEMANTIC ANCHORING
 
 ### Vision Architecturale
 
