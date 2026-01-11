@@ -3133,20 +3133,19 @@ REMOVAL: Remove elements at: ${translatedDescriptions}. Fill seamlessly.`;
   const instructions = getMasterCanvasInstructions(category);
   console.log(`[MasterCanvas] 📋 Category "${category}" → Subject: ${instructions.subjectDescriptor}`);
 
-  // v13.1: Robust blur detection with fallback for vague sharpness values
+  // v13.3: AGGRESSIVE blur detection - If NOT explicitly sharp, treat as blurry
+  // This ensures we never overlay blurry pixels on Nano's deblurred result
   const sharpnessLower = (technicalDiagnosis?.sharpness || '').toLowerCase();
-  const BLUR_KEYWORDS = ['soft', 'blur', 'motion', 'unfocus', 'out_of_focus', 'hazy', 'fuzzy', 'unclear', 'low_sharpness'];
   const SHARP_KEYWORDS = ['sharp', 'crisp', 'clear', 'high_sharpness', 'tack_sharp', 'in_focus'];
 
-  // Check if explicitly blurry
-  const isExplicitlyBlurry = BLUR_KEYWORDS.some(keyword => sharpnessLower.includes(keyword));
-  // Check if explicitly sharp
+  // v13.3: Check if EXPLICITLY sharp - if not, assume blurry (conservative approach)
   const isExplicitlySharp = SHARP_KEYWORDS.some(keyword => sharpnessLower.includes(keyword));
 
-  // v13.1 FALLBACK: If vague (neither blurry nor sharp detected), assume sharp to avoid over-processing
-  const isBlurrySource = isExplicitlyBlurry && !isExplicitlySharp;
+  // v13.3 FIX: If sharpness !== 'sharp' → isBlurrySource = true
+  // This is MORE AGGRESSIVE than before - anything not explicitly sharp is treated as blurry
+  const isBlurrySource = !isExplicitlySharp;
 
-  console.log(`[MasterCanvas] 🔍 Sharpness detection: "${sharpnessLower}" → Blurry: ${isExplicitlyBlurry}, Sharp: ${isExplicitlySharp}, Final: ${isBlurrySource ? 'BLURRY' : 'SHARP'}`);
+  console.log(`[MasterCanvas] 🔍 v13.3 Sharpness detection: "${sharpnessLower}" → ExplicitlySharp: ${isExplicitlySharp}, isBlurrySource: ${isBlurrySource}`);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // v13.1: 3 IRON LAWS SYSTEM
@@ -3211,12 +3210,12 @@ ${instructions.sacredAnchors}
 ${LAW_1_SCENE_CONTINUITY}
 ${LAW_2_ANATOMICAL_CONNECTION}
 ${sacredAnchorsBlock}
-═══ IDENTITY SHIELD (STRENGTH BIAS v13.2) ═══
-CRITICAL DISTINCTION: The bias 0.20 is for MORPHOLOGY (shape), NOT for sharpness!
-- Use HIGH ENERGY to restore sharpness on the central ${instructions.subjectDescriptor}.
-- Use ZERO ENERGY to change the SHAPE of the face, ears, or body structure.
+═══ IDENTITY SHIELD (STRENGTH BIAS v13.3) ═══
+${isBlurrySource ? `BLURRY SOURCE DETECTED: Use HIGH ENERGY (strength 0.65) on original pixels ONLY for DEBLURRING.
+Use ZERO ENERGY for morphology changes. Keep the face shape, but make it SHARP.
+The 0.65 strength is for SHARPNESS RESTORATION, NOT for changing features.` : `SHARP SOURCE: Use minimal energy (bias 0.20) on central subject to preserve details.`}
 - Execute full generative outpainting (bias 0.85) for the background extension zones.
-TRANSITION ZONE: Smooth 20px alpha gradient between original subject and generated background.
+TRANSITION ZONE: Smooth 40px alpha gradient between original subject and generated background.
 
 ═══ OUTPAINTING TASK ═══
 SUBJECT TO PRESERVE: The ${instructions.subjectDescriptor} must remain UNTOUCHED and pixel-perfect.
@@ -3238,9 +3237,10 @@ TECHNICAL INSTRUCTIONS:
 - Use Luminance-Based Edge Occlusion for natural edge integration.
 - FORBIDDEN: rim lighting, edge glow, backlit halo, glowing edges.
 
-═══ GRAIN NORMALIZATION (v13.2) ═══
+═══ GRAIN NORMALIZATION + COLOR MATCHING (v13.3) ═══
 Match film grain and noise profile between the restored subject and the extended background areas.
-The subject's grain texture must be IDENTICAL to the generated areas for seamless integration.${eraserPromptSection}`;
+The subject's grain texture must be IDENTICAL to the generated areas for seamless integration.
+COLOR_MATCHING: Ensure the generated background matches the noise grain and luminance of the original central subject PERFECTLY to hide the transition. No visible seam or boundary allowed.${eraserPromptSection}`;
 
   console.log(`[MasterCanvas] 📝 Prompt: ${MASTER_CANVAS_PROMPT.length} chars`);
 
@@ -3307,57 +3307,56 @@ The subject's grain texture must be IDENTICAL to the generated areas for seamles
 
       if (generatedImage) {
         // ═══════════════════════════════════════════════════════════════════════
-        // v13.0 CATEGORY-AWARE FEATHERING with 20px MINIMUM FLOOR
+        // v13.3 CATEGORY-AWARE FEATHERING with 40px MINIMUM FLOOR (ANTI-COUTURE)
         // ═══════════════════════════════════════════════════════════════════════
-        // v13.0: Architecture and Portraits raised to 20px minimum floor
-        // 8px was causing visible seams ("coutures") on straight architectural lines
-        // 12px was insufficient for portrait edge blending
+        // v13.3: ALL categories raised to 40px minimum to hide seams
+        // 20px was still causing visible "carré" (square artifact)
         // ═══════════════════════════════════════════════════════════════════════
         const getFeatherSizeForCategory = (cat: string): number => {
           const catLower = (cat || '').toLowerCase();
 
-          // PORTRAITS/SELFIES: v13.0 - Raised to 20px floor for seamless blending
+          // PORTRAITS/SELFIES: v13.3 - Raised to 40px floor for seamless blending
           if (catLower.includes('selfie') || catLower.includes('portrait') || catLower.includes('headshot')) {
-            return 20;  // v13.0: Raised from 12px - smoother edge transition
+            return 40;  // v13.3: Raised from 20px - hide the square
           }
 
           // COUPLES/GROUPS: Multiple subjects, need smooth transition
           if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
-            return 25;  // Medium - multiple people may touch edges
+            return 45;  // v13.3: Raised from 25px
           }
 
           // PETS/ANIMALS: Fur has complex edges, needs large feather
           if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
-            return 50;  // Large - fur needs gradual transition (unchanged)
+            return 60;  // v13.3: Raised from 50px - fur needs maximum gradual transition
           }
 
           // FOOD: Dishes often touch edges
           if (catLower.includes('food') || catLower.includes('beverage') || catLower.includes('dish')) {
-            return 30;  // Medium-large - food edges need blending
+            return 45;  // v13.3: Raised from 30px
           }
 
           // PRODUCTS: Clean edges but may touch frame
           if (catLower.includes('product') || catLower.includes('packshot') || catLower.includes('ecommerce')) {
-            return 20;  // Medium - products need clean but blended edges
+            return 40;  // v13.3: Raised from 20px
           }
 
           // FASHION: Fabric has complex texture at edges
           if (catLower.includes('fashion') || catLower.includes('outfit') || catLower.includes('clothing')) {
-            return 30;  // Medium-large - fabric edges need gradual blend
+            return 45;  // v13.3: Raised from 30px
           }
 
-          // ARCHITECTURE: v13.0 - Raised to 20px floor for seamless line blending
+          // ARCHITECTURE: v13.3 - Raised to 40px floor for seamless line blending
           if (catLower.includes('architect') || catLower.includes('interior') || catLower.includes('building')) {
-            return 20;  // v13.0: Raised from 8px - 8px caused visible seams on straight lines
+            return 40;  // v13.3: Raised from 20px
           }
 
           // NATURE/LANDSCAPE: Natural edges blend well
           if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('outdoor')) {
-            return 35;  // Medium-large - natural elements blend gradually
+            return 50;  // v13.3: Raised from 35px
           }
 
-          // DEFAULT - reasonable middle ground
-          return 20;
+          // DEFAULT - v13.3 minimum floor
+          return 40;
         };
 
         const FEATHER_SIZE = getFeatherSizeForCategory(category);

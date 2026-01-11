@@ -1867,18 +1867,32 @@ Only improve quality: better colors, sharper details, enhanced lighting.${antiFr
   const isAnimalCategoryBio = catLowerBio.includes('pet') || catLowerBio.includes('animal');
 
   // v10.10: Natural language biometric locks
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.3 ÉTAGE -1: IRIS PROTECTION (HIGHEST PRIORITY - Before all other locks)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const IRIS_PROTECTION = `
+STRICT IRIS PROTECTION (ÉTAGE -1 - HIGHEST PRIORITY):
+Use ORIGINAL PIXEL COLORS for the eyes. The iris melanin level is IMMUTABLE.
+Any eye color change (e.g., Brown to Blue, Green to Brown) is a CRITICAL FAILURE.
+Preserve iris pigmentation, pupil shape, and reflection style EXACTLY as in source.
+This is NON-NEGOTIABLE - eyes are biometric identifiers.`.trim();
+
+  console.log(`[FaithfulEngine] 👁️ v13.3 IRIS_PROTECTION: INJECTED (ÉTAGE -1)`);
+
   const ANIMAL_BIOMETRIC_LOCK = `
 ANIMAL IDENTITY PROTECTION:
 Same animal, same breed, same unique markings and fur pattern.
 Eyes, ears, snout shape must remain exactly as in the original photo.
-Do not change the animal's appearance or mix with other breeds.`.trim();
+Do not change the animal's appearance or mix with other breeds.
+IRIS LOCK: Eye color and pupil shape are IMMUTABLE.`.trim();
 
   // v10.10: Natural language biometric lock (single subject)
   const HUMAN_BIOMETRIC_LOCK = `
 FACE IDENTITY PROTECTION:
 Same face structure. Same bone structure. Facial features unchanged.
 The person must be clearly recognizable as the same individual.
-Do not reshape nose, jaw, cheekbones, or eye spacing. Improve skin quality only.`.trim();
+Do not reshape nose, jaw, cheekbones, or eye spacing. Improve skin quality only.
+IRIS LOCK: Eye color is IMMUTABLE - preserve original iris melanin.`.trim();
 
   // v9.6.12 FLUX UPGRADE: Multi-subject biometric lock for groups/couples
   const MULTI_SUBJECT_BIOMETRIC_LOCK = `
@@ -2411,7 +2425,12 @@ These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() :
   // ═══════════════════════════════════════════════════════════════════════════
   const sections = [
     // ─────────────────────────────────────────────────────────────────────────
-    // 🔬 ÉTAGE -1: CORRECTIVE PASS (QUANTUM SCORING v2.0 - HIGHEST PRIORITY)
+    // 👁️ ÉTAGE -2: IRIS PROTECTION (v13.3 - ABSOLUTE HIGHEST PRIORITY)
+    // Eye color is biometric - ANY change is a CRITICAL FAILURE
+    // ─────────────────────────────────────────────────────────────────────────
+    IRIS_PROTECTION,            // -2. IRIS - Eye color immutable (HIGHEST PRIORITY)
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🔬 ÉTAGE -1: CORRECTIVE PASS (QUANTUM SCORING v2.0)
     // When in refinement mode, this block overrides everything else
     // ─────────────────────────────────────────────────────────────────────────
     correctivePassBlock,        // -1. REFINEMENT - Corrective pass directive (if any)
