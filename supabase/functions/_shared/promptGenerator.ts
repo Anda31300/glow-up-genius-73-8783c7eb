@@ -1704,18 +1704,21 @@ EXECUTION PRIORITY: Preservation > Enhancement
     return Math.abs(num1 - num2) < tolerance;
   };
 
-  // v10.6: Determine if outpainting is REALLY needed
-  // ONLY trigger outpainting if:
-  // 1. targetAspectRatio is specified AND not 'original'
-  // 2. targetAspectRatio is DIFFERENT from originalAspectRatio (with tolerance)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.7 SYNCHRONISATION: Comparaison de ratios NORMALISÉS uniquement
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.7 FIX: Le mot "original" a été converti en valeur réelle dans index.ts
+  // Donc ici on compare TOUJOURS deux ratios numériques (ex: '9:16' vs '1:1')
+  // Si les deux sont identiques → needsAspectRatioChange = FALSE → Pas d'outpainting
+  // ═══════════════════════════════════════════════════════════════════════════
   const needsAspectRatioChange = Boolean(
     targetAspectRatio &&
-    targetAspectRatio !== 'original' &&
+    targetAspectRatio !== 'original' &&  // Fallback safety (devrait jamais arriver après v13.7)
     originalAspectRatio &&
     !ratiosAreEqual(targetAspectRatio, originalAspectRatio, 0.01)
   );
 
-  console.log(`[FaithfulEngine] 📐 v10.6 SHRINKING FIX: target=${targetAspectRatio}, original=${originalAspectRatio}, needsChange=${needsAspectRatioChange}`);
+  console.log(`[FaithfulEngine] 📐 v13.7 RATIO CHECK: target=${targetAspectRatio}, original=${originalAspectRatio}, needsChange=${needsAspectRatioChange}`);
   const hasRemovalPoints = removalPoints && removalPoints.length > 0;
   const isProToolsActive = needsAspectRatioChange || hasRemovalPoints;
 

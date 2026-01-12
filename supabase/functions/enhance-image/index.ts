@@ -151,7 +151,7 @@ serve(async (req) => {
     // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
     // 🎨 v12.2: Made mutable - can be cleared after Master Canvas processes them
     let removalPoints = body.removalPoints || [];
-    const targetAspectRatio = body.targetAspectRatio || 'original';
+    let targetAspectRatio = body.targetAspectRatio || 'original';
 
     // 🎯 v10.0 SINGLE SHOT: Targeting parameters for intelligent single-variant generation
     const targetFactor = body.targetFactor || null; // 'theme' | 'technical' | 'aesthetic' | 'preservation'
@@ -169,6 +169,19 @@ serve(async (req) => {
     const detectedOriginalRatio = image ? detectAspectRatio(image) : '1:1';
     console.log('[enhance-image] 📐 User requested Ratio:', targetAspectRatio);
     console.log('[enhance-image] 📐 Original detected Ratio:', detectedOriginalRatio);
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // v13.7 HARMONISATION DU RATIO: Transformer "original" en valeur réelle
+    // ═══════════════════════════════════════════════════════════════════════════
+    // PROBLÈME: Le mot "original" est interprété différemment par le pilote MC
+    // et par le moteur de prompt buildFaithfulPrompt.
+    // SOLUTION: Si l'utilisateur demande "original", on remplace par la valeur
+    // détectée (ex: '9:16') pour que toutes les comparaisons soient cohérentes.
+    // ═══════════════════════════════════════════════════════════════════════════
+    if (targetAspectRatio === 'original') {
+      targetAspectRatio = detectedOriginalRatio;
+      console.log('[enhance-image] 📐 v13.7 HARMONISATION: "original" → ', targetAspectRatio);
+    }
 
     // 🎨 v12.1 MASTER CANVAS: Modifiable working variables
     // These will be swapped if Master Canvas preprocessing is applied
@@ -476,12 +489,24 @@ serve(async (req) => {
 
                 sendEvent({ type: 'status', message: 'Master Canvas ready. Starting variant generation...' });
               } else {
-                console.warn(`[MasterCanvas] ⚠️ Master Canvas generation failed - falling back to normal flow`);
-                console.warn(`[MasterCanvas] ⚠️ Variants will use original image with CANVAS EXTENSION blocks`);
+                // ═══════════════════════════════════════════════════════════════════════
+                // v13.7 KILL SILENT FAIL: Si Master Canvas retourne null, neutraliser l'outpainting
+                // ═══════════════════════════════════════════════════════════════════════
+                console.error(`[CRITICAL MC ERROR] 🚨 Master Canvas returned NULL - NEUTRALIZING OUTPAINTING`);
+                console.error(`[CRITICAL MC ERROR] 🚨 Setting effectiveOriginalRatio = targetAspectRatio to prevent variant outpainting`);
+                effectiveOriginalRatio = targetAspectRatio;  // v13.7: Neutralise l'outpainting des variantes
+                needsAspectRatioChange = false;  // v13.7: Reset le flag pour éviter SCENE_GEOMETRY_LOCK
+                console.warn(`[MasterCanvas] ⚠️ Variants will enhance ORIGINAL image WITHOUT outpainting (neutralized)`);
               }
             } catch (masterCanvasError) {
-              console.error(`[MasterCanvas] ❌ Master Canvas error:`, masterCanvasError instanceof Error ? masterCanvasError.message : 'Unknown');
-              console.warn(`[MasterCanvas] ⚠️ Falling back to normal flow with CANVAS EXTENSION`);
+              // ═══════════════════════════════════════════════════════════════════════
+              // v13.7 KILL SILENT FAIL: Si Master Canvas échoue, neutraliser l'outpainting
+              // ═══════════════════════════════════════════════════════════════════════
+              console.error(`[CRITICAL MC ERROR] 🚨 Master Canvas CRASHED:`, masterCanvasError instanceof Error ? masterCanvasError.message : 'Unknown');
+              console.error(`[CRITICAL MC ERROR] 🚨 Setting effectiveOriginalRatio = targetAspectRatio to prevent variant outpainting`);
+              effectiveOriginalRatio = targetAspectRatio;  // v13.7: Neutralise l'outpainting des variantes
+              needsAspectRatioChange = false;  // v13.7: Reset le flag pour éviter SCENE_GEOMETRY_LOCK
+              console.warn(`[MasterCanvas] ⚠️ Variants will enhance ORIGINAL image WITHOUT outpainting (neutralized)`);
             }
           } else {
             console.log(`[MasterCanvas] ⏩ MASTER CANVAS IGNORÉ: Pas d'outpainting requis`);
