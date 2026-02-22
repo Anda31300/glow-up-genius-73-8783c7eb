@@ -1,13 +1,6 @@
-name: Deploy Supabase Functions
+name: Deploy Supabase Functions (Manual)
 
 on:
-  push:
-    branches:
-      - main
-      - claude/fix-gemini-null-check-01PUD1tFZT47LiFYTGMLJFSW
-      - claude/fix-image-generation-error-0144YKZKPEygCsRFuxPoqZWd
-    paths:
-      - 'supabase/functions/**'
   workflow_dispatch:
 
 jobs:
@@ -23,15 +16,10 @@ jobs:
           version: latest
 
       - name: Deploy functions to Supabase
-        run: |
-          echo "🔄 URGENT: Forcing complete redeployment (timestamp: 1763914367)"
-          echo "🚨 Critical fixes: Auth 401, undefined crash, negative weights"
-          supabase functions deploy --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --no-verify-jwt
-          echo "✅ All functions redeployed with critical fixes"
+        run: supabase functions deploy --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
       - name: Deploy complete
         run: |
-          echo "✅ Supabase functions deployed successfully!"
-          echo "📊 View logs: https://supabase.com/dashboard/project/${{ secrets.SUPABASE_PROJECT_REF }}/logs"
+          echo "Supabase functions deployed successfully!"

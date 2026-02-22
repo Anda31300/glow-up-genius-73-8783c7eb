@@ -1,7 +1,11 @@
 import { createRoot } from "react-dom/client";
 import { LanguageProvider } from "./contexts/LanguageContext";
+import { initSentry } from "./lib/sentry";
 import App from "./App.tsx";
 import "./index.css";
+
+// Initialize Sentry before rendering
+initSentry();
 
 // Build ID verification and auto-refresh mechanism
 declare global {

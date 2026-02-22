@@ -6,6 +6,8 @@ import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
+// 📊 MONITORING: Sentry error tracking
+import { initSentry, captureException, flush as sentryFlush } from "../_shared/sentryHelper.ts";
 
 // ========================================
 // CORS HEADERS (PRIORITY)
@@ -1168,6 +1170,9 @@ function applyComplianceGuards(
 // ========================================
 const FUNCTION_VERSION = 'v2.4.2-BIOMETRIC-UPPER-BODY'; // 🛡️ BIOMETRIC GUARD: Now handles both Full Body AND Upper Body targets in Faithful mode
 
+// Initialize Sentry once at module load
+await initSentry();
+
 serve(async (req) => {
   // PRIORITY: Handle CORS preflight immediately
   if (req.method === 'OPTIONS') {
@@ -1779,6 +1784,9 @@ serve(async (req) => {
 
     console.error('[Error] Request failed after', executionTime, 'ms:', errorMessage);
     console.error('[Error] Stack:', error instanceof Error ? error.stack : 'No stack trace');
+
+    captureException(error, { function: 'analyze-image', executionTime });
+    await sentryFlush();
 
     return new Response(
       JSON.stringify({

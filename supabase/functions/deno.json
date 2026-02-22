@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "strict": false,
+    "lib": ["deno.window"]
+  },
+  "test": {
+    "include": ["_shared/**/*_test.ts"]
+  }
+}

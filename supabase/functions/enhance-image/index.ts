@@ -4,6 +4,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+// 📊 MONITORING: Sentry error tracking
+import { initSentry, captureException, flush as sentryFlush } from "../_shared/sentryHelper.ts";
 import {
   callNanoBananaImageGeneration,
   callFlux2MaxGeneration,
@@ -122,6 +124,9 @@ async function applyLogoWatermark(base64Image: string): Promise<string> {
 // ========================================
 // 🚀 MAIN HANDLER - SSE STREAMING v8.0.6
 // ========================================
+// Initialize Sentry once at module load
+await initSentry();
+
 serve(async (req) => {
   console.log("[enhance-image] 🚀 v8.0.6 SSE FIX - Request received:", new Date().toISOString());
 
@@ -1553,6 +1558,10 @@ serve(async (req) => {
   } catch (error: unknown) {
     console.error("[enhance-image] ❌ FATAL ERROR:", error);
     const errMsg = error instanceof Error ? error.message : 'Unknown error';
+
+    captureException(error, { function: 'enhance-image' });
+    await sentryFlush();
+
     return new Response(
       JSON.stringify({ error: errMsg }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
