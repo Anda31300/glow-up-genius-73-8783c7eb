@@ -9,7 +9,7 @@
  * @version 1.0.0
  */
 
-import type { GeminiRecipe, GeminiAnalysisData } from './gemini.ts';
+import type { GeminiAnalysisData } from './gemini.ts';
 
 // ========================================
 // REQUEST TYPES
@@ -56,16 +56,17 @@ export interface EnhanceImageRequest {
 // ========================================
 
 /**
- * Strategy (mapped from GeminiRecipe in Frontend)
+ * Strategy — Unified format for enhancement strategies
  *
- * ⚠️ CRITICAL: Use `name` (not strategyName)
+ * Single source of truth for analyze-image output → enhance-image input.
+ * Field names match GeminiRecipe where possible.
  */
 export interface Strategy {
   strategyIndex: number;
-  name: string; // ✅ PRIMARY field
-  improvementApproach: string;
-  coherentPrompt: string; // From Gemini
-  combinedAspects?: string[];
+  name: string;
+  description: string;
+  coherentPrompt: string;
+  technical_focus: string[];
   parameters: {
     strength_multiplier: number;
     [key: string]: any;
@@ -105,10 +106,8 @@ export interface AnalyzeImageResponse {
   aesthetic_appeal: number;
   identity_preservation: number;
 
-  // Strategies (Gemini recipes)
-  recipes?: GeminiRecipe[];
-  advice_combinations?: any[]; // Legacy
-  strategies?: any[]; // Also for compatibility
+  // Strategies (normalized from GeminiRecipe)
+  strategies: Strategy[];
 
   // Analysis data
   analysisData: GeminiAnalysisData;

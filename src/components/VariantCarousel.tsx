@@ -300,9 +300,9 @@ export const VariantCarousel = ({
                   return (
                     <StrategyDetailView
                       strategy={{
-                        strategyName: variantStrategy?.name || fallbackStrategy?.name || `Combinaison ${idx + 1}`,
-                        improvementApproach: variantStrategy?.description || fallbackStrategy?.approach || '',
-                        combinedAspects: variantStrategy?.aspects || fallbackStrategy?.aspects || [],
+                        name: variantStrategy?.name || fallbackStrategy?.name || `Combinaison ${idx + 1}`,
+                        description: variantStrategy?.description || fallbackStrategy?.description || '',
+                        technical_focus: variantStrategy?.technical_focus || fallbackStrategy?.technical_focus || [],
                         weightDistribution: (variantStrategy as any)?.weightDistribution || (fallbackStrategy as any)?.weightDistribution
                       }}
                       variantIndex={idx}

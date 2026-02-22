@@ -593,19 +593,16 @@ function normalizeStrategies(
       console.log(`[normalizeStrategies] 🌐 UNIVERSAL MATRIX: Recipe ${index + 1}: ${renderMode.toUpperCase()} × ${intensityMode.toUpperCase()} → strength=${calculatedStrength.toFixed(2)}`);
       console.log(`[normalizeStrategies] 🎯 Permissions: geometry=${modeConfig.allowGeometryCorrection}, staging=${modeConfig.allowStaging}, bg=${modeConfig.allowBackgroundReplace}`);
 
-      // 🚨 CRITICAL FIX: Use spread operator to preserve ALL Gemini fields (including coherentPrompt!)
+      // Preserve ALL Gemini fields via spread, then normalize to Strategy contract
       const normalized = {
-        ...recipe, // ← Preserve ALL fields from Gemini (coherentPrompt, description, etc.)
+        ...recipe,
 
-        // Then normalize/override specific fields
+        // Strategy contract fields
+        strategyIndex: index,
         name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`,
-        label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`,
-        aspect: `recipe_${recipe.index !== undefined ? recipe.index : index}`,
         description: recipe.description || 'Recette personnalisée',
-        estimatedImpact: recipe.estimatedImpact || recipe.impact || 'medium',
-        priorityWeight: recipe.priorityWeight || recipe.priority || 0.5,
-        intensity: recipe.intensity || 'balanced',
-        intensityMode: intensityMode,
+        coherentPrompt: recipe.coherentPrompt || '',
+        technical_focus: recipe.technical_focus || [],
         parameters: {
           technical_focus: recipe.technical_focus || [],
           strength_multiplier: calculatedStrength,
@@ -655,19 +652,16 @@ function normalizeStrategies(
 
       console.log(`[normalizeStrategies] 🌐 UNIVERSAL MATRIX: Combo ${index + 1}: ${renderMode.toUpperCase()} × ${intensityMode.toUpperCase()} → strength=${calculatedStrength.toFixed(2)}`);
 
-      // 🚨 CRITICAL FIX: Spread operator to preserve ALL fields (coherentPrompt!)
+      // Preserve ALL Gemini fields, normalize to Strategy contract
       const normalized = {
-        ...combo, // ← Preserve ALL Gemini fields
+        ...combo,
 
-        // Then normalize specific fields
+        // Strategy contract fields
+        strategyIndex: index,
         name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`,
-        label: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`,
-        aspect: combo.aspect || combo.label || 'général',
         description: combo.description || 'Amélioration ciblée',
-        estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
-        priorityWeight: combo.priorityWeight || combo.priority || 0.5,
-        intensity: combo.intensity || 'balanced',
-        intensityMode: intensityMode,
+        coherentPrompt: combo.coherentPrompt || '',
+        technical_focus: combo.technical_focus || [combo.aspect || 'general'],
         parameters: {
           ...combo.parameters,
           strength_multiplier: calculatedStrength
@@ -702,15 +696,14 @@ function normalizeStrategies(
     const entries = Object.entries(dataSource);
     if (entries.length > 0) {
       return entries.map(([key, value]: [string, any], index: number) => ({
-        ...value, // 🚨 CRITICAL FIX: Preserve ALL fields
+        ...value,
 
+        // Strategy contract fields
+        strategyIndex: index,
         name: value.name || value.label || key || `Stratégie ${index + 1}`,
-        label: value.name || value.label || key || `Stratégie ${index + 1}`,
-        aspect: value.aspect || key || 'général',
         description: value.description || String(value),
-        estimatedImpact: value.estimatedImpact || 'medium',
-        priorityWeight: value.priorityWeight || 0.5,
-        intensity: value.intensity || 'balanced',
+        coherentPrompt: value.coherentPrompt || '',
+        technical_focus: value.technical_focus || [key || 'general'],
         parameters: value.parameters || {}
       }));
     }
@@ -1355,7 +1348,6 @@ serve(async (req) => {
         return new Response(
           JSON.stringify({
             ...normalized,
-            advice_combinations: cachedStrategies,
             strategies: cachedStrategies,
             contextualWeights: weights,
             cached: true
@@ -1654,7 +1646,7 @@ serve(async (req) => {
 
     console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, 'renderMode:', calculatedRenderMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
-    console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies labels:', finalStrategies.map(s => s.label).join(', '));
+    console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies names:', finalStrategies.map(s => s.name).join(', '));
 
     // Deduct credit (external, non-backfill only)
     if (!isInternal && !isBackfill && user && profile) {
@@ -1739,9 +1731,7 @@ serve(async (req) => {
     const shouldReturnDeterminedMode = enhancementMode === 'auto';
     const responsePayload = {
       ...result,
-      // Override advice_combinations with normalized strategies
-      advice_combinations: finalStrategies,
-      // Also provide as "strategies" for compatibility
+      // Single standardized strategies field (Phase 2)
       strategies: finalStrategies,
       // Other fields
       determined_mode: shouldReturnDeterminedMode ? result.suggestedMode : undefined, // ✅ Only suggest if user chose 'auto'
@@ -1770,7 +1760,7 @@ serve(async (req) => {
     // 🚨🚨🚨 CRITICAL DIAGNOSTIC: Show FINAL coherentPrompt values being sent to frontend
     console.log('[Response] 🚨🚨🚨 FINAL coherentPrompt DIAGNOSTIC (what frontend will receive):');
     finalStrategies.forEach((strategy: any, idx: number) => {
-      console.log(`[Response] Strategy ${idx + 1} "${strategy.name || strategy.label}":`, {
+      console.log(`[Response] Strategy ${idx + 1} "${strategy.name}":`, {
         hasCoherentPrompt: !!strategy.coherentPrompt,
         coherentPromptLength: strategy.coherentPrompt?.length || 0,
         coherentPromptPreview: strategy.coherentPrompt?.substring(0, 120) || '❌ MISSING',

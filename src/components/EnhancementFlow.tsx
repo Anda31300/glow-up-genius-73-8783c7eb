@@ -620,7 +620,7 @@ export const EnhancementFlow = ({
       if (enhancementMode) {
         console.log('[EnhancementFlow] 🚀 Auto-starting with pre-selected mode:', enhancementMode);
         console.log('[EnhancementFlow] 📦 Strategies ready:', currentStrategies.length, 'strategies loaded');
-        console.log('[EnhancementFlow] 🔍 Strategy names:', currentStrategies.map((s: any) => s.name || s.strategyName));
+        console.log('[EnhancementFlow] 🔍 Strategy names:', currentStrategies.map((s: any) => s.name));
         const timer = setTimeout(() => {
           generateEnhancements(enhancementMode);
         }, 100);
@@ -706,38 +706,18 @@ export const EnhancementFlow = ({
       if (rawStrategies.length > 0) {
         console.log('✅ [EnhancementFlow] Mapping strategies for display:', rawStrategies.length);
 
-        const mappedStrategies = rawStrategies.slice(0, 4).map((s: any, idx: number) => {
-          // 🎯 Mapping robuste: Backend → Frontend
-          const mapped = {
-            strategyIndex: idx + 1,
-            // Nom de la stratégie
-            name: s.name || s.label || s.title || `Option ${idx + 1}`,
-            strategyName: s.name || s.label || s.title || `Option ${idx + 1}`, // backward compat
-            // Description pour l'affichage
-            improvementApproach: s.description || s.improvementApproach || '',
-            // Aspects techniques
-            combinedAspects: s.technical_focus || s.combinedAspects || (s.parameters ? Object.keys(s.parameters) : ['général']),
-            // 🚨 CRITICAL: Le prompt intelligent de Gemini
-            coherentPrompt: s.coherentPrompt || s.description || '',
-            // Paramètres (inclut strength_multiplier)
-            parameters: {
-              ...(s.parameters || {}),
-              strength_multiplier: s.parameters?.strength_multiplier || s.strength_multiplier || 1.0,
-              technical_focus: s.technical_focus || s.parameters?.technical_focus || []
-            }
-          };
-
-          // 🔍 Log de diagnostic pour chaque stratégie
-          console.log(`📋 [EnhancementFlow] Strategy ${idx + 1} mapped:`, {
-            name: mapped.name,
-            hasCoherentPrompt: !!mapped.coherentPrompt,
-            coherentPromptLength: mapped.coherentPrompt?.length || 0,
-            coherentPromptPreview: mapped.coherentPrompt?.substring(0, 100) || 'NONE',
-            strengthMultiplier: mapped.parameters?.strength_multiplier
-          });
-
-          return mapped;
-        });
+        // Phase 2: Direct Strategy contract — no field remapping needed
+        const mappedStrategies = rawStrategies.slice(0, 4).map((s: any, idx: number) => ({
+          strategyIndex: s.strategyIndex ?? idx + 1,
+          name: s.name || `Option ${idx + 1}`,
+          description: s.description || '',
+          coherentPrompt: s.coherentPrompt || '',
+          technical_focus: s.technical_focus || [],
+          parameters: {
+            ...(s.parameters || {}),
+            strength_multiplier: s.parameters?.strength_multiplier || 1.0,
+          }
+        }));
 
         setCurrentStrategies(mappedStrategies);
         console.log('✅ [EnhancementFlow] Strategies loaded successfully:', mappedStrategies.length);
@@ -1189,7 +1169,7 @@ export const EnhancementFlow = ({
       // 🚨 CRITICAL DIAGNOSTIC: Log EXACTLY what we're sending to backend
       console.log('[EnhancementFlow] 🚨 CRITICAL - Sending strategies to backend:', {
         count: currentStrategies.length,
-        names: currentStrategies.map((s: any) => s.name || s.strategyName),
+        names: currentStrategies.map((s: any) => s.name),
         mode: activeMode,
         renderMode: renderMode === 'creative' ? 'creative' : 'faithful',
         bananaModel: bananaModel || 'banana'
@@ -1198,7 +1178,7 @@ export const EnhancementFlow = ({
       // 🔍 DETAILED DIAGNOSTIC: Log each strategy individually
       currentStrategies.forEach((s: any, idx: number) => {
         console.log(`[EnhancementFlow] 📋 Strategy ${idx + 1} details:`, {
-          name: s.name || s.strategyName,
+          name: s.name,
           hasCoherentPrompt: !!s.coherentPrompt,
           coherentPromptLength: s.coherentPrompt?.length || 0,
           coherentPromptPreview: s.coherentPrompt?.substring(0, 100) || 'NOT FOUND',
@@ -1611,21 +1591,20 @@ export const EnhancementFlow = ({
                 // 🎯 CRITICAL: Transform backend strategy format to frontend format
                 const mappedStrategies = data.strategies.map((s: any, idx: number) => {
                   const mapped = {
-                    strategyIndex: s.strategyIndex || idx,
-                    // Priority: label > name > strategyName
-                    name: s.label || s.name || s.strategyName || `Recette ${idx + 1}`,
-                    // Priority: description > improvementApproach > primaryFocus
-                    approach: s.description || s.improvementApproach || s.primaryFocus || s.focus || '⚠️ Stratégie en cours d\'analyse',
-                    // 🎯 CRITICAL FIX: Preserve original "description" field for enhance-image roundtrip
-                    description: s.description || s.improvementApproach || 'Amélioration personnalisée',
-                    aspects: s.primaryFocus ? [s.primaryFocus] : (s.focus ? [s.focus] : (s.aspect ? [s.aspect] : ['général'])),
-                    recipeId: s.recipeId,
-                    parameters: s.parameters || null
+                    strategyIndex: s.strategyIndex ?? idx,
+                    name: s.name || `Strategy ${idx + 1}`,
+                    description: s.description || '',
+                    coherentPrompt: s.coherentPrompt || '',
+                    technical_focus: s.technical_focus || [],
+                    parameters: {
+                      ...(s.parameters || {}),
+                      strength_multiplier: s.parameters?.strength_multiplier || 1.0,
+                    }
                   };
 
-                  console.log(`[EnhancementFlow] 🎨 Mapped recipe ${idx + 1}:`, {
+                  console.log(`[EnhancementFlow] 🎨 Mapped strategy ${idx + 1}:`, {
                     name: mapped.name,
-                    approachPreview: mapped.approach.substring(0, 50) + '...'
+                    descriptionPreview: mapped.description.substring(0, 50) + '...'
                   });
 
                   return mapped;
@@ -2347,8 +2326,8 @@ export const EnhancementFlow = ({
       const strategy = currentStrategies?.[variantIndex];
       if (strategy) {
         const selectedRecipe = {
-          primaryAxis: strategy.primaryAxis || strategy.strategyName || 'unknown',
-          selectedAspects: strategy.combinedAspects || strategy.aspects || [],
+          primaryAxis: strategy.name || 'unknown',
+          selectedAspects: strategy.technical_focus || [],
           mode: enhancementMode || 'balanced',
           intensityRange: enhancementMode === 'subtle' ? '15-30%' : enhancementMode === 'intense' ? '60-85%' : '35-60%',
           preservationLevel: variantIndex === 0 ? 60 : 42
@@ -3120,7 +3099,7 @@ export const EnhancementFlow = ({
               iterationCount={iterationCount}
               selectedRecipe={currentStrategies[0]}
               reinforcementInfo={{
-                primaryAxis: currentStrategies[0]?.primaryAxis || 'improvements',
+                primaryAxis: currentStrategies[0]?.name || 'improvements',
                 priorityGoals: currentIterationFocus.filter(g => g.priority === 'critical' || g.priority === 'high')
               }}
               currentScore={currentScore}

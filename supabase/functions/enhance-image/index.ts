@@ -999,7 +999,7 @@ serve(async (req) => {
                 }
               : {
                   // Use Gemini strategy name, fallback to motor name if missing
-                  name: currentRecipe.name || currentRecipe.label || `Creative ${intensityMode.charAt(0).toUpperCase() + intensityMode.slice(1)}`,
+                  name: currentRecipe.name || `Creative ${intensityMode.charAt(0).toUpperCase() + intensityMode.slice(1)}`,
                   description: recipeDescription || (intensityMode === 'intense' ? 'Maximum Transformation'
                              : intensityMode === 'balanced' ? 'Professional Enhancement'
                              : 'Minimal Enhancement'),
@@ -1496,10 +1496,10 @@ serve(async (req) => {
               },
               // 🎯 GEMINI STRATEGY DATA - For VariantCarousel/StrategyDetailView display
               strategy: {
-                name: currentRecipe.name || currentRecipe.label || `Variante ${i + 1}`,
+                name: currentRecipe.name || `Variante ${i + 1}`,
                 description: recipeDescription,
                 coherentPrompt: recipeCoherentPrompt.substring(0, 300), // Limit for SSE
-                aspects: currentRecipe.technical_focus || currentRecipe.parameters?.technical_focus || []
+                technical_focus: currentRecipe.technical_focus || []
               }
             });
 

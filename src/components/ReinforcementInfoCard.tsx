@@ -7,7 +7,8 @@ interface ReinforcementInfoCardProps {
     selectedRecipe: {
       primaryAxis: string;
       label: string;
-      combinedAspects: string[];
+      combinedAspects?: string[];
+      technical_focus?: string[];
     };
     priorityGoals: Array<{
       factor: string;
@@ -37,8 +38,8 @@ export const ReinforcementInfoCard = ({ reinforcementInfo, selectedStrategy }: R
                 <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
                 <span className="text-sm font-medium text-blue-900 dark:text-blue-100">Stratégie Sélectionnée</span>
               </div>
-              <p className="text-sm text-blue-800 dark:text-blue-200 font-semibold">{selectedStrategy.strategyName}</p>
-              <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">{selectedStrategy.improvementApproach}</p>
+              <p className="text-sm text-blue-800 dark:text-blue-200 font-semibold">{selectedStrategy.name}</p>
+              <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">{selectedStrategy.description}</p>
             </div>
           )}
 
@@ -51,7 +52,7 @@ export const ReinforcementInfoCard = ({ reinforcementInfo, selectedStrategy }: R
             <div>
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Aspects Combinés :</span>
               <div className="flex flex-wrap gap-2 mt-1">
-                {reinforcementInfo.selectedRecipe.combinedAspects.map((aspect, i) => (
+                {(reinforcementInfo.selectedRecipe.technical_focus || reinforcementInfo.selectedRecipe.combinedAspects || []).map((aspect, i) => (
                   <Badge key={i} variant="outline" className="text-xs">{aspect}</Badge>
                 ))}
               </div>

@@ -341,69 +341,39 @@ const Upload = () => {
         throw new Error('Invalid response from analysis service');
       }
 
-      // 🎯 CRITICAL FIX: Handle advice_combinations from different backend formats
-      // Llama 3.2 via Replicate may return different structure than previous backend
-      // ✅ extractedCombinations now declared at function scope (line 116)
+      // Phase 2: Single "strategies" format from backend
       let isGenericFallback = false;
 
-      // PRIORITY 1: Use "strategies" key (backend now sends normalized strategies here)
-      if (data.strategies && Array.isArray(data.strategies) && data.strategies.length > 0) {
+      if (Array.isArray(data.strategies) && data.strategies.length > 0) {
         extractedCombinations = data.strategies;
-        console.log('[Upload] ✅ Using STRATEGIES from backend (priority 1):', extractedCombinations.length, 'strategies');
-        console.log('[Upload] 🔍 Strategy labels:', extractedCombinations.map((s: any) => s.label));
-        console.log('[Upload] 🎨 With parameters:', extractedCombinations.filter((s: any) => s.parameters && Object.keys(s.parameters).length > 0).length, 'have structured params');
-      }
-      // PRIORITY 2: Use "advice_combinations" key (legacy format)
-      else if (data.advice_combinations && Array.isArray(data.advice_combinations) && data.advice_combinations.length > 0) {
-        extractedCombinations = data.advice_combinations;
-        console.log('[Upload] ✅ Using ADVICE_COMBINATIONS from backend (priority 2):', extractedCombinations.length, 'combinations');
-        console.log('[Upload] 🔍 Combination labels:', extractedCombinations.map((s: any) => s.label));
-        console.log('[Upload] 🎨 With parameters:', extractedCombinations.filter((s: any) => s.parameters && Object.keys(s.parameters).length > 0).length, 'have structured params');
-      }
-      // PRIORITY 3: Check alternative keys
-      else if (data.recommendations && Array.isArray(data.recommendations) && data.recommendations.length > 0) {
-        extractedCombinations = data.recommendations;
-        console.log('[Upload] ✅ Using RECOMMENDATIONS from backend (priority 3):', extractedCombinations.length, 'recommendations');
-      } else if (data.analysis?.strategies && Array.isArray(data.analysis.strategies) && data.analysis.strategies.length > 0) {
-        extractedCombinations = data.analysis.strategies;
-        console.log('[Upload] ✅ Using NESTED analysis.strategies (priority 4):', extractedCombinations.length, 'strategies');
-      }
-      // FALLBACK: Generate basic combinations from advice text (LAST RESORT)
-      else {
-        console.warn('[Upload] ⚠️ NO DYNAMIC STRATEGIES FROM BACKEND - Using generic fallback!');
+        console.log('[Upload] ✅ Using strategies from backend:', extractedCombinations.length);
+      } else {
+        // Fallback: generate from advice text (should rarely happen)
+        console.warn('[Upload] ⚠️ No strategies from backend — using fallback');
         isGenericFallback = true;
         if (data.advice) {
           const adviceLines = data.advice.split('\n').filter((line: string) => line.trim());
           extractedCombinations = adviceLines.slice(0, 4).map((line: string, idx: number) => ({
-            label: `Stratégie ${idx + 1}`,
-            aspect: 'général',
+            strategyIndex: idx,
+            name: `Stratégie ${idx + 1}`,
             description: line.trim().replace(/^[-•]\s*/, ''),
-            estimatedImpact: '+0.5 global',
+            coherentPrompt: '',
+            technical_focus: ['general'],
             parameters: {}
           }));
-          console.log('[Upload] 🔧 Generated LOCAL fallback combinations:', extractedCombinations.length);
         }
       }
 
-      // 🎯 NORMALISATION: Map backend properties to frontend expected format
-      // Backend sends: name, title, strategyName → Frontend expects: label
-      // Backend sends: description, improvementApproach → Frontend expects: description
+      // Light normalization — backend already sends Strategy contract
       const normalizedCombinations = extractedCombinations.map((s: any, idx: number) => ({
         ...s,
-        // TITRE: Chercher partout (name > title > strategyName > label > fallback)
-        label: s.name || s.title || s.strategyName || s.label || `Stratégie ${idx + 1}`,
-        // DESCRIPTION: Chercher partout
-        description: s.description || s.improvementApproach || s.approach || '',
-        // ASPECT: Normaliser
-        aspect: s.aspect || s.technical_focus || s.focus || 'général',
-        // IMPACT: Normaliser
-        estimatedImpact: s.estimatedImpact || s.estimated_impact || s.impact || '+0.5',
-        // Préserver les données originales
+        label: s.name || `Stratégie ${idx + 1}`,
+        description: s.description || '',
         parameters: s.parameters || {},
-        coherentPrompt: s.coherentPrompt || s.coherent_prompt || ''
+        coherentPrompt: s.coherentPrompt || ''
       }));
 
-      console.log('[Upload] ✅ NORMALIZED STRATEGIES:', normalizedCombinations.map((s: any) => s.label));
+      console.log('[Upload] ✅ Strategies:', normalizedCombinations.map((s: any) => s.name));
 
       // 🎯 Detect if backend sent generic fallback strategies
       if (normalizedCombinations.length > 0 && !isGenericFallback) {

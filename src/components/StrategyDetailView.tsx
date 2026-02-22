@@ -2,13 +2,13 @@ import { Badge } from "@/components/ui/badge";
 
 interface StrategyDetailViewProps {
   strategy: {
-    strategyName: string;
-    improvementApproach: string;
-    combinedAspects: string[];
-    weightDistribution?: { 
-      preservation: number; 
-      aesthetic: number; 
-      technical: number; 
+    name: string;
+    description: string;
+    technical_focus: string[];
+    weightDistribution?: {
+      preservation: number;
+      aesthetic: number;
+      technical: number;
       theme: number;
     };
   };
@@ -36,13 +36,13 @@ export const StrategyDetailView = ({
       {/* Strategy Name */}
       <div className="font-semibold text-primary flex items-center gap-1">
         <span>🧪</span>
-        <span>{strategy.name || strategy.strategyName}</span>
+        <span>{strategy.name}</span>
       </div>
       
       {/* Approach - Display ONLY if provided by AI */}
-      {strategy.improvementApproach && strategy.improvementApproach.trim() !== '' && (
+      {strategy.description && strategy.description.trim() !== '' && (
         <div className="text-muted-foreground text-[11px] leading-relaxed italic">
-          "{strategy.improvementApproach}"
+          "{strategy.description}"
         </div>
       )}
       
@@ -57,7 +57,7 @@ export const StrategyDetailView = ({
       <div className="space-y-1">
         <h5 className="font-medium text-foreground">Aspects ciblés:</h5>
         <div className="flex flex-wrap gap-1">
-          {strategy.combinedAspects.slice(0, 3).map((aspect, i) => (
+          {strategy.technical_focus.slice(0, 3).map((aspect, i) => (
             <span 
               key={i} 
               className="inline-flex items-center gap-1 px-2 py-0.5 bg-white/50 rounded-full text-[10px]"

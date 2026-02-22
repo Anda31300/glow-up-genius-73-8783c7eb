@@ -12,9 +12,9 @@
 export interface Strategy {
   strategyIndex: number;
   name: string;
-  improvementApproach: string;
+  description: string;
   coherentPrompt: string;
-  combinedAspects?: string[];
+  technical_focus: string[];
   parameters: {
     strength_multiplier: number;
     [key: string]: any;
@@ -43,9 +43,7 @@ export interface AnalysisResponse {
   aesthetic_appeal: number;
   identity_preservation: number;
 
-  recipes?: any[];
-  advice_combinations?: any[];
-  strategies?: any[];
+  strategies: Strategy[];
 
   analysisData: AnalysisData;
   contextualWeights: ContextWeights;
