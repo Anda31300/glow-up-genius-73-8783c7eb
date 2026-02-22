@@ -31,4 +31,10 @@ dist-ssr
 # Build artifacts
 public/__build.json
 
+# Temp directories
+tmpclaude-*/
+
+# Raw logs
+supabase-logs-*.csv
+
 nul
