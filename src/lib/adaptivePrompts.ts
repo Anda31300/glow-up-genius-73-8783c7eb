@@ -25,7 +25,7 @@ export interface AdaptiveGoal {
   current: number;
   goal: number;
   priority: 'critical' | 'high' | 'medium' | 'low';
-  rationale: string;
+  description: string;
   color: string; // Pour l'affichage UI
   zone: string; // Rouge/Orange/Jaune/Vert/Bleu
   confidence: number; // 0-1
@@ -51,7 +51,7 @@ export interface WeakestScoreTarget {
   score: number;
   weight: number;
   priority: number; // Composite priority = (10 - score) * weight * basePriority
-  rationale: string;
+  description: string;
   shouldReinforceIdentity: boolean; // Trigger Identity Pass if true
 }
 
@@ -145,7 +145,7 @@ export function identifyWeakestScore(
     sortedFactors: factors.map(f => `${f.factor}: ${f.score.toFixed(1)} × ${f.weight} = priority ${f.priority.toFixed(2)}`),
     selectedTarget: target.factor,
     shouldReinforceIdentity,
-    rationale: rationales[target.factor]
+    description: rationales[target.factor]
   });
 
   return {
@@ -153,7 +153,7 @@ export function identifyWeakestScore(
     score: target.score,
     weight: target.weight,
     priority: target.priority,
-    rationale: rationales[target.factor],
+    description: rationales[target.factor],
     shouldReinforceIdentity
   };
 }
@@ -339,7 +339,7 @@ export function calculateAdaptiveGoal(
         current,
         goal: Math.min(current + 1.5, ABSOLUTE_CEILING),
         priority: 'critical',
-        rationale: `🔥 FACTEUR CRITIQUE pour ${context.category}/${context.subCategory} (poids: ${(factorWeight * 100).toFixed(0)}%)`,
+        description: `🔥 FACTEUR CRITIQUE pour ${context.category}/${context.subCategory} (poids: ${(factorWeight * 100).toFixed(0)}%)`,
         color,
         zone: zoneInfo.name,
         confidence: 0.95,
@@ -355,7 +355,7 @@ export function calculateAdaptiveGoal(
         current,
         goal: Math.min(current + 1.2, ABSOLUTE_CEILING),
         priority: 'critical',
-        rationale: `⚡ FACTEUR PRIORITAIRE pour ce contexte (poids: ${(factorWeight * 100).toFixed(0)}%)`,
+        description: `⚡ FACTEUR PRIORITAIRE pour ce contexte (poids: ${(factorWeight * 100).toFixed(0)}%)`,
         color,
         zone: zoneInfo.name,
         confidence: 0.90,
@@ -372,7 +372,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: ABSOLUTE_CEILING,
       priority: 'low',
-      rationale: 'Perfection absolue atteinte',
+      description: 'Perfection absolue atteinte',
       color,
       zone: zoneInfo.name,
       confidence: 1.0,
@@ -389,7 +389,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: Math.min(explorationGoal, ABSOLUTE_CEILING),
       priority: 'medium',
-      rationale: '🔬 Exploration (test de nouvelles stratégies)',
+      description: '🔬 Exploration (test de nouvelles stratégies)',
       color,
       zone: zoneInfo.name,
       confidence: 0.6, // Confidence réduite en exploration
@@ -406,7 +406,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: Math.min(baselineGoal, ABSOLUTE_CEILING),
       priority: zone === 'red' ? 'critical' : 'medium',
-      rationale: 'Première itération (baseline)',
+      description: 'Première itération (baseline)',
       color,
       zone: zoneInfo.name,
       confidence: 0.7,
@@ -432,7 +432,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: Math.min(fallbackGoal, ABSOLUTE_CEILING),
       priority: 'medium',
-      rationale: 'Calcul adaptatif (données limitées)',
+      description: 'Calcul adaptatif (données limitées)',
       color,
       zone: zoneInfo.name,
       confidence: 0.6,
@@ -482,7 +482,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: finalGoal, // ✅ Utiliser le goal ajusté
       priority: 'critical',
-      rationale: `${emojiMap[breakthroughLevel]} PERCÉE ${breakthroughLevel.toUpperCase()} : Stagnation détectée (+${totalRecentGain.toFixed(2)} sur 3 iter)`,
+      description: `${emojiMap[breakthroughLevel]} PERCÉE ${breakthroughLevel.toUpperCase()} : Stagnation détectée (+${totalRecentGain.toFixed(2)} sur 3 iter)`,
       color,
       zone: zoneInfo.name,
       confidence: 0.9,
@@ -504,7 +504,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: Math.min(ambitiousGoal, ABSOLUTE_CEILING),
       priority: zone === 'red' || zone === 'orange' ? 'critical' : 'high',
-      rationale: `🚀 Accélération (+${lastDelta.toFixed(2)} → ×${boostMultiplier})`,
+      description: `🚀 Accélération (+${lastDelta.toFixed(2)} → ×${boostMultiplier})`,
       color,
       zone: zoneInfo.name,
       confidence: 0.85,
@@ -524,7 +524,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: Math.min(steadyGoal, ABSOLUTE_CEILING),
       priority: zone === 'red' ? 'critical' : zone === 'orange' ? 'high' : 'medium',
-      rationale: `📈 Progression stable (moy: +${avgDelta.toFixed(2)})`,
+      description: `📈 Progression stable (moy: +${avgDelta.toFixed(2)})`,
       color,
       zone: zoneInfo.name,
       confidence: 0.8,
@@ -544,7 +544,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: Math.min(relaunchGoal, ABSOLUTE_CEILING),
       priority: zone === 'red' || zone === 'orange' ? 'high' : 'medium',
-      rationale: `⚠️ Relance (stagnation: ${lastDelta.toFixed(2)})`,
+      description: `⚠️ Relance (stagnation: ${lastDelta.toFixed(2)})`,
       color,
       zone: zoneInfo.name,
       confidence: 0.7,
@@ -561,7 +561,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: Math.min(recoveryTarget, ABSOLUTE_CEILING),
       priority: 'critical',
-      rationale: `🚨 Récupération après ${lastDelta.toFixed(2)}`,
+      description: `🚨 Récupération après ${lastDelta.toFixed(2)}`,
       color,
       zone: zoneInfo.name,
       confidence: 0.6, // Confidence réduite après régression
@@ -584,7 +584,7 @@ export function calculateAdaptiveGoal(
       current,
       goal: Math.min(strongRecoveryTarget, ABSOLUTE_CEILING),
       priority: 'critical',
-      rationale: `🔥 URGENCE : régression forte (${lastDelta.toFixed(2)}) - MODE RECOVERY ACTIVÉ`,
+      description: `🔥 URGENCE : régression forte (${lastDelta.toFixed(2)}) - MODE RECOVERY ACTIVÉ`,
       color,
       zone: zoneInfo.name,
       confidence: 0.85, // Confiance élevée pour forcer breakthrough
@@ -601,7 +601,7 @@ export function calculateAdaptiveGoal(
     current,
     goal: Math.min(fallbackGoal, ABSOLUTE_CEILING),
     priority: 'medium',
-    rationale: 'Objectif adaptatif standard',
+    description: 'Objectif adaptatif standard',
     color,
     zone: zoneInfo.name,
     confidence: 0.75,

@@ -420,7 +420,7 @@ export const translations = {
       blocks: {
         title: '4 Analytical Combinations',
         description: 'Each combination targets specific improvements',
-        rationale: 'Why this combination?',
+        overallDescription: 'Why this combination?',
         decisionLogic: 'Decision Logic',
         currentScores: 'Current Scores',
         improvements: 'Targeted Improvements',
@@ -841,7 +841,7 @@ export const translations = {
       blocks: {
         title: '4 Combinaisons Analytiques',
         description: 'Chaque combinaison cible des améliorations spécifiques',
-        rationale: 'Pourquoi cette combinaison ?',
+        overallDescription: 'Pourquoi cette combinaison ?',
         decisionLogic: 'Logique de Décision',
         currentScores: 'Scores Actuels',
         improvements: 'Améliorations Ciblées',

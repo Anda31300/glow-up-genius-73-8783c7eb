@@ -243,7 +243,7 @@ export const ZoneVisualization = ({
                         </span>
                         <p className="text-xs font-bold text-foreground">{goal.label}</p>
                       </div>
-                      <p className="text-xs text-muted-foreground leading-relaxed">{goal.rationale}</p>
+                      <p className="text-xs text-muted-foreground leading-relaxed">{goal.description}</p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-sm font-bold text-foreground whitespace-nowrap">

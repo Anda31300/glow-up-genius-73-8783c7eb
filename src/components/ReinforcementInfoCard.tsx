@@ -13,7 +13,7 @@ interface ReinforcementInfoCardProps {
       factor: string;
       current: number;
       goal: number;
-      rationale: string;
+      description: string;
     }>;
     mode: string;
     breakthroughLevel: string;

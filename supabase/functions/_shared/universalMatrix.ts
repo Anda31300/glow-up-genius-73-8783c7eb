@@ -158,8 +158,8 @@ export function getModeIntensityConfig(
     };
 
     // Exception: If Focus == 'Background', allow replacement
-    const isBackgroundFocus = focus?.toLowerCase().includes('arrière') ||
-                               focus?.toLowerCase().includes('background');
+    const isBackgroundFocus = (focus || '').toLowerCase().includes('arrière') ||
+                               (focus || '').toLowerCase().includes('background');
 
     if (isBackgroundFocus) {
       baseConfig.allowBackgroundReplace = true;
@@ -420,111 +420,6 @@ INTENSE CREATIVE ("Metamorphosis" - The Transformation) - v9.7 FLUX-SAFE:
 }
 
 // ========================================
-// 📊 DYNAMIC STRENGTH MODULATOR - v6.8.0
-// ========================================
-// Philosophy: Strength should be modulated by Initial Quality.
-// - Low quality (blurry, noisy) → HIGHER strength + strict LOCKS
-// - Standard quality → Current values
-// - High quality (HD, clean) → LOWER strength (don't destroy pro grain)
-
-export interface DynamicStrengthResult {
-  adjustedStrength: number;
-  qualityTier: 'low' | 'standard' | 'high';
-  forceLocks: boolean;
-  explanation: string;
-}
-
-/**
- * 🎚️ DYNAMIC STRENGTH MODULATOR
- * Adjusts img2img strength based on source image quality.
- *
- * LOGIC:
- * - technical_quality < 40: LOW quality → Increase strength to 0.60-0.65
- *   → We need to reconstruct more pixels to "save" the image
- *   → LOCKS are FORCED to prevent hallucinations on blurry source
- *
- * - technical_quality 40-75: STANDARD quality → Use base strength
- *   → Default behavior, balanced reconstruction
- *
- * - technical_quality > 75: HIGH quality (HD) → Reduce strength to 0.30-0.40
- *   → Source is already excellent, only micro-adjustments needed
- *   → Don't destroy professional grain/texture
- *
- * @param baseStrength - The strength from getModeIntensityConfig
- * @param technicalQuality - Score from Gemini (0-100)
- * @param renderMode - 'faithful' or 'creative'
- * @returns DynamicStrengthResult with adjusted strength and metadata
- */
-export function modulateStrengthByQuality(
-  baseStrength: number,
-  technicalQuality: number | undefined,
-  renderMode: 'faithful' | 'creative'
-): DynamicStrengthResult {
-  // Default if no quality score available
-  if (technicalQuality === undefined || technicalQuality === null) {
-    console.log(`[DynamicStrength] ⚠️ No technical_quality score, using base strength: ${baseStrength}`);
-    return {
-      adjustedStrength: baseStrength,
-      qualityTier: 'standard',
-      forceLocks: false,
-      explanation: 'No quality data - using default strength'
-    };
-  }
-
-  const quality = Math.max(0, Math.min(100, technicalQuality));
-
-  // ========================================
-  // LOW QUALITY (<40) - Reconstruction Mode
-  // ========================================
-  if (quality < 40) {
-    // For Faithful: increase to 0.60-0.65 range
-    // For Creative: increase proportionally
-    const lowQualityBoost = renderMode === 'faithful' ? 0.62 : Math.min(baseStrength + 0.10, 0.90);
-
-    console.log(`[DynamicStrength] 🔴 LOW QUALITY (${quality}/100) → Strength boosted: ${baseStrength} → ${lowQualityBoost}`);
-
-    return {
-      adjustedStrength: lowQualityBoost,
-      qualityTier: 'low',
-      forceLocks: true, // CRITICAL: Force LOCKS to prevent hallucinations on blurry source
-      explanation: `Low quality source (${quality}/100) - Reconstruction mode active. LOCKS FORCED to prevent hallucinations.`
-    };
-  }
-
-  // ========================================
-  // HIGH QUALITY (>75) - Preservation Mode
-  // ========================================
-  if (quality > 75) {
-    // For Faithful: reduce to 0.30-0.40 range
-    // For Creative: reduce by 15-20%
-    const highQualityReduction = renderMode === 'faithful'
-      ? Math.max(0.30, baseStrength - 0.15)
-      : Math.max(0.45, baseStrength - 0.12);
-
-    console.log(`[DynamicStrength] 🟢 HIGH QUALITY (${quality}/100) → Strength reduced: ${baseStrength} → ${highQualityReduction}`);
-
-    return {
-      adjustedStrength: highQualityReduction,
-      qualityTier: 'high',
-      forceLocks: false,
-      explanation: `High quality source (${quality}/100) - Micro-contrast mode. Preserving pro grain.`
-    };
-  }
-
-  // ========================================
-  // STANDARD QUALITY (40-75) - Default Mode
-  // ========================================
-  console.log(`[DynamicStrength] 🟡 STANDARD QUALITY (${quality}/100) → Using base strength: ${baseStrength}`);
-
-  return {
-    adjustedStrength: baseStrength,
-    qualityTier: 'standard',
-    forceLocks: false,
-    explanation: `Standard quality source (${quality}/100) - Default processing.`
-  };
-}
-
-// ========================================
 // PHYSICS BOOSTERS - DISTANCE-BASED
 // ========================================
 
@@ -717,64 +612,3 @@ export function getModelStrength(
   return strength;
 }
 
-/**
- * ABSTRACT SEMANTIC CONTEXT
- *
- * Helper to detect semantic context of a category abstractly
- * (used for suggested_additions in analyze-image)
- */
-export function getSemanticContextPrompt(category: string, derivative?: string): string {
-  // 🎯 FIX AUDIT Phase 4: Clarification - These are FEW-SHOT EXAMPLES (to teach Gemini the logic)
-  // NOT hardcoded if/else rules. Gemini uses these examples to understand the pattern,
-  // then applies abstract reasoning to ANY category, even ones not listed.
-
-  const contextLabel = derivative || category;
-
-  return `
-🧠 SEMANTIC CONTEXT ANALYSIS (Abstract & Universal):
-
-Analyze what elements are TYPICALLY PRESENT in "${contextLabel}" context but MISSING in this specific image.
-
-INSTRUCTIONS:
-- Think abstractly about the semantic category, not hardcoded rules
-- Consider the derivative context: "${derivative || 'general'}"
-- List missing elements that would enhance authenticity/professionalism
-- Be category-agnostic (works for any subject: food, portraits, products, etc.)
-
-CATEGORY-SPECIFIC STAGING MATRICES:
-
-🍽️ **Food/Beverage** (Appetizing Enhancement):
-- Hot dishes: "rising steam, fresh herb garnish, sauce drizzle, condensation on glass"
-- Plating: "complementary garnish, sauce dots, microgreens"
-- Drinks: "ice cubes, lemon slice, mint sprig, condensation droplets"
-- Remove: "fingerprints, crumbs, spills, unflattering shadows"
-
-📦 **Products** (Commercial Appeal):
-- Packaging: "brand-consistent backdrop, reflective surface, subtle shadows"
-- Lifestyle: "hands holding product, usage context, complementary props"
-- Close-up: "highlight reflections, texture enhancement, brand materials"
-- Remove: "dust, scratches, distracting backgrounds, competing elements"
-
-🐾 **Pets/Animals** (Playful & Natural):
-- Portrait: "favorite toy, treat, natural light setting"
-- Action: "grass, park environment, nature elements"
-- Studio: "neutral backdrop, soft lighting, breed-appropriate props"
-- Remove: "leash clutter, distracting backgrounds, harsh shadows"
-
-👗 **Fashion/Outfit** (Editorial & Commercial):
-- Lookbook: "complementary accessories, lifestyle setting"
-- E-commerce: "clean backdrop, consistent lighting, size reference"
-- Editorial: "artistic props, dramatic setting, story elements"
-- Remove: "wrinkles, lint, distracting backgrounds"
-
-👤 **Portrait** (Context-Appropriate):
-- LinkedIn: "laptop, pen, professional backdrop, desk plant"
-- Dating Apps: "café setting, natural outdoor, casual lifestyle props"
-- Events: "decorative elements, celebration context"
-- Remove: "photobombers, clutter, unflattering elements"
-
-Return as: "staging_suggestions": { "add": ["element1", "element2"], "remove": ["distracting_element"] }
-
-⚠️ CRITICAL: Only suggest if genuinely missing AND contextually appropriate. Empty lists are valid.
-⚠️ RESPECT INTENSITY LIMITS: Intense=4 items max, Balanced=2 items, Subtle=1 item`;
-}

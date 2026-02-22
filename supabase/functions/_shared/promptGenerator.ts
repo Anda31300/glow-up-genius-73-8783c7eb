@@ -3871,7 +3871,7 @@ ${eyePhysics}
   // - 0.80 otherwise (strict - prevents incorrect physiology rules)
   const MAKEUP_RELATED_FOCUS = ['makeup', 'beauty', 'cosmetics', 'maquillage', 'beauté'];
   const isMakeupFocus = MAKEUP_RELATED_FOCUS.some(focus =>
-    subCategory?.toLowerCase().includes(focus)
+    (subCategory || '').toLowerCase().includes(focus)
   );
   const GENDER_CONFIDENCE_THRESHOLD = isMakeupFocus ? 0.60 : 0.80;
 

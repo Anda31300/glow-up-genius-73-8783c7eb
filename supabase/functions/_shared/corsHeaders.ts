@@ -29,12 +29,15 @@ const getAllowedOrigins = (): string[] => {
 export const getCorsHeaders = (request?: Request): Record<string, string> => {
   const isDevelopment = Deno.env.get('ENVIRONMENT') !== 'production';
 
+  const CSP_HEADER = "default-src 'self'; img-src 'self' data: blob: https:; script-src 'self'; style-src 'self' 'unsafe-inline'";
+
   // In development, allow all origins for easier testing
   if (isDevelopment) {
     return {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
       'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
+      'Content-Security-Policy': CSP_HEADER,
     };
   }
 
@@ -52,6 +55,7 @@ export const getCorsHeaders = (request?: Request): Record<string, string> => {
       'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
       'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
       'Access-Control-Allow-Credentials': 'true',
+      'Content-Security-Policy': CSP_HEADER,
     };
   }
 
@@ -60,6 +64,7 @@ export const getCorsHeaders = (request?: Request): Record<string, string> => {
     'Access-Control-Allow-Origin': allowedOrigins[0] || 'null',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'Content-Security-Policy': CSP_HEADER,
   };
 };
 

@@ -387,13 +387,13 @@ const Upload = () => {
 
       // 🎯 NORMALISATION: Map backend properties to frontend expected format
       // Backend sends: name, title, strategyName → Frontend expects: label
-      // Backend sends: rationale, improvementApproach → Frontend expects: description
+      // Backend sends: description, improvementApproach → Frontend expects: description
       const normalizedCombinations = extractedCombinations.map((s: any, idx: number) => ({
         ...s,
         // TITRE: Chercher partout (name > title > strategyName > label > fallback)
         label: s.name || s.title || s.strategyName || s.label || `Stratégie ${idx + 1}`,
         // DESCRIPTION: Chercher partout
-        description: s.description || s.rationale || s.improvementApproach || s.approach || '',
+        description: s.description || s.improvementApproach || s.approach || '',
         // ASPECT: Normaliser
         aspect: s.aspect || s.technical_focus || s.focus || 'général',
         // IMPACT: Normaliser

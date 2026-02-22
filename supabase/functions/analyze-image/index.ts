@@ -595,13 +595,13 @@ function normalizeStrategies(
 
       // 🚨 CRITICAL FIX: Use spread operator to preserve ALL Gemini fields (including coherentPrompt!)
       const normalized = {
-        ...recipe, // ← Preserve ALL fields from Gemini (coherentPrompt, rationale, etc.)
+        ...recipe, // ← Preserve ALL fields from Gemini (coherentPrompt, description, etc.)
 
         // Then normalize/override specific fields
         name: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`,
         label: recipe.name || recipe.label || recipe.title || `Recette ${index + 1}`,
         aspect: `recipe_${recipe.index !== undefined ? recipe.index : index}`,
-        description: recipe.description || recipe.rationale || 'Recette personnalisée',
+        description: recipe.description || 'Recette personnalisée',
         estimatedImpact: recipe.estimatedImpact || recipe.impact || 'medium',
         priorityWeight: recipe.priorityWeight || recipe.priority || 0.5,
         intensity: recipe.intensity || 'balanced',
@@ -663,7 +663,7 @@ function normalizeStrategies(
         name: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`,
         label: combo.name || combo.label || combo.aspect || `Stratégie ${index + 1}`,
         aspect: combo.aspect || combo.label || 'général',
-        description: combo.description || combo.rationale || 'Amélioration ciblée',
+        description: combo.description || 'Amélioration ciblée',
         estimatedImpact: combo.estimatedImpact || combo.impact || 'medium',
         priorityWeight: combo.priorityWeight || combo.priority || 0.5,
         intensity: combo.intensity || 'balanced',
@@ -707,7 +707,7 @@ function normalizeStrategies(
         name: value.name || value.label || key || `Stratégie ${index + 1}`,
         label: value.name || value.label || key || `Stratégie ${index + 1}`,
         aspect: value.aspect || key || 'général',
-        description: value.description || value.rationale || String(value),
+        description: value.description || String(value),
         estimatedImpact: value.estimatedImpact || 'medium',
         priorityWeight: value.priorityWeight || 0.5,
         intensity: value.intensity || 'balanced',
@@ -1211,6 +1211,16 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ error: 'Missing required fields: imageBase64, category, subCategory' }),
         { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Validate image size (max 10MB)
+    const imageSizeBytes = Math.ceil((imageBase64?.length || 0) * 3 / 4);
+    if (imageSizeBytes > 10 * 1024 * 1024) {
+      console.error(`[Validation] Image too large: ${(imageSizeBytes / 1024 / 1024).toFixed(2)}MB`);
+      return new Response(
+        JSON.stringify({ error: 'Image too large. Maximum size is 10MB.' }),
+        { status: 413, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
       );
     }
 

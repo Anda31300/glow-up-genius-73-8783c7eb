@@ -345,10 +345,10 @@ export const AnalyticalBlocksDisplay = ({
               </AccordionTrigger>
               <AccordionContent>
                 <div className="space-y-4 pt-2">
-                  {/* Overall Rationale */}
+                  {/* Overall Description */}
                   <div>
                     <h4 className="text-sm font-semibold mb-1">
-                      {t('analysis.blocks.rationale')}
+                      {t('analysis.blocks.overallDescription')}
                     </h4>
                     <p className="text-sm text-muted-foreground">{block.overallRationale}</p>
                   </div>

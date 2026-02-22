@@ -205,6 +205,16 @@ serve(async (req) => {
       );
     }
 
+    // Validate image size (max 10MB)
+    const imageSizeBytes = Math.ceil((image?.length || 0) * 3 / 4);
+    if (imageSizeBytes > 10 * 1024 * 1024) {
+      console.error(`[Validation] Image too large: ${(imageSizeBytes / 1024 / 1024).toFixed(2)}MB`);
+      return new Response(
+        JSON.stringify({ error: 'Image too large. Maximum size is 10MB.' }),
+        { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     // 3. SETUP STREAMING HEADERS (CRITICAL FOR SSE)
     const streamHeaders = {
       ...corsHeaders,
@@ -538,7 +548,7 @@ serve(async (req) => {
             sendEvent({ type: 'progress', message: `Generating variant ${i + 1}/${iterations}...`, variant: i });
 
             const currentRecipe = recipes[i] || {};
-            const rawRecipeDescription = currentRecipe.description || currentRecipe.rationale || '';
+            const rawRecipeDescription = currentRecipe.description || '';
             const rawCoherentPrompt = currentRecipe.coherentPrompt || coherentPrompt || '';
 
             // v9.0.5 FIX: Clean toxic cartoon/CGI/anthropomorphic words from Gemini analysis

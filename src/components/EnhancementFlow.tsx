@@ -714,7 +714,7 @@ export const EnhancementFlow = ({
             name: s.name || s.label || s.title || `Option ${idx + 1}`,
             strategyName: s.name || s.label || s.title || `Option ${idx + 1}`, // backward compat
             // Description pour l'affichage
-            improvementApproach: s.description || s.rationale || s.improvementApproach || '',
+            improvementApproach: s.description || s.improvementApproach || '',
             // Aspects techniques
             combinedAspects: s.technical_focus || s.combinedAspects || (s.parameters ? Object.keys(s.parameters) : ['général']),
             // 🚨 CRITICAL: Le prompt intelligent de Gemini
@@ -1617,7 +1617,7 @@ export const EnhancementFlow = ({
                     // Priority: description > improvementApproach > primaryFocus
                     approach: s.description || s.improvementApproach || s.primaryFocus || s.focus || '⚠️ Stratégie en cours d\'analyse',
                     // 🎯 CRITICAL FIX: Preserve original "description" field for enhance-image roundtrip
-                    description: s.description || s.improvementApproach || s.rationale || 'Amélioration personnalisée',
+                    description: s.description || s.improvementApproach || 'Amélioration personnalisée',
                     aspects: s.primaryFocus ? [s.primaryFocus] : (s.focus ? [s.focus] : (s.aspect ? [s.aspect] : ['général'])),
                     recipeId: s.recipeId,
                     parameters: s.parameters || null
@@ -3138,7 +3138,7 @@ export const EnhancementFlow = ({
                     <span className="text-muted-foreground">-</span>
                     <span className={goal.priority === 'critical' ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}>
                       {goal.priority === 'critical' ? '🚨' : '⚡'} <strong>{goal.label}</strong>: {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
-                      <span className="text-muted-foreground italic ml-2">({goal.rationale})</span>
+                      <span className="text-muted-foreground italic ml-2">({goal.description})</span>
                     </span>
                   </li>
                 ))}
@@ -3166,7 +3166,7 @@ export const EnhancementFlow = ({
                         {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
                       </div>
                       <div className="text-xs text-muted-foreground italic mt-1">
-                        {goal.rationale}
+                        {goal.description}
                       </div>
                     </div>
                   </li>

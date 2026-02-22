@@ -285,14 +285,16 @@ export function convertLegacyToEvaluationScores(legacy: {
  * 17:    General polish
  * 18:    No refinement needed
  */
+
+// Refinement thresholds — exported for reuse across modules
+export const CRITICAL_THRESHOLD = 5.5;   // Score below this = critical issue
+export const WARNING_THRESHOLD = 6.5;    // Score below this = needs attention
+export const REGRESSION_DELTA = -0.5;    // Delta below this = regression detected
+
 export function calculateRefinementGoal(
   before: EvaluationScores,
   after: EvaluationScores
 ): { goal: RefinementGoal; diagnosis: string; priority: number } {
-  // Thresholds for regression detection
-  const CRITICAL_THRESHOLD = 5.5;   // Score below this = critical issue
-  const WARNING_THRESHOLD = 6.5;    // Score below this = needs attention
-  const REGRESSION_DELTA = -0.5;    // Delta below this = regression detected
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 📊 IDENTITY CHECKS (Priority 1-4) - Biometric integrity is SACRED
@@ -730,6 +732,8 @@ export interface GeminiAnalysisData {
     add?: string[];
     remove?: string[];
   };
+  // 🆕 Phase 1 - Environment Type Detection
+  environment_type?: 'indoor' | 'outdoor' | 'studio';
 }
 
 /**
