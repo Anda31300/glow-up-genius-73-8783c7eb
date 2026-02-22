@@ -21,12 +21,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCredits } from "@/hooks/useCredits";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
 import { useImageCompression } from "@/hooks/useImageCompression";
-import { useHistoryPolling } from "@/hooks/useHistoryPolling";
-import { addPendingHistory } from "@/lib/pendingQueue";
+import { useImageAnalysis } from "@/hooks/useImageAnalysis";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ArrowLeft, Sparkles, Loader2, Zap } from "lucide-react";
-import { sanitizeAiText } from "@/lib/utils";
 import { ImageViewer } from "@/components/ImageViewer";
 import { CompactScoreCard } from "@/components/CompactScoreCard";
 import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
@@ -55,31 +53,40 @@ const Upload = () => {
   // Pro Tools: Aspect Ratio & Magic Eraser
   const [targetAspectRatio, setTargetAspectRatio] = useState<AspectRatio>('original');
   const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
-  const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
-  const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
-  const [dynamicStrategies, setDynamicStrategies] = useState<any[]>([]);
-  const [loadingStrategies, setLoadingStrategies] = useState(false);
-  const [result, setResult] = useState<{
-    score?: number;
-    theme_relevance?: number;
-    technical_quality?: number;
-    aesthetic_appeal?: number;
-    identity_preservation?: number;
-    final_score?: number;
-    explanation: string;
-    advice: string;
-    historyId: string;
-    auto_chosen_mode?: string;
-    auto_mode_reasoning?: string;
-  } | null>(null);
-  const [analyzing, setAnalyzing] = useState(false);
   const [currentTip, setCurrentTip] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [analysisProgress, setAnalysisProgress] = useState({
-    elapsedSeconds: 0,
-    attempt: 0,
-    maxAttempts: 2,
-    status: 'analyzing' as 'analyzing' | 'retrying' | 'compressing'
+
+  const {
+    result,
+    setResult,
+    analyzing,
+    analysisProgress,
+    adviceCombinations,
+    setAdviceCombinations,
+    dynamicStrategies,
+    suggestedMode,
+    setSuggestedMode,
+    loadingStrategies,
+    analyzeImage,
+    resetAnalysis,
+  } = useImageAnalysis({
+    user,
+    imageData,
+    renderMode,
+    targetAspectRatio,
+    removalPoints,
+    language,
+    backendUp,
+    credits,
+    creditsLoading,
+    isAdmin,
+    compressImage,
+    navigate,
+    t,
+    setStep: setStep as any,
+    setOriginalImageUrl: setOriginalImageUrl as any,
+    setEnhancementMode: setEnhancementMode as any,
+    setImageData: setImageData as any,
   });
 
   // Rotating tips during analysis
@@ -117,592 +124,7 @@ const Upload = () => {
     console.log('[Upload] Mode confirmed, starting analysis:', mode);
     setEnhancementMode(mode);
     setStep('analyzing');
-    await analyzeImage(category, subCategory, derivatives, mode);
-  };
-
-  const analyzeImage = async (cat: string, subCat: string, derivs: string[], mode: 'auto' | 'subtle' | 'balanced' | 'intense') => {
-    // 🎯 CRITICAL FIX: Declare extractedCombinations at function scope so it's accessible everywhere
-    let extractedCombinations: any[] = [];
-
-    // Check if user is authenticated
-    if (!user) {
-      toast.error('Veuillez vous connecter pour analyser une image', {
-        action: {
-          label: 'Se connecter',
-          onClick: () => navigate('/auth')
-        }
-      });
-      setStep('category');
-      return;
-    }
-
-    // Check credits BEFORE starting (wait for loading to finish)
-    if (!creditsLoading && !isAdmin && credits !== null && credits < 1) {
-      toast.error(t('upload.errors.insufficientCredits') || 'Crédits insuffisants: 1 requis pour analyser.', {
-        description: 'Consultez nos offres pour continuer',
-        action: {
-          label: 'Voir les offres',
-          onClick: () => navigate('/plans')
-        }
-      });
-      setStep('category');
-      return;
-    }
-    
-    setAnalyzing(true);
-    const analysisStartTime = Date.now();
-    
-    // Timer pour feedback progressif
-    const progressInterval = setInterval(() => {
-      setAnalysisProgress(prev => ({
-        ...prev,
-        elapsedSeconds: prev.elapsedSeconds + 1
-      }));
-    }, 1000);
-    
-    // 🆕 PHASE 1.2: Retry logic with adaptive timeout
-    const MAX_RETRIES = 2; // ⚡ Réduit à 2 (2×75s = 2min30s max)
-    let attempt = 0;
-    let data: any = null;
-    let analyzeError: any = null;
-    let shouldReduceImage = false; // 🎯 Flag pour proposition de réduction
-    let blob: Blob | null = null;
-    let compressedFile: File | null = null;
-
-    while (attempt < MAX_RETRIES) {
-      try {
-        console.log(`🚀 [Upload] Starting analysis attempt ${attempt + 1}/${MAX_RETRIES} - uploading image first for deterministic hash`);
-        
-        // 🎯 URGENCE: Compress BEFORE sending to backend (no storage upload)
-        const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
-        blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
-
-        // 🔥 ULTRA-AGGRESSIVE COMPRESSION: 1536px max, 80% quality (Gemini Flash standard)
-        console.log('[Upload] Original blob size:', blob.size);
-        setAnalysisProgress(prev => ({ ...prev, status: 'compressing' }));
-
-        compressedFile = await compressImage(
-          new File([blob], 'image.jpg', { type: 'image/jpeg' }),
-          { maxSizeMB: 0.5, maxWidthOrHeight: 1536, initialQuality: 0.8 }
-        );
-        console.log('[Upload] 🎯 Compressed to:', compressedFile.size, 'bytes (~', (compressedFile.size / 1024).toFixed(0), 'KB)');
-
-        // Convert compressed file to base64
-        const compressedBase64 = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const result = reader.result as string;
-            resolve(result.split(',')[1]); // Remove data:image/jpeg;base64, prefix
-          };
-          reader.readAsDataURL(compressedFile);
-        });
-
-        console.log('[Upload] 📦 Compressed base64 ready (', (compressedBase64.length / 1024).toFixed(0), 'KB)');
-        
-        console.log('[Upload] 🔐 User authenticated:', !!user);
-        console.log('[Upload] 🔐 User ID:', user?.id);
-
-        // 🎯 DIAGNOSTIC LOG: Avant invocation
-        console.log('🎯 [DIAGNOSTIC] About to invoke analyze-image', {
-          timestamp: new Date().toISOString(),
-          payloadSize: `~${(compressedBase64.length / 1024).toFixed(0)}KB`,
-          category: cat,
-          subCategory: subCat,
-          userId: user?.id,
-          authenticated: !!user,
-          attempt: attempt + 1,
-          maxAttempts: MAX_RETRIES
-        });
-
-        // Mettre à jour le statut UI
-        setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'analyzing' }));
-
-        console.log('[Upload] 🚀 Invoking analyze-image...');
-
-        // Wrap analyze-image invoke with 120s timeout (allows cold start + processing)
-        const invokePromise = supabase.functions.invoke('analyze-image', {
-          body: {
-            imageBase64: compressedBase64,
-            category: cat,
-            subCategory: subCat,
-            derivatives: derivs,
-            language,
-            enhancementMode: mode,
-            renderMode: renderMode,
-            variantIndex: 0,
-            iterationCount: 0,
-            // Pro Tools v9.6
-            targetAspectRatio: targetAspectRatio,
-            removalPoints: removalPoints,
-          },
-        });
-        
-        const invokeTimeout = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('ANALYZE_TIMEOUT')), 120000) // 120s = cold start (60s) + processing (60s)
-        );
-        
-        const response = await Promise.race([invokePromise, invokeTimeout]) as any;
-        
-        // 🎯 DIAGNOSTIC LOG: Après réception
-        console.log('✅ [DIAGNOSTIC] analyze-image response received', {
-          timestamp: new Date().toISOString(),
-          hasData: !!response.data,
-          hasError: !!response.error,
-          dataKeys: response.data ? Object.keys(response.data) : [],
-          errorType: response.error?.name,
-          attempt: attempt + 1
-        });
-
-          if (response.error) {
-            // Check if it's a timeout that we should retry
-            if (response.error.name === 'AbortError' && attempt < MAX_RETRIES - 1) {
-              console.warn(`[Upload] Timeout on attempt ${attempt + 1}, retrying in 2s...`);
-              attempt++;
-              await new Promise(resolve => setTimeout(resolve, 2000));
-              continue;
-            }
-            const enrichedError: any = new Error(response.error.message || 'Request failed');
-            // Preserve HTTP status/code for downstream handlers
-            enrichedError.status = (response.error as any).status ?? (response.error as any).code ?? undefined;
-            throw enrichedError;
-          }
-
-        // Success - break out of retry loop
-        data = response.data as any;
-        
-        // Handle backend "soft" errors that return 200 with ok=false
-        if (data && data.ok === false) {
-          // Check for 402 Payment Required immediately
-          if (data.status === 402 || data.code === 'LOVABLE_AI_CREDITS_EXHAUSTED') {
-            console.error('[Upload] 💳 Lovable AI credits exhausted');
-            toast.error('Crédits Lovable AI épuisés', {
-              description: 'Les crédits AI du workspace sont épuisés. Veuillez recharger vos crédits.',
-              action: {
-                label: 'Recharger les crédits',
-                onClick: () => window.open('https://lovable.dev/settings/workspace/usage', '_blank')
-              },
-              duration: 10000
-            });
-            setStep('category');
-            setAnalyzing(false);
-            return;
-          }
-          
-          const softErr: any = new Error(data.message || 'Analysis failed');
-          softErr.status = data.status || data.code || undefined;
-          throw softErr;
-        }
-        break;
-
-      } catch (err: any) {
-        analyzeError = err;
-
-        if (attempt >= MAX_RETRIES - 1) {
-          // Last attempt failed, throw
-          clearInterval(progressInterval);
-          throw err;
-        }
-        console.warn(`[Upload] Attempt ${attempt + 1} failed:`, err.message);
-        setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'retrying' }));
-        attempt++;
-        await new Promise(resolve => setTimeout(resolve, 2000));
-      }
-    }
-
-    try {
-      console.log('[Upload] ✅ Analysis response received:', data);
-
-      // 🎯 DIAGNOSTIC: Log exact structure of backend response
-      console.log('[Upload] 🔍 DIAGNOSTIC - Backend data structure:', {
-        hasAdviceCombinations: !!data.advice_combinations,
-        adviceCombinationsCount: data.advice_combinations?.length || 0,
-        adviceCombinationsPreview: data.advice_combinations?.slice(0, 2),
-        hasStrategies: !!data.strategies,
-        strategiesCount: data.strategies?.length || 0,
-        strategiesPreview: data.strategies?.slice(0, 2),
-        hasSuggestedMode: !!data.suggested_mode,
-        suggestedMode: data.suggested_mode,
-        allKeys: Object.keys(data)
-      });
-
-      // 🎯 TELEMETRY
-      if (blob && compressedFile) {
-        console.log('[Upload] 📊 Telemetry', {
-          attempt: analysisProgress.attempt,
-          elapsedMs: Date.now() - analysisStartTime,
-          originalSizeMB: (blob.size / (1024 * 1024)).toFixed(2),
-          compressedSizeMB: (compressedFile.size / (1024 * 1024)).toFixed(2),
-          category: cat,
-          subCategory: subCat
-        });
-      }
-
-      if (!data || (!data.score && !data.final_score)) {
-        throw new Error('Invalid response from analysis service');
-      }
-
-      // Phase 2: Single "strategies" format from backend
-      let isGenericFallback = false;
-
-      if (Array.isArray(data.strategies) && data.strategies.length > 0) {
-        extractedCombinations = data.strategies;
-        console.log('[Upload] ✅ Using strategies from backend:', extractedCombinations.length);
-      } else {
-        // Fallback: generate from advice text (should rarely happen)
-        console.warn('[Upload] ⚠️ No strategies from backend — using fallback');
-        isGenericFallback = true;
-        if (data.advice) {
-          const adviceLines = data.advice.split('\n').filter((line: string) => line.trim());
-          extractedCombinations = adviceLines.slice(0, 4).map((line: string, idx: number) => ({
-            strategyIndex: idx,
-            name: `Stratégie ${idx + 1}`,
-            description: line.trim().replace(/^[-•]\s*/, ''),
-            coherentPrompt: '',
-            technical_focus: ['general'],
-            parameters: {}
-          }));
-        }
-      }
-
-      // Light normalization — backend already sends Strategy contract
-      const normalizedCombinations = extractedCombinations.map((s: any, idx: number) => ({
-        ...s,
-        label: s.name || `Stratégie ${idx + 1}`,
-        description: s.description || '',
-        parameters: s.parameters || {},
-        coherentPrompt: s.coherentPrompt || ''
-      }));
-
-      console.log('[Upload] ✅ Strategies:', normalizedCombinations.map((s: any) => s.name));
-
-      // 🎯 Detect if backend sent generic fallback strategies
-      if (normalizedCombinations.length > 0 && !isGenericFallback) {
-        const firstLabel = normalizedCombinations[0]?.label || '';
-        if (firstLabel === 'Composition & Cadrage' || firstLabel.includes('Composition & Cadrage')) {
-          console.warn('[Upload] ⚠️ DETECTED GENERIC FALLBACK FROM BACKEND - Llama did not return custom strategies!');
-          isGenericFallback = true;
-          toast.warning('Stratégies génériques utilisées', {
-            description: 'L\'IA n\'a pas pu générer de stratégies personnalisées. Des stratégies standard seront appliquées.',
-            duration: 5000
-          });
-        }
-      }
-
-      setAdviceCombinations(normalizedCombinations);
-      extractedCombinations = normalizedCombinations; // Update reference for later use
-
-      if (!isGenericFallback && extractedCombinations.length > 0) {
-        console.log('[Upload] ✅ DYNAMIC STRATEGIES LOADED - Ready to display custom strategies');
-      }
-
-      if (data.suggested_mode) {
-        setSuggestedMode(data.suggested_mode);
-        console.log('[Upload] Suggested mode:', data.suggested_mode);
-      }
-
-      // 🎯 PHASE 3.1: Check if series was detected
-      if (data.series_detected) {
-        console.log('[Upload] ✅ Enhancement series detected!');
-        toast.info('✅ Image déjà optimisée détectée', {
-          description: `Cette image a déjà été améliorée (score d'origine : ${data.original_score?.toFixed(1) || 'N/A'}). Les paramètres d'évaluation précédents sont appliqués pour garantir la cohérence.`,
-          duration: 8000,
-        });
-      }
-      
-      // 🎯 PHASE 2.1: Show if score was adjusted for consistency
-      if (data.adjusted_for_consistency) {
-        console.log('[Upload] 🔧 Score was adjusted for consistency');
-        toast.warning('Score ajusté pour cohérence', {
-          description: 'Le score a été ajusté légèrement pour maintenir la cohérence avec les analyses précédentes.',
-          duration: 5000,
-        });
-      }
-
-      // ✅ NOUVEAU: Stocker le mode déterminé et le raisonnement
-      if (data.determined_mode) {
-        const determinedMode = data.determined_mode;
-        console.log('[Upload] Determined mode:', determinedMode);
-
-        // 🎯 PLAN A FIX: ONLY update enhancementMode if user selected AUTO
-        // If user explicitly chose Intense/Balanced/Subtle, RESPECT their choice
-        if (mode === 'auto') {
-          console.log('[Upload] 🤖 AUTO mode - Using determined mode:', determinedMode);
-          setEnhancementMode(determinedMode);
-
-          if (data.auto_mode_reasoning) {
-            toast.success(`Mode automatique : ${determinedMode.toUpperCase()}`, {
-              description: data.auto_mode_reasoning,
-              duration: 6000,
-            });
-          }
-        } else {
-          console.log('[Upload] ✅ User selected mode:', mode, '- Ignoring determined mode:', determinedMode);
-        }
-      }
-
-      console.log('Analysis complete!');
-      
-      // Upload image to Storage first
-      let imageUrl = imageData; // Fallback to base64 if upload fails
-      if (backendUp && user) {
-        try {
-          // Extract base64 data
-          const base64Data = imageData.split(',')[1];
-          const byteCharacters = atob(base64Data);
-          const byteNumbers = new Array(byteCharacters.length);
-          for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-          }
-          const byteArray = new Uint8Array(byteNumbers);
-          const blob = new Blob([byteArray], { type: 'image/jpeg' });
-          
-          // Generate unique filename
-          const timestamp = Date.now();
-          const randomStr = Math.random().toString(36).substring(7);
-          const filename = `${user.id}/original-${timestamp}-${randomStr}.jpg`;
-          
-          // Upload to Storage with 20s timeout
-          const finalUploadPromise = supabase.storage
-            .from('generated-images')
-            .upload(filename, blob, {
-              contentType: 'image/jpeg',
-              cacheControl: '3600',
-              upsert: false
-            });
-          
-          const finalUploadTimeout = new Promise<never>((_, reject) => 
-            setTimeout(() => reject(new Error('FINAL_UPLOAD_TIMEOUT')), 20000)
-          );
-          
-          const { data: uploadData, error: uploadError } = await Promise.race([
-            finalUploadPromise,
-            finalUploadTimeout
-          ]) as any;
-          
-          if (!uploadError && uploadData) {
-            const { data: { publicUrl } } = supabase.storage
-              .from('generated-images')
-              .getPublicUrl(filename);
-            imageUrl = publicUrl;
-            setOriginalImageUrl(publicUrl); // Store the Storage URL for later use
-            console.log('[Upload] Image uploaded to Storage:', imageUrl);
-          }
-        } catch (uploadErr) {
-          console.warn('[Upload] Failed to upload image to Storage:', uploadErr);
-        }
-      }
-
-      // Save to history (DB or localStorage fallback)
-      let historyId = 'temp-' + Date.now();
-      if (backendUp && user) {
-        try {
-          const { data: insertData, error } = await Promise.race([
-            supabase.from('history').insert({
-              user_id: user.id,
-              image_url: imageUrl,
-              category: cat,
-              sub_category: subCat,
-              score_original: data.final_score || data.score,
-              score_theme: data.theme_relevance,
-              score_technical: data.technical_quality,
-              score_adherence: data.adherence_score,
-              score_aesthetic: data.aesthetic_appeal,
-              score_preservation: data.identity_preservation,
-              explanation: data.explanation,
-              advice: data.advice,
-              derivatives: derivs,
-              advice_combinations: data.advice_combinations || null,
-              suggested_mode: data.suggested_mode || null,
-              enhancement_mode: mode,  // ✅ PRIORITÉ AU CHOIX UTILISATEUR (pas determined_mode)
-              auto_chosen_mode: data.determined_mode || null,   // ✅ Garder suggestion Gemini pour référence
-              auto_mode_reasoning: data.auto_mode_reasoning || null, // ✅ Garder raisonnement pour référence
-            }).select().single(),
-            new Promise((_, reject) => 
-              setTimeout(() => reject(new Error('DB timeout')), 3000)
-            )
-          ]) as any;
-          
-          if (!error && insertData) {
-            historyId = insertData.id;
-            console.log('[Upload] Saved to history DB:', historyId);
-          } else {
-            throw error;
-          }
-        } catch (dbErr) {
-          console.warn('[Upload] DB insert failed, using localStorage:', dbErr);
-          const pending = addPendingHistory({
-            imageUrl: imageUrl, // Use Storage URL, not base64
-            category: cat,
-            subCategory: subCat,
-            score: data.final_score || data.score,
-            explanation: data.explanation,
-            advice: data.advice,
-            derivatives: derivs,
-          });
-          if (pending) historyId = pending.id;
-        }
-      } else {
-        console.log('[Upload] Backend down or no user, saving locally');
-        const pending = addPendingHistory({
-          imageUrl: imageUrl, // Use Storage URL, not base64
-          category: cat,
-          subCategory: subCat,
-          score: data.final_score || data.score,
-          explanation: data.explanation,
-          advice: data.advice,
-          derivatives: derivs,
-        });
-        if (pending) historyId = pending.id;
-      }
-      
-      setResult({ ...data, historyId, contextualWeights: data.contextualWeights });
-      // ❌ REMOVED: setAdviceCombinations(data.advice_combinations || []);
-      // This was OVERWRITING extractedCombinations set earlier (line 386)
-      // extractedCombinations already contains data.strategies which is the correct source
-      setSuggestedMode(data.suggestedMode || null);
-      
-      console.log('[Upload] ✅ Analysis complete, showing result page', {
-        historyId,
-        score: data.final_score || data.score
-      });
-      
-      // Récupérer les données auto_chosen_mode si mode auto
-      if (mode === 'auto' && historyId && backendUp) {
-        try {
-          const { data: autoData, error: autoError } = await supabase
-            .from('history')
-            .select('auto_chosen_mode, auto_mode_reasoning')
-            .eq('id', historyId)
-            .maybeSingle();
-          
-          if (!autoError && autoData) {
-            setResult(prev => prev ? {
-              ...prev,
-              auto_chosen_mode: autoData.auto_chosen_mode,
-              auto_mode_reasoning: autoData.auto_mode_reasoning
-            } : prev);
-          }
-        } catch (err) {
-          console.warn('[Upload] Failed to fetch auto mode data:', err);
-        }
-      }
-      
-      // Move to result page IMMEDIATELY before generating strategies
-      console.log('[Upload] 🔄 About to setStep("result")...');
-      setStep('result');
-      console.log('[Upload] ✅ setStep("result") called, step should now be "result"');
-      toast.success(t('upload.success.analysisComplete'));
-      
-      // ✅ PLAN A FIX: Use Gemini strategies from analyze-image (extractedCombinations)
-      // extractedCombinations contains the 4 custom recipes generated by Gemini 2.0 Flash Vision
-      // We no longer empty dynamicStrategies - we let extractedCombinations flow through to enhance-image
-      setLoadingStrategies(true);
-      try {
-        console.log('[Upload] ✅ Using Gemini strategies from analyze-image (extractedCombinations)');
-        console.log('[Upload] 📊 extractedCombinations:', extractedCombinations?.length || 0, 'recipes');
-        console.log('[Upload] 📋 Strategy names:', extractedCombinations.map((s: any) => s.name || s.label).join(', '));
-        // extractedCombinations already set adviceCombinations state (line 388)
-      } catch (stratErr: any) {
-        console.warn('[Upload] Strategy setup:', stratErr.message);
-      } finally {
-        setLoadingStrategies(false);
-      }
-
-    } catch (error: any) {
-      console.error('[Upload] ❌ Analysis failed after retries:', error);
-      clearInterval(progressInterval);
-      
-      const status = error?.status;
-      const msg = error?.message || '';
-      
-      // 📊 TELEMETRY échec
-      console.log('[Upload] 📊 Telemetry (FAILED)', {
-        attempt: analysisProgress.attempt,
-        elapsedMs: Date.now() - analysisStartTime,
-        errorCode: msg,
-        status
-      });
-      
-      // 1. Timeout AI
-      if (msg.includes('AI_TIMEOUT') || msg.includes('ANALYZE_TIMEOUT')) {
-        toast.error('⏱️ Analyse trop longue', {
-          description: 'Votre image est complexe. Essayez avec une image plus légère (≤1024px).',
-          action: {
-            label: '📷 Prendre une nouvelle photo',
-            onClick: () => {
-              setStep('upload');
-              setImageData(null);
-            }
-          },
-          duration: 10000
-        });
-      }
-      // 2. Crédits Lovable AI épuisés
-      else if (status === 402 || /LOVABLE_AI_CREDITS_EXHAUSTED/i.test(msg)) {
-        toast.error('💳 Crédits Lovable AI épuisés', {
-          description: 'Les crédits AI du workspace sont épuisés.',
-          action: {
-            label: 'Recharger',
-            onClick: () => window.open('https://lovable.dev/settings/workspace/usage', '_blank')
-          },
-          duration: 10000
-        });
-      }
-      // 3. Crédits utilisateur insuffisants
-      else if (status === 402 || /INSUFFICIENT_CREDITS/i.test(msg)) {
-        toast.error('💰 Crédits insuffisants', {
-          description: '1 crédit requis pour analyser.',
-          action: {
-            label: 'Voir les offres',
-            onClick: () => navigate('/plans')
-          },
-          duration: 10000
-        });
-      }
-      // 4. Erreur réseau
-      else if (msg.includes('NETWORK') || msg.includes('Failed to fetch') || msg.includes('UPLOAD_TIMEOUT')) {
-        toast.error('🌐 Problème de connexion', {
-          description: 'Vérifiez votre connexion internet et réessayez.',
-          action: {
-            label: 'Réessayer',
-            onClick: () => setStep('category')
-          },
-          duration: 8000
-        });
-      }
-      // 5. Erreur d'authentification
-      else if (
-        status === 401 || 
-        status === 403 || 
-        /Authentication failed|invalid claim|bad_jwt|missing sub claim/i.test(msg)
-      ) {
-        toast.error('🔐 Session expirée', {
-          description: 'Veuillez vous reconnecter.',
-          action: {
-            label: 'Se connecter',
-            onClick: () => navigate('/auth')
-          },
-          duration: 8000
-        });
-      }
-      // 6. Autre erreur
-      else {
-        toast.error('❌ Échec de l\'analyse', {
-          description: 'Une erreur inattendue s\'est produite.',
-          action: {
-            label: 'Recommencer',
-            onClick: () => setStep('upload')
-          },
-          duration: 8000
-        });
-      }
-      
-      setStep('category'); // Toujours revenir à category
-    } finally {
-      clearInterval(progressInterval);
-      setAnalyzing(false);
-      setAnalysisProgress({ elapsedSeconds: 0, attempt: 0, maxAttempts: 2, status: 'analyzing' });
-    }
+    await analyzeImage({ cat: category, subCat: subCategory, derivs: derivatives, mode });
   };
 
   const handleReset = () => {
@@ -711,11 +133,8 @@ const Upload = () => {
     setCategory("");
     setSubCategory("");
     setDerivatives([]);
-    setResult(null);
+    resetAnalysis();
   };
-
-  // One-Shot mode removed - function disabled
-
 
   const getStepperStep = (): 1 | 2 | 3 | 4 | 5 => {
     if (step === 'upload') return 1;

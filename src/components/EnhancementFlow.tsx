@@ -1,27 +1,19 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2, TrendingDown, Minus, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import ProgressStepper from "@/components/ProgressStepper";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
 import { Progress } from "@/components/ui/progress";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { RegressionDialog } from "@/components/enhancement/RegressionDialog";
+import { DetailsTab } from "@/components/enhancement/DetailsTab";
+import { CombisTab } from "@/components/enhancement/CombisTab";
+import { OverviewTab } from "@/components/enhancement/OverviewTab";
+import { TabErrorBoundary } from "@/components/enhancement/TabErrorBoundary";
 import {
   ScoreHistory,
   AdaptiveGoal,
@@ -29,6 +21,10 @@ import {
   generateDynamicPrompt,
   IterationLog
 } from "@/lib/adaptivePrompts";
+import { useEnhancementUI } from "@/hooks/useEnhancementUI";
+import { useEnhancementScoring } from "@/hooks/useEnhancementScoring";
+import { useEnhancementIteration } from "@/hooks/useEnhancementIteration";
+import { useStatePersistence } from "@/hooks/useStatePersistence";
 
 // ============================================================================
 // 🔬 QUANTUM SCORING v2.0 - Frontend Types (mirrored from backend)
@@ -403,11 +399,8 @@ function calculateRefinementGoal(
 }
 import { translations } from "@/lib/translations";
 import { sanitizeAiText } from "@/lib/utils";
-import { ZoneVisualization } from "@/components/ZoneVisualization";
-import { VariantCarousel } from "@/components/VariantCarousel";
 import { EnhancementModeDialog } from "./EnhancementModeDialog";
 import { SuccessConfirmationDialog } from "./SuccessConfirmationDialog";
-import { IterationProgressFlow } from "./IterationProgressFlow";
 import { ReinforcementInfoCard } from "./ReinforcementInfoCard";
 import { IterationExplanation } from "./IterationExplanation";
 
@@ -511,44 +504,46 @@ export const EnhancementFlow = ({
   const [analyzing, setAnalyzing] = useState(false);
   const [enhancedImages, setEnhancedImages] = useState<any[]>([]);
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
-  const [iterationCount, setIterationCount] = useState(0);
-  const [currentScore, setCurrentScore] = useState(originalScore);
-  const [currentTheme, setCurrentTheme] = useState(originalTheme);
-  const [currentTechnical, setCurrentTechnical] = useState(originalTechnical);
-  const [currentAesthetic, setCurrentAesthetic] = useState(originalAesthetic);
-  const [currentPreservation, setCurrentPreservation] = useState(originalPreservation);
-  const [previousTheme, setPreviousTheme] = useState<number | null>(null);
-  const [previousTechnical, setPreviousTechnical] = useState<number | null>(null);
-  const [previousAesthetic, setPreviousAesthetic] = useState<number | null>(null);
-  const [previousPreservation, setPreviousPreservation] = useState<number | null>(null);
+  const {
+    iterationCount, setIterationCount,
+    iterationScores, setIterationScores,
+    iterationLogs, setIterationLogs,
+    plateauCount, setPlateauCount,
+    preservationReducedOnce, setPreservationReducedOnce,
+    isBreakthroughMode, setIsBreakthroughMode,
+    highChangeBase, setHighChangeBase,
+    baselineScore, setBaselineScore,
+    currentIterationFocus, setCurrentIterationFocus,
+    enhancementDone, setEnhancementDone,
+    detectPlateau,
+    getMaxIterations,
+  } = useEnhancementIteration(originalScore);
+  const {
+    currentScore, setCurrentScore,
+    currentTheme, setCurrentTheme,
+    currentTechnical, setCurrentTechnical,
+    currentAesthetic, setCurrentAesthetic,
+    currentPreservation, setCurrentPreservation,
+    previousTheme, setPreviousTheme,
+    previousTechnical, setPreviousTechnical,
+    previousAesthetic, setPreviousAesthetic,
+    previousPreservation, setPreviousPreservation,
+    variantScores, setVariantScores,
+    scoreHistory, setScoreHistory,
+  } = useEnhancementScoring({
+    originalScore,
+    originalTheme,
+    originalTechnical,
+    originalAesthetic,
+    originalPreservation,
+  });
+
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [iterationScores, setIterationScores] = useState<number[]>([originalScore]);
   const [allGeneratedImages, setAllGeneratedImages] = useState<any[]>([]);
   const [currentAdvice, setCurrentAdvice] = useState(advice);
   const [currentExplanation, setCurrentExplanation] = useState("");
   const [generationProgress, setGenerationProgress] = useState<{ current: number; total: number } | null>(null);
-  const [showRegressionDialog, setShowRegressionDialog] = useState(false);
-  const [pendingRegressionData, setPendingRegressionData] = useState<any>(null);
   const [lastGeneratedVariants, setLastGeneratedVariants] = useState<any[]>([]);
-  const [variantScores, setVariantScores] = useState<Map<number, any>>(new Map());
-  const [scoreHistory, setScoreHistory] = useState<ScoreHistory[]>([
-    {
-      iteration: 0,
-      theme: originalTheme || originalScore,
-      technical: originalTechnical || originalScore,
-      aesthetic: originalAesthetic || originalScore,
-      preservation: originalPreservation || originalScore,
-      final: originalScore
-    }
-  ]);
-  const [currentIterationFocus, setCurrentIterationFocus] = useState<AdaptiveGoal[] | null>(null);
-  const [enhancementDone, setEnhancementDone] = useState(false);
-  const [iterationLogs, setIterationLogs] = useState<IterationLog[]>([]);
-  const [preservationReducedOnce, setPreservationReducedOnce] = useState(false);
-  const [isBreakthroughMode, setIsBreakthroughMode] = useState(false); // 🚀 Track breakthrough mode for scoring
-  const [plateauCount, setPlateauCount] = useState(0); // Compteur de stagnation
-  const [highChangeBase, setHighChangeBase] = useState(false); // 🚀 Track high-change baseline
-  const [baselineScore, setBaselineScore] = useState(originalScore); // 🎯 Baseline score for stability tracking
 
   // New states for enhancement mode system
   const [enhancementMode, setEnhancementMode] = useState<'intense' | 'balanced' | 'subtle' | null>(() => {
@@ -561,16 +556,22 @@ export const EnhancementFlow = ({
     console.log('[EnhancementFlow] 🔍 Initial enhancement mode:', mode);
     return mode;
   });
-  const [showModeDialog, setShowModeDialog] = useState(false);
-  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-  const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
-  const [autoModeSelected, setAutoModeSelected] = useState(false); // 🎯 PHASE 4: Track si AUTO a été choisi
-  
+  // showModeDialog, showSuccessDialog, successDialogData, autoModeSelected,
+  // generationMessage, autoModeInfo, activeTab, newVariantsHighlight moved to useEnhancementUI
+  const {
+    showModeDialog, setShowModeDialog,
+    showSuccessDialog, setShowSuccessDialog,
+    successDialogData, setSuccessDialogData,
+    showRegressionDialog, setShowRegressionDialog,
+    pendingRegressionData, setPendingRegressionData,
+    activeTab, setActiveTab,
+    newVariantsHighlight, setNewVariantsHighlight,
+    generationMessage, setGenerationMessage,
+    autoModeInfo, setAutoModeInfo,
+    autoModeSelected, setAutoModeSelected,
+  } = useEnhancementUI();
+
   const [currentStrategies, setCurrentStrategies] = useState<any[]>([]);
-  const [generationMessage, setGenerationMessage] = useState<string>(''); // 🎯 NEW: Message from backend during generation
-  const [autoModeInfo, setAutoModeInfo] = useState<{ chosenMode?: string; reasoning?: string } | null>(null); // 🎯 NEW: AUTO mode info
-  const [activeTab, setActiveTab] = useState<string>("overview"); // 🎯 PHASE 1: Control active tab
-  const [newVariantsHighlight, setNewVariantsHighlight] = useState(false); // 🎯 PHASE 1: Highlight new variants
   const [selectedStrategy, setSelectedStrategy] = useState<any>(null); // 🎯 NEW: Option C - Separate state for selected strategy
   const [reinforcementInfo, setReinforcementInfo] = useState<any>(null); // 🎯 NEW: Reinforcement info for N+1 iterations
   const [contextWeights, setContextWeights] = useState<any>(null); // 🎯 NEW: Contextual weights from 2D matrix
@@ -600,10 +601,6 @@ export const EnhancementFlow = ({
 
   // 🎯 v10.0 SINGLE SHOT: 1 itération unique intelligente et ciblée
   // L'algorithme identifie le pire score et génère UNE SEULE variante optimale
-  const getMaxIterations = (mode: string): number => {
-    return 1; // Single Shot: 1 variante ciblée sur le pire facteur
-  };
-
   const MAX_ITERATIONS = getMaxIterations(enhancementMode || 'balanced');
 
   // Auto-start enhancement if requested
@@ -634,47 +631,22 @@ export const EnhancementFlow = ({
     }
   }, [autoStart, hasRequiredProps, currentStrategies]); // 🎯 CRITICAL: Add currentStrategies as dependency
 
-  // 🔄 PHASE 3: State persistence - Save state (including activeTab) - DEBOUNCED to prevent lag
-  useEffect(() => {
-    if (historyId && iterationCount > 0) {
-      const debounceTimer = setTimeout(() => {
-        const stateSnapshot = {
-          historyId,
-          iterationCount,
-          enhancedImages,
-          variantScores: Array.from(variantScores.entries()),
-          selectedImage,
-          currentScore,
-          activeTab,
-          timestamp: Date.now()
-        };
-        localStorage.setItem(`enhancement_state_${historyId}`, JSON.stringify(stateSnapshot));
-      }, 1000); // Debounce 1s to avoid constant writes
-
-      return () => clearTimeout(debounceTimer);
-    }
-  }, [iterationCount, enhancedImages, selectedImage, historyId, variantScores, currentScore, activeTab]);
-
-  // 🔄 PHASE 3: State persistence - Restore state on mount (including activeTab)
-  useEffect(() => {
-    const savedState = localStorage.getItem(`enhancement_state_${historyId}`);
-    if (savedState) {
-      try {
-        const state = JSON.parse(savedState);
-        if (Date.now() - state.timestamp < 30 * 60 * 1000) {
-          setIterationCount(state.iterationCount);
-          setEnhancedImages(state.enhancedImages);
-          setVariantScores(new Map(state.variantScores));
-          setSelectedImage(state.selectedImage);
-          setCurrentScore(state.currentScore);
-          if (state.activeTab) setActiveTab(state.activeTab);
-          toast.success('État précédent restauré');
-        }
-      } catch (e) {
-        console.error('Error restoring state:', e);
-      }
-    }
-  }, [historyId]);
+  // 🔄 PHASE 3: State persistence (save debounced + restore on mount)
+  useStatePersistence({
+    historyId,
+    iterationCount,
+    enhancedImages,
+    variantScores,
+    selectedImage,
+    currentScore,
+    activeTab,
+    setIterationCount,
+    setEnhancedImages,
+    setVariantScores,
+    setSelectedImage,
+    setCurrentScore,
+    setActiveTab,
+  });
 
   // Initialize currentStrategies from preloaded dynamicStrategies or fetch them
   useEffect(() => {
@@ -734,21 +706,6 @@ export const EnhancementFlow = ({
   /**
    * Détecte un plateau (scores consécutifs sans amélioration significative)
    */
-  const detectPlateau = (scores: number[]): boolean => {
-    if (scores.length < 4) return false; // Besoin de 4 scores minimum (original + 3 iterations)
-    
-    const last3 = scores.slice(-3);
-    const differences = last3.slice(1).map((score, i) => Math.abs(score - last3[i]));
-    
-    const allStagnant = differences.every(diff => diff < 0.15); // Seuil de stagnation : 0.15
-    
-    if (allStagnant) {
-      console.log(`[detectPlateau] ⚠️ Plateau détecté - derniers scores:`, last3);
-    }
-    
-    return allStagnant;
-  };
-
   // 🎯 PHASE 4: Handle mode selection avec support scoringMode et bananaModel
   const handleModeSelect = (
     mode: 'intense' | 'balanced' | 'subtle' | 'auto',
@@ -3219,395 +3176,95 @@ export const EnhancementFlow = ({
             
             {/* TAB 1: Vue d'ensemble */}
             <TabsContent value="overview" className="space-y-4">
-              {/* Compteurs en haut */}
-              <div className="flex justify-between items-center bg-muted/50 p-3 rounded-lg">
-                <div>
-                  <p className="text-xs text-muted-foreground">{t('enhancement.iteration')}</p>
-                  <p className="text-xl font-bold">{iterationCount}/{MAX_ITERATIONS}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground">{t('upload.result.score')}</p>
-                  <p className="text-xl font-bold text-primary">{currentScore.toFixed(1)}/10</p>
-                </div>
-              </div>
-              
-              {/* Image sélectionnée */}
-              <div>
-                <h4 className="text-sm font-semibold mb-2 text-center">
-                  {iterationCount === 0 ? t('upload.result.originalImage') : t('enhancement.selectedImage')}
-                </h4>
-                <img 
-                  src={iterationCount === 0 ? originalImageUrl : selectedImage} 
-                  alt="Selected" 
-                  className="w-full rounded-lg border-2 border-primary"
-                />
-              </div>
-              
-              {/* Nouvelles variantes (itérations 2+) */}
-              {iterationCount > 0 && scoresReady && enhancedImages.length > 0 && (
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-center">
-                    🎨 {enhancedImages.length} nouvelles variantes
-                  </h4>
-                  <VariantCarousel
-                    variants={enhancedImages}
-                    variantScores={variantScores}
-                    currentScore={currentScore}
-                    onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
-                    isAnalyzing={analyzing}
-                    highlight={newVariantsHighlight}
-                    strategies={currentStrategies}
-                    originalImageUrl={originalImageUrl}
-                    onRefine={handleRefine}
-                    refinedVariants={refinedVariants}
-                    isRefining={isRefining}
-                  />
-                </div>
-              )}
-
-              {/* ZoneVisualization */}
-              {iterationCount > 0 && (
-              <ZoneVisualization
+              <TabErrorBoundary tabName="Overview" language={language}>
+              <OverviewTab
+                language={language}
+                t={t}
+                iterationCount={iterationCount}
+                MAX_ITERATIONS={MAX_ITERATIONS}
                 currentScore={currentScore}
+                originalScore={originalScore}
+                originalImageUrl={originalImageUrl}
+                selectedImage={selectedImage}
+                enhancedImages={enhancedImages}
+                variantScores={variantScores}
+                enhancing={enhancing}
+                analyzing={analyzing}
+                scoresReady={scoresReady}
+                canContinue={canContinue}
+                newVariantsHighlight={newVariantsHighlight}
+                currentStrategies={currentStrategies}
+                currentIterationFocus={currentIterationFocus}
+                enhancementMode={enhancementMode}
+                currentTheme={currentTheme}
+                currentTechnical={currentTechnical}
+                currentAesthetic={currentAesthetic}
+                currentPreservation={currentPreservation}
+                refinedVariants={refinedVariants}
+                isRefining={isRefining}
+                onGenerateEnhancements={() => generateEnhancements()}
+                onValidateImage={validateImage}
+                onSelectImage={selectImage}
+                onRefine={handleRefine}
+              />
+              </TabErrorBoundary>
+            </TabsContent>
+
+            {/* TAB 2: Combis/Progression */}
+            <TabsContent value="combis" className="space-y-4" ref={variantsRef}>
+              <TabErrorBoundary tabName="Variants" language={language}>
+              <CombisTab
+                language={language}
+                t={t}
+                iterationCount={iterationCount}
+                enhancing={enhancing}
+                enhancedImages={enhancedImages}
+                variantScores={variantScores}
+                currentScore={currentScore}
+                generationMessage={generationMessage}
+                generationProgress={generationProgress}
+                newVariantsHighlight={newVariantsHighlight}
+                currentStrategies={currentStrategies}
+                originalImageUrl={originalImageUrl}
+                analyzing={analyzing}
+                onSelectImage={selectImage}
+                onRefine={handleRefine}
+                refinedVariants={refinedVariants}
+                isRefining={isRefining}
+                MAX_ITERATIONS={MAX_ITERATIONS}
+                selectedImage={selectedImage}
+                originalScore={originalScore}
+                enhancementMode={enhancementMode}
+              />
+              </TabErrorBoundary>
+            </TabsContent>
+
+            {/* TAB 3: Détails */}
+            <TabsContent value="details" className="space-y-4">
+              <TabErrorBoundary tabName="Details" language={language}>
+              <DetailsTab
+                language={language}
+                t={t}
+                iterationCount={iterationCount}
+                originalTheme={originalTheme}
+                originalTechnical={originalTechnical}
+                originalAesthetic={originalAesthetic}
+                originalPreservation={originalPreservation}
                 originalScore={originalScore}
                 currentTheme={currentTheme}
                 currentTechnical={currentTechnical}
                 currentAesthetic={currentAesthetic}
                 currentPreservation={currentPreservation}
-                goals={currentIterationFocus || []}
-                enhancementMode={enhancementMode}
+                previousTheme={previousTheme}
+                previousTechnical={previousTechnical}
+                previousAesthetic={previousAesthetic}
+                previousPreservation={previousPreservation}
+                contextWeights={contextWeights}
+                initialExplanation={initialExplanation}
+                advice={advice}
+                currentAdvice={currentAdvice}
               />
-              )}
-              
-              {/* Boutons d'action */}
-              {canContinue && (
-                <div className="space-y-2">
-                  {enhancedImages.length > 0 && !selectedImage && (
-                    <div className="p-3 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-                      <p className="text-sm text-yellow-800 dark:text-yellow-200 text-center">
-                        {language === 'fr'
-                          ? '⚠️ Veuillez sélectionner une variante dans l\'onglet "🪄 4 Variantes" pour continuer'
-                          : '⚠️ Please select a variant in the "🪄 4 Variants" tab to continue'}
-                      </p>
-                    </div>
-                  )}
-                  <Button
-                    onClick={() => generateEnhancements()}
-                    disabled={enhancing || (enhancedImages.length > 0 && !selectedImage)}
-                    className="w-full gradient-hero text-white"
-                    title={
-                      enhancedImages.length > 0 && !selectedImage
-                        ? (language === 'fr'
-                            ? 'Veuillez sélectionner une variante pour continuer'
-                            : 'Please select a variant to continue')
-                        : ''
-                    }
-                  >
-                    {enhancing ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                        {t('enhancement.generating')}
-                      </>
-                    ) : (
-                      `${t('enhancement.continueButton')} (${iterationCount}/${MAX_ITERATIONS})`
-                    )}
-                  </Button>
-                </div>
-              )}
-
-              <Button
-                onClick={validateImage}
-                variant="outline"
-                className="w-full"
-              >
-                {t('enhancement.validateButton')}
-              </Button>
-            </TabsContent>
-            
-            {/* TAB 2: Combis/Progression - Show variants initially, then progress flow */}
-            <TabsContent value="combis" className="space-y-4" ref={variantsRef}>
-              {iterationCount === 0 ? (
-                <div className="space-y-4">
-                  {/* 🎨 v8.0.11: Show generation progress indicator */}
-                  {enhancing && enhancedImages.length < 4 && (
-                    <div className="text-center py-6 space-y-4 animate-pulse">
-                      <div className="flex justify-center">
-                        <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                      </div>
-                      <div className="space-y-2">
-                        <h3 className="font-semibold text-primary">
-                          {generationMessage || (language === 'fr'
-                            ? '⏳ Génération des variantes en cours...'
-                            : '⏳ Generating variants...')}
-                        </h3>
-                        {generationProgress && (
-                          <p className="text-sm text-muted-foreground">
-                            {language === 'fr'
-                              ? `Variante ${generationProgress.current}/${generationProgress.total}`
-                              : `Variant ${generationProgress.current}/${generationProgress.total}`}
-                          </p>
-                        )}
-                        {enhancedImages.length > 0 && (
-                          <p className="text-xs text-muted-foreground">
-                            {language === 'fr'
-                              ? `${enhancedImages.length} variante(s) déjà générée(s)`
-                              : `${enhancedImages.length} variant(s) already generated`}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Afficher les 4 variantes initiales */}
-                  {enhancedImages.length > 0 && (
-                    <div className="space-y-4">
-                      <h3 className="font-semibold text-center">
-                        🪄 {enhancedImages.length} {t('enhancement.variantsGenerated')}
-                        {enhancing && enhancedImages.length < 4 && (
-                          <span className="text-sm text-muted-foreground ml-2">
-                            ({language === 'fr' ? 'en cours...' : 'in progress...'})
-                          </span>
-                        )}
-                      </h3>
-
-                      <VariantCarousel
-                        variants={enhancedImages}
-                        variantScores={variantScores}
-                        currentScore={currentScore}
-                        onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
-                        isAnalyzing={analyzing}
-                        highlight={newVariantsHighlight}
-                        strategies={currentStrategies}
-                        originalImageUrl={originalImageUrl}
-                        onRefine={handleRefine}
-                        refinedVariants={refinedVariants}
-                        isRefining={isRefining}
-                      />
-                    </div>
-                  )}
-
-                  {/* Message si aucune variante et pas en cours de génération */}
-                  {!enhancing && enhancedImages.length === 0 && (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <p className="text-sm">
-                        {language === 'fr'
-                          ? 'Aucune variante générée pour le moment.'
-                          : 'No variants generated yet.'}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              ) : iterationCount > 0 ? (
-                <IterationProgressFlow 
-                  currentIteration={iterationCount}
-                  maxIterations={MAX_ITERATIONS}
-                  enhancementMode={enhancementMode || 'balanced'}
-                  currentScore={currentScore}
-                  originalScore={originalScore}
-                  selectedImage={selectedImage}
-                  analyzing={analyzing}
-                />
-              ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p className="text-sm">
-                    {language === 'fr' 
-                      ? 'Aucune stratégie disponible pour le moment. Les stratégies seront affichées lors de la première amélioration.'
-                      : 'No strategies available yet. Strategies will be displayed during the first enhancement.'}
-                  </p>
-                </div>
-              )}
-            </TabsContent>
-            
-            {/* TAB 3: Détails */}
-            <TabsContent value="details" className="space-y-4">
-              <Accordion type="single" collapsible defaultValue={iterationCount === 0 ? "initial" : "scores"}>
-                {/* 🎯 NEW: Initial Analysis Summary (always visible) */}
-                <AccordionItem value="initial">
-                  <AccordionTrigger className="text-sm font-semibold">
-                    📋 {language === 'fr' ? 'Analyse initiale' : 'Initial Analysis'}
-                  </AccordionTrigger>
-                  <AccordionContent className="space-y-4 pt-3">
-                    {/* Original Scores */}
-                    <div className="space-y-2">
-                      <h5 className="text-xs font-semibold text-muted-foreground uppercase">
-                        {language === 'fr' ? 'Scores originaux' : 'Original Scores'}
-                      </h5>
-                      <ScoreBreakdown
-                        themeScore={
-                          originalTheme !== undefined &&
-                          originalTheme >= 0 &&
-                          originalTheme <= 10 &&
-                          isFinite(originalTheme)
-                            ? originalTheme
-                            : undefined
-                        }
-                        technicalScore={
-                          originalTechnical !== undefined &&
-                          originalTechnical >= 0 &&
-                          originalTechnical <= 10 &&
-                          isFinite(originalTechnical)
-                            ? originalTechnical
-                            : undefined
-                        }
-                        aestheticScore={
-                          originalAesthetic !== undefined &&
-                          originalAesthetic >= 0 &&
-                          originalAesthetic <= 10 &&
-                          isFinite(originalAesthetic)
-                            ? originalAesthetic
-                            : undefined
-                        }
-                        preservationScore={
-                          originalPreservation !== undefined &&
-                          originalPreservation >= 0 &&
-                          originalPreservation <= 10 &&
-                          isFinite(originalPreservation)
-                            ? originalPreservation
-                            : undefined
-                        }
-                        finalScore={originalScore}
-                        showLegacyScore={
-                          !(originalTheme !== undefined && originalTheme >= 0 && originalTheme <= 10 && isFinite(originalTheme)) ||
-                          !(originalTechnical !== undefined && originalTechnical >= 0 && originalTechnical <= 10 && isFinite(originalTechnical)) ||
-                          !(originalAesthetic !== undefined && originalAesthetic >= 0 && originalAesthetic <= 10 && isFinite(originalAesthetic)) ||
-                          !(originalPreservation !== undefined && originalPreservation >= 0 && originalPreservation <= 10 && isFinite(originalPreservation))
-                        }
-                        contextWeights={contextWeights}
-                      />
-                    </div>
-                    
-                    {/* Initial Explanation */}
-                    {initialExplanation && (
-                      <div className="space-y-2">
-                        <h5 className="text-xs font-semibold text-muted-foreground uppercase">
-                          {language === 'fr' ? 'Diagnostic' : 'Diagnosis'}
-                        </h5>
-                        <div className="text-sm text-muted-foreground space-y-1">
-                          {initialExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
-                            <p key={idx} className="leading-relaxed">
-                              {line.trim().startsWith('-') || line.trim().startsWith('•') 
-                                ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
-                                : line.trim()
-                              }
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Initial Advice */}
-                    {advice && (
-                      <div className="space-y-2">
-                        <h5 className="text-xs font-semibold text-muted-foreground uppercase">
-                          {language === 'fr' ? 'Conseils d\'amélioration' : 'Improvement Advice'}
-                        </h5>
-                        <div className="text-sm space-y-1">
-                          {advice.split('\n').filter(line => line.trim()).map((line, idx) => (
-                            <div key={idx} className="flex gap-2 leading-relaxed">
-                              <span className="text-primary font-semibold shrink-0">•</span>
-                              <span>{line.trim().replace(/^[-•]\s*/, '')}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </AccordionContent>
-                </AccordionItem>
-                
-                {/* Évolution des scores */}
-                {iterationCount > 0 && (
-                  <AccordionItem value="scores">
-                    <AccordionTrigger className="text-sm font-semibold">
-                      📊 {t('scores.evolution')}
-                    </AccordionTrigger>
-                    <AccordionContent className="space-y-3 pt-3">
-                      <ScoreDelta 
-                        label={t('scores.theme')}
-                        before={iterationCount === 1 ? (originalTheme ?? originalScore) : (previousTheme ?? currentTheme ?? originalScore)}
-                        after={currentTheme ?? originalScore}
-                      />
-                      <ScoreDelta 
-                        label={t('scores.technical')}
-                        before={iterationCount === 1 ? (originalTechnical ?? originalScore) : (previousTechnical ?? currentTechnical ?? originalScore)}
-                        after={currentTechnical ?? originalScore}
-                      />
-                      <ScoreDelta 
-                        label={t('scores.aesthetic')}
-                        before={iterationCount === 1 ? (originalAesthetic ?? originalScore) : (previousAesthetic ?? currentAesthetic ?? originalScore)}
-                        after={currentAesthetic ?? originalScore}
-                      />
-                      <ScoreDelta 
-                        label={t('scores.preservation')}
-                        before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
-                        after={currentPreservation ?? originalScore}
-                      />
-                    </AccordionContent>
-                  </AccordionItem>
-                )}
-                
-                
-                {/* Conseils */}
-                {currentAdvice && (
-                  <AccordionItem value="advice">
-                    <AccordionTrigger className="text-sm font-semibold">
-                      💡 {t('enhancement.nextAdviceTitle')}
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <ScrollArea className="max-h-[50vh] overflow-y-auto pr-4">
-                        <div className="text-sm space-y-1">
-                          {(() => {
-                            const parseAdvice = (advice: string): string[] => {
-                              if (!advice) return [];
-                              
-                              const sanitized = sanitizeAiText(advice);
-                              let lines = sanitized.split('\n').map(l => l.trim()).filter(l => l);
-                              
-                              if (lines.some(l => /^\d+\.\s/.test(l))) {
-                                return lines.map(l => l.replace(/^\d+\.\s*/, '').trim());
-                              }
-                              
-                              if (lines.some(l => /^[-•]\s/.test(l))) {
-                                return lines.map(l => l.replace(/^[-•]\s*/, '').trim());
-                              }
-                              
-                              if (lines.length === 1 && lines[0].length > 150) {
-                                const sentences = lines[0]
-                                  .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
-                                  .map(s => s.trim())
-                                  .filter(s => s.length > 10)
-                                  .map(s => s.endsWith('.') ? s : s + '.');
-                                
-                                if (sentences.length > 1) {
-                                  return sentences;
-                                }
-                              }
-                              
-                              return lines.length > 0 ? lines : [sanitized];
-                            };
-                            
-                            const adviceItems = parseAdvice(currentAdvice);
-                            
-                            if (adviceItems.length === 0) {
-                              return (
-                                <div className="text-sm text-muted-foreground italic whitespace-pre-line">
-                                  {currentAdvice}
-                                </div>
-                              );
-                            }
-                            
-                            return adviceItems.map((item, idx) => (
-                              <div key={idx} className="flex gap-2 leading-relaxed">
-                                <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
-                                <span>{item}</span>
-                              </div>
-                            ));
-                          })()}
-                        </div>
-                      </ScrollArea>
-                    </AccordionContent>
-                  </AccordionItem>
-                )}
-              </Accordion>
+              </TabErrorBoundary>
             </TabsContent>
           </Tabs>
         </Card>
@@ -3640,132 +3297,16 @@ export const EnhancementFlow = ({
       )}
 
       {/* Regression/No Improvement Dialog */}
-      {t && (
-        <AlertDialog open={showRegressionDialog} onOpenChange={setShowRegressionDialog}>
-          <AlertDialogContent className="max-w-md">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="flex items-center gap-2">
-                {pendingRegressionData?.type === 'no_improvement_initial' ? (
-                  <>
-                    <Minus className="w-5 h-5 text-warning" />
-                    {t('enhancement.noImprovementDialog.title')}
-                  </>
-                ) : pendingRegressionData?.newScore < currentScore ? (
-                  <>
-                    <TrendingDown className="w-5 h-5 text-destructive" />
-                    {t('enhancement.regressionDialog.titleRegression')}
-                  </>
-                ) : (
-                  <>
-                    <Minus className="w-5 h-5 text-warning" />
-                    {t('enhancement.regressionDialog.titleStagnation')}
-                  </>
-                )}
-              </AlertDialogTitle>
-              <AlertDialogDescription className="space-y-3 text-left">
-                {pendingRegressionData?.type === 'no_improvement_initial' ? (
-                  <>
-                    <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                      <span className="text-sm text-muted-foreground">{t('enhancement.noImprovementDialog.currentScore')}</span>
-                      <span className="text-lg font-bold">{pendingRegressionData?.previousScore}/10</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                    <span className="text-sm text-muted-foreground">{t('enhancement.noImprovementDialog.bestVariantScore')}</span>
-                    <span className="text-lg font-bold text-warning">
-                      {pendingRegressionData?.bestScore}/10
-                    </span>
-                  </div>
-                  <div className="pt-2 space-y-2">
-                    <p className="text-sm">
-                      {t('enhancement.noImprovementDialog.description')}
-                    </p>
-                    <p className="text-sm font-medium">
-                      {t('enhancement.noImprovementDialog.optionsTitle')}
-                    </p>
-                    <ul className="text-sm space-y-1 list-disc list-inside">
-                      <li><strong>{t('enhancement.noImprovementDialog.options.choose.button').replace('🖼️ ', '')}</strong> : {t('enhancement.noImprovementDialog.options.choose.description')}</li>
-                      <li><strong>{t('enhancement.noImprovementDialog.options.retry.button').replace('🔄 ', '')}</strong> : {t('enhancement.noImprovementDialog.options.retry.description')}</li>
-                    </ul>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                    <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.previousScore')}</span>
-                    <span className="text-lg font-bold">{currentScore.toFixed(1)}/10</span>
-                  </div>
-                  <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
-                    <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.newScore')}</span>
-                    <span className={`text-lg font-bold ${
-                      pendingRegressionData?.newScore < currentScore 
-                        ? 'text-destructive' 
-                        : 'text-warning'
-                    }`}>
-                      {pendingRegressionData?.newScore.toFixed(1)}/10
-                    </span>
-                  </div>
-                  <div className="pt-2 space-y-2">
-                    <p className="text-sm">
-                      {pendingRegressionData?.newScore < currentScore 
-                        ? t('enhancement.regressionDialog.descriptionRegression')
-                        : t('enhancement.regressionDialog.descriptionStagnation')
-                      }
-                    </p>
-                    <p className="text-sm font-medium">
-                      {t('enhancement.regressionDialog.optionsTitle')}
-                    </p>
-                    <ul className="text-sm space-y-1 list-disc list-inside">
-                      <li><strong>{t('enhancement.regressionDialog.options.continue.button').replace('✅ ', '')}</strong> : {t('enhancement.regressionDialog.options.continue.description')}</li>
-                      <li><strong>{t('enhancement.regressionDialog.options.chooseVariant.button').replace('🖼️ ', '')}</strong> : {t('enhancement.regressionDialog.options.chooseVariant.description')}</li>
-                      <li><strong>{t('enhancement.regressionDialog.options.retry.button').replace('🔄 ', '')}</strong> : {t('enhancement.regressionDialog.options.retry.description')}</li>
-                    </ul>
-                  </div>
-                </>
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-            {pendingRegressionData?.type === 'no_improvement_initial' ? (
-              <>
-                <AlertDialogCancel 
-                  onClick={handleRetryWithRefund}
-                  className="sm:w-full"
-                >
-                  {t('enhancement.noImprovementDialog.options.retry.button')}
-                </AlertDialogCancel>
-                <AlertDialogAction 
-                  onClick={handleChooseAnotherVariant}
-                  className="sm:w-full"
-                >
-                  {t('enhancement.noImprovementDialog.options.choose.button')}
-                </AlertDialogAction>
-              </>
-            ) : (
-              <>
-                <AlertDialogCancel 
-                  onClick={handleRetryWithRefund}
-                  className="sm:w-full"
-                >
-                  {t('enhancement.regressionDialog.options.retry.button')}
-                </AlertDialogCancel>
-                <AlertDialogAction 
-                  onClick={handleChooseAnotherVariant}
-                  className="sm:w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground"
-                >
-                  {t('enhancement.regressionDialog.options.chooseVariant.button')}
-                </AlertDialogAction>
-                <AlertDialogAction 
-                  onClick={handleContinueAnyway}
-                  className="sm:w-full"
-                >
-                  {t('enhancement.regressionDialog.options.continue.button')}
-                </AlertDialogAction>
-              </>
-            )}
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      )}
+      <RegressionDialog
+        open={showRegressionDialog}
+        onOpenChange={setShowRegressionDialog}
+        pendingRegressionData={pendingRegressionData}
+        currentScore={currentScore}
+        t={t}
+        onRetryWithRefund={handleRetryWithRefund}
+        onChooseAnotherVariant={handleChooseAnotherVariant}
+        onContinueAnyway={handleContinueAnyway}
+      />
       </div>
       </div>
     </>

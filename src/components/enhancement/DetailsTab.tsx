@@ -1,0 +1,215 @@
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
+import { sanitizeAiText } from "@/lib/utils";
+
+interface DetailsTabProps {
+  language: string;
+  t: (key: string) => any;
+  iterationCount: number;
+  originalTheme?: number;
+  originalTechnical?: number;
+  originalAesthetic?: number;
+  originalPreservation?: number;
+  originalScore: number;
+  currentTheme?: number;
+  currentTechnical?: number;
+  currentAesthetic?: number;
+  currentPreservation?: number;
+  previousTheme: number | null;
+  previousTechnical: number | null;
+  previousAesthetic: number | null;
+  previousPreservation: number | null;
+  contextWeights: any;
+  initialExplanation?: string;
+  advice: string;
+  currentAdvice: string;
+}
+
+const isValidScore = (score: number | undefined): score is number =>
+  score !== undefined && score >= 0 && score <= 10 && isFinite(score);
+
+const parseAdvice = (advice: string): string[] => {
+  if (!advice) return [];
+
+  const sanitized = sanitizeAiText(advice);
+  let lines = sanitized.split('\n').map(l => l.trim()).filter(l => l);
+
+  if (lines.some(l => /^\d+\.\s/.test(l))) {
+    return lines.map(l => l.replace(/^\d+\.\s*/, '').trim());
+  }
+
+  if (lines.some(l => /^[-•]\s/.test(l))) {
+    return lines.map(l => l.replace(/^[-•]\s*/, '').trim());
+  }
+
+  if (lines.length === 1 && lines[0].length > 150) {
+    const sentences = lines[0]
+      .split(/\.\s+(?=[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸŒÆÇ])/)
+      .map(s => s.trim())
+      .filter(s => s.length > 10)
+      .map(s => s.endsWith('.') ? s : s + '.');
+
+    if (sentences.length > 1) {
+      return sentences;
+    }
+  }
+
+  return lines.length > 0 ? lines : [sanitized];
+};
+
+export const DetailsTab = ({
+  language,
+  t,
+  iterationCount,
+  originalTheme,
+  originalTechnical,
+  originalAesthetic,
+  originalPreservation,
+  originalScore,
+  currentTheme,
+  currentTechnical,
+  currentAesthetic,
+  currentPreservation,
+  previousTheme,
+  previousTechnical,
+  previousAesthetic,
+  previousPreservation,
+  contextWeights,
+  initialExplanation,
+  advice,
+  currentAdvice,
+}: DetailsTabProps) => {
+  return (
+    <Accordion type="single" collapsible defaultValue={iterationCount === 0 ? "initial" : "scores"}>
+      {/* Initial Analysis Summary */}
+      <AccordionItem value="initial">
+        <AccordionTrigger className="text-sm font-semibold">
+          📋 {language === 'fr' ? 'Analyse initiale' : 'Initial Analysis'}
+        </AccordionTrigger>
+        <AccordionContent className="space-y-4 pt-3">
+          {/* Original Scores */}
+          <div className="space-y-2">
+            <h5 className="text-xs font-semibold text-muted-foreground uppercase">
+              {language === 'fr' ? 'Scores originaux' : 'Original Scores'}
+            </h5>
+            <ScoreBreakdown
+              themeScore={isValidScore(originalTheme) ? originalTheme : undefined}
+              technicalScore={isValidScore(originalTechnical) ? originalTechnical : undefined}
+              aestheticScore={isValidScore(originalAesthetic) ? originalAesthetic : undefined}
+              preservationScore={isValidScore(originalPreservation) ? originalPreservation : undefined}
+              finalScore={originalScore}
+              showLegacyScore={
+                !isValidScore(originalTheme) ||
+                !isValidScore(originalTechnical) ||
+                !isValidScore(originalAesthetic) ||
+                !isValidScore(originalPreservation)
+              }
+              contextWeights={contextWeights}
+            />
+          </div>
+
+          {/* Initial Explanation */}
+          {initialExplanation && (
+            <div className="space-y-2">
+              <h5 className="text-xs font-semibold text-muted-foreground uppercase">
+                {language === 'fr' ? 'Diagnostic' : 'Diagnosis'}
+              </h5>
+              <div className="text-sm text-muted-foreground space-y-1">
+                {initialExplanation.split('\n').filter(line => line.trim()).map((line, idx) => (
+                  <p key={idx} className="leading-relaxed">
+                    {line.trim().startsWith('-') || line.trim().startsWith('•')
+                      ? `• ${line.trim().replace(/^[-•]\s*/, '')}`
+                      : line.trim()
+                    }
+                  </p>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Initial Advice */}
+          {advice && (
+            <div className="space-y-2">
+              <h5 className="text-xs font-semibold text-muted-foreground uppercase">
+                {language === 'fr' ? 'Conseils d\'amélioration' : 'Improvement Advice'}
+              </h5>
+              <div className="text-sm space-y-1">
+                {advice.split('\n').filter(line => line.trim()).map((line, idx) => (
+                  <div key={idx} className="flex gap-2 leading-relaxed">
+                    <span className="text-primary font-semibold shrink-0">•</span>
+                    <span>{line.trim().replace(/^[-•]\s*/, '')}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </AccordionContent>
+      </AccordionItem>
+
+      {/* Score Evolution */}
+      {iterationCount > 0 && (
+        <AccordionItem value="scores">
+          <AccordionTrigger className="text-sm font-semibold">
+            📊 {t('scores.evolution')}
+          </AccordionTrigger>
+          <AccordionContent className="space-y-3 pt-3">
+            <ScoreDelta
+              label={t('scores.theme')}
+              before={iterationCount === 1 ? (originalTheme ?? originalScore) : (previousTheme ?? currentTheme ?? originalScore)}
+              after={currentTheme ?? originalScore}
+            />
+            <ScoreDelta
+              label={t('scores.technical')}
+              before={iterationCount === 1 ? (originalTechnical ?? originalScore) : (previousTechnical ?? currentTechnical ?? originalScore)}
+              after={currentTechnical ?? originalScore}
+            />
+            <ScoreDelta
+              label={t('scores.aesthetic')}
+              before={iterationCount === 1 ? (originalAesthetic ?? originalScore) : (previousAesthetic ?? currentAesthetic ?? originalScore)}
+              after={currentAesthetic ?? originalScore}
+            />
+            <ScoreDelta
+              label={t('scores.preservation')}
+              before={iterationCount === 1 ? (originalPreservation ?? originalScore) : (previousPreservation ?? currentPreservation ?? originalScore)}
+              after={currentPreservation ?? originalScore}
+            />
+          </AccordionContent>
+        </AccordionItem>
+      )}
+
+      {/* Current Advice */}
+      {currentAdvice && (
+        <AccordionItem value="advice">
+          <AccordionTrigger className="text-sm font-semibold">
+            💡 {t('enhancement.nextAdviceTitle')}
+          </AccordionTrigger>
+          <AccordionContent>
+            <ScrollArea className="max-h-[50vh] overflow-y-auto pr-4">
+              <div className="text-sm space-y-1">
+                {(() => {
+                  const adviceItems = parseAdvice(currentAdvice);
+
+                  if (adviceItems.length === 0) {
+                    return (
+                      <div className="text-sm text-muted-foreground italic whitespace-pre-line">
+                        {currentAdvice}
+                      </div>
+                    );
+                  }
+
+                  return adviceItems.map((item, idx) => (
+                    <div key={idx} className="flex gap-2 leading-relaxed">
+                      <span className="text-primary font-semibold shrink-0">{idx + 1}.</span>
+                      <span>{item}</span>
+                    </div>
+                  ));
+                })()}
+              </div>
+            </ScrollArea>
+          </AccordionContent>
+        </AccordionItem>
+      )}
+    </Accordion>
+  );
+};

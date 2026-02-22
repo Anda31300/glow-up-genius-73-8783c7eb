@@ -1,0 +1,606 @@
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { addPendingHistory } from "@/lib/pendingQueue";
+
+// ========================================
+// TYPES
+// ========================================
+
+export interface AnalysisResult {
+  score?: number;
+  theme_relevance?: number;
+  technical_quality?: number;
+  aesthetic_appeal?: number;
+  identity_preservation?: number;
+  final_score?: number;
+  explanation: string;
+  advice: string;
+  historyId: string;
+  auto_chosen_mode?: string;
+  auto_mode_reasoning?: string;
+  contextualWeights?: any;
+  analysisData?: any;
+}
+
+export interface AnalysisProgress {
+  elapsedSeconds: number;
+  attempt: number;
+  maxAttempts: number;
+  status: 'analyzing' | 'retrying' | 'compressing';
+}
+
+interface AnalyzeImageParams {
+  cat: string;
+  subCat: string;
+  derivs: string[];
+  mode: 'auto' | 'subtle' | 'balanced' | 'intense';
+}
+
+interface UseImageAnalysisDeps {
+  user: any;
+  imageData: string;
+  renderMode: 'faithful' | 'creative';
+  targetAspectRatio: string;
+  removalPoints: any[];
+  language: string;
+  backendUp: boolean;
+  credits: number | null;
+  creditsLoading: boolean;
+  isAdmin: boolean;
+  compressImage: (file: File, options: any) => Promise<File>;
+  navigate: (path: string) => void;
+  t: (key: string) => any;
+  setStep: (step: string) => void;
+  setOriginalImageUrl: (url: string) => void;
+  setEnhancementMode: (mode: any) => void;
+  setImageData: (data: any) => void;
+}
+
+// ========================================
+// HOOK
+// ========================================
+
+export function useImageAnalysis(deps: UseImageAnalysisDeps) {
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisProgress, setAnalysisProgress] = useState<AnalysisProgress>({
+    elapsedSeconds: 0,
+    attempt: 0,
+    maxAttempts: 2,
+    status: 'analyzing'
+  });
+  const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
+  const [dynamicStrategies, setDynamicStrategies] = useState<any[]>([]);
+  const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
+  const [loadingStrategies, setLoadingStrategies] = useState(false);
+
+  const analyzeImage = async ({ cat, subCat, derivs, mode }: AnalyzeImageParams) => {
+    const { user, imageData, renderMode, targetAspectRatio, removalPoints, language,
+            backendUp, credits, creditsLoading, isAdmin, compressImage, navigate, t,
+            setStep, setOriginalImageUrl, setEnhancementMode, setImageData } = deps;
+
+    let extractedCombinations: any[] = [];
+
+    // Check if user is authenticated
+    if (!user) {
+      toast.error('Veuillez vous connecter pour analyser une image', {
+        action: {
+          label: 'Se connecter',
+          onClick: () => navigate('/auth')
+        }
+      });
+      setStep('category');
+      return;
+    }
+
+    // Check credits BEFORE starting
+    if (!creditsLoading && !isAdmin && credits !== null && credits < 1) {
+      toast.error(t('upload.errors.insufficientCredits') || 'Crédits insuffisants: 1 requis pour analyser.', {
+        description: 'Consultez nos offres pour continuer',
+        action: {
+          label: 'Voir les offres',
+          onClick: () => navigate('/plans')
+        }
+      });
+      setStep('category');
+      return;
+    }
+
+    setAnalyzing(true);
+    const analysisStartTime = Date.now();
+
+    // Timer for progressive feedback
+    const progressInterval = setInterval(() => {
+      setAnalysisProgress(prev => ({
+        ...prev,
+        elapsedSeconds: prev.elapsedSeconds + 1
+      }));
+    }, 1000);
+
+    const MAX_RETRIES = 2;
+    let attempt = 0;
+    let data: any = null;
+    let analyzeError: any = null;
+    let blob: Blob | null = null;
+    let compressedFile: File | null = null;
+
+    while (attempt < MAX_RETRIES) {
+      try {
+        console.log(`🚀 [Upload] Starting analysis attempt ${attempt + 1}/${MAX_RETRIES}`);
+
+        const base64Data = imageData.includes(',') ? imageData.split(',')[1] : imageData;
+        blob = await fetch(`data:image/jpeg;base64,${base64Data}`).then(r => r.blob());
+
+        console.log('[Upload] Original blob size:', blob.size);
+        setAnalysisProgress(prev => ({ ...prev, status: 'compressing' }));
+
+        compressedFile = await compressImage(
+          new File([blob], 'image.jpg', { type: 'image/jpeg' }),
+          { maxSizeMB: 0.5, maxWidthOrHeight: 1536, initialQuality: 0.8 }
+        );
+        console.log('[Upload] 🎯 Compressed to:', compressedFile.size, 'bytes (~', (compressedFile.size / 1024).toFixed(0), 'KB)');
+
+        const compressedBase64 = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const result = reader.result as string;
+            resolve(result.split(',')[1]);
+          };
+          reader.readAsDataURL(compressedFile);
+        });
+
+        console.log('🎯 [DIAGNOSTIC] About to invoke analyze-image', {
+          timestamp: new Date().toISOString(),
+          payloadSize: `~${(compressedBase64.length / 1024).toFixed(0)}KB`,
+          category: cat,
+          subCategory: subCat,
+          userId: user?.id,
+          attempt: attempt + 1,
+          maxAttempts: MAX_RETRIES
+        });
+
+        setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'analyzing' }));
+
+        const invokePromise = supabase.functions.invoke('analyze-image', {
+          body: {
+            imageBase64: compressedBase64,
+            category: cat,
+            subCategory: subCat,
+            derivatives: derivs,
+            language,
+            enhancementMode: mode,
+            renderMode: renderMode,
+            variantIndex: 0,
+            iterationCount: 0,
+            targetAspectRatio: targetAspectRatio,
+            removalPoints: removalPoints,
+          },
+        });
+
+        const invokeTimeout = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('ANALYZE_TIMEOUT')), 120000)
+        );
+
+        const response = await Promise.race([invokePromise, invokeTimeout]) as any;
+
+        console.log('✅ [DIAGNOSTIC] analyze-image response received', {
+          timestamp: new Date().toISOString(),
+          hasData: !!response.data,
+          hasError: !!response.error,
+          dataKeys: response.data ? Object.keys(response.data) : [],
+          attempt: attempt + 1
+        });
+
+        if (response.error) {
+          if (response.error.name === 'AbortError' && attempt < MAX_RETRIES - 1) {
+            console.warn(`[Upload] Timeout on attempt ${attempt + 1}, retrying in 2s...`);
+            attempt++;
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            continue;
+          }
+          const enrichedError: any = new Error(response.error.message || 'Request failed');
+          enrichedError.status = (response.error as any).status ?? (response.error as any).code ?? undefined;
+          throw enrichedError;
+        }
+
+        data = response.data as any;
+
+        if (data && data.ok === false) {
+          if (data.status === 402 || data.code === 'LOVABLE_AI_CREDITS_EXHAUSTED') {
+            console.error('[Upload] 💳 Lovable AI credits exhausted');
+            toast.error('Crédits Lovable AI épuisés', {
+              description: 'Les crédits AI du workspace sont épuisés.',
+              action: {
+                label: 'Recharger les crédits',
+                onClick: () => window.open('https://lovable.dev/settings/workspace/usage', '_blank')
+              },
+              duration: 10000
+            });
+            setStep('category');
+            setAnalyzing(false);
+            return;
+          }
+
+          const softErr: any = new Error(data.message || 'Analysis failed');
+          softErr.status = data.status || data.code || undefined;
+          throw softErr;
+        }
+        break;
+
+      } catch (err: any) {
+        analyzeError = err;
+        if (attempt >= MAX_RETRIES - 1) {
+          clearInterval(progressInterval);
+          throw err;
+        }
+        console.warn(`[Upload] Attempt ${attempt + 1} failed:`, err.message);
+        setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'retrying' }));
+        attempt++;
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
+    }
+
+    try {
+      console.log('[Upload] ✅ Analysis response received:', data);
+
+      console.log('[Upload] 🔍 DIAGNOSTIC - Backend data structure:', {
+        hasStrategies: !!data.strategies,
+        strategiesCount: data.strategies?.length || 0,
+        hasSuggestedMode: !!data.suggested_mode,
+        allKeys: Object.keys(data)
+      });
+
+      if (blob && compressedFile) {
+        console.log('[Upload] 📊 Telemetry', {
+          attempt: analysisProgress.attempt,
+          elapsedMs: Date.now() - analysisStartTime,
+          originalSizeMB: (blob.size / (1024 * 1024)).toFixed(2),
+          compressedSizeMB: (compressedFile.size / (1024 * 1024)).toFixed(2),
+          category: cat,
+          subCategory: subCat
+        });
+      }
+
+      if (!data || (!data.score && !data.final_score)) {
+        throw new Error('Invalid response from analysis service');
+      }
+
+      // Phase 2: Single "strategies" format from backend
+      let isGenericFallback = false;
+
+      if (Array.isArray(data.strategies) && data.strategies.length > 0) {
+        extractedCombinations = data.strategies;
+        console.log('[Upload] ✅ Using strategies from backend:', extractedCombinations.length);
+      } else {
+        console.warn('[Upload] ⚠️ No strategies from backend — using fallback');
+        isGenericFallback = true;
+        if (data.advice) {
+          const adviceLines = data.advice.split('\n').filter((line: string) => line.trim());
+          extractedCombinations = adviceLines.slice(0, 4).map((line: string, idx: number) => ({
+            strategyIndex: idx,
+            name: `Stratégie ${idx + 1}`,
+            description: line.trim().replace(/^[-•]\s*/, ''),
+            coherentPrompt: '',
+            technical_focus: ['general'],
+            parameters: {}
+          }));
+        }
+      }
+
+      const normalizedCombinations = extractedCombinations.map((s: any, idx: number) => ({
+        ...s,
+        label: s.name || `Stratégie ${idx + 1}`,
+        description: s.description || '',
+        parameters: s.parameters || {},
+        coherentPrompt: s.coherentPrompt || ''
+      }));
+
+      console.log('[Upload] ✅ Strategies:', normalizedCombinations.map((s: any) => s.name));
+
+      if (normalizedCombinations.length > 0 && !isGenericFallback) {
+        const firstLabel = normalizedCombinations[0]?.label || '';
+        if (firstLabel === 'Composition & Cadrage' || firstLabel.includes('Composition & Cadrage')) {
+          console.warn('[Upload] ⚠️ DETECTED GENERIC FALLBACK FROM BACKEND');
+          isGenericFallback = true;
+          toast.warning('Stratégies génériques utilisées', {
+            description: 'L\'IA n\'a pas pu générer de stratégies personnalisées.',
+            duration: 5000
+          });
+        }
+      }
+
+      setAdviceCombinations(normalizedCombinations);
+      extractedCombinations = normalizedCombinations;
+
+      if (data.suggested_mode) {
+        setSuggestedMode(data.suggested_mode);
+      }
+
+      if (data.series_detected) {
+        toast.info('✅ Image déjà optimisée détectée', {
+          description: `Cette image a déjà été améliorée (score d'origine : ${data.original_score?.toFixed(1) || 'N/A'}).`,
+          duration: 8000,
+        });
+      }
+
+      if (data.adjusted_for_consistency) {
+        toast.warning('Score ajusté pour cohérence', {
+          description: 'Le score a été ajusté pour maintenir la cohérence.',
+          duration: 5000,
+        });
+      }
+
+      if (data.determined_mode) {
+        const determinedMode = data.determined_mode;
+        if (mode === 'auto') {
+          console.log('[Upload] 🤖 AUTO mode - Using determined mode:', determinedMode);
+          setEnhancementMode(determinedMode);
+          if (data.auto_mode_reasoning) {
+            toast.success(`Mode automatique : ${determinedMode.toUpperCase()}`, {
+              description: data.auto_mode_reasoning,
+              duration: 6000,
+            });
+          }
+        }
+      }
+
+      // Upload image to Storage
+      let imageUrl = imageData;
+      if (backendUp && user) {
+        try {
+          const base64Data = imageData.split(',')[1];
+          const byteCharacters = atob(base64Data);
+          const byteNumbers = new Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          const uploadBlob = new Blob([byteArray], { type: 'image/jpeg' });
+
+          const timestamp = Date.now();
+          const randomStr = Math.random().toString(36).substring(7);
+          const filename = `${user.id}/original-${timestamp}-${randomStr}.jpg`;
+
+          const finalUploadPromise = supabase.storage
+            .from('generated-images')
+            .upload(filename, uploadBlob, {
+              contentType: 'image/jpeg',
+              cacheControl: '3600',
+              upsert: false
+            });
+
+          const finalUploadTimeout = new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('FINAL_UPLOAD_TIMEOUT')), 20000)
+          );
+
+          const { data: uploadData, error: uploadError } = await Promise.race([
+            finalUploadPromise,
+            finalUploadTimeout
+          ]) as any;
+
+          if (!uploadError && uploadData) {
+            const { data: { publicUrl } } = supabase.storage
+              .from('generated-images')
+              .getPublicUrl(filename);
+            imageUrl = publicUrl;
+            setOriginalImageUrl(publicUrl);
+            console.log('[Upload] Image uploaded to Storage:', imageUrl);
+          }
+        } catch (uploadErr) {
+          console.warn('[Upload] Failed to upload image to Storage:', uploadErr);
+        }
+      }
+
+      // Save to history
+      let historyId = 'temp-' + Date.now();
+      if (backendUp && user) {
+        try {
+          const { data: insertData, error } = await Promise.race([
+            supabase.from('history').insert({
+              user_id: user.id,
+              image_url: imageUrl,
+              category: cat,
+              sub_category: subCat,
+              score_original: data.final_score || data.score,
+              score_theme: data.theme_relevance,
+              score_technical: data.technical_quality,
+              score_adherence: data.adherence_score,
+              score_aesthetic: data.aesthetic_appeal,
+              score_preservation: data.identity_preservation,
+              explanation: data.explanation,
+              advice: data.advice,
+              derivatives: derivs,
+              advice_combinations: data.advice_combinations || null,
+              suggested_mode: data.suggested_mode || null,
+              enhancement_mode: mode,
+              auto_chosen_mode: data.determined_mode || null,
+              auto_mode_reasoning: data.auto_mode_reasoning || null,
+            }).select().single(),
+            new Promise((_, reject) =>
+              setTimeout(() => reject(new Error('DB timeout')), 3000)
+            )
+          ]) as any;
+
+          if (!error && insertData) {
+            historyId = insertData.id;
+            console.log('[Upload] Saved to history DB:', historyId);
+          } else {
+            throw error;
+          }
+        } catch (dbErr) {
+          console.warn('[Upload] DB insert failed, using localStorage:', dbErr);
+          const pending = addPendingHistory({
+            imageUrl: imageUrl,
+            category: cat,
+            subCategory: subCat,
+            score: data.final_score || data.score,
+            explanation: data.explanation,
+            advice: data.advice,
+            derivatives: derivs,
+          });
+          if (pending) historyId = pending.id;
+        }
+      } else {
+        const pending = addPendingHistory({
+          imageUrl: imageUrl,
+          category: cat,
+          subCategory: subCat,
+          score: data.final_score || data.score,
+          explanation: data.explanation,
+          advice: data.advice,
+          derivatives: derivs,
+        });
+        if (pending) historyId = pending.id;
+      }
+
+      setResult({ ...data, historyId, contextualWeights: data.contextualWeights });
+      setSuggestedMode(data.suggestedMode || null);
+
+      // Fetch auto mode data
+      if (mode === 'auto' && historyId && backendUp) {
+        try {
+          const { data: autoData, error: autoError } = await supabase
+            .from('history')
+            .select('auto_chosen_mode, auto_mode_reasoning')
+            .eq('id', historyId)
+            .maybeSingle();
+
+          if (!autoError && autoData) {
+            setResult(prev => prev ? {
+              ...prev,
+              auto_chosen_mode: autoData.auto_chosen_mode,
+              auto_mode_reasoning: autoData.auto_mode_reasoning
+            } : prev);
+          }
+        } catch (err) {
+          console.warn('[Upload] Failed to fetch auto mode data:', err);
+        }
+      }
+
+      setStep('result');
+      toast.success(t('upload.success.analysisComplete'));
+
+      setLoadingStrategies(true);
+      try {
+        console.log('[Upload] ✅ Using Gemini strategies from analyze-image:', extractedCombinations?.length || 0);
+      } catch (stratErr: any) {
+        console.warn('[Upload] Strategy setup:', stratErr.message);
+      } finally {
+        setLoadingStrategies(false);
+      }
+
+    } catch (error: any) {
+      console.error('[Upload] ❌ Analysis failed after retries:', error);
+      clearInterval(progressInterval);
+
+      const status = error?.status;
+      const msg = error?.message || '';
+
+      console.log('[Upload] 📊 Telemetry (FAILED)', {
+        attempt: analysisProgress.attempt,
+        elapsedMs: Date.now() - analysisStartTime,
+        errorCode: msg,
+        status
+      });
+
+      if (msg.includes('AI_TIMEOUT') || msg.includes('ANALYZE_TIMEOUT')) {
+        toast.error('⏱️ Analyse trop longue', {
+          description: 'Essayez avec une image plus légère (≤1024px).',
+          action: {
+            label: '📷 Prendre une nouvelle photo',
+            onClick: () => {
+              setStep('upload');
+              setImageData(null);
+            }
+          },
+          duration: 10000
+        });
+      }
+      else if (status === 402 || /LOVABLE_AI_CREDITS_EXHAUSTED/i.test(msg)) {
+        toast.error('💳 Crédits Lovable AI épuisés', {
+          description: 'Les crédits AI du workspace sont épuisés.',
+          action: {
+            label: 'Recharger',
+            onClick: () => window.open('https://lovable.dev/settings/workspace/usage', '_blank')
+          },
+          duration: 10000
+        });
+      }
+      else if (/INSUFFICIENT_CREDITS/i.test(msg)) {
+        toast.error('💰 Crédits insuffisants', {
+          description: '1 crédit requis pour analyser.',
+          action: {
+            label: 'Voir les offres',
+            onClick: () => navigate('/plans')
+          },
+          duration: 10000
+        });
+      }
+      else if (msg.includes('NETWORK') || msg.includes('Failed to fetch') || msg.includes('UPLOAD_TIMEOUT')) {
+        toast.error('🌐 Problème de connexion', {
+          description: 'Vérifiez votre connexion internet et réessayez.',
+          action: {
+            label: 'Réessayer',
+            onClick: () => setStep('category')
+          },
+          duration: 8000
+        });
+      }
+      else if (
+        status === 401 ||
+        status === 403 ||
+        /Authentication failed|invalid claim|bad_jwt|missing sub claim/i.test(msg)
+      ) {
+        toast.error('🔐 Session expirée', {
+          description: 'Veuillez vous reconnecter.',
+          action: {
+            label: 'Se connecter',
+            onClick: () => navigate('/auth')
+          },
+          duration: 8000
+        });
+      }
+      else {
+        toast.error('❌ Échec de l\'analyse', {
+          description: 'Une erreur inattendue s\'est produite.',
+          action: {
+            label: 'Recommencer',
+            onClick: () => setStep('upload')
+          },
+          duration: 8000
+        });
+      }
+
+      setStep('category');
+    } finally {
+      clearInterval(progressInterval);
+      setAnalyzing(false);
+      setAnalysisProgress({ elapsedSeconds: 0, attempt: 0, maxAttempts: 2, status: 'analyzing' });
+    }
+  };
+
+  const resetAnalysis = () => {
+    setResult(null);
+    setAdviceCombinations([]);
+    setDynamicStrategies([]);
+    setSuggestedMode(null);
+    setLoadingStrategies(false);
+    setAnalyzing(false);
+  };
+
+  return {
+    result,
+    setResult,
+    analyzing,
+    analysisProgress,
+    adviceCombinations,
+    setAdviceCombinations,
+    dynamicStrategies,
+    suggestedMode,
+    setSuggestedMode,
+    loadingStrategies,
+    analyzeImage,
+    resetAnalysis,
+  };
+}
