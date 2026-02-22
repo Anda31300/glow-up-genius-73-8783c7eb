@@ -1,39 +1,28 @@
-MISSION : MASTER CANVAS - UNIVERSAL OPTICAL RESTORATION & ARTISTIC PADDING
-Claude, nous avons un problème de "pollution générative" : le Master Canvas redessine le sujet avec un aspect "plastique IA" au lieu de simplement le déflouter. De plus, le cadrage est "étouffé". 
+MISSION : ALIGNEMENT DES DONNÉES & KILL SILENT FAIL (V13.7)
+Claude, tu as trouvé la faille. Le mot "original" est interprété différemment par le pilote et par le moteur de prompt. On va corriger cette incohérence et arrêter les échecs silencieux.
 
-TA MISSION : Transformer le Master Canvas en Hub de Restauration Optique Universel. S'applique à TOUTES les catégories.
+TA MISSION : Harmoniser la logique de ratio et sécuriser l'exécution.
 
-🛑 ÉTAPE 1 : GÉOMÉTRIE "BREATHING ROOM" (TOUTES CATÉGORIES)
-Le sujet est trop près des bords.
-- Modifie `prepareMasterCanvas` : Applique un `SAFE_ZONE_MULTIPLIER = 0.85`. 
-- L'image originale doit occuper au maximum 85% de la hauteur/largeur du canvas final. 
-- Force un padding de sécurité ("Air") tout autour du sujet pour une composition photographique équilibrée.
+🛑 ÉTAPE 1 : HARMONISATION DU RATIO (index.ts)
+Avant le bloc `requiresMasterCanvas`, tu DOIS transformer le mot "original" en une valeur de ratio réelle.
+- Si `targetAspectRatio === 'original'`, alors `targetAspectRatio` doit devenir la valeur de `detectedOriginalRatio`.
+- Code : `if (targetAspectRatio === 'original') { targetAspectRatio = detectedOriginalRatio; }`
+- Résultat : `userRequestedRatioChange` sera maintenant TOUJOURS basé sur une comparaison de valeurs réelles (ex: 9:16 vs 1:1) et non sur le mot "original".
 
-🛑 ÉTAPE 2 : MATRICE DE FORCE ASYMÉTRIQUE (STRENGTH MASKING)
-Nano Banana ne doit pas avoir la même force partout.
-- ZONE SUJET (Originale) : Force = 0.40 (Restoration Only).
-- ZONE EXTENSION (Outpainting) : Force = 0.85 (Generation).
-Instruction : "Do NOT redraw the subject. Use optical deconvolution to recover sharpness from original pixels only."
+🛑 ÉTAPE 2 : STOP AU SILENT FAIL (index.ts)
+Le `try/catch` à la ligne 438 tue le diagnostic.
+- Dans le `catch (error)`, ajoute un log d'erreur massif : 
+  `console.error('[CRITICAL MC ERROR] Master Canvas failed:', error);`
+- Si `prepareMasterCanvas` échoue, on ne doit pas laisser les variantes tenter un outpainting de secours. 
+- Force `effectiveOriginalRatio = targetAspectRatio` dans le catch pour "neutraliser" toute tentative d'outpainting ultérieure si la Passe 1 a échoué.
 
-🛑 ÉTAPE 3 : VOCABULAIRE SCIENTIFIQUE PAR CATÉGORIE (SCALING UNIVERSAL)
-Remplace les instructions génériques par des termes de physique optique dans `getMasterCanvasInstructions` :
+🛑 ÉTAPE 3 : SYNCHRONISATION promptGenerator.ts
+Vérifie que `needsAspectRatioChange` dans le promptGenerator n'utilise plus le string "original".
+- Il doit comparer deux ratios normalisés. 
+- Si `targetAspectRatio` et `effectiveOriginalRatio` sont identiques (ce qui sera le cas si MC a tourné OU si on a fait l'Étape 1 ci-dessus), l'outpainting des variantes sera enfin désactivé.
 
-1. HUMAINS : 
-   - "Restore epidermal translucency and subsurface scattering (SSS). Preserve vellus hair and unique skin topology. NO smoothing."
-2. ANIMAUX : 
-   - "Restore individual hair follicle definition using Kajiya-Kay shading. Preserve whisker roots and tapetum lucidum eye shine."
-3. FOOD : 
-   - "Enhance Maillard reaction accuracy and liquid surface tension. Restore micro-textures of fresh ingredients. NO plastic look."
-4. PRODUITS : 
-   - "Maintain Glass IOR (1.52) and Metal Fresnel reflections. Protect OCR text areas with 100% legibility lock."
-5. ARCHITECTURE : 
-   - "Preserve vanishing points and material-correct patina. Maintain structural line integrity without warping."
-
-🛑 ÉTAPE 4 : CLONAGE DE SCÈNE (LOI DE FER)
-- Instruction : "SCENE CLONING: Do not hallucinate a new environment. Sample the ISO noise, color temperature, and luminance of the original image. The extension must be a SEAMLESS CLONE of the original's atmospheric profile."
-
-🛑 ÉTAPE 5 : OVERLAY "SMART-BYPASS"
-- SI `isBlurry` : Pas d'overlay (on garde la version défloutée de Nano).
-- SI `isSharp` : Overlay avec Feathering de 30px (pour protéger les pixels parfaits).
-
-LIVRABLE : Un Master Canvas qui livre une image NETTE, BIEN CADRÉE et AUTHENTIQUE, prête pour la sublimation finale par les variantes.
+LIVRABLE : Une logique de ratio unifiée où "original" n'est plus une source de conflit, et une visibilité totale sur les erreurs de la Passe 1.
+💡 Pourquoi c'est la solution ?
+L'Alignement : En remplaçant "original" par la valeur détectée dès le début (ex: '9:16'), le test targetAspectRatio !== effectiveOriginalRatio devient false immédiatement si l'utilisateur n'a rien demandé.
+La Sécurité : Le Master Canvas ne sera plus "sauté" par erreur si le ratio est différent, et les variantes ne tenteront plus de "réparer" un Master Canvas qui n'a pas eu lieu.
+La Visibilité : Si Nano Banana (Replicate) renvoie une erreur en Passe 1, tu le verras enfin dans les logs au lieu d'avoir un résultat bizarre sans explication.

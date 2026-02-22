@@ -106,6 +106,7 @@ const UploadZone = ({ onUpload }: UploadZoneProps) => {
             isDragging ? "scale-105" : ""
           }`}
         >
+          <label htmlFor="file-input-upload" className="sr-only">Upload image</label>
           <input
             id="file-input-upload"
             ref={fileInputRef}

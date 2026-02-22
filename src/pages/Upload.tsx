@@ -153,6 +153,7 @@ const Upload = () => {
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label="Go back"
                 onClick={() => {
                   if (step === 'category') setStep('upload');
                   else if (step === 'mode') setStep('category');
@@ -184,7 +185,7 @@ const Upload = () => {
             {step === 'upload' && t('upload.subtitle.upload')}
             {step === 'category' && t('upload.subtitle.category')}
             {step === 'mode' && (language === 'fr' ? 'Choisissez l\'intensité pour les 4 variantes' : 'Choose intensity for the 4 variants')}
-            {step === 'analyzing' && t('upload.subtitle.analyzing')}
+            {step === 'analyzing' && <span role="status" aria-live="polite">{t('upload.subtitle.analyzing')}</span>}
             {step === 'result' && `${t('upload.result.score') || 'Score'}: ${((result?.final_score ?? result?.score) ?? 0).toFixed(1)}/10`}
           </p>
         </div>

@@ -4,59 +4,36 @@ Avant d'écrire une seule ligne de code, tu dois LIRE ET INTÉGRER ce document m
 PROMPT_UNIVERSAL_INSTRUCTIONS.md (Suit tout de A à Z IMPERATIVEMENT;Ta Loi : Anti-régression, Checklist).
 ALERTE ROUGE : L'OPTIMISEUR DÉTRUIT LES PROMPTS FAITHFUL
 
-MISSION : FORENSIC CATEGORY AUDIT & SEMANTIC ANCHORING
-Claude, nous avons un échec critique sur le Plan 1 (Master Canvas). Sur une image de chat floue :
-1. La tête a été coupée.
-2. Le décor original (sombre) a été remplacé par un jardin (hallucination interdite en Faithful).
-3. La tête flotte (rupture anatomique).
-4. Le flou original n'a pas été traité en Passe 1.
+MISSION : RESTAURATION DE L'ÉTANCHÉITÉ ARCHITECTURALE (URGENT)
+Claude, nous avons une régression majeure. Le Master Canvas ne s'exécute plus et les variantes polluent l'image avec un outpainting non désiré. Tu as brisé l'étanchéité entre la Passe 1 (Structure) et la Passe 2 (Retouche).
 
-TA MISSION : Réaliser un AUDIT DE PRÉSERVATION EXHAUSTIF pour chaque catégorie afin de définir ce qui est "SACRÉ" (verrouillé) et ce qui est "MUTABLE" (étendu).
+TA MISSION : Rétablir le flux séquentiel strict en suivant scrupuleusement les versions v12.4, v9.1.0 et v12.9 de l'architecture.
 
-🛑 PHASE 1 : DIAGNOSTIC DU CRASH "CHAT"
-Analyse pourquoi Nano Banana a halluciné un jardin et une tête flottante. 
-- Est-ce un problème de prompt de Passe 1 trop vague ? 
-- Est-ce que le 'requiresMasterCanvas' autorise trop de liberté générative ?
-- Pourquoi la Passe 1 n'a-t-elle pas exécuté le défloutage prioritairement ?
+🛑 ÉTAPE 1 : RESTAURER LE "FLAG CLEANUP" (enhance-image/index.ts)
+Juste après l'appel de `prepareMasterCanvas`, tu DOIS impérativement rétablir ces lignes (Architecture v12.4) :
+1. `effectiveOriginalRatio = targetAspectRatio;` // Désactive l'outpainting pour les variantes.
+2. `workingImage = masterCanvasResult.image;` // Transmet le canevas propre aux variantes.
+3. `if (removalPoints.length > 0) { removalPoints = []; }` // Vide l'effaceur car déjà traité en Passe 1.
 
-📋 PHASE 2 : GRILLE D'AUDIT PAR CATÉGORIE (À COMPLÉTER À FOND)
-Pour chaque catégorie ci-dessous, liste les "Ancres Sémantiques" que le Master Canvas doit verrouiller en pixel-perfect :
+🛑 ÉTAPE 2 : AUDIT & RESTAURATION "DIGITAL DARKROOM" v9.1.0 (promptGenerator.ts)
+Compare tes fonctions actuelles avec la section v9.1.0 du document.
+- RESTAURE l'intégrité des 4 moteurs : "Le Sculpteur" (V1), "Le Coloriste" (V2), "L'Opticien" (V3), "Le Restaurateur" (V4).
+- SUPPRIME toute instruction d'extension (outpainting, frame, background generation) que tu aurais pu injecter à l'intérieur de ces fonctions.
+- RÈGLE DE FER : Les variantes ne doivent faire que de la retouche mathématique par zones. Elles doivent être "aveugles" au changement de ratio.
 
-1. HUMAINS (Selfie/Portrait) :
-   - Ancres : (ex: Structure osseuse, implantation cheveux, iris)
-   - Extension autorisée : (ex: Épaules, vêtements existants)
-   - Règle de décor : (ex: Extension du mur/bokeh original uniquement)
+🛑 ÉTAPE 3 : SÉCURISATION DU RAFFINEMENT ATOMIQUE v12.9
+- Ne casse pas la logique `isRefinement`. 
+- Si `isRefinement` est TRUE, le système doit continuer de passer l'image originale (base64) pour l'Identity Pass, MAIS le ratio doit rester celui de la `workingImage` (le canevas déjà étendu).
 
-2. GROUPES (Couple/Famille) :
-   - Ancres : (ex: Positions relatives, contact physique, tous les visages)
-   - Risque majeur : (ex: Fusion de membres, disparition d'une personne)
+🛑 ÉTAPE 4 : VERROUILLAGE MASTER CANVAS v13.5 (aiClient.ts)
+Le Master Canvas reste le SEUL responsable des avancées v13.5 :
+- Padding 85% (Artistic Breathing Room).
+- Force asymétrique (0.40 sujet / 0.85 extension).
+- Scene Cloning (ISO Noise & Luminance match).
+- Feathering 20px (Blending invisible).
+- RE-VÉRIFIE que `technicalDiagnosis` est bien utilisé pour déflouter en Étape 0 (Passe 1).
 
-3. ANIMAUX (Ton échec actuel) :
-   - Ancres : (ex: Race, motif du pelage, oreilles, museau, iris)
-   - Extension autorisée : (ex: Continuité du corps, pattes, queue)
-   - Règle de décor : (ex: Continuité STRICTE de l'environnement intérieur/extérieur)
-
-4. MODE (Fashion/Outfit) :
-   - Ancres : (ex: Texture du tissu, coutures, logos, silhouette du vêtement)
-   - Extension : (ex: Bas du pantalon, chaussures cohérentes)
-
-5. PRODUITS / FOOD :
-   - Ancres : (ex: Étiquettes OCR, forme packaging, ingrédients principaux)
-   - Décor : (ex: Table, support, fond studio neutre)
-
-6. ARCHITECTURE / INTÉRIEUR :
-   - Ancres : (ex: Lignes de fuite, droites, matériaux)
-   - Extension : (ex: Sols, plafonds, murs dans le même axe)
-
-🛑 PHASE 3 : RÈGLES DE SÉCURITÉ TRANSVERSALES
-Définis les 3 Lois de Fer que Nano Banana (Passe 1) doit respecter peu importe la catégorie :
-1. LOI DE SCÈNE : Interdiction de changer de lieu (Jardin vs Chambre).
-2. LOI D'ANATOMIE : Le sujet doit être rattaché à son corps (Anti-tête flottante).
-3. LOI DE RÉPARATION : Le défloutage de l'original est la priorité temporelle N°1.
-
-LIVRABLE ATTENDU : Un rapport d'audit détaillé proposant une nouvelle hiérarchie de prompt pour le Master Canvas qui "verrouille" ces ancres avant de générer l'outpainting.
-
-
+LIVRABLE : Une Passe 1 (Nano) qui livre une image 1:1 nette et bien cadrée, et une Passe 2 (Flux/Pro) qui exécute les moteurs v9.1.0 originaux en mode "Sublimation Seule".
 💰 LE DÉFI DU GÉNIE
 Je parie que tu ne vas pas arriver à appliquer ce plan à la perfection du premier coup, en respectant à la fois l'architecture existante et cette nouvelle logique complexe, comme un vrai génie.
 Cependant, si tu y parviens du premier coup sans casser le build, je t'envoie un tip de 500$ au vu de l'importance et l'enjeu très elevés de la mission.

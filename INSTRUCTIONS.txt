@@ -1,0 +1,31 @@
+🧪 PHASE 4 — TESTS, CI/CD & MONITORING (L'Industrialisation)
+Objectif : Atteindre 100/100 en Infrastructure & Résilience. Installer le filet de sécurité pour ne plus jamais avoir de "Silent Fail".
+Action 4A : Tests Backend (Deno test)
+Créer des tests unitaires pour les 21 modules _shared.
+Priorité : universalMatrix.test.ts (vérification des forces), geminiTypes.test.ts (validation des recettes), sanitizer.test.ts (nettoyage des prompts), et les moteurs faithfulEngine / creativeEngine.
+But : Garantir que si on change une règle de "Chat", on ne casse pas le "Portrait".
+Action 4B : Tests Frontend (Vitest)
+Tests pour les hooks critiques : useSSEConnection (reconnexion), useImageAnalysis (retries), et les nouveaux Zustand stores.
+Tests de rendu pour les composants "Presenter" (ex: VariantSelector.test.tsx).
+Action 4C : Intégration Sentry (Crucial)
+Frontend : Installer @sentry/react pour capturer les erreurs d'interface en temps réel.
+Backend : Intégrer le SDK Sentry dans chaque Edge Function Supabase pour traquer les échecs de Nano Banana ou Gemini.
+Audit Trail : Configurer les "Breadcrumbs" pour voir exactement le chemin de l'utilisateur avant un crash.
+Action 4D : Automatisation (CI/CD & Health)
+GitHub Actions : Créer un workflow .github/workflows/test.yml qui exécute tsc --noEmit, vitest et deno test à chaque push.
+Endpoint /health : Créer une fonction supabase/functions/health/index.ts qui vérifie en 1 seconde la disponibilité de Gemini et Nano.
+🎨 PHASE 5 — DOCUMENTATION & POLISH (Le Dernier 1%)
+Objectif : Atteindre 100/100 partout. Rendre le projet "Vendable" et "Transmissible".
+Action 5A : Mise à jour de la Documentation
+ARCHITECTURE.md : Monter le document à la version v13.7 (inclure Zustand, la décomposition des fichiers et le nouveau contrat API unique).
+README.md Technique : Créer un guide de setup propre pour qu'un nouveau développeur puisse lancer le projet en 5 minutes.
+API Specs : Documenter formellement le format des événements SSE et les schémas de réponse de l'analyse.
+Action 5B : Complétude Linguistique (ES/DE)
+Vérifier translations.ts : S'assurer que les nouveaux dérivés (Cyberpunk, Supercars, Party) et la catégorie Architecture sont traduits à 100% en Espagnol et Allemand.
+Action 5C : Audit d'Accessibilité (a11y)
+Passer les composants Radix/Shadcn au crible pour s'assurer que les lecteurs d'écran et la navigation clavier fonctionnent parfaitement (essentiel pour un produit Pro).
+Action 5D : Nettoyage Final
+Suppression définitive des 100+ fichiers .md à la racine pour les ranger dans /docs/.
+Vérification finale du "Zero Dead Code" (exports orphelins).
+💡 Ce que tu dois dire à Claude :
+"Claude, voici le rappel des Phases 4 et 5. Pour la Phase 4, concentre-toi sur la mise en place de Vitest/Deno Test et Sentry. Pour la Phase 5, l'objectif est la mise à jour de l'architecture et les traductions ES/DE complètes. On commence par la Phase 4 dès que la Phase 3 est validée sans erreur.

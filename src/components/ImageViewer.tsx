@@ -12,7 +12,7 @@ export const ImageViewer = ({ src, trigger, alt = "Image" }: ImageViewerProps) =
   <Dialog>
     <DialogTrigger asChild>
       {trigger || (
-        <button className="absolute top-2 right-2 p-2 bg-black/50 rounded-full hover:bg-black/70 transition-colors z-10">
+        <button className="absolute top-2 right-2 p-2 bg-black/50 rounded-full hover:bg-black/70 transition-colors z-10" aria-label="Zoom image">
           <ZoomIn className="w-5 h-5 text-white" />
         </button>
       )}

@@ -919,6 +919,16 @@ export const translations = {
         title: 'Análisis IA en Progreso',
         description: 'Nuestra IA está analizando cuidadosamente tu imagen de',
         imageSuffix: '...',
+        tips: [
+          "Nuestra IA examina la composición, la iluminación y la nitidez en detalle...",
+          "Estamos analizando colores, contraste y armonía visual...",
+          "Verificando la calidad técnica: nitidez, ruido y exposición...",
+          "Evaluando el atractivo estético y el impacto emocional...",
+          "Comparando con miles de imágenes similares de alta calidad...",
+          "Identificando áreas de posible mejora...",
+          "Nuestras redes neuronales están procesando tu imagen...",
+          "¡Casi listo! Finalizando el análisis..."
+        ]
       },
       result: {
         score: 'Puntuación',
@@ -926,6 +936,12 @@ export const translations = {
         explanation: 'Explicación',
         tips: 'Consejos de Mejora',
         analyzeAnother: 'Analizar Otra Foto',
+        tabs: {
+          summary: 'Resumen',
+          scores: 'Puntuaciones',
+          advice: '📝 Explicación / 💡 Consejos',
+          adviceShort: '💡 Consejos'
+        }
       },
       errors: {
         signInRequired: 'Por favor, inicia sesión para usar esta función',
@@ -940,6 +956,19 @@ export const translations = {
       category: {
         select: 'Elegir categoría',
       },
+      creditsAvailable: 'Créditos Disponibles',
+      unlimitedCredits: 'Créditos ilimitados (Admin)',
+      costPerEnhancement: '10 créditos por mejora',
+      oneShot: {
+        title: 'Transformación Intensa One-Shot',
+        description: 'Mejora máxima en un solo paso, sin iteración progresiva',
+        button: '⚡ Iniciar transformación intensa',
+        cost: 'Coste: 10 créditos',
+        starting: 'Transformación intensa en curso...',
+        processing: 'Transformación en curso...',
+        success: '¡Transformación exitosa! Redirigiendo...',
+        error: 'Fallo en la transformación intensa'
+      }
     },
     settings: {
       title: 'Configuración',
@@ -1045,6 +1074,8 @@ export const translations = {
       scoresPanel: 'Panel de Puntuaciones',
       selectedImage: 'Imagen Seleccionada',
       analyzing: 'Analizando...',
+      selectVariant: 'Seleccionar Variante',
+      variantsGenerated: 'variantes generadas',
       newScore: 'Nueva Puntuación',
       explanation: 'Explicación',
       advice: 'Siguientes Pasos',
@@ -1052,12 +1083,41 @@ export const translations = {
       validateButton: 'Validar Imagen Final',
       maxIterations: 'Número máximo de iteraciones alcanzado',
       perfectScore: '¡Puntuación perfecta alcanzada!',
+      explanationTitle: 'Explicación de la Puntuación',
+      nextAdviceTitle: 'Consejos Prioritarios para la Próxima Iteración',
+      targetImprovementsTitle: 'Mejoras Objetivo',
+      targetImprovements: 'Mejoras Objetivo para Esta Mejora',
+      noExplanation: 'No hay explicación disponible para esta iteración.',
+      noAdvice: 'No hay consejos disponibles para esta iteración.',
       tabOverview: 'Resumen',
+      tabCombis: '4 Combinaciones',
       tabDetails: 'Detalles',
+      iterationContext: {
+        title: 'Contexto de Iteración',
+        subtitle: 'Aprendiendo de tu elección',
+        learned: 'Lo que aprendimos:',
+        strategy: 'Estrategia de refuerzo:',
+        currentScore: 'Puntuación actual',
+      },
       errors: {
         enhancementFailed: 'Error en la mejora',
         analysisFailed: 'Error en el análisis',
         saveFailed: 'Error al guardar la imagen final',
+      },
+      validationDialog: {
+        title: 'Mejora Insuficiente',
+        phase1Message: 'La ganancia de puntuación (+{gain}) está por debajo del mínimo requerido (+{target}). El backend ya intentó 2 reintentos automáticos.',
+        lpipsMessage: 'La imagen generada es demasiado similar a la anterior (LPIPS: {lpips} < {threshold}) y la ganancia de puntuación es baja.',
+        refundNotice: 'Tus créditos han sido reembolsados automáticamente.',
+      },
+      finalIteration: {
+        title: 'Iteración final alcanzada',
+        description: 'Has alcanzado la 3.ª y última mejora. Valida tu imagen final o elige otra variante.',
+        finalizeButton: 'Validar y finalizar',
+        reselectButton: 'Seleccionar otra variante',
+      },
+      autoRetry: {
+        message: 'Reintento automático {attempt}/2 - Ganancia anterior: +{previousGain}',
       },
       noImprovementRefund: 'No se pudo mejorar',
       noImprovementRefundDesc: 'Las 4 variantes tuvieron puntuaciones más bajas. 10 créditos reembolsados automáticamente.',
@@ -1208,10 +1268,35 @@ export const translations = {
       preservationTooltip: 'Preservación de la identidad de sujetos/objetos',
       preservationComparativeTooltip: 'Preservación de la identidad en comparación con la foto inicial',
       weightedFormula: '(Tema × 15%) + (Téc × 20%) + (Estética × 25%) + (Preserv × 40%)',
+      totalScore: 'Puntuación Total',
+      short: {
+        theme: 'T',
+        technical: 'Téc',
+        aesthetic: 'Est',
+        preservation: 'Prsrv',
+      },
+    },
+    stepper: {
+      upload: "Subir",
+      category: "Categoría",
+      analysis: "Análisis",
+      enhance: "Mejorar",
+      compare: "Comparar"
+    },
+    analysis: {
+      blocks: {
+        title: '4 Combinaciones Analíticas',
+        description: 'Cada combinación apunta a mejoras específicas',
+        overallDescription: '¿Por qué esta combinación?',
+        decisionLogic: 'Lógica de Decisión',
+        currentScores: 'Puntuaciones Actuales',
+        improvements: 'Mejoras Objetivo',
+      },
     },
   },
   de: {
     common: {
+      save: 'Speichern',
       cancel: 'Abbrechen',
       delete: 'Löschen',
       edit: 'Bearbeiten',
@@ -1280,6 +1365,16 @@ export const translations = {
         title: 'KI-Analyse Läuft',
         description: 'Unsere KI analysiert sorgfältig Ihr',
         imageSuffix: 'Bild...',
+        tips: [
+          "Unsere KI untersucht Komposition, Beleuchtung und Schärfe im Detail...",
+          "Wir analysieren Farben, Kontrast und visuelle Harmonie...",
+          "Prüfung der technischen Qualität: Schärfe, Rauschen und Belichtung...",
+          "Bewertung der ästhetischen Anziehungskraft und emotionalen Wirkung...",
+          "Vergleich mit Tausenden ähnlicher hochwertiger Bilder...",
+          "Identifizierung möglicher Verbesserungsbereiche...",
+          "Unsere neuronalen Netzwerke verarbeiten Ihr Bild...",
+          "Fast fertig! Analyse wird abgeschlossen..."
+        ]
       },
       result: {
         score: 'Bewertung',
@@ -1287,6 +1382,12 @@ export const translations = {
         explanation: 'Erklärung',
         tips: 'Verbesserungstipps',
         analyzeAnother: 'Anderes Foto Analysieren',
+        tabs: {
+          summary: 'Zusammenfassung',
+          scores: 'Bewertungen',
+          advice: '📝 Erklärung / 💡 Tipps',
+          adviceShort: '💡 Tipps'
+        }
       },
       errors: {
         signInRequired: 'Bitte melden Sie sich an, um diese Funktion zu nutzen',
@@ -1301,6 +1402,19 @@ export const translations = {
       category: {
         select: 'Kategorie auswählen',
       },
+      creditsAvailable: 'Verfügbares Guthaben',
+      unlimitedCredits: 'Unbegrenztes Guthaben (Admin)',
+      costPerEnhancement: '10 Credits pro Verbesserung',
+      oneShot: {
+        title: 'Intensive One-Shot-Transformation',
+        description: 'Maximale Verbesserung in einem Schritt, ohne progressive Iteration',
+        button: '⚡ Intensive Transformation starten',
+        cost: 'Kosten: 10 Credits',
+        starting: 'Intensive Transformation läuft...',
+        processing: 'Transformation läuft...',
+        success: 'Transformation erfolgreich! Weiterleitung...',
+        error: 'Intensive Transformation fehlgeschlagen'
+      }
     },
     settings: {
       title: 'Einstellungen',
@@ -1312,6 +1426,7 @@ export const translations = {
       saveButton: 'Speichern',
       success: 'Einstellungen gespeichert!',
       error: 'Fehler beim Speichern der Einstellungen',
+      codesPromos: 'Codes & Promos',
     },
     history: {
       title: 'Verlauf',
@@ -1320,6 +1435,21 @@ export const translations = {
       score: 'Bewertung',
       finalScore: 'Endgültig',
       viewDetails: 'Details Ansehen',
+      pendingSync: 'Element(e) ausstehende Synchronisation',
+      pendingDescription: 'Diese Daten werden gespeichert, sobald das Backend zurückkehrt',
+      synchronize: 'Synchronisieren',
+      toSync: 'Zu synchronisieren',
+      hide: 'Ausblenden',
+      view: 'Ansehen',
+      variants: 'Varianten',
+      select: 'Auswählen',
+      variantSelected: 'Variante ausgewählt!',
+      cannotSelectVariant: 'Diese Variante kann nicht ausgewählt werden',
+      cannotLoadVariants: 'Varianten können nicht geladen werden',
+      syncError: 'Synchronisation fehlgeschlagen',
+      syncSuccess: 'Synchronisation erfolgreich!',
+      cannotSyncNow: 'Kann jetzt nicht synchronisieren',
+      historyLoadError: 'Fehler beim Laden des Verlaufs',
     },
     beforeAfter: {
       title: 'Vorher & Nachher',
@@ -1352,6 +1482,8 @@ export const translations = {
       settings: 'Einstellungen',
       logout: 'Abmelden',
       logoutConfirm: 'Sind Sie sicher, dass Sie sich abmelden möchten?',
+      loading: 'Wird geladen...',
+      adminPanel: 'Admin-Bereich',
     },
     auth: {
       signIn: 'Anmelden',
@@ -1363,6 +1495,15 @@ export const translations = {
       hasAccount: 'Haben Sie bereits ein Konto?',
       signInButton: 'Anmelden',
       signUpButton: 'Registrieren',
+      orContinueWith: 'Oder fortfahren mit',
+      google: 'Google',
+      birthDate: 'Geburtsdatum',
+      passwordRequirements: 'Min. 8 Zeichen, 1 Großbuchstabe, 1 Zahl',
+      welcomeMessage: 'Willkommen bei GlowRate!',
+      accountCreated: 'Konto erfolgreich erstellt! Willkommen bei GlowRate!',
+      welcomeBack: 'Willkommen zurück bei GlowRate!',
+      signInToAccess: 'Melden Sie sich an, um auf alle Funktionen zuzugreifen',
+      signInSignUp: 'Anmelden / Registrieren',
       errors: {
         invalidCredentials: 'Ungültige E-Mail oder Passwort',
         signUpFailed: 'Fehler beim Erstellen des Kontos',
@@ -1379,6 +1520,8 @@ export const translations = {
       scoresPanel: 'Bewertungsfeld',
       selectedImage: 'Ausgewähltes Bild',
       analyzing: 'Analysiere...',
+      selectVariant: 'Variante Auswählen',
+      variantsGenerated: 'Varianten generiert',
       newScore: 'Neue Bewertung',
       explanation: 'Erklärung',
       advice: 'Nächste Schritte',
@@ -1386,12 +1529,41 @@ export const translations = {
       validateButton: 'Endbild Validieren',
       maxIterations: 'Maximale Anzahl von Iterationen erreicht',
       perfectScore: 'Perfekte Bewertung erreicht!',
+      explanationTitle: 'Erklärung der Bewertung',
+      nextAdviceTitle: 'Vorrangige Tipps für die nächste Iteration',
+      targetImprovementsTitle: 'Angestrebte Verbesserungen',
+      targetImprovements: 'Angestrebte Verbesserungen für diese Verbesserung',
+      noExplanation: 'Keine Erklärung für diese Iteration verfügbar.',
+      noAdvice: 'Keine Tipps für diese Iteration verfügbar.',
       tabOverview: 'Übersicht',
+      tabCombis: '4 Kombinationen',
       tabDetails: 'Details',
+      iterationContext: {
+        title: 'Iterationskontext',
+        subtitle: 'Aus Ihrer Wahl lernen',
+        learned: 'Was wir gelernt haben:',
+        strategy: 'Verstärkungsstrategie:',
+        currentScore: 'Aktuelle Bewertung',
+      },
       errors: {
         enhancementFailed: 'Verbesserung fehlgeschlagen',
         analysisFailed: 'Analyse fehlgeschlagen',
         saveFailed: 'Fehler beim Speichern des Endbildes',
+      },
+      validationDialog: {
+        title: 'Unzureichende Verbesserung',
+        phase1Message: 'Der Bewertungsgewinn (+{gain}) liegt unter dem erforderlichen Minimum (+{target}). Das Backend hat bereits 2 automatische Wiederholungen versucht.',
+        lpipsMessage: 'Das generierte Bild ist dem vorherigen zu ähnlich (LPIPS: {lpips} < {threshold}) und der Bewertungsgewinn ist gering.',
+        refundNotice: 'Ihre Credits wurden automatisch erstattet.',
+      },
+      finalIteration: {
+        title: 'Letzte Iteration erreicht',
+        description: 'Sie haben die 3. und letzte Verbesserung erreicht. Validieren Sie Ihr Endbild oder wählen Sie eine andere Variante.',
+        finalizeButton: 'Validieren und abschließen',
+        reselectButton: 'Andere Variante auswählen',
+      },
+      autoRetry: {
+        message: 'Automatischer Wiederholungsversuch {attempt}/2 - Vorheriger Gewinn: +{previousGain}',
       },
       noImprovementRefund: 'Keine Verbesserung möglich',
       noImprovementRefundDesc: 'Alle 4 Varianten hatten niedrigere Bewertungen. 10 Credits erstattet.',
@@ -1497,6 +1669,8 @@ export const translations = {
       dragDrop: 'Ziehen & Ablegen oder Klicken zum Durchsuchen',
       supports: 'Unterstützt: JPG, PNG, WEBP (Max 10MB)',
       chooseFile: 'Datei Auswählen',
+      camera: 'Kamera',
+      opening: 'Wird geöffnet...',
       errors: {
         invalidFile: 'Bitte laden Sie eine Bilddatei hoch',
         tooLarge: 'Bildgröße muss weniger als 10MB betragen',
@@ -1540,6 +1714,30 @@ export const translations = {
       preservationTooltip: 'Identitätsbewahrung von Personen/Objekten',
       preservationComparativeTooltip: 'Identitätsbewahrung im Vergleich zum Ausgangsfoto',
       weightedFormula: '(Thema × 15%) + (Tech × 20%) + (Ästhetik × 25%) + (Bewahrung × 40%)',
+      totalScore: 'Gesamtbewertung',
+      short: {
+        theme: 'T',
+        technical: 'Tech',
+        aesthetic: 'Ästh',
+        preservation: 'Bewhr',
+      },
+    },
+    stepper: {
+      upload: "Hochladen",
+      category: "Kategorie",
+      analysis: "Analyse",
+      enhance: "Verbesserung",
+      compare: "Vergleichen"
+    },
+    analysis: {
+      blocks: {
+        title: '4 Analytische Kombinationen',
+        description: 'Jede Kombination zielt auf spezifische Verbesserungen ab',
+        overallDescription: 'Warum diese Kombination?',
+        decisionLogic: 'Entscheidungslogik',
+        currentScores: 'Aktuelle Bewertungen',
+        improvements: 'Angestrebte Verbesserungen',
+      },
     },
   },
   pt: {
@@ -1613,6 +1811,16 @@ export const translations = {
         title: 'Análise IA em Progresso',
         description: 'Nossa IA está analisando cuidadosamente sua imagem de',
         imageSuffix: '...',
+        tips: [
+          "Nossa IA examina composição, iluminação e nitidez em detalhe...",
+          "Estamos analisando cores, contraste e harmonia visual...",
+          "Verificando qualidade técnica: nitidez, ruído e exposição...",
+          "Avaliando apelo estético e impacto emocional...",
+          "Comparando com milhares de imagens similares de alta qualidade...",
+          "Identificando áreas de possível melhoria...",
+          "Nossas redes neurais estão processando sua imagem...",
+          "Quase lá! Finalizando a análise..."
+        ]
       },
       result: {
         score: 'Pontuação',
@@ -1620,6 +1828,12 @@ export const translations = {
         explanation: 'Explicação',
         tips: 'Dicas de Melhoria',
         analyzeAnother: 'Analisar Outra Foto',
+        tabs: {
+          summary: 'Resumo',
+          scores: 'Pontuações',
+          advice: '📝 Explicação / 💡 Dicas',
+          adviceShort: '💡 Dicas'
+        }
       },
       errors: {
         signInRequired: 'Por favor, faça login para usar este recurso',
@@ -1634,6 +1848,19 @@ export const translations = {
       category: {
         select: 'Escolher categoria',
       },
+      creditsAvailable: 'Créditos Disponíveis',
+      unlimitedCredits: 'Créditos ilimitados (Admin)',
+      costPerEnhancement: '10 créditos por aprimoramento',
+      oneShot: {
+        title: 'Transformação Intensa One-Shot',
+        description: 'Melhoria máxima em uma única etapa, sem iteração progressiva',
+        button: '⚡ Iniciar transformação intensa',
+        cost: 'Custo: 10 créditos',
+        starting: 'Transformação intensa em andamento...',
+        processing: 'Transformação em andamento...',
+        success: 'Transformação concluída! Redirecionando...',
+        error: 'Falha na transformação intensa'
+      }
     },
     settings: {
       title: 'Configurações',
@@ -1645,6 +1872,7 @@ export const translations = {
       saveButton: 'Salvar',
       success: 'Configurações salvas!',
       error: 'Erro ao salvar as configurações',
+      codesPromos: 'Códigos e Promos',
     },
     history: {
       title: 'Histórico',
@@ -1653,6 +1881,21 @@ export const translations = {
       score: 'Pontuação',
       finalScore: 'Final',
       viewDetails: 'Ver Detalhes',
+      pendingSync: 'item(ns) pendente(s) de sincronização',
+      pendingDescription: 'Esses dados serão salvos quando o backend retornar',
+      synchronize: 'Sincronizar',
+      toSync: 'Para sincronizar',
+      hide: 'Ocultar',
+      view: 'Ver',
+      variants: 'variantes',
+      select: 'Selecionar',
+      variantSelected: 'Variante selecionada!',
+      cannotSelectVariant: 'Não é possível selecionar esta variante',
+      cannotLoadVariants: 'Não é possível carregar as variantes',
+      syncError: 'Falha na sincronização',
+      syncSuccess: 'Sincronização concluída!',
+      cannotSyncNow: 'Não é possível sincronizar agora',
+      historyLoadError: 'Erro ao carregar o histórico',
     },
     beforeAfter: {
       title: 'Antes e Depois',
@@ -1685,6 +1928,8 @@ export const translations = {
       settings: 'Configurações',
       logout: 'Sair',
       logoutConfirm: 'Tem certeza de que deseja sair?',
+      loading: 'Carregando...',
+      adminPanel: 'Painel Admin',
     },
     auth: {
       signIn: 'Entrar',
@@ -1696,6 +1941,15 @@ export const translations = {
       hasAccount: 'Já tem uma conta?',
       signInButton: 'Entrar',
       signUpButton: 'Cadastrar',
+      orContinueWith: 'Ou continue com',
+      google: 'Google',
+      birthDate: 'Data de Nascimento',
+      passwordRequirements: 'Mín. 8 caracteres, 1 maiúscula, 1 número',
+      welcomeMessage: 'Bem-vindo ao GlowRate!',
+      accountCreated: 'Conta criada com sucesso! Bem-vindo ao GlowRate!',
+      welcomeBack: 'Bem-vindo de volta ao GlowRate!',
+      signInToAccess: 'Entre para acessar todos os recursos',
+      signInSignUp: 'Entrar / Cadastrar',
       errors: {
         invalidCredentials: 'Email ou senha inválidos',
         signUpFailed: 'Falha ao criar a conta',
@@ -1712,6 +1966,8 @@ export const translations = {
       scoresPanel: 'Painel de Pontuações',
       selectedImage: 'Imagem Selecionada',
       analyzing: 'Analisando...',
+      selectVariant: 'Selecionar Variante',
+      variantsGenerated: 'variantes geradas',
       newScore: 'Nova Pontuação',
       explanation: 'Explicação',
       advice: 'Próximos Passos',
@@ -1719,12 +1975,41 @@ export const translations = {
       validateButton: 'Validar Imagem Final',
       maxIterations: 'Número máximo de iterações atingido',
       perfectScore: 'Pontuação perfeita atingida!',
+      explanationTitle: 'Explicação da Pontuação',
+      nextAdviceTitle: 'Dicas Prioritárias para a Próxima Iteração',
+      targetImprovementsTitle: 'Melhorias Almejadas',
+      targetImprovements: 'Melhorias Almejadas para Este Aprimoramento',
+      noExplanation: 'Nenhuma explicação disponível para esta iteração.',
+      noAdvice: 'Nenhuma dica disponível para esta iteração.',
       tabOverview: 'Visão Geral',
+      tabCombis: '4 Combinações',
       tabDetails: 'Detalhes',
+      iterationContext: {
+        title: 'Contexto da Iteração',
+        subtitle: 'Aprendendo com sua escolha',
+        learned: 'O que aprendemos:',
+        strategy: 'Estratégia de reforço:',
+        currentScore: 'Pontuação atual',
+      },
       errors: {
         enhancementFailed: 'Falha no aprimoramento',
         analysisFailed: 'Falha na análise',
         saveFailed: 'Falha ao salvar a imagem final',
+      },
+      validationDialog: {
+        title: 'Melhoria Insuficiente',
+        phase1Message: 'O ganho de pontuação (+{gain}) está abaixo do mínimo exigido (+{target}). O backend já tentou 2 tentativas automáticas.',
+        lpipsMessage: 'A imagem gerada é muito similar à anterior (LPIPS: {lpips} < {threshold}) e o ganho de pontuação é baixo.',
+        refundNotice: 'Seus créditos foram reembolsados automaticamente.',
+      },
+      finalIteration: {
+        title: 'Iteração final atingida',
+        description: 'Você atingiu o 3.º e último aprimoramento. Valide sua imagem final ou escolha outra variante.',
+        finalizeButton: 'Validar e finalizar',
+        reselectButton: 'Selecionar outra variante',
+      },
+      autoRetry: {
+        message: 'Tentativa automática {attempt}/2 - Ganho anterior: +{previousGain}',
       },
       noImprovementRefund: 'Nenhuma melhoria possível',
       noImprovementRefundDesc: 'Todas as 4 variantes tiveram pontuações mais baixas. 10 créditos reembolsados automaticamente.',
@@ -1830,6 +2115,8 @@ export const translations = {
       dragDrop: 'Arraste e solte ou clique para procurar',
       supports: 'Suporta: JPG, PNG, WEBP (Máx 10MB)',
       chooseFile: 'Escolher Arquivo',
+      camera: 'Câmera',
+      opening: 'Abrindo...',
       errors: {
         invalidFile: 'Por favor, envie um arquivo de imagem',
         tooLarge: 'O tamanho da imagem deve ser menor que 10MB',
@@ -1873,6 +2160,30 @@ export const translations = {
       preservationTooltip: 'Preservação da identidade de sujeitos/objetos',
       preservationComparativeTooltip: 'Preservação da identidade em comparação com a foto inicial',
       weightedFormula: '(Tema × 15%) + (Téc × 20%) + (Estética × 25%) + (Preserv × 40%)',
+      totalScore: 'Pontuação Total',
+      short: {
+        theme: 'T',
+        technical: 'Téc',
+        aesthetic: 'Est',
+        preservation: 'Prsrv',
+      },
+    },
+    stepper: {
+      upload: "Enviar",
+      category: "Categoria",
+      analysis: "Análise",
+      enhance: "Aprimorar",
+      compare: "Comparar"
+    },
+    analysis: {
+      blocks: {
+        title: '4 Combinações Analíticas',
+        description: 'Cada combinação visa melhorias específicas',
+        overallDescription: 'Por que esta combinação?',
+        decisionLogic: 'Lógica de Decisão',
+        currentScores: 'Pontuações Atuais',
+        improvements: 'Melhorias Almejadas',
+      },
     },
   },
   it: {
@@ -1946,6 +2257,16 @@ export const translations = {
         title: 'Analisi IA in Corso',
         description: 'La nostra IA sta analizzando attentamente la tua immagine di',
         imageSuffix: '...',
+        tips: [
+          "La nostra IA esamina composizione, illuminazione e nitidezza in dettaglio...",
+          "Stiamo analizzando colori, contrasto e armonia visiva...",
+          "Verifica della qualità tecnica: nitidezza, rumore ed esposizione...",
+          "Valutazione dell'appeal estetico e dell'impatto emotivo...",
+          "Confronto con migliaia di immagini simili di alta qualità...",
+          "Identificazione delle aree di possibile miglioramento...",
+          "Le nostre reti neurali stanno elaborando la tua immagine...",
+          "Quasi fatto! Finalizzazione dell'analisi..."
+        ]
       },
       result: {
         score: 'Punteggio',
@@ -1953,6 +2274,12 @@ export const translations = {
         explanation: 'Spiegazione',
         tips: 'Suggerimenti per il Miglioramento',
         analyzeAnother: 'Analizza Un\'Altra Foto',
+        tabs: {
+          summary: 'Riepilogo',
+          scores: 'Punteggi',
+          advice: '📝 Spiegazione / 💡 Suggerimenti',
+          adviceShort: '💡 Suggerimenti'
+        }
       },
       errors: {
         signInRequired: 'Per favore, accedi per utilizzare questa funzione',
@@ -1967,6 +2294,19 @@ export const translations = {
       category: {
         select: 'Scegli categoria',
       },
+      creditsAvailable: 'Crediti Disponibili',
+      unlimitedCredits: 'Crediti illimitati (Admin)',
+      costPerEnhancement: '10 crediti per miglioramento',
+      oneShot: {
+        title: 'Trasformazione Intensa One-Shot',
+        description: 'Miglioramento massimo in un singolo passaggio, senza iterazione progressiva',
+        button: '⚡ Avvia trasformazione intensa',
+        cost: 'Costo: 10 crediti',
+        starting: 'Trasformazione intensa in corso...',
+        processing: 'Trasformazione in corso...',
+        success: 'Trasformazione riuscita! Reindirizzamento...',
+        error: 'Trasformazione intensa fallita'
+      }
     },
     settings: {
       title: 'Impostazioni',
@@ -1978,6 +2318,7 @@ export const translations = {
       saveButton: 'Salva',
       success: 'Impostazioni salvate!',
       error: 'Errore nel salvare le impostazioni',
+      codesPromos: 'Codici e Promozioni',
     },
     history: {
       title: 'Cronologia',
@@ -1986,6 +2327,21 @@ export const translations = {
       score: 'Punteggio',
       finalScore: 'Finale',
       viewDetails: 'Vedi Dettagli',
+      pendingSync: 'elemento/i in attesa di sincronizzazione',
+      pendingDescription: 'Questi dati verranno salvati quando il backend tornerà disponibile',
+      synchronize: 'Sincronizza',
+      toSync: 'Da sincronizzare',
+      hide: 'Nascondi',
+      view: 'Visualizza',
+      variants: 'varianti',
+      select: 'Seleziona',
+      variantSelected: 'Variante selezionata!',
+      cannotSelectVariant: 'Impossibile selezionare questa variante',
+      cannotLoadVariants: 'Impossibile caricare le varianti',
+      syncError: 'Sincronizzazione fallita',
+      syncSuccess: 'Sincronizzazione riuscita!',
+      cannotSyncNow: 'Impossibile sincronizzare ora',
+      historyLoadError: 'Errore nel caricamento della cronologia',
     },
     beforeAfter: {
       title: 'Prima e Dopo',
@@ -2018,6 +2374,8 @@ export const translations = {
       settings: 'Impostazioni',
       logout: 'Esci',
       logoutConfirm: 'Sei sicuro di voler uscire?',
+      loading: 'Caricamento...',
+      adminPanel: 'Pannello Admin',
     },
     auth: {
       signIn: 'Accedi',
@@ -2029,6 +2387,15 @@ export const translations = {
       hasAccount: 'Hai già un account?',
       signInButton: 'Accedi',
       signUpButton: 'Registrati',
+      orContinueWith: 'Oppure continua con',
+      google: 'Google',
+      birthDate: 'Data di Nascita',
+      passwordRequirements: 'Min 8 caratteri, 1 maiuscola, 1 numero',
+      welcomeMessage: 'Benvenuto su GlowRate!',
+      accountCreated: 'Account creato con successo! Benvenuto su GlowRate!',
+      welcomeBack: 'Bentornato su GlowRate!',
+      signInToAccess: 'Accedi per utilizzare tutte le funzionalità',
+      signInSignUp: 'Accedi / Registrati',
       errors: {
         invalidCredentials: 'Email o password non validi',
         signUpFailed: "Fallimento nella creazione dell'account",
@@ -2045,6 +2412,8 @@ export const translations = {
       scoresPanel: 'Pannello dei Punteggi',
       selectedImage: 'Immagine Selezionata',
       analyzing: 'Analizzando...',
+      selectVariant: 'Seleziona Variante',
+      variantsGenerated: 'varianti generate',
       newScore: 'Nuovo Punteggio',
       explanation: 'Spiegazione',
       advice: 'Prossimi Passi',
@@ -2052,12 +2421,41 @@ export const translations = {
       validateButton: 'Valida Immagine Finale',
       maxIterations: 'Numero massimo di iterazioni raggiunto',
       perfectScore: 'Punteggio perfetto raggiunto!',
+      explanationTitle: 'Spiegazione del Punteggio',
+      nextAdviceTitle: 'Suggerimenti Prioritari per la Prossima Iterazione',
+      targetImprovementsTitle: 'Miglioramenti Mirati',
+      targetImprovements: 'Miglioramenti Mirati per Questo Miglioramento',
+      noExplanation: 'Nessuna spiegazione disponibile per questa iterazione.',
+      noAdvice: 'Nessun suggerimento disponibile per questa iterazione.',
       tabOverview: 'Panoramica',
+      tabCombis: '4 Combinazioni',
       tabDetails: 'Dettagli',
+      iterationContext: {
+        title: "Contesto dell'Iterazione",
+        subtitle: 'Imparando dalla tua scelta',
+        learned: 'Cosa abbiamo imparato:',
+        strategy: 'Strategia di rinforzo:',
+        currentScore: 'Punteggio attuale',
+      },
       errors: {
         enhancementFailed: 'Fallimento nel miglioramento',
         analysisFailed: "Fallimento nell'analisi",
         saveFailed: "Fallimento nel salvare l'immagine finale",
+      },
+      validationDialog: {
+        title: 'Miglioramento Insufficiente',
+        phase1Message: 'Il guadagno di punteggio (+{gain}) è inferiore al minimo richiesto (+{target}). Il backend ha già tentato 2 tentativi automatici.',
+        lpipsMessage: "L'immagine generata è troppo simile alla precedente (LPIPS: {lpips} < {threshold}) e il guadagno di punteggio è basso.",
+        refundNotice: 'I tuoi crediti sono stati rimborsati automaticamente.',
+      },
+      finalIteration: {
+        title: 'Iterazione finale raggiunta',
+        description: 'Hai raggiunto il 3° e ultimo miglioramento. Valida la tua immagine finale o scegli un\'altra variante.',
+        finalizeButton: 'Valida e finalizza',
+        reselectButton: "Seleziona un'altra variante",
+      },
+      autoRetry: {
+        message: 'Tentativo automatico {attempt}/2 - Guadagno precedente: +{previousGain}',
       },
       noImprovementRefund: 'Nessun miglioramento possibile',
       noImprovementRefundDesc: 'Tutte e 4 le varianti avevano punteggi inferiori. 10 crediti rimborsati automaticamente.',
@@ -2163,6 +2561,8 @@ export const translations = {
       dragDrop: 'Trascina e rilascia o clicca per sfogliare',
       supports: 'Supporta: JPG, PNG, WEBP (Max 10MB)',
       chooseFile: 'Scegli File',
+      camera: 'Fotocamera',
+      opening: 'Apertura...',
       errors: {
         invalidFile: "Per favore, carica un file d'immagine",
         tooLarge: "La dimensione dell'immagine deve essere inferiore a 10MB",
@@ -2206,6 +2606,30 @@ export const translations = {
       preservationTooltip: 'Preservazione dell\'identità di soggetti/oggetti',
       preservationComparativeTooltip: 'Preservazione dell\'identità rispetto alla foto iniziale',
       weightedFormula: '(Tema × 15%) + (Tec × 20%) + (Estetica × 25%) + (Preserv × 40%)',
+      totalScore: 'Punteggio Totale',
+      short: {
+        theme: 'T',
+        technical: 'Tec',
+        aesthetic: 'Est',
+        preservation: 'Prsrv',
+      },
+    },
+    stepper: {
+      upload: "Carica",
+      category: "Categoria",
+      analysis: "Analisi",
+      enhance: "Migliora",
+      compare: "Confronta"
+    },
+    analysis: {
+      blocks: {
+        title: '4 Combinazioni Analitiche',
+        description: 'Ogni combinazione mira a miglioramenti specifici',
+        overallDescription: 'Perché questa combinazione?',
+        decisionLogic: 'Logica Decisionale',
+        currentScores: 'Punteggi Attuali',
+        improvements: 'Miglioramenti Mirati',
+      },
     },
   },
 };

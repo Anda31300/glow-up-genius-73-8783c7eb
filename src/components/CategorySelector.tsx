@@ -170,11 +170,19 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
               return merged.map((sub: string, idx: number) => (
                 <Badge
                   key={idx}
+                  role="button"
+                  tabIndex={0}
                   variant={selectedSubCategory === sub ? "default" : "outline"}
                   className={`cursor-pointer transition-smooth hover:scale-105 ${
                     selectedSubCategory === sub ? "bg-primary" : ""
                   }`}
                   onClick={() => handleSubCategorySelect(sub)}
+                  onKeyDown={(e: React.KeyboardEvent) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSubCategorySelect(sub);
+                    }
+                  }}
                 >
                   {sub}
                 </Badge>
@@ -193,11 +201,19 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
             {(t(`category.derivatives.${selectedCategory}`) as any as string[]).map((deriv: string, idx: number) => (
               <Badge
                 key={idx}
+                role="button"
+                tabIndex={0}
                 variant={selectedDerivatives.includes(deriv) ? "default" : "outline"}
                 className={`cursor-pointer transition-smooth hover:scale-105 ${
                   selectedDerivatives.includes(deriv) ? "bg-secondary" : ""
                 }`}
                 onClick={() => toggleDerivative(deriv)}
+                onKeyDown={(e: React.KeyboardEvent) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleDerivative(deriv);
+                  }
+                }}
               >
                 {deriv}
               </Badge>

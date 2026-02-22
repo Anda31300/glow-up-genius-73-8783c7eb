@@ -292,21 +292,80 @@ type RenderMode = 'faithful' | 'creative';
 - Nature : Landscape, Close-up, Wildlife, etc.
 - Product : Commercial, Editorial, Social Media, etc.
 
-## 🚀 Évolutions futures
+## Phase 2 : Contrat API Unifié (v13.7)
 
-1. **Dashboard analytics** : Visualisation des métriques d'usage
-2. **Apprentissage persistant** : Stockage des préférences utilisateur en DB
-3. **A/B Testing** : Comparaison de différents algorithmes de reinforcement
-4. **Prédiction** : Suggérer le mode optimal dès l'analyse initiale
+### Strategy[] unique
+
+Le backend retourne un array `strategies: Strategy[]` normalisé. Plus aucun fallback frontend :
+
+```typescript
+interface Strategy {
+  strategyIndex: number;
+  name: string;
+  description: string;
+  coherentPrompt: string;
+  technical_focus: string[];
+  strength_multiplier?: number;
+  parameters?: Record<string, any>;
+}
+```
+
+- `analyze-image` retourne `{ strategies, final_score, ... }`
+- `enhance-image` consomme `strategies` directement via SSE streaming
+- Les anciens champs `advice_combinations`, `suggested_mode` sont dépréciés
+
+## Phase 3 : Décomposition Frontend (v13.7)
+
+### Hooks extraits de EnhancementFlow.tsx
+
+| Hook | Lignes | Responsabilité |
+|------|--------|---------------|
+| `useEnhancementScoring` | 61 | 11 useState scoring + scoreHistory |
+| `useEnhancementIteration` | 49 | 10 useState iteration + detectPlateau + getMaxIterations |
+| `useEnhancementUI` | 31 | 10 useState UI (dialogs, tabs, messages) |
+| `useStatePersistence` | 85 | Debounced save + mount restore (localStorage, 30min TTL) |
+| `useImageAnalysis` | 607 | Analyse image (retries, compression, upload, history) |
+
+### Sub-components
+
+| Component | Source |
+|-----------|--------|
+| `TabErrorBoundary` | React class error boundary, wraps all 3 tabs |
+
+EnhancementFlow.tsx : 3,772 → 3,313 lignes (-12%).
+
+## Phase 4 : Tests, CI/CD & Monitoring (v13.7)
+
+### Tests
+
+| Suite | Framework | Tests |
+|-------|-----------|-------|
+| Backend | Deno test | 52 tests (universalMatrix, gemini validation, sanitizer) |
+| Frontend | Vitest | 31 tests (5 hook test files) |
+
+### Monitoring
+
+- **Sentry backend** : `_shared/sentryHelper.ts` → intégré dans `analyze-image` + `enhance-image`
+- **Sentry frontend** : `src/lib/sentry.ts` → init dans `main.tsx`
+- **Health endpoint** : `functions/health/index.ts` (Gemini + Replicate + Supabase ping, `verify_jwt=false`)
+
+### CI/CD
+
+- `.github/workflows/ci.yml` : tsc + vitest + deno test → gated deploy
+- `.github/workflows/deploy-supabase.yml` : manual-only fallback
+
+## SSE Event Types (enhance-image)
+
+Voir `docs/guides/SSE_EVENTS.md` pour la documentation complète des 9 types d'événements SSE.
 
 ## 📝 Checklist de maintenance
 
 - [ ] Valider la matrice après chaque modification (`validateMatrixIntegrity()`)
 - [ ] Vérifier les logs de validation au démarrage de l'edge function
-- [ ] Tester les scénarios de reinforcement learning
-- [ ] Monitorer les analytics de switch de mode
-- [ ] Vérifier la cohérence visuelle entre modes Fidèle et Créatif
+- [ ] Exécuter `npm run test` (31 tests) + `deno test _shared/` (52 tests)
+- [ ] Monitorer Sentry pour les erreurs en production
+- [ ] Vérifier `/health` endpoint pour disponibilité APIs
 
 ---
 
-**Dernière mise à jour** : Phase 4-8 complétées (UI + Reinforcement + Analytics + Docs)
+**Dernière mise à jour** : Phase 5 complétée — Architecture v13.7 (production-ready)

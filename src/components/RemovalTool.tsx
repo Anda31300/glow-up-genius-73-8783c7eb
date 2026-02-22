@@ -174,6 +174,7 @@ export const RemovalTool = ({
                     }}
                     className="absolute -top-2 -right-2 w-5 h-5 bg-destructive text-white rounded-full flex items-center justify-center hover:bg-destructive/80 transition-colors"
                     title="Remove this marker"
+                    aria-label="Remove marker"
                   >
                     <X className="w-3 h-3" />
                   </button>
