@@ -45,7 +45,9 @@
       "Bash(deno test:*)",
       "Bash(where:*)",
       "Bash(dir:*)",
-      "Bash(powershell -Command:*)"
+      "Bash(powershell -Command:*)",
+      "Bash(node:*)",
+      "Bash(git status:*)"
     ],
     "deny": [],
     "ask": []

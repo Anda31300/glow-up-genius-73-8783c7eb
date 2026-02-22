@@ -89,6 +89,8 @@ export interface GenerationContext {
   setShowModeDialog: (v: boolean) => void;
   setEnhancementDone: (v: boolean) => void;
   setContextWeights: (w: Record<string, number>) => void;
+  // Phase 7: Nexus Oracle — capture SSE request body for feedback replay
+  onRequestBodyCapture?: (body: Record<string, unknown>) => void;
 }
 
 /**
@@ -233,6 +235,45 @@ export async function executeGeneration(
     // SSE fetch request
     const { data: { session: freshSession } } = await supabase.auth.getSession();
 
+    const requestBodyObj = {
+      imageBase64,
+      category: ctx.category,
+      subCategory: ctx.subCategory,
+      derivatives: ctx.derivatives || [],
+      advice: ctx.currentAdvice,
+      explanation: ctx.currentExplanation,
+      lastScores: {
+        theme: ctx.currentTheme,
+        technical: ctx.currentTechnical,
+        aesthetic: ctx.currentAesthetic,
+        preservation: ctx.currentPreservation,
+        final: ctx.currentScore
+      },
+      originalScore: ctx.originalScore,
+      dynamicPrompt,
+      isFirstIteration,
+      selectedModel: ctx.selectedModel,
+      historyId: ctx.historyId,
+      language: ctx.language,
+      enhancementMode: activeMode,
+      renderMode: ctx.renderMode === 'creative' ? 'creative' : 'faithful',
+      asyncMode: false,
+      adaptiveGoals: adaptiveGoals || null,
+      isBreakthroughMode: ctx.isBreakthroughMode || false,
+      precomputedStrategies: ctx.currentStrategies.length > 0 ? ctx.currentStrategies : undefined,
+      selectedRecipe: selectedRecipeForAdaptive || null,
+      analysisData: ctx.analysisData || null,
+      bananaModel: ctx.bananaModel || 'banana',
+      removalPoints: ctx.removalPoints || [],
+      targetAspectRatio: ctx.targetAspectRatio || 'original'
+    };
+
+    // Phase 7: Capture SSE request body for feedback replay (minus imageBase64 for size)
+    if (ctx.onRequestBodyCapture) {
+      const { imageBase64: _omit, ...capturedBody } = requestBodyObj;
+      ctx.onRequestBodyCapture(capturedBody);
+    }
+
     const response = await fetch(
       `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
       {
@@ -241,38 +282,7 @@ export async function executeGeneration(
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${freshSession?.access_token}`,
         },
-        body: JSON.stringify({
-          imageBase64,
-          category: ctx.category,
-          subCategory: ctx.subCategory,
-          derivatives: ctx.derivatives || [],
-          advice: ctx.currentAdvice,
-          explanation: ctx.currentExplanation,
-          lastScores: {
-            theme: ctx.currentTheme,
-            technical: ctx.currentTechnical,
-            aesthetic: ctx.currentAesthetic,
-            preservation: ctx.currentPreservation,
-            final: ctx.currentScore
-          },
-          originalScore: ctx.originalScore,
-          dynamicPrompt,
-          isFirstIteration,
-          selectedModel: ctx.selectedModel,
-          historyId: ctx.historyId,
-          language: ctx.language,
-          enhancementMode: activeMode,
-          renderMode: ctx.renderMode === 'creative' ? 'creative' : 'faithful',
-          asyncMode: false,
-          adaptiveGoals: adaptiveGoals || null,
-          isBreakthroughMode: ctx.isBreakthroughMode || false,
-          precomputedStrategies: ctx.currentStrategies.length > 0 ? ctx.currentStrategies : undefined,
-          selectedRecipe: selectedRecipeForAdaptive || null,
-          analysisData: ctx.analysisData || null,
-          bananaModel: ctx.bananaModel || 'banana',
-          removalPoints: ctx.removalPoints || [],
-          targetAspectRatio: ctx.targetAspectRatio || 'original'
-        })
+        body: JSON.stringify(requestBodyObj)
       }
     );
 

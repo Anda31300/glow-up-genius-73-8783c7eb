@@ -4,7 +4,8 @@ import { ImageViewer } from "@/components/ImageViewer";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
-import { BarChart3, User, Palette, Sparkles, Settings2, Wand2 } from "lucide-react";
+import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, MessageSquare } from "lucide-react";
+import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
 
@@ -50,6 +51,9 @@ interface VariantCarouselProps {
   onRefine?: (index: number) => void;
   refinedVariants?: Set<number>;
   isRefining?: boolean;
+  // Phase 7: Nexus Oracle — Feedback & Suggestions
+  historyId?: string;
+  sseRequestBody?: Record<string, unknown>;
 }
 
 export const VariantCarousel = ({
@@ -64,7 +68,10 @@ export const VariantCarousel = ({
   // 🔬 v12.9.4: Atomic Refinement
   onRefine,
   refinedVariants = new Set(),
-  isRefining = false
+  isRefining = false,
+  // Phase 7: Nexus Oracle
+  historyId,
+  sseRequestBody,
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
 
@@ -367,6 +374,25 @@ export const VariantCarousel = ({
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
+                  )}
+
+                  {/* Phase 7: Feedback & Suggestions button */}
+                  {historyId && sseRequestBody && (
+                    <FeedbackDialog
+                      historyId={historyId}
+                      variantIndex={idx}
+                      sseRequestBody={sseRequestBody}
+                      variantScores={variantData ? {
+                        identity_preservation: variantData.identity_preservation,
+                        theme_relevance: variantData.theme_relevance,
+                        aesthetic_appeal: variantData.aesthetic_appeal,
+                        technical_quality: variantData.technical_quality,
+                        final_score: variantData.final_score ?? variantData.score,
+                      } : undefined}
+                      imageUrl={variant.url}
+                      originalImageUrl={originalImageUrl}
+                      disabled={isAnalyzing || isRefining}
+                    />
                   )}
                 </div>
               </div>

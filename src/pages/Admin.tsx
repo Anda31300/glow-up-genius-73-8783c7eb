@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft } from "lucide-react";
+import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain } from "lucide-react";
 import UsersManagement from "@/components/admin/UsersManagement";
 import GiftCardsManagement from "@/components/admin/GiftCardsManagement";
 import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
@@ -165,7 +165,7 @@ const Admin = () => {
         </div>
 
         {/* Quick Access Tools */}
-        <div className="grid md:grid-cols-2 gap-4 mb-8">
+        <div className="grid md:grid-cols-3 gap-4 mb-8">
           <Card className="p-6">
             <h3 className="font-semibold mb-2 flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-primary" />
@@ -191,12 +191,29 @@ const Admin = () => {
             <p className="text-sm text-muted-foreground mb-4">
               Analyser les jobs de diagnostic et les itérations
             </p>
-            <Button 
+            <Button
               onClick={() => navigate('/admin/diagnostics')}
               variant="outline"
               className="w-full"
             >
               Ouvrir les Diagnostics
+            </Button>
+          </Card>
+
+          <Card className="p-6">
+            <h3 className="font-semibold mb-2 flex items-center gap-2">
+              <Brain className="w-5 h-5 text-purple-500" />
+              Nexus Oracle
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Feedback utilisateurs, Oracle AI, overrides et sandbox
+            </p>
+            <Button
+              onClick={() => navigate('/admin/oracle')}
+              variant="outline"
+              className="w-full"
+            >
+              Ouvrir l'Oracle
             </Button>
           </Card>
         </div>

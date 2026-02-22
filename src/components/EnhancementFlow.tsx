@@ -70,6 +70,8 @@ export const EnhancementFlow = ({
   const navigate = useNavigate();
   const selectedImageRef = useRef<HTMLDivElement>(null);
   const variantsRef = useRef<HTMLDivElement>(null);
+  // Phase 7: Nexus Oracle — capture SSE request body for feedback replay
+  const lastSSERequestBodyRef = useRef<Record<string, unknown>>({});
 
   const hasRequiredProps = historyId && originalImageUrl && category;
 
@@ -226,6 +228,7 @@ export const EnhancementFlow = ({
       setVariantScores, setCurrentStrategies, setReinforcementInfo,
       setPendingRegressionData, setShowRegressionDialog, setShowModeDialog,
       setEnhancementDone, setContextWeights,
+      onRequestBodyCapture: (body: Record<string, unknown>) => { lastSSERequestBodyRef.current = body; },
     }, modeOverride);
   };
 
@@ -500,6 +503,8 @@ export const EnhancementFlow = ({
                       onValidateImage={validateImage}
                       onSelectImage={selectImage}
                       onRefine={handleRefine}
+                      historyId={historyId}
+                      sseRequestBody={lastSSERequestBodyRef.current}
                     />
                   </TabErrorBoundary>
                 </TabsContent>
@@ -520,6 +525,8 @@ export const EnhancementFlow = ({
                       MAX_ITERATIONS={MAX_ITERATIONS}
                       selectedImage={selectedImage} originalScore={originalScore}
                       enhancementMode={enhancementMode}
+                      historyId={historyId}
+                      sseRequestBody={lastSSERequestBodyRef.current}
                     />
                   </TabErrorBoundary>
                 </TabsContent>

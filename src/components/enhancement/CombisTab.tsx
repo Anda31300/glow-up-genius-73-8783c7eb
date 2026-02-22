@@ -29,6 +29,9 @@ interface CombisTabProps {
   selectedImage: string | null;
   originalScore: number;
   enhancementMode: string | null;
+  // Phase 7: Nexus Oracle
+  historyId?: string;
+  sseRequestBody?: Record<string, unknown>;
 }
 
 export const CombisTab = ({
@@ -53,6 +56,8 @@ export const CombisTab = ({
   selectedImage,
   originalScore,
   enhancementMode,
+  historyId,
+  sseRequestBody,
 }: CombisTabProps) => {
   if (iterationCount === 0) {
     return (
@@ -111,6 +116,8 @@ export const CombisTab = ({
               onRefine={onRefine}
               refinedVariants={refinedVariants}
               isRefining={isRefining}
+              historyId={historyId}
+              sseRequestBody={sseRequestBody}
             />
           </div>
         )}

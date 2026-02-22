@@ -38,6 +38,9 @@ interface OverviewTabProps {
   onValidateImage: () => void;
   onSelectImage: (image: VariantImage, variantIndex: number) => void;
   onRefine: (variantIndex: number) => void;
+  // Phase 7: Nexus Oracle
+  historyId?: string;
+  sseRequestBody?: Record<string, unknown>;
 }
 
 export const OverviewTab = ({
@@ -69,6 +72,8 @@ export const OverviewTab = ({
   onValidateImage,
   onSelectImage,
   onRefine,
+  historyId,
+  sseRequestBody,
 }: OverviewTabProps) => {
   return (
     <>
@@ -114,6 +119,8 @@ export const OverviewTab = ({
             onRefine={onRefine}
             refinedVariants={refinedVariants}
             isRefining={isRefining}
+            historyId={historyId}
+            sseRequestBody={sseRequestBody}
           />
         </div>
       )}

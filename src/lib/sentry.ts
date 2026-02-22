@@ -11,8 +11,15 @@ export function initSentry(): void {
     dsn,
     integrations: [
       Sentry.browserTracingIntegration(),
+      Sentry.replayIntegration(),
     ],
-    tracesSampleRate: 0.2,
+    tracesSampleRate: 1.0,
+    replaysSessionSampleRate: 1.0,
+    replaysOnErrorSampleRate: 1.0,
+    tracePropagationTargets: [
+      'localhost',
+      /^https:\/\/edokwhbnurvgirjtzmyf\.supabase\.co/,
+    ],
     environment: import.meta.env.MODE,
   });
 

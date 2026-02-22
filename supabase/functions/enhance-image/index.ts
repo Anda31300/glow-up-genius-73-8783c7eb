@@ -24,6 +24,8 @@ import {
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength } from "../_shared/universalMatrix.ts";
 import { sanitizeForLog } from "../_shared/securityGuards.ts";
+// Phase 7: Nexus Oracle — Remote Overrides
+import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
 import { getFramingConstraint } from "../_shared/derivativeConstraints.ts";
 import { Image, decode } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
@@ -194,13 +196,34 @@ serve(async (req) => {
     let workingImage = image;
     let effectiveOriginalRatio = detectedOriginalRatio;
 
+    // Phase 7: Sandbox mode & remote overrides
+    const sandboxMode = body.sandboxMode || false;
+    const sandboxOverrides = body.sandboxOverrides || {};
+
+    // Phase 7: Load remote overrides from system_overrides table
+    let activeOverrides = new Map<string, unknown>();
+    try {
+      const supabaseAdmin = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      );
+      activeOverrides = await getOverrides(supabaseAdmin, category, subCategory, derivatives[0]);
+      if (sandboxMode && Object.keys(sandboxOverrides).length > 0) {
+        activeOverrides = mergeOverrides(activeOverrides, sandboxOverrides);
+      }
+    } catch (overrideErr) {
+      console.warn('[enhance-image] Override loading failed (using defaults):', overrideErr);
+    }
+
     console.log('[enhance-image] 🔍 Parameters:', {
       category, renderMode, intensityMode, bananaModel,
       hasImage: !!image,
       hasHistoryId: !!historyId,
       hasPrecomputed: !!precomputedStrategies,
       removalPointsCount: removalPoints.length,
-      targetAspectRatio
+      targetAspectRatio,
+      sandboxMode,
+      overridesCount: activeOverrides.size,
     });
 
     // Validation
@@ -1111,8 +1134,8 @@ serve(async (req) => {
             // 🔬 BLUR BOOST v5.8.0 - Automatic Quality Restoration
             // =========================================================
             // If image is blurry, give AI more latitude to reconstruct details
-            const BLUR_BOOST_AMOUNT = 0.12;
-            const BLUR_BOOST_MAX_CAP = 0.70;
+            const BLUR_BOOST_AMOUNT = (activeOverrides.get('BLUR_BOOST_AMOUNT') as number) ?? 0.12;
+            const BLUR_BOOST_MAX_CAP = (activeOverrides.get('BLUR_BOOST_MAX_CAP') as number) ?? 0.70;
 
             const sharpnessValue = geminiAnalysisData?.technical_diagnosis?.sharpness || 'sharp';
             const isBlurry = sharpnessValue === 'soft' ||
@@ -1138,7 +1161,7 @@ serve(async (req) => {
             // SOLUTION v9.6.8: AGGRESSIVE strength for groups
             // - 0.75 gives AI enough freedom to RECONSTRUCT detail for tiny faces
             // - Combined with INVERSE_PRIORITY (smallest first) and ANTI-BLUR negative prompts
-            const GROUP_MIN_STRENGTH = 0.65; // v9.6.9 BALANCED: Was 0.75 (too aggressive, caused hallucinations)
+            const GROUP_MIN_STRENGTH = (activeOverrides.get('GROUP_MIN_STRENGTH') as number) ?? 0.65; // v9.6.9 BALANCED: Was 0.75 (too aggressive, caused hallucinations)
             const isGroupCategory = category.toLowerCase().includes('couple') || category.toLowerCase().includes('group');
 
             if (isGroupCategory && renderMode === 'faithful' && finalStrength < GROUP_MIN_STRENGTH) {
@@ -1154,7 +1177,7 @@ serve(async (req) => {
             // If strength is too low, AI creates blurred/mirrored borders instead of real content.
             // Solution: Boost to minimum 0.80 when outpainting is active.
             // Subject protection is handled by CENTER_LOCK in the prompt.
-            const OUTPAINTING_MIN_STRENGTH = 0.80;
+            const OUTPAINTING_MIN_STRENGTH = (activeOverrides.get('OUTPAINTING_MIN_STRENGTH') as number) ?? 0.80;
             const needsOutpainting = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;  // 🎨 v12.1: Use effective ratio
 
             if (needsOutpainting && finalStrength < OUTPAINTING_MIN_STRENGTH) {
@@ -1174,7 +1197,7 @@ serve(async (req) => {
             // Solution: Reduce strength to 0.42 when Master Canvas was used.
             // EXCEPTION: Do NOT cap if DEBLUR or GROUP mode needs higher strength!
             // =========================================================
-            const MASTER_CANVAS_MAX_STRENGTH = 0.42;
+            const MASTER_CANVAS_MAX_STRENGTH = (activeOverrides.get('MASTER_CANVAS_MAX_STRENGTH') as number) ?? 0.42;
             const deblurNeedsHigherStrength = isBlurry; // DEBLUR needs strength > 0.42
             const groupNeedsHigherStrength = isGroupCategory && renderMode === 'faithful';
 
