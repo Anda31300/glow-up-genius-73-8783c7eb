@@ -181,7 +181,7 @@ const GROUP_COMPOSITION_EQUIVALENTS = [
 /**
  * Helper function to check if a focus is valid for Faithful mode
  */
-export function isFocusValidForFaithful(category: string, focus: string, t: (key: string) => any): boolean {
+export function isFocusValidForFaithful(category: string, focus: string, t: (key: string) => string): boolean {
   const subCategories = (t(`category.subCategories.${category}`) as string[]) || [];
   const allowedIndices = FAITHFUL_ALLOWED_FOCUS[category] || [0];
   const focusLower = focus.toLowerCase();

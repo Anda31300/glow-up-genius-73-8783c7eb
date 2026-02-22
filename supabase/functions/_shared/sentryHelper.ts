@@ -5,7 +5,7 @@
 // ========================================
 
 let _initialized = false;
-let _Sentry: any = null;
+let _Sentry: { init: (opts: Record<string, unknown>) => void; withScope: (cb: (scope: { setExtras: (ctx: Record<string, unknown>) => void }) => void) => void; captureException: (err: unknown) => void; captureMessage: (msg: string, level: string) => void; flush: (timeout: number) => Promise<void> } | null = null;
 
 export async function initSentry(): Promise<void> {
   if (_initialized) return;
@@ -33,7 +33,7 @@ export async function initSentry(): Promise<void> {
 
 export function captureException(
   error: Error | unknown,
-  context?: Record<string, any>
+  context?: Record<string, unknown>
 ): void {
   if (!_Sentry || !_initialized) {
     console.warn('[Sentry] Not initialized — skipping captureException');
@@ -41,7 +41,7 @@ export function captureException(
   }
 
   try {
-    _Sentry.withScope((scope: any) => {
+    _Sentry.withScope((scope: { setExtras: (ctx: Record<string, unknown>) => void }) => {
       if (context) {
         scope.setExtras(context);
       }

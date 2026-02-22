@@ -6,7 +6,7 @@
 const isDevelopment = import.meta.env.DEV;
 
 interface LogContext {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export const logger = {
@@ -26,7 +26,7 @@ export const logger = {
   /**
    * Log errors (always logged, can be sent to error tracking service)
    */
-  error: (message: string, error?: any, context?: LogContext) => {
+  error: (message: string, error?: unknown, context?: LogContext) => {
     // Always log errors to console in development
     if (isDevelopment) {
       console.error(message, error, context);

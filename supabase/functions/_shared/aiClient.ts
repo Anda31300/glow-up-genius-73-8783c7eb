@@ -139,7 +139,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
 
-  const payload: any = {
+  const payload: Record<string, unknown> = {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.7,
@@ -312,8 +312,8 @@ Return scores as JSON object ONLY (no text before or after).`;
   const parsed = JSON.parse(jsonMatch[0]);
 
   // Clamp and validate (same logic as Llama)
-  const clamp = (val: any): number => {
-    const num = parseFloat(val);
+  const clamp = (val: unknown): number => {
+    const num = parseFloat(String(val));
     if (!Number.isFinite(num)) return 5.0;
     return Math.max(0, Math.min(10, Math.round(num * 2) / 2));  // 0.5 increments
   };
@@ -1439,7 +1439,7 @@ export async function callNanoBananaImageGeneration(
       }
       console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
 
-      const input: any = {
+      const input: Record<string, unknown> = {
         prompt: cleanPrompt,
         aspect_ratio: finalRatio,
         output_format: "png",
@@ -1856,11 +1856,11 @@ export async function callNanoBananaImageGeneration(
       // Retourner le format Data URL attendu par le frontend
       return `data:image/png;base64,${imageBase64Generated}`;
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("[aiClient] Image generation failed:", error);
 
       // Si c'est une erreur de rate limit et qu'on a des retries restants, on continue la boucle
-      if (error.message?.includes("Rate limit") && retryCount < MAX_RETRIES) {
+      if (error instanceof Error && error.message?.includes("Rate limit") && retryCount < MAX_RETRIES) {
         retryCount++;
         continue;
       }
@@ -2077,8 +2077,9 @@ Return JSON with severity score and flags.`;
       recommendation
     };
 
-  } catch (error: any) {
-    console.error('[SafetyGuardrails] ❌ Analysis failed:', error.message);
+  } catch (error: unknown) {
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error('[SafetyGuardrails] ❌ Analysis failed:', errMsg);
 
     // Fallback: accept the variant (Option A - user's choice)
     return {
@@ -2092,7 +2093,7 @@ Return JSON with severity score and flags.`;
         unnaturalContrast: false,
         artifactIntroduction: false
       },
-      recommendation: `⚠️ Safety check failed (${error.message}) - accepting variant by default`
+      recommendation: `⚠️ Safety check failed (${errMsg}) - accepting variant by default`
     };
   }
 }
@@ -2202,7 +2203,7 @@ export async function callNanoBananaProGeneration(
       // 🎯 BUILD INPUT (same format as Nano Banana standard)
       // ═══════════════════════════════════════════════════════════════
 
-      const input: any = {
+      const input: Record<string, unknown> = {
         prompt: cleanPrompt,
         aspect_ratio: finalRatio,
         output_format: "png",
@@ -2342,8 +2343,8 @@ export async function callNanoBananaProGeneration(
       console.log(`[aiClient] 🍌🍌 ✅ Image converted to base64`);
       return `data:image/png;base64,${btoa(binary)}`;
 
-    } catch (error: any) {
-      console.error(`[aiClient] 🍌🍌 Attempt ${retryCount + 1} failed:`, error.message);
+    } catch (error: unknown) {
+      console.error(`[aiClient] 🍌🍌 Attempt ${retryCount + 1} failed:`, error instanceof Error ? error.message : String(error));
       retryCount++;
       if (retryCount > MAX_RETRIES) {
         console.error("[aiClient] 🍌🍌 Nano Banana PRO failed after all retries");

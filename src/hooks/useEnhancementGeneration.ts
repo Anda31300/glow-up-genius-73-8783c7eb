@@ -1,0 +1,717 @@
+import { useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { translations } from "@/lib/translations";
+import {
+  ScoreHistory,
+  AdaptiveGoal,
+  calculateAdaptiveGoal,
+  generateDynamicPrompt,
+} from "@/lib/adaptivePrompts";
+import {
+  blobToResizedBase64,
+  determineAutoMode,
+  analyzeUserTendency,
+  imageSourceToBase64,
+} from "@/lib/enhancementUtils";
+import { convertLegacyToEvaluationScores, calculateRefinementGoal } from "@/lib/enhancementScoring";
+import type {
+  EvaluationScores,
+  RefinementGoal,
+  EnhancementStrategy,
+  SSEVariantData,
+  VariantScoreData,
+  PendingRegressionData,
+} from "@/types/enhancement";
+
+// ============================================================================
+// Generation Context — all state/setters needed by generateEnhancements
+// ============================================================================
+
+export interface GenerationContext {
+  // Props
+  historyId: string;
+  originalImageUrl: string;
+  category: string;
+  subCategory?: string;
+  derivatives: string[];
+  originalScore: number;
+  originalTheme?: number;
+  originalTechnical?: number;
+  originalAesthetic?: number;
+  originalPreservation?: number;
+  analysisData: { detected_skin_tone?: string; lighting_conditions?: string } | undefined;
+  removalPoints: Array<{ x: number; y: number; id: string }>;
+  targetAspectRatio: string;
+
+  // State reads
+  enhancementMode: 'intense' | 'balanced' | 'subtle' | null;
+  autoModeSelected: boolean;
+  renderMode: 'faithful' | 'creative';
+  bananaModel: 'banana' | 'banana-pro';
+  iterationCount: number;
+  userChoices: Array<{ iteration: number; variantIndex: number; renderMode: 'faithful' | 'creative'; intensityMode: 'subtle' | 'balanced' | 'intense' }>;
+  preservationReducedOnce: boolean;
+  scoreHistory: ScoreHistory[];
+  currentAdvice: string;
+  currentExplanation: string;
+  currentTheme: number | undefined;
+  currentTechnical: number | undefined;
+  currentAesthetic: number | undefined;
+  currentPreservation: number | undefined;
+  currentScore: number;
+  selectedImage: string | null;
+  currentStrategies: EnhancementStrategy[];
+  contextWeights: Record<string, number> | null;
+  isBreakthroughMode: boolean;
+  selectedModel: string | null;
+  language: string;
+
+  // State setters
+  setEnhancementMode: (mode: 'intense' | 'balanced' | 'subtle' | null) => void;
+  setAutoModeInfo: (info: { chosenMode: string; reasoning: string } | null) => void;
+  setAutoModeSelected: (v: boolean) => void;
+  setRenderMode: (mode: 'faithful' | 'creative') => void;
+  setEnhancing: (v: boolean) => void;
+  setCurrentIterationFocus: (goals: AdaptiveGoal[] | null) => void;
+  setGenerationMessage: (msg: string) => void;
+  setGenerationProgress: (p: { current: number; total: number } | null) => void;
+  setPreservationReducedOnce: (v: boolean) => void;
+  setIsBreakthroughMode: (v: boolean) => void;
+  setEnhancedImages: React.Dispatch<React.SetStateAction<SSEVariantData[]>>;
+  setAllGeneratedImages: React.Dispatch<React.SetStateAction<SSEVariantData[]>>;
+  setActiveTab: (tab: string) => void;
+  setVariantScores: React.Dispatch<React.SetStateAction<Map<number, VariantScoreData>>>;
+  setCurrentStrategies: (strategies: EnhancementStrategy[]) => void;
+  setReinforcementInfo: (info: Record<string, unknown> | null) => void;
+  setPendingRegressionData: (data: PendingRegressionData | null) => void;
+  setShowRegressionDialog: (v: boolean) => void;
+  setShowModeDialog: (v: boolean) => void;
+  setEnhancementDone: (v: boolean) => void;
+  setContextWeights: (w: Record<string, number>) => void;
+}
+
+/**
+ * Execute the main enhancement generation flow (SSE streaming).
+ * This was extracted from EnhancementFlow.tsx (~1000 lines).
+ */
+export async function executeGeneration(
+  ctx: GenerationContext,
+  modeOverride?: 'intense' | 'balanced' | 'subtle'
+): Promise<void> {
+  let activeMode = modeOverride || ctx.enhancementMode;
+
+  // AUTO MODE: Determine optimal mode if auto was selected
+  if (!activeMode && ctx.autoModeSelected) {
+    const autoDecision = determineAutoMode(ctx.originalScore, ctx.language);
+    activeMode = autoDecision.mode;
+    ctx.setEnhancementMode(autoDecision.mode);
+    ctx.setAutoModeInfo({ chosenMode: autoDecision.mode, reasoning: autoDecision.reasoning });
+  }
+
+  if (!activeMode) {
+    ctx.setShowModeDialog(true);
+    return;
+  }
+
+  // Reinforcement Learning - mode switching based on user tendency
+  if (ctx.iterationCount > 0) {
+    const lastTwoChoices = ctx.userChoices.slice(-2);
+    const previousMode = ctx.renderMode;
+
+    if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.renderMode === 'creative')) {
+      if (ctx.renderMode !== 'creative') {
+        ctx.setRenderMode('creative');
+        toast.info('🎨 Mode créatif détecté - Variantes plus audacieuses à venir');
+      }
+    } else if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.renderMode === 'faithful')) {
+      if (ctx.renderMode !== 'faithful') {
+        ctx.setRenderMode('faithful');
+        toast.info('🛡️ Mode fidèle détecté - Préservation renforcée');
+      }
+    }
+  }
+
+  // Check credits
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('credits')
+      .eq('id', session.user.id)
+      .single();
+
+    const { data: isUserAdmin } = await supabase.rpc('has_role', {
+      _user_id: session.user.id,
+      _role: 'admin'
+    });
+
+    const userCreditsAvailable = profile?.credits || 0;
+    if (!isUserAdmin && userCreditsAvailable < 10) {
+      toast.error('Crédits insuffisants: 10 requis pour améliorer.', {
+        description: `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}`,
+        action: { label: 'Recharger mes crédits', onClick: () => window.location.href = '/plans' }
+      });
+      return;
+    }
+  }
+
+  ctx.setEnhancing(true);
+  ctx.setCurrentIterationFocus(null);
+  ctx.setGenerationMessage('');
+  const expectedCount = ctx.iterationCount === 0 ? 4 : 2;
+  ctx.setGenerationProgress({ current: 0, total: expectedCount });
+
+  try {
+    const isFirstIteration = ctx.iterationCount === 0;
+
+    // Dynamic Prompt Generation
+    let dynamicPrompt = "";
+    let adaptiveGoals: AdaptiveGoal[] | null = null;
+    let selectedRecipeForAdaptive: Record<string, unknown> | null = null;
+
+    if (ctx.iterationCount > 0 && ctx.scoreHistory.length >= 2) {
+      const t = translations[ctx.language as keyof typeof translations]?.scores;
+      const labels = { theme: t?.theme || 'Theme', technical: t?.technical || 'Technical', aesthetic: t?.aesthetic || 'Aesthetic', preservation: t?.preservation || 'Preservation' };
+
+      if (ctx.historyId) {
+        const { data: recipeData } = await supabase
+          .from('history')
+          .select('selected_recipe')
+          .eq('id', ctx.historyId)
+          .maybeSingle();
+        if (recipeData?.selected_recipe) {
+          selectedRecipeForAdaptive = recipeData.selected_recipe as Record<string, unknown>;
+        }
+      }
+
+      const validatedHistory = ctx.scoreHistory.map(entry => ({
+        ...entry,
+        theme: typeof entry.theme === 'number' && !isNaN(entry.theme) ? entry.theme : 0,
+        technical: typeof entry.technical === 'number' && !isNaN(entry.technical) ? entry.technical : 0,
+        aesthetic: typeof entry.aesthetic === 'number' && !isNaN(entry.aesthetic) ? entry.aesthetic : 0,
+        preservation: typeof entry.preservation === 'number' && !isNaN(entry.preservation) ? entry.preservation : 0,
+        final: typeof entry.final === 'number' && !isNaN(entry.final) ? entry.final : 0
+      }));
+
+      const contextInfo = ctx.category && ctx.subCategory ? { category: ctx.category, subCategory: ctx.subCategory, derivative: ctx.derivatives?.[0] } : undefined;
+
+      adaptiveGoals = [
+        calculateAdaptiveGoal(validatedHistory, 'theme', labels, contextInfo, selectedRecipeForAdaptive, ctx.contextWeights),
+        calculateAdaptiveGoal(validatedHistory, 'technical', labels, contextInfo, selectedRecipeForAdaptive, ctx.contextWeights),
+        calculateAdaptiveGoal(validatedHistory, 'aesthetic', labels, contextInfo, selectedRecipeForAdaptive, ctx.contextWeights),
+        calculateAdaptiveGoal(validatedHistory, 'preservation', labels, contextInfo, selectedRecipeForAdaptive, ctx.contextWeights)
+      ];
+
+      // Preservation reduction detection
+      let shouldReducePreservation = false;
+      const currentPres = validatedHistory[validatedHistory.length - 1].preservation;
+      const lowScoreCriteria = [
+        validatedHistory[validatedHistory.length - 1].theme < 7.5,
+        validatedHistory[validatedHistory.length - 1].technical < 7.5,
+        validatedHistory[validatedHistory.length - 1].aesthetic < 7.5
+      ].filter(Boolean).length;
+
+      if (!ctx.preservationReducedOnce && currentPres > 9.0 && lowScoreCriteria >= 2) {
+        shouldReducePreservation = true;
+        ctx.setPreservationReducedOnce(true);
+      }
+
+      // Breakthrough mode detection
+      const breakthroughGoals = adaptiveGoals.filter(g => g.isBreakthroughMode === true);
+      const breakthroughModeDetected = breakthroughGoals.length > 0;
+      const breakthroughLevels = breakthroughGoals.map(g => g.breakthroughLevel).filter(Boolean);
+      ctx.setIsBreakthroughMode(breakthroughModeDetected);
+
+      dynamicPrompt = generateDynamicPrompt(adaptiveGoals, ctx.language, shouldReducePreservation, ctx.preservationReducedOnce);
+      ctx.setCurrentIterationFocus(adaptiveGoals.filter(g => g.priority === 'critical' || g.priority === 'high'));
+    }
+
+    // Image preparation
+    const imageBase64 = await imageSourceToBase64(ctx.selectedImage || ctx.originalImageUrl);
+
+    // SSE fetch request
+    const { data: { session: freshSession } } = await supabase.auth.getSession();
+
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${freshSession?.access_token}`,
+        },
+        body: JSON.stringify({
+          imageBase64,
+          category: ctx.category,
+          subCategory: ctx.subCategory,
+          derivatives: ctx.derivatives || [],
+          advice: ctx.currentAdvice,
+          explanation: ctx.currentExplanation,
+          lastScores: {
+            theme: ctx.currentTheme,
+            technical: ctx.currentTechnical,
+            aesthetic: ctx.currentAesthetic,
+            preservation: ctx.currentPreservation,
+            final: ctx.currentScore
+          },
+          originalScore: ctx.originalScore,
+          dynamicPrompt,
+          isFirstIteration,
+          selectedModel: ctx.selectedModel,
+          historyId: ctx.historyId,
+          language: ctx.language,
+          enhancementMode: activeMode,
+          renderMode: ctx.renderMode === 'creative' ? 'creative' : 'faithful',
+          asyncMode: false,
+          adaptiveGoals: adaptiveGoals || null,
+          isBreakthroughMode: ctx.isBreakthroughMode || false,
+          precomputedStrategies: ctx.currentStrategies.length > 0 ? ctx.currentStrategies : undefined,
+          selectedRecipe: selectedRecipeForAdaptive || null,
+          analysisData: ctx.analysisData || null,
+          bananaModel: ctx.bananaModel || 'banana',
+          removalPoints: ctx.removalPoints || [],
+          targetAspectRatio: ctx.targetAspectRatio || 'original'
+        })
+      }
+    );
+
+    if (!response.ok) {
+      if (response.status === 402) {
+        const errorData = await response.json().catch(() => null);
+        toast.error(errorData?.error || 'Crédits insuffisants: 10 requis pour améliorer.', {
+          description: 'Rechargez vos crédits pour continuer',
+          action: { label: 'Recharger', onClick: () => window.location.href = '/plans' }
+        });
+        ctx.setEnhancing(false);
+        return;
+      }
+      throw new Error('Enhancement request failed');
+    }
+
+    // SSE Stream Processing
+    const reader = response.body?.getReader();
+    const decoder = new TextDecoder();
+    if (!reader) throw new Error('No response stream');
+
+    let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
+    let stalledProgressTimer: ReturnType<typeof setTimeout> | null = null;
+    const WATCHDOG_TIMEOUT = 75000;
+    const STALLED_TIMEOUT = 120000;
+
+    const resetWatchdog = () => {
+      if (watchdogTimer) clearTimeout(watchdogTimer);
+      watchdogTimer = setTimeout(() => {
+        reader.cancel();
+        ctx.setEnhancing(false);
+        ctx.setGenerationProgress(null);
+        toast.error(ctx.language === 'fr'
+          ? "La génération a pris trop de temps. Veuillez réessayer."
+          : "Generation took too long. Please try again.");
+      }, WATCHDOG_TIMEOUT);
+    };
+
+    const resetStalledWatchdog = () => {
+      if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+      stalledProgressTimer = setTimeout(() => {
+        reader.cancel();
+        ctx.setEnhancing(false);
+        ctx.setGenerationProgress(null);
+        toast.error(ctx.language === 'fr'
+          ? "La génération semble bloquée. Veuillez réessayer."
+          : "Generation appears stuck. Please try again.");
+      }, STALLED_TIMEOUT);
+    };
+
+    resetWatchdog();
+    resetStalledWatchdog();
+
+    let buffer = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        if (watchdogTimer) clearTimeout(watchdogTimer);
+        if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+        break;
+      }
+
+      resetWatchdog();
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = JSON.parse(line.slice(6));
+
+        if (data.type === 'status') {
+          ctx.setGenerationMessage(data.message);
+        } else if (data.type === 'variant_start') {
+          const variantLabel = data.name || data.description || `Variante ${data.index + 1}`;
+          ctx.setGenerationMessage(ctx.language === 'fr' ? `⏳ ${variantLabel} en cours...` : `⏳ ${variantLabel} in progress...`);
+          ctx.setGenerationProgress({ current: data.index, total: 4 });
+        } else if (data.type === 'variant') {
+          const variantIndex = data.variantIndex ?? data.index ?? 0;
+          const variantTotal = data.total || 4;
+
+          if (data.url) {
+            ctx.setEnhancedImages(prev => {
+              if (prev.some(img => img.url === data.url)) return prev;
+              return [...prev, {
+                url: data.url,
+                prompt: data.prompt || '',
+                scores: data.scores || null,
+                settings: data.settings || {},
+                index: variantIndex,
+                recipeId: data.recipeId || `variant-${variantIndex}`,
+              }];
+            });
+            ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);
+          }
+          ctx.setGenerationProgress({ current: variantIndex + 1, total: variantTotal });
+          ctx.setGenerationMessage(ctx.language === 'fr'
+            ? `✅ Variante ${variantIndex + 1}/${variantTotal} générée`
+            : `✅ Variant ${variantIndex + 1}/${variantTotal} generated`);
+        } else if (data.type === 'variant_error') {
+          toast.warning(`Variant ${data.index + 1} failed: ${data.error}`);
+        } else if (data.type === 'strategies') {
+          if (Array.isArray(data.strategies) && data.strategies.length > 0 && ctx.currentStrategies.length === 0) {
+            ctx.setCurrentStrategies(data.strategies);
+          }
+        } else if (data.type === 'heartbeat') {
+          if (data.message) ctx.setGenerationMessage(data.message);
+        } else if (data.type === 'progress') {
+          ctx.setGenerationProgress({ current: data.current, total: data.total });
+          if (data.message) ctx.setGenerationMessage(data.message);
+          if (data.current > 0 && stalledProgressTimer) clearTimeout(stalledProgressTimer);
+        } else if (data.type === 'error') {
+          if (watchdogTimer) clearTimeout(watchdogTimer);
+          if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+          ctx.setEnhancing(false);
+          ctx.setGenerationProgress(null);
+          ctx.setCurrentIterationFocus(null);
+
+          let errorMessage = data.error;
+          if (data.code === 'NO_IMAGE_RETURNED' || data.code === 'NO_IMAGE_RETURNED_TIMEOUT') {
+            errorMessage = ctx.language === 'fr'
+              ? "Impossible de générer des images pour le moment. Veuillez réessayer."
+              : "Unable to generate images at this time. Please try again.";
+          } else if (data.code === 'IMAGE_SAFETY_BLOCKED') {
+            errorMessage = ctx.language === 'fr'
+              ? "La génération a été bloquée pour des raisons de sécurité. Veuillez réessayer avec une autre image."
+              : "Generation was blocked for safety reasons. Please try again with a different image.";
+          } else if (data.code === 'RATE_LIMIT') {
+            errorMessage = ctx.language === 'fr'
+              ? "Trop de requêtes. Veuillez patienter quelques instants."
+              : "Too many requests. Please wait a moment.";
+          } else if (data.code === 'PAYMENT_REQUIRED') {
+            errorMessage = ctx.language === 'fr'
+              ? "Crédits insuffisants. Veuillez recharger votre compte."
+              : "Insufficient credits. Please top up your account.";
+          }
+          toast.error(errorMessage);
+          return;
+        } else if (data.type === 'complete') {
+          if (watchdogTimer) clearTimeout(watchdogTimer);
+          if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+
+          // Early convergence
+          if (data.context?.converged === true) {
+            ctx.setEnhancing(false);
+            ctx.setGenerationProgress(null);
+            toast.success(ctx.language === 'fr'
+              ? 'Convergence atteinte : tous les objectifs sont optimaux !'
+              : 'Convergence reached: all goals are optimal!');
+            ctx.setEnhancementDone(true);
+            return;
+          }
+
+          // Merge images from complete event (backward compat)
+          let tempImages: SSEVariantData[] = data.images || data.enhancedImages || [];
+          if (tempImages.length > 0) {
+            if (typeof tempImages[0] === 'string') {
+              tempImages = (tempImages as unknown as string[]).map((url, idx) => ({ url, index: idx } as SSEVariantData));
+            }
+            ctx.setEnhancedImages(prev => {
+              const existingUrls = new Set(prev.map(img => img.url));
+              const newImages = tempImages.filter(img => !existingUrls.has(img.url));
+              return newImages.length > 0 ? [...prev, ...newImages] : prev;
+            });
+          }
+
+          // Update strategies from backend
+          if (data.strategies && data.strategies.length > 0) {
+            const mappedStrategies = data.strategies.map((s: Record<string, unknown>, idx: number) => ({
+              strategyIndex: (s.strategyIndex as number) ?? idx,
+              name: (s.name as string) || `Strategy ${idx + 1}`,
+              description: (s.description as string) || '',
+              coherentPrompt: (s.coherentPrompt as string) || '',
+              technical_focus: (s.technical_focus as string[]) || [],
+              parameters: {
+                ...((s.parameters as Record<string, unknown>) || {}),
+                strength_multiplier: (s.parameters as Record<string, unknown>)?.strength_multiplier || 1.0,
+              }
+            }));
+            ctx.setCurrentStrategies(mappedStrategies);
+          }
+
+          if (data.reinforcementInfo) {
+            ctx.setReinforcementInfo(data.reinforcementInfo);
+          }
+
+          ctx.setActiveTab('combis');
+
+          // Extract scores from accumulated images
+          ctx.setEnhancedImages(currentImages => {
+            const imagesToProcess = tempImages.length > 0 ? tempImages : currentImages;
+            if (imagesToProcess.length === 0) return currentImages;
+
+            const hasPreCalculatedScores = imagesToProcess.length > 0 &&
+              imagesToProcess[0]?.scores &&
+              typeof imagesToProcess[0]?.scores?.final_score === 'number';
+
+            if (hasPreCalculatedScores) {
+              const scoreMap = new Map<number, VariantScoreData>();
+              imagesToProcess.forEach((img, idx) => {
+                if (img.scores) scoreMap.set(idx, img.scores as VariantScoreData);
+              });
+              ctx.setVariantScores(scoreMap);
+
+              const allScores = imagesToProcess.map(img => {
+                const finalScore = img.scores?.final_score ?? img.scores?.score ?? 0;
+                return typeof finalScore === 'number' ? finalScore : 0;
+              });
+              const bestScore = Math.max(...allScores);
+
+              if (bestScore < ctx.currentScore + 0.10) {
+                ctx.setPendingRegressionData({
+                  type: 'no_improvement_initial',
+                  bestScore,
+                  allVariants: imagesToProcess,
+                  variantScores: scoreMap,
+                  previousScore: ctx.currentScore
+                });
+                ctx.setShowRegressionDialog(true);
+                ctx.setEnhancing(false);
+              } else {
+                toast.success(ctx.language === 'fr'
+                  ? `✅ ${imagesToProcess.length} variantes générées !`
+                  : `✅ ${imagesToProcess.length} variants generated!`);
+              }
+            }
+
+            return tempImages.length > 0 ? imagesToProcess : currentImages;
+          });
+
+          // Finalize
+          ctx.setEnhancing(false);
+          ctx.setGenerationProgress(null);
+          ctx.setGenerationMessage(ctx.language === 'fr' ? '✅ Génération terminée !' : '✅ Generation complete!');
+        }
+      }
+    }
+
+    if (watchdogTimer) clearTimeout(watchdogTimer);
+  } catch (error: unknown) {
+    const err = error as Error & { message?: string };
+    if (err.message?.includes('402') || err.message?.includes('Payment Required')) {
+      toast.error('Crédits insuffisants: 10 requis pour améliorer.', {
+        description: 'Rechargez vos crédits pour continuer',
+        action: { label: 'Recharger', onClick: () => window.location.href = '/plans' }
+      });
+    } else {
+      toast.error(err.message || 'Enhancement failed');
+    }
+  } finally {
+    ctx.setEnhancing(false);
+    setTimeout(() => {
+      ctx.setGenerationProgress(null);
+      ctx.setCurrentIterationFocus(null);
+    }, 2000);
+  }
+}
+
+// ============================================================================
+// Refinement Context — subset of state needed by handleRefine
+// ============================================================================
+
+export interface RefinementContext {
+  language: string;
+  enhancedImages: SSEVariantData[];
+  variantScores: Map<number, VariantScoreData>;
+  refinedVariants: Set<number>;
+  initialQuantumScores: EvaluationScores | null;
+  originalTheme?: number;
+  originalTechnical?: number;
+  originalAesthetic?: number;
+  originalPreservation?: number;
+  originalScore: number;
+  originalImageUrl: string;
+  category: string;
+  subCategory?: string;
+  derivatives: string[];
+  currentAdvice: string;
+  currentExplanation: string;
+  historyId: string;
+  bananaModel: 'banana' | 'banana-pro';
+
+  setIsRefining: (v: boolean) => void;
+  setLastRefinementResult: (r: { goal: RefinementGoal; diagnosis: string; success: boolean } | null) => void;
+  setEnhancedImages: React.Dispatch<React.SetStateAction<SSEVariantData[]>>;
+  setRefinedVariants: React.Dispatch<React.SetStateAction<Set<number>>>;
+}
+
+/**
+ * Execute atomic refinement for a specific variant.
+ * Extracted from EnhancementFlow.tsx handleRefine (~250 lines).
+ */
+export async function executeRefinement(
+  ctx: RefinementContext,
+  variantIndex: number
+): Promise<void> {
+  if (ctx.refinedVariants.has(variantIndex)) {
+    toast.info(ctx.language === 'fr' ? 'Cette variante a déjà été affinée une fois.' : 'This variant has already been refined once.');
+    return;
+  }
+
+  const variant = ctx.enhancedImages[variantIndex];
+  if (!variant) return;
+
+  const variantScoreData = ctx.variantScores.get(variantIndex);
+  if (!variantScoreData) {
+    toast.error(ctx.language === 'fr' ? 'Scores non disponibles pour cette variante.' : 'Scores not available for this variant.');
+    return;
+  }
+
+  const beforeScores: EvaluationScores = ctx.initialQuantumScores || convertLegacyToEvaluationScores({
+    theme_relevance: ctx.originalTheme,
+    technical_quality: ctx.originalTechnical,
+    aesthetic_appeal: ctx.originalAesthetic,
+    identity_preservation: ctx.originalPreservation,
+    final_score: ctx.originalScore
+  });
+
+  const afterScores: EvaluationScores = variantScoreData.quantum
+    ? variantScoreData.quantum
+    : convertLegacyToEvaluationScores({
+        theme_relevance: variantScoreData.theme_relevance ?? variantScoreData.theme,
+        technical_quality: variantScoreData.technical_quality ?? variantScoreData.technical,
+        aesthetic_appeal: variantScoreData.aesthetic_appeal ?? variantScoreData.aesthetic,
+        identity_preservation: variantScoreData.identity_preservation ?? variantScoreData.preservation,
+        final_score: variantScoreData.final_score ?? variantScoreData.score
+      });
+
+  const refinementResult = calculateRefinementGoal(beforeScores, afterScores);
+
+  if (refinementResult.goal === 'no_refinement_needed') {
+    toast.success(ctx.language === 'fr'
+      ? `Score excellent (${afterScores.final_score}/10). Pas d'affinage nécessaire.`
+      : `Excellent score (${afterScores.final_score}/10). No refinement needed.`);
+    return;
+  }
+
+  toast.info(`Diagnostic: ${refinementResult.diagnosis}`, { duration: 4000 });
+  ctx.setIsRefining(true);
+  ctx.setLastRefinementResult({ ...refinementResult, success: false });
+
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) throw new Error('No session');
+
+    const variantBase64 = await imageSourceToBase64(variant.url);
+
+    let originalBase64: string | undefined;
+    if (refinementResult.needsOriginalReference) {
+      try {
+        originalBase64 = await imageSourceToBase64(ctx.originalImageUrl);
+      } catch (e) {
+        console.warn('[handleRefine] Failed to convert original image:', e);
+      }
+    }
+
+    const response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+        body: JSON.stringify({
+          imageBase64: variantBase64,
+          category: ctx.category,
+          subCategory: ctx.subCategory,
+          derivatives: ctx.derivatives || [],
+          advice: ctx.currentAdvice,
+          explanation: ctx.currentExplanation,
+          lastScores: {
+            theme: afterScores.theme.score,
+            technical: afterScores.technical.score,
+            aesthetic: afterScores.aesthetics.score,
+            preservation: afterScores.identity.score,
+            final: afterScores.final_score
+          },
+          originalScore: ctx.originalScore,
+          historyId: ctx.historyId,
+          language: ctx.language,
+          enhancementMode: 'subtle',
+          renderMode: 'faithful',
+          bananaModel: ctx.bananaModel || 'banana',
+          isRefinement: true,
+          refinementGoal: refinementResult.goal,
+          refinementDiagnosis: refinementResult.diagnosis,
+          granularDiagnostic: {
+            identity: afterScores.identity,
+            theme: afterScores.theme,
+            aesthetics: afterScores.aesthetics,
+            technical: afterScores.technical
+          },
+          shouldReinforceIdentity: refinementResult.needsOriginalReference || false,
+          originalImageBase64: originalBase64,
+          isFirstIteration: false,
+          asyncMode: false
+        })
+      }
+    );
+
+    if (!response.ok) throw new Error(`Refinement request failed: ${response.status}`);
+
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error('No response body');
+
+    const decoder = new TextDecoder();
+    let refinedVariant: SSEVariantData | null = null;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      for (const sseLineRaw of chunk.split('\n')) {
+        if (!sseLineRaw.startsWith('data: ')) continue;
+        try {
+          const sseData = JSON.parse(sseLineRaw.slice(6));
+          if (sseData.type === 'variant') refinedVariant = sseData.variant;
+        } catch { /* ignore parse errors for partial chunks */ }
+      }
+    }
+
+    if (refinedVariant) {
+      ctx.setEnhancedImages(prev => [...prev, {
+        ...refinedVariant!,
+        isRefinement: true,
+        refinedFrom: variantIndex,
+        refinementGoal: refinementResult.goal
+      } as SSEVariantData]);
+      ctx.setRefinedVariants(prev => new Set(prev).add(variantIndex));
+      ctx.setLastRefinementResult({ ...refinementResult, success: true });
+      toast.success(ctx.language === 'fr'
+        ? `Affinage terminé (${refinementResult.goal}). Nouvelle variante ajoutée.`
+        : `Refinement complete (${refinementResult.goal}). New variant added.`);
+    } else {
+      throw new Error('No refined variant received');
+    }
+  } catch (error) {
+    console.error('[handleRefine] Error:', error);
+    toast.error(ctx.language === 'fr' ? "Erreur lors de l'affinage. Veuillez réessayer." : 'Error during refinement. Please try again.');
+    ctx.setLastRefinementResult({ ...refinementResult, success: false });
+  } finally {
+    ctx.setIsRefining(false);
+  }
+}

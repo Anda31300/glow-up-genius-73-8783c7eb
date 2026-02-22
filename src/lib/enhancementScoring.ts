@@ -1,0 +1,111 @@
+import type { EvaluationScores, RefinementResult } from "@/types/enhancement";
+
+/**
+ * Convert legacy 4-score format to EvaluationScores
+ */
+export function convertLegacyToEvaluationScores(legacy: {
+  theme_relevance?: number;
+  technical_quality?: number;
+  aesthetic_appeal?: number;
+  identity_preservation?: number;
+  final_score?: number;
+  theme?: number;
+  technical?: number;
+  aesthetic?: number;
+  preservation?: number;
+}): EvaluationScores {
+  const identity = legacy.identity_preservation ?? legacy.preservation ?? 7;
+  const theme = legacy.theme_relevance ?? legacy.theme ?? 7;
+  const aesthetics = legacy.aesthetic_appeal ?? legacy.aesthetic ?? 7;
+  const technical = legacy.technical_quality ?? legacy.technical ?? 7;
+
+  return {
+    identity: {
+      score: identity,
+      reasoning: 'Converted from legacy scoring',
+      subScores: { osteological: identity, skin_texture: identity, skin_tone: identity, feature_fidelity: identity }
+    },
+    theme: {
+      score: theme,
+      reasoning: 'Converted from legacy scoring',
+      subScores: { lighting_match: theme, background_logic: theme, outfit_coherence: theme, mood_alignment: theme }
+    },
+    aesthetics: {
+      score: aesthetics,
+      reasoning: 'Converted from legacy scoring',
+      subScores: { color_harmony: aesthetics, depth_bokeh: aesthetics, composition: aesthetics, visual_pop: aesthetics }
+    },
+    technical: {
+      score: technical,
+      reasoning: 'Converted from legacy scoring',
+      subScores: { sharpness: technical, denoise_quality: technical, exposure: technical, resolution: technical }
+    },
+    final_score: legacy.final_score ?? ((identity + theme + aesthetics + technical) / 4)
+  };
+}
+
+/**
+ * Calculate refinement goal based on before/after comparison.
+ * Priority order: Identity > Technical > Theme > Aesthetics
+ */
+export function calculateRefinementGoal(
+  before: EvaluationScores,
+  after: EvaluationScores
+): RefinementResult {
+  // IDENTITY CHECKS (Priority 1-4)
+  const deltaIdentity = after.identity.score - before.identity.score;
+
+  const checks: Array<{ condition: boolean; result: RefinementResult }> = [
+    // Identity
+    { condition: (after.identity.subScores.osteological ?? 7) - (before.identity.subScores.osteological ?? 7) < -0.3 || (after.identity.subScores.osteological ?? 7) < 6,
+      result: { goal: 'fix_osteological', diagnosis: `Bone structure distortion (${(after.identity.subScores.osteological ?? 7).toFixed(1)}/10). Skull geometry needs restoration.`, priority: 1, needsOriginalReference: true } },
+    { condition: (after.identity.subScores.feature_fidelity ?? 7) - (before.identity.subScores.feature_fidelity ?? 7) < -0.3 || (after.identity.subScores.feature_fidelity ?? 7) < 6,
+      result: { goal: 'fix_feature_fidelity', diagnosis: `Facial features morphed (${(after.identity.subScores.feature_fidelity ?? 7).toFixed(1)}/10). Proportions need restoration.`, priority: 2, needsOriginalReference: true } },
+    { condition: (after.identity.subScores.skin_texture ?? 7) - (before.identity.subScores.skin_texture ?? 7) < -0.3 || (after.identity.subScores.skin_texture ?? 7) < 5.5,
+      result: { goal: 'fix_skin_texture', diagnosis: `Skin over-smoothed (${(after.identity.subScores.skin_texture ?? 7).toFixed(1)}/10). Plasticity detected.`, priority: 3, needsOriginalReference: true } },
+    { condition: (after.identity.subScores.skin_tone ?? 7) - (before.identity.subScores.skin_tone ?? 7) < -0.3 || (after.identity.subScores.skin_tone ?? 7) < 5.5,
+      result: { goal: 'fix_skin_tone', diagnosis: `Skin tone shifted (${(after.identity.subScores.skin_tone ?? 7).toFixed(1)}/10). Color cast detected.`, priority: 4, needsOriginalReference: true } },
+    // Technical
+    { condition: (after.technical.subScores.sharpness ?? 7) - (before.technical.subScores.sharpness ?? 7) < -0.3 || (after.technical.subScores.sharpness ?? 7) < 6,
+      result: { goal: 'fix_sharpness', diagnosis: `Sharpness degraded (${(after.technical.subScores.sharpness ?? 7).toFixed(1)}/10). Deconvolution needed.`, priority: 5 } },
+    { condition: (after.technical.subScores.denoise_quality ?? 7) - (before.technical.subScores.denoise_quality ?? 7) < -0.3 || (after.technical.subScores.denoise_quality ?? 7) < 5.5,
+      result: { goal: 'fix_denoise', diagnosis: `Denoise balance broken (${(after.technical.subScores.denoise_quality ?? 7).toFixed(1)}/10). Noise/detail balance needed.`, priority: 6 } },
+    { condition: (after.technical.subScores.exposure ?? 7) - (before.technical.subScores.exposure ?? 7) < -0.3 || (after.technical.subScores.exposure ?? 7) < 5.5,
+      result: { goal: 'fix_exposure', diagnosis: `Exposure degraded (${(after.technical.subScores.exposure ?? 7).toFixed(1)}/10). Dynamic range needs correction.`, priority: 7 } },
+    { condition: (after.technical.subScores.resolution ?? 7) - (before.technical.subScores.resolution ?? 7) < -0.3 || (after.technical.subScores.resolution ?? 7) < 5.5,
+      result: { goal: 'fix_resolution', diagnosis: `Resolution degraded (${(after.technical.subScores.resolution ?? 7).toFixed(1)}/10). Detail restoration needed.`, priority: 8 } },
+    // Theme
+    { condition: (after.theme.subScores.lighting_match ?? 7) - (before.theme.subScores.lighting_match ?? 7) < -0.3 || (after.theme.subScores.lighting_match ?? 7) < 5.5,
+      result: { goal: 'fix_lighting_match', diagnosis: `Lighting mismatch (${(after.theme.subScores.lighting_match ?? 7).toFixed(1)}/10). Smart relighting needed.`, priority: 9 } },
+    { condition: (after.theme.subScores.background_logic ?? 7) - (before.theme.subScores.background_logic ?? 7) < -0.3 || (after.theme.subScores.background_logic ?? 7) < 5.5,
+      result: { goal: 'fix_background_logic', diagnosis: `Background incoherent (${(after.theme.subScores.background_logic ?? 7).toFixed(1)}/10). Context logic needed.`, priority: 10 } },
+    { condition: (after.theme.subScores.outfit_coherence ?? 7) - (before.theme.subScores.outfit_coherence ?? 7) < -0.3 || (after.theme.subScores.outfit_coherence ?? 7) < 5.5,
+      result: { goal: 'fix_outfit_coherence', diagnosis: `Outfit mismatch (${(after.theme.subScores.outfit_coherence ?? 7).toFixed(1)}/10). Wardrobe logic needed.`, priority: 11 } },
+    { condition: (after.theme.subScores.mood_alignment ?? 7) - (before.theme.subScores.mood_alignment ?? 7) < -0.3 || (after.theme.subScores.mood_alignment ?? 7) < 5.5,
+      result: { goal: 'fix_mood_alignment', diagnosis: `Mood misaligned (${(after.theme.subScores.mood_alignment ?? 7).toFixed(1)}/10). Atmosphere adjustment needed.`, priority: 12 } },
+    // Aesthetics
+    { condition: (after.aesthetics.subScores.color_harmony ?? 7) - (before.aesthetics.subScores.color_harmony ?? 7) < -0.3 || (after.aesthetics.subScores.color_harmony ?? 7) < 5.5,
+      result: { goal: 'fix_color_harmony', diagnosis: `Color harmony broken (${(after.aesthetics.subScores.color_harmony ?? 7).toFixed(1)}/10). Regrading needed.`, priority: 13 } },
+    { condition: (after.aesthetics.subScores.depth_bokeh ?? 7) - (before.aesthetics.subScores.depth_bokeh ?? 7) < -0.3 || (after.aesthetics.subScores.depth_bokeh ?? 7) < 5.5,
+      result: { goal: 'fix_depth_bokeh', diagnosis: `Depth/bokeh degraded (${(after.aesthetics.subScores.depth_bokeh ?? 7).toFixed(1)}/10). Depth separation needed.`, priority: 14 } },
+    { condition: (after.aesthetics.subScores.composition ?? 7) - (before.aesthetics.subScores.composition ?? 7) < -0.3 || (after.aesthetics.subScores.composition ?? 7) < 5.5,
+      result: { goal: 'fix_composition', diagnosis: `Composition degraded (${(after.aesthetics.subScores.composition ?? 7).toFixed(1)}/10). Framing adjustment needed.`, priority: 15 } },
+    { condition: (after.aesthetics.subScores.visual_pop ?? 7) - (before.aesthetics.subScores.visual_pop ?? 7) < -0.3 || (after.aesthetics.subScores.visual_pop ?? 7) < 5.5,
+      result: { goal: 'fix_visual_pop', diagnosis: `Visual impact weak (${(after.aesthetics.subScores.visual_pop ?? 7).toFixed(1)}/10). Punch enhancement needed.`, priority: 16 } },
+  ];
+
+  for (const check of checks) {
+    if (check.condition) return check.result;
+  }
+
+  // Global checks
+  if (after.final_score >= 8.5) {
+    return { goal: 'no_refinement_needed', diagnosis: `Excellent score (${after.final_score.toFixed(1)}/10). No refinement necessary.`, priority: 100 };
+  }
+
+  if (deltaIdentity < -0.5) {
+    return { goal: 'fix_osteological', diagnosis: `Global identity regression (Δ=${deltaIdentity.toFixed(1)}). Biometric restoration needed.`, priority: 1, needsOriginalReference: true };
+  }
+
+  return { goal: 'general_polish', diagnosis: `Overall acceptable (${after.final_score.toFixed(1)}/10). Minor polish available.`, priority: 99 };
+}

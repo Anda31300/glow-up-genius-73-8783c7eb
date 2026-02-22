@@ -17,7 +17,7 @@ export interface Strategy {
   technical_focus: string[];
   parameters: {
     strength_multiplier: number;
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 
@@ -123,4 +123,173 @@ export interface VariantSSEEvent {
   scores?: VariantScores;
   strategy?: VariantStrategy;
   error?: string;
+}
+
+// ========================================
+// QUANTUM SCORING v2.0 - 16-Point Evaluation
+// ========================================
+
+export interface IdentitySubScores {
+  osteological: number;
+  skin_texture: number;
+  skin_tone: number;
+  feature_fidelity: number;
+}
+
+export interface ThemeSubScores {
+  lighting_match: number;
+  background_logic: number;
+  outfit_coherence: number;
+  mood_alignment: number;
+}
+
+export interface AestheticsSubScores {
+  color_harmony: number;
+  depth_bokeh: number;
+  composition: number;
+  visual_pop: number;
+}
+
+export interface TechnicalSubScores {
+  sharpness: number;
+  denoise_quality: number;
+  exposure: number;
+  resolution: number;
+}
+
+export interface DetailedScore<T> {
+  score: number;
+  reasoning: string;
+  subScores: T;
+}
+
+export interface EvaluationScores {
+  identity: DetailedScore<IdentitySubScores>;
+  theme: DetailedScore<ThemeSubScores>;
+  aesthetics: DetailedScore<AestheticsSubScores>;
+  technical: DetailedScore<TechnicalSubScores>;
+  final_score: number;
+}
+
+export type RefinementGoal =
+  | 'fix_osteological'
+  | 'fix_feature_fidelity'
+  | 'fix_skin_texture'
+  | 'fix_skin_tone'
+  | 'fix_sharpness'
+  | 'fix_denoise'
+  | 'fix_exposure'
+  | 'fix_resolution'
+  | 'fix_lighting_match'
+  | 'fix_background_logic'
+  | 'fix_outfit_coherence'
+  | 'fix_mood_alignment'
+  | 'fix_color_harmony'
+  | 'fix_depth_bokeh'
+  | 'fix_composition'
+  | 'fix_visual_pop'
+  | 'general_polish'
+  | 'no_refinement_needed';
+
+export interface RefinementResult {
+  goal: RefinementGoal;
+  diagnosis: string;
+  priority: number;
+  needsOriginalReference?: boolean;
+}
+
+// ========================================
+// ENHANCEMENT FLOW TYPES
+// ========================================
+
+export interface EnhancementFlowProps {
+  historyId: string;
+  originalImageUrl: string;
+  category: string;
+  subCategory?: string;
+  derivatives?: string[];
+  advice: string;
+  adviceCombinations?: EnhancementStrategy[];
+  dynamicStrategies?: EnhancementStrategy[];
+  originalScore: number;
+  originalTheme?: number;
+  originalTechnical?: number;
+  originalAesthetic?: number;
+  originalPreservation?: number;
+  enhancementMode?: 'auto' | 'subtle' | 'balanced' | 'intense';
+  initialRenderMode?: 'faithful' | 'creative';
+  initialBananaModel?: 'banana' | 'banana-pro';
+  initialExplanation?: string;
+  analysisData?: { detected_skin_tone?: string; lighting_conditions?: string };
+  onComplete: (finalData: EnhancementResult) => void;
+  autoStart?: boolean;
+  removalPoints?: Array<{ x: number; y: number; id: string }>;
+  targetAspectRatio?: 'original' | '1:1' | '4:5' | '9:16' | '16:9';
+  initialQuantumScores?: EvaluationScores | null;
+}
+
+export interface EnhancementStrategy {
+  strategyIndex?: number;
+  name: string;
+  description: string;
+  coherentPrompt: string;
+  technical_focus?: string[];
+  parameters?: Record<string, unknown> & {
+    strength_multiplier?: number;
+  };
+}
+
+export interface EnhancementResult {
+  finalImage: string;
+  finalScore: number;
+  originalScore?: number;
+  iterations: number;
+  scores?: number[];
+  historyId?: string;
+}
+
+export interface SSEVariantData {
+  url: string;
+  prompt?: string;
+  scores?: VariantScoreData | null;
+  settings?: Record<string, unknown>;
+  index: number;
+  recipeId?: string;
+  model?: string;
+}
+
+export interface VariantScoreData {
+  final_score?: number;
+  score?: number;
+  theme_relevance?: number;
+  technical_quality?: number;
+  aesthetic_appeal?: number;
+  identity_preservation?: number;
+  adherence_score?: number;
+  aesthetic_score?: number;
+  preservation_score?: number;
+  theme?: number;
+  technical?: number;
+  aesthetic?: number;
+  preservation?: number;
+  advice?: string;
+  explanation?: string;
+  perceptual_similarity?: number | null;
+  contextualWeights?: Record<string, number>;
+  quantum?: EvaluationScores;
+  ok?: boolean;
+  message?: string;
+  status?: number;
+  code?: string;
+}
+
+export interface PendingRegressionData {
+  type?: string;
+  image?: SSEVariantData;
+  analysisData?: VariantScoreData;
+  newScore?: number;
+  bestScore?: number;
+  allVariants?: SSEVariantData[];
+  variantScores?: Map<number, VariantScoreData>;
+  previousScore?: number;
 }

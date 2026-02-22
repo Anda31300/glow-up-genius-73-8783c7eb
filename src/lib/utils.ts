@@ -118,13 +118,13 @@ export interface AnalyticalBlock {
  * Generate analytical blocks from advice combinations
  */
 export function generateAnalyticalBlocks(
-  adviceCombinations: any[],
+  adviceCombinations: Record<string, unknown>[],
   contextualWeights: { preservation: number; aesthetic: number; technical: number; theme: number },
   category: string,
   subCategory: string,
   derivative: string | undefined,
   intensityMode: string,
-  currentScores: any
+  currentScores: { theme: number; technical: number; aesthetic: number; preservation: number }
 ): AnalyticalBlock[] {
   // 🛡️ NULL-SAFETY: Return empty array if no combinations
   if (!adviceCombinations || !Array.isArray(adviceCombinations)) {
@@ -180,14 +180,14 @@ export interface CoherenceCheck {
  * Validate coherence between strategy predictions and actual results
  */
 export function validateCoherence(
-  strategy: any,
+  strategy: Record<string, unknown>,
   actualScore: number,
   previousScore: number,
   lpips?: number
 ): CoherenceCheck {
   const warnings: string[] = [];
   const deltaScore = actualScore - previousScore;
-  const expectedImpact = strategy.estimatedImpact || '+0.5';
+  const expectedImpact = (strategy.estimatedImpact as string) || '+0.5';
   
   // Parse expected impact (e.g., "+0.8 aesthetic, +0.3 technical")
   const expectedGain = parseFloat(expectedImpact.match(/\+(\d+\.\d+)/)?.[1] || '0');
@@ -251,7 +251,7 @@ export function detectCalibrationDrift(
   actualDeltaScore: number,
   expectedLPIPS: number,
   expectedDeltaScore: number
-): { needsRecalibration: boolean; reason: string; adjustments: any } {
+): { needsRecalibration: boolean; reason: string; adjustments: { intensityCorrection: number; preservationCorrection: number } | null } {
   const calibration = getModeCalibration(mode);
   
   const lpipsDrift = Math.abs(actualLPIPS - expectedLPIPS);
@@ -297,8 +297,8 @@ export function logStabilityEvent(entry: StabilityLogEntry) {
 
     localStorage.setItem('stability_logs', JSON.stringify(existingLogs));
     console.log('[Stability Log]', entry);
-  } catch (error: any) {
-    if (error.name === 'QuotaExceededError') {
+  } catch (error: unknown) {
+    if (error instanceof DOMException && error.name === 'QuotaExceededError') {
       console.warn('[Stability Log] LocalStorage quota exceeded, clearing old entries');
       try {
         localStorage.removeItem('stability_logs');

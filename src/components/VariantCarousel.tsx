@@ -8,12 +8,33 @@ import { BarChart3, User, Palette, Sparkles, Settings2, Wand2 } from "lucide-rea
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
 
+interface VariantScoreData {
+  final_score?: number;
+  score?: number;
+  is_fallback_score?: boolean;
+  fallback_reason?: string;
+  identity_preservation?: number;
+  aesthetic_appeal?: number;
+  technical_quality?: number;
+  theme_relevance?: number;
+  [key: string]: unknown;
+}
+
+interface VariantData {
+  url: string;
+  model?: string;
+  scores?: VariantScoreData;
+  strategy?: {
+    name?: string;
+    description?: string;
+    technical_focus?: string[];
+    weightDistribution?: Record<string, number>;
+  };
+}
+
 interface VariantCarouselProps {
-  variants: Array<{
-    url: string;
-    model?: string;
-  }>;
-  variantScores?: Map<number, any>;
+  variants: VariantData[];
+  variantScores?: Map<number, VariantScoreData>;
   currentScore: number;
   onSelect: (index: number) => void;
   isAnalyzing?: boolean;
@@ -156,7 +177,7 @@ export const VariantCarousel = ({
       <CarouselContent className="-ml-6">
         {variants.map((variant, idx) => {
           const variantData = variantScores?.get(idx);
-          const inlineScore = (variant as any)?.scores?.final_score ?? (variant as any)?.scores?.score;
+          const inlineScore = variant.scores?.final_score ?? variant.scores?.score;
           const score = inlineScore ?? variantData?.final_score ?? variantData?.score ?? currentScore;
           const scoreDisplay = typeof score === 'number' ? score : currentScore;
 
@@ -199,8 +220,8 @@ export const VariantCarousel = ({
                   </div>
 
                   {/* Badge "Score estimé" si fallback */}
-                  {(variantData?.is_fallback_score || (variant as any)?.scores?.is_fallback_score) && (
-                    <div className="absolute bottom-2 left-24 bg-amber-500/90 backdrop-blur-sm px-2 py-1 rounded-full border border-amber-600/30" title={(variantData?.fallback_reason || (variant as any)?.scores?.fallback_reason) || 'Score estimé - analyse partielle'}>
+                  {(variantData?.is_fallback_score || variant.scores?.is_fallback_score) && (
+                    <div className="absolute bottom-2 left-24 bg-amber-500/90 backdrop-blur-sm px-2 py-1 rounded-full border border-amber-600/30" title={(variantData?.fallback_reason || variant.scores?.fallback_reason) || 'Score estimé - analyse partielle'}>
                       <span className="text-white text-xs font-semibold">
                         ⚠️ Estimé
                       </span>
@@ -291,7 +312,7 @@ export const VariantCarousel = ({
 
                 {/* Strategy details */}
                 {(() => {
-                  const variantStrategy = (variant as any).strategy;
+                  const variantStrategy = variant.strategy;
                   const fallbackStrategy = strategies && strategies[idx];
                   const strategySource = variantStrategy || fallbackStrategy;
 
@@ -303,7 +324,7 @@ export const VariantCarousel = ({
                         name: variantStrategy?.name || fallbackStrategy?.name || `Combinaison ${idx + 1}`,
                         description: variantStrategy?.description || fallbackStrategy?.description || '',
                         technical_focus: variantStrategy?.technical_focus || fallbackStrategy?.technical_focus || [],
-                        weightDistribution: (variantStrategy as any)?.weightDistribution || (fallbackStrategy as any)?.weightDistribution
+                        weightDistribution: variantStrategy?.weightDistribution || (fallbackStrategy as Record<string, unknown>)?.weightDistribution as Record<string, number> | undefined
                       }}
                       variantIndex={idx}
                       variantScore={scoreDisplay}

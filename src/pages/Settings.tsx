@@ -49,7 +49,7 @@ const Settings = () => {
         language: (data.language as Language) || "en",
         country: data.country || ""
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading profile:', error);
     }
   };
@@ -66,7 +66,7 @@ const Settings = () => {
 
       setLanguage(profile.language);
       toast.success(t('settings.success'));
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error saving settings:', error);
       toast.error(t('settings.error'));
     } finally {

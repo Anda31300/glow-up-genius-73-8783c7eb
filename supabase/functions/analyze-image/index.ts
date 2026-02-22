@@ -212,9 +212,9 @@ function normalizeFraming(input: string | null | undefined): FramingEnum {
 // ========================================
 // NORMALIZE & CALCULATE FINAL SCORE
 // ========================================
-function normalizeScores(rawResult: any, weights: Weights): any {
-  const clamp = (val: any): number => {
-    const num = parseFloat(val);
+function normalizeScores(rawResult: Record<string, unknown>, weights: Weights): Record<string, unknown> {
+  const clamp = (val: unknown): number => {
+    const num = parseFloat(String(val));
     if (!Number.isFinite(num)) return 5.0;
     const clamped = Math.max(0, Math.min(10, num));
     return Math.round(clamped * 2) / 2;
@@ -323,7 +323,7 @@ function normalizeScores(rawResult: any, weights: Weights): any {
 // ========================================
 // ROBUST JSON EXTRACTION (LLAMA CLEANUP)
 // ========================================
-function extractJSON(text: string): any {
+function extractJSON(text: string): Record<string, unknown> {
   // Try direct parse first
   try {
     return JSON.parse(text.trim());
@@ -366,8 +366,8 @@ function extractJSON(text: string): any {
 // ========================================
 // MARKDOWN TO JSON PARSER (Llama fallback)
 // ========================================
-function parseMarkdownToJSON(text: string): any {
-  const result: any = {};
+function parseMarkdownToJSON(text: string): Record<string, unknown> {
+  const result: Record<string, unknown> = {};
 
   // Extract scores from patterns like "* **Theme Relevance**: 8/10" or "Lighting: 8/10"
   const scoreRegex = /[*\s]*\*?\*?([A-Za-z\s]+)\*?\*?\s*:?\s*(\d+(?:\.\d+)?)\s*\/\s*10/g;
@@ -430,7 +430,7 @@ function parseMarkdownToJSON(text: string): any {
 
   // 🎯 NEW: Generate basic recipes from extracted advice
   // This is a fallback when Llama ignores JSON format
-  const recipes: any[] = [];
+  const recipes: Record<string, unknown>[] = [];
 
   // Recipe 1: Based on lighting/exposure scores
   if (result.lighting_score || result.exposure_score) {
@@ -568,12 +568,12 @@ function generatePhysicsPromptFromFocus(technicalFocus: string[], recipeName: st
 // 🎯 PRIORITY: Extract dynamic recipes from Gemini, NEVER fallback to hardcoded defaults
 // ========================================
 function normalizeStrategies(
-  rawResult: any,
+  rawResult: Record<string, unknown>,
   advice: string,
   adviceQuick: string,
   intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced', // 🎯 PLAN A FIX: Add user's chosen mode
   renderMode: 'creative' | 'faithful' = 'creative' // 🎯 NEW: Add render mode for creative boost detection
-): Array<any> {
+): Array<Record<string, unknown>> {
   console.log('[normalizeStrategies] 🔍 Input analysis:', {
     hasRecipes: !!rawResult.recipes,
     recipesType: Array.isArray(rawResult.recipes) ? 'array' : typeof rawResult.recipes,
@@ -587,9 +587,9 @@ function normalizeStrategies(
   if (Array.isArray(rawResult.recipes) && rawResult.recipes.length > 0) {
     console.log('[normalizeStrategies] ✅ Using "recipes" array from Gemini:', rawResult.recipes.length);
 
-    return rawResult.recipes.map((recipe: any, index: number) => {
+    return (rawResult.recipes as Record<string, unknown>[]).map((recipe: Record<string, unknown>, index: number) => {
       // 🌐 UNIVERSAL MATRIX: Get strength from Mode × Intensity configuration
-      const modeConfig = getModeIntensityConfig(renderMode, intensityMode, recipe.technical_focus?.[0] || 'general');
+      const modeConfig = getModeIntensityConfig(renderMode, intensityMode, (recipe.technical_focus as string[])?.[0] || 'general');
       const calculatedStrength = modeConfig.strength;
 
       console.log(`[normalizeStrategies] 🌐 UNIVERSAL MATRIX: Recipe ${index + 1}: ${renderMode.toUpperCase()} × ${intensityMode.toUpperCase()} → strength=${calculatedStrength.toFixed(2)}`);
@@ -608,7 +608,7 @@ function normalizeStrategies(
         parameters: {
           technical_focus: recipe.technical_focus || [],
           strength_multiplier: calculatedStrength,
-          ...(recipe.parameters || {})
+          ...((recipe.parameters as Record<string, unknown>) || {})
         }
       };
 
@@ -616,27 +616,27 @@ function normalizeStrategies(
 
       // 🧠 SMART-RESCUE v2.0: Generate ENGLISH physics-based prompt from technical_focus
       // This ensures coherentPrompt is ALWAYS in English with technical vocabulary
-      if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 10) {
+      if (!normalized.coherentPrompt || (normalized.coherentPrompt as string).length < 10) {
         console.log(`[Smart-Rescue] 🧠 coherentPrompt MISSING for "${normalized.name}" - Generating from technical_focus`);
 
         // Get technical_focus array from the recipe
-        const technicalFocus = recipe.technical_focus || normalized.parameters?.technical_focus || [];
+        const technicalFocus = (recipe.technical_focus || (normalized.parameters as Record<string, unknown>)?.technical_focus || []) as string[];
 
         // Generate ENGLISH physics-based prompt from technical_focus mapping
-        normalized.coherentPrompt = generatePhysicsPromptFromFocus(technicalFocus, normalized.name);
+        normalized.coherentPrompt = generatePhysicsPromptFromFocus(technicalFocus, normalized.name as string);
 
         console.log(`[Smart-Rescue] ✅ Generated ENGLISH physics prompt from technical_focus: [${technicalFocus.join(', ')}]`);
-        console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${normalized.coherentPrompt.length} chars):`, normalized.coherentPrompt.substring(0, 150) + '...');
+        console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${(normalized.coherentPrompt as string).length} chars):`, (normalized.coherentPrompt as string).substring(0, 150) + '...');
       } else {
-        console.log(`[Smart-Rescue] ✅ coherentPrompt from Gemini (${normalized.coherentPrompt.length} chars) - no rescue needed`);
+        console.log(`[Smart-Rescue] ✅ coherentPrompt from Gemini (${(normalized.coherentPrompt as string).length} chars) - no rescue needed`);
       }
 
       console.log(`[normalizeStrategies] Recipe ${index + 1}:`, {
         name: normalized.name,
-        descriptionPreview: normalized.description.substring(0, 50) + '...',
+        descriptionPreview: (normalized.description as string).substring(0, 50) + '...',
         hasCoherentPrompt: !!normalized.coherentPrompt,
-        coherentPromptLength: normalized.coherentPrompt?.length || 0,
-        coherentPromptSource: normalized.coherentPrompt?.length < 50 ? '🛠️ SELF-HEALED' : (recipe.coherentPrompt ? '✅ GEMINI' : '🛠️ SELF-HEALED')
+        coherentPromptLength: (normalized.coherentPrompt as string)?.length || 0,
+        coherentPromptSource: (normalized.coherentPrompt as string)?.length < 50 ? '🛠️ SELF-HEALED' : (recipe.coherentPrompt ? '✅ GEMINI' : '🛠️ SELF-HEALED')
       });
 
       return normalized;
@@ -647,7 +647,7 @@ function normalizeStrategies(
   if (Array.isArray(rawResult.advice_combinations) && rawResult.advice_combinations.length > 0) {
     console.log('[normalizeStrategies] ✅ Using "advice_combinations" from Gemini:', rawResult.advice_combinations.length);
 
-    return rawResult.advice_combinations.map((combo: any, index: number) => {
+    return (rawResult.advice_combinations as Record<string, unknown>[]).map((combo: Record<string, unknown>, index: number) => {
       // 🌐 UNIVERSAL MATRIX: Get strength from Mode × Intensity configuration
       const modeConfig = getModeIntensityConfig(renderMode, intensityMode, combo.aspect || 'general');
       const calculatedStrength = modeConfig.strength;
@@ -665,26 +665,26 @@ function normalizeStrategies(
         coherentPrompt: combo.coherentPrompt || '',
         technical_focus: combo.technical_focus || [combo.aspect || 'general'],
         parameters: {
-          ...combo.parameters,
+          ...((combo.parameters as Record<string, unknown>) || {}),
           strength_multiplier: calculatedStrength
         }
       };
 
       // 🧠 SMART-RESCUE v2.0: Generate ENGLISH physics-based prompt (legacy path)
-      if (!normalized.coherentPrompt || normalized.coherentPrompt.length < 10) {
+      if (!normalized.coherentPrompt || (normalized.coherentPrompt as string).length < 10) {
         console.log(`[Smart-Rescue] 🧠 coherentPrompt MISSING for legacy combo "${normalized.name}" - Generating from aspect`);
 
         // For legacy format, convert 'aspect' to technical_focus array
-        const aspect = combo.aspect || normalized.aspect || 'general';
-        const technicalFocus = combo.technical_focus || [aspect];
+        const aspect = (combo.aspect || (normalized as Record<string, unknown>).aspect || 'general') as string;
+        const technicalFocus = (combo.technical_focus || [aspect]) as string[];
 
         // Generate ENGLISH physics-based prompt from technical_focus mapping
-        normalized.coherentPrompt = generatePhysicsPromptFromFocus(technicalFocus, normalized.name);
+        normalized.coherentPrompt = generatePhysicsPromptFromFocus(technicalFocus, normalized.name as string);
 
         console.log(`[Smart-Rescue] ✅ Generated ENGLISH physics prompt from aspect/focus: [${technicalFocus.join(', ')}]`);
-        console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${normalized.coherentPrompt.length} chars) for legacy`);
+        console.log(`[Smart-Rescue] 🧠 Rescued coherentPrompt (${(normalized.coherentPrompt as string).length} chars) for legacy`);
       } else {
-        console.log(`[Smart-Rescue] ✅ coherentPrompt from Gemini (${normalized.coherentPrompt.length} chars) - no rescue needed`);
+        console.log(`[Smart-Rescue] ✅ coherentPrompt from Gemini (${(normalized.coherentPrompt as string).length} chars) - no rescue needed`);
       }
 
       return normalized;
@@ -697,17 +697,20 @@ function normalizeStrategies(
     console.log('[normalizeStrategies] ⚙️ Converting object to array format');
     const entries = Object.entries(dataSource);
     if (entries.length > 0) {
-      return entries.map(([key, value]: [string, any], index: number) => ({
-        ...value,
+      return entries.map(([key, value]: [string, unknown], index: number) => {
+        const val = value as Record<string, unknown>;
+        return {
+          ...val,
 
-        // Strategy contract fields
-        strategyIndex: index,
-        name: value.name || value.label || key || `Stratégie ${index + 1}`,
-        description: value.description || String(value),
-        coherentPrompt: value.coherentPrompt || '',
-        technical_focus: value.technical_focus || [key || 'general'],
-        parameters: value.parameters || {}
-      }));
+          // Strategy contract fields
+          strategyIndex: index,
+          name: val.name || val.label || key || `Stratégie ${index + 1}`,
+          description: val.description || String(val),
+          coherentPrompt: val.coherentPrompt || '',
+          technical_focus: val.technical_focus || [key || 'general'],
+          parameters: val.parameters || {}
+        };
+      });
     }
   }
 
@@ -817,9 +820,9 @@ interface ComplianceContext {
  * @returns Modified strategies with compliance injections
  */
 function applyComplianceGuards(
-  strategies: any[],
+  strategies: Record<string, unknown>[],
   context: ComplianceContext
-): any[] {
+): Record<string, unknown>[] {
   console.log(`[Guard] 🛡️ COMPLIANCE GUARD SYSTEM v2.0.0 - Checking ${strategies.length} recipes...`);
   console.log(`[Guard] 📊 Context: category="${context.category}", subCategory="${context.subCategory}", framing="${context.detected_framing}", sharpness="${context.technical_diagnosis?.sharpness || 'unknown'}"`);
   console.log(`[Guard] 📊 Extended: gender="${context.detected_gender}", confidence=${context.gender_confidence}, age="${context.detected_age_group}", intensity="${context.intensityMode}"`);
@@ -1232,8 +1235,8 @@ serve(async (req) => {
     const apikeyHeader = req.headers.get('apikey');
     const isInternal = apikeyHeader === supabaseKey || authHeader === `Bearer ${supabaseKey}`;
 
-    let user: any = null;
-    let profile: any = null;
+    let user: { id: string } | null = null;
+    let profile: Record<string, unknown> | null = null;
 
     if (!isInternal) {
       const token = authHeader?.replace('Bearer ', '');
@@ -1464,9 +1467,9 @@ serve(async (req) => {
 
       if (rawResult.recipes && Array.isArray(rawResult.recipes)) {
         console.log('[AI] ✅ RECIPES FOUND - Gemini used new format');
-        console.log('[AI] 🎨 Recipe names:', rawResult.recipes.map((r: any) => r.name || 'unnamed').join(', '));
+        console.log('[AI] 🎨 Recipe names:', (rawResult.recipes as Record<string, unknown>[]).map((r: Record<string, unknown>) => r.name || 'unnamed').join(', '));
 
-        rawResult.recipes.forEach((recipe: any, idx: number) => {
+        (rawResult.recipes as Record<string, unknown>[]).forEach((recipe: Record<string, unknown>, idx: number) => {
           const hasCoherentPrompt = !!recipe.coherentPrompt;
           const coherentPromptLength = recipe.coherentPrompt?.length || 0;
 
@@ -1488,7 +1491,7 @@ serve(async (req) => {
       // Fallback: Check legacy advice_combinations
       else if (rawResult.advice_combinations && Array.isArray(rawResult.advice_combinations)) {
         console.log('[AI] ⚠️ Using legacy advice_combinations format');
-        console.log('[AI] 🔍 advice_combinations labels:', rawResult.advice_combinations.map((c: any) => c.label || c.aspect).join(', '));
+        console.log('[AI] 🔍 advice_combinations labels:', (rawResult.advice_combinations as Record<string, unknown>[]).map((c: Record<string, unknown>) => c.label || c.aspect).join(', '));
       }
       else {
         console.warn('[AI] ⚠️ NO RECIPES OR ADVICE_COMBINATIONS FOUND - Will use fallback');
@@ -1764,12 +1767,13 @@ serve(async (req) => {
 
     // 🚨🚨🚨 CRITICAL DIAGNOSTIC: Show FINAL coherentPrompt values being sent to frontend
     console.log('[Response] 🚨🚨🚨 FINAL coherentPrompt DIAGNOSTIC (what frontend will receive):');
-    finalStrategies.forEach((strategy: any, idx: number) => {
+    finalStrategies.forEach((strategy: Record<string, unknown>, idx: number) => {
+      const cp = strategy.coherentPrompt as string | undefined;
       console.log(`[Response] Strategy ${idx + 1} "${strategy.name}":`, {
-        hasCoherentPrompt: !!strategy.coherentPrompt,
-        coherentPromptLength: strategy.coherentPrompt?.length || 0,
-        coherentPromptPreview: strategy.coherentPrompt?.substring(0, 120) || '❌ MISSING',
-        isEnglish: strategy.coherentPrompt ? !(/[àéèêëïîôùûç]/i.test(strategy.coherentPrompt)) : false
+        hasCoherentPrompt: !!cp,
+        coherentPromptLength: cp?.length || 0,
+        coherentPromptPreview: cp?.substring(0, 120) || '❌ MISSING',
+        isEnglish: cp ? !(/[àéèêëïîôùûç]/i.test(cp)) : false
       });
     });
 

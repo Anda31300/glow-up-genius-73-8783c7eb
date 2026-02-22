@@ -7,6 +7,48 @@ import { addPendingHistory } from "@/lib/pendingQueue";
 // TYPES
 // ========================================
 
+export interface AnalysisStrategy {
+  strategyIndex?: number;
+  name?: string;
+  label?: string;
+  description?: string;
+  coherentPrompt?: string;
+  technical_focus?: string[];
+  parameters?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+interface AnalysisResponseData {
+  ok?: boolean;
+  score?: number;
+  final_score?: number;
+  theme_relevance?: number;
+  technical_quality?: number;
+  aesthetic_appeal?: number;
+  identity_preservation?: number;
+  adherence_score?: number;
+  explanation?: string;
+  advice?: string;
+  strategies?: AnalysisStrategy[];
+  suggested_mode?: string;
+  determined_mode?: string;
+  auto_mode_reasoning?: string;
+  series_detected?: boolean;
+  original_score?: number;
+  adjusted_for_consistency?: boolean;
+  advice_combinations?: unknown[];
+  contextualWeights?: Record<string, number>;
+  suggestedMode?: string;
+  status?: number;
+  code?: string;
+  message?: string;
+}
+
+interface InvokeResponse {
+  data: AnalysisResponseData | null;
+  error: { message?: string; name?: string; status?: number; code?: string } | null;
+}
+
 export interface AnalysisResult {
   score?: number;
   theme_relevance?: number;
@@ -19,8 +61,8 @@ export interface AnalysisResult {
   historyId: string;
   auto_chosen_mode?: string;
   auto_mode_reasoning?: string;
-  contextualWeights?: any;
-  analysisData?: any;
+  contextualWeights?: Record<string, number>;
+  analysisData?: Record<string, unknown>;
 }
 
 export interface AnalysisProgress {
@@ -37,24 +79,35 @@ interface AnalyzeImageParams {
   mode: 'auto' | 'subtle' | 'balanced' | 'intense';
 }
 
+interface RemovalPoint {
+  x: number;
+  y: number;
+}
+
+interface CompressOptions {
+  maxSizeMB: number;
+  maxWidthOrHeight: number;
+  initialQuality: number;
+}
+
 interface UseImageAnalysisDeps {
-  user: any;
+  user: { id: string } | null;
   imageData: string;
   renderMode: 'faithful' | 'creative';
   targetAspectRatio: string;
-  removalPoints: any[];
+  removalPoints: RemovalPoint[];
   language: string;
   backendUp: boolean;
   credits: number | null;
   creditsLoading: boolean;
   isAdmin: boolean;
-  compressImage: (file: File, options: any) => Promise<File>;
+  compressImage: (file: File, options: CompressOptions) => Promise<File>;
   navigate: (path: string) => void;
-  t: (key: string) => any;
+  t: (key: string) => string;
   setStep: (step: string) => void;
   setOriginalImageUrl: (url: string) => void;
-  setEnhancementMode: (mode: any) => void;
-  setImageData: (data: any) => void;
+  setEnhancementMode: (mode: string) => void;
+  setImageData: (data: string | null) => void;
 }
 
 // ========================================
@@ -70,8 +123,8 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
     maxAttempts: 2,
     status: 'analyzing'
   });
-  const [adviceCombinations, setAdviceCombinations] = useState<any[]>([]);
-  const [dynamicStrategies, setDynamicStrategies] = useState<any[]>([]);
+  const [adviceCombinations, setAdviceCombinations] = useState<AnalysisStrategy[]>([]);
+  const [dynamicStrategies, setDynamicStrategies] = useState<AnalysisStrategy[]>([]);
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [loadingStrategies, setLoadingStrategies] = useState(false);
 
@@ -80,7 +133,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             backendUp, credits, creditsLoading, isAdmin, compressImage, navigate, t,
             setStep, setOriginalImageUrl, setEnhancementMode, setImageData } = deps;
 
-    let extractedCombinations: any[] = [];
+    let extractedCombinations: AnalysisStrategy[] = [];
 
     // Check if user is authenticated
     if (!user) {
@@ -120,8 +173,8 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
     const MAX_RETRIES = 2;
     let attempt = 0;
-    let data: any = null;
-    let analyzeError: any = null;
+    let data: AnalysisResponseData | null = null;
+    let analyzeError: unknown = null;
     let blob: Blob | null = null;
     let compressedFile: File | null = null;
 
@@ -182,7 +235,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
           setTimeout(() => reject(new Error('ANALYZE_TIMEOUT')), 120000)
         );
 
-        const response = await Promise.race([invokePromise, invokeTimeout]) as any;
+        const response = await Promise.race([invokePromise, invokeTimeout]) as InvokeResponse;
 
         console.log('✅ [DIAGNOSTIC] analyze-image response received', {
           timestamp: new Date().toISOString(),
@@ -199,12 +252,14 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             await new Promise(resolve => setTimeout(resolve, 2000));
             continue;
           }
-          const enrichedError: any = new Error(response.error.message || 'Request failed');
-          enrichedError.status = (response.error as any).status ?? (response.error as any).code ?? undefined;
+          const enrichedError = Object.assign(
+            new Error(response.error.message || 'Request failed'),
+            { status: response.error.status ?? response.error.code ?? undefined }
+          );
           throw enrichedError;
         }
 
-        data = response.data as any;
+        data = response.data;
 
         if (data && data.ok === false) {
           if (data.status === 402 || data.code === 'LOVABLE_AI_CREDITS_EXHAUSTED') {
@@ -222,19 +277,21 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             return;
           }
 
-          const softErr: any = new Error(data.message || 'Analysis failed');
-          softErr.status = data.status || data.code || undefined;
+          const softErr = Object.assign(
+            new Error(data.message || 'Analysis failed'),
+            { status: data.status || data.code || undefined }
+          );
           throw softErr;
         }
         break;
 
-      } catch (err: any) {
+      } catch (err: unknown) {
         analyzeError = err;
         if (attempt >= MAX_RETRIES - 1) {
           clearInterval(progressInterval);
           throw err;
         }
-        console.warn(`[Upload] Attempt ${attempt + 1} failed:`, err.message);
+        console.warn(`[Upload] Attempt ${attempt + 1} failed:`, err instanceof Error ? err.message : String(err));
         setAnalysisProgress(prev => ({ ...prev, attempt: attempt + 1, status: 'retrying' }));
         attempt++;
         await new Promise(resolve => setTimeout(resolve, 2000));
@@ -288,7 +345,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         }
       }
 
-      const normalizedCombinations = extractedCombinations.map((s: any, idx: number) => ({
+      const normalizedCombinations = extractedCombinations.map((s, idx: number) => ({
         ...s,
         label: s.name || `Stratégie ${idx + 1}`,
         description: s.description || '',
@@ -296,7 +353,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         coherentPrompt: s.coherentPrompt || ''
       }));
 
-      console.log('[Upload] ✅ Strategies:', normalizedCombinations.map((s: any) => s.name));
+      console.log('[Upload] ✅ Strategies:', normalizedCombinations.map((s) => s.name));
 
       if (normalizedCombinations.length > 0 && !isGenericFallback) {
         const firstLabel = normalizedCombinations[0]?.label || '';
@@ -377,7 +434,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
           const { data: uploadData, error: uploadError } = await Promise.race([
             finalUploadPromise,
             finalUploadTimeout
-          ]) as any;
+          ]) as { data: { path: string } | null; error: { message: string } | null };
 
           if (!uploadError && uploadData) {
             const { data: { publicUrl } } = supabase.storage
@@ -420,7 +477,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
             new Promise((_, reject) =>
               setTimeout(() => reject(new Error('DB timeout')), 3000)
             )
-          ]) as any;
+          ]) as { data: { id: string } | null; error: { message: string } | null };
 
           if (!error && insertData) {
             historyId = insertData.id;
@@ -484,18 +541,19 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
       setLoadingStrategies(true);
       try {
         console.log('[Upload] ✅ Using Gemini strategies from analyze-image:', extractedCombinations?.length || 0);
-      } catch (stratErr: any) {
-        console.warn('[Upload] Strategy setup:', stratErr.message);
+      } catch (stratErr: unknown) {
+        console.warn('[Upload] Strategy setup:', stratErr instanceof Error ? stratErr.message : String(stratErr));
       } finally {
         setLoadingStrategies(false);
       }
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[Upload] ❌ Analysis failed after retries:', error);
       clearInterval(progressInterval);
 
-      const status = error?.status;
-      const msg = error?.message || '';
+      const errObj = error instanceof Error ? error as Error & { status?: number } : null;
+      const status = errObj?.status;
+      const msg = errObj?.message || '';
 
       console.log('[Upload] 📊 Telemetry (FAILED)', {
         attempt: analysisProgress.attempt,

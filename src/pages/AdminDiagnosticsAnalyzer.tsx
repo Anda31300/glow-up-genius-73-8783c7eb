@@ -14,7 +14,7 @@ const AdminDiagnosticsAnalyzer = () => {
   const jobId = searchParams.get('jobId');
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [jobData, setJobData] = useState<any>(null);
+  const [jobData, setJobData] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     const checkAdmin = async () => {
@@ -56,8 +56,8 @@ const AdminDiagnosticsAnalyzer = () => {
 
         if (error) throw error;
         setJobData(data);
-      } catch (error: any) {
-        toast.error('Failed to load job: ' + error.message);
+      } catch (error: unknown) {
+        toast.error('Failed to load job: ' + (error instanceof Error ? error.message : String(error)));
         navigate('/admin/diagnostics');
       }
     };

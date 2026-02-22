@@ -153,35 +153,35 @@ export type RefinementGoal =
  * 🧪 Validates and normalizes an EvaluationScores object
  * Auto-fixes missing fields with sensible defaults
  */
-export function validateEvaluationScores(raw: any): EvaluationScores {
-  const clamp = (val: any): number => {
+export function validateEvaluationScores(raw: Record<string, unknown>): EvaluationScores {
+  const clamp = (val: unknown): number => {
     const num = parseFloat(val);
     if (!Number.isFinite(num)) return 5.0;
     return Math.max(0, Math.min(10, Math.round(num * 2) / 2));
   };
 
-  const validateIdentitySubScores = (sub: any): IdentitySubScores => ({
+  const validateIdentitySubScores = (sub: Record<string, unknown> | undefined): IdentitySubScores => ({
     osteological: clamp(sub?.osteological),
     skin_texture: clamp(sub?.skin_texture),
     skin_tone: clamp(sub?.skin_tone),
     feature_fidelity: clamp(sub?.feature_fidelity)
   });
 
-  const validateThemeSubScores = (sub: any): ThemeSubScores => ({
+  const validateThemeSubScores = (sub: Record<string, unknown> | undefined): ThemeSubScores => ({
     lighting_match: clamp(sub?.lighting_match),
     background_logic: clamp(sub?.background_logic),
     outfit_coherence: clamp(sub?.outfit_coherence),
     mood_alignment: clamp(sub?.mood_alignment)
   });
 
-  const validateAestheticsSubScores = (sub: any): AestheticsSubScores => ({
+  const validateAestheticsSubScores = (sub: Record<string, unknown> | undefined): AestheticsSubScores => ({
     color_harmony: clamp(sub?.color_harmony),
     depth_bokeh: clamp(sub?.depth_bokeh),
     composition: clamp(sub?.composition),
     visual_pop: clamp(sub?.visual_pop)
   });
 
-  const validateTechnicalSubScores = (sub: any): TechnicalSubScores => ({
+  const validateTechnicalSubScores = (sub: Record<string, unknown> | undefined): TechnicalSubScores => ({
     sharpness: clamp(sub?.sharpness),
     denoise_quality: clamp(sub?.denoise_quality),
     exposure: clamp(sub?.exposure),
@@ -523,7 +523,7 @@ export interface GeminiRecipe {
      */
     strength_multiplier: number;
 
-    [key: string]: any; // Allow additional parameters
+    [key: string]: unknown; // Allow additional parameters
   };
 }
 
@@ -533,7 +533,7 @@ export interface GeminiRecipe {
  *
  * 🆕 FIX 3 (v5.9.8): Auto-inject technical_focus based on Blend index if missing
  */
-export function validateGeminiRecipe(recipe: any, index?: number): GeminiRecipe {
+export function validateGeminiRecipe(recipe: Record<string, unknown>, index?: number): GeminiRecipe {
   const recipeLabel = index !== undefined ? `Recipe ${index}` : 'Recipe';
 
   // 🎯 FIX 3: TECHNICAL_FOCUS VALIDATION & AUTO-INJECTION
@@ -638,7 +638,7 @@ export function validateGeminiRecipe(recipe: any, index?: number): GeminiRecipe 
 /**
  * 🛠️ SELF-HEALING: Construit un coherentPrompt fallback solide
  */
-function buildFallbackCoherentPrompt(recipe: any, index: number): string {
+function buildFallbackCoherentPrompt(recipe: Record<string, unknown>, index: number): string {
   console.log(`[Self-Healing] Building fallback coherentPrompt for recipe ${index}...`);
 
   // Composants du prompt
@@ -686,7 +686,7 @@ function buildFallbackCoherentPrompt(recipe: any, index: number): string {
  * Valide un array de recipes
  * NEVER throws errors - always returns valid recipes (auto-fix applied)
  */
-export function validateGeminiRecipes(recipes: any[]): GeminiRecipe[] {
+export function validateGeminiRecipes(recipes: Record<string, unknown>[]): GeminiRecipe[] {
   if (!Array.isArray(recipes) || recipes.length === 0) {
     console.warn('[Gemini Validation] ⚠️ No recipes provided, returning empty array');
     return [];
@@ -747,7 +747,7 @@ export interface GeminiAnalysisResponse {
   identity_preservation: number;
 
   recipes: GeminiRecipe[];
-  advice_combinations?: any[]; // Legacy compatibility
+  advice_combinations?: Record<string, unknown>[]; // Legacy compatibility
 
   analysisData: GeminiAnalysisData;
 

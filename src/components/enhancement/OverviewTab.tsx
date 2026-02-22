@@ -3,24 +3,30 @@ import { Loader2 } from "lucide-react";
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { ZoneVisualization } from "@/components/ZoneVisualization";
 
+interface VariantImage {
+  url: string;
+  model?: string;
+  [key: string]: unknown;
+}
+
 interface OverviewTabProps {
   language: string;
-  t: (key: string) => any;
+  t: (key: string) => string;
   iterationCount: number;
   MAX_ITERATIONS: number;
   currentScore: number;
   originalScore: number;
   originalImageUrl: string;
   selectedImage: string | null;
-  enhancedImages: any[];
-  variantScores: Map<number, any>;
+  enhancedImages: VariantImage[];
+  variantScores: Map<number, Record<string, unknown>>;
   enhancing: boolean;
   analyzing: boolean;
   scoresReady: boolean;
   canContinue: boolean;
   newVariantsHighlight: boolean;
-  currentStrategies: any[];
-  currentIterationFocus: any[] | null;
+  currentStrategies: Record<string, unknown>[];
+  currentIterationFocus: Record<string, unknown>[] | null;
   enhancementMode: string | null;
   currentTheme?: number;
   currentTechnical?: number;
@@ -30,7 +36,7 @@ interface OverviewTabProps {
   isRefining: boolean;
   onGenerateEnhancements: () => void;
   onValidateImage: () => void;
-  onSelectImage: (image: any, variantIndex: number) => void;
+  onSelectImage: (image: VariantImage, variantIndex: number) => void;
   onRefine: (variantIndex: number) => void;
 }
 

@@ -24,8 +24,8 @@ export const addPendingHistory = (item: Omit<PendingHistoryItem, 'id' | 'timesta
     localStorage.setItem(STORAGE_KEY, JSON.stringify(pending));
     console.log('[PendingQueue] Item added:', newItem.id);
     return newItem;
-  } catch (e: any) {
-    if (e.name === 'QuotaExceededError') {
+  } catch (e: unknown) {
+    if (e instanceof DOMException && e.name === 'QuotaExceededError') {
       console.warn('[PendingQueue] LocalStorage quota exceeded, clearing old items');
       try {
         // Try to cleanup old items and retry

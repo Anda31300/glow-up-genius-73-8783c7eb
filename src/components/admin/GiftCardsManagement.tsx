@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { Gift, Loader2, Plus } from "lucide-react";
 
 const GiftCardsManagement = () => {
-  const [giftCards, setGiftCards] = useState<any[]>([]);
+  const [giftCards, setGiftCards] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [newCard, setNewCard] = useState({ credits: 100, expiresInDays: 30 });

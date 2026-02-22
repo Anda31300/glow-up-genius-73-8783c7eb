@@ -17,6 +17,11 @@ import { toast } from "sonner";
 import UploadZone from "@/components/UploadZone";
 import { DiagnosticJobsManager } from "@/components/admin/DiagnosticJobsManager";
 
+// Typed accessor for diagnostic_jobs table (not in generated Supabase types)
+const diagnosticJobsTable = () => (supabase as unknown as {
+  from: (table: string) => ReturnType<typeof supabase.from>;
+}).from('diagnostic_jobs');
+
 interface IterationResult {
   iterationNumber: number;
   imageUrl: string;
@@ -55,7 +60,7 @@ interface DiagnosticData {
     regressing: number;
     avgPlateauIteration: number;
   };
-  rawLogs: any[];
+  rawLogs: Record<string, unknown>[];
 }
 
 const AdminDiagnostics = () => {
@@ -82,7 +87,7 @@ const AdminDiagnostics = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | 'improving' | 'plateau' | 'regressing'>('all');
   const [subCategoryFilter, setSubCategoryFilter] = useState<string>('all');
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
-  const [jobHistory, setJobHistory] = useState<any[]>([]);
+  const [jobHistory, setJobHistory] = useState<Record<string, unknown>[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [partialResults, setPartialResults] = useState<SubCategoryDerivativeResult[]>([]);
   const [completedSubCategories, setCompletedSubCategories] = useState<string[]>([]);
@@ -104,13 +109,12 @@ const AdminDiagnostics = () => {
         return;
       }
       
-      const { data: jobs } = await (supabase as any)
-        .from('diagnostic_jobs')
+      const { data: jobs } = await diagnosticJobsTable()
         .select('*')
         .in('id', Array.from(activeJobIds));
       
       const jobsMap = new Map();
-      jobs?.forEach((job: any) => {
+      jobs?.forEach((job: Record<string, unknown>) => {
         const storedData = localStorage.getItem(`diagnostic_${job.id}`);
         const { quickMode, startedAt } = storedData ? JSON.parse(storedData) : { quickMode: false, startedAt: Date.now() };
         
@@ -143,8 +147,7 @@ const AdminDiagnostics = () => {
       if (!session) return;
 
       // 🔧 PHASE 4: Limit to 50 jobs for SQL optimization + exclude large state column
-      const { data: jobs, error } = await (supabase as any)
-        .from('diagnostic_jobs')
+      const { data: jobs, error } = await diagnosticJobsTable()
         .select('id, user_id, status, category, language, progress_current, progress_total, error_message, created_at, updated_at')
         .eq('user_id', session.user.id)
         .order('created_at', { ascending: false })
@@ -173,8 +176,7 @@ const AdminDiagnostics = () => {
       const storedJobsStr = localStorage.getItem('activeJobIds');
       let storedJobIds: string[] = storedJobsStr ? JSON.parse(storedJobsStr) : [];
 
-      const { data: jobs, error } = await (supabase as any)
-        .from('diagnostic_jobs')
+      const { data: jobs, error } = await diagnosticJobsTable()
         .select('*')
         .eq('user_id', session.user.id)
         .eq('status', 'running')
@@ -196,8 +198,7 @@ const AdminDiagnostics = () => {
           
           // Clean up zombie jobs
           if (jobAge > MAX_JOB_AGE) {
-            await (supabase as any)
-              .from('diagnostic_jobs')
+            await diagnosticJobsTable()
               .update({
                 status: 'failed',
                 error_message: 'Job timeout - exceeded maximum duration'
@@ -357,8 +358,7 @@ const AdminDiagnostics = () => {
       toast.info(`🔄 Auto-relaunching from last progress... (attempt ${newAttempts}/2)`);
 
       // Cancel old job
-      await (supabase as any)
-        .from('diagnostic_jobs')
+      await diagnosticJobsTable()
         .update({
           status: 'failed',
           error_message: `Auto-relaunched due to stall (attempt ${newAttempts})`
@@ -424,9 +424,9 @@ const AdminDiagnostics = () => {
       
       toast.success(`✅ Resuming from last checkpoint`);
       loadJobHistory();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[autoRelaunchJob] Exception:', error);
-      toast.error('Auto-relaunch failed: ' + error.message);
+      toast.error('Auto-relaunch failed: ' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -445,8 +445,7 @@ const AdminDiagnostics = () => {
     const MAX_AUTO_RELAUNCHES = 2;
 
     const interval = setInterval(async () => {
-      const { data, error } = await (supabase as any)
-        .from('diagnostic_jobs')
+      const { data, error } = await diagnosticJobsTable()
         .select('id, status, progress_current, progress_total, error_message, updated_at, category, max_iterations, state, results')
         .eq('id', jobId)
         .single();
@@ -458,7 +457,7 @@ const AdminDiagnostics = () => {
       
       if (data) {
         // Check if updated_at actually changed
-        const currentUpdatedAt = (data as any).updated_at;
+        const currentUpdatedAt = (data as Record<string, unknown>).updated_at;
         if (currentUpdatedAt !== previousUpdatedAt) {
           lastUpdateMs = Date.now();
           previousUpdatedAt = currentUpdatedAt;
@@ -518,8 +517,8 @@ const AdminDiagnostics = () => {
         }
 
         setProgress({
-          current: (data as any).progress_current || 0,
-          total: (data as any).progress_total || 0
+          current: (data as Record<string, unknown>).progress_current || 0,
+          total: (data as Record<string, unknown>).progress_total || 0
         });
 
         // Fetch iterations and build partial results
@@ -533,13 +532,14 @@ const AdminDiagnostics = () => {
           .order('iteration', { ascending: true });
 
         if (iterations && iterations.length > 0) {
-          const category = (data as any).category;
-          const maxIterations = (data as any).max_iterations || 5;
-          const state = (data as any).state;
+          const jobData = data as Record<string, unknown>;
+          const category = jobData.category as string;
+          const maxIterations = (jobData.max_iterations as number) || 5;
+          const state = jobData.state as Record<string, unknown> | undefined;
 
           // Group iterations by sub_category + derivative + mode
-          const grouped = new Map<string, any[]>();
-          iterations.forEach((iter: any) => {
+          const grouped = new Map<string, Record<string, unknown>[]>();
+          iterations.forEach((iter: Record<string, unknown>) => {
             const key = `${iter.sub_category}|${iter.derivative}|${iter.mode}`;
             if (!grouped.has(key)) {
               grouped.set(key, []);
@@ -554,7 +554,7 @@ const AdminDiagnostics = () => {
             
             // Show mode as soon as it has at least 1 iteration
             if (iters.length >= 1) {
-              const iterationResults: IterationResult[] = iters.map((iter: any) => ({
+              const iterationResults: IterationResult[] = iters.map((iter: Record<string, unknown>) => ({
                 iterationNumber: iter.iteration,
                 imageUrl: iter.image_path,
                 score: iter.score,
@@ -567,9 +567,9 @@ const AdminDiagnostics = () => {
                 }
               }));
 
-              const scores = iters.map((i: any) => i.score);
+              const scores = iters.map((i: Record<string, unknown>) => i.score as number);
               const bestScore = Math.max(...scores);
-              const bestIteration = iters.find((i: any) => i.score === bestScore)?.iteration || 1;
+              const bestIteration = (iters.find((i: Record<string, unknown>) => i.score === bestScore)?.iteration as number) || 1;
               
               // Determine status
               let status: 'improving' | 'plateau' | 'regressing' = 'plateau';
@@ -644,7 +644,7 @@ const AdminDiagnostics = () => {
           }
         }
         
-        if ((data as any).status === 'completed') {
+        if ((data as Record<string, unknown>).status === 'completed') {
           // Load iterations from diagnostic_iterations table
           const { data: iterations } = await supabase
             .from('diagnostic_iterations')
@@ -675,9 +675,9 @@ const AdminDiagnostics = () => {
           });
           localStorage.removeItem('diagnosticJobId');
           localStorage.removeItem(`diagnostic_${jobId}`);
-          toast.success(`✅ Diagnostic ${(data as any).category} complete!`);
+          toast.success(`✅ Diagnostic ${(data as Record<string, unknown>).category} complete!`);
           loadJobHistory();
-        } else if ((data as any).status === 'failed') {
+        } else if ((data as Record<string, unknown>).status === 'failed') {
           relaunchAttemptsRef.current = 0;
           inFlightRef.current = false;
           clearInterval(interval);
@@ -693,7 +693,7 @@ const AdminDiagnostics = () => {
           });
           localStorage.removeItem('diagnosticJobId');
           localStorage.removeItem(`diagnostic_${jobId}`);
-          toast.error(`❌ Diagnostic ${(data as any).category} failed: ` + ((data as any).error_message || 'Unknown error'));
+          toast.error(`❌ Diagnostic ${(data as Record<string, unknown>).category} failed: ` + ((data as Record<string, unknown>).error_message || 'Unknown error'));
           loadJobHistory();
         }
       }
@@ -710,8 +710,7 @@ const AdminDiagnostics = () => {
     try {
       const storedData = localStorage.getItem(`diagnostic_${targetJobId}`);
       
-      await (supabase as any)
-        .from('diagnostic_jobs')
+      await diagnosticJobsTable()
         .update({
           status: 'failed',
           error_message: 'Cancelled by user for manual relaunch'
@@ -791,9 +790,9 @@ const AdminDiagnostics = () => {
         // Fallback: start fresh
         setTimeout(() => runDiagnostic(), 500);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[cancelAndRelaunch] Error:', error);
-      toast.error('Failed to relaunch: ' + error.message);
+      toast.error('Failed to relaunch: ' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -804,8 +803,7 @@ const AdminDiagnostics = () => {
       
       // If not in localStorage, fetch from database
       if (!storedData) {
-        const { data: job, error: jobError } = await (supabase as any)
-          .from('diagnostic_jobs')
+        const { data: job, error: jobError } = await diagnosticJobsTable()
           .select('category, language, max_iterations, user_id')
           .eq('id', existingJobId)
           .single();
@@ -887,9 +885,9 @@ const AdminDiagnostics = () => {
       } else {
         toast.error('Unexpected response from resume');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[resumeJob] Error:', error);
-      toast.error('Failed to resume: ' + error.message);
+      toast.error('Failed to resume: ' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -900,8 +898,7 @@ const AdminDiagnostics = () => {
     
     try {
       // Update job status to failed
-      await (supabase as any)
-        .from('diagnostic_jobs')
+      await diagnosticJobsTable()
         .update({
           status: 'failed',
           error_message: 'Cancelled by user'
@@ -931,9 +928,9 @@ const AdminDiagnostics = () => {
       
       toast.success('✅ Diagnostic annulé');
       loadJobHistory();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[cancelCompletely] Error:', error);
-      toast.error('Failed to cancel: ' + error.message);
+      toast.error('Failed to cancel: ' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -943,8 +940,7 @@ const AdminDiagnostics = () => {
     }
     
     try {
-      const { error } = await (supabase as any)
-        .from('diagnostic_jobs')
+      const { error } = await diagnosticJobsTable()
         .delete()
         .eq('id', jobId);
       
@@ -952,9 +948,9 @@ const AdminDiagnostics = () => {
       
       toast.success('✅ Job deleted');
       loadJobHistory();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[deleteJob] Error:', error);
-      toast.error('Failed to delete: ' + error.message);
+      toast.error('Failed to delete: ' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -968,8 +964,7 @@ const AdminDiagnostics = () => {
       if (!sessionData.session) return;
       
       // Stop all running/pending jobs for current user
-      const { error } = await (supabase as any)
-        .from('diagnostic_jobs')
+      const { error } = await diagnosticJobsTable()
         .update({
           status: 'failed',
           error_message: 'Force stopped by admin'
@@ -998,9 +993,9 @@ const AdminDiagnostics = () => {
       
       toast.success('✅ All running diagnostics stopped');
       loadJobHistory();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('[forceStopAll] Error:', error);
-      toast.error('Failed to stop jobs: ' + error.message);
+      toast.error('Failed to stop jobs: ' + (error instanceof Error ? error.message : String(error)));
     }
   };
 
@@ -1075,9 +1070,9 @@ const AdminDiagnostics = () => {
         loadJobHistory();
       }
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Diagnostic exception:', error);
-      toast.error("Diagnostic failed: " + error.message);
+      toast.error("Diagnostic failed: " + (error instanceof Error ? error.message : String(error)));
     } finally {
       setIsLoading(false);
     }
@@ -1630,7 +1625,7 @@ const AdminDiagnostics = () => {
                 <div className="flex flex-wrap gap-4 mb-4">
                   <div className="space-y-2">
                     <Label>Filter by Status</Label>
-                    <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as any)}>
+                    <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as 'all' | 'improving' | 'plateau' | 'regressing')}>
                       <SelectTrigger className="w-[180px]">
                         <SelectValue />
                       </SelectTrigger>
@@ -1660,7 +1655,7 @@ const AdminDiagnostics = () => {
 
                   <div className="space-y-2">
                     <Label>Filter by Intensity Mode</Label>
-                    <Select value={modeFilter} onValueChange={(v) => setModeFilter(v as any)}>
+                    <Select value={modeFilter} onValueChange={(v) => setModeFilter(v as 'all' | 'intense' | 'balanced' | 'subtle')}>
                       <SelectTrigger className="w-[180px]">
                         <SelectValue />
                       </SelectTrigger>
@@ -1727,7 +1722,7 @@ const AdminDiagnostics = () => {
                                       <span className={getDeltaColor(iter.delta)}>
                                         Delta: {iter.delta >= 0 ? '+' : ''}{iter.delta.toFixed(2)}
                                       </span>
-                                      {(iter as any).fallback && (
+                                      {(iter as IterationResult & { fallback?: boolean }).fallback && (
                                         <Badge variant="outline" className="ml-2 text-yellow-600 border-yellow-600">
                                           ⚠️ Fallback
                                         </Badge>

@@ -16,11 +16,11 @@ class ApiClient {
   /**
    * Invoke a Supabase Edge Function with automatic retry and error logging
    */
-  async invoke<T = any>(
+  async invoke<T = unknown>(
     functionName: string,
-    body: any,
+    body: unknown,
     options: ApiClientOptions = {}
-  ): Promise<{ data: T | null; error: any }> {
+  ): Promise<{ data: T | null; error: unknown }> {
     const {
       retry = false,
       maxRetries = 3,
@@ -52,7 +52,7 @@ class ApiClient {
         const duration = Date.now() - startTime;
         logger.performance(`${functionName}`, duration);
 
-        const { data, error } = result as any;
+        const { data, error } = result as { data: T | null; error: unknown };
 
         if (error) {
           this.logError(functionName, error, body);
@@ -61,7 +61,7 @@ class ApiClient {
 
         logger.log(`[API] ${functionName} succeeded`, { data });
         return { data, error: null };
-      } catch (err: any) {
+      } catch (err: unknown) {
         this.logError(functionName, err, body);
         return { data: null, error: err };
       }
@@ -82,7 +82,7 @@ class ApiClient {
   /**
    * Log API errors
    */
-  private logError(functionName: string, error: any, requestBody?: any) {
+  private logError(functionName: string, error: unknown, requestBody?: unknown) {
     logger.error(`[API] ${functionName} failed`, error, { requestBody });
 
     // TODO: Send to error tracking service

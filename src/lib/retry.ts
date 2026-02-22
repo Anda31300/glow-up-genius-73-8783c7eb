@@ -6,7 +6,7 @@ export interface RetryOptions {
   maxRetries?: number;
   delayMs?: number;
   backoff?: boolean;
-  onRetry?: (attempt: number, error: any) => void;
+  onRetry?: (attempt: number, error: unknown) => void;
 }
 
 /**
@@ -23,7 +23,7 @@ export async function withRetry<T>(
     onRetry
   } = options;
 
-  let lastError: any;
+  let lastError: unknown;
 
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {

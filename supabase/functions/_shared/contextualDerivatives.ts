@@ -2650,7 +2650,7 @@ Respond EXACTLY in this JSON format (no additional text):
     const result = await scoreImageWithGemini(imageBase64, category, analysisPrompt);
 
     // Gemini returns result with potential analysis field
-    let contextData: any;
+    let contextData: Record<string, string>;
 
     // Try to parse JSON from result
     if (typeof result === 'string') {

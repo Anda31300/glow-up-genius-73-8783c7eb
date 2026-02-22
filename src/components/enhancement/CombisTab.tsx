@@ -1,21 +1,27 @@
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { IterationProgressFlow } from "@/components/IterationProgressFlow";
 
+interface VariantImage {
+  url: string;
+  model?: string;
+  [key: string]: unknown;
+}
+
 interface CombisTabProps {
   language: string;
-  t: (key: string) => any;
+  t: (key: string) => string;
   iterationCount: number;
   enhancing: boolean;
-  enhancedImages: any[];
-  variantScores: Map<number, any>;
+  enhancedImages: VariantImage[];
+  variantScores: Map<number, Record<string, unknown>>;
   currentScore: number;
   generationMessage: string;
   generationProgress: { current: number; total: number } | null;
   newVariantsHighlight: boolean;
-  currentStrategies: any[];
+  currentStrategies: Record<string, unknown>[];
   originalImageUrl: string;
   analyzing: boolean;
-  onSelectImage: (image: any, variantIndex: number) => void;
+  onSelectImage: (image: VariantImage, variantIndex: number) => void;
   onRefine: (variantIndex: number) => void;
   refinedVariants: Set<number>;
   isRefining: boolean;

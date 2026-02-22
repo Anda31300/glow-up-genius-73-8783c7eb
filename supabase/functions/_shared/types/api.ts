@@ -45,7 +45,7 @@ export interface EnhanceImageRequest {
   analysisData: GeminiAnalysisData;
   originalScore: number;
   isFirstIteration: boolean;
-  selectedRecipe?: any; // For N+1 iterations
+  selectedRecipe?: Record<string, unknown>; // For N+1 iterations
   adaptiveGoals?: AdaptiveGoal[];
   isBreakthroughMode?: boolean;
   contextWeights?: ContextWeights;
@@ -69,7 +69,7 @@ export interface Strategy {
   technical_focus: string[];
   parameters: {
     strength_multiplier: number;
-    [key: string]: any;
+    [key: string]: unknown;
   };
 }
 

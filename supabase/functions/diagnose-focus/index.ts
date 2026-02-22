@@ -13,16 +13,16 @@ const MAX_CONSECUTIVE_ERRORS = 3;
 let globalJobState: {
   jobId: string | null;
   state: DiagnosticState | null;
-  supabase: any;
+  supabase: ReturnType<typeof createClient> | null;
 } = {
   jobId: null,
   state: null,
   supabase: null
 };
 
-addEventListener('beforeunload', async (ev: any) => {
+addEventListener('beforeunload', async (ev: Event) => {
   try {
-    const reason = (ev as any)?.detail?.reason || 'unknown';
+    const reason = (ev as Event & { detail?: { reason?: string } })?.detail?.reason || 'unknown';
     console.log('Function shutdown due to:', reason);
     
     // Emergency state save on shutdown
@@ -88,10 +88,10 @@ interface DiagnosticState {
 
 // Robust analyze with retry and fallback
 async function analyzeWithRetry(
-  supabase: any,
-  params: any,
+  supabase: ReturnType<typeof createClient>,
+  params: Record<string, unknown>,
   maxRetries = 2
-): Promise<any> {
+): Promise<Record<string, unknown>> {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const { data, error } = await supabase.functions.invoke('analyze-image', {
@@ -130,8 +130,8 @@ async function analyzeWithRetry(
       
       return { ...data, fallback: false };
       
-    } catch (error: any) {
-      console.error(`[analyze-retry] Attempt ${attempt}/${maxRetries} exception:`, error.message);
+    } catch (error: unknown) {
+      console.error(`[analyze-retry] Attempt ${attempt}/${maxRetries} exception:`, error instanceof Error ? error.message : String(error));
       
       if (attempt === maxRetries) {
         console.warn('[analyze-retry] ⚠️ Max retries reached after exceptions, returning fallback');
@@ -168,8 +168,9 @@ async function callAIWithRetry(systemPrompt: string, userPrompt: string, maxRetr
     try {
       const response = await callGeminiText(systemPrompt, userPrompt, { temperature: 0.7 });
       return response;
-    } catch (error: any) {
-      if (error.message?.includes('Rate limit') || error.message?.includes('429')) {
+    } catch (error: unknown) {
+      const errMsg = error instanceof Error ? error.message : String(error);
+      if (errMsg?.includes('Rate limit') || errMsg?.includes('429')) {
         console.warn(`[AI] Rate limit (attempt ${attempt}/${maxRetries}), waiting ${attempt * 2}s...`);
         await new Promise(resolve => setTimeout(resolve, attempt * 2000));
         continue;
@@ -186,7 +187,7 @@ async function callAIWithRetry(systemPrompt: string, userPrompt: string, maxRetr
 
 // Upload base64 image to diagnostics bucket
 async function uploadImageToBucket(
-  supabase: any,
+  supabase: ReturnType<typeof createClient>,
   jobId: string,
   subCategory: string,
   derivative: string,
@@ -234,11 +235,11 @@ async function uploadImageToBucket(
 
 // Log to diagnostic_logs table
 async function logDiagnostic(
-  supabase: any,
+  supabase: ReturnType<typeof createClient>,
   jobId: string,
   level: 'info' | 'warning' | 'error' | 'debug',
   message: string,
-  context?: any
+  context?: Record<string, unknown>
 ) {
   try {
     await supabase.from('diagnostic_logs').insert({
@@ -288,7 +289,7 @@ serve(async (req) => {
     const googleAPIKey = Deno.env.get('GOOGLE_API_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    let user: any = null;
+    let user: { id: string } | null = null;
     
     // Enhanced internal call detection: accept both apikey header AND Authorization: Bearer <service_key>
     const isInternal = finalJobId && (
@@ -524,7 +525,7 @@ serve(async (req) => {
               .eq('job_id', jobId);
             
             const totalIterations = iterations?.length || 0;
-            const avgScore = iterations?.reduce((sum: number, it: any) => sum + it.score, 0) / (totalIterations || 1);
+            const avgScore = iterations?.reduce((sum: number, it: { score: number }) => sum + it.score, 0) / (totalIterations || 1);
             
             // Mark job as completed
             await supabase.from('diagnostic_jobs').update({
@@ -851,26 +852,27 @@ serve(async (req) => {
             // Update global state for emergency saves
             globalJobState.state = state;
             
-          } catch (error: any) {
-            console.error(`[diagnose-focus] ❌ Error:`, error.message);
-            
+          } catch (error: unknown) {
+            const errMsg = error instanceof Error ? error.message : String(error);
+            console.error(`[diagnose-focus] ❌ Error:`, errMsg);
+
             state!.consecutiveErrors++;
-            
+
             await logDiagnostic(supabase, jobId!, 'error', `Error processing iteration`, {
-              error: error.message,
+              error: errMsg,
               subCategory,
               derivative,
               mode,
               iteration: iterationNumber,
               currentImagePath: state!.currentImagePath
             });
-            
+
             if (state!.consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
               console.error(`[diagnose-focus] ❌ Max consecutive errors reached (${MAX_CONSECUTIVE_ERRORS})`);
-              
+
               await supabase.from('diagnostic_jobs').update({
                 status: 'failed',
-                error_message: `Too many consecutive errors (${MAX_CONSECUTIVE_ERRORS}). Last error: ${error.message}`,
+                error_message: `Too many consecutive errors (${MAX_CONSECUTIVE_ERRORS}). Last error: ${errMsg}`,
                 state,  // Save state even on failure so it can be resumed
                 updated_at: new Date().toISOString()
               }).eq('id', jobId);
@@ -937,12 +939,12 @@ serve(async (req) => {
           }
         }
         
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('[diagnose-focus] Chunk processing error:', error);
-        
+
         await supabase.from('diagnostic_jobs').update({
           status: 'failed',
-          error_message: error.message || 'Unknown error during processing',
+          error_message: error instanceof Error ? error.message : 'Unknown error during processing',
           updated_at: new Date().toISOString()
         }).eq('id', jobId);
       }
@@ -950,7 +952,7 @@ serve(async (req) => {
 
     // Start background processing
     try {
-      const rt = (globalThis as any).EdgeRuntime;
+      const rt = (globalThis as unknown as Record<string, unknown>).EdgeRuntime as { waitUntil?: (p: Promise<void>) => void } | undefined;
       if (rt && typeof rt.waitUntil === 'function') {
         rt.waitUntil(processChunk());
       } else {
@@ -972,12 +974,12 @@ serve(async (req) => {
       }
     );
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[diagnose-focus] Error:', error);
     return new Response(
-      JSON.stringify({ 
-        error: error.message || 'Diagnostic failed',
-        details: error.toString()
+      JSON.stringify({
+        error: error instanceof Error ? error.message : 'Diagnostic failed',
+        details: error instanceof Error ? error.toString() : String(error)
       }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

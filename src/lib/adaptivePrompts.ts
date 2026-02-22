@@ -245,7 +245,7 @@ export function calculateAdaptiveGoal(
   factor: 'theme' | 'technical' | 'aesthetic' | 'preservation',
   labels: { theme: string; technical: string; aesthetic: string; preservation: string },
   context?: { category: string; subCategory: string; derivative?: string },
-  selectedRecipe?: any, // 🎯 P1-5: Recipe of selected variant (used to adjust weights)
+  selectedRecipe?: Record<string, unknown>, // 🎯 P1-5: Recipe of selected variant (used to adjust weights)
   providedContextWeights?: { theme: number; technical: number; aesthetic: number; preservation: number } // 🎯 Contextual weights from 2D matrix
 ): AdaptiveGoal {
   const scores = history.map(h => h[factor]);

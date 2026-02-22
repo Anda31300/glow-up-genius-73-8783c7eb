@@ -12,7 +12,7 @@ import {
 interface CategoryData {
   key: string;
   name: string;
-  icon: any;
+  icon: React.ComponentType<{ className?: string }>;
   subCategories: string[];
   derivatives: string[];
 }
@@ -23,7 +23,7 @@ const categoryKeys = [
   // Hidden for later phases: 'creative', 'nature', 'architecture', 'events', 'sports', 'ads'
 ];
 
-const categoryIcons: Record<string, any> = {
+const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   selfie: Camera,
   couple: Users,
   fashion: Shirt,
@@ -164,7 +164,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
           <p className="text-xs text-destructive">{t('category.chooseFocus')} — L'IA analysera et améliorera UNIQUEMENT ce focus.</p>
           <div className="flex flex-wrap gap-2">
             {(() => {
-              const list = (t(`category.subCategories.${selectedCategory}`) as any as string[]) || [];
+              const list = (t(`category.subCategories.${selectedCategory}`) as unknown as string[]) || [];
               const backgroundLabel = (t('manual.areas.background') as string) || 'Arrière-plan';
               const merged = list.includes(backgroundLabel) ? list : [...list, backgroundLabel];
               return merged.map((sub: string, idx: number) => (
@@ -198,7 +198,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
           <Label className="text-base font-semibold">3. {t('category.purpose')}</Label>
           <p className="text-xs text-destructive">Ces usages aident l'IA à adapter son jugement et ses conseils.</p>
           <div className="flex flex-wrap gap-2">
-            {(t(`category.derivatives.${selectedCategory}`) as any as string[]).map((deriv: string, idx: number) => (
+            {(t(`category.derivatives.${selectedCategory}`) as unknown as string[]).map((deriv: string, idx: number) => (
               <Badge
                 key={idx}
                 role="button"

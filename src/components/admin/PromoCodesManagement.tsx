@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { Tag, Loader2, Plus } from "lucide-react";
 
 const PromoCodesManagement = () => {
-  const [promoCodes, setPromoCodes] = useState<any[]>([]);
+  const [promoCodes, setPromoCodes] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [newPromo, setNewPromo] = useState({

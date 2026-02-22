@@ -3,10 +3,16 @@ import { Badge } from "@/components/ui/badge";
 import { RefreshCw, Target } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
+interface PriorityGoal {
+  label: string;
+  current: number;
+  goal: number;
+}
+
 interface IterationExplanationProps {
   iterationCount: number;
-  selectedRecipe: any;
-  reinforcementInfo: any;
+  selectedRecipe: { label?: string; primaryFocus?: string } | null;
+  reinforcementInfo: { primaryAxis?: string; priorityGoals?: PriorityGoal[] } | null;
   currentScore: number;
 }
 
@@ -53,7 +59,7 @@ export const IterationExplanation = ({
             </p>
             {reinforcementInfo.priorityGoals && reinforcementInfo.priorityGoals.length > 0 && (
               <div className="mt-2 space-y-1">
-                {reinforcementInfo.priorityGoals.map((goal: any, idx: number) => (
+                {reinforcementInfo.priorityGoals.map((goal: PriorityGoal, idx: number) => (
                   <div key={idx} className="flex items-center gap-2 text-xs">
                     <Target className="w-3 h-3 text-blue-600" />
                     <span className="text-blue-700 dark:text-blue-300">

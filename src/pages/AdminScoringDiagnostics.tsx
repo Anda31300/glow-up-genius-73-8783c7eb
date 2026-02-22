@@ -23,7 +23,7 @@ export default function AdminScoringDiagnostics() {
   const [historyId, setHistoryId] = useState("");
   const [seriesId, setSeriesId] = useState("");
   const [loading, setLoading] = useState(false);
-  const [report, setReport] = useState<any>(null);
+  const [report, setReport] = useState<Record<string, unknown> | null>(null);
 
   const runDiagnostic = async (type: 'history' | 'series') => {
     const id = type === 'history' ? historyId : seriesId;
@@ -52,9 +52,9 @@ export default function AdminScoringDiagnostics() {
           toast.success('Aucune inconsistance détectée');
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Diagnostic error:', error);
-      toast.error(error.message || 'Erreur lors du diagnostic');
+      toast.error(error instanceof Error ? error.message : 'Erreur lors du diagnostic');
     } finally {
       setLoading(false);
     }
@@ -231,7 +231,7 @@ export default function AdminScoringDiagnostics() {
                 
                 <ScrollArea className="h-96">
                   <div className="space-y-4">
-                    {report.inconsistencies.map((inc: any, idx: number) => (
+                    {(report.inconsistencies as Record<string, unknown>[]).map((inc: Record<string, unknown>, idx: number) => (
                       <Card key={idx} className="p-4 border-l-4 border-warning">
                         <div className="flex justify-between items-start mb-2">
                           <div>

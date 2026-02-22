@@ -59,12 +59,12 @@ IMPORTANT:
       aiResponseText = await callGeminiVision(fullPrompt, enhancedImageUrl.replace(/^data:image\/[a-z]+;base64,/, ""), {
         temperature: 0
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Validation AI error:", error);
       // En cas d'erreur de validation, on considère l'image comme valide pour ne pas bloquer le flow
       return new Response(
-        JSON.stringify({ 
-          isValid: true, 
+        JSON.stringify({
+          isValid: true,
           appliedImprovements: [],
           missingImprovements: [],
           similarityScore: 0,
@@ -106,18 +106,18 @@ IMPORTANT:
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in validate-improvements:", error);
     // En cas d'erreur, on retourne isValid: true pour ne pas bloquer
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         isValid: true,
         appliedImprovements: [],
         missingImprovements: [],
         similarityScore: 0,
         reason: "Validation error",
         validationError: true,
-        error: error.message 
+        error: error instanceof Error ? error.message : String(error)
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );

@@ -123,7 +123,7 @@ Deno.test("convertLegacyToEvaluationScores - reasoning mentions legacy", () => {
 // calculateRefinementGoal
 // ========================================
 
-function makeScores(overrides: any = {}): any {
+function makeScores(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   const base = {
     identity: { score: 8, reasoning: "", subScores: { osteological: 8, skin_texture: 8, skin_tone: 8, feature_fidelity: 8 } },
     theme: { score: 8, reasoning: "", subScores: { lighting_match: 8, background_logic: 8, outfit_coherence: 8, mood_alignment: 8 } },

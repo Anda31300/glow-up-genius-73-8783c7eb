@@ -12,15 +12,15 @@ interface UseStatePersistenceParams {
   historyId: string;
   // States to persist (read-only for save)
   iterationCount: number;
-  enhancedImages: any[];
-  variantScores: Map<number, any>;
+  enhancedImages: { url: string; model?: string; [key: string]: unknown }[];
+  variantScores: Map<number, Record<string, unknown>>;
   selectedImage: string | null;
   currentScore: number;
   activeTab: string;
   // Setters for restore
   setIterationCount: (v: number) => void;
-  setEnhancedImages: (v: any[]) => void;
-  setVariantScores: (v: Map<number, any>) => void;
+  setEnhancedImages: (v: { url: string; model?: string; [key: string]: unknown }[]) => void;
+  setVariantScores: (v: Map<number, Record<string, unknown>>) => void;
   setSelectedImage: (v: string | null) => void;
   setCurrentScore: (v: number) => void;
   setActiveTab: (v: string) => void;

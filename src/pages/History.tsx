@@ -27,8 +27,8 @@ interface HistoryItem {
   explanation: string;
   advice: string;
   chosen_improved_url: string | null;
-  all_generated_images?: any;
-  improved_images?: any;
+  all_generated_images?: { url: string; variant_index?: number }[];
+  improved_images?: string[];
 }
 
 const History = () => {
@@ -37,7 +37,7 @@ const History = () => {
   const { backendUp } = useBackendStatus();
   const { t } = useLanguage();
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [pendingHistory, setPendingHistory] = useState<any[]>([]);
+  const [pendingHistory, setPendingHistory] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
@@ -114,7 +114,7 @@ const History = () => {
         setHistory([]);
         setPendingHistory(pending);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error loading history:", error);
       toast.error('Erreur lors du chargement de l\'historique');
     } finally {
@@ -391,8 +391,8 @@ const History = () => {
                           </CollapsibleTrigger>
                           <CollapsibleContent className="mt-4">
                             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                              {variants.map((variant: any, idx: number) => {
-                                const variantUrl = variant?.url || variant;
+                              {variants.map((variant: { url?: string; score?: number } | string, idx: number) => {
+                                const variantUrl = typeof variant === 'string' ? variant : variant?.url || '';
                                 return (
                                   <div 
                                     key={idx}
@@ -409,7 +409,7 @@ const History = () => {
                                         Sélectionner
                                       </span>
                                     </div>
-                                    {variant?.score && (
+                                    {typeof variant !== 'string' && variant?.score && (
                                       <div className="absolute top-2 right-2 bg-primary/90 px-2 py-1 rounded-full text-xs font-bold text-white">
                                         {variant.score}/10
                                       </div>

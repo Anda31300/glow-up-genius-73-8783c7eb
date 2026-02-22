@@ -59,7 +59,7 @@ serve(async (req) => {
     }
     
     // Build diagnostic report
-    const report: any = {
+    const report: Record<string, unknown> = {
       timestamp: new Date().toISOString(),
       inconsistencies: [],
       summary: {

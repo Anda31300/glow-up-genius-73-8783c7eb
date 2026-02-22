@@ -37,7 +37,7 @@ export const useCredits = () => {
         },
         (payload) => {
           if (payload.new && 'credits' in payload.new) {
-            setCredits((payload.new as any).credits);
+            setCredits((payload.new as { credits: number }).credits);
           }
         }
       )

@@ -53,7 +53,7 @@ export const DEFAULT_RATE_LIMIT: RateLimitConfig = {
  * @returns Object with isAllowed boolean and remaining requests
  */
 export async function checkRateLimit(
-  supabase: any,
+  supabase: { from: (table: string) => { select: (...args: unknown[]) => { eq: (...args: unknown[]) => { gte: (...args: unknown[]) => Promise<{ count: number | null; error: { message: string } | null }> } } } },
   userId: string,
   config: RateLimitConfig = DEFAULT_RATE_LIMIT
 ): Promise<{ isAllowed: boolean; remaining: number; resetInSeconds: number }> {
@@ -132,7 +132,7 @@ export function createRateLimitResponse(
  * - User IDs beyond first 8 chars
  * - Full prompts (truncated to 100 chars)
  */
-export function sanitizeForLog(data: any): any {
+export function sanitizeForLog(data: unknown): unknown {
   if (data === null || data === undefined) return data;
 
   if (typeof data === 'string') {
@@ -157,7 +157,7 @@ export function sanitizeForLog(data: any): any {
   }
 
   if (typeof data === 'object') {
-    const sanitized: any = {};
+    const sanitized: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(data)) {
       // Completely redact known sensitive fields
       if (['imageBase64', 'image_base64', 'base64', 'password', 'token', 'apikey', 'api_key'].includes(key.toLowerCase())) {
@@ -181,7 +181,7 @@ export function sanitizeForLog(data: any): any {
 /**
  * Create a safe console.log wrapper that sanitizes sensitive data
  */
-export function safeLog(prefix: string, ...args: any[]): void {
+export function safeLog(prefix: string, ...args: unknown[]): void {
   const sanitizedArgs = args.map(arg => sanitizeForLog(arg));
   console.log(prefix, ...sanitizedArgs);
 }

@@ -17,7 +17,7 @@ const EnhancementFlow = lazy(() =>
 class EnhancementErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
-  componentDidCatch(error: any, info: any) {
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error('[Enhance] Render error:', error, info);
   }
   render() {
@@ -32,7 +32,7 @@ class EnhancementErrorBoundary extends React.Component<{ children: React.ReactNo
         </div>
       );
     }
-    return this.props.children as any;
+    return this.props.children;
   }
 }
 
@@ -42,7 +42,7 @@ export default function Enhance() {
   const location = useLocation();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [historyData, setHistoryData] = useState<any>(null);
+  const [historyData, setHistoryData] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     const loadHistoryData = async () => {
@@ -94,7 +94,7 @@ export default function Enhance() {
               historyId: id,
               image_url: item.imageUrl,
               category: item.category,
-              sub_category: (item as any).subCategory,
+              sub_category: (item as Record<string, unknown>).subCategory as string,
               advice: item.advice,
               score_original: item.score
             };
@@ -131,9 +131,9 @@ export default function Enhance() {
 
         console.log('[Enhance] Data loaded successfully:', data);
         setHistoryData(data);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("[Enhance] Error loading history:", err);
-        setError(err.message || "Erreur de chargement");
+        setError(err instanceof Error ? err.message : "Erreur de chargement");
       } finally {
         setLoading(false);
       }

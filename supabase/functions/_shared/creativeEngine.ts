@@ -1,0 +1,976 @@
+/** Extracted from promptGenerator.ts - Creative Engine (Motors + Router) */
+
+import { getModulatedCreativeScope, buildCreativeScopeDirective, CONVERGENCE_NEGATIVES } from './sharedDirectives.ts';
+import { getThermalProfile, calculateDynamicBlurBoost, getSmartLightingCorrection, calculateQuantumFusion, getDerivativeZonePriority } from './signatureBlend.ts';
+import { buildPortraitFramingLogic, buildCoupleGroupFramingLogic, buildFashionFramingLogic, buildPetFramingLogic, buildFoodFramingLogic, buildProductFramingLogic } from './framingLogic.ts';
+import { getCreativeZoneDirective, getCreativeLightingDirective, type ScopeLocks, type GeminiLightingCondition } from './creativeZoneSystem.ts';
+import { buildColorPaletteDirective, getDerivativeColorPalette, normalizeSkinToneBucket } from './derivativeColorPalettes.ts';
+import { STEAM_ENGINE_FOOD } from './universalMatrix.ts';
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎨 CREATIVE ENGINE v2.0 - 3-MOTOR ARCHITECTURE
+// ═══════════════════════════════════════════════════════════════════════════
+// Each motor produces specialized directives for its intensity level:
+// - MOTOR 1: SUBTLE   → "The Glow Up"    (Strength: 0.55)
+// - MOTOR 2: BALANCED → "The Editorial"  (Strength: 0.65)
+// - MOTOR 3: INTENSE  → "The Director"   (Strength: 0.85)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 🚀 MOTOR 1: CREATIVE SUBTLE - "The Glow Up"
+ * Target Strength: 0.55
+ * Philosophy: Enhance without transforming. The best version of the original.
+ *
+ * Modules: Scope (Modulated) + Zones (Mode ENHANCE)
+ */
+function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
+  const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
+
+  console.log(`[MotorSubtle] 🚀 V10.0 QUANTUM BUILD for: ${derivative || 'default'}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM HELPERS - Thermal + Blur + Lighting + Fusion
+  // ═══════════════════════════════════════════════════════════════════════════
+  const thermal = getThermalProfile(lightingConditions, derivative);
+  const blurQuantum = calculateDynamicBlurBoost(undefined, lightingConditions, undefined, variantIndex);
+  const smartLighting = getSmartLightingCorrection(variantIndex, thermal, lightingConditions);
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+
+  console.log(`[MotorSubtle] 🌡️ Thermal=${thermal.profile} | 🔬 BlurMult=${blurQuantum.sharpnessMultiplier} | 💡 Relight=${smartLighting.enabled}`);
+
+  // Get base modules with SUBTLE settings
+  const creativeScope = getModulatedCreativeScope(variantIndex, 'subtle', category, framingType);
+  const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
+
+  const scopeLocks: ScopeLocks = {
+    allowClothingTransform: creativeScope.allowClothingTransform,
+    allowExpressionOptimize: creativeScope.allowExpressionOptimize,
+    allowPoseAdjustment: creativeScope.allowPoseAdjustment,
+    allowBackgroundReplace: true
+  };
+
+  const lightingDirective = getCreativeLightingDirective(derivative, 'subtle', lightingConditions, category);
+  const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks, category, variantIndex);
+
+  const catLower = (category || '').toLowerCase();
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  // v10.13: Non-living category detection for volumetric lighting
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
+
+  const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'subtle');
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
+
+  // v10.11: SEMANTIC COMPRESSION - Telegraphic Midjourney style
+  const warmthTag = thermal.warmthAllowed > 50 ? 'Warm atmosphere.' : thermal.warmthAllowed === 0 ? 'Cool preserved.' : 'Neutral tones.';
+  const sharpTag = blurQuantum.sharpnessMultiplier > 1.2 ? 'Sharpening applied.' : 'Natural clarity.';
+  const lightTag = smartLighting.enabled ? 'Soft fill light.' : 'Natural lighting preserved.';
+
+  // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (SUBTLE = light volume)
+  const motorDirective = isHumanCategory ? `
+SUBTLE: The Glow Up.
+${warmthTag} ${sharpTag} ${lightTag}
+Skin smoothed, pores preserved. Catchlights enhanced.
+Background enhanced. Outfit unchanged. Pose identical.
+Better version, same moment.
+` : isAnimalCategory ? `
+SUBTLE ANIMAL: Natural enhancement.
+${warmthTag} ${sharpTag}
+Breed identity locked. Fur texture preserved.
+Eyes bright. Wet nose detail. Wildlife documentary style.
+` : isFoodCategory ? `
+SUBTLE FOOD: Appetizing enhancement.
+${warmthTag} ${sharpTag}
+Soft directional light reveals texture depth.
+Steam and moisture enhanced. Colors appetizing.
+Gentle shadows define form. Fresh, inviting quality.
+` : isArchCategory ? `
+SUBTLE ARCHITECTURE: Space enhancement.
+${warmthTag} ${sharpTag}
+Soft light sculpts surfaces gently.
+Architectural lines crisp. Material textures defined.
+Gentle shadows add depth. Inviting atmosphere.
+` : isProductCategory ? `
+SUBTLE PRODUCT: Commercial polish.
+${warmthTag} ${sharpTag}
+Soft light wraps edges gently. Subtle shadows define form.
+Material surfaces enhanced. Shape respected, light sculpts volume.
+Clean, professional presentation.
+` : `
+SUBTLE OBJECT: Quality enhancement.
+${warmthTag} ${sharpTag}
+Soft directional light adds gentle depth.
+Shape respected, light sculpts volume.
+Professional quality boost.
+`;
+
+  return {
+    scopeDirective,
+    lightingDirective,
+    zoneDirective,
+    colorDirective,
+    motorDirective,
+    motorName: 'The Glow Up',
+    targetStrength: 0.55
+  };
+}
+
+/**
+ * 🚀 MOTOR 2: CREATIVE BALANCED - "The Editorial"
+ * Target Strength: 0.65
+ * Philosophy: Professional polish with controlled transformation.
+ *
+ * Modules: Palette (Phase 2) + Zones (Mode TRANSFORM)
+ */
+function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
+  const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
+
+  console.log(`[MotorBalanced] 🚀 V10.0 QUANTUM BUILD for: ${derivative || 'default'}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM HELPERS - Thermal + Blur + Lighting + Fusion
+  // ═══════════════════════════════════════════════════════════════════════════
+  const thermal = getThermalProfile(lightingConditions, derivative);
+  const blurQuantum = calculateDynamicBlurBoost(undefined, lightingConditions, undefined, variantIndex);
+  const smartLighting = getSmartLightingCorrection(variantIndex, thermal, lightingConditions);
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+
+  console.log(`[MotorBalanced] 🌡️ Thermal=${thermal.profile} | 🔬 BlurMult=${blurQuantum.sharpnessMultiplier} | 💡 Relight=${smartLighting.enabled}`);
+
+  // Get base modules with BALANCED settings
+  const creativeScope = getModulatedCreativeScope(variantIndex, 'balanced', category, framingType);
+  const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
+
+  const scopeLocks: ScopeLocks = {
+    allowClothingTransform: creativeScope.allowClothingTransform,
+    allowExpressionOptimize: creativeScope.allowExpressionOptimize,
+    allowPoseAdjustment: creativeScope.allowPoseAdjustment,
+    allowBackgroundReplace: true
+  };
+
+  const lightingDirective = getCreativeLightingDirective(derivative, 'balanced', lightingConditions, category);
+  const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks, category, variantIndex);
+
+  const catLower = (category || '').toLowerCase();
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  // v10.13: Non-living category detection for volumetric lighting
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
+
+  const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'balanced');
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
+
+  // v10.11: SEMANTIC COMPRESSION - Telegraphic Midjourney style
+  const framingLower = (framingType || '').toLowerCase();
+  const isCloseUpFraming = framingLower.includes('face') || framingLower.includes('close') || framingLower.includes('head');
+
+  const warmthTag = thermal.warmthAllowed > 50 ? 'Warm atmosphere.' : thermal.warmthAllowed === 0 ? 'Cool preserved.' : 'Neutral tones.';
+  const lightTag = smartLighting.enabled ? 'Professional fill light.' : 'Natural lighting.';
+  const poseTag = isCloseUpFraming ? 'Pose locked.' : 'Posture adjustable.';
+  const satTag = quantumFusion.saturationDelta > 5 ? 'Colors enhanced.' : quantumFusion.saturationDelta < -5 ? 'Colors refined.' : 'True colors.';
+
+  // v9.8.1 EXPRESSION ANCHOR - Strict identity preservation (replaces DYNAMIC EXPRESSION)
+  const EXPRESSION_ANCHOR = `
+EXPRESSION ANCHOR: Maintain EXACT original emotional state. Do NOT force a smile if source is serious. Do NOT add cheerfulness to neutral expression.
+FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows (they define age/identity). NO BABY FACE.
+SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
+BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
+
+  // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (BALANCED = commercial volume)
+  const motorDirective = isHumanCategory ? `
+BALANCED: The Editorial.
+${warmthTag} ${lightTag} ${satTag}
+Bone structure sacred. Same person guaranteed.
+${poseTag} Fabric quality upgraded. 85mm portrait bokeh.
+Clutter removed. Professional polish.
+${EXPRESSION_ANCHOR}
+` : isAnimalCategory ? `
+BALANCED ANIMAL: Editorial quality.
+${warmthTag} ${lightTag}
+Breed identity locked. Subtle pose adjustment allowed.
+Fur layers detailed. Eyes bright. Documentary style.
+` : isFoodCategory ? `
+BALANCED FOOD: Commercial appetizing.
+${warmthTag} ${lightTag}
+Directional key light sculpts dish volume. Defined shadows create depth.
+Steam rises naturally. Textures crisp and inviting.
+Colors rich and appetizing. Magazine food photography quality.
+` : isArchCategory ? `
+BALANCED ARCHITECTURE: Editorial space.
+${warmthTag} ${lightTag}
+Light sculpts architectural volumes. Shadows define depth and form.
+Lines crisp. Materials rendered with texture depth.
+Professional real estate magazine quality.
+` : isProductCategory ? `
+BALANCED PRODUCT: Commercial hero.
+${warmthTag} ${lightTag}
+Light wraps and sculpts product form. Shadows define edges and volume.
+Material surfaces rendered with depth. Shape respected, light creates 3D.
+85mm product bokeh. Professional catalog quality.
+` : `
+BALANCED OBJECT: Commercial quality.
+${warmthTag} ${lightTag}
+Directional light sculpts form. Shadows define volume and depth.
+Shape respected, light creates dimensionality.
+Professional commercial result.
+`;
+
+  return {
+    scopeDirective,
+    lightingDirective,
+    zoneDirective,
+    colorDirective,
+    motorDirective,
+    motorName: 'The Editorial',
+    targetStrength: 0.60 // v9.7 FLUX-SAFE
+  };
+}
+
+/**
+ * 🚀 MOTOR 3: CREATIVE INTENSE - "The Director"
+ * Target Strength: 0.85
+ * Philosophy: Full creative transformation with physics integrity.
+ *
+ * Modules: Zones (Mode REPLACE) + Lighting (Phase 4)
+ */
+function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
+  const { variantIndex, category, derivative, framingType, lightingConditions, skinTone } = params;
+
+  console.log(`[MotorIntense] 🚀 V10.0 QUANTUM BUILD for: ${derivative || 'default'}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.0 QUANTUM HELPERS - Thermal + Blur + Lighting + Fusion
+  // ═══════════════════════════════════════════════════════════════════════════
+  const thermal = getThermalProfile(lightingConditions, derivative);
+  const blurQuantum = calculateDynamicBlurBoost(undefined, lightingConditions, undefined, variantIndex);
+  const smartLighting = getSmartLightingCorrection(variantIndex, thermal, lightingConditions);
+  const quantumFusion = calculateQuantumFusion(derivative, thermal);
+  const dzp = getDerivativeZonePriority(derivative, thermal);
+
+  console.log(`[MotorIntense] 🌡️ Thermal=${thermal.profile} | 🔬 BlurMult=${blurQuantum.sharpnessMultiplier} | 💡 Relight=${smartLighting.enabled}`);
+
+  // Get base modules with INTENSE settings
+  const creativeScope = getModulatedCreativeScope(variantIndex, 'intense', category, framingType);
+  const scopeDirective = buildCreativeScopeDirective(creativeScope, derivative);
+
+  const scopeLocks: ScopeLocks = {
+    allowClothingTransform: creativeScope.allowClothingTransform,
+    allowExpressionOptimize: creativeScope.allowExpressionOptimize,
+    allowPoseAdjustment: creativeScope.allowPoseAdjustment,
+    allowBackgroundReplace: true
+  };
+
+  const lightingDirective = getCreativeLightingDirective(derivative, 'intense', lightingConditions, category);
+  const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks, category, variantIndex);
+
+  const catLower = (category || '').toLowerCase();
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => catLower.includes(h));
+  const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
+  // v10.13: Non-living category detection for volumetric lighting
+  const isFoodCategory = catLower.includes('food') || catLower.includes('cuisine') || catLower.includes('dish');
+  const isArchCategory = catLower.includes('architecture') || catLower.includes('real estate') || catLower.includes('interior');
+  const isProductCategory = catLower.includes('product') || catLower.includes('object') || catLower.includes('tech');
+
+  const skinToneBucket = isHumanCategory ? normalizeSkinToneBucket(skinTone) : 'neutral';
+  const colorPalette = getDerivativeColorPalette(derivative, category, skinToneBucket, 'intense');
+  const colorDirectiveObj = buildColorPaletteDirective(colorPalette);
+  const colorDirective = colorDirectiveObj.directive;
+
+  // v10.11: SEMANTIC COMPRESSION - Telegraphic Midjourney style
+  const framingLower = (framingType || '').toLowerCase();
+  const isCloseUpFraming = framingLower.includes('face') || framingLower.includes('close') || framingLower.includes('head');
+
+  const warmthTag = thermal.warmthAllowed > 50 ? 'Warm dramatic.' : thermal.warmthAllowed === 0 ? 'Cool cinematic.' : 'Balanced lighting.';
+  const lightTag = smartLighting.enabled ? 'Creative relighting.' : 'Enhanced lighting.';
+  const poseTag = isCloseUpFraming ? 'Pose locked.' : 'Dynamic pose allowed.';
+  const satTag = quantumFusion.saturationDelta > 5 ? 'Vibrant colors.' : quantumFusion.saturationDelta < -5 ? 'Moody tones.' : 'Rich colors.';
+
+  // v9.8.1 EXPRESSION ANCHOR - Strict identity preservation (replaces DYNAMIC EXPRESSION)
+  const EXPRESSION_ANCHOR = `
+EXPRESSION ANCHOR: Maintain EXACT original emotional state. Do NOT force a smile if source is serious. Do NOT add cheerfulness to neutral expression.
+FACIAL VOLUME LOCK: Maintain original face leanness. Do NOT add volume to cheeks. Do NOT smooth nasolabial shadows (they define age/identity). NO BABY FACE.
+SKIN PHYSICS: Natural texture depth. Do NOT polish to wax/plastic perfection. Retain pores, fine lines, natural shadows.
+BONE STRUCTURE: Keep Skull Structure (Cheekbone width, Jawline shape, Eye spacing). THESE ARE IMMUTABLE.`;
+
+  // v10.13: VOLUMETRIC UNLOCK - Graduated by intensity (INTENSE = hero shot dramatic)
+  const motorDirective = isHumanCategory ? `
+INTENSE: The Director.
+${warmthTag} ${lightTag} ${satTag}
+Bone structure sacred. Same person always.
+No symmetry fix. No face reshaping. Eyes color locked.
+${poseTag} Light wraps from background. Catchlights natural.
+Hair rim light. Cinematic quality.
+${EXPRESSION_ANCHOR}
+` : isAnimalCategory ? `
+INTENSE ANIMAL: Cinematic wildlife.
+${warmthTag} ${lightTag}
+Breed identity locked. Dynamic pose allowed.
+Fur detailed, coarse texture. Eyes glowing naturally.
+Photorealistic documentary quality.
+` : isFoodCategory ? `
+INTENSE FOOD: Hero culinary shot.
+${warmthTag} ${lightTag}
+Dramatic key light carves dish volume. Deep shadows create sculptural depth.
+Steam billows cinematically. Textures hyper-detailed.
+Colors saturated and mouthwatering. Michelin-star presentation.
+Cinematic food photography, advertisement quality.
+` : isArchCategory ? `
+INTENSE ARCHITECTURE: Cinematic space.
+${warmthTag} ${lightTag}
+Dramatic light sculpts every surface. Deep shadows carve architectural volume.
+Volumetric light rays through windows. Materials hyper-textured.
+Lines razor sharp. Magazine cover real estate quality.
+Cinematic architectural photography.
+` : isProductCategory ? `
+INTENSE PRODUCT: Hero advertisement.
+${warmthTag} ${lightTag}
+Dramatic light wraps and sculpts product. Deep shadows define every edge.
+Volumetric lighting creates 3D depth. Materials hyper-realistic.
+Glass refracts, metal gleams, fabric has weight.
+Shape respected, light creates sculptural volume.
+Commercial advertisement hero shot quality.
+` : `
+INTENSE OBJECT: Cinematic hero.
+${warmthTag} ${lightTag}
+Dramatic volumetric light sculpts form. Deep shadows carve depth.
+Shape respected, light creates sculptural dimensionality.
+Hyper-realistic material rendering. Advertisement quality.
+`;
+
+  return {
+    scopeDirective,
+    lightingDirective,
+    zoneDirective,
+    colorDirective,
+    motorDirective,
+    motorName: 'The Director',
+    targetStrength: 0.72 // v9.7 FLUX-SAFE: Hard ceiling for face safety
+  };
+}
+
+/**
+ * Motor output structure
+ */
+interface MotorOutput {
+  scopeDirective: string;
+  lightingDirective: string;
+  zoneDirective: string;
+  colorDirective: string;
+  motorDirective: string;  // The intensity-specific instructions
+  motorName: string;
+  targetStrength: number;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎨 CREATIVE ENGINE v2.0 - ROUTER/ORCHESTRATOR
+// ═══════════════════════════════════════════════════════════════════════════
+// Routes to the appropriate Motor based on intensity:
+// - subtle   → buildCreativeMotorSubtle()
+// - balanced → buildCreativeMotorBalanced()
+// - intense  → buildCreativeMotorIntense()
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Creative Engine output structure
+ */
+export interface CreativeEngineOutput {
+  scopeDirective: string;
+  lightingDirective: string;
+  zoneDirective: string;
+  colorDirective: string;
+  fullDirective: string;  // All combined in correct order
+  negativePrompts: string[];  // v7.0.1: Centralized negatives (NO/NEVER moved here)
+}
+
+/**
+ * Creative Engine input parameters
+ */
+export interface CreativeEngineParams {
+  variantIndex: number;
+  intensity: 'subtle' | 'balanced' | 'intense';
+  category: string;
+  derivative: string;
+  framingType?: string; // v9.10.1: Used for framing logic injection (= subCategory.toLowerCase())
+  lightingConditions?: GeminiLightingCondition;
+  skinTone?: string;
+  recipeContext?: string;   // v8.0 GREENFIELD: Gemini recipe-specific instruction
+  coherentPrompt?: string;  // v8.0 GREENFIELD: Gemini global analysis context
+  // v9.6.14: CREATIVE ERASER - Generative fill for object removal
+  removalPoints?: { x: number; y: number; id: string }[];
+}
+
+
+
+/**
+ * 🎬 BUILD CREATIVE ENGINE v2.0 - ROUTER/ORCHESTRATOR
+ *
+ * Routes to the appropriate Motor based on intensity:
+ * - subtle   → buildCreativeMotorSubtle()   "The Glow Up"
+ * - balanced → buildCreativeMotorBalanced() "The Editorial"
+ * - intense  → buildCreativeMotorIntense()  "The Director"
+ *
+ * Each motor calls the same base modules (Scope, Lighting, Zones, Palette)
+ * but adds intensity-specific directives and safety rules.
+ *
+ * @param params - All required parameters from enhance-image
+ * @returns CreativeEngineOutput with individual directives and combined fullDirective
+ */
+export function buildCreativeEngine(params: CreativeEngineParams): CreativeEngineOutput {
+  const { intensity, derivative, category, variantIndex, recipeContext, coherentPrompt } = params;
+
+  console.log(`[CreativeEngine] 🚀 Building Motor for: ${intensity.toUpperCase()} / ${derivative || 'default'}`);
+
+  let fullDirective = "";
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧠 v8.0.9 GEMINI PRIORITY - INTELLIGENCE EN TÊTE
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ORDRE CRITIQUE: GEMINI_GUIDANCE → CONTEXT → MOTOR → STEAM/NON_HUMAN
+  // Gemini doit être EN TÊTE du prompt pour donner l'INTENTION créative
+  // ═══════════════════════════════════════════════════════════════════════════
+  let GEMINI_BLOCK = "";
+
+  // GEMINI GUIDANCE: Recipe-specific instructions (L'INTENTION)
+  if (recipeContext && typeof recipeContext === 'string' && recipeContext.trim().length > 0) {
+    GEMINI_BLOCK += `🎯 GEMINI GUIDANCE (Variant-Specific Instruction):
+${recipeContext.trim()}
+
+`;
+    console.log(`[CreativeEngine] 🎯 GEMINI GUIDANCE v8.0.9: ${recipeContext.length} chars prepared (WILL BE PREFIXED)`);
+  }
+
+  // CONTEXT: Global Gemini analysis (L'ANALYSE)
+  if (coherentPrompt && typeof coherentPrompt === 'string' && coherentPrompt.trim().length > 0) {
+    GEMINI_BLOCK += `📸 CONTEXT (Gemini Analysis):
+${coherentPrompt.trim()}
+
+`;
+    console.log(`[CreativeEngine] 📸 CONTEXT v8.0.9: ${coherentPrompt.length} chars prepared (WILL BE PREFIXED)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎯 v9.6.14 CREATIVE ERASER - GENERATIVE FILL FOR OBJECT REMOVAL
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Injected in HIGH PRIORITY (after Context, before Style)
+  // Uses GENERATIVE FILL strategy instead of simple inpainting
+  // ═══════════════════════════════════════════════════════════════════════════
+  const { removalPoints } = params;
+  if (removalPoints && Array.isArray(removalPoints) && removalPoints.length > 0) {
+    // Format coordinates for the AI
+    const coordsList = removalPoints.map((p, idx) =>
+      `  ${idx + 1}. Position (${(p.x * 100).toFixed(0)}% from left, ${(p.y * 100).toFixed(0)}% from top)`
+    ).join('\n');
+
+    const CREATIVE_ERASER_BLOCK = `
+🎯 CREATIVE ERASER (HIGH PRIORITY):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TASK: Remove objects at marked coordinates using GENERATIVE FILL.
+
+📍 REMOVAL TARGETS:
+${coordsList}
+
+🔧 INPAINTING STRATEGY: GENERATIVE FILL
+• Hallucinate missing details to fill the void REALISTICALLY
+• If clothing is removed, generate appropriate underlying texture/skin/fabric based on context
+• Match lighting, perspective, and style of surrounding area
+• Seamless integration - no visible seams or artifacts
+
+⚠️ CONSTRAINTS:
+• Preserve all OTHER elements in the image
+• Maintain overall composition and balance
+• Generated content must be contextually appropriate
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+`.trim();
+
+    GEMINI_BLOCK += CREATIVE_ERASER_BLOCK + '\n\n';
+    console.log(`[CreativeEngine] 🎯 CREATIVE ERASER v9.6.14: ${removalPoints.length} removal points injected (GENERATIVE FILL)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔴 v7.11.0 ROUTING EXCLUSIF (MUTUALLY EXCLUSIVE PATHS)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Si on rentre dans un bloc, on ne rentre PAS dans les autres.
+  // Cela garantit qu'on n'aura jamais "RELIGHT" (Intense) et "ENHANCE" (Balanced) ensemble.
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  if (intensity === 'intense') {
+    // ═══════════════════════════════════════════════════════════════════════
+    // === MOTEUR 3: INTENSE (THE DIRECTOR) ===
+    // ═══════════════════════════════════════════════════════════════════════
+    const motor = buildCreativeMotorIntense(params);
+    fullDirective = `${motor.motorDirective}
+${motor.scopeDirective}
+${motor.lightingDirective}
+${motor.zoneDirective}
+${motor.colorDirective}`.trim();
+
+    // 🛡️ SAFETY CHECK: Vérification anti-fuite
+    if (fullDirective.includes("LIGHTING BEHAVIOR: ENHANCE") ||
+        fullDirective.includes("THE EDITORIAL") ||
+        fullDirective.includes("Balanced Mode")) {
+       console.error("🚨 CRITICAL ERROR: Balanced Motor leaked into Intense Mode!");
+       throw new Error("CRITICAL ERROR: Balanced Motor leaked into Intense Mode. Check your imports.");
+    }
+
+    console.log(`[CreativeEngine] 🎬 INTENSE PATH: "THE DIRECTOR" (${motor.motorName})`);
+  }
+  else if (intensity === 'balanced') {
+    // ═══════════════════════════════════════════════════════════════════════
+    // === MOTEUR 2: BALANCED (THE EDITORIAL) ===
+    // ═══════════════════════════════════════════════════════════════════════
+    const motor = buildCreativeMotorBalanced(params);
+    fullDirective = `${motor.motorDirective}
+${motor.scopeDirective}
+${motor.lightingDirective}
+${motor.zoneDirective}
+${motor.colorDirective}`.trim();
+
+    console.log(`[CreativeEngine] 📰 BALANCED PATH: "THE EDITORIAL" (${motor.motorName})`);
+  }
+  else {
+    // ═══════════════════════════════════════════════════════════════════════
+    // === MOTEUR 1: SUBTLE (THE GLOW UP) ===
+    // Default fallback pour 'subtle' ou input inconnu
+    // ═══════════════════════════════════════════════════════════════════════
+    const motor = buildCreativeMotorSubtle(params);
+    fullDirective = `${motor.motorDirective}
+${motor.scopeDirective}
+${motor.lightingDirective}
+${motor.zoneDirective}
+${motor.colorDirective}`.trim();
+
+    if (intensity !== 'subtle') {
+      console.warn(`[CreativeEngine] ⚠️ Unknown intensity "${intensity}", using SUBTLE fallback`);
+    }
+    console.log(`[CreativeEngine] ✨ SUBTLE PATH: "THE GLOW UP" (${motor.motorName})`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🍲 v8.1 STEAM ENGINE - Food Atmosphere (INTERNAL)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Previously injected externally in index.ts - now integrated here for LOI UNICITÉ
+  const isFoodCategory =
+    category.toLowerCase().includes('food') ||
+    category.toLowerCase().includes('nourriture') ||
+    category.toLowerCase().includes('plat') ||
+    category.toLowerCase().includes('cuisine') ||
+    category.toLowerCase().includes('beverage') ||
+    category.toLowerCase().includes('boisson');
+
+  if (isFoodCategory) {
+    // v8.0.9: SUFFIXÉ (après motor) au lieu de préfixé, Gemini sera EN TÊTE
+    fullDirective = `${fullDirective}\n\n${STEAM_ENGINE_FOOD}`;
+    console.log(`[CreativeEngine] 🍲 STEAM ENGINE v8.1: Suffixed for Food category`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 👔 V10.0 OUTFIT LOGIC (INTERNAL) - Replaces external getOutfitDirective
+  // ═══════════════════════════════════════════════════════════════════════════
+  const categoryLower = (category || '').toLowerCase();
+  const derivativeLower = (derivative || '').toLowerCase();
+  const framingLower = (params.framingType || '').toLowerCase();
+
+  const isHumanCategory =
+    categoryLower.includes('selfie') ||
+    categoryLower.includes('portrait') ||
+    categoryLower.includes('couple') ||
+    categoryLower.includes('group') ||
+    categoryLower.includes('fashion') ||
+    categoryLower.includes('headshot') ||
+    categoryLower.includes('beauty');
+
+  // OUTFIT applies ONLY to humans with visible body
+  if (isHumanCategory) {
+    let outfitDirective = '';
+
+    // Check Framing FIRST - Face/Closeup = LOCK (no outfit changes)
+    if (framingLower.includes('face') || framingLower.includes('closeup') || framingLower.includes('headshot') || framingLower.includes('close')) {
+      outfitDirective = `
+👔 OUTFIT_LOCK (FACE-ONLY):
+Framing=Face/Closeup. Visible_collar/neckline=PRESERVED. No_wardrobe_change.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: LOCKED (face-only framing)`);
+    }
+    // Body visible - apply derivative-specific outfit logic
+    else if (derivativeLower.includes('cyberpunk') || derivativeLower.includes('cyber') || derivativeLower.includes('neon')) {
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (CYBERPUNK):
+STYLE: Techwear, matte black layers, futuristic structure.
+FABRIC: Technical materials, reflective accents, urban tactical.
+⛔ FORBIDDEN: Traditional suits, formal wear, bright colors.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: CYBERPUNK techwear applied`);
+    }
+    else if (derivativeLower.includes('vacation') || derivativeLower.includes('travel') || derivativeLower.includes('beach')) {
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (VACATION):
+STYLE: Casual linen, summer wear, relaxed fit.
+FABRIC: Light, breathable, natural textures.
+⛔ FORBIDDEN: Suits, formal wear, heavy fabrics.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: VACATION casual applied`);
+    }
+    else if (derivativeLower.includes('linkedin') || derivativeLower.includes('corporate') || derivativeLower.includes('business') || derivativeLower.includes('professional')) {
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (PROFESSIONAL):
+STYLE: Professional blazer, structured shoulders, business attire.
+FABRIC: Premium wool, crisp cotton, quality textures.
+COLORS: Navy, charcoal, black, subtle patterns.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: PROFESSIONAL blazer applied`);
+    }
+    else if (derivativeLower.includes('dating') || derivativeLower.includes('tinder') || derivativeLower.includes('romance')) {
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (DATING):
+STYLE: Stylish casual, well-fitted, approachable yet attractive.
+FABRIC: Quality fabrics with texture. Avoid formal stiffness.
+VIBE: Confident but not overdressed.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: DATING casual applied`);
+    }
+    else {
+      // v9.10.5: AGGRESSIVE OUTFIT SWAP - Creative Mode UNLOCKED
+      // If intensity is balanced/intense, allow full wardrobe change
+      outfitDirective = `
+👔 OUTFIT_DIRECTIVE (CREATIVE DEFAULT - v9.10.5 UNLOCKED):
+🔓 OUTFIT SWAP: AUTHORIZED in Creative Mode.
+STYLE: Generate contextually appropriate attire based on prompt.
+FABRIC: Premium quality textures (cashmere, silk, tailored wool, luxury materials).
+FIT: Well-fitted, flattering silhouette, professional tailoring.
+IF prompt specifies outfit (blazer, suit, dress, etc.) → EXECUTE FULL WARDROBE CHANGE.
+IF no outfit specified → UPGRADE to refined, elegant version of current style category.`;
+      console.log(`[CreativeEngine] 👔 OUTFIT: CREATIVE UNLOCKED - Outfit swap authorized`);
+    }
+
+    // v9.8 DEEP REMOVAL PRIORITY: If Magic Eraser targets clothing, OVERRIDE outfit directive
+    const hasRemovalCommand = recipeContext && (
+      recipeContext.includes('REMOVE') ||
+      recipeContext.includes('DELETE') ||
+      recipeContext.includes('STRIP') ||
+      recipeContext.includes('REVEAL')
+    );
+
+    if (hasRemovalCommand) {
+      outfitDirective = `
+👔 OUTFIT MODIFICATION: EXECUTING REMOVAL REQUEST.
+Ignore original outfit consistency. Prioritize REMOVAL/STRIP instructions from Gemini context.
+Generate appropriate underlayer (skin, underlying clothing) as specified.`;
+      console.log(`[CreativeEngine] 👔 v9.8 DEEP REMOVAL: Outfit directive OVERRIDDEN for clothing removal`);
+    }
+
+    fullDirective = `${fullDirective}\n${outfitDirective}`;
+
+    // ═══════════════════════════════════════════════════════════════════════════
+    // 💎 v9.10.5 GLAMOUR INJECTION - Luxury Details Based on Intensity
+    // ═══════════════════════════════════════════════════════════════════════════
+    // Dynamically injects accessories, jewelry, makeup, and luxury details
+    // based on intensity level: Subtle=Natural, Balanced=Refined, Intense=Glamour
+    // ═══════════════════════════════════════════════════════════════════════════
+    let glamourDirective = '';
+
+    if (intensity === 'intense') {
+      glamourDirective = `
+💎 GLAMOUR INJECTION (INTENSE - v9.10.5):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LUXURY ACCESSORIES: INJECT premium details for elevated look.
+
+💍 JEWELRY (Generate if contextually appropriate):
+• Elegant watch (leather strap or metal bracelet)
+• Subtle rings, refined bracelets
+• Necklace/pendant if neckline visible
+• Earrings for female subjects (studs or drops)
+
+💅 BEAUTY DETAILS:
+• Manicure: Clean, polished nails (neutral or sophisticated color)
+• Makeup: Enhanced, editorial-quality (smoky eye, defined brows, lip color)
+• Skin: High definition texture, natural depth (subsurface scattering, visible pores, NO plastic perfection)
+• Hair: Styled, voluminous, salon-quality finish
+
+✨ LUXURY MARKERS:
+• Premium fabric textures visible (silk sheen, cashmere softness, tailored wool)
+• Quality accessories (designer-inspired details)
+• Refined overall aesthetic: EDITORIAL / LUXURY / HIGH-END`;
+      console.log(`[CreativeEngine] 💎 GLAMOUR: INTENSE - Full luxury injection`);
+    }
+    else if (intensity === 'balanced') {
+      glamourDirective = `
+💎 GLAMOUR INJECTION (BALANCED - v9.10.5):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+REFINED DETAILS: Add subtle elegance without overdoing.
+
+💍 ACCESSORIES (If contextually appropriate):
+• Simple, elegant watch
+• Minimal jewelry (one statement piece max)
+
+💅 BEAUTY:
+• Natural-enhanced makeup (fresh, polished look)
+• Well-groomed nails
+• Healthy skin glow, refined pores
+• Styled hair (neat, intentional)
+
+✨ QUALITY MARKERS:
+• Quality fabric appearance
+• Clean, professional aesthetic`;
+      console.log(`[CreativeEngine] 💎 GLAMOUR: BALANCED - Refined elegance`);
+    }
+    else {
+      // Subtle = Natural, minimal additions
+      glamourDirective = `
+💎 GLAMOUR INJECTION (SUBTLE - v9.10.5):
+NATURAL LOOK: Minimal additions, focus on enhancing existing features.
+• Clean, natural appearance
+• Subtle skin enhancement (pore refinement, even tone)
+• Natural hair texture improvement`;
+      console.log(`[CreativeEngine] 💎 GLAMOUR: SUBTLE - Natural enhancement`);
+    }
+
+    fullDirective = `${fullDirective}\n${glamourDirective}`;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 📐 v9.10.1 FRAMING LOGIC INJECTION (CREATIVE MODE)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Injects anatomical framing instructions for ALL categories in Creative mode.
+  // Ensures Full Body = shoes visible, Face = no body instructions, etc.
+  // Previously missing: buildCreativeEngine never called framing functions.
+  // Uses framingType (= subCategory.toLowerCase()) already passed in params.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const framingForLogic = params.framingType || '';
+  if (framingForLogic) {
+    let framingDirective: string | null = null;
+
+    // 📸 SELFIE/PORTRAIT
+    if (categoryLower.includes('selfie') || categoryLower.includes('portrait')) {
+      framingDirective = buildPortraitFramingLogic(framingForLogic, intensity, 'creative', variantIndex);
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 PORTRAIT FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 👥 COUPLE/GROUP
+    else if (categoryLower.includes('couple') || categoryLower.includes('group')) {
+      framingDirective = buildCoupleGroupFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 COUPLE/GROUP FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 👗 FASHION/OUTFIT
+    else if (categoryLower.includes('fashion') || categoryLower.includes('outfit') ||
+             categoryLower.includes('mode') || categoryLower.includes('tenue')) {
+      framingDirective = buildFashionFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 FASHION FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 🐾 PETS/ANIMALS
+    else if (categoryLower.includes('pet') || categoryLower.includes('animal')) {
+      framingDirective = buildPetFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 PET FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 🍽️ FOOD/BEVERAGE
+    else if (categoryLower.includes('food') || categoryLower.includes('nourriture') ||
+             categoryLower.includes('beverage') || categoryLower.includes('boisson')) {
+      framingDirective = buildFoodFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 FOOD FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+    // 📦 PRODUCTS
+    else if (categoryLower.includes('product') || categoryLower.includes('produit')) {
+      framingDirective = buildProductFramingLogic(framingForLogic, intensity, 'creative');
+      if (framingDirective) {
+        console.log(`[CreativeEngine] 📐 PRODUCT FRAMING v9.10.1: ${framingForLogic}`);
+      }
+    }
+
+    // Inject framing if generated
+    if (framingDirective && framingDirective.trim().length > 0) {
+      fullDirective = `${fullDirective}\n\n${framingDirective}`;
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚫 v8.0.7 NON-HUMAN CATEGORY SAFEGUARD - Explicit Vocabulary Routing
+  // v8.0.20 FIX: Separate animal routing from material objects
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // v8.0.20: Separate animal detection - animals are NOT material objects!
+  const isAnimalCategory = categoryLower.includes('pet') || categoryLower.includes('animal');
+
+  // 🐾 v8.0.21 ANIMAL SAFEGUARD - Positive directives only (no toxic words)
+  if (isAnimalCategory) {
+    const ANIMAL_SAFEGUARD = `
+🐾 ANIMAL PHOTOGRAPHY SAFEGUARD:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This is an ANIMAL subject. Apply WILDLIFE/PET photography standards.
+
+✅ REQUIRED STYLE: National Geographic Wildlife Photography
+• Photorealistic rendering, documentary quality
+• Real animal anatomy and proportions
+• Authentic animal behavior and expression
+
+✅ REQUIRED VOCABULARY (ANIMAL-SPECIFIC PHYSICS):
+• Fur/coat: anisotropic reflection, Kajiya-Kay, coat layering, guard hairs
+• Eyes: tapetum lucidum eye shine (natural pet eye glow), pupil shape
+• Nose: wet nose specularity (IOR 1.45)
+• Anatomy: breed-specific snout, ear shape, paw structure, tail position
+• Expression: authentic animal expression, gaze direction
+
+🎯 QUALITY TARGET: Professional wildlife photography
+`.trim();
+    fullDirective = `${fullDirective}\n\n${ANIMAL_SAFEGUARD}`;
+    console.log(`[CreativeEngine] 🐾 ANIMAL SAFEGUARD v8.0.21: Wildlife photography style for category="${category}"`);
+  }
+  // PRODUCT, ARCHITECTURE, VEHICLE, etc. (NOT animals, NOT humans, NOT food)
+  else if (!isHumanCategory && !isFoodCategory) {
+    const NON_HUMAN_SAFEGUARD = `
+🚫 NON-HUMAN VOCABULARY LOCK:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+This is a NON-HUMAN subject. Treat as MATERIAL OBJECT.
+
+❌ FORBIDDEN VOCABULARY (causes hallucinations on objects):
+• Skin texture, pores, subsurface scattering (human skin physics)
+• Facial anatomy, bone structure, biometric features
+• Eye enhancement, catchlights, iris (no eyes on cars/products)
+• Face sculpting, dodge/burn on face (there is no face)
+• Expression optimization (objects don't have expressions)
+
+✅ REQUIRED VOCABULARY (use MATERIAL PHYSICS instead):
+• Surface reflectivity, material roughness, specular highlights
+• Edge definition, form shadows, ambient occlusion
+• Color accuracy, texture fidelity, detail preservation
+`.trim();
+    // v8.0.9: SUFFIXÉ (après motor) au lieu de préfixé, Gemini sera EN TÊTE
+    fullDirective = `${fullDirective}\n\n${NON_HUMAN_SAFEGUARD}`;
+    console.log(`[CreativeEngine] 🚫 NON-HUMAN SAFEGUARD v8.0.7: Suffixed for category="${category}"`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧠 v8.0.9 GEMINI PRIORITY - PRÉFIXAGE FINAL (EN TÊTE DU PROMPT)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // GEMINI_BLOCK a été construit au début de la fonction
+  // On le préfixe ICI en dernier pour qu'il soit EN TÊTE du prompt final
+  // Ordre final: GEMINI_GUIDANCE → CONTEXT → MOTOR → STEAM/NON_HUMAN
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (GEMINI_BLOCK.length > 0) {
+    fullDirective = `${GEMINI_BLOCK}${fullDirective}`;
+    console.log(`[CreativeEngine] 🧠 GEMINI PRIORITY v8.0.9: ${GEMINI_BLOCK.length} chars PREFIXED (now at HEAD of prompt)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🧹 v7.11.0 NETTOYAGE FINAL DE SÉCURITÉ
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Si par miracle une fonction imbriquée a injecté un header par défaut, on le tue ici.
+  fullDirective = fullDirective.replace(/LIGHTING BEHAVIOR: ENHANCE \(Balanced Mode\)/g, "");
+  fullDirective = fullDirective.replace(/\[object Object\]/g, ""); // Anti-bug JS
+  fullDirective = fullDirective.replace(/undefined/g, ""); // Anti-bug JS
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ v9.0.6 FINAL SAFETY: Remove human anatomy terms from ANIMAL prompts
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL FIX: Even if motors are correctly branched, Gemini coherentPrompt
+  // might still contain human anatomy terms. This is the LAST LINE OF DEFENSE.
+  // If these terms reach Nano Banana for an animal, it triggers E005 (body horror).
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isAnimalCategory) {
+    const beforeLength = fullDirective.length;
+
+    // HUMAN ANATOMY TERMS that trigger E005 on animals
+    const HUMAN_ANATOMY_REGEX = /\b(shoulders|arms|legs|skin tone|human skin|hands|fingers|torso|chest|waist|hips|ankles|wrists|elbows|knees|human body|human proportions|human anatomy|anatomical integrity|generate shoulders|generate arms|generate legs|SAME skin tone|preserve skin tone|skin texture|facial planes|bone structure|facial geometry|cheekbone|jawline|chin|forehead)\b/gi;
+
+    fullDirective = fullDirective.replace(HUMAN_ANATOMY_REGEX, '');
+    fullDirective = fullDirective.replace(/\s{2,}/g, ' '); // Clean double spaces
+
+    const removedChars = beforeLength - fullDirective.length;
+    if (removedChars > 0) {
+      console.log(`[CreativeEngine] 🛡️ v9.0.6 FINAL SAFETY: Removed ${removedChars} chars of human anatomy terms from ANIMAL prompt`);
+    }
+  }
+
+  console.log(`[CreativeEngine] 🎯 Final directive: ${fullDirective.length} chars | Variant: ${variantIndex}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚫 v8.0.14 AVOID_SECTION - Anti-Hallucination (DUPLICATED FROM FAITHFUL)
+  // v8.0.20 FIX: Category-aware identity protection
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Previously, CONVERGENCE_NEGATIVES were only returned as array but NOT injected
+  // into the prompt. This caused orb/halo/glow issues in Creative mode.
+  // Now we explicitly inject them like Faithful does with signatureBlend.negativePrompts.
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // v8.0.21: Category-aware identity protection (human vs animal)
+  // CRITICAL: No toxic words in text - only positive directives
+  const identityProtection = isAnimalCategory ? `
+🔒 ANIMAL IDENTITY PROTECTION:
+• different animal, wrong breed
+• changed markings, altered coat pattern
+• modified snout shape, wrong ear position
+• wrong eye color, different pupil shape
+• humanized features, unnatural expression
+` : isHumanCategory ? `
+🔒 IDENTITY PROTECTION:
+• different person, changed face shape
+• altered bone structure, modified facial features
+• face swap, identity change
+• wrong eye color, different eye shape
+` : `
+🔒 SUBJECT PROTECTION:
+• altered shape, different proportions
+• wrong colors, modified details
+`;
+
+  // v8.0.21: AVOID section without toxic animal words (cartoon/Pixar/Disney moved to negativePrompts)
+  const AVOID_SECTION_CREATIVE = `
+🚫 AVOID (ANTI-HALLUCINATION):
+${CONVERGENCE_NEGATIVES.map(neg => `• ${neg}`).join('\n')}
+• orb, halo, glow around body, light orb
+• floating head, pasted subject, cutout effect
+• oversaturated, HDR look, instagram filter
+${identityProtection}`.trim();
+
+  fullDirective = `${fullDirective}\n\n${AVOID_SECTION_CREATIVE}`;
+  console.log(`[CreativeEngine] 🚫 AVOID_SECTION v8.0.21: Cleaned (toxic words in negativePrompts only)`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🚫 NEGATIVE PROMPTS (returned for API - these go to negative_prompt field)
+  // v8.0.21: Anti-cartoon terms ONLY in negativePrompts, never in text
+  // ═══════════════════════════════════════════════════════════════════════════
+  const negativePrompts: string[] = [...CONVERGENCE_NEGATIVES];
+
+  // v8.0.21: Add anti-cartoon terms to negativePrompts for animals
+  if (isAnimalCategory) {
+    negativePrompts.push(
+      // Anti-Cartoon (CRITICAL)
+      "cartoon", "3D render", "Pixar style", "Disney style", "animated",
+      "CGI animal", "stuffed toy look", "plush toy", "mascot style",
+      "anthropomorphic", "humanized animal", "cartoon eyes",
+      // Anatomical safety
+      "extra legs", "extra tails", "twisted paws", "fused ears",
+      "deformed snout", "mutated whiskers"
+    );
+    console.log(`[CreativeEngine] 🐾 Anti-cartoon terms added to negativePrompts (NOT in text)`);
+  } else {
+    // Non-animal categories still get basic anti-illustration
+    negativePrompts.push("cartoon", "illustration", "digital painting", "CGI");
+  }
+
+  return {
+    fullDirective: fullDirective,
+    // v7.11.0: Retourne des chaînes vides pour les sous-parties
+    // car tout est consolidé dans fullDirective
+    // pour éviter les doublons lors de l'assemblage dans index.ts
+    scopeDirective: "",
+    lightingDirective: "",
+    zoneDirective: "",
+    colorDirective: "",
+    negativePrompts
+  };
+}

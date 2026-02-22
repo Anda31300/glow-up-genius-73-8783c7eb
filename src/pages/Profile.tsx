@@ -14,7 +14,7 @@ const Profile = () => {
   const navigate = useNavigate();
   const { user, loading, signOut } = useAuth();
   const { t } = useLanguage();
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
 
   useEffect(() => {
     if (user) {

@@ -56,8 +56,8 @@ export const DiagnosticImageAnalyzer: React.FC<DiagnosticImageAnalyzerProps> = (
           advice: iter.advice || undefined
         })));
       }
-    } catch (error: any) {
-      toast.error('Failed to load iterations: ' + error.message);
+    } catch (error: unknown) {
+      toast.error('Failed to load iterations: ' + (error instanceof Error ? error.message : String(error)));
     } finally {
       setIsLoading(false);
     }

@@ -1,0 +1,1423 @@
+/** Extracted from promptGenerator.ts - Faithful Engine */
+
+import type { SignatureBlendResult } from './signatureBlend.ts';
+import { ANTI_MOIRE_GUARD } from './universalMatrix.ts';
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// 🛡️ FAITHFUL ENGINE v8.0 - GREENFIELD ARCHITECTURE
+// ═══════════════════════════════════════════════════════════════════════════════
+// Single Source of Truth for FAITHFUL mode prompt generation.
+// Encapsulates ALL Faithful logic: Locks, Lighting, Zone System, Context.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Faithful Engine input parameters
+ */
+export interface FaithfulEngineParams {
+  variantIndex: number;
+  signatureBlend: SignatureBlendResult;
+  coherentPrompt: string;
+  intensity: 'subtle' | 'balanced' | 'intense';
+  skinTone?: string;
+  category: string;
+  subCategory?: string;     // v8.0.19: For SCENE_LOCK conditional logic (focus area)
+  framingType?: string;     // v8.0.19: For SCENE_LOCK - only applies to Full Image framing
+  recipeContext?: string;   // v8.0 GREENFIELD: Gemini recipe-specific instruction
+  // 🎯 v9.6 PRO TOOLS
+  targetAspectRatio?: 'original' | '1:1' | '4:5' | '9:16' | '16:9';
+  originalAspectRatio?: string;  // Detected from image (e.g., "3:4", "16:9")
+  removalPoints?: Array<{ x: number; y: number; id: string }>;  // Magic Eraser points
+  // 👥 v9.6.8 GROUP DEBLUR
+  personCount?: number;      // Number of people in image (from Gemini)
+  isBlurrySource?: boolean;  // True if image has blur/motion blur/out of focus
+  // 📸 v10.15 FIX: Source image framing for intelligent outpainting scaling
+  detected_framing?: string; // From Gemini: EXTREME_CLOSEUP | CLOSEUP | MEDIUM_SHOT | FULL_BODY | LONG_SHOT
+  // 🔬 QUANTUM SCORING v2.0: Refinement parameters for corrective passes
+  isRefinement?: boolean;
+  refinementGoal?: string;  // 'recover_identity' | 'fix_skin_texture' | 'fix_blur' | 'fix_lighting' | etc.
+  refinementDiagnosis?: string;  // Human-readable diagnosis explaining the issue
+  // 🎨 v12.9.15: Master Canvas flag for anti-frame instructions
+  masterCanvasUsed?: boolean;  // True if image was pre-processed by Master Canvas
+}
+
+/**
+ * 🛡️ BUILD FAITHFUL PROMPT v8.0 - THE GUARDIAN
+ *
+ * Generates a complete, self-contained prompt for FAITHFUL mode.
+ * Encapsulates ALL protective logic that was previously scattered in enhance-image/index.ts.
+ *
+ * Architecture:
+ * 1. BIOMETRIC_LOCK (Osteological + Iris Pigment)
+ * 2. CLOTHING_LOCK (Hue + Luminance preservation)
+ * 3. SKIN_PROTECTION (CIE Lab ethnic preservation)
+ * 4. LIGHTING_LOGIC (V4 Purist vs V1-V3 Studio)
+ * 5. ZONE_SYSTEM (signatureBlend.philosophy + technicalDirectives)
+ * 6. CONTEXT (coherentPrompt from Gemini)
+ *
+ * @param params - All required parameters for Faithful mode
+ * @returns Complete, sanitized prompt string ready for AI generation
+ */
+export function buildFaithfulPrompt(params: FaithfulEngineParams): string {
+  let { variantIndex, signatureBlend, coherentPrompt, intensity, skinTone, category, subCategory, framingType, recipeContext, targetAspectRatio, originalAspectRatio, removalPoints, personCount, isBlurrySource, detected_framing, isRefinement, refinementGoal, refinementDiagnosis, masterCanvasUsed } = params;
+
+  // 📸 v10.15 FIX: Log detected_framing for debugging outpainting scaling
+  if (detected_framing) {
+    console.log(`[FaithfulEngine] 📸 v10.15: Source framing detected: "${detected_framing}" | Target: "${subCategory || framingType}"`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔬 QUANTUM SCORING v2.0: CORRECTIVE PASS PROTOCOLS
+  // ═══════════════════════════════════════════════════════════════════════════
+  // When isRefinement=true, we inject special directives based on the refinementGoal
+  // These override normal behavior to surgically fix the identified issue
+  let correctivePassBlock = '';
+
+  if (isRefinement && refinementGoal) {
+    console.log(`[FaithfulEngine] 🔬 REFINEMENT MODE ACTIVATED: Goal="${refinementGoal}"`);
+    console.log(`[FaithfulEngine] 🔬 Diagnosis: "${refinementDiagnosis || 'No diagnosis provided'}"`);
+
+    switch (refinementGoal) {
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 📊 IDENTITY PROTOCOLS (Priority 1-4) - Biometric Integrity
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'fix_osteological':
+        // 🔒 BONE GEOMETRY RESTORATION - Skull structure recovery
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: OSTEOLOGICAL STRUCTURE]
+CRITICAL DIRECTIVE: Restore facial bone geometry - THIS IS HIGHEST PRIORITY.
+DIAGNOSIS: ${refinementDiagnosis || 'Bone structure distortion detected'}
+
+BIOMETRIC_LOCK = MAXIMUM RIGIDITY
+- RESTORE EXACT skull shape from source image
+- JAW: Match original mandible angle and width precisely
+- CHEEKBONES: Preserve zygomatic arch position exactly
+- FOREHEAD: Maintain frontal bone contour
+- CHIN: Lock mentum shape - no elongation, no rounding
+- Do NOT baby-face. Do NOT round. Do NOT soften bone structure.
+
+PHYSICS: Bone does NOT morph. Bone is RIGID.
+EXECUTION PRIORITY: Osteological accuracy > All other improvements
+`;
+        break;
+
+      case 'fix_feature_fidelity':
+        // 🔒 FACIAL FEATURE RESTORATION - Proportions recovery
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: FEATURE FIDELITY]
+CRITICAL DIRECTIVE: Restore facial feature proportions exactly.
+DIAGNOSIS: ${refinementDiagnosis || 'Facial features morphed/distorted'}
+
+LANDMARK_LOCK = ACTIVE
+- EYES: Restore exact interpupillary distance, eye shape, lid position
+- NOSE: Match original bridge width, nostril shape, tip angle
+- MOUTH: Preserve lip shape, cupid's bow, commissure position
+- EARS: If visible, match ear shape and position exactly
+
+GOLDEN RATIO CHECK:
+- Eye-to-eye : Eye-to-chin ratio must match source
+- Nose-to-mouth : Mouth-to-chin ratio must match source
+- No feature should shift position by more than 1%
+
+EXECUTION PRIORITY: Feature preservation > Enhancement
+`;
+        break;
+
+      case 'fix_skin_texture':
+        // 🔬 TEXTURE RESTORATION - Anti-plasticity protocol
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: SKIN TEXTURE]
+CRITICAL DIRECTIVE: Restore natural skin texture - NO plastic skin allowed.
+DIAGNOSIS: ${refinementDiagnosis || 'Skin over-smoothed/waxy appearance'}
+
+V4_TEXTURE_RESTORER = ACTIVE
+- RESTORE natural pore structure visible at normal viewing distance
+- RE-INJECT micro-texture: fine lines, natural imperfections
+- ANTI-SMOOTHING: Zero blur on skin areas
+- Reference: Real skin has pores, fine hairs, natural sebum
+
+TEXTURE_PROJECTION = HIGH FREQUENCY
+- Add controlled noise to break plasticity
+- Preserve freckles, moles, beauty marks
+- Maintain ethnic skin characteristics
+
+EXECUTION PRIORITY: Texture authenticity > Beauty smoothing
+`;
+        break;
+
+      case 'fix_skin_tone':
+        // 🔬 MELANIN CORRECTION - Color cast removal
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: SKIN TONE]
+CRITICAL DIRECTIVE: Restore accurate skin melanin and remove color cast.
+DIAGNOSIS: ${refinementDiagnosis || 'Skin tone inaccurate/color cast detected'}
+
+MELANIN_CALIBRATION = ACTIVE
+- MATCH original skin undertone precisely (warm/cool/neutral)
+- REMOVE any unnatural color cast (green, magenta, orange)
+- PRESERVE ethnic skin characteristics exactly
+- WHITE BALANCE: Ensure neutral reference points are neutral
+
+COLOR_SCIENCE:
+- Lab color space correction for accurate flesh tones
+- Preserve natural skin color variation (cheeks, nose, forehead differ)
+- No artificial uniformity - skin has natural color zones
+
+EXECUTION PRIORITY: Skin authenticity > Color stylization
+`;
+        break;
+
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 🎭 THEME PROTOCOLS (Priority 5-8) - Contextual Logic
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'fix_lighting_match':
+        // 🔬 SMART RELIGHTING - Subject/Background harmony
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: LIGHTING MATCH]
+CRITICAL DIRECTIVE: Harmonize lighting between subject and background.
+DIAGNOSIS: ${refinementDiagnosis || 'Subject/background lighting mismatch'}
+
+SMART_RELIGHTING = ACTIVE
+- ALIGN primary light direction across entire frame
+- MATCH color temperature: subject and background same Kelvin
+- HARMONIZE shadow direction and density
+- SOFT FILL: Reduce harsh contrast where inappropriate
+
+PHYSICS-BASED:
+- Light source direction must be consistent
+- Shadow angles must agree across all elements
+- Specular highlights must follow same light logic
+
+EXECUTION PRIORITY: Lighting coherence > Dramatic stylization
+`;
+        break;
+
+      case 'fix_background_logic':
+        // 🔬 CONTEXT COHERENCE - Background relevance
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: BACKGROUND LOGIC]
+CRITICAL DIRECTIVE: Make background logically coherent with context.
+DIAGNOSIS: ${refinementDiagnosis || 'Background incoherent with setting'}
+
+CONTEXT_LOGIC = ACTIVE
+- ENSURE background matches intended use case/derivative
+- REMOVE anachronistic or incongruent elements
+- MAINTAIN spatial logic (indoor/outdoor consistency)
+- PERSPECTIVE: Background depth must match subject depth
+
+SEMANTIC_CHECK:
+- Professional context → Clean, uncluttered background
+- Outdoor context → Natural environment cues
+- Indoor context → Appropriate interior elements
+
+EXECUTION PRIORITY: Logical coherence > Visual drama
+`;
+        break;
+
+      case 'fix_outfit_coherence':
+        // 🔬 WARDROBE LOGIC - Clothing context match
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: OUTFIT COHERENCE]
+CRITICAL DIRECTIVE: Ensure clothing matches context/setting logically.
+DIAGNOSIS: ${refinementDiagnosis || 'Clothing mismatched with context'}
+
+WARDROBE_LOGIC = ACTIVE
+- MATCH clothing formality to context (business/casual/formal)
+- ENSURE seasonal appropriateness visible
+- HARMONIZE clothing colors with background
+- MAINTAIN fabric authenticity (no plastic sheen)
+
+CONTEXT_RULES:
+- Professional → Crisp, well-fitted attire
+- Casual → Relaxed but intentional styling
+- Formal → Event-appropriate dress code
+
+EXECUTION PRIORITY: Contextual logic > Fashion enhancement
+`;
+        break;
+
+      case 'fix_mood_alignment':
+        // 🔬 ATMOSPHERE CORRECTION - Emotional coherence
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: MOOD ALIGNMENT]
+CRITICAL DIRECTIVE: Align emotional atmosphere with intended context.
+DIAGNOSIS: ${refinementDiagnosis || 'Mood/expression misaligned with context'}
+
+MOOD_CALIBRATION = ACTIVE
+- MATCH expression to intended use case
+- HARMONIZE color grading with desired emotion
+- ADJUST atmosphere cues (warmth, energy, calm)
+- PRESERVE subject authenticity while aligning mood
+
+EMOTIONAL_TARGETS:
+- Professional → Confident, approachable
+- Dating → Warm, inviting
+- Creative → Expressive, dynamic
+
+EXECUTION PRIORITY: Emotional coherence > Generic improvement
+`;
+        break;
+
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 🎨 AESTHETICS PROTOCOLS (Priority 9-12) - Visual Appeal
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'fix_color_harmony':
+        // 🔬 COLOR REGRADING - Palette harmony
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: COLOR HARMONY]
+CRITICAL DIRECTIVE: Restore balanced and harmonious color palette.
+DIAGNOSIS: ${refinementDiagnosis || 'Colors unbalanced/clashing'}
+
+COLOR_REGRADE = ACTIVE
+- RESTORE complementary/analogous color relationships
+- FIX clashing hues that distract from subject
+- BALANCE saturation across frame (no hot spots)
+- NATURAL skin tones maintained as reference anchor
+
+COLOR_THEORY:
+- Apply 60-30-10 rule for color distribution
+- Ensure color temperature consistency
+- Harmonize clothing colors with environment
+
+EXECUTION PRIORITY: Color harmony > Vibrance boost
+`;
+        break;
+
+      case 'fix_depth_bokeh':
+        // 🔬 DEPTH OF FIELD - Bokeh correction
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: DEPTH/BOKEH]
+CRITICAL DIRECTIVE: Create realistic depth of field simulation.
+DIAGNOSIS: ${refinementDiagnosis || 'Depth/bokeh unrealistic'}
+
+DOF_SIMULATION = ACTIVE
+- REALISTIC blur falloff from focal plane
+- NATURAL bokeh shape (circular, not harsh edges)
+- SUBJECT ISOLATION: Sharp subject, smooth background transition
+- NO cardboard cutout effect - gradual depth transition
+
+OPTICAL_PHYSICS:
+- Simulate f/2.8 to f/4 portrait lens behavior
+- Blur increases with distance from focus plane
+- Edge transition should be smooth, not abrupt
+
+EXECUTION PRIORITY: Realistic depth > Aggressive blur
+`;
+        break;
+
+      case 'fix_composition':
+        // 🔬 FRAMING CORRECTION - Professional composition
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: COMPOSITION]
+CRITICAL DIRECTIVE: Improve framing and compositional balance.
+DIAGNOSIS: ${refinementDiagnosis || 'Composition/framing weak'}
+
+COMPOSITION_RULES = ACTIVE
+- Apply rule of thirds for subject placement
+- Ensure appropriate headroom (not cut off, not excessive)
+- LEAD ROOM: Space in direction subject faces
+- BALANCE: Visual weight distributed appropriately
+
+FRAMING_TARGETS:
+- Portrait: Eyes on upper third line
+- Full body: Proper negative space
+- Group: All faces visible and balanced
+
+EXECUTION PRIORITY: Professional framing > Artistic asymmetry
+`;
+        break;
+
+      case 'fix_visual_pop':
+        // 🔬 MICRO-CONTRAST - Visual impact boost
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: VISUAL POP]
+CRITICAL DIRECTIVE: Enhance micro-contrast and visual impact.
+DIAGNOSIS: ${refinementDiagnosis || 'Image lacks punch/impact'}
+
+PUNCH_ENHANCEMENT = ACTIVE
+- MICRO-CONTRAST: Enhance local contrast for definition
+- CLARITY: Increase midtone contrast subtly
+- VIBRANCE: Boost muted colors without oversaturation
+- LUMINOSITY: Optimize tonal range for impact
+
+VISUAL_TARGETS:
+- Eyes should sparkle with catchlight
+- Skin should have natural luminosity
+- Colors should feel alive, not flat
+
+EXECUTION PRIORITY: Impact enhancement > Preservation
+`;
+        break;
+
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 🔧 TECHNICAL PROTOCOLS (Priority 13-16) - Signal Quality
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'fix_sharpness':
+        // 🔬 DECONVOLUTION - Sharpness recovery
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: SHARPNESS]
+CRITICAL DIRECTIVE: Restore image sharpness and detail clarity.
+DIAGNOSIS: ${refinementDiagnosis || 'Motion blur/soft focus detected'}
+
+DECONVOLUTION = ACTIVE (+0.20)
+- REVERSE blur introduced by camera shake or previous processing
+- RESTORE edge definition especially on facial features
+- SMART SHARPEN: Target edges, not noise
+- HIGH-PASS injection for fine detail recovery
+
+SHARPNESS_TARGETS:
+- Eyes: Iris texture crisp and defined
+- Hair: Individual strands visible
+- Fabric: Weave pattern distinguishable
+- Skin: Natural texture without noise amplification
+
+EXECUTION PRIORITY: Sharpness > Smoothness
+`;
+        break;
+
+      case 'fix_denoise':
+        // 🔬 ARTIFACT REMOVAL - Noise and banding fix
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: DENOISE]
+CRITICAL DIRECTIVE: Remove noise, banding, and compression artifacts.
+DIAGNOSIS: ${refinementDiagnosis || 'Noise/artifacts detected'}
+
+DENOISE_PROTOCOL = ACTIVE
+- REMOVE luminance and chroma noise
+- FIX banding in gradients (sky, skin tones)
+- ELIMINATE JPEG blocking artifacts
+- PRESERVE edge detail while removing noise
+
+ARTIFACT_TARGETS:
+- Smooth gradients (no posterization)
+- Clean shadow areas (no color noise)
+- Preserved detail in textured areas
+
+EXECUTION PRIORITY: Clean signal > Maximum detail
+`;
+        break;
+
+      case 'fix_exposure':
+        // 🔬 DYNAMIC RANGE - Exposure correction
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: EXPOSURE]
+CRITICAL DIRECTIVE: Optimize dynamic range and exposure balance.
+DIAGNOSIS: ${refinementDiagnosis || 'Exposure issues (clipped highlights/crushed shadows)'}
+
+EXPOSURE_CORRECTION = ACTIVE
+- RECOVER clipped highlights (blown whites)
+- LIFT crushed shadows (blocked blacks)
+- OPTIMIZE midtone contrast
+- MAINTAIN natural luminosity range
+
+HDR_TARGETS:
+- Highlights: Detail visible in bright areas
+- Shadows: Information preserved in dark areas
+- Midtones: Proper contrast without flatness
+
+EXECUTION PRIORITY: Balanced exposure > Dramatic contrast
+`;
+        break;
+
+      case 'fix_resolution':
+        // 🔬 DETAIL RESTORATION - Resolution enhancement
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: RESOLUTION]
+CRITICAL DIRECTIVE: Restore fine detail and combat upscale artifacts.
+DIAGNOSIS: ${refinementDiagnosis || 'Resolution degraded/upscale artifacts'}
+
+DETAIL_RESTORATION = ACTIVE
+- REDUCE upscaling artifacts (smoothed details)
+- RESTORE high-frequency information
+- FIX JPEG/compression detail loss
+- ENHANCE fine textures naturally
+
+RESOLUTION_TARGETS:
+- Hair: Fine strands visible
+- Fabric: Texture pattern clear
+- Skin: Pore detail at natural level
+- Eyes: Iris structure detailed
+
+EXECUTION PRIORITY: Detail restoration > Artificial sharpening
+`;
+        break;
+
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 🔄 META PROTOCOLS
+      // ═══════════════════════════════════════════════════════════════════════════
+
+      case 'general_polish':
+      default:
+        // 🔬 GENERAL POLISH - Multi-axis minor refinements
+        correctivePassBlock = `
+[🔬 CORRECTIVE PASS: GENERAL POLISH]
+DIRECTIVE: Minor multi-axis refinement for overall quality improvement.
+DIAGNOSIS: ${refinementDiagnosis || 'Minor polish requested - score acceptable'}
+
+APPROACH = SUBTLE
+- Light color correction if needed
+- Minor sharpness touch-up
+- Gentle noise reduction
+- Micro-contrast for definition
+- NO major changes to identity or composition
+
+CONSTRAINTS:
+- Identity LOCKED - no facial changes
+- Composition LOCKED - no reframing
+- Only enhance existing qualities
+
+EXECUTION PRIORITY: Preservation > Enhancement
+`;
+        break;
+    }
+
+    console.log(`[FaithfulEngine] 🔬 Corrective block injected (${correctivePassBlock.length} chars)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔥 v9.6.10 FORCE BRUTE: HYBRID GROUP DETECTION (INFAILLIBLE)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const catLowerEarly = (category || '').toLowerCase();
+  const subCatLowerEarly = (subCategory || '').toLowerCase();
+
+  // FORCE BRUTE: Multiple detection paths to ensure group logic activates
+  const isGroupLogicActive =
+    catLowerEarly.includes('group') ||
+    catLowerEarly.includes('couple') ||
+    catLowerEarly.includes('famille') ||
+    catLowerEarly.includes('family') ||
+    subCatLowerEarly.includes('group') ||
+    subCatLowerEarly.includes('composition') ||
+    (personCount && personCount > 1);
+
+  // 👥 v9.6.8: Detect if this is a multi-person image
+  const isMultiPerson = (personCount || 1) > 1;
+  const effectivePersonCount = personCount || (isGroupLogicActive ? 2 : 1);
+
+  // 🔥 v9.6.10: Clean coherentPrompt for groups - Replace "Preserve" with action verbs
+  if (isGroupLogicActive && coherentPrompt) {
+    coherentPrompt = coherentPrompt
+      .replace(/\bPreserve\b/gi, 'RECONSTRUCT')
+      .replace(/\bMaintain\b/gi, 'REPAIR')
+      .replace(/\bedge details\b/gi, 'facial features')
+      .replace(/\bkeep original\b/gi, 'restore original')
+      .replace(/\bas-is\b/gi, 'with enhanced clarity');
+    console.log(`[FaithfulEngine] 🔥 v9.6.10: Cleaned "Preserve" vocabulary for GROUP mode`);
+  }
+
+  console.log(`[FaithfulEngine] 🛡️ Building FAITHFUL v9.6.12 for Variant ${variantIndex} (${intensity}) | 🔥 GROUP_LOGIC: ${isGroupLogicActive} | 👥 ${effectivePersonCount} person(s) | Blurry: ${isBlurrySource}`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 0a. PRO TOOLS DETECTION - v10.6 FIX SHRINKING BUG
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL: Compute PRO TOOLS status EARLY because it affects SCENE_GEOMETRY_LOCK
+  // v10.6 FIX: Use numerical comparison with 0.01 tolerance to prevent false positives
+  // Problem: String comparison "4:5" !== "4:5" could fail due to edge cases
+  // Solution: Convert to numerical ratio and compare with tolerance
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Helper: Convert ratio string (e.g., "4:5") to numerical value (e.g., 0.8)
+  const parseRatioToNumber = (ratioStr: string | undefined): number | null => {
+    if (!ratioStr || ratioStr === 'original') return null;
+    const parts = ratioStr.split(':');
+    if (parts.length !== 2) return null;
+    const [w, h] = parts.map(Number);
+    if (isNaN(w) || isNaN(h) || h === 0) return null;
+    return w / h;
+  };
+
+  // Helper: Compare two ratios with tolerance
+  const ratiosAreEqual = (ratio1: string | undefined, ratio2: string | undefined, tolerance: number = 0.01): boolean => {
+    // If either is undefined or 'original', they can't be compared numerically
+    if (!ratio1 || !ratio2 || ratio1 === 'original' || ratio2 === 'original') return false;
+
+    // First try exact string match (fastest)
+    if (ratio1 === ratio2) return true;
+
+    // Then try numerical comparison with tolerance
+    const num1 = parseRatioToNumber(ratio1);
+    const num2 = parseRatioToNumber(ratio2);
+    if (num1 === null || num2 === null) return false;
+
+    return Math.abs(num1 - num2) < tolerance;
+  };
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.7 SYNCHRONISATION: Comparaison de ratios NORMALISÉS uniquement
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.7 FIX: Le mot "original" a été converti en valeur réelle dans index.ts
+  // Donc ici on compare TOUJOURS deux ratios numériques (ex: '9:16' vs '1:1')
+  // Si les deux sont identiques → needsAspectRatioChange = FALSE → Pas d'outpainting
+  // ═══════════════════════════════════════════════════════════════════════════
+  const needsAspectRatioChange = Boolean(
+    targetAspectRatio &&
+    targetAspectRatio !== 'original' &&  // Fallback safety (devrait jamais arriver après v13.7)
+    originalAspectRatio &&
+    !ratiosAreEqual(targetAspectRatio, originalAspectRatio, 0.01)
+  );
+
+  console.log(`[FaithfulEngine] 📐 v13.7 RATIO CHECK: target=${targetAspectRatio}, original=${originalAspectRatio}, needsChange=${needsAspectRatioChange}`);
+  const hasRemovalPoints = removalPoints && removalPoints.length > 0;
+  const isProToolsActive = needsAspectRatioChange || hasRemovalPoints;
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 0b. OUTPAINTING_SURGICAL_BLOCK - v10.12 MONOLITHIC (Plan A)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.12 EVOLUTION: Single Source of Truth for Outpainting
+  // This block OVERRIDES all other scene/background locks when active
+  //
+  // CAS 1: OUTPAINTING → Full surgical block with anatomical extension
+  // CAS 2: Magic Eraser only → Surgical removal with subject protection
+  // CAS 3: Standard mode → Full scene preservation (default)
+  //
+  // CRITICAL: When outpainting, this block REPLACES SCENE_LOCK entirely
+  // ═══════════════════════════════════════════════════════════════════════════
+  let SCENE_GEOMETRY_LOCK = '';
+
+  if (needsAspectRatioChange) {
+    // ═══════════════════════════════════════════════════════════════════════
+    // 🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.5 (FALLBACK MODE)
+    // ═══════════════════════════════════════════════════════════════════════
+    // v12.5 ARCHITECTURE: This block is a FALLBACK for when Master Canvas fails.
+    //
+    // NORMAL FLOW (Master Canvas Success):
+    // - Master Canvas pre-processes the image with Blurred Fill + Smart Contain
+    // - effectiveOriginalRatio is set to targetAspectRatio
+    // - needsAspectRatioChange becomes FALSE → This block is SKIPPED
+    // - Variants receive a pre-extended image → SCENE_LOCK standard is used
+    //
+    // FALLBACK FLOW (Master Canvas Failure):
+    // - effectiveOriginalRatio remains unchanged
+    // - needsAspectRatioChange remains TRUE → This block is ACTIVATED
+    // - Flux handles the extension with these detailed instructions
+    // ═══════════════════════════════════════════════════════════════════════
+    SCENE_GEOMETRY_LOCK = `
+═══════════════════════════════════════════════════════════════════════════
+🎥 NATURAL CANVAS INTEGRATION PROTOCOL v12.0 (FIDELITY + SEAMLESS BLENDING)
+═══════════════════════════════════════════════════════════════════════════
+MISSION: Expand the canvas from ${originalAspectRatio || 'original'} to ${targetAspectRatio} by creating
+a seamless, natural photograph that integrates the original subject perfectly.
+THIS INSTRUCTION OVERRIDES ALL OTHER BACKGROUND/SCENE PRESERVATION RULES.
+
+═══════════════════════════════════════════════════════════════════════════
+🔓 CRITICAL GLOBAL BLENDING DIRECTIVE (ZERO TOLERANCE FOR VISIBLE SEAMS)
+═══════════════════════════════════════════════════════════════════════════
+RULE: The rectangular boundaries of the original source photograph MUST BE
+COMPLETELY DISSOLVED.
+• There shall be NO visible hard edge, frame, box, or seam where the
+  original image pixels end.
+• All new generated content (anatomy, environment, background) must blend
+  SEAMLESSLY and INVISIBLY with the original content.
+• The transition must be photorealistic and undetectable.
+• If the original frame is visible, the generation is a FAILURE.
+
+═══════════════════════════════════════════════════════════════════════════
+🔒 ABSOLUTE IDENTITY LOCK (PIXEL PERFECT - IMMUTABLE)
+═══════════════════════════════════════════════════════════════════════════
+The FACE and IDENTITY are IMMUTABLE and UNTOUCHABLE:
+• Facial structure, features, skin texture, and expression MUST match
+  the original exactly.
+• The person must be INSTANTLY RECOGNIZABLE.
+• If recognition fails, the entire image FAILS.
+
+═══════════════════════════════════════════════════════════════════════════
+📐 NATURAL PROPORTIONAL INTEGRATION (THE NEW SCALE RULE)
+═══════════════════════════════════════════════════════════════════════════
+RULE: To create a realistic composition in the wider frame, the subject
+must be integrated NATURALLY.
+• DO NOT force the subject to stay the "SAME SIZE" as in the cropped original.
+• The subject should be scaled proportionally to sit naturally in the new
+  environment, creating a balanced photograph.
+• They should retain a STRONG visual presence, NOT appear tiny, distant,
+  or like a miniature.
+• The result should look like a professional photograph taken with
+  appropriate framing for the new aspect ratio.
+
+═══════════════════════════════════════════════════════════════════════════
+🦴 ABSOLUTE ANATOMICAL RULE (ZERO TOLERANCE FOR DISTORTION)
+═══════════════════════════════════════════════════════════════════════════
+• HEAD-TO-BODY RATIO: Must remain EXACTLY as in the original photograph.
+• NO BOBBLEHEAD, NO PINHEAD, NO STRETCHING, NO COMPRESSION.
+• The subject must look physically correct and undistorted.
+• Limb proportions must be anatomically accurate.
+
+═══════════════════════════════════════════════════════════════════════════
+🧬 CRITICAL BIOMETRIC EXTENSION (ANATOMICAL COMPLETION)
+═══════════════════════════════════════════════════════════════════════════
+RULE: If the body was cropped, complete it naturally so the subject is
+whole in the new frame.
+• BIOMETRIC SYNTHESIS: Use visible skin tone, muscle structure, and body
+  type to generate missing limbs (arms, legs, feet) that perfectly match
+  the subject's physique.
+• CLOTHING CONTINUATION: Extend existing garments seamlessly, matching
+  fabric texture, drape, folds, and light interaction.
+• GROUNDING: Generated feet must plant realistically on the floor with
+  correct contact shadows. No floating figures.
+
+═══════════════════════════════════════════════════════════════════════════
+🌍 ENVIRONMENT GENERATION (COHERENT & SEAMLESS)
+═══════════════════════════════════════════════════════════════════════════
+• Generate new background that extends logically from the original scene's
+  cues (architecture, surfaces, lighting).
+• Match perspective, lighting direction, and color temperature perfectly.
+• The entire scene, old and new, must feel like ONE SINGLE, NATIVE photograph.
+
+═══════════════════════════════════════════════════════════════════════════
+🎯 SUCCESS CRITERIA (THE PERFECT EXTENSION)
+═══════════════════════════════════════════════════════════════════════════
+✅ 1. Subject Identity is PERFECT (instantly recognizable).
+✅ 2. Subject Proportions are NATURAL (no distortion).
+✅ 3. Original frame borders are INVISIBLE (perfect blending).
+✅ 4. Subject is naturally integrated (not tiny, not huge).
+✅ 5. Image looks like a professional photograph taken with a wider lens.
+═══════════════════════════════════════════════════════════════════════════`.trim();
+
+    console.log(`[FaithfulEngine] 🎥 NATURAL_CANVAS_INTEGRATION v12.0: ACTIVATED | ${originalAspectRatio || 'original'} → ${targetAspectRatio}`);
+
+  } else if (hasRemovalPoints) {
+    // CAS 2: MAGIC ERASER ONLY - Surgical removal with protection
+    SCENE_GEOMETRY_LOCK = `
+OBJECT REMOVAL MODE:
+Remove only the marked unwanted elements. Fill with matching background.
+The main subject (person, animal, or focal object) stays exactly as photographed.
+Everything else in the scene remains identical to the original.`.trim();
+    console.log(`[FaithfulEngine] MAGIC_ERASER mode - Surgical removal only`);
+
+  } else {
+    // CAS 3: STANDARD MODE - Full scene lock (no Pro Tools)
+    // v12.9.15: Add anti-frame instruction if image came from Master Canvas
+    const antiFrameClause = masterCanvasUsed
+      ? `\nEDGE CONTINUITY: The image edges are seamlessly blended - preserve this continuity. Do NOT create visible borders, frames, or edge artifacts.`
+      : '';
+
+    SCENE_GEOMETRY_LOCK = `
+SCENE PRESERVATION:
+Same background location. Same environment. Same composition.
+Do not add or remove any objects from the scene.
+Only improve quality: better colors, sharper details, enhanced lighting.${antiFrameClause}`.trim();
+    console.log(`[FaithfulEngine] STANDARD mode - Full scene preservation active${masterCanvasUsed ? ' (with anti-frame clause)' : ''}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 1. BIOMETRIC_LOCK - v9.0.13 SPECIES-AWARE (Human vs Animal)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL FIX: Animals were losing identity because human-specific locks
+  // (osteological anchors) don't apply to animal morphology
+  // ═══════════════════════════════════════════════════════════════════════════
+  const catLowerBio = (category || '').toLowerCase();
+  const isAnimalCategoryBio = catLowerBio.includes('pet') || catLowerBio.includes('animal');
+
+  // v10.10: Natural language biometric locks
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.3 ÉTAGE -1: IRIS PROTECTION (HIGHEST PRIORITY - Before all other locks)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const IRIS_PROTECTION = `
+STRICT IRIS PROTECTION (ÉTAGE -1 - HIGHEST PRIORITY):
+Use ORIGINAL PIXEL COLORS for the eyes. The iris melanin level is IMMUTABLE.
+Any eye color change (e.g., Brown to Blue, Green to Brown) is a CRITICAL FAILURE.
+Preserve iris pigmentation, pupil shape, and reflection style EXACTLY as in source.
+This is NON-NEGOTIABLE - eyes are biometric identifiers.`.trim();
+
+  console.log(`[FaithfulEngine] 👁️ v13.3 IRIS_PROTECTION: INJECTED (ÉTAGE -1)`);
+
+  const ANIMAL_BIOMETRIC_LOCK = `
+ANIMAL IDENTITY PROTECTION:
+Same animal, same breed, same unique markings and fur pattern.
+Eyes, ears, snout shape must remain exactly as in the original photo.
+Do not change the animal's appearance or mix with other breeds.
+IRIS LOCK: Eye color and pupil shape are IMMUTABLE.`.trim();
+
+  // v10.10: Natural language biometric lock (single subject)
+  const HUMAN_BIOMETRIC_LOCK = `
+FACE IDENTITY PROTECTION:
+Same face structure. Same bone structure. Facial features unchanged.
+The person must be clearly recognizable as the same individual.
+Do not reshape nose, jaw, cheekbones, or eye spacing. Improve skin quality only.
+IRIS LOCK: Eye color is IMMUTABLE - preserve original iris melanin.`.trim();
+
+  // v9.6.12 FLUX UPGRADE: Multi-subject biometric lock for groups/couples
+  const MULTI_SUBJECT_BIOMETRIC_LOCK = `
+MULTI-SUBJECT IDENTITY PROTECTION (${effectivePersonCount} people):
+For EACH person in the photo: lock face structure, bone structure, and facial features.
+Every individual must remain clearly recognizable as themselves.
+Do not reshape any nose, jaw, cheekbones, or eye spacing on any subject.
+Do not blend features between subjects. Each identity is distinct and protected.
+Improve skin quality only. All ${effectivePersonCount} faces get equal identity protection.`.trim();
+
+  // Select appropriate biometric lock based on category AND group status
+  const BIOMETRIC_LOCK = isAnimalCategoryBio
+    ? ANIMAL_BIOMETRIC_LOCK
+    : isGroupLogicActive
+      ? MULTI_SUBJECT_BIOMETRIC_LOCK
+      : HUMAN_BIOMETRIC_LOCK;
+
+  if (isAnimalCategoryBio) {
+    console.log(`[FaithfulEngine] 🐾 ANIMAL_BIOMETRIC_LOCK v9.0.13: ACTIVATED for ${category}`);
+  } else if (isGroupLogicActive) {
+    console.log(`[FaithfulEngine] 👥 MULTI_SUBJECT_BIOMETRIC_LOCK v9.6.12: ACTIVATED for ${effectivePersonCount} people`);
+  } else {
+    console.log(`[FaithfulEngine] 🦴 HUMAN_BIOMETRIC_LOCK: ACTIVATED for ${category}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2. CLOTHING_LOCK - Hue + Luminance Preservation
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.10: Natural language clothing lock
+  const CLOTHING_LOCK = `
+OUTFIT PRESERVATION:
+Exact original outfit preserved. Same clothing colors and style.
+Black stays black, white stays white, colors remain true to original.
+Do not change, add, or remove any clothing items. Improve fabric texture only.`.trim();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2a. SMART_RESTORATION_LOCK - v10.6 DEBLUR_MODE FIX
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.6 CRITICAL FIX: If image is BLURRY, we must NOT "preserve texture" (= preserve blur)
+  // Instead: REGENERATE texture while LOCKING structure (bone, shape, position)
+  //
+  // TWO MODES:
+  // - SHARP IMAGE: Preserve existing texture, enhance quality
+  // - BLURRY IMAGE: IGNORE source texture, REGENERATE details, KEEP structure
+  // ═══════════════════════════════════════════════════════════════════════════
+  const technicalDiagnosisSharpness = signatureBlend?.technicalDirectives?.includes('blur') ||
+    (typeof params === 'object' && 'analysisData' in params && ((params as unknown as Record<string, unknown>).analysisData as Record<string, Record<string, string>> | undefined)?.technical_diagnosis?.sharpness);
+
+  // Detect if source image is blurry from various signals
+  const sharpnessSignal = (coherentPrompt || '').toLowerCase();
+  const isBlurryFromPrompt = sharpnessSignal.includes('blur') ||
+    sharpnessSignal.includes('soft focus') ||
+    sharpnessSignal.includes('out of focus') ||
+    sharpnessSignal.includes('flou') ||
+    sharpnessSignal.includes('unfocused') ||
+    sharpnessSignal.includes('motion blur');
+
+  // v9.6.8: Combine BOTH blur detection methods (param from Gemini + prompt analysis)
+  const isBlurrySourceFinal = isBlurrySource || isBlurryFromPrompt;
+
+  // v10.11: SEMANTIC COMPRESSION - Telegraphic style
+  // v10.12: GROUP-AWARE DEBLUR - Multi-face deep focus for group photos
+  // v9.6.10: Use isGroupLogicActive (FORCE BRUTE detection from top of function)
+  const catLowerForGroup = (category || '').toLowerCase();
+  const isGroupCategory = isGroupLogicActive; // Use the FORCE BRUTE detection
+
+  // 🛡️ v10.2: POLYMORPHIC DEBLUR - Category-aware restoration terminology
+  const isAnimalCategoryDeblur = catLowerForGroup.includes('pet') || catLowerForGroup.includes('animal');
+  const isFoodCategoryDeblur = catLowerForGroup.includes('food') || catLowerForGroup.includes('cuisine') || catLowerForGroup.includes('dish');
+  const isProductCategoryDeblur = catLowerForGroup.includes('product') || catLowerForGroup.includes('object') || catLowerForGroup.includes('tech');
+  const isArchCategoryDeblur = catLowerForGroup.includes('architecture') || catLowerForGroup.includes('real estate') || catLowerForGroup.includes('interior');
+  const isHumanCategoryDeblur = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty'].some(h => catLowerForGroup.includes(h));
+
+  let SMART_RESTORATION_LOCK = '';
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v13.0 VARIANT BYPASS: Skip aggressive deblur if Master Canvas already processed
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Rule: Passe 1 (Master Canvas) does the "heavy lifting" restoration.
+  //       Passe 2 (Variants) should only do fine texture sublimation.
+  // Rationale: Deconvolution on already-restored image creates double contours (ghosting)
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (masterCanvasUsed) {
+    SMART_RESTORATION_LOCK = `
+POST-MASTER CANVAS MODE (v13.0):
+Image already restored by Master Canvas. Fine texture sublimation ONLY.
+NO deconvolution. NO aggressive sharpening. NO structure reconstruction.
+Polish existing detail. Enhance micro-texture. Sublimate pores and fine lines.
+Consider the source image as ALREADY SHARP - refine, don't restore.`.trim();
+    console.log(`[FaithfulEngine] 🎨 POST-MASTER CANVAS v13.0: Deblur SKIPPED (already done in Passe 1)`);
+  } else if (isBlurrySourceFinal && isGroupCategory) {
+    // 👥 v9.6.9: BALANCED GROUP DEBLUR - enough to sharpen, not enough to hallucinate
+    const faceCount = effectivePersonCount > 1 ? `${effectivePersonCount} faces detected.` : '';
+    SMART_RESTORATION_LOCK = `
+🔬 GROUP RESTORATION MODE (v9.6.9): ${faceCount}
+UNIFORM SHARPNESS: All faces get equal treatment - foreground AND background.
+SMALL FACE PRIORITY: Background faces need MORE sharpening, but KEEP PROPORTIONS.
+RESTORE eyes/nose/mouth on distant faces. Do NOT invent new features.
+REMOVE atmospheric haze. Clean separation between subjects.
+CONSTRAINT: Stay TRUE to source pixels. Sharpen what EXISTS, don't fabricate.`.trim();
+    console.log(`[FaithfulEngine] 👥 GROUP_RESTORATION v9.6.9: ACTIVATED (${effectivePersonCount} people, balanced approach)`);
+  } else if (isBlurrySourceFinal && isAnimalCategoryDeblur) {
+    // ANIMAL DEBLUR: Fur-specific restoration
+    SMART_RESTORATION_LOCK = `
+ANIMAL DEBLUR MODE: Source is blurry.
+Structure locked. Same animal, same pose. Regenerate sharp fur texture.
+Fur strands defined. Whiskers visible. Eye detail crisp.
+Aggressive sharpening. Same animal, sharp quality. No breed change.`.trim();
+    console.log(`[FaithfulEngine] 🐾 ANIMAL_DEBLUR v10.2: ACTIVATED (animal category, fur restoration)`);
+  } else if (isBlurrySourceFinal && isFoodCategoryDeblur) {
+    // FOOD DEBLUR: Texture and freshness restoration
+    SMART_RESTORATION_LOCK = `
+FOOD DEBLUR MODE: Source is blurry.
+Composition locked. Same dish, same presentation. Regenerate sharp textures.
+Surface details crisp. Steam visible. Colors appetizing (no blue cast).
+Deep focus f/16 simulation. ENTIRE dish sharp, no macro blur.
+Aggressive sharpening. Same food, sharp appetizing quality.`.trim();
+    console.log(`[FaithfulEngine] 🍕 FOOD_DEBLUR v10.2: ACTIVATED (food category, texture restoration)`);
+  } else if (isBlurrySourceFinal && isProductCategoryDeblur) {
+    // PRODUCT DEBLUR: Material and label restoration
+    SMART_RESTORATION_LOCK = `
+PRODUCT DEBLUR MODE: Source is blurry.
+Object locked. Same product, same angle. Regenerate sharp material textures.
+Edges crisp. Label text readable. Material definition sharp.
+Deep focus f/16 simulation. ENTIRE product sharp, front to back.
+Aggressive sharpening. Same product, sharp commercial quality.`.trim();
+    console.log(`[FaithfulEngine] 📦 PRODUCT_DEBLUR v10.2: ACTIVATED (product category, material restoration)`);
+  } else if (isBlurrySourceFinal && isArchCategoryDeblur) {
+    // ARCHITECTURE DEBLUR: Lines and material restoration
+    SMART_RESTORATION_LOCK = `
+ARCHITECTURE DEBLUR MODE: Source is blurry.
+Geometry locked. Same building, same angle. Regenerate sharp details.
+Lines crisp. Material textures defined. Edges sharp.
+Deep focus simulation. ENTIRE scene sharp, foreground to background.
+Aggressive sharpening. Same architecture, sharp quality.`.trim();
+    console.log(`[FaithfulEngine] 🏛️ ARCHITECTURE_DEBLUR v10.2: ACTIVATED (architecture category)`);
+  } else if (isBlurrySourceFinal) {
+    // SINGLE SUBJECT DEBLUR (Human default)
+    SMART_RESTORATION_LOCK = `
+DEBLUR MODE: Source is blurry.
+Structure locked. Same face, same pose. Regenerate sharp texture.
+Eyes crisp. Skin pores visible. Hair strands defined.
+Aggressive sharpening. Same person, sharp quality.`.trim();
+    console.log(`[FaithfulEngine] 🔴 DEBLUR_MODE v10.6: ACTIVATED (source detected as BLURRY)`);
+  } else {
+    // PRESERVE MODE (Sharp source)
+    const preserveDetail = isHumanCategoryDeblur
+      ? 'Gaze locked. Same person, improved quality.'
+      : isAnimalCategoryDeblur
+        ? 'Same animal, improved quality.'
+        : isFoodCategoryDeblur
+          ? 'Same dish, improved appetizing quality.'
+          : isProductCategoryDeblur
+            ? 'Same product, improved commercial quality.'
+            : 'Same subject, improved quality.';
+
+    SMART_RESTORATION_LOCK = `
+PRESERVE MODE: Source is sharp.
+Enhance existing detail. No feature movement. ${preserveDetail}`.trim();
+    console.log(`[FaithfulEngine] 🔬 SMART_RESTORATION_LOCK v10.6: ACTIVATED (source is SHARP)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2b. POSE_LOCK - v9.0.12b - FAITHFUL MODE = 100% STATIC
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL: Only applies to LIVING SUBJECTS (humans + animals)
+  // Objects, products, food have no "pose" to preserve
+  // ═══════════════════════════════════════════════════════════════════════════
+  const catLower = (category || '').toLowerCase();
+  const isPosableCategory =
+    ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty'].some(h => catLower.includes(h)) ||
+    catLower.includes('pet') || catLower.includes('animal');
+
+  // v10.10: Natural language pose lock
+  let POSE_LOCK = '';
+  if (isPosableCategory) {
+    POSE_LOCK = `
+POSE PRESERVATION:
+Exact same body position and posture as the original photo.
+Head angle, arm position, stance remain unchanged.
+Do not adjust or "correct" the pose in any way.`.trim();
+    console.log(`[FaithfulEngine] POSE_LOCK: ACTIVATED for ${category}`);
+  } else {
+    console.log(`[FaithfulEngine] 🚶 POSE_LOCK v9.0.12b: SKIPPED (${category} is not a posable category)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2b. SCENE_LOCK - v8.0.19 - Anti-Background Hallucination
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL FIX: Faithful mode was replacing backgrounds even when focus ≠ Background
+  // This lock ensures RESTORATION (quality improvement) not REPLACEMENT (scene change)
+  // CONDITIONS:
+  // 1. ONLY applies to "Full Image" framing (background visible in frame)
+  // 2. Does NOT apply if user selected "Background" as focus (they want bg changes)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const subCategoryLower = (subCategory || '').toLowerCase();
+  const framingLower = (framingType || '').toLowerCase();
+
+  // Check if framing is "Full Image" or equivalent (background is visible in frame)
+  const isFullImageFraming =
+    framingLower.includes('full') ||
+    framingLower.includes('body') ||
+    framingLower.includes('corps') ||
+    framingLower === '' ||  // Default = assume full image
+    framingLower === 'full-body' ||
+    framingLower === 'full image';
+
+  // Check if user explicitly selected Background as focus
+  const isBackgroundFocus = ['background', 'arrière-plan', 'fond', 'arriere-plan'].includes(subCategoryLower);
+
+  let SCENE_LOCK = '';
+
+  // v10.12: Only apply SCENE_LOCK if: Full Image framing AND focus ≠ Background AND NOT outpainting
+  // When outpainting is active, SCENE_GEOMETRY_LOCK takes priority with its surgical expansion rules
+  if (isFullImageFraming && !isBackgroundFocus && !needsAspectRatioChange) {
+    // v10.10: Natural language scene lock
+    SCENE_LOCK = `
+BACKGROUND PRESERVATION:
+Same location, same setting, same environment as the original.
+Do not add or remove objects from the background.
+Enhance quality (sharper, cleaner, better colors) while keeping the scene identical.`.trim();
+    console.log(`[FaithfulEngine] SCENE_LOCK: Background preserved`);
+  } else if (needsAspectRatioChange) {
+    // v10.12: Outpainting mode - SCENE_GEOMETRY_LOCK handles this with creative expansion
+    console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: SKIPPED (OUTPAINTING mode - SCENE_GEOMETRY_LOCK active)`);
+  } else if (!isFullImageFraming) {
+    // NOT Full Image framing (Face, Upper Body, etc.) - background not critical
+    console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: SKIPPED (framing="${framingType}" is not Full Image)`);
+  } else {
+    // Background Focus - user wants background changes
+    console.log(`[FaithfulEngine] 🏠 SCENE_LOCK: SKIPPED (focus="${subCategory}" = Background mode)`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 3. SKIN_PROTECTION - CIE Lab Ethnic Preservation
+  // ═══════════════════════════════════════════════════════════════════════════
+  let SKIN_PROTECTION = '';
+
+  // Only apply skin protection for human categories
+  const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
+    .some(h => category.toLowerCase().includes(h));
+
+  if (isHumanCategory && skinTone) {
+    // v10.10: Natural language skin protection with dynamic description
+    const skinDescription = skinTone.includes('light') ? 'fair skin tones' :
+                           skinTone.includes('medium') ? 'medium skin tones' :
+                           skinTone.includes('dark') ? 'rich dark skin tones' :
+                           skinTone.includes('olive') ? 'warm olive skin tones' : 'natural skin tones';
+    SKIN_PROTECTION = `
+SKIN TONE PROTECTION:
+Preserve the natural ${skinDescription} exactly as in the original.
+Do not lighten or darken the skin. Do not alter ethnic appearance.
+Improve skin texture and clarity while maintaining the authentic skin color.`.trim();
+    console.log(`[FaithfulEngine] SKIN_PROTECTION applied for: ${skinTone}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 4. LIGHTING_LOGIC - V4 Purist vs V1-V3 Studio
+  // ═══════════════════════════════════════════════════════════════════════════
+  const isPuristMode = (variantIndex === 3); // V4 = Technical Polish = Purist
+  const isHighIntensity = (intensity === 'intense' || intensity === 'balanced');
+
+  // v10.1 FIX 4: Detect backlit subjects from Gemini context
+  // Light_wrap on backlit = DISASTER (halo artifacts around silhouette)
+  const contextLower = (coherentPrompt || '').toLowerCase();
+  const isBacklit = contextLower.includes('backlit') ||
+    contextLower.includes('backlighting') ||
+    contextLower.includes('contre-jour') ||
+    contextLower.includes('silhouette') ||
+    contextLower.includes('rim light') ||
+    contextLower.includes('behind subject') ||
+    contextLower.includes('dark face') ||
+    contextLower.includes('underexposed face') ||
+    contextLower.includes('face in shadow');
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.6 FIX 3: EXPOSURE EQUALIZER for backlit subjects
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Problem: Backlit photos have dark faces (silhouette effect)
+  // Solution: Brighten FOREGROUND to match BACKGROUND luminosity
+  // ═══════════════════════════════════════════════════════════════════════════
+  let EXPOSURE_EQUALIZER = '';
+  if (isBacklit) {
+    EXPOSURE_EQUALIZER = `
+🌅 EXPOSURE_EQUALIZER (v10.6 BACKLIGHT FIX):
+⚠️ BACKLIT DETECTED: Subject face is DARKER than background.
+ACTION: Brighten FOREGROUND subject to match BACKGROUND luminosity.
+FACE_LIFT: +1.5 to +2.0 EV on face zone. Remove silhouette effect.
+SHADOW_FILL: Fill facial shadows to reveal detail. Target: 18% gray midtone.
+PRESERVE_RIM: Keep the beautiful rim/backlight on hair and shoulders.
+GOAL: Face and background should have BALANCED exposure. No dark face.
+FORBIDDEN: Blowing out the background. Keep sky/window detail.`.trim();
+    console.log(`[FaithfulEngine] 🌅 EXPOSURE_EQUALIZER v10.6: ACTIVATED (backlit detected - brightening foreground)`);
+  }
+
+  // v10.11: SEMANTIC COMPRESSION - Lighting telegraphic
+  let LIGHTING_DIRECTIVE = '';
+
+  if (isPuristMode) {
+    if (hasRemovalPoints) {
+      LIGHTING_DIRECTIVE = `
+LIGHTING LOCKED. No relighting. No rim light.
+Erased areas: local relight allowed. Match surrounding light.
+Seamless blend. Invisible inpainting.`.trim();
+      console.log(`[FaithfulEngine] 💡 V4 PURIST + MAGIC_ERASER: Local inpainting relighting authorized`);
+    } else {
+      LIGHTING_DIRECTIVE = `
+LIGHTING LOCKED. No relighting. Shadows untouched.`.trim();
+      console.log(`[FaithfulEngine] 💡 V4 PURIST MODE: No relighting allowed`);
+    }
+  } else if (isHighIntensity) {
+    if (isBacklit) {
+      LIGHTING_DIRECTIVE = `
+STUDIO LIGHTING. Relighting allowed. Key light amplified.
+Backlit: preserve rim silhouette. Background bounce only.
+Face shadows deep. No facial color contamination.`.trim();
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled, Light_wrap=10% LOW (backlit), Ambient_bounce=5%MAX`);
+    } else {
+      LIGHTING_DIRECTIVE = `
+STUDIO LIGHTING. Relighting allowed. Key light amplified.
+Light wraps from background to edges. Face shadows deep.`.trim();
+      console.log(`[FaithfulEngine] 💡 V1-V3 STUDIO: Semantic relighting enabled (${intensity}), Ambient_bounce=5%MAX`);
+    }
+  } else {
+    LIGHTING_DIRECTIVE = `
+LIGHTING ENHANCED. Direction preserved. Contrast improved. Authentic mood.`.trim();
+    console.log(`[FaithfulEngine] 💡 V1-V3 SUBTLE: Enhancement only`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 5. ZONE_SYSTEM - signatureBlend (Philosophy + Technical)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const ZONE_SYSTEM = `
+VARIANT:
+${signatureBlend.philosophy}
+
+TECHNICAL:
+${signatureBlend.technicalDirectives}`.trim();
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6. CONTEXT - coherentPrompt from Gemini
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Validate coherentPrompt is a string
+  let rawContext = '';
+  if (coherentPrompt) {
+    if (typeof coherentPrompt === 'string') {
+      rawContext = coherentPrompt;
+    } else {
+      console.error(`[FaithfulEngine] 🚨 coherentPrompt is not a string!`, typeof coherentPrompt);
+      try {
+        rawContext = JSON.stringify(coherentPrompt);
+      } catch {
+        rawContext = '';
+      }
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.1 FIX 5: STERILIZE GEMINI CONTEXT (Transform → Analyze)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL: Gemini context is DESCRIPTIVE, not PRESCRIPTIVE
+  // Replace transformation verbs that could cause AI to modify the image
+  // with analysis verbs that describe what is OBSERVED
+  // ═══════════════════════════════════════════════════════════════════════════
+  const safeContext = rawContext
+    // Transform → Observe/Detect
+    .replace(/\btransform\b/gi, 'observe')
+    .replace(/\btransforming\b/gi, 'observing')
+    .replace(/\btransformed\b/gi, 'observed')
+    // Change → Detect
+    .replace(/\bchange\b/gi, 'detect')
+    .replace(/\bchanging\b/gi, 'detecting')
+    .replace(/\bchanged\b/gi, 'detected')
+    // Modify → Analyze
+    .replace(/\bmodify\b/gi, 'analyze')
+    .replace(/\bmodifying\b/gi, 'analyzing')
+    .replace(/\bmodified\b/gi, 'analyzed')
+    // Convert → Identify
+    .replace(/\bconvert\b/gi, 'identify')
+    .replace(/\bconverting\b/gi, 'identifying')
+    .replace(/\bconverted\b/gi, 'identified')
+    // Make it → Note
+    .replace(/\bmake it\b/gi, 'note')
+    // Should be → Appears to be
+    .replace(/\bshould be\b/gi, 'appears to be')
+    // Will be → Is currently
+    .replace(/\bwill be\b/gi, 'is currently');
+
+  if (rawContext !== safeContext && rawContext.length > 0) {
+    console.log(`[FaithfulEngine] 🧼 v10.1 FIX 5: Sterilized Gemini context (Transform→Analyze verbs replaced)`);
+  }
+
+  // v10.0: GEMINI CONTEXT - Non-compressed, natural language preserved
+  // CRITICAL: This is the AI's "vision" - must be at TOP and readable
+  const CONTEXT = safeContext ? `
+📸 IMAGE ANALYSIS (Gemini Vision):
+${safeContext}
+
+⚠️ The above analysis describes what the AI SEES. Apply enhancements while respecting these observations.`.trim() : '';
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6b. GEMINI RECIPE v8.0 - Recipe-Specific Instructions
+  // ═══════════════════════════════════════════════════════════════════════════
+  let safeRecipeContext = '';
+  if (recipeContext) {
+    if (typeof recipeContext === 'string' && recipeContext.trim().length > 0) {
+      safeRecipeContext = recipeContext.trim();
+    }
+  }
+
+  // v10.0: GEMINI RECIPE - Variant-specific instructions from Gemini
+  const GEMINI_RECIPE = safeRecipeContext ? `
+🎯 VARIANT RECIPE (Gemini Instruction):
+${safeRecipeContext}`.trim() : '';
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6c. ANTI-MOIRE GUARD v8.1 - Fashion/Outfit Protection (INTERNAL)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Previously injected externally in index.ts - now integrated here for LOI UNICITÉ
+  const isFashionCategory =
+    category.toLowerCase().includes('fashion') ||
+    category.toLowerCase().includes('mode') ||
+    category.toLowerCase().includes('outfit') ||
+    category.toLowerCase().includes('tenue') ||
+    category.toLowerCase().includes('lookbook');
+
+  const MOIRE_GUARD = isFashionCategory ? ANTI_MOIRE_GUARD : '';
+
+  if (isFashionCategory) {
+    console.log(`[FaithfulEngine] 👔 ANTI-MOIRE GUARD v8.1: Integrated for Fashion/Outfit`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6e. ASPECT RATIO EXTENSION - v10.12: Merged into SCENE_GEOMETRY_LOCK
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.12: ASPECT_RATIO_DIRECTIVE removed - all outpainting instructions are now
+  // consolidated in SCENE_GEOMETRY_LOCK (section 0b) which provides:
+  // - Unified surgical expansion protocol
+  // - Subject protection zone (face, body, clothing, pose)
+  // - Anatomical extension authorization (feet, legs)
+  // - Environment expansion with full creative license
+  // - Quality control and forbidden artifacts
+  // This prevents conflicting instructions between "preserve scene" and "generate new pixels"
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6f. MAGIC ERASER v10.1 - Surgical Removal Directive (FAITHFUL ONLY)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.1: hasRemovalPoints already computed at top (0a. PRO TOOLS DETECTION)
+  // v10.1 FIX 3: Safe terminology (DELETE_TARGET+SEAMLESS_FILL instead of DELETE+INPAINT)
+  let MAGIC_ERASER_DIRECTIVE = '';
+
+  if (hasRemovalPoints) {
+    // v10.1 FIX 3: Use stable terminology that AI models understand consistently
+    // "DELETE_TARGET" is clearer than "DELETE" (which can be misinterpreted)
+    // "SEAMLESS_FILL" is more descriptive than "INPAINT" (less ambiguous)
+    // v10.4 FIX 5: Add fallback text + explicit coordinates when Gemini description is empty
+    const removalCoordinates = removalPoints!.map((p, i) =>
+      `Point ${i + 1}: (${(p.x * 100).toFixed(0)}%, ${(p.y * 100).toFixed(0)}%) from top-left`
+    ).join('. ');
+
+    MAGIC_ERASER_DIRECTIVE = `
+🔴 SURGICAL_REMOVAL (MAGIC ERASER):
+TARGETS=${removalPoints.length}. ACTION=DELETE_TARGET+SEAMLESS_FILL. PRIORITY=HIGHEST.
+
+📍 TARGET COORDINATES (Normalized from top-left corner):
+${removalCoordinates}
+
+🔍 FALLBACK INSTRUCTION (If Gemini description missing):
+Look at each coordinate above. Whatever object/person/element exists at that location MUST be DELETED.
+If coordinate is at (30%, 50%) and there's a person there → DELETE that person.
+If coordinate is at (80%, 20%) and there's a sign there → DELETE that sign.
+The user marked these points for a reason - REMOVE what's there, no questions asked.
+
+REMOVAL_ZONE: Fill with background continuation (NOT blur, NOT clone stamp artifacts).
+SEAMLESS_FILL: Match surrounding texture, lighting angle, perspective lines.
+PRESERVE: Everything OUTSIDE target zones remains PIXEL-PERFECT unchanged.
+EDGE_BLEND: Zero visible seams. Transition must be imperceptible.`.trim();
+    console.log(`[FaithfulEngine] 🎯 MAGIC ERASER v10.4: ${removalPoints.length} removal point(s) with FALLBACK - Coords: ${removalCoordinates}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6d. ANTI-HALLUCINATION v10.0 - signatureBlend negativePrompts
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.0 FIX: Explicit AVOID header with clear negative context
+  const AVOID_SECTION = signatureBlend.negativePrompts && signatureBlend.negativePrompts.length > 0 ? `
+🚫 AVOID (DO NOT GENERATE):
+${signatureBlend.negativePrompts.join(', ')}.
+These are FORBIDDEN artifacts that must NOT appear in the final image.`.trim() : '';
+
+  if (signatureBlend.negativePrompts?.length > 0) {
+    console.log(`[FaithfulEngine] 🚫 AVOID section: ${signatureBlend.negativePrompts.length} negative prompts for V${variantIndex + 1}`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 6g. GROUP_PRIORITY - v10.14 FIX: Multi-Face Focus MUST BE FIRST
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CRITICAL FIX: Group photo bokeh persists because focus instruction was at END
+  // Nano Banana applies Style (bokeh) BEFORE reading the focus instruction
+  // SOLUTION: GROUP_PRIORITY must be THE VERY FIRST LINE of the prompt
+  // ORDER: [GROUP_PRIORITY] → [PRO_TOOLS] → [GEMINI] → [PHYSICS] → [BLEND] → [LOCKS]
+  // ═══════════════════════════════════════════════════════════════════════════
+  let GROUP_PRIORITY = '';
+
+  if (isGroupCategory) {
+    GROUP_PRIORITY = `
+🔥🔥 GROUP RESTORATION PRIORITY (f/16 DEEP FOCUS):
+• CRITICAL: IGNORE depth of field. ALL faces must be TACK SHARP.
+• RECONSTRUCT background faces. Do not just "sharpen" noise, RE-DRAW features.
+• UNIFORMITY: The person in the back MUST be as sharp as the person in front.
+• REMOVE MOTION BLUR. Stabilize features.
+• EYE RESCUE: Fix distorted eyes on small faces.
+• ATMOSPHERIC HAZE: Remove any haze/fog between subjects.
+• f/16 SIMULATION: Treat this as if shot with a small aperture - everything in focus.`.trim();
+    console.log(`[FaithfulEngine] 🔥🔥 v9.6.10 GROUP RESTORATION PRIORITY: f/16 DEEP FOCUS activated`);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 7. FINAL ASSEMBLY - V10.14 QUANTUM ORDER (GROUP → GEMINI → PHYSICS → BLEND → LOCKS)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // V10.14 QUANTUM ORDER:
+  // 0. GROUP_PRIORITY (Multi-face focus - MUST BE FIRST for groups/couples)
+  // 1. PRO TOOLS (Magic Eraser / Outpainting - Priority overrides)
+  // 2. GEMINI INTENT (AI SEES the image FIRST - L'intention avant l'action)
+  // 3. PHYSICS ENGINE (Relighting, Exposure - Le moteur physique)
+  // 4. BLEND (Digital Darkroom style - Le style artistique)
+  // 5. SECURITY LOCKS (Contraintes EN DERNIER - Pour verrouiller le résultat)
+  //
+  // LOGIQUE: Pour les groupes, l'IA doit d'abord COMPRENDRE que TOUS les visages
+  // doivent être nets AVANT d'appliquer tout style artistique (bokeh, etc.)
+  // ═══════════════════════════════════════════════════════════════════════════
+  const sections = [
+    // ─────────────────────────────────────────────────────────────────────────
+    // 👁️ ÉTAGE -2: IRIS PROTECTION (v13.3 - ABSOLUTE HIGHEST PRIORITY)
+    // Eye color is biometric - ANY change is a CRITICAL FAILURE
+    // ─────────────────────────────────────────────────────────────────────────
+    IRIS_PROTECTION,            // -2. IRIS - Eye color immutable (HIGHEST PRIORITY)
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🔬 ÉTAGE -1: CORRECTIVE PASS (QUANTUM SCORING v2.0)
+    // When in refinement mode, this block overrides everything else
+    // ─────────────────────────────────────────────────────────────────────────
+    correctivePassBlock,        // -1. REFINEMENT - Corrective pass directive (if any)
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🎯 ÉTAGE 0: GROUP PRIORITY (MUST BE FIRST - v10.14)
+    // For group/couple photos, multi-face focus instruction BEFORE any style
+    // ─────────────────────────────────────────────────────────────────────────
+    GROUP_PRIORITY,             // 0. GROUP - Multi-face deep focus (f/16) FIRST
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🔴 ÉTAGE 0: PRO TOOLS OVERRIDES (HIGHEST PRIORITY)
+    // Magic Eraser directive here, Outpainting now in SCENE_GEOMETRY_LOCK (ÉTAGE 4a)
+    // ─────────────────────────────────────────────────────────────────────────
+    MAGIC_ERASER_DIRECTIVE,   // 0a. PRO TOOLS - Surgical removal (SCENE_LOCK exception)
+    // v10.12: ASPECT_RATIO_DIRECTIVE removed - merged into SCENE_GEOMETRY_LOCK
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 📸 ÉTAGE 1: GEMINI INTENT (AI VISION - L'IA voit avant d'agir)
+    // ─────────────────────────────────────────────────────────────────────────
+    CONTEXT,                  // 1a. GEMINI - Analyse de l'image (vision)
+    GEMINI_RECIPE,            // 1b. GEMINI - Instructions variant-spécifiques
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 💡 ÉTAGE 2: PHYSICS ENGINE (Lighting + Exposure + Technical)
+    // AI UNDERSTANDS the physics rules for this variant
+    // ─────────────────────────────────────────────────────────────────────────
+    LIGHTING_DIRECTIVE,       // 2a. PHYSICS - Relighting rules (V4=NONE, V1-V3=ALLOWED)
+    EXPOSURE_EQUALIZER,       // 2b. PHYSICS - v10.6 Backlight fix (brighten foreground)
+    MOIRE_GUARD,              // 2c. PHYSICS - Anti-moiré for fashion
+    SMART_RESTORATION_LOCK,   // 2d. PHYSICS - Deblur strategy (DEBLUR_MODE or PRESERVE)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🎬 ÉTAGE 3: BLEND (Digital Darkroom Style Application)
+    // AI APPLIES the signature blend (V1/V2/V3/V4 technique)
+    // ─────────────────────────────────────────────────────────────────────────
+    ZONE_SYSTEM,              // 3a. BLEND - Signature technique (Sculptor/Colorist/etc.)
+    // v10.13: AVOID_SECTION REMOVED - Negatives go to API negative_prompt (aiClient.ts), not in positive prompt
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🔒 ÉTAGE 4: SECURITY LOCKS (CONSTRAINTS LAST - Verrouillage final)
+    // v9.6.12 FLUX UPGRADE: ALL locks now active for groups (FLUX handles restoration)
+    // ─────────────────────────────────────────────────────────────────────────
+    // v9.6.12: FLUX model is powerful enough to restore sharpness WITH identity locks
+    SCENE_GEOMETRY_LOCK,      // 4a. Scene preservation (active for all)
+    BIOMETRIC_LOCK,           // 4b. Face identity (uses MULTI_SUBJECT version for groups)
+    CLOTHING_LOCK,            // 4c. Outfit preservation (active for all)
+    POSE_LOCK,                // 4d. Pose preservation (active for all)
+    SCENE_LOCK,               // 4e. Background preservation (active for all)
+    SKIN_PROTECTION,          // 4f. Skin tone protection (active for all)
+  ].filter(s => s && s.length > 0);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.5 CENTER-SAFE REMINDER - Final reinforcement at prompt end
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Problem: AI sometimes ignores locks in the middle of long prompts
+  // Fix: Add a final reminder that summarizes all CRITICAL locks
+  // v10.5: Distinct reminders for OUTPAINTING vs ERASER vs STANDARD
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v9.6.10: Default SCENE_LOCK_REMINDER (never empty)
+  let SCENE_LOCK_REMINDER = '⛔ FINAL LOCK: Do not add objects. Do not change identity. Restore quality only.';
+
+  if (needsAspectRatioChange) {
+    // OUTPAINTING MODE - NATURAL CANVAS INTEGRATION v12.0
+    SCENE_LOCK_REMINDER = `
+🔓 FINAL REMINDER (v12.0 NATURAL CANVAS INTEGRATION):
+🔓 GLOBAL BLENDING: Original frame borders MUST be INVISIBLE. NO visible seams.
+📐 NATURAL INTEGRATION: Subject scaled naturally for balanced composition in ${targetAspectRatio} frame.
+🔒 PROPORTIONS LOCKED: Head-to-body ratio EXACTLY preserved. NO distortion.
+👤 IDENTITY IMMUTABLE: Face MUST be instantly recognizable. ZERO tolerance for change.
+🦶 GROUNDING: Subject MUST connect to ground/floor. NO floating figures.
+🌍 ENVIRONMENT: Seamless extension. Old and new must feel like ONE SINGLE photograph.
+🎯 SUCCESS: Subject naturally integrated, NOT tiny. Borders INVISIBLE. Professional quality.`;
+  } else if (hasRemovalPoints) {
+    // MAGIC ERASER MODE - Surgical removal only
+    SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v10.5 SUBJECT_PROTECTION - MAGIC ERASER):
+🚨 THE SUBJECT IS PROTECTED. Remove ONLY the marked targets.
+✅ ALLOWED: Delete marked objects, fill with seamless background
+⛔ FORBIDDEN: Any change to main subject (face, body, clothing, pose)
+⚠️ SAFETY BELT: BIOMETRIC_LOCK + CLOTHING_LOCK + POSE_LOCK = ALWAYS ACTIVE
+🎯 RULE: Surgical removal ONLY. Everything outside targets = PIXEL-PERFECT preserved.`;
+  } else {
+    // STANDARD MODE - Full lock (with GROUP RESTORATION variant v9.6.6)
+    // 🔥 v9.6.12 FIX: Use isGroupCategory (FORCE BRUTE) instead of weak detection
+    // This ensures "Enhance what EXISTS" is replaced with "HIGH-FIDELITY RESTORATION" for all groups
+
+    if (isGroupCategory) {
+      // v9.6.6: GROUP RESTORATION PROTOCOL - Aggressive face reconstruction
+      SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v9.6.6 GROUP RESTORATION PROTOCOL):
+⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition
+⛔ FORBIDDEN: Face morphing, pose change, clothing color change
+✅ ALLOWED: Color correction, sharpening, lighting enhancement, noise reduction
+
+🚨 RESTORATION PROTOCOL (CRITICAL FOR GROUPS):
+The input has motion blur/defocus on background faces. Do NOT preserve the blur.
+RECONSTRUCT lost facial features. INFER details from context.
+Sharpening is PRIORITY 1. ALL faces must be EQUALLY sharp.
+🎯 RULE: RESTORE quality. RE-DRAW faces. Do not just "enhance" - REBUILD.`;
+      console.log(`[FaithfulEngine] 👥 v9.6.6 GROUP RESTORATION PROTOCOL: Aggressive face reconstruction enabled`);
+    } else {
+      // Standard non-group mode
+      SCENE_LOCK_REMINDER = `
+🔐 FINAL REMINDER (v10.5 SCENE_GEOMETRY_LOCK - STANDARD):
+⛔ FORBIDDEN: Add objects, remove objects, change background, alter composition
+⛔ FORBIDDEN: Face morphing, pose change, clothing color change
+✅ ALLOWED: Color correction, sharpening, lighting enhancement, noise reduction
+🎯 RULE: This is RETOUCHING, not TRANSFORMATION. Enhance what EXISTS. Create NOTHING new.`;
+    }
+  }
+
+  sections.push(SCENE_LOCK_REMINDER);
+  console.log(`[FaithfulEngine] 🔐 v10.5 CENTER-SAFE REMINDER added (${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} mode)`);
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 7b. GROUP FOCUS REINFORCEMENT - v10.14 DUAL INJECTION STRATEGY
+  // ═══════════════════════════════════════════════════════════════════════════
+  // v10.14 FIX: GROUP_PRIORITY is now injected at TOP (BEFORE style application)
+  // However, we ALSO add a final reminder at END for maximum reinforcement
+  // The AI sees "ALL FACES SHARP" FIRST and LAST = maximum compliance
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (isGroupCategory) {
+    const GROUP_FINAL_REINFORCEMENT = `
+⛔ FINAL GROUP REMINDER (v10.14):
+REREAD THE TOP INSTRUCTION. ALL faces sharp. NO bokeh. f/16 deep focus.`.trim();
+    sections.push(GROUP_FINAL_REINFORCEMENT);
+    console.log(`[FaithfulEngine] 👥 v10.14 GROUP_FINAL_REINFORCEMENT: DUAL INJECTION (TOP + END)`);
+  }
+
+  const fullPrompt = sections.join('\n\n');
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 8. INTEGRITY CHECK
+  // ═══════════════════════════════════════════════════════════════════════════
+  if (fullPrompt.includes('[object Object]')) {
+    console.error('[FaithfulEngine] 🚨 CRITICAL: Prompt contains [object Object]!');
+    throw new Error('CRITICAL: Faithful prompt generation failed with invalid object data');
+  }
+  if (fullPrompt.includes('undefined')) {
+    console.error('[FaithfulEngine] 🚨 WARNING: Prompt contains "undefined", cleaning...');
+    return fullPrompt.replace(/undefined/g, '');
+  }
+
+  console.log(`[FaithfulEngine] ✅ FAITHFUL v9.6.12 complete: ${fullPrompt.length} chars | V${variantIndex + 1} | ${isPuristMode ? 'PURIST' : 'STUDIO'} | ${needsAspectRatioChange ? 'OUTPAINTING' : hasRemovalPoints ? 'ERASER' : 'STANDARD'} | ${isBlurrySourceFinal ? 'DEBLUR' : 'PRESERVE'} | ${isBacklit ? 'BACKLIT' : 'NORMAL'}${isGroupCategory ? ` | GROUP_PRIORITY(${effectivePersonCount}) | ALL_LOCKS_ACTIVE` : ''}`);
+
+  return fullPrompt;
+}

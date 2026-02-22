@@ -23,7 +23,7 @@ const BeforeAfter = () => {
   const { vibrate } = useHaptic();
   
   const historyId = searchParams.get("id");
-  const fallbackDataFromNav = (location.state as any)?.fallbackData;
+  const fallbackDataFromNav = (location.state as Record<string, unknown> | null)?.fallbackData as Record<string, unknown> | undefined;
   const fallbackDataFromSession = (() => {
     try {
       const byId = historyId ? sessionStorage.getItem(`beforeAfterFallback:${historyId}`) : null;
@@ -33,7 +33,7 @@ const BeforeAfter = () => {
       return null;
     }
   })();
-  const [historyData, setHistoryData] = useState<any>(null);
+  const [historyData, setHistoryData] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -70,9 +70,9 @@ const BeforeAfter = () => {
           { event: '*', schema: 'public', table: 'history', filter: `id=eq.${historyId}` },
           (payload) => {
             // @ts-ignore - payload.new is present on UPDATE/INSERT
-            const updated = (payload as any)?.new;
+            const updated = (payload as { new?: Record<string, unknown> })?.new;
             if (updated) {
-              setHistoryData((prev: any) => ({ ...prev, ...updated }));
+              setHistoryData((prev) => prev ? { ...prev, ...updated } : updated);
             }
           }
         )
@@ -84,7 +84,7 @@ const BeforeAfter = () => {
     }
   }, [historyId, fallbackDataFromNav, fallbackDataFromSession]);
 
-  const loadHistoryData = async (fallback?: any) => {
+  const loadHistoryData = async (fallback?: Record<string, unknown>) => {
     try {
       const { data, error } = await supabase
         .from('history')
@@ -101,7 +101,7 @@ const BeforeAfter = () => {
         toast.error(t('beforeAfter.errors.loadFailed'));
         navigate('/history');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading history:', error);
       if (fallback) {
         setHistoryData(fallback);

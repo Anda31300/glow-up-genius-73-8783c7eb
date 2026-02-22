@@ -33,7 +33,7 @@ export function useEnhancementScoring({
   const [previousTechnical, setPreviousTechnical] = useState<number | null>(null);
   const [previousAesthetic, setPreviousAesthetic] = useState<number | null>(null);
   const [previousPreservation, setPreviousPreservation] = useState<number | null>(null);
-  const [variantScores, setVariantScores] = useState<Map<number, any>>(new Map());
+  const [variantScores, setVariantScores] = useState<Map<number, Record<string, unknown>>>(new Map());
   const [scoreHistory, setScoreHistory] = useState<ScoreHistory[]>([
     {
       iteration: 0,

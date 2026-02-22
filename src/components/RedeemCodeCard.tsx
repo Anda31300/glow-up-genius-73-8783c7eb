@@ -88,7 +88,7 @@ export const RedeemCodeCard = () => {
 
       toast.success(`${giftCard.credits} crédits ajoutés avec succès!`);
       setGiftCode("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error redeeming gift card:', error);
       toast.error("Erreur lors de la validation du code cadeau");
     } finally {
@@ -142,7 +142,7 @@ export const RedeemCodeCard = () => {
 
       toast.success(`Code promo ${promo.discount_percent}% enregistré! Il sera appliqué lors de votre prochain achat.`);
       setPromoCode("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error validating promo code:', error);
       toast.error("Erreur lors de la validation du code promo");
     } finally {

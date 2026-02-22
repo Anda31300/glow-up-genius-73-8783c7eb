@@ -150,8 +150,8 @@ Deno.test("sanitize - empty string returns empty", () => {
 });
 
 Deno.test("sanitize - null-ish returns empty", () => {
-  assertEquals(sanitizePromptForGeneration(null as any), "");
-  assertEquals(sanitizePromptForGeneration(undefined as any), "");
+  assertEquals(sanitizePromptForGeneration(null as unknown as string), "");
+  assertEquals(sanitizePromptForGeneration(undefined as unknown as string), "");
 });
 
 Deno.test("sanitize - collapses multiple spaces and newlines", () => {

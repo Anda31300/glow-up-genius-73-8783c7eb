@@ -8,27 +8,41 @@ export interface ApiError {
   code?: string;
 }
 
+interface ErrorLike {
+  message?: string;
+  status?: number;
+  code?: string;
+  name?: string;
+}
+
+function toErrorLike(val: unknown): ErrorLike {
+  if (val && typeof val === 'object') return val as ErrorLike;
+  return {};
+}
+
 /**
  * Check if error is a payment required error (402)
  */
-export function isPaymentRequired(error: any, data?: any): boolean {
+export function isPaymentRequired(error: unknown, data?: unknown): boolean {
+  const e = toErrorLike(error);
+  const d = toErrorLike(data);
   return (
-    error?.status === 402 ||
-    data?.status === 402 ||
-    data?.code === 'LOVABLE_AI_CREDITS_EXHAUSTED' ||
-    /LOVABLE_AI_CREDITS_EXHAUSTED|INSUFFICIENT_CREDITS/i.test(error?.message || '')
+    e.status === 402 ||
+    d.status === 402 ||
+    d.code === 'LOVABLE_AI_CREDITS_EXHAUSTED' ||
+    /LOVABLE_AI_CREDITS_EXHAUSTED|INSUFFICIENT_CREDITS/i.test(e.message || '')
   );
 }
 
 /**
  * Check if error is an authentication error (401, 403)
  */
-export function isAuthError(error: any): boolean {
-  const status = error?.status;
-  const message = error?.message || '';
+export function isAuthError(error: unknown): boolean {
+  const e = toErrorLike(error);
+  const message = e.message || '';
   return (
-    status === 401 ||
-    status === 403 ||
+    e.status === 401 ||
+    e.status === 403 ||
     /Authentication failed|invalid claim|bad_jwt|missing sub claim/i.test(message)
   );
 }
@@ -36,33 +50,35 @@ export function isAuthError(error: any): boolean {
 /**
  * Check if error is a network error
  */
-export function isNetworkError(error: any): boolean {
-  const message = error?.message || '';
+export function isNetworkError(error: unknown): boolean {
+  const e = toErrorLike(error);
+  const message = e.message || '';
   return (
     message.includes('NETWORK') ||
     message.includes('Failed to fetch') ||
     message.includes('UPLOAD_TIMEOUT') ||
-    error?.name === 'NetworkError'
+    e.name === 'NetworkError'
   );
 }
 
 /**
  * Check if error is a timeout error
  */
-export function isTimeoutError(error: any): boolean {
-  const message = error?.message || '';
+export function isTimeoutError(error: unknown): boolean {
+  const e = toErrorLike(error);
+  const message = e.message || '';
   return (
     message.includes('AI_TIMEOUT') ||
     message.includes('ANALYZE_TIMEOUT') ||
-    error?.name === 'TimeoutError' ||
-    error?.name === 'AbortError'
+    e.name === 'TimeoutError' ||
+    e.name === 'AbortError'
   );
 }
 
 /**
  * Extract user-friendly error message
  */
-export function getUserFriendlyErrorMessage(error: any, language: 'en' | 'fr' = 'fr'): string {
+export function getUserFriendlyErrorMessage(error: unknown, language: 'en' | 'fr' = 'fr'): string {
   if (isPaymentRequired(error)) {
     return language === 'fr'
       ? 'Crédits insuffisants pour cette opération'
@@ -88,31 +104,32 @@ export function getUserFriendlyErrorMessage(error: any, language: 'en' | 'fr' = 
   }
 
   // Generic error
+  const e = toErrorLike(error);
   return language === 'fr'
-    ? error?.message || 'Une erreur s\'est produite'
-    : error?.message || 'An error occurred';
+    ? e.message || 'Une erreur s\'est produite'
+    : e.message || 'An error occurred';
 }
 
 /**
  * Safe localStorage operations with error handling
  */
 export const safeLocalStorage = {
-  getItem: (key: string, defaultValue: any = null): any => {
+  getItem: <T = unknown>(key: string, defaultValue: T | null = null): T | null => {
     try {
       const item = localStorage.getItem(key);
-      return item ? JSON.parse(item) : defaultValue;
+      return item ? JSON.parse(item) as T : defaultValue;
     } catch (error) {
       console.error(`[SafeStorage] Failed to get item "${key}":`, error);
       return defaultValue;
     }
   },
 
-  setItem: (key: string, value: any): boolean => {
+  setItem: (key: string, value: unknown): boolean => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
       return true;
-    } catch (error) {
-      if (error.name === 'QuotaExceededError') {
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === 'QuotaExceededError') {
         console.warn(`[SafeStorage] LocalStorage quota exceeded for "${key}"`);
         // Try to clear old data and retry
         try {

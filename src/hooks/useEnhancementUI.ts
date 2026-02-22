@@ -9,7 +9,14 @@ export function useEnhancementUI() {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [successDialogData, setSuccessDialogData] = useState<{ gain: number; summary: string } | null>(null);
   const [showRegressionDialog, setShowRegressionDialog] = useState(false);
-  const [pendingRegressionData, setPendingRegressionData] = useState<any>(null);
+  const [pendingRegressionData, setPendingRegressionData] = useState<{
+    type?: string;
+    bestScore?: number;
+    previousScore?: number;
+    newScore?: number;
+    allVariants?: { url: string; model?: string }[];
+    variantScores?: Map<number, Record<string, unknown>>;
+  } | null>(null);
   const [activeTab, setActiveTab] = useState<string>("overview");
   const [newVariantsHighlight, setNewVariantsHighlight] = useState(false);
   const [generationMessage, setGenerationMessage] = useState<string>('');

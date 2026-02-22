@@ -5,7 +5,7 @@ import { sanitizeAiText } from "@/lib/utils";
 
 interface DetailsTabProps {
   language: string;
-  t: (key: string) => any;
+  t: (key: string) => string;
   iterationCount: number;
   originalTheme?: number;
   originalTechnical?: number;
@@ -20,7 +20,7 @@ interface DetailsTabProps {
   previousTechnical: number | null;
   previousAesthetic: number | null;
   previousPreservation: number | null;
-  contextWeights: any;
+  contextWeights: Record<string, number> | null;
   initialExplanation?: string;
   advice: string;
   currentAdvice: string;

@@ -132,12 +132,12 @@ export function getOrganicVocabulary(
 
   // Eyes aspect exists for portrait AND animal
   if (aspect === 'eyes') {
-    return (vocab as any)?.eyes || '';
+    return (vocab as OrganicVocabularySet)?.eyes || '';
   }
 
   // 🆕 v5.0 - Animal-specific aspects
   if (categoryKey === 'animal') {
-    const animalVocab = vocab as any;
+    const animalVocab = vocab as AnimalVocabularySet;
     if (aspect === 'fur') return animalVocab?.fur || '';
     if (aspect === 'feathers') return animalVocab?.feathers || '';
     if (aspect === 'scales') return animalVocab?.scales || '';
@@ -158,7 +158,7 @@ export function getAnimalVocabulary(textureType?: 'FUR' | 'FEATHER' | 'SCALE'): 
   coat: string;
   whiskers: string;
 } {
-  const animalVocab = ORGANIC_VOCABULARY.animal as any;
+  const animalVocab = ORGANIC_VOCABULARY.animal as AnimalVocabularySet;
 
   // Select coat type based on texture
   let coatVocab = animalVocab.fur; // Default to fur

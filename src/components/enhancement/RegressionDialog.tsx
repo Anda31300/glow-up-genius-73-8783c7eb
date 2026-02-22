@@ -18,11 +18,11 @@ interface RegressionDialogProps {
     bestScore?: number;
     previousScore?: number;
     newScore?: number;
-    allVariants?: any[];
-    variantScores?: Map<number, any>;
+    allVariants?: { url: string; model?: string }[];
+    variantScores?: Map<number, Record<string, unknown>>;
   } | null;
   currentScore: number;
-  t: (key: string) => any;
+  t: (key: string) => string;
   onRetryWithRefund: () => void;
   onChooseAnotherVariant: () => void;
   onContinueAnyway: () => void;

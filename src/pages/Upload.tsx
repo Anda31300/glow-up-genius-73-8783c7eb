@@ -83,10 +83,10 @@ const Upload = () => {
     compressImage,
     navigate,
     t,
-    setStep: setStep as any,
-    setOriginalImageUrl: setOriginalImageUrl as any,
-    setEnhancementMode: setEnhancementMode as any,
-    setImageData: setImageData as any,
+    setStep: (s: string) => setStep(s as typeof step),
+    setOriginalImageUrl: (url: string) => setOriginalImageUrl(url),
+    setEnhancementMode: (mode: string) => setEnhancementMode(mode as typeof enhancementMode),
+    setImageData: (data: string | null) => setImageData(data || ''),
   });
 
   // Rotating tips during analysis
@@ -395,7 +395,7 @@ const Upload = () => {
             {/* Dynamic micro-tip */}
             <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 min-h-[60px] flex items-center justify-center">
               <p className="text-sm text-muted-foreground italic">
-                💡 {Array.isArray(t('upload.analyzing.tips')) ? (t('upload.analyzing.tips') as any)[currentTip] : ''}
+                💡 {Array.isArray(t('upload.analyzing.tips')) ? (t('upload.analyzing.tips') as unknown as string[])[currentTip] : ''}
               </p>
             </div>
             
@@ -452,7 +452,7 @@ const Upload = () => {
                     <AnalyticalBlocksDisplay
                       blocks={generateAnalyticalBlocks(
                         adviceCombinations,
-                        (result as any).contextualWeights || {
+                        result?.contextualWeights || {
                           preservation: 0.4,
                           aesthetic: 0.25,
                           technical: 0.2,

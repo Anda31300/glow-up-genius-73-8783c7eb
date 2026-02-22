@@ -45,22 +45,30 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const t = (key: string): string => {
     const keys = key.split('.');
-    let value: any = translations[language];
-    
+    let value: Record<string, unknown> | string | string[] | undefined = translations[language] as Record<string, unknown>;
+
     for (const k of keys) {
-      value = value?.[k];
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        value = value[k] as typeof value;
+      } else {
+        value = undefined;
+      }
       if (value === undefined) {
         // Fallback to English if translation missing
-        value = translations['en'];
-        for (const k of keys) {
-          value = value?.[k];
-          if (value === undefined) return key;
+        let fallback: Record<string, unknown> | string | string[] | undefined = translations['en'] as Record<string, unknown>;
+        for (const fk of keys) {
+          if (fallback && typeof fallback === 'object' && !Array.isArray(fallback)) {
+            fallback = fallback[fk] as typeof fallback;
+          } else {
+            fallback = undefined;
+          }
+          if (fallback === undefined) return key;
         }
-        return value;
+        return (fallback as string) || key;
       }
     }
-    
-    return value || key;
+
+    return (value as string) || key;
   };
 
   return (

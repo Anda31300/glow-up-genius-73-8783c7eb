@@ -19,7 +19,7 @@ interface ReinforcementInfoCardProps {
     mode: string;
     breakthroughLevel: string;
   };
-  selectedStrategy?: any;
+  selectedStrategy?: { name?: string; description?: string } | null;
 }
 
 export const ReinforcementInfoCard = ({ reinforcementInfo, selectedStrategy }: ReinforcementInfoCardProps) => {

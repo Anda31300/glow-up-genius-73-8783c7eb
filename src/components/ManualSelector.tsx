@@ -6,7 +6,7 @@ import { ZoomIn, Move, Droplet, Palette, Sun } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ManualSelectorProps {
-  onSelect: (selection: any) => void;
+  onSelect: (selection: { areas: string[]; focus: string[] }) => void;
   imageUrl: string;
 }
 

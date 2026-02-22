@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Loader2, Search, Shield, User } from "lucide-react";
 
 const UsersManagement = () => {
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<Record<string, unknown>[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -34,9 +34,9 @@ const UsersManagement = () => {
       if (error) throw error;
 
       // Transform to include role for compatibility
-      const usersWithRoles = (profiles as any[])?.map((p: any) => ({
+      const usersWithRoles = (profiles as Record<string, unknown>[])?.map((p) => ({
         ...p,
-        role: (p.user_roles as any[])?.[0]?.role || 'user'
+        role: (p.user_roles as { role: string }[])?.[0]?.role || 'user'
       })) || [];
 
       setUsers(usersWithRoles);

@@ -19,7 +19,8 @@ import {
   buildFaithfulPrompt,
   buildCreativeEngine,
   getSignatureBlend,
-  sanitizePromptForGeneration
+  sanitizePromptForGeneration,
+  type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength } from "../_shared/universalMatrix.ts";
 import { sanitizeForLog } from "../_shared/securityGuards.ts";
@@ -302,7 +303,7 @@ serve(async (req) => {
         const encoder = new TextEncoder();
 
         // Helper pour envoyer des messages SSE (format standard)
-        const sendEvent = (data: any) => {
+        const sendEvent = (data: Record<string, unknown>) => {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
         };
 
@@ -324,7 +325,7 @@ serve(async (req) => {
           // ========================================
           // B. ANALYSE GEMINI (si pas de precomputed)
           // ========================================
-          let recipes: any[] = [];
+          let recipes: Record<string, unknown>[] = [];
           let geminiAnalysisData = analysisData;
           let coherentPrompt = '';
 
@@ -341,7 +342,7 @@ serve(async (req) => {
             try {
               const geminiResult = await callGeminiVisionForAnalysis(
                 image, category, subCategory, intensityMode, userLanguage, derivatives
-              ) as { recipes?: any[]; analysisData?: any; coherentPrompt?: string };  // Type assertion for Gemini response
+              ) as { recipes?: Record<string, unknown>[]; analysisData?: Record<string, unknown>; coherentPrompt?: string };  // Type assertion for Gemini response
               recipes = geminiResult.recipes || [];
               geminiAnalysisData = geminiResult.analysisData;
               coherentPrompt = geminiResult.coherentPrompt || '';
@@ -909,7 +910,7 @@ serve(async (req) => {
             // BUILD PROMPT (Faithful or Creative)
             // =========================================================
             let variantPrompt = "";
-            let signatureBlend: any = null; // v8.0.7: Declared outside for SSE access
+            let signatureBlend: SignatureBlendResult | null = null; // v8.0.7: Declared outside for SSE access
 
             if (renderMode === 'faithful') {
               // 🛡️ v10.3: Pass category for anatomical safety (human vs object terminology)

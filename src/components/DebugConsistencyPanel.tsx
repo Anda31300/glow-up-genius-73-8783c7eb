@@ -4,7 +4,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Code } from "lucide-react";
 
 interface DebugConsistencyPanelProps {
-  combination: any;
+  combination: Record<string, unknown>;
   score: number;
   lpips?: number;
 }
