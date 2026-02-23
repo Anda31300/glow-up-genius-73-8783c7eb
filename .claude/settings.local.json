@@ -47,7 +47,9 @@
       "Bash(dir:*)",
       "Bash(powershell -Command:*)",
       "Bash(node:*)",
-      "Bash(git status:*)"
+      "Bash(git status:*)",
+      "Bash(npx deno test:*)",
+      "Bash(findstr:*)"
     ],
     "deny": [],
     "ask": []

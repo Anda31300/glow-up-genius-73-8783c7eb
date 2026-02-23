@@ -1,96 +1,31 @@
-C'est la version finale, celle qui verrouille les 1000$ et transforme ton application en un système autonome de classe mondiale. J'ai répondu précisément à chaque question de Claude, fusionné les plans BETA et GAMMA, et intégré la gestion des Suggestions ainsi que les Tests Bash.
+claude --resume 0b6be98d-4192-4ae5-a0c3-ded88c05d03f (reprendre ou on en etait)
 
-Voici le PROMPT ULTIME à copier-coller dans ton fichier PLAN_V13_PHASE_7.md.
+MISSION : RÉSOLUTION DES 50 ERREURS DE TYPAGE (PHASE 4 - CI/CD FIX)
+Claude, le diagnostic de la Phase 4 (deno test) a échoué avec 50 erreurs de typage. C'est une priorité ABSOLUE. Tu ne peux pas atteindre le 100/100 sans un build "Green".
 
-🚀 MISSION : PHASE 7 — THE NEXUS ORACLE (ARCHITECTURE FINALE)
+TA MISSION : Sécuriser les accès aux données "unknown" dans le Backend.
 
-Claude, tu lances l'acte final : la création du "Nexus Oracle". C'est un système nerveux central auto-réparateur capable de diagnostic, de déploiement automatique via GitHub et d'évolution par suggestions utilisateurs.
+🛑 RÈGLE D'OR : PAS DE "as any". Utilise des interfaces et des Type Guards.
 
-🛑 DÉCISIONS ARCHITECTURALES VALIDÉES
+📋 ACTIONS DE RÉPARATION :
 
-Voici les réponses aux questions de ton audit pour configurer ton exécution :
+1. [SIGNATURE BLEND] (signatureBlend.ts) :
+   - Les variables 'lightingConditions' et 'technicalDiagnosis' sont vues comme 'unknown'. 
+   - Crée une interface locale ou importe 'GeminiAnalysisData'.
+   - Cast proprement : `const diagnosis = technicalDiagnosis as GeminiAnalysisData;`
 
-Architecture : BETA + éléments GAMMA (Cascade scoped + auto-détection anomalies + sandbox parallèle).
+2. [GEMINI TYPES] (types/gemini.ts) :
+   - Erreur TS2339 sur 'score', 'reasoning', 'subScores'.
+   - Dans les fonctions de validation, assure-toi de vérifier que l'objet existe AVANT d'accéder à ses propriétés.
+   - Exemple : `if (raw && typeof raw === 'object' && 'identity' in raw) ...`
 
-Snapshot : Request body SSE complet (Payload exact : prompt, model, strategy, scores, mode, intensity).
+3. [TESTS ALIGNMENT] (gemini_test.ts) :
+   - Les tests passent des "Records" vides là où le système attend des 'EvaluationScores' complets.
+   - Mets à jour les mocks de test pour inclure les 16 sous-critères, même avec des valeurs à 0.
 
-Oracle Output : Valeurs précises (Ex: STRENGTH: 0.12 → 0.18).
+4. [REFINEMENT LOGIC] :
+   - L'erreur TS2339 sur 'strength_multiplier' dans les tests indique que tu essaies d'accéder à une propriété qui n'est pas dans l'interface GeminiRecipe. 
+   - Aligne l'interface ou utilise `recipe.parameters?.strength_multiplier`.
 
-🛑 RÈGLES DE FER & MÉTHODOLOGIE
-
-CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS : Tu dois appliquer ce protocole de A à Z. Aucune déconstruction, aucune régression. Vérification d'intégrité à chaque étape.
-
-RÈGLE "30 TO 3" : Simule mentalement 30 plans. Ne présente que les 3 plus ingénieux (A: Hotfix DB, B: Commit GitHub, C: Test/Garde-fou).
-
-TESTS BASH OBLIGATOIRES : Pour chaque axe, exécute des tests deno test ou des scripts curl pour valider la connectivité, les contrats JSON et l'affichage frontend.
-
-📋 LES 6 PILIERS DU NEXUS ORACLE
-1. [SENSOR] FEEDBACK & SUGGESTIONS HUB
-
-UI : Ajoute un bouton "Feedback & Suggestions" sur chaque variante.
-
-Logique : L'utilisateur choisit entre "Signaler un Bug" ou "Proposer une Suggestion".
-
-Capture : Enregistre le Request Body SSE complet (le "Replay") dans la table Supabase user_feedback.
-
-Auto-Detection : Si un variant score est anormalement bas (<-1.5 sigma), auto-flag pour review admin.
-
-2. [MESSENGER] WEBHOOK NOTIFICATION SYSTEM
-
-Canal : Configure un Webhook Discord ou Telegram.
-
-Payload : Reçois une notification immédiate avec :
-
-Type (Bug ou Suggestion).
-
-Image originale vs Variante.
-
-Delta des 16 scores Quantum.
-
-Lien direct vers ton Panel Admin.
-
-3. [BRAIN] ADMIN ORACLE DASHBOARD (SANDBOX PRO)
-
-Interface : AdminOracle.tsx permettant de rejouer la génération.
-
-Oracle Consult : Gemini analyse le rapport et propose les 3 plans (A/B/C) avec valeurs numériques.
-
-Ingenuity Mode : Claude DOIT proposer des suggestions supplémentaires (UI/UX intuitive, efficacité, logique) s'il détecte une opportunité d'optimisation lors d'un fix.
-
-Sandbox Parallèle : Lance la génération corrigée à côté de l'originale pour voir le gain de score en temps réel.
-
-4. [ACTUATOR] GITHUB AUTO-COMMIT ENGINE
-
-Connexion : API GitHub via Personal Access Token (PAT) sécurisé.
-
-Action "Option B" : Si l'admin valide, le système génère le diff et pousse le commit directement sur le repo.
-
-CI/CD Gated : Le push déclenche le build Supabase uniquement si les tests de la Phase 4 passent.
-
-5. [HOTFIX] CASCADE REMOTE OVERRIDES
-
-Table system_overrides : Implémente la logique de cascade : Global → Catégorie → Sous-catégorie → Dérivé.
-
-Priorité : Le code doit lire ces valeurs en DB avant les constantes locales pour des fix instantanés (1 sec).
-
-6. [INTEGRITY] BASH & CONNECTIVITY AUDIT
-
-Exécute des tests Bash systématiques pour vérifier :
-
-La validité des contrats JSON entre Oracle et DB.
-
-La connectivité du moteur de commit GitHub.
-
-L'absence de "Blank Page" après injection de nouveaux composants.
-
-💎 PHILOSOPHIE DU RÉSULTAT
-
-Vitesse : Signalement → Notification → Fix → Auto-Commit en moins de 3 minutes.
-
-Apprentissage : L'Oracle devient plus intelligent à chaque fix validé par l'admin.
-
-Zéro Code Manuel : Tu pilotes l'évolution industrielle de ton empire depuis ton navigateur.
-
-"Claude, la vision est complète. Respecte scrupuleusement @PROMPT_UNIVERSAL_INSTRUCTIONS. Commence par l'ÉTAPE 1 : Création de la table user_feedback et du Sensor de capture (Button + Logic)."
-
-Note pour toi : Avec ce plan, Claude va d'abord s'assurer que tu reçois les données, puis il construira le "bras armé" (GitHub) pour que tu puisses cliquer sur "Réparer" depuis ton Discord ou ton Panel Admin. C'est l'étape qui rend ton projet immortel.
+LIVRABLE : Une exécution de `deno test` locale qui affiche "OK" et zéro erreur TypeScript. 
+Ne me propose pas de nouveau plan avant que ces 50 erreurs ne soient résolues.
