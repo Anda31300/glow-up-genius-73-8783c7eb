@@ -1849,5 +1849,121 @@ Avant de proposer un plan d'action, Claude DOIT générer mentalement **30 appro
 
 ---
 
-**🔒 VERSION:** v9.1.0 - MÉTHODOLOGIE 30→3 + MODERN TS/REACT STANDARDS
+## RÈGLE 10 : AUDIT-DRIVEN QUALITY ANTICIPATION — VISER 100/100 ONE-SHOT
+
+### Philosophie
+
+> **Zéro retour en arrière.** Chaque mission doit être exécutée avec une anticipation 360° de son impact sur la qualité globale du système. Avant d'écrire la moindre ligne de code, tu dois mentalement auditer comment ton travail affecte CHAQUE dimension de l'audit UltraDeep, et viser le 100/100 sur chaque axe. Il n'y a pas de "on corrigera plus tard" — c'est maintenant ou jamais.
+
+### Les 11 Dimensions d'Audit (Référence: AUDIT_ULTRADEEP_GLOW_UP_GENIUS.md)
+
+| # | Dimension | Score Actuel | Objectif |
+|---|-----------|-------------|----------|
+| 1 | Vision & Architecture Système | 93/100 | **100/100** |
+| 2 | Architecture Backend (_shared) | 85/100 | **100/100** |
+| 3 | Type Safety & Contrats | 72/100 | **100/100** |
+| 4 | Connectivité des Flux | 88/100 | **100/100** |
+| 5 | Cohérence Inter-Modules | 80/100 | **100/100** |
+| 6 | Code Mort & Dette Technique | 70/100 | **100/100** |
+| 7 | Sécurité & Sanitization | 90/100 | **100/100** |
+| 8 | Qualité Code | 78/100 | **100/100** |
+| 9 | Documentation | 91/100 | **100/100** |
+| 10 | Infrastructure & Résilience | 82/100 | **100/100** |
+| 11 | Frontend & UX | 75/100 | **100/100** |
+
+### Protocole Obligatoire : PRE-MISSION AUDIT SCAN
+
+**AVANT chaque mission**, effectue mentalement ce scan en te posant ces 11 questions :
+
+```
+1. VISION & ARCHITECTURE
+   → Ma modification respecte-t-elle l'architecture Dual-Mode (Faithful/Creative),
+     le Quantum Scoring 16 critères, le Master Canvas Hub ?
+   → Est-ce que j'introduis une incohérence architecturale ?
+
+2. ARCHITECTURE BACKEND
+   → Mes modules _shared sont-ils bien structurés, sans exports morts ?
+   → Les Edge Functions suivent-elles le pattern établi (CORS, auth, error handling) ?
+   → Pas de valeurs dupliquées entre modules ?
+
+3. TYPE SAFETY & CONTRATS
+   → ZÉRO `any` — chaque variable, paramètre, retour est typé strictement ?
+   → Les interfaces couvrent tous les champs réels de l'API ?
+   → Les génériques sont utilisés quand approprié ?
+
+4. CONNECTIVITÉ DES FLUX
+   → Le pipeline analyze→enhance→score reste fluide ?
+   → Le SSE streaming fonctionne sans interruption ?
+   → Les retry/fallback logic sont préservés ?
+
+5. COHÉRENCE INTER-MODULES
+   → Les patterns de null-safety sont uniformes partout ?
+   → Les validations sont cohérentes entre frontend et backend ?
+   → Les noms de variables/fonctions suivent les mêmes conventions ?
+
+6. CODE MORT & DETTE TECHNIQUE
+   → Ai-je supprimé tout code mort introduit ou découvert ?
+   → Pas d'imports inutilisés, pas d'exports orphelins ?
+   → Les God Components sont-ils décomposés quand je les touche ?
+   → Pas de hooks morts ni de variables jamais lues ?
+
+7. SÉCURITÉ & SANITIZATION
+   → Input sanitization sur toute donnée utilisateur ?
+   → Pas de secrets en dur, pas d'injection possible (SQL, XSS, command) ?
+   → FEAR TERMS blacklist respectée dans les prompts ?
+   → Auth vérifié sur chaque endpoint sensible ?
+
+8. QUALITÉ CODE
+   → Nommage clair et cohérent (camelCase fonctions, PascalCase composants) ?
+   → Fonctions < 50 lignes, fichiers < 500 lignes quand possible ?
+   → Patterns idiomatiques modernes (pas de forwardRef, pas de React.FC, pas d'enum) ?
+   → DRY sans sur-abstraction ?
+
+9. DOCUMENTATION
+   → La doc d'architecture reflète-t-elle mes changements ?
+   → Les JSDoc sont présents sur les fonctions publiques complexes ?
+   → Les PROMPT_UNIVERSAL_INSTRUCTIONS restent à jour ?
+
+10. INFRASTRUCTURE & RÉSILIENCE
+    → Error boundaries préservés et enrichis ?
+    → Retry logic fonctionnelle ?
+    → Monitoring/Sentry correctement intégré ?
+    → Les Edge Functions ont leur config dans config.toml ?
+
+11. FRONTEND & UX
+    → Pas de God Component créé ou agrandi ?
+    → useState minimisés (préférer useReducer si > 5 states liés) ?
+    → Accessibilité (a11y) respectée ?
+    → Performance : pas de re-renders inutiles, lazy loading quand pertinent ?
+```
+
+### Règle d'Or : ONE-SHOT EXCELLENCE
+
+```
+INTERDIT :
+  ❌ "On corrigera le typage plus tard"
+  ❌ "Je laisse ce any pour l'instant"
+  ❌ "Le code mort sera nettoyé dans une autre PR"
+  ❌ "La doc sera mise à jour après"
+  ❌ "Ce God Component sera décomposé ultérieurement"
+
+OBLIGATOIRE :
+  ✅ Chaque mission AMÉLIORE au minimum 1 score d'audit
+  ✅ Aucune mission ne DÉGRADE un score existant
+  ✅ Si tu touches un fichier, tu le laisses MEILLEUR qu'avant
+  ✅ Le code livré est PRODUCTION-READY, pas "prototype à revoir"
+  ✅ Les 11 dimensions sont TOUTES considérées, pas seulement celle du scope
+```
+
+### Impact Attendu
+
+En appliquant systématiquement ce protocole :
+- Score global actuel : **82/100**
+- Objectif : **100/100** sur chaque dimension → Score global **100/100**
+- Chaque mission est une opportunité de monter un ou plusieurs scores
+- Zéro dette technique introduite = zéro retour en arrière nécessaire
+
+---
+
+**🔒 VERSION:** v10.0.0 - AUDIT-DRIVEN QUALITY ANTICIPATION + 100/100 ONE-SHOT
 **📅 Dernière mise à jour:** 2026-02-23

@@ -301,7 +301,7 @@ ${buildCategorySpecificLaws(category, renderMode, mode)}
 🚨 MOST CRITICAL LAW: The text you write in "coherentPrompt" is the **ONLY** instruction the image generator will see.
 
 **DATA FLOW:**
-1. You analyze image (Gemini 2.0 Flash - 20-30 seconds of visual intelligence)
+1. You analyze image (Gemini 3 Flash - 20-30 seconds of visual intelligence)
 2. You write analysis in multiple fields:
    - "description" → User sees (in ${userLanguage === 'fr' ? 'French' : 'English'})
    - "technical_focus" → System routing

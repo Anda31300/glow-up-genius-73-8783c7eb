@@ -382,7 +382,7 @@ Return scores as JSON object ONLY (no text before or after).`;
     systemInstruction: { parts: [{ text: systemInstruction }] },
     generationConfig: {
       temperature: 0.3,  // Gemini 3: keep above 0.2 to avoid looping
-      maxOutputTokens: 512,
+      maxOutputTokens: 1024,  // Gemini 3: thinking tokens counted in budget, need headroom
       thinkingConfig: { thinkingLevel: 'minimal' },
     }
   };
@@ -597,7 +597,7 @@ Return ONLY the JSON object.`;
     systemInstruction: { parts: [{ text: systemInstruction }] },
     generationConfig: {
       temperature: 0.3,  // Gemini 3: keep above 0.2 to avoid looping
-      maxOutputTokens: 2048,
+      maxOutputTokens: 4096,  // Gemini 3: thinking tokens counted in budget, 16 quantum scores need room
       thinkingConfig: { thinkingLevel: 'minimal' },
     }
   };
@@ -1084,8 +1084,8 @@ ${exampleOutput}
     systemInstruction: { parts: [{ text: systemInstruction }] },
     generationConfig: {
       temperature: 0.3,  // Gemini 3: keep above 0.2 to avoid looping
-      maxOutputTokens: 2048,
-      thinkingConfig: { thinkingLevel: 'low' },
+      maxOutputTokens: 8192,  // Gemini 3: thinking tokens counted in budget, need room for 4 recipes + thinking
+      thinkingConfig: { thinkingLevel: 'minimal' },  // Vision already has detailed 16-point prompt, minimal thinking suffices
     }
   };
 

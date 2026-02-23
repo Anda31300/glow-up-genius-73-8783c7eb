@@ -1430,7 +1430,7 @@ serve(async (req) => {
     // ========================================
     // 🧠 GOLDEN MASTER v2.5.1 - PROMPT VERIFICATION
     // ========================================
-    console.log('[AI] 🧠 Calling Gemini 2.0 Flash with GOLDEN MASTER PROMPT (5 Universal Laws)...');
+    console.log('[AI] 🧠 Calling Gemini 3 Flash with GOLDEN MASTER PROMPT (5 Universal Laws)...');
     console.log('[AI] 🧠 PROMPT LENGTH:', prompt.length, 'characters');
     console.log('[AI] 🧠 PROMPT CONTAINS 5 UNIVERSAL LAWS:', prompt.includes('5 UNIVERSAL LAWS') ? '✅ YES' : '❌ NO');
     console.log('[AI] 🧠 PROMPT PREVIEW (first 500 chars):', prompt.substring(0, 500).replace(/\n/g, ' '));
