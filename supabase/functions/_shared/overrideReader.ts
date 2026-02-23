@@ -12,12 +12,27 @@ interface OverrideRow {
   scope_derivative: string | null;
 }
 
+interface OverrideQueryResult {
+  data: OverrideRow[] | null;
+  error: { message: string } | null;
+}
+
+interface OverrideSupabaseClient {
+  from: (table: string) => {
+    select: (cols: string) => {
+      eq: (col: string, val: unknown) => {
+        or: (filter: string) => Promise<OverrideQueryResult>;
+      };
+    };
+  };
+}
+
 /**
  * Fetch active overrides from system_overrides table with cascade merge.
  * Priority: derivative > subcategory > category > global (more specific wins).
  */
 export async function getOverrides(
-  supabaseClient: { from: (table: string) => { select: (cols: string) => { eq: (col: string, val: unknown) => { or: (filter: string) => Promise<{ data: OverrideRow[] | null; error: { message: string } | null }> } } } } },
+  supabaseClient: OverrideSupabaseClient,
   category?: string,
   subcategory?: string,
   derivative?: string
