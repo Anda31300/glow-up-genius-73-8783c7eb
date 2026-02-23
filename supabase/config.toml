@@ -24,5 +24,15 @@ verify_jwt = true
 [functions.refund-credits]
 verify_jwt = true
 
+[functions.consult-oracle]
+verify_jwt = true
+
+[functions.notify-webhook]
+verify_jwt = true
+
+# Phase 7: Telegram webhook receives unauthenticated callbacks from Telegram API
+[functions.telegram-handler]
+verify_jwt = false
+
 [functions.health]
 verify_jwt = false

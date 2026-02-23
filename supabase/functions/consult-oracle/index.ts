@@ -9,7 +9,7 @@ import { getCorsHeaders } from "../_shared/corsHeaders.ts";
  *   Option C (Test/Garde-fou): Regression test or guardrail
  */
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3-flash-preview';
 
 Deno.serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
@@ -123,6 +123,7 @@ Réponds en JSON strict avec cette structure exacte :
           temperature: 0.3,
           maxOutputTokens: 2048,
           responseMimeType: 'application/json',
+          thinkingConfig: { thinkingLevel: 'minimal' },
         },
       }),
     });

@@ -1792,6 +1792,41 @@ serve(async (req) => {
     captureException(error, { function: 'analyze-image', executionTime, category, subCategory, language, variantIndex, iterationCount });
     await sentryFlush();
 
+    // Phase 7: Auto-report error to Nexus Oracle pipeline
+    try {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL');
+      const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      if (supabaseUrl && supabaseKey) {
+        const supa = createClient(supabaseUrl, supabaseKey);
+        const { data: fbRecord } = await supa.from('user_feedback').insert({
+          feedback_type: 'bug',
+          bug_category: 'other',
+          description: `[AUTO] analyze-image error after ${executionTime}ms: ${errorMessage}`,
+          sse_request_body: { category, subCategory, language, variantIndex, iterationCount, enhancementMode: enhancementMode ?? null },
+          auto_flagged: true,
+          status: 'pending',
+        }).select('id').single();
+
+        if (fbRecord?.id) {
+          await fetch(`${supabaseUrl}/functions/v1/telegram-handler`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${supabaseKey}` },
+            body: JSON.stringify({
+              action: 'notify',
+              feedbackId: fbRecord.id,
+              feedbackType: 'bug',
+              bugCategory: 'other',
+              description: `[AUTO] analyze-image: ${errorMessage}`,
+              variantScores: null,
+              sseRequestBody: { category, subCategory, language, variantIndex, iterationCount },
+            }),
+          }).catch(tgErr => console.warn('[Auto-Report] Telegram notify failed (non-blocking):', tgErr));
+        }
+      }
+    } catch (autoReportErr) {
+      console.warn('[Auto-Report] Failed (non-blocking):', autoReportErr);
+    }
+
     return new Response(
       JSON.stringify({
         ok: false,

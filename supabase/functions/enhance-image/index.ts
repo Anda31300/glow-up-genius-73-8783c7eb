@@ -1586,6 +1586,41 @@ serve(async (req) => {
     captureException(error, { function: 'enhance-image', category, subCategory, intensityMode, renderMode, bananaModel });
     await sentryFlush();
 
+    // Phase 7: Auto-report error to Nexus Oracle pipeline
+    try {
+      const supabaseUrl = Deno.env.get('SUPABASE_URL');
+      const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+      if (supabaseUrl && supabaseKey) {
+        const supa = createClient(supabaseUrl, supabaseKey);
+        const { data: fbRecord } = await supa.from('user_feedback').insert({
+          feedback_type: 'bug',
+          bug_category: 'other',
+          description: `[AUTO] enhance-image fatal error: ${errMsg}`,
+          sse_request_body: { category, subCategory, intensityMode, renderMode, bananaModel },
+          auto_flagged: true,
+          status: 'pending',
+        }).select('id').single();
+
+        if (fbRecord?.id) {
+          await fetch(`${supabaseUrl}/functions/v1/telegram-handler`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${supabaseKey}` },
+            body: JSON.stringify({
+              action: 'notify',
+              feedbackId: fbRecord.id,
+              feedbackType: 'bug',
+              bugCategory: 'other',
+              description: `[AUTO] enhance-image: ${errMsg}`,
+              variantScores: null,
+              sseRequestBody: { category, subCategory, intensityMode, renderMode, bananaModel },
+            }),
+          }).catch(tgErr => console.warn('[Auto-Report] Telegram notify failed (non-blocking):', tgErr));
+        }
+      }
+    } catch (autoReportErr) {
+      console.warn('[Auto-Report] Failed (non-blocking):', autoReportErr);
+    }
+
     return new Response(
       JSON.stringify({ error: errMsg }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

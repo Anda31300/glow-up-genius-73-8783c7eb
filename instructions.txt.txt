@@ -1,5 +1,29 @@
-Claude, j'ai 19 vulnérabilités détectées par npm.
-Fais un npm audit pour voir quelles bibliothèques sont concernées.
-Corrige uniquement celles qui peuvent l'être sans introduire de 'Breaking Changes' (changements majeurs).
-Si une vulnérabilité nécessite un changement majeur, propose-moi un plan d'action avant de toucher à quoi que ce soit.
-Assure-toi que le projet compile toujours (npm run build) après tes corrections.
+🚀 MISSION : PHASE 7 — ACTIVATION DU NEXUS ORACLE (PLAN A)
+Claude, le diagnostic est validé. Nous passons à l'activation du système nerveux central. Ta mission est de rendre le Nexus Oracle 100% AUTOMATIQUE en suivant ton Plan A, tout en intégrant la migration Gemini 3.
+🛑 RÈGLE D'OR : @PROMPT_UNIVERSAL_INSTRUCTIONS
+Applique le protocole de A à Z. Ne déconstruis rien. Vérifie l'intégrité après chaque modification.
+🛑 RÈGLE DE RÉFLEXION : "30 TO 3"
+Avant d'implémenter chaque bloc, simule mentalement 30 approches et n'applique que les 3 meilleures.
+📋 ACTIONS DE CETTE PHASE D'ACTIVATION :
+1. [INFRA] GESTION DES SECRETS TELEGRAM & GITHUB
+Prépare les commandes supabase secrets set pour :
+TELEGRAM_BOT_TOKEN (Fourni par l'user)
+TELEGRAM_CHAT_ID (Fourni par l'user)
+GITHUB_PAT (Accès Contents: Read & Write)
+Ajoute la configuration dans supabase/config.toml pour autoriser les appels vers Telegram sans JWT si nécessaire.
+2. [BACKEND] AUTO-REPORTING & GEMINI 3 (Migration)
+Catch Blocks : Modifie analyze-image et enhance-image. En cas d'erreur (Gemini, Replicate, Timeout) :
+Insère un record dans user_feedback avec auto_flagged: true.
+Déclenche telegram-handler immédiatement.
+Gemini 3 Upgrade : Profites-en pour remplacer les alias -latest par gemini-3-flash-preview et implémenter la capture des Thought Signatures pour éviter les erreurs de validation Google.
+3. [FRONTEND] ERROR BRIDGE & useAutoReport
+Crée un hook useAutoReport.ts utilisé par GlobalErrorBoundary.tsx et les hooks d'analyse.
+Si une erreur frontend survient, le système doit envoyer un feedback silencieux avec le Snapshot Zustand complet pour que l'Admin puisse "revoir" l'erreur.
+4. [ORACLE] TELEGRAM COMMAND CENTER (V1)
+Mets à jour telegram-handler :
+Envoie une Notification Riche (Type, Error Message, Delta Scores).
+Ajoute les Boutons Inline : [Fix A (DB)], [Fix B (GitHub)], [Ignore].
+Le bouton [Fix B] doit appeler l'Oracle Gemini pour générer le correctif et le pusher via l'API GitHub.
+5. [INTEGRITY] BASH TESTING
+Exécute un test deno test sur telegram-handler pour vérifier qu'il ne boucle pas à l'infini (throttle).
+Simule une erreur curl sur analyze-image et vérifie que tu reçois bien la notification sur Telegram en moins de 5 secondes.

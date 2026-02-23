@@ -2,6 +2,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { addPendingHistory } from "@/lib/pendingQueue";
+import { useAutoReport } from "@/hooks/useAutoReport";
 
 // ========================================
 // TYPES
@@ -115,6 +116,7 @@ interface UseImageAnalysisDeps {
 // ========================================
 
 export function useImageAnalysis(deps: UseImageAnalysisDeps) {
+  const { reportError } = useAutoReport();
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisProgress, setAnalysisProgress] = useState<AnalysisProgress>({
@@ -561,6 +563,14 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         errorCode: msg,
         status
       });
+
+      // Phase 7: Silent auto-report to Nexus Oracle
+      reportError({
+        source: 'useImageAnalysis',
+        errorMessage: msg || 'Unknown analysis error',
+        errorStack: errObj?.stack,
+        context: { category: cat, subCategory: subCat, status, elapsedMs: Date.now() - analysisStartTime },
+      }).catch(() => { /* non-blocking */ });
 
       if (msg.includes('AI_TIMEOUT') || msg.includes('ANALYZE_TIMEOUT')) {
         toast.error('⏱️ Analyse trop longue', {

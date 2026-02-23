@@ -1,7 +1,8 @@
 {
   "version": "5",
   "redirects": {
-    "https://esm.sh/@supabase/supabase-js@2": "https://esm.sh/@supabase/supabase-js@2.87.1"
+    "https://esm.sh/@supabase/supabase-js@2": "https://esm.sh/@supabase/supabase-js@2.87.1",
+    "https://esm.sh/iceberg-js@^0.8.1?target=denonext": "https://esm.sh/iceberg-js@0.8.1?target=denonext"
   },
   "remote": {
     "https://deno.land/std@0.168.0/async/abortable.ts": "80b2ac399f142cc528f95a037a7d0e653296352d95c681e284533765961de409",
@@ -47,7 +48,17 @@
     "https://deno.land/x/imagescript@1.2.15/v2/ops/resize.mjs": "814e78ebce8eaf8f1f918688db7b52a141405e06a36ed4b25d04413d69e7d17b",
     "https://deno.land/x/imagescript@1.2.15/v2/ops/rotate.mjs": "a1b65616717bd2eed8db406affea3263b4674dada46b56441ef38167a187455d",
     "https://deno.land/x/imagescript@1.2.15/v2/util/mem.mjs": "4968d400dae069b4bf0ef4767c1802fd2cc7d15d90eda4cfadf5b4cd19b96c6d",
-    "https://esm.sh/@supabase/supabase-js@2.87.1": "103ac54a7a223047234abf729ea8474d1e107b63435db8f8e3d13b3d929859af"
+    "https://deno.land/x/sentry@7.109.0/index.mjs": "b71b37592167c49cce24f5cb097c55e6ff8cc90977ce0b66e0a7b0cc7add1d6a",
+    "https://esm.sh/@supabase/auth-js@2.87.1/denonext/auth-js.mjs": "df648c4de803ec1cbffe08566cc4bdc203a89eb75856528b965f43dd4b877088",
+    "https://esm.sh/@supabase/functions-js@2.87.1/denonext/functions-js.mjs": "cefdfdefe3d6a8aaa6268f1109a73d5fb431015e8f604a4d73bd554dba6e1c1e",
+    "https://esm.sh/@supabase/postgrest-js@2.87.1/denonext/postgrest-js.mjs": "ee1bcda955a878440196503923a535e18ff2fd1f20dd0582f652a435ba5a9a10",
+    "https://esm.sh/@supabase/realtime-js@2.87.1/denonext/realtime-js.mjs": "e6815bdb6aff1fdbabfc9d264f026112c58d51571daf1e1529c76e0e26b53970",
+    "https://esm.sh/@supabase/storage-js@2.87.1/denonext/storage-js.mjs": "8468ef6bef2daf31940837decd8bdde9f5b1e35eec66dd9af3a409562a556088",
+    "https://esm.sh/@supabase/supabase-js@2.87.1": "103ac54a7a223047234abf729ea8474d1e107b63435db8f8e3d13b3d929859af",
+    "https://esm.sh/@supabase/supabase-js@2.87.1/denonext/supabase-js.mjs": "0dbd3020edc204c8e0cec556f1ab35207bc00e76cfe978b621cb64941f6aa287",
+    "https://esm.sh/iceberg-js@0.8.1/denonext/iceberg-js.mjs": "d839d81a2e3966500ca2cdd0c1cb458e9608bacfc91f7bb67a69b2e878dcdb4f",
+    "https://esm.sh/iceberg-js@0.8.1?target=denonext": "58c849d7fe2bf4eca4a84eb501e83c161a7d8c34ca1bec15a962b3bec3062633",
+    "https://esm.sh/tslib@2.8.1/denonext/tslib.mjs": "c38da5dd6da6281964435002ce204cd586634fe3bdfb24a0ee116f48cf3292e9"
   },
   "workspace": {
     "packageJson": {
@@ -82,6 +93,7 @@
         "npm:@radix-ui/react-toggle-group@^1.1.10",
         "npm:@radix-ui/react-toggle@^1.1.9",
         "npm:@radix-ui/react-tooltip@^1.2.7",
+        "npm:@sentry/browser@^10.39.0",
         "npm:@sentry/react@^10.39.0",
         "npm:@supabase/supabase-js@^2.58.0",
         "npm:@tailwindcss/typography@~0.5.16",

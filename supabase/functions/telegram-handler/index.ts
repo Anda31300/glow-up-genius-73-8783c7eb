@@ -19,7 +19,28 @@ import { initSentry, captureException, flush as sentryFlush } from "../_shared/s
  *    → Fix C: Dismiss / mark as guardrail
  */
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3-flash-preview';
+
+// ─── Throttle: prevent auto-report spam ─────────────────────────
+// Key = source function name, Value = timestamp of last notification
+const _throttleMap = new Map<string, number>();
+const THROTTLE_WINDOW_MS = 60_000; // 1 minute between same-source auto-reports
+
+function isThrottled(description: string): boolean {
+  // Only throttle auto-reports (prefixed with [AUTO])
+  if (!description?.startsWith('[AUTO')) return false;
+  // Extract source: "[AUTO] analyze-image: ..." → "analyze-image"
+  const match = description.match(/\[AUTO(?:-FE)?\]\s*([^:]+)/);
+  const key = match?.[1]?.trim() || 'unknown';
+  const now = Date.now();
+  const last = _throttleMap.get(key) || 0;
+  if (now - last < THROTTLE_WINDOW_MS) {
+    console.log(`[telegram-handler] Throttled auto-report from ${key} (${Math.round((now - last) / 1000)}s since last)`);
+    return true;
+  }
+  _throttleMap.set(key, now);
+  return false;
+}
 
 // ─── Telegram API helpers ───────────────────────────────────────
 
@@ -162,6 +183,7 @@ async function callOracle(prompt: string): Promise<Record<string, unknown> | nul
         temperature: 0.3,
         maxOutputTokens: 2048,
         responseMimeType: 'application/json',
+        thinkingConfig: { thinkingLevel: 'minimal' },
       },
     }),
   });
@@ -207,9 +229,16 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
     sseRequestBody?: Record<string, unknown>;
   };
 
+  // Throttle auto-reports to prevent spam
+  const descStr = typeof description === 'string' ? description : '';
+  if (isThrottled(descStr)) {
+    return new Response(JSON.stringify({ throttled: true }), { status: 200 });
+  }
+
+  const isAutoReport = descStr.startsWith('[AUTO');
   const isBug = feedbackType === 'bug';
-  const typeEmoji = isBug ? '🐛' : '💡';
-  const typeLabel = isBug ? 'BUG' : 'SUGGESTION';
+  const typeEmoji = isAutoReport ? '🤖' : (isBug ? '🐛' : '💡');
+  const typeLabel = isAutoReport ? 'AUTO-BUG' : (isBug ? 'BUG' : 'SUGGESTION');
   const categoryLine = bugCategory ? `\n📁 Catégorie: ${bugCategory}` : '';
   const descLine = description ? `\n📝 ${description}` : '';
   const scoresText = buildScoresText(variantScores || null);
@@ -245,7 +274,8 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
   }
 
   // Call Oracle and send detailed plans as second message
-  if (feedbackId && isBug) {
+  // Skip Oracle for auto-reports (no meaningful user description to analyze)
+  if (feedbackId && isBug && !isAutoReport) {
     try {
       const oraclePrompt = buildOraclePrompt({
         feedbackType,

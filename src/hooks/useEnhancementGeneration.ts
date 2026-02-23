@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { translations } from "@/lib/translations";
+import { autoReportError } from "@/hooks/useAutoReport";
 import {
   ScoreHistory,
   AdaptiveGoal,
@@ -524,6 +525,15 @@ export async function executeGeneration(
     if (watchdogTimer) clearTimeout(watchdogTimer);
   } catch (error: unknown) {
     const err = error as Error & { message?: string };
+
+    // Phase 7: Silent auto-report to Nexus Oracle
+    autoReportError({
+      source: 'executeGeneration',
+      errorMessage: err.message || 'Enhancement failed',
+      errorStack: err.stack,
+      context: { category: ctx.category, subCategory: ctx.subCategory, renderMode: ctx.renderMode, enhancementMode: ctx.enhancementMode },
+    }).catch(() => { /* non-blocking */ });
+
     if (err.message?.includes('402') || err.message?.includes('Payment Required')) {
       toast.error('Crédits insuffisants: 10 requis pour améliorer.', {
         description: 'Rechargez vos crédits pour continuer',
@@ -719,6 +729,16 @@ export async function executeRefinement(
     }
   } catch (error) {
     console.error('[handleRefine] Error:', error);
+
+    // Phase 7: Silent auto-report to Nexus Oracle
+    const refErr = error instanceof Error ? error : new Error(String(error));
+    autoReportError({
+      source: 'executeRefinement',
+      errorMessage: refErr.message,
+      errorStack: refErr.stack,
+      context: { category: ctx.category, subCategory: ctx.subCategory },
+    }).catch(() => { /* non-blocking */ });
+
     toast.error(ctx.language === 'fr' ? "Erreur lors de l'affinage. Veuillez réessayer." : 'Error during refinement. Please try again.');
     ctx.setLastRefinementResult({ ...refinementResult, success: false });
   } finally {

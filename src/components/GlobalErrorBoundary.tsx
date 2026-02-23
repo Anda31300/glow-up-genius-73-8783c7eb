@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import Logo from '@/components/Logo';
 import { AlertTriangle } from 'lucide-react';
 import { logger } from '@/lib/logger';
+import { autoReportError } from '@/hooks/useAutoReport';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -47,10 +48,13 @@ export class GlobalErrorBoundary extends React.Component<ErrorBoundaryProps, Err
       errorInfo
     });
 
-    // TODO: Send to error tracking service
-    // errorTrackingService.captureException(error, {
-    //   extra: { componentStack: errorInfo.componentStack }
-    // });
+    // Phase 7: Auto-report to Nexus Oracle pipeline
+    autoReportError({
+      source: 'GlobalErrorBoundary',
+      errorMessage: error.message,
+      errorStack: error.stack,
+      componentStack: errorInfo.componentStack ?? undefined,
+    }).catch(() => { /* non-blocking */ });
   }
 
   handleReset = () => {

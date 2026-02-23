@@ -21,7 +21,7 @@ import {
 const API_TIMEOUT_MS = DEFAULT_FETCH_TIMEOUT_MS; // 90000ms
 
 // Configuration constante
-const GEMINI_FLASH_MODEL = 'gemini-2.5-flash'; // Gemini 2.5 Flash stable — Thought Signatures ready
+const GEMINI_FLASH_MODEL = 'gemini-3-flash-preview'; // Gemini 3 Flash — thinkingLevel: minimal for cost control
 
 // ========================================
 // 🧠 THOUGHT SIGNATURES: Gemini 3 reasoning coherence
@@ -42,18 +42,23 @@ export function getLastThoughtSignature(): string | null {
  * Checks top-level thought_signature, fallback to thought, then candidate-level.
  */
 export function extractThoughtSignature(responseData: Record<string, unknown>): string | null {
+  // Top-level envelope
   if (responseData.thought_signature && typeof responseData.thought_signature === 'string') {
-    console.log('[ThoughtSignature] Captured thought_signature from response');
     return responseData.thought_signature as string;
   }
   if (responseData.thought && typeof responseData.thought === 'string') {
-    console.log('[ThoughtSignature] Captured thought from response');
     return responseData.thought as string;
   }
+  // Candidate-level
   const candidates = responseData.candidates as Array<Record<string, unknown>> | undefined;
   if (candidates?.[0]?.thought_signature && typeof candidates[0].thought_signature === 'string') {
-    console.log('[ThoughtSignature] Captured thought_signature from candidate');
     return candidates[0].thought_signature as string;
+  }
+  // Gemini 3: thoughtSignature lives inside parts[0] alongside text/functionCall
+  const content = candidates?.[0]?.content as Record<string, unknown> | undefined;
+  const parts = content?.parts as Array<Record<string, unknown>> | undefined;
+  if (parts?.[0]?.thoughtSignature && typeof parts[0].thoughtSignature === 'string') {
+    return parts[0].thoughtSignature as string;
   }
   return null;
 }
@@ -227,14 +232,16 @@ export function detectAspectRatio(imageBase64: string): string {
 export async function callGeminiText(prompt: string, systemInstruction?: string): Promise<string> {
   const apiKey = Deno.env.get('GOOGLE_API_KEY');
   if (!apiKey) throw new Error('GOOGLE_API_KEY is not configured');
+  console.log(`[aiClient] API key detected (length: ${apiKey.length}, model: ${GEMINI_FLASH_MODEL})`);
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
 
   const payload: Record<string, unknown> = {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
-      temperature: 0.7,
-      maxOutputTokens: 65536, // Maximum pour Gemini 2.5 Flash (permet 4 stratégies complètes)
+      temperature: 1.0, // Gemini 3 default (lower values cause looping)
+      maxOutputTokens: 65536,
+      thinkingConfig: { thinkingLevel: 'low' },
     },
   };
 
@@ -291,7 +298,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
  * GEMINI FLASH IMAGE SCORING (ULTRA-FAST)
  * ========================================
  *
- * ✅ Score an image using Gemini 2.5 Flash (ultra-fast vision model)
+ * ✅ Score an image using Gemini 3 Flash (ultra-fast vision model)
  * ✅ Returns 4-factor scores in <2 seconds (NO cold start vs Replicate 40-60s)
  * ✅ Replaces Llama 3.2 Vision for scoring (Plan A implementation)
  *
@@ -374,8 +381,9 @@ Return scores as JSON object ONLY (no text before or after).`;
     }],
     systemInstruction: { parts: [{ text: systemInstruction }] },
     generationConfig: {
-      temperature: 0.1,  // Low for consistent scoring
-      maxOutputTokens: 512
+      temperature: 0.3,  // Gemini 3: keep above 0.2 to avoid looping
+      maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'minimal' },
     }
   };
 
@@ -588,8 +596,9 @@ Return ONLY the JSON object.`;
     }],
     systemInstruction: { parts: [{ text: systemInstruction }] },
     generationConfig: {
-      temperature: 0.15,  // Slightly higher for reasoning diversity
-      maxOutputTokens: 2048  // More tokens for detailed reasoning
+      temperature: 0.3,  // Gemini 3: keep above 0.2 to avoid looping
+      maxOutputTokens: 2048,
+      thinkingConfig: { thinkingLevel: 'minimal' },
     }
   };
 
@@ -1053,7 +1062,7 @@ ${exampleOutput}
 **CRITICAL: Output ONLY the JSON object. NO markdown blocks, NO explanations before/after.**
 **CRITICAL: Recipe names and descriptions MUST be SPECIFIC to "${subCategory}"${derivativeContext ? ` and "${derivativeContext}"` : ''}, NOT generic!**`;
 
-  console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 2.5 Flash...');
+  console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 3 Flash...');
 
   // 🧠 v8.0.13 BRAIN WAKE UP: Log which mode we're using
   if (customSystemPrompt) {
@@ -1074,8 +1083,9 @@ ${exampleOutput}
     }],
     systemInstruction: { parts: [{ text: systemInstruction }] },
     generationConfig: {
-      temperature: 0.2,  // Slightly higher for creative recipe names
-      maxOutputTokens: 2048  // Need more tokens for full analysis
+      temperature: 0.3,  // Gemini 3: keep above 0.2 to avoid looping
+      maxOutputTokens: 2048,
+      thinkingConfig: { thinkingLevel: 'low' },
     }
   };
 
@@ -2113,8 +2123,9 @@ Return JSON with severity score and flags.`;
       }],
       systemInstruction: { parts: [{ text: systemPrompt }] },
       generationConfig: {
-        temperature: 0.1,  // Low temperature for consistent analysis
-        maxOutputTokens: 1024
+        temperature: 0.3,  // Gemini 3: keep above 0.2 to avoid looping
+        maxOutputTokens: 1024,
+        thinkingConfig: { thinkingLevel: 'minimal' },
       }
     };
 

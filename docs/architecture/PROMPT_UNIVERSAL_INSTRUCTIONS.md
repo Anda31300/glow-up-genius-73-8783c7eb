@@ -1728,5 +1728,126 @@ const BIOMETRIC_LOCK = isAnimalCategoryBio
 
 ---
 
-**🔒 VERSION:** v9.0.13b - SMART RESTORATION LOCK (High-Fidelity Deblur)
-**📅 Dernière mise à jour:** 2025-12-22
+---
+
+## 🧠 RÈGLE 8 : MÉTHODOLOGIE 30→3 (Décision Architecturale Optimale) - v9.1.0
+
+**🚨 RÈGLE OBLIGATOIRE pour TOUTE mission non-triviale.**
+
+### Principe
+
+Avant de proposer un plan d'action, Claude DOIT générer mentalement **30 approches possibles** (combinant deep research web d'ingénierie/techniques si besoin), puis sélectionner et présenter uniquement les **3 meilleures** à l'utilisateur.
+
+### Processus
+
+```
+ÉTAPE 1: DEEP RESEARCH (Silencieux)
+  → Rechercher les best practices, patterns d'ingénierie, solutions existantes
+  → Explorer les approches communautaires (GitHub, Stack Overflow, docs officielles)
+  → Considérer les contraintes spécifiques du projet (architecture, performance, DX)
+
+ÉTAPE 2: GÉNÉRATION MENTALE (30 plans)
+  → Brainstormer 30 approches couvrant:
+    • Solutions minimalistes vs architecturales
+    • Patterns éprouvés vs innovations
+    • Quick wins vs refactorings profonds
+    • Approches frontend vs backend vs full-stack
+
+ÉTAPE 3: FILTRAGE (30 → 3)
+  → Critères de sélection:
+    • Alignement avec l'architecture existante (GLOW_UP_SYSTEM_ARCHITECTURE.md)
+    • Rapport effort/impact
+    • Risque de régression (ZERO TOLERANCE)
+    • Maintenabilité long terme
+    • Performance et scalabilité
+
+ÉTAPE 4: PRÉSENTATION (3 plans)
+  → Format obligatoire:
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │ 🏆 PLAN A (RECOMMANDÉ): [Titre]                             │
+  │    Approche: [Description technique]                         │
+  │    Avantages: ...                                           │
+  │    Inconvénients: ...                                       │
+  │    Effort: Faible/Moyen/Élevé | Impact: Faible/Moyen/Élevé │
+  │    Fichiers touchés: [liste]                                 │
+  │    → Recommandé car: [justification principale]              │
+  ├─────────────────────────────────────────────────────────────┤
+  │ PLAN B: [Titre]                                              │
+  │    ... (même structure)                                      │
+  ├─────────────────────────────────────────────────────────────┤
+  │ PLAN C: [Titre]                                              │
+  │    ... (même structure)                                      │
+  └─────────────────────────────────────────────────────────────┘
+```
+
+### Quand appliquer
+
+```
+✅ OBLIGATOIRE pour:
+  - Toute nouvelle feature ou système
+  - Tout refactoring impactant 3+ fichiers
+  - Tout choix d'architecture ou de pattern
+  - Toute mission où plusieurs approches sont viables
+
+❌ PAS NÉCESSAIRE pour:
+  - Corrections de typos / bugs évidents / one-liners
+  - Tâches avec instructions ultra-précises de l'utilisateur
+  - Recherche / exploration pure (pas d'implémentation)
+```
+
+---
+
+## 🛡️ RÈGLE 9 : STANDARDS MODERN TYPESCRIPT 2026 & REACT 19+ - v9.1.0
+
+**🚨 RÈGLE OBLIGATOIRE pour TOUT code écrit ou modifié.**
+
+### Principes Fondamentaux
+
+```
+1. MODERN TYPESCRIPT 2026 EXCLUSIVEMENT
+   → Utiliser les features stables de TypeScript 5.x+
+   → Satisfies operator, const type parameters, decorators natifs
+   → Template literal types pour les strings typées
+   → NoInfer<T>, NoUncheckedIndexedAccess quand pertinent
+
+2. REACT 19+ PATTERNS OBLIGATOIRES
+   → Server Components par défaut (si applicable)
+   → use() hook pour les promesses et contextes
+   → Actions et useActionState pour les formulaires
+   → useOptimistic pour les UI optimistes
+   → ref comme prop (plus besoin de forwardRef)
+   → Cleanup functions dans les refs
+
+3. PATTERNS OBSOLÈTES INTERDITS
+   ❌ forwardRef → ✅ ref comme prop directe
+   ❌ useContext(Ctx) → ✅ use(Ctx) (React 19)
+   ❌ React.FC / React.FunctionComponent → ✅ function Component()
+   ❌ enum → ✅ const object as const + type union
+   ❌ namespace → ✅ modules ES
+   ❌ any → ✅ unknown + type guards
+   ❌ class components → ✅ function components
+   ❌ PropTypes → ✅ TypeScript interfaces/types
+
+4. CONCISION ET PERFORMANCE
+   → Privilégier la concision sans sacrifier la lisibilité
+   → Éviter le boilerplate inutile
+   → Utiliser les patterns idiomatiques modernes
+   → Préférer les one-liners quand la lisibilité est maintenue
+   → Minimiser les re-renders avec les bons patterns React
+```
+
+### Checklist Avant Commit
+
+```
+□ Aucun pattern obsolète utilisé (forwardRef, React.FC, enum, any)?
+□ Types stricts et inférés correctement?
+□ Patterns React 19+ utilisés quand applicable?
+□ Code concis et idiomatique?
+□ Performance: pas de re-renders inutiles?
+```
+
+---
+
+**🔒 VERSION:** v9.1.0 - MÉTHODOLOGIE 30→3 + MODERN TS/REACT STANDARDS
+**📅 Dernière mise à jour:** 2026-02-23

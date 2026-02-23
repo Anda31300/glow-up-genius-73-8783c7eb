@@ -55,7 +55,10 @@
       "Bash(powershell.exe:*)",
       "Bash(npx:*)",
       "Bash(npm audit:*)",
-      "WebFetch(domain:ai.google.dev)"
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(git show:*)",
+      "WebFetch(domain:docs.cloud.google.com)",
+      "Bash(curl:*)"
     ],
     "deny": [],
     "ask": []
