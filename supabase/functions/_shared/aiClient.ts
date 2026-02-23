@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sanitizePromptForGeneration } from "./promptGenerator.ts";
 import { createTimeoutSignal, DEFAULT_FETCH_TIMEOUT_MS } from "./securityGuards.ts";
+import { captureException, captureMessage } from "./sentryHelper.ts";
 import {
   EvaluationScores,
   validateEvaluationScores,
@@ -20,7 +21,97 @@ import {
 const API_TIMEOUT_MS = DEFAULT_FETCH_TIMEOUT_MS; // 90000ms
 
 // Configuration constante
-const GEMINI_FLASH_MODEL = 'gemini-2.0-flash-exp'; // Le seul qui supporte tout actuellement
+const GEMINI_FLASH_MODEL = 'gemini-3-flash-preview'; // Gemini 3 — Thought Signatures support
+
+// ========================================
+// 🧠 THOUGHT SIGNATURES: Gemini 3 reasoning coherence
+// ========================================
+// Gemini 3 may include a thought_signature in the API response envelope.
+// We capture it from every call so callers can pass it forward in multi-turn flows.
+// ========================================
+
+let _lastThoughtSignature: string | null = null;
+
+/** Get the thought signature from the last Gemini API call (if any). */
+export function getLastThoughtSignature(): string | null {
+  return _lastThoughtSignature;
+}
+
+/**
+ * Extract thought signature from Gemini API response for reasoning coherence.
+ * Checks top-level thought_signature, fallback to thought, then candidate-level.
+ */
+export function extractThoughtSignature(responseData: Record<string, unknown>): string | null {
+  if (responseData.thought_signature && typeof responseData.thought_signature === 'string') {
+    console.log('[ThoughtSignature] Captured thought_signature from response');
+    return responseData.thought_signature as string;
+  }
+  if (responseData.thought && typeof responseData.thought === 'string') {
+    console.log('[ThoughtSignature] Captured thought from response');
+    return responseData.thought as string;
+  }
+  const candidates = responseData.candidates as Array<Record<string, unknown>> | undefined;
+  if (candidates?.[0]?.thought_signature && typeof candidates[0].thought_signature === 'string') {
+    console.log('[ThoughtSignature] Captured thought_signature from candidate');
+    return candidates[0].thought_signature as string;
+  }
+  return null;
+}
+
+/**
+ * Include thought signature in payload for multi-turn reasoning coherence.
+ */
+function buildPayloadWithSignature(
+  payload: Record<string, unknown>,
+  sig: string | null
+): Record<string, unknown> {
+  if (sig) return { ...payload, thought_signature: sig };
+  return payload;
+}
+
+// ========================================
+// 🛡️ SENTRY: Gemini signature error detection
+// ========================================
+
+/**
+ * Detect and log Gemini signature-related errors to Sentry.
+ * Returns true if the error was signature-related.
+ */
+function handleGeminiSignatureError(
+  status: number,
+  errorText: string,
+  functionName: string
+): boolean {
+  const isSignatureError =
+    errorText.includes('thought_signature') ||
+    errorText.includes('thought signature') ||
+    errorText.includes('THOUGHT_SIGNATURE') ||
+    errorText.includes('reasoning_signature') ||
+    (status === 400 && errorText.includes('signature'));
+
+  if (isSignatureError) {
+    console.error(`[${functionName}] SIGNATURE ERROR DETECTED:`, errorText.substring(0, 500));
+
+    captureException(
+      new Error(`Gemini Signature Error in ${functionName}: ${errorText.substring(0, 200)}`),
+      {
+        function: functionName,
+        category: 'gemini_signature_error',
+        errorCode: String(status),
+        errorBody: errorText.substring(0, 1000),
+        model: GEMINI_FLASH_MODEL,
+      }
+    );
+
+    captureMessage(
+      `[SIGNATURE ERROR] ${functionName} - Gemini ${GEMINI_FLASH_MODEL} returned signature validation error (HTTP ${status})`,
+      'error'
+    );
+
+    return true;
+  }
+  return false;
+}
 
 // ========================================
 // 🎯 v3.0.2 FIX: ASPECT RATIO DETECTION
@@ -143,7 +234,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 65536, // Maximum pour Gemini 2.0 Flash Exp (permet 4 stratégies complètes)
+      maxOutputTokens: 65536, // Maximum pour Gemini 3 Flash (permet 4 stratégies complètes)
     },
   };
 
@@ -162,10 +253,12 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
 
     if (!response.ok) {
       const errorData = await response.text();
+      handleGeminiSignatureError(response.status, errorData, 'callGeminiText');
       throw new Error(`Gemini API Error ${response.status}: ${errorData}`);
     }
 
     const data = await response.json();
+    _lastThoughtSignature = extractThoughtSignature(data);
 
     // Parsing robuste
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -198,7 +291,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
  * GEMINI FLASH IMAGE SCORING (ULTRA-FAST)
  * ========================================
  *
- * ✅ Score an image using Gemini 2.0 Flash (ultra-fast vision model)
+ * ✅ Score an image using Gemini 3 Flash (ultra-fast vision model)
  * ✅ Returns 4-factor scores in <2 seconds (NO cold start vs Replicate 40-60s)
  * ✅ Replaces Llama 3.2 Vision for scoring (Plan A implementation)
  *
@@ -296,10 +389,12 @@ Return scores as JSON object ONLY (no text before or after).`;
 
   if (!response.ok) {
     const errorText = await response.text();
+    handleGeminiSignatureError(response.status, errorText, 'scoreImageWithGemini');
     throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
   }
 
   const data = await response.json();
+  _lastThoughtSignature = extractThoughtSignature(data);
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
 
   // Extract JSON (handle markdown wrapping)
@@ -508,11 +603,13 @@ Return ONLY the JSON object.`;
 
   if (!response.ok) {
     const errorText = await response.text();
+    handleGeminiSignatureError(response.status, errorText, 'scoreImageWithQuantumScoring');
     console.error('[QuantumScoring] ❌ Gemini API Error:', errorText);
     throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
   }
 
   const data = await response.json();
+  _lastThoughtSignature = extractThoughtSignature(data);
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
 
   // Extract JSON (handle markdown wrapping)
@@ -956,7 +1053,7 @@ ${exampleOutput}
 **CRITICAL: Output ONLY the JSON object. NO markdown blocks, NO explanations before/after.**
 **CRITICAL: Recipe names and descriptions MUST be SPECIFIC to "${subCategory}"${derivativeContext ? ` and "${derivativeContext}"` : ''}, NOT generic!**`;
 
-  console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 2.0 Flash...');
+  console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 3 Flash...');
 
   // 🧠 v8.0.13 BRAIN WAKE UP: Log which mode we're using
   if (customSystemPrompt) {
@@ -966,7 +1063,7 @@ ${exampleOutput}
     console.log('⚠️ [FALLBACK] Using default systemInstruction (no Golden Master)');
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
 
   const payload = {
     contents: [{
@@ -992,11 +1089,13 @@ ${exampleOutput}
 
   if (!response.ok) {
     const errorText = await response.text();
+    handleGeminiSignatureError(response.status, errorText, 'callGeminiVisionForAnalysis');
     console.error('[callGeminiVisionForAnalysis] API Error:', errorText);
     throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
   }
 
   const data = await response.json();
+  _lastThoughtSignature = extractThoughtSignature(data);
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
 
   console.log('[callGeminiVisionForAnalysis] Response received, length:', text.length);
@@ -1646,8 +1745,8 @@ export async function callNanoBananaImageGeneration(
         version: NANOBANANA_VERSION,
         payload: {
           input: {
-            promptLength: input.prompt.length,
-            promptStart: input.prompt.substring(0, 200),
+            promptLength: String(input.prompt).length,
+            promptStart: String(input.prompt).substring(0, 200),
             hasImageInput: !!input.image_input,
             hasNegativePrompt: !!input.negative_prompt,
             aspectRatio: input.aspect_ratio,
@@ -2002,7 +2101,7 @@ Analyze IMAGE 2 for over-processing artifacts compared to IMAGE 1.
 Return JSON with severity score and flags.`;
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_FLASH_MODEL}:generateContent?key=${apiKey}`;
 
     const payload = {
       contents: [{
@@ -2031,11 +2130,13 @@ Return JSON with severity score and flags.`;
 
     if (!response.ok) {
       const errorText = await response.text();
+      handleGeminiSignatureError(response.status, errorText, 'detectOverProcessingWithGemini');
       console.error('[SafetyGuardrails] ❌ Gemini API Error:', response.status, errorText);
       throw new Error(`Gemini API Error: ${response.status}`);
     }
 
     const data = await response.json();
+    _lastThoughtSignature = extractThoughtSignature(data);
     const responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
     // Extract JSON from response (handle markdown code blocks)

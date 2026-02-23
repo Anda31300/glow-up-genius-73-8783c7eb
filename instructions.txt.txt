@@ -1,31 +1,5 @@
-claude --resume 0b6be98d-4192-4ae5-a0c3-ded88c05d03f (reprendre ou on en etait)
-
-MISSION : RÉSOLUTION DES 50 ERREURS DE TYPAGE (PHASE 4 - CI/CD FIX)
-Claude, le diagnostic de la Phase 4 (deno test) a échoué avec 50 erreurs de typage. C'est une priorité ABSOLUE. Tu ne peux pas atteindre le 100/100 sans un build "Green".
-
-TA MISSION : Sécuriser les accès aux données "unknown" dans le Backend.
-
-🛑 RÈGLE D'OR : PAS DE "as any". Utilise des interfaces et des Type Guards.
-
-📋 ACTIONS DE RÉPARATION :
-
-1. [SIGNATURE BLEND] (signatureBlend.ts) :
-   - Les variables 'lightingConditions' et 'technicalDiagnosis' sont vues comme 'unknown'. 
-   - Crée une interface locale ou importe 'GeminiAnalysisData'.
-   - Cast proprement : `const diagnosis = technicalDiagnosis as GeminiAnalysisData;`
-
-2. [GEMINI TYPES] (types/gemini.ts) :
-   - Erreur TS2339 sur 'score', 'reasoning', 'subScores'.
-   - Dans les fonctions de validation, assure-toi de vérifier que l'objet existe AVANT d'accéder à ses propriétés.
-   - Exemple : `if (raw && typeof raw === 'object' && 'identity' in raw) ...`
-
-3. [TESTS ALIGNMENT] (gemini_test.ts) :
-   - Les tests passent des "Records" vides là où le système attend des 'EvaluationScores' complets.
-   - Mets à jour les mocks de test pour inclure les 16 sous-critères, même avec des valeurs à 0.
-
-4. [REFINEMENT LOGIC] :
-   - L'erreur TS2339 sur 'strength_multiplier' dans les tests indique que tu essaies d'accéder à une propriété qui n'est pas dans l'interface GeminiRecipe. 
-   - Aligne l'interface ou utilise `recipe.parameters?.strength_multiplier`.
-
-LIVRABLE : Une exécution de `deno test` locale qui affiche "OK" et zéro erreur TypeScript. 
-Ne me propose pas de nouveau plan avant que ces 50 erreurs ne soient résolues.
+Claude, j'ai 19 vulnérabilités détectées par npm.
+Fais un npm audit pour voir quelles bibliothèques sont concernées.
+Corrige uniquement celles qui peuvent l'être sans introduire de 'Breaking Changes' (changements majeurs).
+Si une vulnérabilité nécessite un changement majeur, propose-moi un plan d'action avant de toucher à quoi que ce soit.
+Assure-toi que le projet compile toujours (npm run build) après tes corrections.

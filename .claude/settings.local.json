@@ -49,7 +49,12 @@
       "Bash(node:*)",
       "Bash(git status:*)",
       "Bash(npx deno test:*)",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(xargs:*)",
+      "Bash(where.exe:*)",
+      "Bash(powershell.exe:*)",
+      "Bash(npx:*)",
+      "Bash(npm audit:*)"
     ],
     "deny": [],
     "ask": []

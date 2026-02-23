@@ -31,7 +31,7 @@ export async function initSentry(): Promise<void> {
   }
 
   try {
-    _Sentry = await import('https://deno.land/x/sentry@7.109.0/index.mjs');
+    _Sentry = await import('https://deno.land/x/sentry@7.109.0/index.mjs') as unknown as SentrySDK;
     _Sentry!.init({
       dsn,
       defaultIntegrations: false,
