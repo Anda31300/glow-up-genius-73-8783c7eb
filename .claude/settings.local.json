@@ -54,7 +54,8 @@
       "Bash(where.exe:*)",
       "Bash(powershell.exe:*)",
       "Bash(npx:*)",
-      "Bash(npm audit:*)"
+      "Bash(npm audit:*)",
+      "WebFetch(domain:ai.google.dev)"
     ],
     "deny": [],
     "ask": []

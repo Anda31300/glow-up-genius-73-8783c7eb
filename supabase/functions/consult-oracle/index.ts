@@ -9,7 +9,7 @@ import { getCorsHeaders } from "../_shared/corsHeaders.ts";
  *   Option C (Test/Garde-fou): Regression test or guardrail
  */
 
-const GEMINI_MODEL = 'gemini-3-flash-preview';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 
 Deno.serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);

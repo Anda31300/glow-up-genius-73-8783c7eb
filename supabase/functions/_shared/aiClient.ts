@@ -21,7 +21,7 @@ import {
 const API_TIMEOUT_MS = DEFAULT_FETCH_TIMEOUT_MS; // 90000ms
 
 // Configuration constante
-const GEMINI_FLASH_MODEL = 'gemini-3-flash-preview'; // Gemini 3 — Thought Signatures support
+const GEMINI_FLASH_MODEL = 'gemini-2.5-flash'; // Gemini 2.5 Flash stable — Thought Signatures ready
 
 // ========================================
 // 🧠 THOUGHT SIGNATURES: Gemini 3 reasoning coherence
@@ -234,7 +234,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.7,
-      maxOutputTokens: 65536, // Maximum pour Gemini 3 Flash (permet 4 stratégies complètes)
+      maxOutputTokens: 65536, // Maximum pour Gemini 2.5 Flash (permet 4 stratégies complètes)
     },
   };
 
@@ -291,7 +291,7 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
  * GEMINI FLASH IMAGE SCORING (ULTRA-FAST)
  * ========================================
  *
- * ✅ Score an image using Gemini 3 Flash (ultra-fast vision model)
+ * ✅ Score an image using Gemini 2.5 Flash (ultra-fast vision model)
  * ✅ Returns 4-factor scores in <2 seconds (NO cold start vs Replicate 40-60s)
  * ✅ Replaces Llama 3.2 Vision for scoring (Plan A implementation)
  *
@@ -1053,7 +1053,7 @@ ${exampleOutput}
 **CRITICAL: Output ONLY the JSON object. NO markdown blocks, NO explanations before/after.**
 **CRITICAL: Recipe names and descriptions MUST be SPECIFIC to "${subCategory}"${derivativeContext ? ` and "${derivativeContext}"` : ''}, NOT generic!**`;
 
-  console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 3 Flash...');
+  console.log('[callGeminiVisionForAnalysis] Starting complete analysis with Gemini 2.5 Flash...');
 
   // 🧠 v8.0.13 BRAIN WAKE UP: Log which mode we're using
   if (customSystemPrompt) {

@@ -19,7 +19,7 @@ import { initSentry, captureException, flush as sentryFlush } from "../_shared/s
  *    → Fix C: Dismiss / mark as guardrail
  */
 
-const GEMINI_MODEL = 'gemini-3-flash-preview';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 
 // ─── Telegram API helpers ───────────────────────────────────────
 
