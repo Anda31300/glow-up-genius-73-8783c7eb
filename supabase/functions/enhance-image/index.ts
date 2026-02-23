@@ -1583,7 +1583,7 @@ serve(async (req) => {
     console.error("[enhance-image] ❌ FATAL ERROR:", error);
     const errMsg = error instanceof Error ? error.message : 'Unknown error';
 
-    captureException(error, { function: 'enhance-image' });
+    captureException(error, { function: 'enhance-image', category, subCategory, intensityMode, renderMode, bananaModel });
     await sentryFlush();
 
     return new Response(

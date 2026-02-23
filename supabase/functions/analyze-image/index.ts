@@ -1789,7 +1789,7 @@ serve(async (req) => {
     console.error('[Error] Request failed after', executionTime, 'ms:', errorMessage);
     console.error('[Error] Stack:', error instanceof Error ? error.stack : 'No stack trace');
 
-    captureException(error, { function: 'analyze-image', executionTime });
+    captureException(error, { function: 'analyze-image', executionTime, category, subCategory, language, variantIndex, iterationCount });
     await sentryFlush();
 
     return new Response(

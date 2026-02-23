@@ -4,8 +4,22 @@
 // DSN from environment variable SENTRY_DSN
 // ========================================
 
+interface SentryScope {
+  setExtras: (ctx: Record<string, unknown>) => void;
+  setTag: (key: string, value: string) => void;
+  setUser: (user: { id: string } | null) => void;
+}
+
+interface SentrySDK {
+  init: (opts: Record<string, unknown>) => void;
+  withScope: (cb: (scope: SentryScope) => void) => void;
+  captureException: (err: unknown) => void;
+  captureMessage: (msg: string, level: string) => void;
+  flush: (timeout: number) => Promise<void>;
+}
+
 let _initialized = false;
-let _Sentry: { init: (opts: Record<string, unknown>) => void; withScope: (cb: (scope: { setExtras: (ctx: Record<string, unknown>) => void }) => void) => void; captureException: (err: unknown) => void; captureMessage: (msg: string, level: string) => void; flush: (timeout: number) => Promise<void> } | null = null;
+let _Sentry: SentrySDK | null = null;
 
 export async function initSentry(): Promise<void> {
   if (_initialized) return;
@@ -18,10 +32,10 @@ export async function initSentry(): Promise<void> {
 
   try {
     _Sentry = await import('https://deno.land/x/sentry@7.109.0/index.mjs');
-    _Sentry.init({
+    _Sentry!.init({
       dsn,
-      defaultIntegrations: false, // Required for Deno 1.45 compatibility
-      tracesSampleRate: 0.2,
+      defaultIntegrations: false,
+      tracesSampleRate: 1.0,
       environment: Deno.env.get('SENTRY_ENVIRONMENT') || 'production',
     });
     _initialized = true;
@@ -41,11 +55,14 @@ export function captureException(
   }
 
   try {
-    _Sentry.withScope((scope: { setExtras: (ctx: Record<string, unknown>) => void }) => {
+    _Sentry.withScope((scope: SentryScope) => {
       if (context) {
         scope.setExtras(context);
+        if (context.userId) scope.setUser({ id: String(context.userId) });
+        if (context.function) scope.setTag('edge_function', String(context.function));
+        if (context.category) scope.setTag('category', String(context.category));
       }
-      _Sentry.captureException(error);
+      _Sentry!.captureException(error);
     });
   } catch (err) {
     console.error('[Sentry] captureException failed:', err);

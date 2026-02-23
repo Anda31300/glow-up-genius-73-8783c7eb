@@ -53,22 +53,29 @@ export function useFeedback() {
         return false;
       }
 
-      // Notify webhook after successful insert
-      try {
-        await supabase.functions.invoke('notify-webhook', {
-          body: {
-            feedbackType: submission.feedbackType,
-            bugCategory: submission.bugCategory,
-            description: submission.description,
-            imageUrl: submission.imageUrl,
-            originalImageUrl: submission.originalImageUrl,
-            variantScores: submission.variantScores,
-          }
-        });
-      } catch (webhookErr) {
-        // Non-blocking: webhook failure shouldn't affect user experience
-        console.warn('[useFeedback] Webhook notification failed:', webhookErr);
-      }
+      // Notify webhooks after successful insert (non-blocking)
+      const notifyBody = {
+        feedbackType: submission.feedbackType,
+        bugCategory: submission.bugCategory,
+        description: submission.description,
+        imageUrl: submission.imageUrl,
+        originalImageUrl: submission.originalImageUrl,
+        variantScores: submission.variantScores,
+        sseRequestBody: submission.sseRequestBody,
+      };
+
+      // Discord webhook
+      supabase.functions.invoke('notify-webhook', { body: notifyBody })
+        .catch((err: unknown) => console.warn('[useFeedback] Discord webhook failed:', err));
+
+      // Telegram bot (includes Oracle auto-consultation for bugs)
+      supabase.functions.invoke('telegram-handler', {
+        body: {
+          action: 'notify',
+          feedbackId: submission.historyId,
+          ...notifyBody,
+        },
+      }).catch((err: unknown) => console.warn('[useFeedback] Telegram notification failed:', err));
 
       toast.success(
         language === 'fr'
