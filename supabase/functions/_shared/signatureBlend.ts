@@ -1064,17 +1064,18 @@ export function getSignatureBlend(
   // 🎯 v9.6: Pass removalPoints to V3 (Editorial) for Magic Eraser exception
   // 🛡️ v10.3: Pass isHumanCategory for anatomical safety
   // 🛡️ v10.2: Pass catLower to V3/V4 for POLYMORPHIC category adaptation (Food/Animal/Product)
+  const safeData: Record<string, unknown> = analysisData || {};
   switch (blendIndex) {
     case 0:
-      return buildPuristBlend(analysisData, derivative, intensity, isHumanCategory);
+      return buildPuristBlend(safeData, derivative, intensity, isHumanCategory);
     case 1:
-      return buildSculptorBlend(analysisData, derivative, intensity, isHumanCategory);
+      return buildSculptorBlend(safeData, derivative, intensity, isHumanCategory);
     case 2:
-      return buildEditorialBlend(analysisData, derivative, intensity, removalPoints, isHumanCategory, catLower);
+      return buildEditorialBlend(safeData, derivative, intensity, removalPoints, isHumanCategory, catLower);
     case 3:
-      return buildCorrectorBlend(analysisData, derivative, intensity, isHumanCategory, catLower);
+      return buildCorrectorBlend(safeData, derivative, intensity, isHumanCategory, catLower);
     default:
-      return buildPuristBlend(analysisData, derivative, intensity, isHumanCategory);
+      return buildPuristBlend(safeData, derivative, intensity, isHumanCategory);
   }
 }
 
@@ -1097,7 +1098,7 @@ function buildPuristBlend(
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
 
   // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
-  const lightingConditions = analysisData?.lighting_conditions || '';
+  const lightingConditions = String(analysisData?.lighting_conditions || '');
   const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V1 SCULPTOR] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, warmthAllowed=${thermal.warmthAllowed}%, kelvin=${thermal.kelvinEstimate}K`);
 
@@ -1248,7 +1249,7 @@ function buildSculptorBlend(
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
 
   // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
-  const lightingConditions = analysisData?.lighting_conditions || '';
+  const lightingConditions = String(analysisData?.lighting_conditions || '');
   const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V2 COLORIST] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, kelvin=${thermal.kelvinEstimate}K`);
 
@@ -1451,7 +1452,7 @@ function buildEditorialBlend(
   }
 
   // v9.2.2: KELVIN-SPECTRUM ENGINE + DERIVATIVE OVERRIDE
-  const lightingConditions = analysisData?.lighting_conditions || '';
+  const lightingConditions = String(analysisData?.lighting_conditions || '');
   const thermal = getThermalProfile(lightingConditions, derivative);
   console.log(`[V3 OPTICIAN] 🌡️ KELVIN-SPECTRUM: profile=${thermal.profile}, kelvin=${thermal.kelvinEstimate}K`);
 
@@ -1460,7 +1461,7 @@ function buildEditorialBlend(
   console.log(`[V3 OPTICIAN] 🔮 QUANTUM FUSION: scenario=${quantumFusion.scenario}`);
 
   // v10.0: DYNAMIC BLUR QUANTUM CALCULATOR - Adjust sharpening based on signal quality
-  const technicalDiagnosis = analysisData?.technical_diagnosis || {};
+  const technicalDiagnosis = (analysisData?.technical_diagnosis || {}) as { sharpness?: string; noise_level?: string; exposure?: string; white_balance?: string };
   const blurQuantum = calculateDynamicBlurBoost(
     technicalDiagnosis.sharpness,
     lightingConditions,
@@ -1659,7 +1660,7 @@ function buildCorrectorBlend(
 ): SignatureBlendResult {
   // v9.1.0: DIGITAL DARKROOM intensity modulation
   const strength = { subtle: 0.5, balanced: 1.0, intense: 1.5 }[intensity] || 1.0;
-  const diagnosis = analysisData?.technical_diagnosis;
+  const diagnosis = (analysisData?.technical_diagnosis || {}) as { exposure?: string; white_balance?: string; noise_level?: string; sharpness?: string };
 
   // v9.1.1: GET DERIVATIVE-SPECIFIC MODIFIERS
   const dzp = getDerivativeZonePriority(derivative);

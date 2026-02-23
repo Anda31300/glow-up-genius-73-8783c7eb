@@ -6,6 +6,7 @@ import {
   convertLegacyToEvaluationScores,
   CRITICAL_THRESHOLD,
 } from "./gemini.ts";
+import type { EvaluationScores } from "./gemini.ts";
 
 // ========================================
 // validateEvaluationScores
@@ -123,8 +124,8 @@ Deno.test("convertLegacyToEvaluationScores - reasoning mentions legacy", () => {
 // calculateRefinementGoal
 // ========================================
 
-function makeScores(overrides: Record<string, unknown> = {}): Record<string, unknown> {
-  const base = {
+function makeScores(overrides: Partial<EvaluationScores> = {}): EvaluationScores {
+  const base: EvaluationScores = {
     identity: { score: 8, reasoning: "", subScores: { osteological: 8, skin_texture: 8, skin_tone: 8, feature_fidelity: 8 } },
     theme: { score: 8, reasoning: "", subScores: { lighting_match: 8, background_logic: 8, outfit_coherence: 8, mood_alignment: 8 } },
     aesthetics: { score: 8, reasoning: "", subScores: { color_harmony: 8, depth_bokeh: 8, composition: 8, visual_pop: 8 } },
@@ -207,7 +208,7 @@ Deno.test("validateGeminiRecipe - valid recipe passes through", () => {
   };
   const result = validateGeminiRecipe(recipe);
   assertEquals(result.name, "Test Strategy");
-  assertEquals(result.strength_multiplier, 1.2);
+  assertEquals(result.parameters.strength_multiplier, 1.2);
   assertStringIncludes(result.coherentPrompt, "Enhance");
 });
 
@@ -225,19 +226,19 @@ Deno.test("validateGeminiRecipe - empty coherentPrompt triggers Smart-Rescue", (
 Deno.test("validateGeminiRecipe - strength_multiplier clamped to range", () => {
   const tooLow = validateGeminiRecipe({ strength_multiplier: 0.1 });
   const tooHigh = validateGeminiRecipe({ strength_multiplier: 5.0 });
-  assertEquals(tooLow.strength_multiplier >= 0.3, true);
-  assertEquals(tooHigh.strength_multiplier <= 2.5, true);
+  assertEquals(tooLow.parameters.strength_multiplier >= 0.3, true);
+  assertEquals(tooHigh.parameters.strength_multiplier <= 2.5, true);
 });
 
 Deno.test("validateGeminiRecipe - missing strength defaults to 1.0", () => {
   const result = validateGeminiRecipe({ name: "Test" });
-  assertEquals(result.strength_multiplier, 1.0);
+  assertEquals(result.parameters.strength_multiplier, 1.0);
 });
 
 Deno.test("validateGeminiRecipe - empty object returns valid structure", () => {
   const result = validateGeminiRecipe({});
   assertEquals(typeof result.name, "string");
   assertEquals(typeof result.coherentPrompt, "string");
-  assertEquals(typeof result.strength_multiplier, "number");
+  assertEquals(typeof result.parameters.strength_multiplier, "number");
   assertEquals(Array.isArray(result.technical_focus), true);
 });

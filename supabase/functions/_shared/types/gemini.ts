@@ -153,9 +153,9 @@ export type RefinementGoal =
  * 🧪 Validates and normalizes an EvaluationScores object
  * Auto-fixes missing fields with sensible defaults
  */
-export function validateEvaluationScores(raw: Record<string, unknown>): EvaluationScores {
+export function validateEvaluationScores(raw: Record<string, unknown> | null | undefined): EvaluationScores {
   const clamp = (val: unknown): number => {
-    const num = parseFloat(val);
+    const num = parseFloat(String(val));
     if (!Number.isFinite(num)) return 5.0;
     return Math.max(0, Math.min(10, Math.round(num * 2) / 2));
   };
@@ -188,26 +188,32 @@ export function validateEvaluationScores(raw: Record<string, unknown>): Evaluati
     resolution: clamp(sub?.resolution)
   });
 
+  // Safely extract categories as Record objects
+  const identity = (raw?.identity && typeof raw.identity === 'object' ? raw.identity : {}) as Record<string, unknown>;
+  const theme = (raw?.theme && typeof raw.theme === 'object' ? raw.theme : {}) as Record<string, unknown>;
+  const aesthetics = (raw?.aesthetics && typeof raw.aesthetics === 'object' ? raw.aesthetics : {}) as Record<string, unknown>;
+  const technical = (raw?.technical && typeof raw.technical === 'object' ? raw.technical : {}) as Record<string, unknown>;
+
   return {
     identity: {
-      score: clamp(raw?.identity?.score),
-      reasoning: raw?.identity?.reasoning || 'Identity analysis pending',
-      subScores: validateIdentitySubScores(raw?.identity?.subScores)
+      score: clamp(identity.score),
+      reasoning: String(identity.reasoning || 'Identity analysis pending'),
+      subScores: validateIdentitySubScores(identity.subScores as Record<string, unknown> | undefined)
     },
     theme: {
-      score: clamp(raw?.theme?.score),
-      reasoning: raw?.theme?.reasoning || 'Theme analysis pending',
-      subScores: validateThemeSubScores(raw?.theme?.subScores)
+      score: clamp(theme.score),
+      reasoning: String(theme.reasoning || 'Theme analysis pending'),
+      subScores: validateThemeSubScores(theme.subScores as Record<string, unknown> | undefined)
     },
     aesthetics: {
-      score: clamp(raw?.aesthetics?.score),
-      reasoning: raw?.aesthetics?.reasoning || 'Aesthetics analysis pending',
-      subScores: validateAestheticsSubScores(raw?.aesthetics?.subScores)
+      score: clamp(aesthetics.score),
+      reasoning: String(aesthetics.reasoning || 'Aesthetics analysis pending'),
+      subScores: validateAestheticsSubScores(aesthetics.subScores as Record<string, unknown> | undefined)
     },
     technical: {
-      score: clamp(raw?.technical?.score),
-      reasoning: raw?.technical?.reasoning || 'Technical analysis pending',
-      subScores: validateTechnicalSubScores(raw?.technical?.subScores)
+      score: clamp(technical.score),
+      reasoning: String(technical.reasoning || 'Technical analysis pending'),
+      subScores: validateTechnicalSubScores(technical.subScores as Record<string, unknown> | undefined)
     },
     final_score: clamp(raw?.final_score)
   };
@@ -597,13 +603,14 @@ export function validateGeminiRecipe(recipe: Record<string, unknown>, index?: nu
     recipe.coherentPrompt = promptParts.join(' ');
 
     console.log(`[Smart-Rescue v2.0] ✅ Generated ENGLISH physics prompt from technical_focus: [${technicalFocus.join(', ')}]`);
-    console.log(`[Smart-Rescue v2.0] 🧠 Rescued coherentPrompt (${recipe.coherentPrompt.length} chars): ${recipe.coherentPrompt.substring(0, 100)}...`);
-  } else if (recipe.coherentPrompt.length < 50) {
-    console.warn(`⚠️ ${recipeLabel} coherentPrompt short (${recipe.coherentPrompt.length} chars). Expected 50+ chars from Gemini.`);
+    console.log(`[Smart-Rescue v2.0] 🧠 Rescued coherentPrompt (${String(recipe.coherentPrompt).length} chars): ${String(recipe.coherentPrompt).substring(0, 100)}...`);
+  } else if (String(recipe.coherentPrompt).length < 50) {
+    console.warn(`⚠️ ${recipeLabel} coherentPrompt short (${String(recipe.coherentPrompt).length} chars). Expected 50+ chars from Gemini.`);
   }
 
   // 🛠️ AUTO-FIX: strength_multiplier fallback (NEVER throw error)
-  let strength = recipe.parameters?.strength_multiplier || recipe.strength_multiplier;
+  const params = (recipe.parameters && typeof recipe.parameters === 'object' ? recipe.parameters : {}) as Record<string, unknown>;
+  let strength = (params.strength_multiplier as number) || (recipe.strength_multiplier as number);
 
   if (!strength || typeof strength !== 'number') {
     console.warn(`[Auto-Fix] ⚠️ ${recipeLabel} missing strength_multiplier. Using fallback 1.0`);
@@ -616,20 +623,21 @@ export function validateGeminiRecipe(recipe: Record<string, unknown>, index?: nu
   }
 
   // v9.0.11: BAGRED EXTERMINATION - Clean coherentPrompt from Gemini hallucinations
-  let cleanedPrompt = recipe.coherentPrompt
+  const promptStr = String(recipe.coherentPrompt || '');
+  let cleanedPrompt = promptStr
     .replace(/\bbagRED\b/gi, 'background')
     .replace(/\bbag\s*RED\b/gi, 'background')
     .replace(/\bbackgr[oe]und\s*RED\b/gi, 'background');
 
   // Normalize structure (guaranteed valid at this point)
   return {
-    index: recipe.index || 0,
-    name: recipe.name || 'Unknown Recipe',
-    description: recipe.description || '',
+    index: (recipe.index as number) || 0,
+    name: String(recipe.name || 'Unknown Recipe'),
+    description: String(recipe.description || ''),
     coherentPrompt: cleanedPrompt, // v9.0.11: Now sanitized + guaranteed to exist
-    technical_focus: recipe.technical_focus || [],
+    technical_focus: Array.isArray(recipe.technical_focus) ? recipe.technical_focus : [],
     parameters: {
-      ...recipe.parameters,
+      ...params,
       strength_multiplier: strength
     }
   };
@@ -645,7 +653,7 @@ function buildFallbackCoherentPrompt(recipe: Record<string, unknown>, index: num
   const parts: string[] = [];
 
   // 1. Base description
-  const baseDesc = recipe.description || recipe.name || `Image enhancement strategy ${index}`;
+  const baseDesc = String(recipe.description || recipe.name || `Image enhancement strategy ${index}`);
   parts.push(baseDesc);
 
   // 2. Technical focus instructions

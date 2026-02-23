@@ -161,18 +161,18 @@ export function getAnimalVocabulary(textureType?: 'FUR' | 'FEATHER' | 'SCALE'): 
   const animalVocab = ORGANIC_VOCABULARY.animal as AnimalVocabularySet;
 
   // Select coat type based on texture
-  let coatVocab = animalVocab.fur; // Default to fur
+  let coatVocab: string = animalVocab.fur; // Default to fur
   if (textureType === 'FEATHER') {
-    coatVocab = animalVocab.feathers;
+    coatVocab = animalVocab.feathers ?? animalVocab.fur;
   } else if (textureType === 'SCALE') {
-    coatVocab = animalVocab.scales;
+    coatVocab = animalVocab.scales ?? animalVocab.fur;
   }
 
   return {
     eyes: animalVocab.eyes,
     nose: animalVocab.nose,
     coat: coatVocab,
-    whiskers: animalVocab.whiskers
+    whiskers: animalVocab.whiskers ?? ''
   };
 }
 
