@@ -1,21 +1,24 @@
-MISSION : FIX INFRA - Deno Lockfile Version Mismatch
-Claude, le CI/CD échoue avec l'erreur : "Unsupported lockfile version '5'". C'est un blocage de version entre l'environnement local et GitHub Actions.
+MISSION : RÉSOLUTION DU BLOCAGE DE DÉPLOIEMENT (LOCKFILE VERSION 5)
+Claude, le déploiement Supabase échoue sur la fonction 'consult-oracle' à cause du `deno.lock` en version 5. Le serveur de déploiement Supabase ne le supporte pas encore.
 
-TA MISSION : Aligner les versions de Deno partout.
+TA MISSION : Nettoyer l'infrastructure de déploiement.
 
-🛑 ÉTAPE 1 : MISE À JOUR GITHUB ACTIONS
-- Ouvre le fichier `.github/workflows/test.yml` (ou équivalent).
-- Dans l'étape `setup-deno`, force la version à la plus récente :
-  `uses: denoland/setup-deno@v1`
-  `with: deno-version: v1.45.2` (ou v2.0 si tu es prêt pour le saut).
+🛑 ÉTAPE 1 : SUPPRESSION DU LOCKFILE OBSOLÈTE
+- Supprime physiquement le fichier `supabase/functions/deno.lock`. 
+- C'est ce fichier qui contient la "Version 5" et qui fait crasher le container de déploiement.
 
-🛑 ÉTAPE 2 : RÉGÉNÉRATION DU LOCKFILE
-- Dans le terminal local, exécute la commande de nettoyage :
-  `deno cache --lock=deno.lock --lock-write supabase/functions/_shared/*.ts`
-- Cela va réécrire le fichier `deno.lock` avec un format propre et compatible.
+🛑 ÉTAPE 2 : MISE À JOUR DU WORKFLOW GITHUB
+- Ouvre ton fichier de workflow (ex: `.github/workflows/deploy.yml`).
+- Dans l'étape de déploiement, ajoute le flag `--no-lock` à la commande de déploiement pour éviter que Supabase n'essaie de lire un lockfile incompatible.
+- Commande cible : `supabase functions deploy --no-lock --project-ref ***`
 
-🛑 ÉTAPE 3 : PUSH & TEST
-- Commit les changements : `fix: upgrade deno version and lockfile`.
-- Vérifie que le pipeline GitHub redevient "Vert".
+🛑 ÉTAPE 3 : ALIGNEMENT DES VERSIONS SUPABASE
+- Assure-toi que le workflow utilise la dernière version du CLI Supabase :
+  `uses: supabase/setup-cli@v1`
+  `with: version: latest`
 
-LIVRABLE : Un pipeline CI/CD qui passe avec succès.
+🛑 ÉTAPE 4 : TEST DE DÉPLOIEMENT
+- Commit et Push : `fix: remove incompatible deno lockfile for supabase deploy`.
+- Vérifie que la fonction 'consult-oracle' (ton cerveau Oracle !) est bien déployée.
+
+LIVRABLE : Un pipeline de déploiement qui passe au vert sans erreur de lockfile.
