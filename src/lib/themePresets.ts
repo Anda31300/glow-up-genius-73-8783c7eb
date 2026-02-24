@@ -8,6 +8,7 @@
 
 export type PillarPresetId = 'neon' | 'golden' | 'arctic' | 'sakura' | 'slate' | 'forest' | 'ocean' | 'espresso';
 
+/** Generic theme-level labels (used for Color Base selector) */
 export const PILLAR_PRESET_LABELS: Record<PillarPresetId, { en: string; fr: string }> = {
   neon: { en: 'Neon Genesis', fr: 'Neon Genesis' },
   golden: { en: 'Golden Hour', fr: 'Heure Dorée' },
@@ -17,6 +18,60 @@ export const PILLAR_PRESET_LABELS: Record<PillarPresetId, { en: string; fr: stri
   forest: { en: 'Forest Calm', fr: 'Forêt' },
   ocean: { en: 'Ocean Breeze', fr: 'Océan' },
   espresso: { en: 'Espresso', fr: 'Espresso' },
+};
+
+/** Per-pillar descriptive labels — each pillar has unique names for each preset */
+export const PILLAR_SLOT_LABELS: Record<string, Record<PillarPresetId, { en: string; fr: string }>> = {
+  p1: { // ADN Visuel — Textures & Effects
+    neon:     { en: 'Glassmorphism',  fr: 'Glassmorphisme' },
+    golden:   { en: 'Film Grain',     fr: 'Grain Film' },
+    arctic:   { en: 'Frost Glass',    fr: 'Verre Givré' },
+    sakura:   { en: 'Soft Dots',      fr: 'Points Doux' },
+    slate:    { en: 'Line Grid',      fr: 'Grille Lignes' },
+    forest:   { en: 'Organic Grain',  fr: 'Grain Organique' },
+    ocean:    { en: 'Aqua Dots',      fr: 'Points Aqua' },
+    espresso: { en: 'Vintage Grain',  fr: 'Grain Vintage' },
+  },
+  p2: { // Structure — Radius, Padding, Gaps
+    neon:     { en: 'Rounded Tech',   fr: 'Arrondi Tech' },
+    golden:   { en: 'Classic',        fr: 'Classique' },
+    arctic:   { en: 'Clean Medium',   fr: 'Médium Net' },
+    sakura:   { en: 'Extra Round',    fr: 'Extra Arrondi' },
+    slate:    { en: 'Sharp Edge',     fr: 'Bords Vifs' },
+    forest:   { en: 'Soft Natural',   fr: 'Naturel Doux' },
+    ocean:    { en: 'Balanced',       fr: 'Équilibré' },
+    espresso: { en: 'Retro Square',   fr: 'Rétro Carré' },
+  },
+  p3: { // Typography — Fonts & Weights
+    neon:     { en: 'Tech Mono',      fr: 'Tech Mono' },
+    golden:   { en: 'Serif Luxe',     fr: 'Serif Luxe' },
+    arctic:   { en: 'Clean Sans',     fr: 'Sans Pur' },
+    sakura:   { en: 'Elegant Serif',  fr: 'Serif Élégant' },
+    slate:    { en: 'Bold Minimal',   fr: 'Minimal Gras' },
+    forest:   { en: 'Warm Sans',      fr: 'Sans Chaleureux' },
+    ocean:    { en: 'Mixed Sans',     fr: 'Sans Mixte' },
+    espresso: { en: 'Vintage Serif',  fr: 'Serif Vintage' },
+  },
+  p4: { // Kinetics — Speed & Easing
+    neon:     { en: 'Spring Pop',     fr: 'Rebond Vif' },
+    golden:   { en: 'Slow Elegant',   fr: 'Lent Élégant' },
+    arctic:   { en: 'Smooth Glide',   fr: 'Glissé Doux' },
+    sakura:   { en: 'Gentle Float',   fr: 'Flottement' },
+    slate:    { en: 'Instant Snap',   fr: 'Snap Instant' },
+    forest:   { en: 'Organic Ease',   fr: 'Aisé Naturel' },
+    ocean:    { en: 'Wave Flow',      fr: 'Flux Vague' },
+    espresso: { en: 'Warm Fade',      fr: 'Fondu Chaud' },
+  },
+  p5: { // Photo Reveal — Frames & Filters
+    neon:     { en: 'Neon Glow',      fr: 'Lueur Néon' },
+    golden:   { en: 'Sepia Frame',    fr: 'Cadre Sépia' },
+    arctic:   { en: 'Ice Shadow',     fr: 'Ombre Glacée' },
+    sakura:   { en: 'Bloom Soft',     fr: 'Bloom Doux' },
+    slate:    { en: 'Raw Border',     fr: 'Bordure Brute' },
+    forest:   { en: 'Earth Frame',    fr: 'Cadre Terreux' },
+    ocean:    { en: 'Deep Fade',      fr: 'Fondu Profond' },
+    espresso: { en: 'Vintage Frame',  fr: 'Cadre Vintage' },
+  },
 };
 
 export const PRESET_IDS: PillarPresetId[] = ['neon', 'golden', 'arctic', 'sakura', 'slate', 'forest', 'ocean', 'espresso'];
