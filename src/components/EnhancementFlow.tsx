@@ -250,7 +250,7 @@ export const EnhancementFlow = ({
 
   const handleModeSelect = (
     mode: 'intense' | 'balanced' | 'subtle' | 'auto',
-    scoring: 'faithful' | 'aesthetic',
+    scoring: 'faithful' | 'creative',
     selectedBananaModel?: 'banana' | 'banana-pro'
   ) => {
     if (mode === 'auto') {

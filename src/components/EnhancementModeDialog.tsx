@@ -61,10 +61,9 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
             enhancements: data.total_enhancements
           });
 
-          // Auto-sélectionner le mode recommandé
-          if (data.preferred_render_mode === 'creative') {
-            setRenderMode('creative');
-          }
+          // Auto-sélectionner le mode recommandé (informatif seulement)
+          // Note: Ne PAS forcer renderMode ici — l'utilisateur choisit via le toggle
+          // Le mode subtle forcera 'faithful' au moment du clic
         }
       } catch (error) {
         console.error('[EnhancementModeDialog] Unexpected error:', error);
@@ -174,7 +173,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <Button
             variant="outline"
             className="w-full h-auto py-3 px-3 sm:py-4 sm:px-4 flex flex-col items-start gap-1.5 hover:bg-secondary/10 hover:border-secondary transition-all"
-            onClick={() => onSelect('subtle', renderMode, bananaModel)}
+            onClick={() => onSelect('subtle', 'faithful', bananaModel)}
           >
             <div className="flex items-center gap-3 w-full">
               <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-secondary shrink-0" />

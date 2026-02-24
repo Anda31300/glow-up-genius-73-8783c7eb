@@ -528,7 +528,7 @@ export const translations = {
         moderation: 'Moderation',
         users: 'Users',
       },
-      moderationQueue: 'Moderation queue to implement',
+      moderationQueue: 'Content moderation queue',
     },
   },
   fr: {
@@ -1053,7 +1053,7 @@ export const translations = {
         moderation: 'Modération',
         users: 'Utilisateurs',
       },
-      moderationQueue: 'File de modération à implémenter',
+      moderationQueue: 'File de modération du contenu',
     },
   },
   es: {

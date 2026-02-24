@@ -13,7 +13,7 @@ import { buildFullOraclePrompt } from "../_shared/oracleKnowledge.ts";
  *   Option C (Test/Garde-fou): Regression test or guardrail
  */
 
-const GEMINI_MODEL = 'gemini-2.5-flash-preview-05-20';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 
 // ─── Fetch recent edge function logs from Supabase Management API ────────
 async function fetchRecentLogs(supabaseUrl: string): Promise<string> {

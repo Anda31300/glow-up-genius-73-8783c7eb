@@ -69,7 +69,6 @@ const BeforeAfter = () => {
           'postgres_changes',
           { event: '*', schema: 'public', table: 'history', filter: `id=eq.${historyId}` },
           (payload) => {
-            // @ts-ignore - payload.new is present on UPDATE/INSERT
             const updated = (payload as { new?: Record<string, unknown> })?.new;
             if (updated) {
               setHistoryData((prev) => prev ? { ...prev, ...updated } : updated);

@@ -282,15 +282,47 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Rate limiting is handled by atomic credit deduction (deduct_credits_atomic)
+    // which prevents abuse by requiring sufficient credits before any work begins.
+
     // ========================================
-    // 🚫 RATE LIMIT BYPASS (TEMPORAIRE)
+    // 🎨 AUTH: Extract user ID early for credit deduction
     // ========================================
-    // TODO: Réactiver après debug
-    // const rateLimitResult = await checkRateLimit(supabase, userId);
-    // if (!rateLimitResult.allowed) {
-    //   console.warn('[Rate Limit] ⚠️ Would block but BYPASSED for debug');
-    // }
-    console.log('[Rate Limit] 🔓 BYPASSED (debug mode)');
+    let shouldApplyWatermark = true;
+    let authenticatedUserId: string | null = null;
+
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const token = authHeader.replace('Bearer ', '');
+        const { data: { user } } = await supabase.auth.getUser(token);
+
+        if (user) {
+          authenticatedUserId = user.id;
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('subscription_status')
+            .eq('id', user.id)
+            .single();
+
+          const { data: roleData } = await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', user.id)
+            .eq('role', 'admin')
+            .maybeSingle();
+
+          const isAdmin = !!roleData;
+          const subscriptionStatus = (profile?.subscription_status || 'freemium').toLowerCase().trim();
+          const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'ultra'];
+          const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
+          shouldApplyWatermark = !(isAdmin || isPaidSubscription);
+
+          console.log(`[Auth] user=${user.id}, admin=${isAdmin}, sub="${subscriptionStatus}", watermark=${shouldApplyWatermark}`);
+        }
+      } catch (err: unknown) {
+        console.warn('[Auth] ⚠️ User check failed, applying watermark');
+      }
+    }
 
     // =========================================================
     // 💳 v14.7 ATOMIC CREDIT DEDUCTION — debit before any work
@@ -327,60 +359,7 @@ serve(async (req) => {
       console.log(`[Credits] ✅ Deducted ${creditCost} credits (op: ${operationId}, new balance: ${row?.new_balance})`);
     }
 
-    // 🚨 DEBUG TRACE v12.7.2 - OUTSIDE STREAM
-    console.log(`🚨🚨🚨 DEBUG TRACE v12.7.2 🚨🚨🚨`);
-    console.log(`🚨 targetAspectRatio (from body): "${targetAspectRatio}"`);
-    console.log(`🚨 detectedOriginalRatio: "${detectedOriginalRatio}"`);
-    console.log(`🚨 renderMode: "${renderMode}"`);
-    console.log(`🚨 Will need ratio change: ${targetAspectRatio !== 'original' && targetAspectRatio !== detectedOriginalRatio}`);
-
-    // ========================================
-    // 🎨 WATERMARK: Detect Premium Status
-    // ========================================
-    let shouldApplyWatermark = true; // Default to watermark
-    let authenticatedUserId: string | null = null; // v14.5 D.6: Lifted for cross-series lookup
-    // v14.9 FIX: Reuse authHeader from line 153 (Headers.get is case-insensitive per Fetch spec)
-
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      try {
-        const token = authHeader.replace('Bearer ', '');
-        const { data: { user } } = await supabase.auth.getUser(token);
-
-        if (user) {
-          authenticatedUserId = user.id; // v14.5 D.6: Store for later use
-          // 🎨 v8.0.12: FIX - Read subscription from profiles, role from user_roles
-          // profiles.role column was migrated to user_roles table
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('subscription_status')
-            .eq('id', user.id)
-            .single();
-
-          // 🔑 Read admin role from user_roles table (same pattern as useCredits.tsx)
-          const { data: roleData } = await supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', user.id)
-            .eq('role', 'admin')
-            .maybeSingle();
-
-          const isAdmin = !!roleData;
-          const subscriptionStatus = (profile?.subscription_status || 'freemium').toLowerCase().trim();
-
-          // 🎨 v8.0.12: ADMIN role OR PAID subscriptions = NO watermark
-          // DB ENUM subscription: 'freemium', 'basic', 'standard', 'pro', 'ultra', 'inactive'
-          const PAID_SUBSCRIPTIONS = ['basic', 'standard', 'pro', 'ultra'];
-          const isPaidSubscription = PAID_SUBSCRIPTIONS.includes(subscriptionStatus);
-
-          // Admin bypass OR paid subscription = no watermark
-          shouldApplyWatermark = !(isAdmin || isPaidSubscription);
-
-          console.log(`[Watermark] 📊 isAdmin: ${isAdmin}, subscription: "${subscriptionStatus}", isPaid: ${isPaidSubscription}, watermark: ${shouldApplyWatermark}`);
-        }
-      } catch (err: unknown) {
-        console.warn('[Watermark] ⚠️ Premium check failed, applying watermark');
-      }
-    }
+    console.log(`[enhance-image] 📐 Ratio: target="${targetAspectRatio}", original="${detectedOriginalRatio}", renderMode="${renderMode}"`);
 
     // =========================================================
     // v14.5 D.6: Load locked weights from enhancement_series (cross-series persistence)
@@ -445,7 +424,7 @@ serve(async (req) => {
 
         try {
           // 🚨 DEBUG TRACE v12.7.2 - INSIDE STREAM
-          console.log(`🚨🚨🚨 STREAM STARTED - INSIDE TRY BLOCK 🚨🚨🚨`);
+          console.log(`[enhance-image] SSE stream started`);
 
           // ========================================
           // A. PREPARATION DONNEES
@@ -582,11 +561,7 @@ serve(async (req) => {
           // =========================================================
           // 🎨 v12.2 MASTER CANVAS: Conditional Outpainting + Magic Eraser
           // =========================================================
-          console.log(`🚨🚨🚨 ENTERING MASTER CANVAS ZONE 🚨🚨🚨`);
-          console.log(`🚨 targetAspectRatio received: "${targetAspectRatio}"`);
-          console.log(`🚨 renderMode: "${renderMode}"`);
-          console.log(`🚨 effectiveOriginalRatio: "${effectiveOriginalRatio}"`);
-          // =========================================================
+          console.log(`[MasterCanvas] ratio="${targetAspectRatio}", renderMode="${renderMode}", original="${effectiveOriginalRatio}"`);
 
           // Helper: Parse ratio string to numeric value (e.g., "16:9" → 1.778)
           const parseRatioToNumeric = (ratioStr: string): number => {

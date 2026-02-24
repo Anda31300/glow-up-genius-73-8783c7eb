@@ -22,7 +22,7 @@ import { buildCompactOraclePrompt } from "../_shared/oracleKnowledge.ts";
  *    → Fix C: Dismiss / mark as guardrail
  */
 
-const GEMINI_MODEL = 'gemini-2.5-flash-preview-05-20';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 
 // ─── Throttle: prevent auto-report spam ─────────────────────────
 // Key = source function name, Value = timestamp of last notification
