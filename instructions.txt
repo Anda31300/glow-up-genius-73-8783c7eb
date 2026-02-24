@@ -1,26 +1,29 @@
-# 🚀 MISSION : VAGUE 5 — INDUSTRIAL SHIELD & RÉANIMATION (V15.0)
-
-Claude, nous avons des scores de 43/100 et 58/100 sur les axes de Sécurité et de Flux. C'est inacceptable pour un produit leader. Ta mission est d'exécuter un "Blindage" total pour atteindre les 100/100.
-
-## 🛑 RÈGLE D'OR : CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS
-Applique la LOI UNICITÉ. Pas de déconstruction. Test Bash obligatoire.
-
-## 📋 AXE 1 : RÉANIMATION DU MOTEUR (URGENT)
-1. [FIX] REFERENCE_ERROR : Déplace `let currentStage = 'initializing';` au sommet du scope dans `enhance-image/index.ts`. On ne doit plus jamais avoir de crash d'initialisation.
-2. [FIX] AUTHORITY LOCK : Supprime TOUTE logique d'override automatique du `renderMode`. Si l'user choisit 'subtle', force `renderMode = 'faithful'`. L'IA ne doit pas décider à la place de l'humain.
-
-## 📋 AXE 2 : BLINDAGE SÉCURITÉ (BOOST AXE 43/100)
-3. [CASH PROTECT] CRÉDITS ATOMIQUES : Remplace le pattern Read-then-Write par une opération SQL atomique : `UPDATE profiles SET credits = credits - 1 WHERE id = userId AND credits > 0`. C'est le fix contre la perte d'argent (Race Condition RC#3).
-4. [HEADERS] HTTP SECURITY : Injecte dans `corsHeaders.ts` les headers manquants : `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`.
-5. [RATE LIMIT] ACTIVATION : Réactive le `checkRateLimit` dans `enhance-image`. Plus aucun bypass autorisé.
-
-## 📋 AXE 3 : RÉSILIENCE DES FLUX (BOOST AXE 58/100)
-6. [INFRA] GEMINI 3 RESILIENCE :
-   - Implémente le **Retry Exponential Backoff** (1s, 3s, 9s) sur Gemini 3.
-   - Intègre la capture obligatoire de la `thought_signature`.
-7. [UX] FEEDBACK RICHE : Pendant l'attente de génération, utilise le heartbeat pour envoyer l'étape réelle (ex: "🔬 Analyse de la mélanine...", "📐 Calcul du Smart Padding..."). On tue le "Trou Noir UX".
-
-## 📋 AXE 4 : TEST DE CONFORMITÉ
-- Exécute un test de charge (10 requêtes simultanées) pour vérifier que la déduction de crédits est bien atomique et qu'aucun crash de variable ne subsiste.
-
-"Claude, ton but est de faire monter les audits de 20 points en une session. Ne déconstruis rien, branche la sécurité. Exécute."
+🚀 MISSION : PHASE 7.2 — RESTAURATION DE L'AUTORITÉ & FIX CRITIQUE (V15.2)
+Claude, ALERTE ROUGE. Les logs montrent un système hors de contrôle : crashs de variables, erreurs de type, et violation du choix utilisateur. Ta mission est de reprendre le contrôle du moteur en suivant scrupuleusement ces 5 axes.
+🛑 RÈGLE D'OR : SOUVERAINETÉ UTILISATEUR
+Interdiction formelle d'écraser le renderMode (Faithful/Creative) ou l' enhancementMode (Subtle/Balanced/Intense) choisis par l'utilisateur. L'utilisateur est le Boss. Tu ne changes JAMAIS le mode pour "optimiser".
+📋 ACTIONS DE RÉPARATION CHIRURGICALE :
+1. [FIX] TDZ & INITIALISATION (currentStage)
+Le Bug : ReferenceError: Cannot access 'currentStage' before initialization.
+L'Action : Dans enhance-image/index.ts, déplace let currentStage = 'initializing'; au sommet absolu du handler, AVANT toute fonction de logging ou de heartbeat.
+2. [FIX] SÉCURITÉ DES TYPES (toFixed Error)
+Le Bug : Cannot read properties of undefined (reading 'toFixed') à la ligne 1431.
+L'Action : Localise cet appel (probablement finalStrength.toFixed(2)). Ajoute une protection : (finalStrength ?? 0).toFixed(2).
+Audit : Vérifie que toutes les variables numériques passées au log ou au frontend sont initialisées.
+3. [LOGIC] VERROUILLAGE DES MODES (MODE vs INTENSITÉ)
+Le Bug : Le système force le mode "Creative" alors que l'user veut "Faithful".
+L'Action : Supprime tout code du type if (intensity === 'subtle') renderMode = 'faithful'.
+Consigne : Utilise les valeurs exactes reçues du frontend. Si l'user demande Faithful + Intense, tu DOIS exécuter le moteur buildFaithfulPrompt avec une strength de 0.58.
+4. [INFRA] RÉSILIENCE GEMINI 3 & THOUGHTS
+Google impose les Thought Signatures depuis le 30 janvier.
+Action : Dans aiClient.ts, assure-toi que thought est capturé et renvoyé pour éviter l'erreur 403 API_KEY_SERVICE_BLOCKED.
+Retry : Applique le fetchWithGeminiRetry sur toutes les fonctions Gemini.
+5. [CASH] DÉDUCTION ATOMIQUE SQL
+Remplace le pattern Read-then-Write par l'opération atomique SQL :
+UPDATE profiles SET credits = credits - 1 WHERE id = userId AND credits > 0
+Si 0 ligne modifiée : throw new Error("CREDITS_EXHAUSTED").
+💎 POURQUOI CE PLAN EST LE ONE-SHOT ?
+On sépare l'Artiste du Technicien : Le mode (Style) appartient à l'user. La puissance (Intensité) est gérée par la Matrix.
+On tue les Zombie Streams : En réparant l'initialisation, le sendEvent ne tentera plus d'écrire dans un stream mort.
+On sécurise le modèle économique : La déduction atomique empêche tout abus de crédits.
+"Claude, l'utilisateur reprend le contrôle total. Répare les variables, nettoie les toFixed, et verrouille les modes. On vise le 100/100. Exécute la V15.2

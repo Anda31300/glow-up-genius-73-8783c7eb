@@ -1370,7 +1370,7 @@ serve(async (req) => {
                              sharpnessValue === 'motion_blur' ||
                              sharpnessValue === 'out_of_focus';
 
-            let finalStrength = modelAwareStrength;
+            let finalStrength = modelAwareStrength ?? 0.35; // v15.2: guard against undefined
             if (isBlurry && requiresMasterCanvas) {
               // 🛡️ v14 MC DEBLUR BYPASS: Master Canvas already applied SMART_RESTORATION_LOCK
               // Don't double-deblur — keep standard strength to avoid over-processing
@@ -1633,16 +1633,16 @@ serve(async (req) => {
                 recipeDescription
               );
               scores = { ...rawScores, isEstimated: false };
-              console.log(`[Variant ${i}] 📊 Score: ${scores.final_score.toFixed(1)} (AI-scored)`);
+              console.log(`[Variant ${i}] 📊 Score: ${(scores.final_score ?? 0).toFixed(1)} (AI-scored)`);
             } catch (scoreErr) {
-              console.warn(`[Variant ${i}] ⚠️ Scoring failed, using variant-specific fallback: ${scores.final_score.toFixed(1)}`);
+              console.warn(`[Variant ${i}] ⚠️ Scoring failed, using variant-specific fallback: ${(scores.final_score ?? 0).toFixed(1)}`);
             }
 
             // v14.5 E.7: Identity post-upscale validation — reject upscale if preservation < 8.0
             if (detailLevel !== 'standard' && preUpscaleUrl && scores.identity_preservation < 8.0 && !scores.isEstimated) {
-              console.warn(`[Variant ${i}] ⚠️ E.7 IDENTITY REJECTION: preservation=${scores.identity_preservation.toFixed(1)} < 8.0 after upscale, reverting to pre-upscale`);
+              console.warn(`[Variant ${i}] ⚠️ E.7 IDENTITY REJECTION: preservation=${(scores.identity_preservation ?? 0).toFixed(1)} < 8.0 after upscale, reverting to pre-upscale`);
               generatedImageUrl = preUpscaleUrl;
-              await sendEvent({ type: 'status', message: `Upscale reverted: identity preservation too low (${scores.identity_preservation.toFixed(1)})` });
+              await sendEvent({ type: 'status', message: `Upscale reverted: identity preservation too low (${(scores.identity_preservation ?? 0).toFixed(1)})` });
             }
 
             // 🏆 v14.2: Collect scores for ranking
@@ -1813,7 +1813,7 @@ serve(async (req) => {
                       // Only update if preservation score improved
                       if (identityScores.identity_preservation > scores.identity_preservation) {
                         scores = { ...identityScores, isEstimated: false };
-                        console.log(`[Variant ${i}] 🔐 Identity Pass improved preservation: ${scores.identity_preservation.toFixed(1)}`);
+                        console.log(`[Variant ${i}] 🔐 Identity Pass improved preservation: ${(scores.identity_preservation ?? 0).toFixed(1)}`);
                       } else {
                         console.log(`[Variant ${i}] 🔐 Identity Pass did not improve preservation, keeping original scores`);
                       }
@@ -1850,8 +1850,8 @@ serve(async (req) => {
                 // =========================================================
                 // 🛟 v14.2 AUTO-RESCUE: Retry with -15% strength (one attempt max)
                 // =========================================================
-                const rescueStrength = Math.max(0.15, finalStrength * 0.85);
-                console.warn(`[Variant ${i}] 🛟 AUTO-RESCUE: Retrying with reduced strength ${finalStrength.toFixed(2)} → ${rescueStrength.toFixed(2)}`);
+                const rescueStrength = Math.max(0.15, (finalStrength ?? 0.35) * 0.85);
+                console.warn(`[Variant ${i}] 🛟 AUTO-RESCUE: Retrying with reduced strength ${(finalStrength ?? 0).toFixed(2)} → ${rescueStrength.toFixed(2)}`);
                 await sendEvent({ type: 'status', message: `Variant ${i + 1}: auto-rescue in progress...` });
 
                 try {
@@ -1975,7 +1975,7 @@ serve(async (req) => {
                   computedSigma = Math.sqrt(variance);
                   // Threshold = mean - 1.5σ, but never below 2.0 (absolute floor)
                   anomalyThreshold = Math.max(2.0, computedMean - 1.5 * computedSigma);
-                  console.log(`[Variant ${i}] 📊 M16 sigma: mean=${computedMean.toFixed(2)}, σ=${computedSigma.toFixed(2)}, threshold=${anomalyThreshold.toFixed(2)}`);
+                  console.log(`[Variant ${i}] 📊 M16 sigma: mean=${(computedMean ?? 0).toFixed(2)}, σ=${(computedSigma ?? 0).toFixed(2)}, threshold=${(anomalyThreshold ?? 4).toFixed(2)}`);
                 } else {
                   console.log(`[Variant ${i}] 📊 M16: <5 historical scores, using fallback threshold (4.0)`);
                 }
@@ -1986,7 +1986,7 @@ serve(async (req) => {
                     user_id: authenticatedUserId,
                     feedback_type: 'low_score',
                     variant_index: i,
-                    description: `[AUTO] Anomaly: ${scores.final_score.toFixed(1)}/10 < threshold ${anomalyThreshold.toFixed(1)} (σ-based)`,
+                    description: `[AUTO] Anomaly: ${(scores.final_score ?? 0).toFixed(1)}/10 < threshold ${(anomalyThreshold ?? 4).toFixed(1)} (σ-based)`,
                     sse_request_body: { category, renderMode, intensityMode, bananaModel, detailLevel, seed: variantSeed },
                     variant_scores: { final_score: scores.final_score },
                     image_url: publicUrl,
@@ -2013,7 +2013,7 @@ serve(async (req) => {
                     console.log(`[Variant ${i}] 🧬 Self-Healing: Regression entry auto-created`);
                   }).catch(() => { /* non-fatal */ });
 
-                  console.log(`[Variant ${i}] 🚩 M16: Anomaly flagged (${scores.final_score.toFixed(1)} < ${anomalyThreshold.toFixed(1)})`);
+                  console.log(`[Variant ${i}] 🚩 M16: Anomaly flagged (${(scores.final_score ?? 0).toFixed(1)} < ${(anomalyThreshold ?? 4).toFixed(1)})`);
                 }
               } catch { /* non-fatal */ }
             }
@@ -2066,12 +2066,12 @@ serve(async (req) => {
                 autoPilotTriggerScore = latestScore;
                 const skipped = effectiveIterations - generatedCount;
                 creditsRefunded = skipped * COST_PER_VARIANT;
-                console.log(`[enhance-image] 🤖 AUTO-PILOT v2: Variant ${i} scored ${latestScore.toFixed(1)} >= ${AUTOPILOT_THRESHOLD}, stopping. ${skipped} variants skipped, ${creditsRefunded} credits to refund.`);
+                console.log(`[enhance-image] 🤖 AUTO-PILOT v2: Variant ${i} scored ${(latestScore ?? 0).toFixed(1)} >= ${AUTOPILOT_THRESHOLD}, stopping. ${skipped} variants skipped, ${creditsRefunded} credits to refund.`);
                 await sendEvent({
                   type: 'status',
                   message: userLanguage === 'fr'
-                    ? `Auto-pilot: score excellent (${latestScore.toFixed(1)}/10) ! ${creditsRefunded} crédits économisés.`
-                    : `Auto-pilot: excellent score (${latestScore.toFixed(1)}/10)! ${creditsRefunded} credits saved.`
+                    ? `Auto-pilot: score excellent (${(latestScore ?? 0).toFixed(1)}/10) ! ${creditsRefunded} crédits économisés.`
+                    : `Auto-pilot: excellent score (${(latestScore ?? 0).toFixed(1)}/10)! ${creditsRefunded} credits saved.`
                 });
                 break;
               }
@@ -2122,7 +2122,7 @@ serve(async (req) => {
           const bestVariantIndex = ranking.length > 0 ? ranking[0] : 0;
           const bestScore = variantScoresCollector.find(v => v.index === bestVariantIndex)?.final_score || 0;
 
-          console.log(`[enhance-image] 🏆 RANKING: best=#${bestVariantIndex} (${bestScore.toFixed(1)}/10), order=[${ranking.join(',')}]`);
+          console.log(`[enhance-image] 🏆 RANKING: best=#${bestVariantIndex} (${(bestScore ?? 0).toFixed(1)}/10), order=[${ranking.join(',')}]`);
 
           // 🎯 v14.7: Generate dynamic expertise summary for Expert's Choice banner
           const bestScores = variantScoresCollector.find(v => v.index === bestVariantIndex)?.scores || {};
