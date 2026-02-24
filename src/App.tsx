@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,19 +10,21 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import PlasmaBackground from "@/components/PlasmaBackground";
 import { useBackendStatus } from "@/hooks/useBackendStatus";
 import Index from "./pages/Index";
-import Upload from "./pages/Upload";
-import History from "./pages/History";
-import Profile from "./pages/Profile";
-import Auth from "./pages/Auth";
-import Plans from "./pages/Plans";
-import Settings from "./pages/Settings";
-import Admin from "./pages/Admin";
-import AdminDiagnostics from "./pages/AdminDiagnostics";
-import AdminScoringDiagnostics from "./pages/AdminScoringDiagnostics";
-import AdminOracle from "./pages/AdminOracle";
-import BeforeAfter from "./pages/BeforeAfter";
-import Enhance from "./pages/Enhance";
 import NotFound from "./pages/NotFound";
+
+// Lazy-loaded routes (K-06: code splitting for smaller initial bundle)
+const Upload = lazy(() => import("./pages/Upload"));
+const History = lazy(() => import("./pages/History"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Plans = lazy(() => import("./pages/Plans"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Admin = lazy(() => import("./pages/Admin"));
+const AdminDiagnostics = lazy(() => import("./pages/AdminDiagnostics"));
+const AdminScoringDiagnostics = lazy(() => import("./pages/AdminScoringDiagnostics"));
+const AdminOracle = lazy(() => import("./pages/AdminOracle"));
+const BeforeAfter = lazy(() => import("./pages/BeforeAfter"));
+const Enhance = lazy(() => import("./pages/Enhance"));
 
 const queryClient = new QueryClient();
 
@@ -42,23 +45,25 @@ const App = () => {
               <Sonner />
               <BrowserRouter>
                 <MaintenanceBanner show={!backendUp} />
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/upload" element={<Upload />} />
-                  <Route path="/history" element={<History />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/plans" element={<Plans />} />
-                  <Route path="/settings" element={<Settings />} />
-                  <Route path="/admin" element={<Admin />} />
-                  <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
-                  <Route path="/admin/scoring" element={<AdminScoringDiagnostics />} />
-                  <Route path="/admin/oracle" element={<AdminOracle />} />
-                  <Route path="/before-after" element={<BeforeAfter />} />
-                  <Route path="/enhance/:id" element={<Enhance />} />
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
+                <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>
+                  <Routes>
+                    <Route path="/" element={<Index />} />
+                    <Route path="/upload" element={<Upload />} />
+                    <Route path="/history" element={<History />} />
+                    <Route path="/profile" element={<Profile />} />
+                    <Route path="/auth" element={<Auth />} />
+                    <Route path="/plans" element={<Plans />} />
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="/admin" element={<Admin />} />
+                    <Route path="/admin/diagnostics" element={<AdminDiagnostics />} />
+                    <Route path="/admin/scoring" element={<AdminScoringDiagnostics />} />
+                    <Route path="/admin/oracle" element={<AdminOracle />} />
+                    <Route path="/before-after" element={<BeforeAfter />} />
+                    <Route path="/enhance/:id" element={<Enhance />} />
+                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
               </BrowserRouter>
             </TooltipProvider>
           </QueryClientProvider>

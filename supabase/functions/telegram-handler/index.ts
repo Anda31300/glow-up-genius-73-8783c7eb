@@ -47,10 +47,12 @@ function isThrottled(description: string): boolean {
 function telegramApi(method: string, body: Record<string, unknown>): Promise<Response> {
   const token = Deno.env.get('TELEGRAM_BOT_TOKEN');
   if (!token) throw new Error('TELEGRAM_BOT_TOKEN not configured');
+  // H-02: 10s timeout on external API calls
   return fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
   });
 }
 

@@ -408,14 +408,9 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
       let imageUrl = imageData;
       if (backendUp && user) {
         try {
-          const base64Data = imageData.split(',')[1];
-          const byteCharacters = atob(base64Data);
-          const byteNumbers = new Array(byteCharacters.length);
-          for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
-          }
-          const byteArray = new Uint8Array(byteNumbers);
-          const uploadBlob = new Blob([byteArray], { type: 'image/jpeg' });
+          // K-07: Non-blocking base64 decode (avoids 250ms+ main thread freeze on mobile)
+          const fetchRes = await fetch(imageData);
+          const uploadBlob = await fetchRes.blob();
 
           const timestamp = Date.now();
           const randomStr = Math.random().toString(36).substring(7);

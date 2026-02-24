@@ -1,25 +1,71 @@
-// Killer SW: purge all caches, unregister, and reload clients
+// Glow Up Genius — Cache-First Service Worker v1.0
+// Replaces the "Killer SW" with proper caching for performance
+
+const CACHE_NAME = 'gug-v1';
+const STATIC_ASSETS = /\.(js|css|woff2?|png|jpg|jpeg|svg|webp|ico)$/;
+
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    try {
-      const cacheNames = await caches.keys();
-      await Promise.all(cacheNames.map((name) => caches.delete(name)));
-    } catch (_) {}
-    try {
-      await self.registration.unregister();
-    } catch (_) {}
-    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of clients) {
-      client.navigate(client.url);
-    }
+    // Clean old caches (but not the current one)
+    const cacheNames = await caches.keys();
+    await Promise.all(
+      cacheNames
+        .filter((name) => name !== CACHE_NAME)
+        .map((name) => caches.delete(name))
+    );
+    await self.clients.claim();
   })());
 });
 
-// Pass everything through network, no caching
 self.addEventListener('fetch', (event) => {
-  event.respondWith(fetch(event.request).catch(() => new Response('', { status: 408 })));
+  const url = new URL(event.request.url);
+
+  // Skip non-GET requests
+  if (event.request.method !== 'GET') return;
+
+  // Skip API calls and Supabase requests — always network
+  if (
+    url.pathname.startsWith('/rest/') ||
+    url.pathname.startsWith('/auth/') ||
+    url.pathname.startsWith('/functions/') ||
+    url.hostname.includes('supabase') ||
+    url.hostname.includes('sentry') ||
+    url.hostname.includes('googleapis')
+  ) {
+    return;
+  }
+
+  // Static assets with content hash → Cache-first (immutable)
+  if (STATIC_ASSETS.test(url.pathname) && url.pathname.includes('/assets/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((response) => {
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // HTML and other resources → Network-first with cache fallback
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || new Response('', { status: 408 })))
+  );
 });

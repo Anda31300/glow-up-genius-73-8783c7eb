@@ -31,13 +31,22 @@ export const getCorsHeaders = (request?: Request): Record<string, string> => {
 
   const CSP_HEADER = "default-src 'self'; img-src 'self' data: blob: https:; script-src 'self'; style-src 'self' 'unsafe-inline'";
 
+  // F-03: Security headers applied to ALL responses
+  const securityHeaders: Record<string, string> = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'X-XSS-Protection': '1; mode=block',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'Content-Security-Policy': CSP_HEADER,
+  };
+
   // In development, allow all origins for easier testing
   if (isDevelopment) {
     return {
+      ...securityHeaders,
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
       'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
-      'Content-Security-Policy': CSP_HEADER,
     };
   }
 
@@ -51,20 +60,20 @@ export const getCorsHeaders = (request?: Request): Record<string, string> => {
 
   if (isAllowed) {
     return {
+      ...securityHeaders,
       'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
       'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
       'Access-Control-Allow-Credentials': 'true',
-      'Content-Security-Policy': CSP_HEADER,
     };
   }
 
   // Return restrictive headers for unauthorized origins
   return {
+    ...securityHeaders,
     'Access-Control-Allow-Origin': allowedOrigins[0] || 'null',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-    'Content-Security-Policy': CSP_HEADER,
   };
 };
 

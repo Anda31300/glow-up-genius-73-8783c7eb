@@ -13,8 +13,8 @@ export function initSentry(): void {
       Sentry.browserTracingIntegration(),
       Sentry.replayIntegration(),
     ],
-    tracesSampleRate: 1.0,
-    replaysSessionSampleRate: 1.0,
+    tracesSampleRate: import.meta.env.PROD ? 0.1 : 1.0,
+    replaysSessionSampleRate: import.meta.env.PROD ? 0.01 : 1.0,
     replaysOnErrorSampleRate: 1.0,
     tracePropagationTargets: [
       'localhost',

@@ -68,16 +68,32 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // F-04: Path traversal whitelist — only allow writes to safe directories
+    const ALLOWED_PATHS = ['supabase/functions/_shared/', 'supabase/functions/', 'src/'];
+    const normalizedPath = filePath.replace(/\\/g, '/');
+    const isPathSafe = ALLOWED_PATHS.some(prefix => normalizedPath.startsWith(prefix))
+      && !normalizedPath.includes('..')
+      && !normalizedPath.startsWith('/');
+
+    if (!isPathSafe) {
+      return new Response(JSON.stringify({ error: 'File path not allowed', code: 'PATH_TRAVERSAL_BLOCKED' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const ghHeaders = {
       'Authorization': `Bearer ${GITHUB_PAT}`,
       'Accept': 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
     };
+    // H-02: 10s timeout on all GitHub API calls
+    const ghFetchOpts = { signal: AbortSignal.timeout(10000) };
 
     const apiBase = `https://api.github.com/repos/${GITHUB_REPO}`;
 
     // Step 1: Get the latest commit SHA for the branch
-    const refRes = await fetch(`${apiBase}/git/refs/heads/${GITHUB_BRANCH}`, { headers: ghHeaders });
+    const refRes = await fetch(`${apiBase}/git/refs/heads/${GITHUB_BRANCH}`, { headers: ghHeaders, ...ghFetchOpts });
     if (!refRes.ok) {
       const errText = await refRes.text();
       return new Response(JSON.stringify({ error: `Failed to get branch ref: ${errText}` }), {
@@ -89,7 +105,7 @@ Deno.serve(async (req: Request) => {
     const latestCommitSha = refData.object.sha;
 
     // Step 2: Get the tree SHA from the latest commit
-    const commitRes = await fetch(`${apiBase}/git/commits/${latestCommitSha}`, { headers: ghHeaders });
+    const commitRes = await fetch(`${apiBase}/git/commits/${latestCommitSha}`, { headers: ghHeaders, ...ghFetchOpts });
     const commitData = await commitRes.json();
     const baseTreeSha = commitData.tree.sha;
 
@@ -98,6 +114,7 @@ Deno.serve(async (req: Request) => {
       method: 'POST',
       headers: { ...ghHeaders, 'Content-Type': 'application/json' },
       body: JSON.stringify({ content, encoding: 'utf-8' }),
+      ...ghFetchOpts,
     });
     const blobData = await blobRes.json();
 
@@ -114,6 +131,7 @@ Deno.serve(async (req: Request) => {
           sha: blobData.sha,
         }],
       }),
+      ...ghFetchOpts,
     });
     const treeData = await treeRes.json();
 
@@ -126,6 +144,7 @@ Deno.serve(async (req: Request) => {
         tree: treeData.sha,
         parents: [latestCommitSha],
       }),
+      ...ghFetchOpts,
     });
     const newCommitData = await newCommitRes.json();
 
@@ -134,6 +153,7 @@ Deno.serve(async (req: Request) => {
       method: 'PATCH',
       headers: { ...ghHeaders, 'Content-Type': 'application/json' },
       body: JSON.stringify({ sha: newCommitData.sha }),
+      ...ghFetchOpts,
     });
 
     if (!updateRefRes.ok) {

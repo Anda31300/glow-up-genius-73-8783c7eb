@@ -1784,11 +1784,13 @@ serve(async (req) => {
       const isFreemium = profile.subscription_status === 'freemium';
 
       if (!isAdmin && isFreemium) {
-        console.log('[Credits] Deducting 1 credit from user');
-        await supabase
-          .from('profiles')
-          .update({ credits: profile.credits - 1 })
-          .eq('id', user.id);
+        console.log('[Credits] Deducting 1 credit from user (atomic)');
+        const { data: newCredits, error: deductError } = await supabase
+          .rpc('deduct_credit', { _user_id: user.id, _amount: 1 });
+
+        if (deductError) {
+          console.error('[Credits] Atomic deduction failed:', deductError.message);
+        }
       }
     }
 

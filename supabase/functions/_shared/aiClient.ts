@@ -90,11 +90,40 @@ function buildPayloadWithSignature(
 const GEMINI_RETRYABLE_STATUS = [429, 500, 502, 503];
 const GEMINI_MAX_RETRIES = 3;
 
+// H-04: Circuit breaker — skip Gemini calls after consecutive failures
+const _circuitBreaker = { failures: 0, openUntil: 0, THRESHOLD: 3, COOLDOWN_MS: 60000 };
+
+function isCircuitOpen(): boolean {
+  if (_circuitBreaker.failures >= _circuitBreaker.THRESHOLD) {
+    if (Date.now() < _circuitBreaker.openUntil) return true;
+    // Half-open: allow one attempt to test recovery
+    _circuitBreaker.failures = _circuitBreaker.THRESHOLD - 1;
+  }
+  return false;
+}
+
+function recordCircuitFailure(): void {
+  _circuitBreaker.failures++;
+  if (_circuitBreaker.failures >= _circuitBreaker.THRESHOLD) {
+    _circuitBreaker.openUntil = Date.now() + _circuitBreaker.COOLDOWN_MS;
+    console.warn(`[CircuitBreaker] OPEN — Gemini calls blocked for ${_circuitBreaker.COOLDOWN_MS / 1000}s after ${_circuitBreaker.failures} consecutive failures`);
+  }
+}
+
+function recordCircuitSuccess(): void {
+  _circuitBreaker.failures = 0;
+}
+
 async function fetchWithGeminiRetry(
   url: string,
   options: RequestInit,
   functionName: string
 ): Promise<Response> {
+  // H-04: Circuit breaker check
+  if (isCircuitOpen()) {
+    throw new Error(`[CircuitBreaker] Gemini circuit OPEN — skipping call for ${functionName}. Use fallback recipes.`);
+  }
+
   let lastError: Error | null = null;
 
   for (let attempt = 0; attempt <= GEMINI_MAX_RETRIES; attempt++) {
@@ -121,6 +150,7 @@ async function fetchWithGeminiRetry(
       if (attempt > 0) {
         console.log(`[${functionName}] ✅ Succeeded on retry ${attempt}`);
       }
+      recordCircuitSuccess();
       return response;
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
@@ -139,6 +169,7 @@ async function fetchWithGeminiRetry(
     }
   }
 
+  recordCircuitFailure();
   throw lastError || new Error(`${functionName}: exhausted all retries`);
 }
 

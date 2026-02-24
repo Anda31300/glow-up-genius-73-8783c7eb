@@ -654,6 +654,39 @@ All colors MUST be HSL.
       animation-duration: 20s;
       will-change: auto;
     }
+
+    /* K-03: Disable SVG noise overlay on mobile */
+    .plasma-bg::before {
+      display: none !important;
+    }
+
+    /* K-02: Reduce backdrop-blur on mobile for bottom bar */
+    .glass-bottom-bar,
+    .depth-bottom-bar {
+      backdrop-filter: blur(12px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+    }
+    .glass-bottom-bar::before,
+    .depth-bottom-bar::before {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      mix-blend-mode: normal !important;
+    }
+    .glass-top-bar,
+    .depth-top-bar {
+      backdrop-filter: blur(8px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(8px) saturate(140%) !important;
+    }
+    .glass-top-bar::before,
+    .depth-top-bar::before {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      mix-blend-mode: normal !important;
+    }
+    .glass-card {
+      backdrop-filter: blur(6px) !important;
+      -webkit-backdrop-filter: blur(6px) !important;
+    }
   }
 
   /* Reduced Motion Support - Static Gradient Fallback */
