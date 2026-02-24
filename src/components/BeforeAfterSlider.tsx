@@ -46,6 +46,7 @@ export const BeforeAfterSlider = ({
             <img
               src={afterSrc}
               alt={afterAlt}
+              decoding="async"
               className="absolute inset-0 w-full h-full object-contain"
             />
 
@@ -59,6 +60,7 @@ export const BeforeAfterSlider = ({
               <img
                 src={beforeSrc}
                 alt={beforeAlt}
+                decoding="async"
                 className="w-full h-full object-contain"
               />
             </div>

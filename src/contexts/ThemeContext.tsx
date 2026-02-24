@@ -4,7 +4,7 @@
  * Provides Blue Light/Dark + Pastel Light/Dark theme modes with persistent storage.
  */
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, ReactNode } from 'react';
 
 export type ThemeMode = 'blue-light' | 'blue-dark' | 'pastel-light' | 'pastel-dark' | 'coral-light' | 'coral-dark';
 
@@ -106,10 +106,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     localStorage.setItem(THEME_STORAGE_KEY, newTheme);
   };
 
-  const value: ThemeContextType = {
-    theme,
-    setTheme,
-  };
+  // K-09: Memoize context value to prevent unnecessary re-renders
+  const value = useMemo<ThemeContextType>(() => ({ theme, setTheme }), [theme, setTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };

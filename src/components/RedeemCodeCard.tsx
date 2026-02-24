@@ -7,9 +7,11 @@ import { Gift, Tag, Loader2, CheckCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export const RedeemCodeCard = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [giftCode, setGiftCode] = useState("");
   const [promoCode, setPromoCode] = useState("");
   const [loadingGift, setLoadingGift] = useState(false);
@@ -23,12 +25,12 @@ export const RedeemCodeCard = () => {
     const trimmedCode = giftCode.trim().toUpperCase();
     
     if (!trimmedCode) {
-      toast.error("Veuillez entrer un code cadeau");
+      toast.error(t('redeemCode.errors.emptyGift'));
       return;
     }
 
     if (!GIFT_CARD_PATTERN.test(trimmedCode)) {
-      toast.error("Format de code invalide. Format attendu: GIFT-XXXX-XXXX");
+      toast.error(t('redeemCode.errors.invalidGiftFormat'));
       return;
     }
 
@@ -42,19 +44,19 @@ export const RedeemCodeCard = () => {
         .single();
 
       if (findError || !giftCard) {
-        toast.error("Code cadeau invalide");
+        toast.error(t('redeemCode.errors.invalidGift'));
         return;
       }
 
       // Check if already used
       if (giftCard.used_by) {
-        toast.error("Ce code cadeau a déjà été utilisé");
+        toast.error(t('redeemCode.errors.alreadyUsed'));
         return;
       }
 
       // Check if expired
       if (giftCard.expires_at && new Date(giftCard.expires_at) < new Date()) {
-        toast.error("Ce code cadeau a expiré");
+        toast.error(t('redeemCode.errors.expired'));
         return;
       }
 
@@ -86,11 +88,11 @@ export const RedeemCodeCard = () => {
 
       if (updateProfileError) throw updateProfileError;
 
-      toast.success(`${giftCard.credits} crédits ajoutés avec succès!`);
+      toast.success(t('redeemCode.success.creditsAdded').replace('{credits}', String(giftCard.credits)));
       setGiftCode("");
     } catch (error: unknown) {
       console.error('Error redeeming gift card:', error);
-      toast.error("Erreur lors de la validation du code cadeau");
+      toast.error(t('redeemCode.errors.validationError'));
     } finally {
       setLoadingGift(false);
     }
@@ -100,12 +102,12 @@ export const RedeemCodeCard = () => {
     const trimmedCode = promoCode.trim().toUpperCase();
     
     if (!trimmedCode) {
-      toast.error("Veuillez entrer un code promo");
+      toast.error(t('redeemCode.errors.emptyPromo'));
       return;
     }
 
     if (!PROMO_CODE_PATTERN.test(trimmedCode)) {
-      toast.error("Format de code promo invalide");
+      toast.error(t('redeemCode.errors.invalidPromoFormat'));
       return;
     }
 
@@ -118,19 +120,19 @@ export const RedeemCodeCard = () => {
         .single();
 
       if (findError || !promo) {
-        toast.error("Code promo invalide");
+        toast.error(t('redeemCode.errors.invalidPromo'));
         return;
       }
 
       // Check if expired
       if (promo.expires_at && new Date(promo.expires_at) < new Date()) {
-        toast.error("Ce code promo a expiré");
+        toast.error(t('redeemCode.errors.promoExpired'));
         return;
       }
 
       // Check max uses
       if (promo.max_uses && promo.current_uses >= promo.max_uses) {
-        toast.error("Ce code promo a atteint sa limite d'utilisations");
+        toast.error(t('redeemCode.errors.promoMaxUses'));
         return;
       }
 
@@ -140,11 +142,11 @@ export const RedeemCodeCard = () => {
         discount_percent: promo.discount_percent
       }));
 
-      toast.success(`Code promo ${promo.discount_percent}% enregistré! Il sera appliqué lors de votre prochain achat.`);
+      toast.success(t('redeemCode.success.promoApplied').replace('{discount}', String(promo.discount_percent)));
       setPromoCode("");
     } catch (error: unknown) {
       console.error('Error validating promo code:', error);
-      toast.error("Erreur lors de la validation du code promo");
+      toast.error(t('redeemCode.errors.promoValidationError'));
     } finally {
       setLoadingPromo(false);
     }
@@ -156,13 +158,13 @@ export const RedeemCodeCard = () => {
       <Card className="p-6 space-y-4">
         <div className="flex items-center gap-2 mb-2">
           <Gift className="w-5 h-5 text-purple-500" />
-          <h3 className="font-semibold text-lg">Code Cadeau</h3>
+          <h3 className="font-semibold text-lg">{t('redeemCode.giftCardTitle')}</h3>
         </div>
         <p className="text-sm text-muted-foreground">
-          Entrez votre code cadeau pour recevoir instantanément vos crédits
+          {t('redeemCode.giftCardDescription')}
         </p>
         <div className="space-y-2">
-          <Label htmlFor="giftCode">Code Cadeau</Label>
+          <Label htmlFor="giftCode">{t('redeemCode.giftCardLabel')}</Label>
           <div className="flex gap-2">
             <Input
               id="giftCode"
@@ -191,13 +193,13 @@ export const RedeemCodeCard = () => {
       <Card className="p-6 space-y-4">
         <div className="flex items-center gap-2 mb-2">
           <Tag className="w-5 h-5 text-primary" />
-          <h3 className="font-semibold text-lg">Code Promo</h3>
+          <h3 className="font-semibold text-lg">{t('redeemCode.promoTitle')}</h3>
         </div>
         <p className="text-sm text-muted-foreground">
-          Appliquez un code promo pour obtenir une réduction sur votre prochain achat
+          {t('redeemCode.promoDescription')}
         </p>
         <div className="space-y-2">
-          <Label htmlFor="promoCode">Code Promo</Label>
+          <Label htmlFor="promoCode">{t('redeemCode.promoLabel')}</Label>
           <div className="flex gap-2">
             <Input
               id="promoCode"

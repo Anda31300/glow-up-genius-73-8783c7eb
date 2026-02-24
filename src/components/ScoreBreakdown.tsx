@@ -48,11 +48,11 @@ export const ScoreBreakdown = ({
   if (showLegacyScore || themeScore === undefined) {
     return (
       <div className="text-center bg-black/60 backdrop-blur-xl rounded-2xl border border-orange-500/30 p-6 shadow-[0_0_30px_rgba(249,115,22,0.15)]">
-        <p className="text-sm text-gray-300 mb-2">{t.finalScore}</p>
+        <p className="text-sm text-gray-200 mb-2">{t.finalScore}</p>
         <p className="text-6xl font-bold bg-gradient-to-r from-orange-400 via-rose-400 to-orange-500 bg-clip-text text-transparent">
           {finalScore.toFixed(1)}
         </p>
-        <p className="text-xs text-gray-400 mt-2">/10</p>
+        <p className="text-xs text-gray-300 mt-2">/10</p>
       </div>
     );
   }

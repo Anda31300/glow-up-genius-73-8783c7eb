@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain } from "lucide-react";
 import UsersManagement from "@/components/admin/UsersManagement";
 import GiftCardsManagement from "@/components/admin/GiftCardsManagement";
@@ -16,6 +17,7 @@ import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
 const Admin = () => {
   const navigate = useNavigate();
   const { user, initialized } = useAuth();
+  const { t } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [stats, setStats] = useState({
@@ -47,7 +49,7 @@ const Admin = () => {
       if (error) throw error;
 
       if (!data) {
-        toast.error("Accès refusé : Admin uniquement");
+        toast.error(t('admin.accessDenied'));
         navigate("/");
         return;
       }
@@ -111,7 +113,7 @@ const Admin = () => {
       </header>
       
       <main className="container py-8">
-        <h1 className="text-3xl font-bold mb-6">Tableau de bord Admin</h1>
+        <h1 className="text-3xl font-bold mb-6">{t('admin.title')}</h1>
         
         {/* Stats Cards */}
         <div className="grid md:grid-cols-4 gap-4 mb-8">
@@ -121,7 +123,7 @@ const Admin = () => {
                 <Users className="w-6 h-6 text-blue-500" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Utilisateurs</p>
+                <p className="text-sm text-muted-foreground">{t('admin.stats.users')}</p>
                 <p className="text-2xl font-bold">{stats.totalUsers}</p>
               </div>
             </div>
@@ -133,7 +135,7 @@ const Admin = () => {
                 <BarChart3 className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Analyses</p>
+                <p className="text-sm text-muted-foreground">{t('admin.stats.analyses')}</p>
                 <p className="text-2xl font-bold">{stats.totalRatings}</p>
               </div>
             </div>
@@ -145,7 +147,7 @@ const Admin = () => {
                 <Gift className="w-6 h-6 text-purple-500" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Améliorations</p>
+                <p className="text-sm text-muted-foreground">{t('admin.stats.enhancements')}</p>
                 <p className="text-2xl font-bold">{stats.totalEnhancements}</p>
               </div>
             </div>
@@ -157,7 +159,7 @@ const Admin = () => {
                 <Shield className="w-6 h-6 text-orange-500" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">En modération</p>
+                <p className="text-sm text-muted-foreground">{t('admin.stats.inModeration')}</p>
                 <p className="text-2xl font-bold">{stats.pendingModeration}</p>
               </div>
             </div>
@@ -169,51 +171,51 @@ const Admin = () => {
           <Card className="p-6">
             <h3 className="font-semibold mb-2 flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-primary" />
-              Diagnostic du Scoring
+              {t('admin.scoring.title')}
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Analyser les inconsistances de score et les séries d'amélioration
+              {t('admin.scoring.description')}
             </p>
-            <Button 
+            <Button
               onClick={() => navigate('/admin/scoring')}
               variant="outline"
               className="w-full"
             >
-              Ouvrir le Diagnostic
+              {t('admin.scoring.open')}
             </Button>
           </Card>
           
           <Card className="p-6">
             <h3 className="font-semibold mb-2 flex items-center gap-2">
               <Shield className="w-5 h-5 text-orange-500" />
-              Diagnostic des Jobs
+              {t('admin.jobs.title')}
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Analyser les jobs de diagnostic et les itérations
+              {t('admin.jobs.description')}
             </p>
             <Button
               onClick={() => navigate('/admin/diagnostics')}
               variant="outline"
               className="w-full"
             >
-              Ouvrir les Diagnostics
+              {t('admin.jobs.open')}
             </Button>
           </Card>
 
           <Card className="p-6">
             <h3 className="font-semibold mb-2 flex items-center gap-2">
               <Brain className="w-5 h-5 text-purple-500" />
-              Nexus Oracle
+              {t('admin.oracle.title')}
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Feedback utilisateurs, Oracle AI, overrides et sandbox
+              {t('admin.oracle.description')}
             </p>
             <Button
               onClick={() => navigate('/admin/oracle')}
               variant="outline"
               className="w-full"
             >
-              Ouvrir l'Oracle
+              {t('admin.oracle.open')}
             </Button>
           </Card>
         </div>
@@ -223,11 +225,11 @@ const Admin = () => {
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="moderation">
               <Shield className="w-4 h-4 mr-2" />
-              Modération
+              {t('admin.tabs.moderation')}
             </TabsTrigger>
             <TabsTrigger value="users">
               <Users className="w-4 h-4 mr-2" />
-              Utilisateurs
+              {t('admin.tabs.users')}
             </TabsTrigger>
             <TabsTrigger value="gifts">
               <Gift className="w-4 h-4 mr-2" />
@@ -243,7 +245,7 @@ const Admin = () => {
             <Card className="p-12 text-center">
               <Shield className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground">
-                File de modération à implémenter
+                {t('admin.moderationQueue')}
               </p>
             </Card>
           </TabsContent>

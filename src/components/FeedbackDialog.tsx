@@ -33,10 +33,8 @@ export function FeedbackDialog({
   const [feedbackType, setFeedbackType] = useState<'bug' | 'suggestion' | null>(null);
   const [bugCategory, setBugCategory] = useState<BugCategory | ''>('');
   const [description, setDescription] = useState('');
-  const { language } = useLanguage();
+  const { t } = useLanguage();
   const { submitFeedback, isSubmitting } = useFeedback();
-
-  const fr = language === 'fr';
 
   const resetForm = () => {
     setFeedbackType(null);
@@ -66,11 +64,11 @@ export function FeedbackDialog({
   };
 
   const bugCategories: { value: BugCategory; label: string }[] = [
-    { value: 'blur', label: fr ? 'Image floue' : 'Blurry image' },
-    { value: 'color', label: fr ? 'Problème de couleurs' : 'Color issue' },
-    { value: 'identity_loss', label: fr ? 'Perte d\'identité' : 'Identity loss' },
-    { value: 'aesthetic', label: fr ? 'Défaut esthétique' : 'Aesthetic defect' },
-    { value: 'other', label: fr ? 'Autre' : 'Other' },
+    { value: 'blur', label: t('feedback.bugCategories.blur') },
+    { value: 'color', label: t('feedback.bugCategories.color') },
+    { value: 'identity_loss', label: t('feedback.bugCategories.identity') },
+    { value: 'aesthetic', label: t('feedback.bugCategories.aesthetic') },
+    { value: 'other', label: t('feedback.bugCategories.other') },
   ];
 
   return (
@@ -81,14 +79,14 @@ export function FeedbackDialog({
           size="icon"
           disabled={disabled}
           className="flex-shrink-0"
-          aria-label={fr ? 'Feedback' : 'Feedback'}
+          aria-label={t('feedback.title')}
         >
           <MessageSquare className="w-4 h-4" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{fr ? 'Feedback & Suggestions' : 'Feedback & Suggestions'}</DialogTitle>
+          <DialogTitle>{t('feedback.title')}</DialogTitle>
         </DialogHeader>
 
         {!feedbackType ? (
@@ -100,9 +98,9 @@ export function FeedbackDialog({
             >
               <Bug className="w-5 h-5 text-red-500" />
               <div className="text-left">
-                <p className="font-medium">{fr ? 'Signaler un Bug' : 'Report a Bug'}</p>
+                <p className="font-medium">{t('feedback.reportBug')}</p>
                 <p className="text-xs text-muted-foreground">
-                  {fr ? 'Image floue, couleurs incorrectes, perte d\'identité...' : 'Blurry image, wrong colors, identity loss...'}
+                  {t('feedback.bugDescription')}
                 </p>
               </div>
             </Button>
@@ -113,9 +111,9 @@ export function FeedbackDialog({
             >
               <Lightbulb className="w-5 h-5 text-amber-500" />
               <div className="text-left">
-                <p className="font-medium">{fr ? 'Proposer une Suggestion' : 'Suggest an Improvement'}</p>
+                <p className="font-medium">{t('feedback.suggestImprovement')}</p>
                 <p className="text-xs text-muted-foreground">
-                  {fr ? 'Idée d\'amélioration, nouvelle fonctionnalité...' : 'Improvement idea, new feature...'}
+                  {t('feedback.suggestionDescription')}
                 </p>
               </div>
             </Button>
@@ -124,10 +122,10 @@ export function FeedbackDialog({
           <div className="space-y-4 py-2">
             {feedbackType === 'bug' && (
               <div className="space-y-2">
-                <Label>{fr ? 'Catégorie du problème' : 'Issue category'}</Label>
+                <Label>{t('feedback.issueCategory')}</Label>
                 <Select value={bugCategory} onValueChange={(v) => setBugCategory(v as BugCategory)}>
                   <SelectTrigger>
-                    <SelectValue placeholder={fr ? 'Sélectionner...' : 'Select...'} />
+                    <SelectValue placeholder={t('feedback.selectCategory')} />
                   </SelectTrigger>
                   <SelectContent>
                     {bugCategories.map(cat => (
@@ -141,8 +139,8 @@ export function FeedbackDialog({
             <div className="space-y-2">
               <Label>
                 {feedbackType === 'bug'
-                  ? (fr ? 'Décrivez le problème (optionnel)' : 'Describe the issue (optional)')
-                  : (fr ? 'Votre suggestion' : 'Your suggestion')
+                  ? t('feedback.describeIssue')
+                  : t('feedback.yourSuggestion')
                 }
               </Label>
               <Textarea
@@ -150,8 +148,8 @@ export function FeedbackDialog({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={
                   feedbackType === 'bug'
-                    ? (fr ? 'Ex: Les yeux ont changé de couleur...' : 'Ex: Eyes changed color...')
-                    : (fr ? 'Ex: Ajouter un mode portrait amélioré...' : 'Ex: Add an enhanced portrait mode...')
+                    ? t('feedback.bugPlaceholder')
+                    : t('feedback.suggestionPlaceholder')
                 }
                 rows={3}
               />
@@ -159,15 +157,15 @@ export function FeedbackDialog({
 
             <div className="flex gap-2 justify-end">
               <Button variant="outline" onClick={() => setFeedbackType(null)} disabled={isSubmitting}>
-                {fr ? 'Retour' : 'Back'}
+                {t('feedback.back')}
               </Button>
               <Button
                 onClick={handleSubmit}
                 disabled={isSubmitting || (feedbackType === 'bug' && !bugCategory)}
               >
                 {isSubmitting
-                  ? (fr ? 'Envoi...' : 'Sending...')
-                  : (fr ? 'Envoyer' : 'Submit')
+                  ? t('feedback.sending')
+                  : t('feedback.submit')
                 }
               </Button>
             </div>

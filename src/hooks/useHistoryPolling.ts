@@ -59,9 +59,13 @@ export function useHistoryPolling(
           return;
         }
 
+        // K-08: Exponential backoff — 500ms, 1s, 2s, 5s, 10s
+        const backoffIntervals = [500, 1000, 2000, 5000, 10000];
+        const nextInterval = backoffIntervals[Math.min(attempts - 1, backoffIntervals.length - 1)];
+
         // Continue polling if not complete and attempts remaining
         if (attempts < maxAttempts) {
-          timeoutId = setTimeout(pollHistory, interval);
+          timeoutId = setTimeout(pollHistory, nextInterval);
         } else {
           console.error('[useHistoryPolling] Max attempts reached');
           setIsError(true);
@@ -69,7 +73,8 @@ export function useHistoryPolling(
       } catch (err) {
         console.error('[useHistoryPolling] Exception:', err);
         if (attempts < maxAttempts) {
-          timeoutId = setTimeout(pollHistory, interval);
+          const backoff = [500, 1000, 2000, 5000, 10000];
+          timeoutId = setTimeout(pollHistory, backoff[Math.min(attempts - 1, backoff.length - 1)]);
         } else {
           setIsError(true);
         }

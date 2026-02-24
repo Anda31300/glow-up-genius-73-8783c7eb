@@ -26,6 +26,7 @@ export const ImageViewer = ({ src, trigger, alt = "Image" }: ImageViewerProps) =
         <img
           src={src}
           alt={alt}
+          decoding="async"
           className="max-w-full max-h-[90vh] object-contain rounded-lg"
         />
       </div>

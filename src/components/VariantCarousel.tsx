@@ -224,14 +224,16 @@ export const VariantCarousel = ({
                 <div className="relative group">
                   <img
                     src={variant.url}
-                    alt={`Variant ${idx + 1}`}
+                    alt={`AI-enhanced photo variant ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full aspect-square object-cover rounded-lg border-2 border-border hover:border-primary transition-colors"
                   />
 
                   {/* Action: Zoom - ImageViewer se positionne lui-même en absolute top-right */}
                   <ImageViewer
                     src={variant.url}
-                    alt={`Variant ${idx + 1}`}
+                    alt={`AI-enhanced photo variant ${idx + 1}`}
                   />
 
                   {/* Action: Before/After comparison - v8.0.14 */}
@@ -239,8 +241,8 @@ export const VariantCarousel = ({
                     <BeforeAfterSlider
                       beforeSrc={originalImageUrl}
                       afterSrc={variant.url}
-                      beforeAlt="Image originale"
-                      afterAlt={`Variante ${idx + 1}`}
+                      beforeAlt="Original uploaded photo"
+                      afterAlt={`AI-enhanced variant ${idx + 1}`}
                     />
                   )}
 

@@ -34,11 +34,15 @@ const App = () => {
   return (
   <GlobalErrorBoundary>
     <ThemeProvider defaultTheme="coral-light">
+      {/* L-01: Skip link for keyboard/screen reader users */}
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[999] focus:bg-primary focus:text-primary-foreground focus:p-4 focus:rounded-br-lg focus:text-sm focus:font-medium">
+        Skip to main content
+      </a>
       <div className="min-h-screen relative">
         <PlasmaBackground />
         
         {/* Mobile viewport container - constrains app to 480px on desktop */}
-        <div className="mx-auto max-w-[480px] relative z-10 mobile-viewport-container">
+        <div id="main-content" className="mx-auto max-w-[480px] relative z-10 mobile-viewport-container">
           <QueryClientProvider client={queryClient}>
             <TooltipProvider>
               <Toaster />

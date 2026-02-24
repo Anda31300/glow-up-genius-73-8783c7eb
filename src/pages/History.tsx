@@ -116,7 +116,7 @@ const History = () => {
       }
     } catch (error: unknown) {
       console.error("Error loading history:", error);
-      toast.error('Erreur lors du chargement de l\'historique');
+      toast.error(t('history.cannotLoadVariants'));
     } finally {
       setLoading(false);
     }
@@ -124,7 +124,7 @@ const History = () => {
 
   const syncPending = async () => {
     if (!backendUp || !user || pendingHistory.length === 0) {
-      toast.error("Impossible de synchroniser maintenant");
+      toast.error(t('history.cannotSyncNow'));
       return;
     }
 
@@ -146,11 +146,11 @@ const History = () => {
 
       clearPendingByIds(pendingHistory.map(p => p.id));
       setPendingHistory([]);
-      toast.success("Synchronisation réussie !");
+      toast.success(t('history.syncSuccess'));
       loadHistory();
     } catch (error) {
       console.error("Sync error:", error);
-      toast.error("Échec de la synchronisation");
+      toast.error(t('history.syncError'));
     } finally {
       setSyncing(false);
     }
@@ -174,7 +174,7 @@ const History = () => {
       ));
     } catch (error) {
       console.error("Error loading variants:", error);
-      toast.error("Impossible de charger les variantes");
+      toast.error(t('history.cannotLoadVariants'));
     }
   };
 
@@ -187,11 +187,11 @@ const History = () => {
 
       if (error) throw error;
       
-      toast.success("Variante sélectionnée !");
+      toast.success(t('history.variantSelected'));
       navigate(`/before-after?id=${historyId}`);
     } catch (error) {
       console.error("Error selecting variant:", error);
-      toast.error("Impossible de sélectionner cette variante");
+      toast.error(t('history.cannotSelectVariant'));
     }
   };
 
@@ -219,10 +219,10 @@ const History = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">
-                  {pendingHistory.length} élément(s) en attente de synchronisation
+                  {pendingHistory.length} {t('history.pendingSync')}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Ces données seront sauvegardées dès le retour du backend
+                  {t('history.pendingDescription')}
                 </p>
               </div>
               <Button
@@ -232,7 +232,7 @@ const History = () => {
                 variant="outline"
               >
                 <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? 'animate-spin' : ''}`} />
-                Synchroniser
+                {t('history.synchronize')}
               </Button>
             </div>
           </Card>
@@ -251,7 +251,7 @@ const History = () => {
             {pendingHistory.map((item) => (
               <Card key={item.id} className="p-6 border-orange-500/50">
                 <Badge variant="outline" className="mb-4 bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200">
-                  À synchroniser
+                  {t('history.toSync')}
                 </Badge>
                 <div className="flex flex-col md:flex-row gap-6">
                   <div className="md:w-1/3">

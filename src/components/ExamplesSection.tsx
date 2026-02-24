@@ -90,6 +90,8 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
                     <img
                       src={example.before}
                       alt={`${example.category} ${t('hero.examples.beforeLabel').toLowerCase()}`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -108,6 +110,8 @@ const ExamplesSection = ({ open, onOpenChange }: ExamplesSectionProps) => {
                     <img
                       src={example.after}
                       alt={`${example.category} ${t('hero.examples.afterLabel').toLowerCase()}`}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>

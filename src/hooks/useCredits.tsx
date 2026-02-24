@@ -90,5 +90,14 @@ export const useCredits = () => {
     }
   };
 
-  return { credits, isAdmin, isPremium, subscriptionStatus, loading, refresh: loadCredits };
+  // 2.16: Optimistic credit deduction — instantly update UI, revert on error
+  const optimisticDeduct = (amount: number) => {
+    setCredits(prev => (prev !== null ? prev - amount : prev));
+  };
+
+  const revertDeduct = (amount: number) => {
+    setCredits(prev => (prev !== null ? prev + amount : prev));
+  };
+
+  return { credits, isAdmin, isPremium, subscriptionStatus, loading, refresh: loadCredits, optimisticDeduct, revertDeduct };
 };

@@ -281,20 +281,37 @@ export async function executeGeneration(
       ctx.onRequestBodyCapture(capturedBody);
     }
 
-    const response = await fetch(
-      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${freshSession?.access_token}`,
-        },
-        body: JSON.stringify(requestBodyObj)
-      }
-    );
+    // 2.14: SSE connection with retry + backoff (max 2 retries for network errors)
+    const SSE_MAX_RETRIES = 2;
+    const SSE_RETRY_DELAYS = [1000, 3000];
+    let response: Response | null = null;
 
-    if (!response.ok) {
-      if (response.status === 402) {
+    for (let attempt = 0; attempt <= SSE_MAX_RETRIES; attempt++) {
+      try {
+        response = await fetch(
+          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${freshSession?.access_token}`,
+            },
+            body: JSON.stringify(requestBodyObj)
+          }
+        );
+        break; // Success — exit retry loop
+      } catch (fetchErr) {
+        if (attempt < SSE_MAX_RETRIES) {
+          console.warn(`[SSE] Connection attempt ${attempt + 1} failed, retrying in ${SSE_RETRY_DELAYS[attempt]}ms...`);
+          await new Promise(r => setTimeout(r, SSE_RETRY_DELAYS[attempt]));
+        } else {
+          throw fetchErr; // All retries exhausted
+        }
+      }
+    }
+
+    if (!response || !response.ok) {
+      if (response?.status === 402) {
         const errorData = await response.json().catch(() => null);
         toast.error(errorData?.error || 'Crédits insuffisants: 10 requis pour améliorer.', {
           description: 'Rechargez vos crédits pour continuer',
