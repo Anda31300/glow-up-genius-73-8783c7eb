@@ -1522,6 +1522,7 @@ serve(async (req) => {
               const preUpscaleUrl = generatedImageUrl;
               if (detailLevel !== 'standard' && generatedImageUrl) {
                 try {
+                  currentStage = 'upscaling';
                   await sendEvent({ type: 'status', message: `Upscaling variant ${i + 1}...` });
                   const esrganScale = detailLevel === 'ultra' ? 4 : 2;
                   const upscaledUrl = await callRealEsrganUpscale(generatedImageUrl, {
@@ -1565,6 +1566,7 @@ serve(async (req) => {
 
             if (shouldApplyWatermark) {
               try {
+                currentStage = 'watermarking';
                 finalImageUrl = await applyLogoWatermark(generatedImageUrl);
                 console.log(`[Variant ${i}] 🎨 Watermark applied`);
               } catch (wmErr) {
@@ -1623,6 +1625,7 @@ serve(async (req) => {
 
             try {
               // 🎯 v10.0 FIX: Score the GENERATED variant image (not original)
+              currentStage = 'scoring';
               const rawScores = await scoreImageWithGemini(
                 generatedImageUrl, // This IS the generated variant image URL
                 category,
@@ -1664,6 +1667,7 @@ serve(async (req) => {
                                           (isRefinement && shouldReinforceIdentity && hasOriginalReference);
 
             if (shouldRunIdentityPass) {
+              currentStage = 'identity_pass';
               console.log(`[Variant ${i}] 🔐 IDENTITY PASS: Reinforcing facial features from original...`);
               console.log(`[Variant ${i}] 🔐 Source: ${originalImageUrl ? 'URL' : 'Base64'}, Mode: ${isRefinement ? 'REFINEMENT' : 'SINGLE_SHOT'}`);
               await sendEvent({
@@ -2024,7 +2028,6 @@ serve(async (req) => {
           // Cost: 20 credits total = 5 per variant × 4 variants max.
           // ⏱️ v14 GLOBAL TIMEOUT: 120s max to prevent infinite hang
           // =========================================================
-          currentStage = 'completing';
           let autoPilotTriggered = false;
           let autoPilotTriggerScore = 0;
           let generatedCount = 0;
@@ -2074,6 +2077,8 @@ serve(async (req) => {
               }
             }
           }
+
+          currentStage = 'completing';
 
           // 💳 v14.7: Refund credits for skipped variants
           if (autoPilotTriggered && creditsRefunded > 0 && authenticatedUserId && operationId) {
