@@ -69,26 +69,20 @@ function getContextualWeights(
   category: string,
   subCategory: string,
   derivatives: string[],
-  enhancementMode: string
+  enhancementMode: string,
+  explicitRenderMode: 'creative' | 'faithful' = 'faithful' // v15.2: User's EXPLICIT choice
 ): Weights {
-  // Map enhancementMode to renderMode + intensityMode
-  // auto/balanced/subtle/intense → (renderMode, intensityMode)
-  let renderMode: 'creative' | 'faithful' = 'creative';
+  // v15.2 FIX: renderMode and intensityMode are INDEPENDENT axes
+  // renderMode comes from the USER's explicit choice — never derived from intensity
+  const renderMode: 'creative' | 'faithful' = explicitRenderMode;
   let intensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
 
-  // Determine modes from enhancementMode
-  if (enhancementMode === 'auto') {
-    renderMode = 'creative';
-    intensityMode = 'balanced';
-  } else if (enhancementMode === 'subtle' || enhancementMode === 'subtil') {
-    renderMode = 'faithful';
+  // Only derive intensityMode from enhancementMode
+  if (enhancementMode === 'subtle' || enhancementMode === 'subtil') {
     intensityMode = 'subtle';
   } else if (enhancementMode === 'intense' || enhancementMode === 'fort') {
-    renderMode = 'creative';
     intensityMode = 'intense';
   } else {
-    // balanced or unknown
-    renderMode = 'creative';
     intensityMode = 'balanced';
   }
 
@@ -1206,12 +1200,17 @@ serve(async (req) => {
       iterationCount,
       scoringMode,
       enhancementMode,
+      renderMode: bodyRenderMode, // v15.2: User's EXPLICIT render mode choice
       // Pro Tools v9.6
       targetAspectRatio,
       removalPoints
     } = await req.json();
 
-    console.log('[Request] Parsed:', { category, subCategory, language, variantIndex, iterationCount, enhancementMode, targetAspectRatio, removalPointsCount: removalPoints?.length || 0 });
+    // v15.2 AUTHORITY LOCK: renderMode comes from the USER, not from enhancementMode
+    // renderMode (faithful/creative) and intensityMode (subtle/balanced/intense) are INDEPENDENT axes
+    const userRenderMode: 'creative' | 'faithful' = bodyRenderMode === 'creative' ? 'creative' : 'faithful';
+
+    console.log('[Request] Parsed:', { category, subCategory, language, variantIndex, iterationCount, enhancementMode, renderMode: userRenderMode, targetAspectRatio, removalPointsCount: removalPoints?.length || 0 });
 
     // Validate required fields
     if (!imageBase64 || !category || !subCategory) {
@@ -1330,25 +1329,20 @@ serve(async (req) => {
 
       if (hasComplete4Factors) {
         console.log('[Cache] HIT - Returning cached analysis');
-        const weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced');
+        const weights = getContextualWeights(category, subCategory, derivatives || [], enhancementMode || 'balanced', userRenderMode);
         const normalized = normalizeScores(cachedAnalysis, weights);
 
-        // 🎯 Calculate modes for cached response (same logic as main flow)
+        // v15.2: Use user's explicit renderMode, derive only intensityMode
         let cachedIntensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
-        let cachedRenderMode: 'creative' | 'faithful' = 'creative';
+        const cachedRenderMode: 'creative' | 'faithful' = userRenderMode;
+        // v15.2: Only derive intensityMode from enhancementMode — renderMode is user's choice
         const mode = enhancementMode || 'balanced';
-        if (mode === 'auto') {
-          cachedIntensityMode = 'balanced';
-          cachedRenderMode = 'creative';
-        } else if (mode === 'subtle' || mode === 'subtil') {
+        if (mode === 'subtle' || mode === 'subtil') {
           cachedIntensityMode = 'subtle';
-          cachedRenderMode = 'faithful';
         } else if (mode === 'intense' || mode === 'fort') {
           cachedIntensityMode = 'intense';
-          cachedRenderMode = 'creative';
         } else {
           cachedIntensityMode = 'balanced';
-          cachedRenderMode = 'creative';
         }
 
         // 🎯 CRITICAL: Also normalize strategies from cache
@@ -1403,23 +1397,12 @@ serve(async (req) => {
       console.log(`[analyze-image] 🛡️ ${activeOverrides.size} active override(s) loaded`);
     }
 
-    // 🎯 CRITICAL: Calculate renderMode BEFORE building prompt (needed in template string)
-    let renderMode: 'creative' | 'faithful' = 'creative';
+    // v15.2 AUTHORITY LOCK: renderMode is the USER's explicit choice, not derived from intensity
+    const renderMode: 'creative' | 'faithful' = userRenderMode;
     const promptEnhancementMode = enhancementMode || 'balanced';
 
-    if (promptEnhancementMode === 'auto') {
-      renderMode = 'creative';
-    } else if (promptEnhancementMode === 'subtle' || promptEnhancementMode === 'subtil') {
-      renderMode = 'faithful';
-    } else if (promptEnhancementMode === 'intense' || promptEnhancementMode === 'fort') {
-      renderMode = 'creative';
-    } else {
-      // balanced or unknown
-      renderMode = 'creative';
-    }
-
     // Build prompt - Get contextual weights
-    const weights = getContextualWeights(category, subCategory, derivatives || [], promptEnhancementMode);
+    const weights = getContextualWeights(category, subCategory, derivatives || [], promptEnhancementMode, userRenderMode);
 
     const userLanguage = language || 'fr'; // Default to French
 
@@ -1664,22 +1647,15 @@ serve(async (req) => {
       // Quantum scoring is optional - continue with legacy scores
     }
 
-    // 🎯 PLAN A FIX: Calculate intensityMode AND renderMode from enhancementMode for strategies
+    // v15.2: renderMode = user's explicit choice. Only derive intensityMode from enhancementMode.
     let calculatedIntensityMode: 'subtle' | 'balanced' | 'intense' = 'balanced';
-    let calculatedRenderMode: 'creative' | 'faithful' = 'creative';
+    const calculatedRenderMode: 'creative' | 'faithful' = userRenderMode;
 
-    if (enhancementMode === 'auto') {
-      calculatedRenderMode = 'creative';
-      calculatedIntensityMode = 'balanced';
-    } else if (enhancementMode === 'subtle' || enhancementMode === 'subtil') {
-      calculatedRenderMode = 'faithful';
+    if (enhancementMode === 'subtle' || enhancementMode === 'subtil') {
       calculatedIntensityMode = 'subtle';
     } else if (enhancementMode === 'intense' || enhancementMode === 'fort') {
-      calculatedRenderMode = 'creative';
       calculatedIntensityMode = 'intense';
     } else {
-      // balanced or unknown
-      calculatedRenderMode = 'creative';
       calculatedIntensityMode = 'balanced';
     }
 
@@ -1774,7 +1750,7 @@ serve(async (req) => {
       // Continue with unguarded strategies (better than crashing)
     }
 
-    console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, 'renderMode:', calculatedRenderMode, '(from enhancementMode:', enhancementMode, ')'); // 🎯 PLAN A: Log chosen mode
+    console.log('[Processing] 🎯 Using intensityMode:', calculatedIntensityMode, 'renderMode:', calculatedRenderMode, '(user explicit choice, enhancementMode:', enhancementMode, ')'); // v15.2: Authority Lock
     // 🎯 FIX CPU TIMEOUT: Simplified log (no JSON.stringify)
     console.log('[Processing] 🔍 DIAGNOSTIC - Final strategies names:', finalStrategies.map(s => s.name).join(', '));
 

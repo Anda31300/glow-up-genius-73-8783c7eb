@@ -569,7 +569,7 @@ export const EnhancementFlow = ({
             </Card>
           )}
 
-          <EnhancementModeDialog open={showModeDialog} onSelect={handleModeSelect} category={category} />
+          <EnhancementModeDialog open={showModeDialog} onSelect={handleModeSelect} category={category} isCreativeLocked={removalPoints.length > 0 || targetAspectRatio !== 'original'} />
 
           {successDialogData && (
             <SuccessConfirmationDialog

@@ -18,9 +18,10 @@ interface EnhancementModeDialogProps {
   open: boolean;
   onSelect: (mode: 'intense' | 'balanced' | 'subtle' | 'auto', renderMode: 'faithful' | 'creative', bananaModel?: BananaModel) => void;
   category?: string;
+  isCreativeLocked?: boolean; // v15.2: Lock Creative when Master Canvas is active (aspect ratio / removal points)
 }
 
-export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementModeDialogProps) => {
+export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLocked = false }: EnhancementModeDialogProps) => {
   const [renderMode, setRenderMode] = useState<'faithful' | 'creative'>('faithful');
   const [bananaModel, setBananaModel] = useState<BananaModel>('banana');
   const [recommendedMode, setRecommendedMode] = useState<string | null>(null);
@@ -28,6 +29,13 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
   const [confidence, setConfidence] = useState<number>(0);
   const { toast } = useToast();
   const { subscriptionStatus } = useCredits();
+
+  // v15.2: Force faithful when creative is locked (Master Canvas active)
+  useEffect(() => {
+    if (isCreativeLocked && renderMode === 'creative') {
+      setRenderMode('faithful');
+    }
+  }, [isCreativeLocked, open]);
 
   // 🎯 PHASE 6C: Charger les préférences utilisateur au montage
   useEffect(() => {
@@ -101,6 +109,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category }: EnhancementM
           <ScoringModeToggle
             mode={renderMode}
             onToggle={(mode) => setRenderMode(mode)}
+            isCreativeLocked={isCreativeLocked}
           />
 
           {/* 🍌 Modèle de génération (Banana / Banana Pro) */}

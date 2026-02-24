@@ -273,7 +273,7 @@ const Upload = () => {
               <DualModeSelector
                 currentMode={renderMode}
                 currentIntensity={enhancementMode === 'auto' ? 'balanced' : enhancementMode}
-                isCreativeLocked={removalPoints.length > 0}
+                isCreativeLocked={removalPoints.length > 0 || targetAspectRatio !== 'original'}
                 onModeSelect={(mode, intensity) => {
                   setRenderMode(mode);
                   setEnhancementMode(intensity);
