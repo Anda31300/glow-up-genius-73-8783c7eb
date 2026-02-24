@@ -724,11 +724,13 @@ serve(async (req) => {
           }, 5000); // Every 5 seconds
 
           // 🚀 PARALLEL GENERATION: Create all variant promises
+          // 🤖 v14.6 C.6 AUTO-PILOT: "first-then-rest" — generate variant 0 first,
+          //    if it scores >= 7.5 skip remaining (auto-pilot mode)
           currentStage = 'generating';
           // 🏆 v14.2 RANKING: Collect scores from each variant for final ranking
           const variantScoresCollector: Array<{ index: number; final_score: number; scores: Record<string, unknown> }> = [];
 
-          const variantPromises = Array.from({ length: iterations }).map(async (_, i) => {
+          const generateVariant = async (i: number) => {
             console.log(`\n[Variant ${i}] ========== STARTING ==========`);
 
             // Send progress event
@@ -1872,37 +1874,106 @@ serve(async (req) => {
 
             console.log(`[Variant ${i}] 📡 SSE EVENT SENT`);
 
-            // v14.5 M16: Auto-flag abnormally low scores for admin review
-            if (scores.final_score < 4.0 && !scores.isEstimated && authenticatedUserId) {
+            // v14.6 M16: Sigma-based anomaly detection (replaces hard 4.0 threshold)
+            // Flags scores that are statistically anomalous for this user
+            if (!scores.isEstimated && authenticatedUserId) {
               try {
                 const supabaseAdmin = createClient(
                   Deno.env.get('SUPABASE_URL')!,
                   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
                 );
-                await supabaseAdmin.from('user_feedback').insert({
-                  user_id: authenticatedUserId,
-                  feedback_type: 'low_score',
-                  variant_index: i,
-                  description: `[AUTO] Low score: ${scores.final_score.toFixed(1)}/10`,
-                  sse_request_body: { category, renderMode, intensityMode, bananaModel, detailLevel },
-                  variant_scores: { final_score: scores.final_score },
-                  image_url: publicUrl,
-                  auto_flagged: true,
-                  status: 'pending',
-                });
-                console.log(`[Variant ${i}] 🚩 M16: Auto-flagged low score (${scores.final_score.toFixed(1)})`);
+
+                // Compute user-specific anomaly threshold from last 20 scores
+                let anomalyThreshold = 4.0; // Fallback if no history
+                let computedMean: number | null = null;
+                let computedSigma: number | null = null;
+
+                const { data: historyScores } = await supabaseAdmin
+                  .from('history')
+                  .select('final_score')
+                  .eq('user_id', authenticatedUserId)
+                  .not('final_score', 'is', null)
+                  .order('created_at', { ascending: false })
+                  .limit(20);
+
+                if (historyScores && historyScores.length >= 5) {
+                  const vals = historyScores.map((h: { final_score: number }) => h.final_score);
+                  computedMean = vals.reduce((a: number, b: number) => a + b, 0) / vals.length;
+                  const variance = vals.reduce((sum: number, v: number) => sum + (v - computedMean!) ** 2, 0) / vals.length;
+                  computedSigma = Math.sqrt(variance);
+                  // Threshold = mean - 1.5σ, but never below 2.0 (absolute floor)
+                  anomalyThreshold = Math.max(2.0, computedMean - 1.5 * computedSigma);
+                  console.log(`[Variant ${i}] 📊 M16 sigma: mean=${computedMean.toFixed(2)}, σ=${computedSigma.toFixed(2)}, threshold=${anomalyThreshold.toFixed(2)}`);
+                } else {
+                  console.log(`[Variant ${i}] 📊 M16: <5 historical scores, using fallback threshold (4.0)`);
+                }
+
+                if (scores.final_score < anomalyThreshold) {
+                  // M16: Flag in user_feedback
+                  const { data: fbData } = await supabaseAdmin.from('user_feedback').insert({
+                    user_id: authenticatedUserId,
+                    feedback_type: 'low_score',
+                    variant_index: i,
+                    description: `[AUTO] Anomaly: ${scores.final_score.toFixed(1)}/10 < threshold ${anomalyThreshold.toFixed(1)} (σ-based)`,
+                    sse_request_body: { category, renderMode, intensityMode, bananaModel, detailLevel },
+                    variant_scores: { final_score: scores.final_score },
+                    image_url: publicUrl,
+                    auto_flagged: true,
+                    status: 'pending',
+                  }).select('id').single();
+
+                  // v14.6 Self-Healing: Auto-populate regression corpus
+                  await supabaseAdmin.from('regression_corpus' as string).insert({
+                    user_id: authenticatedUserId,
+                    category,
+                    render_mode: renderMode,
+                    intensity_mode: intensityMode,
+                    model: bananaModel,
+                    detail_level: detailLevel,
+                    variant_index: i,
+                    final_score: scores.final_score,
+                    anomaly_threshold: anomalyThreshold,
+                    sigma: computedSigma,
+                    mean_score: computedMean,
+                    image_url: publicUrl,
+                    feedback_id: fbData?.id || null,
+                  }).then(() => {
+                    console.log(`[Variant ${i}] 🧬 Self-Healing: Regression entry auto-created`);
+                  }).catch(() => { /* non-fatal */ });
+
+                  console.log(`[Variant ${i}] 🚩 M16: Anomaly flagged (${scores.final_score.toFixed(1)} < ${anomalyThreshold.toFixed(1)})`);
+                }
               } catch { /* non-fatal */ }
             }
 
             console.log(`[Variant ${i}] ========== COMPLETE ==========\n`);
-          }); // End of map callback
+          }; // End of generateVariant
 
           // =========================================================
-          // 🚀 v9.6.15: AWAIT ALL VARIANTS IN PARALLEL
+          // 🤖 v14.6 C.6 AUTO-PILOT: First-then-rest pattern
+          // Generate variant 0 first. If score >= 7.5, skip the rest.
           // ⏱️ v14 GLOBAL TIMEOUT: 120s max to prevent infinite hang
           // =========================================================
           currentStage = 'completing';
-          console.log(`[enhance-image] 🚀 Awaiting ${iterations} variants in PARALLEL (120s timeout)...`);
+          let autoPilotTriggered = false;
+
+          // Step 1: Always generate variant 0
+          await generateVariant(0);
+          const firstScore = variantScoresCollector.find(v => v.index === 0)?.final_score || 0;
+
+          // Step 2: Auto-Pilot check — skip remaining if first variant is excellent
+          if (!singleShotMode && iterations > 1 && firstScore >= 7.5) {
+            autoPilotTriggered = true;
+            console.log(`[enhance-image] 🤖 AUTO-PILOT: Variant 0 scored ${firstScore.toFixed(1)} >= 7.5, skipping ${iterations - 1} remaining variants`);
+            await sendEvent({ type: 'status', message: `Auto-pilot: excellent result (${firstScore.toFixed(1)}/10), skipping extra variants` });
+          }
+
+          // Step 3: If not auto-pilot, generate remaining variants in parallel
+          const variantPromises = autoPilotTriggered
+            ? [] // No remaining variants needed
+            : Array.from({ length: iterations - 1 }).map((_, idx) => generateVariant(idx + 1));
+
+          console.log(`[enhance-image] 🚀 Awaiting ${variantPromises.length} remaining variants in PARALLEL${autoPilotTriggered ? ' (AUTO-PILOT: 0 remaining)' : ''} (120s timeout)...`);
 
           const GLOBAL_TIMEOUT_MS = 120_000;
           const timeoutPromise = new Promise<PromiseSettledResult<void>[]>((_, reject) =>
@@ -1927,10 +1998,10 @@ serve(async (req) => {
           if (heartbeatIntervalRef) clearInterval(heartbeatIntervalRef);
           console.log(`[enhance-image] 💓 Heartbeat stopped after ${heartbeatCount} pulses${timedOut ? ' (TIMEOUT)' : ''}`);
 
-          // Log results summary
-          const fulfilled = results.filter(r => r.status === 'fulfilled').length;
+          // Log results summary (add 1 for variant 0 which was generated separately)
+          const fulfilled = results.filter(r => r.status === 'fulfilled').length + 1; // +1 for variant 0
           const rejected = results.filter(r => r.status === 'rejected').length;
-          console.log(`[enhance-image] 📊 Parallel Results: ${fulfilled} success, ${rejected} failed${timedOut ? ' (TIMEOUT FORCED)' : ''}`);
+          console.log(`[enhance-image] 📊 Results: ${fulfilled} success, ${rejected} failed${autoPilotTriggered ? ' (AUTO-PILOT)' : ''}${timedOut ? ' (TIMEOUT)' : ''}`);
 
           // ========================================
           // H. FIN DU STREAM + 🏆 v14.2 RANKING QUANTUM
@@ -1946,14 +2017,15 @@ serve(async (req) => {
           console.log(`[enhance-image] 🏆 RANKING: best=#${bestVariantIndex} (${bestScore.toFixed(1)}/10), order=[${ranking.join(',')}]`);
 
           // v14.5 G3: Track which variants failed for frontend transparency
+          // Note: results array covers variants 1..N (variant 0 was generated separately)
           const failedVariantIndices = results
-            .map((r, idx) => r.status === 'rejected' ? idx : -1)
+            .map((r, idx) => r.status === 'rejected' ? idx + 1 : -1) // +1 offset since variant 0 is separate
             .filter(idx => idx !== -1);
 
           await sendEvent({
             type: 'complete',
-            message: 'All variants generated',
-            totalVariants: iterations,
+            message: autoPilotTriggered ? 'Auto-pilot: 1 excellent variant' : 'All variants generated',
+            totalVariants: autoPilotTriggered ? 1 : iterations,
             successfulVariants: fulfilled,
             failedVariants: rejected,
             failedVariantIndices,  // v14.5 G3: Array of indices that failed
@@ -1964,7 +2036,10 @@ serve(async (req) => {
             bestVariantIndex,
             bestScore,
             ranking,
-            autoSelected: bestScore >= 7.5
+            autoSelected: bestScore >= 7.5,
+            // 🤖 v14.6 C.6: Auto-Pilot metadata
+            autoPilot: autoPilotTriggered,
+            autoPilotScore: autoPilotTriggered ? firstScore : undefined
           });
 
           console.log('[enhance-image] ✅ All variants complete, closing stream');

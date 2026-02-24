@@ -629,3 +629,38 @@ export function getModelStrength(
   return strength;
 }
 
+// ========================================
+// 🎯 v14.6 CM1: EDGE BLEND STRENGTH MAP (centralized, no hardcoded values)
+// Category-aware blending intensity for MasterCanvas edge refinement
+// ========================================
+export interface EdgeBlendEntry {
+  keywords: string[];
+  strength: number;
+  comment: string;
+}
+
+export const EDGE_BLEND_MAP: EdgeBlendEntry[] = [
+  { keywords: ['pet', 'animal', 'dog', 'cat'],               strength: 0.35, comment: 'Animals: fur edges are complex' },
+  { keywords: ['nature', 'landscape', 'outdoor'],             strength: 0.30, comment: 'Nature: organic edges blend naturally' },
+  { keywords: ['fashion', 'food', 'outfit'],                  strength: 0.28, comment: 'Fashion/Food: textured edges' },
+  { keywords: ['couple', 'group', 'family'],                  strength: 0.25, comment: 'Groups: multiple subjects' },
+  { keywords: ['product', 'packshot'],                        strength: 0.22, comment: 'Products: clean edges preferred' },
+  { keywords: ['portrait', 'selfie', 'architect'],            strength: 0.18, comment: 'Portraits/Arch: preserve sharp details' },
+];
+
+export const EDGE_BLEND_DEFAULT = 0.22;
+
+/**
+ * v14.6 CM1: Category-aware edge blend strength — single source of truth.
+ * Replaces inline hardcoded values in aiClient.ts.
+ */
+export function getEdgeBlendStrength(category: string): number {
+  const catLower = (category || '').toLowerCase();
+  for (const entry of EDGE_BLEND_MAP) {
+    if (entry.keywords.some(kw => catLower.includes(kw))) {
+      return entry.strength;
+    }
+  }
+  return EDGE_BLEND_DEFAULT;
+}
+

@@ -9,7 +9,7 @@ import {
   RefinementGoal
 } from "./types/gemini.ts";
 // 🎯 v14 SSOT: Universal Matrix is the single source of truth for all strength values
-import { getModelStrength } from "./universalMatrix.ts";
+import { getModelStrength, getEdgeBlendStrength } from "./universalMatrix.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -3713,38 +3713,7 @@ Keep the ${instructions.subjectDescriptor} appearance completely intact - ONLY b
 This is EDGE REFINEMENT for seamless compositing, not subject modification.
 FORBIDDEN: ${instructions.forbiddenActions}`;
 
-      // v12.9.15: Category-aware Edge Blending strength
-      // Different categories need different blending intensities
-      const getEdgeBlendStrength = (cat: string): number => {
-        const catLower = (cat || '').toLowerCase();
-
-        // Animals: Highest - fur edges are very complex
-        if (catLower.includes('pet') || catLower.includes('animal') || catLower.includes('dog') || catLower.includes('cat')) {
-          return 0.35;
-        }
-        // Nature/Landscape: High - organic edges blend naturally
-        if (catLower.includes('nature') || catLower.includes('landscape') || catLower.includes('outdoor')) {
-          return 0.30;
-        }
-        // Fashion/Food: Medium-high - textured edges
-        if (catLower.includes('fashion') || catLower.includes('food') || catLower.includes('outfit')) {
-          return 0.28;
-        }
-        // Groups/Couples: Medium - multiple subjects
-        if (catLower.includes('couple') || catLower.includes('group') || catLower.includes('family')) {
-          return 0.25;
-        }
-        // Products: Lower - clean edges preferred
-        if (catLower.includes('product') || catLower.includes('packshot')) {
-          return 0.22;
-        }
-        // Portraits/Architecture: Lowest - preserve sharp details
-        if (catLower.includes('portrait') || catLower.includes('selfie') || catLower.includes('architect')) {
-          return 0.18;
-        }
-        return 0.22;  // Default
-      };
-
+      // v14.6 CM1: Edge blend strength from universalMatrix.ts (SSOT — no hardcoded values)
       const EDGE_BLEND_STRENGTH = getEdgeBlendStrength(category);
 
       console.log(`[MasterCanvas] 🔧 Edge blend strength: ${EDGE_BLEND_STRENGTH} (category: ${category})`);
