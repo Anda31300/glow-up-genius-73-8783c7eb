@@ -122,23 +122,8 @@ export async function executeGeneration(
     return;
   }
 
-  // Reinforcement Learning - mode switching based on user tendency
-  if (ctx.iterationCount > 0) {
-    const lastTwoChoices = ctx.userChoices.slice(-2);
-    const previousMode = ctx.renderMode;
-
-    if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.renderMode === 'creative')) {
-      if (ctx.renderMode !== 'creative') {
-        ctx.setRenderMode('creative');
-        toast.info('🎨 Mode créatif détecté - Variantes plus audacieuses à venir');
-      }
-    } else if (lastTwoChoices.length === 2 && lastTwoChoices.every(c => c.renderMode === 'faithful')) {
-      if (ctx.renderMode !== 'faithful') {
-        ctx.setRenderMode('faithful');
-        toast.info('🛡️ Mode fidèle détecté - Préservation renforcée');
-      }
-    }
-  }
+  // v14.9 FIX: Removed RL auto-switch that was overriding user's explicit renderMode choice.
+  // The user's selected renderMode (faithful/creative) is now always respected.
 
   // Check credits
   const { data: { session } } = await supabase.auth.getSession();

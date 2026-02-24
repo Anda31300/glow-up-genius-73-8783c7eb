@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { getIntensityParameters, formatIntensityForPrompt } from "../_shared/intensityMatrix.ts";
 import { generateContextualPrompt } from "../_shared/promptGenerator.ts";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 
 // Chunking configuration
 const CHUNK_SIZE = 30; // Process max 30 iterations per invocation
@@ -259,6 +260,11 @@ serve(async (req) => {
 
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // 🔒 Validate Content-Type for requests with JSON body
+  if (!validateContentType(req)) {
+    return createUnsupportedMediaTypeResponse(corsHeaders);
   }
 
   try {

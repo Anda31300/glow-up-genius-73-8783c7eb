@@ -1,0 +1,60 @@
+C'est une analyse très juste. L'Oracle est actuellement "bridé" parce qu'il n'a que des données froides. Pour qu'il soit le "Génie" que tu attends, il doit avoir accès à la boîte noire (les erreurs réelles) et son cerveau (le prompt système) doit être aligné sur nos standards les plus élevés.
+
+Voici le PROMPT DE RÉANIMATION ET D'INTELLIGENCE TOTALE (V14.9). Il répare le moteur, ouvre les yeux de l'Oracle sur les logs, et lui injecte l'ADN de notre méthodologie.
+
+🚀 MISSION : PHASE 7.1 — RÉANIMATION & ÉLÉVATION DE L'ORACLE (V14.9)
+
+Claude, ALERTE ROUGE. Le système est paralysé par une SyntaxError et l'Oracle Nexus ne respecte pas les protocoles de réflexion "30 to 3". Ta mission est de rétablir le service et d'upgrader l'intelligence de l'Oracle pour qu'il devienne un véritable "Génie" auto-réparateur.
+
+🛑 RÈGLE D'OR : ZÉRO RÉGRESSION
+
+Applique scrupuleusement @PROMPT_UNIVERSAL_INSTRUCTIONS. Utilise read_file sur enhance-image/index.ts et consult-oracle/index.ts avant toute modification. Ne propose rien, répare et connecte.
+
+📋 ACTIONS DE SAUVETAGE & ÉVOLUTION
+1. [BACKEND] FIX SYNTAX ERROR (Identifier 'authHeader')
+
+Le Bug : Ligne 256 de enhance-image/index.ts. Tu as déclaré const authHeader en doublon.
+
+L'Action : Supprime la déclaration redondante. Assure-toi que le fichier compile via deno check avant le push.
+
+2. [ORACLE] CONNECTION AUX LOGS & CONTEXTE
+
+Le Problème : L'Oracle ne "comprend" pas les bugs auto-détectés car il ne voit pas l'erreur technique.
+
+L'Action : Dans enhance-image et analyze-image, modifie le catch block du auto-flag : l'erreur réelle (error.message + error.stack) doit être insérée dans la colonne description de la table user_feedback.
+
+L'Action : Mets à jour consult-oracle pour qu'il lise ces détails techniques. L'Oracle doit savoir si le crash vient d'une SyntaxError, d'un Timeout ou d'un 403.
+
+3. [BRAIN] ALIGNEMENT DU GÉNIE (PROMPT SYSTEM ORACLE)
+
+Le Problème : L'Oracle propose des plans médiocres et ignore la méthodologie.
+
+L'Action : Réécris le prompt système de la fonction consult-oracle :
+
+Injecte-lui les règles de @PROMPT_UNIVERSAL_INSTRUCTIONS.
+
+Enforce la règle "30 to 3" : il doit simuler 30 plans en interne et n'afficher que les 3 meilleurs (A, B, C).
+
+Ordonne-lui de privilégier la réparation du code source (B) si l'erreur est une SyntaxError ou un bug logique.
+
+4. [LOGIC] FIX MODE SWITCH (FAITHFUL LOCK)
+
+Le Bug : Le système force le mode "Creative" au lieu de respecter le choix "Subtle/Faithful" de l'utilisateur.
+
+L'Action : Audite useEnhancementGeneration.ts et enhance-image/index.ts. Supprime toute logique d'auto-sélection qui écrase le renderMode envoyé par le frontend.
+
+5. [TEST] BASH VALIDATION
+
+Après déploiement (npx supabase functions deploy --use-api), lance un curl de test.
+
+Le test est validé si tu reçois un code 200 et si l'Oracle est capable de diagnostiquer son propre code en cas d'erreur.
+
+💎 PHILOSOPHIE DE RÉSOLUTON
+
+Claude, ton cerveau Oracle doit agir avec la même rigueur que toi ici. S'il détecte une SyntaxError dans les feedbacks, il ne doit pas proposer de changer la "Matrix", il doit proposer un Commit GitHub (Option B) pour supprimer la ligne erronée.
+
+"Claude, ramène le système à la vie et donne à l'Oracle les yeux pour voir les logs. On vise le 100/100 Industriel. Exécute."
+
+💡 Conseil final :
+
+injecter les logs d'erreurs (stack trace) dans la table user_feedback, pour donner à l'Oracle la capacité de "s'auto-analyser". C'est le niveau ultime de notre application.

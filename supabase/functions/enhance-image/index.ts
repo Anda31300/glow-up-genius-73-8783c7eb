@@ -25,7 +25,7 @@ import {
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength } from "../_shared/universalMatrix.ts";
-import { sanitizeForLog } from "../_shared/securityGuards.ts";
+import { sanitizeForLog, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
@@ -141,6 +141,11 @@ serve(async (req) => {
   // 2. GESTION CORS (Preflight)
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
+  }
+
+  // 🔒 Validate Content-Type for requests with JSON body
+  if (!validateContentType(req)) {
+    return createUnsupportedMediaTypeResponse(corsHeaders);
   }
 
   try {
@@ -292,7 +297,7 @@ serve(async (req) => {
     // ========================================
     let shouldApplyWatermark = true; // Default to watermark
     let authenticatedUserId: string | null = null; // v14.5 D.6: Lifted for cross-series lookup
-    const authHeader = req.headers.get('authorization');
+    // v14.9 FIX: Reuse authHeader from line 153 (Headers.get is case-insensitive per Fetch spec)
 
     if (authHeader && authHeader.startsWith('Bearer ')) {
       try {
@@ -1992,7 +1997,7 @@ serve(async (req) => {
         const { data: fbRecord } = await supa.from('user_feedback').insert({
           feedback_type: 'bug',
           bug_category: 'other',
-          description: `[AUTO] enhance-image fatal error: ${errMsg}`,
+          description: `[AUTO] enhance-image fatal error: ${errMsg}\n\nStack: ${error instanceof Error ? error.stack : 'No stack trace'}`,
           sse_request_body: { category, subCategory, intensityMode, renderMode, bananaModel },
           auto_flagged: true,
           status: 'pending',
@@ -2007,7 +2012,7 @@ serve(async (req) => {
               feedbackId: fbRecord.id,
               feedbackType: 'bug',
               bugCategory: 'other',
-              description: `[AUTO] enhance-image: ${errMsg}`,
+              description: `[AUTO] enhance-image: ${errMsg}\nStack: ${error instanceof Error ? error.stack : 'N/A'}`,
               variantScores: null,
               sseRequestBody: { category, subCategory, intensityMode, renderMode, bananaModel },
             }),

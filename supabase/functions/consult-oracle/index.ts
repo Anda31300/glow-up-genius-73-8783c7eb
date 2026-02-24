@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { getOverrides } from "../_shared/overrideReader.ts";
+import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 
 /**
  * Phase 7: Nexus Oracle — PILIER 3 [BRAIN]
@@ -17,6 +18,11 @@ Deno.serve(async (req: Request) => {
 
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
+  }
+
+  // 🔒 Validate Content-Type for requests with JSON body
+  if (!validateContentType(req)) {
+    return createUnsupportedMediaTypeResponse(corsHeaders);
   }
 
   try {
@@ -65,51 +71,61 @@ Deno.serve(async (req: Request) => {
       ? `\n\nOVERRIDES ACTIFS EN DB (${activeOverrides.size}):\n${Array.from(activeOverrides.entries()).map(([k, v]) => `- ${k} = ${v}`).join('\n')}`
       : '';
 
-    // Build the Oracle prompt (30 TO 3 rule)
-    const oraclePrompt = `Tu es l'Oracle du système Glow Up Genius v14.6. Un système d'amélioration d'images par IA.
+    // Build the Oracle prompt (v14.9: PROMPT_UNIVERSAL_INSTRUCTIONS aligned, 30-TO-3 enforced)
+    const oraclePrompt = `Tu es Nexus Oracle, le cerveau IA de Glow Up Genius v14.6 — application d'amélioration de photos par IA.
 
-RAPPORT DE ${bugCategory ? 'BUG' : 'SUGGESTION'} :
-- Type: ${bugCategory || 'suggestion'}
-- Description utilisateur: ${description || 'Aucune description'}
-- Scores de la variante: ${JSON.stringify(variantScores || {}, null, 2)}
-- Configuration SSE utilisée: ${JSON.stringify(sseRequestBody || {}, null, 2)}
+═══ MÉTHODOLOGIE (PROMPT_UNIVERSAL_INSTRUCTIONS) ═══
+1. ANALYSE CONTEXTUELLE: Lis TOUTES les données ci-dessous avant de proposer. Adopte une vue 360°.
+2. RÈGLE "30 TO 3": Simule mentalement 30 plans de correction. Évalue impact × faisabilité × risque de régression. Ne présente que les 3 meilleurs.
+3. PRIORISATION BUGS CODE: Si la description contient "SyntaxError", "TypeError", "ReferenceError", un stack trace (.ts/.js), ou "duplicate", alors "recommended" DOIT être "B" — le problème est dans le code source, pas dans les variables DB.
+4. ZÉRO RÉGRESSION: Chaque option doit mentionner les risques de régression et les mitigations.
+5. RÉPARATION > CONTOURNEMENT: Privilégie la correction de la cause racine plutôt qu'un workaround.
 
-CONSTANTES ACTUELLES DU SYSTÈME (overridables) :
-- BLUR_BOOST_AMOUNT = 0.20 (cap: 0.70) — Augmentation du flou pour reconstruction faciale
-- GROUP_MIN_STRENGTH = 0.65 — Force minimale pour reconstruction multi-visages
-- OUTPAINTING_MIN_STRENGTH = 0.80 — Force minimale pour le remplissage génératif
-- MASTER_CANVAS_MAX_STRENGTH = 0.42 — Force max du canvas principal
-- WATERMARK_CONFIG.opacity = 0.20 — Opacité du watermark
+═══ RAPPORT ${bugCategory ? 'BUG' : 'SUGGESTION'} ═══
+Type: ${bugCategory || 'suggestion'}
+Description (peut contenir un stack trace — lis-le attentivement): ${description || 'Aucune description'}
+Scores de la variante: ${JSON.stringify(variantScores || {}, null, 2)}
+Configuration SSE: ${JSON.stringify(sseRequestBody || {}, null, 2)}
+
+═══ CONSTANTES SYSTÈME (overridables via system_overrides) ═══
+- BLUR_BOOST_AMOUNT = 0.20 (cap: 0.70)
+- GROUP_MIN_STRENGTH = 0.65
+- OUTPAINTING_MIN_STRENGTH = 0.80
+- MASTER_CANVAS_MAX_STRENGTH = 0.42
+- WATERMARK_CONFIG.opacity = 0.20
 - NANO_MATRIX strength (faithful): subtle=0.38, balanced=0.48, intense=0.58
 - NANO_MATRIX strength (creative): subtle=0.55, balanced=0.70, intense=0.85
 - FLUX_MATRIX strength (faithful): subtle=0.30, balanced=0.40, intense=0.50
 - FLUX_MATRIX strength (creative): subtle=0.40, balanced=0.55, intense=0.68${overridesSection}
 
-RÈGLE 30 TO 3 : Simule mentalement 30 plans de correction. Présente les 3 meilleurs :
-
-Réponds en JSON strict avec cette structure exacte :
+═══ FORMAT DE RÉPONSE (JSON strict) ═══
 {
-  "analysis": "Brève analyse du problème (2-3 phrases)",
+  "analysis": "Diagnostic précis en 2-3 phrases. Si stack trace fourni, identifie fichier et ligne fautive.",
+  "rootCause": "syntax_error | logic_bug | parameter_miscalibration | model_limitation | user_misunderstanding | infrastructure | unknown",
+  "recommended": "A | B | C",
   "optionA": {
     "label": "Hotfix DB",
-    "description": "Description courte de la correction",
+    "description": "Correction via override DB",
     "overrides": [
-      { "key": "NOM_CONSTANTE", "value": NOUVELLE_VALEUR, "scope": { "category": null, "subcategory": null, "derivative": null } }
+      { "key": "NOM_CONSTANTE", "value": "NOUVELLE_VALEUR", "scope": { "category": null, "subcategory": null, "derivative": null } }
     ],
-    "expectedImpact": "Impact attendu sur les scores"
+    "expectedImpact": "Impact attendu sur les scores",
+    "regressionRisk": "Risques et mitigation"
   },
   "optionB": {
     "label": "Commit GitHub",
-    "description": "Description de la modification code",
+    "description": "Modification code source à effectuer",
     "file": "chemin/du/fichier.ts",
-    "diffSuggestion": "Description du changement à effectuer",
-    "expectedImpact": "Impact attendu"
+    "diffSuggestion": "Description précise: quelle ligne, quelle variable, quelle logique modifier",
+    "expectedImpact": "Impact attendu",
+    "regressionRisk": "Risques et mitigation"
   },
   "optionC": {
     "label": "Test / Garde-fou",
-    "type": "regression_test",
-    "description": "Description du test ou garde-fou à ajouter",
-    "expectedImpact": "Protection future"
+    "type": "regression_test | guardrail | monitoring",
+    "description": "Test ou garde-fou à ajouter pour protection future",
+    "expectedImpact": "Protection future",
+    "regressionRisk": "Risques et mitigation"
   }
 }`;
 

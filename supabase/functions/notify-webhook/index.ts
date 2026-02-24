@@ -1,4 +1,5 @@
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 
 /**
  * Phase 7: Nexus Oracle — PILIER 2 [MESSENGER]
@@ -10,6 +11,11 @@ Deno.serve(async (req: Request) => {
 
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
+  }
+
+  // 🔒 Validate Content-Type for requests with JSON body
+  if (!validateContentType(req)) {
+    return createUnsupportedMediaTypeResponse(corsHeaders);
   }
 
   try {

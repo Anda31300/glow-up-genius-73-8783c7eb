@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,6 +41,52 @@ export const RemovalTool = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [localPoints, setLocalPoints] = useState<RemovalPoint[]>(removalPoints);
   const imageRef = useRef<HTMLImageElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Keyboard accessibility state
+  const [keyboardCursorPos, setKeyboardCursorPos] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
+  const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
+  const isMouseDownRef = useRef(false);
+
+  // Track whether focus came from keyboard (not mouse)
+  const handleMouseDownOnContainer = useCallback(() => {
+    isMouseDownRef.current = true;
+  }, []);
+
+  const handleFocus = useCallback(() => {
+    // Only show keyboard cursor if focus was NOT triggered by a mouse click
+    if (!isMouseDownRef.current) {
+      setIsKeyboardFocused(true);
+    }
+    isMouseDownRef.current = false;
+  }, []);
+
+  const handleBlur = useCallback(() => {
+    setIsKeyboardFocused(false);
+    isMouseDownRef.current = false;
+  }, []);
+
+  // Reset keyboard focus state when modal closes
+  useEffect(() => {
+    if (!isModalOpen) {
+      setIsKeyboardFocused(false);
+      setKeyboardCursorPos({ x: 50, y: 50 });
+    }
+  }, [isModalOpen]);
+
+  // Add a removal point at a given normalized (0-1) position
+  const addPointAtPosition = useCallback((normalizedX: number, normalizedY: number) => {
+    const clampedX = Math.max(0, Math.min(1, normalizedX));
+    const clampedY = Math.max(0, Math.min(1, normalizedY));
+
+    const newPoint: RemovalPoint = {
+      x: clampedX,
+      y: clampedY,
+      id: `point-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    };
+
+    setLocalPoints(prev => [...prev, newPoint]);
+  }, []);
 
   // Handle click on image to add a removal point
   const handleImageClick = useCallback((e: React.MouseEvent<HTMLImageElement>) => {
@@ -53,18 +99,66 @@ export const RemovalTool = ({
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
 
-    // Clamp to 0-1 range
-    const normalizedX = Math.max(0, Math.min(1, x));
-    const normalizedY = Math.max(0, Math.min(1, y));
+    addPointAtPosition(x, y);
+  }, [disabled, addPointAtPosition]);
 
-    const newPoint: RemovalPoint = {
-      x: normalizedX,
-      y: normalizedY,
-      id: `point-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-    };
+  // Handle keyboard navigation within the image container
+  const CURSOR_STEP = 2; // percentage step for arrow key movement
 
-    setLocalPoints(prev => [...prev, newPoint]);
-  }, [disabled]);
+  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (disabled) return;
+
+    switch (e.key) {
+      case 'ArrowUp':
+        e.preventDefault();
+        setIsKeyboardFocused(true);
+        setKeyboardCursorPos(prev => ({
+          ...prev,
+          y: Math.max(0, prev.y - CURSOR_STEP)
+        }));
+        break;
+      case 'ArrowDown':
+        e.preventDefault();
+        setIsKeyboardFocused(true);
+        setKeyboardCursorPos(prev => ({
+          ...prev,
+          y: Math.min(100, prev.y + CURSOR_STEP)
+        }));
+        break;
+      case 'ArrowLeft':
+        e.preventDefault();
+        setIsKeyboardFocused(true);
+        setKeyboardCursorPos(prev => ({
+          ...prev,
+          x: Math.max(0, prev.x - CURSOR_STEP)
+        }));
+        break;
+      case 'ArrowRight':
+        e.preventDefault();
+        setIsKeyboardFocused(true);
+        setKeyboardCursorPos(prev => ({
+          ...prev,
+          x: Math.min(100, prev.x + CURSOR_STEP)
+        }));
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        // Place a removal point at the current keyboard cursor position
+        addPointAtPosition(keyboardCursorPos.x / 100, keyboardCursorPos.y / 100);
+        break;
+      case 'Escape':
+        e.preventDefault();
+        // Remove the last placed point
+        setLocalPoints(prev => {
+          if (prev.length === 0) return prev;
+          return prev.slice(0, -1);
+        });
+        break;
+      default:
+        break;
+    }
+  }, [disabled, keyboardCursorPos, addPointAtPosition]);
 
   // Remove a specific point
   const removePoint = useCallback((pointId: string) => {
@@ -141,12 +235,28 @@ export const RemovalTool = ({
 
           {/* Image with Click Markers */}
           <div className="relative flex-1 min-h-0 overflow-auto">
-            <div className="relative inline-block">
+            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+            <div
+              ref={containerRef}
+              className="relative inline-block outline-none"
+              tabIndex={0}
+              role="application"
+              aria-label={
+                `Image removal tool. Use arrow keys to move the crosshair cursor, ` +
+                `Enter or Space to place a removal marker, Escape to undo the last marker. ` +
+                `${localPoints.length} marker${localPoints.length !== 1 ? 's' : ''} placed.`
+              }
+              aria-roledescription="image removal canvas"
+              onKeyDown={handleKeyDown}
+              onMouseDown={handleMouseDownOnContainer}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
+            >
               <img
                 ref={imageRef}
                 src={imageUrl}
                 alt="Click to mark items for removal"
-                className="max-w-full max-h-[60vh] object-contain cursor-crosshair"
+                className="max-w-full max-h-[60vh] object-contain cursor-crosshair select-none"
                 onClick={handleImageClick}
                 draggable={false}
               />
@@ -180,6 +290,74 @@ export const RemovalTool = ({
                   </button>
                 </div>
               ))}
+
+              {/* Keyboard crosshair cursor - only visible during keyboard navigation */}
+              {isKeyboardFocused && (
+                <div
+                  className="absolute pointer-events-none z-20"
+                  style={{
+                    left: `${keyboardCursorPos.x}%`,
+                    top: `${keyboardCursorPos.y}%`,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                  aria-hidden="true"
+                >
+                  {/* Horizontal crosshair line */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: '50%',
+                      width: '24px',
+                      height: '2px',
+                      backgroundColor: '#3b82f6',
+                      transform: 'translate(-50%, -50%)',
+                      boxShadow: '0 0 3px rgba(59, 130, 246, 0.8)',
+                    }}
+                  />
+                  {/* Vertical crosshair line */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: '50%',
+                      width: '2px',
+                      height: '24px',
+                      backgroundColor: '#3b82f6',
+                      transform: 'translate(-50%, -50%)',
+                      boxShadow: '0 0 3px rgba(59, 130, 246, 0.8)',
+                    }}
+                  />
+                  {/* Center dot */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: '50%',
+                      width: '6px',
+                      height: '6px',
+                      backgroundColor: '#3b82f6',
+                      borderRadius: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      boxShadow: '0 0 6px rgba(59, 130, 246, 0.9)',
+                    }}
+                  />
+                  {/* Outer ring for visibility */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '50%',
+                      left: '50%',
+                      width: '20px',
+                      height: '20px',
+                      border: '1.5px solid #3b82f6',
+                      borderRadius: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      opacity: 0.7,
+                    }}
+                  />
+                </div>
+              )}
             </div>
           </div>
 

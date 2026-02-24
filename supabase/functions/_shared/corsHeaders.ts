@@ -1,87 +1,109 @@
 /**
  * CORS Headers Configuration
  *
- * Security: In production, restrict to specific domains only
- * Never use wildcard (*) in production environments
+ * Security: Uses a production whitelist instead of wildcard origins.
+ * - Production: only the Vercel deployment URL, custom domain, and Vercel preview deployments
+ * - Development: localhost on common dev-server ports
+ * The Origin header from the request is matched against the whitelist.
  */
 
-// Get allowed origins from environment or use safe defaults
-const getAllowedOrigins = (): string[] => {
-  const envOrigins = Deno.env.get('ALLOWED_ORIGINS');
+// ── Allowed-origin whitelist ────────────────────────────────────────────────
+const PRODUCTION_ORIGINS: string[] = [
+  'https://glow-up-genius.vercel.app',
+  'https://glowrate.app',
+];
 
+const DEVELOPMENT_ORIGINS: string[] = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:8080',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:8080',
+];
+
+/**
+ * Build the full whitelist.
+ * If the ALLOWED_ORIGINS env var is set it is merged on top of the defaults so
+ * operators can add origins without redeploying code.
+ */
+const getAllowedOrigins = (): string[] => {
+  const base = [...PRODUCTION_ORIGINS, ...DEVELOPMENT_ORIGINS];
+
+  const envOrigins = Deno.env.get('ALLOWED_ORIGINS');
   if (envOrigins) {
-    return envOrigins.split(',').map(o => o.trim());
+    const extras = envOrigins.split(',').map(o => o.trim()).filter(Boolean);
+    return [...new Set([...base, ...extras])];
   }
 
-  // Default safe origins (localhost for development)
-  return [
-    'http://localhost:5173',
-    'http://localhost:3000',
-    'http://127.0.0.1:5173',
-    'http://127.0.0.1:3000'
-  ];
+  return base;
 };
 
 /**
- * Get CORS headers based on request origin
- * Only allows whitelisted origins in production
+ * Determine the value for the Access-Control-Allow-Origin header.
+ *
+ * 1. If the request Origin is in the explicit whitelist -> echo it back.
+ * 2. If the Origin matches a Vercel preview deployment (*.vercel.app) -> echo it back.
+ * 3. Otherwise -> fall back to the primary production URL (never '*').
+ */
+function getCorsOrigin(req?: Request): string {
+  const origin = req?.headers.get('Origin') || req?.headers.get('origin') || '';
+  const allowedOrigins = getAllowedOrigins();
+
+  // Exact match against the whitelist
+  if (origin && allowedOrigins.includes(origin)) {
+    return origin;
+  }
+
+  // Vercel preview deployments (e.g. my-app-abc123-team.vercel.app)
+  if (origin && origin.endsWith('.vercel.app') && origin.startsWith('https://')) {
+    return origin;
+  }
+
+  // Default: return the primary production origin (never a wildcard)
+  return PRODUCTION_ORIGINS[0];
+}
+
+// ── Shared constants ────────────────────────────────────────────────────────
+const ALLOWED_HEADERS = 'authorization, x-client-info, apikey, content-type';
+const ALLOWED_METHODS = 'POST, GET, OPTIONS, PUT, DELETE';
+
+const CSP_HEADER =
+  "default-src 'self'; img-src 'self' data: blob: https:; script-src 'self'; style-src 'self' 'unsafe-inline'";
+
+const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'X-XSS-Protection': '1; mode=block',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Content-Security-Policy': CSP_HEADER,
+};
+
+/**
+ * Get CORS headers based on request origin.
+ * Always validates the Origin against the whitelist — no wildcard '*' is ever returned.
  */
 export const getCorsHeaders = (request?: Request): Record<string, string> => {
-  const isDevelopment = Deno.env.get('ENVIRONMENT') !== 'production';
+  const origin = getCorsOrigin(request);
 
-  const CSP_HEADER = "default-src 'self'; img-src 'self' data: blob: https:; script-src 'self'; style-src 'self' 'unsafe-inline'";
-
-  // F-03: Security headers applied to ALL responses
-  const securityHeaders: Record<string, string> = {
-    'X-Content-Type-Options': 'nosniff',
-    'X-Frame-Options': 'DENY',
-    'X-XSS-Protection': '1; mode=block',
-    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
-    'Content-Security-Policy': CSP_HEADER,
-  };
-
-  // In development, allow all origins for easier testing
-  if (isDevelopment) {
-    return {
-      ...securityHeaders,
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-      'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
-    };
-  }
-
-  // In production, validate origin
-  const allowedOrigins = getAllowedOrigins();
-  const origin = request?.headers.get('origin') || '';
-
-  const isAllowed = allowedOrigins.some(allowed =>
-    origin === allowed || origin.endsWith(allowed)
-  );
-
-  if (isAllowed) {
-    return {
-      ...securityHeaders,
-      'Access-Control-Allow-Origin': origin,
-      'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-      'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
-      'Access-Control-Allow-Credentials': 'true',
-    };
-  }
-
-  // Return restrictive headers for unauthorized origins
   return {
-    ...securityHeaders,
-    'Access-Control-Allow-Origin': allowedOrigins[0] || 'null',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    ...SECURITY_HEADERS,
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Headers': ALLOWED_HEADERS,
+    'Access-Control-Allow-Methods': ALLOWED_METHODS,
+    'Access-Control-Allow-Credentials': 'true',
+    'Vary': 'Origin',
   };
 };
 
 /**
- * Legacy export for backward compatibility
- * @deprecated Use getCorsHeaders() instead
+ * Legacy export for backward compatibility.
+ * @deprecated Use getCorsHeaders(request) instead for origin-aware CORS.
+ *
+ * NOTE: This now returns the primary production origin rather than '*'.
+ * Any code still referencing this object will get a safe default.
  */
 export const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Origin': PRODUCTION_ORIGINS[0],
+  'Access-Control-Allow-Headers': ALLOWED_HEADERS,
 };

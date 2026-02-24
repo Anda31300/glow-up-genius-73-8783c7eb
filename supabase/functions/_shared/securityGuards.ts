@@ -216,6 +216,50 @@ export function createTimeoutSignal(timeoutMs: number = DEFAULT_FETCH_TIMEOUT_MS
 // ========================================
 
 /**
+ * Validate that the request Content-Type header is application/json.
+ *
+ * Should be called for POST, PUT, and PATCH requests that expect a JSON body.
+ * Skips validation for GET, OPTIONS, DELETE, and HEAD methods.
+ *
+ * @param req - The incoming Request object
+ * @returns true if the Content-Type is acceptable, false otherwise
+ */
+export function validateContentType(req: Request): boolean {
+  const method = req.method.toUpperCase();
+
+  // Only enforce on methods that carry a JSON body
+  if (method !== 'POST' && method !== 'PUT' && method !== 'PATCH') {
+    return true;
+  }
+
+  const contentType = req.headers.get('content-type') || '';
+  // Accept any Content-Type that starts with application/json
+  // (e.g. "application/json", "application/json; charset=utf-8")
+  return contentType.toLowerCase().startsWith('application/json');
+}
+
+/**
+ * Generate a 415 Unsupported Media Type response
+ */
+export function createUnsupportedMediaTypeResponse(
+  corsHeaders: Record<string, string>
+): Response {
+  return new Response(
+    JSON.stringify({
+      error: 'Unsupported Media Type. Content-Type must be application/json.',
+      code: 'UNSUPPORTED_MEDIA_TYPE'
+    }),
+    {
+      status: 415,
+      headers: {
+        ...corsHeaders,
+        'Content-Type': 'application/json'
+      }
+    }
+  );
+}
+
+/**
  * Validate that required authentication headers are present
  */
 export function validateAuthHeaders(

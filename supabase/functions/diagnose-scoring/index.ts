@@ -9,6 +9,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hammingDistance } from "../_shared/perceptualHash.ts";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 
 serve(async (req) => {
   // ✅ SECURITY FIX: Use dynamic CORS validation instead of wildcard
@@ -16,6 +17,11 @@ serve(async (req) => {
 
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // 🔒 Validate Content-Type for requests with JSON body
+  if (!validateContentType(req)) {
+    return createUnsupportedMediaTypeResponse(corsHeaders);
   }
 
   try {

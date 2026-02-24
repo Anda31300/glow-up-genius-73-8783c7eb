@@ -5,7 +5,7 @@ import { validateGeminiRecipes } from "../_shared/types/gemini.ts";
 import { getModeIntensityConfig } from "../_shared/universalMatrix.ts";
 import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
 // 🔐 SECURITY: Rate Limiting & Log Sanitization
-import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
+import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // 📊 MONITORING: Sentry error tracking
 import { initSentry, captureException, flush as sentryFlush } from "../_shared/sentryHelper.ts";
 // 🛡️ v14.2: System overrides for Oracle cascade hotfixes
@@ -1185,6 +1185,11 @@ serve(async (req) => {
     return new Response('ok', { headers: CORS_HEADERS, status: 200 });
   }
 
+  // 🔒 Validate Content-Type for requests with JSON body
+  if (!validateContentType(req)) {
+    return createUnsupportedMediaTypeResponse(CORS_HEADERS);
+  }
+
   const startTime = Date.now();
   console.log(`[Request] 🚀 FUNCTION VERSION: ${FUNCTION_VERSION}`);
   console.log('[Request] Starting analysis request');
@@ -1920,7 +1925,7 @@ serve(async (req) => {
         const { data: fbRecord } = await supa.from('user_feedback').insert({
           feedback_type: 'bug',
           bug_category: 'other',
-          description: `[AUTO] analyze-image error after ${executionTime}ms: ${errorMessage}`,
+          description: `[AUTO] analyze-image error after ${executionTime}ms: ${errorMessage}\n\nStack: ${error instanceof Error ? error.stack : 'No stack trace'}`,
           sse_request_body: { category, subCategory, language, variantIndex, iterationCount, enhancementMode: enhancementMode ?? null },
           auto_flagged: true,
           status: 'pending',
@@ -1935,7 +1940,7 @@ serve(async (req) => {
               feedbackId: fbRecord.id,
               feedbackType: 'bug',
               bugCategory: 'other',
-              description: `[AUTO] analyze-image: ${errorMessage}`,
+              description: `[AUTO] analyze-image: ${errorMessage}\nStack: ${error instanceof Error ? error.stack : 'N/A'}`,
               variantScores: null,
               sseRequestBody: { category, subCategory, language, variantIndex, iterationCount },
             }),
