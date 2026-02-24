@@ -191,6 +191,13 @@ serve(async (req) => {
     const refinementDiagnosis = body.refinementDiagnosis || '';
     const granularDiagnostic = body.granularDiagnostic || null;
 
+    // 🤖 v14.7 AUTO-PILOT v2: Continuation mode parameters
+    const autoPilotContinue = body.autoPilotContinue || false;
+    const continuationRecipes = body.continuationRecipes || null;
+    const continuationStartFrom = body.continuationStartFrom || 0;
+    const continuationVariantsCount = body.continuationVariantsCount || 0;
+    const creditCost = body.creditCost || 20; // Default: 20 credits for 4 variants
+
     // 🎯 v9.6.3 FIX: Detect original ratio for SCENE EXTENSION comparison
     const detectedOriginalRatio = image ? detectAspectRatio(image) : '1:1';
     console.log('[enhance-image] 📐 User requested Ratio:', targetAspectRatio);
@@ -284,6 +291,41 @@ serve(async (req) => {
     //   console.warn('[Rate Limit] ⚠️ Would block but BYPASSED for debug');
     // }
     console.log('[Rate Limit] 🔓 BYPASSED (debug mode)');
+
+    // =========================================================
+    // 💳 v14.7 ATOMIC CREDIT DEDUCTION — debit before any work
+    // 20 credits for 4 variants (5 per variant)
+    // Admins bypass automatically via SQL function
+    // =========================================================
+    let operationId: string | null = null;
+    if (authenticatedUserId && !isRefinement) {
+      operationId = `enhance-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const supabaseAdmin = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      );
+      const { data: deductResult } = await supabaseAdmin.rpc('deduct_credits_atomic', {
+        p_user_id: authenticatedUserId,
+        p_amount: creditCost,
+        p_operation_id: operationId,
+      });
+      const row = deductResult?.[0] || deductResult;
+      if (row && !row.success) {
+        console.warn(`[Credits] ❌ Deduction failed: ${row.error_code} (balance: ${row.new_balance})`);
+        return new Response(
+          JSON.stringify({
+            error: row.error_code === 'INSUFFICIENT_CREDITS'
+              ? `Crédits insuffisants: ${creditCost} requis.`
+              : 'Credit deduction failed',
+            code: 'PAYMENT_REQUIRED',
+            required: creditCost,
+            balance: row.new_balance,
+          }),
+          { status: 402, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      console.log(`[Credits] ✅ Deducted ${creditCost} credits (op: ${operationId}, new balance: ${row?.new_balance})`);
+    }
 
     // 🚨 DEBUG TRACE v12.7.2 - OUTSIDE STREAM
     console.log(`🚨🚨🚨 DEBUG TRACE v12.7.2 🚨🚨🚨`);
@@ -1950,63 +1992,98 @@ serve(async (req) => {
           }; // End of generateVariant
 
           // =========================================================
-          // 🤖 v14.6 C.6 AUTO-PILOT: First-then-rest pattern
-          // Generate variant 0 first. If score >= 7.5, skip the rest.
+          // 🤖 v14.7 AUTO-PILOT v2: Progressive Sequential Generation
+          // Generate variants one by one. After each, check score >= 8.5.
+          // If excellent, stop early and refund credits for skipped variants.
+          // Cost: 20 credits total = 5 per variant × 4 variants max.
           // ⏱️ v14 GLOBAL TIMEOUT: 120s max to prevent infinite hang
           // =========================================================
           currentStage = 'completing';
           let autoPilotTriggered = false;
+          let autoPilotTriggerScore = 0;
+          let generatedCount = 0;
+          let creditsRefunded = 0;
+          const AUTOPILOT_THRESHOLD = 8.5;
+          const COST_PER_VARIANT = 5;
 
-          // Step 1: Always generate variant 0
-          await generateVariant(0);
-          const firstScore = variantScoresCollector.find(v => v.index === 0)?.final_score || 0;
-
-          // Step 2: Auto-Pilot check — skip remaining if first variant is excellent
-          if (!singleShotMode && iterations > 1 && firstScore >= 7.5) {
-            autoPilotTriggered = true;
-            console.log(`[enhance-image] 🤖 AUTO-PILOT: Variant 0 scored ${firstScore.toFixed(1)} >= 7.5, skipping ${iterations - 1} remaining variants`);
-            await sendEvent({ type: 'status', message: `Auto-pilot: excellent result (${firstScore.toFixed(1)}/10), skipping extra variants` });
-          }
-
-          // Step 3: If not auto-pilot, generate remaining variants in parallel
-          const variantPromises = autoPilotTriggered
-            ? [] // No remaining variants needed
-            : Array.from({ length: iterations - 1 }).map((_, idx) => generateVariant(idx + 1));
-
-          console.log(`[enhance-image] 🚀 Awaiting ${variantPromises.length} remaining variants in PARALLEL${autoPilotTriggered ? ' (AUTO-PILOT: 0 remaining)' : ''} (120s timeout)...`);
+          // 🤖 v14.7: Continuation mode — skip analysis, generate remaining only
+          const effectiveIterations = autoPilotContinue ? continuationVariantsCount : iterations;
+          const startIndex = autoPilotContinue ? continuationStartFrom : 0;
 
           const GLOBAL_TIMEOUT_MS = 120_000;
-          const timeoutPromise = new Promise<PromiseSettledResult<void>[]>((_, reject) =>
-            setTimeout(() => reject(new Error('GLOBAL_TIMEOUT: 120s exceeded')), GLOBAL_TIMEOUT_MS)
-          );
+          const globalTimeoutAt = Date.now() + GLOBAL_TIMEOUT_MS;
 
-          let results: PromiseSettledResult<void>[];
-          let timedOut = false;
-          try {
-            results = await Promise.race([
-              Promise.allSettled(variantPromises),
-              timeoutPromise
-            ]);
-          } catch (timeoutErr) {
-            timedOut = true;
-            console.error(`[enhance-image] ⏱️ GLOBAL TIMEOUT: ${GLOBAL_TIMEOUT_MS}ms exceeded, forcing completion`);
-            // Return what we have — settled promises resolve, pending ones are lost
-            results = variantPromises.map(() => ({ status: 'rejected' as const, reason: new Error('Timed out') }));
+          for (let i = startIndex; i < startIndex + effectiveIterations; i++) {
+            // ⏱️ Check global timeout before each variant
+            if (Date.now() > globalTimeoutAt) {
+              console.error(`[enhance-image] ⏱️ GLOBAL TIMEOUT: 120s exceeded at variant ${i}`);
+              break;
+            }
+
+            // 🛑 Abort check
+            if (aborted) {
+              console.warn(`[enhance-image] 🛑 ABORTED at variant ${i}`);
+              break;
+            }
+
+            await generateVariant(i);
+            generatedCount++;
+
+            // 🤖 Auto-Pilot check: score >= 8.5 → stop early (not on last variant, not in continuation mode)
+            if (!singleShotMode && !autoPilotContinue && effectiveIterations > 1 && i < startIndex + effectiveIterations - 1) {
+              const latestScore = variantScoresCollector.find(v => v.index === i)?.final_score || 0;
+              if (latestScore >= AUTOPILOT_THRESHOLD) {
+                autoPilotTriggered = true;
+                autoPilotTriggerScore = latestScore;
+                const skipped = effectiveIterations - generatedCount;
+                creditsRefunded = skipped * COST_PER_VARIANT;
+                console.log(`[enhance-image] 🤖 AUTO-PILOT v2: Variant ${i} scored ${latestScore.toFixed(1)} >= ${AUTOPILOT_THRESHOLD}, stopping. ${skipped} variants skipped, ${creditsRefunded} credits to refund.`);
+                await sendEvent({
+                  type: 'status',
+                  message: userLanguage === 'fr'
+                    ? `Auto-pilot: score excellent (${latestScore.toFixed(1)}/10) ! ${creditsRefunded} crédits économisés.`
+                    : `Auto-pilot: excellent score (${latestScore.toFixed(1)}/10)! ${creditsRefunded} credits saved.`
+                });
+                break;
+              }
+            }
           }
 
-          // 💓 Stop heartbeat - parallel execution complete
-          if (heartbeatIntervalRef) clearInterval(heartbeatIntervalRef);
-          console.log(`[enhance-image] 💓 Heartbeat stopped after ${heartbeatCount} pulses${timedOut ? ' (TIMEOUT)' : ''}`);
+          // 💳 v14.7: Refund credits for skipped variants
+          if (autoPilotTriggered && creditsRefunded > 0 && authenticatedUserId && operationId) {
+            try {
+              const supabaseAdmin = createClient(
+                Deno.env.get('SUPABASE_URL')!,
+                Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+              );
+              const { data: refundResult } = await supabaseAdmin.rpc('refund_credits_autopilot', {
+                p_user_id: authenticatedUserId,
+                p_amount: creditsRefunded,
+                p_operation_id: operationId,
+              });
+              const refundRow = refundResult?.[0] || refundResult;
+              if (refundRow?.success) {
+                console.log(`[Credits] 💰 Auto-pilot refund: ${creditsRefunded} credits returned (new balance: ${refundRow.new_balance})`);
+              } else {
+                console.warn(`[Credits] ⚠️ Auto-pilot refund failed: ${refundRow?.error_code}`);
+              }
+            } catch (refundErr) {
+              console.error(`[Credits] ❌ Auto-pilot refund error:`, refundErr);
+            }
+          }
 
-          // Log results summary (add 1 for variant 0 which was generated separately)
-          const fulfilled = results.filter(r => r.status === 'fulfilled').length + 1; // +1 for variant 0
-          const rejected = results.filter(r => r.status === 'rejected').length;
-          console.log(`[enhance-image] 📊 Results: ${fulfilled} success, ${rejected} failed${autoPilotTriggered ? ' (AUTO-PILOT)' : ''}${timedOut ? ' (TIMEOUT)' : ''}`);
+          // 💓 Stop heartbeat
+          if (heartbeatIntervalRef) clearInterval(heartbeatIntervalRef);
+          console.log(`[enhance-image] 💓 Heartbeat stopped after ${heartbeatCount} pulses`);
+
+          // Log results summary
+          const fulfilled = generatedCount;
+          const rejected = (effectiveIterations - generatedCount);
+          console.log(`[enhance-image] 📊 Results: ${fulfilled} generated, ${rejected} skipped${autoPilotTriggered ? ' (AUTO-PILOT)' : ''}`);
 
           // ========================================
           // H. FIN DU STREAM + 🏆 v14.2 RANKING QUANTUM
           // ========================================
-          // Sort variants by final_score descending
           const ranking = variantScoresCollector
             .sort((a, b) => b.final_score - a.final_score)
             .map(v => v.index);
@@ -2016,19 +2093,17 @@ serve(async (req) => {
 
           console.log(`[enhance-image] 🏆 RANKING: best=#${bestVariantIndex} (${bestScore.toFixed(1)}/10), order=[${ranking.join(',')}]`);
 
-          // v14.5 G3: Track which variants failed for frontend transparency
-          // Note: results array covers variants 1..N (variant 0 was generated separately)
-          const failedVariantIndices = results
-            .map((r, idx) => r.status === 'rejected' ? idx + 1 : -1) // +1 offset since variant 0 is separate
-            .filter(idx => idx !== -1);
+          const failedVariantIndices: number[] = [];
 
           await sendEvent({
             type: 'complete',
-            message: autoPilotTriggered ? 'Auto-pilot: 1 excellent variant' : 'All variants generated',
-            totalVariants: autoPilotTriggered ? 1 : iterations,
+            message: autoPilotTriggered
+              ? `Auto-pilot: ${generatedCount} variant${generatedCount > 1 ? 's' : ''}, ${creditsRefunded} credits saved`
+              : 'All variants generated',
+            totalVariants: effectiveIterations,
             successfulVariants: fulfilled,
             failedVariants: rejected,
-            failedVariantIndices,  // v14.5 G3: Array of indices that failed
+            failedVariantIndices,
             renderMode,
             intensityMode,
             watermarkApplied: shouldApplyWatermark,
@@ -2036,10 +2111,20 @@ serve(async (req) => {
             bestVariantIndex,
             bestScore,
             ranking,
-            autoSelected: bestScore >= 7.5,
-            // 🤖 v14.6 C.6: Auto-Pilot metadata
+            autoSelected: bestScore >= AUTOPILOT_THRESHOLD,
+            // 🤖 v14.7: Auto-Pilot v2 metadata
             autoPilot: autoPilotTriggered,
-            autoPilotScore: autoPilotTriggered ? firstScore : undefined
+            autoPilotScore: autoPilotTriggered ? autoPilotTriggerScore : undefined,
+            // 💳 v14.7: Auto-Pilot savings data for frontend banner
+            autoPilotSavings: autoPilotTriggered ? {
+              generated: generatedCount,
+              skipped: effectiveIterations - generatedCount,
+              total: effectiveIterations,
+              creditsRefunded,
+              triggerScore: autoPilotTriggerScore,
+              canGenerateRemaining: true,
+              remainingCost: creditsRefunded,
+            } : null,
           });
 
           console.log('[enhance-image] ✅ All variants complete, closing stream');

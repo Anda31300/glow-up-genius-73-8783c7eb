@@ -97,6 +97,22 @@ export interface GenerationContext {
   setBestVariantIndex: (idx: number | null) => void;
   // v14.5 C.5: Analysis preview data from Gemini
   setAnalysisPreview?: (data: Record<string, unknown> | null) => void;
+  // 🤖 v14.7: Auto-Pilot v2 savings + continuation
+  setAutoPilotSavings?: (data: AutoPilotSavingsData | null) => void;
+  setContinuationParams?: (params: Record<string, unknown> | null) => void;
+  optimisticDeduct?: (amount: number) => void;
+  revertDeduct?: (amount: number) => void;
+}
+
+/** Auto-Pilot savings data from backend */
+export interface AutoPilotSavingsData {
+  generated: number;
+  skipped: number;
+  total: number;
+  creditsRefunded: number;
+  triggerScore: number;
+  canGenerateRemaining: boolean;
+  remainingCost: number;
 }
 
 /**
@@ -140,10 +156,12 @@ export async function executeGeneration(
     });
 
     const userCreditsAvailable = profile?.credits || 0;
-    if (!isUserAdmin && userCreditsAvailable < 10) {
-      toast.error('Crédits insuffisants: 10 requis pour améliorer.', {
-        description: `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}`,
-        action: { label: 'Recharger mes crédits', onClick: () => window.location.href = '/plans' }
+    if (!isUserAdmin && userCreditsAvailable < 20) {
+      toast.error(ctx.language === 'fr' ? 'Crédits insuffisants: 20 requis pour améliorer.' : 'Insufficient credits: 20 required.', {
+        description: ctx.language === 'fr'
+          ? `Vous avez ${userCreditsAvailable} crédit${userCreditsAvailable !== 1 ? 's' : ''}`
+          : `You have ${userCreditsAvailable} credit${userCreditsAvailable !== 1 ? 's' : ''}`,
+        action: { label: ctx.language === 'fr' ? 'Recharger mes crédits' : 'Top up credits', onClick: () => window.location.href = '/plans' }
       });
       return;
     }
@@ -298,7 +316,7 @@ export async function executeGeneration(
     if (!response || !response.ok) {
       if (response?.status === 402) {
         const errorData = await response.json().catch(() => null);
-        toast.error(errorData?.error || 'Crédits insuffisants: 10 requis pour améliorer.', {
+        toast.error(errorData?.error || 'Crédits insuffisants: 20 requis pour améliorer.', {
           description: 'Rechargez vos crédits pour continuer',
           action: { label: 'Recharger', onClick: () => window.location.href = '/plans' }
         });
@@ -505,15 +523,30 @@ export async function executeGeneration(
           if (typeof data.bestVariantIndex === 'number') {
             ctx.setBestVariantIndex(data.bestVariantIndex);
 
-            // v14.5 C.6: Auto-Pilot — if best score >= 7.5, auto-select
+            // v14.7 C.6: Auto-Pilot v2 — if best score >= 8.5, auto-select
             if (data.autoSelected === true) {
               ctx.setAutoModeInfo({
                 chosenMode: 'auto-pilot',
                 reasoning: ctx.language === 'fr'
-                  ? `Score ${((data.bestScore as number) || 0).toFixed(1)} >= 7.5 — selection automatique`
-                  : `Score ${((data.bestScore as number) || 0).toFixed(1)} >= 7.5 — auto-selected`
+                  ? `Score ${((data.bestScore as number) || 0).toFixed(1)} >= 8.5 — sélection automatique`
+                  : `Score ${((data.bestScore as number) || 0).toFixed(1)} >= 8.5 — auto-selected`
               });
             }
+          }
+
+          // 🤖 v14.7: Auto-Pilot v2 — capture savings data for banner
+          if (data.autoPilotSavings && ctx.setAutoPilotSavings) {
+            ctx.setAutoPilotSavings(data.autoPilotSavings as AutoPilotSavingsData);
+          }
+
+          // 🤖 v14.7: Store continuation params (recipes + original request)
+          if (data.autoPilot && ctx.setContinuationParams) {
+            ctx.setContinuationParams({
+              autoPilotContinue: true,
+              continuationStartFrom: (data.autoPilotSavings as Record<string, unknown>)?.generated || 1,
+              continuationVariantsCount: (data.autoPilotSavings as Record<string, unknown>)?.skipped || 0,
+              creditCost: (data.autoPilotSavings as Record<string, unknown>)?.remainingCost || 0,
+            });
           }
 
           ctx.setActiveTab('combis');
@@ -581,7 +614,7 @@ export async function executeGeneration(
     }).catch(() => { /* non-blocking */ });
 
     if (err.message?.includes('402') || err.message?.includes('Payment Required')) {
-      toast.error('Crédits insuffisants: 10 requis pour améliorer.', {
+      toast.error('Crédits insuffisants: 20 requis pour améliorer.', {
         description: 'Rechargez vos crédits pour continuer',
         action: { label: 'Recharger', onClick: () => window.location.href = '/plans' }
       });

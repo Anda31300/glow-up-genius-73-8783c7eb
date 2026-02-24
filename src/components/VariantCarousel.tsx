@@ -9,6 +9,7 @@ import { BarChart3, User, Palette, Sparkles, Settings2, Wand2 } from "lucide-rea
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
+import { AutoPilotBanner, type AutoPilotSavingsData } from "@/components/AutoPilotBanner";
 
 interface VariantScoreData {
   final_score?: number;
@@ -59,6 +60,11 @@ interface VariantCarouselProps {
   bestVariantIndex?: number | null;
   // v14.5 C.3: Accept Expert's Choice callback
   onAcceptExpert?: (index: number) => void;
+  // 🤖 v14.7: Auto-Pilot v2 savings banner
+  autoPilotSavings?: AutoPilotSavingsData | null;
+  onGenerateRemaining?: () => void;
+  isGeneratingRemaining?: boolean;
+  language?: string;
 }
 
 export const VariantCarousel = ({
@@ -81,6 +87,10 @@ export const VariantCarousel = ({
   bestVariantIndex,
   // v14.5 C.3: Accept Expert's Choice
   onAcceptExpert,
+  // 🤖 v14.7: Auto-Pilot v2
+  autoPilotSavings,
+  onGenerateRemaining,
+  isGeneratingRemaining = false,
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
 
@@ -198,6 +208,17 @@ export const VariantCarousel = ({
   };
 
   return (
+    <div className="space-y-3">
+      {/* 🤖 v14.7: Auto-Pilot savings banner */}
+      {autoPilotSavings && onGenerateRemaining && (
+        <AutoPilotBanner
+          savings={autoPilotSavings}
+          onGenerateRemaining={onGenerateRemaining}
+          loading={isGeneratingRemaining}
+          language={language}
+        />
+      )}
+
     <Carousel setApi={setCarouselApi} className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}>
       <CarouselContent className="-ml-6">
         {/* v14.5 AP2: Sort variants by score descending for best-first display */}
@@ -457,5 +478,6 @@ export const VariantCarousel = ({
       <CarouselPrevious className="left-0" />
       <CarouselNext className="right-0" />
     </Carousel>
+    </div>
   );
 };

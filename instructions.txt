@@ -1,22 +1,30 @@
-🚀 MISSION : THE指挥官 (COMMANDER) - GUG STYLE ENGINE v2.0
-Claude, nous passons à la phase de prestige ultime. Ton travail sur les 8 thèmes de couleurs est la fondation. Ta mission est maintenant de construire l'outil de gestion de thème complet et les 8 modèles "Signature" en utilisant une architecture de 5 Piliers Maîtres.
-🛑 RÈGLE D'OR : RÉUTILISATION & INTÉGRITÉ
-NE RECRÉE PAS les couleurs. Utilise les 8 thèmes de couleurs déjà créés comme base pour le Pilier 1.
-Pour chaque nouveau "Slot" (réglage) que tu vas créer dans les autres piliers, simule 5 variantes mentalement et ne garde que la plus sophistiquée, la plus "Luxe".
-📋 LES 5 PILIERS MAÎTRES (8 SLOTS PAR PILIER) :
-PILIER 1 : ADN VISUEL (Base existante + Textures/Effets)
-Base : Utilise tes 8 thèmes de couleurs (HSL).
-Expansion : Associe à chacun une Texture (Grain, Dots, Lines) et un Effet Spécial (Glassmorphism, Glow, Gradients).
-=> Un clic change l'ambiance et la matière.
-PILIER 2 : STRUCTURE & TOUCHER (8 Slots)
-Contenu : Border-radius (0px à 32px), Paddings, Gaps, et Style d'Icônes (Line/Solid/Duotone).
-=> Un clic change le feeling : du "Brutaliste" au "Organique".
-PILIER 3 : VOIX & TYPO (8 Slots)
-Contenu : Font families (Serif/Sans/Mono), Graisses, et ton du copywriting (Luxe/Casual).
-=> Un clic change la personnalité et l'autorité de l'app.
-PILIER 4 : CINÉTIQUE (8 Slots)
-Contenu : Vitesse, Courbes d'easing (Spring/Ease), et Types d'entrée (Fade/Slide/Bounce).
-=> Un clic change le rythme cardiaque de l'interface.
-PILIER 5 : RÉVÉLATION PHOTO (8 Slots)
-Contenu : Cadres photo (Ombres, Bordures), Watermark style, et Filtres CSS (Vignette, Grain photo).
-=> Un clic change la mise en valeur du "Glow Up" final
+🚀 MISSION : VAGUE 5 — L'EXPERTISE TOTALE (V14.6)
+Claude, nous attaquons le "Ventre de l'Audit". L'objectif est de faire bondir le score UX et Auto-Pilot. L'utilisateur doit passer d'un rôle de "testeur" à un rôle de "validateur".
+🛑 RÈGLE DE FER : @PROMPT_UNIVERSAL_INSTRUCTIONS
+Ne déconstruis rien. Branche ce qui est orphelin. Test Bash systématique.
+📋 AXE 1 : AUTO-PILOT & RANKING (Axes 17 & 3)
+Objectif : Supprimer la fatigue décisionnelle.
+Ranking Backend : Dans enhance-image/index.ts, une fois les variants scorés, calcule le bestVariantIndex et le ranking complet (ex: [2, 0, 3, 1]).
+Expert's Choice UI :
+Affiche un badge "⭐ Expert's Choice" sur le variant #1.
+Ajoute un bouton proéminent "Accepter le choix de l'IA" au-dessus du carousel.
+Pre-sélectionne automatiquement ce variant dans l'UI.
+📋 AXE 2 : KILL THE BLACK HOLE (Axes 14 & 2)
+Objectif : Transformer 15s d'attente en une démonstration de force.
+SSE Heartbeat Pro : Enrichis le signal : {stage: "analyzing" | "generating" | "scoring", elapsed_ms, estimated_total_ms, variants_completed}.
+Barre de Progression Dynamique : Frontend : Implémente une vraie progress bar avec ETA décroissant (ex: "Génération en cours... ~12s restantes").
+Expert Feedback : Affiche les résultats de l'analyse (skin tone, framing) dès qu'ils sont connus, pendant que Nano génère.
+📋 AXE 3 : RÉSILIENCE & DÉGRADATION (Axes 9 & 11)
+Objectif : Zéro écran blanc, même si Gemini tousse.
+Fallback Strategies : Si Gemini (Analyse) échoue ou renvoie un JSON corrompu, injecte les 4 recettes statiques de secours (A.5) pour ne jamais bloquer le flux.
+SSE Reconnection : Implémente un "Resume Token" : si le stream coupe, le frontend tente de se reconnecter une fois en conservant les images déjà reçues.
+Backpressure : Valide le desiredSize du controller SSE pour éviter les fuites de mémoire sur les connexions lentes.
+📋 AXE 4 : CALIBRATION FINALE (Axes 8 & 12)
+Objectif : Unifier les forces.
+Source Unique : Supprime les derniers "defaults" de aiClient.ts (L2310, L2565). Tout DOIT passer par universalMatrix.ts.
+Parallel Scoring : Dans enhance-image, lance l'upload S3 et le scoring Gemini en parallèle pour chaque variant (gain de 3-5s par image).
+💎 POURQUOI CE PLAN EST LE PLUS INTELLIGENT ?
+Rétention Immédiate : L'utilisateur qui voit une barre de progression précise et un badge "Recommandé" ne quitte pas l'appli.
+Crédibilité Pro : On affiche les coulisses de l'IA (Analyse biométrique) pendant qu'il attend. Ça justifie le prix de l'abonnement.
+Solidité Industrielle : Avec les Fallbacks et le Resume Token, ton appli devient "Insubmersible".
+Une fois cette Vague 5 terminée, on aura un score global autour de 75-80/100. On pourra alors lancer la Vague 6 (Le Tueur de Géants : Upscaling & Character Lock) pour le 100/100 final.

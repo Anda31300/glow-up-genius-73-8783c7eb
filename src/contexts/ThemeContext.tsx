@@ -6,6 +6,12 @@
  */
 
 import React, { createContext, useContext, useEffect, useState, useMemo, useCallback, ReactNode } from 'react';
+import {
+  type CustomThemeDef,
+  SIGNATURE_MODELS,
+  applyCustomPillarOverrides,
+  clearPillarOverrides,
+} from '@/lib/themePresets';
 
 export type ThemeMode =
   | 'blue-light' | 'blue-dark'
@@ -47,6 +53,11 @@ export const THEME_FAMILIES: ThemeFamilyInfo[] = [
   { id: 'pastel', label: 'Pastel', labelFr: 'Pastel', primary: '#F78DBA', accent: '#FFD9CE' },
 ];
 
+/** Key used by admin ThemeEditor to persist custom themes */
+const CUSTOM_THEMES_KEY = 'gug-custom-themes';
+/** Key to persist user's active custom theme selection */
+const ACTIVE_CUSTOM_KEY = 'gug-active-custom-theme';
+
 interface ThemeContextType {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
@@ -54,6 +65,11 @@ interface ThemeContextType {
   isDark: boolean;
   toggleDarkMode: () => void;
   setFamily: (family: ThemeFamily) => void;
+  // v14.7: Custom/composed theme support
+  activeCustomTheme: CustomThemeDef | null;
+  enabledCustomThemes: CustomThemeDef[];
+  setCustomTheme: (def: CustomThemeDef) => void;
+  clearCustomTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -165,6 +181,45 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     return defaultTheme;
   });
 
+  // v14.7: Custom/composed theme state
+  const [activeCustomTheme, setActiveCustomThemeState] = useState<CustomThemeDef | null>(null);
+  const [enabledCustomThemes, setEnabledCustomThemes] = useState<CustomThemeDef[]>([]);
+
+  // Load enabled custom themes from localStorage (shared with admin ThemeEditor)
+  useEffect(() => {
+    const loadCustomThemes = () => {
+      try {
+        const stored = localStorage.getItem(CUSTOM_THEMES_KEY);
+        const all: CustomThemeDef[] = stored ? JSON.parse(stored) : SIGNATURE_MODELS;
+        setEnabledCustomThemes(all.filter(t => t.isEnabled));
+      } catch {
+        setEnabledCustomThemes(SIGNATURE_MODELS.filter(t => t.isEnabled));
+      }
+    };
+    loadCustomThemes();
+
+    // Listen for storage changes from admin panel (same tab or other tabs)
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === CUSTOM_THEMES_KEY) loadCustomThemes();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // Restore active custom theme from localStorage on mount
+  useEffect(() => {
+    try {
+      const storedId = localStorage.getItem(ACTIVE_CUSTOM_KEY);
+      if (storedId && enabledCustomThemes.length > 0) {
+        const def = enabledCustomThemes.find(t => t.id === storedId);
+        if (def) {
+          setActiveCustomThemeState(def);
+          applyCustomPillarOverrides(def);
+        }
+      }
+    } catch { /* ignore */ }
+  }, [enabledCustomThemes]);
+
   // Apply theme when it changes
   useEffect(() => {
     applyTheme(theme);
@@ -184,10 +239,35 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   }, [theme, setTheme]);
 
   // Switch family, keeping current light/dark preference
+  // Also clears active custom theme when selecting a base family
   const setFamily = useCallback((fam: ThemeFamily) => {
     const dark = getIsDark(theme);
     setTheme(`${fam}-${dark ? 'dark' : 'light'}` as ThemeMode);
+    // Clear custom theme when switching to base family
+    if (activeCustomTheme) {
+      clearPillarOverrides();
+      setActiveCustomThemeState(null);
+      localStorage.removeItem(ACTIVE_CUSTOM_KEY);
+    }
+  }, [theme, setTheme, activeCustomTheme]);
+
+  // v14.7: Select a custom/composed theme
+  const setCustomTheme = useCallback((def: CustomThemeDef) => {
+    // Set the color base family
+    const dark = getIsDark(theme);
+    setTheme(`${def.colorBase}-${dark ? 'dark' : 'light'}` as ThemeMode);
+    // Apply pillar overrides
+    applyCustomPillarOverrides(def);
+    setActiveCustomThemeState(def);
+    localStorage.setItem(ACTIVE_CUSTOM_KEY, def.id);
   }, [theme, setTheme]);
+
+  // v14.7: Clear custom theme, revert to base family
+  const clearCustomTheme = useCallback(() => {
+    clearPillarOverrides();
+    setActiveCustomThemeState(null);
+    localStorage.removeItem(ACTIVE_CUSTOM_KEY);
+  }, []);
 
   // K-09: Memoize context value to prevent unnecessary re-renders
   const value = useMemo<ThemeContextType>(() => ({
@@ -197,7 +277,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     isDark: getIsDark(theme),
     toggleDarkMode,
     setFamily,
-  }), [theme, setTheme, toggleDarkMode, setFamily]);
+    activeCustomTheme,
+    enabledCustomThemes,
+    setCustomTheme,
+    clearCustomTheme,
+  }), [theme, setTheme, toggleDarkMode, setFamily, activeCustomTheme, enabledCustomThemes, setCustomTheme, clearCustomTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
