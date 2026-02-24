@@ -24,7 +24,7 @@ import { useImageCompression } from "@/hooks/useImageCompression";
 import { useImageAnalysis } from "@/hooks/useImageAnalysis";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Sparkles, Loader2, Zap } from "lucide-react";
+import { ArrowLeft, Loader2, Zap } from "lucide-react";
 import { ImageViewer } from "@/components/ImageViewer";
 import { CompactScoreCard } from "@/components/CompactScoreCard";
 import { AnalyticalBlocksDisplay } from "@/components/AnalyticalBlocksDisplay";
@@ -32,6 +32,7 @@ import { generateAnalyticalBlocks } from "@/lib/utils";
 import { FaithfulModePopup, isFocusValidForFaithful } from "@/components/FaithfulModePopup";
 import { AspectRatioSelector, type AspectRatio } from "@/components/AspectRatioSelector";
 import { RemovalTool, type RemovalPoint } from "@/components/RemovalTool";
+import { PrestigeLoader } from "@/components/PrestigeLoader";
 
 const Upload = () => {
   const navigate = useNavigate();
@@ -53,7 +54,6 @@ const Upload = () => {
   // Pro Tools: Aspect Ratio & Magic Eraser
   const [targetAspectRatio, setTargetAspectRatio] = useState<AspectRatio>('original');
   const [removalPoints, setRemovalPoints] = useState<RemovalPoint[]>([]);
-  const [currentTip, setCurrentTip] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const {
@@ -88,17 +88,6 @@ const Upload = () => {
     setEnhancementMode: (mode: string) => setEnhancementMode(mode as typeof enhancementMode),
     setImageData: (data: string | null) => setImageData(data || ''),
   });
-
-  // Rotating tips during analysis
-  useEffect(() => {
-    if (step !== 'analyzing') return;
-    const tips = t('upload.analyzing.tips');
-    if (!Array.isArray(tips)) return;
-    const interval = setInterval(() => {
-      setCurrentTip((prev) => (prev + 1) % tips.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [step, t]);
 
   const handleImageUpload = (base64: string) => {
     setImageData(base64);
@@ -371,35 +360,15 @@ const Upload = () => {
         )}
 
         {step === 'analyzing' && (
-          <Card className="max-w-2xl mx-auto p-12 text-center space-y-6 animate-fade-in">
-            <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto animate-pulse">
-              <Sparkles className="w-10 h-10 text-primary" />
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold mb-2">{t('upload.analyzing.title')}</h3>
-              <p className="text-muted-foreground">
-                {t('upload.analyzing.description')} {category} {t('upload.analyzing.imageSuffix')}
-              </p>
-              
-              {/* 🎯 Feedback progressif */}
-              <p className="text-sm text-muted-foreground mt-3 font-medium">
-                {analysisProgress.status === 'retrying' 
-                  ? `⏳ Nouvelle tentative (${analysisProgress.attempt}/${analysisProgress.maxAttempts})` 
-                  : analysisProgress.status === 'compressing'
-                  ? '📦 Optimisation automatique de l\'image...'
-                  : `🔍 Analyse en cours (${analysisProgress.elapsedSeconds}s / ~75s)`
-                }
-              </p>
-            </div>
-
-            {/* Dynamic micro-tip */}
-            <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 min-h-[60px] flex items-center justify-center">
-              <p className="text-sm text-muted-foreground italic">
-                💡 {Array.isArray(t('upload.analyzing.tips')) ? (t('upload.analyzing.tips') as unknown as string[])[currentTip] : ''}
-              </p>
-            </div>
-            
-            <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+          <Card className="max-w-2xl mx-auto p-12 space-y-6 animate-fade-in">
+            {/* 3.17: Cinematic AI loading sequence */}
+            <PrestigeLoader
+              category={category}
+              elapsedSeconds={analysisProgress.elapsedSeconds}
+              status={analysisProgress.status as 'analyzing' | 'retrying' | 'compressing'}
+              attempt={analysisProgress.attempt}
+              maxAttempts={analysisProgress.maxAttempts}
+            />
           </Card>
         )}
 

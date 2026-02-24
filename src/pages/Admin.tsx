@@ -9,10 +9,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain } from "lucide-react";
+import { Shield, Users, Gift, Tag, BarChart3, Loader2, ArrowLeft, Brain, Palette } from "lucide-react";
 import UsersManagement from "@/components/admin/UsersManagement";
 import GiftCardsManagement from "@/components/admin/GiftCardsManagement";
 import PromoCodesManagement from "@/components/admin/PromoCodesManagement";
+import ThemeEditor from "@/components/admin/ThemeEditor";
 
 const Admin = () => {
   const navigate = useNavigate();
@@ -222,7 +223,7 @@ const Admin = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="moderation" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="moderation">
               <Shield className="w-4 h-4 mr-2" />
               {t('admin.tabs.moderation')}
@@ -238,6 +239,10 @@ const Admin = () => {
             <TabsTrigger value="promos">
               <Tag className="w-4 h-4 mr-2" />
               Promo Codes
+            </TabsTrigger>
+            <TabsTrigger value="themes">
+              <Palette className="w-4 h-4 mr-2" />
+              Themes
             </TabsTrigger>
           </TabsList>
 
@@ -260,6 +265,10 @@ const Admin = () => {
 
           <TabsContent value="promos">
             <PromoCodesManagement />
+          </TabsContent>
+
+          <TabsContent value="themes">
+            <ThemeEditor />
           </TabsContent>
         </Tabs>
       </main>

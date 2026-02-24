@@ -9,6 +9,7 @@ interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  tCount: (key: string, count: number) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -81,13 +82,29 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return (value as string) || key;
   };
 
+  // 3.14: ICU-style pluralisation — keys use .zero / .one / .other suffixes
+  const tCount = (key: string, count: number): string => {
+    const suffix = count === 0 ? 'zero' : count === 1 ? 'one' : 'other';
+    const plural = t(`${key}.${suffix}`);
+    // If a specific plural form exists, use it (replace {count} placeholder)
+    if (plural !== `${key}.${suffix}`) {
+      return plural.replace('{count}', String(count));
+    }
+    // Fallback: try .other, then raw key
+    const fallback = t(`${key}.other`);
+    if (fallback !== `${key}.other`) {
+      return fallback.replace('{count}', String(count));
+    }
+    return `${count}`;
+  };
+
   // L-08: Keep document.lang in sync
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
   // K-09: Memoize context value to prevent unnecessary re-renders
-  const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
+  const value = useMemo(() => ({ language, setLanguage, t, tCount }), [language, setLanguage, t, tCount]);
 
   return (
     <LanguageContext.Provider value={value}>

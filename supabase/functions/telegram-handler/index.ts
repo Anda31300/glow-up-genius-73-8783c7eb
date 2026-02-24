@@ -803,6 +803,35 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
 
+    // 3.7: Handle /theme command from Telegram
+    const msgText = (body.message as Record<string, unknown>)?.text as string | undefined;
+    if (msgText?.startsWith('/theme')) {
+      const chatId = String(((body.message as Record<string, unknown>)?.chat as Record<string, unknown>)?.id || '');
+      if (chatId !== TELEGRAM_CHAT_ID) {
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      const families = [
+        { name: 'Coral', emoji: '🪸' },
+        { name: 'Neon Genesis', emoji: '💜' },
+        { name: 'Golden Hour', emoji: '🌅' },
+        { name: 'Arctic Aurora', emoji: '🧊' },
+        { name: 'Sakura Bloom', emoji: '🌸' },
+        { name: 'Clean Slate', emoji: '🩶' },
+        { name: 'Forest Calm', emoji: '🌲' },
+        { name: 'Ocean Breeze', emoji: '🌊' },
+        { name: 'Espresso', emoji: '☕' },
+        { name: 'CyberGlow', emoji: '💙' },
+        { name: 'Pastel', emoji: '🩷' },
+      ];
+      const themeList = families.map((f) => `${f.emoji} ${f.name}`).join('\n');
+      await telegramApi('sendMessage', {
+        chat_id: chatId,
+        text: `🎨 *GUG Theme Engine v3*\n\n${themeList}\n\n_4 thèmes Premium: Neon, Golden, Arctic, Sakura_\n_Chaque thème supporte Light + Dark mode_\n\nGérez via Admin Panel → Themes`,
+        parse_mode: 'Markdown',
+      });
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
     // Detect mode: Telegram webhook (has update_id/callback_query) vs app notification (has action)
     if (body.callback_query || body.update_id !== undefined) {
       // INCOMING: Telegram webhook callback

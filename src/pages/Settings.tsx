@@ -10,19 +10,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { RedeemCodeCard } from "@/components/RedeemCodeCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useTheme } from "@/contexts/ThemeContext";
+// useTheme is now handled by ThemeSelector component
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import GdprConsentDialog from "@/components/GdprConsentDialog";
-import { ArrowLeft, Save, Loader2, Sun, Moon, Sparkles, Palette, Heart, Shield } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Shield, Palette } from "lucide-react";
+import { ThemeSelector } from "@/components/ThemeSelector";
 import type { Language } from "@/lib/translations";
 
 const Settings = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { t, setLanguage } = useLanguage();
-  const { theme, setTheme } = useTheme();
+  // Theme is managed by ThemeSelector component
   const [loading, setLoading] = useState(false);
   const [characterLockEnabled, setCharacterLockEnabled] = useState(false);
   const [showGdprDialog, setShowGdprDialog] = useState(false);
@@ -212,57 +213,8 @@ const Settings = () => {
           </div>
 
           <div className="space-y-3 pt-4 border-t">
-            <Label>Appearance</Label>
-            <div className="grid grid-cols-2 gap-3">
-              <Button
-                variant={theme === 'coral-light' ? 'default' : 'outline'}
-                onClick={() => setTheme('coral-light')}
-                className={theme === 'coral-light' ? 'gradient-hero text-white' : ''}
-              >
-                <Heart className="w-4 h-4 mr-2" />
-                GlowRate Coral Light
-              </Button>
-              <Button
-                variant={theme === 'coral-dark' ? 'default' : 'outline'}
-                onClick={() => setTheme('coral-dark')}
-                className={theme === 'coral-dark' ? 'gradient-hero text-white' : ''}
-              >
-                <Heart className="w-4 h-4 mr-2" />
-                GlowRate Coral Dark
-              </Button>
-              <Button
-                variant={theme === 'pastel-light' ? 'default' : 'outline'}
-                onClick={() => setTheme('pastel-light')}
-                className={theme === 'pastel-light' ? 'gradient-hero text-white' : ''}
-              >
-                <Sparkles className="w-4 h-4 mr-2" />
-                Pastel Light
-              </Button>
-              <Button
-                variant={theme === 'pastel-dark' ? 'default' : 'outline'}
-                onClick={() => setTheme('pastel-dark')}
-                className={theme === 'pastel-dark' ? 'gradient-hero text-white' : ''}
-              >
-                <Palette className="w-4 h-4 mr-2" />
-                Pastel Dark
-              </Button>
-              <Button
-                variant={theme === 'blue-light' ? 'default' : 'outline'}
-                onClick={() => setTheme('blue-light')}
-                className={theme === 'blue-light' ? 'gradient-hero text-white' : ''}
-              >
-                <Sun className="w-4 h-4 mr-2" />
-                Blue Light
-              </Button>
-              <Button
-                variant={theme === 'blue-dark' ? 'default' : 'outline'}
-                onClick={() => setTheme('blue-dark')}
-                className={theme === 'blue-dark' ? 'gradient-hero text-white' : ''}
-              >
-                <Moon className="w-4 h-4 mr-2" />
-                Blue Dark
-              </Button>
-            </div>
+            <Label>{t('settings.appearance') || 'Appearance'}</Label>
+            <ThemeSelector />
           </div>
 
           <div className="space-y-3 pt-4 border-t">

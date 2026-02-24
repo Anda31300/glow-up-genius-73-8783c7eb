@@ -56,6 +56,15 @@ All colors MUST be HSL.
 
     --radius: 1rem;
 
+    /* 3.18: Unified animation system */
+    --duration-instant: 150ms;
+    --duration-normal: 300ms;
+    --duration-slow: 600ms;
+    --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
     /* CyberGlow-specific tokens */
     --cg-bg-1: 230 100% 98%;      /* #F8F9FF */
     --cg-bg-2: 230 100% 95%;      /* #E8ECFF */
@@ -345,6 +354,560 @@ All colors MUST be HSL.
     --shadow-elegant: 0 10px 40px -10px hsl(5 100% 69% / 0.35);
     --shadow-glow: 0 8px 32px -8px hsl(5 100% 69% / 0.4);
   }
+
+  /* ============================================
+     V14.6 VAGUE 3 — 8 Premium Themes x Light/Dark
+     ============================================ */
+
+  /* ── 1. Neon Genesis — Violet + Cyan ── */
+  .theme-neon-light {
+    --background: 260 100% 98%;
+    --foreground: 260 25% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 260 25% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 260 25% 8%;
+    --primary: 263 70% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 260 80% 96%;
+    --secondary-foreground: 260 25% 8%;
+    --muted: 260 80% 96%;
+    --muted-foreground: 260 15% 40%;
+    --accent: 185 80% 42%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 260 40% 90%;
+    --input: 260 40% 90%;
+    --ring: 263 70% 50%;
+    --radius: 1rem;
+    --cg-layer-1: 260 100% 98%;
+    --cg-layer-2: 260 80% 96%;
+    --cg-layer-3: 185 50% 96%;
+    --gradient-hero: linear-gradient(135deg, hsl(263 70% 50%) 0%, hsl(185 80% 42%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(260 100% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(263 70% 50% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(185 80% 42% / 0.35);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-neon-dark {
+    --background: 260 28% 7%;
+    --foreground: 260 20% 97%;
+    --card: 260 26% 11%;
+    --card-foreground: 260 20% 97%;
+    --popover: 260 26% 11%;
+    --popover-foreground: 260 20% 97%;
+    --primary: 263 80% 62%;
+    --primary-foreground: 260 28% 7%;
+    --secondary: 260 22% 14%;
+    --secondary-foreground: 260 20% 97%;
+    --muted: 260 22% 14%;
+    --muted-foreground: 260 18% 58%;
+    --accent: 185 85% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 260 20% 97%;
+    --border: 260 22% 18%;
+    --input: 260 22% 18%;
+    --ring: 263 80% 62%;
+    --cg-layer-1: 260 26% 11%;
+    --cg-layer-2: 260 22% 14%;
+    --cg-layer-3: 260 22% 18%;
+    --gradient-hero: linear-gradient(135deg, hsl(263 80% 62%) 0%, hsl(185 85% 50%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(260 26% 11%) 0%, hsl(260 22% 14%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(263 80% 62% / 0.35);
+    --shadow-glow: 0 8px 32px -8px hsl(185 85% 50% / 0.4);
+  }
+
+  /* ── 2. Golden Hour — Gold + Amber ── */
+  .theme-golden-light {
+    --background: 42 100% 98%;
+    --foreground: 30 25% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 30 25% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 30 25% 8%;
+    --primary: 38 92% 42%;
+    --primary-foreground: 48 100% 96%;
+    --secondary: 42 90% 95%;
+    --secondary-foreground: 30 25% 8%;
+    --muted: 42 90% 95%;
+    --muted-foreground: 30 15% 40%;
+    --accent: 45 93% 47%;
+    --accent-foreground: 30 25% 8%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 42 55% 88%;
+    --input: 42 55% 88%;
+    --ring: 38 92% 42%;
+    --radius: 1rem;
+    --cg-layer-1: 42 100% 98%;
+    --cg-layer-2: 42 90% 95%;
+    --cg-layer-3: 35 80% 96%;
+    --gradient-hero: linear-gradient(135deg, hsl(38 92% 42%) 0%, hsl(30 85% 32%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(42 100% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(38 92% 42% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(45 93% 47% / 0.35);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-golden-dark {
+    --background: 30 20% 7%;
+    --foreground: 40 25% 96%;
+    --card: 30 20% 11%;
+    --card-foreground: 40 25% 96%;
+    --popover: 30 20% 11%;
+    --popover-foreground: 40 25% 96%;
+    --primary: 38 92% 55%;
+    --primary-foreground: 30 20% 7%;
+    --secondary: 30 16% 14%;
+    --secondary-foreground: 40 25% 96%;
+    --muted: 30 16% 14%;
+    --muted-foreground: 30 15% 55%;
+    --accent: 45 90% 58%;
+    --accent-foreground: 30 20% 7%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 40 25% 96%;
+    --border: 30 16% 18%;
+    --input: 30 16% 18%;
+    --ring: 38 92% 55%;
+    --cg-layer-1: 30 20% 11%;
+    --cg-layer-2: 30 16% 14%;
+    --cg-layer-3: 30 16% 18%;
+    --gradient-hero: linear-gradient(135deg, hsl(38 92% 55%) 0%, hsl(45 90% 58%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(30 20% 11%) 0%, hsl(30 16% 14%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(38 92% 55% / 0.35);
+    --shadow-glow: 0 8px 32px -8px hsl(45 90% 58% / 0.4);
+  }
+
+  /* ── 3. Arctic Aurora — Glacier Blue + Emerald ── */
+  .theme-arctic-light {
+    --background: 195 100% 98%;
+    --foreground: 200 22% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 200 22% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 22% 8%;
+    --primary: 199 89% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 195 80% 96%;
+    --secondary-foreground: 200 22% 8%;
+    --muted: 195 80% 96%;
+    --muted-foreground: 200 15% 40%;
+    --accent: 160 84% 39%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 195 50% 90%;
+    --input: 195 50% 90%;
+    --ring: 199 89% 48%;
+    --radius: 1rem;
+    --cg-layer-1: 195 100% 98%;
+    --cg-layer-2: 195 80% 96%;
+    --cg-layer-3: 160 50% 96%;
+    --gradient-hero: linear-gradient(135deg, hsl(199 89% 48%) 0%, hsl(160 84% 39%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(195 100% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(199 89% 48% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(160 84% 39% / 0.35);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-arctic-dark {
+    --background: 200 22% 7%;
+    --foreground: 195 20% 97%;
+    --card: 200 22% 11%;
+    --card-foreground: 195 20% 97%;
+    --popover: 200 22% 11%;
+    --popover-foreground: 195 20% 97%;
+    --primary: 199 89% 55%;
+    --primary-foreground: 200 22% 7%;
+    --secondary: 200 18% 14%;
+    --secondary-foreground: 195 20% 97%;
+    --muted: 200 18% 14%;
+    --muted-foreground: 195 18% 58%;
+    --accent: 160 84% 45%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 195 20% 97%;
+    --border: 200 18% 18%;
+    --input: 200 18% 18%;
+    --ring: 199 89% 55%;
+    --cg-layer-1: 200 22% 11%;
+    --cg-layer-2: 200 18% 14%;
+    --cg-layer-3: 200 18% 18%;
+    --gradient-hero: linear-gradient(135deg, hsl(199 89% 55%) 0%, hsl(160 84% 45%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(200 22% 11%) 0%, hsl(200 18% 14%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(199 89% 55% / 0.35);
+    --shadow-glow: 0 8px 32px -8px hsl(160 84% 45% / 0.4);
+  }
+
+  /* ── 4. Sakura Bloom — Cherry Pink + Pearl ── */
+  .theme-sakura-light {
+    --background: 338 100% 98%;
+    --foreground: 335 20% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 335 20% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 335 20% 8%;
+    --primary: 330 81% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 338 80% 96%;
+    --secondary-foreground: 335 20% 8%;
+    --muted: 338 80% 96%;
+    --muted-foreground: 335 15% 40%;
+    --accent: 330 85% 75%;
+    --accent-foreground: 335 20% 8%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 338 45% 90%;
+    --input: 338 45% 90%;
+    --ring: 330 81% 52%;
+    --radius: 1rem;
+    --cg-layer-1: 338 100% 98%;
+    --cg-layer-2: 338 80% 96%;
+    --cg-layer-3: 345 60% 97%;
+    --gradient-hero: linear-gradient(135deg, hsl(330 81% 52%) 0%, hsl(330 85% 75%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(338 100% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(330 81% 52% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(330 85% 75% / 0.35);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-sakura-dark {
+    --background: 335 20% 7%;
+    --foreground: 338 20% 97%;
+    --card: 335 20% 11%;
+    --card-foreground: 338 20% 97%;
+    --popover: 335 20% 11%;
+    --popover-foreground: 338 20% 97%;
+    --primary: 330 81% 65%;
+    --primary-foreground: 335 20% 7%;
+    --secondary: 335 16% 14%;
+    --secondary-foreground: 338 20% 97%;
+    --muted: 335 16% 14%;
+    --muted-foreground: 335 15% 58%;
+    --accent: 330 80% 72%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 338 20% 97%;
+    --border: 335 16% 18%;
+    --input: 335 16% 18%;
+    --ring: 330 81% 65%;
+    --cg-layer-1: 335 20% 11%;
+    --cg-layer-2: 335 16% 14%;
+    --cg-layer-3: 335 16% 18%;
+    --gradient-hero: linear-gradient(135deg, hsl(330 81% 65%) 0%, hsl(330 80% 72%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(335 20% 11%) 0%, hsl(335 16% 14%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(330 81% 65% / 0.35);
+    --shadow-glow: 0 8px 32px -8px hsl(330 80% 72% / 0.4);
+  }
+
+  /* ── 5. Clean Slate — Charcoal + Slate (Minimal) ── */
+  .theme-slate-light {
+    --background: 210 11% 97%;
+    --foreground: 220 14% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 14% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 14% 10%;
+    --primary: 220 14% 28%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 10% 94%;
+    --secondary-foreground: 220 14% 10%;
+    --muted: 210 10% 94%;
+    --muted-foreground: 215 10% 42%;
+    --accent: 215 16% 47%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 10% 88%;
+    --input: 210 10% 88%;
+    --ring: 220 14% 28%;
+    --radius: 0.75rem;
+    --cg-layer-1: 210 11% 97%;
+    --cg-layer-2: 210 10% 94%;
+    --cg-layer-3: 215 10% 96%;
+    --gradient-hero: linear-gradient(135deg, hsl(220 14% 28%) 0%, hsl(215 16% 47%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(210 11% 97%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(220 14% 28% / 0.15);
+    --shadow-glow: 0 8px 32px -8px hsl(215 16% 47% / 0.2);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-slate-dark {
+    --background: 220 14% 6%;
+    --foreground: 210 15% 95%;
+    --card: 220 14% 10%;
+    --card-foreground: 210 15% 95%;
+    --popover: 220 14% 10%;
+    --popover-foreground: 210 15% 95%;
+    --primary: 215 16% 60%;
+    --primary-foreground: 220 14% 6%;
+    --secondary: 220 12% 13%;
+    --secondary-foreground: 210 15% 95%;
+    --muted: 220 12% 13%;
+    --muted-foreground: 215 10% 55%;
+    --accent: 210 18% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 15% 95%;
+    --border: 220 12% 16%;
+    --input: 220 12% 16%;
+    --ring: 215 16% 60%;
+    --cg-layer-1: 220 14% 10%;
+    --cg-layer-2: 220 12% 13%;
+    --cg-layer-3: 220 12% 16%;
+    --gradient-hero: linear-gradient(135deg, hsl(215 16% 60%) 0%, hsl(210 18% 52%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(220 14% 10%) 0%, hsl(220 12% 13%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(215 16% 60% / 0.2);
+    --shadow-glow: 0 8px 32px -8px hsl(210 18% 52% / 0.25);
+  }
+
+  /* ── 6. Forest Calm — Sage Green + Beige ── */
+  .theme-forest-light {
+    --background: 80 40% 97%;
+    --foreground: 100 18% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 100 18% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 100 18% 10%;
+    --primary: 85 78% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 80 35% 93%;
+    --secondary-foreground: 100 18% 10%;
+    --muted: 80 35% 93%;
+    --muted-foreground: 80 12% 38%;
+    --accent: 82 45% 45%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 80 25% 87%;
+    --input: 80 25% 87%;
+    --ring: 85 78% 35%;
+    --radius: 1rem;
+    --cg-layer-1: 80 40% 97%;
+    --cg-layer-2: 80 35% 93%;
+    --cg-layer-3: 60 30% 95%;
+    --gradient-hero: linear-gradient(135deg, hsl(85 78% 35%) 0%, hsl(82 45% 45%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(80 40% 97%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(85 78% 35% / 0.25);
+    --shadow-glow: 0 8px 32px -8px hsl(82 45% 45% / 0.3);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-forest-dark {
+    --background: 100 16% 7%;
+    --foreground: 80 20% 95%;
+    --card: 100 16% 11%;
+    --card-foreground: 80 20% 95%;
+    --popover: 100 16% 11%;
+    --popover-foreground: 80 20% 95%;
+    --primary: 85 78% 42%;
+    --primary-foreground: 100 16% 7%;
+    --secondary: 100 13% 14%;
+    --secondary-foreground: 80 20% 95%;
+    --muted: 100 13% 14%;
+    --muted-foreground: 80 12% 55%;
+    --accent: 82 55% 48%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 80 20% 95%;
+    --border: 100 13% 17%;
+    --input: 100 13% 17%;
+    --ring: 85 78% 42%;
+    --cg-layer-1: 100 16% 11%;
+    --cg-layer-2: 100 13% 14%;
+    --cg-layer-3: 100 13% 17%;
+    --gradient-hero: linear-gradient(135deg, hsl(85 78% 42%) 0%, hsl(82 55% 48%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(100 16% 11%) 0%, hsl(100 13% 14%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(85 78% 42% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(82 55% 48% / 0.35);
+  }
+
+  /* ── 7. Ocean Breeze — Navy + Sand ── */
+  .theme-ocean-light {
+    --background: 215 80% 98%;
+    --foreground: 222 40% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 40% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 40% 10%;
+    --primary: 222 71% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 65% 95%;
+    --secondary-foreground: 222 40% 10%;
+    --muted: 215 65% 95%;
+    --muted-foreground: 222 15% 40%;
+    --accent: 35 50% 62%;
+    --accent-foreground: 222 40% 10%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 40% 89%;
+    --input: 215 40% 89%;
+    --ring: 222 71% 40%;
+    --radius: 1rem;
+    --cg-layer-1: 215 80% 98%;
+    --cg-layer-2: 215 65% 95%;
+    --cg-layer-3: 210 50% 96%;
+    --gradient-hero: linear-gradient(135deg, hsl(222 71% 40%) 0%, hsl(35 50% 62%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(215 80% 98%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(222 71% 40% / 0.25);
+    --shadow-glow: 0 8px 32px -8px hsl(35 50% 62% / 0.3);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-ocean-dark {
+    --background: 222 32% 7%;
+    --foreground: 215 25% 96%;
+    --card: 222 28% 11%;
+    --card-foreground: 215 25% 96%;
+    --popover: 222 28% 11%;
+    --popover-foreground: 215 25% 96%;
+    --primary: 222 71% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 22% 14%;
+    --secondary-foreground: 215 25% 96%;
+    --muted: 222 22% 14%;
+    --muted-foreground: 215 15% 55%;
+    --accent: 35 50% 55%;
+    --accent-foreground: 222 32% 7%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 215 25% 96%;
+    --border: 222 22% 18%;
+    --input: 222 22% 18%;
+    --ring: 222 71% 52%;
+    --cg-layer-1: 222 28% 11%;
+    --cg-layer-2: 222 22% 14%;
+    --cg-layer-3: 222 22% 18%;
+    --gradient-hero: linear-gradient(135deg, hsl(222 71% 52%) 0%, hsl(35 50% 55%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(222 28% 11%) 0%, hsl(222 22% 14%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(222 71% 52% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(35 50% 55% / 0.35);
+  }
+
+  /* ── 8. Espresso — Coffee Brown + Cream ── */
+  .theme-espresso-light {
+    --background: 36 70% 97%;
+    --foreground: 25 50% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 25 50% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 25 50% 10%;
+    --primary: 25 77% 26%;
+    --primary-foreground: 44 92% 95%;
+    --secondary: 36 60% 93%;
+    --secondary-foreground: 25 50% 10%;
+    --muted: 36 60% 93%;
+    --muted-foreground: 25 18% 40%;
+    --accent: 44 80% 72%;
+    --accent-foreground: 25 50% 10%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 36 40% 86%;
+    --input: 36 40% 86%;
+    --ring: 25 77% 26%;
+    --radius: 1rem;
+    --cg-layer-1: 36 70% 97%;
+    --cg-layer-2: 36 60% 93%;
+    --cg-layer-3: 44 50% 95%;
+    --gradient-hero: linear-gradient(135deg, hsl(25 77% 26%) 0%, hsl(44 80% 72%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(36 70% 97%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(25 77% 26% / 0.25);
+    --shadow-glow: 0 8px 32px -8px hsl(44 80% 72% / 0.3);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .theme-espresso-dark {
+    --background: 25 22% 7%;
+    --foreground: 36 35% 95%;
+    --card: 25 20% 11%;
+    --card-foreground: 36 35% 95%;
+    --popover: 25 20% 11%;
+    --popover-foreground: 36 35% 95%;
+    --primary: 25 77% 36%;
+    --primary-foreground: 44 92% 95%;
+    --secondary: 25 16% 14%;
+    --secondary-foreground: 36 35% 95%;
+    --muted: 25 16% 14%;
+    --muted-foreground: 25 12% 55%;
+    --accent: 44 75% 65%;
+    --accent-foreground: 25 22% 7%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 36 35% 95%;
+    --border: 25 16% 17%;
+    --input: 25 16% 17%;
+    --ring: 25 77% 36%;
+    --cg-layer-1: 25 20% 11%;
+    --cg-layer-2: 25 16% 14%;
+    --cg-layer-3: 25 16% 17%;
+    --gradient-hero: linear-gradient(135deg, hsl(25 77% 36%) 0%, hsl(44 75% 65%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(25 20% 11%) 0%, hsl(25 16% 14%) 100%);
+    --shadow-elegant: 0 10px 40px -10px hsl(25 77% 36% / 0.3);
+    --shadow-glow: 0 8px 32px -8px hsl(44 75% 65% / 0.35);
+  }
+
+  /* ============================================
+     3.9: Layout ADN — Theme-aware presentation vibe
+     Each family sets layout tokens that modify
+     how enhanced images are presented.
+     ============================================ */
+
+  /* Pro themes: luxury headshot vibe — tight radius, clean framing */
+  .theme-slate-light, .theme-slate-dark,
+  .theme-espresso-light, .theme-espresso-dark {
+    --layout-radius: 4px;
+    --layout-border: 2px solid hsl(var(--border));
+    --layout-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    --layout-label-style: uppercase;
+    --layout-label-tracking: 0.12em;
+    --layout-label-weight: 600;
+  }
+
+  /* Modern themes: influencer vibe — rounded, bold, vibrant */
+  .theme-neon-light, .theme-neon-dark,
+  .theme-arctic-light, .theme-arctic-dark,
+  .theme-sakura-light, .theme-sakura-dark {
+    --layout-radius: 16px;
+    --layout-border: none;
+    --layout-shadow: 0 12px 40px -8px hsl(var(--primary) / 0.3);
+    --layout-label-style: normal;
+    --layout-label-tracking: 0;
+    --layout-label-weight: 700;
+  }
+
+  /* Warm themes: editorial vibe — medium radius, golden warmth */
+  .theme-golden-light, .theme-golden-dark,
+  .theme-coral-light, .theme-coral-dark {
+    --layout-radius: 10px;
+    --layout-border: 1px solid hsl(var(--border) / 0.5);
+    --layout-shadow: 0 8px 24px -6px hsl(var(--primary) / 0.2);
+    --layout-label-style: normal;
+    --layout-label-tracking: 0.04em;
+    --layout-label-weight: 600;
+  }
+
+  /* Nature themes: organic vibe — soft radius, natural feel */
+  .theme-forest-light, .theme-forest-dark,
+  .theme-ocean-light, .theme-ocean-dark {
+    --layout-radius: 12px;
+    --layout-border: 1px solid hsl(var(--border) / 0.3);
+    --layout-shadow: 0 6px 20px -4px hsl(var(--primary) / 0.15);
+    --layout-label-style: normal;
+    --layout-label-tracking: 0.02em;
+    --layout-label-weight: 500;
+  }
+
+  /* Soft themes: dreamy vibe — full rounded, soft glow */
+  .theme-pastel-light, .theme-pastel-dark,
+  .theme-blue-light, .theme-blue-dark {
+    --layout-radius: 14px;
+    --layout-border: none;
+    --layout-shadow: 0 10px 32px -8px hsl(var(--primary) / 0.18);
+    --layout-label-style: normal;
+    --layout-label-tracking: 0;
+    --layout-label-weight: 500;
+  }
 }
 
 @layer base {
@@ -355,6 +918,8 @@ All colors MUST be HSL.
   body {
     @apply text-foreground font-sans antialiased;
     background: transparent;
+    /* MF-5: Smooth color transition on theme switch */
+    transition: color 0.3s ease, background-color 0.3s ease;
   }
 
   /* L-10: Focus visible ring for keyboard navigation (WCAG 2.1 AA) */
@@ -406,6 +971,35 @@ All colors MUST be HSL.
 
   .shadow-coral {
     box-shadow: var(--shadow-glow);
+  }
+
+  /* 3.18: Unified animation utilities */
+  .animate-instant { transition-duration: var(--duration-instant); transition-timing-function: var(--ease-default); }
+  .animate-normal  { transition-duration: var(--duration-normal);  transition-timing-function: var(--ease-default); }
+  .animate-slow    { transition-duration: var(--duration-slow);    transition-timing-function: var(--ease-default); }
+  .animate-bounce-in { transition-timing-function: var(--ease-bounce); }
+
+  .animate-fade-in {
+    animation: fadeIn var(--duration-normal) var(--ease-out) both;
+  }
+  .animate-slide-up {
+    animation: slideUp var(--duration-normal) var(--ease-out) both;
+  }
+  .animate-scale-in {
+    animation: scaleIn var(--duration-normal) var(--ease-bounce) both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
   }
 
   .transition-smooth {

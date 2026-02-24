@@ -227,7 +227,12 @@ export const VariantCarousel = ({
                     alt={`AI-enhanced photo variant ${idx + 1}`}
                     loading="lazy"
                     decoding="async"
-                    className="w-full aspect-square object-cover rounded-lg border-2 border-border hover:border-primary transition-colors"
+                    className="w-full aspect-square object-cover hover:border-primary transition-colors"
+                    style={{
+                      borderRadius: 'var(--layout-radius, 8px)',
+                      border: 'var(--layout-border, 2px solid hsl(var(--border)))',
+                      boxShadow: 'var(--layout-shadow, none)',
+                    }}
                   />
 
                   {/* Action: Zoom - ImageViewer se positionne lui-même en absolute top-right */}
@@ -246,9 +251,16 @@ export const VariantCarousel = ({
                     />
                   )}
 
-                  {/* Badge score en bas à gauche */}
-                  <div className="absolute bottom-2 left-2 bg-primary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-primary-foreground/20">
-                    <span className="text-white font-bold text-sm">
+                  {/* Badge score en bas à gauche — 3.9 Layout ADN styled */}
+                  <div
+                    className="absolute bottom-2 left-2 bg-primary/90 backdrop-blur-sm px-3 py-1.5 rounded-full border border-primary-foreground/20"
+                    style={{
+                      textTransform: 'var(--layout-label-style, none)' as React.CSSProperties['textTransform'],
+                      letterSpacing: 'var(--layout-label-tracking, 0)',
+                      fontWeight: 'var(--layout-label-weight, 700)' as React.CSSProperties['fontWeight'],
+                    }}
+                  >
+                    <span className="text-white text-sm">
                       {scoreDisplay.toFixed(1)}/10
                     </span>
                   </div>

@@ -47,6 +47,15 @@ if (import.meta.env.PROD) {
   setInterval(checkBuildVersion, BUILD_CHECK_INTERVAL);
 }
 
+// 3.11: Register cache-first service worker (production only)
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.debug('[SW] Registration failed:', err);
+    });
+  });
+}
+
 createRoot(document.getElementById("root")!).render(
   <LanguageProvider>
     <App />
