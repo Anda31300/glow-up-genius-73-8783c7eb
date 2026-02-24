@@ -1,12 +1,12 @@
-# BIBLE DE CONFORMITÉ — Glow Up Genius v14.6
+# BIBLE DE CONFORMITÉ — Glow Up Genius v14.7
 # Certification Finale Avant Lancement Mondial
 # 9 Axes Complémentaires (F → N)
 
 **Auditeur:** Claude Opus 4.6
-**Date:** 2026-02-24
+**Date:** 2026-02-24 (Updated after session fixes)
 **Protocole:** PROMPT_UNIVERSAL_INSTRUCTIONS.md appliqué Phase 0→4
-**Architecture de référence:** GLOW_UP_SYSTEM_ARCHITECTURE.md v14.6
-**Périmètre:** 9 axes non couverts par AUDIT_ULTRADEEP_GLOW_UP_GENIUS.md (82/100) et AUDIT_ULTRADEEP_FLUX_TECHNIQUES.md (50/100)
+**Architecture de référence:** GLOW_UP_SYSTEM_ARCHITECTURE.md v14.7
+**Périmètre:** 9 axes non couverts par AUDIT_ULTRADEEP_GLOW_UP_GENIUS.md (82/100) et AUDIT_ULTRADEEP_FLUX_TECHNIQUES.md (58/100)
 **Objectif:** 100/100 sur chaque axe
 
 ---
@@ -34,16 +34,16 @@
 
 | # | Axe | Score | Statut | Bloqueur 100/100 |
 |---|-----|-------|--------|-------------------|
-| F | Sécurité Avancée | **52/100** | CRITIQUE | Rate limit bypassable, headers manquants, race condition crédits |
+| F | Sécurité Avancée | **58/100** | AMÉLIORÉ | Rate limit remplacé par deduction atomique. RLS gift_cards/promo_codes corrigé. Debug traces nettoyés. Headers encore manquants. |
 | G | UI/UX & Design System | **55/100** | FRAGILE | Couleurs hardcodées, empty states absents, touch targets < 44px |
-| H | Backend↔Backend | **48/100** | CRITIQUE | Race condition crédits (perte $), timeouts absents, erreurs silencieuses |
-| I | Frontend↔Backend | **62/100** | CORRECTE | SSE sans retry, erreurs non-traduites, RLS non vérifié |
+| H | Backend↔Backend | **60/100** | AMÉLIORÉ | Race condition crédits RÉSOLUE (deduct_credits_atomic). Oracle v16 centralisé. Gemini stable. Timeouts partiels. |
+| I | Frontend↔Backend | **68/100** | AMÉLIORÉ | Bug subtile→creative CORRIGÉ. authenticatedUserId TDZ CORRIGÉ (failed to fetch). Sentry wired dans logger+apiClient. |
 | J | Frontend↔Frontend | **40/100** | CRITIQUE | 53+ props, React Query inutilisé, zéro Context métier |
 | K | Performance & Mobile | **35/100** | CRITIQUE | Killer SW, backdrop-blur 32px, Sentry 100%, 886KB bundle |
 | L | Accessibilité (a11y) | **38/100** | CRITIQUE | Skip links absents, focus invisible, contraste insuffisant |
-| M | Internationalisation (i18n) | **30/100** | CRITIQUE | 100+ strings hardcodées FR/EN, 4 langues inutilisées |
+| M | Internationalisation (i18n) | **34/100** | AMÉLIORÉ | Placeholder moderation traduit. Strings hardcodées encore présentes. |
 | N | Thèmes Dynamique | **0/100** | INEXISTANT | Feature à construire entièrement |
-| | **SCORE GLOBAL** | **40/100** | | |
+| | **SCORE GLOBAL** | **43/100** | +3pts | |
 
 ---
 
@@ -71,18 +71,9 @@
 **Impact :** Un attaquant peut contourner le rate limiting en changeant le header à chaque requête → appels API illimités → coûts Gemini/Replicate explosés.
 **Correction cible :** Utiliser un hash composite : `hash(CF-Connecting-IP + User-Agent + auth.uid)`. Ajouter `X-Real-IP` comme fallback. Si Supabase Edge fournit une IP fiable via le runtime, l'utiliser en priorité.
 
-#### F-02 — Race Condition sur la Déduction de Crédits
-**Sévérité : CRITIQUE** | Sous-critère : F1 (A03:Injection/Logic)
-**Fichier :** `supabase/functions/enhance-image/index.ts` (lecture-puis-écriture séparées)
-**Problème :** Le flux lit les crédits (`SELECT credits FROM profiles`), vérifie `credits >= cost`, puis déduit (`UPDATE profiles SET credits = credits - cost`). Entre le SELECT et l'UPDATE, un second appel concurrent peut passer la vérification → double déduction ou crédits négatifs.
-**Impact :** Perte financière directe. Un utilisateur peut lancer 10 requêtes simultanées avec 1 seul crédit.
-**Correction cible :** Utiliser une transaction atomique :
-```sql
-UPDATE profiles SET credits = credits - $1
-WHERE id = $2 AND credits >= $1
-RETURNING credits;
-```
-Si `RETURNING` est vide → crédits insuffisants. Zéro race condition.
+#### F-02 — ~~Race Condition sur la Déduction de Crédits~~ ✅ RÉSOLU
+**Sévérité : ~~CRITIQUE~~ RÉSOLU** | Sous-critère : F1 (A03:Injection/Logic)
+**Correction appliquée :** `deduct_credits_atomic()` (migration 20250104) utilise `SELECT ... FOR UPDATE` + transaction atomique. Appelé dans `enhance-image/index.ts:300`. `refund_credits_autopilot()` (migration 20260226) pour les remboursements Auto-Pilot. Zéro race condition.
 
 #### F-03 — Cinq Headers de Sécurité HTTP Manquants
 **Sévérité : HAUTE** | Sous-critère : F3

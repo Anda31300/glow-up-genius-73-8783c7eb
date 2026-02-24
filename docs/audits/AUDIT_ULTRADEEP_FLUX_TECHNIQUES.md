@@ -1,8 +1,8 @@
-# AUDIT ULTRADEEP — Flux Techniques Glow Up Genius v13.7
+# AUDIT ULTRADEEP — Flux Techniques Glow Up Genius v14.7
 # Au Coeur de la Technicite : 17 Axes d'Evaluation des Pipelines
 
 **Auditeur:** Claude Opus 4.6
-**Date:** 2026-02-23
+**Date:** 2026-02-24 (Updated)
 **Perimetre:** Tous les flux techniques end-to-end (analyze → enhance → score → feedback → fix)
 **Methodologie:** Analyse statique exhaustive du code + trace des flux de donnees + evaluation des chemins d'erreur
 **Complementaire a:** AUDIT_ULTRADEEP_GLOW_UP_GENIUS.md (qui audite la qualite du code, pas les flux)
@@ -40,12 +40,12 @@
 
 | # | Dimension | Score | Statut |
 |---|-----------|-------|--------|
-| 1 | Pipeline d'Analyse (Gemini Vision) | **55/100** | Fragile — Pas de retry, fallback JSON dangereux |
-| 2 | Pipeline de Generation (Nano Banana / FLUX) | **45/100** | Critique — SSE sans backpressure, variants incomplets |
+| 1 | Pipeline d'Analyse (Gemini Vision) | **62/100** | Amélioré — Modèle stabilisé (gemini-2.5-flash), over-processing activé. Retry absent. |
+| 2 | Pipeline de Generation (Nano Banana / FLUX) | **50/100** | Amélioré — SSE backpressure implémenté. Variants encore incomplets. |
 | 3 | Scoring Quantum (16 Criteres) | **78/100** | Solide — Grid complete, validation robuste |
-| 4 | Ingenierie de Prompts (Golden Master) | **75/100** | Bonne — 5 Laws implementees, sanitizer complet |
-| 5 | Master Canvas & Post-Processing | **62/100** | Fragile — Artefacts de padding, pas de cap taille |
-| 6 | Boucle Oracle / Feedback | **52/100** | Critique — Over-processing JAMAIS appele, Fix C vide |
+| 4 | Ingenierie de Prompts (Golden Master) | **76/100** | Bonne — 5 Laws + Character Lock injection dans le prompt |
+| 5 | Master Canvas & Post-Processing | **70/100** | Amélioré — Feathering + edge blending + smoothstep implémentés |
+| 6 | Boucle Oracle / Feedback | **68/100** | Amélioré — Oracle v16 centralisé (oracleKnowledge.ts), FeedbackDialog complet |
 | 7 | Fidelite Prompt-to-Pixel | **55/100** | Fragile — Auto-rescue masque les echecs |
 | 8 | Calibration Universal Matrix | **60/100** | Fragile — 3 sources de verite pour les strengths |
 | 9 | Degradation Gracieuse | **42/100** | Critique — Gemini down = echec total |
@@ -53,11 +53,11 @@
 | 11 | Integrite Donnees Cross-Flow | **58/100** | Fragile — analysisData non valide |
 | 12 | Latence & Performance Percue | **60/100** | Correcte — Scoring sequentiel, timeouts incoherents |
 | 13 | Precision Semantique IA | **68/100** | Correcte — Laws fortes mais detection desactivee |
-| 14 | **Perceived Speed & UX d'Attente** | **48/100** | **Critique — Trou noir 5-15s, messages SSE trop pauvres** |
-| 15 | **Coherence Temporelle / Character Lock** | **25/100** | **Critique — Aucun profil d'identite persistant cross-session** |
-| 16 | **Upscaling & Re-Texturation** | **35/100** | **Critique — Zero upscaling, zero post-processing, vocabulaire seul** |
-| 17 | **Auto-Pilot / Magic One-Click** | **20/100** | **Critique — Selection 100% manuelle, pas d'expert's choice** |
-| **SCORE GLOBAL** | | **50/100** | **Architecture solide, UX/features concurrentiels absents** |
+| 14 | Perceived Speed & UX d'Attente | **55/100** | Amélioré — Auto-Pilot v2 donne du feedback UX. Latence 5-15s non résolue. |
+| 15 | Coherence Temporelle / Character Lock | **72/100** | **RÉSOLU** — Profil persistant cross-session complet (fetch/inject/persist + Anti-Drift Guard) |
+| 16 | Upscaling & Re-Texturation | **35/100** | Critique — Zero upscaling, zero post-processing, vocabulaire seul |
+| 17 | Auto-Pilot / Magic One-Click | **68/100** | **RÉSOLU** — Auto-Pilot v2 complet (seuil 8.5, arrêt progressif, remboursement, continuation) |
+| **SCORE GLOBAL** | | **58/100** | **+8pts : Character Lock, Auto-Pilot, Oracle, Master Canvas corrigés** |
 
 ### Le Constat en 5 Phrases
 

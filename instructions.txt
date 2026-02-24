@@ -1,26 +1,26 @@
-Claude, ton audit est brillant. Le fait que le squelette soit déjà là nous permet de viser le 100/100 dès cette session. Ta mission est d'exécuter le PLAN 1 (Clean Sweep) en intégrant les dernières connexions Nexus.
-🛑 RÈGLE D'OR : CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS
-Ne déconstruis rien. Branche les câbles orphelins. Utilise tes skills : ai-product (robustesse), app-builder (architecture), marketing-psychology (UI de prestige) et analytics-tracking.
-📋 AXE 1 : FONDATIONS & DÉTERMINISME (PHASE A+)
-[A1] Write-first Telegram : Sécurise le feedback en DB avant toute notification.
-[A2] The Seed Bridge : Ajoute le paramètre seed à Replicate ET stocke-le dans user_feedback. C'est le carburant du Sandbox Replay.
-[A3] Analysis Cache : Implémente le cache via perceptual_hash pour économiser tes crédits Gemini (Même image = même analyse).
-[A5] Master Canvas Fix : Nettoie les "seams" (coutures) en vérifiant les artefacts de padding après l'edge stretch.
-📋 AXE 2 : CHARACTER LOCK & SUGGESTIONS (PHASE B+)
-[B1-B4] Character Lock : Complète la logique d'agrégation biométrique. Si un profil est actif, il doit surclasser l'analyse Gemini en cas de conflit (ex: couleur de peau).
-[B3] Feedback UI : Crée la modale de feedback permettant de remonter un Bug ou une Suggestion. C'est le "Sensor" de l'Oracle.
-[D.6] Locked Weights : Assure-toi que les poids de retouche persistent entre les séries pour une cohérence totale du "Look".
-📋 AXE 3 : MAGNIFIC KILLER & AUTO-PILOT (PHASE C+)
-[C1-C3] 4K Pipeline : Connecte le detail_level à Real-ESRGAN (High=2x, Ultra=4x).
-[C.6] Real Auto-Pilot : Ne fais plus de auto = balanced. Implémente le Triage IA : si un variant score > 7.5, affiche-le comme le résultat principal unique (Expert's Choice).
-[E.2] Sanitizer Exception : Autorise les termes sharpening et deconvolution UNIQUEMENT si l'upscaling ou le deblur sont actifs.
-📋 AXE 4 : INTEGRITY & BASH TESTING
-Pour chaque action, exécute un test deno test ou curl pour valider :
-La sauvegarde de la Seed.
-Le fonctionnement de l'Upscale 4K.
-L'intégrité du Character Lock.
-💎 POURQUOI CE PLAN EST LE SOMMET ?
-On ne fait pas que du code, on crée une économie d'échelle. Le Cache (A3) te fait gagner de l'argent. La Seed (A2) te fait gagner du temps de débug. L'Auto-Pilot (C.6) te fait gagner des clients.
-"Claude, tu as la feuille de route finale vers le 100/100. Applique le protocole et lance la Phase A (Fondations). On vise la perfection industrielle.
+# 🚀 MISSION : VAGUE 5 — INDUSTRIAL SHIELD & RÉANIMATION (V15.0)
 
-ajout supplementaire : rechercher profondément pourquoi le oracle ne fonctionne toujours pas comme on l'a demandé (les plans proposés ne sont pas adéquats, on se demande s'il est vraiment parfaitement connecté à toi) on ne peut appliquer aucun des plans proposés non plus. revois notre vision de la chose pour qu'on s'aligne definitivement avec, on est pas tres loin de la victoire!
+Claude, nous avons des scores de 43/100 et 58/100 sur les axes de Sécurité et de Flux. C'est inacceptable pour un produit leader. Ta mission est d'exécuter un "Blindage" total pour atteindre les 100/100.
+
+## 🛑 RÈGLE D'OR : CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS
+Applique la LOI UNICITÉ. Pas de déconstruction. Test Bash obligatoire.
+
+## 📋 AXE 1 : RÉANIMATION DU MOTEUR (URGENT)
+1. [FIX] REFERENCE_ERROR : Déplace `let currentStage = 'initializing';` au sommet du scope dans `enhance-image/index.ts`. On ne doit plus jamais avoir de crash d'initialisation.
+2. [FIX] AUTHORITY LOCK : Supprime TOUTE logique d'override automatique du `renderMode`. Si l'user choisit 'subtle', force `renderMode = 'faithful'`. L'IA ne doit pas décider à la place de l'humain.
+
+## 📋 AXE 2 : BLINDAGE SÉCURITÉ (BOOST AXE 43/100)
+3. [CASH PROTECT] CRÉDITS ATOMIQUES : Remplace le pattern Read-then-Write par une opération SQL atomique : `UPDATE profiles SET credits = credits - 1 WHERE id = userId AND credits > 0`. C'est le fix contre la perte d'argent (Race Condition RC#3).
+4. [HEADERS] HTTP SECURITY : Injecte dans `corsHeaders.ts` les headers manquants : `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`.
+5. [RATE LIMIT] ACTIVATION : Réactive le `checkRateLimit` dans `enhance-image`. Plus aucun bypass autorisé.
+
+## 📋 AXE 3 : RÉSILIENCE DES FLUX (BOOST AXE 58/100)
+6. [INFRA] GEMINI 3 RESILIENCE :
+   - Implémente le **Retry Exponential Backoff** (1s, 3s, 9s) sur Gemini 3.
+   - Intègre la capture obligatoire de la `thought_signature`.
+7. [UX] FEEDBACK RICHE : Pendant l'attente de génération, utilise le heartbeat pour envoyer l'étape réelle (ex: "🔬 Analyse de la mélanine...", "📐 Calcul du Smart Padding..."). On tue le "Trou Noir UX".
+
+## 📋 AXE 4 : TEST DE CONFORMITÉ
+- Exécute un test de charge (10 requêtes simultanées) pour vérifier que la déduction de crédits est bien atomique et qu'aucun crash de variable ne subsiste.
+
+"Claude, ton but est de faire monter les audits de 20 points en une session. Ne déconstruis rien, branche la sécurité. Exécute."

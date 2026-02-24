@@ -1,7 +1,7 @@
-# GLOW UP GENIUS - COMMENT CA MARCHE (v14.5)
+# GLOW UP GENIUS - COMMENT CA MARCHE (v14.7)
 
 **Ce que c'est** : Le guide complet de comment Glow Up Genius fonctionne sous le capot
-**Derniere mise a jour** : 2026-02-24
+**Derniere mise a jour** : 2026-02-24 (Session Clean Sweep + Bug Fixes)
 **Pour qui** : Toute personne curieuse de comprendre le systeme, meme sans connaissance technique
 
 ---
@@ -202,7 +202,7 @@ Tu vois les versions dans un carrousel (une galerie defilante), triees de la mei
 
 ## 3. Les cerveaux de l'IA
 
-Le systeme utilise 4 "cerveaux" d'IA differents, chacun specialise dans une tache :
+Le systeme utilise 5 "cerveaux" d'IA differents, chacun specialise dans une tache :
 
 ### Gemini 3 Flash (le "Juge")
 
@@ -234,6 +234,18 @@ C'est le modele utilise pour les comptes Premium.
 Ce n'est pas un generateur d'images. Son seul job, c'est d'agrandir les images sans les rendre floues ou pixelisees. C'est comme un microscope numerique ultra-intelligent.
 
 Il intervient uniquement quand tu choisis le niveau de detail "High" (agrandissement 2x) ou "Ultra" (agrandissement 4x).
+
+### Nexus Oracle v16 (le "Medecin")
+
+C'est un cerveau Gemini 2.5 Flash specialise dans le diagnostic et la reparation. Quand un utilisateur signale un bug ou un probleme de qualite, l'Oracle analyse tout le contexte (architecture, logs, historique de feedback) et genere 3 plans de correction :
+
+- **Fix A** : Correction via la base de donnees (override de variables dans system_overrides)
+- **Fix B** : Patch de code precis (fichier + ligne + diff TypeScript valide)
+- **Fix C** : Garde-fou ou test de regression
+
+L'Oracle connait TOUTE l'architecture du systeme grace au module `_shared/oracleKnowledge.ts` qui condense les 5 documents de reference (GLOW_UP_SYSTEM_ARCHITECTURE, PROMPT_UNIVERSAL_INSTRUCTIONS, MATRICE_FORCE_FINALE, EXPLICATION_MODES_BACKEND, FLUX_COMPLET_FAITHFUL_VS_CREATIVE).
+
+Il est accessible depuis le panneau admin ET depuis Telegram.
 
 ---
 

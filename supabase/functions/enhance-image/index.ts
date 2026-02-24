@@ -25,7 +25,7 @@ import {
   type SignatureBlendResult
 } from "../_shared/promptGenerator.ts";
 import { getModelStrength } from "../_shared/universalMatrix.ts";
-import { sanitizeForLog, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
+import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog, validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 // Phase 7: Nexus Oracle — Remote Overrides
 import { getOverrides, mergeOverrides } from "../_shared/overrideReader.ts";
 // 🔧 v10.15 FIX: Restore getFramingConstraint for proper subCategory → framingType translation
@@ -167,7 +167,9 @@ serve(async (req) => {
     const userLanguage = body.userLanguage || body.language || 'fr';
     const derivatives = body.derivatives || [];
     const bananaModel = body.bananaModel || 'banana';
+    // 🔒 v14.8 RENDER MODE LOCK: The user's choice is FINAL — no auto-override allowed
     const renderMode = body.renderMode || 'faithful';
+    const finalRenderMode = renderMode; // Explicit lock: this value MUST NOT be changed
     const historyId = body.historyId;
     const precomputedStrategies = body.precomputedStrategies;
     const analysisData = body.analysisData;
@@ -282,9 +284,6 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Rate limiting is handled by atomic credit deduction (deduct_credits_atomic)
-    // which prevents abuse by requiring sufficient credits before any work begins.
-
     // ========================================
     // 🎨 AUTH: Extract user ID early for credit deduction
     // ========================================
@@ -321,6 +320,17 @@ serve(async (req) => {
         }
       } catch (err: unknown) {
         console.warn('[Auth] ⚠️ User check failed, applying watermark');
+      }
+    }
+
+    // =========================================================
+    // 🚦 v15.0 RATE LIMITING — prevent abuse before any work
+    // =========================================================
+    if (authenticatedUserId) {
+      const rateLimitResult = await checkRateLimit(supabase, authenticatedUserId, DEFAULT_RATE_LIMIT);
+      if (!rateLimitResult.isAllowed) {
+        console.warn(`[RateLimit] 🚫 User ${authenticatedUserId.substring(0, 8)}... blocked (${rateLimitResult.remaining} remaining, reset in ${rateLimitResult.resetInSeconds}s)`);
+        return createRateLimitResponse(rateLimitResult.remaining, rateLimitResult.resetInSeconds, corsHeaders);
       }
     }
 
@@ -405,6 +415,7 @@ serve(async (req) => {
     const stream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
+        let currentStage = 'initializing';
 
         // Helper pour envoyer des messages SSE (format standard)
         // 🔧 v14 BACKPRESSURE: Wait if stream buffer is saturated
@@ -718,21 +729,36 @@ serve(async (req) => {
           // Parallel = 1x15s max = SUCCESS
           // Heartbeat keeps SSE connection alive during async work
 
-          // 💓 v14 ENRICHED HEARTBEAT: Keep SSE alive + provide stage/timing info to frontend
+          // 💓 v15.0 RICH HEARTBEAT: Real stage descriptions kill the "Black Hole UX"
           let heartbeatCount = 0;
-          let currentStage = 'generating';
+          currentStage = 'generating';
           const streamStartMs = Date.now();
           const ESTIMATED_TOTAL_MS = 45_000; // ~45s estimated for full pipeline
+
+          // v15.0: Human-readable stage descriptions (bilingual)
+          const STAGE_LABELS: Record<string, { fr: string; en: string }> = {
+            initializing: { fr: 'Initialisation du moteur...', en: 'Initializing engine...' },
+            analyzing: { fr: 'Analyse biométrique de la peau...', en: 'Biometric skin analysis...' },
+            master_canvas: { fr: 'Calcul du Smart Padding...', en: 'Computing Smart Padding...' },
+            generating: { fr: 'Génération IA en cours...', en: 'AI generation in progress...' },
+            scoring: { fr: 'Évaluation Quantum Scoring...', en: 'Quantum Scoring evaluation...' },
+            upscaling: { fr: 'Upscaling haute résolution...', en: 'High-resolution upscaling...' },
+            identity_pass: { fr: 'Vérification identité biométrique...', en: 'Biometric identity check...' },
+            watermarking: { fr: 'Application du filigrane...', en: 'Applying watermark...' },
+            completing: { fr: 'Finalisation des résultats...', en: 'Finalizing results...' },
+          };
 
           heartbeatIntervalRef = setInterval(() => {
             if (aborted) return; // Don't heartbeat if client disconnected
             heartbeatCount++;
             const elapsedMs = Date.now() - streamStartMs;
+            const stageLabel = STAGE_LABELS[currentStage] || STAGE_LABELS.generating;
             void sendEvent({
               type: 'heartbeat',
               count: heartbeatCount,
               timestamp: Date.now(),
               stage: currentStage,
+              stageLabel: userLanguage === 'fr' ? stageLabel.fr : stageLabel.en,
               model: bananaModel,
               elapsed_ms: elapsedMs,
               estimated_total_ms: ESTIMATED_TOTAL_MS,
@@ -1422,8 +1448,22 @@ serve(async (req) => {
               console.warn(`[Variant ${i}] ⚠️ CM1 STRENGTH WARNING: finalStrength=${finalStrength.toFixed(2)} outside optimal [0.20-0.85]`);
             }
 
+            // =========================================================
+            // 🔒 v14.8: SUBTLE MODE STRENGTH CAP — absolute safety ceiling
+            // =========================================================
+            // When user chose SUBTLE, strength must NEVER exceed 0.42
+            // regardless of any boosts (blur, group, outpainting, MC).
+            // The original image is the source of truth in subtle mode.
+            // =========================================================
+            const SUBTLE_MAX_STRENGTH = 0.42;
+            if (intensityMode === 'subtle' && finalStrength > SUBTLE_MAX_STRENGTH) {
+              const previousStrength = finalStrength;
+              finalStrength = SUBTLE_MAX_STRENGTH;
+              console.log(`[Variant ${i}] 🔒 v14.8 SUBTLE CAP: strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (max ${SUBTLE_MAX_STRENGTH} for subtle mode)`);
+            }
+
             // v14.5 CM4: Full strength trace log
-            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${modelAwareStrength.toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → MC=${requiresMasterCanvas?'+MC':''} → FINAL=${finalStrength.toFixed(2)}`);
+            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${modelAwareStrength.toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → FINAL=${finalStrength.toFixed(2)}`);
 
             // =========================================================
             // 🎯 Phase 3 M10: ZONE-BASED PROMPT INJECTION (Outpainting)
