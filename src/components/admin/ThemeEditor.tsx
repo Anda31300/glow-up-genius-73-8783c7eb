@@ -1,20 +1,25 @@
 /**
- * 3.2: ThemeEditor — Admin panel for managing app-wide theme configuration.
- * - Set default theme family for new users
- * - Enable/disable theme families
- * - Mark families as premium
- * - Live preview of each theme
+ * Style Engine v2.0 — Theme Editor (Admin)
+ *
+ * Two sections:
+ * 1. Theme Manager — enable/disable/premium/default for all themes
+ * 2. Theme Builder — create custom themes by mixing 5 pillar presets
  */
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { THEME_FAMILIES, type ThemeFamily } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Palette, Crown, Check, Loader2 } from 'lucide-react';
+import { Palette, Crown, Check, Loader2, Layers } from 'lucide-react';
+import ThemeBuilder from './ThemeBuilder';
+import { type CustomThemeDef, SIGNATURE_MODELS } from '@/lib/themePresets';
+
+const CUSTOM_THEMES_KEY = 'gug-custom-themes';
 
 interface ThemeConfig {
   default_family: ThemeFamily;
@@ -30,12 +35,15 @@ const DEFAULT_CONFIG: ThemeConfig = {
 
 export default function ThemeEditor() {
   const { language } = useLanguage();
+  const fr = language === 'fr';
   const [config, setConfig] = useState<ThemeConfig>(DEFAULT_CONFIG);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [customThemes, setCustomThemes] = useState<CustomThemeDef[]>([]);
 
   useEffect(() => {
     loadConfig();
+    loadCustomThemes();
   }, []);
 
   async function loadConfig() {
@@ -46,7 +54,7 @@ export default function ThemeEditor() {
         .select('config_key, config_value');
 
       if (error) {
-        console.warn('[ThemeEditor] Could not load config (table may not exist yet):', error.message);
+        console.warn('[ThemeEditor] Could not load config:', error.message);
         setLoading(false);
         return;
       }
@@ -66,6 +74,37 @@ export default function ThemeEditor() {
     setLoading(false);
   }
 
+  function loadCustomThemes() {
+    try {
+      const stored = localStorage.getItem(CUSTOM_THEMES_KEY);
+      if (stored) {
+        setCustomThemes(JSON.parse(stored));
+      } else {
+        // Seed with 8 Signature Models
+        setCustomThemes(SIGNATURE_MODELS);
+        localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(SIGNATURE_MODELS));
+      }
+    } catch {
+      setCustomThemes(SIGNATURE_MODELS);
+    }
+  }
+
+  function saveCustomTheme(theme: CustomThemeDef) {
+    setCustomThemes((prev) => {
+      const next = [...prev, theme];
+      localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function deleteCustomTheme(id: string) {
+    setCustomThemes((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      localStorage.setItem(CUSTOM_THEMES_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
   async function saveConfig() {
     setSaving(true);
     try {
@@ -82,10 +121,10 @@ export default function ThemeEditor() {
         if (error) throw error;
       }
 
-      toast.success(language === 'fr' ? 'Configuration sauvegardée' : 'Configuration saved');
+      toast.success(fr ? 'Configuration sauvegardée' : 'Configuration saved');
     } catch (err) {
       console.error('[ThemeEditor] Save error:', err);
-      toast.error(language === 'fr' ? 'Erreur de sauvegarde' : 'Save error');
+      toast.error(fr ? 'Erreur de sauvegarde' : 'Save error');
     }
     setSaving(false);
   }
@@ -95,7 +134,6 @@ export default function ThemeEditor() {
       const enabled = prev.enabled_families.includes(id)
         ? prev.enabled_families.filter((f) => f !== id)
         : [...prev.enabled_families, id];
-      // If disabling the default, reset default to coral
       const defaultF = enabled.includes(prev.default_family) ? prev.default_family : 'coral';
       return { ...prev, enabled_families: enabled, default_family: defaultF };
     });
@@ -127,77 +165,100 @@ export default function ThemeEditor() {
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold flex items-center gap-2">
           <Palette className="w-5 h-5" />
-          {language === 'fr' ? 'Gestion des thèmes' : 'Theme Management'}
+          {fr ? 'Style Engine v2.0' : 'Style Engine v2.0'}
         </h2>
         <Button onClick={saveConfig} disabled={saving}>
           {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-          {language === 'fr' ? 'Sauvegarder' : 'Save'}
+          {fr ? 'Sauvegarder' : 'Save'}
         </Button>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {THEME_FAMILIES.map((family) => {
-          const isEnabled = config.enabled_families.includes(family.id);
-          const isPremium = config.premium_families.includes(family.id);
-          const isDefault = config.default_family === family.id;
+      <Tabs defaultValue="manager">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger value="manager">
+            <Palette className="w-4 h-4 mr-2" />
+            {fr ? 'Gestionnaire' : 'Manager'}
+          </TabsTrigger>
+          <TabsTrigger value="builder">
+            <Layers className="w-4 h-4 mr-2" />
+            {fr ? 'Créateur' : 'Builder'}
+          </TabsTrigger>
+        </TabsList>
 
-          return (
-            <Card key={family.id} className={`p-4 space-y-3 ${!isEnabled ? 'opacity-50' : ''}`}>
-              {/* Header: swatch + name */}
-              <div className="flex items-center gap-3">
-                <div
-                  className="w-10 h-10 rounded-full border-2 border-border flex-shrink-0"
-                  style={{ background: `linear-gradient(135deg, ${family.primary}, ${family.accent})` }}
-                />
-                <div className="flex-1">
-                  <p className="font-medium">{language === 'fr' ? family.labelFr : family.label}</p>
-                  <div className="flex gap-1 mt-1">
-                    {isDefault && (
-                      <Badge variant="default" className="text-[10px] px-1.5 py-0">
-                        {language === 'fr' ? 'Défaut' : 'Default'}
-                      </Badge>
-                    )}
-                    {isPremium && (
-                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
-                        <Crown className="w-3 h-3 mr-0.5" /> Premium
-                      </Badge>
-                    )}
+        {/* Tab 1: Theme Manager */}
+        <TabsContent value="manager" className="mt-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {THEME_FAMILIES.map((family) => {
+              const isEnabled = config.enabled_families.includes(family.id);
+              const isPremium = config.premium_families.includes(family.id);
+              const isDefault = config.default_family === family.id;
+
+              return (
+                <Card key={family.id} className={`p-4 space-y-3 ${!isEnabled ? 'opacity-50' : ''}`}>
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-10 h-10 rounded-full border-2 border-border flex-shrink-0"
+                      style={{ background: `linear-gradient(135deg, ${family.primary}, ${family.accent})` }}
+                    />
+                    <div className="flex-1">
+                      <p className="font-medium">{fr ? family.labelFr : family.label}</p>
+                      <div className="flex gap-1 mt-1">
+                        {isDefault && (
+                          <Badge variant="default" className="text-[10px] px-1.5 py-0">
+                            {fr ? 'Défaut' : 'Default'}
+                          </Badge>
+                        )}
+                        {isPremium && (
+                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                            <Crown className="w-3 h-3 mr-0.5" /> Premium
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              {/* Controls */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">{language === 'fr' ? 'Activé' : 'Enabled'}</span>
-                  <Switch checked={isEnabled} onCheckedChange={() => toggleEnabled(family.id)} />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Premium</span>
-                  <Switch
-                    checked={isPremium}
-                    onCheckedChange={() => togglePremium(family.id)}
-                    disabled={!isEnabled}
-                  />
-                </div>
-                <Button
-                  variant={isDefault ? 'default' : 'outline'}
-                  size="sm"
-                  className="w-full"
-                  disabled={!isEnabled || isDefault}
-                  onClick={() => setDefault(family.id)}
-                >
-                  {isDefault ? (
-                    <><Check className="w-3 h-3 mr-1" /> {language === 'fr' ? 'Thème par défaut' : 'Default theme'}</>
-                  ) : (
-                    language === 'fr' ? 'Définir par défaut' : 'Set as default'
-                  )}
-                </Button>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">{fr ? 'Activé' : 'Enabled'}</span>
+                      <Switch checked={isEnabled} onCheckedChange={() => toggleEnabled(family.id)} />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm">Premium</span>
+                      <Switch
+                        checked={isPremium}
+                        onCheckedChange={() => togglePremium(family.id)}
+                        disabled={!isEnabled}
+                      />
+                    </div>
+                    <Button
+                      variant={isDefault ? 'default' : 'outline'}
+                      size="sm"
+                      className="w-full"
+                      disabled={!isEnabled || isDefault}
+                      onClick={() => setDefault(family.id)}
+                    >
+                      {isDefault ? (
+                        <><Check className="w-3 h-3 mr-1" /> {fr ? 'Thème par défaut' : 'Default theme'}</>
+                      ) : (
+                        fr ? 'Définir par défaut' : 'Set as default'
+                      )}
+                    </Button>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </TabsContent>
+
+        {/* Tab 2: Theme Builder */}
+        <TabsContent value="builder" className="mt-6">
+          <ThemeBuilder
+            customThemes={customThemes}
+            onSave={saveCustomTheme}
+            onDelete={deleteCustomTheme}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

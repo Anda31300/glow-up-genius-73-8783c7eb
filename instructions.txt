@@ -1,24 +1,22 @@
-# 🚀 MISSION : FINALISATION PRESTIGE - VAGUE 3 (THE COMMAND CENTER)
-
-Claude, tu as maintenant une armada de skills : 'ai-product', 'app-builder', 'marketing-psychology', 'onboarding-cro' et 'viral-generator-builder'. Ta mission est de liquider les tâches "En attente" de la Vague 3 avec une exigence de 100/100.
-
-## 🛑 RÈGLE D'OR : ZÉRO DÉCONSTRUCTION
-Ne touche pas aux éléments marqués "DONE" (3.1, 3.3, 3.12, etc.). Connecte les nouvelles briques de manière fluide.
-
-## 📋 DIRECTIVES DE GÉNIE POUR LES TÂCHES "EN ATTENTE" :
-
-### 1. [INFRA] THEME ENGINE (Tâches 3.2, 3.6, 3.7)
-- Utilise 'app-builder' pour créer la table `theme_config` et l'API associée (3.6).
-- Utilise 'marketing-psychology' pour concevoir le 'ThemeEditor.tsx' (3.2). Il doit être si intuitif que l'on peut changer l'identité de l'app en 3 clics.
-- Pour Telegram (3.7), assure-toi que la commande `/theme` renvoie un aperçu visuel riche avant de valider.
-
-### 2. [UX] PSYCHOLOGIE DE L'ATTENTE (Tâche 3.17)
-- Utilise 'onboarding-cro' pour coder le 'Loading state'. Ne fais pas juste un spinner. Crée une séquence de progression qui rassure et valorise le travail de l'IA (ex: "Soustraction du bruit numérique...", "Restauration de la mélanine...").
-
-### 3. [PRESTIGE] LAYOUT ADN (Tâche 3.9)
-- Utilise 'viral-generator-builder' pour que chaque thème modifie non seulement les couleurs, mais aussi la "vibe" de l'image finale. Un thème "Pro" doit présenter le résultat comme un headshot de luxe, un thème "Modern" comme un post d'influenceur.
-
-### 4. [PERF] RÉSILIENCE MOBILE (Tâche 3.11)
-- Utilise 'ai-product' pour corriger le 'Service Worker'. Il doit être 'Cache-First' pour que l'app soit instantanée sur mobile après la première visite, sans détruire les assets à chaque refresh.
-
-LIVRABLE : Un plan d'exécution pour les tâches restantes (3.2 à 3.20) aligné sur cette vision de leader du marché.
+🚀 MISSION : THE指挥官 (COMMANDER) - GUG STYLE ENGINE v2.0
+Claude, nous passons à la phase de prestige ultime. Ton travail sur les 8 thèmes de couleurs est la fondation. Ta mission est maintenant de construire l'outil de gestion de thème complet et les 8 modèles "Signature" en utilisant une architecture de 5 Piliers Maîtres.
+🛑 RÈGLE D'OR : RÉUTILISATION & INTÉGRITÉ
+NE RECRÉE PAS les couleurs. Utilise les 8 thèmes de couleurs déjà créés comme base pour le Pilier 1.
+Pour chaque nouveau "Slot" (réglage) que tu vas créer dans les autres piliers, simule 5 variantes mentalement et ne garde que la plus sophistiquée, la plus "Luxe".
+📋 LES 5 PILIERS MAÎTRES (8 SLOTS PAR PILIER) :
+PILIER 1 : ADN VISUEL (Base existante + Textures/Effets)
+Base : Utilise tes 8 thèmes de couleurs (HSL).
+Expansion : Associe à chacun une Texture (Grain, Dots, Lines) et un Effet Spécial (Glassmorphism, Glow, Gradients).
+=> Un clic change l'ambiance et la matière.
+PILIER 2 : STRUCTURE & TOUCHER (8 Slots)
+Contenu : Border-radius (0px à 32px), Paddings, Gaps, et Style d'Icônes (Line/Solid/Duotone).
+=> Un clic change le feeling : du "Brutaliste" au "Organique".
+PILIER 3 : VOIX & TYPO (8 Slots)
+Contenu : Font families (Serif/Sans/Mono), Graisses, et ton du copywriting (Luxe/Casual).
+=> Un clic change la personnalité et l'autorité de l'app.
+PILIER 4 : CINÉTIQUE (8 Slots)
+Contenu : Vitesse, Courbes d'easing (Spring/Ease), et Types d'entrée (Fade/Slide/Bounce).
+=> Un clic change le rythme cardiaque de l'interface.
+PILIER 5 : RÉVÉLATION PHOTO (8 Slots)
+Contenu : Cadres photo (Ombres, Bordures), Watermark style, et Filtres CSS (Vignette, Grain photo).
+=> Un clic change la mise en valeur du "Glow Up" final

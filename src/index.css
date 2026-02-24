@@ -908,6 +908,305 @@ All colors MUST be HSL.
     --layout-label-tracking: 0;
     --layout-label-weight: 500;
   }
+
+  /* ============================================
+     STYLE ENGINE v2.0 — 5 PILIERS MAÎTRES
+     P1: ADN Visuel (Textures & Effets)
+     P2: Structure & Toucher
+     P3: Voix & Typo
+     P4: Cinétique
+     P5: Révélation Photo
+     ============================================ */
+
+  /* ── NEON GENESIS ────────────────────────── */
+  .theme-neon-light, .theme-neon-dark {
+    /* P1: ADN Visuel */
+    --texture-bg: none;
+    --texture-opacity: 0;
+    --effect-glass: blur(16px) saturate(1.5);
+    /* P2: Structure */
+    --struct-radius: 12px;
+    --struct-radius-lg: 20px;
+    --struct-padding: 20px;
+    --struct-gap: 16px;
+    --struct-border-width: 1px;
+    /* P3: Typo */
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-body: 'Space Grotesk', sans-serif;
+    --font-weight-heading: 700;
+    --font-weight-body: 400;
+    --font-tracking: -0.02em;
+    --font-line-height: 1.5;
+    /* P4: Cinétique */
+    --motion-speed: 150ms;
+    --motion-speed-slow: 400ms;
+    --motion-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --motion-enter: scale;
+    /* P5: Révélation Photo */
+    --photo-radius: 12px;
+    --photo-border: 2px solid hsl(var(--primary) / 0.6);
+    --photo-shadow: 0 0 30px hsl(var(--primary) / 0.4);
+    --photo-filter: none;
+    --photo-overlay: linear-gradient(transparent 70%, hsl(260 100% 10% / 0.3));
+  }
+
+  /* ── GOLDEN HOUR ─────────────────────────── */
+  .theme-golden-light, .theme-golden-dark {
+    /* P1: ADN Visuel */
+    --texture-bg: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
+    --texture-opacity: 0.15;
+    --effect-glass: blur(8px) saturate(1.2);
+    /* P2: Structure */
+    --struct-radius: 8px;
+    --struct-radius-lg: 14px;
+    --struct-padding: 24px;
+    --struct-gap: 20px;
+    --struct-border-width: 1px;
+    /* P3: Typo */
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-weight-heading: 600;
+    --font-weight-body: 400;
+    --font-tracking: 0.01em;
+    --font-line-height: 1.6;
+    /* P4: Cinétique */
+    --motion-speed: 450ms;
+    --motion-speed-slow: 800ms;
+    --motion-ease: ease-out;
+    --motion-enter: fade;
+    /* P5: Révélation Photo */
+    --photo-radius: 6px;
+    --photo-border: 3px solid hsl(38 80% 55% / 0.4);
+    --photo-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    --photo-filter: sepia(0.1) saturate(1.1);
+    --photo-overlay: none;
+  }
+
+  /* ── ARCTIC AURORA ───────────────────────── */
+  .theme-arctic-light, .theme-arctic-dark {
+    /* P1: ADN Visuel */
+    --texture-bg: none;
+    --texture-opacity: 0;
+    --effect-glass: blur(20px) saturate(1.1);
+    /* P2: Structure */
+    --struct-radius: 10px;
+    --struct-radius-lg: 16px;
+    --struct-padding: 20px;
+    --struct-gap: 16px;
+    --struct-border-width: 0px;
+    /* P3: Typo */
+    --font-heading: 'Inter', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-weight-heading: 600;
+    --font-weight-body: 400;
+    --font-tracking: 0;
+    --font-line-height: 1.5;
+    /* P4: Cinétique */
+    --motion-speed: 250ms;
+    --motion-speed-slow: 500ms;
+    --motion-ease: ease-in-out;
+    --motion-enter: slide;
+    /* P5: Révélation Photo */
+    --photo-radius: 10px;
+    --photo-border: none;
+    --photo-shadow: 0 12px 32px rgba(14,165,233,0.15);
+    --photo-filter: brightness(1.02);
+    --photo-overlay: none;
+  }
+
+  /* ── SAKURA BLOOM ────────────────────────── */
+  .theme-sakura-light, .theme-sakura-dark {
+    /* P1: ADN Visuel */
+    --texture-bg: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23d6338440'/%3E%3C/svg%3E");
+    --texture-opacity: 0.08;
+    --effect-glass: blur(12px) saturate(1.3);
+    /* P2: Structure */
+    --struct-radius: 18px;
+    --struct-radius-lg: 28px;
+    --struct-padding: 20px;
+    --struct-gap: 14px;
+    --struct-border-width: 0px;
+    /* P3: Typo */
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-weight-heading: 500;
+    --font-weight-body: 400;
+    --font-tracking: 0.02em;
+    --font-line-height: 1.7;
+    /* P4: Cinétique */
+    --motion-speed: 400ms;
+    --motion-speed-slow: 700ms;
+    --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --motion-enter: fade;
+    /* P5: Révélation Photo */
+    --photo-radius: 16px;
+    --photo-border: none;
+    --photo-shadow: 0 10px 28px rgba(214,51,132,0.12);
+    --photo-filter: saturate(1.05);
+    --photo-overlay: linear-gradient(transparent 80%, hsl(330 80% 90% / 0.15));
+  }
+
+  /* ── CLEAN SLATE ─────────────────────────── */
+  .theme-slate-light, .theme-slate-dark {
+    /* P1: ADN Visuel */
+    --texture-bg: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20h40' stroke='%2337415120' fill='none' stroke-width='0.5'/%3E%3C/svg%3E");
+    --texture-opacity: 0.06;
+    --effect-glass: none;
+    /* P2: Structure */
+    --struct-radius: 2px;
+    --struct-radius-lg: 4px;
+    --struct-padding: 16px;
+    --struct-gap: 12px;
+    --struct-border-width: 2px;
+    /* P3: Typo */
+    --font-heading: 'Inter', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-weight-heading: 700;
+    --font-weight-body: 500;
+    --font-tracking: 0.04em;
+    --font-line-height: 1.4;
+    /* P4: Cinétique */
+    --motion-speed: 100ms;
+    --motion-speed-slow: 200ms;
+    --motion-ease: linear;
+    --motion-enter: none;
+    /* P5: Révélation Photo */
+    --photo-radius: 0px;
+    --photo-border: 2px solid hsl(var(--border));
+    --photo-shadow: none;
+    --photo-filter: grayscale(0.05);
+    --photo-overlay: none;
+  }
+
+  /* ── FOREST CALM ─────────────────────────── */
+  .theme-forest-light, .theme-forest-dark {
+    /* P1: ADN Visuel */
+    --texture-bg: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.4'/%3E%3C/svg%3E");
+    --texture-opacity: 0.12;
+    --effect-glass: blur(6px);
+    /* P2: Structure */
+    --struct-radius: 12px;
+    --struct-radius-lg: 18px;
+    --struct-padding: 20px;
+    --struct-gap: 16px;
+    --struct-border-width: 1px;
+    /* P3: Typo */
+    --font-heading: 'Poppins', sans-serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-weight-heading: 600;
+    --font-weight-body: 400;
+    --font-tracking: 0;
+    --font-line-height: 1.6;
+    /* P4: Cinétique */
+    --motion-speed: 350ms;
+    --motion-speed-slow: 600ms;
+    --motion-ease: ease-out;
+    --motion-enter: slide;
+    /* P5: Révélation Photo */
+    --photo-radius: 10px;
+    --photo-border: 1px solid hsl(var(--border) / 0.3);
+    --photo-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    --photo-filter: saturate(1.08);
+    --photo-overlay: none;
+  }
+
+  /* ── OCEAN BREEZE ────────────────────────── */
+  .theme-ocean-light, .theme-ocean-dark {
+    /* P1: ADN Visuel */
+    --texture-bg: url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='4' cy='4' r='1.5' fill='%231E40AF15'/%3E%3C/svg%3E");
+    --texture-opacity: 0.05;
+    --effect-glass: blur(10px) saturate(1.2);
+    /* P2: Structure */
+    --struct-radius: 10px;
+    --struct-radius-lg: 16px;
+    --struct-padding: 20px;
+    --struct-gap: 16px;
+    --struct-border-width: 1px;
+    /* P3: Typo */
+    --font-heading: 'Inter', sans-serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-weight-heading: 600;
+    --font-weight-body: 400;
+    --font-tracking: 0;
+    --font-line-height: 1.5;
+    /* P4: Cinétique */
+    --motion-speed: 350ms;
+    --motion-speed-slow: 650ms;
+    --motion-ease: ease-in-out;
+    --motion-enter: fade;
+    /* P5: Révélation Photo */
+    --photo-radius: 10px;
+    --photo-border: none;
+    --photo-shadow: 0 8px 24px rgba(30,64,175,0.15);
+    --photo-filter: none;
+    --photo-overlay: linear-gradient(transparent 75%, hsl(210 80% 20% / 0.15));
+  }
+
+  /* ── ESPRESSO ────────────────────────────── */
+  .theme-espresso-light, .theme-espresso-dark {
+    /* P1: ADN Visuel */
+    --texture-bg: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.6'/%3E%3C/svg%3E");
+    --texture-opacity: 0.20;
+    --effect-glass: blur(4px);
+    /* P2: Structure */
+    --struct-radius: 4px;
+    --struct-radius-lg: 8px;
+    --struct-padding: 24px;
+    --struct-gap: 20px;
+    --struct-border-width: 2px;
+    /* P3: Typo */
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-weight-heading: 600;
+    --font-weight-body: 400;
+    --font-tracking: 0.01em;
+    --font-line-height: 1.6;
+    /* P4: Cinétique */
+    --motion-speed: 400ms;
+    --motion-speed-slow: 700ms;
+    --motion-ease: ease-out;
+    --motion-enter: fade;
+    /* P5: Révélation Photo */
+    --photo-radius: 4px;
+    --photo-border: 3px solid hsl(25 60% 30% / 0.3);
+    --photo-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    --photo-filter: sepia(0.15);
+    --photo-overlay: none;
+  }
+
+  /* ── Defaults for base themes (Coral, Blue, Pastel) ── */
+  .theme-coral-light, .theme-coral-dark,
+  .theme-blue-light, .theme-blue-dark,
+  .theme-pastel-light, .theme-pastel-dark {
+    /* P1 */
+    --texture-bg: none;
+    --texture-opacity: 0;
+    --effect-glass: blur(10px) saturate(1.2);
+    /* P2 */
+    --struct-radius: 10px;
+    --struct-radius-lg: 16px;
+    --struct-padding: 20px;
+    --struct-gap: 16px;
+    --struct-border-width: 1px;
+    /* P3 */
+    --font-heading: 'Poppins', sans-serif;
+    --font-body: 'Poppins', sans-serif;
+    --font-weight-heading: 600;
+    --font-weight-body: 400;
+    --font-tracking: 0;
+    --font-line-height: 1.5;
+    /* P4 */
+    --motion-speed: 300ms;
+    --motion-speed-slow: 600ms;
+    --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-enter: fade;
+    /* P5 */
+    --photo-radius: 10px;
+    --photo-border: 2px solid hsl(var(--border));
+    --photo-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    --photo-filter: none;
+    --photo-overlay: none;
+  }
 }
 
 @layer base {
@@ -916,10 +1215,20 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply text-foreground font-sans antialiased;
+    @apply text-foreground antialiased;
+    font-family: var(--font-body, 'Poppins', sans-serif);
+    font-weight: var(--font-weight-body, 400);
+    letter-spacing: var(--font-tracking, 0);
+    line-height: var(--font-line-height, 1.5);
     background: transparent;
     /* MF-5: Smooth color transition on theme switch */
-    transition: color 0.3s ease, background-color 0.3s ease;
+    transition: color 0.3s ease, background-color 0.3s ease, font-family 0.3s ease;
+  }
+
+  /* P3: Theme-aware headings */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading, 'Poppins', sans-serif);
+    font-weight: var(--font-weight-heading, 600);
   }
 
   /* L-10: Focus visible ring for keyboard navigation (WCAG 2.1 AA) */
@@ -1004,6 +1313,49 @@ All colors MUST be HSL.
 
   .transition-smooth {
     transition: var(--transition-smooth);
+  }
+
+  /* ── Style Engine v2.0 Utilities ──────── */
+
+  /* P1: Glassmorphism effect (theme-aware) */
+  .glass-effect {
+    backdrop-filter: var(--effect-glass, blur(10px) saturate(1.2));
+    -webkit-backdrop-filter: var(--effect-glass, blur(10px) saturate(1.2));
+  }
+
+  /* P1: Texture overlay (applies to positioned parent) */
+  .texture-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--texture-bg, none);
+    background-repeat: repeat;
+    opacity: var(--texture-opacity, 0);
+    pointer-events: none;
+    z-index: 0;
+    mix-blend-mode: overlay;
+  }
+
+  /* P2: Structure-aware radius override */
+  .struct-radius { border-radius: var(--struct-radius, 10px); }
+  .struct-radius-lg { border-radius: var(--struct-radius-lg, 16px); }
+
+  /* P5: Photo frame (for enhanced images) */
+  .photo-frame {
+    border-radius: var(--photo-radius, 10px);
+    border: var(--photo-border, 2px solid hsl(var(--border)));
+    box-shadow: var(--photo-shadow, none);
+    filter: var(--photo-filter, none);
+    overflow: hidden;
+    position: relative;
+  }
+  .photo-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--photo-overlay, none);
+    pointer-events: none;
+    z-index: 1;
   }
 
   /* Mobile performance optimizations */
