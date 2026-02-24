@@ -44,6 +44,7 @@ export interface GenerationContext {
   analysisData: { detected_skin_tone?: string; lighting_conditions?: string } | undefined;
   removalPoints: Array<{ x: number; y: number; id: string }>;
   targetAspectRatio: string;
+  detailLevel: 'standard' | 'high' | 'ultra';
 
   // State reads
   enhancementMode: 'intense' | 'balanced' | 'subtle' | null;
@@ -92,6 +93,10 @@ export interface GenerationContext {
   setContextWeights: (w: Record<string, number>) => void;
   // Phase 7: Nexus Oracle — capture SSE request body for feedback replay
   onRequestBodyCapture?: (body: Record<string, unknown>) => void;
+  // 🏆 v14.2: Expert's Choice — ranking data from SSE complete
+  setBestVariantIndex: (idx: number | null) => void;
+  // v14.5 C.5: Analysis preview data from Gemini
+  setAnalysisPreview?: (data: Record<string, unknown> | null) => void;
 }
 
 /**
@@ -266,7 +271,8 @@ export async function executeGeneration(
       analysisData: ctx.analysisData || null,
       bananaModel: ctx.bananaModel || 'banana',
       removalPoints: ctx.removalPoints || [],
-      targetAspectRatio: ctx.targetAspectRatio || 'original'
+      targetAspectRatio: ctx.targetAspectRatio || 'original',
+      detailLevel: ctx.detailLevel || 'standard'
     };
 
     // Phase 7: Capture SSE request body for feedback replay (minus imageBase64 for size)
@@ -353,10 +359,21 @@ export async function executeGeneration(
 
       for (const line of lines) {
         if (!line.startsWith('data: ')) continue;
-        const data = JSON.parse(line.slice(6));
+        // 🛡️ v14.2: Try-catch SSE JSON parse to prevent crash on malformed chunks
+        let data: Record<string, unknown>;
+        try {
+          data = JSON.parse(line.slice(6));
+        } catch (parseErr) {
+          console.warn('[SSE] JSON parse error, skipping malformed line:', line.slice(0, 100));
+          continue;
+        }
 
         if (data.type === 'status') {
           ctx.setGenerationMessage(data.message);
+          // v14.5 C.5: If biometric data attached, store for analysis preview
+          if (data.biometric && ctx.setAnalysisPreview) {
+            ctx.setAnalysisPreview(data.biometric as Record<string, unknown>);
+          }
         } else if (data.type === 'variant_start') {
           const variantLabel = data.name || data.description || `Variante ${data.index + 1}`;
           ctx.setGenerationMessage(ctx.language === 'fr' ? `⏳ ${variantLabel} en cours...` : `⏳ ${variantLabel} in progress...`);
@@ -390,7 +407,19 @@ export async function executeGeneration(
             ctx.setCurrentStrategies(data.strategies);
           }
         } else if (data.type === 'heartbeat') {
-          if (data.message) ctx.setGenerationMessage(data.message);
+          // v14.5 C.4: Enriched heartbeat with stage, timing, ETA
+          const elapsed = (data.elapsed_ms as number) || 0;
+          const estimated = (data.estimated_total_ms as number) || 45000;
+          const pct = Math.min(95, Math.round((elapsed / estimated) * 100));
+          const etaSeconds = Math.max(0, Math.round((estimated - elapsed) / 1000));
+          const stageLabel = data.stage === 'generating'
+            ? (ctx.language === 'fr' ? 'Generation IA' : 'AI Generation')
+            : data.stage === 'completing'
+            ? (ctx.language === 'fr' ? 'Finalisation' : 'Completing')
+            : (data.stage as string) || '';
+
+          ctx.setGenerationMessage(`${stageLabel} • ${pct}% • ~${etaSeconds}s`);
+          ctx.setGenerationProgress({ current: pct, total: 100 });
         } else if (data.type === 'progress') {
           ctx.setGenerationProgress({ current: data.current, total: data.total });
           if (data.message) ctx.setGenerationMessage(data.message);
@@ -468,6 +497,21 @@ export async function executeGeneration(
 
           if (data.reinforcementInfo) {
             ctx.setReinforcementInfo(data.reinforcementInfo);
+          }
+
+          // 🏆 v14.2: Expert's Choice — extract bestVariantIndex from ranking data
+          if (typeof data.bestVariantIndex === 'number') {
+            ctx.setBestVariantIndex(data.bestVariantIndex);
+
+            // v14.5 C.6: Auto-Pilot — if best score >= 7.5, auto-select
+            if (data.autoSelected === true) {
+              ctx.setAutoModeInfo({
+                chosenMode: 'auto-pilot',
+                reasoning: ctx.language === 'fr'
+                  ? `Score ${((data.bestScore as number) || 0).toFixed(1)} >= 7.5 — selection automatique`
+                  : `Score ${((data.bestScore as number) || 0).toFixed(1)} >= 7.5 — auto-selected`
+              });
+            }
           }
 
           ctx.setActiveTab('combis');

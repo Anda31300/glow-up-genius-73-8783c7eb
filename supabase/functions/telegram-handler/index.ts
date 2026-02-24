@@ -117,7 +117,7 @@ function buildOraclePrompt(data: {
   variantScores: Record<string, unknown> | null;
   sseRequestBody: Record<string, unknown> | null;
 }): string {
-  return `Tu es l'Oracle du système Glow Up Genius v13.7. Un système d'amélioration d'images par IA.
+  return `Tu es l'Oracle du système Glow Up Genius v14.6. Un système d'amélioration d'images par IA.
 
 RAPPORT DE ${data.bugCategory ? 'BUG' : 'SUGGESTION'} :
 - Type: ${data.bugCategory || 'suggestion'}
@@ -126,7 +126,7 @@ RAPPORT DE ${data.bugCategory ? 'BUG' : 'SUGGESTION'} :
 - Configuration SSE utilisée: ${JSON.stringify(data.sseRequestBody || {}, null, 2)}
 
 CONSTANTES ACTUELLES DU SYSTÈME (overridables) :
-- BLUR_BOOST_AMOUNT = 0.12 (cap: 0.70)
+- BLUR_BOOST_AMOUNT = 0.20 (cap: 0.70)
 - GROUP_MIN_STRENGTH = 0.65
 - OUTPAINTING_MIN_STRENGTH = 0.80
 - MASTER_CANVAS_MAX_STRENGTH = 0.42
@@ -206,6 +206,95 @@ async function callOracle(prompt: string): Promise<Record<string, unknown> | nul
   }
 }
 
+// ─── Triage IA: validate user feedback before forwarding ─────
+
+interface TriageResult {
+  validated: boolean;
+  reason: string;
+  confidence: number;
+}
+
+async function triageFeedback(data: {
+  feedbackType: string;
+  bugCategory?: string;
+  description?: string;
+  variantScores: Record<string, unknown> | null;
+  imageUrl?: string;
+}): Promise<TriageResult> {
+  const apiKey = Deno.env.get('GOOGLE_API_KEY');
+  if (!apiKey) {
+    // Fail-open: no Gemini key → auto-approve
+    return { validated: true, reason: 'Gemini unavailable — auto-approved', confidence: 0 };
+  }
+
+  const bugRules = `Pour un BUG :
+- VALIDER si les scores montrent un problème (score < 6/10) OU si la description est cohérente avec le type de bug
+- VALIDER si la catégorie (blur/color/identity_loss/aesthetic) correspond aux scores faibles
+- REJETER si les scores sont tous > 8/10 et que la description est vague/incohérente
+- REJETER si c'est du spam, du texte sans rapport avec une image, ou de l'abus
+- En cas de doute, VALIDER (mieux vaut un faux positif qu'un vrai bug ignoré)`;
+
+  const suggestionRules = `Pour une SUGGESTION :
+- VALIDER si c'est cohérent, en rapport avec l'amélioration d'images, et techniquement plausible
+- VALIDER si c'est une demande de fonctionnalité claire et compréhensible
+- REJETER si c'est du spam, du texte sans aucun sens, ou hors sujet complet
+- REJETER si c'est offensant ou malveillant
+- En cas de doute, VALIDER`;
+
+  const prompt = `Tu es le système de triage de Glow Up Genius v14.6 (app d'amélioration photo IA).
+
+Un utilisateur a soumis un ${data.feedbackType === 'bug' ? 'rapport de bug' : 'suggestion'}.
+
+DONNÉES :
+- Type: ${data.feedbackType}
+- Catégorie bug: ${data.bugCategory || 'N/A'}
+- Description: ${data.description || '(aucune description)'}
+- Scores de la variante: ${JSON.stringify(data.variantScores || {}, null, 2)}
+- Image jointe: ${data.imageUrl ? 'oui' : 'non'}
+
+RÈGLES DE TRIAGE :
+${data.feedbackType === 'bug' ? bugRules : suggestionRules}
+
+Réponds en JSON strict :
+{ "validated": true, "reason": "explication courte (1 phrase)", "confidence": 0.8 }`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.1,
+          maxOutputTokens: 256,
+          responseMimeType: 'application/json',
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      return { validated: true, reason: 'Gemini triage failed — auto-approved', confidence: 0 };
+    }
+
+    const geminiData = await res.json();
+    const text = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) return { validated: true, reason: 'Empty triage response — auto-approved', confidence: 0 };
+
+    const cleaned = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const parsed = JSON.parse(cleaned) as TriageResult;
+    // Ensure validated is a boolean
+    return {
+      validated: parsed.validated === true,
+      reason: String(parsed.reason || 'No reason'),
+      confidence: Number(parsed.confidence) || 0,
+    };
+  } catch {
+    return { validated: true, reason: 'Triage parse failed — auto-approved', confidence: 0 };
+  }
+}
+
 // ─── FLOW 1: Outgoing notification ─────────────────────────────
 
 async function handleNotify(body: Record<string, unknown>, chatId: string): Promise<Response> {
@@ -235,7 +324,66 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
     return new Response(JSON.stringify({ throttled: true }), { status: 200 });
   }
 
+  // 🛡️ v14.2 WRITE-FIRST: Save notification attempt to DB BEFORE Telegram
+  // This ensures we NEVER lose a user report even if Telegram is down
+  if (feedbackId) {
+    try {
+      const supabase = createClient(
+        Deno.env.get('SUPABASE_URL')!,
+        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+      );
+      await supabase
+        .from('user_feedback')
+        .update({ telegram_status: 'pending', telegram_attempted_at: new Date().toISOString() })
+        .eq('id', feedbackId);
+    } catch (dbErr) {
+      console.warn('[telegram-handler] Write-first DB update failed (non-blocking):', dbErr);
+    }
+  }
+
   const isAutoReport = descStr.startsWith('[AUTO');
+
+  // 🛡️ v14.6b TRIAGE IA: Validate user-submitted feedback before forwarding to admin
+  // Auto-reports (M16) bypass triage — already validated by scoring pipeline
+  if (!isAutoReport && feedbackId) {
+    try {
+      const triageResult = await triageFeedback({
+        feedbackType,
+        bugCategory,
+        description,
+        variantScores: variantScores || null,
+        imageUrl,
+      });
+
+      // Save triage result to DB
+      const triageDb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      await triageDb.from('user_feedback').update({
+        triage_status: triageResult.validated ? 'validated' : 'rejected',
+        triage_result: triageResult,
+      }).eq('id', feedbackId);
+
+      if (!triageResult.validated) {
+        console.log(`[telegram-handler] Triage REJECTED feedback ${feedbackId}: ${triageResult.reason} (confidence: ${triageResult.confidence})`);
+        await triageDb.from('user_feedback').update({
+          status: 'dismissed',
+          admin_notes: `[TRIAGE-IA] Rejeté: ${triageResult.reason} (confidence: ${triageResult.confidence.toFixed(2)})`,
+        }).eq('id', feedbackId);
+
+        return new Response(JSON.stringify({
+          success: true,
+          triaged: true,
+          validated: false,
+          reason: triageResult.reason,
+        }), { status: 200 });
+      }
+
+      console.log(`[telegram-handler] Triage VALIDATED feedback ${feedbackId}: ${triageResult.reason}`);
+    } catch (triageErr) {
+      // Fail-open: triage error → let feedback through
+      console.warn('[telegram-handler] Triage error (non-blocking, auto-approved):', triageErr);
+    }
+  }
+
   const isBug = feedbackType === 'bug';
   const typeEmoji = isAutoReport ? '🤖' : (isBug ? '🐛' : '💡');
   const typeLabel = isAutoReport ? 'AUTO-BUG' : (isBug ? 'BUG' : 'SUGGESTION');
@@ -244,11 +392,17 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
   const scoresText = buildScoresText(variantScores || null);
   const idLine = feedbackId ? `\n🆔 ${feedbackId}` : '';
 
-  const caption = `${typeEmoji} *${typeLabel}*${categoryLine}${descLine}\n\n*Quantum Delta:*\n${scoresText}${idLine}`;
+  const appUrl = Deno.env.get('APP_URL') || '';
+  const dashboardLink = feedbackId && appUrl
+    ? `\n🔗 [Open Dashboard](${appUrl}/admin/oracle?feedback=${feedbackId})`
+    : '';
+
+  const caption = `${typeEmoji} *${typeLabel}*${categoryLine}${descLine}\n\n*Quantum Delta:*\n${scoresText}${idLine}${dashboardLink}`;
 
   // Send photo if image available, otherwise text message
   let messageResult;
   const replyMarkup = feedbackId ? buildInlineKeyboard(feedbackId) : undefined;
+  let telegramOk = false;
 
   if (imageUrl) {
     messageResult = await telegramApi('sendPhoto', {
@@ -270,7 +424,22 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
   if (!messageResult.ok) {
     const err = await messageResult.text().catch(() => 'unknown');
     console.error('[telegram-handler] sendMessage/sendPhoto failed:', err);
-    return new Response(JSON.stringify({ success: false, error: err }), { status: 502 });
+    // 🛡️ v14.2: Don't return 502 — mark failure in DB and continue to Oracle
+    if (feedbackId) {
+      try {
+        const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+        await supabase.from('user_feedback').update({ telegram_status: 'failed', telegram_error: err }).eq('id', feedbackId);
+      } catch { /* non-blocking */ }
+    }
+  } else {
+    telegramOk = true;
+    // 🛡️ v14.2: Mark success in DB
+    if (feedbackId) {
+      try {
+        const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+        await supabase.from('user_feedback').update({ telegram_status: 'sent' }).eq('id', feedbackId);
+      } catch { /* non-blocking */ }
+    }
   }
 
   // Call Oracle and send detailed plans as second message
@@ -341,7 +510,7 @@ ${optC?.description || '—'}
     }
   }
 
-  return new Response(JSON.stringify({ success: true }), { status: 200 });
+  return new Response(JSON.stringify({ success: true, telegramSent: telegramOk }), { status: 200 });
 }
 
 // ─── FLOW 2: Incoming callback query (button press) ────────────
@@ -415,11 +584,34 @@ async function handleCallbackQuery(
     const overrides = optA.overrides as Array<Record<string, unknown>> | undefined;
 
     if (overrides && overrides.length > 0) {
+      // 🛡️ v14.2: Validate overrides before insertion
+      const ALLOWED_KEYS = new Set([
+        'BLUR_BOOST_AMOUNT', 'GROUP_MIN_STRENGTH', 'OUTPAINTING_MIN_STRENGTH',
+        'MASTER_CANVAS_MAX_STRENGTH', 'WATERMARK_CONFIG.opacity',
+        'NANO_MATRIX.faithful.subtle', 'NANO_MATRIX.faithful.balanced', 'NANO_MATRIX.faithful.intense',
+        'NANO_MATRIX.creative.subtle', 'NANO_MATRIX.creative.balanced', 'NANO_MATRIX.creative.intense',
+        'FLUX_MATRIX.faithful.subtle', 'FLUX_MATRIX.faithful.balanced', 'FLUX_MATRIX.faithful.intense',
+        'FLUX_MATRIX.creative.subtle', 'FLUX_MATRIX.creative.balanced', 'FLUX_MATRIX.creative.intense',
+      ]);
+
       for (const ov of overrides) {
+        // Validate key: must be a known system constant
+        const key = String(ov.key || '');
+        if (!key || key.startsWith('__') || !ALLOWED_KEYS.has(key)) {
+          console.warn(`[telegram-handler] Fix A: Rejected invalid override key "${key}"`);
+          continue;
+        }
+        // Validate value: must be a finite number
+        const value = Number(ov.value);
+        if (!Number.isFinite(value)) {
+          console.warn(`[telegram-handler] Fix A: Rejected non-numeric value for "${key}": ${ov.value}`);
+          continue;
+        }
+
         const scope = ov.scope as Record<string, unknown> | undefined;
         await supabase.from('system_overrides').upsert({
-          override_key: ov.key,
-          override_value: ov.value,
+          override_key: key,
+          override_value: value,
           scope_category: scope?.category || null,
           scope_subcategory: scope?.subcategory || null,
           scope_derivative: scope?.derivative || null,
@@ -460,6 +652,21 @@ async function handleCallbackQuery(
       'X-GitHub-Api-Version': '2022-11-28',
     };
     const apiBase = `https://api.github.com/repos/${GITHUB_REPO}`;
+
+    // 🛡️ v14.2: Pre-validate GITHUB_PAT before 6-step commit flow
+    try {
+      const patCheck = await fetch(`${apiBase}`, { headers: ghHeaders });
+      if (!patCheck.ok) {
+        const errText = await patCheck.text().catch(() => '');
+        console.error(`[telegram-handler] GITHUB_PAT validation failed: ${patCheck.status} ${errText}`);
+        await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: `❌ GitHub PAT invalid (${patCheck.status})`, show_alert: true });
+        return new Response(JSON.stringify({ error: `GitHub PAT invalid: ${patCheck.status}` }), { status: 401 });
+      }
+    } catch (patErr) {
+      console.error('[telegram-handler] GITHUB_PAT pre-check network error:', patErr);
+      await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: '❌ GitHub unreachable' });
+      return new Response(JSON.stringify({ error: 'GitHub unreachable' }), { status: 502 });
+    }
 
     try {
       // GitHub 6-step commit flow

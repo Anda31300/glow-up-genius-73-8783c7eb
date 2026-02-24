@@ -13,7 +13,9 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ArrowLeft, Save, Loader2, Sun, Moon, Sparkles, Palette, Heart } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import GdprConsentDialog from "@/components/GdprConsentDialog";
+import { ArrowLeft, Save, Loader2, Sun, Moon, Sparkles, Palette, Heart, Shield } from "lucide-react";
 import type { Language } from "@/lib/translations";
 
 const Settings = () => {
@@ -22,6 +24,11 @@ const Settings = () => {
   const { t, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
   const [loading, setLoading] = useState(false);
+  const [characterLockEnabled, setCharacterLockEnabled] = useState(false);
+  const [showGdprDialog, setShowGdprDialog] = useState(false);
+  // v14.5 D.7: Style Reference
+  const [styleReferenceUrl, setStyleReferenceUrl] = useState("");
+  const [styleReferencePrompt, setStyleReferencePrompt] = useState("");
   const [profile, setProfile] = useState({
     username: "",
     language: "en" as Language,
@@ -49,6 +56,20 @@ const Settings = () => {
         language: (data.language as Language) || "en",
         country: data.country || ""
       });
+
+      // Load Character Lock state + Style Reference (D.7)
+      const { data: idProfile } = await supabase
+        .from('user_identity_profile')
+        .select('character_lock_enabled, gdpr_consent_given, style_reference_url, style_reference_prompt')
+        .eq('user_id', user!.id)
+        .single();
+
+      if (idProfile) {
+        setCharacterLockEnabled(idProfile.character_lock_enabled && idProfile.gdpr_consent_given);
+        // v14.5 D.7: Load style reference
+        if (idProfile.style_reference_url) setStyleReferenceUrl(idProfile.style_reference_url);
+        if (idProfile.style_reference_prompt) setStyleReferencePrompt(idProfile.style_reference_prompt);
+      }
     } catch (error: unknown) {
       console.error('Error loading profile:', error);
     }
@@ -64,6 +85,18 @@ const Settings = () => {
 
       if (error) throw error;
 
+      // v14.5 D.7: Save style reference if Character Lock is enabled
+      if (characterLockEnabled && (styleReferenceUrl || styleReferencePrompt)) {
+        await supabase
+          .from('user_identity_profile')
+          .update({
+            style_reference_url: styleReferenceUrl || null,
+            style_reference_prompt: styleReferencePrompt || null,
+            style_reference_updated_at: new Date().toISOString()
+          })
+          .eq('user_id', user!.id);
+      }
+
       setLanguage(profile.language);
       toast.success(t('settings.success'));
     } catch (error: unknown) {
@@ -72,6 +105,51 @@ const Settings = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCharacterLockToggle = async (enabled: boolean) => {
+    if (enabled) {
+      // Need GDPR consent first
+      setShowGdprDialog(true);
+    } else {
+      // Disable Character Lock
+      try {
+        await supabase
+          .from('user_identity_profile')
+          .update({ character_lock_enabled: false })
+          .eq('user_id', user!.id);
+        setCharacterLockEnabled(false);
+        toast.success('Character Lock disabled');
+      } catch {
+        toast.error('Failed to update Character Lock');
+      }
+    }
+  };
+
+  const handleGdprAccept = async () => {
+    try {
+      // Upsert: create profile if doesn't exist, update if it does
+      const { error } = await supabase
+        .from('user_identity_profile')
+        .upsert({
+          user_id: user!.id,
+          character_lock_enabled: true,
+          gdpr_consent_given: true,
+          gdpr_consent_date: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+
+      if (error) throw error;
+      setCharacterLockEnabled(true);
+      setShowGdprDialog(false);
+      toast.success('Character Lock enabled');
+    } catch {
+      toast.error('Failed to enable Character Lock');
+      setShowGdprDialog(false);
+    }
+  };
+
+  const handleGdprDecline = () => {
+    setShowGdprDialog(false);
   };
 
   return (
@@ -187,6 +265,49 @@ const Settings = () => {
             </div>
           </div>
 
+          <div className="space-y-3 pt-4 border-t">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <Label className="flex items-center gap-2">
+                  <Shield className="w-4 h-4" />
+                  Character Lock
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  Preserve your identity across enhancement sessions. Prevents AI from changing your skin tone, gender, or age group.
+                </p>
+              </div>
+              <Switch
+                checked={characterLockEnabled}
+                onCheckedChange={handleCharacterLockToggle}
+              />
+            </div>
+          </div>
+
+          {/* v14.5 D.7: Style Reference */}
+          {characterLockEnabled && (
+            <div className="space-y-3 pt-4 border-t">
+              <Label className="flex items-center gap-2">
+                <Palette className="w-4 h-4" />
+                Style Reference
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Define your preferred aesthetic style. The AI will match this reference during enhancements.
+              </p>
+              <div className="space-y-2">
+                <Input
+                  value={styleReferenceUrl}
+                  onChange={(e) => setStyleReferenceUrl(e.target.value)}
+                  placeholder="Reference image URL (optional)"
+                />
+                <Input
+                  value={styleReferencePrompt}
+                  onChange={(e) => setStyleReferencePrompt(e.target.value)}
+                  placeholder="Describe your preferred style (e.g., warm tones, soft lighting)"
+                />
+              </div>
+            </div>
+          )}
+
           <Button
             onClick={handleSave}
             disabled={loading}
@@ -206,6 +327,11 @@ const Settings = () => {
       </main>
       
       <MobileNav />
+      <GdprConsentDialog
+        open={showGdprDialog}
+        onAccept={handleGdprAccept}
+        onDecline={handleGdprDecline}
+      />
     </div>
   );
 };

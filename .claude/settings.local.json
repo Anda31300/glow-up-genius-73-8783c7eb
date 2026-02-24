@@ -59,7 +59,8 @@
       "Bash(git show:*)",
       "WebFetch(domain:docs.cloud.google.com)",
       "Bash(curl:*)",
-      "Bash(deno --version:*)"
+      "Bash(deno --version:*)",
+      "Bash(cd:*)"
     ],
     "deny": [],
     "ask": []

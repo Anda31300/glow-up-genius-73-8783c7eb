@@ -8,6 +8,8 @@ import {
   convertLegacyToEvaluationScores,
   RefinementGoal
 } from "./types/gemini.ts";
+// 🎯 v14 SSOT: Universal Matrix is the single source of truth for all strength values
+import { getModelStrength } from "./universalMatrix.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -82,6 +84,64 @@ function buildPayloadWithSignature(
  * Detect and log Gemini signature-related errors to Sentry.
  * Returns true if the error was signature-related.
  */
+// ========================================
+// 🔁 RETRY: Exponential backoff for transient Gemini errors
+// ========================================
+const GEMINI_RETRYABLE_STATUS = [429, 500, 502, 503];
+const GEMINI_MAX_RETRIES = 3;
+
+async function fetchWithGeminiRetry(
+  url: string,
+  options: RequestInit,
+  functionName: string
+): Promise<Response> {
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt <= GEMINI_MAX_RETRIES; attempt++) {
+    try {
+      const response = await fetch(url, {
+        ...options,
+        signal: createTimeoutSignal(API_TIMEOUT_MS)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        handleGeminiSignatureError(response.status, errorText, functionName);
+
+        if (GEMINI_RETRYABLE_STATUS.includes(response.status) && attempt < GEMINI_MAX_RETRIES) {
+          const delayMs = Math.pow(3, attempt) * 1000; // 1s, 3s, 9s
+          console.warn(`[${functionName}] 🔁 Retry ${attempt + 1}/${GEMINI_MAX_RETRIES} after HTTP ${response.status}, waiting ${delayMs}ms`);
+          await new Promise(r => setTimeout(r, delayMs));
+          continue;
+        }
+
+        throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
+      }
+
+      if (attempt > 0) {
+        console.log(`[${functionName}] ✅ Succeeded on retry ${attempt}`);
+      }
+      return response;
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+
+      // Don't retry on abort (timeout) or non-transient errors
+      const isAbort = lastError.name === 'AbortError' || lastError.message.includes('aborted');
+      const isNonRetryable = lastError.message.includes('Gemini API Error 4') && !lastError.message.includes('429');
+
+      if ((isAbort || isNonRetryable) || attempt >= GEMINI_MAX_RETRIES) {
+        break;
+      }
+
+      const delayMs = Math.pow(3, attempt) * 1000;
+      console.warn(`[${functionName}] 🔁 Retry ${attempt + 1}/${GEMINI_MAX_RETRIES} after error: ${lastError.message.substring(0, 100)}, waiting ${delayMs}ms`);
+      await new Promise(r => setTimeout(r, delayMs));
+    }
+  }
+
+  throw lastError || new Error(`${functionName}: exhausted all retries`);
+}
+
 function handleGeminiSignatureError(
   status: number,
   errorText: string,
@@ -250,19 +310,12 @@ export async function callGeminiText(prompt: string, systemInstruction?: string)
   }
 
   try {
-    // 🔐 SECURITY: Explicit timeout to prevent indefinite hangs
-    const response = await fetch(url, {
+    // 🎯 v14.2: Use fetchWithGeminiRetry for resilient scoring
+    const response = await fetchWithGeminiRetry(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-      signal: createTimeoutSignal(API_TIMEOUT_MS)
-    });
-
-    if (!response.ok) {
-      const errorData = await response.text();
-      handleGeminiSignatureError(response.status, errorData, 'callGeminiText');
-      throw new Error(`Gemini API Error ${response.status}: ${errorData}`);
-    }
+    }, 'callGeminiText');
 
     const data = await response.json();
     _lastThoughtSignature = extractThoughtSignature(data);
@@ -387,19 +440,12 @@ Return scores as JSON object ONLY (no text before or after).`;
     }
   };
 
-  // 🔐 SECURITY: Explicit timeout to prevent indefinite hangs
-  const response = await fetch(url, {
+  // 🔁 v14: Retry exponential backoff on transient errors
+  const response = await fetchWithGeminiRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    signal: createTimeoutSignal(API_TIMEOUT_MS)
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    handleGeminiSignatureError(response.status, errorText, 'scoreImageWithGemini');
-    throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
-  }
+  }, 'scoreImageWithGemini');
 
   const data = await response.json();
   _lastThoughtSignature = extractThoughtSignature(data);
@@ -602,20 +648,12 @@ Return ONLY the JSON object.`;
     }
   };
 
-  // 🔐 SECURITY: Explicit timeout
-  const response = await fetch(url, {
+  // 🔁 v14: Retry exponential backoff on transient errors
+  const response = await fetchWithGeminiRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    signal: createTimeoutSignal(API_TIMEOUT_MS)
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    handleGeminiSignatureError(response.status, errorText, 'scoreImageWithQuantumScoring');
-    console.error('[QuantumScoring] ❌ Gemini API Error:', errorText);
-    throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
-  }
+  }, 'scoreImageWithQuantumScoring');
 
   const data = await response.json();
   _lastThoughtSignature = extractThoughtSignature(data);
@@ -1089,20 +1127,12 @@ ${exampleOutput}
     }
   };
 
-  // 🔐 SECURITY: Explicit timeout to prevent indefinite hangs
-  const response = await fetch(url, {
+  // 🔁 v14: Retry exponential backoff on transient errors
+  const response = await fetchWithGeminiRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    signal: createTimeoutSignal(API_TIMEOUT_MS)
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    handleGeminiSignatureError(response.status, errorText, 'callGeminiVisionForAnalysis');
-    console.error('[callGeminiVisionForAnalysis] API Error:', errorText);
-    throw new Error(`Gemini API Error ${response.status}: ${errorText}`);
-  }
+  }, 'callGeminiVisionForAnalysis');
 
   const data = await response.json();
   _lastThoughtSignature = extractThoughtSignature(data);
@@ -1404,6 +1434,7 @@ export async function callNanoBananaImageGeneration(
     zoomNegativePrompts?: string[];
     aspectRatio?: string;  // 🎯 v9.6.3: User-selected aspect ratio (priority over auto-detection)
     renderMode?: 'faithful' | 'creative';  // 🛡️ v10.2: For optimizer bypass
+    detailLevel?: 'standard' | 'high' | 'ultra';  // 🎯 Phase 3: Resolution control
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -1487,7 +1518,7 @@ export async function callNanoBananaImageGeneration(
       // 🛡️ v10.2 FIX: Use actual renderMode from options, not inferred from intensity
       const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
         (explicitMode === 'subtle' ? 'faithful' : 'creative');
-      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
+      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel);
       console.log(`[aiClient] SANITIZER: ${finalPrompt.length} → ${sanitizedPrompt.length} chars (${Math.round((1 - sanitizedPrompt.length / finalPrompt.length) * 100)}% reduction)`);
 
       // 🍌 v9.2.2: NANO BANANA OPTIMIZER - Compress & translate for image model
@@ -1538,15 +1569,14 @@ export async function callNanoBananaImageGeneration(
 
       console.log(`[aiClient] 📐 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
-      // 🔬 v9.10.2: Strength calculation aligned with NANO_MATRIX (conservative defaults)
-      // Nano Banana is softer - needs MORE strength but these are safe defaults
-      // These defaults match NANO_MATRIX faithful values
-      const defaultStrength = explicitMode === 'subtle' ? 0.38 : explicitMode === 'intense' ? 0.58 : 0.48;
+      // 🎯 v14 SSOT: Strength from universalMatrix.ts (single source of truth)
+      const effectiveRenderMode = options?.renderMode || 'faithful';
+      const defaultStrength = getModelStrength('banana', effectiveRenderMode, explicitMode as 'subtle' | 'balanced' | 'intense');
       const finalStrength = options?.strength ?? defaultStrength;
       if (options?.strength === undefined) {
-        console.warn(`[aiClient] 🍌 ⚠️ No strength provided, using NANO_MATRIX default: ${defaultStrength}`);
+        console.warn(`[aiClient] 🍌 ⚠️ No strength provided, using universalMatrix: ${defaultStrength}`);
       }
-      console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
+      console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, matrix=${defaultStrength}, final=${finalStrength}`);
 
       const input: Record<string, unknown> = {
         prompt: cleanPrompt,
@@ -2131,20 +2161,12 @@ Return JSON with severity score and flags.`;
 
     console.log('[SafetyGuardrails] 🔬 Calling Gemini Vision for over-processing detection...');
 
-    // 🔐 SECURITY: Explicit timeout to prevent indefinite hangs
-    const response = await fetch(url, {
+    // 🎯 v14.2: Use fetchWithGeminiRetry for resilient safety checks
+    const response = await fetchWithGeminiRetry(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-      signal: createTimeoutSignal(API_TIMEOUT_MS)
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      handleGeminiSignatureError(response.status, errorText, 'detectOverProcessingWithGemini');
-      console.error('[SafetyGuardrails] ❌ Gemini API Error:', response.status, errorText);
-      throw new Error(`Gemini API Error: ${response.status}`);
-    }
+    }, 'detectOverProcessingWithGemini');
 
     const data = await response.json();
     _lastThoughtSignature = extractThoughtSignature(data);
@@ -2212,6 +2234,73 @@ Return JSON with severity score and flags.`;
 
 /**
  * ========================================
+ * 🔬 REAL-ESRGAN UPSCALE (REPLICATE)
+ * ========================================
+ *
+ * Phase 3 M6: AI-powered image upscaling via Real-ESRGAN
+ * Model: nightmareai/real-esrgan (Replicate)
+ * Used for Ultra Detail Pipeline: Generation → ESRGAN → Polish Pass
+ *
+ * @param imageUrl - URL or data URI of the image to upscale
+ * @param options - scale (2 or 4), faceEnhance (GFPGAN face restoration)
+ * @returns URL of the upscaled image, or null on failure
+ */
+export async function callRealEsrganUpscale(
+  imageUrl: string,
+  options?: { scale?: 2 | 4; faceEnhance?: boolean }
+): Promise<string | null> {
+  const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
+  if (!REPLICATE_API_TOKEN) throw new Error("REPLICATE_API_TOKEN is missing");
+
+  const scale = options?.scale ?? 2;
+  const faceEnhance = options?.faceEnhance ?? true;
+
+  console.log(`[aiClient] 🔬 Real-ESRGAN Upscale: scale=${scale}x, faceEnhance=${faceEnhance}`);
+
+  const createResponse = await fetch("https://api.replicate.com/v1/models/nightmareai/real-esrgan/predictions", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+      "Content-Type": "application/json",
+      "Prefer": "wait"
+    },
+    body: JSON.stringify({
+      input: {
+        image: imageUrl,
+        scale,
+        face_enhance: faceEnhance
+      }
+    }),
+    signal: createTimeoutSignal(API_TIMEOUT_MS)
+  });
+
+  if (!createResponse.ok) {
+    const errText = await createResponse.text().catch(() => 'unknown');
+    console.error(`[aiClient] 🔬 Real-ESRGAN error: ${createResponse.status} - ${errText}`);
+    return null;
+  }
+
+  const prediction = await createResponse.json();
+
+  // Handle completed prediction (Prefer: wait returns completed result)
+  if (prediction.status === 'succeeded' && prediction.output) {
+    const outputUrl = typeof prediction.output === 'string' ? prediction.output : prediction.output;
+    console.log(`[aiClient] 🔬 Real-ESRGAN SUCCESS: ${scale}x upscale complete`);
+    return outputUrl;
+  }
+
+  // Handle failed prediction
+  if (prediction.status === 'failed') {
+    console.error(`[aiClient] 🔬 Real-ESRGAN FAILED:`, prediction.error);
+    return null;
+  }
+
+  console.warn(`[aiClient] 🔬 Real-ESRGAN unexpected status: ${prediction.status}`);
+  return null;
+}
+
+/**
+ * ========================================
  * 🍌🍌 NANO BANANA PRO (REPLICATE)
  * ========================================
  *
@@ -2238,6 +2327,7 @@ export async function callNanoBananaProGeneration(
     zoomNegativePrompts?: string[];
     aspectRatio?: string;  // 🎯 v9.6.3: User-selected aspect ratio (priority over auto-detection)
     renderMode?: 'faithful' | 'creative';  // 🛡️ v10.2: For sanitizer mode
+    detailLevel?: 'standard' | 'high' | 'ultra';  // 🎯 Phase 3: Resolution control
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -2292,7 +2382,7 @@ export async function callNanoBananaProGeneration(
       // 🛡️ v10.2 FIX: Use actual renderMode from options, not inferred from intensity
       const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
         (explicitMode === 'subtle' ? 'faithful' : 'creative');
-      const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
+      const cleanPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel);
 
       console.log(`[aiClient] 🍌🍌 Mode: ${explicitMode.toUpperCase()}, Prompt: ${cleanPrompt.length} chars`);
 
@@ -2305,11 +2395,12 @@ export async function callNanoBananaProGeneration(
 
       console.log(`[aiClient] 📐 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
-      // 🔬 v9.6.4 FIX: Apply strength from BLUR BOOST
-      // If strength is provided (from BLUR BOOST), use it. Otherwise use default based on mode.
-      const defaultStrength = explicitMode === 'subtle' ? 0.45 : explicitMode === 'intense' ? 0.55 : 0.50;
+      // 🎯 v14 SSOT: Strength from universalMatrix.ts (single source of truth)
+      // Nano Banana Pro uses same matrix as Nano Banana (model='banana')
+      const effectiveRenderMode = options?.renderMode || 'faithful';
+      const defaultStrength = getModelStrength('banana', effectiveRenderMode, explicitMode as 'subtle' | 'balanced' | 'intense');
       const finalStrength = options?.strength ?? defaultStrength;
-      console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
+      console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, matrix=${defaultStrength}, final=${finalStrength}`);
 
       // ═══════════════════════════════════════════════════════════════
       // 🎯 BUILD INPUT (same format as Nano Banana standard)
@@ -2319,7 +2410,7 @@ export async function callNanoBananaProGeneration(
         prompt: cleanPrompt,
         aspect_ratio: finalRatio,
         output_format: "png",
-        resolution: "2K", // Pro supports up to 4K
+        resolution: (options?.detailLevel === 'high' || options?.detailLevel === 'ultra') ? '4K' : '2K',
         safety_filter_level: "block_only_high",
         prompt_strength: finalStrength  // 🔬 v9.6.4: BLUR BOOST strength applied
       };
@@ -2493,6 +2584,7 @@ export async function callFlux2MaxGeneration(
     category?: string;
     aspectRatio?: string;
     renderMode?: 'faithful' | 'creative';
+    detailLevel?: 'standard' | 'high' | 'ultra';  // 🎯 Phase 3: Resolution control
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -2542,7 +2634,7 @@ export async function callFlux2MaxGeneration(
       // 🧹 SANITIZE PROMPT
       const renderModeForSanitizer: 'faithful' | 'creative' = options?.renderMode ||
         (explicitMode === 'subtle' ? 'faithful' : 'creative');
-      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer);
+      const sanitizedPrompt = sanitizePromptForGeneration(finalPrompt, renderModeForSanitizer, options?.detailLevel);
 
       // 🛡️ v10.2: FAITHFUL = sanitize only, CREATIVE = optimize
       const isFaithfulMode = options?.renderMode === 'faithful';
@@ -2560,15 +2652,14 @@ export async function callFlux2MaxGeneration(
 
       console.log(`[aiClient] 🌲🌲 Aspect Ratio: user=${options?.aspectRatio || 'none'}, detected=${detectedAspectRatio}, final=${finalRatio}`);
 
-      // 🔬 v9.10.2: Strength calculation aligned with FLUX_MATRIX (conservative defaults)
-      // FLUX is powerful - needs LESS strength to avoid over-transformation
-      // These defaults match FLUX_MATRIX faithful values (safest for identity preservation)
-      const defaultStrength = explicitMode === 'subtle' ? 0.30 : explicitMode === 'intense' ? 0.50 : 0.40;
+      // 🎯 v14 SSOT: Strength from universalMatrix.ts (single source of truth)
+      const effectiveRenderMode = options?.renderMode || 'faithful';
+      const defaultStrength = getModelStrength('banana-pro', effectiveRenderMode, explicitMode as 'subtle' | 'balanced' | 'intense');
       const finalStrength = options?.strength ?? defaultStrength;
       if (options?.strength === undefined) {
-        console.warn(`[aiClient] 🌲🌲 ⚠️ No strength provided, using FLUX_MATRIX default: ${defaultStrength}`);
+        console.warn(`[aiClient] 🌲🌲 ⚠️ No strength provided, using universalMatrix: ${defaultStrength}`);
       }
-      console.log(`[aiClient] 🌲🌲 Strength: provided=${options?.strength ?? 'none'}, default=${defaultStrength}, final=${finalStrength}`);
+      console.log(`[aiClient] 🌲🌲 Strength: provided=${options?.strength ?? 'none'}, matrix=${defaultStrength}, final=${finalStrength}`);
 
       // ═══════════════════════════════════════════════════════════════
       // 🎯 BUILD INPUT (FLUX 2 MAX specific format)
@@ -2582,6 +2673,12 @@ export async function callFlux2MaxGeneration(
         safety_tolerance: 2,
         prompt_strength: finalStrength
       };
+
+      // 🎯 Phase 3 M7: FLUX 4K — megapixels parameter for resolution control
+      if (options?.detailLevel === 'high' || options?.detailLevel === 'ultra') {
+        input.megapixels = '4';  // Default is "1", "4" = 4 megapixels
+        console.log(`[aiClient] 🌲🌲 FLUX 4K: megapixels=4 (detailLevel=${options.detailLevel})`);
+      }
 
       // Add image for img2img mode (FLUX uses input_images array)
       if (imageBase64) {
@@ -3050,6 +3147,15 @@ export async function prepareMasterCanvas(
   technicalDiagnosis?: { sharpness?: string },  // v13.0: For SMART_RESTORATION_LOCK activation
   environmentType?: 'indoor' | 'outdoor' | 'studio'  // v13.1: For SCENE CONTINUITY LAW
 ): Promise<MasterCanvasResult | null> {
+  // v14.5 MC1: Cap canvas dimensions to 4096px to prevent memory overflow
+  const MAX_CANVAS_DIM = 4096;
+  if (targetWidth > MAX_CANVAS_DIM || targetHeight > MAX_CANVAS_DIM) {
+    const capScale = MAX_CANVAS_DIM / Math.max(targetWidth, targetHeight);
+    targetWidth = Math.round(targetWidth * capScale);
+    targetHeight = Math.round(targetHeight * capScale);
+    console.warn(`[MasterCanvas] ⚠️ MC1: Dimensions capped to ${targetWidth}x${targetHeight} (max ${MAX_CANVAS_DIM}px)`);
+  }
+
   console.log(`[MasterCanvas] 🎨 v13.1 MASTER CANVAS HUB - 3 IRON LAWS + SACRED ANCHORS`);
   console.log(`[MasterCanvas] 🎬 Render mode: ${renderMode.toUpperCase()}`);
   console.log(`[MasterCanvas] 📐 Target dimensions: ${targetWidth}x${targetHeight}`);

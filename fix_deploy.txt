@@ -1,0 +1,15 @@
+MISSION : FIX DÉPLOIEMENT SUPABASE (NPX + USE-API)
+Claude, le flag '--no-lock' n'existe pas. De plus, nous devons appeler supabase via 'npx' pour garantir la détection du CLI. La méthode de bundle côté serveur (--use-api) est validée.
+
+TA MISSION : Sécuriser le pipeline de déploiement GitHub et local.
+
+🛑 ACTIONS :
+1. Modifie le fichier de workflow GitHub (.github/workflows/deploy.yml).
+2. Remplace la commande de déploiement par :
+   `npx supabase functions deploy --use-api --project-ref edokwhbnurvgirjtzmyf`
+   (L'usage de npx et --use-api est impératif pour éviter les erreurs de lockfile version 5).
+3. Supprime définitivement le fichier 'supabase/functions/deno.lock' s'il existe encore dans le git.
+4. Ajoute `supabase` dans les `devDependencies` de mon `package.json` si ce n'est pas déjà fait pour garantir que 'npx' le trouve toujours.
+5. Lance un test de déploiement pour la fonction 'consult-oracle'.
+
+LIVRABLE : Un pipeline de déploiement GitHub Actions "Vert" et fonctionnel.

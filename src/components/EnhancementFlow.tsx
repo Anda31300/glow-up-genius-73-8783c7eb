@@ -145,6 +145,10 @@ export const EnhancementFlow = ({
   // === State: Quantum scoring ===
   const [refinedVariants, setRefinedVariants] = useState<Set<number>>(new Set());
   const [isRefining, setIsRefining] = useState(false);
+  // 🏆 v14.2: Expert's Choice — best variant from backend ranking
+  const [bestVariantIndex, setBestVariantIndex] = useState<number | null>(null);
+  // v14.5 C.5: Analysis preview data from Gemini during generation
+  const [analysisPreview, setAnalysisPreview] = useState<Record<string, unknown> | null>(null);
   const [lastRefinementResult, setLastRefinementResult] = useState<{
     goal: RefinementGoal; diagnosis: string; success: boolean;
   } | null>(null);
@@ -229,6 +233,8 @@ export const EnhancementFlow = ({
       setPendingRegressionData, setShowRegressionDialog, setShowModeDialog,
       setEnhancementDone, setContextWeights,
       onRequestBodyCapture: (body: Record<string, unknown>) => { lastSSERequestBodyRef.current = body; },
+      setBestVariantIndex,
+      setAnalysisPreview,  // v14.5 C.5
     }, modeOverride);
   };
 
@@ -454,6 +460,15 @@ export const EnhancementFlow = ({
                       {generationProgress.current === 0 && generationMessage && (
                         <p className="text-xs text-center text-muted-foreground italic">{generationMessage}</p>
                       )}
+                      {/* v14.5 C.5: Analysis preview during generation */}
+                      {analysisPreview && (
+                        <div className="text-xs text-muted-foreground mt-2 p-2 bg-muted/20 rounded">
+                          <span className="font-medium">AI Analysis: </span>
+                          {analysisPreview.skin_tone && <span>Skin: {String(analysisPreview.skin_tone)}</span>}
+                          {analysisPreview.lighting_type && <span> &bull; Light: {String(analysisPreview.lighting_type)}</span>}
+                          {analysisPreview.environment_type && <span> &bull; Env: {String(analysisPreview.environment_type)}</span>}
+                        </div>
+                      )}
                     </div>
                   )}
                 </Card>
@@ -505,6 +520,7 @@ export const EnhancementFlow = ({
                       onRefine={handleRefine}
                       historyId={historyId}
                       sseRequestBody={lastSSERequestBodyRef.current}
+                      bestVariantIndex={bestVariantIndex}
                     />
                   </TabErrorBoundary>
                 </TabsContent>
@@ -527,6 +543,7 @@ export const EnhancementFlow = ({
                       enhancementMode={enhancementMode}
                       historyId={historyId}
                       sseRequestBody={lastSSERequestBodyRef.current}
+                      bestVariantIndex={bestVariantIndex}
                     />
                   </TabErrorBoundary>
                 </TabsContent>

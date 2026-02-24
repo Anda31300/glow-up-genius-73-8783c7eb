@@ -506,6 +506,9 @@ export function calculateRefinementGoal(
  * - coherentPrompt: Observations visuelles spécifiques de Gemini (20-30s d'analyse)
  * - strength_multiplier: Intensité calculée selon mode (subtle/balanced/intense)
  */
+// 🎯 v14 SLOT: Detail level for future upscaling support
+export type DetailLevel = 'standard' | 'high' | 'ultra';
+
 export interface GeminiRecipe {
   index: number;
   name: string;
@@ -519,6 +522,10 @@ export interface GeminiRecipe {
   coherentPrompt: string;
 
   technical_focus: string[];
+
+  // 🎯 v14 SLOT: Detail level hint (standard=1x, high=2x, ultra=4x upscaling)
+  // Prepared for V3 upscaling implementation. Default: 'standard'
+  detail_level?: DetailLevel;
 
   parameters: {
     /**
@@ -561,8 +568,9 @@ export function validateGeminiRecipe(recipe: Record<string, unknown>, index?: nu
     console.log(`[FIX 3] ✅ ${recipeLabel} has technical_focus: [${recipe.technical_focus.join(', ')}]`);
   }
 
-  // 🧠 SMART-RESCUE v2.0: Generate ENGLISH physics-based prompt from technical_focus
-  // CRITICAL: NEVER use French text from description! Always use physics vocabulary
+  // 🧠 v14 HARD FAIL: coherentPrompt < 50 chars = REJECT (no more generic auto-rescue)
+  // If Gemini produced a real coherentPrompt, it will always be > 50 chars.
+  // Smart-Rescue v2.0 kept as LAST RESORT only when coherentPrompt is completely absent.
   if (!recipe.coherentPrompt || typeof recipe.coherentPrompt !== 'string' || recipe.coherentPrompt.length < 10) {
     console.warn(`[Smart-Rescue v2.0] 🧠 ${recipeLabel} "${recipe.name || 'unnamed'}" missing coherentPrompt. Generating ENGLISH physics prompt...`);
 
@@ -605,7 +613,9 @@ export function validateGeminiRecipe(recipe: Record<string, unknown>, index?: nu
     console.log(`[Smart-Rescue v2.0] ✅ Generated ENGLISH physics prompt from technical_focus: [${technicalFocus.join(', ')}]`);
     console.log(`[Smart-Rescue v2.0] 🧠 Rescued coherentPrompt (${String(recipe.coherentPrompt).length} chars): ${String(recipe.coherentPrompt).substring(0, 100)}...`);
   } else if (String(recipe.coherentPrompt).length < 50) {
-    console.warn(`⚠️ ${recipeLabel} coherentPrompt short (${String(recipe.coherentPrompt).length} chars). Expected 50+ chars from Gemini.`);
+    // 🛑 v14 HARD FAIL: coherentPrompt exists but too short = Gemini analysis was lost
+    console.error(`🛑 [HARD FAIL] ${recipeLabel} coherentPrompt too short (${String(recipe.coherentPrompt).length} chars < 50). Marking recipe as rejected.`);
+    recipe._rejected = true;
   }
 
   // 🛠️ AUTO-FIX: strength_multiplier fallback (NEVER throw error)

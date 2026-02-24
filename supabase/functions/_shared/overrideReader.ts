@@ -92,8 +92,18 @@ export async function getOverrides(
     scored.sort((a, b) => a.specificity - b.specificity);
 
     // Apply in order — last write wins (most specific)
+    // v14.5 CM5: Validate override range for numeric strength values
+    const STRENGTH_KEYS = ['BLUR_BOOST_AMOUNT', 'BLUR_BOOST_MAX_CAP', 'OUTPAINTING_MIN_STRENGTH', 'MASTER_CANVAS_MAX_STRENGTH', 'GROUP_MIN_STRENGTH'];
     for (const row of scored) {
-      overrides.set(row.override_key, row.override_value);
+      if (STRENGTH_KEYS.includes(row.override_key) && typeof row.override_value === 'number') {
+        const clamped = Math.max(0, Math.min(1, row.override_value));
+        if (clamped !== row.override_value) {
+          console.warn(`[overrideReader] ⚠️ CM5: Clamped ${row.override_key} from ${row.override_value} to ${clamped} (range 0-1)`);
+        }
+        overrides.set(row.override_key, clamped);
+      } else {
+        overrides.set(row.override_key, row.override_value);
+      }
     }
 
     if (overrides.size > 0) {

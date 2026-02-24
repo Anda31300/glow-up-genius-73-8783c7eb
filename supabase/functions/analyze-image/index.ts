@@ -8,6 +8,8 @@ import { buildGoldenMasterPrompt } from "../_shared/goldenMasterPrompt.ts";
 import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeForLog } from "../_shared/securityGuards.ts";
 // 📊 MONITORING: Sentry error tracking
 import { initSentry, captureException, flush as sentryFlush } from "../_shared/sentryHelper.ts";
+// 🛡️ v14.2: System overrides for Oracle cascade hotfixes
+import { getOverrides } from "../_shared/overrideReader.ts";
 
 // ========================================
 // CORS HEADERS (PRIORITY)
@@ -1390,6 +1392,12 @@ serve(async (req) => {
       }
     }
 
+    // 🛡️ v14.2: Load system overrides (Oracle cascade hotfixes)
+    const activeOverrides = await getOverrides(supabase, category, subCategory, derivatives?.[0]);
+    if (activeOverrides.size > 0) {
+      console.log(`[analyze-image] 🛡️ ${activeOverrides.size} active override(s) loaded`);
+    }
+
     // 🎯 CRITICAL: Calculate renderMode BEFORE building prompt (needed in template string)
     let renderMode: 'creative' | 'faithful' = 'creative';
     const promptEnhancementMode = enhancementMode || 'balanced';
@@ -1413,6 +1421,34 @@ serve(async (req) => {
     // 🎯 CRITICAL: If mode is 'auto', use balanced as default for prompt (Gemini will choose final mode)
     const mode = (promptEnhancementMode === 'auto') ? 'balanced' : promptEnhancementMode;
 
+    // =========================================================
+    // 🔒 Phase 3 M1: CHARACTER LOCK — Load Identity Profile
+    // =========================================================
+    let identityProfile: { detected_skin_tone?: string; detected_gender?: string; detected_age_group?: string; confidence_score?: number; style_reference_prompt?: string } | undefined;
+    if (user) {
+      try {
+        const { data: idProfile } = await supabase
+          .from('user_identity_profile')
+          .select('detected_skin_tone, detected_gender, detected_age_group, confidence_score, character_lock_enabled, gdpr_consent_given, style_reference_prompt')
+          .eq('user_id', user.id)
+          .single();
+
+        if (idProfile?.character_lock_enabled && idProfile?.gdpr_consent_given && idProfile.confidence_score > 0.3) {
+          identityProfile = {
+            detected_skin_tone: idProfile.detected_skin_tone,
+            detected_gender: idProfile.detected_gender,
+            detected_age_group: idProfile.detected_age_group,
+            confidence_score: idProfile.confidence_score,
+            style_reference_prompt: idProfile.style_reference_prompt || undefined  // v14.5 D.7
+          };
+          console.log(`[CharacterLock] 🔒 Identity profile loaded: skin=${idProfile.detected_skin_tone}, gender=${idProfile.detected_gender}, age=${idProfile.detected_age_group}, confidence=${(idProfile.confidence_score * 100).toFixed(0)}%`);
+        }
+      } catch (profileErr) {
+        // Table may not exist yet or no profile — silent continue
+        console.log('[CharacterLock] No identity profile found (expected for new users)');
+      }
+    }
+
     // 🧠 GOLDEN MASTER v2.5.1: Build prompt using extracted module
     // Edit _shared/goldenMasterPrompt.ts to modify the 5 Universal Laws prompt
     const prompt = buildGoldenMasterPrompt({
@@ -1422,7 +1458,8 @@ serve(async (req) => {
       derivatives,
       userLanguage,
       weights,
-      category
+      category,
+      identityProfile
     });
 
     console.log(`[AI] 🎯 Golden Master Prompt built for ${mode} mode (${prompt.length} chars)`);
@@ -1516,6 +1553,86 @@ serve(async (req) => {
     // Normalize scores
     const result = normalizeScores(rawResult, weights);
     console.log('[Processing] Scores normalized, final score:', result.final_score);
+
+    // =========================================================
+    // 🔒 Phase 3 M1: ANTI-DRIFT GUARD + Profile Upsert
+    // =========================================================
+    if (user) {
+      try {
+        const geminiSkinTone = result.detected_skin_tone as string | null;
+        const geminiGender = result.detected_gender as string | null;
+        const geminiAgeGroup = result.detected_age_group as string | null;
+
+        // Load current profile for Anti-Drift comparison
+        const { data: currentProfile } = await supabase
+          .from('user_identity_profile')
+          .select('*')
+          .eq('user_id', user.id)
+          .single();
+
+        if (currentProfile?.character_lock_enabled && currentProfile?.gdpr_consent_given) {
+          // Anti-Drift: Detect radical skin_tone changes and reject them
+          const RADICAL_PAIRS = [
+            ['very_light', 'dark'], ['very_light', 'very_dark'],
+            ['light', 'very_dark'], ['light', 'dark']
+          ];
+
+          const isRadicalChange = (a: string | null, b: string | null): boolean => {
+            if (!a || !b) return false;
+            return RADICAL_PAIRS.some(([x, y]) =>
+              (a === x && b === y) || (a === y && b === x)
+            );
+          };
+
+          if (geminiSkinTone && currentProfile.detected_skin_tone &&
+              isRadicalChange(geminiSkinTone, currentProfile.detected_skin_tone)) {
+            console.warn(`[AntiDrift] 🛡️ RADICAL skin_tone change BLOCKED: Gemini="${geminiSkinTone}" vs Profile="${currentProfile.detected_skin_tone}" → Keeping profile value`);
+            (result as Record<string, unknown>).detected_skin_tone = currentProfile.detected_skin_tone;
+          } else if (geminiSkinTone && currentProfile.detected_skin_tone) {
+            // Weighted update (new value has less weight as profile grows)
+            const n = currentProfile.total_photos_analyzed || 1;
+            const weight = 1 / (n + 1);
+            // For skin tone, keep the more recent if not radical
+            console.log(`[AntiDrift] ✅ Skin tone "${geminiSkinTone}" consistent with profile "${currentProfile.detected_skin_tone}" (weight=${weight.toFixed(3)})`);
+          }
+
+          // Update profile with weighted average
+          const totalPhotos = (currentProfile.total_photos_analyzed || 0) + 1;
+          const newConfidence = Math.min(1, (currentProfile.confidence_score || 0) + (1 / (totalPhotos + 5)));
+
+          await supabase
+            .from('user_identity_profile')
+            .update({
+              detected_skin_tone: (result as Record<string, unknown>).detected_skin_tone || currentProfile.detected_skin_tone,
+              detected_gender: geminiGender || currentProfile.detected_gender,
+              detected_age_group: geminiAgeGroup || currentProfile.detected_age_group,
+              total_photos_analyzed: totalPhotos,
+              confidence_score: newConfidence,
+              updated_at: new Date().toISOString()
+            })
+            .eq('user_id', user.id);
+
+          console.log(`[CharacterLock] 🔒 Profile updated: photos=${totalPhotos}, confidence=${(newConfidence * 100).toFixed(0)}%`);
+        } else if (!currentProfile) {
+          // No profile yet: create an empty one (lock disabled by default)
+          await supabase
+            .from('user_identity_profile')
+            .insert({
+              user_id: user.id,
+              detected_skin_tone: geminiSkinTone,
+              detected_gender: geminiGender,
+              detected_age_group: geminiAgeGroup,
+              total_photos_analyzed: 1,
+              confidence_score: 0.1,
+              character_lock_enabled: false,
+              gdpr_consent_given: false
+            });
+          console.log(`[CharacterLock] 📝 New identity profile created for user (lock disabled)`);
+        }
+      } catch (identityErr) {
+        console.warn('[CharacterLock] ⚠️ Identity profile update failed (non-fatal):', identityErr);
+      }
+    }
 
     // 🔬 v12.9.4: QUANTUM SCORING for original image - 16 atomic sub-criteria
     // This provides granular scoring for accurate BEFORE/AFTER comparison in refinement

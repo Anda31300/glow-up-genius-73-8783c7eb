@@ -32,6 +32,8 @@ interface CombisTabProps {
   // Phase 7: Nexus Oracle
   historyId?: string;
   sseRequestBody?: Record<string, unknown>;
+  // 🏆 v14.2: Expert's Choice
+  bestVariantIndex?: number | null;
 }
 
 export const CombisTab = ({
@@ -58,6 +60,7 @@ export const CombisTab = ({
   enhancementMode,
   historyId,
   sseRequestBody,
+  bestVariantIndex,
 }: CombisTabProps) => {
   if (iterationCount === 0) {
     return (
@@ -118,6 +121,7 @@ export const CombisTab = ({
               isRefining={isRefining}
               historyId={historyId}
               sseRequestBody={sseRequestBody}
+              bestVariantIndex={bestVariantIndex}
             />
           </div>
         )}

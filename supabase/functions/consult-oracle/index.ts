@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
+import { getOverrides } from "../_shared/overrideReader.ts";
 
 /**
  * Phase 7: Nexus Oracle — PILIER 3 [BRAIN]
@@ -55,8 +56,17 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const { feedbackId, sseRequestBody, variantScores, description, bugCategory } = body;
 
+    // 🛡️ v14.2: Load active system overrides to provide Oracle with current state
+    const category = (sseRequestBody as Record<string, unknown>)?.category as string | undefined;
+    const subCategory = (sseRequestBody as Record<string, unknown>)?.subCategory as string | undefined;
+    const derivative = (sseRequestBody as Record<string, unknown>)?.derivatives?.[0] as string | undefined;
+    const activeOverrides = await getOverrides(supabase, category, subCategory, derivative);
+    const overridesSection = activeOverrides.size > 0
+      ? `\n\nOVERRIDES ACTIFS EN DB (${activeOverrides.size}):\n${Array.from(activeOverrides.entries()).map(([k, v]) => `- ${k} = ${v}`).join('\n')}`
+      : '';
+
     // Build the Oracle prompt (30 TO 3 rule)
-    const oraclePrompt = `Tu es l'Oracle du système Glow Up Genius v13.7. Un système d'amélioration d'images par IA.
+    const oraclePrompt = `Tu es l'Oracle du système Glow Up Genius v14.6. Un système d'amélioration d'images par IA.
 
 RAPPORT DE ${bugCategory ? 'BUG' : 'SUGGESTION'} :
 - Type: ${bugCategory || 'suggestion'}
@@ -65,7 +75,7 @@ RAPPORT DE ${bugCategory ? 'BUG' : 'SUGGESTION'} :
 - Configuration SSE utilisée: ${JSON.stringify(sseRequestBody || {}, null, 2)}
 
 CONSTANTES ACTUELLES DU SYSTÈME (overridables) :
-- BLUR_BOOST_AMOUNT = 0.12 (cap: 0.70) — Augmentation du flou pour reconstruction faciale
+- BLUR_BOOST_AMOUNT = 0.20 (cap: 0.70) — Augmentation du flou pour reconstruction faciale
 - GROUP_MIN_STRENGTH = 0.65 — Force minimale pour reconstruction multi-visages
 - OUTPAINTING_MIN_STRENGTH = 0.80 — Force minimale pour le remplissage génératif
 - MASTER_CANVAS_MAX_STRENGTH = 0.42 — Force max du canvas principal
@@ -73,7 +83,7 @@ CONSTANTES ACTUELLES DU SYSTÈME (overridables) :
 - NANO_MATRIX strength (faithful): subtle=0.38, balanced=0.48, intense=0.58
 - NANO_MATRIX strength (creative): subtle=0.55, balanced=0.70, intense=0.85
 - FLUX_MATRIX strength (faithful): subtle=0.30, balanced=0.40, intense=0.50
-- FLUX_MATRIX strength (creative): subtle=0.40, balanced=0.55, intense=0.68
+- FLUX_MATRIX strength (creative): subtle=0.40, balanced=0.55, intense=0.68${overridesSection}
 
 RÈGLE 30 TO 3 : Simule mentalement 30 plans de correction. Présente les 3 meilleurs :
 

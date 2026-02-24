@@ -41,6 +41,8 @@ interface OverviewTabProps {
   // Phase 7: Nexus Oracle
   historyId?: string;
   sseRequestBody?: Record<string, unknown>;
+  // 🏆 v14.2: Expert's Choice
+  bestVariantIndex?: number | null;
 }
 
 export const OverviewTab = ({
@@ -74,6 +76,7 @@ export const OverviewTab = ({
   onRefine,
   historyId,
   sseRequestBody,
+  bestVariantIndex,
 }: OverviewTabProps) => {
   return (
     <>
@@ -121,6 +124,7 @@ export const OverviewTab = ({
             isRefining={isRefining}
             historyId={historyId}
             sseRequestBody={sseRequestBody}
+            bestVariantIndex={bestVariantIndex}
           />
         </div>
       )}

@@ -226,6 +226,7 @@ export interface EnhancementFlowProps {
   removalPoints?: Array<{ x: number; y: number; id: string }>;
   targetAspectRatio?: 'original' | '1:1' | '4:5' | '9:16' | '16:9';
   initialQuantumScores?: EvaluationScores | null;
+  detailLevel?: 'standard' | 'high' | 'ultra';
 }
 
 export interface EnhancementStrategy {

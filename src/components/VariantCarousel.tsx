@@ -1,10 +1,11 @@
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { useState, useEffect } from "react";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
 import { ImageViewer } from "@/components/ImageViewer";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StrategyDetailView } from "@/components/StrategyDetailView";
-import { BarChart3, User, Palette, Sparkles, Settings2, Wand2, MessageSquare } from "lucide-react";
+import { BarChart3, User, Palette, Sparkles, Settings2, Wand2 } from "lucide-react";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Progress } from "@/components/ui/progress";
@@ -54,6 +55,10 @@ interface VariantCarouselProps {
   // Phase 7: Nexus Oracle — Feedback & Suggestions
   historyId?: string;
   sseRequestBody?: Record<string, unknown>;
+  // 🏆 v14.2: Expert's Choice — backend-selected best variant
+  bestVariantIndex?: number | null;
+  // v14.5 C.3: Accept Expert's Choice callback
+  onAcceptExpert?: (index: number) => void;
 }
 
 export const VariantCarousel = ({
@@ -72,8 +77,21 @@ export const VariantCarousel = ({
   // Phase 7: Nexus Oracle
   historyId,
   sseRequestBody,
+  // 🏆 v14.2: Expert's Choice
+  bestVariantIndex,
+  // v14.5 C.3: Accept Expert's Choice
+  onAcceptExpert,
 }: VariantCarouselProps) => {
   const { t, language } = useLanguage();
+
+  // 🏆 v14.2: Expert's Choice — auto-scroll carousel to best variant
+  const [carouselApi, setCarouselApi] = useState<CarouselApi>();
+  useEffect(() => {
+    if (carouselApi && bestVariantIndex != null && bestVariantIndex > 0) {
+      // Small delay to ensure carousel is fully rendered
+      setTimeout(() => carouselApi.scrollTo(bestVariantIndex), 300);
+    }
+  }, [carouselApi, bestVariantIndex]);
 
   // 🎯 Humaniser les aspects techniques avec support des emojis de priorité
   const humanizeAspect = (aspect: string): string => {
@@ -180,9 +198,16 @@ export const VariantCarousel = ({
   };
 
   return (
-    <Carousel className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}>
+    <Carousel setApi={setCarouselApi} className={`w-full ${highlight ? 'ring-2 ring-primary/40 rounded-lg animate-pulse' : ''}`}>
       <CarouselContent className="-ml-6">
-        {variants.map((variant, idx) => {
+        {/* v14.5 AP2: Sort variants by score descending for best-first display */}
+        {[...variants].map((v, i) => ({ variant: v, originalIdx: i }))
+          .sort((a, b) => {
+            const scoreA = a.variant.scores?.final_score ?? a.variant.scores?.score ?? 0;
+            const scoreB = b.variant.scores?.final_score ?? b.variant.scores?.score ?? 0;
+            return (scoreB as number) - (scoreA as number);
+          })
+          .map(({ variant, originalIdx: idx }) => {
           const variantData = variantScores?.get(idx);
           const inlineScore = variant.scores?.final_score ?? variant.scores?.score;
           const score = inlineScore ?? variantData?.final_score ?? variantData?.score ?? currentScore;
@@ -241,6 +266,26 @@ export const VariantCarousel = ({
                       <span className="text-white text-xs font-bold">
                         +{improvement.toFixed(1)}
                       </span>
+                    </div>
+                  )}
+
+                  {/* 🏆 v14.2: Expert's Choice badge + v14.5 C.3: Accept button */}
+                  {bestVariantIndex === idx && (
+                    <div className="absolute top-2 left-2 flex flex-col gap-1 animate-fade-in">
+                      <div className="bg-amber-500/95 backdrop-blur-sm px-2.5 py-1 rounded-full border border-amber-300/40 shadow-lg">
+                        <span className="text-white text-xs font-bold">
+                          Expert&apos;s Choice
+                        </span>
+                      </div>
+                      {onAcceptExpert && (
+                        <Button
+                          size="sm"
+                          className="bg-amber-500 hover:bg-amber-600 text-white text-xs h-7 px-2"
+                          onClick={(e) => { e.stopPropagation(); onAcceptExpert(idx); }}
+                        >
+                          Accept Expert&apos;s Choice
+                        </Button>
+                      )}
                     </div>
                   )}
 

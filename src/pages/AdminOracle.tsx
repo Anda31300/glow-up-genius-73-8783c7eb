@@ -86,6 +86,10 @@ const AdminOracle = () => {
 
   // Tab 5: Sandbox
   const [sandboxLoading, setSandboxLoading] = useState(false);
+  const [sandboxBlurBoost, setSandboxBlurBoost] = useState(0.20);
+  const [sandboxGroupMin, setSandboxGroupMin] = useState(0.65);
+  const [sandboxPrompt, setSandboxPrompt] = useState('');
+  const [sandboxResult, setSandboxResult] = useState<{ url: string; scores: Record<string, number> } | null>(null);
 
   // Admin check
   useEffect(() => {
@@ -224,6 +228,124 @@ const AdminOracle = () => {
     loadOverrides();
   };
 
+  // 3.2: Sandbox replay — pre-fill prompt when feedback changes
+  useEffect(() => {
+    if (selectedFeedbackId) {
+      const fb = feedbacks.find(f => f.id === selectedFeedbackId);
+      if (fb?.sse_request_body) {
+        setSandboxPrompt((fb.sse_request_body.dynamicPrompt as string) || '');
+        setSandboxResult(null);
+      }
+    }
+  }, [selectedFeedbackId, feedbacks]);
+
+  const handleSandboxReplay = async () => {
+    if (!selectedFeedback) return;
+
+    // SANDBOX DATA safety: verify sse_request_body has base image data
+    const reqBody = selectedFeedback.sse_request_body;
+    if (!reqBody?.imageData && !reqBody?.imageUrl) {
+      toast.error('No image data in SSE request body — cannot replay');
+      return;
+    }
+
+    setSandboxLoading(true);
+    setSandboxResult(null);
+    try {
+      const replayBody: Record<string, unknown> = {
+        ...reqBody,
+        sandboxMode: true,
+        sandboxOverrides: {
+          BLUR_BOOST_AMOUNT: sandboxBlurBoost,
+          GROUP_MIN_STRENGTH: sandboxGroupMin,
+        },
+      };
+      if (sandboxPrompt) {
+        replayBody.dynamicPrompt = sandboxPrompt;
+      }
+
+      const session = await supabase.auth.getSession();
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/enhance-image`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.data.session?.access_token}`,
+          },
+          body: JSON.stringify(replayBody),
+        }
+      );
+
+      // Parse SSE stream for results
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let resultUrl = '';
+      let resultScores: Record<string, number> = {};
+
+      if (reader) {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const text = decoder.decode(value, { stream: true });
+          for (const line of text.split('\n')) {
+            if (!line.startsWith('data: ')) continue;
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.type === 'variant' && data.url) {
+                resultUrl = data.url;
+                resultScores = (data.scores as Record<string, number>) || {};
+              }
+            } catch { /* skip non-JSON lines */ }
+          }
+        }
+      }
+
+      if (resultUrl) {
+        setSandboxResult({ url: resultUrl, scores: resultScores });
+        toast.success('Sandbox replay complete');
+      } else {
+        toast.error('No variant generated in sandbox');
+      }
+    } catch (err) {
+      console.error('[Sandbox] Replay error:', err);
+      toast.error('Sandbox replay failed');
+    } finally {
+      setSandboxLoading(false);
+    }
+  };
+
+  // 3.3: Option B — GitHub commit via edge function
+  const applyOptionB = async (option: OracleResponse['optionB']) => {
+    if (!option?.file || !option?.diffSuggestion) {
+      toast.error('Option B missing file or diff suggestion');
+      return;
+    }
+    try {
+      const { data, error } = await supabase.functions.invoke('github-commit', {
+        body: {
+          filePath: option.file,
+          content: option.diffSuggestion,
+          commitMessage: `[ORACLE-FIX] ${option.description || 'Oracle suggestion'}`,
+          feedbackId: selectedFeedbackId,
+        }
+      });
+      if (error) throw error;
+      const commitSha = (data as Record<string, string>)?.commitSha;
+      toast.success(`Commit pushed: ${commitSha?.slice(0, 7) || 'OK'}`);
+
+      // Mark feedback as resolved with Option B
+      await untypedFrom('user_feedback')
+        .update({ applied_option: 'B', status: 'resolved', resolved_at: new Date().toISOString() })
+        .eq('id', selectedFeedbackId);
+
+      loadFeedbacks();
+    } catch (err) {
+      console.error('[AdminOracle] GitHub commit error:', err);
+      toast.error('GitHub commit failed');
+    }
+  };
+
   const toggleOverride = async (id: string, currentActive: boolean) => {
     const { error } = await untypedFrom('system_overrides')
       .update({ is_active: !currentActive, updated_at: new Date().toISOString() })
@@ -326,6 +448,21 @@ const AdminOracle = () => {
                     </Select>
                   </div>
                   {fb.description && <p className="text-sm text-muted-foreground">{fb.description}</p>}
+                  <Textarea
+                    placeholder="Admin notes..."
+                    defaultValue={fb.admin_notes || ''}
+                    rows={1}
+                    className="text-xs mt-1"
+                    onBlur={async (e) => {
+                      const val = e.target.value.trim();
+                      if (val !== (fb.admin_notes || '')) {
+                        await untypedFrom('user_feedback')
+                          .update({ admin_notes: val || null })
+                          .eq('id', fb.id);
+                        toast.success('Notes saved');
+                      }
+                    }}
+                  />
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-muted-foreground">{new Date(fb.created_at).toLocaleString()}</span>
                     <div className="flex gap-2">
@@ -465,8 +602,8 @@ const AdminOracle = () => {
                       <Card className="p-4 border-blue-500/30">
                         <div className="flex items-center justify-between mb-2">
                           <Badge className="bg-blue-500/20 text-blue-600">B: {result.optionB.label}</Badge>
-                          <Button size="sm" variant="outline" disabled>
-                            <AlertTriangle className="w-3 h-3 mr-1" />Review
+                          <Button size="sm" variant="outline" onClick={() => applyOptionB(result.optionB)}>
+                            <Check className="w-3 h-3 mr-1" />Apply
                           </Button>
                         </div>
                         <p className="text-sm">{result.optionB.description}</p>
@@ -581,7 +718,8 @@ const AdminOracle = () => {
                 <div className="space-y-2">
                   <Label className="text-xs">Dynamic Prompt (editable)</Label>
                   <Textarea
-                    defaultValue={(selectedFeedback.sse_request_body?.dynamicPrompt as string) || ''}
+                    value={sandboxPrompt}
+                    onChange={(e) => setSandboxPrompt(e.target.value)}
                     rows={3}
                     className="text-xs font-mono"
                   />
@@ -591,25 +729,56 @@ const AdminOracle = () => {
                   <Label className="text-xs">Override Values</Label>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <span className="text-xs text-muted-foreground">BLUR_BOOST</span>
-                      <Slider defaultValue={[0.12]} min={0} max={0.7} step={0.01} className="mt-1" />
+                      <span className="text-xs text-muted-foreground">BLUR_BOOST: {sandboxBlurBoost.toFixed(2)}</span>
+                      <Slider value={[sandboxBlurBoost]} onValueChange={([v]) => setSandboxBlurBoost(v)} min={0} max={0.7} step={0.01} className="mt-1" />
                     </div>
                     <div>
-                      <span className="text-xs text-muted-foreground">GROUP_MIN</span>
-                      <Slider defaultValue={[0.65]} min={0.3} max={1.0} step={0.01} className="mt-1" />
+                      <span className="text-xs text-muted-foreground">GROUP_MIN: {sandboxGroupMin.toFixed(2)}</span>
+                      <Slider value={[sandboxGroupMin]} onValueChange={([v]) => setSandboxGroupMin(v)} min={0.3} max={1.0} step={0.01} className="mt-1" />
                     </div>
                   </div>
                 </div>
 
                 <div className="flex gap-2">
-                  <Button className="flex-1" disabled={sandboxLoading}>
+                  <Button className="flex-1" disabled={sandboxLoading} onClick={handleSandboxReplay}>
                     {sandboxLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Play className="w-4 h-4 mr-2" />}
                     Test en Sandbox
                   </Button>
-                  <Button variant="outline" className="flex-1" disabled>
-                    <Check className="w-4 h-4 mr-2" /> Deploy Fix
-                  </Button>
                 </div>
+
+                {/* Sandbox result: side-by-side comparison */}
+                {sandboxResult && (
+                  <div className="space-y-3 mt-4">
+                    <h4 className="text-sm font-semibold">Sandbox Result</h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="text-xs font-medium mb-1 text-center">Original</p>
+                        {selectedFeedback.original_image_url ? (
+                          <img src={selectedFeedback.original_image_url} alt="Original" className="w-full rounded-lg border" />
+                        ) : (
+                          <div className="w-full aspect-square bg-muted rounded-lg flex items-center justify-center text-xs text-muted-foreground">No image</div>
+                        )}
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium mb-1 text-center">Sandbox</p>
+                        <img src={sandboxResult.url} alt="Sandbox result" className="w-full rounded-lg border" />
+                      </div>
+                    </div>
+                    {Object.keys(sandboxResult.scores).length > 0 && (
+                      <Card className="p-3">
+                        <p className="text-xs font-semibold mb-1">Scores</p>
+                        <div className="grid grid-cols-2 gap-1 text-xs">
+                          {Object.entries(sandboxResult.scores).map(([key, value]) => (
+                            <div key={key} className="flex justify-between">
+                              <span className="text-muted-foreground">{key.replace(/_/g, ' ')}</span>
+                              <span className="font-mono">{typeof value === 'number' ? value.toFixed(1) : String(value)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </Card>
+                    )}
+                  </div>
+                )}
               </>
             )}
           </Card>

@@ -14,7 +14,8 @@
  */
 export function sanitizePromptForGeneration(
   prompt: string,
-  renderMode?: 'faithful' | 'creative'
+  renderMode?: 'faithful' | 'creative',
+  detailLevel?: 'standard' | 'high' | 'ultra'
 ): string {
   if (!prompt) return '';
 
@@ -94,6 +95,11 @@ export function sanitizePromptForGeneration(
   ];
   for (const pattern of removeOnly3DTerms) {
     sanitized = sanitized.replace(pattern, '');
+  }
+
+  // 🎯 Phase 3 M9: detail_level awareness — explicitly preserve all technical terms
+  if (detailLevel && detailLevel !== 'standard') {
+    console.log(`[Sanitizer] Phase 3: detailLevel=${detailLevel}, ALL technical terms preserved (sharpening, deconvolution, micro-contrast)`);
   }
 
   // ========================================

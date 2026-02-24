@@ -41,6 +41,14 @@ export interface GoldenMasterPromptParams {
     preservation: number;
   };
   category: string;
+  identityProfile?: {
+    detected_skin_tone?: string;
+    detected_gender?: string;
+    detected_age_group?: string;
+    confidence_score?: number;
+    // v14.5 D.7: Style Reference
+    style_reference_prompt?: string;
+  };
 }
 
 /**
@@ -519,6 +527,47 @@ The "coherentPrompt" field is the MOST CRITICAL field in each recipe.
 - If you omit "coherentPrompt" from ANY recipe, the ENTIRE system will FAIL
 - Put "coherentPrompt" FIRST in each recipe object (before name, description)
 DO NOT FORGET: coherentPrompt, coherentPrompt, coherentPrompt!`;
+
+  // Phase 3 M1: CHARACTER LOCK — Identity Profile Injection
+  if (params.identityProfile && params.identityProfile.confidence_score && params.identityProfile.confidence_score > 0.3) {
+    const ip = params.identityProfile;
+    const characterLockSection = `
+
+══════════════════════════════════════════════════════════════════════════════
+🔒 CHARACTER LOCK ACTIVE (User Identity Profile)
+══════════════════════════════════════════════════════════════════════════════
+${ip.detected_skin_tone ? `- Skin Tone: ${ip.detected_skin_tone}` : ''}
+${ip.detected_gender ? `- Gender: ${ip.detected_gender}` : ''}
+${ip.detected_age_group ? `- Age Group: ${ip.detected_age_group}` : ''}
+- Profile Confidence: ${Math.round((ip.confidence_score || 0) * 100)}%
+
+INSTRUCTION: MATCH this profile exactly. Do not deviate from known biometric markers.
+Any recipe that changes skin tone, perceived gender, or age beyond the profile is INVALID.`;
+
+    // v14.5 D.7: Style Reference injection
+    if (ip.style_reference_prompt) {
+      const styleSection = `
+
+🎨 STYLE REFERENCE ACTIVE:
+Reference aesthetic: ${ip.style_reference_prompt}
+INSTRUCTION: Match this visual style while preserving identity.`;
+      return prompt + characterLockSection + styleSection;
+    }
+
+    return prompt + characterLockSection;
+  }
+
+  // v14.5 D.7: Style Reference without Character Lock (if profile exists but no lock)
+  if (params.identityProfile?.style_reference_prompt) {
+    const styleOnly = `
+
+══════════════════════════════════════════════════════════════════════════════
+🎨 STYLE REFERENCE ACTIVE
+══════════════════════════════════════════════════════════════════════════════
+Reference aesthetic: ${params.identityProfile.style_reference_prompt}
+INSTRUCTION: Match this visual style while preserving identity.`;
+    return prompt + styleOnly;
+  }
 
   return prompt;
 }

@@ -29,9 +29,14 @@ export function useFeedback() {
         return false;
       }
 
-      const { error } = await (supabase as unknown as {
+      // V14.6 BUG FIX: Use .select('id').single() to get the REAL feedback row ID
+      const { data: insertedRow, error } = await (supabase as unknown as {
         from: (table: string) => {
-          insert: (data: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+          insert: (data: Record<string, unknown>) => {
+            select: (columns: string) => {
+              single: () => Promise<{ data: { id: string } | null; error: { message: string } | null }>;
+            };
+          };
         };
       }).from('user_feedback').insert({
         user_id: session.user.id,
@@ -45,13 +50,21 @@ export function useFeedback() {
         image_url: submission.imageUrl || null,
         original_image_url: submission.originalImageUrl || null,
         auto_flagged: submission.autoFlagged || false,
-      });
+      }).select('id').single();
 
       if (error) {
-        console.error('[useFeedback] Insert error:', error);
-        toast.error(language === 'fr' ? 'Erreur lors de l\'envoi' : 'Error submitting feedback');
+        const msg = (error as { message?: string }).message || '';
+        console.error('[useFeedback] Insert error:', msg, error);
+        toast.error(
+          language === 'fr'
+            ? `Erreur: ${msg || 'Erreur lors de l\'envoi du feedback'}`
+            : `Error: ${msg || 'Error submitting feedback'}`
+        );
         return false;
       }
+
+      const realFeedbackId = insertedRow?.id;
+      console.log('[useFeedback] Inserted feedback row ID:', realFeedbackId);
 
       // Notify webhooks after successful insert (non-blocking)
       const notifyBody = {
@@ -69,10 +82,11 @@ export function useFeedback() {
         .catch((err: unknown) => console.warn('[useFeedback] Discord webhook failed:', err));
 
       // Telegram bot (includes Oracle auto-consultation for bugs)
+      // V14.6: Use REAL feedback row ID instead of historyId
       supabase.functions.invoke('telegram-handler', {
         body: {
           action: 'notify',
-          feedbackId: submission.historyId,
+          feedbackId: realFeedbackId,
           ...notifyBody,
         },
       }).catch((err: unknown) => console.warn('[useFeedback] Telegram notification failed:', err));

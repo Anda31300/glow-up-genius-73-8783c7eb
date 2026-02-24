@@ -597,6 +597,22 @@ const FLUX_MATRIX = {
  * @param intensity - The intensity level ('subtle' | 'balanced' | 'intense')
  * @returns The calibrated strength value for the specific model
  */
+// 🛡️ v14.2: Strength safety clamp — prevent model aberrations
+const STRENGTH_MIN = 0.15;
+const STRENGTH_MAX = 0.95;
+
+function clampStrength(value: number): number {
+  if (value < STRENGTH_MIN) {
+    console.warn(`[ModelStrength] ⚠️ CLAMP: ${value} < ${STRENGTH_MIN} → ${STRENGTH_MIN}`);
+    return STRENGTH_MIN;
+  }
+  if (value > STRENGTH_MAX) {
+    console.warn(`[ModelStrength] ⚠️ CLAMP: ${value} > ${STRENGTH_MAX} → ${STRENGTH_MAX}`);
+    return STRENGTH_MAX;
+  }
+  return value;
+}
+
 export function getModelStrength(
   model: 'banana' | 'banana-pro',
   renderMode: 'faithful' | 'creative',
@@ -605,7 +621,8 @@ export function getModelStrength(
   // 'banana-pro' = FLUX 2 MAX (powerful, needs less strength)
   // 'banana' = Nano Banana (softer, needs more strength)
   const matrix = model === 'banana-pro' ? FLUX_MATRIX : NANO_MATRIX;
-  const strength = matrix[renderMode][intensity];
+  const rawStrength = matrix[renderMode][intensity];
+  const strength = clampStrength(rawStrength);
 
   console.log(`[ModelStrength] 🎯 ${model === 'banana-pro' ? 'FLUX' : 'NANO'} | ${renderMode} | ${intensity} → ${strength}`);
 

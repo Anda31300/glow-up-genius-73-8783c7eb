@@ -1,24 +1,33 @@
-MISSION : RÉSOLUTION DU BLOCAGE DE DÉPLOIEMENT (LOCKFILE VERSION 5)
-Claude, le déploiement Supabase échoue sur la fonction 'consult-oracle' à cause du `deno.lock` en version 5. Le serveur de déploiement Supabase ne le supporte pas encore.
-
-TA MISSION : Nettoyer l'infrastructure de déploiement.
-
-🛑 ÉTAPE 1 : SUPPRESSION DU LOCKFILE OBSOLÈTE
-- Supprime physiquement le fichier `supabase/functions/deno.lock`. 
-- C'est ce fichier qui contient la "Version 5" et qui fait crasher le container de déploiement.
-
-🛑 ÉTAPE 2 : MISE À JOUR DU WORKFLOW GITHUB
-- Ouvre ton fichier de workflow (ex: `.github/workflows/deploy.yml`).
-- Dans l'étape de déploiement, ajoute le flag `--no-lock` à la commande de déploiement pour éviter que Supabase n'essaie de lire un lockfile incompatible.
-- Commande cible : `supabase functions deploy --no-lock --project-ref ***`
-
-🛑 ÉTAPE 3 : ALIGNEMENT DES VERSIONS SUPABASE
-- Assure-toi que le workflow utilise la dernière version du CLI Supabase :
-  `uses: supabase/setup-cli@v1`
-  `with: version: latest`
-
-🛑 ÉTAPE 4 : TEST DE DÉPLOIEMENT
-- Commit et Push : `fix: remove incompatible deno lockfile for supabase deploy`.
-- Vérifie que la fonction 'consult-oracle' (ton cerveau Oracle !) est bien déployée.
-
-LIVRABLE : Un pipeline de déploiement qui passe au vert sans erreur de lockfile.
+🚀 MISSION : VAGUE 4 — THE NEXUS ORACLE & ULTIMATE POLISH (V14.5)
+Claude, tu entres dans la phase finale du projet. Ta mission est double : 1. Liquider les 16 derniers points techniques de l'audit pour une robustesse industrielle. 2. Déployer l'Organisme Nexus pour rendre l'application auto-réparatrice et pilotable via Telegram.
+🛑 RÈGLE D'OR : CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS
+Applique le protocole de A à Z. Zéro déconstruction.
+RÈGLE "30 TO 3" : Simule 30 plans, présente les 3 plus ingénieux.
+BASH TESTING OBLIGATOIRE : Chaque action infra validée par deno test ou curl.
+📋 AXE 1 : LIQUIDATION DE LA DETTE TECHNIQUE (16 POINTS)
+Claude, intègre ces 16 points dans les flux existants avec une précision chirurgicale :
+[SSE] Resilience (A.2, A.3) : Implémente le backpressure (desiredSize), la détection de déconnexion (request.signal) et le timeout global de 120s.
+[UX] Perceived Speed (C.4, C.5, C.7) : Enrichis le heartbeat SSE, affiche l'analyse Gemini en temps réel et crée la barre de progression estimée (%, ETA).
+[LOGIC] Auto-Pilot & Polish (C.3, C.6, A.5) : Ajoute le bouton "Accept Expert's Choice", le mode Auto-Pilot (1 résultat si score > 7.5) et les Fallback Strategies statiques si Gemini échoue.
+[STRENGTH] Unification (CM1, CM4, CM5) : Supprime les defaults hardcodés dans aiClient, logue la trace complète du calcul de force et valide le range des overrides (0-1).
+[QUALITY] Detail Boost (E.2, E.4, E.7) : Augmente le blur boost à +0.20, résous le conflit Sanitizer/Deblur et rejette l'upscale si l'identité chute sous 8.0.
+[IDENTITY] Character Lock Plus (D.6, D.7) : Persiste les locked_weights entre les séries et implémente la "Style Reference" (Ancre de Style).
+📋 AXE 2 : DÉPLOIEMENT DU NEXUS ORACLE (AUTONOMIE)
+1. [SENSOR] USER FEEDBACK & REPLAY (M15, M16)
+Ajoute le bouton "Feedback & Suggestions" (Bug ou Idée).
+Capture le Request Body SSE complet + la Seed (M15) dans la table user_feedback.
+Auto-Detection : Flag automatique si le variant score est anormalement bas (<-1.5 sigma).
+2. [MESSENGER] TELEGRAM COMMAND CENTER
+Configure le Webhook pour envoyer une notification riche à l'Admin : Photo / Delta Scores / Boutons Inline [Fix A], [Fix B], [Ignore].
+3. [BRAIN] ADMIN ORACLE DASHBOARD
+Crée AdminOracle.tsx : Sandbox de replay avec la même seed, comparaison parallèle et consultation de Claude Oracle (3 plans chiffrés).
+4. [ACTUATOR] GITHUB AUTO-COMMIT (M13)
+Connecte l'API GitHub. Cliquer sur [Fix B] génère le diff et pousse le commit directement sur le repo.
+Self-Healing : Génère automatiquement un test de non-régression après chaque fix validé.
+5. [ML] FACIAL EMBEDDINGS (M4)
+Prépare l'infrastructure pour stocker les embeddings 512-dim pour une validation mathématique de l'identité.
+💎 POURQUOI CE PLAN EST LA PERFECTION FINALE ?
+L'UX est "instantanée" : Le trou noir de 15s est remplacé par un streaming d'expertise.
+La Qualité est "Insubmersible" : L'IA s'auto-corrige et rejette ses propres échecs (Over-processing & Identity loss).
+L'Empire est "Auto-Piloté" : Tu gères les bugs et les suggestions d'un clic depuis ton Telegram.
+"Claude, la vision est scellée. Tu as les 16 points de polish et les 5 piliers de l'Oracle. Applique le protocole et commence par l'AXE 1 (Actions 1, 2, 3) pour stabiliser le terrain avant l'Oracle."

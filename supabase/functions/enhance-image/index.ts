@@ -13,7 +13,9 @@ import {
   callGeminiVisionForAnalysis,
   detectAspectRatio,  // 🎯 v9.6.3: For SCENE EXTENSION comparison
   detectImageDimensions,  // 🎨 v12.2: For Master Canvas dimension calculations
-  prepareMasterCanvas  // 🎨 v12.2: Master Canvas pre-processing for outpainting
+  prepareMasterCanvas,  // 🎨 v12.2: Master Canvas pre-processing for outpainting
+  detectOverProcessingWithGemini,  // 🛡️ v14: Over-processing safety guard
+  callRealEsrganUpscale  // 🔬 Phase 3 M6: Real-ESRGAN upscaling
 } from "../_shared/aiClient.ts";
 import {
   buildFaithfulPrompt,
@@ -142,6 +144,14 @@ serve(async (req) => {
   }
 
   try {
+    // 🛡️ v14.5 DG2: Auth fast-exit — prevent expensive SSE setup for unauthenticated requests
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
     const body = await req.json();
 
     // Support both old and new parameter names
@@ -160,6 +170,9 @@ serve(async (req) => {
     // 🎨 v12.2: Made mutable - can be cleared after Master Canvas processes them
     let removalPoints = body.removalPoints || [];
     let targetAspectRatio = body.targetAspectRatio || 'original';
+
+    // 🎯 Phase 3: Detail Level for 4K pipeline
+    const detailLevel = (body.detailLevel || 'standard') as 'standard' | 'high' | 'ultra';
 
     // 🎯 v10.0 SINGLE SHOT: Targeting parameters for intelligent single-variant generation
     const targetFactor = body.targetFactor || null; // 'theme' | 'technical' | 'aesthetic' | 'preservation'
@@ -278,6 +291,7 @@ serve(async (req) => {
     // 🎨 WATERMARK: Detect Premium Status
     // ========================================
     let shouldApplyWatermark = true; // Default to watermark
+    let authenticatedUserId: string | null = null; // v14.5 D.6: Lifted for cross-series lookup
     const authHeader = req.headers.get('authorization');
 
     if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -286,6 +300,7 @@ serve(async (req) => {
         const { data: { user } } = await supabase.auth.getUser(token);
 
         if (user) {
+          authenticatedUserId = user.id; // v14.5 D.6: Store for later use
           // 🎨 v8.0.12: FIX - Read subscription from profiles, role from user_roles
           // profiles.role column was migrated to user_roles table
           const { data: profile } = await supabase
@@ -320,14 +335,65 @@ serve(async (req) => {
       }
     }
 
+    // =========================================================
+    // v14.5 D.6: Load locked weights from enhancement_series (cross-series persistence)
+    // =========================================================
+    let seriesLockedWeights: Record<string, number> | null = null;
+    if (authenticatedUserId && analysisData?.perceptual_hash) {
+      try {
+        const supabaseAdmin = createClient(
+          Deno.env.get('SUPABASE_URL')!,
+          Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+        );
+        const { data: series } = await supabaseAdmin
+          .from('enhancement_series')
+          .select('locked_weights, locked_render_mode, locked_intensity_mode')
+          .eq('user_id', authenticatedUserId)
+          .eq('original_perceptual_hash', analysisData.perceptual_hash)
+          .order('updated_at', { ascending: false })
+          .limit(1)
+          .single();
+
+        if (series?.locked_weights) {
+          seriesLockedWeights = series.locked_weights as Record<string, number>;
+          console.log(`[enhance-image] 🔐 D.6: Loaded locked weights from series:`, seriesLockedWeights);
+        }
+      } catch {
+        // No series found — normal for first enhancement
+      }
+    }
+
+    // =========================================================
+    // 🛑 v14 ABORT LOGIC: Track client disconnection
+    // =========================================================
+    let aborted = false;
+    // v14.5 A.2: Heartbeat ref for cleanup on abort
+    let heartbeatIntervalRef: ReturnType<typeof setInterval> | null = null;
+    req.signal.addEventListener('abort', () => {
+      aborted = true;
+      if (heartbeatIntervalRef) clearInterval(heartbeatIntervalRef);
+      console.warn('[enhance-image] 🛑 CLIENT ABORT + heartbeat cleared');
+    });
+
     // 4. INITIALISATION DU STREAM
     const stream = new ReadableStream({
       async start(controller) {
         const encoder = new TextEncoder();
 
         // Helper pour envoyer des messages SSE (format standard)
-        const sendEvent = (data: Record<string, unknown>) => {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+        // 🔧 v14 BACKPRESSURE: Wait if stream buffer is saturated
+        const sendEvent = async (data: Record<string, unknown>) => {
+          if (aborted) return; // Don't enqueue if client disconnected
+          if (controller.desiredSize !== null && controller.desiredSize <= 0) {
+            console.warn('[SSE Backpressure] ⏳ Buffer saturated, waiting 100ms...');
+            await new Promise(r => setTimeout(r, 100));
+          }
+          try {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+          } catch (enqueueErr) {
+            // Stream may have been closed by abort
+            console.warn('[SSE] Enqueue failed (stream likely closed):', enqueueErr);
+          }
         };
 
         try {
@@ -359,7 +425,8 @@ serve(async (req) => {
             console.log('[enhance-image] 📋 Using precomputed strategies:', recipes.length);
           } else {
             // Call Gemini for analysis
-            sendEvent({ type: 'status', message: 'Analysing image...' });
+            currentStage = 'analyzing';
+            await sendEvent({ type: 'status', message: 'Analysing image...' });
             console.log('[enhance-image] 🔬 Calling Gemini for analysis...');
 
             try {
@@ -370,12 +437,77 @@ serve(async (req) => {
               geminiAnalysisData = geminiResult.analysisData;
               coherentPrompt = geminiResult.coherentPrompt || '';
               console.log('[enhance-image] ✅ Gemini analysis complete, recipes:', recipes.length);
+
+              // =========================================================
+              // 📊 v14 BIOMETRIC STREAMING: Send Gemini analysis to frontend
+              // Allows UI to display skin tone, framing, etc. during generation
+              // =========================================================
+              if (geminiAnalysisData) {
+                await sendEvent({
+                  type: 'analysis_data',
+                  analysis: {
+                    skin_tone: geminiAnalysisData.skin_tone || null,
+                    detected_framing: geminiAnalysisData.detected_framing || null,
+                    environment_type: geminiAnalysisData.environment_type || null,
+                    person_count: geminiAnalysisData.person_count || null,
+                    technical_diagnosis: geminiAnalysisData.technical_diagnosis || null,
+                    lighting_type: geminiAnalysisData.lighting_type || null
+                  }
+                });
+                console.log('[enhance-image] 📊 Biometric data streamed to frontend');
+              }
             } catch (geminiErr: unknown) {
               const errMsg = geminiErr instanceof Error ? geminiErr.message : 'Unknown error';
               console.error('[enhance-image] ❌ Gemini analysis failed:', geminiErr);
-              sendEvent({ type: 'error', error: 'Gemini analysis failed: ' + errMsg });
-              controller.close();
-              return;
+
+              // =========================================================
+              // 🛟 v14 STATIC AUTO-RESCUE: Pre-built fallback recipes per category
+              // Instead of closing the stream, provide safe default recipes
+              // so the user ALWAYS gets a result.
+              // =========================================================
+              console.warn('[enhance-image] 🛟 STATIC AUTO-RESCUE: Using fallback recipes');
+              await sendEvent({ type: 'status', message: 'Analysis unavailable, using expert defaults...' });
+
+              const STATIC_FALLBACK_RECIPES: Record<string, Record<string, unknown>> = {
+                'Selfie/Portrait': {
+                  name: 'Portrait Enhancement',
+                  description: 'Professional portrait enhancement with natural skin refinement',
+                  coherentPrompt: 'Enhance this portrait photograph with professional studio-quality lighting. Apply subtle skin smoothing while preserving natural texture and pores. Improve eye clarity and add gentle catchlights. Correct any color cast for accurate skin tones. Maintain the original expression, identity, and composition. Professional retouching that looks natural and authentic.',
+                  technical_focus: ['skin_quality', 'lighting', 'sharpness'],
+                  strength: 0.35
+                },
+                'Couple/Group': {
+                  name: 'Group Photo Enhancement',
+                  description: 'Balanced enhancement for group photography',
+                  coherentPrompt: 'Enhance this group photograph with balanced lighting across all subjects. Improve overall sharpness and clarity while maintaining natural skin tones for each person. Correct exposure and white balance. Preserve the original composition, relative positions, and group dynamics. Ensure each person is well-lit and clearly visible with natural-looking results.',
+                  technical_focus: ['exposure', 'sharpness', 'color_balance'],
+                  strength: 0.30
+                },
+                'Animal/Pet': {
+                  name: 'Pet Photo Enhancement',
+                  description: 'Natural animal photography enhancement',
+                  coherentPrompt: 'Enhance this animal photograph with improved sharpness on fur and eye details. Improve the natural lighting to bring out texture and color vibrancy. Correct any color cast for accurate animal coloring. Preserve the natural behavior, expression, and environment. Do not add accessories, modify the pose, or anthropomorphize the subject.',
+                  technical_focus: ['sharpness', 'texture', 'color_accuracy'],
+                  strength: 0.30
+                },
+                'default': {
+                  name: 'Universal Enhancement',
+                  description: 'General-purpose photo enhancement',
+                  coherentPrompt: 'Enhance this photograph with professional quality improvements. Improve sharpness, correct exposure and white balance, and boost natural color vibrancy. Remove noise and artifacts while preserving fine details. Maintain the original composition and subject integrity. Apply subtle contrast adjustments for depth and visual impact.',
+                  technical_focus: ['sharpness', 'exposure', 'color_vibrancy'],
+                  strength: 0.30
+                }
+              };
+
+              // Match by category, fallback to 'default'
+              const fallbackKey = Object.keys(STATIC_FALLBACK_RECIPES).find(k =>
+                category.toLowerCase().includes(k.toLowerCase().split('/')[0])
+              ) || 'default';
+
+              const fallbackRecipe = STATIC_FALLBACK_RECIPES[fallbackKey];
+              recipes = [fallbackRecipe];
+              coherentPrompt = String(fallbackRecipe.coherentPrompt);
+              console.log(`[enhance-image] 🛟 STATIC RESCUE: Using "${fallbackKey}" fallback recipe`);
             }
           }
 
@@ -485,7 +617,8 @@ serve(async (req) => {
             console.log(`[MasterCanvas] 💰 Coût: 1 unité Nano (géométrie + eraser si présent)`);
             console.log(`[MasterCanvas] 🎨 ═══════════════════════════════════════════════════════`);
 
-            sendEvent({ type: 'status', message: 'Preparing Master Canvas (outpainting + eraser)...' });
+            currentStage = 'master_canvas';
+            await sendEvent({ type: 'status', message: 'Preparing Master Canvas (outpainting + eraser)...' });
 
             try {
               // APPEL DU PRE-PROCESSING (Coût: 1 Unité Nano)
@@ -526,7 +659,7 @@ serve(async (req) => {
                   removalPoints = [];  // Vidé pour ne pas re-gommes dans les variantes
                 }
 
-                sendEvent({ type: 'status', message: 'Master Canvas ready. Starting variant generation...' });
+                await sendEvent({ type: 'status', message: 'Master Canvas ready. Starting variant generation...' });
               } else {
                 // ═══════════════════════════════════════════════════════════════════════
                 // v13.7 KILL SILENT FAIL: Si Master Canvas retourne null, neutraliser l'outpainting
@@ -546,6 +679,8 @@ serve(async (req) => {
               effectiveOriginalRatio = targetAspectRatio;  // v13.7: Neutralise l'outpainting des variantes
               needsAspectRatioChange = false;  // v13.7: Reset le flag pour éviter SCENE_GEOMETRY_LOCK
               console.warn(`[MasterCanvas] ⚠️ Variants will enhance ORIGINAL image WITHOUT outpainting (neutralized)`);
+              // v14.5 MC2: Notify frontend about canvas failure
+              await sendEvent({ type: 'status', message: 'Canvas preparation failed, using original image' });
             }
           } else {
             console.log(`[MasterCanvas] ⏩ MASTER CANVAS IGNORÉ: Pas d'outpainting requis`);
@@ -561,22 +696,58 @@ serve(async (req) => {
           // Parallel = 1x15s max = SUCCESS
           // Heartbeat keeps SSE connection alive during async work
 
-          // 💓 HEARTBEAT: Keep SSE alive during long async operations
+          // 💓 v14 ENRICHED HEARTBEAT: Keep SSE alive + provide stage/timing info to frontend
           let heartbeatCount = 0;
-          const heartbeatInterval = setInterval(() => {
+          let currentStage = 'generating';
+          const streamStartMs = Date.now();
+          const ESTIMATED_TOTAL_MS = 45_000; // ~45s estimated for full pipeline
+
+          heartbeatIntervalRef = setInterval(() => {
+            if (aborted) return; // Don't heartbeat if client disconnected
             heartbeatCount++;
-            sendEvent({ type: 'heartbeat', count: heartbeatCount, timestamp: Date.now() });
-            console.log(`[Heartbeat] 💓 #${heartbeatCount} - Keeping SSE alive...`);
+            const elapsedMs = Date.now() - streamStartMs;
+            void sendEvent({
+              type: 'heartbeat',
+              count: heartbeatCount,
+              timestamp: Date.now(),
+              stage: currentStage,
+              model: bananaModel,
+              elapsed_ms: elapsedMs,
+              estimated_total_ms: ESTIMATED_TOTAL_MS
+            });
+            console.log(`[Heartbeat] 💓 #${heartbeatCount} - stage:${currentStage} elapsed:${elapsedMs}ms`);
           }, 5000); // Every 5 seconds
 
           // 🚀 PARALLEL GENERATION: Create all variant promises
+          currentStage = 'generating';
+          // 🏆 v14.2 RANKING: Collect scores from each variant for final ranking
+          const variantScoresCollector: Array<{ index: number; final_score: number; scores: Record<string, unknown> }> = [];
+
           const variantPromises = Array.from({ length: iterations }).map(async (_, i) => {
             console.log(`\n[Variant ${i}] ========== STARTING ==========`);
 
             // Send progress event
-            sendEvent({ type: 'progress', message: `Generating variant ${i + 1}/${iterations}...`, variant: i });
+            // 🛑 v14 ABORT CHECK: Skip if client disconnected
+            if (aborted) {
+              console.warn(`[Variant ${i}] 🛑 ABORTED: Client disconnected, skipping generation`);
+              return;
+            }
+
+            await sendEvent({ type: 'progress', message: `Generating variant ${i + 1}/${iterations}...`, variant: i });
 
             const currentRecipe = recipes[i] || {};
+
+            // 🛑 v14.2 REJECTED RECIPE CHECK: Skip if Gemini Hard Fail flagged this recipe
+            if (currentRecipe._rejected) {
+              console.error(`[Variant ${i}] 🛑 REJECTED RECIPE: coherentPrompt was too short, skipping generation`);
+              await sendEvent({
+                type: 'variant_error',
+                variantIndex: i,
+                error: 'Recipe rejected: insufficient analysis data from Gemini'
+              });
+              return;
+            }
+
             const rawRecipeDescription = currentRecipe.description || '';
             const rawCoherentPrompt = currentRecipe.coherentPrompt || coherentPrompt || '';
 
@@ -633,12 +804,12 @@ serve(async (req) => {
 
             // ═══════════════════════════════════════════════════════════════
             // v9.8 ANTI-SHARPENING FILTER (CREATIVE MODE ONLY)
+            // v14.5 E.2: PRESERVE sharpening terms when image is actually blurry
             // ═══════════════════════════════════════════════════════════════
-            // In Creative mode, FLUX already adds detail. If Gemini says "Sharpen",
-            // it creates noise/grain → "bumpy skin" effect.
-            // Kill technical sharpening jargon that pollutes the creative render.
-            // ═══════════════════════════════════════════════════════════════
-            if (renderMode === 'creative') {
+            const earlySharpness = geminiAnalysisData?.technical_diagnosis?.sharpness || 'sharp';
+            const earlyIsBlurry = earlySharpness === 'soft' || earlySharpness === 'motion_blur' || earlySharpness === 'out_of_focus';
+
+            if (renderMode === 'creative' && !earlyIsBlurry) {
               const beforeSharpFilter = recipeCoherentPrompt;
               recipeCoherentPrompt = recipeCoherentPrompt
                 .replace(/\b(deconvolution|sharpening|unsharp\s*mask|laplacian|high-pass|high\s*pass|grain|sharpen)\b/gi, '')
@@ -648,6 +819,8 @@ serve(async (req) => {
               if (beforeSharpFilter !== recipeCoherentPrompt) {
                 console.log(`[Variant ${i}] 🧼 v9.8 ANTI-SHARPENING: Removed technical sharpening terms from Gemini analysis`);
               }
+            } else if (renderMode === 'creative' && earlyIsBlurry) {
+              console.log(`[Variant ${i}] 🔬 E.2: Blurry image (${earlySharpness}) → PRESERVING sharpening terms in creative mode`);
             }
 
             // v10.2: Apply same cleanup to recipeDescription
@@ -1035,7 +1208,7 @@ serve(async (req) => {
                   philosophy: `${derivative || 'default'} context`
                 };
 
-            sendEvent({
+            await sendEvent({
               type: 'variant_start',
               index: i,
               name: variantMeta.name,
@@ -1134,7 +1307,7 @@ serve(async (req) => {
             // 🔬 BLUR BOOST v5.8.0 - Automatic Quality Restoration
             // =========================================================
             // If image is blurry, give AI more latitude to reconstruct details
-            const BLUR_BOOST_AMOUNT = (activeOverrides.get('BLUR_BOOST_AMOUNT') as number) ?? 0.12;
+            const BLUR_BOOST_AMOUNT = (activeOverrides.get('BLUR_BOOST_AMOUNT') as number) ?? 0.20;  // v14.5 E.4: Increased from 0.12 for stronger deblur
             const BLUR_BOOST_MAX_CAP = (activeOverrides.get('BLUR_BOOST_MAX_CAP') as number) ?? 0.70;
 
             const sharpnessValue = geminiAnalysisData?.technical_diagnosis?.sharpness || 'sharp';
@@ -1143,7 +1316,11 @@ serve(async (req) => {
                              sharpnessValue === 'out_of_focus';
 
             let finalStrength = modelAwareStrength;
-            if (isBlurry) {
+            if (isBlurry && requiresMasterCanvas) {
+              // 🛡️ v14 MC DEBLUR BYPASS: Master Canvas already applied SMART_RESTORATION_LOCK
+              // Don't double-deblur — keep standard strength to avoid over-processing
+              console.log(`[Variant ${i}] 🛡️ v14 MC DEBLUR BYPASS: blurry="${sharpnessValue}" but MC already deblurred → strength ${finalStrength} (no boost)`);
+            } else if (isBlurry) {
               finalStrength = Math.min(BLUR_BOOST_MAX_CAP, modelAwareStrength + BLUR_BOOST_AMOUNT);
               console.log(`[Variant ${i}] 🔬 BLUR BOOST ACTIVATED: sharpness="${sharpnessValue}" → strength ${modelAwareStrength} → ${finalStrength} (+${BLUR_BOOST_AMOUNT})`);
             } else {
@@ -1209,6 +1386,29 @@ serve(async (req) => {
               console.log(`[Variant ${i}] 🎨 MASTER CANVAS STRENGTH CAP SKIPPED: ${deblurNeedsHigherStrength ? 'DEBLUR' : 'GROUP'} mode needs strength ${finalStrength.toFixed(2)}`);
             }
 
+            // =========================================================
+            // v14.5 CM1: STRENGTH WARNING (outside optimal range)
+            // =========================================================
+            if (finalStrength < 0.20 || finalStrength > 0.85) {
+              console.warn(`[Variant ${i}] ⚠️ CM1 STRENGTH WARNING: finalStrength=${finalStrength.toFixed(2)} outside optimal [0.20-0.85]`);
+            }
+
+            // v14.5 CM4: Full strength trace log
+            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${modelAwareStrength.toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → MC=${requiresMasterCanvas?'+MC':''} → FINAL=${finalStrength.toFixed(2)}`);
+
+            // =========================================================
+            // 🎯 Phase 3 M10: ZONE-BASED PROMPT INJECTION (Outpainting)
+            // =========================================================
+            if (needsOutpainting) {
+              const zonePrompt = `\nZONE MASKING ACTIVE (Outpainting):
+- SUBJECT ZONE (center — original pixels): Strength ~0.40. PRESERVE identity, structure, skin texture. Restoration only.
+- EXTENSION ZONE (edges — new pixels): Strength ~0.85. GENERATE realistic content matching lighting, color temperature, and environment.
+- BOUNDARY: 30px smooth gradient transition. Zero visible seam or halo.
+- RULE: Do NOT redraw the subject. Only EXTEND the scene.`;
+              variantPrompt = zonePrompt + '\n' + variantPrompt;
+              console.log(`[Variant ${i}] 🎯 M10 ZONE MASKING injected into prompt (outpainting active)`);
+            }
+
             try {
               // v9.10.2: Nano Banana (standard) / FLUX 2 MAX (premium)
               if (bananaModel === 'banana-pro') {
@@ -1218,7 +1418,8 @@ serve(async (req) => {
                   mode: intensityMode,
                   strength: finalStrength,  // 🎯 v9.10.2: Model-aware strength
                   aspectRatio: targetAspectRatio,
-                  renderMode  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
+                  renderMode,  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
+                  detailLevel  // 🎯 Phase 3: Resolution control (M7 FLUX 4K)
                 });
                 generatedImageUrl = fluxResult || '';  // Handle null case
               } else {
@@ -1228,7 +1429,8 @@ serve(async (req) => {
                   mode: intensityMode,
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                   aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
-                  renderMode  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
+                  renderMode,  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
+                  detailLevel  // 🎯 Phase 3: Resolution control (M8 Pro 4K)
                 });
                 generatedImageUrl = nanoResult || '';  // Handle null case
               }
@@ -1238,10 +1440,47 @@ serve(async (req) => {
               }
 
               console.log(`[Variant ${i}] ✅ Generation SUCCESS`);
+
+              // =========================================================
+              // 🔬 Phase 3 M6: ULTRA DETAIL PIPELINE (ESRGAN + Polish)
+              // v14.5 E.7: Save pre-upscale URL for identity rejection fallback
+              // =========================================================
+              const preUpscaleUrl = generatedImageUrl;
+              if (detailLevel !== 'standard' && generatedImageUrl) {
+                try {
+                  await sendEvent({ type: 'status', message: `Upscaling variant ${i + 1}...` });
+                  const esrganScale = detailLevel === 'ultra' ? 4 : 2;
+                  const upscaledUrl = await callRealEsrganUpscale(generatedImageUrl, {
+                    scale: esrganScale as 2 | 4,
+                    faceEnhance: true
+                  });
+                  if (upscaledUrl) {
+                    generatedImageUrl = upscaledUrl;
+                    console.log(`[Variant ${i}] 🔬 ESRGAN ${esrganScale}x SUCCESS`);
+
+                    // Ultra polish pass (img2img strength 0.15) — only for 'ultra'
+                    if (detailLevel === 'ultra') {
+                      const polishPrompt = "Ultra-sharp micro-contrast. Deconvolution enhancement. Preserve identity exactly. Clean denoise preserving natural grain.";
+                      const polished = await callNanoBananaImageGeneration(polishPrompt, upscaledUrl, {
+                        strength: 0.15,
+                        renderMode: 'faithful'
+                      });
+                      if (polished) {
+                        generatedImageUrl = polished;
+                        console.log(`[Variant ${i}] 🔬 Ultra Polish Pass SUCCESS (strength=0.15)`);
+                      }
+                    }
+                  }
+                } catch (upscaleErr) {
+                  console.warn(`[Variant ${i}] ⚠️ Upscale failed (non-fatal):`, upscaleErr);
+                  // Continue with non-upscaled image (graceful degradation)
+                }
+              }
+
             } catch (genErr: unknown) {
               const errMsg = genErr instanceof Error ? genErr.message : 'Generation failed';
               console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
-              sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg });
+              await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg });
               return; // 🚀 v9.6.15: Return instead of continue (inside map)
             }
 
@@ -1322,6 +1561,20 @@ serve(async (req) => {
               console.warn(`[Variant ${i}] ⚠️ Scoring failed, using variant-specific fallback: ${scores.final_score.toFixed(1)}`);
             }
 
+            // v14.5 E.7: Identity post-upscale validation — reject upscale if preservation < 8.0
+            if (detailLevel !== 'standard' && preUpscaleUrl && scores.identity_preservation < 8.0 && !scores.isEstimated) {
+              console.warn(`[Variant ${i}] ⚠️ E.7 IDENTITY REJECTION: preservation=${scores.identity_preservation.toFixed(1)} < 8.0 after upscale, reverting to pre-upscale`);
+              generatedImageUrl = preUpscaleUrl;
+              await sendEvent({ type: 'status', message: `Upscale reverted: identity preservation too low (${scores.identity_preservation.toFixed(1)})` });
+            }
+
+            // 🏆 v14.2: Collect scores for ranking
+            variantScoresCollector.push({
+              index: i,
+              final_score: scores.final_score || 0,
+              scores
+            });
+
             // =========================================================
             // 🎯 v10.0 IDENTITY PASS: Double-pass for identity preservation
             // =========================================================
@@ -1339,7 +1592,7 @@ serve(async (req) => {
             if (shouldRunIdentityPass) {
               console.log(`[Variant ${i}] 🔐 IDENTITY PASS: Reinforcing facial features from original...`);
               console.log(`[Variant ${i}] 🔐 Source: ${originalImageUrl ? 'URL' : 'Base64'}, Mode: ${isRefinement ? 'REFINEMENT' : 'SINGLE_SHOT'}`);
-              sendEvent({
+              await sendEvent({
                 type: 'identity_pass_start',
                 variantIndex: i,
                 message: 'Renforcement de l\'identité en cours...'
@@ -1508,10 +1761,88 @@ serve(async (req) => {
             publicUrl = finalUrl;
 
             // =========================================================
+            // 🛡️ v14: OVER-PROCESSING SAFETY GUARD
+            // =========================================================
+            let safetyWarning: string | undefined;
+            try {
+              const safetyCheck = await detectOverProcessingWithGemini(image, publicUrl);
+              if (safetyCheck.safetyLevel === 'RED') {
+                console.error(`[Variant ${i}] 🛡️ RED: Over-processing detected — ${safetyCheck.recommendation}`);
+
+                // =========================================================
+                // 🛟 v14.2 AUTO-RESCUE: Retry with -15% strength (one attempt max)
+                // =========================================================
+                const rescueStrength = Math.max(0.15, finalStrength * 0.85);
+                console.warn(`[Variant ${i}] 🛟 AUTO-RESCUE: Retrying with reduced strength ${finalStrength.toFixed(2)} → ${rescueStrength.toFixed(2)}`);
+                await sendEvent({ type: 'status', message: `Variant ${i + 1}: auto-rescue in progress...` });
+
+                try {
+                  let rescueUrl: string | null = null;
+                  if (bananaModel === 'banana-pro') {
+                    rescueUrl = await callFlux2MaxGeneration(variantPrompt, workingImage, {
+                      mode: intensityMode,
+                      strength: rescueStrength,
+                      aspectRatio: targetAspectRatio,
+                      renderMode
+                    });
+                  } else {
+                    rescueUrl = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
+                      mode: intensityMode,
+                      strength: rescueStrength,
+                      aspectRatio: targetAspectRatio,
+                      renderMode
+                    });
+                  }
+
+                  if (rescueUrl) {
+                    publicUrl = rescueUrl;
+                    console.log(`[Variant ${i}] 🛟 AUTO-RESCUE SUCCESS: New image generated at lower strength`);
+                    // Re-score the rescued variant
+                    try {
+                      const rescueScores = await scoreImageWithGemini(rescueUrl, category, subCategory || 'portrait', recipeDescription);
+                      scores = { ...rescueScores, isEstimated: false, autoRescued: true };
+                      // Update collector with new scores
+                      const collectorEntry = variantScoresCollector.find(v => v.index === i);
+                      if (collectorEntry) {
+                        collectorEntry.final_score = scores.final_score || 0;
+                        collectorEntry.scores = scores;
+                      }
+                    } catch { /* keep fallback scores */ }
+                  } else {
+                    // Rescue generation failed — reject variant
+                    await sendEvent({
+                      type: 'variant_error',
+                      variantIndex: i,
+                      error: `Over-processing: auto-rescue failed`,
+                      safetyFlags: safetyCheck.flags
+                    });
+                    return;
+                  }
+                } catch (rescueErr) {
+                  console.error(`[Variant ${i}] 🛟 AUTO-RESCUE FAILED:`, rescueErr);
+                  await sendEvent({
+                    type: 'variant_error',
+                    variantIndex: i,
+                    error: `Over-processing rejected: ${safetyCheck.recommendation}`,
+                    safetyFlags: safetyCheck.flags
+                  });
+                  return;
+                }
+              }
+              if (safetyCheck.safetyLevel === 'YELLOW') {
+                console.warn(`[Variant ${i}] 🛡️ YELLOW: ${safetyCheck.recommendation}`);
+                safetyWarning = safetyCheck.recommendation;
+              }
+            } catch (safetyErr) {
+              // Fail open — never block a variant because safety check itself failed
+              console.warn(`[Variant ${i}] 🛡️ Safety check failed (accepting variant):`, safetyErr);
+            }
+
+            // =========================================================
             // ENVOI RESULTAT AU FRONTEND
             // =========================================================
             // 🎯 v8.0.12: Include Gemini strategy data for frontend display
-            sendEvent({
+            await sendEvent({
               type: 'variant',
               variantIndex: i,
               url: publicUrl,
@@ -1529,40 +1860,106 @@ serve(async (req) => {
                 description: recipeDescription,
                 coherentPrompt: recipeCoherentPrompt.substring(0, 300), // Limit for SSE
                 technical_focus: currentRecipe.technical_focus || []
-              }
+              },
+              // 🛡️ v14: Safety warning if over-processing detected (YELLOW level)
+              ...(safetyWarning ? { safetyWarning } : {})
             });
 
             console.log(`[Variant ${i}] 📡 SSE EVENT SENT`);
+
+            // v14.5 M16: Auto-flag abnormally low scores for admin review
+            if (scores.final_score < 4.0 && !scores.isEstimated && authenticatedUserId) {
+              try {
+                const supabaseAdmin = createClient(
+                  Deno.env.get('SUPABASE_URL')!,
+                  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+                );
+                await supabaseAdmin.from('user_feedback').insert({
+                  user_id: authenticatedUserId,
+                  feedback_type: 'low_score',
+                  variant_index: i,
+                  description: `[AUTO] Low score: ${scores.final_score.toFixed(1)}/10`,
+                  sse_request_body: { category, renderMode, intensityMode, bananaModel, detailLevel },
+                  variant_scores: { final_score: scores.final_score },
+                  image_url: publicUrl,
+                  auto_flagged: true,
+                  status: 'pending',
+                });
+                console.log(`[Variant ${i}] 🚩 M16: Auto-flagged low score (${scores.final_score.toFixed(1)})`);
+              } catch { /* non-fatal */ }
+            }
+
             console.log(`[Variant ${i}] ========== COMPLETE ==========\n`);
           }); // End of map callback
 
           // =========================================================
           // 🚀 v9.6.15: AWAIT ALL VARIANTS IN PARALLEL
+          // ⏱️ v14 GLOBAL TIMEOUT: 120s max to prevent infinite hang
           // =========================================================
-          console.log(`[enhance-image] 🚀 Awaiting ${iterations} variants in PARALLEL...`);
-          const results = await Promise.allSettled(variantPromises);
+          currentStage = 'completing';
+          console.log(`[enhance-image] 🚀 Awaiting ${iterations} variants in PARALLEL (120s timeout)...`);
+
+          const GLOBAL_TIMEOUT_MS = 120_000;
+          const timeoutPromise = new Promise<PromiseSettledResult<void>[]>((_, reject) =>
+            setTimeout(() => reject(new Error('GLOBAL_TIMEOUT: 120s exceeded')), GLOBAL_TIMEOUT_MS)
+          );
+
+          let results: PromiseSettledResult<void>[];
+          let timedOut = false;
+          try {
+            results = await Promise.race([
+              Promise.allSettled(variantPromises),
+              timeoutPromise
+            ]);
+          } catch (timeoutErr) {
+            timedOut = true;
+            console.error(`[enhance-image] ⏱️ GLOBAL TIMEOUT: ${GLOBAL_TIMEOUT_MS}ms exceeded, forcing completion`);
+            // Return what we have — settled promises resolve, pending ones are lost
+            results = variantPromises.map(() => ({ status: 'rejected' as const, reason: new Error('Timed out') }));
+          }
 
           // 💓 Stop heartbeat - parallel execution complete
-          clearInterval(heartbeatInterval);
-          console.log(`[enhance-image] 💓 Heartbeat stopped after ${heartbeatCount} pulses`);
+          if (heartbeatIntervalRef) clearInterval(heartbeatIntervalRef);
+          console.log(`[enhance-image] 💓 Heartbeat stopped after ${heartbeatCount} pulses${timedOut ? ' (TIMEOUT)' : ''}`);
 
           // Log results summary
           const fulfilled = results.filter(r => r.status === 'fulfilled').length;
           const rejected = results.filter(r => r.status === 'rejected').length;
-          console.log(`[enhance-image] 📊 Parallel Results: ${fulfilled} success, ${rejected} failed`);
+          console.log(`[enhance-image] 📊 Parallel Results: ${fulfilled} success, ${rejected} failed${timedOut ? ' (TIMEOUT FORCED)' : ''}`);
 
           // ========================================
-          // H. FIN DU STREAM
+          // H. FIN DU STREAM + 🏆 v14.2 RANKING QUANTUM
           // ========================================
-          sendEvent({
+          // Sort variants by final_score descending
+          const ranking = variantScoresCollector
+            .sort((a, b) => b.final_score - a.final_score)
+            .map(v => v.index);
+
+          const bestVariantIndex = ranking.length > 0 ? ranking[0] : 0;
+          const bestScore = variantScoresCollector.find(v => v.index === bestVariantIndex)?.final_score || 0;
+
+          console.log(`[enhance-image] 🏆 RANKING: best=#${bestVariantIndex} (${bestScore.toFixed(1)}/10), order=[${ranking.join(',')}]`);
+
+          // v14.5 G3: Track which variants failed for frontend transparency
+          const failedVariantIndices = results
+            .map((r, idx) => r.status === 'rejected' ? idx : -1)
+            .filter(idx => idx !== -1);
+
+          await sendEvent({
             type: 'complete',
             message: 'All variants generated',
             totalVariants: iterations,
             successfulVariants: fulfilled,
             failedVariants: rejected,
+            failedVariantIndices,  // v14.5 G3: Array of indices that failed
             renderMode,
             intensityMode,
-            watermarkApplied: shouldApplyWatermark
+            watermarkApplied: shouldApplyWatermark,
+            // 🏆 v14.2: Ranking & Expert's Choice
+            bestVariantIndex,
+            bestScore,
+            ranking,
+            autoSelected: bestScore >= 7.5
           });
 
           console.log('[enhance-image] ✅ All variants complete, closing stream');
@@ -1571,7 +1968,7 @@ serve(async (req) => {
         } catch (err: unknown) {
           console.error("[enhance-image] Stream Error:", err);
           const errMsg = err instanceof Error ? err.message : 'Stream error';
-          sendEvent({ type: 'error', error: errMsg });
+          await sendEvent({ type: 'error', error: errMsg });
           controller.close();
         }
       }

@@ -3,6 +3,9 @@ logs
 *.log
 npm-debug.log*
 yarn-debug.log*
+
+# Supabase Deno lock (causes lockfile version 5 errors in deploy)
+supabase/functions/deno.lock
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*

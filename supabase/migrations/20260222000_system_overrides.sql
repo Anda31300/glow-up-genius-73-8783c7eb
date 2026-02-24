@@ -9,7 +9,7 @@ CREATE TABLE public.system_overrides (
   scope_subcategory TEXT,
   scope_derivative TEXT,
   description TEXT,
-  source_feedback_id UUID REFERENCES public.user_feedback(id),
+  source_feedback_id UUID,  -- FK to user_feedback added in 20260225 migration (ordering fix)
   is_active BOOLEAN DEFAULT true,
   created_by UUID REFERENCES auth.users(id),
   created_at TIMESTAMPTZ DEFAULT now(),
