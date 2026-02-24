@@ -1,14 +1,13 @@
 import { TrendingDown, Minus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface RegressionDialogProps {
   open: boolean;
@@ -40,17 +39,33 @@ export const RegressionDialog = ({
 }: RegressionDialogProps) => {
   if (!t) return null;
 
+  // Wrapper handlers: execute the action, then close dialog explicitly
+  const handleRetry = () => {
+    onRetryWithRefund();
+    onOpenChange(false);
+  };
+
+  const handleChoose = () => {
+    onChooseAnotherVariant();
+    onOpenChange(false);
+  };
+
+  const handleContinue = () => {
+    onContinueAnyway();
+    onOpenChange(false);
+  };
+
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md" onInteractOutside={(e) => e.preventDefault()}>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
             {pendingRegressionData?.type === 'no_improvement_initial' ? (
               <>
                 <Minus className="w-5 h-5 text-warning" />
                 {t('enhancement.noImprovementDialog.title')}
               </>
-            ) : pendingRegressionData?.newScore < currentScore ? (
+            ) : pendingRegressionData?.newScore != null && pendingRegressionData.newScore < currentScore ? (
               <>
                 <TrendingDown className="w-5 h-5 text-destructive" />
                 {t('enhancement.regressionDialog.titleRegression')}
@@ -61,8 +76,8 @@ export const RegressionDialog = ({
                 {t('enhancement.regressionDialog.titleStagnation')}
               </>
             )}
-          </AlertDialogTitle>
-          <AlertDialogDescription className="space-y-3 text-left">
+          </DialogTitle>
+          <DialogDescription className="space-y-3 text-left">
             {pendingRegressionData?.type === 'no_improvement_initial' ? (
               <>
                 <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
@@ -97,16 +112,16 @@ export const RegressionDialog = ({
                 <div className="flex items-center justify-between py-2 px-3 bg-muted rounded-lg">
                   <span className="text-sm text-muted-foreground">{t('enhancement.regressionDialog.newScore')}</span>
                   <span className={`text-lg font-bold ${
-                    pendingRegressionData?.newScore < currentScore
+                    pendingRegressionData?.newScore != null && pendingRegressionData.newScore < currentScore
                       ? 'text-destructive'
                       : 'text-warning'
                   }`}>
-                    {pendingRegressionData?.newScore.toFixed(1)}/10
+                    {pendingRegressionData?.newScore?.toFixed(1)}/10
                   </span>
                 </div>
                 <div className="pt-2 space-y-2">
                   <p className="text-sm">
-                    {pendingRegressionData?.newScore < currentScore
+                    {pendingRegressionData?.newScore != null && pendingRegressionData.newScore < currentScore
                       ? t('enhancement.regressionDialog.descriptionRegression')
                       : t('enhancement.regressionDialog.descriptionStagnation')
                     }
@@ -122,48 +137,51 @@ export const RegressionDialog = ({
                 </div>
               </>
             )}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="flex-col sm:flex-row gap-2">
           {pendingRegressionData?.type === 'no_improvement_initial' ? (
             <>
-              <AlertDialogCancel
-                onClick={onRetryWithRefund}
+              <Button
+                variant="outline"
+                onClick={handleRetry}
                 className="sm:w-full"
               >
                 {t('enhancement.noImprovementDialog.options.retry.button')}
-              </AlertDialogCancel>
-              <AlertDialogAction
-                onClick={onChooseAnotherVariant}
+              </Button>
+              <Button
+                onClick={handleChoose}
                 className="sm:w-full"
               >
                 {t('enhancement.noImprovementDialog.options.choose.button')}
-              </AlertDialogAction>
+              </Button>
             </>
           ) : (
             <>
-              <AlertDialogCancel
-                onClick={onRetryWithRefund}
+              <Button
+                variant="outline"
+                onClick={handleRetry}
                 className="sm:w-full"
               >
                 {t('enhancement.regressionDialog.options.retry.button')}
-              </AlertDialogCancel>
-              <AlertDialogAction
-                onClick={onChooseAnotherVariant}
-                className="sm:w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground"
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={handleChoose}
+                className="sm:w-full"
               >
                 {t('enhancement.regressionDialog.options.chooseVariant.button')}
-              </AlertDialogAction>
-              <AlertDialogAction
-                onClick={onContinueAnyway}
+              </Button>
+              <Button
+                onClick={handleContinue}
                 className="sm:w-full"
               >
                 {t('enhancement.regressionDialog.options.continue.button')}
-              </AlertDialogAction>
+              </Button>
             </>
           )}
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
