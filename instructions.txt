@@ -1,30 +1,23 @@
-🚀 MISSION : VAGUE 5 — L'EXPERTISE TOTALE (V14.6)
-Claude, nous attaquons le "Ventre de l'Audit". L'objectif est de faire bondir le score UX et Auto-Pilot. L'utilisateur doit passer d'un rôle de "testeur" à un rôle de "validateur".
-🛑 RÈGLE DE FER : @PROMPT_UNIVERSAL_INSTRUCTIONS
-Ne déconstruis rien. Branche ce qui est orphelin. Test Bash systématique.
-📋 AXE 1 : AUTO-PILOT & RANKING (Axes 17 & 3)
-Objectif : Supprimer la fatigue décisionnelle.
-Ranking Backend : Dans enhance-image/index.ts, une fois les variants scorés, calcule le bestVariantIndex et le ranking complet (ex: [2, 0, 3, 1]).
-Expert's Choice UI :
-Affiche un badge "⭐ Expert's Choice" sur le variant #1.
-Ajoute un bouton proéminent "Accepter le choix de l'IA" au-dessus du carousel.
-Pre-sélectionne automatiquement ce variant dans l'UI.
-📋 AXE 2 : KILL THE BLACK HOLE (Axes 14 & 2)
-Objectif : Transformer 15s d'attente en une démonstration de force.
-SSE Heartbeat Pro : Enrichis le signal : {stage: "analyzing" | "generating" | "scoring", elapsed_ms, estimated_total_ms, variants_completed}.
-Barre de Progression Dynamique : Frontend : Implémente une vraie progress bar avec ETA décroissant (ex: "Génération en cours... ~12s restantes").
-Expert Feedback : Affiche les résultats de l'analyse (skin tone, framing) dès qu'ils sont connus, pendant que Nano génère.
-📋 AXE 3 : RÉSILIENCE & DÉGRADATION (Axes 9 & 11)
-Objectif : Zéro écran blanc, même si Gemini tousse.
-Fallback Strategies : Si Gemini (Analyse) échoue ou renvoie un JSON corrompu, injecte les 4 recettes statiques de secours (A.5) pour ne jamais bloquer le flux.
-SSE Reconnection : Implémente un "Resume Token" : si le stream coupe, le frontend tente de se reconnecter une fois en conservant les images déjà reçues.
-Backpressure : Valide le desiredSize du controller SSE pour éviter les fuites de mémoire sur les connexions lentes.
-📋 AXE 4 : CALIBRATION FINALE (Axes 8 & 12)
-Objectif : Unifier les forces.
-Source Unique : Supprime les derniers "defaults" de aiClient.ts (L2310, L2565). Tout DOIT passer par universalMatrix.ts.
-Parallel Scoring : Dans enhance-image, lance l'upload S3 et le scoring Gemini en parallèle pour chaque variant (gain de 3-5s par image).
-💎 POURQUOI CE PLAN EST LE PLUS INTELLIGENT ?
-Rétention Immédiate : L'utilisateur qui voit une barre de progression précise et un badge "Recommandé" ne quitte pas l'appli.
-Crédibilité Pro : On affiche les coulisses de l'IA (Analyse biométrique) pendant qu'il attend. Ça justifie le prix de l'abonnement.
-Solidité Industrielle : Avec les Fallbacks et le Resume Token, ton appli devient "Insubmersible".
-Une fois cette Vague 5 terminée, on aura un score global autour de 75-80/100. On pourra alors lancer la Vague 6 (Le Tueur de Géants : Upscaling & Character Lock) pour le 100/100 final.
+Claude, ne te contente pas de réparer les tuyaux, installe le poste de pilotage."
+🛑 PROTOCOLE DE GÉNIE :
+APPLIQUE @PROMPT_UNIVERSAL_INSTRUCTIONS rigoureusement.
+UTILISE TES SKILLS : analytics-tracking (mesure), copywriting (autorité), onboarding-cro (fluidité).
+BASH TESTING : Chaque modification de flux SSE doit être validée par un curl.
+📋 PILIER 1 : L'INSUBMERSIBLE (Plomberie & Résilience)
+SSE Backpressure (A.2) : Check controller.desiredSize (wait 100ms si saturé). Stop auto si request.signal.abort.
+Global Timeout (A.3) : Promise.race 120s sur les variants. Zéro "hang" infini.
+Static Rescue (A.5) : Si Gemini Analyse échoue, injecte les 4 recettes statiques de secours par catégorie. L'image DOIT sortir.
+📋 PILIER 2 : L'EXPÉRIENCE "SCANNER EXPERT" (UX d'attente)
+Heartbeat Pro (C.4) : Enrichis le signal avec {stage, model, elapsed, estimated}.
+Live Analysis (C.5) : Affiche les résultats de l'analyse Gemini (skin tone, framing) dès qu'ils sont connus, PENDANT que Nano génère. Fin du trou noir UX.
+ETA Bar (C.7) : Implémente la barre de progression avec compte à rebours réel.
+📋 PILIER 3 : L'ORACLE DÉCISIONNEL (Auto-Pilot)
+Ranking Backend (C.1) : Calcule le bestVariantIndex et le ranking par score composite.
+Expert's Choice UI (C.2 + C.3) :
+Badge "⭐ Expert's Choice" sur le variant #1.
+Bouton "Accept Expert's Choice" au-dessus du carousel (via copywriting pro).
+Pre-sélection automatique de ce variant.
+📋 PILIER 4 : CALIBRATION & SOURCE UNIQUE
+Strength Unification (CM1) : Supprime les defaults dans aiClient.ts. La force doit venir exclusivement de universalMatrix.ts.
+Parallel Scoring (LP2) : Upload S3 et Scoring Gemini en parallèle pour chaque variant (gain de 5s par image).
+LIVRABLE : Une application qui communique, qui protège ses ressources et qui décide pour l'utilisateur

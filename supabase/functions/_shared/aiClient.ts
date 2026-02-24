@@ -9,7 +9,7 @@ import {
   RefinementGoal
 } from "./types/gemini.ts";
 // 🎯 v14 SSOT: Universal Matrix is the single source of truth for all strength values
-import { getModelStrength, getEdgeBlendStrength } from "./universalMatrix.ts";
+import { getModelStrength, getEdgeBlendStrength, MASTER_CANVAS_STRENGTH } from "./universalMatrix.ts";
 
 // Note: corsHeaders moved to corsHeaders.ts - use getCorsHeaders() instead
 
@@ -3514,7 +3514,8 @@ The extension must be a SEAMLESS CLONE of the original's atmospheric profile.
   // ═══════════════════════════════════════════════════════════════════════════
   // STEP 6: CALL NANO (Strength 0.42 - preserve subject, only reconstruct edges)
   // ═══════════════════════════════════════════════════════════════════════════
-  const MASTER_CANVAS_STRENGTH = 0.42;  // v12.9.11: Reduced from 0.60 to minimize subject modification
+  // v14.7: Strength now imported from universalMatrix.ts (single source of truth)
+  // MASTER_CANVAS_STRENGTH = 0.42 — imported at top of file
 
   console.log(`[MasterCanvas] 🍌 STEP 6: Calling NANO BANANA with prepared canvas`);
   console.log(`[MasterCanvas]    Strength: ${MASTER_CANVAS_STRENGTH}`);

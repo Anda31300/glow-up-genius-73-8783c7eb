@@ -651,6 +651,12 @@ export const EDGE_BLEND_MAP: EdgeBlendEntry[] = [
 export const EDGE_BLEND_DEFAULT = 0.22;
 
 /**
+ * v14.7: Master Canvas strength — single source of truth.
+ * Previously hardcoded as 0.42 in aiClient.ts:3517.
+ */
+export const MASTER_CANVAS_STRENGTH = 0.42;
+
+/**
  * v14.6 CM1: Category-aware edge blend strength — single source of truth.
  * Replaces inline hardcoded values in aiClient.ts.
  */

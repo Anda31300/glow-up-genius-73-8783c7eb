@@ -760,9 +760,14 @@ serve(async (req) => {
               stage: currentStage,
               model: bananaModel,
               elapsed_ms: elapsedMs,
-              estimated_total_ms: ESTIMATED_TOTAL_MS
+              estimated_total_ms: ESTIMATED_TOTAL_MS,
+              // v14.7: Resume Token — allows frontend to know which variants are already complete
+              resumeToken: {
+                completedVariants: variantScoresCollector.map(v => v.index),
+                totalExpected: iterations,
+              },
             });
-            console.log(`[Heartbeat] 💓 #${heartbeatCount} - stage:${currentStage} elapsed:${elapsedMs}ms`);
+            console.log(`[Heartbeat] 💓 #${heartbeatCount} - stage:${currentStage} elapsed:${elapsedMs}ms completed:${variantScoresCollector.length}/${iterations}`);
           }, 5000); // Every 5 seconds
 
           // 🚀 PARALLEL GENERATION: Create all variant promises
@@ -2093,6 +2098,34 @@ serve(async (req) => {
 
           console.log(`[enhance-image] 🏆 RANKING: best=#${bestVariantIndex} (${bestScore.toFixed(1)}/10), order=[${ranking.join(',')}]`);
 
+          // 🎯 v14.7: Generate dynamic expertise summary for Expert's Choice banner
+          const bestScores = variantScoresCollector.find(v => v.index === bestVariantIndex)?.scores || {};
+          const expertSummaryParts: string[] = [];
+          const identity = (bestScores as Record<string, number>).identity_preservation || 0;
+          const aesthetic = (bestScores as Record<string, number>).aesthetic_appeal || 0;
+          const technical = (bestScores as Record<string, number>).technical_quality || 0;
+          const theme = (bestScores as Record<string, number>).theme_relevance || 0;
+
+          // Pick the 2 strongest dimensions for the summary
+          const dims = [
+            { key: 'identity', score: identity, en: 'Identity perfectly preserved', fr: 'Identité parfaitement préservée' },
+            { key: 'aesthetic', score: aesthetic, en: 'Outstanding visual quality', fr: 'Qualité visuelle remarquable' },
+            { key: 'technical', score: technical, en: 'Optimal optical clarity', fr: 'Clarté optique optimale' },
+            { key: 'theme', score: theme, en: 'Ideal thematic match', fr: 'Correspondance thématique idéale' },
+          ].sort((a, b) => b.score - a.score);
+
+          if (dims[0].score >= 7) expertSummaryParts.push(dims[0].key);
+          if (dims[1].score >= 7) expertSummaryParts.push(dims[1].key);
+
+          const expertSummary = {
+            topDimensions: expertSummaryParts,
+            labels: {
+              en: dims.filter(d => d.score >= 7).slice(0, 2).map(d => d.en),
+              fr: dims.filter(d => d.score >= 7).slice(0, 2).map(d => d.fr),
+            },
+            detailedScores: { identity, aesthetic, technical, theme },
+          };
+
           const failedVariantIndices: number[] = [];
 
           await sendEvent({
@@ -2112,6 +2145,8 @@ serve(async (req) => {
             bestScore,
             ranking,
             autoSelected: bestScore >= AUTOPILOT_THRESHOLD,
+            // 🎯 v14.7: Dynamic expertise summary for copywriting-style messages
+            expertSummary,
             // 🤖 v14.7: Auto-Pilot v2 metadata
             autoPilot: autoPilotTriggered,
             autoPilotScore: autoPilotTriggered ? autoPilotTriggerScore : undefined,

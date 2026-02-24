@@ -58,6 +58,8 @@ interface VariantCarouselProps {
   sseRequestBody?: Record<string, unknown>;
   // 🏆 v14.2: Expert's Choice — backend-selected best variant
   bestVariantIndex?: number | null;
+  // v14.7: Dynamic expertise reasoning for Expert's Choice
+  expertReasoning?: string | null;
   // v14.5 C.3: Accept Expert's Choice callback
   onAcceptExpert?: (index: number) => void;
   // 🤖 v14.7: Auto-Pilot v2 savings banner
@@ -85,6 +87,7 @@ export const VariantCarousel = ({
   sseRequestBody,
   // 🏆 v14.2: Expert's Choice
   bestVariantIndex,
+  expertReasoning,
   // v14.5 C.3: Accept Expert's Choice
   onAcceptExpert,
   // 🤖 v14.7: Auto-Pilot v2
@@ -301,19 +304,26 @@ export const VariantCarousel = ({
 
                   {/* 🏆 v14.2: Expert's Choice badge + v14.5 C.3: Accept button */}
                   {bestVariantIndex === idx && (
-                    <div className="absolute top-2 left-2 flex flex-col gap-1 animate-fade-in">
+                    <div className="absolute top-2 left-2 flex flex-col gap-1 animate-fade-in max-w-[70%]">
                       <div className="bg-amber-500/95 backdrop-blur-sm px-2.5 py-1 rounded-full border border-amber-300/40 shadow-lg">
                         <span className="text-white text-xs font-bold">
                           Expert&apos;s Choice
                         </span>
                       </div>
+                      {expertReasoning && (
+                        <div className="bg-black/60 backdrop-blur-sm px-2 py-1 rounded-lg">
+                          <span className="text-white/90 text-[10px] leading-tight line-clamp-2">
+                            {expertReasoning}
+                          </span>
+                        </div>
+                      )}
                       {onAcceptExpert && (
                         <Button
                           size="sm"
                           className="bg-amber-500 hover:bg-amber-600 text-white text-xs h-7 px-2"
                           onClick={(e) => { e.stopPropagation(); onAcceptExpert(idx); }}
                         >
-                          Accept Expert&apos;s Choice
+                          {language === 'fr' ? 'Accepter' : 'Accept'}
                         </Button>
                       )}
                     </div>

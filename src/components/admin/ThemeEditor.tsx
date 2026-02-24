@@ -29,6 +29,7 @@ import {
 } from '@/lib/themePresets';
 
 const CUSTOM_THEMES_KEY = 'gug-custom-themes';
+const PALETTE_CONFIG_KEY = 'gug-palette-config';
 
 interface ThemeConfig {
   default_family: ThemeFamily;
@@ -60,24 +61,36 @@ export default function ThemeEditor() {
   async function loadConfig() {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('theme_config' as string)
-        .select('config_key, config_value');
-
-      if (error) {
-        console.warn('[ThemeEditor] Could not load config:', error.message);
-        setLoading(false);
-        return;
+      // Primary: load from localStorage (always available)
+      const stored = localStorage.getItem(PALETTE_CONFIG_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as ThemeConfig;
+        if (parsed.enabled_families && parsed.premium_families) {
+          setConfig(parsed);
+          setLoading(false);
+          return;
+        }
       }
 
-      if (data && Array.isArray(data)) {
-        const cfg = { ...DEFAULT_CONFIG };
-        for (const row of data as Array<{ config_key: string; config_value: unknown }>) {
-          if (row.config_key === 'default_family') cfg.default_family = row.config_value as ThemeFamily;
-          if (row.config_key === 'enabled_families') cfg.enabled_families = row.config_value as ThemeFamily[];
-          if (row.config_key === 'premium_families') cfg.premium_families = row.config_value as ThemeFamily[];
+      // Fallback: try Supabase if localStorage is empty
+      try {
+        const { data, error } = await supabase
+          .from('theme_config' as string)
+          .select('config_key, config_value');
+
+        if (!error && data && Array.isArray(data)) {
+          const cfg = { ...DEFAULT_CONFIG };
+          for (const row of data as Array<{ config_key: string; config_value: unknown }>) {
+            if (row.config_key === 'default_family') cfg.default_family = row.config_value as ThemeFamily;
+            if (row.config_key === 'enabled_families') cfg.enabled_families = row.config_value as ThemeFamily[];
+            if (row.config_key === 'premium_families') cfg.premium_families = row.config_value as ThemeFamily[];
+          }
+          setConfig(cfg);
+          // Sync to localStorage for future loads
+          localStorage.setItem(PALETTE_CONFIG_KEY, JSON.stringify(cfg));
         }
-        setConfig(cfg);
+      } catch {
+        // Supabase unavailable — use defaults (already set)
       }
     } catch (err) {
       console.error('[ThemeEditor] Load error:', err);
@@ -153,17 +166,24 @@ export default function ThemeEditor() {
   async function saveConfig() {
     setSaving(true);
     try {
-      const updates = [
-        { config_key: 'default_family', config_value: config.default_family },
-        { config_key: 'enabled_families', config_value: config.enabled_families },
-        { config_key: 'premium_families', config_value: config.premium_families },
-      ];
+      // Primary: save to localStorage (always works)
+      localStorage.setItem(PALETTE_CONFIG_KEY, JSON.stringify(config));
 
-      for (const u of updates) {
-        const { error } = await supabase
-          .from('theme_config' as string)
-          .upsert(u, { onConflict: 'config_key' });
-        if (error) throw error;
+      // Secondary: try to sync to Supabase (non-blocking)
+      try {
+        const updates = [
+          { config_key: 'default_family', config_value: config.default_family },
+          { config_key: 'enabled_families', config_value: config.enabled_families },
+          { config_key: 'premium_families', config_value: config.premium_families },
+        ];
+        for (const u of updates) {
+          await supabase
+            .from('theme_config' as string)
+            .upsert(u, { onConflict: 'config_key' });
+        }
+      } catch {
+        // Supabase sync failed — localStorage save is sufficient
+        console.warn('[ThemeEditor] Supabase sync skipped (table may not exist)');
       }
 
       toast.success(fr ? 'Configuration sauvegardée' : 'Configuration saved');

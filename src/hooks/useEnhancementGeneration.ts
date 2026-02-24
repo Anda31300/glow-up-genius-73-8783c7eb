@@ -364,11 +364,27 @@ export async function executeGeneration(
     resetStalledWatchdog();
 
     let buffer = '';
+    let receivedComplete = false; // v14.7: Track if we got a proper 'complete' event
+
     while (true) {
       const { done, value } = await reader.read();
       if (done) {
         if (watchdogTimer) clearTimeout(watchdogTimer);
         if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
+
+        // v14.7 RESUME TOKEN: If stream ended without 'complete', variants are preserved
+        if (!receivedComplete) {
+          const existingImages = ctx.enhancedImages || [];
+          if (existingImages.length > 0) {
+            console.warn(`[SSE] Stream ended without 'complete' event. ${existingImages.length} variant(s) preserved.`);
+            toast.warning(ctx.language === 'fr'
+              ? `Connexion interrompue — ${existingImages.length} variante(s) récupérée(s)`
+              : `Connection interrupted — ${existingImages.length} variant(s) recovered`);
+            ctx.setEnhancing(false);
+            ctx.setGenerationProgress(null);
+            ctx.setEnhancementDone(true);
+          }
+        }
         break;
       }
 
@@ -472,6 +488,7 @@ export async function executeGeneration(
           toast.error(errorMessage);
           return;
         } else if (data.type === 'complete') {
+          receivedComplete = true; // v14.7: Mark proper completion
           if (watchdogTimer) clearTimeout(watchdogTimer);
           if (stalledProgressTimer) clearTimeout(stalledProgressTimer);
 
@@ -525,11 +542,21 @@ export async function executeGeneration(
 
             // v14.7 C.6: Auto-Pilot v2 — if best score >= 8.5, auto-select
             if (data.autoSelected === true) {
+              // v14.7: Dynamic expertise summary from backend scoring
+              const summary = data.expertSummary as { labels?: { en?: string[]; fr?: string[] } } | undefined;
+              const summaryLabels = summary?.labels?.[ctx.language === 'fr' ? 'fr' : 'en'] || [];
+              const summaryText = summaryLabels.length > 0
+                ? summaryLabels.join(' — ')
+                : '';
+              const scoreText = `Score ${((data.bestScore as number) || 0).toFixed(1)}/10`;
+
               ctx.setAutoModeInfo({
                 chosenMode: 'auto-pilot',
-                reasoning: ctx.language === 'fr'
-                  ? `Score ${((data.bestScore as number) || 0).toFixed(1)} >= 8.5 — sélection automatique`
-                  : `Score ${((data.bestScore as number) || 0).toFixed(1)} >= 8.5 — auto-selected`
+                reasoning: summaryText
+                  ? `${scoreText} — ${summaryText}`
+                  : (ctx.language === 'fr'
+                    ? `${scoreText} >= 8.5 — sélection automatique`
+                    : `${scoreText} >= 8.5 — auto-selected`)
               });
             }
           }

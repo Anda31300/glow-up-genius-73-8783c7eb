@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Check, Sun, Moon, Lock, RotateCcw, Sparkles } from "lucide-react";
 import { useTheme, THEME_FAMILIES, type ThemeFamily } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -7,14 +8,33 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
-/** Premium base themes require Basic+ subscription */
-const PREMIUM_FAMILIES = new Set<ThemeFamily>(['neon', 'golden', 'arctic', 'sakura']);
+/** Fallback premium families (used if admin hasn't configured) */
+const FALLBACK_PREMIUM: ThemeFamily[] = ['neon', 'golden', 'arctic', 'sakura'];
 const DEFAULT_THEME_FAMILY: ThemeFamily = 'coral';
+const PALETTE_CONFIG_KEY = 'gug-palette-config';
 
 /** Map colorBase → primary color for custom theme swatches */
 const COLOR_BASE_MAP: Record<string, { primary: string; accent: string }> = {};
 for (const f of THEME_FAMILIES) {
   COLOR_BASE_MAP[f.id] = { primary: f.primary, accent: f.accent };
+}
+
+/** Read admin palette config from localStorage */
+function readPaletteConfig(): { enabled: Set<ThemeFamily>; premium: Set<ThemeFamily> } {
+  try {
+    const raw = localStorage.getItem(PALETTE_CONFIG_KEY);
+    if (raw) {
+      const cfg = JSON.parse(raw);
+      return {
+        enabled: new Set<ThemeFamily>(cfg.enabled_families || THEME_FAMILIES.map(f => f.id)),
+        premium: new Set<ThemeFamily>(cfg.premium_families || FALLBACK_PREMIUM),
+      };
+    }
+  } catch { /* ignore */ }
+  return {
+    enabled: new Set<ThemeFamily>(THEME_FAMILIES.map(f => f.id)),
+    premium: new Set<ThemeFamily>(FALLBACK_PREMIUM),
+  };
 }
 
 export const ThemeSelector = () => {
@@ -26,10 +46,25 @@ export const ThemeSelector = () => {
   const { subscriptionStatus, isAdmin } = useCredits();
   const fr = language === 'fr';
 
+  // Read admin-configured palette settings
+  const [paletteConfig, setPaletteConfig] = useState(readPaletteConfig);
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === PALETTE_CONFIG_KEY) setPaletteConfig(readPaletteConfig());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const canAccessPremium = isAdmin || subscriptionStatus !== 'freemium';
 
+  // Filter families based on admin config (admins see all)
+  const visibleFamilies = isAdmin
+    ? THEME_FAMILIES
+    : THEME_FAMILIES.filter(f => paletteConfig.enabled.has(f.id));
+
   const handleSelectFamily = (id: ThemeFamily) => {
-    if (PREMIUM_FAMILIES.has(id) && !canAccessPremium) {
+    if (paletteConfig.premium.has(id) && !canAccessPremium) {
       toast.info(
         fr
           ? 'Ce thème est réservé aux abonnés Basic+'
@@ -83,9 +118,9 @@ export const ThemeSelector = () => {
           {fr ? 'Palettes de couleurs' : 'Color Palettes'}
         </p>
         <div className="grid grid-cols-3 gap-2">
-          {THEME_FAMILIES.map((t) => {
+          {visibleFamilies.map((t) => {
             const isSelected = family === t.id && !isCustomActive;
-            const isPremium = PREMIUM_FAMILIES.has(t.id);
+            const isPremium = paletteConfig.premium.has(t.id);
             const isLocked = isPremium && !canAccessPremium;
 
             return (

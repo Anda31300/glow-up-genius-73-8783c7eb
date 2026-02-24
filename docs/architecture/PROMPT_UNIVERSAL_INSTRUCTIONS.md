@@ -541,6 +541,70 @@ Avant de valider toute modification, répondre OUI à chaque question:
 5. **NULL-SAFE PAR DÉFAUT** - Toujours gérer undefined/null
 6. **EXEMPLES = SCHÉMA** - Les exemples doivent toujours refléter le schéma actuel
 7. **CLARIFIER AVANT D'AGIR** - Poser des questions et proposer des plans AVANT de coder
+8. **RÈGLE "30 TO 3"** - Appliquer systématiquement pour toute décision technique significative
+
+---
+
+## 🧠 RÈGLE "30 TO 3" — Méthodologie de Décision Optimale
+
+**Origine:** Nexus Oracle (consult-oracle/index.ts) — Utilisée par l'IA pour évaluer les corrections.
+**Portée:** S'applique à TOUTE décision technique significative (architecture, vagues, bug fixes, refactoring).
+
+### Principe
+
+```
+1. SIMULER MENTALEMENT 30 PLANS possibles
+   - Varier les approches: refactoring, ajout, suppression, remplacement, contournement...
+   - Considérer les angles: performance, UX, maintenabilité, sécurité, coût API, rétrocompatibilité
+   - Inclure les plans "fous" (parfois le meilleur plan est contre-intuitif)
+
+2. ÉVALUER CHAQUE PLAN sur 3 axes:
+   - Impact (1-10): Quel gain concret pour l'utilisateur/le système ?
+   - Faisabilité (1-10): Complexité d'implémentation, risque de régression ?
+   - Rapport effort/valeur (1-10): Le jeu en vaut-il la chandelle ?
+
+3. NE PRÉSENTER QUE LES 3 MEILLEURS au format:
+   ┌─────────────────────────────────────────────────────────────┐
+   │ 🏆 PLAN A (RECOMMANDÉ): [Titre]                            │
+   │    Impact: X/10 | Faisabilité: X/10 | Effort/Valeur: X/10  │
+   │    Pourquoi: [1-2 phrases]                                  │
+   │    Fichiers: [liste des fichiers impactés]                  │
+   │    Risques: [régressions possibles]                         │
+   ├─────────────────────────────────────────────────────────────┤
+   │ PLAN B: [Titre]                                             │
+   │    Impact: X/10 | Faisabilité: X/10 | Effort/Valeur: X/10  │
+   │    Pourquoi: [1-2 phrases]                                  │
+   ├─────────────────────────────────────────────────────────────┤
+   │ PLAN C: [Titre]                                             │
+   │    Impact: X/10 | Faisabilité: X/10 | Effort/Valeur: X/10  │
+   │    Pourquoi: [1-2 phrases]                                  │
+   └─────────────────────────────────────────────────────────────┘
+```
+
+### Quand appliquer la règle "30 TO 3" ?
+
+```
+✅ OBLIGATOIRE:
+   - Planification d'une nouvelle vague de développement
+   - Décision d'architecture (nouveau composant, refactoring majeur)
+   - Correction d'un bug CRITICAL ou HIGH de l'audit
+   - Choix entre plusieurs approches d'implémentation
+   - Réponse à un feedback Oracle (Fix A / Fix B / Fix C)
+
+❌ PAS NÉCESSAIRE:
+   - Fix trivial (typo, import manquant)
+   - Tâche explicitement spécifiée par l'utilisateur (pas de choix)
+   - Ajout d'un champ simple dans un type
+```
+
+### Anti-patterns
+
+```
+❌ Présenter les 30 plans (surcharge cognitive)
+❌ Présenter 1 seul plan sans alternatives (biais de confirmation)
+❌ Évaluer sur un seul axe (ex: "le plus rapide" sans considérer la maintenabilité)
+❌ Ignorer les plans non-conventionnels (parfois supprimer du code > en ajouter)
+```
 
 ---
 
