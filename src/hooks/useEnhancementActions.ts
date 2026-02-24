@@ -246,7 +246,6 @@ export async function executeSelectImage(
         intensityRange: ctx.enhancementMode === 'subtle' ? '15-30%' : ctx.enhancementMode === 'intense' ? '60-85%' : '35-60%',
         preservationLevel: variantIndex === 0 ? 60 : 42
       };
-      // @ts-ignore - selected_recipe exists in DB but types.ts not yet regenerated
       await supabase.from('history').update({ selected_recipe: selectedRecipe } as Record<string, unknown>).eq('id', ctx.historyId);
     }
 

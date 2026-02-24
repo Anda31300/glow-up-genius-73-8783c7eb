@@ -2,6 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { initSentry, captureException, flush as sentryFlush } from "../_shared/sentryHelper.ts";
 import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
+import { getOverrides } from "../_shared/overrideReader.ts";
+import { buildCompactOraclePrompt } from "../_shared/oracleKnowledge.ts";
 
 /**
  * Phase 7: Nexus Oracle — TELEGRAM COMMAND CENTER
@@ -20,7 +22,7 @@ import { validateContentType, createUnsupportedMediaTypeResponse } from "../_sha
  *    → Fix C: Dismiss / mark as guardrail
  */
 
-const GEMINI_MODEL = 'gemini-3-flash-preview';
+const GEMINI_MODEL = 'gemini-2.5-flash-preview-05-20';
 
 // ─── Throttle: prevent auto-report spam ─────────────────────────
 // Key = source function name, Value = timestamp of last notification
@@ -111,62 +113,11 @@ function buildInlineKeyboard(feedbackId: string) {
   };
 }
 
-// ─── Oracle prompt (reuses consult-oracle logic) ────────────────
-
-function buildOraclePrompt(data: {
-  feedbackType: string;
-  bugCategory?: string;
-  description?: string;
-  variantScores: Record<string, unknown> | null;
-  sseRequestBody: Record<string, unknown> | null;
-}): string {
-  return `Tu es l'Oracle du système Glow Up Genius v14.6. Un système d'amélioration d'images par IA.
-
-RAPPORT DE ${data.bugCategory ? 'BUG' : 'SUGGESTION'} :
-- Type: ${data.bugCategory || 'suggestion'}
-- Description utilisateur: ${data.description || 'Aucune description'}
-- Scores de la variante: ${JSON.stringify(data.variantScores || {}, null, 2)}
-- Configuration SSE utilisée: ${JSON.stringify(data.sseRequestBody || {}, null, 2)}
-
-CONSTANTES ACTUELLES DU SYSTÈME (overridables) :
-- BLUR_BOOST_AMOUNT = 0.20 (cap: 0.70)
-- GROUP_MIN_STRENGTH = 0.65
-- OUTPAINTING_MIN_STRENGTH = 0.80
-- MASTER_CANVAS_MAX_STRENGTH = 0.42
-- WATERMARK_CONFIG.opacity = 0.20
-- NANO_MATRIX strength (faithful): subtle=0.38, balanced=0.48, intense=0.58
-- NANO_MATRIX strength (creative): subtle=0.55, balanced=0.70, intense=0.85
-- FLUX_MATRIX strength (faithful): subtle=0.30, balanced=0.40, intense=0.50
-- FLUX_MATRIX strength (creative): subtle=0.40, balanced=0.55, intense=0.68
-
-RÈGLE 30 TO 3 : Simule mentalement 30 plans de correction. Présente les 3 meilleurs :
-
-Réponds en JSON strict avec cette structure exacte :
-{
-  "analysis": "Brève analyse du problème (2-3 phrases)",
-  "optionA": {
-    "label": "Hotfix DB",
-    "description": "Description courte de la correction",
-    "overrides": [
-      { "key": "NOM_CONSTANTE", "value": NOUVELLE_VALEUR, "scope": { "category": null, "subcategory": null, "derivative": null } }
-    ],
-    "expectedImpact": "Impact attendu sur les scores"
-  },
-  "optionB": {
-    "label": "Commit GitHub",
-    "description": "Description de la modification code",
-    "file": "chemin/du/fichier.ts",
-    "diffSuggestion": "Description du changement à effectuer",
-    "expectedImpact": "Impact attendu"
-  },
-  "optionC": {
-    "label": "Test / Garde-fou",
-    "type": "regression_test",
-    "description": "Description du test ou garde-fou à ajouter",
-    "expectedImpact": "Protection future"
-  }
-}`;
-}
+// ─── Oracle prompt (v16.0: uses shared oracleKnowledge module) ──────────────
+// Full architecture knowledge is now centralized in _shared/oracleKnowledge.ts
+// Sources: GLOW_UP_SYSTEM_ARCHITECTURE.md, PROMPT_UNIVERSAL_INSTRUCTIONS.md,
+//          MATRICE_FORCE_FINALE.md, EXPLICATION_MODES_BACKEND.md,
+//          FLUX_COMPLET_FAITHFUL_VS_CREATIVE.txt
 
 async function callOracle(prompt: string): Promise<Record<string, unknown> | null> {
   const apiKey = Deno.env.get('GOOGLE_API_KEY');
@@ -184,9 +135,8 @@ async function callOracle(prompt: string): Promise<Record<string, unknown> | nul
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.3,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 4096,
         responseMimeType: 'application/json',
-        thinkingConfig: { thinkingLevel: 'minimal' },
       },
     }),
   });
@@ -446,15 +396,29 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
   }
 
   // Call Oracle and send detailed plans as second message
-  // Skip Oracle for auto-reports (no meaningful user description to analyze)
-  if (feedbackId && isBug && !isAutoReport) {
+  // v15.0: Oracle now runs for auto-reports too (they contain meaningful scoring data)
+  if (feedbackId && isBug) {
     try {
-      const oraclePrompt = buildOraclePrompt({
+      // v15.0: Load overrides to give Oracle current system state
+      let overridesSection = '';
+      try {
+        const oracleSupa = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+        const sseCat = (sseRequestBody as Record<string, unknown>)?.category as string | undefined;
+        const sseSub = (sseRequestBody as Record<string, unknown>)?.subCategory as string | undefined;
+        const sseDeriv = ((sseRequestBody as Record<string, unknown>)?.derivatives as string[] | undefined)?.[0];
+        const activeOv = await getOverrides(oracleSupa, sseCat, sseSub, sseDeriv);
+        if (activeOv.size > 0) {
+          overridesSection = `\nOverrides actifs (${activeOv.size}): ${Array.from(activeOv.entries()).map(([k, v]) => `${k}=${v}`).join(', ')}`;
+        }
+      } catch { /* non-blocking */ }
+
+      const oraclePrompt = buildCompactOraclePrompt({
         feedbackType,
         bugCategory,
         description,
         variantScores: variantScores || null,
         sseRequestBody: sseRequestBody || null,
+        overridesSection,
       });
       const oracleResponse = await callOracle(oraclePrompt);
 
@@ -482,8 +446,14 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
             .join('\n');
         }
 
-        const oracleText = `🔮 *ORACLE — 3 Plans (30→3)*
+        const rootCause = oracleResponse.rootCause || 'unknown';
+        const severity = oracleResponse.severity || 'medium';
+        const recommended = oracleResponse.recommended || '?';
+        const severityEmoji = severity === 'critical' ? '🔴' : severity === 'high' ? '🟠' : severity === 'medium' ? '🟡' : '🟢';
 
+        const oracleText = `🔮 *ORACLE v15 — 3 Plans (30→3)*
+
+${severityEmoji} *Sévérité:* ${severity} | *Cause:* ${rootCause} | *Recommandé:* ${recommended}
 📋 *Analyse:* ${analysis}
 
 🔧 *Option A — ${optA?.label || 'Hotfix DB'}*
@@ -491,16 +461,16 @@ ${optA?.description || '—'}
 ${overridesDetail ? `\`\`\`\n${overridesDetail}\n\`\`\`` : ''}
 📈 ${optA?.expectedImpact || '—'}
 
-💻 *Option B — ${optB?.label || 'Commit GitHub'}*
+💻 *Option B — ${optB?.label || 'Code Patch'}*
 ${optB?.description || '—'}
-📄 Fichier: \`${optB?.file || '?'}\`
+📄 \`${optB?.file || '?'}\` ${optB?.lineRange ? `(${optB.lineRange})` : ''}
 📈 ${optB?.expectedImpact || '—'}
 
 🛡️ *Option C — ${optC?.label || 'Garde-fou'}*
 ${optC?.description || '—'}
 📈 ${optC?.expectedImpact || '—'}
 
-👆 Utilisez les boutons du message précédent pour appliquer.`;
+👆 Boutons ci-dessus pour appliquer.`;
 
         await telegramApi('sendMessage', {
           chat_id: chatId,
@@ -632,7 +602,7 @@ async function handleCallbackQuery(
     resultText = `✅ Fix A appliqué — ${overrides?.length || 0} override(s) en DB`;
   }
 
-  // ─── FIX B: GitHub auto-commit ─────────────────────────
+  // ─── FIX B: Show code patch details (v15.0: no more auto-commit of prose) ─────
   else if (action === 'fix_b') {
     if (!oracle?.optionB) {
       await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: '❌ Oracle response missing' });
@@ -640,94 +610,39 @@ async function handleCallbackQuery(
     }
 
     const optB = oracle.optionB as Record<string, unknown>;
-    const GITHUB_PAT = Deno.env.get('GITHUB_PAT');
-    const GITHUB_REPO = Deno.env.get('GITHUB_REPO');
-    const GITHUB_BRANCH = Deno.env.get('GITHUB_BRANCH') || 'main';
 
-    if (!GITHUB_PAT || !GITHUB_REPO) {
-      await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: '❌ GitHub not configured' });
-      return new Response(JSON.stringify({ error: 'GitHub not configured' }), { status: 500 });
-    }
+    // v15.0: Instead of auto-committing prose as code (which was BROKEN),
+    // send the patch details to Telegram so the admin can review and apply manually
+    const patchFile = optB.file || '?';
+    const patchRange = optB.lineRange || optB.diffSuggestion || 'N/A';
+    const patchCurrent = optB.currentCode || '';
+    const patchFix = optB.suggestedFix || optB.diffSuggestion || 'No fix provided';
 
-    const ghHeaders = {
-      'Authorization': `Bearer ${GITHUB_PAT}`,
-      'Accept': 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    };
-    const apiBase = `https://api.github.com/repos/${GITHUB_REPO}`;
+    const patchMessage = `💻 *Fix B — Code Patch*
 
-    // 🛡️ v14.2: Pre-validate GITHUB_PAT before 6-step commit flow
-    try {
-      const patCheck = await fetch(`${apiBase}`, { headers: ghHeaders });
-      if (!patCheck.ok) {
-        const errText = await patCheck.text().catch(() => '');
-        console.error(`[telegram-handler] GITHUB_PAT validation failed: ${patCheck.status} ${errText}`);
-        await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: `❌ GitHub PAT invalid (${patCheck.status})`, show_alert: true });
-        return new Response(JSON.stringify({ error: `GitHub PAT invalid: ${patCheck.status}` }), { status: 401 });
-      }
-    } catch (patErr) {
-      console.error('[telegram-handler] GITHUB_PAT pre-check network error:', patErr);
-      await telegramApi('answerCallbackQuery', { callback_query_id: callbackId, text: '❌ GitHub unreachable' });
-      return new Response(JSON.stringify({ error: 'GitHub unreachable' }), { status: 502 });
-    }
+📄 Fichier: \`${patchFile}\`
+📍 Lignes: \`${patchRange}\`
 
-    try {
-      // GitHub 6-step commit flow
-      const refRes = await fetch(`${apiBase}/git/refs/heads/${GITHUB_BRANCH}`, { headers: ghHeaders });
-      if (!refRes.ok) throw new Error(`ref failed: ${refRes.status}`);
-      const refData = await refRes.json();
-      const latestSha = refData.object.sha;
+${patchCurrent ? `*Code actuel:*\n\`\`\`\n${String(patchCurrent).substring(0, 500)}\n\`\`\`\n` : ''}
+*Fix suggéré:*
+\`\`\`
+${String(patchFix).substring(0, 800)}
+\`\`\`
 
-      const commitRes = await fetch(`${apiBase}/git/commits/${latestSha}`, { headers: ghHeaders });
-      const commitData = await commitRes.json();
+⚠️ _Review et appliquez manuellement via Claude Code ou votre éditeur._`;
 
-      const fileContent = String(optB.diffSuggestion || '// Oracle suggested fix');
-      const blobRes = await fetch(`${apiBase}/git/blobs`, {
-        method: 'POST',
-        headers: { ...ghHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: fileContent, encoding: 'utf-8' }),
-      });
-      const blobData = await blobRes.json();
+    await telegramApi('sendMessage', {
+      chat_id: senderChatId,
+      text: patchMessage,
+      parse_mode: 'Markdown',
+    });
 
-      const treeRes = await fetch(`${apiBase}/git/trees`, {
-        method: 'POST',
-        headers: { ...ghHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          base_tree: commitData.tree.sha,
-          tree: [{ path: String(optB.file), mode: '100644', type: 'blob', sha: blobData.sha }],
-        }),
-      });
-      const treeData = await treeRes.json();
+    await supabase
+      .from('user_feedback')
+      .update({ applied_option: 'B', status: 'in_review', resolved_at: new Date().toISOString() })
+      .eq('id', feedbackId);
 
-      const newCommitRes = await fetch(`${apiBase}/git/commits`, {
-        method: 'POST',
-        headers: { ...ghHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: `[TELEGRAM-ORACLE-FIX] : user_report_id_${feedbackId}`,
-          tree: treeData.sha,
-          parents: [latestSha],
-        }),
-      });
-      const newCommitData = await newCommitRes.json();
-
-      const updateRes = await fetch(`${apiBase}/git/refs/heads/${GITHUB_BRANCH}`, {
-        method: 'PATCH',
-        headers: { ...ghHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sha: newCommitData.sha }),
-      });
-
-      if (!updateRes.ok) throw new Error(`update ref failed: ${updateRes.status}`);
-
-      await supabase
-        .from('user_feedback')
-        .update({ applied_option: 'B', status: 'resolved', resolved_at: new Date().toISOString() })
-        .eq('id', feedbackId);
-
-      resultText = `✅ Fix B — Commit pushed: ${newCommitData.sha?.slice(0, 7)}`;
-    } catch (ghErr) {
-      console.error('[telegram-handler] GitHub commit failed:', ghErr);
-      resultText = `❌ GitHub commit failed: ${ghErr instanceof Error ? ghErr.message : 'unknown'}`;
-    }
+    resultText = `💻 Fix B — Patch affiché (review manuelle)`;
   }
 
   // ─── FIX C: Dismiss / Garde-fou ────────────────────────

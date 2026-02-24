@@ -85,13 +85,13 @@ class ApiClient {
   private logError(functionName: string, error: unknown, requestBody?: unknown) {
     logger.error(`[API] ${functionName} failed`, error, { requestBody });
 
-    // TODO: Send to error tracking service
-    // if (import.meta.env.PROD) {
-    //   errorTrackingService.captureException(error, {
-    //     tags: { function: functionName },
-    //     extra: { requestBody }
-    //   });
-    // }
+    import('@sentry/react').then(Sentry => {
+      if (error instanceof Error) {
+        Sentry.captureException(error, { tags: { function: functionName }, extra: { requestBody } });
+      } else {
+        Sentry.captureMessage(`API error: ${functionName}`, { level: 'error', tags: { function: functionName }, extra: { error, requestBody } });
+      }
+    }).catch(() => { /* Sentry not available */ });
   }
 }
 

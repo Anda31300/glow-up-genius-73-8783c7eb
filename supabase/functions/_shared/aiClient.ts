@@ -1466,6 +1466,7 @@ export async function callNanoBananaImageGeneration(
     aspectRatio?: string;  // 🎯 v9.6.3: User-selected aspect ratio (priority over auto-detection)
     renderMode?: 'faithful' | 'creative';  // 🛡️ v10.2: For optimizer bypass
     detailLevel?: 'standard' | 'high' | 'ultra';  // 🎯 Phase 3: Resolution control
+    seed?: number;  // 🌱 A2 Seed Bridge: Deterministic seed for Sandbox Replay
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -1609,12 +1610,17 @@ export async function callNanoBananaImageGeneration(
       }
       console.log(`[aiClient] 🔬 Strength: provided=${options?.strength ?? 'none'}, matrix=${defaultStrength}, final=${finalStrength}`);
 
+      // 🌱 A2 Seed Bridge: Deterministic seed for Sandbox Replay
+      const generationSeed = options?.seed ?? Math.floor(Math.random() * 2147483647);
+
       const input: Record<string, unknown> = {
         prompt: cleanPrompt,
         aspect_ratio: finalRatio,
         output_format: "png",
-        prompt_strength: finalStrength  // 🔬 v9.6.4: BLUR BOOST strength applied
+        prompt_strength: finalStrength,  // 🔬 v9.6.4: BLUR BOOST strength applied
+        seed: generationSeed  // 🌱 A2: Reproducible generation
       };
+      console.log(`[aiClient] 🌱 Seed: ${generationSeed}`);
 
       // 🚨 CRITICAL: Negative prompt for ETHICAL protection and QUALITY control
       // ALWAYS include anti-darkening and skin tone protection
@@ -2616,6 +2622,7 @@ export async function callFlux2MaxGeneration(
     aspectRatio?: string;
     renderMode?: 'faithful' | 'creative';
     detailLevel?: 'standard' | 'high' | 'ultra';  // 🎯 Phase 3: Resolution control
+    seed?: number;  // 🌱 A2 Seed Bridge: Deterministic seed for Sandbox Replay
   }
 ): Promise<string | null> {
   const REPLICATE_API_TOKEN = Deno.env.get("REPLICATE_API_TOKEN");
@@ -2696,14 +2703,19 @@ export async function callFlux2MaxGeneration(
       // 🎯 BUILD INPUT (FLUX 2 MAX specific format)
       // ═══════════════════════════════════════════════════════════════
 
+      // 🌱 A2 Seed Bridge: Deterministic seed for Sandbox Replay
+      const generationSeed = options?.seed ?? Math.floor(Math.random() * 2147483647);
+
       const input: Record<string, unknown> = {
         prompt: cleanPrompt,
         aspect_ratio: finalRatio,
         output_format: "jpg",
         output_quality: 90,
         safety_tolerance: 2,
-        prompt_strength: finalStrength
+        prompt_strength: finalStrength,
+        seed: generationSeed  // 🌱 A2: Reproducible generation
       };
+      console.log(`[aiClient] 🌲🌲 🌱 Seed: ${generationSeed}`);
 
       // 🎯 Phase 3 M7: FLUX 4K — megapixels parameter for resolution control
       if (options?.detailLevel === 'high' || options?.detailLevel === 'ultra') {

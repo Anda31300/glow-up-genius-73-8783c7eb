@@ -1,23 +1,26 @@
-Claude, ne te contente pas de réparer les tuyaux, installe le poste de pilotage."
-🛑 PROTOCOLE DE GÉNIE :
-APPLIQUE @PROMPT_UNIVERSAL_INSTRUCTIONS rigoureusement.
-UTILISE TES SKILLS : analytics-tracking (mesure), copywriting (autorité), onboarding-cro (fluidité).
-BASH TESTING : Chaque modification de flux SSE doit être validée par un curl.
-📋 PILIER 1 : L'INSUBMERSIBLE (Plomberie & Résilience)
-SSE Backpressure (A.2) : Check controller.desiredSize (wait 100ms si saturé). Stop auto si request.signal.abort.
-Global Timeout (A.3) : Promise.race 120s sur les variants. Zéro "hang" infini.
-Static Rescue (A.5) : Si Gemini Analyse échoue, injecte les 4 recettes statiques de secours par catégorie. L'image DOIT sortir.
-📋 PILIER 2 : L'EXPÉRIENCE "SCANNER EXPERT" (UX d'attente)
-Heartbeat Pro (C.4) : Enrichis le signal avec {stage, model, elapsed, estimated}.
-Live Analysis (C.5) : Affiche les résultats de l'analyse Gemini (skin tone, framing) dès qu'ils sont connus, PENDANT que Nano génère. Fin du trou noir UX.
-ETA Bar (C.7) : Implémente la barre de progression avec compte à rebours réel.
-📋 PILIER 3 : L'ORACLE DÉCISIONNEL (Auto-Pilot)
-Ranking Backend (C.1) : Calcule le bestVariantIndex et le ranking par score composite.
-Expert's Choice UI (C.2 + C.3) :
-Badge "⭐ Expert's Choice" sur le variant #1.
-Bouton "Accept Expert's Choice" au-dessus du carousel (via copywriting pro).
-Pre-sélection automatique de ce variant.
-📋 PILIER 4 : CALIBRATION & SOURCE UNIQUE
-Strength Unification (CM1) : Supprime les defaults dans aiClient.ts. La force doit venir exclusivement de universalMatrix.ts.
-Parallel Scoring (LP2) : Upload S3 et Scoring Gemini en parallèle pour chaque variant (gain de 5s par image).
-LIVRABLE : Une application qui communique, qui protège ses ressources et qui décide pour l'utilisateur
+Claude, ton audit est brillant. Le fait que le squelette soit déjà là nous permet de viser le 100/100 dès cette session. Ta mission est d'exécuter le PLAN 1 (Clean Sweep) en intégrant les dernières connexions Nexus.
+🛑 RÈGLE D'OR : CONFORMITÉ @PROMPT_UNIVERSAL_INSTRUCTIONS
+Ne déconstruis rien. Branche les câbles orphelins. Utilise tes skills : ai-product (robustesse), app-builder (architecture), marketing-psychology (UI de prestige) et analytics-tracking.
+📋 AXE 1 : FONDATIONS & DÉTERMINISME (PHASE A+)
+[A1] Write-first Telegram : Sécurise le feedback en DB avant toute notification.
+[A2] The Seed Bridge : Ajoute le paramètre seed à Replicate ET stocke-le dans user_feedback. C'est le carburant du Sandbox Replay.
+[A3] Analysis Cache : Implémente le cache via perceptual_hash pour économiser tes crédits Gemini (Même image = même analyse).
+[A5] Master Canvas Fix : Nettoie les "seams" (coutures) en vérifiant les artefacts de padding après l'edge stretch.
+📋 AXE 2 : CHARACTER LOCK & SUGGESTIONS (PHASE B+)
+[B1-B4] Character Lock : Complète la logique d'agrégation biométrique. Si un profil est actif, il doit surclasser l'analyse Gemini en cas de conflit (ex: couleur de peau).
+[B3] Feedback UI : Crée la modale de feedback permettant de remonter un Bug ou une Suggestion. C'est le "Sensor" de l'Oracle.
+[D.6] Locked Weights : Assure-toi que les poids de retouche persistent entre les séries pour une cohérence totale du "Look".
+📋 AXE 3 : MAGNIFIC KILLER & AUTO-PILOT (PHASE C+)
+[C1-C3] 4K Pipeline : Connecte le detail_level à Real-ESRGAN (High=2x, Ultra=4x).
+[C.6] Real Auto-Pilot : Ne fais plus de auto = balanced. Implémente le Triage IA : si un variant score > 7.5, affiche-le comme le résultat principal unique (Expert's Choice).
+[E.2] Sanitizer Exception : Autorise les termes sharpening et deconvolution UNIQUEMENT si l'upscaling ou le deblur sont actifs.
+📋 AXE 4 : INTEGRITY & BASH TESTING
+Pour chaque action, exécute un test deno test ou curl pour valider :
+La sauvegarde de la Seed.
+Le fonctionnement de l'Upscale 4K.
+L'intégrité du Character Lock.
+💎 POURQUOI CE PLAN EST LE SOMMET ?
+On ne fait pas que du code, on crée une économie d'échelle. Le Cache (A3) te fait gagner de l'argent. La Seed (A2) te fait gagner du temps de débug. L'Auto-Pilot (C.6) te fait gagner des clients.
+"Claude, tu as la feuille de route finale vers le 100/100. Applique le protocole et lance la Phase A (Fondations). On vise la perfection industrielle.
+
+ajout supplementaire : rechercher profondément pourquoi le oracle ne fonctionne toujours pas comme on l'a demandé (les plans proposés ne sont pas adéquats, on se demande s'il est vraiment parfaitement connecté à toi) on ne peut appliquer aucun des plans proposés non plus. revois notre vision de la chose pour qu'on s'aligne definitivement avec, on est pas tres loin de la victoire!

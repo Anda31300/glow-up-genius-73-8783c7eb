@@ -3,6 +3,8 @@
  * Prevents console statements in production and provides error tracking integration point
  */
 
+import * as Sentry from '@sentry/react';
+
 const isDevelopment = import.meta.env.DEV;
 
 interface LogContext {
@@ -32,13 +34,11 @@ export const logger = {
       console.error(message, error, context);
     }
 
-    // TODO: Send to error tracking service (Sentry, LogRocket, etc.)
-    // if (import.meta.env.PROD) {
-    //   errorTrackingService.captureException(error, {
-    //     message,
-    //     ...context
-    //   });
-    // }
+    if (error instanceof Error) {
+      Sentry.captureException(error, { extra: { message, ...context } });
+    } else if (error) {
+      Sentry.captureMessage(message, { level: 'error', extra: { error, ...context } });
+    }
   },
 
   /**
@@ -75,6 +75,6 @@ export const logger = {
       console.log(`⏱️ [Performance] ${label}: ${duration.toFixed(2)}ms`, context);
     }
 
-    // TODO: Send to analytics service
+    Sentry.addBreadcrumb({ category: 'performance', message: label, data: { duration, ...context }, level: 'info' });
   }
 };

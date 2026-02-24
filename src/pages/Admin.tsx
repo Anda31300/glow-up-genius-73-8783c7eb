@@ -67,16 +67,17 @@ const Admin = () => {
 
   const loadStats = async () => {
     try {
-      const [usersResult, ratingsResult, moderationResult] = await Promise.all([
+      const [usersResult, ratingsResult, enhancementsResult, moderationResult] = await Promise.all([
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
         supabase.from('history').select('id', { count: 'exact', head: true }),
+        supabase.from('credit_transactions').select('id', { count: 'exact', head: true }).eq('operation_type', 'deduction'),
         supabase.from('moderation_queue').select('id', { count: 'exact', head: true }).eq('status', 'pending')
       ]);
 
       setStats({
         totalUsers: usersResult.count || 0,
         totalRatings: ratingsResult.count || 0,
-        totalEnhancements: 0, // TODO: Compter les améliorations
+        totalEnhancements: enhancementsResult.count || 0,
         pendingModeration: moderationResult.count || 0
       });
     } catch (error) {

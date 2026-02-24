@@ -1463,6 +1463,9 @@ serve(async (req) => {
               console.log(`[Variant ${i}] 🎯 M10 ZONE MASKING injected into prompt (outpainting active)`);
             }
 
+            // 🌱 A2 Seed Bridge: Generate deterministic seed per variant
+            const variantSeed = Math.floor(Math.random() * 2147483647);
+
             try {
               // v9.10.2: Nano Banana (standard) / FLUX 2 MAX (premium)
               if (bananaModel === 'banana-pro') {
@@ -1473,7 +1476,8 @@ serve(async (req) => {
                   strength: finalStrength,  // 🎯 v9.10.2: Model-aware strength
                   aspectRatio: targetAspectRatio,
                   renderMode,  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
-                  detailLevel  // 🎯 Phase 3: Resolution control (M7 FLUX 4K)
+                  detailLevel,  // 🎯 Phase 3: Resolution control (M7 FLUX 4K)
+                  seed: variantSeed  // 🌱 A2: Reproducible generation
                 });
                 generatedImageUrl = fluxResult || '';  // Handle null case
               } else {
@@ -1484,7 +1488,8 @@ serve(async (req) => {
                   strength: finalStrength,  // 🔬 BLUR BOOST: Uses boosted strength if image is blurry
                   aspectRatio: targetAspectRatio,  // 🎯 v9.6.3: User ratio > Auto-detection
                   renderMode,  // 🛡️ v10.2: Pass renderMode to bypass optimizer for Faithful
-                  detailLevel  // 🎯 Phase 3: Resolution control (M8 Pro 4K)
+                  detailLevel,  // 🎯 Phase 3: Resolution control (M8 Pro 4K)
+                  seed: variantSeed  // 🌱 A2: Reproducible generation
                 });
                 generatedImageUrl = nanoResult || '';  // Handle null case
               }
@@ -1902,6 +1907,7 @@ serve(async (req) => {
               url: publicUrl,
               prompt: sanitizeForLog(variantPrompt.substring(0, 500)),
               scores: scores,
+              seed: variantSeed,  // 🌱 A2 Seed Bridge: For Sandbox Replay
               settings: {
                 mode: renderMode,
                 intensity: intensityMode,
@@ -1962,7 +1968,7 @@ serve(async (req) => {
                     feedback_type: 'low_score',
                     variant_index: i,
                     description: `[AUTO] Anomaly: ${scores.final_score.toFixed(1)}/10 < threshold ${anomalyThreshold.toFixed(1)} (σ-based)`,
-                    sse_request_body: { category, renderMode, intensityMode, bananaModel, detailLevel },
+                    sse_request_body: { category, renderMode, intensityMode, bananaModel, detailLevel, seed: variantSeed },
                     variant_scores: { final_score: scores.final_score },
                     image_url: publicUrl,
                     auto_flagged: true,
