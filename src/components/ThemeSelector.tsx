@@ -3,6 +3,8 @@ import { Check, Sun, Moon, Lock, RotateCcw, Sparkles } from "lucide-react";
 import { useTheme, THEME_FAMILIES, type ThemeFamily } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCredits } from "@/hooks/useCredits";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -44,6 +46,7 @@ export const ThemeSelector = () => {
   } = useTheme();
   const { t, language } = useLanguage();
   const { subscriptionStatus, isAdmin } = useCredits();
+  const { user } = useAuth();
 
   // Read admin-configured palette settings
   const [paletteConfig, setPaletteConfig] = useState(readPaletteConfig);
@@ -72,6 +75,10 @@ export const ThemeSelector = () => {
     }
     // Selecting a base family clears any active custom theme
     setFamily(id);
+    // A11: Sync theme preference to DB (non-blocking)
+    if (user?.id) {
+      supabase.from('profiles').update({ preferred_theme: id }).eq('id', user.id).then(() => {});
+    }
   };
 
   const handleSelectCustom = (def: typeof enabledCustomThemes[0]) => {

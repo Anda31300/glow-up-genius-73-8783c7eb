@@ -1,6 +1,8 @@
 /**
  * v15.4 V3.2: DetailsTab — now consumes EnhancementContext instead of 20+ props.
+ * A10: React.memo for performance
  */
+import { memo } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
@@ -39,7 +41,7 @@ const parseAdvice = (advice: string): string[] => {
   return lines.length > 0 ? lines : [sanitized];
 };
 
-export const DetailsTab = () => {
+export const DetailsTab = memo(() => {
   const {
     language, t, iterationCount,
     originalTheme, originalTechnical, originalAesthetic, originalPreservation, originalScore,
@@ -180,4 +182,6 @@ export const DetailsTab = () => {
       )}
     </Accordion>
   );
-};
+});
+
+DetailsTab.displayName = 'DetailsTab';

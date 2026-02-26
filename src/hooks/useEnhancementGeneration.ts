@@ -369,6 +369,9 @@ export async function executeGeneration(
 
     let buffer = '';
     let receivedComplete = false; // v14.7: Track if we got a proper 'complete' event
+    // A4/A5: Local collectors for seeds and coherent prompts
+    const collectedSeeds: Record<string, number> = {};
+    const collectedPrompts: Record<string, string> = {};
 
     while (true) {
       const { done, value } = await reader.read();
@@ -432,31 +435,44 @@ export async function executeGeneration(
                 settings: data.settings || {},
                 index: variantIndex,
                 recipeId: data.recipeId || `variant-${variantIndex}`,
+                upscaled: data.upscaled === true,
+                characterLockActive: data.characterLockActive === true,
+                seed: typeof data.seed === 'number' ? data.seed : undefined,
+                coherentPromptPreview: typeof data.coherentPromptPreview === 'string' ? data.coherentPromptPreview : undefined,
               }];
             });
             ctx.setAllGeneratedImages(prev => [...prev, { url: data.url, scores: data.scores, index: variantIndex }]);
+            // A4/A5: Collect seeds and prompts locally
+            if (typeof data.seed === 'number') collectedSeeds[String(variantIndex)] = data.seed;
+            if (typeof data.coherentPromptPreview === 'string') collectedPrompts[String(variantIndex)] = data.coherentPromptPreview;
           }
           ctx.setGenerationProgress({ current: variantIndex + 1, total: variantTotal });
           ctx.setGenerationMessage(ctx.language === 'fr'
             ? `✅ Variante ${variantIndex + 1}/${variantTotal} générée`
             : `✅ Variant ${variantIndex + 1}/${variantTotal} generated`);
         } else if (data.type === 'variant_error') {
-          toast.warning(`Variant ${data.index + 1} failed: ${data.error}`);
+          const retryInfo = typeof data.retryCount === 'number' ? ` (${data.retryCount} retries)` : '';
+          toast.warning(`Variant ${(data.variantIndex ?? data.index ?? 0) + 1} failed: ${data.error}${retryInfo}`);
         } else if (data.type === 'strategies') {
           if (Array.isArray(data.strategies) && data.strategies.length > 0 && ctx.currentStrategies.length === 0) {
             ctx.setCurrentStrategies(data.strategies);
           }
         } else if (data.type === 'heartbeat') {
           // v14.5 C.4: Enriched heartbeat with stage, timing, ETA
+          // A7: Use backend stageLabel if available (already localized)
           const elapsed = (data.elapsed_ms as number) || 0;
           const estimated = (data.estimated_total_ms as number) || 45000;
           const pct = Math.min(95, Math.round((elapsed / estimated) * 100));
           const etaSeconds = Math.max(0, Math.round((estimated - elapsed) / 1000));
-          const stageLabel = data.stage === 'generating'
-            ? (ctx.language === 'fr' ? 'Generation IA' : 'AI Generation')
+          const stageLabel = (data.stageLabel as string) || (data.stage === 'generating'
+            ? (ctx.language === 'fr' ? 'Génération IA' : 'AI Generation')
+            : data.stage === 'upscaling'
+            ? (ctx.language === 'fr' ? 'Mise à l\'échelle HD' : 'HD Upscaling')
+            : data.stage === 'scoring'
+            ? (ctx.language === 'fr' ? 'Évaluation' : 'Scoring')
             : data.stage === 'completing'
             ? (ctx.language === 'fr' ? 'Finalisation' : 'Completing')
-            : (data.stage as string) || '';
+            : (data.stage as string) || '');
 
           ctx.setGenerationMessage(`${stageLabel} • ${pct}% • ~${etaSeconds}s`);
           ctx.setGenerationProgress({ current: pct, total: 100 });
@@ -583,6 +599,21 @@ export async function executeGeneration(
               continuationVariantsCount: (data.autoPilotSavings as Record<string, unknown>)?.skipped || 0,
               creditCost: (data.autoPilotSavings as Record<string, unknown>)?.remainingCost || 0,
             });
+          }
+
+          // A4/A5: Store seeds + coherent prompts in history (non-blocking)
+          if (ctx.historyId && !ctx.historyId.startsWith('temp-')) {
+            if (Object.keys(collectedSeeds).length > 0 || Object.keys(collectedPrompts).length > 0) {
+              const updatePayload: Record<string, unknown> = {};
+              if (Object.keys(collectedSeeds).length > 0) updatePayload.variant_seeds = collectedSeeds;
+              if (Object.keys(collectedPrompts).length > 0) updatePayload.coherent_prompts = collectedPrompts;
+              // A4: combination_signature for replay
+              const sig = `${ctx.category || ''}_${ctx.renderMode || ''}_${ctx.enhancementMode || ''}_${ctx.bananaModel || ''}_${ctx.detailLevel || ''}`;
+              updatePayload.combination_signature = sig;
+              supabase.from('history').update(updatePayload).eq('id', ctx.historyId).then(() => {
+                console.log('[A4/A5] Seeds + coherentPrompts stored in history');
+              });
+            }
           }
 
           ctx.setActiveTab('combis');

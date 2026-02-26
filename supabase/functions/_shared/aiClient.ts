@@ -2333,48 +2333,86 @@ export async function callRealEsrganUpscale(
 
   const scale = options?.scale ?? 2;
   const faceEnhance = options?.faceEnhance ?? true;
+  const MAX_RETRIES = 2;
+  let retryCount = 0;
 
-  console.log(`[aiClient] 🔬 Real-ESRGAN Upscale: scale=${scale}x, faceEnhance=${faceEnhance}`);
+  while (retryCount <= MAX_RETRIES) {
+    console.log(`[aiClient] 🔬 Real-ESRGAN Upscale: scale=${scale}x, faceEnhance=${faceEnhance} (attempt ${retryCount + 1}/${MAX_RETRIES + 1})`);
 
-  const createResponse = await fetch("https://api.replicate.com/v1/models/nightmareai/real-esrgan/predictions", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
-      "Content-Type": "application/json",
-      "Prefer": "wait"
-    },
-    body: JSON.stringify({
-      input: {
-        image: imageUrl,
-        scale,
-        face_enhance: faceEnhance
+    try {
+      const createResponse = await fetch("https://api.replicate.com/v1/models/nightmareai/real-esrgan/predictions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${REPLICATE_API_TOKEN}`,
+          "Content-Type": "application/json",
+          "Prefer": "wait"
+        },
+        body: JSON.stringify({
+          input: {
+            image: imageUrl,
+            scale,
+            face_enhance: faceEnhance
+          }
+        }),
+        signal: createTimeoutSignal(API_TIMEOUT_MS)
+      });
+
+      if (!createResponse.ok) {
+        const status = createResponse.status;
+        const errText = await createResponse.text().catch(() => 'unknown');
+
+        // AUTH errors: fail fast, no retry
+        if (status === 401 || status === 403) {
+          console.error(`[aiClient] 🔬 Real-ESRGAN AUTH error: ${status} - ${errText}`);
+          return null;
+        }
+
+        // TIMEOUT/GATEWAY errors: retry with backoff
+        if (status === 408 || status === 429 || status === 504 || status >= 500) {
+          retryCount++;
+          if (retryCount > MAX_RETRIES) {
+            console.error(`[aiClient] 🔬 Real-ESRGAN EXHAUSTED retries: ${status} - ${errText}`);
+            return null;
+          }
+          const delay = Math.min(Math.pow(2, retryCount) * 1000, 10000);
+          console.warn(`[aiClient] 🔬 Real-ESRGAN ${status} — retrying in ${delay}ms (${retryCount}/${MAX_RETRIES})`);
+          await new Promise(r => setTimeout(r, delay));
+          continue;
+        }
+
+        // Other client errors: fail fast
+        console.error(`[aiClient] 🔬 Real-ESRGAN error: ${status} - ${errText}`);
+        return null;
       }
-    }),
-    signal: createTimeoutSignal(API_TIMEOUT_MS)
-  });
 
-  if (!createResponse.ok) {
-    const errText = await createResponse.text().catch(() => 'unknown');
-    console.error(`[aiClient] 🔬 Real-ESRGAN error: ${createResponse.status} - ${errText}`);
-    return null;
+      const prediction = await createResponse.json();
+
+      if (prediction.status === 'succeeded' && prediction.output) {
+        const outputUrl = typeof prediction.output === 'string' ? prediction.output : prediction.output;
+        console.log(`[aiClient] 🔬 Real-ESRGAN SUCCESS: ${scale}x upscale complete`);
+        return outputUrl;
+      }
+
+      if (prediction.status === 'failed') {
+        console.error(`[aiClient] 🔬 Real-ESRGAN FAILED:`, prediction.error);
+        return null;
+      }
+
+      console.warn(`[aiClient] 🔬 Real-ESRGAN unexpected status: ${prediction.status}`);
+      return null;
+
+    } catch (err) {
+      retryCount++;
+      if (retryCount > MAX_RETRIES) {
+        console.error(`[aiClient] 🔬 Real-ESRGAN network error after ${MAX_RETRIES + 1} attempts:`, err);
+        return null;
+      }
+      const delay = Math.min(Math.pow(2, retryCount) * 1000, 10000);
+      console.warn(`[aiClient] 🔬 Real-ESRGAN network error — retrying in ${delay}ms (${retryCount}/${MAX_RETRIES})`);
+      await new Promise(r => setTimeout(r, delay));
+    }
   }
 
-  const prediction = await createResponse.json();
-
-  // Handle completed prediction (Prefer: wait returns completed result)
-  if (prediction.status === 'succeeded' && prediction.output) {
-    const outputUrl = typeof prediction.output === 'string' ? prediction.output : prediction.output;
-    console.log(`[aiClient] 🔬 Real-ESRGAN SUCCESS: ${scale}x upscale complete`);
-    return outputUrl;
-  }
-
-  // Handle failed prediction
-  if (prediction.status === 'failed') {
-    console.error(`[aiClient] 🔬 Real-ESRGAN FAILED:`, prediction.error);
-    return null;
-  }
-
-  console.warn(`[aiClient] 🔬 Real-ESRGAN unexpected status: ${prediction.status}`);
   return null;
 }
 

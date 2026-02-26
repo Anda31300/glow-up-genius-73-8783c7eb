@@ -424,6 +424,39 @@ serve(async (req) => {
     }
 
     // =========================================================
+    // 🔐 A2: Character Lock — Load biometric profile for identity preservation
+    // =========================================================
+    let characterLockProfile: { detected_skin_tone?: string; detected_gender?: string; detected_age_group?: string; confidence_score?: number; total_photos_analyzed?: number } | null = null;
+    let characterLockActive = false;
+    if (authenticatedUserId) {
+      try {
+        const supabaseAdmin = createClient(
+          Deno.env.get('SUPABASE_URL')!,
+          Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+        );
+        const { data: clProfile } = await supabaseAdmin
+          .from('user_identity_profile')
+          .select('character_lock_enabled, gdpr_consent_given, detected_skin_tone, detected_gender, detected_age_group, confidence_score, total_photos_analyzed')
+          .eq('user_id', authenticatedUserId)
+          .single();
+
+        if (clProfile?.character_lock_enabled && clProfile?.gdpr_consent_given) {
+          characterLockActive = true;
+          characterLockProfile = {
+            detected_skin_tone: clProfile.detected_skin_tone,
+            detected_gender: clProfile.detected_gender,
+            detected_age_group: clProfile.detected_age_group,
+            confidence_score: clProfile.confidence_score,
+            total_photos_analyzed: clProfile.total_photos_analyzed,
+          };
+          console.log(`[enhance-image] 🔐 A2 Character Lock ACTIVE: skin=${clProfile.detected_skin_tone}, gender=${clProfile.detected_gender}, age=${clProfile.detected_age_group}, confidence=${(clProfile.confidence_score ?? 0).toFixed(2)} (${clProfile.total_photos_analyzed} photos)`);
+        }
+      } catch {
+        // No profile found — Character Lock inactive
+      }
+    }
+
+    // =========================================================
     // 🛑 v14 ABORT LOGIC: Track client disconnection
     // =========================================================
     let aborted = false;
@@ -1266,6 +1299,28 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // 🔐 A2: CHARACTER LOCK BIOMETRIC CONSTRAINTS
+            // Inject identity preservation directives into coherentPrompt
+            // =========================================================
+            if (characterLockActive && characterLockProfile) {
+              const clConstraints: string[] = [];
+              if (characterLockProfile.detected_skin_tone) {
+                clConstraints.push(`SKIN TONE LOCK: Preserve exact skin tone "${characterLockProfile.detected_skin_tone}". Zero color shift allowed.`);
+              }
+              if (characterLockProfile.detected_gender) {
+                clConstraints.push(`GENDER PRESERVATION: Subject is ${characterLockProfile.detected_gender}. Do not alter gender-specific features.`);
+              }
+              if (characterLockProfile.detected_age_group) {
+                clConstraints.push(`AGE GROUP LOCK: Subject is ${characterLockProfile.detected_age_group}. Do not age or de-age the subject.`);
+              }
+              if (clConstraints.length > 0) {
+                const clBlock = `\n[CHARACTER LOCK — MANDATORY IDENTITY CONSTRAINTS]\n${clConstraints.join('\n')}\n[END CHARACTER LOCK]\n`;
+                recipeCoherentPrompt = clBlock + recipeCoherentPrompt;
+                console.log(`[Variant ${i}] 🔐 A2 Character Lock: ${clConstraints.length} constraints injected`);
+              }
+            }
+
+            // =========================================================
             // BUILD PROMPT (Faithful or Creative)
             // =========================================================
             let variantPrompt = "";
@@ -1578,8 +1633,20 @@ serve(async (req) => {
               console.log(`[Variant ${i}] 🔒 v14.8 SUBTLE CAP: strength ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (max ${SUBTLE_MAX_STRENGTH} for subtle mode)`);
             }
 
+            // =========================================================
+            // 🛡️ A13/BU1: COMPOUND CAP — absolute safety ceiling after ALL boosts
+            // Prevents "too AI" look from stacking multiple boosts (blur + group + outpaint)
+            // Creative intense is exempt (users want bold transformations)
+            // =========================================================
+            const COMPOUND_MAX_STRENGTH = 0.75;
+            if (!(renderMode === 'creative' && intensityMode === 'intense') && finalStrength > COMPOUND_MAX_STRENGTH) {
+              const previousStrength = finalStrength;
+              finalStrength = COMPOUND_MAX_STRENGTH;
+              console.log(`[Variant ${i}] 🛡️ BU1 COMPOUND CAP: ${previousStrength.toFixed(2)} → ${finalStrength.toFixed(2)} (max ${COMPOUND_MAX_STRENGTH} to prevent over-processing)`);
+            }
+
             // v14.5 CM4: Full strength trace log
-            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${modelAwareStrength.toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → FINAL=${finalStrength.toFixed(2)}`);
+            console.log(`[Variant ${i}] 📋 CM4 STRENGTH TRACE: base=${modelAwareStrength.toFixed(2)} → blur=${isBlurry?'+BLUR':''} → group=${isGroupCategory?'+GROUP':''} → outpaint=${needsOutpainting?'+OUTPAINT':''} → MC=${requiresMasterCanvas?'+MC':''} → subtle=${intensityMode==='subtle'?'+CAP':''} → compound=${finalStrength <= COMPOUND_MAX_STRENGTH ? '' : '+CAP'} → FINAL=${finalStrength.toFixed(2)}`);
 
             // =========================================================
             // 🎯 Phase 3 M10: ZONE-BASED PROMPT INJECTION (Outpainting)
@@ -1686,7 +1753,12 @@ serve(async (req) => {
               // Guarantees 4 images output without visible error to user.
               // =========================================================
               console.log(`[Variant ${i}] 🔄 SHADOW RETRY on Nano Banana...`);
-              await sendEvent({ type: 'status', message: `Retrying variant ${i + 1} on backup model...` });
+              await sendEvent({
+                type: 'status',
+                message: userLanguage === 'fr'
+                  ? `Tentative 2/2 pour la variante ${i + 1}...`
+                  : `Retry 2/2 for variant ${i + 1}...`
+              });
 
               try {
                 const shadowResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
@@ -1703,13 +1775,31 @@ serve(async (req) => {
                   console.log(`[Variant ${i}] 🔄 SHADOW RETRY SUCCESS (Nano Banana)`);
                 } else {
                   console.error(`[Variant ${i}] 🔄 SHADOW RETRY returned null`);
-                  await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg });
-                  return;
+                  // A6: Use static fallback recipe with reduced strength as ultra-fallback
+                  const ultraFallbackKey = findFallbackKey(category);
+                  const ultraFallbackRecipe = STATIC_FALLBACK_RECIPES[ultraFallbackKey];
+                  try {
+                    const fallbackResult = await callNanoBananaImageGeneration(
+                      String(ultraFallbackRecipe.coherentPrompt),
+                      workingImage,
+                      { strength: Math.max(0.20, finalStrength - 0.10), renderMode: 'faithful', seed: variantSeed }
+                    );
+                    if (fallbackResult) {
+                      generatedImageUrl = fallbackResult;
+                      console.log(`[Variant ${i}] 🔄 ULTRA-FALLBACK SUCCESS (static recipe "${ultraFallbackKey}", strength -0.10)`);
+                    } else {
+                      await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg, retryable: false, retryCount: 2 });
+                      return;
+                    }
+                  } catch {
+                    await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg, retryable: false, retryCount: 2 });
+                    return;
+                  }
                 }
               } catch (shadowErr: unknown) {
                 const shadowMsg = shadowErr instanceof Error ? shadowErr.message : 'Shadow retry failed';
                 console.error(`[Variant ${i}] 🔄 SHADOW RETRY FAILED:`, shadowMsg);
-                await sendEvent({ type: 'variant_error', variantIndex: i, error: `${errMsg} (shadow: ${shadowMsg})` });
+                await sendEvent({ type: 'variant_error', variantIndex: i, error: `${errMsg} (shadow: ${shadowMsg})`, retryable: false, retryCount: 2 });
                 return;
               }
             }
@@ -2029,10 +2119,14 @@ serve(async (req) => {
               prompt: sanitizeForLog(variantPrompt.substring(0, 500)),
               scores: scores,
               seed: variantSeed,  // 🌱 A2 Seed Bridge: For Sandbox Replay
+              upscaled: detailLevel !== 'standard' && generatedImageUrl !== preUpscaleUrl,  // 🔬 A1: HD flag
+              characterLockActive,  // 🔐 A2: Identity preservation active
+              coherentPromptPreview: recipeCoherentPrompt.substring(0, 200),  // 🎯 A5: Prompt fidelity preview
               settings: {
                 mode: renderMode,
                 intensity: intensityMode,
                 derivative,
+                detailLevel,
                 signatureBlend: renderMode === 'faithful' ? `V${i + 1}` : undefined
               },
               // 🎯 GEMINI STRATEGY DATA - For VariantCarousel/StrategyDetailView display

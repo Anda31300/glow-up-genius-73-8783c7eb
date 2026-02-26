@@ -1677,6 +1677,39 @@ All colors MUST be HSL.
 }
 
 /* ========================================
+   A10: Conditional backdrop-blur for performance
+   Disable blur effects when user prefers reduced motion
+   ======================================== */
+@media (prefers-reduced-motion: reduce) {
+  .glass-effect,
+  .glass-top-bar,
+  .glass-bottom-bar,
+  .glass-card,
+  .score-glass {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* ========================================
+   A8: Touch target minimum sizes (WCAG 2.5.8)
+   Ensure all interactive elements are at least 44x44px
+   ======================================== */
+button[class*="size-icon"],
+button[class*="h-7"],
+button[class*="h-8"],
+[role="button"] {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* A8: Focus visible styles for keyboard navigation */
+:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+/* ========================================
    Desktop viewport constraint - simulate mobile device
    ======================================== */
 @media (min-width: 768px) {

@@ -256,6 +256,10 @@ export interface SSEVariantData {
   index: number;
   recipeId?: string;
   model?: string;
+  upscaled?: boolean;
+  characterLockActive?: boolean;
+  seed?: number;
+  coherentPromptPreview?: string;
 }
 
 export interface VariantScoreData {

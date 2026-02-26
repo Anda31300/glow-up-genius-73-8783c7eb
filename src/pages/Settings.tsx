@@ -27,6 +27,9 @@ const Settings = () => {
   const [loading, setLoading] = useState(false);
   const [characterLockEnabled, setCharacterLockEnabled] = useState(false);
   const [showGdprDialog, setShowGdprDialog] = useState(false);
+  // A2: Character Lock confidence indicator
+  const [clConfidence, setClConfidence] = useState(0);
+  const [clPhotosAnalyzed, setClPhotosAnalyzed] = useState(0);
   // v14.5 D.7: Style Reference
   const [styleReferenceUrl, setStyleReferenceUrl] = useState("");
   const [styleReferencePrompt, setStyleReferencePrompt] = useState("");
@@ -61,12 +64,15 @@ const Settings = () => {
       // Load Character Lock state + Style Reference (D.7)
       const { data: idProfile } = await supabase
         .from('user_identity_profile')
-        .select('character_lock_enabled, gdpr_consent_given, style_reference_url, style_reference_prompt')
+        .select('character_lock_enabled, gdpr_consent_given, confidence_score, total_photos_analyzed, style_reference_url, style_reference_prompt')
         .eq('user_id', user!.id)
         .single();
 
       if (idProfile) {
         setCharacterLockEnabled(idProfile.character_lock_enabled && idProfile.gdpr_consent_given);
+        // A2: Load confidence data
+        if (idProfile.confidence_score) setClConfidence(Number(idProfile.confidence_score));
+        if (idProfile.total_photos_analyzed) setClPhotosAnalyzed(Number(idProfile.total_photos_analyzed));
         // v14.5 D.7: Load style reference
         if (idProfile.style_reference_url) setStyleReferenceUrl(idProfile.style_reference_url);
         if (idProfile.style_reference_prompt) setStyleReferencePrompt(idProfile.style_reference_prompt);
@@ -233,6 +239,26 @@ const Settings = () => {
                 onCheckedChange={handleCharacterLockToggle}
               />
             </div>
+            {/* A2: Character Lock confidence indicator */}
+            {characterLockEnabled && clPhotosAnalyzed > 0 && (
+              <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                <div className="flex-1">
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="text-muted-foreground">{t('settings.characterLock.confidence')}</span>
+                    <span className="font-semibold">{Math.round(clConfidence * 100)}%</span>
+                  </div>
+                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary rounded-full transition-all"
+                      style={{ width: `${Math.min(100, clConfidence * 100)}%` }}
+                    />
+                  </div>
+                </div>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">
+                  {clPhotosAnalyzed} {t('settings.characterLock.photos')}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* v14.5 D.7: Style Reference */}

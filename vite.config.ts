@@ -54,7 +54,8 @@ export default defineConfig(({ mode }) => ({
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'ui-vendor': ['lucide-react', '@radix-ui/react-dialog', '@radix-ui/react-toast'],
           'query-vendor': ['@tanstack/react-query'],
-          'supabase-vendor': ['@supabase/supabase-js']
+          'supabase-vendor': ['@supabase/supabase-js'],
+          'translations': ['./src/lib/translations/en.ts', './src/lib/translations/fr.ts', './src/lib/translations/es.ts', './src/lib/translations/de.ts', './src/lib/translations/pt.ts', './src/lib/translations/it.ts'],
         }
       }
     },

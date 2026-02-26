@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo } from "react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
 import { ImageViewer } from "@/components/ImageViewer";
@@ -27,6 +27,10 @@ interface VariantData {
   url: string;
   model?: string;
   scores?: VariantScoreData;
+  upscaled?: boolean;
+  characterLockActive?: boolean;
+  seed?: number;
+  coherentPromptPreview?: string;
   strategy?: {
     name?: string;
     description?: string;
@@ -69,7 +73,7 @@ interface VariantCarouselProps {
   language?: string;
 }
 
-export const VariantCarousel = ({
+export const VariantCarousel = memo(({
   variants,
   variantScores,
   currentScore,
@@ -302,12 +306,21 @@ export const VariantCarousel = ({
                     </div>
                   )}
 
+                  {/* 🔬 A1: HD badge when ESRGAN upscaled */}
+                  {variant.upscaled && (
+                    <div className="absolute top-2 right-2 bg-violet-600/90 backdrop-blur-sm px-2 py-0.5 rounded-full border border-violet-400/30 z-10">
+                      <span className="text-white text-[10px] font-bold tracking-wider">
+                        {t('variant.hd')}
+                      </span>
+                    </div>
+                  )}
+
                   {/* 🏆 v14.2: Expert's Choice badge + v14.5 C.3: Accept button */}
                   {bestVariantIndex === idx && (
                     <div className="absolute top-2 left-2 flex flex-col gap-1 animate-fade-in max-w-[70%]">
                       <div className="bg-amber-500/95 backdrop-blur-sm px-2.5 py-1 rounded-full border border-amber-300/40 shadow-lg">
                         <span className="text-white text-xs font-bold">
-                          Expert&apos;s Choice
+                          {t('variant.expertChoice')}
                         </span>
                       </div>
                       {expertReasoning && (
@@ -320,10 +333,11 @@ export const VariantCarousel = ({
                       {onAcceptExpert && (
                         <Button
                           size="sm"
-                          className="bg-amber-500 hover:bg-amber-600 text-white text-xs h-7 px-2"
+                          className="bg-amber-500 hover:bg-amber-600 text-white text-xs h-7 px-2 min-h-[44px]"
                           onClick={(e) => { e.stopPropagation(); onAcceptExpert(idx); }}
+                          aria-label={t('variant.acceptExpert')}
                         >
-                          {language === 'fr' ? 'Accepter' : 'Accept'}
+                          {t('variant.acceptExpert')}
                         </Button>
                       )}
                     </div>
@@ -446,7 +460,8 @@ export const VariantCarousel = ({
                             variant={refinedVariants.has(idx) ? "secondary" : "outline"}
                             size="icon"
                             disabled={isAnalyzing || isRefining || refinedVariants.has(idx)}
-                            className={`flex-shrink-0 ${refinedVariants.has(idx) ? "opacity-50" : ""}`}
+                            className={`flex-shrink-0 min-h-[44px] min-w-[44px] ${refinedVariants.has(idx) ? "opacity-50" : ""}`}
+                            aria-label={language === 'fr' ? `Affiner variante ${idx + 1}` : `Refine variant ${idx + 1}`}
                           >
                             <Wand2 className="w-4 h-4" />
                           </Button>
@@ -490,4 +505,6 @@ export const VariantCarousel = ({
     </Carousel>
     </div>
   );
-};
+});
+
+VariantCarousel.displayName = 'VariantCarousel';

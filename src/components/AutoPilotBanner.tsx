@@ -5,6 +5,7 @@
  * scored >= 8.5. Shows savings info and offers to generate remaining
  * variants (re-debiting the refunded credits).
  */
+import { memo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Loader2, Zap, CreditCard } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -26,7 +27,7 @@ interface AutoPilotBannerProps {
   language: string;
 }
 
-export function AutoPilotBanner({ savings, onGenerateRemaining, loading }: AutoPilotBannerProps) {
+export const AutoPilotBanner = memo(function AutoPilotBanner({ savings, onGenerateRemaining, loading }: AutoPilotBannerProps) {
   const { t } = useLanguage();
 
   return (
@@ -79,4 +80,4 @@ export function AutoPilotBanner({ savings, onGenerateRemaining, loading }: AutoP
       </p>
     </div>
   );
-}
+});

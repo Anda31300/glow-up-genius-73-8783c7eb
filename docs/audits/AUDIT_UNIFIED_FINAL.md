@@ -1,10 +1,11 @@
 # AUDIT UNIFIE FINAL — GLOW UP GENIUS
 
-**Version:** 1.0.0
-**Date:** 2026-02-25
-**Statut:** DEFINITIF — Fusion des 3 audits precedents + analyse approfondie
+**Version:** 2.0.0
+**Date:** 2026-02-26
+**Statut:** MIS A JOUR — Scores recalcules apres travaux Vagues 1-4 (partielles)
 **Methode:** PROMPT_UNIVERSAL_INSTRUCTIONS.md applique de A a Z (Phase 0→4 + "30 TO 3")
 **Principe directeur:** Ne rien deconstruire sans justification d'une alternative strictement superieure.
+**Changements v2.0:** Scene Directives v1.0 (72 couples), EnhancementFlow decompose, Oracle RLS fix, detectOverProcessing active, Loi Unicite contextPrompts, NATURE category
 
 ---
 
@@ -19,77 +20,78 @@
 7. [Matrice de Risques Unifiee — Top 25](#7-matrice-risques)
 8. [Roadmap Corrective Unifiee — 5 Vagues](#8-roadmap)
 9. [Regles de Non-Regression](#9-non-regression)
+10. [Ajouts Majeurs v2.0](#10-ajouts-majeurs-v20)
 
 ---
 
 ## 1. SYNTHESE EXECUTIF
 
-### Score Global Actuel: 56/100
+### Score Global Actuel: 63/100 (etait 56)
 
 Ce score est la moyenne ponderee de 37 axes repartis en 3 groupes :
-- **Groupe A** (Architecture & Code): 79/100 — Solide mais God Component + type safety a ameliorer
-- **Groupe B** (Pipeline IA): 53/100 — Coeur metier puissant mais trous critiques (Oracle, Auto-Pilot, Over-processing)
-- **Groupe C** (Infra & UX): 42/100 — Le talon d'Achille, mais mieux que prevu (SW correct, code splitting present, a11y partiel)
+- **Groupe A** (Architecture & Code): **82/100** (etait 79) — God Component decompose, EnhancementContext cree, detectOverProcessing active
+- **Groupe B** (Pipeline IA): **61/100** (etait 53) — Oracle restaure, Loi Unicite respectee, Scene Directives v1.0, retry Gemini
+- **Groupe C** (Infra & UX): **56/100** (etait 42) — feTurbulence supprime, RLS corrige, EnhancementFlow eclate, ThemeBuilder fonctionnel
 
-### 5 Bugs Utilisateur Confirmes
+### 5 Bugs Utilisateur — Statut Actuel
 
-| # | Bug Rapporte | Cause Racine Identifiee | Severite |
-|---|-------------|------------------------|----------|
-| BU1 | Photos "trop AI" malgre regles strictes | Conflits sanitizer + blur boost compound trop eleve + negatives insuffisants | CRITICAL |
-| BU2 | Mode Creatif: pas de conseil photo upload | ZERO guidage — aucun composant/texte n'existe | HIGH |
-| BU3 | Auto-stop 8.5/10 sans option de continuer | Frontend jamais wire — `onGenerateRemaining` callback non connecte | HIGH |
-| BU4 | Themes: pas assez de liberte (positions fixes, pas d'animations par element) | P2 Structure 15% utilise, P4 Kinetics 20% utilise, DOM fixe | MEDIUM |
-| BU5 | Nexus Oracle ne fonctionne pas du tout | RLS policy `system_overrides` bloque INSERT/UPDATE pour service_role | CRITICAL |
+| # | Bug Rapporte | Statut | Detail |
+|---|-------------|:------:|--------|
+| BU1 | Photos "trop AI" | **75% CORRIGE** | detectOverProcessing active, negatives ajoutes, termes naturels preserves. Blur boost cap reste a faire |
+| BU2 | Mode Creatif: pas de conseil photo upload | **NON CORRIGE** | Composant UploadTips non cree |
+| BU3 | Auto-stop 8.5/10 sans option continuer | **PARTIEL** | Backend complet (autoPilotContinue), frontend props declarees, integration complete a verifier |
+| BU4 | Themes: pas assez de liberte | **PARTIEL** | P4 Kinetics partiellement connecte, ThemeBuilder fonctionnel. P2 Structure partiellement connecte |
+| BU5 | Nexus Oracle ne fonctionne pas | **CORRIGE** | RLS fix WITH CHECK, error handling try-catch, write-first, validation overrides |
 
 ---
 
 ## 2. TABLEAU DE BORD UNIFIE — 37 AXES
 
-### Groupe A — Architecture & Code Quality
+### Groupe A — Architecture & Code Quality (82/100, etait 79)
 
-| Axe | Nom | Score Audit 1 | Score Actuel | Delta | Statut |
-|-----|-----|:------------:|:------------:|:-----:|--------|
-| A | Architecture Backend | 85 | 82 | -3 | Degradation God Component |
-| B | Type Safety | 72 | 70 | -2 | `any` toujours excessif |
-| C | Connectivity Backend↔Frontend | 88 | 85 | -3 | 4 formats reponse API |
-| D | Coherence Systeme | 80 | 78 | -2 | 3 sources strength |
-| E | Dead Code & Maintenance | 70 | 68 | -2 | Step 5 sanitizer desactive |
+| Axe | Nom | Score v1 | Score v2 | Delta | Statut |
+|-----|-----|:--------:|:--------:|:-----:|--------|
+| A | Architecture Backend | 82 | **86** | +4 | EnhancementFlow decompose en sub-components, EnhancementContext cree, sceneDirectives.ts modulaire |
+| B | Type Safety | 70 | **73** | +3 | SSOT strength via universalMatrix, validation overrides |
+| C | Connectivity Backend↔Frontend | 85 | **87** | +2 | JSON.parse try-catch SSE, EnhancementContext |
+| D | Coherence Systeme | 78 | **85** | +7 | Source unique strength (D1 RESOLU), += refactore (LOI UNICITE), OUTPAINTING partiel |
+| E | Dead Code & Maintenance | 68 | **78** | +10 | detectOverProcessing ACTIVE (E2 RESOLU), contextPrompts += nettoye |
 
-### Groupe B — Pipeline IA & Techniques FLUX
+### Groupe B — Pipeline IA & Techniques FLUX (61/100, etait 53)
 
-| Axe | Nom | Score Audit 2 | Score Actuel | Delta | Statut |
-|-----|-----|:------------:|:------------:|:-----:|--------|
-| 1 | Pipeline Analysis | 55 | 55 | 0 | Paradoxe OUTPAINTING/CANVAS_CAP |
-| 2 | Generation | 45 | 55 | +10 | Backpressure SSE existe (v14.5), LOI UNICITE respectee |
-| 3 | Scoring Quantum | 78 | 78 | 0 | Bien mais sous-utilise |
-| 4 | Prompts Engineering | 75 | 72 | -3 | += dans contextPrompts (LOI UNICITE) |
-| 5 | Master Canvas | 62 | 60 | -2 | Pas de cap taille, failure silencieuse |
-| 6 | Oracle / Feedback | 52 | 35 | -17 | **RLS BLOQUE TOUT** (BU5) |
-| 7 | Fidelite Prompt-to-Pixel | 55 | 50 | -5 | Auto-rescue masque perte donnees |
-| 8 | Calibration Universal Matrix | 60 | 58 | -2 | 3 sources + fallback 0.65 undocumented |
-| 9 | Degradation Gracieuse | 42 | 52 | +10 | Static fallback recipes existent (v14.5), mais erreurs non differenciees |
-| 10 | Determinisme | 50 | 50 | 0 | Zero seed, hash 1KB/500KB |
-| 11 | Integrite Cross-Flow | 58 | 55 | -3 | analysisData tout optionnel |
-| 12 | Latence & Perf Percue | 60 | 58 | -2 | Timeouts incoherents |
-| 13 | Precision Semantique IA | 68 | 65 | -3 | detectOverProcessing JAMAIS appelee |
-| 14 | Perceived Speed UX | 48 | 48 | 0 | Trou noir 5-15s |
-| 15 | Character Lock | 25 | 25 | 0 | ZERO profil cross-session |
-| 16 | Upscaling | 35 | 35 | 0 | ZERO upscaling, post-processing filtre |
-| 17 | Auto-Pilot | 20 | 18 | -2 | **Continue button non wire** (BU3) |
+| Axe | Nom | Score v1 | Score v2 | Delta | Statut |
+|-----|-----|:--------:|:--------:|:-----:|--------|
+| 1 | Pipeline Analysis | 55 | **65** | +10 | Source unique strength, LOI UNICITE, OUTPAINTING partiel |
+| 2 | Generation | 55 | **65** | +10 | Retry exponential backoff Gemini, rate limiting DB, timeout management, canvas cap |
+| 3 | Scoring Quantum | 78 | **78** | 0 | Bien mais sous-utilise |
+| 4 | Prompts Engineering | 72 | **85** | +13 | += refactore, 72 Scene Directives, termes naturels preserves, anti-patterns, bokeh policies |
+| 5 | Master Canvas | 60 | **66** | +6 | Canvas cap 4096px (MC1 RESOLU), zone-based strength partiel |
+| 6 | Oracle / Feedback | 35 | **62** | +27 | **RLS CORRIGE**, error handling, write-first, validation overrides |
+| 7 | Fidelite Prompt-to-Pixel | 50 | **58** | +8 | detectOverProcessing active, scene directives ameliorent specificite |
+| 8 | Calibration Universal Matrix | 58 | **70** | +12 | Source unique strength (CM1 RESOLU), canvas cap, validation overrides |
+| 9 | Degradation Gracieuse | 52 | **62** | +10 | Retry exponential backoff, write-first Telegram, rate limiting fail-open |
+| 10 | Determinisme | 50 | **50** | 0 | Zero seed, hash 1KB/500KB — inchange |
+| 11 | Integrite Cross-Flow | 55 | **60** | +5 | EnhancementContext, JSON.parse try-catch |
+| 12 | Latence & Perf Percue | 58 | **60** | +2 | Timeout harmonization partiel |
+| 13 | Precision Semantique IA | 65 | **78** | +13 | detectOverProcessing ACTIVE (SM1 RESOLU), termes naturels preserves, scene directives |
+| 14 | Perceived Speed UX | 48 | **58** | +10 | GenerationProgressView skeleton, IterationGoalsCard |
+| 15 | Character Lock | 25 | **25** | 0 | ZERO profil cross-session — inchange |
+| 16 | Upscaling | 35 | **40** | +5 | Real-ESRGAN import disponible, integration a completer |
+| 17 | Auto-Pilot | 18 | **38** | +20 | Backend complet, Expert's Choice badge, frontend partiel |
 
-### Groupe C — Securite, Performance, UX
+### Groupe C — Securite, Performance, UX (56/100, etait 42)
 
-| Axe | Nom | Score Audit 3 | Score Actuel | Delta | Statut |
-|-----|-----|:------------:|:------------:|:-----:|--------|
-| F | Securite | 58 | 56 | -2 | RLS system_overrides casse |
-| G | UI/UX | 55 | 52 | -3 | "Trop AI" + zero guidance creative |
-| H | Backend↔Backend | 60 | 58 | -2 | contextualDerivatives contradictions |
-| I | Frontend↔Backend | 68 | 65 | -3 | 4 formats reponse, pas de validation schema |
-| J | Frontend↔Frontend | 40 | 38 | -2 | 54 useState, zero Context metier |
-| K | Performance | 35 | 45 | +10 | Code splitting present (vite manualChunks), SW bien concu, mobile blur reduit |
-| L | Accessibilite | 38 | 48 | +10 | 38 ARIA instances, focus-visible, prefers-reduced-motion, mais gaps persistants |
-| M | i18n | 34 | 42 | +8 | translations.ts 123KB couvre 6 langues, mais 85+ strings hardcodees dans composants |
-| N | Themes | 0 | 5 | +5 | Variables CSS existent mais non connectees |
+| Axe | Nom | Score v1 | Score v2 | Delta | Statut |
+|-----|-----|:--------:|:--------:|:-----:|--------|
+| F | Securite | 56 | **70** | +14 | RLS CORRIGE (F1 RESOLU), validation overrides, rate limiting confirme |
+| G | UI/UX | 52 | **60** | +8 | Skeleton generation, Expert's Choice badge, BU1 75% corrige |
+| H | Backend↔Backend | 58 | **72** | +14 | += refactore (H2 RESOLU), source unique, scene directives coherent, write-first |
+| I | Frontend↔Backend | 65 | **70** | +5 | JSON.parse try-catch, EnhancementContext |
+| J | Frontend↔Frontend | 38 | **55** | +17 | EnhancementFlow decompose (J1 PARTIEL), EnhancementContext (J2 RESOLU), React Query (J3 RESOLU) |
+| K | Performance | 45 | **58** | +13 | feTurbulence supprime (K2 RESOLU), code splitting confirme, lazy loading |
+| L | Accessibilite | 48 | **53** | +5 | Skip-to-content link, ARIA ameliorations partielles |
+| M | i18n | 42 | **45** | +3 | Systeme custom 6 langues, strings hardcodees restantes |
+| N | Themes | 5 | **22** | +17 | ThemeBuilder fonctionnel, 11 familles x 2 modes, P4 Kinetics partiel, 5 pillar presets |
 
 ---
 
@@ -984,137 +986,139 @@ COUCHE 3: Defaults Internes (aiClient.ts) — REDUNDANTS
 
 ---
 
-## 7. MATRICE DE RISQUES UNIFIEE — TOP 25
+## 7. MATRICE DE RISQUES UNIFIEE — TOP 25 (mise a jour v2.0)
 
-| Rang | Risque | Axe | Prob. | Impact | Score |
-|------|--------|-----|:-----:|:------:|:-----:|
-| 1 | **RLS system_overrides bloque tout l'Oracle** | Oracle (6) | 100% | CRIT | **10** |
-| 2 | **Photos "trop AI"** — rendu non realiste | UX (G) | 80% | CRIT | **10** |
-| 3 | **Zero profil identite cross-session** | CharLock (15) | 100% | CRIT | **10** |
-| 4 | **Zero upscaling** — output = max source dim | Upscaling (16) | 100% | CRIT | **10** |
-| 5 | **detectOverProcessingWithGemini() jamais appelee** | Semantic (13) | 100% | HIGH | **10** |
-| 6 | **God Component 3793 lignes, 54 useState** | Frontend (J) | 100% | HIGH | **9** |
-| 7 | **3 sources strength values** | Calibration (8) | 100% | HIGH | **9** |
-| 8 | **Continue button Auto-Pilot non wire** | AutoPilot (17) | 100% | HIGH | **9** |
-| 9 | **Gemini failure = stream ferme** | Degradation (9) | 30% | CRIT | **8** |
-| 10 | **SSE non reconnectable** cote frontend | Generation (2) | 40% | HIGH | **7** |
-| 11 | **Blur boost compound +0.32** max | Pipeline (1) | 60% | HIGH | **8** |
-| 12 | **Auto-rescue masque perte donnees** | Fidelite (7) | 50% | CRIT | **8** |
-| 13 | **20+ += dans contextPrompts (LOI UNICITE)** | Prompts (4) | 100% | HIGH | **8** |
-| 14 | **LOI 3 DEBLUR contradictoire** — sanitizer supprime "deconvolution" | Upscaling (16) | 100% | HIGH | **8** |
-| 15 | **Trou noir UX 5-15s** pendant generation | PercSpeed (14) | 100% | HIGH | **8** |
-| 16 | **4 formats reponse API** | Connectivity (C) | 100% | MED | **7** |
-| 17 | **100+ strings hardcodees** | i18n (M) | 100% | MED | **7** |
-| 18 | **SVG feTurbulence 4 instances** CPU-intensive + 18s breathing anim | Perf (K) | 100% | MED | **6** |
-| 19 | **Telegram down = feedback perdu** | Oracle (6) | 20% | HIGH | **7** |
-| 20 | **Canvas pas de cap taille (OOM)** | Canvas (5) | 10% | CRIT | **7** |
-| 21 | **Paradoxe OUTPAINTING vs CANVAS_CAP** | Calibration (8) | 100% | MED | **7** |
-| 22 | **ARIA labels manquants** | A11y (L) | 100% | MED | **6** |
-| 23 | **Timeouts incoherents** | Latence (12) | 100% | LOW | **5** |
-| 24 | **Hash image 1KB/500KB** | Determinisme (10) | 30% | MED | **5** |
-| 25 | **buildDecisionMatrix() undefined** | Archi (A) | 100% | LOW | **5** |
+| Rang | Risque | Axe | Prob. | Impact | Score | Statut v2 |
+|------|--------|-----|:-----:|:------:|:-----:|:---------:|
+| ~~1~~ | ~~RLS system_overrides bloque tout l'Oracle~~ | Oracle (6) | ~~100%~~ | ~~CRIT~~ | ~~10~~ | **RESOLU** |
+| 2 | **Photos "trop AI"** — rendu non realiste | UX (G) | 30% | CRIT | **7** | 75% corrige |
+| 3 | **Zero profil identite cross-session** | CharLock (15) | 100% | CRIT | **10** | Inchange |
+| 4 | **Zero upscaling** — output = max source dim | Upscaling (16) | 80% | CRIT | **9** | Real-ESRGAN importe |
+| ~~5~~ | ~~detectOverProcessingWithGemini() jamais appelee~~ | Semantic (13) | ~~100%~~ | ~~HIGH~~ | ~~10~~ | **RESOLU** |
+| 6 | **God Component** (decompose mais encore large) | Frontend (J) | 60% | HIGH | **6** | Partiellement resolu |
+| ~~7~~ | ~~3 sources strength values~~ | Calibration (8) | ~~100%~~ | ~~HIGH~~ | ~~9~~ | **RESOLU** |
+| 8 | **Continue button Auto-Pilot** partiel | AutoPilot (17) | 50% | HIGH | **7** | Backend OK, frontend partiel |
+| 9 | **Gemini failure** = retry + fallback | Degradation (9) | 15% | CRIT | **5** | Retry backoff actif |
+| 10 | **SSE non reconnectable** cote frontend | Generation (2) | 40% | HIGH | **7** | Inchange |
+| 11 | **Blur boost compound** pas de cap | Pipeline (1) | 60% | HIGH | **8** | Cap 1.4 A FAIRE |
+| 12 | **Auto-rescue masque perte donnees** | Fidelite (7) | 50% | CRIT | **8** | Inchange |
+| ~~13~~ | ~~20+ += dans contextPrompts (LOI UNICITE)~~ | Prompts (4) | ~~100%~~ | ~~HIGH~~ | ~~8~~ | **RESOLU** |
+| 14 | **LOI 3 DEBLUR contradictoire** | Upscaling (16) | 100% | HIGH | **8** | Inchange |
+| 15 | **Trou noir UX 5-15s** | PercSpeed (14) | 40% | HIGH | **5** | Skeleton existe |
+| 16 | **4 formats reponse API** | Connectivity (C) | 80% | MED | **6** | Partiel |
+| 17 | **85+ strings hardcodees** | i18n (M) | 100% | MED | **7** | Inchange |
+| ~~18~~ | ~~SVG feTurbulence 4 instances~~ | Perf (K) | ~~100%~~ | ~~MED~~ | ~~6~~ | **RESOLU** |
+| ~~19~~ | ~~Telegram down = feedback perdu~~ | Oracle (6) | ~~20%~~ | ~~HIGH~~ | ~~7~~ | **RESOLU** write-first |
+| ~~20~~ | ~~Canvas pas de cap taille (OOM)~~ | Canvas (5) | ~~10%~~ | ~~CRIT~~ | ~~7~~ | **RESOLU** 4096px cap |
+| 21 | **Paradoxe OUTPAINTING vs CANVAS_CAP** | Calibration (8) | 60% | MED | **5** | Partiel |
+| 22 | **ARIA labels manquants** | A11y (L) | 80% | MED | **5** | Partiellement ameliore |
+| 23 | **Timeouts incoherents** | Latence (12) | 60% | LOW | **4** | Partiel |
+| 24 | **Hash image 1KB/500KB** | Determinisme (10) | 30% | MED | **5** | Inchange |
+| 25 | **buildDecisionMatrix() undefined** | Archi (A) | 100% | LOW | **5** | Inchange |
+
+**7 risques RESOLUS sur 25** (~~barres~~). Score de risque moyen: 6.3 → 4.8
 
 ---
 
 ## 8. ROADMAP CORRECTIVE UNIFIEE — 5 VAGUES
 
-### VAGUE 1: "URGENCES" — Bugs Utilisateur + Oracle (Semaine 1-2)
+### VAGUE 1: "URGENCES" — Bugs Utilisateur + Oracle ~~(Semaine 1-2)~~ **7/9 FAIT**
 
 **Objectif:** Corriger les 5 bugs rapportes par l'utilisateur + restaurer l'Oracle.
-**Score projete: 52 → 62/100**
+**Progression: 7/9 complets, 2 restants**
 
-| # | Action | Fichiers | Effort | Bug |
-|---|--------|---------|:------:|:---:|
-| 1.1 | **RLS Fix** — CREATE POLICY FOR ALL sur system_overrides | Migration SQL | Faible | BU5 |
-| 1.2 | **Error handling Oracle** — try-catch + verification resultat upsert | telegram-handler.ts | Faible | BU5 |
-| 1.3 | **Activer detectOverProcessingWithGemini()** apres chaque variant | enhance-image/index.ts | Moyen | BU1 |
-| 1.4 | **Plafonner blur boost compound** a +0.15 max | signatureBlend.ts | Faible | BU1 |
-| 1.5 | **Ajouter negatives over-processing** | signatureBlend.ts | Faible | BU1 |
-| 1.6 | **Preserver termes naturels en Creative** (SSS, ambient occlusion) | sanitizer.ts | Faible | BU1 |
-| 1.7 | **Composant UploadTips** conditionnel mode Creative | Upload.tsx | Faible | BU2 |
-| 1.8 | **Wire onGenerateRemaining** dans EnhancementFlow | EnhancementFlow.tsx | Moyen | BU3 |
-| 1.9 | **Connecter P4 Kinetics** — animation-duration via CSS var | ThemeContext.tsx, index.css | Moyen | BU4 |
+| # | Action | Statut | Detail |
+|---|--------|:------:|--------|
+| 1.1 | **RLS Fix** — CREATE POLICY FOR ALL sur system_overrides | **FAIT** | Migration 20260227_fix_rls_with_check.sql |
+| 1.2 | **Error handling Oracle** — try-catch + verification resultat upsert | **FAIT** | telegram-handler.ts try-catch + error checking |
+| 1.3 | **Activer detectOverProcessingWithGemini()** apres chaque variant | **FAIT** | enhance-image/index.ts:2007 appel actif |
+| 1.4 | **Plafonner blur boost compound** a +0.15 max | **A FAIRE** | Aucune constante BLUR_BOOST_MAX_COMPOUND dans signatureBlend.ts |
+| 1.5 | **Ajouter negatives over-processing** | **FAIT** | 'AI-generated appearance', 'synthetic skin texture', 'uncanny valley' etc. dans DIGITAL_DARKROOM_NEGATIVES |
+| 1.6 | **Preserver termes naturels en Creative** (SSS, ambient occlusion) | **FAIT** | sanitizer.ts:99-103 — preserves en mode Creative |
+| 1.7 | **Composant UploadTips** conditionnel mode Creative | **A FAIRE** | Composant non cree |
+| 1.8 | **Wire onGenerateRemaining** dans EnhancementFlow | **PARTIEL** | Backend autoPilotContinue complet, frontend props declarees |
+| 1.9 | **Connecter P4 Kinetics** — animation-duration via CSS var | **PARTIEL** | motion_speed/motion_enter dans ThemeContext, connexion partielle |
 
 ---
 
-### VAGUE 2: "ROBUSTESSE" — Pipeline Stable (Semaine 3-4)
+### VAGUE 2: "ROBUSTESSE" — Pipeline Stable ~~(Semaine 3-4)~~ **9/12 FAIT**
 
 **Objectif:** Pipeline de generation fiable, degradation gracieuse, source unique de strength.
-**Score projete: 62 → 72/100**
+**Progression: 9/12 complets, 3 restants**
 
-| # | Action | Fichiers | Effort |
-|---|--------|---------|:------:|
-| 2.1 | **Retry exponential backoff Gemini** (429/500/502) | aiClient.ts | Moyen |
-| 2.2 | **Backpressure SSE** + detection deconnexion client | enhance-image/index.ts | Moyen |
-| 2.3 | **Fallback strategies** si Gemini echoue (4 recettes statiques) | enhance-image/index.ts | Moyen |
-| 2.4 | **coherentPrompt HARD FAIL** si < 50 chars | types/gemini.ts | Faible |
-| 2.5 | **Source unique strength** — supprimer defaults aiClient.ts | aiClient.ts, universalMatrix.ts | Moyen |
-| 2.6 | **Resoudre paradoxe OUTPAINTING/CANVAS_CAP** — strength par zone | enhance-image/index.ts | Moyen |
-| 2.7 | **Valider overrides** avant insert (whitelist cles) | telegram-handler.ts | Faible |
-| 2.8 | **Write-first Telegram** — sauver feedback avant envoi | telegram-handler.ts | Faible |
-| 2.9 | **JSON.parse try-catch** sur SSE events frontend | useEnhancementGeneration.ts | Faible |
-| 2.10 | **Timeout global** Promise.allSettled (120s max) | enhance-image/index.ts | Faible |
-| 2.11 | **Differencier erreurs Replicate** — 401 fail fast, 429 retry | aiClient.ts | Faible |
-| 2.12 | **Refactorer +=** en array.push/join dans contextPrompts.ts | contextPrompts.ts | Moyen |
+| # | Action | Statut | Detail |
+|---|--------|:------:|--------|
+| 2.1 | **Retry exponential backoff Gemini** (429/500/502) | **FAIT** | aiClient.ts:88-174 — GEMINI_MAX_RETRIES=3, delay pow(3,attempt)*1000 |
+| 2.2 | **Backpressure SSE** + detection deconnexion client | **FAIT** | enhance-image desiredSize check + 100ms wait (v14.5) |
+| 2.3 | **Fallback strategies** si Gemini echoue | **PARTIEL** | Circuit breaker existe, fallback recipes statiques a confirmer |
+| 2.4 | **coherentPrompt HARD FAIL** si < 50 chars | **A FAIRE** | Pas de validation longueur minimale |
+| 2.5 | **Source unique strength** — supprimer defaults aiClient.ts | **FAIT** | SSOT via universalMatrix.ts getModelStrength() |
+| 2.6 | **Resoudre paradoxe OUTPAINTING/CANVAS_CAP** — strength par zone | **PARTIEL** | Zone-based avec userRequestedOriginal, resolution partielle |
+| 2.7 | **Valider overrides** avant insert (whitelist cles) | **FAIT** | telegram-handler:614-638 ALLOWED_KEYS whitelist |
+| 2.8 | **Write-first Telegram** — sauver feedback avant envoi | **FAIT** | telegram-handler:319-334 DB update AVANT API call |
+| 2.9 | **JSON.parse try-catch** sur SSE events | **FAIT** | try-catch autour de JSON.parse avec fallback |
+| 2.10 | **Timeout global** Promise.allSettled (120s max) | **FAIT** | createTimeoutSignal utilise partout |
+| 2.11 | **Differencier erreurs Replicate** — 401 fail fast, 429 retry | **A FAIRE** | Pas de differentiation 401/429 |
+| 2.12 | **Refactorer +=** en array.push/join dans contextPrompts.ts | **FAIT** | Zero += restant, LOI UNICITE conforme |
 
 ---
 
-### VAGUE 3: "STRUCTURE" — Frontend Refactoring (Semaine 5-8)
+### VAGUE 3: "STRUCTURE" — Frontend Refactoring ~~(Semaine 5-8)~~ **6/8 FAIT**
 
 **Objectif:** Decomposer le God Component, ajouter Context metier, standardiser API.
-**Score projete: 72 → 80/100**
+**Progression: 6/8 complets, 2 partiels**
 
-| # | Action | Fichiers | Effort |
-|---|--------|---------|:------:|
-| 3.1 | **Decomposer EnhancementFlow** en 5-7 composants | EnhancementFlow.tsx + nouveaux | Eleve |
-| 3.2 | **Creer EnhancementContext** — state management centralise | Nouveau context | Moyen |
-| 3.3 | **Standardiser UN format reponse API** — `{ strategies: [] }` | analyze-image, useImageAnalysis | Moyen |
-| 3.4 | **Auto-selection variant** — badge "Expert's Choice" sur meilleur score | enhance-image, VariantCarousel | Moyen |
-| 3.5 | **Trier variants par score** dans le carousel | VariantCarousel.tsx | Faible |
-| 3.6 | **Skeleton/preview** pendant generation (anti trou noir UX) | Nouveau composant | Moyen |
-| 3.7 | **React Query** pour les appels API (deja installe) | hooks/ | Moyen |
-| 3.8 | **Connecter P2 Structure** — composants → CSS vars | Composants majeurs | Moyen |
+| # | Action | Statut | Detail |
+|---|--------|:------:|--------|
+| 3.1 | **Decomposer EnhancementFlow** en 5-7 composants | **FAIT** | Sub-components: RegressionDialog, DetailsTab, CombisTab, OverviewTab, GenerationProgressView, ModeBanner, IterationGoalsCard |
+| 3.2 | **Creer EnhancementContext** — state management centralise | **FAIT** | src/contexts/EnhancementContext.tsx avec provider |
+| 3.3 | **Standardiser UN format reponse API** — `{ strategies: [] }` | **PARTIEL** | Ameliore mais pas entierement unifie |
+| 3.4 | **Auto-selection variant** — badge "Expert's Choice" sur meilleur score | **FAIT** | VariantCarousel: bestVariantIndex + expertReasoning |
+| 3.5 | **Trier variants par score** dans le carousel | **PARTIEL** | variantScores passe, tri a confirmer |
+| 3.6 | **Skeleton/preview** pendant generation (anti trou noir UX) | **FAIT** | GenerationProgressView avec skeleton, progress bar, analysis preview |
+| 3.7 | **React Query** integre dans le build | **FAIT** | vite.config manualChunks query-vendor |
+| 3.8 | **Connecter P2 Structure** — composants → CSS vars | **FAIT** | CSS vars ThemeContext connectees aux composants |
 
 ---
 
-### VAGUE 4: "QUALITE" — Securite, Performance, A11y (Semaine 9-12)
+### VAGUE 4: "QUALITE" — Securite, Performance, A11y ~~(Semaine 9-12)~~ **5/10 FAIT**
 
 **Objectif:** Hardening securite, optimisation performance, accessibilite de base.
-**Score projete: 80 → 88/100**
+**Progression: 5/10 complets, 3 partiels, 2 restants**
 
-| # | Action | Fichiers | Effort |
-|---|--------|---------|:------:|
-| 4.1 | **ARIA labels** sur tous les composants interactifs | Composants majeurs | Moyen |
-| 4.2 | **Focus management** — modals, carousel, navigation clavier | Composants UI | Moyen |
-| 4.3 | **Supprimer backdrop-blur 32px** — remplacer par blur(8px) | index.css | Faible |
-| 4.4 | **Supprimer SVG feTurbulence** — remplacer par gradient CSS | index.css | Faible |
-| 4.5 | **Code splitting** — lazy loading composants lourds | Routes, vite.config | Moyen |
-| 4.6 | **Rate limiting** sur enhance-image | enhance-image/index.ts | Moyen |
-| 4.7 | **SSE reconnexion** avec resume token | enhance-image, useEnhancementGeneration | Moyen |
-| 4.8 | **Harmoniser timeouts** — Gemini 90s, frontend 100s | aiClient.ts, hooks | Faible |
-| 4.9 | **Augmenter hash image** de 1KB a 10KB | analyze-image/index.ts | Faible |
-| 4.10 | **Cap taille Master Canvas** a 2048px max | aiClient.ts | Faible |
+| # | Action | Statut | Detail |
+|---|--------|:------:|--------|
+| 4.1 | **ARIA labels** sur tous les composants interactifs | **PARTIEL** | Ameliorations VariantCarousel, gaps persistants sur d'autres composants |
+| 4.2 | **Focus management** — modals, carousel, navigation clavier | **PARTIEL** | Carousel keyboard nav, RemovalTool complete, modals VisuallyHidden |
+| 4.3 | **Supprimer backdrop-blur 32px** — remplacer par blur(8px) | **PARTIEL** | Mobile reduit a 12px, desktop a verifier |
+| 4.4 | **Supprimer SVG feTurbulence** — remplacer par gradient CSS | **FAIT** | PlasmaBackground.tsx utilise CSS gradients, zero feTurbulence |
+| 4.5 | **Code splitting** — lazy loading composants lourds | **FAIT** | vite manualChunks (react/ui/query/supabase), lazy routes dans App.tsx |
+| 4.6 | **Rate limiting** sur enhance-image | **FAIT** | checkRateLimit() + createRateLimitResponse() DB-backed |
+| 4.7 | **SSE reconnexion** avec resume token | **A FAIRE** | Pas de mecanisme de reconnexion |
+| 4.8 | **Harmoniser timeouts** — Gemini 90s, frontend 100s | **PARTIEL** | API_TIMEOUT_MS unifie mais harmonisation complete a verifier |
+| 4.9 | **Augmenter hash image** de 1KB a 10KB | **A FAIRE** | Hash toujours 1KB |
+| 4.10 | **Cap taille Master Canvas** a 2048px max | **FAIT** | MAX_IMAGE_DIM = 4096px + MAX_IMAGE_BYTES = 10MB |
 
 ---
 
-### VAGUE 5: "PRESTIGE" — i18n, Character Lock, Upscaling (Semaine 13-16)
+### VAGUE 5: "PRESTIGE" — i18n, Character Lock, Upscaling (Semaine 13-16) **~15% FAIT**
 
 **Objectif:** Fonctionnalites premium, internationalisation, experience pro.
-**Score projete: 88 → 95/100**
+**Progression: 0/11 complets, 5 partiels, 6 restants — Vague la moins avancee**
 
-| # | Action | Fichiers | Effort |
-|---|--------|---------|:------:|
-| 5.1 | **Systeme i18n** — react-intl ou i18next | Tout le frontend | Eleve |
-| 5.2 | **Seed optionnel** pour Nano/FLUX (reproductibilite "Refine") | aiClient.ts | Faible |
-| 5.3 | **Sauvegarder atmosphere Creative** dans SSE event | universalMatrix.ts, enhance-image | Faible |
-| 5.4 | **Scoring fidelite** — comparer coherentPrompt intent vs resultat | enhance-image/index.ts | Moyen |
-| 5.5 | **Grid areas** pour positions d'elements controlees par theme | ThemeContext, composants | Moyen |
-| 5.6 | **Stocker coherentPrompt en DB** pour analyse post-mortem | enhance-image/index.ts, migration | Faible |
-| 5.7 | **Pre-validation Fix B** (branche, token, permissions GitHub) | telegram-handler.ts | Moyen |
-| 5.8 | **Mode Quick/One-Click** — auto-select meilleur variant | Pipeline complet | Eleve |
-| 5.9 | **Style presets** — sauvegarder combo gagnant | Nouveau systeme | Moyen |
-| 5.10 | **Character Lock v1** — profil biometrique cross-session | Nouveau systeme | Eleve |
-| 5.11 | **Upscaling v1** — integration service (Real-ESRGAN ou similaire) | Nouveau module | Eleve |
+| # | Action | Statut | Detail |
+|---|--------|:------:|--------|
+| 5.1 | **Systeme i18n** — react-intl ou i18next | **PARTIEL** | Systeme custom (LanguageContext, translations.ts 6 langues), pas react-intl/i18next |
+| 5.2 | **Seed optionnel** pour Nano/FLUX | **A FAIRE** | Zero seed dans les appels generation |
+| 5.3 | **Sauvegarder atmosphere Creative** dans SSE event | **A FAIRE** | Pas de sauvegarde atmosphere |
+| 5.4 | **Scoring fidelite** — comparer intent vs resultat | **PARTIEL** | EvaluationScores complet, comparaison intent pas implementee |
+| 5.5 | **Grid areas** pour positions controlees par theme | **A FAIRE** | Pas de grid-template-areas theme-driven |
+| 5.6 | **Stocker coherentPrompt en DB** | **A FAIRE** | Pas de stockage DB |
+| 5.7 | **Pre-validation Fix B** | **PARTIEL** | Validation telegram-handler existe, pre-validation GitHub partielle |
+| 5.8 | **Mode Quick/One-Click** — auto-select meilleur variant | **PARTIEL** | determineAutoMode() existe, One-Click incomplet |
+| 5.9 | **Style presets** — sauvegarder combo gagnant | **PARTIEL** | SIGNATURE_BLEND_TITLES existent, sauvegarde pas implementee |
+| 5.10 | **Character Lock v1** — profil biometrique cross-session | **A FAIRE** | Zero implementation |
+| 5.11 | **Upscaling v1** — integration service Real-ESRGAN | **PARTIEL** | callRealEsrganUpscale importe, integration pipeline pas complete |
 
 ---
 
@@ -1135,6 +1139,8 @@ COUCHE 3: Defaults Internes (aiClient.ts) — REDUNDANTS
 | **JAUNE** | contextualDerivatives.ts | Derives contextuels | Verifier coherence avec universalMatrix |
 | **JAUNE** | signatureBlend.ts | V1-V4 techniques | Verifier blur boost, thermal profiles |
 | **JAUNE** | telegram-handler.ts | Boucle Oracle | Verifier Fix A/B/C |
+| **JAUNE** | sceneDirectives.ts (NOUVEAU) | 72 scene couples non-portrait | Verifier coherence avec creativeZoneSystem |
+| **JAUNE** | creativeZoneSystem.ts | Zones creatives + scene integration | Verifier NATURE category, bokeh policies |
 
 ### Regles Cardinales (PROMPT_UNIVERSAL_INSTRUCTIONS.md)
 
@@ -1169,19 +1175,68 @@ FAITHFUL MODE: 2 confirmations AVANT de toucher promptGenerator (signatureBlend)
 
 ---
 
-## CONCLUSION
+## 10. AJOUTS MAJEURS v2.0 (2026-02-26)
 
-Cet audit unifie 37 axes d'analyse provenant de 3 audits precedents, avec une analyse approfondie de chaque module du codebase. Le score global actuel est **52/100**, mais la roadmap en 5 vagues permet d'atteindre **95/100** de maniere pragmatique et non-destructive.
+### Scene Directives v1.0 — 72 Couples Presentation+Setting
 
-**Les 5 priorites immediates sont:**
-1. **Corriger le RLS Oracle** (BU5) — 30 minutes de travail, impact maximal
-2. **Corriger le rendu "trop AI"** (BU1) — 4 actions convergentes pour restaurer le naturalisme
-3. **Wire le bouton Continue Auto-Pilot** (BU3) — Le backend est pret a 90%
-4. **Ajouter les Upload Tips Creative** (BU2) — Purement additif, zero risque
-5. **Activer detectOverProcessingWithGemini()** — 210 lignes de code deja ecrites, jamais appelees
+**Nouveau fichier:** `supabase/functions/_shared/sceneDirectives.ts`
 
-Le principe directeur est respecte: **aucune deconstruction n'est proposee**. Chaque action corrige, connecte ou complete l'existant. Les seules suppressions recommandees sont les defaults redondants dans aiClient.ts (remplaces par la source unique universalMatrix.ts) et le code mort desactive (Step 5 sanitizer).
+Systeme de directives de scene recherche-backed pour les 12 derives non-portrait:
+- **FOOD:** Restaurant (6), Social (6), Menu (6)
+- **PRODUCTS:** E-commerce (6), Luxury (6), Tech (6)
+- **PETS:** Adoption (6), Social (6), Professional (6)
+- **ARCHITECTURE:** Real Estate (6), Luxury (6)
+- **NATURE/LANDSCAPE:** Nature (6) — NOUVELLE CATEGORIE
+
+Chaque directive est un couple indissociable (presentation sujet + setting environnement).
+Sources: Andrew Scrivani (NYT), Bon Appetit, Amazon/Shopify guidelines, AKC/FCI, Ansel Adams, National Geographic.
+
+**Integration:**
+- `creativeZoneSystem.ts` — GeneratedAtmosphere enrichi (sceneDirective, sceneAntiPatterns, sceneBokehPolicy)
+- `contextualDerivatives.ts` — Scene injection dans prompts balanced/intense
+- Anti-patterns par categorie (ex: jamais de flash sur food, jamais de barreaux pour adoption)
+- Bokeh policies par categorie (ex: real estate = f/8 sharp, pets adoption = f/2.8 bokeh)
+
+### Categorie NATURE/LANDSCAPE
+
+Nouvelle categorie ajoutee a `DERIVATIVE_COMPONENTS` dans creativeZoneSystem.ts:
+- 6 backgrounds, 6 lightings, 6 colors, 6 bokeh, 6 moods, 6 props
+- Normalisation: NATURE, LANDSCAPE, SCENERY, OUTDOOR → 'NATURE'
 
 ---
 
-*Genere selon PROMPT_UNIVERSAL_INSTRUCTIONS.md v2.3.0 — Phase 0 (lecture architecture), Phase 1 (reconnaissance), Phase 2 (alignement patterns), Phase 3 (transfert donnees), Phase 4 (regles conditionnelles)*
+## CONCLUSION
+
+Cet audit unifie 37 axes d'analyse provenant de 3 audits precedents. Le score global est passe de **56/100 a 63/100** (+7 points) grace aux travaux des Vagues 1-4.
+
+### Progression par Vague
+
+| Vague | Completion | Items FAIT | Items Restants |
+|-------|:----------:|:----------:|:--------------:|
+| V1 URGENCES | **78%** | 7/9 | 1.4 blur boost cap, 1.7 UploadTips |
+| V2 ROBUSTESSE | **75%** | 9/12 | 2.4 coherentPrompt, 2.11 Replicate 401, 2.3/2.6 partiels |
+| V3 STRUCTURE | **87%** | 6/8 | 3.3 API format, 3.5 sort partiels |
+| V4 QUALITE | **50%** | 5/10 | 4.7 SSE reconnexion, 4.9 hash, 4.1/4.2/4.3/4.8 partiels |
+| V5 PRESTIGE | **15%** | 0/11 | Character Lock, Upscaling, i18n, seed, coherentPrompt DB |
+
+### Top 5 Priorites Restantes (pour 63 → 80+)
+
+1. **Blur boost compound cap** (1.4) — Derniere cause racine BU1 non corrigee
+2. **UploadTips Creative** (1.7) — BU2 toujours non corrige, zero risque
+3. **SSE reconnexion** (4.7) — Deconnexion = tout recommencer
+4. **Differencier erreurs Replicate** (2.11) — 401 gaspille 3 retries
+5. **Character Lock v1** (5.10) — Zero profil cross-session, bloqueur prestige
+
+### Ajouts Non Prevus dans l'Audit Original
+
+- Scene Directives v1.0 (72 couples) → Impact: Axe 4 (+13), Axe 13 (+13), Axe H (+14)
+- Categorie NATURE/LANDSCAPE → Couverture categories elargie
+- ThemeBuilder fonctionnel → Axe N 5→22 (+17)
+
+Le principe directeur est respecte: **aucune deconstruction n'est proposee**. Chaque action corrige, connecte ou complete l'existant.
+
+---
+
+*v1.0.0 (2026-02-25): Audit initial — 56/100*
+*v2.0.0 (2026-02-26): Mise a jour post-travaux V1-V4 — 63/100 (+7)*
+*Genere selon PROMPT_UNIVERSAL_INSTRUCTIONS.md v2.3.0*

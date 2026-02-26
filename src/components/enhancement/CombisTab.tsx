@@ -1,12 +1,15 @@
 /**
  * v15.4 V3.2: CombisTab — now consumes EnhancementContext instead of 25+ props.
+ * A8: Accessibility — aria-busy, aria-live, role attributes
+ * A10: React.memo for performance
  */
+import { memo } from "react";
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { IterationProgressFlow } from "@/components/IterationProgressFlow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 
-export const CombisTab = () => {
+export const CombisTab = memo(() => {
   const {
     language, t, iterationCount, enhancing, enhancedImages,
     variantScores, currentScore, generationMessage, generationProgress,
@@ -19,11 +22,11 @@ export const CombisTab = () => {
 
   if (iterationCount === 0) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" aria-busy={enhancing} role="region" aria-label={t('enhancement.variantsGenerated')}>
         {/* v15.4 V3.6: Skeleton placeholders during generation */}
         {enhancing && enhancedImages.length < 4 && (
           <div className="space-y-4">
-            <div className="text-center space-y-2">
+            <div className="text-center space-y-2" aria-live="polite">
               <h3 className="font-semibold text-primary">
                 {generationMessage || (language === 'fr'
                   ? '⏳ Génération des variantes en cours...'
@@ -38,21 +41,21 @@ export const CombisTab = () => {
               )}
             </div>
             {/* Skeleton grid: show placeholder for remaining slots */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3" role="list" aria-label={language === 'fr' ? 'Variantes en cours de génération' : 'Variants being generated'}>
               {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="relative overflow-hidden border struct-radius">
+                <div key={i} className="relative overflow-hidden border struct-radius" role="listitem">
                   {enhancedImages[i] ? (
                     <img
                       src={enhancedImages[i].url}
-                      alt={`Variant ${i + 1}`}
+                      alt={`${language === 'fr' ? 'Variante' : 'Variant'} ${i + 1}`}
                       className="w-full aspect-square object-cover"
                     />
                   ) : (
                     <div className="w-full aspect-square relative">
-                      <Skeleton className="w-full h-full" />
+                      <Skeleton className="w-full h-full" aria-label={language === 'fr' ? `Variante ${i + 1} en cours` : `Variant ${i + 1} loading`} />
                       {generationProgress && generationProgress.current === i && (
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+                          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" aria-hidden="true" />
                         </div>
                       )}
                     </div>
@@ -136,4 +139,6 @@ export const CombisTab = () => {
       </p>
     </div>
   );
-};
+});
+
+CombisTab.displayName = 'CombisTab';

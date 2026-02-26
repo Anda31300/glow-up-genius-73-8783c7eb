@@ -61,7 +61,9 @@
       "Bash(curl:*)",
       "Bash(deno --version:*)",
       "Bash(cd:*)",
-      "Bash(tail:*)"
+      "Bash(tail:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)"
     ],
     "deny": [],
     "ask": []

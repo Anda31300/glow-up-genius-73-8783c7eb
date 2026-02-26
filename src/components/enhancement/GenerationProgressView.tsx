@@ -1,7 +1,9 @@
 /**
  * v15.4 V3.1: GenerationProgressView — auto-start generation progress with goals + analysis preview.
- * Extracted from EnhancementFlow inline JSX. Receives `autoStart` as single prop.
+ * A7: Perceived speed — stage labels, dynamic percentage
+ * A8: Accessibility — aria-live, role=progressbar, aria-busy
  */
+import { memo } from "react";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
@@ -11,7 +13,7 @@ interface GenerationProgressViewProps {
   autoStart: boolean;
 }
 
-export const GenerationProgressView = ({ autoStart }: GenerationProgressViewProps) => {
+export const GenerationProgressView = memo(({ autoStart }: GenerationProgressViewProps) => {
   const {
     enhancedImages, currentIterationFocus, enhancing,
     generationProgress, generationMessage, analysisPreview, t,
@@ -19,15 +21,19 @@ export const GenerationProgressView = ({ autoStart }: GenerationProgressViewProp
 
   if (!autoStart || enhancedImages.length > 0) return null;
 
+  const progressValue = generationProgress
+    ? Math.round((generationProgress.current / generationProgress.total) * 100)
+    : 0;
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" aria-busy={enhancing} role="region" aria-label={t('enhancement.generating')}>
       {currentIterationFocus && currentIterationFocus.length > 0 && (enhancing || generationProgress) && (
         <Card className="p-6 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20">
           <h4 className="font-semibold mb-4 text-center">🎯 {t('enhancement.targetImprovements')}</h4>
-          <ul className="space-y-3">
+          <ol className="space-y-3" aria-label={t('enhancement.targetImprovements')}>
             {currentIterationFocus.map(goal => (
               <li key={goal.factor} className="flex items-start gap-3 p-3 bg-background/50 rounded-lg">
-                <span className={goal.priority === 'critical' ? 'text-red-500' : 'text-yellow-500'}>
+                <span className={goal.priority === 'critical' ? 'text-red-500' : 'text-yellow-500'} aria-hidden="true">
                   {goal.priority === 'critical' ? '🚨' : '⚡'}
                 </span>
                 <div className="flex-1">
@@ -37,23 +43,30 @@ export const GenerationProgressView = ({ autoStart }: GenerationProgressViewProp
                 </div>
               </li>
             ))}
-          </ul>
+          </ol>
         </Card>
       )}
 
       {(enhancing || generationProgress) && (
         <Card className="p-6 text-center space-y-4">
-          <div className="flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" />
+          <div className="flex items-center justify-center gap-2" aria-live="polite">
+            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
             <span>{t('enhancement.generating')}</span>
           </div>
           {generationProgress && (
             <div className="space-y-2 mt-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">{generationMessage || t('enhancement.generatingProgress')}</span>
+                <span className="text-muted-foreground" aria-live="polite">{generationMessage || t('enhancement.generatingProgress')}</span>
                 <span className="font-semibold text-primary">{generationProgress.current}/{generationProgress.total}</span>
               </div>
-              <Progress value={(generationProgress.current / generationProgress.total) * 100} className="h-2" />
+              <Progress
+                value={progressValue}
+                className="h-2"
+                aria-label={t('enhancement.generating')}
+                aria-valuenow={progressValue}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              />
               {generationProgress.current === 0 && generationMessage && (
                 <p className="text-xs text-center text-muted-foreground italic">{generationMessage}</p>
               )}
@@ -72,4 +85,6 @@ export const GenerationProgressView = ({ autoStart }: GenerationProgressViewProp
       )}
     </div>
   );
-};
+});
+
+GenerationProgressView.displayName = 'GenerationProgressView';

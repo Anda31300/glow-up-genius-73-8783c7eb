@@ -15,6 +15,8 @@
  * ════════════════════════════════════════════════════════════════════════════
  */
 
+import { getSceneDirective, buildSceneDirectivePrompt } from './sceneDirectives.ts';
+
 // ═══════════════════════════════════════════════════════════════════════════
 // 🎯 TYPES & INTERFACES
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2402,6 +2404,91 @@ export const DERIVATIVE_COMPONENTS: Record<string, Record<string, DerivativeComp
         'editorial impact with artistic architectural vision'
       ]
     }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🏔️ NATURE / LANDSCAPE CATEGORY (v10.0: NEW)
+  // ═══════════════════════════════════════════════════════════════════════════
+  NATURE: {
+    LANDSCAPE: {
+      background: [
+        'expansive mountain vista with three-layer composition: wildflower foreground, forest midground, dramatic peaks',
+        'golden hour coastal landscape with rocky foreground, tidal pools, and ocean horizon',
+        'misty valley with fog rolling through pine forest, layered depth from tree line to mountain',
+        'desert landscape with red sandstone formations, leading canyon road, dramatic sky',
+        'alpine lake reflecting mountain range with perfectly still mirror surface at dawn',
+        'autumn forest with golden canopy, winding stream, and fallen leaves carpet'
+      ],
+      lighting: [
+        'golden hour side-light (3200-4000K) raking at low angle creating long textured shadows across landscape',
+        'blue hour pre-sunrise soft diffused glow with rich pink and blue color in sky and reflection',
+        'storm light — intense golden break through dramatic cloud formation, crepuscular god rays',
+        'overcast diffused — even soft illumination perfect for intimate details and saturated colors',
+        'backlight through fog creating ethereal volumetric depth layers in forest or valley',
+        'harsh midday avoided — only used for high-desert dramatic shadow and contrast'
+      ],
+      colors: [
+        'warm golden palette: amber highlights, warm shadows, saturated earth tones from golden hour',
+        'cool blue hour palette: deep blue sky, pink clouds, teal water, muted landscape',
+        'autumn warm: orange, gold, crimson foliage against blue sky and green evergreens',
+        'dramatic storm: dark gray clouds, bright golden break, high contrast landscape',
+        'misty pastel: soft greens, muted blues, gentle grays from fog diffusion',
+        'desert warm: terracotta reds, ochre yellows, deep blue sky, warm sandstone'
+      ],
+      bokeh: [
+        'SHARP: f/11 hyperfocal distance — foreground wildflowers to distant peaks all razor-sharp',
+        'SHARP: f/8 landscape standard — complete depth from near rocks to far horizon',
+        'SHARP: f/11 with graduated ND filter — sky and foreground equally detailed',
+        'SHARP: f/8-f/11 focus at 1/3 into scene for maximum hyperfocal coverage',
+        'SHARP: f/16 for extreme foreground macro element with deep landscape behind',
+        'SEMI-SHARP: f/5.6-f/8 for intimate landscape details — selective focus on nature pattern'
+      ],
+      mood: [
+        'majestic grandeur — Ansel Adams scale and drama with emotional landscape impact',
+        'serene contemplation — quiet natural beauty inviting stillness and presence',
+        'adventure calling — vast wilderness beckoning exploration and discovery',
+        'weather drama — nature raw power captured at peak atmospheric intensity',
+        'intimate wonder — finding extraordinary beauty in small natural details'
+      ],
+      props: [
+        'tiny human figure (5-10% of frame) in RED jacket at rule-of-thirds for scale — Chris Burkard style',
+        'lone tree or barn as compositional anchor against vast sky',
+        'winding path or road as leading line drawing eye from foreground to infinity',
+        'canoe or dock as foreground anchor element in reflection composition',
+        'wildflower patch as foreground interest creating depth in grand landscape'
+      ]
+    },
+    DEFAULT: {
+      background: [
+        'natural outdoor landscape with balanced composition and depth layers',
+        'scenic vista with foreground interest and compelling background',
+        'natural environment with strong leading lines and visual flow',
+        'outdoor scene with dramatic sky and detailed terrain'
+      ],
+      lighting: [
+        'natural golden hour warm directional light for depth and texture',
+        'overcast diffused light for even detail and saturated color',
+        'side-light for texture revelation on terrain and foliage',
+        'backlight through atmospheric elements for depth'
+      ],
+      colors: [
+        'natural earth palette with warm highlights and cool shadows',
+        'vivid landscape palette with saturated greens and warm earth',
+        'muted natural palette with soft pastels in sky and terrain',
+        'high contrast palette with deep shadows and bright highlights'
+      ],
+      bokeh: [
+        'SHARP: f/8-f/11 full landscape depth — foreground to infinity',
+        'SHARP: f/11 hyperfocal distance for maximum sharpness throughout',
+        'SHARP: f/8 standard landscape depth with graduated ND for sky'
+      ],
+      mood: [
+        'natural beauty captured with photographic mastery',
+        'landscape grandeur with emotional depth',
+        'serene natural contemplation',
+        'dramatic outdoor scene with visual impact'
+      ]
+    }
   }
 };
 
@@ -2419,6 +2506,9 @@ export interface GeneratedAtmosphere {
   bokeh: string;
   mood: string;
   props?: string;
+  sceneDirective?: string;    // v10.0: Coupled presentation+setting for non-portrait categories
+  sceneAntiPatterns?: string[]; // v10.0: Industry anti-patterns for the category
+  sceneBokehPolicy?: string;  // v10.0: Category-specific depth-of-field policy
   combinationSignature: string; // Pour debug/tracking
 }
 
@@ -2480,6 +2570,8 @@ export function getCreativeAtmosphere(
     cat = 'FASHION';
   } else if (rawCat.includes('ARCHITECTURE') || rawCat.includes('INTERIOR')) {
     cat = 'ARCHITECTURE';
+  } else if (rawCat.includes('NATURE') || rawCat.includes('LANDSCAPE') || rawCat.includes('SCENERY') || rawCat.includes('OUTDOOR')) {
+    cat = 'NATURE';
   }
 
   // Get components for this category/derivative
@@ -2549,6 +2641,22 @@ export function getCreativeAtmosphere(
     mood = mood.replace(/\b(vip|nightlife|clubbing|glamour)\b/gi, 'festive celebration');
   }
 
+  // v10.0: Inject scene directive for non-portrait categories
+  // Scene directives provide coupled presentation+setting guidance from industry research
+  const isNonPortrait = !['PORTRAIT', 'COUPLE', 'FASHION'].includes(cat);
+  let sceneDirective: string | undefined;
+  let sceneAntiPatterns: string[] | undefined;
+  let sceneBokehPolicy: string | undefined;
+
+  if (isNonPortrait) {
+    const sceneResult = getSceneDirective(cat, deriv, useRandomization ? undefined : variantIndex);
+    if (sceneResult) {
+      sceneDirective = sceneResult.scene;
+      sceneAntiPatterns = sceneResult.antiPatterns;
+      sceneBokehPolicy = sceneResult.bokehPolicy;
+    }
+  }
+
   // Create combination signature for tracking
   const signature = `${cat}_${deriv}_V${variantIndex + 1}_${Date.now() % 10000}`;
 
@@ -2559,6 +2667,9 @@ export function getCreativeAtmosphere(
     bokeh,
     mood,
     props,
+    sceneDirective,
+    sceneAntiPatterns,
+    sceneBokehPolicy,
     combinationSignature: signature
   };
 }
@@ -2613,6 +2724,18 @@ export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere): string {
 
   if (atmosphere.props) {
     parts.push(`PROPS SUGGESTION: ${atmosphere.props}`);
+  }
+
+  // v10.0: Inject scene directive for non-portrait categories
+  if (atmosphere.sceneDirective) {
+    parts.push(`\n📸 SCENE DIRECTIVE (Industry Standard):\n${atmosphere.sceneDirective}`);
+    if (atmosphere.sceneBokehPolicy) {
+      parts.push(atmosphere.sceneBokehPolicy);
+    }
+    if (atmosphere.sceneAntiPatterns && atmosphere.sceneAntiPatterns.length > 0) {
+      parts.push(`🚫 SCENE ANTI-PATTERNS:`);
+      atmosphere.sceneAntiPatterns.forEach(ap => parts.push(`• ${ap}`));
+    }
   }
 
   return parts.join('\n');
@@ -2906,6 +3029,23 @@ export const DERIVATIVE_ATMOSPHERES_BY_CATEGORY: Record<string, CategoryAtmosphe
       mood: DERIVATIVE_COMPONENTS.ARCHITECTURE.DEFAULT.mood.join(', '),
       lighting: DERIVATIVE_COMPONENTS.ARCHITECTURE.DEFAULT.lighting.join(', ')
     }
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🏔️ NATURE/LANDSCAPE CATEGORY (v10.0: NEW)
+  // ═══════════════════════════════════════════════════════════════════════════
+  nature: {
+    landscape: {
+      backgrounds: DERIVATIVE_COMPONENTS.NATURE.LANDSCAPE.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.NATURE.LANDSCAPE.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.NATURE.LANDSCAPE.lighting.join(', '),
+      props: DERIVATIVE_COMPONENTS.NATURE.LANDSCAPE.props?.join(', ')
+    },
+    default: {
+      backgrounds: DERIVATIVE_COMPONENTS.NATURE.DEFAULT.background.join(', '),
+      mood: DERIVATIVE_COMPONENTS.NATURE.DEFAULT.mood.join(', '),
+      lighting: DERIVATIVE_COMPONENTS.NATURE.DEFAULT.lighting.join(', ')
+    }
   }
 };
 
@@ -2950,6 +3090,11 @@ export const DERIVATIVE_ATMOSPHERES: Record<string, AtmosphereEntry> = {
 
   // ARCHITECTURE DERIVATIVES
   realestate: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.architecture.realestate,
+
+  // NATURE/LANDSCAPE DERIVATIVES
+  landscape: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.nature.landscape,
+  nature: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.nature.landscape,
+  paysage: DERIVATIVE_ATMOSPHERES_BY_CATEGORY.nature.landscape,
 
   // DEFAULT FALLBACK
   default: {
@@ -3331,9 +3476,13 @@ ${atmospherePrompt}
 `;
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // v9.0.8: INTELLIGENT DEPTH STRATEGY - Context-Aware Bokeh
+  // v10.0: INTELLIGENT DEPTH STRATEGY - Category-Aware Bokeh
+  // Uses industry-standard bokeh policies from sceneDirectives for non-portrait
   // ═══════════════════════════════════════════════════════════════════════════
-  if (intensity === 'subtle' || intensity === 'balanced') {
+  if (atmosphere.sceneBokehPolicy) {
+    // v10.0: Non-portrait categories have industry-specific bokeh rules
+    directive += `\n📸 ${atmosphere.sceneBokehPolicy}\n`;
+  } else if (intensity === 'subtle' || intensity === 'balanced') {
     // CAS A: SÉCURITÉ - Préserver la profondeur de champ originale
     directive += `
 📸 DEPTH: MAINTAIN ORIGINAL DEPTH OF FIELD. Do NOT add artificial blur. Keep background sharpness exactly as source. Zero fake "Portrait Mode" effect.
@@ -4618,3 +4767,6 @@ ${outfitDirective.directive}
 ✅ EXAMPLES: ${outfitDirective.examples.join(', ')}
 `;
 }
+
+// v10.0: Re-export scene directive utilities for direct consumer access
+export { getSceneDirective, buildSceneDirectivePrompt } from './sceneDirectives.ts';

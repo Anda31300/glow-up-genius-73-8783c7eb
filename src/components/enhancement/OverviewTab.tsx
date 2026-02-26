@@ -1,13 +1,15 @@
 /**
  * v15.4 V3.2: OverviewTab — now consumes EnhancementContext instead of 30+ props.
+ * A10: React.memo for performance
  */
+import { memo } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { ZoneVisualization } from "@/components/ZoneVisualization";
 import { useEnhancement } from "@/contexts/EnhancementContext";
 
-export const OverviewTab = () => {
+export const OverviewTab = memo(() => {
   const {
     language, t, iterationCount, MAX_ITERATIONS, currentScore, originalScore,
     originalImageUrl, selectedImage, enhancedImages, variantScores,
@@ -131,4 +133,6 @@ export const OverviewTab = () => {
       </Button>
     </>
   );
-};
+});
+
+OverviewTab.displayName = 'OverviewTab';

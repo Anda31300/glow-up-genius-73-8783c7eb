@@ -120,6 +120,17 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
             onSelect={(model) => setBananaModel(model)}
             subscriptionStatus={subscriptionStatus}
           />
+
+          {/* A13/BU2: Upload tips for Creative mode */}
+          {renderMode === 'creative' && (
+            <div className="mt-2 p-3 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-800/30 rounded-lg">
+              <p className="text-xs text-amber-800 dark:text-amber-200 font-medium mb-1">{t('uploadTips.title')}</p>
+              <ul className="text-[11px] text-amber-700 dark:text-amber-300 space-y-0.5 list-disc pl-3">
+                <li>{t('uploadTips.tip1')}</li>
+                <li>{t('uploadTips.tip2')}</li>
+              </ul>
+            </div>
+          )}
         </div>
         
         <div className="space-y-2 sm:space-y-3">

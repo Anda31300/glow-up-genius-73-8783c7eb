@@ -23,6 +23,8 @@
 
 // v7.7.0: Import rich descriptions from centralized location
 import { getDerivativeAtmosphere } from "./creativeZoneSystem.ts";
+// v10.0: Scene directives for non-portrait categories
+import { buildSceneDirectivePrompt } from "./sceneDirectives.ts";
 
 // ============================================================================
 // 🎯 v2.5.3 FRAMING HELPER - Centralized framing constraints
@@ -927,18 +929,21 @@ function generateEcommercePrompt(intensityMode: string, context: ImageContext, c
     ? 'CRITICAL: Preserve product identity, logos, and features exactly. '
     : '';
 
+  // v10.0: Get scene directive for industry-standard presentation+setting
+  const sceneDirective = buildSceneDirectivePrompt('PRODUCTS', 'ECOMMERCE');
+
   // 🖼️ FULL IMAGE: Can transform background
   if (background.includes('white') || background.includes('neutral') || background.includes('plain')) {
     // Clean background - perfect for e-commerce
     if (intensityMode === 'intense') {
-      return `🛍️ ${preservationWarning}OPTIMIZE for E-COMMERCE: pristine clean background, professional product lighting, high-clarity detail, commercial-ready presentation.`;
+      return `🛍️ ${preservationWarning}OPTIMIZE for E-COMMERCE: pristine clean background, professional product lighting, high-clarity detail, commercial-ready presentation.${sceneDirective}`;
     } else {
       return `🏬 ${preservationWarning}Enhance for e-commerce: clean background, clear product presentation, commercial quality.`;
     }
   } else {
     // Lifestyle/contextual background
     if (intensityMode === 'intense') {
-      return `🎁 ${preservationWarning}LIFESTYLE E-COMMERCE: enhance current setting for product appeal, warm commercial lighting, aspirational presentation.`;
+      return `🎁 ${preservationWarning}LIFESTYLE E-COMMERCE: enhance current setting for product appeal, warm commercial lighting, aspirational presentation.${sceneDirective}`;
     } else {
       return `🛒 ${preservationWarning}Add e-commerce polish: enhance for product appeal, commercial presentation.`;
     }
@@ -1025,11 +1030,14 @@ function generateRestaurantMenuPrompt(intensityMode: string, context: ImageConte
     return framingPrompt;
   }
 
+  // v10.0: Get scene directive for industry-standard presentation+setting
+  const sceneDirective = buildSceneDirectivePrompt('FOOD', 'RESTAURANT');
+
   // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
-    return '🍽️ PREMIUM MENU presentation: ultra-appetizing appearance, professional culinary lighting, haute-cuisine quality, irresistible food appeal, restaurant-quality perfection.';
+    return `🍽️ PREMIUM MENU presentation: ultra-appetizing appearance, professional culinary lighting, haute-cuisine quality, irresistible food appeal, restaurant-quality perfection.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return '🥘 Restaurant menu enhancement: appetizing presentation, professional culinary quality, menu-worthy appeal.';
+    return `🥘 Restaurant menu enhancement: appetizing presentation, professional culinary quality, menu-worthy appeal.${sceneDirective}`;
   } else {
     return '🍴 Subtle menu polish: clean appetizing presentation, restaurant-ready quality.';
   }
@@ -1128,11 +1136,14 @@ function generateAdoptionPrompt(intensityMode: string, context: ImageContext, fr
     return framingPrompt;
   }
 
+  // v10.0: Get scene directive for industry-standard presentation+setting
+  const sceneDirective = buildSceneDirectivePrompt('PETS', 'ADOPTION');
+
   // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
-    return '🐾 MAXIMUM ADOPTION appeal: heart-melting pet presentation, warm loving atmosphere, irresistible cuteness, instant connection feeling, adoption-ready perfection.';
+    return `🐾 MAXIMUM ADOPTION appeal: heart-melting pet presentation, warm loving atmosphere, irresistible cuteness, instant connection feeling, adoption-ready perfection.${sceneDirective}`;
   } else if (intensityMode === 'balanced') {
-    return '🐕 Adoption enhancement: adorable pet presentation, warm approachable feel, adoption-worthy appeal.';
+    return `🐕 Adoption enhancement: adorable pet presentation, warm approachable feel, adoption-worthy appeal.${sceneDirective}`;
   } else {
     return '🐈 Subtle adoption polish: clean pet presentation, friendly approachable atmosphere.';
   }
@@ -1181,11 +1192,29 @@ function generateGenericDerivativePrompt(derivative: string, intensityMode: stri
 
   const { background } = context;
 
+  // v10.0: Try to find scene directive for unmatched non-portrait derivatives
+  const dl = derivative.toLowerCase();
+  let sceneHint = '';
+  if (intensityMode !== 'subtle') {
+    // Map derivative keywords to scene directive lookups
+    if (dl.includes('food') || dl.includes('plat') || dl.includes('cuisine')) {
+      sceneHint = buildSceneDirectivePrompt('FOOD', 'RESTAURANT');
+    } else if (dl.includes('product') || dl.includes('produit') || dl.includes('objet')) {
+      sceneHint = buildSceneDirectivePrompt('PRODUCTS', 'ECOMMERCE');
+    } else if (dl.includes('pet') || dl.includes('animal') || dl.includes('chien') || dl.includes('chat')) {
+      sceneHint = buildSceneDirectivePrompt('PETS', 'SOCIAL');
+    } else if (dl.includes('archi') || dl.includes('immo') || dl.includes('house') || dl.includes('maison')) {
+      sceneHint = buildSceneDirectivePrompt('ARCHITECTURE', 'REALESTATE');
+    } else if (dl.includes('landscape') || dl.includes('paysage') || dl.includes('nature')) {
+      sceneHint = buildSceneDirectivePrompt('NATURE', 'LANDSCAPE');
+    }
+  }
+
   // 🖼️ FULL IMAGE: Can transform background
   if (intensityMode === 'intense') {
-    return `🎯 OPTIMIZE for "${derivative}" context: enhance ${background} background to match use case, refined atmosphere, appropriate presentation for this purpose.`;
+    return `🎯 OPTIMIZE for "${derivative}" context: enhance ${background} background to match use case, refined atmosphere, appropriate presentation for this purpose.${sceneHint}`;
   } else if (intensityMode === 'balanced') {
-    return `✨ Enhance for "${derivative}": adapt atmosphere to match use case, appropriate quality level.`;
+    return `✨ Enhance for "${derivative}": adapt atmosphere to match use case, appropriate quality level.${sceneHint}`;
   } else {
     return `🌟 Subtle enhancement for "${derivative}": gentle adaptation to context.`;
   }
