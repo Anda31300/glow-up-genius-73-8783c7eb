@@ -9,6 +9,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { X, Trash2, Check, AlertCircle } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export interface RemovalPoint {
   x: number; // Normalized 0-1 (0 = left, 1 = right)
@@ -38,6 +39,7 @@ export const RemovalTool = ({
   onPointsChange,
   disabled = false
 }: RemovalToolProps) => {
+  const { t } = useLanguage();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [localPoints, setLocalPoints] = useState<RemovalPoint[]>(removalPoints);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -207,8 +209,8 @@ export const RemovalTool = ({
           <X className="w-4 h-4" />
           <span className="text-sm">
             {hasPoints
-              ? `Remove ${removalPoints.length} item${removalPoints.length > 1 ? 's' : ''}`
-              : 'Magic Eraser'
+              ? (t('removal.button.removeCount') as string).replace('{count}', String(removalPoints.length))
+              : t('removal.button.label')
             }
           </span>
         </Button>
@@ -216,7 +218,7 @@ export const RemovalTool = ({
         {/* Warning message */}
         <p className="text-[10px] text-destructive leading-tight flex items-center gap-1">
           <AlertCircle className="w-3 h-3 flex-shrink-0" />
-          Only for FAITHFUL mode
+          {t('removal.warning')}
         </p>
       </div>
 
@@ -226,10 +228,10 @@ export const RemovalTool = ({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <X className="w-5 h-5 text-destructive" />
-              Magic Eraser - Click to Mark Items for Removal
+              {t('removal.dialog.title')}
             </DialogTitle>
             <DialogDescription>
-              Click on objects or people you want to remove. The AI will identify and surgically erase them.
+              {t('removal.dialog.description')}
             </DialogDescription>
           </DialogHeader>
 
@@ -364,7 +366,7 @@ export const RemovalTool = ({
           {/* Point Counter */}
           {localPoints.length > 0 && (
             <div className="flex items-center justify-between text-sm text-muted-foreground py-2 border-t">
-              <span>{localPoints.length} item{localPoints.length > 1 ? 's' : ''} marked for removal</span>
+              <span>{(t('removal.counter') as string).replace('{count}', String(localPoints.length))}</span>
               <Button
                 type="button"
                 variant="ghost"
@@ -373,14 +375,14 @@ export const RemovalTool = ({
                 className="text-destructive hover:text-destructive"
               >
                 <Trash2 className="w-4 h-4 mr-1" />
-                Clear all
+                {t('removal.clearAll')}
               </Button>
             </div>
           )}
 
           <DialogFooter className="flex gap-2">
             <Button variant="outline" onClick={handleCancel}>
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button
               onClick={handleConfirm}
@@ -388,7 +390,7 @@ export const RemovalTool = ({
               disabled={localPoints.length === 0}
             >
               <Check className="w-4 h-4 mr-1" />
-              Confirm Removal ({localPoints.length})
+              {(t('removal.confirm') as string).replace('{count}', String(localPoints.length))}
             </Button>
           </DialogFooter>
         </DialogContent>

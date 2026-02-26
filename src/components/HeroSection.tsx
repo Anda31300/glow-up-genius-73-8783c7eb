@@ -34,8 +34,8 @@ const HeroSection = () => {
   return (
     <section className="relative flex flex-col items-center px-4 pt-6 pb-24 min-h-[calc(100dvh-72px)] safe-area-bottom">
       {/* Animated circles - Reduced blur for better performance */}
-      <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl animate-float" />
-      <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl animate-float" style={{ animationDelay: "1s" }} />
+      <div className="absolute top-20 left-10 w-32 h-32 bg-primary/15 rounded-full blur-2xl hero-ambient-blur animate-float" />
+      <div className="absolute bottom-20 right-10 w-40 h-40 bg-accent/15 rounded-full blur-2xl hero-ambient-blur animate-float" style={{ animationDelay: "1s" }} />
 
       <div className="relative z-10 max-w-4xl mx-auto text-center w-full overflow-x-hidden flex flex-col justify-between flex-1">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-primary/10 border border-primary/20 rounded-full mx-auto">
@@ -139,19 +139,21 @@ const HeroSection = () => {
             </CarouselContent>
           </Carousel>
 
-          {/* Pagination Dots */}
-          <div className="flex justify-center gap-2" style={{ marginTop: 'clamp(0.375rem, 1vh, 0.75rem)' }}>
+          {/* v15.4 V4.3: Pagination Dots — 44px min touch target (WCAG) */}
+          <div className="flex justify-center gap-1" style={{ marginTop: 'clamp(0.375rem, 1vh, 0.75rem)' }}>
             {[0, 1, 2].map((index) => (
               <button
                 key={index}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
+                className="flex items-center justify-center min-w-[44px] min-h-[44px]"
+                onClick={() => api?.scrollTo(index)}
+                aria-label={`Go to slide ${index + 1}`}
+              >
+                <span className={`block h-1.5 rounded-full transition-all duration-300 ${
                   current === index
                     ? "w-6 bg-primary"
                     : "w-1.5 bg-primary/30 hover:bg-primary/50"
-                }`}
-                onClick={() => api?.scrollTo(index)}
-                aria-label={`Go to slide ${index + 1}`}
-              />
+                }`} />
+              </button>
             ))}
           </div>
         </div>

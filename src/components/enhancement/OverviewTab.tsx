@@ -1,83 +1,24 @@
+/**
+ * v15.4 V3.2: OverviewTab — now consumes EnhancementContext instead of 30+ props.
+ */
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { ZoneVisualization } from "@/components/ZoneVisualization";
+import { useEnhancement } from "@/contexts/EnhancementContext";
 
-interface VariantImage {
-  url: string;
-  model?: string;
-  [key: string]: unknown;
-}
+export const OverviewTab = () => {
+  const {
+    language, t, iterationCount, MAX_ITERATIONS, currentScore, originalScore,
+    originalImageUrl, selectedImage, enhancedImages, variantScores,
+    enhancing, analyzing, scoresReady, canContinue, newVariantsHighlight,
+    currentStrategies, currentIterationFocus, enhancementMode,
+    currentTheme, currentTechnical, currentAesthetic, currentPreservation,
+    refinedVariants, isRefining,
+    generateEnhancements, validateImage, selectImage, handleRefine,
+    historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
+  } = useEnhancement();
 
-interface OverviewTabProps {
-  language: string;
-  t: (key: string) => string;
-  iterationCount: number;
-  MAX_ITERATIONS: number;
-  currentScore: number;
-  originalScore: number;
-  originalImageUrl: string;
-  selectedImage: string | null;
-  enhancedImages: VariantImage[];
-  variantScores: Map<number, Record<string, unknown>>;
-  enhancing: boolean;
-  analyzing: boolean;
-  scoresReady: boolean;
-  canContinue: boolean;
-  newVariantsHighlight: boolean;
-  currentStrategies: Record<string, unknown>[];
-  currentIterationFocus: Record<string, unknown>[] | null;
-  enhancementMode: string | null;
-  currentTheme?: number;
-  currentTechnical?: number;
-  currentAesthetic?: number;
-  currentPreservation?: number;
-  refinedVariants: Set<number>;
-  isRefining: boolean;
-  onGenerateEnhancements: () => void;
-  onValidateImage: () => void;
-  onSelectImage: (image: VariantImage, variantIndex: number) => void;
-  onRefine: (variantIndex: number) => void;
-  // Phase 7: Nexus Oracle
-  historyId?: string;
-  sseRequestBody?: Record<string, unknown>;
-  // 🏆 v14.2: Expert's Choice
-  bestVariantIndex?: number | null;
-}
-
-export const OverviewTab = ({
-  language,
-  t,
-  iterationCount,
-  MAX_ITERATIONS,
-  currentScore,
-  originalScore,
-  originalImageUrl,
-  selectedImage,
-  enhancedImages,
-  variantScores,
-  enhancing,
-  analyzing,
-  scoresReady,
-  canContinue,
-  newVariantsHighlight,
-  currentStrategies,
-  currentIterationFocus,
-  enhancementMode,
-  currentTheme,
-  currentTechnical,
-  currentAesthetic,
-  currentPreservation,
-  refinedVariants,
-  isRefining,
-  onGenerateEnhancements,
-  onValidateImage,
-  onSelectImage,
-  onRefine,
-  historyId,
-  sseRequestBody,
-  bestVariantIndex,
-}: OverviewTabProps) => {
   return (
     <>
       {/* Counters */}
@@ -114,17 +55,19 @@ export const OverviewTab = ({
             variants={enhancedImages}
             variantScores={variantScores}
             currentScore={currentScore}
-            onSelect={(idx) => onSelectImage(enhancedImages[idx], idx)}
+            onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
             isAnalyzing={analyzing}
             highlight={newVariantsHighlight}
             strategies={currentStrategies}
             originalImageUrl={originalImageUrl}
-            onRefine={onRefine}
+            onRefine={handleRefine}
             refinedVariants={refinedVariants}
             isRefining={isRefining}
             historyId={historyId}
             sseRequestBody={sseRequestBody}
             bestVariantIndex={bestVariantIndex}
+            expertReasoning={autoModeInfo?.expertReasoning as string | null || null}
+            onAcceptExpert={(idx) => selectImage(enhancedImages[idx], idx)}
           />
         </div>
       )}
@@ -156,7 +99,7 @@ export const OverviewTab = ({
             </div>
           )}
           <Button
-            onClick={onGenerateEnhancements}
+            onClick={() => generateEnhancements()}
             disabled={enhancing || (enhancedImages.length > 0 && !selectedImage)}
             className="w-full gradient-hero text-white"
             title={
@@ -180,7 +123,7 @@ export const OverviewTab = ({
       )}
 
       <Button
-        onClick={onValidateImage}
+        onClick={validateImage}
         variant="outline"
         className="w-full"
       >

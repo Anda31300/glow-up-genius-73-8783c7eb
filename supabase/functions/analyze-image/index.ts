@@ -10,16 +10,8 @@ import { checkRateLimit, createRateLimitResponse, DEFAULT_RATE_LIMIT, sanitizeFo
 import { initSentry, captureException, flush as sentryFlush } from "../_shared/sentryHelper.ts";
 // 🛡️ v14.2: System overrides for Oracle cascade hotfixes
 import { getOverrides } from "../_shared/overrideReader.ts";
-
-// ========================================
-// CORS HEADERS (PRIORITY)
-// ========================================
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Max-Age': '86400'
-};
+// 🔐 VF.1: Dynamic CORS — no wildcard
+import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 
 // ========================================
 // 🌐 DEPRECATED: Old INTENSITY_STRENGTH_MAP replaced by Universal Matrix
@@ -39,13 +31,21 @@ const CORS_HEADERS = {
 // 🎯 FIX CPU TIMEOUT: Hash only first 1KB instead of full 500KB-1MB image
 // ========================================
 async function computeImageHash(base64Image: string): Promise<string> {
-  // 🔥 CRITICAL FIX: Only hash first 1024 chars instead of entire base64 string
-  // This prevents CPU TIME EXCEEDED on large images while still providing unique hash
-  const sampleSize = Math.min(1024, base64Image.length);
-  const sample = base64Image.substring(0, sampleSize);
+  // R4: Multi-point sampling — 3 × 1KB from beginning, middle, end
+  // Better uniqueness than single-point while avoiding CPU TIME EXCEEDED
+  const chunkSize = 1024;
+  const len = base64Image.length;
+  const start = base64Image.substring(0, chunkSize);
+  const mid = len > chunkSize * 2
+    ? base64Image.substring(Math.floor(len / 2) - Math.floor(chunkSize / 2), Math.floor(len / 2) + Math.floor(chunkSize / 2))
+    : '';
+  const end = len > chunkSize
+    ? base64Image.substring(len - chunkSize)
+    : '';
+  const sample = start + mid + end;
 
   const encoder = new TextEncoder();
-  const data = encoder.encode(sample); // Now only encodes 1KB instead of 500KB-1MB
+  const data = encoder.encode(sample);
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -1173,6 +1173,9 @@ const FUNCTION_VERSION = 'v2.4.2-BIOMETRIC-UPPER-BODY'; // 🛡️ BIOMETRIC GUA
 await initSentry();
 
 serve(async (req) => {
+  // 🔐 VF.1: Dynamic CORS — validated origin, never wildcard
+  const CORS_HEADERS = getCorsHeaders(req);
+
   // PRIORITY: Handle CORS preflight immediately
   if (req.method === 'OPTIONS') {
     console.log('[CORS] Preflight request handled');
@@ -1217,6 +1220,19 @@ serve(async (req) => {
       console.error('[Validation] Missing required fields');
       return new Response(
         JSON.stringify({ error: 'Missing required fields: imageBase64, category, subCategory' }),
+        { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // 🔐 VF.1: Category whitelist — reject unknown categories
+    const VALID_CATEGORIES = new Set([
+      'Selfie/Portrait', 'Couple/Group', 'Fashion/Outfit', 'Food/Beverage',
+      'Products', 'Creative Art', 'Nature/Landscape', 'Architecture',
+      'Events', 'Sports/Fitness', 'Pets/Animals', 'Ads/Marketing',
+    ]);
+    if (!VALID_CATEGORIES.has(category)) {
+      return new Response(
+        JSON.stringify({ error: 'Invalid category' }),
         { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
       );
     }
@@ -1584,9 +1600,12 @@ serve(async (req) => {
             console.log(`[AntiDrift] ✅ Skin tone "${geminiSkinTone}" consistent with profile "${currentProfile.detected_skin_tone}" (weight=${weight.toFixed(3)})`);
           }
 
-          // Update profile with weighted average
+          // Update profile with weighted average (window = last 5 photos)
+          // Biometric Memory Buffer: weight = max(1/n, 1/5) so we never dilute below 20%
           const totalPhotos = (currentProfile.total_photos_analyzed || 0) + 1;
-          const newConfidence = Math.min(1, (currentProfile.confidence_score || 0) + (1 / (totalPhotos + 5)));
+          const MEMORY_WINDOW = 5;
+          const bufferWeight = Math.max(1 / totalPhotos, 1 / MEMORY_WINDOW);
+          const newConfidence = Math.min(1, bufferWeight * totalPhotos * 0.2);
 
           await supabase
             .from('user_identity_profile')
@@ -1908,6 +1927,7 @@ serve(async (req) => {
         }).select('id').single();
 
         if (fbRecord?.id) {
+          // v15.4 2.1: Added AbortSignal.timeout to prevent hanging workers
           await fetch(`${supabaseUrl}/functions/v1/telegram-handler`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${supabaseKey}` },
@@ -1920,6 +1940,7 @@ serve(async (req) => {
               variantScores: null,
               sseRequestBody: { category, subCategory, language, variantIndex, iterationCount },
             }),
+            signal: AbortSignal.timeout(10000), // v15.4: 10s timeout — non-critical call
           }).catch(tgErr => console.warn('[Auto-Report] Telegram notify failed (non-blocking):', tgErr));
         }
       }
@@ -1927,11 +1948,12 @@ serve(async (req) => {
       console.warn('[Auto-Report] Failed (non-blocking):', autoReportErr);
     }
 
+    // 🔐 VF.1: Generic error — never expose internal error messages to client
     return new Response(
       JSON.stringify({
         ok: false,
         code: 'INTERNAL_ERROR',
-        message: errorMessage
+        message: 'Analysis failed. Please try again.'
       }),
       { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
     );

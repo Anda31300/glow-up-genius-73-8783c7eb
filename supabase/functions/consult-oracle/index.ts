@@ -177,9 +177,11 @@ Deno.serve(async (req: Request) => {
 
     const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
 
+    // v15.4 2.1: Added timeout to prevent indefinite hang
     const geminiResponse = await fetch(geminiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(90000), // v15.4: 90s timeout
       body: JSON.stringify({
         contents: [{ parts: [{ text: oraclePrompt }] }],
         generationConfig: {
@@ -193,7 +195,8 @@ Deno.serve(async (req: Request) => {
     if (!geminiResponse.ok) {
       const errText = await geminiResponse.text().catch(() => 'unknown');
       console.error('[consult-oracle] Gemini error:', geminiResponse.status, errText);
-      return new Response(JSON.stringify({ error: `Gemini API error: ${geminiResponse.status}` }), {
+      // 🔐 VF.1: Generic error — never leak upstream API status to client
+      return new Response(JSON.stringify({ error: 'Oracle analysis temporarily unavailable' }), {
         status: 502,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -215,7 +218,8 @@ Deno.serve(async (req: Request) => {
       oracleResponse = JSON.parse(cleaned);
     } catch {
       console.error('[consult-oracle] Failed to parse Gemini response:', textContent.slice(0, 500));
-      return new Response(JSON.stringify({ error: 'Invalid Oracle response format', raw: textContent.slice(0, 500) }), {
+      // 🔐 VF.1: Never expose raw AI output to client
+      return new Response(JSON.stringify({ error: 'Oracle response could not be parsed' }), {
         status: 502,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });

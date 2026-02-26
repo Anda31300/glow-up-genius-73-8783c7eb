@@ -71,7 +71,7 @@ export interface GenerationContext {
 
   // State setters
   setEnhancementMode: (mode: 'intense' | 'balanced' | 'subtle' | null) => void;
-  setAutoModeInfo: (info: { chosenMode: string; reasoning: string } | null) => void;
+  setAutoModeInfo: (info: Record<string, unknown> | null) => void;
   setAutoModeSelected: (v: boolean) => void;
   setRenderMode: (mode: 'faithful' | 'creative') => void;
   setEnhancing: (v: boolean) => void;
@@ -97,11 +97,13 @@ export interface GenerationContext {
   setBestVariantIndex: (idx: number | null) => void;
   // v14.5 C.5: Analysis preview data from Gemini
   setAnalysisPreview?: (data: Record<string, unknown> | null) => void;
-  // 🤖 v14.7: Auto-Pilot v2 savings + continuation
+  // v14.7: Auto-Pilot v2 savings + continuation
   setAutoPilotSavings?: (data: AutoPilotSavingsData | null) => void;
   setContinuationParams?: (params: Record<string, unknown> | null) => void;
   optimisticDeduct?: (amount: number) => void;
   revertDeduct?: (amount: number) => void;
+  // v15.1 BU3: Continuation params to resume from startFromIndex
+  continuationParams?: Record<string, unknown> | null;
 }
 
 /** Auto-Pilot savings data from backend */
@@ -275,7 +277,9 @@ export async function executeGeneration(
       bananaModel: ctx.bananaModel || 'banana',
       removalPoints: ctx.removalPoints || [],
       targetAspectRatio: ctx.targetAspectRatio || 'original',
-      detailLevel: ctx.detailLevel || 'standard'
+      detailLevel: ctx.detailLevel || 'standard',
+      // v15.1 BU3: Auto-Pilot continuation — only generate remaining variants
+      ...(ctx.continuationParams ? ctx.continuationParams : {}),
     };
 
     // Phase 7: Capture SSE request body for feedback replay (minus imageBase64 for size)
@@ -540,23 +544,28 @@ export async function executeGeneration(
           if (typeof data.bestVariantIndex === 'number') {
             ctx.setBestVariantIndex(data.bestVariantIndex);
 
+            // v15.4 V3.4: Always extract expert reasoning for badge display
+            const summary = data.expertSummary as { labels?: { en?: string[]; fr?: string[] } } | undefined;
+            const summaryLabels = summary?.labels?.[ctx.language === 'fr' ? 'fr' : 'en'] || [];
+            const summaryText = summaryLabels.length > 0
+              ? summaryLabels.join(' — ')
+              : '';
+            const scoreText = `Score ${((data.bestScore as number) || 0).toFixed(1)}/10`;
+            const expertReasoningText = summaryText
+              ? `${scoreText} — ${summaryText}`
+              : scoreText;
+
             // v14.7 C.6: Auto-Pilot v2 — if best score >= 8.5, auto-select
             if (data.autoSelected === true) {
-              // v14.7: Dynamic expertise summary from backend scoring
-              const summary = data.expertSummary as { labels?: { en?: string[]; fr?: string[] } } | undefined;
-              const summaryLabels = summary?.labels?.[ctx.language === 'fr' ? 'fr' : 'en'] || [];
-              const summaryText = summaryLabels.length > 0
-                ? summaryLabels.join(' — ')
-                : '';
-              const scoreText = `Score ${((data.bestScore as number) || 0).toFixed(1)}/10`;
-
               ctx.setAutoModeInfo({
                 chosenMode: 'auto-pilot',
-                reasoning: summaryText
-                  ? `${scoreText} — ${summaryText}`
-                  : (ctx.language === 'fr'
-                    ? `${scoreText} >= 8.5 — sélection automatique`
-                    : `${scoreText} >= 8.5 — auto-selected`)
+                reasoning: expertReasoningText,
+                expertReasoning: expertReasoningText,
+              });
+            } else {
+              // v15.4: Store expert reasoning even without auto-selection
+              ctx.setAutoModeInfo({
+                expertReasoning: expertReasoningText,
               });
             }
           }

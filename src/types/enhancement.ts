@@ -209,7 +209,6 @@ export interface EnhancementFlowProps {
   subCategory?: string;
   derivatives?: string[];
   advice: string;
-  adviceCombinations?: EnhancementStrategy[];
   dynamicStrategies?: EnhancementStrategy[];
   originalScore: number;
   originalTheme?: number;

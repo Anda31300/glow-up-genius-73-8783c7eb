@@ -52,7 +52,9 @@ export const DIGITAL_DARKROOM_NEGATIVES = [
   // Anti-Fake Skin
   'flat lighting', 'plastic skin', 'airbrushed', 'glowing skin', 'soft focus', 'dreamy haze',
   // Anti-Over-Processing
-  'HDR look', 'over-saturated', 'cartoon', 'painted look', 'digital noise pattern'
+  'HDR look', 'over-saturated', 'cartoon', 'painted look', 'digital noise pattern',
+  // v15.1 BU1: Anti-AI/Synthetic Appearance (blocks "too AI" look in Faithful blends)
+  'AI-generated appearance', 'synthetic skin texture', 'uncanny valley', 'hyper-real digital processing', 'plastic highlights'
 ] as const;
 
 /**

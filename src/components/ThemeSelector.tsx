@@ -42,9 +42,8 @@ export const ThemeSelector = () => {
     family, isDark, setFamily, toggleDarkMode,
     activeCustomTheme, enabledCustomThemes, setCustomTheme, clearCustomTheme,
   } = useTheme();
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const { subscriptionStatus, isAdmin } = useCredits();
-  const fr = language === 'fr';
 
   // Read admin-configured palette settings
   const [paletteConfig, setPaletteConfig] = useState(readPaletteConfig);
@@ -66,10 +65,8 @@ export const ThemeSelector = () => {
   const handleSelectFamily = (id: ThemeFamily) => {
     if (paletteConfig.premium.has(id) && !canAccessPremium) {
       toast.info(
-        fr
-          ? 'Ce thème est réservé aux abonnés Basic+'
-          : 'This theme requires a Basic+ subscription',
-        { action: { label: fr ? 'Voir les plans' : 'View plans', onClick: () => window.location.href = '/plans' } }
+        t('theme.premiumRequired') as string,
+        { action: { label: t('theme.viewPlans') as string, onClick: () => window.location.href = '/plans' } }
       );
       return;
     }
@@ -80,10 +77,8 @@ export const ThemeSelector = () => {
   const handleSelectCustom = (def: typeof enabledCustomThemes[0]) => {
     if (def.isPremium && !canAccessPremium) {
       toast.info(
-        fr
-          ? 'Ce thème est réservé aux abonnés Basic+'
-          : 'This theme requires a Basic+ subscription',
-        { action: { label: fr ? 'Voir les plans' : 'View plans', onClick: () => window.location.href = '/plans' } }
+        t('theme.premiumRequired') as string,
+        { action: { label: t('theme.viewPlans') as string, onClick: () => window.location.href = '/plans' } }
       );
       return;
     }
@@ -93,7 +88,7 @@ export const ThemeSelector = () => {
   const handleReset = () => {
     clearCustomTheme();
     setFamily(DEFAULT_THEME_FAMILY);
-    toast.success(fr ? 'Thème réinitialisé' : 'Theme reset to default');
+    toast.success(t('theme.resetSuccess') as string);
   };
 
   const isCustomActive = activeCustomTheme !== null;
@@ -104,10 +99,7 @@ export const ThemeSelector = () => {
       <div className="flex items-center justify-between">
         <Label className="flex items-center gap-2">
           {isDark ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          {isDark
-            ? (fr ? 'Mode sombre' : 'Dark mode')
-            : (fr ? 'Mode clair' : 'Light mode')
-          }
+          {isDark ? t('theme.darkMode') : t('theme.lightMode')}
         </Label>
         <Switch checked={isDark} onCheckedChange={toggleDarkMode} />
       </div>
@@ -115,7 +107,7 @@ export const ThemeSelector = () => {
       {/* Section: Color Palettes (base families) */}
       <div>
         <p className="text-xs font-medium text-muted-foreground mb-2">
-          {fr ? 'Palettes de couleurs' : 'Color Palettes'}
+          {t('theme.palettes')}
         </p>
         <div className="grid grid-cols-3 gap-2">
           {visibleFamilies.map((t) => {
@@ -152,7 +144,7 @@ export const ThemeSelector = () => {
                   />
                 </div>
                 <span className="text-xs font-medium truncate w-full text-center">
-                  {fr ? t.labelFr : t.label}
+                  {language === 'fr' ? t.labelFr : t.label}
                 </span>
               </button>
             );
@@ -165,7 +157,7 @@ export const ThemeSelector = () => {
         <div>
           <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
-            {fr ? 'Thèmes composés' : 'Composed Themes'}
+            {t('theme.composedThemes')}
           </p>
           <div className="grid grid-cols-2 gap-2">
             {enabledCustomThemes.map((ct) => {
@@ -205,7 +197,7 @@ export const ThemeSelector = () => {
                       {ct.name}
                     </span>
                     {ct.isPremium && (
-                      <span className="text-[10px] text-amber-600 dark:text-amber-400">Premium</span>
+                      <span className="text-[10px] text-amber-600 dark:text-amber-400">{t('theme.premiumBadge')}</span>
                     )}
                   </div>
                 </button>
@@ -224,7 +216,7 @@ export const ThemeSelector = () => {
           className="w-full text-muted-foreground"
         >
           <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
-          {fr ? 'Réinitialiser le thème' : 'Reset to default'}
+          {t('theme.resetButton')}
         </Button>
       )}
     </div>

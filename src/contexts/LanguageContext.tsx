@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { translations, Language } from '@/lib/translations';
+import { translations, Language, loadLanguage } from '@/lib/translations';
 
 const LANG_STORAGE_KEY = 'gug-language';
 
@@ -19,7 +19,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   // M-06: Read from localStorage first (instant), then sync with Supabase
   const [language, setLanguageState] = useState<Language>(() => {
     if (typeof window === 'undefined') return 'en';
-    return (localStorage.getItem(LANG_STORAGE_KEY) as Language) || 'en';
+    const saved = (localStorage.getItem(LANG_STORAGE_KEY) as Language) || 'en';
+    // V4.7: Kick off lazy load for non-eagerly-loaded languages
+    if (saved !== 'en' && saved !== 'fr') {
+      loadLanguage(saved);
+    }
+    return saved;
   });
 
   const loadUserLanguage = useCallback(async () => {
@@ -33,7 +38,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .single();
 
       if (!error && data?.language) {
-        setLanguageState(data.language as Language);
+        const lang = data.language as Language;
+        await loadLanguage(lang);
+        setLanguageState(lang);
       }
     } catch (error) {
       console.error('Error loading language:', error);
@@ -47,11 +54,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [user, loadUserLanguage]);
 
   const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    // M-06: Persist to localStorage
-    localStorage.setItem(LANG_STORAGE_KEY, lang);
-    // L-08: Sync document.lang for screen readers
-    document.documentElement.lang = lang;
+    // V4.7: Lazy-load translations before switching
+    loadLanguage(lang).then(() => {
+      setLanguageState(lang);
+      // M-06: Persist to localStorage
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+      // L-08: Sync document.lang for screen readers
+      document.documentElement.lang = lang;
+    });
   };
 
   const t = (key: string): string => {

@@ -87,12 +87,20 @@ export function sanitizePromptForGeneration(
   // - Dodge, Burn, Curves, Levels, Clarity, Vibrance
   //
   // ONLY remove truly problematic 3D/game terms:
-  const removeOnly3DTerms = [
-    /\bambient occlusion\b/gi,              // 3D rendering term
-    /\bsubsurface scattering\b/gi,          // 3D skin rendering
-    /\bray tracing\b/gi,                    // 3D rendering
-    /\bPBR\b/gi,                            // Physically Based Rendering (3D)
-  ];
+  // v15.1 BU1: In Creative mode, "ambient occlusion" and "subsurface scattering"
+  // describe REAL lighting/skin phenomena (soft shadows, skin translucency).
+  // Only strip in Faithful mode where they could confuse the restoration pipeline.
+  const removeOnly3DTerms = renderMode === 'creative'
+    ? [
+        /\bray tracing\b/gi,                    // 3D rendering — always strip
+        /\bPBR\b/gi,                            // Physically Based Rendering — always strip
+      ]
+    : [
+        /\bambient occlusion\b/gi,              // 3D rendering term (safe in Creative)
+        /\bsubsurface scattering\b/gi,          // 3D skin rendering (safe in Creative)
+        /\bray tracing\b/gi,                    // 3D rendering
+        /\bPBR\b/gi,                            // Physically Based Rendering (3D)
+      ];
   for (const pattern of removeOnly3DTerms) {
     sanitized = sanitized.replace(pattern, '');
   }

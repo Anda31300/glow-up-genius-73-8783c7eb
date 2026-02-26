@@ -20,45 +20,37 @@ interface ModeSelectorProps {
 }
 
 export const ModeSelector = ({ onSelect, suggestedMode, currentMode }: ModeSelectorProps) => {
-  const { language } = useLanguage();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
 
   const modes = [
     {
       id: 'auto' as const,
       icon: Sparkles,
-      title: language === 'fr' ? 'Automatique' : 'Automatic',
-      description: language === 'fr' 
-        ? 'L\'IA choisit automatiquement le meilleur mode selon votre image' 
-        : 'AI automatically chooses the best mode for your image',
-      badge: language === 'fr' ? 'IA adaptative' : 'Adaptive AI',
+      title: t('modeSelector.auto.title'),
+      description: t('modeSelector.auto.description'),
+      badge: t('modeSelector.auto.badge'),
       color: 'from-blue-500 to-cyan-500',
     },
     {
       id: 'subtle' as const,
       icon: Wind,
-      title: language === 'fr' ? 'Subtil' : 'Subtle',
-      description: language === 'fr' 
-        ? 'Améliorations légères et naturelles' 
-        : 'Light and natural improvements',
+      title: t('modeSelector.subtle.title'),
+      description: t('modeSelector.subtle.description'),
       color: 'from-green-500 to-emerald-500',
     },
     {
       id: 'balanced' as const,
       icon: Sparkles,
-      title: language === 'fr' ? 'Équilibré' : 'Balanced',
-      description: language === 'fr'
-        ? 'Améliorations visibles et harmonieuses'
-        : 'Visible and harmonious improvements',
+      title: t('modeSelector.balanced.title'),
+      description: t('modeSelector.balanced.description'),
       color: 'from-purple-500 to-pink-500',
     },
     {
       id: 'intense' as const,
       icon: Zap,
-      title: language === 'fr' ? 'Intense' : 'Intense',
-      description: language === 'fr'
-        ? 'Transformations audacieuses et marquées'
-        : 'Bold and striking transformations',
+      title: t('modeSelector.intense.title'),
+      description: t('modeSelector.intense.description'),
       color: 'from-orange-500 to-red-500',
     },
   ];
@@ -76,37 +68,31 @@ export const ModeSelector = ({ onSelect, suggestedMode, currentMode }: ModeSelec
         <Button variant="outline" className="w-full justify-between">
           <span className="flex items-center gap-2">
             <Settings2 className="w-4 h-4" />
-            {language === 'fr' ? 'Mode' : 'Mode'}: {currentModeData?.title}
+            {t('modeSelector.mode')}: {currentModeData?.title}
           </span>
           <span className="text-xs text-muted-foreground">
-            {language === 'fr' ? 'Changer' : 'Change'}
+            {t('modeSelector.change')}
           </span>
         </Button>
       </DrawerTrigger>
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>
-            {language === 'fr' 
-              ? 'Choisissez l\'intensité' 
-              : 'Choose intensity'
-            }
+            {t('modeSelector.title')}
           </DrawerTitle>
           <DrawerDescription>
-            {language === 'fr'
-              ? 'Ce choix définit comment les 4 variantes seront générées'
-              : 'This defines how the 4 variants will be generated'
-            }
+            {t('modeSelector.description')}
           </DrawerDescription>
         </DrawerHeader>
-        
+
         <div className="p-4 space-y-3 max-h-[60vh] overflow-y-auto">
           {modes.map((mode) => (
             <button
               key={mode.id}
               onClick={() => handleSelect(mode.id)}
               className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
-                currentMode === mode.id 
-                  ? 'border-primary bg-primary/5' 
+                currentMode === mode.id
+                  ? 'border-primary bg-primary/5'
                   : 'border-border hover:border-primary/50 hover:bg-accent/50'
               }`}
             >
@@ -124,7 +110,7 @@ export const ModeSelector = ({ onSelect, suggestedMode, currentMode }: ModeSelec
                     )}
                     {suggestedMode === mode.id && mode.id !== 'auto' && (
                       <span className="text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded-full shrink-0">
-                        {language === 'fr' ? 'Recommandé' : 'Recommended'}
+                        {t('modeSelector.recommended')}
                       </span>
                     )}
                   </div>
@@ -140,7 +126,7 @@ export const ModeSelector = ({ onSelect, suggestedMode, currentMode }: ModeSelec
         <DrawerFooter>
           <DrawerClose asChild>
             <Button variant="outline">
-              {language === 'fr' ? 'Fermer' : 'Close'}
+              {t('modeSelector.close')}
             </Button>
           </DrawerClose>
         </DrawerFooter>

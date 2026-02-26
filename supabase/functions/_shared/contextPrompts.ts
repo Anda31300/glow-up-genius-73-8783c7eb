@@ -771,34 +771,41 @@ ${eyePhysics}
   const hasRemovals = staging_suggestions?.remove && staging_suggestions.remove.length > 0;
 
   if (modeConfig.allowStaging && (hasAdditions || hasRemovals)) {
-    let stagingSection = `🎭 STAGING AUTHORIZATION (Semantic Modifications):\n`;
+    // v15.1: Refactored from += to array building (Loi Unicite)
+    const stagingParts: string[] = ['STAGING AUTHORIZATION (Semantic Modifications):'];
 
     // Handle REMOVALS
     if (hasRemovals) {
-      stagingSection += `\n🗑️ ELEMENTS TO REMOVE (distracting/unwanted):
-${staging_suggestions.remove!.map(item => `• REMOVE: ${item}`).join('\n')}
-
-REMOVAL INSTRUCTIONS:
-- Remove these elements cleanly from the scene
-- Fill the removed areas naturally (inpainting)
-- Ensure seamless result without visible artifacts\n`;
-      console.log(`[PromptGenerator] 🗑️ Staging removals:`, staging_suggestions.remove);
+      stagingParts.push(
+        '',
+        'ELEMENTS TO REMOVE (distracting/unwanted):',
+        ...staging_suggestions.remove!.map(item => `REMOVE: ${item}`),
+        '',
+        'REMOVAL INSTRUCTIONS:',
+        '- Remove these elements cleanly from the scene',
+        '- Fill the removed areas naturally (inpainting)',
+        '- Ensure seamless result without visible artifacts'
+      );
+      console.log(`[PromptGenerator] Staging removals:`, staging_suggestions.remove);
     }
 
     // Handle ADDITIONS
     if (hasAdditions) {
-      stagingSection += `\n✨ ELEMENTS TO ADD (contextually appropriate):
-${staging_suggestions.add!.map(item => `• ADD: ${item}`).join('\n')}
-
-ADDITION INSTRUCTIONS:
-- Add these elements naturally to the scene
-- Integrate seamlessly with existing composition
-- Ensure photorealistic quality (not CGI/fake)
-- Place logically based on context and physics`;
-      console.log(`[PromptGenerator] 🎭 Staging additions:`, staging_suggestions.add);
+      stagingParts.push(
+        '',
+        'ELEMENTS TO ADD (contextually appropriate):',
+        ...staging_suggestions.add!.map(item => `ADD: ${item}`),
+        '',
+        'ADDITION INSTRUCTIONS:',
+        '- Add these elements naturally to the scene',
+        '- Integrate seamlessly with existing composition',
+        '- Ensure photorealistic quality (not CGI/fake)',
+        '- Place logically based on context and physics'
+      );
+      console.log(`[PromptGenerator] Staging additions:`, staging_suggestions.add);
     }
 
-    sections.push(stagingSection);
+    sections.push(stagingParts.join('\n'));
   } else if ((hasAdditions || hasRemovals) && !modeConfig.allowStaging) {
     console.log(`[PromptGenerator] ⚠️ Staging suggestions ignored (mode does not allow staging):`, {
       add: staging_suggestions?.add,
@@ -926,13 +933,14 @@ function buildContextHeader(
 ): string {
   const modeLabel = intensityMode.toUpperCase();
 
-  let header = `${modeLabel} ENHANCEMENT\nCategory: ${category}\nFocus: ${subCategory}`;
+  // v15.1: Refactored from += to template (Loi Unicite)
+  const parts = [`${modeLabel} ENHANCEMENT`, `Category: ${category}`, `Focus: ${subCategory}`];
 
   if (derivative) {
-    header += `\nContext: ${derivative}`;
+    parts.push(`Context: ${derivative}`);
   }
 
-  return header;
+  return parts.join('\n');
 }
 
 /**
@@ -944,7 +952,8 @@ function buildCategoryFocus(
   subCategory: string,
   intensityMode: string
 ): string {
-  let focus = 'PRIMARY FOCUS:\n';
+  // v15.1: Refactored from += to array building (Loi Unicite)
+  const lines: string[] = ['PRIMARY FOCUS:'];
 
   const cat = category.toLowerCase();
   const sub = subCategory.toLowerCase();
@@ -952,122 +961,158 @@ function buildCategoryFocus(
   // SELFIE/PORTRAIT
   if (cat.includes('selfie') || cat.includes('portrait')) {
     if (sub.includes('hair') || sub.includes('coiff')) {
-      focus += '- Hair definition, texture, and shine\n';
-      focus += '- Hair volume and natural movement\n';
-      focus += '- Hair color richness';
+      lines.push(
+        '- Hair definition, texture, and shine',
+        '- Hair volume and natural movement',
+        '- Hair color richness'
+      );
       if (intensityMode === 'intense') {
-        focus += '\n- Make hair improvements DRAMATIC and clearly visible';
+        lines.push('- Make hair improvements DRAMATIC and clearly visible');
       }
     } else if (sub.includes('face') || sub.includes('visage')) {
-      focus += '- Facial clarity and definition\n';
-      focus += '- Skin tone balance via CIE Lab adjustment and melanin distribution preservation\n';
-      focus += '- Facial features: high-frequency texture preservation while maintaining identity';
+      lines.push(
+        '- Facial clarity and definition',
+        '- Skin tone balance via CIE Lab adjustment and melanin distribution preservation',
+        '- Facial features: high-frequency texture preservation while maintaining identity'
+      );
     } else if (sub.includes('makeup') || sub.includes('maquillage')) {
-      focus += '- Makeup color vibrancy and definition\n';
-      focus += '- Eye makeup clarity and emphasis\n';
-      focus += '- Lip color enhancement';
+      lines.push(
+        '- Makeup color vibrancy and definition',
+        '- Eye makeup clarity and emphasis',
+        '- Lip color enhancement'
+      );
     } else if (sub.includes('outfit') || sub.includes('tenue')) {
-      focus += '- Clothing texture and fabric detail\n';
-      focus += '- Garment color and contrast\n';
-      focus += '- Overall outfit presentation';
+      lines.push(
+        '- Clothing texture and fabric detail',
+        '- Garment color and contrast',
+        '- Overall outfit presentation'
+      );
     } else if (sub.includes('background') || sub.includes('arrière')) {
-      focus += '- Background transformation and replacement\n';
-      focus += '- Subject-background separation using depth\n';
-      focus += '- Environmental atmosphere and mood';
+      lines.push(
+        '- Background transformation and replacement',
+        '- Subject-background separation using depth',
+        '- Environmental atmosphere and mood'
+      );
     } else {
-      focus += '- Overall portrait quality and appeal\n';
-      focus += '- Balanced enhancement across face and composition';
+      lines.push(
+        '- Overall portrait quality and appeal',
+        '- Balanced enhancement across face and composition'
+      );
     }
   }
 
   // COUPLE/GROUP
   else if (cat.includes('couple') || cat.includes('group')) {
-    focus += '- ALL individuals must be equally enhanced\n';
-    focus += '- Balanced lighting across all faces\n';
-    focus += '- Group harmony and visual connection\n';
-    focus += '- Preserve ALL identities (CRITICAL)';
+    lines.push(
+      '- ALL individuals must be equally enhanced',
+      '- Balanced lighting across all faces',
+      '- Group harmony and visual connection',
+      '- Preserve ALL identities (CRITICAL)'
+    );
   }
 
   // FASHION - Editorial Textile Physics (LAW 4e) + v9.9 Full Body Anchoring
   else if (cat.includes('fashion') || cat.includes('outfit') || cat.includes('tenue') || cat.includes('mode')) {
-    focus += '- Anisotropic shading on fabric weave (directional light response)\n';
-    focus += '- Gravity-accurate drape physics (natural fold patterns)\n';
-    focus += '- Material-correct specularity (silk sheen vs cotton matte)\n';
-    focus += '- Wrinkle realism at stress points (elbows, knees, waist)\n';
-    focus += '- 🦶 FULL BODY CRITICAL: If full outfit requested, MUST show complete garment from collar to hem/shoes';
+    lines.push(
+      '- Anisotropic shading on fabric weave (directional light response)',
+      '- Gravity-accurate drape physics (natural fold patterns)',
+      '- Material-correct specularity (silk sheen vs cotton matte)',
+      '- Wrinkle realism at stress points (elbows, knees, waist)',
+      '- FULL BODY CRITICAL: If full outfit requested, MUST show complete garment from collar to hem/shoes'
+    );
     if (intensityMode === 'intense') {
-      focus += '\n- Editorial/runway quality lighting with rim separation';
-      focus += '\n- STYLE UPGRADE authorized based on derivative context';
-      focus += '\n- FULL BODY: Long shot framing, shoes visible, complete outfit head-to-toe';
+      lines.push(
+        '- Editorial/runway quality lighting with rim separation',
+        '- STYLE UPGRADE authorized based on derivative context',
+        '- FULL BODY: Long shot framing, shoes visible, complete outfit head-to-toe'
+      );
     }
   }
 
   // FOOD - Gastrophysics (LAW 4d)
   else if (cat.includes('food') || cat.includes('beverage') || cat.includes('boisson')) {
-    focus += '- Subsurface scattering on translucent items (tomatoes, salmon)\n';
-    focus += '- Maillard reaction accuracy (natural caramelization browns)\n';
-    focus += '- Specular highlights on sauces and liquids (IOR 1.47)\n';
-    focus += '- Surface tension on liquids (meniscus, sauce pooling)\n';
-    focus += '- Turgor preservation (fresh = firm cellular structure)';
+    lines.push(
+      '- Subsurface scattering on translucent items (tomatoes, salmon)',
+      '- Maillard reaction accuracy (natural caramelization browns)',
+      '- Specular highlights on sauces and liquids (IOR 1.47)',
+      '- Surface tension on liquids (meniscus, sauce pooling)',
+      '- Turgor preservation (fresh = firm cellular structure)'
+    );
     if (intensityMode === 'intense') {
-      focus += '\n- Rayleigh scattering steam for hot items';
-      focus += '\n- Professional food styling and re-plating authorized';
+      lines.push(
+        '- Rayleigh scattering steam for hot items',
+        '- Professional food styling and re-plating authorized'
+      );
     }
-    // 🚫 ANTI-HUMAN VOCABULARY: Food should NEVER have "pores" or "skin texture"
+    // ANTI-HUMAN VOCABULARY: Food should NEVER have "pores" or "skin texture"
   }
 
   // PRODUCTS - Commercial Integrity (LAW 4c)
   else if (cat.includes('product')) {
-    focus += '- Material-correct specularity (Glass IOR 1.52, Metal Fresnel 0.95)\n';
-    focus += '- Studio strobe 3-point lighting simulation\n';
-    focus += '- Sharp edge-to-edge product rendering\n';
-    focus += '- TEXT/LOGO PROTECTION: Maximum legibility, zero warping\n';
-    focus += '- CRITICAL: Preserve product identity, shape, and branding exactly';
+    lines.push(
+      '- Material-correct specularity (Glass IOR 1.52, Metal Fresnel 0.95)',
+      '- Studio strobe 3-point lighting simulation',
+      '- Sharp edge-to-edge product rendering',
+      '- TEXT/LOGO PROTECTION: Maximum legibility, zero warping',
+      '- CRITICAL: Preserve product identity, shape, and branding exactly'
+    );
     if (intensityMode === 'intense') {
-      focus += '\n- Virtual staging on premium surfaces authorized';
-      focus += '\n- Lifestyle context and props allowed (preserve product)';
+      lines.push(
+        '- Virtual staging on premium surfaces authorized',
+        '- Lifestyle context and props allowed (preserve product)'
+      );
     }
   }
 
   // PETS/ANIMALS - Wildlife Studio (LAW 4b)
   else if (cat.includes('pet') || cat.includes('animal')) {
-    focus += '- Anisotropic reflection on fur strands (Kajiya-Kay model)\n';
-    focus += '- Tapetum lucidum eye shine (natural eye glow)\n';
-    focus += '- Coat depth layering (undercoat vs guard hairs)\n';
-    focus += '- Wet nose specularity (IOR 1.45)\n';
-    focus += '- CRITICAL: Preserve pet identity and distinctive markings exactly';
+    lines.push(
+      '- Anisotropic reflection on fur strands (Kajiya-Kay model)',
+      '- Tapetum lucidum eye shine (natural eye glow)',
+      '- Coat depth layering (undercoat vs guard hairs)',
+      '- Wet nose specularity (IOR 1.45)',
+      '- CRITICAL: Preserve pet identity and distinctive markings exactly'
+    );
     if (intensityMode === 'intense') {
-      focus += '\n- Hero shot staging authorized (epic backdrop)';
-      focus += '\n- Pose optimization and accessories allowed';
+      lines.push(
+        '- Hero shot staging authorized (epic backdrop)',
+        '- Pose optimization and accessories allowed'
+      );
     }
     // v8.0.21: Anti-cartoon terms in negativePrompts only (see buildCreativeEngine)
   }
 
   // NATURE/LANDSCAPE
   else if (cat.includes('nature') || cat.includes('landscape') || cat.includes('paysage')) {
-    focus += '- Atmospheric depth via perspective scattering (Rayleigh) and Z-depth gradient\n';
-    focus += '- Landscape color vibrancy\n';
-    focus += '- Sky and environmental elements';
+    lines.push(
+      '- Atmospheric depth via perspective scattering (Rayleigh) and Z-depth gradient',
+      '- Landscape color vibrancy',
+      '- Sky and environmental elements'
+    );
     if (intensityMode === 'intense') {
-      focus += '\n- Create DRAMATIC landscape transformation';
+      lines.push('- Create DRAMATIC landscape transformation');
     }
   }
 
   // ARCHITECTURE
   else if (cat.includes('architecture') || cat.includes('building')) {
-    focus += '- Architectural lines and geometry\n';
-    focus += '- Structure detail and texture\n';
-    focus += '- Spatial composition and lighting';
+    lines.push(
+      '- Architectural lines and geometry',
+      '- Structure detail and texture',
+      '- Spatial composition and lighting'
+    );
   }
 
   // DEFAULT
   else {
-    focus += '- Optical clarity and visual coherence\n';
-    focus += '- Balanced enhancement: HDR natural rendering, color harmony, micro-contrast\n';
-    focus += '- Professional camera-quality result (not filter app look)';
+    lines.push(
+      '- Optical clarity and visual coherence',
+      '- Balanced enhancement: HDR natural rendering, color harmony, micro-contrast',
+      '- Professional camera-quality result (not filter app look)'
+    );
   }
 
-  return focus;
+  return lines.join('\n');
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

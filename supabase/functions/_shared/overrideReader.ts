@@ -92,10 +92,25 @@ export async function getOverrides(
     scored.sort((a, b) => a.specificity - b.specificity);
 
     // Apply in order — last write wins (most specific)
-    // v14.5 CM5: Validate override range for numeric strength values
-    const STRENGTH_KEYS = ['BLUR_BOOST_AMOUNT', 'BLUR_BOOST_MAX_CAP', 'OUTPAINTING_MIN_STRENGTH', 'MASTER_CANVAS_MAX_STRENGTH', 'GROUP_MIN_STRENGTH'];
+    // v15.4 2.7: WHITELIST — only accept known override keys to prevent injection
+    const ALLOWED_OVERRIDE_KEYS = new Set([
+      // Strength overrides
+      'BLUR_BOOST_AMOUNT', 'BLUR_BOOST_MAX_CAP', 'OUTPAINTING_MIN_STRENGTH',
+      'MASTER_CANVAS_MAX_STRENGTH', 'GROUP_MIN_STRENGTH',
+      // Model & pipeline overrides
+      'DEFAULT_BANANA_MODEL', 'UPSCALE_ENABLED', 'UPSCALE_MODEL',
+      'IDENTITY_PASS_THRESHOLD', 'AUTOPILOT_THRESHOLD',
+      // Prompt overrides
+      'EXTRA_NEGATIVE_PROMPT', 'FORCE_SEED',
+    ]);
+    const STRENGTH_KEYS = new Set(['BLUR_BOOST_AMOUNT', 'BLUR_BOOST_MAX_CAP', 'OUTPAINTING_MIN_STRENGTH', 'MASTER_CANVAS_MAX_STRENGTH', 'GROUP_MIN_STRENGTH']);
+
     for (const row of scored) {
-      if (STRENGTH_KEYS.includes(row.override_key) && typeof row.override_value === 'number') {
+      if (!ALLOWED_OVERRIDE_KEYS.has(row.override_key)) {
+        console.warn(`[overrideReader] v15.4 BLOCKED: Unknown override key "${row.override_key}" — not in whitelist`);
+        continue;
+      }
+      if (STRENGTH_KEYS.has(row.override_key) && typeof row.override_value === 'number') {
         const clamped = Math.max(0, Math.min(1, row.override_value));
         if (clamped !== row.override_value) {
           console.warn(`[overrideReader] ⚠️ CM5: Clamped ${row.override_key} from ${row.override_value} to ${clamped} (range 0-1)`);

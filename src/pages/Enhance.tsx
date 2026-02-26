@@ -198,8 +198,8 @@ export default function Enhance() {
           imageUrlPreview: (historyData.image_url || historyData.originalImageUrl)?.substring(0, 50),
           category: historyData.category,
           subCategory: historyData.sub_category || historyData.subCategory,
-          hasAdviceCombinations: !!(historyData.adviceCombinations || historyData.advice_combinations),
-          adviceCombinationsLength: (historyData.adviceCombinations || historyData.advice_combinations)?.length,
+          hasDynamicStrategies: !!(historyData.dynamicStrategies || historyData.dynamic_strategies || historyData.advice_combinations),
+          dynamicStrategiesLength: (historyData.dynamicStrategies || historyData.dynamic_strategies || historyData.advice_combinations)?.length,
           allKeys: Object.keys(historyData)
         })}
         <EnhancementErrorBoundary>
@@ -220,8 +220,7 @@ export default function Enhance() {
               subCategory={historyData.sub_category || historyData.subCategory}
               derivatives={historyData.derivatives || []}
               advice={historyData.advice}
-              adviceCombinations={historyData.adviceCombinations || historyData.advice_combinations || location.state?.adviceCombinations || location.state?.precomputedStrategies}
-              dynamicStrategies={historyData.dynamic_strategies || location.state?.dynamicStrategies}
+              dynamicStrategies={historyData.dynamicStrategies || historyData.dynamic_strategies || historyData.advice_combinations || location.state?.dynamicStrategies || location.state?.precomputedStrategies}
               originalScore={historyData.score_original || historyData.originalScore}
               originalTheme={historyData.score_theme}
               originalTechnical={historyData.score_technical}

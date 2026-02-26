@@ -125,7 +125,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
     maxAttempts: 2,
     status: 'analyzing'
   });
-  const [adviceCombinations, setAdviceCombinations] = useState<AnalysisStrategy[]>([]);
+  // v15.4 V3.3: Single source — "dynamicStrategies" replaces legacy "adviceCombinations"
   const [dynamicStrategies, setDynamicStrategies] = useState<AnalysisStrategy[]>([]);
   const [suggestedMode, setSuggestedMode] = useState<'auto' | 'subtle' | 'balanced' | 'intense' | null>(null);
   const [loadingStrategies, setLoadingStrategies] = useState(false);
@@ -369,7 +369,7 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
         }
       }
 
-      setAdviceCombinations(normalizedCombinations);
+      setDynamicStrategies(normalizedCombinations);
       extractedCombinations = normalizedCombinations;
 
       if (data.suggested_mode) {
@@ -645,7 +645,6 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
 
   const resetAnalysis = () => {
     setResult(null);
-    setAdviceCombinations([]);
     setDynamicStrategies([]);
     setSuggestedMode(null);
     setLoadingStrategies(false);
@@ -657,9 +656,8 @@ export function useImageAnalysis(deps: UseImageAnalysisDeps) {
     setResult,
     analyzing,
     analysisProgress,
-    adviceCombinations,
-    setAdviceCombinations,
     dynamicStrategies,
+    setDynamicStrategies,
     suggestedMode,
     setSuggestedMode,
     loadingStrategies,

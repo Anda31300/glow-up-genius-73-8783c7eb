@@ -71,7 +71,7 @@ export const BeforeAfterSlider = ({
               style={{ left: `${sliderValue[0]}%` }}
             >
               {/* Handle central */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 bg-white rounded-full shadow-lg flex items-center justify-center">
                 <div className="flex gap-0.5">
                   <div className="w-0.5 h-4 bg-gray-400 rounded-full" />
                   <div className="w-0.5 h-4 bg-gray-400 rounded-full" />
@@ -97,6 +97,7 @@ export const BeforeAfterSlider = ({
               min={0}
               step={1}
               className="w-full"
+              aria-label="Photo comparison slider"
             />
             <p className="text-center text-white/60 text-sm mt-2">
               Glissez pour comparer

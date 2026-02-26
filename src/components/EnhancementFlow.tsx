@@ -1,17 +1,18 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useNavigate } from "react-router-dom";
 import ProgressStepper from "@/components/ProgressStepper";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
 import { RegressionDialog } from "@/components/enhancement/RegressionDialog";
 import { DetailsTab } from "@/components/enhancement/DetailsTab";
 import { CombisTab } from "@/components/enhancement/CombisTab";
 import { OverviewTab } from "@/components/enhancement/OverviewTab";
 import { TabErrorBoundary } from "@/components/enhancement/TabErrorBoundary";
+import { ModeBanner } from "@/components/enhancement/ModeBanner";
+import { IterationGoalsCard } from "@/components/enhancement/IterationGoalsCard";
+import { GenerationProgressView } from "@/components/enhancement/GenerationProgressView";
 import { AdaptiveGoal, IterationLog, ScoreHistory } from "@/lib/adaptivePrompts";
 import { useEnhancementUI } from "@/hooks/useEnhancementUI";
 import { useEnhancementScoring } from "@/hooks/useEnhancementScoring";
@@ -25,6 +26,7 @@ import {
   executeRetryWithRefund,
   executeChooseAnotherVariant,
 } from "@/hooks/useEnhancementActions";
+import { EnhancementContext, type EnhancementContextValue } from "@/contexts/EnhancementContext";
 import { EnhancementModeDialog } from "./EnhancementModeDialog";
 import { SuccessConfirmationDialog } from "./SuccessConfirmationDialog";
 import { ReinforcementInfoCard } from "./ReinforcementInfoCard";
@@ -48,7 +50,6 @@ export const EnhancementFlow = ({
   subCategory,
   derivatives = [],
   advice,
-  adviceCombinations,
   dynamicStrategies,
   originalScore,
   originalTheme,
@@ -162,6 +163,11 @@ export const EnhancementFlow = ({
     renderMode: 'faithful' | 'creative'; intensityMode: 'subtle' | 'balanced' | 'intense';
   }[]>([]);
 
+  // v15.1 BU3: Auto-Pilot v2 — continuation state
+  const [autoPilotSavings, setAutoPilotSavings] = useState<{ generated: number; skipped: number; total: number; creditsRefunded: number; triggerScore: number; canGenerateRemaining: boolean; remainingCost: number } | null>(null);
+  const [continuationParams, setContinuationParams] = useState<Record<string, unknown> | null>(null);
+  const [isGeneratingRemaining, setIsGeneratingRemaining] = useState(false);
+
   const MAX_ITERATIONS = getMaxIterations(enhancementMode || 'balanced');
 
   // === Effects ===
@@ -186,7 +192,7 @@ export const EnhancementFlow = ({
 
   useEffect(() => {
     if (iterationCount === 0 && currentStrategies.length === 0 && hasRequiredProps && historyId) {
-      const rawStrategies = dynamicStrategies || adviceCombinations || [];
+      const rawStrategies = dynamicStrategies || [];
       if (rawStrategies.length > 0) {
         const mapped = rawStrategies.slice(0, 4).map((s, idx) => ({
           strategyIndex: s.strategyIndex ?? idx + 1,
@@ -199,7 +205,7 @@ export const EnhancementFlow = ({
         setCurrentStrategies(mapped);
       }
     }
-  }, [iterationCount, hasRequiredProps, historyId, currentStrategies.length, adviceCombinations, dynamicStrategies]);
+  }, [iterationCount, hasRequiredProps, historyId, currentStrategies.length, dynamicStrategies]);
 
   useEffect(() => {
     const scoresReady = enhancedImages.length > 0 && (hasInlineScores || hasVariantScores);
@@ -235,6 +241,8 @@ export const EnhancementFlow = ({
       onRequestBodyCapture: (body: Record<string, unknown>) => { lastSSERequestBodyRef.current = body; },
       setBestVariantIndex,
       setAnalysisPreview,  // v14.5 C.5
+      setAutoPilotSavings,  // v15.1 BU3
+      setContinuationParams,  // v15.1 BU3
     }, modeOverride);
   };
 
@@ -264,6 +272,37 @@ export const EnhancementFlow = ({
     if (selectedBananaModel) setBananaModel(selectedBananaModel);
     setShowModeDialog(false);
     setTimeout(() => generateEnhancements(mode === 'auto' ? undefined : mode), 100);
+  };
+
+  // v15.1 BU3: Auto-Pilot Continue — generate ONLY remaining variants (preserves credits)
+  const handleGenerateRemaining = () => {
+    if (!continuationParams || isGeneratingRemaining) return;
+    setIsGeneratingRemaining(true);
+    // Pass continuation params with startFromIndex to executeGeneration
+    executeGeneration({
+      historyId, originalImageUrl, category, subCategory, derivatives, originalScore,
+      originalTheme, originalTechnical, originalAesthetic, originalPreservation,
+      analysisData, removalPoints, targetAspectRatio,
+      enhancementMode, autoModeSelected, renderMode, bananaModel,
+      iterationCount, userChoices, preservationReducedOnce, scoreHistory,
+      currentAdvice, currentExplanation, currentTheme, currentTechnical,
+      currentAesthetic, currentPreservation, currentScore,
+      selectedImage, currentStrategies, contextWeights, isBreakthroughMode,
+      selectedModel, language,
+      setEnhancementMode, setAutoModeInfo, setAutoModeSelected, setRenderMode,
+      setEnhancing, setCurrentIterationFocus, setGenerationMessage, setGenerationProgress,
+      setPreservationReducedOnce, setIsBreakthroughMode,
+      setEnhancedImages, setAllGeneratedImages, setActiveTab,
+      setVariantScores, setCurrentStrategies, setReinforcementInfo,
+      setPendingRegressionData, setShowRegressionDialog, setShowModeDialog,
+      setEnhancementDone, setContextWeights,
+      onRequestBodyCapture: (body: Record<string, unknown>) => { lastSSERequestBodyRef.current = body; },
+      setBestVariantIndex,
+      setAnalysisPreview,
+      setAutoPilotSavings,
+      setContinuationParams,
+      continuationParams, // v15.1 BU3: includes autoPilotContinue, continuationStartFrom, etc.
+    }, enhancementMode || undefined).finally(() => setIsGeneratingRemaining(false));
   };
 
   const selectImage = (image: SSEVariantData, variantIndex: number) => {
@@ -348,32 +387,60 @@ export const EnhancementFlow = ({
 
   if (enhancementDone) return null;
 
+  // v15.4 V3.2: Build EnhancementContext value — centralizes all state for sub-components
+  const enhancementContextValue: EnhancementContextValue = useMemo(() => ({
+    // Immutable props
+    historyId, originalImageUrl, category, subCategory, derivatives,
+    originalScore, originalTheme, originalTechnical, originalAesthetic, originalPreservation,
+    initialExplanation, advice,
+    // Generation
+    enhancing, analyzing, enhancedImages, allGeneratedImages,
+    generationMessage, generationProgress, lastGeneratedVariants,
+    // Mode
+    enhancementMode, renderMode, bananaModel, autoModeInfo,
+    // Strategies
+    currentStrategies, selectedStrategy, reinforcementInfo, contextWeights,
+    // Scoring
+    currentScore, currentTheme, currentTechnical, currentAesthetic, currentPreservation,
+    previousTheme, previousTechnical, previousAesthetic, previousPreservation,
+    variantScores,
+    // Iteration
+    iterationCount, iterationScores, iterationLogs, currentIterationFocus, MAX_ITERATIONS,
+    // Quantum
+    bestVariantIndex, refinedVariants, isRefining, lastRefinementResult,
+    initialQuantumScores, analysisPreview,
+    // Auto-Pilot
+    autoPilotSavings, isGeneratingRemaining,
+    // UI
+    activeTab, setActiveTab, selectedImage, selectedModel,
+    currentAdvice, currentExplanation, newVariantsHighlight,
+    scoresReady, canContinue,
+    // Actions
+    generateEnhancements, selectImage, validateImage,
+    handleRefine, handleGenerateRemaining,
+    // SSE + i18n
+    sseRequestBody: lastSSERequestBodyRef.current,
+    language, t,
+  }), [
+    enhancing, analyzing, enhancedImages, allGeneratedImages,
+    generationMessage, generationProgress, enhancementMode, renderMode, bananaModel,
+    currentStrategies, selectedStrategy, reinforcementInfo, contextWeights,
+    currentScore, currentTheme, currentTechnical, currentAesthetic, currentPreservation,
+    previousTheme, previousTechnical, previousAesthetic, previousPreservation,
+    variantScores, iterationCount, iterationScores, iterationLogs, currentIterationFocus,
+    bestVariantIndex, refinedVariants, isRefining, lastRefinementResult,
+    initialQuantumScores, analysisPreview, autoPilotSavings, isGeneratingRemaining,
+    activeTab, selectedImage, selectedModel, currentAdvice, currentExplanation,
+    newVariantsHighlight, scoresReady, canContinue, autoModeInfo, lastGeneratedVariants,
+    language, t,
+  ]);
+
   // === JSX Render ===
   return (
-    <>
+    <EnhancementContext.Provider value={enhancementContextValue}>
       <div className="space-y-6">
         {/* Mode Selection Banner */}
-        {(enhancementMode || autoModeInfo) && (
-          <Card className="p-4 bg-primary/5 border-primary/20">
-            <div className="flex items-center gap-2 text-sm">
-              <span className="font-semibold">
-                {language === 'fr' ? 'Mode appliqué' : 'Applied Mode'}:
-              </span>
-              {autoModeInfo ? (
-                <div className="flex flex-col gap-1">
-                  <span className="font-medium text-primary">
-                    AUTO → {autoModeInfo.chosenMode?.toUpperCase()}
-                  </span>
-                  {autoModeInfo.reasoning && (
-                    <span className="text-xs text-muted-foreground">{autoModeInfo.reasoning}</span>
-                  )}
-                </div>
-              ) : (
-                <span className="font-medium text-primary">{enhancementMode?.toUpperCase()}</span>
-              )}
-            </div>
-          </Card>
-        )}
+        <ModeBanner />
 
         <ProgressStepper
           currentStep={Math.min(Math.max(1, iterationCount + 4), 5) as 1 | 2 | 3 | 4 | 5}
@@ -403,78 +470,9 @@ export const EnhancementFlow = ({
             />
           )}
 
-          {currentIterationFocus && currentIterationFocus.length > 0 && (
-            <Card className="p-4 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20 animate-scale-in">
-              <h4 className="font-semibold mb-3 flex items-center gap-2">
-                🎯 {language === 'fr' ? 'Améliorations recherchées' : 'Target Improvements'}
-              </h4>
-              <ul className="space-y-2 text-sm">
-                {currentIterationFocus.map(goal => (
-                  <li key={goal.factor} className="flex items-start gap-2">
-                    <span className="text-muted-foreground">-</span>
-                    <span className={goal.priority === 'critical' ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}>
-                      {goal.priority === 'critical' ? '🚨' : '⚡'} <strong>{goal.label}</strong>: {goal.current.toFixed(1)} → {goal.goal.toFixed(1)}
-                      <span className="text-muted-foreground italic ml-2">({goal.description})</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+          <IterationGoalsCard />
 
-          {autoStart && enhancedImages.length === 0 && (
-            <div className="space-y-4">
-              {currentIterationFocus && currentIterationFocus.length > 0 && (enhancing || generationProgress) && (
-                <Card className="p-6 bg-gradient-to-br from-primary/5 to-secondary/5 border-primary/20">
-                  <h4 className="font-semibold mb-4 text-center">🎯 {t('enhancement.targetImprovements')}</h4>
-                  <ul className="space-y-3">
-                    {currentIterationFocus.map(goal => (
-                      <li key={goal.factor} className="flex items-start gap-3 p-3 bg-background/50 rounded-lg">
-                        <span className={goal.priority === 'critical' ? 'text-red-500' : 'text-yellow-500'}>
-                          {goal.priority === 'critical' ? '🚨' : '⚡'}
-                        </span>
-                        <div className="flex-1">
-                          <div className="font-semibold">{goal.label}</div>
-                          <div className="text-sm text-muted-foreground">{goal.current.toFixed(1)} → {goal.goal.toFixed(1)}</div>
-                          <div className="text-xs text-muted-foreground italic mt-1">{goal.description}</div>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              )}
-
-              {(enhancing || generationProgress) && (
-                <Card className="p-6 text-center space-y-4">
-                  <div className="flex items-center justify-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>{t('enhancement.generating')}</span>
-                  </div>
-                  {generationProgress && (
-                    <div className="space-y-2 mt-4">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">{generationMessage || t('enhancement.generatingProgress')}</span>
-                        <span className="font-semibold text-primary">{generationProgress.current}/{generationProgress.total}</span>
-                      </div>
-                      <Progress value={(generationProgress.current / generationProgress.total) * 100} className="h-2" />
-                      {generationProgress.current === 0 && generationMessage && (
-                        <p className="text-xs text-center text-muted-foreground italic">{generationMessage}</p>
-                      )}
-                      {/* v14.5 C.5: Analysis preview during generation */}
-                      {analysisPreview && (
-                        <div className="text-xs text-muted-foreground mt-2 p-2 bg-muted/20 rounded">
-                          <span className="font-medium">AI Analysis: </span>
-                          {analysisPreview.skin_tone && <span>Skin: {String(analysisPreview.skin_tone)}</span>}
-                          {analysisPreview.lighting_type && <span> &bull; Light: {String(analysisPreview.lighting_type)}</span>}
-                          {analysisPreview.environment_type && <span> &bull; Env: {String(analysisPreview.environment_type)}</span>}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </Card>
-              )}
-            </div>
-          )}
+          <GenerationProgressView autoStart={autoStart} />
 
           {!scoresReady && enhancedImages.length > 0 && variantScores.size === 0 && (
             <Card className="p-6">
@@ -500,69 +498,19 @@ export const EnhancementFlow = ({
 
                 <TabsContent value="overview" className="space-y-4">
                   <TabErrorBoundary tabName="Overview" language={language}>
-                    <OverviewTab
-                      language={language} t={t} iterationCount={iterationCount}
-                      MAX_ITERATIONS={MAX_ITERATIONS} currentScore={currentScore}
-                      originalScore={originalScore} originalImageUrl={originalImageUrl}
-                      selectedImage={selectedImage} enhancedImages={enhancedImages}
-                      variantScores={variantScores} enhancing={enhancing}
-                      analyzing={analyzing} scoresReady={scoresReady}
-                      canContinue={canContinue} newVariantsHighlight={newVariantsHighlight}
-                      currentStrategies={currentStrategies}
-                      currentIterationFocus={currentIterationFocus}
-                      enhancementMode={enhancementMode}
-                      currentTheme={currentTheme} currentTechnical={currentTechnical}
-                      currentAesthetic={currentAesthetic} currentPreservation={currentPreservation}
-                      refinedVariants={refinedVariants} isRefining={isRefining}
-                      onGenerateEnhancements={() => generateEnhancements()}
-                      onValidateImage={validateImage}
-                      onSelectImage={selectImage}
-                      onRefine={handleRefine}
-                      historyId={historyId}
-                      sseRequestBody={lastSSERequestBodyRef.current}
-                      bestVariantIndex={bestVariantIndex}
-                    />
+                    <OverviewTab />
                   </TabErrorBoundary>
                 </TabsContent>
 
                 <TabsContent value="combis" className="space-y-4" ref={variantsRef}>
                   <TabErrorBoundary tabName="Variants" language={language}>
-                    <CombisTab
-                      language={language} t={t} iterationCount={iterationCount}
-                      enhancing={enhancing} enhancedImages={enhancedImages}
-                      variantScores={variantScores} currentScore={currentScore}
-                      generationMessage={generationMessage}
-                      generationProgress={generationProgress}
-                      newVariantsHighlight={newVariantsHighlight}
-                      currentStrategies={currentStrategies}
-                      originalImageUrl={originalImageUrl} analyzing={analyzing}
-                      onSelectImage={selectImage} onRefine={handleRefine}
-                      refinedVariants={refinedVariants} isRefining={isRefining}
-                      MAX_ITERATIONS={MAX_ITERATIONS}
-                      selectedImage={selectedImage} originalScore={originalScore}
-                      enhancementMode={enhancementMode}
-                      historyId={historyId}
-                      sseRequestBody={lastSSERequestBodyRef.current}
-                      bestVariantIndex={bestVariantIndex}
-                    />
+                    <CombisTab />
                   </TabErrorBoundary>
                 </TabsContent>
 
                 <TabsContent value="details" className="space-y-4">
                   <TabErrorBoundary tabName="Details" language={language}>
-                    <DetailsTab
-                      language={language} t={t} iterationCount={iterationCount}
-                      originalTheme={originalTheme} originalTechnical={originalTechnical}
-                      originalAesthetic={originalAesthetic} originalPreservation={originalPreservation}
-                      originalScore={originalScore}
-                      currentTheme={currentTheme} currentTechnical={currentTechnical}
-                      currentAesthetic={currentAesthetic} currentPreservation={currentPreservation}
-                      previousTheme={previousTheme} previousTechnical={previousTechnical}
-                      previousAesthetic={previousAesthetic} previousPreservation={previousPreservation}
-                      contextWeights={contextWeights}
-                      initialExplanation={initialExplanation}
-                      advice={advice} currentAdvice={currentAdvice}
-                    />
+                    <DetailsTab />
                   </TabErrorBoundary>
                 </TabsContent>
               </Tabs>
@@ -594,6 +542,6 @@ export const EnhancementFlow = ({
           />
         </div>
       </div>
-    </>
+    </EnhancementContext.Provider>
   );
 };

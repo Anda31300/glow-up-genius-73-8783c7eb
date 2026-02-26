@@ -607,7 +607,9 @@ serve(async (req) => {
                 
                 // Fallback: try to fetch from public URL
                 try {
-                  const response = await fetch(currentImagePath);
+                  const response = await fetch(currentImagePath, {
+                    signal: AbortSignal.timeout(30000), // v15.4 2.1: 30s timeout for image download
+                  });
                   if (!response.ok) throw new Error('Failed to fetch image from URL');
                   
                   const blob = await response.blob();
@@ -982,11 +984,9 @@ serve(async (req) => {
 
   } catch (error: unknown) {
     console.error('[diagnose-focus] Error:', error);
+    // 🔐 VF.1: Generic error message — never leak stack traces or internal details to client
     return new Response(
-      JSON.stringify({
-        error: error instanceof Error ? error.message : 'Diagnostic failed',
-        details: error instanceof Error ? error.toString() : String(error)
-      }),
+      JSON.stringify({ error: 'Diagnostic failed' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

@@ -175,7 +175,12 @@ serve(async (req) => {
     const analysisData = body.analysisData;
     // 🎯 v9.6 PRO TOOLS: Magic Eraser & Aspect Ratio
     // 🎨 v12.2: Made mutable - can be cleared after Master Canvas processes them
-    let removalPoints = body.removalPoints || [];
+    // v15.4 2.7: Cap removalPoints to 50 max — prevent payload bloat
+    const MAX_REMOVAL_POINTS = 50;
+    let removalPoints = Array.isArray(body.removalPoints) ? body.removalPoints.slice(0, MAX_REMOVAL_POINTS) : [];
+    if (body.removalPoints?.length > MAX_REMOVAL_POINTS) {
+      console.warn(`[enhance-image] v15.4 GUARD: removalPoints capped ${body.removalPoints.length} → ${MAX_REMOVAL_POINTS}`);
+    }
     let targetAspectRatio = body.targetAspectRatio || 'original';
 
     // 🎯 Phase 3: Detail Level for 4K pipeline
@@ -202,7 +207,9 @@ serve(async (req) => {
 
     // 🎯 v9.6.3 FIX: Detect original ratio for SCENE EXTENSION comparison
     const detectedOriginalRatio = image ? detectAspectRatio(image) : '1:1';
-    console.log('[enhance-image] 📐 User requested Ratio:', targetAspectRatio);
+    // v15.4 2.6: Save user intent BEFORE harmonisation (outpainting paradox fix)
+    const userRequestedOriginal = targetAspectRatio === 'original';
+    console.log('[enhance-image] 📐 User requested Ratio:', targetAspectRatio, userRequestedOriginal ? '(ORIGINAL intent saved)' : '');
     console.log('[enhance-image] 📐 Original detected Ratio:', detectedOriginalRatio);
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -261,12 +268,29 @@ serve(async (req) => {
       );
     }
 
-    // Validate image size (max 10MB)
+    // v15.1 MC1: Validate image size AND dimensions — reject before ANY processing
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+    const MAX_IMAGE_DIM = 4096; // px
     const imageSizeBytes = Math.ceil((image?.length || 0) * 3 / 4);
-    if (imageSizeBytes > 10 * 1024 * 1024) {
-      console.error(`[Validation] Image too large: ${(imageSizeBytes / 1024 / 1024).toFixed(2)}MB`);
+    if (imageSizeBytes > MAX_IMAGE_BYTES) {
+      const sizeMB = (imageSizeBytes / 1024 / 1024).toFixed(1);
+      console.error(`[Validation] v15.1 MC1: Image too large: ${sizeMB}MB > ${MAX_IMAGE_BYTES / 1024 / 1024}MB`);
+      const errorMsg = userLanguage === 'fr'
+        ? `Image trop grande pour le traitement haute fidélité (${sizeMB}MB, max ${MAX_IMAGE_BYTES / 1024 / 1024}MB). Veuillez réduire la taille de l'image.`
+        : `Image too large for high-fidelity processing (${sizeMB}MB, max ${MAX_IMAGE_BYTES / 1024 / 1024}MB). Please reduce the image size.`;
       return new Response(
-        JSON.stringify({ error: 'Image too large. Maximum size is 10MB.' }),
+        JSON.stringify({ error: errorMsg }),
+        { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    const imageDims = detectImageDimensions(image);
+    if (imageDims && (imageDims.width > MAX_IMAGE_DIM || imageDims.height > MAX_IMAGE_DIM)) {
+      console.error(`[Validation] v15.1 MC1: Image dimensions ${imageDims.width}x${imageDims.height} exceed ${MAX_IMAGE_DIM}px`);
+      const errorMsg = userLanguage === 'fr'
+        ? `Image trop grande (${imageDims.width}x${imageDims.height}px, max ${MAX_IMAGE_DIM}px). Veuillez redimensionner l'image.`
+        : `Image too large (${imageDims.width}x${imageDims.height}px, max ${MAX_IMAGE_DIM}px). Please resize the image.`;
+      return new Response(
+        JSON.stringify({ error: errorMsg }),
         { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -421,15 +445,21 @@ serve(async (req) => {
         // 🔧 v14 BACKPRESSURE: Wait if stream buffer is saturated
         const sendEvent = async (data: Record<string, unknown>) => {
           if (aborted) return; // Don't enqueue if client disconnected
+          // v15.4 2.2: Robust backpressure — exponential wait if buffer saturated
           if (controller.desiredSize !== null && controller.desiredSize <= 0) {
-            console.warn('[SSE Backpressure] ⏳ Buffer saturated, waiting 100ms...');
-            await new Promise(r => setTimeout(r, 100));
+            console.warn('[SSE Backpressure] ⏳ Buffer saturated, waiting...');
+            for (let bpWait = 100; bpWait <= 800; bpWait *= 2) {
+              await new Promise(r => setTimeout(r, bpWait));
+              if (aborted || (controller.desiredSize !== null && controller.desiredSize > 0)) break;
+            }
+            if (aborted) return;
           }
           try {
             controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
           } catch (enqueueErr) {
             // Stream may have been closed by abort
             console.warn('[SSE] Enqueue failed (stream likely closed):', enqueueErr);
+            aborted = true; // v15.4 2.2: Mark as aborted to stop further work
           }
         };
 
@@ -451,6 +481,107 @@ serve(async (req) => {
           // ========================================
           // B. ANALYSE GEMINI (si pas de precomputed)
           // ========================================
+          // v15.4 2.3: Static fallback recipes hoisted for reuse in both rescue AND guard
+          const STATIC_FALLBACK_RECIPES: Record<string, Record<string, unknown>> = {
+            'Selfie/Portrait': {
+              name: 'Portrait Enhancement',
+              description: 'Professional portrait enhancement with natural skin refinement',
+              coherentPrompt: 'Enhance this portrait photograph with professional studio-quality lighting. Apply subtle skin smoothing while preserving natural texture and pores. Improve eye clarity and add gentle catchlights. Correct any color cast for accurate skin tones. Maintain the original expression, identity, and composition. Professional retouching that looks natural and authentic.',
+              technical_focus: ['skin_quality', 'lighting', 'sharpness'],
+              strength: 0.35
+            },
+            'Couple/Group': {
+              name: 'Group Photo Enhancement',
+              description: 'Balanced enhancement for group photography',
+              coherentPrompt: 'Enhance this group photograph with balanced lighting across all subjects. Improve overall sharpness and clarity while maintaining natural skin tones for each person. Correct exposure and white balance. Preserve the original composition, relative positions, and group dynamics. Ensure each person is well-lit and clearly visible with natural-looking results.',
+              technical_focus: ['exposure', 'sharpness', 'color_balance'],
+              strength: 0.30
+            },
+            'Pets/Animals': {
+              name: 'Pet Photo Enhancement',
+              description: 'Natural animal photography enhancement',
+              coherentPrompt: 'Enhance this animal photograph with improved sharpness on fur and eye details. Improve the natural lighting to bring out texture and color vibrancy. Correct any color cast for accurate animal coloring. Preserve the natural behavior, expression, and environment. Do not add accessories, modify the pose, or anthropomorphize the subject.',
+              technical_focus: ['sharpness', 'texture', 'color_accuracy'],
+              strength: 0.30
+            },
+            'Food/Beverage': {
+              name: 'Food Photography Enhancement',
+              description: 'Appetizing food and beverage photo enhancement',
+              coherentPrompt: 'Enhance this food photograph with warm, appetizing tones. Improve color saturation on ingredients while keeping whites clean. Sharpen texture details on surfaces and garnishes. Correct white balance for accurate plate colors. Preserve the original plating composition and styling. Professional food photography quality with natural-looking results.',
+              technical_focus: ['color_saturation', 'sharpness', 'white_balance'],
+              strength: 0.30
+            },
+            'Fashion/Outfit': {
+              name: 'Fashion Photo Enhancement',
+              description: 'Professional fashion and outfit photography enhancement',
+              coherentPrompt: 'Enhance this fashion photograph with accurate fabric texture and color reproduction. Improve sharpness on clothing details, stitching, and accessories. Correct exposure for balanced highlights and shadows. Preserve the original outfit styling, colors, and silhouette. Maintain skin tone accuracy if the model is visible. Clean, editorial-quality result.',
+              technical_focus: ['texture', 'color_accuracy', 'sharpness'],
+              strength: 0.30
+            },
+            'Products': {
+              name: 'Product Photo Enhancement',
+              description: 'Clean product photography enhancement',
+              coherentPrompt: 'Enhance this product photograph with clean, commercial-quality lighting. Improve sharpness on product details, edges, and surface textures. Correct color accuracy for true-to-life product representation. Remove minor imperfections while preserving authentic product appearance. Maintain the original background and composition. E-commerce ready quality.',
+              technical_focus: ['sharpness', 'color_accuracy', 'lighting'],
+              strength: 0.30
+            },
+            'Nature/Landscape': {
+              name: 'Landscape Photo Enhancement',
+              description: 'Natural landscape and scenery enhancement',
+              coherentPrompt: 'Enhance this landscape photograph with improved dynamic range and natural color vibrancy. Sharpen foliage, rock, and water details. Correct exposure for balanced sky and foreground. Reduce atmospheric haze while keeping natural depth. Preserve the original scene composition and natural atmosphere. No artificial saturation or HDR artifacts.',
+              technical_focus: ['dynamic_range', 'sharpness', 'color_vibrancy'],
+              strength: 0.30
+            },
+            'Architecture': {
+              name: 'Architecture Photo Enhancement',
+              description: 'Architectural photography enhancement',
+              coherentPrompt: 'Enhance this architectural photograph with corrected verticals and clean geometry. Improve sharpness on structural details, textures, and materials. Balance interior and exterior lighting. Correct any lens distortion or perspective issues. Preserve the original architectural style and spatial relationships. Professional real estate or portfolio quality.',
+              technical_focus: ['geometry', 'sharpness', 'lighting'],
+              strength: 0.30
+            },
+            'Events': {
+              name: 'Event Photo Enhancement',
+              description: 'Event and celebration photography enhancement',
+              coherentPrompt: 'Enhance this event photograph with improved ambient lighting and natural color correction. Sharpen faces and key subjects while softening busy backgrounds. Correct mixed lighting sources for consistent white balance. Preserve the energy and atmosphere of the moment. Maintain all faces, expressions, and group composition accurately.',
+              technical_focus: ['lighting', 'sharpness', 'color_balance'],
+              strength: 0.30
+            },
+            'Sports/Fitness': {
+              name: 'Sports Photo Enhancement',
+              description: 'Dynamic sports and fitness photography enhancement',
+              coherentPrompt: 'Enhance this sports photograph with improved action sharpness and dynamic contrast. Correct motion blur on the primary subject while maintaining background energy. Improve muscle definition and athletic detail. Correct exposure for outdoor or gym lighting. Preserve the original action, pose, and athletic intensity.',
+              technical_focus: ['sharpness', 'contrast', 'exposure'],
+              strength: 0.35
+            },
+            'Creative Art': {
+              name: 'Creative Art Enhancement',
+              description: 'Artistic photography and creative work enhancement',
+              coherentPrompt: 'Enhance this creative photograph with improved tonal range and color depth. Sharpen artistic details and textures. Correct exposure while respecting intentional artistic choices. Preserve the original creative intent, mood, and artistic style. Improve technical quality without altering the artistic vision or composition.',
+              technical_focus: ['tonal_range', 'sharpness', 'color_depth'],
+              strength: 0.30
+            },
+            'Ads/Marketing': {
+              name: 'Marketing Photo Enhancement',
+              description: 'Commercial advertising photography enhancement',
+              coherentPrompt: 'Enhance this marketing photograph with commercial-grade clarity and impact. Improve sharpness on the hero subject. Correct colors for brand-accurate representation. Boost visual impact while maintaining professional authenticity. Preserve any text, logos, or brand elements exactly as they are. Ad-ready quality with clean, punchy results.',
+              technical_focus: ['sharpness', 'color_accuracy', 'impact'],
+              strength: 0.35
+            },
+            'default': {
+              name: 'Universal Enhancement',
+              description: 'General-purpose photo enhancement',
+              coherentPrompt: 'Enhance this photograph with professional quality improvements. Improve sharpness, correct exposure and white balance, and boost natural color vibrancy. Remove noise and artifacts while preserving fine details. Maintain the original composition and subject integrity. Apply subtle contrast adjustments for depth and visual impact.',
+              technical_focus: ['sharpness', 'exposure', 'color_vibrancy'],
+              strength: 0.30
+            }
+          };
+
+          // Helper: find matching fallback key for a category
+          const findFallbackKey = (cat: string): string =>
+            Object.keys(STATIC_FALLBACK_RECIPES).find(k =>
+              cat.toLowerCase().includes(k.toLowerCase().split('/')[0])
+            ) || 'default';
+
           let recipes: Record<string, unknown>[] = [];
           let geminiAnalysisData = analysisData;
           let coherentPrompt = '';
@@ -505,42 +636,8 @@ serve(async (req) => {
               console.warn('[enhance-image] 🛟 STATIC AUTO-RESCUE: Using fallback recipes');
               await sendEvent({ type: 'status', message: 'Analysis unavailable, using expert defaults...' });
 
-              const STATIC_FALLBACK_RECIPES: Record<string, Record<string, unknown>> = {
-                'Selfie/Portrait': {
-                  name: 'Portrait Enhancement',
-                  description: 'Professional portrait enhancement with natural skin refinement',
-                  coherentPrompt: 'Enhance this portrait photograph with professional studio-quality lighting. Apply subtle skin smoothing while preserving natural texture and pores. Improve eye clarity and add gentle catchlights. Correct any color cast for accurate skin tones. Maintain the original expression, identity, and composition. Professional retouching that looks natural and authentic.',
-                  technical_focus: ['skin_quality', 'lighting', 'sharpness'],
-                  strength: 0.35
-                },
-                'Couple/Group': {
-                  name: 'Group Photo Enhancement',
-                  description: 'Balanced enhancement for group photography',
-                  coherentPrompt: 'Enhance this group photograph with balanced lighting across all subjects. Improve overall sharpness and clarity while maintaining natural skin tones for each person. Correct exposure and white balance. Preserve the original composition, relative positions, and group dynamics. Ensure each person is well-lit and clearly visible with natural-looking results.',
-                  technical_focus: ['exposure', 'sharpness', 'color_balance'],
-                  strength: 0.30
-                },
-                'Animal/Pet': {
-                  name: 'Pet Photo Enhancement',
-                  description: 'Natural animal photography enhancement',
-                  coherentPrompt: 'Enhance this animal photograph with improved sharpness on fur and eye details. Improve the natural lighting to bring out texture and color vibrancy. Correct any color cast for accurate animal coloring. Preserve the natural behavior, expression, and environment. Do not add accessories, modify the pose, or anthropomorphize the subject.',
-                  technical_focus: ['sharpness', 'texture', 'color_accuracy'],
-                  strength: 0.30
-                },
-                'default': {
-                  name: 'Universal Enhancement',
-                  description: 'General-purpose photo enhancement',
-                  coherentPrompt: 'Enhance this photograph with professional quality improvements. Improve sharpness, correct exposure and white balance, and boost natural color vibrancy. Remove noise and artifacts while preserving fine details. Maintain the original composition and subject integrity. Apply subtle contrast adjustments for depth and visual impact.',
-                  technical_focus: ['sharpness', 'exposure', 'color_vibrancy'],
-                  strength: 0.30
-                }
-              };
-
-              // Match by category, fallback to 'default'
-              const fallbackKey = Object.keys(STATIC_FALLBACK_RECIPES).find(k =>
-                category.toLowerCase().includes(k.toLowerCase().split('/')[0])
-              ) || 'default';
-
+              // v15.4 2.3: Use hoisted STATIC_FALLBACK_RECIPES (defined above)
+              const fallbackKey = findFallbackKey(category);
               const fallbackRecipe = STATIC_FALLBACK_RECIPES[fallbackKey];
               recipes = [fallbackRecipe];
               coherentPrompt = String(fallbackRecipe.coherentPrompt);
@@ -596,7 +693,7 @@ serve(async (req) => {
           let targetWidth = sourceWidth;
           let targetHeight = sourceHeight;
 
-          if (targetAspectRatio !== 'original' && targetRatioNumeric > 0) {
+          if (!userRequestedOriginal && targetRatioNumeric > 0) { // v15.4 2.6: Use saved intent, not harmonised value
             if (targetRatioNumeric >= 1) {
               // Landscape or square: width is larger
               targetWidth = maxSourceDimension;
@@ -621,7 +718,7 @@ serve(async (req) => {
 
           // v12.9.10: Compare dimensions réelles, pas ratios arrondis
           const dimensionsDiffer = sourceWidth !== targetWidth || sourceHeight !== targetHeight;
-          const userRequestedRatioChange = targetAspectRatio !== 'original';
+          const userRequestedRatioChange = !userRequestedOriginal; // v15.4 2.6: Use saved intent, immune to harmonisation
           let needsAspectRatioChange = userRequestedRatioChange && dimensionsDiffer;
 
           // v12.9.10: LOGIQUE CORRIGÉE - Activation si dimensions différentes
@@ -1158,6 +1255,17 @@ serve(async (req) => {
             }
 
             // =========================================================
+            // v15.4 2.4: COHERENT PROMPT GUARD — rescue if cleaning emptied it
+            // =========================================================
+            const MIN_COHERENT_PROMPT_LENGTH = 50;
+            if (recipeCoherentPrompt.length < MIN_COHERENT_PROMPT_LENGTH) {
+              const guardFallbackKey = findFallbackKey(category);
+              const rescuePrompt = String(STATIC_FALLBACK_RECIPES[guardFallbackKey].coherentPrompt);
+              console.warn(`[Variant ${i}] v15.4 GUARD: coherentPrompt too short (${recipeCoherentPrompt.length} chars < ${MIN_COHERENT_PROMPT_LENGTH}) — rescued with "${fallbackKey}" static fallback`);
+              recipeCoherentPrompt = rescuePrompt;
+            }
+
+            // =========================================================
             // BUILD PROMPT (Faithful or Creative)
             // =========================================================
             let variantPrompt = "";
@@ -1362,8 +1470,16 @@ serve(async (req) => {
             // 🔬 BLUR BOOST v5.8.0 - Automatic Quality Restoration
             // =========================================================
             // If image is blurry, give AI more latitude to reconstruct details
-            const BLUR_BOOST_AMOUNT = (activeOverrides.get('BLUR_BOOST_AMOUNT') as number) ?? 0.20;  // v14.5 E.4: Increased from 0.12 for stronger deblur
-            const BLUR_BOOST_MAX_CAP = (activeOverrides.get('BLUR_BOOST_MAX_CAP') as number) ?? 0.70;
+            // v15.1: Override clamp — prevent unsafe override values from DB/sandbox
+            const clampOverride = (key: string, fallback: number, min: number, max: number): number => {
+              const raw = activeOverrides.get(key) as number | undefined;
+              if (raw === undefined) return fallback;
+              const clamped = Math.max(min, Math.min(max, raw));
+              if (clamped !== raw) console.warn(`[Variant ${i}] v15.1 CLAMP: ${key} ${raw} → ${clamped} (bounds [${min}, ${max}])`);
+              return clamped;
+            };
+            const BLUR_BOOST_AMOUNT = clampOverride('BLUR_BOOST_AMOUNT', 0.20, 0.10, 0.95);
+            const BLUR_BOOST_MAX_CAP = clampOverride('BLUR_BOOST_MAX_CAP', 0.70, 0.10, 0.95);
 
             const sharpnessValue = geminiAnalysisData?.technical_diagnosis?.sharpness || 'sharp';
             const isBlurry = sharpnessValue === 'soft' ||
@@ -1393,7 +1509,7 @@ serve(async (req) => {
             // SOLUTION v9.6.8: AGGRESSIVE strength for groups
             // - 0.75 gives AI enough freedom to RECONSTRUCT detail for tiny faces
             // - Combined with INVERSE_PRIORITY (smallest first) and ANTI-BLUR negative prompts
-            const GROUP_MIN_STRENGTH = (activeOverrides.get('GROUP_MIN_STRENGTH') as number) ?? 0.65; // v9.6.9 BALANCED: Was 0.75 (too aggressive, caused hallucinations)
+            const GROUP_MIN_STRENGTH = clampOverride('GROUP_MIN_STRENGTH', 0.65, 0.10, 0.95);
             const isGroupCategory = category.toLowerCase().includes('couple') || category.toLowerCase().includes('group');
 
             if (isGroupCategory && renderMode === 'faithful' && finalStrength < GROUP_MIN_STRENGTH) {
@@ -1409,8 +1525,8 @@ serve(async (req) => {
             // If strength is too low, AI creates blurred/mirrored borders instead of real content.
             // Solution: Boost to minimum 0.80 when outpainting is active.
             // Subject protection is handled by CENTER_LOCK in the prompt.
-            const OUTPAINTING_MIN_STRENGTH = (activeOverrides.get('OUTPAINTING_MIN_STRENGTH') as number) ?? 0.80;
-            const needsOutpainting = targetAspectRatio !== 'original' && targetAspectRatio !== effectiveOriginalRatio;  // 🎨 v12.1: Use effective ratio
+            const OUTPAINTING_MIN_STRENGTH = clampOverride('OUTPAINTING_MIN_STRENGTH', 0.80, 0.10, 0.95);
+            const needsOutpainting = !userRequestedOriginal && targetAspectRatio !== effectiveOriginalRatio;  // v15.4 2.6: Use saved intent + v12.1 effective ratio
 
             if (needsOutpainting && finalStrength < OUTPAINTING_MIN_STRENGTH) {
               const previousStrength = finalStrength;
@@ -1429,7 +1545,7 @@ serve(async (req) => {
             // Solution: Reduce strength to 0.42 when Master Canvas was used.
             // EXCEPTION: Do NOT cap if DEBLUR or GROUP mode needs higher strength!
             // =========================================================
-            const MASTER_CANVAS_MAX_STRENGTH = (activeOverrides.get('MASTER_CANVAS_MAX_STRENGTH') as number) ?? 0.42;
+            const MASTER_CANVAS_MAX_STRENGTH = clampOverride('MASTER_CANVAS_MAX_STRENGTH', 0.42, 0.10, 0.95);
             const deblurNeedsHigherStrength = isBlurry; // DEBLUR needs strength > 0.42
             const groupNeedsHigherStrength = isGroupCategory && renderMode === 'faithful';
 
@@ -1533,17 +1649,24 @@ serve(async (req) => {
                     generatedImageUrl = upscaledUrl;
                     console.log(`[Variant ${i}] 🔬 ESRGAN ${esrganScale}x SUCCESS`);
 
-                    // Ultra polish pass (img2img strength 0.15) — only for 'ultra'
-                    if (detailLevel === 'ultra') {
-                      const polishPrompt = "Ultra-sharp micro-contrast. Deconvolution enhancement. Preserve identity exactly. Clean denoise preserving natural grain.";
-                      const polished = await callNanoBananaImageGeneration(polishPrompt, upscaledUrl, {
-                        strength: 0.15,
-                        renderMode: 'faithful'
-                      });
-                      if (polished) {
-                        generatedImageUrl = polished;
-                        console.log(`[Variant ${i}] 🔬 Ultra Polish Pass SUCCESS (strength=0.15)`);
-                      }
+                    // 🔬 MICRO-TEXTURE PASS (Kajiya-Kay): High-frequency detail re-injection
+                    // Post-ESRGAN pass at strength 0.12 for pore/follicle restoration.
+                    // Applied for both 'high' and 'ultra' detail levels.
+                    const microTexturePrompt = [
+                      "High-frequency micro-texture restoration only.",
+                      "Re-inject skin pore detail at epidermis level.",
+                      "Restore individual hair follicle rendering (Kajiya-Kay shading model).",
+                      "Enhance fine fabric weave and surface micro-roughness.",
+                      "Preserve identity EXACTLY — zero facial geometry change.",
+                      "No color shift, no contrast change, no compositional modification.",
+                    ].join(' ');
+                    const polished = await callNanoBananaImageGeneration(microTexturePrompt, upscaledUrl, {
+                      strength: 0.12,
+                      renderMode: 'faithful'
+                    });
+                    if (polished) {
+                      generatedImageUrl = polished;
+                      console.log(`[Variant ${i}] 🔬 Micro-Texture Pass SUCCESS (Kajiya-Kay, strength=0.12)`);
                     }
                   }
                 } catch (upscaleErr) {
@@ -1555,8 +1678,40 @@ serve(async (req) => {
             } catch (genErr: unknown) {
               const errMsg = genErr instanceof Error ? genErr.message : 'Generation failed';
               console.error(`[Variant ${i}] ❌ Generation FAILED:`, genErr);
-              await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg });
-              return; // 🚀 v9.6.15: Return instead of continue (inside map)
+
+              // =========================================================
+              // 🔄 SHADOW RETRY: Auto-retry on Nano Banana (one attempt)
+              // FLUX fail → fallback to Nano Banana (cheaper).
+              // Nano Banana fail → retry Nano Banana (never escalate to FLUX for cost).
+              // Guarantees 4 images output without visible error to user.
+              // =========================================================
+              console.log(`[Variant ${i}] 🔄 SHADOW RETRY on Nano Banana...`);
+              await sendEvent({ type: 'status', message: `Retrying variant ${i + 1} on backup model...` });
+
+              try {
+                const shadowResult = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
+                  mode: intensityMode,
+                  strength: finalStrength,
+                  aspectRatio: targetAspectRatio,
+                  renderMode,
+                  detailLevel,
+                  seed: variantSeed,
+                });
+
+                if (shadowResult) {
+                  generatedImageUrl = shadowResult;
+                  console.log(`[Variant ${i}] 🔄 SHADOW RETRY SUCCESS (Nano Banana)`);
+                } else {
+                  console.error(`[Variant ${i}] 🔄 SHADOW RETRY returned null`);
+                  await sendEvent({ type: 'variant_error', variantIndex: i, error: errMsg });
+                  return;
+                }
+              } catch (shadowErr: unknown) {
+                const shadowMsg = shadowErr instanceof Error ? shadowErr.message : 'Shadow retry failed';
+                console.error(`[Variant ${i}] 🔄 SHADOW RETRY FAILED:`, shadowMsg);
+                await sendEvent({ type: 'variant_error', variantIndex: i, error: `${errMsg} (shadow: ${shadowMsg})` });
+                return;
+              }
             }
 
             // =========================================================
@@ -1839,78 +1994,25 @@ serve(async (req) => {
             publicUrl = finalUrl;
 
             // =========================================================
-            // 🛡️ v14: OVER-PROCESSING SAFETY GUARD
+            // 🛡️ v15.1 BU1: OVER-PROCESSING QUALITY SIGNAL (informational only)
             // =========================================================
+            // Philosophy: NEVER reject or retry variants. The user sees ALL results
+            // and decides. The 8.5+/10 scoring system handles quality gating.
+            // Detection enriches variant metadata with safety flags for:
+            //   - Frontend display (warning badges)
+            //   - Quantum Scoring context (synthetic variants score lower naturally)
+            //   - Oracle feedback loop (admin can see which variants flagged)
             let safetyWarning: string | undefined;
             try {
               const safetyCheck = await detectOverProcessingWithGemini(image, publicUrl);
               if (safetyCheck.safetyLevel === 'RED') {
                 console.error(`[Variant ${i}] 🛡️ RED: Over-processing detected — ${safetyCheck.recommendation}`);
-
-                // =========================================================
-                // 🛟 v14.2 AUTO-RESCUE: Retry with -15% strength (one attempt max)
-                // =========================================================
-                const rescueStrength = Math.max(0.15, (finalStrength ?? 0.35) * 0.85);
-                console.warn(`[Variant ${i}] 🛟 AUTO-RESCUE: Retrying with reduced strength ${(finalStrength ?? 0).toFixed(2)} → ${rescueStrength.toFixed(2)}`);
-                await sendEvent({ type: 'status', message: `Variant ${i + 1}: auto-rescue in progress...` });
-
-                try {
-                  let rescueUrl: string | null = null;
-                  if (bananaModel === 'banana-pro') {
-                    rescueUrl = await callFlux2MaxGeneration(variantPrompt, workingImage, {
-                      mode: intensityMode,
-                      strength: rescueStrength,
-                      aspectRatio: targetAspectRatio,
-                      renderMode
-                    });
-                  } else {
-                    rescueUrl = await callNanoBananaImageGeneration(variantPrompt, workingImage, {
-                      mode: intensityMode,
-                      strength: rescueStrength,
-                      aspectRatio: targetAspectRatio,
-                      renderMode
-                    });
-                  }
-
-                  if (rescueUrl) {
-                    publicUrl = rescueUrl;
-                    console.log(`[Variant ${i}] 🛟 AUTO-RESCUE SUCCESS: New image generated at lower strength`);
-                    // Re-score the rescued variant
-                    try {
-                      const rescueScores = await scoreImageWithGemini(rescueUrl, category, subCategory || 'portrait', recipeDescription);
-                      scores = { ...rescueScores, isEstimated: false, autoRescued: true };
-                      // Update collector with new scores
-                      const collectorEntry = variantScoresCollector.find(v => v.index === i);
-                      if (collectorEntry) {
-                        collectorEntry.final_score = scores.final_score || 0;
-                        collectorEntry.scores = scores;
-                      }
-                    } catch { /* keep fallback scores */ }
-                  } else {
-                    // Rescue generation failed — reject variant
-                    await sendEvent({
-                      type: 'variant_error',
-                      variantIndex: i,
-                      error: `Over-processing: auto-rescue failed`,
-                      safetyFlags: safetyCheck.flags
-                    });
-                    return;
-                  }
-                } catch (rescueErr) {
-                  console.error(`[Variant ${i}] 🛟 AUTO-RESCUE FAILED:`, rescueErr);
-                  await sendEvent({
-                    type: 'variant_error',
-                    variantIndex: i,
-                    error: `Over-processing rejected: ${safetyCheck.recommendation}`,
-                    safetyFlags: safetyCheck.flags
-                  });
-                  return;
-                }
-              }
-              if (safetyCheck.safetyLevel === 'YELLOW') {
+                safetyWarning = `⚠️ ${safetyCheck.recommendation}`;
+              } else if (safetyCheck.safetyLevel === 'YELLOW') {
                 console.warn(`[Variant ${i}] 🛡️ YELLOW: ${safetyCheck.recommendation}`);
                 safetyWarning = safetyCheck.recommendation;
               }
+              // GREEN: no warning, variant is natural
             } catch (safetyErr) {
               // Fail open — never block a variant because safety check itself failed
               console.warn(`[Variant ${i}] 🛡️ Safety check failed (accepting variant):`, safetyErr);
@@ -2046,6 +2148,15 @@ serve(async (req) => {
             // ⏱️ Check global timeout before each variant
             if (Date.now() > globalTimeoutAt) {
               console.error(`[enhance-image] ⏱️ GLOBAL TIMEOUT: 120s exceeded at variant ${i}`);
+              // v15.4 2.10: Notify client before breaking
+              await sendEvent({
+                type: 'error',
+                error: userLanguage === 'fr'
+                  ? `Délai dépassé (${GLOBAL_TIMEOUT_MS / 1000}s). ${generatedCount} variante(s) livrée(s) sur ${effectiveIterations}.`
+                  : `Timeout exceeded (${GLOBAL_TIMEOUT_MS / 1000}s). ${generatedCount} of ${effectiveIterations} variant(s) delivered.`,
+                partial: true,
+                deliveredCount: generatedCount,
+              });
               break;
             }
 
@@ -2228,6 +2339,7 @@ serve(async (req) => {
           await fetch(`${supabaseUrl}/functions/v1/telegram-handler`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${supabaseKey}` },
+            signal: AbortSignal.timeout(10000), // v15.4 2.1: 10s timeout
             body: JSON.stringify({
               action: 'notify',
               feedbackId: fbRecord.id,

@@ -5,8 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { normalizeFullContext } from "@/lib/categoryMappings";
 import {
-  Camera, Users, Shirt, Pizza, Package, Palette,
-  Mountain, Home, PartyPopper, Dumbbell, Dog, Megaphone
+  Camera, Users, Shirt, Pizza, Package, Dog,
 } from "lucide-react";
 
 interface CategoryData {
@@ -17,10 +16,8 @@ interface CategoryData {
   derivatives: string[];
 }
 
-// PHASE 2: Re-enabled pets and food categories
 const categoryKeys = [
   'selfie', 'couple', 'fashion', 'products', 'pets', 'food'
-  // Hidden for later phases: 'creative', 'nature', 'architecture', 'events', 'sports', 'ads'
 ];
 
 const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -29,13 +26,7 @@ const categoryIcons: Record<string, React.ComponentType<{ className?: string }>>
   fashion: Shirt,
   food: Pizza,
   products: Package,
-  creative: Palette,
-  nature: Mountain,
-  architecture: Home,
-  events: PartyPopper,
-  sports: Dumbbell,
   pets: Dog,
-  ads: Megaphone,
 };
 
 // English keys for backend compatibility
@@ -45,13 +36,7 @@ const categoryKeysMap: Record<string, string> = {
   fashion: "Fashion/Outfit",
   food: "Food/Beverage",
   products: "Products",
-  creative: "Creative Art",
-  nature: "Nature/Landscape",
-  architecture: "Architecture",
-  events: "Events",
-  sports: "Sports/Fitness",
   pets: "Pets/Animals",
-  ads: "Ads/Marketing",
 };
 
 interface CategorySelectorProps {
@@ -134,7 +119,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       {/* Category Selection */}
       <div className="space-y-3">
         <Label className="text-base font-semibold">1. {t('category.chooseCategory')}</Label>
-        <p className="text-xs text-destructive">Choisissez le contexte global de l'image.</p>
+        <p className="text-xs text-destructive">{t('category.contextDescription')}</p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {categoryKeys.map((key) => {
             const Icon = categoryIcons[key];
@@ -161,11 +146,11 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       {selectedCategory && (
         <div ref={subCategoryRef} className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <Label className="text-base font-semibold">2. {t('category.chooseFocus')}</Label>
-          <p className="text-xs text-destructive">{t('category.chooseFocus')} — L'IA analysera et améliorera UNIQUEMENT ce focus.</p>
+          <p className="text-xs text-destructive">{t('category.chooseFocus')} — {t('category.focusOnly')}</p>
           <div className="flex flex-wrap gap-2">
             {(() => {
               const list = (t(`category.subCategories.${selectedCategory}`) as unknown as string[]) || [];
-              const backgroundLabel = (t('manual.areas.background') as string) || 'Arrière-plan';
+              const backgroundLabel = t('manual.areas.background');
               const merged = list.includes(backgroundLabel) ? list : [...list, backgroundLabel];
               return merged.map((sub: string, idx: number) => (
                 <Badge
@@ -196,7 +181,7 @@ const CategorySelector = ({ onSelect }: CategorySelectorProps) => {
       {selectedCategory && selectedSubCategory && (
         <div ref={derivativesRef} className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
           <Label className="text-base font-semibold">3. {t('category.purpose')}</Label>
-          <p className="text-xs text-destructive">Ces usages aident l'IA à adapter son jugement et ses conseils.</p>
+          <p className="text-xs text-destructive">{t('category.derivativesHelp')}</p>
           <div className="flex flex-wrap gap-2">
             {(t(`category.derivatives.${selectedCategory}`) as unknown as string[]).map((deriv: string, idx: number) => (
               <Badge

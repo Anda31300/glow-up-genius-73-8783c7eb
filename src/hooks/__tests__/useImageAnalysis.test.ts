@@ -67,9 +67,9 @@ describe('useImageAnalysis', () => {
     });
   });
 
-  it('adviceCombinations starts empty', () => {
+  it('dynamicStrategies starts empty', () => {
     const { result } = renderHook(() => useImageAnalysis(mockDeps));
-    expect(result.current.adviceCombinations).toEqual([]);
+    expect(result.current.dynamicStrategies).toEqual([]);
   });
 
   it('suggestedMode starts null', () => {

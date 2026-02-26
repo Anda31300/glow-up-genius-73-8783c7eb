@@ -1786,6 +1786,18 @@ export async function callNanoBananaImageGeneration(
           ? imageBase64
           : `data:image/jpeg;base64,${imageBase64}`;
 
+        // v15.1 MC1: Canvas dimension guard — hard reject oversized images
+        const MAX_REPLICATE_DIM = 4096;
+        const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024;
+        const payloadSizeEstimate = cleanBase64.length * 0.75;
+        if (payloadSizeEstimate > MAX_PAYLOAD_BYTES) {
+          throw new Error(`Image payload ~${Math.round(payloadSizeEstimate / 1024 / 1024)}MB exceeds ${MAX_PAYLOAD_BYTES / 1024 / 1024}MB limit`);
+        }
+        const imgDims = detectImageDimensions(cleanBase64);
+        if (imgDims && (imgDims.width > MAX_REPLICATE_DIM || imgDims.height > MAX_REPLICATE_DIM)) {
+          throw new Error(`Image ${imgDims.width}x${imgDims.height} exceeds ${MAX_REPLICATE_DIM}px dimension limit`);
+        }
+
         // Nano Banana attend un ARRAY d'images dans "image_input"
         input.image_input = [cleanBase64];
 
@@ -1794,6 +1806,8 @@ export async function callNanoBananaImageGeneration(
           explicitMode: explicitMode.toUpperCase(),
           strengthMultiplier: strengthMultiplier,
           hasNegativePrompt: !!input.negative_prompt,
+          imageDimensions: imgDims ? `${imgDims.width}x${imgDims.height}` : 'unknown',
+          payloadSizeMB: Math.round(payloadSizeEstimate / 1024 / 1024 * 10) / 10,
           promptPreview: finalPrompt.substring(0, 300) + '...'
         });
       }
@@ -1836,26 +1850,46 @@ export async function callNanoBananaImageGeneration(
         }
       });
 
-      // Gestion du rate limiting (429)
-      if (createResponse.status === 429) {
-        const errorData = await createResponse.json();
-        const retryAfter = errorData.retry_after || 10; // Délai en secondes
-
-        console.warn(`[aiClient] Rate limited (429). Waiting ${retryAfter}s before retry ${retryCount + 1}/${MAX_RETRIES}`);
-
-        if (retryCount < MAX_RETRIES) {
-          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
-          retryCount++;
-          continue; // Retry
-        } else {
-          throw new Error(`Rate limit exceeded after ${MAX_RETRIES} retries`);
-        }
-      }
-
+      // v15.4 2.11: Differentiated Replicate error handling
       if (!createResponse.ok) {
+        const status = createResponse.status;
+
+        // AUTH ERRORS (401/403) → Fail Fast, no retry (credentials won't change)
+        if (status === 401 || status === 403) {
+          const errorText = await createResponse.text();
+          console.error(`[aiClient] FAIL FAST: Replicate auth error ${status}:`, errorText);
+          throw new Error(`Replicate auth error ${status} — check REPLICATE_API_TOKEN`);
+        }
+
+        // RATE LIMIT (429) → Retry with server-specified delay
+        if (status === 429) {
+          let retryAfter = 10;
+          try { retryAfter = (await createResponse.json()).retry_after || 10; } catch { /* use default */ }
+          console.warn(`[aiClient] Rate limited (429). Waiting ${retryAfter}s before retry ${retryCount + 1}/${MAX_RETRIES}`);
+          if (retryCount < MAX_RETRIES) {
+            await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
+            retryCount++;
+            continue;
+          }
+          throw new Error(`Replicate rate limit exceeded after ${MAX_RETRIES} retries`);
+        }
+
+        // SERVER ERRORS (500/502/503) → Retry with exponential backoff
+        if (status >= 500) {
+          const backoffMs = Math.min(Math.pow(2, retryCount) * 1000, 15000);
+          console.warn(`[aiClient] Replicate server error ${status}. Backoff ${backoffMs}ms, retry ${retryCount + 1}/${MAX_RETRIES}`);
+          if (retryCount < MAX_RETRIES) {
+            await new Promise(resolve => setTimeout(resolve, backoffMs));
+            retryCount++;
+            continue;
+          }
+          throw new Error(`Replicate server error ${status} after ${MAX_RETRIES} retries`);
+        }
+
+        // CLIENT ERRORS (4xx other than 401/403/429) → Fail Fast
         const errorText = await createResponse.text();
-        console.error(`[aiClient] Replicate API Error ${createResponse.status}:`, errorText);
-        throw new Error(`Replicate API Error: ${createResponse.status}`);
+        console.error(`[aiClient] Replicate client error ${status}:`, errorText);
+        throw new Error(`Replicate client error ${status}: ${errorText.substring(0, 200)}`);
       }
 
       // Parser la réponse initiale comme TEXTE pour éviter références circulaires
@@ -2079,6 +2113,7 @@ export async function detectOverProcessingWithGemini(
     luminanceClipping: boolean;
     unnaturalContrast: boolean;
     artifactIntroduction: boolean;
+    syntheticAppearance: boolean;  // v15.1 BU1: Detects "too AI" look
   };
   recommendation: string;
 }> {
@@ -2094,7 +2129,8 @@ export async function detectOverProcessingWithGemini(
         overSharpening: false,
         luminanceClipping: false,
         unnaturalContrast: false,
-        artifactIntroduction: false
+        artifactIntroduction: false,
+        syntheticAppearance: false
       },
       recommendation: '⚠️ Safety check skipped (no API key)'
     };
@@ -2104,55 +2140,58 @@ export async function detectOverProcessingWithGemini(
   const cleanOriginal = originalBase64.replace(/^data:image\/\w+;base64,/, '');
   const cleanVariant = variantBase64.replace(/^data:image\/\w+;base64,/, '');
 
-  const systemPrompt = `You are a LENIENT image quality analyst. Your job is to detect SEVERE over-processing artifacts.
+  // v15.1 BU1: Rebalanced from "LENIENT" to "BALANCED" + added syntheticAppearance flag
+  const systemPrompt = `You are a BALANCED image quality analyst. Your job is to detect over-processing artifacts and synthetic/AI-generated appearance.
 
-## CRITICAL: BE PERMISSIVE, NOT STRICT
+## CONTEXT
 
 This is an AI image enhancement system. The enhanced image is SUPPOSED to look different from the original.
 - Color improvements are INTENTIONAL, not artifacts
 - Lighting improvements are INTENTIONAL, not artifacts
 - Sharpness improvements are INTENTIONAL, not artifacts
-- Background changes are INTENTIONAL, not artifacts
 
-ONLY flag issues if they are SEVERE and OBVIOUSLY WRONG.
+However, the result must look like a REAL PHOTOGRAPH, not AI-generated. The goal is professional photo editing, not digital art.
 
-## DETECTION CRITERIA (ONLY flag if SEVERE)
+## DETECTION CRITERIA
 
-1. **OVER-SATURATION** (overSaturation) - ONLY if:
+1. **OVER-SATURATION** (overSaturation):
    - Colors are NEON/FLUORESCENT (not just vibrant)
    - Skin looks ORANGE or MAGENTA (not just warm)
-   - ❌ Do NOT flag: Vibrant colors, warm tones, enhanced saturation
+   - ❌ Do NOT flag: Vibrant colors, warm tones, moderate saturation boost
 
-2. **OVER-SHARPENING** (overSharpening) - ONLY if:
-   - OBVIOUS white halos around ALL edges
+2. **OVER-SHARPENING** (overSharpening):
+   - White halos around edges
    - Skin looks like sandpaper/crunchy texture
-   - ❌ Do NOT flag: Improved clarity, sharper details, enhanced textures
+   - ❌ Do NOT flag: Improved clarity, sharper details
 
-3. **LUMINANCE CLIPPING** (luminanceClipping) - ONLY if:
-   - Large areas of PURE BLACK with zero detail (>20% of image)
-   - Large areas of PURE WHITE with zero detail (>20% of image)
+3. **LUMINANCE CLIPPING** (luminanceClipping):
+   - Large areas of PURE BLACK with zero detail (>15% of image)
+   - Large areas of PURE WHITE with zero detail (>15% of image)
    - ❌ Do NOT flag: Deep shadows, bright highlights, contrast enhancement
 
-4. **UNNATURAL CONTRAST** (unnaturalContrast) - ONLY if:
+4. **UNNATURAL CONTRAST** (unnaturalContrast):
    - Image looks like BAD HDR (cartoon-like, posterized)
    - Midtones are completely destroyed
    - ❌ Do NOT flag: Punchy contrast, cinematic look, professional grading
 
-5. **ARTIFACT INTRODUCTION** (artifactIntroduction) - ONLY if:
+5. **ARTIFACT INTRODUCTION** (artifactIntroduction):
    - VISIBLE banding/posterization in smooth gradients
    - OBVIOUS AI hallucinations (extra fingers, distorted faces, wrong anatomy)
    - JPEG compression artifacts that weren't in original
    - ❌ Do NOT flag: Style changes, color grading, intentional effects
 
-## SEVERITY SCORING (BE LENIENT)
+6. **SYNTHETIC APPEARANCE** (syntheticAppearance):
+   - Skin looks PLASTIC, waxy, or unnaturally smooth (lost pores/texture)
+   - Overall "uncanny valley" effect — image looks AI-generated, not photographed
+   - Lighting is too PERFECT or UNIFORM (lost natural imperfections)
+   - Hair/fabric textures look digitally painted rather than captured
+   - ❌ Do NOT flag: Professional retouching that preserves skin texture, enhanced lighting that still looks natural
 
-- DEFAULT to GREEN (0-20) unless you see OBVIOUS severe issues
-- YELLOW (21-50): Only if 1-2 MODERATE issues detected
-- RED (51-100): Only if MULTIPLE SEVERE issues that make the image look BAD
+## SEVERITY SCORING
 
-## IMPORTANT: Most enhanced images should be GREEN!
-
-The enhancement system is designed to improve images. If the enhanced image looks like a professional photo edit, it's GREEN even if it looks very different from the original.
+- GREEN (0-20): Image looks like a professional photo edit. Natural appearance preserved.
+- YELLOW (21-50): 1-2 issues detected. Image is usable but has noticeable synthetic qualities.
+- RED (51-100): Multiple issues that make the image look obviously AI-processed or damaged.
 
 ## OUTPUT FORMAT (JSON ONLY)
 
@@ -2164,7 +2203,8 @@ The enhancement system is designed to improve images. If the enhanced image look
     "overSharpening": <boolean>,
     "luminanceClipping": <boolean>,
     "unnaturalContrast": <boolean>,
-    "artifactIntroduction": <boolean>
+    "artifactIntroduction": <boolean>,
+    "syntheticAppearance": <boolean>
   },
   "recommendation": "<brief explanation>"
 }`;
@@ -2230,7 +2270,8 @@ Return JSON with severity score and flags.`;
       overSharpening: Boolean(result.flags?.overSharpening),
       luminanceClipping: Boolean(result.flags?.luminanceClipping),
       unnaturalContrast: Boolean(result.flags?.unnaturalContrast),
-      artifactIntroduction: Boolean(result.flags?.artifactIntroduction)
+      artifactIntroduction: Boolean(result.flags?.artifactIntroduction),
+      syntheticAppearance: Boolean(result.flags?.syntheticAppearance)  // v15.1 BU1
     };
 
     const recommendation = result.recommendation ||
@@ -2262,7 +2303,8 @@ Return JSON with severity score and flags.`;
         overSharpening: false,
         luminanceClipping: false,
         unnaturalContrast: false,
-        artifactIntroduction: false
+        artifactIntroduction: false,
+        syntheticAppearance: false
       },
       recommendation: `⚠️ Safety check failed (${errMsg}) - accepting variant by default`
     };
@@ -2458,8 +2500,20 @@ export async function callNanoBananaProGeneration(
           ? imageBase64
           : `data:image/jpeg;base64,${imageBase64}`;
 
+        // v15.1 MC1: Canvas dimension guard — hard reject
+        const MAX_REPLICATE_DIM = 4096;
+        const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024;
+        const payloadSizeEstimate = cleanBase64.length * 0.75;
+        if (payloadSizeEstimate > MAX_PAYLOAD_BYTES) {
+          throw new Error(`Image payload ~${Math.round(payloadSizeEstimate / 1024 / 1024)}MB exceeds ${MAX_PAYLOAD_BYTES / 1024 / 1024}MB limit`);
+        }
+        const imgDims = detectImageDimensions(cleanBase64);
+        if (imgDims && (imgDims.width > MAX_REPLICATE_DIM || imgDims.height > MAX_REPLICATE_DIM)) {
+          throw new Error(`Image ${imgDims.width}x${imgDims.height} exceeds ${MAX_REPLICATE_DIM}px dimension limit`);
+        }
+
         input.image_input = [cleanBase64];
-        console.log(`[aiClient] 🍌🍌 img2img mode with source image`);
+        console.log(`[aiClient] 🍌🍌 img2img mode with source image${imgDims ? ` (${imgDims.width}x${imgDims.height})` : ''}`);
       }
 
       console.log(`[aiClient] 🍌🍌 Sending to Replicate Nano Banana PRO...`);
@@ -2483,23 +2537,29 @@ export async function callNanoBananaProGeneration(
         signal: createTimeoutSignal(API_TIMEOUT_MS)
       });
 
-      // Handle rate limiting
-      if (createResponse.status === 429) {
-        const errorData = await createResponse.json();
-        const retryAfter = errorData.retry_after || 10;
-        console.warn(`[aiClient] 🍌🍌 Rate limited. Waiting ${retryAfter}s...`);
-        if (retryCount < MAX_RETRIES) {
-          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
-          retryCount++;
-          continue;
-        }
-        throw new Error(`Rate limit exceeded after ${MAX_RETRIES} retries`);
-      }
-
+      // v15.4 2.11: Differentiated Replicate error handling (Nano Banana Pro)
       if (!createResponse.ok) {
+        const status = createResponse.status;
+        if (status === 401 || status === 403) {
+          console.error(`[aiClient] 🍌🍌 FAIL FAST: Auth error ${status}`);
+          throw new Error(`Replicate auth error ${status} — check REPLICATE_API_TOKEN`);
+        }
+        if (status === 429) {
+          let retryAfter = 10;
+          try { retryAfter = (await createResponse.json()).retry_after || 10; } catch { /* default */ }
+          console.warn(`[aiClient] 🍌🍌 Rate limited (429). Waiting ${retryAfter}s, retry ${retryCount + 1}/${MAX_RETRIES}`);
+          if (retryCount < MAX_RETRIES) { await new Promise(r => setTimeout(r, retryAfter * 1000)); retryCount++; continue; }
+          throw new Error(`Replicate rate limit exceeded after ${MAX_RETRIES} retries`);
+        }
+        if (status >= 500) {
+          const backoffMs = Math.min(Math.pow(2, retryCount) * 1000, 15000);
+          console.warn(`[aiClient] 🍌🍌 Server error ${status}. Backoff ${backoffMs}ms, retry ${retryCount + 1}/${MAX_RETRIES}`);
+          if (retryCount < MAX_RETRIES) { await new Promise(r => setTimeout(r, backoffMs)); retryCount++; continue; }
+          throw new Error(`Replicate server error ${status} after ${MAX_RETRIES} retries`);
+        }
         const errorText = await createResponse.text();
-        console.error(`[aiClient] 🍌🍌 API Error ${createResponse.status}:`, errorText);
-        throw new Error(`Replicate API Error: ${createResponse.status}`);
+        console.error(`[aiClient] 🍌🍌 Client error ${status}:`, errorText);
+        throw new Error(`Replicate client error ${status}: ${errorText.substring(0, 200)}`);
       }
 
       // Parse response (same helper as standard)
@@ -2729,8 +2789,20 @@ export async function callFlux2MaxGeneration(
           ? imageBase64
           : `data:image/jpeg;base64,${imageBase64}`;
 
+        // v15.1 MC1: Canvas dimension guard — hard reject
+        const MAX_REPLICATE_DIM = 4096;
+        const MAX_PAYLOAD_BYTES = 10 * 1024 * 1024;
+        const payloadSizeEstimate = cleanBase64.length * 0.75;
+        if (payloadSizeEstimate > MAX_PAYLOAD_BYTES) {
+          throw new Error(`Image payload ~${Math.round(payloadSizeEstimate / 1024 / 1024)}MB exceeds ${MAX_PAYLOAD_BYTES / 1024 / 1024}MB limit`);
+        }
+        const imgDims = detectImageDimensions(cleanBase64);
+        if (imgDims && (imgDims.width > MAX_REPLICATE_DIM || imgDims.height > MAX_REPLICATE_DIM)) {
+          throw new Error(`Image ${imgDims.width}x${imgDims.height} exceeds ${MAX_REPLICATE_DIM}px dimension limit`);
+        }
+
         input.input_images = [cleanBase64];
-        console.log(`[aiClient] 🌲🌲 img2img mode with source image`);
+        console.log(`[aiClient] 🌲🌲 img2img mode with source image${imgDims ? ` (${imgDims.width}x${imgDims.height})` : ''}`);
       }
 
       console.log(`[aiClient] 🌲🌲 Sending to FLUX 2 MAX...`);
@@ -2750,23 +2822,29 @@ export async function callFlux2MaxGeneration(
         signal: createTimeoutSignal(API_TIMEOUT_MS)
       });
 
-      // Handle rate limiting
-      if (createResponse.status === 429) {
-        const errorData = await createResponse.json();
-        const retryAfter = errorData.retry_after || 10;
-        console.warn(`[aiClient] 🌲🌲 Rate limited. Waiting ${retryAfter}s...`);
-        if (retryCount < MAX_RETRIES) {
-          await new Promise(resolve => setTimeout(resolve, retryAfter * 1000));
-          retryCount++;
-          continue;
-        }
-        throw new Error(`Rate limit exceeded after ${MAX_RETRIES} retries`);
-      }
-
+      // v15.4 2.11: Differentiated Replicate error handling (FLUX 2 MAX)
       if (!createResponse.ok) {
+        const status = createResponse.status;
+        if (status === 401 || status === 403) {
+          console.error(`[aiClient] 🌲🌲 FAIL FAST: Auth error ${status}`);
+          throw new Error(`Replicate auth error ${status} — check REPLICATE_API_TOKEN`);
+        }
+        if (status === 429) {
+          let retryAfter = 10;
+          try { retryAfter = (await createResponse.json()).retry_after || 10; } catch { /* default */ }
+          console.warn(`[aiClient] 🌲🌲 Rate limited (429). Waiting ${retryAfter}s, retry ${retryCount + 1}/${MAX_RETRIES}`);
+          if (retryCount < MAX_RETRIES) { await new Promise(r => setTimeout(r, retryAfter * 1000)); retryCount++; continue; }
+          throw new Error(`Replicate rate limit exceeded after ${MAX_RETRIES} retries`);
+        }
+        if (status >= 500) {
+          const backoffMs = Math.min(Math.pow(2, retryCount) * 1000, 15000);
+          console.warn(`[aiClient] 🌲🌲 Server error ${status}. Backoff ${backoffMs}ms, retry ${retryCount + 1}/${MAX_RETRIES}`);
+          if (retryCount < MAX_RETRIES) { await new Promise(r => setTimeout(r, backoffMs)); retryCount++; continue; }
+          throw new Error(`Replicate server error ${status} after ${MAX_RETRIES} retries`);
+        }
         const errorText = await createResponse.text();
-        console.error(`[aiClient] 🌲🌲 API Error ${createResponse.status}:`, errorText);
-        throw new Error(`Replicate API Error: ${createResponse.status}`);
+        console.error(`[aiClient] 🌲🌲 Client error ${status}:`, errorText);
+        throw new Error(`Replicate client error ${status}: ${errorText.substring(0, 200)}`);
       }
 
       // ═══════════════════════════════════════════════════════════════

@@ -47,7 +47,7 @@ export const ScoreBreakdown = ({
   // If 4-factor scores are not available, show legacy single score
   if (showLegacyScore || themeScore === undefined) {
     return (
-      <div className="text-center bg-black/60 backdrop-blur-xl rounded-2xl border border-orange-500/30 p-6 shadow-[0_0_30px_rgba(249,115,22,0.15)]">
+      <div className="text-center bg-black/60 backdrop-blur-xl score-glass rounded-2xl border border-orange-500/30 p-6 shadow-[0_0_30px_rgba(249,115,22,0.15)]">
         <p className="text-sm text-gray-200 mb-2">{t.finalScore}</p>
         <p className="text-6xl font-bold bg-gradient-to-r from-orange-400 via-rose-400 to-orange-500 bg-clip-text text-transparent">
           {finalScore.toFixed(1)}
@@ -96,7 +96,7 @@ export const ScoreBreakdown = ({
             key={score.label}
             className={`
               relative rounded-xl pt-5 pb-3 px-3.5 transition-all min-w-0 overflow-visible
-              bg-black/60 backdrop-blur-xl
+              bg-black/60 backdrop-blur-xl score-glass
               border border-orange-500/30
               shadow-[0_0_20px_rgba(249,115,22,0.1),inset_0_1px_0_rgba(255,255,255,0.05)]
               hover:shadow-[0_0_25px_rgba(249,115,22,0.2)]
@@ -128,7 +128,7 @@ export const ScoreBreakdown = ({
               <span className="text-3xl font-bold bg-gradient-to-r from-orange-400 via-rose-400 to-orange-500 bg-clip-text text-transparent">
                 {score.value != null && Number.isFinite(score.value) ? score.value.toFixed(1) : '—'}
               </span>
-              <span className="text-sm text-gray-400">/10</span>
+              <span className="text-sm text-gray-300">/10</span>
             </div>
 
             {/* Progress bar - LAVA gradient */}
@@ -145,7 +145,7 @@ export const ScoreBreakdown = ({
       {/* Final Score (Weighted Average) - DARK GLASS GLOW PREMIUM */}
       <div className="
         rounded-2xl p-6
-        bg-black/70 backdrop-blur-xl
+        bg-black/70 backdrop-blur-xl score-glass
         border-2 border-orange-500/40
         shadow-[0_0_40px_rgba(249,115,22,0.2),inset_0_1px_0_rgba(255,255,255,0.05)]
       ">
@@ -155,7 +155,7 @@ export const ScoreBreakdown = ({
         <p className="text-7xl font-bold text-center bg-gradient-to-r from-orange-400 via-rose-400 to-orange-500 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(249,115,22,0.4)]">
           {finalScore.toFixed(1)}
         </p>
-        <p className="text-xs text-gray-400 text-center mt-2">
+        <p className="text-xs text-gray-300 text-center mt-2">
           {t.weightedFormula}
         </p>
       </div>
@@ -180,7 +180,7 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
   return (
     <div className="
       space-y-1 py-2 px-4 rounded-lg
-      bg-black/60 backdrop-blur-xl
+      bg-black/60 backdrop-blur-xl score-glass
       border border-orange-500/20
       shadow-[0_0_15px_rgba(249,115,22,0.08)]
     ">
@@ -188,12 +188,12 @@ export const ScoreDelta = ({ label, before, after, color = "text-primary" }: Sco
         <span className="text-sm font-medium text-white">{label}</span>
         <div className="flex items-center gap-3">
           <div className="flex flex-col items-center gap-0.5 px-2 py-1 bg-black/40 rounded border border-white/5">
-            <span className="text-sm text-gray-400">{before.toFixed(1)}</span>
-            <span className="text-xs text-gray-500">↓</span>
+            <span className="text-sm text-gray-300">{before.toFixed(1)}</span>
+            <span className="text-xs text-gray-400">↓</span>
             <span className="text-sm font-semibold text-white">{after.toFixed(1)}</span>
           </div>
           <span className={`text-sm font-semibold ${
-            isImprovement ? 'text-emerald-400' : isRegression ? 'text-red-400' : 'text-gray-400'
+            isImprovement ? 'text-emerald-400' : isRegression ? 'text-red-400' : 'text-gray-300'
           }`}>
             {isImprovement && '+'}{delta.toFixed(1)} ({isImprovement && '+'}{deltaPercent}%)
           </span>

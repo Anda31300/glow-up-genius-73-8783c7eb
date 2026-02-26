@@ -131,7 +131,52 @@ export const BIOMETRIC_ANCHORS = `
  * - balanced: 0.60 (Style upgrade, controlled enhancement)
  * - intense: 0.72 (FLUX MAX - Face-safe ceiling, no baby-face morphing)
  */
+// RATTRAPAGE R3: Derivative-aware strength modifiers
+// Professional derivatives get conservative strength, bold derivatives get higher strength
+const DERIVATIVE_STRENGTH_MODIFIERS: Record<string, number> = {
+  'linkedin': 0.80,
+  'professionnel': 0.80,
+  'professional': 0.80,
+  'cv': 0.80,
+  'corporate': 0.85,
+  'mariage': 0.88,
+  'wedding': 0.88,
+  'dating': 0.92,
+  'applications de rencontre': 0.92,
+  'portfolio': 1.0,
+  'editorial': 1.05,
+  'éditorial': 1.05,
+  'fête': 1.08,
+  'party': 1.08,
+  'nightlife': 1.10,
+  'vie nocturne': 1.10,
+  'art': 1.10,
+};
+
+function getDerivativeStrengthModifier(derivatives?: string[]): number {
+  if (!derivatives || derivatives.length === 0) return 1.0;
+  // Use the most conservative modifier among selected derivatives
+  let modifier = 1.0;
+  for (const d of derivatives) {
+    const key = d.toLowerCase().trim();
+    if (DERIVATIVE_STRENGTH_MODIFIERS[key] !== undefined) {
+      modifier = Math.min(modifier, DERIVATIVE_STRENGTH_MODIFIERS[key]);
+    }
+  }
+  return modifier;
+}
+
 export function getModeIntensityConfig(
+  renderMode: 'faithful' | 'creative',
+  intensityMode: 'subtle' | 'balanced' | 'intense',
+  focus?: string,
+  derivatives?: string[]
+): ModeIntensityConfig {
+  const config = _getModeIntensityConfigBase(renderMode, intensityMode, focus);
+  return applyDerivativeModifier(config, derivatives);
+}
+
+function _getModeIntensityConfigBase(
   renderMode: 'faithful' | 'creative',
   intensityMode: 'subtle' | 'balanced' | 'intense',
   focus?: string
@@ -416,6 +461,16 @@ INTENSE CREATIVE ("Metamorphosis" - The Transformation) - v9.7 FLUX-SAFE:
     stagingLimit: 2, // Balanced default
     allowBackgroundReplace: true,
     philosophyInjection: "Balanced enhancement mode (FALLBACK - configuration lost)."
+  };
+}
+
+/** Apply derivative strength modifier to final config */
+function applyDerivativeModifier(config: ModeIntensityConfig, derivatives?: string[]): ModeIntensityConfig {
+  const modifier = getDerivativeStrengthModifier(derivatives);
+  if (modifier === 1.0) return config;
+  return {
+    ...config,
+    strength: Math.round(config.strength * modifier * 100) / 100
   };
 }
 

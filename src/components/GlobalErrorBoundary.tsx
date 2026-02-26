@@ -10,6 +10,8 @@ import Logo from '@/components/Logo';
 import { AlertTriangle } from 'lucide-react';
 import { logger } from '@/lib/logger';
 import { autoReportError } from '@/hooks/useAutoReport';
+import { translations } from '@/lib/translations';
+import type { Language } from '@/lib/translations';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -81,18 +83,32 @@ export class GlobalErrorBoundary extends React.Component<ErrorBoundaryProps, Err
               </div>
 
               <div className="space-y-2">
-                <h1 className="text-2xl font-bold text-foreground">
-                  Une erreur s'est produite
-                </h1>
-                <p className="text-muted-foreground">
-                  Nous sommes désolés, quelque chose s'est mal passé. L'équipe a été notifiée.
-                </p>
+                {(() => {
+                  const lang = (localStorage.getItem('glowrate-language') || 'en') as Language;
+                  const tr = translations[lang] || translations.en;
+                  const eb = (tr as Record<string, unknown>).errorBoundary as Record<string, string> | undefined;
+                  return (
+                    <>
+                      <h1 className="text-2xl font-bold text-foreground">
+                        {eb?.title || 'An error has occurred'}
+                      </h1>
+                      <p className="text-muted-foreground">
+                        {eb?.message || 'We\'re sorry, something went wrong. The team has been notified.'}
+                      </p>
+                    </>
+                  );
+                })()}
               </div>
 
               {import.meta.env.DEV && this.state.error && (
                 <details className="w-full text-left">
                   <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">
-                    Détails techniques (développement uniquement)
+                    {(() => {
+                      const lang = (localStorage.getItem('glowrate-language') || 'en') as Language;
+                      const tr = translations[lang] || translations.en;
+                      const eb = (tr as Record<string, unknown>).errorBoundary as Record<string, string> | undefined;
+                      return eb?.devDetails || 'Technical details (development only)';
+                    })()}
                   </summary>
                   <div className="mt-4 p-4 bg-muted rounded-lg overflow-auto">
                     <pre className="text-xs whitespace-pre-wrap break-words">
@@ -115,18 +131,21 @@ export class GlobalErrorBoundary extends React.Component<ErrorBoundaryProps, Err
               )}
 
               <div className="flex gap-3 pt-4">
-                <Button
-                  onClick={() => window.location.reload()}
-                  variant="outline"
-                >
-                  Recharger la page
-                </Button>
-                <Button
-                  onClick={this.handleReset}
-                  className="gradient-hero text-white"
-                >
-                  Retour à l'accueil
-                </Button>
+                {(() => {
+                  const lang = (localStorage.getItem('glowrate-language') || 'en') as Language;
+                  const tr = translations[lang] || translations.en;
+                  const eb = (tr as Record<string, unknown>).errorBoundary as Record<string, string> | undefined;
+                  return (
+                    <>
+                      <Button onClick={() => window.location.reload()} variant="outline">
+                        {eb?.reload || 'Reload page'}
+                      </Button>
+                      <Button onClick={this.handleReset} className="gradient-hero text-white">
+                        {eb?.returnHome || 'Return to home'}
+                      </Button>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </Card>

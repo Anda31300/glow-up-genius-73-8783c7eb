@@ -953,7 +953,8 @@ All colors MUST be HSL.
   /* ── GOLDEN HOUR ─────────────────────────── */
   .theme-golden-light, .theme-golden-dark {
     /* P1: ADN Visuel */
-    --texture-bg: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
+    --texture-bg: repeating-conic-gradient(rgba(0,0,0,0.06) 0% 25%, transparent 0% 50%);
+    --texture-bg-size: 3px 3px;
     --texture-opacity: 0.15;
     --effect-glass: blur(8px) saturate(1.2);
     /* P2: Structure */
@@ -1081,7 +1082,8 @@ All colors MUST be HSL.
   /* ── FOREST CALM ─────────────────────────── */
   .theme-forest-light, .theme-forest-dark {
     /* P1: ADN Visuel */
-    --texture-bg: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.4'/%3E%3C/svg%3E");
+    --texture-bg: repeating-conic-gradient(rgba(0,0,0,0.05) 0% 25%, transparent 0% 50%);
+    --texture-bg-size: 3px 3px;
     --texture-opacity: 0.12;
     --effect-glass: blur(6px);
     /* P2: Structure */
@@ -1145,7 +1147,8 @@ All colors MUST be HSL.
   /* ── ESPRESSO ────────────────────────────── */
   .theme-espresso-light, .theme-espresso-dark {
     /* P1: ADN Visuel */
-    --texture-bg: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.6'/%3E%3C/svg%3E");
+    --texture-bg: repeating-conic-gradient(rgba(0,0,0,0.08) 0% 25%, transparent 0% 50%);
+    --texture-bg-size: 2px 2px;
     --texture-opacity: 0.20;
     --effect-glass: blur(4px);
     /* P2: Structure */
@@ -1329,6 +1332,7 @@ All colors MUST be HSL.
     position: absolute;
     inset: 0;
     background-image: var(--texture-bg, none);
+    background-size: var(--texture-bg-size, auto);
     background-repeat: repeat;
     opacity: var(--texture-opacity, 0);
     pointer-events: none;
@@ -1420,7 +1424,8 @@ All colors MUST be HSL.
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+    background-image: repeating-conic-gradient(rgba(0,0,0,0.04) 0% 25%, transparent 0% 50%);
+    background-size: 3px 3px;
     opacity: 0.4;
     mix-blend-mode: overlay;
     pointer-events: none;
@@ -1527,8 +1532,8 @@ All colors MUST be HSL.
   .depth-bottom-bar {
     position: fixed !important;
     background: rgba(255, 255, 255, 0.05) !important;
-    backdrop-filter: blur(32px) saturate(180%) brightness(1.15) !important;
-    -webkit-backdrop-filter: blur(32px) saturate(180%) brightness(1.15) !important;
+    backdrop-filter: blur(14px) saturate(180%) brightness(1.15) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.15) !important;
     border-top: 1px solid rgba(74, 156, 255, 0.4) !important;
     box-shadow: 0 -12px 40px rgba(74, 156, 255, 0.25), 0 -4px 12px rgba(255, 79, 160, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
   }
@@ -1539,8 +1544,8 @@ All colors MUST be HSL.
     position: absolute;
     inset: 0;
     background: linear-gradient(to top, rgba(248, 249, 255, 0.15), rgba(232, 236, 255, 0.08));
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     opacity: 0.12;
     pointer-events: none;
     z-index: -1;
@@ -1550,8 +1555,8 @@ All colors MUST be HSL.
   .dark .glass-bottom-bar,
   .dark .depth-bottom-bar {
     background: rgba(0, 0, 0, 0.05) !important;
-    backdrop-filter: blur(32px) saturate(180%) brightness(1.25) !important;
-    -webkit-backdrop-filter: blur(32px) saturate(180%) brightness(1.25) !important;
+    backdrop-filter: blur(14px) saturate(180%) brightness(1.25) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(180%) brightness(1.25) !important;
     border-top: 1px solid rgba(74, 179, 255, 0.35) !important;
     box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.8), 0 -4px 12px rgba(74, 179, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
   }
@@ -1647,6 +1652,17 @@ All colors MUST be HSL.
     .glass-card {
       backdrop-filter: blur(6px) !important;
       -webkit-backdrop-filter: blur(6px) !important;
+    }
+
+    /* V4.4: Reduce heavy blur on mobile — hero ambient circles */
+    .hero-ambient-blur {
+      filter: blur(16px) !important;
+    }
+
+    /* V4.4: Reduce backdrop-blur-xl (24px) → 4px on mobile for score cards */
+    .score-glass {
+      backdrop-filter: blur(4px) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
     }
   }
 

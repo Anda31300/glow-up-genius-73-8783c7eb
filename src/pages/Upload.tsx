@@ -61,9 +61,8 @@ const Upload = () => {
     setResult,
     analyzing,
     analysisProgress,
-    adviceCombinations,
-    setAdviceCombinations,
     dynamicStrategies,
+    setDynamicStrategies,
     suggestedMode,
     setSuggestedMode,
     loadingStrategies,
@@ -417,10 +416,10 @@ const Upload = () => {
                 </TabsContent>
 
                 <TabsContent value="advice" className="space-y-4">
-                  {adviceCombinations && adviceCombinations.length > 0 ? (
+                  {dynamicStrategies && dynamicStrategies.length > 0 ? (
                     <AnalyticalBlocksDisplay
                       blocks={generateAnalyticalBlocks(
-                        adviceCombinations,
+                        dynamicStrategies,
                         result?.contextualWeights || {
                           preservation: 0.4,
                           aesthetic: 0.25,
@@ -456,8 +455,8 @@ const Upload = () => {
                       subCategory: subCategory,
                       derivatives: derivatives,
                       advice: result.advice,
-                      adviceCombinations: adviceCombinations,
-                      precomputedStrategies: adviceCombinations,
+                      dynamicStrategies: dynamicStrategies,
+                      precomputedStrategies: dynamicStrategies,
                       originalScore: result.final_score || result.score,
                       // 🔬 v12.9.4: Pass legacy scores for fallback
                       originalTheme: result.theme_relevance,

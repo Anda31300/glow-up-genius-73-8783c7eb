@@ -71,7 +71,7 @@ export function DualModeSelector({
 
         {/* === LEFT COLUMN: STUDIO RESTORE (Faithful) === */}
         <div className="flex flex-col gap-2">
-          <span className="text-[10px] font-bold tracking-[0.2em] text-gray-500 uppercase text-center pl-1">
+          <span className="text-[10px] font-bold tracking-[0.2em] text-gray-400 uppercase text-center pl-1">
             Studio Restore
           </span>
           <div className="grid grid-cols-3 gap-1">
@@ -83,7 +83,7 @@ export function DualModeSelector({
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
                 isActive('faithful', 'subtle')
                   ? "bg-[#1A1D24] text-blue-100 border border-blue-500/30 shadow-lg shadow-blue-500/10"
-                  : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
+                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
               )}
             >
               <Wrench className="w-4 h-4" />
@@ -98,7 +98,7 @@ export function DualModeSelector({
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
                 isActive('faithful', 'balanced')
                   ? "bg-[#1A1D24] text-blue-100 border border-blue-500/30 shadow-lg shadow-blue-500/10"
-                  : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
+                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
               )}
             >
               <Activity className="w-4 h-4" />
@@ -113,7 +113,7 @@ export function DualModeSelector({
                 "flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl transition-all duration-200",
                 isActive('faithful', 'intense')
                   ? "bg-[#1A1D24] text-blue-100 border border-blue-500/30 shadow-lg shadow-blue-500/10"
-                  : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
+                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
               )}
             >
               <Zap className="w-4 h-4" />
@@ -128,10 +128,10 @@ export function DualModeSelector({
           isCreativeLocked && "opacity-40"
         )}>
           <div className="flex items-center justify-center gap-1">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-gray-500 uppercase">
+            <span className="text-[10px] font-bold tracking-[0.2em] text-gray-400 uppercase">
               Magic Transform
             </span>
-            {isCreativeLocked && <Lock className="w-3 h-3 text-gray-500" />}
+            {isCreativeLocked && <Lock className="w-3 h-3 text-gray-400" />}
           </div>
           <div className="grid grid-cols-3 gap-1">
             {/* Subtle */}
@@ -144,7 +144,7 @@ export function DualModeSelector({
                 isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'subtle')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
-                  : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
+                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
               )}
             >
               <Sparkles className="w-4 h-4" />
@@ -161,7 +161,7 @@ export function DualModeSelector({
                 isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'balanced')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
-                  : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
+                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
               )}
             >
               <Wand2 className="w-4 h-4" />
@@ -178,7 +178,7 @@ export function DualModeSelector({
                 isCreativeLocked && "cursor-not-allowed",
                 isActive('creative', 'intense')
                   ? "bg-[#1A1D24] text-orange-100 border border-orange-500/30 shadow-lg shadow-orange-500/10"
-                  : "bg-transparent text-gray-500 hover:bg-white/5 hover:text-gray-300 border border-transparent"
+                  : "bg-transparent text-gray-400 hover:bg-white/5 hover:text-gray-300 border border-transparent"
               )}
             >
               <Flame className="w-4 h-4" />

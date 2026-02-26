@@ -58,6 +58,51 @@ const CUSTOM_THEMES_KEY = 'gug-custom-themes';
 /** Key to persist user's active custom theme selection */
 const ACTIVE_CUSTOM_KEY = 'gug-active-custom-theme';
 
+/**
+ * JSON Theme Compiler — Admin-defined themes compiled to CSS custom properties.
+ * Accepts an object with HSL colors, border-radius, and animation config,
+ * then applies them as CSS vars on :root for instant visual update.
+ */
+export interface ThemeJsonConfig {
+  primary_hsl?: string;        // e.g. "350 80% 55%"
+  accent_hsl?: string;         // e.g. "200 70% 60%"
+  background_hsl?: string;     // e.g. "0 0% 100%"
+  foreground_hsl?: string;     // e.g. "0 0% 5%"
+  border_radius?: string;      // e.g. "0.75rem"
+  motion_speed?: string;       // e.g. "300ms"
+  motion_enter?: string;       // e.g. "cubic-bezier(0.16, 1, 0.3, 1)"
+  spacing_base?: string;       // e.g. "1rem"
+  font_family?: string;        // e.g. "'Inter', sans-serif"
+}
+
+function compileJsonThemeToCSS(config: ThemeJsonConfig): void {
+  const root = document.documentElement;
+  const mapping: [keyof ThemeJsonConfig, string][] = [
+    ['primary_hsl', '--primary'],
+    ['accent_hsl', '--accent'],
+    ['background_hsl', '--background'],
+    ['foreground_hsl', '--foreground'],
+    ['border_radius', '--radius'],
+    ['motion_speed', '--motion-speed'],
+    ['motion_enter', '--motion-enter'],
+    ['spacing_base', '--spacing-base'],
+    ['font_family', '--font-family'],
+  ];
+  for (const [key, cssVar] of mapping) {
+    if (config[key]) {
+      root.style.setProperty(cssVar, config[key] as string);
+    }
+  }
+}
+
+function clearJsonThemeCSS(): void {
+  const root = document.documentElement;
+  const vars = ['--primary', '--accent', '--background', '--foreground', '--radius', '--motion-speed', '--motion-enter', '--spacing-base', '--font-family'];
+  for (const v of vars) {
+    root.style.removeProperty(v);
+  }
+}
+
 interface ThemeContextType {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
@@ -70,6 +115,9 @@ interface ThemeContextType {
   enabledCustomThemes: CustomThemeDef[];
   setCustomTheme: (def: CustomThemeDef) => void;
   clearCustomTheme: () => void;
+  // v15.4: JSON Theme Compiler
+  applyJsonTheme: (config: ThemeJsonConfig) => void;
+  clearJsonTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -269,6 +317,30 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     localStorage.removeItem(ACTIVE_CUSTOM_KEY);
   }, []);
 
+  // v15.4: JSON Theme Compiler — compile admin JSON to CSS vars
+  const applyJsonTheme = useCallback((config: ThemeJsonConfig) => {
+    compileJsonThemeToCSS(config);
+    localStorage.setItem('gug-json-theme', JSON.stringify(config));
+    console.log('[ThemeCompiler] JSON theme applied:', config);
+  }, []);
+
+  const clearJsonTheme = useCallback(() => {
+    clearJsonThemeCSS();
+    localStorage.removeItem('gug-json-theme');
+    console.log('[ThemeCompiler] JSON theme cleared');
+  }, []);
+
+  // v15.4: Re-apply persisted JSON theme on mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('gug-json-theme');
+      if (stored) {
+        const config = JSON.parse(stored) as ThemeJsonConfig;
+        compileJsonThemeToCSS(config);
+      }
+    } catch { /* ignore */ }
+  }, []);
+
   // K-09: Memoize context value to prevent unnecessary re-renders
   const value = useMemo<ThemeContextType>(() => ({
     theme,
@@ -281,7 +353,9 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     enabledCustomThemes,
     setCustomTheme,
     clearCustomTheme,
-  }), [theme, setTheme, toggleDarkMode, setFamily, activeCustomTheme, enabledCustomThemes, setCustomTheme, clearCustomTheme]);
+    applyJsonTheme,
+    clearJsonTheme,
+  }), [theme, setTheme, toggleDarkMode, setFamily, activeCustomTheme, enabledCustomThemes, setCustomTheme, clearCustomTheme, applyJsonTheme, clearJsonTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };

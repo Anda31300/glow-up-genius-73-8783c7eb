@@ -13,6 +13,7 @@ import { BananaModelSelector, type BananaModel } from "@/components/BananaModelS
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useCredits } from "@/hooks/useCredits";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface EnhancementModeDialogProps {
   open: boolean;
@@ -29,6 +30,7 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
   const [confidence, setConfidence] = useState<number>(0);
   const { toast } = useToast();
   const { subscriptionStatus } = useCredits();
+  const { t } = useLanguage();
 
   // v15.2: Force faithful when creative is locked (Master Canvas active)
   useEffect(() => {
@@ -86,10 +88,10 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
       <AlertDialogContent className="max-w-[85vw] sm:max-w-md mx-auto max-h-[75vh] overflow-y-auto p-3 sm:p-4">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg sm:text-xl text-center mb-3 sm:mb-4">
-            Quel style d'amélioration préférez-vous ?
+            {t('enhancement.mode.dialog.title')}
           </AlertDialogTitle>
           <AlertDialogDescription className="sr-only">
-            Choisissez le mode d'amélioration adapté à vos besoins
+            {t('enhancement.mode.dialog.description')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         
@@ -98,8 +100,8 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
           <div className="mb-3 p-2 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg flex items-start gap-2">
             <Sparkles className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
             <div className="text-xs text-blue-900 dark:text-blue-100">
-              <strong>Suggestion basée sur votre historique :</strong> Mode {recommendedMode === 'creative' ? 'Créatif' : 'Fidèle'} + {recommendedIntensity === 'intense' ? 'Intense' : recommendedIntensity === 'balanced' ? 'Équilibré' : 'Subtil'} 
-              <span className="text-blue-600 dark:text-blue-400"> (confiance: {(confidence * 100).toFixed(0)}%)</span>
+              <strong>{t('enhancement.mode.suggestions.header')}</strong> {recommendedMode === 'creative' ? t('scoring.creative') : t('scoring.faithful')} + {recommendedIntensity === 'intense' ? t('enhancement.mode.intense.label') : recommendedIntensity === 'balanced' ? t('enhancement.mode.balanced.label') : t('enhancement.mode.subtle.label')}
+              <span className="text-blue-600 dark:text-blue-400"> ({t('enhancement.mode.suggestions.confidence')}: {(confidence * 100).toFixed(0)}%)</span>
             </div>
           </div>
         )}
@@ -131,14 +133,14 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
               <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 shrink-0" />
               <div className="flex-1 text-left">
                 <div className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
-                  AUTOMATIQUE
-                  <span className="text-[10px] sm:text-xs bg-blue-500/20 text-blue-500 px-1.5 py-0.5 rounded">IA adaptative</span>
+                  {t('enhancement.mode.auto.label')}
+                  <span className="text-[10px] sm:text-xs bg-blue-500/20 text-blue-500 px-1.5 py-0.5 rounded">{t('enhancement.mode.auto.badge')}</span>
                 </div>
-                <div className="text-xs sm:text-sm text-muted-foreground">Le système choisit le meilleur mode</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{t('enhancement.mode.auto.description')}</div>
               </div>
             </div>
             <div className="text-[10px] sm:text-xs text-muted-foreground pl-7">
-              → Analyse le score et adapte automatiquement
+              → {t('enhancement.mode.auto.helper')}
             </div>
           </Button>
 
@@ -150,12 +152,12 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
             <div className="flex items-center gap-3 w-full">
               <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-destructive shrink-0" />
               <div className="flex-1 text-left">
-                <div className="font-semibold text-sm sm:text-base text-foreground">INTENSE</div>
-                <div className="text-xs sm:text-sm text-muted-foreground">Transformations audacieuses et visibles</div>
+                <div className="font-semibold text-sm sm:text-base text-foreground">{t('enhancement.mode.intense.label')}</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{t('enhancement.mode.intense.description')}</div>
               </div>
             </div>
             <div className="text-[10px] sm:text-xs text-muted-foreground pl-7">
-              → Gains significatifs (+1.75 à +2.5 pts attendus)
+              → {t('enhancement.mode.intense.helper')}
             </div>
           </Button>
 
@@ -168,14 +170,14 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
               <Scale className="w-4 h-4 sm:w-5 sm:h-5 text-primary shrink-0" />
               <div className="flex-1 text-left">
                 <div className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
-                  ÉQUILIBRÉ
-                  <span className="text-[10px] sm:text-xs bg-primary/20 text-primary px-1.5 py-0.5 rounded">Recommandé</span>
+                  {t('enhancement.mode.balanced.label')}
+                  <span className="text-[10px] sm:text-xs bg-primary/20 text-primary px-1.5 py-0.5 rounded">{t('enhancement.mode.balanced.badge')}</span>
                 </div>
-                <div className="text-xs sm:text-sm text-muted-foreground">Juste milieu entre qualité et fidélité</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{t('enhancement.mode.balanced.description')}</div>
               </div>
             </div>
             <div className="text-[10px] sm:text-xs text-muted-foreground pl-7">
-              → Gains modérés (+1.25 à +2 pts attendus)
+              → {t('enhancement.mode.balanced.helper')}
             </div>
           </Button>
 
@@ -187,12 +189,12 @@ export const EnhancementModeDialog = ({ open, onSelect, category, isCreativeLock
             <div className="flex items-center gap-3 w-full">
               <Leaf className="w-4 h-4 sm:w-5 sm:h-5 text-secondary shrink-0" />
               <div className="flex-1 text-left">
-                <div className="font-semibold text-sm sm:text-base text-foreground">SUBTIL</div>
-                <div className="text-xs sm:text-sm text-muted-foreground">Améliorations discrètes, proche de l'original</div>
+                <div className="font-semibold text-sm sm:text-base text-foreground">{t('enhancement.mode.subtle.label')}</div>
+                <div className="text-xs sm:text-sm text-muted-foreground">{t('enhancement.mode.subtle.description')}</div>
               </div>
             </div>
             <div className="text-[10px] sm:text-xs text-muted-foreground pl-7">
-              → Gains discrets (+0.75 à +1.5 pts attendus)
+              → {t('enhancement.mode.subtle.helper')}
             </div>
           </Button>
         </div>

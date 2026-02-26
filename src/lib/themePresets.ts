@@ -83,13 +83,13 @@ export interface PillarValues {
 // ── PILIER 1: ADN Visuel (Textures & Effets) ──
 export const P1_PRESETS: Record<PillarPresetId, PillarValues> = {
   neon: { '--texture-bg': 'none', '--texture-opacity': '0', '--effect-glass': 'blur(16px) saturate(1.5)' },
-  golden: { '--texture-bg': "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E\")", '--texture-opacity': '0.15', '--effect-glass': 'blur(8px) saturate(1.2)' },
+  golden: { '--texture-bg': "repeating-conic-gradient(rgba(0,0,0,0.06) 0% 25%, transparent 0% 50%)", '--texture-bg-size': '3px 3px', '--texture-opacity': '0.15', '--effect-glass': 'blur(8px) saturate(1.2)' },
   arctic: { '--texture-bg': 'none', '--texture-opacity': '0', '--effect-glass': 'blur(20px) saturate(1.1)' },
   sakura: { '--texture-bg': "url(\"data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='2' cy='2' r='1' fill='%23d6338440'/%3E%3C/svg%3E\")", '--texture-opacity': '0.08', '--effect-glass': 'blur(12px) saturate(1.3)' },
   slate: { '--texture-bg': "url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 20h40' stroke='%2337415120' fill='none' stroke-width='0.5'/%3E%3C/svg%3E\")", '--texture-opacity': '0.06', '--effect-glass': 'none' },
-  forest: { '--texture-bg': "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.4'/%3E%3C/svg%3E\")", '--texture-opacity': '0.12', '--effect-glass': 'blur(6px)' },
+  forest: { '--texture-bg': "repeating-conic-gradient(rgba(0,0,0,0.05) 0% 25%, transparent 0% 50%)", '--texture-bg-size': '3px 3px', '--texture-opacity': '0.12', '--effect-glass': 'blur(6px)' },
   ocean: { '--texture-bg': "url(\"data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='4' cy='4' r='1.5' fill='%231E40AF15'/%3E%3C/svg%3E\")", '--texture-opacity': '0.05', '--effect-glass': 'blur(10px) saturate(1.2)' },
-  espresso: { '--texture-bg': "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.6'/%3E%3C/svg%3E\")", '--texture-opacity': '0.20', '--effect-glass': 'blur(4px)' },
+  espresso: { '--texture-bg': "repeating-conic-gradient(rgba(0,0,0,0.08) 0% 25%, transparent 0% 50%)", '--texture-bg-size': '2px 2px', '--texture-opacity': '0.20', '--effect-glass': 'blur(4px)' },
 };
 
 // ── PILIER 2: Structure & Toucher ──

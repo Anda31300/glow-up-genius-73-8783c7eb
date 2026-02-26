@@ -2,8 +2,9 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("rounded-lg border bg-card text-card-foreground shadow-sm", className)} {...props} />
+// v15.4 V3.8: Use --struct-radius CSS var for theme-adaptive border radius
+const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, style, ...props }, ref) => (
+  <div ref={ref} className={cn("border bg-card text-card-foreground", className)} style={{ borderRadius: 'var(--struct-radius, 0.5rem)', boxShadow: 'var(--layout-shadow, 0 1px 3px rgba(0,0,0,0.1))', ...style }} {...props} />
 ));
 Card.displayName = "Card";
 

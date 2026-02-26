@@ -60,7 +60,8 @@
       "WebFetch(domain:docs.cloud.google.com)",
       "Bash(curl:*)",
       "Bash(deno --version:*)",
-      "Bash(cd:*)"
+      "Bash(cd:*)",
+      "Bash(tail:*)"
     ],
     "deny": [],
     "ask": []

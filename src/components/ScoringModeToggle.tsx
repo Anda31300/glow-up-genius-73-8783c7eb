@@ -1,6 +1,7 @@
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Shield, Sparkles, Lock } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ScoringModeToggleProps {
   mode: 'faithful' | 'creative';
@@ -16,9 +17,11 @@ interface ScoringModeToggleProps {
  * v9.6: Added isCreativeLocked prop to disable Creative mode when Magic Eraser is active
  */
 export const ScoringModeToggle = ({ mode, onToggle, isCreativeLocked = false }: ScoringModeToggleProps) => {
+  const { t } = useLanguage();
+
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium">Type de rendu et notation</Label>
+      <Label className="text-sm font-medium">{t('scoring.label')}</Label>
 
       <div className="grid grid-cols-2 gap-2 p-1 bg-muted/30 rounded-lg">
         {/* Fidèle Mode */}
@@ -35,7 +38,7 @@ export const ScoringModeToggle = ({ mode, onToggle, isCreativeLocked = false }: 
         >
           <Shield className="w-4 h-4" />
           <div className="text-left">
-            <div className="text-xs font-semibold">Fidèle</div>
+            <div className="text-xs font-semibold">{t('scoring.faithful')}</div>
           </div>
         </Button>
 
@@ -57,7 +60,7 @@ export const ScoringModeToggle = ({ mode, onToggle, isCreativeLocked = false }: 
           >
             <Sparkles className="w-4 h-4" />
             <div className="text-left">
-              <div className="text-xs font-semibold">Créatif</div>
+              <div className="text-xs font-semibold">{t('scoring.creative')}</div>
             </div>
           </Button>
 
@@ -73,7 +76,7 @@ export const ScoringModeToggle = ({ mode, onToggle, isCreativeLocked = false }: 
       {/* Lock warning message - displayed when Creative is locked */}
       {isCreativeLocked && (
         <p className="text-[10px] text-destructive leading-tight font-medium">
-          🔒 Creative mode is unavailable with the "Remove anything/anyone" option
+          {t('scoring.creativeLocked')}
         </p>
       )}
 
@@ -81,8 +84,8 @@ export const ScoringModeToggle = ({ mode, onToggle, isCreativeLocked = false }: 
       {!isCreativeLocked && (
         <p className="text-[10px] text-muted-foreground leading-tight">
           {mode === 'faithful'
-            ? '🛡️ Préserve l\'identité du sujet (visage, produit...) avant tout'
-            : '✨ Rendu créatif : privilégie l\'impact visuel et les transformations audacieuses'
+            ? t('scoring.faithfulDescription')
+            : t('scoring.creativeDescription')
           }
         </p>
       )}

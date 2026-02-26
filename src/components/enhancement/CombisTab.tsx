@@ -1,77 +1,29 @@
+/**
+ * v15.4 V3.2: CombisTab — now consumes EnhancementContext instead of 25+ props.
+ */
 import { VariantCarousel } from "@/components/VariantCarousel";
 import { IterationProgressFlow } from "@/components/IterationProgressFlow";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useEnhancement } from "@/contexts/EnhancementContext";
 
-interface VariantImage {
-  url: string;
-  model?: string;
-  [key: string]: unknown;
-}
+export const CombisTab = () => {
+  const {
+    language, t, iterationCount, enhancing, enhancedImages,
+    variantScores, currentScore, generationMessage, generationProgress,
+    newVariantsHighlight, currentStrategies, originalImageUrl, analyzing,
+    selectImage, handleRefine, refinedVariants, isRefining,
+    MAX_ITERATIONS, selectedImage, originalScore, enhancementMode,
+    historyId, sseRequestBody, bestVariantIndex, autoModeInfo,
+    autoPilotSavings, handleGenerateRemaining, isGeneratingRemaining,
+  } = useEnhancement();
 
-interface CombisTabProps {
-  language: string;
-  t: (key: string) => string;
-  iterationCount: number;
-  enhancing: boolean;
-  enhancedImages: VariantImage[];
-  variantScores: Map<number, Record<string, unknown>>;
-  currentScore: number;
-  generationMessage: string;
-  generationProgress: { current: number; total: number } | null;
-  newVariantsHighlight: boolean;
-  currentStrategies: Record<string, unknown>[];
-  originalImageUrl: string;
-  analyzing: boolean;
-  onSelectImage: (image: VariantImage, variantIndex: number) => void;
-  onRefine: (variantIndex: number) => void;
-  refinedVariants: Set<number>;
-  isRefining: boolean;
-  MAX_ITERATIONS: number;
-  selectedImage: string | null;
-  originalScore: number;
-  enhancementMode: string | null;
-  // Phase 7: Nexus Oracle
-  historyId?: string;
-  sseRequestBody?: Record<string, unknown>;
-  // 🏆 v14.2: Expert's Choice
-  bestVariantIndex?: number | null;
-}
-
-export const CombisTab = ({
-  language,
-  t,
-  iterationCount,
-  enhancing,
-  enhancedImages,
-  variantScores,
-  currentScore,
-  generationMessage,
-  generationProgress,
-  newVariantsHighlight,
-  currentStrategies,
-  originalImageUrl,
-  analyzing,
-  onSelectImage,
-  onRefine,
-  refinedVariants,
-  isRefining,
-  MAX_ITERATIONS,
-  selectedImage,
-  originalScore,
-  enhancementMode,
-  historyId,
-  sseRequestBody,
-  bestVariantIndex,
-}: CombisTabProps) => {
   if (iterationCount === 0) {
     return (
       <div className="space-y-4">
-        {/* Generation progress indicator */}
+        {/* v15.4 V3.6: Skeleton placeholders during generation */}
         {enhancing && enhancedImages.length < 4 && (
-          <div className="text-center py-6 space-y-4 animate-pulse">
-            <div className="flex justify-center">
-              <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-            </div>
-            <div className="space-y-2">
+          <div className="space-y-4">
+            <div className="text-center space-y-2">
               <h3 className="font-semibold text-primary">
                 {generationMessage || (language === 'fr'
                   ? '⏳ Génération des variantes en cours...'
@@ -84,13 +36,29 @@ export const CombisTab = ({
                     : `Variant ${generationProgress.current}/${generationProgress.total}`}
                 </p>
               )}
-              {enhancedImages.length > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  {language === 'fr'
-                    ? `${enhancedImages.length} variante(s) déjà générée(s)`
-                    : `${enhancedImages.length} variant(s) already generated`}
-                </p>
-              )}
+            </div>
+            {/* Skeleton grid: show placeholder for remaining slots */}
+            <div className="grid grid-cols-2 gap-3">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="relative overflow-hidden border struct-radius">
+                  {enhancedImages[i] ? (
+                    <img
+                      src={enhancedImages[i].url}
+                      alt={`Variant ${i + 1}`}
+                      className="w-full aspect-square object-cover"
+                    />
+                  ) : (
+                    <div className="w-full aspect-square relative">
+                      <Skeleton className="w-full h-full" />
+                      {generationProgress && generationProgress.current === i && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -111,17 +79,22 @@ export const CombisTab = ({
               variants={enhancedImages}
               variantScores={variantScores}
               currentScore={currentScore}
-              onSelect={(idx) => onSelectImage(enhancedImages[idx], idx)}
+              onSelect={(idx) => selectImage(enhancedImages[idx], idx)}
               isAnalyzing={analyzing}
               highlight={newVariantsHighlight}
               strategies={currentStrategies}
               originalImageUrl={originalImageUrl}
-              onRefine={onRefine}
+              onRefine={handleRefine}
               refinedVariants={refinedVariants}
               isRefining={isRefining}
               historyId={historyId}
               sseRequestBody={sseRequestBody}
               bestVariantIndex={bestVariantIndex}
+              expertReasoning={autoModeInfo?.expertReasoning as string | null || null}
+              onAcceptExpert={(idx) => selectImage(enhancedImages[idx], idx)}
+              autoPilotSavings={autoPilotSavings}
+              onGenerateRemaining={handleGenerateRemaining}
+              isGeneratingRemaining={isGeneratingRemaining}
             />
           </div>
         )}

@@ -45,6 +45,33 @@ function isThrottled(description: string): boolean {
   return false;
 }
 
+// ─── 🔐 VF.1: URL validation — prevent SSRF via image/webhook URLs ──────────
+function isPublicUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    // Only allow https
+    if (parsed.protocol !== 'https:') return false;
+    // Block internal/private hostnames
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '::1') return false;
+    if (host.endsWith('.local') || host.endsWith('.internal')) return false;
+    // Block private IP ranges (10.x, 172.16-31.x, 192.168.x, 169.254.x)
+    const parts = host.split('.');
+    if (parts.length === 4 && parts.every(p => /^\d+$/.test(p))) {
+      const a = parseInt(parts[0]);
+      const b = parseInt(parts[1]);
+      if (a === 10) return false;
+      if (a === 172 && b >= 16 && b <= 31) return false;
+      if (a === 192 && b === 168) return false;
+      if (a === 169 && b === 254) return false;
+      if (a === 127) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // ─── Telegram API helpers ───────────────────────────────────────
 
 function telegramApi(method: string, body: Record<string, unknown>): Promise<Response> {
@@ -128,9 +155,11 @@ async function callOracle(prompt: string): Promise<Record<string, unknown> | nul
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
 
+  // v15.4 2.1: Added timeout to prevent indefinite hang
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    signal: AbortSignal.timeout(30000), // v15.4: 30s timeout for validation
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
       generationConfig: {
@@ -194,6 +223,14 @@ async function triageFeedback(data: {
 - REJETER si c'est offensant ou malveillant
 - En cas de doute, VALIDER`;
 
+  // 🔐 VF.1: Sanitize user description to prevent prompt injection
+  const safeDescription = (data.description || '(aucune description)')
+    .replace(/```/g, '')       // Remove code fences
+    .replace(/\bsystem\b/gi, 'sys') // Neutralize system prompt keywords
+    .replace(/\bignore\b/gi, '')    // Neutralize "ignore previous instructions"
+    .replace(/\brole\b/gi, '')      // Neutralize role injection
+    .substring(0, 500);             // Hard length cap
+
   const prompt = `Tu es le système de triage de Glow Up Genius v14.6 (app d'amélioration photo IA).
 
 Un utilisateur a soumis un ${data.feedbackType === 'bug' ? 'rapport de bug' : 'suggestion'}.
@@ -201,7 +238,7 @@ Un utilisateur a soumis un ${data.feedbackType === 'bug' ? 'rapport de bug' : 's
 DONNÉES :
 - Type: ${data.feedbackType}
 - Catégorie bug: ${data.bugCategory || 'N/A'}
-- Description: ${data.description || '(aucune description)'}
+- Description: ${safeDescription}
 - Scores de la variante: ${JSON.stringify(data.variantScores || {}, null, 2)}
 - Image jointe: ${data.imageUrl ? 'oui' : 'non'}
 
@@ -214,9 +251,11 @@ Réponds en JSON strict :
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
 
   try {
+    // v15.4 2.1: Added timeout to prevent indefinite hang
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(15000), // v15.4: 15s timeout for triage (small output)
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
@@ -340,8 +379,16 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
   const isBug = feedbackType === 'bug';
   const typeEmoji = isAutoReport ? '🤖' : (isBug ? '🐛' : '💡');
   const typeLabel = isAutoReport ? 'AUTO-BUG' : (isBug ? 'BUG' : 'SUGGESTION');
-  const categoryLine = bugCategory ? `\n📁 Catégorie: ${bugCategory}` : '';
-  const descLine = description ? `\n📝 ${description}` : '';
+
+  // 🔐 VF.1: Whitelist bug categories to prevent injection via category field
+  const ALLOWED_CATEGORIES = new Set(['blur', 'color', 'identity_loss', 'aesthetic', 'lighting', 'framing', 'artifact', 'other']);
+  const safeBugCategory = bugCategory && ALLOWED_CATEGORIES.has(bugCategory) ? bugCategory : (bugCategory ? 'other' : '');
+  const categoryLine = safeBugCategory ? `\n📁 Catégorie: ${safeBugCategory}` : '';
+  // 🔐 VF.1: Cap description length + strip Markdown injection attempts
+  const safeDesc = typeof description === 'string'
+    ? description.replace(/[`*_~\[\]]/g, '').substring(0, 500)
+    : '';
+  const descLine = safeDesc ? `\n📝 ${safeDesc}` : '';
   const scoresText = buildScoresText(variantScores || null);
   const idLine = feedbackId ? `\n🆔 ${feedbackId}` : '';
 
@@ -357,10 +404,13 @@ async function handleNotify(body: Record<string, unknown>, chatId: string): Prom
   const replyMarkup = feedbackId ? buildInlineKeyboard(feedbackId) : undefined;
   let telegramOk = false;
 
-  if (imageUrl) {
+  // 🔐 VF.1: Validate image URL to prevent SSRF before forwarding to Telegram
+  const safeImageUrl = imageUrl && isPublicUrl(imageUrl) ? imageUrl : null;
+
+  if (safeImageUrl) {
     messageResult = await telegramApi('sendPhoto', {
       chat_id: chatId,
-      photo: imageUrl,
+      photo: safeImageUrl,
       caption: caption.slice(0, 1024), // Telegram caption limit
       parse_mode: 'Markdown',
       reply_markup: replyMarkup,
@@ -556,6 +606,10 @@ async function handleCallbackQuery(
     const optA = oracle.optionA as Record<string, unknown>;
     const overrides = optA.overrides as Array<Record<string, unknown>> | undefined;
 
+    // v15.1 BU5: Track success/failure — declared at Fix A scope for visibility in resultText
+    let appliedCount = 0;
+    const failedKeys: string[] = [];
+
     if (overrides && overrides.length > 0) {
       // 🛡️ v14.2: Validate overrides before insertion
       const ALLOWED_KEYS = new Set([
@@ -572,17 +626,21 @@ async function handleCallbackQuery(
         const key = String(ov.key || '');
         if (!key || key.startsWith('__') || !ALLOWED_KEYS.has(key)) {
           console.warn(`[telegram-handler] Fix A: Rejected invalid override key "${key}"`);
+          failedKeys.push(key || '(empty)');
           continue;
         }
         // Validate value: must be a finite number
         const value = Number(ov.value);
         if (!Number.isFinite(value)) {
           console.warn(`[telegram-handler] Fix A: Rejected non-numeric value for "${key}": ${ov.value}`);
+          failedKeys.push(key);
           continue;
         }
 
         const scope = ov.scope as Record<string, unknown> | undefined;
-        await supabase.from('system_overrides').upsert({
+
+        // v15.1 BU5: Check {error} on every DB write — Supabase JS never throws
+        const { error: upsertErr } = await supabase.from('system_overrides').upsert({
           override_key: key,
           override_value: value,
           scope_category: scope?.category || null,
@@ -591,15 +649,48 @@ async function handleCallbackQuery(
           source_feedback_id: feedbackId,
           is_active: true,
         }, { onConflict: 'override_key,scope_category,scope_subcategory,scope_derivative' });
+
+        if (upsertErr) {
+          console.error(`[telegram-handler] Fix A: DB upsert FAILED for "${key}":`, upsertErr.message);
+          failedKeys.push(key);
+        } else {
+          appliedCount++;
+          console.log(`[telegram-handler] Fix A: ✅ "${key}" applied successfully`);
+        }
+      }
+
+      // v15.1 BU5: If ANY write failed, alert admin with show_alert:true (modal popup)
+      if (failedKeys.length > 0 && appliedCount === 0) {
+        // TOTAL FAILURE — nothing was applied
+        await telegramApi('answerCallbackQuery', {
+          callback_query_id: callbackId,
+          text: `❌ Fix A ECHOUÉ — 0/${overrides.length} override(s). Erreur DB: ${failedKeys.join(', ')}`,
+          show_alert: true,
+        });
+        // Do NOT mark as resolved — the fix did not apply
+        await supabase
+          .from('user_feedback')
+          .update({ applied_option: 'A', status: 'failed', admin_notes: `Fix A failed: ${failedKeys.join(', ')}` })
+          .eq('id', feedbackId);
+
+        return new Response(JSON.stringify({ error: 'All upserts failed', failedKeys }), { status: 500 });
+      }
+
+      if (failedKeys.length > 0) {
+        // PARTIAL FAILURE — some applied, some failed
+        console.warn(`[telegram-handler] Fix A: PARTIAL — ${appliedCount}/${overrides.length} applied, failed: ${failedKeys.join(', ')}`);
       }
     }
 
+    // v15.1 BU5: Only mark resolved if we reach this point (all or partial success)
     await supabase
       .from('user_feedback')
       .update({ applied_option: 'A', status: 'resolved', resolved_at: new Date().toISOString() })
       .eq('id', feedbackId);
 
-    resultText = `✅ Fix A appliqué — ${overrides?.length || 0} override(s) en DB`;
+    const appliedTotal = overrides?.length ? `${appliedCount}/${overrides.length}` : '0';
+    const warnSuffix = failedKeys.length > 0 ? ` ⚠️ ${failedKeys.length} echec(s)` : '';
+    resultText = `✅ Fix A appliqué — ${appliedTotal} override(s) en DB${warnSuffix}`;
   }
 
   // ─── FIX B: Show code patch details (v15.0: no more auto-commit of prose) ─────
@@ -719,12 +810,47 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
 
     // 3.7: Handle /theme command from Telegram
+    // Usage: /theme — list families
+    // Usage: /theme set {"primary_hsl":"350 80% 55%","border_radius":"0.75rem"} — JSON Compiler
     const msgText = (body.message as Record<string, unknown>)?.text as string | undefined;
     if (msgText?.startsWith('/theme')) {
       const chatId = String(((body.message as Record<string, unknown>)?.chat as Record<string, unknown>)?.id || '');
       if (chatId !== TELEGRAM_CHAT_ID) {
         return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
+
+      // Check for JSON Compiler subcommand: /theme set {...}
+      const setMatch = msgText.match(/^\/theme\s+set\s+(\{.+\})/s);
+      if (setMatch) {
+        try {
+          const jsonConfig = JSON.parse(setMatch[1]);
+          // Persist to theme_config table
+          const themeSupa = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+          await themeSupa
+            .from('theme_config')
+            .upsert({
+              config_key: 'json_compiler_override',
+              config_value: jsonConfig,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'config_key' });
+
+          const keys = Object.keys(jsonConfig).join(', ');
+          await telegramApi('sendMessage', {
+            chat_id: chatId,
+            text: `🎨 *JSON Theme Compiler*\n\n✅ Config applied to \`theme_config.json_compiler_override\`\n\nKeys: \`${keys}\`\n\n_Frontend will auto-apply on next page load._`,
+            parse_mode: 'Markdown',
+          });
+        } catch (parseErr) {
+          await telegramApi('sendMessage', {
+            chat_id: chatId,
+            text: `❌ Invalid JSON. Usage:\n\`/theme set {"primary_hsl":"350 80% 55%","border_radius":"0.75rem"}\``,
+            parse_mode: 'Markdown',
+          });
+        }
+        return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+
+      // Default: list families
       const families = [
         { name: 'Coral', emoji: '🪸' },
         { name: 'Neon Genesis', emoji: '💜' },
@@ -741,14 +867,32 @@ Deno.serve(async (req: Request) => {
       const themeList = families.map((f) => `${f.emoji} ${f.name}`).join('\n');
       await telegramApi('sendMessage', {
         chat_id: chatId,
-        text: `🎨 *GUG Theme Engine v3*\n\n${themeList}\n\n_4 thèmes Premium: Neon, Golden, Arctic, Sakura_\n_Chaque thème supporte Light + Dark mode_\n\nGérez via Admin Panel → Themes`,
+        text: `🎨 *GUG Theme Engine v4 (JSON Compiler)*\n\n${themeList}\n\n_/theme set \\{"primary\\_hsl":"..."\\} — Apply custom JSON_\n\n_4 thèmes Premium: Neon, Golden, Arctic, Sakura_`,
         parse_mode: 'Markdown',
       });
       return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
+    // 🔐 VF.1: Telegram webhook signature verification
+    // For incoming Telegram updates (callback_query / update_id), verify the secret token
+    // set via setWebhook's secret_token parameter. App notifications use internal auth instead.
+    const isTelegramWebhook = body.callback_query || body.update_id !== undefined;
+    if (isTelegramWebhook) {
+      const expectedSecret = Deno.env.get('TELEGRAM_WEBHOOK_SECRET');
+      if (expectedSecret) {
+        const receivedSecret = req.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+        if (receivedSecret !== expectedSecret) {
+          console.warn('[telegram-handler] 🔐 Telegram webhook secret mismatch — rejecting');
+          return new Response(JSON.stringify({ error: 'Forbidden' }), {
+            status: 403,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+      }
+    }
+
     // Detect mode: Telegram webhook (has update_id/callback_query) vs app notification (has action)
-    if (body.callback_query || body.update_id !== undefined) {
+    if (isTelegramWebhook) {
       // INCOMING: Telegram webhook callback
       const res = await handleCallbackQuery(body, TELEGRAM_CHAT_ID);
       const resBody = await res.text();

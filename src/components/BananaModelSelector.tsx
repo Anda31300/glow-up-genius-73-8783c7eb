@@ -2,6 +2,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export type BananaModel = 'banana' | 'banana-pro';
 
@@ -24,6 +25,7 @@ export const BananaModelSelector = ({
   subscriptionStatus
 }: BananaModelSelectorProps) => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   // Check if user has access to FLUX 2 MAX (Standard or Pro subscription)
   const hasFluxAccess = ['standard', 'pro', 'admin'].includes(subscriptionStatus?.toLowerCase() || '');
@@ -39,7 +41,7 @@ export const BananaModelSelector = ({
 
   return (
     <div className="space-y-2 mt-4">
-      <Label className="text-sm font-medium">Modèle de génération</Label>
+      <Label className="text-sm font-medium">{t('bananaModel.label')}</Label>
 
       <div className="grid grid-cols-2 gap-2 p-1 bg-muted/30 rounded-lg">
         {/* Nano Banana (Standard) - NOIR PROFOND */}
@@ -85,10 +87,10 @@ export const BananaModelSelector = ({
       {/* Explanatory text */}
       <p className="text-[10px] text-muted-foreground leading-tight">
         {model === 'banana'
-          ? '🍌 Nano Banana - Modèle standard fiable'
+          ? t('bananaModel.nanoBananaDescription')
           : hasFluxAccess
-            ? '🌲🌲 FLUX 2 MAX - Modèle next-gen haute qualité'
-            : '🔒 Passez à Standard ou Pro pour débloquer FLUX 2 MAX'
+            ? t('bananaModel.fluxMaxDescription')
+            : t('bananaModel.fluxMaxLocked')
         }
       </p>
     </div>

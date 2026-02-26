@@ -1,30 +1,11 @@
+/**
+ * v15.4 V3.2: DetailsTab — now consumes EnhancementContext instead of 20+ props.
+ */
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ScoreBreakdown, ScoreDelta } from "@/components/ScoreBreakdown";
 import { sanitizeAiText } from "@/lib/utils";
-
-interface DetailsTabProps {
-  language: string;
-  t: (key: string) => string;
-  iterationCount: number;
-  originalTheme?: number;
-  originalTechnical?: number;
-  originalAesthetic?: number;
-  originalPreservation?: number;
-  originalScore: number;
-  currentTheme?: number;
-  currentTechnical?: number;
-  currentAesthetic?: number;
-  currentPreservation?: number;
-  previousTheme: number | null;
-  previousTechnical: number | null;
-  previousAesthetic: number | null;
-  previousPreservation: number | null;
-  contextWeights: Record<string, number> | null;
-  initialExplanation?: string;
-  advice: string;
-  currentAdvice: string;
-}
+import { useEnhancement } from "@/contexts/EnhancementContext";
 
 const isValidScore = (score: number | undefined): score is number =>
   score !== undefined && score >= 0 && score <= 10 && isFinite(score);
@@ -58,28 +39,15 @@ const parseAdvice = (advice: string): string[] => {
   return lines.length > 0 ? lines : [sanitized];
 };
 
-export const DetailsTab = ({
-  language,
-  t,
-  iterationCount,
-  originalTheme,
-  originalTechnical,
-  originalAesthetic,
-  originalPreservation,
-  originalScore,
-  currentTheme,
-  currentTechnical,
-  currentAesthetic,
-  currentPreservation,
-  previousTheme,
-  previousTechnical,
-  previousAesthetic,
-  previousPreservation,
-  contextWeights,
-  initialExplanation,
-  advice,
-  currentAdvice,
-}: DetailsTabProps) => {
+export const DetailsTab = () => {
+  const {
+    language, t, iterationCount,
+    originalTheme, originalTechnical, originalAesthetic, originalPreservation, originalScore,
+    currentTheme, currentTechnical, currentAesthetic, currentPreservation,
+    previousTheme, previousTechnical, previousAesthetic, previousPreservation,
+    contextWeights, initialExplanation, advice, currentAdvice,
+  } = useEnhancement();
+
   return (
     <Accordion type="single" collapsible defaultValue={iterationCount === 0 ? "initial" : "scores"}>
       {/* Initial Analysis Summary */}

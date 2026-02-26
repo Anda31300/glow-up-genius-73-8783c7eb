@@ -1,9 +1,12 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/corsHeaders.ts";
 import { validateContentType, createUnsupportedMediaTypeResponse } from "../_shared/securityGuards.ts";
 
 /**
  * Phase 7: Nexus Oracle — PILIER 2 [MESSENGER]
  * Sends Discord webhook notification when new feedback is submitted.
+ *
+ * 🔐 VF.1: Requires valid JWT (any authenticated user can submit feedback).
  */
 
 Deno.serve(async (req: Request) => {
@@ -19,6 +22,27 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    // 🔐 VF.1: Auth — require valid JWT
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const supabaseAuth = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+    );
+    const jwt = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: userError } = await supabaseAuth.auth.getUser(jwt);
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: 'Invalid token' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     const webhookUrl = Deno.env.get('DISCORD_WEBHOOK_URL');
     if (!webhookUrl) {
       console.warn('[notify-webhook] No DISCORD_WEBHOOK_URL configured — skipping');
@@ -35,6 +59,18 @@ Deno.serve(async (req: Request) => {
       imageUrl,
       variantScores,
     } = body;
+
+    // 🔐 VF.1: Validate imageUrl — prevent SSRF via Discord embed thumbnail
+    const safeImageUrl = (() => {
+      if (!imageUrl || typeof imageUrl !== 'string') return undefined;
+      try {
+        const parsed = new URL(imageUrl);
+        if (parsed.protocol !== 'https:') return undefined;
+        const host = parsed.hostname.toLowerCase();
+        if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local') || host.endsWith('.internal')) return undefined;
+        return imageUrl;
+      } catch { return undefined; }
+    })();
 
     // Build Discord embed
     const isBot = feedbackType === 'bug';
@@ -74,7 +110,7 @@ Deno.serve(async (req: Request) => {
       description: description ? description.slice(0, 100) : (isBot ? 'New bug report' : 'New suggestion'),
       color,
       fields,
-      thumbnail: imageUrl ? { url: imageUrl } : undefined,
+      thumbnail: safeImageUrl ? { url: safeImageUrl } : undefined,
       footer: { text: 'Glow Up Genius — Nexus Oracle' },
       timestamp: new Date().toISOString(),
     };
@@ -87,6 +123,7 @@ Deno.serve(async (req: Request) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(discordPayload),
+      signal: AbortSignal.timeout(10000), // v15.4 2.1: 10s timeout
     });
 
     if (!discordResponse.ok) {

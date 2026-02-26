@@ -334,7 +334,7 @@ export const VariantCarousel = ({
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <div className="absolute bottom-2 right-2 bg-slate-800/90 backdrop-blur-sm p-1.5 rounded-full cursor-pointer hover:bg-slate-700/90 transition-colors">
+                          <div role="button" aria-label="View detailed scores" className="absolute bottom-2 right-2 bg-slate-800/90 backdrop-blur-sm p-1.5 rounded-full cursor-pointer hover:bg-slate-700/90 transition-colors">
                             <BarChart3 className="w-4 h-4 text-white" />
                           </div>
                         </TooltipTrigger>

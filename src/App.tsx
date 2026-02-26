@@ -42,14 +42,14 @@ const App = () => {
         <PlasmaBackground />
         
         {/* Mobile viewport container - constrains app to 480px on desktop */}
-        <div id="main-content" className="mx-auto max-w-[480px] relative z-10 mobile-viewport-container">
+        <main id="main-content" role="main" className="mx-auto max-w-[480px] relative z-10 mobile-viewport-container">
           <QueryClientProvider client={queryClient}>
             <TooltipProvider>
               <Toaster />
               <Sonner />
               <BrowserRouter>
                 <MaintenanceBanner show={!backendUp} />
-                <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>
+                <Suspense fallback={<div className="flex items-center justify-center min-h-screen" role="status" aria-label="Loading"><div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" /></div>}>
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/upload" element={<Upload />} />
@@ -71,7 +71,7 @@ const App = () => {
               </BrowserRouter>
             </TooltipProvider>
           </QueryClientProvider>
-        </div>
+        </main>
       </div>
     </ThemeProvider>
   </GlobalErrorBoundary>

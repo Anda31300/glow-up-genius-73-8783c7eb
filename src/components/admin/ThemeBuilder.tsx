@@ -121,6 +121,8 @@ export default function ThemeBuilder({ onSave, onCancel }: ThemeBuilderProps) {
             <button
               key={f.id}
               onClick={() => setColorBase(f.id as PillarPresetId)}
+              aria-label={`Select ${f.label} color base`}
+              aria-pressed={colorBase === f.id}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all text-xs ${
                 colorBase === f.id
                   ? 'border-primary bg-primary/10 font-medium'
@@ -152,6 +154,8 @@ export default function ThemeBuilder({ onSave, onCancel }: ThemeBuilderProps) {
                 <button
                   key={id}
                   onClick={() => setSelections((prev) => ({ ...prev, [pillar.key]: id }))}
+                  aria-label={`${pillar.label}: ${slotLabel ? slotLabel.en : id}`}
+                  aria-pressed={selections[pillar.key] === id}
                   className={`px-3 py-1.5 rounded-full border transition-all text-xs ${
                     selections[pillar.key] === id
                       ? 'border-primary bg-primary/10 font-medium'

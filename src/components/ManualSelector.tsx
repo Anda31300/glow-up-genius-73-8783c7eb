@@ -71,7 +71,12 @@ const ManualSelector = ({ onSelect, imageUrl }: ManualSelectorProps) => {
               className={`cursor-pointer transition-smooth hover:scale-105 ${
                 selectedAreas.includes(area.id) ? "bg-primary" : ""
               }`}
+              role="checkbox"
+              aria-checked={selectedAreas.includes(area.id)}
+              aria-label={area.label}
+              tabIndex={0}
               onClick={() => toggleArea(area.id)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleArea(area.id); } }}
             >
               {area.label}
             </Badge>
