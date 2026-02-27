@@ -71,7 +71,8 @@
       "WebFetch(domain:digital-photography-school.com)",
       "WebFetch(domain:www.modellifestyle.com)",
       "WebFetch(domain:www.dazzlerr.com)",
-      "WebFetch(domain:cmmodels.com)"
+      "WebFetch(domain:cmmodels.com)",
+      "Bash(cd \"C:/Users/Utilisateur/Desktop/glow-up-genius-73-8783c7eb\" && python3 -c \"\nimport re, os, glob\n\nbase = 'supabase/functions/_shared/sceneArchetypes'\nfiles = ['portrait.ts', 'couple.ts', 'fashion.ts', 'food.ts', 'products.ts', 'pets.ts', 'architecture.ts', 'nature.ts']\nissues = []\n\nfor fname in files:\n    fpath = os.path.join\\(base, fname\\)\n    with open\\(fpath, 'r', encoding='utf-8'\\) as f:\n        lines = f.readlines\\(\\)\n    \n    for i, line in enumerate\\(lines\\):\n        stripped = line.strip\\(\\)\n        if stripped.startswith\\('//'\\) or stripped.startswith\\('*'\\):\n            continue\n        \n        # Count unescaped single quotes \\(not preceded by backslash\\)\n        # Remove escaped quotes first\n        clean = line.replace\\(chr\\(92\\) + chr\\(39\\), '__'\\)\n        count = clean.count\\(chr\\(39\\)\\)\n        if count % 2 != 0:\n            issues.append\\(f'{fname}:{i+1}: ODD SINGLE QUOTES \\({count}\\): {stripped[:150]}'\\)\n\nif issues:\n    print\\(f'Found {len\\(issues\\)} lines with odd single quotes:'\\)\n    for iss in issues:\n        print\\(f'  {iss}'\\)\nelse:\n    print\\('No lines with odd single-quote counts found.'\\)\n\" 2>&1)"
     ],
     "deny": [],
     "ask": []
