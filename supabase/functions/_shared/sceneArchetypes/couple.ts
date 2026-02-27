@@ -3514,6 +3514,21 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'single overhead parabolic umbrella from 30 degrees above center, creating butterfly shadow under noses of both subjects, chin fill from V-flat below, dark background swallowing spill, dramatic overhead at 4:1 ratio',
         'cross-lighting — two strip boxes from camera-left and camera-right at 90 degrees, creating defined edge light on both sides of both subjects, gradient background separately lit, dual-rim with shadow center at 5:1',
       ],
+      shadows: [
+        'controlled 3:1 key-to-fill shadow from 45-degree softbox, gentle shadow under jaw and nose, rim light from behind-right lifting shadow side, clean editorial shadow on white cyc',
+        'butterfly shadow pattern from overhead parabolic, defined shadow under nose and chin on both subjects, V-flat chin fill softening but not eliminating shadow, dramatic 4:1 ratio against dark background',
+        'cross-lit dual-rim creating shadow center corridor between two edge lights, shadow face with defined cheekbone sculpt on both subjects, 5:1 dramatic ratio, shadow as intentional editorial element',
+      ],
+      colors: [
+        'pure white studio with black geometric prop accent, skin tones rendered accurately against neutral, fashion garment colors isolated and true, zero color contamination from environment',
+        'charcoal gray backdrop absorbing color, dark polished floor adding subtle warm reflection, skin tones warm against cool dark surround, monochromatic environment letting fashion color dominate',
+        'projected gradient blue-to-amber creating color story across frame, skin tones shifting warm-to-cool across subjects depending on position, fashion colors interacting with projected gradient, cinematic studio palette',
+      ],
+      bokeh: [
+        'sharp at f/8 for maximum studio precision, seamless white cyc rendered clean, black geometric prop edges crisp, fashion garment texture fully detailed, every thread and seam visible',
+        'f/5.6 with dark background naturally falling away, polished floor reflection softening slightly at distance, subject detail razor-sharp, dark studio depth naturally compressing',
+        'f/7.1 keeping gradient transition smooth and even, both subjects critically sharp, projected color gradient rendering as smooth wash without banding, editorial precision throughout',
+      ],
       expression: [
         'studio editorial precision — both subjects with perfectly matched neutral expressions, symmetrical squinch (lower eyelid raised equally), jaw defined, lips barely parted, eyes direct to camera with matched intensity, studio-controlled expression matching studio-controlled light',
         'editorial connection — one subject with direct camera stare (intense, unflinching squinch), other looking at the first subject\'s profile with editorial softness (eyes warm but controlled), asymmetric gaze creating narrative in minimal space',
