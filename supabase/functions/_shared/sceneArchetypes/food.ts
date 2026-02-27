@@ -1990,7 +1990,7 @@ export const FOOD_ARCHETYPES: Record<string, SceneArchetype[]> = {
       bokeh: [
         'sharp at f/5.6-8 for full loaf hero — every crust detail visible from scoring pattern to flour dusting to bubble texture across entire bread surface',
         'full crust sharpness at f/7.1 — entire loaf from near crust to far end sharp with dark background naturally non-competing without blur needed',
-        'no bokeh needed — f/8 with dark smooth background (slate or wood) that doesn't require depth blur to stay subordinate to bread hero',
+        'no bokeh needed — f/8 with dark smooth background (slate or wood) that does not require depth blur to stay subordinate to bread hero',
       ],
       expression: [
         'crust perfection — golden-brown Maillard reaction detail at close range, craggy artisan surface with flour dusting catching side light, scoring pattern showing controlled oven spring',

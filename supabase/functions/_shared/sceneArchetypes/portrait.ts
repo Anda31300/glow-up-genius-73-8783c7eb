@@ -3237,7 +3237,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current Riviera outfit with improved fit, quality sunglasses, natural Mediterranean sun-kissed appearance',
         balanced: 'Smart Mediterranean casual (linen blazer, quality loafers), luxury watch, designer sunglasses, refined Riviera makeup (bronzed glow, groomed brows, coral lip), styled effortless Mediterranean hair',
-        intense: 'Full Monaco wardrobe (designer resort wear, Italian shoes), luxury gold chronograph, gold bracelet and aviator sunglasses, editorial Riviera makeup (golden contour, warm smoky eye, rich lip), salon-styled Côte d'Azur hair',
+        intense: 'Full Monaco wardrobe (designer resort wear, Italian shoes), luxury gold chronograph, gold bracelet and aviator sunglasses, editorial Riviera makeup (golden contour, warm smoky eye, rich lip), salon-styled Cote d Azur hair',
       },
     },
   ],

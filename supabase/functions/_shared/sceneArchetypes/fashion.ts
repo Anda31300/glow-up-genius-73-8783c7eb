@@ -2479,7 +2479,7 @@ export const FASHION_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'adjusting power-suit cuff with precise controlled gesture, sleeve pulled back to reveal statement watch, deliberate authority micro-action'
       ],
       retouching: [
-        '80s period-appropriate retouching: high contrast, some detail lost in deep shadows intentionally, skin smooth from hard-light specular not from Photoshop',
+        '80s period-appropriate retouching: high contrast, some detail lost in deep shadows intentionally, skin smooth from hard-light specular not from post-processing',
         'film grain: medium-coarse matching 80s pushed-process film (Tri-X at 1600, HP5 at 3200 for B&W options), gritty editorial texture',
         'color: bold saturated processing with neon colors pushed to maximum, blacks crushed intentionally, 80s color-print aesthetic with maximum impact'
       ],
