@@ -2701,7 +2701,7 @@ export const PORTRAIT_ARCHETYPES: Record<string, SceneArchetype[]> = {
       styling: {
         subtle: 'Current outfit tidied for the portrait, natural aged appearance celebrated, no accessories added',
         balanced: 'Classic well-fitted outfit in timeless style, simple watch or wedding band, pearl or gold studs, warm understated makeup (even base, gentle blush, neutral lip), neatly styled traditional hair',
-        intense: 'Heirloom-quality outfit (tailored blazer or elegant dress), coordinated generational jewelry (grandmother's brooch or father's watch), polished traditional makeup (warm contour, defined brows, classic lip), salon-finished elegant hair',
+        intense: 'Heirloom-quality outfit (tailored blazer or elegant dress), coordinated generational jewelry (grandmother brooch or father watch as heirloom), polished traditional makeup (warm contour, defined brows, classic lip), salon-finished elegant hair',
       },
     },
     {
