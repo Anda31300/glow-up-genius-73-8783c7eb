@@ -725,143 +725,241 @@ const isFoodCategory =
 
 ---
 
-### 🎨 NOUVEAU DÉRIVÉ (ex: Real Estate, Wedding)
+### 🎨 NOUVEAU DÉRIVÉ — Scene Archetype System v11.1
+
+**PRINCIPE v11.0:** Chaque dérivé est défini par **6 ARCHETYPES DE SCÈNE** complets. Chaque archetype est un package **auto-cohérent** — TOUTES les dimensions sont conçues ENSEMBLE. Rien n'est laissé au hasard.
 
 **Fichiers OBLIGATOIRES:**
 
-| Fichier | Modification | Ligne Approx. |
-|---------|--------------|---------------|
-| `_shared/creativeZoneSystem.ts` | DERIVATIVE_COMPONENTS | ~ligne 50 |
-| `_shared/derivativeColorPalettes.ts` | Palette couleur Hex | Export |
-| `src/lib/categoryMappings.ts` | Mapping Frontend→Backend | derivativeToBackend |
-| `src/lib/translations.ts` | Traduction UI 6 langues | derivatives |
+| Fichier | Modification |
+|---------|--------------|
+| `_shared/sceneArchetypes/<category>.ts` | 6 SceneArchetype complets (11 dimensions + styling) |
+| `_shared/derivativeColorPalettes.ts` | Palette couleur Hex |
+| `src/lib/categoryMappings.ts` | Mapping Frontend→Backend (derivativeToBackend) |
+| `src/lib/translations.ts` | Traduction UI 6 langues |
 
-**⚠️ RÈGLE ATOMIQUE v8.0.3 - STRUCTURE OBLIGATOIRE:**
+**⚠️ STRUCTURE OBLIGATOIRE v11.0 — SCENE ARCHETYPE:**
 
 ```typescript
-// Dans DERIVATIVE_COMPONENTS (creativeZoneSystem.ts)
-NOUVEAU_DERIVE: {
-  background: ['option1', 'option2', 'option3', 'option4'],  // 3-4 MIN
-  lighting: ['option1', 'option2', 'option3'],               // 3-4 MIN
-  colors: ['option1', 'option2', 'option3'],                 // 3-4 MIN
-  bokeh: ['option1', 'option2', 'option3'],                  // 3-4 MIN
-  mood: ['option1', 'option2', 'option3'],                   // 3-4 MIN
-  props?: ['optionnel']                                       // optionnel
-}
+// Dans sceneArchetypes/<category>.ts, ajouter au Record existant:
+NOUVEAU_DERIVE: [
+  {
+    name: 'The Descriptive Scene Name',       // Nom évocateur unique
+
+    // === ENVIRONNEMENT (3 options COHERENTES entre elles) ===
+    background: ['option1', 'option2', 'option3'],
+    lighting: ['option1', 'option2', 'option3'],   // Raccord avec CE background
+    shadows: ['option1', 'option2', 'option3'],     // Direction/dureté pour CE setup
+    colors: ['option1', 'option2', 'option3'],      // Palette raccord avec CETTE ambiance
+    bokeh: ['option1', 'option2', 'option3'],       // SHARP par défaut (blur=RARE)
+
+    // === SUJET (vocabulaire adapté par catégorie) ===
+    expression: ['option1', 'option2', 'option3'],  // Humain: muscles faciaux nommés
+    pose: ['option1', 'option2', 'option3'],         // Humain: posture corps précise
+    action: ['option1', 'option2', 'option3'],       // Humain: geste, interaction
+
+    // === POST-TRAITEMENT ===
+    retouching: ['option1', 'option2', 'option3'],   // Niveau retouche raccord
+    props: ['prop1', 'prop2', 'prop3'],              // Accessoires de scène (optionnel)
+
+    // === STYLING (catégories humaines uniquement) ===
+    styling: {                                        // Outfit + accessoires + beauté
+      subtle: 'Look naturel cohérent avec cette scène',
+      balanced: 'Look raffiné cohérent avec cette scène',
+      intense: 'Full glamour cohérent avec cette scène',
+    },
+  },
+  // ... 5 autres archetypes (6 TOTAL par dérivé)
+],
 ```
 
-**POURQUOI 3-4 options minimum?**
-- `getCreativeAtmosphere()` pioche **aléatoirement** dans chaque dimension
-- 5 dimensions × 4 options = **1024 combinaisons possibles**
-- 1 option par dimension = 4 variantes **IDENTIQUES** (ÉCHEC)
+**POURQUOI 6 archetypes × 3 options par dimension?**
+- Le picker choisit **UN archetype** par variante (4 variantes = 4 archetypes différents)
+- Dans cet archetype, il pioche **UNE option** par dimension
+- Cohérence GARANTIE: toutes les dimensions sont conçues pour cette scène exacte
+- 6 archetypes > 4 variantes = rotation sans répétition
 
-**Checklist Dérivé:**
-```
-□ 5 dimensions avec 3-4 options MIN chacune dans DERIVATIVE_COMPONENTS?
-□ Palette couleur définie dans derivativeColorPalettes.ts?
-□ Mapping dans categoryMappings.ts (derivativeToBackend)?
-□ Traductions 6 langues dans translations.ts?
-□ Option visible dans dropdown UI?
-□ Le dérivé est passé à buildCreativeEngine via le paramètre derivative?
-```
+**🎯 PRINCIPE CLÉ: COHERENCE INTER-DIMENSIONS**
 
-**📐 STANDARD D'EXCELLENCE V9.0 - RICHESSE SÉMANTIQUE OBLIGATOIRE:**
+L'ancien système (DERIVATIVE_COMPONENTS) piochait INDÉPENDAMMENT dans chaque array.
+"beach sunset" + "corporate lighting" + "tech dystopia mood" = INCOHÉRENT.
 
-Chaque dimension DOIT contenir du **vocabulaire technique de photographe professionnel**, pas des termes vagues.
+Le nouveau système (Scene Archetypes) pioche TOUT depuis UN SEUL archetype cohérent.
+L'archetype "The Golden Hour Café" a son background, SA lighting, SES shadows, SON expression,
+SA pose — TOUT raccord avec CETTE scène spécifique.
 
-| Dimension | ❌ INTERDIT (Vague) | ✅ OBLIGATOIRE (Technique) |
-|-----------|---------------------|---------------------------|
-| **background** | "nice backdrop" | "infinity cove seamless with designer rack edge blur" |
-| **lighting** | "soft light" | "Rembrandt 45° key with 2:1 fill ratio 5500K" |
-| **colors** | "warm tones" | "warm palette with RGB(+8,+5,+2) in midtones" |
-| **bokeh** | "blurred background" | "f/1.8 creamy separation with swirly orb character" |
-| **mood** | "professional feel" | "commercial-grade polish with campaign-ready confidence" |
+**📐 VOCABULAIRE TECHNIQUE OBLIGATOIRE PAR CATÉGORIE:**
 
-**🔧 VOCABULAIRE TECHNIQUE À UTILISER:**
+| Catégorie | expression | pose | action |
+|-----------|-----------|------|--------|
+| **Portrait/Couple** | Muscles faciaux nommés (Duchenne, squinch, orbicularis oculi, zygomaticus major) | Posture corps, angles caméra, head tilt | Geste, mouvement, interaction prop |
+| **Pets** | Oreilles (forward/perked/relaxed), yeux (catchlight, bright), gueule, queue | Assis/couché/debout/show stack, sphinx | Regard caméra/jouet/maître, course, jeu |
+| **Food** | Vapeur, brillance sauce, texture croûte, fraîcheur couleur | Plating (clock/diamond/Z), angle hero (45°/overhead) | Versement sauce, coupe, saupoudrage |
+| **Products** | Angle hero, lisibilité label, shape definition | Centrage, surface staging (marble/white) | Reflet lumière, condensation, texture macro |
+| **Architecture** | Mood ambiance (chaleur, grandeur, minimalisme) | Perspective (one-point, two-point, low angle) | Vie (rideaux, lumière fenêtre, silhouette) |
+| **Nature** | Conditions météo, atmosphère, moment journée | Composition (rule of thirds, leading lines, S-curve) | Élément dynamique (eau, vent, nuages) |
+
+**🔧 VOCABULAIRE TECHNIQUE — DIMENSIONS ENVIRONNEMENT:**
 
 ```
 LIGHTING:
 - Kelvin: 3200K (tungsten), 4500K (warm), 5500K (daylight), 6500K (overcast)
 - Ratios: 2:1, 3:1, 4:1, 8:1 (key to fill)
-- Angles: 45°, 90°, Rembrandt, butterfly, clamshell, split
+- Patterns: Rembrandt, butterfly, clamshell, split, loop, broad
 - Equipment: softbox, octabox, beauty dish, V-flat, scrim, reflector
+
+SHADOWS:
+- Direction raccord avec lighting (même source)
+- Dureté: soft falloff, medium-soft, hard edge
+- Fill ratio: 40% (dramatic) → 70% (bright)
+- Spécifiques: Rembrandt triangle, loop shadow, jawline shadow
+
+BOKEH (DÉFAUT = SHARP):
+- f/5.6 à f/8 = SHARP ENVIRONMENT (défaut pour 90% des dérivés)
+- f/2.8 à f/4 = Exception documentée (headshot, macro, memorial)
+- f/1.4 à f/2 = Rarissime (astro, bokeh-orbs décoratifs)
+- L'environnement EST l'histoire — le flouter = perdre le contexte
 
 COLORS:
 - RGB shifts: RGB(+8,+5,+2), RGB(0,+15,+20)
-- Color theory: complementary, analogous, split-tone, triadic
-- Terms: vibrance, saturation, lifted shadows, crushed blacks
+- Color theory: complementary, analogous, split-tone
+- Température: raccord avec lighting Kelvin
 
-BOKEH:
-- F-stops: f/1.4, f/1.8, f/2.8, f/4.0, f/5.6, f/8
-- Character: creamy, swirly, orbs, edge separation
-- Context: environmental context, subject isolation
-
-MOOD:
-- Platforms: campaign-ready, editorial, catalog, viral-potential
-- Quality: Michelin-worthy, magazine-quality, brand-worthy
-- Feeling: scroll-stopping, heirloom-quality, aspirational
+RETOUCHING:
+- Peau: texture PRÉSERVÉE (pores, imperfections, rides d'expression)
+- Interdiction: smoothing plastique, effacement rides permanentes
+- Autorisé: correction rougeurs temporaires, blemishes < 2mm
+- Focus: adapté par sous-catégorie (skin_face, clothing, fur, product)
 ```
 
-**🎯 EXEMPLE COMPLET D'UN BON DÉRIVÉ (LINKEDIN):**
+**🎯 EXEMPLE COMPLET — ARCHETYPE PORTRAIT/LINKEDIN:**
 
 ```typescript
-LINKEDIN: {
+{
+  name: 'The Corner Office',
   background: [
-    'neutral gray gradient executive with subtle texture',
-    'modern office glass wall with city blur bokeh',
-    'professional bookshelf with leather and wood tones',
-    'conference room with architectural lines depth',
-    'co-working space with plant accents and natural light'
+    'floor-to-ceiling windows overlooking a city skyline at midday, muted glass reflections',
+    'modern executive office with walnut desk and minimal decor, neutral tones',
+    'sleek coworking lounge with concrete pillars and brushed-steel accents',
   ],
   lighting: [
-    'soft diffused professional key at 45° ratio 2:1',
-    'Rembrandt executive triangle with fill bounce',
-    'window light corporate with reflector chin fill 3:1',
-    'beauty dish overhead with subtle rim separation',
-    'clamshell flattering with even skin rendering'
+    'large soft window light from camera-left, natural daylight 5600K',
+    'dual softbox key-fill at 3:1 ratio, clean white balance',
+    'overcast window wrap-around light, no harsh specular highlights',
+  ],
+  shadows: [
+    'gentle shadow under jaw and camera-right cheekbone, soft falloff',
+    'subtle loop shadow on nose camera-right, fill keeps shadow detail at 60%',
+    'minimal shadows, near-flat lighting with slight modeling on brow ridge',
   ],
   colors: [
-    'neutral grays with subtle warmth RGB(+5,+3,0)',
-    'corporate blues and warm skin complement',
-    'executive neutrals with confident undertones',
-    'professional palette CMYK-safe for print',
-    'LinkedIn blue-friendly with trust warmth'
+    'navy suit against warm taupe wall, desaturated earth tones',
+    'charcoal and slate palette with a single muted blue accent',
+    'cool grays with warm skin undertones preserved, no color cast',
   ],
   bokeh: [
-    'smooth cream f/2.8 with shoulder context visible',
-    'professional depth with office environment hints',
-    'executive blur with clean separation edge',
-    'corporate softness with maintained professionalism',
-    'subtle gradient with no distracting elements'
+    'sharp environment at f/5.6 showing clean office geometry',
+    'very slight depth separation at f/4, background legible but secondary',
+    'no bokeh, full scene sharpness at f/8 emphasizing professional setting',
   ],
-  mood: [
-    'confident authority with approachable warmth',
-    'executive presence with trustworthy energy',
-    'professional excellence with hireable appeal',
-    'leadership quality with competence visible',
-    'recruiter-ready with memorable impact'
+  expression: [
+    'confident squinch — lower eyelid raised 20%, slight narrowing, closed-mouth power smile with mentalis engaged',
+    'direct authoritative gaze, relaxed jaw, subtle closed-lip smile with levator labii superioris barely activated',
+    'approachable micro-smile — zygomaticus major at 30%, orbicularis oculi contraction, brow relaxed',
   ],
-  props: ['laptop edge blur', 'premium pen visible', 'professional blazer texture', 'glass architecture reflection']
-}
+  pose: [
+    'shoulders angled 30 degrees, chin slightly forward and down, head tilted 5 degrees',
+    'seated leaning forward with forearms on desk edge, torso open to camera',
+    'standing three-quarter turn, weight on back foot, hands clasped at waist level',
+  ],
+  action: [
+    'one hand resting on desk surface with fingers relaxed, other arm at side',
+    'adjusting cuff link with deliberate calm gesture',
+    'holding a leather portfolio at hip level, free hand gesturing subtly',
+  ],
+  retouching: [
+    'skin texture fully preserved — pores visible, natural T-zone shine kept, only stray hairs removed',
+    'minimal frequency separation to even redness without losing texture, no skin smoothing',
+    'color-correct under-eye circles by 30% without removing them, preserve all freckles and lines',
+  ],
+  styling: {
+    subtle: 'Current professional attire with fit enhanced, clean groomed nails, natural skin glow, existing accessories only',
+    balanced: 'Well-tailored blazer with visible fabric quality, classic watch, minimal stud earrings, natural professional makeup (even tone, groomed brows, nude lip), neat styled hair',
+    intense: 'Premium designer suit with peak lapel, luxury chronograph, subtle gold rings, statement earrings, editorial corporate makeup (defined contour, brow lamination, highlighted inner corner), salon-finish hair',
+  },
+},
+```
+
+**v11.1 STYLING — REMPLACEMENT OUTFIT_DIRECTIVE + GLAMOUR_INJECTION:**
+
+Le champ `styling` dans les archetypes remplace les systèmes génériques:
+- ~~OUTFIT_DIRECTIVE~~ (4 dérivés couverts sur ~50) → styling.subtle/balanced/intense par archetype
+- ~~GLAMOUR_INJECTION~~ (même bijoux pour TOUS les dérivés) → styling cohérent par scène
+
+Si un archetype a `styling`, les directives OUTFIT_DIRECTIVE et GLAMOUR_INJECTION de `creativeEngine.ts` sont **automatiquement ignorées** (détection via `STYLING DIRECTIVE:` dans le prompt).
+
+Les catégories non-humaines (food, products, architecture, nature) n'ont PAS de styling.
+
+**🔄 SOUS-CATÉGORIES (SubCategoryModifier):**
+
+Le framing (Face, Upper Body, Full Body, etc.) MODULE l'application des dimensions:
+
+| Sous-catégorie | expression | pose | action | retouching focus |
+|----------------|-----------|------|--------|-----------------|
+| Face/Closeup | 100% | Tête seulement | Micro-geste | skin_face |
+| Upper Body | 100% | Buste + bras | Geste mains | skin_upper |
+| Full Body | 80% | Complet | Complet | skin_full |
+| Full Image | 80% | Complet | Complet | full |
+| Outfit/Tenue | 50% | Complet | Complet | clothing |
+| Makeup | 100% | Tête seulement | Micro-geste | makeup |
+| Hairstyle | 60% | Tête seulement | Micro-geste | hair |
+
+**Checklist Nouveau Dérivé v11.1:**
+```
+□ 6 SceneArchetype complets dans sceneArchetypes/<category>.ts?
+□ Chaque archetype a un name unique et évocateur?
+□ 3 options MIN par dimension (background, lighting, shadows, colors, bokeh, expression, pose, action, retouching)?
+□ Toutes dimensions conçues ENSEMBLE pour la même scène (cohérence inter-dimensions)?
+□ Bokeh = SHARP par défaut (exceptions documentées)?
+□ Expression utilise vocabulaire de muscles faciaux nommés (catégories humaines)?
+□ Retouching préserve texture peau + imperfections?
+□ styling { subtle, balanced, intense } cohérent avec CETTE scène (catégories humaines)?
+□ Palette couleur définie dans derivativeColorPalettes.ts?
+□ Mapping dans categoryMappings.ts (derivativeToBackend)?
+□ Traductions 6 langues dans translations.ts?
+□ Le dérivé est passé à buildCreativeEngine via le paramètre derivative?
 ```
 
 **⚠️ ANTI-PATTERNS À ÉVITER:**
 
 ```
-❌ Options trop similaires (pas de variance)
-   BAD:  ['nice light', 'good light', 'pretty light']
-   GOOD: ['Rembrandt 45° 2:1', 'butterfly beauty dish', 'split dramatic 8:1']
+❌ Dimensions INDÉPENDANTES (ancien système)
+   BAD:  background random + lighting random + mood random = INCOHÉRENT
+   GOOD: 1 archetype = 1 scène complète, toutes dimensions raccord
+
+❌ Options trop similaires (pas de variance entre archetypes)
+   BAD:  6 archetypes tous "studio blanc" → 4 variantes identiques
+   GOOD: 6 scènes distinctes (bureau, rooftop, café, studio, extérieur, événement)
 
 ❌ Descriptions vagues sans valeur technique
-   BAD:  'beautiful colors'
-   GOOD: 'warm palette with golden hour warmth 3200K split-tone shadows'
+   BAD:  'beautiful soft light'
+   GOOD: 'Rembrandt 45° key from camera-left, 3:1 fill ratio, 5500K daylight'
 
-❌ Moins de 4 options par dimension
-   BAD:  background: ['studio', 'outdoor']
-   GOOD: background: ['infinity cove...', 'urban street...', 'café interior...', 'park golden hour...', 'rooftop city...']
+❌ Bokeh systématique
+   BAD:  bokeh: ['dreamy f/1.4 blur'] sur tous les archetypes
+   GOOD: bokeh: ['sharp environment at f/5.6'] sauf exception documentée
 
-❌ Props dans une dimension séparée sans intégration
-   GOOD: Intégrer dans background: "gym floor with dumbbell rack edge blur"
+❌ Expression vague
+   BAD:  'happy confident look'
+   GOOD: 'Duchenne smile — orbicularis oculi + zygomaticus major at 60%, jaw relaxed'
+
+❌ Styling générique identique entre archetypes
+   BAD:  même styling copié-collé sur les 6 archetypes d'un dérivé
+   GOOD: styling adapté à CHAQUE scène (café ≠ bureau ≠ rooftop)
+
+❌ Retouching qui lisse la peau
+   BAD:  'smooth flawless skin, poreless finish'
+   GOOD: 'skin texture fully preserved — pores visible, imperfections kept, only temporary blemishes corrected'
 ```
 
 ---

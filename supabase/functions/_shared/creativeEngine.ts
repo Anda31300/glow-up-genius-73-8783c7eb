@@ -50,7 +50,7 @@ function buildCreativeMotorSubtle(params: CreativeEngineParams): MotorOutput {
   };
 
   const lightingDirective = getCreativeLightingDirective(derivative, 'subtle', lightingConditions, category);
-  const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks, category, variantIndex);
+  const zoneDirective = getCreativeZoneDirective(derivative, 'subtle', scopeLocks, category, variantIndex, framingType);
 
   const catLower = (category || '').toLowerCase();
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
@@ -155,7 +155,7 @@ function buildCreativeMotorBalanced(params: CreativeEngineParams): MotorOutput {
   };
 
   const lightingDirective = getCreativeLightingDirective(derivative, 'balanced', lightingConditions, category);
-  const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks, category, variantIndex);
+  const zoneDirective = getCreativeZoneDirective(derivative, 'balanced', scopeLocks, category, variantIndex, framingType);
 
   const catLower = (category || '').toLowerCase();
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
@@ -272,7 +272,7 @@ function buildCreativeMotorIntense(params: CreativeEngineParams): MotorOutput {
   };
 
   const lightingDirective = getCreativeLightingDirective(derivative, 'intense', lightingConditions, category);
-  const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks, category, variantIndex);
+  const zoneDirective = getCreativeZoneDirective(derivative, 'intense', scopeLocks, category, variantIndex, framingType);
 
   const catLower = (category || '').toLowerCase();
   const isHumanCategory = ['selfie', 'portrait', 'couple', 'group', 'fashion', 'headshot', 'beauty']
@@ -577,7 +577,9 @@ ${motor.colorDirective}`.trim();
 
   // ═══════════════════════════════════════════════════════════════════════════
   // 👔 V10.0 OUTFIT LOGIC (INTERNAL) - Replaces external getOutfitDirective
+  // v11.1: SKIP when archetype styling is present (coherent styling from scene archetype)
   // ═══════════════════════════════════════════════════════════════════════════
+  const hasStylingFromArchetype = fullDirective.includes('STYLING DIRECTIVE:');
   const categoryLower = (category || '').toLowerCase();
   const derivativeLower = (derivative || '').toLowerCase();
   const framingLower = (params.framingType || '').toLowerCase();
@@ -591,54 +593,60 @@ ${motor.colorDirective}`.trim();
     categoryLower.includes('headshot') ||
     categoryLower.includes('beauty');
 
-  // OUTFIT applies ONLY to humans with visible body
+  // OUTFIT + GLAMOUR applies ONLY to humans with visible body
   if (isHumanCategory) {
-    let outfitDirective = '';
+    // v11.1: If archetype styling is present, it already contains coherent outfit + accessories + beauty
+    // for THIS specific scene and derivative. Skip generic OUTFIT_DIRECTIVE + GLAMOUR_INJECTION.
+    if (hasStylingFromArchetype) {
+      console.log(`[CreativeEngine] 👗 v11.1 STYLING: Handled by scene archetype — skipping generic OUTFIT + GLAMOUR`);
+    }
+    else {
+      // Legacy fallback: generic OUTFIT_DIRECTIVE + GLAMOUR_INJECTION
+      let outfitDirective = '';
 
-    // Check Framing FIRST - Face/Closeup = LOCK (no outfit changes)
-    if (framingLower.includes('face') || framingLower.includes('closeup') || framingLower.includes('headshot') || framingLower.includes('close')) {
-      outfitDirective = `
+      // Check Framing FIRST - Face/Closeup = LOCK (no outfit changes)
+      if (framingLower.includes('face') || framingLower.includes('closeup') || framingLower.includes('headshot') || framingLower.includes('close')) {
+        outfitDirective = `
 👔 OUTFIT_LOCK (FACE-ONLY):
 Framing=Face/Closeup. Visible_collar/neckline=PRESERVED. No_wardrobe_change.`;
-      console.log(`[CreativeEngine] 👔 OUTFIT: LOCKED (face-only framing)`);
-    }
-    // Body visible - apply derivative-specific outfit logic
-    else if (derivativeLower.includes('cyberpunk') || derivativeLower.includes('cyber') || derivativeLower.includes('neon')) {
-      outfitDirective = `
+        console.log(`[CreativeEngine] 👔 OUTFIT: LOCKED (face-only framing)`);
+      }
+      // Body visible - apply derivative-specific outfit logic
+      else if (derivativeLower.includes('cyberpunk') || derivativeLower.includes('cyber') || derivativeLower.includes('neon')) {
+        outfitDirective = `
 👔 OUTFIT_DIRECTIVE (CYBERPUNK):
 STYLE: Techwear, matte black layers, futuristic structure.
 FABRIC: Technical materials, reflective accents, urban tactical.
 ⛔ FORBIDDEN: Traditional suits, formal wear, bright colors.`;
-      console.log(`[CreativeEngine] 👔 OUTFIT: CYBERPUNK techwear applied`);
-    }
-    else if (derivativeLower.includes('vacation') || derivativeLower.includes('travel') || derivativeLower.includes('beach')) {
-      outfitDirective = `
+        console.log(`[CreativeEngine] 👔 OUTFIT: CYBERPUNK techwear applied`);
+      }
+      else if (derivativeLower.includes('vacation') || derivativeLower.includes('travel') || derivativeLower.includes('beach')) {
+        outfitDirective = `
 👔 OUTFIT_DIRECTIVE (VACATION):
 STYLE: Casual linen, summer wear, relaxed fit.
 FABRIC: Light, breathable, natural textures.
 ⛔ FORBIDDEN: Suits, formal wear, heavy fabrics.`;
-      console.log(`[CreativeEngine] 👔 OUTFIT: VACATION casual applied`);
-    }
-    else if (derivativeLower.includes('linkedin') || derivativeLower.includes('corporate') || derivativeLower.includes('business') || derivativeLower.includes('professional')) {
-      outfitDirective = `
+        console.log(`[CreativeEngine] 👔 OUTFIT: VACATION casual applied`);
+      }
+      else if (derivativeLower.includes('linkedin') || derivativeLower.includes('corporate') || derivativeLower.includes('business') || derivativeLower.includes('professional')) {
+        outfitDirective = `
 👔 OUTFIT_DIRECTIVE (PROFESSIONAL):
 STYLE: Professional blazer, structured shoulders, business attire.
 FABRIC: Premium wool, crisp cotton, quality textures.
 COLORS: Navy, charcoal, black, subtle patterns.`;
-      console.log(`[CreativeEngine] 👔 OUTFIT: PROFESSIONAL blazer applied`);
-    }
-    else if (derivativeLower.includes('dating') || derivativeLower.includes('tinder') || derivativeLower.includes('romance')) {
-      outfitDirective = `
+        console.log(`[CreativeEngine] 👔 OUTFIT: PROFESSIONAL blazer applied`);
+      }
+      else if (derivativeLower.includes('dating') || derivativeLower.includes('tinder') || derivativeLower.includes('romance')) {
+        outfitDirective = `
 👔 OUTFIT_DIRECTIVE (DATING):
 STYLE: Stylish casual, well-fitted, approachable yet attractive.
 FABRIC: Quality fabrics with texture. Avoid formal stiffness.
 VIBE: Confident but not overdressed.`;
-      console.log(`[CreativeEngine] 👔 OUTFIT: DATING casual applied`);
-    }
-    else {
-      // v9.10.5: AGGRESSIVE OUTFIT SWAP - Creative Mode UNLOCKED
-      // If intensity is balanced/intense, allow full wardrobe change
-      outfitDirective = `
+        console.log(`[CreativeEngine] 👔 OUTFIT: DATING casual applied`);
+      }
+      else {
+        // v9.10.5: AGGRESSIVE OUTFIT SWAP - Creative Mode UNLOCKED
+        outfitDirective = `
 👔 OUTFIT_DIRECTIVE (CREATIVE DEFAULT - v9.10.5 UNLOCKED):
 🔓 OUTFIT SWAP: AUTHORIZED in Creative Mode.
 STYLE: Generate contextually appropriate attire based on prompt.
@@ -646,37 +654,34 @@ FABRIC: Premium quality textures (cashmere, silk, tailored wool, luxury material
 FIT: Well-fitted, flattering silhouette, professional tailoring.
 IF prompt specifies outfit (blazer, suit, dress, etc.) → EXECUTE FULL WARDROBE CHANGE.
 IF no outfit specified → UPGRADE to refined, elegant version of current style category.`;
-      console.log(`[CreativeEngine] 👔 OUTFIT: CREATIVE UNLOCKED - Outfit swap authorized`);
-    }
+        console.log(`[CreativeEngine] 👔 OUTFIT: CREATIVE UNLOCKED - Outfit swap authorized`);
+      }
 
-    // v9.8 DEEP REMOVAL PRIORITY: If Magic Eraser targets clothing, OVERRIDE outfit directive
-    const hasRemovalCommand = recipeContext && (
-      recipeContext.includes('REMOVE') ||
-      recipeContext.includes('DELETE') ||
-      recipeContext.includes('STRIP') ||
-      recipeContext.includes('REVEAL')
-    );
+      // v9.8 DEEP REMOVAL PRIORITY: If Magic Eraser targets clothing, OVERRIDE outfit directive
+      const hasRemovalCommand = recipeContext && (
+        recipeContext.includes('REMOVE') ||
+        recipeContext.includes('DELETE') ||
+        recipeContext.includes('STRIP') ||
+        recipeContext.includes('REVEAL')
+      );
 
-    if (hasRemovalCommand) {
-      outfitDirective = `
+      if (hasRemovalCommand) {
+        outfitDirective = `
 👔 OUTFIT MODIFICATION: EXECUTING REMOVAL REQUEST.
 Ignore original outfit consistency. Prioritize REMOVAL/STRIP instructions from Gemini context.
 Generate appropriate underlayer (skin, underlying clothing) as specified.`;
-      console.log(`[CreativeEngine] 👔 v9.8 DEEP REMOVAL: Outfit directive OVERRIDDEN for clothing removal`);
-    }
+        console.log(`[CreativeEngine] 👔 v9.8 DEEP REMOVAL: Outfit directive OVERRIDDEN for clothing removal`);
+      }
 
-    fullDirective = `${fullDirective}\n${outfitDirective}`;
+      fullDirective = `${fullDirective}\n${outfitDirective}`;
 
-    // ═══════════════════════════════════════════════════════════════════════════
-    // 💎 v9.10.5 GLAMOUR INJECTION - Luxury Details Based on Intensity
-    // ═══════════════════════════════════════════════════════════════════════════
-    // Dynamically injects accessories, jewelry, makeup, and luxury details
-    // based on intensity level: Subtle=Natural, Balanced=Refined, Intense=Glamour
-    // ═══════════════════════════════════════════════════════════════════════════
-    let glamourDirective = '';
+      // ═══════════════════════════════════════════════════════════════════════════
+      // 💎 v9.10.5 GLAMOUR INJECTION - Luxury Details Based on Intensity
+      // ═══════════════════════════════════════════════════════════════════════════
+      let glamourDirective = '';
 
-    if (intensity === 'intense') {
-      glamourDirective = `
+      if (intensity === 'intense') {
+        glamourDirective = `
 💎 GLAMOUR INJECTION (INTENSE - v9.10.5):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 LUXURY ACCESSORIES: INJECT premium details for elevated look.
@@ -697,10 +702,10 @@ LUXURY ACCESSORIES: INJECT premium details for elevated look.
 • Premium fabric textures visible (silk sheen, cashmere softness, tailored wool)
 • Quality accessories (designer-inspired details)
 • Refined overall aesthetic: EDITORIAL / LUXURY / HIGH-END`;
-      console.log(`[CreativeEngine] 💎 GLAMOUR: INTENSE - Full luxury injection`);
-    }
-    else if (intensity === 'balanced') {
-      glamourDirective = `
+        console.log(`[CreativeEngine] 💎 GLAMOUR: INTENSE - Full luxury injection`);
+      }
+      else if (intensity === 'balanced') {
+        glamourDirective = `
 💎 GLAMOUR INJECTION (BALANCED - v9.10.5):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 REFINED DETAILS: Add subtle elegance without overdoing.
@@ -718,20 +723,20 @@ REFINED DETAILS: Add subtle elegance without overdoing.
 ✨ QUALITY MARKERS:
 • Quality fabric appearance
 • Clean, professional aesthetic`;
-      console.log(`[CreativeEngine] 💎 GLAMOUR: BALANCED - Refined elegance`);
-    }
-    else {
-      // Subtle = Natural, minimal additions
-      glamourDirective = `
+        console.log(`[CreativeEngine] 💎 GLAMOUR: BALANCED - Refined elegance`);
+      }
+      else {
+        glamourDirective = `
 💎 GLAMOUR INJECTION (SUBTLE - v9.10.5):
 NATURAL LOOK: Minimal additions, focus on enhancing existing features.
 • Clean, natural appearance
 • Subtle skin enhancement (pore refinement, even tone)
 • Natural hair texture improvement`;
-      console.log(`[CreativeEngine] 💎 GLAMOUR: SUBTLE - Natural enhancement`);
-    }
+        console.log(`[CreativeEngine] 💎 GLAMOUR: SUBTLE - Natural enhancement`);
+      }
 
-    fullDirective = `${fullDirective}\n${glamourDirective}`;
+      fullDirective = `${fullDirective}\n${glamourDirective}`;
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

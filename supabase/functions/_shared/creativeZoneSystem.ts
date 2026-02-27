@@ -16,6 +16,7 @@
  */
 
 import { getSceneDirective, buildSceneDirectivePrompt } from './sceneDirectives.ts';
+import { getArchetypesForDerivative } from './sceneArchetypes/index.ts';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 🎯 TYPES & INTERFACES
@@ -533,6 +534,139 @@ export interface DerivativeComponents {
   bokeh: string[];         // Style de flou/profondeur
   mood: string[];          // Ambiance émotionnelle
   props?: string[];        // Accessoires optionnels
+  archetypes?: SceneArchetype[];  // v11.0: Complete coherent scene packages
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎬 v11.0 SCENE ARCHETYPE SYSTEM — Intelligent Derivative Matrix
+// ═══════════════════════════════════════════════════════════════════════════
+// Each archetype is a COMPLETE, SELF-COHERENT scene package where ALL
+// dimensions are designed TOGETHER. No random mixing — every element
+// reinforces every other element within the archetype.
+//
+// Categories use adapted vocabulary:
+// - Human (Portrait/Couple/Fashion/Events/Sports): facial expression, body pose, gesture
+// - Animal (Pets): ear/eye/tail/mouth expression, body posture, behavior
+// - Product: hero angle, staging, hero moment
+// - Food: appeal (steam/gloss), presentation (plating), moment (pour/cut)
+// - Architecture: mood atmosphere, perspective, life elements
+// - Nature: weather/moment, composition, dynamic elements
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * 🎬 Complete coherent scene package — all dimensions designed together
+ */
+export interface SceneArchetype {
+  name: string;                    // e.g. "The Golden Hour Café", "The Boardroom Leader"
+
+  // === ENVIRONMENT ===
+  background: string[];            // 2-3 options coherent with THIS archetype
+  lighting: string[];              // Lighting matched to THIS background
+  shadows: string[];               // Shadow direction/hardness for THIS setup
+  colors: string[];                // Palette matched to THIS atmosphere
+  bokeh: string[];                 // Depth style adapted to THIS scene
+
+  // === SUBJECT (vocabulary adapts per category) ===
+  expression: string[];            // Human: facial muscles, gaze, smile, jaw
+                                   // Animal: ears, tail, eyes, mouth
+                                   // Product: hero angle, label visibility
+                                   // Food: steam, gloss, texture appeal
+                                   // Architecture: mood atmosphere
+                                   // Nature: weather conditions, moment
+  pose: string[];                  // Human: body posture, camera angle
+                                   // Animal: body position, stance
+                                   // Product: staging, surface, placement
+                                   // Food: plating, arrangement
+                                   // Architecture: perspective, vanishing point
+                                   // Nature: composition, foreground
+  action: string[];                // Human: gesture, movement, interaction
+                                   // Animal: behavior, interaction
+                                   // Product: light reflection, texture moment
+                                   // Food: pour, cut, sprinkle
+                                   // Architecture: life (curtains, silhouette)
+                                   // Nature: dynamic element (water, wind)
+
+  // === POST-PROCESSING ===
+  retouching: string[];            // Retouching level matched to style
+                                   // (skin texture, micro-contrast, grain, freq sep)
+  props?: string[];                // Contextual scene accessories (coffee cup, laptop, etc.)
+
+  // === STYLING (human categories only) ===
+  styling?: {                      // Outfit + accessories + beauty COHERENT with this scene
+    subtle: string;                // Natural/minimal look for this scene
+    balanced: string;              // Refined elegance for this scene
+    intense: string;               // Full glamour for this scene
+  };
+}
+
+/**
+ * 🎯 Sub-category modifier — controls HOW archetype dimensions are applied
+ * based on framing/focus (Face, Upper Body, Full Body, etc.)
+ */
+export interface SubCategoryModifier {
+  expressionWeight: number;        // 1.0 for Face, 0.8 for Full Body
+  poseScope: 'face' | 'upper' | 'full' | 'none';
+  actionScope: 'micro' | 'upper' | 'full' | 'none';
+  retouchingFocus: string;         // "skin_face" | "skin_full" | "clothing" | "hair" | "full"
+  backgroundPriority: number;      // 0.4 for Face (more blur), 1.0 for Full Image
+}
+
+/**
+ * 🎯 Get sub-category modifier for framing-aware prompt generation
+ */
+export function getSubCategoryModifier(subCategory: string): SubCategoryModifier {
+  const sc = (subCategory || '').toLowerCase();
+
+  // Face-focused
+  if (sc.includes('face') || sc.includes('visage') || sc.includes('faces only')) {
+    return { expressionWeight: 1.0, poseScope: 'face', actionScope: 'micro', retouchingFocus: 'skin_face', backgroundPriority: 0.5 };
+  }
+  // Upper body
+  if (sc.includes('upper') || sc.includes('buste')) {
+    return { expressionWeight: 1.0, poseScope: 'upper', actionScope: 'upper', retouchingFocus: 'skin_upper', backgroundPriority: 0.7 };
+  }
+  // Full body
+  if (sc.includes('full body') || sc.includes('corps entier')) {
+    return { expressionWeight: 0.8, poseScope: 'full', actionScope: 'full', retouchingFocus: 'skin_full', backgroundPriority: 0.9 };
+  }
+  // Outfit focus
+  if (sc.includes('outfit') || sc.includes('tenue') || sc.includes('full outfit')) {
+    return { expressionWeight: 0.5, poseScope: 'full', actionScope: 'full', retouchingFocus: 'clothing', backgroundPriority: 0.8 };
+  }
+  // Makeup focus
+  if (sc.includes('make') || sc.includes('maquillage')) {
+    return { expressionWeight: 1.0, poseScope: 'face', actionScope: 'micro', retouchingFocus: 'makeup', backgroundPriority: 0.4 };
+  }
+  // Hairstyle focus
+  if (sc.includes('hair') || sc.includes('coiffure') || sc.includes('coiff')) {
+    return { expressionWeight: 0.6, poseScope: 'face', actionScope: 'micro', retouchingFocus: 'hair', backgroundPriority: 0.4 };
+  }
+  // Pet portrait
+  if (sc.includes('pet portrait') || sc.includes('portrait animal')) {
+    return { expressionWeight: 1.0, poseScope: 'upper', actionScope: 'micro', retouchingFocus: 'fur_face', backgroundPriority: 0.6 };
+  }
+  // Close-up (food/product)
+  if (sc.includes('close') || sc.includes('detail') || sc.includes('texture') || sc.includes('macro')) {
+    return { expressionWeight: 0.3, poseScope: 'none', actionScope: 'micro', retouchingFocus: 'detail', backgroundPriority: 0.3 };
+  }
+  // Action shot (sports/pets)
+  if (sc.includes('action') || sc.includes('pose/form')) {
+    return { expressionWeight: 0.7, poseScope: 'full', actionScope: 'full', retouchingFocus: 'full', backgroundPriority: 0.8 };
+  }
+  // Group composition
+  if (sc.includes('group') || sc.includes('composition')) {
+    return { expressionWeight: 0.9, poseScope: 'full', actionScope: 'full', retouchingFocus: 'skin_full', backgroundPriority: 1.0 };
+  }
+  // Flat lay (fashion)
+  if (sc.includes('flat') || sc.includes('lay')) {
+    return { expressionWeight: 0.0, poseScope: 'none', actionScope: 'none', retouchingFocus: 'clothing', backgroundPriority: 1.0 };
+  }
+  // Interior/Exterior (architecture)
+  if (sc.includes('interior') || sc.includes('exterior') || sc.includes('staging')) {
+    return { expressionWeight: 0.5, poseScope: 'none', actionScope: 'full', retouchingFocus: 'full', backgroundPriority: 1.0 };
+  }
+  // Full Image / default
+  return { expressionWeight: 0.8, poseScope: 'full', actionScope: 'full', retouchingFocus: 'full', backgroundPriority: 1.0 };
 }
 
 /**
@@ -2506,9 +2640,18 @@ export interface GeneratedAtmosphere {
   bokeh: string;
   mood: string;
   props?: string;
-  sceneDirective?: string;    // v10.0: Coupled presentation+setting for non-portrait categories
-  sceneAntiPatterns?: string[]; // v10.0: Industry anti-patterns for the category
-  sceneBokehPolicy?: string;  // v10.0: Category-specific depth-of-field policy
+  // v11.0: Scene Archetype dimensions
+  expression?: string;          // Facial/subject expression directive
+  pose?: string;                // Body posture / staging / composition directive
+  action?: string;              // Gesture / movement / dynamic element directive
+  retouching?: string;          // Post-processing level directive
+  shadows?: string;             // Shadow direction/hardness directive
+  styling?: string;             // Outfit + accessories + beauty directive (from archetype)
+  archetypeName?: string;       // Name of the selected archetype (debug/tracking)
+  // v10.0: Scene directives
+  sceneDirective?: string;    // Coupled presentation+setting for non-portrait categories
+  sceneAntiPatterns?: string[]; // Industry anti-patterns for the category
+  sceneBokehPolicy?: string;  // Category-specific depth-of-field policy
   combinationSignature: string; // Pour debug/tracking
 }
 
@@ -2536,50 +2679,57 @@ function selectRandom(array: string[]): string {
 }
 
 /**
+ * 🏷️ v11.0: Normalize category string to DERIVATIVE_COMPONENTS key
+ */
+function normalizeCategory(rawCat: string): string {
+  if (rawCat.includes('PET') || rawCat.includes('ANIMAL')) return 'PETS';
+  if (rawCat.includes('COUPLE') || rawCat.includes('GROUP')) return 'COUPLE';
+  if (rawCat.includes('SELFIE') || rawCat.includes('PORTRAIT') || rawCat.includes('HEADSHOT')) return 'PORTRAIT';
+  if (rawCat.includes('FOOD') || rawCat.includes('BEVERAGE') || rawCat.includes('CUISINE')) return 'FOOD';
+  if (rawCat.includes('PRODUCT')) return 'PRODUCTS';
+  if (rawCat.includes('FASHION') || rawCat.includes('OUTFIT')) return 'FASHION';
+  if (rawCat.includes('ARCHITECTURE') || rawCat.includes('INTERIOR') || rawCat.includes('REAL ESTATE')) return 'ARCHITECTURE';
+  if (rawCat.includes('NATURE') || rawCat.includes('LANDSCAPE') || rawCat.includes('SCENERY') || rawCat.includes('OUTDOOR')) return 'NATURE';
+  return rawCat;
+}
+
+/**
  * 🎯 MAIN FUNCTION: getCreativeAtmosphere
- * Génère une atmosphère unique par combinaison Mix & Match
+ * v11.0: Archetype-first with fallback to legacy Mix & Match
  *
  * @param category - Catégorie principale (PORTRAIT, COUPLE, etc.)
  * @param derivative - Dérivé contextuel (LINKEDIN, DATING, etc.)
  * @param variantIndex - Index de variante (0-3 pour V1-V4)
  * @param useRandomization - Si true, randomisation pure. Si false, déterministe
+ * @param subCategory - Optional sub-category for framing modulation (Face, Upper Body, etc.)
  */
 export function getCreativeAtmosphere(
   category: string,
   derivative: string,
   variantIndex: number = 0,
-  useRandomization: boolean = true
+  useRandomization: boolean = true,
+  subCategory?: string,
+  intensity?: IntensityMode
 ): GeneratedAtmosphere {
   const rawCat = (category || 'PORTRAIT').toUpperCase();
   const deriv = (derivative || 'DEFAULT').toUpperCase();
+  const cat = normalizeCategory(rawCat);
 
-  // v9.0.5 FIX: Normalize category to match DERIVATIVE_COMPONENTS keys
-  // Frontend sends "Pets/Animals" but keys are "PETS"
-  let cat = rawCat;
-  if (rawCat.includes('PET') || rawCat.includes('ANIMAL')) {
-    cat = 'PETS';
-  } else if (rawCat.includes('COUPLE') || rawCat.includes('GROUP')) {
-    cat = 'COUPLE';
-  } else if (rawCat.includes('SELFIE') || rawCat.includes('PORTRAIT') || rawCat.includes('HEADSHOT')) {
-    cat = 'PORTRAIT';
-  } else if (rawCat.includes('FOOD') || rawCat.includes('BEVERAGE')) {
-    cat = 'FOOD';
-  } else if (rawCat.includes('PRODUCT')) {
-    cat = 'PRODUCTS';
-  } else if (rawCat.includes('FASHION') || rawCat.includes('OUTFIT')) {
-    cat = 'FASHION';
-  } else if (rawCat.includes('ARCHITECTURE') || rawCat.includes('INTERIOR')) {
-    cat = 'ARCHITECTURE';
-  } else if (rawCat.includes('NATURE') || rawCat.includes('LANDSCAPE') || rawCat.includes('SCENERY') || rawCat.includes('OUTDOOR')) {
-    cat = 'NATURE';
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🎬 v11.0 ARCHETYPE-FIRST PICKER — checked BEFORE legacy DERIVATIVE_COMPONENTS
+  // This ensures new categories (EVENTS, SPORTS, ADS, CREATIVE) that have no
+  // legacy entries still work via the archetype system.
+  // ═══════════════════════════════════════════════════════════════════════════
+  const externalArchetypes = getArchetypesForDerivative(cat, deriv);
+  if (externalArchetypes && externalArchetypes.length > 0) {
+    return _pickFromArchetype(externalArchetypes, cat, deriv, variantIndex, useRandomization, subCategory, intensity);
   }
 
-  // Get components for this category/derivative
+  // Get legacy components for this category/derivative
   const categoryComponents = DERIVATIVE_COMPONENTS[cat];
   if (!categoryComponents) {
-    // Fallback to PORTRAIT if category not found
-    console.warn(`[getCreativeAtmosphere] Category "${cat}" (from "${rawCat}") not found, falling back to PORTRAIT`);
-    return getCreativeAtmosphere('PORTRAIT', derivative, variantIndex, useRandomization);
+    console.warn(`[getCreativeAtmosphere] Category "${cat}" (from "${rawCat}") not found in archetypes or legacy, falling back to PORTRAIT`);
+    return getCreativeAtmosphere('PORTRAIT', derivative, variantIndex, useRandomization, subCategory, intensity);
   }
 
   const components = categoryComponents[deriv] || categoryComponents['DEFAULT'];
@@ -2594,19 +2744,23 @@ export function getCreativeAtmosphere(
     };
   }
 
-  // Mix & Match: Pioche dans chaque dimension avec variance
+  // Check inline archetypes on legacy components
+  if (components.archetypes && components.archetypes.length > 0) {
+    return _pickFromArchetype(components.archetypes, cat, deriv, variantIndex, useRandomization, subCategory);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 🔄 LEGACY FALLBACK: Independent array Mix & Match (pre-v11.0)
+  // ═══════════════════════════════════════════════════════════════════════════
   let background: string, lighting: string, colors: string, bokeh: string, mood: string;
 
   if (useRandomization) {
-    // Mode randomisation pure pour diversité maximale
     background = selectRandom(components.background);
     lighting = selectRandom(components.lighting);
     colors = selectRandom(components.colors);
     bokeh = selectRandom(components.bokeh);
     mood = selectRandom(components.mood);
   } else {
-    // Mode déterministe avec variance par dimension
-    // Chaque dimension a un offset différent pour éviter les corrélations
     background = selectWithVariance(components.background, variantIndex, 0);
     lighting = selectWithVariance(components.lighting, variantIndex, 2);
     colors = selectWithVariance(components.colors, variantIndex, 4);
@@ -2614,35 +2768,29 @@ export function getCreativeAtmosphere(
     mood = selectWithVariance(components.mood, variantIndex, 3);
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // 🛡️ v7.9.0 SAFETY FALLBACKS - Prevent [object Object] or undefined in prompts
-  // ═══════════════════════════════════════════════════════════════════════════
+  // 🛡️ Safety fallbacks
   if (!background || typeof background !== 'string') background = 'professional studio backdrop with soft gradient';
   if (!lighting || typeof lighting !== 'string') lighting = 'balanced three-point lighting with soft diffusion';
   if (!colors || typeof colors !== 'string') colors = 'neutral professional color palette';
   if (!bokeh || typeof bokeh !== 'string') bokeh = 'smooth creamy background blur';
   if (!mood || typeof mood !== 'string') mood = 'professional polished confidence';
 
-  // Optional props - v9.0.2 FIX: NO PROPS for animal categories (Premium Watch on dogs = disaster)
+  // Optional props - NO PROPS for animal categories
   const catLower = cat.toLowerCase();
   const isAnimalCategory = catLower.includes('pet') || catLower.includes('animal');
   const props = (components.props && !isAnimalCategory) ? selectRandom(components.props) : undefined;
 
-  // v9.0.5 FIX: PARTY ANIMAL REALISM - Remove unrealistic venue terms from animal backgrounds
-  // A cat in a nightclub = cartoon. A cat at home with balloons = photo.
+  // v9.0.5: PARTY ANIMAL REALISM
   if (isAnimalCategory) {
     const UNREALISTIC_VENUE_REGEX = /\b(nightclub|club|vip|bar|lounge|dance floor|champagne|disco|rave|festival crowd)\b/gi;
     if (UNREALISTIC_VENUE_REGEX.test(background)) {
-      // Replace with realistic domestic party setting
       background = 'cozy living room with colorful party decorations, birthday balloons, festive streamers';
-      console.log(`[getCreativeAtmosphere] 🐾 v9.0.5: Replaced unrealistic venue with domestic party setting for animal category`);
+      console.log(`[getCreativeAtmosphere] 🐾 Replaced unrealistic venue for animal category`);
     }
-    // Also sanitize mood to remove "VIP" and "nightlife" terms
     mood = mood.replace(/\b(vip|nightlife|clubbing|glamour)\b/gi, 'festive celebration');
   }
 
-  // v10.0: Inject scene directive for non-portrait categories
-  // Scene directives provide coupled presentation+setting guidance from industry research
+  // v10.0: Scene directives for non-portrait categories
   const isNonPortrait = !['PORTRAIT', 'COUPLE', 'FASHION'].includes(cat);
   let sceneDirective: string | undefined;
   let sceneAntiPatterns: string[] | undefined;
@@ -2657,8 +2805,97 @@ export function getCreativeAtmosphere(
     }
   }
 
-  // Create combination signature for tracking
   const signature = `${cat}_${deriv}_V${variantIndex + 1}_${Date.now() % 10000}`;
+
+  return {
+    background, lighting, colors, bokeh, mood, props,
+    sceneDirective, sceneAntiPatterns, sceneBokehPolicy,
+    combinationSignature: signature
+  };
+}
+
+/**
+ * 🎬 v11.0: Pick from archetype — complete coherent scene selection
+ * Each variant gets a DIFFERENT archetype for maximum diversity.
+ * ALL dimensions come from the SAME archetype = guaranteed coherence.
+ */
+function _pickFromArchetype(
+  archetypes: SceneArchetype[],
+  cat: string,
+  deriv: string,
+  variantIndex: number,
+  useRandomization: boolean,
+  subCategory?: string,
+  intensity?: IntensityMode
+): GeneratedAtmosphere {
+  // Pick archetype: cycle through for 4 variants, ensuring each gets a different one
+  const archetypeIndex = useRandomization
+    ? Math.floor(Math.random() * archetypes.length)
+    : variantIndex % archetypes.length;
+  const archetype = archetypes[archetypeIndex];
+
+  // Pick one option from each dimension within this archetype
+  const pick = useRandomization ? selectRandom : (arr: string[]) => selectWithVariance(arr, variantIndex, 0);
+
+  const background = pick(archetype.background) || 'professional studio backdrop';
+  const lighting = pick(archetype.lighting) || 'balanced three-point lighting';
+  const shadows = pick(archetype.shadows) || undefined;
+  const colors = pick(archetype.colors) || 'neutral professional palette';
+  const bokeh = pick(archetype.bokeh) || 'natural depth of field';
+  const expression = pick(archetype.expression) || undefined;
+  const pose = pick(archetype.pose) || undefined;
+  const action = pick(archetype.action) || undefined;
+  const retouching = pick(archetype.retouching) || undefined;
+  const props = archetype.props ? pick(archetype.props) : undefined;
+
+  // v11.1: Pick styling based on intensity (outfit + accessories + beauty coherent with scene)
+  const styling = archetype.styling
+    ? archetype.styling[intensity || 'balanced']
+    : undefined;
+
+  // mood = first expression token as mood fallback (archetypes replace mood with expression)
+  const mood = expression || 'confident natural energy';
+
+  // 🎯 Apply SubCategoryModifier — modulate dimensions based on framing/focus
+  const modifier = subCategory ? getSubCategoryModifier(subCategory) : undefined;
+  let finalExpression = expression;
+  let finalPose = pose;
+  let finalAction = action;
+  let finalRetouching = retouching;
+
+  if (modifier) {
+    // Pose scope filtering
+    if (modifier.poseScope === 'none') {
+      finalPose = undefined;
+    } else if (modifier.poseScope === 'face' && finalPose) {
+      finalPose = `HEAD/FACE ONLY: ${finalPose}`;
+    } else if (modifier.poseScope === 'upper' && finalPose) {
+      finalPose = `UPPER BODY FOCUS: ${finalPose}`;
+    }
+
+    // Action scope filtering
+    if (modifier.actionScope === 'none') {
+      finalAction = undefined;
+    } else if (modifier.actionScope === 'micro' && finalAction) {
+      finalAction = `MICRO-GESTURE ONLY: ${finalAction}`;
+    } else if (modifier.actionScope === 'upper' && finalAction) {
+      finalAction = `UPPER BODY GESTURE: ${finalAction}`;
+    }
+
+    // Expression weight — skip if weight is effectively 0
+    if (modifier.expressionWeight < 0.1) {
+      finalExpression = undefined;
+    }
+
+    // Retouching focus adaptation
+    if (finalRetouching && modifier.retouchingFocus !== 'full') {
+      finalRetouching = `[FOCUS: ${modifier.retouchingFocus.toUpperCase()}] ${finalRetouching}`;
+    }
+  }
+
+  const signature = `${cat}_${deriv}_V${variantIndex + 1}_A:${archetype.name}_${Date.now() % 10000}`;
+
+  console.log(`[getCreativeAtmosphere] 🎬 v11.0 Archetype: "${archetype.name}" for ${cat}/${deriv} V${variantIndex + 1}${subCategory ? ` [${subCategory}]` : ''}`);
 
   return {
     background,
@@ -2667,41 +2904,50 @@ export function getCreativeAtmosphere(
     bokeh,
     mood,
     props,
-    sceneDirective,
-    sceneAntiPatterns,
-    sceneBokehPolicy,
+    expression: finalExpression,
+    pose: finalPose,
+    action: finalAction,
+    retouching: finalRetouching,
+    shadows,
+    styling,
+    archetypeName: archetype.name,
     combinationSignature: signature
   };
 }
 
 /**
  * Génère 4 atmosphères distinctes pour les 4 variantes
- * Garantit la diversité entre les variantes
+ * v11.0: Archetype-aware deduplication (by archetype name, not just background)
  */
 export function generate4DistinctAtmospheres(
   category: string,
-  derivative: string
+  derivative: string,
+  subCategory?: string
 ): GeneratedAtmosphere[] {
   const atmospheres: GeneratedAtmosphere[] = [];
+  const usedArchetypes = new Set<string>();
   const usedBackgrounds = new Set<string>();
-  const usedLightings = new Set<string>();
 
   for (let i = 0; i < 4; i++) {
     let atmosphere: GeneratedAtmosphere;
     let attempts = 0;
     const maxAttempts = 10;
 
-    // Try to get a unique combination
     do {
-      atmosphere = getCreativeAtmosphere(category, derivative, i, true);
+      atmosphere = getCreativeAtmosphere(category, derivative, i, true, subCategory);
       attempts++;
     } while (
       attempts < maxAttempts &&
-      (usedBackgrounds.has(atmosphere.background) || usedLightings.has(atmosphere.lighting))
+      (
+        // v11.0: Deduplicate by archetype name if available, else by background
+        atmosphere.archetypeName
+          ? usedArchetypes.has(atmosphere.archetypeName)
+          : usedBackgrounds.has(atmosphere.background)
+      )
     );
 
+    if (atmosphere.archetypeName) usedArchetypes.add(atmosphere.archetypeName);
     usedBackgrounds.add(atmosphere.background);
-    usedLightings.add(atmosphere.lighting);
     atmospheres.push(atmosphere);
   }
 
@@ -2710,8 +2956,9 @@ export function generate4DistinctAtmospheres(
 
 /**
  * Construit la directive de prompt pour une atmosphère générée
+ * v11.0: scopeLocks gates expression/pose/action to avoid contradicting LOCKED directives
  */
-export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere): string {
+export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere, scopeLocks?: ScopeLocks): string {
   // v8.0.18: Removed COLOR PALETTE line to avoid duplication with colorDirective
   // The rich palette from derivativeColorPalettes.ts (with HEX values, color theory,
   // skin tone adaptation) is now the single source of truth for colors.
@@ -2722,8 +2969,34 @@ export function buildAtmospherePrompt(atmosphere: GeneratedAtmosphere): string {
     `EMOTIONAL MOOD: ${atmosphere.mood}`
   ];
 
+  // v11.0: Scene Archetype enriched dimensions
+  // Shadows and retouching are always safe to inject (no scope lock conflict)
+  if (atmosphere.shadows) {
+    parts.push(`SHADOW DIRECTION: ${atmosphere.shadows}`);
+  }
+  // v11.0 FIX: Gate expression/pose/action on scope locks to avoid contradicting
+  // EXPRESSION: PRESERVED / POSE: LOCKED master directives in subtle/balanced modes
+  if (atmosphere.expression && scopeLocks?.allowExpressionOptimize !== false) {
+    parts.push(`EXPRESSION DIRECTIVE: ${atmosphere.expression}`);
+  }
+  if (atmosphere.pose && scopeLocks?.allowPoseAdjustment !== false) {
+    parts.push(`POSE/BODY LANGUAGE: ${atmosphere.pose}`);
+  }
+  if (atmosphere.action && scopeLocks?.allowPoseAdjustment !== false) {
+    // Action (gesture/movement) follows pose lock — closely tied to body language
+    parts.push(`ACTION/GESTURE: ${atmosphere.action}`);
+  }
+  if (atmosphere.retouching) {
+    parts.push(`RETOUCHING LEVEL: ${atmosphere.retouching}`);
+  }
+
   if (atmosphere.props) {
     parts.push(`PROPS SUGGESTION: ${atmosphere.props}`);
+  }
+
+  // v11.1: Styling directive (outfit + accessories + beauty) from archetype
+  if (atmosphere.styling) {
+    parts.push(`STYLING DIRECTIVE: ${atmosphere.styling}`);
   }
 
   // v10.0: Inject scene directive for non-portrait categories
@@ -3425,29 +3698,35 @@ ${EYE_CATCHLIGHT_SAFEGUARD}`
 
 /**
  * Build complete Creative Zone directive for prompt injection
- * Now with Mix & Match atmosphere generation for maximum variance!
+ * v11.0: Now with subCategory + scopeLocks for archetype gating
  *
  * @param config - The Creative Zone configuration
  * @param category - The main category (portrait, couple, fashion, etc.)
  * @param variantIndex - The variant index (0-3 for V1-V4)
+ * @param subCategory - Optional sub-category for framing modulation
+ * @param scopeLocks - Optional scope locks to gate expression/pose/action injection
  */
 export function buildCreativeZoneDirective(
   config: CreativeZoneConfig,
   category?: string,
-  variantIndex?: number
+  variantIndex?: number,
+  subCategory?: string,
+  scopeLocks?: ScopeLocks
 ): string {
   const { derivative, intensity, zones, masterLocks } = config;
   const palette = DERIVATIVE_PALETTES[derivative];
   const sourceBehavior = SOURCE_BEHAVIOR[intensity];
 
-  // 🎲 Generate unique atmosphere using Mix & Match engine
+  // 🎲 Generate unique atmosphere (v11.0: archetype-first with subCategory, v11.1: +intensity for styling)
   const atmosphere = getCreativeAtmosphere(
     category || 'portrait',
     derivative,
     variantIndex ?? 0,
-    true // Enable randomization for maximum variance
+    true,
+    subCategory,
+    intensity
   );
-  const atmospherePrompt = buildAtmospherePrompt(atmosphere);
+  const atmospherePrompt = buildAtmospherePrompt(atmosphere, scopeLocks);
 
   // 🔬 v7.10.2: Signature for DEBUG ONLY (not in prompt)
   console.log(`[CreativeZone] 🎲 Atmosphere signature: ${atmosphere.combinationSignature}`);
@@ -3503,23 +3782,25 @@ ${atmospherePrompt}
 
 /**
  * Quick helper: Get zone directive for a derivative + intensity
- * Now with Mix & Match support for unique atmospheres per variant!
+ * v11.0: Now with subCategory for archetype framing modulation
  *
  * @param derivative - The derivative context (linkedin, dating, etc.)
  * @param intensity - The intensity level (subtle, balanced, intense)
  * @param scopeLocks - Optional scope locks
  * @param category - Optional category for accurate atmosphere matching
  * @param variantIndex - Optional variant index (0-3) for variance
+ * @param subCategory - Optional sub-category for framing modulation
  */
 export function getCreativeZoneDirective(
   derivative: string,
   intensity: IntensityMode,
   scopeLocks?: ScopeLocks,
   category?: string,
-  variantIndex?: number
+  variantIndex?: number,
+  subCategory?: string
 ): string {
   const config = getCreativeZoneConfig(derivative, intensity, scopeLocks);
-  return buildCreativeZoneDirective(config, category, variantIndex);
+  return buildCreativeZoneDirective(config, category, variantIndex, subCategory, scopeLocks);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
