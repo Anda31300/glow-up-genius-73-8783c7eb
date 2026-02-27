@@ -1417,6 +1417,11 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'neon tubes along ceiling in magenta and cyan (railway-car luggage rack lines), window openings showing dark tunnel, retro fluorescent under-shelf strips at warm white, mixed vintage-futurist lighting',
         'color-changing ambient panels shifting slowly through spectrum, transparent floor allowing upward street light, self-heating drink vessel warm glow on faces from table level, clean and surreal',
       ],
+      shadows: [
+        'LED wall wash creating soft colored shadows shifting with cycle, table-level drink glow casting upward chin and cheekbone shadows, glossy surface reflections filling shadow areas with colored bounce',
+        'neon tube shadows in dual magenta-cyan creating complementary color-shadow pairs, retro fluorescent under-shelf casting subtle upward fill, mixed direction from multiple strip sources',
+        'spectrum-shifting ambient creating ever-changing shadow color, transparent floor uplight minimizing under-chin shadow, drink vessel glow adding warm facial fill from below, near-shadowless surreal quality',
+      ],
       colors: [
         'deep blue-purple LED walls, glowing amber drink tubes, glossy black table reflections doubling all colors, acoustic tile dark gray, subjects\' faces painted in shifting LED colors',
         'magenta-cyan neon against subway-car stainless steel and cracked brown vinyl, lab-beaker glass with colored synthetic drinks — green, blue, amber — warm skin under retro-futurist color mix',
@@ -1570,6 +1575,11 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'platform fluorescent strips at 6500K overhead creating harsh even illumination, approaching maglev headlight growing warm-white from tunnel, ad-screen color wash from across tracks, steam diffusing all sources, transit-utilitarian lighting',
         'atrium multi-level lighting from various platforms creating complex layered illumination, escalator strip lights in cool white, information hologram blue glow, security drone spotlights in sweeping warm white, surveillance-industrial environment',
         'guerrilla-installed bare bulbs at 2800K in warm clusters, original station fluorescent partially functional at flickering 5500K, rail power conduit creating occasional blue spark, graffiti illuminated by mixed makeshift and decaying original sources',
+      ],
+      shadows: [
+        'harsh overhead fluorescent casting sharp downward shadows on platform, maglev headlight creating long approaching shadows stretching behind subjects, steam diffusing shadow edges into soft gradients',
+        'multi-level atrium casting layered shadows from various platform lights, escalator strip lights creating long parallel shadow lines, security drone spotlight sweeping dramatic moving shadow across scene',
+        'bare bulb point-source casting hard radial shadows on tile walls, flickering fluorescent creating unstable intermittent shadow, blue spark from conduit adding momentary sharp shadow burst, gritty and raw',
       ],
       colors: [
         'transit utilitarian — platform concrete gray, safety hologram green-blue, ad-screen cycling through commercial colors, train arriving in silver-gray, steam white, fluorescent-washed muted palette with color-burst ads',
@@ -1729,6 +1739,11 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'parking fluorescent at harsh 6500K overhead creating unflattering direct light, car engine bay drop-light at 5000K from below-center, phone flashlight supplementing in warm 4000K, gritty multi-source garage lighting',
         'car headlights projecting strong warm-white beams forward at 5500K, dashboard instrument glow in amber-orange from below at 2800K, starlight ambient providing faint cool wash, isolating darkness beyond light cone',
         'headlight bounce off wet cobblestone creating diffused warm ground-level fill, taillights casting red accent from behind, distant city glow creating warm sky-ambient, harbor crane working lights adding occasional spot of industrial white',
+      ],
+      shadows: [
+        'harsh fluorescent overhead casting sharp downward shadows on parking concrete, engine bay drop-light casting upward dramatic under-chin shadow, phone flashlight adding mobile shadow direction, gritty multi-source',
+        'headlight beams creating long forward shadows on road surface, dashboard glow casting soft amber upward shadow on ceiling, total darkness beyond light cone creating absolute shadow boundary',
+        'wet cobblestone reflecting and softening headlight shadows into diffused warm pools, taillight adding red-tinted shadow fill from behind, crane working lights casting occasional sweeping industrial shadow',
       ],
       colors: [
         'parking concrete gray, caution yellow paint, fluorescent green-white cast, tool kit chrome and red, car paint catching harsh light with visible surface detail, tire-mark rubber black, industrial-utilitarian night palette',
@@ -2047,6 +2062,11 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'firework bursts providing intermittent multi-colored light through windows (variable color and intensity), interior warm lighting at 3000K from table lamps, metallic decorations reflecting and multiplying all sources, dynamic and celebratory',
         'dining room chandelier at 3200K providing warm overhead ambient, birthday candle afterglow residual, camera flash from a guest capturing the moment adding burst of 5500K, warm and intimate with punctuated brightness',
         'fairy light warm ambient throughout at 2800K, friends\' phone flashlights adding 5500K accents, champagne spray catching and refracting all light sources, flower arrangement adding organic color-filtered light in arrangement vicinity',
+      ],
+      shadows: [
+        'intermittent firework bursts casting colorful moving shadows through windows, table lamp warm shadows on faces from below-center, metallic decorations fragmenting shadow into sparkling patterns',
+        'chandelier overhead casting soft warm downward shadows, birthday candle residual creating gentle upward facial glow, camera flash momentarily eliminating all shadow then returning to warm ambient',
+        'fairy light creating soft diffused multi-point shadows with no dominant direction, phone flashlights adding brief directional shadow accents, champagne spray refracting light into prismatic shadow patterns',
       ],
       colors: [
         'NYE metallics — silver and gold streamers, balloon confetti metallics, firework multicolor through window (gold, red, green, blue), champagne pale gold in glasses, warm interior amber against cool-dark night city, festive maximum palette',
@@ -3913,6 +3933,11 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'filtered light through ginkgo canopy at 5500K with golden leaf transmission adding warm tint, gravel path reflecting bright fill from below, greenhouse glass adding occasional bright reflection accent',
         'heavy overcast at 6500K creating flat even light, water surface reflecting the bright overcast sky providing additional fill from low angle, autumn warm tones entirely from foliage color rather than light temperature',
       ],
+      shadows: [
+        'overcast diffused light creating very soft shadows with warm amber tone from leaf-bounce fill, bench slats casting gentle parallel shadow lines on ground, minimal shadow direction from even sky',
+        'filtered ginkgo canopy creating dappled golden shadow pattern on gravel path, greenhouse glass adding occasional bright accent without shadow, soft and botanical',
+        'flat overcast eliminating almost all shadow, water surface reflection providing low-angle fill further reducing shadow, near-shadowless contemplative autumn atmosphere',
+      ],
       colors: [
         'peak autumn palette — maple red, oak orange-brown, birch gold, evergreen contrast dark green, fallen leaf carpet in amber-orange, wrought iron lamp black, pond reflecting all autumn colors, warm and rich',
         'botanical autumn — ginkgo pure golden yellow against still-green specimens, gravel path warm gray, identification plaque brass-green, greenhouse glass white-gray, selective autumn color against green holdouts',
@@ -3960,6 +3985,11 @@ export const COUPLE_ARCHETYPES: Record<string, SceneArchetype[]> = {
         'overhead fluorescent at 6000K providing even harsh illumination, vending machine internal glow adding cool white accent, front-loader porthole light creating small warm accent on nearby subjects, practical institutional lighting',
         'fluorescent overhead at 5500K against dark night windows creating interior fishbowl effect, dryer porthole casting warm rotating light accent, street light through window adding orange accent from outside, night-laundromat atmosphere',
         'large plate-glass window providing natural daylight at 5400K supplemented by overhead fluorescent at 5500K, mixed sources creating slightly over-lit practical space, ceiling fan creating slow-moving shadow cycle on floor',
+      ],
+      shadows: [
+        'overhead fluorescent casting flat even downward shadow, vending machine creating dark shadow zone beside it, front-loader porthole light adding small warm shadow accent, institutional and unflattering',
+        'night fluorescent creating interior-only shadows against dark window reflections, dryer porthole rotating light casting slow-moving warm shadow accent, street light through window adding long orange shadow angle',
+        'mixed window daylight and overhead fluorescent creating dual shadow directions, ceiling fan casting slow-moving circular shadow cycle on floor, over-lit quality minimizing shadow depth',
       ],
       colors: [
         'laundromat institutional — white machines, linoleum beige or speckled, fluorescent-lit neutral, vending machine vivid product colors, basket clothes adding personal color, folding table laminate surface, practical and unadorned',
