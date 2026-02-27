@@ -63,7 +63,15 @@
       "Bash(cd:*)",
       "Bash(tail:*)",
       "Bash(cat:*)",
-      "Bash(head:*)"
+      "Bash(head:*)",
+      "WebFetch(domain:blog.photofeeler.com)",
+      "WebFetch(domain:openart.ai)",
+      "WebFetch(domain:www.nlalorphotography.com)",
+      "WebFetch(domain:shotkit.com)",
+      "WebFetch(domain:digital-photography-school.com)",
+      "WebFetch(domain:www.modellifestyle.com)",
+      "WebFetch(domain:www.dazzlerr.com)",
+      "WebFetch(domain:cmmodels.com)"
     ],
     "deny": [],
     "ask": []
